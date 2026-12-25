@@ -1,10 +1,10 @@
 #![cfg(test)]
 
 use serde_json::{Value, json};
-use vize_l0::{Allocator, Namespace, SourceRoot, String};
-use vize_l1::markup::htmlish::document::{
+use vize_ir_l1::markup::htmlish::document::{
     DocumentHtmlNode, DocumentHtmlRefusal as Refusal, ParsedDocument,
 };
+use vize_shared_lib::{Allocator, Namespace, SourceRoot, String};
 
 const CORPUS: &str = include_str!("fixtures/document/html-body-elements.json");
 
@@ -88,7 +88,7 @@ fn body_element_packets_retain_the_complete_browser_and_legacy_tree() {
 }
 
 fn envelope(body: &str) -> String {
-    vize_l0::cstr!("<!DOCTYPE html><html><head></head><body>{body}</body></html>")
+    vize_shared_lib::cstr!("<!DOCTYPE html><html><head></head><body>{body}</body></html>")
 }
 
 #[test]

@@ -1,7 +1,7 @@
 use oxc_ast::ast::Expression;
 use oxc_parser::{EmbeddingGoal, EmbeddingHole, ParseOptions};
 use oxc_span::{GetSpan, SourceType};
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 use super::observe;
 

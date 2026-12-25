@@ -15,7 +15,7 @@ pub(super) fn retain_binding(binding: TextBinding<'_>) -> RetainedTextBinding<'_
 }
 
 use alloc::vec::Vec;
-use vize_l0::{Allocator, SourceBlock, Span};
+use vize_shared_lib::{Allocator, SourceBlock, Span};
 
 use crate::embed::source::prepare_text_value;
 use crate::embed::syntax::{EmbedSyntax, parse_once};

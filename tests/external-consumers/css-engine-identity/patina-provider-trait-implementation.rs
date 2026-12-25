@@ -1,10 +1,10 @@
-use vize_patina::css_ast::stylesheet::StyleSheet;
+use vize_linter::css_ast::stylesheet::StyleSheet;
 use std::sync::{
     atomic::{AtomicUsize, Ordering},
     Arc,
 };
-use vize_patina::rules::css::{CssLintResult, CssLinter, CssRule, CssRuleMeta};
-use vize_patina::{LintDiagnostic, Severity};
+use vize_linter::rules::css::{CssLintResult, CssLinter, CssRule, CssRuleMeta};
+use vize_linter::{LintDiagnostic, Severity};
 
 static META: CssRuleMeta = CssRuleMeta {
     name: "css/external-identity",

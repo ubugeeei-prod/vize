@@ -6,7 +6,7 @@
 
 use super::{MarkupDocument, MarkupDocumentInner};
 use crate::ir::ByteRange;
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::{String, ToCompactString};
 
 mod relief;
 mod surface;

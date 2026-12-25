@@ -43,8 +43,8 @@ pub(super) fn build_jsx_registered_file(
     // A `.jsx` module stays JavaScript: TypeScript decides from the project's
     // options and the file's own pragma whether it is checked.
     let (suffix, source_type) = match lang {
-        vize_atelier_jsx::JsxLang::Jsx => ("js", SourceType::unambiguous()),
-        vize_atelier_jsx::JsxLang::Tsx => ("ts", SourceType::ts()),
+        vize_compiler_jsx::JsxLang::Jsx => ("js", SourceType::unambiguous()),
+        vize_compiler_jsx::JsxLang::Tsx => ("ts", SourceType::ts()),
     };
     let rewritten = profile!(
         "canon.import.rewrite.jsx",
@@ -120,15 +120,15 @@ pub(super) fn build_jsx_registered_file(
     })
 }
 
-fn jsx_lang_for_path(path: &Path) -> vize_atelier_jsx::JsxLang {
+fn jsx_lang_for_path(path: &Path) -> vize_compiler_jsx::JsxLang {
     if path
         .file_name()
         .and_then(|name| name.to_str())
         .is_some_and(|name| name.ends_with(".tsx"))
     {
-        vize_atelier_jsx::JsxLang::Tsx
+        vize_compiler_jsx::JsxLang::Tsx
     } else {
-        vize_atelier_jsx::JsxLang::Jsx
+        vize_compiler_jsx::JsxLang::Jsx
     }
 }
 

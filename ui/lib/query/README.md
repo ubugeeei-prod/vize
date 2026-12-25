@@ -7,7 +7,7 @@ The loader is an injected function and can use any HTTP or service client.
 This source package is experimental and unpublished:
 
 ```sh
-node tools/commands/lib/build.ts npm/lib/query
+node .x/commands/lib/build.ts ui/lib/query
 vize lib --registry /path/to/vize/npm/lib/query pull query/use-query --with-examples
 ```
 
@@ -56,6 +56,6 @@ as application data: choose serializable loader outputs, validate data crossing 
 and use a serializer safe for embedding in HTML. Never reuse a user's snapshot for another user.
 Dispose the server client after rendering; dispose the browser client when its app unmounts.
 
-The optional example includes its Art and Musea `play`. Run `pnpm --dir npm/lib/query check`
-and `pnpm --dir npm/lib/query test` for inference and Chromium Browser Mode.
+The optional example includes its Art and Musea `play`. Run `pnpm --dir ui/lib/query check`
+and `pnpm --dir ui/lib/query test` for inference and Chromium Browser Mode.
 Infinite pagination, automatic reconnect policies, and persisted-cache adapters are not implemented yet.

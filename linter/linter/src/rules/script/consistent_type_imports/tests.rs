@@ -8,7 +8,7 @@ mod sfc;
 mod template_uses;
 
 use serde_json::Value;
-use vize_l0::config::ConfigLintRuleOptions;
+use vize_shared_lib::config::ConfigLintRuleOptions;
 
 use crate::{LintPreset, LintResult, Linter};
 

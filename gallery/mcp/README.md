@@ -1,5 +1,8 @@
 # @vizejs/musea-mcp-server
 
+> **Experimental.** This package can change in any release. See the
+> [support tiers](https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#package-support-tiers).
+
 MCP (Model Context Protocol) server for Musea design system integration.
 
 ## Features

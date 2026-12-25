@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/ci/workflows/08-nuxt3-module/scripts/report-apt-archive-inventory.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/08-nuxt3-module/scripts/report-apt-archive-inventory.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 set -euo pipefail
 case "${1:-after-update}" in
   after-update) echo 'Nuxt3 archive inventory after package-index update' ;;

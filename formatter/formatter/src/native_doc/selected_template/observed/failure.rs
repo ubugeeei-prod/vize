@@ -3,14 +3,14 @@
 use super::super::input::Observed;
 use super::binding::{BindingCustody, ObservedNativeTemplateBindingFailureParts};
 use std::{boxed::Box, vec::Vec};
-use vize_l0::Span;
-use vize_l1::markup::{
+use vize_ir_l1::markup::{
     AttributeBindingExpression, AttributeExpression, AttributeExpressionFailure,
     AttributeOperandError,
 };
-use vize_l1::markup::{
+use vize_ir_l1::markup::{
     InterpolationError, InterpolationFailure, InterpolationOperand, SelectedTemplateComponent,
 };
+use vize_shared_lib::Span;
 
 use super::super::NativeTemplateRefusal;
 

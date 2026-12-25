@@ -18,16 +18,16 @@ function assertMentions(text: string, fragments: readonly string[]) {
 
 test("Fresco performance policy cites the live measurement surfaces", () => {
   const policy = readText("docs/fresco/performance-policy.md");
-  const frescoPackage = JSON.parse(readText("npm/fresco/package.json")) as {
+  const frescoPackage = JSON.parse(readText("tui/fresco/package.json")) as {
     files?: string[];
     scripts?: Record<string, string>;
   };
 
   assertMentions(policy, [
     "#3113",
-    "cargo bench -p vize_fresco --bench render",
-    "cargo bench -p vize_fresco --bench capabilities",
-    "vp run --filter './npm/fresco' build",
+    "cargo bench -p vize_tui --bench render",
+    "cargo bench -p vize_tui --bench capabilities",
+    "vp run --filter './tui/fresco' build",
     "npm pack --json",
     "criterion-ab",
     "build-js-packages",
@@ -35,8 +35,8 @@ test("Fresco performance policy cites the live measurement surfaces", () => {
   ]);
   assert.equal(frescoPackage.scripts?.build, "vp pack");
   assert.deepEqual(frescoPackage.files, ["dist", "scripts/package-tasks.cjs"]);
-  assert.ok(fs.existsSync(path.join(repoRoot, "crates/vize_fresco/benches/render.rs")));
-  assert.ok(fs.existsSync(path.join(repoRoot, "crates/vize_fresco/benches/capabilities.rs")));
+  assert.ok(fs.existsSync(path.join(repoRoot, "tui/tui/benches/render.rs")));
+  assert.ok(fs.existsSync(path.join(repoRoot, "tui/tui/benches/capabilities.rs")));
 });
 
 test("Fresco compatibility matrix links the performance policy", () => {

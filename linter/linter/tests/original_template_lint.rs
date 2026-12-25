@@ -1,18 +1,18 @@
 //! Compare the complete published warning with the existing rule on the same source.
 use std::{fs, path::Path};
-use vize_atelier_sfc::{SfcDescriptor, SfcParseOptions, parse_sfc};
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-    pass::NoObserver,
-};
-use vize_l1::{
+use vize_compiler_sfc::{SfcDescriptor, SfcParseOptions, parse_sfc};
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     markup::SurfaceParseOptions,
 };
-use vize_l1_to_l2::pass::template::OriginalTemplate;
-use vize_patina::{
+use vize_ir_l1_to_l2::pass::template::OriginalTemplate;
+use vize_linter::{
     LintContext, LintDiagnostic, Linter, Rule, RuleRegistry, rules::facts::MaxTemplateComplexity,
+};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
+    pass::NoObserver,
 };
 
 #[global_allocator]
@@ -103,7 +103,7 @@ fn the_shared_warning_matches_the_registered_rule_and_points_into_the_original()
                 panic!("one independent parser diagnostic");
             };
             assert_eq!(error.rule_name, "parser/template");
-            assert_eq!(error.severity, vize_patina::Severity::Error);
+            assert_eq!(error.severity, vize_linter::Severity::Error);
             assert_eq!(
                 error.message.as_str(),
                 "Attribute `:x` is missing a value after `=`; continuing without the value."
@@ -155,7 +155,7 @@ fn complete_rule_differential() {
                 assert_eq!(error.code.as_deref(), Some("MALFORMED_BLOCK"));
                 let location = error.loc.unwrap();
                 assert_eq!((location.start, location.end), (69, 183));
-                assert_eq!(template.block().span(), vize_l0::Span::new(79, 171));
+                assert_eq!(template.block().span(), vize_shared_lib::Span::new(79, 171));
                 assert!(MaxTemplateComplexity::original_diagnostic(&template).is_none());
                 refused_by_stock += 1;
                 continue;

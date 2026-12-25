@@ -5,7 +5,7 @@
 )]
 
 use serde_json::{Value, json};
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcCompileResult, SfcParseOptions, TemplateCompileOptions, compile_sfc,
     parse_sfc,
 };

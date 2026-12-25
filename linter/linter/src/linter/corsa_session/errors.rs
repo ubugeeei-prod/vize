@@ -1,5 +1,5 @@
 use std::path::Path;
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::{String, ToCompactString};
 
 pub(super) fn io_error_message(prefix: &str, path: &Path, error: &std::io::Error) -> String {
     let mut message = prefix.to_compact_string();
@@ -23,5 +23,5 @@ pub(super) fn compact_error(prefix: &str, detail: &str) -> String {
 /// The resolver's selected path is context, not proof of a running image/PID.
 pub(super) fn initialization_error(executable: &Path, detail: &str) -> String {
     let cause = compact_error("Failed to start corsa type-aware session", detail);
-    vize_l0::cstr!("{cause} [resolved executable: {}]", executable.display())
+    vize_shared_lib::cstr!("{cause} [resolved executable: {}]", executable.display())
 }

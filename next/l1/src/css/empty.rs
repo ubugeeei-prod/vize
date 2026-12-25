@@ -2,13 +2,13 @@
 
 use super::{CssToken, StyleIssue, StyleIssueCode, StyleSyntax};
 use cssparser::Token;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 /// Original classname, colon and literal empty-pseudo tokens from one rule.
 /// No caller-supplied selector, offsets or pseudo kind grants authority.
 ///
 /// ```compile_fail
-/// use vize_l1::css::EmptyClassStyle;
+/// use vize_ir_l1::css::EmptyClassStyle;
 /// let _ = EmptyClassStyle { insertion: 2, pseudo: "empty" };
 /// ```
 #[derive(Debug, Clone, Copy)]
@@ -93,7 +93,7 @@ mod tests {
         markup::SurfaceParseOptions,
     };
     use cssparser::Token;
-    use vize_l0::{
+    use vize_shared_lib::{
         Allocator,
         config::{VueDialect, VueVersion},
     };
@@ -133,7 +133,7 @@ mod tests {
         );
         assert!(core::ptr::eq(syntax.source().root_source(), source));
         assert_eq!(syntax.rule().unwrap().declarations()[0].name(), "content");
-        let expected = vize_l0::Span::new(colon.span().start, pseudo.span().end);
+        let expected = vize_shared_lib::Span::new(colon.span().start, pseudo.span().end);
         let moved = syntax;
         assert_eq!(moved.empty_class().unwrap().pseudo_span(), expected);
     }

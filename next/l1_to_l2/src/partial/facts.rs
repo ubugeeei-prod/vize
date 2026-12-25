@@ -3,12 +3,12 @@
 //! Holes and regions share stratum 0. Scope names sit at stratum 1 and are
 //! a fact only when their introducing fragment was accepted as a region.
 
-use vize_l0::Span;
-use vize_l0::analysis::{
+use vize_shared_lib::Span;
+use vize_shared_lib::analysis::{
     Analysis, AnalysisConsumer, AnalysisProducer, AnalysisRegistry, AnalysisTable, AnalysisView,
     Demand, ProducerEntry, ids,
 };
-use vize_l0::pass::AnalysisId;
+use vize_shared_lib::pass::AnalysisId;
 
 use super::page::PartialPage;
 use super::{FragmentKind, HoleInfo, HoleKind, RegionInfo, ScopeKey, ScopeNameInfo, ScopeRole};
@@ -156,9 +156,9 @@ mod tests {
     use super::*;
     use crate::lower::lower;
     use crate::partial::page::collect;
-    use vize_l0::Allocator;
-    use vize_l0::analysis::{AnalysisManager, produced_count};
-    use vize_l1::markup::parse;
+    use vize_ir_l1::markup::parse;
+    use vize_shared_lib::Allocator;
+    use vize_shared_lib::analysis::{AnalysisManager, produced_count};
 
     #[test]
     fn a_page_produces_each_partial_group_once() {

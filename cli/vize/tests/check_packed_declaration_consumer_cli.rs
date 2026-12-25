@@ -13,7 +13,7 @@ use std::{
 };
 
 use davinci_test_support::native_exit::diagnostic_exit;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 mod marker_text;
 

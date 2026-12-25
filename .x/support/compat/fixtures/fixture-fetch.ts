@@ -7,9 +7,9 @@
  * other fixture. A hydrated fixture whose HEAD already matches its pin is left
  * untouched, so repeated runs are cheap and idempotent.
  *
- *   node tools/support/compat/fixtures/fixture-fetch.ts list [--fixtures id,id]
- *   node tools/support/compat/fixtures/fixture-fetch.ts status [--fixtures id,id]
- *   node tools/support/compat/fixtures/fixture-fetch.ts fetch [--fixtures id,id] [--jobs N] [--recursive]
+ *   node .x/support/compat/fixtures/fixture-fetch.ts list [--fixtures id,id]
+ *   node .x/support/compat/fixtures/fixture-fetch.ts status [--fixtures id,id]
+ *   node .x/support/compat/fixtures/fixture-fetch.ts fetch [--fixtures id,id] [--jobs N] [--recursive]
  */
 
 import { spawn } from "node:child_process";

@@ -94,7 +94,7 @@ fn nested_tsconfig_uses_workspace_policy_and_keeps_its_checker_boundary() {
         context.native_checker_settings().2.root(),
         Some(leaf.as_path())
     );
-    let expected = vize_canon::CompilerConfigurationSnapshot::capture(
+    let expected = vize_typechecker::CompilerConfigurationSnapshot::capture(
         &leaf,
         Some(&leaf.join("tsconfig.json")),
     )
@@ -168,11 +168,11 @@ fn a_package_without_typescript_project_adopts_workspace_policy() {
     state.load_workspace_config(root);
     assert_eq!(
         severity("probe_control.vue"),
-        Some(vize_l0::config::LintRuleSeverity::Error)
+        Some(vize_shared_lib::config::LintRuleSeverity::Error)
     );
     assert_eq!(
         severity("Probe.test.vue"),
-        Some(vize_l0::config::LintRuleSeverity::Off)
+        Some(vize_shared_lib::config::LintRuleSeverity::Off)
     );
 }
 
@@ -194,7 +194,7 @@ fn entry_globs_keep_the_inherited_vite_root_as_their_base() {
     let (linter, _, _) = context.linter_settings_for_uri(&uri).unwrap();
     assert_eq!(
         linter.rules.get("vue/no-v-html"),
-        Some(&vize_l0::config::LintRuleSeverity::Error)
+        Some(&vize_shared_lib::config::LintRuleSeverity::Error)
     );
 }
 

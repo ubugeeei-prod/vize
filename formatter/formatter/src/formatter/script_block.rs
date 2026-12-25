@@ -1,7 +1,7 @@
 use super::{block_indent, opening_tag, write_attr, write_authored_attrs, write_remaining_attrs};
 use crate::{error::FormatError, options::FormatOptions, script};
-use vize_l0::Allocator;
-use vize_l0::string_builder::TextBuf;
+use vize_shared_lib::Allocator;
+use vize_shared_lib::string_builder::TextBuf;
 
 pub(super) fn write_script_block(
     output: &mut TextBuf,

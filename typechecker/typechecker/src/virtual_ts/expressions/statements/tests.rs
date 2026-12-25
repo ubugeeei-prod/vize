@@ -1,7 +1,7 @@
 use super::guarded_callback_reads;
 use crate::virtual_ts::generate_virtual_ts;
 use vize_carton::{CompactString, String, append};
-use vize_croquis::{
+use vize_semantic::{
     Analyzer, AnalyzerOptions, ScopeId, TemplateExpression, TemplateExpressionKind,
 };
 
@@ -40,8 +40,8 @@ fn giant_plain_interpolation_runs_have_bounded_control_flow_graphs() {
         append!(template, "  <article>{{{{ total + {index} }}}}</article>\n");
     }
     template.push_str("</main>");
-    let allocator = vize_l0::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template.as_str());
+    let allocator = vize_shared_lib::Allocator::new();
+    let (root, _) = vize_parser::parse(&allocator, template.as_str());
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup("const total = 1;");
     analyzer.analyze_template(&root);
@@ -76,8 +76,8 @@ fn guarded_listener_projection_does_not_own_nested_parameter_diagnostics() {
             x => x.id
           )
         " /></div>"#;
-    let allocator = vize_l0::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let allocator = vize_shared_lib::Allocator::new();
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);

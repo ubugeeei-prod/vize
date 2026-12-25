@@ -7,7 +7,7 @@ use crate::lang::js::file::observer::{CallEvent, InvocationEvent, L2IrObserver, 
 use crate::resolution::sink::{ReferenceEvent, ReferenceSink};
 use crate::resolution::{ResolutionError, ResolutionErrorKind};
 use oxc_ast::ast::{CallExpression, Expression, ModuleExportName};
-use vize_l0::{Span, String};
+use vize_shared_lib::{Span, String};
 
 struct Pending<'f, 'p, 'a, O> {
     input: &'f ProgramInput<'p, 'a>,

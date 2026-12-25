@@ -14,8 +14,8 @@ use std::{
     process::Command,
     time::{Duration, Instant},
 };
-use vize_atelier_ssr::differential::on_both_lanes;
-use vize_atelier_ssr::{
+use vize_compiler_ssr::differential::on_both_lanes;
+use vize_compiler_ssr::{
     Allocator, CompilerError, SsrCodegenResult, SsrCompilerOptions, compile_ssr_with_options,
 };
 

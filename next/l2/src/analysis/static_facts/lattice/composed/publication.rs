@@ -2,7 +2,7 @@
 use super::StaticAnalysis;
 use crate::analysis::static_facts::StaticLevel;
 use crate::provenance::{ProvenanceRecord, ProvenanceSink};
-use vize_l0::{Span, String, id::NodeId};
+use vize_shared_lib::{Span, String, id::NodeId};
 
 // The flags are indexed in the order they appear in the provenance record.
 // A long CompactString constructed from a static literal borrows its bytes
@@ -46,9 +46,9 @@ pub(super) fn record(
     fact: StaticAnalysis,
 ) {
     provenance.record(|| ProvenanceRecord {
-        rule: vize_l0::String::from("pass.hoist-static.fact"),
+        rule: vize_shared_lib::String::from("pass.hoist-static.fact"),
         node: Some(id),
-        before: vize_l0::String::from(owner),
+        before: vize_shared_lib::String::from(owner),
         after: description(fact),
         span,
     });
@@ -73,7 +73,7 @@ mod tests {
                     native_descendants: flags & 1 != 0,
                     foreign: flags & 8 != 0,
                 };
-                let expected = vize_l0::cstr!(
+                let expected = vize_shared_lib::cstr!(
                     "level={name} props={} nested={} native={}",
                     fact.props_hoistable,
                     fact.nested_static,

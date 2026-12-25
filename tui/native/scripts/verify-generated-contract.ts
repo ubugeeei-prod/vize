@@ -88,7 +88,7 @@ export function verifyGeneratedContract(packageDir: string, generatedDir: string
   const generatedDeclaration = fs.readFileSync(path.join(generatedDir, "index.d.ts"));
   if (!committedDeclaration.equals(generatedDeclaration)) {
     throw new Error(
-      "generated index.d.ts differs byte-for-byte from npm/fresco-native/index.d.ts; regenerate and commit the NAPI declaration",
+      "generated index.d.ts differs byte-for-byte from tui/native/index.d.ts; regenerate and commit the NAPI declaration",
     );
   }
 
@@ -134,9 +134,9 @@ function buildGeneratedContract(packageDir: string, profile: string): string {
         "--profile",
         profile,
         "--manifest-path",
-        "../../crates/vize_fresco/Cargo.toml",
+        "../../tui/tui/Cargo.toml",
         "-p",
-        "vize_fresco",
+        "vize_tui",
         "--features",
         "napi",
         "--output-dir",

@@ -41,9 +41,9 @@ for (const [name, digest] of Object.entries(asRecord(corpus.files, "corpus.files
 fs.mkdirSync(output, { recursive: true });
 fs.cpSync(inputDir, path.join(output, "original-inputs"), { recursive: true });
 const packages: readonly (readonly [string, string])[] = [
-  ["@vizejs/nuxt", "npm/framework/nuxt"],
-  ["@vizejs/nuxt-lint-config", "npm/framework/nuxt-lint-config"],
-  ["oxlint-plugin-vize", "npm/linter/oxlint"],
+  ["@vizejs/nuxt", "builders/nuxt"],
+  ["@vizejs/nuxt-lint-config", "linter/adapters/nuxt-lint-config"],
+  ["oxlint-plugin-vize", "linter/adapters/oxlint"],
 ];
 for (const [name, source] of packages) {
   const target = path.join(output, "current-source-pack", name);
@@ -64,7 +64,7 @@ const distHashes = (directory: string): Record<string, string> =>
       }),
   );
 for (const [cohort, fixture, version] of [
-  ["nuxt3", "tools/support/compat/nuxt/fixtures/nuxt3-module-build", "3.19.3"],
+  ["nuxt3", ".x/support/compat/nuxt/fixtures/nuxt3-module-build", "3.19.3"],
   ["nuxt4", "tests/_fixtures/_projects/nuxt-critical-css-build", "4.5.2"],
 ] as const) {
   const installed = path.join(root, fixture, "node_modules");

@@ -1,27 +1,27 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/07-plugin-sdk/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/07-plugin-sdk/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Davinci Plugin SDK
 
 on:
   pull_request:
     branches: [main, davinci]
     paths:
-      - "crates/vize/tests/plugin_template_baseline/**"
-      - "npm/plugin-sdk/**"
-      - "npm/devtools/**"
-      - "crates/vize_vitrine/**"
-      - "crates/vize_croquis/**"
+      - "cli/vize/tests/plugin_template_baseline/**"
+      - "linter/plugin-sdk/**"
+      - "inspector/devtools/**"
+      - "ffi/ffi/**"
+      - "semantic/semantic/**"
       - "tests/tooling/davinci-plugin-*.test.ts"
       - "tests/tooling/fixtures/davinci-plugin-sdk/**"
       - ".github/workflows/07-plugin-sdk.yml"
   push:
     branches: [main, davinci]
     paths:
-      - "crates/vize/tests/plugin_template_baseline/**"
-      - "npm/plugin-sdk/**"
-      - "npm/devtools/**"
-      - "crates/vize_vitrine/**"
-      - "crates/vize_croquis/**"
+      - "cli/vize/tests/plugin_template_baseline/**"
+      - "linter/plugin-sdk/**"
+      - "inspector/devtools/**"
+      - "ffi/ffi/**"
+      - "semantic/semantic/**"
       - "tests/tooling/davinci-plugin-*.test.ts"
       - "tests/tooling/fixtures/davinci-plugin-sdk/**"
       - ".github/workflows/07-plugin-sdk.yml"
@@ -62,10 +62,10 @@ jobs:
       - uses: ./.github/actions/setup-rust-script
       - run: vp install --frozen-lockfile --prefer-offline
       - name: Build the actual native JS host
-        working-directory: npm/native
+        working-directory: ffi/node
         run: vp run build:ci
       - name: Prepare the pinned isolation runtime
-        run: vp exec node tools/support/compat/davinci/plugin-sandbox-image.ts
+        run: vp exec node .x/support/compat/next/plugin-sandbox-image.ts
       - name: Run the author package and native plugin contracts
         run: vp exec node --test tests/tooling/davinci-plugin-*.test.ts
       - name: Qualify original plugin records and Doctor component facts

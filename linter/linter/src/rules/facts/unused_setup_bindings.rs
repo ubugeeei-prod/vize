@@ -7,10 +7,10 @@
 //! stored relation missed the source expression. Unknown/invalid or external
 //! blocks are outside the domain.
 
-use vize_croquis::drawer::{extract_identifiers_oxc, parse_v_for_scope_expression};
-use vize_croquis::facts::{Analysis, AnalysisConsumer, Demand, UnusedBindings};
-use vize_l0::{CompactString, FxHashSet};
-use vize_relief::{ExpressionNode, PropNode, RootNode, TemplateChildNode};
+use vize_ast::{ExpressionNode, PropNode, RootNode, TemplateChildNode};
+use vize_semantic::drawer::{extract_identifiers_oxc, parse_v_for_scope_expression};
+use vize_semantic::facts::{Analysis, AnalysisConsumer, Demand, UnusedBindings};
+use vize_shared_lib::{CompactString, FxHashSet};
 
 use crate::context::LintContext;
 use crate::diagnostic::{LintDiagnostic, Severity};
@@ -81,12 +81,12 @@ impl Rule for NoUnusedSetupBindings {
         }
         // A script-only SFC never reaches the template analysis path. Draw
         // exactly once for that artifact using the shared descriptor.
-        let analysis = vize_atelier_sfc::croquis::analyze_sfc_descriptor(
+        let analysis = vize_compiler_sfc::croquis::analyze_sfc_descriptor(
             descriptor,
             None,
-            vize_atelier_sfc::croquis::SfcCroquisOptions::lint_demand().with_unused_bindings(),
+            vize_compiler_sfc::croquis::SfcCroquisOptions::lint_demand().with_unused_bindings(),
         );
-        let mut facts = vize_croquis::facts::CroquisFacts::new(&analysis);
+        let mut facts = vize_semantic::facts::CroquisFacts::new(&analysis);
         let Ok(table) = facts.prepare::<Self>().get::<UnusedBindings>() else {
             return;
         };
@@ -98,7 +98,7 @@ impl Rule for NoUnusedSetupBindings {
 }
 
 fn diagnostics(
-    table: &vize_croquis::facts::AnalysisTable<UnusedBindings>,
+    table: &vize_semantic::facts::AnalysisTable<UnusedBindings>,
     v_for_sources: &FxHashSet<CompactString>,
 ) -> Vec<LintDiagnostic> {
     table
@@ -110,7 +110,7 @@ fn diagnostics(
         .map(|(name, fact)| {
             LintDiagnostic::warn(
                 META.name,
-                vize_l0::cstr!("Setup binding '{name}' is never read"),
+                vize_shared_lib::cstr!("Setup binding '{name}' is never read"),
                 fact.span.0,
                 fact.span.1,
             )
@@ -171,7 +171,7 @@ fn walk_v_for_sources(
 }
 
 fn push_v_for_directive(
-    directive: &vize_relief::DirectiveNode<'_>,
+    directive: &vize_ast::DirectiveNode<'_>,
     source: &str,
     reads: &mut FxHashSet<CompactString>,
 ) {
@@ -215,7 +215,7 @@ fn expression_text<'a>(exp: &'a ExpressionNode<'a>, source: &'a str) -> &'a str 
 mod tests {
     use crate::linter::Linter;
     use crate::rule::RuleRegistry;
-    use vize_l0::diag::Tier;
+    use vize_shared_lib::diag::Tier;
 
     const RULE: &str = "vue/no-unused-setup-bindings";
 

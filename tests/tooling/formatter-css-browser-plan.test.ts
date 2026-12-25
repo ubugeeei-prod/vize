@@ -2,11 +2,11 @@ import { checkWorkflowJobSources } from "./support/github-workflows.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { needsFormatterCssBrowser } from "../../tools/support/compat/github/formatter-css-browser-plan.ts";
+import { needsFormatterCssBrowser } from "../../.x/support/compat/github/formatter-css-browser-plan.ts";
 import {
   selectToolingShard,
   toolingShardMatrix,
-} from "../../tools/support/compat/github/tooling-test-shards.ts";
+} from "../../.x/support/compat/github/tooling-test-shards.ts";
 
 const browser = "tests/tooling/formatter-css-rule-layout.test.mjs";
 const bodyElementsBrowser = "tests/tooling/davinci-document-body-elements.test.ts";

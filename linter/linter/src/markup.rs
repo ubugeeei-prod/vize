@@ -2,7 +2,7 @@
 //!
 //! # Why
 //!
-//! Patina rules historically receive concrete `vize_relief` template nodes
+//! Patina rules historically receive concrete `vize_ast` template nodes
 //! (`ElementNode`, `DirectiveNode`, `ForNode`, `IfNode`, …). Those types only
 //! exist for Vue templates, so a rule written against them cannot run over
 //! JSX/TSX, where bindings are OXC `JSXAttribute`s, events are `onClick`-style
@@ -15,7 +15,7 @@
 //! - **L2 (Disegno)** — the Davinci semantic IR ([`L2Markup`]): SFC templates
 //!   through the L1→L2 lowering, JSX/TSX through the P2-16 L2 projection. This
 //!   is the backend the lint lanes converge on (Davinci P4-7).
-//! - **Relief** — a `vize_relief` template root (a raw template parse, or a
+//! - **Relief** — a `vize_ast` template root (a raw template parse, or a
 //!   JSX root lowered to Relief).
 //!
 //! Every wrapper is `Copy` and holds a shared reference into the backing arena
@@ -64,8 +64,8 @@
 
 use crate::ir::{ByteRange, TemplateSyntax};
 
-use vize_croquis::Croquis;
-use vize_relief::{RootNode, SourceLocation};
+use vize_ast::{RootNode, SourceLocation};
+use vize_semantic::Croquis;
 
 pub(crate) mod art;
 mod attribute;
@@ -108,12 +108,12 @@ pub use l2::L2Markup;
 /// An owned L1 surface and L2 artifact, including the lowering decisions
 /// available through its `lowered` accessor.
 pub type LintL2Template<'a> =
-    l2::LintL2Template<'a, std::vec::Vec<vize_l2::provenance::ProvenanceRecord>>;
+    l2::LintL2Template<'a, std::vec::Vec<vize_ir_l2::provenance::ProvenanceRecord>>;
 /// Compatibility name retained for one minor release; use [`LintL2Template`].
 #[deprecated(note = "use LintL2Template; retained for one minor release (#13707)")]
 pub type L2Template<'a> = LintL2Template<'a>;
 /// The linter reads the ops, expression facts and diagnostics.
-pub(crate) type LintInput<'a> = l2::LintL2Template<'a, vize_l2::provenance::NoProvenance>;
+pub(crate) type LintInput<'a> = l2::LintL2Template<'a, vize_ir_l2::provenance::NoProvenance>;
 pub use node::{MarkupNode, MarkupText};
 pub use rule::{MarkupLevel, MarkupRule, MarkupRuleRequirements, MarkupTraversal};
 pub use scope::{MarkupConditional, MarkupList};
@@ -121,7 +121,7 @@ pub use visitor::MarkupDocumentVisitor;
 
 /// Whether an authored element belongs to its own or an ancestor's `v-pre` scope.
 pub(crate) fn element_is_frozen<'a>(
-    surface: &'a vize_l1::markup::SurfaceTree<'a>,
+    surface: &'a vize_ir_l1::markup::SurfaceTree<'a>,
     start: u32,
 ) -> bool {
     l2::surface::element_with_v_pre_at(surface, start).is_some_and(|(_, frozen)| frozen)
@@ -148,7 +148,7 @@ enum MarkupDocumentInner<'a> {
 
 /// Document-level markup view.
 ///
-/// Borrows an L2 artifact or a `vize_relief` template root, and optionally a [`Croquis`] for semantic / type-aware rules.
+/// Borrows an L2 artifact or a `vize_ast` template root, and optionally a [`Croquis`] for semantic / type-aware rules.
 /// `Copy` so it can be passed by value into the [`MarkupDocumentVisitor`].
 #[derive(Clone, Copy)]
 pub struct MarkupDocument<'a> {
@@ -301,6 +301,6 @@ fn loc_to_range(loc: &SourceLocation) -> ByteRange {
 }
 
 #[inline]
-fn l2_range(span: vize_l0::Span) -> ByteRange {
+fn l2_range(span: vize_shared_lib::Span) -> ByteRange {
     ByteRange::new(span.start, span.end)
 }

@@ -3,7 +3,7 @@
 use super::super::{RULE_NO_FLOATING_PROMISES, TypeAwareFailure};
 use super::{empty_result, prepare_plain_module};
 use crate::{LintDiagnostic, LintPreset, Linter, Severity};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 fn configured() -> Linter {
     Linter::with_preset(LintPreset::Opinionated)

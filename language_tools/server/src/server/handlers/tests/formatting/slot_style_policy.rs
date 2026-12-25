@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 use std::{cell::RefCell, path::Path};
 use tower_lsp::lsp_types::NumberOrString;
 use tracing_subscriber::{Layer, layer::SubscriberExt};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 const RULE: &str = "vue/v-slot-style";
 const FIXED: &str = include_str!(concat!(
@@ -15,7 +15,7 @@ const FIXED: &str = include_str!(concat!(
 const REASON: &str = "normalizeDirectiveShorthands=true conflicts with an active vue/v-slot-style longform policy; set formatter.normalizeDirectiveShorthands=false (CLI: --normalize-directive-shorthands=false) or use shorthand/v-slot for the affected slot positions";
 
 fn configure(server: &MaestroServer, root: &Path, value: Value) {
-    let source = vize_l0::cstr!("export default {{ vue: {value} }};\n");
+    let source = vize_shared_lib::cstr!("export default {{ vue: {value} }};\n");
     std::fs::write(root.join("vite.config.mjs"), source.as_bytes()).unwrap();
     server.state.load_format_config(root);
 }
@@ -109,11 +109,11 @@ fn all_three_requests_warn_refuse_without_writes_and_false_restores_fixed_point(
     configure(server, root, policy(Some(false)));
     let config = std::fs::read(root.join("vite.config.mjs")).unwrap();
     let result = requests(server, &uri);
-    let options = vize_glyph::FormatOptions {
+    let options = vize_formatter::FormatOptions {
         normalize_directive_shorthands: false,
         ..Default::default()
     };
-    let formatted = vize_glyph::format_sfc(FIXED, &options).unwrap().code;
+    let formatted = vize_formatter::format_sfc(FIXED, &options).unwrap().code;
     let full = result[0].as_ref().unwrap();
     assert_eq!(full.len(), usize::from(formatted.as_str() != FIXED));
     assert_eq!(

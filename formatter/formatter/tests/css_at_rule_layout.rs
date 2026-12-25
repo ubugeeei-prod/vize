@@ -4,7 +4,7 @@
 
 #![expect(clippy::unwrap_used, reason = "tests assert by panicking")]
 
-use vize_glyph::{FormatOptions, format_style};
+use vize_formatter::{FormatOptions, format_style};
 
 #[track_caller]
 fn assert_formats(source: &str, expected: &str) {

@@ -4,21 +4,21 @@ use oxc_allocator::Allocator as OxcAllocator;
 use oxc_parser::Parser as OxcParser;
 use oxc_span::SourceType;
 use std::{collections::BTreeMap, path::Path};
-use vize_armature::Parser;
-use vize_atelier_sfc::{
-    SfcParseOptions,
-    croquis::{SfcCroquisOptions, analyze_sfc_descriptor_with_occurrences as capture_sfc},
-    parse_sfc,
-};
-use vize_croquis::{EffectGraphScript, build_effect_graph_from_sfc_scripts};
-use vize_croquis_cf::{
-    CrossFileAnalyzer, CrossFileDiagnosticKind, CrossFileOptions, DiagnosticSource, FileId,
-};
 use vize_doctor::{
     ContentFingerprint, DoctorFinding, DoctorReport,
     application_analysis::report_from_application_graph,
 };
-use vize_l0::{Allocator, FxHashMap, String, ToCompactString};
+use vize_parser::Parser;
+use vize_semantic::{EffectGraphScript, build_effect_graph_from_sfc_scripts};
+use vize_semantic_project::{
+    CrossFileAnalyzer, CrossFileDiagnosticKind, CrossFileOptions, DiagnosticSource, FileId,
+};
+use vize_compiler_sfc::{
+    SfcParseOptions,
+    croquis::{SfcCroquisOptions, analyze_sfc_descriptor_with_occurrences as capture_sfc},
+    parse_sfc,
+};
+use vize_shared_lib::{Allocator, FxHashMap, String, ToCompactString};
 
 use super::{DoctorError, DoctorSource, canonical_sfc};
 
@@ -239,7 +239,7 @@ fn script_parse_error(source: &str, source_type: SourceType) -> Option<String> {
 }
 
 impl SfcSourceMap {
-    fn from_descriptor(descriptor: &vize_atelier_sfc::SfcDescriptor<'_>) -> Self {
+    fn from_descriptor(descriptor: &vize_compiler_sfc::SfcDescriptor<'_>) -> Self {
         Self {
             source_length: descriptor.source.len() as u32,
             script: descriptor.script.as_ref().map(|block| SourceBlock {
@@ -285,7 +285,7 @@ impl SfcSourceMap {
 }
 
 fn normalize_sfc_diagnostics(
-    diagnostics: &mut [vize_croquis_cf::CrossFileDiagnostic],
+    diagnostics: &mut [vize_semantic_project::CrossFileDiagnostic],
     source_maps: &FxHashMap<FileId, SfcSourceMap>,
 ) {
     for diagnostic in diagnostics {

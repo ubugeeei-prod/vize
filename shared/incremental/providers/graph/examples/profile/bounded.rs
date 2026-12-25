@@ -2,7 +2,7 @@
 //! for an editor pass, once separately and once on the same borrowed trail.
 use davinci_harness::{alloc, paired::assert_paired_time};
 use std::{hint::black_box, ops::ControlFlow};
-use vize_l3::{
+use vize_ir_l3::{
     L3Ir,
     query::{BoundedTrailQuery, Direction, EdgeKinds, EdgePattern, OpGraph, TrailVisit},
 };

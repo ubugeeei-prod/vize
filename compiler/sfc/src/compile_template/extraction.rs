@@ -1,6 +1,6 @@
 //! Extraction of imports, hoisted consts, and render functions from compiled template code.
 
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::{String, ToCompactString};
 
 use super::string_tracking::{
     StringTrackState, count_braces_with_state, count_delims_with_state, count_parens_with_state,

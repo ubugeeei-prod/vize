@@ -3,8 +3,8 @@
 //! all CR/LF and final newline bytes, alongside three-pass fixed-point checks.
 #![expect(clippy::unwrap_used, reason = "fixture helpers fail by panicking")]
 
-use vize_glyph::{FormatOptions, format_sfc, format_template};
-use vize_l0::String;
+use vize_formatter::{FormatOptions, format_sfc, format_template};
+use vize_shared_lib::String;
 
 fn snapshot_bytes(name: &str, output: &str) {
     insta::with_settings!({prepend_module_to_snapshot => false}, {

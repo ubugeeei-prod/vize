@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/ci/workflows/04-typechecker-native-phases/scripts/qualify-declared-template-emits-and-config-scoped-vue-helpers-in-the-sou.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/04-typechecker-native-phases/scripts/qualify-declared-template-emits-and-config-scoped-vue-helpers-in-the-sou.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 set -euo pipefail
 [[ "$GITHUB_WORKFLOW_SHA" =~ ^[0-9a-f]{40}$ ]] && git fetch --no-tags origin "$GITHUB_WORKFLOW_SHA"
 native_driver_root="$(mktemp -d "$RUNNER_TEMP/native-source-driver-XXXXXX")"
-for helper in tools/benchmarks/scripts/typechecker-native-source-recipe.mjs tools/benchmarks/scripts/typechecker-native-release-metadata.mjs tools/support/ci/generated-header.ts; do
+for helper in .x/benchmarks/scripts/typechecker-native-source-recipe.mjs .x/benchmarks/scripts/typechecker-native-release-metadata.mjs .x/support/ci/generated-header.ts; do
   mkdir -p "$native_driver_root/$(dirname "$helper")"
   git show "$GITHUB_WORKFLOW_SHA:$helper" > "$native_driver_root/$helper"
 done
@@ -12,7 +12,7 @@ if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
   [[ "$HISTORICAL_PROJECTION_RECEIPT" == true && "$SOURCE_SHA" == "$DRIVER_SHA" ]]
   recipe=""
 else
-  recipe="$(node "$native_driver_root/tools/benchmarks/scripts/typechecker-native-source-recipe.mjs")"
+  recipe="$(node "$native_driver_root/.x/benchmarks/scripts/typechecker-native-source-recipe.mjs")"
 fi
 if [[ -n "$recipe" ]]; then
   if [[ "$(node "$VIZE_CI_FILES/has-tsconfig-capture.cjs")" != true ]]; then

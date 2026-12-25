@@ -1,6 +1,6 @@
-use vize_l0::{FxHashSet, Span, dom_tag_config};
-use vize_l2::lang::js::JsxNode;
-use vize_l3::jsx::{JsxAnalysis, JsxDecisionKind as Kind};
+use vize_ir_l2::lang::js::JsxNode;
+use vize_ir_l3::jsx::{JsxAnalysis, JsxDecisionKind as Kind};
+use vize_shared_lib::{FxHashSet, Span, dom_tag_config};
 
 use super::{JsxEmitError, JsxEmitErrorKind as Error, invalid, kind};
 

@@ -4,17 +4,17 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { measureVariants } from "../../tools/benchmarks/scripts/compare-tools-measure.mjs";
+import { measureVariants } from "../../.x/benchmarks/scripts/compare-tools-measure.mjs";
 import {
   createSurface,
   ENGINE_CLASSES_BY_SURFACE,
   renderEngineClassSections,
-} from "../../tools/benchmarks/scripts/compare-tools-report.mjs";
-import { normalizeTypecheckResult } from "../../tools/benchmarks/scripts/typecheck-command.mjs";
+} from "../../.x/benchmarks/scripts/compare-tools-report.mjs";
+import { normalizeTypecheckResult } from "../../.x/benchmarks/scripts/typecheck-command.mjs";
 import {
   gateTypecheckVariants,
   recordTypecheckRejection,
-} from "../../tools/benchmarks/scripts/typecheck-readiness.mjs";
+} from "../../.x/benchmarks/scripts/typecheck-readiness.mjs";
 
 const diagnostic = "Base.vue(1,30): error TS2322: not a number";
 const result = { status: 1, stdout: diagnostic, stderr: "", ms: 1 };

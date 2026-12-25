@@ -6,7 +6,7 @@
 # the mapper answers `initialize` without starting Node first. Any layout it
 # cannot prove, it hands to the Node launcher, which serves the same protocol.
 # bin/vize-content-mapper.exe does the same on Windows
-# (npm/cli/launcher/vize_content_mapper.rs).
+# (cli/npm/vize/launcher/vize_content_mapper.rs).
 #
 # Packages are found the way Node's require() finds them: from the real path
 # of the requiring package, through each ancestor's node_modules. That covers

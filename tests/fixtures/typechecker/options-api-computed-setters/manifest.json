@@ -26,7 +26,7 @@
     }
   ],
   "witness": {
-    "path": "crates/vize_canon/src/virtual_ts/tests/options_api_instance/writable_computed/setter_fixtures.rs",
+    "path": "typechecker/typechecker/src/virtual_ts/tests/options_api_instance/writable_computed/setter_fixtures.rs",
     "symbol": "computed_setter_corpus_preserves_complete_binding_vectors",
     "executor": "source-built-rust-virtual-ts-unit"
   },

@@ -1,3 +1,4 @@
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -365,7 +366,7 @@ test("formatter caller custody separates historical provider qualification from 
   const files = [...changed, ...paths];
   const currentRead: ReceiptExtensionReader = (side, file) => {
     if (file === receiptCurrentWitness.file) return side === "before" ? null : raw;
-    if (side === "after" && file === companion) return fs.readFileSync(path.join(root, companion));
+    if (side === "after" && file === companion) return fs.readFileSync(recordedSource(companion));
     const bytes = bodies.get(file);
     if (!bytes) return read(side, file);
     return side === "before" ? bytes : typedBodies.get(file)!;

@@ -1,6 +1,6 @@
 use crate::*;
 use std::ops::ControlFlow;
-use vize_l3::query::{EdgePattern, GraphError, TwoHopMatch, TwoHopQuery};
+use vize_ir_l3::query::{EdgePattern, GraphError, TwoHopMatch, TwoHopQuery};
 
 type Row = (TwoHopMatch, Span, Span);
 
@@ -33,7 +33,7 @@ fn read_trails(db: &ResidentDatabase, file: SourceFile) -> Result<Vec<Row>, Temp
     if let Some((_, prefix)) = certificate.split_last() {
         assert!(matches!(
             graph.check_two_hop(query, prefix),
-            Err(vize_l3::query::TrailError::Mismatch { at, .. }) if at == prefix.len()
+            Err(vize_ir_l3::query::TrailError::Mismatch { at, .. }) if at == prefix.len()
         ));
     }
     assert_eq!(

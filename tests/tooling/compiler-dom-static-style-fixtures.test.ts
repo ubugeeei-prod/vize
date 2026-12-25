@@ -2,11 +2,12 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
 import { createHash } from "node:crypto";
-import { analyzeLegacyFix } from "../../tools/support/compat/github/report-legacy-fix-fixtures.ts";
+import { analyzeLegacyFix } from "../../.x/support/compat/github/report-legacy-fix-fixtures.ts";
 import {
   COMPILER_DOM_STATIC_STYLE_REGISTRATION as approved,
   newCompilerDomStaticStyleCases,
-} from "../../tools/support/compat/github/compiler-dom-static-style-fixtures.ts";
+} from "../../.x/support/compat/github/compiler-dom-static-style-fixtures.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 const fixture = "tests/_fixtures/differential/compiler/constant-style-hoist-14738/";
 const base = new Map<string, Buffer>([
@@ -19,9 +20,9 @@ const base = new Map<string, Buffer>([
   [approved.witness.path, fs.readFileSync(fixture + "before/witness.rs")],
 ]);
 const head = new Map<string, Buffer>([
-  ...approved.sources.map(({ path }) => [path, fs.readFileSync(path)] as const),
+  ...approved.sources.map(({ path }) => [path, fs.readFileSync(recordedSource(path))] as const),
   ...[approved.input, approved.reference, approved.witness].map(
-    ({ path }) => [path, fs.readFileSync(path)] as const,
+    ({ path }) => [path, fs.readFileSync(recordedSource(path))] as const,
   ),
 ]);
 const manifestPath = "tests/_fixtures/differential/compiler/manifest.json";
@@ -32,7 +33,9 @@ base.set(manifestPath, Buffer.from(JSON.stringify(previous)));
 head.set(manifestPath, Buffer.from(JSON.stringify(manifest)));
 const read = (side: "base" | "head", path: string) =>
   (side === "base" ? base : head).get(path) ??
-  (side === "head" && fs.existsSync(path) ? fs.readFileSync(path) : null);
+  (side === "head" && fs.existsSync(recordedSource(path))
+    ? fs.readFileSync(recordedSource(path))
+    : null);
 
 test("the real fix gate admits the exact source-bound original style witness without CLI or native parity credit", () => {
   for (const source of [...approved.sources, approved.witness]) {

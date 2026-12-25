@@ -1,4 +1,4 @@
-use vize_glyph::{FormatOptions, format_sfc};
+use vize_formatter::{FormatOptions, format_sfc};
 
 #[test]
 fn art_block_indents_variants_consistently() {

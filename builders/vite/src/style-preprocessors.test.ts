@@ -2,7 +2,7 @@
 // or stylus. Vite runs the preprocessor; Vize must scope its output (not the
 // source), resolve `v-bind()` to the `useCssVars` names and wire `$style` to
 // Vite's CSS-module class map. The preprocessors are the stand-ins from
-// npm/builder/shared/test-preprocessors.cjs.
+// builders/shared/test-preprocessors.cjs.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createRequire } from "node:module";

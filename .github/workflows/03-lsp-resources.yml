@@ -1,9 +1,9 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/03-lsp-resources/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/03-lsp-resources/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Davinci resource budgets
 
 # TS-44 (Davinci P5-11a): the resident `vize lsp` measured against the
-# `docs/davinci/plan/budgets.toml [resource]` ceilings on the reference
+# `docs/next/plan/budgets.toml [resource]` ceilings on the reference
 # runner. Every recorded number names this workflow's measure command; the
 # ratchet step rejects a loosened or dropped ceiling against the PR base.
 
@@ -37,7 +37,7 @@ jobs:
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 45
     env:
-      VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/03-lsp-resources/scripts"
+      VIZE_CI_FILES: "${{ github.workspace }}/.x/ci/workflows/03-lsp-resources/scripts"
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
       - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa # v1
@@ -52,7 +52,7 @@ jobs:
       - name: Install the repository Rust toolchain
         run: . "${{ env.VIZE_CI_FILES }}/install-the-repository-rust-toolchain.sh"
       # No Wild: the server links with rust-lld like the shipped x86_64 Linux
-      # CLI, so crates/vize/build.rs folds identical code and packs relocations.
+      # CLI, so cli/vize/build.rs folds identical code and packs relocations.
       - uses: ./.github/actions/setup-rust-sticky-cache
         with:
           key: davinci-resource
@@ -66,14 +66,14 @@ jobs:
         run: . "${{ env.VIZE_CI_FILES }}/record-the-measured-binary-and-build-identity.sh"
 
       - name: Measure the resident server
-        run: rust-script tools/commands/davinci/resource-budgets.rs --measure --preset "${RESOURCE_PRESET}" --runs 3 --keystrokes 20 --idle-seconds 60 --server target/ci-opt/vize-lsp --out "${RUNNER_TEMP}/resource.json"
+        run: rust-script .x/commands/next/resource-budgets.rs --measure --preset "${RESOURCE_PRESET}" --runs 3 --keystrokes 20 --idle-seconds 60 --server target/ci-opt/vize-lsp --out "${RUNNER_TEMP}/resource.json"
       - name: Every number carries its methodology
         if: ${{ !cancelled() }}
-        run: rust-script tools/commands/davinci/resource-budgets.rs --validate
+        run: rust-script .x/commands/next/resource-budgets.rs --validate
       - name: The measurement holds every pinned ceiling
         if: ${{ !cancelled() }}
         run: >-
-          rust-script tools/commands/davinci/resource-budgets.rs --check --measurement "${RUNNER_TEMP}/resource.json"
+          rust-script .x/commands/next/resource-budgets.rs --check --measurement "${RUNNER_TEMP}/resource.json"
       - name: Summarize
         if: ${{ !cancelled() }}
         run: . "${{ env.VIZE_CI_FILES }}/summarize.sh"
@@ -91,7 +91,7 @@ jobs:
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 30
     env:
-      VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/03-lsp-resources/scripts"
+      VIZE_CI_FILES: "${{ github.workspace }}/.x/ci/workflows/03-lsp-resources/scripts"
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
       - name: Install the repository Rust toolchain
@@ -108,7 +108,7 @@ jobs:
           cargo build --profile ci-opt -p vize_incremental --example resource_session --config 'profile.ci-opt.inherits="release"' --config 'profile.ci-opt.lto="thin"' --config 'profile.ci-opt.codegen-units=16'
       - name: Measure and enforce the unchanged reference RSS ceilings
         run: >-
-          node tools/commands/davinci/resident-resources.ts --server target/ci-opt/examples/resource_session --files 10000 --edits 32 --runs 3 --out "${RUNNER_TEMP}/resident-resource.json"
+          node .x/commands/next/resident-resources.ts --server target/ci-opt/examples/resource_session --files 10000 --edits 32 --runs 3 --out "${RUNNER_TEMP}/resident-resource.json"
       - name: Summarize the isolated session
         if: ${{ !cancelled() }}
         run: . "${{ env.VIZE_CI_FILES }}/summarize-the-isolated-session.sh"
@@ -125,7 +125,7 @@ jobs:
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 60
     env:
-      VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/03-lsp-resources/scripts"
+      VIZE_CI_FILES: "${{ github.workspace }}/.x/ci/workflows/03-lsp-resources/scripts"
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
       - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa # v1
@@ -139,7 +139,7 @@ jobs:
       - name: Install the repository Rust toolchain
         run: . "${{ env.VIZE_CI_FILES }}/install-the-repository-rust-toolchain-2.sh"
       # No Wild: the server links with rust-lld like the shipped x86_64 Linux
-      # CLI, so crates/vize/build.rs folds identical code and packs relocations.
+      # CLI, so cli/vize/build.rs folds identical code and packs relocations.
       - uses: ./.github/actions/setup-rust-sticky-cache
         with:
           key: davinci-resource
@@ -171,7 +171,7 @@ jobs:
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 60
     env:
-      VIZE_CI_FILES: ${{ github.workspace }}/tools/ci/workflows/03-lsp-resources/scripts
+      VIZE_CI_FILES: ${{ github.workspace }}/.x/ci/workflows/03-lsp-resources/scripts
       CARGO_TERM_COLOR: always
       NODE_OPTIONS: --disable-warning=DEP0040 --disable-warning=DEP0169
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -199,7 +199,7 @@ jobs:
       - name: Measure the complete TS-44 campaign with the shipped profile
         run: . "${{ env.VIZE_CI_FILES }}/measure-the-complete-ts-44-campaign-with-the-shipped.sh"
       - name: Apply every unchanged TS-44 ceiling to this additional build
-        run: rust-script tools/commands/davinci/resource-budgets.rs --check --measurement "${RUNNER_TEMP}/release-resource.json"
+        run: rust-script .x/commands/next/resource-budgets.rs --check --measurement "${RUNNER_TEMP}/release-resource.json"
       - name: Verify the protocol and controlled edit oracle
         run: '. "${{ env.VIZE_CI_FILES }}/verify-the-protocol-and-controlled-edit-oracle-2.sh"'
       - name: Measure 10000 open buffers, 16 production providers, and Corsa

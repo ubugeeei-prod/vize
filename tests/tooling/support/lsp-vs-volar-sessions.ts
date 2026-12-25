@@ -1,4 +1,4 @@
-import type { SessionResult } from "../../../tools/benchmarks/scripts/lsp-vs-volar-session.ts";
+import type { SessionResult } from "../../../.x/benchmarks/scripts/lsp-vs-volar-session.ts";
 
 /** One recorded session with one script edit of `editMs` and one hover. */
 export function session(editor: string, editMs: number, ok: boolean): SessionResult {

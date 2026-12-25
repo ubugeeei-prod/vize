@@ -8,7 +8,7 @@ use oxc_ast::{AstKind, ast::Statement};
 use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::{GetSpan, SourceType, Span};
-use vize_croquis::{Croquis, ScopeData, ScopeKind};
+use vize_semantic::{Croquis, ScopeData, ScopeKind};
 
 use super::super::script_module::include_leading_ts_directive_comments;
 use crate::virtual_ts::helpers::SETUP_SCOPE_HELPER_NAMES;

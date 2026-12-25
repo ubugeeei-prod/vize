@@ -16,13 +16,13 @@ import { join } from "node:path";
 import { test, type TestContext } from "node:test";
 import { toolingProgram } from "./support/program-path.ts";
 
-import { createTypecheckToolVariants } from "../../tools/benchmarks/scripts/compare-tools-typecheck.mjs";
-import { measureVariants } from "../../tools/benchmarks/scripts/compare-tools-measure.mjs";
-import { runTypecheckCommand } from "../../tools/benchmarks/scripts/typecheck-command.mjs";
+import { createTypecheckToolVariants } from "../../.x/benchmarks/scripts/compare-tools-typecheck.mjs";
+import { measureVariants } from "../../.x/benchmarks/scripts/compare-tools-measure.mjs";
+import { runTypecheckCommand } from "../../.x/benchmarks/scripts/typecheck-command.mjs";
 import {
   prepareMapperPackages,
   resolveMapperHosts,
-} from "../../tools/benchmarks/scripts/typecheck-mapper-hosts.ts";
+} from "../../.x/benchmarks/scripts/typecheck-mapper-hosts.ts";
 
 function scratch(t: TestContext): string {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), "typecheck-mapper-lanes-")));

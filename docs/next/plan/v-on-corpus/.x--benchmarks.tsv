@@ -1,0 +1,5 @@
+file	spelling
+.x/benchmarks/scripts/generate.mjs	@click.prevent
+.x/benchmarks/scripts/generate.mjs	@keydown.enter.exact.prevent
+.x/benchmarks/scripts/generate.mjs	@submit.prevent
+.x/benchmarks/scripts/scale-project-sfc.ts	@keydown.esc

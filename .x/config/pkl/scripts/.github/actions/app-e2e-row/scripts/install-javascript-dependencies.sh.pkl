@@ -6,13 +6,13 @@ commands {
   #"""
   vp install --frozen-lockfile --prefer-offline \
     --filter './tests...' \
-    --filter './npm/native...' \
-    --filter './npm/cli...' \
-    --filter './npm/builder/vite...' \
-    --filter './npm/framework/nuxt-lint-config...' \
-    --filter './npm/linter/oxlint...' \
-    --filter './npm/framework/nuxt...' \
-    --filter './npm/builder/vite-musea...' \
-    --filter './npm/framework/musea-nuxt...'
+    --filter './ffi/node...' \
+    --filter './cli/npm/vize...' \
+    --filter './builders/vite...' \
+    --filter './linter/adapters/nuxt-lint-config...' \
+    --filter './linter/adapters/oxlint...' \
+    --filter './builders/nuxt...' \
+    --filter './gallery/adapters/vite-plugin...' \
+    --filter './gallery/adapters/nuxt...'
   """#
 }

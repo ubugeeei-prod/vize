@@ -26,7 +26,7 @@ fn whitespace_only_text_uses_the_complete_vue_ascii_alphabet() {
         (" \t\u{00A0}\n ", false),
     ] {
         let allocator = Allocator::new();
-        let text = TemplateChildNode::Text(vize_l0::Box::new_in(
+        let text = TemplateChildNode::Text(vize_shared_lib::Box::new_in(
             TextNode::new(content, SourceLocation::default()),
             &&allocator,
         ));
@@ -357,7 +357,7 @@ fn comment_adjacent_condense_removes_spaces_but_preserve_keeps_them() {
 fn comment_adjacency_keeps_meaningful_unicode_text_and_pre_content() {
     for text in ["hello", "\u{00a0}", "\u{0085}", "\u{2003}"] {
         let arena = Allocator::new();
-        let source = vize_l0::cstr!("<!--a-->{text}<div></div>");
+        let source = vize_shared_lib::cstr!("<!--a-->{text}<div></div>");
         let (root, errors) = crate::parse_with_options(&arena, &source, ParserOptions::default());
         assert!(errors.is_empty(), "{errors:?}");
         assert_eq!(root.children.len(), 3);

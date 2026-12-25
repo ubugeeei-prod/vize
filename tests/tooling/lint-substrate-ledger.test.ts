@@ -14,10 +14,10 @@ import {
   buildLedger,
   renderLedger,
   renderSummary,
-} from "../../tools/support/compat/davinci/lib/lint-substrate.ts";
+} from "../../.x/support/compat/next/lib/lint-substrate.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const generator = "tools/support/compat/davinci/lint-substrate.ts";
+const generator = ".x/support/compat/next/lint-substrate.ts";
 let ledger: ReturnType<typeof buildLedger> | undefined;
 const rows = () => (ledger ??= buildLedger());
 const run = (...args: string[]) =>

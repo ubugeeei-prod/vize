@@ -34,7 +34,7 @@ documents the current authentication and publisher-management options.
 ## crates.io
 
 Audit every crate in `publishedCrates` in
-`tools/support/release/publish_crates/main.ts`, including dependencies that the failed
+`.x/support/release/publish_crates/main.ts`, including dependencies that the failed
 job never reached. All publishable workspace crates belong in that automatic
 plan, in dependency order. The plan tests compare it against Cargo metadata.
 
@@ -75,7 +75,7 @@ from its public registry. For example:
 
 ```bash
 npm view @vizejs/native@VERSION version --json
-curl --fail-with-body https://crates.io/api/v1/crates/vize_canon/VERSION
+curl --fail-with-body https://crates.io/api/v1/crates/vize_typechecker/VERSION
 gh release view TAG --repo ubugeeei-prod/vize
 ```
 

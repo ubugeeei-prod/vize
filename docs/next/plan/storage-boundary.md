@@ -1,17 +1,17 @@
 # Davinci storage boundary
 
-L0 (`vize_l0`, retained package id `vize_carton`) is the storage vocabulary for
+L0 (`vize_shared_lib`, retained package id `vize_carton`) is the storage vocabulary for
 Davinci stage code. This keeps representation decisions visible at one layer
 instead of letting each L1/L2/L3 consumer select a different standard-library
 type.
 
-| Need                     | Type                              | Rule                                                                                         |
-| ------------------------ | --------------------------------- | -------------------------------------------------------------------------------------------- |
-| owned text               | `vize_l0::String`                 | This is `CompactString`; do not name `std::string::String` in stage libraries.               |
-| arena-owned sequence     | `vize_l0::Vec`                    | Use for Drop-free IR data allocated with L0.                                                 |
-| small scratch sequence   | `vize_l0::SmallVec`               | Use when a measured or grammatical inline bound exists; test both inline and spill behavior. |
-| unbounded owned sequence | `alloc::vec::Vec`                 | Retain only in the exact reviewed inventory below; new or removed sites update the ledger.   |
-| hash collection          | `vize_l0::{FxHashMap, FxHashSet}` | Do not name a `std::collections` hash type in stage libraries.                               |
+| Need                     | Type                                      | Rule                                                                                         |
+| ------------------------ | ----------------------------------------- | -------------------------------------------------------------------------------------------- |
+| owned text               | `vize_shared_lib::String`                 | This is `CompactString`; do not name `std::string::String` in stage libraries.               |
+| arena-owned sequence     | `vize_shared_lib::Vec`                    | Use for Drop-free IR data allocated with L0.                                                 |
+| small scratch sequence   | `vize_shared_lib::SmallVec`               | Use when a measured or grammatical inline bound exists; test both inline and spill behavior. |
+| unbounded owned sequence | `alloc::vec::Vec`                         | Retain only in the exact reviewed inventory below; new or removed sites update the ledger.   |
+| hash collection          | `vize_shared_lib::{FxHashMap, FxHashSet}` | Do not name a `std::collections` hash type in stage libraries.                               |
 
 The old `davinci-opt` host edge has been retired. `vize_davinci` is scanned as
 library source throughout; the `vize` CLI owns paths, filesystem I/O, and exit
@@ -27,7 +27,7 @@ The executable ledger requires strict equality, so both growth and reduction
 must update the file row in the same change. The aggregates (retained
 `alloc::vec::Vec` totals, per category and per scope) are derived from those
 rows into the [storage summary run artifact](./storage-summary.md) by
-`node tools/support/compat/davinci/generated-ledgers.ts --write`, never copied
+`node .x/support/compat/next/generated-ledgers.ts --write`, never copied
 by hand or committed; full CI and release publish the validated checkout’s totals.
 
 | Category | Reason                                                                                                                    |

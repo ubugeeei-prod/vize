@@ -4,7 +4,7 @@ interpreter = "bash"
 
 commands {
   #"""
-  node tools/support/github/vp-install.ts --filter './docs...' --filter './npm/builder/vite...' --filter './npm/cli...' --filter './npm/native...' --filter './npm/ui...' --filter './npm/compose/core...'
+  node .x/support/github/vp-install.ts --filter './docs...' --filter './builders/vite...' --filter './cli/npm/vize...' --filter './ffi/node...' --filter './ui/ui...' --filter './ui/compose/core...'
   sudo apt-get update
   sudo apt-get install -y --no-install-recommends fonts-noto-cjk
   """#

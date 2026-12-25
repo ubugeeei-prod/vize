@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/ci/workflows/05-editor-conformance/scripts/exercise-both-packaged-neovim-headless-suites.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/05-editor-conformance/scripts/exercise-both-packaged-neovim-headless-suites.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 set -euo pipefail
 PATH="$(dirname "${VIZE_TEST_NVIM_PATH}"):$PATH"
 export PATH

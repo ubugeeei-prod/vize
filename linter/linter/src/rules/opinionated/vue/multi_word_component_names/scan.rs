@@ -9,7 +9,7 @@ use oxc_ast_visit::{
 };
 use oxc_parser::ParserReturn;
 use oxc_span::Span;
-use vize_l0::{FxHashMap, String, ToCompactString};
+use vize_shared_lib::{FxHashMap, String, ToCompactString};
 
 #[derive(Default)]
 pub(super) struct Scan {

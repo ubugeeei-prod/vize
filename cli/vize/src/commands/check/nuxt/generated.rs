@@ -2,8 +2,8 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_canon::virtual_ts::{TemplateGlobal, VirtualTsOptions};
-use vize_l0::{FxHashSet, String, ToCompactString, cstr};
+use vize_shared_lib::{FxHashSet, String, ToCompactString, cstr};
+use vize_typechecker::virtual_ts::{TemplateGlobal, VirtualTsOptions};
 
 use super::super::dts::{
     GlobalTypeReexport, parse_declared_globals, parse_global_components_with_rewritten_imports,

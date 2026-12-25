@@ -1,7 +1,7 @@
 //! Complete #7962 source and diagnostic contracts for actual setup macros.
 
 use std::path::Path;
-use vize_patina::{LintPreset, LintResult, Linter, Severity};
+use vize_linter::{LintPreset, LintResult, Linter, Severity};
 
 const RULE: &str = "script/no-with-defaults";
 const CASES: &str =

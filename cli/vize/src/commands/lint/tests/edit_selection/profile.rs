@@ -1,6 +1,6 @@
 use super::*;
 use std::{hint::black_box, time::Instant};
-use vize_patina::{Fix, LintDiagnostic, TextEdit};
+use vize_linter::{Fix, LintDiagnostic, TextEdit};
 
 fn fixture(edits: Vec<TextEdit>) -> Vec<LintDiagnostic> {
     vec![
@@ -89,7 +89,11 @@ fn paired_fix_batches() {
         for i in (0..count).rev() {
             edits.push(TextEdit::replace(i * 10, i * 10 + 1, "updated"));
         }
-        profile(&vize_l0::cstr!("{count} reversed"), &source, fixture(edits));
+        profile(
+            &vize_shared_lib::cstr!("{count} reversed"),
+            &source,
+            fixture(edits),
+        );
     }
 }
 

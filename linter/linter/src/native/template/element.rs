@@ -1,7 +1,7 @@
 //! Sealed temporary observations from the single original admitted header.
 
-use vize_l0::{SmallVec, Span};
-use vize_l1::markup::{AttributeView, DirectiveName, ElementView};
+use vize_ir_l1::markup::{AttributeView, DirectiveName, ElementView};
+use vize_shared_lib::{SmallVec, Span};
 
 use super::super::header::{AttributeBinding, CheckedAttribute};
 use super::NativeTemplateAttributeProfile;
@@ -39,12 +39,12 @@ pub enum NativeTemplateAttributeKind<'a> {
 /// Its actual component, element, ordinal and authored range remain owned.
 ///
 /// ```compile_fail
-/// use vize_patina::native::template::NativeTemplateAttribute;
+/// use vize_linter::native::template::NativeTemplateAttribute;
 /// let proof = NativeTemplateAttribute {};
 /// ```
 /// A callback's retained proof cannot escape its actual short owner borrow:
 /// ```compile_fail
-/// use vize_patina::native::template::{NativeTemplateAttribute, NativeTemplateElement};
+/// use vize_linter::native::template::{NativeTemplateAttribute, NativeTemplateElement};
 /// fn escape<'a>(view: &NativeTemplateElement<'_, 'a>)
 ///     -> &'static NativeTemplateAttribute<'static, 'a> {
 ///     &view.attributes()[0]
@@ -135,7 +135,7 @@ impl<'o, 'a> NativeTemplateAttribute<'o, 'a> {
 /// The temporary SmallVec may spill; the driver drops it before child recursion.
 ///
 /// ```compile_fail
-/// use vize_patina::native::template::NativeTemplateElement;
+/// use vize_linter::native::template::NativeTemplateElement;
 /// let proof = NativeTemplateElement {};
 /// ```
 pub struct NativeTemplateElement<'o, 'a> {

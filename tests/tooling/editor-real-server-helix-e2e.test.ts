@@ -7,12 +7,12 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { linesBetween, stripAnsi } from "../../tools/commands/editors/helix/assert-helix-health.ts";
-import { testAndBenchmarkTasks } from "../../tools/config/vite-plus/tasks/test-benchmark.ts";
+import { linesBetween, stripAnsi } from "../../.x/commands/editors/helix/assert-helix-health.ts";
+import { testAndBenchmarkTasks } from "../../.x/config/vite-plus/tasks/test-benchmark.ts";
 import { readRepoFile } from "./support/github-workflows.ts";
 
 const healthScript = fileURLToPath(
-  new URL("../../tools/commands/editors/helix/assert-helix-health.ts", import.meta.url),
+  new URL("../../.x/commands/editors/helix/assert-helix-health.ts", import.meta.url),
 );
 
 function taskCommand(name: string): string {
@@ -22,7 +22,7 @@ function taskCommand(name: string): string {
 test("the Helix real-server scenario has a task that runs its Rust Script launcher", () => {
   assert.equal(
     taskCommand("test:helix-extension:real-server"),
-    "'rust-script' 'tools/commands/editors/helix/run-real-server.rs'",
+    "'rust-script' '.x/commands/editors/helix/run-real-server.rs'",
   );
 });
 
@@ -47,7 +47,7 @@ test("CI checks the package with a pinned official Helix before the server scena
   assert.match(health, /XDG_CONFIG_HOME: \$\{\{ runner\.temp \}\}\/helix-config/);
   assert.match(health, /HELIX_RUNTIME: \$\{\{ runner\.temp \}\}\/helix\/runtime/);
   assert.match(health, /VIZE_SERVER_PATH: \$\{\{ github\.workspace \}\}\/target\/ci\/vize/);
-  assert.match(health, /node tools\/commands\/editors\/helix\/assert-helix-health\.ts/);
+  assert.match(health, /node \.x\/commands\/editors\/helix\/assert-helix-health\.ts/);
 
   const scenario = action.slice(scenarioAt);
   assert.match(scenario, /VIZE_SERVER_PATH: \$\{\{ github\.workspace \}\}\/target\/ci\/vize/);
@@ -68,7 +68,7 @@ function runHealthGuard(options: { sibling: boolean; extraServer?: string }) {
     fs.mkdirSync(path.join(configHome, "helix"), { recursive: true });
     fs.writeFileSync(
       path.join(configHome, "helix", "languages.toml"),
-      readRepoFile("editors", "helix", "languages.toml"),
+      readRepoFile("language_tools", "editors", "helix", "languages.toml"),
     );
     const runtime = path.join(root, "runtime");
     fs.mkdirSync(runtime);
@@ -142,8 +142,8 @@ test("the Helix health parser preserves UTF-8 and isolates configured servers", 
 });
 
 test("the Helix scenario pins complete responses for every advertised feature", () => {
-  const scenario = readRepoFile("tools", "commands", "editors", "helix", "run-real-server.rs");
-  const contract = readRepoFile("tools", "support", "editors", "lsp_smoke.rs");
+  const scenario = readRepoFile(".x", "commands", "editors", "helix", "run-real-server.rs");
+  const contract = readRepoFile(".x", "support", "editors", "lsp_smoke.rs");
 
   for (const method of [
     "textDocument/completion",
@@ -167,7 +167,10 @@ test("the Helix scenario pins complete responses for every advertised feature", 
   assert.doesNotMatch(contract, /\.includes\(|\.contains\(/);
 
   // Helix sends no feature overrides, so formatting follows server project defaults.
-  assert.match(scenario, /common::read_text\(repo\.join\("editors\/helix\/languages\.toml"\)\)/);
+  assert.match(
+    scenario,
+    /common::read_text\(repo\.join\("language_tools\/editors\/helix\/languages\.toml"\)\)/,
+  );
   assert.match(contract, /let options = json!\(\{\}\)/);
   assert.match(contract, /document_formatting_provider != Some\(&Value::Bool\(true\)\)/);
 });

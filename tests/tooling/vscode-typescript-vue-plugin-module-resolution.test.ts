@@ -10,12 +10,12 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const require = createRequire(import.meta.url);
 const ts = require(
   require.resolve("typescript", {
-    paths: [path.join(root, "editors/vscode"), path.join(root, "tests")],
+    paths: [path.join(root, "language_tools/editors/vscode"), path.join(root, "tests")],
   }),
 ) as typeof import("typescript");
-const initVuePlugin = require(path.join(root, "npm/typescript-plugin/index.cjs")) as (modules: {
-  typescript: typeof ts;
-}) => {
+const initVuePlugin = require(
+  path.join(root, "typechecker/adapters/typescript-plugin/index.cjs"),
+) as (modules: { typescript: typeof ts }) => {
   create(info: {
     languageService: import("typescript").LanguageService;
     languageServiceHost: import("typescript").LanguageServiceHost;

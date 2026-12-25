@@ -1,5 +1,5 @@
 use super::capture_pack;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 #[test]
 fn five_whole_const_setup_modules_and_maps_match_actual_source_bound_pinned_fixtures()

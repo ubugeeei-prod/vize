@@ -1,14 +1,14 @@
 // Static HTML owners; directives, namespaces and special carriers stay refused.
 
 use super::{Context, Vue2HoleKind};
-use vize_l0::{Span, Vec};
-use vize_l1::embed::prepare_attribute_value;
-use vize_l1::framework::vue::version::v2::surface::RetainedTextChildren;
-use vize_l1::markup::{Element, ElementClose};
-use vize_l2::{
+use vize_ir_l1::embed::prepare_attribute_value;
+use vize_ir_l1::framework::vue::version::v2::surface::RetainedTextChildren;
+use vize_ir_l1::markup::{Element, ElementClose};
+use vize_ir_l2::{
     artifact::RegionBuilder,
     op::{Attribute, Namespace},
 };
+use vize_shared_lib::{Span, Vec};
 
 impl<'a> Context<'_, 'a> {
     pub(super) fn element(
@@ -33,7 +33,7 @@ impl<'a> Context<'_, 'a> {
         };
         let span = Span::new(start, end);
         let tag = element.tag();
-        if !vize_l0::is_html_tag(tag)
+        if !vize_shared_lib::is_html_tag(tag)
             || matches!(
                 tag,
                 "template" | "slot" | "script" | "style" | "textarea" | "title" | "pre"

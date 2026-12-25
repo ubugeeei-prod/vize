@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import os from "node:os";
 import path from "node:path";
 import { snapshot, test } from "node:test";
-import { resolveConfigExport } from "../../../cli/src/config.ts";
+import { resolveConfigExport } from "../../../cli/npm/vize/src/config.ts";
 import { compileFile } from "./compiler.ts";
 import { createFilter, generateScopeId } from "./utils/index.ts";
 import { resolveCssImports } from "./utils/css.ts";

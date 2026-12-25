@@ -5,9 +5,9 @@
 use super::*;
 use crate::source_project::SourceSnapshotCache;
 use tower_lsp::lsp_types::Url;
-use vize_canon::{SfcTypeCheckOptions, type_check_sfc};
-use vize_l0::Allocator;
-use vize_l1::embed::authored_program::AuthoredProgram;
+use vize_ir_l1::embed::authored_program::AuthoredProgram;
+use vize_shared_lib::Allocator;
+use vize_typechecker::{SfcTypeCheckOptions, type_check_sfc};
 
 #[test]
 fn public_sfc_diagnostics_agree_for_both_parser_profiles_and_recovery() {
@@ -90,7 +90,7 @@ fn nested_and_static_module_candidates_keep_the_original_order_and_ranges() {
             vec!["types"],
         ),
     ] {
-        let source = vize_l0::cstr!("<script lang='{lang}'>{body}</script>");
+        let source = vize_shared_lib::cstr!("<script lang='{lang}'>{body}</script>");
         state
             .documents
             .open(uri.clone(), source.as_str().into(), 1, "vue".into());

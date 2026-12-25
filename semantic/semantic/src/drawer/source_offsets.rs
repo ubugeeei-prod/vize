@@ -1,7 +1,7 @@
 //! Project decoded Vue expression bytes back into authored template source.
 
-use vize_l0::String;
-use vize_l1::markup::entity::{EntityContext, decode_one};
+use vize_ir_l1::markup::entity::{EntityContext, decode_one};
+use vize_shared_lib::String;
 
 /// Authored byte boundaries for one decoded expression window.
 struct DecodedSource {

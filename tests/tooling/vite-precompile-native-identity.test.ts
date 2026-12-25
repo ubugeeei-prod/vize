@@ -16,14 +16,14 @@ function fixture(withIdentity: boolean): string {
   fs.mkdirSync(native, { recursive: true });
   fs.writeFileSync(path.join(directory, "package.json"), '{"type":"module"}');
   fs.copyFileSync(
-    path.join(root, "npm/builder/vite/src/plugin/precompile-cache-key.ts"),
+    path.join(root, "builders/vite/src/plugin/precompile-cache-key.ts"),
     path.join(directory, "key.ts"),
   );
   fs.writeFileSync(path.join(native, "package.json"), '{"version":"0.443.0","main":"index.cjs"}');
   fs.writeFileSync(path.join(native, "provider.node"), "old-provider");
   if (withIdentity) {
     fs.copyFileSync(
-      path.join(root, "npm/native/native-binding-identity.js"),
+      path.join(root, "ffi/node/native-binding-identity.js"),
       path.join(native, "native-binding-identity.js"),
     );
   }

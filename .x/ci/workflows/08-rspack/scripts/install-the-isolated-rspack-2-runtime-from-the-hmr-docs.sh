@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/ci/workflows/08-rspack/scripts/install-the-isolated-rspack-2-runtime-from-the-hmr-docs.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/08-rspack/scripts/install-the-isolated-rspack-2-runtime-from-the-hmr-docs.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 set -euo pipefail
 runtime="${RUNNER_TEMP}/vize-rspack-hmr-runtime"
 npm install --prefix "$runtime" --legacy-peer-deps \

@@ -4,7 +4,7 @@
 //! wrap the codegen adds when the processed text no longer parses as a
 //! function (a trailing line comment swallowing the arrow body's `)`).
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::Erased;
 use super::globals::is_simple_identifier;

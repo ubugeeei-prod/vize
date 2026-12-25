@@ -1,7 +1,7 @@
 use super::super::*;
 use super::support::*;
 use crate::{HelpLevel, Severity};
-use vize_l0::{Allocator, config::VueVersion};
+use vize_shared_lib::{Allocator, config::VueVersion};
 
 #[test]
 fn complete_configured_output_matches_original_instance_in_all_locales_help_and_severities() {

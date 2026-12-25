@@ -1,6 +1,6 @@
 use super::support::*;
-use vize_l0::Allocator;
-use vize_patina::{HelpLevel, Rule, RuleCategory, Severity, rules::vue::ComponentFileNameCasing};
+use vize_linter::{HelpLevel, Rule, RuleCategory, Severity, rules::vue::ComponentFileNameCasing};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn all_eight_original_filename_inputs_have_complete_native_public_results() {
@@ -95,7 +95,7 @@ fn invalid_casing_separator_unicode_and_digit_branches_keep_whole_diagnostics() 
             "foo-Ä",
             "_",
         ] {
-            let filename = vize_l0::cstr!("{stem}.vue");
+            let filename = vize_shared_lib::cstr!("{stem}.vue");
             assert_pair(
                 &linter,
                 SOURCE,

@@ -193,7 +193,7 @@ fn jsx_typecheck_on_only_checks_intrinsic_props_when_helpers_are_hoisted() {
         let baseline = super::super::jsx_codegen::generate_jsx_virtual_ts(
             &tsx_path,
             source,
-            vize_atelier_jsx::JsxLang::Tsx,
+            vize_compiler_jsx::JsxLang::Tsx,
         )
         .unwrap();
         let expected = if hoisted {

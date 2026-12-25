@@ -32,7 +32,7 @@ steps = new Listing {
       path = """
       emacs-vize-extension.tar.gz
       helix-vize-extension.tar.gz
-      editors/vscode/dist/vize.vsix
+      language_tools/editors/vscode/dist/vize.vsix
       nvim-vize-extension.tar.gz
       vim-vize-extension.tar.gz
       zed-vize-extension.tar.gz

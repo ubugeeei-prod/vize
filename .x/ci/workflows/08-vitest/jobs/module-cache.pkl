@@ -35,7 +35,7 @@ steps = new Listing {
   ci.use("./.github/actions/setup-rust-script")
   new Dynamic {
     name = "Install candidate workspace dependencies"
-    run = "vp install --frozen-lockfile --prefer-offline --filter './npm/builder/vite...' --filter './npm/cli...' --filter './npm/native...'"
+    run = "vp install --frozen-lockfile --prefer-offline --filter './builders/vite...' --filter './cli/npm/vize...' --filter './ffi/node...'"
   }
   new Dynamic {
     name = "Build the actual source addon and Vite adapter"
@@ -43,12 +43,12 @@ steps = new Listing {
   }
   new Dynamic {
     name = "Install the locked Vitest and Vue fixture"
-    `working-directory` = "tools/support/compat/vitest/fixtures/fs-module-cache"
+    `working-directory` = ".x/support/compat/vitest/fixtures/fs-module-cache"
     run = "npm ci --ignore-scripts --no-audit --no-fund"
   }
   new Dynamic {
     name = "Resolve persisted module identities with the source addon"
-    run = "node npm/native/scripts/test-preparation.mjs node npm/builder/vite/src/plugin/resolve-relative-vue.test.ts"
+    run = "node ffi/node/scripts/test-preparation.mjs node builders/vite/src/plugin/resolve-relative-vue.test.ts"
   }
   new Dynamic {
     name = "Execute cold, warm, warm again, failure and source-change controls"
@@ -63,7 +63,7 @@ steps = new Listing {
       path = """
       target/vitest-module-cache/
       !target/vitest-module-cache/**/node_modules/**
-      npm/native/.artifacts/native/formatter-history/**
+      ffi/node/.artifacts/native/formatter-history/**
 
       """
       `include-hidden-files` = true

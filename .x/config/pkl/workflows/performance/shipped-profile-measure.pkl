@@ -4,7 +4,7 @@ name = "Shipped release-profile measure"
 
 // Dispatch-only measurement of the shipped release profile (fat LTO, one codegen
 // unit) for an exact base/head source pair: every level instruction row (stages,
-// formatter, SFC parsing) and the shipped `vize` CLI and `vize_vitrine` N-API
+// formatter, SFC parsing) and the shipped `vize` CLI and `vize_ffi` N-API
 // library bytes. Each side builds in a freshly emptied target as base, head,
 // base twin, head twin, all with SOURCE_DATE_EPOCH pinned to the base commit
 // time. The twins must reproduce their primary side's counts, sizes and bench
@@ -93,7 +93,7 @@ jobs {
           `run-install` = false
         }
       }
-      ci.command("Validate the source pair", "node driver/tools/benchmarks/scripts/release-measure.ts --validate-inputs")
+      ci.command("Validate the source pair", "node driver/.x/benchmarks/scripts/release-measure.ts --validate-inputs")
       new Dynamic {
         uses = "goto-bus-stop/setup-zig@abea47f85e598557f500fa1fd2ab7464fcb39406"  // v2
         with { version = "0.15.1" }
@@ -105,16 +105,16 @@ jobs {
         uses = "./driver/.github/actions/setup-wild-http-recovery"
         with { `wild-version` = "0.9.0" }
       }
-      ci.command("Test the report renderer", "node --test driver/tools/benchmarks/scripts/release-measure.test.ts driver/tools/benchmarks/scripts/release-measure-attribution.test.ts")
+      ci.command("Test the report renderer", "node --test driver/.x/benchmarks/scripts/release-measure.test.ts driver/.x/benchmarks/scripts/release-measure-attribution.test.ts")
       new Dynamic {
         name = "Measure base, head and twins"
         env { TWINS = "${{ inputs.twins }}" }
-        run = "node driver/tools/benchmarks/scripts/release-measure.ts --actions"
+        run = "node driver/.x/benchmarks/scripts/release-measure.ts --actions"
       }
       new Dynamic {
         name = "Publish the report"
         `if` = "always()"
-        run = #"node driver/tools/benchmarks/scripts/release-measure.ts --publish "$RUNNER_TEMP/release-measure/out""#
+        run = #"node driver/.x/benchmarks/scripts/release-measure.ts --publish "$RUNNER_TEMP/release-measure/out""#
       }
       new Dynamic {
         uses = ci.uploadArtifact

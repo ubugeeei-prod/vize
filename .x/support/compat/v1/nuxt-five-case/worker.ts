@@ -137,8 +137,8 @@ async function observe(
 
 /** The packages of the checkout that one Nuxt project gets, module first. */
 const PACKAGES = {
-  "@vizejs/nuxt": "npm/framework/nuxt",
-  "@vizejs/vite-plugin": "npm/builder/vite",
+  "@vizejs/nuxt": "builders/nuxt",
+  "@vizejs/vite-plugin": "builders/vite",
 };
 
 /** argv: <checkout> <installed workspace> <output> [platform package] [combination] */

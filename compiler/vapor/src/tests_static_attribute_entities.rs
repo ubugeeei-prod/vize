@@ -125,7 +125,7 @@ fn native_and_retained_templates_preserve_authored_double_quoted_attributes() {
         compile_vapor_with_sfc_context_and_capture,
     };
     use vize_atelier_core::{TemplateSyntaxMode, options::CustomElementMatcher};
-    use vize_l0::dump::capture::{CaptureOutcome, StageCapture};
+    use vize_shared_lib::dump::capture::{CaptureOutcome, StageCapture};
 
     let fixture = include_str!("../../../tests/_fixtures/differential/compiler/vapor-authored-attribute-quotes/Layout.vue.txt")
         .trim()

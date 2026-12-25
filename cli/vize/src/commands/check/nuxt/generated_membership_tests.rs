@@ -1,8 +1,8 @@
 //! Generated siblings outside the configured graph cannot inject globals.
 #![expect(clippy::unwrap_used, reason = "fixture assertions panic")]
 
-use vize_canon::virtual_ts::VirtualTsOptions;
-use vize_l0::config::VueVersion;
+use vize_shared_lib::config::VueVersion;
+use vize_typechecker::virtual_ts::VirtualTsOptions;
 
 fn assert_complete_stubs(options: &VirtualTsOptions, mut expected: Vec<&str>) {
     expected.extend([

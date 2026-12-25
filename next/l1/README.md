@@ -1,6 +1,9 @@
-# vize_l1
+# vize_ir_l1
 
-`vize_l1` is Davinci's lossless Vue-template surface tree. Parsing and
+> **Experimental.** This package can change in any release. See the
+> [support tiers](https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#rust-crate-support-tiers).
+
+`vize_ir_l1` is Davinci's lossless Vue-template surface tree. Parsing and
 rendering preserve exact source bytes, including malformed input.
 
 Support and deprecation guarantees are defined in the

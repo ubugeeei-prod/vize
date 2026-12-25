@@ -45,23 +45,23 @@ const receipt = {
   packages,
   sourceFiles: Object.fromEntries(
     [
-      "crates/vize_vitrine/src/napi/language_code.rs",
-      "npm/native/language-projection.js",
-      "npm/volar/src/language-plugin.js",
-      "npm/volar/src/language-service.js",
-      "npm/volar/test/service.test.js",
-      "npm/volar/test/service-harness.js",
-      "npm/volar/test/public-instance-reference.js",
-      "npm/volar/test/listener-wrapper-reference.js",
-      "npm/volar/test/listener-wrapper-reference.test.js",
-      "npm/volar/test/listener-wrapper-reference.provenance.json",
-      "npm/volar/test/authored-prop-types-reference.js",
-      "npm/volar/test/reference-fixtures/listener-wrapper.vue.txt",
-      "npm/volar/test/expected-packets.provenance.json",
+      "ffi/ffi/src/napi/language_code.rs",
+      "ffi/node/language-projection.js",
+      "typechecker/adapters/volar/src/language-plugin.js",
+      "typechecker/adapters/volar/src/language-service.js",
+      "typechecker/adapters/volar/test/service.test.js",
+      "typechecker/adapters/volar/test/service-harness.js",
+      "typechecker/adapters/volar/test/public-instance-reference.js",
+      "typechecker/adapters/volar/test/listener-wrapper-reference.js",
+      "typechecker/adapters/volar/test/listener-wrapper-reference.test.js",
+      "typechecker/adapters/volar/test/listener-wrapper-reference.provenance.json",
+      "typechecker/adapters/volar/test/authored-prop-types-reference.js",
+      "typechecker/adapters/volar/test/reference-fixtures/listener-wrapper.vue.txt",
+      "typechecker/adapters/volar/test/expected-packets.provenance.json",
       ...fs
-        .readdirSync("npm/volar/test/expected-packets")
+        .readdirSync("typechecker/adapters/volar/test/expected-packets")
         .sort()
-        .map((file) => `npm/volar/test/expected-packets/${file}`),
+        .map((file) => `typechecker/adapters/volar/test/expected-packets/${file}`),
     ].map((file) => [file, sha256(file)]),
   ),
 };

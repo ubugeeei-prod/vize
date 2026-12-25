@@ -1,5 +1,5 @@
 ---
-source: crates/vize_glyph/tests/preserve_authored_content.rs
+source: formatter/formatter/tests/preserve_authored_content.rs
 expression: formatted
 ---
 .a {

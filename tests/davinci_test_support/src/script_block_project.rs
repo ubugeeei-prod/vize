@@ -13,7 +13,7 @@
 
 use std::path::Path;
 
-use vize_canon::{BatchTypeChecker, BatchTypeCheckerTrait};
+use vize_typechecker::{BatchTypeChecker, BatchTypeCheckerTrait};
 
 const TSCONFIG: &str = r#"{
   "compilerOptions": {

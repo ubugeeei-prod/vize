@@ -1,4 +1,5 @@
 import path from "node:path";
+import { inRustRoots } from "../../repository-layout.ts";
 
 // Metadata retains inactive optional and target-specific declarations. Follow
 // normal and build edges; dev-only differential oracles do not ship.
@@ -26,6 +27,10 @@ export interface DirectoryViolation {
   readonly target: string | null;
 }
 
+/** The packages of the next compiler: they must not depend on any other product package. */
+const isNextLevel = (manifest: string): boolean =>
+  /^(?:next|shared\/shared_lib(?:_derive)?)\//u.test(manifest);
+
 export function inspectDirectoryDependencies(metadata: CargoMetadata): DirectoryViolation[] {
   const relative = (manifest: string): string =>
     path.relative(metadata.workspace_root, manifest).split(path.sep).join("/");
@@ -33,7 +38,7 @@ export function inspectDirectoryDependencies(metadata: CargoMetadata): Directory
   const packages = metadata.packages.filter((pkg) => members.has(pkg.id));
   const byName = new Map(packages.map((pkg) => [pkg.name, pkg]));
   const violations: DirectoryViolation[] = [];
-  for (const root of packages.filter((pkg) => relative(pkg.manifest_path).startsWith("davinci/"))) {
+  for (const root of packages.filter((pkg) => isNextLevel(relative(pkg.manifest_path)))) {
     const seen = new Set([root.name]),
       queue = [{ pkg: root, route: [root.name] }];
     for (const { pkg, route } of queue) {
@@ -42,7 +47,10 @@ export function inspectDirectoryDependencies(metadata: CargoMetadata): Directory
         const target = byName.get(dependency.name);
         if (!target) continue;
         const next = [...route, target.name];
-        if (relative(target.manifest_path).startsWith("crates/")) {
+        if (
+          inRustRoots(relative(target.manifest_path)) &&
+          !isNextLevel(relative(target.manifest_path))
+        ) {
           violations.push({
             root: root.name,
             path: next,

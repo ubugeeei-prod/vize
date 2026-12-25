@@ -1,8 +1,8 @@
 use std::borrow::Cow;
 
 use tower_lsp::lsp_types::Location;
-use vize_canon::{CorsaBridge, LspLocation};
-use vize_l0::{FxHashSet, String, camelize};
+use vize_shared_lib::{FxHashSet, String, camelize};
+use vize_typechecker::{CorsaBridge, LspLocation};
 
 use super::{
     CanonicalSemanticPosition, ComponentPropNavigationIdentities, ComponentPropNavigationMatches,
@@ -169,7 +169,7 @@ fn component_prop_navigation_position(
         location.range.end.character,
     )?;
     let link = result.semantic_links.iter().find(|link| {
-        link.kind == vize_canon::virtual_ts::VizeSemanticLinkKind::VueComponentPropNavigation
+        link.kind == vize_typechecker::virtual_ts::VizeSemanticLinkKind::VueComponentPropNavigation
             && start < link.target_range.end
             && link.target_range.start < end
     })?;
@@ -243,7 +243,9 @@ fn collect_positions(
     positions: &mut Vec<CanonicalSemanticPosition>,
 ) {
     for link in &result.semantic_links {
-        if link.kind != vize_canon::virtual_ts::VizeSemanticLinkKind::VueComponentPropNavigation {
+        if link.kind
+            != vize_typechecker::virtual_ts::VizeSemanticLinkKind::VueComponentPropNavigation
+        {
             continue;
         }
         let Some(name) = result.code.get(link.target_range.clone()) else {
@@ -266,7 +268,7 @@ fn collect_positions(
 #[cfg(test)]
 mod tests {
     use tower_lsp::lsp_types::{Location, Position, Range, Url};
-    use vize_canon::ImportSourceMap;
+    use vize_typechecker::ImportSourceMap;
 
     use super::{ComponentPropSourceCache, authored_location_text};
     use crate::ide::IdeContext;

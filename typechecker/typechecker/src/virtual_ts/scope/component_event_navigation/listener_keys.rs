@@ -21,7 +21,7 @@ pub(in crate::virtual_ts::scope) fn append_checked_listener_keys(
     hoist_shared_preamble: bool,
     fallthrough_listener_events: bool,
 ) {
-    vize_l0::emit_ts!(
+    vize_shared_lib::emit_ts!(
         ts,
         "  type {CHECKED_LISTENER_KEYS}<E, C> = keyof E extends never ? [C extends {{ readonly __vizeComponentMarker: true; readonly __vizeAuthoredOptions?: never; readonly __vizeNormalScriptEmits?: never }} ? "
     );
@@ -29,7 +29,7 @@ pub(in crate::virtual_ts::scope) fn append_checked_listener_keys(
         // A root whose own attributes are open (a component root without a
         // closed surface) accepts any listener, though it names none.
         let fallthrough_props = fallthrough_props(hoist_shared_preamble);
-        vize_l0::emit_ts!(ts, "string extends keyof {fallthrough_props}<C> ? 0 : ");
+        vize_shared_lib::emit_ts!(ts, "string extends keyof {fallthrough_props}<C> ? 0 : ");
     }
     ts.push_str("keyof (");
     push_event_surface(ts, hoist_shared_preamble, fallthrough_listener_events, "C");
@@ -49,10 +49,10 @@ pub(super) fn push_event_surface(
 ) {
     let listener_keys = crate::virtual_ts::helpers::shared_types::COMPONENT_LISTENER_KEYS
         .select(hoist_shared_preamble);
-    vize_l0::emit_ts!(ts, "{listener_keys}<{component}>");
+    vize_shared_lib::emit_ts!(ts, "{listener_keys}<{component}>");
     if fallthrough_listener_events {
         let fallthrough_props = fallthrough_props(hoist_shared_preamble);
-        vize_l0::emit_ts!(
+        vize_shared_lib::emit_ts!(
             ts,
             " & {{ [K in keyof {fallthrough_props}<{component}> & string as K extends `on${{string}}` ? $ComponentAttrCamel<K> : never]?: unknown }}"
         );

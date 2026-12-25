@@ -3,7 +3,7 @@ import { extname, join } from "node:path";
 import { isEntrypoint } from "../../support/command-runtime.ts";
 import { rustPackages } from "../../support/repository-layout.ts";
 
-const baselinePath = "tools/config/skeleton-todos.toml";
+const baselinePath = ".x/config/skeleton-todos.toml";
 const marker = "expect(clippy::todo";
 
 export function parseBaseline(source: string): Map<string, number> {

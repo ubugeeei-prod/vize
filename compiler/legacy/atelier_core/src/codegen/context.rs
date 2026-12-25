@@ -9,10 +9,10 @@ use crate::runtime_helpers::RuntimeHelpers;
 use crate::{Namespace, RuntimeHelper};
 
 use super::document::EmitDocument;
-use vize_l0::FxHashMap;
-use vize_l0::Span;
-use vize_l0::String;
-use vize_l0::general::quoted_name::{
+use vize_shared_lib::FxHashMap;
+use vize_shared_lib::Span;
+use vize_shared_lib::String;
+use vize_shared_lib::general::quoted_name::{
     KeySpelling, escaped_name_contents, key_spelling, name_needs_escape,
 };
 

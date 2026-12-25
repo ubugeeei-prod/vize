@@ -4,7 +4,7 @@ name = "Patina mixed document phase"
 on {
   pull_request {
     types = List("opened", "synchronize", "reopened")
-    paths = List(".github/workflows/01-patina-document-phase.yml", "tools/ci/workflows/01-patina-document-phase/**", "crates/vize_patina/**")
+    paths = List(".github/workflows/01-patina-document-phase.yml", ".x/ci/workflows/01-patina-document-phase/**", "linter/linter/**")
   }
   workflow_dispatch {}
 }
@@ -41,7 +41,7 @@ jobs {
         uses = ci.setupNode
         with { `node-version` = "24.14.0" }
       }
-      ci.command("Capture actual mixed packets before equality assertions", "node tools/ci/workflows/01-patina-document-phase/observe.ts")
+      ci.command("Capture actual mixed packets before equality assertions", "node .x/ci/workflows/01-patina-document-phase/observe.ts")
       new Dynamic {
         uses = ci.uploadArtifact
         `if` = "always()"

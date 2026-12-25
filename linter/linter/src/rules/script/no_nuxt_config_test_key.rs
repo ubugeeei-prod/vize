@@ -147,10 +147,10 @@ mod tests {
     use serde_json::Value;
 
     const CORPUS: &str = include_str!(
-        "../../../../../npm/framework/nuxt-lint-config/test/nuxt-eslint-compat/fixtures/corpus.json"
+        "../../../../adapters/nuxt-lint-config/test/nuxt-eslint-compat/fixtures/corpus.json"
     );
     const RECORDING: &str = include_str!(
-        "../../../../../npm/framework/nuxt-lint-config/test/nuxt-eslint-compat/fixtures/nuxt-eslint-output.json"
+        "../../../../adapters/nuxt-lint-config/test/nuxt-eslint-compat/fixtures/nuxt-eslint-output.json"
     );
 
     fn lint(source: &str) -> ScriptLintResult {

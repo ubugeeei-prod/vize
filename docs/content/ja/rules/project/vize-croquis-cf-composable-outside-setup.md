@@ -88,6 +88,6 @@ export function useTitle() {
 
 ## 関連ページ
 
-[公開の説明](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/src/commands/explain/snapshots/ja.txt)
+[公開の説明](https://github.com/ubugeeei-prod/vize/blob/main/cli/vize/src/commands/explain/snapshots/ja.txt)
 
 [ファイル間ルール一覧](../cross-file.md)

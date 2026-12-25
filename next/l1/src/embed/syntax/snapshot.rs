@@ -4,7 +4,7 @@
 use super::{EmbedSyntax, Shape, parse_program_for_format};
 use oxc_ast::ast::Program;
 use oxc_diagnostics::Diagnostics;
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 /// Both views of a script. The caller owns the original semantic observation.
 /// The print result is parsed once from its exact bytes and source type.

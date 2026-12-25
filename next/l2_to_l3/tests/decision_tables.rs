@@ -1,15 +1,15 @@
 //! Native laws over the real canonical owner, with no legacy facts input.
 
-use vize_l0::{Allocator, Box, Vec, id::NodeId};
-use vize_l2::{
+use vize_ir_l2::{
     op::{CommentOp, DynamicName, ForBinding, ForOp, IfBranch, IfOp, Op, SlotOp},
     walk::NodeRef,
 };
-use vize_l2_to_l3::build_decisions;
-use vize_l3::{
+use vize_ir_l2_to_l3::build_decisions;
+use vize_ir_l3::{
     decision::{ControlKind, StaticLevel, policy::TargetPolicy},
     placement::Placement,
 };
+use vize_shared_lib::{Allocator, Box, Vec, id::NodeId};
 
 mod decision_support;
 use decision_support::{
@@ -55,7 +55,7 @@ fn every_attached_family_is_accounted_for_in_authored_order() {
     );
     assert_eq!(
         *vapor,
-        vize_l3::decision::DecisionTables {
+        vize_ir_l3::decision::DecisionTables {
             policy: TargetPolicy::Vapor,
             ..dom.clone()
         }
@@ -314,7 +314,7 @@ fn analysis_retains_the_actual_owner_despite_equal_local_node_indices() {
     assert_eq!(static_owner.node_count(), dynamic_owner.node_count());
     let static_analysis = build_decisions(&static_owner, TargetPolicy::Ssr).unwrap();
     let dynamic_analysis =
-        vize_l3::decision::build_decisions(&dynamic_owner, TargetPolicy::Dom).unwrap();
+        vize_ir_l3::decision::build_decisions(&dynamic_owner, TargetPolicy::Dom).unwrap();
     assert!(std::ptr::eq(static_analysis.artifact(), &static_owner));
     assert!(std::ptr::eq(dynamic_analysis.artifact(), &dynamic_owner));
     assert!(!std::ptr::eq(

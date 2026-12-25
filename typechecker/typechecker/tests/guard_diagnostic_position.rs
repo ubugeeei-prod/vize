@@ -1,5 +1,5 @@
 #![expect(clippy::string_slice, reason = "tests assert by panicking")]
-use vize_canon::{SfcBlockType, VirtualProject};
+use vize_typechecker::{SfcBlockType, VirtualProject};
 
 #[test]
 fn authored_condition_owns_diagnostics_and_inference_guards_are_unmapped() {

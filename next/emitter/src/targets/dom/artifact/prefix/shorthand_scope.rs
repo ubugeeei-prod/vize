@@ -61,7 +61,7 @@ fn assignment_shorthand_uses_the_target_write_policy() {
         let table = BindingTable::new([("x", kind), ("source", BindingKind::SetupConst)], [], true);
         let scope = PrefixScope::new(Some(&table), true, false, inline);
         let source = if inline { "source" } else { "$setup.source" };
-        let expected = vize_l0::cstr!("({{ {target} }} = {source})");
+        let expected = vize_shared_lib::cstr!("({{ {target} }} = {source})");
         let authored = "({ x } = source)";
         let content = super::Content {
             text: crate::targets::dom::artifact::js_comment::RawJs::Borrowed(authored),
@@ -79,7 +79,7 @@ fn assignment_shorthand_uses_the_target_write_policy() {
             text: crate::targets::dom::artifact::js_comment::RawJs::Borrowed(authored),
             offset: None,
         };
-        let expected = vize_l0::cstr!("() => {{ let x; ({{ x }} = {source}); return x }}");
+        let expected = vize_shared_lib::cstr!("() => {{ let x; ({{ x }} = {source}); return x }}");
         let rewritten = rewrite_expression(&super::erase(&scope, &content, None), &scope, false);
         assert_eq!(rewritten.code.as_str(), expected.as_str());
         assert_eq!(

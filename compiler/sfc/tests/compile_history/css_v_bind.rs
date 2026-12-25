@@ -2,7 +2,7 @@
 //! Existing authored DOM and SSR cases remain unchanged.
 
 use super::super::{Case, Observation, TestResult, observe};
-use vize_atelier_sfc::{BindingType, SfcCompileResult};
+use vize_compiler_sfc::{BindingType, SfcCompileResult};
 
 mod runtime;
 use runtime::{CssFacts, observe_css};

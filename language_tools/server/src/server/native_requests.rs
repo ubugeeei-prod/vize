@@ -281,7 +281,7 @@ pub(super) fn trace_watched_file_events(
 ) {
     if trace_enabled() {
         tracing::info!(
-            target: "vize_maestro::server::workspace_files",
+            target: "vize_language_server::server::workspace_files",
             changes = ?params.changes,
             "incoming watched file events"
         );

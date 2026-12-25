@@ -5,7 +5,7 @@
 //! one authored expression; emit that expression once, not a synthetic setter.
 
 use super::{EmitDocument, ExprDialect, project_expr, project_name};
-use vize_l2::op::BindingOp;
+use vize_ir_l2::op::BindingOp;
 
 pub(super) fn project_bindings<D: ExprDialect>(
     document: &mut EmitDocument,

@@ -4,8 +4,8 @@ use crate::options::FormatOptions;
 use oxc_allocator::Allocator as OxcAllocator;
 use oxc_ast::ast::Statement;
 use oxc_span::SourceType;
-use vize_l0::{Allocator, String, ToCompactString};
-use vize_l1::embed::syntax::parse_program_for_format;
+use vize_ir_l1::embed::syntax::parse_program_for_format;
+use vize_shared_lib::{Allocator, String, ToCompactString};
 
 /// Formats an SFC script without letting cleanup erase its block identity.
 ///

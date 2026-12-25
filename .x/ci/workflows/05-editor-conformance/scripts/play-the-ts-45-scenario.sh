@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/ci/workflows/05-editor-conformance/scripts/play-the-ts-45-scenario.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/05-editor-conformance/scripts/play-the-ts-45-scenario.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 set -euo pipefail
 if [ "${CLIENT}" = "vscode" ]; then
   xvfb-run -a node tests/editor-conformance/run.ts "${CLIENT}" --out "${RUNNER_TEMP}/ts45"

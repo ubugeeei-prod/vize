@@ -3,7 +3,7 @@
 use crate::lsp_client::{CorsaProjectClient, session::uri_document_identifier};
 use corsa::runtime::block_on;
 use std::{fs, io::Write, path::Path};
-use vize_l0::{FxHashMap, cstr};
+use vize_shared_lib::{FxHashMap, cstr};
 
 use davinci_test_support::original_diagnosing_process as control;
 
@@ -66,7 +66,7 @@ fn complete_report(
     serde_json::to_value(client.diagnostics_via_editor_lsp(&uri, &documents).unwrap()).unwrap()
 }
 
-fn api_type(client: &CorsaProjectClient, root: &Path, source: &str) -> vize_l0::String {
+fn api_type(client: &CorsaProjectClient, root: &Path, source: &str) -> vize_shared_lib::String {
     let session = client.session.as_ref().unwrap();
     let uri = crate::file_uri::path_to_file_uri(&root.join("source.ts"));
     let session_uri = client

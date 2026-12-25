@@ -11,8 +11,8 @@ use vize_atelier_core::{
     parser::Parser,
     walk_probe::WalkCounts,
 };
-use vize_l0::dump::capture::{CaptureOutcome, CaptureSink};
-use vize_l0::{Allocator, String, profile, profiler::active_profiler_is_enabled};
+use vize_shared_lib::dump::capture::{CaptureOutcome, CaptureSink};
+use vize_shared_lib::{Allocator, String, profile, profiler::active_profiler_is_enabled};
 
 use crate::compile::selection::{self, DomLegacyReason};
 use crate::compile::{pipeline::DomCompilePipelineOptions, source_map, stage_options};

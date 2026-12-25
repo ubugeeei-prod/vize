@@ -4,7 +4,7 @@ mod support;
 
 use serde_json::json;
 use support::{Dialect, parity};
-use vize_patina::Locale;
+use vize_linter::Locale;
 
 #[test]
 fn native_vue_jsx_and_tsx_match_full_localized_registered_packets() {
@@ -12,7 +12,7 @@ fn native_vue_jsx_and_tsx_match_full_localized_registered_packets() {
         for newline in ["\n", "\r\n"] {
             for quote in ['\'', '"'] {
                 for locale in [Locale::En, Locale::Ja, Locale::Zh] {
-                    let body = vize_l0::cstr!(
+                    let body = vize_shared_lib::cstr!(
                         "<section title={quote}作者😀{quote}><img src={quote}first{quote}/><img alt={quote}{quote}/><div><img src={quote}last{quote}/></div><img alt/></section>"
                     );
                     let output = parity(dialect, &body, newline, locale);
@@ -42,7 +42,7 @@ fn complete_literal_catalog_packet_is_independent_of_the_registered_oracle() {
 fn presence_does_not_interpret_static_values_or_unrelated_names() {
     for dialect in [Dialect::Vue, Dialect::Jsx, Dialect::Tsx] {
         for header in ["alt", "alt=''", "ALT=\"\"", "alt='作者😀'", "Alt='0'"] {
-            let body = vize_l0::cstr!("<img {header}/>");
+            let body = vize_shared_lib::cstr!("<img {header}/>");
             assert!(parity(dialect, &body, "\n", Locale::En).is_empty());
         }
         for body in ["<img/>", "<img data-alt='x'/>", "<img title='alt'/>"] {
@@ -55,7 +55,7 @@ fn presence_does_not_interpret_static_values_or_unrelated_names() {
 #[test]
 fn original_static_bound_names_count_without_interpreting_values() {
     for header in [":alt='1'", "v-bind:alt='null'", ":ALT='\"text\"'"] {
-        let body = vize_l0::cstr!("<section><img {header}/><img alt=''/></section>");
+        let body = vize_shared_lib::cstr!("<section><img {header}/><img alt=''/></section>");
         assert!(parity(Dialect::Vue, &body, "\r\n", Locale::En).is_empty());
     }
 }
@@ -67,7 +67,7 @@ fn entity_values_remain_the_original_producers_responsibility() {
         "alt='&unknown;'",
         "title='&amp;'",
     ] {
-        let body = vize_l0::cstr!("<img {header}/>");
+        let body = vize_shared_lib::cstr!("<img {header}/>");
         let expected = usize::from(header.starts_with("title"));
         assert_eq!(
             parity(Dialect::Vue, &body, "\n", Locale::En).len(),

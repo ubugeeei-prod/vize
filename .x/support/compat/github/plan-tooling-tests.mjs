@@ -9,6 +9,7 @@ import {
 } from "node:fs";
 import { dirname, join, matchesGlob, posix, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { javascriptRoots, rustRoots } from "../../repository-layout.ts";
 import { retiredToolingDrift, retiredToolingLedgerTest } from "../../retired-tooling-languages.ts";
 import { cacheInputs } from "../../../config/vite-plus/task-inputs.ts";
 import {
@@ -30,7 +31,7 @@ import { nativeScopedCaptureRequired } from "./native-scoped-capture.ts";
 
 import { nativeVaporCaptureRequired } from "./native-vapor-capture.mjs";
 import { nativeAttributeValues7502CaptureRequired } from "./native-attribute-values-7502-capture.mjs";
-import { isVOnCorpusInput, V_ON_GATE } from "../davinci/lib/v-on-corpus.ts";
+import { isVOnCorpusInput, V_ON_GATE } from "../next/lib/v-on-corpus.ts";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
 const globalInputs = [...cacheInputs.workspace, "pnpm-workspace.yaml"];
@@ -261,12 +262,12 @@ export const dedicatedPrToolingTests = [
 // An import specifier or a call argument naming the entry: `createRequire(…)(…)`,
 // `path.join(root, …)` and `new URL(…)` load or read it as `require(…)` does.
 const localNativeRuntimeImport =
-  /(?:\b(?:from|import)\s*["'][^"']*npm\/native\/index\.js["']|[(,]\s*["'][^"']*npm\/native\/index\.js["']|\.artifacts\/native\/)/u;
+  /(?:\b(?:from|import)\s*["'][^"']*ffi\/node\/index\.js["']|[(,]\s*["'][^"']*ffi\/node\/index\.js["']|\.artifacts\/native\/)/u;
 // Without `nativePath`, the TypeScript plugin's provider resolves `@vizejs/native`, so
 // importing or requiring its entry loads the addon. Its CJS chain is outside the import
 // closure; only a load counts, not the path listed as data.
 const typescriptPluginRuntimeLoad =
-  /(?:\b(?:from|import)\s*\(?\s*|(?:\brequire|\))\s*\(\s*(?:[\w$.]+\s*\([^"'()]*)?)["'][^"']*npm\/typescript-plugin\/index\.cjs["']/u;
+  /(?:\b(?:from|import)\s*\(?\s*|(?:\brequire|\))\s*\(\s*(?:[\w$.]+\s*\([^"'()]*)?)["'][^"']*typechecker\/adapters\/typescript-plugin\/index\.cjs["']/u;
 const workspaceNativePackageImport =
   /\b(?:from\s*|import\s*(?:\(\s*)?|require\s*\(\s*)["']@vizejs\/native["']/u;
 // Runs the workspace CLI from a packed consumer, so no import names the addon. Without a
@@ -288,12 +289,29 @@ const thirdPartySource = (member) => member.split("/").includes("node_modules");
 // Task configuration modules are data: their globs and directories describe
 // task inputs and commands, not files their importers read. Exact file names
 // in them still select.
-const configurationData = (member) => member.startsWith("tools/config/");
+const configurationData = (member) => member.startsWith(".x/config/");
+// The folder table is data too. A test or a narrow helper that asks it for the
+// Rust or the JavaScript packages reads all of their folders.
+const folderTable = ".x/support/repository-layout.ts";
+const tableReferences = (source) => [
+  ...(/\b(?:in)?(?:[rR]ust|[pP]roduct)(?:Roots|Package)/u.test(source) ? rustRoots : []),
+  ...(/\b(?:in)?(?:[jJ]avascript|[pP]roduct)(?:Roots|Package)/u.test(source)
+    ? javascriptRoots
+    : []),
+];
+
+// The role folders have everyday names: a lone "compiler" is a word unless the
+// source joins it to a path.
+const roleWords = new Set([...rustRoots, ...javascriptRoots].map((root) => root.split("/")[0]));
+const joinedWord = (source, word) =>
+  new RegExp(`\\b(?:join|resolve)\\([^()]*["'\`]${word}["'\`]\\s*,?\\s*\\)`, "u").test(source);
 
 /** Repository path references that can show what a closure member reads. */
 export function memberReferences(member, source, importers) {
-  if (thirdPartySource(member)) return [];
-  const found = proseReferences(source);
+  if (thirdPartySource(member) || member === folderTable) return [];
+  const found = proseReferences(source).filter(
+    (reference) => !roleWords.has(reference) || joinedWord(source, reference),
+  );
   // File-backed observers are loaded relative to their owner, including through shared helpers.
   const urls =
     /\bnew\s+URL\(\s*(["'`])(\.\.?\/[^"'\x60\\\r\n?#]+)\1\s*,\s*import\.meta\.url\s*,?\s*\)/gu;
@@ -306,7 +324,7 @@ export function memberReferences(member, source, importers) {
     return found.filter((reference) => !globReference(reference) && namesFile(reference));
   return importers > SHARED_HELPER_IMPORTERS
     ? found.filter((reference) => !topLevelOnly(reference) && !globReference(reference))
-    : found;
+    : [...found, ...tableReferences(source)];
 }
 
 export function planToolingTests(paths, options = {}) {
@@ -327,12 +345,12 @@ function planToolingTestsInCheckout(
   // Tests can reference the owning manifest without naming its generated shell or driver.
   const owners = paths.flatMap((path) => {
     const script =
-      /^(?:tools\/config\/pkl\/scripts\/)?\.github\/scripts\/workflows\/([\w-]+)\//u.exec(path);
+      /^(?:\.x\/config\/pkl\/scripts\/)?\.github\/scripts\/workflows\/([\w-]+)\//u.exec(path);
     if (script && script[1] !== "shared") return [".github/workflows/" + script[1] + ".yml"];
-    const moved = /^tools\/ci\/workflows\/([\w-]+)\//u.exec(path);
+    const moved = /^\.x\/ci\/workflows\/([\w-]+)\//u.exec(path);
     if (moved) return [".github/workflows/" + moved[1] + ".yml"];
     const definition =
-      /^tools\/config\/pkl\/(?:workflows\/[^/]+\/([\w-]+)\.pkl|parts\/([\w-]+)\/)/u.exec(path);
+      /^\.x\/config\/pkl\/(?:workflows\/[^/]+\/([\w-]+)\.pkl|parts\/([\w-]+)\/)/u.exec(path);
     return definition ? [".github/workflows/" + (definition[1] ?? definition[2]) + ".yml"] : [];
   });
   paths = [...new Set([...paths, ...owners])];
@@ -346,7 +364,7 @@ function planToolingTestsInCheckout(
   const global = code.some(
     (path) =>
       matchesAny(path, globalInputs) ||
-      /^(?:\.github\/(?:scripts\/workflows\/shared|actions\/stage-workflow-scripts)\/|tools\/config\/pkl\/(?:Actions|ShellScript)\.pkl$|tools\/ci\/lib\/(?:scripts\/|(?:Actions|ShellScript)\.pkl$))/u.test(
+      /^(?:\.github\/(?:scripts\/workflows\/shared|actions\/stage-workflow-scripts)\/|\.x\/config\/pkl\/(?:Actions|ShellScript)\.pkl$|\.x\/ci\/lib\/(?:scripts\/|(?:Actions|ShellScript)\.pkl$))/u.test(
         path,
       ),
   );

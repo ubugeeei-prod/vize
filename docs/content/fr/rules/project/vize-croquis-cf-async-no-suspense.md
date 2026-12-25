@@ -87,8 +87,8 @@ Le CLI n’émet pas ce code actuellement ; aucune configuration de règle du CL
 
 ## Voir aussi
 
-[Explication publique](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/src/commands/explain/snapshots/en.txt)
+[Explication publique](https://github.com/ubugeeei-prod/vize/blob/main/cli/vize/src/commands/explain/snapshots/en.txt)
 
-[Producteur de diagnostics](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_croquis_cf/src/rules/boundary.rs)
+[Producteur de diagnostics](https://github.com/ubugeeei-prod/vize/blob/main/semantic/project/src/rules/boundary.rs)
 
 [Index des règles inter-fichiers](../cross-file.md)

@@ -126,15 +126,15 @@ test("manifests are resolved before any publish rewrites a sibling package.json"
   const bin = path.join(root, "bin");
   try {
     fs.mkdirSync(bin);
-    fs.writeFileSync(path.join(root, "pnpm-workspace.yaml"), 'packages:\n  - "npm/*"\n');
+    fs.writeFileSync(path.join(root, "pnpm-workspace.yaml"), 'packages:\n  - "builders/*"\n');
     const manifest = (name: string, dependencies = {}) =>
       JSON.stringify({ name, version: "1.0.0", dependencies });
     for (const [dir, json] of [
       ["b", manifest("@vizejs/b")],
       ["a", manifest("@vizejs/a", { "@vizejs/b": "workspace:*" })],
     ]) {
-      fs.mkdirSync(path.join(root, "npm", dir), { recursive: true });
-      fs.writeFileSync(path.join(root, "npm", dir, "package.json"), json);
+      fs.mkdirSync(path.join(root, "integrations", dir), { recursive: true });
+      fs.writeFileSync(path.join(root, "integrations", dir, "package.json"), json);
     }
     writeFakeNpmRegistry(bin);
     // Publishing b rewrites its manifest non-atomically, like napi's prepublishOnly.
@@ -147,7 +147,13 @@ test("manifests are resolved before any publish rewrites a sibling package.json"
     );
     const result = runReleaseCommand(
       "publish_npm_package_dirs",
-      [path.join(root, "npm/b"), path.join(root, "npm/a"), "--concurrency", "1", "--no-wait"],
+      [
+        path.join(root, "integrations/b"),
+        path.join(root, "integrations/a"),
+        "--concurrency",
+        "1",
+        "--no-wait",
+      ],
       {
         cwd: root,
         env: {
@@ -159,7 +165,9 @@ test("manifests are resolved before any publish rewrites a sibling package.json"
       },
     );
     assert.equal(result.status, 0, `${result.stderr}\n${result.stdout}`);
-    const published = JSON.parse(fs.readFileSync(path.join(root, "npm/a/package.json"), "utf8"));
+    const published = JSON.parse(
+      fs.readFileSync(path.join(root, "integrations/a/package.json"), "utf8"),
+    );
     assert.deepEqual(published.dependencies, { "@vizejs/b": "1.0.0" });
   } finally {
     fs.rmSync(root, { recursive: true, force: true });

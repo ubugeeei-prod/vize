@@ -11,11 +11,11 @@
 )]
 
 use vize_atelier_core::{ElementNode, ElementType, StaticType, TemplateChildNode, get_static_type};
-use vize_l0::side_table::SideTable;
-use vize_l1_to_l2::pass::StaticAnalysis;
-use vize_l2::dump::{
+use vize_ir_l1_to_l2::pass::StaticAnalysis;
+use vize_ir_l2::dump::{
     Component as DumpComponent, Element as DumpElement, Op as DumpOp, Slot as DumpSlot,
 };
+use vize_shared_lib::side_table::SideTable;
 
 use super::hoist::{HoistCounters, Mode, fact_of, predict, predict_for_item, replay_or_dormant};
 use super::hoist_old::{

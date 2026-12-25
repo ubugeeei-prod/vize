@@ -125,7 +125,7 @@ pub(super) static FALLBACK_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::n
 pub(super) fn warn_fallback(step: FallbackStep, error: &CorsaError) {
     let cause = classify_fallback_cause(error);
     tracing::warn!(
-        target: "vize_canon::corsa::fallback",
+        target: "vize_typechecker::corsa::fallback",
         fallback = ?step,
         cause = cause.label(),
         error = %error,

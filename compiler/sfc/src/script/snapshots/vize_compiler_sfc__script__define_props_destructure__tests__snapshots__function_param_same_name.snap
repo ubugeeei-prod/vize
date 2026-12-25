@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_sfc/src/script/define_props_destructure.rs
+source: compiler/sfc/src/script/define_props_destructure.rs
 expression: result
 ---
 function test(value) {

@@ -6,7 +6,7 @@
 #
 # Run with: `cargo +nightly fuzz run <target>` from the tests/fuzz/ directory.
 # Targets are bootstrapped from `corpus/<target>/` (seeded from
-# repository fixtures by `tools/ci/commands/fuzz/seed-corpus.ts`).
+# repository fixtures by `.x/ci/commands/fuzz/seed-corpus.ts`).
 [package]
 name = "vize_fuzz"
 version = "0.0.0"
@@ -22,20 +22,18 @@ libfuzzer-sys = "0.4"
 oxc_allocator = { version = "=0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f" }
 oxc_parser = { version = "=0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f" }
 oxc_span = { version = "=0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f" }
-vize_armature = { path = "../../crates/vize_armature" }
-vize_atelier_core = { path = "../../crates/vize_atelier_core" }
-vize_atelier_sfc = { path = "../../crates/vize_atelier_sfc", default-features = false, features = [
-  "native",
-] }
-vize_atelier_dom = { path = "../../crates/vize_atelier_dom" }
-vize_croquis = { path = "../../crates/vize_croquis" }
-vize_curator = { path = "../../crates/vize_curator" }
-vize_l0 = { path = "../../davinci/vize_l0" }
-vize_l1 = { path = "../../davinci/vize_l1" }
-vize_l1_to_l2 = { path = "../../davinci/vize_l1_to_l2" }
-vize_l2 = { path = "../../davinci/vize_l2" }
-vize_l2_to_l3 = { path = "../../davinci/vize_l2_to_l3" }
-vize_l3 = { path = "../../davinci/vize_l3" }
+vize_parser = { path = "../../compiler/parser" }
+vize_atelier_core = { path = "../../compiler/legacy/atelier_core" }
+vize_compiler_sfc = { path = "../../compiler/sfc", default-features = false, features = ["native"] }
+vize_compiler_vdom = { path = "../../compiler/vdom" }
+vize_semantic = { path = "../../semantic/semantic" }
+vize_inspector = { path = "../../inspector/inspector" }
+vize_shared_lib = { path = "../../shared/shared_lib" }
+vize_ir_l1 = { path = "../../next/l1" }
+vize_ir_l1_to_l2 = { path = "../../next/l1_to_l2" }
+vize_ir_l2 = { path = "../../next/l2" }
+vize_ir_l2_to_l3 = { path = "../../next/l2_to_l3" }
+vize_ir_l3 = { path = "../../next/l3" }
 
 [[bin]]
 name = "sfc_parse"
@@ -111,4 +109,4 @@ bench = false
 [workspace]
 
 [patch."https://github.com/oxc-project/oxc"]
-oxc_parser = { path = "../../upstream/forks/oxc_parser_compat" }
+oxc_parser = { path = "../../.x/upstream/forks/oxc_parser_compat" }

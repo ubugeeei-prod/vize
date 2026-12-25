@@ -24,14 +24,14 @@ pub(super) fn uri_to_path(uri: &str, working_dir: &Path) -> Option<PathBuf> {
 pub(super) fn collect_sfc_compile_diagnostic(
     _uri: &str,
     source: &str,
-    descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
+    descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
 ) -> Option<Diagnostic> {
     let script_setup = descriptor.script_setup.as_ref()?;
-    if !vize_atelier_sfc::script_setup_has_semantic_validator_candidates(&script_setup.content) {
+    if !vize_compiler_sfc::script_setup_has_semantic_validator_candidates(&script_setup.content) {
         return None;
     }
 
-    let Err(error) = vize_atelier_sfc::validate_script_setup_semantics_located(
+    let Err(error) = vize_compiler_sfc::validate_script_setup_semantics_located(
         &script_setup.content,
         script_setup.loc.start,
         source,

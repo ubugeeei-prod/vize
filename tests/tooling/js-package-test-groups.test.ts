@@ -1,4 +1,4 @@
-import { workspaceTaskSteps } from "../../tools/config/vite-plus/task-plan.ts";
+import { workspaceTaskSteps } from "../../.x/config/vite-plus/task-plan.ts";
 import { packageCommands, packageScripts } from "./support/package-task-source.ts";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -8,19 +8,19 @@ import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parse, parseAllDocuments } from "yaml";
 
-import type { PackagePath } from "../../tools/config/vite-plus/task-helpers.ts";
-import { testedPackages } from "../../tools/config/vite-plus/task-inputs.ts";
-import { testedPackageGroups } from "../../tools/config/vite-plus/tested-package-groups.ts";
-import { testAndBenchmarkTasks } from "../../tools/config/vite-plus/tasks/test-benchmark.ts";
-import { jsInstallFilters } from "../../tools/support/compat/github/install-js-checks.ts";
-import { aggregateFullJsPackageResults } from "../../tools/support/compat/github/require-needs-success.ts";
+import type { PackagePath } from "../../.x/config/vite-plus/task-helpers.ts";
+import { testedPackages } from "../../.x/config/vite-plus/task-inputs.ts";
+import { testedPackageGroups } from "../../.x/config/vite-plus/tested-package-groups.ts";
+import { testAndBenchmarkTasks } from "../../.x/config/vite-plus/tasks/test-benchmark.ts";
+import { jsInstallFilters } from "../../.x/support/compat/github/install-js-checks.ts";
+import { aggregateFullJsPackageResults } from "../../.x/support/compat/github/require-needs-success.ts";
 import {
   planAffectedJs,
   readJsWorkspace,
-} from "../../tools/support/compat/github/plan-affected-js.ts";
+} from "../../.x/support/compat/github/plan-affected-js.ts";
 import { checkWorkflowJobSources, readRepoFile, root } from "./support/github-workflows.ts";
 import { requiredUiConformance } from "./support/ui-conformance-contract.ts";
-import { javascriptRoots } from "../../tools/support/repository-layout.ts";
+import { javascriptRoots } from "../../.x/support/repository-layout.ts";
 
 type Manifest = {
   name: string;
@@ -66,7 +66,11 @@ const command = (name: string) => {
 const manifests = new Map<PackagePath, Manifest>(
   execFileSync(
     "git",
-    ["ls-files", "--", ...javascriptRoots.map((directory) => `${directory}/**/package.json`)],
+    [
+      "ls-files",
+      "--",
+      ...javascriptRoots.map((directory) => `:(glob)${directory}/**/package.json`),
+    ],
     { cwd: root, encoding: "utf8" },
   )
     .trim()
@@ -126,7 +130,7 @@ void test("PR package groups test every package in testedPackages exactly once",
 });
 
 void test("Musea Nuxt packed consumers run in ordinary and full builder qualification", () => {
-  const pkg: PackagePath = "./npm/framework/musea-nuxt";
+  const pkg: PackagePath = "./gallery/adapters/nuxt";
   assert.equal(testedPackages.filter((candidate) => candidate === pkg).length, 1);
   assert.deepEqual(
     testedPackageGroups
@@ -140,7 +144,7 @@ void test("Musea Nuxt packed consumers run in ordinary and full builder qualific
   );
   for (const taskName of ["test:js", "test:js:builders"])
     assert.ok(command(taskName).some((step) => step.arguments?.includes(pkg)));
-  const plan = planAffectedJs(readJsWorkspace(root), ["npm/framework/musea-nuxt/src/plugin.ts"]);
+  const plan = planAffectedJs(readJsWorkspace(root), ["gallery/adapters/nuxt/src/plugin.ts"]);
   assert.ok(plan.packages.includes(pkg.slice(2)));
   assert.ok(plan.groups.includes("builders"));
 });
@@ -199,7 +203,7 @@ void test("full qualification runs the complete existing partition independently
               {
                 uses: "./.github/actions/test-bun-host",
                 condition:
-                  "${{ !cancelled() && matrix.group == 'builders' && hashFiles('npm/native/*.node') != '' }}",
+                  "${{ !cancelled() && matrix.group == 'builders' && hashFiles('ffi/node/*.node') != '' }}",
                 options: undefined,
               },
             ]
@@ -216,7 +220,7 @@ void test("full qualification runs the complete existing partition independently
   const report = gate.steps?.at(-1);
   assert.equal(
     report?.run,
-    "node tools/support/compat/github/require-needs-success.ts --full-js-packages",
+    "node .x/support/compat/github/require-needs-success.ts --full-js-packages",
   );
   assert.deepEqual(report?.env, { NEEDS_JSON: "${{ toJSON(needs) }}" });
 });
@@ -244,7 +248,7 @@ void test("the stable full JS gate refuses every incomplete or unsuccessful upst
   }
   for (const input of [null, [], {}, "success", { ...green, omitted: { result: "success" } }])
     assert.throws(() => aggregateFullJsPackageResults(input), /requires exactly/);
-  const executable = path.join(root, "tools/support/compat/github/require-needs-success.ts");
+  const executable = path.join(root, ".x/support/compat/github/require-needs-success.ts");
   for (const [needs, status] of [
     [green, 0],
     [{ ...green, "full-js-package-tests": { result: "failure" } }, 1],
@@ -269,7 +273,7 @@ void test("group tasks keep the full set's preparation, wrapper, order and concu
   const run = (packages: readonly string[]) => ({
     program: "node",
     arguments: [
-      "npm/native/scripts/test-preparation.mjs",
+      "ffi/node/scripts/test-preparation.mjs",
       "vp",
       "run",
       ...packages.flatMap((pkg) => ["--filter", pkg]),
@@ -288,7 +292,10 @@ void test("group tasks keep the full set's preparation, wrapper, order and concu
       name,
     );
   }
-  assert.deepEqual(command("build:oxlint-qualification"), [native, build("./npm/linter/oxlint")]);
+  assert.deepEqual(command("build:oxlint-qualification"), [
+    native,
+    build("./linter/adapters/oxlint"),
+  ]);
 });
 
 void test("PR CI runs each affected group once and keeps qualification and conformance separate", () => {
@@ -328,7 +335,7 @@ void test("PR CI runs each affected group once and keeps qualification and confo
     (step) => step.run === "vp run --workspace-root build:oxlint-qualification",
   );
   const qualify = qualification.findIndex(
-    (step) => step.run === "node npm/linter/oxlint/scripts/check-project-transport.mjs",
+    (step) => step.run === "node linter/adapters/oxlint/scripts/check-project-transport.mjs",
   );
   assert.ok(build >= 0 && build < qualify, "the job builds the addon and bundles it qualifies");
 
@@ -340,24 +347,24 @@ void test("PR CI runs each affected group once and keeps qualification and confo
   const trusted = (check.jobs["build-js-packages"]?.steps ?? [])
     .flatMap((step) => step.run ?? [])
     .join("\n");
-  assert.ok(conformance.includes("vp run --filter './npm/native' build:ci"));
+  assert.ok(conformance.includes("vp run --filter './ffi/node' build:ci"));
   for (const run of conformance.split(" && ").filter((part) => part.startsWith("vp run --filter")))
     assert.ok(trusted.includes(run), `the trusted build-js-packages job also runs ${run}`);
 });
 
 await test("UI's actual production Vue consumer has its locked fixture in the filtered install only", () => {
-  const configPath = path.join(root, "npm/ui/vite.production-vue.config.ts");
+  const configPath = path.join(root, "ui/ui/vite.production-vue.config.ts");
   const source = fs.readFileSync(configPath, "utf8");
   const selected = source.match(
-    /const example = fileURLToPath\(new URL\("([^"]+)", import\.meta\.url\)\)/u,
+    /const example = fileURLToPath\(\s*new URL\("([^"]+)", import\.meta\.url\),?\s*\)/u,
   );
   assert.ok(selected, "the real production configuration selects an example package");
   const fixtureManifest = fileURLToPath(new URL(selected[1], pathToFileURL(configPath)));
   const fixture = path.relative(root, path.dirname(fixtureManifest)).split(path.sep).join("/");
   const fixtureFilter = `{./${fixture}}...`;
-  assert.equal(fixtureFilter, "{./npm/builder/vite/example}...");
+  assert.equal(fixtureFilter, "{./builders/vite/example}...");
   const installerPlan = planAffectedJs(readJsWorkspace(root), [
-    "tools/support/compat/github/install-js-checks.ts",
+    ".x/support/compat/github/install-js-checks.ts",
   ]);
   const groups = testedPackageGroups.map(({ name }) => name);
   assert.deepEqual(installerPlan.groups, groups);
@@ -367,9 +374,9 @@ await test("UI's actual production Vue consumer has its locked fixture in the fi
   for (const { packages } of testedPackageGroups) {
     for (const pkg of packages) assert.ok(installerPlan.packages.includes(pkg.slice(2)), pkg);
   }
-  const ui = manifests.get("./npm/ui");
+  const ui = manifests.get("./ui/ui");
   assert.ok(
-    packageScripts("npm/ui", ui?.scripts)?.test?.includes(
+    packageScripts("ui/ui", ui?.scripts)?.test?.includes(
       "vp test run --config vite.production-vue.config.ts",
     ),
   );
@@ -402,8 +409,8 @@ await test("UI's actual production Vue consumer has its locked fixture in the fi
   for (const { name, packages, prebuilt } of testedPackageGroups) {
     const baseline = [
       packageName,
-      "{./tools}...",
-      "{./npm/native}...",
+      "{./.x}...",
+      "{./ffi/node}...",
       ...[...packages, ...prebuilt].map((pkg) => `{${pkg}}...`),
     ];
     assert.deepEqual(
@@ -413,18 +420,18 @@ await test("UI's actual production Vue consumer has its locked fixture in the fi
     );
   }
   for (const [group, packages] of [
-    ["ui-conformance", ["./npm/ui", "./npm/cli"]],
-    ["fresco-conformance", ["./npm/fresco-native"]],
-    ["original-project", ["./npm/linter/oxlint"]],
+    ["ui-conformance", ["./ui/ui", "./cli/npm/vize"]],
+    ["fresco-conformance", ["./tui/native"]],
+    ["original-project", ["./linter/adapters/oxlint"]],
   ] as const) {
     assert.deepEqual(
       jsInstallFilters(group),
-      [packageName, "{./tools}...", "{./npm/native}...", ...packages.map((pkg) => `{${pkg}}...`)],
+      [packageName, "{./.x}...", "{./ffi/node}...", ...packages.map((pkg) => `{${pkg}}...`)],
       group,
     );
   }
   assert.ok(
-    jsInstallFilters("builders").includes("{./tools}..."),
-    "builder tests install dependencies owned by tools/package.json",
+    jsInstallFilters("builders").includes("{./.x}..."),
+    "builder tests install dependencies owned by .x/package.json",
   );
 });

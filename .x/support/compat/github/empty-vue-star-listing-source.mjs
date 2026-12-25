@@ -7,6 +7,7 @@ import { after } from "node:test";
 import { pathToFileURL } from "node:url";
 import { gunzipSync } from "node:zlib";
 import { parse } from "yaml";
+import { roleFolderPath } from "../../role-move-source.ts";
 import {
   listStarCounterpartFiles,
   ownedCounterpartTemporaryRoot,
@@ -39,9 +40,19 @@ const git = (root, args, input) =>
     maxBuffer: 64 * 1024 * 1024,
     env: { ...process.env, GIT_NO_LAZY_FETCH: "1", GIT_ALLOW_PROTOCOL: "" },
   });
+/** The listing names two workflows by their file names before the NN-subject rename. */
+const renamedWorkflows = new Map([
+  [
+    ".github/workflows/typechecker-native-phases.yml",
+    ".github/workflows/04-typechecker-native-phases.yml",
+  ],
+  [".github/workflows/davinci-canon-scaling.yml", ".github/workflows/03-canon-scaling.yml"],
+]);
+/** Where a listed file lives in the current tree. */
+export const starListingLivePath = (file) => renamedWorkflows.get(file) ?? roleFolderPath(file);
 function regular(root, file) {
   let target = root;
-  for (const segment of file.split("/")) {
+  for (const segment of starListingLivePath(file).split("/")) {
     target = path.join(target, segment);
     assert(!fs.lstatSync(target).isSymbolicLink(), "no source symlink: " + file);
   }
@@ -83,16 +94,6 @@ assert.equal(sha(mainInverseRaw), metadata.mainUnion.inverseCapsule.rawSHA256);
 const mainInverses = JSON.parse(mainInverseRaw);
 assert.equal(mainInverses.length, metadata.mainUnion.inverseCapsule.count);
 const proofs = new WeakMap();
-/** The listing names two workflows by their file names before the NN-subject rename. */
-const renamedWorkflows = new Map([
-  [
-    ".github/workflows/typechecker-native-phases.yml",
-    ".github/workflows/04-typechecker-native-phases.yml",
-  ],
-  [".github/workflows/davinci-canon-scaling.yml", ".github/workflows/03-canon-scaling.yml"],
-]);
-/** Where a listed file lives in the current tree. */
-export const starListingLivePath = (file) => renamedWorkflows.get(file) ?? file;
 function raw(root, source, files, locate = (file) => file) {
   const listed = new Map(files.map((file) => [locate(file), file]));
   const tree = git(root, ["ls-tree", "-z", source, "--", ...listed.keys()]);
@@ -132,11 +133,7 @@ function confirm(owned) {
   assert.equal(git(owned.root, ["rev-parse", "HEAD"]).toString().trim(), owned.head);
   assert.equal(git(owned.root, ["for-each-ref", "--format=%(refname)", "refs/replace"]).length, 0);
   for (const [file, body] of owned.live)
-    assertBytes(
-      regular(owned.root, starListingLivePath(file)),
-      body,
-      "same complete current source: " + file,
-    );
+    assertBytes(regular(owned.root, file), body, "same complete current source: " + file);
 }
 
 const setupWorkflows = new Set([".github/workflows/typechecker-native-phases.yml"]);
@@ -498,7 +495,7 @@ export function starListingLexicalReader(copiedRoot) {
     value = owned(packet);
   const read = (file) => {
     assert(metadata.javascriptPaths.includes(file), "one closed current lexical JS93 source");
-    const current = regular(copiedRoot, starListingLivePath(file));
+    const current = regular(copiedRoot, file);
     assertBytes(current, value.live.get(file), "complete actual copied lexical source");
     if (lexicalCounterparts.has(file) || setupWorkflows.has(file) || unpinnedWorkflows.has(file)) {
       owned(packet);

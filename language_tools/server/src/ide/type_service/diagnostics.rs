@@ -1,7 +1,7 @@
 //! Type diagnostic collection.
 //!
-//! Converts vize_canon type check results into LSP diagnostics,
-//! including support for the legacy vize_canon type checker and
+//! Converts vize_typechecker type check results into LSP diagnostics,
+//! including support for the legacy vize_typechecker type checker and
 //! batch type checking via Corsa.
 #![expect(
     clippy::disallowed_methods,
@@ -12,7 +12,7 @@ use tower_lsp::lsp_types::{
     CodeDescription, Diagnostic, DiagnosticRelatedInformation, DiagnosticSeverity, Location,
     NumberOrString, Position, Range, Url,
 };
-use vize_canon::{
+use vize_typechecker::{
     SfcTypeCheckOptions as TypeCheckOptions, SfcTypeSeverity as TypeSeverity, type_check_sfc,
     type_check_sfc_with_legacy_vue2, type_check_sfc_with_options_api,
 };
@@ -52,7 +52,7 @@ impl TypeService {
             return vec![];
         };
 
-        // Use vize_canon's strict type checker
+        // Use vize_typechecker's strict type checker
         let options = TypeCheckOptions {
             filename: uri.path().to_string().into(),
             strict: lsp_options.strict,
@@ -177,9 +177,11 @@ impl TypeService {
             .collect()
     }
 
-    /// Collect diagnostics using the legacy vize_canon type checker.
+    /// Collect diagnostics using the legacy vize_typechecker type checker.
     /// This is kept for backwards compatibility and can be removed later.
-    #[deprecated(note = "Use collect_diagnostics which uses the stricter vize_canon type checker")]
+    #[deprecated(
+        note = "Use collect_diagnostics which uses the stricter vize_typechecker type checker"
+    )]
     pub fn collect_diagnostics_legacy(state: &ServerState, uri: &Url) -> Vec<Diagnostic> {
         let Some(content) = state.documents.text_snapshot(uri) else {
             return vec![];
@@ -197,7 +199,7 @@ impl TypeService {
         let ctx = Self::build_type_context(&descriptor);
 
         // Run type checker
-        let checker = vize_canon::TypeChecker::new();
+        let checker = vize_typechecker::TypeChecker::new();
         let result = checker.check_template(&template.content, &ctx);
 
         // Template block offset
@@ -224,8 +226,8 @@ impl TypeService {
                         },
                     },
                     severity: Some(match diag.severity {
-                        vize_canon::TypeSeverity::Error => DiagnosticSeverity::ERROR,
-                        vize_canon::TypeSeverity::Warning => DiagnosticSeverity::WARNING,
+                        vize_typechecker::TypeSeverity::Error => DiagnosticSeverity::ERROR,
+                        vize_typechecker::TypeSeverity::Warning => DiagnosticSeverity::WARNING,
                     }),
                     code: Some(NumberOrString::Number(diag.code.code() as i32)),
                     source: Some("vize/types".to_string()),
@@ -267,7 +269,7 @@ impl TypeService {
     pub fn get_batch_diagnostics_for_file(
         state: &ServerState,
         uri: &Url,
-    ) -> Vec<vize_canon::BatchDiagnostic> {
+    ) -> Vec<vize_typechecker::BatchDiagnostic> {
         let file_path = match uri.to_file_path() {
             Ok(p) => p,
             Err(_) => return vec![],
@@ -287,8 +289,8 @@ impl TypeService {
 
 /// Convert byte offset to (line, column), both 0-indexed for LSP.
 ///
-/// Shared, UTF-16-correct implementation in `vize_l0::line_index` (#1389).
-pub(super) use vize_l0::line_index::offset_to_line_col;
+/// Shared, UTF-16-correct implementation in `vize_shared_lib::line_index` (#1389).
+pub(super) use vize_shared_lib::line_index::offset_to_line_col;
 
 #[cfg(test)]
 mod diagnostics_tests;

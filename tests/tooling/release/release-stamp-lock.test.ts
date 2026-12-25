@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { stampCargoLock } from "../../../tools/support/release/release/stamp.ts";
+import { stampCargoLock } from "../../../.x/support/release/release/stamp.ts";
 
 test("the release stamp updates every workspace-version example crate", () => {
   const examples = [

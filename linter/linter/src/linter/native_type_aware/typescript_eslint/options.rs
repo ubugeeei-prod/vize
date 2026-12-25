@@ -1,7 +1,7 @@
 //! `linter.ruleOptions` for the typescript-eslint checks, in the shape the
 //! corsa rules read from `__ruleOptions` (ESLint's option list).
 use serde_json::{Value, json};
-use vize_l0::config::TypeAwareRuleOptions;
+use vize_shared_lib::config::TypeAwareRuleOptions;
 
 /// The configured option list for one corsa rule, if any.
 pub(super) fn for_rule(options: &TypeAwareRuleOptions, corsa_rule: &str) -> Option<Value> {
@@ -15,7 +15,7 @@ pub(super) fn for_rule(options: &TypeAwareRuleOptions, corsa_rule: &str) -> Opti
 mod tests {
     use super::for_rule;
     use serde_json::json;
-    use vize_l0::config::TypeAwareRuleOptions;
+    use vize_shared_lib::config::TypeAwareRuleOptions;
 
     fn configured() -> TypeAwareRuleOptions {
         serde_json::from_value(json!({

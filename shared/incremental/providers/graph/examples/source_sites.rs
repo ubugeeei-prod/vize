@@ -5,8 +5,8 @@ use davinci_harness::{
 };
 use std::hint::black_box;
 use vize_incremental::{BlockKind, ResidentDatabase};
-use vize_l0::{Lang, cstr};
-use vize_l3::op::OpId;
+use vize_shared_lib::{Lang, cstr};
+use vize_ir_l3::op::OpId;
 use vize_resident_graph::TemplateQueries;
 
 #[global_allocator]

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/config/pkl/scripts/tools/support/compat/github/native-javascript-sfc-membership.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/scripts/.x/support/compat/github/native-javascript-sfc-membership.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 # Execute the admitted project-membership and ownership laws on the original native recipe.
 set -euo pipefail
 if [[ "$GITHUB_EVENT_NAME" != pull_request && "$GITHUB_EVENT_NAME" != schedule ]]; then exit 0; fi
@@ -13,7 +13,7 @@ for specification in recent_issues::javascript_sfc_membership:2 artifacts::javas
   filter="${specification%:*}"
   expected="${specification##*:}"
   packet="$VIZE_UNKNOWN_COMPAT_CAPTURE/${filter//:/_}.log"
-  cargo test --locked --profile ci-opt -p vize_canon --lib "$filter" \
+  cargo test --locked --profile ci-opt -p vize_typechecker --lib "$filter" \
     --config 'profile.ci-opt.inherits="release"' \
     --config 'profile.ci-opt.lto="thin"' \
     --config 'profile.ci-opt.codegen-units=16' -- --nocapture --test-threads=1 2>&1 | tee "$packet"

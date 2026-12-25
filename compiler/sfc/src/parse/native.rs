@@ -2,8 +2,8 @@
 
 use std::borrow::Cow;
 use vize_carton::FxHashMap;
-use vize_l1::container::Vue;
-use vize_l1::container::vue::boundary::{
+use vize_ir_l1::container::Vue;
+use vize_ir_l1::container::vue::boundary::{
     CompatBlock, CompatBlockLocation, CompatSplitError, is_setup_script, split_blocks, tag_name_eq,
 };
 
@@ -191,7 +191,7 @@ fn parse_complete_sfc<'a>(
                     .cloned()
                     .unwrap_or(Cow::Borrowed("$style"))
             });
-            for css_var in vize_croquis::sfc::__internal::extract_css_vars(&content) {
+            for css_var in vize_semantic::sfc::__internal::extract_css_vars(&content) {
                 if !descriptor
                     .css_vars
                     .iter()

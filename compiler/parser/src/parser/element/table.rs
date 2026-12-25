@@ -4,8 +4,8 @@
 //! (`ParserOptions::html_tree_construction`); a Vue component template keeps
 //! its authored table structure, as Vue's compiler does.
 
-use vize_l0::Vec;
-use vize_relief::ElementNode;
+use vize_ast::ElementNode;
+use vize_shared_lib::Vec;
 
 use super::super::{Parser, ParserStackEntry, StackInsertion};
 use super::is_html_tree_element;

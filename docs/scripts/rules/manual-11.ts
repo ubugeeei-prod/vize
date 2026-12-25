@@ -3,14 +3,14 @@ import type { JsonValue, RuleExample } from "./types.ts";
 const template = (bad: string, good: string, ruleOptions?: JsonValue): RuleExample => ({
   bad: { language: "vue", source: `<template>\n${bad}\n</template>` },
   good: { language: "vue", source: `<template>\n${good}\n</template>` },
-  evidence: "crates/vize_patina/src/rules/vue/compatibility_template.rs",
+  evidence: "linter/linter/src/rules/vue/compatibility_template.rs",
   ruleOptions,
 });
 
 const sfc = (bad: string, good: string, ruleOptions?: JsonValue): RuleExample => ({
   bad: { language: "vue", source: bad },
   good: { language: "vue", source: good },
-  evidence: "crates/vize_patina/src/rules/vue/compatibility_sfc.rs",
+  evidence: "linter/linter/src/rules/vue/compatibility_sfc.rs",
   ruleOptions,
 });
 
@@ -161,7 +161,7 @@ export const manual11: Record<string, RuleExample> = {
       source:
         '<script setup lang="ts">\nconst label = "a";\n</script>\n<template>\n  <p>{{ label }}</p>\n</template>\n',
     },
-    evidence: "crates/vize_patina/src/rules/vue/max_lines.rs",
+    evidence: "linter/linter/src/rules/vue/max_lines.rs",
     ruleOptions: { max: 10 },
     eslintDifferenceHeading: { en: "Differences from ESLint" },
     eslintDifference: {
@@ -179,7 +179,7 @@ export const manual11: Record<string, RuleExample> = {
       source:
         '<script setup lang="ts">\nconst label = "a";\n</script>\n<template>\n  <p>{{ label }}</p>\n</template>\n',
     },
-    evidence: "crates/vize_patina/src/rules/vue/max_lines_per_block.rs",
+    evidence: "linter/linter/src/rules/vue/max_lines_per_block.rs",
     ruleOptions: { template: 10 },
   },
   "vue/require-prop-comment": sfc(

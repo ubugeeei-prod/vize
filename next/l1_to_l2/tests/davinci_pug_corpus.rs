@@ -21,7 +21,7 @@
 //!
 //! ```text
 //! VIZE_DAVINCI_DIFFERENTIAL_CORPUS=tests/_fixtures/_git \
-//!     cargo test -p vize_l1_to_l2 --features legacy-differential \
+//!     cargo test -p vize_ir_l1_to_l2 --features legacy-differential \
 //!     --test davinci_pug_corpus -- --nocapture
 //! ```
 
@@ -47,10 +47,10 @@ use std::path::{Path, PathBuf};
 
 use sha2::{Digest, Sha256};
 use support::assert_sound;
-use vize_atelier_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
-use vize_l0::Allocator;
-use vize_l1::markup::pug::{check_pug_fidelity, parse_pug};
-use vize_l1_to_l2::lower::pug::lower_pug;
+use vize_compiler_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+use vize_ir_l1::markup::pug::{check_pug_fidelity, parse_pug};
+use vize_ir_l1_to_l2::lower::pug::lower_pug;
+use vize_shared_lib::Allocator;
 
 fn fixture_root() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../tests/_fixtures/davinci-pug")

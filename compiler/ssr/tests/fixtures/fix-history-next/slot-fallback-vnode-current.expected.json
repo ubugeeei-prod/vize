@@ -32,7 +32,7 @@
     "preamble": "import { ssrInterpolate as _ssrInterpolate, ssrRenderComponent as _ssrRenderComponent, ssrRenderSlot as _ssrRenderSlot } from \"@vue/server-renderer\"\nimport { createElementVNode as _createElementVNode, createCommentVNode as _createCommentVNode, createTextVNode as _createTextVNode, resolveComponent as _resolveComponent, renderSlot as _renderSlot, toDisplayString as _toDisplayString, withCtx as _withCtx } from \"vue\"\n"
   },
   "provenance": {
-    "historicalReference": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/slot-fallback-vnode.expected.json",
+    "historicalReference": "compiler/ssr/tests/fixtures/fix-history-next/slot-fallback-vnode.expected.json",
     "historicalSha256": "5ebc501d34723565b01309f47875a360883429c579a67aa3689dbfd4178dfc77",
     "sourceChange": "49bea5a75bc8919912e215c7191f939187dc1f34",
     "observedCommit": "9c3d318cedd30c403be79f3e3ac8800d46624410",

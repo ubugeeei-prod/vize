@@ -2,12 +2,12 @@
 //! text is a print/parse fixed point, the live-fact mirror prints exactly,
 //! and malformed records are refused with their line.
 
-use vize_l0::dump::{Dump, Error as DumpError, Mode as DumpMode};
-use vize_l0::{Allocator, cstr};
-use vize_l2_to_l3::partition::dump::{
+use vize_ir_l2_to_l3::partition::dump::{
     Page as PartitionPage, PartitionRecord as DumpPartitionRecord,
 };
-use vize_l2_to_l3::{PartitionKind, lower};
+use vize_ir_l2_to_l3::{PartitionKind, lower};
+use vize_shared_lib::dump::{Dump, Error as DumpError, Mode as DumpMode};
+use vize_shared_lib::{Allocator, cstr};
 
 const CANONICAL: &str = "\
 [s3-partition-folio]
@@ -35,8 +35,8 @@ fn full_print_is_identity_on_canonical_text() {
 fn the_live_mirror_prints_the_lowered_facts_exactly() {
     let allocator = Allocator::default();
     let source = r#"<main class="shell"><button :disabled="locked" @click="save">{{ label }}</button></main>"#;
-    let (tree, errors) = vize_l1::markup::parse(&allocator, source);
-    let s2 = vize_l1_to_l2::lower(&allocator, &tree, &errors);
+    let (tree, errors) = vize_ir_l1::markup::parse(&allocator, source);
+    let s2 = vize_ir_l1_to_l2::lower(&allocator, &tree, &errors);
     let lowered = lower(&allocator, &s2.artifact.root);
 
     let folio = PartitionPage::of(&lowered.partition);
@@ -54,12 +54,12 @@ fn structural_round_trip_holds_for_both_kinds() {
             DumpPartitionRecord {
                 op: 7,
                 kind: PartitionKind::Dynamic,
-                span: vize_l0::Span::new(3, 9),
+                span: vize_shared_lib::Span::new(3, 9),
             },
             DumpPartitionRecord {
                 op: 8,
                 kind: PartitionKind::Static,
-                span: vize_l0::Span::new(9, 9),
+                span: vize_shared_lib::Span::new(9, 9),
             },
         ],
     };

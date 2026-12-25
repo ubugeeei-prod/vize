@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { calibrateSourcePmu } from "../../tools/benchmarks/scripts/source-pmu-calibration.ts";
+import { calibrateSourcePmu } from "../../.x/benchmarks/scripts/source-pmu-calibration.ts";
 
 void test("calibration admits distinct workload signals and rejects zero-cycle or incomplete controls", () => {
   const root = mkdtempSync(join(tmpdir(), "source-pmu-calibration-"));

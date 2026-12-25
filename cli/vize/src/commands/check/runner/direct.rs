@@ -101,7 +101,7 @@ pub(crate) fn run_direct(args: &CheckArgs) {
     let explicit_input_root = explicit_input_root(&invocation_project_root, &cwd);
     let mut tsconfig_input_cache = TsconfigInputCache::default();
     let mut canonical_paths = CanonicalPathCache::default();
-    let mut package_route_resolver = vize_canon::PackageRouteResolver::default();
+    let mut package_route_resolver = vize_typechecker::PackageRouteResolver::default();
     let check_ignore_set = if project_config.project_root.is_some() {
         super::ignores::CheckIgnoreSet::for_project(&ignores, config_dir)
     } else {
@@ -170,7 +170,7 @@ pub(crate) fn run_direct(args: &CheckArgs) {
     };
     // Referenced programs of one shell reach mostly the same packages.
     let mut import_session = LocalImportSession::default();
-    let program_concurrency = vize_canon::BatchTypeChecker::program_concurrency_limit(
+    let program_concurrency = vize_typechecker::BatchTypeChecker::program_concurrency_limit(
         candidates.len(),
         settings.checkers,
     );

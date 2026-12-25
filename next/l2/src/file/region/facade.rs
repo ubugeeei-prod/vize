@@ -4,7 +4,7 @@ use crate::artifact::{ComponentBody, ComponentFactory, L2TemplateError};
 use crate::expr::JsExpr;
 use crate::op::{Attribute, Namespace};
 use crate::provenance::ProvenanceRecord;
-use vize_l0::{Span, id::NodeId};
+use vize_shared_lib::{Span, id::NodeId};
 
 pub struct TemplateRegion<'f, 'a, P: TemplatePolicy> {
     pub(super) inner: RootRegion<'f, 'a, P>,
@@ -44,7 +44,7 @@ impl<'a, P: TemplatePolicy> ComponentFactory<'a> for TemplateRegion<'_, 'a, P> {
         &mut self,
         tag: &'a str,
         namespace: Namespace,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         body: B,
     ) -> Result<NodeId, L2TemplateError> {
@@ -53,7 +53,7 @@ impl<'a, P: TemplatePolicy> ComponentFactory<'a> for TemplateRegion<'_, 'a, P> {
     fn component<B: ComponentBody<'a>>(
         &mut self,
         name: &'a str,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         body: B,
     ) -> Result<NodeId, L2TemplateError> {

@@ -1,7 +1,7 @@
 //! Original declaration roots retained by the owning head walk, never expressions.
 
 use oxc_ast::ast::{BindingPattern, FormalParameter};
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use super::{ForAlias, ForResolution};
 
@@ -18,7 +18,7 @@ pub(in crate::resolution) struct OriginalForAlias<'a> {
 /// Caller-written parameter/fact pairs cannot mint this capability:
 /// ```compile_fail
 /// use oxc_ast::ast::FormalParameter;
-/// use vize_l2::resolution::{ForAlias, ForAliasDeclaration, ForResolution};
+/// use vize_ir_l2::resolution::{ForAlias, ForAliasDeclaration, ForResolution};
 /// fn substitute<'h, 'a>(owner: &'h ForResolution<'a>,
 ///     parameter: &'a FormalParameter<'a>, fact: ForAlias<'a>) {
 ///     let _ = ForAliasDeclaration { owner, parameter, fact };
@@ -26,7 +26,7 @@ pub(in crate::resolution) struct OriginalForAlias<'a> {
 /// ```
 /// The short capability cannot outlive the normally retained original owner:
 /// ```compile_fail
-/// use vize_l2::resolution::{ForAliasDeclaration, ForResolution};
+/// use vize_ir_l2::resolution::{ForAliasDeclaration, ForResolution};
 /// fn escape<'h, 'a>(owner: ForResolution<'a>) -> ForAliasDeclaration<'h, 'a> {
 ///     owner.value_declaration()
 /// }

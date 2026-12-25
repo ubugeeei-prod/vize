@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const wrapperPath = "tools/support/launchers/rustc.sh";
+const wrapperPath = ".x/support/launchers/rustc.sh";
 
 // A copy of the wrapper inside a scratch workspace, a fake compiler that
 // reports what it received, and a fake kache that forwards to it.
@@ -46,17 +46,22 @@ function run(
 test("the rustc wrapper adds the parallel frontend to workspace crates only", (t) => {
   const workspace = scratchWorkspace();
   t.after(() => fs.rmSync(workspace.root, { recursive: true, force: true }));
-  const member = path.join(workspace.root, "crates/vize_canon");
-  const crate = ["--crate-name", "vize_canon", "--edition=2024", "crates/vize_canon/src/lib.rs"];
+  const member = path.join(workspace.root, "typechecker/typechecker");
+  const crate = [
+    "--crate-name",
+    "vize_typechecker",
+    "--edition=2024",
+    "typechecker/typechecker/src/lib.rs",
+  ];
   const frontend = { VIZE_RUSTC_FRONTEND_JOBS: "8" };
 
   assert.deepEqual(
     run(workspace, crate, {
       ...frontend,
       CARGO_MANIFEST_DIR: member,
-      CARGO_CRATE_NAME: "vize_canon",
+      CARGO_CRATE_NAME: "vize_typechecker",
     }),
-    ["bootstrap=vize_canon", ...crate, "-Zunstable-options", "--jobs-frontend=8"],
+    ["bootstrap=vize_typechecker", ...crate, "-Zunstable-options", "--jobs-frontend=8"],
   );
 
   // A registry dependency compiles exactly as Cargo asked.
@@ -73,8 +78,8 @@ test("the rustc wrapper adds the parallel frontend to workspace crates only", (t
   assert.deepEqual(
     run(workspace, crate, {
       ...frontend,
-      CARGO_MANIFEST_DIR: `${workspace.root}-base/crates/vize_canon`,
-      CARGO_CRATE_NAME: "vize_canon",
+      CARGO_MANIFEST_DIR: `${workspace.root}-base/typechecker/typechecker`,
+      CARGO_CRATE_NAME: "vize_typechecker",
     }),
     ["bootstrap=", ...crate],
   );
@@ -101,7 +106,7 @@ test("the rustc wrapper adds the parallel frontend to workspace crates only", (t
       run(workspace, crate, {
         VIZE_RUSTC_FRONTEND_JOBS: jobs,
         CARGO_MANIFEST_DIR: member,
-        CARGO_CRATE_NAME: "vize_canon",
+        CARGO_CRATE_NAME: "vize_typechecker",
       }),
       ["bootstrap=", ...crate],
     );
@@ -111,17 +116,23 @@ test("the rustc wrapper adds the parallel frontend to workspace crates only", (t
 test("the rustc wrapper hands every call to kache when the shell provides it", (t) => {
   const workspace = scratchWorkspace();
   t.after(() => fs.rmSync(workspace.root, { recursive: true, force: true }));
-  const member = path.join(workspace.root, "crates/vize_canon");
-  const crate = ["--crate-name", "vize_canon", "crates/vize_canon/src/lib.rs"];
+  const member = path.join(workspace.root, "typechecker/typechecker");
+  const crate = ["--crate-name", "vize_typechecker", "typechecker/typechecker/src/lib.rs"];
 
   assert.deepEqual(
     run(workspace, crate, {
       VIZE_KACHE: workspace.kache,
       VIZE_RUSTC_FRONTEND_JOBS: "4",
       CARGO_MANIFEST_DIR: member,
-      CARGO_CRATE_NAME: "vize_canon",
+      CARGO_CRATE_NAME: "vize_typechecker",
     }),
-    ["via-kache", "bootstrap=vize_canon", ...crate, "-Zunstable-options", "--jobs-frontend=4"],
+    [
+      "via-kache",
+      "bootstrap=vize_typechecker",
+      ...crate,
+      "-Zunstable-options",
+      "--jobs-frontend=4",
+    ],
   );
   assert.deepEqual(run(workspace, ["-vV"], { VIZE_KACHE: workspace.kache }), [
     "via-kache",
@@ -160,13 +171,13 @@ test("Rust CI jobs export the wrapper unless the job already chose one", (t) => 
 
 test("the dev shell and Rust CI jobs route rustc through the wrapper", () => {
   const read = (file: string) => fs.readFileSync(path.join(repoRoot, file), "utf8");
-  const activate = read("tools/nix/scripts/activate-workspace.sh");
+  const activate = read(".x/nix/scripts/activate-workspace.sh");
   assert.match(
     activate,
-    /export RUSTC_WRAPPER="\$VIZE_WORKSPACE_ROOT\/tools\/support\/launchers\/rustc\.sh"/u,
+    /export RUSTC_WRAPPER="\$VIZE_WORKSPACE_ROOT\/\.x\/support\/launchers\/rustc\.sh"/u,
   );
   assert.match(activate, /export VIZE_KACHE="\$\{VIZE_KACHE-@KACHE@\/bin\/kache\}"/u);
-  assert.match(read("tools/nix/dev-shell.nix"), /KACHE = "\$\{config\.packages\.kache\}"/u);
+  assert.match(read(".x/nix/dev-shell.nix"), /KACHE = "\$\{config\.packages\.kache\}"/u);
 
   const action = read(".github/actions/setup-rust-sticky-cache/action.yml");
   const enable = read(
@@ -179,10 +190,10 @@ test("the dev shell and Rust CI jobs route rustc through the wrapper", () => {
   for (const workflow of ["pr-rust-checks", "pr-rust-products", "01-rust-feature-tests"]) {
     assert.match(read(`.github/workflows/${workflow}.yml`), /frontend-jobs: "8"/u, workflow);
   }
-  assert.match(enable, /wrapper="\$GITHUB_WORKSPACE\/tools\/support\/launchers\/rustc\.sh"/u);
+  assert.match(enable, /wrapper="\$GITHUB_WORKSPACE\/\.x\/support\/launchers\/rustc\.sh"/u);
   assert.match(enable, /-z "\$\{RUSTC_WRAPPER:-\}" && -x "\$wrapper"/u);
   // The parallel frontend runs on the pinned compiler: no second toolchain.
-  assert.doesNotMatch(read("tools/nix/dev-shell.nix"), /rust-bin\.nightly/u);
+  assert.doesNotMatch(read(".x/nix/dev-shell.nix"), /rust-bin\.nightly/u);
 });
 
 // Cargo names a test's binaries `CARGO_BIN_EXE_<bin>`, and bin names may carry

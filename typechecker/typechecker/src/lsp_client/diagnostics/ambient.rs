@@ -3,7 +3,7 @@ use crate::lsp_client::{
     CorsaProjectClient, DiagnosticFetch, PhasedDiagnostic, initial_diagnostics::AmbientWorld,
 };
 use std::borrow::Cow;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 /// One successful compiler read and its exact native source world. A new
 /// caller cannot construct a receipt or install one into another session.

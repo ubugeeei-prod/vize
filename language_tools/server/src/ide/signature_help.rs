@@ -18,7 +18,7 @@ use tower_lsp::lsp_types::{
     SignatureInformation,
 };
 #[cfg(feature = "native")]
-use vize_canon::{
+use vize_typechecker::{
     CorsaBridge, CorsaBridgeError, LspDocumentation, LspParameterInformation, LspParameterLabel,
     LspSignatureHelp, LspSignatureInformation,
 };
@@ -199,7 +199,7 @@ impl SignatureHelpService {
         bridge: &CorsaBridge,
         document: &VirtualDocument,
         generated_offset: usize,
-        request_path: vize_l0::String,
+        request_path: vize_shared_lib::String,
         context: Option<serde_json::Value>,
         mut trace: Option<&mut Vec<SignatureHelpStage>>,
     ) -> Option<SignatureHelp> {

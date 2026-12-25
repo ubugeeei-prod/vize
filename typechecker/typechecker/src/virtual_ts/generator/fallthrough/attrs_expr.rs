@@ -1,7 +1,7 @@
 //! Expression-text helpers for the fallthrough scan, split under the
 //! 350-line source budget.
 
-use vize_relief::ExpressionNode;
+use vize_ast::ExpressionNode;
 
 pub(super) fn expression_source<'a>(
     expression: &'a ExpressionNode<'a>,

@@ -7,13 +7,10 @@ import { test } from "node:test";
 
 const pack = JSON.parse(
   fs.readFileSync(
-    new URL(
-      "../../crates/vize_atelier_sfc/tests/fixtures/scoped_nesting_specificity.json",
-      import.meta.url,
-    ),
+    new URL("../../compiler/sfc/tests/fixtures/scoped_nesting_specificity.json", import.meta.url),
   ),
 );
-const fromUi = createRequire(new URL("../../npm/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
 const fromTests = createRequire(new URL("../package.json", import.meta.url));
 const compiler = fromUi("@vue/compiler-sfc");
 const { chromium } = fromTests("@playwright/test");

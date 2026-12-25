@@ -17,20 +17,20 @@ use crate::support;
 
 use std::path::{Path, PathBuf};
 
-use vize_l0::assert_dump_snapshot;
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l1_to_l2::pass::vfor::ForName;
+use vize_ir_l1_to_l2::pass::vfor::ForName;
+use vize_shared_lib::assert_dump_snapshot;
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
 
 use support::{assert_transformed_sound, with_transformed};
 
-fn fixture(name: &str) -> vize_l0::String {
+fn fixture(name: &str) -> vize_shared_lib::String {
     let path: PathBuf = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("tests")
         .join("fixtures")
         .join("vfor")
         .join(name);
     let text = std::fs::read_to_string(path).expect("committed fixture reads");
-    vize_l0::String::from(text.as_str())
+    vize_shared_lib::String::from(text.as_str())
 }
 
 #[test]

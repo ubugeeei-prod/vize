@@ -9,8 +9,8 @@
 mod fragment;
 
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l0::String;
-use vize_l2::op::{IfBranch, Op};
+use vize_ir_l2::op::{IfBranch, Op};
+use vize_shared_lib::String;
 
 pub(super) use fragment::emit_inline;
 use fragment::{ChildMode, emit_inner_fragment};
@@ -20,7 +20,7 @@ use super::EmitError;
 use super::UnsupportedReason as Reason;
 use super::js::escape_js_string;
 use super::prefix::Site;
-use vize_l2::analysis::fragment_facts::{FragmentAttr, FragmentClass, FragmentKey};
+use vize_ir_l2::analysis::fragment_facts::{FragmentAttr, FragmentClass, FragmentKey};
 
 pub(super) fn wrapper_key_js<L: DomLinks>(
     cx: &EmitCx<'_, L>,

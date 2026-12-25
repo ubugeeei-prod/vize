@@ -12,7 +12,7 @@ use oxc_ast::{
 };
 use oxc_semantic::{Scoping, Semantic};
 use oxc_syntax::symbol::SymbolId;
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 
 /// Erased type/ambient declarations do not provide a runtime value.
 pub(crate) fn runtime_symbol(

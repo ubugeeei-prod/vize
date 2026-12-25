@@ -9,24 +9,24 @@ export function jsInstallFilters(group: string): string[] {
   const packages: readonly string[] = selected
     ? [...selected.packages, ...selected.prebuilt]
     : group === "fresco-conformance"
-      ? ["./npm/fresco-native"]
+      ? ["./tui/native"]
       : group === "ui-conformance"
-        ? ["./npm/ui", "./npm/cli"]
+        ? ["./ui/ui", "./cli/npm/vize"]
         : group === "original-project"
-          ? ["./npm/linter/oxlint"]
+          ? ["./linter/adapters/oxlint"]
           : [];
   if (!packages.length) throw new Error(`unknown JS check group: ${group}`);
   const root = JSON.parse(readFileSync("package.json", "utf8"));
   if (typeof root.name !== "string") throw new Error("missing root package name");
   // The UI production-Vue suite resolves its locked runtime from this example.
-  const fixtures = group === "ui" ? ["{./npm/builder/vite/example}..."] : [];
+  const fixtures = group === "ui" ? ["{./builders/vite/example}..."] : [];
   // pnpm requires braces to traverse a directory selector's dependency graph.
   // `./directory...` matches the directory without installing its workspace dependencies.
   return [
     ...new Set([
       root.name,
-      "{./tools}...",
-      "{./npm/native}...",
+      "{./.x}...",
+      "{./ffi/node}...",
       ...packages.map((pkg) => `{${pkg}}...`),
       ...fixtures,
     ]),

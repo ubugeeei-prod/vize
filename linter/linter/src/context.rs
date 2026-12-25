@@ -25,14 +25,14 @@ pub(crate) use template_directives::TemplateCommentDirectives;
 
 use crate::diagnostic::{HelpLevel, LintDiagnostic, Severity};
 use std::{borrow::Cow, cell::OnceCell};
-use vize_atelier_sfc::SfcDescriptor;
 use vize_carton::i18n::{Locale, t, t_fmt};
-use vize_croquis::Croquis;
-use vize_l0::{
+use vize_compiler_sfc::SfcDescriptor;
+use vize_semantic::Croquis;
+use vize_shared_lib::{
     Allocator, CompactString, FxHashMap, FxHashSet, dialect::VueDialect,
     directive::DirectiveSeverity,
 };
-use vize_l0::{SmallVec, String};
+use vize_shared_lib::{SmallVec, String};
 
 pub(crate) use eslint_directive::SuppressionSource;
 use eslint_directive::{ExactSuppressionState, InlineSuppressionState};
@@ -108,11 +108,11 @@ pub struct LintContext<'a> {
     config_rule_severities: Cow<'a, FxHashMap<String, Severity>>,
     /// Optional semantic analysis from croquis.
     pub(crate) analysis: Option<&'a Croquis>,
-    custom_elements: Option<&'a vize_relief::options::CustomElementMatcher>,
+    custom_elements: Option<&'a vize_ast::options::CustomElementMatcher>,
     /// Original Art script facts, separate from each fragment's template facts.
     pub(crate) art_script_analysis: Option<&'a Croquis>,
     /// One lazy fact manager per drawn artifact for this lint pass.
-    facts: Option<vize_croquis::facts::CroquisFacts<'a>>,
+    facts: Option<vize_semantic::facts::CroquisFacts<'a>>,
     /// Template surface and lazily resolved macro types.
     macro_facts: macro_facts::MacroFacts<'a>,
     /// Optional parsed SFC descriptor shared by SFC-level rules.
@@ -128,7 +128,7 @@ pub struct LintContext<'a> {
     /// Container semantics for rules whose advice is unsafe in plain HTML.
     document_kind: TemplateDocumentKind,
     /// Owner-bound Davinci meaning for an admitted standalone petite document.
-    petite_document: Option<&'a vize_l2::dialect::petite::PetiteDocument<'a, 'a>>,
+    petite_document: Option<&'a vize_ir_l2::dialect::petite::PetiteDocument<'a, 'a>>,
     /// Help display level.
     pub(crate) help_level: HelpLevel,
     /// Lines where `@vize:expected` expects an error on the next line.
@@ -250,7 +250,7 @@ impl<'a> LintContext<'a> {
             analysis: Some(analysis),
             custom_elements: None,
             art_script_analysis: None,
-            facts: Some(vize_croquis::facts::CroquisFacts::new(analysis)),
+            facts: Some(vize_semantic::facts::CroquisFacts::new(analysis)),
             sfc_descriptor: None,
             sfc_scripts: None,
             analysis_excluded_rules: None,
@@ -366,7 +366,7 @@ impl<'a> LintContext<'a> {
     #[inline]
     pub(crate) fn set_petite_document(
         &mut self,
-        document: Option<&'a vize_l2::dialect::petite::PetiteDocument<'a, 'a>>,
+        document: Option<&'a vize_ir_l2::dialect::petite::PetiteDocument<'a, 'a>>,
     ) {
         self.petite_document = document;
     }
@@ -374,9 +374,9 @@ impl<'a> LintContext<'a> {
     /// Find the Davinci meaning that owns one legacy traversal callback.
     pub(crate) fn petite_directive(
         &self,
-        kind: vize_l2::dialect::petite::PetiteDirectiveKind,
-        span: vize_l0::Span,
-    ) -> Option<&vize_l2::dialect::petite::PetiteDirective<'a>> {
+        kind: vize_ir_l2::dialect::petite::PetiteDirectiveKind,
+        span: vize_shared_lib::Span,
+    ) -> Option<&vize_ir_l2::dialect::petite::PetiteDirective<'a>> {
         self.petite_document?.directive_at(kind, span)
     }
 
@@ -465,7 +465,7 @@ impl<'a> LintContext<'a> {
     /// Retain a complete compatibility expression once for this lint pass.
     pub(crate) fn compatibility_expression(
         &mut self,
-        span: vize_l0::Span,
+        span: vize_shared_lib::Span,
         source: &str,
     ) -> Option<&'a oxc_ast::ast::Expression<'a>> {
         self.compatibility_parses
@@ -475,7 +475,7 @@ impl<'a> LintContext<'a> {
     /// Retain a multi-statement inline handler once for this lint pass.
     pub(crate) fn compatibility_handler(
         &mut self,
-        span: vize_l0::Span,
+        span: vize_shared_lib::Span,
         source: &str,
     ) -> Option<&'a oxc_ast::ast::Program<'a>> {
         self.compatibility_parses
@@ -485,7 +485,7 @@ impl<'a> LintContext<'a> {
     /// Retain both halves of a `v-for` value once for this lint pass.
     pub(crate) fn compatibility_v_for(
         &mut self,
-        span: vize_l0::Span,
+        span: vize_shared_lib::Span,
         source: &str,
     ) -> Option<RetainedVFor<'a>> {
         self.compatibility_parses

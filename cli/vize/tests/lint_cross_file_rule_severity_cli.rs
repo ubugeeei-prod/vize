@@ -226,7 +226,7 @@ fn configured_cross_file_findings_keep_complete_reports_and_input_bytes() {
             let historical_stdout =
                 fs::read_to_string(corpus.join(format!("cases/{name}.{format}.stdout.txt")))
                     .unwrap();
-            let expected_stdout: vize_l0::String = if format == "json" {
+            let expected_stdout: vize_shared_lib::String = if format == "json" {
                 crate::support::current_rule_documentation::json_stdout(&historical_stdout).into()
             } else {
                 crate::support::terminal_rule_references::expected(

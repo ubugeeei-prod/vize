@@ -11,7 +11,7 @@ use crate::commands::{
     check::CheckArgs,
     lint::LintArgs,
 };
-use vize_l0::ToCompactString;
+use vize_shared_lib::ToCompactString;
 
 #[cfg(feature = "glyph")]
 use crate::commands::fmt::FmtArgs;

@@ -9,7 +9,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use std::path::PathBuf;
 use std::sync::Arc;
-use vize_l0::{FxHashMap, String};
+use vize_shared_lib::{FxHashMap, String};
 
 mod bootstrap;
 mod canon_file_cache;

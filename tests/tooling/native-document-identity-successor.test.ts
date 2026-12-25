@@ -9,9 +9,10 @@ import {
   NATIVE_IDENTITY_SUCCESSOR_ID,
   NATIVE_OPEN_OWNER_SUCCESSOR_ID,
   NATIVE_PROJECT_IMPORT_SUCCESSOR_ID,
-} from "../../tools/support/compat/github/native-document-identity-successor.ts";
-import { newNativeDocumentIdentityCases } from "../../tools/support/compat/github/native-document-identity-fixtures.ts";
-import { analyzeLegacyFix } from "../../tools/support/compat/github/report-legacy-fix-fixtures.ts";
+} from "../../.x/support/compat/github/native-document-identity-successor.ts";
+import { newNativeDocumentIdentityCases } from "../../.x/support/compat/github/native-document-identity-fixtures.ts";
+import { analyzeLegacyFix } from "../../.x/support/compat/github/report-legacy-fix-fixtures.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 const manifestPath = "tests/_fixtures/differential/typechecker/manifest.json";
 const base = "372e7db0513254cefab44efbc048f86d3c9a74d8";
@@ -33,7 +34,7 @@ const actualRead: Read = (side, path) => {
       baseCache.set(path, value);
       return value;
     }
-    return fs.readFileSync(path);
+    return fs.readFileSync(recordedSource(path));
   } catch {
     if (side === "base") baseCache.set(path, null);
     return null;

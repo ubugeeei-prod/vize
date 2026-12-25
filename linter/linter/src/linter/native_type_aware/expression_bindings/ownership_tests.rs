@@ -2,8 +2,8 @@
 
 use std::ops::Range;
 
-use vize_canon::virtual_ts::{ProjectionMapping, VizeMapping, VizeSubSpan};
-use vize_l0::String;
+use vize_shared_lib::String;
+use vize_typechecker::virtual_ts::{ProjectionMapping, VizeMapping, VizeSubSpan};
 
 use super::{
     TypeAwareDocument, bind_template_expressions, bind_template_expressions_from_source,
@@ -320,11 +320,11 @@ fn original_if_projections_keep_the_complete_authored_probe_owner() {
         ),
     ] {
         let descriptor =
-            vize_atelier_sfc::parse_sfc(source, vize_atelier_sfc::SfcParseOptions::default())
+            vize_compiler_sfc::parse_sfc(source, vize_compiler_sfc::SfcParseOptions::default())
                 .expect("unaltered full reported SFC");
         let template = descriptor.template.as_ref().expect("template");
         let script = descriptor.script_setup.as_ref().expect("setup");
-        let allocator = vize_l0::Allocator::new();
+        let allocator = vize_shared_lib::Allocator::new();
         let l2 = crate::markup::LintL2Template::lower(&allocator, template.content.as_ref());
         assert!(l2.surface_errors().is_empty());
         let document = super::super::document::project_type_aware(

@@ -18,7 +18,7 @@ function splitGroups(args: readonly string[]): string[][] {
 function main(): number {
   const groups = splitGroups(process.argv.slice(2));
   if (groups.length === 0) {
-    console.log("Usage: node tools/support/github/run-many.ts <cmd...> -- <cmd...>");
+    console.log("Usage: node .x/support/github/run-many.ts <cmd...> -- <cmd...>");
     return 1;
   }
   for (const group of groups) {

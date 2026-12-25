@@ -164,7 +164,7 @@ fn generated(
     hoist: bool,
 ) -> crate::virtual_ts::types::VirtualTsOutput {
     let allocator = vize_carton::Allocator::new();
-    let (root, errors) = vize_armature::parse(&allocator, template);
+    let (root, errors) = vize_parser::parse(&allocator, template);
     assert!(errors.is_empty(), "{errors:?}");
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);

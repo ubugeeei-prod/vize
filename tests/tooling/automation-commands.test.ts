@@ -1,4 +1,4 @@
-import type { ConfigValue } from "../../tools/support/ci/repository-yaml.ts";
+import type { ConfigValue } from "../../.x/support/ci/repository-yaml.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
@@ -7,13 +7,13 @@ import {
   validateAutomationSteps,
   validateShellProgram,
   automationProgramReferences,
-} from "../../tools/support/ci/automation-commands.ts";
+} from "../../.x/support/ci/automation-commands.ts";
 
 test("automation steps accept one program invocation with arguments", () => {
   for (const command of [
     'node tools/check.ts --input "$RESULT"',
     "node tools/compiler.ts -p tsconfig.json",
-    "vp run --no-cache --filter './npm/native' build:debug",
+    "vp run --no-cache --filter './ffi/node' build:debug",
     '. "$GITHUB_ACTION_PATH/scripts/install.sh"',
     '. "${{ env.VIZE_CI_FILES }}/measure.ps1"',
     'node tools/check.ts "${{ inputs.value || github.sha }}"',

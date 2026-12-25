@@ -7,17 +7,17 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { nativePreparationIsActive } from "../../../native/scripts/test-preparation.mjs";
+import { nativePreparationIsActive } from "../../../../ffi/node/scripts/test-preparation.mjs";
 import { formatPatinaMessage } from "./format.ts";
 
 const root = path.resolve(fileURLToPath(new URL("../../../..", import.meta.url)));
-const nativeDir = path.join(root, "npm/native");
+const nativeDir = path.join(root, "ffi/node");
 assert.ok(
   nativePreparationIsActive(nativeDir),
   "this exact source's genuine native preparation is required",
 );
 // Japanese and Chinese are opt-in catalogs; read the canonical ones in place.
-process.env.VIZE_LOCALE_DIR ??= path.join(root, "crates/vize_carton/src/i18n");
+process.env.VIZE_LOCALE_DIR ??= path.join(root, "shared/carton/src/i18n");
 const native = createRequire(import.meta.url)(path.join(nativeDir, "index.js"));
 assert.equal(typeof native.lintOxlintHtml, "function");
 const corpusDir = path.join(

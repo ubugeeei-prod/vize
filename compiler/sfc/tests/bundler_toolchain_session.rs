@@ -1,6 +1,6 @@
 //! Compare build metadata on the actual open, formatted, damaged and repaired buffers.
 #![cfg(all(feature = "bundler-block-products", not(target_arch = "wasm32")))]
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     bundler::{
         BundlerBlockProducts, extract_custom_blocks, extract_src_info, extract_style_blocks,
         has_scoped_style,

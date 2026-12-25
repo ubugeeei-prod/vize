@@ -1,5 +1,5 @@
 //! Vue's L1 syntax hooks: the one Vue owner (#6841,
-//! `docs/davinci/decisions/2026-11-17-input-neutral-levels.md`).
+//! `docs/next/decisions/2026-11-17-input-neutral-levels.md`).
 //!
 //! [`quirks`] is the shared capability model each file resolves once, and
 //! [`feature`] the composable syntax features; [`version`] holds one table and

@@ -10,8 +10,8 @@ use oxc_ast::ast::{Expression, Statement};
 use oxc_formatter::{QuoteStyle, format_program};
 use oxc_span::SourceType;
 use unicode_width::UnicodeWidthStr;
-use vize_l0::expression_guard::expression_is_safe_to_parse;
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::expression_guard::expression_is_safe_to_parse;
+use vize_shared_lib::{String, ToCompactString};
 
 #[inline]
 pub(crate) fn trim_expression(expression: &str) -> &str {

@@ -12,8 +12,8 @@
 )]
 
 use serde::Serialize;
-use vize_l0::Span;
-use vize_l0::id::NodeId;
+use vize_shared_lib::Span;
+use vize_shared_lib::id::NodeId;
 
 use super::{PluginDocument, PluginNode};
 
@@ -40,14 +40,16 @@ impl PluginDocument {
             return None;
         }
         if let Some(compound) = self.compound(node) {
-            let part = |part: &vize_l2::analysis::text_facts::TextPart| {
+            let part = |part: &vize_ir_l2::analysis::text_facts::TextPart| {
                 let span = self.part_range(part);
                 let value = if part.dynamic || !part.text.contains('&') {
                     part.text.as_str().to_owned()
                 } else {
-                    vize_l4::targets::dom::artifact::decode_html_entities(part.text.as_str())
-                        .as_str()
-                        .to_owned()
+                    vize_compiler_emitter::targets::dom::artifact::decode_html_entities(
+                        part.text.as_str(),
+                    )
+                    .as_str()
+                    .to_owned()
                 };
                 InterpolationPart {
                     value,
@@ -79,7 +81,7 @@ impl PluginDocument {
         }
     }
 
-    fn compound(&self, node: &PluginNode) -> Option<&vize_l2::analysis::text_facts::TextParts> {
+    fn compound(&self, node: &PluginNode) -> Option<&vize_ir_l2::analysis::text_facts::TextParts> {
         self.texts.get(NodeId::from_index(node.id)?)
     }
 
@@ -90,7 +92,7 @@ impl PluginDocument {
     /// follows it, so the expression ends at the first closing delimiter, as
     /// Vue's tokenizer ends it. The authored text is measured, never the
     /// recorded expression, which may be entity-decoded.
-    fn part_range(&self, part: &vize_l2::analysis::text_facts::TextPart) -> Span {
+    fn part_range(&self, part: &vize_ir_l2::analysis::text_facts::TextPart) -> Span {
         if !part.dynamic {
             return part.span;
         }

@@ -211,7 +211,7 @@ through relative paths, and are tracked in `vize-lib.lock.json` like any other f
 
 The same examples feed a [Musea](./musea.md) gallery with one story per family and one variant per
 example. In a checkout, run `pnpm gallery:ui` in `examples/vite-musea`: it regenerates the stories
-(`npm/ui/scripts/generate-gallery.ts`) and starts the gallery.
+(`ui/ui/scripts/generate-gallery.ts`) and starts the gallery.
 
 ## Versioning and safe updates
 
@@ -255,9 +255,9 @@ item still imports the target, and keeps locally edited files unless `--force` i
 ## Registry format
 
 The registry document is described by
-[`vize-lib-registry.schema.json`](https://github.com/ubugeeei-prod/vize/blob/main/npm/cli/schemas/vize-lib-registry.schema.json)
+[`vize-lib-registry.schema.json`](https://github.com/ubugeeei-prod/vize/blob/main/cli/npm/vize/schemas/vize-lib-registry.schema.json)
 and the lockfile by
-[`vize-lib-lock.schema.json`](https://github.com/ubugeeei-prod/vize/blob/main/npm/cli/schemas/vize-lib-lock.schema.json).
+[`vize-lib-lock.schema.json`](https://github.com/ubugeeei-prod/vize/blob/main/cli/npm/vize/schemas/vize-lib-lock.schema.json).
 Both ship in the `vize` npm package under `schemas/`.
 
 - `registryDependencies` is the complete transitive closure computed from the relative-import graph

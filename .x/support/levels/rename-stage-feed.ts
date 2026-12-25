@@ -9,27 +9,21 @@ const root = fileURLToPath(new URL("../../../", import.meta.url));
 // Spelled in parts so this script never matches itself.
 const old = ["spol", "vero"].join("");
 const Old = ["Spol", "vero"].join("");
-const schema = "docs/davinci/plan/stage-ladder-feed.schema.json";
+const schema = "docs/next/plan/stage-ladder-feed.schema.json";
 
 export const moves: readonly (readonly [string, string])[] = [
-  [`crates/vize_curator/tests/${old}_ladder.rs`, "crates/vize_curator/tests/stage_ladder.rs"],
+  [`inspector/inspector/tests/${old}_ladder.rs`, "inspector/inspector/tests/stage_ladder.rs"],
   [
-    `crates/vize_curator/tests/${old}_payload.rs`,
-    "crates/vize_curator/tests/stage_feed_payload.rs",
+    `inspector/inspector/tests/${old}_payload.rs`,
+    "inspector/inspector/tests/stage_feed_payload.rs",
   ],
   [
-    `crates/vize_curator/tests/${old}_timing.rs`,
-    "crates/vize_curator/tests/stage_ladder_timing.rs",
+    `inspector/inspector/tests/${old}_timing.rs`,
+    "inspector/inspector/tests/stage_ladder_timing.rs",
   ],
-  [
-    `crates/vize_vitrine/src/wasm/tests_${old}.rs`,
-    "crates/vize_vitrine/src/wasm/tests_stage_feed.rs",
-  ],
-  [
-    `crates/vize_vitrine/src/wasm/tests_${old}_profile.rs`,
-    "crates/vize_vitrine/src/wasm/tests_stage_profile.rs",
-  ],
-  [`docs/davinci/plan/${old}-feed.schema.json`, schema],
+  [`ffi/ffi/src/wasm/tests_${old}.rs`, "ffi/ffi/src/wasm/tests_stage_feed.rs"],
+  [`ffi/ffi/src/wasm/tests_${old}_profile.rs`, "ffi/ffi/src/wasm/tests_stage_profile.rs"],
+  [`docs/next/plan/${old}-feed.schema.json`, schema],
 ];
 
 type Rule = readonly [string | RegExp, string];
@@ -91,14 +85,14 @@ const wire: readonly Rule[] = [
 // Frozen #10900 custody (sha-pinned before-bytes and the projection that reads them)
 // and the completion gate's ban list, which must spell the names it bans.
 const frozen = new Set([
-  "tools/support/cross_file/async_component/public-before.json.txt",
-  "tools/support/cross_file/async_component/verify.ts",
-  "tools/commands/davinci/completion-gates.ts",
+  ".x/support/cross_file/async_component/public-before.json.txt",
+  ".x/support/cross_file/async_component/verify.ts",
+  ".x/commands/next/completion-gates.ts",
 ]);
 // Live indexes in docs that cite the moved files; other docs keep historical bytes.
 const indexes = new Set([
-  "docs/davinci/plan/phase-2-records.md",
-  "docs/davinci/plan/test-suites.md",
+  "docs/next/plan/phase-2-records.md",
+  "docs/next/plan/test-suites.md",
   schema,
 ]);
 

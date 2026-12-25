@@ -1,11 +1,11 @@
 use std::{hint::black_box, time::Instant};
-use vize_l0::{Allocator, SourceRoot, pass::NoRemarks};
-use vize_l1::markup::parse;
-use vize_l1_to_l2::lower_source_block;
-use vize_l2::{
+use vize_ir_l1::markup::parse;
+use vize_ir_l1_to_l2::lower_source_block;
+use vize_ir_l2::{
     analysis::{static_facts, template, template_complexity},
     provenance::NoProvenance,
 };
+use vize_shared_lib::{Allocator, SourceRoot, pass::NoRemarks};
 
 fn samples(label: &str, ops: u32, reps: u32, original: impl Fn(), shared: impl Fn()) {
     let time = |call: &dyn Fn()| {
@@ -95,13 +95,13 @@ fn paired_owner_queries() {
         let old = static_facts::run(region, count, &mut NoProvenance);
         let new = template::run(region, count, &mut NoProvenance, &mut NoRemarks).static_facts;
         let ids: Vec<_> = (0..count)
-            .filter_map(vize_l0::id::NodeId::from_index)
+            .filter_map(vize_shared_lib::id::NodeId::from_index)
             .collect();
         assert_eq!(old.sorted_entries(), new.sorted_entries());
         for id in &ids {
             assert_eq!(old.get(*id), new.get(*id));
         }
-        let query = |get: &dyn Fn(vize_l0::id::NodeId) -> bool| {
+        let query = |get: &dyn Fn(vize_shared_lib::id::NodeId) -> bool| {
             let found = ids.iter().filter(|id| get(**id)).count();
             black_box(found);
         };

@@ -1,7 +1,7 @@
 //! `vue.memo` (`v-memo`) realization.
 
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l2::op::{BindingOp, VueMemoOp};
+use vize_ir_l2::op::{BindingOp, VueMemoOp};
 
 use super::helper::Helper;
 use super::js::{RawJs, expr_source};
@@ -30,12 +30,12 @@ pub(super) fn js_value<'a>(memo: &'a VueMemoOp<'a>) -> Result<RawJs<'a>, EmitErr
 pub(super) fn deps_source<L: DomLinks>(
     cx: &EmitCx<'_, L>,
     memo: &VueMemoOp<'_>,
-) -> Result<vize_l0::String, EmitError> {
+) -> Result<vize_shared_lib::String, EmitError> {
     let raw = js_value(memo)?;
     if cx.prefixing() {
         return cx.prefixed_expr(&memo.value, Site::Expression);
     }
-    Ok(vize_l0::String::from(raw.as_str()))
+    Ok(vize_shared_lib::String::from(raw.as_str()))
 }
 
 pub(super) fn emit_cached<L: DomLinks>(

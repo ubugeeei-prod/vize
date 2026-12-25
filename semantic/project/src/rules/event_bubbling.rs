@@ -256,7 +256,7 @@ fn make_event_bubble(
 
 /// Extract event handlers and their modifiers from a component.
 fn extract_event_handlers(
-    analysis: &vize_croquis::Croquis,
+    analysis: &vize_semantic::Croquis,
 ) -> (
     FxHashSet<CompactString>,
     FxHashMap<CompactString, Vec<CompactString>>,
@@ -266,8 +266,8 @@ fn extract_event_handlers(
 
     // Look for event handler scopes
     for scope in analysis.scopes.iter() {
-        if scope.kind == vize_croquis::ScopeKind::EventHandler
-            && let vize_croquis::ScopeData::EventHandler(data) = scope.data()
+        if scope.kind == vize_semantic::ScopeKind::EventHandler
+            && let vize_semantic::ScopeData::EventHandler(data) = scope.data()
         {
             handlers.insert(data.event_name.clone());
 
@@ -315,7 +315,7 @@ mod tests {
     use crate::graph::{DependencyEdge, DependencyGraph, ModuleNode};
     use crate::registry::{FileId, ModuleRegistry};
     use vize_carton::{CompactString, FxHashMap};
-    use vize_croquis::{Analyzer, AnalyzerOptions, Croquis, EventHandlerScopeData};
+    use vize_semantic::{Analyzer, AnalyzerOptions, Croquis, EventHandlerScopeData};
 
     #[test]
     fn test_extract_modifiers() {

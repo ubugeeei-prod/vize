@@ -9,31 +9,31 @@ description = "Shared fixtures and strict schema validation for Davinci tests"
 publish = false
 
 [features]
-canon-project = ["dep:vize_canon", "dep:tempfile"]
+canon-project = ["dep:vize_typechecker", "dep:tempfile"]
 vue-fixtures = ["dep:sha2", "dep:tempfile"]
 formatter = ["dep:sha2"]
 reference-path = ["dep:sha2"]
 native-process = ["dep:vize_carton"]
-native-dom = ["dep:vize_l1", "dep:vize_l1_to_l2", "dep:vize_l2"]
-ssr = ["dep:vize_atelier_core", "dep:vize_atelier_ssr"]
+native-dom = ["dep:vize_ir_l1", "dep:vize_ir_l1_to_l2", "dep:vize_ir_l2"]
+ssr = ["dep:vize_atelier_core", "dep:vize_compiler_ssr"]
 panic-boundary = []
-# Independent L3 reference and graph checker (no `vize_l3` dependency).
+# Independent L3 reference and graph checker (no `vize_ir_l3` dependency).
 l3-reference = []
 
 [dependencies]
-vize_canon = { workspace = true, features = ["native"], optional = true }
+vize_typechecker = { workspace = true, features = ["native"], optional = true }
 tempfile = { workspace = true, optional = true }
 sha2 = { workspace = true, optional = true }
 vize_carton = { workspace = true, optional = true }
-vize_l1 = { workspace = true, optional = true }
-vize_l1_to_l2 = { workspace = true, optional = true }
-vize_l2 = { workspace = true, optional = true }
+vize_ir_l1 = { workspace = true, optional = true }
+vize_ir_l1_to_l2 = { workspace = true, optional = true }
+vize_ir_l2 = { workspace = true, optional = true }
 vize_atelier_core = { workspace = true, optional = true }
-vize_atelier_ssr = { workspace = true, optional = true }
+vize_compiler_ssr = { workspace = true, optional = true }
 regex-lite = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
-vize_l0 = { workspace = true }
+vize_shared_lib = { workspace = true }
 
 [dev-dependencies]
 tempfile = { workspace = true }

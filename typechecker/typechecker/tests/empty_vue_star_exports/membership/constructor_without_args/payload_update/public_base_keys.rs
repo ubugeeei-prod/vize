@@ -160,7 +160,7 @@ mod tests {
                 super::super::emit_props_twins::source_before(file.path, body)
             );
         }
-        let preamble = vize_canon::virtual_ts::SHARED_PREAMBLE_DTS;
+        let preamble = vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS;
         assert_eq!(
             preamble_before(preamble).replacen(super::ASSET.0, super::ASSET.1, 1),
             super::super::emit_props_twins::preamble_before(preamble)

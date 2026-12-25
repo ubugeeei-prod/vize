@@ -3,18 +3,18 @@
 #[cfg(test)]
 mod native_lint_tag {
 
-    use vize_l0::{
-        Allocator, SourceRoot, Span,
-        config::{VueDialect, VueVersion},
-        cstr,
-    };
-    use vize_l1::{
+    use vize_ir_l1::{
         container::{Vue, vue::DescriptorOptions},
         markup::{
             ChildrenView, Element, ElementClose, OpenTag, OwnedComponent,
             SelectedTemplateComponent, SurfaceParseOptions, SurfaceTree, TagAnalysisKind as Kind,
             TagAnalysisRefusal as Refusal, TemplateGrammar, Token, check_fidelity, render,
         },
+    };
+    use vize_shared_lib::{
+        Allocator, SourceRoot, Span,
+        config::{VueDialect, VueVersion},
+        cstr,
     };
 
     fn selected<'a>(arena: &'a Allocator, source: &'a str) -> SelectedTemplateComponent<'a> {
@@ -32,8 +32,8 @@ mod native_lint_tag {
             .unwrap()
     }
 
-    fn rendered(tree: &SurfaceTree<'_>) -> vize_l0::String {
-        let mut text = vize_l0::String::default();
+    fn rendered(tree: &SurfaceTree<'_>) -> vize_shared_lib::String {
+        let mut text = vize_shared_lib::String::default();
         render(tree, &mut |piece| text.push_str(piece));
         text
     }

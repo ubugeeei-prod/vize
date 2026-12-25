@@ -1,7 +1,7 @@
 //! #12923: typescript-eslint `no-unused-vars` test cases as SFC scripts.
 
 use crate::{LintPreset, Linter};
-use vize_l0::config::ConfigLintRuleOptions;
+use vize_shared_lib::config::ConfigLintRuleOptions;
 
 const FIXTURE: &str =
     include_str!("../../../../../tests/fixtures/typescript-eslint-no-unused-vars-12923.txt");

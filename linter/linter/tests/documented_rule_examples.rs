@@ -1,8 +1,8 @@
 //! Execute the published examples through the public linter, including context.
 use serde_json::Value;
 use std::path::{Path, PathBuf};
-use vize_l0::{String, config::ConfigLintRuleOptions, cstr};
-use vize_patina::{LintPreset, Linter};
+use vize_linter::{LintPreset, Linter};
+use vize_shared_lib::{String, config::ConfigLintRuleOptions, cstr};
 
 mod documented_catalogue_additions;
 mod public_expression_reports;
@@ -314,8 +314,8 @@ fn configure(rule: &str, config: &Value) -> Linter {
                 .iter()
                 .filter_map(|(name, severity)| {
                     let severity = match severity.as_str()? {
-                        "error" => vize_patina::Severity::Error,
-                        "warn" | "warning" => vize_patina::Severity::Warning,
+                        "error" => vize_linter::Severity::Error,
+                        "warn" | "warning" => vize_linter::Severity::Warning,
                         "off" => return None,
                         other => panic!("unsupported authored severity: {other}"),
                     };

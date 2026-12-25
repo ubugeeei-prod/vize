@@ -39,9 +39,9 @@
       "activePath": "tests/snapshots/sfc/js/patches__setuplet_assignment_in_click_handler.snap",
       "oldArchive": "js__setuplet_assignment_in_click_handler.snap",
       "oldSha256": "d5e3c80fbce95f7b401b6a7201134d983b4f87f14bb1eb2e6dc5d78acf93a7c5",
-      "currentSha256": "09ddd055860555275236dda1df9a0e4ba705e46b66030f06ded31117215ea9fb",
+      "currentSha256": "3bab3d8a60bf7f44fada643ee7a89b57180add31120e1422d35c37494a21b5d6",
       "oldBytes": 541,
-      "currentBytes": 604,
+      "currentBytes": 602,
       "currentHandlerExpression": "((_isRef(count) ? count.value = _unref(count) + 1 : count = _unref(count) + 1))",
       "helperOrder": ["unref", "isRef"]
     },
@@ -51,9 +51,9 @@
       "activePath": "tests/snapshots/sfc/ts/patches__setuplet_assignment_in_click_handler.snap",
       "oldArchive": "ts__setuplet_assignment_in_click_handler.snap",
       "oldSha256": "1cae29316233adbcb8781d190201b0c4faf53d13363ed6497c3988641cb5eed4",
-      "currentSha256": "6a28f5f6b4510ff707329b1d2c46d3ced3b6af7fbb2fb8ffff35ec5291b6cd8d",
+      "currentSha256": "783830a91029b0a52dcab20b39dbe9d0a88639ba229a9ba04957254159c1e788",
       "oldBytes": 646,
-      "currentBytes": 709,
+      "currentBytes": 707,
       "currentHandlerExpression": "((_isRef(count) ? count.value = _unref(count) + 1 : count = _unref(count) + 1))",
       "helperOrder": ["unref", "isRef"]
     },
@@ -63,9 +63,9 @@
       "activePath": "tests/snapshots/sfc/js/patches__let_variable_increment_in_handler.snap",
       "oldArchive": "js__let_variable_increment_in_handler.snap",
       "oldSha256": "91e9ed844aa2626284ebaa5c1b194fbd592ab3ee24e3e8ff713efeaf274f9104",
-      "currentSha256": "707836c25056492d9a84de36e1e1257eec33adc800430a1943ea98a7c45016a9",
+      "currentSha256": "73b95b15a73b1ec5bf61267dad80bebe0bd66d1d557301c47283501f408609a1",
       "oldBytes": 524,
-      "currentBytes": 569,
+      "currentBytes": 567,
       "currentHandlerExpression": "((_isRef(value) ? value.value++ : value++))",
       "helperOrder": ["isRef", "unref"]
     },
@@ -75,9 +75,9 @@
       "activePath": "tests/snapshots/sfc/ts/patches__let_variable_increment_in_handler.snap",
       "oldArchive": "ts__let_variable_increment_in_handler.snap",
       "oldSha256": "a9c15653c6a8daeb353429358c11007e7b3d93a68ea8e3cd15d17d2cbff5063c",
-      "currentSha256": "8f7cecf6eb12aa8265bc519dec5b24af9f7b1d1602291e8fa1fea3a8f7beadfa",
+      "currentSha256": "c949f69fa33a6a74558ae48192aeb0d4a2dc439ee781a4a4c74937a00388420e",
       "oldBytes": 629,
-      "currentBytes": 674,
+      "currentBytes": 672,
       "currentHandlerExpression": "((_isRef(value) ? value.value++ : value++))",
       "helperOrder": ["isRef", "unref"]
     }

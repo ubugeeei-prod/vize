@@ -16,7 +16,7 @@ export function resolveFreshVuePackage() {
     path.join(root, "tests/node_modules/vue"),
     path.join(root, "playground/node_modules/vue"),
     path.join(root, "examples/jsx-tsx/node_modules/vue"),
-    path.join(root, "npm/cli/node_modules/vue"),
+    path.join(root, "cli/npm/vize/node_modules/vue"),
   ].find((candidate) => candidate !== undefined && fs.existsSync(candidate));
 }
 

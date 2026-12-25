@@ -222,7 +222,7 @@ pub fn compile_css(css: &str, options: &CssCompileOptions) -> CssCompileResult {
     // Extract v-bind() expressions before parsing
     let (processed_css, css_vars, edits) = if options.source_map {
         let mut edits = Vec::new();
-        let (code, vars) = vize_croquis::sfc::__internal::extract_and_transform_v_bind_with_edits(
+        let (code, vars) = vize_semantic::sfc::__internal::extract_and_transform_v_bind_with_edits(
             &bump,
             css,
             options.scope_id.as_deref(),

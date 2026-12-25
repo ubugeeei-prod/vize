@@ -3,7 +3,7 @@
   "id": "lsp/fix-history/folding-script-markup",
   "provenance": {
     "fixCommit": "89771a14f17fb535201f261ca154aa35c6f77d7e",
-    "witnessPath": "crates/vize_maestro/src/server/document_structure/folding/tests.rs",
+    "witnessPath": "language_tools/server/src/server/document_structure/folding/tests.rs",
     "witnessTest": "a_script_body_that_looks_like_markup_is_never_scanned",
     "inputOrigin": "exact source bytes from the original fix unit regression",
     "contractOrigin": "complete block and template-element response from the original fix"

@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_dom/src/experimental_tests.rs
+source: compiler/vdom/src/experimental_tests.rs
 expression: full
 ---
 const { openBlock: _openBlock, createElementBlock: _createElementBlock, createCommentVNode: _createCommentVNode } = Vue

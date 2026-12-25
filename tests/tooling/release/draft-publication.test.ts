@@ -305,7 +305,7 @@ test("the workflow publishes only the prepared body for the release tag commit",
   const create = steps.findIndex((step) => step.name === "Upload assets to draft release");
   assert.equal(
     steps[notes]?.run,
-    'node tools/support/release/github_release_notes.ts "$RELEASE_TAG" "$RELEASE_SHA" "$RUNNER_TEMP/release-notes.md"',
+    'node .x/support/release/github_release_notes.ts "$RELEASE_TAG" "$RELEASE_SHA" "$RUNNER_TEMP/release-notes.md"',
   );
   assert.equal(job.env?.RELEASE_SHA, "${{ needs.version.outputs.sha }}");
   assert.equal(steps[create]?.env?.RELEASE_NOTES_PATH, "${{ runner.temp }}/release-notes.md");

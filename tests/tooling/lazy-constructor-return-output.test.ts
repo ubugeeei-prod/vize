@@ -1,6 +1,6 @@
 /** Authenticate complete source, snapshot, packet and diagnostic successors. */
 import assert from "node:assert/strict";
-import { recordedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -13,7 +13,7 @@ import {
   readLazyConstructorSuccessor,
   restoreRecordedLazyConstructorOutput,
 } from "./support/lazy-constructor-return-snapshot.ts";
-import { readBeforeComponentDisplayNamesBytes } from "../../tools/support/compat/content-mapper/component-display-names-transition.ts";
+import { readBeforeComponentDisplayNamesBytes } from "../../.x/support/compat/content-mapper/component-display-names-transition.ts";
 import { beforeComponentDisplayNames } from "../_helpers/component-display-names-transition.ts";
 import { readContentMapperBaselinePredecessor } from "./support/content-mapper-lazy-return-baselines.ts";
 

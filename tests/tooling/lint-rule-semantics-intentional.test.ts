@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { baselineIntentionalReason } from "../../tools/support/fixtures/lint_divergence/records.ts";
+import { baselineIntentionalReason } from "../../.x/support/fixtures/lint_divergence/records.ts";
 
 function at(source: string, needle: string, ruleId: string, message: string) {
   const start = source.indexOf(needle);

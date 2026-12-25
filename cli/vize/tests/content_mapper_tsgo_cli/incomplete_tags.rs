@@ -4,7 +4,7 @@ use std::path::PathBuf;
 use std::process::Output;
 
 use serde_json::json;
-use vize_l0::{String as CompactString, cstr};
+use vize_shared_lib::{String as CompactString, cstr};
 
 use super::{
     TSGO_ENV, assert_success, check_project, install_mapper_manifest, install_vue_package,

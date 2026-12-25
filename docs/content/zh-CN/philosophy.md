@@ -68,23 +68,23 @@ Vize不会要求你重写代码或改变工作流程。Vite插件是`@vitejs/plu
 | **音乐**                   | 博物馆的复数形式       | 组成画廊——展出作品     | 的展览 |
 | **壁画**                   | 壁画技法               | TUI 框架 — 涂装终端    |
 
-这种命名系统有实际作用：它使笼子等级更直观。当你看到`vize_atelier_dom`时，你立刻明白这是一个生产*VDOM output*的*工作坊*。当你看到`vize_patina`时，你就知道它在“打磨”你的代码。
+这种命名系统有实际作用：它使笼子等级更直观。当你看到`vize_compiler_vdom`时，你立刻明白这是一个生产*VDOM output*的*工作坊*。当你看到`vize_linter`时，你就知道它在“打磨”你的代码。
 
 #### 雕塑类比
 
 最深刻的类比是软件编译与雕塑之间。考虑雕塑家的工作方式：
 
-1.**骨架**——雕塑家首先构建骨架：定义基本结构的钢丝骨架。在 Vize 中，解析器（`vize_armature`）从原始源文本构建结构框架（AST）。
+1.**骨架**——雕塑家首先构建骨架：定义基本结构的钢丝骨架。在 Vize 中，解析器（`vize_parser`）从原始源文本构建结构框架（AST）。
 
-2.**浮雕**— 雕塑家在骨架上方构建表面，创造*relief*——一种从平面突出的结构化表面。在 Vize 中，AST （`vize_relief`） 赋予了原本平面文本结构化的三维形式。
+2.**浮雕**— 雕塑家在骨架上方构建表面，创造*relief*——一种从平面突出的结构化表面。在 Vize 中，AST （`vize_ast`） 赋予了原本平面文本结构化的三维形式。
 
-3.**鳄鱼画**— 在确定最终雕塑之前，艺术家会快速绘制草图（_croquis_），以理解主题的核心特征。在 Vize 中，语义分析（`vize_croquis`）是一种快速通过，能够捕捉代码的含义——哪些变量被绑定，哪些表达式有效——而无需承诺编译目标。
+3.**鳄鱼画**— 在确定最终雕塑之前，艺术家会快速绘制草图（_croquis_），以理解主题的核心特征。在 Vize 中，语义分析（`vize_semantic`）是一种快速通过，能够捕捉代码的含义——哪些变量被绑定，哪些表达式有效——而无需承诺编译目标。
 
-4.**工作室**——雕塑家前往*工作室*（工作室）创作最终作品。多个工作室可能会制作同一主题的不同版本。在Vize中，编译后端（`vize_atelier_dom`、`vize_atelier_vapor`、`vize_atelier_ssr`）是不同的工作坊，生成相同的AST的不同版本（VDOM、Vapor、SSR）。
+4.**工作室**——雕塑家前往*工作室*（工作室）创作最终作品。多个工作室可能会制作同一主题的不同版本。在Vize中，编译后端（`vize_compiler_vdom`、`vize_compiler_vapor`、`vize_compiler_ssr`）是不同的工作坊，生成相同的AST的不同版本（VDOM、Vapor、SSR）。
 
-5.**玻璃柜**——完成的作品被放置在玻璃展示柜中，供他人观看。在 Vize 中，绑定（`vize_vitrine`）是一个透明层，允许 JavaScript 用户访问编译后的输出。
+5.**玻璃柜**——完成的作品被放置在玻璃展示柜中，供他人观看。在 Vize 中，绑定（`vize_ffi`）是一个透明层，允许 JavaScript 用户访问编译后的输出。
 
-6.**博物馆**——最终，作品在*博物馆*展出，供欣赏和研究。在Vize中，组件画廊（`vize_musea`）是组件的展示、探索和文档展示场所。
+6.**博物馆**——最终，作品在*博物馆*展出，供欣赏和研究。在Vize中，组件画廊（`vize_gallery`）是组件的展示、探索和文档展示场所。
 
 #### 优质工艺类比
 
@@ -104,7 +104,7 @@ Vize不会要求你重写代码或改变工作流程。Vite插件是`@vitejs/plu
 
 Vue 3.6引入了Vapor模式——一种编译策略，能够生成细粒度的反应式代码，无需虚拟DOM。Vize从一开始就以Vapor模式为一流的编译目标。
 
-虽然`@vue/compiler-sfc`逐步增加了Vapor支持，Vize的`vize_atelier_vapor`从一开始就与`vize_atelier_dom`并行建设。这意味着共享编译基础设施（`vize_atelier_core`）设计上能同等地服务两种输出模式。
+虽然`@vue/compiler-sfc`逐步增加了Vapor支持，Vize的`vize_compiler_vapor`从一开始就与`vize_compiler_vdom`并行建设。这意味着共享编译基础设施（`vize_atelier_core`）设计上能同等地服务两种输出模式。
 
 ### 6.开发商主权
 
@@ -123,10 +123,10 @@ Vize是一个**独立**的工具链。它不受Vue.js核心团队控制，也没
 
 Vize并不是孤立存在的。它是更广泛运动的一部分，旨在用系统语言重写JavaScript工具——社区称之为“氧化”。Vize拥抱并整合这一生态系统：
 
-- **OXC**— Vize 使用 [氧化编译器](https://oxc.rs/)（oxc）进行 JavaScript 和 TypeScript 解析。OXC提供高性能的JS/TS AST解析，支持`vize_croquis`（语义分析）和`vize_atelier_core`（代码生成）。Vize没有重新实现JS解析器，而是委托OXC经过实战验证的实现。
-- **oxlint**— Vize 设计时考虑了 [oxlint](https://oxc.rs/docs/guide/usage/linter)。虽然`vize_patina`处理的是Vue特有的模板填充，但更广泛的JavaScript填充故事最好由oxlint的Rust原生规则引擎来实现。这两种工具是互补的，而非竞争。
-- **Corsa**— Vize 原生的 TypeScript 执行层，基于 [`corsa-bind`](https://github.com/ubugeeei/corsa-bind)，代表了 Vize 在不通过 JavaScript 托管编译器的情况下，在 JavaScript/TypeScript 类型检查方面所采取的方向。`vize_canon` 使用该栈进行本地诊断，同时继续提供 Vue 特定的模板类型分析。
-- **LightningCSS**— Vize 使用 [LightningCSS](https://lightningcss.dev/) 进行 `vize_atelier_sfc` 内的 CSS 解析和转换，利用其原生 Rust 的 CSS 处理以实现有作用域样式。
+- **OXC**— Vize 使用 [氧化编译器](https://oxc.rs/)（oxc）进行 JavaScript 和 TypeScript 解析。OXC提供高性能的JS/TS AST解析，支持`vize_semantic`（语义分析）和`vize_atelier_core`（代码生成）。Vize没有重新实现JS解析器，而是委托OXC经过实战验证的实现。
+- **oxlint**— Vize 设计时考虑了 [oxlint](https://oxc.rs/docs/guide/usage/linter)。虽然`vize_linter`处理的是Vue特有的模板填充，但更广泛的JavaScript填充故事最好由oxlint的Rust原生规则引擎来实现。这两种工具是互补的，而非竞争。
+- **Corsa**— Vize 原生的 TypeScript 执行层，基于 [`corsa-bind`](https://github.com/ubugeeei/corsa-bind)，代表了 Vize 在不通过 JavaScript 托管编译器的情况下，在 JavaScript/TypeScript 类型检查方面所采取的方向。`vize_typechecker` 使用该栈进行本地诊断，同时继续提供 Vue 特定的模板类型分析。
+- **LightningCSS**— Vize 使用 [LightningCSS](https://lightningcss.dev/) 进行 `vize_compiler_sfc` 内的 CSS 解析和转换，利用其原生 Rust 的 CSS 处理以实现有作用域样式。
 
 该领域仍有许多未解决的挑战——跨工具AST互操作性、跨语言的增量分析以及编辑器集成一致性。Vize旨在成为Vue.js生态系统中这些问题解决方案的试验场，促进更广泛的氧化运动。
 

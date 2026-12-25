@@ -9,9 +9,9 @@ mod support {
 use oxc_parser::{ParseOptions, Parser};
 use oxc_span::SourceType;
 use support::file_jsx::{LawResult, Required, lower};
-use vize_l0::{Allocator, SourceRoot, Span, String};
-use vize_l2::file::L2IrIssueKind;
-use vize_l2::lang::js::{JsxL2IrError, JsxL2IrProducer, ProgramInputError};
+use vize_ir_l2::file::L2IrIssueKind;
+use vize_ir_l2::lang::js::{JsxL2IrError, JsxL2IrProducer, ProgramInputError};
+use vize_shared_lib::{Allocator, SourceRoot, Span, String};
 
 #[test]
 fn exact_copied_and_foreign_block_sources_never_pair_original_program_with_another_file()

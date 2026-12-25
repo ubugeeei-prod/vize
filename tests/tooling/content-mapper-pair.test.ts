@@ -12,7 +12,7 @@ import {
   median,
   quantile,
   summarizeCell,
-} from "../../tools/benchmarks/scripts/content-mapper-pair-report.ts";
+} from "../../.x/benchmarks/scripts/content-mapper-pair-report.ts";
 
 const burst = (wallMs: number, outputSha = "a"): BurstSample => ({
   wallMs,
@@ -155,7 +155,7 @@ test("the workflow measures every filesystem from one build per platform", () =>
 
 test("the syscall census reads strace lines and collapses generated spellings", async () => {
   const { parseStraceLine, pathShape } =
-    await import("../../tools/benchmarks/scripts/content-mapper-census.ts");
+    await import("../../.x/benchmarks/scripts/content-mapper-census.ts");
   assert.deepEqual(parseStraceLine('openat(AT_FDCWD, "/p/src/a.ts", O_RDONLY|O_CLOEXEC) = 3'), {
     call: "openat",
     path: "/p/src/a.ts",
@@ -173,7 +173,7 @@ test("the syscall census reads strace lines and collapses generated spellings", 
 
 test("mapper edit samples require real edits, exact no-ops and complete repairs", async () => {
   const { verifyEditCycle } =
-    await import("../../tools/benchmarks/scripts/content-mapper-pair-edits.ts");
+    await import("../../.x/benchmarks/scripts/content-mapper-pair-edits.ts");
   const initial = { text: "first", diagnostics: [], mappings: [[1]] };
   const cycle = {
     unchanged: initial,
@@ -198,7 +198,7 @@ test("mapper edit samples require real edits, exact no-ops and complete repairs"
 
 test("mapper edit reports reject packet drift and incomplete sessions before timing", async () => {
   const { summarizeEdits } =
-    await import("../../tools/benchmarks/scripts/content-mapper-pair-edits.ts");
+    await import("../../.x/benchmarks/scripts/content-mapper-pair-edits.ts");
   const makeSamples = (offset: number) =>
     (["cold", "warm", "no-op", "leaf-edit", "dependency-edit", "repair"] as const).flatMap(
       (phase, i) =>

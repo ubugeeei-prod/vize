@@ -3,9 +3,9 @@ import { createHash } from "node:crypto";
 import { readFileSync, renameSync, mkdirSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { readAndValidateDependencyPreparation } from "../../tools/support/compat/fixtures/typecheck-divergence-provenance.mjs";
-import { typecheckWorkingDirectory } from "../../tools/support/compat/fixtures/typecheck-working-directory.ts";
-import { materializeBaselineProject } from "../../tools/support/compat/fixtures/typecheck-baseline-project.ts";
+import { readAndValidateDependencyPreparation } from "../../.x/support/compat/fixtures/typecheck-divergence-provenance.mjs";
+import { typecheckWorkingDirectory } from "../../.x/support/compat/fixtures/typecheck-working-directory.ts";
+import { materializeBaselineProject } from "../../.x/support/compat/fixtures/typecheck-baseline-project.ts";
 import * as divergence from "./_helpers/typecheck-divergence-report-fixture.ts";
 import {
   artifactPath,

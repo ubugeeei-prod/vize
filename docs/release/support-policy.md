@@ -103,11 +103,11 @@ program. Until then, **Vize does not commit to an LTS release line**.
 
 Every published artifact belongs to one release channel (v1 alpha, early development or v2
 preview), one product and one owner. The registry is
-`tools/support/release/product-channels.ts`, and the stability page renders its channel table
+`.x/support/release/product-channels.ts`, and the stability page renders its channel table
 from it. All channels still release under one version number, but no channel's version implies
 another channel's maturity.
 
-Dependencies between Vize npm packages follow `tools/support/release/channel-dependencies.ts`:
+Dependencies between Vize npm packages follow `.x/support/release/channel-dependencies.ts`:
 
 - A hard dependency (`dependencies` or `optionalDependencies`) stays in the package's own channel
   or points at v1 alpha, so a v1 alpha install never pulls in an early or preview product.

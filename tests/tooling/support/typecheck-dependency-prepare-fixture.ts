@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 export const script = path.join(
   root,
-  "tools",
+  ".x",
   "commands",
   "fixtures",
   "typecheck-dependency-prepare.ts",

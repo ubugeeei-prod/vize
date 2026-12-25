@@ -1,9 +1,9 @@
 use super::{CrossFileAnalyzer, CrossFileOptions};
 use std::path::Path;
-use vize_croquis::AnalyzerOptions;
+use vize_semantic::AnalyzerOptions;
 
-fn script_analysis(script: &str, used_components: &[&str]) -> vize_croquis::Croquis {
-    let mut analyzer = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+fn script_analysis(script: &str, used_components: &[&str]) -> vize_semantic::Croquis {
+    let mut analyzer = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     for component in used_components {
         analyzer
@@ -16,8 +16,8 @@ fn script_analysis(script: &str, used_components: &[&str]) -> vize_croquis::Croq
 #[test]
 fn an_aliased_import_pairs_through_the_imported_file() {
     use vize_carton::{CompactString, smallvec};
-    use vize_croquis::ScopeId;
-    use vize_croquis::analysis::ComponentUsage;
+    use vize_semantic::ScopeId;
+    use vize_semantic::analysis::ComponentUsage;
 
     let mut analyzer =
         CrossFileAnalyzer::new(CrossFileOptions::default().with_provide_inject(true));

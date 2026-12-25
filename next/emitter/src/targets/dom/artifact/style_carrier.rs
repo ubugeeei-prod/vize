@@ -1,7 +1,7 @@
 //! SFC style-block carriers are analysis facts, not DOM VNodes.
 
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l2::op::{BindingOp, ElementOp, Op};
+use vize_ir_l2::op::{BindingOp, ElementOp, Op};
 
 use super::EmitCx;
 

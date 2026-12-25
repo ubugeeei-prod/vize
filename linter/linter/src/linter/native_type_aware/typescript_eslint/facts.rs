@@ -19,7 +19,7 @@ use corsa::lint::LintNode;
 pub(super) use promise::declaration_kind;
 pub(super) use queries::{Wants, queries};
 use serde_json::{Value, json};
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 
 pub(super) fn prepare(source: &str, collected: &mut Collected) {
     for node in &mut collected.nodes {

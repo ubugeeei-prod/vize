@@ -6,10 +6,10 @@ import type { Target } from "./types.ts";
  * fixture that exercises the Vize Vite integration.
  */
 function ensureBuildCommonVite(): void {
-  run("pnpm", ["-C", "npm/native", "build"]);
+  run("pnpm", ["-C", "ffi/node", "build"]);
   run("wasm-pack", [
     "build",
-    "crates/vize_vitrine",
+    "ffi/ffi",
     "--target",
     "nodejs",
     "--out-dir",
@@ -18,8 +18,8 @@ function ensureBuildCommonVite(): void {
     "wasm",
     "--no-default-features",
   ]);
-  run("pnpm", ["-C", "npm/cli", "build"]);
-  run("pnpm", ["-C", "npm/builder/vite", "build"]);
+  run("pnpm", ["-C", "cli/npm/vize", "build"]);
+  run("pnpm", ["-C", "builders/vite", "build"]);
 }
 
 /**
@@ -27,9 +27,9 @@ function ensureBuildCommonVite(): void {
  */
 function ensureBuildNuxtStack(): void {
   ensureBuildCommonVite();
-  run("pnpm", ["-C", "npm/builder/vite-musea", "build"]);
-  run("pnpm", ["-C", "npm/framework/musea-nuxt", "build"]);
-  run("pnpm", ["-C", "npm/framework/nuxt", "build"]);
+  run("pnpm", ["-C", "gallery/adapters/vite-plugin", "build"]);
+  run("pnpm", ["-C", "gallery/adapters/nuxt", "build"]);
+  run("pnpm", ["-C", "builders/nuxt", "build"]);
 }
 
 function ensureBuildPlayground(): void {

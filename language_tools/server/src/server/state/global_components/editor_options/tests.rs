@@ -1,8 +1,8 @@
 use std::path::Path;
 
 use tower_lsp::lsp_types::Url;
-use vize_canon::virtual_ts::{TemplateGlobal, VirtualTsOptions};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
+use vize_typechecker::virtual_ts::{TemplateGlobal, VirtualTsOptions};
 
 use super::ServerState;
 
@@ -47,7 +47,7 @@ fn expected(paths: &[&Path]) -> VirtualTsOptions {
 fn configured_state(root: &Path) -> ServerState {
     std::fs::write(
         root.join("vite.config.mjs"),
-        vize_l0::cstr!("export default {{ vue: {} }};", CONFIG).as_bytes(),
+        vize_shared_lib::cstr!("export default {{ vue: {} }};", CONFIG).as_bytes(),
     )
     .unwrap();
     let state = ServerState::new();

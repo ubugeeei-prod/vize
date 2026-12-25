@@ -1,7 +1,7 @@
 //! Resolve free names in CSS v-bind expressions in the SFC setup scope.
 
 use oxc_semantic::Semantic;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 use super::{
     Allocator, AstKind, FxHashSet, IdeContext, Occurrence, Parser, SemanticBuilder, SourceType,
@@ -11,7 +11,7 @@ use super::{
 #[derive(Default)]
 pub(super) struct Analysis {
     pub occurrences: Vec<Occurrence>,
-    pub free_names: FxHashSet<vize_l0::String>,
+    pub free_names: FxHashSet<vize_shared_lib::String>,
 }
 
 pub(super) fn analyze(ctx: &IdeContext<'_>, semantic: &Semantic<'_>) -> Analysis {
@@ -30,7 +30,7 @@ pub(super) fn analyze(ctx: &IdeContext<'_>, semantic: &Semantic<'_>) -> Analysis
     };
     let mut result = Analysis::default();
     for style in &descriptor.styles {
-        for call in vize_l1::css::bind::v_bind_calls(&style.content) {
+        for call in vize_ir_l1::css::bind::v_bind_calls(&style.content) {
             let range = call.expression_range();
             let Some(expression) = style.content.get(range.clone()) else {
                 continue;

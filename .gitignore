@@ -3,7 +3,7 @@ target/
 .docs-example-target/
 
 # Davinci bench harness run output (committed baselines live under baseline/)
-tools/benchmarks/results/davinci/*.json
+.x/benchmarks/results/next/*.json
 
 # Whole-repository Davinci count reports are CI/release artifacts.
 /artifacts/davinci-ledgers/
@@ -14,20 +14,31 @@ node_modules/
 _build/
 
 # npm package build outputs
-npm/*/dist/
-npm/*/*/dist/
+cli/npm/*/dist/
+ffi/*/dist/
+formatter/adapters/*/dist/
+gallery/*/dist/
+gallery/adapters/*/dist/
+inspector/*/dist/
+builders/*/dist/
+linter/adapters/*/dist/
+shared/i18n/*/dist/
+tui/*/dist/
+typechecker/adapters/*/dist/
+ui/*/dist/
+ui/*/*/dist/
 # Source registries emitted into the @vizejs/ui and @vizejs/composable tarballs
-npm/ui/registry/
-npm/lib/*/registry/
-npm/lib/*/.registry-*/
-npm/ui/gallery/stories/
-npm/compose/core/registry/
-npm/compose/core/.conformance/
-npm/ui/.lib-pull-e2e-*/
-editors/*/dist/
-npm/builder-vite/wasm/
-editors/vscode/.vscode-test/
-editors/zed/target/
+ui/ui/registry/
+ui/lib/*/registry/
+ui/lib/*/.registry-*/
+ui/ui/gallery/stories/
+ui/compose/core/registry/
+ui/compose/core/.conformance/
+ui/ui/.lib-pull-e2e-*/
+language_tools/editors/*/dist/
+builders/vite/wasm/
+language_tools/editors/vscode/.vscode-test/
+language_tools/editors/zed/target/
 
 # Native (NAPI) build output
 *.node
@@ -37,8 +48,8 @@ npm/cli-*/vize
 npm/cli-*/vize.exe
 
 # Legacy downloaded CLI binary
-npm/cli/bin/vize-cli
-npm/cli/bin/vize-cli.exe
+cli/npm/vize/bin/vize-cli
+cli/npm/vize/bin/vize-cli.exe
 
 # Examples build output
 examples/*/dist/
@@ -59,10 +70,10 @@ vim-vize-extension.tar.gz
 zed-vize-extension.tar.gz
 
 # Benchmark input/output files
-tools/benchmarks/scripts/__in__/
-tools/benchmarks/scripts/__out__/
-tools/benchmarks/scripts/__scale__/
-tools/benchmarks/scripts/__vite_dev__/
+.x/benchmarks/scripts/__in__/
+.x/benchmarks/scripts/__out__/
+.x/benchmarks/scripts/__scale__/
+.x/benchmarks/scripts/__vite_dev__/
 dialect-guard-out/
 
 # Logs
@@ -86,7 +97,7 @@ tests/_fixtures/_projects/_git-worktrees/
 .vize/
 *.pending-snap
 
-# cargo-fuzz runtime state — corpora are seeded by tools/ci/commands/fuzz/seed_corpus.rs
+# cargo-fuzz runtime state — corpora are seeded by .x/ci/commands/fuzz/seed_corpus.rs
 # from repository fixtures, and reproducers stay out of git so libFuzzer is
 # free to grow the corpus locally without polluting commits.
 tests/fuzz/Cargo.lock

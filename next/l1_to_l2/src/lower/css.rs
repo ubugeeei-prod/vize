@@ -6,10 +6,10 @@
 //! Spans are file-absolute against the complete authored source.
 
 use oxc_span::GetSpan;
-use vize_l0::{Allocator, Box, SourceBlock, Span, Vec};
-use vize_l1::css::bind::v_bind_calls;
-use vize_l2::expr::{ExprRef, JsExpr, OpaqueExpr, OpaqueReason};
-use vize_l2::op::{BindingOp, ElementOp, Namespace, Op, Region, VueCssBindOp};
+use vize_ir_l1::css::bind::v_bind_calls;
+use vize_ir_l2::expr::{ExprRef, JsExpr, OpaqueExpr, OpaqueReason};
+use vize_ir_l2::op::{BindingOp, ElementOp, Namespace, Op, Region, VueCssBindOp};
+use vize_shared_lib::{Allocator, Box, SourceBlock, Span, Vec};
 
 /// Lower one style block's `v-bind()` calls onto a carrier `ui.element style`.
 ///

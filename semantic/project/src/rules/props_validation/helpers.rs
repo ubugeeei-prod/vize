@@ -4,7 +4,7 @@ use crate::module_paths::{import_candidates, normalize_logical_path};
 use crate::registry::{ModuleEntry, ModuleRegistry};
 use std::path::Path;
 use vize_carton::{CompactString, FxHashMap, String, camelize};
-use vize_croquis::macros::MacroKind;
+use vize_semantic::macros::MacroKind;
 
 mod builtin_attr;
 mod type_compatibility;
@@ -34,7 +34,7 @@ pub(super) struct PassedPropInfo {
 ///
 /// Uses component_usages to find props passed to the component.
 pub(super) fn extract_passed_props_for_component(
-    analysis: &vize_croquis::Croquis,
+    analysis: &vize_semantic::Croquis,
     component_name: &str,
     aliases: &[CompactString],
 ) -> Vec<PassedComponentUsage> {
@@ -56,7 +56,7 @@ pub(super) fn extract_passed_props_for_component(
 
 /// Extract only authored usages, without inventing the missing-usage fallback.
 pub(super) fn extract_authored_passed_props_for_component(
-    analysis: &vize_croquis::Croquis,
+    analysis: &vize_semantic::Croquis,
     component_name: &str,
     aliases: &[CompactString],
 ) -> Vec<PassedComponentUsage> {
@@ -64,14 +64,14 @@ pub(super) fn extract_authored_passed_props_for_component(
 }
 
 fn extract_authored_passed_props_with_match(
-    analysis: &vize_croquis::Croquis,
+    analysis: &vize_semantic::Croquis,
     component_name: &str,
     aliases: &[CompactString],
 ) -> (Vec<PassedComponentUsage>, bool) {
     let mut usages = Vec::new();
     let mut concrete_matches = false;
 
-    for usage in vize_croquis::facts::component_usage_list(analysis) {
+    for usage in vize_semantic::facts::component_usage_list(analysis) {
         // Match component name (case-insensitive for kebab-case vs PascalCase)
         if (aliases.is_empty() && component_names_match(usage.name.as_str(), component_name))
             || aliases
@@ -214,7 +214,7 @@ pub(super) fn imported_aliases_for_child(
     let mut aliases = Vec::new();
 
     for scope in parent_entry.analysis.scopes.iter() {
-        let vize_croquis::ScopeData::ExternalModule(data) = scope.data() else {
+        let vize_semantic::ScopeData::ExternalModule(data) = scope.data() else {
             continue;
         };
 
@@ -228,7 +228,7 @@ pub(super) fn imported_aliases_for_child(
     // The render-tree resolver already follows named/default re-export
     // chains. Attribute matching must use that same resolved identity rather
     // than comparing the barrel path with the final SFC path.
-    for usage in vize_croquis::facts::component_usage_list(&parent_entry.analysis) {
+    for usage in vize_semantic::facts::component_usage_list(&parent_entry.analysis) {
         if imported_render_target_at(registry, parent_entry.id, &usage) == Some(child_entry.id)
             && !aliases.contains(&usage.name)
         {
@@ -290,7 +290,7 @@ mod tests {
     };
     use std::path::Path;
     use vize_carton::CompactString;
-    use vize_croquis::types::TypeDefinitions;
+    use vize_semantic::types::TypeDefinitions;
 
     #[test]
     fn nuxt_page_filters_static_controls_but_keeps_forwarded_and_dynamic_names() {

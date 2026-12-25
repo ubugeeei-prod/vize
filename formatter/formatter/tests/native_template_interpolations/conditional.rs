@@ -2,8 +2,8 @@
 
 use super::{format, operands, preservation::assert_preserved, selected};
 use oxc_ast::ast::Expression;
-use vize_glyph::native_doc::{LineEnding, PrintOptions};
-use vize_l0::Allocator;
+use vize_formatter::native_doc::{LineEnding, PrintOptions};
+use vize_shared_lib::Allocator;
 
 mod custody;
 mod refusals;
@@ -120,7 +120,7 @@ fn selected_js_ts_conditionals_pin_whole_flat_and_narrow_outputs() {
         ),
     ] {
         for script in SCRIPTS {
-            let source = vize_l0::cstr!(
+            let source = vize_shared_lib::cstr!(
                 "<!--前--><template><!--keep--><p>{{{{{content}}}}}</p></template>{script}"
             );
             for width in WIDTHS {
@@ -129,15 +129,15 @@ fn selected_js_ts_conditionals_pin_whole_flat_and_narrow_outputs() {
                     let expected = if width < 80 {
                         // Every LF here is a frozen generated break, not source text.
                         let body = narrow.replace('\n', generated);
-                        vize_l0::cstr!(
+                        vize_shared_lib::cstr!(
                             "<!--keep--><p>{{{{{generated}    {body}{generated}  }}}}</p>"
                         )
                     } else {
-                        vize_l0::cstr!("<!--keep--><p>{{{{ {flat} }}}}</p>")
+                        vize_shared_lib::cstr!("<!--keep--><p>{{{{ {flat} }}}}</p>")
                     };
                     let output = format(&source, options(width, line_ending));
                     assert_eq!(output, expected, "{source} / {width} / {line_ending:?}");
-                    let replay = vize_l0::cstr!("<template>{output}</template>{script}");
+                    let replay = vize_shared_lib::cstr!("<template>{output}</template>{script}");
                     assert_eq!(
                         format(&replay, options(width, line_ending)),
                         output,
@@ -200,7 +200,8 @@ fn physical_lf_and_typed_comments_keep_original_columns_and_generated_line_endin
         ),
     ] {
         for script in SCRIPTS {
-            let source = vize_l0::cstr!("<template><p>{{{{{content}}}}}</p></template>{script}");
+            let source =
+                vize_shared_lib::cstr!("<template><p>{{{{{content}}}}}</p></template>{script}");
             for width in WIDTHS {
                 for line_ending in [LineEnding::Lf, LineEnding::CrLf] {
                     let generated = newline(line_ending);
@@ -212,10 +213,10 @@ fn physical_lf_and_typed_comments_keep_original_columns_and_generated_line_endin
                     let output = format(&source, options(width, line_ending));
                     assert_eq!(
                         output,
-                        vize_l0::cstr!("<p>{{{{{generated}    {body}{generated}  }}}}</p>"),
+                        vize_shared_lib::cstr!("<p>{{{{{generated}    {body}{generated}  }}}}</p>"),
                         "{source} / {width} / {line_ending:?}"
                     );
-                    let replay = vize_l0::cstr!("<template>{output}</template>{script}");
+                    let replay = vize_shared_lib::cstr!("<template>{output}</template>{script}");
                     assert_eq!(
                         format(&replay, options(width, line_ending)),
                         output,
@@ -240,21 +241,22 @@ fn encoded_quote_alternate_keeps_authored_trimmed_lf_tail_at_all_widths() {
             "&quot;//x&quot;"
         };
         for script in SCRIPTS {
-            let source = vize_l0::cstr!("<template><p>{{{{{content}}}}}</p></template>{script}");
+            let source =
+                vize_shared_lib::cstr!("<template><p>{{{{{content}}}}}</p></template>{script}");
             for width in WIDTHS {
                 for line_ending in [LineEnding::Lf, LineEnding::CrLf] {
                     let generated = newline(line_ending);
                     let body = if width < 80 {
-                        vize_l0::cstr!("a ?{generated}      b :{generated}      {quoted}")
+                        vize_shared_lib::cstr!("a ?{generated}      b :{generated}      {quoted}")
                     } else {
-                        vize_l0::cstr!("a ? b : {quoted}")
+                        vize_shared_lib::cstr!("a ? b : {quoted}")
                     };
                     let output = format(&source, options(width, line_ending));
                     assert_eq!(
                         output,
-                        vize_l0::cstr!("<p>{{{{{generated}    {body}{tail}}}}}</p>")
+                        vize_shared_lib::cstr!("<p>{{{{{generated}    {body}{tail}}}}}</p>")
                     );
-                    let replay = vize_l0::cstr!("<template>{output}</template>{script}");
+                    let replay = vize_shared_lib::cstr!("<template>{output}</template>{script}");
                     assert_eq!(
                         format(&replay, options(width, line_ending)),
                         output,
@@ -271,7 +273,8 @@ fn encoded_quote_alternate_keeps_authored_trimmed_lf_tail_at_all_widths() {
 fn actual_descriptor_requires_physical_lf_after_encoded_quote_conditional_test() {
     for script in SCRIPTS {
         let arena = Allocator::default();
-        let source = vize_l0::cstr!("<template>{{{{&#39;//x&#39;\n?b:c}}}}</template>{script}");
+        let source =
+            vize_shared_lib::cstr!("<template>{{{{&#39;//x&#39;\n?b:c}}}}</template>{script}");
         let owner = selected(&arena, &source);
         let original = operands(&owner);
         let syntax = original.first().unwrap().syntax();
@@ -283,7 +286,7 @@ fn actual_descriptor_requires_physical_lf_after_encoded_quote_conditional_test()
             if matches!(&value.test, Expression::StringLiteral(string) if string.value.as_str() == "//x"))
         );
         for terminator in ["", "\r"] {
-            let source = vize_l0::cstr!(
+            let source = vize_shared_lib::cstr!(
                 "<template>{{{{&#39;//x&#39;{terminator}?b:c}}}}</template>{script}"
             );
             let descriptor = super::Vue.observe_descriptor(
@@ -297,7 +300,7 @@ fn actual_descriptor_requires_physical_lf_after_encoded_quote_conditional_test()
             );
             assert!(descriptor.admitted().is_err(), "{source}");
             assert!(descriptor.issues().iter().any(|issue| issue.code
-                == vize_l1::container::vue::DescriptorIssueCode::UnsupportedBoundary));
+                == vize_ir_l1::container::vue::DescriptorIssueCode::UnsupportedBoundary));
             assert!(core::ptr::eq(descriptor.source(), source.as_str()));
         }
     }

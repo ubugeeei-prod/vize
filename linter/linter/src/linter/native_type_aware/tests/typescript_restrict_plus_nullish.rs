@@ -3,7 +3,7 @@
 use super::{corsa_available, lint_sfc_with_corsa};
 use crate::{LintDiagnostic, LintPreset, Linter, Severity};
 use serde_json::json;
-use vize_l0::config::TypeAwareRuleOptions;
+use vize_shared_lib::config::TypeAwareRuleOptions;
 
 const RULE: &str = "type/restrict-plus-operands";
 const SOURCE: &str = r##"<script setup lang="ts">

@@ -62,5 +62,5 @@ mouse handlers then run through capture, target, and bubble phases; `useMouse` r
 global controls. Native translated scroll viewports, z-index, and pointer enter/leave synthesis
 remain on the M1 track.
 
-See [`npm/fresco/examples/virtual-list.vue`](../../npm/fresco/examples/virtual-list.vue) for the
+See [`tui/fresco/examples/virtual-list.vue`](../../tui/fresco/examples/virtual-list.vue) for the
 canonical SFC example and `virtual-list-main.ts` for its executable entry.

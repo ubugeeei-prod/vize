@@ -12,7 +12,7 @@ import type { ProjectCapture } from "./project-five-case-receipts.ts";
 export function nativeImage(launcher: string, platformPackage: string | undefined) {
   const consumer = createRequire(realpathSync(launcher));
   const entry = consumer.resolve("@vizejs/native");
-  const native = consumer(entry) as typeof import("../../../../npm/native/index.js");
+  const native = consumer(entry) as typeof import("../../../../ffi/node/index.js");
   const local = readdirSync(path.dirname(entry)).filter((name) => name.endsWith(".node"));
   assert.equal(local.length, platformPackage ? 0 : 1, "one unambiguous native image");
   const binary = platformPackage

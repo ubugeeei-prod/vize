@@ -2,8 +2,8 @@
 #[cfg(all(test, feature = "legacy"))]
 mod dialect_tests;
 mod for_bindings;
-use vize_croquis::{BindingType, ScopeBinding, ScopeKind, VForScopeData, VSlotScopeData};
-use vize_l0::{Allocator, Box, CompactString, String, Vec, interner::Interner};
+use vize_semantic::{BindingType, ScopeBinding, ScopeKind, VForScopeData, VSlotScopeData};
+use vize_shared_lib::{Allocator, Box, CompactString, String, Vec, interner::Interner};
 
 use crate::errors::{CompilerError, ErrorCode};
 use crate::options::TransformOptions;
@@ -40,10 +40,10 @@ impl<'a> TransformContext<'a> {
             directives: std::vec::Vec::new(),
             #[cfg(feature = "legacy")]
             filters: std::vec::Vec::new(),
-            hoists: vize_l0::Vec::new_in(&allocator),
-            cached: vize_l0::Vec::new_in(&allocator),
+            hoists: vize_shared_lib::Vec::new_in(&allocator),
+            cached: vize_shared_lib::Vec::new_in(&allocator),
             temps: 0,
-            scope_chain: vize_croquis::ScopeChain::new(),
+            scope_chain: vize_semantic::ScopeChain::new(),
             scoped_slots: 0,
             in_v_once: false,
             errors: std::vec::Vec::new(),
@@ -223,7 +223,7 @@ impl<'a> TransformContext<'a> {
 
     /// Whether the resolved dialect supports Vue 2 pipe filters
     /// (`{{ msg | capitalize }}`). Resolved from
-    /// [`vize_armature::legacy::LegacyDialectCapabilities`] for the dialect on
+    /// [`vize_parser::legacy::LegacyDialectCapabilities`] for the dialect on
     /// [`TransformOptions::dialect`](crate::options::TransformOptions::dialect).
     ///
     /// Always `false` for the default Vue 3 dialect, so the filter rewrite is
@@ -231,7 +231,7 @@ impl<'a> TransformContext<'a> {
     #[cfg(feature = "legacy")]
     #[inline]
     pub(crate) fn supports_filters(&self) -> bool {
-        vize_armature::legacy::LegacyDialectCapabilities::for_dialect(self.options.dialect)
+        vize_parser::legacy::LegacyDialectCapabilities::for_dialect(self.options.dialect)
             .supports_filters
     }
 
@@ -244,7 +244,7 @@ impl<'a> TransformContext<'a> {
     #[cfg(feature = "legacy")]
     #[inline]
     pub(crate) fn supports_v2_event_sugar(&self) -> bool {
-        vize_armature::legacy::LegacyDialectCapabilities::for_dialect(self.options.dialect)
+        vize_parser::legacy::LegacyDialectCapabilities::for_dialect(self.options.dialect)
             .v2_event_sugar
     }
 

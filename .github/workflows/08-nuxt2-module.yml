@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/08-nuxt2-module/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/08-nuxt2-module/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Nuxt 2 module build
 run-name: Nuxt 2 host runtime @ ${{ github.event.pull_request.head.sha || github.sha }}
 on:
@@ -7,38 +7,38 @@ on:
     branches: [main]
     paths:
       - .github/workflows/08-nuxt2-module.yml
-      - npm/framework/nuxt/**
-      - npm/framework/nuxt-lint-config/**
-      - npm/cli/**
-      - npm/native/**
-      - crates/vize_carton/src/config/**
-      - davinci/vize_l0/src/config/**
-      - tools/support/compat/nuxt/fixtures/nuxt2-module-build/**
-      - tools/support/compat/nuxt/nuxt2-module-build.ts
-      - tools/support/compat/nuxt/nuxt2-bridge-source.ts
-      - tools/support/compat/nuxt/nuxt2-lint-config.ts
-      - tools/support/compat/nuxt/nuxt2-typecheck.ts
-      - tools/support/compat/nuxt/nuxt2-source-binding.cjs
-      - tools/support/compat/nuxt/fixtures/nuxt2-typecheck/**
-      - tools/support/compat/nuxt/nuxt-auto-init-config.ts
+      - builders/nuxt/**
+      - linter/adapters/nuxt-lint-config/**
+      - cli/npm/vize/**
+      - ffi/node/**
+      - shared/carton/src/config/**
+      - shared/shared_lib/src/config/**
+      - .x/support/compat/nuxt/fixtures/nuxt2-module-build/**
+      - .x/support/compat/nuxt/nuxt2-module-build.ts
+      - .x/support/compat/nuxt/nuxt2-bridge-source.ts
+      - .x/support/compat/nuxt/nuxt2-lint-config.ts
+      - .x/support/compat/nuxt/nuxt2-typecheck.ts
+      - .x/support/compat/nuxt/nuxt2-source-binding.cjs
+      - .x/support/compat/nuxt/fixtures/nuxt2-typecheck/**
+      - .x/support/compat/nuxt/nuxt-auto-init-config.ts
   push:
     branches: [main]
     paths:
       - .github/workflows/08-nuxt2-module.yml
-      - npm/framework/nuxt/**
-      - npm/framework/nuxt-lint-config/**
-      - npm/cli/**
-      - npm/native/**
-      - crates/vize_carton/src/config/**
-      - davinci/vize_l0/src/config/**
-      - tools/support/compat/nuxt/fixtures/nuxt2-module-build/**
-      - tools/support/compat/nuxt/nuxt2-module-build.ts
-      - tools/support/compat/nuxt/nuxt2-bridge-source.ts
-      - tools/support/compat/nuxt/nuxt2-lint-config.ts
-      - tools/support/compat/nuxt/nuxt2-typecheck.ts
-      - tools/support/compat/nuxt/nuxt2-source-binding.cjs
-      - tools/support/compat/nuxt/fixtures/nuxt2-typecheck/**
-      - tools/support/compat/nuxt/nuxt-auto-init-config.ts
+      - builders/nuxt/**
+      - linter/adapters/nuxt-lint-config/**
+      - cli/npm/vize/**
+      - ffi/node/**
+      - shared/carton/src/config/**
+      - shared/shared_lib/src/config/**
+      - .x/support/compat/nuxt/fixtures/nuxt2-module-build/**
+      - .x/support/compat/nuxt/nuxt2-module-build.ts
+      - .x/support/compat/nuxt/nuxt2-bridge-source.ts
+      - .x/support/compat/nuxt/nuxt2-lint-config.ts
+      - .x/support/compat/nuxt/nuxt2-typecheck.ts
+      - .x/support/compat/nuxt/nuxt2-source-binding.cjs
+      - .x/support/compat/nuxt/fixtures/nuxt2-typecheck/**
+      - .x/support/compat/nuxt/nuxt-auto-init-config.ts
   # The required merge-queue source report calls this exact host campaign.
   workflow_call:
   workflow_dispatch:
@@ -83,29 +83,29 @@ jobs:
           cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
       - uses: ./.github/actions/setup-rust-script
       - name: Build the source configuration normalizer
-        run: vp run --no-cache --filter './npm/native' build:debug
+        run: vp run --no-cache --filter './ffi/node' build:debug
       - name: Build the canonical Vize configuration loader
-        working-directory: npm/cli
+        working-directory: cli/npm/vize
         run: vp pack
       - name: Build the candidate Nuxt lint preset
-        working-directory: npm/framework/nuxt-lint-config
+        working-directory: linter/adapters/nuxt-lint-config
         run: vp pack
       - name: Build the candidate Nuxt integration
-        working-directory: npm/framework/nuxt
+        working-directory: builders/nuxt
         run: vp pack
       - name: Verify version-specific plans and original modern oracle
         env:
-          VIZE_CI_FILES: ${{ github.workspace }}/tools/ci/workflows/08-nuxt2-module/scripts
+          VIZE_CI_FILES: ${{ github.workspace }}/.x/ci/workflows/08-nuxt2-module/scripts
         run: . "${{ env.VIZE_CI_FILES }}/verify-version-specific-plans-and-original-modern-oracle.sh"
       - name: Install the Nuxt 2 reproduction
-        working-directory: tools/support/compat/nuxt/fixtures/nuxt2-module-build
+        working-directory: .x/support/compat/nuxt/fixtures/nuxt2-module-build
         run: npm ci --legacy-peer-deps --no-audit --no-fund
       - uses: ./.github/actions/setup-ubuntu-archive
       - name: Install Chromium for the Nuxt 2 runtime check
         working-directory: tests
         run: vize-ci-apt-retry vp exec playwright install --with-deps chromium
       - name: Verify candidate webpack build, SSR, hydration and dev HMR
-        run: vp env exec node tools/support/compat/nuxt/nuxt2-module-build.ts "$RUNNER_TEMP/nuxt2-module-proof"
+        run: vp env exec node .x/support/compat/nuxt/nuxt2-module-build.ts "$RUNNER_TEMP/nuxt2-module-proof"
       - name: Upload Nuxt 2 build and SSR evidence
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

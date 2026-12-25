@@ -1,7 +1,7 @@
 //! Project supported Musea example formatting through the authored block span.
 
 use tower_lsp::lsp_types::{Position, Range, TextEdit};
-use vize_glyph::{EndOfLine, FormatOptions, FormatPreset, VueVersion};
+use vize_formatter::{EndOfLine, FormatOptions, FormatPreset, VueVersion};
 
 use super::{on_type::format_on_type, range::format_range};
 
@@ -105,7 +105,7 @@ fn profile_block_reordering_preserves_script_setup_range_identity() {
     .unwrap();
     assert_eq!(edits, pinned);
 
-    let formatted = vize_glyph::format_sfc(source, &options).unwrap().code;
+    let formatted = vize_formatter::format_sfc(source, &options).unwrap().code;
     let template = formatted.find("<template>").unwrap();
     let script_setup = formatted.find("<script setup>").unwrap();
     let script = formatted.find("<script>").unwrap();

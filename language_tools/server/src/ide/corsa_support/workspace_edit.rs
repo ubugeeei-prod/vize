@@ -156,8 +156,8 @@ mod tests {
         DocumentChanges, OneOf, OptionalVersionedTextDocumentIdentifier, Position, Range,
         TextDocumentEdit, TextEdit, Url, WorkspaceEdit,
     };
-    use vize_canon::{LspLocation, LspPosition, LspRange};
-    use vize_l0::cstr;
+    use vize_shared_lib::cstr;
+    use vize_typechecker::{LspLocation, LspPosition, LspRange};
 
     use super::map_corsa_workspace_edit;
     use crate::{

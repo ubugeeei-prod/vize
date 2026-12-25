@@ -2,7 +2,7 @@ extern crate std;
 use super::{
     Allocator, Fault, Kind, NativeInterpolationInput, State, Test, check, owner, same, set_fault,
 };
-use vize_l0::id::NodeId;
+use vize_shared_lib::id::NodeId;
 
 #[test]
 fn root_drop_or_forget_keeps_admitted_input_and_denies_completion() -> Test {

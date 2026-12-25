@@ -8,24 +8,24 @@ import {
   functionAt,
   goFunctions,
   vaddrOf,
-} from "../../tools/benchmarks/scripts/typecheck-profile-elf.ts";
-import { ProfileFolder } from "../../tools/benchmarks/scripts/typecheck-profile-fold.ts";
-import { parseStatCsv } from "../../tools/benchmarks/scripts/typecheck-profile-perf.ts";
-import { pprofTop } from "../../tools/benchmarks/scripts/typecheck-profile-pprof.ts";
+} from "../../.x/benchmarks/scripts/typecheck-profile-elf.ts";
+import { ProfileFolder } from "../../.x/benchmarks/scripts/typecheck-profile-fold.ts";
+import { parseStatCsv } from "../../.x/benchmarks/scripts/typecheck-profile-perf.ts";
+import { pprofTop } from "../../.x/benchmarks/scripts/typecheck-profile-pprof.ts";
 import {
   type LaneResult,
   functionDiff,
   renderLane,
   renderOverview,
-} from "../../tools/benchmarks/scripts/typecheck-profile-report.ts";
+} from "../../.x/benchmarks/scripts/typecheck-profile-report.ts";
 import {
   cleanSymbol,
   costKind,
   dsoGroup,
   phaseOf,
   processRole,
-} from "../../tools/benchmarks/scripts/typecheck-profile-rules.ts";
-import { corpusSubmodules, selectIds } from "../../tools/benchmarks/scripts/typecheck-profile.ts";
+} from "../../.x/benchmarks/scripts/typecheck-profile-rules.ts";
+import { corpusSubmodules, selectIds } from "../../.x/benchmarks/scripts/typecheck-profile.ts";
 
 const TSGO = "/h/node_modules/@typescript/typescript-linux-x64/lib/tsc";
 const TSRS = "/h/node_modules/@tsrs/linux-x64-gnu/tsrs";
@@ -207,7 +207,7 @@ void test("the folder splits a lane tree by process, DSO, cost kind, phase and f
 });
 
 void test("rules name DSOs, roles, cost kinds and phases", () => {
-  assert.equal(cleanSymbol("vize_canon::emit::h0123456789abcdef"), "vize_canon::emit");
+  assert.equal(cleanSymbol("vize_typechecker::emit::h0123456789abcdef"), "vize_typechecker::emit");
   assert.equal(
     cleanSymbol("github.com/microsoft/TypeScript/tsc/internal/parser.Parse"),
     "internal/parser.Parse",
@@ -228,7 +228,7 @@ void test("rules name DSOs, roles, cost kinds and phases", () => {
     "kernel: page fault",
   );
   assert.equal(costKind(["runtime.scanobject", "runtime.gcDrain"], ["tsgo", "tsgo"]), "Go: GC");
-  assert.equal(costKind(["vize_canon::x"], ["vize native"]), "code");
+  assert.equal(costKind(["vize_typechecker::x"], ["vize native"]), "code");
   assert.equal(
     phaseOf(["encoding/json/v2.Unmarshal", "internal/contentmapper.decodeTransformResult"], "tsgo"),
     "host: mapper reply decode",
@@ -243,7 +243,7 @@ void test("rules name DSOs, roles, cost kinds and phases", () => {
   assert.equal(phaseOf(["internal/binder.(*Binder).bind"], "tsgo"), "host: bind");
   assert.equal(
     phaseOf(
-      ["vize_canon::batch::x", "vize::commands::content_mapper::dispatch::transform_frame"],
+      ["vize_typechecker::batch::x", "vize::commands::content_mapper::dispatch::transform_frame"],
       "vize mapper (node)",
     ),
     "vize: virtual TS generation",
@@ -253,8 +253,8 @@ void test("rules name DSOs, roles, cost kinds and phases", () => {
     phaseOf(
       [
         "<oxc_parser::ParserImpl<oxc_parser::config::NoTokensParserConfig>>::parse_program",
-        "vize_canon::batch::virtual_project::vue_codegen::generate_vue_virtual_ts",
-        "vize_canon::corsa_bridge::session::check",
+        "vize_typechecker::batch::virtual_project::vue_codegen::generate_vue_virtual_ts",
+        "vize_typechecker::corsa_bridge::session::check",
       ],
       "vize check (node)",
     ),
@@ -262,7 +262,7 @@ void test("rules name DSOs, roles, cost kinds and phases", () => {
   );
   assert.equal(
     phaseOf(
-      ["<vize_canon::batch::executor::CorsaExecutor>::check_with_servers"],
+      ["<vize_typechecker::batch::executor::CorsaExecutor>::check_with_servers"],
       "vize check (node)",
     ),
     "vize: Corsa client",

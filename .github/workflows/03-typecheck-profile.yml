@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/03-typecheck-profile/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/03-typecheck-profile/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Type-check profile
 run-name: "Type-check profile ${{ inputs.head_sha || github.sha }}${{ inputs.base_sha && format(' vs {0}', inputs.base_sha) || '' }}"
 # Whole-process-tree perf profiles of tsc + Vize mapper, tsrs + Vize mapper
@@ -49,7 +49,7 @@ jobs:
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 150
     env:
-      VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/03-typecheck-profile/scripts"
+      VIZE_CI_FILES: "${{ github.workspace }}/.x/ci/workflows/03-typecheck-profile/scripts"
       BASE_SHA: ${{ inputs.base_sha }}
       HEAD_SHA: ${{ inputs.head_sha || github.sha }}
       CORPORA: ${{ inputs.corpora }}

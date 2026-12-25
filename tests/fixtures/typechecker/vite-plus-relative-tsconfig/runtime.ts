@@ -4,10 +4,10 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
-import { runTools } from "../../../../npm/builder/vite/src/vite-plus/runner.ts";
-import type { VizeTaskConfig } from "../../../../npm/builder/vite/src/vite-plus/types.ts";
-import type { ResolvedVizeConfig } from "../../../../npm/builder/vite/src/types.ts";
-import { resolveConfigExport } from "../../../../npm/builder/vite/src/config.ts";
+import { runTools } from "../../../../builders/vite/src/vite-plus/runner.ts";
+import type { VizeTaskConfig } from "../../../../builders/vite/src/vite-plus/types.ts";
+import type { ResolvedVizeConfig } from "../../../../builders/vite/src/types.ts";
+import { resolveConfigExport } from "../../../../builders/vite/src/config.ts";
 import {
   binaryRelativePath,
   expectedBuildIdentity,
@@ -73,10 +73,10 @@ export class ProjectOracle {
       lockSha256: sha256(fs.readFileSync(path.join(repoRoot, "pnpm-lock.yaml"))),
       sourceModules: Object.fromEntries(
         [
-          "npm/builder/vite/src/vite-plus.ts",
-          "npm/builder/vite/src/vite-plus/config.ts",
-          "npm/builder/vite/src/vite-plus/config-paths.ts",
-          "npm/builder/vite/src/vite-plus/runner.ts",
+          "builders/vite/src/vite-plus.ts",
+          "builders/vite/src/vite-plus/config.ts",
+          "builders/vite/src/vite-plus/config-paths.ts",
+          "builders/vite/src/vite-plus/runner.ts",
         ].map((file) => [file, sha256(fs.readFileSync(path.join(repoRoot, file)))]),
       ),
       providers: Object.fromEntries(

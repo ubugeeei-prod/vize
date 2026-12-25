@@ -57,7 +57,11 @@ fn authored_template_bindings_resolve_under_the_content_mapper() {
     for name in INPUTS {
         let target = project.path().join(name);
         std::fs::create_dir_all(target.parent().unwrap()).unwrap();
-        std::fs::copy(fixture.join(vize_l0::cstr!("{name}.txt").as_str()), target).unwrap();
+        std::fs::copy(
+            fixture.join(vize_shared_lib::cstr!("{name}.txt").as_str()),
+            target,
+        )
+        .unwrap();
     }
     let mut tsconfig: serde_json::Value =
         serde_json::from_slice(&std::fs::read(project.path().join("tsconfig.json")).unwrap())
@@ -84,13 +88,15 @@ fn authored_template_bindings_resolve_under_the_content_mapper() {
                 file,
                 line.parse::<u32>().unwrap(),
                 column.parse::<u32>().unwrap(),
-                vize_l0::cstr!("{message} on type"),
+                vize_shared_lib::cstr!("{message} on type"),
             )
         })
         .collect::<Vec<_>>();
     let expected = EXPECTED
         .iter()
-        .map(|(file, line, column, message)| (*file, *line, *column, vize_l0::cstr!("{message}")))
+        .map(|(file, line, column, message)| {
+            (*file, *line, *column, vize_shared_lib::cstr!("{message}"))
+        })
         .collect::<Vec<_>>();
     assert_eq!(observed, expected, "{}", output_text(&output));
 }

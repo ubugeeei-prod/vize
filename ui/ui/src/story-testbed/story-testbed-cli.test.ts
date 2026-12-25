@@ -147,7 +147,7 @@ test("CLI emits deterministic machine-readable story-testbed output", () => {
 test("CLI check resolves source files when invoked from the repository root", () => {
   const stdout = execFileSync(
     process.execPath,
-    ["npm/ui/scripts/story-testbed.ts", "check", "--format", "json"],
+    ["ui/ui/scripts/story-testbed.ts", "check", "--format", "json"],
     { cwd: repoRoot, encoding: "utf8" },
   );
   const checked = parseJson<CheckJsonOutput>(stdout);

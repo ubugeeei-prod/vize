@@ -1,8 +1,8 @@
 use super::support::{
     LOCALES, NeverLookup, complete, expected, parity, parser, registered, selected, span, warning,
 };
-use vize_l0::{Allocator, Span, cstr};
-use vize_patina::native::{NativeLintRefusal, NativeSyntaxLint};
+use vize_linter::native::{NativeLintRefusal, NativeSyntaxLint};
+use vize_shared_lib::{Allocator, Span, cstr};
 
 #[test]
 fn later_dynamic_object_custom_and_empty_modifier_heads_refuse_whole_headers() {

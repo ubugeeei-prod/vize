@@ -17,12 +17,12 @@ import {
   artifactRoot,
   assertFixtureCheckout,
   sha256,
-} from "../../tools/support/compat/github/canonical-corpus-identity.mjs";
+} from "../../.x/support/compat/github/canonical-corpus-identity.mjs";
 import {
   forcedCheckoutArgs,
   recoverFixtureCheckout,
   validateHydration,
-} from "../../tools/support/compat/github/canonical-corpus-hydration.mjs";
+} from "../../.x/support/compat/github/canonical-corpus-hydration.mjs";
 
 const git = (cwd, ...args) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
 const initialize = (cwd) => {

@@ -12,7 +12,7 @@ use std::{
     process::Command,
 };
 
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 const BASE_TSCONFIG: &str = r#"{
   "compilerOptions": { "strict": true, "target": "ES2022", "module": "ESNext", "moduleResolution": "bundler", "noEmit": true },

@@ -220,7 +220,7 @@ impl std::error::Error for CorsaNotFoundError {}
 /// A workspace package has no lockfile of its own, so the search continues in
 /// the parent directories and the nearest answer wins. It stops at the
 /// repository root: a lockfile above the directory that holds `.git` belongs
-/// to something else. `npm/cli/src/init/detect.ts` mirrors this search.
+/// to something else. `cli/npm/vize/src/init/detect.ts` mirrors this search.
 pub fn detect_package_manager(project_root: &Path) -> Option<PackageManager> {
     let absolute = std::path::absolute(project_root);
     let start = absolute.as_deref().unwrap_or(project_root);

@@ -34,7 +34,7 @@ const expectedRows = parseStorageInventory(
 test("the storage aggregates are derived from the exact inventory, never hand-copied", () => {
   const summary = execFileSync(
     process.execPath,
-    ["tools/support/compat/davinci/storage-summary.ts", "--summary"],
+    [".x/support/compat/next/storage-summary.ts", "--summary"],
     { cwd: repoRoot, encoding: "utf8" },
   );
   assert.equal(
@@ -53,10 +53,7 @@ test("the storage aggregates are derived from the exact inventory, never hand-co
     },
   };
   assert.notEqual(renderStorageSummary([moved, ...rest]), summary);
-  const plan = fs.readFileSync(
-    path.join(repoRoot, "docs/davinci/plan/storage-boundary.md"),
-    "utf8",
-  );
+  const plan = fs.readFileSync(path.join(repoRoot, "docs/next/plan/storage-boundary.md"), "utf8");
   // The plan keeps the policy and the category reasons; every aggregate lives
   // only in the generated summary so no second copy can drift or conflict.
   assert.equal(plan.includes("](./storage-summary.md)"), true);

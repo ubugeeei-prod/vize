@@ -23,10 +23,10 @@
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l0::{is_html_tag, is_math_ml_tag, is_svg_tag};
-use vize_relief::{
+use vize_ast::{
     DirectiveNode, ElementNode, ElementType, ExpressionNode, Namespace, PropNode, SourceLocation,
 };
+use vize_shared_lib::{is_html_tag, is_math_ml_tag, is_svg_tag};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/use-v-on-exact",

@@ -1,6 +1,6 @@
 use std::fs;
 use std::path::{Component, Path, PathBuf};
-use vize_l0::ToCompactString;
+use vize_shared_lib::ToCompactString;
 
 use super::git_metadata;
 use super::{HostProfile, Refusal, RefusalKind, Request, Selection, SourceCustody, SourceRole};

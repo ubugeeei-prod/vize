@@ -84,8 +84,8 @@ fn complete_original_control_and_handler_files_remain_vapor_target_refusals() {
 
 #[test]
 fn original_numeric_for_keeps_its_precise_source_refusal_before_vapor() {
-    use vize_l1::embed::syntax::ForRefusal;
-    use vize_l2::file::RejectedL2IrFor;
+    use vize_ir_l1::embed::syntax::ForRefusal;
+    use vize_ir_l2::file::RejectedL2IrFor;
     let arena = Allocator::default();
     let source = "<script setup>let count=1</script><template><div v-for='item in 2'/></template>";
     let compilation = compile_native_vapor_setup_sfc(&arena, source, Default::default());
@@ -212,8 +212,8 @@ fn real_fragment_lifecycle_collisions_and_runtime_version_refuse_complete_source
 
 #[test]
 fn original_nested_whitespace_is_a_source_refusal_before_vapor() {
-    use vize_l1_to_l2::native_file::NativeSelectedSfcIssueKind;
-    use vize_l2::lang::js::NativeTemplateIssueKind;
+    use vize_ir_l1_to_l2::native_file::NativeSelectedSfcIssueKind;
+    use vize_ir_l2::lang::js::NativeTemplateIssueKind;
     let arena = Allocator::default();
     let source = "<script setup>let count=1</script><template><div>a  b</div></template>";
     let compilation = compile_native_vapor_setup_sfc(&arena, source, Default::default());
@@ -230,14 +230,14 @@ fn original_nested_whitespace_is_a_source_refusal_before_vapor() {
         matches!(issue.kind, NativeSelectedSfcIssueKind::Template(child)
         if child.kind == NativeTemplateIssueKind::UnsupportedChild)
     );
-    assert_eq!(issue.span, vize_l0::Span::new(44, 59));
+    assert_eq!(issue.span, vize_shared_lib::Span::new(44, 59));
     assert!(!original.template().unwrap().file().unwrap().is_complete());
     assert!(core::ptr::eq(original.l1ir().source(), source));
 }
 
 #[test]
 fn complete_original_comments_preserve_authored_content_in_setup_components() {
-    use vize_l3::decision::vapor::VaporPart;
+    use vize_ir_l3::decision::vapor::VaporPart;
     let mut sources = Vec::new();
     for content in ["a&b", "a<b", "a>b", "a\"b", "a'b"] {
         for (nested, template) in [

@@ -7,15 +7,15 @@
 //! `tests/dump_laws.rs`.
 #![expect(clippy::expect_used, reason = "tests assert by panicking")]
 
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l0::{Allocator, Box, Span, Vec as ArenaVec};
-use vize_l2::dump::Page as L2Page;
-use vize_l2::expr::{ExprRef, ForeignExpr, JsExpr, OpaqueExpr, OpaqueReason};
-use vize_l2::op::{
+use vize_ir_l2::dump::Page as L2Page;
+use vize_ir_l2::expr::{ExprRef, ForeignExpr, JsExpr, OpaqueExpr, OpaqueReason};
+use vize_ir_l2::op::{
     Attribute, BindOp, BindingContract, BindingOp, CommentOp, ComponentOp, DynamicName, ElementOp,
     ForBinding, ForOp, IfBranch, IfOp, InterpolationOp, ModelOp, Namespace, OnOp, Op, Region,
     SlotOp, TextOp, VueDirectiveOp,
 };
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
+use vize_shared_lib::{Allocator, Box, Span, Vec as ArenaVec};
 
 /// Canonical text of the reference tree.
 const CANONICAL: &str = include_str!("fixtures/reference.folio");

@@ -1,5 +1,5 @@
 use super::{NativeSfcCompileError, NativeSfcCompileOptions, compile_native_sfc};
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn unavailable_style_profiles_never_disappear_into_a_successful_module() {

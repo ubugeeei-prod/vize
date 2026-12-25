@@ -9,7 +9,7 @@ import { test } from "node:test";
 test("real editor fixtures select the installed platform runtime without searching unrelated compilers", () => {
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "editor-native-runtime-"));
   try {
-    const support = fileURLToPath(new URL("../../tools/support", import.meta.url));
+    const support = fileURLToPath(new URL("../../.x/support", import.meta.url));
     const launcher = path.join(temporary, "resolve-runtime.rs");
     fs.writeFileSync(
       launcher,
@@ -57,7 +57,7 @@ fn main() {
     });
 
     const standalone = path.join(temporary, "standalone");
-    const extensionRuntime = runtime(path.join(standalone, "editors/vscode"));
+    const extensionRuntime = runtime(path.join(standalone, "language_tools/editors/vscode"));
     write(extensionRuntime);
     assert.deepEqual(resolve(standalone), {
       status: 0,
@@ -78,13 +78,13 @@ fn main() {
       ["plain-typescript", `typescript/bin/${executable}`],
     ]) {
       const root = path.join(temporary, name);
-      write(path.join(root, "editors/vscode/node_modules", unrelated));
+      write(path.join(root, "language_tools/editors/vscode/node_modules", unrelated));
       const refused = resolve(root);
       assert.equal(refused.status, 1, `${name}: unrelated compiler must never be selected`);
       assert.equal(refused.stdout, "");
       assert.ok(refused.stderr.includes("missing TypeScript 7 runtime"));
       assert.ok(refused.stderr.includes(runtime(root)));
-      assert.ok(refused.stderr.includes(runtime(path.join(root, "editors/vscode"))));
+      assert.ok(refused.stderr.includes(runtime(path.join(root, "language_tools/editors/vscode"))));
     }
     if (process.platform !== "win32") {
       const linked = path.join(temporary, "linked"),

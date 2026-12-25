@@ -5,9 +5,9 @@
 //! from the original source. TS erasure, slots and JSX entities remain
 //! explicit refusals. This does not replace a legacy product route.
 
-use vize_l0::Span;
-use vize_l2::lang::js::JsxNode;
-use vize_l3::jsx::{JsxAnalysis, JsxDecisionKind};
+use vize_ir_l2::lang::js::JsxNode;
+use vize_ir_l3::jsx::{JsxAnalysis, JsxDecisionKind};
+use vize_shared_lib::Span;
 
 use crate::write::{Emitted, LinkSink, Writer};
 

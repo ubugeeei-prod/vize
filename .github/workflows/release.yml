@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/release/release.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/workflows/release/release.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Release
 # Dispatch on main (or `vp run release`) to publish the next minor version.
 #
@@ -52,8 +52,8 @@ env:
   # Release binaries report the plain version; every other build says <version>-dev.
   VIZE_RELEASE_BUILD: "1"
   # JS packages built by ./.github/actions/release-build-packages.
-  RELEASE_JS_PACKAGES: npm/cli npm/create-fresco npm/builder/vite npm/linter/oxlint npm/builder/unplugin npm/fresco npm/mcp-musea npm/builder/vite-musea npm/builder/rspack npm/framework/musea-nuxt npm/framework/nuxt-lint-config npm/framework/nuxt npm/compose/core npm/compose/router npm/compose/data npm/ui npm/plugin-sdk npm/builder/babel
-  RELEASE_LOCALE_PACKAGES: npm/locale/ja npm/locale/zh
+  RELEASE_JS_PACKAGES: cli/npm/vize tui/create builders/vite linter/adapters/oxlint builders/unplugin tui/fresco gallery/mcp gallery/adapters/vite-plugin builders/rspack gallery/adapters/nuxt linter/adapters/nuxt-lint-config builders/nuxt ui/compose/core ui/compose/router ui/compose/data ui/ui linter/plugin-sdk builders/babel
+  RELEASE_LOCALE_PACKAGES: shared/i18n/locale-ja shared/i18n/locale-zh
 jobs:
   version:
     if: github.repository == 'ubugeeei-prod/vize' && github.ref == 'refs/heads/main'
@@ -85,7 +85,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/release/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
@@ -102,7 +102,7 @@ jobs:
           RELEASE_SOURCE_INPUT: ${{ inputs.source }}
           RELEASE_JS_PACKAGES: ${{ env.RELEASE_JS_PACKAGES }}
           RELEASE_LOCALE_PACKAGES: ${{ env.RELEASE_LOCALE_PACKAGES }}
-        run: node tools/support/release/npm_resume/main.ts "$RESUME_VERSION" "$RESUME_RUN"
+        run: node .x/support/release/npm_resume/main.ts "$RESUME_VERSION" "$RESUME_RUN"
       - name: Check out the requested main commit
         if: inputs.npm_resume_run == '' && inputs.source != ''
         env:
@@ -131,7 +131,7 @@ jobs:
         env:
           RELEASE_VERSION: ${{ steps.cut.outputs.version }}
           RELEASE_SHA: ${{ steps.cut.outputs.sha }}
-        run: node "$RUNNER_TEMP/release-quota-tooling/tools/support/release/release/producer_identity.ts" "$RELEASE_VERSION" "$RELEASE_SHA" "$RUNNER_TEMP/release-producer-source/producer-candidate.json"
+        run: node "$RUNNER_TEMP/release-quota-tooling/.x/support/release/release/producer_identity.ts" "$RELEASE_VERSION" "$RELEASE_SHA" "$RUNNER_TEMP/release-producer-source/producer-candidate.json"
       - name: Retain the original producer candidate artifact
         if: steps.cut.outputs.sha != ''
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
@@ -147,7 +147,7 @@ jobs:
         env:
           RELEASE_TAG: "${{ steps.cut.outputs.tag }}"
           VIZE_RELEASE_MACOS_RUNNER: "${{ vars.VIZE_RELEASE_MACOS_RUNNER }}"
-        run: node tools/support/github/release-platforms.ts github-output "$RELEASE_TAG"
+        run: node .x/support/github/release-platforms.ts github-output "$RELEASE_TAG"
 
   dependency-audit:
     needs: version
@@ -225,7 +225,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/release/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
@@ -245,7 +245,7 @@ jobs:
       - uses: taiki-e/install-action@184183c2401be73c3bf42c2e61268aa5855379c1 # v2
         with: { tool: wasm-bindgen-cli@0.2.129 }
       - name: Build WASM
-        run: node tools/support/tasks/build-vize-wasm-package.ts
+        run: node .x/support/tasks/build-vize-wasm-package.ts
       - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa # v1
         with: { version: 1.8.0, node-version-file: "package.json", run-install: true }
       - name: Smoke @vizejs/wasm
@@ -253,7 +253,7 @@ jobs:
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: npm-package-wasm
-          path: npm/wasm
+          path: ffi/wasm
           if-no-files-found: error
           compression-level: 1
 
@@ -273,7 +273,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/release/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
@@ -300,7 +300,7 @@ jobs:
           path: |
             emacs-vize-extension.tar.gz
             helix-vize-extension.tar.gz
-            editors/vscode/dist/vize.vsix
+            language_tools/editors/vscode/dist/vize.vsix
             nvim-vize-extension.tar.gz
             vim-vize-extension.tar.gz
             zed-vize-extension.tar.gz
@@ -323,7 +323,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/release/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
@@ -418,7 +418,7 @@ jobs:
           # receipt must match the attempt SHA the native artifacts were built for.
           VIZE_RELEASE_CANDIDATE_SHA: ${{ needs.version.outputs.sha }}
         run: >-
-          node tools/support/editors/typescript-provider/package.ts "$RUST_TARGET" "$RUNNER_TEMP/native-provider" "$GITHUB_WORKSPACE/.artifacts/vscode/$VSIX_ARCHIVE"
+          node .x/support/editors/typescript-provider/package.ts "$RUST_TARGET" "$RUNNER_TEMP/native-provider" "$GITHUB_WORKSPACE/.artifacts/vscode/$VSIX_ARCHIVE"
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: ${{ matrix.settings.artifact }}
@@ -444,7 +444,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/release/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
@@ -467,7 +467,7 @@ jobs:
           retention-days: 14
 
   # The Linux GNU bindings and CLIs must run on the documented glibc floor
-  # (tools/support/github/glibc-floor.ts): Amazon Linux 2023 is the Vercel
+  # (.x/support/github/glibc-floor.ts): Amazon Linux 2023 is the Vercel
   # build image and the Vercel Functions / AWS Lambda runtime.
   smoke-glibc-floor:
     name: Smoke Linux GNU ${{ matrix.part }} on old glibc - ${{ matrix.machine.platform }}
@@ -498,7 +498,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/release/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
@@ -550,7 +550,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/release/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
@@ -591,7 +591,7 @@ jobs:
         id: admission
         env:
           RELEASE_QUOTA_EVIDENCE: ${{ runner.temp }}/publication-quota/report.json
-        run: node tools/support/release/release/main.ts quota-publication "$RELEASE_VERSION"
+        run: node .x/support/release/release/main.ts quota-publication "$RELEASE_VERSION"
       - name: Retain the publication admission receipt
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
@@ -626,7 +626,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/release/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
@@ -643,12 +643,12 @@ jobs:
           release-tag: ${{ inputs.npm_resume_run != '' && needs.version.outputs.tag || '' }}
       - if: inputs.npm_resume_run == ''
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
-        with: { name: npm-package-wasm, path: npm/wasm }
+        with: { name: npm-package-wasm, path: ffi/wasm }
       - if: inputs.npm_resume_run != ''
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: npm-package-wasm
-          path: npm/wasm
+          path: ffi/wasm
           run-id: ${{ inputs.npm_resume_run }}
           github-token: ${{ github.token }}
           repository: ${{ github.repository }}
@@ -674,7 +674,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/release/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
@@ -702,7 +702,7 @@ jobs:
         id: crates-io-auth
       - name: Publish to crates.io
         env: { CARGO_REGISTRY_TOKEN: "${{ steps.crates-io-auth.outputs.token }}" }
-        run: node tools/support/release/publish_crates/main.ts
+        run: node .x/support/release/publish_crates/main.ts
       - name: Retain the crate write admission receipt
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
@@ -731,7 +731,7 @@ jobs:
       - name: Publish to the VS Code Marketplace
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
-        run: node tools/support/release/publish_vscode_extension/main.ts editor-extensions/editors/vscode/dist/vize.vsix
+        run: node .x/support/release/publish_vscode_extension/main.ts editor-extensions/language_tools/editors/vscode/dist/vize.vsix
 
   publish-open-vsx:
     name: Publish Open VSX extension
@@ -756,7 +756,7 @@ jobs:
       - name: Publish to Open VSX
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
-        run: node tools/support/release/publish_open_vsx_extension/main.ts editor-extensions/editors/vscode/dist/vize.vsix
+        run: node .x/support/release/publish_open_vsx_extension/main.ts editor-extensions/language_tools/editors/vscode/dist/vize.vsix
 
   # Platform VSIXes publish only after every provider package exists. They
   # never gate the tag, npm or the universal extension.
@@ -789,7 +789,7 @@ jobs:
       - name: Publish to the VS Code Marketplace
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
-        run: node tools/support/release/publish_vscode_extension/main.ts "editor-extensions/$VSIX_SOURCE_PATH"
+        run: node .x/support/release/publish_vscode_extension/main.ts "editor-extensions/$VSIX_SOURCE_PATH"
 
   publish-open-vsx-platforms:
     if: needs.version.outputs.ref != ''
@@ -821,7 +821,7 @@ jobs:
       - name: Publish to Open VSX
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
-        run: node tools/support/release/publish_open_vsx_extension/main.ts "editor-extensions/$VSIX_SOURCE_PATH"
+        run: node .x/support/release/publish_open_vsx_extension/main.ts "editor-extensions/$VSIX_SOURCE_PATH"
 
   release-sbom:
     name: Generate release SBOMs
@@ -934,7 +934,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/release/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
@@ -1002,7 +1002,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           CRATES_PUBLICATION: ${{ needs.publication-quota.outputs.crates }}
           CRATES_PUBLICATION_REASON: ${{ needs.publication-quota.outputs.crates_reason }}
-        run: node tools/support/release/github_release_notes.ts "$RELEASE_TAG" "$RELEASE_SHA" "$RUNNER_TEMP/release-notes.md"
+        run: node .x/support/release/github_release_notes.ts "$RELEASE_TAG" "$RELEASE_SHA" "$RUNNER_TEMP/release-notes.md"
       - name: Upload assets to draft release
         id: draft-release
         if: steps.release-state.outputs.published != 'true'
@@ -1013,7 +1013,7 @@ jobs:
           RELEASE_ASSET_FILES: |
             cli-artifacts/*.tar.gz
             cli-artifacts/*.zip
-            editor-extension-artifacts/editors/vscode/dist/*.vsix
+            editor-extension-artifacts/language_tools/editors/vscode/dist/*.vsix
             editor-extension-artifacts/platform/*.vsix
             editor-extension-artifacts/platform/*.receipt.json
             editor-extension-artifacts/*.tar.gz
@@ -1050,7 +1050,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/release/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
@@ -1087,7 +1087,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/release/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts

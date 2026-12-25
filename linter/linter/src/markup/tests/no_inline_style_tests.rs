@@ -2,12 +2,12 @@ use crate::context::LintContext;
 use crate::ir::TemplateSyntax;
 use crate::markup::{MarkupContext, MarkupDocument, MarkupRule};
 use crate::rules::vue::NoInlineStyle;
-use vize_atelier_jsx::JsxLang;
-use vize_l0::Allocator;
+use vize_compiler_jsx::JsxLang;
+use vize_shared_lib::Allocator;
 
 fn run_over_template<R: MarkupRule>(rule: &R, source: &str) -> Vec<(u32, u32)> {
     let allocator = Allocator::with_capacity(source.len() * 4 + 1024);
-    let parser = vize_armature::Parser::new(&allocator, source);
+    let parser = vize_parser::Parser::new(&allocator, source);
     let (root, _errors) = parser.parse();
     let document = MarkupDocument::new(&root, TemplateSyntax::Vue);
 
@@ -23,7 +23,7 @@ fn run_over_template<R: MarkupRule>(rule: &R, source: &str) -> Vec<(u32, u32)> {
 fn run_over_jsx_lowered<R: MarkupRule>(rule: &R, source: &str) -> Vec<(u32, u32)> {
     let allocator = Allocator::with_capacity(source.len() * 4 + 1024);
     let lowered =
-        vize_atelier_jsx::lower_source(&allocator, allocator.as_oxc(), source, JsxLang::Jsx);
+        vize_compiler_jsx::lower_source(&allocator, allocator.as_oxc(), source, JsxLang::Jsx);
 
     let mut ranges = Vec::new();
     for lowered_root in &lowered.roots {

@@ -16,7 +16,7 @@ import {
 import { sha256 } from "./manifest.mjs";
 import { resolvePreservedFormatterSource } from "./formatter-history-source-artifact.ts";
 import { validateObserverReceipt } from "./formatter-api-build.mjs";
-import { currentSourcePath } from "../../tools/support/source-layout-relocations.ts";
+import { currentSourcePath } from "../../.x/support/source-layout-relocations.ts";
 import {
   assertFormatterError,
   configuredFormatterOptions,

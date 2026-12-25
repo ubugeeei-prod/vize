@@ -14,7 +14,7 @@ use std::{
     },
 };
 use tower_lsp::lsp_types::{ClientCapabilities, Url};
-use vize_l0::{FxHashMap, FxHashSet};
+use vize_shared_lib::{FxHashMap, FxHashSet};
 
 use super::{
     LspFeatureConfig, ServerState,
@@ -56,7 +56,7 @@ impl From<PathBuf> for ProjectContextKey {
 pub(super) struct RetainedConfiguration {
     authored: LoadedLspConfig,
     applied: LoadedLspConfig,
-    compiler: Arc<vize_canon::CompilerConfigurationSnapshot>,
+    compiler: Arc<vize_typechecker::CompilerConfigurationSnapshot>,
     observation: freshness::ConfigurationObservation,
 }
 
@@ -64,7 +64,7 @@ impl RetainedConfiguration {
     fn same_authority(
         &self,
         previous: &LoadedLspConfig,
-        compiler: &vize_canon::CompilerConfigurationSnapshot,
+        compiler: &vize_typechecker::CompilerConfigurationSnapshot,
     ) -> bool {
         let (Some(current), Some(previous_policy)) = (
             self.applied.project.document.evaluated_policy(),
@@ -91,7 +91,7 @@ pub(super) struct ProjectContexts {
     /// Explicit last-close policy; absent/false retains existing warm owners.
     release_closed: AtomicBool,
     /// Weak discovery only: final shutdown still reaches detached live owners.
-    detached_bridges: Mutex<Vec<Weak<vize_canon::CorsaBridge>>>,
+    detached_bridges: Mutex<Vec<Weak<vize_typechecker::CorsaBridge>>>,
     shutting_down: AtomicBool,
     generation: AtomicU64,
     routing_changes: AtomicUsize,
@@ -101,12 +101,12 @@ pub(super) struct ProjectContexts {
     pub(super) loaded_config: RwLock<Option<LoadedLspConfig>>,
     pub(super) applied_config: RwLock<Option<LoadedLspConfig>>,
     pub(super) compiler_configuration:
-        RwLock<Option<Arc<vize_canon::CompilerConfigurationSnapshot>>>,
+        RwLock<Option<Arc<vize_typechecker::CompilerConfigurationSnapshot>>>,
     pub(super) config_reload_failed: AtomicBool,
     pub(super) configuration_observation: RwLock<Option<freshness::ConfigurationObservation>>,
     configuration_attempts:
         Mutex<FxHashMap<ProjectContextKey, freshness::ConfigurationObservation>>,
-    reference_ownership: Mutex<vize_canon::batch::TsconfigOwnershipCache>,
+    reference_ownership: Mutex<vize_typechecker::batch::TsconfigOwnershipCache>,
     contexts: Mutex<FxHashMap<ProjectContextKey, Arc<registry::ProjectContext>>>,
     reload_admission: Mutex<FxHashMap<PathBuf, Weak<futures::lock::Mutex<()>>>>,
     pending_config_reloads: Mutex<FxHashSet<ProjectContextKey>>,

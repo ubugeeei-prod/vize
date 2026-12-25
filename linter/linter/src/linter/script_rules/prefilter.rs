@@ -5,7 +5,7 @@
 //! per-rule substring gate ([`script_rule_may_match`]) and the ecosystem-rule
 //! fast path both live here.
 
-use vize_atelier_sfc::SfcDescriptor;
+use vize_compiler_sfc::SfcDescriptor;
 
 mod js_source;
 mod markers;

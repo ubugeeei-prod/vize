@@ -4,9 +4,9 @@ use super::block::construct_component;
 use super::construction::Diagnostic as DiagnosticFactory;
 use super::{NativeComponent, NativeEmbed, NativeHole, NativeProduced, RejectedNativeComponent};
 use alloc::{boxed::Box, vec::Vec};
-use vize_l0::diag::Diagnostic;
-use vize_l1::embed::{Lang, syntax::EmbedSyntax};
-use vize_l2::artifact::ComponentFactory;
+use vize_ir_l1::embed::{Lang, syntax::EmbedSyntax};
+use vize_ir_l2::artifact::ComponentFactory;
+use vize_shared_lib::diag::Diagnostic;
 
 mod vue;
 pub use vue::{NativeVueConstructionError, NativeVueProduced, RejectedNativeVueComponent};
@@ -238,7 +238,7 @@ impl PendingNativeComponent<'_> {
     /// Estimate just the first direct children. The hint changes capacity only;
     /// genuinely constructed owners and facts still determine every length.
     pub(crate) fn lexical_storage_hint(&mut self) -> Option<(usize, usize)> {
-        use vize_l1::markup::SurfaceChild;
+        use vize_ir_l1::markup::SurfaceChild;
         if !self.component.retained_expressions {
             return None;
         }

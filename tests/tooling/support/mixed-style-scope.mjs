@@ -34,7 +34,7 @@ assert.equal(
 assert.equal(createHash("sha256").update(original).digest("hex"), custody.sourceSha256);
 assert.equal(original.length, custody.sourceBytes);
 const require = createRequire(
-  fileURLToPath(new URL("../../../npm/ui/package.json", import.meta.url)),
+  fileURLToPath(new URL("../../../ui/ui/package.json", import.meta.url)),
 );
 const vue = require("vue");
 const { parse, compileStyle } = require("vue/compiler-sfc");

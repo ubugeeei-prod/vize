@@ -6,9 +6,9 @@ import { inRustRoots } from "../../repository-layout.ts";
 /**
  * Audited product ownership for the original instance-global CLI campaign.
  *
- * Its source adapter copies npm/cli declarations and executes the source CLI.
+ * Its source adapter copies cli/npm/vize declarations and executes the source CLI.
  * The checkout's Node API declaration is a different producer. A bare "npm"
- * command in that campaign is not a read of every file in the npm/ directory.
+ * command in that campaign is not a read of every file in the package folders.
  * Imports and explicit reads of the Node producer invalidate this independence.
  */
 export type ToolingSourceCone = {
@@ -22,7 +22,7 @@ export type ToolingProductSelection = {
   paths: readonly string[];
 };
 const cliCampaign = "tests/tooling/content-mapper-instance-globals-10617.test.ts";
-const nativeDeclaration = "npm/native/index.d.ts";
+const nativeDeclaration = "ffi/node/index.d.ts";
 // Dependency audit of all 16 original consumer/helper modules, not a cached
 // runtime verdict. A future body or import-set change restores qualification.
 export const auditedCliCone = "6bccd518dc13e0d2a31a9f87dfa9e25e34aabcac067fa95eafa83529ce0c5a96";
@@ -46,19 +46,19 @@ const readsNativeProducer = (reference: string): boolean => {
   return (
     /^@vizejs\/native(?:[/-]|$)/u.test(normalized) ||
     normalized === nativeDeclaration ||
-    normalized.startsWith("npm/native/") ||
-    normalized === "npm/native" ||
-    normalized.includes("/npm/native/") ||
-    normalized.endsWith("/npm/native")
+    normalized.startsWith("ffi/node/") ||
+    normalized === "ffi/node" ||
+    normalized.includes("/ffi/node/") ||
+    normalized.endsWith("/ffi/node")
   );
 };
 const changesCliProducer = (file: string): boolean =>
   /^(?:Cargo\.(?:toml|lock)|rust-toolchain\.toml)$/u.test(file) ||
   /^(?:\.cargo|\.github|vendor)\//u.test(file) ||
-  (inRustRoots(file) && !/^crates\/vize_vitrine(?:\/|$)/u.test(file)) ||
-  /^npm\/cli(?:\/|$)/u.test(file) ||
+  (inRustRoots(file) && !/^ffi\/ffi(?:\/|$)/u.test(file)) ||
+  /^cli\/npm\/vize(?:\/|$)/u.test(file) ||
   /^tests\/fixtures\/typechecker\/undeclared-instance-globals-10617(?:\/|$)/u.test(file) ||
-  /^tools\/support\/compat\/github\/(?:source-cli[^/]*|plan-tooling-tests\.mjs|tooling-product-inputs\.ts)$/u.test(
+  /^\.x\/support\/compat\/github\/(?:source-cli[^/]*|plan-tooling-tests\.mjs|tooling-product-inputs\.ts)$/u.test(
     file,
   );
 
@@ -74,7 +74,7 @@ export function toolingProductSelection(
   const cone = readCone();
   // Unknown or newly coupled consumers must run, rather than inheriting an audit.
   const sourceCliAdapter =
-    cone.references.includes("npm/cli") && cone.references.includes("content-mapper");
+    cone.references.includes("cli/npm/vize") && cone.references.includes("content-mapper");
   if (
     !cone.complete ||
     cone.identity !== auditedCliCone ||

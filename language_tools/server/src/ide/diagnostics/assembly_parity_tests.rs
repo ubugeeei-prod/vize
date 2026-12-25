@@ -10,8 +10,8 @@ use super::editor_typecheck_fixture::{
 };
 use super::{DiagnosticService, sources};
 use tower_lsp::lsp_types::{DiagnosticSeverity, NumberOrString, Url};
-use vize_canon::BatchTypeCheckerTrait;
-use vize_l0::String;
+use vize_shared_lib::String;
+use vize_typechecker::BatchTypeCheckerTrait;
 
 /// The last three script lines are the keyof-indexed assignment Corsa reports
 /// as a false-positive `TS2322`; before P4-5a only `vize check` dropped it.
@@ -91,9 +91,9 @@ fn cli_and_editor_assemble_identical_diagnostics_for_one_sfc() {
     let app = src.join("App.vue");
     std::fs::write(&app, APP).expect("App.vue");
 
-    let mut checker = vize_canon::BatchTypeChecker::with_options_and_corsa_path(
+    let mut checker = vize_typechecker::BatchTypeChecker::with_options_and_corsa_path(
         &root,
-        vize_canon::BatchTypeCheckerOptions::default(),
+        vize_typechecker::BatchTypeCheckerOptions::default(),
         Some(&corsa_path),
     )
     .expect("batch checker");

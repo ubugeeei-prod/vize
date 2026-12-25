@@ -12,7 +12,7 @@ use alloc::vec::Vec;
 
 use super::paint::{Painter, Style};
 use super::text;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 #[derive(Debug, Clone, Default)]
 pub(crate) struct Row<'t> {

@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use vize_l0::{FxHashSet, String, ToCompactString};
+use vize_shared_lib::{FxHashSet, String, ToCompactString};
 
 use super::generated_ast::collect_import_type_specifiers;
 use super::stubs::push_declared_const;

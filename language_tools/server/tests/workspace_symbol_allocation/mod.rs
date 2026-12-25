@@ -1,11 +1,11 @@
 //! Query-independent workspace-symbol allocation carrier.
 
 use super::uri;
-use vize_l0::profiler::{
+use vize_language_server::ide::WorkspaceSymbolsService;
+use vize_language_server::server::ServerState;
+use vize_shared_lib::profiler::{
     allocation_snapshot, reset_allocation_counters, set_allocation_tracking_enabled,
 };
-use vize_maestro::ide::WorkspaceSymbolsService;
-use vize_maestro::server::ServerState;
 
 pub(super) fn assert_workspace_symbol_cache_allocation_law() {
     const DOCUMENTS: usize = 32;
@@ -13,14 +13,14 @@ pub(super) fn assert_workspace_symbol_cache_allocation_law() {
     const WARM_READS: u64 = 32;
     let mut script = String::from("<script setup>\n");
     for index in 0..DECLARATIONS {
-        script.push_str(vize_l0::cstr!("const symbol_{index:03} = {index}\n").as_str());
+        script.push_str(vize_shared_lib::cstr!("const symbol_{index:03} = {index}\n").as_str());
     }
     script.push_str("</script>\n<style>.root { color: red; }</style>");
 
     let state = ServerState::new();
     for index in 0..DOCUMENTS {
         state.documents.open(
-            uri(vize_l0::cstr!("file:///fixture/symbols/Component{index:03}.vue").as_str()),
+            uri(vize_shared_lib::cstr!("file:///fixture/symbols/Component{index:03}.vue").as_str()),
             script.clone(),
             1,
             String::from("vue"),

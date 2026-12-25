@@ -3,8 +3,8 @@
 
 #![cfg(feature = "legacy-differential")]
 
-use vize_atelier_ssr::differential::compare_ssr_lanes;
-use vize_atelier_ssr::{SsrCompilerExperimentalOptions, SsrCompilerOptions};
+use vize_compiler_ssr::differential::compare_ssr_lanes;
+use vize_compiler_ssr::{SsrCompilerExperimentalOptions, SsrCompilerOptions};
 
 /// The complete slot fallback, or the complete root VNode render call.
 fn vnode_or_fallback(code: &str) -> &str {

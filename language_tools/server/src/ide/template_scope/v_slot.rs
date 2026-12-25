@@ -1,6 +1,6 @@
 //! `v-slot` scope prop lookup in authored templates.
 
-use vize_croquis::{Analyzer, AnalyzerOptions, ScopeKind};
+use vize_semantic::{Analyzer, AnalyzerOptions, ScopeKind};
 
 use super::{TemplateScopeBinding, TemplateScopeBindingKind};
 use crate::ide::IdeContext;
@@ -22,8 +22,8 @@ pub(super) fn binding_at(ctx: &IdeContext<'_>, word: &str) -> Option<TemplateSco
 
     let cursor = ctx.offset - start;
     let cursor = u32::try_from(cursor).ok()?;
-    let allocator = vize_l0::Allocator::new();
-    let (ast, _) = vize_armature::parse(&allocator, content);
+    let allocator = vize_shared_lib::Allocator::new();
+    let (ast, _) = vize_parser::parse(&allocator, content);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     if ctx.state.legacy_vue2_enabled() {
         analyzer = analyzer.with_legacy_vue2();

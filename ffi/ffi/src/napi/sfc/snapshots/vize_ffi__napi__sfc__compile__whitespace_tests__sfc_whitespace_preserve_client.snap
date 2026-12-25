@@ -1,5 +1,5 @@
 ---
-source: crates/vize_vitrine/src/napi/sfc/compile.rs
+source: ffi/ffi/src/napi/sfc/compile.rs
 expression: preserved.code
 ---
 import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, createTextVNode as _createTextVNode } from "vue"

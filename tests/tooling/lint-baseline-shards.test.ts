@@ -11,13 +11,13 @@ import {
   mergeBaselineShardOutputs,
   partitionBaselineFiles,
   type BaselineShardLimits,
-} from "../../tools/support/fixtures/lint_divergence/baseline_shards.ts";
+} from "../../.x/support/fixtures/lint_divergence/baseline_shards.ts";
 import {
   BaselineArtifactStage,
   removeStagedBaselineArtifacts,
-} from "../../tools/support/fixtures/lint_divergence/baseline_stage.ts";
-import { runEslintBaseline } from "../../tools/support/fixtures/lint_divergence/runtime.ts";
-import { canonicalJson, type Json } from "../../tools/support/fixtures/lint_divergence/value.ts";
+} from "../../.x/support/fixtures/lint_divergence/baseline_stage.ts";
+import { runEslintBaseline } from "../../.x/support/fixtures/lint_divergence/runtime.ts";
+import { canonicalJson, type Json } from "../../.x/support/fixtures/lint_divergence/value.ts";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const limits: BaselineShardLimits = {

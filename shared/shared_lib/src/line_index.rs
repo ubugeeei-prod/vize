@@ -6,7 +6,7 @@
 //! the column by two, matching what `vue-tsc` / `@vue/language-tools` report.
 //!
 //! This module is the single home for that column math. Several diagnostic and
-//! semantic-token collectors across `vize_canon` and `vize_maestro` used to
+//! semantic-token collectors across `vize_typechecker` and `vize_language_server` used to
 //! hand-roll it; at least one copy counted **bytes** instead of UTF-16 code
 //! units (the #1223 class of bug). Centralizing it here keeps the conversion
 //! correct in one place. See issue #1389.

@@ -14,8 +14,8 @@ use oxc_ast_visit::{
 };
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::expression_guard::expression_is_safe_to_parse;
-use vize_l0::{Allocator, String};
+use vize_shared_lib::expression_guard::expression_is_safe_to_parse;
+use vize_shared_lib::{Allocator, String};
 
 use super::globals::is_global_allowed;
 use super::scope::PrefixScope;

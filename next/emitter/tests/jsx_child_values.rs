@@ -2,15 +2,7 @@
 #![expect(clippy::disallowed_macros, reason = "fixture source uses format")]
 #![expect(clippy::unreachable, reason = "test shape assertions panic")]
 
-use vize_l0::{Allocator, Span, Vec};
-use vize_l2::{
-    artifact::{Builder, L2Template},
-    expr::{ExprRef, JsExpr},
-    op::{Namespace, Op},
-    resolution::{BindingId, BindingLookup, resolve_expression},
-};
-use vize_l3::decision::{build_dom_decisions, dom::ContextOnly};
-use vize_l4::{
+use vize_compiler_emitter::{
     expr::{
         ResolvedExpressions,
         vue::{Access, AccessStyle, Binding, VueAccess},
@@ -20,6 +12,14 @@ use vize_l4::{
     targets::dom::emit,
     write::{NoLinks, Recorded},
 };
+use vize_ir_l2::{
+    artifact::{Builder, L2Template},
+    expr::{ExprRef, JsExpr},
+    op::{Namespace, Op},
+    resolution::{BindingId, BindingLookup, resolve_expression},
+};
+use vize_ir_l3::decision::{build_dom_decisions, dom::ContextOnly};
+use vize_shared_lib::{Allocator, Span, Vec};
 
 struct State;
 impl BindingLookup for State {

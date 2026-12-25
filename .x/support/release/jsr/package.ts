@@ -26,20 +26,20 @@ interface Entrypoint {
 }
 
 export const entrypoints: Readonly<Record<string, Entrypoint>> = {
-  "mod.ts": { directory: "npm/cli", name: "vize" },
+  "mod.ts": { directory: "cli/npm/vize", name: "vize" },
   "babel.ts": {
-    directory: "npm/builder/babel",
+    directory: "builders/babel",
     name: "@vizejs/babel-plugin",
     hasDefault: true,
   },
-  "config.ts": { directory: "npm/cli", name: "vize", subpath: "/config" },
-  "native.ts": { directory: "npm/native", name: "@vizejs/native" },
+  "config.ts": { directory: "cli/npm/vize", name: "vize", subpath: "/config" },
+  "native.ts": { directory: "ffi/node", name: "@vizejs/native" },
   "oxlint.ts": {
-    directory: "npm/linter/oxlint",
+    directory: "linter/adapters/oxlint",
     name: "oxlint-plugin-vize",
     hasDefault: true,
   },
-  "vite.ts": { directory: "npm/builder/vite", name: "@vizejs/vite-plugin", hasDefault: true },
+  "vite.ts": { directory: "builders/vite", name: "@vizejs/vite-plugin", hasDefault: true },
 };
 
 export interface PrepareOptions {
@@ -68,7 +68,7 @@ export function facadeSpecifier(entrypoint: Entrypoint, version: string): string
 
 function writePackage(output: string, root: string, version: string, exactSource: boolean): string {
   if (!versionPattern.test(version)) throw new Error(`Invalid JSR version ${version}`);
-  if (!output || resolve(output) === resolve(root, "jsr/vize")) {
+  if (!output || resolve(output) === resolve(root, "cli/jsr")) {
     throw new Error("Generate the JSR package in a separate staging directory");
   }
   if (exactSource)
@@ -76,7 +76,7 @@ function writePackage(output: string, root: string, version: string, exactSource
       if (readJson(resolve(root, directory, "package.json")).version === version) continue;
       throw new Error(`${directory} must match JSR version ${version}`);
     }
-  const manifest = readJson(resolve(root, "jsr/vize/jsr.json"));
+  const manifest = readJson(resolve(root, "cli/jsr/jsr.json"));
   mkdirSync(output, { recursive: true });
   // Publication follows the npm release immediately; Deno's default dependency
   // age would otherwise reject the versions that were published minutes ago.
@@ -93,7 +93,7 @@ function writePackage(output: string, root: string, version: string, exactSource
     if (entrypoint.hasDefault) lines.push(`export { default } from ${specifier};`);
     writeFileSync(resolve(output, filename), `${lines.join("\n")}\n`);
   }
-  writeFileSync(resolve(output, "README.md"), readFileSync(resolve(root, "jsr/vize/README.md")));
+  writeFileSync(resolve(output, "README.md"), readFileSync(resolve(root, "cli/jsr/README.md")));
   writeFileSync(resolve(output, "LICENSE"), readFileSync(resolve(root, "LICENSE")));
   return version;
 }
@@ -229,7 +229,7 @@ function writeOnePackage(
 /** Writes the publishable package into `output` and returns its exact source version. */
 export function preparePackage(output: string, options: PrepareOptions = {}): string {
   const root = options.root ?? repository;
-  const current = String(readJson(resolve(root, "npm/cli/package.json")).version);
+  const current = String(readJson(resolve(root, "cli/npm/vize/package.json")).version);
   const version = options.version ?? current;
   if (version !== current) {
     throw new Error(`JSR version must match the checked-out Vize release (${current})`);
@@ -255,7 +255,7 @@ export function preparePackageSet(
   options: PrepareOptions = {},
 ): PreparedJsrPackage[] {
   const root = options.root ?? repository;
-  const current = String(readJson(resolve(root, "npm/cli/package.json")).version);
+  const current = String(readJson(resolve(root, "cli/npm/vize/package.json")).version);
   const version = options.version ?? current;
   if (version !== current) {
     throw new Error(`JSR version must match the checked-out Vize release (${current})`);
@@ -279,7 +279,7 @@ export function prepareOnePackage(
   options: PrepareOptions = {},
 ): string {
   const root = options.root ?? repository;
-  const current = String(readJson(resolve(root, "npm/cli/package.json")).version);
+  const current = String(readJson(resolve(root, "cli/npm/vize/package.json")).version);
   const version = options.version ?? current;
   if (version !== current) {
     throw new Error(`JSR version must match the checked-out Vize release (${current})`);
@@ -409,7 +409,7 @@ export function waitForPublishedPackage(
   });
 }
 
-/** Parses `jsr/vize/channel.json`; an unknown shape never reads as disabled. */
+/** Parses `cli/jsr/channel.json`; an unknown shape never reads as disabled. */
 export function parseChannel(text: string): Channel {
   const value: unknown = JSON.parse(text);
   if (
@@ -419,7 +419,7 @@ export function parseChannel(text: string): Channel {
     Object.keys(value).join(",") !== "enabled" ||
     typeof (value as { enabled: unknown }).enabled !== "boolean"
   ) {
-    throw new Error('jsr/vize/channel.json must be exactly {"enabled": true|false}');
+    throw new Error('cli/jsr/channel.json must be exactly {"enabled": true|false}');
   }
   return { enabled: (value as Channel).enabled };
 }
@@ -448,9 +448,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   } else if (command === "latest-public" && args.length === 0) {
     console.log(latestPublishedVersion(await readPublicMetadata()));
   } else if (command === "channel" && args.length === 0) {
-    const channel = parseChannel(
-      readFileSync(resolve(repository, "jsr/vize/channel.json"), "utf8"),
-    );
+    const channel = parseChannel(readFileSync(resolve(repository, "cli/jsr/channel.json"), "utf8"));
     console.log(`enabled=${channel.enabled}`);
   } else if (command === "is-public" && (args.length === 1 || args.length === 2)) {
     const [packageName, version] = args.length === 1 ? [defaultJsrPackage, args[0]] : args;

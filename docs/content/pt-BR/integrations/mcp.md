@@ -135,6 +135,6 @@ Your Project (*.art.vue files + components)
 O servidor MCP:
 
 1. Descobre todos os arquivos `*.art.vue` do seu projeto
-2. Analisa eles usando `vize_musea` para extrair metadados dos componentes
+2. Analisa eles usando `vize_gallery` para extrair metadados dos componentes
 3. Expõe os metadados por meio de ferramentas MCP
 4. Responde a consultas de assistentes de IA em tempo real

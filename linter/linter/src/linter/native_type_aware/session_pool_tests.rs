@@ -4,7 +4,7 @@ use std::time::{Duration, Instant};
 
 use super::{TypeAwareFailure, with_corsa_session};
 use crate::{LintPreset, Linter};
-use vize_l0::{String, ToCompactString, cstr};
+use vize_shared_lib::{String, ToCompactString, cstr};
 
 #[test]
 fn two_tsconfigs_keep_two_sessions() {

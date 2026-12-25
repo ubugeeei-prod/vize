@@ -14,9 +14,9 @@ pub(in crate::server::annotations::document_color) enum CssMode {
 impl CssMode {
     /// The scan mode of a style block in this registry-resolved language.
     pub(in crate::server::annotations::document_color) fn of(
-        language: vize_l1::container::lang::StyleLanguage,
+        language: vize_ir_l1::container::lang::StyleLanguage,
     ) -> Self {
-        use vize_l1::container::lang::StyleLanguage;
+        use vize_ir_l1::container::lang::StyleLanguage;
         match language {
             StyleLanguage::Css => Self::Stylesheet,
             StyleLanguage::Scss | StyleLanguage::Less => Self::Preprocessor,

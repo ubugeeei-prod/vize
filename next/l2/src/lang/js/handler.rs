@@ -2,8 +2,8 @@
 
 use alloc::boxed::Box;
 use oxc_ast::ast::FunctionBody;
-use vize_l0::Span;
-use vize_l1::embed::{EmbedSource, SourceError, syntax::RetainedHandlerBody};
+use vize_ir_l1::embed::{EmbedSource, SourceError, syntax::RetainedHandlerBody};
+use vize_shared_lib::Span;
 
 use crate::resolution::source::HandlerReferenceSource;
 
@@ -39,15 +39,15 @@ impl<'a> RejectedHandlerInput<'a> {
 /// Caller-selected AST/source pairs cannot establish this input:
 /// ```compile_fail
 /// use oxc_ast::ast::FunctionBody;
-/// use vize_l1::embed::EmbedSource;
-/// use vize_l2::lang::js::HandlerInput;
+/// use vize_ir_l1::embed::EmbedSource;
+/// use vize_ir_l2::lang::js::HandlerInput;
 /// fn substitute<'a>(body: &'a FunctionBody<'a>, source: EmbedSource<'a>) {
 ///     let _ = HandlerInput::new(body, source);
 /// }
 /// ```
 /// Its normal owner cannot be duplicated:
 /// ```compile_fail
-/// use vize_l2::lang::js::HandlerInput;
+/// use vize_ir_l2::lang::js::HandlerInput;
 /// fn duplicate(input: HandlerInput<'_>) {
 ///     let _ = input.clone();
 /// }

@@ -1,12 +1,12 @@
 //! Entire authored #7908 corpus through public Croquis and cross-file APIs.
 use serde_json::{Value, json};
 use std::{fs, path::Path};
-use vize_armature::Parser;
-use vize_croquis::{Analyzer, AnalyzerOptions, Croquis};
-use vize_croquis_cf::{
+use vize_parser::Parser;
+use vize_semantic::{Analyzer, AnalyzerOptions, Croquis};
+use vize_semantic_project::{
     CrossFileAnalyzer, CrossFileDiagnosticKind, CrossFileOptions, DiagnosticSource,
 };
-use vize_l0::{Allocator, String, cstr};
+use vize_shared_lib::{Allocator, String, cstr};
 
 struct Script<'a> {
     content: &'a str,
@@ -114,7 +114,8 @@ fn analyze(source: &str, filename: &str) -> Result<Vec<Value>, String> {
 
 #[test]
 fn complete_originals_and_guarded_handler_watch_controls_preserve_all_producer_fields() {
-    let directory = Path::new(env!("CARGO_MANIFEST_DIR")).join("../vize/tests/fixtures/issue-7908");
+    let directory =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../cli/vize/tests/fixtures/issue-7908");
     let source: Value =
         serde_json::from_slice(&fs::read(directory.join("source.json")).unwrap()).unwrap();
     let cases = source["cases"].as_array().unwrap();

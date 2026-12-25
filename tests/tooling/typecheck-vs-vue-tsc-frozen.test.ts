@@ -20,33 +20,33 @@ import {
   statusConsistent,
   assertStatusStable,
   assessStderr,
-} from "../../tools/benchmarks/scripts/typecheck-vs-vue-tsc-frozen-evidence.ts";
+} from "../../.x/benchmarks/scripts/typecheck-vs-vue-tsc-frozen-evidence.ts";
 import {
   assertControl,
   controlSource,
   specification,
-} from "../../tools/benchmarks/scripts/typecheck-vs-vue-tsc-frozen.ts";
+} from "../../.x/benchmarks/scripts/typecheck-vs-vue-tsc-frozen.ts";
 import {
   command,
   environment,
-} from "../../tools/benchmarks/scripts/typecheck-vs-vue-tsc-frozen-command.ts";
+} from "../../.x/benchmarks/scripts/typecheck-vs-vue-tsc-frozen-command.ts";
 import {
   recordReplayBeforeInspection,
   seal,
   validateNativeArgs,
-} from "../../tools/benchmarks/scripts/typecheck-vs-vue-tsc-frozen-inputs.ts";
+} from "../../.x/benchmarks/scripts/typecheck-vs-vue-tsc-frozen-inputs.ts";
 import {
   classifyStreams,
   nativePacketClean,
   collect,
   readCall,
-} from "../../tools/benchmarks/scripts/typecheck-vs-vue-tsc-frozen-native.ts";
+} from "../../.x/benchmarks/scripts/typecheck-vs-vue-tsc-frozen-native.ts";
 import {
   assertInputs,
   inputSnapshot,
   sourceBodies,
   readProviderVersions,
-} from "../../tools/benchmarks/scripts/typecheck-vs-vue-tsc-frozen-projects.ts";
+} from "../../.x/benchmarks/scripts/typecheck-vs-vue-tsc-frozen-projects.ts";
 function temporary<T>(run: (root: string) => T): T {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "comparative-pure-")));
   try {

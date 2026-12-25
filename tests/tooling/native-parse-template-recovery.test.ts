@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { compile, parseTemplate } from "../../npm/native/index.js";
+import { compile, parseTemplate } from "../../ffi/node/index.js";
 
 const selfClosing = "<Transition><div /></Transition>";
 

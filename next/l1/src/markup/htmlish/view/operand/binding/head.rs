@@ -3,7 +3,7 @@
 use super::super::{AttributeExpressionFailure, AttributeOperandError, observe_expression_value};
 use super::{AttributeBindingExpression, AttributeHead};
 use crate::framework::vue::version::v3::operand::static_binding_parts;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 /// A non-Clone short original selection, never a caller-assembled argument.
 /// Consuming it observes one original value through the shared preparation tail.
@@ -11,14 +11,14 @@ use vize_l0::Span;
 /// current view once at the actual header event and parks the resulting owner.
 ///
 /// ```compile_fail
-/// use vize_l1::markup::StaticBindingHead;
+/// use vize_ir_l1::markup::StaticBindingHead;
 /// fn requires_clone<T: Clone>() {}
 /// requires_clone::<StaticBindingHead<'static, 'static, 'static>>();
 /// ```
 ///
 /// ```compile_fail
-/// use vize_l0::Span;
-/// use vize_l1::markup::{AttributeHead, StaticBindingHead};
+/// use vize_shared_lib::Span;
+/// use vize_ir_l1::markup::{AttributeHead, StaticBindingHead};
 /// fn forge<'h, 'o, 'a>(head: &'h AttributeHead<'o, 'a>, argument: Span)
 ///     -> StaticBindingHead<'h, 'o, 'a> {
 ///     StaticBindingHead { head, argument }
@@ -26,7 +26,7 @@ use vize_l0::Span;
 /// ```
 ///
 /// ```compile_fail
-/// use vize_l1::markup::{AttributeHead, StaticBindingHead};
+/// use vize_ir_l1::markup::{AttributeHead, StaticBindingHead};
 /// fn escape<'o, 'a>(head: AttributeHead<'o, 'a>)
 ///     -> StaticBindingHead<'o, 'o, 'a> {
 ///     head.static_binding().unwrap().unwrap()

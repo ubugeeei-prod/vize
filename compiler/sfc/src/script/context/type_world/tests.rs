@@ -3,7 +3,7 @@ use crate::croquis::{
     SfcCroquisOptions, analyze_sfc_descriptor_resolved, analyze_sfc_descriptor_with_context,
 };
 use crate::{SfcParseOptions, parse_sfc};
-use vize_croquis::types::TypeLookup;
+use vize_semantic::types::TypeLookup;
 
 #[test]
 fn nested_imports_keep_scope_exports_and_generic_metadata() {
@@ -217,7 +217,7 @@ fn declaration_merging_is_unknown_without_hiding_a_part_or_poisoning_siblings() 
         };
         assert_eq!(
             reference.reason,
-            vize_croquis::types::world::UnknownTypeReason::UnsupportedDeclaration
+            vize_semantic::types::world::UnknownTypeReason::UnsupportedDeclaration
         );
         let parts = vec![
             vize_carton::cstr!("interface Public<T = string> {{ {field} }}"),

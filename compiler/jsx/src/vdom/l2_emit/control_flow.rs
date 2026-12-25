@@ -1,5 +1,5 @@
-use vize_l2::expr::ExprRef;
-use vize_l2::op::{ForOp, IfBranch, IfOp, Op, Region};
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::{ForOp, IfBranch, IfOp, Op, Region};
 
 use super::{
     component_is_supported, element_bindings_are_supported, has_slot_content, region_is_supported,
@@ -72,13 +72,14 @@ mod tests {
             env!("CARGO_MANIFEST_DIR"),
             "/../../tests/_fixtures/tsrx/mount/empty-consumers.tsrx"
         ));
-        let allocator = vize_l0::Allocator::new();
-        let module = vize_l1::markup::tsrx::parse(&allocator, source);
-        let lowered = vize_l2::lang::tsrx::lower(&allocator, &module).unwrap();
-        let vize_l2::op::Op::Element(root) = &lowered.regions()[0].artifact().root().ops[0] else {
+        let allocator = vize_shared_lib::Allocator::new();
+        let module = vize_ir_l1::markup::tsrx::parse(&allocator, source);
+        let lowered = vize_ir_l2::lang::tsrx::lower(&allocator, &module).unwrap();
+        let vize_ir_l2::op::Op::Element(root) = &lowered.regions()[0].artifact().root().ops[0]
+        else {
             panic!("element");
         };
-        let vize_l2::op::Op::For(iteration) = &root.children.ops[0] else {
+        let vize_ir_l2::op::Op::For(iteration) = &root.children.ops[0] else {
             panic!("loop");
         };
         assert!(!super::for_is_supported(iteration));

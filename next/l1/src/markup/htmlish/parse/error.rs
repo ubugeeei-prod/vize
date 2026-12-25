@@ -1,6 +1,6 @@
 //! Lossless surface diagnostics and their parser-compatible presentation.
 
-use vize_l0::{CompactString, ErrorCode, Span, ToCompactString, appends};
+use vize_shared_lib::{CompactString, ErrorCode, Span, ToCompactString, appends};
 
 /// A parser diagnostic retained by the lossless L1 surface.
 ///
@@ -164,7 +164,7 @@ impl SurfaceError {
     pub fn message(self, source: &str) -> CompactString {
         if self.code == ErrorCode::MissingAttributeValue {
             let name = missing_attribute_name(source, self.offset).unwrap_or("attribute");
-            let mut message = vize_l0::String::with_capacity(name.len() + 70);
+            let mut message = vize_shared_lib::String::with_capacity(name.len() + 70);
             appends!(
                 message,
                 "Attribute `",
@@ -179,7 +179,7 @@ impl SurfaceError {
                 let name = source
                     .get(span.start as usize..span.end as usize)
                     .unwrap_or("attribute");
-                let mut message = vize_l0::String::with_capacity(name.len() + 79);
+                let mut message = vize_shared_lib::String::with_capacity(name.len() + 79);
                 appends!(
                     message,
                     "Duplicate attribute `",
@@ -202,7 +202,7 @@ impl SurfaceError {
                         authored.get(..end).unwrap_or(authored)
                     })
                     .unwrap_or(authored);
-                let mut message = vize_l0::String::with_capacity(name.len() + 80);
+                let mut message = vize_shared_lib::String::with_capacity(name.len() + 80);
                 appends!(
                     message,
                     "Directive `",

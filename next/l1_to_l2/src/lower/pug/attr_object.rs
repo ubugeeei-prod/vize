@@ -9,7 +9,7 @@
 
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::{Span, String};
+use vize_shared_lib::{Span, String};
 
 use super::attrs::{Collected, Entry, escape};
 use super::emit::Emitter;

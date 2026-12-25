@@ -5,15 +5,15 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use vize_armature::Parser;
-use vize_atelier_sfc::croquis::{SfcCroquisOptions, analyze_sfc_descriptor};
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
 use vize_carton::{Allocator, CompactString, cstr};
-use vize_croquis::facts::spec::agreement::Agreement;
-use vize_croquis::facts::spec::{
+use vize_compiler_sfc::croquis::{SfcCroquisOptions, analyze_sfc_descriptor};
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_parser::Parser;
+use vize_semantic::facts::spec::agreement::Agreement;
+use vize_semantic::facts::spec::{
     bindings, bindings_extract, provide_inject, reactivity, trace, undefined_refs, unused_bindings,
 };
-use vize_croquis::facts::{
+use vize_semantic::facts::{
     Analysis, AnalysisConsumer, AnalysisTable, Bindings, CroquisFacts, Demand, UndefinedRefs,
     UnusedBindings,
 };

@@ -2,10 +2,10 @@
 
 use super::{SCRIPTS, assert_preserved, format, options};
 use crate::{operands, selected};
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     ExpressionRefusal, LineEnding, NativeTemplateRefusal, native_template_document,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn spread_or_unsupported_array_descendants_refuse_the_complete_selected_document() {
@@ -39,7 +39,7 @@ fn spread_or_unsupported_array_descendants_refuse_the_complete_selected_document
                 continue;
             }
             let arena = Allocator::default();
-            let source = vize_l0::cstr!(
+            let source = vize_shared_lib::cstr!(
                 "<template>{{{{[a,,]}}}}<p>{{{{/*原*/ {content}}}}}</p></template>{script}"
             );
             let owner = selected(&arena, &source);
@@ -112,7 +112,7 @@ fn malformed_arrays_keep_their_syntax_holes_after_a_supported_sparse_original() 
     for content in ["[", "[a,b", "[...]", "[a + ,b]", "[a,,b,)"] {
         for script in SCRIPTS {
             let arena = Allocator::default();
-            let source = vize_l0::cstr!(
+            let source = vize_shared_lib::cstr!(
                 "<template>{{{{[a,,]}}}}<p>{{{{/*keep*/ {content}}}}}</p></template>{script}"
             );
             let owner = selected(&arena, &source);
@@ -152,7 +152,7 @@ fn non_ascii_array_or_elision_gaps_have_no_plain_whitespace_formatting_authority
     ] {
         for script in SCRIPTS {
             let arena = Allocator::default();
-            let source = vize_l0::cstr!("<template>{{{{{content}}}}}</template>{script}");
+            let source = vize_shared_lib::cstr!("<template>{{{{{content}}}}}</template>{script}");
             let owner = selected(&arena, &source);
             let original = operands(&owner);
             let operand = original.first().unwrap();
@@ -181,7 +181,7 @@ fn sparse_array_operands_cannot_be_foreign_missing_extra_reversed_or_duplicated(
     for script in SCRIPTS {
         let arena = Allocator::default();
         let source =
-            vize_l0::cstr!("<template>{{{{[,a]}}}}<p>{{{{[b,,]}}}}</p></template>{script}");
+            vize_shared_lib::cstr!("<template>{{{{[,a]}}}}<p>{{{{[b,,]}}}}</p></template>{script}");
         let owner = selected(&arena, &source);
         let original = operands(&owner);
         let a = original.first().unwrap();
@@ -230,25 +230,25 @@ fn sparse_array_operands_cannot_be_foreign_missing_extra_reversed_or_duplicated(
 fn genuine_expression_and_elision_children_share_the_independent_immutable_depth_bound() {
     for (supported, body, refused, leaf) in [
         (
-            vize_l0::cstr!("[[[{}c]]]", "!".repeat(13)),
-            vize_l0::cstr!("[ [ [ {}c ] ] ]", "! ".repeat(13)),
-            vize_l0::cstr!("[[[{}c]]]", "!".repeat(14)),
+            vize_shared_lib::cstr!("[[[{}c]]]", "!".repeat(13)),
+            vize_shared_lib::cstr!("[ [ [ {}c ] ] ]", "! ".repeat(13)),
+            vize_shared_lib::cstr!("[[[{}c]]]", "!".repeat(14)),
             "c",
         ),
         (
-            vize_l0::cstr!("{}[[[,]]]", "!".repeat(13)),
-            vize_l0::cstr!("{}[ [ [ , ] ] ]", "! ".repeat(13)),
-            vize_l0::cstr!("{}[[[,]]]", "!".repeat(14)),
+            vize_shared_lib::cstr!("{}[[[,]]]", "!".repeat(13)),
+            vize_shared_lib::cstr!("{}[ [ [ , ] ] ]", "! ".repeat(13)),
+            vize_shared_lib::cstr!("{}[[[,]]]", "!".repeat(14)),
             ",",
         ),
     ] {
         for script in SCRIPTS {
-            let source = vize_l0::cstr!("<template>{{{{{supported}}}}}</template>{script}");
+            let source = vize_shared_lib::cstr!("<template>{{{{{supported}}}}}</template>{script}");
             assert_eq!(
                 format(&source, options(200, LineEnding::Lf)),
-                vize_l0::cstr!("{{{{ {body} }}}}")
+                vize_shared_lib::cstr!("{{{{ {body} }}}}")
             );
-            let source = vize_l0::cstr!("<template>{{{{{refused}}}}}</template>{script}");
+            let source = vize_shared_lib::cstr!("<template>{{{{{refused}}}}}</template>{script}");
             let arena = Allocator::default();
             let owner = selected(&arena, &source);
             let original = operands(&owner);

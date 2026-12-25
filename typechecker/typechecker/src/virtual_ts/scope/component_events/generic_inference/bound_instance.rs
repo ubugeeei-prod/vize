@@ -27,7 +27,7 @@
 //! and no payload is derived.
 
 use vize_carton::{String, append, cstr};
-use vize_croquis::{
+use vize_semantic::{
     Croquis, ScopeData, analysis::ComponentUsage, drawer::is_dynamic_component_alias,
 };
 
@@ -79,7 +79,7 @@ pub(in crate::virtual_ts::scope::component_events) fn append_module_aliases(
     ts: &mut crate::virtual_ts::TextBuf,
     summary: &Croquis,
 ) {
-    let candidate = vize_croquis::facts::component_usage_slice(summary)
+    let candidate = vize_semantic::facts::component_usage_slice(summary)
         .iter()
         .any(|usage| {
             usage.spread_props.is_empty()

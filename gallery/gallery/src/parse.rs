@@ -5,7 +5,7 @@
 //!
 //! 1. **L0 block splitting** ([`blocks`]) — the shared SFC container scan
 //!    yields `<script>` / `<style>` blocks and the `<art>` custom block as
-//!    L0 [`SourceBlock`](vize_l0::SourceBlock) frames over the authored file.
+//!    L0 [`SourceBlock`](vize_shared_lib::SourceBlock) frames over the authored file.
 //! 2. **L1 tree** ([`art_block`]) — the `<art>` block parses into one
 //!    lossless L1 surface tree; metadata comes from its open tag's attribute
 //!    tokens and variants are its `<variant>` elements ([`variant`]).
@@ -25,8 +25,8 @@ mod divergence_tests;
 mod golden_tests;
 
 use crate::types::{ArtDescriptor, ArtParseError, ArtParseOptions, ArtParseResult, SourceLocation};
-use vize_croquis::script_parser::ArtTarget;
-use vize_l0::Allocator;
+use vize_semantic::script_parser::ArtTarget;
+use vize_shared_lib::Allocator;
 
 /// Parse an Art file (*.art.vue) into an ArtDescriptor.
 ///
@@ -36,9 +36,9 @@ use vize_l0::Allocator;
 /// # Example
 ///
 /// ```
-/// use vize_l0::Allocator;
-/// use vize_musea::parse::parse_art;
-/// use vize_musea::types::ArtParseOptions;
+/// use vize_shared_lib::Allocator;
+/// use vize_gallery::parse::parse_art;
+/// use vize_gallery::types::ArtParseOptions;
 ///
 /// let allocator = Allocator::new();
 /// let source = r#"
@@ -69,7 +69,7 @@ pub fn parse_art<'a>(
     let frame = blocks.art.ok_or(ArtParseError::NoArtBlock)?;
 
     // L1: the `<art>` block as a lossless surface tree.
-    let (tree, _surface_errors) = vize_l1::markup::parse(allocator, frame.source());
+    let (tree, _surface_errors) = vize_ir_l1::markup::parse(allocator, frame.source());
     let art = art_block::art_element(&tree).ok_or(ArtParseError::NoArtBlock)?;
 
     let variants = variant::parse_variants(allocator, &art.children, frame)?;
@@ -116,8 +116,8 @@ fn infer_art_target<'a>(
     if variants.is_empty() {
         return Ok(());
     }
-    let parsed = vize_croquis::script_parser::parse_script_setup(script);
-    match vize_croquis::script_parser::infer_art_target(
+    let parsed = vize_semantic::script_parser::parse_script_setup(script);
+    match vize_semantic::script_parser::infer_art_target(
         &parsed.import_sources,
         variants,
         |variant| variant.template,
@@ -141,15 +141,15 @@ pub(crate) fn art_status_warnings<'a>(
     allocator: &'a Allocator,
     source: &'a str,
     filename: &str,
-) -> vize_l0::Vec<'a, &'a str> {
-    let empty = || vize_l0::Vec::new_in(&allocator);
+) -> vize_shared_lib::Vec<'a, &'a str> {
+    let empty = || vize_shared_lib::Vec::new_in(&allocator);
     let Some(frame) = blocks::split_blocks(allocator, source)
         .ok()
         .and_then(|blocks| blocks.art)
     else {
         return empty();
     };
-    let (tree, _surface_errors) = vize_l1::markup::parse(allocator, frame.source());
+    let (tree, _surface_errors) = vize_ir_l1::markup::parse(allocator, frame.source());
     let Some(art) = art_block::art_element(&tree) else {
         return empty();
     };
@@ -166,7 +166,7 @@ pub(crate) struct DefineArtMetadata<'a> {
     pub title: Option<&'a str>,
     pub description: Option<&'a str>,
     pub category: Option<&'a str>,
-    pub tags: vize_l0::Vec<'a, &'a str>,
+    pub tags: vize_shared_lib::Vec<'a, &'a str>,
     pub status: Option<&'a str>,
     pub order: Option<u32>,
 }
@@ -179,7 +179,7 @@ impl<'a> DefineArtMetadata<'a> {
             title: None,
             description: None,
             category: None,
-            tags: vize_l0::Vec::new_in(&allocator),
+            tags: vize_shared_lib::Vec::new_in(&allocator),
             status: None,
             order: None,
         }
@@ -202,14 +202,14 @@ fn parse_art_macro_metadata<'a>(
     // analysis the full `parse_script_setup` runs for other consumers, and
     // pinned equal to it by croquis's own differential battery.
     let mut metadata = has_define_art
-        .then(|| vize_croquis::script_parser::parse_define_art(script))
+        .then(|| vize_semantic::script_parser::parse_define_art(script))
         .flatten()
         .as_ref()
         .map(|art| define_art_metadata(allocator, art))
         .unwrap_or_else(|| DefineArtMetadata::new(allocator));
     let found_define_art = metadata.component_name.is_some() || metadata.component.is_some();
     if let Some(meta) = has_define_art_meta
-        .then(|| vize_croquis::script_parser::parse_define_art_meta(script))
+        .then(|| vize_semantic::script_parser::parse_define_art_meta(script))
         .flatten()
     {
         apply_art_metadata(allocator, &mut metadata, &meta);
@@ -252,7 +252,7 @@ fn define_art_macro_names(script: &str) -> (bool, bool) {
 /// The descriptor-side copy of a `defineArt()` call's metadata.
 pub(crate) fn define_art_metadata<'a>(
     allocator: &'a Allocator,
-    art: &vize_croquis::macros::ArtDefinition,
+    art: &vize_semantic::macros::ArtDefinition,
 ) -> DefineArtMetadata<'a> {
     let mut meta = DefineArtMetadata::new(allocator);
 
@@ -288,7 +288,7 @@ pub(crate) fn define_art_metadata<'a>(
 fn apply_art_metadata<'a>(
     allocator: &'a Allocator,
     meta: &mut DefineArtMetadata<'a>,
-    art: &vize_croquis::macros::ArtDefinition,
+    art: &vize_semantic::macros::ArtDefinition,
 ) {
     if let Some(value) = &art.title {
         meta.title = Some(allocator.alloc_str(value.as_str()));

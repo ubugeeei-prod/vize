@@ -5,8 +5,8 @@
     reason = "regression compares complete compiler results and source diagnostics"
 )]
 
-use vize_atelier_vapor::{VaporCompilerOptions, compile_vapor, compile_vapor_with_diagnostics};
 use vize_carton::Allocator;
+use vize_compiler_vapor::{VaporCompilerOptions, compile_vapor, compile_vapor_with_diagnostics};
 
 const MESSAGE: &str =
     "Tags with side effect (<script> and <style>) are ignored in client component templates.";

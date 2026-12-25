@@ -49,7 +49,7 @@
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::RootNode;
+use vize_ast::RootNode;
 
 static META: RuleMeta = RuleMeta {
     name: "type/require-typed-emits",
@@ -109,7 +109,7 @@ impl Rule for RequireTypedEmits {
             .macros
             .all_calls()
             .iter()
-            .find(|c| matches!(c.kind, vize_croquis::macros::MacroKind::DefineEmits));
+            .find(|c| matches!(c.kind, vize_semantic::macros::MacroKind::DefineEmits));
 
         // If defineEmits has type arguments, all emits are typed
         if let Some(call) = define_emits_call

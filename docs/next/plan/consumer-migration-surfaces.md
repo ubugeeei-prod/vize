@@ -1,8 +1,8 @@
 <!-- GENERATED FILE - do not edit by hand.
-     Regenerate: node tools/support/compat/davinci/consumer-migration-surfaces.ts --write
-     Verify:     node tools/support/compat/davinci/consumer-migration-surfaces.ts --check
-     Totals:     node tools/support/compat/davinci/consumer-migration-surfaces.ts --summary
-     Generator:  tools/support/compat/davinci/consumer-migration-surfaces.ts -->
+     Regenerate: node .x/support/compat/next/consumer-migration-surfaces.ts --write
+     Verify:     node .x/support/compat/next/consumer-migration-surfaces.ts --check
+     Totals:     node .x/support/compat/next/consumer-migration-surfaces.ts --summary
+     Generator:  .x/support/compat/next/consumer-migration-surfaces.ts -->
 
 # Consumer migration surfaces
 
@@ -33,16 +33,16 @@ observational guard for planning only. It does not change rollout state.
 
 | surface                   | group | matched name classes                                                                                                                               |
 | ------------------------- | ----- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| L0                        | stage | preferred: `vize_l0`                                                                                                                               |
+| L0                        | stage | preferred: `vize_shared_lib`                                                                                                                       |
 | Carton host/compatibility | old   | legacy: `vize_carton`                                                                                                                              |
-| L1                        | stage | preferred: `vize_l1`<br>compat/code-name: `vize_sinopia`                                                                                           |
-| L2                        | stage | preferred: `vize_l2`<br>compat/code-name: `vize_disegno`                                                                                           |
-| L1->L2                    | stage | preferred: `vize_l1_to_l2`<br>compat/code-name: `vize_ricalco`                                                                                     |
-| L2->L3                    | stage | preferred: `vize_l2_to_l3`                                                                                                                         |
-| L3                        | stage | preferred: `vize_l3`<br>compat/code-name: `vize_impeto`                                                                                            |
-| L4                        | stage | preferred: `vize_l4`<br>compat/code-name: `vize_stesura`                                                                                           |
-| old AST/parser            | old   | legacy: `vize_relief`, `vize_armature`                                                                                                             |
-| Croquis analysis          | old   | legacy: `vize_croquis`, `vize_croquis_cf`                                                                                                          |
+| L1                        | stage | preferred: `vize_ir_l1`<br>compat/code-name: `vize_sinopia`                                                                                        |
+| L2                        | stage | preferred: `vize_ir_l2`<br>compat/code-name: `vize_disegno`                                                                                        |
+| L1->L2                    | stage | preferred: `vize_ir_l1_to_l2`<br>compat/code-name: `vize_ricalco`                                                                                  |
+| L2->L3                    | stage | preferred: `vize_ir_l2_to_l3`                                                                                                                      |
+| L3                        | stage | preferred: `vize_ir_l3`<br>compat/code-name: `vize_impeto`                                                                                         |
+| L4                        | stage | preferred: `vize_compiler_emitter`<br>compat/code-name: `vize_stesura`                                                                             |
+| old AST/parser            | old   | legacy: `vize_ast`, `vize_parser`                                                                                                                  |
+| Croquis analysis          | old   | legacy: `vize_semantic`, `vize_semantic_project`                                                                                          |
 | raw OXC                   | raw   | raw: `oxc_allocator`, `oxc_ast`, `oxc_ast_visit`, `oxc_codegen`, `oxc_formatter`, `oxc_formatter_core`, `oxc_parser`, `oxc_semantic`, `oxc_syntax` |
 
 ## Consumers
@@ -68,30 +68,30 @@ fixed by the consumer scopes (table below), so it only changes when a scope does
 Cross-file aggregates — per-consumer and per-surface totals and the top files
 by site count — are deliberately **not committed**: they changed with every PR
 and made every open PR conflict. They are pure sums over the shards; print
-them with `node tools/support/compat/davinci/consumer-migration-surfaces.ts --summary`. The staleness check (TS-12)
+them with `node .x/support/compat/next/consumer-migration-surfaces.ts --summary`. The staleness check (TS-12)
 byte-compares this page and refuses shards committed under
-`docs/davinci/plan/consumer-migration-surfaces/`.
+`docs/next/plan/consumer-migration-surfaces/`.
 
-| consumer                   | shard                                       | scanned roots                                                                                            |
-| -------------------------- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
-| Compiler                   | `compiler/vize.tsv`                         | `crates/vize/src/commands/build.rs`<br>`crates/vize/src/commands/build`                                  |
-| Compiler                   | `compiler/vize_atelier_core.tsv`            | crate `vize_atelier_core` (`Cargo.toml`, `src`, `tests`, `benches`)                                      |
-| Compiler                   | `compiler/vize_atelier_dom.tsv`             | crate `vize_atelier_dom` (`Cargo.toml`, `src`, `tests`, `benches`)                                       |
-| Compiler                   | `compiler/vize_atelier_jsx.tsv`             | crate `vize_atelier_jsx` (`Cargo.toml`, `src`, `tests`, `benches`)                                       |
-| Compiler                   | `compiler/vize_atelier_sfc.tsv`             | crate `vize_atelier_sfc` (`Cargo.toml`, `src`, `tests`, `benches`)                                       |
-| Compiler                   | `compiler/vize_atelier_ssr.tsv`             | crate `vize_atelier_ssr` (`Cargo.toml`, `src`, `tests`, `benches`)                                       |
-| Compiler                   | `compiler/vize_atelier_vapor.tsv`           | crate `vize_atelier_vapor` (`Cargo.toml`, `src`, `tests`, `benches`)                                     |
-| Linter                     | `linter/vize.tsv`                           | `crates/vize/src/commands/lint.rs`<br>`crates/vize/src/commands/lint`                                    |
-| Linter                     | `linter/vize_patina.tsv`                    | crate `vize_patina` (`Cargo.toml`, `src`, `tests`, `benches`)                                            |
-| Typechecker                | `typechecker/vize.tsv`                      | `crates/vize/src/commands/check.rs`<br>`crates/vize/src/commands/check`                                  |
-| Typechecker                | `typechecker/vize_canon.tsv`                | crate `vize_canon` (`Cargo.toml`, `src`, `tests`, `benches`) (filtered, see scope)                       |
-| Typechecker content-mapper | `typechecker-content-mapper/vize.tsv`       | `crates/vize/src/commands/content_mapper.rs`<br>`crates/vize/src/commands/content_mapper`                |
-| Typechecker content-mapper | `typechecker-content-mapper/vize_canon.tsv` | `crates/vize_canon/src/batch/virtual_project` (filtered, see scope)                                      |
-| Formatter                  | `formatter/vize.tsv`                        | `crates/vize/src/commands/fmt.rs`<br>`crates/vize/src/commands/fmt`                                      |
-| Formatter                  | `formatter/vize_glyph.tsv`                  | crate `vize_glyph` (`Cargo.toml`, `src`, `tests`, `benches`)                                             |
-| Formatter                  | `formatter/vize_maestro.tsv`                | `crates/vize_maestro/src/server/format.rs`                                                               |
-| LSP                        | `lsp/vize.tsv`                              | `crates/vize/src/commands/lsp.rs`<br>`crates/vize/src/commands/ide.rs`<br>`crates/vize/src/commands/ide` |
-| LSP                        | `lsp/vize_maestro.tsv`                      | crate `vize_maestro` (`Cargo.toml`, `src`, `tests`, `benches`)                                           |
+| consumer                   | shard                                             | scanned roots                                                                                   |
+| -------------------------- | ------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| Compiler                   | `compiler/vize.tsv`                               | `cli/vize/src/commands/build.rs`<br>`cli/vize/src/commands/build`                               |
+| Compiler                   | `compiler/vize_atelier_core.tsv`                  | crate `vize_atelier_core` (`Cargo.toml`, `src`, `tests`, `benches`)                             |
+| Compiler                   | `compiler/vize_compiler_ssr.tsv`                  | crate `vize_compiler_ssr` (`Cargo.toml`, `src`, `tests`, `benches`)                             |
+| Compiler                   | `compiler/vize_compiler_vapor.tsv`                | crate `vize_compiler_vapor` (`Cargo.toml`, `src`, `tests`, `benches`)                           |
+| Compiler                   | `compiler/vize_compiler_vdom.tsv`                 | crate `vize_compiler_vdom` (`Cargo.toml`, `src`, `tests`, `benches`)                            |
+| Compiler                   | `compiler/vize_compiler_jsx.tsv`                  | crate `vize_compiler_jsx` (`Cargo.toml`, `src`, `tests`, `benches`)                             |
+| Compiler                   | `compiler/vize_compiler_sfc.tsv`                  | crate `vize_compiler_sfc` (`Cargo.toml`, `src`, `tests`, `benches`)                             |
+| Linter                     | `linter/vize.tsv`                                 | `cli/vize/src/commands/lint.rs`<br>`cli/vize/src/commands/lint`                                 |
+| Linter                     | `linter/vize_linter.tsv`                          | crate `vize_linter` (`Cargo.toml`, `src`, `tests`, `benches`)                                   |
+| Typechecker                | `typechecker/vize.tsv`                            | `cli/vize/src/commands/check.rs`<br>`cli/vize/src/commands/check`                               |
+| Typechecker                | `typechecker/vize_typechecker.tsv`                | crate `vize_typechecker` (`Cargo.toml`, `src`, `tests`, `benches`) (filtered, see scope)        |
+| Typechecker content-mapper | `typechecker-content-mapper/vize.tsv`             | `cli/vize/src/commands/content_mapper.rs`<br>`cli/vize/src/commands/content_mapper`             |
+| Typechecker content-mapper | `typechecker-content-mapper/vize_typechecker.tsv` | `typechecker/typechecker/src/batch/virtual_project` (filtered, see scope)                       |
+| Formatter                  | `formatter/vize.tsv`                              | `cli/vize/src/commands/fmt.rs`<br>`cli/vize/src/commands/fmt`                                   |
+| Formatter                  | `formatter/vize_formatter.tsv`                    | crate `vize_formatter` (`Cargo.toml`, `src`, `tests`, `benches`)                                |
+| Formatter                  | `formatter/vize_language_server.tsv`              | `language_tools/server/src/server/format.rs`                                                   |
+| LSP                        | `lsp/vize.tsv`                                    | `cli/vize/src/commands/lsp.rs`<br>`cli/vize/src/commands/ide.rs`<br>`cli/vize/src/commands/ide` |
+| LSP                        | `lsp/vize_language_server.tsv`                    | crate `vize_language_server` (`Cargo.toml`, `src`, `tests`, `benches`)                          |
 
 ## Independently mergeable no-rollout slices
 
@@ -135,7 +135,7 @@ protocol behavior.
 ## Regeneration
 
 ```sh
-node tools/support/compat/davinci/consumer-migration-surfaces.ts --write
-node tools/support/compat/davinci/consumer-migration-surfaces.ts --check
-node tools/support/compat/davinci/consumer-migration-surfaces.ts --summary
+node .x/support/compat/next/consumer-migration-surfaces.ts --write
+node .x/support/compat/next/consumer-migration-surfaces.ts --check
+node .x/support/compat/next/consumer-migration-surfaces.ts --summary
 ```

@@ -336,7 +336,7 @@ pub trait ScriptTemplateRule {
     /// Check template references against bindings from the associated script blocks.
     fn check_template(
         &self,
-        references: &vize_croquis::drawer::TemplateReferences,
+        references: &vize_semantic::drawer::TemplateReferences,
         component_bindings: &TemplateComponentBindings,
         offset: u32,
         result: &mut ScriptLintResult,

@@ -31,8 +31,8 @@ const referenceRouterPolicyDelta = {
 export function qualifyN8nHost(engine, version, output, environment, reference) {
   const inventory = verifyCorpus();
   const original = fs.mkdtempSync(path.join(os.tmpdir(), "vize-n8n-original-project-"));
-  const plugin = path.join(repository, "npm/linter/oxlint/dist/index.mjs");
-  const wrapper = path.join(repository, "npm/linter/oxlint/dist/cli.mjs");
+  const plugin = path.join(repository, "linter/adapters/oxlint/dist/index.mjs");
+  const wrapper = path.join(repository, "linter/adapters/oxlint/dist/cli.mjs");
   const capture = [];
   const capturePath = path.join(output, "host-results.json");
   const configPath = path.join(original, ".oxlintrc.mts");

@@ -1,7 +1,7 @@
 //! The inputs of one component listener's event types.
 
 use vize_carton::{CompactString, FxHashMap, FxHashSet};
-use vize_croquis::{Croquis, EventHandlerScopeData, Scope};
+use vize_semantic::{Croquis, EventHandlerScopeData, Scope};
 
 use super::EmitInferenceDeclarations;
 use crate::virtual_ts::expressions::ComponentPropSource;
@@ -17,7 +17,7 @@ pub(in crate::virtual_ts::scope) struct ComponentEventTypeContext<'a, 'template>
     pub(in crate::virtual_ts::scope) syntactic_type_only_imported_names:
         &'a FxHashSet<CompactString>,
     pub(in crate::virtual_ts::scope) template_binding_access: &'a TemplateBindingAccess<'a>,
-    pub(in crate::virtual_ts::scope) template_ast: Option<&'a vize_relief::RootNode<'template>>,
+    pub(in crate::virtual_ts::scope) template_ast: Option<&'a vize_ast::RootNode<'template>>,
     pub(in crate::virtual_ts::scope) source_context: ComponentPropSource<'a>,
     pub(in crate::virtual_ts::scope) legacy_vue2: bool,
     pub(in crate::virtual_ts::scope) hoist_shared_preamble: bool,

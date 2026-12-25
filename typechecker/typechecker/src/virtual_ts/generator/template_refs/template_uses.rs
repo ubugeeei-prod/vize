@@ -9,8 +9,8 @@
 //! the authored declaration kind and the template's unwrapped type.
 
 use vize_carton::{String, append};
-use vize_croquis::drawer::{AuthoredSourceOffsets, extract_identifier_uses_checked};
-use vize_croquis::{Croquis, ScopeData, ScopeId, ScopeKind, TemplateExpressionKind};
+use vize_semantic::drawer::{AuthoredSourceOffsets, extract_identifier_uses_checked};
+use vize_semantic::{Croquis, ScopeData, ScopeId, ScopeKind, TemplateExpressionKind};
 
 use crate::virtual_ts::generated_names::{TEMPLATE_HOVER_PREFIX, TEMPLATE_USE_PREFIX};
 use crate::virtual_ts::{VizeMapping, VizeSemanticLink, VizeSemanticLinkKind};

@@ -13,8 +13,8 @@ pub mod structural;
 mod structural_keys;
 pub(crate) mod traverse;
 
-use vize_croquis::ScopeChain;
-use vize_l0::{Allocator, Box, SmallVec, Span, String, Vec, interner::Interner, profile};
+use vize_semantic::ScopeChain;
+use vize_shared_lib::{Allocator, Box, SmallVec, Span, String, Vec, interner::Interner, profile};
 
 use crate::errors::CompilerError;
 use crate::options::TransformOptions;
@@ -240,7 +240,7 @@ pub(crate) fn transform_inner<'a>(
     // Vue 3 build never sees it, keeping the hot path byte-identical.
     #[cfg(feature = "legacy")]
     {
-        use vize_armature::legacy::LegacyDialectCapabilities;
+        use vize_parser::legacy::LegacyDialectCapabilities;
         let caps = LegacyDialectCapabilities::for_dialect(ctx.options.dialect);
         crate::steps::legacy::desugar_legacy_template(allocator, root, caps);
     }

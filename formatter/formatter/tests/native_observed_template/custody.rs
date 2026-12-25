@@ -1,12 +1,12 @@
 //! Owned observations remain original across carrier and vector moves.
 
 use oxc_ast::ast::{BigintBase, Expression};
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     LineEnding, NativeTemplateRefusal, native_template_document, observed_native_template_document,
     print,
 };
-use vize_l0::Allocator;
-use vize_l1::markup::InterpolationOperand;
+use vize_ir_l1::markup::InterpolationOperand;
+use vize_shared_lib::Allocator;
 
 use super::{SCRIPTS, WIDTHS, options, preobserved, selected};
 
@@ -14,7 +14,7 @@ use super::{SCRIPTS, WIDTHS, options, preobserved, selected};
 fn owned_ordered_ast_comments_maps_spans_and_pure_metadata_survive_carrier_and_vec_growth() {
     for script in SCRIPTS {
         let arena = Allocator::default();
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<!--前--><template>{{{{/*x*/1&#110;+2n}}}}<p>{{{{/*#__PURE__*/f&#40;0x2_A&#110;&#41;}}}}</p>{{{{a,b}}}}</template>{script}"
         );
         let owner = selected(&arena, &source);

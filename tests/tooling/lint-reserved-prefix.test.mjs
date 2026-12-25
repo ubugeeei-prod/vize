@@ -1,3 +1,4 @@
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 import { currentRuleDocumentationPacket } from "./support/current-rule-documentation.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -119,7 +120,13 @@ await test("exact reserved membership and groups preserve complete CLI packets",
   );
   assert.equal(
     reservedKeysSuccessors.bases.producer.sha256,
-    sha256(fs.readFileSync(path.join(fixture, reservedKeysSuccessors.bases.producer.path))),
+    sha256(
+      fs.readFileSync(
+        recordedSource(
+          path.relative(root, path.join(fixture, reservedKeysSuccessors.bases.producer.path)),
+        ),
+      ),
+    ),
   );
   assert.equal(
     companions.cases.reduce((count, entry) => count + entry.diagnostics.length, 0),

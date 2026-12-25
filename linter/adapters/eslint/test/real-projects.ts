@@ -67,7 +67,7 @@ export async function qualifyRealProjects({
   ];
   const report = {
     schema: "vize.eslint.real-projects.v1",
-    owner: "linter/vize_patina",
+    owner: "linter/vize_linter",
     issue: 13019,
     maturity: "experimental",
     error: null as unknown,

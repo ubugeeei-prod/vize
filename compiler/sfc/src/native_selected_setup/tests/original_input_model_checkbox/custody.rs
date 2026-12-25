@@ -1,8 +1,8 @@
 //! Check original tokens, AST, File and target role before writing any flags.
 
 use serde_json::{Value, json};
-use vize_l1_to_l2::native_file::NativeSelectedSetupSfcObservation;
-use vize_l2::{
+use vize_ir_l1_to_l2::native_file::NativeSelectedSetupSfcObservation;
+use vize_ir_l2::{
     expr::ExprRef,
     file::{
         DeclarationKind, InitializerKind, Namespace, NativeL2IrAttributeValueState,
@@ -11,7 +11,7 @@ use vize_l2::{
     op::{BindingOp, Op},
     resolution::Usage,
 };
-use vize_l3::decision::{
+use vize_ir_l3::decision::{
     ssr::build_selected_setup_ssr_decisions,
     template::build_selected_setup_dom_decisions,
     vapor::{VaporPart, build_selected_setup_vapor_decisions},
@@ -66,7 +66,7 @@ pub(super) fn capture(
         || !record.accepts(model)
         || !record.accepts_element(element_node, element)
         || element.tag != "input"
-        || element.namespace != vize_l2::op::Namespace::Html
+        || element.namespace != vize_ir_l2::op::Namespace::Html
         || !element.children.ops.is_empty()
         || model.argument.is_some()
         || !model.attributes.is_empty()

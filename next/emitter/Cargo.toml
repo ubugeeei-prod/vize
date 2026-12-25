@@ -8,7 +8,7 @@
 # Level crates never depend on legacy crates. The L4 writer and targets are
 # independent of the production compiler until its fix history is pinned.
 [package]
-name = "vize_l4"
+name = "vize_compiler_emitter"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -19,24 +19,24 @@ metadata.vize.stability = "experimental"
 readme = "README.md"
 
 [features]
-expanded-css = ["vize_l2/expanded-css"]
+expanded-css = ["vize_ir_l2/expanded-css"]
 scoped-expanded-css = ["expanded-css"]
 scoped-scss = ["scss-rules", "scoped-expanded-css"]
 indexed-source-maps = []
-scss-rules = ["expanded-css", "vize_l2/scss-rules"]
-original-style-bindings = ["vize_l1_to_l2/original-style-bindings"]
+scss-rules = ["expanded-css", "vize_ir_l2/scss-rules"]
+original-style-bindings = ["vize_ir_l1_to_l2/original-style-bindings"]
 # Explicit consumers of the same parsed TSRX module and sealed regions.
-retained-tsrx = ["vize_l1_to_l2/retained-tsrx"]
+retained-tsrx = ["vize_ir_l1_to_l2/retained-tsrx"]
 # Emit the server render fragment from a paired L3 client/server query.
-client-server-decisions = ["vize_l3/client-server-decisions"]
+client-server-decisions = ["vize_ir_l3/client-server-decisions"]
 # Reuse global UTF-16 positions across diagnostic requests.
-diagnostic-positions = ["vize_l0/diagnostic-positions"]
+diagnostic-positions = ["vize_shared_lib/diagnostic-positions"]
 # Project inline Vue CSS whose original descriptor contributes no checker binding.
-vue-style-projection = ["vize_l1/style-bindings"]
+vue-style-projection = ["vize_ir_l1/style-bindings"]
 # Prepare input-neutral modules for explicit analysis and projection.
-module-ir = ["vize_l1_to_l2/module-ir"]
+module-ir = ["vize_ir_l1_to_l2/module-ir"]
 # Check lexical component calls in an explicitly requested prepared module.
-component-projection = ["module-ir", "vize_l1_to_l2/component-sites"]
+component-projection = ["module-ir", "vize_ir_l1_to_l2/component-sites"]
 # The DOM emitter's `is_ts` lane erases types with oxc's transformer, whose
 # `Transformer::new` takes a `&std::path::Path`. Off by default so portability
 # builds link no `std`; with it off an `is_ts` emit refuses
@@ -56,11 +56,11 @@ oxc_semantic = { workspace = true }
 oxc_span = { workspace = true }
 oxc_syntax = { workspace = true, features = ["to_js_string"] }
 oxc_transformer = { workspace = true, optional = true }
-vize_l0 = { workspace = true }
-vize_l1 = { workspace = true }
-vize_l1_to_l2 = { workspace = true }
-vize_l2 = { workspace = true }
-vize_l3 = { workspace = true }
+vize_shared_lib = { workspace = true }
+vize_ir_l1 = { workspace = true }
+vize_ir_l1_to_l2 = { workspace = true }
+vize_ir_l2 = { workspace = true }
+vize_ir_l3 = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]

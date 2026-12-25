@@ -4,8 +4,8 @@
 //! [`RemarkCollector`](crate::pass::RemarkCollector) finishes into - so the
 //! text a snapshot or a corpus baseline pins and the JSON the stage view and agents
 //! read cannot disagree. The grammar and the per-pass vocabulary are
-//! `docs/davinci/plan/remarks-format.md`; the JSON shape is committed as
-//! `docs/davinci/plan/remarks.schema.json`.
+//! `docs/next/plan/remarks-format.md`; the JSON shape is committed as
+//! `docs/next/plan/remarks.schema.json`.
 //!
 //! # The page
 //!
@@ -34,7 +34,7 @@ mod parse;
 use alloc::vec::Vec;
 use core::fmt::{self, Write as _};
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use crate::dump::json::push_json_string;
 use crate::dump::page::{LineEvent, ParseState};

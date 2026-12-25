@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock, PoisonError};
 
 use sha2::{Digest, Sha256};
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 
 /// A file's SHA-256 digest. Every project of a workspace qualifies the same
 /// installed SDK, so a digest is reused while the file's identity, size and

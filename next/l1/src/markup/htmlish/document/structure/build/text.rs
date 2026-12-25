@@ -1,6 +1,6 @@
 //! Text insertion modes for the explicit document envelope.
 
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use super::{Builder, Mode, Refusal};
 use crate::markup::{Namespace, Profile};

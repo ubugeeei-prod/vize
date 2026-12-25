@@ -1,5 +1,5 @@
 [package]
-name = "vize_l3"
+name = "vize_ir_l3"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -17,20 +17,20 @@ graph-queries = []
 # Build both original client and server target analyses in one canonical walk.
 client-server-decisions = []
 # Explicitly exercise the grouped pass driver with the original L3 optimizer.
-streamed-pass-groups = ["vize_l0/streamed-pass-groups"]
+streamed-pass-groups = ["vize_shared_lib/streamed-pass-groups"]
 
 [dependencies]
 oxc_ast = { workspace = true }
-vize_l0 = { workspace = true }
-vize_l2 = { workspace = true }
+vize_shared_lib = { workspace = true }
+vize_ir_l2 = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
 davinci_harness.workspace = true
 davinci_test_support = { workspace = true, features = ["l3-reference"] }
 toml = { workspace = true }
-vize_l1_to_l2 = { workspace = true }
-vize_l1 = { workspace = true }
+vize_ir_l1_to_l2 = { workspace = true }
+vize_ir_l1 = { workspace = true }
 oxc_parser = { workspace = true }
 oxc_span = { workspace = true }
 

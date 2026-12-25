@@ -4,7 +4,7 @@ import { test } from "node:test";
 import {
   baselineIntentionalReason,
   patinaIntentionalReason,
-} from "../../tools/support/fixtures/lint_divergence/records.ts";
+} from "../../.x/support/fixtures/lint_divergence/records.ts";
 
 const imported = /emits type imported from another module/u;
 

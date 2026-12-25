@@ -71,7 +71,7 @@ fn original_lowering_and_script_products_across_edits() {
                 new.calls <= old.calls && new.peak_bytes_over_start <= old.peak_bytes_over_start
             );
             assert_calibrated_paired_time(
-                &vize_l0::cstr!("retained script {name} cold={cold}"),
+                &vize_shared_lib::cstr!("retained script {name} cold={cold}"),
                 64,
                 run,
             );

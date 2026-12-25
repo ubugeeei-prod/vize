@@ -1,6 +1,6 @@
 //! Exact/Error consumer of genuine original-header SDK counterexamples.
 
-use vize_l0::{
+use vize_shared_lib::{
     SmallVec, String,
     analysis::AnalysisError,
     diag::{Diagnostic, DiagnosticPart, MessageLookup, PartKind, Stage, verify::WitnessError},

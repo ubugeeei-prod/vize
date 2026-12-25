@@ -37,7 +37,7 @@ fn check_source(source: &str, newline: &str) {
         new_text: " ".into(),
     };
 
-    let descriptor = vize_atelier_sfc::parse_sfc(source, Default::default()).unwrap();
+    let descriptor = vize_compiler_sfc::parse_sfc(source, Default::default()).unwrap();
     let template = descriptor.template.as_ref().unwrap();
     let relative_start = template.content[..gap - template.loc.start]
         .rfind('\n')
@@ -49,8 +49,10 @@ fn check_source(source: &str, newline: &str) {
             offset_to_position(source, insert),
             offset_to_position(source, insert),
         ),
-        new_text: vize_l0::cstr!("{indent}<!-- @vize:forget vue/no-multi-spaces -->{newline}")
-            .into(),
+        new_text: vize_shared_lib::cstr!(
+            "{indent}<!-- @vize:forget vue/no-multi-spaces -->{newline}"
+        )
+        .into(),
     };
     let actions = CodeActionService::code_actions(&ctx, range);
     assert_eq!(
@@ -77,9 +79,9 @@ fn check_source(source: &str, newline: &str) {
 
     let mut suppressed = source.to_string();
     suppressed.insert_str(insert, &suppress.new_text);
-    let parsed = vize_atelier_sfc::parse_sfc(&suppressed, Default::default()).unwrap();
+    let parsed = vize_compiler_sfc::parse_sfc(&suppressed, Default::default()).unwrap();
     let result =
-        vize_patina::Linter::new().lint_template(&parsed.template.unwrap().content, "Inline.vue");
+        vize_linter::Linter::new().lint_template(&parsed.template.unwrap().content, "Inline.vue");
     assert_eq!(
         result.diagnostics.len(),
         0,

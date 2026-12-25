@@ -51,9 +51,9 @@ use crate::rules::name_patterns::compile_pattern;
 use oxc_ast::ast::Expression;
 use regex::Regex;
 use targets::{TargetAttributes, TargetDirectives};
-use vize_l0::config::NoBareStringsInTemplateOptions;
-use vize_l0::{Span, String};
-use vize_relief::{ElementNode, RootNode, TemplateChildNode};
+use vize_ast::{ElementNode, RootNode, TemplateChildNode};
+use vize_shared_lib::config::NoBareStringsInTemplateOptions;
+use vize_shared_lib::{Span, String};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-bare-strings-in-template",
@@ -97,7 +97,7 @@ impl Default for NoBareStringsInTemplate {
 
 impl NoBareStringsInTemplate {
     #[cfg(test)]
-    pub(crate) fn with_allowlist(allowlist: Option<Vec<vize_l0::String>>) -> Self {
+    pub(crate) fn with_allowlist(allowlist: Option<Vec<vize_shared_lib::String>>) -> Self {
         Self::with_options(&NoBareStringsInTemplateOptions {
             allowlist,
             ..NoBareStringsInTemplateOptions::default()

@@ -34,7 +34,7 @@ export async function listenerArgumentExports(
   pending: ReadonlyMap<string, string>,
 ): Promise<Map<string, string>> {
   const read = (file: string) => pending.get(file) ?? readFileSync(path.join(root, file), "utf8");
-  const base = "crates/vize_canon/src/virtual_ts/helpers/declarations/";
+  const base = "typechecker/typechecker/src/virtual_ts/helpers/declarations/";
   const embedded = aliases(read(base + "listener-args.d.ts.txt"), "embedded listeners");
   const text = read(base + "shared-listener-args.d.ts.txt");
   const shared = aliases(text, "shared listeners");
@@ -62,7 +62,7 @@ export async function listenerArgumentExports(
     { printWidth: 100 },
   );
   assert.deepEqual(formatted.errors, []);
-  const outputs = new Map([["npm/cli/virtual-ts-listeners.d.ts", formatted.code]]);
+  const outputs = new Map([["cli/npm/vize/virtual-ts-listeners.d.ts", formatted.code]]);
   // Every exported shared relation is forwarded under its own name.
   const exported: ts.TypeAliasDeclaration[] = [];
   shared.source.forEachChild(function visit(node) {
@@ -86,7 +86,7 @@ export async function listenerArgumentExports(
   const forwarding = await format("virtual-ts.d.ts", forward, { printWidth: 100 });
   assert.deepEqual(forwarding.errors, []);
   for (const extension of ["ts", "mts", "cts"]) {
-    const file = `npm/cli/virtual-ts.d.${extension}`;
+    const file = `cli/npm/vize/virtual-ts.d.${extension}`;
     const source = read(file);
     const parsed = ts.createSourceFile(
       file,

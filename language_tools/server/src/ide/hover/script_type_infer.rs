@@ -1,7 +1,7 @@
 //! Lightweight fallback inference for script-authored hover text.
 
 use super::HoverService;
-use vize_relief::BindingType;
+use vize_ast::BindingType;
 
 impl HoverService {
     /// Infer a more specific type from the script content.
@@ -308,7 +308,7 @@ impl HoverService {
 #[cfg(test)]
 mod tests {
     use super::HoverService;
-    use vize_relief::BindingType;
+    use vize_ast::BindingType;
 
     #[test]
     fn fallback_inference_accepts_realistic_declaration_spacing() {

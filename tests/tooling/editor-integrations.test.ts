@@ -76,7 +76,7 @@ test("vscode-vize wires art-vue documents into editor features", () => {
         commandPalette?: Array<{ command?: string; when?: string }>;
       };
     };
-  }>("editors/vscode/package.json");
+  }>("language_tools/editors/vscode/package.json");
 
   assert.equal(manifest.activationEvents?.includes("onLanguage:art-vue"), true);
   assert.equal(
@@ -109,7 +109,7 @@ test("vscode-vize wires art-vue documents into editor features", () => {
       assert.match(item.when ?? "", /editorLangId == art-vue/);
     }
   }
-  const extensionSource = readText("editors/vscode/src/extension.ts");
+  const extensionSource = readText("language_tools/editors/vscode/src/extension.ts");
   assert.match(extensionSource, /onDidChangeConfiguration/);
   assert.match(extensionSource, /scheduleClientSync\(context,\s*"configuration changed"\)/);
   assert.match(extensionSource, /function scheduleClientSync/);
@@ -137,7 +137,7 @@ test("vscode-vize grammar keeps quote-aware block lookaheads", () => {
       string,
       { begin?: string; contentName?: string; patterns?: GrammarPattern[] }
     >;
-  }>("editors/vscode/syntaxes/vue.tmLanguage.json");
+  }>("language_tools/editors/vscode/syntaxes/vue.tmLanguage.json");
 
   const repository = grammar.repository ?? {};
 
@@ -241,7 +241,7 @@ test("vscode-vize grammar keeps quote-aware block lookaheads", () => {
   const artGrammar = readJson<{
     patterns?: Array<{ include?: string }>;
     scopeName?: string;
-  }>("editors/vscode/syntaxes/art-vue.tmLanguage.json");
+  }>("language_tools/editors/vscode/syntaxes/art-vue.tmLanguage.json");
   assert.equal(artGrammar.scopeName, "source.art-vue");
   assert.deepEqual(artGrammar.patterns, [
     { include: "#art-comments" },
@@ -290,7 +290,7 @@ test("vscode-art grammar stays aligned with vue-aware editor support", () => {
     license?: string;
     scripts?: Record<string, string>;
     version?: string;
-  }>("editors/vscode-art/package.json");
+  }>("gallery/adapters/vscode-art/package.json");
 
   assert.equal(manifest.version, workspaceVersion());
   assert.equal(manifest.license, "MIT");
@@ -305,7 +305,7 @@ test("vscode-art grammar stays aligned with vue-aware editor support", () => {
   const grammar = readJson<{
     patterns?: Array<{ include?: string }>;
     repository?: Record<string, { begin?: string; patterns?: Array<{ include?: string }> }>;
-  }>("editors/vscode-art/syntaxes/art.tmLanguage.json");
+  }>("gallery/adapters/vscode-art/syntaxes/art.tmLanguage.json");
 
   assert.deepEqual(
     (grammar.patterns ?? []).map((pattern) => pattern.include),
@@ -337,19 +337,19 @@ test("vscode-art grammar stays aligned with vue-aware editor support", () => {
 });
 
 test("zed-vize registers Vue.js and art-vue as first-party languages", () => {
-  const manifest = readText("editors/zed/extension.toml");
+  const manifest = readText("language_tools/editors/zed/extension.toml");
   assert.match(manifest, /^languages = \["Vue.js", "Art Vue"\]$/m);
   assert.match(manifest, /^"Vue.js" = "vue"$/m);
   assert.match(manifest, /^"Art Vue" = "art-vue"$/m);
   assert.match(manifest, /^\[grammars\.vue\]$/m);
 
-  const artConfig = readText("editors/zed/languages/art-vue/config.toml");
+  const artConfig = readText("language_tools/editors/zed/languages/art-vue/config.toml");
   assert.match(artConfig, /^name = "Art Vue"$/m);
   assert.match(artConfig, /^grammar = "vue"$/m);
   assert.match(artConfig, /^path_suffixes = \["art\.vue"\]$/m);
   assert.match(artConfig, /^prettier_parser_name = "vue"$/m);
 
-  const vueConfig = readText("editors/zed/languages/vue/config.toml");
+  const vueConfig = readText("language_tools/editors/zed/languages/vue/config.toml");
   assert.match(vueConfig, /^name = "Vue\.js"$/m);
   assert.match(vueConfig, /^grammar = "vue"$/m);
   assert.match(vueConfig, /^path_suffixes = \["vue"\]$/m);
@@ -364,7 +364,7 @@ test("zed-vize registers Vue.js and art-vue as first-party languages", () => {
     "overrides.scm",
   ]) {
     assert.equal(
-      fs.existsSync(path.join(root, "editors/zed/languages/art-vue", filename)),
+      fs.existsSync(path.join(root, "language_tools/editors/zed/languages/art-vue", filename)),
       true,
       `missing zed art-vue language file: ${filename}`,
     );
@@ -379,13 +379,13 @@ test("zed-vize registers Vue.js and art-vue as first-party languages", () => {
     "overrides.scm",
   ]) {
     assert.equal(
-      fs.existsSync(path.join(root, "editors/zed/languages/vue", filename)),
+      fs.existsSync(path.join(root, "language_tools/editors/zed/languages/vue", filename)),
       true,
       `missing zed vue language file: ${filename}`,
     );
   }
 
-  const injections = readText("editors/zed/languages/art-vue/injections.scm");
+  const injections = readText("language_tools/editors/zed/languages/art-vue/injections.scm");
   assert.match(injections, /directive_attribute/);
   assert.match(injections, /style_element/);
   assert.match(injections, /template_element/);

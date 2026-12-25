@@ -1,12 +1,12 @@
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::{Allocator, SourceRoot};
-use vize_l2::file::{DeclarationKind, L2IrIssueKind, ScopeId, ScriptUnit};
-use vize_l2::lang::js::{
+use vize_ir_l2::file::{DeclarationKind, L2IrIssueKind, ScopeId, ScriptUnit};
+use vize_ir_l2::lang::js::{
     CallEvent, DeclaredEvent, L2IrObserver, L2IrProducer, ProgramInput, ProgramScope,
     StatementEvent,
 };
-use vize_l2::resolution::ResolutionErrorKind;
+use vize_ir_l2::resolution::ResolutionErrorKind;
+use vize_shared_lib::{Allocator, SourceRoot};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Point {

@@ -3,7 +3,7 @@
 use oxc_ast::ast::{BindingPattern, FormalParameters};
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
-use vize_l0::{Allocator, Box, SmallVec, Vec, profiler::global_profiler};
+use vize_shared_lib::{Allocator, Box, SmallVec, Vec, profiler::global_profiler};
 
 use crate::{
     ExpressionNode, RetainedJsAst, RetainedJsAstKind, SimpleExpressionNode, SourceLocation,
@@ -24,15 +24,15 @@ pub(crate) fn alias_node<'a>(
     let exceptional_alias = !alias.is_ascii() || alias.contains('\\');
     if exceptional_alias || expression_candidate {
         let mut names = Vec::new_in(&allocator);
-        if vize_l0::expression_guard::expression_is_safe_to_parse(alias) {
+        if vize_shared_lib::expression_guard::expression_is_safe_to_parse(alias) {
             global_profiler().record_counter("atelier.for_binding.parses", 1);
             if let Some(parameters) = Parser::new(allocator.as_oxc(), alias, SourceType::ts())
                 .parse_v_for_parameters()
                 .ok()
                 .filter(|parameters| {
-                    alias
-                        .get(parameters.span().end as usize..)
-                        .is_some_and(vize_l0::expression_guard::is_expression_trailing_trivia)
+                    alias.get(parameters.span().end as usize..).is_some_and(
+                        vize_shared_lib::expression_guard::is_expression_trailing_trivia,
+                    )
                 })
             {
                 let mut pending = SmallVec::<[&BindingPattern<'_>; 8]>::new();
@@ -139,7 +139,7 @@ fn pattern_needs_expression_rewrite(pattern: &BindingPattern<'_>) -> bool {
 mod tests {
     use super::{alias_needs_expression_rewrite, alias_node};
     use crate::ExpressionNode;
-    use vize_l0::Allocator;
+    use vize_shared_lib::Allocator;
 
     #[test]
     fn ordinary_aliases_keep_zero_parse_representation_and_original_bytes() {
@@ -157,7 +157,7 @@ mod tests {
             assert_eq!(node.content, alias);
             assert!(node.identifiers.is_none());
             assert!(node.js_ast.is_none());
-            assert_eq!(node.loc.span, vize_l0::Span::new(0, 0));
+            assert_eq!(node.loc.span, vize_shared_lib::Span::new(0, 0));
         }
     }
 

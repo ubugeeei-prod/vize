@@ -45,7 +45,7 @@ steps = new Listing {
       // receipt must match the attempt SHA the native artifacts were built for.
       VIZE_RELEASE_CANDIDATE_SHA = "${{ needs.version.outputs.sha }}"
     }
-    run = #"node tools/support/editors/typescript-provider/package.ts "$RUST_TARGET" "$RUNNER_TEMP/native-provider" "$GITHUB_WORKSPACE/.artifacts/vscode/$VSIX_ARCHIVE""#
+    run = #"node .x/support/editors/typescript-provider/package.ts "$RUST_TARGET" "$RUNNER_TEMP/native-provider" "$GITHUB_WORKSPACE/.artifacts/vscode/$VSIX_ARCHIVE""#
   }
   new Dynamic {
     uses = ci.uploadArtifact

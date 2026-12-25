@@ -1,6 +1,6 @@
 use crate::context::LintContext;
 use crate::markup::{MarkupBinding, MarkupBindingKind, MarkupElement};
-use vize_l0::is_platform_tag;
+use vize_shared_lib::is_platform_tag;
 
 /// Whether the element compiles through `resolveDynamicComponent`.
 ///

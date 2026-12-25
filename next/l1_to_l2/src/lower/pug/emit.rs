@@ -6,13 +6,13 @@
 
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::diag::Diagnostic;
-use vize_l0::{Span, String, cstr};
-use vize_l1::markup::Token;
-use vize_l1::markup::pug::{
+use vize_ir_l1::markup::Token;
+use vize_ir_l1::markup::pug::{
     PugBlock, PugCode, PugComment, PugHtmlItem, PugInline, PugNode, PugRefusal, PugTag, PugText,
     PugTextPiece, PugTree,
 };
+use vize_shared_lib::diag::Diagnostic;
+use vize_shared_lib::{Span, String, cstr};
 
 use super::include::Includes;
 use super::mixin::Mixins;
@@ -41,7 +41,7 @@ pub(super) struct Emitter<'t> {
     pub(super) mixins: Mixins<'t>,
     pub(super) includes: Includes<'t>,
     /// The pug-family language the template is written in.
-    pub(super) profile: vize_l1::markup::pug::PugProfile,
+    pub(super) profile: vize_ir_l1::markup::pug::PugProfile,
 }
 
 impl<'t> Emitter<'t> {
@@ -118,30 +118,34 @@ impl<'t> Emitter<'t> {
         message: String,
         fix: Option<(Span, String)>,
     ) {
-        let mut diagnostic = vize_l0::diag::Diagnostic::new(
-            vize_l0::diag::Advisory::Warning,
-            vize_l0::diag::Stage::Semantic,
+        let mut diagnostic = vize_shared_lib::diag::Diagnostic::new(
+            vize_shared_lib::diag::Advisory::Warning,
+            vize_shared_lib::diag::Stage::Semantic,
             span,
             message,
         );
         if let Some((at, replacement)) = fix {
-            diagnostic.parts.push(vize_l0::diag::DiagnosticPart::new(
-                vize_l0::diag::PartKind::Suggestion,
-                at,
-                replacement,
-            ));
+            diagnostic
+                .parts
+                .push(vize_shared_lib::diag::DiagnosticPart::new(
+                    vize_shared_lib::diag::PartKind::Suggestion,
+                    at,
+                    replacement,
+                ));
         }
-        diagnostic.parts.push(vize_l0::diag::DiagnosticPart::new(
-            vize_l0::diag::PartKind::Help,
-            span,
-            super::jade::HINT,
-        ));
+        diagnostic
+            .parts
+            .push(vize_shared_lib::diag::DiagnosticPart::new(
+                vize_shared_lib::diag::PartKind::Help,
+                span,
+                super::jade::HINT,
+            ));
         self.diagnostics.push(diagnostic);
     }
 
     /// Whether the template is written in the jade 1.x profile.
     pub(super) fn is_jade(&self) -> bool {
-        self.profile == vize_l1::markup::pug::PugProfile::Jade1
+        self.profile == vize_ir_l1::markup::pug::PugProfile::Jade1
     }
 
     pub(super) fn nodes(&mut self, nodes: &'t [PugNode<'t>]) {
@@ -156,9 +160,10 @@ impl<'t> Emitter<'t> {
                     if matches!(refused.refusal, PugRefusal::Conditional | PugRefusal::Each) =>
                 {
                     let rest = nodes.get(index..).unwrap_or_default();
-                    index += vize_l0::ensure_sufficient_stack(|| self.control(refused, rest));
+                    index +=
+                        vize_shared_lib::ensure_sufficient_stack(|| self.control(refused, rest));
                 }
-                node => vize_l0::ensure_sufficient_stack(|| self.node(node)),
+                node => vize_shared_lib::ensure_sufficient_stack(|| self.node(node)),
             }
         }
         // An include's block appended to this node list.
@@ -268,10 +273,10 @@ impl<'t> Emitter<'t> {
 
     fn head_offset(&self, tag: &PugTag<'_>) -> u32 {
         tag.parts.first().map_or(0, |part| match part {
-            vize_l1::markup::pug::PugTagPart::Class(token)
-            | vize_l1::markup::pug::PugTagPart::Id(token)
-            | vize_l1::markup::pug::PugTagPart::AndAttributes(token) => self.offset(token),
-            vize_l1::markup::pug::PugTagPart::Attrs(group) => self.offset(&group.open),
+            vize_ir_l1::markup::pug::PugTagPart::Class(token)
+            | vize_ir_l1::markup::pug::PugTagPart::Id(token)
+            | vize_ir_l1::markup::pug::PugTagPart::AndAttributes(token) => self.offset(token),
+            vize_ir_l1::markup::pug::PugTagPart::Attrs(group) => self.offset(&group.open),
         })
     }
 

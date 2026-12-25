@@ -1,8 +1,8 @@
 use super::*;
 use crate::query::script::assignments::{LiteralAssignments, Primitive, ScriptRefusal, Verdict};
 use alloc::{format, vec};
-use vize_l0::{Allocator, SourceRoot};
-use vize_l1::embed::authored_program::AuthoredProgram;
+use vize_ir_l1::embed::authored_program::AuthoredProgram;
+use vize_shared_lib::{Allocator, SourceRoot};
 
 fn block<'a>(source: &'a str, start: usize, end: usize) -> SourceBlock<'a> {
     SourceRoot::new(source)

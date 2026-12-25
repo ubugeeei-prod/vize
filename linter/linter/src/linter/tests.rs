@@ -1,6 +1,6 @@
 use super::Linter;
 use crate::LintPreset;
-use vize_l0::{Allocator, ToCompactString};
+use vize_shared_lib::{Allocator, ToCompactString};
 
 mod additional_rules;
 mod basic;

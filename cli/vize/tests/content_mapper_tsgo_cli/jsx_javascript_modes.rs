@@ -79,7 +79,7 @@ fn a_vue_importer_leaves_jsx_checking_to_the_options() {
             text.lines()
                 .filter(|line| line.starts_with(file))
                 .map(Into::into)
-                .collect::<Vec<vize_l0::String>>()
+                .collect::<Vec<vize_shared_lib::String>>()
         };
         let library = rows(&plain, "src/Library.jsx(");
         assert_eq!(!library.is_empty(), checked, "{plain}");

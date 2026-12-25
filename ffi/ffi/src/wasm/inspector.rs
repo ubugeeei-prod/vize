@@ -4,7 +4,7 @@
 #![expect(clippy::disallowed_methods, reason = "serde_json keys are std String")]
 
 use super::to_js_value;
-use vize_curator::inspector::{InspectorSourceFile, build_diff, build_graph};
+use vize_inspector::inspector::{InspectorSourceFile, build_diff, build_graph};
 use wasm_bindgen::prelude::*;
 
 #[wasm_bindgen(js_name = "buildInspectorGraph")]

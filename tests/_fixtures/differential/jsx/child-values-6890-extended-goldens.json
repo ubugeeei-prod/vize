@@ -15,10 +15,10 @@
     {
       "target": "vapor",
       "test": "vapor_codegen_matrix",
-      "previous": "crates/vize_atelier_jsx/tests/snapshots/vapor__vapor_codegen_matrix.snap",
-      "previousSha256": "1f23ac268375efb7b2ed988f05146e0ad6e0e53bba11f8df0563ce5782cd6a41",
-      "successor": "crates/vize_atelier_jsx/tests/snapshots/vapor__vapor_codegen_matrix_child_values_6890.snap",
-      "successorSha256": "d45e6bafb50923d6da623f147239b51e61a13664118d34f0e2e5c72a0416b7c8",
+      "previous": "compiler/jsx/tests/snapshots/vapor__vapor_codegen_matrix.snap",
+      "previousSha256": "43efd911ff372068a53fb9b59eb4c9e27bdfe2afc10204e6fcdd5c45b30dd179",
+      "successor": "compiler/jsx/tests/snapshots/vapor__vapor_codegen_matrix_child_values_6890.snap",
+      "successorSha256": "c316dce4fd0b719f74b56c174a742c385f3613508918e54af4a6d3b1b9aa46a0",
       "changedIndices": [
         2,
         3,
@@ -29,8 +29,8 @@
     {
       "target": "parity_vapor",
       "test": "vapor_parity_matrix_snapshot",
-      "previous": "crates/vize_atelier_jsx/tests/snapshots/parity_vapor__vapor_parity_matrix_snapshot.snap",
-      "previousSha256": "2a1de1521e730979268ed5d99ae1fa18c420914e6191a1a79f92d13445d150c4",
+      "previous": "compiler/jsx/tests/snapshots/parity_vapor__vapor_parity_matrix_snapshot.snap",
+      "previousSha256": "a9d313ccd02ef22fe54d90fd37b390b307398b20c2e719206317b6c7ad0eb4fe",
       "successor": "tests/_fixtures/differential/jsx/child-values-6890-extended/parity-vapor.snap.txt",
       "successorSha256": "6011a028a89670ab017c41451e6b07e88e9c2bcad4a23a0e9512f342e09927f5",
       "changedIndices": [
@@ -43,10 +43,10 @@
     {
       "target": "parity_tsx",
       "test": "tsx_vapor_codegen_matrix",
-      "previous": "crates/vize_atelier_jsx/tests/snapshots/parity_tsx__tsx_vapor_codegen_matrix.snap",
-      "previousSha256": "8e285f6392064911b712c26ab468a391b0b62dce4e1a59188fea1f23498c92de",
-      "successor": "crates/vize_atelier_jsx/tests/snapshots/parity_tsx__tsx_vapor_codegen_matrix_child_values_6890.snap",
-      "successorSha256": "a44a740faf5f347e0b300e03c43f7a3f0c9cf6ebd397714dacb7e08be0ea81b6",
+      "previous": "compiler/jsx/tests/snapshots/parity_tsx__tsx_vapor_codegen_matrix.snap",
+      "previousSha256": "4cdbf05488985fa192b1722a49db651f15ab98bc0d2cb75f7fcac5d98cdbb851",
+      "successor": "compiler/jsx/tests/snapshots/parity_tsx__tsx_vapor_codegen_matrix_child_values_6890.snap",
+      "successorSha256": "672338ee946c9493b7eb7e7a77dc01e2bf2616f7317c7d5cda37feefda02d563",
       "changedIndices": [
         0
       ],
@@ -55,10 +55,10 @@
     {
       "target": "ordered_spread_props",
       "test": "ordered_object_source_modules_and_templates_are_complete",
-      "previous": "crates/vize_atelier_jsx/tests/snapshots/ordered_spread_props__ordered_object_source_modules_and_templates_are_complete.snap",
-      "previousSha256": "2efcc840228775d71b5bb4e5a520c8496f14a570cc9c882d787598209863b932",
-      "successor": "crates/vize_atelier_jsx/tests/snapshots/ordered_spread_props__ordered_object_source_modules_and_templates_are_complete_child_values_6890.snap",
-      "successorSha256": "5f28fb9370fd2ab8317a6843a6b27ac1d20629a85708f119a4ecdb8c3347e972",
+      "previous": "compiler/jsx/tests/snapshots/ordered_spread_props__ordered_object_source_modules_and_templates_are_complete.snap",
+      "previousSha256": "0467186640b346798bba42c256b1c7b7fb435177e289e9600ec3eaa98f0f7519",
+      "successor": "compiler/jsx/tests/snapshots/ordered_spread_props__ordered_object_source_modules_and_templates_are_complete_child_values_6890.snap",
+      "successorSha256": "da06e1e12a594c3d88e9b8a89579074f1f4675890f6d05be792b65cf81f31d6b",
       "changedIndices": [
         4
       ],

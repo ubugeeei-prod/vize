@@ -1,13 +1,13 @@
 //! Real Descriptor, original Program and native cursor construction only.
 
 use crate::lang::js::{NativeTemplateL2Ir, NativeTemplateOwner};
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     markup::{SelectedTemplateComponent, SurfaceParseOptions},
+};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
 };
 
 pub(super) fn owner<'a>(arena: &'a Allocator, source: &'a str) -> NativeTemplateOwner<'a> {

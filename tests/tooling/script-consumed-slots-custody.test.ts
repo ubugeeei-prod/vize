@@ -5,8 +5,8 @@ import { test } from "node:test";
 import {
   beforeScriptConsumedSlots,
   beforeTypedUseSlots,
-} from "../../tools/support/compat/content-mapper/authored-component-infer-transition.ts";
-import { reviewedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
+} from "../../.x/support/compat/content-mapper/authored-component-infer-transition.ts";
+import { reviewedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 const root = new URL("../../", import.meta.url);
 const identity = (text: string) => ({

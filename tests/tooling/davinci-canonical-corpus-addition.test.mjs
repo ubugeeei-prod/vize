@@ -16,11 +16,11 @@ import {
   collectFiles,
   corpusRoot,
   validateFiles,
-} from "../../tools/support/compat/github/canonical-corpus-identity.mjs";
+} from "../../.x/support/compat/github/canonical-corpus-identity.mjs";
 import {
   createCommittedInventory,
   verifyCommittedInventory,
-} from "../../tools/support/compat/github/canonical-corpus-inventory.mjs";
+} from "../../.x/support/compat/github/canonical-corpus-inventory.mjs";
 
 const git = (cwd, ...args) =>
   execFileSync("git", args, {

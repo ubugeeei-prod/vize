@@ -25,26 +25,26 @@ import {
   RECEIPT,
   pack,
   restore,
-} from "../../tools/support/compat/github/artifact-payload.ts";
+} from "../../.x/support/compat/github/artifact-payload.ts";
 import {
   PayloadError,
   digestFile,
   jsonBytes,
   parseManifest,
   verifyTree,
-} from "../../tools/support/compat/github/artifact-payload-files.ts";
-import type { JsonObject } from "../../tools/support/compat/github/artifact-payload-files.ts";
+} from "../../.x/support/compat/github/artifact-payload-files.ts";
+import type { JsonObject } from "../../.x/support/compat/github/artifact-payload-files.ts";
 import {
   ZipWriter,
   readZip,
   readZipEntry,
-} from "../../tools/support/compat/github/artifact-payload-zip.ts";
+} from "../../.x/support/compat/github/artifact-payload-zip.ts";
 
 const SOURCE = "1".repeat(40);
 const DRIVER = "2".repeat(40);
 const ARTIFACT = 42;
 const filesModule = fileURLToPath(
-  new URL("../../tools/support/compat/github/artifact-payload-files.ts", import.meta.url),
+  new URL("../../.x/support/compat/github/artifact-payload-files.ts", import.meta.url),
 );
 
 interface Fixture {

@@ -1,7 +1,7 @@
 use super::{StyleNodeKind, StyleSheet};
 use crate::css::lang::StyleLanguage::{self, Css, Less, Sass, Scss, Stylus};
 use alloc::vec::Vec;
-use vize_l0::{Span, String, cstr};
+use vize_shared_lib::{Span, String, cstr};
 
 /// One line per node: depth, kind, prelude, and the name and value of
 /// declarations and at-rules.

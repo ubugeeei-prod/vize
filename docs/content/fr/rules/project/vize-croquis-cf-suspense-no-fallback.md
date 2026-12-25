@@ -93,6 +93,6 @@ Le CLI n’émet pas ce code actuellement ; aucune configuration de règle du CL
 
 ## Voir aussi
 
-[Explication publique](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/src/commands/explain/snapshots/en.txt)
+[Explication publique](https://github.com/ubugeeei-prod/vize/blob/main/cli/vize/src/commands/explain/snapshots/en.txt)
 
 [Index des règles inter-fichiers](../cross-file.md)

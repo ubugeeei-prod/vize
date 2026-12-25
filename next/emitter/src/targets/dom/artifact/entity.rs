@@ -1,13 +1,13 @@
 //! HTML entity decoding for JS string emission.
 //!
-//! This mirrors `vize_armature`'s tokenizer entity rules so L2 text and static
+//! This mirrors `vize_parser`'s tokenizer entity rules so L2 text and static
 //! prop emission see the same decoded content the shipped DOM lane lowers.
 
 use core::cmp::min;
 use core::num::IntErrorKind;
 
 use htmlize::{Context, ENTITIES, ENTITY_MAX_LENGTH, ENTITY_MIN_LENGTH};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// Decode HTML entities exactly as the Vue template tokenizer does — the one
 /// decoder every L2 consumer of authored text uses (DOM emission, and the

@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const helper = path.join(root, "npm/native/native-binding-identity.js");
+const helper = path.join(root, "ffi/node/native-binding-identity.js");
 
 function probe(script: string): void {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vize-native-identity-"));

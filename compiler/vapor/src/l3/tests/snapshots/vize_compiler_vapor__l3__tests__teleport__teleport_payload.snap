@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_vapor/src/s3/tests/teleport.rs
+source: compiler/vapor/src/s3/tests/teleport.rs
 expression: code
 ---
 import { createComponent as _createComponent, VaporTeleport as _VaporTeleport, template as _template } from 'vue';

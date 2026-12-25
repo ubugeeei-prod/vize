@@ -2,9 +2,9 @@ use alloc::vec::Vec;
 use core::fmt;
 use core::str::SplitWhitespace;
 
-use vize_l0::dump::value::DumpValue;
-use vize_l0::dump::{Dump, Error as DumpError};
-use vize_l0::{Span, cstr};
+use vize_shared_lib::dump::value::DumpValue;
+use vize_shared_lib::dump::{Dump, Error as DumpError};
+use vize_shared_lib::{Span, cstr};
 
 use super::{
     BindingId, BindingInfo, BindingOrigin, EffectSet, EscapeKind, LatticeAnalysis, ReactivityClass,

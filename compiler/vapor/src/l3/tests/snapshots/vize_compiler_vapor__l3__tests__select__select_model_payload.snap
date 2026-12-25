@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_vapor/src/s3/tests/select.rs
+source: compiler/vapor/src/s3/tests/select.rs
 expression: code
 ---
 import { applySelectModel as _applySelectModel, template as _template } from 'vue';

@@ -4,7 +4,7 @@ use crate::expr::js::{JsCoordinates, JsSegment};
 use crate::expr::{ExprRef, JsExpr};
 use oxc_ast::ast::Expression;
 use oxc_span::SourceType;
-use vize_l0::{Allocator, Span, id::NodeId};
+use vize_shared_lib::{Allocator, Span, id::NodeId};
 
 fn span(source: &str, text: &str) -> Span {
     let start = source.find(text).unwrap() as u32;

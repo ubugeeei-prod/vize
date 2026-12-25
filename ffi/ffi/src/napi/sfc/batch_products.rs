@@ -1,8 +1,8 @@
 //! Owned Rust products and call-scoped dependency products share compilation.
 
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
-use vize_atelier_sfc::script::SfcTypeProject;
-use vize_atelier_sfc::{
+use vize_compiler_sfc::script::SfcTypeProject;
+use vize_compiler_sfc::{
     BatchDependencyNames, SfcCompileExperimentalOptions, SfcCompileOptions, SfcCompileResult,
     SfcDescriptor, SfcError, SfcScriptOutputMode, SharedDependencyPaths,
     compile_sfc_for_adapter_with_project, compile_sfc_for_adapter_with_shared_dependencies,

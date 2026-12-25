@@ -1,6 +1,6 @@
 use super::super::parse_script_setup;
 use crate::macros::MacroKind;
-use vize_relief::BindingType;
+use vize_ast::BindingType;
 
 fn bindings(result: &super::super::super::ScriptParseResult) -> Vec<(&str, BindingType)> {
     let mut bindings: Vec<_> = result

@@ -4165,7 +4165,7 @@
         "sha256": "b945742cb8eeacf6a241e21a074ad9862024a2e4591428bdbd36b5402b1e49c1",
         "cssPath": "scoped-checkout-stability-10067/style.expected.css",
         "cssSha256": "ff300afe7b2eae5a7118d2f5f92212b6937d48557fbde2e9259a6c5955cd3c73",
-        "source": "npm/builder/vite/src/scope-id-reproducibility.test.ts"
+        "source": "builders/vite/src/scope-id-reproducibility.test.ts"
       },
       "adapters": {
         "legacy": "compiler-cli-ssr-v1",
@@ -8123,7 +8123,7 @@
   "runtimePacks": [
     {
       "path": "vapor-hmr-9180.manifest.json",
-      "sha256": "22f84b1a166e9251e4d73063f20b8f5e583627a0049ebd8176d0acf080025639",
+      "sha256": "8777f8ec0735341e417b967f2609549092c5de642fff89bdcf585310376a7340",
       "adapter": "compiler-rust-whole-source-runtime-v1",
       "workflow": ".github/workflows/check.yml"
     },
@@ -8135,7 +8135,7 @@
     },
     {
       "path": "component-slot-text-7970.manifest.json",
-      "sha256": "d5b92bea8b64f88b27aaac9f215daa439e126b4f64c2cae7fe5166e6a4768957",
+      "sha256": "b7f5570ff5d11ae46ba673f7cfc75b5bcc62a13362627fefa31985fab9c9c031",
       "adapter": "compiler-rust-whole-source-runtime-v1",
       "workflow": ".github/workflows/check.yml"
     },
@@ -8147,31 +8147,31 @@
     },
     {
       "path": "vapor-slot-defaults-7886.manifest.json",
-      "sha256": "4a66edd85a4292ad75fc45d6a87dd4bb8e3efcf0917a7e2bf64ac43addd5b30a",
+      "sha256": "f5367f8a0322f09b9aaf0c85a5437e91329cdd9f5d645dd1d864ac035fa0f313",
       "adapter": "compiler-rust-whole-source-runtime-v1",
       "workflow": ".github/workflows/check.yml"
     },
     {
       "path": "vapor-hebilicious-8624.manifest.json",
-      "sha256": "8d08763722784735ada72df9da76a86f96668893c4ea72c5f6644b94c83b16e1",
+      "sha256": "aa23a4048895014562c2a5d853b668ccd14cc564fe10a5ccf7927bdf67346278",
       "adapter": "compiler-rust-whole-source-runtime-v1",
       "workflow": ".github/workflows/check.yml"
     },
     {
       "path": "vapor-hebilicious-8626.manifest.json",
-      "sha256": "78c330f6cdf9648ad091449f8b379dc10a824361dae695b9905b97fbc7f5f0c2",
+      "sha256": "b1c37cad50b8cb8271a67a0448eae41984130765b8bfdf50f3bf4565913a7f1f",
       "adapter": "compiler-rust-whole-source-runtime-v1",
       "workflow": ".github/workflows/check.yml"
     },
     {
       "path": "vapor-hebilicious-8625.manifest.json",
-      "sha256": "d9b065ca071116dae54f1e3bd8f73d93afb6e40334d30e9599e5eccb60d74f9f",
+      "sha256": "0c36dd59d9dc9e6b11b65eaedf7ad3fd11aa80e45b29509ee6a350db6b244b44",
       "adapter": "compiler-rust-whole-source-runtime-v1",
       "workflow": ".github/workflows/check.yml"
     },
     {
       "path": "vapor-hebilicious-8627.manifest.json",
-      "sha256": "f9c0268cd257fac748dd747ff65e644ad0aba06ea97444398c0f461371eec0ed",
+      "sha256": "e4adffd21549a3612be9a238b84447946b83d673986330af0151bfd4fa509690",
       "adapter": "compiler-rust-whole-source-runtime-v1",
       "workflow": ".github/workflows/check.yml"
     },
@@ -8183,13 +8183,13 @@
     },
     {
       "path": "vapor-svg-title-8624.manifest.json",
-      "sha256": "58ffa04961106339bfdf1ac3f76a7cdf2b16623c682fdb26e4c2a0844a3a80c6",
+      "sha256": "4c6c7edc80b8117518d387f9c01acd10c19df78d41e3c0b1a3784df88f289f17",
       "adapter": "compiler-rust-whole-source-parser-v1",
       "workflow": ".github/workflows/check.yml"
     },
     {
       "path": "vapor-svg-title-scope-8624.manifest.json",
-      "sha256": "59a85ffc56dab9b67a7e3f658d12e58531877401f2972dd2125efc2fc6bb5a08",
+      "sha256": "838f590e2d61bb7362cfb8f827eff0b7e371c7e9a77f0f1118de242f1932d928",
       "adapter": "compiler-rust-whole-source-parser-v1",
       "workflow": ".github/workflows/check.yml"
     }

@@ -11,7 +11,7 @@ use oxc_ast::{
 };
 use oxc_semantic::Semantic;
 use oxc_span::{GetSpan, Span};
-use vize_l0::{CompactString, FxHashSet};
+use vize_shared_lib::{CompactString, FxHashSet};
 
 #[derive(Clone, Copy)]
 struct Scope<'s, 'a> {
@@ -32,7 +32,7 @@ pub(crate) fn names<'s, 'a>(
     module: NoDupeKeysModuleScript<'a>,
     module_semantic: Option<&'s Semantic<'a>>,
     source: &str,
-    resolved_type_world: Option<&vize_croquis::types::ResolvedTypeWorld>,
+    resolved_type_world: Option<&vize_semantic::types::ResolvedTypeWorld>,
 ) -> Vec<CompactString> {
     let inputs = Inputs {
         current: Scope {

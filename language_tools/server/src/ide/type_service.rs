@@ -1,6 +1,6 @@
 //! Type checking service for Vue SFC files.
 //!
-//! Integrates vize_canon's strict type checker with the LSP server.
+//! Integrates vize_typechecker's strict type checker with the LSP server.
 //! Uses croquis for semantic analysis and provides comprehensive type diagnostics.
 //! Also supports batch type checking via the Corsa CLI.
 
@@ -70,7 +70,7 @@ pub struct TypeService;
 
 impl TypeService {
     /// Get type information at a specific position.
-    pub fn get_type_at(ctx: &IdeContext) -> Option<vize_canon::TypeInfo> {
+    pub fn get_type_at(ctx: &IdeContext) -> Option<vize_typechecker::TypeInfo> {
         let descriptor = ctx.descriptor()?;
         let template = descriptor.template.as_ref()?;
 
@@ -89,12 +89,12 @@ impl TypeService {
         let type_ctx = Self::build_type_context(descriptor);
 
         // Get type at position
-        let checker = vize_canon::TypeChecker::new();
+        let checker = vize_typechecker::TypeChecker::new();
         checker.get_type_at(&template.content, template_offset as u32, &type_ctx)
     }
 
     /// Get type-aware completions.
-    pub fn get_completions(ctx: &IdeContext) -> Vec<vize_canon::CompletionItem> {
+    pub fn get_completions(ctx: &IdeContext) -> Vec<vize_typechecker::CompletionItem> {
         let Some(descriptor) = ctx.descriptor() else {
             return vec![];
         };
@@ -117,17 +117,20 @@ impl TypeService {
         let type_ctx = Self::build_type_context(descriptor);
 
         // Get completions
-        let checker = vize_canon::TypeChecker::new();
+        let checker = vize_typechecker::TypeChecker::new();
         checker.get_completions(&template.content, template_offset as u32, &type_ctx)
     }
 
-    fn infer_ref_call_type(value: &str) -> vize_canon::TypeInfo {
+    fn infer_ref_call_type(value: &str) -> vize_typechecker::TypeInfo {
         let inner = value
             .strip_prefix("ref(")
             .and_then(Self::infer_literal_value_type)
             .unwrap_or("unknown");
 
-        vize_canon::TypeInfo::new(vize_l0::cstr!("Ref<{inner}>"), vize_canon::TypeKind::Ref)
+        vize_typechecker::TypeInfo::new(
+            vize_shared_lib::cstr!("Ref<{inner}>"),
+            vize_typechecker::TypeKind::Ref,
+        )
     }
 
     fn infer_literal_value_type(value: &str) -> Option<&'static str> {
@@ -186,15 +189,15 @@ mod tests {
         assert_eq!(t.display, "boolean");
 
         let t = TypeService::infer_binding_type("= ref(0)", "count");
-        assert_eq!(t.kind, vize_canon::TypeKind::Ref);
+        assert_eq!(t.kind, vize_typechecker::TypeKind::Ref);
         assert_eq!(t.display, "Ref<number>");
 
         let t = TypeService::infer_binding_type("= ref('hello')", "message");
-        assert_eq!(t.kind, vize_canon::TypeKind::Ref);
+        assert_eq!(t.kind, vize_typechecker::TypeKind::Ref);
         assert_eq!(t.display, "Ref<string>");
 
         let t = TypeService::infer_binding_type("= ref<boolean>(false)", "flag");
-        assert_eq!(t.kind, vize_canon::TypeKind::Ref);
+        assert_eq!(t.kind, vize_typechecker::TypeKind::Ref);
         assert_eq!(t.display, "Ref<boolean>");
     }
 }

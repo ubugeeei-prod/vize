@@ -21,7 +21,7 @@ type Snapshot = {
 };
 const extended = pinned<{ schema: number; qualification: unknown; records: Snapshot[] }>(
   "tests/_fixtures/differential/jsx/child-values-6890-extended-goldens.json",
-  "6bb49a7f241899b60e0bffff437b1f2b3370d7b19b86a08430802ed1f708dd3e",
+  "7841f50a31836e13988ffa4d7844c974fc4ed23b95c8e42014aa48e2b554cb0f",
 );
 const rspack = pinned<{
   schema: number;
@@ -35,7 +35,7 @@ const rspack = pinned<{
   inputs: { path: string; sha256: string }[];
 }>(
   "tests/_fixtures/differential/jsx/child-values-6890-rspack-contract.json",
-  "c520d4c523dddd9da589f13fcf66065e678a915ef1bdb89c6b6a95e691407607",
+  "bdb92f8e576e4febe78a3534b0c88dde34ceafdbc70ef077fe3f0719567f8d38",
 );
 const body = (snapshot: string) => {
   assert(snapshot.startsWith("---\n"));

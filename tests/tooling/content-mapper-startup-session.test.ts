@@ -3,7 +3,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { startupSession } from "../../tools/benchmarks/scripts/content-mapper-startup-session.ts";
+import { startupSession } from "../../.x/benchmarks/scripts/content-mapper-startup-session.ts";
 import { toolingProgram } from "./support/program-path.ts";
 
 for (const reply of [false, true]) {

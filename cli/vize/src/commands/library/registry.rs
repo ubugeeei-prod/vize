@@ -1,13 +1,13 @@
 //! Published source registry (`registry/registry.json`) model and queries.
 //!
-//! The shape is documented by `npm/cli/schemas/vize-lib-registry.schema.json`
-//! and produced by `npm/ui/scripts/source-registry-bundle`.
+//! The shape is documented by `cli/npm/vize/schemas/vize-lib-registry.schema.json`
+//! and produced by `ui/ui/scripts/source-registry-bundle`.
 
 use std::fs;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 use super::error::{LibError, LibResult};
 use super::fs_ops::{content_hash, join_relative, sha256_hex};

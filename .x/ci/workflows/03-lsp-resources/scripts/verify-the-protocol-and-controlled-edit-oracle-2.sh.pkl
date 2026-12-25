@@ -4,7 +4,7 @@ interpreter = "bash"
 
 commands {
   #"""
-  vp exec node tools/support/compat/davinci/lsp-resources.ts \
+  vp exec node .x/support/compat/next/lsp-resources.ts \
     --server target/x86_64-unknown-linux-gnu/release/vize \
     --build "release: fat LTO, one codegen unit" \
     --files 2 \

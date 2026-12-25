@@ -1,6 +1,6 @@
 use std::ops::Range;
 
-use vize_atelier_sfc::SfcDescriptor;
+use vize_compiler_sfc::SfcDescriptor;
 
 use super::super::vue_codegen::generic_attribute::GenericCopies;
 use super::directives::{

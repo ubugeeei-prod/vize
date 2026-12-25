@@ -3,7 +3,7 @@
 
 use oxc_allocator::HashSet;
 use vize_carton::{Allocator, Vec};
-use vize_l3::{
+use vize_ir_l3::{
     op::{OpId, OpKind},
     operand::{Operand, OperandRole as Role, ValueKind},
 };
@@ -188,7 +188,7 @@ pub(super) fn binding<'a>(
             if dynamic_name.is_none()
                 && value.value.kind == ValueKind::Opaque
                 && value.value.qualifier
-                    == vize_l2::expr::OpaqueReason::ParseRejected.mnemonic()
+                    == vize_ir_l2::expr::OpaqueReason::ParseRejected.mnemonic()
                 && super::ident::reserved_keyword(value.value.text) =>
         {
             Expr::plain(value.value.text)

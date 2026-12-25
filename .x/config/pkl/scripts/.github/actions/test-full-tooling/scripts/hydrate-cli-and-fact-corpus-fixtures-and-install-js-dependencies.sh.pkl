@@ -3,5 +3,5 @@ amends "../../../../../../../ci/lib/ShellScript.pkl"
 interpreter = "bash"
 
 commands {
-  "node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 4 --fixtures ant-design-vue,create-vue,layoutit-grid,vue-select,vue-router && vp install --frozen-lockfile --prefer-offline && node tools/support/compat/github/prepare-vue-benchmarks.ts"
+  "node .x/support/compat/fixtures/fixture-fetch.ts fetch --jobs 4 --fixtures ant-design-vue,create-vue,layoutit-grid,vue-select,vue-router && vp install --frozen-lockfile --prefer-offline && node .x/support/compat/github/prepare-vue-benchmarks.ts"
 }

@@ -3,7 +3,7 @@
 //! Recommend using CSS logical properties for better internationalization.
 
 use lightningcss::stylesheet::StyleSheet as LightningStyleSheet;
-use vize_l1::css::{StyleNodeKind, StyleSheet};
+use vize_ir_l1::css::{StyleNodeKind, StyleSheet};
 
 use crate::diagnostic::Severity;
 
@@ -146,7 +146,7 @@ mod tests {
 
     #[test]
     fn test_warns_escaped_and_nested_physical_properties() {
-        use vize_l1::css::lang::StyleLanguage;
+        use vize_ir_l1::css::lang::StyleLanguage;
 
         let linter = create_linter();
         let scss = ".a { m\\61 rgin-left: 1px; border: { left-width: 2px; } }";
@@ -161,7 +161,7 @@ mod tests {
 
     #[test]
     fn test_matches_only_the_effective_nested_property_name() {
-        use vize_l1::css::lang::StyleLanguage;
+        use vize_ir_l1::css::lang::StyleLanguage;
 
         let linter = create_linter();
         let scss = ".a { border: { left: { width: 1px; } } #{$side}: { left: 2px; } }";

@@ -1,6 +1,6 @@
 use super::selected;
 use crate::markup::{ArgSyntax, AttributeOperandError, ConditionKind};
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 #[test]
 fn recognized_unsupported_binding_shapes_refuse_without_preparing_the_original_value() {

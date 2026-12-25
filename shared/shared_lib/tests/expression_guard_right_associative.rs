@@ -1,11 +1,11 @@
 //! Right-associative operators recurse in the parser without any bracket, so
 //! one expression may chain only a bounded number of them.
 
-use vize_l0::expression_guard::expression_is_safe_to_parse;
+use vize_shared_lib::expression_guard::expression_is_safe_to_parse;
 
 const ACCEPTED: usize = 256;
 
-fn chain(link: &str, links: usize, tail: &str) -> vize_l0::String {
+fn chain(link: &str, links: usize, tail: &str) -> vize_shared_lib::String {
     let mut source = link.repeat(links);
     source.push_str(tail);
     source.into()

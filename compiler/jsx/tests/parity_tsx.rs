@@ -5,11 +5,11 @@
 mod common;
 
 use common::{snapshot_cases, vapor_code, vdom_code};
-use vize_atelier_jsx::{
+use vize_compiler_jsx::{
     JsxLang, JsxOutputMode, VaporCompileOptions, VdomCompileOptions, compile_to_vapor,
     compile_to_vdom, lower_source,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn tsx_vdom_codegen_matrix() {

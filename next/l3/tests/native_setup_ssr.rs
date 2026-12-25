@@ -1,13 +1,13 @@
-use vize_l0::{
+use vize_ir_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
+use vize_ir_l1_to_l2::native_file::lower_selected_setup_sfc_native;
+use vize_ir_l2::{file::DeclarationKind, resolution::Usage};
+use vize_ir_l3::decision::ssr::{
+    SsrPart, SsrSetupReadKind, SsrUnsupported, build_selected_setup_ssr_decisions,
+};
+use vize_shared_lib::{
     Allocator,
     config::{VueDialect, VueVersion},
     cstr,
-};
-use vize_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
-use vize_l1_to_l2::native_file::lower_selected_setup_sfc_native;
-use vize_l2::{file::DeclarationKind, resolution::Usage};
-use vize_l3::decision::ssr::{
-    SsrPart, SsrSetupReadKind, SsrUnsupported, build_selected_setup_ssr_decisions,
 };
 
 fn descriptor() -> DescriptorOptions {

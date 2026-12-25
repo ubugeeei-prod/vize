@@ -11,8 +11,8 @@ macro_rules! native_cli_entry {
 
         #[cfg(feature = "profiling")]
         #[global_allocator]
-        static GLOBAL_ALLOCATOR: vize_l0::profiler::ProfilingAllocator<mimalloc::MiMalloc> =
-            vize_l0::profiler::ProfilingAllocator::from_allocator(mimalloc::MiMalloc);
+        static GLOBAL_ALLOCATOR: vize_shared_lib::profiler::ProfilingAllocator<mimalloc::MiMalloc> =
+            vize_shared_lib::profiler::ProfilingAllocator::from_allocator(mimalloc::MiMalloc);
 
         // Linked through `libmimalloc-sys`, whose bindings only declare it behind a
         // feature that would add a dependency.

@@ -3,12 +3,12 @@ import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { test } from "node:test";
 
-import { UPSTREAM } from "../../tools/benchmarks/scripts/vue-benchmarks-replay-core.ts";
+import { UPSTREAM } from "../../.x/benchmarks/scripts/vue-benchmarks-replay-core.ts";
 import {
   createCompatibilityContext,
   readCompatibilityLedger,
   validateCompatibilityLedger,
-} from "../../tools/support/compat/fixtures/fixture-compatibility-ledger.ts";
+} from "../../.x/support/compat/fixtures/fixture-compatibility-ledger.ts";
 import manifest from "../_fixtures/vue-benchmarks-upstream.json" with { type: "json" };
 
 const fixture = "tests/_fixtures/_git/vue-benchmarks";

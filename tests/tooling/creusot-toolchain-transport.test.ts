@@ -15,7 +15,7 @@ import { join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
-import { captureCommand } from "../../tools/ci/commands/creusot-metadata-capture.ts";
+import { captureCommand } from "../../.x/ci/commands/creusot-metadata-capture.ts";
 import {
   ARCHIVE_NAME,
   exportTransport,
@@ -23,7 +23,7 @@ import {
   parseTransport,
   type BinaryCommand,
   type Transport,
-} from "../../tools/ci/commands/creusot-toolchain-transport.ts";
+} from "../../.x/ci/commands/creusot-toolchain-transport.ts";
 
 const temp = realpathSync(mkdtempSync(join(tmpdir(), "vize-creusot-transport-")));
 after(() => rmSync(temp, { recursive: true, force: true }));

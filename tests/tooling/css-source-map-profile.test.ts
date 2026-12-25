@@ -3,11 +3,11 @@ import { test } from "node:test";
 import {
   validateCargoDelta,
   validateIdentity,
-} from "../../tools/benchmarks/scripts/css-source-map-profile.mjs";
+} from "../../.x/benchmarks/scripts/css-source-map-profile.mjs";
 
 await test("CSS source campaign permits only its actual existing-package additive lock change", () => {
   const base =
-    'name = "vize_atelier_sfc"\nversion = "0.474.0"\ndependencies = [\n "vize_oxc_parser",\n]\n';
+    'name = "vize_compiler_sfc"\nversion = "0.474.0"\ndependencies = [\n "vize_oxc_parser",\n]\n';
   const head = base.replace(
     ' "vize_oxc_parser",\n',
     ' "vize_oxc_parser",\n "vize_parcel_sourcemap",\n',

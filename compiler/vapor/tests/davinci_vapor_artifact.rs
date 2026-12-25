@@ -6,11 +6,11 @@ use vize_atelier_core::{
     options::{BindingMetadata, BindingType},
     walk_probe::WalkCounts,
 };
-use vize_atelier_vapor::{
+use vize_carton::Allocator;
+use vize_compiler_vapor::{
     VaporCompilerExperimentalOptions, VaporCompilerOptions, compile_vapor,
     compile_vapor_with_diagnostics, compile_vapor_with_sfc_context,
 };
-use vize_carton::Allocator;
 
 #[test]
 fn accepted_artifacts_bypass_legacy_walks_and_unsupported_inputs_keep_them() {

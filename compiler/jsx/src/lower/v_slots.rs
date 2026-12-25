@@ -50,7 +50,7 @@
 //! When the slots object *does* name `default` and the element also has
 //! children, the shared transform reports "Extraneous children found when
 //! component already has an explicit default slot."
-//! (`vize_relief::errors`). Babel instead emits the `default` key twice and lets
+//! (`vize_ast::errors`). Babel instead emits the `default` key twice and lets
 //! JavaScript keep the later one, silently discarding the children — precisely
 //! the failure shape this fix exists to remove — so Vize names the ambiguity
 //! rather than picking a winner.
@@ -81,7 +81,7 @@ use oxc_ast::ast::{
     ObjectExpression,
 };
 use oxc_span::{GetSpan, Span};
-use vize_relief::{DirectiveNode, ElementNode, ExpressionNode, PropNode};
+use vize_ast::{DirectiveNode, ElementNode, ExpressionNode, PropNode};
 
 use super::Lowerer;
 use super::expr::container_expr_span;

@@ -78,14 +78,14 @@ fn arbitrary_native_blocks_and_raw_compatibility_construction_cannot_mint_select
         rendered(&arbitrary.carrier().tree),
         rendered(&owner.component().carrier().tree)
     );
-    let compat = vize_l1::markup::parse(&arena, block.source());
+    let compat = vize_ir_l1::markup::parse(&arena, block.source());
     assert_eq!(
         cstr!("{:?}", owner.component().carrier().tree.children),
         cstr!("{:?}", compat.0.children)
     );
     let raw = OpenTag {
         lt_name: Token::present("", "<div"),
-        attrs: vize_l0::Vec::new_in(&&arena),
+        attrs: vize_shared_lib::Vec::new_in(&&arena),
         slash: None,
         gt: Token::present("", ">"),
     };

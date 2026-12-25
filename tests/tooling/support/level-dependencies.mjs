@@ -3,7 +3,7 @@ import {
   assertDependencyReport,
   initialEntries,
   inspectLevelDependencies,
-} from "../../../tools/support/compat/davinci/level-dependencies.ts";
+} from "../../../.x/support/compat/next/level-dependencies.ts";
 
 const revision = "f59e69c38ecbead394ba30f0fdacb5f9c1b9fd04";
 export function fixture() {
@@ -11,23 +11,23 @@ export function fixture() {
     "vize_carton",
     "vize_impeto",
     "vize_davinci",
-    "vize_l1",
-    "vize_l2",
-    "vize_l1_to_l2",
-    "vize_l2_to_l3",
-    "vize_armature",
-    "vize_relief",
-    "vize_croquis",
-    "vize_croquis_cf",
+    "vize_ir_l1",
+    "vize_ir_l2",
+    "vize_ir_l1_to_l2",
+    "vize_ir_l2_to_l3",
+    "vize_parser",
+    "vize_ast",
+    "vize_semantic",
+    "vize_semantic_project",
     "vize_atelier_core",
-    "vize_atelier_jsx",
-    "vize_atelier_sfc",
-    "vize_canon",
-    "vize_glyph",
+    "vize_compiler_jsx",
+    "vize_compiler_sfc",
+    "vize_typechecker",
+    "vize_formatter",
     "vize_incremental",
-    "vize_maestro",
-    "vize_musea",
-    "vize_patina",
+    "vize_language_server",
+    "vize_gallery",
+    "vize_linter",
     "helper",
   ];
   const packageFor = (name) => ({
@@ -60,16 +60,16 @@ export function fixture() {
       ...options,
     });
   };
-  add("vize_l1", "vize_carton", { rename: "vize_l0" });
-  add("vize_l1", "vize_armature");
-  add("vize_l1", "vize_relief");
-  add("vize_armature", "vize_relief");
-  add("vize_l2", "vize_davinci");
-  add("vize_impeto", "vize_carton", { rename: "vize_l0" });
-  add("vize_l1_to_l2", "vize_l1");
-  add("vize_l1_to_l2", "vize_relief");
-  add("vize_l2_to_l3", "vize_l2");
-  add("vize_l2_to_l3", "vize_impeto", { rename: "vize_l3" });
+  add("vize_ir_l1", "vize_carton", { rename: "vize_shared_lib" });
+  add("vize_ir_l1", "vize_parser");
+  add("vize_ir_l1", "vize_ast");
+  add("vize_parser", "vize_ast");
+  add("vize_ir_l2", "vize_davinci");
+  add("vize_impeto", "vize_carton", { rename: "vize_shared_lib" });
+  add("vize_ir_l1_to_l2", "vize_ir_l1");
+  add("vize_ir_l1_to_l2", "vize_ast");
+  add("vize_ir_l2_to_l3", "vize_ir_l2");
+  add("vize_ir_l2_to_l3", "vize_impeto", { rename: "vize_ir_l3" });
   const policy = {
     schema: "vize.level-dependency-allowlist",
     version: 1,

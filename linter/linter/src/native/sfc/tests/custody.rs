@@ -1,14 +1,14 @@
 use super::super::*;
 use super::support::*;
 use crate::{HelpLevel, Severity};
-use vize_l0::Allocator;
-use vize_l2::{
+use vize_ir_l2::{
     file::vue::ExposureIssueKind,
     lang::js::{
         CallEvent, DeclaredEvent, L2IrObserver, L2IrProducer, ProgramInput, ProgramScope,
         SetupIssue, SetupIssueKind, StatementEvent, VueSetup,
     },
 };
+use vize_shared_lib::Allocator;
 
 #[test]
 fn same_buffer_foreign_sealed_setup_cannot_report_and_pending_result_stays_empty() {
@@ -88,7 +88,7 @@ fn selected_child_custody_refuses_another_original_component_even_in_same_source
 struct Interrupt;
 impl<'a> L2IrObserver<'a> for Interrupt {
     type Checkpoint = ();
-    fn unit(&mut self, _: &vize_l2::file::ScriptUnit) {}
+    fn unit(&mut self, _: &vize_ir_l2::file::ScriptUnit) {}
     fn statement(&mut self, _: StatementEvent<'_, 'a>) {}
     fn declared(&mut self, _: DeclaredEvent<'_, 'a>) {
         panic!("authentic interruption");
@@ -97,7 +97,7 @@ impl<'a> L2IrObserver<'a> for Interrupt {
     fn call(
         &mut self,
         _: CallEvent<'_, 'a>,
-    ) -> Result<(), vize_l2::resolution::ResolutionErrorKind> {
+    ) -> Result<(), vize_ir_l2::resolution::ResolutionErrorKind> {
         Ok(())
     }
     fn rollback(&mut self, _: ()) {}
@@ -131,7 +131,7 @@ fn actual_declaration_interruption_cannot_become_a_whole_primitive_setup_receipt
         [(
             0,
             script_span(SOURCE),
-            vize_l2::file::L2IrIssueKind::InterruptedProgram
+            vize_ir_l2::file::L2IrIssueKind::InterruptedProgram
         )]
     );
     assert_eq!(file.issues(), []);

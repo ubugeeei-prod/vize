@@ -13,9 +13,9 @@
 
 **Steps:**
 
-- [x] `crates/vize_croquis_cf/src/providers.rs` (the `Provider` trait: `const INPUTS`, `const OUTPUTS: Demand`, single-writer check in the registry) and `providers/vue_router.rs`
+- [x] `semantic/project/src/providers.rs` (the `Provider` trait: `const INPUTS`, `const OUTPUTS: Demand`, single-writer check in the registry) and `providers/vue_router.rs`
 - [x] Diagnostics for an unknown route name and missing or extra params; tier `sound` within the declared domain (static route records, literal names)
-- [x] Maestro's `crates/vize_maestro/src/ide/ecosystem/router.rs` (687 lines) completions read the provider groups
+- [x] Maestro's `language_tools/server/src/ide/ecosystem/router.rs` (687 lines) completions read the provider groups
 
 **Acceptance:** exact diagnostic snapshots over new fixtures `tests/_fixtures/davinci-routes/` (TS-9); a second writer to `RouteTree` is rejected by the registry with its exact error; TS-35; Maestro router completion tests exact; the open-questions entry becomes a stub pointing at the record.
 
@@ -23,7 +23,7 @@
 
 **Non-goals:** Nuxt (P4-10b); i18n catalog providers; external providers (the JS fact-provider hook family, P6-7).
 
-**Landed 2026-09-22:** `vize_croquis_cf::providers` with the const single-writer registry, the `VueRouterProvider` (`route-tree`, `route-params`), witness-carrying route typing in `vize lint --cross-file` and provider-backed Maestro route-name completions — see the [P4-10a record](./phase-4-records/p4-10a.md).
+**Landed 2026-09-22:** `vize_semantic_project::providers` with the const single-writer registry, the `VueRouterProvider` (`route-tree`, `route-params`), witness-carrying route typing in `vize lint --cross-file` and provider-backed Maestro route-name completions — see the [P4-10a record](./phase-4-records/p4-10a.md).
 
 ## P4-10b — Nuxt provider and projected route types
 
@@ -31,11 +31,11 @@
 
 **Lane:** H
 
-**Deliverable:** `NuxtProvider` — the `pages/` filesystem route tree plus `definePageMeta` shape and reachability — generalizing the route and page parts of `crates/vize/src/commands/check/nuxt/` (4,916 lines with tests), and typed route params flowing into the P4-5b projection.
+**Deliverable:** `NuxtProvider` — the `pages/` filesystem route tree plus `definePageMeta` shape and reachability — generalizing the route and page parts of `cli/vize/src/commands/check/nuxt/` (4,916 lines with tests), and typed route params flowing into the P4-5b projection.
 
 **Steps:**
 
-- [ ] `crates/vize_croquis_cf/src/providers/nuxt.rs`; `check/nuxt` reads provider groups instead of rescanning
+- [ ] `semantic/project/src/providers/nuxt.rs`; `check/nuxt` reads provider groups instead of rescanning
 - [ ] Dead-route and invalid-`definePageMeta` diagnostics; projection emits route-param types for `useRoute()`/`navigateTo`
 
 **Acceptance:** TS-40 fixtures gain route-param records, compared exactly; Nuxt check fixtures unchanged (TS-9); dead-route fixtures exact; TS-35.
@@ -50,12 +50,12 @@
 
 **Lane:** I
 
-**Deliverable:** a spec-derived HTML content-model table committed as generated data — categories (flow, phrasing, interactive, …), permitted content, void elements, implied end tags, table anatomy — produced from a pinned WHATWG snapshot by `rust-script tools/commands/davinci/html-content-model.rs --write` with a `--check` staleness mode, read by `vue/permitted-contents` and the nesting checks in `rules/html/`; tier `exact` (charter #36's provably total checker target).
+**Deliverable:** a spec-derived HTML content-model table committed as generated data — categories (flow, phrasing, interactive, …), permitted content, void elements, implied end tags, table anatomy — produced from a pinned WHATWG snapshot by `rust-script .x/commands/next/html-content-model.rs --write` with a `--check` staleness mode, read by `vue/permitted-contents` and the nesting checks in `rules/html/`; tier `exact` (charter #36's provably total checker target).
 
 **Steps:**
 
-- [x] `crates/vize_patina/src/html_content_model/` (table + total checker); the generator and its `--check` wired into `tests/tooling/davinci-matrices.test.ts` (TS-12)
-- [x] Seeded-defect classes for nesting violations added to `tools/commands/davinci/seed-defects.rs`
+- [x] `linter/linter/src/html_content_model/` (table + total checker); the generator and its `--check` wired into `tests/tooling/davinci-matrices.test.ts` (TS-12)
+- [x] Seeded-defect classes for nesting violations added to `.x/commands/next/seed-defects.rs`
 
 **Acceptance:** `--check` proven to fail on an injected table edit; TS-37 nesting classes at 100% recall, count-exact by identity; TS-38 zero untriaged candidates for the upgraded rules on the corpus shard; TS-9 changes listed line by line in the PR.
 
@@ -75,7 +75,7 @@
 
 **Steps:**
 
-- [x] `crates/vize_patina/src/html_content_model/composed.rs` over P4-3b's render-tree identities
+- [x] `linter/linter/src/html_content_model/composed.rs` over P4-3b's render-tree identities
 - [x] A seeded cross-component defect class; fixtures for aliased imports, same-basename components, `v-if` multi-root, fragment roots, slot pass-through
 
 **Acceptance:** TS-37 cross-component class at 100% recall; TS-36 every witness verifies; TS-38 zero untriaged on the corpus; fixture snapshots exact (TS-9).
@@ -92,7 +92,7 @@
 
 **Lane:** J
 
-**Deliverable:** `docs/davinci/plan/style-spec.md`, written from charter #41's blank-slate discussion: every decision a numbered rule with a fixture pair `crates/vize_glyph/tests/style_spec/<rule-id>/{input,output}.vue` (the TS-41 set).
+**Deliverable:** `docs/next/plan/style-spec.md`, written from charter #41's blank-slate discussion: every decision a numbered rule with a fixture pair `formatter/formatter/tests/style_spec/<rule-id>/{input,output}.vue` (the TS-41 set).
 
 **Steps:**
 
@@ -113,14 +113,14 @@
 
 **Lane:** J
 
-**Deliverable:** Glyph's template formatting reimplemented over `vize_l1` trees, deleting the byte scanner `crates/vize_glyph/src/template/formatter.rs` (597 lines) and its `formatter/` submodules; SFC blocks through the `vize_croquis` splitter; script formatting through `oxc_formatter` unchanged.
+**Deliverable:** Glyph's template formatting reimplemented over `vize_ir_l1` trees, deleting the byte scanner `formatter/formatter/src/template/formatter.rs` (597 lines) and its `formatter/` submodules; SFC blocks through the `vize_semantic` splitter; script formatting through `oxc_formatter` unchanged.
 
 **Steps:**
 
-- [ ] Rewrite `crates/vize_glyph/src/template*` on L1; `cargo test -p vize_glyph --test style_spec` runs the TS-41 pairs
+- [ ] Rewrite `formatter/formatter/src/template*` on L1; `cargo test -p vize_formatter --test style_spec` runs the TS-41 pairs
 - [ ] Attach the churn-vs-old report to the PR (reported, not gated)
 
-**Acceptance:** TS-5 — idempotence, parse-preservation, lint-agreement and pug — with an empty waiver ledger; TS-41 exact; `grep -rn "memchr" crates/vize_glyph/src/template` empty; `davinci-glyph-stage-alias.test.ts` extended for the L1 edge.
+**Acceptance:** TS-5 — idempotence, parse-preservation, lint-agreement and pug — with an empty waiver ledger; TS-41 exact; `grep -rn "memchr" formatter/formatter/src/template` empty; `davinci-glyph-stage-alias.test.ts` extended for the L1 edge.
 
 **Deps:** P4-12a.
 
@@ -132,7 +132,7 @@
 
 **Lane:** K
 
-**Deliverable:** charter #12 made real: a pug parser producing the lossless L1 surface with `Unexpected`/`Missing` holes (`davinci/vize_l1/src/markup/pug/`), an L1→L2 lowering (`davinci/vize_l1_to_l2/src/lower/pug*`) so compile, lint, format and type-check share the lanes, and pug formatting in Glyph.
+**Deliverable:** charter #12 made real: a pug parser producing the lossless L1 surface with `Unexpected`/`Missing` holes (`next/l1/src/markup/pug/`), an L1→L2 lowering (`next/l1_to_l2/src/lower/pug*`) so compile, lint, format and type-check share the lanes, and pug formatting in Glyph.
 
 **Steps:**
 
@@ -158,7 +158,7 @@ _Slices 2026-09-22 (surface, lowering, compile lanes; corpus compile oracle; lin
 
 **Steps:**
 
-- [ ] Implement `vize_l1::script` against the pinned OXC parser `0.142.0` / `fc702c1fa9f0412d06ec6908b58cd395b826cf7f`: enable `oxc_parser::config::TokensParserConfig` through `Parser::with_config`; retain `Program.comments` (already collected by OXC), the entire source and every gap between tokens. Token collection is opt-in; source gaps and comments must always survive the wrapper.
+- [ ] Implement `vize_ir_l1::script` against the pinned OXC parser `0.142.0` / `fc702c1fa9f0412d06ec6908b58cd395b826cf7f`: enable `oxc_parser::config::TokensParserConfig` through `Parser::with_config`; retain `Program.comments` (already collected by OXC), the entire source and every gap between tokens. Token collection is opt-in; source gaps and comments must always survive the wrapper.
 - [ ] Make profile identity explicit in parsing and cache keys. Preserve the compiler's `preserve_parens: true` and the formatter's `parse_for_format` contract (`preserve_parens: false`, feature-dependent identifier hashing and JSX source-type handling); retain each profile's existing options and never pass a compiler-profile AST to `format_program`.
 - [ ] Represent unexpected source structurally, with original spans and bytes. On `ParserReturn.panicked`, retain the **whole input** as `Unexpected`, including unlexed suffixes; an empty OXC program is not an empty L1 tree. Add zero-width `Missing` nodes with expected kinds only from an actual typed recovery API or adapter at the parser recovery site; never infer kinds from diagnostic strings.
 - [ ] Route script/JSX compile, lint, format and autofix parse consumers through the appropriate L1 profile, coordinating Glyph call-site changes with lane J. Lower JSX to L2 from L1 instead of treating the current OXC → legacy `RootNode` → L2 projection as a lossless L1 implementation; preserve existing compatibility gates and functional L2 behavior.
@@ -179,13 +179,13 @@ _Slices 2026-09-22 (surface, lowering, compile lanes; corpus compile oracle; lin
 
 **Lane:** L
 
-**Deliverable:** `crates/vize_musea/src/parse.rs` and `parse/` (1,232 lines of `memchr` hand scanning) replaced by the `vize_croquis` SFC block splitter plus L1 template trees for the `<art>`/`<variant>` custom blocks, with `ArtDescriptor` unchanged.
+**Deliverable:** `gallery/gallery/src/parse.rs` and `parse/` (1,232 lines of `memchr` hand scanning) replaced by the `vize_semantic` SFC block splitter plus L1 template trees for the `<art>`/`<variant>` custom blocks, with `ArtDescriptor` unchanged.
 
 **Steps:**
 
-- [x] Re-implement `parse_art` over the splitter and `vize_l1`; delete the scanner
+- [x] Re-implement `parse_art` over the splitter and `vize_ir_l1`; delete the scanner
 
-**Acceptance:** `cargo test -p vize_musea` snapshots unchanged (TS-1); TS-11 art surface empty; `grep -rn "memchr" crates/vize_musea/src/parse*` empty; the six Musea rules' fixtures unchanged (TS-9).
+**Acceptance:** `cargo test -p vize_gallery` snapshots unchanged (TS-1); TS-11 art surface empty; `grep -rn "memchr" gallery/gallery/src/parse*` empty; the six Musea rules' fixtures unchanged (TS-9).
 
 **Deps:** none (phase-2 exit).
 
@@ -239,7 +239,7 @@ _Slices 2026-09-22 (surface, lowering, compile lanes; corpus compile oracle; lin
 
 **Lane:** M
 
-**Deliverable:** `vize explain <code>` (new `crates/vize/src/commands/explain.rs` + a `cli.rs` variant) generating pages from rule metadata — description, help, tier, declared domain, fixture examples — and witness-derived "why" notes in the renderer (`note: because …`, one line per `WitnessLink`).
+**Deliverable:** `vize explain <code>` (new `cli/vize/src/commands/explain.rs` + a `cli.rs` variant) generating pages from rule metadata — description, help, tier, declared domain, fixture examples — and witness-derived "why" notes in the renderer (`note: because …`, one line per `WitnessLink`).
 
 **Steps:**
 
@@ -257,7 +257,7 @@ _Slices 2026-09-22 (surface, lowering, compile lanes; corpus compile oracle; lin
 
 **Lane:** N
 
-**Deliverable:** `tools/commands/davinci/seed-defects.rs` extended so every rule with tier `exact` or `sound` has a generated defect class (manifest: file, span, expected rule id), asserted by identity.
+**Deliverable:** `.x/commands/next/seed-defects.rs` extended so every rule with tier `exact` or `sound` has a generated defect class (manifest: file, span, expected rule id), asserted by identity.
 
 **Steps:**
 
@@ -280,7 +280,7 @@ _Slices 2026-09-22 (surface, lowering, compile lanes; corpus compile oracle; lin
 
 **Steps:**
 
-- [ ] Weekly workflow running `node tools/commands/davinci/suppression-telemetry.ts` over the hydrated corpus; mapped-rule table extended for migrated rules
+- [ ] Weekly workflow running `node .x/commands/next/suppression-telemetry.ts` over the hydrated corpus; mapped-rule table extended for migrated rules
 
 **Acceptance:** TS-38 zero untriaged candidates with full-corpus scope proof; the workflow pinned by a tooling test.
 
@@ -294,11 +294,11 @@ _Slices 2026-09-22 (surface, lowering, compile lanes; corpus compile oracle; lin
 
 **Lane:** O
 
-**Deliverable:** the API-shape decision of [open questions](../open-questions.md#js-plugin-api-shape) — serialized visit batches vs proxies, worker vs sync napi, JS-side demand declaration — proven with one real custom rule over the L2 facade through `vize_vitrine`'s napi lane with batched node visits.
+**Deliverable:** the API-shape decision of [open questions](../open-questions.md#js-plugin-api-shape) — serialized visit batches vs proxies, worker vs sync napi, JS-side demand declaration — proven with one real custom rule over the L2 facade through `vize_ffi`'s napi lane with batched node visits.
 
 **Steps:**
 
-- [x] `crates/vize_vitrine/src/napi/plugin*` spike and one rule; measure batch vs proxy cost
+- [x] `ffi/ffi/src/napi/plugin*` spike and one rule; measure batch vs proxy cost
 - [x] Record the decision; the open-questions entry becomes a stub
 
 **Acceptance:** the spike rule's output byte-identical across two runs and its time attributed per plugin in lint output, in a node test; decision recorded; the spike code kept with tests or deleted, and the PR says which (GA is P6-7).

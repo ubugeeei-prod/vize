@@ -67,7 +67,7 @@ fn render(case: &cases::Case, locale: Locale, color: bool) -> String {
     let catalog = TranslatorCatalog(locale);
     let renderer = Renderer::new(&catalog).with_color(color);
     let file = SourceFile::new(case.path, case.source);
-    let mut out = vize_l0::String::new("");
+    let mut out = vize_shared_lib::String::new("");
     for (index, (code, diagnostic)) in (case.diagnostics)(locale).iter().enumerate() {
         if index > 0 {
             out.push('\n');

@@ -164,8 +164,9 @@ fn glyph_output_lints_clean_for_ordered_directives_and_static_slots() {
     ];
 
     for source in cases {
-        let formatted = vize_glyph::format_template(source, &vize_glyph::FormatOptions::default())
-            .expect("formatting must succeed");
+        let formatted =
+            vize_formatter::format_template(source, &vize_formatter::FormatOptions::default())
+                .expect("formatting must succeed");
         let result = create_linter().lint_template(&formatted, "test.vue");
         assert_eq!(result.warning_count, 0, "{formatted}");
     }

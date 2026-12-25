@@ -232,7 +232,7 @@ impl MaestroServer {
     ///     I: futures::io::AsyncRead + Unpin,
     ///     O: futures::io::AsyncWrite,
     /// {
-    ///     let (service, socket) = tower_lsp::LspService::new(vize_maestro::MaestroServer::new);
+    ///     let (service, socket) = tower_lsp::LspService::new(vize_language_server::MaestroServer::new);
     ///     let lease = service.inner().configuration_watch_transport_lease();
     ///     tower_lsp::Server::new(read, write, socket).serve(service).await;
     ///     drop(lease);

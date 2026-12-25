@@ -3,7 +3,7 @@
 use crate::corsa_bridge::DiagnosticPhase;
 use lsp_types::Diagnostic;
 use serde::Serialize;
-use vize_l0::{FxHashMap, String};
+use vize_shared_lib::{FxHashMap, String};
 
 #[derive(Debug, Clone)]
 pub(crate) struct PhasedDiagnostic {

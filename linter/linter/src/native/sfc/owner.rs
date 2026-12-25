@@ -1,10 +1,6 @@
 //! Normal local ownership; short semantic views never replace their origins.
 
-use vize_l0::{
-    Allocator, SourceRoot,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::{
         Vue,
         vue::{DescriptorOptions, L1Ir},
@@ -15,9 +11,13 @@ use vize_l1::{
     },
     markup::{SelectedTemplateComponent, SurfaceParseOptions},
 };
-use vize_l2::{
+use vize_ir_l2::{
     file::L2Ir,
     lang::js::{L2IrProducer, ProgramInput, ProgramScope, VueSetup},
+};
+use vize_shared_lib::{
+    Allocator, SourceRoot,
+    config::{VueDialect, VueVersion},
 };
 
 use super::{NativeSfcLintRefusal as Refusal, envelope};
@@ -27,24 +27,24 @@ use super::{NativeSfcLintRefusal as Refusal, envelope};
 /// parts, caller-selected span/profile or fabricated template File can join it.
 ///
 /// ```compile_fail
-/// use vize_patina::native::sfc::NativeSfcLintOwner;
+/// use vize_linter::native::sfc::NativeSfcLintOwner;
 /// let owner = NativeSfcLintOwner {};
 /// ```
 /// Custody cannot be duplicated or detached from the original source/arena:
 /// ```compile_fail
-/// use vize_patina::native::sfc::NativeSfcLintOwner;
+/// use vize_linter::native::sfc::NativeSfcLintOwner;
 /// fn cloneable<T: Clone>() {}
 /// cloneable::<NativeSfcLintOwner<'static>>();
 /// ```
 /// ```compile_fail
-/// use vize_patina::native::sfc::NativeSfcLintOwner;
+/// use vize_linter::native::sfc::NativeSfcLintOwner;
 /// fn escape_source<'a>(owner: &NativeSfcLintOwner<'a>) -> &'static str {
 ///     owner.source()
 /// }
 /// ```
 /// ```compile_fail
-/// use vize_l1::markup::SelectedTemplateComponent;
-/// use vize_patina::native::sfc::NativeSfcLintOwner;
+/// use vize_ir_l1::markup::SelectedTemplateComponent;
+/// use vize_linter::native::sfc::NativeSfcLintOwner;
 /// fn escape_arena<'a>(owner: &NativeSfcLintOwner<'a>)
 ///     -> &'static SelectedTemplateComponent<'static> {
 ///     owner.template()
@@ -195,11 +195,11 @@ impl<'a> NativeSfcLintOwner<'a> {
 /// raw VueSetup or standalone Program supplied by a caller.
 ///
 /// ```compile_fail
-/// use vize_patina::native::sfc::NativeSfcSetup;
+/// use vize_linter::native::sfc::NativeSfcSetup;
 /// let view = NativeSfcSetup {};
 /// ```
 /// ```compile_fail
-/// use vize_patina::native::sfc::NativeSfcLintOwner;
+/// use vize_linter::native::sfc::NativeSfcLintOwner;
 /// fn discard<'a>(owner: NativeSfcLintOwner<'a>) {
 ///     let setup = owner.setup().unwrap();
 ///     drop(owner);

@@ -1,7 +1,7 @@
 use crate::{HelpLevel, LintResult, Linter, Locale, RuleRegistry, Severity};
 use serde::Deserialize;
 use serde_json::{Value, json};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 pub const RULE: &str = "vue/no-deprecated-html-element-is";
 pub const PRODUCER: &str = "a0617450b2c233be169ab586effe88a4b2cf5264";

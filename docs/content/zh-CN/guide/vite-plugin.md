@@ -172,7 +172,7 @@ vize({ vueVersion: 2 });
 | HMR        | 是的               | 是的（仅样式优化）             |
 | 批次预编译 | 不                 | 是的（通过人造丝平行）         |
 | CSS 提取   | 每个组件           | 合并单文件                     |
-| 蒸汽模式   | 实验               | 一等舱（`vize_atelier_vapor`） |
+| 蒸汽模式   | 实验               | 一等舱（`vize_compiler_vapor`） |
 
 ## 高级功能
 
@@ -240,8 +240,8 @@ export default defineNuxtConfig({
 ## 注释
 
 - 该插件需要`@vizejs/native` Node.js NAPI绑定（作为依赖自动安装）
-- 蒸汽模式编译可通过`vize_atelier_vapor`（Vue 3.6+）获得
-- VDOM编译使用`vize_atelier_dom`
+- 蒸汽模式编译可通过`vize_compiler_vapor`（Vue 3.6+）获得
+- VDOM编译使用`vize_compiler_vdom`
 - 插件支持导入所有编译后的CSS模块`virtual:vize-styles`
 - `.jsx`/`.tsx` Vue 组件通过同一插件自动编译 — 详见 [JSX & TSX](./jsx.md) 指南
 - 关于实验性汇总/webpack / esbuild / Rspack支持，请参见[实验性捆绑器集成](./unplugin.md)

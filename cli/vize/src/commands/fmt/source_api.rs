@@ -7,8 +7,8 @@
 use super::{format_source::format_file_source, lint_policy, patterns};
 use crate::config::{self, LoadedFormatterSnapshot};
 use std::path::{Path, PathBuf};
-use vize_glyph::{Allocator, FormatOptions, FormatResult, ImportSortOptions, VueVersion};
-use vize_l0::{String, cstr};
+use vize_formatter::{Allocator, FormatOptions, FormatResult, ImportSortOptions, VueVersion};
+use vize_shared_lib::{String, cstr};
 
 /// Where the formatter settings for a source come from.
 #[derive(Debug, Clone, Copy)]
@@ -57,8 +57,8 @@ pub fn format_source(
             filename.display()
         )
     })?;
-    let sort_imports =
-        vize_glyph::resolve_sort_imports(snapshot.sort_imports.as_ref()).map_err(|error| {
+    let sort_imports = vize_formatter::resolve_sort_imports(snapshot.sort_imports.as_ref())
+        .map_err(|error| {
             cstr!(
                 "{}: Invalid formatter configuration: {error}",
                 filename.display()

@@ -6,9 +6,9 @@ use crate::file::{BindingRef, L2Ir, ScopeId, ScriptUnitId};
 use alloc::{boxed::Box, vec::Vec};
 use oxc_ast::ast::Program;
 use oxc_parser::AdmittedProgram;
-use vize_l0::{SourceBlock, Span};
-use vize_l1::container::vue::ScriptView;
-use vize_l1::embed::Lang;
+use vize_ir_l1::container::vue::ScriptView;
+use vize_ir_l1::embed::Lang;
+use vize_shared_lib::{SourceBlock, Span};
 
 /// A primitive keyword on the genuine original TypeScript annotation node.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -57,7 +57,7 @@ pub(super) fn record_annotation(
 /// An original annotation receipt borrowed from the same sealed File.
 /// Its span includes the original colon and is never supplied by a caller.
 /// ```compile_fail
-/// use vize_l2::lang::js::SetupAnnotation;
+/// use vize_ir_l2::lang::js::SetupAnnotation;
 /// fn forge() { let _ = SetupAnnotation { span: true }; }
 /// ```
 pub struct SetupAnnotation<'owner, 'arena> {
@@ -121,18 +121,18 @@ pub struct SetupIssue {
 ///
 /// A caller cannot supply an eligibility flag or construct the carrier:
 /// ```compile_fail
-/// use vize_l2::lang::js::VueSetup;
+/// use vize_ir_l2::lang::js::VueSetup;
 /// fn forge() { let _ = VueSetup { exposure: true }; }
 /// ```
 /// ```compile_fail
-/// use vize_l2::lang::js::VueSetup;
+/// use vize_ir_l2::lang::js::VueSetup;
 /// fn clone(view: VueSetup<'_, '_, '_, '_>) { let _ = view.clone(); }
 /// ```
 /// A live capability borrows the actual complete File:
 /// ```compile_fail
 /// use oxc_parser::AdmittedProgram;
-/// use vize_l1::container::vue::ScriptView;
-/// use vize_l2::{file::L2Ir, lang::js::VueSetup};
+/// use vize_ir_l1::container::vue::ScriptView;
+/// use vize_ir_l2::{file::L2Ir, lang::js::VueSetup};
 /// fn discard<'d, 'p, 'a>(l2ir: L2Ir<'a>, script: ScriptView<'d, 'a>,
 ///     program: AdmittedProgram<'p, 'a>) {
 ///     let setup = VueSetup::checked(&l2ir, script, program).unwrap();
@@ -142,8 +142,8 @@ pub struct SetupIssue {
 /// ```
 /// It also keeps the original parser observation borrowed:
 /// ```compile_fail
-/// use vize_l1::{container::vue::ScriptView, embed::syntax::EmbedSyntax};
-/// use vize_l2::{file::L2Ir, lang::js::VueSetup};
+/// use vize_ir_l1::{container::vue::ScriptView, embed::syntax::EmbedSyntax};
+/// use vize_ir_l2::{file::L2Ir, lang::js::VueSetup};
 /// fn discard<'d, 'a>(l2ir: &L2Ir<'a>, script: ScriptView<'d, 'a>,
 ///     syntax: EmbedSyntax<'a>) {
 ///     let setup = VueSetup::checked(l2ir, script, syntax.admitted_program().unwrap()).unwrap();

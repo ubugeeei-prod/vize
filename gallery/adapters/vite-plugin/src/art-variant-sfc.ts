@@ -24,7 +24,7 @@
 import path from "node:path";
 
 import { assertStaticExpression, loadNative } from "./native-loader.js";
-import type { SfcErrorDetail } from "../../shared/code-frame.ts";
+import type { SfcErrorDetail } from "../../../../builders/shared/code-frame.ts";
 import { VARIANT_BINDINGS_ATTRIBUTE } from "./art-variant-error.js";
 import { resolveArtComponent } from "./art-component.js";
 import {

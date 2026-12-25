@@ -4,7 +4,7 @@
 use crate::support::vite_config;
 use serde_json::{Value, json};
 use std::{error::Error, fs, path::Path, process::Command};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 type TestResult = Result<(), Box<dyn Error>>;
 const SOURCE: &[u8] =

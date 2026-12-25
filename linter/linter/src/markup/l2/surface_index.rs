@@ -16,8 +16,8 @@ use super::binding::is_v_pre;
 use super::surface::{
     child_start, element_at, element_with_v_pre_at, offset_in, siblings_with_pre,
 };
-use vize_l0::Allocator;
-use vize_l1::markup::{Element, SurfaceChild, SurfaceTree};
+use vize_ir_l1::markup::{Element, SurfaceChild, SurfaceTree};
+use vize_shared_lib::Allocator;
 
 impl<'a> L2Markup<'a> {
     /// Read `v-pre` scopes from `authored`, the tree as written.
@@ -165,8 +165,8 @@ pub(in crate::markup) fn find<'i, 'a>(
 mod tests {
     use super::super::surface::{element_at, element_with_v_pre_at, siblings_with_pre};
     use crate::markup::LintL2Template;
-    use vize_l0::Allocator;
-    use vize_l1::markup::{Element, SurfaceChild};
+    use vize_ir_l1::markup::{Element, SurfaceChild};
+    use vize_shared_lib::Allocator;
 
     fn element_ptr(element: Option<&Element<'_>>) -> Option<*const ()> {
         element.map(|element| std::ptr::from_ref(element).cast())

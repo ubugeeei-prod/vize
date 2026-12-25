@@ -134,7 +134,7 @@ async fn cycle(state: &ServerState, uri: &Url, source: &str, kind: &str, broken:
         .expect("initialized native fixture bridge");
     let offset = source.find("routeCount").expect("authored hover token") + 3;
     let hover_expected = json!({
-        "contents":{"kind":"markdown","value":vize_l0::cstr!("\x60\x60\x60typescript\nconst routeCount: {kind}\n\x60\x60\x60")},
+        "contents":{"kind":"markdown","value":vize_shared_lib::cstr!("\x60\x60\x60typescript\nconst routeCount: {kind}\n\x60\x60\x60")},
         "range":{"start":{"line":1,"character":14},"end":{"line":1,"character":24}}
     });
     let diagnostic_expected = if broken {

@@ -1,6 +1,6 @@
 //! The read counter turns the original exponential cycle into a bounded RED.
-use vize_l0::String;
-use vize_l1_to_l2::lower::pug::{PugIncludes, PugRendering, derive_template_source_including};
+use vize_ir_l1_to_l2::lower::pug::{PugIncludes, PugRendering, derive_template_source_including};
+use vize_shared_lib::String;
 
 struct Reader {
     reads: usize,
@@ -20,7 +20,10 @@ impl PugIncludes for Reader {
             .find(|(name, _)| *name == path)
             .map(|(_, content)| *content)
             .ok_or_else(|| String::from("missing fixture"))?;
-        Ok((vize_l0::cstr!("/root/{path}"), String::from(content)))
+        Ok((
+            vize_shared_lib::cstr!("/root/{path}"),
+            String::from(content),
+        ))
     }
 }
 

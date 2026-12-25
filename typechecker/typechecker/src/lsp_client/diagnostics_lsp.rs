@@ -11,7 +11,7 @@ use lsp_types::{
 };
 use serde_json::Value;
 use std::{path::Path, str::FromStr};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 mod readiness_workers;
 

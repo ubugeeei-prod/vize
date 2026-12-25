@@ -9,7 +9,7 @@ use vize_atelier_core::{
         CodegenExperimentalOptions, CodegenOptions, CustomElementMatcher, TemplateSyntaxMode,
     },
 };
-use vize_l0::{Allocator, String};
+use vize_shared_lib::{Allocator, String};
 
 mod capture_options;
 mod for_alias_spans;
@@ -39,7 +39,7 @@ use pipeline::DomCompilePipelineOptions;
 #[must_use]
 pub fn sfc_template_source_is_direct(
     source: &str,
-    directive_contracts: &vize_l0::config::DirectiveContracts,
+    directive_contracts: &vize_shared_lib::config::DirectiveContracts,
 ) -> bool {
     sfc::direct_template_source(source, directive_contracts)
 }

@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use tower_lsp::lsp_types::{
     DocumentChangeOperation, DocumentChanges, ResourceOp, Url, WorkspaceEdit,
 };
-use vize_l0::{FxHashMap, FxHashSet};
+use vize_shared_lib::{FxHashMap, FxHashSet};
 
 use super::CanonicalVirtualDocument;
 use crate::ide::IdeContext;
@@ -89,7 +89,7 @@ impl<'a> RenameScope<'a> {
                     true,
                     matches!(
                         source.mapping_kind,
-                        vize_canon::CorsaMaterializedMappingKind::Generated
+                        vize_typechecker::CorsaMaterializedMappingKind::Generated
                     ) && sfc_projection(&source.source_uri, &source.virtual_result),
                 )
             } else if let Some(source) = document
@@ -102,7 +102,7 @@ impl<'a> RenameScope<'a> {
                     true,
                     matches!(
                         source.mapping_kind,
-                        vize_canon::CorsaMaterializedMappingKind::Generated
+                        vize_typechecker::CorsaMaterializedMappingKind::Generated
                     ) && projection_node(&source.materialized_path)
                         && physical_sfc_path(&source.source_path)
                         && !source.mapping.is_empty(),

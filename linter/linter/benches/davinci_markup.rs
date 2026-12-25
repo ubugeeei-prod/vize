@@ -16,12 +16,12 @@
 
 use criterion::{Criterion, criterion_group};
 use davinci_harness::stage::bench_stage_with_metrics;
-use vize_l0::{Allocator, cstr};
-use vize_patina::ir::TemplateSyntax;
-use vize_patina::markup::{
+use vize_linter::ir::TemplateSyntax;
+use vize_linter::markup::{
     L2Markup, LintL2Template, MarkupContext, MarkupDocument, MarkupRules, RankedMarkupRule,
 };
-use vize_patina::{JsxLang, LintContext, Rule, RuleRegistry};
+use vize_linter::{JsxLang, LintContext, Rule, RuleRegistry};
+use vize_shared_lib::{Allocator, cstr};
 
 /// The registry's markup rules `keep` admits, at their ranks.
 fn markup_rules(
@@ -57,7 +57,7 @@ fn davinci_markup(criterion: &mut Criterion) {
     bench_stage_with_metrics(criterion, &id, "synthetic:jsx-one-root-gallery", |window| {
         let allocator = Allocator::new();
         let lowered =
-            vize_atelier_jsx::lower_source(&allocator, allocator.as_oxc(), ONE_ROOT, JsxLang::Jsx);
+            vize_compiler_jsx::lower_source(&allocator, allocator.as_oxc(), ONE_ROOT, JsxLang::Jsx);
         assert!(
             lowered
                 .diagnostics

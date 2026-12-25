@@ -12,8 +12,8 @@ use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
 use crate::diagnostic::{Fix, LintDiagnostic, Severity, TextEdit};
 use oxc_ast::ast::{ObjectExpression, ObjectProperty, ObjectPropertyKind, Program, PropertyKey};
 use oxc_span::GetSpan;
-use vize_croquis::script_parser::collect_options_object;
-use vize_l0::{CompactString, cstr};
+use vize_semantic::script_parser::collect_options_object;
+use vize_shared_lib::{CompactString, cstr};
 
 static META: ScriptRuleMeta = ScriptRuleMeta {
     name: "script/no-deprecated-destroyed-lifecycle",
@@ -181,7 +181,7 @@ mod tests {
     use crate::{Linter, builtin_script_rules};
     use oxc_allocator::Allocator;
     use oxc_parser::Parser;
-    use vize_l0::{String, ToCompactString};
+    use vize_shared_lib::{String, ToCompactString};
 
     fn lint(source: &str) -> ScriptLintResult {
         let mut linter = ScriptLinter::new();

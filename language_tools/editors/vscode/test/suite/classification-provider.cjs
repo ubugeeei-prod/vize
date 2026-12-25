@@ -1,6 +1,6 @@
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
-const probe = require("../../../../tests/typescript-plugin/classification-probe.cjs");
+const probe = require("../../../../../tests/typescript-plugin/classification-probe.cjs");
 const tokenTypes = [
   "class",
   "enum",

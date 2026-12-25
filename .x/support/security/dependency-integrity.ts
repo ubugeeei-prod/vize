@@ -10,7 +10,7 @@ type DeepMerge = (
   source: Record<PropertyKey, unknown>,
 ) => Record<PropertyKey, unknown>;
 
-export const deepMergePatchPath = "patches/deepmerge@4.3.1.patch";
+export const deepMergePatchPath = ".x/upstream/patches/deepmerge@4.3.1.patch";
 export const deepMergePatchHash =
   "f24df4b40d35b586a5fb81a5e778a8328ad0479e12d1828ea585dc2cce1965bd";
 export const serializerVersion = "7.1.4";

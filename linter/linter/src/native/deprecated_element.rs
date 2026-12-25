@@ -1,10 +1,10 @@
 //! One opt-in authored-tag Warning, using the original strict header admission.
 
-use vize_l0::{
+use vize_ir_l1::markup::{ElementView, TagAnalysisKind};
+use vize_shared_lib::{
     String,
     diag::{Advisory, Diagnostic, DiagnosticPart, MessageLookup, PartKind, Stage},
 };
-use vize_l1::markup::{ElementView, TagAnalysisKind};
 
 use crate::tag_policy::DEPRECATED_ELEMENTS;
 

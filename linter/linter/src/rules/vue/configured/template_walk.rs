@@ -3,7 +3,7 @@
 //! Depth starts at 1 for the children of `<template>`, because eslint-plugin-vue
 //! counts the template element itself as depth 0. Only elements increment depth.
 
-use vize_relief::{ElementNode, TemplateChildNode};
+use vize_ast::{ElementNode, TemplateChildNode};
 
 pub(super) fn walk(
     children: &[TemplateChildNode<'_>],

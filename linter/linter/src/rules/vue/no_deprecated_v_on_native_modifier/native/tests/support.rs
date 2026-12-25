@@ -1,6 +1,6 @@
 use crate::rules::vue::{NoDeprecatedVOnNativeModifier, NoDeprecatedVOnNumberModifiers};
 use crate::{HelpLevel, LintResult, Linter, Locale, RuleRegistry, Severity};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 pub const RULE: &str = "vue/no-deprecated-v-on-native-modifier";
 pub const NUMERIC: &str = "vue/no-deprecated-v-on-number-modifiers";
@@ -169,7 +169,7 @@ pub fn pair(case: &Case<'_>) -> Observation {
     legacy
 }
 
-pub fn span(source: &str, needle: &str) -> vize_l0::Span {
+pub fn span(source: &str, needle: &str) -> vize_shared_lib::Span {
     let start = source.find(needle).unwrap() as u32;
-    vize_l0::Span::new(start, start + needle.len() as u32)
+    vize_shared_lib::Span::new(start, start + needle.len() as u32)
 }

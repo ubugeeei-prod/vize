@@ -4,11 +4,11 @@ import { createHash } from "node:crypto";
 import {
   applyDiscriminatedJsxUnionIn,
   beforeDiscriminatedJsxUnionIn,
-} from "../../../tools/support/compat/content-mapper/discriminated-jsx-union-transition.ts";
+} from "../../../.x/support/compat/content-mapper/discriminated-jsx-union-transition.ts";
 import {
   applyStrictExtraKeysIn,
   beforeStrictExtraKeysIn,
-} from "../../../tools/support/compat/content-mapper/strict-extra-keys-transition.ts";
+} from "../../../.x/support/compat/content-mapper/strict-extra-keys-transition.ts";
 
 type Identity = { sha256: string; bytes: number };
 type Edit = { before: string; after: string };

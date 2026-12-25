@@ -8,9 +8,9 @@ use alloc::vec::Vec;
 use core::fmt;
 use core::str::SplitWhitespace;
 
-use vize_l0::dump::value::DumpValue;
-use vize_l0::dump::{Dump, Error as DumpError};
-use vize_l0::{Span, String, cstr};
+use vize_shared_lib::dump::value::DumpValue;
+use vize_shared_lib::dump::{Dump, Error as DumpError};
+use vize_shared_lib::{Span, String, cstr};
 
 use crate::op::{EdgeKind, EffectId, L3Ir, OpId, OpKind, RegionId};
 
@@ -300,8 +300,8 @@ fn parse_edge_kind(text: &str, line: usize) -> Result<EdgeKind, DumpError> {
 mod tests {
     use crate::dump::Page;
     use crate::op::Phase;
-    use vize_l0::dump::{Dump, Error as DumpError, Mode as DumpMode};
-    use vize_l0::{String, cstr};
+    use vize_shared_lib::dump::{Dump, Error as DumpError, Mode as DumpMode};
+    use vize_shared_lib::{String, cstr};
 
     #[test]
     fn phase_spellings_are_parseable() {

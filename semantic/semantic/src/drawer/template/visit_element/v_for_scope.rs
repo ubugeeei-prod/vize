@@ -3,8 +3,8 @@ use std::ops::Range;
 
 use crate::drawer::helpers::VForScopeAliases;
 use crate::scope::ParamNames;
+use vize_ast::ExpressionNode;
 use vize_carton::{CompactString, SmallVec};
-use vize_relief::ExpressionNode;
 
 pub(super) fn v_for_scope_bindings(aliases: &VForScopeAliases) -> ParamNames {
     let mut bindings = aliases.value_bindings.clone();

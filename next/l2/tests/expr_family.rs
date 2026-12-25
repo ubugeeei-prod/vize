@@ -2,8 +2,8 @@
 //! Vue 2 filters P2-9). Split from `op_family.rs` under the source
 //! budget when `vue.filter` joined the closed set.
 
-use vize_l0::{Allocator, Span, Vec};
-use vize_l2::expr::{ExprRef, ForeignExpr, JsExpr, OpaqueExpr, OpaqueReason, VueFilterExpr};
+use vize_ir_l2::expr::{ExprRef, ForeignExpr, JsExpr, OpaqueExpr, OpaqueReason, VueFilterExpr};
+use vize_shared_lib::{Allocator, Span, Vec};
 
 /// No `_` arm: a new `ExprRef` variant must break this match.
 fn expr_keyword(expr: &ExprRef<'_>) -> &'static str {
@@ -121,7 +121,7 @@ fn js_expression_admits_trailing_block_comment_trivia_only() {
 fn owned_ast_entry_keeps_typescript_admission_and_complete_source_refusals() {
     use oxc_ast::ast::Expression;
     use oxc_span::GetSpan;
-    use vize_l0::expression_guard::MAX_EXPRESSION_NESTING_DEPTH;
+    use vize_shared_lib::expression_guard::MAX_EXPRESSION_NESTING_DEPTH;
 
     let arena = Allocator::default();
     let source = "value as string /* retained trivia */";
@@ -139,7 +139,7 @@ fn owned_ast_entry_keeps_typescript_admission_and_complete_source_refusals() {
         );
     }
     let depth = MAX_EXPRESSION_NESTING_DEPTH + 1;
-    let mut source = vize_l0::String::with_capacity(depth * 2 + 5);
+    let mut source = vize_shared_lib::String::with_capacity(depth * 2 + 5);
     for _ in 0..depth {
         source.push('(');
     }

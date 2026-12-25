@@ -16,7 +16,7 @@ use std::{
     io::Write,
     path::{Path, PathBuf},
 };
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 const OUTPUT: &str = "VIZE_CONSTRUCTOR_VUE_PROOF_OUTPUT";
 const FILE: &str = "constructor-vue-return.json";

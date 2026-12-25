@@ -1,12 +1,12 @@
 //! The plugin host and health analyzer read the same original inline Vue template.
-use vize_croquis_cf::TemplateComplexity;
-use vize_l0::analysis::AnalysisManager;
-use vize_patina::plugin_batch::{
+use vize_linter::plugin_batch::{
     batch::{BuiltBatch, PluginSpec, build_batch},
     document::PluginDocument,
     error::HostError,
     facts::REGISTRY,
 };
+use vize_semantic_project::TemplateComplexity;
+use vize_shared_lib::analysis::AnalysisManager;
 
 /// A batch and its original document for mapping plugin replies.
 pub struct PluginTemplateBatch {
@@ -24,7 +24,7 @@ pub struct PluginTemplateProducts {
 /// the same source. Only inline HTML templates produce complexity observations.
 pub fn analyze(source: &str, filename: &str, spec: &PluginSpec<'_>) -> PluginTemplateProducts {
     let prepared = PluginDocument::with_template_pass(source, filename, |lowered| {
-        let facts = vize_l1_to_l2::pass::cfg::run(lowered);
+        let facts = vize_ir_l1_to_l2::pass::cfg::run(lowered);
         TemplateComplexity::from_facts(&facts, lowered.artifact.source)
     });
     match prepared {
@@ -45,14 +45,14 @@ pub fn analyze(source: &str, filename: &str, spec: &PluginSpec<'_>) -> PluginTem
 /// template lowering. The graph retains its normal effect and dependency data.
 #[cfg(feature = "plugin-project-facts")]
 pub fn register(
-    graph: &mut vize_croquis_cf::CrossFileAnalyzer,
+    graph: &mut vize_semantic_project::CrossFileAnalyzer,
     path: &std::path::Path,
     source: &str,
-    croquis: vize_croquis::Croquis,
-    effects: vize_croquis::EffectGraphSummary,
+    croquis: vize_semantic::Croquis,
+    effects: vize_semantic::EffectGraphSummary,
     spec: &PluginSpec<'_>,
 ) -> (
-    vize_croquis_cf::FileId,
+    vize_semantic_project::FileId,
     Option<Result<PluginTemplateBatch, HostError>>,
 ) {
     graph.add_file_with_template_pass(path, source, croquis, effects, |source| {

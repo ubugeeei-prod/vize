@@ -24,7 +24,7 @@ use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use oxc_ast::ast::Expression;
 use oxc_syntax::operator::LogicalOperator;
-use vize_relief::{DirectiveNode, ElementNode, ExpressionNode};
+use vize_ast::{DirectiveNode, ElementNode, ExpressionNode};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/valid-v-memo",

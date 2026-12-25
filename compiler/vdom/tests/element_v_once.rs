@@ -4,10 +4,10 @@
 //! initializers are `@vue/compiler-sfc` 3.5.44 `compileTemplate` bytes
 //! (function mode, `with (_ctx)` indent removed).
 
-use vize_atelier_dom::{
+use vize_compiler_vdom::{
     DomCompilerOptions, compile_template, compile_template_legacy_with_options,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 const CASES: &[(&str, &str)] = &[
     (

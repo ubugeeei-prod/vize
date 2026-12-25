@@ -7,7 +7,7 @@ The scoped nested selectors contain editing points for your application's visual
 This source package is experimental and unpublished:
 
 ```sh
-node tools/commands/lib/build.ts npm/lib/dialog
+node .x/commands/lib/build.ts ui/lib/dialog
 vize lib --registry /path/to/vize/npm/lib/dialog pull dialog --with-examples
 ```
 
@@ -33,5 +33,5 @@ so server rendering does not require a DOM. Native controls determine the first 
 Unmounting closes the top layer and releases its scoped backdrop listener.
 
 The optional example includes its Art and Musea `play`, including open, edit, native submit,
-and focus restoration. Run `pnpm --dir npm/lib/dialog check` and `pnpm --dir npm/lib/dialog test`
+and focus restoration. Run `pnpm --dir ui/lib/dialog check` and `pnpm --dir ui/lib/dialog test`
 for inference and native Chromium behavior, including keyboard and inert background checks.

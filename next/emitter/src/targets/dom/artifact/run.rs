@@ -5,12 +5,12 @@
 //! and the type declarations; nothing here is new behaviour.
 
 use alloc::vec::Vec as StdVec;
-use vize_l0::diag::{Severity, Stage};
-use vize_l2::op::Namespace;
+use vize_ir_l2::op::Namespace;
+use vize_shared_lib::diag::{Severity, Stage};
 
-use vize_l1_to_l2::lower::Lowered;
-use vize_l2::analysis::pass_facts::L2Analyses;
-use vize_l2::walk::PageWalk;
+use vize_ir_l1_to_l2::lower::Lowered;
+use vize_ir_l2::analysis::pass_facts::L2Analyses;
+use vize_ir_l2::walk::PageWalk;
 
 use super::buf::{Buf, DomLinks, DomRecorded, LinkedBuf};
 use super::fragment::emit_root;
@@ -20,7 +20,7 @@ use super::{
     component, directive, filter, fragment, helper_preference, prefix, static_cache,
 };
 use crate::write::NoLinks;
-use vize_l2::op::Region;
+use vize_ir_l2::op::Region;
 
 pub(super) struct DomEmitObservation {
     pub(super) emit: DomEmit,
@@ -111,7 +111,7 @@ pub(super) trait EmitBody: DomLinks {
     fn emit_root(cx: &mut EmitCx<'_, Self>, root: &Region<'_>) -> Result<(), EmitError>;
     fn component_resolves(cx: &mut EmitCx<'_, Self>, names: &[&str], root: Self::Root<'_>) -> bool;
     fn directive_resolves(cx: &mut EmitCx<'_, Self>, names: &[&str]) -> bool;
-    fn filter_resolves(cx: &mut EmitCx<'_, Self>, names: &[vize_l0::String]);
+    fn filter_resolves(cx: &mut EmitCx<'_, Self>, names: &[vize_shared_lib::String]);
     fn renumber(cx: &mut EmitCx<'_, Self>);
 }
 
@@ -133,7 +133,7 @@ impl EmitBody for NoLinks {
         directive::emit_resolves(cx, names)
     }
 
-    fn filter_resolves(cx: &mut EmitCx<'_, Self>, names: &[vize_l0::String]) {
+    fn filter_resolves(cx: &mut EmitCx<'_, Self>, names: &[vize_shared_lib::String]) {
         filter::emit_resolves(cx, names);
     }
 
@@ -168,7 +168,7 @@ impl EmitBody for DomRecorded {
     }
 
     #[inline]
-    fn filter_resolves(cx: &mut EmitCx<'_, Self>, names: &[vize_l0::String]) {
+    fn filter_resolves(cx: &mut EmitCx<'_, Self>, names: &[vize_shared_lib::String]) {
         filter::emit_resolves(cx, names);
     }
 
@@ -202,10 +202,10 @@ pub(super) fn emit_dom_observed_into<'f, P, L: EmitBody>(
         diagnostic.severity() == Severity::Error
             && !(options.prefix_identifiers
                 && diagnostic.stage == Stage::Semantic
-                && diagnostic.message.as_str() == vize_l1_to_l2::lower::SAME_KEY_MESSAGE
+                && diagnostic.message.as_str() == vize_ir_l1_to_l2::lower::SAME_KEY_MESSAGE
                 && diagnostic
                     .exemption()
-                    .is_some_and(|exemption| vize_l1_to_l2::exemptions::LOWERING.eq(exemption)))
+                    .is_some_and(|exemption| vize_ir_l1_to_l2::exemptions::LOWERING.eq(exemption)))
     }) {
         return Err(EmitError::Diagnostics);
     }

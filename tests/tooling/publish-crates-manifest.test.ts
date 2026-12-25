@@ -5,12 +5,12 @@ import path from "node:path";
 import { test } from "node:test";
 import { parse as parseToml } from "@iarna/toml";
 
-import { workspaceVersionFromContent } from "../../tools/support/release/publish_crates/config.ts";
-import { publishedCrates } from "../../tools/support/release/publish_crates/main.ts";
+import { workspaceVersionFromContent } from "../../.x/support/release/publish_crates/config.ts";
+import { publishedCrates } from "../../.x/support/release/publish_crates/main.ts";
 import {
   crateManifestPath,
   publishManifestWithoutDevDependencies,
-} from "../../tools/support/release/publish_crates/manifest.ts";
+} from "../../.x/support/release/publish_crates/manifest.ts";
 
 interface DependencyTables {
   dependencies?: Record<string, unknown>;
@@ -50,13 +50,13 @@ test("every staged release manifest retains the dependencies used by its public 
 
 test("the graph-query corpus enables IR views through its development dependency", () => {
   const manifest = parseToml(
-    fs.readFileSync(crateManifestPath("vize_l2_to_l3"), "utf8"),
+    fs.readFileSync(crateManifestPath("vize_ir_l2_to_l3"), "utf8"),
   ) as CrateManifest;
   assert.deepEqual(manifest.features?.["graph-queries"], [
-    "vize_l3/graph-queries",
-    "vize_l2/ir-views",
+    "vize_ir_l3/graph-queries",
+    "vize_ir_l2/ir-views",
   ]);
-  assert.deepEqual(manifest["dev-dependencies"]?.vize_l1_to_l2.features, ["ir-views"]);
+  assert.deepEqual(manifest["dev-dependencies"]?.vize_ir_l1_to_l2.features, ["ir-views"]);
 });
 
 // Ported from the MoonBit `publish_crates` white-box test.
@@ -86,16 +86,19 @@ test("crate manifests resolve vendor forks and packages by their name", () => {
   try {
     process.chdir(root);
     for (const [directory, name] of [
-      ["davinci/vize_l0", "vize_l0"],
-      ["crates/checker", "vize_canon"],
+      ["shared/shared_lib", "vize_shared_lib"],
+      ["next/checker", "vize_typechecker"],
     ]) {
       fs.mkdirSync(directory, { recursive: true });
       fs.writeFileSync(`${directory}/Cargo.toml`, `[package]\nname = "${name}"\n`);
     }
-    assert.equal(crateManifestPath("vize_oxc_parser"), "upstream/forks/oxc_parser/Cargo.toml");
-    assert.equal(crateManifestPath("vize_lightningcss"), "upstream/forks/lightningcss/Cargo.toml");
-    assert.equal(crateManifestPath("vize_l0"), "davinci/vize_l0/Cargo.toml");
-    assert.equal(crateManifestPath("vize_canon"), "crates/checker/Cargo.toml");
+    assert.equal(crateManifestPath("vize_oxc_parser"), ".x/upstream/forks/oxc_parser/Cargo.toml");
+    assert.equal(
+      crateManifestPath("vize_lightningcss"),
+      ".x/upstream/forks/lightningcss/Cargo.toml",
+    );
+    assert.equal(crateManifestPath("vize_shared_lib"), "shared/shared_lib/Cargo.toml");
+    assert.equal(crateManifestPath("vize_typechecker"), "next/checker/Cargo.toml");
     assert.throws(() => crateManifestPath("toString"), /no Rust package is named toString/);
   } finally {
     process.chdir(cwd);

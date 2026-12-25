@@ -4,7 +4,7 @@ import {
   loadResults,
   publishNativeChecking,
   validateCorpus,
-} from "../../tools/benchmarks/scripts/native-checker-showcase.ts";
+} from "../../.x/benchmarks/scripts/native-checker-showcase.ts";
 
 void test("every captured corpus preserves every checker setting and the matching projection", () => {
   const { measurement, corpora } = loadResults();

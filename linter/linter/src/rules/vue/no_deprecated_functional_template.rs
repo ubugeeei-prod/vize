@@ -50,9 +50,9 @@
 use crate::context::LintContext;
 use crate::diagnostic::{LintDiagnostic, Severity};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
-use vize_l0::dialect::VueDialect;
-use vize_l0::profile;
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_shared_lib::dialect::VueDialect;
+use vize_shared_lib::profile;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-deprecated-functional-template",

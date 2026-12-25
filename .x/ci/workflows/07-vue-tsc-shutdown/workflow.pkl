@@ -7,8 +7,8 @@ on {
       "tests/tooling/support/vue-tsc-oracle.ts"
       "tests/tooling/vue-tsc-oracle-shutdown.test.ts"
       "tests/_fixtures/tooling/vue-tsc-shutdown/**"
-      "tools/support/compat/github/vue-tsc-exit-probe.ts"
-      "tools/ci/workflows/07-vue-tsc-shutdown/**"
+      ".x/support/compat/github/vue-tsc-exit-probe.ts"
+      ".x/ci/workflows/07-vue-tsc-shutdown/**"
       ".github/workflows/07-vue-tsc-shutdown.yml"
     }
   }
@@ -49,7 +49,7 @@ jobs {
       ci.command("Update debugger package index", "sudo apt-get update -qq")
       ci.command("Install process debugger", "sudo apt-get install -y -qq gdb")
       ci.command("Check real helper proofs and runtime-version guards", "node --test tests/tooling/vue-tsc-oracle-shutdown.test.ts")
-      ci.command("Compare every captured packet and process exit", "node tools/support/compat/github/vue-tsc-exit-probe.ts")
+      ci.command("Compare every captured packet and process exit", "node .x/support/compat/github/vue-tsc-exit-probe.ts")
       new Dynamic {
         uses = ci.uploadArtifact
         `if` = "always()"

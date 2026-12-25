@@ -12,7 +12,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   TARGET_SEPARATOR,
   typecheckUnits,
-} from "../../tools/support/compat/fixtures/typecheck-targets.ts";
+} from "../../.x/support/compat/fixtures/typecheck-targets.ts";
 import { renderNativeAcceptanceMarkdown, summarizeNativeAcceptance } from "./acceptance-rates.mjs";
 import {
   assertSortedCases,

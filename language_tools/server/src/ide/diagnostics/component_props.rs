@@ -8,8 +8,8 @@
 use tower_lsp::lsp_types::{
     CodeDescription, Diagnostic, DiagnosticSeverity, NumberOrString, Position, Range, Url,
 };
-use vize_atelier_sfc::SfcDescriptor;
-use vize_croquis::{Drawer, DrawerOptions};
+use vize_compiler_sfc::SfcDescriptor;
+use vize_semantic::{Drawer, DrawerOptions};
 
 use super::{DiagnosticService, LineIndex, sources};
 use crate::ide::IdeContext;
@@ -55,8 +55,8 @@ impl DiagnosticService {
             return Vec::new();
         };
 
-        let allocator = vize_l0::Allocator::new();
-        let (root, _) = vize_armature::parse(&allocator, template_content);
+        let allocator = vize_shared_lib::Allocator::new();
+        let (root, _) = vize_parser::parse(&allocator, template_content);
         let mut drawer = Drawer::with_options(DrawerOptions {
             analyze_template_scopes: true,
             track_usage: true,
@@ -64,7 +64,7 @@ impl DiagnosticService {
         });
         drawer.draw_template(&root);
         let croquis = drawer.finish();
-        if vize_croquis::facts::component_usage_list(&croquis).is_empty() {
+        if vize_semantic::facts::component_usage_list(&croquis).is_empty() {
             return Vec::new();
         }
 
@@ -73,7 +73,7 @@ impl DiagnosticService {
         };
         let mut diagnostics = Vec::new();
 
-        for usage in vize_croquis::facts::component_usage_list(&croquis) {
+        for usage in vize_semantic::facts::component_usage_list(&croquis) {
             if usage.has_spread_attrs || usage.props.iter().any(|prop| prop.name_is_dynamic) {
                 continue;
             }

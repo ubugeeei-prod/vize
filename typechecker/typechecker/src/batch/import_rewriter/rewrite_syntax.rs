@@ -189,7 +189,7 @@ pub(super) fn parse_rewrite_syntax(
     );
     let result = vize_carton::micro_span!(
         "canon.import_rewriter.rewrite_parse",
-        vize_croquis::script_parser::parse_program_for_analysis(&allocator, source, source_type)
+        vize_semantic::script_parser::parse_program_for_analysis(&allocator, source, source_type)
     );
 
     if result.panicked {

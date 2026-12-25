@@ -1,4 +1,4 @@
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use super::{AssemblyError, ModuleParts, RenderFunctionName, ScriptPart, assemble};
 use crate::runtime::Runtime;
@@ -85,7 +85,7 @@ fn real_dom_and_vapor_tables_are_consumed_by_the_same_module_assembler() {
         parts.render = Some(render);
         parts.placement = RenderFunctionName::Render.placement();
         let emitted = assemble(parts).unwrap();
-        let import = vize_l0::cstr!("import {{ {helper} as _{helper} }} from \"vue\"\n");
+        let import = vize_shared_lib::cstr!("import {{ {helper} as _{helper} }} from \"vue\"\n");
         assert!(emitted.text.starts_with(import.as_str()));
         assert!(emitted.text.contains(body));
     }

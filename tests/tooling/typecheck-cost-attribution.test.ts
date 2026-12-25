@@ -7,7 +7,7 @@ import { test, type TestContext } from "node:test";
 import {
   attributeLane,
   pairLanes,
-} from "../../tools/benchmarks/scripts/typecheck-cost-attribution.ts";
+} from "../../.x/benchmarks/scripts/typecheck-cost-attribution.ts";
 import {
   enclosingDeclaration,
   helperDeclarations,
@@ -16,14 +16,14 @@ import {
   sectionStarts,
   siteFamily,
   sourceText,
-} from "../../tools/benchmarks/scripts/typecheck-cost-families.ts";
-import { renderAttribution } from "../../tools/benchmarks/scripts/typecheck-cost-report.ts";
+} from "../../.x/benchmarks/scripts/typecheck-cost-families.ts";
+import { renderAttribution } from "../../.x/benchmarks/scripts/typecheck-cost-report.ts";
 import {
   checkerFrames,
   tickStacks,
   varianceSpans,
-} from "../../tools/benchmarks/scripts/typecheck-cost-trace.ts";
-import { censusTypes } from "../../tools/benchmarks/scripts/typecheck-cost-types.ts";
+} from "../../.x/benchmarks/scripts/typecheck-cost-trace.ts";
+import { censusTypes } from "../../.x/benchmarks/scripts/typecheck-cost-types.ts";
 
 const GENERATED = [
   "// ========== Module Scope (imports) ==========",

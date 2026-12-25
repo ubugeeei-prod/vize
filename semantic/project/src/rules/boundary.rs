@@ -10,7 +10,7 @@ use crate::facts::ErrorBoundaryRule;
 use crate::graph::{DependencyEdge, DependencyGraph};
 use crate::registry::{FileId, ModuleRegistry};
 use vize_carton::{CompactString, FxHashSet};
-use vize_croquis::{
+use vize_semantic::{
     Croquis, ScopeId, ScopeKind,
     drawer::extract_identifiers_checked,
     facts::{Bindings, BindingsTable, CroquisFacts},
@@ -177,7 +177,7 @@ pub(crate) fn analyze_boundaries_in_ssr_mode(
 }
 
 /// Check if a component has onErrorCaptured.
-fn has_error_captured(analysis: &vize_croquis::Croquis) -> bool {
+fn has_error_captured(analysis: &vize_semantic::Croquis) -> bool {
     let mut facts = CroquisFacts::new(analysis);
     let view = facts.prepare::<ErrorBoundaryRule>();
     // Check for onErrorCaptured in bindings or scope
@@ -191,9 +191,9 @@ fn has_error_captured(analysis: &vize_croquis::Croquis) -> bool {
 }
 
 /// Check if a component uses Suspense.
-fn uses_suspense(analysis: &vize_croquis::Croquis) -> bool {
-    vize_croquis::facts::used_component_contains(analysis, "Suspense")
-        || vize_croquis::facts::used_component_name_list(analysis)
+fn uses_suspense(analysis: &vize_semantic::Croquis) -> bool {
+    vize_semantic::facts::used_component_contains(analysis, "Suspense")
+        || vize_semantic::facts::used_component_name_list(analysis)
             .iter()
             .any(|c| c.as_str() == "Suspense")
 }
@@ -287,16 +287,16 @@ fn template_identifier_is_shadowed(analysis: &Croquis, scope_id: ScopeId, name: 
         })
 }
 
-fn is_in_client_only_context(analysis: &vize_croquis::Croquis, offset: u32) -> bool {
+fn is_in_client_only_context(analysis: &vize_semantic::Croquis, offset: u32) -> bool {
     for scope in analysis.scopes.iter() {
         if scope.span.start <= offset && offset <= scope.span.end {
-            if scope.kind == vize_croquis::ScopeKind::ClientOnly {
+            if scope.kind == vize_semantic::ScopeKind::ClientOnly {
                 return true;
             }
 
             for &parent_id in &scope.parents {
                 if let Some(parent) = analysis.scopes.get_scope(parent_id)
-                    && parent.kind == vize_croquis::ScopeKind::ClientOnly
+                    && parent.kind == vize_semantic::ScopeKind::ClientOnly
                 {
                     return true;
                 }
@@ -311,7 +311,7 @@ fn is_in_client_only_context(analysis: &vize_croquis::Croquis, offset: u32) -> b
 mod tests {
     use super::{BoundaryKind, find_browser_api_usage};
     use vize_carton::CompactString;
-    use vize_croquis::{Croquis, ScopeId, TemplateExpression, TemplateExpressionKind};
+    use vize_semantic::{Croquis, ScopeId, TemplateExpression, TemplateExpressionKind};
 
     #[test]
     fn test_boundary_kind() {

@@ -78,8 +78,8 @@ export function sourceIdentity(root: string, expected: string) {
     "",
     "ignored foreign Cargo locks are not committed source inputs",
   );
-  const cliManifest = "crates/vize/Cargo.toml";
-  const cliEntrypoint = "crates/vize/src/main.rs";
+  const cliManifest = "cli/vize/Cargo.toml";
+  const cliEntrypoint = "cli/vize/src/main.rs";
   const manifests = [
     "Cargo.toml",
     "Cargo.lock",

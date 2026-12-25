@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "yaml";
 
-// docs/davinci/decisions/2026-11-17-creusot.md: the Creusot proof crate
+// docs/next/decisions/2026-11-17-creusot.md: the Creusot proof crate
 // includes shipped kernels by path, CI replays every committed certificate,
 // the product build never sees Creusot, and every trusted item is listed.
 
@@ -15,7 +15,7 @@ const workflowFile = path.join(repoRoot, ".github", "workflows", "07-proofs-creu
 const inventoryFile = path.join(
   repoRoot,
   "docs",
-  "davinci",
+  "next",
   "decisions",
   "2026-11-17-creusot-inventory.md",
 );
@@ -71,7 +71,7 @@ function assertFullReplay(workflow: Workflow): void {
     TOOLCHAIN_RESULT: "${{ needs.prepare-toolchain.result }}",
     EXPECTED_TOOLCHAIN_MANIFEST_SHA256: "${{ needs.prepare-toolchain.outputs.sha256 }}",
   });
-  assert.equal(required[0]!.run, "node tools/ci/commands/creusot-toolchain-custody.ts");
+  assert.equal(required[0]!.run, "node .x/ci/commands/creusot-toolchain-custody.ts");
   for (const step of job.steps) {
     if (step.name === "Retain proof-shell custody diagnostics") {
       assert.equal(step.if, "${{ always() }}");
@@ -129,12 +129,12 @@ void test("the Creusot workflow replays every proof whenever a proved kernel cha
   assert.ok(kernels.length > 0);
   const own = [
     ".github/workflows/07-proofs-creusot.yml",
-    "tools/nix/creusot/**",
-    "tools/ci/commands/editor-projection-mutants.ts",
-    "tools/ci/commands/creusot-toolchain-custody.ts",
-    "tools/ci/commands/creusot-metadata-capture.ts",
-    "tools/ci/commands/creusot-toolchain-transport.ts",
-    "tools/ci/workflows/07-proofs-creusot/workflow.pkl",
+    ".x/nix/creusot/**",
+    ".x/ci/commands/editor-projection-mutants.ts",
+    ".x/ci/commands/creusot-toolchain-custody.ts",
+    ".x/ci/commands/creusot-metadata-capture.ts",
+    ".x/ci/commands/creusot-toolchain-transport.ts",
+    ".x/ci/workflows/07-proofs-creusot/workflow.pkl",
     "tests/tooling/creusot-toolchain-custody.test.ts",
     "tests/tooling/creusot-toolchain-transport.test.ts",
     "tests/tooling/creusot-metadata-capture.test.ts",
@@ -165,7 +165,7 @@ void test("the Creusot workflow replays every proof whenever a proved kernel cha
   });
   assert.deepEqual(runs.at(-1), [
     "tests/formal/creusot",
-    "nix develop 'path:../../../tools/nix/creusot' --command cargo creusot --replay -- --locked",
+    "nix develop 'path:../../../.x/nix/creusot' --command cargo creusot --replay -- --locked",
   ]);
 });
 
@@ -201,11 +201,11 @@ void test("certificate discovery has a separate manual check and never substitut
     [
       [
         "tests/formal/creusot",
-        "nix develop 'path:../../../tools/nix/creusot' --command cargo creusot -p vize_incremental_editor_projection_proofs -- --locked",
+        "nix develop 'path:../../../.x/nix/creusot' --command cargo creusot -p vize_incremental_editor_projection_proofs -- --locked",
       ],
       [
         "tests/formal/creusot",
-        "nix develop 'path:../../../tools/nix/creusot' --command cargo creusot -- --locked",
+        "nix develop 'path:../../../.x/nix/creusot' --command cargo creusot -- --locked",
       ],
     ],
   );
@@ -234,7 +234,7 @@ void test("mutants use a separate manual check and cannot suppress complete repl
     job.steps.some(
       (step) =>
         step.run ===
-        "nix develop 'path:./tools/nix/creusot' --command node tools/ci/commands/editor-projection-mutants.ts",
+        "nix develop 'path:./.x/nix/creusot' --command node .x/ci/commands/editor-projection-mutants.ts",
     ),
   );
   assertFullReplay(workflow);

@@ -70,7 +70,7 @@ use oxc_ast_visit::{
 use oxc_semantic::{Semantic, SemanticBuilder, SymbolId};
 use oxc_span::{GetSpan, Span};
 
-use vize_l0::{CompactString, FxHashSet};
+use vize_shared_lib::{CompactString, FxHashSet};
 
 use super::super::vue_object::VueObjects;
 use super::super::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};

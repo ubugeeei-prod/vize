@@ -12,9 +12,9 @@ use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use poc_support::{Error, Node, View, indent, js, js_string};
-use vize_l0::{Allocator, Span, String, append, cstr};
-use vize_l3::op::OpKind;
-use vize_l3::operand::{Operand, OperandRole, ValueKind};
+use vize_ir_l3::op::OpKind;
+use vize_ir_l3::operand::{Operand, OperandRole, ValueKind};
+use vize_shared_lib::{Allocator, Span, String, append, cstr};
 
 pub(crate) struct Component<'s> {
     class: &'s str,

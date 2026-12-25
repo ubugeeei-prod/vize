@@ -8,7 +8,7 @@
 use napi::{Error, Result, Status};
 use napi_derive::napi;
 use std::path::Path;
-use vize_curator::inspector::{InspectorSourceFile, build_graph};
+use vize_inspector::inspector::{InspectorSourceFile, build_graph};
 
 #[napi(object)]
 pub struct InspectorSourceFileNapi {
@@ -65,8 +65,8 @@ pub fn inspect_lint_plan(plan: String, root: String, files: Vec<String>) -> Resu
     .map_err(|error| Error::new(Status::GenericFailure, error.to_string()))
 }
 
-impl From<vize_curator::inspector::InspectorGraph> for InspectorGraphNapi {
-    fn from(graph: vize_curator::inspector::InspectorGraph) -> Self {
+impl From<vize_inspector::inspector::InspectorGraph> for InspectorGraphNapi {
+    fn from(graph: vize_inspector::inspector::InspectorGraph) -> Self {
         Self {
             nodes: graph.nodes.into_iter().map(Into::into).collect(),
             edges: graph.edges.into_iter().map(Into::into).collect(),
@@ -74,8 +74,8 @@ impl From<vize_curator::inspector::InspectorGraph> for InspectorGraphNapi {
     }
 }
 
-impl From<vize_curator::inspector::InspectorGraphNode> for InspectorGraphNodeNapi {
-    fn from(node: vize_curator::inspector::InspectorGraphNode) -> Self {
+impl From<vize_inspector::inspector::InspectorGraphNode> for InspectorGraphNodeNapi {
+    fn from(node: vize_inspector::inspector::InspectorGraphNode) -> Self {
         Self {
             path: node.path.into(),
             kind: node.kind.into(),
@@ -86,8 +86,8 @@ impl From<vize_curator::inspector::InspectorGraphNode> for InspectorGraphNodeNap
     }
 }
 
-impl From<vize_curator::inspector::InspectorGraphEdge> for InspectorGraphEdgeNapi {
-    fn from(edge: vize_curator::inspector::InspectorGraphEdge) -> Self {
+impl From<vize_inspector::inspector::InspectorGraphEdge> for InspectorGraphEdgeNapi {
+    fn from(edge: vize_inspector::inspector::InspectorGraphEdge) -> Self {
         Self {
             from: edge.from.into(),
             to: edge.to.into(),

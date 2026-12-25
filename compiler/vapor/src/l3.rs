@@ -12,10 +12,10 @@ mod text;
 
 use vize_atelier_core::TemplateSyntaxMode;
 use vize_carton::{Allocator, String, cstr, profile, profiler::global_profiler};
-use vize_l0::{dump::capture::CaptureSink, level::Level};
-use vize_l1::markup::SurfaceParseOptions;
-use vize_l2_to_l3::Lowered;
-use vize_l3::verify::verify;
+use vize_ir_l1::markup::SurfaceParseOptions;
+use vize_ir_l2_to_l3::Lowered;
+use vize_ir_l3::verify::verify;
+use vize_shared_lib::{dump::capture::CaptureSink, level::Level};
 
 use benchmark::bridge_profile;
 use native::NativeArtifact;
@@ -152,7 +152,7 @@ pub(crate) fn lower_source_for_vapor<'a>(
         allocator,
         source,
         options,
-        &mut vize_l0::dump::capture::NoCapture,
+        &mut vize_shared_lib::dump::capture::NoCapture,
     )
 }
 
@@ -181,7 +181,7 @@ pub(crate) fn lower_source_for_vapor_captured<'a, C: CaptureSink>(
         let scratch = Allocator::new();
         let (tree, errors) = bridge_profile!(
             "atelier.vapor.bridge.s1_parse",
-            vize_l1::markup::parse_with_options(
+            vize_ir_l1::markup::parse_with_options(
                 &scratch,
                 source,
                 SurfaceParseOptions {
@@ -192,29 +192,29 @@ pub(crate) fn lower_source_for_vapor_captured<'a, C: CaptureSink>(
         );
         capture.page(Level::L1, "parse", || {
             let mut text = String::default();
-            vize_l1::markup::htmlish::render::render(&tree, &mut |part| text.push_str(part));
+            vize_ir_l1::markup::htmlish::render::render(&tree, &mut |part| text.push_str(part));
             text
         });
         let s2 = bridge_profile!(
             "atelier.vapor.bridge.s1_to_s2",
             // A tag in a `v-pre` subtree stays a plain element, as Vue keeps it.
-            vize_l1_to_l2::lower::lower_with_caps_and_comment_policy::<
-                std::vec::Vec<vize_l2::provenance::ProvenanceRecord>,
+            vize_ir_l1_to_l2::lower::lower_with_caps_and_comment_policy::<
+                std::vec::Vec<vize_ir_l2::provenance::ProvenanceRecord>,
             >(
                 &scratch,
                 &tree,
                 &errors,
-                vize_l1_to_l2::lower::LegacyCaps::VUE3,
-                vize_l1_to_l2::lower::LowerPolicy::compile(false).with_literal_v_pre_tags(),
+                vize_ir_l1_to_l2::lower::LegacyCaps::VUE3,
+                vize_ir_l1_to_l2::lower::LowerPolicy::compile(false).with_literal_v_pre_tags(),
                 &[],
                 None,
             )
         );
         capture.page(Level::L2, "lower", || {
-            vize_l2::dump::render_full_page(&vize_l2::dump::Page::of(&s2.artifact.root.ops))
+            vize_ir_l2::dump::render_full_page(&vize_ir_l2::dump::Page::of(&s2.artifact.root.ops))
         });
         capture.page(Level::L2, "provenance", || {
-            vize_l2::dump::render_full_page(&vize_l2::dump::ProvenancePage::of(
+            vize_ir_l2::dump::render_full_page(&vize_ir_l2::dump::ProvenancePage::of(
                 &s2.artifact.provenance,
             ))
         });
@@ -240,7 +240,7 @@ pub(crate) fn lower_source_for_vapor_captured<'a, C: CaptureSink>(
         }
         let mut s3 = bridge_profile!(
             "atelier.vapor.bridge.s2_to_s3",
-            vize_l2_to_l3::lower(allocator, &s2.artifact.root)
+            vize_ir_l2_to_l3::lower(allocator, &s2.artifact.root)
         );
         let recoveries = match bridge_profile!(
             "atelier.vapor.bridge.markup_admission",
@@ -278,13 +278,13 @@ pub(crate) fn lower_source_for_vapor_captured<'a, C: CaptureSink>(
             };
         }
         capture.page(Level::L3, "lower", || {
-            vize_l2::dump::render_full_page(&vize_l3::dump::Page::of(&s3.l3ir))
+            vize_ir_l2::dump::render_full_page(&vize_ir_l3::dump::Page::of(&s3.l3ir))
         });
         capture.page(Level::L3, "partition", || {
-            vize_l2::dump::render_full_page(&vize_l2_to_l3::PartitionPage::of(&s3.partition))
+            vize_ir_l2::dump::render_full_page(&vize_ir_l2_to_l3::PartitionPage::of(&s3.partition))
         });
         capture.page(Level::L3, "values", || {
-            vize_l2::dump::render_full_page(&vize_l3::values_dump::Page::of(&s3.l3ir))
+            vize_ir_l2::dump::render_full_page(&vize_ir_l3::values_dump::Page::of(&s3.l3ir))
         });
         admit_with(s3, &retained, &loops, source, recoveries)
     })

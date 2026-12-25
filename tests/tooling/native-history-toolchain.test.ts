@@ -10,7 +10,7 @@ import {
   nativeHistoryToolImage,
   prepareNativeHistoryToolchain,
   validateNativeHistoryToolchain,
-} from "../../npm/native/scripts/formatter-history-toolchain.mts";
+} from "../../ffi/node/scripts/formatter-history-toolchain.mts";
 
 // Pure filesystem/process-admission controls. The authored ELF headers and version
 // replies below are never executed, compiled, loaded, or credited as native evidence.
@@ -19,7 +19,7 @@ function fixture(context: TestContext) {
     fs.mkdtempSync(path.join(os.tmpdir(), "native-toolchain-admission-")),
   );
   context.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const nativeDir = path.join(root, "npm/native");
+  const nativeDir = path.join(root, "ffi/node");
   fs.mkdirSync(nativeDir, { recursive: true });
   const bin = path.join(root, "installed/toolchain/bin");
   const proxy = path.join(root, "installed/proxies");

@@ -7,7 +7,7 @@ commands {
   if ($env:PROJECTS -notmatch '\#(projects.value)' -or $env:RUNS -notmatch '^[1-9][0-9]?$' -or $env:RUNTIME -notmatch '^(tsgo|tsrs)$' -or $env:CHECKERS -notmatch '^(auto|1|8)$') { throw "invalid inputs" }
   $out = Join-Path $env:RUNNER_TEMP 'pair-out'
   $extra = @(); if ($env:ALLOW) { $extra += $env:ALLOW }
-  node tools/benchmarks/scripts/typecheck-cold-pair.ts `
+  node .x/benchmarks/scripts/typecheck-cold-pair.ts `
     --bin "base=$PWD\pair-bin\base\vize.exe" --bin "head=$PWD\pair-bin\head\vize.exe" `
     --root (Join-Path $env:RUNNER_TEMP 'pair') --projects $env:PROJECTS --runs $env:RUNS `
     --runtime $env:RUNTIME --checkers $env:CHECKERS @extra `

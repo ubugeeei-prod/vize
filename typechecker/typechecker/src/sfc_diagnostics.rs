@@ -29,7 +29,7 @@ impl SfcBlockType {
 /// Canon's native checker feature because structural editor diagnostics use the
 /// same source-location contract.
 pub fn sfc_block_fallback_offset(
-    descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
+    descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
 ) -> Option<(usize, SfcBlockType)> {
     if let Some(setup) = descriptor.script_setup.as_ref() {
         return Some((setup.loc.start, SfcBlockType::ScriptSetup));
@@ -47,8 +47,8 @@ pub fn sfc_block_fallback_offset(
 mod tests {
     use super::{SfcBlockType, sfc_block_fallback_offset};
 
-    fn parse(source: &str) -> vize_atelier_sfc::SfcDescriptor<'_> {
-        vize_atelier_sfc::parse_sfc(source, vize_atelier_sfc::SfcParseOptions::default()).unwrap()
+    fn parse(source: &str) -> vize_compiler_sfc::SfcDescriptor<'_> {
+        vize_compiler_sfc::parse_sfc(source, vize_compiler_sfc::SfcParseOptions::default()).unwrap()
     }
 
     #[test]

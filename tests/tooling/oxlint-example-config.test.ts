@@ -5,11 +5,11 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { checkedPackagesViaVpRun } from "../../tools/config/vite-plus/task-inputs.ts";
+import { checkedPackagesViaVpRun } from "../../.x/config/vite-plus/task-inputs.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const exampleDir = path.join(root, "examples/oxlint-vize");
-const pluginDir = path.join(root, "npm/linter/oxlint");
+const pluginDir = path.join(root, "linter/adapters/oxlint");
 
 interface Manifest {
   exports?: Record<string, { import?: string } | string>;
@@ -44,7 +44,7 @@ test("oxlint example configs load the plugin package's declared ESM entry", () =
   const expectedEntry = path.resolve(pluginDir, declaredEntry);
 
   // Resolve each config's jsPlugins entries the way Oxlint does: relative to the
-  // directory holding the config file. A directory rename in npm/ must show up
+  // directory holding the config file. A directory rename must show up
   // here as a mismatch instead of as a runtime "Cannot find module".
   const resolved: Record<string, string[]> = {};
   for (const name of exampleConfigNames()) {
@@ -62,7 +62,7 @@ test("oxlint example configs load the plugin package's declared ESM entry", () =
 
 test("oxlint example README documents the plugin path its configs actually use", () => {
   const readme = fs.readFileSync(path.join(exampleDir, "README.md"), "utf-8");
-  const documented = [...readme.matchAll(/`(\.\.\/\.\.\/npm\/[^`]*\/dist\/index\.mjs)`/g)].map(
+  const documented = [...readme.matchAll(/`(\.\.\/\.\.\/linter\/[^`]*\/dist\/index\.mjs)`/g)].map(
     (match) => match[1],
   );
 
@@ -73,8 +73,8 @@ test("oxlint example README documents the plugin path its configs actually use",
     }
   }
 
-  assert.deepEqual(documented, ["../../npm/linter/oxlint/dist/index.mjs"]);
-  assert.deepEqual([...used].sort(), ["../../npm/linter/oxlint/dist/index.mjs"]);
+  assert.deepEqual(documented, ["../../linter/adapters/oxlint/dist/index.mjs"]);
+  assert.deepEqual([...used].sort(), ["../../linter/adapters/oxlint/dist/index.mjs"]);
 });
 
 test("oxlint example ships a package check that does not depend on lint's exit code", () => {
@@ -111,6 +111,6 @@ test("oxlint example ships a package check that does not depend on lint's exit c
 });
 
 test("oxlint example config check belongs to the strict tooling project", () => {
-  const toolingTsconfig = readJson<Tsconfig>(path.join(root, "tools/tsconfig.json"));
+  const toolingTsconfig = readJson<Tsconfig>(path.join(root, ".x/tsconfig.json"));
   assert.equal(toolingTsconfig.include?.includes("../examples/oxlint-vize/check-configs.ts"), true);
 });

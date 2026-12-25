@@ -12,7 +12,7 @@ pub(super) fn assert_shared_products(
     order: Vec<BatchCompileTargetNapi>,
     owned: &BatchCompileTargetsResultNapi,
 ) {
-    let shared = vize_atelier_sfc::with_batch_dependency_names(files.len(), |names| {
+    let shared = vize_compiler_sfc::with_batch_dependency_names(files.len(), |names| {
         compile_sfc_batch_for_target_products(
             inputs(files),
             Some(options(build, None)),

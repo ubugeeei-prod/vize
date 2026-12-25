@@ -9,12 +9,12 @@
 //! references its imports from different generated code.
 
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
-use vize_atelier_sfc::{
+use vize_carton::{String, ToCompactString, cstr};
+use vize_compiler_sfc::{
     ScriptCompileOptions, SfcCompileOptions, SfcParseOptions, SfcScriptOutputMode,
     TemplateCompileOptions, compile_script::typescript::is_plain_javascript,
     compile_sfc_for_adapter, parse_sfc,
 };
-use vize_carton::{String, ToCompactString, cstr};
 
 #[derive(Clone, Copy, Debug)]
 enum Shape {

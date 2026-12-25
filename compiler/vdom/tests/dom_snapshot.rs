@@ -8,8 +8,8 @@
     reason = "insta and fixtures use format!; fixtures use std strings"
 )]
 
-use vize_atelier_dom::compile_template;
-use vize_l0::Allocator;
+use vize_compiler_vdom::compile_template;
+use vize_shared_lib::Allocator;
 
 /// Helper to get the compiled code
 fn get_compiled(src: &str) -> String {

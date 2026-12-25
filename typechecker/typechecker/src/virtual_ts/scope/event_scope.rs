@@ -16,7 +16,7 @@
 
 use crate::virtual_ts::scope::ScopeMappings;
 use vize_carton::{append, profile};
-use vize_croquis::{EventHandlerScopeData, Scope};
+use vize_semantic::{EventHandlerScopeData, Scope};
 
 mod component_scope;
 mod event_targets;
@@ -68,9 +68,9 @@ pub(super) fn generate_event_handler_scope(
         || (unused_event && data.target_component.is_none() && !data.event_name_is_dynamic)
     {
         if unused_event {
-            vize_l0::emit_ts!(ts, "{indent}void (() => {{\n");
+            vize_shared_lib::emit_ts!(ts, "{indent}void (() => {{\n");
         } else {
-            vize_l0::emit_ts!(ts, "{indent}void (({event_value}: any) => {{\n");
+            vize_shared_lib::emit_ts!(ts, "{indent}void (({event_value}: any) => {{\n");
         }
         profile!(
             "canon.virtual_ts.event_handler_expressions",
@@ -96,7 +96,7 @@ pub(super) fn generate_event_handler_scope(
                 },
             )
         );
-        vize_l0::emit_ts!(ts, "{indent}}});\n");
+        vize_shared_lib::emit_ts!(ts, "{indent}}});\n");
         return;
     }
 
@@ -107,22 +107,22 @@ pub(super) fn generate_event_handler_scope(
         let listener_type = vize_carton::cstr!("__vize_vnode_hook_{}_listener", scope_id);
         let handler_type = vize_carton::cstr!("__vize_vnode_hook_{}_handler", scope_id);
         let needs_typed_handler_assignment = needs_typed_handler_assignment(data);
-        vize_l0::emit_ts!(
+        vize_shared_lib::emit_ts!(
             ts,
             "{indent}type {listener_type} = (...args: {listener_args}) => any;\n"
         );
         if needs_typed_handler_assignment {
-            vize_l0::emit_ts!(
+            vize_shared_lib::emit_ts!(
                 ts,
                 "{indent}type {handler_type} = {{ bivarianceHack(...args: {listener_args}): any }}[\"bivarianceHack\"];\n"
             );
         }
         let parameters = crate::virtual_ts::generated_names::lib("Parameters");
-        vize_l0::emit_ts!(
+        vize_shared_lib::emit_ts!(
             ts,
             "{indent}void ((...__vize_args: {parameters}<{listener_type}>) => {{\n"
         );
-        vize_l0::emit_ts!(
+        vize_shared_lib::emit_ts!(
             ts,
             "{inner_indent}const {event_value} = __vize_args[0] as {event_type}; void {event_value};\n"
         );
@@ -158,7 +158,7 @@ pub(super) fn generate_event_handler_scope(
             )
         );
 
-        vize_l0::emit_ts!(ts, "{indent}}});\n");
+        vize_shared_lib::emit_ts!(ts, "{indent}}});\n");
     } else if data.target_component.is_some() && !data.event_name_is_dynamic {
         component_scope::generate_component_handler_scope(
             ts,
@@ -187,22 +187,22 @@ pub(super) fn generate_event_handler_scope(
         let listener_type = vize_carton::cstr!("__vize_transition_{}_listener", scope_id);
         let handler_type = vize_carton::cstr!("__vize_transition_{}_handler", scope_id);
         let needs_typed_handler_assignment = needs_typed_handler_assignment(data);
-        vize_l0::emit_ts!(
+        vize_shared_lib::emit_ts!(
             ts,
             "{indent}type {listener_type} = (...args: {listener_args}) => any;\n"
         );
         if needs_typed_handler_assignment {
-            vize_l0::emit_ts!(
+            vize_shared_lib::emit_ts!(
                 ts,
                 "{indent}type {handler_type} = {{ bivarianceHack(...args: {listener_args}): any }}[\"bivarianceHack\"];\n"
             );
         }
         let parameters = crate::virtual_ts::generated_names::lib("Parameters");
-        vize_l0::emit_ts!(
+        vize_shared_lib::emit_ts!(
             ts,
             "{indent}void ((...__vize_args: {parameters}<{listener_type}>) => {{\n"
         );
-        vize_l0::emit_ts!(
+        vize_shared_lib::emit_ts!(
             ts,
             "{inner_indent}const {event_value} = __vize_args[0] as {event_type}; void {event_value};\n"
         );
@@ -238,7 +238,7 @@ pub(super) fn generate_event_handler_scope(
             )
         );
 
-        vize_l0::emit_ts!(ts, "{indent}}});\n");
+        vize_shared_lib::emit_ts!(ts, "{indent}}});\n");
     } else if data.event_name_is_dynamic
         || dynamic_component_custom_event(
             ctx.template_source,
@@ -248,16 +248,16 @@ pub(super) fn generate_event_handler_scope(
         )
     {
         let listener_type = vize_carton::cstr!("__vize_dynamic_component_{}_listener", scope_id);
-        vize_l0::emit_ts!(
+        vize_shared_lib::emit_ts!(
             ts,
             "{indent}type {listener_type} = (...args: any[]) => any;\n"
         );
         let parameters = crate::virtual_ts::generated_names::lib("Parameters");
-        vize_l0::emit_ts!(
+        vize_shared_lib::emit_ts!(
             ts,
             "{indent}void ((...__vize_args: {parameters}<{listener_type}>) => {{\n"
         );
-        vize_l0::emit_ts!(
+        vize_shared_lib::emit_ts!(
             ts,
             "{inner_indent}const {event_value} = __vize_args[0] as any; void {event_value};\n"
         );
@@ -292,11 +292,11 @@ pub(super) fn generate_event_handler_scope(
             )
         );
 
-        vize_l0::emit_ts!(ts, "{indent}}});\n");
+        vize_shared_lib::emit_ts!(ts, "{indent}}});\n");
     } else {
         let event_type = native_event::event_type(ts, ctx, scope, data, indent);
         let event_type = event_type.as_str();
-        vize_l0::emit_ts!(ts, "{indent}void (({event_value}: {event_type}) => {{\n");
+        vize_shared_lib::emit_ts!(ts, "{indent}void (({event_value}: {event_type}) => {{\n");
 
         profile!(
             "canon.virtual_ts.event_handler_expressions",
@@ -325,6 +325,6 @@ pub(super) fn generate_event_handler_scope(
             )
         );
 
-        vize_l0::emit_ts!(ts, "{indent}}});\n");
+        vize_shared_lib::emit_ts!(ts, "{indent}}});\n");
     }
 }

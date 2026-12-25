@@ -21,14 +21,17 @@ fn module_link_same_file_view_retains_original_occurrence_and_private_source_joi
                     original.raw(),
                     query.snapshot.source().get(7..15).unwrap()
                 ));
-                assert_eq!(original.quoted_span(), vize_l0::Span::new(7, 15));
+                assert_eq!(original.quoted_span(), vize_shared_lib::Span::new(7, 15));
                 assert_eq!(original.decoded_request(), "./a.ts");
                 visited += 1;
             })
             .unwrap();
         assert_eq!(visited, 1);
         let operands = collect(query, view, || false).unwrap();
-        assert_eq!(operands.operands[0].quoted, vize_l0::Span::new(7, 15));
+        assert_eq!(
+            operands.operands[0].quoted,
+            vize_shared_lib::Span::new(7, 15)
+        );
         assert_eq!(operands.operands[0].range, range((0, 7), (0, 15)));
     });
 }
@@ -62,7 +65,7 @@ fn module_link_fresh_input_errors_and_same_buffer_reparse_refusals_stay_distinct
         let block = SourceRoot::new(query.snapshot.source())
             .unwrap()
             .whole_block();
-        let foreign = vize_l0::String::from(query.snapshot.source());
+        let foreign = vize_shared_lib::String::from(query.snapshot.source());
         let foreign_block = SourceRoot::new(foreign.as_str()).unwrap().whole_block();
         let foreign_syntax = parse_program_once(
             &arena,
@@ -132,7 +135,7 @@ fn module_link_no_source_collection_still_observes_final_cancellation() {
 fn module_link_local_borrowed_join_and_sendable_operands_have_bounded_storage() {
     use super::super::{ModuleOperands, Operand, RetainedSources};
     use core::mem::size_of;
-    use vize_l2::{file::L2Ir, lang::js::OriginalModuleSources};
+    use vize_ir_l2::{file::L2Ir, lang::js::OriginalModuleSources};
 
     assert_eq!(
         size_of::<RetainedSources<'static, 'static, 'static>>(),

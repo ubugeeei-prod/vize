@@ -6,9 +6,9 @@ use super::{
     inputs::{self, Inputs},
 };
 use serde_json::{Value, json};
-use vize_l0::cstr;
-use vize_l1::container::vue::ScriptRole;
-use vize_l1_to_l2::native_file::NativeSelectedSfcIssueKind;
+use vize_ir_l1::container::vue::ScriptRole;
+use vize_ir_l1_to_l2::native_file::NativeSelectedSfcIssueKind;
+use vize_shared_lib::cstr;
 
 pub fn packet(inputs: &Inputs) -> Value {
     let mut rows = Vec::new();

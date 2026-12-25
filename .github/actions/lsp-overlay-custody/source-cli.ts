@@ -54,7 +54,7 @@ export function sourceTests(
 }
 /** The existing Rust module filter also executes this explicit owned-read child. */
 export function initialReadTests(): string[] {
-  const base = "crates/vize_canon/src/corsa_bridge/bridge/initial_diagnostics/tests";
+  const base = "typechecker/typechecker/src/corsa_bridge/bridge/initial_diagnostics/tests";
   const prefix = "corsa_bridge::bridge::initial_diagnostics::tests::";
   return [
     ...sourceTests(base + ".rs", prefix),
@@ -65,24 +65,24 @@ function libraryExecution(capture: string, nativeSha: string): void {
   const groups = [
     [
       "storage",
-      "crates/vize_canon/src/lsp_client/session_storage/tests.rs",
+      "typechecker/typechecker/src/lsp_client/session_storage/tests.rs",
       "lsp_client::session_storage::tests::",
     ],
     [
       "close",
-      "crates/vize_canon/src/lsp_client/session/close/tests.rs",
+      "typechecker/typechecker/src/lsp_client/session/close/tests.rs",
       "lsp_client::session::close::tests::",
     ],
     [
       "logical",
-      "crates/vize_canon/src/lsp_client/session/logical.rs",
+      "typechecker/typechecker/src/lsp_client/session/logical.rs",
       "lsp_client::session::logical::tests::",
     ],
     ...(process.platform === "linux"
       ? [
           [
             "leases",
-            "crates/vize_canon/src/corsa_bridge/bridge/initial_diagnostics/tests.rs",
+            "typechecker/typechecker/src/corsa_bridge/bridge/initial_diagnostics/tests.rs",
             "corsa_bridge::bridge::initial_diagnostics::tests::",
           ],
         ]
@@ -119,7 +119,7 @@ function libraryExecution(capture: string, nativeSha: string): void {
       "corsa_bridge::vue_document::build::tests::windows_overlays::verbatim_windows_overlay_inputs_preserve_materialized_revision_bytes";
     assert.ok(
       sourceTests(
-        "crates/vize_canon/src/corsa_bridge/vue_document/build/tests/windows_overlays.rs",
+        "typechecker/typechecker/src/corsa_bridge/vue_document/build/tests/windows_overlays.rs",
         "corsa_bridge::vue_document::build::tests::windows_overlays::",
       ).includes(expected),
     );
@@ -249,7 +249,8 @@ function main(): void {
     !list(cli[0]!.features).includes("profiling") && !list(cli[0]!.features).includes("legacy"),
   );
   const maestro = artifacts.filter(
-    (entry) => entry.reason === "compiler-artifact" && row(entry.target).name === "vize_maestro",
+    (entry) =>
+      entry.reason === "compiler-artifact" && row(entry.target).name === "vize_language_server",
   );
   assert.ok(
     maestro.length > 0 &&

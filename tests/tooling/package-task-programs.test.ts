@@ -1,5 +1,5 @@
-import { taskCatalog } from "../../tools/config/vite-plus/task-groups.ts";
-import { workspaceTaskSteps, steps } from "../../tools/config/vite-plus/task-plan.ts";
+import { taskCatalog } from "../../.x/config/vite-plus/task-groups.ts";
+import { workspaceTaskSteps, steps } from "../../.x/config/vite-plus/task-plan.ts";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, realpathSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -7,12 +7,9 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import {
-  isProgramCommand,
-  isProgramInvocation,
-} from "../../tools/support/ci/automation-commands.ts";
-import { validatePackageScripts } from "../../tools/support/ci/package-programs.ts";
-import { runPackageTask } from "../../tools/support/tasks/package-task.ts";
+import { isProgramCommand, isProgramInvocation } from "../../.x/support/ci/automation-commands.ts";
+import { validatePackageScripts } from "../../.x/support/ci/package-programs.ts";
+import { runPackageTask } from "../../.x/support/tasks/package-task.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 

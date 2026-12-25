@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { archiveKeys, differences } from "../../tools/commands/levels/codegen-equivalence.ts";
+import { archiveKeys, differences } from "../../.x/commands/levels/codegen-equivalence.ts";
 
 const rust = (hash: string, index: number) => `sample-${hash}.a-cgu.${index}.rcgu.o`;
 const members = (hash: string) =>
@@ -70,7 +70,7 @@ test(
     const path = await import("node:path");
     const { fileURLToPath } = await import("node:url");
     const tool = fileURLToPath(
-      new URL("../../tools/commands/levels/codegen-equivalence.ts", import.meta.url),
+      new URL("../../.x/commands/levels/codegen-equivalence.ts", import.meta.url),
     );
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-codegen-fixture-"));
     const run = (...args: string[]) =>

@@ -1,12 +1,12 @@
 //! Neutral expression projection consumes the authored expression, independently of rendering.
-use vize_canon::{
-    projection::{project_template_expression_document, project_template_expressions},
-    virtual_ts::{ProjectionMapping, VizeMapping},
-};
-use vize_l0::{Allocator, Box, Span, Vec};
-use vize_l2::{
+use vize_ir_l2::{
     expr::ExprRef,
     op::{InterpolationOp, Op, Region},
+};
+use vize_shared_lib::{Allocator, Box, Span, Vec};
+use vize_typechecker::{
+    projection::{project_template_expression_document, project_template_expressions},
+    virtual_ts::{ProjectionMapping, VizeMapping},
 };
 #[test]
 fn template_and_v_text_keep_all_original_unicode_expression_ranges() {
@@ -75,7 +75,7 @@ fn planned_batch_sfc_input_preserves_all_projection_ranges_without_batch_executi
         "../../../tests/_fixtures/differential/typechecker/jsx-child-expression-control-6890/Layout.vue.txt"
     );
     let descriptor =
-        vize_atelier_sfc::parse_sfc(source, vize_atelier_sfc::SfcParseOptions::default())
+        vize_compiler_sfc::parse_sfc(source, vize_compiler_sfc::SfcParseOptions::default())
             .expect("genuine authored SFC");
     let template = descriptor.template.as_ref().expect("template block");
     let body: &str = template.content.as_ref();

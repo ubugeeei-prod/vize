@@ -4,14 +4,14 @@
 //! salsa backdates an unchanged summary and its declaration fingerprints.
 
 use salsa::{Durability, Setter as _};
-use vize_l0::hash::StableHasher128;
-use vize_l0::{String, cstr};
-use vize_l2::summary::{AlphaPages, Facet, Fingerprint, SfcSummary, SummaryError};
+use vize_ir_l2::summary::{AlphaPages, Facet, Fingerprint, SfcSummary, SummaryError};
+use vize_shared_lib::hash::StableHasher128;
+use vize_shared_lib::{String, cstr};
 
 use crate::db::{ResidentDatabase, SourceFile};
 
 /// `budgets.toml`, whose `[resource]` section holds the cache policy.
-const BUDGETS: &[u8] = include_str!("../../../docs/davinci/plan/budgets.toml").as_bytes();
+const BUDGETS: &[u8] = include_str!("../../../docs/next/plan/budgets.toml").as_bytes();
 /// Where the `[resource]` section starts in [`BUDGETS`].
 const RESOURCE_START: usize = section_start(BUDGETS, b"\n[resource]");
 /// The `[resource]` section to the end of the file, copied at compile time.

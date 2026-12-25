@@ -1,10 +1,10 @@
 //! Exact static HTML attribute policy over the genuine selected header.
 
-use vize_l0::{
+use vize_ir_l1::markup::{ElementView, TagAnalysisKind};
+use vize_shared_lib::{
     SmallVec, Span, String,
     diag::{Advisory, Diagnostic, DiagnosticPart, MessageLookup, PartKind, Stage},
 };
-use vize_l1::markup::{ElementView, TagAnalysisKind};
 
 use crate::attribute_policy::deprecated_attr_suggestion;
 

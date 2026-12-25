@@ -7,9 +7,11 @@ use oxc_ast::ast::{ComputedMemberExpression, Expression, StaticMemberExpression}
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::{ParseOptions, Parser};
 use oxc_span::{GetSpan, SourceType};
-use vize_l0::expression_guard::{expression_is_safe_to_parse, is_expression_trailing_trivia};
-use vize_l1::markup::entity::EntityContext;
-use vize_relief::ExpressionNode;
+use vize_ast::ExpressionNode;
+use vize_ir_l1::markup::entity::EntityContext;
+use vize_shared_lib::expression_guard::{
+    expression_is_safe_to_parse, is_expression_trailing_trivia,
+};
 
 pub(super) fn check(
     ctx: &mut LintContext<'_>,
@@ -78,7 +80,7 @@ fn check_v_for(visitor: &mut ThisMembers<'_, '_>, source: &str) {
     if !expression_is_safe_to_parse(source) {
         return;
     }
-    let (bindings, iterable) = vize_croquis::drawer::parse_v_for_expression(source);
+    let (bindings, iterable) = vize_semantic::drawer::parse_v_for_expression(source);
     if bindings.is_empty() {
         return;
     }

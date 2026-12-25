@@ -12,9 +12,9 @@ Follow the [relationship map](#project-relationship-map) from your entry point�
 `@vizejs/vite-plugin`—to the crate responsible for the output. Then use the
 [Source Guide](./source-guide.md) to find files and the [Crate Reference](./crates.md) to identify APIs.
 
-The diagrams describe the existing product pipeline under `crates/`. The experimental level
-pipeline lives separately under `davinci/`; its roadmap and migration gates are recorded in the
-[level restructure decision](https://github.com/ubugeeei-prod/vize/blob/main/docs/davinci/decisions/2026-09-27-level-restructure%2Emd).
+The diagrams describe the existing product pipeline. The experimental level
+pipeline lives separately under `next/`; its roadmap and migration gates are recorded in the
+[level restructure decision](https://github.com/ubugeeei-prod/vize/blob/main/docs/next/decisions/2026-09-27-level-restructure%2Emd).
 Internal architecture continues to change.
 
 ## Project Relationship Map
@@ -27,12 +27,12 @@ graph TD
     App["Vue apps<br/>real projects"] --> Vite["@vizejs/vite-plugin"]
     App --> Nuxt["@vizejs/nuxt"]
     App --> Cli["vize CLI"]
-    Editor["Editors"] --> Maestro["vize_maestro<br/>LSP"]
+    Editor["Editors"] --> Maestro["vize_language_server<br/>LSP"]
     Browser["Playground & docs"] --> Wasm["@vizejs/wasm"]
     MuseaUi["Musea gallery"] --> MuseaPkg["@vizejs/vite-plugin-musea"]
     Oxlint["Oxlint"] --> OxlintPkg["oxlint-plugin-vize"]
 
-    Vite --> Vitrine["vize_vitrine<br/>NAPI bridge"]
+    Vite --> Vitrine["vize_ffi<br/>NAPI bridge"]
     Nuxt --> Vitrine
     Wasm --> Vitrine
     MuseaPkg --> Vitrine
@@ -40,20 +40,20 @@ graph TD
     Cli --> Core["Rust workspace"]
     Vitrine --> Core
 
-    Core --> Armature["vize_armature<br/>parser"]
-    Armature --> Relief["vize_relief<br/>AST"]
-    Relief --> Croquis["vize_croquis<br/>semantic sketch"]
+    Core --> Armature["vize_parser<br/>parser"]
+    Armature --> Relief["vize_ast<br/>AST"]
+    Relief --> Croquis["vize_semantic<br/>semantic sketch"]
     Croquis --> Atelier["Atelier compilers"]
-    Atelier --> Dom["vize_atelier_dom"]
-    Atelier --> Vapor["vize_atelier_vapor"]
-    Atelier --> Ssr["vize_atelier_ssr"]
-    Atelier --> Sfc["vize_atelier_sfc"]
+    Atelier --> Dom["vize_compiler_vdom"]
+    Atelier --> Vapor["vize_compiler_vapor"]
+    Atelier --> Ssr["vize_compiler_ssr"]
+    Atelier --> Sfc["vize_compiler_sfc"]
 
-    Croquis --> Canon["vize_canon<br/>type checking"]
-    Croquis --> Patina["vize_patina<br/>linting"]
-    Relief --> Glyph["vize_glyph<br/>formatting"]
+    Croquis --> Canon["vize_typechecker<br/>type checking"]
+    Croquis --> Patina["vize_linter<br/>linting"]
+    Relief --> Glyph["vize_formatter<br/>formatting"]
     Croquis --> Maestro
-    Relief --> Musea["vize_musea<br/>gallery core"]
+    Relief --> Musea["vize_gallery<br/>gallery core"]
 
     Oxc["OXC"] --> Croquis
     Corsa["corsa-bind"] --> Canon
@@ -88,9 +88,9 @@ graph LR
 3. **Relief** (AST) — The intermediate representation. All downstream stages operate on this shared AST, eliminating redundant parsing.
 4. **Croquis** (Semantic Analysis) — Resolves template expressions, tracks variable scopes, detects binding types (setup, data, props, inject), and validates expression correctness. Uses OXC for JavaScript/TypeScript AST parsing.
 5. **Atelier** (Compilation) — Transforms the analyzed AST into JavaScript output. Three backends serve different targets:
-   - **VDOM** (`vize_atelier_dom`) — `createVNode`/`h` calls with patch flag optimization and static hoisting
-   - **Vapor** (`vize_atelier_vapor`) — Fine-grained reactive code with direct DOM manipulation (no VDOM)
-   - **SSR** (`vize_atelier_ssr`) — String concatenation with hydration markers
+   - **VDOM** (`vize_compiler_vdom`) — `createVNode`/`h` calls with patch flag optimization and static hoisting
+   - **Vapor** (`vize_compiler_vapor`) — Fine-grained reactive code with direct DOM manipulation (no VDOM)
+   - **SSR** (`vize_compiler_ssr`) — String concatenation with hydration markers
 6. **Output** — Generated JavaScript code with source maps
 
 ## Tool Lanes
@@ -113,7 +113,7 @@ graph TD
 Sharing parsing and AST infrastructure reduces duplicated language handling. Compatibility still
 needs fixture and integration tests for each compiler and tool surface.
 
-For type checking, `vize_canon` adds one more step: it generates virtual TypeScript from Vue SFCs and asks Corsa project sessions from [`corsa-bind`](https://github.com/ubugeeei/corsa-bind) for native diagnostics, then maps those results back onto the original files.
+For type checking, `vize_typechecker` adds one more step: it generates virtual TypeScript from Vue SFCs and asks Corsa project sessions from [`corsa-bind`](https://github.com/ubugeeei/corsa-bind) for native diagnostics, then maps those results back onto the original files.
 
 The implementation workflow is documented in
 [Language Engineering Practices](./language-engineering-practices.md), which maps parser,
@@ -125,22 +125,22 @@ parity, benchmark, and readiness evidence expected for review.
 | Layer         | Crate                | Role                                                   |
 | ------------- | -------------------- | ------------------------------------------------------ |
 | Foundation    | `vize_carton`        | Shared utilities, arena allocator, string interning    |
-| AST           | `vize_relief`        | AST node definitions, error types, compiler options    |
-| Parsing       | `vize_armature`      | Tokenizer + recursive descent parser                   |
-| Analysis      | `vize_croquis`       | Semantic analysis, scope tracking, binding detection   |
+| AST           | `vize_ast`        | AST node definitions, error types, compiler options    |
+| Parsing       | `vize_parser`      | Tokenizer + recursive descent parser                   |
+| Analysis      | `vize_semantic`       | Semantic analysis, scope tracking, binding detection   |
 | Compilation   | `vize_atelier_core`  | Shared transform lane, codegen utilities, source maps  |
-| Compilation   | `vize_atelier_dom`   | VDOM code generation                                   |
-| Compilation   | `vize_atelier_vapor` | Vapor mode code generation                             |
-| Compilation   | `vize_atelier_sfc`   | SFC orchestration (script + template + style + HMR)    |
-| Compilation   | `vize_atelier_ssr`   | Server-side rendering compilation                      |
-| Bindings      | `vize_vitrine`       | Node.js (NAPI) + WASM bindings                         |
+| Compilation   | `vize_compiler_vdom`   | VDOM code generation                                   |
+| Compilation   | `vize_compiler_vapor` | Vapor mode code generation                             |
+| Compilation   | `vize_compiler_sfc`   | SFC orchestration (script + template + style + HMR)    |
+| Compilation   | `vize_compiler_ssr`   | Server-side rendering compilation                      |
+| Bindings      | `vize_ffi`       | Node.js (NAPI) + WASM bindings                         |
 | CLI           | `vize`               | Command-line interface (clap + rayon)                  |
-| Type Checking | `vize_canon`         | Native TypeScript and Vue diagnostics via `corsa-bind` |
-| Linting       | `vize_patina`        | Vue.js linter with i18n (en/ja/zh)                     |
-| Formatting    | `vize_glyph`         | Vue.js formatter (template + script + style)           |
-| LSP           | `vize_maestro`       | Language Server Protocol (tower-lsp)                   |
-| Musea         | `vize_musea`         | Art parsing, docs, palette, autogen, and VRT core      |
-| TUI           | `vize_fresco`        | Terminal UI framework (crossterm + taffy)              |
+| Type Checking | `vize_typechecker`         | Native TypeScript and Vue diagnostics via `corsa-bind` |
+| Linting       | `vize_linter`        | Vue.js linter with i18n (en/ja/zh)                     |
+| Formatting    | `vize_formatter`         | Vue.js formatter (template + script + style)           |
+| LSP           | `vize_language_server`       | Language Server Protocol (tower-lsp)                   |
+| Musea         | `vize_gallery`         | Art parsing, docs, palette, autogen, and VRT core      |
+| TUI           | `vize_tui`        | Terminal UI framework (crossterm + taffy)              |
 
 The gallery UI and dev-server integration for Musea live in the JavaScript package
 `@vizejs/vite-plugin-musea`; the Rust crate focuses on the parsing and generation core.
@@ -176,7 +176,7 @@ The analogy between software compilation and artistic creation is surprisingly d
 - The **linter** (Patina) examines the surface finish — finding imperfections that affect the overall quality
 - The **formatter** (Glyph) ensures consistent proportions — like a typographer carving letterforms with precise spacing
 
-This naming convention makes the crate hierarchy intuitive: when you see `vize_atelier_dom`, you immediately understand it is a _workshop_ that produces _VDOM output_.
+This naming convention makes the crate hierarchy intuitive: when you see `vize_compiler_vdom`, you immediately understand it is a _workshop_ that produces _VDOM output_.
 
 ## External Dependencies
 
@@ -184,12 +184,12 @@ Vize integrates with the broader Rust ecosystem for specialized tasks:
 
 | Dependency                                               | Purpose                                            | Used By                                     |
 | -------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------- |
-| [OXC](https://oxc.rs/)                                   | JavaScript/TypeScript AST parsing                  | `vize_croquis`, `vize_atelier_core`         |
-| [Rayon](https://docs.rs/rayon)                           | Data-parallel multi-threading                      | `vize`, `vize_vitrine`                      |
+| [OXC](https://oxc.rs/)                                   | JavaScript/TypeScript AST parsing                  | `vize_semantic`, `vize_atelier_core`         |
+| [Rayon](https://docs.rs/rayon)                           | Data-parallel multi-threading                      | `vize`, `vize_ffi`                      |
 | [bumpalo](https://docs.rs/bumpalo)                       | Arena allocation for AST nodes                     | `vize_carton`                               |
-| [LightningCSS](https://lightningcss.dev/)                | CSS parsing and transformation                     | `vize_atelier_sfc`                          |
-| [`corsa-bind`](https://github.com/ubugeeei/corsa-bind)   | Native TypeScript project sessions and diagnostics | `vize_canon`, `vize_maestro`, `vize_patina` |
-| [tower-lsp](https://docs.rs/tower-lsp)                   | LSP server framework                               | `vize_maestro`                              |
+| [LightningCSS](https://lightningcss.dev/)                | CSS parsing and transformation                     | `vize_compiler_sfc`                          |
+| [`corsa-bind`](https://github.com/ubugeeei/corsa-bind)   | Native TypeScript project sessions and diagnostics | `vize_typechecker`, `vize_language_server`, `vize_linter` |
+| [tower-lsp](https://docs.rs/tower-lsp)                   | LSP server framework                               | `vize_language_server`                              |
 | [clap](https://docs.rs/clap)                             | CLI argument parsing                               | `vize`                                      |
-| [wasm-bindgen](https://rustwasm.github.io/wasm-bindgen/) | WASM-JavaScript interop                            | `vize_vitrine`                              |
-| [napi-rs](https://napi.rs/)                              | Node.js native addon bindings                      | `vize_vitrine`                              |
+| [wasm-bindgen](https://rustwasm.github.io/wasm-bindgen/) | WASM-JavaScript interop                            | `vize_ffi`                              |
+| [napi-rs](https://napi.rs/)                              | Node.js native addon bindings                      | `vize_ffi`                              |

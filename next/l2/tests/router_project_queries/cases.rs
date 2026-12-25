@@ -1,5 +1,5 @@
-use vize_l0::{Allocator, Span, String};
-use vize_l2::framework::vue_router::{NamedRoute, OpenReason, RouteFacts, RouterTree};
+use vize_ir_l2::framework::vue_router::{NamedRoute, OpenReason, RouteFacts, RouterTree};
+use vize_shared_lib::{Allocator, Span, String};
 
 mod custody;
 mod programs;

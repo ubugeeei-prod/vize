@@ -41,9 +41,9 @@ use oxc_allocator::Allocator;
 use oxc_ast::ast::{Expression, Statement};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::cstr;
-use vize_l2::dialect::petite::{PetiteDirectiveKind, PetiteScopeShape};
-use vize_relief::{DirectiveNode, ElementNode, ExpressionNode};
+use vize_ast::{DirectiveNode, ElementNode, ExpressionNode};
+use vize_ir_l2::dialect::petite::{PetiteDirectiveKind, PetiteScopeShape};
+use vize_shared_lib::cstr;
 
 static META: RuleMeta = RuleMeta {
     name: "petite-vue/valid-v-scope",

@@ -54,7 +54,7 @@ jobs {
         shell = "bash"
         run = ci.workflowScript("verify-the-exact-source-checkout.sh")
       }
-      ci.command("Reject a stale generated manifest", "node tools/commands/release/v1-support-matrix.ts --check")
+      ci.command("Reject a stale generated manifest", "node .x/commands/release/v1-support-matrix.ts --check")
       new Dynamic {
         name = "Verify closed support, boundary and identity inventories"
         shell = "bash"
@@ -234,7 +234,7 @@ jobs {
       ci.use("./.github/actions/setup-rust-script")
       ci.command("Require clean source inputs", "git diff --exit-code HEAD --")
       ci.command("Install the frozen source graph", "vp install --frozen-lockfile --prefer-offline")
-      ci.command("Build the candidate's actual native image", "vp run --filter './npm/native' build:ci")
+      ci.command("Build the candidate's actual native image", "vp run --filter './ffi/node' build:ci")
       new Dynamic {
         name = "Capture the actual source image authority"
         shell = "bash"
@@ -248,7 +248,7 @@ jobs {
       new Dynamic {
         name = "Pack the vize launcher that runs the native image"
         `if` = "${{ matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}"
-        `working-directory` = "npm/cli"
+        `working-directory` = "cli/npm/vize"
         run = "vp pack"
       }
       new Dynamic {
@@ -267,13 +267,13 @@ jobs {
         name = "Pack the Musea gallery that uses that plugin"
         `if` = "${{ matrix.platform == 'linux' && matrix.arch == 'x64' && matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}"
         shell = "bash"
-        run = "vp run --filter './npm/builder/vite-musea' build"
+        run = "vp run --filter './gallery/adapters/vite-plugin' build"
       }
       new Dynamic {
         name = "Pack Musea's MCP server and Nuxt layer"
         `if` = "${{ matrix.platform == 'linux' && matrix.arch == 'x64' && matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}"
         shell = "bash"
-        run = "vp run --filter './npm/mcp-musea' --filter './npm/framework/musea-nuxt' build"
+        run = "vp run --filter './gallery/mcp' --filter './gallery/adapters/nuxt' build"
       }
       new Dynamic {
         name = "Install the pinned VS Code that shows Musea's art files"
@@ -285,9 +285,9 @@ jobs {
       new Dynamic {
         name = "Build the Windows entry of the content mapper"
         `if` = "${{ runner.os == 'Windows' }}"
-        run = "node tools/support/github/native-cli.ts build-launcher npm/cli/bin/vize-content-mapper.exe"
+        run = "node .x/support/github/native-cli.ts build-launcher cli/npm/vize/bin/vize-content-mapper.exe"
       }
-      ci.command("Observe both actual processes before five-case admission", "node tools/commands/release/v1-compiler-five-case.ts")
+      ci.command("Observe both actual processes before five-case admission", "node .x/commands/release/v1-compiler-five-case.ts")
       new Dynamic {
         name = "Publish only verified five-case bundles"
         `if` = "${{ matrix.platform == 'linux' && matrix.arch == 'x64' }}"
@@ -321,7 +321,7 @@ jobs {
         name = "Replay every VDOM language under Bun"
         `if` = "${{ matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}"
         env { VIZE_BUN_HOST_EXECUTABLE = "${{ steps.bun-host.outputs.bun-path }}" }
-        run = "node tools/commands/release/v1-compiler-five-case.ts --host-bun"
+        run = "node .x/commands/release/v1-compiler-five-case.ts --host-bun"
       }
       new Dynamic {
         name = "Publish verified Bun VDOM host receipts"
@@ -343,7 +343,7 @@ jobs {
       new Dynamic {
         name = "Replay every VDOM language under Node 22"
         `if` = "${{ matrix.backend == 'vdom' && matrix.source-kind == 'sfc-js' }}"
-        run = "node tools/commands/release/v1-compiler-five-case.ts --host-node22"
+        run = "node .x/commands/release/v1-compiler-five-case.ts --host-node22"
       }
       new Dynamic {
         name = "Publish verified Node 22 VDOM host receipts"
@@ -364,10 +364,10 @@ jobs {
           name = "v1-five-case-raw-${{ env.SOURCE_SHA }}-${{ matrix.platform }}-${{ matrix.arch }}-compiler-${{ matrix.backend }}-${{ matrix.source-kind }}-${{ github.run_attempt }}"
           path = """
             .qualification/v1-compiler-five-case/raw
-            npm/native/*.node
-            npm/native/index.js
-            npm/native/index.d.ts
-            npm/native/.artifacts/native/build-token-receipt.json
+            ffi/node/*.node
+            ffi/node/index.js
+            ffi/node/index.d.ts
+            ffi/node/.artifacts/native/build-token-receipt.json
             """
           archive = true
           `include-hidden-files` = true
@@ -435,11 +435,11 @@ jobs {
       ci.use("./.github/actions/setup-rust-script")
       ci.command("Require clean source inputs", "git diff --exit-code HEAD --")
       ci.command("Install the frozen source graph", "vp install --frozen-lockfile --prefer-offline")
-      ci.command("Build the musl image", #"node tools/support/github/build-napi-package.ts npm/native ../../crates/vize_vitrine/Cargo.toml vize_vitrine "$RELEASE_TARGET" --cross-compile"#)
-      ci.command("Apply the native package entrypoint to the cross-build", "node npm/native/scripts/sync-entrypoint.mjs")
+      ci.command("Build the musl image", #"node .x/support/github/build-napi-package.ts ffi/node ../../ffi/ffi/Cargo.toml vize_ffi "$RELEASE_TARGET" --cross-compile"#)
+      ci.command("Apply the native package entrypoint to the cross-build", "node ffi/node/scripts/sync-entrypoint.mjs")
       new Dynamic {
         name = "Pack the vize launcher that runs the musl image"
-        `working-directory` = "npm/cli"
+        `working-directory` = "cli/npm/vize"
         run = "vp pack"
       }
       new Dynamic {
@@ -465,9 +465,9 @@ jobs {
           name = "v1-five-case-raw-${{ env.SOURCE_SHA }}-linux-${{ matrix.arch }}-musl-${{ github.run_attempt }}"
           path = """
             .qualification/v1-compiler-five-case/raw
-            npm/native/*.node
-            npm/native/index.js
-            npm/native/index.d.ts
+            ffi/node/*.node
+            ffi/node/index.js
+            ffi/node/index.d.ts
             """
           `include-hidden-files` = true
           `if-no-files-found` = "warn"

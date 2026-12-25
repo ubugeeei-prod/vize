@@ -1,6 +1,6 @@
 use serde_json::{Value, json};
-use vize_patina::rules::vue::{SfcElementOrderGroup, SfcElementOrderOptions};
-use vize_patina::{HelpLevel, LintPreset, LintResult, Linter, Severity};
+use vize_linter::rules::vue::{SfcElementOrderGroup, SfcElementOrderOptions};
+use vize_linter::{HelpLevel, LintPreset, LintResult, Linter, Severity};
 
 fn whole(result: &LintResult) -> Value {
     json!({

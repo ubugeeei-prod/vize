@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const toolPath = path.join(root, "tools", "commands", "fixtures", "compiler-diff-report.rs");
+const toolPath = path.join(root, ".x", "commands", "fixtures", "compiler-diff-report.rs");
 
 function writeFakeVizePreload(directory: string): string {
   const preloadPath = path.join(directory, "fake-vize.cjs");

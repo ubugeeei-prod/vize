@@ -68,7 +68,7 @@ const hooks = registerHooks({
   },
 });
 const { AUTO_INSERT_METHOD, createAutoInsertMiddleware } =
-  await import("../../../editors/vscode/src/auto-insert.ts");
+  await import("../../../language_tools/editors/vscode/src/auto-insert.ts");
 hooks.deregister();
 
 export function deferred<T>() {

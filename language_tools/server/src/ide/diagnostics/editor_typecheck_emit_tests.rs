@@ -57,8 +57,8 @@ fn original_emit_preserves_complete_editor_diagnostics_and_typed_hover() {
     ];
     state.update_virtual_docs(&uri, ORIGINAL);
     crate::runtime::block_on(async {
-        let bridge = Arc::new(vize_canon::CorsaBridge::with_config(
-            vize_canon::CorsaBridgeConfig {
+        let bridge = Arc::new(vize_typechecker::CorsaBridge::with_config(
+            vize_typechecker::CorsaBridgeConfig {
                 corsa_path: Some(corsa.clone()),
                 working_dir: Some(project.path().to_path_buf()),
                 timeout_ms: 30_000,

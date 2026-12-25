@@ -1,5 +1,5 @@
 use tower_lsp::lsp_types::Hover;
-use vize_croquis::{Drawer, DrawerOptions, ScopeKind};
+use vize_semantic::{Drawer, DrawerOptions, ScopeKind};
 
 use super::{HoverBuilder, HoverService};
 use crate::ide::IdeContext;
@@ -13,8 +13,8 @@ impl HoverService {
             return None;
         }
 
-        let allocator = vize_l0::Allocator::new();
-        let (root, _errors) = vize_armature::parse_document(&allocator, &ctx.content);
+        let allocator = vize_shared_lib::Allocator::new();
+        let (root, _errors) = vize_parser::parse_document(&allocator, &ctx.content);
 
         let mut drawer = Drawer::with_options(DrawerOptions::full());
         drawer.draw_template(&root);
@@ -38,7 +38,7 @@ impl HoverService {
             .map(|(_, binding, scope_kind)| (binding, scope_kind))?;
 
         let inferred_type = Self::binding_type_to_ts_display(binding.binding_type);
-        let signature = vize_l0::cstr!("{word}: {inferred_type}");
+        let signature = vize_shared_lib::cstr!("{word}: {inferred_type}");
 
         let scope_note = match scope_kind {
             ScopeKind::VFor => {

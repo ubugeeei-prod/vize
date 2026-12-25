@@ -163,7 +163,7 @@ fn stylus_spellings_read_line_comment_directives_alike() {
         ]))
         .with_report_unused_disable_directives(true);
     for lang in ["stylus", "styl"] {
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<template><div /></template>\n<style lang=\"{lang}\">\n// eslint-disable-next-line css/no-important\n.a\n  color red\n</style>"
         );
         let unused = linter

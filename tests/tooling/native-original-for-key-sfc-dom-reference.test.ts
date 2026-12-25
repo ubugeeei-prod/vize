@@ -12,7 +12,7 @@ import {
 const ts = createRequire(new URL("../package.json", import.meta.url))("typescript");
 const inputRaw = fs.readFileSync(
   new URL(
-    "../../crates/vize_atelier_sfc/tests/fixtures/native_original_for_key_inputs_vue_3_5_35.json",
+    "../../compiler/sfc/tests/fixtures/native_original_for_key_inputs_vue_3_5_35.json",
     import.meta.url,
   ),
   "utf8",
@@ -21,7 +21,7 @@ const pack = JSON.parse(inputRaw);
 const goldens = JSON.parse(
   fs.readFileSync(
     new URL(
-      "../../crates/vize_atelier_sfc/tests/fixtures/native_original_for_key_sfc_vue_3_5_35.json",
+      "../../compiler/sfc/tests/fixtures/native_original_for_key_sfc_vue_3_5_35.json",
       import.meta.url,
     ),
     "utf8",
@@ -181,7 +181,7 @@ test("nine original ForKey inputs use complete independently reviewed current or
     assert.equal(captured.sourceRevision, process.env.GITHUB_SHA);
   }
   assert.equal(captured.schema, "vize.native-sfc.original-for-key-capture");
-  assert.equal(captured.adapter, "vize_atelier_sfc::compile_native_selected_setup_sfc_dom");
+  assert.equal(captured.adapter, "vize_compiler_sfc::compile_native_selected_setup_sfc_dom");
   assert.equal(captured.qualification, "current-complete-native-goldens-matched");
   assert.equal(captured.nativeGoldenComparisonPerformed, true);
   assert.deepEqual(captured.failures, []);
@@ -275,7 +275,7 @@ after(() => {
     runtimeAttempts.length === fixtures.length &&
     runtimeAttempts.every((attempt: any) => attempt.state === "matched");
   const common = {
-    adapter: "vize_atelier_sfc::compile_native_selected_setup_sfc_dom",
+    adapter: "vize_compiler_sfc::compile_native_selected_setup_sfc_dom",
     qualification:
       nativeGoldensMatched && primaryMatched && runtimeMatched
         ? "complete-current-oracles-matched"

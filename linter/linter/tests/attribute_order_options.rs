@@ -5,8 +5,8 @@
 //! ranges must equal the ranges eslint-plugin-vue reports for the same source
 //! and options.
 use serde_json::{Value, json};
-use vize_l0::config::ConfigLintRuleOptions;
-use vize_patina::{LintPreset, Linter};
+use vize_linter::{LintPreset, Linter};
+use vize_shared_lib::config::ConfigLintRuleOptions;
 
 const CORPUS: &str =
     include_str!("../../../tests/_fixtures/differential/linter/attribute-order-options/cases.json");

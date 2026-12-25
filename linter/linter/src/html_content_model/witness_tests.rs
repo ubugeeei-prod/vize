@@ -8,10 +8,10 @@ mod witnesses {
         facts, witnessed,
     };
     use crate::html_content_model::{Skeleton, authored_skeleton, compose};
-    use vize_l0::analysis::ids;
-    use vize_l0::diag::verify::{WitnessError, verify};
-    use vize_l0::diag::{Diagnostic, Stage, WitnessChain, WitnessLink};
-    use vize_l0::{Allocator, Span, String};
+    use vize_shared_lib::analysis::ids;
+    use vize_shared_lib::diag::verify::{WitnessError, verify};
+    use vize_shared_lib::diag::{Diagnostic, Stage, WitnessChain, WitnessLink};
+    use vize_shared_lib::{Allocator, Span, String};
 
     fn evidence(files: &[(&str, &str)]) -> NestingEvidence {
         let skeletons: Vec<Skeleton> = files

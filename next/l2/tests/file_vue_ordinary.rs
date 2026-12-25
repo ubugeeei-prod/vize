@@ -1,8 +1,4 @@
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::{
         Vue,
         vue::{DescriptorOptions, L1Ir, ScriptRole, ScriptView},
@@ -13,12 +9,16 @@ use vize_l1::{
     },
     markup::SurfaceParseOptions,
 };
-use vize_l2::{
+use vize_ir_l2::{
     file::L2Ir,
     lang::js::{
         L2IrProducer, OrdinaryIssue, OrdinaryIssueKind, ProgramInput, ProgramScope,
         VueOrdinaryEmpty,
     },
+};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
 };
 
 mod vue_ordinary_cases;

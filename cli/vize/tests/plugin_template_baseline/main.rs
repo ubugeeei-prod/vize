@@ -1,13 +1,13 @@
 //! Original public SDK and Doctor contracts for a scoped Vue template.
 use davinci_harness::alloc::{self, CountingAllocator};
 use std::{alloc::System, hint::black_box};
-use vize_croquis_cf::TemplateComplexity;
-use vize_l0::analysis::AnalysisManager;
-use vize_patina::plugin_batch::{
+use vize_linter::plugin_batch::{
     batch::{PluginSpec, build_batch, diagnostics},
     document::PluginDocument,
     facts::REGISTRY,
 };
+use vize_semantic_project::TemplateComplexity;
+use vize_shared_lib::analysis::AnalysisManager;
 
 #[global_allocator]
 static ALLOCATOR: CountingAllocator<System> = CountingAllocator::system();

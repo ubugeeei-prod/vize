@@ -2,10 +2,10 @@
 
 use serde::Deserialize;
 use serde_json::{Value, json};
-use vize_glyph::native_doc::{LineEnding, PrintOptions, vue1_text_document};
-use vize_l0::{Allocator, SourceRoot, Span};
-use vize_l1::embed::EmbedSource;
-use vize_l1::framework::vue::version::v1::surface;
+use vize_formatter::native_doc::{LineEnding, PrintOptions, vue1_text_document};
+use vize_ir_l1::embed::EmbedSource;
+use vize_ir_l1::framework::vue::version::v1::surface;
+use vize_shared_lib::{Allocator, SourceRoot, Span};
 
 mod custody;
 mod refusals;

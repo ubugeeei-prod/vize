@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/config/pkl/scripts/.github/actions/app-e2e-row/scripts/run-planned-app-e2e-row.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/scripts/.github/actions/app-e2e-row/scripts/run-planned-app-e2e-row.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 set -euo pipefail
 mkdir -p target/app-e2e-logs
 timeout --signal=TERM --kill-after=15s "$PLANNED_TIMEOUT" \

@@ -39,7 +39,9 @@ export function assertPlatformVsix(
 ): ProviderReceipt {
   const head = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
   const source = providerSource(head, pinnedSource);
-  const version = readJson(path.join(root, "npm/typescript-plugin/package.json")).version;
+  const version = readJson(
+    path.join(root, "typechecker/adapters/typescript-plugin/package.json"),
+  ).version;
   assert(
     fs.statSync(vsix).size <= platformVsixLimit,
     "Platform VSIX exceeds 50MB (measured released add-ons compress to 24–28MB)",
@@ -85,7 +87,7 @@ export function assertPlatformVsix(
     if (providerFiles.includes(file.path as (typeof providerFiles)[number]))
       assert.deepEqual(
         bytes,
-        fs.readFileSync(path.join(root, "npm/native", file.path)),
+        fs.readFileSync(path.join(root, "ffi/node", file.path)),
         `VSIX ${file.path} differs from canonical source`,
       );
   }
@@ -118,7 +120,7 @@ export function assertPlatformVsix(
     // 5MB ceiling. The larger add-on has a separate bounded policy above.
     execFileSync(
       "rust-script",
-      [path.join(root, "tools/commands/editors/vscode/assert-vsix-package.rs"), base],
+      [path.join(root, ".x/commands/editors/vscode/assert-vsix-package.rs"), base],
       { cwd: root, stdio: "inherit" },
     );
   } finally {

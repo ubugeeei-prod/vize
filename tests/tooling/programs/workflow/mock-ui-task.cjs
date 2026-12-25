@@ -1,5 +1,5 @@
 const fs = require("node:fs");
-const first = process.argv[4] === "./npm/native";
+const first = process.argv[4] === "./ffi/node";
 const snapshot = fs.existsSync(process.env.PHASE_OUTCOME)
   ? JSON.parse(fs.readFileSync(process.env.PHASE_OUTCOME, "utf8"))
   : null;

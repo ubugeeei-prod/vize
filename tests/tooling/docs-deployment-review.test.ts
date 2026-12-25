@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import * as metadata from "../../tools/support/compat/github/docs-deployment-api.ts";
-import { publicationState } from "../../tools/support/compat/github/docs-deployment-history.ts";
-import { publishedReceipt } from "../../tools/support/compat/github/docs-deployment-policy.ts";
+import * as metadata from "../../.x/support/compat/github/docs-deployment-api.ts";
+import { publicationState } from "../../.x/support/compat/github/docs-deployment-history.ts";
+import { publishedReceipt } from "../../.x/support/compat/github/docs-deployment-policy.ts";
 import { history } from "./support/docs-deployment-history.ts";
 import { custodyFixture } from "./support/docs-deployment-custody.ts";
 import { build, repositoryId, run, sourceSha } from "./support/docs-deployment.ts";

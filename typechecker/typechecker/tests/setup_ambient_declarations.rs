@@ -4,7 +4,7 @@
 #![expect(clippy::disallowed_macros, reason = "fixtures use std strings")]
 #![expect(clippy::disallowed_methods, reason = "fixtures use std strings")]
 #![expect(clippy::disallowed_types, reason = "fixtures use std strings")]
-use vize_canon::VirtualProject;
+use vize_typechecker::VirtualProject;
 
 fn virtual_source(source: &str) -> String {
     let dir = tempfile::tempdir().unwrap();

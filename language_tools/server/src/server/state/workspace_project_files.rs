@@ -8,7 +8,7 @@ use futures::{channel::oneshot, lock::Mutex};
 use ignore::WalkBuilder;
 use parking_lot::RwLock;
 use tower_lsp::lsp_types::{FileChangeType, FileEvent, Url};
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 
 use super::{ServerState, global_components::is_excluded_directory};
 
@@ -416,7 +416,7 @@ impl ServerState {
                         let text = std::fs::read_to_string(&path).map_err(|error| {
                             std::io::Error::new(
                                 error.kind(),
-                                vize_l0::cstr!("{}: {error}", path.display()).as_str(),
+                                vize_shared_lib::cstr!("{}: {error}", path.display()).as_str(),
                             )
                         })?;
                         Ok((path, Arc::new(text)))

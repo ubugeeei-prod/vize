@@ -5,8 +5,8 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const vsix = path.join(root, "editors/vscode/dist/vize.vsix");
-const source = path.join(root, "npm/typescript-plugin");
+const vsix = path.join(root, "language_tools/editors/vscode/dist/vize.vsix");
+const source = path.join(root, "typechecker/adapters/typescript-plugin");
 const files = fs
   .readdirSync(source)
   .filter((name) => /\.cjs$|\.d\.cts$|^README\.md$|^package\.json$/.test(name));

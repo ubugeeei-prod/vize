@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/01-patina-document-phase/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/01-patina-document-phase/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Patina mixed document phase
 on:
   pull_request:
@@ -9,8 +9,8 @@ on:
       - reopened
     paths:
       - .github/workflows/01-patina-document-phase.yml
-      - tools/ci/workflows/01-patina-document-phase/**
-      - crates/vize_patina/**
+      - .x/ci/workflows/01-patina-document-phase/**
+      - linter/linter/**
   workflow_dispatch: {}
 permissions:
   contents: read
@@ -43,7 +43,7 @@ jobs:
         with:
           node-version: 24.14.0
       - name: Capture actual mixed packets before equality assertions
-        run: node tools/ci/workflows/01-patina-document-phase/observe.ts
+        run: node .x/ci/workflows/01-patina-document-phase/observe.ts
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:

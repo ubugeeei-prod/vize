@@ -1,7 +1,7 @@
 // Register typechecker fix-history packs (#6879): pack files, manifest
 // projects, registry entries, the Rust test body and the ledger state.
 //
-//   node tools/commands/fixtures/typechecker-fix-history-pack.ts [--capture DIR] SPEC.json|PACK...
+//   node .x/commands/fixtures/typechecker-fix-history-pack.ts [--capture DIR] SPEC.json|PACK...
 //
 // A SPEC.json names a new or changed pack:
 //   { pack, module, test, regressionCommit, historicalIssue, checkerOptions?,
@@ -12,7 +12,7 @@
 // its cases.json (for example after taking main's manifest in a conflict).
 // Diagnostics come from DIR/<pack>/<case>.json when present (arrays of
 // runner diagnostics), else from the existing cases.json, else stay empty.
-// Run `cargo fmt -p vize_canon` afterwards.
+// Run `cargo fmt -p vize_typechecker` afterwards.
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
@@ -25,8 +25,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../.
 const fixtures = path.join(root, "tests/_fixtures/differential/typechecker");
 const manifestPath = path.join(fixtures, "manifest.json");
 const registryPath = path.join(fixtures, "fix-history-packs.json");
-const casesDir = path.join(root, "crates/vize_canon/tests/fix_history_cases");
-const ledgerPath = path.join(root, "docs/davinci/plan/typechecker-fix-history.tsv");
+const casesDir = path.join(root, "typechecker/typechecker/tests/fix_history_cases");
+const ledgerPath = path.join(root, "docs/next/plan/typechecker-fix-history.tsv");
 const admitted = "batch-start-actions-verified";
 const contract = {
   requiredTier: "T1",

@@ -1,12 +1,12 @@
 <h1 align="center">
-  <img src="https://raw.githubusercontent.com/ubugeeei-prod/vize/main/assets/crates/vize_maestro.svg" alt="vize_maestro logo" width="120" height="120" /><br>
-  vize_maestro
+  <img src="https://raw.githubusercontent.com/ubugeeei-prod/vize/main/assets/crates/vize_maestro.svg" alt="vize_language_server logo" width="120" height="120" /><br>
+  vize_language_server
 </h1>
 
 Support and deprecation guarantees are defined in the
 [Rust crate support tiers](https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#rust-crate-support-tiers).
 
-`vize_maestro` is the Language Server Protocol implementation for Vize.
+`vize_language_server` is the Language Server Protocol implementation for Vize.
 
 ## Highlights
 
@@ -25,9 +25,9 @@ Support and deprecation guarantees are defined in the
 
 ## Related Crates
 
-- `vize_patina` powers lint diagnostics
-- `vize_canon` powers type-aware editor features
-- `vize_glyph` powers formatting when enabled
+- `vize_linter` powers lint diagnostics
+- `vize_typechecker` powers type-aware editor features
+- `vize_formatter` powers formatting when enabled
 
 ## License
 

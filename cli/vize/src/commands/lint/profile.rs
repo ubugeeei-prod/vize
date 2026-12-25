@@ -5,11 +5,11 @@ use std::sync::Mutex;
 use std::time::Duration;
 
 use super::LintArgs;
-use vize_curator::profile::{
+use vize_inspector::profile::{
     ProfileFileRow, ProfilePhase, ProfilePhaseKind, ProfileReport, print_profile_report,
 };
-use vize_l0::profiler::{AllocationSnapshot, CounterSummary, ProfileSummary};
-use vize_l0::{String, cstr};
+use vize_shared_lib::profiler::{AllocationSnapshot, CounterSummary, ProfileSummary};
+use vize_shared_lib::{String, cstr};
 
 pub(super) struct ProfileContext<'a> {
     pub(super) args: &'a LintArgs,

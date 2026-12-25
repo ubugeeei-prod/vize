@@ -1,9 +1,9 @@
 use super::support::{construct, script};
-use vize_l0::Allocator;
-use vize_l1::embed::Lang;
-use vize_l1_to_l2::vue_file::{VueL2IrIssueKind, VueL2IrProducer, VueScriptRole};
-use vize_l2::file::{DeclarationKind, Namespace};
-use vize_l2::lang::js::ProgramInput;
+use vize_ir_l1::embed::Lang;
+use vize_ir_l1_to_l2::vue_file::{VueL2IrIssueKind, VueL2IrProducer, VueScriptRole};
+use vize_ir_l2::file::{DeclarationKind, Namespace};
+use vize_ir_l2::lang::js::ProgramInput;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn setup_function_exposure_uses_only_actual_unit_scope_declarations() {

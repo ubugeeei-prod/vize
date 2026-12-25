@@ -3,7 +3,7 @@
 use super::{authored_document_skeleton, authored_skeleton};
 use crate::ir::TemplateSyntax;
 use crate::markup::{LintL2Template, MarkupDocument};
-use vize_l0::{Allocator, cstr};
+use vize_shared_lib::{Allocator, cstr};
 
 fn compare(source: &str) {
     let allocator = Allocator::new();
@@ -93,7 +93,10 @@ fn authored_facade_preserves_semantic_boundaries_and_attribute_facts() {
     }
 }
 
-fn element_trace(document: &MarkupDocument<'_>, authored: bool) -> Vec<vize_l0::CompactString> {
+fn element_trace(
+    document: &MarkupDocument<'_>,
+    authored: bool,
+) -> Vec<vize_shared_lib::CompactString> {
     let mut rows = Vec::new();
     let mut enter = |element: crate::markup::MarkupElement<'_>| {
         rows.push(cstr!(
@@ -148,7 +151,7 @@ fn element_trace(document: &MarkupDocument<'_>, authored: bool) -> Vec<vize_l0::
 
 #[test]
 fn authored_element_queries_match_the_non_repairing_template_facade() {
-    use vize_armature::{Parser, ParserOptions, TemplateSyntaxMode};
+    use vize_parser::{Parser, ParserOptions, TemplateSyntaxMode};
     for source in [
         r#"<div v-pre v-bind:x.foo="a" :[name].camel="b" @click.once="save"><template v-for="x in xs" v-pre><span :href="url">{{ raw }}</span></template></div>"#,
         r#"<Comp :title="value"><template #[name]="scope"><slot :name="name" :value="scope"/></template></Comp>"#,

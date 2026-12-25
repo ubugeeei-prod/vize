@@ -4,7 +4,7 @@
 //!
 //! The negative half (an unwitnessed error does not compile; a heuristic
 //! error rule does not compile) is the `compile_fail` doctests on
-//! `vize_l0::diag` and `diagnostic::tier`. This suite pins the
+//! `vize_shared_lib::diag` and `diagnostic::tier`. This suite pins the
 //! positive half as exact values: what each constructor stores, what the
 //! accessors read back, and the witness types' own laws.
 
@@ -12,13 +12,13 @@
 
 use std::panic::catch_unwind;
 
-use vize_l0::diag::{
+use vize_shared_lib::diag::{
     Advisory, Diagnostic, DiagnosticPart, Exemption, PartKind, Severity, Stage, Witness,
     WitnessChain, WitnessKey, WitnessKeyed, WitnessLink,
 };
-use vize_l0::id::NodeId;
-use vize_l0::pass::AnalysisId;
-use vize_l0::{Span, String};
+use vize_shared_lib::id::NodeId;
+use vize_shared_lib::pass::AnalysisId;
+use vize_shared_lib::{Span, String};
 
 static FIXTURE_EXEMPTION: Exemption = Exemption::new("witness_law_fixture", "fixture/kind");
 
@@ -203,8 +203,8 @@ fn an_exemption_name_outside_the_inventory_alphabet_is_refused() {
         ("", "kind", producer),
         ("Vize", "kind", producer),
         ("vize\ts1", "kind", producer),
-        ("vize_l1_to_l2", "", code),
-        ("vize_l1_to_l2", "v-if \"key\"", code),
+        ("vize_ir_l1_to_l2", "", code),
+        ("vize_ir_l1_to_l2", "v-if \"key\"", code),
     ];
     for (name, kind, expected) in refused {
         let message = panic_message(move || {

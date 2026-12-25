@@ -1,5 +1,5 @@
 [package]
-name = "vize_croquis_cf"
+name = "vize_semantic_project"
 autobenches = false
 version.workspace = true
 edition.workspace = true
@@ -11,7 +11,7 @@ metadata.vize.stability = "experimental"
 
 [features]
 # Read component import identity from a retained native SFC in explicit project requests.
-setup-render-products = ["vize_l1_to_l2/setup-component-imports"]
+setup-render-products = ["vize_ir_l1_to_l2/setup-component-imports"]
 default = ["provider-vue-router"]
 # In-tree app-level fact providers compile in behind cargo features (charter
 # #15's first tier, the P4-10a provider contract).
@@ -20,12 +20,12 @@ observed-template-complexity = []
 
 [dependencies]
 vize_carton.workspace = true
-vize_croquis.workspace = true
+vize_semantic.workspace = true
 # The L2 template-complexity facts behind the cross-file complexity report.
-vize_l1_to_l2.workspace = true
+vize_ir_l1_to_l2.workspace = true
 # The P4-1a fact API the template-complexity consumers declare demands on.
-vize_l0.workspace = true
-vize_l1.workspace = true
+vize_shared_lib.workspace = true
+vize_ir_l1.workspace = true
 rustc-hash.workspace = true
 oxc_allocator.workspace = true
 oxc_ast.workspace = true
@@ -41,7 +41,7 @@ fixedbitset.workspace = true
 
 [dev-dependencies]
 davinci_harness.workspace = true
-vize_armature.workspace = true
+vize_parser.workspace = true
 insta.workspace = true
 criterion.workspace = true
 

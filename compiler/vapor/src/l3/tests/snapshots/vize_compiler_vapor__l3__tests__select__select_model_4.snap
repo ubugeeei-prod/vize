@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_vapor/src/s3/tests/select.rs
+source: compiler/vapor/src/s3/tests/select.rs
 expression: native.code
 ---
 import { child as _child, toDisplayString as _toDisplayString, applySelectModel as _applySelectModel, setValue as _setValue, setElementText as _setElementText, renderEffect as _renderEffect, template as _template } from 'vue';

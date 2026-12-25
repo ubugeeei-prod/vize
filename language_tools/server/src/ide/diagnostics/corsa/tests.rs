@@ -1,6 +1,6 @@
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
-use vize_l0::line_index::LineBreaks;
+use vize_shared_lib::line_index::LineBreaks;
 
 // The editor decodes Corsa positions and renders assembled ranges through
 // `LineBreaks::Lsp` (UTF-16 code units).
@@ -114,7 +114,7 @@ defineProps<{ variant?: "primary" | "secondary" }>();
         &descriptor,
         false,
         false,
-        &vize_canon::virtual_ts::VirtualTsOptions::default(),
+        &vize_typechecker::virtual_ts::VirtualTsOptions::default(),
     );
 
     assert_eq!(results.len(), 1);
@@ -156,7 +156,7 @@ defineArt("./Button.vue", { title: "Button" });
     let generated = DiagnosticService::generate_virtual_ts_for_art_with_dependencies(
         content,
         &descriptor,
-        &vize_canon::virtual_ts::VirtualTsOptions::default(),
+        &vize_typechecker::virtual_ts::VirtualTsOptions::default(),
     )
     .expect("virtual TS generated");
     assert_eq!(generated.variants.len(), 1);
@@ -185,7 +185,7 @@ fn editor_virtual_ts_preserves_computed_map_value_types() {
 
     use crate::DiagnosticService;
     use tower_lsp::lsp_types::Url;
-    use vize_canon::{CorsaBridge, CorsaBridgeConfig};
+    use vize_typechecker::{CorsaBridge, CorsaBridgeConfig};
 
     let Some(corsa_path) = resolve_test_tsgo_binary() else {
         return;

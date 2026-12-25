@@ -1,7 +1,7 @@
 //! One retained semantic carrier shared by emission and type checking.
 use super::{BindingOp, Box, ElementOp, Namespace, Op, Region, Vec, VueCssBindOp, css_bind_expr};
-use vize_l0::{Allocator, SourceBlock};
-use vize_l1::container::vue::StyleView;
+use vize_ir_l1::container::vue::StyleView;
+use vize_shared_lib::{Allocator, SourceBlock};
 
 /// Every binding belongs to this exact original style and is parsed once.
 pub struct OriginalStyleBindings<'a> {
@@ -30,7 +30,7 @@ impl<'a> OriginalStyleBindings<'a> {
     }
 
     fn read_calls(&mut self, allocator: &'a Allocator) {
-        for call in vize_l1::css::bind::binding_calls_in(self.block) {
+        for call in vize_ir_l1::css::bind::binding_calls_in(self.block) {
             self.bindings.push(BindingOp::VueCssBind(Box::new_in(
                 VueCssBindOp {
                     value: css_bind_expr(allocator, call.expression, call.argument),

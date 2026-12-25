@@ -6,7 +6,7 @@
 //!    [`MarkupRule`](crate::markup::MarkupRule) projection run over the same
 //!    semantic view as the other lint products; and
 //! 2. a **lowering fallback** — rules without a markup entry point run over the
-//!    relief AST produced by `vize_atelier_jsx::lower_source`.
+//!    relief AST produced by `vize_compiler_jsx::lower_source`.
 //!
 //! The first group of tests targets the IR pass (the `#1499` common path); the
 //! `fallback_*` tests keep a template-visitor-only test rule firing over the
@@ -20,7 +20,7 @@ use crate::rules::a11y::{
 };
 use crate::rules::html::DeprecatedElement;
 use crate::rules::vue::{A11yImgAlt, NoVHtml, RequireVForKey};
-use vize_atelier_jsx::JsxLang;
+use vize_compiler_jsx::JsxLang;
 
 fn linter_with(rule: Box<dyn Rule>) -> Linter {
     let mut registry = RuleRegistry::new();
@@ -348,7 +348,7 @@ impl Rule for LegacyImg {
     fn enter_element<'a>(
         &self,
         ctx: &mut crate::context::LintContext<'a>,
-        element: &vize_relief::ElementNode<'a>,
+        element: &vize_ast::ElementNode<'a>,
     ) {
         if element.tag == "img" {
             ctx.warn("legacy img", &element.loc);

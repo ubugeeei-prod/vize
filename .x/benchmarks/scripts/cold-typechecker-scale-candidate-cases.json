@@ -25,7 +25,7 @@
         },
         "changed": [
           {
-            "path": "crates/vize_canon/src/batch/virtual_project/snapshots/vize_canon__batch__virtual_project__tests__pruned_helpers.snap",
+            "path": "typechecker/typechecker/src/batch/virtual_project/snapshots/vize_typechecker__batch__virtual_project__tests__pruned_helpers.snap",
             "base": {
               "bytes": 44093,
               "sha256": "ab0a4270adec1363466e99b8c591cf454f156532822ad3592e26d76077093455",
@@ -38,7 +38,7 @@
             }
           },
           {
-            "path": "crates/vize_canon/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
+            "path": "typechecker/typechecker/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
             "base": {
               "bytes": 8324,
               "sha256": "8b78a238856c7599da7d38bd9f1f354d9394481282230845c5c52ba9056cb133",
@@ -51,7 +51,7 @@
             }
           },
           {
-            "path": "crates/vize_canon/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update.rs",
+            "path": "typechecker/typechecker/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update.rs",
             "base": {
               "bytes": 7930,
               "sha256": "3ef756a73fee830b7e2f62b9e5c4cacbdb67da07f7f9bc296a6ba039a957fe01",
@@ -64,7 +64,7 @@
             }
           },
           {
-            "path": "crates/vize_canon/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update/instance_props.rs",
+            "path": "typechecker/typechecker/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update/instance_props.rs",
             "base": null,
             "head": {
               "bytes": 4249,
@@ -129,7 +129,7 @@
         ],
         "protocol": [
           {
-            "file": "crates/vize/src/commands/check/runner/output.rs",
+            "file": "cli/vize/src/commands/check/runner/output.rs",
             "pin": {
               "bytes": 9574,
               "sha256": "4348cbf296120a240f593b7b2291fb2ac7824a6732452b869a992ea75d9c3fc5",
@@ -137,7 +137,7 @@
             }
           },
           {
-            "file": "crates/vize_canon/src/batch/virtual_project/materialize_stubs.rs",
+            "file": "typechecker/typechecker/src/batch/virtual_project/materialize_stubs.rs",
             "pin": {
               "bytes": 8309,
               "sha256": "a862ffb5cd5d1ef30982eef15122156bd9c559f9586a5c3f0c5a7e5a95c6675f",
@@ -199,7 +199,7 @@
         },
         "changed": [
           {
-            "path": "crates/vize/src/commands/check/runner.rs",
+            "path": "cli/vize/src/commands/check/runner.rs",
             "base": {
               "bytes": 12525,
               "sha256": "2e24b70da2d0ea14734f2bd2250dc0d9776229d170aec53176463dc0a5da103b",
@@ -212,7 +212,7 @@
             }
           },
           {
-            "path": "crates/vize/src/commands/check/runner/execution.rs",
+            "path": "cli/vize/src/commands/check/runner/execution.rs",
             "base": {
               "bytes": 12134,
               "sha256": "7de27d42dc63ec244d677755cf38bef97b77a30fbd0fa554c373cdcff10f284d",
@@ -245,7 +245,7 @@
         ],
         "protocol": [
           {
-            "file": "crates/vize/src/commands/check/runner/output.rs",
+            "file": "cli/vize/src/commands/check/runner/output.rs",
             "pin": {
               "bytes": 9574,
               "sha256": "4348cbf296120a240f593b7b2291fb2ac7824a6732452b869a992ea75d9c3fc5",
@@ -253,7 +253,7 @@
             }
           },
           {
-            "file": "crates/vize_canon/src/batch/virtual_project/materialize_stubs.rs",
+            "file": "typechecker/typechecker/src/batch/virtual_project/materialize_stubs.rs",
             "pin": {
               "bytes": 8309,
               "sha256": "a862ffb5cd5d1ef30982eef15122156bd9c559f9586a5c3f0c5a7e5a95c6675f",

@@ -1,8 +1,8 @@
 use crate::croquis::{SfcCroquisOptions, analyze_sfc_descriptor_resolved};
 use crate::{SfcParseOptions, parse_sfc};
-use vize_croquis::types::TypeLookup;
+use vize_semantic::types::TypeLookup;
 
-fn analyze(source: &str, filename: &str) -> vize_croquis::Croquis {
+fn analyze(source: &str, filename: &str) -> vize_semantic::Croquis {
     let descriptor = parse_sfc(source, SfcParseOptions::default()).unwrap();
     analyze_sfc_descriptor_resolved(
         &descriptor,
@@ -15,7 +15,7 @@ fn analyze(source: &str, filename: &str) -> vize_croquis::Croquis {
     .croquis
 }
 
-fn props(croquis: &vize_croquis::Croquis) -> Vec<(&str, bool, Option<&str>)> {
+fn props(croquis: &vize_semantic::Croquis) -> Vec<(&str, bool, Option<&str>)> {
     croquis
         .macros
         .props()

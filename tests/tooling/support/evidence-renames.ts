@@ -1,7 +1,7 @@
 // Pinned evidence read through the current names (the TS side of
 // `tests/davinci_test_support/src/evidence_renames.rs`).
 //
-// `docs/davinci/plan/evidence-renames.json` registers each type rename, oldest
+// `docs/next/plan/evidence-renames.json` registers each type rename, oldest
 // first, with the pinned evidence files that spell the old names. A custody
 // gate compares `spellBack(current, file)` with the pinned bytes, which stay
 // untouched; spelling back undoes, newest first, every registered rename that
@@ -12,7 +12,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-export const evidenceRenamesPath = "docs/davinci/plan/evidence-renames.json";
+export const evidenceRenamesPath = "docs/next/plan/evidence-renames.json";
 
 export interface EvidenceRename {
   readonly id: string;

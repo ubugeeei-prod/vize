@@ -7,9 +7,9 @@ mod template_uses;
 
 use std::ops::Range;
 
-use vize_croquis::{BindingType, Croquis};
-use vize_l0::config::VueVersion;
-use vize_l0::{FxHashMap, FxHashSet, String, append};
+use vize_semantic::{BindingType, Croquis};
+use vize_shared_lib::config::VueVersion;
+use vize_shared_lib::{FxHashMap, FxHashSet, String, append};
 
 use super::super::types::{VirtualTsGenerationOptions, VirtualTsOptions};
 use super::anchors::emit_props_shadow_anchor;
@@ -24,7 +24,7 @@ pub(super) fn emit_setup_artifacts(
     summary: &Croquis,
     (options, generation): (&VirtualTsOptions, VirtualTsGenerationOptions<'_>),
     type_only_names: &FxHashSet<String>,
-    root: Option<&vize_relief::RootNode<'_>>,
+    root: Option<&vize_ast::RootNode<'_>>,
     checks: super::super::types::VirtualTsCheckOptions,
 ) -> bool {
     static_runtime_reads::emit(ts, summary, root, generation);
@@ -78,7 +78,7 @@ pub(super) struct TemplateRefUnwraps {
 
 #[expect(clippy::too_many_arguments, reason = "independent emitter inputs")]
 pub(super) fn collect_and_emit_scope_preamble(
-    parses: Option<&vize_croquis::script_parser::ScriptParses<'_>>,
+    parses: Option<&vize_semantic::script_parser::ScriptParses<'_>>,
     ts: &mut crate::virtual_ts::TextBuf,
     summary: &Croquis,
     options_api: bool,
@@ -211,7 +211,7 @@ impl TemplateRefUnwraps {
 
     #[expect(clippy::too_many_arguments, reason = "independent collection inputs")]
     pub(super) fn collect(
-        parses: Option<&vize_croquis::script_parser::ScriptParses<'_>>,
+        parses: Option<&vize_semantic::script_parser::ScriptParses<'_>>,
         summary: &Croquis,
         options_api: bool,
         template_referenced_names: Option<&FxHashSet<String>>,

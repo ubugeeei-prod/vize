@@ -2,7 +2,7 @@
 
 use crate::support::corsa_requirement;
 use std::{path::PathBuf, process::Command};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 use super::{
     TSGO_ENV, assert_success, check_project, install_mapper_manifest, install_vue_package,

@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 use super::{TsconfigInputCache, collect_ambient_declaration_files, collect_default_check_files};
 

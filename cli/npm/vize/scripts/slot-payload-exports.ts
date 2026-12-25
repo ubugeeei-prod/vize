@@ -54,7 +54,7 @@ function identity(node: ts.TypeAliasDeclaration, source: ts.SourceFile) {
   }
 }
 export async function slotPayloadExports(root: string): Promise<Map<string, string>> {
-  const base = "crates/vize_canon/src/virtual_ts/helpers/declarations/";
+  const base = "typechecker/typechecker/src/virtual_ts/helpers/declarations/";
   const embedded = aliases(
     readFileSync(path.join(root, base, "slot-payload.d.ts.txt"), "utf8"),
     "embedded payload",
@@ -145,7 +145,7 @@ export async function slotPayloadExports(root: string): Promise<Map<string, stri
   assert.deepEqual(formatted.errors, [], "source-owned payload exports must parse");
   const output = new Map<string, string>();
   for (const extension of ["ts", "mts", "cts"]) {
-    const relative = `npm/cli/virtual-ts.d.${extension}`;
+    const relative = `cli/npm/vize/virtual-ts.d.${extension}`;
     const text = readFileSync(path.join(root, relative), "utf8");
     const current = aliases(text, relative);
     // A known earlier policy is rewritten to the source's; anything else is refused.

@@ -6,7 +6,7 @@
 //! and SSR fallbacks, Vapor) emits the same normalized modifiers the L2 lane
 //! does. A binding that breaks the contract is a compile error on its span.
 
-use vize_l0::{Box, cstr};
+use vize_shared_lib::{Box, cstr};
 
 use crate::errors::ErrorCode;
 use crate::{DirectiveNode, RuntimeHelper, SimpleExpressionNode, SourceLocation};

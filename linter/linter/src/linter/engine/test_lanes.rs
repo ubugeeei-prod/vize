@@ -1,7 +1,7 @@
 //! Test-only template entries.
 
 use super::{Allocator, LintResult, Linter, TemplateRuleEnv};
-use vize_l0::dialect::VueDialect;
+use vize_shared_lib::dialect::VueDialect;
 
 impl Linter {
     /// [`Self::lint_template`] with every rule on the Relief visitor: the

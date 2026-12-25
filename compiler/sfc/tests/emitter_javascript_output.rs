@@ -7,7 +7,7 @@
 
 #![expect(clippy::expect_used, reason = "tests assert by panicking")]
 
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcParseOptions,
     compile_script::typescript::{
         ensure_javascript_output, is_plain_javascript, transform_typescript_to_js,
@@ -18,7 +18,7 @@ use vize_atelier_sfc::{
 /// Compile an SFC exactly the way the Vite plugin does: `is_ts` is left at its
 /// default `false`, which is what makes the script pipeline strip TypeScript
 /// itself instead of deferring it to the bundler.
-fn compile_like_the_vite_plugin(source: &str) -> vize_l0::String {
+fn compile_like_the_vite_plugin(source: &str) -> vize_shared_lib::String {
     let descriptor = parse_sfc(source, SfcParseOptions::default()).expect("SFC should parse");
     compile_sfc(&descriptor, SfcCompileOptions::default())
         .expect("SFC should compile")
@@ -167,7 +167,8 @@ function greet(who: string): string {
 
 #[test]
 fn ensure_javascript_output_passes_javascript_through_untouched() {
-    let js: vize_l0::String = "import { ref } from \"vue\";\nexport default { ref };".into();
+    let js: vize_shared_lib::String =
+        "import { ref } from \"vue\";\nexport default { ref };".into();
     let out = ensure_javascript_output(js.clone());
     assert_eq!(
         out, js,
@@ -183,7 +184,7 @@ fn ensure_javascript_output_passes_javascript_through_untouched() {
 /// ran a semantic check at all.
 #[test]
 fn semantic_diagnostics_do_not_abort_the_emitter_strip() {
-    let redeclared: vize_l0::String =
+    let redeclared: vize_shared_lib::String =
         "let a: number = 1;\nlet a: number = 2;\nexport { a };".into();
 
     assert!(

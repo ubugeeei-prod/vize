@@ -16,9 +16,11 @@
 use crate::support;
 
 use vize_atelier_core::options::{BindingMetadata, BindingType, CodegenMode, CodegenOptions};
-use vize_atelier_dom::DomCompilerOptions;
-use vize_l0::FxHashMap;
-use vize_l4::targets::dom::artifact::{BindingKind, BindingTable, DomEmitMode, DomEmitOptions};
+use vize_compiler_emitter::targets::dom::artifact::{
+    BindingKind, BindingTable, DomEmitMode, DomEmitOptions,
+};
+use vize_compiler_vdom::DomCompilerOptions;
+use vize_shared_lib::FxHashMap;
 
 const BATTERY: &[(&str, &str)] = &[
     ("ref_const", r#"<div @click="handler"></div>"#),
@@ -264,12 +266,12 @@ fn the_same_battery_keeps_its_handlers_inline_without_the_option() {
 fn the_slot_the_guard_and_the_dropped_patch_flag_are_option_only() {
     let metadata = metadata();
     let table = table(&metadata);
-    let allocator = vize_l0::Allocator::new();
+    let allocator = vize_shared_lib::Allocator::new();
     let render = |src: &str, cache: bool| {
-        vize_l4::targets::dom::artifact::emit_dom_source_with_options(
+        vize_compiler_emitter::targets::dom::artifact::emit_dom_source_with_options(
             &allocator,
             src,
-            vize_l1_to_l2::LegacyCaps::VUE3,
+            vize_ir_l1_to_l2::LegacyCaps::VUE3,
             &emit_options(&table, cache),
         )
         .expect("cache handler witness must emit")
@@ -313,12 +315,12 @@ fn the_slot_the_guard_and_the_dropped_patch_flag_are_option_only() {
 fn a_cached_handler_leaves_the_dynamic_props_array() {
     let metadata = metadata();
     let table = table(&metadata);
-    let allocator = vize_l0::Allocator::new();
+    let allocator = vize_shared_lib::Allocator::new();
     let flag_line = |src: &str, cache: bool| {
-        vize_l4::targets::dom::artifact::emit_dom_source_with_options(
+        vize_compiler_emitter::targets::dom::artifact::emit_dom_source_with_options(
             &allocator,
             src,
-            vize_l1_to_l2::LegacyCaps::VUE3,
+            vize_ir_l1_to_l2::LegacyCaps::VUE3,
             &emit_options(&table, cache),
         )
         .expect("cache handler witness must emit")

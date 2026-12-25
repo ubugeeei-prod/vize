@@ -148,7 +148,7 @@ test("pull requests build per-platform packages only for native plugin changes",
   assert.equal(detect?.uses, "dorny/paths-filter@7b450fff21473bca461d4b92ce414b9d0420d706");
   assert.equal(
     detect?.with?.filters,
-    "packages:\n  - 'npm/builder/parcel-native/**'\n  - 'crates/vize_parcel_transformer/**'\n  - '.github/workflows/parcel-transformer.yml'\n",
+    "packages:\n  - 'builders/parcel-native/**'\n  - '.github/workflows/parcel-transformer.yml'\n",
   );
   const packages = parsed.jobs["native-plugin-matrix"]!;
   assert.equal(packages.needs, "packaging-changes");

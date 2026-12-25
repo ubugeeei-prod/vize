@@ -3,8 +3,8 @@ mod tests {
     use crate::context::LintContext;
     use crate::diagnostic::LintDiagnostic;
     use crate::rules::a11y::LabelHasFor;
-    use vize_atelier_jsx::JsxLang;
-    use vize_l0::Allocator;
+    use vize_compiler_jsx::JsxLang;
+    use vize_shared_lib::Allocator;
 
     #[test]
     fn directly_embedded_jsx_controls_associate_their_label() {

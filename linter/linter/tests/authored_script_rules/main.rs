@@ -4,12 +4,12 @@
     reason = "fixture ranges and original responses are asserted"
 )]
 
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
-use vize_l0::{Allocator, SourceBlock, SourceRoot};
-use vize_l1::embed::authored_program::AuthoredProgram;
-use vize_patina::rules::script::{
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_ir_l1::embed::authored_program::AuthoredProgram;
+use vize_linter::rules::script::{
     NoReactiveDestructure, ScriptLintRefusal, ScriptLintResult, ScriptLinter,
 };
+use vize_shared_lib::{Allocator, SourceBlock, SourceRoot};
 
 mod profile;
 
@@ -27,8 +27,8 @@ fn check(linter: &ScriptLinter, block: SourceBlock<'_>) -> ScriptLintResult {
 
 fn assert_same_result(actual: &ScriptLintResult, expected: &ScriptLintResult, source: &str) {
     assert_eq!(
-        vize_l0::cstr!("{actual:?}"),
-        vize_l0::cstr!("{expected:?}"),
+        vize_shared_lib::cstr!("{actual:?}"),
+        vize_shared_lib::cstr!("{expected:?}"),
         "{source}"
     );
 }

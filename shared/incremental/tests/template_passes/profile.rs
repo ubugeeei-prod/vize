@@ -5,13 +5,13 @@ use davinci_harness::{
 };
 use std::{hint::black_box, sync::Arc};
 use vize_incremental::template::{TemplateDocument, TemplateReport};
-use vize_l0::{
+use vize_ir_l1::container::{Vue, vue::DescriptorOptions};
+use vize_ir_l1_to_l2::pass::template::OriginalTemplate;
+use vize_shared_lib::{
     Allocator,
     config::{VueDialect, VueVersion},
     pass::NoObserver,
 };
-use vize_l1::container::{Vue, vue::DescriptorOptions};
-use vize_l1_to_l2::pass::template::OriginalTemplate;
 
 #[global_allocator]
 static ALLOCATOR: CountingAllocator<std::alloc::System> = CountingAllocator::system();
@@ -72,7 +72,7 @@ fn first_request_and_document_lifecycle() {
             }
             latest.unwrap()
         };
-        vize_l0::pool::clear();
+        vize_shared_lib::pool::clear();
         let cold_old = alloc::measure(|| session(false, &revisions[..1])).unwrap();
         let cold_new = alloc::measure(|| session(true, &revisions[..1])).unwrap();
         eprintln!(

@@ -5,7 +5,7 @@ use std::{
     path::Path,
     process::{Command, Stdio},
 };
-use vize_l1::css::lang::StyleLanguage;
+use vize_ir_l1::css::lang::StyleLanguage;
 
 fn examine(name: &str, block: SourceBlock<'_>, rows: &mut Vec<Value>) -> bool {
     let products = ScssProducts::read(block);
@@ -76,14 +76,14 @@ fn every_admitted_scss_input_matches_the_project_preprocessor() {
         if !source.to_ascii_lowercase().contains("scss") {
             continue;
         }
-        let Ok(desc) = vize_atelier_sfc::parse_sfc(source, Default::default()) else {
+        let Ok(desc) = vize_compiler_sfc::parse_sfc(source, Default::default()) else {
             continue;
         };
         let arena = Allocator::default();
         let native = Vue.observe_descriptor(&arena, source, options());
         for style in &desc.styles {
             if style.src.is_some()
-                || vize_l1::container::lang::style_lang(style.lang.as_deref())
+                || vize_ir_l1::container::lang::style_lang(style.lang.as_deref())
                     != Ok(StyleLanguage::Scss)
             {
                 continue;
@@ -130,7 +130,7 @@ fn every_admitted_scss_input_matches_the_project_preprocessor() {
     }
     let mut child = Command::new("node")
         .current_dir(&root)
-        .arg(root.join("crates/vize_atelier_sfc/tests/observed_scss/oracle.ts"))
+        .arg(root.join("compiler/sfc/tests/observed_scss/oracle.ts"))
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .spawn()

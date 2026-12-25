@@ -8,8 +8,8 @@ import {
   inspectCrateQuota,
   readRollingCrateQuota,
   type RegistrySnapshot,
-} from "../../../tools/support/release/release/quota.ts";
-import { historyUrl, page } from "../../../tools/support/release/release/quota/registry.ts";
+} from "../../../.x/support/release/release/quota.ts";
+import { historyUrl, page } from "../../../.x/support/release/release/quota/registry.ts";
 
 // Only this 51-byte response is frozen from the failed R2 observation. All
 // version rows, cursors, clocks and HTTP responses below are explicitly mocked.

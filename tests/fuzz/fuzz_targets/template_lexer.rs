@@ -2,16 +2,16 @@
 
 // Vue template tokenizer/lexer fuzz target.
 //
-// Drives the low-level `vize_armature::Tokenizer` state machine directly with
+// Drives the low-level `vize_parser::Tokenizer` state machine directly with
 // arbitrary UTF-8 template input. The parser fuzz target covers callback-driven
 // AST construction; this target isolates tokenizer state transitions and
 // recovery from malformed tags, attributes, entities, comments, and
 // interpolations.
 //
 // The corpus is seeded from the `<template>` blocks of repository .vue
-// fixtures by `tools/ci/commands/fuzz/seed-corpus.ts`.
+// fixtures by `.x/ci/commands/fuzz/seed-corpus.ts`.
 use libfuzzer_sys::fuzz_target;
-use vize_armature::{Callbacks, ErrorCode, QuoteType, Tokenizer};
+use vize_parser::{Callbacks, ErrorCode, QuoteType, Tokenizer};
 
 #[derive(Default)]
 struct SinkCallbacks;

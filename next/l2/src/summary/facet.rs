@@ -4,7 +4,7 @@
 //! [`Facet::from_alpha_group`] refuses any group that is not one of these
 //! six, so a body cannot be named as a summary entry.
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// α schema versions the summary reads. Bump one when that page's meaning
 /// changes; the bump moves every fingerprint of that facet and refuses a

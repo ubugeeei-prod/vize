@@ -88,7 +88,7 @@ fn checked_suspense_payload_owns_its_timeout() {
         .operands
         .iter_mut()
         .find(|operand| {
-            operand.role == vize_l3::operand::OperandRole::Attribute
+            operand.role == vize_ir_l3::operand::OperandRole::Attribute
                 && operand.name == Some("timeout")
         })
         .unwrap();

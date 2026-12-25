@@ -31,6 +31,6 @@
     "external-authored-overload-main-fallback",
     "same-name-explicit-bound-discriminants"
   ],
-  "legacyRunner": "crates/vize/tests/check_slot_outlet_union_cli.rs",
+  "legacyRunner": "cli/vize/tests/check_slot_outlet_union_cli.rs",
   "nativeComparison": "not-implemented"
 }

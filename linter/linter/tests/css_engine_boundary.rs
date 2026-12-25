@@ -3,7 +3,7 @@
 
 use serde_json::{Value, json};
 use std::{fs, path::Path};
-use vize_patina::{HelpLevel, LintPreset, LintResult, Linter, Locale};
+use vize_linter::{HelpLevel, LintPreset, LintResult, Linter, Locale};
 
 const CORPUS: &str =
     include_str!("../../../tests/_fixtures/differential/css-engine-boundary-3295/cases.json");

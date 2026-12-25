@@ -9,8 +9,8 @@ fn prelowered_region_emits_the_same_document_and_mapping() {
     let source =
         "<div v-if=\"状態\" :[field]=\"value\">{{ count }}</div>\r\n<slot :name=\"slotName\" />";
     let allocator = vize_carton::Allocator::new();
-    let (tree, errors) = vize_l1::markup::parse(&allocator, source);
-    let lowered = vize_l1_to_l2::lower(&allocator, &tree, &errors);
+    let (tree, errors) = vize_ir_l1::markup::parse(&allocator, source);
+    let lowered = vize_ir_l1_to_l2::lower(&allocator, &tree, &errors);
     let document = project_template_expression_document(&lowered.artifact.root);
 
     assert_eq!(document.as_str(), "状態\nfield\nvalue\ncount\nslotName");
@@ -137,9 +137,9 @@ fn host_empty_expressions_and_following_sibling_keep_their_authored_links() {
         env!("CARGO_MANIFEST_DIR"),
         "/../../tests/_fixtures/tsrx/mount/empty-consumers.tsrx"
     ));
-    let allocator = vize_l0::Allocator::new();
-    let module = vize_l1::markup::tsrx::parse(&allocator, source);
-    let lowered = vize_l2::lang::tsrx::lower(&allocator, &module).unwrap();
+    let allocator = vize_shared_lib::Allocator::new();
+    let module = vize_ir_l1::markup::tsrx::parse(&allocator, source);
+    let lowered = vize_ir_l2::lang::tsrx::lower(&allocator, &module).unwrap();
     let document =
         super::project_template_expression_document(lowered.regions()[0].artifact().root());
     assert_eq!(

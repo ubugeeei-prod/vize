@@ -3,7 +3,7 @@
 use super::super::{LintResult, Linter, merge_script_result};
 use crate::rules::script::{ScriptLintResult, ScriptRule, SfcScriptContext};
 use oxc_parser::ParserReturn;
-use vize_l0::profile;
+use vize_shared_lib::profile;
 
 fn active(linter: &Linter) -> impl Iterator<Item = &dyn ScriptRule> + '_ {
     linter.registry.rules().iter().filter_map(|rule| {

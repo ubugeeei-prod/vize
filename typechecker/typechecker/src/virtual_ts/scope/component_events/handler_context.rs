@@ -1,4 +1,4 @@
-use vize_croquis::{Croquis, EventHandlerScopeData, Scope};
+use vize_semantic::{Croquis, EventHandlerScopeData, Scope};
 
 use super::find_component_usage_for_event;
 

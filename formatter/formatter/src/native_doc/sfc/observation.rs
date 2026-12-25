@@ -1,7 +1,7 @@
 //! Private complete/refused outcomes retain genuine original owners.
 
-use vize_l1::container::vue::L1Ir;
-use vize_l1::markup::{
+use vize_ir_l1::container::vue::L1Ir;
+use vize_ir_l1::markup::{
     AttributeBindingExpression, AttributeExpression, AttributeExpressionFailure,
     InterpolationFailure, InterpolationOperand, SelectedTemplateComponent,
 };
@@ -20,7 +20,7 @@ pub(super) enum Outcome<'a> {
 /// Refusals retain every original observation already made and expose no partial Doc.
 ///
 /// ```compile_fail
-/// use vize_glyph::native_doc::{Doc, NativeSfcObservation};
+/// use vize_formatter::native_doc::{Doc, NativeSfcObservation};
 /// fn outlive_owner<'a>(owner: NativeSfcObservation<'a>) -> &'a Doc<'a> {
 ///     owner.document().unwrap()
 /// }

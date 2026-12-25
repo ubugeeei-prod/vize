@@ -5,7 +5,7 @@
     reason = "regression fixtures construct source strings and assert by panicking"
 )]
 
-use vize_glyph::{EndOfLine, FormatOptions, format_sfc};
+use vize_formatter::{EndOfLine, FormatOptions, format_sfc};
 
 fn crlf_options() -> FormatOptions {
     FormatOptions {

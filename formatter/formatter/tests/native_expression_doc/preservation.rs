@@ -5,9 +5,9 @@ use oxc_ast::ast::{
     PropertyKind,
 };
 use oxc_span::GetSpan;
-use vize_glyph::native_doc::{LineEnding, PrintOptions};
-use vize_l0::{Allocator, Span};
-use vize_l1::embed::{Lang, syntax::RetainedExpression};
+use vize_formatter::native_doc::{LineEnding, PrintOptions};
+use vize_ir_l1::embed::{Lang, syntax::RetainedExpression};
+use vize_shared_lib::{Allocator, Span};
 
 use super::{format, retained};
 

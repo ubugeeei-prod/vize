@@ -14,13 +14,13 @@
 )]
 
 use davinci_test_support::surface_fixture as common;
-use vize_l0::ErrorCode;
-use vize_l0::{Allocator, String};
-use vize_l1::markup::{
+use vize_ir_l1::markup::{
     ElementClose, HoleCounts, SurfaceChild, SurfaceParseOptions, SurfaceTree, check_fidelity,
     hole_counts, parse, parse_in_dom_with_authored_diagnostics, parse_with_authored_diagnostics,
     parse_with_options, render,
 };
+use vize_shared_lib::ErrorCode;
+use vize_shared_lib::{Allocator, String};
 
 fn rendered(tree: &SurfaceTree<'_>) -> String {
     let mut out = String::default();
@@ -121,7 +121,7 @@ fn only_an_in_dom_template_is_fostered() {
     ] {
         let (_, _, template) = parse_with_authored_diagnostics(&allocator, source);
         let (_, _, in_dom) = parse_in_dom_with_authored_diagnostics(&allocator, source);
-        let messages = |errors: &[vize_l1::markup::SurfaceError]| {
+        let messages = |errors: &[vize_ir_l1::markup::SurfaceError]| {
             errors
                 .iter()
                 .map(|error| error.message(source))
@@ -192,7 +192,7 @@ fn a_vue_template_keeps_its_authored_structure() {
             &[],
         ),
     ];
-    let messages = |source: &str, errors: &[vize_l1::markup::SurfaceError]| {
+    let messages = |source: &str, errors: &[vize_ir_l1::markup::SurfaceError]| {
         errors
             .iter()
             .map(|error| error.message(source))

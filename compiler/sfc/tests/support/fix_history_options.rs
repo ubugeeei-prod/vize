@@ -2,12 +2,12 @@
 
 use serde_json::{Value, json};
 use vize_atelier_core::{CodegenOptions, options::CustomElementMatcher};
-use vize_atelier_sfc::{PadOption, PropsDestructure, SfcCompileOptions, SfcParseOptions};
+use vize_compiler_sfc::{PadOption, PropsDestructure, SfcCompileOptions, SfcParseOptions};
 
 /// Replay the immutable archived False option, independently of current defaults.
 pub fn archived_compile_options() -> SfcCompileOptions {
     SfcCompileOptions {
-        script: vize_atelier_sfc::ScriptCompileOptions {
+        script: vize_compiler_sfc::ScriptCompileOptions {
             props_destructure: PropsDestructure::False,
             ..Default::default()
         },
@@ -39,7 +39,7 @@ pub fn validate(
 ) -> Result<(), Box<dyn std::error::Error>> {
     if !custom_elements.is_empty()
         || options.template.compiler_options.is_some()
-        || options.template.dialect != vize_l0::config::VueVersion::V3
+        || options.template.dialect != vize_shared_lib::config::VueVersion::V3
     {
         return Err("profile defaults gained a custom matcher or DOM options".into());
     }

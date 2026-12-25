@@ -31,7 +31,7 @@ const window = new Window();
 for (const name of ["window", "document", "Element", "HTMLElement", "SVGElement", "Node"])
   globalThis[name] = name === "window" ? window : window[name];
 const require = createRequire(
-  fileURLToPath(new URL("../../../npm/ui/package.json", import.meta.url)),
+  fileURLToPath(new URL("../../../ui/ui/package.json", import.meta.url)),
 );
 const vue = require("vue");
 const { compileTemplate } = require("vue/compiler-sfc");

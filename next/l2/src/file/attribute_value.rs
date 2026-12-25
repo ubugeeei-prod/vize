@@ -4,8 +4,8 @@ use super::{L2Ir, RejectedL2Ir};
 use crate::lang::js::NativeTemplateIssueKind;
 use crate::op::{Attribute, ElementOp};
 use core::ptr::NonNull;
-use vize_l0::id::NodeId;
-use vize_l1::markup::{AttributeValueFailure, AttributeValueOperand};
+use vize_ir_l1::markup::{AttributeValueFailure, AttributeValueOperand};
+use vize_shared_lib::id::NodeId;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NativeL2IrAttributeValueState {
@@ -17,7 +17,7 @@ pub enum NativeL2IrAttributeValueState {
 /// Normally owned observations survive failed policy, headers and unwinds.
 /// No caller tuple, decoded source or neutral Element can mint an attachment.
 /// ```compile_fail
-/// use vize_l2::file::NativeL2IrAttributeValue;
+/// use vize_ir_l2::file::NativeL2IrAttributeValue;
 /// fn clone<T: Clone>() {}
 /// clone::<NativeL2IrAttributeValue<'static>>();
 /// ```
@@ -47,8 +47,8 @@ impl<'a> NativeL2IrAttributeValue<'a> {
 /// A short actual File + Element allocation + canonical attribute slot join.
 /// Numeric row lookup or equal name/value/spans cannot construct this view.
 /// ```compile_fail
-/// use vize_l2::file::{L2Ir, L2IrAttributeValue};
-/// use vize_l2::op::ElementOp;
+/// use vize_ir_l2::file::{L2Ir, L2IrAttributeValue};
+/// use vize_ir_l2::op::ElementOp;
 /// fn forge<'f,'a>(l2ir: &'f L2Ir<'a>, element: &'f ElementOp<'a>) {
 ///     let _ = L2IrAttributeValue { l2ir, element, index: 0, slot: 0 };
 /// }

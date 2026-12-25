@@ -30,6 +30,6 @@ steps = new Listing {
       PR_NUMBER = "${{ github.event.pull_request.number }}"
       BENCHMARK_COMMENT_KEY = "${{ github.event.pull_request.head.sha }}"
     }
-    run = #"node tools/benchmarks/scripts/comment-pr.mjs --body benchmark-summary.md --comment-key "$BENCHMARK_COMMENT_KEY""#
+    run = #"node .x/benchmarks/scripts/comment-pr.mjs --body benchmark-summary.md --comment-key "$BENCHMARK_COMMENT_KEY""#
   }
 }

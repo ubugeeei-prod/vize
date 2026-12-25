@@ -2,7 +2,7 @@ use super::retry_transient_editor_request;
 use crate::corsa_bridge::worker::BoundedWorker;
 use futures::{FutureExt, executor::block_on};
 use std::{sync::mpsc, time::Duration};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 const SETTLE: Duration = Duration::from_secs(10);
 

@@ -1,16 +1,16 @@
 /** Exact filesystem reads at their actual host callers; no storage allowance. */
 export const sourceIoDirectReads: Record<string, number> = {
-  "crates/vize/src/commands/build/runner/compile.rs": 3,
-  "crates/vize/src/commands/build/runner/compile_stats.rs": 1,
-  "crates/vize/src/commands/build/runner/preprocess.rs": 1,
-  "crates/vize/src/commands/lint/cross_file.rs": 1,
-  "crates/vize_vitrine/src/napi/sfc/batch.rs": 1,
+  "cli/vize/src/commands/build/runner/compile.rs": 3,
+  "cli/vize/src/commands/build/runner/compile_stats.rs": 1,
+  "cli/vize/src/commands/build/runner/preprocess.rs": 1,
+  "cli/vize/src/commands/lint/cross_file.rs": 1,
+  "ffi/ffi/src/napi/sfc/batch.rs": 1,
 };
 
 export const sourceIoAliasReads = [
-  "crates/vize/src/commands/fmt.rs",
-  "crates/vize/src/commands/lint/read_source.rs",
-  "crates/vize_maestro/src/server/state/global_tag_names.rs",
+  "cli/vize/src/commands/fmt.rs",
+  "cli/vize/src/commands/lint/read_source.rs",
+  "language_tools/server/src/server/state/global_tag_names.rs",
 ];
 
 export function withoutSourceIoHostReferences(source: string, file: string): string {

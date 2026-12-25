@@ -12,12 +12,12 @@ use numbers::{
     BindingsLike, Count, DOUBLE, Everything, LYING_DOUBLE, REGISTRY, RENAME, Total, UsagesLike,
     Values, double, serial,
 };
-use vize_l0::analysis::{
+use vize_shared_lib::analysis::{
     Analysis, AnalysisConsumer, AnalysisError, AnalysisManager, AnalysisTable,
     AnalysisVerifyObserver, Demand, NoAnalysisVerify, PRESERVE_BINDINGS, PRESERVE_STRUCTURE, ids,
     produced_count,
 };
-use vize_l0::pass::{Fusability, PassDesc, PassKind, Preserved};
+use vize_shared_lib::pass::{Fusability, PassDesc, PassKind, Preserved};
 
 fn total(manager: &AnalysisManager<'_, Vec<u32>>) -> Result<u64, AnalysisError> {
     let view = manager.view::<Everything>();

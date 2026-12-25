@@ -16,15 +16,15 @@ mod facts;
 use facts::{
     CHECKS, Hidden, Lengths, REGISTRY, RepeatedWord, Repeats, Sentence, Words, repeated_words,
 };
-use vize_l0::analysis::{Analysis, AnalysisError, AnalysisManager, Demand};
-use vize_l0::diag::verify::{
+use vize_shared_lib::analysis::{Analysis, AnalysisError, AnalysisManager, Demand};
+use vize_shared_lib::diag::verify::{
     AuditReport, WitnessAudit, WitnessError, WitnessFailure, unverifiable_witnesses, verify,
     verify_as, verify_chain,
 };
-use vize_l0::diag::{
+use vize_shared_lib::diag::{
     Advisory, Diagnostic, Exemption, Stage, Verdict, WitnessChain, WitnessKey, WitnessLink,
 };
-use vize_l0::{Span, String};
+use vize_shared_lib::{Span, String};
 
 /// Words: the@0..3 cat@4..7 saw@8..11 the@12..15 dog@16..19
 /// maybe?@20..26 maybe?@27..33 — the last two are maybes.
@@ -48,7 +48,7 @@ enum AnalysisGroup {
 }
 
 impl AnalysisGroup {
-    fn id(self) -> vize_l0::pass::AnalysisId {
+    fn id(self) -> vize_shared_lib::pass::AnalysisId {
         match self {
             Self::Words => Words::ID,
             Self::Repeats => Repeats::ID,

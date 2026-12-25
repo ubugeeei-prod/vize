@@ -133,7 +133,7 @@ pub use types::{
 /// though Vue forwards the listener to the fallthrough root at runtime; vize
 /// accepts it *and* contextually types the event payload, so
 /// `onClick={(event: string) => …}` is still an error. See
-/// `crates/vize/tests/check_jsx_component_contract_cli.rs`, which pins both
+/// `cli/vize/tests/check_jsx_component_contract_cli.rs`, which pins both
 /// halves of that contract.
 ///
 /// `$JsxSlotPayload` is the JSX analogue of the `.vue` template path's
@@ -159,9 +159,9 @@ pub(crate) use types::VirtualTsCheckOptions;
 pub(crate) use types::{ComponentHelperModule, VirtualTsGenerationOptions};
 
 pub fn generate_virtual_ts_with_offsets_and_lib_references(
-    summary: &vize_croquis::Croquis,
+    summary: &vize_semantic::Croquis,
     script_content: Option<&str>,
-    template_ast: Option<&vize_relief::RootNode<'_>>,
+    template_ast: Option<&vize_ast::RootNode<'_>>,
     script_offset: u32,
     template_offset: u32,
     options: &VirtualTsOptions,

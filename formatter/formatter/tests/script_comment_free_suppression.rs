@@ -1,4 +1,4 @@
-use vize_glyph::{FormatOptions, format_script};
+use vize_formatter::{FormatOptions, format_script};
 
 #[test]
 fn comment_free_suppression_fast_path_preserves_complete_public_outputs() {

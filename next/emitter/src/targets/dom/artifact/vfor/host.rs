@@ -17,10 +17,10 @@
 
 use crate::targets::dom::artifact::buf::DomLinks;
 use oxc_span::GetSpan;
-use vize_l0::id::NodeId;
-use vize_l0::{String, ToCompactString};
-use vize_l2::expr::ExprRef;
-use vize_l2::op::{ForOp, HostFor, Op};
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::{ForOp, HostFor, Op};
+use vize_shared_lib::id::NodeId;
+use vize_shared_lib::{String, ToCompactString};
 
 use super::super::js::js_expr_source;
 use super::super::prefix::Site;
@@ -113,7 +113,7 @@ fn emit_empty_fragment<L: DomLinks>(
     cx: &mut EmitCx<'_, L>,
     ops: &[Op<'_>],
     key: &str,
-    span: vize_l0::Span,
+    span: vize_shared_lib::Span,
 ) -> Result<(), EmitError> {
     super::super::tpl::emit_branch_fragment(cx, ops, key, L::at(|| span))
 }
@@ -147,7 +147,7 @@ pub(super) fn item_key<L: DomLinks>(
     cx: &EmitCx<'_, L>,
     host: &HostFor<'_>,
     own: Option<String>,
-    span: vize_l0::Span,
+    span: vize_shared_lib::Span,
 ) -> Result<Option<String>, EmitError> {
     let refuse = || EmitError::unsupported_at(Reason::HostForLoop, span);
     match (own, &host.key) {

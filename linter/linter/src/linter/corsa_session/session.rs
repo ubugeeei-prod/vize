@@ -14,7 +14,7 @@ use corsa::{
 use std::hash::{Hash, Hasher};
 
 use vize_carton::corsa_api_mode::uses_async_json_rpc_api;
-use vize_l0::{String, ToCompactString, profile};
+use vize_shared_lib::{String, ToCompactString, profile};
 
 impl CorsaTypeAwareSession {
     pub(in crate::linter) fn new_with_corsa_path(
@@ -90,13 +90,13 @@ impl CorsaTypeAwareSession {
         let session = profile!(
             "patina.corsa_session.spawn",
             block_on(ProjectSession::spawn(
-                vize_canon::corsa_profile::with_request_profiling(
+                vize_typechecker::corsa_profile::with_request_profiling(
                     configure(
                         ApiSpawnConfig::new(executable.clone())
                             .with_mode(api_mode)
                             .with_cwd(&session_root)
                     ),
-                    vize_canon::corsa_profile::RequestOrigin::Patina
+                    vize_typechecker::corsa_profile::RequestOrigin::Patina
                 ),
                 config_path_wire.as_str(),
                 Some(virtual_file_wire.as_str().into()),
@@ -121,10 +121,10 @@ impl CorsaTypeAwareSession {
             session_root,
             supports_overlay_updates,
             overlay_version: 0,
-            dependency_paths: vize_l0::FxHashSet::default(),
-            dependency_cache: vize_l0::FxHashMap::default(),
+            dependency_paths: vize_shared_lib::FxHashSet::default(),
+            dependency_cache: vize_shared_lib::FxHashMap::default(),
             vue_path_aliases,
-            opened_documents: vize_l0::FxHashMap::default(),
+            opened_documents: vize_shared_lib::FxHashMap::default(),
             published,
             #[cfg(test)]
             last_refresh: super::virtual_documents::RefreshCounts::default(),
@@ -164,10 +164,9 @@ impl CorsaTypeAwareSession {
         &self,
         filename: &str,
     ) -> Result<super::DocumentQuery<'_>, String> {
-        let document = self
-            .opened_documents
-            .get(filename)
-            .ok_or_else(|| vize_l0::cstr!("Unpublished patina probe document: {filename}"))?;
+        let document = self.opened_documents.get(filename).ok_or_else(|| {
+            vize_shared_lib::cstr!("Unpublished patina probe document: {filename}")
+        })?;
         let path = virtual_file_path(&self.session_root, &self.project_root, filename);
         Ok(super::DocumentQuery {
             session: &self.session,
@@ -184,7 +183,7 @@ impl CorsaTypeAwareSession {
         {
             self.last_refresh = counts;
         }
-        let profiler = vize_l0::profiler::global_profiler();
+        let profiler = vize_shared_lib::profiler::global_profiler();
         profiler.record_counter(
             "patina.corsa_session.refresh.created",
             counts.created as u64,

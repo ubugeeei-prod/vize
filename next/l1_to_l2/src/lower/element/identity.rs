@@ -1,12 +1,12 @@
 //! Borrowed element identity and markup namespace selection.
 use super::{Analyzed, AttrForm, Cx, Head, attr_slice, attr_span, classify};
-use vize_l0::{String, is_math_ml_tag, is_svg_tag};
-use vize_l1::{
+use vize_ir_l1::{
     embed::prepare_attribute_value,
     markup::{Attribute, Element},
 };
-use vize_l2::op::Namespace;
-use vize_l2::provenance::ProvenanceSink;
+use vize_ir_l2::op::Namespace;
+use vize_ir_l2::provenance::ProvenanceSink;
+use vize_shared_lib::{String, is_math_ml_tag, is_svg_tag};
 
 pub(super) fn vue_is<'a>(
     cx: &Cx<'a, impl ProvenanceSink>,

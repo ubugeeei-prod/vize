@@ -15,8 +15,8 @@
 
 use serde_json::{Value, json};
 use vize_atelier_core::walk_probe::WalkCounts;
-use vize_atelier_vapor::{VaporCompileResult, VaporCompilerOptions, compile_vapor};
 use vize_carton::Allocator;
+use vize_compiler_vapor::{VaporCompileResult, VaporCompilerOptions, compile_vapor};
 
 mod trace;
 

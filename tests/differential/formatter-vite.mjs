@@ -8,7 +8,7 @@ import {
   nativeHistoryDirectory,
   nativeHistoryReceipt,
   validateNativeHistoryBuild,
-} from "../../npm/native/scripts/formatter-history-build.mts";
+} from "../../ffi/node/scripts/formatter-history-build.mts";
 import {
   viteConfigurationPlans,
   originalViteSources,
@@ -34,39 +34,37 @@ import {
 } from "./formatter-vite-observation.mjs";
 
 export async function runPublicViteFormatter(root) {
-  const nativeDir = path.join(root, "npm/native");
-  const require = createRequire(path.join(root, "npm/builder/vite/package.json"));
+  const nativeDir = path.join(root, "ffi/node");
+  const require = createRequire(path.join(root, "builders/vite/package.json"));
   const receiptBytes = fs.readFileSync(nativeHistoryReceipt(nativeDir));
   const receipt = validateNativeHistoryBuild(nativeDir, JSON.parse(receiptBytes));
   const custody = currentAddon(root, receipt, require);
-  const launcher = path.join(root, "npm/cli/bin/vize");
+  const launcher = path.join(root, "cli/npm/vize/bin/vize");
   const packed = [
-    "npm/cli/bin/vize",
-    "npm/cli/bin/config-stdin-v1",
-    "npm/cli/dist/cli.mjs",
-    "npm/cli/dist/config.mjs",
+    "cli/npm/vize/bin/vize",
+    "cli/npm/vize/bin/config-stdin-v1",
+    "cli/npm/vize/dist/cli.mjs",
+    "cli/npm/vize/dist/config.mjs",
   ];
   const packageArtifacts = Object.fromEntries(
     packed.map((file) => [file, bytes(fs.readFileSync(path.join(root, file)))]),
   );
   assert.equal(
     fs.realpathSync(require.resolve("vize/config")),
-    fs.realpathSync(path.join(root, "npm/cli/dist/config.mjs")),
+    fs.realpathSync(path.join(root, "cli/npm/vize/dist/config.mjs")),
   );
   assert(
     !/--(?:require|import|loader)\b/.test(process.env.NODE_OPTIONS ?? ""),
     "competing Node instrumentation",
   );
-  const { defineConfig } = await import("../../npm/builder/vite/src/vite-plus.ts");
-  const { resolveConfigExport } = await import("../../npm/builder/vite/src/config.ts");
-  const { runNative, nativeBinary } =
-    await import("../../npm/builder/vite/src/vite-plus/runner.ts");
-  const { relocateTaskConfig } =
-    await import("../../npm/builder/vite/src/vite-plus/config-paths.ts");
+  const { defineConfig } = await import("../../builders/vite/src/vite-plus.ts");
+  const { resolveConfigExport } = await import("../../builders/vite/src/config.ts");
+  const { runNative, nativeBinary } = await import("../../builders/vite/src/vite-plus/runner.ts");
+  const { relocateTaskConfig } = await import("../../builders/vite/src/vite-plus/config-paths.ts");
   const { sourceConfigKey, taskConfigKey } =
-    await import("../../npm/builder/vite/src/vite-plus/types.ts");
+    await import("../../builders/vite/src/vite-plus/types.ts");
   assert.equal(fs.realpathSync(nativeBinary()), fs.realpathSync(launcher));
-  const toolingRequire = createRequire(path.join(root, "tools/package.json"));
+  const toolingRequire = createRequire(path.join(root, ".x/package.json"));
   const reference = require("oxfmt");
   const referencePackageBytes = fs.readFileSync(require.resolve("oxfmt/package.json"));
   const referencePackage = JSON.parse(referencePackageBytes);
@@ -104,7 +102,7 @@ export async function runPublicViteFormatter(root) {
   // Vite+ peer is resolved normally from package ancestors, without installs.
   const workspaceParent = path.join(
     root,
-    "npm/builder/vite/target/differential/vite-config-workspaces",
+    "builders/vite/target/differential/vite-config-workspaces",
   );
   fs.mkdirSync(workspaceParent, { recursive: true });
   for (const fixture of plans) {

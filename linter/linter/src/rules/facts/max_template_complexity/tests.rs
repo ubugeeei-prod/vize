@@ -225,8 +225,8 @@ fn the_text_output_shows_where_the_complexity_comes_from() {
     let output = format_results(
         &[result],
         &[(
-            vize_l0::String::from("Dashboard.vue"),
-            vize_l0::String::from(COMPLEX),
+            vize_shared_lib::String::from("Dashboard.vue"),
+            vize_shared_lib::String::from(COMPLEX),
         )],
         OutputFormat::Text,
     );

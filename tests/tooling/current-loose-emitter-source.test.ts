@@ -2,21 +2,21 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { test } from "node:test";
-import { beforeDiscriminatedJsxUnionIn } from "../../tools/support/compat/content-mapper/discriminated-jsx-union-transition.ts";
+import { beforeDiscriminatedJsxUnionIn } from "../../.x/support/compat/content-mapper/discriminated-jsx-union-transition.ts";
 import {
   beforeCanonLeftovers,
   beforeStrictExtraKeysIn,
-} from "../../tools/support/compat/content-mapper/strict-extra-keys-transition.ts";
+} from "../../.x/support/compat/content-mapper/strict-extra-keys-transition.ts";
 import {
   emitMemberInferEditsBefore,
   emitMemberInferPreambleBefore,
 } from "./support/emit-member-infer-source.ts";
 import { beforeSharedListenerRelationSource } from "./support/listener-relation-source-transition.ts";
-import { beforePropValueOr } from "../../tools/support/compat/content-mapper/prop-value-or-transition.ts";
+import { beforePropValueOr } from "../../.x/support/compat/content-mapper/prop-value-or-transition.ts";
 import {
   recordedSource,
   reviewedSource,
-} from "../../tools/support/compat/content-mapper/reviewed-source.ts";
+} from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 const read = (path: string) => fs.readFileSync(recordedSource(path), "utf8");
 const base = "crates/vize_canon/src/virtual_ts/helpers/";

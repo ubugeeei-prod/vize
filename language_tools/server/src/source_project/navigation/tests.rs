@@ -118,7 +118,7 @@ fn imported_name_definition_is_local_import_binding_only() {
 #[test]
 fn utf16_surrogate_interiors_and_crlf_spill_are_refused() {
     let source = "/*😀*/ const café=1;\r\ncafé;\rnext;";
-    let lines = vize_l0::line_index::LineBreaks::Lsp
+    let lines = vize_shared_lib::line_index::LineBreaks::Lsp
         .line_starts(source)
         .collect::<Vec<_>>();
     assert_eq!(
@@ -142,7 +142,7 @@ fn utf16_surrogate_interiors_and_crlf_spill_are_refused() {
         Ok(source.find("next").unwrap())
     );
     assert_eq!(
-        coordinates::range(source, &lines, vize_l0::Span::new(3, 5)),
+        coordinates::range(source, &lines, vize_shared_lib::Span::new(3, 5)),
         Err(NavigationRefusal::Projection)
     );
 }

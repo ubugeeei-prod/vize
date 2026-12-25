@@ -7,7 +7,7 @@ use crate::{
     context::SfcSuppression,
     linter::{LintResult, Linter, PendingLintResult, native_type_aware},
 };
-use vize_l0::ToCompactString;
+use vize_shared_lib::ToCompactString;
 
 pub(super) struct SfcTail {
     level: PendingLintResult,

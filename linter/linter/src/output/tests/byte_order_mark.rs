@@ -5,7 +5,7 @@ use crate::{OutputFormat, format_results};
 #[test]
 fn json_columns_skip_a_leading_byte_order_mark() {
     let source = "\u{feff}<script setup lang=\"ts\">\nconst a = 1\n</script>\n";
-    let filename = vize_l0::String::from("Component.vue");
+    let filename = vize_shared_lib::String::from("Component.vue");
     let start = source.find("lang").unwrap_or_default() as u32;
     let second = source.find("const").unwrap_or_default() as u32;
     let result = LintResult {
@@ -19,7 +19,7 @@ fn json_columns_skip_a_leading_byte_order_mark() {
     };
     let output = format_results(
         &[result],
-        &[(filename, vize_l0::String::from(source))],
+        &[(filename, vize_shared_lib::String::from(source))],
         OutputFormat::Json,
     );
     let json: serde_json::Value = serde_json::from_str(&output).unwrap_or_default();

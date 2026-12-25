@@ -8,8 +8,8 @@ use crate::diagnostics::CrossFileDiagnostic;
 use crate::graph::DependencyGraph;
 use crate::registry::{FileId, ModuleEntry, ModuleRegistry};
 use vize_carton::{CompactString, FxHashMap, cstr};
-use vize_croquis::provide::{InjectEntry, ProvideKey};
-use vize_croquis::race::{RaceConditionRisk, RaceConditionRiskKind};
+use vize_semantic::provide::{InjectEntry, ProvideKey};
+use vize_semantic::race::{RaceConditionRisk, RaceConditionRiskKind};
 
 mod diagnostics;
 
@@ -83,7 +83,7 @@ pub(crate) fn analyze_race_conditions_with_index(
 
     for entry in registry.vue_components() {
         let injected_targets = injected_targets(entry);
-        for risk in vize_croquis::facts::race_risks(&entry.analysis) {
+        for risk in vize_semantic::facts::race_risks(&entry.analysis) {
             for target in risk.kind.mutated_targets() {
                 let Some(inject) = injected_targets.get(target.as_str()) else {
                     diagnostics.extend(local_diagnostics(entry.id, &risk, target));
@@ -185,7 +185,7 @@ pub(crate) fn analyze_race_conditions_with_index(
 }
 
 fn injected_targets(entry: &ModuleEntry) -> FxHashMap<CompactString, InjectEntry> {
-    vize_croquis::facts::inject_entries(&entry.analysis)
+    vize_semantic::facts::inject_entries(&entry.analysis)
         .into_iter()
         .filter(|inject| !inject.local_name.starts_with('('))
         .map(|inject| (inject.local_name.clone(), inject))
@@ -214,9 +214,9 @@ fn provide_key_display(key: &ProvideKey) -> CompactString {
     }
 }
 
-fn provide_key_identity(key: &vize_croquis::provide::ProvideKey) -> CompactString {
+fn provide_key_identity(key: &vize_semantic::provide::ProvideKey) -> CompactString {
     match key {
-        vize_croquis::provide::ProvideKey::String(s) => cstr!("string:{s}"),
-        vize_croquis::provide::ProvideKey::Symbol(s) => cstr!("symbol:{s}"),
+        vize_semantic::provide::ProvideKey::String(s) => cstr!("string:{s}"),
+        vize_semantic::provide::ProvideKey::Symbol(s) => cstr!("symbol:{s}"),
     }
 }

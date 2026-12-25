@@ -1,7 +1,7 @@
 [
   {
     "cohort": "fix-history",
-    "input": "crates/vize_atelier_ssr/tests/fixtures/fix-history/event-dynamic-key-boundary.input.txt",
+    "input": "compiler/ssr/tests/fixtures/fix-history/event-dynamic-key-boundary.input.txt",
     "output": {
       "code": "function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(_ssrRenderComponent(_resolveComponent(\"Foo\"), _mergeProps(_mergeProps({ onClick: _ctx.before }, _normalizeProps({ [_toHandlerKey(_ctx.name) || \"\"]: _ctx.middle }), { onClick: _ctx.after }), _attrs), null, _parent))\n}\n",
       "diagnostics": [],
@@ -13,7 +13,7 @@
   },
   {
     "cohort": "fix-history",
-    "input": "crates/vize_atelier_ssr/tests/fixtures/fix-history/event-modifiers.input.txt",
+    "input": "compiler/ssr/tests/fixtures/fix-history/event-modifiers.input.txt",
     "output": {
       "code": "function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(_ssrRenderComponent(_resolveComponent(\"Foo\"), _mergeProps({ onKeydown: [_ctx.a, _ctx.b] }, _attrs), null, _parent))\n}\n",
       "diagnostics": [],
@@ -25,7 +25,7 @@
   },
   {
     "cohort": "fix-history",
-    "input": "crates/vize_atelier_ssr/tests/fixtures/fix-history/event-spread-boundary.input.txt",
+    "input": "compiler/ssr/tests/fixtures/fix-history/event-spread-boundary.input.txt",
     "output": {
       "code": "function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(_ssrRenderComponent(_resolveComponent(\"Foo\"), _mergeProps(_mergeProps({ onClick: _ctx.before }, _normalizeProps(_guardReactiveProps(_ctx.props)), { onClick: _ctx.after }), _attrs), null, _parent))\n}\n",
       "diagnostics": [],
@@ -37,7 +37,7 @@
   },
   {
     "cohort": "fix-history",
-    "input": "crates/vize_atelier_ssr/tests/fixtures/fix-history/keyed-slot-conditional.input.txt",
+    "input": "compiler/ssr/tests/fixtures/fix-history/keyed-slot-conditional.input.txt",
     "output": {
       "code": "function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(_ssrRenderComponent(_resolveComponent(\"Comp\"), _attrs, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`<!--[-->`)\n        _ssrRenderList(_ctx.items, (item) => {\n          _push(`<!--[-->`)\n          if (item.visible) {\n            _push(`<span${_scopeId}>${_ssrInterpolate(item.label)}</span>`)\n          } else {\n            _push(`<span${_scopeId}>hidden</span>`)\n          }\n          _push(`<!--]-->`)\n        })\n        _push(`<!--]-->`)\n      } else {\n        return [(_openBlock(true), _createBlock(_Fragment, null, _renderList(_ctx.items, (item) => { return (_openBlock(), _createBlock(_Fragment, { key: item.id }, [(item.visible) ? _createElementVNode(\"span\", null, _toDisplayString(item.label), 1 /* TEXT */) : _createElementVNode(\"span\", null, \"hidden\")], 64 /* STABLE_FRAGMENT */)) }), 128 /* KEYED_FRAGMENT */))]\n      }\n    }),\n    _: 1\n  }, _parent))\n}\n",
       "diagnostics": [],
@@ -49,7 +49,7 @@
   },
   {
     "cohort": "fix-history",
-    "input": "crates/vize_atelier_ssr/tests/fixtures/fix-history/keyed-slot-fallback.input.txt",
+    "input": "compiler/ssr/tests/fixtures/fix-history/keyed-slot-fallback.input.txt",
     "output": {
       "code": "function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(_ssrRenderComponent(_resolveComponent(\"Outer\"), _attrs, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _ssrRenderSlot(_ctx.$slots, \"default\", {}, () => {\n          _push(`<!--[-->`)\n          _ssrRenderList([_ctx.value], (displayed) => {\n            _push(`<!--[-->`)\n            if (displayed) {\n              _push(`<span${_scopeId}>${_ssrInterpolate(displayed)}</span>`)\n            } else {\n              _push(`<span${_scopeId}>empty</span>`)\n            }\n            _push(`<!--]-->`)\n          })\n          _push(`<!--]-->`)\n        }, _push, _parent, _scopeId)\n      } else {\n        return [_renderSlot(_ctx.$slots, \"default\", {}, () => [(_openBlock(true), _createBlock(_Fragment, null, _renderList([_ctx.value], (displayed) => { return (_openBlock(), _createBlock(_Fragment, { key: displayed }, [(displayed) ? _createElementVNode(\"span\", null, _toDisplayString(displayed), 1 /* TEXT */) : _createElementVNode(\"span\", null, \"empty\")], 64 /* STABLE_FRAGMENT */)) }), 128 /* KEYED_FRAGMENT */))])]\n      }\n    }),\n    _: 3 /* FORWARDED */\n  }, _parent))\n}\n",
       "diagnostics": [],
@@ -61,7 +61,7 @@
   },
   {
     "cohort": "fix-history",
-    "input": "crates/vize_atelier_ssr/tests/fixtures/fix-history/keyed-slot-single-element.input.txt",
+    "input": "compiler/ssr/tests/fixtures/fix-history/keyed-slot-single-element.input.txt",
     "output": {
       "code": "function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(_ssrRenderComponent(_resolveComponent(\"Comp\"), _attrs, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`<!--[-->`)\n        _ssrRenderList(_ctx.items, (item, index) => {\n          _push(`<div class=\"item\"${_scopeId}>${_ssrInterpolate(item.label)}</div>`)\n        })\n        _push(`<!--]-->`)\n      } else {\n        return [(_openBlock(true), _createBlock(_Fragment, null, _renderList(_ctx.items, (item, index) => { return _createElementVNode(\"div\", { key: index, class: \"item\" }, _toDisplayString(item.label), 1 /* TEXT */) }), 128 /* KEYED_FRAGMENT */))]\n      }\n    }),\n    _: 1\n  }, _parent))\n}\n",
       "diagnostics": [],
@@ -73,7 +73,7 @@
   },
   {
     "cohort": "fix-history",
-    "input": "crates/vize_atelier_ssr/tests/fixtures/fix-history/listener-before-model.input.txt",
+    "input": "compiler/ssr/tests/fixtures/fix-history/listener-before-model.input.txt",
     "output": {
       "code": "function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(_ssrRenderComponent(_resolveComponent(\"Foo\"), _mergeProps({ \"onUpdate:modelValue\": [_ctx.onUpdate, $event => ((_ctx.value) = $event)], modelValue: _ctx.value }, _attrs), null, _parent))\n}\n",
       "diagnostics": [],
@@ -85,7 +85,7 @@
   },
   {
     "cohort": "fix-history",
-    "input": "crates/vize_atelier_ssr/tests/fixtures/fix-history/model-before-listener.input.txt",
+    "input": "compiler/ssr/tests/fixtures/fix-history/model-before-listener.input.txt",
     "output": {
       "code": "function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(_ssrRenderComponent(_resolveComponent(\"Foo\"), _mergeProps({ modelValue: _ctx.value, \"onUpdate:modelValue\": [$event => ((_ctx.value) = $event), _ctx.onUpdate] }, _attrs), null, _parent))\n}\n",
       "diagnostics": [],
@@ -97,7 +97,7 @@
   },
   {
     "cohort": "fix-history",
-    "input": "crates/vize_atelier_ssr/tests/fixtures/fix-history/select-model.input.txt",
+    "input": "compiler/ssr/tests/fixtures/fix-history/select-model.input.txt",
     "output": {
       "code": "function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<select${_ssrRenderAttrs(_attrs)}><option value=\"a\"${((_ssrIncludeBooleanAttr(Array.isArray(_ctx.x) ? _ssrLooseContain(_ctx.x, \"a\") : _ssrLooseEqual(_ctx.x, \"a\"))) ? \" selected\" : \"\")}>A</option><option value=\"b\"${((_ssrIncludeBooleanAttr(Array.isArray(_ctx.x) ? _ssrLooseContain(_ctx.x, \"b\") : _ssrLooseEqual(_ctx.x, \"b\"))) ? \" selected\" : \"\")}>B</option></select>`)\n}\n",
       "diagnostics": [],
@@ -109,7 +109,7 @@
   },
   {
     "cohort": "fix-history-next",
-    "input": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/component-lone-spread.input.txt",
+    "input": "compiler/ssr/tests/fixtures/fix-history-next/component-lone-spread.input.txt",
     "output": {
       "code": "function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(_ssrRenderComponent(_resolveComponent(\"Icon\"), _mergeProps(_normalizeProps(_guardReactiveProps(_ctx.iconProps)), _attrs), null, _parent))\n}\n",
       "diagnostics": [],
@@ -121,7 +121,7 @@
   },
   {
     "cohort": "fix-history-next",
-    "input": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/component-slot-props.input.txt",
+    "input": "compiler/ssr/tests/fixtures/fix-history-next/component-slot-props.input.txt",
     "output": {
       "code": "function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(_ssrRenderComponent(_resolveComponent(\"Comp\"), _attrs, {\n    default: _withCtx(({ item }, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`<span${_scopeId}>${_ssrInterpolate(item.label)}</span>`)\n      } else {\n        return [_createElementVNode(\"span\", null, _toDisplayString(item.label), 1 /* TEXT */)]\n      }\n    }),\n    _: 1\n  }, _parent))\n}\n",
       "diagnostics": [],
@@ -133,7 +133,7 @@
   },
   {
     "cohort": "fix-history-next",
-    "input": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/named-scoped-slot.input.txt",
+    "input": "compiler/ssr/tests/fixtures/fix-history-next/named-scoped-slot.input.txt",
     "output": {
       "code": "function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(_ssrRenderComponent(_resolveComponent(\"Outer\"), _attrs, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(_ssrRenderComponent(_resolveComponent(\"Inner\"), null, {\n          header: _withCtx(({ collapsed }, _push, _parent, _scopeId) => {\n            if (_push) {\n              _push(`<span${_scopeId}>${_ssrInterpolate(collapsed)}</span>`)\n            } else {\n              return [_createElementVNode(\"span\", null, _toDisplayString(collapsed), 1 /* TEXT */)]\n            }\n          }),\n          default: _withCtx(({ collapsed }, _push, _parent, _scopeId) => {\n            if (_push) {\n              _push(_ssrRenderComponent(_resolveComponent(\"Leaf\"), { collapsed: collapsed }, null, _parent, _scopeId))\n            } else {\n              return [_createVNode(_resolveComponent(\"Leaf\"), { collapsed: collapsed }, null)]\n            }\n          }),\n          _: 1\n        }, _parent, _scopeId))\n      } else {\n        return [_createVNode(_resolveComponent(\"Inner\"), null, { header: _withCtx(({ collapsed }) => [_createElementVNode(\"span\", null, _toDisplayString(collapsed), 1 /* TEXT */)]), default: _withCtx(({ collapsed }) => [_createVNode(_resolveComponent(\"Leaf\"), { collapsed: collapsed }, null)]), _: 1 })]\n      }\n    }),\n    _: 1\n  }, _parent))\n}\n",
       "diagnostics": [],
@@ -145,7 +145,7 @@
   },
   {
     "cohort": "fix-history-next",
-    "input": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/slot-fallback-vnode.input.txt",
+    "input": "compiler/ssr/tests/fixtures/fix-history-next/slot-fallback-vnode.input.txt",
     "output": {
       "code": "function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(_ssrRenderComponent(_resolveComponent(\"Outer\"), _attrs, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`<button${_scopeId}>`)\n        _ssrRenderSlot(_ctx.$slots, \"default\", { ui: _ctx.ui }, () => {\n          if (_ctx.label) {\n            _push(`<span${_scopeId}>${_ssrInterpolate(_ctx.label)}</span>`)\n          } else {\n            _push(`<!---->`)\n          }\n        }, _push, _parent, _scopeId)\n        _push(`</button>`)\n      } else {\n        return [_createElementVNode(\"button\", null, [_renderSlot(_ctx.$slots, \"default\", { ui: _ctx.ui }, () => [(_ctx.label) ? _createElementVNode(\"span\", null, _toDisplayString(_ctx.label), 1 /* TEXT */) : _createCommentVNode(\"\", true)])])]\n      }\n    }),\n    _: 3 /* FORWARDED */\n  }, _parent))\n}\n",
       "diagnostics": [],
@@ -157,7 +157,7 @@
   },
   {
     "cohort": "fix-history-next",
-    "input": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/textarea-model.input.txt",
+    "input": "compiler/ssr/tests/fixtures/fix-history-next/textarea-model.input.txt",
     "output": {
       "code": "function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<textarea${_ssrRenderAttrs(_attrs, \"textarea\")}>${_ssrInterpolate(_ctx.x)}</textarea>`)\n}\n",
       "diagnostics": [],

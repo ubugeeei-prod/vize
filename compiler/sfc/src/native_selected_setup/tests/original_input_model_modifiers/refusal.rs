@@ -5,7 +5,7 @@ use crate::{
     compile_native_vapor_setup_sfc,
 };
 use serde_json::{Value, json};
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 pub(super) fn capture() -> (Vec<Value>, Vec<String>) {
     let mut rows = Vec::new();

@@ -7,11 +7,11 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
-import { createSandboxRunner, SandboxRuntimeError } from "../../npm/plugin-sdk/sandbox.js";
-import type { NativeHook } from "../../npm/plugin-sdk/stages.js";
+import { createSandboxRunner, SandboxRuntimeError } from "../../linter/plugin-sdk/sandbox.js";
+import type { NativeHook } from "../../linter/plugin-sdk/stages.js";
 
 const require = createRequire(import.meta.url);
-const host = () => require("../../npm/native/index.js");
+const host = () => require("../../ffi/node/index.js");
 const counted = <T extends NativeHook>(hook: T) => {
   let calls = 0;
   return {

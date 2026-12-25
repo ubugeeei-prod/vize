@@ -10,8 +10,8 @@
 use std::sync::{Mutex, PoisonError};
 
 use vize_carton::config::plugin_plan::{PluginPlanError, VerifiedPluginPlan, verify_plugin_plan};
-use vize_l0::config::DirectiveContracts;
-use vize_l0::{String, cstr};
+use vize_shared_lib::config::DirectiveContracts;
+use vize_shared_lib::{String, cstr};
 
 struct Registered {
     plan: VerifiedPluginPlan,

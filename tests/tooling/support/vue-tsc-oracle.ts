@@ -25,7 +25,7 @@ export function vueTscDiagnostics(
   if (captureName) assert.match(captureName, /^[a-z0-9]+(?:-[a-z0-9]+)*$/);
   // Keep the pinned independent oracle off V8 background-task shutdown paths.
   // The earlier code-allocation-only flag still timed out in CI.
-  // See docs/davinci/decisions/2026-11-29-vue-tsc-maglev-exit.md.
+  // See docs/next/decisions/2026-11-29-vue-tsc-maglev-exit.md.
   const runtimeFlags = vueTscRuntimeFlags(process.versions.node);
   const argv = [...runtimeFlags, cli, "--noEmit", "--pretty", "false"];
   const result = spawnSync(process.execPath, argv, {

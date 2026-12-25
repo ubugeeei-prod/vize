@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/script/prefer_ref_over_reactive.rs
+source: linter/linter/src/rules/script/prefer_ref_over_reactive.rs
 expression: result.diagnostics
 ---
 [

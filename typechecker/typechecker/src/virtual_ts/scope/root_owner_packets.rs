@@ -3,9 +3,9 @@
 //! Reuse Croquis usage indices and event spans; these buffers are not another template/scope graph.
 //! Dynamic expressions keep the old order because moving a closure changes TS narrowing.
 
+use vize_ast::{ExpressionNode, PropNode, TemplateChildNode};
 use vize_carton::{FxHashMap, FxHashSet};
-use vize_croquis::{BindingType, Scope, ScopeData, analysis::ComponentUsage};
-use vize_relief::{ExpressionNode, PropNode, TemplateChildNode};
+use vize_semantic::{BindingType, Scope, ScopeData, analysis::ComponentUsage};
 
 use super::{component_prop_navigation, context::ComponentPropsContext};
 use crate::template_diagnostic_directives::{DirectivePolicy, TemplateDiagnosticDirectives};
@@ -16,7 +16,7 @@ pub(super) use safety::{
     RelocationSafety, stable_native_listener_flow, stable_render_flow_with_loops,
 };
 
-pub(super) fn callback_input_facts(element: &vize_relief::ElementNode<'_>) -> Option<bool> {
+pub(super) fn callback_input_facts(element: &vize_ast::ElementNode<'_>) -> Option<bool> {
     safety::callback_input_facts(element)
 }
 

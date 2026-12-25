@@ -1,5 +1,5 @@
 // Refresh the committed tooling shard timing table from finished Actions runs:
-//   node tools/support/compat/github/update-tooling-test-timings.ts <run-id>...
+//   node .x/support/compat/github/update-tooling-test-timings.ts <run-id>...
 // Legacy `PR tooling scripts (i/n)` and current `Tooling (cohort)` jobs log timing records.
 // Finished failed/cancelled jobs retain their observations too. A run's
 // event decides nothing: every record names its own tier. Files a run did not execute keep

@@ -1,8 +1,8 @@
 use super::*;
 use davinci_harness::alloc::{self, CountingAllocator};
 use std::{alloc::System, hint::black_box, time::Instant};
-use vize_l1::edit::selection::SelectedEdits;
-use vize_maestro::source_project::{SnapshotKey, SourceSnapshot};
+use vize_ir_l1::edit::selection::SelectedEdits;
+use vize_language_server::source_project::{SnapshotKey, SourceSnapshot};
 
 #[global_allocator]
 static ALLOCATOR: CountingAllocator<System> = CountingAllocator::system();
@@ -98,7 +98,7 @@ fn publication_cost() {
                             (Span::new(at, at + width), "🛠")
                         });
                         let selected = frame.select_edits(candidates).unwrap().unwrap();
-                        let label = vize_l0::cstr!(
+                        let label = vize_shared_lib::cstr!(
                             "{kind} rows={rows} count={count} end={at_end} width={width}"
                         );
                         paired(&label, &store, &snapshot, &selected);

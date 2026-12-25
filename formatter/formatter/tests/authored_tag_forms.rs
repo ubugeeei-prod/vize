@@ -1,8 +1,8 @@
 //! #6846: tag formatting preserves authored closing forms without resolution.
 
 use serde::Deserialize;
-use vize_glyph::{FormatOptions, format_sfc, format_template};
-use vize_l0::String;
+use vize_formatter::{FormatOptions, format_sfc, format_template};
+use vize_shared_lib::String;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]

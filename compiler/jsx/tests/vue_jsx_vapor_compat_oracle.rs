@@ -13,11 +13,11 @@ use std::{
     path::Path,
     process::{Command, Stdio},
 };
-use vize_atelier_jsx::{
+use vize_compiler_jsx::{
     BabelJsxCustomizations, BabelJsxOptions, JsxCompatMode, JsxCompileConfig, JsxLang,
     JsxOutputMode, VdomCompileOptions, compile_jsx, compile_jsx_with_babel_customizations,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 const CORPUS: &str = include_str!("vue_jsx_vapor_compat/fixtures/corpus.json");
 const VERDICTS: &str = include_str!("vue_jsx_vapor_compat/fixtures/verdicts.json");

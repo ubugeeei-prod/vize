@@ -60,7 +60,8 @@ const STYLES: &str = r#"
 
 #[test]
 fn style_dot_lists_every_module_dialect_sorted() {
-    let source = vize_l0::cstr!("<template>\n  <div :class=\"$style.\" />\n</template>\n{STYLES}");
+    let source =
+        vize_shared_lib::cstr!("<template>\n  <div :class=\"$style.\" />\n</template>\n{STYLES}");
     assert_eq!(
         complete(&source, "$style."),
         fields(&["card", "from-sass", "from-scss", "icon", "title", "wide"])
@@ -69,7 +70,8 @@ fn style_dot_lists_every_module_dialect_sorted() {
 
 #[test]
 fn style_dot_in_an_interpolation_lists_module_classes() {
-    let source = vize_l0::cstr!("<template>\n  <p>{{{{ $style. }}}}</p>\n</template>\n{STYLES}");
+    let source =
+        vize_shared_lib::cstr!("<template>\n  <p>{{{{ $style. }}}}</p>\n</template>\n{STYLES}");
     assert_eq!(
         complete(&source, "$style."),
         fields(&["card", "from-sass", "from-scss", "icon", "title", "wide"])
@@ -79,7 +81,7 @@ fn style_dot_in_an_interpolation_lists_module_classes() {
 #[test]
 fn a_partially_typed_class_still_lists_module_classes() {
     let source =
-        vize_l0::cstr!("<template>\n  <div :class=\"$style.ti\" />\n</template>\n{STYLES}");
+        vize_shared_lib::cstr!("<template>\n  <div :class=\"$style.ti\" />\n</template>\n{STYLES}");
     assert_eq!(
         complete(&source, "$style.ti"),
         fields(&["card", "from-sass", "from-scss", "icon", "title", "wide"])

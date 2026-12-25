@@ -10,8 +10,8 @@ import {
   createKnownViolationConsumption,
   validateKnownViolationEntries,
   writeGlyphPugSemanticEvidence,
-} from "../../tools/support/compat/fixtures/glyph-corpus.ts";
-import { createWaiverIssueAudit } from "../../tools/support/compat/fixtures/glyph-corpus-waiver-audit.ts";
+} from "../../.x/support/compat/fixtures/glyph-corpus.ts";
+import { createWaiverIssueAudit } from "../../.x/support/compat/fixtures/glyph-corpus-waiver-audit.ts";
 
 const validEntry = {
   property: "parse-preservation",

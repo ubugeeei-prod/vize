@@ -1,4 +1,4 @@
-import { shellLauncher, windowsLauncher } from "../../tools/support/process-launcher.ts";
+import { shellLauncher, windowsLauncher } from "../../.x/support/process-launcher.ts";
 import { readToolingProgram } from "./support/program-path.ts";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";

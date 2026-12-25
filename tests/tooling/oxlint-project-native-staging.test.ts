@@ -12,7 +12,7 @@ import { runInNewContext } from "node:vm";
 import {
   cleanupProjectNative,
   stageProjectNative,
-} from "../../npm/linter/oxlint/scripts/project-native-staging.ts";
+} from "../../linter/adapters/oxlint/scripts/project-native-staging.ts";
 
 const sha256 = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 
@@ -26,7 +26,7 @@ void test("the actual caller stages standalone and emits its exact owned path on
   fs.writeFileSync(sourceReceipt, '{"source":"standalone caller"}\n');
   const caller = fs.readFileSync(
     fileURLToPath(
-      new URL("../../npm/linter/oxlint/scripts/check-project-transport.mjs", import.meta.url),
+      new URL("../../linter/adapters/oxlint/scripts/check-project-transport.mjs", import.meta.url),
     ),
     "utf8",
   );
@@ -180,13 +180,13 @@ void test("cleanup refuses an outside directory and a symlink to an unowned comp
 function sourcePreloadFixture(t: { after: (cleanup: () => void) => void }) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "vize-scoped-preload-")));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const helper = path.join(root, "npm/linter/oxlint/scripts/project-native-staging.ts");
-  const wrapper = path.join(root, "npm/native/index.js");
+  const helper = path.join(root, "linter/adapters/oxlint/scripts/project-native-staging.ts");
+  const wrapper = path.join(root, "ffi/node/index.js");
   fs.mkdirSync(path.dirname(helper), { recursive: true });
-  fs.mkdirSync(path.dirname(wrapper));
+  fs.mkdirSync(path.dirname(wrapper), { recursive: true });
   fs.copyFileSync(
     fileURLToPath(
-      new URL("../../npm/linter/oxlint/scripts/project-native-staging.ts", import.meta.url),
+      new URL("../../linter/adapters/oxlint/scripts/project-native-staging.ts", import.meta.url),
     ),
     helper,
   );

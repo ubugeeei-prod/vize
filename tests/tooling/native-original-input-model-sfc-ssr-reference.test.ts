@@ -25,7 +25,7 @@ import {
   modelSsrError,
 } from "./support/native-original-input-model-sfc-ssr-runtime.ts";
 
-const fixtureRoot = new URL("../../crates/vize_atelier_sfc/tests/fixtures/", import.meta.url);
+const fixtureRoot = new URL("../../compiler/sfc/tests/fixtures/", import.meta.url);
 const inputRaw = fs.readFileSync(
   new URL("native_original_input_model_inputs_vue_3_5_35.json", fixtureRoot),
   "utf8",
@@ -148,7 +148,7 @@ test("original SSR Model capture retains seven real owners and all twelve curren
   try {
     object(captured);
     assert.equal(captured.schema, "vize.native-sfc.original-input-model-ssr-capture");
-    assert.equal(captured.adapter, "vize_atelier_sfc::compile_native_setup_ssr_sfc");
+    assert.equal(captured.adapter, "vize_compiler_sfc::compile_native_setup_ssr_sfc");
     assert.equal(captured.qualification, "current-complete-native-goldens-matched");
     assert.equal(captured.nativeGoldenComparisonPerformed, true);
     assert.equal(captured.nativeGoldensMatched, true);

@@ -1,12 +1,12 @@
 //! Conservative template reads used by setup binding anchors.
 
-use vize_atelier_sfc::script::resolve_template_read_identifiers;
 use vize_carton::{FxHashSet, String, camelize, capitalize};
-use vize_croquis::{Croquis, ScopeData};
+use vize_semantic::{Croquis, ScopeData};
+use vize_compiler_sfc::script::resolve_template_read_identifiers;
 
 pub(in crate::virtual_ts::generator) fn template_usage(
     summary: &Croquis,
-    template_ast: Option<&vize_relief::RootNode<'_>>,
+    template_ast: Option<&vize_ast::RootNode<'_>>,
     generation_options: crate::virtual_ts::types::VirtualTsGenerationOptions<'_>,
 ) -> (FxHashSet<String>, FxHashSet<String>, bool) {
     let (mut names, mut value_names) = collect_template_referenced_names(
@@ -18,7 +18,7 @@ pub(in crate::virtual_ts::generator) fn template_usage(
     // the same unwrapped bindings and props locals as a template read.
     crate::virtual_ts::css_bind_expressions::with_current(|expressions| {
         for css in expressions {
-            for name in vize_croquis::drawer::extract_identifiers_oxc(css.expression.as_str()) {
+            for name in vize_semantic::drawer::extract_identifiers_oxc(css.expression.as_str()) {
                 let name = String::from(name.as_str());
                 value_names.insert(name.clone());
                 names.insert(name);
@@ -31,7 +31,7 @@ pub(in crate::virtual_ts::generator) fn template_usage(
 
 fn collect_template_referenced_names(
     summary: &Croquis,
-    template_ast: Option<&vize_relief::RootNode<'_>>,
+    template_ast: Option<&vize_ast::RootNode<'_>>,
     extra_template_referenced_names: Option<&FxHashSet<String>>,
 ) -> (FxHashSet<String>, FxHashSet<String>) {
     let mut names = FxHashSet::default();
@@ -69,12 +69,12 @@ fn collect_template_referenced_names(
         collect_legacy_expression_identifiers(summary, &mut value_names, &mut expressions);
     }
 
-    for usage in vize_croquis::facts::component_usage_slice(summary) {
+    for usage in vize_semantic::facts::component_usage_slice(summary) {
         names.insert(usage.name.as_str().into());
         value_names.insert(usage.name.as_str().into());
     }
 
-    for component in vize_croquis::facts::used_component_name_list(summary) {
+    for component in vize_semantic::facts::used_component_name_list(summary) {
         names.insert(component.as_str().into());
         value_names.insert(component.as_str().into());
     }
@@ -109,7 +109,7 @@ fn collect_legacy_expression_identifiers(
         }
     }
 
-    for usage in vize_croquis::facts::component_usage_slice(summary) {
+    for usage in vize_semantic::facts::component_usage_slice(summary) {
         if let Some(guard) = usage.vif_guard.as_ref() {
             collect_expression_identifiers(names, expressions, guard.as_str());
         }
@@ -156,7 +156,7 @@ fn collect_pattern_default_identifiers(names: &mut FxHashSet<String>, pattern: &
     // The assignment form of the pattern: the identifier walk reads a
     // destructuring target's defaults, not an arrow parameter's.
     let assignment = vize_carton::cstr!("({pattern} = 0)");
-    for identifier in vize_croquis::drawer::extract_identifiers_oxc(assignment.as_str()) {
+    for identifier in vize_semantic::drawer::extract_identifiers_oxc(assignment.as_str()) {
         names.insert(identifier.as_str().into());
     }
 }
@@ -171,7 +171,7 @@ fn collect_expression_identifiers(
     if !expressions.insert(expression.into()) {
         return;
     }
-    for identifier in vize_croquis::drawer::extract_identifiers_oxc(expression) {
+    for identifier in vize_semantic::drawer::extract_identifiers_oxc(expression) {
         names.insert(identifier.as_str().into());
     }
 }
@@ -179,7 +179,7 @@ fn collect_expression_identifiers(
 #[cfg(test)]
 mod tests {
     use super::collect_template_referenced_names;
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     #[test]
     fn retained_expression_reads_match_the_legacy_reparse_union() {
@@ -204,7 +204,7 @@ const vFocus = {}
 </Card>
 "#;
         let allocator = vize_carton::Allocator::new();
-        let (root, errors) = vize_armature::parse(&allocator, template);
+        let (root, errors) = vize_parser::parse(&allocator, template);
         assert!(errors.is_empty(), "{errors:?}");
         let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
         analyzer.analyze_script_setup(script);

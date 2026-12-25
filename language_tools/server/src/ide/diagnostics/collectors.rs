@@ -13,14 +13,14 @@ use tower_lsp::lsp_types::{
 use oxc_allocator::Allocator as OxcAllocator;
 use oxc_parser::Parser as OxcParser;
 use oxc_span::SourceType;
-use vize_atelier_sfc::SfcDescriptor;
-use vize_patina::{HelpRenderTarget, render_help};
+use vize_compiler_sfc::SfcDescriptor;
+use vize_linter::{HelpRenderTarget, render_help};
 
 use super::{DiagnosticService, LineIndex, linter_options, sources};
-use vize_l0::append;
+use vize_shared_lib::append;
 
 impl DiagnosticService {
-    /// Collect diagnostics for Art files (*.art.vue) using vize_patina's MuseaLinter.
+    /// Collect diagnostics for Art files (*.art.vue) using vize_linter's MuseaLinter.
     pub(super) fn collect_musea_diagnostics(
         state: &crate::server::ServerState,
         uri: &Url,
@@ -63,8 +63,8 @@ impl DiagnosticService {
                         },
                     },
                     severity: Some(match lint_diag.severity {
-                        vize_patina::Severity::Error => DiagnosticSeverity::ERROR,
-                        vize_patina::Severity::Warning => DiagnosticSeverity::WARNING,
+                        vize_linter::Severity::Error => DiagnosticSeverity::ERROR,
+                        vize_linter::Severity::Warning => DiagnosticSeverity::WARNING,
                     }),
                     code: Some(NumberOrString::String(lint_diag.rule_name.to_string())),
                     code_description: Url::parse(
@@ -85,8 +85,8 @@ impl DiagnosticService {
 
     /// Collect JSX/TSX compiler diagnostics for a `.jsx`/`.tsx` document.
     ///
-    /// This lowers the source through `vize_atelier_jsx::collect_client_diagnostics` and maps
-    /// each [`vize_atelier_jsx::JsxDiagnostic`] (byte range + severity) onto an
+    /// This lowers the source through `vize_compiler_jsx::collect_client_diagnostics` and maps
+    /// each [`vize_compiler_jsx::JsxDiagnostic`] (byte range + severity) onto an
     /// LSP [`Diagnostic`] via the shared [`LineIndex`]. It does **not** generate
     /// any virtual TypeScript document — type-aware JSX features (hover,
     /// completion, type errors) are deferred to #1497. This is the
@@ -97,10 +97,10 @@ impl DiagnosticService {
         content: &str,
         line_index: &LineIndex<'_>,
     ) -> Vec<Diagnostic> {
-        let lang = vize_atelier_jsx::JsxLang::from_path(uri.path());
+        let lang = vize_compiler_jsx::JsxLang::from_path(uri.path());
 
-        let allocator = vize_l0::Allocator::new();
-        let diagnostics = vize_atelier_jsx::collect_client_diagnostics(&allocator, content, lang);
+        let allocator = vize_shared_lib::Allocator::new();
+        let diagnostics = vize_compiler_jsx::collect_client_diagnostics(&allocator, content, lang);
 
         diagnostics
             .iter()
@@ -120,8 +120,8 @@ impl DiagnosticService {
                         },
                     },
                     severity: Some(match diag.severity {
-                        vize_atelier_jsx::Severity::Error => DiagnosticSeverity::ERROR,
-                        vize_atelier_jsx::Severity::Warning => DiagnosticSeverity::WARNING,
+                        vize_compiler_jsx::Severity::Error => DiagnosticSeverity::ERROR,
+                        vize_compiler_jsx::Severity::Warning => DiagnosticSeverity::WARNING,
                     }),
                     source: Some(sources::JSX_COMPILER.to_string()),
                     message: diag.message.to_string(),
@@ -194,8 +194,8 @@ impl DiagnosticService {
                             },
                         },
                         severity: Some(match lint_diag.severity {
-                            vize_patina::Severity::Error => DiagnosticSeverity::ERROR,
-                            vize_patina::Severity::Warning => DiagnosticSeverity::WARNING,
+                            vize_linter::Severity::Error => DiagnosticSeverity::ERROR,
+                            vize_linter::Severity::Warning => DiagnosticSeverity::WARNING,
                         }),
                         code: Some(NumberOrString::String(lint_diag.rule_name.to_string())),
                         source: Some(sources::MUSEA.to_string()),
@@ -236,8 +236,8 @@ impl DiagnosticService {
                             },
                         },
                         severity: Some(match lint_diag.severity {
-                            vize_patina::Severity::Error => DiagnosticSeverity::ERROR,
-                            vize_patina::Severity::Warning => DiagnosticSeverity::WARNING,
+                            vize_linter::Severity::Error => DiagnosticSeverity::ERROR,
+                            vize_linter::Severity::Warning => DiagnosticSeverity::WARNING,
                         }),
                         code: Some(NumberOrString::String(lint_diag.rule_name.to_string())),
                         source: Some(sources::MUSEA.to_string()),
@@ -262,8 +262,8 @@ impl DiagnosticService {
             return vec![];
         };
 
-        let allocator = vize_l0::Allocator::new();
-        let (_, errors) = vize_armature::parse(&allocator, &template.content);
+        let allocator = vize_shared_lib::Allocator::new();
+        let (_, errors) = vize_parser::parse(&allocator, &template.content);
         errors
             .iter()
             .filter(|error| !error.is_compatibility_notice())
@@ -322,12 +322,12 @@ impl DiagnosticService {
         let Some(script_setup) = descriptor.script_setup.as_ref() else {
             return Vec::new();
         };
-        if !vize_atelier_sfc::script_setup_has_semantic_validator_candidates(&script_setup.content)
+        if !vize_compiler_sfc::script_setup_has_semantic_validator_candidates(&script_setup.content)
         {
             return Vec::new();
         }
 
-        let Err(err) = vize_atelier_sfc::validate_script_setup_semantics_located(
+        let Err(err) = vize_compiler_sfc::validate_script_setup_semantics_located(
             &script_setup.content,
             script_setup.loc.start,
             content,
@@ -349,7 +349,7 @@ impl DiagnosticService {
         } else {
             // Fall back to the start of the most relevant block so the
             // diagnostic lands somewhere clickable in the editor.
-            let offset = vize_canon::sfc_block_fallback_offset(descriptor)
+            let offset = vize_typechecker::sfc_block_fallback_offset(descriptor)
                 .map_or(0, |(offset, _block)| offset);
             let (line, column) = line_index.line_col(offset);
             Range {

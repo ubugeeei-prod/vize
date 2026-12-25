@@ -1,7 +1,7 @@
 //! Vue method references are expressions in the enclosing template scope.
 use super::{ConstructionFactory, Context, Directive, NativeHoleKind};
-use vize_l1::embed::prepare_attribute_value;
-use vize_l1::framework::vue::directive::{ArgSyntax, DirectiveName, DirectivePrefix};
+use vize_ir_l1::embed::prepare_attribute_value;
+use vize_ir_l1::framework::vue::directive::{ArgSyntax, DirectiveName, DirectivePrefix};
 
 pub(in crate::native::pattern) fn accepts(source: &str, head: DirectiveName) -> bool {
     head.prefix == DirectivePrefix::On
@@ -34,7 +34,7 @@ pub(in crate::native::pattern) fn lower<'a, R: ConstructionFactory<'a>>(
         return;
     }
     let source = cx.block().root_source();
-    let mut modifiers = vize_l0::Vec::new_in(&cx.allocator);
+    let mut modifiers = vize_shared_lib::Vec::new_in(&cx.allocator);
     if let Some(rest) = head.modifiers.slice(source).strip_prefix('.') {
         for modifier in rest.split('.') {
             if modifier.is_empty() {

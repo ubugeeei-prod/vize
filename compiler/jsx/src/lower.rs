@@ -1,7 +1,7 @@
 //! Lowering OXC JSX nodes into Vize's shared template IR.
 //!
 //! The [`Lowerer`] walks OXC JSX/TSX nodes and produces
-//! [`vize_relief::RootNode`]s. Owned strings are copied out of the OXC
+//! [`vize_ast::RootNode`]s. Owned strings are copied out of the OXC
 //! arena (Vize uses `CompactString`), and the tree structure is built in the
 //! caller-supplied [`Allocator`] arena, so the lowered IR does not borrow the OXC
 //! allocator and outlives parsing.
@@ -32,9 +32,9 @@ use typecheck_expr::TypecheckRoot;
 use oxc_ast::ast::{JSXElement, JSXElementName, JSXFragment};
 use oxc_semantic::Scoping;
 use oxc_span::Span;
-use vize_l0::{Allocator, Box, String, ToCompactString, Vec};
-use vize_l1_to_l2::framework::vue::jsx::BooleanBindings;
-use vize_relief::{ElementNode, RootNode, TemplateChildNode};
+use vize_ast::{ElementNode, RootNode, TemplateChildNode};
+use vize_ir_l1_to_l2::framework::vue::jsx::BooleanBindings;
+use vize_shared_lib::{Allocator, Box, String, ToCompactString, Vec};
 
 use crate::BabelIsCustomElement;
 use crate::compat::JsxCompatMode;
@@ -94,7 +94,7 @@ pub struct Lowerer<'a, 'm, 's: 'a> {
     pending_typecheck_roots: std::vec::Vec<TypecheckRoot<'a>>,
     is_custom_element: Option<&'m BabelIsCustomElement>,
     scoping: Option<Scoping>,
-    stable_component_bindings: Option<vize_l0::FxHashSet<oxc_syntax::symbol::SymbolId>>,
+    stable_component_bindings: Option<vize_shared_lib::FxHashSet<oxc_syntax::symbol::SymbolId>>,
     current_output_mode: crate::JsxOutputMode,
     boolean_bindings: BooleanBindings,
     custom_element_spans: std::vec::Vec<(u32, u32)>,
@@ -218,7 +218,7 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
         self.call_envelopes.attach(
             self.mapper.source(),
             body,
-            vize_l0::Span::new(span.start, span.end),
+            vize_shared_lib::Span::new(span.start, span.end),
         );
     }
 
@@ -402,7 +402,7 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
             .proves(expression, self.scoping.as_ref())
     }
 
-    pub(crate) const fn semantics(&self) -> vize_l0::dialect::JsxSemantics {
+    pub(crate) const fn semantics(&self) -> vize_shared_lib::dialect::JsxSemantics {
         self.compat.semantics()
     }
 

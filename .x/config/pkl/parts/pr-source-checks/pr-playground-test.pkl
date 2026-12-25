@@ -54,7 +54,7 @@ steps = new Listing {
     uses = ci.cache
     with {
       path = "playground/src/wasm/vize_vitrine*"
-      key = "${{ runner.os }}-wasm-v2-${{ hashFiles(\(layout.rustHashInputs), 'Cargo.toml', 'Cargo.lock', 'tools/support/github/build-vitrine-wasm.ts', 'tools/support/tasks/build-vitrine-wasm.ts', 'tools/support/command-runtime.ts') }}"
+      key = "${{ runner.os }}-wasm-v2-${{ hashFiles(\(layout.rustHashInputs), 'Cargo.toml', 'Cargo.lock', '.x/support/github/build-vitrine-wasm.ts', '.x/support/tasks/build-vitrine-wasm.ts', '.x/support/command-runtime.ts') }}"
     }
   }
   new Dynamic {
@@ -81,7 +81,7 @@ steps = new Listing {
   new Dynamic {
     name = "Build WASM"
     `if` = "${{ env.RUN_PLAYGROUND == 'true' && steps.cache-wasm.outputs.cache-hit != 'true' }}"
-    run = "node tools/support/github/build-vitrine-wasm.ts playground/src/wasm"
+    run = "node .x/support/github/build-vitrine-wasm.ts playground/src/wasm"
   }
   new Dynamic {
     name = "Install JS dependencies"
@@ -116,7 +116,7 @@ steps = new Listing {
       TEST_CASES_JOB = "PR playground browser tests"
       VIZE_TEST_CASES = "${{ runner.temp }}/test-cases-playground-browser.json"
     }
-    run = "node tools/support/compat/github/js-test-cases.ts capture -- vp run --filter './playground' test:browser"
+    run = "node .x/support/compat/github/js-test-cases.ts capture -- vp run --filter './playground' test:browser"
   }
   new Dynamic {
     name = "Run VRT"

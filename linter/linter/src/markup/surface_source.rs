@@ -1,12 +1,12 @@
 //! Lossless L1 template-source helpers shared by lint rule families.
 
 use oxc_span::Span as OxcSpan;
-use vize_l0::{Span, String};
-use vize_l1::framework::vue::directive::{
+use vize_ir_l1::framework::vue::directive::{
     ArgSyntax, DirectivePrefix, DirectiveSyntax, VueDirectives,
 };
-use vize_l1::markup::entity::{DecodedEntity, EntityContext, decode_one};
-use vize_l1::markup::{AttrValue, Attribute, Element, ElementClose, SurfaceTree, Token};
+use vize_ir_l1::markup::entity::{DecodedEntity, EntityContext, decode_one};
+use vize_ir_l1::markup::{AttrValue, Attribute, Element, ElementClose, SurfaceTree, Token};
+use vize_shared_lib::{Span, String};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum DirectiveArgument<'a> {

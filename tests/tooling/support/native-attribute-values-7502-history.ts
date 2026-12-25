@@ -123,7 +123,7 @@ export function hostedHistory7502(directory: string) {
     };
     assert.equal(git(["rev-parse", "HEAD"]), baseline7502.revision);
     assert.equal(git(["rev-parse", "HEAD^{tree}"]), baseline7502.tree);
-    const fixture = "crates/vize_atelier_sfc/tests/fixtures/native_attribute_values_7502";
+    const fixture = "compiler/sfc/tests/fixtures/native_attribute_values_7502";
     assert.equal(git(["rev-parse", `HEAD:${fixture}`]), baseline7502.fixtureTree);
     for (const [filename, current, expected] of [
       ["original_inputs.json", fixtureUrl7502, fixtureSha7502],
@@ -145,7 +145,7 @@ export function hostedHistory7502(directory: string) {
     const runtime = run(
       "runtime",
       "vp",
-      ["exec", "node", "tools/support/compat/davinci/plugin-sandbox-image.mjs"],
+      ["exec", "node", ".x/support/compat/next/plugin-sandbox-image.mjs"],
       worktree,
     );
     const env = {
@@ -186,7 +186,7 @@ export function hostedHistory7502(directory: string) {
         "--profile",
         "ci",
         "-p",
-        "vize_atelier_sfc",
+        "vize_compiler_sfc",
         "--test",
         "native_scriptless_ssr",
         "--",
@@ -211,7 +211,7 @@ export function hostedHistory7502(directory: string) {
         "--profile",
         "ci",
         "-p",
-        "vize_l4",
+        "vize_compiler_emitter",
         "--test",
         "native_vapor",
         "--",

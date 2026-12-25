@@ -74,7 +74,7 @@ mod tests {
     use super::*;
     use crate::ide::corsa_support::canonical_dependency_tests::host_document;
     use tower_lsp::lsp_types::Url;
-    use vize_canon::virtual_ts::VizeMapping;
+    use vize_typechecker::virtual_ts::VizeMapping;
 
     fn range(text: &str, start: usize, end: usize) -> Range {
         let (line, character) = offset_to_position(text, start);

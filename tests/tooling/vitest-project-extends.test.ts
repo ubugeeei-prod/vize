@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { resolveViteConfigExport } from "../../crates/vize_carton/src/config/loader/vite-runtime.mjs";
+import { resolveViteConfigExport } from "../../shared/carton/src/config/loader/vite-runtime.mjs";
 
 test("Vitest boolean project inheritance remains host-owned alongside Vite options", async () => {
   for (const inherited of [true, false]) {

@@ -282,7 +282,7 @@ fn retry_notices_distinguish_new_failures_from_physical_changes() {
     let config_uri = Url::from_file_path(&config).unwrap();
     assert_eq!(first.errors, vec![tower_lsp::lsp_types::ShowMessageParams {
         typ: tower_lsp::lsp_types::MessageType::ERROR,
-        message: vize_l0::cstr!("Vize could not reload project configuration for {root_uri} after changes to {config_uri}. Keeping the last good configuration.").into(),
+        message: vize_shared_lib::cstr!("Vize could not reload project configuration for {root_uri} after changes to {config_uri}. Keeping the last good configuration.").into(),
     }]);
     state.observe_configuration_retry_trigger();
     let repeat = refresh(&state, &a);
@@ -309,7 +309,7 @@ fn retry_notices_distinguish_new_failures_from_physical_changes() {
     assert!(distinct.configuration_events.is_empty());
     assert_eq!(distinct.errors, vec![tower_lsp::lsp_types::ShowMessageParams {
         typ: tower_lsp::lsp_types::MessageType::ERROR,
-        message: vize_l0::cstr!("Vize could not reload project configuration for {root_uri}. Keeping the last good configuration.").into(),
+        message: vize_shared_lib::cstr!("Vize could not reload project configuration for {root_uri}. Keeping the last good configuration.").into(),
     }]);
     state.observe_configuration_retry_trigger();
     assert!(refresh(&state, &a).errors.is_empty());
@@ -319,7 +319,7 @@ fn retry_notices_distinguish_new_failures_from_physical_changes() {
     // appended comment does not move the original throw or factory positions.
     std::fs::write(
         &config,
-        vize_l0::cstr!("{source}\n// physical edit\n").as_bytes(),
+        vize_shared_lib::cstr!("{source}\n// physical edit\n").as_bytes(),
     )
     .unwrap();
     let edited = refresh(&state, &a);
@@ -329,7 +329,7 @@ fn retry_notices_distinguish_new_failures_from_physical_changes() {
     assert!(Arc::ptr_eq(&retained, &current(&state, &a)));
     assert_eq!(
         std::fs::read(&config).unwrap(),
-        vize_l0::cstr!("{source}\n// physical edit\n").as_bytes()
+        vize_shared_lib::cstr!("{source}\n// physical edit\n").as_bytes()
     );
 }
 
@@ -357,10 +357,10 @@ fn known_path_membership_matches_original_vec_with_absence_duplicates_and_new_pa
     std::fs::create_dir(root.join("alias")).unwrap();
     let lexical_alias = root.join("alias/../policy.mjs");
     let mut before =
-        vize_canon::ConfigurationObservations::capture(&[file.clone(), absent.clone()]);
+        vize_typechecker::ConfigurationObservations::capture(&[file.clone(), absent.clone()]);
     before.extend(&before.clone());
     let original_paths = before.paths();
-    let compiler = vize_canon::ConfigurationObservations::default();
+    let compiler = vize_typechecker::ConfigurationObservations::default();
     for (paths, expected) in [
         (vec![], false),
         (vec![file.clone(), file.clone()], false),
@@ -426,7 +426,7 @@ fn workspace_watch_union_preserves_per_root_dependencies_and_failed_observations
     // Each root has a latest failed attempt plus a referenced owner whose
     // admitted dependency must remain watched even when absent from that attempt.
     for index in 0..64 {
-        let package = root.join(vize_l0::cstr!("packages/{index}").as_str());
+        let package = root.join(vize_shared_lib::cstr!("packages/{index}").as_str());
         let missing = package.join("missing-base.json");
         let admitted = package.join("last-good-helper.mjs");
         let mut raw = loaded.clone();
@@ -448,7 +448,7 @@ fn workspace_watch_union_preserves_per_root_dependencies_and_failed_observations
         raw.project.dependencies = vec![admitted.clone(), common.clone()];
         let key = super::ProjectContextKey {
             root: package,
-            tsconfig: Some(root.join(vize_l0::cstr!("leaf-{index}.json").as_str())),
+            tsconfig: Some(root.join(vize_shared_lib::cstr!("leaf-{index}.json").as_str())),
             inferred: false,
         };
         let context = Arc::new(super::registry::ProjectContext::new(key.clone()));

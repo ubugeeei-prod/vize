@@ -18,20 +18,21 @@ import {
   historicalCompilerCssPath,
 } from "../differential/compiler-css-api-registry.ts";
 import { loadCompilerManifest } from "../differential/compiler.mjs";
-import { readCargoMetadata } from "../../tools/support/compat/github/plan-affected-rust.ts";
-import { readJsWorkspace } from "../../tools/support/compat/github/plan-affected-js.ts";
-import { planPrChecks } from "../../tools/support/compat/github/plan-pr-checks.ts";
-import { canonicalSourceReport } from "../../tools/support/compat/github/canonical-corpus-selection.mjs";
+import { readCargoMetadata } from "../../.x/support/compat/github/plan-affected-rust.ts";
+import { readJsWorkspace } from "../../.x/support/compat/github/plan-affected-js.ts";
+import { planPrChecks } from "../../.x/support/compat/github/plan-pr-checks.ts";
+import { canonicalSourceReport } from "../../.x/support/compat/github/canonical-corpus-selection.mjs";
 import {
   analyzeLegacyFix,
   failingProducts,
-} from "../../tools/support/compat/github/report-legacy-fix-fixtures.ts";
+} from "../../.x/support/compat/github/report-legacy-fix-fixtures.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const manifestPath = path.join(root, "tests/_fixtures/differential/compiler/manifest.json");
 const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
 const read = (file) =>
-  fs.existsSync(path.join(root, file)) ? fs.readFileSync(path.join(root, file)) : null;
+  fs.existsSync(recordedSource(file)) ? fs.readFileSync(recordedSource(file)) : null;
 
 await test("closed actual CSS API inputs remain separate from compiler execution and native rates", () => {
   const loaded = loadCompilerManifest(manifestPath);

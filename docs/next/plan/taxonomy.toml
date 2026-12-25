@@ -1,19 +1,19 @@
 # Davinci construct taxonomy — the dimension catalog behind the construct
-# matrices (docs/davinci/assurance.md, "Edge cases must not exist —
+# matrices (docs/next/assurance.md, "Edge cases must not exist —
 # elimination by enumeration").
 #
 # DRAFT — pending maintainer sign-off (P0-12 review point); dimensions may
 # change until signed off.
 #
 # Consumers:
-#   tools/commands/davinci/matrix-gen.rs      — generates fixture stubs from this file
-#   tools/commands/davinci/corpus-coverage.ts — (P0-6) reports real-project counts
+#   .x/commands/next/matrix-gen.rs      — generates fixture stubs from this file
+#   .x/commands/next/corpus-coverage.ts — (P0-6) reports real-project counts
 #                                       against the same ids
 #
 # Every generated matrix fixture combines one value per dimension. A new
 # surface construct means a new entry here first — a construct without a
 # taxonomy row cannot merge. File format is the TOML subset implemented by
-# tools/commands/davinci/matrix-gen.rs (quoted strings, arrays of tables).
+# .x/commands/next/matrix-gen.rs (quoted strings, arrays of tables).
 
 [taxonomy]
 version = 1

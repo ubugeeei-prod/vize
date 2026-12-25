@@ -1,4 +1,4 @@
-amends "../../../PackageTasks.pkl"
+amends "../../../../PackageTasks.pkl"
 
 tasks {
   ["check"] {
@@ -10,16 +10,16 @@ tasks {
     module.run("tsc", List("--noEmit"))
   }
   ["package"] {
-    module.run("node", List("../../tools/commands/editors/vscode/sync-typescript-plugin.ts", "stage"))
+    module.run("node", List("../../../.x/commands/editors/vscode/sync-typescript-plugin.ts", "stage"))
     module.run("vsce", List("package", "--no-dependencies", "--out", "dist/vize.vsix"))
     module.run("node", List(
-      "../../tools/commands/editors/vscode/sync-typescript-plugin.ts",
+      "../../../.x/commands/editors/vscode/sync-typescript-plugin.ts",
       "inject",
       "dist/vize.vsix",
     ))
   }
   ["test:host"] {
-    module.run("node", List("../../tools/commands/editors/vscode/sync-typescript-plugin.ts", "stage"))
+    module.run("node", List("../../../.x/commands/editors/vscode/sync-typescript-plugin.ts", "stage"))
     module.run("node", List("test/run-extension-host.mjs"))
   }
   ["publish"] {

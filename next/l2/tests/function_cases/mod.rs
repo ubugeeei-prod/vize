@@ -8,9 +8,9 @@ mod unwind;
 
 use oxc_parser::{Parser, ProgramObservation};
 use oxc_span::SourceType;
-use vize_l0::{Allocator, SourceBlock, SourceRoot};
-use vize_l2::file::L2Ir;
-use vize_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+use vize_ir_l2::file::L2Ir;
+use vize_ir_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+use vize_shared_lib::{Allocator, SourceBlock, SourceRoot};
 
 fn parse<'a>(arena: &'a Allocator, source: &'a str) -> ProgramObservation<'a> {
     Parser::new(arena, source, SourceType::mjs()).parse_observed()

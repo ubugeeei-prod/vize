@@ -136,7 +136,7 @@ mod tests {
             assert_eq!(forward(source_edits_before(path, body.clone()), file), body);
         }
         let preamble = super::super::integrated_source::repaired_preamble_before(
-            vize_canon::virtual_ts::SHARED_PREAMBLE_DTS,
+            vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS,
         );
         assert_eq!(
             forward(preamble_edits_before(preamble.clone()), &record["preamble"]),
@@ -179,7 +179,7 @@ mod tests {
             }
         }
         let body = super::super::integrated_source::repaired_preamble_before(
-            vize_canon::virtual_ts::SHARED_PREAMBLE_DTS,
+            vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS,
         );
         let file = &record["preamble"];
         let before = file["edits"][0]["before"].as_str().unwrap();

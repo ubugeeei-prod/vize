@@ -1,12 +1,12 @@
 use crate::{check, completed, equal, owner};
-use vize_l0::{Allocator, Span};
-use vize_l2::{
+use vize_ir_l2::{
     file::{L2IrIssueKind, RejectedL2IrHandler},
     lang::js::NativeTemplateIssueKind as Kind,
     op::Op,
     resolution::ResolutionErrorKind,
 };
-use vize_l3::decision::template::build_template_dom_decisions;
+use vize_ir_l3::decision::template::build_template_dom_decisions;
+use vize_shared_lib::{Allocator, Span};
 
 #[test]
 fn late_original_header_refusals_never_reach_template_emission() -> Result<(), &'static str> {

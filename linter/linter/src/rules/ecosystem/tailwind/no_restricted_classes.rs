@@ -31,9 +31,9 @@ use crate::ir::TemplateSyntax;
 use crate::markup::{MarkupContext, MarkupDocument, MarkupRule, MarkupTraversal};
 use crate::rule::{Rule, RuleCategory, RuleHooks, RuleMeta};
 use regex::Regex;
-use vize_l0::config::{TailwindClassRestriction, TailwindRestrictedClassesOptions};
-use vize_l0::{String, cstr};
-use vize_relief::RootNode;
+use vize_ast::RootNode;
+use vize_shared_lib::config::{TailwindClassRestriction, TailwindRestrictedClassesOptions};
+use vize_shared_lib::{String, cstr};
 
 pub(super) static META: RuleMeta = RuleMeta {
     name: "ecosystem/tailwind-no-restricted-classes",
@@ -215,7 +215,7 @@ impl crate::rules::script::ScriptRule for ConfiguredRestrictedClasses {
         result: &mut crate::rules::script::ScriptLintResult,
     ) {
         let lists = class_lists::collect_program(source, program, &self.rule.callees);
-        let allocator = vize_l0::Allocator::default();
+        let allocator = vize_shared_lib::Allocator::default();
         let mut ctx = LintContext::new(&allocator, source, context.filename);
         ctx.current_rule = META.name;
         ctx.set_help_level(context.help_level);

@@ -4,7 +4,7 @@ use std::sync::atomic::AtomicBool;
 
 use dashmap::DashMap;
 use parking_lot::{Mutex, RwLock};
-use vize_l0::config::{GlobalTypesConfig, TypeCheckerConfig};
+use vize_shared_lib::config::{GlobalTypesConfig, TypeCheckerConfig};
 
 use super::{LspFeatureConfig, ServerState, config::host::ProjectModel, resident};
 use crate::document::DocumentStore;
@@ -25,7 +25,7 @@ impl ServerState {
     pub fn new() -> Self {
         let default_features = LspFeatureConfig::default();
         let default_type_checker = TypeCheckerConfig::default();
-        let package_route_resolver = vize_canon::PackageRouteResolver::default();
+        let package_route_resolver = vize_typechecker::PackageRouteResolver::default();
         Self {
             documents: DocumentStore::new(),
             #[cfg(feature = "native")]
@@ -67,7 +67,7 @@ impl ServerState {
             // Options API matches vue-tsc by default; config may opt out.
             type_checker_options_api: RwLock::new(true),
             type_checker_legacy_vue2: RwLock::new(false),
-            type_checker_vue_version: RwLock::new(vize_l0::config::VueVersion::default()),
+            type_checker_vue_version: RwLock::new(vize_shared_lib::config::VueVersion::default()),
             // JSX/TSX stays off so React sources remain untouched (#1498).
             type_checker_jsx_typecheck: RwLock::new(false),
             experimental_patterned_template: AtomicBool::new(false),
@@ -76,7 +76,9 @@ impl ServerState {
             #[cfg(feature = "retained-program")]
             native_names: RwLock::new(native_names::Generations::default()),
             linter_config: RwLock::default(),
-            linter_rule_options: RwLock::new(vize_l0::config::ConfigLintRuleOptions::default()),
+            linter_rule_options: RwLock::new(
+                vize_shared_lib::config::ConfigLintRuleOptions::default(),
+            ),
             dialect_config: RwLock::new(None),
             workspace_folder_configs: RwLock::new(Vec::new()),
             #[cfg(feature = "glyph")]

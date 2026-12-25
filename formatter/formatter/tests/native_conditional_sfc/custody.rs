@@ -3,17 +3,17 @@
 use super::{assert_output, options};
 use oxc_span::GetSpan;
 use std::panic::{AssertUnwindSafe, catch_unwind};
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     LineEnding, NativeSfcObservation, NativeSfcRefusal, NativeTemplateRefusal,
     NativeTemplateValuePolicy, ObservedNativeTemplateRefusal, observe_native_sfc_in,
     observed_native_template_document_with_policy, print,
 };
-use vize_l0::{Allocator, Span};
-use vize_l1::markup::{AttributeExpression, SelectedTemplateComponent};
+use vize_ir_l1::markup::{AttributeExpression, SelectedTemplateComponent};
+use vize_shared_lib::{Allocator, Span};
 
 fn first_attribute<'p, 'a>(
     selected: &'p SelectedTemplateComponent<'a>,
-) -> vize_l1::markup::AttributeView<'p, 'a> {
+) -> vize_ir_l1::markup::AttributeView<'p, 'a> {
     selected
         .children()
         .next()

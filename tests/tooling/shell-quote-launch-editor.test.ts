@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const frameworkManifest = path.join(root, "npm/framework/nuxt/package.json");
+const frameworkManifest = path.join(root, "builders/nuxt/package.json");
 const framework = createRequire(frameworkManifest);
 const runtimeManifest = framework.resolve("nuxt/package.json");
 const runtime = createRequire(runtimeManifest);

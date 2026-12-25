@@ -138,7 +138,7 @@ fn same_buffer_foreign_allocation_and_arena_cannot_pair_component_children() {
     let detached = String::from(block.source());
     assert_eq!(
         owner.root().unwrap().block(&detached, block.start()),
-        Err(vize_l0::SourceFrameError::BlockNotRootSlice)
+        Err(vize_shared_lib::SourceFrameError::BlockNotRootSlice)
     );
 }
 

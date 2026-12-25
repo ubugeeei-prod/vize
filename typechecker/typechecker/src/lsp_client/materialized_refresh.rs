@@ -4,7 +4,7 @@ use corsa::{
     runtime::block_on,
 };
 use std::path::PathBuf;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 use crate::file_uri::path_to_file_uri;
 
@@ -277,7 +277,7 @@ mod tests {
             let mut client =
                 CorsaProjectClient::batch_editor_peer_for_test(&script, &root).unwrap();
             let uri = path_to_file_uri(&root.join("probe.ts"));
-            let documents = vize_l0::FxHashMap::from_iter([(
+            let documents = vize_shared_lib::FxHashMap::from_iter([(
                 uri.clone(),
                 crate::lsp_client::shared_text::RetainedText::from("export const value = 1;"),
             )]);

@@ -40,8 +40,8 @@ template-ref キーを直した場合も、vue-tsc では型が付かないメ�
 import の例では、プロパティ読み取りを直しても import のエラーは意図的に残しています。診断数を
 比較するときは、これらの違いを含めて判断してください。
 
-[正確なバージョン・全 20 通りの出力](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/vue-tsc-feature-audit-latest.json)と
-[固定した参照環境](https://github.com/ubugeeei-prod/vize/tree/main/tools/benchmarks/vue-tsc-current)を保存しています。
+[正確なバージョン・全 20 通りの出力](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/vue-tsc-feature-audit-latest.json)と
+[固定した参照環境](https://github.com/ubugeeei-prod/vize/tree/main/.x/benchmarks/vue-tsc-current)を保存しています。
 
 ### vue-tsc 3.4.0 で変わったこと
 

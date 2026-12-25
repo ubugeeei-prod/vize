@@ -1,8 +1,8 @@
 use super::super::{assert_output, options};
 use oxc_ast::ast::{CommentKind, Expression};
-use vize_glyph::native_doc::LineEnding;
-use vize_l0::{Allocator, Span};
-use vize_l1::embed::DecodeSegmentKind;
+use vize_formatter::native_doc::LineEnding;
+use vize_ir_l1::embed::DecodeSegmentKind;
+use vize_shared_lib::{Allocator, Span};
 
 #[test]
 fn physical_lf_crlf_comments_and_complete_entity_map_survive_generated_endings() {

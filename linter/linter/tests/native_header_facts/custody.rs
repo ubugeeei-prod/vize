@@ -1,10 +1,10 @@
 use super::support::selected;
-use vize_l0::{Allocator, cstr};
-use vize_l1::markup::{check_fidelity, render};
-use vize_patina::{
+use vize_ir_l1::markup::{check_fidelity, render};
+use vize_linter::{
     Linter,
     native::{NativeLintRefusal, NativeSyntaxLint, header_facts::NativeHeaderFactError},
 };
+use vize_shared_lib::{Allocator, cstr};
 
 #[test]
 fn equal_foreign_owners_cannot_establish_fact_custody() {

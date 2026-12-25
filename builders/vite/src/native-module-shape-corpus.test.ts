@@ -13,7 +13,7 @@ import { analyzeModuleOutput } from "../test/oxc-module-output.ts";
 import { compileFile } from "./compiler.ts";
 import type { CompiledModule } from "./types.ts";
 
-const CORPUS = new URL("../../../../tests/_fixtures/differential/compiler/", import.meta.url);
+const CORPUS = new URL("../../../tests/_fixtures/differential/compiler/", import.meta.url);
 
 const JSX_SCRIPTS: Record<string, string> = {
   "tsx-setup.vue": `<script setup lang="tsx">

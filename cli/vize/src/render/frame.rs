@@ -7,7 +7,7 @@
 use super::paint::{Painter, Style};
 use super::row::Row;
 use super::text;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 pub(crate) struct Frame {
     width: usize,

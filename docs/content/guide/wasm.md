@@ -152,15 +152,16 @@ Use WASM bindings for lightweight compilation in environments where native binar
 cargo install wasm-bindgen-cli
 
 # Build WASM
-cargo build --release -p vize_vitrine \
+cargo build --release -p vize_ffi \
   --no-default-features \
   --features wasm \
   --target wasm32-unknown-unknown
 
 # Generate JS bindings
 wasm-bindgen \
-  target/wasm32-unknown-unknown/release/vize_vitrine.wasm \
-  --out-dir npm/wasm \
+  target/wasm32-unknown-unknown/release/vize_ffi.wasm \
+  --out-dir ffi/wasm \
+  --out-name vize_vitrine \
   --target web
 ```
 
@@ -189,7 +190,7 @@ console.log(result.diagnostics);
 
 ## Bundle Size
 
-The WASM module includes the Vue compiler pipeline (parser, semantic analyzer, code generator). The compressed size depends on the build and generated artifact. After following the source-build recipe, run `gzip -c npm/wasm/vize_vitrine_bg.wasm | wc -c` to measure the gzip size of that exact module in bytes.
+The WASM module includes the Vue compiler pipeline (parser, semantic analyzer, code generator). The compressed size depends on the build and generated artifact. After following the source-build recipe, run `gzip -c ffi/wasm/vize_vitrine_bg.wasm | wc -c` to measure the gzip size of that exact module in bytes.
 
 For interactive pages, load it after the page is ready or when the user first needs the compiler.
 

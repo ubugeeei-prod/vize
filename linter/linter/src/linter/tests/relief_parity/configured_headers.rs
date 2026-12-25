@@ -10,8 +10,8 @@ use crate::rule::{Rule, RuleRegistry};
 use crate::rules::vue::configured::{
     MaxTemplateDepth, NoRestrictedHtmlElements, NoRestrictedStaticAttribute,
 };
-use vize_atelier_jsx::JsxLang;
-use vize_l0::{Allocator, config::ConfigLintRuleOptions};
+use vize_compiler_jsx::JsxLang;
+use vize_shared_lib::{Allocator, config::ConfigLintRuleOptions};
 
 mod original;
 mod original_contract;
@@ -170,7 +170,7 @@ fn tsrx_runs_the_actual_configured_instances_with_complete_name_only_attribute_p
 #[test]
 fn unmigrated_max_depth_keeps_the_original_synthesized_slot_function_packet() {
     let source = r#"const A = () => <Comp v-slots={{ head: () => <div><span/></div> }} />;"#;
-    let rule = MaxTemplateDepth::from_options(&vize_l0::config::MaxTemplateDepthOptions {
+    let rule = MaxTemplateDepth::from_options(&vize_shared_lib::config::MaxTemplateDepthOptions {
         max_depth: Some(1),
     });
     let function = source.find("() => <div>").unwrap() as u32;

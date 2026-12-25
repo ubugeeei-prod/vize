@@ -8,8 +8,8 @@ use oxc_ast::ast::{ImportDeclarationSpecifier, Statement};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use serde_json::Value;
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
-use vize_l0::{FxHashMap, FxHashSet, String, ToCompactString, append, cstr};
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_shared_lib::{FxHashMap, FxHashSet, String, ToCompactString, append, cstr};
 
 use super::NuxtPathAlias;
 use super::generated_dir::{NuxtGeneratedDir, normalize_path_lexically};

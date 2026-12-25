@@ -32,7 +32,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::{fs, io};
 
-use vize_l0::CompactString;
+use vize_shared_lib::CompactString;
 
 /// The canonical corpus root, relative to the workspace root.
 pub const CANONICAL_CORPUS_RELATIVE: &str = "tests/_fixtures/_git";

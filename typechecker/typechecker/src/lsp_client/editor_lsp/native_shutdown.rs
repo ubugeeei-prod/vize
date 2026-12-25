@@ -39,9 +39,9 @@ pub(super) fn eof_capability(executable: &Path, initialized: &Value) -> bool {
     let Ok(digest) = File::open(executable).and_then(image_digest) else {
         return false;
     };
-    let digest: vize_l0::String = digest
+    let digest: vize_shared_lib::String = digest
         .iter()
-        .map(|byte| vize_l0::cstr!("{byte:02x}"))
+        .map(|byte| vize_shared_lib::cstr!("{byte:02x}"))
         .collect();
     known_provider_pair(digest.as_str(), initialized)
 }

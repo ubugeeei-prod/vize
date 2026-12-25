@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/10-app-e2e/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/10-app-e2e/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: App E2E
 
 on:
@@ -60,8 +60,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/10-app-e2e/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/10-app-e2e/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - name: Detect app readiness changes
@@ -78,15 +78,28 @@ jobs:
               - 'package.json'
               - 'Cargo.lock'
               - 'Cargo.toml'
-              - 'crates/**'
-              - 'davinci/**'
-              - 'npm/native/**'
-              - 'npm/cli/**'
-              - 'npm/builder/vite/**'
-              - 'npm/framework/nuxt/**'
-              - 'npm/framework/nuxt-lint-config/**'
-              - 'npm/builder/vite-musea/**'
-              - 'npm/framework/musea-nuxt/**'
+              - 'shared/carton/**'
+              - 'shared/incremental/**'
+              - 'shared/shared_lib/**'
+              - 'shared/shared_lib_derive/**'
+              - 'compiler/**'
+              - 'typechecker/typechecker/**'
+              - 'linter/linter/**'
+              - 'formatter/formatter/**'
+              - 'language_tools/server/**'
+              - 'gallery/gallery/**'
+              - 'tui/tui/**'
+              - 'inspector/inspector/**'
+              - 'inspector/doctor/**'
+              - 'ffi/ffi/**'
+              - 'cli/vize/**'
+              - 'ffi/node/**'
+              - 'cli/npm/vize/**'
+              - 'builders/vite/**'
+              - 'builders/nuxt/**'
+              - 'linter/adapters/nuxt-lint-config/**'
+              - 'gallery/adapters/vite-plugin/**'
+              - 'gallery/adapters/nuxt/**'
               - 'pnpm-lock.yaml'
               - 'pnpm-workspace.yaml'
               - 'rust-toolchain.toml'
@@ -109,8 +122,8 @@ jobs:
               - 'tests/snapshots/build/generic.ts'
               - 'tests/snapshots/build/__snapshots__/generic-*.snap'
               - 'tests/tooling/cli-lint-contract.test.ts'
-              - 'tools/ci/commands/github/app-e2e-*.ts'
-              - 'tools/support/**'
+              - '.x/ci/commands/github/app-e2e-*.ts'
+              - '.x/support/**'
               - 'tools/moon/**'
               - 'config/vite-plus/**'
               - 'tsconfig.json'
@@ -156,7 +169,7 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.app-readiness-plan.outputs.matrix) }}
     env:
-      VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/10-app-e2e/scripts"
+      VIZE_CI_FILES: "${{ github.workspace }}/.x/ci/workflows/10-app-e2e/scripts"
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
@@ -198,7 +211,7 @@ jobs:
           PLAN_RESULT: ${{ needs.app-readiness-plan.result }}
           PRODUCER_RESULT: ${{ needs.app-readiness-producer.result }}
           PLANNED_COUNT: ${{ needs.app-readiness-plan.outputs.count }}
-        run: node tools/ci/commands/github/app-e2e-aggregate.ts readiness all "$RUN_REQUIRED" "$PLAN_RESULT" "$PRODUCER_RESULT" "$PLANNED_COUNT"
+        run: node .x/ci/commands/github/app-e2e-aggregate.ts readiness all "$RUN_REQUIRED" "$PLAN_RESULT" "$PRODUCER_RESULT" "$PLANNED_COUNT"
 
   testbox:
     name: Testbox
@@ -215,8 +228,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/10-app-e2e/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/10-app-e2e/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - name: Validate optional target SHA
@@ -273,8 +286,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/10-app-e2e/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/10-app-e2e/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - name: Validate target SHA
@@ -330,8 +343,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/10-app-e2e/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/10-app-e2e/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
@@ -373,4 +386,4 @@ jobs:
           PRODUCER_RESULT: ${{ needs.app-e2e-producer.result }}
           PLANNED_COUNT: ${{ needs.app-e2e-plan.outputs.count }}
           PLANNED_SUITE: ${{ needs.app-e2e-plan.outputs.suite }}
-        run: node tools/ci/commands/github/app-e2e-aggregate.ts full "$PLANNED_SUITE" true "$PLAN_RESULT" "$PRODUCER_RESULT" "$PLANNED_COUNT"
+        run: node .x/ci/commands/github/app-e2e-aggregate.ts full "$PLANNED_SUITE" true "$PLAN_RESULT" "$PRODUCER_RESULT" "$PLANNED_COUNT"

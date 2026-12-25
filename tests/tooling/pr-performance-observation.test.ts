@@ -65,7 +65,7 @@ void test("adding a privileged trigger, threshold enforcement, or a gate depende
       value.jobs.observe.needs = "test-report";
     },
     (value: ObservationWorkflow) => {
-      value.jobs.observe.steps.push({ run: "node tools/benchmarks/scripts/enforce-pr-budget.ts" });
+      value.jobs.observe.steps.push({ run: "node .x/benchmarks/scripts/enforce-pr-budget.ts" });
     },
   ]) {
     const changed = structuredClone(workflow);
@@ -131,14 +131,11 @@ function requireWorkflowDriver(candidate: ObservationWorkflow): void {
   const build = steps.find(
     (step) => step.name === "Build normal source binaries in independent fresh targets",
   );
-  assert.match(
-    build?.run ?? "",
-    /node driver\/tools\/benchmarks\/scripts\/pr-performance-build\.ts/,
-  );
+  assert.match(build?.run ?? "", /node driver\/\.x\/benchmarks\/scripts\/pr-performance-build\.ts/);
   const observe = steps.find((step) => step.name?.startsWith("Observe alternating latency"));
   assert.match(
     observe?.run ?? "",
-    /node driver\/tools\/benchmarks\/scripts\/pr-performance-observation\.ts/,
+    /node driver\/\.x\/benchmarks\/scripts\/pr-performance-observation\.ts/,
   );
 }
 
@@ -153,7 +150,7 @@ void test("older authored heads do not need to contain the measurement driver", 
           ? "Build normal source binaries"
           : "Observe alternating latency";
       const step = changed.jobs.observe.steps.find((entry) => entry.name?.startsWith(prefix))!;
-      step.run = step.run!.replaceAll("node driver/tools/", "node head/tools/");
+      step.run = step.run!.replaceAll("node driver/.x/", "node head/.x/");
     }
     assert.throws(() => requireWorkflowDriver(changed), assert.AssertionError);
   }
@@ -180,11 +177,11 @@ function requireStockCustodyOrder(candidate: ObservationWorkflow): void {
   assert.equal(steps[retain]?.if, "always()");
   assert.equal(
     steps[prepare]?.run,
-    "node driver/tools/benchmarks/scripts/pr-performance-retention.ts prepare",
+    "node driver/.x/benchmarks/scripts/pr-performance-retention.ts prepare",
   );
   assert.equal(
     steps[retain]?.run,
-    "node driver/tools/benchmarks/scripts/pr-performance-retention.ts finish",
+    "node driver/.x/benchmarks/scripts/pr-performance-retention.ts finish",
   );
   const upload = steps.find((step) => step.uses?.startsWith("actions/upload-artifact@"));
   assert.ok(pack > retain, "package after retaining both binaries and raw");

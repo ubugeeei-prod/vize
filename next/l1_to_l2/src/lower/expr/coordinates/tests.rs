@@ -1,7 +1,7 @@
 use super::{Cx, ExprRef, OpaqueReason, expression};
 use crate::dialect::LegacyCaps;
-use vize_l0::{Allocator, SourceRoot, Span, String};
-use vize_l2::provenance::NoProvenance;
+use vize_ir_l2::provenance::NoProvenance;
+use vize_shared_lib::{Allocator, SourceRoot, Span, String};
 
 #[test]
 fn detached_and_inconsistent_encoded_sources_have_an_explicit_coordinate_refusal() {

@@ -1,7 +1,7 @@
 use super::{
     Allocator, L2IrIssueKind, Parser, PositionQueryError, SourceRoot, SourceType, cstr, lower,
 };
-use vize_l2::query::Model;
+use vize_ir_l2::query::Model;
 
 #[test]
 fn self_contained_arrays_preserve_original_ts_and_tsx_profiles() {

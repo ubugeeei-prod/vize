@@ -1,4 +1,4 @@
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use super::{
     PugProfile, StyleLanguage, TemplateLang, is_css_style, is_html_template, is_preprocessor_style,

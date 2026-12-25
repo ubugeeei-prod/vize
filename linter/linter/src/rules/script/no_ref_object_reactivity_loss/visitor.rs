@@ -6,7 +6,7 @@ use oxc_ast::ast::{
     Program,
 };
 use oxc_span::Span;
-use vize_l0::{CompactString, FxHashMap};
+use vize_shared_lib::{CompactString, FxHashMap};
 
 mod visit;
 

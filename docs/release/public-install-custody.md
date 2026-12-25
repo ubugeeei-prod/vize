@@ -5,7 +5,7 @@ original LSP replays in [#6239](https://github.com/ubugeeei-prod/vize/issues/623
 and the CI work in [#6830](https://github.com/ubugeeei-prod/vize/issues/6830).
 It replaces the private collector's AST extraction with ordinary, readable
 repository modules. Its shared schema is
-[authority-schema.ts](../../tools/support/release/public_install/authority-schema.ts).
+[authority-schema.ts](../../.x/support/release/public_install/authority-schema.ts).
 The existing `vize-public-registry-install-v1` required fields, including
 `registry.provenanceSourceH` and `registry.provenanceR`, retain their literal
 meaning and spelling.
@@ -31,7 +31,7 @@ receipts exist.
 ## Boundaries
 
 The official entry is the non-Node
-[Rust command](../../tools/commands/release/npm/collect-public-install.rs). It
+[Rust command](../../.x/commands/release/npm/collect-public-install.rs). It
 rejects nonempty `NODE_OPTIONS`, `VIZE_PREFER_WORKSPACE_BINDING`,
 `NAPI_RS_NATIVE_LIBRARY_PATH`, `NAPI_RS_FORCE_WASI`,
 `VIZE_ALLOW_NATIVE_VERSION_MISMATCH`, `CORSA_PATH`, `CORSA_EXECUTABLE`,
@@ -70,7 +70,7 @@ Use a reviewed checkout. First obtain the collector snapshot for independent
 review; this command reads owned tool files and executes no Vize/native/Corsa:
 
 ```sh
-rust-script tools/commands/release/npm/collect-public-install.rs --print-collector-authority
+rust-script .x/commands/release/npm/collect-public-install.rs --print-collector-authority
 ```
 
 The snapshot SHA256 hashes the sorted relative file path, a NUL, its SHA256 and
@@ -83,7 +83,7 @@ Only after the release hold clears, a genuine independently authenticated
 public source/run exists and the caller has made a fresh npm installation:
 
 ```sh
-rust-script tools/commands/release/npm/collect-public-install.rs \
+rust-script .x/commands/release/npm/collect-public-install.rs \
   --root /absolute/canonical/source-checkout \
   --cut FULL_C --head FULL_H --tag v0.MINOR.0 --run EXACT_R \
   --install-root /absolute/canonical/fresh-install \
@@ -156,9 +156,9 @@ successful authority receipt.
 
 ```sh
 node --test tests/tooling/public-install-custody.test.ts tests/tooling/public-install-controls.test.ts tests/tooling/public-install-source-controls.test.ts
-rust-script tools/ci/commands/verify-tool-layout.rs
-node tools/ci/commands/source-file-lengths.ts --check --base-ref origin/main
-node tools/benchmarks/scripts/test-inventory.ts --json /tmp/public-install-test-inventory.json
+rust-script .x/ci/commands/verify-tool-layout.rs
+node .x/ci/commands/source-file-lengths.ts --check --base-ref origin/main
+node .x/benchmarks/scripts/test-inventory.ts --json /tmp/public-install-test-inventory.json
 ```
 
 The tests use inert archive files and parser packets, synthetic failed journal

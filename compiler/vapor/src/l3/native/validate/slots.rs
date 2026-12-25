@@ -4,7 +4,7 @@
 
 use vize_atelier_core::steps::expression::is_template_global;
 use vize_carton::Vec;
-use vize_l3::{
+use vize_ir_l3::{
     op::OpId,
     operand::{Operand, OperandRole as Role, ValueKind},
 };

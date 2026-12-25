@@ -3,7 +3,7 @@
 //! A folio is a stage artifact rendered as text. The contract is defined by
 //! [`Dump`] together with the mode-explicit equality laws below; the
 //! normalization rules shared by every folio page are documented in
-//! `docs/davinci/plan/folio-format.md`.
+//! `docs/next/plan/folio-format.md`.
 //!
 //! # Equality laws (mode-explicit)
 //!
@@ -21,7 +21,7 @@
 
 use core::fmt;
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 pub mod capture;
 pub mod collector;
@@ -32,11 +32,11 @@ pub mod remarks;
 pub mod value;
 
 /// `#[derive(Dump)]` - generates the mechanical trio (print / parse /
-/// field order) for an owned document struct; see `vize_l0_derive`.
+/// field order) for an owned document struct; see `vize_shared_lib_derive`.
 /// Anything semantic (`Display` elision, section meaning) stays
 /// hand-written, so derived pages print the same canonical text in both
 /// modes.
-pub use vize_l0_derive::Dump;
+pub use vize_shared_lib_derive::Dump;
 
 /// Print mode for a folio page.
 ///

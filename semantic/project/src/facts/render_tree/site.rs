@@ -1,8 +1,8 @@
 //! Borrowed, site-owned lexical refusal before any component-name fallback.
 
-use vize_croquis::analysis::ComponentUsage;
-use vize_croquis::facts::components::component_reference_name;
-use vize_croquis::{Croquis, ScopeKind};
+use vize_semantic::analysis::ComponentUsage;
+use vize_semantic::facts::components::component_reference_name;
+use vize_semantic::{Croquis, ScopeKind};
 
 /// Exact-name lookups over lexical scope parents; never enumerate all visible
 /// bindings or compare script-relative with template-relative byte offsets.

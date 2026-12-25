@@ -1,4 +1,4 @@
-// The block-language registry (`davinci/vize_l1/src/container/lang.rs`) is
+// The block-language registry (`next/l1/src/container/lang.rs`) is
 // the one place a `<template lang>` / `<style lang>` value or a markup file
 // extension is named. A product that spells a language itself drifts: before
 // the registry, the compiler matched `pug`/`jade` case-insensitively, the
@@ -11,9 +11,9 @@ import path from "node:path";
 import { test } from "node:test";
 
 import { repoRoot } from "./_helpers/tool-commands.ts";
-import { rustRoots } from "../../tools/support/repository-layout.ts";
+import { rustRoots } from "../../.x/support/repository-layout.ts";
 
-const REGISTRY = "davinci/vize_l1/src/container/lang.rs";
+const REGISTRY = "next/l1/src/container/lang.rs";
 
 /** Every spelling the registry resolves. */
 const SPELLINGS = [
@@ -314,6 +314,6 @@ void test("only the block-language registry names a template or style language",
   assert.deepEqual(
     found,
     [],
-    "resolve the lang through vize_l1::container::lang instead of spelling it",
+    "resolve the lang through vize_ir_l1::container::lang instead of spelling it",
   );
 });

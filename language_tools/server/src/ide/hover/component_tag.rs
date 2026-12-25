@@ -14,7 +14,7 @@ impl HoverService {
     #[cfg(feature = "native")]
     pub(super) async fn hover_native_component_tag(
         ctx: &IdeContext<'_>,
-        bridge: Option<&std::sync::Arc<vize_canon::CorsaBridge>>,
+        bridge: Option<&std::sync::Arc<vize_typechecker::CorsaBridge>>,
     ) -> Option<Hover> {
         let tag = helpers::get_tag_at_offset(&ctx.content, ctx.offset)?;
         if !is_component_tag(&tag) {

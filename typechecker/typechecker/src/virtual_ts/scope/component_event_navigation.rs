@@ -2,8 +2,8 @@ use crate::virtual_ts::template_binding_access::TemplateBindingAccess;
 use std::ops::Range;
 
 use vize_carton::{FxHashSet, cstr};
-use vize_croquis::croquis::{ComponentUsage, EventListener};
-use vize_croquis::{Croquis, ScopeKind};
+use vize_semantic::croquis::{ComponentUsage, EventListener};
+use vize_semantic::{Croquis, ScopeKind};
 
 use crate::virtual_ts::{
     component_reference::component_binding_reference,
@@ -149,7 +149,7 @@ struct EventNavigationContext<'a> {
     inference_prelude: Option<&'a std::cell::RefCell<super::root_owner_packets::RootOwnerBuffer>>,
     diagnostic_ownership:
         Option<&'a crate::virtual_ts::diagnostic_ownership::DiagnosticOwnershipCollector>,
-    scopes: &'a vize_croquis::ScopeChain,
+    scopes: &'a vize_semantic::ScopeChain,
     template_source: Option<&'a str>,
     template_offset: u32,
     template_binding_access: &'a TemplateBindingAccess<'a>,
@@ -252,13 +252,13 @@ fn emit_usage_event_references(
         }
         if is_model_event {
             if !emitted_model_completion_ref {
-                vize_l0::emit_ts!(
+                vize_shared_lib::emit_ts!(
                     ts,
                     "{event_indent}const {model_completion_ref}: typeof {resolved_events} & {record}<string, unknown> = {resolved_events};\n"
                 );
                 emitted_model_completion_ref = true;
             }
-            vize_l0::emit_ts!(ts, "{event_indent}void {model_completion_ref}[");
+            vize_shared_lib::emit_ts!(ts, "{event_indent}void {model_completion_ref}[");
             let generated = push_ts_single_quoted_literal(ts, event.name.as_str());
             ts.push_str("];\n");
             mappings.push(VizeMapping {
@@ -276,12 +276,12 @@ fn emit_usage_event_references(
         };
         if !*emitted_ref {
             if ctx.preserve_event_navigation {
-                vize_l0::emit_ts!(
+                vize_shared_lib::emit_ts!(
                     ts,
                     "{event_indent}const {events_ref}: typeof {resolved_events} & {record}<string, unknown> = {resolved_events};\n"
                 );
             } else {
-                vize_l0::emit_ts!(
+                vize_shared_lib::emit_ts!(
                     ts,
                     "{event_indent}const {events_ref} = undefined as unknown as {component_events}<typeof {component_ref}> & {record}<string, unknown>;\n"
                 );
@@ -289,7 +289,7 @@ fn emit_usage_event_references(
             *emitted_ref = true;
         }
 
-        vize_l0::emit_ts!(ts, "{event_indent}void {events_ref}");
+        vize_shared_lib::emit_ts!(ts, "{event_indent}void {events_ref}");
         let event_key = if is_complete_kebab {
             camel_event_name.as_str()
         } else {
@@ -344,7 +344,7 @@ fn emit_event_name_checks(
     // Handler values are checked separately. The listener keys come from the
     // canonical event surface, so raw emits, listener props and kebab aliases
     // all share the same names.
-    vize_l0::emit_ts!(
+    vize_shared_lib::emit_ts!(
         ts,
         "{indent}const __vize_event_keys_{idx}: {CHECKED_LISTENER_KEYS}<"
     );
@@ -355,7 +355,7 @@ fn emit_event_name_checks(
         ctx.fallthrough_listener_events,
         &component,
     );
-    vize_l0::emit_ts!(ts, ", {component}> = {{\n");
+    vize_shared_lib::emit_ts!(ts, ", {component}> = {{\n");
     let mut emitted_names = FxHashSet::default();
     for event in usage.events.iter().filter(declared_event) {
         let Some(source_range) = event_navigation_source_range(ctx, event) else {
@@ -368,7 +368,7 @@ fn emit_event_name_checks(
         if !emitted_names.insert(name.clone()) {
             continue;
         }
-        vize_l0::emit_ts!(ts, "{indent}  ");
+        vize_shared_lib::emit_ts!(ts, "{indent}  ");
         let start = ts.len();
         crate::virtual_ts::helpers::push_ts_string_literal(ts, name.as_str());
         let end = ts.len();
@@ -379,7 +379,7 @@ fn emit_event_name_checks(
             sub_spans: Vec::new(),
         });
     }
-    vize_l0::emit_ts!(ts, "{indent}}};\n{indent}void __vize_event_keys_{idx};\n");
+    vize_shared_lib::emit_ts!(ts, "{indent}}};\n{indent}void __vize_event_keys_{idx};\n");
 }
 
 fn emit_resolved_events(
@@ -393,7 +393,7 @@ fn emit_resolved_events(
 ) {
     let component_events = crate::virtual_ts::helpers::shared_types::COMPONENT_EVENTS
         .select(ctx.hoist_shared_preamble);
-    vize_l0::emit_ts!(
+    vize_shared_lib::emit_ts!(
         ts,
         "{indent}type __vize_events_resolver_{idx} = typeof {component_ref} extends {{ __vizeResolveEvents?: infer __F }} ? (__F extends (...args: any[]) => any ? __F : (props: any) => {component_events}<typeof {component_ref}>) : (props: any) => {component_events}<typeof {component_ref}>;\n{indent}// @ts-ignore Inference-only call; the authored prop checker owns diagnostics.\n{indent}const {resolved_events} = (undefined as unknown as __vize_events_resolver_{idx})("
     );
@@ -429,14 +429,14 @@ fn emit_resolved_events(
         }
         let inline_callback = super::is_inline_callback_prop(prop);
         if inline_callback {
-            vize_l0::emit_ts!(
+            vize_shared_lib::emit_ts!(
                 ts,
                 "{indent}  // @ts-ignore Inference-only callback prop; mapped prop owner checks diagnostics.\n"
             );
         }
-        vize_l0::emit_ts!(ts, "{indent}  ");
+        vize_shared_lib::emit_ts!(ts, "{indent}  ");
         let key_start = ts.len();
-        vize_l0::emit_ts!(ts, "\"{name}\"");
+        vize_shared_lib::emit_ts!(ts, "\"{name}\"");
         let key_end = ts.len();
         ts.push_str(": ");
         let value_start = ts.len();
@@ -461,7 +461,7 @@ fn emit_resolved_events(
         .record_prop_projection(usage, prop, key_start..key_end, value_start..value_end);
         ts.push_str(",\n");
     }
-    vize_l0::emit_ts!(ts, "{indent}}});\n");
+    vize_shared_lib::emit_ts!(ts, "{indent}}});\n");
 }
 
 fn event_navigation_source_range(

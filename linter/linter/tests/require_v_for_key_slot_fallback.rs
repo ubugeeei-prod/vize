@@ -1,6 +1,6 @@
 use serde_json::{Value, json};
-use vize_patina::rules::vue::RequireVForKey;
-use vize_patina::{HelpLevel, Linter, RuleRegistry};
+use vize_linter::rules::vue::RequireVForKey;
+use vize_linter::{HelpLevel, Linter, RuleRegistry};
 
 use crate::v_for_key_capture;
 use v_for_key_capture::{whole_packet, write_capture};

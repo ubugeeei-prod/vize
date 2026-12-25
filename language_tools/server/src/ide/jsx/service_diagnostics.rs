@@ -4,12 +4,12 @@ use super::{position::virtual_range_to_source, service::JsxService, virtual_ts::
 use crate::ide::{IdeContext, diagnostics::sources};
 use std::{ops::Range as ByteRange, sync::Arc};
 use tower_lsp::lsp_types::{Diagnostic, DiagnosticSeverity, Position, Range};
-use vize_atelier_jsx::{
+use vize_compiler_jsx::{
     JsxLang, lower_source_for_typecheck,
     parse::{parse_module, prepare_source_for_parse},
 };
-use vize_canon::CorsaBridge;
-use vize_l0::{cstr, line_index::LineBreaks};
+use vize_shared_lib::{cstr, line_index::LineBreaks};
+use vize_typechecker::CorsaBridge;
 
 impl JsxService {
     /// Type diagnostics surfaced from JSX virtual TS through Corsa. Diagnostics
@@ -103,13 +103,13 @@ impl JsxService {
 /// the whole generated props type instead.
 fn authored_message(
     projection: &JsxVirtualTs,
-    diagnostic: &vize_canon::corsa_bridge::LspDiagnostic,
+    diagnostic: &vize_typechecker::corsa_bridge::LspDiagnostic,
     authored: &str,
 ) -> String {
     if diagnostic_code(diagnostic) == Some(2345)
         && is_component_props_argument(projection, diagnostic)
         && let Some(property) =
-            vize_canon::component_check_display::missing_component_prop(&diagnostic.message)
+            vize_typechecker::component_check_display::missing_component_prop(&diagnostic.message)
     {
         return cstr!("Missing required prop `{property}`.").into();
     }
@@ -121,7 +121,7 @@ fn authored_message(
 /// an argument of an authored call lies inside a larger one.
 fn is_component_props_argument(
     projection: &JsxVirtualTs,
-    diagnostic: &vize_canon::corsa_bridge::LspDiagnostic,
+    diagnostic: &vize_typechecker::corsa_bridge::LspDiagnostic,
 ) -> bool {
     let Some(range) = diagnostic_byte_range(&projection.code, diagnostic) else {
         return false;
@@ -144,7 +144,7 @@ fn is_component_props_argument(
 /// the parser or the lowering recovers from keeps the program's type errors.
 #[cold]
 pub(in crate::ide) fn is_unparsed(source: &str, path: &str) -> bool {
-    let allocator = vize_l0::Allocator::new();
+    let allocator = vize_shared_lib::Allocator::new();
     let lang = JsxLang::from_path(path);
     let prepared = prepare_source_for_parse(source, lang);
     parse_module(allocator.as_oxc(), &prepared, lang).panicked
@@ -155,12 +155,12 @@ pub(in crate::ide) fn is_unparsed(source: &str, path: &str) -> bool {
 
 fn is_generated_project_import_extension(
     generated: &str,
-    diagnostic: &vize_canon::corsa_bridge::LspDiagnostic,
+    diagnostic: &vize_typechecker::corsa_bridge::LspDiagnostic,
 ) -> bool {
     let Some(range) = diagnostic_byte_range(generated, diagnostic) else {
         return false;
     };
-    vize_canon::projection::assemble::is_generated_project_import_extension_at(
+    vize_typechecker::projection::assemble::is_generated_project_import_extension_at(
         generated,
         diagnostic_code(diagnostic),
         &diagnostic.message,
@@ -172,7 +172,7 @@ fn is_generated_project_import_extension(
 fn is_rewritten_project_import_extension(
     generated: &str,
     authored: &str,
-    diagnostic: &vize_canon::corsa_bridge::LspDiagnostic,
+    diagnostic: &vize_typechecker::corsa_bridge::LspDiagnostic,
     authored_range: super::position::LspRangeParts,
 ) -> bool {
     let Some(generated_range) = diagnostic_byte_range(generated, diagnostic) else {
@@ -251,7 +251,7 @@ fn has_typescript_extension(specifier: &str) -> bool {
         .any(|extension| path.ends_with(extension))
 }
 
-fn diagnostic_code(diagnostic: &vize_canon::corsa_bridge::LspDiagnostic) -> Option<u32> {
+fn diagnostic_code(diagnostic: &vize_typechecker::corsa_bridge::LspDiagnostic) -> Option<u32> {
     diagnostic.code.as_ref().and_then(|code| match code {
         serde_json::Value::Number(number) => {
             number.as_u64().and_then(|value| value.try_into().ok())
@@ -263,7 +263,7 @@ fn diagnostic_code(diagnostic: &vize_canon::corsa_bridge::LspDiagnostic) -> Opti
 
 fn diagnostic_byte_range(
     generated: &str,
-    diagnostic: &vize_canon::corsa_bridge::LspDiagnostic,
+    diagnostic: &vize_typechecker::corsa_bridge::LspDiagnostic,
 ) -> Option<ByteRange<usize>> {
     let start = LineBreaks::Lsp.position_to_offset(
         generated,
@@ -289,8 +289,8 @@ mod tests {
     use crate::ide::jsx::{
         position::source_offset_to_position, virtual_ts::generate_jsx_virtual_ts,
     };
-    use vize_atelier_jsx::JsxLang;
-    use vize_canon::corsa_bridge::{LspDiagnostic, LspPosition, LspRange};
+    use vize_compiler_jsx::JsxLang;
+    use vize_typechecker::corsa_bridge::{LspDiagnostic, LspPosition, LspRange};
 
     const MESSAGE: &str = "An import path can only end with a '.ts' extension when 'allowImportingTsExtensions' is enabled.";
 
@@ -360,7 +360,7 @@ mod tests {
             "const size = label.;\nconst view = <p>text</p>;",
             "const target = new.target;",
         ] {
-            let allocator = vize_l0::Allocator::new();
+            let allocator = vize_shared_lib::Allocator::new();
             let parsed = parse_module(allocator.as_oxc(), source, JsxLang::Tsx);
             assert!(parsed.has_errors(), "{source}");
             assert!(!is_unparsed(source, "/App.tsx"), "{source}");

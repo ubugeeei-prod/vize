@@ -3,7 +3,7 @@ use super::context::{call_like, inside_import, is_declaration};
 use super::{Ancestor, Walk, key, kind, span};
 use crate::linter::corsa_session::{DeprecationAsk, DeprecationKind};
 use serde_json::{Value, json};
-use vize_l0::String as CompactString;
+use vize_shared_lib::String as CompactString;
 
 impl<'v> Walk<'_, '_, 'v> {
     pub(super) fn deprecation(&mut self, value: &Value, kind: Option<DeprecationKind>) {
@@ -102,7 +102,7 @@ impl<'v> Walk<'_, '_, 'v> {
         } else {
             match key_node.get("value") {
                 Some(Value::String(text)) => Some(CompactString::from(text.as_str())),
-                Some(Value::Number(number)) => Some(vize_l0::cstr!("{number}")),
+                Some(Value::Number(number)) => Some(vize_shared_lib::cstr!("{number}")),
                 _ => None,
             }
         };

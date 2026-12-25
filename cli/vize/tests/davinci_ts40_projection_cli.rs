@@ -2,7 +2,7 @@
 //!
 //! The socket intentionally supplies a deterministic projection oracle. Canon,
 //! Content Mapper, and Maestro generation are frozen independently by the
-//! companion `vize_maestro` integration test.
+//! companion `vize_language_server` integration test.
 #![cfg(test)]
 #![cfg(unix)]
 
@@ -14,7 +14,7 @@ use std::process::Command;
 use std::time::{Duration, Instant};
 
 use sha2::{Digest, Sha256};
-use vize_l0::{String, ToCompactString, append, cstr};
+use vize_shared_lib::{String, ToCompactString, append, cstr};
 
 const SOCKET_ORACLE_TIMEOUT: Duration = Duration::from_secs(30);
 const SOCKET_ACCEPT_POLL_INTERVAL: Duration = Duration::from_millis(10);
@@ -134,8 +134,8 @@ fn show_virtual_ts_presents_the_exact_fixture_matrix() {
         "Connected to check-server at {}\nType checking {} Vue files...\n\n=== {} ===\n{}\n",
         socket.display(),
         fixtures.len(),
-        vize_canon::virtual_ts::SHARED_PREAMBLE_FILE_NAME,
-        vize_canon::virtual_ts::SHARED_PREAMBLE_DTS
+        vize_typechecker::virtual_ts::SHARED_PREAMBLE_FILE_NAME,
+        vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS
     );
     for file in json["files"].as_array().unwrap() {
         let path = project.join(file["file"].as_str().unwrap());

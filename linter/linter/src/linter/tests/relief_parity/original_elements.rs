@@ -3,8 +3,8 @@
 use super::linter;
 use crate::rule::Rule;
 use crate::rules::vue::configured::{MaxTemplateDepth, NoRestrictedHtmlElements};
-use vize_atelier_jsx::JsxLang;
-use vize_l0::config::ConfigLintRuleOptions;
+use vize_compiler_jsx::JsxLang;
+use vize_shared_lib::config::ConfigLintRuleOptions;
 
 mod custody;
 mod original;

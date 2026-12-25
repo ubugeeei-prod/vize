@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { definePlugin, runBatch, type VisitBatch } from "../../npm/plugin-sdk/index.js";
-import { defineRule, defineVizePlugin } from "../../npm/plugin-sdk/v2.js";
-import { resolvePluginPlan } from "../../crates/vize_carton/src/config/loader/plugin-plan.js";
-import { runPluginLintJobs } from "../../crates/vize_carton/src/config/loader/plugin-lint.js";
+import { definePlugin, runBatch, type VisitBatch } from "../../linter/plugin-sdk/index.js";
+import { defineRule, defineVizePlugin } from "../../linter/plugin-sdk/v2.js";
+import { resolvePluginPlan } from "../../shared/carton/src/config/loader/plugin-plan.js";
+import { runPluginLintJobs } from "../../shared/carton/src/config/loader/plugin-lint.js";
 
 const batch: VisitBatch = {
   schema: 1,

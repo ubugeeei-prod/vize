@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { deriveHumanBins } from "../../../tools/support/release/human_reports_11252_11253_public/dependency-bin-inputs.ts";
-import { humanDependencyBinPartition } from "../../../tools/support/release/human_reports_11252_11253_public/dependency-bin-partition.ts";
-import type { HumanBinFacts } from "../../../tools/support/release/human_reports_11252_11253_public/dependency-bin-types.ts";
+import { deriveHumanBins } from "../../../.x/support/release/human_reports_11252_11253_public/dependency-bin-inputs.ts";
+import { humanDependencyBinPartition } from "../../../.x/support/release/human_reports_11252_11253_public/dependency-bin-partition.ts";
+import type { HumanBinFacts } from "../../../.x/support/release/human_reports_11252_11253_public/dependency-bin-types.ts";
 import {
   derivedNodePath,
   pnpmSource,
   renderPnpm12161Unix,
-} from "../../../tools/support/release/human_reports_11252_11253_public/pnpm-shim-render.ts";
+} from "../../../.x/support/release/human_reports_11252_11253_public/pnpm-shim-render.ts";
 import {
   root,
   parentDir,

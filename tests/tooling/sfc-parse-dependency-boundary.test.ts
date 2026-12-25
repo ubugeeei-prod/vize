@@ -13,7 +13,7 @@ test("the parse-only SFC facade excludes compiler dependencies transitively", ()
       "tree",
       "--locked",
       "--package",
-      "vize_croquis",
+      "vize_semantic",
       "--edges",
       "normal,build",
       "--no-default-features",
@@ -37,7 +37,7 @@ test("the parse-only SFC facade excludes compiler dependencies transitively", ()
       .map((line) => line.split(/\s+/u, 1)[0]),
   );
   assert.equal(
-    dependencyNames.has("vize_l1_to_l2"),
+    dependencyNames.has("vize_ir_l1_to_l2"),
     false,
     "the parse-only graph must keep L1-to-L2 lowering test-only",
   );
@@ -46,9 +46,9 @@ test("the parse-only SFC facade excludes compiler dependencies transitively", ()
     "oxc_codegen",
     "oxc_transformer",
     "parcel_selectors",
-    "vize_atelier_dom",
-    "vize_atelier_ssr",
-    "vize_atelier_vapor",
+    "vize_compiler_vdom",
+    "vize_compiler_ssr",
+    "vize_compiler_vapor",
   ]) {
     assert.equal(
       dependencyNames.has(forbidden),

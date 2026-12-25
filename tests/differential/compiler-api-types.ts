@@ -1,5 +1,5 @@
 import type { buildProductObserver } from "./observer-build.ts";
-import type { CompilerSuccessorReference } from "../../tools/commands/fixtures/compiler-successors.ts";
+import type { CompilerSuccessorReference } from "../../.x/commands/fixtures/compiler-successors.ts";
 
 export type CompilerTarget = "dom" | "ssr" | "vapor";
 export type JsonValue = null | boolean | number | string | JsonValue[] | JsonObject;

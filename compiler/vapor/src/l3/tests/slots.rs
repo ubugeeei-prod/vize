@@ -61,7 +61,7 @@ fn computed_outlet_name_is_owned_by_the_checked_graph() {
         .l3ir
         .operands
         .iter_mut()
-        .find(|operand| operand.role == vize_l3::operand::OperandRole::Name)
+        .find(|operand| operand.role == vize_ir_l3::operand::OperandRole::Name)
         .unwrap();
     name.value.text = "replacement";
     let code = super::generated(
@@ -87,7 +87,7 @@ fn computed_content_name_is_owned_by_the_checked_graph() {
         .operands
         .iter_mut()
         .find(|operand| {
-            operand.role == vize_l3::operand::OperandRole::Name && operand.target.is_some()
+            operand.role == vize_ir_l3::operand::OperandRole::Name && operand.target.is_some()
         })
         .unwrap();
     name.value.text = "replacement";

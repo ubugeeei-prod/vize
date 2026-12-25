@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/checks/real-project-matrix-differential.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/workflows/checks/real-project-matrix-differential.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Real Project Matrix differential
 # Writes one shared-format result per product from each completed full Real
 # Project Matrix run on main (#6891), then publishes the native-only acceptance
@@ -44,7 +44,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/real-project-matrix-differential/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
@@ -100,7 +100,7 @@ jobs:
           sparse-checkout: |
             /package.json
             /tests/differential/
-            /docs/davinci/plan/deletion-readiness-policy.json
+            /docs/next/plan/deletion-readiness-policy.json
       - name: Publish native-only acceptance and zero-fallback census
         run: >-
           node census-tool/tests/differential/native-acceptance.ts

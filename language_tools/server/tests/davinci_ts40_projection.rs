@@ -15,7 +15,7 @@
 mod davinci_ts40_projection_support;
 
 use davinci_ts40_projection_support::{Drift, capture_fixture, load_matrix, verify_exact};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 #[test]
 #[expect(

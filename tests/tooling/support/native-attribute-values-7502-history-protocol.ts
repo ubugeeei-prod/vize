@@ -37,7 +37,7 @@ export function historyCommands7502(worktree: string, history: string) {
     ["git", ["fetch", "--no-tags", "origin", baseline7502.revision]],
     ["git", ["worktree", "add", "--detach", "--", worktree, baseline7502.revision]],
     ["vp", ["install", "--frozen-lockfile", "--prefer-offline"]],
-    ["vp", ["exec", "node", "tools/support/compat/davinci/plugin-sandbox-image.mjs"]],
+    ["vp", ["exec", "node", ".x/support/compat/next/plugin-sandbox-image.mjs"]],
     ["vp", ["node", "tests/tooling/support/native-attribute-values-7502-build.ts", history]],
     ["vp", ["node", "tests/tooling/support/native-attribute-values-7502-judge.ts"]],
     [
@@ -48,7 +48,7 @@ export function historyCommands7502(worktree: string, history: string) {
         "--profile",
         "ci",
         "-p",
-        "vize_atelier_sfc",
+        "vize_compiler_sfc",
         "--test",
         "native_scriptless_ssr",
         "--",
@@ -64,7 +64,7 @@ export function historyCommands7502(worktree: string, history: string) {
         "--profile",
         "ci",
         "-p",
-        "vize_l4",
+        "vize_compiler_emitter",
         "--test",
         "native_vapor",
         "--",
@@ -165,7 +165,7 @@ export function validateHistory7502(receipt: any, current: any, directory: strin
   assert.equal(build.artifact.target.name, "native_attribute_values_7502");
   assert.equal(
     build.artifact.target.src_path,
-    path.join(receipt.worktree, "crates/vize_atelier_sfc/tests/native_attribute_values_7502.rs"),
+    path.join(receipt.worktree, "compiler/sfc/tests/native_attribute_values_7502.rs"),
   );
   assert.equal(build.binarySha256, hash7502(readFileSync(build.binaryPath)));
   assert.equal(build.binaryPath, path.join(history, "native_attribute_values_7502"));

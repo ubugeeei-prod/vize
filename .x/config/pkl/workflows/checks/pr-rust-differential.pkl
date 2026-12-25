@@ -75,13 +75,13 @@ jobs {
       ci.command("Install Pkl CLI", "npm install --global @pkl-community/pkl@0.27.2")
       new Dynamic {
         name = "Install product oracle dependencies"
-        run = "node tools/support/github/vp-install.ts --filter vize-workspace --filter './tests...' --filter './npm/ui...'"
+        run = "node .x/support/github/vp-install.ts --filter vize-workspace --filter './tests...' --filter './ui/ui...'"
       }
       new Dynamic {
         name = "Hydrate pinned Element Plus fixture"
         // The planner marks the jobs whose lanes read the fixture (rust-differential-lanes.ts).
         `if` = "${{ matrix.elementPlus }}"
-        run = "node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures element-plus"
+        run = "node .x/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures element-plus"
       }
       new Dynamic {
         name = "Materialize affected Rust plan"
@@ -91,7 +91,7 @@ jobs {
         name = "Run affected feature and production corpora"
         `if` = "${{ matrix.lane != 'navigation' && matrix.lane != 'none' }}"
         env { DIFFERENTIAL_LANE = "${{ matrix.lane }}" }
-        run = #"node tools/support/compat/github/rust-differential-lanes.ts "$DIFFERENTIAL_LANE" "$RUNNER_TEMP/rust-plan.json""#
+        run = #"node .x/support/compat/github/rust-differential-lanes.ts "$DIFFERENTIAL_LANE" "$RUNNER_TEMP/rust-plan.json""#
       }
       new Dynamic {
         name = "Test native Program and Vue navigation responses"
@@ -105,7 +105,7 @@ jobs {
         env {
           NAVIGATION_OUTCOME = "${{ steps.navigation.outcome == 'success' && 'passed' || (steps.navigation.outcome == 'skipped' && 'skipped' || 'failed') }}"
         }
-        run = #"node tools/support/compat/github/rust-test-cases.ts record --label "Native Program and Vue navigation responses" --path crates/vize_maestro --outcome "$NAVIGATION_OUTCOME""#
+        run = #"node .x/support/compat/github/rust-test-cases.ts record --label "Native Program and Vue navigation responses" --path language_tools/server --outcome "$NAVIGATION_OUTCOME""#
       }
       new Dynamic {
         name = "Require Rust differential test cases"

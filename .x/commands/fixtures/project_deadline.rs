@@ -24,7 +24,7 @@ use process_session::{cleanup_session, session_members};
 fn test_program(name: &str) -> PathBuf {
     crate::common::repo_root()
         .unwrap()
-        .join("tools/commands/fixtures/project_deadline/programs")
+        .join(".x/commands/fixtures/project_deadline/programs")
         .join(name)
 }
 

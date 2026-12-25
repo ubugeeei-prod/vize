@@ -1,23 +1,23 @@
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::embed::{
+use vize_ir_l1::embed::{
     EmbedSource,
     syntax::{EmbedSyntax, ProgramOptions, parse_program_once},
 };
-use vize_l1::{
+use vize_ir_l1::{
     container::{
         Vue,
         vue::{DescriptorOptions, L1Ir, ScriptRole, ScriptView},
     },
     markup::SurfaceParseOptions,
 };
-use vize_l2::file::{
+use vize_ir_l2::file::{
     L2Ir,
     vue::{ExposureIssue, VueExposure},
 };
-use vize_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+use vize_ir_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
+};
 
 mod vue_setup_cases;
 

@@ -6,11 +6,11 @@
 //! outside the checker entirely (#4015).
 
 use tower_lsp::lsp_types::{Diagnostic, DiagnosticSeverity, NumberOrString, Range, Url};
-use vize_canon::virtual_ts::{
+use vize_semantic::{Drawer, DrawerOptions};
+use vize_shared_lib::cstr;
+use vize_typechecker::virtual_ts::{
     GenericParameters, VirtualTsOptions, generate_virtual_ts_with_generic,
 };
-use vize_croquis::{Drawer, DrawerOptions};
-use vize_l0::cstr;
 
 use super::super::{DiagnosticService, VirtualTsResult, sources};
 use super::virtual_ts_art_bindings::add_art_target_component_bindings;
@@ -60,14 +60,14 @@ impl DiagnosticService {
     /// that buffer; a rejected SFC has no virtual document.
     pub(in crate::ide::diagnostics) fn generate_virtual_ts_for_art_with_dependencies(
         content: &str,
-        descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
+        descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
         base_options: &VirtualTsOptions,
     ) -> Option<ArtVirtualTsResult> {
-        let art_allocator = vize_l0::Allocator::new();
-        let art_desc = vize_musea::parse_art(
+        let art_allocator = vize_shared_lib::Allocator::new();
+        let art_desc = vize_gallery::parse_art(
             &art_allocator,
             content,
-            vize_musea::ArtParseOptions::default(),
+            vize_gallery::ArtParseOptions::default(),
         )
         .ok()?;
 
@@ -122,8 +122,8 @@ impl DiagnosticService {
         base_options: &VirtualTsOptions,
     ) -> ArtVariantGeneration {
         let script_content = script.script.as_str();
-        let template_allocator = vize_l0::Allocator::new();
-        let (template_ast, _) = vize_armature::parse(&template_allocator, template_content);
+        let template_allocator = vize_shared_lib::Allocator::new();
+        let (template_ast, _) = vize_parser::parse(&template_allocator, template_content);
 
         let mut analyzer = Drawer::with_options(DrawerOptions::full());
         analyzer.analyze_script_setup_with_generic(
@@ -164,17 +164,21 @@ impl DiagnosticService {
 /// as a clean, checked file.
 pub(in crate::ide::diagnostics) fn invalid_art_diagnostic(
     content: &str,
-    descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
+    descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
 ) -> Option<Diagnostic> {
-    let allocator = vize_l0::Allocator::new();
-    let error =
-        vize_musea::parse_art(&allocator, content, vize_musea::ArtParseOptions::default()).err()?;
+    let allocator = vize_shared_lib::Allocator::new();
+    let error = vize_gallery::parse_art(
+        &allocator,
+        content,
+        vize_gallery::ArtParseOptions::default(),
+    )
+    .err()?;
     let template_tag = descriptor.template.as_ref().and_then(|template| {
         let start = content.get(..template.loc.start)?.rfind("<template")?;
         Some(start..template.loc.start)
     });
     let (range, message) = match (&error, template_tag) {
-        (vize_musea::ArtParseError::NoArtBlock, Some(tag)) => {
+        (vize_gallery::ArtParseError::NoArtBlock, Some(tag)) => {
             let (start_line, start_character) = crate::ide::offset_to_position(content, tag.start);
             let (end_line, end_character) = crate::ide::offset_to_position(content, tag.end);
             (
@@ -208,7 +212,7 @@ struct ArtVariantGeneration {
 /// module-level context every variant document is generated against.
 fn art_script_context(
     content: &str,
-    descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
+    descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
 ) -> ArtScriptContext {
     let (script, script_offset) = if let Some(script_setup) = descriptor.script_setup.as_ref() {
         let isolate = !script_setup

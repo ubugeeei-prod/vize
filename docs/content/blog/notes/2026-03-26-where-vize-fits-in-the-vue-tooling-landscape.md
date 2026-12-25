@@ -58,7 +58,7 @@ Its ambition is broad:
 
 That breadth is what makes Vize different from most of the projects in this comparison. It is not just an editor integration, not just a type checker, and not just a bundler plugin. It is trying to be a coherent Vue-native toolchain with one architectural center.
 
-That is also why the recent type-check direction matters. Vize is not only trying to "make `vue-tsc` faster." The current direction is to keep Vue-aware virtual file generation, diagnostics mapping, and editor-facing type information inside `vize_canon`, with native project sessions powered by [`corsa-bind`](https://github.com/ubugeeei/corsa-bind).
+That is also why the recent type-check direction matters. Vize is not only trying to "make `vue-tsc` faster." The current direction is to keep Vue-aware virtual file generation, diagnostics mapping, and editor-facing type information inside `vize_typechecker`, with native project sessions powered by [`corsa-bind`](https://github.com/ubugeeei/corsa-bind).
 
 ## How Vize Is Approaching `tsgo`
 
@@ -69,9 +69,9 @@ That framing is very close to how Vize is approaching `tsgo`.
 Vize is not trying to turn `tsgo` into the whole product story, and it is not treating it as a one-shot CLI that gets rerun for every feature. The direction is closer to treating TypeScript processing as a reusable native service inside a broader Vue toolchain:
 
 - `vize check` materializes a Vue-aware virtual TypeScript project, opens a Corsa project session, and requests diagnostics in batch.
-- `vize_maestro` can keep a Corsa bridge around for hover, completion, definition, references, and rename when native type checking is enabled.
-- `vize_patina` uses lazy native Corsa sessions for type-aware lint rules, probing only the types it needs instead of rebuilding everything in a JavaScript-hosted stack.
-- `vize_canon` keeps ownership of Vue-specific virtual file generation and source mapping, while `corsa-bind` and `tsgo` answer the TypeScript-side questions.
+- `vize_language_server` can keep a Corsa bridge around for hover, completion, definition, references, and rename when native type checking is enabled.
+- `vize_linter` uses lazy native Corsa sessions for type-aware lint rules, probing only the types it needs instead of rebuilding everything in a JavaScript-hosted stack.
+- `vize_typechecker` keeps ownership of Vue-specific virtual file generation and source mapping, while `corsa-bind` and `tsgo` answer the TypeScript-side questions.
 
 So Vize's `tsgo` story is not just "swap `vue-tsc` for a faster binary." It is closer to building a Vue-native control layer around a resident TypeScript processor, then reusing that layer across batch checks, editor features, and type-aware linting.
 
@@ -125,7 +125,7 @@ Vize is trying to own a much larger slice of the Vue toolchain: compiler, linter
 Golar deliberately reuses official Vue tooling for Vue code generation.
 Vize is trying to build more of the Vue-specific stack itself in Rust.
 
-There is also a practical execution-layer difference starting to show up. Golar is closely identified with `typescript-go` integration for embedded languages. Vize's current native type-check path is being shaped around `vize_canon` plus `corsa-bind`, which makes the question less "how do we reuse the official stack with a faster TS engine?" and more "how much of the Vue toolchain can live inside one native architecture?"
+There is also a practical execution-layer difference starting to show up. Golar is closely identified with `typescript-go` integration for embedded languages. Vize's current native type-check path is being shaped around `vize_typechecker` plus `corsa-bind`, which makes the question less "how do we reuse the official stack with a faster TS engine?" and more "how much of the Vue toolchain can live inside one native architecture?"
 
 So Golar is closer to "make `tsgo` work well for embedded languages," while Vize is closer to "build a native Vue toolchain end-to-end."
 

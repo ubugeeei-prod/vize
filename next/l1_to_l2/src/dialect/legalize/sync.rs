@@ -1,8 +1,8 @@
 //! `:foo.sync="bar"` → `ui.bind` + `@update:foo="$event => ((bar) = $event)"`.
 
-use vize_l0::{Allocator, Box, String, Vec};
-use vize_l2::expr::ExprRef;
-use vize_l2::op::{BindOp, BindingOp, DynamicName, OnOp, VueSyncOp};
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::{BindOp, BindingOp, DynamicName, OnOp, VueSyncOp};
+use vize_shared_lib::{Allocator, Box, String, Vec};
 
 /// Expand every `vue.sync` in `bindings` into a bind plus a listener,
 /// inserted immediately after, matching the shipped pre-transform's

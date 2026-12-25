@@ -2,9 +2,9 @@ use oxc_ast::ast::{self as js, Expression, IdentifierReference};
 use oxc_ast_visit::Visit;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::{Allocator, String};
-use vize_l2::analysis::constant_expression::is_self_bound_js_constant;
-use vize_l2::expr::JsExpr;
+use vize_ir_l2::analysis::constant_expression::is_self_bound_js_constant;
+use vize_ir_l2::expr::JsExpr;
+use vize_shared_lib::{Allocator, String};
 
 use super::super::props::ts_view;
 use super::super::props_object::shipped_constant;

@@ -9,7 +9,7 @@ use crate::rules::vue::{
     ConfiguredRequireToggleInsideTransition, NoDuplicateAttributes, NoLoneTemplate,
     NoMultipleTemplateRoot, NoStaticInlineStyles, NoUnusedComponents, NoUnusedVars, NoVHtml,
 };
-use vize_l0::config::{AttributeOrderGroup, TemplateRuleOptions};
+use vize_shared_lib::config::{AttributeOrderGroup, TemplateRuleOptions};
 
 pub(super) fn apply(mut linter: Linter, options: &TemplateRuleOptions) -> Linter {
     if let Some(value) = &options.attribute_order {

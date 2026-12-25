@@ -1,7 +1,7 @@
 //! Install importer-scoped routes with the fixture's actual compiler options.
 
 use std::path::Path;
-use vize_canon::{
+use vize_typechecker::{
     BatchTypeChecker, PackageResolutionMode, PackageRouteBinding, PackageRouteResolver,
     PackageSourceOptions,
 };
@@ -12,7 +12,7 @@ pub(super) fn install_package_routes(
     project_root: &Path,
     routes: &[(&str, &str)],
 ) {
-    let options = vize_canon::batch::snapshot_tsconfig_compiler_options(
+    let options = vize_typechecker::batch::snapshot_tsconfig_compiler_options(
         project_root,
         &project_root.join("tsconfig.json"),
     )

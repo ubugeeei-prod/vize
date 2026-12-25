@@ -4,7 +4,7 @@
 use std::sync::Arc;
 
 use tower_lsp::lsp_types::Hover;
-use vize_canon::CorsaBridge;
+use vize_typechecker::CorsaBridge;
 
 use super::canonical::{self, Answer};
 use crate::ide::IdeContext;

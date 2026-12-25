@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/ci/workflows/03-tool-comparison/scripts/merge-benchmark-parts.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
-node tools/benchmarks/scripts/merge-tool-benchmark-parts.ts \
+# DO NOT EDIT. Generated from .x/ci/workflows/03-tool-comparison/scripts/merge-benchmark-parts.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
+node .x/benchmarks/scripts/merge-tool-benchmark-parts.ts \
   --tools tool-benchmark-tools/tool-benchmark-results.json \
   --typecheck tool-benchmark-typecheck/tool-benchmark-results.json \
   --json tool-benchmark-results.json \

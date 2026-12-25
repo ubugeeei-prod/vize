@@ -1,9 +1,9 @@
 //! Default `vue/prefer-const` for an original, closed script-only component.
 use crate::LintDiagnostic;
 use oxc_ast::ast::VariableDeclarationKind;
-use vize_l0::{FxHashSet, cstr};
-use vize_l1::container::{ContainerSegment, vue::L1Ir};
-use vize_l2::query::script::assignments::CheckedAssignments;
+use vize_ir_l1::container::{ContainerSegment, vue::L1Ir};
+use vize_ir_l2::query::script::assignments::CheckedAssignments;
+use vize_shared_lib::{FxHashSet, cstr};
 
 /// Identifier used by the stock Patina rule and its diagnostics.
 pub const RULE: &str = "vue/prefer-const";
@@ -47,7 +47,7 @@ pub fn default_prefer_const(
         return Err(PreferConstRefusal::Envelope);
     }
     let block = checked.source();
-    if script.lang() != vize_l1::embed::Lang::Ts
+    if script.lang() != vize_ir_l1::embed::Lang::Ts
         || checked.original().source_type() != oxc_span::SourceType::ts()
         || !core::ptr::eq(block.root_source(), view.source())
         || !core::ptr::eq(block.source(), script.block().source())

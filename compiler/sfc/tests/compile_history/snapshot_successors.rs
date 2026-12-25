@@ -11,7 +11,10 @@ pub(crate) fn snapshot(id: &str) -> &str {
     }
 }
 
-pub(crate) fn require_outcomes(errors: serde_json::Value, failed_snapshots: &[vize_l0::String]) {
+pub(crate) fn require_outcomes(
+    errors: serde_json::Value,
+    failed_snapshots: &[vize_shared_lib::String],
+) {
     assert!(
         failed_snapshots.is_empty(),
         "snapshot IDs: {failed_snapshots:?}"
@@ -29,10 +32,10 @@ fn setup_receiver_successors_preserve_every_unrelated_snapshot_byte() {
     for (before, after, callee, count, signature_changes) in [
         (
             include_str!(
-                "../../src/compile/tests/snapshots/vize_atelier_sfc__compile__tests__vapor__script_setup_sfc_vapor_typed_inline_handler_is_the_handler.snap"
+                "../../src/compile/tests/snapshots/vize_compiler_sfc__compile__tests__vapor__script_setup_sfc_vapor_typed_inline_handler_is_the_handler.snap"
             ),
             include_str!(
-                "../../src/compile/tests/snapshots/vize_atelier_sfc__compile__tests__vapor__vapor-typed-handler-setup-receivers.snap"
+                "../../src/compile/tests/snapshots/vize_compiler_sfc__compile__tests__vapor__vapor-typed-handler-setup-receivers.snap"
             ),
             "emit",
             2,

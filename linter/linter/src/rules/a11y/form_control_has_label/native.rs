@@ -8,7 +8,7 @@ use crate::native::template::{
     NativeTemplateElement, NativeTemplateLintContext, NativeTemplateLintRefusal as Refusal,
     NativeTemplateOwnerProfile, NativeTemplateRule,
 };
-use vize_l1::markup::ComponentTagAnalysis;
+use vize_ir_l1::markup::ComponentTagAnalysis;
 
 impl NativeTemplateRule for FormControlHasLabel {
     fn owner_profile(&self) -> NativeTemplateOwnerProfile {

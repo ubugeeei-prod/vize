@@ -1,7 +1,7 @@
 //! Exact owned component-use records from the registered production table.
 #![expect(clippy::disallowed_methods, reason = "JSON uses std strings")]
 use serde_json::{Value, json};
-use vize_croquis::facts::{ComponentIdentity, GroupedComponentUse};
+use vize_semantic::facts::{ComponentIdentity, GroupedComponentUse};
 
 pub fn project((key, sites): (&ComponentIdentity, &Vec<GroupedComponentUse>)) -> Value {
     let sites: Vec<Value> = sites.iter().map(|site| {

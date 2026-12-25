@@ -1,10 +1,10 @@
 use super::support::*;
-use vize_l0::Span;
-use vize_l1::markup::TagAnalysisRefusal;
-use vize_patina::{
+use vize_ir_l1::markup::TagAnalysisRefusal;
+use vize_linter::{
     HelpLevel, Severity,
     native::{NativeLintRefusal, template::NativeTemplateLintRefusal as Refusal},
 };
+use vize_shared_lib::Span;
 
 #[test]
 fn late_comments_true_suppression_and_interpolation_never_publish_pending_attribute_findings() {

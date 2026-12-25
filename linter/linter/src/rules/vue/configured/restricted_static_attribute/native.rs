@@ -6,7 +6,7 @@ use crate::native::template::{
     NativeTemplateElement, NativeTemplateLintContext, NativeTemplateLintRefusal as Refusal,
     NativeTemplateRule,
 };
-use vize_l1::markup::ComponentTagAnalysis;
+use vize_ir_l1::markup::ComponentTagAnalysis;
 
 impl NativeTemplateRule for NoRestrictedStaticAttribute {
     fn reports_in_template_order(&self) -> bool {

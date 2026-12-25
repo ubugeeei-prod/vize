@@ -5,7 +5,7 @@
 //! optional, `+` repeatable, `*` both. A `\:` is a literal colon.
 
 use alloc::vec::Vec;
-use vize_l0::String as CompactString;
+use vize_shared_lib::String as CompactString;
 
 /// One param a route path declares.
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
@@ -129,7 +129,7 @@ pub fn join_route_path(parent: Option<&str>, child: &str) -> CompactString {
 mod tests {
     use super::{RouteParam, join_route_path, parse_route_params};
     use alloc::vec::Vec;
-    use vize_l0::String as CompactString;
+    use vize_shared_lib::String as CompactString;
 
     /// `name`, then `?`/`+`/`*` for the modifiers, space-separated.
     fn shape(path: &str) -> CompactString {

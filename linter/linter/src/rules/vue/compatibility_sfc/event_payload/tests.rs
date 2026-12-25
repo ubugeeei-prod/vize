@@ -3,7 +3,7 @@ use crate::linter::Linter;
 use crate::rule::RuleRegistry;
 
 /// Each report as its covered text and message.
-fn reported(source: &str) -> Vec<(&str, vize_l0::String)> {
+fn reported(source: &str) -> Vec<(&str, vize_shared_lib::String)> {
     let mut registry = RuleRegistry::new();
     registry.register(Box::new(PreferSingleEventPayload));
     let mut result = Linter::with_registry(registry).lint_sfc(source, "Emits.vue");
@@ -18,7 +18,7 @@ fn reported(source: &str) -> Vec<(&str, vize_l0::String)> {
                 source
                     .get(diagnostic.start as usize..diagnostic.end as usize)
                     .unwrap_or_default(),
-                vize_l0::String::from(diagnostic.message.as_str()),
+                vize_shared_lib::String::from(diagnostic.message.as_str()),
             )
         })
         .collect()

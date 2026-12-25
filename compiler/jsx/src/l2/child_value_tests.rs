@@ -1,8 +1,8 @@
 use super::{L2Refusal, try_lower_root};
 use crate::{JsxCompatMode, JsxLang, JsxOutputMode, lower::BabelLoweringOptions};
-use vize_l0::Allocator;
-use vize_l2::op::Op;
-use vize_relief::{CompoundExpressionChild, TemplateChildNode};
+use vize_ast::{CompoundExpressionChild, TemplateChildNode};
+use vize_ir_l2::op::Op;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn actual_client_jsx_mint_owns_the_child_role_without_changing_analysis_or_vapor() {
@@ -119,7 +119,7 @@ fn babel_raw_roles_require_complete_patching_without_native_l2_facts() {
             let TemplateChildNode::Interpolation(interpolation) = &element.children[0] else {
                 panic!("generic compatibility lowering retains template interpolation")
             };
-            let vize_relief::ExpressionNode::Simple(expression) = &interpolation.content else {
+            let vize_ast::ExpressionNode::Simple(expression) = &interpolation.content else {
                 panic!("original authored expression")
             };
             assert_eq!(expression.content, "state.value");

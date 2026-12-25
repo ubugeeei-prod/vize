@@ -4,7 +4,7 @@ use crate::linter::corsa_session::{ExpressionFact, Facets, HeritageQuery};
 use corsa::lint::LintNode;
 pub(super) use enrich::enrich;
 use serde_json::{Value, json};
-use vize_l0::String as CompactString;
+use vize_shared_lib::String as CompactString;
 
 /// The enabled rules that read promise facts.
 #[derive(Clone, Copy, Debug, Default)]

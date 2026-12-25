@@ -2,18 +2,18 @@
 use super::lexical_symbols as oracle;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::{
-    Allocator, SourceRoot,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::container::vue::DescriptorOptions;
-use vize_l1_to_l2::native_file::{
+use vize_ir_l1::container::vue::DescriptorOptions;
+use vize_ir_l1_to_l2::native_file::{
     NativeSfcObservation, lower_sfc_with_lexical_initializers, lower_sfc_with_listener_references,
 };
-use vize_l2::{
+use vize_ir_l2::{
     file::{DeclarationKind, InitializerKind, L2Ir},
     lang::js::{L2IrProducer, ProgramInput, ProgramScope},
     query::Model,
+};
+use vize_shared_lib::{
+    Allocator, SourceRoot,
+    config::{VueDialect, VueVersion},
 };
 
 fn options() -> DescriptorOptions {

@@ -7,13 +7,13 @@
 //! Structural directives (`*ngIf`), references and two-way bindings are refused.
 
 use poc_support::{Error, span_in};
-use vize_l0::{Allocator, Box, Span, String, Vec, cstr};
-use vize_l1::markup::{Attribute as SurfaceAttribute, Element, ElementClose, SurfaceChild};
-use vize_l2::expr::ExprRef;
-use vize_l2::op::{
+use vize_ir_l1::markup::{Attribute as SurfaceAttribute, Element, ElementClose, SurfaceChild};
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::{
     Attribute, BindOp, BindingOp, DynamicName, ElementOp, ForBinding, ForOp, IfBranch, IfOp,
     InterpolationOp, Namespace, OnOp, Op, Region, TextOp,
 };
+use vize_shared_lib::{Allocator, Box, Span, String, Vec, cstr};
 
 enum Block<'a> {
     If(&'a str),

@@ -40,8 +40,8 @@ fn cjk_script_binding_hover_and_definition_cover_declaration_and_use() {
         let Some(corsa_path) = resolve_tsgo_binary() else {
             return;
         };
-        let bridge = std::sync::Arc::new(vize_canon::CorsaBridge::with_config(
-            vize_canon::CorsaBridgeConfig {
+        let bridge = std::sync::Arc::new(vize_typechecker::CorsaBridge::with_config(
+            vize_typechecker::CorsaBridgeConfig {
                 corsa_path: Some(corsa_path),
                 working_dir: Some(dir.path().to_path_buf()),
                 timeout_ms: 30_000,

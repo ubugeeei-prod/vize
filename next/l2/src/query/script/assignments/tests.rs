@@ -1,12 +1,12 @@
 use super::*;
 use alloc::{format, vec};
 use oxc_span::SourceType;
-use vize_l0::{Allocator, SourceRoot};
+use vize_shared_lib::{Allocator, SourceRoot};
 
 #[test]
 fn original_syntax_refusals_keep_the_public_query_type() {
     use crate::query::script::DeclarationSyntaxError;
-    use vize_l1::embed::authored_program::initializers::{
+    use vize_ir_l1::embed::authored_program::initializers::{
         InitializerSyntaxError, ScriptRefusal as OriginalScriptRefusal,
     };
 

@@ -80,7 +80,7 @@ pub(super) fn append(hover: &mut Hover, docs: &ElementDocs, include_description:
         } else {
             ""
         },
-        if vize_l0::is_void_tag(docs.tag) {
+        if vize_shared_lib::is_void_tag(docs.tag) {
             VOID_SYNTAX
         } else {
             ""

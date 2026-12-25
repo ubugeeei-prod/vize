@@ -1,6 +1,6 @@
 use vize_carton::{FxHashSet, String, append, cstr};
-use vize_croquis::Croquis;
-use vize_l0::ts;
+use vize_semantic::Croquis;
+use vize_shared_lib::ts;
 
 use crate::virtual_ts::macro_type_mappings::MacroTypeMappings;
 

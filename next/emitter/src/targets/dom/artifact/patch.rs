@@ -14,13 +14,13 @@ mod tests;
 
 use crate::targets::dom::artifact::buf::DomLinks;
 use alloc::vec::Vec as StdVec;
-use vize_l0::id::NodeId;
-use vize_l0::{Span, String};
-use vize_l2::op::{Attribute, BindOp, BindingOp, ModelOp, OnOp};
-use vize_l3::lattice::{
+use vize_ir_l2::op::{Attribute, BindOp, BindingOp, ModelOp, OnOp};
+use vize_ir_l3::lattice::{
     BindingId, BindingInfo, BindingInput, BindingOrigin, EffectKind, EffectSet, EscapeKind,
     ReactivityClass, Verdict, evaluate_binding,
 };
+use vize_shared_lib::id::NodeId;
+use vize_shared_lib::{Span, String};
 
 use super::options::BindingKind;
 use super::props::{
@@ -112,7 +112,7 @@ impl<L: DomLinks> super::EmitCx<'_, L> {
 
     fn literal_const_name(&self, source: &str) -> bool {
         let name = source.trim();
-        if !vize_l0::is_simple_identifier(name)
+        if !vize_shared_lib::is_simple_identifier(name)
             || self.scope.is_slot_param(name)
             || self.scope.binds_in_pattern(name)
         {

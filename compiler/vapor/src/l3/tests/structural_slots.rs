@@ -103,7 +103,7 @@ fn conditional_slot_condition_is_owned_by_the_checked_payload() {
         .l3ir
         .operands
         .iter_mut()
-        .find(|operand| operand.role == vize_l3::operand::OperandRole::Condition)
+        .find(|operand| operand.role == vize_ir_l3::operand::OperandRole::Condition)
         .unwrap();
     condition.value.text = "replacement";
     let code = generated(
@@ -123,7 +123,7 @@ fn loop_slot_source_is_owned_by_the_checked_payload() {
         .l3ir
         .operands
         .iter_mut()
-        .find(|operand| operand.role == vize_l3::operand::OperandRole::ForSource)
+        .find(|operand| operand.role == vize_ir_l3::operand::OperandRole::ForSource)
         .unwrap();
     source.value.text = "replacement";
     let code = generated(

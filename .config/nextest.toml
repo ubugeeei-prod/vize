@@ -3,66 +3,66 @@ nextest-version = "0.9.146"
 
 # Retain complete immediate conditional-arm API packets.
 [[profile.default.overrides]]
-filter = "package(=vize_patina) & test(~require_slots_as_functions::conditional_tests::)"
+filter = "package(=vize_linter) & test(~require_slots_as_functions::conditional_tests::)"
 junit.store-success-output = true
 
 # Retain complete direct-Typeof and explicit semantic-successor packets.
 [[profile.default.overrides]]
-filter = """(package(=vize_patina) & test(~require_slots_as_functions::typeof_tests::)) |
+filter = """(package(=vize_linter) & test(~require_slots_as_functions::typeof_tests::)) |
 (package(=vize) & binary(=integration) & test(=lint_slot_typeof_presence_cli::original_and_boundaries_keep_complete_cli_json))"""
 junit.store-success-output = true
 
 # Retain complete #11373 mapper and policy observations; no selection changes.
 [[profile.default.overrides]]
-filter = 'package(=vize_canon) & test(~global_components::tests::kebab_listener_11373::)'
+filter = 'package(=vize_typechecker) & test(~global_components::tests::kebab_listener_11373::)'
 junit.store-success-output = true
 
 # Retain complete direct-condition API and original CLI packets.
 [[profile.default.overrides]]
-filter = """(package(=vize_patina) & test(~require_slots_as_functions::condition_tests::)) |
+filter = """(package(=vize_linter) & test(~require_slots_as_functions::condition_tests::)) |
 (package(=vize) & binary(=integration) & test(=lint_slot_condition_tests_cli::original_and_boundaries_keep_complete_cli_json))"""
 junit.store-success-output = true
 
 # Retain complete slot-existence API and original CLI packets; execution is unchanged.
 [[profile.default.overrides]]
-filter = '''(package(=vize_patina) & test(~require_slots_as_functions::presence_tests::)) |
+filter = '''(package(=vize_linter) & test(~require_slots_as_functions::presence_tests::)) |
 (package(=vize) & binary(=integration) & test(=lint_slot_presence_negation_cli::original_and_boundaries_keep_complete_cli_json))'''
 junit.store-success-output = true
 
 # Retain the whole authored conditional-whitespace compiler observations.
 [[profile.default.overrides]]
-filter = 'package(=vize_atelier_sfc) & binary(=ideographic_if_whitespace)'
+filter = 'package(=vize_compiler_sfc) & binary(=ideographic_if_whitespace)'
 junit.store-success-output = true
 
 # Retain complete advertised auto-import responses, applications and refusals.
 [[profile.default.overrides]]
-filter = 'package(=vize_maestro) & (test(~ide::code_action::versioned_auto_import_tests::) | test(~server::code_actions::versioned_auto_import_tests::))'
+filter = 'package(=vize_language_server) & (test(~ide::code_action::versioned_auto_import_tests::) | test(~server::code_actions::versioned_auto_import_tests::))'
 junit.store-success-output = true
 
 # Retain whole template-suppression applications, peer-rule and refusal records.
 [[profile.default.overrides]]
-filter = 'package(=vize_maestro) & (test(~template_lint::versioned_suppression_tests::) | test(~code_actions::versioned_template_suppression_tests::))'
+filter = 'package(=vize_language_server) & (test(~template_lint::versioned_suppression_tests::) | test(~code_actions::versioned_template_suppression_tests::))'
 junit.store-success-output = true
 
 # Retain whole valid-v-on legacy/native Case, fix requery and refusal records.
 [[profile.default.overrides]]
-filter = 'package(=vize_patina) & test(~valid_v_on::native::tests::)'
+filter = 'package(=vize_linter) & test(~valid_v_on::native::tests::)'
 junit.store-success-output = true
 
 # Retain complete deprecated-native Case/Observation and refusal packets only.
 [[profile.default.overrides]]
-filter = 'package(=vize_patina) & (test(~no_deprecated_v_on_native_modifier::native::tests::) | test(~native::template::context::event::tests::native_modifier::))'
+filter = 'package(=vize_linter) & (test(~no_deprecated_v_on_native_modifier::native::tests::) | test(~native::template::context::event::tests::native_modifier::))'
 junit.store-success-output = true
 
 # Retain whole numeric modifier Case/fix/requery packets; execution is unchanged.
 [[profile.default.overrides]]
-filter = 'package(=vize_patina) & test(~no_deprecated_v_on_number_modifiers::native::tests::)'
+filter = 'package(=vize_linter) & test(~no_deprecated_v_on_number_modifiers::native::tests::)'
 junit.store-success-output = true
 
 # Retain the complete ordinal/API and canonical-config CLI observations for
 # these three laws only; selection, runtime and retry policy stay unchanged.
 [[profile.default.overrides]]
-filter = '''(package(=vize_glyph) & binary(=attribute_group_order) & (
+filter = '''(package(=vize_formatter) & binary(=attribute_group_order) & (
   test(=custom_group_ordinals_and_unmatched_fallback_are_lossless) |
   test(=custom_groups_keep_barriers_duplicates_first_match_and_disabled_sorting)
 )) | (package(=vize) & binary(=integration) &
@@ -73,18 +73,18 @@ junit.store-success-output = true
 # Retain whole legacy/native inline-template observations in normal PR/full JUnit.
 # This changes output retention only, not selection, runtime or retry policy.
 [[profile.default.overrides]]
-filter = 'package(=vize_patina) & binary(=integration) & test(~native_deprecated_inline_template::)'
+filter = 'package(=vize_linter) & binary(=integration) & test(~native_deprecated_inline_template::)'
 junit.store-success-output = true
 
 # Retain complete new native/legacy Case+Observation packets without changing execution.
 [[profile.default.overrides]]
-filter = 'package(=vize_patina) & test(~no_deprecated_html_element_is::native::tests::)'
+filter = 'package(=vize_linter) & test(~no_deprecated_html_element_is::native::tests::)'
 junit.store-success-output = true
 
 # Preserve complete original SFC validation errors, valid modules and CLI
 # packets. Only these exact tests retain stdout; execution policies stay fixed.
 [[profile.default.overrides]]
-filter = '''(package(=vize_atelier_sfc) & binary(=empty_component)) |
+filter = '''(package(=vize_compiler_sfc) & binary(=empty_component)) |
 (package(=vize) & binary(=integration) & (
   test(=build_sfc_entry_validation_cli::invalid_sfc_entries_fail_without_emitting_a_module) |
   test(=build_sfc_entry_validation_cli::valid_type_only_and_single_block_controls_keep_complete_build_outputs)
@@ -108,14 +108,14 @@ junit.store-success-output = true
 
 # Preserve all width-boundary API/CLI packets without changing test selection.
 [[profile.default.overrides]]
-filter = '''(package(=vize_glyph) & binary(=print_width_conversion)) |
+filter = '''(package(=vize_formatter) & binary(=print_width_conversion)) |
 (package(=vize) & binary(=integration) & test(~fmt_print_width_conversion_cli::))'''
 junit.store-success-output = true
 
 # Retain the original inline-ref observation and lexical-scope controls in
 # ordinary PR/full receipts without changing which tests execute.
 [[profile.default.overrides]]
-filter = '''(package(=vize_atelier_sfc) & binary(=inline_for_ref_shadowing_11210)) |
+filter = '''(package(=vize_compiler_sfc) & binary(=inline_for_ref_shadowing_11210)) |
 (package(=vize_atelier_core) & binary(=inline_template_alias_reactivity))'''
 junit.store-success-output = true
 
@@ -133,7 +133,7 @@ filter = '''(package(=vize) & binary(=integration) & (
   test(=lint_legacy_instance_api_cli::component_owned_legacy_api_values_preserve_script_warnings_and_complete_cli_packets) |
   test(=lint_legacy_instance_api_cli::script_setup_declaration_forms_preserve_complete_cli_packets_and_unqualified_this_frontier) |
   test(=lint_legacy_instance_api_cli::legacy_instance_cli::callback_return_ownership_keeps_all_six_whole_cli_packets)
-)) | (package(=vize_croquis) & binary(=template_semantic_reuse) &
+)) | (package(=vize_semantic) & binary(=template_semantic_reuse) &
   test(=ordinary_and_demand_semantics_keep_complete_outputs_and_observed_parse_receipts)
 )'''
 junit.store-success-output = true
@@ -151,14 +151,14 @@ junit.store-success-output = true
 # Keep the seven exact allocation vectors for this one case in both PR/full
 # JUnit receipts; all other output policies and runtime settings stay unchanged.
 [[profile.default.overrides]]
-filter = 'package(=vize_atelier_vapor) & binary(=davinci_vapor_native_budget) & test(=native_lane_stays_within_its_allocation_ceilings)'
+filter = 'package(=vize_compiler_vapor) & binary(=davinci_vapor_native_budget) & test(=native_lane_stays_within_its_allocation_ceilings)'
 junit.store-success-output = true
 
 # Preserve complete public #7989 CLI/API observations in both inherited PR/full
 # JUnit receipts. Only these exact two laws opt in; runtime policies stay fixed.
 [[profile.default.overrides]]
 filter = '''(package(=vize) & binary(=integration) & test(=lint_call_source_cli::original_argv_and_complete_comment_string_real_call_vectors_are_checked)) |
-(package(=vize_patina) & binary(=integration) & test(=call_source_7989::original_and_controls_keep_complete_configured_service_results))'''
+(package(=vize_linter) & binary(=integration) & test(=call_source_7989::original_and_controls_keep_complete_configured_service_results))'''
 junit.store-success-output = true
 
 # Retain all sixteen original adjacent-attribute host observations in PR/full JUnit.
@@ -169,7 +169,7 @@ junit.store-success-output = true
 # Start the 30-110s tests first so they do not finish a cohort alone.
 # Substring matches survive test-binary consolidation.
 [[profile.default.overrides]]
-filter = '''(package(=vize_atelier_sfc) & (
+filter = '''(package(=vize_compiler_sfc) & (
   test(~unicode_v_for_keys_use_their_own_parameters_in_whole_native_and_official_sfcs) |
   test(~component_sfc_inline_handlers_are_lazy_and_receive_emitted_values) |
   test(~slot_defaults_are_lazy_reactive_and_keep_nullish_value_semantics) |
@@ -177,7 +177,7 @@ filter = '''(package(=vize_atelier_sfc) & (
   test(~component_sfc_insertion_preserves_authored_sibling_order) |
   test(~compound_model_arguments_keep_derived_keys_and_listener_updates)
 )) |
-(package(=vize_atelier_vapor) & (
+(package(=vize_compiler_vapor) & (
   test(~custom_directive_payloads_remain_reactive_on_elements_and_components) |
   test(~async_suspense_lifetimes_match_native_retained_and_official_vapor)
 )) |
@@ -206,11 +206,11 @@ priority = 100
 [profile.pr]
 # Audited real-TSGO cases remain mandatory in the full Cargo T1 lane.
 # Exact package, binary and names keep future tests in the PR tier.
-default-filter = '''not ((package(=vize_maestro) & (
+default-filter = '''not ((package(=vize_language_server) & (
   test(=ide::rename::corsa_session_tests::concurrent_real_corsa_rename_sessions_are_isolated) |
   test(=ide::rename::corsa_session_tests::direct_first::dependency_change_rearms_the_shared_editor_transport_once) |
   test(=ide::rename::corsa_session_tests::direct_first::direct_first_renames_survive_twenty_session_shutdown_overlap)
-)) | (package(=vize_canon) & binary(=fix_history_diagnostics) & (
+)) | (package(=vize_typechecker) & binary(=fix_history_diagnostics) & (
   test(=inline_event_assignments_preserve_exact_diagnostics) |
   test(=deferred_template_reads_preserve_script_diagnostics) |
   test(=required_props_keep_exact_unicode_diagnostics) |

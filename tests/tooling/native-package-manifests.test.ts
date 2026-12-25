@@ -8,13 +8,13 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 
 test("fresco-native publishes bundled binaries directly from the root package", () => {
   const frescoNativePackage = JSON.parse(
-    fs.readFileSync(path.join(root, "npm/fresco-native/package.json"), "utf-8"),
+    fs.readFileSync(path.join(root, "tui/native/package.json"), "utf-8"),
   ) as {
     files?: string[];
     scripts?: Record<string, string>;
   };
   const vizeNativePackage = JSON.parse(
-    fs.readFileSync(path.join(root, "npm/native/package.json"), "utf-8"),
+    fs.readFileSync(path.join(root, "ffi/node/package.json"), "utf-8"),
   ) as {
     scripts?: Record<string, string>;
   };
@@ -23,14 +23,11 @@ test("fresco-native publishes bundled binaries directly from the root package", 
   assert.equal(frescoNativePackage.scripts?.prepublishOnly, undefined);
   assert.equal(
     frescoNativePackage.scripts?.["build:ci"],
-    "napi build --platform --profile ci --manifest-path ../../crates/vize_fresco/Cargo.toml -p vize_fresco --features napi --output-dir .",
+    "napi build --platform --profile ci --manifest-path ../tui/Cargo.toml -p vize_tui --features napi --output-dir .",
   );
   assert.equal(vizeNativePackage.scripts?.["build:ci"], "node ./scripts/build-ci.mjs");
 
-  const frescoNativeLoader = fs.readFileSync(
-    path.join(root, "npm/fresco-native/index.js"),
-    "utf-8",
-  );
+  const frescoNativeLoader = fs.readFileSync(path.join(root, "tui/native/index.js"), "utf-8");
   assert.match(frescoNativeLoader, /readFileSync\("\/usr\/bin\/ldd", "utf-8"\)/);
   assert.match(frescoNativeLoader, /execSync\("ldd --version"/);
   assert.doesNotMatch(frescoNativeLoader, /execSync\(['"]which ldd/);

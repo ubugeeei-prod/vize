@@ -5,7 +5,7 @@ use super::super::NoDeprecatedVOnNumberModifiers;
 use crate::native::template::NativeTemplateLintRefusal as Refusal;
 use crate::{HelpLevel, Linter, Locale, RuleMeta, RuleRegistry, Severity};
 use support::*;
-use vize_l0::{Span, config::VueVersion};
+use vize_shared_lib::{Span, config::VueVersion};
 
 fn span(source: &str, needle: &str) -> Span {
     let start = source.find(needle).unwrap() as u32;
@@ -25,7 +25,7 @@ fn original_bare_unit_keeps_the_independent_full_diagnostic_fix_and_requery() {
         None,
     );
     let old = include_str!(
-        "../../snapshots/vize_patina__rules__vue__no_deprecated_v_on_number_modifiers__tests__reports_number_modifier_shorthand.snap"
+        "../../snapshots/vize_linter__rules__vue__no_deprecated_v_on_number_modifiers__tests__reports_number_modifier_shorthand.snap"
     );
     assert_eq!(
         format!("{:#?}\n", observation.initial.diagnostics),
@@ -215,7 +215,7 @@ fn missing_dynamic_unknown_and_late_refusal_never_publish_a_partial_fix() {
     };
     let late_legacy = observe(&linter, &late_case, false);
     let snapshot = include_str!(
-        "../../snapshots/vize_patina__rules__vue__no_deprecated_v_on_number_modifiers__tests__reports_number_modifier_shorthand.snap"
+        "../../snapshots/vize_linter__rules__vue__no_deprecated_v_on_number_modifiers__tests__reports_number_modifier_shorthand.snap"
     );
     assert_eq!(
         format!("{:#?}\n", late_legacy.initial.diagnostics),

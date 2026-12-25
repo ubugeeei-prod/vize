@@ -17,7 +17,7 @@ use vize_carton::String;
 use vize_carton::append;
 use vize_carton::cstr;
 use vize_carton::profile;
-use vize_croquis::{Croquis, Scope, ScopeKind, VSlotScopeData};
+use vize_semantic::{Croquis, Scope, ScopeKind, VSlotScopeData};
 
 use crate::virtual_ts::expressions::{
     ComponentPropSource, ExpressionListEmitContext, generate_expressions,
@@ -193,7 +193,7 @@ fn slot_payload_type(
     // read preserves that property's own signature. Keep the original host
     // when only the optional lookup guard supplies the member.
     let payload_host = if name_is_static && summary.scopes.iter().any(|scope| {
-        matches!(scope.data(), vize_croquis::ScopeData::ScriptSetup(setup) if setup.generic.is_some())
+        matches!(scope.data(), vize_semantic::ScopeData::ScriptSetup(setup) if setup.generic.is_some())
     }) {
         let selected = cstr!("{binding}_selected");
         if !ctx.reuse_host {
@@ -212,7 +212,7 @@ fn slot_payload_type(
         member: slot_member_type(binding.as_str(), name_type.as_str()),
     };
     if !name_is_static && let Some(usage) = &host && summary.scopes.iter().any(|scope| {
-        matches!(scope.data(), vize_croquis::ScopeData::ScriptSetup(setup) if setup.generic.is_some())
+        matches!(scope.data(), vize_semantic::ScopeData::ScriptSetup(setup) if setup.generic.is_some())
     }) {
         keyed::resolve(ts, ctx, usage, (&binding, &component_ref), types)
     } else { types }
@@ -308,12 +308,12 @@ pub(super) fn generate_v_slot_scope(
                 // pattern as an expression would turn destructuring defaults
                 // into an invalid object literal.
                 if oxc_syntax::identifier::is_identifier_name(binding_pattern) {
-                    vize_l0::emit_ts!(ts, "{inner_indent}void {binding_pattern};\n");
+                    vize_shared_lib::emit_ts!(ts, "{inner_indent}void {binding_pattern};\n");
                 }
             } else {
                 // Destructured: void each extracted prop name
                 for prop_name in data.prop_names.iter() {
-                    vize_l0::emit_ts!(ts, "{inner_indent}void {prop_name};\n");
+                    vize_shared_lib::emit_ts!(ts, "{inner_indent}void {prop_name};\n");
                 }
             }
             super::node::emit_scope_usage_bindings(ts, mappings, ctx, scope_id, inner_indent);
@@ -424,11 +424,11 @@ pub(super) fn generate_v_slot_props_scope(
             // Mark slot prop variables as used
             if data.prop_names.is_empty() {
                 if oxc_syntax::identifier::is_identifier_name(binding_pattern) {
-                    vize_l0::emit_ts!(ts, "{inner_indent}void {binding_pattern};\n");
+                    vize_shared_lib::emit_ts!(ts, "{inner_indent}void {binding_pattern};\n");
                 }
             } else {
                 for prop_name in data.prop_names.iter() {
-                    vize_l0::emit_ts!(ts, "{inner_indent}void {prop_name};\n");
+                    vize_shared_lib::emit_ts!(ts, "{inner_indent}void {prop_name};\n");
                 }
             }
             super::empty_component_props::generate_scope_checks(

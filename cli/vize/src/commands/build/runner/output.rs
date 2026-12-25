@@ -8,8 +8,8 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use vize_l0::profiler::global_profiler;
-use vize_l0::{String, profile};
+use vize_shared_lib::profiler::global_profiler;
+use vize_shared_lib::{String, profile};
 
 use super::super::{
     OutputFormat, ScriptExtension,

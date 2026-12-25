@@ -1,5 +1,5 @@
 //! Sub-requests an [`ExpressionQuery`](super::ExpressionQuery) carries.
-use vize_l0::String as CompactString;
+use vize_shared_lib::String as CompactString;
 
 /// Heritage lookups for no-misused-promises' `checksVoidReturn.inheritedMethods`.
 #[derive(Clone, Debug)]

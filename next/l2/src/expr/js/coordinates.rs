@@ -1,6 +1,6 @@
 //! Neutral coordinates for a retained AST whose parser used a private wrapper.
 
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 /// One complete decoded/source correspondence; entity interiors are indivisible.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -155,7 +155,7 @@ mod tests {
     use super::{JsCoordinateError, JsCoordinates, JsSegment};
     use crate::expr::JsExpr;
     use oxc_span::{GetSpan, SourceType};
-    use vize_l0::{Allocator, Span};
+    use vize_shared_lib::{Allocator, Span};
 
     #[test]
     fn retained_wrapper_corrects_ranges_without_copying_the_ast() {

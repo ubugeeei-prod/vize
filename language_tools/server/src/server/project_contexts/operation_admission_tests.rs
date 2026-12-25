@@ -148,7 +148,7 @@ fn incomplete_config_failure_evaluates_once_for_did_change_and_two_same_root_imp
     let root_uri = Url::from_file_path(&root).unwrap();
     let config_uri = Url::from_file_path(&config).unwrap();
     let mut expected = vec![
-        json!({"jsonrpc":"2.0","method":"window/showMessage","params":{"type":1,"message":vize_l0::cstr!("Vize could not reload project configuration for {root_uri} after changes to {config_uri}. Keeping the last good configuration.")}}),
+        json!({"jsonrpc":"2.0","method":"window/showMessage","params":{"type":1,"message":vize_shared_lib::cstr!("Vize could not reload project configuration for {root_uri} after changes to {config_uri}. Keeping the last good configuration.")}}),
     ];
     for (uri, version) in std::iter::once((&leaf, 2)).chain(importers.iter().map(|uri| (uri, 1))) {
         expected.push(json!({"jsonrpc":"2.0","method":"textDocument/publishDiagnostics","params":{"uri":uri,"version":version,"diagnostics":[]}}));
@@ -264,7 +264,7 @@ fn importer_fanout_checks_each_other_root_once_and_applies_its_actual_new_policy
     let root_uri = Url::from_file_path(&a).unwrap();
     let config_uri = Url::from_file_path(a.join("vite.config.mjs")).unwrap();
     let mut expected = vec![
-        json!({"jsonrpc":"2.0","method":"window/showMessage","params":{"type":1,"message":vize_l0::cstr!("Vize could not reload project configuration for {root_uri} after changes to {config_uri}. Keeping the last good configuration.")}}),
+        json!({"jsonrpc":"2.0","method":"window/showMessage","params":{"type":1,"message":vize_shared_lib::cstr!("Vize could not reload project configuration for {root_uri} after changes to {config_uri}. Keeping the last good configuration.")}}),
     ];
     for (uri, version) in std::iter::once((&leaf, 2)).chain(importers.iter().map(|uri| (uri, 1))) {
         expected.push(json!({"jsonrpc":"2.0","method":"textDocument/publishDiagnostics","params":{"uri":uri,"version":version,"diagnostics":[]}}));

@@ -16,7 +16,7 @@ import { dirname, join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
-import { ARCHIVE_NAME } from "../../tools/ci/commands/creusot-toolchain-transport.ts";
+import { ARCHIVE_NAME } from "../../.x/ci/commands/creusot-toolchain-transport.ts";
 import {
   closureDigest,
   digest,
@@ -36,11 +36,11 @@ import {
   type Command,
   type Context,
   type Manifest,
-} from "../../tools/ci/commands/creusot-toolchain-custody.ts";
+} from "../../.x/ci/commands/creusot-toolchain-custody.ts";
 
 const SOURCE = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
 const helper = fileURLToPath(
-  new URL("../../tools/ci/commands/creusot-toolchain-custody.ts", import.meta.url),
+  new URL("../../.x/ci/commands/creusot-toolchain-custody.ts", import.meta.url),
 );
 const repo = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();
 const context: Context = {
@@ -230,7 +230,7 @@ after(() => rmSync(temp, { recursive: true, force: true }));
 const source = join(temp, "source");
 execFileSync("git", ["clone", "--quiet", "--shared", "--no-checkout", repo, source]);
 execFileSync("git", ["sparse-checkout", "init", "--cone"], { cwd: source });
-execFileSync("git", ["sparse-checkout", "set", "tools/nix/creusot"], { cwd: source });
+execFileSync("git", ["sparse-checkout", "set", ".x/nix/creusot"], { cwd: source });
 execFileSync("git", ["checkout", "--quiet", "--detach", SOURCE], { cwd: source });
 const artifact = join(temp, "creusot-toolchain-custody");
 mkdirSync(artifact);
@@ -358,8 +358,8 @@ for (const value of [
     assert.throws(() => parseManifest(value, context, recipeSha));
   });
 void test("actual pinned source recipe rejects changed compiler/solver or wrapper bytes", () => {
-  const flake = execFileSync("git", ["show", `${SOURCE}:tools/nix/creusot/flake.nix`]);
-  const lock = execFileSync("git", ["show", `${SOURCE}:tools/nix/creusot/flake.lock`]);
+  const flake = execFileSync("git", ["show", `${SOURCE}:.x/nix/creusot/flake.nix`]);
+  const lock = execFileSync("git", ["show", `${SOURCE}:.x/nix/creusot/flake.lock`]);
   assert.equal(validateSourceRecipe(flake, lock), recipeSha);
   assert.throws(() => validateSourceRecipe(Buffer.from("foreign"), lock));
   assert.throws(() => validateSourceRecipe(flake, Buffer.from("foreign")));
@@ -367,12 +367,12 @@ void test("actual pinned source recipe rejects changed compiler/solver or wrappe
 void test("one native TypeScript controller is used by both actual production jobs", () => {
   const workflow = readFileSync(join(repo, ".github/workflows/07-proofs-creusot.yml"), "utf8");
   assert.equal(
-    (workflow.match(/node tools\/ci\/commands\/creusot-toolchain-custody.ts/g) ?? []).length,
+    (workflow.match(/node \.x\/ci\/commands\/creusot-toolchain-custody\.ts/g) ?? []).length,
     4,
   );
   assert(!workflow.includes("PYCUSTODY"));
   assert(workflow.includes("node-version: 24.14.0"));
-  assert.equal(dirname(helper), join(repo, "tools/ci/commands"));
+  assert.equal(dirname(helper), join(repo, ".x/ci/commands"));
 });
 
 for (const [event, ref, repository] of [
@@ -413,7 +413,7 @@ void test("actual shell metadata binds only the complete free-toolchain input", 
     return JSON.stringify(proofShell);
   });
   assert.deepEqual(actual, proofShell);
-  assert(calls[0]?.includes("path:./tools/nix/creusot#devShells.x86_64-linux.default"));
+  assert(calls[0]?.includes("path:./.x/nix/creusot#devShells.x86_64-linux.default"));
 });
 for (const value of [
   null,
@@ -435,13 +435,7 @@ void test("shell validation uses the original nix-develop target before any proo
   let calls = 0;
   validateProofShell((args, options) => {
     calls++;
-    assert.deepEqual(args, [
-      "nix",
-      "develop",
-      "path:../../../tools/nix/creusot",
-      "--command",
-      "true",
-    ]);
+    assert.deepEqual(args, ["nix", "develop", "path:../../../.x/nix/creusot", "--command", "true"]);
     assert.equal(options?.cwd, join(repo, "tests/formal/creusot"));
     return "";
   });

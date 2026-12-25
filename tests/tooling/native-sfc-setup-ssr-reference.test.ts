@@ -19,7 +19,7 @@ import {
   withoutOriginalNested,
 } from "./support/native-ssr-direct-child-successor.ts";
 
-const fixturesRoot = new URL("../../crates/vize_atelier_sfc/tests/fixtures/", import.meta.url);
+const fixturesRoot = new URL("../../compiler/sfc/tests/fixtures/", import.meta.url);
 const corpus = JSON.parse(
   fs.readFileSync(new URL("native_sfc_setup_ssr_sources.json", fixturesRoot), "utf8"),
 );

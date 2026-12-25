@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_core/src/codegen/expression/prefix_context.rs
+source: compiler/legacy/atelier_core/src/codegen/expression/prefix_context.rs
 assertion_line: 388
 expression: code
 ---

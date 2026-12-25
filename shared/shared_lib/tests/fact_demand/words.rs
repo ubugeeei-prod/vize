@@ -8,11 +8,11 @@
 
 use std::sync::{Mutex, MutexGuard};
 
-use vize_l0::analysis::{
+use vize_shared_lib::analysis::{
     Analysis, AnalysisConsumer, AnalysisProducer, AnalysisRegistry, AnalysisTable, AnalysisView,
     Demand, ProducerEntry,
 };
-use vize_l0::pass::AnalysisId;
+use vize_shared_lib::pass::AnalysisId;
 
 /// Serializes the tests that read the process-global detector counter.
 static LOCK: Mutex<()> = Mutex::new(());
@@ -82,12 +82,14 @@ impl Analysis for Leaky {
     const STRATUM: u8 = 1;
     const DEPENDS: Demand = Demand::NONE.with(Lengths::ID);
     type Key = ();
-    type Value = vize_l0::String;
+    type Value = vize_shared_lib::String;
 }
 impl AnalysisProducer<Words> for Leaky {
     fn produce(_: &Words, inputs: &AnalysisView<'_>) -> AnalysisTable<Self> {
         let seen = inputs.get::<Vowels>().map(|table| table.len());
-        [((), vize_l0::cstr!("{seen:?}"))].into_iter().collect()
+        [((), vize_shared_lib::cstr!("{seen:?}"))]
+            .into_iter()
+            .collect()
     }
 }
 

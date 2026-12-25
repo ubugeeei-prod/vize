@@ -14,7 +14,7 @@
 ## Reproducing
 
 ```sh
-cargo test -p vize_atelier_dom -p vize_atelier_ssr -p vize_atelier_vapor \
+cargo test -p vize_compiler_vdom -p vize_compiler_ssr -p vize_compiler_vapor \
   --test davinci_walk_baseline -- --nocapture
 ```
 
@@ -112,7 +112,7 @@ A **visit** is counted where a stage's descent dispatches on a template node's
 kind to decide how to continue; a **walk** at a stage's root entry only. The
 19 instrumented sites and, more importantly, the **two excluded classes** are
 enumerated in the module documentation
-(`crates/vize_atelier_core/src/walk_probe.rs`) and repeated here because the
+(`compiler/legacy/atelier_core/src/walk_probe.rs`) and repeated here because the
 exclusions are what make this an approximation:
 
 - **Subtree queries are not counted** — `collect_helpers`, `slots::detect`,
@@ -136,8 +136,8 @@ is therefore recorded as a **named limitation of the baseline**, not as a
 pending fix, and the exclusion list is what a re-cut of this decision would
 have to argue against.
 
-`vize_atelier_vapor::generate` walks Vapor IR rather than the template tree,
-and `vize_croquis` walks the script AST; neither is a template traversal and
+`vize_compiler_vapor::generate` walks Vapor IR rather than the template tree,
+and `vize_semantic` walks the script AST; neither is a template traversal and
 neither is in scope.
 
 ## Where the numbers live

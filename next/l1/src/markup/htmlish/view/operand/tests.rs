@@ -4,7 +4,7 @@ use crate::container::vue::DescriptorOptions;
 use crate::embed::{Lang, syntax::EmbedHole};
 use crate::markup::{SelectedTemplateComponent, TemplateGrammar};
 use oxc_span::GetSpan;
-use vize_l0::{
+use vize_shared_lib::{
     Allocator,
     config::{VueDialect, VueVersion},
 };
@@ -133,7 +133,7 @@ fn sibling_attribute_and_independent_same_input_parse_do_not_admit() {
         matches!(owner.observe_attribute_expression(other_element.attributes().next().unwrap()),
         Err(error) if error.kind() == AttributeOperandError::ForeignComponent)
     );
-    let copied = vize_l0::String::from(source);
+    let copied = vize_shared_lib::String::from(source);
     let foreign = selected(&arena, copied.as_str()).unwrap();
     let foreign_element = foreign.children().next().unwrap().into_element().unwrap();
     assert!(

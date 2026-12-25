@@ -1,8 +1,8 @@
 //! #7826: complete authored CSS/SFC grouping, formatting and fixed points.
 
 use serde::Deserialize;
-use vize_glyph::{FormatOptions, format_sfc, format_style};
-use vize_l0::String;
+use vize_formatter::{FormatOptions, format_sfc, format_style};
+use vize_shared_lib::String;
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]

@@ -1,7 +1,7 @@
 //! Borrowed documents for complete typed Vue heads.
 
-use vize_l0::{Allocator, SourceBlock, Span, Vec};
-use vize_l1::markup::{ArgSyntax, DirectiveName, DirectivePrefix};
+use vize_ir_l1::markup::{ArgSyntax, DirectiveName, DirectivePrefix};
+use vize_shared_lib::{Allocator, SourceBlock, Span, Vec};
 
 use super::{Doc, TemplateRefusal, UnsupportedSyntax};
 
@@ -126,11 +126,11 @@ mod tests {
     use super::name_document;
     use crate::native_doc::TemplateRefusal;
     use crate::native_doc::document::Kind;
-    use vize_l0::{Allocator, SourceRoot, Span};
-    use vize_l1::{
+    use vize_ir_l1::{
         framework::vue::version::v3::VueDirectives,
         markup::{ArgSyntax, DirectiveName, DirectivePrefix, DirectiveSyntax},
     };
+    use vize_shared_lib::{Allocator, SourceRoot, Span};
 
     #[test]
     fn original_typed_unicode_argument_pieces_borrow_the_checked_source_block() {

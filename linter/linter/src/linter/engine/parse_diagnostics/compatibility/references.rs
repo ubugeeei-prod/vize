@@ -2,7 +2,7 @@
 //!
 //! <https://html.spec.whatwg.org/multipage/parsing.html#numeric-character-reference-end-state>
 
-use vize_l0::ErrorCode;
+use vize_shared_lib::ErrorCode;
 
 /// A numeric reference at the start of `candidate` (which starts with `&#`):
 /// its length and the errors the HTML tokenizer reports for it.
@@ -65,7 +65,7 @@ fn value_error(value: u32) -> Option<ErrorCode> {
 #[cfg(test)]
 mod tests {
     use super::numeric_reference;
-    use vize_l0::ErrorCode;
+    use vize_shared_lib::ErrorCode;
 
     #[test]
     fn reports_the_html_numeric_reference_errors() {

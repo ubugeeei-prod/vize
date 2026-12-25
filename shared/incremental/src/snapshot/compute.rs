@@ -1,7 +1,7 @@
 //! A changed block's task: L1 whole, L2 by regions when the template splits.
 
-use vize_l0::key::ArtifactKey;
-use vize_l1_to_l2::LegacyCaps;
+use vize_ir_l1_to_l2::LegacyCaps;
+use vize_shared_lib::key::ArtifactKey;
 
 use super::cancel::{CancelToken, Cancelled};
 use super::region::{assemble, split_regions};

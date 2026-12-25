@@ -107,20 +107,20 @@ test("publish_crates native script covers publish and idempotent dry-run modes",
 
     const originalPartialPrefix = [
       "vize_oxc_parser",
-      "vize_l0_derive",
-      "vize_l0",
+      "vize_shared_lib_derive",
+      "vize_shared_lib",
       "vize_carton",
-      "vize_relief",
+      "vize_ast",
     ];
     const somePublished = publishedCrates.slice(0, 7);
     assert.deepEqual(somePublished, [
       "vize_oxc_parser",
       "vize_parcel_sourcemap",
       "vize_lightningcss",
-      "vize_l0_derive",
-      "vize_l0",
+      "vize_shared_lib_derive",
+      "vize_shared_lib",
       "vize_carton",
-      "vize_relief",
+      "vize_ast",
     ]);
     assert.deepEqual(
       somePublished.filter(
@@ -269,9 +269,9 @@ test("publish_crates treats a non-zero cargo publish exit as success when the cr
     assert.equal(result.status, 0, `${result.stderr}\n${result.stdout}`.trim());
     assert.match(result.stdout, /already resolvable despite a non-zero cargo publish exit/i);
     const logLines = fs.readFileSync(cargoLogPath, "utf8").trim().split("\n");
-    const failedPublish = logLines.indexOf("publish --allow-dirty --no-verify -p vize_l0");
+    const failedPublish = logLines.indexOf("publish --allow-dirty --no-verify -p vize_shared_lib");
     assert.ok(failedPublish >= 0, "the non-zero publish fixture was exercised");
-    assert.match(logLines[failedPublish + 1] ?? "", /^info --registry crates-io vize_l0@/);
+    assert.match(logLines[failedPublish + 1] ?? "", /^info --registry crates-io vize_shared_lib@/);
   } finally {
     rmSync(tempDir, { recursive: true, force: true });
   }

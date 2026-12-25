@@ -1,7 +1,7 @@
 import Std
 import Lean.Data.Json
 
-/- The spelling produced by vize_l0::js_string::push_js_string_literal is a
+/- The spelling produced by vize_shared_lib::js_string::push_js_string_literal is a
    subset of ECMA-262 §12.9.4 and RFC 8259 §7. Inputs are Unicode scalars.
    https://tc39.es/ecma262/#sec-literals-string-literals
    https://www.rfc-editor.org/rfc/rfc8259#section-7 -/

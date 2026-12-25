@@ -8,7 +8,7 @@ import { inspect } from "node:util";
 import { vueVaporBrowserRuntime, vueVaporVersion } from "./support/vue-vapor-release.mjs";
 
 const require = createRequire(import.meta.url);
-const fromUi = createRequire(new URL("../../npm/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
 const [epoch, image, output] = process.argv.slice(2);
 assert.ok(epoch === "base" || epoch === "head");
 const native = require(path.resolve(image));

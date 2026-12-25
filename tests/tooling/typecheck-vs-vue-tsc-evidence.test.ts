@@ -21,9 +21,9 @@ import {
   type InvocationEvidence,
   type Sample,
   type Tool,
-} from "../../tools/benchmarks/scripts/typecheck-vs-vue-tsc.ts";
+} from "../../.x/benchmarks/scripts/typecheck-vs-vue-tsc.ts";
 
-import { prepareSyntheticWorkspace } from "../../tools/benchmarks/scripts/typecheck-vs-vue-tsc-projects.ts";
+import { prepareSyntheticWorkspace } from "../../.x/benchmarks/scripts/typecheck-vs-vue-tsc-projects.ts";
 
 const oracle: Tool = { label: "vue-tsc", kind: "vue-tsc", bin: "/unused", env: {} };
 const vize: Tool = { label: "vize", kind: "vize", bin: "/unused", env: {} };

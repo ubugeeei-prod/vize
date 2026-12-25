@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use tower_lsp::lsp_types::SignatureHelp;
-use vize_canon::CorsaBridge;
+use vize_typechecker::CorsaBridge;
 
 use super::{position::source_offset_to_virtual_position, service_project};
 use crate::ide::{IdeContext, SignatureHelpService, signature_help::SignatureHelpStage};

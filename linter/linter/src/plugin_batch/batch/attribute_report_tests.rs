@@ -35,7 +35,7 @@ fn static_attribute_reports_and_fixes_keep_exact_authored_geometry_and_cache_anc
         ),
         (44, 60, 2, 29, 2, 45)
     );
-    let mut fixed = vize_l0::String::from(SOURCE);
+    let mut fixed = vize_shared_lib::String::from(SOURCE);
     fixed.replace_range(
         finding.start as usize..finding.end as usize,
         finding.fix.as_deref().unwrap(),

@@ -18,31 +18,29 @@ use oxc_ast::ast::{
     JSXElement, JSXExpression, JSXFragment, LogicalOperator, Statement,
 };
 use oxc_span::{GetSpan, Span};
-use vize_relief::{
-    ExpressionNode, ForNode, ForParseResult, IfBranchNode, IfNode, TemplateChildNode,
-};
+use vize_ast::{ExpressionNode, ForNode, ForParseResult, IfBranchNode, IfNode, TemplateChildNode};
 
 use super::{Lowerer, boxed_in};
 
 pub(crate) fn root_profile_is_supported(
-    root: vize_l1_to_l2::framework::vue::jsx::JsxRoot<'_, '_>,
+    root: vize_ir_l1_to_l2::framework::vue::jsx::JsxRoot<'_, '_>,
 ) -> bool {
     match root {
-        vize_l1_to_l2::framework::vue::jsx::JsxRoot::Element(element) => {
+        vize_ir_l1_to_l2::framework::vue::jsx::JsxRoot::Element(element) => {
             callback_scope::supports_root(element)
         }
-        vize_l1_to_l2::framework::vue::jsx::JsxRoot::Fragment(_) => false,
+        vize_ir_l1_to_l2::framework::vue::jsx::JsxRoot::Fragment(_) => false,
     }
 }
 
 pub(crate) fn root_profile_tag_is_supported(
-    root: vize_l1_to_l2::framework::vue::jsx::JsxRoot<'_, '_>,
+    root: vize_ir_l1_to_l2::framework::vue::jsx::JsxRoot<'_, '_>,
 ) -> bool {
     match root {
-        vize_l1_to_l2::framework::vue::jsx::JsxRoot::Element(element) => {
+        vize_ir_l1_to_l2::framework::vue::jsx::JsxRoot::Element(element) => {
             callback_scope::supports_tag(element)
         }
-        vize_l1_to_l2::framework::vue::jsx::JsxRoot::Fragment(_) => false,
+        vize_ir_l1_to_l2::framework::vue::jsx::JsxRoot::Fragment(_) => false,
     }
 }
 
@@ -433,7 +431,7 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
         content: ExpressionNode<'a>,
         span: Span,
     ) -> TemplateChildNode<'a> {
-        let node = vize_relief::InterpolationNode {
+        let node = vize_ast::InterpolationNode {
             content,
             loc: self.mapper().location(span),
             #[cfg(feature = "legacy")]

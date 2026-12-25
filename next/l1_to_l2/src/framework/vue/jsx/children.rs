@@ -5,12 +5,12 @@
 use oxc_ast::ast::{JSXChild, JSXElement, JSXElementName, JSXExpression};
 use oxc_ast_visit::Visit;
 use oxc_span::GetSpan;
-use vize_l0::{Box, Vec};
-use vize_l2::artifact::OpFamily;
-use vize_l2::op::{
+use vize_ir_l2::artifact::OpFamily;
+use vize_ir_l2::op::{
     BindOp, BindingOp, ComponentOp, DynamicName, ElementOp, InterpolationOp, Namespace, Op, Region,
     TextOp,
 };
+use vize_shared_lib::{Box, Vec};
 
 use super::attributes::{Owner, Props, props};
 use super::control_flow::control_flow;
@@ -265,7 +265,7 @@ pub(super) fn contains_jsx(expression: &oxc_ast::ast::Expression<'_>) -> bool {
 /// trimmed, blank lines are dropped and the rest join with one space. The
 /// first line's leading and the last line's trailing whitespace stay.
 #[must_use]
-pub fn clean_text(raw: &str) -> vize_l0::String {
+pub fn clean_text(raw: &str) -> vize_shared_lib::String {
     let lines = || {
         raw.split('\n')
             .map(|line| line.strip_suffix('\r').unwrap_or(line))
@@ -277,7 +277,7 @@ pub fn clean_text(raw: &str) -> vize_l0::String {
         .filter(|(_, line)| line.bytes().any(|b| b != b' ' && b != b'\t'))
         .last()
         .map_or(0, |(index, _)| index);
-    let mut result = vize_l0::String::default();
+    let mut result = vize_shared_lib::String::default();
     for (index, line) in lines() {
         // Tabs read as spaces: trim both, then copy with each tab as a space,
         // without building a tab-free copy of every line first.
@@ -318,7 +318,7 @@ fn trim_blank_end(line: &str) -> &str {
     line.get(..line.len() - blank).unwrap_or_default()
 }
 
-fn push_tabs_as_spaces(result: &mut vize_l0::String, text: &str) {
+fn push_tabs_as_spaces(result: &mut vize_shared_lib::String, text: &str) {
     let mut start = 0;
     for (index, byte) in text.bytes().enumerate() {
         if byte == b'\t' {

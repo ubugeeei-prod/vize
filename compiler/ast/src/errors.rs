@@ -9,7 +9,7 @@ use crate::SourceLocation;
 pub use render::CompilerErrorWithSource;
 pub use rendered::{RenderedCompilerError, RenderedSpan, parse_rendered_error_list};
 use thiserror::Error;
-use vize_l0::{CompactString, ToCompactString};
+use vize_shared_lib::{CompactString, ToCompactString};
 /// Compiler error
 #[derive(Debug, Clone, Error)]
 #[error("{message}")]
@@ -51,7 +51,7 @@ impl CompilerError {
 }
 
 /// Compatibility re-export of the compiler-wide code vocabulary owned by L0.
-pub use vize_l0::compiler_error::ErrorCode;
+pub use vize_shared_lib::compiler_error::ErrorCode;
 
 /// Result type for compiler operations
 pub type CompilerResult<T> = Result<T, CompilerError>;

@@ -9,8 +9,8 @@ import { after } from "node:test";
 // runtime_source unit. Both observers execute that same dependency-free body.
 const pins = {
   validator: "866f0e42210ce4264432883dcff21f855af86a04577945ef1a0167b0b57462c9",
-  runtime: "3c9b355954c60a8f25280cb2a2522dddc8bd39a7b3a818688f3c1780b1ed26b2",
-  assembled: "3973e8e935afe8f0f47115bdf22b6d1a019a9111d13a58361cdfdfd8782e4033",
+  runtime: "fae0a63848ee154c46668ae514af1dca7bdacdf468695efe0ec77e4b7b9c79ca",
+  assembled: "df1d05962ef7201f91aeaa4e0e7bdba01fd7f69f6a37dfaff33d96cd968588be",
 } as const;
 // Statically spliced modules and the lazily imported config plugin host, in the
 // native config-runtime assembly order (runtime_source.rs `OWNED`, `PLUGIN_HOST`).
@@ -62,7 +62,7 @@ function appendModule(
 
 /** Read the actual native producer closure without installing a project helper. */
 async function assembleRuntimeFile(): Promise<string> {
-  const loader = new URL("../../../crates/vize_carton/src/config/loader/js.rs", import.meta.url);
+  const loader = new URL("../../../shared/carton/src/config/loader/js.rs", import.meta.url);
   const source = await readFile(loader, "utf8");
   const includes = [...source.matchAll(/include_str!\("([^"]+)"\)/g)];
   assert.deepEqual(

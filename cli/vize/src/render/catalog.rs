@@ -14,8 +14,8 @@
 //! `tests/tooling/davinci-diagnostic-catalog.test.ts` fails when a key is
 //! missing from any of en/ja/zh.
 
-use vize_l0::String;
-use vize_l0::diag::WitnessLink;
+use vize_shared_lib::String;
+use vize_shared_lib::diag::WitnessLink;
 
 /// A word or phrase the renderer prints around producer text.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]

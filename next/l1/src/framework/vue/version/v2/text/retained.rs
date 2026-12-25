@@ -3,7 +3,7 @@
 use alloc::{boxed::Box, vec::Vec};
 use oxc_ast::ast::Expression;
 use oxc_span::SourceType;
-use vize_l0::{SourceBlock, Span};
+use vize_shared_lib::{SourceBlock, Span};
 
 use super::{FilterChain, FilterInvocation, TextBinding, TextBoundary};
 use crate::embed::syntax::{
@@ -17,7 +17,7 @@ use crate::embed::{EmbedSource, Grammar, SourceError};
 ///
 /// Its refused owner's borrow cannot be widened to the source/arena lifetime:
 /// ```compile_fail
-/// use vize_l1::{framework::vue::version::v2::text::TextExpression, embed::syntax::EmbedSyntax};
+/// use vize_ir_l1::{framework::vue::version::v2::text::TextExpression, embed::syntax::EmbedSyntax};
 /// fn widen<'o, 'a>(slot: &'o TextExpression<'a>) -> &'a EmbedSyntax<'a> {
 ///     slot.original().unwrap()
 /// }

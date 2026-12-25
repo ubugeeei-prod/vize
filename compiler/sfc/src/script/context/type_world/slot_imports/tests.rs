@@ -98,7 +98,7 @@ fn settled_root_slot_contracts_do_not_resolve_a_vue_package() {
 
 #[test]
 fn the_installed_vue_ref_export_retains_its_real_declaration_identity() {
-    let package = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../npm/cli/node_modules/vue");
+    let package = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../cli/npm/vize/node_modules/vue");
     if !package.join("package.json").is_file() {
         eprintln!("installed Vue package is absent; actual mapper host tests remain required");
         return;
@@ -130,7 +130,7 @@ fn the_installed_vue_ref_export_retains_its_real_declaration_identity() {
         |_| false,
     );
     let slots = world.resolve(&world.root_module, "Slots");
-    let payload = if let vize_croquis::types::TypeLookup::Found(id) = &slots {
+    let payload = if let vize_semantic::types::TypeLookup::Found(id) = &slots {
         Some(world.resolve(&id.module, "Ref"))
     } else {
         None

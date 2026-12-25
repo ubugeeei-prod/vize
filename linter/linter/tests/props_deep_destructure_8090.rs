@@ -1,7 +1,7 @@
 //! Independently authored whole packets for setup-owned prop destructuring.
 
 use serde_json::{Value, json};
-use vize_patina::{HelpLevel, LintPreset, LintResult, Linter, Severity};
+use vize_linter::{HelpLevel, LintPreset, LintResult, Linter, Severity};
 
 const RULE: &str = "script/no-deep-destructure-in-props";
 

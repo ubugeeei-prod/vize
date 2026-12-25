@@ -12,15 +12,15 @@ import { parse } from "yaml";
 import {
   planAffectedJs,
   readJsWorkspace,
-} from "../../tools/support/compat/github/plan-affected-js.ts";
-import { jsInstallFilters } from "../../tools/support/compat/github/install-js-checks.ts";
-import { planToolingTests } from "../../tools/support/compat/github/plan-tooling-tests.mjs";
+} from "../../.x/support/compat/github/plan-affected-js.ts";
+import { jsInstallFilters } from "../../.x/support/compat/github/install-js-checks.ts";
+import { planToolingTests } from "../../.x/support/compat/github/plan-tooling-tests.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const actor = "tools/support/compat/content-mapper/direct-child-props-11809.ts";
+const actor = ".x/support/compat/content-mapper/direct-child-props-11809.ts";
 const actorInputs = [
   actor,
-  "tools/support/compat/content-mapper/direct-child-props-runtime-11809.ts",
+  ".x/support/compat/content-mapper/direct-child-props-runtime-11809.ts",
   "tests/tooling/content-mapper-direct-child-props.test.ts",
 ];
 const workflowPath = ".github/workflows/pr-js-checks.yml";
@@ -61,9 +61,10 @@ test("source reporter inputs select the existing native UI dependency closure", 
 
 test("the frozen UI installer keeps its native and UI dependencies and adds the source CLI", () => {
   const filters = jsInstallFilters("ui-conformance");
-  for (const pkg of ["native", "ui", "cli"]) assert.ok(filters.includes(`{./npm/${pkg}}...`));
+  for (const pkg of ["ffi/node", "ui/ui", "cli/npm/vize"])
+    assert.ok(filters.includes(`{./${pkg}}...`), pkg);
   assert.equal(filters.length, new Set(filters).size);
-  assert.ok(!jsInstallFilters("fresco-conformance").includes("{./npm/cli}..."));
+  assert.ok(!jsInstallFilters("fresco-conformance").includes("{./cli/npm/vize}..."));
 });
 
 test("one existing UI step builds only CLI JavaScript and calls the strict source actor", () => {
@@ -113,7 +114,7 @@ test("the actual workflow rejects extra builds and preserves failed phase output
   try {
     const bin = path.join(directory, "bin");
     fs.mkdirSync(bin);
-    fs.mkdirSync(path.join(directory, "npm/cli"), { recursive: true });
+    fs.mkdirSync(path.join(directory, "cli/npm/vize"), { recursive: true });
     fs.writeFileSync(
       path.join(bin, "vp"),
       readToolingProgram("commands/content-mapper-source-node22-workflow/vp.sh"),

@@ -1,7 +1,7 @@
 //! SVG pre whitespace is shared with the Vapor namespace runtime test.
 //! Its complete SSR module remains pinned independently of the client fix.
 
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcParseOptions, TemplateCompileOptions, compile_sfc, parse_sfc,
 };
 

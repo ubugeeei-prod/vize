@@ -17,7 +17,7 @@ import {
   shouldStartFromConfiguration,
   type ConfigurationInspection,
   type VizeConfigurationLike,
-} from "../../editors/vscode/src/extension-core.ts";
+} from "../../language_tools/editors/vscode/src/extension-core.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -153,7 +153,7 @@ test("feature setting keys are backed by the VS Code manifest", () => {
         properties?: Record<string, unknown>;
       };
     };
-  }>("editors/vscode/package.json");
+  }>("language_tools/editors/vscode/package.json");
   const properties = manifest.contributes?.configuration?.properties ?? {};
 
   assert.ok(Object.hasOwn(properties, "vize.enable"));
@@ -295,7 +295,9 @@ test("capability descriptions expose readable editor labels", () => {
 });
 
 test("editor integrations launch vize lsp by default", () => {
-  const source = stripTypeScriptTypes(readRepoFile("editors/vscode/src/server-options.ts"))
+  const source = stripTypeScriptTypes(
+    readRepoFile("language_tools/editors/vscode/src/server-options.ts"),
+  )
     .replace(/^import[\s\S]*?;\n/gm, "")
     .replace(/^export /gm, "");
   // Execute the factory: a workspace Node bin needs an argv prefix, while a
@@ -333,12 +335,18 @@ test("editor integrations launch vize lsp by default", () => {
   const node = load(["/bin/vize.cjs"], "/vize-lsp");
   assert.deepEqual(Array.from(node.run.args), ["/bin/vize.cjs", "lsp"]);
   // Other editors start an installed `vize-lsp` directly and keep `vize lsp` otherwise.
-  assert.match(readRepoFile("editors/zed/src/lib.rs"), /vec!\["lsp"\.to_string\(\)\]/);
   assert.match(
-    readRepoFile("editors/zed/src/lib.rs"),
+    readRepoFile("language_tools/editors/zed/src/lib.rs"),
+    /vec!\["lsp"\.to_string\(\)\]/,
+  );
+  assert.match(
+    readRepoFile("language_tools/editors/zed/src/lib.rs"),
     /LANGUAGE_SERVER_BINARY: &'static str = "vize-lsp"/,
   );
-  assert.match(readRepoFile("editors/emacs/vize.el"), /\(list "vize-lsp"\)/);
-  assert.match(readRepoFile("editors/emacs/vize.el"), /\(list "vize" "lsp"\)/);
-  assert.match(readRepoFile("editors/helix/languages.toml"), /command = "vize-lsp"\nargs = \[\]/);
+  assert.match(readRepoFile("language_tools/editors/emacs/vize.el"), /\(list "vize-lsp"\)/);
+  assert.match(readRepoFile("language_tools/editors/emacs/vize.el"), /\(list "vize" "lsp"\)/);
+  assert.match(
+    readRepoFile("language_tools/editors/helix/languages.toml"),
+    /command = "vize-lsp"\nargs = \[\]/,
+  );
 });

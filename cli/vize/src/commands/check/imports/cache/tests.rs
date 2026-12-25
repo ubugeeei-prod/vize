@@ -1,7 +1,7 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use vize_canon::{PackageRouteResolver, PackageSourceOptions};
+use vize_typechecker::{PackageRouteResolver, PackageSourceOptions};
 
 use super::CachedPackageLookup;
 

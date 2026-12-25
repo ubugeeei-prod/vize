@@ -2,7 +2,7 @@
 
 use serde_json::Value;
 use std::path::Path;
-use vize_patina::Linter;
+use vize_linter::Linter;
 
 const RULE: &str = "vue/no-unused-components";
 const ROOT: &str = concat!(

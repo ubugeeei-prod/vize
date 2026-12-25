@@ -1,7 +1,7 @@
 //! Checked original element ranges and header binding names, shared by syntax rules.
 
-use vize_l0::Span;
-use vize_l1::markup::{AttributeView, ElementClose, ElementView};
+use vize_ir_l1::markup::{AttributeView, ElementClose, ElementView};
+use vize_shared_lib::Span;
 
 use super::{NativeLintRefusal, attribute};
 

@@ -1,9 +1,9 @@
 //! Original Descriptor-selected templates with genuine once-retained embeds.
 
-use vize_l0::{Allocator, Span, Vec};
-use vize_l1::embed::syntax::EmbedHole;
-use vize_l1::markup::AttributeOperandError;
-use vize_l1::markup::{InterpolationOperand, SelectedTemplateComponent};
+use vize_ir_l1::embed::syntax::EmbedHole;
+use vize_ir_l1::markup::AttributeOperandError;
+use vize_ir_l1::markup::{InterpolationOperand, SelectedTemplateComponent};
+use vize_shared_lib::{Allocator, Span, Vec};
 
 use super::template::Cursor;
 use super::{
@@ -212,9 +212,9 @@ impl<'p, 'a> NativeTemplateDocument<'p, 'a> {
 /// This API performs no parse, decode, AST normalization or product default switch.
 ///
 /// ```compile_fail
-/// use vize_glyph::native_doc::native_template_document;
-/// use vize_l0::Allocator;
-/// use vize_l1::{embed::syntax::RetainedExpression, markup::SelectedTemplateComponent};
+/// use vize_formatter::native_doc::native_template_document;
+/// use vize_shared_lib::Allocator;
+/// use vize_ir_l1::{embed::syntax::RetainedExpression, markup::SelectedTemplateComponent};
 /// fn raw_cannot_admit<'a>(selected: &SelectedTemplateComponent<'a>,
 ///     raw: &RetainedExpression<'a>, arena: &'a Allocator) {
 ///     let _ = native_template_document(selected, &[raw], arena);

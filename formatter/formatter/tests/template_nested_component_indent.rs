@@ -1,4 +1,4 @@
-use vize_glyph::{FormatOptions, format_template};
+use vize_formatter::{FormatOptions, format_template};
 
 /// Regression test for https://github.com/ubugeeei-prod/vize/issues/2244.
 ///

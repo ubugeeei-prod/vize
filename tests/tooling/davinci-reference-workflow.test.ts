@@ -50,18 +50,18 @@ function assertReferenceWorkflow(workflow: Workflow): void {
     ),
     [
       [".", "vp install --frozen-lockfile --prefer-offline"],
-      [".", "cargo test -p vize_l3 --test lattice_reference_fixture"],
-      [".", "cargo test -p vize_l2_to_l3 --test l3_reference_fixture"],
-      [".", "cargo test -p vize_atelier_vapor --test davinci_l3_compiled_trace"],
-      [".", "cargo test -p vize_atelier_vapor --test davinci_mounted_behavior"],
+      [".", "cargo test -p vize_ir_l3 --test lattice_reference_fixture"],
+      [".", "cargo test -p vize_ir_l2_to_l3 --test l3_reference_fixture"],
+      [".", "cargo test -p vize_compiler_vapor --test davinci_l3_compiled_trace"],
+      [".", "cargo test -p vize_compiler_vapor --test davinci_mounted_behavior"],
       [
         ".",
-        "cargo test -p vize_atelier_vapor --test davinci_vapor_upstream_parity --test davinci_keep_alive_parity --test davinci_suspense_parity --test davinci_structural_slots_parity --test davinci_transition_parity",
+        "cargo test -p vize_compiler_vapor --test davinci_vapor_upstream_parity --test davinci_keep_alive_parity --test davinci_suspense_parity --test davinci_structural_slots_parity --test davinci_transition_parity",
       ],
       ["tests", "vize-ci-apt-retry vp exec playwright install --with-deps chromium"],
       [
         ".",
-        "cargo test -p vize_atelier_vapor --test davinci_event_handlers -- --ignored --nocapture",
+        "cargo test -p vize_compiler_vapor --test davinci_event_handlers -- --ignored --nocapture",
       ],
     ],
   );
@@ -77,7 +77,7 @@ test("TS-28 reference and mounted backends run nightly and on dispatch", () => {
 
 test("TS-28 rejects commented, moved and disabled workflow commands", () => {
   const source = readRepoFile(...workflowPath);
-  const command = "cargo test -p vize_l2_to_l3 --test l3_reference_fixture";
+  const command = "cargo test -p vize_ir_l2_to_l3 --test l3_reference_fixture";
   const commented = source.replace(`run: ${command}`, `run: "true" # ${command}`);
   assert.throws(() => assertReferenceWorkflow(parseYaml(commented)), assert.AssertionError);
   const moved: Workflow = parseYaml(source);
@@ -96,7 +96,7 @@ test("TS-28 rejects commented, moved and disabled workflow commands", () => {
 test("TS-30 Chromium contract cannot silently skip its ignored Rust test", () => {
   const source = readRepoFile(...workflowPath);
   const command =
-    "cargo test -p vize_atelier_vapor --test davinci_event_handlers -- --ignored --nocapture";
+    "cargo test -p vize_compiler_vapor --test davinci_event_handlers -- --ignored --nocapture";
   const skipped = source.replace(command, command.replace(" -- --ignored --nocapture", ""));
   assert.throws(() => assertReferenceWorkflow(parseYaml(skipped)), assert.AssertionError);
 });
@@ -162,7 +162,7 @@ function assertLemma(source: string, name: string): void {
 test("P3-15 laws are Kani harnesses or Creusot proofs that CI verifies", () => {
   // The lattice laws are Creusot lemmas over the shipped evaluator
   // (2026-11-17-creusot-inventory.md), replayed by 07-proofs-creusot.yml.
-  const lattice = readRepoFile("davinci", "vize_l3", "src", "lattice", "creusot.rs");
+  const lattice = readRepoFile("next", "l3", "src", "lattice", "creusot.rs");
   for (const name of [
     "join_has_its_units_and_is_monotone",
     "the_effect_floor_is_the_join_of_the_rule_table",
@@ -173,7 +173,7 @@ test("P3-15 laws are Kani harnesses or Creusot proofs that CI verifies", () => {
     assertLemma(lattice, name);
   }
   assert.match(
-    readRepoFile("davinci", "vize_l3", "tests", "lattice.rs"),
+    readRepoFile("next", "l3", "tests", "lattice.rs"),
     /^fn the_verdict_never_changes_the_class_and_only_proven_facts_fire\(\)/mu,
   );
   const root = ["tests", "davinci_test_support", "src", "l3_reference"];
@@ -229,10 +229,10 @@ test("P3-15 laws are Kani harnesses or Creusot proofs that CI verifies", () => {
     /\bloop\b|\bwhile\b|\bunsafe\b/u,
     "the graph checker must stay total",
   );
-  const bridge = readRepoFile("davinci", "vize_l2_to_l3", "tests", "l3_reference_fixture.rs");
+  const bridge = readRepoFile("next", "l2_to_l3", "tests", "l3_reference_fixture.rs");
   assert.match(bridge, /^    mod schedule;$/mu);
   assert.match(bridge, /^    mod reference;$/mu);
-  const lattices = readRepoFile("davinci", "vize_l3", "tests", "lattice_reference_fixture.rs");
+  const lattices = readRepoFile("next", "l3", "tests", "lattice_reference_fixture.rs");
   assert.match(lattices, /tests\/fixtures\/l3-reference\/reactivity-lattice\.folio/u);
   assert.match(lattices, /ReactivityPage::of\(&facts\)\.print_to_string\(DumpMode::Full\)/u);
   assert.match(lattices, /lattice::negative_tests\(&text\)/u);

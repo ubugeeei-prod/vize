@@ -8,9 +8,9 @@ use crate::analysis::{static_facts::remarks, template_complexity as complexity};
 use crate::op::{DynamicName, Namespace, Op, Region};
 use crate::provenance::ProvenanceSink;
 use crate::walk::{PageWalk, assert_accounting};
-use vize_l0::ensure_sufficient_stack;
-use vize_l0::pass::RemarkSink;
-use vize_l0::{Span, id::NodeId};
+use vize_shared_lib::ensure_sufficient_stack;
+use vize_shared_lib::pass::RemarkSink;
+use vize_shared_lib::{Span, id::NodeId};
 mod owners;
 pub use owners::OwnerAnalysis;
 
@@ -244,7 +244,7 @@ mod tests {
         expr::{ExprRef, JsExpr},
         provenance::NoProvenance,
     };
-    use vize_l0::{Allocator, Span, pass::NoRemarks};
+    use vize_shared_lib::{Allocator, Span, pass::NoRemarks};
 
     #[test]
     fn jsx_and_and_child_value_keep_their_original_decisions_and_ids() {

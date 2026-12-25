@@ -3,8 +3,8 @@
 use super::{ScriptSuppression, SfcSuppression};
 use crate::context::CallbackSite;
 use crate::{LintContext, LintDiagnostic};
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
-use vize_l0::Allocator;
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_shared_lib::Allocator;
 
 fn diagnostic(start: u32) -> LintDiagnostic {
     LintDiagnostic::error("test/shared", "identical public payload", start, start + 1)

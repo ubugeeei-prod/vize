@@ -20,7 +20,7 @@ command from the repository root:
 
 ```sh
 vp install --filter @vizejs/native-host-fixture... --filter @vizejs/vite-plugin...
-vp run --filter './npm/native-host-fixture' qualify
+vp run --filter './ffi/native-host-fixture' qualify
 ```
 
 Qualification verifies the SDK, builds the actual checkout compiler with its
@@ -55,7 +55,7 @@ After building the checkout compiler and the compiler integration,
 start the loopback development server:
 
 ```sh
-node npm/native-host-fixture/scripts/development.ts --port 5173
+node ffi/native-host-fixture/scripts/development.ts --port 5173
 ```
 
 Use the printed origin as `VIZE_NATIVE_DEV_URL` in the native app's Debug launch

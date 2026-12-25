@@ -1,7 +1,7 @@
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
-use vize_l2::analysis::text_facts::TextPart;
+use vize_ir_l2::analysis::text_facts::TextPart;
 
 use super::{EmitCx, EmitError, Reason, emit_compound_parts};
 use crate::targets::dom::artifact::buf::Buf;

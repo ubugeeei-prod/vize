@@ -1,7 +1,7 @@
 use super::{DependencyEdge, DependencyGraph, FileId, FxHashSet};
 
 /// Find potential error sources in a component.
-pub(super) fn find_error_sources(analysis: &vize_croquis::Croquis) -> Vec<u32> {
+pub(super) fn find_error_sources(analysis: &vize_semantic::Croquis) -> Vec<u32> {
     let mut sources = Vec::new();
 
     // Look for common error patterns

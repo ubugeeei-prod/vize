@@ -23,8 +23,7 @@ pub(super) fn before_source_distribution(path: &str, body: &[u8]) -> Option<Vec<
         return None;
     }
     let predecessor = if path == "tools/package.json" {
-        support::source("tests/_fixtures/byte-custody")
-            .join(path)
+        support::source("tests/_fixtures/byte-custody").join(path)
     } else {
         support::source("tests/_fixtures/tooling/modular-lib-dependencies")
             .join(format!("{path}.before.txt"))

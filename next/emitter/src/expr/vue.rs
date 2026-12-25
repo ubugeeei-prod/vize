@@ -1,8 +1,8 @@
 //! Vue accessor policy beside the generic span writer.
 
 use alloc::vec::Vec;
-use vize_l0::{String, ToCompactString};
-use vize_l2::resolution::{BindingId, Occurrence, Usage};
+use vize_ir_l2::resolution::{BindingId, Occurrence, Usage};
+use vize_shared_lib::{String, ToCompactString};
 
 use crate::runtime::{Helper, Vocabulary};
 

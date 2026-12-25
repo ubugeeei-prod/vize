@@ -1,6 +1,6 @@
 use serde_json::{Value, json};
 use vize_atelier_core::{CodegenOptions, options::CustomElementMatcher};
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     PadOption, PropsDestructure, ScriptCompileOptions, SfcCompileExperimentalOptions,
     SfcCompileOptions, SfcParseOptions, SfcScriptOutputMode, StyleCompileOptions,
     TemplateCompileOptions,
@@ -95,7 +95,7 @@ pub fn snapshot(
     let custom_elements = CustomElementMatcher::default();
     if !custom_elements.is_empty()
         || compiler_options.is_some()
-        || *dialect != vize_l0::config::VueVersion::V3
+        || *dialect != vize_shared_lib::config::VueVersion::V3
     {
         return Err("original default matcher and Vue 3 context changed".into());
     }

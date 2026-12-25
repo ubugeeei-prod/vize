@@ -1,14 +1,15 @@
 use super::*;
 use davinci_harness::alloc::{self, CountingAllocator};
 use std::{hint::black_box, time::Instant};
-use vize_l1::embed::syntax::parse_program_for_format;
+use vize_ir_l1::embed::syntax::parse_program_for_format;
 
 #[global_allocator]
 static ALLOCATOR: CountingAllocator = CountingAllocator::mimalloc();
 
 fn independent<const SEMANTIC: usize, const PRINTING: usize>(text: &str) {
     let arena = Allocator::default();
-    let source = EmbedSource::authored(text, vize_l0::Span::new(0, text.len() as u32)).unwrap();
+    let source =
+        EmbedSource::authored(text, vize_shared_lib::Span::new(0, text.len() as u32)).unwrap();
     let options = ProgramOptions::module(Lang::Ts);
     for _ in 0..SEMANTIC {
         let syntax = parse_program_once(&arena, source, options);
@@ -23,7 +24,8 @@ fn independent<const SEMANTIC: usize, const PRINTING: usize>(text: &str) {
 
 fn shared<const SEMANTIC: usize, const PRINTING: usize>(text: &str) {
     let arena = Allocator::default();
-    let source = EmbedSource::authored(text, vize_l0::Span::new(0, text.len() as u32)).unwrap();
+    let source =
+        EmbedSource::authored(text, vize_shared_lib::Span::new(0, text.len() as u32)).unwrap();
     let semantic = parse_program_once(&arena, source, ProgramOptions::module(Lang::Ts));
     let snapshot = ProgramSnapshot::observe_printing(&arena, &semantic).unwrap();
     for _ in 0..SEMANTIC {
@@ -60,7 +62,8 @@ fn repeated_profile_requests() {
         measure_demand::<4, 2>(input, text);
     }
     let arena = Allocator::default();
-    let source = EmbedSource::authored(small, vize_l0::Span::new(0, small.len() as u32)).unwrap();
+    let source =
+        EmbedSource::authored(small, vize_shared_lib::Span::new(0, small.len() as u32)).unwrap();
     let semantic = parse_program_once(&arena, source, ProgramOptions::module(Lang::Js));
     let snapshot = ProgramSnapshot::observe_printing(&arena, &semantic).unwrap();
     let metrics = alloc::measure(|| {

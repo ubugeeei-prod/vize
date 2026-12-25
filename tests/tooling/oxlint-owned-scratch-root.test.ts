@@ -3,12 +3,12 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { userTemporaryRoot } from "../../npm/linter/oxlint/src/cli/owned-scratch.ts";
+import { userTemporaryRoot } from "../../linter/adapters/oxlint/src/cli/owned-scratch.ts";
 import {
   isEmptyOwnedScratchRoot,
   ownedScratchRootName,
-} from "../../npm/linter/oxlint/src/test-support/owned-scratch-root.ts";
-import { snapshot } from "../../npm/linter/oxlint/src/test-support/html-cli-oracles.mjs";
+} from "../../linter/adapters/oxlint/src/test-support/owned-scratch-root.ts";
+import { snapshot } from "../../linter/adapters/oxlint/src/test-support/html-cli-oracles.mjs";
 
 function workspace(t: { after(callback: () => void): void }) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "vize-owned-root-")));

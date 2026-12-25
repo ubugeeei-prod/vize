@@ -2,7 +2,7 @@ use super::json_error;
 use crate::error::FormatError;
 use std::iter::Peekable;
 use std::str::Chars;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// Scan a JSON number and copy it verbatim.
 ///

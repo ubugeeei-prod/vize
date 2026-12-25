@@ -1,7 +1,7 @@
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::String;
-use vize_l2::op::{Attribute, BindingOp, DynamicName};
+use vize_ir_l2::op::{Attribute, BindingOp, DynamicName};
+use vize_shared_lib::String;
 
 use super::super::EmitError;
 use super::super::hoist::push_empty_attr_pair;

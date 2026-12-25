@@ -1,8 +1,8 @@
 //! Private source origins and binding authority for authored module emission.
 
 use vize_atelier_core::BindingMetadata;
-use vize_croquis::Croquis;
-use vize_l0::String;
+use vize_semantic::Croquis;
+use vize_shared_lib::String;
 
 /// A backend map describes its render body; SSR puts an unmapped preamble in
 /// front of that body. Keep the exact producer offset instead of rewriting maps.

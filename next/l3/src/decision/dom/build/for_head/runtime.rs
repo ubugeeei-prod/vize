@@ -6,8 +6,8 @@ use crate::decision::dom::{
     vue::{VueReadKind, policy::FileReads},
 };
 use oxc_ast::ast::Expression;
-use vize_l0::id::NodeId;
-use vize_l2::{op::Op, walk::NodeRef};
+use vize_ir_l2::{op::Op, walk::NodeRef};
+use vize_shared_lib::id::NodeId;
 
 impl<'owner, 'arena, F: DomExpressionAnalysis, R: FileReads<'owner, 'arena>>
     DomBuilder<'_, 'owner, 'arena, F, R>

@@ -109,7 +109,7 @@ git --no-replace-objects cat-file -t FULL_H
 git --no-replace-objects cat-file commit FULL_H > raw-H.commit
 git --no-replace-objects hash-object -t commit raw-H.commit
 git --no-replace-objects cat-file blob FULL_H:.github/workflows/release.yml
-git --no-replace-objects ls-tree -r -z FULL_H -- editors/
+git --no-replace-objects ls-tree -r -z FULL_H -- language_tools/editors/
 ```
 
 Validate source blob types and hashes before interpreting their bytes. Keep
@@ -127,7 +127,7 @@ Where the existing C/H relation is checked, use raw parent headers. These
 source-only controls establish no public installation, signature verification,
 native execution, successful publication or resolution of the original ELOOP.
 
-The [unpublished v0.436.0 retirement](../davinci/decisions/2026-10-08-release-436-catalog-retirement.md)
+The [unpublished v0.436.0 retirement](../next/decisions/2026-10-08-release-436-catalog-retirement.md)
 remains `ABANDONED_UNPUBLISHED`: source #8249 is closed draft and unmerged, run
 37717489915 attempt 2 is terminal cancelled, and its publication dependents
 executed zero steps. Preserve its frozen C/H, body, pin, signed metadata and 41

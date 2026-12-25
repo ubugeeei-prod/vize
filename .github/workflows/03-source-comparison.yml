@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/03-source-comparison/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/03-source-comparison/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Benchmark - Source comparison
 
 on:
@@ -57,8 +57,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/03-source-comparison/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/03-source-comparison/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - name: Validate benchmark SHAs
@@ -176,7 +176,7 @@ jobs:
       - name: Generate benchmark input
         if: steps.base-integrity.outputs.skip != 'true' && steps.validate-base.outcome == 'success' && steps.build-base.outcome != 'failure'
         working-directory: head
-        run: node tools/benchmarks/scripts/generate.mjs "$VIZE_BENCH_FILE_COUNT"
+        run: node .x/benchmarks/scripts/generate.mjs "$VIZE_BENCH_FILE_COUNT"
 
       - name: Compare base and head
         if: steps.base-integrity.outputs.skip != 'true' && steps.validate-base.outcome == 'success' && steps.build-base.outcome != 'failure'
@@ -247,7 +247,7 @@ jobs:
         env:
           PR_LABELS_JSON: ${{ github.event_name == 'pull_request' && toJSON(github.event.pull_request.labels.*.name) || '[]' }}
         run: >-
-          node head/tools/benchmarks/scripts/enforce-pr-budget.ts --json benchmark-results.json --labels-json "$PR_LABELS_JSON"
+          node head/.x/benchmarks/scripts/enforce-pr-budget.ts --json benchmark-results.json --labels-json "$PR_LABELS_JSON"
 
   pr-benchmark-comment:
     name: pr-benchmark-comment
@@ -278,4 +278,4 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           BENCHMARK_COMMENT_KEY: ${{ github.event.pull_request.head.sha }}
-        run: node tools/benchmarks/scripts/comment-pr.mjs --body benchmark-summary.md --comment-key "$BENCHMARK_COMMENT_KEY"
+        run: node .x/benchmarks/scripts/comment-pr.mjs --body benchmark-summary.md --comment-key "$BENCHMARK_COMMENT_KEY"

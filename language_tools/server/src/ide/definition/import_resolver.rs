@@ -3,7 +3,7 @@
 use std::path::{Component, Path, PathBuf};
 
 use tower_lsp::lsp_types::Url;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 use super::module_specifier;
 use crate::document::DocumentStore;

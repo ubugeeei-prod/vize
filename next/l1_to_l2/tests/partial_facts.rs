@@ -4,11 +4,11 @@
 
 #![expect(clippy::expect_used, reason = "tests assert by panicking")]
 
-use vize_l0::diag::Diagnostic;
-use vize_l0::{Allocator, Span};
-use vize_l1::markup::parse;
-use vize_l1_to_l2::lower;
-use vize_l1_to_l2::partial::{HoleInfo, HoleKind, PartialAnalysis, ScopeRole, partial_facts};
+use vize_ir_l1::markup::parse;
+use vize_ir_l1_to_l2::lower;
+use vize_ir_l1_to_l2::partial::{HoleInfo, HoleKind, PartialAnalysis, ScopeRole, partial_facts};
+use vize_shared_lib::diag::Diagnostic;
+use vize_shared_lib::{Allocator, Span};
 
 fn analyze(source: &str) -> (PartialAnalysis, Vec<Diagnostic>) {
     let allocator = Allocator::new();

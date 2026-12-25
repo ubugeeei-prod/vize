@@ -4,7 +4,7 @@ use crate::{
     file::{BindingRef, L2Ir, ScopeId},
     resolution::Occurrence,
 };
-use vize_l0::{Span, id::NodeId};
+use vize_shared_lib::{Span, id::NodeId};
 
 /// A use in a resolved expression, its captured lexical scope and the original
 /// file-absolute spelling. The occurrence retains its decoded expression-relative range.

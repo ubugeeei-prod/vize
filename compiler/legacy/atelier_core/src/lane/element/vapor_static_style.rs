@@ -1,10 +1,10 @@
 //! Pure literal styles enter the existing static-template attribute path.
 
-use vize_l0::{Box, String};
-use vize_relief::{
+use vize_ast::{
     AttributeNode, DirectiveNode, ElementNode, ExpressionNode, PropNode, TextNode,
     literal_object_style,
 };
+use vize_shared_lib::{Box, String};
 
 use super::TransformContext;
 

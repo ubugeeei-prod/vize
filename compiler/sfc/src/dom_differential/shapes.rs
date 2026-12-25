@@ -99,7 +99,7 @@ pub fn compile(
             id: Some(filename.clone()),
             scoped: has_scoped,
             ssr: shape == Shape::Ssr,
-            compiler_options: Some(vize_atelier_dom::DomCompilerOptions::default()),
+            compiler_options: Some(vize_compiler_vdom::DomCompilerOptions::default()),
             ..Default::default()
         },
         style: StyleCompileOptions {

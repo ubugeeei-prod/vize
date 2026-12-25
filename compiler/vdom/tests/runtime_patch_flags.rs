@@ -2,9 +2,9 @@
 
 use vize_atelier_core::options::CodegenMode;
 #[cfg(feature = "legacy-differential")]
-use vize_atelier_dom::compile_template_legacy_with_options;
-use vize_atelier_dom::{DomCompilerOptions, compile_template_with_options};
-use vize_l0::{Allocator, cstr};
+use vize_compiler_vdom::compile_template_legacy_with_options;
+use vize_compiler_vdom::{DomCompilerOptions, compile_template_with_options};
+use vize_shared_lib::{Allocator, cstr};
 
 #[test]
 fn static_root_props_keep_text_patch_flags() {

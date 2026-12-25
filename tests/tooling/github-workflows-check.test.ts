@@ -37,7 +37,7 @@ test("SemVer checks run on exact-SHA release dispatches", () => {
     job,
     /BASELINE_REV:\s*\$\{\{\s*github\.event_name == 'pull_request' && github\.event\.pull_request\.base\.sha \|\| \(github\.event_name == 'push' && github\.event\.before \|\| ''\)\s*\}\}/,
   );
-  const script = readRepoFile("tools", "ci", "commands", "github", "check-semver.ts");
+  const script = readRepoFile(".x", "ci", "commands", "github", "check-semver.ts");
   assert.match(script, /\["rev-parse", "--verify", "-q", "HEAD\^2"\]/);
   assert.match(script, /\["rev-parse", "HEAD\^1"\]/);
 });
@@ -119,7 +119,7 @@ test("the required test-report job posts its result after the gate decides it", 
         TEST_REPORT_PR_NUMBER:
           "${{ github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.number || '' }}",
       },
-      run: "node tools/support/compat/github/comment-test-report.ts",
+      run: "node .x/support/compat/github/comment-test-report.ts",
     },
   ]);
 });
@@ -209,13 +209,13 @@ test("check workflow builds local native bindings before JS checks", () => {
   assert.doesNotMatch(checkJsJob, /cargo build/);
   assert.match(checkJsJob, /setup-js-check-runtime/);
   assert.doesNotMatch(checkJsJob, /build:packages/);
-  assert.match(buildJob, /vp run --filter '\.\/npm\/native' build:ci/);
-  assert.match(buildJob, /vp run --filter '\.\/npm\/ui' check/);
+  assert.match(buildJob, /vp run --filter '\.\/ffi\/node' build:ci/);
+  assert.match(buildJob, /vp run --filter '\.\/ui\/ui' check/);
   assert.ok(
     buildJob.indexOf("build:ci") < buildJob.indexOf("check:conformance"),
     "composable renderer conformance needs the locally built native binding",
   );
-  assert.match(buildJob, /vp run --filter '\.\/npm\/compose\/core' check:conformance/);
+  assert.match(buildJob, /vp run --filter '\.\/ui\/compose\/core' check:conformance/);
   assert.ok(
     buildJob.indexOf("uses: ./.github/actions/setup-rust-script") <
       buildJob.indexOf("run: vp run --workspace-root build:packages"),

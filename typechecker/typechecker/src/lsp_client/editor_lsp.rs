@@ -31,7 +31,7 @@ use std::{
         atomic::{AtomicBool, Ordering},
     },
 };
-use vize_l0::{FxHashMap, FxHashSet, String, cstr};
+use vize_shared_lib::{FxHashMap, FxHashSet, String, cstr};
 mod attached_snapshot;
 #[cfg(test)]
 mod batch_test_receipt;

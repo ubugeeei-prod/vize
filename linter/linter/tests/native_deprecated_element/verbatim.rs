@@ -1,9 +1,9 @@
 use super::support::{
     LOCALES, NeverLookup, complete, expected, parity, registered, selected, span, warning,
 };
-use vize_l0::{Allocator, cstr};
-use vize_l1::markup::TagAnalysisRefusal;
-use vize_patina::native::{NativeLintRefusal, NativeSyntaxLint};
+use vize_ir_l1::markup::TagAnalysisRefusal;
+use vize_linter::native::{NativeLintRefusal, NativeSyntaxLint};
+use vize_shared_lib::{Allocator, cstr};
 
 #[test]
 fn exact_and_inherited_pre_keep_deprecated_tag_findings_without_binding_inference() {

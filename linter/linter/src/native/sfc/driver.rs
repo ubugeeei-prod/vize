@@ -4,7 +4,7 @@ use super::{
     NativeSfcLintContext, NativeSfcLintOwner, NativeSfcLintRefusal as Refusal, NativeSfcSetupRule,
 };
 use crate::{LintResult, Linter, Severity};
-use vize_l0::{Allocator, String};
+use vize_shared_lib::{Allocator, String};
 
 impl Linter {
     /// Explicit native original-SFC entry. Every enabled unprovided instance

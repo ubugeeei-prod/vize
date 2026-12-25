@@ -9,7 +9,7 @@ use std::process::{Child, ChildStdin, Command, Stdio};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, channel};
 use std::time::Duration;
 use vize_carton::js_runtime::JsRuntime;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 const SCRIPT: &str = include_str!("worker.js");
 
@@ -35,7 +35,7 @@ impl Worker {
             .stdout(Stdio::piped())
             .stderr(Stdio::null())
             .spawn()
-            .map_err(|error| vize_l0::cstr!("Node.js could not start: {error}"))?;
+            .map_err(|error| vize_shared_lib::cstr!("Node.js could not start: {error}"))?;
         let (Some(stdin), Some(stdout)) = (child.stdin.take(), child.stdout.take()) else {
             let _ = child.kill();
             return Err("Node.js could not start".into());
@@ -65,7 +65,7 @@ impl Worker {
             object.insert("id".into(), Value::from(id));
         }
         let mut line = serde_json::to_vec(&request)
-            .map_err(|error| vize_l0::cstr!("cannot encode a Tailwind request: {error}"))?;
+            .map_err(|error| vize_shared_lib::cstr!("cannot encode a Tailwind request: {error}"))?;
         line.push(b'\n');
         self.stdin
             .write_all(&line)

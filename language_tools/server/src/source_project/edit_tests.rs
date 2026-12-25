@@ -1,9 +1,9 @@
 use tower_lsp::lsp_types::{
     DocumentChanges, OneOf, Position, Range, TextDocumentContentChangeEvent, Url,
 };
-use vize_l0::{Allocator, SourceRoot, Span};
-use vize_l1::edit::{EditError, EditSet, VersionedSource};
-use vize_l1::embed::{EmbedSource, prepare_attribute_value};
+use vize_ir_l1::edit::{EditError, EditSet, VersionedSource};
+use vize_ir_l1::embed::{EmbedSource, prepare_attribute_value};
+use vize_shared_lib::{Allocator, SourceRoot, Span};
 
 use crate::document::DocumentStore;
 
@@ -38,7 +38,7 @@ fn equal_copy_with_the_real_key_and_version_still_refuses_physical_source_mismat
     let snapshot = SourceSnapshotCache::default()
         .capture(&documents, &uri)
         .unwrap();
-    let copied = vize_l0::String::from(snapshot.source());
+    let copied = vize_shared_lib::String::from(snapshot.source());
     let foreign = VersionedSource::new(
         snapshot.key(),
         snapshot.version(),

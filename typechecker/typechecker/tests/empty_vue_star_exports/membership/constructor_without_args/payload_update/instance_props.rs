@@ -75,7 +75,9 @@ mod tests {
             );
             let previous = restore(current.clone(), file);
             let frozen = if path == "npm/cli/package.json" {
-                support::source("tests/_fixtures/tooling/instance-props-sharing/package-before.json.txt")
+                support::source(
+                    "tests/_fixtures/tooling/instance-props-sharing/package-before.json.txt",
+                )
             } else {
                 support::reviewed_source(path)
             };
@@ -93,8 +95,8 @@ mod tests {
         let record = record();
         let addition = record["preambleAddition"].as_str().unwrap();
         for current in [
-            vize_canon::virtual_ts::SHARED_PREAMBLE_DTS,
-            vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS,
+            vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS,
+            vize_typechecker::virtual_ts::SHARED_PREAMBLE_STRICT_DTS,
         ]
         .into_iter()
         .enumerate()

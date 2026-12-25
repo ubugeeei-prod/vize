@@ -2,25 +2,25 @@
 //!
 //! This crate turns OXC-parsed JSX/TSX into Vize's shared template IR and its
 //! Davinci L2 projection exactly once, so the VDOM
-//! ([`vize_atelier_dom`](https://docs.rs/vize_atelier_dom)) and Vapor
-//! (`vize_atelier_vapor`) backends, the type checker, the LSP, and Patina all
+//! ([`vize_compiler_vdom`](https://docs.rs/vize_compiler_vdom)) and Vapor
+//! (`vize_compiler_vapor`) backends, the type checker, the LSP, and Patina all
 //! consume the same lowered representation instead of forking JSX-only logic.
 //!
 //! The lowering layer is intentionally backend-neutral: it does **not** invoke
 //! VDOM or Vapor codegen. It only:
 //!
 //! 1. parses `.jsx`/`.tsx` with OXC ([`parse`]),
-//! 2. maps OXC byte spans to Vize [`SourceLocation`](vize_relief::SourceLocation)s
+//! 2. maps OXC byte spans to Vize [`SourceLocation`](vize_ast::SourceLocation)s
 //!    ([`span`]), and
 //! 3. lowers JSX elements, fragments, text, expressions, spreads, attributes,
-//!    directives, and component references into [`vize_relief`] structures
+//!    directives, and component references into [`vize_ast`] structures
 //!    ([`lower`]).
 //!
 //! # Example
 //!
 //! ```
-//! use vize_atelier_jsx::{lower_source, JsxLang};
-//! use vize_l0::Allocator;
+//! use vize_compiler_jsx::{lower_source, JsxLang};
+//! use vize_shared_lib::Allocator;
 //!
 //! let allocator = Allocator::new();
 //! let out = lower_source(
@@ -60,10 +60,10 @@ pub use tooling_recovery::lower_source_for_typecheck;
 
 pub use analyze::analyze_program as analyze_jsx_program;
 
-use vize_croquis::Croquis;
-use vize_croquis::croquis::BindingMetadata;
-use vize_l0::{Allocator, String};
-use vize_relief::RootNode;
+use vize_ast::RootNode;
+use vize_semantic::Croquis;
+use vize_semantic::croquis::BindingMetadata;
+use vize_shared_lib::{Allocator, String};
 
 pub use compat::JsxCompatMode;
 pub use compile::{
@@ -125,7 +125,7 @@ pub struct LoweredRoot<'a> {
     ///
     /// The style extractor consumes these (they are not CSS text), but they
     /// reference script values that must type-check against the component scope.
-    /// The type checker ([`vize_canon`](https://docs.rs/vize_canon)) re-emits
+    /// The type checker ([`vize_typechecker`](https://docs.rs/vize_typechecker)) re-emits
     /// each as plain TypeScript, source-mapped back to its `.jsx`/`.tsx` range,
     /// so a wrong type inside a style interpolation is reported at the
     /// interpolation. Empty when no `<style scoped>` interpolations were present.

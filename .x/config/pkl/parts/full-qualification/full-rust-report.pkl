@@ -17,7 +17,7 @@ steps = new Listing {
   new Dynamic {
     name = "Require workspace and native differential jobs"
     env { NEEDS_JSON = "${{ toJSON(needs) }}" }
-    run = "node tools/support/compat/github/require-needs-success.ts"
+    run = "node .x/support/compat/github/require-needs-success.ts"
   }
   new Dynamic {
     uses = "actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c"  // v8.0.1
@@ -32,7 +32,7 @@ steps = new Listing {
     name = "Require the requested same-source test and ci inventories"
     `if` = "${{ github.event_name == 'workflow_dispatch' && inputs.compare-rust-test-profile }}"
     env { PRODUCER_ATTEMPT = "${{ needs.full-rust-workspace.outputs.producer-attempt }}" }
-    run = #"node tools/support/compat/github/rust-workspace-inventory.ts compare .artifacts/rust-full-workspace/workspace-inventory-test.json .artifacts/rust-full-workspace/workspace-inventory-ci.json "$PRODUCER_ATTEMPT""#
+    run = #"node .x/support/compat/github/rust-workspace-inventory.ts compare .artifacts/rust-full-workspace/workspace-inventory-test.json .artifacts/rust-full-workspace/workspace-inventory-ci.json "$PRODUCER_ATTEMPT""#
   }
   new Dynamic {
     name = "Verify complete same-head workspace execution"
@@ -41,7 +41,7 @@ steps = new Listing {
       NEEDS_JSON = "${{ toJSON(needs) }}"
       PRODUCER_ATTEMPT = "${{ needs.full-rust-workspace.outputs.producer-attempt }}"
     }
-    run = #"node tools/support/compat/github/rust-workspace-inventory.ts verify "$SOURCE_SHA" .artifacts/rust-full-workspace "$PRODUCER_ATTEMPT""#
+    run = #"node .x/support/compat/github/rust-workspace-inventory.ts verify "$SOURCE_SHA" .artifacts/rust-full-workspace "$PRODUCER_ATTEMPT""#
   }
   new Dynamic {
     name = "Require real workspace typechecker and TS40 observations"

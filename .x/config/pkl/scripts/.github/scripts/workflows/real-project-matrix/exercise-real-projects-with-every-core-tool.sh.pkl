@@ -4,7 +4,7 @@ interpreter = "bash"
 
 commands {
   #"""
-  node tools/support/compat/fixtures/tool-matrix-report.ts \
+  node .x/support/compat/fixtures/tool-matrix-report.ts \
     --shard-index "$FIXTURE_SHARD_INDEX" \
     --shard-count "$FIXTURE_SHARD_COUNT" \
     --vize-bin target/ci/vize \

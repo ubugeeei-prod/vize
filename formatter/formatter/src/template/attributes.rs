@@ -3,13 +3,13 @@ use crate::{
     options::{AttributeSortOrder, FormatOptions},
 };
 use unicode_width::UnicodeWidthStr;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 #[cfg(test)]
 use super::directives::directive_head;
 use super::directives::{should_format_expression, static_directive_argument};
-use vize_l1::framework::vue::version::v3::DirectiveKind;
-use vize_l1::markup::{DirectiveName, DirectivePrefix};
+use vize_ir_l1::framework::vue::version::v3::DirectiveKind;
+use vize_ir_l1::markup::{DirectiveName, DirectivePrefix};
 mod render;
 #[cfg(test)]
 use render::write_rendered_attribute;

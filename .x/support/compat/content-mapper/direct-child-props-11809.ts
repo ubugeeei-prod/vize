@@ -30,7 +30,7 @@ const fixture = path.join(
   repository,
   "tests/_fixtures/differential/typechecker/direct-child-props-11809",
 );
-const nativeDirectory = path.join(repository, "npm/native");
+const nativeDirectory = path.join(repository, "ffi/node");
 const observer = fileURLToPath(new URL("./direct-child-props-runtime-11809.ts", import.meta.url));
 const overrides = [
   "NODE_PATH",
@@ -67,7 +67,7 @@ function stagePackages(directory: string, image: string) {
   });
   for (const [name, source] of [
     ["native", nativeDirectory],
-    ["cli", path.join(repository, "npm/cli")],
+    ["cli", path.join(repository, "cli/npm/vize")],
   ] as const) {
     const destination = path.join(directory, name);
     fs.mkdirSync(destination);

@@ -6,10 +6,8 @@ import { join, sep } from "node:path";
 import { test } from "node:test";
 import { toolingProgram } from "./support/program-path.ts";
 
-const runtime = new URL(
-  "../../crates/vize_carton/src/config/loader/module-runtime.mjs",
-  import.meta.url,
-).href;
+const runtime = new URL("../../shared/carton/src/config/loader/module-runtime.mjs", import.meta.url)
+  .href;
 
 for (const engine of ["vite", "vite-plus"]) {
   void test(`#14646 nearest ${engine} remains authoritative when NODE_PATH also names its node_modules`, () => {

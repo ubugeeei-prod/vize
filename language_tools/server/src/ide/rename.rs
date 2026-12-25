@@ -37,7 +37,7 @@ use std::sync::Arc;
 use tower_lsp::lsp_types::{PrepareRenameResponse, WorkspaceEdit};
 
 #[cfg(feature = "native")]
-use vize_canon::CorsaBridge;
+use vize_typechecker::CorsaBridge;
 
 use super::IdeContext;
 #[cfg(feature = "native")]
@@ -377,5 +377,5 @@ pub enum ComponentEventEditRefusal {
     Closed,
     Superseded,
     ForeignFile,
-    Listener(vize_l2::query::ComponentListenerIssue),
+    Listener(vize_ir_l2::query::ComponentListenerIssue),
 }

@@ -13,7 +13,7 @@ const fixture = loaded.cases.find(({ id }) => id === "lsp/regression/editor-impo
 assert.ok(fixture);
 const independentReference = readFileSync(
   new URL(
-    "../../crates/vize_glyph/tests/fixtures/sort-imports/UserCard.sorted.vue",
+    "../../formatter/formatter/tests/fixtures/sort-imports/UserCard.sorted.vue",
     import.meta.url,
   ),
   "utf8",

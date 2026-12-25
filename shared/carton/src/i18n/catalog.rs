@@ -2,7 +2,7 @@
 
 use std::borrow::Cow;
 
-use vize_l0::diag::MessageLookup;
+use vize_shared_lib::diag::MessageLookup;
 
 use super::{Locale, Translator};
 

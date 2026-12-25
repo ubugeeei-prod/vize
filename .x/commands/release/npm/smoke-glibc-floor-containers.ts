@@ -1,7 +1,7 @@
 /**
  * Runs the Linux GNU release artifacts inside older glibc distributions.
  *
- * Usage: node tools/commands/release/npm/smoke-glibc-floor-containers.ts
+ * Usage: node .x/commands/release/npm/smoke-glibc-floor-containers.ts
  *   --platform <linux-x64-gnu|linux-arm64-gnu> --mode <packages|binding|cli>
  *   [--cli <vize-binary>] [--node-dir <node-install-dir>] <image>...
  *
@@ -66,7 +66,7 @@ export function parseContainerSmokeArguments(
 export function containerCommand(options: ContainerSmokeOptions): string[] {
   return [
     "bash",
-    "/work/tools/support/compat/npm/glibc-floor-container.sh",
+    "/work/.x/support/compat/npm/glibc-floor-container.sh",
     options.mode,
     options.platform,
     ...(options.mode === "cli" && options.cli ? [options.cli] : []),

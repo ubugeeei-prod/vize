@@ -12,7 +12,7 @@ use std::{
     path::{Path, PathBuf},
     process::Command,
 };
-use vize_canon::{BatchTypeChecker, BatchTypeCheckerOptions, BatchTypeCheckerTrait};
+use vize_typechecker::{BatchTypeChecker, BatchTypeCheckerOptions, BatchTypeCheckerTrait};
 
 mod element_plus;
 mod handoff_notice;
@@ -82,7 +82,7 @@ fn install(root: &Path, broken: bool) {
         .unwrap();
     fs::create_dir_all(root.join("node_modules")).unwrap();
     std::os::unix::fs::symlink(
-        repo.join("npm/builder/vite/node_modules/vue")
+        repo.join("builders/vite/node_modules/vue")
             .canonicalize()
             .unwrap(),
         root.join("node_modules/vue"),
@@ -93,7 +93,7 @@ fn install(root: &Path, broken: bool) {
 fn check(
     root: &Path,
     native: &Path,
-) -> Result<vize_canon::BatchTypeCheckResult, vize_canon::CorsaError> {
+) -> Result<vize_typechecker::BatchTypeCheckResult, vize_typechecker::CorsaError> {
     let mut checker = BatchTypeChecker::with_options_and_corsa_path(
         root,
         BatchTypeCheckerOptions::default(),
@@ -107,7 +107,7 @@ fn check(
     if let Some(destination) = std::env::var_os("VIZE_NATIVE_SYNTAX_CAPTURE_DIR") {
         static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
         let sequence = NEXT.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-        let virtual_root = vize_canon::project_virtual_root(root);
+        let virtual_root = vize_typechecker::project_virtual_root(root);
         let packet = serde_json::json!({
             "native": native,
             "authoredConfig": fs::read_to_string(root.join("tsconfig.json")).unwrap(),
@@ -131,7 +131,7 @@ fn check(
 
 fn rows(
     root: &Path,
-    result: &vize_canon::BatchTypeCheckResult,
+    result: &vize_typechecker::BatchTypeCheckResult,
 ) -> Vec<(String, u32, u32, Option<u32>, u8, String)> {
     let root = root.canonicalize().unwrap();
     let mut rows: Vec<_> = result
@@ -241,7 +241,7 @@ fn unavailable_native_semantic_transport_cannot_report_empty_clean() {
     let wrapper = without_transport(project.path(), &native);
     let error = check(project.path(), &wrapper)
         .expect_err("incomplete native semantics must fail explicitly");
-    let virtual_root = vize_canon::project_virtual_root(project.path());
+    let virtual_root = vize_typechecker::project_virtual_root(project.path());
     let direct = Command::new(&native)
         .args(["--checkers", "1", "--pretty", "false", "--project"])
         .arg(virtual_root.join("tsconfig.json"))
@@ -288,7 +288,7 @@ fn unavailable_native_semantic_transport_cannot_report_empty_clean() {
         direct.status.code().unwrap(),
         stdout.trim()
     );
-    let vize_canon::CorsaError::CorsaExecution { exit_code, message } = error else {
+    let vize_typechecker::CorsaError::CorsaExecution { exit_code, message } = error else {
         panic!("native completion must return an execution failure: {error:#?}");
     };
     assert_eq!(exit_code, 1);

@@ -4,9 +4,9 @@ use oxc_ast::ast::{
     ArrayExpressionElement, Expression, ObjectPropertyKind, PropertyKey, PropertyKind,
 };
 use oxc_span::GetSpan;
-use vize_glyph::native_doc::{LineEnding, PrintOptions, native_template_document, print};
-use vize_l0::Allocator;
-use vize_l1::embed::syntax::RetainedExpression;
+use vize_formatter::native_doc::{LineEnding, PrintOptions, native_template_document, print};
+use vize_ir_l1::embed::syntax::RetainedExpression;
+use vize_shared_lib::Allocator;
 
 use super::{bigint::BigIntFingerprint, format, operands, selected};
 
@@ -291,7 +291,8 @@ fn actual_selected_js_ts_reparse_keeps_nodes_literals_operators_parentheses_and_
 
 pub(super) fn assert_preserved(content: &str) {
     for script in ["", "<script setup lang=ts>let a=1</script>"] {
-        let source = vize_l0::cstr!("<template><p>{{{{{content}}}}}</p></template>{script}");
+        let source =
+            vize_shared_lib::cstr!("<template><p>{{{{{content}}}}}</p></template>{script}");
         let arena = Allocator::default();
         let original = selected(&arena, &source);
         let original_operands = operands(&original);
@@ -319,7 +320,7 @@ pub(super) fn assert_preserved(content: &str) {
                     ..PrintOptions::default()
                 };
                 let output = format(&source, options);
-                let replay_source = vize_l0::cstr!("<template>{output}</template>{script}");
+                let replay_source = vize_shared_lib::cstr!("<template>{output}</template>{script}");
                 let replay_arena = Allocator::default();
                 let replay = selected(&replay_arena, &replay_source);
                 let replay_operands = operands(&replay);

@@ -9,7 +9,7 @@ use std::path::PathBuf;
 use std::process::Command;
 
 use serde_json::{Value, json};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 use super::support::{install_mapper_manifest, install_vue_package, workspace_root};
 use super::{TSGO_ENV, VUE_ENV};

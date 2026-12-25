@@ -5,7 +5,7 @@ import {
   pinnedCountLines,
   pinnedCounts,
   pinnedEnv,
-} from "../../tools/benchmarks/scripts/typecheck-corpus-pair-pinned.ts";
+} from "../../.x/benchmarks/scripts/typecheck-corpus-pair-pinned.ts";
 
 const stats = (symbols: number, types: number, instantiations: number): [string, string][] => [
   ["Symbols", symbols.toLocaleString("en-US")],

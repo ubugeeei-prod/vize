@@ -13,8 +13,8 @@
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /package.json
-            /tools/support/compat/github/require-rust-tier.ts
-            /tools/support/compat/github/require-needs-success.ts
+            /.x/support/compat/github/require-rust-tier.ts
+            /.x/support/compat/github/require-needs-success.ts
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version-file: package.json
@@ -25,4 +25,4 @@
           FEATURE_TESTS: ${{ fromJSON(inputs.rust-plan).featureTests }}
           NEEDS_JSON: ${{ toJSON(needs) }}
           GH_TOKEN: ${{ github.token }}
-        run: node tools/support/compat/github/require-rust-tier.ts --products
+        run: node .x/support/compat/github/require-rust-tier.ts --products

@@ -2,7 +2,7 @@
 //! referenced by template expressions.
 
 use std::collections::BTreeSet;
-use vize_croquis::analyzer::extract_identifiers_oxc;
+use vize_semantic::analyzer::extract_identifiers_oxc;
 
 use super::super::script_code::extract_simple_bindings_demand;
 use super::TemplateExpression;
@@ -20,7 +20,7 @@ pub(super) fn template_used_script_bindings_demand(
     capture: bool,
 ) -> (
     Vec<String>,
-    Option<vize_croquis::binding_occurrences::BindingOccurrences>,
+    Option<vize_semantic::binding_occurrences::BindingOccurrences>,
 ) {
     let (bindings, packet) = extract_simple_bindings_demand(script_content, true, capture);
     let script_bindings = bindings.into_iter().collect::<BTreeSet<_>>();

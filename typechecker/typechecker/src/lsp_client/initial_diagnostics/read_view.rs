@@ -14,7 +14,7 @@ use corsa::{
     runtime::block_on,
 };
 use std::{path::PathBuf, sync::Arc};
-use vize_l0::{FxHashMap, String, cstr};
+use vize_shared_lib::{FxHashMap, String, cstr};
 
 type Storage = super::super::session_storage::SessionStorage;
 

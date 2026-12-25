@@ -12,7 +12,7 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_canon::{
+use vize_typechecker::{
     BatchTypeChecker, BatchTypeCheckerOptions, BatchTypeCheckerTrait, virtual_ts::VirtualTsOptions,
 };
 

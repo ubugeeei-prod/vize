@@ -13,8 +13,8 @@ use std::{
     path::Path,
     process::{Command, Stdio},
 };
-use vize_atelier_vapor::{VaporCompilerOptions, compile_vapor};
 use vize_carton::Allocator;
+use vize_compiler_vapor::{VaporCompilerOptions, compile_vapor};
 
 #[test]
 fn every_else_if_branch_hydrates_and_updates_like_the_official_compiler() {

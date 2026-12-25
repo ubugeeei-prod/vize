@@ -1,8 +1,8 @@
 use super::Croquis;
 use crate::scope::{ScopeData, ScopeKind};
 use crate::script_parser::ModuleReadFacts;
+use vize_ast::BindingType;
 use vize_carton::{CompactString, FxHashSet};
-use vize_relief::BindingType;
 
 impl Croquis {
     /// Merge a regular `<script>` croquis into a `<script setup>` croquis.

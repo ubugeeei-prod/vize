@@ -1,4 +1,4 @@
-import { runStarListingOriginalTest } from "../../tools/support/compat/github/empty-vue-star-listing-source.mjs";
+import { runStarListingOriginalTest } from "../../.x/support/compat/github/empty-vue-star-listing-source.mjs";
 
 // Complete actual union precedes all unchanged incoming415 source refusal laws.
 await runStarListingOriginalTest(

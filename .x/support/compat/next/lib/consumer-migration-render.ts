@@ -18,7 +18,7 @@ import type {
 import { rustPackages } from "../../../repository-layout.ts";
 import { repoRoot } from "./paths.ts";
 
-export const SHARD_DIR_REL = "docs/davinci/plan/consumer-migration-surfaces";
+export const SHARD_DIR_REL = "docs/next/plan/consumer-migration-surfaces";
 
 export interface RenderOptions {
   regenCommand: string;
@@ -175,9 +175,9 @@ export function renderConsumerMigrationSurfaces(
 
   return `<!-- GENERATED FILE - do not edit by hand.
      Regenerate: ${options.regenCommand}
-     Verify:     node tools/support/compat/davinci/consumer-migration-surfaces.ts --check
+     Verify:     node .x/support/compat/next/consumer-migration-surfaces.ts --check
      Totals:     ${options.summaryCommand}
-     Generator:  tools/support/compat/davinci/consumer-migration-surfaces.ts -->
+     Generator:  .x/support/compat/next/consumer-migration-surfaces.ts -->
 
 # Consumer migration surfaces
 
@@ -236,7 +236,7 @@ ${renderSlices()}
 
 \`\`\`sh
 ${options.regenCommand}
-node tools/support/compat/davinci/consumer-migration-surfaces.ts --check
+node .x/support/compat/next/consumer-migration-surfaces.ts --check
 ${options.summaryCommand}
 \`\`\`
 `;

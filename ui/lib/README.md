@@ -26,7 +26,7 @@ Vite は第一級の接続先とし、実行環境には Bun、配信先には V
 | [validation](./validation/README.md) | Standard Schema、入出力型、パス、非同期の検証状態                        |
 
 ```sh
-node tools/commands/lib/build.ts --all
+node .x/commands/lib/build.ts --all
 ```
 
 `--with-examples` は使用例の SFC と Art、Musea の `play` を一緒に取得します。
@@ -34,7 +34,7 @@ node tools/commands/lib/build.ts --all
 以下の `calendar`、`focus`、`storage` はまだ設計例です。
 
 ```text
-npm/lib/
+ui/lib/
   button/       # ボタン
   dialog/       # ダイアログとその部品
   calendar/     # カレンダー
@@ -51,7 +51,7 @@ npm/lib/
 部品や関数ごとに参照・取得できる入口を用意し、内部で全機能の入口を経由しません。
 共有処理も用途を示すパッケージにし、依存の循環を作らないようにします。
 
-`npm/lib/` 自体は全機能を配布するパッケージにはしません。
+`ui/lib/` 自体は全機能を配布するパッケージにはしません。
 取得するアーカイブ、追加するソース、本番ビルドのサイズをそれぞれ検証します。
 
 - [設計](../../docs/project/lib/README.md)
@@ -62,9 +62,9 @@ npm/lib/
 - [独立性と対応環境](../../docs/project/lib/portability.md)
 - [API、型推論、JSDoc](../../docs/project/lib/api.md)
 
-実装と使用例は `vize lint --preset opinionated --max-warnings 0 npm/lib` を基準にします。
+実装と使用例は `vize lint --preset opinionated --max-warnings 0 ui/lib` を基準にします。
 props の既定値は分割代入に記述し、`withDefaults` は使いません。
-SFC の整形は `vize fmt --no-config --check 'npm/lib/**/*.vue'` で確認します。
+SFC の整形は `vize fmt --no-config --check 'ui/lib/**/*.vue'` で確認します。
 既定のネイティブ整形と opinionated lint を、どちらも CI で検証します。
 
 - [バンドルサイズ](../../docs/project/lib/bundle-size.md)

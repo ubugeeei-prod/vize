@@ -1,9 +1,9 @@
 use alloc::vec::Vec;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 use oxc_ast::ast::{Expression, ForStatementLeft, Statement};
 use oxc_span::GetSpan;
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 use super::{
     Attribute, AttributeValue, Child, CommentKind, Node, Region, RegionSite, TagName, TsrxModule,

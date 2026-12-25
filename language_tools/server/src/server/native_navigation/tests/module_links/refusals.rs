@@ -93,7 +93,7 @@ fn module_link_rpc_decoded_candidate_policy_refuses_without_alias_or_suffix_gues
         (12, "https://example.test/child.ts"),
         (13, "/absolute/child.ts"),
     ] {
-        let source = vize_l0::cstr!("import './child.ts'; import '{request}';");
+        let source = vize_shared_lib::cstr!("import './child.ts'; import '{request}';");
         open_at(&mut service, &uri, &source, "javascript");
         assert_eq!(
             send(&mut service, links(id, &uri)),
@@ -131,7 +131,7 @@ fn module_link_rpc_nonregular_missing_and_symlink_targets_have_entire_failure_fr
         open_at(
             &mut service,
             &uri,
-            &vize_l0::cstr!("import './child.ts'; import '{request}';"),
+            &vize_shared_lib::cstr!("import './child.ts'; import '{request}';"),
             "javascript",
         );
         assert_eq!(

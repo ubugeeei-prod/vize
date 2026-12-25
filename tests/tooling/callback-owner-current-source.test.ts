@@ -1,17 +1,17 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { beforeListenerLibTypeQualification } from "../../tools/support/compat/content-mapper/lib-type-qualification-listeners-transition.ts";
-import { assertPreservedCallbackPacket } from "../../tools/support/compat/content-mapper/callback-owner-packet-parity.ts";
-import { guardedInferenceEdits } from "../../tools/support/compat/content-mapper/callback-owner-current-source.ts";
-import { beforeCanonLeftovers } from "../../tools/support/compat/content-mapper/strict-extra-keys-transition.ts";
+import { beforeListenerLibTypeQualification } from "../../.x/support/compat/content-mapper/lib-type-qualification-listeners-transition.ts";
+import { assertPreservedCallbackPacket } from "../../.x/support/compat/content-mapper/callback-owner-packet-parity.ts";
+import { guardedInferenceEdits } from "../../.x/support/compat/content-mapper/callback-owner-current-source.ts";
+import { beforeCanonLeftovers } from "../../.x/support/compat/content-mapper/strict-extra-keys-transition.ts";
 import { beforeEmitMemberInfer } from "./support/emit-member-infer-source.ts";
 import { beforeGenericEventSpecialization } from "./support/generic-event-specialization-source.ts";
 import {
   beforeStaticListenerSource,
   staticListenerSource,
 } from "./support/static-listener-prop-source.ts";
-import { recordedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 const read = (path: string) =>
   beforeListenerLibTypeQualification(path, fs.readFileSync(recordedSource(path), "utf8"));
 const emitPath = "crates/vize_canon/src/virtual_ts/helpers/declarations/emit-inference.d.ts.txt";

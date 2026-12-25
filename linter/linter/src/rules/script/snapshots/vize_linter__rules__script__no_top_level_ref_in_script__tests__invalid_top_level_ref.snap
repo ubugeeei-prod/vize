@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/script/no_top_level_ref_in_script.rs
+source: linter/linter/src/rules/script/no_top_level_ref_in_script.rs
 expression: result.diagnostics
 ---
 [

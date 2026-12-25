@@ -3,12 +3,12 @@ import { test } from "node:test";
 import {
   relocatePacket,
   type Assets,
-} from "../../../tools/support/compat/content-mapper/constructor-projection-parity.ts";
+} from "../../../.x/support/compat/content-mapper/constructor-projection-parity.ts";
 import {
   certifyFallthroughSourceFields,
   currentAttrValueKeySet,
   previousAttrValueKeySet,
-} from "../../../tools/support/compat/content-mapper/shared-usage-gates-transition.ts";
+} from "../../../.x/support/compat/content-mapper/shared-usage-gates-transition.ts";
 
 /** #12793: the raw fallthrough source fields and the key-set `$AttrValue` replacement. */
 export function registerSharedUsageGateChecks(assets: Assets): void {

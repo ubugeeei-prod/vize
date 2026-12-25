@@ -2,7 +2,7 @@
 
 use super::{NativeNavigationProject, NavigationRefusal, Profile};
 use tower_lsp::lsp_types::{Position, Range, Url};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// An owned response, not a transferable syntax or File admission capability.
 #[derive(Debug, Clone, PartialEq, Eq)]

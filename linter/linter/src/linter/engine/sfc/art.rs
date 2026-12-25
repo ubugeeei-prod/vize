@@ -1,9 +1,9 @@
 //! Template rules for Musea `<variant>` markup inside `<art>`.
 
 use crate::markup::LintInput;
-use vize_atelier_sfc::SfcDescriptor;
-use vize_croquis::Croquis;
-use vize_l0::{Allocator, SourceRoot};
+use vize_compiler_sfc::SfcDescriptor;
+use vize_semantic::Croquis;
+use vize_shared_lib::{Allocator, SourceRoot};
 
 use super::super::{TemplateAnalysis, TemplateRuleEnv, offset_result};
 use super::empty_lint_result;
@@ -125,7 +125,7 @@ impl Linter {
                         art_script_analysis: summary.as_deref().filter(|_| !fatal),
                         petite_document: None,
                         defer_exact_suppressions: false,
-                        dialect: vize_l0::dialect::VueDialect::Vue,
+                        dialect: vize_shared_lib::dialect::VueDialect::Vue,
                         document_kind: crate::context::TemplateDocumentKind::VueTemplate,
                         facade_rules: super::facade::RULES,
                     },

@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/actions/test-bun-host.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/actions/test-bun-host.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Test the oldest and newest pinned Bun hosts
 description: Run the unchanged unplugin suite on setup-bun's physical executables as well as the existing ambient package gate.
 runs:
@@ -17,7 +17,7 @@ runs:
       env:
         VIZE_BUN_HOST_VERSION: 1.3.14
         VIZE_BUN_HOST_EXECUTABLE: ${{ steps.bun-1-3-14.outputs.bun-path }}
-      run: node tools/ci/commands/test-bun-host.ts
+      run: node .x/ci/commands/test-bun-host.ts
     - name: Retain exact Bun 1.3.14 host, addon and complete compatibility results
       if: ${{ always() }}
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
@@ -38,7 +38,7 @@ runs:
       env:
         VIZE_BUN_HOST_VERSION: 1.5.0
         VIZE_BUN_HOST_EXECUTABLE: ${{ steps.bun-1-5-0.outputs.bun-path }}
-      run: node tools/ci/commands/test-bun-host.ts
+      run: node .x/ci/commands/test-bun-host.ts
     - name: Retain exact Bun 1.5.0 host, addon and complete compatibility results
       if: ${{ always() }}
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a

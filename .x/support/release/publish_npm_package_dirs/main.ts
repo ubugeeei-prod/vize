@@ -17,7 +17,7 @@ import { npmPublicationPlan, prerequisitePublishFlags } from "./dependencies.ts"
 import { publishReadyPackages } from "./scheduler.ts";
 
 const USAGE =
-  "Usage: node tools/support/release/publish_npm_package_dirs/main.ts <dir>... [--concurrency 1..16] [publish_npm_package flags]\n       node tools/support/release/publish_npm_package_dirs/main.ts --names <dir>...\n";
+  "Usage: node .x/support/release/publish_npm_package_dirs/main.ts <dir>... [--concurrency 1..16] [publish_npm_package flags]\n       node .x/support/release/publish_npm_package_dirs/main.ts --names <dir>...\n";
 
 /** Space-separated package names, for the post-publish verification. */
 function printNames(dirs: readonly string[]): number {

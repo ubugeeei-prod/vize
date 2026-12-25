@@ -3,10 +3,10 @@
 use crate::support;
 
 use support::{assert_sound, assert_transformed_sound, with_lowered};
-use vize_l0::{Span, String};
-use vize_l2::dump::{Element, Op, Text};
-use vize_l2::op::Namespace;
-use vize_l2::provenance::ProvenanceRecord;
+use vize_ir_l2::dump::{Element, Op, Text};
+use vize_ir_l2::op::Namespace;
+use vize_ir_l2::provenance::ProvenanceRecord;
+use vize_shared_lib::{Span, String};
 
 #[test]
 fn v_pre_drops_only_the_authored_planned_gaps() {

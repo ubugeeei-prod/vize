@@ -1,6 +1,6 @@
 //! Supported-subtree node views derived from the original private Document callbacks.
 
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use super::{DocumentHtmlElement, DocumentHtmlRefusal as Refusal, DocumentHtmlStructure, Element};
 use crate::markup::htmlish::document::{
@@ -22,7 +22,7 @@ pub enum DocumentHtmlNode<'s, 'o, 'a> {
 /// Scalar readback is linear in the original callback/literal content visited.
 ///
 /// ```compile_fail
-/// use vize_l1::markup::htmlish::document::DocumentHtmlChildNodes;
+/// use vize_ir_l1::markup::htmlish::document::DocumentHtmlChildNodes;
 /// fn forge<'s, 'o, 'a>(original: DocumentHtmlChildNodes<'s, 'o, 'a>) -> DocumentHtmlChildNodes<'s, 'o, 'a> {
 ///     DocumentHtmlChildNodes { ..original }
 /// }
@@ -171,14 +171,14 @@ impl<'s, 'o, 'a> Iterator for DocumentHtmlChildNodes<'s, 'o, 'a> {
 /// and literal NULL is ignored; original reference scalars bypass preprocessing.
 ///
 /// ```compile_fail
-/// use vize_l1::markup::htmlish::document::DocumentHtmlText;
+/// use vize_ir_l1::markup::htmlish::document::DocumentHtmlText;
 /// fn requires_clone<T: Clone>() {}
 /// requires_clone::<DocumentHtmlText<'static, 'static, 'static>>();
 /// ```
 ///
 /// ```
-/// use vize_l0::{Allocator, SourceRoot};
-/// use vize_l1::markup::htmlish::document::{DocumentHtmlNode, ParsedDocument};
+/// use vize_shared_lib::{Allocator, SourceRoot};
+/// use vize_ir_l1::markup::htmlish::document::{DocumentHtmlNode, ParsedDocument};
 /// let arena = Allocator::default();
 /// let source = "<!DOCTYPE html><html><head></head><body>&amp;</body></html>";
 /// let owner = ParsedDocument::lex_in(&arena, SourceRoot::new(source).unwrap());
@@ -191,14 +191,14 @@ impl<'s, 'o, 'a> Iterator for DocumentHtmlChildNodes<'s, 'o, 'a> {
 /// ```
 ///
 /// ```compile_fail
-/// use vize_l1::markup::htmlish::document::DocumentHtmlText;
+/// use vize_ir_l1::markup::htmlish::document::DocumentHtmlText;
 /// fn forge<'s, 'o, 'a>(original: DocumentHtmlText<'s, 'o, 'a>) -> DocumentHtmlText<'s, 'o, 'a> {
 ///     DocumentHtmlText { ..original }
 /// }
 /// ```
 ///
 /// ```compile_fail
-/// use vize_l1::markup::htmlish::document::{DocumentHtmlNode, DocumentHtmlStructure, DocumentHtmlText};
+/// use vize_ir_l1::markup::htmlish::document::{DocumentHtmlNode, DocumentHtmlStructure, DocumentHtmlText};
 /// fn outlive_tree<'o, 'a>(tree: DocumentHtmlStructure<'o, 'a>) -> DocumentHtmlText<'o, 'o, 'a> {
 ///     let body = tree.elements().nth(2).unwrap();
 ///     let DocumentHtmlNode::Text(text) = body.child_nodes().unwrap().next().unwrap().unwrap() else { panic!() };
@@ -207,7 +207,7 @@ impl<'s, 'o, 'a> Iterator for DocumentHtmlChildNodes<'s, 'o, 'a> {
 /// ```
 ///
 /// ```compile_fail
-/// use vize_l1::markup::htmlish::document::{DocumentHtmlNode, ParsedDocument};
+/// use vize_ir_l1::markup::htmlish::document::{DocumentHtmlNode, ParsedDocument};
 /// fn drop_owner(owner: ParsedDocument<'_>) {
 ///     let tree = owner.html_structure().unwrap();
 ///     let body = tree.elements().nth(2).unwrap();
@@ -281,13 +281,13 @@ impl<'s, 'o, 'a> DocumentHtmlText<'s, 'o, 'a> {
 /// Abrupt/nested/alternative comment frames already refuse HTML construction.
 ///
 /// ```compile_fail
-/// use vize_l1::markup::htmlish::document::DocumentHtmlComment;
+/// use vize_ir_l1::markup::htmlish::document::DocumentHtmlComment;
 /// fn requires_clone<T: Clone>() {}
 /// requires_clone::<DocumentHtmlComment<'static, 'static, 'static>>();
 /// ```
 ///
 /// ```compile_fail
-/// use vize_l1::markup::htmlish::document::DocumentHtmlComment;
+/// use vize_ir_l1::markup::htmlish::document::DocumentHtmlComment;
 /// fn forge<'s, 'o, 'a>(original: DocumentHtmlComment<'s, 'o, 'a>) -> DocumentHtmlComment<'s, 'o, 'a> {
 ///     DocumentHtmlComment { ..original }
 /// }

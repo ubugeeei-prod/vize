@@ -4,7 +4,7 @@ import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { projectViteConfigSource } from "../../crates/vize_carton/src/config/loader/vite-runtime.mjs";
+import { projectViteConfigSource } from "../../shared/carton/src/config/loader/vite-runtime.mjs";
 import { nativeLoaderPath } from "./support/native-config-script.ts";
 
 test("static attribute objects cross both the source projection and native config module", async () => {

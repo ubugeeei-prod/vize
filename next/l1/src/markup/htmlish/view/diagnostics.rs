@@ -5,7 +5,7 @@ use super::{ChildrenView, ElementView, OwnedComponent, SelectedTemplateComponent
 use crate::container::vue::AdmittedDescriptor;
 use crate::markup::htmlish::surface::TagKindInfo;
 use crate::markup::{ComponentSourceError, DirectiveAdmission, SurfaceError};
-use vize_l0::{Allocator, SourceBlock, Vec};
+use vize_shared_lib::{Allocator, SourceBlock, Vec};
 
 /// The ordinary default parser category before an own-pre header is removed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -27,7 +27,7 @@ pub enum DiagnosticElementRefusal {
 /// A genuinely parsed bare template. It grants no Descriptor or File admission.
 ///
 /// ```compile_fail
-/// use vize_l1::markup::{ComponentParse, DiagnosticComponent};
+/// use vize_ir_l1::markup::{ComponentParse, DiagnosticComponent};
 /// fn detached<'a>(carrier: ComponentParse<'a>) -> DiagnosticComponent<'a> {
 ///     DiagnosticComponent::from(carrier)
 /// }
@@ -64,7 +64,7 @@ impl<'a> DiagnosticComponent<'a> {
 /// Names readers borrow `selected()` and keep their existing admission policy.
 ///
 /// ```compile_fail
-/// use vize_l1::markup::DiagnosticTemplateComponent;
+/// use vize_ir_l1::markup::DiagnosticTemplateComponent;
 /// fn cloneable<T: Clone>() {}
 /// cloneable::<DiagnosticTemplateComponent<'static>>();
 /// ```

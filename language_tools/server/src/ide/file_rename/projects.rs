@@ -11,7 +11,7 @@ use tower_lsp::{
     jsonrpc::{Error, Result},
     lsp_types::{DocumentChangeOperation, DocumentChanges, RenameFilesParams, Url, WorkspaceEdit},
 };
-use vize_l0::FxHashSet;
+use vize_shared_lib::FxHashSet;
 
 impl FileRenameService {
     pub(crate) async fn will_rename_project_files(

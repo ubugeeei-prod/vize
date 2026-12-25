@@ -17,7 +17,9 @@
 
 use std::path::Path;
 
-use vize_canon::{BatchTypeChecker, BatchTypeCheckerTrait, SfcTypeCheckOptions, type_check_sfc};
+use vize_typechecker::{
+    BatchTypeChecker, BatchTypeCheckerTrait, SfcTypeCheckOptions, type_check_sfc,
+};
 
 mod fixtures;
 

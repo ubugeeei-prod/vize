@@ -2,7 +2,7 @@
 
 use serde::Deserialize;
 use serde_json::{Value, json};
-use vize_patina::{HelpLevel, LintResult, Linter, Locale};
+use vize_linter::{HelpLevel, LintResult, Linter, Locale};
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]

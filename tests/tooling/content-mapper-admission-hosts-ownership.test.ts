@@ -3,7 +3,7 @@ import test from "node:test";
 
 void test("only exact pre-spawn protected identities can be excluded from ownership errors", async () => {
   const { observationDisposition, requiresOwnerMarker } =
-    await import("../../tools/support/compat/content-mapper/admission-hosts-owned.ts");
+    await import("../../.x/support/compat/content-mapper/admission-hosts-owned.ts");
   const identity = {
     pid: 42,
     ppid: 1,
@@ -76,7 +76,7 @@ void test("only exact pre-spawn protected identities can be excluded from owners
 
 void test("terminal permission races require matching kernel identities and an ended owned process", async () => {
   const { observationDisposition } =
-    await import("../../tools/support/compat/content-mapper/admission-hosts-owned.ts");
+    await import("../../.x/support/compat/content-mapper/admission-hosts-owned.ts");
   const before = { pid: 42, ppid: 1, group: 1, startTicks: "100", state: "S", ownerMarker: true };
   const baseline = new Set<string>(),
     owned = new Set(["42:100"]);

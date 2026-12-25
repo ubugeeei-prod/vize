@@ -1,6 +1,6 @@
 //! `css/*` rules that read the L1 style structure (#11550–#11553).
 //!
-//! A [`StyleRule`] checks the authored structure `vize_l1` reads for every
+//! A [`StyleRule`] checks the authored structure `vize_ir_l1` reads for every
 //! style language (CSS, SCSS, Sass, Less and Stylus): rules, at-rules and
 //! declarations with file-absolute spans, and the comments beside them.
 //! Nothing is preprocessed, so a finding points at the authored bytes of the
@@ -8,8 +8,8 @@
 //! ([`super::CssRule`]) one at a time.
 
 use cssparser::{Parser, ParserInput, Token};
-use vize_l0::{Span, String};
-use vize_l1::css::{StyleNode, StyleNodeKind, StyleSheet};
+use vize_ir_l1::css::{StyleNode, StyleNodeKind, StyleSheet};
+use vize_shared_lib::{Span, String};
 
 use super::{CssLintResult, CssRuleMeta};
 

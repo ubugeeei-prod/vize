@@ -4,7 +4,7 @@ use crate::container::Vue;
 use crate::container::vue::DescriptorOptions;
 use crate::embed::Lang;
 use crate::embed::syntax::{EmbedHole, ForHeadHole, ForInput, ForRefusal};
-use vize_l0::{
+use vize_shared_lib::{
     Allocator,
     config::{VueDialect, VueVersion},
 };

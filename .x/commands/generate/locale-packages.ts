@@ -1,9 +1,9 @@
 /**
  * Copies the opt-in locale catalogs into their npm packages.
  *
- * Usage: node tools/commands/generate/locale-packages.ts [--check]
+ * Usage: node .x/commands/generate/locale-packages.ts [--check]
  *
- * `crates/vize_carton/src/i18n/<code>.json` is the single source of every
+ * `shared/carton/src/i18n/<code>.json` is the single source of every
  * Japanese and Chinese message. The Rust crate embeds it only under its
  * `embedded-locales` test feature; shipped binaries load it at runtime from
  * `@vizejs/locale-<code>/messages.json`, which must be a byte-identical copy.
@@ -24,16 +24,16 @@ export const OPT_IN_LOCALES = ["ja", "zh"] as const;
 export type OptInLocale = (typeof OPT_IN_LOCALES)[number];
 
 /** The canonical catalog of `code`, relative to the repository root. */
-export const catalogSource = (code: OptInLocale): string =>
-  `crates/vize_carton/src/i18n/${code}.json`;
+export const catalogSource = (code: OptInLocale): string => `shared/carton/src/i18n/${code}.json`;
 
 /** The catalog an npm package ships, relative to the repository root. */
-export const catalogPackageCopy = (code: OptInLocale): string => `npm/locale/${code}/messages.json`;
+export const catalogPackageCopy = (code: OptInLocale): string =>
+  `shared/i18n/locale-${code}/messages.json`;
 
 export function generateLocalePackages(args: readonly string[] = process.argv.slice(2)): number {
   const check = args.includes("--check");
   if (args.some((arg) => arg !== "--check")) {
-    printLine("Usage: node tools/commands/generate/locale-packages.ts [--check]");
+    printLine("Usage: node .x/commands/generate/locale-packages.ts [--check]");
     return 1;
   }
   const root = repositoryRoot(import.meta.url);
@@ -51,7 +51,7 @@ export function generateLocalePackages(args: readonly string[] = process.argv.sl
     fs.writeFileSync(target, source);
   }
   if (stale > 0) {
-    printLine("Run: node tools/commands/generate/locale-packages.ts");
+    printLine("Run: node .x/commands/generate/locale-packages.ts");
     return 1;
   }
   return 0;

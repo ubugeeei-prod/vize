@@ -27,13 +27,13 @@ void test("the scaling workflow supports isolated single and same-runner paired 
   assert.equal(job?.if, "github.event_name == 'workflow_dispatch' && inputs.base_sha == ''");
   const steps = job?.steps ?? [];
   const script = steps.map((step) => step.run ?? "").join("\n");
-  assert.match(script, /npm ci --prefix tools\/benchmarks\/typecheck-hosts/u);
-  assert.match(script, /npm ci --prefix tools\/benchmarks\/nuxt-app/u);
+  assert.match(script, /npm ci --prefix \.x\/benchmarks\/typecheck-hosts/u);
+  assert.match(script, /npm ci --prefix \.x\/benchmarks\/nuxt-app/u);
   assert.match(script, /GNU time/u);
   assert.match(script, /node --test tests\/tooling\/scale-project-generator\.test\.ts/u);
   assert.match(script, /vp install --frozen-lockfile/u);
   assert.match(script, /build:native/u);
-  assert.match(script, /node tools\/benchmarks\/scripts\/typecheck-scaling\.ts/u);
+  assert.match(script, /node \.x\/benchmarks\/scripts\/typecheck-scaling\.ts/u);
   assert.match(script, /--tools "\$SCALING_TOOLS"/u);
   assert.match(script, /--monorepo-packages "\$MONOREPO_PACKAGES"/u);
   assert.ok(steps.some((step) => step.uses?.startsWith("actions/upload-artifact@")));

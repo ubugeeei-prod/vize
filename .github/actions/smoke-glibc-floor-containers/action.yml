@@ -1,13 +1,13 @@
-# DO NOT EDIT. Generated from tools/config/pkl/actions/smoke-glibc-floor-containers.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/actions/smoke-glibc-floor-containers.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Smoke Linux GNU artifacts on old glibc
 description: >-
   Run the Linux GNU release artifacts inside Amazon Linux 2023 (glibc 2.34:
   the Vercel build image and the Vercel Functions / AWS Lambda runtime),
   AlmaLinux 8 (glibc 2.28: the oldest glibc official Node.js 22+ runs on) and
   CentOS 7 (glibc 2.17: the documented floor itself). The caller lays out
-  npm/native/npm/<platform> and builds npm/cli, npm/builder/unplugin and
-  npm/builder/vite first.
+  ffi/node/npm/<platform> and builds cli/npm/vize, builders/unplugin and
+  builders/vite first.
 inputs:
   platform: { required: true, description: "linux-x64-gnu or linux-arm64-gnu" }
   cli:
@@ -24,7 +24,7 @@ runs:
       shell: bash
       env: { PLATFORM: "${{ inputs.platform }}" }
       run: >-
-        node tools/commands/release/npm/smoke-glibc-floor-containers.ts
+        node .x/commands/release/npm/smoke-glibc-floor-containers.ts
         --platform "$PLATFORM" --mode packages
         amazonlinux:2023@sha256:8ee95c4096d455555cb208d1dcea7b759235afab02253351d566d22d904f2198
         almalinux:8@sha256:768bedc30fe0a536adb0a65d2eddb7caad364e514fbddd0ae9e026975f590342
@@ -40,7 +40,7 @@ runs:
       shell: bash
       env: { PLATFORM: "${{ inputs.platform }}", CLI: "${{ inputs.cli }}" }
       run: >-
-        node tools/commands/release/npm/smoke-glibc-floor-containers.ts
+        node .x/commands/release/npm/smoke-glibc-floor-containers.ts
         --platform "$PLATFORM" --mode cli --cli "$CLI"
         centos:7@sha256:be65f488b7764ad3638f236b7b515b3678369a5124c47b8d32916d6487418ea4
         almalinux:8@sha256:768bedc30fe0a536adb0a65d2eddb7caad364e514fbddd0ae9e026975f590342

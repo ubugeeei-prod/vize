@@ -2,7 +2,7 @@
 //! fix offsets and generation flags before delegating to
 //! [`super::generate_virtual_ts_with_shared_parses`].
 
-use vize_croquis::Croquis;
+use vize_semantic::Croquis;
 
 use crate::virtual_ts::generic_parameters::GenericParameters;
 use crate::virtual_ts::types::{VirtualTsGenerationOptions, VirtualTsOptions, VirtualTsOutput};
@@ -14,7 +14,7 @@ use super::generate_virtual_ts_with_shared_parses;
 pub(crate) fn generate_virtual_ts_with_offsets_and_checks(
     summary: &Croquis,
     script_content: Option<&str>,
-    template_ast: Option<&vize_relief::RootNode<'_>>,
+    template_ast: Option<&vize_ast::RootNode<'_>>,
     script_offset: u32,
     template_offset: u32,
     options: &VirtualTsOptions,
@@ -37,7 +37,7 @@ pub(crate) fn generate_virtual_ts_with_offsets_and_checks(
 pub fn generate_virtual_ts(
     summary: &Croquis,
     script_content: Option<&str>,
-    template_ast: Option<&vize_relief::RootNode<'_>>,
+    template_ast: Option<&vize_ast::RootNode<'_>>,
     template_offset: u32,
 ) -> VirtualTsOutput {
     generate_virtual_ts_with_offsets(
@@ -59,7 +59,7 @@ pub fn generate_virtual_ts(
 pub fn generate_virtual_ts_with_offsets(
     summary: &Croquis,
     script_content: Option<&str>,
-    template_ast: Option<&vize_relief::RootNode<'_>>,
+    template_ast: Option<&vize_ast::RootNode<'_>>,
     script_offset: u32,
     template_offset: u32,
     options: &VirtualTsOptions,
@@ -84,7 +84,7 @@ pub fn generate_virtual_ts_with_offsets(
 pub fn generate_virtual_ts_with_split_offsets(
     summary: &Croquis,
     script_content: Option<&str>,
-    template_ast: Option<&vize_relief::RootNode<'_>>,
+    template_ast: Option<&vize_ast::RootNode<'_>>,
     script_offset: u32,
     template_offset: u32,
     options: &VirtualTsOptions,
@@ -113,7 +113,7 @@ pub fn generate_virtual_ts_with_split_offsets(
 pub fn generate_virtual_ts_with_generic(
     summary: &Croquis,
     script_content: Option<&str>,
-    template_ast: Option<&vize_relief::RootNode<'_>>,
+    template_ast: Option<&vize_ast::RootNode<'_>>,
     script_offset: u32,
     template_offset: u32,
     options: &VirtualTsOptions,
@@ -140,7 +140,7 @@ pub fn generate_virtual_ts_with_generic(
 pub fn generate_virtual_ts_with_offsets_options_api(
     summary: &Croquis,
     script_content: Option<&str>,
-    template_ast: Option<&vize_relief::RootNode<'_>>,
+    template_ast: Option<&vize_ast::RootNode<'_>>,
     script_offset: u32,
     template_offset: u32,
     options: &VirtualTsOptions,

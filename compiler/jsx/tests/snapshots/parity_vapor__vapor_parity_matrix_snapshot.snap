@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_jsx/tests/parity_vapor.rs
+source: compiler/jsx/tests/parity_vapor.rs
 expression: "snapshot_cases(&cases, |source| { vapor_code(source, JsxLang::Jsx, false) })"
 ---
 ## intrinsic element

@@ -1,6 +1,6 @@
 use super::OwnedComponent;
 use alloc::vec::Vec;
-use vize_l0::{Allocator, SourceRoot};
+use vize_shared_lib::{Allocator, SourceRoot};
 
 #[test]
 fn projections_retain_original_parent_order_and_complete_values() {

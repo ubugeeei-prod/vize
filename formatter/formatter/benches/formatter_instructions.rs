@@ -15,7 +15,7 @@ use std::hint::black_box;
 
 use criterion::{Criterion, criterion_group};
 use davinci_harness::stage::bench_stage_with_metrics;
-use vize_glyph::{
+use vize_formatter::{
     Allocator, FormatOptions, format_script, format_sfc, format_sfc_with_allocator, format_template,
 };
 
@@ -42,7 +42,7 @@ fn original_sfc(c: &mut Criterion) {
     bench_stage_with_metrics(
         c,
         "formatter_sfc_simple",
-        "crates/vize_glyph/benches/fixtures/formatter/simple-sfc.txt",
+        "formatter/formatter/benches/fixtures/formatter/simple-sfc.txt",
         |window| window.measure(|| format_sfc(black_box(source), black_box(&options)).unwrap()),
     );
 }
@@ -54,7 +54,7 @@ fn original_sfc_reuse(c: &mut Criterion) {
     bench_stage_with_metrics(
         c,
         "formatter_sfc_reuse",
-        "crates/vize_glyph/benches/fixtures/formatter/simple-sfc.txt",
+        "formatter/formatter/benches/fixtures/formatter/simple-sfc.txt",
         |window| {
             window.measure(|| {
                 format_sfc_with_allocator(
@@ -74,7 +74,7 @@ fn original_script(c: &mut Criterion) {
     bench_stage_with_metrics(
         c,
         "formatter_script_large",
-        "crates/vize_glyph/benches/fixtures/formatter/large-script.txt",
+        "formatter/formatter/benches/fixtures/formatter/large-script.txt",
         |window| window.measure(|| format_script(black_box(source), black_box(&options)).unwrap()),
     );
 }
@@ -85,7 +85,7 @@ fn original_template(c: &mut Criterion) {
     bench_stage_with_metrics(
         c,
         "formatter_template_complex",
-        "crates/vize_glyph/benches/fixtures/formatter/complex-template.txt",
+        "formatter/formatter/benches/fixtures/formatter/complex-template.txt",
         |window| {
             window.measure(|| format_template(black_box(source), black_box(&options)).unwrap())
         },

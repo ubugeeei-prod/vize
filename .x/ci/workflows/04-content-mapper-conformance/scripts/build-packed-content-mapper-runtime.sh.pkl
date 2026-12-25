@@ -4,7 +4,7 @@ interpreter = "bash"
 
 commands {
   #"""
-  vp run --filter './npm/native' build:ci
-  (cd npm/cli && vp pack)
+  vp run --filter './ffi/node' build:ci
+  (cd cli/npm/vize && vp pack)
   """#
 }

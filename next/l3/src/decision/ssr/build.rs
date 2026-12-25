@@ -3,13 +3,13 @@
 use super::{SsrAnalysis, SsrPart, SsrRejection, SsrUnsupported};
 use crate::decision::policy::BindingOwner;
 use alloc::vec::Vec;
-use vize_l0::{Span, id::NodeId, side_table::SideTable};
-use vize_l2::{
+use vize_ir_l2::{
     expr::ExprRef,
     lang::js::NativeSelectedSetup,
     op::{BindingOp, ElementOp, Namespace, Op},
     walk::NodeRef,
 };
+use vize_shared_lib::{Span, id::NodeId, side_table::SideTable};
 mod model;
 mod read;
 
@@ -268,7 +268,7 @@ impl<'facts, 'owner, 'arena> SsrBuilder<'facts, 'owner, 'arena> {
 
     fn direct_interpolation_parent(
         &self,
-        interpolation: &vize_l2::op::InterpolationOp<'arena>,
+        interpolation: &vize_ir_l2::op::InterpolationOp<'arena>,
     ) -> Option<NodeId> {
         let [(parent_node, Some(parent), false)] = self.frames.as_slice() else {
             return None;

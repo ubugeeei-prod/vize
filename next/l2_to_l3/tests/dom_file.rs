@@ -2,11 +2,11 @@
 mod dom_file_support;
 
 use dom_file_support::{construct, script};
-use vize_l0::Allocator;
-use vize_l2::file::TemplateScope;
-use vize_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
-use vize_l3::decision::dom::{DomDependency, DomUnsupported, ValueKind};
-use vize_l3::decision::{DecisionBuildError, build_dom_file_decisions, policy::TargetPolicy};
+use vize_ir_l2::file::TemplateScope;
+use vize_ir_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+use vize_ir_l3::decision::dom::{DomDependency, DomUnsupported, ValueKind};
+use vize_ir_l3::decision::{DecisionBuildError, build_dom_file_decisions, policy::TargetPolicy};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn genuine_file_rows_keep_original_ast_coordinates_scope_and_dynamic_facts() {

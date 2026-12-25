@@ -2,15 +2,15 @@
 use super::component_projection::{Site, retained_product};
 use std::hint::black_box;
 use vize_atelier_core::Parser;
-use vize_croquis::{Drawer, DrawerOptions};
-use vize_l0::Span;
-use vize_l0::{
+use vize_ir_l1::container::vue::DescriptorOptions;
+use vize_ir_l1_to_l2::native_file::SetupComponentImports;
+use vize_ir_l1_to_l2::native_file::{NativeSfcObservation, lower_sfc_with_authored_bind_shorthand};
+use vize_semantic::{Drawer, DrawerOptions};
+use vize_shared_lib::Span;
+use vize_shared_lib::{
     Allocator,
     config::{VueDialect, VueVersion},
 };
-use vize_l1::container::vue::DescriptorOptions;
-use vize_l1_to_l2::native_file::SetupComponentImports;
-use vize_l1_to_l2::native_file::{NativeSfcObservation, lower_sfc_with_authored_bind_shorthand};
 
 #[derive(Debug, PartialEq, Eq)]
 pub(super) struct Products {
@@ -47,7 +47,7 @@ fn products(
                     name: site.name_span(),
                     props,
                 });
-                Ok::<_, vize_l2::query::ComponentPropIssue>(())
+                Ok::<_, vize_ir_l2::query::ComponentPropIssue>(())
             })
             .unwrap();
     } else {
@@ -59,7 +59,7 @@ fn products(
             ..Default::default()
         });
         drawer.draw_template(&root);
-        for site in vize_croquis::facts::component_usage_slice(drawer.croquis()) {
+        for site in vize_semantic::facts::component_usage_slice(drawer.croquis()) {
             let mut props = Vec::new();
             for p in &site.props {
                 let span = Span::new(block.start() + p.start, block.start() + p.end);

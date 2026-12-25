@@ -21,7 +21,7 @@ import {
   finishTypecheckerWorkspace,
   aggregateTypecheckerWorkspace,
 } from "../differential/typechecker-workspace.ts";
-import { normalizeWorkspaceInventory } from "../../tools/support/compat/github/rust-workspace-inventory.ts";
+import { normalizeWorkspaceInventory } from "../../.x/support/compat/github/rust-workspace-inventory.ts";
 import { dialectReadiness } from "./support/typechecker-dialect-readiness.ts";
 import { checkBinaryLayouts } from "./support/typechecker-workspace-binary-layouts.ts";
 import { controlledWorkspaceSuites } from "./support/typechecker-workspace-suites.ts";
@@ -83,7 +83,7 @@ function controlled(t: { after: (callback: () => void) => void }) {
     }
   }
   write(
-    "crates/vize_maestro/tests/snapshots/davinci_ts40_projection__davinci_ts40__controlled__default.snap",
+    "language_tools/server/tests/snapshots/davinci_ts40_projection__davinci_ts40__controlled__default.snap",
     snapshot.join("\n") + "\n",
   );
   const fixtureRoot = "tests/_fixtures/differential/typechecker";
@@ -288,7 +288,7 @@ void test("workspace producer/consumer bind physical bytes, all registered bodie
   assert.equal(env.VIZE_NATIVE_SYNTAX_CAPTURE_DIR, artifact(f, "typechecker-fixtures"));
   assert(fs.lstatSync(env.VIZE_NATIVE_SYNTAX_CAPTURE_DIR).isDirectory());
   assert.equal(env.VIZE_TEST_FIX_HISTORY_WORKSPACE_CAPTURE_DIR, prepared.captureDir);
-  assert(fs.readFileSync(path.resolve(f.repoRoot, "crates/vize_maestro", prepared.receiptPath)));
+  assert(fs.readFileSync(path.resolve(f.repoRoot, "language_tools/server", prepared.receiptPath)));
   assert(!Object.hasOwn(process.env, "VIZE_TEST_FIX_HISTORY_WORKSPACE_RECEIPT"));
   assert.equal(env.VIZE_TEST_FIX_HISTORY_WORKSPACE_RECEIPT, prepared.receiptPath);
   f.complete();
@@ -346,15 +346,17 @@ void test("pre-run attestation refuses stale capture state, changed provenance, 
       fs.unlinkSync(f.binary);
     },
     (f: Fixture) => {
-      delete f.raw["rust-suites"]["vize_canon::fix_history_diagnostics"].testcases[names[0]];
+      delete f.raw["rust-suites"]["vize_typechecker::fix_history_diagnostics"].testcases[names[0]];
     },
     ...dialectReadiness.preRunChanges,
     (f: Fixture) => {
-      f.raw["rust-suites"]["vize_canon::fix_history_diagnostics"].testcases[names[0]].ignored =
-        true;
+      f.raw["rust-suites"]["vize_typechecker::fix_history_diagnostics"].testcases[
+        names[0]
+      ].ignored = true;
     },
     (f: Fixture) => {
-      f.raw["rust-suites"]["vize_canon::fix_history_diagnostics"]["binary-path"] = f.inventoryPath;
+      f.raw["rust-suites"]["vize_typechecker::fix_history_diagnostics"]["binary-path"] =
+        f.inventoryPath;
     },
   ]) {
     const f = controlled(t);
@@ -419,7 +421,7 @@ void test("no missing, forged, failed, stale or modified workspace chain can pro
     (f) => {
       fs.appendFileSync(
         artifact(f, "workspace-junit-ci.xml"),
-        `<testcase classname="vize_canon::fix_history_diagnostics" name="${names[0]}"/>`,
+        `<testcase classname="vize_typechecker::fix_history_diagnostics" name="${names[0]}"/>`,
       );
     },
     ...dialectReadiness.packetChanges,
@@ -460,7 +462,7 @@ void test("no missing, forged, failed, stale or modified workspace chain can pro
 });
 
 void test("new workspace mode refuses incompatible runner flags before invoking Cargo", () => {
-  const runner = path.join(root, "tools/support/compat/github/run-rust-workspace-tests.ts");
+  const runner = path.join(root, ".x/support/compat/github/run-rust-workspace-tests.ts");
   for (const args of [
     ["--runner", "cargo", "--cargo-profile", "ci"],
     ["--cargo-profile", "test"],

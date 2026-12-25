@@ -226,7 +226,7 @@ function codeActions(uri) {
 // minimizes it before handing it to a client, so the only surviving edit is the
 // two-space indent the template line was missing. (The headless Neovim
 // scenario asserts the unminimized whole-document edit the server actually
-// sends — see `editors/nvim/test/vize_e2e_expected.lua`.)
+// sends — see `language_tools/editors/nvim/test/vize_e2e_expected.lua`.)
 const formattingEdits = [{ newEol: undefined, newText: "  ", range: [7, 0, 7, 0] }];
 
 // `[deltaLine, deltaStart, length, tokenType, tokenModifiers] * 2` against the

@@ -1,3 +1,4 @@
+import { beforeRoleNames } from "../../../.x/support/role-move-source.ts";
 import assert from "node:assert/strict";
 
 type Step = { name?: string; [key: string]: unknown };
@@ -5,7 +6,8 @@ type Job = { steps?: Step[]; [key: string]: unknown };
 
 /** Reverse only the reviewed group transport before comparing whole historical jobs. */
 export function beforeNativeCanonGroups(producer: Job): Job {
-  const job = structuredClone(producer);
+  // The records name every folder as before the role folders.
+  const job = JSON.parse(beforeRoleNames(JSON.stringify(producer))) as Job;
   const groupLabel =
     "${{ matrix.group && matrix.group != 'all' && format('/{0}', matrix.group) || '' }}";
   const groupSuffix =

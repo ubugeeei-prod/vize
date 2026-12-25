@@ -42,7 +42,7 @@ export { applyChange, normalize, pickLabels, positionOf };
 
 export const HISTORY_ROOT = "tests/_fixtures/differential/lsp-history";
 export const HISTORY_MANIFEST = `${HISTORY_ROOT}/manifest.json`;
-export const HISTORY_LEDGER = "docs/davinci/plan/lsp-fix-history.tsv";
+export const HISTORY_LEDGER = "docs/next/plan/lsp-fix-history.tsv";
 const repositoryRoot = fileURLToPath(new URL("../../", import.meta.url));
 
 export type HistoryStep =

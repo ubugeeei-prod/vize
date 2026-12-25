@@ -20,7 +20,7 @@ fn select(root: &std::path::Path, version: &str) {
     write(
         root,
         "vite.config.mjs",
-        &vize_l0::cstr!("export default {{ vue: {{ version: \"{version}\" }} }};\n"),
+        &vize_shared_lib::cstr!("export default {{ vue: {{ version: \"{version}\" }} }};\n"),
     );
 }
 

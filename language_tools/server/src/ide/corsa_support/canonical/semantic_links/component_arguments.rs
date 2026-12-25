@@ -10,8 +10,8 @@ use crate::ast_hooks::{self, Next, Node};
 use tower_lsp::lsp_types::{
     DocumentChangeOperation, DocumentChanges, Location, OneOf, WorkspaceEdit,
 };
-use vize_canon::{LspLocation, LspPosition, LspRange};
-use vize_l0::{FxHashMap, String};
+use vize_shared_lib::{FxHashMap, String};
+use vize_typechecker::{LspLocation, LspPosition, LspRange};
 
 use super::{CanonicalVirtualDocument, ComponentPropNavigationMatches};
 use crate::ide::IdeContext;
@@ -37,7 +37,7 @@ impl ComponentPropNavigationMatches {
                 )?;
                 let link = result.semantic_links.iter().find(|link| {
                     link.kind
-                        == vize_canon::virtual_ts::VizeSemanticLinkKind::VueComponentPropNavigation
+                        == vize_typechecker::virtual_ts::VizeSemanticLinkKind::VueComponentPropNavigation
                         && link.target_range.start == offset
                 })?;
                 let (end_line, end_character) =
@@ -122,7 +122,7 @@ impl CanonicalVirtualDocument {
             };
             if result.semantic_links.iter().any(|link| {
                 link.kind
-                    == vize_canon::virtual_ts::VizeSemanticLinkKind::VueComponentPropNavigation
+                    == vize_typechecker::virtual_ts::VizeSemanticLinkKind::VueComponentPropNavigation
                     && start < link.target_range.end
                     && link.target_range.start < end
             }) {
@@ -229,8 +229,8 @@ mod tests {
     use std::collections::HashMap;
 
     use tower_lsp::lsp_types::{Location, TextEdit, Url, WorkspaceEdit};
-    use vize_canon::{LspLocation, LspPosition, LspRange};
-    use vize_l0::FxHashMap;
+    use vize_shared_lib::FxHashMap;
+    use vize_typechecker::{LspLocation, LspPosition, LspRange};
 
     use super::value_expression_ranges;
     use crate::ide::{DiagnosticService, IdeContext, corsa_support::CanonicalVirtualDocument};

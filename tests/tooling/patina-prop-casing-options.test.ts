@@ -5,7 +5,7 @@ import path from "node:path";
 import { test } from "node:test";
 
 import { repoRoot } from "./_helpers/tool-commands.ts";
-import { vueConfigOptions } from "../../crates/vize_carton/src/config/loader/vite-runtime.mjs";
+import { vueConfigOptions } from "../../shared/carton/src/config/loader/vite-runtime.mjs";
 
 interface Finding {
   ruleId: string;
@@ -36,7 +36,7 @@ interface Corpus {
   provider: Record<string, string>;
   cases: Array<{ id: string; source: string; casing: string | null; findings: Finding[] }>;
 }
-const require = createRequire(path.join(repoRoot, "tools/benchmarks/scripts/package.json"));
+const require = createRequire(path.join(repoRoot, ".x/benchmarks/scripts/package.json"));
 const { Linter } = require("eslint") as { Linter: new () => Reference };
 const plugin = require("eslint-plugin-vue") as Plugin;
 const parser: unknown = require("vue-eslint-parser");

@@ -4,7 +4,7 @@ import fs from "node:fs";
 import {
   javascriptSfcBodyPairs,
   javascriptSfcProductionPaths,
-} from "../../../tools/support/compat/github/javascript-sfc-source-context.mjs";
+} from "../../../.x/support/compat/github/javascript-sfc-source-context.mjs";
 
 type Digest = (side: "before" | "after", file: string) => string | null;
 

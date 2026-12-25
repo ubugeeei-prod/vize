@@ -1,7 +1,7 @@
 use vize_carton::{String, append, cstr};
-use vize_croquis::Croquis;
-use vize_l0::ts;
-use vize_l0::ts_emit::TsString;
+use vize_semantic::Croquis;
+use vize_shared_lib::ts;
+use vize_shared_lib::ts_emit::TsString;
 
 use super::setup_scope::{define_emits_type_requires_setup_scope, macro_type_requires_setup_scope};
 use crate::virtual_ts::{
@@ -130,7 +130,7 @@ impl EmitsInfo {
 /// its return type.
 fn model_update_payload(
     generic_parameters: Option<&GenericParameters>,
-    model: &vize_croquis::macros::ModelDefinition,
+    model: &vize_semantic::macros::ModelDefinition,
 ) -> String {
     let base = crate::virtual_ts::model_types::model_value_type(generic_parameters, model);
     if model.required || model.default_value.is_some() || base == "unknown" || base == "any" {
@@ -143,7 +143,7 @@ fn model_update_payload(
 /// The `update:` events of every model, as one object type.
 fn model_events(
     generic_parameters: Option<&GenericParameters>,
-    models: &[vize_croquis::macros::ModelDefinition],
+    models: &[vize_semantic::macros::ModelDefinition],
 ) -> String {
     let mut events = String::from("{\n");
     for model in models {

@@ -4,9 +4,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { readPinnedArtifact, sha256 } from "./harness.mjs";
-import { beforeComponentDisplayNames } from "../../tools/support/compat/content-mapper/component-display-names-transition.ts";
+import { beforeComponentDisplayNames } from "../../.x/support/compat/content-mapper/component-display-names-transition.ts";
 import type { Artifact, Diagnostic, TypecheckerCase } from "./typechecker.ts";
-import { recordedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 const repositoryRoot = fileURLToPath(new URL("../../", import.meta.url));
 const fixturePrefix = "tests/_fixtures/differential/typechecker/";

@@ -113,7 +113,7 @@ function copyModules(from: string, to: string): void {
 
 /** Stage one private consumer, with the candidate adapters in its own install. */
 export function stageCohort(root: string, parent: string, cohort: Cohort): string {
-  const fixtures = path.join(root, "tools/support/compat/nuxt/fixtures");
+  const fixtures = path.join(root, ".x/support/compat/nuxt/fixtures");
   const inputs = path.join(fixtures, "live-edits");
   const workspace = path.join(parent, cohort.id);
   fs.mkdirSync(workspace);
@@ -135,8 +135,8 @@ export function stageCohort(root: string, parent: string, cohort: Cohort): strin
   for (const [name, version] of Object.entries(cohort.versions))
     assert.equal(at(readJson(path.join(modules, name, "package.json")), "version"), version);
   for (const [name, candidate] of [
-    ["nuxt", "npm/framework/nuxt/dist"],
-    ["vite-plugin", "npm/builder/vite/dist"],
+    ["nuxt", "builders/nuxt/dist"],
+    ["vite-plugin", "builders/vite/dist"],
   ] as const) {
     const dist = path.join(modules, "@vizejs", name, "dist");
     // The copy shares inodes with the fixture: replace the directory, never its files.

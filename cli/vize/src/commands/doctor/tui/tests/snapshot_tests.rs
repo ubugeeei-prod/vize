@@ -2,7 +2,7 @@
 #![expect(clippy::disallowed_macros, reason = "fixtures use std strings")]
 #![expect(clippy::disallowed_types, reason = "fixtures use std strings")]
 
-use vize_fresco::{
+use vize_tui::{
     CapabilityReason, ColorSupport, DiagnosticWorkspaceFocus, DiagnosticWorkspaceMode,
     DiagnosticWorkspacePane, HeadlessRenderer, HeadlessSnapshot, Key, KeyEvent, SemanticRole,
     TerminalCapabilities, TerminalCapabilityProbe, TerminalProfileOptions,

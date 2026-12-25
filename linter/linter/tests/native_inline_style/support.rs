@@ -1,21 +1,21 @@
 use serde_json::{Value, json};
 use vize_carton::i18n::{Locale, translator};
-use vize_l0::{
-    Allocator, Span,
-    config::{VueDialect, VueVersion},
-    cstr,
-    diag::{MessageLookup, PartKind, Stage},
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     markup::{
         ChildrenView, SelectedTemplateComponent, SurfaceParseOptions, check_fidelity, render,
     },
 };
-use vize_patina::{
+use vize_linter::{
     LintResult, Linter, RuleRegistry,
     native::{NativeLintFinding, NativeLintRefusal, NativeSyntaxLint},
     rules::vue::NoInlineStyle,
+};
+use vize_shared_lib::{
+    Allocator, Span,
+    config::{VueDialect, VueVersion},
+    cstr,
+    diag::{MessageLookup, PartKind, Stage},
 };
 
 pub const FILENAME: &str = "native-inline-style.vue";
@@ -81,7 +81,10 @@ pub fn complete(result: &LintResult) -> Value {
 pub fn native(finding: &NativeLintFinding) -> Value {
     let diagnostic = finding.diagnostic();
     assert_eq!(diagnostic.stage, Stage::Surface);
-    assert_eq!(diagnostic.severity(), vize_l0::diag::Severity::Warning);
+    assert_eq!(
+        diagnostic.severity(),
+        vize_shared_lib::diag::Severity::Warning
+    );
     assert!(diagnostic.witness().is_none());
     assert_eq!(diagnostic.parts.len(), 1);
     let help = &diagnostic.parts[0];

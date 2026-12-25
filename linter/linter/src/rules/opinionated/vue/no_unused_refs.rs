@@ -67,10 +67,8 @@ use oxc_ast::ast::{
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_semantic::{Semantic, SemanticBuilder};
-use vize_l0::{CompactString, FxHashMap, FxHashSet, String, cstr};
-use vize_relief::{
-    BindingType, ElementNode, PropNode, RootNode, SourceLocation, TemplateChildNode,
-};
+use vize_ast::{BindingType, ElementNode, PropNode, RootNode, SourceLocation, TemplateChildNode};
+use vize_shared_lib::{CompactString, FxHashMap, FxHashSet, String, cstr};
 
 use crate::rules::script::vue_object::VueObjects;
 

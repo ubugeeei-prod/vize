@@ -3,7 +3,7 @@
 //! The ops keep the authored surface; the two normalizations here are
 //! the shipped **parser's**, mirrored byte-for-byte so the two lanes
 //! never differ on a spelling
-//! (`crates/vize_armature/src/parser/attribute.rs:267-340`):
+//! (`compiler/parser/src/parser/attribute.rs:267-340`):
 //!
 //! - **same-name shorthand** (Vue 3.4): a `v-bind` with a static
 //!   argument and no authored value reads as binding the camelized
@@ -18,12 +18,12 @@
 //! lowering emits none either: a bare `@click` is a bare listener, a
 //! bare `v-bind` an empty spread, both kept as authored.
 
-use vize_l0::{Allocator, Box, String, Vec, cstr};
-use vize_l1::markup::Attribute;
+use vize_ir_l1::markup::Attribute;
+use vize_shared_lib::{Allocator, Box, String, Vec, cstr};
 
-use vize_l2::expr::OpaqueReason;
-use vize_l2::op::{BindOp, BindingOp, DynamicName, OnOp, VueSyncOp};
-use vize_l2::provenance::ProvenanceSink;
+use vize_ir_l2::expr::OpaqueReason;
+use vize_ir_l2::op::{BindOp, BindingOp, DynamicName, OnOp, VueSyncOp};
+use vize_ir_l2::provenance::ProvenanceSink;
 
 use super::cx::{Cx, attr_slice, attr_span};
 use super::directive::{Arg, Directive};
@@ -59,7 +59,7 @@ pub fn bind_value<'a>(
         (Some(text), _) if text.trim().is_empty() => BindValue::None,
         (Some(text), _) => BindValue::Authored(text),
         (None, Some(arg)) => {
-            let camel = vize_l0::camelize(arg);
+            let camel = vize_shared_lib::camelize(arg);
             let text: &'a str = if camel.as_str() == arg {
                 arg
             } else {

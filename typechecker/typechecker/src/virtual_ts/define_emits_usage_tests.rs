@@ -2,7 +2,7 @@ use crate::virtual_ts::{
     VirtualTsGenerationOptions, VirtualTsOptions, generate_virtual_ts_with_offsets_and_checks,
 };
 use vize_carton::{String, config::VueVersion};
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 const EMIT_ANCHOR_COMMENT: &str = "// Compiler-macro results contribute to the component signature";
 const EMIT_ANCHOR: &str =
@@ -84,7 +84,7 @@ export default {
 "#;
     let template = r#"<button @click="$emit('click')" />"#;
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full()).with_options_api();
     analyzer.analyze_script_plain(script);
     analyzer.analyze_template(&root);
@@ -110,7 +110,7 @@ export default {
 
 fn generate_setup(script: &str, template: &str, dialect: VueVersion) -> String {
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);

@@ -1,7 +1,7 @@
 /**
  * Copies every built `.node` file below a package into an artifact directory.
  *
- * Usage: node tools/support/github/collect-native-artifacts.ts
+ * Usage: node .x/support/github/collect-native-artifacts.ts
  *   <source-dir> <output-dir> <label>
  *
  * `node_modules` directories are skipped, files are flattened to their base
@@ -25,7 +25,7 @@ import {
 } from "../command-runtime.ts";
 
 const usage =
-  "Usage: node tools/support/github/collect-native-artifacts.ts <source-dir> <output-dir> <label>";
+  "Usage: node .x/support/github/collect-native-artifacts.ts <source-dir> <output-dir> <label>";
 
 export function collectNodeFiles(directory: string, collected: string[] = []): string[] {
   for (const entryName of readDirectoryNames(directory)) {

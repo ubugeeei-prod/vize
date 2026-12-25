@@ -1,9 +1,9 @@
 //! Type a template expression as a runtime Options API prop when Canon left
 //! the free name as `any` so the instance check can still report `TS2339`.
 
-use vize_croquis::{Croquis, ScopeKind};
-use vize_l0::{String, cstr};
-use vize_relief::BindingType;
+use vize_ast::BindingType;
+use vize_semantic::{Croquis, ScopeKind};
+use vize_shared_lib::{String, cstr};
 
 /// Resolve an authored reference from its recorded template expression scope.
 /// Script and template offsets overlap, so a flat offset-based scope lookup
@@ -35,7 +35,7 @@ impl OptionsPropScope<'_> {
         let Some(expression) = self.summary.template_expressions.iter().find(|expression| {
             expression.start <= relative
                 && relative < expression.end
-                && vize_croquis::drawer::strip_js_comments(&expression.content).trim()
+                && vize_semantic::drawer::strip_js_comments(&expression.content).trim()
                     == name.trim()
         }) else {
             return false;

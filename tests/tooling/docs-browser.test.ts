@@ -58,7 +58,7 @@ test("docs build prepares its browser before previews and checks the rendered si
       `${name}: execute the declared Node entrypoint`,
     );
   assert.equal(script("generate:ui-previews"), "node ./scripts/build-ui-previews.ts");
-  assert.equal(script("generate:reference"), "node ../npm/ui/scripts/generate-reference-docs.ts");
+  assert.equal(script("generate:reference"), "node ../ui/ui/scripts/generate-reference-docs.ts");
   assert.equal(script("generate:metadata"), "node ./scripts/generate-contract-metadata.ts");
   assert.equal(script("check:contracts"), "node ./scripts/check-source-contracts.ts");
   assert.equal(script("check:ui-docs"), "node ./previews/ui/check-site.ts");

@@ -11,7 +11,7 @@
 //! did, including its `any`, `never` and union cases.
 
 use vize_carton::{String, cstr};
-use vize_croquis::{Croquis, EventHandlerScopeData, Scope, naming::to_pascal_case};
+use vize_semantic::{Croquis, EventHandlerScopeData, Scope, naming::to_pascal_case};
 
 use super::ComponentEventTypes;
 use super::generic_inference::{EmitInferenceContext, generate_inferred_emit_args};
@@ -110,7 +110,7 @@ pub(super) struct Contract<'a, 'template> {
     pub(super) listener_key: &'a str,
     pub(super) raw_listener_key: &'a str,
     pub(super) template_binding_access: &'a TemplateBindingAccess<'a>,
-    pub(super) template_ast: Option<&'a vize_relief::RootNode<'template>>,
+    pub(super) template_ast: Option<&'a vize_ast::RootNode<'template>>,
     pub(super) source_context: ComponentPropSource<'a>,
     pub(super) inference_outer_vif_guard: Option<&'a str>,
     pub(super) event_inference_usages: &'a super::EmitInferenceDeclarations,
@@ -170,7 +170,7 @@ pub(super) fn emit(
     let fallthrough_box = contract.fallthrough_box.unwrap_or("[]");
     let loose = contextless.as_deref().unwrap_or("false");
     let helper = crate::virtual_ts::helpers::shared_types::LISTENER_CONTRACT.select(true);
-    vize_l0::emit_ts!(
+    vize_shared_lib::emit_ts!(
         ts,
         "{indent}type {alias} = {helper}<{library}, {props_box}, {emit_props_box}, {fallthrough_box}, {listener_key}, {raw_listener_key}, {inferred_args}, {loose}>;\n",
     );

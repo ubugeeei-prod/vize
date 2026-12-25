@@ -4,12 +4,12 @@ import fs from "node:fs";
 import path from "node:path";
 import { sha256 } from "./manifest.mjs";
 import { compileProductObserver, observerBuildArgs } from "./observer-build.ts";
-import { rustRoots } from "../../tools/support/repository-layout.ts";
+import { rustRoots } from "../../.x/support/repository-layout.ts";
 
-export const OBSERVER_SOURCE = "crates/vize_glyph/examples/formatter_observe.rs";
+export const OBSERVER_SOURCE = "formatter/formatter/examples/formatter_observe.rs";
 const observerSpec = {
   product: "formatter",
-  packageName: "vize_glyph",
+  packageName: "vize_formatter",
   exampleName: "formatter_observe",
   sourcePath: OBSERVER_SOURCE,
   probes: [["--defaults"], ["--defaults", "--legacy-single-pass"]],
@@ -59,7 +59,7 @@ export function observerSourceIdentity(repoRoot) {
   );
   return {
     sourceRevision: git(repoRoot, ["rev-parse", "HEAD"]),
-    formatterSourceTree: git(repoRoot, ["rev-parse", "HEAD:crates/vize_glyph/src"]),
+    formatterSourceTree: git(repoRoot, ["rev-parse", "HEAD:formatter/formatter/src"]),
     cargoLockSha256: sha256(fs.readFileSync(path.join(repoRoot, "Cargo.lock"))),
     observerSourceSha256: sha256(fs.readFileSync(path.join(repoRoot, OBSERVER_SOURCE))),
   };

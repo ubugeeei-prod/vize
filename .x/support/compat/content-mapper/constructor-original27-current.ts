@@ -260,7 +260,7 @@ function stageSourcePackage(
   for (const name of readdirSync(modules))
     if (name !== "vize" && name !== ".bin")
       symlinkSync(join(modules, name), join(stagedModules, name), "dir");
-  const sourcePackage = realpathSync(join(sourceRoot, "npm/cli")),
+  const sourcePackage = realpathSync(join(sourceRoot, "cli/npm/vize")),
     closure = captureCurrentSdkDeclarations(sourcePackage),
     graph = closure.mapperGraph;
   assertCurrentGraph(graph, sourcePackage);

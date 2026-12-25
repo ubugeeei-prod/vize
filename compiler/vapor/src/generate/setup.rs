@@ -79,7 +79,7 @@ pub(crate) fn generate_imports(ctx: &GenerateContext, runtime_module_name: &str)
     if runtime_module_name == "vue" {
         imports.push_str("'vue'");
     } else {
-        vize_l0::js_string::push_js_string_literal(&mut imports, runtime_module_name);
+        vize_shared_lib::js_string::push_js_string_literal(&mut imports, runtime_module_name);
     }
     imports.push_str(";\n");
     imports

@@ -3,6 +3,6 @@
   pkgs,
   root ? ./.,
 }:
-pkgs.callPackage ./tools/nix/package.nix {
+pkgs.callPackage ./.x/nix/package.nix {
   inherit craneLib root;
 }

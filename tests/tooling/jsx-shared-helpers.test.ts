@@ -6,13 +6,14 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
-import { beforeJsxSharedHelpersSource } from "../../tools/support/compat/content-mapper/jsx-shared-helpers-transition.ts";
-import { beforeFallthroughKeyWitness } from "../../tools/support/compat/content-mapper/fallthrough-key-witness-transition.ts";
-import { recordedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
+import { beforeJsxSharedHelpersSource } from "../../.x/support/compat/content-mapper/jsx-shared-helpers-transition.ts";
+import { beforeFallthroughKeyWitness } from "../../.x/support/compat/content-mapper/fallthrough-key-witness-transition.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const globalsPath = path.join(root, "npm/cli/virtual-ts-globals.d.ts");
-const declarations = path.join(root, "crates/vize_canon/src/virtual_ts/helpers/declarations");
+const globalsPath = path.join(root, "cli/npm/vize/virtual-ts-globals.d.ts");
+const declarations = (name: string) =>
+  recordedSource(`crates/vize_canon/src/virtual_ts/helpers/declarations/${name}`);
 
 const helperNames = [
   "Ctx",
@@ -43,8 +44,8 @@ test("the published ambient set declares every JSX shared helper once", () => {
     assert.equal(names.filter((name) => name === helper).length, 1, helper);
   }
 
-  const context = fs.readFileSync(path.join(declarations, "jsx-context.d.ts.txt"), "utf8");
-  const components = fs.readFileSync(path.join(declarations, "jsx-components.d.ts.txt"), "utf8");
+  const context = fs.readFileSync(declarations("jsx-context.d.ts.txt"), "utf8");
+  const components = fs.readFileSync(declarations("jsx-components.d.ts.txt"), "utf8");
   assert.match(context, /type Ctx</);
   for (const helper of helperNames.slice(1)) assert.ok(components.includes(helper), helper);
 });
@@ -61,7 +62,7 @@ test("older source custody sees the exact pre-publication sources", () => {
   assert.ok(!current.includes("declarations/jsx-context.d.ts.txt"));
   assert.ok(!current.includes("declarations/jsx-components.d.ts.txt"));
   assert.equal(beforeJsxSharedHelpersSource("unrelated.ts", current), current);
-  const globals = fs.readFileSync(globalsPath, "utf8");
+  const globals = fs.readFileSync(recordedSource("npm/cli/virtual-ts-globals.d.ts"), "utf8");
   const previousGlobals = beforeJsxSharedHelpersSource("npm/cli/virtual-ts-globals.d.ts", globals);
   assert.equal(Buffer.byteLength(previousGlobals), 18_023);
   assert.equal(previousGlobals.includes("__vize_jsx_component__"), false);
@@ -98,7 +99,7 @@ const View = (_props: {}, { emit, slots }: Ctx<
 };
 void View;
 `;
-  const sourcePath = path.join(root, "npm/ui/l4-jsx-shared-helper-law.ts");
+  const sourcePath = path.join(root, "ui/ui/l4-jsx-shared-helper-law.ts");
   const options: ts.CompilerOptions = {
     noEmit: true,
     strict: true,

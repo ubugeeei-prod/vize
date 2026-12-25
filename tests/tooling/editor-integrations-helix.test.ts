@@ -11,7 +11,7 @@ function readRepoFile(relativePath: string): string {
 }
 
 test("helix languages.toml registers the vize language server as vize-lsp", () => {
-  const config = readRepoFile("editors/helix/languages.toml");
+  const config = readRepoFile("language_tools/editors/helix/languages.toml");
 
   // Language server registration: the `vize-lsp` executable, with no subcommand.
   assert.match(config, /^\[language-server\.vize\]$/m);
@@ -23,7 +23,7 @@ test("helix languages.toml registers the vize language server as vize-lsp", () =
 });
 
 test("helix languages.toml declares the vue language wired to the vize server", () => {
-  const config = readRepoFile("editors/helix/languages.toml");
+  const config = readRepoFile("language_tools/editors/helix/languages.toml");
 
   // The plain `vue` language entry: scope, file-types and language-servers.
   const vueEntry = config.match(
@@ -36,7 +36,7 @@ test("helix languages.toml declares the vue language wired to the vize server", 
 });
 
 test("helix languages.toml declares the art-vue language with a glob file-type", () => {
-  const config = readRepoFile("editors/helix/languages.toml");
+  const config = readRepoFile("language_tools/editors/helix/languages.toml");
 
   // The `art-vue` language entry: language-id, scope, glob file-type and server.
   const artEntry = config.match(
@@ -50,7 +50,7 @@ test("helix languages.toml declares the art-vue language with a glob file-type",
 });
 
 test("helix languages.toml root markers cover Vite, TypeScript, package.json and .git", () => {
-  const config = readRepoFile("editors/helix/languages.toml");
+  const config = readRepoFile("language_tools/editors/helix/languages.toml");
 
   // Both language entries declare the same set of project root markers via `roots`.
   const rootsLines = config.match(/^roots = \[[^\]]*\]$/gm) ?? [];

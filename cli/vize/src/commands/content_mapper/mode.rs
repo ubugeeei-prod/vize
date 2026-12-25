@@ -52,10 +52,10 @@ impl ProjectionMode {
     }
 
     /// Cached transforms of one mode never serve the other.
-    pub(super) fn config_identity(self, identity: &str) -> vize_l0::String {
+    pub(super) fn config_identity(self, identity: &str) -> vize_shared_lib::String {
         match self {
             Self::Editor => identity.into(),
-            Self::Check => vize_l0::cstr!("{identity}:check"),
+            Self::Check => vize_shared_lib::cstr!("{identity}:check"),
         }
     }
 }

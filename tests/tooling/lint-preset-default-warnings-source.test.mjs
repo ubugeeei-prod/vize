@@ -1,3 +1,4 @@
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -12,6 +13,7 @@ import {
   inverseCurrentSource,
   jsonBytes,
   loadCurrentSourceSuccessors,
+  readAuditedSource,
   replaceBytes,
   sha,
 } from "./support/lint-preset-source-successors.ts";
@@ -26,7 +28,7 @@ const directory = "tests/_fixtures/lint-preset-default-warnings";
 // Later preset-default changes are finite successor rows, newest last. Each
 // row pins both byte identities and is undone before the audits below, so they
 // keep judging the tree they reviewed while presets grow.
-const presetSuccessorBytes = fs.readFileSync(path.join(root, directory, "preset-successors.json"));
+const presetSuccessorBytes = fs.readFileSync(recordedSource(`${directory}/preset-successors.json`));
 const presetSuccessors = JSON.parse(presetSuccessorBytes);
 const currentSources = loadCurrentSourceSuccessors(
   root,
@@ -133,10 +135,7 @@ function inverseCurrent(row, body) {
 
 void test("current source successors preserve whole histories and reject missing, partial, duplicate and unrelated bytes", () => {
   for (const row of currentSources.sources) {
-    const current = inversePatinaCurrentSource(
-      row.path,
-      fs.readFileSync(path.join(root, row.path)),
-    );
+    const current = inversePatinaCurrentSource(row.path, readAuditedSource(row.path));
     identity(inverseCurrentSource(row, current), row.before);
     const hunk = row.hunks.find((hunk) => hunk.after.length > 0);
     const changedByte = Buffer.from(current);
@@ -173,7 +172,7 @@ void test("current source successors preserve whole histories and reject missing
 
 void test("the latest general-default expansion has one exact finite inverse", () => {
   for (const row of currentSources.sources) {
-    const live = fs.readFileSync(path.join(root, row.path));
+    const live = readAuditedSource(row.path);
     const predecessor = inversePatinaCurrentSource(row.path, live);
     identity(predecessor, row.after);
     if (predecessor.equals(live)) continue;
@@ -487,7 +486,7 @@ void test("every locale's rule page and index expose the actual preset membershi
 });
 
 void test("the live nextest config keeps the reviewed lint preset packet overrides", () => {
-  const live = fs.readFileSync(path.join(root, liveNextest), "utf8");
+  const live = fs.readFileSync(recordedSource(liveNextest), "utf8");
   for (const name of [
     "six_default_presets_preserve_complete_cli_warning_off_repair_and_alias_packets",
     "callback_return_ownership_keeps_all_six_whole_cli_packets",

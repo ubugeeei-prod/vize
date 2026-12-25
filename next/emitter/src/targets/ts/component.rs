@@ -2,9 +2,9 @@
 //! lowering keeps literal attributes and bindings in two source-ordered
 //! slices. Merge those slices directly so a spread keeps its precedence.
 
-use vize_l0::{Span, source_frame::SourceRoot};
-use vize_l2::expr::ExprRef;
-use vize_l2::op::{Attribute, BindOp, BindingOp, ComponentOp, DynamicName};
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::{Attribute, BindOp, BindingOp, ComponentOp, DynamicName};
+use vize_shared_lib::{Span, source_frame::SourceRoot};
 
 use super::helpers::{COMPONENT, COMPONENT_SPREAD};
 use super::module::{Cx, ModuleProjectionError};
@@ -230,7 +230,7 @@ fn name_span(cx: &Cx<'_>, name: &str, attr: Span) -> Result<Span> {
 /// Canon's JSX contract accepts Vue's kebab aliases and leaves data/ARIA
 /// keys literal. Uppercasing a Unicode scalar can write multiple scalars.
 fn prop_name(cx: &mut Cx<'_>, name: &str, span: Span) -> Result<()> {
-    let mut canonical = vize_l0::String::default();
+    let mut canonical = vize_shared_lib::String::default();
     let name = if name.contains('-') && !name.starts_with("data-") && !name.starts_with("aria-") {
         let mut uppercase = false;
         for ch in name.chars() {

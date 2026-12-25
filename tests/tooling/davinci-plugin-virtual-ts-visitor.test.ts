@@ -6,9 +6,9 @@ import {
   createVirtualTsVisitorHost,
   defineVisitorPlugin,
   type VisitorEvent,
-} from "../../npm/plugin-sdk/visitor.js";
+} from "../../linter/plugin-sdk/visitor.js";
 
-const native = createRequire(import.meta.url)("../../npm/native/index.js");
+const native = createRequire(import.meta.url)("../../ffi/node/index.js");
 const source = `<script setup lang="ts">
 const message = "hello";
 </script>

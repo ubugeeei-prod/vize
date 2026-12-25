@@ -152,7 +152,7 @@ pub fn check_fors(name: &str, source: &str, old: &[OldFor], s2: &[L2For], counte
         }
         let alias = |position: &str,
                      old_alias: &Option<old_lane::OldText>,
-                     l2_alias: &Option<vize_l0::String>| {
+                     l2_alias: &Option<vize_shared_lib::String>| {
             match (old_alias, l2_alias) {
                 (None, None) => Alias::BothAbsent,
                 (Some(None), Some(_)) => Alias::Compound,

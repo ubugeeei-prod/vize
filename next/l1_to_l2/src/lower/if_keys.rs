@@ -5,16 +5,16 @@
 //! lower/pass public names continue to refer to those same types.
 
 use alloc::vec::Vec as StdVec;
-use vize_l2::provenance::ProvenanceSink;
+use vize_ir_l2::provenance::ProvenanceSink;
 
-use vize_l0::id::NodeId;
-use vize_l0::{String, cstr};
+use vize_shared_lib::id::NodeId;
+use vize_shared_lib::{String, cstr};
 
-pub(crate) use vize_l2::analysis::if_facts::take_carrier_key;
-pub use vize_l2::analysis::if_facts::{BranchKey, BranchKeyKind, IfAnalysis};
+pub(crate) use vize_ir_l2::analysis::if_facts::take_carrier_key;
+pub use vize_ir_l2::analysis::if_facts::{BranchKey, BranchKeyKind, IfAnalysis};
 
 use super::cx::Cx;
-use vize_l2::analysis::fragment_facts::FragmentKey;
+use vize_ir_l2::analysis::fragment_facts::FragmentKey;
 
 /// The duplicate-key message, byte-identical to relief's
 /// `ErrorCode::VIfSameKey` text so the two channels never drift on

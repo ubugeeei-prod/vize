@@ -5,7 +5,7 @@ use super::{
 };
 use crate::source_project::navigation::profile::{Profile, VueConfiguration};
 use std::sync::atomic::AtomicUsize;
-use vize_l0::config::VueVersion;
+use vize_shared_lib::config::VueVersion;
 
 #[test]
 fn module_link_empty_program_keeps_genuine_typed_read_refusal_and_old_queries() {
@@ -24,7 +24,7 @@ fn module_link_empty_program_keeps_genuine_typed_read_refusal_and_old_queries() 
                 Err(ModuleOperandRefusal::Sources(error))
                 if error.kind == ModuleSourceErrorKind::EmptyProgram
                 && error.unit.index() == 0
-                && error.span == vize_l0::Span::new(0, source.len() as u32)));
+                && error.span == vize_shared_lib::Span::new(0, source.len() as u32)));
         }
         assert_eq!(block_on(worker.definition(Position::new(0, 0))), Ok(None));
         assert_eq!(
@@ -57,7 +57,7 @@ fn module_link_dynamic_and_empty_reexport_refuse_the_whole_original_prefix() {
         let worker = worker(&project);
         assert!(matches!(block_on(worker.module_operands()),
             Err(ModuleOperandRefusal::Sources(error)) if error.kind == expected
-            && error.unit.index() == 0 && error.span == vize_l0::Span::new(0, source.len() as u32)));
+            && error.unit.index() == 0 && error.span == vize_shared_lib::Span::new(0, source.len() as u32)));
         assert_eq!(block_on(worker.definition(Position::new(0, 0))), Ok(None));
         assert_eq!(worker.counts(), (1, 2));
     }
@@ -166,7 +166,7 @@ fn module_link_original_legacy_receipt_refuses_only_links_and_keeps_modern_contr
         ("./child.ts", "'\\9'"),
         ("./child.ts", "'\\00'"),
     ] {
-        let source = vize_l0::cstr!("import '{request}';\nconst value={literal};value;");
+        let source = vize_shared_lib::cstr!("import '{request}';\nconst value={literal};value;");
         let documents = DocumentStore::new();
         documents.open(uri(), source.as_str().into(), 1, "javascript".into());
         let project = NativeNavigationProject::new(SourceQueryProject::new(&documents));
@@ -195,8 +195,9 @@ fn module_link_original_legacy_receipt_refuses_only_links_and_keeps_modern_contr
         assert_eq!(worker.counts(), (1, 3));
     }
     for literal in ["0o10", "0x10", "0b10", "'\\x01'", "'\\u0001'", "'\\\\1'"] {
-        let source =
-            vize_l0::cstr!("/*\\056 010*/import '\\x2e/child.ts';\nconst value={literal};value;");
+        let source = vize_shared_lib::cstr!(
+            "/*\\056 010*/import '\\x2e/child.ts';\nconst value={literal};value;"
+        );
         let documents = DocumentStore::new();
         documents.open(uri(), source.as_str().into(), 1, "javascript".into());
         let project = NativeNavigationProject::new(SourceQueryProject::new(&documents));

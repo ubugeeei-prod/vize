@@ -3,7 +3,7 @@
 //! scalar encoding, `is_well_formed` accepts exactly what
 //! `core::str::from_utf8` accepts. Creusot proves `is_well_formed` decides
 //! the logic predicate the composition laws are stated over. This file is a
-//! standalone Kani root (`kani davinci/vize_l0/src/source_io/kani.rs`); no
+//! standalone Kani root (`kani shared/shared_lib/src/source_io/kani.rs`); no
 //! product build includes it or `utf8.rs`.
 
 mod utf8;

@@ -1,8 +1,8 @@
 use crate::targets::dom::artifact::buf::DomLinks;
 use oxc_ast::ast::{ChainElement, Expression};
-use vize_l0::Span;
-use vize_l2::expr::{ExprRef, JsExpr, OpaqueReason};
-use vize_l2::op::OnOp;
+use vize_ir_l2::expr::{ExprRef, JsExpr, OpaqueReason};
+use vize_ir_l2::op::OnOp;
+use vize_shared_lib::Span;
 
 use super::super::{EmitCx, EmitError, UnsupportedReason as Reason, buf::Buf};
 use super::Classified;

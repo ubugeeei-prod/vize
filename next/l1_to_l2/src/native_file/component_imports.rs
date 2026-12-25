@@ -1,8 +1,8 @@
 //! An imported component request uses the original descriptor, Program and L2 operations.
 use super::{NativeSfcIssueKind, NativeSfcObservation};
 use smallvec::SmallVec;
-use vize_l0::{SourceBlock, Span};
-use vize_l2::query::{ComponentImportIssue, ImportedComponentSite, Model};
+use vize_ir_l2::query::{ComponentImportIssue, ImportedComponentSite, Model};
+use vize_shared_lib::{SourceBlock, Span};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ComponentImportRefusal {
@@ -128,7 +128,7 @@ impl<'o, 'a> SetupComponentImports<'o, 'a> {
                 if tail.first().is_some_and(|s| s.name_span().start < end) {
                     let after = tail.partition_point(|s| s.name_span().start < end);
                     let (children, siblings) = tail.split_at(after);
-                    vize_l0::ensure_sufficient_stack(|| region(children, visit))?;
+                    vize_shared_lib::ensure_sufficient_stack(|| region(children, visit))?;
                     sites = siblings;
                 } else {
                     sites = tail;

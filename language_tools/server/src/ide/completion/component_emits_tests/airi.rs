@@ -3,7 +3,7 @@
 use super::{CompletionService, IdeContext, ServerState, imported_declared_events};
 use std::fs;
 use tower_lsp::lsp_types::{CompletionItemKind, CompletionResponse, InsertTextFormat, Url};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 const CHILD: &str = include_str!(
     "../../../../../../tests/_fixtures/differential/lsp/airi-authored-events/CharacterItem.vue.txt"
@@ -76,7 +76,7 @@ fn pinned_airi_component_returns_the_complete_predecessor_and_exact_declared_eve
     for item in &items[40..] {
         assert_eq!(item.kind, Some(CompletionItemKind::EVENT));
         assert_eq!(item.insert_text_format, Some(InsertTextFormat::SNIPPET));
-        let expected = vize_l0::cstr!("{}=\"$1\"", item.label);
+        let expected = vize_shared_lib::cstr!("{}=\"$1\"", item.label);
         assert_eq!(item.insert_text.as_deref(), Some(expected.as_str()));
     }
 }

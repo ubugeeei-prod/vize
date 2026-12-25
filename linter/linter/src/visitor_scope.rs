@@ -5,9 +5,11 @@
 //! template-local bindings from unresolved identifiers.
 
 use oxc_ast::ast::BindingPattern;
-use vize_croquis::drawer::{extract_identifier_refs_retained_with_witness, parse_v_for_expression};
-use vize_l0::CompactString;
-use vize_relief::{ExpressionNode, JsExpression, SimpleExpressionNode};
+use vize_ast::{ExpressionNode, JsExpression, SimpleExpressionNode};
+use vize_semantic::drawer::{
+    extract_identifier_refs_retained_with_witness, parse_v_for_expression,
+};
+use vize_shared_lib::CompactString;
 
 /// Whether a reference that leaves `expression` satisfies `is_target`.
 ///
@@ -117,12 +119,12 @@ mod tests {
         CompactString, ExpressionNode, has_free_reference_retained, parse_slot_scope_variables,
         parse_v_for_variables,
     };
-    use vize_l0::Allocator;
-    use vize_relief::SimpleExpressionNode;
+    use vize_ast::SimpleExpressionNode;
+    use vize_shared_lib::Allocator;
 
     fn make_simple_exp<'a>(allocator: &'a Allocator, content: &'a str) -> ExpressionNode<'a> {
-        ExpressionNode::Simple(vize_l0::Box::new_in(
-            SimpleExpressionNode::new(content, false, vize_relief::SourceLocation::STUB),
+        ExpressionNode::Simple(vize_shared_lib::Box::new_in(
+            SimpleExpressionNode::new(content, false, vize_ast::SourceLocation::STUB),
             &allocator,
         ))
     }
@@ -130,12 +132,12 @@ mod tests {
     fn make_slot_exp<'a>(allocator: &'a Allocator, content: &str) -> ExpressionNode<'a> {
         let source = format!("<Panel v-slot=\"{content}\" />");
         let source = allocator.as_oxc().alloc_str(&source);
-        let (mut root, errors) = vize_armature::parse(allocator, source);
+        let (mut root, errors) = vize_parser::parse(allocator, source);
         assert!(errors.is_empty());
-        let vize_relief::TemplateChildNode::Element(element) = &mut root.children[0] else {
+        let vize_ast::TemplateChildNode::Element(element) = &mut root.children[0] else {
             panic!("original slot owner");
         };
-        let vize_relief::PropNode::Directive(directive) = &mut element.props[0] else {
+        let vize_ast::PropNode::Directive(directive) = &mut element.props[0] else {
             panic!("original slot directive");
         };
         directive.exp.take().expect("original slot value")
@@ -147,12 +149,12 @@ mod tests {
         let template = allocator
             .as_oxc()
             .alloc_str("<div :data-value=\"make(item, eval(code))\"></div>");
-        let (root, errors) = vize_armature::parse(&allocator, template);
+        let (root, errors) = vize_parser::parse(&allocator, template);
         assert!(errors.is_empty(), "{errors:?}");
-        let vize_relief::TemplateChildNode::Element(element) = &root.children[0] else {
+        let vize_ast::TemplateChildNode::Element(element) = &root.children[0] else {
             panic!("original element")
         };
-        let vize_relief::PropNode::Directive(directive) = &element.props[0] else {
+        let vize_ast::PropNode::Directive(directive) = &element.props[0] else {
             panic!("original binding")
         };
         let Some(ExpressionNode::Simple(expression)) = &directive.exp else {

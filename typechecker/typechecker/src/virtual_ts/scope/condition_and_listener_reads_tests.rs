@@ -5,11 +5,11 @@ use crate::virtual_ts::{
     generate_virtual_ts_with_offsets_and_checks,
 };
 use vize_carton::String;
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 fn generate(script: &str, template: &str, check_options: VirtualTsCheckOptions) -> String {
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);

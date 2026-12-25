@@ -11,15 +11,15 @@ import { fileURLToPath } from "node:url";
 import { at, readJson } from "../../json-value.ts";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
-const fixture = path.join(root, "tools/support/compat/nuxt/fixtures/nuxt-sfc-module-id");
+const fixture = path.join(root, ".x/support/compat/nuxt/fixtures/nuxt-sfc-module-id");
 // The frozen Nuxt 5 production reproduction already pins this cohort.
 const dependencies = fs.realpathSync(
-  path.join(root, "tools/support/compat/nuxt/fixtures/nuxt5-runtime-build/node_modules"),
+  path.join(root, ".x/support/compat/nuxt/fixtures/nuxt5-runtime-build/node_modules"),
 );
 const artifacts = path.resolve(
   process.argv[2] ?? path.join(os.tmpdir(), "vize-nuxt-sfc-module-id"),
 );
-const candidateDist = path.join(root, "npm/framework/nuxt/dist");
+const candidateDist = path.join(root, "builders/nuxt/dist");
 
 const versions: Record<string, string> = {};
 for (const [name, version] of [

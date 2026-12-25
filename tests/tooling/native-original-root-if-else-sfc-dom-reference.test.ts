@@ -30,7 +30,7 @@ const ts = createRequire(new URL("../package.json", import.meta.url))(
 ) as typeof import("typescript");
 const inputRaw = fs.readFileSync(
   new URL(
-    "../../crates/vize_atelier_sfc/tests/fixtures/native_original_root_if_else_inputs_vue_3_5_35.json",
+    "../../compiler/sfc/tests/fixtures/native_original_root_if_else_inputs_vue_3_5_35.json",
     import.meta.url,
   ),
   "utf8",
@@ -39,7 +39,7 @@ const pack = readObject(inputRaw);
 const goldens = readObject(
   fs.readFileSync(
     new URL(
-      "../../crates/vize_atelier_sfc/tests/fixtures/native_original_root_if_else_sfc_vue_3_5_35.json",
+      "../../compiler/sfc/tests/fixtures/native_original_root_if_else_sfc_vue_3_5_35.json",
       import.meta.url,
     ),
     "utf8",
@@ -254,7 +254,7 @@ test("six original adjacent If/Else inputs pin providers and twelve genuine mode
     assert.equal(captured.schema, "vize.native-sfc.original-root-if-else-capture");
     assert.equal(
       captured.adapter,
-      "vize_atelier_sfc::compile_native_selected_setup_sfc_dom_with_mode",
+      "vize_compiler_sfc::compile_native_selected_setup_sfc_dom_with_mode",
     );
     const expected = modes.flatMap((current) =>
       fixtures.map((fixture) => ({ id: fixture.id, mode: current })),
@@ -432,7 +432,7 @@ after(() => {
     primaryGoldenMatches === fixtures.length &&
     runtimeGoldenMatches === fixtures.length;
   const common = {
-    adapter: "vize_atelier_sfc::compile_native_selected_setup_sfc_dom_with_mode",
+    adapter: "vize_compiler_sfc::compile_native_selected_setup_sfc_dom_with_mode",
     qualification: qualified
       ? "complete-current-oracles-matched"
       : !captured && primaryComplete && !requireCapture

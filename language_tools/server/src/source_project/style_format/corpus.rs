@@ -9,12 +9,12 @@ use std::{
     process::{Command, Stdio},
 };
 use tower_lsp::lsp_types::Url;
-use vize_glyph::{EndOfLine, FormatOptions};
-use vize_l0::config::{VueDialect, VueVersion};
-use vize_l1::container::vue::{
+use vize_formatter::{EndOfLine, FormatOptions};
+use vize_ir_l1::container::vue::{
     DescriptorOptions,
     boundary::{split_blocks, tag_name_eq},
 };
+use vize_shared_lib::config::{VueDialect, VueVersion};
 
 #[derive(Default)]
 struct Counts {
@@ -200,7 +200,7 @@ fn original_edits_match_the_stock_formatter_preprocessor_and_current_editor() {
     }
     assert_eq!(generated.checked, 72);
     let mut child = Command::new("node")
-        .arg(root.join("crates/vize_atelier_sfc/tests/observed_scss/oracle.ts"))
+        .arg(root.join("compiler/sfc/tests/observed_scss/oracle.ts"))
         .arg("--correctness-only")
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())

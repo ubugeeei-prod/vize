@@ -16,9 +16,11 @@
 use crate::support;
 
 use vize_atelier_core::options::{BindingMetadata, BindingType, CodegenMode, CodegenOptions};
-use vize_atelier_dom::DomCompilerOptions;
-use vize_l0::FxHashMap;
-use vize_l4::targets::dom::artifact::{BindingKind, BindingTable, DomEmitMode, DomEmitOptions};
+use vize_compiler_emitter::targets::dom::artifact::{
+    BindingKind, BindingTable, DomEmitMode, DomEmitOptions,
+};
+use vize_compiler_vdom::DomCompilerOptions;
+use vize_shared_lib::FxHashMap;
 
 const BATTERY: &[(&str, &str)] = &[
     // The source expression is processed before `renderList` is
@@ -210,12 +212,12 @@ fn the_same_battery_agrees_without_the_inline_option() {
 fn the_import_list_places_unref_by_the_node_that_needed_it() {
     let metadata = metadata();
     let table = table(&metadata);
-    let allocator = vize_l0::Allocator::new();
+    let allocator = vize_shared_lib::Allocator::new();
     let imports = |src: &str| {
-        vize_l4::targets::dom::artifact::emit_dom_source_with_options(
+        vize_compiler_emitter::targets::dom::artifact::emit_dom_source_with_options(
             &allocator,
             src,
-            vize_l1_to_l2::LegacyCaps::VUE3,
+            vize_ir_l1_to_l2::LegacyCaps::VUE3,
             &emit_options(&table, true),
         )
         .expect("unref order witness must emit")

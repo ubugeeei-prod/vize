@@ -2,7 +2,7 @@
 #![expect(clippy::disallowed_methods, reason = "fixtures use std strings")]
 use std::error::Error;
 
-use vize_fresco::{TerminalSignalHookError, TerminalSignalHookInstallation};
+use vize_tui::{TerminalSignalHookError, TerminalSignalHookInstallation};
 
 use super::super::{DoctorTuiError, prepare_signal_supervision};
 

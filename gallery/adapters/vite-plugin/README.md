@@ -1,5 +1,8 @@
 # @vizejs/vite-plugin-musea
 
+> **Experimental.** This package can change in any release. See the
+> [support tiers](https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#package-support-tiers).
+
 Vite plugin for Musea - Vue component gallery and documentation.
 
 ## Installation

@@ -3,10 +3,10 @@
 //! Warn when a component's **own** template complexity exceeds the
 //! corpus-pinned thresholds (Davinci P4-9b): cyclomatic complexity above 11
 //! or cognitive complexity above 16, the full-corpus p95 recorded in
-//! `docs/davinci/plan/complexity-metrics.md`.
+//! `docs/next/plan/complexity-metrics.md`.
 //!
 //! The facts come from the L2 `template-complexity` fact group
-//! (`vize_l1_to_l2::pass::cfg`, read under this rule's declared demand)
+//! (`vize_ir_l1_to_l2::pass::cfg`, read under this rule's declared demand)
 //! over the lowered template — `v-if` /
 //! `v-else-if` / `v-else` branches, `v-for` loops, scoped-slot nesting and
 //! the logical and conditional operators of every evaluated expression —
@@ -43,11 +43,11 @@
 //! </template>
 //! ```
 
-use vize_l0::analysis::{Analysis, AnalysisConsumer, Demand};
-use vize_l1_to_l2::pass::cfg::{
+use vize_ir_l1_to_l2::pass::cfg::{
     COGNITIVE_WARN_ABOVE, CYCLOMATIC_WARN_ABOVE, Contribution, TemplateComplexityGroup,
     template_facts,
 };
+use vize_shared_lib::analysis::{Analysis, AnalysisConsumer, Demand};
 
 use crate::context::LintContext;
 use crate::diagnostic::{LintDiagnostic, Severity};
@@ -86,7 +86,7 @@ impl Rule for MaxTemplateComplexity {
         // A foreign template dialect or an external `src` has no L1 tree
         // here; the rule stays silent rather than guess.
         if template.src.is_some()
-            || !vize_l1::container::lang::is_html_template(template.lang.as_deref())
+            || !vize_ir_l1::container::lang::is_html_template(template.lang.as_deref())
         {
             return;
         }
@@ -106,7 +106,7 @@ impl Rule for MaxTemplateComplexity {
 
         let mut diagnostic = LintDiagnostic::warn(
             META.name,
-            vize_l0::cstr!(
+            vize_shared_lib::cstr!(
                 "Template complexity is too high: cyclomatic {} (limit {CYCLOMATIC_WARN_ABOVE}), cognitive {} (limit {COGNITIVE_WARN_ABOVE})",
                 facts.cyclomatic,
                 facts.cognitive,
@@ -144,13 +144,13 @@ fn top_contributors(rows: &[Contribution]) -> impl Iterator<Item = &Contribution
     ranked.into_iter()
 }
 
-fn label(row: &Contribution) -> vize_l0::String {
+fn label(row: &Contribution) -> vize_shared_lib::String {
     let nesting = if row.nesting == 0 {
-        vize_l0::String::default()
+        vize_shared_lib::String::default()
     } else {
-        vize_l0::cstr!(" at nesting {}", row.nesting)
+        vize_shared_lib::cstr!(" at nesting {}", row.nesting)
     };
-    vize_l0::cstr!(
+    vize_shared_lib::cstr!(
         "{}{nesting}: +{} cognitive, +{} cyclomatic",
         row.kind.as_str(),
         row.cognitive,

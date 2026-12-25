@@ -6,7 +6,7 @@ use std::path::Path;
 use std::process::Command;
 
 use serde_json::Value;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 use crate::support::vue_javascript_modes::{MODES, expected, link_vue, write};
 use crate::support::{corsa_path, corsa_requirement};

@@ -7,12 +7,12 @@ import { pathToFileURL } from "node:url";
 
 const pack = JSON.parse(
   fs.readFileSync(
-    new URL("../../davinci/vize_l4/tests/fixtures/dom-props-vue-3.5.35.json", import.meta.url),
+    new URL("../../next/emitter/tests/fixtures/dom-props-vue-3.5.35.json", import.meta.url),
     "utf8",
   ),
 );
 const hash = (text: string) => createHash("sha256").update(text).digest("hex");
-const fromUi = createRequire(new URL("../../npm/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
 const fromVue = createRequire(fromUi.resolve("vue/package.json"));
 const compiler = fromVue("@vue/compiler-dom");
 const vue = fromVue("vue");

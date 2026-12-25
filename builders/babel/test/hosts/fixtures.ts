@@ -36,7 +36,7 @@ export interface HostFixture {
 }
 
 const applicationFile = new URL(
-  "../../../../../examples/jsx-tsx/src/AccessibleMedia.jsx",
+  "../../../../examples/jsx-tsx/src/AccessibleMedia.jsx",
   import.meta.url,
 );
 const applicationSource = fs.readFileSync(applicationFile, "utf8");

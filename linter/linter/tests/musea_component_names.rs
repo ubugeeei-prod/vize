@@ -1,7 +1,7 @@
 //! Original Art filename regressions and unchanged complete template diagnostics.
 #![expect(clippy::disallowed_macros, reason = "compare complete fixture results")]
 
-use vize_patina::{LintPreset, LintResult, Linter, RuleRegistry, Severity};
+use vize_linter::{LintPreset, LintResult, Linter, RuleRegistry, Severity};
 
 const BUTTON: &str = include_str!("fixtures/musea-component-names/my-button.art.vue.txt");
 const BADGE: &str = include_str!("fixtures/musea-component-names/Badge.art.vue.txt");
@@ -84,7 +84,7 @@ fn ordinary_component_names_and_case_sensitive_suffix_keep_their_complete_findin
 fn every_variant_keeps_the_entire_unrelated_diagnostic_and_original_attribute_span() {
     let source = "<!--界-->\r\n<art title=\"Focus\"><variant name=\"One\"><input autofocus /></variant>\r\n<variant name=\"Two\"><input autofocus /></variant></art>";
     let mut registry = RuleRegistry::new();
-    registry.register(Box::new(vize_patina::rules::a11y::NoAutofocus));
+    registry.register(Box::new(vize_linter::rules::a11y::NoAutofocus));
     let baseline = Linter::with_registry(registry).lint_sfc(source, "Badge.art.vue");
     let configured = names()
         .with_enabled_rules(Some(vec![

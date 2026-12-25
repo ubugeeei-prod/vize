@@ -131,8 +131,8 @@ mod tests {
     use crate::rules::script::{ScriptLinter, script_source_type};
     use oxc_allocator::Allocator;
     use oxc_parser::Parser;
-    use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
-    use vize_l0::String;
+    use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+    use vize_shared_lib::String;
 
     fn create_linter() -> ScriptLinter {
         let mut linter = ScriptLinter::new();

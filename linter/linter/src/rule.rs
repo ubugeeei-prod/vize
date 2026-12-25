@@ -14,7 +14,7 @@ use crate::markup::MarkupRule;
 use crate::preset::LintPreset;
 use std::borrow::Cow;
 use std::sync::OnceLock;
-use vize_relief::{DirectiveNode, ElementNode, ForNode, IfNode, InterpolationNode, RootNode};
+use vize_ast::{DirectiveNode, ElementNode, ForNode, IfNode, InterpolationNode, RootNode};
 
 /// Rule category for organization
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -2,7 +2,7 @@
 
 use corsa::api::{ApiFileSystem, DirectoryEntries, FileSystemCapabilities, ReadFileResult};
 use std::path::{Path, PathBuf};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 pub(super) struct ProjectionFileSystem {
     path: PathBuf,

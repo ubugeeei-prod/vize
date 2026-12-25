@@ -3,8 +3,8 @@
 use super::HtmlSelfClosingStyle;
 use crate::diagnostic::{Fix, TextEdit};
 use crate::rules::opinionated::vue::authored_element::{closing, opening};
-use vize_l0::{String, cstr, is_void_tag};
-use vize_relief::{ElementNode, Namespace};
+use vize_ast::{ElementNode, Namespace};
+use vize_shared_lib::{String, cstr, is_void_tag};
 
 pub(super) fn element_fix(
     source: &str,

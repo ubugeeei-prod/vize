@@ -35,8 +35,8 @@ use crate::diagnostic::Severity;
 use crate::ir::ByteRange;
 use crate::markup::{MarkupAttribute, MarkupContext, MarkupDirective, MarkupElement, MarkupRule};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l0::dialect::VueDialect;
-use vize_relief::{DirectiveNode, ElementNode};
+use vize_ast::{DirectiveNode, ElementNode};
+use vize_shared_lib::dialect::VueDialect;
 
 mod native;
 
@@ -153,7 +153,7 @@ mod tests {
     use crate::linter::Linter;
     use crate::preset::LintPreset;
     use crate::rule::RuleRegistry;
-    use vize_l0::config::VueVersion;
+    use vize_shared_lib::config::VueVersion;
 
     const RULE: &str = "vue/no-deprecated-slot-attribute";
 

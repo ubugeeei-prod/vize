@@ -6,11 +6,11 @@ fn implicit_name_owner_is_diagnostic_only_before_native_caret_rows_are_split() {
         ProjectionFeatures, VirtualTsGenerationOptions, VirtualTsOptions,
         generate_virtual_ts_with_offsets_and_checks,
     };
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = "defineSlots<{ header(): unknown }>()";
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, "<slot />");
+    let (root, _) = vize_parser::parse(&allocator, "<slot />");
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);

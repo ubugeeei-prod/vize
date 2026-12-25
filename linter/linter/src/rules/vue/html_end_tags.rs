@@ -24,8 +24,8 @@
 use crate::context::LintContext;
 use crate::diagnostic::{Fix, LintDiagnostic, Severity, TextEdit};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l0::cstr;
-use vize_relief::{ElementNode, ElementType, RootNode, SourceLocation, TemplateChildNode};
+use vize_ast::{ElementNode, ElementType, RootNode, SourceLocation, TemplateChildNode};
+use vize_shared_lib::cstr;
 
 use super::authored_closing;
 
@@ -37,7 +37,7 @@ static META: RuleMeta = RuleMeta {
     default_severity: Severity::Warning,
 };
 
-/// HTML optional end tags. Matches the tags `vize_armature` closes without
+/// HTML optional end tags. Matches the tags `vize_parser` closes without
 /// emitting `MissingEndTag`.
 const OPTIONAL_END_TAGS: &[&str] = &[
     "li", "dt", "dd", "p", "rt", "rp", "optgroup", "option", "thead", "tbody", "tfoot", "tr", "td",
@@ -180,9 +180,11 @@ fn child_extent(
     limit: u32,
 ) -> Extent {
     match child {
-        TemplateChildNode::Element(element) => vize_l0::recursion::ensure_sufficient_stack(|| {
-            element_extent(ctx, element, cursor, limit)
-        }),
+        TemplateChildNode::Element(element) => {
+            vize_shared_lib::recursion::ensure_sufficient_stack(|| {
+                element_extent(ctx, element, cursor, limit)
+            })
+        }
         other => plain_extent(other.loc(), limit),
     }
 }
@@ -383,7 +385,7 @@ fn is_void_element(tag: &str) -> bool {
     lower
         .get(..bytes.len())
         .and_then(|bytes| std::str::from_utf8(bytes).ok())
-        .is_some_and(vize_l0::is_void_tag)
+        .is_some_and(vize_shared_lib::is_void_tag)
 }
 
 /// Offset after `</tag>` when it occupies `[from, limit)`, aside from

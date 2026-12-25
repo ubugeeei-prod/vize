@@ -2,5 +2,5 @@
 // published Zed extension.
 exclude = new Listing {
   "./tests/**"
-  "./editors/zed/**"
+  "./language_tools/editors/zed/**"
 }

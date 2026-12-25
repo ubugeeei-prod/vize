@@ -1,13 +1,13 @@
 //! Independent current and historical wire oracles over the same owned IR.
 
-use vize_l0::dump::{Dump, Error, Mode};
-use vize_l0::key::{ArtifactKey, KeyedArtifact};
-use vize_l0::{Span, String, cstr};
-use vize_l2::dump::historical::v1::Page as HistoricalPage;
-use vize_l2::dump::provenance::{Page as ProvenancePage, Record};
-use vize_l2::dump::{Attribute, Comment, Element, Expr, Interpolation, Op, Page, Text};
-use vize_l2::expr::OpaqueReason;
-use vize_l2::op::Namespace;
+use vize_ir_l2::dump::historical::v1::Page as HistoricalPage;
+use vize_ir_l2::dump::provenance::{Page as ProvenancePage, Record};
+use vize_ir_l2::dump::{Attribute, Comment, Element, Expr, Interpolation, Op, Page, Text};
+use vize_ir_l2::expr::OpaqueReason;
+use vize_ir_l2::op::Namespace;
+use vize_shared_lib::dump::{Dump, Error, Mode};
+use vize_shared_lib::key::{ArtifactKey, KeyedArtifact};
+use vize_shared_lib::{Span, String, cstr};
 
 const CURRENT: &str = r#"[l2-dump-v2]
 ops=6
@@ -195,7 +195,7 @@ fn recipe4_preserves_relative_offsets_and_before_base_injectivity() {
 
 #[test]
 fn typed_slots_project_only_to_the_identical_frozen_legacy_wire_record() {
-    use vize_l2::dump::{Binding, Component, SlotsObject, VueDirective};
+    use vize_ir_l2::dump::{Binding, Component, SlotsObject, VueDirective};
     let value = Expr::Js {
         source: String::from(r#"pick("猫&")"#),
         span: Span::new(9, 21),

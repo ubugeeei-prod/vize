@@ -6,10 +6,10 @@ mod support {
 }
 
 use serde::Deserialize;
-use vize_l0::{Span, String, cstr};
-use vize_l2::framework::vue::{
+use vize_ir_l2::framework::vue::{
     ComponentOptions, ComponentShape, OptionKey, OptionMember, OptionMemberKind,
 };
+use vize_shared_lib::{Span, String, cstr};
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]

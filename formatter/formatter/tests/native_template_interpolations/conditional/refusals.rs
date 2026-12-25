@@ -2,10 +2,10 @@
 
 use super::{SCRIPTS, assert_preserved, format, options};
 use crate::{operands, selected};
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     ExpressionRefusal, LineEnding, NativeTemplateRefusal, native_template_document,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn unsupported_conditional_test_consequent_or_alternate_refuses_the_complete_document() {
@@ -40,7 +40,7 @@ fn unsupported_conditional_test_consequent_or_alternate_refuses_the_complete_doc
                 continue;
             }
             let arena = Allocator::default();
-            let source = vize_l0::cstr!(
+            let source = vize_shared_lib::cstr!(
                 "<template>{{{{a?b:c}}}}<p>{{{{/*原*/ {content}}}}}</p></template>{script}"
             );
             let owner = selected(&arena, &source);
@@ -108,7 +108,7 @@ fn incomplete_conditionals_keep_syntax_holes_and_refuse_after_a_supported_origin
     for content in ["a?b:", "a?:c", "a?b", "a?b:c?"] {
         for script in SCRIPTS {
             let arena = Allocator::default();
-            let source = vize_l0::cstr!(
+            let source = vize_shared_lib::cstr!(
                 "<template>{{{{a?b:c}}}}<p>{{{{/*kept*/ {content}}}}}</p></template>{script}"
             );
             let owner = selected(&arena, &source);
@@ -146,7 +146,7 @@ fn original_non_ascii_operator_gaps_do_not_inherit_plain_gap_formatting_authorit
     ] {
         for script in SCRIPTS {
             let arena = Allocator::default();
-            let source = vize_l0::cstr!("<template>{{{{{content}}}}}</template>{script}");
+            let source = vize_shared_lib::cstr!("<template>{{{{{content}}}}}</template>{script}");
             let owner = selected(&arena, &source);
             let original = operands(&owner);
             let operand = original.first().unwrap();
@@ -219,15 +219,15 @@ fn genuine_conditional_operands_cannot_be_foreign_missing_extra_reversed_or_dupl
 
 #[test]
 fn independent_genuine_conditional_unary_depth_keeps_provider_and_document_limits() {
-    let supported = vize_l0::cstr!("{}{}c", "a?b:".repeat(3), "!".repeat(13));
+    let supported = vize_shared_lib::cstr!("{}{}c", "a?b:".repeat(3), "!".repeat(13));
     for script in SCRIPTS {
-        let source = vize_l0::cstr!("<template>{{{{{supported}}}}}</template>{script}");
+        let source = vize_shared_lib::cstr!("<template>{{{{{supported}}}}}</template>{script}");
         assert_eq!(
             format(&source, options(200, LineEnding::Lf)),
-            vize_l0::cstr!("{{{{ {}{}c }}}}", "a ? b : ".repeat(3), "! ".repeat(13))
+            vize_shared_lib::cstr!("{{{{ {}{}c }}}}", "a ? b : ".repeat(3), "! ".repeat(13))
         );
-        let content = vize_l0::cstr!("{}{}c", "a?b:".repeat(3), "!".repeat(14));
-        let source = vize_l0::cstr!("<template>{{{{{content}}}}}</template>{script}");
+        let content = vize_shared_lib::cstr!("{}{}c", "a?b:".repeat(3), "!".repeat(14));
+        let source = vize_shared_lib::cstr!("<template>{{{{{content}}}}}</template>{script}");
         let arena = Allocator::default();
         let owner = selected(&arena, &source);
         let original = operands(&owner);

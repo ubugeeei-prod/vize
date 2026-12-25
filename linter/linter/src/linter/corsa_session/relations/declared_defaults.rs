@@ -9,7 +9,7 @@ use super::checker::{CONSTRUCT, Checker};
 use super::{Located, Span};
 use crate::linter::corsa_session::boolean::{CheckerSyntax, syntax_kind};
 use corsa::api::{NodeHandle, SymbolResponse, TypeResponse};
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 
 /// `SymbolFlags.Alias`.
 const SYMBOL_ALIAS: u32 = 1 << 21;

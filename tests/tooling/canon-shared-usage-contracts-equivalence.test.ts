@@ -14,7 +14,7 @@ import {
 // standalone module still spells both, and that spelling is the oracle here.
 const declarations = fs.readFileSync(
   new URL(
-    "../../crates/vize_canon/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
+    "../../typechecker/typechecker/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
     import.meta.url,
   ),
   "utf8",

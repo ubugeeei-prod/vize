@@ -2,10 +2,10 @@
 #[cfg(feature = "scoped-expanded-css")]
 use crate::module::ScopeId;
 use crate::write::EmitDocument;
-use vize_l0::{Span, String};
 #[cfg(feature = "scoped-expanded-css")]
-use vize_l2::style::ScopeAtSelectorEnd;
-use vize_l2::style::{ExpandedRules, Property, RuleRun};
+use vize_ir_l2::style::ScopeAtSelectorEnd;
+use vize_ir_l2::style::{ExpandedRules, Property, RuleRun};
+use vize_shared_lib::{Span, String};
 
 pub fn emit<'a>(program: &impl ExpandedRules<'a>) -> String {
     let rules = program.runs();
@@ -37,8 +37,8 @@ pub fn append<'a>(css: &mut EmitDocument, program: &impl ExpandedRules<'a>) {
 /// Scope the rightmost compound of every selector in the admitted rule program.
 ///
 /// ```compile_fail,E0277
-/// use vize_l2::style::ExpandedRules;
-/// use vize_l4::{module::ScopeId, targets::css_rules, write::EmitDocument};
+/// use vize_ir_l2::style::ExpandedRules;
+/// use vize_compiler_emitter::{module::ScopeId, targets::css_rules, write::EmitDocument};
 /// fn unclassified<'a>(css: &mut EmitDocument, rules: &impl ExpandedRules<'a>, id: ScopeId<'_>) {
 ///     css_rules::append_scoped(css, rules, id, false);
 /// }

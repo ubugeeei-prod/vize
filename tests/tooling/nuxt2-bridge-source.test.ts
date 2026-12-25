@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
-import { prepareNuxt2BridgeSource } from "../../tools/support/compat/nuxt/nuxt2-bridge-source.ts";
+import { prepareNuxt2BridgeSource } from "../../.x/support/compat/nuxt/nuxt2-bridge-source.ts";
 
 function fixture() {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vize-bridge-source-"));
@@ -12,11 +12,11 @@ function fixture() {
   const host = path.join(directory, "host");
   const artifacts = path.join(directory, "artifacts");
   const sources = {
-    "@vizejs/nuxt": "npm/framework/nuxt",
-    "@vizejs/nuxt-lint-config": "npm/framework/nuxt-lint-config",
-    "@vizejs/native": "npm/native",
-    "oxlint-plugin-vize": "npm/linter/oxlint",
-    vize: "npm/cli",
+    "@vizejs/nuxt": "builders/nuxt",
+    "@vizejs/nuxt-lint-config": "linter/adapters/nuxt-lint-config",
+    "@vizejs/native": "ffi/node",
+    "oxlint-plugin-vize": "linter/adapters/oxlint",
+    vize: "cli/npm/vize",
   };
   const writePackage = (target: string, name: string, version = "0.0.0") => {
     fs.mkdirSync(target, { recursive: true });
@@ -28,7 +28,7 @@ function fixture() {
     fs.mkdirSync(path.join(source, "dist"));
     fs.writeFileSync(path.join(source, "dist/index.mjs"), "export default {};\n");
   }
-  writePackage(path.join(root, "npm/framework/nuxt/node_modules/@nuxt/kit"), "@nuxt/kit", "3.11.2");
+  writePackage(path.join(root, "builders/nuxt/node_modules/@nuxt/kit"), "@nuxt/kit", "3.11.2");
   writePackage(path.join(host, "node_modules/@nuxt/bridge"), "@nuxt/bridge", "3.6.1");
   writePackage(
     path.join(host, "node_modules/@nuxt/bridge/node_modules/@nuxt/kit"),
@@ -48,7 +48,7 @@ function fixture() {
 void test("partial source preparation rolls back owned targets and supports a clean retry", () => {
   const f = fixture();
   try {
-    const missing = path.join(f.root, "npm/framework/nuxt-lint-config/dist");
+    const missing = path.join(f.root, "linter/adapters/nuxt-lint-config/dist");
     fs.rmSync(missing, { recursive: true });
     assert.throws(() => prepareNuxt2BridgeSource(f.root, f.host, f.artifacts), /ENOENT/);
     for (const target of f.targets) assert.equal(fs.existsSync(target), false, target);
@@ -73,7 +73,7 @@ void test("partial source preparation rolls back owned targets and supports a cl
     cleanup();
     for (const target of f.targets) assert.equal(fs.existsSync(target), false, target);
     assert.ok(
-      fs.existsSync(path.join(f.root, "npm/native/package.json")),
+      fs.existsSync(path.join(f.root, "ffi/node/package.json")),
       "source products remain intact",
     );
   } finally {

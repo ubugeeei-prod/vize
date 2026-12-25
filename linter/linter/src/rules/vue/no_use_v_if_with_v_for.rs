@@ -28,8 +28,8 @@ use crate::context::LintContext;
 use crate::diagnostic::{LintDiagnostic, Severity};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use crate::visitor::parse_v_for_variables;
-use vize_croquis::drawer::retained_expression_refs;
-use vize_relief::{DirectiveNode, ElementNode, ExpressionNode, PropNode};
+use vize_ast::{DirectiveNode, ElementNode, ExpressionNode, PropNode};
+use vize_semantic::drawer::retained_expression_refs;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-use-v-if-with-v-for",
@@ -306,7 +306,7 @@ mod tests {
             format!("{open}item.active{close}"),
             format!("{open}ready{close}"),
         ] {
-            let source = vize_l0::cstr!(
+            let source = vize_shared_lib::cstr!(
                 r#"<template><div v-for="item in items" v-if="{condition}">{{{{ item }}}}</div></template>"#
             );
             // The exemption needs a confirmed reference, so it never applies.

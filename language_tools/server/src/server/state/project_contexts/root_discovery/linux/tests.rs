@@ -1,5 +1,5 @@
 use std::{fs, os::unix::ffi::OsStrExt};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 use super::{ChangeTrackerState, DirectoryMarkers, directory_markers, observe_records};
 use crate::server::state::project_contexts::root_discovery::standard_directory_markers;

@@ -12,9 +12,9 @@
 //! compiled module's TypeScript; without it, the option is refused.
 
 use alloc::{vec, vec::Vec};
-use vize_l0::{Allocator, String, cstr};
-use vize_l1::markup::tsrx;
-use vize_l2::lang::tsrx::{TsrxIssueKind, lower};
+use vize_ir_l1::markup::tsrx;
+use vize_ir_l2::lang::tsrx::{TsrxIssueKind, lower};
+use vize_shared_lib::{Allocator, String, cstr};
 
 mod component;
 mod dom;
@@ -129,7 +129,7 @@ pub enum EmitIssue {
 }
 
 impl Failure {
-    fn emit(issue: EmitIssue, span: vize_l0::Span) -> Self {
+    fn emit(issue: EmitIssue, span: vize_shared_lib::Span) -> Self {
         Self {
             diagnostics: vec![Diagnostic {
                 code: Code::Emit(issue),
@@ -240,10 +240,10 @@ mod tests;
 /// Syntax and region lowering take precedence over target and capability refusals.
 #[cfg(feature = "retained-tsrx")]
 pub fn compile_prepared(
-    prepared: vize_l1_to_l2::lower::tsrx::PreparedTsrx<'_>,
+    prepared: vize_ir_l1_to_l2::lower::tsrx::PreparedTsrx<'_>,
     options: &CompileOptions<'_>,
 ) -> Result<Compiled, Failure> {
-    use vize_l1_to_l2::lower::tsrx::RegionLowering;
+    use vize_ir_l1_to_l2::lower::tsrx::RegionLowering;
 
     let module = prepared.module();
     let arena = prepared.arena();

@@ -6,8 +6,8 @@
 //! nothing known (a DOM interface such as `ScrollIntoViewOptions`, `any`, a
 //! type parameter) may be an object, so the prop is left unchecked.
 
-use vize_croquis::types::world::TypeDeclarationKind;
-use vize_croquis::types::{ResolvedTypeWorld, TypeLookup};
+use vize_semantic::types::world::TypeDeclarationKind;
+use vize_semantic::types::{ResolvedTypeWorld, TypeLookup};
 
 /// Alias hops followed before a type is treated as unknown.
 const MAX_ALIAS_DEPTH: usize = 4;

@@ -13,8 +13,8 @@ use oxc_ast_visit::Visit;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use poc_support::{Error, View, indent, line_indent};
-use vize_l0::{Allocator, Span, String, cstr};
-use vize_l4::write::{NoLinks, Writer};
+use vize_compiler_emitter::write::{NoLinks, Writer};
+use vize_shared_lib::{Allocator, Span, String, cstr};
 
 /// Compile one Solid JSX module to a JavaScript module.
 pub fn compile(source: &str) -> Result<String, Error> {

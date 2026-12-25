@@ -2,7 +2,7 @@
 
 use super::{ElementView, OwnedComponent, Parent};
 use crate::markup::{Element, ElementClose, SurfaceChild, Token};
-use vize_l0::{SourceBlock, Span};
+use vize_shared_lib::{SourceBlock, Span};
 
 /// The original construction outcome, without an invented closing name.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -30,13 +30,13 @@ pub enum ElementNameRefusal {
 ///
 /// Raw elements and source coordinates cannot mint this receipt:
 /// ```compile_fail
-/// use vize_l1::markup::ElementNames;
+/// use vize_ir_l1::markup::ElementNames;
 /// fn forge() { let _ = ElementNames { opening: Default::default() }; }
 /// ```
 /// The actual original owner must remain alive:
 /// ```compile_fail
-/// use vize_l0::{Allocator, SourceRoot};
-/// use vize_l1::markup::OwnedComponent;
+/// use vize_shared_lib::{Allocator, SourceRoot};
+/// use vize_ir_l1::markup::OwnedComponent;
 /// let arena = Allocator::default();
 /// let owner = OwnedComponent::parse_in(&arena, SourceRoot::new("<p></p>").unwrap().whole_block()).unwrap();
 /// let element = owner.children().next().unwrap().into_element().unwrap();
@@ -228,7 +228,7 @@ mod tests {
     use crate::container::{Vue, vue::DescriptorOptions};
     use crate::markup::{ElementClose, check_fidelity};
     use crate::markup::{OwnedComponent, SelectedTemplateComponent};
-    use vize_l0::{
+    use vize_shared_lib::{
         Allocator, SourceRoot, Span,
         config::{VueDialect, VueVersion},
         line_index::LineBreaks,
@@ -341,8 +341,8 @@ mod tests {
     #[test]
     fn equal_text_from_distinct_source_allocations_never_grants_original_membership() {
         let arena = Allocator::default();
-        let source = vize_l0::String::from("<p></p>");
-        let other_source = vize_l0::String::from("<p></p>");
+        let source = vize_shared_lib::String::from("<p></p>");
+        let other_source = vize_shared_lib::String::from("<p></p>");
         let owner =
             OwnedComponent::parse_in(&arena, SourceRoot::new(&source).unwrap().whole_block())
                 .unwrap();

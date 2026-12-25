@@ -79,7 +79,7 @@ fn same_site(expected: TemplateSiteRef<'_, '_>, actual: TemplateSiteRef<'_, '_>)
 
 #[test]
 fn interval_tree_preserves_duplicate_and_crossing_spans() {
-    use vize_l0::Span;
+    use vize_shared_lib::Span;
     let spans = [
         (1, 6),
         (0, 15),

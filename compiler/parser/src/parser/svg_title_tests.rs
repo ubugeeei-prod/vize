@@ -6,8 +6,8 @@
 )]
 
 use super::parse;
-use vize_l0::Allocator;
-use vize_relief::{ExpressionNode, TemplateChildNode};
+use vize_ast::{ExpressionNode, TemplateChildNode};
+use vize_shared_lib::Allocator;
 
 fn observe(children: &[TemplateChildNode<'_>], values: &mut Vec<String>) {
     for child in children {

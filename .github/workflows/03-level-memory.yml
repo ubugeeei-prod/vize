@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/03-level-memory/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/03-level-memory/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Benchmark - Level memory
 
 # Paired runs require a base after the 104-row registry landed. The base and
@@ -38,8 +38,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/03-level-memory/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/03-level-memory/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - name: Checkout candidate and collector
@@ -80,7 +80,7 @@ jobs:
       - name: Test missing, stale, forged and partial evidence refusal
         run: node --test head/tests/tooling/level-memory-collector.test.mjs
       - name: Build all thirteen original providers and collect all paired observations
-        run: node head/tools/benchmarks/scripts/level-memory.mjs "$GITHUB_WORKSPACE/base" "$GITHUB_WORKSPACE/head" "$GITHUB_WORKSPACE/level-memory"
+        run: node head/.x/benchmarks/scripts/level-memory.mjs "$GITHUB_WORKSPACE/base" "$GITHUB_WORKSPACE/head" "$GITHUB_WORKSPACE/level-memory"
       - name: Retain whole reports and process provenance on success or failure
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

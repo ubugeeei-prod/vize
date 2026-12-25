@@ -5,16 +5,16 @@ import os from "node:os";
 import nodePath from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
-import { beforeDefaultExportProjection } from "../../tools/support/compat/content-mapper/default-export-projection-transition.ts";
-import { beforeGenericHoistedAlias } from "../../tools/support/compat/content-mapper/generic-hoisted-alias-transition.ts";
-import { beforeSharedTemplateRefTargetsSource } from "../../tools/support/compat/content-mapper/shared-template-ref-targets-transition.ts";
-import { beforeCheckModeGenerator } from "../../tools/support/compat/content-mapper/check-mode-successor.ts";
-import { beforeComponentHoverGaps } from "../../tools/support/compat/content-mapper/component-hover-gaps-transition.ts";
-import { beforeLibTypeShadowingAudit } from "../../tools/support/compat/content-mapper/lib-type-shadowing-audit-transition.ts";
+import { beforeDefaultExportProjection } from "../../.x/support/compat/content-mapper/default-export-projection-transition.ts";
+import { beforeGenericHoistedAlias } from "../../.x/support/compat/content-mapper/generic-hoisted-alias-transition.ts";
+import { beforeSharedTemplateRefTargetsSource } from "../../.x/support/compat/content-mapper/shared-template-ref-targets-transition.ts";
+import { beforeCheckModeGenerator } from "../../.x/support/compat/content-mapper/check-mode-successor.ts";
+import { beforeComponentHoverGaps } from "../../.x/support/compat/content-mapper/component-hover-gaps-transition.ts";
+import { beforeLibTypeShadowingAudit } from "../../.x/support/compat/content-mapper/lib-type-shadowing-audit-transition.ts";
 import {
   recordedSource,
   reviewedSource,
-} from "../../tools/support/compat/content-mapper/reviewed-source.ts";
+} from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 const read = (path: string) => readFileSync(recordedSource(path), "utf8");
 const reviewed = (path: string) => readFileSync(reviewedSource(path), "utf8");

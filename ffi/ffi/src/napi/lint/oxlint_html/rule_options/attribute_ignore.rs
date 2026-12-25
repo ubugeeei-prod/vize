@@ -1,5 +1,5 @@
 use serde_json::Value;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 use super::{PatinaLintOptionsNapi, string_enum};
 
@@ -8,11 +8,11 @@ pub(super) fn parse_attribute_option(
     options: &mut PatinaLintOptionsNapi,
 ) -> Result<(), String> {
     let (style, ignore, ignore_tags) = if payload.is_object() {
-        let value: vize_l0::config::AttributeHyphenationOptions =
+        let value: vize_shared_lib::config::AttributeHyphenationOptions =
             serde_json::from_value(payload.clone()).map_err(|error| cstr!("{error}"))?;
         let style = match value.style {
-            vize_l0::config::HyphenationStyle::Always => "always",
-            vize_l0::config::HyphenationStyle::Never => "never",
+            vize_shared_lib::config::HyphenationStyle::Always => "always",
+            vize_shared_lib::config::HyphenationStyle::Never => "never",
         };
         (
             style,

@@ -17,11 +17,11 @@ use super::spread_reserved_props::rewrite_reserved_spread_references;
 use crate::virtual_ts::template_binding_access::TemplateBindingAccess;
 use prop_entry::append_prop_entry;
 use vize_carton::append;
-use vize_croquis::{
+use vize_semantic::{
     ScopeChain, ScopeId,
     croquis::{ComponentUsage, SpreadProp},
 };
-use vize_l0::ts;
+use vize_shared_lib::ts;
 
 pub(super) mod binding_read;
 pub(crate) use binding_read::{flush as flush_binding_reads, reset as reset_binding_reads};

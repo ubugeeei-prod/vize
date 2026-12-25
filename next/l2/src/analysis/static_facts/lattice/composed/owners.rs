@@ -5,7 +5,7 @@
 use super::StaticAnalysis;
 use crate::analysis::static_facts::StaticLevel;
 use alloc::vec::Vec;
-use vize_l0::{FxHashMap, SmallVec, id::NodeId};
+use vize_shared_lib::{FxHashMap, SmallVec, id::NodeId};
 
 /// The original stage-local id, copied by value when hashing or exposing it.
 /// Its byte alignment lets the hash table keep each complete bucket in five bytes.
@@ -161,7 +161,7 @@ mod tests {
     #[test]
     fn sparse_descendants_and_earlier_parents_keep_full_ids_and_replace_in_place() {
         let mut owners = OwnerAnalysis::default();
-        let mut original = vize_l0::side_table::SideTable::default();
+        let mut original = vize_shared_lib::side_table::SideTable::default();
         for (index, code) in [
             (4, 2),
             (1_000_000, 31),

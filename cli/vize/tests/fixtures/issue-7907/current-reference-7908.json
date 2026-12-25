@@ -5,7 +5,7 @@
   "historicCorpusSha256": "dad987b8bbfd1d89640a4dc600da57545b038ab7006bede88453b91648439c26",
   "historicProducerLaw": {
     "file": "browser_diagnostic_origin-before-7908.rs.fixture",
-    "sha256": "cff98c35470c2145985851e8299960ad2c8bc8dddde7f3b548b154beadbcd04b"
+    "sha256": "dfa9c0f288fea3f05b57849cffb1dba042a523f66c07529b2a6bcbdc558de5bd"
   },
   "cases": [
     {

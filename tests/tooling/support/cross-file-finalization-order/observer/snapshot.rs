@@ -1,8 +1,8 @@
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
-use vize_croquis::{ScopeData, facts};
-use vize_croquis_cf::{CrossFileAnalyzer, DependencyEdge};
-use vize_l0::cstr;
+use vize_semantic::{ScopeData, facts};
+use vize_semantic_project::{CrossFileAnalyzer, DependencyEdge};
+use vize_shared_lib::cstr;
 
 pub fn snapshot(analyzer: &mut CrossFileAnalyzer) -> Value {
     let mut result = analyzer.analyze();
@@ -17,7 +17,7 @@ pub fn snapshot(analyzer: &mut CrossFileAnalyzer) -> Value {
                 Some(json!({"source": data.source, "typeOnly": data.is_type_only}))
             } else { None }
         }).collect();
-        let usage_targets: Vec<_> = vize_croquis_cf::facts::component_usage_targets(analyzer.registry(), entry.id).into_iter().map(|id| id.as_u32()).collect();
+        let usage_targets: Vec<_> = vize_semantic_project::facts::component_usage_targets(analyzer.registry(), entry.id).into_iter().map(|id| id.as_u32()).collect();
         let used_components = facts::used_component_name_list(&entry.analysis);
         let index_lookups: Vec<_> = used_components.iter().map(|name| json!({"name":name,"target":analyzer.graph().find_by_component(name).map(|id|id.as_u32())})).collect();
         json!({

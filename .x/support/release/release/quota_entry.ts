@@ -10,7 +10,7 @@ import {
 } from "./quota/inventory.ts";
 import { highestReleaseVersion } from "./versions.ts";
 import { readRollingCrateQuota, type CrateQuotaReport } from "./quota.ts";
-import { readReleaseIdentity } from "./quota_ownership.ts";
+import { readReleaseIdentity, releaseFile } from "./quota_ownership.ts";
 
 function requireValue(value: unknown, message: string): asserts value {
   if (!value) throw new Error(message);
@@ -88,7 +88,7 @@ export async function releaseQuota(
     gitBlob: string | null = null;
   if (ownership !== null || source !== undefined) {
     const decoded = decodeCrateInventoryFile(
-      await github(`contents/${CRATE_INVENTORY_PATH}?ref=${inventorySource}`),
+      await releaseFile(github, CRATE_INVENTORY_PATH, inventorySource),
     );
     content = decoded.source;
     gitBlob = decoded.gitBlob;

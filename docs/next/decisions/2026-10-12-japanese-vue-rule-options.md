@@ -15,8 +15,8 @@ documentation change adds no option, preset or production behavior.
 One existing English sentence needed a precise correction. For
 `vue/html-self-closing`, `never` forbids self-closing syntax. It does not require
 paired start/end tags for HTML void elements. The existing
-[rule](../../../crates/vize_patina/src/rules/opinionated/vue/html_self_closing.rs)
-and [fix](../../../crates/vize_patina/src/rules/opinionated/vue/html_self_closing/fix.rs)
+[rule](../../../linter/linter/src/rules/opinionated/vue/html_self_closing.rs)
+and [fix](../../../linter/linter/src/rules/opinionated/vue/html_self_closing/fix.rs)
 already preserve that boundary. Both languages now describe the same policy;
 all code examples and every other English byte are retained.
 

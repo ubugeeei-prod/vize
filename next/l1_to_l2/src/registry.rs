@@ -3,7 +3,7 @@
 //! Conversion owners ask this module for the versioned pattern set they may
 //! apply. Concrete variants stay out of the neutral orchestration modules.
 
-use vize_l0::{FileDialect, pass::Pipeline};
+use vize_shared_lib::{FileDialect, pass::Pipeline};
 
 use crate::dialect::LegacyCaps;
 
@@ -50,13 +50,13 @@ pub const fn legalization_pipeline(caps: LegacyCaps) -> Pipeline {
 /// Whether the scoped-style selected-SFC conversion is registered.
 #[must_use]
 pub fn selected_scoped_sfc(dialect: FileDialect) -> bool {
-    vize_l1::registry::is_standard_vue3_component(dialect)
+    vize_ir_l1::registry::is_standard_vue3_component(dialect)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use vize_l0::{Lang, TemplateSyntaxMode, config::VueVersion, dialect::VueDialect};
+    use vize_shared_lib::{Lang, TemplateSyntaxMode, config::VueVersion, dialect::VueDialect};
 
     #[test]
     fn scoped_pattern_is_registered_only_for_the_existing_profile() {

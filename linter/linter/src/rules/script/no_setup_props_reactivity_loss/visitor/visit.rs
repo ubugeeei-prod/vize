@@ -7,7 +7,7 @@ use oxc_ast_visit::walk::{
     walk_program,
 };
 use oxc_syntax::scope::ScopeFlags;
-use vize_l0::{CompactString, FxHashMap};
+use vize_shared_lib::{CompactString, FxHashMap};
 
 impl<'a> Visit<'a> for Visitor<'_> {
     skip_type_syntax!('a);

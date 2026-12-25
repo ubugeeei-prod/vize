@@ -8,7 +8,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import vm from "node:vm";
-import { discoverWorkspaceServers } from "../../editors/vscode/src/workspace-server.ts";
+import { discoverWorkspaceServers } from "../../language_tools/editors/vscode/src/workspace-server.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -29,7 +29,10 @@ function controlledRealpaths(realpaths) {
     binaries.set(path.win32.join(folder, "node_modules/vize/bin/vize.cjs"), realpaths[index]);
   }
   const source = stripTypeScriptTypes(
-    fs.readFileSync(path.join(root, "editors/vscode/src/workspace-server.ts"), "utf8"),
+    fs.readFileSync(
+      path.join(root, "language_tools/editors/vscode/src/workspace-server.ts"),
+      "utf8",
+    ),
   )
     .replace(/^import[\s\S]*?;\n/gm, "")
     .replace(/^export /gm, "");
@@ -83,7 +86,10 @@ function recordCapability(t, classification, reason, extra = {}) {
     reason,
     ...extra,
   };
-  const destination = path.join(root, "editors/vscode/.vscode-test/workspace-server");
+  const destination = path.join(
+    root,
+    "language_tools/editors/vscode/.vscode-test/workspace-server",
+  );
   fs.mkdirSync(destination, { recursive: true });
   fs.writeFileSync(
     path.join(destination, "windows-identity-capability.json"),

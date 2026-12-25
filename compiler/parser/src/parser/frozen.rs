@@ -1,8 +1,8 @@
 //! Compiler-only custody of authored elements frozen by own or inherited v-pre.
 
 use super::Parser;
-use vize_l0::{Span, Vec};
-use vize_relief::{RootNode, errors::CompilerError};
+use vize_ast::{RootNode, errors::CompilerError};
+use vize_shared_lib::{Span, Vec};
 
 /// Provenance from one existing parser walk, bound to its exact source buffer.
 ///
@@ -71,9 +71,9 @@ impl<'a> Parser<'a> {
     /// records its span.
     #[cold]
     #[inline(never)]
-    pub(in crate::parser) fn freeze_element(&mut self, element: &mut vize_relief::ElementNode<'a>) {
+    pub(in crate::parser) fn freeze_element(&mut self, element: &mut vize_ast::ElementNode<'a>) {
         if self.literal_v_pre_tags() {
-            element.tag_type = vize_relief::ElementType::Element;
+            element.tag_type = vize_ast::ElementType::Element;
         }
         if let Some(spans) = self
             .frozen_elements
@@ -119,7 +119,7 @@ impl<'a> Parser<'a> {
 #[cfg(test)]
 mod tests {
     use super::Parser;
-    use vize_l0::Allocator;
+    use vize_shared_lib::Allocator;
 
     #[test]
     fn opted_in_spans_bind_source_and_literal_classification_is_compiler_only() {
@@ -128,30 +128,33 @@ mod tests {
         let arena = Allocator::new();
         let (root, errors, frozen) = Parser::new(&arena, source).parse_with_frozen_elements();
         let (control, control_errors) = Parser::new(&arena, source).parse();
-        assert_ne!(vize_l0::cstr!("{root:?}"), vize_l0::cstr!("{control:?}"));
-        let vize_relief::TemplateChildNode::Element(owner) = &root.children[0] else {
+        assert_ne!(
+            vize_shared_lib::cstr!("{root:?}"),
+            vize_shared_lib::cstr!("{control:?}")
+        );
+        let vize_ast::TemplateChildNode::Element(owner) = &root.children[0] else {
             panic!("owner")
         };
-        let vize_relief::TemplateChildNode::Element(span) = &owner.children[0] else {
+        let vize_ast::TemplateChildNode::Element(span) = &owner.children[0] else {
             panic!("span")
         };
-        let vize_relief::TemplateChildNode::Element(child) = &span.children[0] else {
+        let vize_ast::TemplateChildNode::Element(child) = &span.children[0] else {
             panic!("Child")
         };
-        assert_eq!(child.tag_type, vize_relief::ElementType::Element);
-        let vize_relief::TemplateChildNode::Element(owner) = &control.children[0] else {
+        assert_eq!(child.tag_type, vize_ast::ElementType::Element);
+        let vize_ast::TemplateChildNode::Element(owner) = &control.children[0] else {
             panic!("owner")
         };
-        let vize_relief::TemplateChildNode::Element(span) = &owner.children[0] else {
+        let vize_ast::TemplateChildNode::Element(span) = &owner.children[0] else {
             panic!("span")
         };
-        let vize_relief::TemplateChildNode::Element(child) = &span.children[0] else {
+        let vize_ast::TemplateChildNode::Element(child) = &span.children[0] else {
             panic!("Child")
         };
-        assert_eq!(child.tag_type, vize_relief::ElementType::Component);
+        assert_eq!(child.tag_type, vize_ast::ElementType::Component);
         assert_eq!(
-            vize_l0::cstr!("{errors:?}"),
-            vize_l0::cstr!("{control_errors:?}")
+            vize_shared_lib::cstr!("{errors:?}"),
+            vize_shared_lib::cstr!("{control_errors:?}")
         );
         assert!(errors.is_empty(), "{errors:?}");
         assert_eq!(
@@ -173,17 +176,20 @@ mod tests {
         let source = "<p v-pre><div><Child></Child></div><p></p>";
         let arena = Allocator::new();
         // HTML scope recovery runs only under HTML tree construction.
-        let options = || vize_relief::options::ParserOptions {
+        let options = || vize_ast::options::ParserOptions {
             html_tree_construction: true,
-            ..vize_relief::options::ParserOptions::default()
+            ..vize_ast::options::ParserOptions::default()
         };
         let (root, errors, frozen) =
             Parser::with_options(&arena, source, options()).parse_with_frozen_elements();
         let (control, control_errors) = Parser::with_options(&arena, source, options()).parse();
-        assert_eq!(vize_l0::cstr!("{root:?}"), vize_l0::cstr!("{control:?}"));
         assert_eq!(
-            vize_l0::cstr!("{errors:?}"),
-            vize_l0::cstr!("{control_errors:?}")
+            vize_shared_lib::cstr!("{root:?}"),
+            vize_shared_lib::cstr!("{control:?}")
+        );
+        assert_eq!(
+            vize_shared_lib::cstr!("{errors:?}"),
+            vize_shared_lib::cstr!("{control_errors:?}")
         );
         assert_eq!(
             frozen
@@ -207,10 +213,13 @@ mod tests {
         let arena = Allocator::new();
         let (root, errors, frozen) = Parser::new(&arena, source).parse_with_v_pre_elements();
         let (control, control_errors) = Parser::new(&arena, source).parse();
-        assert_eq!(vize_l0::cstr!("{root:?}"), vize_l0::cstr!("{control:?}"));
         assert_eq!(
-            vize_l0::cstr!("{errors:?}"),
-            vize_l0::cstr!("{control_errors:?}")
+            vize_shared_lib::cstr!("{root:?}"),
+            vize_shared_lib::cstr!("{control:?}")
+        );
+        assert_eq!(
+            vize_shared_lib::cstr!("{errors:?}"),
+            vize_shared_lib::cstr!("{control_errors:?}")
         );
         assert_eq!(
             frozen
@@ -237,7 +246,7 @@ mod tests {
     #[test]
     #[cfg(feature = "legacy")]
     fn compiler_head_locations_do_not_change_the_original_default_v_pre_results() {
-        use vize_relief::{PropNode, TemplateChildNode};
+        use vize_ast::{PropNode, TemplateChildNode};
 
         macro_rules! before {
             ($name:literal) => {
@@ -267,11 +276,14 @@ mod tests {
         ] {
             let arena = Allocator::new();
             let (root, errors) = Parser::new(&arena, source).parse();
-            assert_eq!(vize_l0::cstr!("{root:#?}"), historical_ast);
-            assert_eq!(vize_l0::cstr!("{errors:#?}"), historical_errors);
+            assert_eq!(vize_shared_lib::cstr!("{root:#?}"), historical_ast);
+            assert_eq!(vize_shared_lib::cstr!("{errors:#?}"), historical_errors);
             let (compiler_root, compiler_errors, frozen) =
                 Parser::new(&arena, source).parse_with_frozen_elements();
-            assert_eq!(vize_l0::cstr!("{compiler_errors:#?}"), historical_errors);
+            assert_eq!(
+                vize_shared_lib::cstr!("{compiler_errors:#?}"),
+                historical_errors
+            );
             assert_eq!(
                 frozen.spans_for(compiler_root.source, source),
                 Some(frozen.spans)

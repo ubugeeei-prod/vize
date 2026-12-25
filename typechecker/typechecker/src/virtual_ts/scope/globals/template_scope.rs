@@ -1,6 +1,6 @@
 //! Visibility of template-scope bindings at a template-relative offset.
 
-use vize_croquis::{Croquis, Scope, ScopeData, ScopeId, ScopeKind};
+use vize_semantic::{Croquis, Scope, ScopeData, ScopeId, ScopeKind};
 
 /// Whether `name` is already bound where a template expression uses it.
 ///

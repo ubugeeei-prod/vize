@@ -10,7 +10,7 @@ type Contract = {
   modules: { subpath: string; exports: unknown; files: { path: string; sha256: string }[] }[];
 };
 const contractFile = fileURLToPath(
-  new URL("../../../crates/vize/src/commands/content_mapper/helper-abi.json", import.meta.url),
+  new URL("../../../cli/vize/src/commands/content_mapper/helper-abi.json", import.meta.url),
 );
 const digest = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest();
 

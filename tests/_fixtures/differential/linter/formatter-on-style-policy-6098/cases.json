@@ -3,7 +3,7 @@
   "source": {
     "revision": "eaa7a48705b53e6572ba27b9c382a82a11111a21",
     "originalProducer": "b46054f5ca8cf890f13d6e75488c052a442ba39b",
-    "originalPath": "crates/vize/tests/lint_rule_options_casing_cli.rs",
+    "originalPath": "cli/vize/tests/lint_rule_options_casing_cli.rs",
     "originalConsumerSha256": "531c092139d0f1a2a44cc1e2838acb9e7a7cf5b3139284110cfe0282277b2792",
     "originalSha256": "8f8c972caf14cd49fffd4786c601e774d9cf3548f7184bf85ee5edf78f59753c"
   },

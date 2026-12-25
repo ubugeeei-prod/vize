@@ -1,5 +1,5 @@
 ---
-source: crates/vize_vitrine/src/napi/sfc/compile.rs
+source: ffi/ffi/src/napi/sfc/compile.rs
 expression: preserved.code
 ---
 import { ssrRenderAttrs as _ssrRenderAttrs } from "@vue/server-renderer"

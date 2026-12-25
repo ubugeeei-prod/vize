@@ -1,6 +1,6 @@
 use corsa::api::ProjectSession;
 use std::path::PathBuf;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 mod batch;
 mod boolean;
@@ -55,7 +55,7 @@ pub(in crate::linter) fn escape_specifier(value: &str, quote: u8) -> String {
                 escaped.push(character);
             }
             character if character < '\u{20}' => {
-                escaped.push_str(&vize_l0::cstr!("\\u{:04x}", character as u32));
+                escaped.push_str(&vize_shared_lib::cstr!("\\u{:04x}", character as u32));
             }
             character => escaped.push(character),
         }
@@ -83,10 +83,10 @@ pub(crate) struct CorsaTypeAwareSession {
     session_root: PathBuf,
     supports_overlay_updates: bool,
     overlay_version: i32,
-    dependency_paths: vize_l0::FxHashSet<PathBuf>,
-    dependency_cache: vize_l0::FxHashMap<PathBuf, vue_dependencies::CachedDocument>,
+    dependency_paths: vize_shared_lib::FxHashSet<PathBuf>,
+    dependency_cache: vize_shared_lib::FxHashMap<PathBuf, vue_dependencies::CachedDocument>,
     vue_path_aliases: vue_dependencies::PathAliases,
-    opened_documents: vize_l0::FxHashMap<String, virtual_documents::OpenedDocument>,
+    opened_documents: vize_shared_lib::FxHashMap<String, virtual_documents::OpenedDocument>,
     published: virtual_documents::PublishedDocuments,
     #[cfg(test)]
     last_refresh: virtual_documents::RefreshCounts,
@@ -97,7 +97,7 @@ pub(crate) struct CorsaTypeAwareSession {
 
 impl CorsaTypeAwareSession {
     pub(in crate::linter) fn query_error(&self, message: &str) -> String {
-        vize_l0::cstr!(
+        vize_shared_lib::cstr!(
             "Native TypeScript runtime {} failed: {message}",
             self.executable.display()
         )
@@ -122,8 +122,8 @@ pub(super) fn remove_finished_process_sessions(files: &[std::path::PathBuf]) {
     if !paths::allocated_any_session_root() {
         return;
     }
-    let mut directories = vize_l0::FxHashSet::default();
-    let mut roots = vize_l0::FxHashSet::default();
+    let mut directories = vize_shared_lib::FxHashSet::default();
+    let mut roots = vize_shared_lib::FxHashSet::default();
     for file in files {
         if !directories.insert(file.parent().unwrap_or(file)) {
             continue;

@@ -1,11 +1,11 @@
 //! Structural JSX expression ranges for semantic tokens and hover.
 
-use vize_atelier_jsx::StyleExprSpan;
-use vize_relief::{
+use vize_ast::{
     ExpressionNode, RootNode, TemplateChildNode,
     elements::PropNode,
     expressions::{CompoundExpressionChild, CompoundExpressionNode},
 };
+use vize_compiler_jsx::StyleExprSpan;
 
 use super::{JsxEmit, JsxExpr};
 
@@ -84,8 +84,8 @@ pub(super) fn collect_child(child: &TemplateChildNode<'_>, out: &mut Vec<JsxEmit
     }
 }
 
-fn collect_text_call(content: &vize_relief::TextCallContent<'_>, out: &mut Vec<JsxEmit>) {
-    use vize_relief::TextCallContent;
+fn collect_text_call(content: &vize_ast::TextCallContent<'_>, out: &mut Vec<JsxEmit>) {
+    use vize_ast::TextCallContent;
     match content {
         TextCallContent::Interpolation(interpolation) => {
             collect_expression(&interpolation.content, out);
@@ -152,7 +152,7 @@ fn collect_compound(compound: &CompoundExpressionNode<'_>, out: &mut Vec<JsxEmit
     }
 }
 
-fn push_expr(content: &str, loc: &vize_relief::SourceLocation, out: &mut Vec<JsxEmit>) {
+fn push_expr(content: &str, loc: &vize_ast::SourceLocation, out: &mut Vec<JsxEmit>) {
     if let Some(expr) = jsx_expr(content, loc.span.start, loc.span.end) {
         out.push(JsxEmit::Expr(expr));
     }

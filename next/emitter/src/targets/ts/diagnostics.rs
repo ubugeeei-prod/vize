@@ -1,6 +1,6 @@
 //! Share global checker positions while each projection owns its exact mappings.
 use super::{MappingError, ProgramProjection, TsDocument, vue::VueProjection};
-use vize_l0::{Span, line_index::Utf16Cursor};
+use vize_shared_lib::{Span, line_index::Utf16Cursor};
 
 /// Batch diagnostic mapping over a single borrowed generated document.
 /// Each request uses the projection's original range mapping, including

@@ -14,7 +14,7 @@ use std::{
 
 /// The fields consumed by the common diagnostic assembler for one original host.
 pub struct AmbientVueDiagnostics {
-    pub code: vize_l0::String,
+    pub code: vize_shared_lib::String,
     pub mapping: crate::virtual_ts::ProjectionMapping,
     pub import_source_map: crate::batch::ImportSourceMap,
     pub diagnostics: Vec<PhasedLspDiagnostic>,

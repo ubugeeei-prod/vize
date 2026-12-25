@@ -6,7 +6,7 @@
 
 use super::super::{Case, Observation, TestResult, observe, relocate, write_project};
 use std::path::Path;
-use vize_atelier_sfc::BindingType;
+use vize_compiler_sfc::BindingType;
 
 mod runtime;
 use runtime::{Backend, RuntimeFacts, RuntimeProp, observe_runtime};

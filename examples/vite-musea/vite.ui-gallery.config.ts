@@ -6,9 +6,9 @@ import { musea } from "@vizejs/vite-plugin-musea";
 import { defineConfig } from "vite-plus";
 
 // Musea gallery for every @vizejs/ui family. Stories are generated from each
-// family's `examples/*.vue` by npm/ui/scripts/generate-gallery.ts (run by
+// family's `examples/*.vue` by ui/ui/scripts/generate-gallery.ts (run by
 // `pnpm gallery:ui`) and import the headless sources directly.
-const uiRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../npm/ui");
+const uiRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../ui/ui");
 const storiesRoot = path.join(uiRoot, "gallery", "stories");
 
 export default defineConfig({

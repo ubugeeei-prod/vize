@@ -9,10 +9,10 @@ import {
   evaluateGlibcFloor,
   parseGlibcVersion,
   verifyGlibcSymbols,
-} from "../../tools/ci/commands/github/verify-glibc-symbols.ts";
-import { readElfDynamicRequirements } from "../../tools/support/github/elf-dynamic-requirements.ts";
-import { glibcFloorTarget, linuxGnuGlibcFloor } from "../../tools/support/github/glibc-floor.ts";
-import { nativeReleasePlatforms } from "../../tools/support/github/release-platforms.ts";
+} from "../../.x/ci/commands/github/verify-glibc-symbols.ts";
+import { readElfDynamicRequirements } from "../../.x/support/github/elf-dynamic-requirements.ts";
+import { glibcFloorTarget, linuxGnuGlibcFloor } from "../../.x/support/github/glibc-floor.ts";
+import { nativeReleasePlatforms } from "../../.x/support/github/release-platforms.ts";
 import { readRepoFile, workflowJobBody } from "./support/github-workflows.ts";
 import { syntheticElf } from "./support/synthetic-elf.ts";
 
@@ -160,14 +160,14 @@ test("release builds link every GNU artifact against the documented floor", () =
   }
   // The loader's diagnostics quote the same floor.
   assert.match(
-    readRepoFile("npm", "native", "native-binding.js"),
+    readRepoFile("ffi", "node", "native-binding.js"),
     new RegExp(`const linuxGnuGlibcFloor = "${linuxGnuGlibcFloor.replace(".", "\\.")}";`),
   );
 
   const native = readAutomationPrograms(".github", "actions", "build-release-native", "action.yml");
   assert.match(
     native,
-    /verify-glibc-symbols\.ts npm\/native\/\*\.linux-\*-gnu\.node[\s\S]*verify-glibc-symbols\.ts npm\/fresco-native\/\*\.linux-\*-gnu\.node/,
+    /verify-glibc-symbols\.ts ffi\/node\/\*\.linux-\*-gnu\.node[\s\S]*verify-glibc-symbols\.ts tui\/native\/\*\.linux-\*-gnu\.node/,
   );
   assert.doesNotMatch(native, /verify-glibc-symbols\.ts --max/);
   assert.match(native, /uses: \.\/\.github\/actions\/setup-cargo-zigbuild/);

@@ -6,7 +6,7 @@ import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { test } from "node:test";
 
-import { marketplaceQueryUrl } from "../../tools/support/release/marketplace_query.ts";
+import { marketplaceQueryUrl } from "../../.x/support/release/marketplace_query.ts";
 import { runReleaseCommand } from "./support/release-command.ts";
 import { writeFakeCommand } from "./support/fake-command.ts";
 

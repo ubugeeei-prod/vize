@@ -3,18 +3,18 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { buildInfoTopologyFingerprint } from "../../../tools/benchmarks/scripts/typechecker-native-build-info.mjs";
+import { buildInfoTopologyFingerprint } from "../../../.x/benchmarks/scripts/typechecker-native-build-info.mjs";
 import {
   digest,
   cargoArgs,
   sourcePaths,
   originalReceiptNames,
   unobserved,
-} from "../../../tools/support/compat/github/native-lexical-dollar-metadata.mjs";
+} from "../../../.x/support/compat/github/native-lexical-dollar-metadata.mjs";
 import {
   nativeLaw,
   producerLaws,
-} from "../../../tools/support/compat/github/native-lexical-dollar-receipt.mjs";
+} from "../../../.x/support/compat/github/native-lexical-dollar-receipt.mjs";
 
 const actualRoot = fs.realpathSync(new URL("../../../", import.meta.url));
 const corpusPath = "tests/_fixtures/differential/typechecker/lexical-dollar-slot-6879";
@@ -73,7 +73,7 @@ export function createPacketFixture() {
   fs.cpSync(path.join(actualRoot, corpusPath), path.join(root, "corpus"), { recursive: true });
   write(root, "source.sha", `${head}\n`);
   const cargoTarget = path.join(root, "target");
-  const testBinaryPath = path.join(cargoTarget, "ci-opt/deps/vize_canon-unit-fixture");
+  const testBinaryPath = path.join(cargoTarget, "ci-opt/deps/vize_typechecker-unit-fixture");
   write(root, path.relative(root, testBinaryPath), "nonexecuted test binary fixture\n");
   const packagePath = path.join(root, "runtime/package.json");
   const packageBytes = Buffer.from(
@@ -100,9 +100,9 @@ export function createPacketFixture() {
   const compilerArtifact = {
     reason: "compiler-artifact",
     target: {
-      name: "vize_canon",
+      name: "vize_typechecker",
       kind: ["lib"],
-      src_path: path.join(repo, "crates/vize_canon/src/lib.rs"),
+      src_path: path.join(repo, "typechecker/typechecker/src/lib.rs"),
     },
     profile: { test: true, opt_level: "3", debug_assertions: false },
     features: ["default", "native"],
@@ -199,7 +199,7 @@ export function createPacketFixture() {
   const scopeBody = fs.readFileSync(
     path.join(
       repo,
-      "crates/vize_canon/src/virtual_ts/scope/globals/instance/tests/lexical_scope.rs",
+      "typechecker/typechecker/src/virtual_ts/scope/globals/instance/tests/lexical_scope.rs",
     ),
     "utf8",
   );

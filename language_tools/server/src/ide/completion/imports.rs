@@ -57,7 +57,7 @@ impl ImportContext {
             if setup && !script_setup {
                 continue;
             }
-            let mut analyzer = vize_croquis::Drawer::with_options(vize_croquis::DrawerOptions {
+            let mut analyzer = vize_semantic::Drawer::with_options(vize_semantic::DrawerOptions {
                 analyze_script: true,
                 ..Default::default()
             });

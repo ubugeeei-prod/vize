@@ -1,7 +1,7 @@
 use super::*;
 use davinci_harness::alloc;
 use std::{fmt::Write, hint::black_box, time::Instant};
-use vize_l2::query::script::assignments::prefix::LiteralPrefixIndex;
+use vize_ir_l2::query::script::assignments::prefix::LiteralPrefixIndex;
 
 fn time<T>(mut run: impl FnMut() -> T) -> u128 {
     let start = Instant::now();

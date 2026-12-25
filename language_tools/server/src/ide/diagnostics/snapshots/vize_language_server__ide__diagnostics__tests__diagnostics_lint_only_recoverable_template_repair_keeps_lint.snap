@@ -1,5 +1,5 @@
 ---
-source: crates/vize_maestro/src/ide/diagnostics/tests.rs
+source: language_tools/server/src/ide/diagnostics/tests.rs
 expression: diagnostic_snapshots(diagnostics)
 ---
 [

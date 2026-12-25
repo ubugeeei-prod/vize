@@ -16,11 +16,11 @@ import { fileURLToPath } from "node:url";
 import {
   changedPaths,
   planSourceChecks,
-} from "../../tools/support/compat/github/plan-source-checks.ts";
-import { planAffectedRust } from "../../tools/support/compat/github/plan-affected-rust.ts";
-import { planToolingTests } from "../../tools/support/compat/github/plan-tooling-tests.mjs";
-import { planPrChecks, prCheckOutputs } from "../../tools/support/compat/github/plan-pr-checks.ts";
-import { rustRoots } from "../../tools/support/repository-layout.ts";
+} from "../../.x/support/compat/github/plan-source-checks.ts";
+import { planAffectedRust } from "../../.x/support/compat/github/plan-affected-rust.ts";
+import { planToolingTests } from "../../.x/support/compat/github/plan-tooling-tests.mjs";
+import { planPrChecks, prCheckOutputs } from "../../.x/support/compat/github/plan-pr-checks.ts";
+import { rustRoots } from "../../.x/support/repository-layout.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const packages = ["compiler", "unrelated"].map((name) => ({
@@ -38,15 +38,15 @@ const metadata = {
 void test("real compiled Markdown and budget witnesses select both Rust planners", () => {
   const witnesses = [
     [
-      "davinci/vize_l1_to_l2/src/pass/cfg/source.rs",
-      "../../../../../docs/davinci/plan/complexity-metrics.md",
+      "next/l1_to_l2/src/pass/cfg/source.rs",
+      "../../../../../../docs/next/plan/complexity-metrics.md",
     ],
-    ["davinci/vize_l0/tests/key_manifests.rs", "../../../docs/davinci/plan/key-manifests.md"],
+    ["shared/shared_lib/tests/key_manifests.rs", "../../../docs/next/plan/key-manifests.md"],
     [
-      "davinci/vize_l0/tests/fact_alpha/main.rs",
-      "../../../../docs/davinci/plan/fact-alpha-schemas.md",
+      "shared/shared_lib/tests/fact_alpha/main.rs",
+      "../../../../docs/next/plan/fact-alpha-schemas.md",
     ],
-    ["crates/vize_incremental/src/summary.rs", "../../../docs/davinci/plan/budgets.toml"],
+    ["shared/incremental/src/summary.rs", "../../../docs/next/plan/budgets.toml"],
   ];
   for (const [source, literal] of witnesses) {
     assert.ok(readFileSync(resolve(root, source), "utf8").includes(`include_str!("${literal}")`));
@@ -68,10 +68,10 @@ void test("real compiled Markdown and budget witnesses select both Rust planners
 
 void test("plan contracts remain conservative across renames while ordinary prose stays exempt", () => {
   for (const path of [
-    "docs/davinci/plan/new-contract.mdx",
-    "docs/davinci/plan/remarks.schema.json",
-    "docs/davinci/plan/reach-budgets.toml",
-    "docs/davinci/plan/completion-2026-10-04.md",
+    "docs/next/plan/new-contract.mdx",
+    "docs/next/plan/remarks.schema.json",
+    "docs/next/plan/reach-budgets.toml",
+    "docs/next/plan/completion-2026-10-04.md",
   ]) {
     assert.equal(planSourceChecks([path]).rust, true, path);
     assert.equal(planSourceChecks([path]).playground, true, path);
@@ -79,8 +79,8 @@ void test("plan contracts remain conservative across renames while ordinary pros
   }
   for (const path of [
     "docs/guide/example.md",
-    "docs/davinci/decisions/change.md",
-    "docs/davinci/plan/completion-2026-10-03.md",
+    "docs/next/decisions/change.md",
+    "docs/next/plan/completion-2026-10-03.md",
   ]) {
     assert.equal(planSourceChecks([path]).rust, false, path);
     assert.equal(planAffectedRust(metadata, [path]).scope, "none", path);
@@ -88,7 +88,7 @@ void test("plan contracts remain conservative across renames while ordinary pros
 });
 
 void test("the actual exempt ledger has no compiled Rust consumer and still selects tooling", () => {
-  const ledger = "docs/davinci/plan/completion-2026-10-03.md";
+  const ledger = "docs/next/plan/completion-2026-10-03.md";
   assert.ok(readFileSync(join(root, ledger), "utf8").startsWith("# Native completion ledger"));
   const rustFiles = (directory: string): string[] =>
     readdirSync(directory, { withFileTypes: true }).flatMap((entry) => {
@@ -116,7 +116,7 @@ void test("the actual exempt ledger has no compiled Rust consumer and still sele
     assert.deepEqual(affected.packages, []);
   }
   // Product dependency selection is distinct from mandatory queue Rust policy.
-  const names = ["vize_curator", "vize_relief"];
+  const names = ["vize_ast", "vize_inspector"];
   const queue = planPrChecks({
     paths: [ledger],
     eventName: "merge_group",
@@ -145,9 +145,9 @@ void test("the actual exempt ledger has no compiled Rust consumer and still sele
 });
 
 void test("mutating the compiled CLI schema selects Rust while unrelated package schemas stay narrow", () => {
-  const path = "npm/cli/schemas/vize.config.schema.json";
-  const source = readFileSync(resolve(root, "crates/vize/src/config.rs"), "utf8");
-  assert.ok(source.includes(`include_str!("../../../${path}")`));
+  const path = "cli/npm/vize/schemas/vize.config.schema.json";
+  const source = readFileSync(resolve(root, "cli/vize/src/config.rs"), "utf8");
+  assert.ok(source.includes(`include_str!("../../${path.slice("cli/".length)}")`));
   assert.ok(source.includes("fs::write(&schema_path, VIZE_CONFIG_SCHEMA)"));
   const cwd = mkdtempSync(join(tmpdir(), "vize-compiled-schema-"));
   const git = (...args: string[]) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
@@ -172,7 +172,7 @@ void test("mutating the compiled CLI schema selects Rust while unrelated package
     });
     assert.equal(planAffectedRust(metadata, paths).scope, "workspace");
     assert.deepEqual(planAffectedRust(metadata, paths).packages, ["compiler", "unrelated"]);
-    assert.equal(planSourceChecks(["npm/cli/schemas/unrelated.schema.json"]).rust, false);
+    assert.equal(planSourceChecks(["cli/npm/vize/schemas/unrelated.schema.json"]).rust, false);
   } finally {
     rmSync(cwd, { recursive: true, force: true });
   }

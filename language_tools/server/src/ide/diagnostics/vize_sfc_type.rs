@@ -2,7 +2,7 @@
 use tower_lsp::lsp_types::{CodeDescription, DiagnosticSeverity, NumberOrString, Position, Range};
 use tower_lsp::lsp_types::{Diagnostic, Url};
 #[cfg(feature = "native")]
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 #[cfg(feature = "native")]
 use super::sources;
@@ -67,7 +67,7 @@ impl DiagnosticService {
         check_fallthrough_attrs: bool,
         experimental_patterned_template: bool,
     ) -> Vec<Diagnostic> {
-        let options = vize_canon::SfcTypeCheckOptions {
+        let options = vize_typechecker::SfcTypeCheckOptions {
             filename: uri.path().to_string().into(),
             include_virtual_ts: false,
             check_props: false,
@@ -83,7 +83,7 @@ impl DiagnosticService {
             experimental_strict_slot_children: false,
         };
 
-        vize_canon::type_check_sfc(content, &options)
+        vize_typechecker::type_check_sfc(content, &options)
             .diagnostics
             .into_iter()
             .filter(|diagnostic| matches!(diagnostic.code.as_deref(),
@@ -110,10 +110,10 @@ impl DiagnosticService {
                         },
                     },
                     severity: Some(match diagnostic.severity {
-                        vize_canon::SfcTypeSeverity::Error => DiagnosticSeverity::ERROR,
-                        vize_canon::SfcTypeSeverity::Warning => DiagnosticSeverity::WARNING,
-                        vize_canon::SfcTypeSeverity::Info => DiagnosticSeverity::INFORMATION,
-                        vize_canon::SfcTypeSeverity::Hint => DiagnosticSeverity::HINT,
+                        vize_typechecker::SfcTypeSeverity::Error => DiagnosticSeverity::ERROR,
+                        vize_typechecker::SfcTypeSeverity::Warning => DiagnosticSeverity::WARNING,
+                        vize_typechecker::SfcTypeSeverity::Info => DiagnosticSeverity::INFORMATION,
+                        vize_typechecker::SfcTypeSeverity::Hint => DiagnosticSeverity::HINT,
                     }),
                     code: diagnostic
                         .code

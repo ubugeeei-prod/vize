@@ -6,7 +6,7 @@
 
 use alloc::collections::BTreeSet;
 use alloc::vec::Vec;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::super::classes::collect_classes_from_selector_prelude;
 use super::super::structure::{Interpolation, Lexis, StyleSheet, shared};

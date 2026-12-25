@@ -1,4 +1,5 @@
 /** Forward the frozen preamble edits that postdate the overload-alias certificate. */
+import { recordedSource } from "../../support/compat/content-mapper/reviewed-source.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -89,7 +90,7 @@ export function applySourceOwnedPreambleTransitions(historical: string) {
 /** Apply source-owned changes that follow the immutable emit and slot certificates. */
 export function applyIntegratedSourcePreambleTransitions(
   certified: string,
-  read = (file: string) => fs.readFileSync(file, "utf8"),
+  read = (file: string) => fs.readFileSync(recordedSource(file), "utf8"),
 ) {
   let current = certified;
   for (const [before, after] of INTEGRATED_TRANSITIONS) {
@@ -164,7 +165,7 @@ function authenticatedOverloadAliases(read: (file: string) => string) {
 /** Advance the immutable slot evidence to the authenticated PR-base overload helper. */
 export function applyPreviousOverloadPreamble(
   historical: string,
-  read = (file: string) => fs.readFileSync(file, "utf8"),
+  read = (file: string) => fs.readFileSync(recordedSource(file), "utf8"),
 ) {
   const { previous, current } = authenticatedOverloadAliases(read);
   const historicalAliases = historical
@@ -183,7 +184,7 @@ export function applyPreviousOverloadPreamble(
 /** Apply the separately certified overload-helper successor after other preamble certificates. */
 export function applyCurrentOverloadPreamble(
   previousPreamble: string,
-  read = (file: string) => fs.readFileSync(file, "utf8"),
+  read = (file: string) => fs.readFileSync(recordedSource(file), "utf8"),
 ) {
   const { previous, current } = authenticatedOverloadAliases(read);
   assert.equal(previousPreamble.split(previous).length, 2);
@@ -194,7 +195,7 @@ export function applyCurrentOverloadPreamble(
 /** Advance only the already certified emit-helper layout for the current source CLI. */
 export function applyCurrentEmitPreamble(
   previous: string,
-  read = (file: string) => fs.readFileSync(file, "utf8"),
+  read = (file: string) => fs.readFileSync(recordedSource(file), "utf8"),
 ) {
   const raw = read(emitCertificate);
   assert.equal(identity(raw).sha256, emitCertificateSha256, "immutable emit preamble certificate");

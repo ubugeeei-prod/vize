@@ -29,7 +29,7 @@ import {
 const baselineProviderPackage = "eslint-plugin-vue-scorecard";
 
 function resolveScorecardHostRuntime(root: string) {
-  const benchPackageJson = path.join(root, "tools/benchmarks/scripts/package.json"),
+  const benchPackageJson = path.join(root, ".x/benchmarks/scripts/package.json"),
     requireFromBench = createRequire(benchPackageJson),
     benchManifest = readJson(benchPackageJson),
     ruleMap = readJson(path.join(root, "tests/_fixtures/patina-eslint-vue-rule-map.json")),
@@ -178,7 +178,7 @@ export function runPatina(
 }
 
 export function eslintBaselineProgram(root: string): string {
-  return path.join(root, "tools/support/fixtures/lint_divergence/eslint-baseline.ts");
+  return path.join(root, ".x/support/fixtures/lint_divergence/eslint-baseline.ts");
 }
 
 function retainAvailableRuleMessages(
@@ -299,7 +299,7 @@ export function runEslintBaseline(
   for (let index = 0; index < shards.length; index++) {
     const shard = shards[index],
       input: Json = {
-        benchPackageJson: path.join(root, "tools/benchmarks/scripts/package.json"),
+        benchPackageJson: path.join(root, ".x/benchmarks/scripts/package.json"),
         cwd,
         files: shard.files,
         rawOnly: true,

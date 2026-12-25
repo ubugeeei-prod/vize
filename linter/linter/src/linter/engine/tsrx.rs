@@ -18,9 +18,9 @@ use crate::linter::pending::PendingLintResult;
 use crate::markup::{L2Markup, MarkupRules, RankedMarkupRule};
 use crate::rules::vue::TsrxNoMultiSpaces;
 use oxc_diagnostics::{OxcDiagnostic, Severity as OxcSeverity};
-use vize_l0::{Allocator, SmallVec, ToCompactString, cstr, profile};
-use vize_l1::markup::tsrx;
-use vize_l2::lang::tsrx::{TsrxIssue, TsrxL2Templates, lower};
+use vize_ir_l1::markup::tsrx;
+use vize_ir_l2::lang::tsrx::{TsrxIssue, TsrxL2Templates, lower};
+use vize_shared_lib::{Allocator, SmallVec, ToCompactString, cstr, profile};
 
 /// The operational rule of TSRX parse and lowering diagnostics.
 pub const TSRX_PARSE_RULE: &str = "parser/tsrx";

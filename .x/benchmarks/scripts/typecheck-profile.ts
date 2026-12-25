@@ -279,7 +279,7 @@ async function main(): Promise<void> {
   const hosts = Object.fromEntries(
     sides.map(({ side, build }) => [
       side,
-      resolveMapperHosts(TYPECHECK_HOSTS_DIR, join(build, "npm", "cli")),
+      resolveMapperHosts(TYPECHECK_HOSTS_DIR, join(build, "cli", "npm", "vize")),
     ]),
   ) as Record<Side, MapperHosts>;
   const options: ProfileOptions = {

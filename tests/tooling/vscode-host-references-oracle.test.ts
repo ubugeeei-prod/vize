@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { HOST_TEST_REFERENCES_COMMAND } from "../../editors/vscode/src/host-test-core.ts";
+import { HOST_TEST_REFERENCES_COMMAND } from "../../language_tools/editors/vscode/src/host-test-core.ts";
 import {
   HOST_TEST_REFERENCES_COMMAND as suiteHostReferencesCommand,
   assertRealHostReferences,
-} from "../../editors/vscode/test/real-host-references-oracle.mjs";
+} from "../../language_tools/editors/vscode/test/real-host-references-oracle.mjs";
 
 test("the real host references oracle pins authored SFC locations", () => {
   assert.equal(HOST_TEST_REFERENCES_COMMAND, suiteHostReferencesCommand);

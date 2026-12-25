@@ -7,8 +7,10 @@
 //! TS-34 spec compares the relation as a multiset of `(name, offset,
 //! context)` facts ([`crate::facts::spec::undefined_refs`]).
 
-use vize_l0::analysis::{Analysis, AnalysisProducer, AnalysisTable, AnalysisView, Demand, ids};
-use vize_l0::pass::AnalysisId;
+use vize_shared_lib::analysis::{
+    Analysis, AnalysisProducer, AnalysisTable, AnalysisView, Demand, ids,
+};
+use vize_shared_lib::pass::AnalysisId;
 
 use crate::{Croquis, UndefinedRef};
 

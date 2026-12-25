@@ -123,16 +123,16 @@ fn moved_original_owners_keep_the_same_full_file_recording_and_unmodified_observ
     let expected_text = "/*leading*/const _sfc_main = { /*inside*/ }; //tail\r\n";
     let leading_length = "/*leading*/".len() as u32;
     let generated_tail = leading_length + "const _sfc_main = ".len() as u32;
-    let expected = vize_l4::write::EmitDocument::from_parts(
-        vize_l0::String::from(expected_text),
+    let expected = vize_compiler_emitter::write::EmitDocument::from_parts(
+        vize_shared_lib::String::from(expected_text),
         vec![
-            vize_l4::write::SpanLink {
+            vize_compiler_emitter::write::SpanLink {
                 generated: Span::new(0, leading_length),
                 authored: Span::new(view.source().start(), view.statement_span().start),
                 name: None,
                 segment: true,
             },
-            vize_l4::write::SpanLink {
+            vize_compiler_emitter::write::SpanLink {
                 generated: Span::new(generated_tail, expected_text.len() as u32),
                 authored: Span::new(view.object_span().start, view.source().end()),
                 name: None,

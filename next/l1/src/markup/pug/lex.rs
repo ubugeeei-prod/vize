@@ -22,7 +22,7 @@ mod attrs;
 mod keyword;
 mod text;
 
-use vize_l0::{Allocator, Vec};
+use vize_shared_lib::{Allocator, Vec};
 
 use super::error::PugErrorCode;
 use super::tree::PugRefusal;

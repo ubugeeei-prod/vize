@@ -1,3 +1,4 @@
+import { beforeRoleNames } from "../../.x/support/role-move-source.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -11,7 +12,7 @@ import { nativeCanonStepEnabled as enabled } from "./support/native-canon-step-c
 import {
   nativeCanonGroups,
   planNativeRuntime,
-} from "../../tools/support/compat/github/plan-native-runtime.ts";
+} from "../../.x/support/compat/github/plan-native-runtime.ts";
 
 type Step = {
   name: string;
@@ -27,7 +28,10 @@ const fixture = "tests/_fixtures/tooling/native-canon-groups/";
 const source = JSON.parse(read(fixture + "source.json").toString());
 const originalBytes = gunzipSync(read(fixture + "original-action.yml.gz"));
 const original = parse(originalBytes.toString()) as { runs: { steps: Step[] } };
-const action = parse(read(".github/actions/test-native-canon/action.yml").toString()) as {
+// The original action names every folder and crate as before the role folders.
+const action = parse(
+  beforeRoleNames(read(".github/actions/test-native-canon/action.yml").toString()),
+) as {
   inputs: { group: { default: string } };
   runs: { steps: Step[] };
 };
@@ -105,7 +109,7 @@ function combinations(matrix: ReturnType<typeof planNativeRuntime>["matrix"]) {
 // Reconstruct the original command bytes by reversing exactly five Rust
 // module renames. Every filter must still appear once in the current script.
 function originalMapperSelectors(file: string): Buffer {
-  const bytes = read(file);
+  const bytes = Buffer.from(beforeRoleNames(read(file).toString("utf8")));
   if (
     file !==
     ".github/actions/test-native-canon/scripts/test-guarded-listeners-and-generic-component-casts-with-the-authenticate.sh"
@@ -254,9 +258,9 @@ test("an actual group guard accepts all supported calls and refuses unknown or e
 test("every Canon trigger selects all four groups and other native lanes retain one job", () => {
   for (const [paths, rust] of [
     [[], undefined],
-    [["crates/vize_canon/src/project.rs"], undefined],
+    [["typechecker/typechecker/src/project.rs"], undefined],
     [[".github/actions/test-native-canon/action.yml"], undefined],
-    [["crates/vize_l0/src/lib.rs"], { packages: ["vize_canon"] }],
+    [["shared/shared_lib/src/lib.rs"], { packages: ["vize_typechecker"] }],
   ] as const) {
     const plan = planNativeRuntime(paths, rust);
     assert.equal(plan.run, true);

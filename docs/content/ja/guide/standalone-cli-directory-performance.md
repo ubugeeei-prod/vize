@@ -64,6 +64,6 @@ CPU は校正済み C observer による `wait4` user+system 時間、経過時�
 
 両版とも公開アーカイブの digest と実行 ELF のハッシュを記録し、各実行前にも ELF を検証します。両候補コミットはバージョン情報だけの変更として監査済みで、対応する Rust ソースの差分はディレクトリ探索と回帰テストの2ファイルです。依存ロックとリリースワークフローは同一です。通常のバージョン情報・配布ビルド差分は公開バイナリ比較の一部に含まれます。
 
-[Blacksmith 実行と生データ](https://github.com/ubugeeei-prod/vize/actions/runs/47669686589) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/public-directory-cli.json) · [固定した計測器](https://github.com/ubugeeei-prod/vize/blob/08cbd8c5f65ed70cdef18774473451fe746ec43d/tools/ci/workflows/03-xray-runtime-calibration/scripts/public-directory-pair.py) · [関数全体・syscall・密な探索の対照](../architecture/performance.md#linux-directory-cost-hints).
+[Blacksmith 実行と生データ](https://github.com/ubugeeei-prod/vize/actions/runs/47669686589) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/public-directory-cli.json) · [固定した計測器](https://github.com/ubugeeei-prod/vize/blob/08cbd8c5f65ed70cdef18774473451fe746ec43d/tools/ci/workflows/03-xray-runtime-calibration/scripts/public-directory-pair.py) · [関数全体・syscall・密な探索の対照](../architecture/performance.md#linux-directory-cost-hints).
 
 生データ artifact は90日間保持します。公開前の12ケース検証は入力・出力の校正だけで、性能サンプルに含めていません。

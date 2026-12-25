@@ -23,10 +23,10 @@ use core::fmt;
 use std::cell::RefCell;
 
 use vize_carton::{String, append, cstr};
-use vize_l0::ts_emit::{EmitHole, EmitLen, TsBuf};
+use vize_shared_lib::ts_emit::{EmitHole, EmitLen, TsBuf};
 
 use super::generic_parameters::GenericParameters;
-use vize_croquis::Croquis;
+use vize_semantic::Croquis;
 
 pub(crate) mod display;
 mod emits_contract;

@@ -36,9 +36,9 @@ impl CompilerConfigHost for FileHost {
     fn read_extends_package(
         &self,
         path: &Path,
-    ) -> Option<vize_l0::typescript_project::ConfigPackage> {
+    ) -> Option<vize_shared_lib::typescript_project::ConfigPackage> {
         self.observe(path);
-        vize_l0::typescript_project::ConfigPackage::read(path)
+        vize_shared_lib::typescript_project::ConfigPackage::read(path)
     }
 
     fn configuration_error(&self, message: String) -> String {

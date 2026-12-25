@@ -42,7 +42,7 @@ features:
     link: fr/guide/configuration.md
   - title: Vérification de type native
     details: |
-      `vize:check` scripts de paquet s’exécutent à travers des sessions de projet `vize_canon` et Corsa, soutenues par `corsa-bind`, maintenant les diagnostics conscients de Vue sur un chemin natif.
+      `vize:check` scripts de paquet s’exécutent à travers des sessions de projet `vize_typechecker` et Corsa, soutenues par `corsa-bind`, maintenant les diagnostics conscients de Vue sur un chemin natif.
     link: fr/guide/static-analysis.md
   - title: Scripts de paquets et référence CLI
     details: Utilisez le package npm des scripts de projet pour les flux de travail des applications, avec la ligne de commande Rust documentée pour le LSP, le profilage et l’utilisation directe du binaire.
@@ -84,7 +84,7 @@ features:
 ## Direction actuelle
 
 L’un des plus grands changements récents chez Vize est la vérification des types natifs. La commande `vize check` utilisée par les scripts de paquets npm
-et le pipeline de vérification de type orienté éditeur sont transférés sur `vize_canon` plus
+et le pipeline de vérification de type orienté éditeur sont transférés sur `vize_typechecker` plus
 [`corsa-bind`](https://github.com/ubugeeei/corsa-bind), ce qui permet à Vize de conserver plus longtemps les fichiers virtuels
 Vue et les diagnostics de projets TypeScript sur un chemin natif.
 

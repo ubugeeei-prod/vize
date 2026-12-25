@@ -2,7 +2,7 @@
 
 use super::{CompactString, FxHashMap, FxHashSet, ImportStatementInfo, ScriptParseResult};
 use crate::script_parser::extract::value_prop_type_roots;
-use vize_relief::BindingType;
+use vize_ast::BindingType;
 
 /// A binding is a setup value unless an import or a normal `<script>` export
 /// declares it at module scope.

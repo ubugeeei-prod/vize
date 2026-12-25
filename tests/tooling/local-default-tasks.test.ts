@@ -1,4 +1,4 @@
-import { workspaceTaskSteps } from "../../tools/config/vite-plus/task-plan.ts";
+import { workspaceTaskSteps } from "../../.x/config/vite-plus/task-plan.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
@@ -8,11 +8,11 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { toolingProgram, readToolingProgram } from "./support/program-path.ts";
-import { buildTasks } from "../../tools/config/vite-plus/tasks/build.ts";
-import { checkTasks } from "../../tools/config/vite-plus/tasks/check.ts";
-import { testAndBenchmarkTasks } from "../../tools/config/vite-plus/tasks/test-benchmark.ts";
-import { testboxTasks } from "../../tools/config/vite-plus/tasks/testbox.ts";
-import { testedPackages } from "../../tools/config/vite-plus/task-inputs.ts";
+import { buildTasks } from "../../.x/config/vite-plus/tasks/build.ts";
+import { checkTasks } from "../../.x/config/vite-plus/tasks/check.ts";
+import { testAndBenchmarkTasks } from "../../.x/config/vite-plus/tasks/test-benchmark.ts";
+import { testboxTasks } from "../../.x/config/vite-plus/tasks/testbox.ts";
+import { testedPackages } from "../../.x/config/vite-plus/task-inputs.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const pushCurrentBranchCommand = 'git push --set-upstream origin "$(git branch --show-current)"';
@@ -24,11 +24,11 @@ const createFakeBlacksmith = (body: string) => {
   return { directory, executable };
 };
 
-const testboxLifecyclePath = "tools/ci/commands/run-testbox-checks.sh";
+const testboxLifecyclePath = ".x/ci/commands/run-testbox-checks.sh";
 
 const localGraph = (tasks: readonly string[]) =>
   tasks.map((name) => ({ program: "vp", arguments: ["run", "--workspace-root", name] }));
-const testboxDriver = path.join(root, "tools/ci/commands/testbox.ts");
+const testboxDriver = path.join(root, ".x/ci/commands/testbox.ts");
 const runTestbox = (args: string[], env: NodeJS.ProcessEnv) =>
   spawnSync(process.execPath, [testboxDriver, ...args], { encoding: "utf8", env });
 
@@ -47,7 +47,7 @@ test("local defaults and their Testbox aliases execute the same workspace graph"
     assert.equal((remote as { cache: boolean }).cache, false);
     assert.deepEqual(workspaceTaskSteps(local), localGraph(nested));
     assert.deepEqual(workspaceTaskSteps(remote), [
-      { program: "node", arguments: ["tools/ci/commands/testbox.ts", "run", name] },
+      { program: "node", arguments: [".x/ci/commands/testbox.ts", "run", name] },
     ]);
   }
   assert.deepEqual(
@@ -56,9 +56,9 @@ test("local defaults and their Testbox aliases execute the same workspace graph"
   );
 });
 test("workspace JS tests include the Fresco component suite", () => {
-  assert.ok(testedPackages.includes("./npm/fresco"));
+  assert.ok(testedPackages.includes("./tui/fresco"));
   const args = workspaceTaskSteps(testAndBenchmarkTasks["test:js"]).at(-1)?.arguments ?? [];
-  assert.equal(args[args.indexOf("./npm/fresco") - 1], "--filter");
+  assert.equal(args[args.indexOf("./tui/fresco") - 1], "--filter");
 });
 test("branch coverage reports every metric before enforcing thresholds", () => {
   const commands = workspaceTaskSteps(testAndBenchmarkTasks["coverage:source:branch"]);
@@ -70,7 +70,7 @@ test("branch coverage reports every metric before enforcing thresholds", () => {
   assert.ok(commands[2]?.arguments?.includes("--branch"));
   assert.ok(!commands[2]?.arguments?.some((arg) => arg.startsWith("--fail-under-")));
   assert.deepEqual(commands[3]?.arguments, [
-    "tools/ci/commands/source-coverage.ts",
+    ".x/ci/commands/source-coverage.ts",
     "--json",
     "target/llvm-cov/source-branch-summary.json",
     "--min-lines",
@@ -124,7 +124,7 @@ test("Testbox lifecycle tasks use the pinned driver", () => {
   for (const operation of ["warmup", "stop"] as const)
     assert.deepEqual(
       workspaceTaskSteps(testboxTasks[("testbox:" + operation) as keyof typeof testboxTasks]),
-      [{ program: "node", arguments: ["tools/ci/commands/testbox.ts", operation] }],
+      [{ program: "node", arguments: [".x/ci/commands/testbox.ts", operation] }],
     );
 });
 
@@ -183,11 +183,11 @@ test("Testbox warmup distinguishes origin failures from an unpushed branch", () 
 });
 
 test("the Nix shell exposes local and opt-in Testbox task aliases", () => {
-  const vpModule = fs.readFileSync(path.join(root, "tools/nix/vp.nix"), "utf8");
-  const devShellModule = fs.readFileSync(path.join(root, "tools/nix/dev-shell.nix"), "utf8");
-  const blacksmithModule = fs.readFileSync(path.join(root, "tools/nix/blacksmith.nix"), "utf8");
+  const vpModule = fs.readFileSync(path.join(root, ".x/nix/vp.nix"), "utf8");
+  const devShellModule = fs.readFileSync(path.join(root, ".x/nix/dev-shell.nix"), "utf8");
+  const blacksmithModule = fs.readFileSync(path.join(root, ".x/nix/blacksmith.nix"), "utf8");
   const recipe = (name: string) =>
-    fs.readFileSync(path.join(root, "tools/nix/scripts", name + ".sh"), "utf8");
+    fs.readFileSync(path.join(root, ".x/nix/scripts", name + ".sh"), "utf8");
   assert.match(
     blacksmithModule,
     /clearTestboxEnvironment = builtins\.readFile \.\/scripts\/clear-testbox\.sh/u,

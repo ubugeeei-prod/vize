@@ -1,7 +1,9 @@
 //! Script-host projections retain the same cross-file mappings as Vue hosts.
 
 use oxc_span::SourceType;
-use vize_canon::{CorsaBridge, CorsaScriptVirtualDocumentRequest, CorsaVueVirtualDocumentOptions};
+use vize_typechecker::{
+    CorsaBridge, CorsaScriptVirtualDocumentRequest, CorsaVueVirtualDocumentOptions,
+};
 
 use super::CanonicalVirtualDocument;
 use crate::ide::{IdeContext, diagnostics::VirtualTsResult};
@@ -46,11 +48,13 @@ pub(crate) async fn open_canonical_script_document(
         .ok()?;
     let mut opened = project.document;
     if !source_type.is_jsx() && opened.mappings.is_empty() {
-        opened.mappings.push(vize_canon::virtual_ts::VizeMapping {
-            src_range: 0..ctx.content.len(),
-            gen_range: 0..ctx.content.len(),
-            sub_spans: Vec::new(),
-        });
+        opened
+            .mappings
+            .push(vize_typechecker::virtual_ts::VizeMapping {
+                src_range: 0..ctx.content.len(),
+                gen_range: 0..ctx.content.len(),
+                sub_spans: Vec::new(),
+            });
     }
     Some(CanonicalVirtualDocument {
         source_uri: ctx.uri.clone(),
@@ -97,7 +101,7 @@ async fn open_script_workspace(
         selected
             .virtual_result
             .source_mappings
-            .push(vize_canon::virtual_ts::VizeMapping {
+            .push(vize_typechecker::virtual_ts::VizeMapping {
                 src_range: 0..ctx.content.len(),
                 gen_range: 0..ctx.content.len(),
                 sub_spans: Vec::new(),

@@ -3,7 +3,7 @@
 //! Prettier's own. (#10771)
 #![expect(clippy::disallowed_types, reason = "owned JSON fixture transport")]
 use serde::Deserialize;
-use vize_glyph::{EndOfLine, FormatOptions, format_sfc};
+use vize_formatter::{EndOfLine, FormatOptions, format_sfc};
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]

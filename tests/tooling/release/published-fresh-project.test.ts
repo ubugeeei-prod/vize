@@ -7,13 +7,13 @@ import { parse } from "yaml";
 import {
   expectedNativePackage,
   isKnownWindowsConfigRegression,
-} from "../../../tools/support/release/verify_published/fresh_project.ts";
+} from "../../../.x/support/release/verify_published/fresh_project.ts";
 import {
   MANAGER_PACKAGES,
   packageManagers,
   renderedRoot,
-} from "../../../tools/support/release/verify_published/package_managers.ts";
-import { projectKinds } from "../../../tools/support/release/verify_published/package_manager_projects.ts";
+} from "../../../.x/support/release/verify_published/package_managers.ts";
+import { projectKinds } from "../../../.x/support/release/verify_published/package_manager_projects.ts";
 import { readRepoFile } from "../support/github-workflows.ts";
 
 type Step = {
@@ -48,13 +48,7 @@ const releaseVerify = parse(
 ) as {
   jobs: Record<string, Job>;
 };
-const verifier = readRepoFile(
-  "tools",
-  "support",
-  "release",
-  "verify_published",
-  "fresh_project.ts",
-);
+const verifier = readRepoFile(".x", "support", "release", "verify_published", "fresh_project.ts");
 
 test("public native selection names every supported package family", () => {
   assert.equal(expectedNativePackage("darwin", "x64"), "@vizejs/native-darwin-x64");
@@ -99,7 +93,7 @@ test("published fresh projects run from exact public versions on every release h
   assert.ok(published.on.pull_request.paths.includes(".github/workflows/release-verify.yml"));
   assert.ok(
     published.on.pull_request.paths.includes(
-      "tools/support/release/verify_published/fresh_project_fixture.ts",
+      ".x/support/release/verify_published/fresh_project_fixture.ts",
     ),
   );
   assert.equal(published.on.workflow_call.inputs.version?.required, true);
@@ -146,11 +140,11 @@ test("every package manager builds both fresh consumers on every desktop host", 
   // No manager filter: one job covers the whole list on its host.
   assert.equal(
     campaign?.run,
-    'node tools/support/release/verify_published/package_managers.ts "${{ needs.resolve.outputs.version }}"',
+    'node .x/support/release/verify_published/package_managers.ts "${{ needs.resolve.outputs.version }}"',
   );
   for (const input of ["package_managers.ts", "package_manager_projects.ts"])
     assert.ok(
-      published.on.pull_request.paths.includes(`tools/support/release/verify_published/${input}`),
+      published.on.pull_request.paths.includes(`.x/support/release/verify_published/${input}`),
     );
   const provider = nodeNpmProvider(t);
   const managers = packageManagers("/tools", provider.node);
@@ -243,7 +237,7 @@ test("reported regressions qualify the exact release after publication and retai
       "nuxt-declarations",
     ],
   ]) {
-    const run = `node tools/support/release/verify_published/${script}.ts "\${{ needs.resolve.outputs.version }}"`;
+    const run = `node .x/support/release/verify_published/${script}.ts "\${{ needs.resolve.outputs.version }}"`;
     const matches = steps.filter((step) => step.run === run);
     assert.equal(matches.length, 1);
     assert.equal(matches[0]!.if, guard);

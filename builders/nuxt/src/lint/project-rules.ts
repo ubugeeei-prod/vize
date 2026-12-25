@@ -9,12 +9,12 @@ import type { NuxtLintRuleConfig, NuxtLintSeverity } from "@vizejs/nuxt-lint-con
 import type { VizeRuleConfigPreset } from "oxlint-plugin-vize";
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { importConfigModule } from "../../../../cli/src/config/module-runtime.mjs";
+import { importConfigModule } from "../../../../cli/npm/vize/src/config/module-runtime.mjs";
 import {
   VITE_CONFIG_FILE_NAMES,
   inspectViteConfigPlugins,
   resolveViteConfigSource,
-} from "../../../../cli/src/config/vite-runtime.mjs";
+} from "../../../../cli/npm/vize/src/config/vite-runtime.mjs";
 
 export type ProjectLintRules = Record<string, NuxtLintRuleConfig>;
 

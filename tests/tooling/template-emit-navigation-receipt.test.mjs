@@ -12,7 +12,7 @@ import {
   loadRetainedProjectionFixture,
   qualifyRetainedProjectionHistory,
   sha256,
-} from "../../tools/benchmarks/scripts/typechecker-template-emit-projection-history.ts";
+} from "../../.x/benchmarks/scripts/typechecker-template-emit-projection-history.ts";
 
 function cloneFixture(fixture) {
   return {
@@ -76,7 +76,7 @@ void test("the complete incident packet produces a module-custodied schema-2 rec
     }
     const verifier = fileURLToPath(
       new URL(
-        "../../tools/benchmarks/scripts/typechecker-template-emit-projection-receipt.mjs",
+        "../../.x/benchmarks/scripts/typechecker-template-emit-projection-receipt.mjs",
         import.meta.url,
       ),
     );
@@ -104,7 +104,7 @@ void test("the complete incident packet produces a module-custodied schema-2 rec
       ],
     );
     for (const module of receipt.historyVerifierModules) {
-      const url = new URL(`../../tools/benchmarks/scripts/${module.path}`, import.meta.url);
+      const url = new URL(`../../.x/benchmarks/scripts/${module.path}`, import.meta.url);
       assert.equal(module.sha256, sha256(readFileSync(url)));
     }
     assert.equal(

@@ -5,15 +5,15 @@ import {
   type NuxtMalformed,
   type NuxtObservation,
   type NuxtRepaired,
-} from "../../tools/support/compat/v1/nuxt-five-case/expected.ts";
-import { NUXT_VUE_FIXTURES } from "../../tools/support/compat/v1/nuxt-five-case/plan.ts";
-import { nuxtProduct } from "../../tools/support/compat/v1/nuxt-five-case/receipts.ts";
+} from "../../.x/support/compat/v1/nuxt-five-case/expected.ts";
+import { NUXT_VUE_FIXTURES } from "../../.x/support/compat/v1/nuxt-five-case/plan.ts";
+import { nuxtProduct } from "../../.x/support/compat/v1/nuxt-five-case/receipts.ts";
 import {
   projectBundles,
   type ProjectCapture,
-} from "../../tools/support/compat/v1/project-five-case-receipts.ts";
-import { V1_TOPOLOGIES } from "../../tools/support/compat/v1/support-matrix.ts";
-import { applyViteEdit } from "../../tools/support/compat/v1/vite-five-case/plan.ts";
+} from "../../.x/support/compat/v1/project-five-case-receipts.ts";
+import { V1_TOPOLOGIES } from "../../.x/support/compat/v1/support-matrix.ts";
+import { applyViteEdit } from "../../.x/support/compat/v1/vite-five-case/plan.ts";
 
 const context = {
   platform: "linux",

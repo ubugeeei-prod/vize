@@ -4,20 +4,20 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { type TestContext, test } from "node:test";
 
-import { parseGnuTime, runOrder } from "../../tools/benchmarks/scripts/typecheck-scaling.ts";
+import { parseGnuTime, runOrder } from "../../.x/benchmarks/scripts/typecheck-scaling.ts";
 import {
   assertPairedDigests,
   packetDigest,
   pairedOrder,
-} from "../../tools/benchmarks/scripts/typecheck-scaling-paired.ts";
-import type { Plant } from "../../tools/benchmarks/scripts/scale-project-generator.ts";
+} from "../../.x/benchmarks/scripts/typecheck-scaling-paired.ts";
+import type { Plant } from "../../.x/benchmarks/scripts/scale-project-generator.ts";
 import {
   type Diagnostic,
   gate,
   parseRun,
   splitStats,
   statNumber,
-} from "../../tools/benchmarks/scripts/typecheck-scaling-gate.ts";
+} from "../../.x/benchmarks/scripts/typecheck-scaling-gate.ts";
 import {
   type Cell,
   type Sample,
@@ -27,17 +27,17 @@ import {
   renderSummary,
   rowOf,
   sampleDeviation,
-} from "../../tools/benchmarks/scripts/typecheck-scaling-report.ts";
-import { growthBudget } from "../../tools/benchmarks/scripts/typecheck-scaling-budget.ts";
+} from "../../.x/benchmarks/scripts/typecheck-scaling-report.ts";
+import { growthBudget } from "../../.x/benchmarks/scripts/typecheck-scaling-budget.ts";
 import {
   niceCeiling,
   renderScalingSvg,
-} from "../../tools/benchmarks/scripts/typecheck-scaling-svg.ts";
+} from "../../.x/benchmarks/scripts/typecheck-scaling-svg.ts";
 import {
   CORSA_TOPOLOGY_TOOLS,
   invocation,
   topologyDiagnosticRefusal,
-} from "../../tools/benchmarks/scripts/typecheck-scaling-tools.ts";
+} from "../../.x/benchmarks/scripts/typecheck-scaling-tools.ts";
 
 void test("focused Corsa topology lanes pin one checker and the selected server count", () => {
   assert.deepEqual(

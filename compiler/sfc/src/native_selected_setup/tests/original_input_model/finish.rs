@@ -50,7 +50,7 @@ pub(super) fn write(
     if let Some(path) = std::env::var_os("VIZE_NATIVE_ORIGINAL_INPUT_MODEL_SFC_DOM_CAPTURE") {
         std::fs::write(path, serde_json::to_vec_pretty(&serde_json::json!({
             "schema":"vize.native-sfc.original-input-model-capture",
-            "adapter":"vize_atelier_sfc::compile_native_selected_setup_sfc_dom_with_mode",
+            "adapter":"vize_compiler_sfc::compile_native_selected_setup_sfc_dom_with_mode",
             "qualification":if qualified {"current-complete-native-goldens-matched"} else {"failed-current-complete-native-goldens"},
             "nativeGoldenComparisonPerformed":compared,"sourceRevision":std::env::var("GITHUB_SHA").ok(),
             "fixtures":native["fixtures"],"custody":native["custody"],"attempts":native["attempts"],"refusals":native["refusals"],"failures":failures,

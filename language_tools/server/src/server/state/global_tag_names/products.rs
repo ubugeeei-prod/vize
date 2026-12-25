@@ -3,11 +3,11 @@ use super::super::workspace_project_files::is_project_source;
 use super::{Declarations, ServerState};
 use crate::source_project::{SnapshotRefusal, SourceSnapshot};
 use std::collections::BTreeSet;
-use vize_canon::batch::declaration_products::{
+use vize_ir_l1::embed::declaration_program::DeclarationProgram;
+use vize_shared_lib::{Allocator, SourceFrameError, SourceRoot, String};
+use vize_typechecker::batch::declaration_products::{
     DeclarationCheckerProducts, DeclarationProjectionConflict,
 };
-use vize_l0::{Allocator, SourceFrameError, SourceRoot, String};
-use vize_l1::embed::declaration_program::DeclarationProgram;
 
 #[derive(Debug, PartialEq, Eq)]
 pub struct DeclarationToolProducts {

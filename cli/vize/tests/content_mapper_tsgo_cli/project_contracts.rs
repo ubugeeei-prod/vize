@@ -6,7 +6,7 @@
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-use vize_l0::String as CompactString;
+use vize_shared_lib::String as CompactString;
 
 use super::{TSGO_ENV, check_project, install_mapper_manifest, install_vue_package, output_text};
 

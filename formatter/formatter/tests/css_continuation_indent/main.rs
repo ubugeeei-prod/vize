@@ -1,7 +1,7 @@
 //! Complete public #7915 originals, configured continuation units and fixpoints.
 use serde::Deserialize;
-use vize_glyph::{FormatOptions, format_sfc};
-use vize_l0::String;
+use vize_formatter::{FormatOptions, format_sfc};
+use vize_shared_lib::String;
 
 use davinci_test_support::css_multi_value_reference as reference;
 

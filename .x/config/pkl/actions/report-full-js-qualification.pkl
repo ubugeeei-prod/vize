@@ -24,7 +24,7 @@ runs {
       name = "Require every full JS qualification job to succeed"
       shell = "bash"
       env { NEEDS_JSON = "${{ inputs.needs-json }}" }
-      run = "node tools/support/compat/github/require-needs-success.ts"
+      run = "node .x/support/compat/github/require-needs-success.ts"
     }
   }
 }

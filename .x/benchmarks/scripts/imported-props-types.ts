@@ -1,4 +1,4 @@
-import type * as Native from "../../../npm/native/index.js";
+import type * as Native from "../../../ffi/node/index.js";
 import type { CpuInfo } from "node:os";
 
 export type NativeApi = Pick<

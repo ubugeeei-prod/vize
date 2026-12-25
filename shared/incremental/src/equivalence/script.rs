@@ -12,8 +12,8 @@
 //! revert                             restore the file's original text
 //! ```
 
-use vize_l0::config::VueVersion;
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::config::VueVersion;
+use vize_shared_lib::{String, ToCompactString};
 
 use crate::artifact::{BlockKind, split_blocks};
 

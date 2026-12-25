@@ -1,5 +1,5 @@
 //! TS-42 on the committed plane (P5-9): the committed edit scripts
-//! (`tools/commands/davinci/incremental-equivalence/scripts/`) run through
+//! (`.x/commands/next/incremental-equivalence/scripts/`) run through
 //! one long-lived database per file over every committed project fixture,
 //! and every served artifact equals the clean path after every step.
 //!
@@ -14,14 +14,14 @@
 use std::path::{Path, PathBuf};
 
 use vize_incremental::equivalence::{EditScript, EquivalenceReport, parse_script};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 fn repo() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
 fn scripts() -> Vec<EditScript> {
-    let dir = repo().join("tools/commands/davinci/incremental-equivalence/scripts");
+    let dir = repo().join(".x/commands/next/incremental-equivalence/scripts");
     let mut paths: Vec<PathBuf> = std::fs::read_dir(&dir)
         .expect("committed edit scripts")
         .map(|entry| entry.expect("script entry").path())

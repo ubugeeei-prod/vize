@@ -5,7 +5,7 @@
 
 use std::path::Path;
 
-use vize_patina::Linter;
+use vize_linter::Linter;
 
 const ROOT: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),

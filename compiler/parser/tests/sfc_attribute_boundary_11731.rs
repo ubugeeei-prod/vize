@@ -1,6 +1,6 @@
-use vize_armature::parse_with_options_and_template_syntax;
-use vize_l0::{Allocator, cstr};
-use vize_relief::options::{ParseMode, ParserOptions, TemplateSyntaxMode};
+use vize_ast::options::{ParseMode, ParserOptions, TemplateSyntaxMode};
+use vize_parser::parse_with_options_and_template_syntax;
+use vize_shared_lib::{Allocator, cstr};
 
 #[test]
 fn sfc_boundaries_preserve_the_complete_standard_tree_without_its_html_warning() {
@@ -16,7 +16,7 @@ fn sfc_boundaries_preserve_the_complete_standard_tree_without_its_html_warning()
         assert_eq!(errors.len(), 1);
         assert_eq!(
             errors[0].code,
-            vize_l0::ErrorCode::MissingWhitespaceBetweenAttributes
+            vize_shared_lib::ErrorCode::MissingWhitespaceBetweenAttributes
         );
         let (sfc, sfc_errors) = parse_with_options_and_template_syntax(
             &allocator,
@@ -38,9 +38,9 @@ fn sfc_format_does_not_reclassify_genuine_parse_errors() {
     for (source, expected) in [
         (
             r#"<div id="x"=oops></div>"#,
-            vize_l0::ErrorCode::UnexpectedEqualsSignBeforeAttributeName,
+            vize_shared_lib::ErrorCode::UnexpectedEqualsSignBeforeAttributeName,
         ),
-        ("<div", vize_l0::ErrorCode::EofInTag),
+        ("<div", vize_shared_lib::ErrorCode::EofInTag),
     ] {
         let (standard, errors) = parse_with_options_and_template_syntax(
             &allocator,

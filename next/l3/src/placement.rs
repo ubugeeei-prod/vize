@@ -2,7 +2,7 @@
 //!
 //! Impeto keeps the choice of *where* an op's work runs as data on the op
 //! instead of deciding it while emitting, the aegraph discipline recorded in
-//! `docs/davinci/prior-art-toolchains.md`. The canonical program runs every op
+//! `docs/next/prior-art-toolchains.md`. The canonical program runs every op
 //! [`Placement::Inline`]; [`annotate`] records the other semantics-preserving
 //! shapes an op may take:
 //!
@@ -34,7 +34,7 @@ pub use annotate::annotate;
 pub use kind::{Placement, PlacementSet};
 pub use record::PlacementRecord;
 
-use vize_l0::pass::{Fusability, PassDesc, PassKind, Preserved};
+use vize_shared_lib::pass::{Fusability, PassDesc, PassKind, Preserved};
 
 /// [`annotate`] as a pass: optional, whole-program, and graph-preserving.
 pub const ANNOTATE: PassDesc = PassDesc::new(

@@ -4,7 +4,7 @@
     reason = "complete fixture result comparisons"
 )]
 
-use vize_patina::{LintDiagnostic, LintPreset, LintResult, Linter};
+use vize_linter::{LintDiagnostic, LintPreset, LintResult, Linter};
 
 const BUTTON: &str = include_str!("fixtures/musea-variant-bindings/MyButton.art.vue.txt");
 const CARD: &str = include_str!("fixtures/musea-variant-bindings/Card.art.vue.txt");
@@ -155,9 +155,9 @@ fn ordinary_vue_import_registration_and_recursive_filename_reference_are_unchang
 #[test]
 fn each_fragment_retains_its_own_template_facts_and_shared_original_registration() {
     use std::sync::Mutex;
-    use vize_croquis::ScopeKind;
-    use vize_patina::{LintContext, Rule, RuleCategory, RuleMeta, RuleRegistry, Severity};
-    use vize_relief::RootNode;
+    use vize_ast::RootNode;
+    use vize_linter::{LintContext, Rule, RuleCategory, RuleMeta, RuleRegistry, Severity};
+    use vize_semantic::ScopeKind;
 
     static AUDIT: RuleMeta = RuleMeta {
         name: "test/original-art-fragment-facts",
@@ -166,7 +166,7 @@ fn each_fragment_retains_its_own_template_facts_and_shared_original_registration
         fixable: false,
         default_severity: Severity::Warning,
     };
-    type FragmentFacts = Vec<(Vec<vize_l0::String>, usize)>;
+    type FragmentFacts = Vec<(Vec<vize_shared_lib::String>, usize)>;
     static FACTS: Mutex<FragmentFacts> = Mutex::new(Vec::new());
     struct Audit;
     impl Rule for Audit {

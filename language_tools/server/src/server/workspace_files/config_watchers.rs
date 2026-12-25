@@ -12,7 +12,7 @@ use tower_lsp::lsp_types::{
     ClientCapabilities, DidChangeWatchedFilesRegistrationOptions, FileSystemWatcher, GlobPattern,
     OneOf, Registration, RelativePattern, Unregistration, Url, WatchKind,
 };
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 const METHOD: &str = "workspace/didChangeWatchedFiles";
 

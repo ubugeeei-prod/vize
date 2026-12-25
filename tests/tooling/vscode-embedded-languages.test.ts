@@ -15,7 +15,7 @@ type GrammarContribution = {
 
 function grammarContribution(language: string): GrammarContribution {
   const manifest = JSON.parse(
-    fs.readFileSync(path.join(root, "editors/vscode/package.json"), "utf8"),
+    fs.readFileSync(path.join(root, "language_tools/editors/vscode/package.json"), "utf8"),
   ) as { contributes?: { grammars?: GrammarContribution[] } };
   const contribution = manifest.contributes?.grammars?.find((entry) => entry.language === language);
   assert.ok(contribution, `missing ${language} grammar contribution`);
@@ -142,7 +142,7 @@ test("vscode-vize maps only scopes its grammars assign, and every embedded block
     collect(
       JSON.parse(
         fs.readFileSync(
-          path.join(root, `editors/vscode/syntaxes/${grammar}.tmLanguage.json`),
+          path.join(root, `language_tools/editors/vscode/syntaxes/${grammar}.tmLanguage.json`),
           "utf8",
         ),
       ),

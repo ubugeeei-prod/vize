@@ -1,15 +1,15 @@
 use super::types::{InternalIssue, ReactivityIssueKind};
 use vize_carton::{CompactString, cstr};
-use vize_croquis::reactivity::ReactiveKind;
+use vize_semantic::reactivity::ReactiveKind;
 
 pub(super) fn append_reactivity_losses(
-    analysis: &vize_croquis::Croquis,
+    analysis: &vize_semantic::Croquis,
     issues: &mut Vec<InternalIssue>,
 ) {
     // Check for reactivity loss patterns detected by the parser
     // These are strict, AST-based detections
-    for loss in vize_croquis::facts::reactivity_losses(analysis) {
-        use vize_croquis::reactivity::ReactivityLossKind;
+    for loss in vize_semantic::facts::reactivity_losses(analysis) {
+        use vize_semantic::reactivity::ReactivityLossKind;
         match &loss.kind {
             ReactivityLossKind::ReactiveDestructure {
                 source_name,
@@ -151,7 +151,7 @@ pub(super) fn append_reactivity_losses(
             ReactivityLossKind::ReactiveReassign { source_name } => {
                 // Get the original reactive type for better diagnostics
                 let original_type =
-                    vize_croquis::facts::reactivity_lookup(analysis, source_name.as_str())
+                    vize_semantic::facts::reactivity_lookup(analysis, source_name.as_str())
                         .map(|s| match s.kind {
                             ReactiveKind::Ref => "ref",
                             ReactiveKind::ShallowRef => "shallowRef",

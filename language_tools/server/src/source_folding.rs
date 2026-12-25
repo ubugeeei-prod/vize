@@ -6,8 +6,8 @@
 
 use oxc_ast::ast::CommentKind;
 use tower_lsp::lsp_types::{FoldingRange, FoldingRangeKind};
-use vize_l0::line_index::LineBreaks;
-use vize_l1::embed::syntax::EmbedSyntax;
+use vize_ir_l1::embed::syntax::EmbedSyntax;
+use vize_shared_lib::line_index::LineBreaks;
 
 /// A refusal preserves the caller's original observation for diagnostics.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -82,11 +82,11 @@ pub fn program_comment_ranges(
 mod tests {
     use super::{SourceFoldingRefusal, program_comment_ranges};
     use tower_lsp::lsp_types::{FoldingRange, FoldingRangeKind};
-    use vize_l0::{Allocator, Span, cstr};
-    use vize_l1::embed::{
+    use vize_ir_l1::embed::{
         Embed, EmbedSource, Grammar, Lang, Shape,
         syntax::{ProgramGoal, ProgramOptions, parse_once, parse_program_once},
     };
+    use vize_shared_lib::{Allocator, Span, cstr};
 
     fn expected(start: u32, end: u32) -> FoldingRange {
         FoldingRange {
@@ -214,11 +214,11 @@ mod tests {
         for (source, hole) in [
             (
                 "/*\n retained\n*/ const value = /x/uv;",
-                vize_l1::embed::syntax::EmbedHole::Syntax,
+                vize_ir_l1::embed::syntax::EmbedHole::Syntax,
             ),
             (
                 "/* @flow */\n/*\n retained\n*/ super;",
-                vize_l1::embed::syntax::EmbedHole::UnsupportedFlow,
+                vize_ir_l1::embed::syntax::EmbedHole::UnsupportedFlow,
             ),
         ] {
             let arena = Allocator::default();
@@ -238,7 +238,7 @@ mod tests {
     fn decoded_admitted_program_requires_its_authored_coordinate_bridge() {
         let arena = Allocator::default();
         let source = "/*&amp;\n retained\n*/";
-        let input = vize_l1::embed::prepare_attribute_value(
+        let input = vize_ir_l1::embed::prepare_attribute_value(
             &arena,
             source,
             Span::new(0, source.len() as u32),

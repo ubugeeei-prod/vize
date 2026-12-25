@@ -11,7 +11,7 @@ use crate::dump::owned::{
     Attribute, Bind, Binding, On, SlotContent, VueCloak, VueCssBind, VueDirective, VueHtml,
     VueMemo, VueOnce, VueShow, VueSlotScope, VueSync, VueText,
 };
-use vize_l0::String;
+use vize_shared_lib::String;
 
 pub(super) fn print_attribute<W: Write>(
     w: &mut W,

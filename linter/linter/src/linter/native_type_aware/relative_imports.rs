@@ -7,7 +7,7 @@
 
 use std::path::Path;
 
-use vize_l0::String as VizeString;
+use vize_shared_lib::String as VizeString;
 
 use super::document::TypeAwareDocument;
 use crate::linter::corsa_session::escape_specifier;
@@ -22,9 +22,9 @@ pub(super) fn absolutize_relative_imports(document: &mut TypeAwareDocument, file
     while let Some((start, end)) = next_relative_specifier(&text, from) {
         let relative = text.get(start..end).unwrap_or_default();
         let resolved = parent.join(relative);
-        let absolute = display_path(&vize_l0::path::canonicalize_non_verbatim(&normalize_path(
-            &resolved,
-        )));
+        let absolute = display_path(&vize_shared_lib::path::canonicalize_non_verbatim(
+            &normalize_path(&resolved),
+        ));
         // `allowImportingTsExtensions` covers relative specifiers only. An
         // absolute `api.ts` is an error module (`any`); the extensionless
         // path still resolves under `moduleResolution: bundler` (#12948).
@@ -137,9 +137,9 @@ mod tests {
     use std::fs;
 
     use tempfile::tempdir;
-    use vize_canon::virtual_ts::ProjectionMapping;
-    use vize_canon::virtual_ts::VizeMapping;
-    use vize_l0::String as VizeString;
+    use vize_shared_lib::String as VizeString;
+    use vize_typechecker::virtual_ts::ProjectionMapping;
+    use vize_typechecker::virtual_ts::VizeMapping;
 
     use super::absolutize_relative_imports;
     use crate::linter::native_type_aware::document::TypeAwareDocument;
@@ -220,7 +220,7 @@ mod tests {
         );
 
         let normalized = document.content.replace('\\', "/");
-        let normalized_source_dir = vize_l0::path::canonicalize_non_verbatim(&source_dir)
+        let normalized_source_dir = vize_shared_lib::path::canonicalize_non_verbatim(&source_dir)
             .to_string_lossy()
             .replace('\\', "/");
         assert_eq!(

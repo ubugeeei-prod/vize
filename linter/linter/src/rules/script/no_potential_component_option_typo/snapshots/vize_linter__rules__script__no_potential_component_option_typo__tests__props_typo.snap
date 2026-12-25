@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/script/no_potential_component_option_typo.rs
+source: linter/linter/src/rules/script/no_potential_component_option_typo.rs
 expression: result.diagnostics
 ---
 [

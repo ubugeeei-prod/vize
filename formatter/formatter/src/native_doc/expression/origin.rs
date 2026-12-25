@@ -1,11 +1,11 @@
 //! Private borrowed authority; neither AST references nor source tuples mint it.
 
 use oxc_ast::ast::Expression;
-use vize_l0::Span;
-use vize_l1::embed::{
+use vize_ir_l1::embed::{
     EmbedSource, SourceError,
     syntax::{CommentView, ExpressionView, RetainedExpression},
 };
+use vize_shared_lib::Span;
 
 use super::ExpressionRefusal;
 
@@ -81,10 +81,10 @@ mod tests {
     use super::super::{ExpressionRefusal, borrowed_document, source::Context};
     use super::Origin;
     use crate::native_doc::{PrintOptions, expression_document, print};
-    use vize_l0::{Allocator, SourceRoot, Span};
-    use vize_l1::embed::syntax::parse_once;
-    use vize_l1::embed::{Embed, Grammar, Lang, Shape, SourceError, prepare_attribute_value};
-    use vize_l1::framework::vue::version::v2::surface;
+    use vize_ir_l1::embed::syntax::parse_once;
+    use vize_ir_l1::embed::{Embed, Grammar, Lang, Shape, SourceError, prepare_attribute_value};
+    use vize_ir_l1::framework::vue::version::v2::surface;
+    use vize_shared_lib::{Allocator, SourceRoot, Span};
 
     #[test]
     fn genuine_private_borrowed_comments_and_entity_projection_keep_stock_authority() {
@@ -203,7 +203,7 @@ mod tests {
                 .text_for(owner.children().next().unwrap())
                 .unwrap_err(),
             surface::TextRefusal::Boundary(
-                vize_l1::framework::vue::version::v2::text::TextBoundaryKind::CommentSyntax
+                vize_ir_l1::framework::vue::version::v2::text::TextBoundaryKind::CommentSyntax
             )
         );
     }

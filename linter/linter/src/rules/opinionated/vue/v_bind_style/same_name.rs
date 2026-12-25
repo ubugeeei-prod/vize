@@ -7,8 +7,8 @@ use super::META;
 use crate::context::LintContext;
 use crate::diagnostic::{Fix, LintDiagnostic, TextEdit};
 use crate::markup::{MarkupBinding, SameNameSpelling};
-use vize_l0::cstr;
-use vize_relief::DirectiveNode;
+use vize_ast::DirectiveNode;
+use vize_shared_lib::cstr;
 
 /// Report `directive` when it is a same-name binding not written as `required`.
 pub(super) fn check(

@@ -1,8 +1,4 @@
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::{
         Vue,
         vue::{DescriptorOptions, L1Ir},
@@ -13,8 +9,12 @@ use vize_l1::{
     },
     markup::{SelectedTemplateComponent, SurfaceParseOptions, TemplateGrammar},
 };
-use vize_l2::lang::js::{
+use vize_ir_l2::lang::js::{
     NativeTemplateIssue, NativeTemplateIssueKind as Kind, NativeTemplateOwner,
+};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
 };
 
 fn check(condition: bool) -> Result<(), &'static str> {
@@ -290,7 +290,7 @@ fn missing_and_foreign_source_programs_cannot_bypass_selected_receipts() -> Resu
     let mut original = owner(&arena, source)?;
     equal(
         kind(original.setup_program(foreign.admitted_program().ok_or("foreign admission")?))?,
-        Kind::Program(vize_l2::file::L2IrIssueKind::InvalidSource),
+        Kind::Program(vize_ir_l2::file::L2IrIssueKind::InvalidSource),
     )?;
     let result = original.finish();
     check(result.view().is_err())?;

@@ -7,7 +7,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { expectedBuildIdentity, validateBuildReceipt } from "../../differential/build-receipt.ts";
-import { verifyCorpus } from "../../../npm/linter/oxlint/scripts/n8n-replay-inputs.mjs";
+import { verifyCorpus } from "../../../linter/adapters/oxlint/scripts/n8n-replay-inputs.mjs";
 import { root, projection, validateProjection } from "./n8n-cli-config-inputs.mjs";
 import { errorPacket, loadAuthoredCases } from "./n8n-cli-config-oracle.mjs";
 import {
@@ -109,10 +109,10 @@ try {
   const publicPackage = path.join(workspace, "node_modules/vize");
   fs.mkdirSync(publicPackage, { recursive: true });
   fs.copyFileSync(
-    path.join(producerRoot, "npm/cli/package.json"),
+    path.join(producerRoot, "cli/npm/vize/package.json"),
     path.join(publicPackage, "package.json"),
   );
-  fs.cpSync(path.join(producerRoot, "npm/cli/dist"), path.join(publicPackage, "dist"), {
+  fs.cpSync(path.join(producerRoot, "cli/npm/vize/dist"), path.join(publicPackage, "dist"), {
     recursive: true,
   });
   assert.ok(fs.statSync(path.join(publicPackage, "dist/config.mjs")).isFile());
@@ -161,7 +161,7 @@ try {
   });
 
   const requireProvider = createRequire(
-    path.join(producerRoot, "tools/benchmarks/scripts/package.json"),
+    path.join(producerRoot, ".x/benchmarks/scripts/package.json"),
   );
   const providers = {};
   const loaded = {};

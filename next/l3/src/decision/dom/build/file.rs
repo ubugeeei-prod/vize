@@ -5,8 +5,8 @@ use crate::decision::dom::file::{DomL2IrExpression, matches_expression};
 use crate::decision::dom::vue::policy::FileReads;
 use crate::decision::dom::vue::{VueReadKind, VueRenderExpression, VueRenderRead};
 use alloc::vec::Vec;
-use vize_l0::id::NodeId;
-use vize_l2::{expr::JsExpr, file::Namespace};
+use vize_ir_l2::{expr::JsExpr, file::Namespace};
+use vize_shared_lib::id::NodeId;
 
 impl<'owner, 'arena, F: DomExpressionAnalysis, R: FileReads<'owner, 'arena>>
     DomBuilder<'_, 'owner, 'arena, F, R>

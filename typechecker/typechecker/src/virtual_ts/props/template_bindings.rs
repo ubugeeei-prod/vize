@@ -1,7 +1,7 @@
 use vize_carton::{FxHashSet, String};
-use vize_croquis::macros::PropDefinition;
-use vize_croquis::macros::PropsDestructuredBindings;
-use vize_croquis::{BindingType, Croquis};
+use vize_semantic::macros::PropDefinition;
+use vize_semantic::macros::PropsDestructuredBindings;
+use vize_semantic::{BindingType, Croquis};
 
 use super::mappings::PropBindingMappings;
 

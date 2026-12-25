@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_jsx/tests/events.rs
+source: compiler/jsx/tests/events.rs
 expression: "common::snapshot_cases(&cases, |source| { vdom_code(source, JsxLang::Jsx) })"
 ---
 ## capture

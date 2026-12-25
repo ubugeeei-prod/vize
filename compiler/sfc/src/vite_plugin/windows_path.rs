@@ -1,6 +1,6 @@
 //! Windows path spellings: plain paths for hosts and module ids for bundlers.
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// The module id of a Windows path: forward slashes, as Vite's `normalizePath`
 /// spells ids, so every plugin and module graph lookup keys one file one way.

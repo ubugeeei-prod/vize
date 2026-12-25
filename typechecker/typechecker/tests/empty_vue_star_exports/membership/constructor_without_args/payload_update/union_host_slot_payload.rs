@@ -95,11 +95,11 @@ mod tests {
         }
         for (physical, key) in [
             (
-                vize_canon::virtual_ts::SHARED_PREAMBLE_DTS,
+                vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS,
                 "compiledPreamble",
             ),
             (
-                vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS,
+                vize_typechecker::virtual_ts::SHARED_PREAMBLE_STRICT_DTS,
                 "compiledStrictPreamble",
             ),
         ] {

@@ -2,7 +2,7 @@ import { mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { randomUUID } from "node:crypto";
 import { applyEdits, modify, parse, type ParseError } from "jsonc-parser";
-import type { LanguageServerConfig } from "../../../../cli/src/types/index.ts";
+import type { LanguageServerConfig } from "../../../../cli/npm/vize/src/types/index.ts";
 
 const recommendations = ["VoidZero.vite-plus-extension-pack", "ubugeeei.vize"];
 const defaults: [string[], unknown][] = [

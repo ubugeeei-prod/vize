@@ -16,8 +16,8 @@ use crate::virtual_ts::expressions::{
 use crate::virtual_ts::scope::ScopeMappings;
 use crate::virtual_ts::types::VizeMapping;
 use vize_carton::{String, append, profile};
-use vize_croquis::drawer::{EventHandlerExpression, classify_event_handler};
-use vize_croquis::{Scope, ScopeData, ScopeKind};
+use vize_semantic::drawer::{EventHandlerExpression, classify_event_handler};
+use vize_semantic::{Scope, ScopeData, ScopeKind};
 
 pub(super) fn generate_scope_node(
     ts: &mut crate::virtual_ts::TextBuf,
@@ -330,7 +330,7 @@ pub(super) fn emit_scope_usage_bindings(
                     Some(&mut *mappings),
                     (source, ctx.template_offset),
                     start,
-                    vize_croquis::drawer::dynamic_component_alias(start).as_str(),
+                    vize_semantic::drawer::dynamic_component_alias(start).as_str(),
                     indent,
                 );
             }

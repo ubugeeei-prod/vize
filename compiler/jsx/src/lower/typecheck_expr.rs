@@ -7,8 +7,8 @@
 use super::ScopedStyleExpr;
 use oxc_ast::ast::{Expression, JSXElement, JSXFragment};
 use oxc_ast_visit::Visit;
-use vize_l0::String;
-use vize_relief::RootNode;
+use vize_ast::RootNode;
+use vize_shared_lib::String;
 
 use super::Lowerer;
 

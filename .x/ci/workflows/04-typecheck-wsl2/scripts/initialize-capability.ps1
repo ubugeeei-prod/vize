@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/04-typecheck-wsl2/scripts/initialize-capability.ps1.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/04-typecheck-wsl2/scripts/initialize-capability.ps1.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 $ErrorActionPreference = 'Stop'
 $out = Join-Path $env:RUNNER_TEMP 'vize-wsl2/capability'
 New-Item -ItemType Directory -Path $out -Force | Out-Null

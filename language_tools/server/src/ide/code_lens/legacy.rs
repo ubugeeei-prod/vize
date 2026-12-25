@@ -26,7 +26,7 @@ impl CodeLensService {
         Self::lenses_from_descriptor(&descriptor)
     }
 
-    fn lenses_from_descriptor(descriptor: &vize_atelier_sfc::SfcDescriptor<'_>) -> Vec<CodeLens> {
+    fn lenses_from_descriptor(descriptor: &vize_compiler_sfc::SfcDescriptor<'_>) -> Vec<CodeLens> {
         let mut lenses = Vec::new();
 
         // Add lenses for script setup bindings
@@ -56,7 +56,7 @@ impl CodeLensService {
     fn collect_binding_lenses(
         script: &str,
         base_line: u32,
-        descriptor: &vize_atelier_sfc::SfcDescriptor,
+        descriptor: &vize_compiler_sfc::SfcDescriptor,
         lenses: &mut Vec<CodeLens>,
     ) {
         // Find const/let/function declarations

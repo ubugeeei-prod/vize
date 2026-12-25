@@ -7,8 +7,8 @@ use crate::ir::TemplateSyntax;
 use crate::linter::LintResult;
 use crate::markup::{MarkupContext, MarkupDocument};
 use crate::rules::html::IdDuplication;
-use vize_atelier_jsx::JsxLang;
-use vize_l0::{Allocator, ToCompactString};
+use vize_compiler_jsx::JsxLang;
+use vize_shared_lib::{Allocator, ToCompactString};
 
 mod original;
 

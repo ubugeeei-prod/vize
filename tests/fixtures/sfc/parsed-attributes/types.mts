@@ -2,7 +2,7 @@ import {
   parseSfc,
   type SfcParsedAttributeNapi,
   type SfcParseResultNapi,
-} from "../../../../npm/native/index.js";
+} from "../../../../ffi/node/index.js";
 
 const result: SfcParseResultNapi = parseSfc("<script setup vapor></script>", {
   includeAttrs: true,

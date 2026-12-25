@@ -6,7 +6,7 @@ import {
   bindingViewObservation,
   bindingViewCorrectnessReport,
   sameBindingPackets,
-} from "../../tools/benchmarks/scripts/component-binding-view-eligibility.ts";
+} from "../../.x/benchmarks/scripts/component-binding-view-eligibility.ts";
 test("historical experiment remains default; malformed purpose/provenance still fails", () => {
   assert.equal(bindingViewMode(["/evidence"]).purpose, "experiment");
   assert.equal(bindingViewMode(["/evidence", "--experiment"]).purpose, "experiment");

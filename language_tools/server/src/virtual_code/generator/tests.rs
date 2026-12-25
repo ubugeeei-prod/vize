@@ -3,8 +3,8 @@ use super::{
     find_art_block_at_offset, find_block_at_offset,
 };
 
-pub(super) fn fixture_descriptor(source: &str) -> vize_atelier_sfc::SfcDescriptor<'_> {
-    vize_atelier_sfc::parse_sfc(source, Default::default()).unwrap()
+pub(super) fn fixture_descriptor(source: &str) -> vize_compiler_sfc::SfcDescriptor<'_> {
+    vize_compiler_sfc::parse_sfc(source, Default::default()).unwrap()
 }
 
 #[test]
@@ -30,7 +30,7 @@ const message = ref('hello')
     assert!(docs.script_setup.is_some());
     assert_eq!(docs.styles.len(), 1);
     for document in docs.all() {
-        let published = vize_canon::virtual_ts::virtual_ts_document(
+        let published = vize_typechecker::virtual_ts::virtual_ts_document(
             document.content.clone().into(),
             document.source_map.spans(),
         );
@@ -72,7 +72,7 @@ const unused = 1
   <p>{{ double }}</p>
 </template>"#;
 
-    let descriptor = vize_atelier_sfc::parse_sfc(source, Default::default()).unwrap();
+    let descriptor = vize_compiler_sfc::parse_sfc(source, Default::default()).unwrap();
     let mut generator = VirtualCodeGenerator::new();
     let docs = generator.generate(&descriptor, "test.vue");
     let script_setup = docs.script_setup.unwrap();
@@ -94,8 +94,8 @@ fn test_batch_generator() {
     let source1 = "<template><div>{{ a }}</div></template>";
     let source2 = "<template><div>{{ b }}</div></template>";
 
-    let desc1 = vize_atelier_sfc::parse_sfc(source1, Default::default()).unwrap();
-    let desc2 = vize_atelier_sfc::parse_sfc(source2, Default::default()).unwrap();
+    let desc1 = vize_compiler_sfc::parse_sfc(source1, Default::default()).unwrap();
+    let desc2 = vize_compiler_sfc::parse_sfc(source2, Default::default()).unwrap();
 
     let mut batch = BatchVirtualCodeGenerator::new();
     let results = batch.generate_batch(&[(&desc1, "file1.vue"), (&desc2, "file2.vue")]);
@@ -115,7 +115,7 @@ fn test_find_block_at_offset() {
 const x = 1
 </script>"#;
 
-    let descriptor = vize_atelier_sfc::parse_sfc(source, Default::default()).unwrap();
+    let descriptor = vize_compiler_sfc::parse_sfc(source, Default::default()).unwrap();
 
     // In template
     assert_eq!(
@@ -181,7 +181,7 @@ const x = 1
   </variant>
 </art>"#;
 
-    let descriptor = vize_atelier_sfc::parse_sfc(source, Default::default()).unwrap();
+    let descriptor = vize_compiler_sfc::parse_sfc(source, Default::default()).unwrap();
 
     // Verify custom_blocks contains the art block
     assert_eq!(descriptor.custom_blocks.len(), 1);
@@ -218,7 +218,7 @@ fn test_find_block_at_offset_detects_inline_art_variant_template() {
   </variant>
 </art>"#;
 
-    let descriptor = vize_atelier_sfc::parse_sfc(source, Default::default()).unwrap();
+    let descriptor = vize_compiler_sfc::parse_sfc(source, Default::default()).unwrap();
     let offset = source.find("variant=\"primary\"").unwrap();
 
     let Some(BlockType::Art(ArtCursorPosition::VariantTemplate(info))) =

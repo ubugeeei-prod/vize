@@ -4,7 +4,7 @@
 //! scope/ambiguity predicates.
 
 use vize_atelier_core::{DirectiveNode, ElementNode, ElementType, ExpressionNode, PropNode};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::surface::{PName, is_simple_ident};
 
@@ -40,7 +40,7 @@ pub fn exp_text_of(exp: &ExpressionNode<'_>) -> Option<String> {
 
 /// The names the L1→L2 classifier treats as built-in directives — the
 /// exclusion set of the custom-directive kind (mirrors
-/// `vize_l1_to_l2::lower::directive::classify`).
+/// `vize_ir_l1_to_l2::lower::directive::classify`).
 pub fn is_builtin_name(name: &str) -> bool {
     matches!(
         name,
@@ -116,7 +116,7 @@ pub fn classifier_ambiguous(el: &ElementNode<'_>) -> bool {
     if has_is {
         return true;
     }
-    let native = vize_l0::is_platform_tag(el.tag);
+    let native = vize_shared_lib::is_platform_tag(el.tag);
     let legacy_component = el.tag == "component"
         || el.tag.chars().next().is_some_and(char::is_uppercase)
         || el.tag.contains('-');

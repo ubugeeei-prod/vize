@@ -39,19 +39,19 @@
   "productAnchor": "c63936fa83106be8afa60fbae42cd4efd9445d4e",
   "allowedObserverFiles": [
     ".github/workflows/03-imported-props.yml",
-    "tools/ci/workflows/03-imported-props/workflow.pkl",
-    "tools/benchmarks/scripts/native-target-host.ts",
-    "tools/benchmarks/scripts/native-target-host-dev.ts",
-    "tools/benchmarks/scripts/native-target-host.test.ts",
-    "tools/benchmarks/scripts/native-target-host-watch.ts",
-    "tools/benchmarks/scripts/native-target-host-replay.ts",
-    "tools/benchmarks/scripts/native-target-host-replay.json",
-    "tools/benchmarks/scripts/native-target-host-artifact.ts",
-    "tools/benchmarks/scripts/native-target-host-artifact.test.ts",
-    "tools/benchmarks/scripts/native-target-host-identity.ts",
-    "tools/benchmarks/scripts/native-target-host-identity.test.ts",
-    "tools/benchmarks/scripts/native-target-host-optimizer.ts",
-    "tools/benchmarks/scripts/native-target-host-resource.ts"
+    ".x/ci/workflows/03-imported-props/workflow.pkl",
+    ".x/benchmarks/scripts/native-target-host.ts",
+    ".x/benchmarks/scripts/native-target-host-dev.ts",
+    ".x/benchmarks/scripts/native-target-host.test.ts",
+    ".x/benchmarks/scripts/native-target-host-watch.ts",
+    ".x/benchmarks/scripts/native-target-host-replay.ts",
+    ".x/benchmarks/scripts/native-target-host-replay.json",
+    ".x/benchmarks/scripts/native-target-host-artifact.ts",
+    ".x/benchmarks/scripts/native-target-host-artifact.test.ts",
+    ".x/benchmarks/scripts/native-target-host-identity.ts",
+    ".x/benchmarks/scripts/native-target-host-identity.test.ts",
+    ".x/benchmarks/scripts/native-target-host-optimizer.ts",
+    ".x/benchmarks/scripts/native-target-host-resource.ts"
   ],
   "packageLockSHA256": "523aa9823ec3b880ab6997d4611ab68b4815158724208f5da34e2ca14c90b7de"
 }

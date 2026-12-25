@@ -12,15 +12,15 @@ pub(in crate::ide) struct VirtualTsResult {
     /// Canon already owns generated code as a compact string. Retaining that
     /// allocation avoids copying the complete virtual document again on every
     /// warm editor query.
-    pub(in crate::ide) code: vize_l0::String,
+    pub(in crate::ide) code: vize_shared_lib::String,
     /// Authored editor-operation owners; inference-only copies are separate.
-    pub(in crate::ide) source_mappings: Vec<vize_canon::virtual_ts::VizeMapping>,
-    pub(in crate::ide) diagnostic_mappings: Vec<vize_canon::virtual_ts::VizeMapping>,
-    pub(in crate::ide) semantic_links: Vec<vize_canon::virtual_ts::VizeSemanticLink>,
-    pub(in crate::ide) prop_default_key_links: Vec<vize_canon::virtual_ts::VizeSemanticLink>,
+    pub(in crate::ide) source_mappings: Vec<vize_typechecker::virtual_ts::VizeMapping>,
+    pub(in crate::ide) diagnostic_mappings: Vec<vize_typechecker::virtual_ts::VizeMapping>,
+    pub(in crate::ide) semantic_links: Vec<vize_typechecker::virtual_ts::VizeSemanticLink>,
+    pub(in crate::ide) prop_default_key_links: Vec<vize_typechecker::virtual_ts::VizeSemanticLink>,
     /// Byte-offset mapping from post-rewrite to pre-rewrite virtual TS.
     /// Empty when no `.vue` import specifiers were rewritten.
-    pub(in crate::ide) import_source_map: vize_canon::ImportSourceMap,
+    pub(in crate::ide) import_source_map: vize_typechecker::ImportSourceMap,
 }
 
 /// Diagnostic service for collecting and aggregating diagnostics.
@@ -172,7 +172,7 @@ impl DiagnosticService {
             &mut diagnostics,
         );
         if features.lint {
-            // Collect linter diagnostics (vize_patina)
+            // Collect linter diagnostics (vize_linter)
             let lint_diags = Self::collect_lint_diagnostics(
                 state,
                 uri,

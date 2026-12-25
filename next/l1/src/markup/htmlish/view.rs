@@ -2,7 +2,7 @@
 //! No projection grants Descriptor selection, File or native body completion.
 
 use crate::markup::{ComponentParse, ComponentSourceError, parse_component};
-use vize_l0::{Allocator, SourceBlock};
+use vize_shared_lib::{Allocator, SourceBlock};
 
 mod child;
 mod diagnostics;
@@ -43,7 +43,7 @@ pub use text_value::{TextValue, TextValueError, TextValueFailure, TextValueView}
 /// A genuinely parsed arbitrary block is not proof of SFC template selection.
 ///
 /// ```compile_fail
-/// use vize_l1::markup::OwnedComponent;
+/// use vize_ir_l1::markup::OwnedComponent;
 /// fn requires_clone<T: Clone>() {}
 /// requires_clone::<OwnedComponent<'static>>();
 /// ```
@@ -100,7 +100,8 @@ impl<'a> OwnedComponent<'a> {
     fn parse_diagnostics_in(
         allocator: &'a Allocator,
         block: SourceBlock<'a>,
-    ) -> Result<(Self, vize_l0::Vec<'a, crate::markup::SurfaceError>), ComponentSourceError> {
+    ) -> Result<(Self, vize_shared_lib::Vec<'a, crate::markup::SurfaceError>), ComponentSourceError>
+    {
         let (component, diagnostics) =
             crate::framework::vue::version::v3::surface::parse_component_with_diagnostics(
                 allocator,

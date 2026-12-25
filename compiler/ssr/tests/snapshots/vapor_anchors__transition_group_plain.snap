@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_ssr/tests/vapor_anchors.rs
+source: compiler/ssr/tests/vapor_anchors.rs
 expression: "compile(TRANSITION_GROUP, false)"
 ---
 function ssrRender(_ctx, _push, _parent, _attrs) {

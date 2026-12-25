@@ -5,9 +5,9 @@ import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { expectedBuildIdentity, sourceRevision, validateBuildReceipt } from "./build-receipt.ts";
 import { sha256 } from "./sha256.ts";
-import { assertActorIdentity } from "../../tools/support/release/public_acceptance/a11y.ts";
-import { publicInputs } from "../../tools/support/release/public_acceptance/inputs.ts";
-import { assertInstalledLsp } from "../../tools/support/release/public_acceptance/lsp.ts";
+import { assertActorIdentity } from "../../.x/support/release/public_acceptance/a11y.ts";
+import { publicInputs } from "../../.x/support/release/public_acceptance/inputs.ts";
+import { assertInstalledLsp } from "../../.x/support/release/public_acceptance/lsp.ts";
 
 /** Official JS references share the existing fresh consumer, never workspace Vize addons. */
 export function formatterOraclePackage(moduleUrl: string) {
@@ -37,7 +37,7 @@ export function formatterOraclePackage(moduleUrl: string) {
     }
     return manifest;
   }
-  return fileURLToPath(new URL("../../../npm/ui/package.json", moduleUrl));
+  return fileURLToPath(new URL("../../../ui/ui/package.json", moduleUrl));
 }
 
 /** Reuse the existing public installation; never acquire or build another executable. */

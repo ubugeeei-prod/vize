@@ -13,7 +13,7 @@ use oxc_ast_visit::{
 use oxc_semantic::Scoping;
 use oxc_span::Span;
 use oxc_syntax::{operator::UnaryOperator, scope::ScopeFlags};
-use vize_l0::{FxHashSet, String, cstr};
+use vize_shared_lib::{FxHashSet, String, cstr};
 
 use super::super::{META, script_mutations};
 use super::targets;

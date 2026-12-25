@@ -1,12 +1,12 @@
 <h1 align="center">
-  <img src="https://raw.githubusercontent.com/ubugeeei-prod/vize/main/assets/crates/vize_atelier_ssr.svg" alt="vize_atelier_ssr logo" width="120" height="120" /><br>
-  vize_atelier_ssr
+  <img src="https://raw.githubusercontent.com/ubugeeei-prod/vize/main/assets/crates/vize_atelier_ssr.svg" alt="vize_compiler_ssr logo" width="120" height="120" /><br>
+  vize_compiler_ssr
 </h1>
 
 Support and deprecation guarantees are defined in the
 [Rust crate support tiers](https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#rust-crate-support-tiers).
 
-`vize_atelier_ssr` compiles Vue templates for server-side rendering output.
+`vize_compiler_ssr` compiles Vue templates for server-side rendering output.
 
 ## Highlights
 
@@ -24,7 +24,7 @@ Support and deprecation guarantees are defined in the
 ## Related Crates
 
 - `vize_atelier_core` provides shared parsing and lane infrastructure
-- `vize_atelier_sfc` can route template blocks through SSR compilation paths
+- `vize_compiler_sfc` can route template blocks through SSR compilation paths
 - `@vizejs/vite-plugin` and Nuxt integration rely on this backend for SSR builds
 
 ## License

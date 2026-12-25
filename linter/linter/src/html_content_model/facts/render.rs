@@ -2,7 +2,7 @@
 //! committed tables against the parser over every row, element and tag.
 //!
 //! Regenerate after editing the TSV:
-//! `VIZE_BLESS_CONTENT_MODEL_TABLES=1 cargo test -p vize_patina --lib html_content_model::facts`.
+//! `VIZE_BLESS_CONTENT_MODEL_TABLES=1 cargo test -p vize_linter --lib html_content_model::facts`.
 
 #![expect(
     clippy::disallowed_types,
@@ -126,7 +126,7 @@ fn render(table: &ParsedFacts) -> String {
     let mut out = String::new();
     out.push_str(
         "// Generated from whatwg.tsv by html_content_model/facts/render.rs; do not edit.\n\
-         // Regenerate: VIZE_BLESS_CONTENT_MODEL_TABLES=1 cargo test -p vize_patina --lib html_content_model::facts\n\
+         // Regenerate: VIZE_BLESS_CONTENT_MODEL_TABLES=1 cargo test -p vize_linter --lib html_content_model::facts\n\
          use super::{Attr, Bits, Cond, ElemId, Members, Ns};\n\n",
     );
     let _ = writeln!(out, "/// The longest table name, in bytes.");

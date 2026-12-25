@@ -38,7 +38,7 @@ use oxc_ast_visit::{
 };
 use oxc_span::{GetSpan, Span};
 use oxc_syntax::{operator::AssignmentOperator, scope::ScopeFlags};
-use vize_l0::{CompactString, FxHashMap, FxHashSet};
+use vize_shared_lib::{CompactString, FxHashMap, FxHashSet};
 
 static META: ScriptRuleMeta = ScriptRuleMeta {
     name: "script/require-slots-as-functions",

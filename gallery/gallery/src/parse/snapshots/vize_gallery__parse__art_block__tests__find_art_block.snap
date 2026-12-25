@@ -1,5 +1,5 @@
 ---
-source: crates/vize_musea/src/parse/art_block.rs
+source: gallery/gallery/src/parse/art_block.rs
 expression: block
 ---
 BlockInfo {

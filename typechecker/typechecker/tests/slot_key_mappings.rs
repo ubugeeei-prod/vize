@@ -2,7 +2,7 @@
 #![expect(clippy::disallowed_methods, reason = "fixtures use std strings")]
 
 use std::path::{Path, PathBuf};
-use vize_canon::batch::generate_vue_content_mapper_transform;
+use vize_typechecker::batch::generate_vue_content_mapper_transform;
 
 #[test]
 fn public_slot_type_maps_only_complete_authored_keys_and_keeps_payload_scope() {

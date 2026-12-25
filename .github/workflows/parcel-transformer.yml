@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/integrations/parcel-transformer.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/workflows/integrations/parcel-transformer.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Parcel transformer
 
 on:
@@ -7,14 +7,27 @@ on:
     tags: ["v*"]
   pull_request:
     paths:
-      - npm/builder/parcel/**
-      - npm/builder/parcel-native/**
-      - npm/native/**
-      - crates/**
-      - davinci/**
+      - builders/parcel/**
+      - builders/parcel-native/**
+      - ffi/node/**
+      - shared/carton/**
+      - shared/incremental/**
+      - shared/shared_lib/**
+      - shared/shared_lib_derive/**
+      - compiler/**
+      - typechecker/typechecker/**
+      - linter/linter/**
+      - formatter/formatter/**
+      - language_tools/server/**
+      - gallery/gallery/**
+      - tui/tui/**
+      - inspector/inspector/**
+      - inspector/doctor/**
+      - ffi/ffi/**
+      - cli/vize/**
       - Cargo.toml
       - Cargo.lock
-      - tools/support/compat/parcel/**
+      - .x/support/compat/parcel/**
       - .github/workflows/parcel-transformer.yml
       - .github/scripts/workflows/parcel-transformer/**
   # Hosted macOS arm64 capacity is scarce, so pull requests build the per-platform
@@ -70,8 +83,7 @@ jobs:
         with:
           filters: |
             packages:
-              - 'npm/builder/parcel-native/**'
-              - 'crates/vize_parcel_transformer/**'
+              - 'builders/parcel-native/**'
               - '.github/workflows/parcel-transformer.yml'
   native-plugin-matrix:
     name: Read targets
@@ -97,7 +109,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/parcel-transformer/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
@@ -121,7 +133,7 @@ jobs:
         id: matrix
         shell: bash
         env:
-          PLUGIN_DIRS: npm/builder/parcel-native
+          PLUGIN_DIRS: builders/parcel-native
           LANGUAGE: ""
           PARCEL_PLUGIN_VERSION: ${{ inputs.version }}
         run: node "$RUNNER_TEMP/native-plugin/matrix.mjs" --dirs "$PLUGIN_DIRS" --language "$LANGUAGE"
@@ -145,7 +157,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/parcel-transformer/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
@@ -234,7 +246,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/parcel-transformer/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
@@ -291,7 +303,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/parcel-transformer/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
@@ -348,7 +360,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/parcel-transformer/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
@@ -369,11 +381,11 @@ jobs:
           wild-version: "0.9.0"
       - uses: ./.github/actions/setup-ubuntu-archive
       - name: Install the locked Parcel 3 consumer
-        run: vp install --frozen-lockfile --prefer-offline --filter './npm/builder/parcel-native...'
+        run: vp install --frozen-lockfile --prefer-offline --filter './builders/parcel-native...'
       - name: Check the native transformer crate
         run: . "${{ env.VIZE_CI_FILES }}/check-the-native-transformer-crate.sh"
       - name: Build in a real Parcel 3 consumer
-        run: vp run --filter './npm/builder/parcel-native' test:host
+        run: vp run --filter './builders/parcel-native' test:host
 
   packed-host:
     runs-on: blacksmith-32vcpu-ubuntu-2404
@@ -388,7 +400,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/parcel-transformer/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
@@ -413,22 +425,22 @@ jobs:
       - name: Authenticate committed source and observe the actual absent Cargo target
         run: . "${{ env.VIZE_CI_FILES }}/authenticate-committed-source-and-observe-the-actual-absent-cargo-target.sh"
       - name: Build the actual native source
-        run: vp run --filter './npm/native' build:ci
+        run: vp run --filter './ffi/node' build:ci
       - name: Bind target absence to the actual compiler artifact
-        run: node tools/support/compat/parcel/native-target.mjs after "$GITHUB_WORKSPACE"
+        run: node .x/support/compat/parcel/native-target.mjs after "$GITHUB_WORKSPACE"
       - name: Build the published adapter shape
-        working-directory: npm/builder/parcel
+        working-directory: builders/parcel
         run: vp pack
       - name: Validate geometry and configuration
-        run: node --test npm/builder/parcel/src/*.test.ts tools/support/compat/parcel/profile-analysis.test.ts tools/support/compat/parcel/native-analysis.test.ts tools/support/compat/parcel/native-target.test.mjs tools/support/compat/parcel/reporter-config.test.ts
+        run: node --test builders/parcel/src/*.test.ts .x/support/compat/parcel/profile-analysis.test.ts .x/support/compat/parcel/native-analysis.test.ts .x/support/compat/parcel/native-target.test.mjs .x/support/compat/parcel/reporter-config.test.ts
       - name: Install the fixture browser
-        working-directory: npm/builder/parcel
+        working-directory: builders/parcel
         run: vize-ci-apt-retry vp exec playwright install --with-deps chromium
       - name: Qualify packed packages in a fresh Parcel consumer
         run: . "${{ env.VIZE_CI_FILES }}/qualify-packed-packages-in-a-fresh-parcel-consumer.sh"
       - name: Exercise the default cache frontier without disabling browser caching
         if: github.event_name == 'workflow_dispatch' && inputs.default-cache-frontier
-        run: vp run --no-cache --filter './npm/builder/parcel' test:recovery-frontier -- "$RUNNER_TEMP/parcel-default-cache-frontier"
+        run: vp run --no-cache --filter './builders/parcel' test:recovery-frontier -- "$RUNNER_TEMP/parcel-default-cache-frontier"
       - name: Preserve source samples and seal the complete evidence
         if: ${{ always() && !cancelled() }}
         run: . "${{ env.VIZE_CI_FILES }}/preserve-source-samples-and-seal-the-complete-evidence.sh"
@@ -446,4 +458,4 @@ jobs:
             ${{ runner.temp }}/parcel-cpu/
             ${{ runner.temp }}/parcel-default-cache-frontier/
             !${{ runner.temp }}/parcel-default-cache-frontier/**/node_modules/**
-            npm/native/.artifacts/native/formatter-history/
+            ffi/node/.artifacts/native/formatter-history/

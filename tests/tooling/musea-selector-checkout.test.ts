@@ -24,8 +24,8 @@ const inputs = job.steps.find((step: { uses?: string }) =>
   step.uses?.startsWith("actions/checkout@"),
 ).with;
 const command = job.steps.find((step: { id?: string }) => step.id === "plan").run;
-const planner = "tools/support/compat/github/plan-product-integrations.ts";
-const runtime = ["package.json", planner, "tools/support/repository-layout.ts"].sort();
+const planner = ".x/support/compat/github/plan-product-integrations.ts";
+const runtime = ["package.json", planner, ".x/support/repository-layout.ts"].sort();
 
 function put(cwd: string, file: string, text: string) {
   mkdirSync(dirname(join(cwd, file)), { recursive: true });
@@ -86,8 +86,8 @@ await test("Musea selection preserves its Git inputs without materializing produ
   ])
     git(origin, "config", key, value);
   for (const file of runtime) put(origin, file, readFileSync(join(root, file), "utf8"));
-  const removed = "npm/builder/vite-musea/src/removed.ts";
-  const added = "npm/framework/nuxt/src/added.ts";
+  const removed = "gallery/adapters/vite-plugin/src/removed.ts";
+  const added = "builders/nuxt/src/added.ts";
   put(origin, removed, "removed Musea product bytes\n");
   put(origin, "crates/removed/src/lib.rs", "removed native product bytes\n");
   git(origin, "add", ".");
@@ -103,7 +103,7 @@ await test("Musea selection preserves its Git inputs without materializing produ
   git(origin, "add", ".");
   git(origin, "commit", "-qm", "unrelated documentation input");
   const head = git(origin, "rev-parse", "HEAD");
-  const browserOnly = "tools/support/release/public_acceptance/browser_observation.ts";
+  const browserOnly = ".x/support/release/public_acceptance/browser_observation.ts";
   put(origin, browserOnly, "browser-only integration input\n");
   git(origin, "add", ".");
   git(origin, "commit", "-qm", "one browser integration changes");

@@ -11,7 +11,7 @@
 )]
 
 use std::path::PathBuf;
-use vize_l0::String;
+use vize_shared_lib::String;
 use vize_test_runner::{CompilerMode, run_fixture_tests};
 
 const MIN_VDOM_PASSED: usize = 459;
@@ -267,7 +267,7 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::{KNOWN_FAILURES, is_known_failure};
-    use vize_l0::FxHashSet;
+    use vize_shared_lib::FxHashSet;
 
     #[test]
     fn tracks_the_current_known_failure_budget() {

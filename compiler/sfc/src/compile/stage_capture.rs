@@ -1,6 +1,6 @@
 //! Host-only metadata for the stages that produced an SFC module.
 
-use vize_l0::{
+use vize_shared_lib::{
     String,
     dump::capture::{CaptureOutcome, CaptureSink, StageCapture},
 };

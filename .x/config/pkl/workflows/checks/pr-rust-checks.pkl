@@ -61,7 +61,7 @@ jobs {
     strategy {
       `fail-fast` = false
       matrix {
-        lane = #"${{ fromJSON(format('["clippy"{0}{1}]', inputs.run-source-contracts && ',"contracts"' || '', github.event_name == 'pull_request' && contains(fromJSON(inputs.rust-plan).packages, 'vize_maestro') && ',"navigation"' || '')) }}"#
+        lane = #"${{ fromJSON(format('["clippy"{0}{1}]', inputs.run-source-contracts && ',"contracts"' || '', github.event_name == 'pull_request' && contains(fromJSON(inputs.rust-plan).packages, 'vize_language_server') && ',"navigation"' || '')) }}"#
       }
     }
     env {
@@ -108,7 +108,7 @@ jobs {
         name = "Require current-tree source, API and reviewed-doc contracts"
         id = "contract-cases"
         `if` = "${{ matrix.lane == 'contracts' }}"
-        run = #"node --test --test-concurrency=1 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./tools/support/compat/github/test-case-reporter.ts --test-reporter-destination="$VIZE_TEST_CASES" tests/tooling/davinci-assertion-lint.test.ts tests/tooling/davinci-consumer-migration-surfaces.test.mjs tests/tooling/docs-reviewed-translations.test.ts tests/tooling/typecheck-divergence-report-timeout.test.ts tests/tooling/typecheck-divergence-mutation-oracle.test.ts tests/tooling/typecheck-fixture-custody.test.ts tests/tooling/davinci-canonical-corpus-native-walk.test.mjs tests/tooling/typecheck-divergence-baseline-ambient.test.ts tests/tooling/typecheck-divergence-baseline-configuration.test.ts tests/tooling/typecheck-divergence-baseline-support-corpus.test.ts tests/tooling/typecheck-divergence-baseline-support.test.ts tests/tooling/typecheck-divergence-baseline.test.ts tests/tooling/typecheck-divergence-budget.test.ts tests/tooling/typecheck-divergence-ledger.test.ts tests/tooling/typecheck-divergence-mutation-delta.test.ts tests/tooling/typecheck-divergence-report-enforcement.test.ts tests/tooling/typecheck-divergence-report-ledger.test.ts tests/tooling/typecheck-divergence-report-rejections.test.ts tests/tooling/typecheck-divergence-report.test.ts tests/tooling/typecheck-divergence.test.ts tests/tooling/typecheck-baseline-usability.test.ts"#
+        run = #"node --test --test-concurrency=1 --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./.x/support/compat/github/test-case-reporter.ts --test-reporter-destination="$VIZE_TEST_CASES" tests/tooling/davinci-assertion-lint.test.ts tests/tooling/davinci-consumer-migration-surfaces.test.mjs tests/tooling/docs-reviewed-translations.test.ts tests/tooling/typecheck-divergence-report-timeout.test.ts tests/tooling/typecheck-divergence-mutation-oracle.test.ts tests/tooling/typecheck-fixture-custody.test.ts tests/tooling/davinci-canonical-corpus-native-walk.test.mjs tests/tooling/typecheck-divergence-baseline-ambient.test.ts tests/tooling/typecheck-divergence-baseline-configuration.test.ts tests/tooling/typecheck-divergence-baseline-support-corpus.test.ts tests/tooling/typecheck-divergence-baseline-support.test.ts tests/tooling/typecheck-divergence-baseline.test.ts tests/tooling/typecheck-divergence-budget.test.ts tests/tooling/typecheck-divergence-ledger.test.ts tests/tooling/typecheck-divergence-mutation-delta.test.ts tests/tooling/typecheck-divergence-report-enforcement.test.ts tests/tooling/typecheck-divergence-report-ledger.test.ts tests/tooling/typecheck-divergence-report-rejections.test.ts tests/tooling/typecheck-divergence-report.test.ts tests/tooling/typecheck-divergence.test.ts tests/tooling/typecheck-baseline-usability.test.ts"#
       }
       new Dynamic {
         name = "Retain mutation deadline command and fixture evidence"
@@ -134,27 +134,27 @@ jobs {
         name = "Clippy affected crates"
         `if` = "${{ matrix.lane == 'clippy' }}"
         env { VIZE_RUST_CASE_LABEL = "Clippy affected crates" }
-        run = #"node tools/support/compat/github/run-affected-rust.ts "$RUNNER_TEMP/rust-plan.json" cargo clippy @packages@ --profile ci -- -D warnings -D clippy::wildcard_imports"#
+        run = #"node .x/support/compat/github/run-affected-rust.ts "$RUNNER_TEMP/rust-plan.json" cargo clippy @packages@ --profile ci -- -D warnings -D clippy::wildcard_imports"#
       }
       new Dynamic {
         name = "Clippy test targets of touched ratchet crates"
         `if` = "${{ matrix.lane == 'clippy' && github.event_name == 'pull_request' }}"
-        run = #"node tools/support/compat/github/rust-test-cases.ts capture --label "Clippy test targets of touched ratchet crates" --path tools/config/clippy-test-targets.json -- node tools/support/compat/github/clippy-test-targets.ts touched "$RUNNER_TEMP/rust-plan.json""#
+        run = #"node .x/support/compat/github/rust-test-cases.ts capture --label "Clippy test targets of touched ratchet crates" --path .x/config/clippy-test-targets.json -- node .x/support/compat/github/clippy-test-targets.ts touched "$RUNNER_TEMP/rust-plan.json""#
       }
       new Dynamic {
         name = "Native L1 markup parity"
-        `if` = "${{ matrix.lane == 'clippy' && (contains(fromJSON(inputs.rust-plan).packages, 'vize_l1') || contains(fromJSON(inputs.rust-plan).packages, 'vize_armature')) }}"
-        run = #"node tools/support/compat/github/rust-test-cases.ts capture --label "Native L1 markup parity" --package vize_armature -- cargo test -p vize_armature --features native-lex-parity,legacy --lib --test markup_lex_parity"#
+        `if` = "${{ matrix.lane == 'clippy' && (contains(fromJSON(inputs.rust-plan).packages, 'vize_ir_l1') || contains(fromJSON(inputs.rust-plan).packages, 'vize_parser')) }}"
+        run = #"node .x/support/compat/github/rust-test-cases.ts capture --label "Native L1 markup parity" --package vize_parser -- cargo test -p vize_parser --features native-lex-parity,legacy --lib --test markup_lex_parity"#
       }
       new Dynamic {
         name = "Test shared legacy transform capabilities"
         `if` = "${{ matrix.lane == 'clippy' && contains(fromJSON(inputs.rust-plan).packages, 'vize_atelier_core') }}"
-        run = #"node tools/support/compat/github/rust-test-cases.ts capture --label "Shared legacy transform capabilities" --package vize_atelier_core -- cargo test --locked --profile ci -p vize_atelier_core --features legacy --lib legacy -- --nocapture"#
+        run = #"node .x/support/compat/github/rust-test-cases.ts capture --label "Shared legacy transform capabilities" --package vize_atelier_core -- cargo test --locked --profile ci -p vize_atelier_core --features legacy --lib legacy -- --nocapture"#
       }
       new Dynamic {
         name = "Test L1 feature-enabled surface corpus"
-        `if` = "${{ matrix.lane == 'clippy' && github.event_name == 'pull_request' && contains(fromJSON(inputs.rust-plan).packages, 'vize_l1') }}"
-        run = #"node tools/support/compat/github/rust-test-cases.ts capture --label "L1 feature-enabled surface corpus" --package vize_l1 -- cargo test -p vize_l1 --features legacy-differential --test surface_corpus -- --nocapture"#
+        `if` = "${{ matrix.lane == 'clippy' && github.event_name == 'pull_request' && contains(fromJSON(inputs.rust-plan).packages, 'vize_ir_l1') }}"
+        run = #"node .x/support/compat/github/rust-test-cases.ts capture --label "L1 feature-enabled surface corpus" --package vize_ir_l1 -- cargo test -p vize_ir_l1 --features legacy-differential --test surface_corpus -- --nocapture"#
       }
       new Dynamic {
         name = "Test affected native Program and Vue navigation"
@@ -168,23 +168,23 @@ jobs {
         env {
           NAVIGATION_OUTCOME = "${{ steps.navigation.outcome == 'success' && 'passed' || (steps.navigation.outcome == 'skipped' && 'skipped' || 'failed') }}"
         }
-        run = #"node tools/support/compat/github/rust-test-cases.ts record --label "Affected native Program and Vue navigation" --path crates/vize_maestro --outcome "$NAVIGATION_OUTCOME""#
+        run = #"node .x/support/compat/github/rust-test-cases.ts record --label "Affected native Program and Vue navigation" --path language_tools/server --outcome "$NAVIGATION_OUTCOME""#
       }
       new Dynamic {
         name = "Document Glyph public APIs"
-        `if` = "${{ matrix.lane == 'clippy' && contains(fromJSON(inputs.rust-plan).packages, 'vize_glyph') }}"
-        run = #"node tools/support/compat/github/rust-test-cases.ts capture --label "Glyph public API documentation" --package vize_glyph -- cargo rustdoc --locked -p vize_glyph --lib -- -D missing-docs"#
+        `if` = "${{ matrix.lane == 'clippy' && contains(fromJSON(inputs.rust-plan).packages, 'vize_formatter') }}"
+        run = #"node .x/support/compat/github/rust-test-cases.ts capture --label "Glyph public API documentation" --package vize_formatter -- cargo rustdoc --locked -p vize_formatter --lib -- -D missing-docs"#
       }
       new Dynamic {
         name = "Document Patina public APIs"
-        `if` = "${{ matrix.lane == 'clippy' && contains(fromJSON(inputs.rust-plan).packages, 'vize_patina') }}"
-        run = #"node tools/support/compat/github/rust-test-cases.ts capture --label "Patina public API documentation" --package vize_patina -- cargo rustdoc --locked -p vize_patina --lib -- -D warnings"#
+        `if` = "${{ matrix.lane == 'clippy' && contains(fromJSON(inputs.rust-plan).packages, 'vize_linter') }}"
+        run = #"node .x/support/compat/github/rust-test-cases.ts capture --label "Patina public API documentation" --package vize_linter -- cargo rustdoc --locked -p vize_linter --lib -- -D warnings"#
       }
       new Dynamic {
         name = "Run affected Rust doctests"
         `if` = "${{ matrix.lane == 'clippy' }}"
         env { VIZE_RUST_CASE_LABEL = "Affected Rust doctests" }
-        run = #"node tools/support/compat/github/run-affected-rust.ts "$RUNNER_TEMP/rust-plan.json" cargo test @packages@ --profile ci --doc -- --nocapture"#
+        run = #"node .x/support/compat/github/run-affected-rust.ts "$RUNNER_TEMP/rust-plan.json" cargo test @packages@ --profile ci --doc -- --nocapture"#
       }
       new Dynamic {
         name = "Require Rust source test cases"

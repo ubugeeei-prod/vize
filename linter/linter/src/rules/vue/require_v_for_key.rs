@@ -40,8 +40,8 @@ use oxc_allocator::Allocator;
 use oxc_ast::ast::{Expression, ObjectExpression, ObjectPropertyKind, PropertyKey};
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
-use vize_l0::ensure_sufficient_stack;
-use vize_relief::{DirectiveNode, ElementNode};
+use vize_ast::{DirectiveNode, ElementNode};
+use vize_shared_lib::ensure_sufficient_stack;
 
 mod components;
 mod relief;

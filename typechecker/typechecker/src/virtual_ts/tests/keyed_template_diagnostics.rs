@@ -1,5 +1,5 @@
 use super::*;
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 #[test]
 fn opaque_props_have_mapped_checks_for_every_bare_template_occurrence() {
@@ -13,7 +13,7 @@ fn opaque_props_have_mapped_checks_for_every_bare_template_occurrence() {
         );
         for strict_instance_globals in [false, true] {
             let allocator = vize_carton::Allocator::new();
-            let (root, _) = vize_armature::parse(&allocator, template);
+            let (root, _) = vize_parser::parse(&allocator, template);
             let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
             analyzer.analyze_script_setup(&script);
             analyzer.analyze_template(&root);

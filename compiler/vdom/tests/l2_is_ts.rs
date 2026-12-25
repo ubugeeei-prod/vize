@@ -14,9 +14,11 @@
 use crate::support;
 
 use vize_atelier_core::options::{BindingMetadata, BindingType, CodegenMode, CodegenOptions};
-use vize_atelier_dom::DomCompilerOptions;
-use vize_l0::FxHashMap;
-use vize_l4::targets::dom::artifact::{BindingKind, BindingTable, DomEmitMode, DomEmitOptions};
+use vize_compiler_emitter::targets::dom::artifact::{
+    BindingKind, BindingTable, DomEmitMode, DomEmitOptions,
+};
+use vize_compiler_vdom::DomCompilerOptions;
+use vize_shared_lib::FxHashMap;
 
 const BATTERY: &[(&str, &str)] = &[
     // `as` assertions, the shape the detector fast-paths.
@@ -271,12 +273,12 @@ fn is_ts_in_the_production_shape_matches_the_shipped_dom_lane() {
 /// emitter passed the authored bytes through.
 #[test]
 fn erased_spellings_are_pinned() {
-    let allocator = vize_l0::Allocator::new();
+    let allocator = vize_shared_lib::Allocator::new();
     let emit = |src: &str| {
-        vize_l4::targets::dom::artifact::emit_dom_source_with_options(
+        vize_compiler_emitter::targets::dom::artifact::emit_dom_source_with_options(
             &allocator,
             src,
-            vize_l1_to_l2::LegacyCaps::VUE3,
+            vize_ir_l1_to_l2::LegacyCaps::VUE3,
             &DomEmitOptions {
                 prefix_identifiers: true,
                 is_ts: true,
@@ -362,8 +364,8 @@ const UNSCANNED: &[(&str, &str)] = &[
 ];
 
 /// The render module the SFC compiler receives, with its diagnostics.
-fn sfc_render(src: &str, inline: bool) -> (Vec<vize_l0::String>, vize_l0::String) {
-    let allocator = vize_l0::Allocator::new();
+fn sfc_render(src: &str, inline: bool) -> (Vec<vize_shared_lib::String>, vize_shared_lib::String) {
+    let allocator = vize_shared_lib::Allocator::new();
     let options = DomCompilerOptions {
         mode: CodegenMode::Module,
         prefix_identifiers: true,
@@ -373,27 +375,27 @@ fn sfc_render(src: &str, inline: bool) -> (Vec<vize_l0::String>, vize_l0::String
         ..Default::default()
     };
     let (_, errors, result) =
-        vize_atelier_dom::compile_template_with_options(&allocator, src, options);
+        vize_compiler_vdom::compile_template_with_options(&allocator, src, options);
     let errors = errors
         .iter()
-        .map(|error| vize_l0::cstr!("{error:?}"))
+        .map(|error| vize_shared_lib::cstr!("{error:?}"))
         .collect();
-    let code = vize_l0::cstr!("{}\n{}", result.preamble, result.code);
+    let code = vize_shared_lib::cstr!("{}\n{}", result.preamble, result.code);
     (errors, code)
 }
 
-fn javascript_diagnostics(code: &str) -> Vec<vize_l0::String> {
+fn javascript_diagnostics(code: &str) -> Vec<vize_shared_lib::String> {
     let allocator = oxc_allocator::Allocator::default();
     oxc_parser::Parser::new(&allocator, code, oxc_span::SourceType::mjs())
         .parse()
         .diagnostics
         .iter()
-        .map(|diagnostic| vize_l0::cstr!("{diagnostic}"))
+        .map(|diagnostic| vize_shared_lib::cstr!("{diagnostic}"))
         .collect()
 }
 
-fn render_return(code: &str) -> vize_l0::String {
-    let mut out = vize_l0::String::default();
+fn render_return(code: &str) -> vize_shared_lib::String {
+    let mut out = vize_shared_lib::String::default();
     let lines = code
         .lines()
         .skip_while(|line| !line.trim_start().starts_with("return "))
@@ -414,12 +416,12 @@ fn typescript_the_scan_misses_leaves_the_template_lane_as_javascript() {
             let (errors, code) = sfc_render(src, inline);
             assert_eq!(
                 errors,
-                Vec::<vize_l0::String>::new(),
+                Vec::<vize_shared_lib::String>::new(),
                 "{name} (inline: {inline})"
             );
             assert_eq!(
                 javascript_diagnostics(&code),
-                Vec::<vize_l0::String>::new(),
+                Vec::<vize_shared_lib::String>::new(),
                 "{name} (inline: {inline}):\n{code}"
             );
         }

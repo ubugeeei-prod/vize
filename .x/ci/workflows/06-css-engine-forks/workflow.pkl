@@ -5,8 +5,8 @@ on {
   pull_request {
     paths = new Listing {
       "Cargo.lock"
-      "upstream/forks/lightningcss/**"
-      "upstream/forks/parcel_sourcemap/**"
+      ".x/upstream/forks/lightningcss/**"
+      ".x/upstream/forks/parcel_sourcemap/**"
       ".github/workflows/06-css-engine-forks.yml"
     }
   }

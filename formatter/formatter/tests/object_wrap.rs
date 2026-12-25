@@ -1,7 +1,7 @@
 //! #13666: the pinned formatter's object layout policy reaches every script entry.
 use serde::Deserialize;
-use vize_glyph::{FormatOptions, ObjectWrap, format_script, format_sfc};
-use vize_l0::{String, config::ConfigDocument, cstr};
+use vize_formatter::{FormatOptions, ObjectWrap, format_script, format_sfc};
+use vize_shared_lib::{String, config::ConfigDocument, cstr};
 
 #[derive(Deserialize)]
 struct Fixtures {

@@ -3,10 +3,10 @@
 use super::component_props::ComponentPropSource;
 use crate::virtual_ts::{helpers::push_ts_string_literal, types::VizeSubSpan};
 use std::ops::Range;
+use vize_ast::{ExpressionNode, PropNode, RootNode, TemplateChildNode};
 use vize_carton::{CompactString, FxHashMap, String, cstr, is_native_tag};
-use vize_croquis::croquis::PassedProp;
-use vize_l0::ts;
-use vize_relief::{ExpressionNode, PropNode, RootNode, TemplateChildNode};
+use vize_semantic::croquis::PassedProp;
+use vize_shared_lib::ts;
 
 pub(crate) type ModelModifierBindings = FxHashMap<(u32, u32), ModelModifierBinding>;
 

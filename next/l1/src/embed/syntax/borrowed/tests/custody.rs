@@ -2,7 +2,7 @@ use alloc::{boxed::Box, vec::Vec};
 use oxc_ast::ast::Expression;
 use oxc_parser::ParseOptions;
 use oxc_span::{GetSpan, SourceType};
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 use super::super::super::{Embed, EmbedHole, Grammar, Lang, Shape, parse_once};
 use super::syntax;
@@ -216,9 +216,9 @@ fn original_owner_moves_before_borrow_and_short_reborrows_preserve_root_and_drop
 fn same_buffer_duplicate_and_equal_foreign_buffers_keep_distinct_original_authority() {
     let arena = Allocator::default();
     // Keep two distinct live heap buffers through the approved L0 storage owner.
-    let mut text = vize_l0::String::with_capacity(64);
+    let mut text = vize_shared_lib::String::with_capacity(64);
     text.push_str("left + right");
-    let mut other_text = vize_l0::String::with_capacity(64);
+    let mut other_text = vize_shared_lib::String::with_capacity(64);
     other_text.push_str("left + right");
     let first = syntax(&arena, &text, Shape::Expr);
     let duplicate = syntax(&arena, &text, Shape::Expr);

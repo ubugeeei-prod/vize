@@ -1,7 +1,7 @@
 use super::super::NativeSfcLintRefusal as Refusal;
 use super::support::*;
 use crate::{HelpLevel, Severity};
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 #[test]
 fn actual_form_feed_closing_frames_preserve_full_original_fatal_parser_vectors() {

@@ -1,4 +1,4 @@
-//! Measurement mechanics for `tools/commands/davinci/resource-budgets.rs`
+//! Measurement mechanics for `.x/commands/next/resource-budgets.rs`
 //! (Davinci P5-11a, TS-44): a timestamped stdio LSP session and a Linux
 //! `/proc` sampler for process-tree RSS and CPU time.
 #![allow(dead_code)]

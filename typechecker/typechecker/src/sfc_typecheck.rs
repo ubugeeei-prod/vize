@@ -17,12 +17,12 @@
 //!     |
 //!     v
 //! +-------------------------------------+
-//! |  vize_atelier_sfc::parse_sfc        |
+//! |  vize_compiler_sfc::parse_sfc        |
 //! +-------------------------------------+
 //!     |
 //!     v
 //! +-------------------------------------+
-//! |  vize_croquis::Drawer               |
+//! |  vize_semantic::Drawer               |
 //! |  - Script analysis (bindings)       |
 //! |  - Template analysis (scopes)       |
 //! |  - Macro tracking (defineProps)     |

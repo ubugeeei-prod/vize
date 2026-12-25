@@ -1,3 +1,4 @@
+import { beforeRoleNames } from "../../.x/support/role-move-source.ts";
 import { beforeCoverageCacheBypass } from "./support/coverage-cache-successor.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
@@ -23,7 +24,7 @@ const body = readFileSync(
 );
 const ledger = JSON.parse(body);
 const workflow = (name: string) =>
-  parse(readFileSync(new URL(".github/workflows/" + name, root), "utf8"));
+  parse(beforeRoleNames(readFileSync(new URL(".github/workflows/" + name, root), "utf8")));
 
 /** Restore authenticated resource selectors and evidence transport before frozen digests. */
 function producerBefore(name: string, id: string, producer: Record<string, unknown>) {

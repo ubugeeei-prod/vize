@@ -2,7 +2,7 @@ use crate::support::corsa_requirement;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 fn workspace_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -61,7 +61,7 @@ fn workspace_vue_package() -> Option<PathBuf> {
         root.join("playground/node_modules/vue"),
         root.join("examples/vite-musea/node_modules/vue"),
         root.join("examples/jsx-tsx/node_modules/vue"),
-        root.join("npm/framework/nuxt/node_modules/vue"),
+        root.join("builders/nuxt/node_modules/vue"),
     ]
     .into_iter()
     .find(|candidate| candidate.exists())
@@ -162,7 +162,8 @@ export const Example = () => (
     );
     let json: serde_json::Value = serde_json::from_str(stdout).unwrap();
     assert_eq!(json["errorCount"], serde_json::json!(0), "{stdout}");
-    let helpers_path = vize_canon::project_virtual_root(&project_root).join("__vize_helpers.d.ts");
+    let helpers_path =
+        vize_typechecker::project_virtual_root(&project_root).join("__vize_helpers.d.ts");
     let helpers = std::fs::read_to_string(helpers_path).unwrap();
     assert!(helpers.contains("/// <reference types=\"vue/jsx\" />"));
     assert!(helpers.contains("interface IntrinsicAttributes"));
@@ -348,7 +349,8 @@ const button = (
     );
     let json: serde_json::Value = serde_json::from_str(stdout).unwrap();
     assert_eq!(json["errorCount"], serde_json::json!(0), "{stdout}");
-    let helpers_path = vize_canon::project_virtual_root(&project_root).join("__vize_helpers.d.ts");
+    let helpers_path =
+        vize_typechecker::project_virtual_root(&project_root).join("__vize_helpers.d.ts");
     let helpers = std::fs::read_to_string(helpers_path).unwrap();
     assert!(helpers.contains("/// <reference types=\"vue/jsx\" />"));
 

@@ -4,8 +4,9 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { analyzeLegacyFix } from "../../tools/support/compat/github/report-legacy-fix-fixtures.ts";
-import { LANGUAGE_PROJECT_CASE_ID } from "../../tools/support/compat/github/language-project-fixtures.ts";
+import { analyzeLegacyFix } from "../../.x/support/compat/github/report-legacy-fix-fixtures.ts";
+import { LANGUAGE_PROJECT_CASE_ID } from "../../.x/support/compat/github/language-project-fixtures.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const manifestPath = "tests/_fixtures/differential/typechecker/manifest.json";
@@ -79,7 +80,7 @@ function observe({
       if (side === "base") return null;
       const source = frozenProducers.has(file)
         ? path.join(root, "tests/_fixtures/byte-custody", file)
-        : path.join(root, file);
+        : recordedSource(file);
       return fs.existsSync(source) ? fs.readFileSync(source) : null;
     },
   });

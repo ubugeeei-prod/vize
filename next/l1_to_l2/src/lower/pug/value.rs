@@ -11,7 +11,7 @@
 use alloc::vec::Vec as StdVec;
 
 use oxc_syntax::number::ToJsString;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 #[derive(Debug, Clone, PartialEq)]
 pub(super) enum Value {
@@ -321,7 +321,7 @@ pub(super) fn style(value: &Value) -> String {
 mod tests {
     use super::{Value, classes, number_string, style};
     use alloc::vec;
-    use vize_l0::String;
+    use vize_shared_lib::String;
 
     #[test]
     fn numbers_print_like_javascript() {

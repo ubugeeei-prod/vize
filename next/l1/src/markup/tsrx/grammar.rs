@@ -9,7 +9,7 @@ use oxc_ast::ast::Expression;
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_parser::{Kind, MarkupCursor, MarkupGrammar as HostGrammar, MarkupSite};
 use oxc_span::GetSpan;
-use vize_l0::{Span, Vec};
+use vize_shared_lib::{Span, Vec};
 
 use super::diagnostic as error;
 use super::tree::Node;

@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/02-v1-admission/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/02-v1-admission/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: V1 qualification admission
 on:
   workflow_call:
@@ -49,8 +49,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/02-v1-admission/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/02-v1-admission/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd

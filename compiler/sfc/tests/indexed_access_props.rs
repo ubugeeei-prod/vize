@@ -1,4 +1,4 @@
-use vize_atelier_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+use vize_compiler_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
 
 #[test]
 fn module_mode_keeps_runtime_types_for_indexed_access_props() {

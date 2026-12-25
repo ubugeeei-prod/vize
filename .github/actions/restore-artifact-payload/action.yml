@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/actions/restore-artifact-payload.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/actions/restore-artifact-payload.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Restore complete artifact payload
 description: Restore and verify every independent file from the measured envelope
 inputs:
@@ -25,4 +25,4 @@ runs:
         PAYLOAD_ARTIFACT_ID: ${{ inputs.artifact_id }}
         PAYLOAD_SOURCE_SHA: ${{ inputs.artifact_source_sha }}
       run: |
-        /usr/bin/time -v -o "$RUNNER_TEMP/payload-restore-resources.txt" node tools/support/compat/github/artifact-payload.ts restore "$RUNNER_TEMP/payload-envelope" "$RUNNER_TEMP/payload-restored" --source-sha "$PAYLOAD_SOURCE_SHA" --driver-sha "$GITHUB_SHA" --artifact-id "$PAYLOAD_ARTIFACT_ID" --report "$RUNNER_TEMP/payload-restore.json"
+        /usr/bin/time -v -o "$RUNNER_TEMP/payload-restore-resources.txt" node .x/support/compat/github/artifact-payload.ts restore "$RUNNER_TEMP/payload-envelope" "$RUNNER_TEMP/payload-restored" --source-sha "$PAYLOAD_SOURCE_SHA" --driver-sha "$GITHUB_SHA" --artifact-id "$PAYLOAD_ARTIFACT_ID" --report "$RUNNER_TEMP/payload-restore.json"

@@ -3,8 +3,8 @@
 use super::compile;
 use oxc_ast_visit::Visit;
 use oxc_span::GetSpan;
-use vize_atelier_jsx::{JsxCompileConfig, JsxLang, compile_jsx};
-use vize_l0::Allocator;
+use vize_compiler_jsx::{JsxCompileConfig, JsxLang, compile_jsx};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn lexical_component_bindings_respect_shadowing_and_leave_unbound_globals() {
@@ -12,7 +12,7 @@ fn lexical_component_bindings_respect_shadowing_and_leave_unbound_globals() {
         "import Child from './Child'; export const App = (Child: any) => <Child/>; export const Global = () => <Unknown/>;",
     );
     let allocator = Allocator::new();
-    let parsed = vize_atelier_jsx::parse_module(allocator.as_oxc(), &module, JsxLang::Tsx);
+    let parsed = vize_compiler_jsx::parse_module(allocator.as_oxc(), &module, JsxLang::Tsx);
     let mut calls = ComponentCalls {
         source: &module,
         calls: Vec::new(),
@@ -52,7 +52,7 @@ fn authored_runtime_helper_bindings_are_diagnosed_without_emitting_broken_module
         "// _openBlock\nconst metadata = { _openBlock: 'safe' }; export default () => <p>{metadata._openBlock}</p>;",
     );
     let allocator = Allocator::new();
-    let parsed = vize_atelier_jsx::parse_module(allocator.as_oxc(), &module, JsxLang::Tsx);
+    let parsed = vize_compiler_jsx::parse_module(allocator.as_oxc(), &module, JsxLang::Tsx);
     let declaration = parsed.program.body.iter().find_map(|statement| {
         let oxc_ast::ast::Statement::VariableDeclaration(declaration) = statement else {
             return None;
@@ -89,7 +89,7 @@ fn vapor_and_ssr_preserve_authored_bindings_and_exports() {
                 JsxLang::Tsx,
                 &JsxCompileConfig {
                     ssr,
-                    default_mode: vize_atelier_jsx::JsxOutputMode::Vapor,
+                    default_mode: vize_compiler_jsx::JsxOutputMode::Vapor,
                     ..Default::default()
                 },
             );

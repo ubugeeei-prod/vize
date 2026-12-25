@@ -43,7 +43,7 @@ pub(super) fn write(
             path,
             serde_json::to_vec_pretty(&serde_json::json!({
                 "schema":"vize.native-sfc.original-root-if-else-composite-capture",
-                "adapter":"vize_atelier_sfc::compile_native_selected_setup_sfc_dom_with_mode",
+                "adapter":"vize_compiler_sfc::compile_native_selected_setup_sfc_dom_with_mode",
             "qualification":if qualified { "current-complete-native-goldens-matched" } else { "failed-current-complete-native-goldens" },
             "nativeGoldenComparisonPerformed":compared,
                 "sourceRevision":std::env::var("GITHUB_SHA").ok(),

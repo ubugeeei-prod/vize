@@ -189,7 +189,7 @@ mod tests {
                 body
             );
         }
-        let preamble = vize_canon::virtual_ts::SHARED_PREAMBLE_DTS;
+        let preamble = vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS;
         let integrated = super::super::integrated_source::preamble_before(preamble);
         assert_eq!(
             redo(preamble_before(preamble), PREAMBLE_EDITS),

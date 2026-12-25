@@ -2,10 +2,10 @@
 //! overflows: the parent's `>` moves to the next line instead, as Prettier
 //! does. The Prettier preset also writes the parent's closing `>` on its own
 //! line, as Prettier does.
-use vize_glyph::{EndOfLine, FormatOptions, FormatPreset, format_sfc};
+use vize_formatter::{EndOfLine, FormatOptions, FormatPreset, format_sfc};
 
 fn assert_fixed_point(input: &str, expected: &str, options: &FormatOptions) {
-    let mut current: vize_l0::String = input.into();
+    let mut current: vize_shared_lib::String = input.into();
     for pass in 0..3 {
         let result = format_sfc(&current, options).expect("format");
         assert_eq!(result.code.as_str(), expected, "pass {pass}");

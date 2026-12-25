@@ -4,7 +4,7 @@ use crate::l3::{
 };
 use crate::{VaporCompilerOptions, compile_vapor};
 use vize_carton::Allocator;
-use vize_l3::operand::OperandRole;
+use vize_ir_l3::operand::OperandRole;
 
 /// Input models match the retained lane byte for byte at the template root,
 /// with and without prefixing.

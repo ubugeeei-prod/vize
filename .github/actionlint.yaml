@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/repository/.github/actionlint.yaml.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/repository/.github/actionlint.yaml.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 self-hosted-runner:
   labels:
     - blacksmith-4vcpu-ubuntu-2404
@@ -7,7 +7,7 @@ self-hosted-runner:
     - blacksmith-16vcpu-ubuntu-2404
     - blacksmith-12vcpu-macos-15
     - blacksmith-32vcpu-ubuntu-2204
-    # The arm64 release rows (tools/support/github/release-platforms.ts).
+    # The arm64 release rows (.x/support/github/release-platforms.ts).
     - blacksmith-32vcpu-ubuntu-2204-arm
     - blacksmith-32vcpu-ubuntu-2404
     - blacksmith-32vcpu-ubuntu-2404-arm

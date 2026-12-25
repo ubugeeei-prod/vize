@@ -61,7 +61,7 @@ fn selected_prefix_offsets_and_native_reads_leave_ordinary_routes_unchanged() {
 #[test]
 fn equal_source_foreign_receipts_cannot_be_used_as_the_selected_lint_owner() {
     struct UnusedMessages;
-    impl vize_l0::diag::MessageLookup for UnusedMessages {
+    impl vize_shared_lib::diag::MessageLookup for UnusedMessages {
         fn lookup(&self, _key: &str) -> std::borrow::Cow<'static, str> {
             panic!("foreign owner must refuse before any diagnostic lookup");
         }

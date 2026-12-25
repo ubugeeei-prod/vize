@@ -19,31 +19,31 @@ import {
   inputPlanSha256,
   instantiatedInputSha256,
   unqualifiedAfterVerdict,
-} from "../../../tools/support/release/human_reports_11252_11253_public/after-plan.ts";
+} from "../../../.x/support/release/human_reports_11252_11253_public/after-plan.ts";
 import {
   assertInputState,
   checkCaseManagers,
   inputStateWitness,
   restoreInputState,
-} from "../../../tools/support/release/human_reports_11252_11253_public/input-state.ts";
-import { authenticateAfterInputs } from "../../../tools/support/release/human_reports_11252_11253_public/after-admission.ts";
-import { managerFiles } from "../../../tools/support/release/human_reports_11252_11253_public/optional-residency.ts";
-import { loadOriginalFixture } from "../../../tools/support/release/human_reports_11252_11253_public/fixtures.ts";
+} from "../../../.x/support/release/human_reports_11252_11253_public/input-state.ts";
+import { authenticateAfterInputs } from "../../../.x/support/release/human_reports_11252_11253_public/after-admission.ts";
+import { managerFiles } from "../../../.x/support/release/human_reports_11252_11253_public/optional-residency.ts";
+import { loadOriginalFixture } from "../../../.x/support/release/human_reports_11252_11253_public/fixtures.ts";
 import {
   requireCaptureReady,
   requireComplete,
-} from "../../../tools/support/release/human_reports_11252_11253_public/recipes.ts";
+} from "../../../.x/support/release/human_reports_11252_11253_public/recipes.ts";
 import {
   bytes,
   gitBlob,
   sha256,
-} from "../../../tools/support/release/human_reports_11252_11253_public/value.ts";
-import type { InputState } from "../../../tools/support/release/human_reports_11252_11253_public/after-plan.ts";
+} from "../../../.x/support/release/human_reports_11252_11253_public/value.ts";
+import type { InputState } from "../../../.x/support/release/human_reports_11252_11253_public/after-plan.ts";
 import type {
   Request,
   Role,
   ReleaseAuthority,
-} from "../../../tools/support/release/human_reports_11252_11253_public/model.ts";
+} from "../../../.x/support/release/human_reports_11252_11253_public/model.ts";
 
 const version = "9.0.0"; // Synthetic target only. No published version is selected by this test.
 const roles: Role[] = ["runtime-prop-null-11252", "imports-vue-ts-11253"];

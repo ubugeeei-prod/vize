@@ -6,11 +6,11 @@ import { test } from "node:test";
 import {
   assertEnvironmentManifest,
   assertEnvironmentRuntime,
-} from "../../tools/support/compat/nuxt/environment-api-browser.ts";
+} from "../../.x/support/compat/nuxt/environment-api-browser.ts";
 import {
   parseSourceBindingCustody,
   relocateNuxtSourceFixtures,
-} from "../../tools/support/compat/nuxt/source-binding.ts";
+} from "../../.x/support/compat/nuxt/source-binding.ts";
 
 type Chunk = {
   file: string;

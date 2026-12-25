@@ -1,5 +1,5 @@
 //! The hoist-static pass: the P2-9 installment-6 port of
-//! `crates/vize_atelier_core/src/steps/hoist_static.rs` (+
+//! `compiler/legacy/atelier_core/src/steps/hoist_static.rs` (+
 //! `hoist_static/props.rs`, `static_type.rs`) — the contract's
 //! designated L2 **analysis** pass: a fact, not a mutation.
 //!
@@ -60,7 +60,7 @@
 //!   cleaner to L2 than to the legacy lane; counted (`builtins_subtrees`).
 //! - **The const rule** admits locals the expression binds and is still
 //!   weaker than the shipped classifier on free names and `this`
-//!   ([`vize_l2::analysis::constant_expression`]).
+//!   ([`vize_ir_l2::analysis::constant_expression`]).
 //!
 //! # Facts and accounting
 //!
@@ -73,13 +73,13 @@
 //! and ends at the same accounting assertion. Every fact leaves a
 //! provenance record (`pass.hoist-static.fact`).
 
-use vize_l0::pass::RemarkSink;
-use vize_l0::side_table::SideTable;
-use vize_l2::provenance::ProvenanceSink;
+use vize_ir_l2::provenance::ProvenanceSink;
+use vize_shared_lib::pass::RemarkSink;
+use vize_shared_lib::side_table::SideTable;
 
 use crate::lower::Lowered;
 
-pub use vize_l2::analysis::static_facts::{
+pub use vize_ir_l2::analysis::static_facts::{
     DESC, NAME, STATIC_PROPS, STATIC_SUBTREE, StaticAnalysis, StaticLevel, constant_for_hoist,
 };
 
@@ -90,7 +90,7 @@ pub use vize_l2::analysis::static_facts::{
 /// Panics only on mismatched page accounting, which is a producer invariant.
 #[must_use]
 pub fn run(lowered: &mut Lowered<'_, impl ProvenanceSink>) -> SideTable<StaticAnalysis> {
-    vize_l2::analysis::static_facts::run(
+    vize_ir_l2::analysis::static_facts::run(
         &lowered.artifact.root,
         lowered.op_count,
         &mut lowered.artifact.provenance,
@@ -107,7 +107,7 @@ pub fn run_remarked<R: RemarkSink>(
     lowered: &mut Lowered<'_, impl ProvenanceSink>,
     remarks: &mut R,
 ) -> SideTable<StaticAnalysis> {
-    vize_l2::analysis::static_facts::run_remarked(
+    vize_ir_l2::analysis::static_facts::run_remarked(
         &lowered.artifact.root,
         lowered.op_count,
         &mut lowered.artifact.provenance,

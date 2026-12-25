@@ -5,7 +5,7 @@
 //! # The shared unit rule (applied to both trees)
 //!
 //! A **unit** is a node whose tag is not a native tag
-//! (`vize_l0::is_platform_tag`, computed from the authored tag on
+//! (`vize_shared_lib::is_platform_tag`, computed from the authored tag on
 //! both trees so the lanes' differing component classifiers never enter
 //! the projection) that is **slot-active**: it carries a `v-slot`
 //! itself or has a direct `<template v-slot>` child. Its groups follow
@@ -37,12 +37,12 @@
     reason = "tests assert by panicking"
 )]
 
-use vize_l0::String;
-use vize_l0::id::NodeId;
-use vize_l0::side_table::SideTable;
-use vize_l1_to_l2::pass::SlotAnalysis;
-use vize_l1_to_l2::pass::vslot::{SlotName, SlotParams};
-use vize_l2::dump::{Binding as DumpBinding, Name as DumpName, Op as DumpOp};
+use vize_ir_l1_to_l2::pass::SlotAnalysis;
+use vize_ir_l1_to_l2::pass::vslot::{SlotName, SlotParams};
+use vize_ir_l2::dump::{Binding as DumpBinding, Name as DumpName, Op as DumpOp};
+use vize_shared_lib::String;
+use vize_shared_lib::id::NodeId;
+use vize_shared_lib::side_table::SideTable;
 
 /// The slot half of the comparator's accounting.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -149,7 +149,7 @@ pub fn l2_unit(id: Option<NodeId>, facts: &SideTable<SlotAnalysis>) -> PUnit {
             invented: matches!(
                 &group.name,
                 SlotName::Static {
-                    origin: vize_l2::scope::ScopeOrigin::Synthesized { .. },
+                    origin: vize_ir_l2::scope::ScopeOrigin::Synthesized { .. },
                     ..
                 }
             ),
@@ -172,10 +172,10 @@ pub fn l2_outlet(name: &DumpName) -> POutlet {
             DumpName::Static(text) => PName::Static(String::from(text.as_str())),
             DumpName::Dynamic(expr) => {
                 let source = match expr {
-                    vize_l2::dump::Expr::Js { source, .. }
-                    | vize_l2::dump::Expr::Foreign { source, .. }
-                    | vize_l2::dump::Expr::Opaque { source, .. }
-                    | vize_l2::dump::Expr::Filter { source, .. } => source,
+                    vize_ir_l2::dump::Expr::Js { source, .. }
+                    | vize_ir_l2::dump::Expr::Foreign { source, .. }
+                    | vize_ir_l2::dump::Expr::Opaque { source, .. }
+                    | vize_ir_l2::dump::Expr::Filter { source, .. } => source,
                 };
                 PName::Dynamic(trimmed(source.as_str()))
             }

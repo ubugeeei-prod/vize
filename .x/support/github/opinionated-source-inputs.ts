@@ -1,5 +1,7 @@
+import { javascriptRoots } from "../repository-layout.ts";
+
 export const opinionatedSourceRoots = [
-  "npm/",
+  ...javascriptRoots.map((root) => `${root}/`),
   "docs/theme/",
   "playground/src/",
   "examples/vite-musea/src/",

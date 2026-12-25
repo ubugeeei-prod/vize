@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_core/tests/v_once_prop_keys.rs
+source: compiler/legacy/atelier_core/tests/v_once_prop_keys.rs
 expression: output.as_str()
 ---
 import { createElementVNode as _createElementVNode, setBlockTracking as _setBlockTracking } from "vue"

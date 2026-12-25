@@ -8,7 +8,7 @@ fn test_snapshot_reactivity_issues() {
         CrossFileAnalyzer::new(CrossFileOptions::default().with_reactivity_tracking(true));
 
     // File with reactivity issues
-    let mut comp = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+    let mut comp = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
     comp.analyze_script_setup(
         r#"import { inject, ref, computed } from 'vue'
 
@@ -58,7 +58,7 @@ fn test_snapshot_provide_inject_patterns() {
         CrossFileAnalyzer::new(CrossFileOptions::default().with_provide_inject(true));
 
     // Various provide patterns
-    let mut provider = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+    let mut provider = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
     provider.analyze_script_setup(
         r#"import { provide, ref, reactive, computed } from 'vue'
 
@@ -74,7 +74,7 @@ provide(ThemeSymbol, 'dark')"#,
     );
 
     // Various inject patterns
-    let mut consumer = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+    let mut consumer = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
     consumer.analyze_script_setup(
         r#"import { inject } from 'vue'
 
@@ -104,17 +104,17 @@ const comp = inject('computedValue')"#,
     for entry in analyzer.registry().iter() {
         append!(output, "File: {}\n", entry.filename);
 
-        if !vize_croquis::facts::provide_entries(&entry.analysis).is_empty() {
+        if !vize_semantic::facts::provide_entries(&entry.analysis).is_empty() {
             output.push_str("  Provides:\n");
-            for p in vize_croquis::facts::provide_entries(&entry.analysis) {
+            for p in vize_semantic::facts::provide_entries(&entry.analysis) {
                 append!(output, "    - key: {:?}\n", p.key);
                 append!(output, "      value: {}\n", p.value);
             }
         }
 
-        if !vize_croquis::facts::inject_entries(&entry.analysis).is_empty() {
+        if !vize_semantic::facts::inject_entries(&entry.analysis).is_empty() {
             output.push_str("  Injects:\n");
-            for i in vize_croquis::facts::inject_entries(&entry.analysis) {
+            for i in vize_semantic::facts::inject_entries(&entry.analysis) {
                 append!(output, "    - key: {:?}\n", i.key);
                 append!(output, "      has_default: {}\n", i.default_value.is_some());
                 append!(output, "      pattern: {:?}\n", i.pattern);

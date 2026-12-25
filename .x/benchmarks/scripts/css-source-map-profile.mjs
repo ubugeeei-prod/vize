@@ -31,7 +31,7 @@ export function validateCargoDelta(
     "b0033883518f364cfbd3dd0ab9464715e9f51758",
     "unregistered CSS source campaign",
   );
-  const marker = /(name = "vize_atelier_sfc"\n[\s\S]*? "vize_oxc_parser",\n)/u;
+  const marker = /(name = "vize_compiler_sfc"\n[\s\S]*? "vize_oxc_parser",\n)/u;
   const admitted = base.replace(marker, '$1 "vize_parcel_sourcemap",\n');
   assert.notEqual(admitted, base, "the exact producer package must exist");
   assert.equal(head, admitted, "only the existing source-map package dependency may be added");
@@ -205,14 +205,14 @@ function run(base, head, destination) {
     assert.equal(fs.existsSync(target), false);
     fs.mkdirSync(target);
     assert.deepEqual(fs.readdirSync(target), []);
-    const nativeDir = path.join(root, "npm/native");
+    const nativeDir = path.join(root, "ffi/node");
     const imageDir = path.join(destination, `${side}-image`);
     assert.equal(fs.existsSync(imageDir), false);
     fs.mkdirSync(imageDir);
     if (side === "base") {
       assert.equal(fs.existsSync(path.join(nativeDir, "node_modules")), false);
       fs.symlinkSync(
-        path.join(head, "npm/native/node_modules"),
+        path.join(head, "ffi/node/node_modules"),
         path.join(nativeDir, "node_modules"),
         "dir",
       );
@@ -226,9 +226,9 @@ function run(base, head, destination) {
       "--profile",
       "ci-opt",
       "--manifest-path",
-      "../../crates/vize_vitrine/Cargo.toml",
+      "../../ffi/ffi/Cargo.toml",
       "-p",
-      "vize_vitrine",
+      "vize_ffi",
       "--features",
       "napi,legacy",
       "--output-dir",
@@ -251,7 +251,7 @@ function run(base, head, destination) {
       targetInitiallyEmpty: true,
       command: argv,
       sourceTrees: Object.fromEntries(
-        [...rustRoots, "vendor", "npm/native"].map((entry) => [
+        [...rustRoots, "vendor", "ffi/node"].map((entry) => [
           entry,
           git(root, "rev-parse", `HEAD:${entry}`),
         ]),

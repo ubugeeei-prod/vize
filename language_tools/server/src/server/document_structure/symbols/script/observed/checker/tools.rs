@@ -3,7 +3,7 @@ use super::super::{BlockLines, SymbolKind, block_ranges, collect};
 use super::{
     AuthoredProgram, DocumentSymbol, ScriptQueryProducts, SfcScriptBlock, Statement, tag_ranges,
 };
-use vize_l0::line_index::LineIndex;
+use vize_shared_lib::line_index::LineIndex;
 
 impl ScriptQueryProducts {
     pub(crate) fn read_tool_editor_products(

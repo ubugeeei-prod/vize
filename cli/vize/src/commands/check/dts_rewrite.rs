@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::{String, ToCompactString};
 
 pub(super) fn rewrite_relative_import_types(type_annotation: &str, source_dir: &Path) -> String {
     rewrite_import_type_specifiers(type_annotation, |specifier| {

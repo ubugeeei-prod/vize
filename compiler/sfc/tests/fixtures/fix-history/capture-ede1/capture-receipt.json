@@ -6,7 +6,7 @@
   "sourceTree": "5334d989493303a7f46c6bfd6696ee77c2601ad9",
   "archiveRevision": "026214e44302c5a48533bf5f527e8d6ba96f7e8c",
   "originalReceiptSha256": "b3e3702a9d6ad0c662c86a649ebe048b9b6e21877e39c485ef47aa14387f109b",
-  "recipe": "cargo build -p vize_atelier_sfc --features davinci-dom-differential --example compiler_fixture_observer --message-format=json-render-diagnostics",
+  "recipe": "cargo build -p vize_compiler_sfc --features davinci-dom-differential --example compiler_fixture_observer --message-format=json-render-diagnostics",
   "exitStatus": 0,
   "rawBuildLogSha256": "5a73dc7d9236a7040a3ba1ce16f219f60c93320b873d2a2a440bbcd7e87155c2",
   "selectedArtifact": {

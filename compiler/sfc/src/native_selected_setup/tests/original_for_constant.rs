@@ -1,7 +1,7 @@
 //! Complete independent stable-list modules; no native oracle regeneration.
 use super::*;
-use vize_l2::{file::DeclarationKind, op::Op, resolution::Usage};
-use vize_l3::decision::dom::{DomChild, DomChildren, DomDependency};
+use vize_ir_l2::{file::DeclarationKind, op::Op, resolution::Usage};
+use vize_ir_l3::decision::dom::{DomChild, DomChildren, DomDependency};
 pub(super) mod fixture;
 mod refusal;
 
@@ -204,7 +204,7 @@ fn eleven_whole_original_constant_for_components_and_raw_maps_are_captured() -> 
     if let Some(path) = std::env::var_os("VIZE_NATIVE_ORIGINAL_FOR_CONSTANT_SFC_DOM_RAW_CAPTURE") {
         std::fs::write(path, serde_json::to_vec_pretty(&serde_json::json!({
             "schema":"vize.native-sfc.original-for-constant-unqualified-attempts",
-            "qualified":false, "adapter":"vize_atelier_sfc::compile_native_selected_setup_sfc_dom",
+            "qualified":false, "adapter":"vize_compiler_sfc::compile_native_selected_setup_sfc_dom",
             "attempts":attempts
         })).map_err(|error| cstr!("{error}"))?).map_err(|error| cstr!("{error}"))?;
     }
@@ -215,7 +215,7 @@ fn eleven_whole_original_constant_for_components_and_raw_maps_are_captured() -> 
     if let Some(path) = std::env::var_os("VIZE_NATIVE_ORIGINAL_FOR_CONSTANT_SFC_DOM_CAPTURE") {
         std::fs::write(path, serde_json::to_vec_pretty(&serde_json::json!({
             "schema":"vize.native-sfc.original-for-constant-capture",
-            "adapter":"vize_atelier_sfc::compile_native_selected_setup_sfc_dom", "fixtures":captured, "inheritedControls":inherited_captured
+            "adapter":"vize_compiler_sfc::compile_native_selected_setup_sfc_dom", "fixtures":captured, "inheritedControls":inherited_captured
         })).map_err(|e| cstr!("{e}"))?).map_err(|e| cstr!("{e}"))?;
     }
     Ok(())

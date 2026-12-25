@@ -6,7 +6,7 @@ use crate::{
     },
     rules::vue::ComponentFileNameCasing,
 };
-use vize_l1::markup::ComponentTagAnalysis;
+use vize_ir_l1::markup::ComponentTagAnalysis;
 
 use super::{NativeTemplateLintContext, NativeTemplateLintRefusal, NativeTemplateRule};
 
@@ -48,7 +48,7 @@ impl NativeTemplateRule for ComponentFileNameCasing {
 mod tests {
     use super::*;
     use crate::Linter;
-    use vize_l0::{Allocator, SourceRoot};
+    use vize_shared_lib::{Allocator, SourceRoot};
 
     #[test]
     fn art_filename_skips_only_the_genuine_owned_root_callback() {

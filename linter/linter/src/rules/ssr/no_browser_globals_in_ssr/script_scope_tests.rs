@@ -4,11 +4,11 @@ use crate::{
     diagnostic::{HelpLevel, LintDiagnostic},
 };
 use std::borrow::Cow;
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcDescriptor,
     types::{BlockLocation, SfcScriptBlock},
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 mod import_meta_tests;
 

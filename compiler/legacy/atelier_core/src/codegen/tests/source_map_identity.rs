@@ -9,7 +9,7 @@ fn source_map_static_attr_and_text_do_not_alter_generated_code() {
 
     let with_map = compile_with_map(src, "Foo.vue");
 
-    let allocator = vize_l0::Allocator::new();
+    let allocator = vize_shared_lib::Allocator::new();
     let (mut root, errors) = crate::parser::parse(&allocator, src);
     assert!(errors.is_empty(), "Parse errors: {:?}", errors);
     crate::lane::transform(

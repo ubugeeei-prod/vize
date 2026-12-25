@@ -11,7 +11,7 @@ import {
   validateSortingConfigReport,
 } from "../differential/formatter-sorting-config.mjs";
 import { sha256 } from "../differential/manifest.mjs";
-import { planToolingTests } from "../../tools/support/compat/github/plan-tooling-tests.mjs";
+import { planToolingTests } from "../../.x/support/compat/github/plan-tooling-tests.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const observe = (bytes) => ({ base64: bytes.toString("base64"), sha256: sha256(bytes) });

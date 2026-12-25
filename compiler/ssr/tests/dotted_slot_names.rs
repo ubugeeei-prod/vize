@@ -9,11 +9,11 @@
     reason = "fixture paths are built with format!"
 )]
 
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcParseOptions, TemplateCompileOptions, compile_sfc, parse_sfc,
 };
-use vize_atelier_ssr::differential::compare_ssr_lanes;
-use vize_atelier_ssr::{SsrCompilerExperimentalOptions, SsrCompilerOptions};
+use vize_compiler_ssr::differential::compare_ssr_lanes;
+use vize_compiler_ssr::{SsrCompilerExperimentalOptions, SsrCompilerOptions};
 
 /// `(fixture, template)`; each fixture holds the whole `@vue/compiler-ssr`
 /// 3.5-equivalent module body the legacy lane emits.

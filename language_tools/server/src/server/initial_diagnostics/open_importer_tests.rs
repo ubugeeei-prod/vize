@@ -9,7 +9,7 @@ use tower_lsp::{
         TextDocumentItem, Url, VersionedTextDocumentIdentifier,
     },
 };
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 use super::{DiagnosticsJobCause, MaestroServer, refresh_initial_importers};
 
@@ -78,7 +78,7 @@ export default () => {
     }
 }
 
-fn factory_count(fixture: &QueuedOpen) -> vize_l0::String {
+fn factory_count(fixture: &QueuedOpen) -> vize_shared_lib::String {
     std::fs::read_to_string(fixture.root.path().join("app/factory-count"))
         .unwrap()
         .into()

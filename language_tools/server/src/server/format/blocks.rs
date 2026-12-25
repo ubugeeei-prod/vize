@@ -107,9 +107,10 @@ mod tests {
             "<script setup>const   setup=2</script>\n",
             "<art><Two   /></art>\n",
         );
-        let formatted = vize_glyph::format_sfc(source, &vize_glyph::FormatOptions::default())
-            .expect("format")
-            .code;
+        let formatted =
+            vize_formatter::format_sfc(source, &vize_formatter::FormatOptions::default())
+                .expect("format")
+                .code;
         assert_ne!(
             formatted.as_str(),
             source,

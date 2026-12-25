@@ -11,7 +11,7 @@ type Row = {
   jobs: { replica: string; base: Metrics; head: Metrics; medianPairedRatios: Metrics }[];
 };
 const record = JSON.parse(
-  readFileSync(resolve(root, "tools/benchmarks/results/public-directory-cli.json"), "utf8"),
+  readFileSync(resolve(root, ".x/benchmarks/results/public-directory-cli.json"), "utf8"),
 ) as {
   schema: string;
   run: number;
@@ -121,7 +121,7 @@ for (const language of ["en", "ja"] as const) {
       ? "両版とも公開アーカイブの digest と実行 ELF のハッシュを記録し、各実行前にも ELF を検証します。両候補コミットはバージョン情報だけの変更として監査済みで、対応する Rust ソースの差分はディレクトリ探索と回帰テストの2ファイルです。依存ロックとリリースワークフローは同一です。通常のバージョン情報・配布ビルド差分は公開バイナリ比較の一部に含まれます。"
       : "Both public archive digests and executed ELF hashes are recorded; ELF identity is checked before every invocation. Both candidate commits are audited as version-only changes. Their Rust source delta contains only the directory-probe implementation and its regression test; dependency locks and release workflows match. Normal version metadata and shipping-build differences remain part of this released-binary comparison.",
     "",
-    `[${ja ? "Blacksmith 実行と生データ" : "Blacksmith run and raw observations"}](https://github.com/ubugeeei-prod/vize/actions/runs/${record.run}) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/public-directory-cli.json) · [${ja ? "固定した計測器" : "Immutable driver"}](https://github.com/ubugeeei-prod/vize/blob/${record.driver}/tools/ci/workflows/03-xray-runtime-calibration/scripts/public-directory-pair.py) · [${ja ? "関数全体・syscall・密な探索の対照" : "Full-function, syscall and dense-probe controls"}](../architecture/performance.md#${ja ? "linux-directory-cost-hints" : "type-imports-in-large-linux-directories"}).`,
+    `[${ja ? "Blacksmith 実行と生データ" : "Blacksmith run and raw observations"}](https://github.com/ubugeeei-prod/vize/actions/runs/${record.run}) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/public-directory-cli.json) · [${ja ? "固定した計測器" : "Immutable driver"}](https://github.com/ubugeeei-prod/vize/blob/${record.driver}/tools/ci/workflows/03-xray-runtime-calibration/scripts/public-directory-pair.py) · [${ja ? "関数全体・syscall・密な探索の対照" : "Full-function, syscall and dense-probe controls"}](../architecture/performance.md#${ja ? "linux-directory-cost-hints" : "type-imports-in-large-linux-directories"}).`,
     "",
     ja
       ? "生データ artifact は90日間保持します。公開前の12ケース検証は入力・出力の校正だけで、性能サンプルに含めていません。"

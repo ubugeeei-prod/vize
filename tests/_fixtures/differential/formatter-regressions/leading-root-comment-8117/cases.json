@@ -603,7 +603,7 @@
     }
   ],
   "cliProtocolAuthority": {
-    "source": "crates/vize/src/commands/fmt.rs",
+    "source": "cli/vize/src/commands/fmt.rs",
     "sourceSha256": "0ec081d5f943f8f9c8940138c18330eabee673eca5cc5c5fe7d9b29917d41a70",
     "scope": "Independently authored complete default check/write summaries, with profiling disabled. No stream normalization."
   }

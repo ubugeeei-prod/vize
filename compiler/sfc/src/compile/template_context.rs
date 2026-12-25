@@ -1,7 +1,7 @@
 //! Shared context for compiling an SFC template through each script shape.
 
 use vize_atelier_core::lane::ScriptTables;
-use vize_l1_to_l2::lower::pug::PugSourceMap;
+use vize_ir_l1_to_l2::lower::pug::PugSourceMap;
 
 use crate::compile_template::TemplateBlockCompileContext;
 use crate::types::BindingMetadata;

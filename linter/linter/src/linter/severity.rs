@@ -1,6 +1,6 @@
 use super::LintResult;
 use crate::diagnostic::Severity;
-use vize_l0::{FxHashMap, String};
+use vize_shared_lib::{FxHashMap, String};
 
 pub(crate) fn append_with_rule_overrides(
     result: &mut LintResult,

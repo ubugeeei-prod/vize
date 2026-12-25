@@ -14,8 +14,8 @@
 use tower_lsp::lsp_types::{
     DocumentSymbol, DocumentSymbolParams, DocumentSymbolResponse, Position, Range, SymbolKind,
 };
-use vize_atelier_sfc::BlockLocation;
-use vize_l0::line_index::LineIndex;
+use vize_compiler_sfc::BlockLocation;
+use vize_shared_lib::line_index::LineIndex;
 
 use crate::server::ServerState;
 

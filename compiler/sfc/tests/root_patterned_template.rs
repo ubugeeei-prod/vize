@@ -7,8 +7,8 @@
     reason = "tests assert by panicking; insta and fixtures use format!; fixtures use std strings"
 )]
 
-use vize_atelier_dom::DomCompilerOptions;
-use vize_atelier_sfc::{SfcCompileOptions, compile_sfc, parse_sfc};
+use vize_compiler_sfc::{SfcCompileOptions, compile_sfc, parse_sfc};
+use vize_compiler_vdom::DomCompilerOptions;
 
 const ARMS: &str =
     r#"<p v-when="{ kind: 'ok', const data }">{{ data }}</p><i v-when="_">other</i>"#;
@@ -125,7 +125,7 @@ fn root_subject_keeps_imports_used_only_in_the_header() {
 #[test]
 fn adapter_and_repeated_compilation_preserve_the_original_descriptor() {
     use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
-    use vize_atelier_sfc::{SfcScriptOutputMode, compile_sfc_for_adapter};
+    use vize_compiler_sfc::{SfcScriptOutputMode, compile_sfc_for_adapter};
     let source = format!(
         "<script setup>import {{ result }} from './state'</script><template v-match=\"result\">{ARMS}</template>"
     );
@@ -251,7 +251,7 @@ fn malformed_header_metadata_is_not_hidden_by_masking() {
 #[test]
 fn header_validation_respects_parser_options() {
     use vize_atelier_core::TemplateSyntaxMode;
-    use vize_atelier_sfc::compile_sfc_with_template_syntax;
+    use vize_compiler_sfc::compile_sfc_with_template_syntax;
     for backend in ["vdom", "ssr", "vapor"] {
         let clean = format!("<template v-match=\"result\">{ARMS}</template>");
         for header in [
@@ -301,7 +301,7 @@ fn header_validation_respects_parser_options() {
 #[test]
 fn adjacent_sfc_header_metadata_preserves_the_complete_authored_geometry() {
     use vize_atelier_core::TemplateSyntaxMode;
-    use vize_atelier_sfc::prepare_root_patterned_template;
+    use vize_compiler_sfc::prepare_root_patterned_template;
 
     let source = "<!-- 😀 -->\r\n<template lang=\"html\"v-match=\"result\"data-note=\"é\"\r\n><p v-when=\"_\"/></template>";
     let descriptor = parse_sfc(source, Default::default()).unwrap();

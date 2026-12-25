@@ -477,7 +477,7 @@ struct SourceArtifacts {
     virtual_paths: Vec<PathBuf>,
     passthrough_paths: Vec<PathBuf>,
     empty_module_exports: bool,
-    module_exports: Option<Box<[vize_croquis::script_parser::AuthoredModuleExport]>>,
+    module_exports: Option<Box<[vize_semantic::script_parser::AuthoredModuleExport]>>,
     star_projection: Option<star_exports::StarProjection>,
     authored_vue_ts_specifiers: FxHashSet<CompactString>,
     dependency_syntax_facts: Option<build::DependencySyntaxFacts>,

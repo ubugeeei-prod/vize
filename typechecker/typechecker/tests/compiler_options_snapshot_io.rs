@@ -1,7 +1,7 @@
 #![cfg(feature = "native")]
 
 use std::path::{Path, PathBuf};
-use vize_canon::{VirtualProject, project_virtual_root, snapshot_tsconfig_compiler_options};
+use vize_typechecker::{VirtualProject, project_virtual_root, snapshot_tsconfig_compiler_options};
 
 /// Inspect only this unique project root and its adjacent hash.* entries.
 /// Other namespaces are never statted, descended into, read, or deleted.

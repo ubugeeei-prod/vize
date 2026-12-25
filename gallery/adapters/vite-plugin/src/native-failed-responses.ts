@@ -273,8 +273,8 @@ export async function nativeStartupInventory(
   const startedAt = Date.now();
   const sources = [];
   for (const relative of [
-    "npm/builder/vite-musea/gallery/components/MarkdownContent.ts",
-    "npm/builder/vite-musea/gallery/components/HighlightedCode.vue",
+    "gallery/adapters/vite-plugin/gallery/components/MarkdownContent.ts",
+    "gallery/adapters/vite-plugin/gallery/components/HighlightedCode.vue",
   ]) {
     const source = await readFile(path.join(repository, relative));
     assert.ok(source.length <= 32 * 1024);

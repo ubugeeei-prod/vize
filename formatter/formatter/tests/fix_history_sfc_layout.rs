@@ -1,6 +1,6 @@
 //! Whole public SFC output for layout fix-history regressions (#6882).
 #![expect(clippy::unwrap_used, reason = "history fixtures assert by panicking")]
-use vize_glyph::{FormatOptions, format_sfc};
+use vize_formatter::{FormatOptions, format_sfc};
 
 fn assert_history(name: &str, source: &str) {
     let options = FormatOptions::default();

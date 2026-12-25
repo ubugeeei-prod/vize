@@ -11,8 +11,8 @@ use crate::pass::{AnalysisId, Preserved};
 /// check can read.
 ///
 /// ```
-/// use vize_l0::analysis::Demand;
-/// use vize_l0::pass::AnalysisId;
+/// use vize_shared_lib::analysis::Demand;
+/// use vize_shared_lib::pass::AnalysisId;
 ///
 /// const BINDINGS: AnalysisId = AnalysisId::new(3);
 /// const SCOPES: AnalysisId = AnalysisId::new(4);

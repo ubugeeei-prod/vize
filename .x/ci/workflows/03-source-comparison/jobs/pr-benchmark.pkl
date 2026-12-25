@@ -151,7 +151,7 @@ steps = new Listing {
     name = "Generate benchmark input"
     `if` = "steps.base-integrity.outputs.skip != 'true' && steps.validate-base.outcome == 'success' && steps.build-base.outcome != 'failure'"
     `working-directory` = "head"
-    run = #"node tools/benchmarks/scripts/generate.mjs "$VIZE_BENCH_FILE_COUNT""#
+    run = #"node .x/benchmarks/scripts/generate.mjs "$VIZE_BENCH_FILE_COUNT""#
   }
   new Dynamic {
     name = "Compare base and head"

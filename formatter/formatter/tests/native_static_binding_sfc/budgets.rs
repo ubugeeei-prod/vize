@@ -7,13 +7,13 @@ use super::{
 };
 use oxc_ast::ast::Expression;
 use oxc_span::GetSpan;
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     ExpressionRefusal, LineEnding, NativeSfcObservation, NativeTemplateRefusal,
     observe_native_sfc_in,
 };
-use vize_l0::{Allocator, Span};
-use vize_l1::embed::{Grammar, Lang, Shape, syntax::EmbedHole};
-use vize_l1::markup::AttributeBindingExpression;
+use vize_ir_l1::embed::{Grammar, Lang, Shape, syntax::EmbedHole};
+use vize_ir_l1::markup::AttributeBindingExpression;
+use vize_shared_lib::{Allocator, Span};
 
 fn current(owner: &NativeSfcObservation<'_>, source: &str, raw: &str, value: Span) {
     let operand = &owner.binding_operands()[1];

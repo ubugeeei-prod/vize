@@ -37,8 +37,8 @@ function fixtureSource(filename: (typeof pinned)[number][0]) {
 
 test("all seven signature forms and the project inputs are pinned and consumed by the real owner test", () => {
   const consumer = [
-    "crates/vize_patina/src/linter/corsa_session/probe/signature_owner_tests.rs",
-    "crates/vize/tests/lint_strict_boolean_cli/signature_owner.rs",
+    "linter/linter/src/linter/corsa_session/probe/signature_owner_tests.rs",
+    "cli/vize/tests/lint_strict_boolean_cli/signature_owner.rs",
   ]
     .map((file) => fs.readFileSync(path.join(root, file), "utf8"))
     .join("\n");

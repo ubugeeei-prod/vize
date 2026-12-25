@@ -3,7 +3,7 @@
 //! Split out of `call_props.rs` to keep both files inside the source
 //! budget; the walks themselves are unchanged.
 
-use vize_l2::op::{ComponentOp, Op, Region};
+use vize_ir_l2::op::{ComponentOp, Op, Region};
 
 use super::super::super::{EmitError, props_static};
 

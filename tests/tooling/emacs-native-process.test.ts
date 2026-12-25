@@ -8,7 +8,7 @@ import { test } from "node:test";
 import {
   nativeProcessStopped,
   nativeProcessWrapper,
-} from "../../tools/support/compat/emacs-vize/run-real-server.ts";
+} from "../../.x/support/compat/emacs-vize/run-real-server.ts";
 
 test(
   "Emacs native PID wrapper preserves the real child's original stdin pipe",

@@ -8,8 +8,8 @@
 )]
 
 use serde_json::{Value, json};
-use vize_atelier_jsx::{JsxLang, VaporCompileOptions, compile_to_vapor};
-use vize_l0::Allocator;
+use vize_compiler_jsx::{JsxLang, VaporCompileOptions, compile_to_vapor};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn ordered_object_source_modules_and_templates_are_complete() {

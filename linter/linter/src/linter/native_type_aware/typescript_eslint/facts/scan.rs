@@ -1,6 +1,6 @@
 //! Same-file names the host can resolve without the checker.
 use serde_json::Value;
-use vize_l0::{FxHashMap, String};
+use vize_shared_lib::{FxHashMap, String};
 
 pub(super) struct LocalFn {
     pub(super) value_params: Vec<Option<String>>,

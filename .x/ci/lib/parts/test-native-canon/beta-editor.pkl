@@ -123,7 +123,7 @@ steps = new Listing {
       VIZE_TEST_REQUIRE_TSGO = "1"
       VIZE_IMPORTED_RAW_CAPTURE = "${{ runner.temp }}/imported-raw-callback"
     }
-    run = "bash tools/support/github/test-imported-raw-callback.sh"
+    run = "bash .x/support/github/test-imported-raw-callback.sh"
   }
   new Dynamic {
     name = "Preserve imported markRaw callback complete observations"

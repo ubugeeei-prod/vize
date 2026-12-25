@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { publicationState } from "../../tools/support/compat/github/docs-deployment-history.ts";
-import type { PublisherJob } from "../../tools/support/compat/github/docs-deployment-policy.ts";
+import { publicationState } from "../../.x/support/compat/github/docs-deployment-history.ts";
+import type { PublisherJob } from "../../.x/support/compat/github/docs-deployment-policy.ts";
 import { history } from "./support/docs-deployment-history.ts";
 import { repositoryId, run, sourceSha } from "./support/docs-deployment.ts";
 

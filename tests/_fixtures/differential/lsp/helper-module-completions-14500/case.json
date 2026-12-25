@@ -3,7 +3,7 @@
   "id": "lsp/regression/helper-module-completions-14500",
   "provenance": {
     "fixCommit": "e12be67b0e54c33da2ef02acdb2193f26d6bab26",
-    "witnessPath": "crates/vize_maestro/src/ide/completion/component_member_visibility_tests/helper_module_fixture.rs",
+    "witnessPath": "language_tools/server/src/ide/completion/component_member_visibility_tests/helper_module_fixture.rs",
     "witnessTest": "pinned_helper_module_inputs_hide_only_owned_values",
     "inputOrigin": "Pinned unshadowed script and authored helper-name shadow, consumed byte-for-byte by the real checker witness on file and non-file routes",
     "contractOrigin": "Folding is a completed request barrier; exact helper visibility and authored-shadowing assertions belong to the source checker witness, not this structural packet"

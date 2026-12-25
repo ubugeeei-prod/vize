@@ -23,7 +23,7 @@
 //! * `<pre v-pre>{{ msg = 1 }}</pre>` — a region Vue never compiles.
 //!
 //! So the evidence is taken from the *template AST* — only a `v-on`
-//! [`vize_relief::DirectiveNode`] carrying an expression, which excludes
+//! [`vize_ast::DirectiveNode`] carrying an expression, which excludes
 //! comments, text nodes, plain attributes and `v-pre` regions — and the
 //! handler body is then parsed with oxc so that only a genuine assignment or
 //! update *target* counts. An occurrence inside a string literal parses to a
@@ -93,7 +93,8 @@ pub(super) fn for_each_mutation_target(
     }
     // `@click="function () { ... }"` is a function expression, which a
     // statement list only accepts inside parentheses.
-    let wrapped = is_function_expression_handler(source).then(|| vize_l0::cstr!("({source})"));
+    let wrapped =
+        is_function_expression_handler(source).then(|| vize_shared_lib::cstr!("({source})"));
     let shift = u32::from(wrapped.is_some());
     let allocator = Allocator::default();
     let parsed = Parser::new(

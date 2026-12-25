@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/actions/install-playwright-browsers.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/actions/install-playwright-browsers.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Install Playwright browsers
 description: Install Chromium from a workspace's Playwright after stabilizing apt for its OS dependencies
 
@@ -19,4 +19,4 @@ runs:
       shell: bash
       env:
         PLAYWRIGHT_WORKSPACE: ${{ inputs.workspace }}
-      run: vize-ci-apt-retry node tools/support/github/install-playwright-browsers.ts
+      run: vize-ci-apt-retry node .x/support/github/install-playwright-browsers.ts

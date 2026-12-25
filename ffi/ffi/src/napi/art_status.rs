@@ -20,7 +20,7 @@ pub fn parse_art_status_warnings(
     source: String,
     options: Option<ArtParseOptionsNapi>,
 ) -> Vec<String> {
-    use vize_musea::{Allocator, parse_art_status_warnings as musea_warnings};
+    use vize_gallery::{Allocator, parse_art_status_warnings as musea_warnings};
 
     let allocator = Allocator::new();
     let filename = options

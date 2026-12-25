@@ -9,7 +9,7 @@ use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
 use vize_carton::{CompactString, FxHashSet, append};
-use vize_croquis::Croquis;
+use vize_semantic::Croquis;
 
 /// Prop names, as unions of string literals, whose runtime type spells `null`.
 #[derive(Default)]

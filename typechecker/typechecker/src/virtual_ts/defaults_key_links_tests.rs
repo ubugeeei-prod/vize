@@ -1,5 +1,5 @@
 use super::{VirtualTsOptions, VizeSemanticLinkKind, generate_virtual_ts_with_offsets};
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 #[test]
 fn defaults_key_bridge_projects_only_its_exact_ast_owner_with_script_offsets() {
@@ -13,7 +13,7 @@ fn defaults_key_bridge_projects_only_its_exact_ast_owner_with_script_offsets() {
         .join(newline);
         let template = "<div>{{ tone }}</div>";
         let allocator = vize_carton::Allocator::new();
-        let (template_ast, errors) = vize_armature::parse(&allocator, template);
+        let (template_ast, errors) = vize_parser::parse(&allocator, template);
         assert!(errors.is_empty());
         let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
         analyzer.analyze_script_setup(&script);

@@ -9,8 +9,8 @@
 
 use core::fmt;
 
-use vize_l0::Span;
-use vize_l0::hash::StableHasher128;
+use vize_shared_lib::Span;
+use vize_shared_lib::hash::StableHasher128;
 
 use super::{ArtifactKey, rebase};
 use crate::stage::Stage;

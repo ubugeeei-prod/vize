@@ -42,9 +42,9 @@ mod differential_battery {
     fn authored_trace(
         document: &crate::markup::MarkupDocument<'_>,
         source: &str,
-    ) -> Vec<vize_l0::String> {
+    ) -> Vec<vize_shared_lib::String> {
         use crate::markup::{MarkupContext, MarkupRule, differential::TraceRecorder};
-        let allocator = vize_l0::Allocator::new();
+        let allocator = vize_shared_lib::Allocator::new();
         let mut lint = crate::context::LintContext::new(&allocator, source, "raw.vue");
         let mut context = MarkupContext::new(&mut lint, document);
         let recorder = TraceRecorder::default();
@@ -91,8 +91,8 @@ mod differential_battery {
             if !matches!(compared, Ok(TemplateComparison::Compared(lines)) if lines > 0) {
                 failures.push(format!("semantic {source}: {compared:?}"));
             }
-            let allocator = vize_l0::Allocator::new();
-            let (root, _) = vize_armature::Parser::new(&allocator, source).parse();
+            let allocator = vize_shared_lib::Allocator::new();
+            let (root, _) = vize_parser::Parser::new(&allocator, source).parse();
             let lowered = crate::markup::LintL2Template::lower(&allocator, source);
             let markup = lowered.markup();
             let relief = crate::markup::MarkupDocument::new(&root, crate::ir::TemplateSyntax::Vue);

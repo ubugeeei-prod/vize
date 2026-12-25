@@ -2,8 +2,8 @@
 
 use crate::diagnostic::LintDiagnostic;
 use crate::markup::LintInput;
-use vize_atelier_sfc::SfcError;
-use vize_l0::ToCompactString;
+use vize_compiler_sfc::SfcError;
+use vize_shared_lib::ToCompactString;
 
 use super::super::config::{LintResult, Linter};
 

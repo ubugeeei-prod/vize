@@ -6,7 +6,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use vize_l0::{String as CompactString, cstr, profile, profiler::global_profiler};
+use vize_shared_lib::{String as CompactString, cstr, profile, profiler::global_profiler};
 
 use crate::commands::check::reporting::JsonOutput;
 
@@ -21,7 +21,8 @@ pub(super) use suppressions::is_suppressed_false_positive;
 /// with the component-facing information that the author can act on.
 pub(super) fn user_facing_type_message(is_ts2345: bool, message: &str) -> CompactString {
     if is_ts2345
-        && let Some(property) = vize_canon::component_check_display::missing_component_prop(message)
+        && let Some(property) =
+            vize_typechecker::component_check_display::missing_component_prop(message)
     {
         return cstr!("Missing required prop `{property}`.");
     }
@@ -38,7 +39,7 @@ pub(super) fn emit_json_output(json_output: JsonOutput) -> Result<(), CompactStr
 
 #[expect(clippy::disallowed_types, reason = "serde_json keys are std String")]
 pub(super) fn render_diagnostics(
-    diagnostics: &[vize_canon::BatchDiagnostic],
+    diagnostics: &[vize_typechecker::BatchDiagnostic],
     include_all_source_context: bool,
 ) -> std::collections::BTreeMap<std::string::String, Vec<std::string::String>> {
     let mut grouped = std::collections::BTreeMap::<
@@ -65,7 +66,7 @@ pub(super) fn render_diagnostics(
         // Script and plain TypeScript JSON stay concise, while text output opts every
         // source type into the same context renderer.
         let include_source_context = include_all_source_context
-            || diagnostic.block_type == Some(vize_canon::SfcBlockType::Template);
+            || diagnostic.block_type == Some(vize_typechecker::SfcBlockType::Template);
         let message = if include_source_context {
             source_context
                 .render(diagnostic)
@@ -116,7 +117,7 @@ pub(super) fn is_shared_helpers_target(requested_path: &Path) -> bool {
     requested_path
         .file_name()
         .and_then(|name| name.to_str())
-        .is_some_and(|name| name == vize_canon::virtual_ts::SHARED_PREAMBLE_FILE_NAME)
+        .is_some_and(|name| name == vize_typechecker::virtual_ts::SHARED_PREAMBLE_FILE_NAME)
 }
 
 /// A single saved helpers file must describe every selected program exactly.
@@ -255,7 +256,7 @@ fn paths_refer_to_same_file(candidate_path: &Path, requested_path: &Path) -> boo
     candidate_path == requested_path
 }
 
-pub(super) fn write_profile_virtual_ts(files: &[&vize_canon::VirtualFile]) {
+pub(super) fn write_profile_virtual_ts(files: &[&vize_typechecker::VirtualFile]) {
     let profile_dir = PathBuf::from("node_modules/.vize/check-profile");
     if profile_dir.exists() {
         match profile!(

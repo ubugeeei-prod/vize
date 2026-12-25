@@ -1,7 +1,7 @@
 use super::{format, operands, selected};
-use vize_glyph::native_doc::{LineEnding, PrintOptions, native_template_document, print};
-use vize_l0::Allocator;
-use vize_l1::embed::Lang;
+use vize_formatter::native_doc::{LineEnding, PrintOptions, native_template_document, print};
+use vize_ir_l1::embed::Lang;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn selected_block_keeps_attributes_text_entities_and_original_interpolation_order() {
@@ -111,7 +111,7 @@ fn complete_selected_blocks_are_fixed_points_at_extreme_widths() {
                 ..PrintOptions::default()
             };
             let output = format(source, options);
-            let wrapped = vize_l0::cstr!("<template>{output}</template>");
+            let wrapped = vize_shared_lib::cstr!("<template>{output}</template>");
             assert_eq!(format(&wrapped, options), output);
         }
     }
@@ -126,7 +126,8 @@ fn authored_framing_tails_keep_lf_or_crlf_independently_of_decoded_ast_kind() {
         ("\n  ", "a &#47;*//x*&#47;"),
         ("\n  ", "&#39;//x&#39;"),
     ] {
-        let source = vize_l0::cstr!("<template><p>{{{{{expression}{tail}}}}}</p></template>");
+        let source =
+            vize_shared_lib::cstr!("<template><p>{{{{{expression}{tail}}}}}</p></template>");
         for width in [0, 1, 7, 80] {
             for line_ending in [LineEnding::Lf, LineEnding::CrLf] {
                 let options = PrintOptions {
@@ -139,10 +140,11 @@ fn authored_framing_tails_keep_lf_or_crlf_independently_of_decoded_ast_kind() {
                 } else {
                     "\r\n"
                 };
-                let expected = vize_l0::cstr!("<p>{{{{{opening}    {expression}{tail}}}}}</p>");
+                let expected =
+                    vize_shared_lib::cstr!("<p>{{{{{opening}    {expression}{tail}}}}}</p>");
                 let output = format(&source, options);
                 assert_eq!(output, expected);
-                let replay = vize_l0::cstr!("<template>{output}</template>");
+                let replay = vize_shared_lib::cstr!("<template>{output}</template>");
                 assert_eq!(format(&replay, options), output);
             }
         }

@@ -1,14 +1,14 @@
 //! Scoped native context admission uses complete real L2 resolution tables.
 
-use vize_l0::{Allocator, Span, id::NodeId};
-use vize_l2::{
+use vize_ir_l2::{
     expr::{ExprRef, JsExpr, js::JsCoordinates},
     resolution::{BindingId, BindingLookup, resolve_expression},
 };
-use vize_l3::decision::{
+use vize_ir_l3::decision::{
     build_dom_decisions,
     dom::{ContextOnly, DomChildren, DomExpressionAnalysis, DomUnsupported, ValueKind},
 };
+use vize_shared_lib::{Allocator, Span, id::NodeId};
 
 mod dom_support;
 use dom_support::{SOURCE, bind, comment, element, expression, interpolation, region, seal, text};
@@ -176,5 +176,5 @@ fn mixed_child_text_is_dynamic_without_changing_parent_direct_text_eligibility()
     let node = analysis.dom().unwrap().node(id(0).unwrap()).unwrap();
     assert!(!node.changes.text);
     assert!(matches!(&node.children, DomChildren::Array(groups)
-        if matches!(groups.last(), Some(vize_l3::decision::dom::DomChild::Text(group)) if group.dynamic)));
+        if matches!(groups.last(), Some(vize_ir_l3::decision::dom::DomChild::Text(group)) if group.dynamic)));
 }

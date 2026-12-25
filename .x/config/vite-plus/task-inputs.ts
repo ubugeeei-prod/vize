@@ -1,9 +1,12 @@
 import type { PackagePath, TaskInput } from "./task-helpers.ts";
 import { sourceLibraryPaths } from "../../support/lib/packages.ts";
-import { rustRoots } from "../../support/repository-layout.ts";
+import { javascriptRoots, rustRoots } from "../../support/repository-layout.ts";
 
 /** Every file below a folder that holds Rust packages. */
 const rustSources = rustRoots.map((root) => `${root}/**`);
+
+/** Every file below a folder that holds published JavaScript packages. */
+const javascriptSources = javascriptRoots.map((root) => `${root}/**`);
 
 /**
  * Packages whose TypeScript, Vite, or package-level checks are part of the root
@@ -17,26 +20,26 @@ const rustSources = rustRoots.map((root) => `${root}/**`);
  */
 export const checkedPackages = [
   ...sourceLibraryPaths,
-  "./npm/cli",
-  "./npm/create-fresco",
-  "./npm/builder/vite",
-  "./npm/linter/oxlint",
-  "./npm/builder/vite-musea",
-  "./npm/builder/unplugin",
-  "./npm/builder/rspack",
-  "./npm/framework/nuxt-lint-config",
-  "./npm/framework/nuxt",
-  "./npm/framework/musea-nuxt",
-  "./npm/mcp-musea",
-  "./npm/fresco",
-  "./npm/compose/core",
-  "./npm/compose/data",
-  "./npm/compose/router",
-  "./npm/compose/state",
-  "./npm/ui",
-  "./npm/builder/vite/example",
-  "./npm/builder/rspack/example",
-  "./npm/builder/unplugin/example",
+  "./cli/npm/vize",
+  "./tui/create",
+  "./builders/vite",
+  "./linter/adapters/oxlint",
+  "./gallery/adapters/vite-plugin",
+  "./builders/unplugin",
+  "./builders/rspack",
+  "./linter/adapters/nuxt-lint-config",
+  "./builders/nuxt",
+  "./gallery/adapters/nuxt",
+  "./gallery/mcp",
+  "./tui/fresco",
+  "./ui/compose/core",
+  "./ui/compose/data",
+  "./ui/compose/router",
+  "./ui/compose/state",
+  "./ui/ui",
+  "./builders/vite/example",
+  "./builders/rspack/example",
+  "./builders/unplugin/example",
   "./examples/vite-musea",
   "./examples/oxlint-vize",
   "./examples/jsx-tsx",
@@ -52,7 +55,7 @@ export const directCheckPackages = [
   "./playground",
 ] satisfies PackagePath[];
 
-export const nativeBuiltCheckPackages = ["./npm/ui"] satisfies PackagePath[];
+export const nativeBuiltCheckPackages = ["./ui/ui"] satisfies PackagePath[];
 
 const directCheckPackageSet = new Set<PackagePath>(directCheckPackages);
 const nativeBuiltCheckPackageSet = new Set<PackagePath>(nativeBuiltCheckPackages);
@@ -67,54 +70,54 @@ export const checkedPackagesBeforeNativeBuild = checkedPackagesViaVpRun.filter(
 
 export const packedPackages = [
   ...sourceLibraryPaths,
-  "./npm/cli",
-  "./npm/create-fresco",
-  "./npm/builder/vite",
-  "./npm/linter/oxlint",
-  "./npm/builder/vite-musea",
-  "./npm/builder/unplugin",
-  "./npm/builder/rspack",
-  "./npm/framework/nuxt-lint-config",
-  "./npm/framework/nuxt",
-  "./npm/framework/musea-nuxt",
-  "./npm/mcp-musea",
-  "./npm/fresco",
-  "./npm/compose/core",
-  "./npm/compose/data",
-  "./npm/compose/router",
-  "./npm/compose/state",
-  "./npm/ui",
+  "./cli/npm/vize",
+  "./tui/create",
+  "./builders/vite",
+  "./linter/adapters/oxlint",
+  "./gallery/adapters/vite-plugin",
+  "./builders/unplugin",
+  "./builders/rspack",
+  "./linter/adapters/nuxt-lint-config",
+  "./builders/nuxt",
+  "./gallery/adapters/nuxt",
+  "./gallery/mcp",
+  "./tui/fresco",
+  "./ui/compose/core",
+  "./ui/compose/data",
+  "./ui/compose/router",
+  "./ui/compose/state",
+  "./ui/ui",
 ] satisfies PackagePath[];
 
 export const testedPackages = [
   ...sourceLibraryPaths,
-  "./npm/cli",
-  "./npm/create-fresco",
-  "./npm/builder/vite",
-  "./npm/linter/oxlint",
-  "./npm/builder/vite-musea",
-  "./npm/builder/unplugin",
-  "./npm/builder/rspack",
-  "./npm/builder/unplugin/example",
-  "./npm/framework/nuxt-lint-config",
-  "./npm/framework/nuxt",
-  "./npm/framework/musea-nuxt",
-  "./npm/mcp-musea",
-  "./npm/fresco",
-  "./npm/compose/core",
-  "./npm/compose/data",
-  "./npm/compose/router",
-  "./npm/compose/state",
-  "./npm/ui",
+  "./cli/npm/vize",
+  "./tui/create",
+  "./builders/vite",
+  "./linter/adapters/oxlint",
+  "./gallery/adapters/vite-plugin",
+  "./builders/unplugin",
+  "./builders/rspack",
+  "./builders/unplugin/example",
+  "./linter/adapters/nuxt-lint-config",
+  "./builders/nuxt",
+  "./gallery/adapters/nuxt",
+  "./gallery/mcp",
+  "./tui/fresco",
+  "./ui/compose/core",
+  "./ui/compose/data",
+  "./ui/compose/router",
+  "./ui/compose/state",
+  "./ui/ui",
 ] satisfies PackagePath[];
 
 export const floatingPromiseTestPatterns = ["tests/**/*.ts"];
 
 const taskConfigInputs = [
   "vite.config.ts",
-  "tools/config/vite-plus/**",
-  "tools/support/lib/packages.ts",
-  "tools/support/repository-layout.ts",
+  ".x/config/vite-plus/**",
+  ".x/support/lib/packages.ts",
+  ".x/support/repository-layout.ts",
 ];
 const toolingInputs = [
   "package.json",
@@ -131,10 +134,11 @@ const toolingInputs = [
   ".config/**",
   ".gitignore",
   ...rustSources,
-  "tools/**",
+  ".x/**",
   "tests/**",
-  "npm/**",
-  "editors/**",
+  ...javascriptSources,
+  "language_tools/editors/**",
+  "gallery/adapters/vscode-art/**",
   "docs/**",
   "examples/**",
   "playground/**",
@@ -148,31 +152,31 @@ const toolingInputs = [
  * be listed here.
  */
 export const canonCheckCrates = [
-  "crates/vize_armature",
-  "crates/vize_atelier_core",
-  "crates/vize_atelier_dom",
-  "crates/vize_atelier_jsx",
-  "crates/vize_atelier_sfc",
-  "crates/vize_atelier_ssr",
-  "crates/vize_atelier_vapor",
-  "crates/vize_canon",
-  "crates/vize_carton",
-  "crates/vize_croquis",
-  "crates/vize_croquis_cf",
-  "crates/vize_curator",
-  "crates/vize_fresco",
-  "crates/vize_relief",
-  "davinci/vize_l0",
-  "davinci/vize_l0_derive",
-  "davinci/vize_l1",
-  "davinci/vize_l1_to_l2",
-  "davinci/vize_l2",
-  "davinci/vize_l2_to_l3",
-  "davinci/vize_l3",
-  "davinci/vize_l4",
-  "upstream/forks/lightningcss",
-  "upstream/forks/oxc_parser",
-  "upstream/forks/parcel_sourcemap",
+  ".x/upstream/forks/lightningcss",
+  ".x/upstream/forks/oxc_parser",
+  ".x/upstream/forks/parcel_sourcemap",
+  "compiler/ast",
+  "compiler/jsx",
+  "compiler/legacy/atelier_core",
+  "next/emitter",
+  "next/l1",
+  "next/l1_to_l2",
+  "next/l2",
+  "next/l2_to_l3",
+  "next/l3",
+  "compiler/parser",
+  "semantic/semantic",
+  "semantic/project",
+  "compiler/sfc",
+  "compiler/ssr",
+  "compiler/vapor",
+  "compiler/vdom",
+  "inspector/inspector",
+  "shared/carton",
+  "shared/shared_lib",
+  "shared/shared_lib_derive",
+  "tui/tui",
+  "typechecker/typechecker",
 ] as const;
 
 // What a source-built `vize check` run depends on: the CLI crate, every crate
@@ -183,12 +187,12 @@ const canonCheckInputs = [
   "Cargo.toml",
   "Cargo.lock",
   "rust-toolchain.toml",
-  "crates/vize/Cargo.toml",
-  "crates/vize/build.rs",
-  "crates/vize/src/**",
+  "cli/vize/Cargo.toml",
+  "cli/vize/build.rs",
+  "cli/vize/src/**",
   ...canonCheckCrates.map((directory) => `${directory}/**`),
   "tests/package.json",
-  "tools/support/compat/github/source-cli*",
+  ".x/support/compat/github/source-cli*",
 ] satisfies TaskInput;
 
 /**
@@ -207,12 +211,11 @@ export const cacheInputs = {
     ...taskConfigInputs,
     "pnpm-lock.yaml",
     "pnpm-workspace.yaml",
-    "npm/**/package.json",
-    "npm/**/vite.config.ts",
-    "npm/**/rspack.config.ts",
-    "npm/**/src/**",
-    "npm/builder/unplugin/example/build/**",
-    "npm/builder/unplugin/example/test/**",
+    ...["package.json", "vite.config.ts", "rspack.config.ts", "src/**"].flatMap((file) =>
+      javascriptRoots.map((root) => `${root}/**/${file}`),
+    ),
+    "builders/unplugin/example/build/**",
+    "builders/unplugin/example/test/**",
     "examples/**/package.json",
     "examples/**/vite.config.ts",
     "examples/**/playwright.config.ts",
@@ -229,7 +232,8 @@ export const cacheInputs = {
   toolingTypeScriptProjects: [
     "tsconfig.json",
     "vite.config.ts",
-    "{tools,tests,npm,docs,.github}/**/*.{ts,mts,cts,js,mjs,cjs,json}",
+    "{.x,tests,docs,.github}/**/*.{ts,mts,cts,js,mjs,cjs,json}",
+    ...javascriptRoots.map((root) => `${root}/**/*.{ts,mts,cts,js,mjs,cjs,json}`),
     "examples/oxlint-vize/check-configs.ts",
   ],
   // These two original product observers consume source-built CLI/NAPI,
@@ -238,7 +242,7 @@ export const cacheInputs = {
   toolingProductObservers: [
     "tests/_fixtures/differential/compiler/unicode-script-line-comments-11798/**",
     ...toolingInputs.filter((input) => input !== "docs/**"),
-    "docs/davinci/plan/**",
+    "docs/next/plan/**",
   ],
   // Real published Router corpus; the runtime oracle consumes the exact source
   // CLI and the provider helper verifies the complete frozen project first.
@@ -255,12 +259,16 @@ export const cacheInputs = {
   // a response, so no crate list is kept here.
   toolingLanguageServerSessions: [
     ...canonCheckInputs,
-    "crates/*/{Cargo.toml,build.rs}",
-    "crates/*/src/**",
+    ...rustRoots.map((root) => `${root}/**/{Cargo.toml,build.rs}`),
+    ...rustRoots.map((root) => `${root}/**/src/**`),
   ],
   toolingPlans: ["docs/**", "tests/tooling/**"],
-  toolingLedgers: ["docs/**", "tests/**", "tools/support/compat/fixtures/**"],
-  toolingFixtureUnits: ["tools/support/compat/fixtures/**", "tests/_fixtures/**", "npm/**"],
+  toolingLedgers: ["docs/**", "tests/**", ".x/support/compat/fixtures/**"],
+  toolingFixtureUnits: [
+    ".x/support/compat/fixtures/**",
+    "tests/_fixtures/**",
+    ...javascriptSources,
+  ],
   // Rust corpus subprocesses compile workspace dependencies and consume the
   // hydrated shards/harness. Plan docs include compile-time threshold inputs.
   toolingRustCorpus: [
@@ -272,20 +280,20 @@ export const cacheInputs = {
     ...rustSources,
     "tests/_fixtures/**",
     "tests/fixtures/**",
-    "tools/benchmarks/**",
-    "docs/davinci/plan/**",
-    "npm/**",
+    ".x/benchmarks/**",
+    "docs/next/plan/**",
+    ...javascriptSources,
   ],
   // This command builds the Moon module only; it does not execute its tools.
-  // Standalone rust-script dependencies are in the script header, not crates/.
+  // Standalone rust-script dependencies are in the script header, not a Cargo.toml.
   toolingBenchCompare: [
     ".cargo/**",
     ".github/**",
     "Cargo.toml",
     "Cargo.lock",
     "rust-toolchain.toml",
-    "tools/commands/davinci/bench-compare.rs",
-    "tools/support/**",
+    ".x/commands/next/bench-compare.rs",
+    ".x/support/**",
     "tests/_fixtures/davinci-bench-compare/**",
   ],
   // Release contracts exercise standalone scripts and synthetic packages.
@@ -296,14 +304,15 @@ export const cacheInputs = {
     "Cargo.toml",
     "Cargo.lock",
     "rust-toolchain.toml",
-    "tools/**",
+    ".x/**",
     "tests/**",
-    "npm/**",
-    "editors/**",
+    ...javascriptSources,
+    "language_tools/editors/**",
+    "gallery/adapters/vscode-art/**",
     "docs/**",
     "examples/**",
     "README.md",
-    "crates/vize/tests/fixtures/content_mapper_project/**",
+    "cli/vize/tests/fixtures/content_mapper_project/**",
   ],
   // Release contracts without product execution (tooling-test-scopes.ts), audited
   // 2026-11-19: release-owned scripts, fixtures, workflows and manifests.
@@ -318,15 +327,16 @@ export const cacheInputs = {
     "Cargo.toml",
     "Cargo.lock",
     "rust-toolchain.toml",
-    ...rustRoots.map((root) => `${root}/*/Cargo.toml`),
-    "npm/**/package.json",
-    "editors/**/package.json",
-    "tools/support/release/**",
-    "tools/commands/release/**",
+    ...rustRoots.map((root) => `${root}/**/Cargo.toml`),
+    ...javascriptRoots.map((root) => `${root}/**/package.json`),
+    "language_tools/editors/**/package.json",
+    "gallery/adapters/vscode-art/package.json",
+    ".x/support/release/**",
+    ".x/commands/release/**",
     // The shared entrypoint runtime of the release commands these tests spawn
     // by path; a spawned command's imports never enter the test's closure.
-    "tools/support/command-runtime.ts",
-    "tools/support/command-invocation.ts",
+    ".x/support/command-runtime.ts",
+    ".x/support/command-invocation.ts",
     "tests/tooling/release/**",
     "tests/_fixtures/release/**",
     "docs/release/**",
@@ -338,7 +348,7 @@ export const cacheInputs = {
     "Cargo.lock",
     ...rustSources,
     "tests/**",
-    "tools/**",
+    ".x/**",
   ],
   e2e: [
     "package.json",
@@ -350,11 +360,11 @@ export const cacheInputs = {
     "tests/_helpers/**",
     "tests/_fixtures/**",
     "tests/snapshots/**",
-    "npm/cli*/**",
-    "npm/builder/vite/**",
-    "npm/framework/nuxt/**",
-    "npm/framework/nuxt-lint-config/**",
-    "npm/builder/vite-musea/**",
-    "npm/framework/musea-nuxt/**",
+    "cli/npm/vize*/**",
+    "builders/vite/**",
+    "builders/nuxt/**",
+    "linter/adapters/nuxt-lint-config/**",
+    "gallery/adapters/vite-plugin/**",
+    "gallery/adapters/nuxt/**",
   ],
 } satisfies Record<string, TaskInput>;

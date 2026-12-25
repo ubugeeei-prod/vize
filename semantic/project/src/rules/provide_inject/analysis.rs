@@ -4,7 +4,7 @@ use super::types::{ProvideInjectBranch, ProvideInjectMatch};
 use crate::diagnostics::{CrossFileDiagnostic, CrossFileDiagnosticKind, DiagnosticSeverity};
 use crate::registry::FileId;
 use vize_carton::{CompactString, FxHashMap, FxHashSet, cstr};
-use vize_croquis::provide::InjectPattern;
+use vize_semantic::provide::InjectPattern;
 
 mod diagnostics;
 use self::diagnostics::{

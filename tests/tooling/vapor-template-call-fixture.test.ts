@@ -3,10 +3,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 import {
   newVaporTemplateCallCases,
   VAPOR_TEMPLATE_CALL_CASE,
-} from "../../tools/support/compat/github/vapor-template-call-fixture.ts";
+} from "../../.x/support/compat/github/vapor-template-call-fixture.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const approved = [VAPOR_TEMPLATE_CALL_CASE];
@@ -26,7 +27,7 @@ function read(side: "base" | "head", filename: string): Buffer | null {
   const file = side === "base" ? source?.beforeFixture : admitted;
   if (!file) return null;
   try {
-    return fs.readFileSync(path.join(root, file));
+    return fs.readFileSync(recordedSource(file));
   } catch {
     return null;
   }

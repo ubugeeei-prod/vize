@@ -104,7 +104,7 @@ void test(
     try {
       await build({ ...f.config, build: { outDir, emptyOutDir: true } });
       const loaded = Object.keys(createRequire(import.meta.url).cache).filter(
-        (file) => file.endsWith(".node") && file.startsWith(path.join(repository, "npm/native/")),
+        (file) => file.endsWith(".node") && file.startsWith(path.join(repository, "ffi/node/")),
       );
       assert.equal(
         loaded.length,
@@ -126,11 +126,16 @@ void test(
         ),
         navigationProducerSha256: digest(
           await readFile(
-            path.join(repository, "npm/builder/vite-musea/gallery/utils/variantNavigation.ts"),
+            path.join(
+              repository,
+              "gallery/adapters/vite-plugin/gallery/utils/variantNavigation.ts",
+            ),
           ),
         ),
         sources: f.sources,
-        galleryInputs: await inventory(path.join(repository, "npm/builder/vite-musea/gallery")),
+        galleryInputs: await inventory(
+          path.join(repository, "gallery/adapters/vite-plugin/gallery"),
+        ),
         wholeBuiltSite: await inventory(outDir),
       });
       const url = await serve(outDir);

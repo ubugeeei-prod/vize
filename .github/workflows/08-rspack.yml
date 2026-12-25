@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/08-rspack/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/08-rspack/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Rspack SFC HMR
 
 on:
@@ -7,14 +7,14 @@ on:
   pull_request:
     paths:
       - ".github/workflows/08-rspack.yml"
-      - "tools/ci/workflows/08-rspack/scripts/**"
-      - "npm/builder/rspack/**"
-      - "npm/builder/shared/**"
-      - "npm/native/**"
-      - "crates/vize_atelier_sfc/**"
-      - "crates/vize_vitrine/src/napi/sfc/**"
-      - "crates/vize_croquis/src/sfc/**"
-      - tools/ci/workflows/08-rspack/jobs/**
+      - ".x/ci/workflows/08-rspack/scripts/**"
+      - "builders/rspack/**"
+      - "builders/shared/**"
+      - "ffi/node/**"
+      - "compiler/sfc/**"
+      - "ffi/ffi/src/napi/sfc/**"
+      - "semantic/semantic/src/sfc/**"
+      - .x/ci/workflows/08-rspack/jobs/**
 
 permissions: { contents: read }
 
@@ -27,7 +27,7 @@ jobs:
     runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 30
     env:
-      VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/08-rspack/scripts"
+      VIZE_CI_FILES: "${{ github.workspace }}/.x/ci/workflows/08-rspack/scripts"
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
@@ -45,9 +45,9 @@ jobs:
       - name: Build the source native image
         run: vp run --filter @vizejs/native build:ci
       - name: Check CSS module HMR identity without a browser
-        run: node --test npm/builder/rspack/src/shared/output.test.ts npm/builder/rspack/src/shared/hotReload.test.ts
+        run: node --test builders/rspack/src/shared/output.test.ts builders/rspack/src/shared/hotReload.test.ts
       - name: Install the isolated Rspack 2 runtime from the HMR docs
-        working-directory: npm/builder/rspack
+        working-directory: builders/rspack
         run: . "${{ env.VIZE_CI_FILES }}/install-the-isolated-rspack-2-runtime-from-the-hmr-docs.sh"
       - name: Run browser HMR
         # A live browser session needs the selected runtime environment and fresh execution.
@@ -69,8 +69,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/08-rspack/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/08-rspack/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd

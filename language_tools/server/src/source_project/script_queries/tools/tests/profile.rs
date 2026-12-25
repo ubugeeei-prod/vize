@@ -72,7 +72,7 @@ fn complete_tool_products_on_ordinary_setup_and_recovered_inputs() {
     // A distinct URI per input keeps every retained snapshot current.
     let mut uris = 0..;
     let mut uri = || {
-        Url::parse(&vize_l0::cstr!(
+        Url::parse(&vize_shared_lib::cstr!(
             "file:///editor/{}.vue",
             uris.next().unwrap()
         ))
@@ -84,14 +84,18 @@ fn complete_tool_products_on_ordinary_setup_and_recovered_inputs() {
     };
     for lang in ["js", "jsx", "ts", "tsx"] {
         for count in [1, 12] {
-            let mut source = vize_l0::cstr!(
+            let mut source = vize_shared_lib::cstr!(
                 "<script lang='{lang}'>export {{ v }} from './dependency'</script>\n<script setup lang='{lang}'>\n"
             );
             for i in 0..count {
                 writeln!(source, "import x{i} from './local{i}'; const v{i} = x{i};").unwrap();
             }
             source.push_str("</script><template><span>🌱</span></template>");
-            controlled(&vize_l0::cstr!("{lang}-{count}"), &source, &mut failures);
+            controlled(
+                &vize_shared_lib::cstr!("{lang}-{count}"),
+                &source,
+                &mut failures,
+            );
         }
     }
     for (name, source) in [
@@ -123,7 +127,7 @@ fn complete_tool_products_on_ordinary_setup_and_recovered_inputs() {
         });
     }
     assert_paired_time(
-        &vize_l0::cstr!("{} other original inputs", corpus.len()),
+        &vize_shared_lib::cstr!("{} other original inputs", corpus.len()),
         1,
         |joined| {
             for snapshot in &corpus {

@@ -5,11 +5,11 @@ import {
   execute,
   readPack,
   reference,
-} from "../../tools/support/compat/davinci/jsx-js-module-reference.ts";
+} from "../../.x/support/compat/next/jsx-js-module-reference.ts";
 
 const pack = readPack(
   new URL(
-    "../../davinci/vize_l4/tests/fixtures/jsx-original-expression-vue-3.5.35.json",
+    "../../next/emitter/tests/fixtures/jsx-original-expression-vue-3.5.35.json",
     import.meta.url,
   ),
 );

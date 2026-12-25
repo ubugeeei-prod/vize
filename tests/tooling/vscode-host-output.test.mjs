@@ -5,11 +5,11 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
-import { runExtensionHost } from "../../editors/vscode/test/run-extension-host.mjs";
+import { runExtensionHost } from "../../language_tools/editors/vscode/test/run-extension-host.mjs";
 import {
   retainHostOutput,
   retainHostOutputBeforeCleanup,
-} from "../../editors/vscode/test/host-output.ts";
+} from "../../language_tools/editors/vscode/test/host-output.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -195,8 +195,8 @@ await test("existing host routes retain configuration packets and native logs un
   const upload = action.runs.steps.find((step) => step.with?.name === "vscode-real-host-failure");
   assert.equal(upload.if, "${{ always() }}");
   for (const required of [
-    "editors/vscode/.vscode-test/host-smoke/output-channel/",
-    "editors/vscode/.vscode-test/host-smoke/fake-server/existing-config-events/",
+    "language_tools/editors/vscode/.vscode-test/host-smoke/output-channel/",
+    "language_tools/editors/vscode/.vscode-test/host-smoke/fake-server/existing-config-events/",
   ]) {
     assert.ok(upload.with.path.split("\n").includes(required));
   }

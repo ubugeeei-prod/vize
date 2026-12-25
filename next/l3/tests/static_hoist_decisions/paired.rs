@@ -1,13 +1,13 @@
 //! The paired path's small-owner and combined large-owner builders.
 
 use super::*;
-use vize_l0::config::{VueDialect, VueVersion};
-use vize_l1::{
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     markup::{SelectedTemplateComponent, SurfaceParseOptions},
 };
-use vize_l2::lang::js::{NativeTemplateL2Ir, NativeTemplateOwner};
-use vize_l3::decision::build_client_server_decisions;
+use vize_ir_l2::lang::js::{NativeTemplateL2Ir, NativeTemplateOwner};
+use vize_ir_l3::decision::build_client_server_decisions;
+use vize_shared_lib::config::{VueDialect, VueVersion};
 
 fn original<'a>(arena: &'a Allocator, source: &'a str) -> NativeTemplateL2Ir<'a> {
     let descriptor = Vue.observe_descriptor(
@@ -45,7 +45,7 @@ fn paired_client_static_columns_match_l2_and_separate_target_walks_at_both_sizes
     for count in [1, 21, 22] {
         let arena = Allocator::default();
         let body = "<span>text</span><!--keep-->".repeat(count);
-        let source = vize_l0::cstr!("<template><section>{body}</section></template>");
+        let source = vize_shared_lib::cstr!("<template><section>{body}</section></template>");
         let owner = original(&arena, &source);
         let pair = build_client_server_decisions(&owner).expect("complete original owner");
         let client = pair.dom().expect("original client analysis");
@@ -77,8 +77,8 @@ fn paired_client_static_columns_match_l2_and_separate_target_walks_at_both_sizes
         }
         let independent = build_decisions(artifact, TargetPolicy::Ssr).expect("server walk");
         assert_eq!(
-            vize_l0::cstr!("{:?}", server.facts()),
-            vize_l0::cstr!("{:?}", independent.ssr().expect("server facts")),
+            vize_shared_lib::cstr!("{:?}", server.facts()),
+            vize_shared_lib::cstr!("{:?}", independent.ssr().expect("server facts")),
         );
     }
 }
@@ -93,7 +93,7 @@ fn paired_original_namespace_slot_and_control_refusals_remain_exact() {
         "<section><span v-for='item in items'/></section>",
     ] {
         let arena = Allocator::default();
-        let source = vize_l0::cstr!("<template>{body}</template>");
+        let source = vize_shared_lib::cstr!("<template>{body}</template>");
         let owner = original(&arena, &source);
         let refusal = owner
             .view()

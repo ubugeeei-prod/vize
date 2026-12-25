@@ -12,8 +12,8 @@ use oxc_ast_visit::{
     walk::{walk_call_expression, walk_new_expression},
 };
 use oxc_span::{SourceType, Span};
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
 use vize_carton::FxHashSet;
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
 
 use super::{AssembledDiagnostic, AuthoredSource};
 
@@ -163,7 +163,7 @@ fn authored_call_lines(source: &str) -> Option<Vec<(usize, usize)>> {
             // Share the admission rule used by the retained expression and
             // transform parsers before entering OXC's recursive parser or AST
             // visitor. Stack overflow cannot be recovered after parsing starts.
-            if !vize_l0::expression_guard::expression_is_safe_to_parse(script) {
+            if !vize_shared_lib::expression_guard::expression_is_safe_to_parse(script) {
                 return None;
             }
             let allocator = oxc_allocator::Allocator::default();

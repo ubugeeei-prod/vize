@@ -3,7 +3,7 @@
 //! L1 cannot name `vize_davinci` (the stage-dependency table keeps it on
 //! L0 alone), so its [`KeyedArtifact`] view lives in this conversion crate,
 //! the one place that already joins L1 and the shared infrastructure. The
-//! L2 page keys itself (`impl KeyedArtifact for L2Page` in `vize_l2`).
+//! L2 page keys itself (`impl KeyedArtifact for L2Page` in `vize_ir_l2`).
 //!
 //! L1's page is its lossless render: every token slice in canonical order,
 //! `Missing` holes included as empty pieces. Each piece is fed
@@ -12,9 +12,9 @@
 //! no offsets, so the page is block-relative by construction and the block
 //! start never enters the hash.
 
-use vize_l0::key::{KeySink, KeyedArtifact, schema};
-use vize_l0::stage::Stage;
-use vize_l1::markup::SurfaceTree;
+use vize_ir_l1::markup::SurfaceTree;
+use vize_shared_lib::key::{KeySink, KeyedArtifact, schema};
+use vize_shared_lib::stage::Stage;
 
 /// An L1 surface tree viewed as its keyed page.
 ///
@@ -28,6 +28,6 @@ impl KeyedArtifact for SurfacePage<'_, '_> {
     const SCHEMA_VERSION: u32 = schema::L1_SURFACE;
 
     fn feed_key(&self, sink: &mut KeySink) {
-        vize_l1::markup::render(self.0, &mut |piece| sink.feed_str(piece));
+        vize_ir_l1::markup::render(self.0, &mut |piece| sink.feed_str(piece));
     }
 }

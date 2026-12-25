@@ -6,8 +6,8 @@ on {
   pull_request {
     paths = new Listing {
       ".github/workflows/05-vscode-workspace-server.yml"
-      "tools/ci/workflows/05-vscode-workspace-server/scripts/**"
-      "editors/vscode/**"
+      ".x/ci/workflows/05-vscode-workspace-server/scripts/**"
+      "language_tools/editors/vscode/**"
       "tests/tooling/vscode-workspace-server*.test.mjs"
     }
   }
@@ -56,20 +56,20 @@ jobs {
       }
       new Dynamic {
         name = "Run installed VSIX with the pinned workspace engine"
-        run = "xvfb-run -a vp node editors/vscode/test/run-workspace-server-host.mjs"
+        run = "xvfb-run -a vp node language_tools/editors/vscode/test/run-workspace-server-host.mjs"
       }
       new Dynamic {
         name = "Run installed VSIX in Restricted Mode"
-        run = "xvfb-run -a vp node editors/vscode/test/run-workspace-server-restricted-host.ts"
+        run = "xvfb-run -a vp node language_tools/editors/vscode/test/run-workspace-server-restricted-host.ts"
       }
       new Dynamic {
         uses = ci.uploadArtifact
         with {
           name = "workspace-server-vsix-${{ github.event.pull_request.head.sha || github.sha }}"
           path = """
-          editors/vscode/dist/vize.vsix
-          editors/vscode/dist/extension.cjs
-          editors/vscode/dist/workspace-server-package.json
+          language_tools/editors/vscode/dist/vize.vsix
+          language_tools/editors/vscode/dist/extension.cjs
+          language_tools/editors/vscode/dist/workspace-server-package.json
 
           """
           `if-no-files-found` = "error"
@@ -82,8 +82,8 @@ jobs {
         with {
           name = "workspace-server-Linux-${{ github.event.pull_request.head.sha || github.sha }}"
           path = """
-          editors/vscode/.vscode-test/workspace-server/
-          editors/vscode/.vscode-test/workspace-server-restricted/
+          language_tools/editors/vscode/.vscode-test/workspace-server/
+          language_tools/editors/vscode/.vscode-test/workspace-server-restricted/
 
           """
           `if-no-files-found` = "warn"
@@ -121,22 +121,22 @@ jobs {
         uses = ci.downloadArtifact
         with {
           name = "workspace-server-vsix-${{ github.event.pull_request.head.sha || github.sha }}"
-          path = "editors/vscode/dist"
+          path = "language_tools/editors/vscode/dist"
         }
       }
       new Dynamic {
         name = "Verify the producer hashes and run its installed VSIX"
-        run = "vp node editors/vscode/test/run-workspace-server-host.mjs"
+        run = "vp node language_tools/editors/vscode/test/run-workspace-server-host.mjs"
       }
-      ci.command("Run the installed VSIX in Restricted Mode", "vp node editors/vscode/test/run-workspace-server-restricted-host.ts")
+      ci.command("Run the installed VSIX in Restricted Mode", "vp node language_tools/editors/vscode/test/run-workspace-server-restricted-host.ts")
       new Dynamic {
         uses = ci.uploadArtifact
         `if` = "always()"
         with {
           name = "workspace-server-Windows-${{ github.event.pull_request.head.sha || github.sha }}"
           path = """
-          editors/vscode/.vscode-test/workspace-server/
-          editors/vscode/.vscode-test/workspace-server-restricted/
+          language_tools/editors/vscode/.vscode-test/workspace-server/
+          language_tools/editors/vscode/.vscode-test/workspace-server-restricted/
 
           """
           `if-no-files-found` = "warn"

@@ -5,8 +5,8 @@ import {
   V1_EXACT_CANDIDATE_RECEIPT_SCHEMA,
   type V1ExactCandidateReceipt,
   type V1ExactCandidateReceiptBundle,
-} from "../../../tools/support/compat/v1/exact-candidate.ts";
-import { buildV1SupportMatrix } from "../../../tools/support/compat/v1/support-matrix.ts";
+} from "../../../.x/support/compat/v1/exact-candidate.ts";
+import { buildV1SupportMatrix } from "../../../.x/support/compat/v1/support-matrix.ts";
 
 export const matrix = buildV1SupportMatrix();
 export const candidate = "1".repeat(40);

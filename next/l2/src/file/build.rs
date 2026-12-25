@@ -8,7 +8,7 @@ use super::{
 use crate::artifact::{Builder, L2TemplateError};
 use crate::resolution::{BindingId, ResolutionTable};
 use alloc::{boxed::Box, collections::BTreeMap, vec::Vec};
-use vize_l0::{Allocator, Span, String, id::NodeId, side_table::SideTable};
+use vize_shared_lib::{Allocator, Span, String, id::NodeId, side_table::SideTable};
 
 pub(crate) struct L2Script<'a> {
     pub units: Vec<ScriptUnit>,

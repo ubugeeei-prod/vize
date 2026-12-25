@@ -6,9 +6,9 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { parse, parseAllDocuments } from "yaml";
+import { javascriptPackageDirectories } from "../../.x/support/repository-layout.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const npmDir = path.join(root, "npm");
 function escapeRegExp(value: string): string {
   return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
@@ -55,7 +55,7 @@ function readRepoFile(filePath: string): string {
 
 test("native package catalog pins and generated loader version checks stay aligned", () => {
   const nativePackage = JSON.parse(
-    fs.readFileSync(path.join(root, "npm/native/package.json"), "utf-8"),
+    fs.readFileSync(path.join(root, "ffi/node/package.json"), "utf-8"),
   ) as {
     optionalDependencies?: Record<string, string>;
     version?: string;
@@ -95,7 +95,7 @@ test("native package catalog pins and generated loader version checks stay align
   assertNativeAgeExclusion(workspaceYaml);
 
   const nativeTargetsLoader = fs.readFileSync(
-    path.join(root, "npm/native/native-targets.js"),
+    path.join(root, "ffi/node/native-targets.js"),
     "utf-8",
   );
   assert.match(
@@ -109,7 +109,7 @@ test("native package catalog pins and generated loader version checks stay align
   assert.doesNotMatch(nativeTargetsLoader, /execSync\(/);
 
   const oxlintNativeLoader = fs.readFileSync(
-    path.join(root, "npm/linter/oxlint/src/native.ts"),
+    path.join(root, "linter/adapters/oxlint/src/native.ts"),
     "utf-8",
   );
   assert.match(oxlintNativeLoader, /spawnSync\("ldd", \["--version"\]/);
@@ -117,7 +117,7 @@ test("native package catalog pins and generated loader version checks stay align
 });
 
 test("pkl runtime stays optional for consumers of the vize package", () => {
-  const packageJson = JSON.parse(readRepoFile("npm/cli/package.json")) as {
+  const packageJson = JSON.parse(readRepoFile("cli/npm/vize/package.json")) as {
     dependencies?: Record<string, string>;
     devDependencies?: Record<string, string>;
     optionalDependencies?: Record<string, string>;
@@ -135,14 +135,14 @@ test("pkl runtime stays optional for consumers of the vize package", () => {
 });
 
 test("vize package leaves Vue type versions to the consuming project", () => {
-  const packageJson = JSON.parse(readRepoFile("npm/cli/package.json")) as {
+  const packageJson = JSON.parse(readRepoFile("cli/npm/vize/package.json")) as {
     dependencies?: Record<string, string>;
     devDependencies?: Record<string, string>;
     optionalDependencies?: Record<string, string>;
     peerDependencies?: Record<string, string>;
     peerDependenciesMeta?: Record<string, { optional?: boolean }>;
   };
-  const cliEntry = readRepoFile("npm/cli/src/cli.ts");
+  const cliEntry = readRepoFile("cli/npm/vize/src/cli.ts");
 
   assert.equal(packageJson.dependencies?.vue, undefined);
   assert.equal(packageJson.optionalDependencies?.vue, undefined);
@@ -198,7 +198,7 @@ test("musea Nuxt tests the same vue-router major that it declares as a peer", ()
   const catalogVersion = workspaceYaml.match(/^\s+vue-router: "([^"]+)"$/m)?.[1];
   assert.ok(catalogVersion, "vue-router catalog pin");
 
-  const packageJson = JSON.parse(readRepoFile("npm/framework/musea-nuxt/package.json")) as {
+  const packageJson = JSON.parse(readRepoFile("gallery/adapters/nuxt/package.json")) as {
     peerDependencies?: Record<string, string>;
   };
   const peerRange = packageJson.peerDependencies?.["vue-router"];
@@ -211,12 +211,8 @@ test("musea Nuxt tests the same vue-router major that it declares as a peer", ()
 test("published package manifests declare support metadata", () => {
   const failures: string[] = [];
 
-  for (const entry of fs.readdirSync(npmDir, { withFileTypes: true })) {
-    if (!entry.isDirectory()) continue;
-
-    const packageDir = path.join("npm", entry.name);
+  for (const packageDir of javascriptPackageDirectories(root)) {
     const packageJsonPath = path.join(root, packageDir, "package.json");
-    if (!fs.existsSync(packageJsonPath)) continue;
 
     const packageJson = JSON.parse(fs.readFileSync(packageJsonPath, "utf-8")) as {
       bugs?: { url?: string };
@@ -224,7 +220,8 @@ test("published package manifests declare support metadata", () => {
       name?: string;
       private?: boolean;
     };
-    if (packageJson.private === true) continue;
+    // The UI libraries are not published yet.
+    if (packageJson.private === true || packageDir.startsWith("ui/lib/")) continue;
 
     if (packageJson.bugs?.url !== "https://github.com/ubugeeei-prod/vize/issues") {
       failures.push(`${packageJson.name ?? packageDir}: missing canonical bugs.url`);
@@ -238,20 +235,20 @@ test("published package manifests declare support metadata", () => {
 });
 
 test("documented install commands point at supported release artifacts", () => {
-  const vizeNpmPackage = JSON.parse(readRepoFile("npm/cli/package.json")) as {
+  const vizeNpmPackage = JSON.parse(readRepoFile("cli/npm/vize/package.json")) as {
     bin?: Record<string, string>;
     publishConfig?: Record<string, string>;
   };
-  const vizeCrateToml = readRepoFile("crates/vize/Cargo.toml");
+  const vizeCrateToml = readRepoFile("cli/vize/Cargo.toml");
   const releaseWorkflow = readRepoFile(".github/workflows/release.yml");
-  const nixPackage = readRepoFile("tools/nix/package.nix");
+  const nixPackage = readRepoFile(".x/nix/package.nix");
   const publicDocs = [
     "README.md",
     "docs/content/getting-started.md",
     "docs/content/guide/cli.md",
     "docs/content/guide/static-analysis.md",
-    "npm/cli/README.md",
-    "crates/vize/README.md",
+    "cli/npm/vize/README.md",
+    "cli/vize/README.md",
   ];
   const unsupportedCargoInstallDocs = publicDocs.filter((filePath) =>
     readRepoFile(filePath).includes("cargo install vize"),
@@ -262,7 +259,7 @@ test("documented install commands point at supported release artifacts", () => {
   assert.match(releaseWorkflow, /cli-artifacts\/\*\.tar\.gz/);
   assert.match(nixPackage, /binaries = \{\n\s*"vize" = "vize";\n\s*\};/);
   assert.match(
-    readRepoFile("tools/nix/packages.nix"),
+    readRepoFile(".x/nix/packages.nix"),
     /apps =\s+lib\.genAttrs[\s\S]*?getExe' vize name/,
   );
 
@@ -295,7 +292,7 @@ test("editor extension manifests keep expected defaults and version alignment", 
   assert.ok(workspaceVersion);
 
   const vscodePackage = JSON.parse(
-    fs.readFileSync(path.join(root, "editors/vscode/package.json"), "utf-8"),
+    fs.readFileSync(path.join(root, "language_tools/editors/vscode/package.json"), "utf-8"),
   ) as {
     contributes?: {
       configuration?: {
@@ -329,15 +326,18 @@ test("editor extension manifests keep expected defaults and version alignment", 
     false,
   );
   assert.equal(
-    packageScripts("editors/vscode", vscodePackage.scripts)?.check,
+    packageScripts("language_tools/editors/vscode", vscodePackage.scripts)?.check,
     "tsc --noEmit && vp check src vite.config.ts",
   );
   assert.equal(
-    packageScripts("editors/vscode", vscodePackage.scripts)?.["check:fix"],
+    packageScripts("language_tools/editors/vscode", vscodePackage.scripts)?.["check:fix"],
     "vp check --fix src vite.config.ts && tsc --noEmit",
   );
 
-  const zedManifest = fs.readFileSync(path.join(root, "editors/zed/extension.toml"), "utf-8");
+  const zedManifest = fs.readFileSync(
+    path.join(root, "language_tools/editors/zed/extension.toml"),
+    "utf-8",
+  );
   const zedVersion = zedManifest.match(/^version = "(.+)"$/m)?.[1];
 
   assert.equal(zedVersion, workspaceVersion);
@@ -347,28 +347,25 @@ test("editor extension manifests keep expected defaults and version alignment", 
 
 test("workspace package builds do not nest pnpm run commands", () => {
   const museaPackage = JSON.parse(
-    fs.readFileSync(path.join(root, "npm/builder/vite-musea/package.json"), "utf-8"),
+    fs.readFileSync(path.join(root, "gallery/adapters/vite-plugin/package.json"), "utf-8"),
   ) as {
     scripts?: Record<string, string>;
   };
 
   assert.equal(
-    packageScripts("npm/builder/vite-musea", museaPackage.scripts)?.build,
+    packageScripts("gallery/adapters/vite-plugin", museaPackage.scripts)?.build,
     "vp pack && node scripts/assert-root-import-graph.ts && vp build --config gallery-vite.config.ts",
   );
-  assert.equal(
-    packageScripts("npm/builder/vite-musea", museaPackage.scripts)?.dev,
-    "vp pack --watch",
-  );
+  assert.equal(packageScripts("gallery/adapters/vite-plugin", museaPackage.scripts)?.dev, "vp pack --watch");
   assert.doesNotMatch(
-    packageScripts("npm/builder/vite-musea", museaPackage.scripts)?.build ?? "",
+    packageScripts("gallery/adapters/vite-plugin", museaPackage.scripts)?.build ?? "",
     /\bpnpm run\b/,
   );
 });
 
 test("vize package delegates rule type generation to the workspace task", () => {
   const vizePackage = JSON.parse(
-    fs.readFileSync(path.join(root, "npm/cli/package.json"), "utf-8"),
+    fs.readFileSync(path.join(root, "cli/npm/vize/package.json"), "utf-8"),
   ) as {
     engines?: Record<string, string>;
     scripts?: Record<string, string>;
@@ -376,18 +373,18 @@ test("vize package delegates rule type generation to the workspace task", () => 
 
   assert.equal(vizePackage.engines?.node, ">=22");
   assert.equal(
-    packageScripts("npm/cli", vizePackage.scripts)?.["generate:rule-types"],
+    packageScripts("cli/npm/vize", vizePackage.scripts)?.["generate:rule-types"],
     "vp run --workspace-root generate:rule-types",
   );
   assert.equal(
-    packageScripts("npm/cli", vizePackage.scripts)?.build,
+    packageScripts("cli/npm/vize", vizePackage.scripts)?.build,
     "vp run --workspace-root generate:rule-types && vp pack",
   );
 });
 
 test("wasm package publishes the wrapper entrypoint and raw wasm assets", () => {
   const wasmPackage = JSON.parse(
-    fs.readFileSync(path.join(root, "npm/wasm/package.json"), "utf-8"),
+    fs.readFileSync(path.join(root, "ffi/wasm/package.json"), "utf-8"),
   ) as {
     exports?: Record<string, string | Record<string, string>>;
     files?: string[];
@@ -424,14 +421,14 @@ test("wasm package publishes the wrapper entrypoint and raw wasm assets", () => 
 });
 test("workspace TypeScript package builds use vp pack", () => {
   const packages = [
-    ["npm/fresco", "vp pack", "vp pack --watch"],
-    ["npm/mcp-musea", "vp pack", "vp pack --watch"],
-    ["npm/framework/musea-nuxt", "vp pack", "vp pack --watch"],
-    ["npm/framework/nuxt", "vp pack", "vp pack --watch"],
-    ["npm/linter/oxlint", "vp pack", undefined],
-    ["npm/builder/rspack", "vp pack", "vp pack --watch"],
-    ["npm/builder/unplugin", "vp pack", "vp pack --watch"],
-    ["npm/builder/vite", "vp pack", "vp pack --watch"],
+    ["tui/fresco", "vp pack", "vp pack --watch"],
+    ["gallery/mcp", "vp pack", "vp pack --watch"],
+    ["gallery/adapters/nuxt", "vp pack", "vp pack --watch"],
+    ["builders/nuxt", "vp pack", "vp pack --watch"],
+    ["linter/adapters/oxlint", "vp pack", undefined],
+    ["builders/rspack", "vp pack", "vp pack --watch"],
+    ["builders/unplugin", "vp pack", "vp pack --watch"],
+    ["builders/vite", "vp pack", "vp pack --watch"],
   ] as const;
 
   for (const [packageDir, buildScript, devScript] of packages) {
@@ -448,15 +445,15 @@ test("workspace TypeScript package builds use vp pack", () => {
     }
   }
 
-  const oxlintPackage = JSON.parse(readRepoFile("npm/linter/oxlint/package.json")) as {
+  const oxlintPackage = JSON.parse(readRepoFile("linter/adapters/oxlint/package.json")) as {
     engines?: Record<string, string>;
     scripts?: Record<string, string>;
   };
   assert.equal(oxlintPackage.engines?.node, "^22 || >= 24");
   assert.equal(
-    packageScripts("npm/linter/oxlint", oxlintPackage.scripts)?.test,
+    packageScripts("linter/adapters/oxlint", oxlintPackage.scripts)?.test,
     "vp pack && vp test run src/file-state.test.ts src/batched-rules.test.ts src/script-safe-source.test.ts src/active-rule-collection.test.ts src/v-on-event-options.test.ts src/v-on-event-tuple-options.test.ts src/prop-name-options.test.ts src/component-name-options.test.ts src/option-extensions.test.ts src/block-limit-options.test.ts && node src/test.ts && node src/script-location.test.ts && node src/casing-options.test.ts && node src/router-globals.test.ts && node src/plugin-rules.test.ts && node src/template-style-fixes.test.mjs && node src/html-binding.test.mjs && node --test src/tsrx-transport.test.ts && node --test src/component-name-source.test.ts src/eslint-source.test.ts src/attribute-options.test.ts src/attribute-ignore-tags.test.ts src/cli/files-dotfiles.test.ts src/cli/oxlint.test.ts src/cli/report-format.test.ts src/cli/type-aware-vue.test.ts src/run-scope.test.ts && node src/eslint-acceptance.test.mjs && node src/v-on-event-autofix-host.test.ts && node src/v-on-event-tuple-eslint.test.ts && node src/attribute-eslint.test.ts && node src/prop-name-eslint.test.ts && node src/component-name-eslint.test.ts && node src/attribute-ignore-tags-eslint.test.ts && node src/attribute-ignore-tags-oxlint.test.ts && node --test src/tailwind-rules.test.ts",
   );
-  const rootTasks = readRepoFile("tools/config/vite-plus/tasks/build.ts");
+  const rootTasks = readRepoFile(".x/config/vite-plus/tasks/build.ts");
   assert.match(rootTasks, /vscodeExtensionPackageBin\("vite-plus", "vp"\)[\s\S]*pack/);
 });

@@ -35,8 +35,8 @@ fn actual_beta_complete_text_is_independent_of_the_opaque_ast_and_source_id() {
     assert_ne!(expected.len(), 105);
     let sha = Sha256::digest(BYTES)
         .iter()
-        .map(|byte| vize_l0::cstr!("{byte:02x}"))
-        .collect::<vize_l0::String>();
+        .map(|byte| vize_shared_lib::cstr!("{byte:02x}"))
+        .collect::<vize_shared_lib::String>();
     assert_eq!(sha.as_str(), f["binarySha256"].as_str().unwrap());
     assert_eq!(source_text(BYTES, name), Ok((expected, name, name)));
     // A runtime-owned opaque source ID is not a text identity or coordinate.

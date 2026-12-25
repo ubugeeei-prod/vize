@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/diagnostic.rs
+source: linter/linter/src/diagnostic.rs
 expression: result.as_str()
 ---
 [1mbold[22m text

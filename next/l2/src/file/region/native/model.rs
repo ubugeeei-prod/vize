@@ -11,8 +11,8 @@ use crate::file::{
 use crate::lang::js::{NativeModelInput, NativeTemplateIssueKind as Kind};
 use crate::resolution::{ResolutionErrorKind, Usage, resolve_model_facts};
 use core::ops::DerefMut;
-use vize_l0::id::NodeId;
-use vize_l1::markup::{AttributeHead, SelectedTemplateComponent};
+use vize_ir_l1::markup::{AttributeHead, SelectedTemplateComponent};
+use vize_shared_lib::id::NodeId;
 
 pub(super) struct ObservedModel {
     pub(super) index: usize,

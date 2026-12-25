@@ -1,7 +1,7 @@
 //! Explicit current outside successor; complete older positive packs stay frozen.
 use serde_json::Value;
 use sha2::{Digest, Sha256};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 pub(crate) fn expected(family: &str) -> Result<Value, String> {
     let expected_len = match family {

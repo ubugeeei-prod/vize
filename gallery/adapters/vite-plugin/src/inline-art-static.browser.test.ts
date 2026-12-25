@@ -8,7 +8,7 @@ import {
   frames,
   rememberDocuments,
   documentIdentity,
-} from "../../../../tools/support/release/public_acceptance/gallery.ts";
+} from "../../../../.x/support/release/public_acceptance/gallery.ts";
 import {
   buildNativeStaticGallery,
   hostNativeStaticGallery,

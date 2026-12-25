@@ -7,10 +7,10 @@ import {
   V1_FIVE_CASE_RECEIPT_BUNDLE_SCHEMA,
   type V1FiveCaseMode,
   type V1FiveCaseRuntimeIdentity,
-} from "../../../tools/support/compat/v1/five-case-receipts.ts";
-import { MUSEA_VUE3_INTEGRATIONS } from "../../../tools/support/compat/v1/product-profiles.ts";
+} from "../../../.x/support/compat/v1/five-case-receipts.ts";
+import { MUSEA_VUE3_INTEGRATIONS } from "../../../.x/support/compat/v1/product-profiles.ts";
 import { candidate, hash, matrix, runIdentity } from "./v1-exact-candidate-receipts.ts";
-import type { V1QualificationIdentity } from "../../../tools/support/compat/v1/qualification-admission.ts";
+import type { V1QualificationIdentity } from "../../../.x/support/compat/v1/qualification-admission.ts";
 
 export function completeFiveCaseBundle(
   identity: V1QualificationIdentity = {

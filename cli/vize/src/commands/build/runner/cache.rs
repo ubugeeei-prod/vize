@@ -8,7 +8,7 @@
 
 use std::sync::Mutex;
 
-use vize_l0::{FxHashMap, String};
+use vize_shared_lib::{FxHashMap, String};
 
 use crate::commands::build::config::ErrorPhase;
 
@@ -128,8 +128,8 @@ mod tests {
     //! compiler and comparing the read-back exactly.
     #![expect(clippy::unreachable, reason = "tests assert by panicking")]
 
-    use vize_atelier_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
-    use vize_l0::hash::hash_str;
+    use vize_compiler_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+    use vize_shared_lib::hash::hash_str;
 
     use super::{StatsCompileCache, StatsCompileCacheEntry, StatsCompileCacheKey};
 
@@ -236,7 +236,7 @@ const rows = ref(['a', 'b', 'c'])
         assert_eq!(success_facts(&read), stats_facts(CACHED_FILE));
         // The compile that filled it returned its arena before the entry was
         // stored, which is what the per-file assertion in `compile_stats` reads.
-        assert_eq!(vize_l0::pool::checked_out(), 0);
+        assert_eq!(vize_shared_lib::pool::checked_out(), 0);
     }
 
     /// Type-level half of the arena/cache contract: a cache entry that borrowed

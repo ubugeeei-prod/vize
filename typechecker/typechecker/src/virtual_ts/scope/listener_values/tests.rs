@@ -1,12 +1,12 @@
 use super::group_expressions;
-use vize_croquis::{Analyzer, AnalyzerOptions, Croquis, TemplateExpressionKind};
+use vize_semantic::{Analyzer, AnalyzerOptions, Croquis, TemplateExpressionKind};
 
 fn analyze(handler: &str) -> Croquis {
     let template = format!(
         "<div v-if=\"actions && handler\"><Child v-if=\"actions && handler && actions.size\" :actions=\"actions\" @pick=\"{handler}\" /></div><slot v-if=\"loading\" /><slot v-else />"
     );
     let allocator = vize_carton::Allocator::default();
-    let (root, _) = vize_armature::parse(&allocator, &template);
+    let (root, _) = vize_parser::parse(&allocator, &template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(
         "const actions = new Map(); const handler = (value: string) => value; const loading = false;",

@@ -1,7 +1,7 @@
 //! Checked construction seals the native tree during its producer's own walk.
 
 use alloc::vec::Vec;
-use vize_l0::{Allocator, Box, Span, id::NodeId};
+use vize_shared_lib::{Allocator, Box, Span, id::NodeId};
 
 use super::{L2Template, L2TemplateError, L2TemplateParts, OpFamily, RejectedL2Template, check};
 use crate::expr::ExprRef;
@@ -13,9 +13,9 @@ struct Frame<'a> {
     id: NodeId,
     owner: Owner<'a>,
     span: Span,
-    bindings: vize_l0::Vec<'a, BindingOp<'a>>,
+    bindings: vize_shared_lib::Vec<'a, BindingOp<'a>>,
     children_started: bool,
-    ops: vize_l0::Vec<'a, Op<'a>>,
+    ops: vize_shared_lib::Vec<'a, Op<'a>>,
 }
 
 enum Owner<'a> {
@@ -24,11 +24,11 @@ enum Owner<'a> {
     Element {
         tag: &'a str,
         namespace: Namespace,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
     },
     Component {
         name: &'a str,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
     },
     NativeIfElse {
         condition: &'a crate::expr::JsExpr<'a>,
@@ -37,7 +37,7 @@ enum Owner<'a> {
         else_span: Span,
     },
     Conditional {
-        branches: vize_l0::Vec<'a, crate::op::IfBranch<'a>>,
+        branches: vize_shared_lib::Vec<'a, crate::op::IfBranch<'a>>,
     },
     Branch {
         condition: Option<ExprRef<'a>>,
@@ -124,7 +124,7 @@ impl<'a> Builder<'a> {
             parts: L2TemplateParts::new(
                 source,
                 Region {
-                    ops: vize_l0::Vec::new_in(&allocator),
+                    ops: vize_shared_lib::Vec::new_in(&allocator),
                 },
             ),
             frames: Vec::new(),
@@ -189,7 +189,7 @@ impl<'a> Builder<'a> {
         &mut self,
         tag: &'a str,
         namespace: Namespace,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         children: impl FnOnce(&mut RegionBuilder<'_, 'a>, NodeId),
     ) -> Result<NodeId, L2TemplateError> {
@@ -210,7 +210,7 @@ impl<'a> Builder<'a> {
     pub fn component(
         &mut self,
         name: &'a str,
-        attributes: vize_l0::Vec<'a, Attribute<'a>>,
+        attributes: vize_shared_lib::Vec<'a, Attribute<'a>>,
         span: Span,
         children: impl FnOnce(&mut RegionBuilder<'_, 'a>, NodeId),
     ) -> Result<NodeId, L2TemplateError> {
@@ -296,9 +296,9 @@ impl<'a> Builder<'a> {
             id,
             owner,
             span,
-            bindings: vize_l0::Vec::new_in(&self.allocator),
+            bindings: vize_shared_lib::Vec::new_in(&self.allocator),
             children_started: false,
-            ops: vize_l0::Vec::new_in(&self.allocator),
+            ops: vize_shared_lib::Vec::new_in(&self.allocator),
         });
         children(&mut RegionBuilder { builder: self }, id);
         // A callback can catch a nested owner's unwind. Do not close that

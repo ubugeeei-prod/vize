@@ -12,10 +12,10 @@ mod placement {
 }
 
 use placement::fixture::{Build, JS, LIT, fixture};
-use vize_l0::Allocator;
-use vize_l3::op::{OpId, OpKind};
-use vize_l3::placement::{Placement, PlacementRecord, PlacementSet, annotate};
-use vize_l3::verify::verify;
+use vize_ir_l3::op::{OpId, OpKind};
+use vize_ir_l3::placement::{Placement, PlacementRecord, PlacementSet, annotate};
+use vize_ir_l3::verify::verify;
+use vize_shared_lib::Allocator;
 
 use Placement::{Cache, Group, Hoist};
 
@@ -167,7 +167,7 @@ fn handlers_under_a_for_scope_never_cache() {
     build.op(0, OpKind::For, 0, (0, 50), true);
     build.operand(
         0,
-        vize_l3::operand::OperandRole::ForSource,
+        vize_ir_l3::operand::OperandRole::ForSource,
         None,
         JS,
         "items",

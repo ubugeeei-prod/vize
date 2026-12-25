@@ -1,16 +1,16 @@
 <h1 align="center">
-  <img src="https://raw.githubusercontent.com/ubugeeei-prod/vize/main/assets/crates/vize_atelier_sfc.svg" alt="vize_atelier_sfc logo" width="120" height="120" /><br>
-  vize_atelier_sfc
+  <img src="https://raw.githubusercontent.com/ubugeeei-prod/vize/main/assets/crates/vize_atelier_sfc.svg" alt="vize_compiler_sfc logo" width="120" height="120" /><br>
+  vize_compiler_sfc
 </h1>
 
 Support and deprecation guarantees are defined in the
 [Rust crate support tiers](https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#rust-crate-support-tiers).
 
-`vize_atelier_sfc` parses and compiles Vue Single File Components.
+`vize_compiler_sfc` parses and compiles Vue Single File Components.
 
 Tools that only need descriptor parsing should depend on
-[`vize_croquis`](https://docs.rs/vize_croquis) and use its `sfc` module instead.
-The full compiler re-exports that parser API, so existing `vize_atelier_sfc`
+[`vize_semantic`](https://docs.rs/vize_semantic) and use its `sfc` module instead.
+The full compiler re-exports that parser API, so existing `vize_compiler_sfc`
 imports remain compatible.
 
 ## Highlights
@@ -38,10 +38,10 @@ imports remain compatible.
 
 ## Related Crates
 
-- `vize_croquis::sfc` provides the parser and descriptor types without compiler backends
-- `vize_atelier_dom` and `vize_atelier_vapor` compile template blocks
-- `vize_croquis` and `vize_canon` consume emitted binding metadata and virtual TS
-- `vize_vitrine` exposes this pipeline to Node.js and WASM consumers
+- `vize_semantic::sfc` provides the parser and descriptor types without compiler backends
+- `vize_compiler_vdom` and `vize_compiler_vapor` compile template blocks
+- `vize_semantic` and `vize_typechecker` consume emitted binding metadata and virtual TS
+- `vize_ffi` exposes this pipeline to Node.js and WASM consumers
 
 ## License
 

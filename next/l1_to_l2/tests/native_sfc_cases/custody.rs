@@ -1,9 +1,9 @@
 use super::support::options;
 use oxc_ast::ast::Expression;
-use vize_l0::Allocator;
-use vize_l1::embed::Lang;
-use vize_l1_to_l2::native_file::{NativeTemplateOutcome, lower_sfc_native};
-use vize_l2::file::L2IrIssueKind;
+use vize_ir_l1::embed::Lang;
+use vize_ir_l1_to_l2::native_file::{NativeTemplateOutcome, lower_sfc_native};
+use vize_ir_l2::file::L2IrIssueKind;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn native_ts_custody_keeps_unsupported_type_assertion_and_real_file_refusal() {

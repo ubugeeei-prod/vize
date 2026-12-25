@@ -1,21 +1,21 @@
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-    dump::{Dump, Mode, value::DumpValue},
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     markup::{SelectedTemplateComponent, SurfaceParseOptions},
 };
-use vize_l2::{
+use vize_ir_l2::{
     lang::js::NativeTemplateOwner,
     op::{BindingOp, OnHandlerRef, Op},
 };
-use vize_l2_to_l3::lower;
-use vize_l3::{
+use vize_ir_l2_to_l3::lower;
+use vize_ir_l3::{
     operand::{OperandRole, ValueKind},
     values_dump::Page,
     verify::verify,
+};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
+    dump::{Dump, Mode, value::DumpValue},
 };
 
 #[test]
@@ -81,7 +81,7 @@ fn original_file_handler_crosses_as_a_typed_id_without_js_source_or_diagnostic_a
     let page = Page::of(&s3.l3ir);
     let dump = page.print_to_string(Mode::Full);
     let native_row = page.operands.iter().find(|row| row.1 == Some(1)).unwrap();
-    let mut native_dump = vize_l0::String::default();
+    let mut native_dump = vize_shared_lib::String::default();
     native_row.print_value(&mut native_dump).unwrap();
     assert_eq!(
         native_dump.as_str(),
@@ -91,10 +91,10 @@ fn original_file_handler_crosses_as_a_typed_id_without_js_source_or_diagnostic_a
     assert!(Page::parse(&dump.replace("handler-ref=1", "handler-ref=2")).is_err());
     assert!(Page::parse(&dump.replace(" handler-ref=1", "")).is_err());
     // Typed source carrier does not broaden the sole DOM decision policy yet.
-    let analysis = vize_l2_to_l3::build_dom_file_decisions(file).unwrap();
+    let analysis = vize_ir_l2_to_l3::build_dom_file_decisions(file).unwrap();
     assert!(!analysis.dom().unwrap().unsupported().is_empty());
     assert_eq!(
-        core::mem::size_of::<vize_l3::operand::OperandValue<'_>>(),
+        core::mem::size_of::<vize_ir_l3::operand::OperandValue<'_>>(),
         48
     );
 }

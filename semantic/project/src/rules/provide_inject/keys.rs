@@ -1,7 +1,7 @@
 use crate::diagnostics::{CrossFileDiagnostic, CrossFileDiagnosticKind, DiagnosticSeverity};
 use crate::registry::FileId;
 use vize_carton::{CompactString, cstr};
-use vize_croquis::provide::ProvideKey;
+use vize_semantic::provide::ProvideKey;
 
 pub(super) fn provide_key_display(key: &ProvideKey) -> CompactString {
     match key {

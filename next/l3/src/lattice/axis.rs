@@ -155,7 +155,7 @@ pub fn demanded(origin: BindingOrigin, effects: EffectSet, escape: EscapeKind) -
 /// every premise demands, then apply the provide/inject cap.
 ///
 /// It reads nothing but the three axes, so the Creusot proofs in
-/// `davinci/vize_l3/src/lattice/creusot.rs` verify this exact source against
+/// `next/l3/src/lattice/creusot.rs` verify this exact source against
 /// the rule table.
 #[cfg_attr(creusot, ensures(result == demanded(origin, effects, escape)))]
 #[must_use]

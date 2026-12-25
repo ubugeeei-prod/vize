@@ -1,7 +1,7 @@
 //! Gate only element promotion and Vue-is consumption on validated authored custody.
 
 use super::{ElementNode, TransformContext, maybe_promote_element_to_component, vue_is};
-use vize_l0::Box;
+use vize_shared_lib::Box;
 
 pub(super) fn resolve_identity<'a>(
     ctx: &mut TransformContext<'a>,

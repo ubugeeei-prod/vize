@@ -11,9 +11,9 @@ use oxc_ast::ast::{
     VariableDeclarationKind,
 };
 use oxc_parser::ParserReturn;
-use vize_atelier_sfc::{SfcDescriptor, SfcScriptBlock};
-use vize_croquis::script_parser::collect_options_descriptor;
-use vize_l0::{CompactString, Span};
+use vize_compiler_sfc::{SfcDescriptor, SfcScriptBlock};
+use vize_semantic::script_parser::collect_options_descriptor;
+use vize_shared_lib::{CompactString, Span};
 
 const MAX_DECLARATIONS: usize = 4096;
 
@@ -84,7 +84,7 @@ impl TemplateComponentBindings {
                         }
                         for declarator in &declaration.declarations {
                             if let Some(bindings) =
-                                vize_croquis::drawer::retained_binding_declarations(&declarator.id)
+                                vize_semantic::drawer::retained_binding_declarations(&declarator.id)
                             {
                                 for binding in bindings {
                                     result.record(block, binding.name.as_str(), binding.span);
@@ -242,7 +242,7 @@ mod tests {
             assert_eq!(cases.len(), count);
             for case in cases {
                 let source = case["source"].as_str().unwrap();
-                let descriptor = vize_atelier_sfc::parse_sfc(source, Default::default()).unwrap();
+                let descriptor = vize_compiler_sfc::parse_sfc(source, Default::default()).unwrap();
                 let setup_arena = Allocator::default();
                 let script_arena = Allocator::default();
                 let setup = descriptor.script_setup.as_ref().map(|block| {
@@ -275,7 +275,7 @@ mod tests {
     fn byte_equal_foreign_program_does_not_prove_component_binding() {
         let source =
             "<script setup>const $listeners = {}</script><template>{{ $listeners }}</template>";
-        let descriptor = vize_atelier_sfc::parse_sfc(source, Default::default()).unwrap();
+        let descriptor = vize_compiler_sfc::parse_sfc(source, Default::default()).unwrap();
         let copied = descriptor
             .script_setup
             .as_ref()
@@ -296,7 +296,7 @@ mod tests {
             "<script setup src=\"./setup.ts\"/><template>{{ $listeners }}</template>",
             "<script lang=\"custom\">unknown</script><template>{{ $listeners }}</template>",
         ] {
-            let descriptor = vize_atelier_sfc::parse_sfc(source, Default::default()).unwrap();
+            let descriptor = vize_compiler_sfc::parse_sfc(source, Default::default()).unwrap();
             let bindings = TemplateComponentBindings::from_parsed_sfc(&descriptor, None, None);
             assert!(
                 !bindings.can_report_component_reference("$listeners"),
@@ -312,7 +312,7 @@ mod tests {
     #[test]
     fn parse_failure_does_not_authorize_a_template_warning() {
         let source = "<script setup>const $listeners = {}; const broken = </script><template>{{ $listeners }}</template>";
-        let descriptor = vize_atelier_sfc::parse_sfc(source, Default::default()).unwrap();
+        let descriptor = vize_compiler_sfc::parse_sfc(source, Default::default()).unwrap();
         let arena = Allocator::default();
         let block = descriptor.script_setup.as_ref().unwrap();
         let parsed = Parser::new(&arena, &block.content, SourceType::ts()).parse();
@@ -329,7 +329,7 @@ mod tests {
         assert_eq!(guards.len(), 4);
         for case in guards {
             let descriptor =
-                vize_atelier_sfc::parse_sfc(case["source"].as_str().unwrap(), Default::default())
+                vize_compiler_sfc::parse_sfc(case["source"].as_str().unwrap(), Default::default())
                     .unwrap();
             let arena = Allocator::default();
             let block = descriptor.script_setup.as_ref().unwrap();
@@ -355,7 +355,7 @@ mod tests {
         )).unwrap();
         for case in overlay["counterlaws"].as_array().unwrap() {
             let descriptor =
-                vize_atelier_sfc::parse_sfc(case["source"].as_str().unwrap(), Default::default())
+                vize_compiler_sfc::parse_sfc(case["source"].as_str().unwrap(), Default::default())
                     .unwrap();
             let arena = Allocator::default();
             let block = descriptor.script.as_ref().unwrap();
@@ -377,7 +377,7 @@ mod tests {
             "<script>const component = { setup() { return { $listeners: {} } } }; export { component as default };</script><template>{{ $listeners }}</template>",
             "<script>export { default } from './component.js';</script><template>{{ $listeners }}</template>",
         ] {
-            let descriptor = vize_atelier_sfc::parse_sfc(source, Default::default()).unwrap();
+            let descriptor = vize_compiler_sfc::parse_sfc(source, Default::default()).unwrap();
             let arena = Allocator::default();
             let block = descriptor.script.as_ref().unwrap();
             let parsed = Parser::new(&arena, &block.content, SourceType::ts()).parse();

@@ -4,11 +4,11 @@ import { test } from "node:test";
 import {
   createDivergenceIssue,
   publishDivergenceIssue,
-} from "../../tools/support/compat/github/canonical-corpus-divergence-issue.mjs";
+} from "../../.x/support/compat/github/canonical-corpus-divergence-issue.mjs";
 import {
   divergenceObservers,
   parseDomDivergences,
-} from "../../tools/support/compat/github/canonical-corpus-divergence-observers.ts";
+} from "../../.x/support/compat/github/canonical-corpus-divergence-observers.ts";
 
 const { dom } = divergenceObservers;
 

@@ -12,7 +12,7 @@
 //! needs sorted ones. The law below restates the window from its declarative
 //! meaning, as the bounded Kani harness it replaces did, but for cursor lists
 //! of every length, every `u32` endpoint and reversed records as well.
-//! See docs/davinci/decisions/2026-11-24-unsafe-model-checking.md.
+//! See docs/next/decisions/2026-11-24-unsafe-model-checking.md.
 
 mod window;
 

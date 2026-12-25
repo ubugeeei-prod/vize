@@ -9,11 +9,11 @@
 //! twice. The one exception is an end tag that closes nothing on the DOM and
 //! Vapor compile lanes, whose parse runs without those structural errors.
 
-use vize_l0::{Box, Span, String, Vec, cstr};
-use vize_l1::markup::{Interpolation, SurfaceChild, Token};
+use vize_ir_l1::markup::{Interpolation, SurfaceChild, Token};
+use vize_shared_lib::{Box, Span, String, Vec, cstr};
 
-use vize_l2::op::{CommentOp, InterpolationOp, Op, TextOp};
-use vize_l2::provenance::ProvenanceSink;
+use vize_ir_l2::op::{CommentOp, InterpolationOp, Op, TextOp};
+use vize_ir_l2::provenance::ProvenanceSink;
 
 use super::cx::Cx;
 use super::expr::{desc, interpolation_expr_at};
@@ -69,7 +69,7 @@ fn lower_unexpected<'a>(cx: &mut Cx<'a, impl ProvenanceSink>, token: &Token<'a>)
     if cx.literal_v_pre_tags() && token.text.starts_with("</") {
         cx.diagnostics.push(crate::exemptions::surface_syntax(
             span,
-            vize_l0::ErrorCode::InvalidEndTag.message(),
+            vize_shared_lib::ErrorCode::InvalidEndTag.message(),
         ));
     }
 }
@@ -153,7 +153,7 @@ fn lower_comment<'a>(
 pub(crate) fn keeps_directive_comment(text: &str) -> bool {
     let inner = text.strip_prefix("<!--").unwrap_or(text);
     let inner = inner.strip_suffix("-->").unwrap_or(inner);
-    vize_l0::directive::parse_vize_directive(inner, 1, 0).is_some()
+    vize_shared_lib::directive::parse_vize_directive(inner, 1, 0).is_some()
 }
 
 fn comment_content(text: &str) -> &str {

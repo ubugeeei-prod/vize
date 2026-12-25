@@ -66,7 +66,7 @@ fn configured_state(root: &Path, backend: &Path, timeout_ms: u64) -> ServerState
     .unwrap();
     std::fs::write(
         root.join("vite.config.mjs"),
-        vize_l0::cstr!(
+        vize_shared_lib::cstr!(
             "export default {{ vue: {} }};",
             json!({
                 "languageServer":{"typecheck":true,"lint":false},
@@ -85,7 +85,7 @@ fn configured_state(root: &Path, backend: &Path, timeout_ms: u64) -> ServerState
 #[test]
 fn deleting_vue_members_preserves_the_warm_backend_owner() {
     let state = ServerState::new();
-    let bridge = Arc::new(vize_canon::CorsaBridge::new());
+    let bridge = Arc::new(vize_typechecker::CorsaBridge::new());
     *state.corsa_bridge.write() = Some(Arc::clone(&bridge));
 
     state.forget_deleted_corsa_vue_files(&[PathBuf::from("/workspace/Retired.vue")]);

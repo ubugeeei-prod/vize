@@ -3,9 +3,11 @@
 use super::{BigIntFingerprint, SCRIPTS, WIDTHS, assert_preserved, format, newline, options};
 use crate::{operands, preservation::fingerprint, selected};
 use oxc_ast::ast::{BigintBase, Expression};
-use vize_glyph::native_doc::{LineEnding, NativeTemplateRefusal, native_template_document, print};
-use vize_l0::Allocator;
-use vize_l1::embed::syntax::EmbedHole;
+use vize_formatter::native_doc::{
+    LineEnding, NativeTemplateRefusal, native_template_document, print,
+};
+use vize_ir_l1::embed::syntax::EmbedHole;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn bigint_base_value_raw_option_and_authored_spelling_remain_independent_on_reparse() {
@@ -26,7 +28,7 @@ fn bigint_base_value_raw_option_and_authored_spelling_remain_independent_on_repa
     ] {
         for script in SCRIPTS {
             let arena = Allocator::default();
-            let source = vize_l0::cstr!("<template>{{{{{content}}}}}</template>{script}");
+            let source = vize_shared_lib::cstr!("<template>{{{{{content}}}}}</template>{script}");
             let owner = selected(&arena, &source);
             let original = operands(&owner);
             let syntax = original.first().unwrap().syntax();
@@ -43,7 +45,7 @@ fn bigint_base_value_raw_option_and_authored_spelling_remain_independent_on_repa
             for width in WIDTHS {
                 for ending in [LineEnding::Lf, LineEnding::CrLf] {
                     let output = format(&source, options(width, ending));
-                    let replay = vize_l0::cstr!("<template>{output}</template>{script}");
+                    let replay = vize_shared_lib::cstr!("<template>{output}</template>{script}");
                     let second = selected(&arena, &replay);
                     let second_operands = operands(&second);
                     let same = second_operands.first().unwrap().syntax();
@@ -78,8 +80,8 @@ fn bigint_base_value_raw_option_and_authored_spelling_remain_independent_on_repa
     ] {
         for script in SCRIPTS {
             let arena = Allocator::default();
-            let a_source = vize_l0::cstr!("<template>{{{{{left} }}}}</template>{script}");
-            let b_source = vize_l0::cstr!("<template>{{{{{right} }}}}</template>{script}");
+            let a_source = vize_shared_lib::cstr!("<template>{{{{{left} }}}}</template>{script}");
+            let b_source = vize_shared_lib::cstr!("<template>{{{{{right} }}}}</template>{script}");
             let a_owner = selected(&arena, &a_source);
             let b_owner = selected(&arena, &b_source);
             let a = operands(&a_owner);
@@ -93,8 +95,8 @@ fn bigint_base_value_raw_option_and_authored_spelling_remain_independent_on_repa
                 fingerprint(b, b.expression().unwrap())
             );
         }
-        assert_preserved(&vize_l0::cstr!("{left} "));
-        assert_preserved(&vize_l0::cstr!("{right} "));
+        assert_preserved(&vize_shared_lib::cstr!("{left} "));
+        assert_preserved(&vize_shared_lib::cstr!("{right} "));
     }
 }
 
@@ -103,8 +105,9 @@ fn bigint_document_borrows_original_literal_call_comment_map_and_content_storage
     let content = "/*#__PURE__*/f&#40;/*x*/0x2_A&#110;&#41;";
     for script in SCRIPTS {
         let arena = Allocator::default();
-        let source =
-            vize_l0::cstr!("<!--前--><template><p>{{{{ \t{content} \t}}}}</p></template>{script}");
+        let source = vize_shared_lib::cstr!(
+            "<!--前--><template><p>{{{{ \t{content} \t}}}}</p></template>{script}"
+        );
         let owner = selected(&arena, &source);
         let original = operands(&owner);
         let operand = original.first().unwrap();
@@ -157,7 +160,7 @@ fn bigint_document_borrows_original_literal_call_comment_map_and_content_storage
         assert!(view.span().start > 0);
         assert_eq!(
             content_span.slice(&source),
-            vize_l0::cstr!(" \t{content} \t")
+            vize_shared_lib::cstr!(" \t{content} \t")
         );
         let refs = original.iter().collect::<std::vec::Vec<_>>();
         let document = native_template_document(&owner, &refs, &arena).unwrap();
@@ -166,9 +169,9 @@ fn bigint_document_borrows_original_literal_call_comment_map_and_content_storage
                 let generated = newline(ending);
                 let body = "/*#__PURE__*/f &#40;/*x*/0x2_A&#110; &#41;";
                 let expected = if width < 80 {
-                    vize_l0::cstr!("<p>{{{{{generated}    {body}{generated}  }}}}</p>")
+                    vize_shared_lib::cstr!("<p>{{{{{generated}    {body}{generated}  }}}}</p>")
                 } else {
-                    vize_l0::cstr!("<p>{{{{ {body} }}}}</p>")
+                    vize_shared_lib::cstr!("<p>{{{{ {body} }}}}</p>")
                 };
                 let output = print(document.document(), &options(width, ending));
                 assert_eq!(output, expected, "{source} / {width} / {ending:?}");
@@ -225,7 +228,7 @@ fn bigint_document_borrows_original_literal_call_comment_map_and_content_storage
                 assert_eq!(operand.content_span(), content_span);
                 assert_eq!(operand.full_span(), full);
                 assert_eq!(content_span.slice(&source), operand.raw_content());
-                let replay = vize_l0::cstr!("<template>{output}</template>{script}");
+                let replay = vize_shared_lib::cstr!("<template>{output}</template>{script}");
                 assert_eq!(format(&replay, options(width, ending)), output);
             }
         }
@@ -236,11 +239,12 @@ fn bigint_document_borrows_original_literal_call_comment_map_and_content_storage
 #[test]
 fn genuine_bare_bigint_numeric_run_includes_the_suffix_at_the_4096_byte_guard() {
     let digits = "9".repeat(4095);
-    let literal = vize_l0::cstr!("{digits}n");
+    let literal = vize_shared_lib::cstr!("{digits}n");
     assert_eq!(literal.len(), 4096);
     for script in SCRIPTS {
         let arena = Allocator::default();
-        let source = vize_l0::cstr!("<template><p>{{{{{literal}}}}}</p></template>{script}");
+        let source =
+            vize_shared_lib::cstr!("<template><p>{{{{{literal}}}}}</p></template>{script}");
         let owner = selected(&arena, &source);
         let original = operands(&owner);
         let syntax = original.first().unwrap().syntax();
@@ -258,16 +262,17 @@ fn genuine_bare_bigint_numeric_run_includes_the_suffix_at_the_4096_byte_guard() 
                 let output = format(&source, options(width, ending));
                 assert_eq!(
                     output,
-                    vize_l0::cstr!("<p>{{{{{generated}    {literal}{generated}  }}}}</p>")
+                    vize_shared_lib::cstr!("<p>{{{{{generated}    {literal}{generated}  }}}}</p>")
                 );
-                let replay = vize_l0::cstr!("<template>{output}</template>{script}");
+                let replay = vize_shared_lib::cstr!("<template>{output}</template>{script}");
                 assert_eq!(format(&replay, options(width, ending)), output);
                 assert_eq!(core::ptr::from_ref(&**node), root);
             }
         }
-        let too_large = vize_l0::cstr!("{}n", "9".repeat(4096));
+        let too_large = vize_shared_lib::cstr!("{}n", "9".repeat(4096));
         assert_eq!(too_large.len(), 4097);
-        let source = vize_l0::cstr!("<template><p>{{{{{too_large}}}}}</p></template>{script}");
+        let source =
+            vize_shared_lib::cstr!("<template><p>{{{{{too_large}}}}}</p></template>{script}");
         let owner = selected(&arena, &source);
         let original = operands(&owner);
         let operand = original.first().unwrap();

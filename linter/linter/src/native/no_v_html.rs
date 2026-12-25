@@ -1,10 +1,10 @@
 //! Opaque full directives and static binding sinks from one genuine header.
 
-use vize_l0::{
+use vize_ir_l1::markup::ElementView;
+use vize_shared_lib::{
     SmallVec, Span,
     diag::{Advisory, Diagnostic, DiagnosticPart, MessageLookup, PartKind, Stage},
 };
-use vize_l1::markup::ElementView;
 
 use super::{NO_V_HTML_RULE, NativeLintFinding, NativeLintRefusal, header, header_rules};
 

@@ -1,7 +1,7 @@
 //! Dump trait laws on hand-written croquis folio texts.
 //!
-//! The mode-explicit contract under test (see `davinci/vize_l0/src/dump.rs`
-//! and `docs/davinci/plan/folio-format.md`):
+//! The mode-explicit contract under test (see `shared/shared_lib/src/dump.rs`
+//! and `docs/next/plan/folio-format.md`):
 //!
 //! - `Full`: `print(parse(t)) == t` for canonical text, `parse(print(v)) == v`
 //!   for (normalized) values; non-canonical input is normalized by the first
@@ -10,10 +10,10 @@
 
 #![expect(clippy::expect_used, reason = "tests assert by panicking")]
 
-use vize_croquis::dump::Page as CroquisPage;
-use vize_l0::assert_dump_snapshot;
-use vize_l0::dump::{Dump, Error as DumpError, Mode as DumpMode};
-use vize_l0::{String, cstr};
+use vize_semantic::dump::Page as CroquisPage;
+use vize_shared_lib::assert_dump_snapshot;
+use vize_shared_lib::dump::{Dump, Error as DumpError, Mode as DumpMode};
+use vize_shared_lib::{String, cstr};
 
 /// A canonical text exercising every section of the croquis folio.
 const CANONICAL: &str = "\

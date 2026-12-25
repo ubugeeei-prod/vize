@@ -1,8 +1,8 @@
 //! The actual drawer must preserve component ownership without capturing local slot/loop values.
 use crate::drawer::{Drawer, DrawerOptions};
 use crate::scope::ScopeData;
-use vize_armature::parse;
 use vize_carton::Allocator;
+use vize_parser::parse;
 
 fn captured_target(script: &str, template: &str) -> bool {
     let allocator = Allocator::new();

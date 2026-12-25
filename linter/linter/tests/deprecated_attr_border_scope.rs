@@ -2,7 +2,7 @@
 //! (and `<table>` keeps its conforming exception); Vue's `<component>` is never
 //! an HTML element.
 
-use vize_patina::{LintPreset, Linter};
+use vize_linter::{LintPreset, Linter};
 
 fn warnings(template: &str) -> usize {
     Linter::with_preset(LintPreset::Incremental)

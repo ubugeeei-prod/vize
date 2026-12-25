@@ -3,11 +3,11 @@ import { rustEnvironmentKeys } from "./task-shell.ts";
 import type { TaskConfig, TaskInput } from "./task-types.ts";
 
 const executorInputs = [
-  "tools/ci/commands/workspace-task.ts",
-  "tools/config/vite-plus/**",
-  "tools/support/ci/automation-commands.ts",
-  "tools/support/tasks/**",
-  "tools/support/command-invocation.ts",
+  ".x/ci/commands/workspace-task.ts",
+  ".x/config/vite-plus/**",
+  ".x/support/ci/automation-commands.ts",
+  ".x/support/tasks/**",
+  ".x/support/command-invocation.ts",
 ];
 
 export function task(

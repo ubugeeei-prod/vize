@@ -1,6 +1,6 @@
 //! Stable dynamic prop deduplication for generated patch flags.
 
-use vize_l0::{FxHashSet, String};
+use vize_shared_lib::{FxHashSet, String};
 
 const MAX_INITIAL_HASH_CAPACITY: usize = 128;
 
@@ -37,7 +37,7 @@ pub(super) fn dedupe_dynamic_props(props: &mut Vec<String>) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use vize_l0::ToCompactString;
+    use vize_shared_lib::ToCompactString;
 
     fn compact(names: &[&str]) -> Vec<String> {
         names.iter().map(|name| name.to_compact_string()).collect()
@@ -70,7 +70,7 @@ mod tests {
     #[test]
     fn hundred_distinct_props_keep_order_when_a_late_duplicate_is_removed() {
         let mut props: Vec<String> = (0..100)
-            .map(|index| vize_l0::cstr!("key-{index}"))
+            .map(|index| vize_shared_lib::cstr!("key-{index}"))
             .collect();
         let expected = props.clone();
         props.push(String::from("key-7"));
@@ -84,7 +84,7 @@ mod tests {
         assert_eq!(initial_hash_capacity(10_000), MAX_INITIAL_HASH_CAPACITY);
 
         let mut props: Vec<String> = (0..10_000)
-            .map(|index| vize_l0::cstr!("key-{}", index % 16))
+            .map(|index| vize_shared_lib::cstr!("key-{}", index % 16))
             .collect();
         let mut expected = props.clone();
         let mut seen = FxHashSet::default();

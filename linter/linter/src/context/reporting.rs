@@ -2,8 +2,8 @@
 
 use crate::diagnostic::{DiagnosticBatch, LintDiagnostic, Severity};
 use memchr::memchr_iter;
-use vize_atelier_sfc::SfcDescriptor;
-use vize_l0::{cstr, directive::DirectiveSeverity};
+use vize_compiler_sfc::SfcDescriptor;
+use vize_shared_lib::{cstr, directive::DirectiveSeverity};
 
 use super::eslint_directive::{InlineSuppressionState, SuppressionSource, UnusedDirective};
 use super::{LintContext, SfcDirectiveState};
@@ -20,7 +20,7 @@ impl<'a> LintContext<'a> {
     /// Attach an SFC descriptor to a template context and prepare its absolute
     /// source position. Full-document directives remain lazy until needed.
     pub fn set_sfc_template_descriptor(&mut self, descriptor: &'a SfcDescriptor<'a>) {
-        self.source_offset = vize_l0::SourceRoot::new(descriptor.source.as_ref())
+        self.source_offset = vize_shared_lib::SourceRoot::new(descriptor.source.as_ref())
             .ok()
             .and_then(|root| root.whole_block().offset_of(self.source))
             .unwrap_or_else(|| {
@@ -327,8 +327,8 @@ fn unused_diagnostic(directive: UnusedDirective) -> LintDiagnostic {
 mod tests {
     use super::{ScriptSuppression, SfcSuppression, line_number_at, line_offsets};
     use crate::{LintContext, LintDiagnostic};
-    use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
-    use vize_l0::Allocator;
+    use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+    use vize_shared_lib::Allocator;
 
     #[test]
     fn final_sfc_pass_uses_exact_node_identity_for_type_aware_diagnostics() {

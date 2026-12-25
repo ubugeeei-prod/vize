@@ -3,7 +3,7 @@ use crate::rules::script::{ScriptLintResult, ScriptLinter, ScriptRule, SfcScript
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::config::DefineMacrosOrderOptions;
+use vize_shared_lib::config::DefineMacrosOrderOptions;
 
 const EXPOSE: &str = "`defineExpose` should be the last statement in `<script setup>`.";
 

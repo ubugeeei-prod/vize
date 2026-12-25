@@ -1,10 +1,10 @@
 use super::*;
-use vize_l0::{
+use vize_shared_lib::{
     diag::{PartKind, WitnessChain, WitnessKey},
     pass::AnalysisId,
     stage::Stage,
 };
-use vize_l1_to_l2::native::NativeHoleKind;
+use vize_ir_l1_to_l2::native::NativeHoleKind;
 
 #[test]
 fn exact_primary_related_and_witness_cursors_borrow_the_original_rows() {

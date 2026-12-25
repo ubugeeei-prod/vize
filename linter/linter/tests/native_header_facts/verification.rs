@@ -1,15 +1,15 @@
 use super::support::{selected, span};
-use vize_l0::{
-    Allocator, Span,
-    analysis::{Analysis, AnalysisConsumer, AnalysisError, Demand, ids},
-    diag::{WitnessChain, WitnessKey, WitnessLink, verify::WitnessError},
-    pass::AnalysisId,
-};
-use vize_patina::native::{
+use vize_linter::native::{
     NativeSyntaxLint,
     header_facts::{
         NativeLintAttributes, NativeLintHeaders, NativeUnsupportedAria, UnsupportedAriaDemand,
     },
+};
+use vize_shared_lib::{
+    Allocator, Span,
+    analysis::{Analysis, AnalysisConsumer, AnalysisError, Demand, ids},
+    diag::{WitnessChain, WitnessKey, WitnessLink, verify::WitnessError},
+    pass::AnalysisId,
 };
 
 #[test]

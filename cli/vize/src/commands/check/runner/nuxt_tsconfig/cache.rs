@@ -7,7 +7,7 @@ use std::{
 };
 
 use sha2::{Digest, Sha256};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 mod lease;
 mod ownership;
@@ -140,7 +140,7 @@ pub(super) fn publish_config_atomically_with_hook(
     if path.exists() {
         return verify_published_config(path, content);
     }
-    let prefix = vize_l0::cstr!(".vize-nuxt-config-{}-", std::process::id());
+    let prefix = vize_shared_lib::cstr!(".vize-nuxt-config-{}-", std::process::id());
     let mut pending = tempfile::Builder::new()
         .prefix(&prefix)
         .suffix(".pending")

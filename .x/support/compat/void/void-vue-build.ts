@@ -16,7 +16,7 @@ import { startViteServer } from "./vite-server.ts";
 type Env = Record<string, string | undefined>;
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
-const fixtureDirectory = "tools/support/compat/void/fixtures/void-vue";
+const fixtureDirectory = ".x/support/compat/void/fixtures/void-vue";
 const fixture = path.join(root, fixtureDirectory);
 const artifacts = path.resolve(process.argv[2] ?? path.join(os.tmpdir(), "vize-void-vue"));
 const vizeBin = path.resolve(process.argv[3] ?? path.join(root, "target/ci/vize"));
@@ -207,7 +207,7 @@ const vitePlugin = path.join(fixture, "node_modules/@vizejs/vite-plugin/dist");
 const published = path.join(artifacts, "published-vite-plugin-dist");
 fs.cpSync(vitePlugin, published, { recursive: true });
 fs.rmSync(vitePlugin, { recursive: true });
-fs.cpSync(path.join(root, "npm/builder/vite/dist"), vitePlugin, { recursive: true });
+fs.cpSync(path.join(root, "builders/vite/dist"), vitePlugin, { recursive: true });
 let nativeEntry: ReturnType<typeof stageSourceNativeEntrypoint> | undefined;
 try {
   nativeEntry = stageSourceNativeEntrypoint(root, fixture, artifacts);

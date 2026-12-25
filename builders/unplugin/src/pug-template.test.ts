@@ -1,6 +1,6 @@
 // `<template lang="pug">` through real Rollup and webpack builds renders exactly
 // like the same component written with an HTML template
-// (npm/builder/shared/pug-twins.cjs).
+// (builders/shared/pug-twins.cjs).
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";

@@ -12,11 +12,15 @@ import {
   readCohort,
   readDispositions,
   validateHistoryReviews,
-} from "../../tools/commands/fixtures/compiler-fix-history.ts";
+} from "../../.x/commands/fixtures/compiler-fix-history.ts";
+import { roleFolderPath } from "../../.x/support/role-move-source.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const indexPath = path.join(root, "docs/davinci/plan/compiler-fix-history.tsv");
-const receiptPath = path.join(root, "docs/davinci/plan/compiler-fix-history-index.json");
+const indexPath = path.join(root, roleFolderPath("docs/davinci/plan/compiler-fix-history.tsv"));
+const receiptPath = path.join(
+  root,
+  roleFolderPath("docs/davinci/plan/compiler-fix-history-index.json"),
+);
 const digest = (bytes: string) => createHash("sha256").update(bytes).digest("hex");
 
 void test("bounded compiler history reviews stay tied to complete differential fixtures", () => {
@@ -98,15 +102,15 @@ void test("current-API compiler oracles and dispositions match the history index
   const receipt = JSON.parse(fs.readFileSync(receiptPath, "utf8"));
   assert.deepEqual(receipt.currentApiCohort, {
     path: COHORT,
-    sha256: digest(fs.readFileSync(path.join(root, COHORT), "utf8")),
+    sha256: digest(fs.readFileSync(path.join(root, roleFolderPath(COHORT)), "utf8")),
   });
   assert.deepEqual(receipt.jsxApiCohort, {
     path: JSX_COHORT,
-    sha256: digest(fs.readFileSync(path.join(root, JSX_COHORT), "utf8")),
+    sha256: digest(fs.readFileSync(path.join(root, roleFolderPath(JSX_COHORT)), "utf8")),
   });
   assert.deepEqual(receipt.dispositions, {
     path: DISPOSITIONS,
-    sha256: digest(fs.readFileSync(path.join(root, DISPOSITIONS), "utf8")),
+    sha256: digest(fs.readFileSync(path.join(root, roleFolderPath(DISPOSITIONS)), "utf8")),
   });
   assert.equal(
     receipt.currentApiPinnedFixSubjects,
@@ -114,12 +118,12 @@ void test("current-API compiler oracles and dispositions match the history index
   );
   assert.equal(receipt.noCompileBehaviorFixSubjects, dispositions.size);
   const runner = fs.readFileSync(
-    path.join(root, "crates/vize_atelier_sfc/tests/compile_history.rs"),
+    path.join(root, roleFolderPath("crates/vize_atelier_sfc/tests/compile_history.rs")),
     "utf8",
   );
   assert.equal(Number(/assert_eq!\(\s*cases\.len\(\),\s*(\d+),/.exec(runner)?.[1]), cohort.length);
   const jsxRunner = fs.readFileSync(
-    path.join(root, "crates/vize_atelier_jsx/tests/jsx_history.rs"),
+    path.join(root, roleFolderPath("crates/vize_atelier_jsx/tests/jsx_history.rs")),
     "utf8",
   );
   assert.equal(

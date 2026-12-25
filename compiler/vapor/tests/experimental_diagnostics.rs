@@ -1,5 +1,5 @@
-use vize_atelier_vapor::{VaporCompilerOptions, compile_vapor_with_diagnostics};
 use vize_carton::Allocator;
+use vize_compiler_vapor::{VaporCompilerOptions, compile_vapor_with_diagnostics};
 
 #[test]
 fn disabled_patterned_template_reports_transform_errors_without_code() {

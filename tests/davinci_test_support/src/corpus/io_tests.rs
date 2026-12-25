@@ -4,7 +4,7 @@ use std::fs;
 use std::io;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
-use vize_l0::{CompactString, cstr};
+use vize_shared_lib::{CompactString, cstr};
 
 use super::{collect_vue_files, corpus_entry_path, read_corpus_source};
 

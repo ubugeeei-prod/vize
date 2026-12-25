@@ -2,7 +2,7 @@ use core::fmt::{self, Write};
 
 use ruff_python_ast as ast;
 use ruff_python_parser::parse_expression;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 const PREC_TERNARY: u8 = 1;
 const PREC_OR: u8 = 2;

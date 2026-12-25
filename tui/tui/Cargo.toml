@@ -1,5 +1,5 @@
 [package]
-name = "vize_fresco"
+name = "vize_tui"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -9,7 +9,7 @@ description = "Fresco - Vue TUI framework (Terminal User Interface)"
 metadata.vize.stability = "incubating"
 
 [lib]
-name = "vize_fresco"
+name = "vize_tui"
 crate-type = ["cdylib", "rlib"]
 
 [features]
@@ -17,7 +17,7 @@ default = []
 napi = ["dep:napi", "dep:napi-derive", "dep:fast-float2"]
 
 [dependencies]
-vize_l0.workspace = true
+vize_shared_lib.workspace = true
 
 # Terminal control
 crossterm.workspace = true

@@ -2,7 +2,7 @@
 
 use crate::virtual_ts::scope::ScopeMappings;
 use vize_carton::profile;
-use vize_croquis::ScopeKind;
+use vize_semantic::ScopeKind;
 
 use super::closures::generate_scope_node;
 use super::context::ScopeGenContext;

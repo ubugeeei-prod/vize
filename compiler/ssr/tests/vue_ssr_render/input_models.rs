@@ -4,8 +4,8 @@
 use super::{json, render_cases};
 use serde::Deserialize;
 use serde_json::Value;
-use vize_atelier_ssr::{SsrCompilerOptions, compile_ssr_with_options};
-use vize_l0::Allocator;
+use vize_compiler_ssr::{SsrCompilerOptions, compile_ssr_with_options};
+use vize_shared_lib::Allocator;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -49,7 +49,7 @@ fn input_models_match_vue_in_all_attribute_emission_paths() {
             #[cfg(feature = "legacy-differential")]
             assert_eq!(
                 code,
-                vize_atelier_ssr::differential::with_legacy_lane(|| compile(&template)),
+                vize_compiler_ssr::differential::with_legacy_lane(|| compile(&template)),
                 "{}-{path}: native and legacy model lowering",
                 fixture.name
             );
@@ -87,9 +87,9 @@ fn input_models_match_vue_in_all_attribute_emission_paths() {
 
 #[test]
 fn select_options_use_the_first_authored_value() {
-    let descriptor = vize_atelier_sfc::parse_sfc(
+    let descriptor = vize_compiler_sfc::parse_sfc(
         include_str!("../fixtures/select-value-order.vue"),
-        vize_atelier_sfc::SfcParseOptions::default(),
+        vize_compiler_sfc::SfcParseOptions::default(),
     )
     .expect("select value-order SFC");
     let template = &descriptor.template.expect("select template").content;
@@ -97,7 +97,7 @@ fn select_options_use_the_first_authored_value() {
     #[cfg(feature = "legacy-differential")]
     assert_eq!(
         code,
-        vize_atelier_ssr::differential::with_legacy_lane(|| compile(template)),
+        vize_compiler_ssr::differential::with_legacy_lane(|| compile(template)),
         "select value order: native and legacy model lowering"
     );
     let mut cases = Vec::new();

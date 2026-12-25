@@ -3,7 +3,7 @@ use super::{
     Arc, ObservedLspConfig, Path, ProjectContextKey, ServerState, Url, paths::physical_path,
     registry,
 };
-use vize_canon::batch::TsconfigSourceKind;
+use vize_typechecker::batch::TsconfigSourceKind;
 
 impl ServerState {
     pub(super) fn document_reference_context(

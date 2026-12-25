@@ -1,6 +1,6 @@
 use super::Parser;
-use vize_l0::{Allocator, Span};
-use vize_relief::options::{ParseMode, ParserOptions};
+use vize_ast::options::{ParseMode, ParserOptions};
+use vize_shared_lib::{Allocator, Span};
 
 #[test]
 fn closing_tag_capture_preserves_ordinary_tree_and_diagnostics() {
@@ -24,7 +24,10 @@ fn closing_tag_capture_preserves_ordinary_tree_and_diagnostics() {
         ordinary_tags.is_none(),
         "ordinary parsing must not allocate this capture"
     );
-    assert_eq!(vize_l0::cstr!("{root:?}"), vize_l0::cstr!("{ordinary:?}"));
+    assert_eq!(
+        vize_shared_lib::cstr!("{root:?}"),
+        vize_shared_lib::cstr!("{ordinary:?}")
+    );
     assert_eq!(
         tags.len(),
         2,

@@ -10,7 +10,7 @@ use oxc_ast_visit::{
 use oxc_parser::Parser as OxcParser;
 use oxc_span::{GetSpan, SourceType};
 use oxc_syntax::operator::UnaryOperator;
-use vize_l0::{String, ToCompactString, profile};
+use vize_shared_lib::{String, ToCompactString, profile};
 
 pub(super) fn is_runtime_array_macro(runtime_args: Option<&str>) -> bool {
     let Some(runtime_args) = runtime_args.map(str::trim_start) else {

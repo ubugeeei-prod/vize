@@ -7,7 +7,7 @@
 //! support is opt-in (the `legacy` cargo feature in the downstream crates).
 //! This module only owns parsing and validation of the
 //! selector; resolving a dialect into parser/transform behavior happens once
-//! per file in the legacy-capable crates (`vize_armature::legacy`).
+//! per file in the legacy-capable crates (`vize_parser::legacy`).
 //!
 //! Parsing is strict on purpose: a version selector that silently fell back to
 //! "some" line would mis-lint or mis-compile every file in the project, so

@@ -193,7 +193,7 @@ mod tests {
     use super::*;
     use crate::virtual_ts::types::VirtualTsOptions;
     use std::cell::Cell;
-    use vize_croquis::{Analyzer, AnalyzerOptions, ScopeId};
+    use vize_semantic::{Analyzer, AnalyzerOptions, ScopeId};
 
     mod receiver_plan;
 

@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 #[derive(Default)]
 pub(in crate::linter::corsa_session) struct PathAliases {

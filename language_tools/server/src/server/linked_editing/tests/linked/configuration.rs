@@ -4,7 +4,7 @@ use super::{
 };
 use crate::server::{NativeLinkedNamesRoute, ServerState};
 use serde_json::json;
-use vize_l0::config::VueDialect;
+use vize_shared_lib::config::VueDialect;
 
 #[test]
 fn standard_native_opt_in_aba_rejects_old_wire_and_keeps_fresh_native_response() {

@@ -4,7 +4,7 @@
 //! recorded upstream output from the pinned plugin.
 
 use serde_json::Value;
-use vize_patina::Linter;
+use vize_linter::Linter;
 
 macro_rules! fixture {
     ($name:literal) => {

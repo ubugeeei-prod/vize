@@ -1,12 +1,12 @@
 use crate::resolution::{BindingId, Usage};
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 /// Statement facts recorded during the same whole original handler walk.
 /// They confer no Vue directive or runtime policy independently of that owner.
 ///
 /// Callers cannot manufacture original-body observations:
 /// ```compile_fail
-/// use vize_l2::resolution::HandlerSyntax;
+/// use vize_ir_l2::resolution::HandlerSyntax;
 /// let _ = HandlerSyntax { leading_declaration: true, first_return: None };
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

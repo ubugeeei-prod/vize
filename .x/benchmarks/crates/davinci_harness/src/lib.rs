@@ -2,7 +2,7 @@
 //!
 //! Wraps criterion with the memory metric families the Davinci budgets gate
 //! on - allocation pressure and peak RSS - and exports every bench run as
-//! schema-validated JSON under `tools/benchmarks/results/davinci/`.
+//! schema-validated JSON under `.x/benchmarks/results/next/`.
 //!
 //! The pieces:
 //!
@@ -97,7 +97,7 @@ pub fn percentile_ns(sorted_ns: &[f64], q: f64) -> u64 {
 /// Criterion owns the sampling strategy (via `iter_custom`); the harness
 /// records per-iteration wall times, reduces the measurement-phase samples to
 /// p50/p95, runs one instrumented pass for allocation metrics, reads the
-/// RSS delta, and writes `tools/benchmarks/results/davinci/<bench_id>.json`.
+/// RSS delta, and writes `.x/benchmarks/results/next/<bench_id>.json`.
 ///
 /// The routine should return the value it computes so the harness can
 /// `black_box` it; wall timings include the counting allocator's overhead,

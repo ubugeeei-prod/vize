@@ -4,7 +4,7 @@ use crate::ir::ByteRange;
 use crate::linter::Linter;
 use crate::markup::{MarkupBinding, MarkupContext, MarkupElement, MarkupRule};
 use crate::rule::{Rule, RuleMeta, RuleRegistry};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 struct OrderProbe(&'static RuleMeta);
 

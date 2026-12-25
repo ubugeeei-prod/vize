@@ -9,15 +9,15 @@
 mod groups;
 
 use groups::{Lengths, Longest, REGISTRY, Summary, Words, Words2};
-use vize_l0::String;
-use vize_l0::analysis::{
+use vize_shared_lib::String;
+use vize_shared_lib::analysis::{
     ALPHA_GROUPS, AlphaDesc, AlphaDocError, AlphaDocument, AlphaExport, Analysis, AnalysisManager,
     AnalysisTable, check_alpha_schema_doc, ids,
 };
-use vize_l0::dump::{Dump, Error as DumpError, Mode as DumpMode};
-use vize_l0::pass::AnalysisId;
+use vize_shared_lib::dump::{Dump, Error as DumpError, Mode as DumpMode};
+use vize_shared_lib::pass::AnalysisId;
 
-const SCHEMA_DOC: &str = include_str!("../../../../docs/davinci/plan/fact-alpha-schemas.md");
+const SCHEMA_DOC: &str = include_str!("../../../../docs/next/plan/fact-alpha-schemas.md");
 
 const ARTIFACTS: [&Words; 3] = [&["alpha", "be", "gamma", "δelta"], &["one"], &[]];
 
@@ -67,7 +67,7 @@ fn an_alpha_page_prints_its_group_and_schema_version() {
 
 #[test]
 fn expression_alpha_retains_its_schema_one_text_after_the_rust_type_rename() {
-    use vize_l0::analysis::{ExpressionAnalysis, ExpressionInfo};
+    use vize_shared_lib::analysis::{ExpressionAnalysis, ExpressionInfo};
 
     let table: AnalysisTable<ExpressionAnalysis> = [(
         7,

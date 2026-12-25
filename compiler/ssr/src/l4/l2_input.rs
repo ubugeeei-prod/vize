@@ -3,10 +3,10 @@
 //! emitter as the template path, with the transform's `prefix_identifiers`
 //! off because JSX render functions close over their setup scope.
 
-use vize_l0::side_table::SideTable;
-use vize_l0::{Allocator, Span};
-use vize_l2::op::Region;
-use vize_l4::targets::dom::artifact::TransformExpressions;
+use vize_compiler_emitter::targets::dom::artifact::TransformExpressions;
+use vize_ir_l2::op::Region;
+use vize_shared_lib::side_table::SideTable;
+use vize_shared_lib::{Allocator, Span};
 
 use super::emit::PlanFacts;
 use super::select::{L2Artifact, select_from_l2_plain};
@@ -103,7 +103,7 @@ fn emit_l2<'a>(
     root_origin: Option<Span>,
     context: crate::SsrSfcContext,
 ) -> Option<SsrCodegenResult> {
-    let selection = vize_l0::profile!(
+    let selection = vize_shared_lib::profile!(
         "atelier.ssr.caller_l2.select_and_emit",
         select_l2_lane_with_experimental_options(
             allocator,

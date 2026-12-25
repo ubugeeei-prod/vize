@@ -7,13 +7,13 @@ import { pathToFileURL } from "node:url";
 
 const pack = JSON.parse(
   fs.readFileSync(
-    new URL("../../davinci/vize_l4/tests/fixtures/native-ssr-vue-3.5.35.json", import.meta.url),
+    new URL("../../next/emitter/tests/fixtures/native-ssr-vue-3.5.35.json", import.meta.url),
     "utf8",
   ),
 );
 const hash = (text: string) => createHash("sha256").update(text).digest("hex");
 const fromUi = createRequire(
-  process.env.VIZE_TEST_VUE_PACKAGE ?? new URL("../../npm/ui/package.json", import.meta.url),
+  process.env.VIZE_TEST_VUE_PACKAGE ?? new URL("../../ui/ui/package.json", import.meta.url),
 );
 const fromVue = createRequire(fromUi.resolve("vue/package.json"));
 const fromSfc = createRequire(fromVue.resolve("@vue/compiler-sfc/package.json"));
@@ -241,7 +241,7 @@ test(
 const roles = JSON.parse(
   fs.readFileSync(
     new URL(
-      "../../davinci/vize_l4/tests/fixtures/native-ssr-component-roles-vue-3.5.35.json",
+      "../../next/emitter/tests/fixtures/native-ssr-component-roles-vue-3.5.35.json",
       import.meta.url,
     ),
     "utf8",

@@ -1,7 +1,7 @@
 //! NAPI binding for TSRX modules (#6858, #13140).
 //!
 //! `compileTsrx` runs the one TSRX compile entry,
-//! [`vize_l4::lang::tsrx::compile`], which `vize build` also uses: a `.tsrx`
+//! [`vize_compiler_emitter::lang::tsrx::compile`], which `vize build` also uses: a `.tsrx`
 //! source string in, the compiled module or every diagnostic out. A refused
 //! module has no code, so a bundler never receives partial output.
 //!
@@ -17,8 +17,8 @@
 
 #[cfg(feature = "napi")]
 use napi_derive::napi;
-use vize_l0::line_index::offset_to_line_col;
-use vize_l4::lang::tsrx::{Code, CompileOptions, Diagnostic, Target, compile};
+use vize_compiler_emitter::lang::tsrx::{Code, CompileOptions, Diagnostic, Target, compile};
+use vize_shared_lib::line_index::offset_to_line_col;
 
 /// Options for [`compile_tsrx`].
 #[cfg_attr(feature = "napi", napi(object))]

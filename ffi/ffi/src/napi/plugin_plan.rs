@@ -7,7 +7,7 @@
 
 use napi::{Error, Result, Status};
 use napi_derive::napi;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 /// Verify one projected `{ digest, plan }` (JSON) and keep it for later
 /// compiles. Returns the digest compile options name it by.
@@ -21,7 +21,7 @@ pub fn register_plugin_plan(projected: String) -> Result<String> {
 /// The directive table one napi compile applies.
 pub(crate) fn compile_directives(
     digest: Option<&str>,
-) -> Result<vize_l0::config::DirectiveContracts> {
+) -> Result<vize_shared_lib::config::DirectiveContracts> {
     crate::plugin_plans::compile_directives(digest).map_err(refused)
 }
 

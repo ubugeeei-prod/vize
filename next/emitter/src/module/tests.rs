@@ -1,4 +1,4 @@
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use super::{
     AssemblyError, ModuleParts, RenderFunctionName, RenderPlacement, ScriptPart, assemble,

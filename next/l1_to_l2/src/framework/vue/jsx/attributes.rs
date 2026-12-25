@@ -3,10 +3,10 @@
 
 use oxc_ast::ast::{JSXAttribute, JSXAttributeItem, JSXAttributeName, JSXAttributeValue};
 use oxc_span::GetSpan;
-use vize_l0::{Allocator, Box, Vec};
-use vize_l2::artifact::OpFamily;
-use vize_l2::expr::ExprRef;
-use vize_l2::op::{Attribute, BindOp, BindingOp, DynamicName, OnOp};
+use vize_ir_l2::artifact::OpFamily;
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::{Attribute, BindOp, BindingOp, DynamicName, OnOp};
+use vize_shared_lib::{Allocator, Box, Vec};
 
 use super::children::contains_jsx;
 use super::directives::directive;
@@ -235,7 +235,7 @@ fn split_option_suffixes<'a>(
     }
     let mut chars = event.chars();
     let first = chars.next()?;
-    let mut lowered = vize_l0::String::default();
+    let mut lowered = vize_shared_lib::String::default();
     lowered.push(first.to_ascii_lowercase());
     lowered.push_str(chars.as_str());
     Some((allocator.alloc_str(&lowered), modifiers))

@@ -1,7 +1,7 @@
 //! Inline interruption evidence; no diagnostic allocation during unwinding.
 
 use super::{L2IrIssueKind, TemplateIssue};
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 #[derive(Debug, Clone, Copy)]
 pub(crate) enum TemplateWalk {

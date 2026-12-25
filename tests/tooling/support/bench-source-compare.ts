@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 const { sourceJudgeFixture } = await import("./bench-source-harness-fixture.mjs");
 export const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-export const comparePath = path.join(repoRoot, "tools", "commands", "davinci", "bench-compare.rs");
+export const comparePath = path.join(repoRoot, ".x", "commands", "next", "bench-compare.rs");
 
 export function sourceCompare(f: ReturnType<typeof sourceJudgeFixture>, args: string[] = []) {
   return spawnSync(

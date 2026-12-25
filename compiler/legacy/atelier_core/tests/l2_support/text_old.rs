@@ -1,16 +1,16 @@
 //! The legacy half of the text projection ([`super::text`]): the
 //! transformed legacy tree re-grouped into units exactly as DOM codegen
 //! groups them — maximal runs of consecutive text/interpolation
-//! children (`crates/vize_atelier_core/src/codegen/children.rs`; a
+//! children (`compiler/legacy/atelier_core/src/codegen/children.rs`; a
 //! comment or any other node kind breaks the run), rawtext-content
 //! subtrees excluded per the lane-neutral rule.
 
 use vize_atelier_core::{ExpressionNode, TemplateChildNode};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::text::{TPart, TUnit};
 
-/// The rawtext-content exemption list — `vize_l1_to_l2::lower`'s
+/// The rawtext-content exemption list — `vize_ir_l1_to_l2::lower`'s
 /// (`RAWTEXT_TAGS`), applied to the authored tag on both sides.
 pub fn is_rawtext_tag(tag: &str) -> bool {
     matches!(

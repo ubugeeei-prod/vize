@@ -5,11 +5,7 @@ use crate::native_file::{
     NativeSelectedSfcIssueKind as LowerKind, lower_selected_setup_sfc_native,
     lower_selected_sfc_native,
 };
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::{
         Vue,
         vue::{DescriptorOptions, L1Ir},
@@ -17,7 +13,11 @@ use vize_l1::{
     css::StyleSyntax,
     markup::{SelectedTemplateComponent, SurfaceParseOptions},
 };
-use vize_l2::lang::js::{NativeScopedTemplateIssueKind as Kind, NativeTemplateOwner};
+use vize_ir_l2::lang::js::{NativeScopedTemplateIssueKind as Kind, NativeTemplateOwner};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
+};
 
 fn options() -> DescriptorOptions {
     DescriptorOptions {
@@ -109,7 +109,7 @@ fn whole_original_style_parser_and_completed_file_survive_movement() {
 #[test]
 fn public_join_checks_physical_buffer_and_block_not_descriptor_allocation_identity() {
     let arena = Allocator::default();
-    let source = vize_l0::String::from(
+    let source = vize_shared_lib::String::from(
         "<template><p/></template><style scoped>.a:empty{color:red}</style><!--whole-->",
     );
     let other = source.clone();

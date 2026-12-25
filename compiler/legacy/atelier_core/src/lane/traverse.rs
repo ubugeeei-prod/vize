@@ -4,7 +4,7 @@ mod removal;
 
 use crate::steps::v_slot::{get_slot_name, get_slot_prop_names, get_slot_props_string};
 use crate::{ElementNode, ElementType, ExpressionNode, PropNode, RuntimeHelper, TemplateChildNode};
-use vize_l0::{Vec, ensure_sufficient_stack, profile};
+use vize_shared_lib::{Vec, ensure_sufficient_stack, profile};
 
 use super::element::{transform_element, transform_interpolation};
 use super::structural::{
@@ -87,7 +87,7 @@ pub fn traverse_children<'a>(
 /// call depth here follows template nesting depth. The guard moves the descent
 /// onto a fresh stack before the thread stack runs out, because a stack overflow
 /// aborts the process instead of producing a diagnostic
-/// (`vize_l0::recursion`).
+/// (`vize_shared_lib::recursion`).
 /// `before` holds the siblings that precede `node` in its parent.
 pub fn traverse_node<'a>(
     ctx: &mut TransformContext<'a>,
@@ -233,7 +233,8 @@ fn traverse_node_guarded<'a>(
                 let source = match &for_node.source {
                     ExpressionNode::Simple(exp) => exp.content,
                     ExpressionNode::Compound(c) => {
-                        compound_source = vize_l0::String::new(c.loc.span.slice(ctx.source));
+                        compound_source =
+                            vize_shared_lib::String::new(c.loc.span.slice(ctx.source));
                         compound_source.as_str()
                     }
                 };
@@ -324,7 +325,8 @@ fn traverse_node_guarded<'a>(
                 let source = match &for_node.source {
                     ExpressionNode::Simple(exp) => exp.content,
                     ExpressionNode::Compound(c) => {
-                        compound_source = vize_l0::String::new(c.loc.span.slice(ctx.source));
+                        compound_source =
+                            vize_shared_lib::String::new(c.loc.span.slice(ctx.source));
                         compound_source.as_str()
                     }
                 };
@@ -381,7 +383,7 @@ fn traverse_node_guarded<'a>(
 mod tests {
     use super::*;
     use crate::{TransformOptions, parser::parse};
-    use vize_l0::Allocator;
+    use vize_shared_lib::Allocator;
 
     #[test]
     fn leaf_fast_path_preserves_helpers_and_scopes() {

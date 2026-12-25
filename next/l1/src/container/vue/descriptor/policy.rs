@@ -1,6 +1,6 @@
 //! Classify each original block at its existing emission event, without rescanning.
 
-use vize_l0::{Allocator, SourceRoot, Span, Vec};
+use vize_shared_lib::{Allocator, SourceRoot, Span, Vec};
 
 use super::super::scan::MatchedClose;
 use super::{

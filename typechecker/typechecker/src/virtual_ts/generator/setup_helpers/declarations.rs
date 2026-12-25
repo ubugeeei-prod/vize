@@ -9,8 +9,8 @@ use oxc_parser::ParserReturn;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
 use vize_carton::{CompactString, FxHashSet, String, append};
-use vize_croquis::Croquis;
-use vize_croquis::script_parser::{
+use vize_semantic::Croquis;
+use vize_semantic::script_parser::{
     ScriptParses, with_shared_parse, with_shared_program_for_analysis,
 };
 
@@ -385,7 +385,7 @@ mod template_ref_fallback_tests {
             "const target = useTemplateRef<unknown>(",
         ] {
             let plan = SetupHelperPlan::collect(
-                &vize_croquis::Croquis::default(),
+                &vize_semantic::Croquis::default(),
                 Some(source),
                 false,
                 Default::default(),
@@ -419,7 +419,7 @@ mod template_ref_fallback_tests {
     #[test]
     fn unrelated_document_helper_packets_remain_byte_identical() {
         let plan = SetupHelperPlan::collect(
-            &vize_croquis::Croquis::default(),
+            &vize_semantic::Croquis::default(),
             Some("const count = 1;"),
             false,
             Default::default(),

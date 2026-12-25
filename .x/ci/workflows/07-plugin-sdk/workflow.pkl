@@ -6,11 +6,11 @@ on {
   pull_request {
     branches = List("main", "davinci")
     paths = new Listing {
-      "crates/vize/tests/plugin_template_baseline/**"
-      "npm/plugin-sdk/**"
-      "npm/devtools/**"
-      "crates/vize_vitrine/**"
-      "crates/vize_croquis/**"
+      "cli/vize/tests/plugin_template_baseline/**"
+      "linter/plugin-sdk/**"
+      "inspector/devtools/**"
+      "ffi/ffi/**"
+      "semantic/semantic/**"
       "tests/tooling/davinci-plugin-*.test.ts"
       "tests/tooling/fixtures/davinci-plugin-sdk/**"
       ".github/workflows/07-plugin-sdk.yml"
@@ -19,11 +19,11 @@ on {
   push {
     branches = List("main", "davinci")
     paths = new Listing {
-      "crates/vize/tests/plugin_template_baseline/**"
-      "npm/plugin-sdk/**"
-      "npm/devtools/**"
-      "crates/vize_vitrine/**"
-      "crates/vize_croquis/**"
+      "cli/vize/tests/plugin_template_baseline/**"
+      "linter/plugin-sdk/**"
+      "inspector/devtools/**"
+      "ffi/ffi/**"
+      "semantic/semantic/**"
       "tests/tooling/davinci-plugin-*.test.ts"
       "tests/tooling/fixtures/davinci-plugin-sdk/**"
       ".github/workflows/07-plugin-sdk.yml"
@@ -64,10 +64,10 @@ jobs {
       new Dynamic { run = "vp install --frozen-lockfile --prefer-offline" }
       new Dynamic {
         name = "Build the actual native JS host"
-        `working-directory` = "npm/native"
+        `working-directory` = "ffi/node"
         run = "vp run build:ci"
       }
-      ci.command("Prepare the pinned isolation runtime", "vp exec node tools/support/compat/davinci/plugin-sandbox-image.ts")
+      ci.command("Prepare the pinned isolation runtime", "vp exec node .x/support/compat/next/plugin-sandbox-image.ts")
       ci.command("Run the author package and native plugin contracts", "vp exec node --test tests/tooling/davinci-plugin-*.test.ts")
       new Dynamic {
         name = "Qualify original plugin records and Doctor component facts"

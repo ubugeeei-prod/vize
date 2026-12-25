@@ -40,14 +40,17 @@ impl Linter {
             musea_design_tokens: None,
             script_rule_overrides: FxHashMap::default(),
             type_aware_enabled: false,
-            strict_boolean_options: vize_l0::config::StrictBooleanExpressionsOptions::default(),
-            type_aware_options: vize_l0::config::TypeAwareRuleOptions::default(),
+            strict_boolean_options:
+                vize_shared_lib::config::StrictBooleanExpressionsOptions::default(),
+            type_aware_options: vize_shared_lib::config::TypeAwareRuleOptions::default(),
             #[cfg(not(target_arch = "wasm32"))]
             native_corsa: CorsaSessionPool::default(),
             #[cfg(not(target_arch = "wasm32"))]
             type_aware_project_configs: Mutex::new(FxHashMap::default()),
             #[cfg(not(target_arch = "wasm32"))]
-            type_aware_project_ownership: Mutex::new(vize_canon::TsconfigOwnershipCache::default()),
+            type_aware_project_ownership: Mutex::new(
+                vize_typechecker::TsconfigOwnershipCache::default(),
+            ),
             #[cfg(not(target_arch = "wasm32"))]
             reported_type_aware_project_configs: Mutex::new(FxHashSet::default()),
             #[cfg(not(target_arch = "wasm32"))]
@@ -84,14 +87,17 @@ impl Linter {
             musea_design_tokens: None,
             script_rule_overrides: FxHashMap::default(),
             type_aware_enabled: false,
-            strict_boolean_options: vize_l0::config::StrictBooleanExpressionsOptions::default(),
-            type_aware_options: vize_l0::config::TypeAwareRuleOptions::default(),
+            strict_boolean_options:
+                vize_shared_lib::config::StrictBooleanExpressionsOptions::default(),
+            type_aware_options: vize_shared_lib::config::TypeAwareRuleOptions::default(),
             #[cfg(not(target_arch = "wasm32"))]
             native_corsa: CorsaSessionPool::default(),
             #[cfg(not(target_arch = "wasm32"))]
             type_aware_project_configs: Mutex::new(FxHashMap::default()),
             #[cfg(not(target_arch = "wasm32"))]
-            type_aware_project_ownership: Mutex::new(vize_canon::TsconfigOwnershipCache::default()),
+            type_aware_project_ownership: Mutex::new(
+                vize_typechecker::TsconfigOwnershipCache::default(),
+            ),
             #[cfg(not(target_arch = "wasm32"))]
             reported_type_aware_project_configs: Mutex::new(FxHashSet::default()),
             #[cfg(not(target_arch = "wasm32"))]
@@ -135,14 +141,17 @@ impl Linter {
             musea_design_tokens: None,
             script_rule_overrides: FxHashMap::default(),
             type_aware_enabled: false,
-            strict_boolean_options: vize_l0::config::StrictBooleanExpressionsOptions::default(),
-            type_aware_options: vize_l0::config::TypeAwareRuleOptions::default(),
+            strict_boolean_options:
+                vize_shared_lib::config::StrictBooleanExpressionsOptions::default(),
+            type_aware_options: vize_shared_lib::config::TypeAwareRuleOptions::default(),
             #[cfg(not(target_arch = "wasm32"))]
             native_corsa: CorsaSessionPool::default(),
             #[cfg(not(target_arch = "wasm32"))]
             type_aware_project_configs: Mutex::new(FxHashMap::default()),
             #[cfg(not(target_arch = "wasm32"))]
-            type_aware_project_ownership: Mutex::new(vize_canon::TsconfigOwnershipCache::default()),
+            type_aware_project_ownership: Mutex::new(
+                vize_typechecker::TsconfigOwnershipCache::default(),
+            ),
             #[cfg(not(target_arch = "wasm32"))]
             reported_type_aware_project_configs: Mutex::new(FxHashSet::default()),
             #[cfg(not(target_arch = "wasm32"))]
@@ -195,14 +204,17 @@ impl Linter {
             musea_design_tokens: None,
             script_rule_overrides: FxHashMap::default(),
             type_aware_enabled: false,
-            strict_boolean_options: vize_l0::config::StrictBooleanExpressionsOptions::default(),
-            type_aware_options: vize_l0::config::TypeAwareRuleOptions::default(),
+            strict_boolean_options:
+                vize_shared_lib::config::StrictBooleanExpressionsOptions::default(),
+            type_aware_options: vize_shared_lib::config::TypeAwareRuleOptions::default(),
             #[cfg(not(target_arch = "wasm32"))]
             native_corsa: CorsaSessionPool::default(),
             #[cfg(not(target_arch = "wasm32"))]
             type_aware_project_configs: Mutex::new(FxHashMap::default()),
             #[cfg(not(target_arch = "wasm32"))]
-            type_aware_project_ownership: Mutex::new(vize_canon::TsconfigOwnershipCache::default()),
+            type_aware_project_ownership: Mutex::new(
+                vize_typechecker::TsconfigOwnershipCache::default(),
+            ),
             #[cfg(not(target_arch = "wasm32"))]
             reported_type_aware_project_configs: Mutex::new(FxHashSet::default()),
             #[cfg(not(target_arch = "wasm32"))]

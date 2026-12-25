@@ -1,7 +1,7 @@
 use std::{fs, path::Path};
 
 pub(in crate::commands::check::runner) fn is_suppressed_false_positive(
-    diagnostic: &vize_canon::BatchDiagnostic,
+    diagnostic: &vize_typechecker::BatchDiagnostic,
 ) -> bool {
     is_nitro_import_meta_conflict(diagnostic)
         || is_vue_wildcard_component_duplicate(diagnostic)
@@ -10,7 +10,7 @@ pub(in crate::commands::check::runner) fn is_suppressed_false_positive(
         || is_corsa_recursive_discriminant_array_false_positive(diagnostic)
 }
 
-fn is_nitro_import_meta_conflict(diagnostic: &vize_canon::BatchDiagnostic) -> bool {
+fn is_nitro_import_meta_conflict(diagnostic: &vize_typechecker::BatchDiagnostic) -> bool {
     diagnostic.code == Some(2320)
         && diagnostic
             .message
@@ -19,7 +19,7 @@ fn is_nitro_import_meta_conflict(diagnostic: &vize_canon::BatchDiagnostic) -> bo
         && diagnostic.message.contains("NitroImportMeta")
 }
 
-fn is_vue_wildcard_component_duplicate(diagnostic: &vize_canon::BatchDiagnostic) -> bool {
+fn is_vue_wildcard_component_duplicate(diagnostic: &vize_typechecker::BatchDiagnostic) -> bool {
     diagnostic.code == Some(2300)
         && diagnostic
             .message
@@ -30,7 +30,9 @@ fn is_vue_wildcard_component_duplicate(diagnostic: &vize_canon::BatchDiagnostic)
         )
 }
 
-fn is_nuxt_bridge_injected_property_duplicate(diagnostic: &vize_canon::BatchDiagnostic) -> bool {
+fn is_nuxt_bridge_injected_property_duplicate(
+    diagnostic: &vize_typechecker::BatchDiagnostic,
+) -> bool {
     diagnostic.code == Some(2717)
         && diagnostic
             .message
@@ -62,9 +64,9 @@ fn declaration_source_contains(path: &Path, needles: &[&str]) -> bool {
     needles.iter().any(|needle| source.contains(needle))
 }
 
-fn is_native_truthiness_false_positive(diagnostic: &vize_canon::BatchDiagnostic) -> bool {
+fn is_native_truthiness_false_positive(diagnostic: &vize_typechecker::BatchDiagnostic) -> bool {
     diagnostic.code == Some(2801)
-        && diagnostic.block_type == Some(vize_canon::SfcBlockType::Template)
+        && diagnostic.block_type == Some(vize_typechecker::SfcBlockType::Template)
         && diagnostic
             .file
             .extension()
@@ -77,7 +79,7 @@ fn is_native_truthiness_false_positive(diagnostic: &vize_canon::BatchDiagnostic)
 }
 
 fn is_corsa_recursive_discriminant_array_false_positive(
-    diagnostic: &vize_canon::BatchDiagnostic,
+    diagnostic: &vize_typechecker::BatchDiagnostic,
 ) -> bool {
     if diagnostic.code != Some(2345)
         || diagnostic.block_type.is_some()
@@ -145,9 +147,9 @@ fn source_declares_recursive_array_target(
         return false;
     };
 
-    let alias = vize_l0::cstr!("type {array_element} =");
-    let array_property = vize_l0::cstr!("{recursive_property}: {array_element}[]");
-    let generic_property = vize_l0::cstr!("{recursive_property}: Array<{array_element}>");
+    let alias = vize_shared_lib::cstr!("type {array_element} =");
+    let array_property = vize_shared_lib::cstr!("{recursive_property}: {array_element}[]");
+    let generic_property = vize_shared_lib::cstr!("{recursive_property}: Array<{array_element}>");
     source.contains(alias.as_str())
         && (source.contains(array_property.as_str()) || source.contains(generic_property.as_str()))
 }
@@ -156,7 +158,7 @@ fn source_declares_recursive_array_target(
 mod tests {
     use std::path::PathBuf;
 
-    use vize_canon::{BatchDiagnostic, SfcBlockType};
+    use vize_typechecker::{BatchDiagnostic, SfcBlockType};
 
     use super::is_suppressed_false_positive;
 

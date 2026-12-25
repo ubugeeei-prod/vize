@@ -6,17 +6,17 @@
 // It does not change runtime wiring and is safe to merge before any rollout.
 //
 // The committed inventory is sharded so parallel PRs stop conflicting on it:
-// docs/davinci/plan/consumer-migration-surfaces.md (method, legend, scopes,
+// docs/next/plan/consumer-migration-surfaces.md (method, legend, scopes,
 // shard layout — configuration only) plus one TSV per (consumer, crate) under
-// docs/davinci/plan/consumer-migration-surfaces/. Only the index is committed:
+// docs/next/plan/consumer-migration-surfaces/. Only the index is committed:
 // the shards record file paths and line numbers, so they are written to
 // artifacts/davinci-ledgers/consumer-migration-surfaces/ on every run and
 // uploaded by CI. Cross-file totals are never committed; --summary prints them.
 //
 // Usage:
-//   node tools/support/compat/davinci/consumer-migration-surfaces.ts --write
-//   node tools/support/compat/davinci/consumer-migration-surfaces.ts --check
-//   node tools/support/compat/davinci/consumer-migration-surfaces.ts --summary
+//   node .x/support/compat/next/consumer-migration-surfaces.ts --write
+//   node .x/support/compat/next/consumer-migration-surfaces.ts --check
+//   node .x/support/compat/next/consumer-migration-surfaces.ts --summary
 
 import { checkArtifactSet, writeArtifactSet } from "./lib/artifact-set.ts";
 import {
@@ -30,14 +30,14 @@ import {
   renderConsumerMigrationSummary,
 } from "./lib/consumer-migration-summary.ts";
 
-const ARTIFACT_REL = "docs/davinci/plan/consumer-migration-surfaces.md";
-const REGEN_COMMAND = "node tools/support/compat/davinci/consumer-migration-surfaces.ts --write";
+const ARTIFACT_REL = "docs/next/plan/consumer-migration-surfaces.md";
+const REGEN_COMMAND = "node .x/support/compat/next/consumer-migration-surfaces.ts --write";
 
 function main() {
   const mode = process.argv[2];
   if (mode !== "--write" && mode !== "--check" && mode !== "--summary") {
     console.error(
-      "usage: node tools/support/compat/davinci/consumer-migration-surfaces.ts --write | --check | --summary",
+      "usage: node .x/support/compat/next/consumer-migration-surfaces.ts --write | --check | --summary",
     );
     process.exit(2);
   }

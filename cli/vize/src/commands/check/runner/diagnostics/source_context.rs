@@ -1,6 +1,6 @@
 use std::{collections::BTreeMap, fs, path::PathBuf};
 
-use vize_l0::{String as CompactString, cstr};
+use vize_shared_lib::{String as CompactString, cstr};
 
 #[derive(Default)]
 pub(super) struct SourceContextCache {
@@ -10,7 +10,7 @@ pub(super) struct SourceContextCache {
 impl SourceContextCache {
     pub(super) fn render(
         &mut self,
-        diagnostic: &vize_canon::BatchDiagnostic,
+        diagnostic: &vize_typechecker::BatchDiagnostic,
     ) -> Option<CompactString> {
         let lines = self
             .lines

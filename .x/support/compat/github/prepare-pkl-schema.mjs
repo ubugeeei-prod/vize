@@ -151,7 +151,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       process.env.VIZE_TOOLING_TEST_TIER,
     )
   ) {
-    const packageRoot = join(root, "npm/cli/node_modules/@pkl-community/pkl");
+    const packageRoot = join(root, "cli/npm/vize/node_modules/@pkl-community/pkl");
     const version = parse(readFileSync(join(root, "pnpm-workspace.yaml"), "utf8")).catalogs[
       "repo-tooling"
     ]["@pkl-community/pkl"];
@@ -168,7 +168,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
       run,
     );
     const packages = pinnedPklPackages(
-      JSON.parse(readFileSync(join(root, "npm/cli/pkl/PklProject.deps.json"), "utf8")),
+      JSON.parse(readFileSync(join(root, "cli/npm/vize/pkl/PklProject.deps.json"), "utf8")),
     );
     // Pkl trusts existing cache bytes. Start fresh rather than restoring a cache
     // whose contents would not be revalidated against the committed checksums.

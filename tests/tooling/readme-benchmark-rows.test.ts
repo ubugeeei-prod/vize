@@ -2,8 +2,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { formatMs } from "../../tools/benchmarks/scripts/compare-tools.mjs";
-import { surfaceLabel } from "../../tools/benchmarks/scripts/published-snapshot-locales.mjs";
+import { formatMs } from "../../.x/benchmarks/scripts/compare-tools.mjs";
+import { surfaceLabel } from "../../.x/benchmarks/scripts/published-snapshot-locales.mjs";
 
 type Surface = {
   id: string;
@@ -16,7 +16,7 @@ type Surface = {
 };
 const snapshot = JSON.parse(
   readFileSync(
-    new URL("../../tools/benchmarks/results/tool-benchmark-latest.json", import.meta.url),
+    new URL("../../.x/benchmarks/results/tool-benchmark-latest.json", import.meta.url),
     "utf8",
   ),
 ) as { surfaces: Surface[]; commit: { sha: string }; generatedAt: string };

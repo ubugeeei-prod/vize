@@ -2,13 +2,13 @@
 use serde_json::{Value, json};
 mod official;
 use vize_atelier_core::CompilerError;
-use vize_l0::{
+use vize_compiler_emitter::targets::dom::artifact::{DomEmitOptions, emit_dom_with_options};
+use vize_ir_l1_to_l2::{LegacyCaps, lower_with_caps};
+use vize_shared_lib::{
     Allocator, Span,
     diag::{Diagnostic, Stage},
     pass::BudgetObserver,
 };
-use vize_l1_to_l2::{LegacyCaps, lower_with_caps};
-use vize_l4::targets::dom::artifact::{DomEmitOptions, emit_dom_with_options};
 
 const ORIGINAL: &str = include_str!(concat!(
     "../../../../tests/_fixtures/differential/compiler/n8n-if-key-regression/",
@@ -112,15 +112,15 @@ fn compare_authenticated(
         }
     }
     let allocator = Allocator::new();
-    let (tree, errors) = vize_l1::markup::parse(&allocator, template);
+    let (tree, errors) = vize_ir_l1::markup::parse(&allocator, template);
     let mut lowered = lower_with_caps(&allocator, &tree, &errors, LegacyCaps::VUE3);
-    let facts = vize_l1_to_l2::pass::run_dom_transform_with_profile(
+    let facts = vize_ir_l1_to_l2::pass::run_dom_transform_with_profile(
         &mut lowered,
         &mut BudgetObserver::new(),
-        vize_l1_to_l2::pass::TransformProfile::DEFAULT,
+        vize_ir_l1_to_l2::pass::TransformProfile::DEFAULT,
     );
     let native = lowered.diagnostics.iter().map(|e| json!({
-        "code": if e.message == vize_l1_to_l2::lower::SAME_KEY_MESSAGE {"VIfSameKey"} else {"unexpected"},
+        "code": if e.message == vize_ir_l1_to_l2::lower::SAME_KEY_MESSAGE {"VIfSameKey"} else {"unexpected"},
         "message":e.message,"span":{"start":e.span.start,"end":e.span.end}
     })).collect::<Vec<_>>();
     let expected_native = expected
@@ -129,7 +129,7 @@ fn compare_authenticated(
             let start = e["span"]["start"].as_u64().ok_or("expected native start")? as u32;
             let end = e["span"]["end"].as_u64().ok_or("expected native end")? as u32;
             Ok(Diagnostic::legacy_error(
-                &vize_l1_to_l2::exemptions::LOWERING,
+                &vize_ir_l1_to_l2::exemptions::LOWERING,
                 Stage::Semantic,
                 Span::new(start, end),
                 e["message"].as_str().ok_or("expected message")?,

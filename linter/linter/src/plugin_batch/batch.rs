@@ -21,7 +21,7 @@
 )]
 
 use serde::{Deserialize, Serialize};
-use vize_l0::analysis::AnalysisManager;
+use vize_shared_lib::analysis::AnalysisManager;
 
 use super::document::{PluginDocument, PluginNode};
 use super::error::HostError;
@@ -164,7 +164,9 @@ fn build<'d, N: Serialize>(
 }
 
 /// Reject unknown manifest inputs before a cache hit can skip batch building.
-pub fn validate_spec(spec: &PluginSpec<'_>) -> Result<vize_l0::analysis::Demand, HostError> {
+pub fn validate_spec(
+    spec: &PluginSpec<'_>,
+) -> Result<vize_shared_lib::analysis::Demand, HostError> {
     if let Some(kind) = spec
         .visit
         .into_iter()

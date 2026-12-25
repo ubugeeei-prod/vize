@@ -3,7 +3,7 @@
 use oxc_sourcemap::SourceMapBuilder;
 use parcel_sourcemap::SourceMap;
 use vize_carton::String;
-use vize_croquis::sfc::__internal::CssVBindEdit;
+use vize_semantic::sfc::__internal::CssVBindEdit;
 
 mod positions;
 #[cfg(test)]

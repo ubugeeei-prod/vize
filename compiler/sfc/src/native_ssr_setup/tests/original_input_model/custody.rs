@@ -1,13 +1,13 @@
 //! Actual File/Model/Element and distinct L3 read/write receipt, never a name list.
 
 use super::*;
-use vize_l2::{
+use vize_ir_l2::{
     expr::ExprRef,
     file::{DeclarationKind, InitializerKind, Namespace, NativeL2IrModelState},
     op::{BindingOp, Op},
     resolution::Usage,
 };
-use vize_l3::decision::ssr::{SsrPart, build_selected_setup_ssr_decisions};
+use vize_ir_l3::decision::ssr::{SsrPart, build_selected_setup_ssr_decisions};
 
 pub(super) fn capture(
     compilation: &NativeSetupSsrSfcCompilation<'_>,
@@ -52,7 +52,7 @@ pub(super) fn capture(
     );
     require!(
         element.tag == "input"
-            && element.namespace == vize_l2::op::Namespace::Html
+            && element.namespace == vize_ir_l2::op::Namespace::Html
             && element.attributes.is_empty()
             && element.children.ops.is_empty()
             && model.argument.is_none()

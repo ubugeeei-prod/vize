@@ -3,7 +3,7 @@
   "id": "lsp/regression/crlf-carried-diagnostic-range",
   "provenance": {
     "fixCommit": "2679050e47a19b726c1b8a0dbd88765e18bee3af",
-    "witnessPath": "crates/vize_maestro/src/document/store/edits/crlf_tests.rs",
+    "witnessPath": "language_tools/server/src/document/store/edits/crlf_tests.rs",
     "witnessTest": "a_carried_range_starts_at_line_end_when_an_edit_forms_crlf",
     "inputOrigin": "small SFC with an astral character at the edited line end",
     "contractOrigin": "authored folding ranges, unchanged by the marker comment"

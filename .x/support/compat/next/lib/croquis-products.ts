@@ -1,4 +1,4 @@
-// Product enumeration from the vize_croquis sources: the `pub` fields of the
+// Product enumeration from the vize_semantic sources: the `pub` fields of the
 // `Croquis` struct, the tracker/product types those fields reference, the
 // types croquis.rs re-exports, and the crate-root `pub use` groups.
 

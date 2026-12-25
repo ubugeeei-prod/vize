@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/opinionated/vue/no_template_shadow.rs
+source: linter/linter/src/rules/opinionated/vue/no_template_shadow.rs
 expression: result.diagnostics
 ---
 [

@@ -2,7 +2,7 @@
 //!
 //! Transforms v-on (@ shorthand) directives for event handling.
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use crate::lane::TransformContext;
 use crate::{DirectiveNode, ExpressionNode, SimpleExpressionNode};
@@ -147,7 +147,7 @@ mod tests {
         EventModifiers, SimpleExpressionNode, create_on_name, needs_guard, parse_event_modifiers,
     };
     use crate::SourceLocation;
-    use vize_l0::camelize;
+    use vize_shared_lib::camelize;
 
     #[test]
     fn test_parse_modifiers() {

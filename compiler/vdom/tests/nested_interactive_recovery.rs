@@ -1,4 +1,4 @@
-use vize_atelier_dom::{Allocator, compile_template};
+use vize_compiler_vdom::{Allocator, compile_template};
 
 #[test]
 fn standard_compile_emits_nested_anchor_and_button_recoveries() {

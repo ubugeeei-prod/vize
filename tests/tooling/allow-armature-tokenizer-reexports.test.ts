@@ -8,23 +8,23 @@ import { fileURLToPath } from "node:url";
 import {
   expectedEntries,
   verdict,
-} from "../../tools/ci/commands/github/allow-armature-tokenizer-reexports.ts";
+} from "../../.x/ci/commands/github/allow-armature-tokenizer-reexports.ts";
 
 const tool = fileURLToPath(
-  new URL("../../tools/ci/commands/github/allow-armature-tokenizer-reexports.ts", import.meta.url),
+  new URL("../../.x/ci/commands/github/allow-armature-tokenizer-reexports.ts", import.meta.url),
 );
 const summary =
   "     Summary semver requires new major version: 6 major and 0 minor checks failed\n";
 const accepted =
-  "Only the documented vize_armature tokenizer cross-crate re-export false positives remain.";
+  "Only the documented vize_parser tokenizer cross-crate re-export false positives remain.";
 
 /** One diagnostic line in the shape cargo-semver-checks 0.47.0 prints. */
 function diagnostic(lint: string, entry: string): string {
   if (lint === "pub_module_level_const_missing") {
-    return `  ${entry} in file /work/crates/vize_armature/src/tokenizer/char_codes.rs:12`;
+    return `  ${entry} in file /work/compiler/parser/src/tokenizer/char_codes.rs:12`;
   }
   const file = lint === "module_missing" ? "tokenizer/char_codes.rs" : "tokenizer/types.rs";
-  return `  ${entry}, previously in file /work/crates/vize_armature/src/${file}:7`;
+  return `  ${entry}, previously in file /work/compiler/parser/src/${file}:7`;
 }
 
 type Sections = ReadonlyMap<string, readonly string[]>;
@@ -42,7 +42,7 @@ function reviewedSections(): Map<string, string[]> {
 }
 
 function render(sections: Sections, tail = summary): string {
-  let log = "    Checking vize_armature v0.449.0 -> v0.449.0 (no change)\n";
+  let log = "    Checking vize_parser v0.449.0 -> v0.449.0 (no change)\n";
   for (const [lint, entries] of sections) {
     log += `\n--- failure ${lint}: an item is missing ---\n\n`;
     log += `Description:\nA publicly-visible item cannot be imported by its prior path.\n`;
@@ -67,13 +67,13 @@ void test("a missing, added or repeated diagnostic refuses the allowance", () =>
   const missing = reviewedSections();
   missing.get("enum_missing")?.pop();
   assert.deepEqual(verdict(render(missing)).stderr, [
-    'enum_missing: unexpected={}, missing={"enum vize_armature::QuoteType":1}',
+    'enum_missing: unexpected={}, missing={"enum vize_parser::QuoteType":1}',
   ]);
 
   const added = reviewedSections();
-  added.get("struct_missing")?.push(diagnostic("struct_missing", "struct vize_armature::Other"));
+  added.get("struct_missing")?.push(diagnostic("struct_missing", "struct vize_parser::Other"));
   assert.deepEqual(verdict(render(added)).stderr, [
-    'struct_missing: unexpected={"struct vize_armature::Other":1}, missing={}',
+    'struct_missing: unexpected={"struct vize_parser::Other":1}, missing={}',
   ]);
 
   const repeated = reviewedSections();
@@ -104,16 +104,16 @@ void test("an unexpected summary, tool error or diagnostic shape refuses the all
 
   const elsewhere = reviewedSections();
   elsewhere.set("trait_missing", [
-    "  trait vize_armature::Callbacks, previously in file /work/src/parser.rs:9",
+    "  trait vize_parser::Callbacks, previously in file /work/src/parser.rs:9",
   ]);
   assert.deepEqual(verdict(render(elsewhere)).stderr, [
-    "unexpected item diagnostic: trait vize_armature::Callbacks, previously in file /work/src/parser.rs:9",
+    "unexpected item diagnostic: trait vize_parser::Callbacks, previously in file /work/src/parser.rs:9",
   ]);
 
   const unindented = reviewedSections();
-  unindented.get("module_missing")?.push("mod vize_armature::other");
+  unindented.get("module_missing")?.push("mod vize_parser::other");
   assert.deepEqual(verdict(render(unindented)).stderr, [
-    "unexpected diagnostic line: mod vize_armature::other",
+    "unexpected diagnostic line: mod vize_parser::other",
   ]);
 
   const duplicate = render(reviewedSections()).replace(

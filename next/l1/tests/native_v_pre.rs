@@ -2,11 +2,11 @@
 
 #![cfg(test)]
 
-use vize_l0::{Allocator, Span, String, cstr};
-use vize_l1::markup::{
+use vize_ir_l1::markup::{
     ArgSyntax, DirectiveSyntax, VueDirectives, parse_component, parse_component_with_authored,
 };
-use vize_l1::markup::{SurfaceChild, check_fidelity};
+use vize_ir_l1::markup::{SurfaceChild, check_fidelity};
+use vize_shared_lib::{Allocator, Span, String, cstr};
 
 fn interpolations<'a>(children: &[SurfaceChild<'a>]) -> Vec<&'a str> {
     fn collect<'a>(children: &[SurfaceChild<'a>], values: &mut Vec<&'a str>) {

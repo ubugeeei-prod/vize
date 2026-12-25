@@ -2,8 +2,8 @@
 
 use std::path::Path;
 
-use vize_canon::virtual_ts::VirtualTsOptions;
-use vize_l0::{FxHashSet, String, ToCompactString, config::VueVersion};
+use vize_shared_lib::{FxHashSet, String, ToCompactString, config::VueVersion};
+use vize_typechecker::virtual_ts::VirtualTsOptions;
 
 mod fallback;
 mod generated;
@@ -126,13 +126,13 @@ pub(in crate::commands::check) fn detect(
     let generated_dir = resolve_nuxt_generated_dir(cwd);
     let generated_files = generated_dir.dts_files();
     let declaration_graph = configured_files.map(|files| {
-        vize_l0::profile!("cli.check.nuxt.declaration_graph", {
+        vize_shared_lib::profile!("cli.check.nuxt.declaration_graph", {
             let mut roots = files.to_vec();
             // Pure configured manifests can be intentionally absent from
             // the ambient diagnostic roots (Nuxt 4's nuxt.d.ts). Recover
             // only owned generated candidates through the shared matcher.
             if let Some(config) = tsconfig_path {
-                let mut ownership = vize_canon::batch::TsconfigOwnershipCache::default();
+                let mut ownership = vize_typechecker::batch::TsconfigOwnershipCache::default();
                 roots.extend(
                     generated_files
                         .iter()
@@ -140,7 +140,7 @@ pub(in crate::commands::check) fn detect(
                             ownership.project_owns_source(
                                 config,
                                 path,
-                                vize_canon::batch::TsconfigSourceKind::Typed,
+                                vize_typechecker::batch::TsconfigSourceKind::Typed,
                             )
                         })
                         .cloned(),
@@ -263,7 +263,7 @@ fn missing_generated_types_warning(
 ) -> Option<String> {
     (!has_generated_imports).then(|| {
         if legacy_vue2 {
-            return vize_l0::cstr!(
+            return vize_shared_lib::cstr!(
                 "vize check: no generated `{}` types found; Nuxt auto-imports fall back to `any` \
                  stubs and some type errors will be missed. For Nuxt 2/Bridge, run the project's \
                  Nuxt type-generation step or build once so the generated type directory exists.",
@@ -271,7 +271,7 @@ fn missing_generated_types_warning(
             );
         }
 
-        vize_l0::cstr!(
+        vize_shared_lib::cstr!(
             "vize check: no generated `{}` types found; Nuxt auto-imports fall back to `any` \
              stubs and some type errors will be missed. Run `nuxi prepare` to generate them.",
             generated_dir.display()

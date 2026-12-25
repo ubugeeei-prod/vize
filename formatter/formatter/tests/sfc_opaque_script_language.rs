@@ -1,4 +1,4 @@
-use vize_glyph::{FormatOptions, format_sfc};
+use vize_formatter::{FormatOptions, format_sfc};
 
 fn assert_fixed_point(source: &str, expected: &str, options: &FormatOptions) {
     let first = format_sfc(source, options).unwrap();

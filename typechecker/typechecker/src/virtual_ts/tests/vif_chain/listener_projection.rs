@@ -6,7 +6,7 @@ fn listeners_share_the_component_property_projection() {
     let script = "import Child from './Child.vue'\nconst select = (value: number) => value\nconst close = () => undefined\n";
     let template = r#"<Child @select="select" @close="close" />"#;
     let allocator = vize_carton::Allocator::new();
-    let (root, errors) = vize_armature::parse(&allocator, template);
+    let (root, errors) = vize_parser::parse(&allocator, template);
     assert!(errors.is_empty(), "{errors:?}");
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -37,7 +37,7 @@ fn hoisted_listeners_use_the_program_argument_relation() {
     let script = "import Child from './Child.vue'\nconst value = 1\nconst select = (value: number) => value\nconst close = () => undefined\n";
     let template = r#"<Child :value="value" @select="select" @close="close" />"#;
     let allocator = vize_carton::Allocator::new();
-    let (root, errors) = vize_armature::parse(&allocator, template);
+    let (root, errors) = vize_parser::parse(&allocator, template);
     assert!(errors.is_empty(), "{errors:?}");
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);

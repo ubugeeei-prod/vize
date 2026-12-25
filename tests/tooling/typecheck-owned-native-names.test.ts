@@ -3,7 +3,7 @@ import { test } from "node:test";
 import {
   assertNativeNameProjection,
   nativeMappingIndex,
-} from "../../tools/benchmarks/scripts/typecheck-owned-native-names.ts";
+} from "../../.x/benchmarks/scripts/typecheck-owned-native-names.ts";
 
 const projection =
   'type __vize_dom_name<Map, Tag extends string | number | symbol> = [Map] extends [{ [K in Tag]: infer Element }] ? Element : { [key: string]: unknown };\nlet __vize_native_key_8: Partial<__vize_dom_name<HTMLElementTagNameMap, "video">> = { "srcObject": undefined as never };\nvoid __vize_native_key_8;\n__vize_native_key_8 = { "srcObject": undefined as never };\n';

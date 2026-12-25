@@ -352,8 +352,8 @@ fn computed_key_position(data: &[u8], declaration: &NodeHandle) -> Option<u32> {
 }
 
 /// `text` with its `//` and `/* */` comments removed.
-fn without_comments(text: &str) -> vize_l0::String {
-    let mut out = vize_l0::String::default();
+fn without_comments(text: &str) -> vize_shared_lib::String {
+    let mut out = vize_shared_lib::String::default();
     let mut rest = text;
     while let Some(index) = rest.find('/') {
         let (Some(code), Some(from)) = (rest.get(..index), rest.get(index..)) else {

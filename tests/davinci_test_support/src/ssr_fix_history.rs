@@ -2,71 +2,67 @@
 
 use serde_json::{Value, json};
 use vize_atelier_core::CompilerError;
-use vize_atelier_ssr::{
+use vize_compiler_ssr::{
     SsrCodegenResult, SsrCompilerExperimentalOptions, SsrCompilerOptions, compile_ssr,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 pub const CASES: &[(&str, &str)] = &[
     (
         "select-model",
-        include_str!(
-            "../../../crates/vize_atelier_ssr/tests/fixtures/fix-history/select-model.input.txt"
-        ),
+        include_str!("../../../compiler/ssr/tests/fixtures/fix-history/select-model.input.txt"),
     ),
     (
         "model-before-listener",
         include_str!(
-            "../../../crates/vize_atelier_ssr/tests/fixtures/fix-history/model-before-listener.input.txt"
+            "../../../compiler/ssr/tests/fixtures/fix-history/model-before-listener.input.txt"
         ),
     ),
     (
         "listener-before-model",
         include_str!(
-            "../../../crates/vize_atelier_ssr/tests/fixtures/fix-history/listener-before-model.input.txt"
+            "../../../compiler/ssr/tests/fixtures/fix-history/listener-before-model.input.txt"
         ),
     ),
     (
         "event-modifiers",
-        include_str!(
-            "../../../crates/vize_atelier_ssr/tests/fixtures/fix-history/event-modifiers.input.txt"
-        ),
+        include_str!("../../../compiler/ssr/tests/fixtures/fix-history/event-modifiers.input.txt"),
     ),
     (
         "event-spread-boundary",
         include_str!(
-            "../../../crates/vize_atelier_ssr/tests/fixtures/fix-history/event-spread-boundary.input.txt"
+            "../../../compiler/ssr/tests/fixtures/fix-history/event-spread-boundary.input.txt"
         ),
     ),
     (
         "event-dynamic-key-boundary",
         include_str!(
-            "../../../crates/vize_atelier_ssr/tests/fixtures/fix-history/event-dynamic-key-boundary.input.txt"
+            "../../../compiler/ssr/tests/fixtures/fix-history/event-dynamic-key-boundary.input.txt"
         ),
     ),
     (
         "keyed-slot-conditional",
         include_str!(
-            "../../../crates/vize_atelier_ssr/tests/fixtures/fix-history/keyed-slot-conditional.input.txt"
+            "../../../compiler/ssr/tests/fixtures/fix-history/keyed-slot-conditional.input.txt"
         ),
     ),
     (
         "keyed-slot-single-element",
         include_str!(
-            "../../../crates/vize_atelier_ssr/tests/fixtures/fix-history/keyed-slot-single-element.input.txt"
+            "../../../compiler/ssr/tests/fixtures/fix-history/keyed-slot-single-element.input.txt"
         ),
     ),
     (
         "keyed-slot-fallback",
         include_str!(
-            "../../../crates/vize_atelier_ssr/tests/fixtures/fix-history/keyed-slot-fallback.input.txt"
+            "../../../compiler/ssr/tests/fixtures/fix-history/keyed-slot-fallback.input.txt"
         ),
     ),
 ];
 
 pub fn options() -> Result<Value, Box<dyn std::error::Error>> {
     let options = SsrCompilerOptions::default();
-    if options.dialect != vize_l0::config::VueVersion::V3
+    if options.dialect != vize_shared_lib::config::VueVersion::V3
         || options.binding_metadata.is_some()
         || options.script_tables.is_some()
     {

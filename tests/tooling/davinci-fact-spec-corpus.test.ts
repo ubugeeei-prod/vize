@@ -38,7 +38,7 @@ test("the Croquis fact specs agree with production over the corpus shard", (t) =
     [
       "test",
       "-p",
-      "vize_croquis",
+      "vize_semantic",
       "--test",
       "fact_spec",
       "the_corpus_shard_agrees_with_the_specs",

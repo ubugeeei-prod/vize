@@ -6,7 +6,7 @@ use std::{
 };
 
 use ignore::WalkBuilder;
-use vize_l0::profiler::global_profiler;
+use vize_shared_lib::profiler::global_profiler;
 
 use self::glob::{BuildGlob, GLOB_METACHARACTERS};
 
@@ -180,7 +180,7 @@ fn contains_glob_metacharacter(input: &str) -> bool {
 /// The kinds `vize build` compiles: SFCs and TSRX modules.
 #[inline]
 fn is_build_source(path: &Path) -> bool {
-    use vize_l0::dialect::FileKind;
+    use vize_shared_lib::dialect::FileKind;
     matches!(
         FileKind::of_path(path),
         Some(FileKind::Sfc | FileKind::Tsrx)

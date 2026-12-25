@@ -52,7 +52,7 @@ steps = new Listing {
   new Dynamic {
     name = "Record fresh owned-pair build boundary"
     `if` = "inputs.owned_pair"
-    run = #"node tools/benchmarks/scripts/typecheck-owned-pair-build.ts "$RUNNER_TEMP/pair-base" "$BASE_SHA" "$RUNNER_TEMP/pair-head" "$HEAD_SHA" "$RUNNER_TEMP/pair-out""#
+    run = #"node .x/benchmarks/scripts/typecheck-owned-pair-build.ts "$RUNNER_TEMP/pair-base" "$BASE_SHA" "$RUNNER_TEMP/pair-head" "$HEAD_SHA" "$RUNNER_TEMP/pair-out""#
   }
   new Dynamic {
     name = "Build the native binding and the vize package for base and head"
@@ -68,7 +68,7 @@ steps = new Listing {
   new Dynamic {
     name = "Attribute check cost to helpers and projection families"
     `if` = "always() && !inputs.owned_pair && inputs.attribution"
-    run = #"node tools/benchmarks/scripts/typecheck-cost-attribution.ts --pair "$RUNNER_TEMP/pair-work" --out "$RUNNER_TEMP/pair-out""#
+    run = #"node .x/benchmarks/scripts/typecheck-cost-attribution.ts --pair "$RUNNER_TEMP/pair-work" --out "$RUNNER_TEMP/pair-out""#
   }
   // Real components edited to plant one diagnostic per family; the head must report each exactly once.
   new Dynamic {

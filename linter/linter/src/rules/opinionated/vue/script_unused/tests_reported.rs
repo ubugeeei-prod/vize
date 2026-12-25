@@ -3,7 +3,7 @@
 use crate::diagnostic::Severity;
 use crate::{LintPreset, LintResult, Linter};
 use serde_json::{Value, json};
-use vize_l0::config::ConfigLintRuleOptions;
+use vize_shared_lib::config::ConfigLintRuleOptions;
 
 const RULE: &str = "vue/no-unused-script-vars";
 const CORPUS: &str = include_str!(concat!(

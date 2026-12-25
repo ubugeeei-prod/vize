@@ -7,17 +7,17 @@ use crate::{
     write::{NoLinks, Recorded},
 };
 use alloc::vec::Vec;
-use vize_l0::{Allocator, String};
-use vize_l1::framework::vue::version::v2::surface::parse_component;
-use vize_l1_to_l2::native_vue2::lower_vue2_component;
-use vize_l2::{
+use vize_ir_l1::framework::vue::version::v2::surface::parse_component;
+use vize_ir_l1_to_l2::native_vue2::lower_vue2_component;
+use vize_ir_l2::{
     artifact::L2Template,
     expr::ExprRef,
     resolution::{BindingId, BindingLookup, ResolutionTable, resolve_expression},
 };
-use vize_l3::decision::{
+use vize_ir_l3::decision::{
     build_decisions, build_dom_decisions, dom::ContextOnly, policy::TargetPolicy,
 };
+use vize_shared_lib::{Allocator, String};
 
 const CONTEXT: &[&str] = &[
     "count",
@@ -289,10 +289,10 @@ fn raw_bindings(role: Access<'static>) -> Vec<Binding<'static>> {
 fn verbatim_receiver_names_include_semantic_escaped_identifiers() {
     for role in [Access::Global, Access::Local] {
         for (expression, emitted) in [("_vm", "_vm"), (r"_\u0076m", r"_\u0076m")] {
-            let source = vize_l0::cstr!("<div>{{{{ {expression} }}}}</div>");
+            let source = vize_shared_lib::cstr!("<div>{{{{ {expression} }}}}</div>");
             assert_eq!(
                 module_with_bindings(&source, &raw_bindings(role)),
-                vize_l0::cstr!(
+                vize_shared_lib::cstr!(
                     "export function render() {{\n  const _vm1 = this;\n  return _vm1._c(\"div\", void 0, [_vm1._v(_vm1._s({emitted}))]);\n}}\nrender._withStripped = true;\nexport const staticRenderFns = [];\n"
                 )
             );

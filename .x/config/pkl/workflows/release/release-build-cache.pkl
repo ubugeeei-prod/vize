@@ -17,31 +17,30 @@ on {
       for (sources in layout.rustSources) {
         sources
       }
-      "npm/native/**"
-      "npm/fresco-native/**"
+      "ffi/node/**"
+      "tui/native/**"
       ".github/actions/build-release-*/**"
       ".github/actions/setup-rust-sticky-cache/**"
       ".github/actions/reuse-rust-target/**"
       ".github/workflows/release-build-cache.yml"
       ".github/scripts/workflows/release-build-cache/**"
-      "tools/support/github/release-platforms.ts"
-      "tools/support/github/build-napi-package.ts"
-      "tools/support/github/clean-node-binaries.ts"
+      ".x/support/github/release-platforms.ts"
+      ".x/support/github/build-napi-package.ts"
+      ".x/support/github/clean-node-binaries.ts"
       // Release builds never compile test targets, cfg(test) modules or
       // snapshots, so a push changing only those leaves the warm disks
       // current. Later patterns win: test fixture and program directories stay
       // included because library sources embed files from them.
       for (testOnly in List("tests/**", "src/**/tests.rs", "src/**/tests/**", "src/**/snapshots/**")) {
         for (root in layout.rustRoots) {
-          "!\(root)/*/\(testOnly)"
+          "!\(root)/**/\(testOnly)"
         }
       }
-      "crates/*/tests/_fixtures/**"
-      "crates/*/tests/fixtures/**"
-      "crates/*/tests/programs/**"
-      "crates/*/tests/snapshots/**"
-      "davinci/*/tests/_fixtures/**"
-      "davinci/*/tests/fixtures/**"
+      for (embedded in List("_fixtures", "fixtures", "programs", "snapshots")) {
+        for (root in layout.rustRoots) {
+          "\(root)/**/tests/\(embedded)/**"
+        }
+      }
     }
   }
   schedule = new Listing {
@@ -86,7 +85,7 @@ jobs {
       new Dynamic {
         id = "plan"
         // Platform coverage is independent of the current workspace version.
-        run = "node tools/support/github/release-platforms.ts github-output v0.0.0"
+        run = "node .x/support/github/release-platforms.ts github-output v0.0.0"
       }
       new Dynamic {
         id = "next"
@@ -118,7 +117,7 @@ jobs {
         name = "Stamp the next release version like the release candidate"
         shell = "bash"
         env { NEXT_VERSION = "${{ needs.plan.outputs.version }}" }
-        run = #"node tools/support/release/release/main.ts stamp "$NEXT_VERSION""#
+        run = #"node .x/support/release/release/main.ts stamp "$NEXT_VERSION""#
       }
       new Dynamic {
         uses = "./.github/actions/build-release-cli"
@@ -153,7 +152,7 @@ jobs {
         name = "Stamp the next release version like the release candidate"
         shell = "bash"
         env { NEXT_VERSION = "${{ needs.plan.outputs.version }}" }
-        run = #"node tools/support/release/release/main.ts stamp "$NEXT_VERSION""#
+        run = #"node .x/support/release/release/main.ts stamp "$NEXT_VERSION""#
       }
       new Dynamic {
         uses = "./.github/actions/build-release-native"

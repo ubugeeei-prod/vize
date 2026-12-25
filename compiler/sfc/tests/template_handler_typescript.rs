@@ -8,11 +8,11 @@ use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
-use vize_atelier_sfc::{
+use vize_carton::{String, ToCompactString, cstr};
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcParseOptions, SfcScriptOutputMode, TemplateCompileOptions, compile_sfc,
     compile_sfc_for_adapter, parse_sfc,
 };
-use vize_carton::{String, ToCompactString, cstr};
 
 fn compile(script: &str, handler: &str, ssr: bool) -> String {
     let source = cstr!("{script}<template><Control @click=\"{handler}\" /></template>");
@@ -186,7 +186,7 @@ fn fixture_sfcs_emit_javascript_in_every_lane() {
     assert_eq!(not_javascript, Vec::<String>::new());
 }
 
-fn compile_lane(descriptor: &vize_atelier_sfc::SfcDescriptor<'_>, lane: Lane) -> Option<String> {
+fn compile_lane(descriptor: &vize_compiler_sfc::SfcDescriptor<'_>, lane: Lane) -> Option<String> {
     let inline = matches!(lane, Lane::DomInline);
     let result = compile_sfc_for_adapter(
         descriptor,

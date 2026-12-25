@@ -172,7 +172,7 @@ A mesma camada de análise semântica é reutilizada por linting e verificação
 | HMR                     | Sim                | Sim (otimização apenas de estilo)      |
 | Pré-compilação por lote | Não                | Sim (paralelo via Rayon)               |
 | Extração CSS            | Por componente     | Fila única fundida                     |
-| Modo Vapor              | Experimental       | Primeira classe (`vize_atelier_vapor`) |
+| Modo Vapor              | Experimental       | Primeira classe (`vize_compiler_vapor`) |
 
 ## Recursos Avançados
 
@@ -224,8 +224,8 @@ Veja [Nuxt Integration](../integrations/nuxt.md) para mais detalhes.
 ## Notas
 
 - O plugin requer `@vizejs/native` para Node.js bindings NAPI (instalados automaticamente como dependência)
-- A compilação do modo vapor está disponível via `vize_atelier_vapor` (Vue 3.6+)
-- A compilação VDOM usa `vize_atelier_dom`
+- A compilação do modo vapor está disponível via `vize_compiler_vapor` (Vue 3.6+)
+- A compilação VDOM usa `vize_compiler_vdom`
 - O plugin suporta `virtual:vize-styles` para importar todo o CSS compilado como um módulo
 - `.jsx`/`.tsx` Componentes do Vue são compilados automaticamente pelo mesmo plugin — veja o guia [JSX & TSX](./jsx.md)
 - Para suporte experimental a rollup / webpack / esbuild / rspack, veja [Experimental Bundler Integrations](./unplugin.md)

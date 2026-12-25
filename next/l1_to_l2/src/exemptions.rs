@@ -1,17 +1,17 @@
 //! The lowering's error kinds that carry no witness yet — exempt from P4-6's
 //! witness law **by inventory**, never silently.
 //!
-//! `vize_l0::diag` makes an unwitnessed error unrepresentable
+//! `vize_shared_lib::diag` makes an unwitnessed error unrepresentable
 //! except through a declared [`Exemption`]. Each static below is one such
-//! declaration, counted in `docs/davinci/plan/witness-exemptions.tsv` with the
+//! declaration, counted in `docs/next/plan/witness-exemptions.tsv` with the
 //! number of construction sites that report under it. The inventory only
 //! shrinks: a row leaves it when its site reports through
 //! `Diagnostic::proven` with a fact chain instead. Every kind here is a
 //! structural fact about the authored template, so each is drained by a fact
 //! group over L1/L2 that proves it.
 
-use vize_l0::Span;
-use vize_l0::diag::{Diagnostic, Exemption, Stage};
+use vize_shared_lib::Span;
+use vize_shared_lib::diag::{Diagnostic, Exemption, Stage};
 
 // Producer names are opaque witness identities retained across the crate rename.
 

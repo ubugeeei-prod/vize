@@ -1,15 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import {
-  createBenchmarkBudget,
-  renderMarkdown,
-} from "../../tools/benchmarks/scripts/compare-pr.ts";
+import { createBenchmarkBudget, renderMarkdown } from "../../.x/benchmarks/scripts/compare-pr.ts";
 import {
   confirmRegressions,
   summarizeBenchmarkRuns,
-} from "../../tools/benchmarks/scripts/compare-pr-results.ts";
-import { enforceBenchmarkBudget } from "../../tools/benchmarks/scripts/enforce-pr-budget.ts";
+} from "../../.x/benchmarks/scripts/compare-pr-results.ts";
+import { enforceBenchmarkBudget } from "../../.x/benchmarks/scripts/enforce-pr-budget.ts";
 
 test("a transient breach is judged over the initial and confirmation pairs together", () => {
   const initial = summarizeBenchmarkRuns({

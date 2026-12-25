@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { compile, parseTemplate, type CompilerOptions } from "../../npm/native/index.js";
+import { compile, parseTemplate, type CompilerOptions } from "../../ffi/node/index.js";
 
 const fixture = (name: string) =>
   readFileSync(

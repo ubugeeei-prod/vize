@@ -38,7 +38,7 @@ fn todo_list() -> Vec<u8> {
 
 fn project(rules: &str, options: &str) -> tempfile::TempDir {
     let dir = tempfile::tempdir().unwrap();
-    let config = vize_l0::cstr!(
+    let config = vize_shared_lib::cstr!(
         "import {{ writeFileSync }} from \"node:fs\";\n\
          import {{ pathToFileURL }} from \"node:url\";\n\
          const load = (key) => import(pathToFileURL(process.env[key]).href);\n\
@@ -68,7 +68,7 @@ fn project(rules: &str, options: &str) -> tempfile::TempDir {
 fn vize(root: &Path, args: &[&str]) -> std::process::Output {
     Command::new(env!("CARGO_BIN_EXE_vize"))
         .current_dir(root)
-        .env("VIZE_TEST_PLUGIN_SDK", repo("npm/plugin-sdk/v2.js"))
+        .env("VIZE_TEST_PLUGIN_SDK", repo("linter/plugin-sdk/v2.js"))
         .env(
             "VIZE_TEST_TEAM_CONVENTIONS",
             repo("tests/tooling/fixtures/davinci-plugin-sdk/team-conventions.mjs"),

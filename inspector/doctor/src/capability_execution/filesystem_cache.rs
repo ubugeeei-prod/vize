@@ -10,7 +10,7 @@ use std::{
     sync::atomic::{AtomicU64, Ordering},
 };
 
-use vize_l0::{String, append, cstr};
+use vize_shared_lib::{String, append, cstr};
 
 use crate::{
     CapabilityCacheKey, CapabilitySnapshot, ContentFingerprint, PersistentCapabilitySnapshot,

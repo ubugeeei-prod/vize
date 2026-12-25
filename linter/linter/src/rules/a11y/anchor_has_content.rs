@@ -19,7 +19,7 @@ use crate::rules::a11y::helpers::{
     get_static_or_bound_literal_attribute_value, is_slot_element, string_literal_value,
 };
 use crate::rules::a11y::markup_helpers;
-use vize_relief::{ElementNode, ExpressionNode, PropNode, TemplateChildNode};
+use vize_ast::{ElementNode, ExpressionNode, PropNode, TemplateChildNode};
 
 mod access;
 
@@ -57,13 +57,13 @@ impl Default for AnchorHasContent {
 }
 
 impl AnchorHasContent {
-    pub(crate) fn with_accessible_children(children: Vec<vize_l0::String>) -> Self {
+    pub(crate) fn with_accessible_children(children: Vec<vize_shared_lib::String>) -> Self {
         Self {
             options: ContentOptions::with_accessible_children(&children),
         }
     }
 
-    pub(crate) fn from_options(options: &vize_l0::config::AnchorHasContentOptions) -> Self {
+    pub(crate) fn from_options(options: &vize_shared_lib::config::AnchorHasContentOptions) -> Self {
         Self {
             options: ContentOptions::from_config(options),
         }
@@ -91,7 +91,7 @@ impl AnchorHasContent {
             }
             if let PropNode::Directive(dir) = prop
                 && dir.name == "bind"
-                && let Some(vize_relief::ExpressionNode::Simple(s)) = &dir.arg
+                && let Some(vize_ast::ExpressionNode::Simple(s)) = &dir.arg
                 && (s.content == "aria-label" || s.content == "aria-labelledby")
                 && dir.exp.as_ref().is_some_and(|expression| match expression {
                     ExpressionNode::Simple(simple) => expression_has_content(simple.content),

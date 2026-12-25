@@ -46,8 +46,7 @@ await test("Vue ref identity controls retain the complete independent 51-rule pa
   assert.equal(new Set(Object.values(config.oracleRules)).size, 51);
   assert.equal(golden.cases.length, 37);
   const manifest =
-    process.env.VIZE_REF_ORACLE_MANIFEST ??
-    path.join(root, "tools/benchmarks/scripts/package.json");
+    process.env.VIZE_REF_ORACLE_MANIFEST ?? path.join(root, ".x/benchmarks/scripts/package.json");
   const require = createRequire(manifest);
   const { ESLint } = require("eslint");
   const vue = require("eslint-plugin-vue");

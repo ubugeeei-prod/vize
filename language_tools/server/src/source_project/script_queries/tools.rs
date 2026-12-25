@@ -1,10 +1,10 @@
 //! Configured tool products on the same immutable editor revision.
 use super::{ScriptQueryProducts, ScriptQueryRefusal, ServerState, SourceSnapshot, script_frame};
-use vize_canon::{ScriptDiagnosticProfile, SfcTypeDiagnostic};
-use vize_glyph::{FormatError, FormatResult, GlyphFormatter};
-use vize_l0::Span;
-use vize_l1::embed::authored_program::visit_authored_profiles;
-use vize_patina::rules::script::{ScriptLintResult, ScriptLinter};
+use vize_formatter::{FormatError, FormatResult, GlyphFormatter};
+use vize_ir_l1::embed::authored_program::visit_authored_profiles;
+use vize_linter::rules::script::{ScriptLintResult, ScriptLinter};
+use vize_shared_lib::Span;
+use vize_typechecker::{ScriptDiagnosticProfile, SfcTypeDiagnostic};
 
 /// The configured standalone rules' result for one physical script body.
 #[derive(Debug)]
@@ -111,7 +111,7 @@ impl SourceSnapshot {
         })?;
         let source = self.source();
         let template_only = if editor.is_some() && script_lint.is_none() && setup_lint.is_none() {
-            vize_l1::container::Vue.observe_template_only(source)
+            vize_ir_l1::container::Vue.observe_template_only(source)
         } else {
             None
         };

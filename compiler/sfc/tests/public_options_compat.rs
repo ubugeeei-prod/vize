@@ -1,5 +1,5 @@
 //! Exhaustive downstream option literals from the published 0.429.0 API.
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcParseOptions, TemplateCompileOptions, compile_sfc, parse_sfc,
 };
 

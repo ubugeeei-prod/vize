@@ -11,7 +11,7 @@ import {
 
 /** Runs a TypeScript release command with Node's native type stripping. */
 const releaseCommand = (name: string, ...args: string[]) =>
-  ["node", `tools/support/release/${name}/main.ts`, ...args].join(" ");
+  ["node", `.x/support/release/${name}/main.ts`, ...args].join(" ");
 
 export const releaseTasks = defineTasks({
   // The release command owns argument parsing and confirmation before mutation.
@@ -19,24 +19,24 @@ export const releaseTasks = defineTasks({
   "publish:wasm": noCacheTask(
     steps(
       nodeTool("tasks/build-vize-wasm-package"),
-      releaseCommand("publish_npm_package", "npm/wasm"),
+      releaseCommand("publish_npm_package", "ffi/wasm"),
     ),
   ),
   "publish:native": noCacheTask(
-    steps(runTask("build:native"), releaseCommand("publish_npm_package", "npm/native")),
+    steps(runTask("build:native"), releaseCommand("publish_npm_package", "ffi/node")),
   ),
   "publish:vite-plugin": noCacheTask(
-    steps(runTask("build:vite-plugin"), releaseCommand("publish_npm_package", "npm/builder/vite")),
+    steps(runTask("build:vite-plugin"), releaseCommand("publish_npm_package", "builders/vite")),
   ),
   "publish:oxlint-plugin": noCacheTask(
     steps(
-      runInPackages("build", ["./npm/linter/oxlint"]),
+      runInPackages("build", ["./linter/adapters/oxlint"]),
       releaseCommand(
         "inject_native_optional_deps",
-        "npm/linter/oxlint/package.json",
-        "npm/native/package.json",
+        "linter/adapters/oxlint/package.json",
+        "ffi/node/package.json",
       ),
-      releaseCommand("publish_npm_package", "npm/linter/oxlint"),
+      releaseCommand("publish_npm_package", "linter/adapters/oxlint"),
     ),
   ),
   "publish:npm": noCacheTask(
@@ -47,8 +47,8 @@ export const releaseTasks = defineTasks({
     steps(installVscodeExtensionDependencies, {
       program: "node",
       arguments: [
-        "tools/support/release/publish_vscode_extension/main.ts",
-        "editors/vscode/dist/vize.vsix",
+        ".x/support/release/publish_vscode_extension/main.ts",
+        "language_tools/editors/vscode/dist/vize.vsix",
       ],
       environment: { VSCE_DLX_BIN: "corepack" },
     }),

@@ -1,7 +1,7 @@
 //! Multiple virtual declarations can map to one authored definition.
 
 use tower_lsp::lsp_types::{GotoDefinitionResponse, Location};
-use vize_l0::FxHashSet;
+use vize_shared_lib::FxHashSet;
 
 pub(super) fn convert(mut locations: Vec<Location>) -> Option<GotoDefinitionResponse> {
     if locations.len() < 2 {

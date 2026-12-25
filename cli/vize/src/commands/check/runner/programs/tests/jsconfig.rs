@@ -1,6 +1,6 @@
 use super::super::{CollectedRoots, split_program_candidates};
 use crate::commands::check::{path_cache::CanonicalPathCache, tsconfig_inputs::TsconfigInputCache};
-use vize_l0::FxHashSet;
+use vize_shared_lib::FxHashSet;
 
 #[test]
 fn explicit_workspace_inputs_keep_the_actual_nearest_config_filename() {

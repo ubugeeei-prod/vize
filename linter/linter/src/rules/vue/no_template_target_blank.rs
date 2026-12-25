@@ -28,7 +28,7 @@ use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::markup::{MarkupContext, MarkupElement, MarkupRule, MarkupTraversal};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::{ElementNode, ExpressionNode, PropNode};
+use vize_ast::{ElementNode, ExpressionNode, PropNode};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-template-target-blank",
@@ -147,7 +147,7 @@ impl Rule for NoTemplateTargetBlank {
 fn static_attribute<'a>(
     element: &'a ElementNode<'a>,
     name: &str,
-) -> Option<&'a vize_relief::AttributeNode<'a>> {
+) -> Option<&'a vize_ast::AttributeNode<'a>> {
     element.props.iter().find_map(|prop| match prop {
         PropNode::Attribute(attr) if attr.name == name => Some(&**attr),
         _ => None,
@@ -155,7 +155,7 @@ fn static_attribute<'a>(
 }
 
 /// The value of a static attribute, or empty string when it is valueless.
-fn attribute_value<'a>(attr: &'a vize_relief::AttributeNode<'a>) -> &'a str {
+fn attribute_value<'a>(attr: &'a vize_ast::AttributeNode<'a>) -> &'a str {
     attr.value.as_ref().map(|v| v.content).unwrap_or("")
 }
 
@@ -185,7 +185,7 @@ mod tests {
     use super::NoTemplateTargetBlank;
     use crate::linter::Linter;
     use crate::rule::RuleRegistry;
-    use vize_atelier_jsx::JsxLang;
+    use vize_compiler_jsx::JsxLang;
 
     fn create_linter() -> Linter {
         let mut registry = RuleRegistry::new();

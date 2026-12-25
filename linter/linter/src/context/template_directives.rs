@@ -1,10 +1,10 @@
 //! Template comment directives from the resident L1 surface tree.
 
-use vize_l0::directive::{DirectiveKind, parse_level_severity, parse_vize_directive};
-use vize_l0::{CompactString, Span, cstr};
-use vize_l1::framework::vue::directive::{DirectivePrefix, DirectiveSyntax, VueDirectives};
-use vize_l1::markup::{Element, ElementClose, Interpolation, SurfaceChild, SurfaceTree, Token};
-use vize_relief::SourceLocation;
+use vize_ast::SourceLocation;
+use vize_ir_l1::framework::vue::directive::{DirectivePrefix, DirectiveSyntax, VueDirectives};
+use vize_ir_l1::markup::{Element, ElementClose, Interpolation, SurfaceChild, SurfaceTree, Token};
+use vize_shared_lib::directive::{DirectiveKind, parse_level_severity, parse_vize_directive};
+use vize_shared_lib::{CompactString, Span, cstr};
 
 use super::{CallbackSite, LintContext};
 
@@ -80,7 +80,7 @@ impl<'t, 'a> TemplateCommentDirectives<'t, 'a> {
     }
 
     fn prescan_children(&self, ctx: &mut LintContext<'_>, children: &[SurfaceChild<'a>]) {
-        vize_l0::recursion::ensure_sufficient_stack(|| {
+        vize_shared_lib::recursion::ensure_sufficient_stack(|| {
             let mut forget_next_child = Vec::new();
             for (index, child) in children.iter().enumerate() {
                 self.prescan_child(ctx, children, index, child, &mut forget_next_child);
@@ -225,7 +225,7 @@ fn collect_directives<'a>(
     children: &[SurfaceChild<'a>],
     directives: &mut Vec<CommentDirective<'a>>,
 ) {
-    vize_l0::recursion::ensure_sufficient_stack(|| {
+    vize_shared_lib::recursion::ensure_sufficient_stack(|| {
         for child in children {
             match child {
                 SurfaceChild::Comment(token) => {

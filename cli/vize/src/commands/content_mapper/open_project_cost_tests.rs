@@ -5,7 +5,7 @@
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-use vize_l0::{String as CompactString, cstr, path::canonicalize_non_verbatim};
+use vize_shared_lib::{String as CompactString, cstr, path::canonicalize_non_verbatim};
 
 use super::test_support::{exchange, frames, initialize_request, open_project_request};
 use crate::commands::check::tsconfig_inputs::walk_probe;

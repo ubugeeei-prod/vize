@@ -1,5 +1,5 @@
 // The `vize` package's content-mapper entry (`bin/vize-content-mapper`, and
-// its Windows twin built from npm/cli/launcher/vize_content_mapper.rs) runs
+// its Windows twin built from cli/npm/vize/launcher/vize_content_mapper.rs) runs
 // the native executable from the installed platform package when every
 // package resolves to the same release, and the Node launcher otherwise.
 // Both entries resolve the same layouts here, against stand-in executables
@@ -13,8 +13,8 @@ import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const shim = path.join(root, "npm/cli/bin/vize-content-mapper");
-const launcherSource = path.join(root, "npm/cli/launcher/vize_content_mapper.rs");
+const shim = path.join(root, "cli/npm/vize/bin/vize-content-mapper");
+const launcherSource = path.join(root, "cli/npm/vize/launcher/vize_content_mapper.rs");
 const VERSION = "1.2.3";
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), "vize-mapper-launch-"));
 after(() => fs.rmSync(scratch, { force: true, recursive: true }));

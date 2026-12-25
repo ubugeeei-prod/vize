@@ -7,14 +7,14 @@ use std::{
     env, fs,
     path::{Path, PathBuf},
 };
-use vize_armature::Parser;
-use vize_atelier_sfc::{
+use vize_parser::Parser;
+use vize_compiler_sfc::{
     croquis::{SfcCroquisOptions, analyze_sfc_descriptor_with_context},
     parse_sfc,
 };
-use vize_croquis::{EffectGraphScript, build_effect_graph_from_sfc_scripts};
-use vize_croquis_cf::{CrossFileAnalyzer, CrossFileOptions, FileId};
-use vize_l0::{Allocator, cstr};
+use vize_semantic::{EffectGraphScript, build_effect_graph_from_sfc_scripts};
+use vize_semantic_project::{CrossFileAnalyzer, CrossFileOptions, FileId};
+use vize_shared_lib::{Allocator, cstr};
 
 fn register(
     analyzer: &mut CrossFileAnalyzer,

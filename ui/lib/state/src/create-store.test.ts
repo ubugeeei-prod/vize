@@ -2,7 +2,7 @@ import { effectScope, nextTick, ref } from "vue";
 import { describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-vue";
 
-import { runMuseaPlay, runMuseaPreviewPlay } from "../../../../tools/support/lib/musea-browser.ts";
+import { runMuseaPlay, runMuseaPreviewPlay } from "../../../../.x/support/lib/musea-browser.ts";
 import { atom, derivedAtom, type Atom, type AtomGetter } from "./atom.ts";
 import { createStore } from "./create-store.ts";
 import { useAtom, useAtomValue } from "./use-atom.ts";

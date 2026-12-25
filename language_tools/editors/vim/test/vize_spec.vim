@@ -1,4 +1,4 @@
-set runtimepath^=editors/vim
+set runtimepath^=language_tools/editors/vim
 runtime autoload/vize.vim
 
 let s:defaults = vize#normalize({})

@@ -3,8 +3,8 @@
 use std::ops::Range;
 
 use vize_carton::{FxHashSet, String, cstr};
-use vize_croquis::macros::{MacroCall, ModelDefinition};
-use vize_l0::ts;
+use vize_semantic::macros::{MacroCall, ModelDefinition};
+use vize_shared_lib::ts;
 
 use crate::virtual_ts::helpers::push_ts_string_literal;
 
@@ -94,7 +94,7 @@ impl<'a> MacroTypeMappings<'a> {
     pub(crate) fn map_slot_keys(
         &mut self,
         generated: Range<usize>,
-        declarations: &vize_croquis::macros::MacroTracker,
+        declarations: &vize_semantic::macros::MacroTracker,
     ) {
         let Some((inner_start, inner_end)) = declarations.slot_type_argument_range() else {
             return;
@@ -123,7 +123,7 @@ impl<'a> MacroTypeMappings<'a> {
     pub(crate) fn emit_slot_key_witnesses(
         &mut self,
         ts: &mut crate::virtual_ts::TextBuf,
-        declarations: &vize_croquis::macros::MacroTracker,
+        declarations: &vize_semantic::macros::MacroTracker,
     ) {
         let keys = declarations
             .static_slot_declarations()
@@ -156,7 +156,7 @@ impl<'a> MacroTypeMappings<'a> {
         ts: &str,
         generated_start: usize,
         models: &[ModelDefinition],
-        declarations: &vize_croquis::macros::MacroTracker,
+        declarations: &vize_semantic::macros::MacroTracker,
         emitted_model_names: &FxHashSet<String>,
     ) {
         let generated = ts.get(generated_start..).unwrap_or_default();

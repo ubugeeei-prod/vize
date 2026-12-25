@@ -110,7 +110,7 @@ fn is_vue_callback(result: &ScriptParseResult, name: &str) -> bool {
         });
         imported
             && scope.get_binding(name).is_some_and(|binding| {
-                binding.binding_type == vize_relief::BindingType::SetupMaybeRef
+                binding.binding_type == vize_ast::BindingType::SetupMaybeRef
                     && !binding.is_mutated()
                     && binding.declaration_offset == scope.span.start
             })

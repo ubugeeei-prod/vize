@@ -5,12 +5,12 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
-use vize_l0::{Allocator, SourceRoot};
-use vize_l1::markup::parse;
-use vize_l1_to_l2::lower_source_block;
-use vize_l1_to_l2::pass::cfg;
-use vize_l2::dump::Page as L2Page;
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_ir_l1::markup::parse;
+use vize_ir_l1_to_l2::lower_source_block;
+use vize_ir_l1_to_l2::pass::cfg;
+use vize_ir_l2::dump::Page as L2Page;
+use vize_shared_lib::{Allocator, SourceRoot};
 
 use super::spec::{Naive, Row, evaluate};
 
@@ -93,7 +93,7 @@ pub fn production(facts: &cfg::ComplexityAnalysis) -> Naive {
 fn template_of(source: &str) -> Result<(&str, u32), &'static str> {
     let descriptor = parse_sfc(source, SfcParseOptions::default()).map_err(|_| "no-template")?;
     let template = descriptor.template.as_ref().ok_or("no-template")?;
-    if !vize_l1::container::lang::is_html_template(template.lang.as_deref()) {
+    if !vize_ir_l1::container::lang::is_html_template(template.lang.as_deref()) {
         return Err("foreign-lang");
     }
     let (start, end) = (template.loc.start, template.loc.end);
@@ -138,7 +138,7 @@ pub fn both(source: &str, content: &str, start: u32) -> (Naive, Naive) {
     let (tree, errors) = parse(&allocator, content);
     let lowered = lower_source_block(&allocator, &tree, &errors, block);
     let facts =
-        vize_l2::analysis::template_complexity::run(&lowered.artifact.root, lowered.op_count);
+        vize_ir_l2::analysis::template_complexity::run(&lowered.artifact.root, lowered.op_count);
     super::composed::check(&lowered, &facts);
     let folio = L2Page::of(&lowered.artifact.root.ops);
     (production(&facts), evaluate(&folio, source))

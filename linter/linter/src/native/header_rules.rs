@@ -1,10 +1,10 @@
 //! Classification-dependent rules over one original complete authored header.
 
-use vize_l0::{
+use vize_ir_l1::markup::{AttributeView, ElementView, TagAnalysis, TagAnalysisKind};
+use vize_shared_lib::{
     SmallVec, Span, String,
     diag::{Advisory, Diagnostic, DiagnosticPart, MessageLookup, PartKind, Stage},
 };
-use vize_l1::markup::{AttributeView, ElementView, TagAnalysis, TagAnalysisKind};
 
 use super::{
     NO_ACCESS_KEY_RULE, NO_AUTOFOCUS_RULE, NO_DISTRACTING_ELEMENTS_RULE, NativeLintFinding,

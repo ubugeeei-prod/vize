@@ -1,10 +1,10 @@
 use super::*;
 use crate::source_project::{SnapshotRefusal, SourceSnapshotCache};
 use tower_lsp::lsp_types::Url;
-use vize_canon::{SfcTypeCheckOptions, type_check_sfc};
-use vize_l0::config::{VueDialect, VueVersion};
-use vize_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
-use vize_l1_to_l2::native_file::lower_sfc_native;
+use vize_ir_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
+use vize_ir_l1_to_l2::native_file::lower_sfc_native;
+use vize_shared_lib::config::{VueDialect, VueVersion};
+use vize_typechecker::{SfcTypeCheckOptions, type_check_sfc};
 
 fn options() -> DescriptorOptions {
     DescriptorOptions {
@@ -63,7 +63,7 @@ fn compare(state: &ServerState, uri: &Url, source: &str, name: &str, counts: &mu
             "{name}"
         );
         let descriptor = state.sfc_descriptor(uri, source).unwrap();
-        let root = vize_l0::SourceRoot::new(snapshot.source()).unwrap();
+        let root = vize_shared_lib::SourceRoot::new(snapshot.source()).unwrap();
         for block in [descriptor.script.as_ref(), descriptor.script_setup.as_ref()]
             .into_iter()
             .flatten()

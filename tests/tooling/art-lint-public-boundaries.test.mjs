@@ -13,7 +13,7 @@ import {
   nativeHistoryDirectory,
   nativeHistoryReceipt,
   validateNativeHistoryBuild,
-} from "../../npm/native/scripts/formatter-history-build.mts";
+} from "../../ffi/node/scripts/formatter-history-build.mts";
 import {
   checkPluginReport,
   cliExpected,
@@ -83,7 +83,7 @@ await test("original Art bindings remain correct through CLI, source NAPI and Ox
     );
     validateBuildReceipt(cliReceipt, build);
     evidence.cliBuild = cliReceipt;
-    const nativeDir = path.join(root, "npm/native");
+    const nativeDir = path.join(root, "ffi/node");
     const receipt = JSON.parse(fs.readFileSync(nativeHistoryReceipt(nativeDir)));
     validateNativeHistoryBuild(nativeDir, receipt);
     assert.equal(receipt.source.head, build.sourceRevision);
@@ -149,13 +149,13 @@ await test("original Art bindings remain correct through CLI, source NAPI and Ox
     run(
       "source-plugin-build",
       "vp",
-      ["run", "--filter", "./npm/linter/oxlint", "build"],
+      ["run", "--filter", "./linter/adapters/oxlint", "build"],
       0,
       env,
       root,
     );
-    const plugin = path.join(root, "npm/linter/oxlint/dist/index.mjs");
-    const wrapper = path.join(root, "npm/linter/oxlint/dist/cli.mjs");
+    const plugin = path.join(root, "linter/adapters/oxlint/dist/index.mjs");
+    const wrapper = path.join(root, "linter/adapters/oxlint/dist/cli.mjs");
     const oxlint = fs
       .readdirSync(path.join(root, "node_modules/.pnpm"))
       .filter((name) => name.startsWith("oxlint@"))

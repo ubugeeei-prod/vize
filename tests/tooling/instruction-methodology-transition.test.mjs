@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
@@ -12,12 +13,13 @@ import {
   ratchetBudgets,
   validateBudgets,
   validateMeasurement,
-} from "../../tools/benchmarks/scripts/instruction-counts-lib.mjs";
+} from "../../.x/benchmarks/scripts/instruction-counts-lib.mjs";
 import {
   formatterInstructionSuites,
   instructionSuiteSource,
   levelInstructionSuites,
-} from "../../tools/benchmarks/scripts/instruction-counts-suites.mjs";
+} from "../../.x/benchmarks/scripts/instruction-counts-suites.mjs";
+import { roleFolderPath } from "../../.x/support/role-move-source.ts";
 import { assertActiveInstructionFixture } from "./support/musea-inline-instruction-fixture.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -106,7 +108,7 @@ function rebase(family) {
 }
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const cli = (args) =>
-  spawnSync(process.execPath, ["tools/benchmarks/scripts/instruction-counts.mjs", ...args], {
+  spawnSync(process.execPath, [".x/benchmarks/scripts/instruction-counts.mjs", ...args], {
     cwd: root,
     encoding: "utf8",
   });
@@ -299,17 +301,21 @@ for (const family of families) {
     assert.throws(() => ratchetBudgets(extra, old), /preserve every original cap and identity/);
   });
 
-  void test(`${family.name}: CLI accepts the current registry and refuses historical reports`, () => {
+  void test(`${family.name}: CLI accepts the current registry and refuses historical reports`, (context) => {
     const mode = family.name === "formatter" ? ["--formatter"] : [];
+    // The archived registry names its inputs as before they moved.
+    const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vize-instruction-base-"));
+    context.after(() => fs.rmSync(directory, { recursive: true, force: true }));
+    const base = path.join(directory, "budgets.toml");
+    const archived = fs.readFileSync(path.join(fixture, `${family.name}-rust1991.toml`), "utf8");
+    fs.writeFileSync(
+      base,
+      archived.replace(/(?<=fixture = ")[^":]+(?=")/g, (input) => roleFolderPath(input)),
+    );
     const verified = cli(
       family.name === "level"
         ? [...mode, "--verify-budgets"]
-        : [
-            ...mode,
-            "--verify-budgets",
-            "--base-budgets",
-            path.join(fixture, `${family.name}-rust1991.toml`),
-          ],
+        : [...mode, "--verify-budgets", "--base-budgets", base],
     );
     assert.equal(verified.status, 0, verified.stderr);
     assert.match(
@@ -385,7 +391,7 @@ for (const family of families) {
 
   void test(`${family.name}: active rows may only lower caps or re-pin an input to its committed bench`, () => {
     const { current: old } = packet(family);
-    const active = loadBudgets(path.join(root, "docs/davinci/plan", family.active)).instruction;
+    const active = loadBudgets(path.join(root, "docs/next/plan", family.active)).instruction;
     verifyActiveRows(family, active, old.instruction);
     const ids = Object.keys(old.instruction);
     const check = (change) => {

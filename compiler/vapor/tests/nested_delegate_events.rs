@@ -4,8 +4,8 @@
     reason = "test fixtures and insta snapshots use std strings and format"
 )]
 
-use vize_atelier_vapor::{VaporCompilerOptions, compile_vapor};
 use vize_carton::Allocator;
+use vize_compiler_vapor::{VaporCompilerOptions, compile_vapor};
 
 fn registrations(source: &str) -> Vec<String> {
     let allocator = Allocator::default();

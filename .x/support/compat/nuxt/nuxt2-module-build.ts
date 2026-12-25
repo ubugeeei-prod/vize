@@ -25,7 +25,7 @@ const adapterLoaded = process.env.VIZE_NUXT2_BRIDGE_PLAIN_HOST !== "true";
 assert.ok(adapterLoaded || vite, "the plain-host causal control is specific to Bridge Vite");
 const fixture = path.join(
   root,
-  "tools/support/compat/nuxt/fixtures",
+  ".x/support/compat/nuxt/fixtures",
   bridge ? "nuxt2-bridge-module-build" : "nuxt2-module-build",
 );
 const nuxtVersion = bridge ? "2.18.1" : "2.17.3";
@@ -35,7 +35,7 @@ const cli = vite
     ? "node_modules/@nuxt/bridge/bin/nuxt2.cjs"
     : "node_modules/nuxt/bin/nuxt.js";
 const packageRoot = path.join(fixture, "node_modules/@vizejs/nuxt");
-const candidateDist = path.join(root, "npm/framework/nuxt/dist");
+const candidateDist = path.join(root, "builders/nuxt/dist");
 const artifacts = path.resolve(process.argv[2] ?? path.join(os.tmpdir(), "vize-nuxt2-build"));
 fs.mkdirSync(artifacts, { recursive: true });
 let cleanupBridgeSource: (() => void) | undefined;
@@ -188,7 +188,7 @@ async function verifyBrowser(port: number, mode: "production" | "development") {
 const swapped = (
   [
     ["nuxt", candidateDist],
-    ["nuxt-lint-config", path.join(root, "npm/framework/nuxt-lint-config/dist")],
+    ["nuxt-lint-config", path.join(root, "linter/adapters/nuxt-lint-config/dist")],
   ] as const
 ).map(([name, candidate]) => ({
   candidate,
@@ -202,9 +202,7 @@ try {
   cleanupBridgeSource = bridge ? prepareNuxt2BridgeSource(root, fixture, artifacts) : undefined;
   assert.equal(
     at(readJson(path.join(packageRoot, "package.json")), "version"),
-    bridge
-      ? at(readJson(path.join(root, "npm/framework/nuxt/package.json")), "version")
-      : "0.429.1",
+    bridge ? at(readJson(path.join(root, "builders/nuxt/package.json")), "version") : "0.429.1",
   );
   assert.equal(
     at(readJson(path.join(fixture, "node_modules/nuxt/package.json")), "version"),

@@ -11,7 +11,7 @@ use std::{
     process::{Command, Stdio},
 };
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode};
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcParseOptions, SfcScriptOutputMode, compile_sfc_for_adapter, parse_sfc,
 };
 
@@ -34,7 +34,7 @@ fn compile(
     filename: &str,
     production: bool,
     inline: bool,
-) -> vize_atelier_sfc::SfcCompileResult {
+) -> vize_compiler_sfc::SfcCompileResult {
     let descriptor = parse_sfc(
         source,
         SfcParseOptions {
@@ -68,7 +68,7 @@ fn compile(
     let plain = build(false);
     let mapped = build(true);
     std::fs::write(
-        custody_file(&vize_l0::cstr!(
+        custody_file(&vize_shared_lib::cstr!(
             "vapor-setup-resolution-compile-{fixture}-{production}-{inline}.json"
         )),
         serde_json::to_vec(&json!({"fixture":fixture,"source":source,"filename":filename,"production":production,"inline":inline,"plain":plain,"mapped":mapped})).expect("whole compile packet"),
@@ -127,7 +127,7 @@ fn recursive_original_and_binding_precedence_mount_like_locked_vue() {
                     .expect("stdin")
                     .write_all(input.to_string().as_bytes());
                 let result = child.wait_with_output().expect("reap runtime process");
-                std::fs::write(custody_file(&vize_l0::cstr!("vapor-setup-resolution-{fixture}-{production}-{inline}.json")), serde_json::to_vec(&json!({"input":input,"success":result.status.success(),"stdout":result.stdout,"stderr":result.stderr,"stdinError":write.as_ref().err().map(ToString::to_string)})).expect("whole raw packet")).expect("retain before assertion");
+                std::fs::write(custody_file(&vize_shared_lib::cstr!("vapor-setup-resolution-{fixture}-{production}-{inline}.json")), serde_json::to_vec(&json!({"input":input,"success":result.status.success(),"stdout":result.stdout,"stderr":result.stderr,"stdinError":write.as_ref().err().map(ToString::to_string)})).expect("whole raw packet")).expect("retain before assertion");
                 write.expect("complete packet");
                 assert!(
                     result.status.success(),

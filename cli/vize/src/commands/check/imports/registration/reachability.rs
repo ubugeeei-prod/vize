@@ -12,14 +12,14 @@ use super::{
 /// the former path-history behavior for differential and tracked-input controls.
 /// Bare alias proof histories and package invalidation inputs are always retained.
 pub(super) fn scan_route_reachability<const RECORD_INPUTS: bool>(
-    route: &vize_canon::PackageRoute,
-    sources: &mut vize_canon::batch::ReachabilitySources,
+    route: &vize_typechecker::PackageRoute,
+    sources: &mut vize_typechecker::batch::ReachabilitySources,
     canonical_paths: &mut CanonicalPathCache,
     options: ImportFileOptions,
     aliases: Option<&PathAliasResolver>,
-    packages: &mut vize_canon::PackageRouteResolver,
-) -> vize_canon::batch::PackageRouteReachability {
-    vize_canon::batch::scan_package_route_reachability(
+    packages: &mut vize_typechecker::PackageRouteResolver,
+) -> vize_typechecker::batch::PackageRouteReachability {
+    vize_typechecker::batch::scan_package_route_reachability(
         route,
         sources,
         |importer, nested_specifier| {
@@ -42,14 +42,14 @@ pub(super) fn scan_route_reachability<const RECORD_INPUTS: bool>(
                     nested_mode,
                     None,
                     None,
-                    std::iter::empty::<vize_l0::String>(),
+                    std::iter::empty::<vize_shared_lib::String>(),
                 ),
             };
             let (nested, consulted) = packages
                 .lookup_with_context(
                     nested_dir,
                     nested_specifier,
-                    vize_canon::PackageSourceOptions::new(options.include_js),
+                    vize_typechecker::PackageSourceOptions::new(options.include_js),
                     nested_context,
                 )
                 .into_parts();
@@ -78,7 +78,7 @@ fn resolve_local<const RECORD_INPUTS: bool>(
         }
     };
     if is_relative_specifier(specifier) {
-        return resolve_base(&vize_l0::typescript_ownership::join_specifier(
+        return resolve_base(&vize_shared_lib::typescript_ownership::join_specifier(
             dir, specifier,
         ));
     }

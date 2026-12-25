@@ -90,7 +90,7 @@ fn collect_roots(
     cache: &mut TsconfigInputCache,
     canonical_paths: &mut CanonicalPathCache,
     check_ignore_set: Option<&ignores::CheckIgnoreSet>,
-    package_routes: &mut vize_canon::PackageRouteResolver,
+    package_routes: &mut vize_typechecker::PackageRouteResolver,
 ) -> CollectedRoots {
     let include_js =
         !args.patterns.is_empty() || project_graph_allows_js(invocation_tsconfig_path, cache);
@@ -146,7 +146,7 @@ fn prepare_candidate(
     caches: &mut PreparationCaches<'_>,
     discovered: Option<DiscoveredImports>,
     (shared, shares_declarations): (&shared_declarations::SharedDeclarations, bool),
-) -> Result<ProgramPreparation, vize_l0::String> {
+) -> Result<ProgramPreparation, vize_shared_lib::String> {
     let initial_root = candidate
         .tsconfig_path
         .as_deref()
@@ -260,7 +260,7 @@ fn prepare_candidate(
             .map(|path| canonical_paths.canonicalize(&path)),
     );
     let mut foreign_declarations = Vec::new();
-    let mut declared = vize_l0::FxHashSet::default();
+    let mut declared = vize_shared_lib::FxHashSet::default();
     for source in foreign_sources {
         let canonical = canonical_paths.canonicalize(&source.path);
         if let Some(declaration) = shared.declaration_for(&source.owner, &canonical) {

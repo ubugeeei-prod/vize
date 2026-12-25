@@ -1,8 +1,8 @@
 use super::support::*;
 use std::sync::atomic::Ordering;
-use vize_l0::{String, cstr};
-use vize_l1::markup::{ArgSyntax, DirectivePrefix};
-use vize_patina::{HelpLevel, Locale, native::template::NativeTemplateAttributeProfile as Profile};
+use vize_ir_l1::markup::{ArgSyntax, DirectivePrefix};
+use vize_linter::{HelpLevel, Locale, native::template::NativeTemplateAttributeProfile as Profile};
+use vize_shared_lib::{String, cstr};
 
 #[test]
 fn actual_static_attribute_tokens_ordinals_opaque_values_and_unicode_ranges_are_preserved() {
@@ -106,14 +106,14 @@ fn fixed_bind_prop_full_names_modifiers_and_non_ascii_arguments_retain_original_
         } else {
             assert_eq!(
                 geometry.name,
-                vize_l0::Span::new(span(source, head).start, span(source, head).start)
+                vize_shared_lib::Span::new(span(source, head).start, span(source, head).start)
             );
         }
         let end = span(source, head).end;
         assert_eq!(
             geometry.modifiers,
             if modifiers.is_empty() {
-                vize_l0::Span::new(end, end)
+                vize_shared_lib::Span::new(end, end)
             } else {
                 span(source, modifiers)
             }
@@ -267,7 +267,7 @@ fn duplicate_registered_names_preserve_actual_instance_order_and_each_profile_co
         configured
             .lint_native_template(source, "exact.vue")
             .unwrap_err(),
-        vize_patina::native::template::NativeTemplateLintRefusal::UnsupportedAttribute {
+        vize_linter::native::template::NativeTemplateLintRefusal::UnsupportedAttribute {
             span: span(source, ":x='v'")
         }
     );

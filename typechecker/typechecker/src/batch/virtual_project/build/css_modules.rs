@@ -2,13 +2,13 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-use vize_atelier_sfc::SfcDescriptor;
 use vize_carton::{String as CompactString, ToCompactString};
+use vize_compiler_sfc::SfcDescriptor;
 
 use crate::virtual_ts::{
     CSS_MODULE_GLOBAL_MARKER, ResolveStyleClassNames, TemplateGlobal, VirtualTsOptions,
 };
-use vize_l1::css::AuthoredClasses;
+use vize_ir_l1::css::AuthoredClasses;
 
 pub(crate) fn virtual_ts_options_for_descriptor(
     base: &VirtualTsOptions,
@@ -73,7 +73,7 @@ pub(crate) fn style_scoped_class_names(
         if !included || style.src.is_some() {
             continue;
         }
-        let classes = vize_l1::container::lang::style_lang(style.lang.as_deref())
+        let classes = vize_ir_l1::container::lang::style_lang(style.lang.as_deref())
             .ok()
             .and_then(|language| language.authored_classes(&style.content))
             .map(AuthoredClasses::into_names);
@@ -132,10 +132,10 @@ fn css_module_types(
 /// that adds rules, CSS Modules composition, or an imported stylesheet the
 /// project has not asked to resolve).
 fn css_module_block_shape(
-    style: &vize_atelier_sfc::SfcStyleBlock<'_>,
+    style: &vize_compiler_sfc::SfcStyleBlock<'_>,
     resolve_style_imports: bool,
 ) -> Option<CssModuleShape> {
-    let language = vize_l1::container::lang::style_lang(style.lang.as_deref()).ok()?;
+    let language = vize_ir_l1::container::lang::style_lang(style.lang.as_deref()).ok()?;
     if contains_dynamic_css_module_exports(&style.content) {
         return None;
     }
@@ -165,7 +165,7 @@ fn css_module_block_shape(
 /// name with equal classes is only a duplicate identifier while different
 /// classes also change the declared type, as `vue-tsc` reports.
 pub(crate) fn css_module_block_type(
-    style: &vize_atelier_sfc::SfcStyleBlock<'_>,
+    style: &vize_compiler_sfc::SfcStyleBlock<'_>,
     strict: bool,
 ) -> CompactString {
     match css_module_block_shape(style, false) {
@@ -256,7 +256,7 @@ mod tests {
     use std::collections::BTreeSet;
 
     use vize_carton::String as CompactString;
-    use vize_l1::css::{AuthoredClasses, lang::StyleLanguage};
+    use vize_ir_l1::css::{AuthoredClasses, lang::StyleLanguage};
 
     use super::{
         contains_dynamic_css_module_exports, css_import_targets, css_module_block_shape,
@@ -273,7 +273,7 @@ mod tests {
 
     fn module_type(source: &str) -> CompactString {
         let descriptor =
-            vize_atelier_sfc::parse_sfc(source, Default::default()).expect("SFC parses");
+            vize_compiler_sfc::parse_sfc(source, Default::default()).expect("SFC parses");
         css_module_block_type(&descriptor.styles[0], true)
     }
 
@@ -332,7 +332,7 @@ mod tests {
     fn imported_stylesheets_close_the_shape_only_when_resolved() {
         let source = "<style module>\n@import \"./base.css\";\n.root {}\n</style>\n";
         let descriptor =
-            vize_atelier_sfc::parse_sfc(source, Default::default()).expect("SFC parses");
+            vize_compiler_sfc::parse_sfc(source, Default::default()).expect("SFC parses");
         let style = &descriptor.styles[0];
 
         assert!(css_module_block_shape(style, false).is_none());
@@ -402,7 +402,7 @@ mod tests {
     fn local_classes_in_global_selectors_keep_the_strict_module_shape() {
         let source = "<style module>.active:global(.loaded) { color: red; }</style>";
         let descriptor =
-            vize_atelier_sfc::parse_sfc(source, Default::default()).expect("SFC parses");
+            vize_compiler_sfc::parse_sfc(source, Default::default()).expect("SFC parses");
         let shape =
             css_module_block_shape(&descriptor.styles[0], false).expect("known local exports");
         assert_eq!(css_module_type(&shape, true), r#"{ "active": string; }"#);
@@ -416,7 +416,7 @@ mod tests {
     fn composed_exports_still_need_the_existing_dynamic_fallback() {
         let source = r#"<style module>.active:global(.loaded) { composes: other from "./base.css"; }</style>"#;
         let descriptor =
-            vize_atelier_sfc::parse_sfc(source, Default::default()).expect("SFC parses");
+            vize_compiler_sfc::parse_sfc(source, Default::default()).expect("SFC parses");
         assert!(css_module_block_shape(&descriptor.styles[0], false).is_none());
         assert_eq!(
             css_module_block_type(&descriptor.styles[0], true),
@@ -470,7 +470,7 @@ mod tests {
     fn scoped_class_names_read_each_block_in_its_language() {
         let source = "<style scoped lang=\"scss\">\n.card { &__title {} }\n</style>\n<style scoped lang=\"sass\">\n.list\n  &-item\n    color: red\n</style>\n<style scoped lang=\"unknown\">\n.opaque {}\n</style>\n";
         let descriptor =
-            vize_atelier_sfc::parse_sfc(source, Default::default()).expect("SFC parses");
+            vize_compiler_sfc::parse_sfc(source, Default::default()).expect("SFC parses");
         assert_eq!(
             style_scoped_class_names(&descriptor, ResolveStyleClassNames::Scoped),
             ["card", "card__title", "list", "list-item"]

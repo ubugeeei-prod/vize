@@ -382,8 +382,8 @@ const result = formatSfc(source, {
 
 ## Rust ライブラリを使う
 
-`vize_glyph` は Vize のリリースごとに、他の Vize crate と同じバージョンで crates.io に公開されます。
+`vize_formatter` は Vize のリリースごとに、他の Vize crate と同じバージョンで crates.io に公開されます。
 
 ```bash
-cargo add vize_glyph
+cargo add vize_formatter
 ```

@@ -2,7 +2,7 @@
 
 use super::config::Linter;
 use crate::rules::musea::PreferDesignTokensConfig;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 impl Linter {
     /// Configure design tokens for `musea/prefer-design-tokens`.

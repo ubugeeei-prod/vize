@@ -7,12 +7,12 @@
 //! caller retains the complete artifact, source and provenance diagnostics.
 
 use oxc_syntax::precedence::{GetPrecedence, Precedence};
-use vize_l0::{Span, ensure_sufficient_stack, id::NodeId};
-use vize_l2::expr::ExprRef;
-use vize_l2::op::Op;
-use vize_l2::walk::NodeRef;
-use vize_l3::decision::dom::{DomAnalysis, DomRootKind, DomUnsupported};
-use vize_l3::decision::{DecisionAnalysis, DecisionTables, policy::TargetPolicy};
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::Op;
+use vize_ir_l2::walk::NodeRef;
+use vize_ir_l3::decision::dom::{DomAnalysis, DomRootKind, DomUnsupported};
+use vize_ir_l3::decision::{DecisionAnalysis, DecisionTables, policy::TargetPolicy};
+use vize_shared_lib::{Span, ensure_sufficient_stack, id::NodeId};
 
 use crate::expr::{AccessProvider, EmitError as ExpressionError, ResolvedExpressions};
 use crate::runtime::{Runtime, Vocabulary, vocabulary};

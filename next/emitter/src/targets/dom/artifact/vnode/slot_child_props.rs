@@ -2,7 +2,7 @@
 //! Split out of `vnode.rs` to keep it inside the source budget.
 
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l2::op::{BindingOp, ElementOp, Op};
+use vize_ir_l2::op::{BindingOp, ElementOp, Op};
 
 use super::super::EmitCx;
 use super::super::props_static::PropHoistPosition;

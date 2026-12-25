@@ -18,7 +18,7 @@
 //!    like the same block lowered as its own root.
 //!
 //! Regenerate the golden after a deliberate recipe change (which must bump
-//! the stage's `vize_l0::key::schema` version in the same change):
+//! the stage's `vize_shared_lib::key::schema` version in the same change):
 //!
 //! ```text
 //! UPDATE_KEY_GOLDENS=1 cargo test -p vize_davinci --test artifact_keys
@@ -34,11 +34,11 @@ use std::collections::BTreeMap;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
-use vize_l0::key::{ArtifactKey, source_block_key};
-use vize_l0::{Allocator, SourceRoot, String};
-use vize_l1_to_l2::key::SurfacePage;
-use vize_l2::dump::Page as L2Page;
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_ir_l1_to_l2::key::SurfacePage;
+use vize_ir_l2::dump::Page as L2Page;
+use vize_shared_lib::key::{ArtifactKey, source_block_key};
+use vize_shared_lib::{Allocator, SourceRoot, String};
 
 type Keys = BTreeMap<String, ArtifactKey>;
 
@@ -78,12 +78,12 @@ fn label(block: &str, stage: &str) -> String {
 /// and lowered with file-absolute spans (the production shape).
 fn template_keys(source: &str, block: &str, start: u32) -> (ArtifactKey, ArtifactKey) {
     let allocator = Allocator::default();
-    let (tree, errors) = vize_l1::markup::parse(&allocator, block);
+    let (tree, errors) = vize_ir_l1::markup::parse(&allocator, block);
     let s1 = ArtifactKey::of(&SurfacePage(&tree), start);
     let frame = SourceRoot::new(source)
         .and_then(|root| root.block(block, start))
         .expect("template block frame");
-    let lowered = vize_l1_to_l2::lower_source_block(&allocator, &tree, &errors, frame);
+    let lowered = vize_ir_l1_to_l2::lower_source_block(&allocator, &tree, &errors, frame);
     let s2 = ArtifactKey::of(&L2Page::of(&lowered.artifact.root.ops), start);
     (s1, s2)
 }

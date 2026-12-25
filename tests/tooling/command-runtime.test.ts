@@ -21,7 +21,7 @@ import {
   runCommand,
   trimWhitespace,
   writeFileDurably,
-} from "../../tools/support/command-runtime.ts";
+} from "../../.x/support/command-runtime.ts";
 import { repoRoot } from "./_helpers/tool-commands.ts";
 
 void test("text helpers keep the previous trim, ordering and join semantics", () => {
@@ -35,7 +35,7 @@ void test("text helpers keep the previous trim, ordering and join semantics", ()
     "aa.node",
   ]);
   assert.equal(joinPath("/usr/local", "/usr"), path.join("/usr/local", "usr"));
-  assert.equal(joinPath("npm/native", "../../target"), "target");
+  assert.equal(joinPath("ffi/node", "../../target"), "target");
   assert.equal(joinPath("", ""), ".");
 });
 
@@ -99,7 +99,7 @@ void test("child processes report exit codes, signals and spawn failures", () =>
 });
 
 void test("an unexpected command error exits with status 1 and its message on stderr", () => {
-  const runtime = pathToFileURL(path.join(repoRoot, "tools/support/command-runtime.ts")).href;
+  const runtime = pathToFileURL(path.join(repoRoot, ".x/support/command-runtime.ts")).href;
   const result = spawnSync(
     process.execPath,
     [toolingProgram("workflow/throw-from-command-entrypoint.js"), runtime],

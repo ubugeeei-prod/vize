@@ -10,12 +10,12 @@ use std::ops::Range;
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-use vize_canon::batch::{
+use vize_shared_lib::cstr;
+use vize_typechecker::batch::{
     ImportRewriter, VueDocumentVirtualTs, VueDocumentVirtualTsOptions,
     generate_vue_content_mapper_transform, generate_vue_document_virtual_ts_with_options,
 };
-use vize_canon::virtual_ts::{VirtualTsOptions, VizeSemanticLinkKind};
-use vize_l0::cstr;
+use vize_typechecker::virtual_ts::{VirtualTsOptions, VizeSemanticLinkKind};
 
 type ProbeResult<T> = Result<T, Box<dyn std::error::Error>>;
 

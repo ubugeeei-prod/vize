@@ -1,8 +1,10 @@
 #![expect(clippy::expect_used, reason = "tests assert by panicking")]
 use std::path::{Path, PathBuf};
 
-use vize_canon::{CorsaBridge, CorsaBridgeConfig, LspHover, LspHoverContents, LspMarkedString};
-use vize_l0::ToCompactString;
+use vize_shared_lib::ToCompactString;
+use vize_typechecker::{
+    CorsaBridge, CorsaBridgeConfig, LspHover, LspHoverContents, LspMarkedString,
+};
 
 mod compiler_snapshot;
 mod shared_editor_session;
@@ -329,6 +331,6 @@ fn workspace_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .and_then(Path::parent)
-        .expect("vize_canon should live under crates/")
+        .expect("vize_typechecker should live under crates/")
         .to_path_buf()
 }

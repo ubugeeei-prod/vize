@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/checks/pr-rust-products.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/workflows/checks/pr-rust-products.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Rust product checks
 on:
   workflow_call:
@@ -79,7 +79,7 @@ jobs:
         run: >-
           node --test tests/tooling/inspector-production-mode.test.ts tests/tooling/inspector-ssr-css-vars.test.ts
       - name: Test canonical native content classification
-        if: ${{ matrix.cohort == 'lint-and-format' && contains(fromJSON(inputs.rust-plan).packages, 'vize_patina') }}
+        if: ${{ matrix.cohort == 'lint-and-format' && contains(fromJSON(inputs.rust-plan).packages, 'vize_linter') }}
         run: node --test tests/tooling/patina-native-svg-content-oracle.test.ts
       - name: Select Rust runtime envelope
         run: . "${{ env.VIZE_CI_FILES }}/select-rust-runtime-envelope.sh"
@@ -89,7 +89,7 @@ jobs:
       - name: Install Pkl CLI
         run: npm install --global @pkl-community/pkl@0.27.2
       - name: Hydrate the required ElementPlus projection fixture
-        if: ${{ (github.event_name == 'merge_group' || matrix.cohort == 'typechecker') && contains(fromJSON(inputs.rust-plan).packages, 'vize_canon') }}
+        if: ${{ (github.event_name == 'merge_group' || matrix.cohort == 'typechecker') && contains(fromJSON(inputs.rust-plan).packages, 'vize_typechecker') }}
         uses: ./.github/actions/hydrate-pinned-fixture
         with: { fixture: tests/_fixtures/_git/element-plus }
       - name: Build and run the affected Rust test cohort
@@ -121,7 +121,7 @@ jobs:
         id: cases
         if: ${{ !cancelled() && hashFiles(format('target/nextest/{0}/junit.xml', env.NEXTEST_PROFILE)) != '' }}
         env: { TEST_CASES_JOB: "Rust tests (${{ matrix.name }})" }
-        run: node tools/support/compat/github/test-cases.ts nextest "target/nextest/$NEXTEST_PROFILE/junit.xml" "$RUNNER_TEMP/test-cases-rust-$COHORT.json"
+        run: node .x/support/compat/github/test-cases.ts nextest "target/nextest/$NEXTEST_PROFILE/junit.xml" "$RUNNER_TEMP/test-cases-rust-$COHORT.json"
       - name: Upload Rust test cases
         if: ${{ !cancelled() && steps.cases.outcome == 'success' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -135,7 +135,7 @@ jobs:
         if: ${{ !cancelled() && matrix.cohort == 'typechecker' && steps.cohort.outcome == 'failure' }}
         env:
           VIZE_ORIGINAL_COHORT_OUTCOME: ${{ steps.cohort.outcome }}
-        run: node tools/support/compat/github/capture-computed-event-snapshots.ts "$RUNNER_TEMP/rust-build-evidence"
+        run: node .x/support/compat/github/capture-computed-event-snapshots.ts "$RUNNER_TEMP/rust-build-evidence"
       - name: Retain genuine pending Canon snapshot observations
         # Observation transport only; the original failed test remains failed.
         # Pending files are reviewed before any checked-in golden changes.
@@ -144,9 +144,9 @@ jobs:
         with:
           name: pending-canon-snapshots-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
-            crates/vize/**/*.snap.new
-            crates/vize_canon/**/*.snap.new
-            crates/vize_canon/src/virtual_ts/snapshots/computed-event-capture.json
+            cli/vize/**/*.snap.new
+            typechecker/typechecker/**/*.snap.new
+            typechecker/typechecker/src/virtual_ts/snapshots/computed-event-capture.json
           if-no-files-found: ignore
           retention-days: 7
       - name: Retain genuine pending Maestro snapshot observations
@@ -155,7 +155,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: pending-maestro-snapshots-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: crates/vize_maestro/**/*.snap.new
+          path: language_tools/server/**/*.snap.new
           if-no-files-found: ignore
           retention-days: 7
       - name: Retain genuine pending Vapor snapshot observations
@@ -164,12 +164,12 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: pending-vapor-snapshots-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: crates/vize_atelier_vapor/**/*.snap.new
+          path: compiler/vapor/**/*.snap.new
           if-no-files-found: ignore
           retention-days: 7
       - name: Preserve actual Rust build units and fresh timing HTML
         if: ${{ always() }}
-        run: node tools/support/compat/github/rust-build-evidence.ts collect "$RUNNER_TEMP/rust-build-evidence"
+        run: node .x/support/compat/github/rust-build-evidence.ts collect "$RUNNER_TEMP/rust-build-evidence"
       - name: Upload Rust build evidence
         if: ${{ always() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -237,4 +237,4 @@ jobs:
       - name: Install frozen source dependencies
         run: vp install --frozen-lockfile --prefer-offline
       - name: Run the feature rows
-        run: node tools/ci/commands/rust-feature-tests.ts run "$ROWS"
+        run: node .x/ci/commands/rust-feature-tests.ts run "$ROWS"

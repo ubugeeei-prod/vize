@@ -8,8 +8,8 @@ mod support {
 }
 
 use support::vue_setup::{corpus, observe, slice, text};
-use vize_l0::{String, cstr};
-use vize_l2::framework::vue::{ContractSource, SetupAnalysis};
+use vize_ir_l2::framework::vue::{ContractSource, SetupAnalysis};
+use vize_shared_lib::{String, cstr};
 
 /// `(name, required, value, default)` of one prop.
 type Row = (String, bool, Option<String>, Option<String>);
@@ -250,7 +250,7 @@ fn rejected_declarations_are_reported() {
         "defineProps<{ a: string }>({ b: String })\n\
          const props = defineProps(['c', '\\u0064'])",
     );
-    let slices = |spans: &[vize_l0::Span]| -> Vec<String> {
+    let slices = |spans: &[vize_shared_lib::Span]| -> Vec<String> {
         spans
             .iter()
             .map(|span| slice(&content, base, *span).unwrap_or_default())
@@ -287,7 +287,7 @@ fn rejected_declarations_are_reported() {
 /// `Pick<CascaderCommonProps, …>` the same way. An exception counts only
 /// when the file belongs to the compared corpus, regardless of hydration.
 const CROQUIS_DIFFERENCES: &[&str] = &[
-    "npm/ui/src/families/navigation/pagination/pagination.vue",
+    "ui/ui/src/families/navigation/pagination/pagination.vue",
     "tests/_fixtures/_git/element-plus/packages/components/cascader-panel/src/menu.vue",
 ];
 
@@ -325,7 +325,7 @@ fn every_corpus_props_contract_matches_croquis() {
                 })
                 .collect(),
         );
-        let parsed = vize_croquis::script_parser::parse_script_setup(&content);
+        let parsed = vize_semantic::script_parser::parse_script_setup(&content);
         let oracle = pairs(
             parsed
                 .macros

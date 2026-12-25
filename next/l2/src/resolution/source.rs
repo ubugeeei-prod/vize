@@ -3,7 +3,7 @@
 use oxc_ast::ast::{Expression, ModuleExportName, Program};
 use oxc_parser::AdmittedProgram;
 use oxc_span::{GetSpan, SourceType};
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use super::{ResolutionError, ResolutionErrorKind, sink::ReferenceSink, walk};
 use crate::expr::JsExpr;

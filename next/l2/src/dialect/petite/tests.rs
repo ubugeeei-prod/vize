@@ -2,8 +2,8 @@
 
 use oxc_ast::ast::{Expression, PropertyKey};
 use oxc_span::GetSpan;
-use vize_l0::{Allocator, SourceRoot, Span};
-use vize_l1::markup::htmlish::document::ParsedDocument;
+use vize_ir_l1::markup::htmlish::document::ParsedDocument;
+use vize_shared_lib::{Allocator, SourceRoot, Span};
 
 use super::{PetiteDirectiveKind as Kind, PetiteDocument, PetiteScopeShape};
 use crate::expr::{ExprRef, OpaqueReason};

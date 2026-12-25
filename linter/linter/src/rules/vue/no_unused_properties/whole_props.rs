@@ -3,7 +3,7 @@
 //! through parentheses and comments. A computed read may use any prop.
 use oxc_ast::ast::{Expression, IdentifierReference, StaticMemberExpression};
 use oxc_ast_visit::{Visit, walk::walk_static_member_expression};
-use vize_l0::{CompactString, FxHashSet};
+use vize_shared_lib::{CompactString, FxHashSet};
 
 pub(super) const PROPS_OBJECT: &str = "$props";
 

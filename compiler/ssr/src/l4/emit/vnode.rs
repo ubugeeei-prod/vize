@@ -3,9 +3,9 @@
 //! trees built from the same plan ranges as the push form.
 
 use vize_atelier_core::RuntimeHelper;
-use vize_l0::{String, ToCompactString, cstr};
-use vize_l2::op as l2;
-use vize_l4::targets::dom::artifact::{TransformContent, decode_ssr_static_text};
+use vize_compiler_emitter::targets::dom::artifact::{TransformContent, decode_ssr_static_text};
+use vize_ir_l2::op as l2;
+use vize_shared_lib::{String, ToCompactString, cstr};
 
 use super::slots::Ranges;
 use super::{Emitter, Result, plan_source, text};
@@ -140,25 +140,27 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
             }
             (Kind::OpenElement, Source::Element(element)) => {
                 let expression =
-                    vize_l0::ensure_sufficient_stack(|| self.vnode_element(element, None))?;
+                    vize_shared_lib::ensure_sufficient_stack(|| self.vnode_element(element, None))?;
                 self.push_child(children, expression);
             }
             (Kind::Component, Source::Component(component)) => {
-                let expression =
-                    vize_l0::ensure_sufficient_stack(|| self.vnode_component(component, None))?;
+                let expression = vize_shared_lib::ensure_sufficient_stack(|| {
+                    self.vnode_component(component, None)
+                })?;
                 self.push_child(children, expression);
             }
             (Kind::SlotOutlet, Source::Slot(slot)) => {
                 let expression =
-                    vize_l0::ensure_sufficient_stack(|| self.vnode_outlet(slot, None))?;
+                    vize_shared_lib::ensure_sufficient_stack(|| self.vnode_outlet(slot, None))?;
                 self.push_child(children, expression);
             }
             (Kind::If, Source::If(if_op)) => {
-                let expression = vize_l0::ensure_sufficient_stack(|| self.vnode_if(if_op))?;
+                let expression = vize_shared_lib::ensure_sufficient_stack(|| self.vnode_if(if_op))?;
                 self.push_child(children, expression);
             }
             (Kind::For, Source::For(for_op)) => {
-                let expression = vize_l0::ensure_sufficient_stack(|| self.vnode_for(for_op))?;
+                let expression =
+                    vize_shared_lib::ensure_sufficient_stack(|| self.vnode_for(for_op))?;
                 self.push_child(children, expression);
             }
             (Kind::Comment, Source::Comment(comment)) => {
@@ -328,7 +330,7 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
 
     /// `_withCtx((params) => [children])`.
     pub(super) fn vnode_slot_fn(&mut self, spec: &super::slots::SlotSpec) -> Result<String> {
-        let mut params = vize_l0::FxHashSet::default();
+        let mut params = vize_shared_lib::FxHashSet::default();
         if let Some(pattern) = spec.pattern.as_deref() {
             crate::codegen::helpers::extract_destructure_params(pattern.trim(), &mut params);
         }

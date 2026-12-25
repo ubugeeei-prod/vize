@@ -1,5 +1,5 @@
 use oxc_span::{FileExtension, SourceType};
-use vize_glyph::{
+use vize_formatter::{
     Allocator, EndOfLine, FormatOptions, TrailingComma, format_script_with_source_type, format_sfc,
 };
 

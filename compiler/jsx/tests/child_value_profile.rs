@@ -7,8 +7,8 @@
 
 use serde_json::json;
 use std::{hint::black_box, time::Instant};
-use vize_atelier_jsx::{JsxCompatMode, JsxCompileConfig, JsxLang, JsxOutputMode, compile_jsx};
-use vize_l0::Allocator;
+use vize_compiler_jsx::{JsxCompatMode, JsxCompileConfig, JsxLang, JsxOutputMode, compile_jsx};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn capture_child_value_compiler_profile() {

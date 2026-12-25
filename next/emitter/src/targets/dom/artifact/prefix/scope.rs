@@ -24,7 +24,7 @@
 
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::{SmallVec, String};
+use vize_shared_lib::{SmallVec, String};
 
 use super::super::options::{BindingKind, BindingTable, ReactiveRead};
 use super::globals::is_scope_chain_global;

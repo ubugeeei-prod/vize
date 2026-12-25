@@ -5,11 +5,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 
-import { runBaseline } from "../../tools/support/compat/fixtures/lint-divergence-baseline.mjs";
-import { resolveScorecardRuntime } from "../../tools/support/compat/fixtures/lint-divergence-scorecard.ts";
+import { runBaseline } from "../../.x/support/compat/fixtures/lint-divergence-baseline.mjs";
+import { resolveScorecardRuntime } from "../../.x/support/compat/fixtures/lint-divergence-scorecard.ts";
 
-import { runLintDivergenceReport } from "../../tools/support/compat/fixtures/lint-divergence-report.mjs";
-import { eslintBaselineProgram } from "../../tools/support/fixtures/lint_divergence/runtime.ts";
+import { runLintDivergenceReport } from "../../.x/support/compat/fixtures/lint-divergence-report.mjs";
+import { eslintBaselineProgram } from "../../.x/support/fixtures/lint_divergence/runtime.ts";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const baselineProgram = eslintBaselineProgram(root);
@@ -69,7 +69,7 @@ function fixture() {
 function report(args: string[]) {
   const result = spawnSync(
     process.execPath,
-    ["tools/commands/fixtures/lint-divergence-report.ts", ...args],
+    [".x/commands/fixtures/lint-divergence-report.ts", ...args],
     {
       cwd: root,
       encoding: "utf8",
@@ -264,7 +264,7 @@ test("both actual ESLint entry points validate mapped rules without linting an e
         cwd: root,
         encoding: "utf8",
         input: JSON.stringify({
-          benchPackageJson: path.join(root, "tools/benchmarks/scripts/package.json"),
+          benchPackageJson: path.join(root, ".x/benchmarks/scripts/package.json"),
           cwd: input.directory,
           files: [],
           rules,

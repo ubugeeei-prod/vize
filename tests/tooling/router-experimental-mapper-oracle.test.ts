@@ -11,7 +11,7 @@ import {
   prepareExperimentalRouterProject,
 } from "./support/router-experimental-provider.ts";
 import { assertLinearVerbatimMappings } from "./support/content-mapper-span-oracle.ts";
-import { sixElementTuples } from "../../tools/support/compat/content-mapper/wire-tuples.ts";
+import { sixElementTuples } from "../../.x/support/compat/content-mapper/wire-tuples.ts";
 
 type Packet = {
   status: number | null;

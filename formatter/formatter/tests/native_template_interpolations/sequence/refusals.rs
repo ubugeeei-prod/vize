@@ -2,17 +2,17 @@
 
 use super::{SCRIPTS, assert_preserved, format, options};
 use crate::{operands, selected};
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     ExpressionRefusal, LineEnding, NativeTemplateRefusal, native_template_document,
 };
-use vize_l0::Allocator;
-use vize_l1::embed::syntax::EmbedHole;
+use vize_ir_l1::embed::syntax::EmbedHole;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn original_unseparated_object_closer_keeps_earliest_selected_safety_refusal() {
     for script in SCRIPTS {
         let arena = Allocator::default();
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<template>{{{{a,b}}}}<p>{{{{/*原*/ a,{{b:1}}}}}}</p></template>{script}"
         );
         assert_eq!(
@@ -86,7 +86,7 @@ fn unsupported_sequence_children_or_ancestors_refuse_the_complete_selected_docum
                 continue;
             }
             let arena = Allocator::default();
-            let source = vize_l0::cstr!(
+            let source = vize_shared_lib::cstr!(
                 "<template>{{{{a,b}}}}<p>{{{{/*原*/ {content}}}}}</p></template>{script}"
             );
             let owner = selected(&arena, &source);
@@ -159,7 +159,7 @@ fn sequence_holes_and_trailing_commas_remain_syntax_refusals_after_a_supported_o
     for content in ["a,", "a,,b", "(a,)", "(,a)", "a,/*only*/", "f((a,))", ","] {
         for script in SCRIPTS {
             let arena = Allocator::default();
-            let source = vize_l0::cstr!(
+            let source = vize_shared_lib::cstr!(
                 "<template>{{{{a,b}}}}<p>{{{{/*keep*/ {content}}}}}</p></template>{script}"
             );
             let owner = selected(&arena, &source);
@@ -200,7 +200,7 @@ fn non_ascii_sequence_operator_gaps_have_no_plain_whitespace_formatting_authorit
     ] {
         for script in SCRIPTS {
             let arena = Allocator::default();
-            let source = vize_l0::cstr!("<template>{{{{{content}}}}}</template>{script}");
+            let source = vize_shared_lib::cstr!("<template>{{{{{content}}}}}</template>{script}");
             let owner = selected(&arena, &source);
             let original = operands(&owner);
             let operand = original.first().unwrap();
@@ -228,7 +228,8 @@ fn non_ascii_sequence_operator_gaps_have_no_plain_whitespace_formatting_authorit
 fn genuine_sequence_operands_cannot_be_foreign_missing_extra_reversed_or_duplicated() {
     for script in SCRIPTS {
         let arena = Allocator::default();
-        let source = vize_l0::cstr!("<template>{{{{a,b}}}}<p>{{{{c,d}}}}</p></template>{script}");
+        let source =
+            vize_shared_lib::cstr!("<template>{{{{a,b}}}}<p>{{{{c,d}}}}</p></template>{script}");
         let owner = selected(&arena, &source);
         let original = operands(&owner);
         let a = original.first().unwrap();
@@ -275,15 +276,15 @@ fn genuine_sequence_operands_cannot_be_foreign_missing_extra_reversed_or_duplica
 
 #[test]
 fn genuine_sequence_unary_children_keep_independent_depth_sixteen_and_refuse_seventeen() {
-    let supported = vize_l0::cstr!("a,{}b", "!".repeat(15));
+    let supported = vize_shared_lib::cstr!("a,{}b", "!".repeat(15));
     for script in SCRIPTS {
-        let source = vize_l0::cstr!("<template>{{{{{supported}}}}}</template>{script}");
+        let source = vize_shared_lib::cstr!("<template>{{{{{supported}}}}}</template>{script}");
         assert_eq!(
             format(&source, options(200, LineEnding::Lf)),
-            vize_l0::cstr!("{{{{ a, {}b }}}}", "! ".repeat(15))
+            vize_shared_lib::cstr!("{{{{ a, {}b }}}}", "! ".repeat(15))
         );
-        let content = vize_l0::cstr!("a,{}b", "!".repeat(16));
-        let source = vize_l0::cstr!("<template>{{{{{content}}}}}</template>{script}");
+        let content = vize_shared_lib::cstr!("a,{}b", "!".repeat(16));
+        let source = vize_shared_lib::cstr!("<template>{{{{{content}}}}}</template>{script}");
         let arena = Allocator::default();
         let owner = selected(&arena, &source);
         let original = operands(&owner);

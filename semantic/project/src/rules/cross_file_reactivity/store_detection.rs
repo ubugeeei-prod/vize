@@ -40,8 +40,8 @@ impl StoreFactories {
 
 /// Parse `source` and collect the identifiers bound to `defineStore(...)` calls.
 ///
-/// `source` is parsed as TypeScript, matching how `vize_croquis_cf` feeds module
-/// content to `vize_croquis`. A parse failure yields an empty set rather than a
+/// `source` is parsed as TypeScript, matching how `vize_semantic_project` feeds module
+/// content to `vize_semantic`. A parse failure yields an empty set rather than a
 /// best-effort guess.
 pub fn collect_store_factories(source: &str) -> StoreFactories {
     let allocator = Allocator::default();

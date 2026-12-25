@@ -6,13 +6,13 @@
 //! the same numbering rule the folio's `ops=` header states: op line,
 //! attached bindings, then children.
 
-use vize_l0::String;
-use vize_l0::id::NodeId;
-use vize_l0::side_table::SideTable;
-use vize_l1_to_l2::pass::{ModelAnalysis, SlotAnalysis};
-use vize_l2::analysis::if_facts::{BranchKeyKind, IfAnalysis};
-use vize_l2::analysis::text_facts::TextParts;
-use vize_l2::dump::{Expr as DumpExpr, Op as DumpOp, Page as L2Page};
+use vize_ir_l1_to_l2::pass::{ModelAnalysis, SlotAnalysis};
+use vize_ir_l2::analysis::if_facts::{BranchKeyKind, IfAnalysis};
+use vize_ir_l2::analysis::text_facts::TextParts;
+use vize_ir_l2::dump::{Expr as DumpExpr, Op as DumpOp, Page as L2Page};
+use vize_shared_lib::String;
+use vize_shared_lib::id::NodeId;
+use vize_shared_lib::side_table::SideTable;
 
 use super::slots::{POutlet, PUnit, has_slot_content, l2_outlet, l2_slot_active, l2_unit};
 use super::surface::PSurface;

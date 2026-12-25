@@ -7,10 +7,10 @@
     reason = "source/AST regression goldens intentionally fail immediately on a violated law"
 )]
 
-use vize_l0::{Allocator, ErrorCode, SourceRoot, Span, cstr};
-use vize_l1::framework::vue::version::v2::text::TextBoundaryKind;
-use vize_l1::framework::vue::{LegacyVueVersion, version::v2::surface};
-use vize_l1::markup::htmlish::render::check_fidelity;
+use vize_ir_l1::framework::vue::version::v2::text::TextBoundaryKind;
+use vize_ir_l1::framework::vue::{LegacyVueVersion, version::v2::surface};
+use vize_ir_l1::markup::htmlish::render::check_fidelity;
+use vize_shared_lib::{Allocator, ErrorCode, SourceRoot, Span, cstr};
 
 type TextCase<'a> = (&'a str, Vec<(&'a str, Vec<&'a str>)>);
 

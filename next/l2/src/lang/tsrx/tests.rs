@@ -1,9 +1,9 @@
 extern crate std;
 
 use alloc::vec::Vec;
-use vize_l0::dump::{Dump, Mode};
-use vize_l0::{Allocator, String};
-use vize_l1::markup::tsrx::{RegionSite, parse};
+use vize_ir_l1::markup::tsrx::{RegionSite, parse};
+use vize_shared_lib::dump::{Dump, Mode};
+use vize_shared_lib::{Allocator, String};
 
 use super::{TsrxIssue, TsrxIssueKind, lower};
 use crate::dump::Page;
@@ -212,8 +212,11 @@ fn retained_expressions_project_absolute_host_spans() {
     let right = value
         .ast_span_to_source(oxc_span::GetSpan::span(&binary.right))
         .unwrap();
-    assert_eq!(right, vize_l0::Span::new(4, 5));
-    assert_eq!(value.authored_span(right), Some(vize_l0::Span::new(24, 25)));
+    assert_eq!(right, vize_shared_lib::Span::new(4, 5));
+    assert_eq!(
+        value.authored_span(right),
+        Some(vize_shared_lib::Span::new(24, 25))
+    );
 }
 
 #[test]
@@ -320,7 +323,7 @@ fn reference_corpus_lowers_or_refuses_only_owned_constructs() {
             Ok(artifacts) => {
                 // Every region is lowered, or folded into an enclosing one.
                 for region in module.regions() {
-                    let lowered_at = |span: vize_l0::Span| {
+                    let lowered_at = |span: vize_shared_lib::Span| {
                         artifacts.regions().iter().any(|lowered| {
                             lowered.span().start <= span.start && span.end <= lowered.span().end
                         })
@@ -403,7 +406,7 @@ fn ambiguous_character_references_remain_refused() {
         "&NotEqualTilde;",
         "&amp; &bad;",
     ] {
-        let source = vize_l0::cstr!("const view = <p>{value}</p>;");
+        let source = vize_shared_lib::cstr!("const view = <p>{value}</p>;");
         assert_eq!(issues(&source), [(TsrxIssueKind::Entity, value.into())]);
     }
 }

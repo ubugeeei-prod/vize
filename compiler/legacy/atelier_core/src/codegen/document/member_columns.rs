@@ -5,9 +5,9 @@
 
 use super::{ComposedPoints, EmitDocument, SourceMapBuilder};
 use oxc_syntax::identifier::is_identifier_name;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 #[cfg(test)]
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// Serialize the render map the SFC assembly composes into a Vue file:
 /// [`EmitDocument::source_map`] plus the static properties of expressions
@@ -136,7 +136,7 @@ fn member_name(part: &str) -> &str {
 mod tests {
     use super::super::super::rewrite_spans::rewritten_identifier_spans;
     use super::{EmitDocument, composed_source_map, visit_static_member_spans};
-    use vize_l0::Span;
+    use vize_shared_lib::Span;
 
     fn verified(authored: &str, emitted: &str) -> bool {
         authored == emitted || rewritten_identifier_spans(authored, emitted).is_some()

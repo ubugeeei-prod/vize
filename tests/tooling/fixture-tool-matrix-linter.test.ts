@@ -6,8 +6,8 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { runTool } from "../../tools/support/compat/fixtures/tool-matrix-run.mjs";
-import { validateLinterOutput } from "../../tools/support/compat/fixtures/tool-matrix-linter.ts";
+import { runTool } from "../../.x/support/compat/fixtures/tool-matrix-run.mjs";
+import { validateLinterOutput } from "../../.x/support/compat/fixtures/tool-matrix-linter.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 

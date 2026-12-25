@@ -1,7 +1,7 @@
 //! Complete public API packets retained in the existing Rust shard artifact.
 
 use serde_json::{Value, json};
-use vize_patina::{LintDiagnostic, LintResult};
+use vize_linter::{LintDiagnostic, LintResult};
 
 fn diagnostic_packet(diagnostic: &LintDiagnostic) -> Value {
     let LintDiagnostic {

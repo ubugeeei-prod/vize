@@ -5,12 +5,12 @@ use std::fs;
 use std::path::Path;
 
 use tower_lsp::lsp_types::{FileRename, RenameFilesParams, Url};
-use vize_l0::cstr;
-use vize_maestro::ide::FileRenameService;
-use vize_maestro::runtime;
-use vize_maestro::server::ServerState;
+use vize_language_server::ide::FileRenameService;
+use vize_language_server::runtime;
+use vize_language_server::server::ServerState;
+use vize_shared_lib::cstr;
 
-fn file_uri(path: &Path) -> vize_l0::String {
+fn file_uri(path: &Path) -> vize_shared_lib::String {
     cstr!("{}", Url::from_file_path(path).unwrap())
 }
 

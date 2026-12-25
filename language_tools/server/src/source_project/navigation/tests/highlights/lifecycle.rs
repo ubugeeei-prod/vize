@@ -68,7 +68,7 @@ fn either_highlight_family_refuses_changed_real_configuration_and_retires_both_m
         let mut context = Context::from_waker(futures::task::noop_waker_ref());
         assert!(pending.as_mut().poll(&mut context).is_pending());
         assert!(pending.as_mut().poll(&mut context).is_pending());
-        state.set_dialect_config(Some(vize_l0::config::VueDialect::PetiteVue));
+        state.set_dialect_config(Some(vize_shared_lib::config::VueDialect::PetiteVue));
         resume.send(()).unwrap();
         assert_eq!(
             block_on(pending),

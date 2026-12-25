@@ -1,6 +1,6 @@
 use super::{ChildView, InterpolationError, SelectedTemplateComponent, TemplateGrammar};
 use crate::markup::{Element, Interpolation, SurfaceChild};
-use vize_l0::{SourceBlock, Span};
+use vize_shared_lib::{SourceBlock, Span};
 
 /// Addresses identify immutable original arena backing and are compared only.
 /// No selected/component wrapper address or borrow is retained across a move.

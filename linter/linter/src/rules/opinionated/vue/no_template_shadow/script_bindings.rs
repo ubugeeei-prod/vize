@@ -9,7 +9,7 @@ use oxc_ast::ast::{
 };
 use oxc_ast_visit::{Visit, walk::walk_object_expression};
 use oxc_semantic::SemanticBuilderReturn;
-use vize_l0::{CompactString, FxHashSet};
+use vize_shared_lib::{CompactString, FxHashSet};
 
 pub(super) fn collect(ctx: &LintContext<'_>) -> FxHashSet<CompactString> {
     let mut names = FxHashSet::default();

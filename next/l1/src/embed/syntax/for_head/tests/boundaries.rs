@@ -1,5 +1,5 @@
 use oxc_span::GetSpan;
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 use super::super::{ForHead, parse_vue_for_head_once, refused};
 use super::{EmbedHole, ForHeadHole, ForHeadPart, Lang, Shape, embed, parse};
@@ -36,7 +36,7 @@ fn collection_trailing_line_comment_bytes_and_first_separator_refusals_stay_exac
 #[test]
 fn whole_head_admission_stops_before_slicing_or_parsing_either_part() {
     let allocator = Allocator::default();
-    let text = vize_l0::cstr!("a in {}", "new ".repeat(32));
+    let text = vize_shared_lib::cstr!("a in {}", "new ".repeat(32));
     let before = allocator.allocated_bytes();
     let head = parse(&allocator, &text, Lang::Js);
     assert_eq!(
@@ -50,7 +50,7 @@ fn whole_head_admission_stops_before_slicing_or_parsing_either_part() {
 
     // Whole text fits the bound but the true Params wrapper does not. Both
     // part owners remain visible; wrapper overhead is not silently ignored.
-    let text = vize_l0::cstr!("({}b) in xs", "a,".repeat(13));
+    let text = vize_shared_lib::cstr!("({}b) in xs", "a,".repeat(13));
     let head = parse(&allocator, &text, Lang::Js);
     assert_eq!(
         head.hole(),

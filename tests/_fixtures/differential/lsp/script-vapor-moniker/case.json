@@ -3,7 +3,7 @@
   "id": "lsp/regression/script-vapor-moniker",
   "provenance": {
     "fixCommit": "60b60f8b12a64375b0f8fee3bb2f432369f0027e",
-    "witnessPath": "crates/vize_maestro/src/ide/moniker.rs",
+    "witnessPath": "language_tools/server/src/ide/moniker.rs",
     "inputOrigin": "An SFC whose <script vapor> block (a setup block, as @vue/compiler-sfc reads it) comes before a plain <script> that carries a data-setup attribute, and both blocks declare the same name.",
     "contractOrigin": "Monikers are named from the plain <script> exports: the template's size is the package export and local stays document-local. The former raw tag-text scan took the <script vapor> body as the module, so size was document-local, and it would have skipped any plain <script> whose tag text contains setup. A setup binding shadowing a plain-script export of the same name is its own document-local symbol."
   },

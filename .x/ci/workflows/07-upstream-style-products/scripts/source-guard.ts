@@ -23,7 +23,7 @@ import {
   productPaths,
   registryBaseSource,
 } from "./protocol.ts";
-const prefix = "tools/ci/workflows/07-upstream-style-products/";
+const prefix = ".x/ci/workflows/07-upstream-style-products/";
 const finalizer = "literal-style-final-source.ts";
 const modifiedHelpers = new Set([
   finalizer,
@@ -61,9 +61,9 @@ function observerPath(path: string): boolean {
     observerData.has(path) ||
     path === ".github/workflows/07-upstream-style-products.yml" ||
     path === ".github/workflows/README.md" ||
-    path === "tools/config/byte-custody.tsv" ||
+    path === ".x/config/byte-custody.tsv" ||
     [...modifiedHelpers].some((name) => path === historicalHelper(name)) ||
-    path === "docs/davinci/decisions/2026-12-04-upstream-style-products.md"
+    path === "docs/next/decisions/2026-12-04-upstream-style-products.md"
   );
 }
 export function assertObserverChanges(paths: readonly string[]): void {
@@ -318,7 +318,7 @@ export function sourceGuard(source: string, artifacts: string): SourceGuard {
     const current = productListing(source, artifacts, "HEAD");
     assert.deepEqual(current, reviewed, "current product bytes equal the reviewed product source");
     assertRegistryRows(
-      readFileSync(join(source, "tools/config/byte-custody.tsv")),
+      readFileSync(join(source, ".x/config/byte-custody.tsv")),
       helperOrigin.files,
     );
     const owned = currentLocks(source, artifacts);
@@ -378,7 +378,7 @@ export function sourceGuard(source: string, artifacts: string): SourceGuard {
   );
   assertRegistryExtension(
     baselineRegistry,
-    readFileSync(join(source, "tools/config/byte-custody.tsv")),
+    readFileSync(join(source, ".x/config/byte-custody.tsv")),
     helperOrigin.files,
   );
   verifyLocks(source);

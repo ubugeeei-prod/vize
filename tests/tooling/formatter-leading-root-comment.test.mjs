@@ -17,7 +17,7 @@ const corpusPath =
   "tests/_fixtures/differential/formatter-regressions/leading-root-comment-8117/cases.json";
 const raw = fs.readFileSync(path.join(root, corpusPath));
 const corpus = JSON.parse(raw);
-const require = createRequire(path.join(root, "npm/ui/package.json"));
+const require = createRequire(path.join(root, "ui/ui/package.json"));
 const compiler = require("vue/compiler-sfc");
 const vue = require("vue");
 

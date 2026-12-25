@@ -1,5 +1,5 @@
 use super::{InheritedPaths, Path, PathBuf};
-use vize_l0::typescript_project::{
+use vize_shared_lib::typescript_project::{
     CompilerConfigHost, normalize_path_lexically, parse_jsonc_value,
 };
 
@@ -113,12 +113,12 @@ impl CompilerConfigHost for EditorConfigHost {
     fn read_extends_package(
         &self,
         path: &Path,
-    ) -> Option<vize_l0::typescript_project::ConfigPackage> {
+    ) -> Option<vize_shared_lib::typescript_project::ConfigPackage> {
         self.observe(path);
-        vize_l0::typescript_project::ConfigPackage::read(path)
+        vize_shared_lib::typescript_project::ConfigPackage::read(path)
     }
 
-    fn configuration_error(&self, _message: vize_l0::String) {}
+    fn configuration_error(&self, _message: vize_shared_lib::String) {}
 }
 
 /// The project configs a solution-style shell references, in declaration

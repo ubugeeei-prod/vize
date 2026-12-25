@@ -1,7 +1,7 @@
-use vize_l0::{Allocator, Box};
-use vize_l2::artifact::OpFamily;
-use vize_l2::op::{BindingOp, ComponentOp, DynamicName, ElementOp, Namespace, Op, Region};
-use vize_relief::{ElementNode, ElementType, Namespace as ReliefNamespace};
+use vize_ast::{ElementNode, ElementType, Namespace as ReliefNamespace};
+use vize_ir_l2::artifact::OpFamily;
+use vize_ir_l2::op::{BindingOp, ComponentOp, DynamicName, ElementOp, Namespace, Op, Region};
+use vize_shared_lib::{Allocator, Box};
 
 use super::native_model::native_model_kind;
 use super::slots::{has_slot_content, slot_template_span};

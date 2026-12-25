@@ -19,7 +19,7 @@
       "sha256": "0577ff398d257a7aa62b1e3c1bf85a73dc6220c5c7224a685c2802e985750edc"
     }
   ],
-  "runtime": "crates/vize_atelier_sfc/tests/vapor_attribute_modifiers.rs",
-  "native": "crates/vize_atelier_vapor/src/l3/tests/attribute_modifiers.rs",
+  "runtime": "compiler/sfc/tests/vapor_attribute_modifiers.rs",
+  "native": "compiler/vapor/src/l3/tests/attribute_modifiers.rs",
   "boundary": "Static DOM force modifiers and ordered object sources; computed/component modifiers remain explicit unsupported routes."
 }

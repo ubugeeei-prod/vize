@@ -1,6 +1,6 @@
 //! Structural directive transforms (v-if, v-for).
 
-use vize_l0::{Box, Vec};
+use vize_shared_lib::{Box, Vec};
 
 use crate::errors::ErrorCode;
 use crate::{
@@ -22,7 +22,7 @@ pub struct SimpleExpressionContent<'a> {
     pub is_static: bool,
     pub loc: SourceLocation,
     /// Retained parse of `content` when the source node carried one (P1-7).
-    pub js_ast: Option<vize_relief::RetainedJsAst<'a>>,
+    pub js_ast: Option<vize_ast::RetainedJsAst<'a>>,
 }
 
 #[derive(Clone, Copy)]

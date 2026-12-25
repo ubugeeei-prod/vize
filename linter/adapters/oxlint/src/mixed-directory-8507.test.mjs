@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import {
   nativeHistoryReceipt,
   validateNativeHistoryBuild,
-} from "../../../native/scripts/formatter-history-build.mts";
+} from "../../../../ffi/node/scripts/formatter-history-build.mts";
 import { snapshot, plainHostEnvironment, readEvents } from "./test-support/html-cli-oracles.mjs";
 import { presentationInputs } from "./cli/presentation-context.ts";
 import {
@@ -40,7 +40,7 @@ assert.equal(process.env.GITHUB_ACTIONS, "true");
 assert.equal(custody.source.head, process.env.GITHUB_SHA);
 assert.equal(wrapper, fs.realpathSync(path.join(packageDir, "dist/cli.mjs")));
 assert.ok(capturePath && process.env.NODE_OPTIONS, "source observer and complete capture required");
-const nativeDir = path.join(repository, "npm/native");
+const nativeDir = path.join(repository, "ffi/node");
 const buildReceiptBytes = fs.readFileSync(nativeHistoryReceipt(nativeDir));
 const buildReceipt = JSON.parse(buildReceiptBytes);
 validateNativeHistoryBuild(nativeDir, buildReceipt);

@@ -4,8 +4,8 @@
 //! block-body components reuse their authored bodies in Vue setup.
 #![expect(clippy::disallowed_macros, reason = "insta and fixtures use format!")]
 
-use vize_atelier_jsx::{JsxCompileConfig, JsxLang, compile_jsx};
-use vize_l0::Allocator;
+use vize_compiler_jsx::{JsxCompileConfig, JsxLang, compile_jsx};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn module_code_preserves_authored_declarations_and_exports() {

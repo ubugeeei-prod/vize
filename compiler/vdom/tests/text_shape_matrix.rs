@@ -20,10 +20,10 @@
     reason = "insta and fixtures use format!; fixtures use std strings"
 )]
 
-use vize_atelier_dom::{
+use vize_compiler_vdom::{
     DomCompilerOptions, compile_template, compile_template_legacy_with_options,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 /// The children that can sit inside the wrapper, one per kind the text
 /// rules distinguish: two texts (so a merge is observable), two
@@ -166,7 +166,7 @@ fn the_adjacencies_agree_with_comments_preserved_too() {
             for (gap_key, gap) in GAPS {
                 let source = format!("<div>{a}{gap}<!--sep--> {b}</div>");
                 let l2_allocator = Allocator::new();
-                let (_, errors, s2) = vize_atelier_dom::compile_template_with_options(
+                let (_, errors, s2) = vize_compiler_vdom::compile_template_with_options(
                     &l2_allocator,
                     &source,
                     options(),

@@ -1,6 +1,6 @@
 use super::TailwindNoUnknownClasses;
 use crate::rules::ecosystem::tailwind::test_support::{Project, Seed, config, config_with, found};
-use vize_l0::config::TailwindEntry;
+use vize_shared_lib::config::TailwindEntry;
 
 const FACTS: &[Seed<'_>] = &[
     ("flex", true, Some("\u{2}&\u{1}display")),

@@ -73,20 +73,18 @@ const skip = { skip: !selected };
 if (selected) {
   mkdirSync(proof, { recursive: true });
   assert.equal(existsSync(join(proof, "whole-observations.jsonl")), false);
-  native = require("../../npm/native/index.js");
-  const identity = require("../../npm/native/native-binding-identity.js").getBindingIdentity(
-    native,
-  );
+  native = require("../../ffi/node/index.js");
+  const identity = require("../../ffi/node/native-binding-identity.js").getBindingIdentity(native);
   assert.equal(identity.kind, "native");
   const source = JSON.parse(
     readFileSync(
-      new URL("../../npm/native/.artifacts/native/build-token-receipt.json", import.meta.url),
+      new URL("../../ffi/node/.artifacts/native/build-token-receipt.json", import.meta.url),
     ),
   );
   assert.equal(source.source, process.env.SOURCE_SHA);
   assert.equal(source.identity.token, native.getNativeBuildToken());
   assert.equal(
-    hash(readFileSync(new URL(`../../npm/native/${source.binary.filename}`, import.meta.url))),
+    hash(readFileSync(new URL(`../../ffi/node/${source.binary.filename}`, import.meta.url))),
     source.binary.sha256,
   );
   writeFileSync(join(proof, "source.json"), JSON.stringify(source, null, 2) + "\n");

@@ -28,7 +28,7 @@
 use alloc::vec::Vec;
 use core::fmt;
 
-use vize_l0::{Span, String, cstr};
+use vize_shared_lib::{Span, String, cstr};
 
 use super::{entry_line, parse::parse_string, parse_entry_line};
 use crate::dump::json::push_json_string;

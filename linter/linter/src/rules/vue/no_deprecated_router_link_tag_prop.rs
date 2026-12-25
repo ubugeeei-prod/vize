@@ -32,8 +32,8 @@ use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::markup::{MarkupContext, MarkupDirective, MarkupElement, MarkupRule};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l0::dialect::VueDialect;
-use vize_relief::{DirectiveNode, ElementNode};
+use vize_ast::{DirectiveNode, ElementNode};
+use vize_shared_lib::dialect::VueDialect;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-deprecated-router-link-tag-prop",

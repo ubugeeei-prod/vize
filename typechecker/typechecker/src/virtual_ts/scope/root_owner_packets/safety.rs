@@ -11,15 +11,15 @@ use oxc_ast_visit::{Visit, walk::walk_expression};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use vize_carton::{FxHashMap, FxHashSet, String, profile};
-use vize_croquis::drawer::{EventHandlerExpression, classify_event_handler};
-use vize_croquis::{BindingType, croquis::PassedProp};
+use vize_semantic::drawer::{EventHandlerExpression, classify_event_handler};
+use vize_semantic::{BindingType, croquis::PassedProp};
 
 use crate::virtual_ts::script_facts::ScriptBindings;
 
 /// Const references can still be narrowed by a render-time property mutation
 /// or assertion call. Never move across such a frontier. Handler/function
 /// bodies are declarations, not render-time invocations, and remain isolated.
-pub(super) fn stable_render_flow(root: &vize_relief::RootNode<'_>) -> bool {
+pub(super) fn stable_render_flow(root: &vize_ast::RootNode<'_>) -> bool {
     profile!(
         "canon.virtual_ts.root_expect.render_flow",
         stable_children(&root.children, false, None)
@@ -33,13 +33,13 @@ pub(super) fn stable_render_flow(root: &vize_relief::RootNode<'_>) -> bool {
 /// aliases and the outer flow is unchanged.
 /// Loop headers are read from Croquis, which the emitter replays them from.
 pub(in crate::virtual_ts::scope) fn stable_render_flow_with_loops(
-    root: &vize_relief::RootNode<'_>,
-    summary: &vize_croquis::Croquis,
+    root: &vize_ast::RootNode<'_>,
+    summary: &vize_semantic::Croquis,
 ) -> bool {
     profile!("canon.virtual_ts.expect_splice.render_flow", {
         stable_children(&root.children, true, None)
             && summary.scopes.iter().all(|scope| {
-                let vize_croquis::ScopeData::VFor(data) = scope.data() else {
+                let vize_semantic::ScopeData::VFor(data) = scope.data() else {
                     return true;
                 };
                 let plain = |alias: &str| {
@@ -121,21 +121,21 @@ fn stable_source(source: &str) -> bool {
 /// those bindings stays before the listener at both positions. Only make
 /// this exception for a single leaf owner, so no other splice can cross it.
 pub(in crate::virtual_ts::scope) fn stable_native_listener_flow(
-    root: &vize_relief::RootNode<'_>,
-    owners: &[&vize_relief::ElementNode<'_>],
+    root: &vize_ast::RootNode<'_>,
+    owners: &[&vize_ast::ElementNode<'_>],
 ) -> bool {
     let [owner] = owners else { return false };
-    owner.tag_type == vize_relief::ElementType::Element
+    owner.tag_type == vize_ast::ElementType::Element
         && owner.children.is_empty()
         && stable_children(&root.children, false, Some(owner.loc.span.start))
 }
 
 fn stable_children(
-    children: &[vize_relief::TemplateChildNode<'_>],
+    children: &[vize_ast::TemplateChildNode<'_>],
     loops: bool,
     native_owner: Option<u32>,
 ) -> bool {
-    use vize_relief::{ExpressionNode, PropNode, TemplateChildNode};
+    use vize_ast::{ExpressionNode, PropNode, TemplateChildNode};
     children.iter().all(|child| match child {
         TemplateChildNode::Interpolation(node) => stable_expression(&node.content, false),
         TemplateChildNode::Element(element) => {
@@ -178,8 +178,8 @@ fn stable_children(
     })
 }
 
-fn stable_expression(node: &vize_relief::ExpressionNode<'_>, stationary: bool) -> bool {
-    let vize_relief::ExpressionNode::Simple(simple) = node else {
+fn stable_expression(node: &vize_ast::ExpressionNode<'_>, stationary: bool) -> bool {
+    let vize_ast::ExpressionNode::Simple(simple) = node else {
         return false;
     };
     let Some(retained) = simple.js_ast.and_then(|ast| ast.as_expression()) else {
@@ -337,8 +337,8 @@ fn pure_expression(expression: &Expression<'_>, identifier: &impl Fn(&str) -> bo
 /// A root callback owner may not pull an effectful sibling input ahead of its
 /// authored evaluation. Reuse retained syntax and the existing conservative
 /// value proof; a function's creation does not invoke its parameters or body.
-pub(super) fn callback_input_facts(element: &vize_relief::ElementNode<'_>) -> Option<bool> {
-    use vize_relief::{ExpressionNode, PropNode};
+pub(super) fn callback_input_facts(element: &vize_ast::ElementNode<'_>) -> Option<bool> {
+    use vize_ast::{ExpressionNode, PropNode};
     let mut callback = false;
     for prop in &element.props {
         let PropNode::Directive(directive) = prop else {

@@ -1,6 +1,6 @@
 use vize_carton::{CompactString, FxHashSet, String, cstr};
-use vize_croquis::Croquis;
-use vize_croquis::macros::DEFINE_ART;
+use vize_semantic::Croquis;
+use vize_semantic::macros::DEFINE_ART;
 
 use crate::virtual_ts::component_reference::contains_compact_name;
 

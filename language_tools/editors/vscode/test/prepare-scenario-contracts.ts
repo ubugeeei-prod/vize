@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const corpus = fileURLToPath(
   new URL(
-    "../../../tests/_fixtures/differential/lsp-regressions/contract-before-startup-8012/",
+    "../../../../tests/_fixtures/differential/lsp-regressions/contract-before-startup-8012/",
     import.meta.url,
   ),
 );

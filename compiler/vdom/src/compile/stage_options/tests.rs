@@ -1,7 +1,7 @@
 use super::l2_emit_supported;
 use crate::DomCompilerOptions;
 use vize_atelier_core::options::{CodegenOptions, CustomElementMatcher, TemplateSyntaxMode};
-use vize_l0::config::VueVersion;
+use vize_shared_lib::config::VueVersion;
 
 #[test]
 fn supported_vue3_standard_dom_options_enter_l2() {
@@ -92,7 +92,7 @@ fn is_custom_element(tag: &str) -> bool {
 #[test]
 fn declared_directive_scan_finds_every_v_prefixed_spelling() {
     use super::source_may_bind_declared_directive;
-    use vize_l0::config::{DirectiveContract, DirectiveContracts};
+    use vize_shared_lib::config::{DirectiveContract, DirectiveContracts};
     let table = |name: &str| {
         DirectiveContracts::new(vec![DirectiveContract {
             plugin: "@acme/p".into(),

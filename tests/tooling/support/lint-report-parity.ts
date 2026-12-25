@@ -10,6 +10,7 @@ import {
   contractDirectory,
   evidenceDirectory,
   fixture,
+  inFrozenRoot,
   materializeFrozenReporters,
   writeSeamReceipt,
   parseReport,
@@ -215,7 +216,7 @@ test("frozen actual commands preserve hidden, escaped, nested-repository and Vue
         );
         assert.deepEqual(
           report.raw.eslintResults.map((row) => row.filePath),
-          entry.expected.map((file) => path.join(input.directory, file)),
+          entry.expected.map((file) => inFrozenRoot(path.join(input.directory, file))),
         );
         assert.deepEqual(result.processes[0].argv.slice(1, 1 + entry.globs.length), entry.globs);
       }
@@ -237,7 +238,7 @@ test("actual pinned ESLint mapped diagnostics preserve full reports, breached bu
       assert.equal(report.budget.passed, false);
       assert.equal(report.budget.maxFalseNegativeCount, 0);
       assert.equal(report.raw.eslintResults.length, 1);
-      assert.equal(report.raw.eslintResults[0].filePath, path.join(input.directory, "App.vue"));
+      assert.equal(report.raw.eslintResults[0].filePath, inFrozenRoot(path.join(input.directory, "App.vue")));
     }
   } finally {
     input.clean();

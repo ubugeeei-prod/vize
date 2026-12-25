@@ -15,7 +15,7 @@
     "--profile",
     "ci",
     "-p",
-    "vize_atelier_vapor",
+    "vize_compiler_vapor",
     "--example",
     "vapor_fixture_observer",
     "--message-format=json-render-diagnostics"

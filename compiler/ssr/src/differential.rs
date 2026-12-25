@@ -9,7 +9,7 @@
 
 use vize_atelier_core::CompilerError;
 use vize_atelier_core::options::{CustomElementMatcher, TemplateSyntaxMode};
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 use crate::compile::{SsrLane, compile_ssr_on_lane};
 use crate::l4::{SsrL4Request, select_ssr_lane};

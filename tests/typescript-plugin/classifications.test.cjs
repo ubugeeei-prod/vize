@@ -1,8 +1,10 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
 const ts = require("../node_modules/typescript");
-const helper = require("../../npm/native/language-projection.js");
-const { createMappedLanguageService } = require("../../npm/typescript-plugin/language-service.cjs");
+const helper = require("../../ffi/node/language-projection.js");
+const {
+  createMappedLanguageService,
+} = require("../../typechecker/adapters/typescript-plugin/language-service.cjs");
 
 function project(newline) {
   const file = "/src/日本語.vue";

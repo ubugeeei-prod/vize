@@ -4,8 +4,9 @@ import { test } from "node:test";
 import {
   newSnapshotProtocol7Cases,
   SNAPSHOT_PROTOCOL7_ID,
-} from "../../tools/support/compat/github/snapshot-protocol7-fixtures.ts";
-import { analyzeLegacyFix } from "../../tools/support/compat/github/report-legacy-fix-fixtures.ts";
+} from "../../.x/support/compat/github/snapshot-protocol7-fixtures.ts";
+import { readRecorded } from "../../.x/support/role-move-source.ts";
+import { analyzeLegacyFix } from "../../.x/support/compat/github/report-legacy-fix-fixtures.ts";
 
 const base = "463bb1ce6fa9ba3354a14314bfbb88d2404db05c";
 const manifestPath = "tests/_fixtures/differential/typechecker/manifest.json";
@@ -47,10 +48,11 @@ function validate(
   return newSnapshotProtocol7Cases(
     previous,
     rows,
-    (side, path) =>
+    readRecorded((side, path) =>
       Object.hasOwn(overrides, `${side}:${path}`)
         ? overrides[`${side}:${path}`]!
         : read(side, path),
+    ),
     paths,
   );
 }

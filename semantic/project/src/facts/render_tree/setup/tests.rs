@@ -6,13 +6,13 @@ use super::*;
 use crate::facts::{component_usage_targets, render_tree::edges_of};
 use davinci_harness::alloc::{self, CountingAllocator};
 use std::alloc::System;
-use vize_croquis::{Croquis, Drawer, DrawerOptions};
-use vize_l0::{
+use vize_ir_l1::container::vue::DescriptorOptions;
+use vize_ir_l1_to_l2::native_file::{NativeSfcObservation, lower_sfc_native};
+use vize_semantic::{Croquis, Drawer, DrawerOptions};
+use vize_shared_lib::{
     Allocator,
     config::{VueDialect, VueVersion},
 };
-use vize_l1::container::vue::DescriptorOptions;
-use vize_l1_to_l2::native_file::{NativeSfcObservation, lower_sfc_native};
 
 #[global_allocator]
 static ALLOCATOR: CountingAllocator<System> = CountingAllocator::system();
@@ -35,7 +35,7 @@ fn observe<'a>(arena: &'a Allocator, source: &'a str) -> NativeSfcObservation<'a
 fn analysis(path: &Path, source: &str) -> Croquis {
     let mut drawer = Drawer::with_options(DrawerOptions::full());
     if path.extension().is_some_and(|ext| ext == "vue") {
-        if let Ok(sfc) = vize_croquis::sfc::parse_sfc(source, Default::default()) {
+        if let Ok(sfc) = vize_semantic::sfc::parse_sfc(source, Default::default()) {
             if let Some(setup) = sfc.script_setup {
                 drawer.draw_script_setup(&setup.content);
             }
@@ -44,7 +44,7 @@ fn analysis(path: &Path, source: &str) -> Croquis {
             }
             if let Some(template) = sfc.template {
                 let arena = Allocator::new();
-                let (root, _) = vize_armature::parse(&arena, &template.content);
+                let (root, _) = vize_parser::parse(&arena, &template.content);
                 drawer.draw_template(&root);
             }
         }

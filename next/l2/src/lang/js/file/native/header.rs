@@ -10,12 +10,12 @@ use crate::file::region::L2IrRegion;
 use crate::lang::js::file::native::NativeTemplateIssueKind as Kind;
 use crate::op::Attribute;
 use core::ops::DerefMut;
-use vize_l0::Vec;
-use vize_l1::{
+use vize_ir_l1::{
     framework::vue::directive::{DirectivePrefix, DirectiveSyntax},
     framework::vue::version::v3::VueDirectives,
     markup::{AttributeView, ConditionKind, ElementView, SelectedTemplateComponent},
 };
+use vize_shared_lib::Vec;
 
 pub(in crate::file::region::native) struct Header<'a> {
     pub(in crate::file::region::native) attributes: Vec<'a, Attribute<'a>>,

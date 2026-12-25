@@ -1,7 +1,7 @@
 //! TypeScript Content Mapper protocol-v1 feature bits.
 
 use super::{ContentMapperSpan, ContentMapperSpanKind};
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 
 /// TypeScript Content Mapper protocol-v1 feature bits.
 ///

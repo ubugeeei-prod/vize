@@ -7,7 +7,7 @@ import type { Node } from "yaml";
 
 import { sourceRunnersBefore } from "./source-validation-runners.ts";
 import { stagedWorkflowAction, verifyWorkflowStage } from "./workflow-stage.ts";
-import { withoutGeneratedHeader } from "../../../tools/support/ci/generated-header.ts";
+import { withoutGeneratedHeader } from "../../../.x/support/ci/generated-header.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const actionScript = /^\. "\$GITHUB_ACTION_PATH\/scripts\/([\w.-]+\.(?:sh|ps1))"$/u;
@@ -21,9 +21,9 @@ const workflowProgramRun =
 
 const shellFiles = new Map<string, Set<string>>();
 
-/** Repository path of a workflow's programs: tools/ci/workflows/<owner>/scripts or its old home. */
+/** Repository path of a workflow's programs: .x/ci/workflows/<owner>/scripts or its old home. */
 export function workflowProgramsDirectory(owner: string): string {
-  const moved = path.posix.join("tools/ci/workflows", owner, "scripts");
+  const moved = path.posix.join(".x/ci/workflows", owner, "scripts");
   return existsSync(path.join(root, moved))
     ? moved
     : path.posix.join(".github/scripts/workflows", owner);

@@ -1,16 +1,16 @@
 //! Paired position-query timing over one completed File. Pass a JS module path
 //! to measure it, or use the fixed small, medium and large scope fixtures.
-//! `cargo run --profile ci-opt -p vize_l2 --features position-index --example position_index_profile`
+//! `cargo run --profile ci-opt -p vize_ir_l2 --features position-index --example position_index_profile`
 
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use std::{hint::black_box, time::Instant};
-use vize_l0::{Allocator, SourceRoot, String, append};
-use vize_l2::{
+use vize_ir_l2::{
     file::L2Ir,
     lang::js::{L2IrProducer, ProgramInput, ProgramScope},
     query::Model,
 };
+use vize_shared_lib::{Allocator, SourceRoot, String, append};
 
 const QUERIES: usize = 2048;
 const SAMPLES: usize = 21;

@@ -21,7 +21,7 @@ fn positioned_cache_capture_rejects_a_pending_source_before_production() {
         ),
     ] {
         let state = ServerState::new();
-        let uri = Url::parse(&vize_l0::cstr!("file:///{name}")).unwrap();
+        let uri = Url::parse(&vize_shared_lib::cstr!("file:///{name}")).unwrap();
         state
             .documents
             .open(uri.clone(), original.into(), 1, "vue".into());
@@ -54,8 +54,8 @@ fn positioned_cache_capture_rejects_a_pending_source_before_production() {
             .open(uri.clone(), edited.clone(), 2, "vue".into());
         independent.update_virtual_docs(&uri, &edited);
         assert_eq!(
-            vize_l0::cstr!("{:#?}", current.virtual_docs.as_ref().unwrap()),
-            vize_l0::cstr!("{:#?}", independent.get_virtual_docs(&uri).unwrap())
+            vize_shared_lib::cstr!("{:#?}", current.virtual_docs.as_ref().unwrap()),
+            vize_shared_lib::cstr!("{:#?}", independent.get_virtual_docs(&uri).unwrap())
         );
     }
 }

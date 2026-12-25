@@ -29,7 +29,7 @@ pub(crate) struct ScriptOffsetMapper {
 
 impl ScriptOffsetMapper {
     pub(crate) fn from_descriptor(
-        descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
+        descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
         source_start: u32,
     ) -> Self {
         let split_setup = if let (Some(script), Some(script_setup)) =
@@ -75,7 +75,7 @@ impl ScriptOffsetMapper {
 #[cfg(test)]
 mod tests {
     use super::{ScriptOffsetMapper, to_sfc_utf16_range};
-    use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
+    use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
 
     #[test]
     fn test_to_sfc_utf16_range_applies_block_offset_before_utf16_conversion() {

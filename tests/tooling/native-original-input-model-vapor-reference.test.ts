@@ -24,7 +24,7 @@ import {
   modelVaporError,
 } from "./support/native-original-input-model-vapor-runtime.ts";
 
-const fixtureRoot = new URL("../../crates/vize_atelier_sfc/tests/fixtures/", import.meta.url);
+const fixtureRoot = new URL("../../compiler/sfc/tests/fixtures/", import.meta.url);
 const inputRaw = fs.readFileSync(
   new URL("native_original_input_model_inputs_vue_3_5_35.json", fixtureRoot),
   "utf8",

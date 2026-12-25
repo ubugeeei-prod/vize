@@ -1,8 +1,8 @@
 //! Script reads carried by Musea variant interaction functions.
 
-use vize_croquis::drawer::extract_identifiers_oxc;
-use vize_l0::{CompactString, FxHashSet};
-use vize_relief::{ExpressionNode, PropNode, RootNode, TemplateChildNode};
+use vize_ast::{ExpressionNode, PropNode, RootNode, TemplateChildNode};
+use vize_semantic::drawer::extract_identifiers_oxc;
+use vize_shared_lib::{CompactString, FxHashSet};
 
 pub(crate) fn variant_play_reads(root: &RootNode<'_>) -> FxHashSet<CompactString> {
     let mut reads = FxHashSet::default();

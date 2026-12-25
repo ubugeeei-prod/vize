@@ -1,4 +1,4 @@
-use vize_l0::{Allocator, String};
+use vize_shared_lib::{Allocator, String};
 
 use super::{
     BabelJsxOptions, JsxCompileConfig, JsxCompileOutput,

@@ -1,4 +1,4 @@
-//! FP-1 (`docs/davinci/plan/ledger-fp.md`): `type/require-typed-emits` and
+//! FP-1 (`docs/next/plan/ledger-fp.md`): `type/require-typed-emits` and
 //! `type/require-typed-props` report the `defineEmits` / `defineProps` call
 //! they are about — not template text.
 //!
@@ -14,8 +14,8 @@
     reason = "tests assert by panicking"
 )]
 
-use vize_l0::String;
-use vize_patina::{Linter, OutputFormat, format_results};
+use vize_linter::{Linter, OutputFormat, format_results};
+use vize_shared_lib::String;
 
 const TYPED_RULES: [&str; 2] = ["type/require-typed-emits", "type/require-typed-props"];
 

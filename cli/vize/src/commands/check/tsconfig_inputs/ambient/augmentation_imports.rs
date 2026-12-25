@@ -11,7 +11,7 @@
 use std::path::Path;
 use std::sync::Mutex;
 
-use vize_l0::{FxHashMap, String};
+use vize_shared_lib::{FxHashMap, String};
 
 use super::top_level::has_top_level_import_or_export;
 use super::{

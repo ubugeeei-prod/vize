@@ -1,5 +1,5 @@
 ---
-source: crates/vize/src/cli.rs
+source: cli/vize/src/cli.rs
 expression: "command_help(\"build\")"
 ---
 Compile Vue SFC files (default command)
@@ -99,7 +99,7 @@ Options:
           Only dump a stage when its artifact hash changed from the prior stage
 
       --profile-json <PATH>
-          Write a machine-readable profiling report as JSON to this path (implies profile collection; schema: docs/davinci/plan/profile-export.schema.json)
+          Write a machine-readable profiling report as JSON to this path (implies profile collection; schema: docs/next/plan/profile-export.schema.json)
 
   -h, --help
           Print help (see a summary with '-h')

@@ -52,8 +52,8 @@ impl Diagnostic for Adapted<'_> {
     }
     fn severity(&self) -> Option<Severity> {
         Some(match self.original.finding.severity {
-            vize_patina::Severity::Error => Severity::Error,
-            vize_patina::Severity::Warning => Severity::Warning,
+            vize_linter::Severity::Error => Severity::Error,
+            vize_linter::Severity::Warning => Severity::Warning,
         })
     }
     fn source_code(&self) -> Option<&dyn SourceCode> {

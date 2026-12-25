@@ -13,7 +13,7 @@ import { beforeComponentDisplayNames } from "./component-display-names-transitio
 import { forwardEcosystemSlotChecks } from "./ecosystem-native-slot-successor.ts";
 
 const manifestPath = "tests/_fixtures/ecosystem-current-packet-463bb/manifest.json";
-const manifestSha256 = "f4d0de04a177bc28064dc555c99f65e4fda5de62c64e260b907bf1c060c712ec";
+const manifestSha256 = "ae176a86d6c56aaf14932ad0f36496660c3594926f6d53dd46bd64b8f8cb7e98";
 /**
  * The display-name successor of the forwarded packet: the SFC sources name
  * their instance, component, slots and Options API receiver after what the

@@ -4,8 +4,8 @@ interpreter = "bash"
 
 commands {
   #"""
-  node npm/native/scripts/test-preparation.mjs node tools/support/compat/vitest-module-cache.ts \
-    --candidate npm/builder/vite/dist/index.mjs \
+  node ffi/node/scripts/test-preparation.mjs node .x/support/compat/vitest-module-cache.ts \
+    --candidate builders/vite/dist/index.mjs \
     --output target/vitest-module-cache
   """#
 }

@@ -1,9 +1,9 @@
 //! Original complete source/AST/profile/map authority survives Doc/drop/unwind.
 
 use super::*;
-use vize_l0::{SourceRoot, Span};
-use vize_l1::embed::{Grammar, Lang, Shape, syntax::EmbedSyntax};
-use vize_l1::markup::SurfaceChild;
+use vize_ir_l1::embed::{Grammar, Lang, Shape, syntax::EmbedSyntax};
+use vize_ir_l1::markup::SurfaceChild;
+use vize_shared_lib::{SourceRoot, Span};
 
 #[derive(Debug, PartialEq)]
 struct Facts {
@@ -20,8 +20,8 @@ struct Facts {
     profile: oxc_span::SourceType,
     options: std::string::String,
     legacy: bool,
-    map: std::vec::Vec<(Span, Span, vize_l1::embed::source::DecodeSegmentKind)>,
-    map_pointer: Option<*const vize_l1::embed::source::DecodeSegment>,
+    map: std::vec::Vec<(Span, Span, vize_ir_l1::embed::source::DecodeSegmentKind)>,
+    map_pointer: Option<*const vize_ir_l1::embed::source::DecodeSegment>,
     comments: std::vec::Vec<(Span, *const u8, usize)>,
     diagnostics: std::vec::Vec<(*const u8, usize)>,
 }

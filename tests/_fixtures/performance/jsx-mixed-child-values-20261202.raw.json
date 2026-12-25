@@ -1605,7 +1605,7 @@
       ]
     }
   ],
-  "observerSourceSha256": "17af4279aaf194226325c7268def05e67a5f2d545bb5dfde9b160113a641b8c7",
+  "observerSourceSha256": "7d95bad77874d6c257cd306f507fc54bb7e7cb617bd83cd05e269b87d5c907ce",
   "host": {
     "system": "macOS-26.6.2-arm64-arm-64bit",
     "cpu": "Apple M2 Max",

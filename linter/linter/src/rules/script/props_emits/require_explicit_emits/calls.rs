@@ -17,7 +17,7 @@ use oxc_semantic::Semantic;
 use oxc_span::Span;
 use oxc_syntax::symbol::SymbolId;
 
-use vize_l0::CompactString;
+use vize_shared_lib::CompactString;
 
 use super::declared::{Emits, options_emits};
 use super::report;

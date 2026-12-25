@@ -2,7 +2,7 @@
 
 use crate::resolution::{BindingId, Usage};
 use oxc_parser::AdmittedProgram;
-use vize_l0::{Span, String};
+use vize_shared_lib::{Span, String};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ScriptUnitId(pub(crate) u32);
@@ -334,7 +334,7 @@ pub enum L2IrIssueKind {
 /// A retained failure at a real template factory, without a fabricated unit.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct TemplateIssue {
-    pub node: Option<vize_l0::id::NodeId>,
+    pub node: Option<vize_shared_lib::id::NodeId>,
     pub span: Span,
     pub kind: L2IrIssueKind,
 }

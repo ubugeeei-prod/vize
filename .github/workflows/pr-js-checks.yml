@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/checks/pr-js-checks.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/workflows/checks/pr-js-checks.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: PR JS package checks
 # The package tests, the Oxlint project qualification and the Fresco and UI
 # conformance checks run as parallel jobs. pr-source-checks.yml gates on this
@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       # Groups partition `testedPackages`; see
-      # tools/config/vite-plus/tested-package-groups.ts.
+      # .x/config/vite-plus/tested-package-groups.ts.
       matrix: ${{ fromJSON(inputs.js-plan).matrix }}
     runs-on: blacksmith-16vcpu-ubuntu-2404
     timeout-minutes: 35
@@ -40,7 +40,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/pr-js-checks/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
@@ -76,12 +76,12 @@ jobs:
       - name: Install JS dependencies
         if: ${{ (inputs.run-js && matrix.group != 'none') }}
         env: { VIZE_JS_PACKAGE_GROUP: "${{ matrix.group }}" }
-        run: node tools/support/compat/github/install-js-checks.ts "$VIZE_JS_PACKAGE_GROUP"
+        run: node .x/support/compat/github/install-js-checks.ts "$VIZE_JS_PACKAGE_GROUP"
       - name: Install source library test browser
         if: ${{ inputs.run-js && matrix.group == 'ui' }}
         uses: ./.github/actions/install-playwright-browsers
         with:
-          workspace: ./npm/lib/button
+          workspace: ./ui/lib/button
       - name: Test JS package group
         id: tests
         if: ${{ (inputs.run-js && matrix.group != 'none') }}
@@ -99,11 +99,11 @@ jobs:
           if-no-files-found: error
           retention-days: 90
       - name: Test the oldest and newest pinned Bun hosts
-        if: ${{ !cancelled() && inputs.run-js && matrix.group == 'builders' && hashFiles('npm/native/*.node') != '' }}
+        if: ${{ !cancelled() && inputs.run-js && matrix.group == 'builders' && hashFiles('ffi/node/*.node') != '' }}
         uses: ./.github/actions/test-bun-host
       - name: Test Vite+ rule catalog custody on Bun
         if: ${{ inputs.run-js && matrix.group == 'builders' }}
-        run: bun test npm/builder/vite/src/vite-plus/runtime.test.ts
+        run: bun test builders/vite/src/vite-plus/runtime.test.ts
       - name: Install the pinned Vue Router fixture
         if: ${{ inputs.run-js && matrix.group == 'builders' }}
         working-directory: tests/_fixtures/_projects/vue-router-define-page
@@ -114,7 +114,7 @@ jobs:
         run: node --test router.test.ts
       - name: Test content mapper capability launch on Bun
         if: ${{ inputs.run-js && matrix.group == 'builders' }}
-        run: bun test npm/cli/tests/content-mapper-bun.test.ts
+        run: bun test cli/npm/vize/tests/content-mapper-bun.test.ts
       - name: Test the plugin plan and lint host on Bun
         if: ${{ inputs.run-js && matrix.group == 'builders' }}
         run: bun test tests/tooling/plugin-plan.test.ts tests/tooling/plugin-lint-host.test.ts tests/tooling/plugin-config-projection.test.ts
@@ -136,7 +136,7 @@ jobs:
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: public-native-formatter-${{ github.sha }}-${{ github.run_attempt }}-${{ github.job }}-${{ matrix.group }}
-          path: npm/native/.artifacts/native/formatter-history/**
+          path: ffi/node/.artifacts/native/formatter-history/**
           if-no-files-found: warn
           retention-days: 14
       - name: Preserve original template style fix observations
@@ -187,7 +187,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/pr-js-checks/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
@@ -219,7 +219,7 @@ jobs:
           cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
       - name: Install JS dependencies
         if: ${{ inputs.run-js }}
-        run: node tools/support/compat/github/install-js-checks.ts original-project
+        run: node .x/support/compat/github/install-js-checks.ts original-project
       # The qualification reads the source addon receipt from this job's own
       # debug build and the bundles that the oxlint package test packs.
       - name: Build the source addon and Oxlint bundles
@@ -230,13 +230,13 @@ jobs:
         if: ${{ inputs.run-js }}
         env:
           VIZE_N8N_BASELINE_MODE: partitioned
-        run: node npm/linter/oxlint/scripts/check-project-transport.mjs
+        run: node linter/adapters/oxlint/scripts/check-project-transport.mjs
       - name: Preserve public native formatter evidence
         if: ${{ !cancelled() && inputs.run-js }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: public-native-formatter-${{ github.sha }}-${{ github.run_attempt }}-${{ github.job }}
-          path: npm/native/.artifacts/native/formatter-history/**
+          path: ffi/node/.artifacts/native/formatter-history/**
           if-no-files-found: warn
           retention-days: 14
       - name: Preserve original Oxlint bridge locations
@@ -258,7 +258,7 @@ jobs:
         if: ${{ always() && steps.original-project-qualification.outcome == 'success' && steps.original-project-evidence.outcome == 'success' }}
         env:
           VIZE_OXLINT_STAGING_DIRECTORY: ${{ steps.original-project-qualification.outputs.staging-directory }}
-        run: node npm/linter/oxlint/scripts/project-native-staging.ts --cleanup
+        run: node linter/adapters/oxlint/scripts/project-native-staging.ts --cleanup
   pr-oxlint-windows-json-config:
     name: PR Oxlint Windows JSON config
     if: ${{ inputs.run-js && contains(fromJSON(inputs.js-plan).matrix.group, 'oxlint') }}
@@ -281,13 +281,13 @@ jobs:
           run-install: false
       - name: Install Oxlint package dependencies
         if: ${{ inputs.run-js && contains(fromJSON(inputs.js-plan).matrix.group, 'oxlint') }}
-        run: node tools/support/compat/github/install-js-checks.ts original-project
+        run: node .x/support/compat/github/install-js-checks.ts original-project
       - name: Build the source Oxlint bundles
         if: ${{ inputs.run-js && contains(fromJSON(inputs.js-plan).matrix.group, 'oxlint') }}
-        run: vp run --filter './npm/linter/oxlint' build
+        run: vp run --filter './linter/adapters/oxlint' build
       - name: Run the reported JSON-config command on Windows
         if: ${{ inputs.run-js && contains(fromJSON(inputs.js-plan).matrix.group, 'oxlint') }}
-        run: node --test npm/linter/oxlint/src/windows-json-config.test.ts
+        run: node --test linter/adapters/oxlint/src/windows-json-config.test.ts
   pr-js-package-conformance:
     name: PR package conformance (${{ matrix.surface }})
     strategy:
@@ -310,7 +310,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/pr-js-checks/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
@@ -345,10 +345,10 @@ jobs:
       - name: Install JS dependencies
         if: ${{ (inputs.run-js && fromJSON(inputs.js-plan).conformance[matrix.surface]) }}
         env: { CONFORMANCE_GROUP: "${{ matrix.surface }}-conformance" }
-        run: node tools/support/compat/github/install-js-checks.ts "$CONFORMANCE_GROUP"
+        run: node .x/support/compat/github/install-js-checks.ts "$CONFORMANCE_GROUP"
       - name: Prepare UI conformance test case capture
         if: ${{ inputs.run-js && matrix.surface == 'ui' && fromJSON(inputs.js-plan).conformance.ui }}
-        run: node tools/support/compat/github/job-test-cases.ts setup "$RUNNER_TEMP/ui-conformance-test-cases"
+        run: node .x/support/compat/github/job-test-cases.ts setup "$RUNNER_TEMP/ui-conformance-test-cases"
       - name: Check Fresco native declarations and consumer types
         if: ${{ inputs.run-js && matrix.surface == 'fresco' && fromJSON(inputs.js-plan).conformance.fresco }}
         run: . "${{ env.VIZE_CI_FILES }}/check-fresco-native-declarations-and-consumer-types.sh"

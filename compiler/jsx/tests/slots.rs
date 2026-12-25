@@ -11,10 +11,10 @@
 #[expect(dead_code, reason = "shared test helpers; each binary uses a subset")]
 mod common;
 
-use vize_atelier_jsx::{JsxLang, lower_source};
-use vize_l0::Allocator;
-use vize_relief::ElementType;
-use vize_relief::{ExpressionNode, PropNode, TemplateChildNode};
+use vize_ast::ElementType;
+use vize_ast::{ExpressionNode, PropNode, TemplateChildNode};
+use vize_compiler_jsx::{JsxLang, lower_source};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn slot_codegen_snapshot() {

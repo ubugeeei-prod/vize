@@ -1,6 +1,6 @@
 //! Vue diagnostics the mapper reports at authored ranges.
 
-use vize_atelier_sfc::SfcError;
+use vize_compiler_sfc::SfcError;
 
 use super::{
     CONTENT_MAPPER_GENERATED_DIAGNOSTIC_CODE, CONTENT_MAPPER_SFC_PARSE_ERROR_CODE,
@@ -51,7 +51,7 @@ pub(super) fn sfc_parse_diagnostic(source: &str, error: &SfcError) -> ContentMap
 }
 
 fn generated_diagnostic(source: &str, diagnostic: &Diagnostic) -> ContentMapperDiagnostic {
-    let index = vize_l0::line_index::LineIndex::new(source);
+    let index = vize_shared_lib::line_index::LineIndex::new(source);
     let start = index
         .line_col_to_offset(diagnostic.line, diagnostic.column)
         .unwrap_or(0);

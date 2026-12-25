@@ -4,7 +4,7 @@
 use std::path::PathBuf;
 use std::sync::OnceLock;
 
-use vize_patina::{LintPreset, Linter, SharedTypeSources};
+use vize_linter::{LintPreset, Linter, SharedTypeSources};
 
 const UNDEFINED_REFS: &str = "vue/no-undefined-refs";
 

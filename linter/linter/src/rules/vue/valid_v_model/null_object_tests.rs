@@ -7,7 +7,7 @@ fn create_linter() -> Linter {
     Linter::with_registry(registry)
 }
 use crate::diagnostic::Severity;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 #[test]
 fn grouped_optional_and_null_objects_report_the_complete_expression() {
     let prefix = r#"<input aria-label="Input" v-model=""#;

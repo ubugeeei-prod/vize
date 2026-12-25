@@ -2,8 +2,8 @@
 
 use oxc_ast::ast::{BindingPattern, FormalParameter};
 use oxc_span::GetSpan;
-use vize_l0::Span;
-use vize_l1::embed::syntax::ForHeadPart;
+use vize_ir_l1::embed::syntax::ForHeadPart;
+use vize_shared_lib::Span;
 
 use super::{ReferenceSink, ResolutionErrorKind, Resolver};
 use crate::resolution::for_head::{

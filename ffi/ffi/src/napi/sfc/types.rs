@@ -130,8 +130,8 @@ pub struct ModuleImportNapi {
     pub namespace: bool,
 }
 
-impl From<vize_atelier_sfc::module_shape::SfcModuleImport> for ModuleImportNapi {
-    fn from(import: vize_atelier_sfc::module_shape::SfcModuleImport) -> Self {
+impl From<vize_compiler_sfc::module_shape::SfcModuleImport> for ModuleImportNapi {
+    fn from(import: vize_compiler_sfc::module_shape::SfcModuleImport) -> Self {
         Self {
             source: import.source.to_string(),
             local: import.local.to_string(),
@@ -162,8 +162,8 @@ pub struct ModuleShapeNapi {
     pub has_dynamic_import: bool,
 }
 
-impl From<vize_atelier_sfc::module_shape::SfcModuleShape> for ModuleShapeNapi {
-    fn from(shape: vize_atelier_sfc::module_shape::SfcModuleShape) -> Self {
+impl From<vize_compiler_sfc::module_shape::SfcModuleShape> for ModuleShapeNapi {
+    fn from(shape: vize_compiler_sfc::module_shape::SfcModuleShape) -> Self {
         Self {
             has_default_export: shape.has_default_export,
             has_sfc_main_defined: shape.has_sfc_main_defined,
@@ -372,7 +372,7 @@ mod conversions;
 pub(super) use conversions::{dependencies_to_napi, macro_artifacts_to_napi, type_project_to_napi};
 
 pub(super) fn style_blocks_to_napi(
-    styles: &[vize_atelier_sfc::SfcStyleBlock],
+    styles: &[vize_compiler_sfc::SfcStyleBlock],
 ) -> Vec<StyleBlockNapi> {
     styles
         .iter()
@@ -402,7 +402,7 @@ pub(super) fn style_blocks_to_napi(
 }
 
 pub(super) fn custom_blocks_to_napi(
-    blocks: &[vize_atelier_sfc::SfcCustomBlock],
+    blocks: &[vize_compiler_sfc::SfcCustomBlock],
 ) -> Vec<CustomBlockNapi> {
     blocks
         .iter()

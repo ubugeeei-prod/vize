@@ -1,7 +1,7 @@
 use crate::virtual_ts::scope::ScopeMappings;
 use crate::virtual_ts::template_binding_access::TemplateBindingAccess;
 use vize_carton::{FxHashMap, FxHashSet, String, profile};
-use vize_croquis::{Croquis, ScopeId, ScopeKind};
+use vize_semantic::{Croquis, ScopeId, ScopeKind};
 
 use crate::virtual_ts::VizeSemanticLink;
 use crate::virtual_ts::component_reference::component_binding_reference;
@@ -30,7 +30,7 @@ pub(super) fn emit_scope_closures(
     options: (
         ScopeGenerationOptions<'_, '_>,
         bool,
-        Option<&vize_croquis::script_parser::ScriptParses<'_>>,
+        Option<&vize_semantic::script_parser::ScriptParses<'_>>,
     ),
 ) {
     let (options, pack_root_owners, parses) = options;

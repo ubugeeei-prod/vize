@@ -310,7 +310,7 @@ void test("one configuration evaluation retains current project and preview meta
 void test("Musea reads fluent Vue settings from one evaluation of the Vite config", async (t) => {
   const workspace = await fs.promises.mkdtemp(path.join(os.tmpdir(), "musea-fluent-vue-"));
   t.after(() => fs.promises.rm(workspace, { force: true, recursive: true }));
-  const helperUrl = pathToFileURL(path.resolve("../vite/src/vite-plus.ts")).href;
+  const helperUrl = pathToFileURL(path.resolve("../../../builders/vite/src/vite-plus.ts")).href;
   const marker = path.join(workspace, "evaluated.txt");
   const configPath = path.join(workspace, "vite.config.mjs");
   await fs.promises.writeFile(

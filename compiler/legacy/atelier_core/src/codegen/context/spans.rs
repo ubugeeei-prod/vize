@@ -7,7 +7,7 @@
 //! exactly the bytes a plain `push` would write, so the emitted JavaScript is
 //! identical with maps on or off (TS-11).
 
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use super::CodegenContext;
 use crate::codegen::helpers::{escape_js_string, js_string_contents};

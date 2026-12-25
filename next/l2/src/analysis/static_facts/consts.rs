@@ -21,7 +21,7 @@
 //! with `bindings: None` by `hoist_static/props.rs`) admits an
 //! expression whose identifiers are locals it binds itself, allowlisted
 //! globals, or helper aliases, and — a measured quirk — admits `this`.
-//! The analysis stays off the `vize_croquis` allowlist. The rule here: a
+//! The analysis stays off the `vize_semantic` allowlist. The rule here: a
 //! retained expression is constant iff its walk meets
 //!
 //! - **every identifier reference is a local the expression binds**
@@ -44,7 +44,7 @@
 //! [`OpaqueExpr::is_constant`]: crate::expr::OpaqueExpr::is_constant
 
 use crate::op::{Attribute, BindingOp, DynamicName, SlotOp};
-use vize_l0::camelize;
+use vize_shared_lib::camelize;
 
 use super::constant_for_hoist;
 
@@ -95,7 +95,7 @@ pub(super) fn binding_blocker(
     } else if has_attr {
         prefixed('^', name)
     } else {
-        vize_l0::ToCompactString::to_compact_string(name)
+        vize_shared_lib::ToCompactString::to_compact_string(name)
     };
     if matches!(key.as_str(), "ref" | "class") {
         return bind_rule("reserved-key");
@@ -110,8 +110,8 @@ pub(super) fn binding_blocker(
     }
 }
 
-fn prefixed(prefix: char, name: &str) -> vize_l0::String {
-    let mut out = vize_l0::String::with_capacity(1 + name.len());
+fn prefixed(prefix: char, name: &str) -> vize_shared_lib::String {
+    let mut out = vize_shared_lib::String::with_capacity(1 + name.len());
     out.push(prefix);
     out.push_str(name);
     out

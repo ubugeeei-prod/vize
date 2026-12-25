@@ -8,9 +8,9 @@ mod support {
 }
 use oxc_span::SourceType;
 use support::file_jsx::{LawResult, Required, lower};
-use vize_l0::{Allocator, Span};
-use vize_l2::file::{L2IrIssueKind, Namespace, ReferenceTarget};
-use vize_l2::resolution::Usage;
+use vize_ir_l2::file::{L2IrIssueKind, Namespace, ReferenceTarget};
+use vize_ir_l2::resolution::Usage;
+use vize_shared_lib::{Allocator, Span};
 
 #[test]
 fn intrinsic_tags_publish_only_the_real_container_reads_without_guessed_tag_bindings() -> LawResult
@@ -196,7 +196,7 @@ fn actual_unresolved_member_roots_and_remaining_refusals_retain_typed_file_issue
     ] {
         let arena = Allocator::default();
         let mut source =
-            vize_l0::String::from("const UI = 1; const value = 2; value; const view = ");
+            vize_shared_lib::String::from("const UI = 1; const value = 2; value; const view = ");
         source.push_str(refused);
         source.push(';');
         let file = lower(

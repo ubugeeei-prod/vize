@@ -1,7 +1,7 @@
 use super::*;
-use vize_l2::file::ScriptUnit;
-use vize_l2::lang::js::{CallEvent, DeclaredEvent, L2IrObserver, StatementEvent};
-use vize_l2::resolution::ResolutionErrorKind;
+use vize_ir_l2::file::ScriptUnit;
+use vize_ir_l2::lang::js::{CallEvent, DeclaredEvent, L2IrObserver, StatementEvent};
+use vize_ir_l2::resolution::ResolutionErrorKind;
 
 struct Interrupt {
     unit: bool,

@@ -56,7 +56,7 @@ steps = new Listing {
       BASE_SHA = "${{ steps.comparison.outputs.base }}"
       PR_LABELS = "${{ toJSON(github.event.pull_request.labels.*.name) }}"
     }
-    run = #"node tools/support/compat/github/plan-pr-checks.ts "$BASE_SHA" "$GITHUB_SHA" "$GITHUB_EVENT_NAME""#
+    run = #"node .x/support/compat/github/plan-pr-checks.ts "$BASE_SHA" "$GITHUB_SHA" "$GITHUB_EVENT_NAME""#
   }
   new Dynamic {
     name = "Require legacy fix differential inputs"
@@ -66,24 +66,24 @@ steps = new Listing {
       PR_TITLE = "${{ github.event.pull_request.title }}"
       PR_CREATED_AT = "${{ github.event.pull_request.created_at }}"
     }
-    run = #"node tools/support/compat/github/report-legacy-fix-fixtures.ts "$BASE_SHA" "$GITHUB_SHA""#
+    run = #"node .x/support/compat/github/report-legacy-fix-fixtures.ts "$BASE_SHA" "$GITHUB_SHA""#
   }
   new Dynamic {
     name = "Hold the Clippy test-target ratchet"
     `if` = "${{ github.event_name == 'pull_request' }}"
     env { BASE_SHA = "${{ steps.comparison.outputs.base }}" }
-    run = #"node tools/support/compat/github/clippy-test-targets.ts hold "$BASE_SHA""#
+    run = #"node .x/support/compat/github/clippy-test-targets.ts hold "$BASE_SHA""#
   }
   new Dynamic {
     name = "Plan canonical corpus inputs"
     id = "canonical-corpus-plan"
     env { BASE_SHA = "${{ steps.comparison.outputs.base }}" }
-    run = #"node tools/support/compat/github/canonical-corpus-selection.mjs "$BASE_SHA" "$GITHUB_SHA" "$GITHUB_EVENT_NAME""#
+    run = #"node .x/support/compat/github/canonical-corpus-selection.mjs "$BASE_SHA" "$GITHUB_SHA" "$GITHUB_EVENT_NAME""#
   }
   new Dynamic {
     name = "Plan affected tooling tests"
     id = "tooling-plan"
     env { BASE_SHA = "${{ steps.comparison.outputs.base }}" }
-    run = #"node tools/support/compat/github/plan-tooling-tests.mjs "$BASE_SHA" "$GITHUB_SHA" --tier pr --output "$RUNNER_TEMP/tooling-plan.json" --github-output"#
+    run = #"node .x/support/compat/github/plan-tooling-tests.mjs "$BASE_SHA" "$GITHUB_SHA" --tier pr --output "$RUNNER_TEMP/tooling-plan.json" --github-output"#
   }
 }

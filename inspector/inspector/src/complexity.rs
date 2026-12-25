@@ -4,11 +4,11 @@ mod template;
 #[cfg(test)]
 mod tests;
 
-use vize_croquis_cf::{
+use vize_semantic_project::{
     ComplexityBand, ComplexityDimension, ComplexityDimensionBreakdown, ComplexityHotspot,
     ComplexityInput, ComplexityReport, ComponentComplexity, CrossFileResult,
 };
-use vize_l0::{String, appendln, appends};
+use vize_shared_lib::{String, appendln, appends};
 
 /// Render every complexity product of a cross-file analysis.
 pub fn render_cross_file_complexity(result: &CrossFileResult) -> String {

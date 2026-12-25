@@ -1,12 +1,12 @@
 //! Embedded values require an authentic provider before complete whole-product success.
 
 use super::{assert_fixed, options};
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     LineEnding, NativeSfcOptions, NativeSfcRefusal, NativeTemplateRefusal,
     ObservedNativeTemplateRefusal, observe_native_sfc_in,
 };
-use vize_l0::{Allocator, Span};
-use vize_l1::markup::SurfaceChild;
+use vize_ir_l1::markup::SurfaceChild;
+use vize_shared_lib::{Allocator, Span};
 
 fn refused(source: &str, expected: Span, index: usize) {
     let arena = Allocator::default();
@@ -35,7 +35,7 @@ fn refused(source: &str, expected: Span, index: usize) {
         source
     ));
     assert_eq!(
-        vize_l1::markup::check_fidelity(&selected.component().carrier().tree),
+        vize_ir_l1::markup::check_fidelity(&selected.component().carrier().tree),
         Ok(())
     );
     if index == 1 {

@@ -4,9 +4,9 @@ use std::{
     path::Path,
     process::{Command, Stdio},
 };
-use vize_atelier_dom::{DomCompilerOptions, compile_template_with_options};
-use vize_atelier_vapor::{VaporCompilerOptions, compile_vapor};
 use vize_carton::Allocator;
+use vize_compiler_vapor::{VaporCompilerOptions, compile_vapor};
+use vize_compiler_vdom::{DomCompilerOptions, compile_template_with_options};
 
 /// A child component: registered name, template, declared props and emits.
 pub(crate) type Child<'s> = (&'s str, &'s str, &'s [&'s str], &'s [&'s str]);

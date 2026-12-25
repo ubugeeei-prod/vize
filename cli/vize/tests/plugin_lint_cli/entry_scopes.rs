@@ -7,7 +7,7 @@ fn scoped(rules: &str, entries: &str) -> tempfile::TempDir {
     let config = fs::read_to_string(&path).unwrap();
     let marker = "export default { vue: {";
     assert_eq!(config.matches(marker).count(), 1);
-    let replacement = vize_l0::cstr!("export default {{ vue: {{ entries: {entries}, ");
+    let replacement = vize_shared_lib::cstr!("export default {{ vue: {{ entries: {entries}, ");
     fs::write(path, config.replace(marker, replacement.as_str())).unwrap();
     for file in ["Disabled.vue", "Warning.vue", "Error.vue", "Outside.vue"] {
         fs::write(dir.path().join(file), BUTTON).unwrap();
@@ -213,7 +213,7 @@ fn reported_wrapper_component_is_exempt_with_inline_config_disabled() {
     let dir = tempfile::tempdir().unwrap();
     let fixtures = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("../../tests/_fixtures/differential/linter/plugin-rule-entry-scopes-14656");
-    let sdk = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../npm/plugin-sdk");
+    let sdk = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../linter/plugin-sdk");
     let installed = dir.path().join("node_modules/@vizejs/plugin-sdk");
     fs::create_dir_all(&installed).unwrap();
     for entry in fs::read_dir(sdk).unwrap() {

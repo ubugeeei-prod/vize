@@ -43,9 +43,9 @@ struct Planned<'a> {
 pub(super) fn emit_css_bind_checks(
     ts: &mut crate::virtual_ts::TextBuf,
     mappings: &mut Vec<VizeMapping>,
-    summary: &vize_croquis::Croquis,
+    summary: &vize_semantic::Croquis,
     template_binding_access: &TemplateBindingAccess,
-    parses: Option<&vize_croquis::script_parser::ScriptParses<'_>>,
+    parses: Option<&vize_semantic::script_parser::ScriptParses<'_>>,
     options: &ScopeGenerationOptions<'_, '_>,
 ) {
     crate::virtual_ts::css_bind_expressions::with_current(|expressions| {
@@ -66,9 +66,9 @@ pub(super) fn emit_css_bind_checks(
 fn emit(
     ts: &mut crate::virtual_ts::TextBuf,
     mappings: &mut Vec<VizeMapping>,
-    summary: &vize_croquis::Croquis,
+    summary: &vize_semantic::Croquis,
     template_binding_access: &TemplateBindingAccess,
-    parses: Option<&vize_croquis::script_parser::ScriptParses<'_>>,
+    parses: Option<&vize_semantic::script_parser::ScriptParses<'_>>,
     options: &ScopeGenerationOptions<'_, '_>,
     expressions: &[crate::virtual_ts::css_bind_expressions::CssBindExpression],
 ) {

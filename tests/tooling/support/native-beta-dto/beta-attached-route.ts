@@ -16,11 +16,11 @@ export interface AttachedOwner {
   apiServer: readonly unknown[];
 }
 export const storageObserverPath =
-  "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/tests/native_beta/storage_authority.rs";
+  "typechecker/typechecker/src/lsp_client/editor_lsp/snapshot_source/tests/native_beta/storage_authority.rs";
 export const storageObserverSha256 =
   "9bc79324540fd1b37f649f102fa2ed90a09aaf53eca1765f799cb6bc1fe88d40";
 export const commonObserverSha256 =
-  "c75ef79c388eb5aee6c93115150196c42aecb75d638ead10dab1a1b94872ca61";
+  "c2a0a798588d8210e4ce47f3e0e52f71eb6b333f5bf49f36ba3a49b6f62477bc";
 export const compiledInputPath =
   "tests/_fixtures/differential/typechecker/logical-workspace-overlay-revision-11145/input.json";
 export const compiledInputSha256 =

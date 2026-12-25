@@ -14,7 +14,7 @@ use oxc_parser::Parser;
 use oxc_parser::config::TokensParserConfig;
 use oxc_span::SourceType;
 use serde_json::{Value, json};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 fn vue_fixtures(dir: &Path, found: &mut Vec<PathBuf>) {
     for entry in std::fs::read_dir(dir).unwrap() {

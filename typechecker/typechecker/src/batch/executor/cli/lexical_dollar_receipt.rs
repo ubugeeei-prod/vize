@@ -20,9 +20,9 @@ pub(super) fn requested(
     let sequence = NEXT.fetch_add(1, Ordering::Relaxed);
     let binary = Path::new(command.get_program()).canonicalize().unwrap();
     let bytes = fs::read(&binary).unwrap();
-    let digest: vize_l0::String = Sha256::digest(bytes)
+    let digest: vize_shared_lib::String = Sha256::digest(bytes)
         .iter()
-        .map(|byte| vize_l0::cstr!("{byte:02x}"))
+        .map(|byte| vize_shared_lib::cstr!("{byte:02x}"))
         .collect();
     let packet = json!({
         "route": "native-cli", "nativeBinary": binary, "nativeSha256": digest,
@@ -38,13 +38,13 @@ pub(super) fn requested(
         "generatedFiles": project.virtual_files_sorted().into_iter().map(|file|json!({
             "original":file.original_path,"virtual":file.virtual_path,
             "authoredSource":fs::read_to_string(&file.original_path).unwrap(),
-            "code":file.content.as_str(),"sourceMap":vize_l0::cstr!("{:#?}",file.source_map),
+            "code":file.content.as_str(),"sourceMap":vize_shared_lib::cstr!("{:#?}",file.source_map),
         })).collect::<Vec<_>>(),
         "completion": "PENDING",
         "unobserved": ["native PID", "native engine normalized options", "native engine loaded source-file vector"],
     });
     fs::create_dir_all(&directory).unwrap();
-    let path = directory.join(vize_l0::cstr!("{sequence:03}-native-cli.json").as_str());
+    let path = directory.join(vize_shared_lib::cstr!("{sequence:03}-native-cli.json").as_str());
     fs::write(&path, serde_json::to_vec_pretty(&packet).unwrap()).unwrap();
     Some((path, packet))
 }
@@ -56,7 +56,7 @@ pub(super) fn completed(receipt: Option<(PathBuf, Value)>, output: &std::io::Res
     match output {
         Ok(value) => {
             packet["completion"] = json!("REAPED");
-            packet["status"] = json!(vize_l0::cstr!("{}", value.status));
+            packet["status"] = json!(vize_shared_lib::cstr!("{}", value.status));
             packet["exitCode"] = json!(value.status.code());
             packet["success"] = json!(value.status.success());
             packet["rawStdoutBytes"] = json!(value.stdout);
@@ -64,7 +64,7 @@ pub(super) fn completed(receipt: Option<(PathBuf, Value)>, output: &std::io::Res
         }
         Err(error) => {
             packet["completion"] = json!("IO_ERROR");
-            packet["ioError"] = json!(vize_l0::cstr!("{error}"));
+            packet["ioError"] = json!(vize_shared_lib::cstr!("{error}"));
         }
     }
     fs::write(path, serde_json::to_vec_pretty(&packet).unwrap()).unwrap();

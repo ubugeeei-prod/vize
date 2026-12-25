@@ -1,12 +1,12 @@
 use super::*;
 use crate::source_project::SourceSnapshotCache;
 use tower_lsp::lsp_types::{HoverContents, MarkupContent, MarkupKind, Url};
-use vize_l0::{
+use vize_ir_l1::container::{Vue, vue::DescriptorOptions};
+use vize_linter::{LintPreset, Linter, checked_prefer_const::RULE};
+use vize_shared_lib::{
     config::{VueDialect, VueVersion},
     line_index::LineIndex,
 };
-use vize_l1::container::{Vue, vue::DescriptorOptions};
-use vize_patina::{LintPreset, Linter, checked_prefer_const::RULE};
 
 pub(super) fn options() -> DescriptorOptions {
     DescriptorOptions {

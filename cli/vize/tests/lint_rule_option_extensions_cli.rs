@@ -5,7 +5,7 @@
 
 use crate::lint_rule_options_casing_cli::{output_details, temp_project_dir, write_project_file};
 use std::{fs, path::PathBuf, process::Command};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 /// Exit code, the `(line, column, message)` reports of `rule`, and the first
 /// `TypeError` the config runtime printed.

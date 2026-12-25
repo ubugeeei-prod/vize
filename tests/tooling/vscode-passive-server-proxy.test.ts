@@ -9,7 +9,10 @@ import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 
 const proxy = fileURLToPath(
-  new URL("../../editors/vscode/test/fixtures/passive-vize-server.cjs", import.meta.url),
+  new URL(
+    "../../language_tools/editors/vscode/test/fixtures/passive-vize-server.cjs",
+    import.meta.url,
+  ),
 );
 const frame = (packet: unknown) => {
   const body = Buffer.from(JSON.stringify(packet));

@@ -12,9 +12,9 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { writeTarGz } from "../../../tools/support/archive/tar.ts";
-import { installedGraph } from "../../../tools/support/release/human_reports_11252_11253_public/package-graph.ts";
-import { lockPackageIntegrity } from "../../../tools/support/release/human_reports_11252_11253_public/lock-integrity.ts";
+import { writeTarGz } from "../../../.x/support/archive/tar.ts";
+import { installedGraph } from "../../../.x/support/release/human_reports_11252_11253_public/package-graph.ts";
+import { lockPackageIntegrity } from "../../../.x/support/release/human_reports_11252_11253_public/lock-integrity.ts";
 import {
   absentPackage,
   managerFiles,
@@ -22,9 +22,9 @@ import {
   physicalPathWitness,
   validateOptionalAbsence,
   type HostFacts,
-} from "../../../tools/support/release/human_reports_11252_11253_public/optional-residency.ts";
-import type { PublicMetadata } from "../../../tools/support/release/human_reports_11252_11253_public/network.ts";
-import { sha256 } from "../../../tools/support/release/human_reports_11252_11253_public/value.ts";
+} from "../../../.x/support/release/human_reports_11252_11253_public/optional-residency.ts";
+import type { PublicMetadata } from "../../../.x/support/release/human_reports_11252_11253_public/network.ts";
+import { sha256 } from "../../../.x/support/release/human_reports_11252_11253_public/value.ts";
 
 const host: HostFacts = {
   os: "linux",

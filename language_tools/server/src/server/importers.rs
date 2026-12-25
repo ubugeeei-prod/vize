@@ -19,8 +19,8 @@ use std::{
 use oxc_span::SourceType;
 use parking_lot::{Mutex, RwLock};
 use tower_lsp::lsp_types::Url;
-use vize_canon::PackageRouteResolver;
-use vize_l0::{FxHashMap, FxHashSet};
+use vize_shared_lib::{FxHashMap, FxHashSet};
+use vize_typechecker::PackageRouteResolver;
 
 use super::ServerState;
 pub(super) use dependents::open_typecheck_dependents;
@@ -278,7 +278,7 @@ mod tests {
     use super::{open_importers, resolve_import};
     use crate::server::ServerState;
     use tower_lsp::lsp_types::Url;
-    use vize_canon::PackageRouteResolver;
+    use vize_typechecker::PackageRouteResolver;
 
     #[test]
     fn index_tracks_and_removes_open_sfc_imports() {

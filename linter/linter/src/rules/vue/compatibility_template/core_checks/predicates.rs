@@ -3,7 +3,7 @@
 use oxc_ast::ast::{BinaryExpression, ChainElement, Expression, PropertyKey};
 use oxc_syntax::number::ToJsString;
 use oxc_syntax::operator::{BinaryOperator, UnaryOperator};
-use vize_l0::FxHashSet;
+use vize_shared_lib::FxHashSet;
 
 pub(super) fn is_underscored_identifier(name: &str) -> bool {
     let body = name.trim_matches('_');

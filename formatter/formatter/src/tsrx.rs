@@ -10,8 +10,8 @@ mod layout;
 
 use oxc_formatter::{ExternalCallbacks, format_parse_options, format_program};
 use oxc_span::Span;
-use vize_l0::{Allocator, String, ToCompactString};
-use vize_l1::markup::tsrx;
+use vize_ir_l1::markup::tsrx;
+use vize_shared_lib::{Allocator, String, ToCompactString};
 
 use crate::{ImportSortOptions, error::FormatError, options::FormatOptions};
 

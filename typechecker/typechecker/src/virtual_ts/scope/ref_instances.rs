@@ -12,8 +12,8 @@
 //! declared instance type.
 
 use vize_carton::{CompactString, FxHashMap, FxHashSet, String, append, cstr};
-use vize_croquis::{Croquis, Scope, ScopeKind, analysis::ComponentUsage};
-use vize_l0::ts;
+use vize_semantic::{Croquis, Scope, ScopeKind, analysis::ComponentUsage};
+use vize_shared_lib::ts;
 
 use crate::virtual_ts::{
     component_reference::resolved_component_binding_reference,
@@ -40,7 +40,7 @@ pub(crate) const REF_INSTANCE_HELPERS: &str = "  type $RefInstanceFactory<_C> = 
 /// Template-relative starts of the component usages whose ref is instantiated:
 /// a static `ref` next to at least one bound prop, outside every slot scope.
 pub(crate) fn instantiated_ref_starts(summary: &Croquis) -> Vec<u32> {
-    vize_croquis::facts::component_usage_slice(summary)
+    vize_semantic::facts::component_usage_slice(summary)
         .iter()
         .filter(|usage| {
             let mut has_ref = false;
@@ -106,7 +106,7 @@ pub(super) fn emit_ref_instance_probes(
         {
             #(" ")
             #{
-                for usage in vize_croquis::facts::component_usage_slice(ctx.summary) {
+                for usage in vize_semantic::facts::component_usage_slice(ctx.summary) {
                     if !starts.contains(&usage.start) {
                         continue;
                     }
@@ -303,11 +303,11 @@ fn with_guard(
 mod tests {
     use super::{REF_INSTANCE_HELPERS, instantiated_ref_starts};
     use vize_carton::Allocator;
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     fn starts(template: &str) -> Vec<u32> {
         let allocator = Allocator::new();
-        let (root, _) = vize_armature::parse(&allocator, template);
+        let (root, _) = vize_parser::parse(&allocator, template);
         let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
         analyzer.analyze_script_setup(
             "import Item from './Item.vue'\nimport List from './List.vue'\nconst n = 1",

@@ -3,7 +3,7 @@
 use super::{ServerState, Url};
 use crate::ide::WorkspaceSymbolsService;
 use crate::runtime::block_on;
-use vize_l0::profiler::{
+use vize_shared_lib::profiler::{
     allocation_snapshot, reset_allocation_counters, set_allocation_tracking_enabled,
 };
 
@@ -14,14 +14,15 @@ fn native_workspace_symbol_cache_allocation_law() {
     const WARM_READS: u64 = 32;
     let mut source = String::from("<script setup>\n");
     for index in 0..DECLARATIONS {
-        source.push_str(vize_l0::cstr!("const symbol_{index:03} = {index}\n").as_str());
+        source.push_str(vize_shared_lib::cstr!("const symbol_{index:03} = {index}\n").as_str());
     }
     source.push_str("</script>\n<style>.root { color: red; }</style>");
 
     let state = ServerState::new();
     for index in 0..DOCUMENTS {
         let uri = Url::parse(
-            vize_l0::cstr!("file:///workspace/symbol-profile/Component{index:03}.vue").as_str(),
+            vize_shared_lib::cstr!("file:///workspace/symbol-profile/Component{index:03}.vue")
+                .as_str(),
         )
         .unwrap();
         state
@@ -152,7 +153,7 @@ fn native_workspace_symbol_cache_allocation_law() {
             std::fs::write(
                 disk_root
                     .path()
-                    .join(vize_l0::cstr!("Component{index:03}.vue").as_str()),
+                    .join(vize_shared_lib::cstr!("Component{index:03}.vue").as_str()),
                 &source,
             )
             .unwrap();

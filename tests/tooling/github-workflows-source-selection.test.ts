@@ -8,8 +8,8 @@ import { readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parse } from "yaml";
-import { planNativeRuntime } from "../../tools/support/compat/github/plan-native-runtime.ts";
-import { RUST_TEST_COHORT_IDS } from "../../tools/support/compat/github/rust-test-cohorts.ts";
+import { planNativeRuntime } from "../../.x/support/compat/github/plan-native-runtime.ts";
+import { RUST_TEST_COHORT_IDS } from "../../.x/support/compat/github/rust-test-cohorts.ts";
 import { requireDailySourceContracts } from "./support/github-workflows.ts";
 
 type Step = {
@@ -105,7 +105,7 @@ test("source planning uses Node and offline metadata before selecting affected p
   assert.equal(ciSelection?.if, "${{ needs.pr-source-plan.outputs.tooling == 'true' }}");
   assert.equal(
     ciSelection?.run,
-    'node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./tools/support/compat/github/test-case-reporter.ts --test-reporter-destination="$RUNNER_TEMP/test-cases-ci-selection.json" tests/tooling/ci-iteration-plans.test.ts tests/tooling/pr-required-rust.test.ts tests/tooling/rust-test-cohorts.test.ts tests/tooling/rust-build-evidence.test.mjs tests/tooling/pinned-fixture-hydration.test.ts tests/tooling/native-preparation-identity.test.ts tests/tooling/native-formatter-build-custody.test.mjs tests/tooling/native-ci-formatter-custody.test.mjs tests/tooling/native-history-profile.test.ts tests/tooling/native-history-toolchain.test.ts tests/tooling/publish-npm-package*.test.ts tests/tooling/davinci-canonical-corpus-kernel-prefix.test.ts',
+    'node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./.x/support/compat/github/test-case-reporter.ts --test-reporter-destination="$RUNNER_TEMP/test-cases-ci-selection.json" tests/tooling/ci-iteration-plans.test.ts tests/tooling/pr-required-rust.test.ts tests/tooling/rust-test-cohorts.test.ts tests/tooling/rust-build-evidence.test.mjs tests/tooling/pinned-fixture-hydration.test.ts tests/tooling/native-preparation-identity.test.ts tests/tooling/native-formatter-build-custody.test.mjs tests/tooling/native-ci-formatter-custody.test.mjs tests/tooling/native-history-profile.test.ts tests/tooling/native-history-toolchain.test.ts tests/tooling/publish-npm-package*.test.ts tests/tooling/davinci-canonical-corpus-kernel-prefix.test.ts',
   );
   const check = parse(readAutomationPrograms(".github", "workflows", "check.yml")) as typeof source;
   const js = check.jobs["check-js"].steps ?? [];
@@ -194,7 +194,7 @@ test("affected native runtime proofs execute independently of the scheduled tool
   }
   const install = steps.find((step) => step.name === "Install native runtime oracle dependencies");
   assert.equal(install?.if, "${{ matrix.lane != 'none' }}");
-  assert.match(install?.run ?? "", /vp-install\.ts.*npm\/native.*tests/);
+  assert.match(install?.run ?? "", /vp-install\.ts.*ffi\/node.*tests/);
   const skip = steps.find((step) => step.name === "Explain unrelated skip");
   assert.equal(skip?.if, "${{ matrix.lane == 'none' }}");
   requireSourceJobResult(source, "pr-native-runtime");
@@ -277,7 +277,7 @@ test("the Rust report waits for the builder and every named test cohort", () => 
   assert.equal(reportSteps[gate].if, undefined);
   assert.equal(
     reportSteps[gate].run,
-    "node tools/support/compat/github/require-rust-tier.ts --products",
+    "node .x/support/compat/github/require-rust-tier.ts --products",
   );
   assert.deepEqual(reportSteps[gate].env, {
     RUN_RUST: "${{ inputs.run-rust }}",
@@ -296,7 +296,7 @@ test("unchanged queue gate hydrates the same pinned fixture for all five full Ru
   assert.equal(step.uses, "./.github/actions/hydrate-pinned-fixture");
   assert.equal(
     step.if,
-    "${{ (github.event_name == 'merge_group' || matrix.cohort == 'typechecker') && contains(fromJSON(inputs.rust-plan).packages, 'vize_canon') }}",
+    "${{ (github.event_name == 'merge_group' || matrix.cohort == 'typechecker') && contains(fromJSON(inputs.rust-plan).packages, 'vize_typechecker') }}",
   );
   assert.deepEqual(step.with, { fixture: "tests/_fixtures/_git/element-plus" });
   assert.equal(step["continue-on-error"], undefined);
@@ -356,7 +356,7 @@ test("existing source CLI producer qualifies every formatter semantic case with 
   const buildRun =
     "cargo build --locked --profile ci -p vize\nnode tests/differential/build-receipt.ts\n";
   const dependenciesRun =
-    "node tools/support/github/vp-install.ts --filter vize-workspace --filter './npm/native...' --filter './npm/ui...' --filter './tests...'";
+    "node .x/support/github/vp-install.ts --filter vize-workspace --filter './ffi/node...' --filter './ui/ui...' --filter './tests...'";
   const lspName = "Test actual source LSP feature and project responses";
   const replayName = "Replay complete formatter CLI stock semantics with the source CLI";
   const uploadName = "Preserve complete source formatter semantic observations";

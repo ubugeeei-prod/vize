@@ -22,7 +22,7 @@ const macosReleaseHost =
   process.env.VIZE_RELEASE_MACOS_RUNNER?.trim() || "blacksmith-12vcpu-macos-15";
 
 // Linux GNU builds link through cargo-zigbuild against the documented glibc
-// floor (tools/support/github/glibc-floor.ts), so the runner's own glibc never
+// floor (.x/support/github/glibc-floor.ts), so the runner's own glibc never
 // leaks into an artifact. Windows ARM64 is built with an explicit amd64_arm64
 // MSVC environment on the faster x64 runner.
 export const cliReleasePlatforms: CliPlatform[] = [
@@ -185,7 +185,7 @@ export function main(args: readonly string[]): number {
     return 0;
   }
   throw new Error(
-    "Usage: node tools/support/github/release-platforms.ts <github-output|apply-cadence|print> <ref-name> [...package-json]",
+    "Usage: node .x/support/github/release-platforms.ts <github-output|apply-cadence|print> <ref-name> [...package-json]",
   );
 }
 

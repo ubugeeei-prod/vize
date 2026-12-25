@@ -14,8 +14,8 @@ use super::l2::{L2ElementOp, L2Markup};
 use super::relief_scopes::{BranchKind, ReliefChain, branch_of};
 use super::{MarkupDocument, MarkupDocumentInner, loc_to_range};
 use crate::ir::ByteRange;
-use vize_l2::op::Op;
-use vize_relief::{ElementNode, TemplateChildNode};
+use vize_ast::{ElementNode, TemplateChildNode};
+use vize_ir_l2::op::Op;
 
 /// One alternative an element renders inside: the scope's range and the
 /// alternative's index in it.

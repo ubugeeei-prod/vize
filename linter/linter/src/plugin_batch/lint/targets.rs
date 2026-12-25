@@ -7,7 +7,7 @@
 //! byte for byte. The host owns every resulting span.
 
 use serde_json::Value;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use super::field;
 use crate::plugin_batch::document::{PluginDocument, PluginNode};

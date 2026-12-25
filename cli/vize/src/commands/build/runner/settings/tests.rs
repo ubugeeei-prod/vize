@@ -4,8 +4,8 @@ use super::super::{cache::StatsCompileCache, compile_stats::compile_file_stats_w
 use super::{BuildConfigSettings, CompileFileSettings, load_build_config};
 use crate::commands::build::{BuildArgs, config::CompileStats};
 use vize_atelier_core::{WhitespaceStrategy, parser::with_whitespace_mode};
-use vize_atelier_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
-use vize_l0::config::{
+use vize_compiler_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+use vize_shared_lib::config::{
     CompilerConfigEntry, CompilerConfigEntryWithScript, ConfigExperimentalVueFlags,
     ConfigFeatureFlags,
 };
@@ -25,7 +25,7 @@ fn imported_type_stats_keep_distinct_project_authority() {
         .expect("project config");
         std::fs::write(
             project.join("src/FooProps.ts"),
-            vize_l0::cstr!("export interface FooProps {{ bar?: {field_type} }}"),
+            vize_shared_lib::cstr!("export interface FooProps {{ bar?: {field_type} }}"),
         )
         .expect("type input");
         let path = project.join("Card.vue");
@@ -87,7 +87,7 @@ fn imported_type_stats_recover_unresolved_inputs_and_observe_type_file_edits() {
     for field_type in ["Record<string, unknown>", "boolean"] {
         std::fs::write(
             root.path().join("src/FooProps.ts"),
-            vize_l0::cstr!("export interface FooProps {{ bar?: {field_type} }}"),
+            vize_shared_lib::cstr!("export interface FooProps {{ bar?: {field_type} }}"),
         )
         .expect("repair or edit type");
         let current = settings();
@@ -121,7 +121,7 @@ fn entry_compiler_settings_apply_only_to_matching_files() {
         custom_elements: Vec::new(),
         dialect: None,
         host_compiler: None,
-        directive_contracts: vize_l0::config::DirectiveContracts::EMPTY,
+        directive_contracts: vize_shared_lib::config::DirectiveContracts::EMPTY,
         compiler_entries: vec![CompilerConfigEntryWithScript::new(
             CompilerConfigEntry {
                 base_path: None,
@@ -132,7 +132,7 @@ fn entry_compiler_settings_apply_only_to_matching_files() {
                 vapor: Some(true),
                 custom_elements: vec!["legacy-*".into()],
             },
-            Some(vize_l0::config::CompilerPropsDestructure::False),
+            Some(vize_shared_lib::config::CompilerPropsDestructure::False),
         )],
         config_dir: project.path().to_path_buf(),
     };
@@ -140,11 +140,11 @@ fn entry_compiler_settings_apply_only_to_matching_files() {
     let legacy_settings = settings.compiler_for_path(&legacy);
     assert_eq!(
         legacy_settings.props_destructure,
-        vize_l0::config::CompilerPropsDestructure::False
+        vize_shared_lib::config::CompilerPropsDestructure::False
     );
     assert_eq!(
         settings.compiler_for_path(&modern).props_destructure,
-        vize_l0::config::CompilerPropsDestructure::True
+        vize_shared_lib::config::CompilerPropsDestructure::True
     );
     assert_eq!(legacy_settings.whitespace, WhitespaceStrategy::Condense);
     assert_eq!(
@@ -252,7 +252,7 @@ fn shared_stats_cache_keeps_whitespace_modes_and_restores_thread_local_parser_st
 #[test]
 fn props_destructure_modes_reach_normal_stats_and_shared_cache_compilation() {
     use super::super::compile::compile_file_with_profile;
-    use vize_l0::config::CompilerPropsDestructure;
+    use vize_shared_lib::config::CompilerPropsDestructure;
     let project = tempfile::tempdir().unwrap();
     let path = project.path().join("Layout.vue");
     std::fs::write(&path, "<script setup>const { count: initial = 1 } = defineProps(['count']);</script><template>{{ initial }}</template>").unwrap();
@@ -310,7 +310,7 @@ fn props_destructure_modes_reach_normal_stats_and_shared_cache_compilation() {
 #[test]
 fn with_defaults_modes_match_normal_stats_and_shared_cache_outputs() {
     use super::super::compile::compile_file_with_profile;
-    use vize_l0::config::CompilerPropsDestructure;
+    use vize_shared_lib::config::CompilerPropsDestructure;
     let project = tempfile::tempdir().unwrap();
     let path = project.path().join("Layout.vue");
     for init in [
@@ -319,7 +319,7 @@ fn with_defaults_modes_match_normal_stats_and_shared_cache_outputs() {
         "withDefaults((defineProps<{ count?: number }>()), { count: 1 })",
         "withDefaults(defineProps<{ count?: number }>(), { count: 1 }) as any",
     ] {
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<script setup lang=\"ts\">const {{ count }} = {init};</script><template>{{{{ count }}}}</template>"
         );
         std::fs::write(&path, source.as_bytes()).unwrap();
@@ -357,7 +357,7 @@ fn with_defaults_modes_match_normal_stats_and_shared_cache_outputs() {
 #[test]
 fn script_only_entry_scopes_reach_normal_stats_and_shared_cache_compilation() {
     use super::super::compile::compile_file_with_profile;
-    use vize_l0::config::{CompilerPropsDestructure, ConfigDocument};
+    use vize_shared_lib::config::{CompilerPropsDestructure, ConfigDocument};
     let project = tempfile::tempdir().unwrap();
     let document: ConfigDocument = serde_json::from_str(
         r#"{"entries":[

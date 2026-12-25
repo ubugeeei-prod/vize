@@ -4,8 +4,8 @@ use std::borrow::Cow;
 
 use napi::bindgen_prelude::{Error, Result};
 use serde_json::{Value, json};
-use vize_atelier_sfc::SfcDescriptor;
-use vize_l0::FxHashMap;
+use vize_compiler_sfc::SfcDescriptor;
+use vize_shared_lib::FxHashMap;
 
 use super::SfcParsedAttributeNapi;
 

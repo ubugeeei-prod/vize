@@ -161,7 +161,7 @@ pub(crate) fn isolate_diagnostic_expression(source: &str) -> IsolatedExpression<
 pub(crate) fn ends_unfinished(source: &str) -> bool {
     let trimmed = source.trim();
     let uncommented = if trimmed.ends_with("*/") {
-        vize_croquis::drawer::strip_js_comments(trimmed)
+        vize_semantic::drawer::strip_js_comments(trimmed)
     } else {
         std::borrow::Cow::Borrowed(trimmed)
     };

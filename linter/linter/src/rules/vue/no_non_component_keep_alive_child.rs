@@ -20,8 +20,8 @@ use oxc_ecmascript::{
     constant_evaluation::{ConstantEvaluation, ConstantEvaluationCtx, IsLiteralValue},
     side_effects::{MayHaveSideEffects, MayHaveSideEffectsContext, PropertyReadSideEffects},
 };
-use vize_l0::is_platform_tag;
-use vize_relief::{ElementNode, ElementType, ExpressionNode, PropNode, TemplateChildNode};
+use vize_ast::{ElementNode, ElementType, ExpressionNode, PropNode, TemplateChildNode};
+use vize_shared_lib::is_platform_tag;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-non-component-keep-alive-child",
@@ -373,7 +373,7 @@ fn key_can_change(prop: &PropNode<'_>) -> bool {
         if dir.name == "bind" && is_key_binding(dir) && binding_can_change(dir))
 }
 
-fn binding_can_change(dir: &vize_relief::DirectiveNode<'_>) -> bool {
+fn binding_can_change(dir: &vize_ast::DirectiveNode<'_>) -> bool {
     dir.exp.as_ref().is_none_or(expression_can_change)
 }
 
@@ -414,11 +414,11 @@ fn expression_can_change(expression: &ExpressionNode<'_>) -> bool {
     false
 }
 
-fn is_key_binding(dir: &vize_relief::DirectiveNode<'_>) -> bool {
+fn is_key_binding(dir: &vize_ast::DirectiveNode<'_>) -> bool {
     expression_arg_is(dir, "key")
 }
 
-fn expression_arg_is(dir: &vize_relief::DirectiveNode<'_>, name: &str) -> bool {
+fn expression_arg_is(dir: &vize_ast::DirectiveNode<'_>, name: &str) -> bool {
     matches!(
         dir.arg.as_ref(),
         Some(ExpressionNode::Simple(arg)) if arg.content == name

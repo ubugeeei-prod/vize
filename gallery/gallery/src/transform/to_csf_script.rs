@@ -1,8 +1,8 @@
 //! Script setup extraction for Storybook CSF output.
 
-use vize_croquis::macros::DEFINE_ART_META;
-use vize_croquis::script_parser::parse_script_setup;
-use vize_l0::String;
+use vize_semantic::macros::DEFINE_ART_META;
+use vize_semantic::script_parser::parse_script_setup;
+use vize_shared_lib::String;
 
 #[derive(Debug, Default)]
 pub(super) struct ScriptSetupCsf {

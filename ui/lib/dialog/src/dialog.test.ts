@@ -3,7 +3,7 @@ import { expect, it, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 import { render } from "vitest-browser-vue";
 
-import { runMuseaPlay, runMuseaPreviewPlay } from "../../../../tools/support/lib/musea-browser.ts";
+import { runMuseaPlay, runMuseaPreviewPlay } from "../../../../.x/support/lib/musea-browser.ts";
 import Dialog from "./dialog.vue";
 import DialogExample from "./dialog-example.vue";
 import { dialogForm } from "./dialog.play.ts";

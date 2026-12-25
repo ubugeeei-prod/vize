@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/11-miri/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/11-miri/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Miri
 run-name: ${{ github.event_name == 'workflow_dispatch' && format('Miri @ {0}', github.sha) || format('Miri scheduled @ {0}', github.sha) }}
 
@@ -43,20 +43,20 @@ jobs:
         run: cargo +nightly miri test -p vize_atelier_core --test scoped_slot_shadowing
 
       - name: Test DOM transform with Miri
-        run: cargo +nightly miri test -p vize_atelier_dom --test integration "setup_component_unref::"
+        run: cargo +nightly miri test -p vize_compiler_vdom --test integration "setup_component_unref::"
 
       - name: Test SFC transform with Miri
-        run: cargo +nightly miri test -p vize_atelier_sfc --test setup_component_unref --no-default-features
+        run: cargo +nightly miri test -p vize_compiler_sfc --test setup_component_unref --no-default-features
 
       # Davinci P1-11: the batch pool hands one arena to file after file, so a
       # value that outlived its compile would read recycled bytes. Miri is the
       # lane that reports that for real — it caught a Stacked Borrows violation
       # in the first draft of `Allocator::alloc_owned`.
       - name: Test the batch arena pool with Miri
-        run: cargo +nightly miri test -p vize_l0 --lib -- allocator pool
+        run: cargo +nightly miri test -p vize_shared_lib --lib -- allocator pool
 
       - name: Test pooled SFC compiles with Miri
-        run: cargo +nightly miri test -p vize_atelier_sfc --test davinci_arena_pool --no-default-features
+        run: cargo +nightly miri test -p vize_compiler_sfc --test davinci_arena_pool --no-default-features
   croquis-shared-parse:
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 10
@@ -74,7 +74,7 @@ jobs:
       - name: Setup Miri
         run: cargo +nightly miri setup
       - name: Test shared script parses with Miri
-        run: cargo +nightly miri test -p vize_croquis --lib -- script_parser::shared::tests
+        run: cargo +nightly miri test -p vize_semantic --lib -- script_parser::shared::tests
   fresco-signal-actions:
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 10
@@ -92,4 +92,4 @@ jobs:
       - name: Setup Miri
         run: cargo +nightly miri setup
       - name: Test saved signal actions with Miri
-        run: cargo +nightly miri test -p vize_fresco --lib -- previous_actions::tests
+        run: cargo +nightly miri test -p vize_tui --lib -- previous_actions::tests

@@ -1,6 +1,6 @@
 //! Restore authored paths in Corsa/TypeScript diagnostic messages.
 
-use vize_canon::batch::{present_internal_type_names, restore_virtual_vue_specifiers};
+use vize_typechecker::batch::{present_internal_type_names, restore_virtual_vue_specifiers};
 
 /// Preserve checker wording while hiding private virtual-document paths and
 /// Vize's private Vue helper aliases.
@@ -101,7 +101,7 @@ fn is_path_boundary(character: char) -> bool {
 
 #[cfg(test)]
 mod hint_tests {
-    use vize_l0::cstr;
+    use vize_shared_lib::cstr;
 
     use super::{rewrite_corsa_message, strip_corsa_overlay_paths};
 
@@ -214,7 +214,7 @@ mod hint_tests {
 
     #[test]
     fn preserves_authored_vue_ts_and_restores_collision_marker() {
-        let marker = vize_canon::batch::AUTHORED_VUE_TS_SENTINEL;
+        let marker = vize_typechecker::batch::AUTHORED_VUE_TS_SENTINEL;
         let original = cstr!("Cannot find module './Missing.vue.ts{marker}'.");
         assert_eq!(
             rewrite_corsa_message(&original, "import './Missing.vue.ts';"),

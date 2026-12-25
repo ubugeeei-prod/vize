@@ -28,14 +28,14 @@ pub(crate) use template_model::{TemplatePropsModel, TemplatePropsScope, generate
 pub(crate) use template_names::collect_template_prop_names;
 pub(crate) use union_shape::props_may_be_union;
 use vize_carton::{CompactString, FxHashSet, String, append, cstr};
-use vize_croquis::Croquis;
+use vize_semantic::Croquis;
 
 /// Use the same local/shadow decision and emitted spelling as prop declarations.
 /// Authored setup locals, imports and reactive destructures keep their own names.
 pub(crate) fn setup_anchor_identifier(
     summary: &Croquis,
     name: String,
-    binding_type: Option<vize_croquis::BindingType>,
+    binding_type: Option<vize_semantic::BindingType>,
 ) -> String {
     if template_bindings::should_skip_template_prop_binding_with_type(
         summary,

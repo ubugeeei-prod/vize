@@ -1,11 +1,9 @@
 //! Read one set of actual Vue script observations through the semantic and formatting APIs.
 use std::{fs, path::Path};
-use vize_glyph::{FormatError, FormatOptions, ScriptFormatQuery, format_script_with_sort_imports};
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
+use vize_formatter::{
+    FormatError, FormatOptions, ScriptFormatQuery, format_script_with_sort_imports,
 };
-use vize_l1::{
+use vize_ir_l1::{
     container::{
         Vue,
         vue::{AdmittedDescriptor, DescriptorOptions, ScriptRole, ScriptView},
@@ -16,7 +14,11 @@ use vize_l1::{
     },
     markup::SurfaceParseOptions,
 };
-use vize_l2::query::vue::{OrdinaryDemand, VueDemand, VueL2IrProducer};
+use vize_ir_l2::query::vue::{OrdinaryDemand, VueDemand, VueL2IrProducer};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
+};
 
 mod profile;
 
@@ -97,7 +99,7 @@ fn compare(view: AdmittedDescriptor<'_, '_>, arena: &Allocator, counts: &mut Cou
                 s.diagnostics()
                     .map(|d| {
                         (
-                            vize_l0::cstr!("{:?}", d.code()),
+                            vize_shared_lib::cstr!("{:?}", d.code()),
                             d.severity(),
                             d.message().to_owned(),
                             d.help().map(str::to_owned),

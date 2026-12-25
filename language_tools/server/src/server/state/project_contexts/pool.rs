@@ -13,7 +13,7 @@ use std::{
     },
     task::{Poll, Waker},
 };
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 type Job = Box<dyn FnOnce() + Send>;
 const CAPACITY: usize = 16;
 #[derive(Default)]
@@ -78,7 +78,7 @@ fn workers() -> Option<&'static Pool> {
             for index in 0..2 {
                 let queue = queue.clone();
                 match std::thread::Builder::new()
-                    .name(vize_l0::cstr!("vize-project-config-{index}").into())
+                    .name(vize_shared_lib::cstr!("vize-project-config-{index}").into())
                     .spawn(move || {
                         loop {
                             let job = queue.take();

@@ -11,7 +11,7 @@ use crate::rules::opinionated::class_values::possible_static_parts;
 use oxc_ast::ast::{Expression, ObjectPropertyKind, PropertyKey};
 use oxc_span::{GetSpan, Span};
 use oxc_syntax::operator::BinaryOperator;
-use vize_l0::{FxHashMap, FxHashSet};
+use vize_shared_lib::{FxHashMap, FxHashSet};
 
 /// A class part's ESTree node range and its parent's range.
 type Nodes = FxHashMap<Span, (Span, Option<Span>)>;

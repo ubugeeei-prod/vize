@@ -1,7 +1,8 @@
+import { recordedSource } from "../../../.x/support/compat/content-mapper/reviewed-source.ts";
 import { withSlotKeyPayloadExpected } from "./slot-key-payload-export-surface.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import ts from "../../../npm/cli/node_modules/typescript/lib/typescript.js";
+import ts from "../../../cli/npm/vize/node_modules/typescript/lib/typescript.js";
 import { withProvenComponentListenerKeysAdditionRemoved } from "./component-listener-keys-export-surface.ts";
 import { withProvenExtraFallthroughKeysAdditionRemoved } from "./extra-fallthrough-keys-export-surface.ts";
 import { withProvenInstancePropsAdditionRemoved } from "./instance-props-export-surface.ts";
@@ -201,10 +202,7 @@ function withProvenTemplateRefUnwrapAdditionsRemoved(
   expected: ExportSurface,
 ): ExportSurface {
   const exports = structuredClone(actual.exports);
-  const oracle = new URL(
-    "crates/vize_canon/src/virtual_ts/tests/template_ref_unwrap.rs",
-    repositoryRoot,
-  );
+  const oracle = recordedSource("crates/vize_canon/src/virtual_ts/tests/template_ref_unwrap.rs");
   for (const name of ["$TemplateRefUnwrap", "$TemplateRefUnwrapNarrowed"]) {
     const index = exports.findIndex((entry) => entry.name === name);
     if (expected.exports.some((entry) => entry.name === name) || index < 0) continue;

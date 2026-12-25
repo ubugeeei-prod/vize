@@ -3,7 +3,8 @@ use super::{TokenType, expressions::tokenize_expression};
 #[test]
 fn template_literal_substitutions_and_comments_have_complete_single_line_utf16_tokens() {
     for newline in ["\n", "\r\n"] {
-        let source = vize_l0::cstr!("`😀-${{open /* note */ ? 'down' : 'right'}}{newline}尾`");
+        let source =
+            vize_shared_lib::cstr!("`😀-${{open /* note */ ? 'down' : 'right'}}{newline}尾`");
         let mut tokens = Vec::new();
         tokenize_expression(&source, &source, 0, 0, &mut tokens);
         let actual = tokens

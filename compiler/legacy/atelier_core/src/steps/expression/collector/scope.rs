@@ -1,7 +1,7 @@
 //! Existing lexical scope storage for the expression collector.
 
-use vize_l0::{FxHashSet, String};
-use vize_relief::ExpressionScope;
+use vize_ast::ExpressionScope;
+use vize_shared_lib::{FxHashSet, String};
 
 use super::IdentifierCollector;
 

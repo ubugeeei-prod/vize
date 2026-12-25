@@ -25,7 +25,7 @@ impl OrdinaryAnalysis {
     /// The original parser's decoded identity for an escaped binding.
     /// `None` means its authored spelling is already the identity.
     #[must_use]
-    pub fn decoded_name(&self, span: vize_l0::Span) -> Option<&str> {
+    pub fn decoded_name(&self, span: vize_shared_lib::Span) -> Option<&str> {
         self.names.decoded(span)
     }
 

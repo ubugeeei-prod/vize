@@ -22,6 +22,7 @@ test("fake publication refuses dotted development tables and keeps genuine norma
         args: ["publish", "-p", "vize_lightningcss"],
         fs: { readFileSync: () => manifest, existsSync: () => false },
         path,
+        require: () => ({ execFileSync: () => "Cargo.toml\n" }),
         process: {
           cwd: () => "/fixture",
           exit: (code: number) => {

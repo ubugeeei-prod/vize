@@ -1,6 +1,6 @@
 //! Native Rust benchmarks for SFC parsing performance.
 //!
-//! Run with: cargo bench -p vize_atelier_sfc
+//! Run with: cargo bench -p vize_compiler_sfc
 
 #![expect(
     clippy::expect_used,
@@ -9,7 +9,7 @@
 
 use criterion::{Criterion, Throughput, criterion_group, criterion_main};
 use std::hint::black_box;
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
 
 const TEMPLATE_ONLY_SFC: &str = include_str!("../tests/fixtures/template-only-bench.vue");
 

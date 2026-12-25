@@ -4,7 +4,7 @@ name = "WSL2 filesystem and process capability (performance HOLD)"
 `runs-on` = "windows-2025"
 `timeout-minutes` = 25
 env {
-  VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/04-typecheck-wsl2/scripts"
+  VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/04-typecheck-wsl2/scripts"
 }
 steps = new Listing {
   new Dynamic {

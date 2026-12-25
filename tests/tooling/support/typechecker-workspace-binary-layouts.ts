@@ -8,7 +8,7 @@ import {
   aggregateTypecheckerWorkspace,
 } from "../../differential/typechecker-workspace.ts";
 import type { WorkspaceExecution } from "../../differential/typechecker.ts";
-import { normalizeWorkspaceInventory } from "../../../tools/support/compat/github/rust-workspace-inventory.ts";
+import { normalizeWorkspaceInventory } from "../../../.x/support/compat/github/rust-workspace-inventory.ts";
 
 type Cleanup = { after: (callback: () => void) => void };
 type Fixture = {
@@ -18,7 +18,7 @@ type Fixture = {
   binary: string;
   raw: {
     "rust-suites": {
-      "vize_canon::fix_history_diagnostics": { "binary-path": string };
+      "vize_typechecker::fix_history_diagnostics": { "binary-path": string };
     };
   };
   inventory: {
@@ -33,15 +33,15 @@ type Fixture = {
 
 // The exact path reported by the Cargo 1.100 full-workspace producer in Actions.
 const hash = "b50721c22298575b";
-const unit = `target/ci/build/vize_canon/${hash}`;
+const unit = `target/ci/build/vize_typechecker/${hash}`;
 const leaf = `fix_history_diagnostics-${hash}`;
 
 const rejectedLayouts = [
   `${unit}/out/fix_history_diagnostics-deadbeef`,
-  `target/ci/build/vize_maestro/${hash}/out/${leaf}`,
-  `target/release/build/vize_canon/${hash}/out/${leaf}`,
-  `target/ci/build/vize_canon/not-hex/out/${leaf}`,
-  "target/ci/build/vize_canon/cafe/out/fix_history_diagnostics-cafe",
+  `target/ci/build/vize_language_server/${hash}/out/${leaf}`,
+  `target/release/build/vize_typechecker/${hash}/out/${leaf}`,
+  `target/ci/build/vize_typechecker/not-hex/out/${leaf}`,
+  "target/ci/build/vize_typechecker/cafe/out/fix_history_diagnostics-cafe",
   `${unit}/${leaf}`,
   `${unit}/out/nested/${leaf}`,
   `${unit}/out/${leaf}.json`,
@@ -54,7 +54,7 @@ function listBinary(fixture: Fixture, relative: string) {
   fs.mkdirSync(path.dirname(binary), { recursive: true });
   fs.copyFileSync(fixture.binary, binary);
   fs.chmodSync(binary, 0o755);
-  fixture.raw["rust-suites"]["vize_canon::fix_history_diagnostics"]["binary-path"] = binary;
+  fixture.raw["rust-suites"]["vize_typechecker::fix_history_diagnostics"]["binary-path"] = binary;
   const rawFile = "target/nextest/full/workspace-inventory-ci.raw.json";
   fixture.save(rawFile, fixture.raw);
   fixture.inventory.rawSha256 = sha256(fs.readFileSync(path.join(fixture.repoRoot, rawFile)));

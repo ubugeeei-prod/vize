@@ -6,7 +6,7 @@
 use std::{path::PathBuf, sync::Arc};
 
 use tower_lsp::lsp_types::{CallHierarchyItem, Url};
-use vize_canon::{CorsaBridge, CorsaBridgeConfig};
+use vize_typechecker::{CorsaBridge, CorsaBridgeConfig};
 
 use super::CallHierarchyService;
 use crate::{ide::IdeContext, server::ServerState};

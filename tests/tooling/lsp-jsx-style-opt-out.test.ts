@@ -16,7 +16,7 @@ const cases = loaded.cases.filter((fixture) => JSX_STYLE_OPT_OUT_IDS.has(fixture
 test("both original JSX profiles retain complete null completion and hover observations", () => {
   assert.equal(cases.length, 2);
   const witness = fs.readFileSync(
-    new URL("../../crates/vize_maestro/src/server/handlers/tests/css.rs", import.meta.url),
+    new URL("../../language_tools/server/src/server/handlers/tests/css.rs", import.meta.url),
     "utf8",
   );
   assert(witness.includes(`let source = r#"${JSX_STYLE_OPT_OUT_SOURCE}"#;`));

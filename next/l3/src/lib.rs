@@ -5,8 +5,8 @@
 //!
 //! - IR: [`L3Ir`], scheduled operations with explicit state, effect and data
 //!   edges.
-//! - Entry: built by `vize_l2_to_l3::lower_ir(allocator, &l2ir)`, or
-//!   `vize_l2_to_l3::lower(allocator, root)` from an L2 root region.
+//! - Entry: built by `vize_ir_l2_to_l3::lower_ir(allocator, &l2ir)`, or
+//!   `vize_ir_l2_to_l3::lower(allocator, root)` from an L2 root region.
 //! - Next level: the Vapor emitter reads it; L4 has no IR type yet.
 //!
 //! **Experimental:** the stage API may change in any alpha release; record
@@ -27,7 +27,7 @@
 //! overlay on the op graph; see [`placement`].
 //!
 //! The operation semantics review point lives in
-//! [`docs/davinci/plan/impeto-ops.md`](../../../docs/davinci/plan/impeto-ops.md)
+//! [`docs/next/plan/impeto-ops.md`](../../../docs/next/plan/impeto-ops.md)
 //! and is kept in sync with [`op::OpKind`] plus the independent Rust reference.
 
 #![no_std]

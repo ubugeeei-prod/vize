@@ -7,7 +7,7 @@ import ts from "typescript";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const read = (file: string) =>
-  fs.readFileSync(path.join(root, "crates/vize_canon/src/virtual_ts/scope", file), "utf8");
+  fs.readFileSync(path.join(root, "typechecker/typechecker/src/virtual_ts/scope", file), "utf8");
 const navigation = read("component_event_navigation.rs");
 const checks = navigation.slice(
   navigation.indexOf("fn emit_event_name_checks("),
@@ -86,7 +86,7 @@ ${declaration("Root", true).replaceAll("keys_Root", "keys_invalid_root")} "onBog
 `;
     // Resolve the SDK and its Vue peer from the same installation. The tooling
     // workspace deliberately tests a different Vue version than the CLI.
-    const file = path.join(root, "npm/cli/__augmented_event_keys_test__.ts");
+    const file = path.join(root, "cli/npm/vize/__augmented_event_keys_test__.ts");
     const options: ts.CompilerOptions = {
       strict: true,
       noEmit: true,

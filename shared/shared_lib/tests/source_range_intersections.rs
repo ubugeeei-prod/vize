@@ -1,7 +1,7 @@
 //! Half-open source ranges intersect only when they share an actual byte.
 
 use serde::Deserialize;
-use vize_l0::source_range::SourceRange;
+use vize_shared_lib::source_range::SourceRange;
 
 #[derive(Deserialize)]
 struct Case {

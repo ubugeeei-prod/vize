@@ -6,7 +6,7 @@
 
 use core::fmt::Write as _;
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::super::options::BindingTable;
 use super::globals::is_simple_identifier;
@@ -80,7 +80,7 @@ fn replace_prefixed_alias_access(code: String, object: &str, local: &str, key: &
 mod tests {
     use super::rewrite_props_aliases;
     use crate::targets::dom::artifact::options::{BindingKind, BindingTable};
-    use vize_l0::String;
+    use vize_shared_lib::String;
 
     #[test]
     fn aliases_project_onto_their_prop_keys() {

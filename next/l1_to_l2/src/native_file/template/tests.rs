@@ -6,16 +6,16 @@ use crate::native_file::{NativeScriptObservation, NativeSfcIssue, NativeSfcIssue
 use crate::vue_file::{VueL2IrIssueKind, VueL2IrProducer};
 use alloc::vec::Vec;
 use std::panic::{AssertUnwindSafe, catch_unwind};
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     embed::Lang,
     markup::SurfaceParseOptions,
 };
-use vize_l2::{artifact::Builder, file::L2IrIssueKind};
+use vize_ir_l2::{artifact::Builder, file::L2IrIssueKind};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
+};
 
 fn row<'a>(
     allocator: &'a Allocator,

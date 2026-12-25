@@ -6,8 +6,8 @@ use crate::targets::dom::artifact::buf::DomLinks;
 use alloc::vec::Vec as StdVec;
 pub(in crate::targets::dom::artifact) use hoist_gap::check as check_hoist_gap;
 pub(in crate::targets::dom::artifact) use hoist_gap::shipped_constant;
-use vize_l2::expr::{ExprRef, OpaqueReason};
-use vize_l2::op::DynamicName;
+use vize_ir_l2::expr::{ExprRef, OpaqueReason};
+use vize_ir_l2::op::DynamicName;
 
 use super::model_key::{ModelModifiersKey, ModelName, ModelUpdateKey};
 use super::on;

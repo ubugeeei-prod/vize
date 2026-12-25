@@ -1,8 +1,8 @@
 //! Adoption-agency recovery for misnested formatting end tags, for documents
 //! and callers that ask for HTML tree construction only.
 
-use vize_l0::Vec;
-use vize_relief::ElementNode;
+use vize_ast::ElementNode;
+use vize_shared_lib::Vec;
 
 use super::super::{Parser, ParserStackEntry, StackInsertion};
 
@@ -70,7 +70,7 @@ impl<'a> Parser<'a> {
     }
 
     fn formatting_shell(
-        allocator: &'a vize_l0::Allocator,
+        allocator: &'a vize_shared_lib::Allocator,
         element: &ElementNode<'a>,
         in_pre: bool,
         in_v_pre: bool,

@@ -6,7 +6,7 @@ use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 use std::time::SystemTime;
-use vize_l0::{FxHashMap, FxHashSet, String, cstr};
+use vize_shared_lib::{FxHashMap, FxHashSet, String, cstr};
 
 #[derive(Default)]
 struct EntryState {

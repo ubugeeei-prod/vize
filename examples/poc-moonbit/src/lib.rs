@@ -12,7 +12,7 @@
 mod lang;
 
 use poc_support::Error;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// Compile one Vue SFC with `<script setup lang="moonbit">` to a JavaScript module.
 pub fn compile(source: &str) -> Result<String, Error> {

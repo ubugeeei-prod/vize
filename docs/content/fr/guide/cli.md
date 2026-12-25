@@ -59,7 +59,7 @@ Vous pouvez également télécharger des binaires spécifiques à la plateforme 
 Pour le développement local dans ce dépôt, installez la construction workspace :
 
 ```bash
-cargo install --path crates/vize --force --locked
+cargo install --path cli/vize --force --locked
 ```
 
 ## Scripts de paquets npm vs Rust CLI
@@ -94,7 +94,7 @@ Lorsqu’il est invoqué sans commande, `vize` passe par défaut à `build`.
 | `lsp`          | Démarrez le serveur de langue                                           |
 | `ide`          | Installer ou gérer les intégrations de l’éditeur                        |
 
-Tous les rapports `--profile` terminaux sont effectués par la caisse `vize_curator` locale uniquement. Les
+Tous les rapports `--profile` terminaux sont effectués par la caisse `vize_inspector` locale uniquement. Les
 crochets d’instrumentation restent en `vize_carton`, tandis que le conservateur possède la forme du rapport CLI aux côtés
 artefacts faisant face à l’inspecteur et à l’agent.
 
@@ -207,7 +207,7 @@ vize check --tsconfig tsconfig.app.json
 vize check --profile src
 ```
 
-`vize check` est soutenu par `vize_canon` et des sessions de projets Corsa exposées via [`corsa-bind`](https://github.com/ubugeeei/corsa-bind). Vize génère un TypeScript virtuel pour les SFC Vue, exécute des diagnostics de projet sur un chemin natif, et mappe les résultats vers les emplacements sources d’origine.
+`vize check` est soutenu par `vize_typechecker` et des sessions de projets Corsa exposées via [`corsa-bind`](https://github.com/ubugeeei/corsa-bind). Vize génère un TypeScript virtuel pour les SFC Vue, exécute des diagnostics de projet sur un chemin natif, et mappe les résultats vers les emplacements sources d’origine.
 
 Lorsque aucun chemin explicite n’est donné, `vize check` utilise `tsconfig.json` `files` / `include` /
 `exclude` si disponible. Les entrées explicites peuvent être des fichiers, des répertoires ou des globules et peuvent inclure `.vue`,
@@ -275,7 +275,7 @@ croisé, puis produit un permalien ainsi qu’un lien pull request prérempli.
 
 Utilisez `--format agent` quand un autre outil local ou un agent IA a besoin du même repro, sans ouvrir le navigateur
 . Le rapport contient la charge utile exacte, l’URL du playground, les métriques de résumé et le graphique d’importation.
-Les métadonnées de charge utile, graphe et différentiel de ligne sont construites par la caisse de `vize_curator` locale uniquement afin que
+Les métadonnées de charge utile, graphe et différentiel de ligne sont construites par la caisse de `vize_inspector` locale uniquement afin que
 inspection CLI et de terrain de jeu restent alignées.
 
 Options clés :

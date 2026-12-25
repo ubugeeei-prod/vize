@@ -1,18 +1,18 @@
 //! Original parser import metadata is module-wide; observed binding rows stay authored.
 
-use vize_l0::{
+use vize_ir_l1::container::{Vue, vue::DescriptorOptions};
+use vize_ir_l1::embed::{
+    EmbedSource,
+    syntax::{ProgramOptions, parse_program_once},
+};
+use vize_ir_l1::markup::SurfaceParseOptions;
+use vize_ir_l2::framework::vue::{ReactiveSource, SetupAnalysis, SetupBindingKind, SetupObserver};
+use vize_ir_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+use vize_shared_lib::{
     Allocator, String,
     config::{VueDialect, VueVersion},
     cstr,
 };
-use vize_l1::container::{Vue, vue::DescriptorOptions};
-use vize_l1::embed::{
-    EmbedSource,
-    syntax::{ProgramOptions, parse_program_once},
-};
-use vize_l1::markup::SurfaceParseOptions;
-use vize_l2::framework::vue::{ReactiveSource, SetupAnalysis, SetupBindingKind, SetupObserver};
-use vize_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
 
 fn observe(source: &str) -> Result<(String, u32, SetupAnalysis), String> {
     let arena = Allocator::default();

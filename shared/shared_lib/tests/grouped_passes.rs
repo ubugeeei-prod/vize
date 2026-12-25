@@ -5,7 +5,7 @@
 use davinci_harness::alloc::{CountingAllocator, mark_installed, measure_returning};
 use davinci_harness::paired::assert_paired_time;
 use std::{alloc::System, hint::black_box};
-use vize_l0::{
+use vize_shared_lib::{
     Span,
     pass::{
         FailEvent, Fusability, FusionGroup, NoObserver, Pair, PassDesc, PassEvent, PassFailure,
@@ -110,7 +110,7 @@ fn groups_members_all_hooks_remarks_and_each_failure_match_the_original_plan() {
             let run = |streamed| {
                 let mut observer = Pair(Trace::default(), RemarkCollector::default());
                 let step = |event: &PassEvent<'_>,
-                            sink: &mut vize_l0::pass::PassRemarks<
+                            sink: &mut vize_shared_lib::pass::PassRemarks<
                     '_,
                     '_,
                     Pair<Trace, RemarkCollector>,
@@ -142,14 +142,14 @@ fn groups_members_all_hooks_remarks_and_each_failure_match_the_original_plan() {
 
 fn digest(pipeline: &Pipeline, stream: bool) -> usize {
     let mut digest = 0usize;
-    let mut step = |event: &PassEvent<'_>,
-                    _: &mut vize_l0::pass::PassRemarks<'_, '_, NoObserver>| {
-        digest = digest.rotate_left(5)
-            ^ event.group_index
-            ^ event.pass_index
-            ^ event.group.preserved.to_bits() as usize;
-        Ok(())
-    };
+    let mut step =
+        |event: &PassEvent<'_>, _: &mut vize_shared_lib::pass::PassRemarks<'_, '_, NoObserver>| {
+            digest = digest.rotate_left(5)
+                ^ event.group_index
+                ^ event.pass_index
+                ^ event.group.preserved.to_bits() as usize;
+            Ok(())
+        };
     if stream {
         run_grouped_pipeline(pipeline, &mut NoObserver, &mut step)
     } else {

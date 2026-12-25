@@ -4,28 +4,28 @@ use super::super::{DescriptorIssue, DescriptorOptions, TemplateNamePair, Templat
 use super::{Vue2DescriptorObservation, Vue2DescriptorRefusal};
 use crate::container::Container;
 use crate::framework::vue::version::v2::surface::ComponentExpressionPool;
-use vize_l0::{FileDialect, SourceBlock, SourceRoot, Span, Vec};
+use vize_shared_lib::{FileDialect, SourceBlock, SourceRoot, Span, Vec};
 
 /// The original complete envelope and Component, with owning expression slots.
 /// Fields are private; no capture, replacement component or caller frame can
 /// construct this pool. Its selected view still grants only envelope custody.
 ///
 /// ```compile_fail
-/// use vize_l1::container::vue::{Vue2DescriptorExpressionPool, Vue2DescriptorObservation};
+/// use vize_ir_l1::container::vue::{Vue2DescriptorExpressionPool, Vue2DescriptorObservation};
 /// fn clone(pool: Vue2DescriptorExpressionPool<'_>) { let _ = pool.clone(); }
 /// ```
 /// A public splitter capture cannot create an original expression pool:
 /// ```compile_fail
-/// use vize_l0::Allocator;
-/// use vize_l1::container::{ContainerFormat, Vue, vue::Vue2DescriptorExpressionPool};
+/// use vize_shared_lib::Allocator;
+/// use vize_ir_l1::container::{ContainerFormat, Vue, vue::Vue2DescriptorExpressionPool};
 /// let arena = Allocator::default();
 /// let pool: Vue2DescriptorExpressionPool<'_> = Vue.split(&arena, "<template/>").into();
 /// ```
 /// Nor can callers attach a detached body to a public capture/frame. Every
 /// field here has its real type; private construction rejects this factory:
 /// ```compile_fail
-/// use vize_l0::{Allocator, SourceRoot, Vec, config::{VueDialect, VueVersion}};
-/// use vize_l1::{SurfaceParseOptions, framework::vue::version::v2::surface,
+/// use vize_shared_lib::{Allocator, SourceRoot, Vec, config::{VueDialect, VueVersion}};
+/// use vize_ir_l1::{SurfaceParseOptions, framework::vue::version::v2::surface,
 ///     container::{ContainerFormat, Vue, vue::{DescriptorOptions, Vue2DescriptorExpressionPool}}};
 /// let arena = Allocator::default();
 /// let source = "<template>{{value}}</template>";
@@ -39,8 +39,8 @@ use vize_l0::{FileDialect, SourceBlock, SourceRoot, Span, Vec};
 /// ```
 /// A genuine root keeps its original source and allocator alive:
 /// ```compile_fail
-/// use vize_l0::{Allocator, String, config::{VueDialect, VueVersion}};
-/// use vize_l1::{container::{Vue, vue::DescriptorOptions}, markup::SurfaceParseOptions};
+/// use vize_shared_lib::{Allocator, String, config::{VueDialect, VueVersion}};
+/// use vize_ir_l1::{container::{Vue, vue::DescriptorOptions}, markup::SurfaceParseOptions};
 /// let arena = Allocator::default();
 /// let root = {
 ///     let source = String::from("<template>{{value}}</template>");
@@ -54,8 +54,8 @@ use vize_l0::{FileDialect, SourceBlock, SourceRoot, Span, Vec};
 /// println!("{root:?}");
 /// ```
 /// ```compile_fail
-/// use vize_l0::{Allocator, config::{VueDialect, VueVersion}};
-/// use vize_l1::{container::{Vue, vue::DescriptorOptions}, markup::SurfaceParseOptions};
+/// use vize_shared_lib::{Allocator, config::{VueDialect, VueVersion}};
+/// use vize_ir_l1::{container::{Vue, vue::DescriptorOptions}, markup::SurfaceParseOptions};
 /// let root = {
 ///     let arena = Allocator::default();
 ///     let pool = Vue.observe_vue2_descriptor(&arena, "<template>{{value}}</template>",
@@ -151,8 +151,8 @@ impl<'a> Vue2DescriptorObservation<'a> {
     ///
     /// A root from the actual owning handoff survives ordinary pool drop:
     /// ```
-    /// use vize_l0::{Allocator, config::{VueDialect, VueVersion}};
-    /// use vize_l1::{container::{Vue, vue::DescriptorOptions}, markup::SurfaceParseOptions};
+    /// use vize_shared_lib::{Allocator, config::{VueDialect, VueVersion}};
+    /// use vize_ir_l1::{container::{Vue, vue::DescriptorOptions}, markup::SurfaceParseOptions};
     /// let arena = Allocator::default();
     /// let pool = Vue.observe_vue2_descriptor(&arena, "<template>{{value}}</template>",
     ///     DescriptorOptions { version: VueVersion::V2, dialect: VueDialect::Vue,
@@ -194,7 +194,7 @@ impl<'a> Vue2DescriptorObservation<'a> {
 /// No original CST-child, native File or runtime admission is implied.
 ///
 /// ```compile_fail
-/// use vize_l1::container::vue::Vue2DescriptorExpressionPool;
+/// use vize_ir_l1::container::vue::Vue2DescriptorExpressionPool;
 /// fn discard(pool: Vue2DescriptorExpressionPool<'_>) {
 ///     let view = pool.selected().unwrap();
 ///     drop(pool);
@@ -202,7 +202,7 @@ impl<'a> Vue2DescriptorObservation<'a> {
 /// }
 /// ```
 /// ```compile_fail
-/// use vize_l1::container::vue::{Vue2DescriptorExpressionPool, Vue2RetainedTemplateView};
+/// use vize_ir_l1::container::vue::{Vue2DescriptorExpressionPool, Vue2RetainedTemplateView};
 /// fn forge<'o, 'a>(pool: &'o Vue2DescriptorExpressionPool<'a>,
 ///     foreign: &'o Vue2DescriptorExpressionPool<'a>) {
 ///     let _ = Vue2RetainedTemplateView {

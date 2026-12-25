@@ -5,7 +5,7 @@
 
 use super::{analyze_options_api_script, generate_virtual_ts_with_offsets_options_api};
 use crate::virtual_ts::generate_virtual_ts_with_offsets;
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 fn has_line(code: &str, expected: &str) -> bool {
     code.lines().any(|line| line == expected)

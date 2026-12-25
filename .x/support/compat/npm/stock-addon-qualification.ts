@@ -13,11 +13,11 @@ interface Change {
 }
 
 const gated = new Set([
-  "crates/vize_atelier_sfc/src/bundler/blocks/products.rs",
-  "crates/vize_vitrine/src/napi/sfc/bundler/products.rs",
+  "compiler/sfc/src/bundler/blocks/products.rs",
+  "ffi/ffi/src/napi/sfc/bundler/products.rs",
 ]);
 const tests = new Set([
-  "crates/vize_atelier_sfc/tests/bundler_block_products.rs",
+  "compiler/sfc/tests/bundler_block_products.rs",
   "tests/tooling/native-addon-identity.test.ts",
   "tests/tooling/stock-addon-qualification.test.ts",
 ]);

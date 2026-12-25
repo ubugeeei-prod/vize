@@ -9,8 +9,8 @@ use super::DefineArtMetadata;
 use super::attrs::{attr_value, has_attr};
 use super::status::{classify_status, is_unknown_status, unknown_status_warning};
 use crate::types::{ArtMetadata, ArtParseError, ArtStatus};
-use vize_l0::Allocator;
-use vize_l1::markup::{Element, OpenTag, SurfaceChild, SurfaceTree};
+use vize_ir_l1::markup::{Element, OpenTag, SurfaceChild, SurfaceTree};
+use vize_shared_lib::Allocator;
 
 /// The `<art>` element at the root of the block's L1 tree.
 ///
@@ -31,7 +31,7 @@ pub(crate) fn parse_metadata<'a>(
     open: &OpenTag<'a>,
     define_art: Option<&DefineArtMetadata<'a>>,
     filename: &str,
-) -> Result<(ArtMetadata<'a>, vize_l0::Vec<'a, &'a str>), ArtParseError> {
+) -> Result<(ArtMetadata<'a>, vize_shared_lib::Vec<'a, &'a str>), ArtParseError> {
     let title = attr_value(open, "title")
         .or_else(|| define_art.and_then(|metadata| metadata.title))
         .or_else(|| define_art.and_then(|metadata| metadata.component_name))
@@ -46,7 +46,7 @@ pub(crate) fn parse_metadata<'a>(
         attr_value(open, "category").or_else(|| define_art.and_then(|metadata| metadata.category));
 
     // Tags are comma-separated slices of the attribute value.
-    let mut tags = vize_l0::Vec::new_in(&allocator);
+    let mut tags = vize_shared_lib::Vec::new_in(&allocator);
     if let Some(tags_str) = attr_value(open, "tags") {
         for tag in tags_str.split(',') {
             let trimmed = tag.trim();
@@ -63,7 +63,7 @@ pub(crate) fn parse_metadata<'a>(
         .or_else(|| define_art.and_then(|metadata| metadata.status.map(classify_status)))
         .unwrap_or_default();
 
-    let mut warnings = vize_l0::Vec::new_in(&allocator);
+    let mut warnings = vize_shared_lib::Vec::new_in(&allocator);
     if let Some(value) = attr_value(open, "status").filter(|value| is_unknown_status(value)) {
         warnings.push(unknown_status_warning(allocator, filename, value));
     } else if attr_status.is_none()
@@ -114,12 +114,12 @@ fn parse_status(open: &OpenTag<'_>) -> Option<ArtStatus> {
 mod tests {
     use super::{art_element, parse_metadata, parse_status};
     use crate::types::ArtStatus;
-    use vize_l0::Allocator;
-    use vize_l1::markup::parse;
+    use vize_ir_l1::markup::parse;
+    use vize_shared_lib::Allocator;
 
     fn with_art<R>(
         source: &str,
-        check: impl FnOnce(&Allocator, &vize_l1::markup::Element<'_>) -> R,
+        check: impl FnOnce(&Allocator, &vize_ir_l1::markup::Element<'_>) -> R,
     ) -> R {
         let allocator = Allocator::new();
         let (tree, _) = parse(&allocator, source);
@@ -144,9 +144,11 @@ mod tests {
         let source = r#"<art title="Test"><variant name="A"></variant></art>"#;
         let (tree, _) = parse(&allocator, source);
         let art = art_element(&tree).expect("art");
-        let frame = vize_l0::SourceRoot::new(source).unwrap().whole_block();
+        let frame = vize_shared_lib::SourceRoot::new(source)
+            .unwrap()
+            .whole_block();
         let at = |slice: &str| frame.offset_of(slice).unwrap() as usize;
-        let vize_l1::markup::ElementClose::Present(close) = &art.close else {
+        let vize_ir_l1::markup::ElementClose::Present(close) = &art.close else {
             panic!("closed <art>");
         };
         let name_end = at(art.open.lt_name.text) + art.open.lt_name.text.len();

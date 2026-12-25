@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { parseTomlLite } from "../../../../tools/support/compat/davinci/toml-lite.ts";
+import { parseTomlLite } from "../../../../.x/support/compat/next/toml-lite.ts";
 import type { WatcherContext } from "./stable-watcher-boundary.ts";
 type Row = Record<string, unknown>;
 const object = (value: unknown): Row => {
@@ -151,11 +151,12 @@ export const cleanupGenerations: ReadonlyMap<string, readonly CleanupPackage[]> 
   ["2.0.0-beta.9", sdk9CleanupPackages],
 ]);
 const names: readonly string[] = sdk4CleanupPackages.map((row) => row[0]);
-const observer = "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/tests/native_beta.rs";
+const observer =
+  "typechecker/typechecker/src/lsp_client/editor_lsp/snapshot_source/tests/native_beta.rs";
 const helper = observer.replace(/\.rs$/u, "/storage_authority.rs");
 const input =
   "tests/_fixtures/differential/typechecker/logical-workspace-overlay-revision-11145/input.json";
-const observerHash = "c75ef79c388eb5aee6c93115150196c42aecb75d638ead10dab1a1b94872ca61";
+const observerHash = "c2a0a798588d8210e4ce47f3e0e52f71eb6b333f5bf49f36ba3a49b6f62477bc";
 const helperHash = "9bc79324540fd1b37f649f102fa2ed90a09aaf53eca1765f799cb6bc1fe88d40";
 const inputHash = "4659fc88d76ee98c9f0ddc74f6450ecc80b720be9b3ab4a0335bf8f2a2050c58";
 const decode = (bytes: Uint8Array) => {
@@ -242,7 +243,7 @@ export function verifyAfter4CleanupSource(
   for (const row of artifacts) assert.ok(rows.indexOf(row) < rows.indexOf(finished[0]!));
   const tests = artifacts.filter(
     (row) =>
-      object(row.target).name === "vize_canon" &&
+      object(row.target).name === "vize_typechecker" &&
       object(row.profile).test === true &&
       row.executable !== null,
   );

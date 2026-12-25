@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import path from "node:path";
 import { test } from "node:test";
-import ts from "../../npm/cli/node_modules/typescript/lib/typescript.js";
+import ts from "../../cli/npm/vize/node_modules/typescript/lib/typescript.js";
 
 for (const extension of ["ts", "mts", "cts"]) {
   test(`the public ${extension} computed-key helper keeps generic rows and rejects missing members`, () => {
-    const sdk = path.resolve(import.meta.dirname, `../../npm/cli/virtual-ts.d.${extension}`);
+    const sdk = path.resolve(import.meta.dirname, `../../cli/npm/vize/virtual-ts.d.${extension}`);
     const filename = path.resolve(import.meta.dirname, "slot-key-probe.ts");
     const text = [
       `import type { $SlotPayloadForKey } from ${JSON.stringify(sdk.split(path.sep).join("/"))};`,

@@ -1,11 +1,11 @@
 /**
- * Corpus generator for the large-SFC surfaces of tools/benchmarks/scripts/compare-tools.mjs.
+ * Corpus generator for the large-SFC surfaces of .x/benchmarks/scripts/compare-tools.mjs.
  *
  * The `large` task compiles, lints, formats and type-checks one deliberately
  * oversized single-file component instead of many small ones, so its input is
  * a generated source rather than a copied fixture. It lives here rather than
  * beside the measurement code because it is pure text generation with no
- * dependency on the benchmark harness, and because tools/benchmarks/scripts/compare-tools.mjs is
+ * dependency on the benchmark harness, and because .x/benchmarks/scripts/compare-tools.mjs is
  * long past the repository per-file line budget.
  */
 

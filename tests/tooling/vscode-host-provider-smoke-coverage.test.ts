@@ -100,7 +100,7 @@ const intentionallyNonCommandProviderOptions = new Set(["fileRename"]);
 
 test("VS Code host provider smoke covers every command-addressable editor switch", () => {
   const fixtures = require(
-    path.join(root, "editors/vscode/test/suite/extension-host-fixtures.cjs"),
+    path.join(root, "language_tools/editors/vscode/test/suite/extension-host-fixtures.cjs"),
   ) as ExtensionHostFixtures;
   const configured = new Map(
     fixtures.granularEditorCapabilitySettings.map(([setting, option]) => [option, setting]),
@@ -114,8 +114,12 @@ test("VS Code host provider smoke covers every command-addressable editor switch
   assert.deepEqual(uncovered, []);
   assert.ok(configured.has("fileRename"), "file rename remains covered by real-server LSP suites");
 
-  const smoke = readRepoFile("editors/vscode/test/suite/editor-capability-smoke.cjs");
-  const fakeServer = readRepoFile("editors/vscode/test/fixtures/fake-vize-server.cjs");
+  const smoke = readRepoFile(
+    "language_tools/editors/vscode/test/suite/editor-capability-smoke.cjs",
+  );
+  const fakeServer = readRepoFile(
+    "language_tools/editors/vscode/test/fixtures/fake-vize-server.cjs",
+  );
   for (const [option, contract] of Object.entries(hostProviderSmokeContracts)) {
     assert.equal(configured.get(option), contract.setting, `${option} fixture setting drifted`);
     assert.ok(

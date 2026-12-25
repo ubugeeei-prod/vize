@@ -1,3 +1,4 @@
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync } from "node:fs";
@@ -35,7 +36,7 @@ export const emptyProjectContextSupportingBlobs = plan.supportingSources;
  */
 export function readReviewedSource(file: string): Buffer {
   const frozen = new URL(`../_fixtures/byte-custody/${file}`, import.meta.url);
-  return readFileSync(existsSync(frozen) ? frozen : new URL(`../../${file}`, import.meta.url));
+  return readFileSync(existsSync(frozen) ? frozen : recordedSource(file));
 }
 
 function blob(bytes: Uint8Array): string {

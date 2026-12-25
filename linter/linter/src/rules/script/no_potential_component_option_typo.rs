@@ -9,12 +9,12 @@
 //!
 //! The options object is resolved exactly as in [`crate::rules::script::NoDupeKeys`]
 //! (`export default {...}` / `defineComponent({...})` / identifier-bound), via
-//! [`vize_croquis::script_parser::collect_options_descriptor`].
+//! [`vize_semantic::script_parser::collect_options_descriptor`].
 
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
 use crate::diagnostic::{LintDiagnostic, Severity};
-use vize_croquis::script_parser::collect_options_descriptor;
-use vize_l0::CompactString;
+use vize_semantic::script_parser::collect_options_descriptor;
+use vize_shared_lib::CompactString;
 
 static META: ScriptRuleMeta = ScriptRuleMeta {
     name: "script/no-potential-component-option-typo",

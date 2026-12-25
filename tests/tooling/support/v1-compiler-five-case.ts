@@ -6,15 +6,15 @@ import {
   compilerFiveCaseBundles,
   type CompilerAttempt,
   type CompilerReceiptContext,
-} from "../../../tools/support/compat/v1/compiler-five-case-receipts.ts";
-import { readCompilerOracle } from "../../../tools/support/compat/v1/compiler-five-case-validation.ts";
+} from "../../../.x/support/compat/v1/compiler-five-case-receipts.ts";
+import { readCompilerOracle } from "../../../.x/support/compat/v1/compiler-five-case-validation.ts";
 import {
   compilerFiveCaseConfiguration,
   VDOM_SOURCE_KINDS,
   type VdomSourceKind,
   type CompilerBackend,
-} from "../../../tools/support/compat/v1/compiler-five-case-plan.ts";
-import { buildV1SupportMatrix } from "../../../tools/support/compat/v1/support-matrix.ts";
+} from "../../../.x/support/compat/v1/compiler-five-case-plan.ts";
+import { buildV1SupportMatrix } from "../../../.x/support/compat/v1/support-matrix.ts";
 
 export const root = path.resolve(import.meta.dirname, "../../..");
 export const fixture = readCompilerOracle(root);

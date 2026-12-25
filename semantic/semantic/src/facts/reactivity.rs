@@ -1,22 +1,22 @@
 //! The `Reactivity` fact group (P4-3d).
 //!
 //! Each `ReactiveKind` source becomes one row of the P3-2 lattice in
-//! `vize_l3`: this module maps the kind onto a [`SourceKind`], and
-//! [`evaluate_binding`](vize_l3::lattice::evaluate_binding) is the only
+//! `vize_ir_l3`: this module maps the kind onto a [`SourceKind`], and
+//! [`evaluate_binding`](vize_ir_l3::lattice::evaluate_binding) is the only
 //! classifier. Losses are copied in tracker order so a reader can leave
 //! `Croquis.reactivity` without moving a diagnostic.
 
 use crate::Croquis;
 use crate::reactivity::{ReactiveKind, ReactivityLoss};
 use vize_carton::{CompactString, Span};
-use vize_l0::analysis::{
+use vize_ir_l3::lattice::{
+    BindingId, EffectSet, ReactivityClass, SourceKind, Verdict, evaluate_binding,
+};
+use vize_shared_lib::analysis::{
     Analysis, AnalysisConsumer, AnalysisProducer, AnalysisTable, AnalysisTableBuilder,
     AnalysisView, Demand, ids,
 };
-use vize_l0::pass::AnalysisId;
-use vize_l3::lattice::{
-    BindingId, EffectSet, ReactivityClass, SourceKind, Verdict, evaluate_binding,
-};
+use vize_shared_lib::pass::AnalysisId;
 
 /// A source row, or one loss in tracker order.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord, Hash)]
@@ -204,7 +204,7 @@ mod tests {
     use crate::drawer::{Drawer, DrawerOptions};
     use crate::facts::{Analysis, AnalysisConsumer, CroquisFacts, Demand};
     use crate::reactivity::ReactiveKind;
-    use vize_l3::lattice::{ReactivityClass, SourceKind, Verdict};
+    use vize_ir_l3::lattice::{ReactivityClass, SourceKind, Verdict};
 
     struct Reader;
     impl AnalysisConsumer for Reader {

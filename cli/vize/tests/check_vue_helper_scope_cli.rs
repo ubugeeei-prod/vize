@@ -54,9 +54,9 @@ fn check(
     // cannot retire that namespace before capture finishes.
     let config = app.join("tsconfig.json");
     let capture_checker = std::env::var_os("VIZE_VUE_HELPER_CAPTURE").map(|_| {
-        let mut checker = vize_canon::BatchTypeChecker::with_options_and_corsa_path(
+        let mut checker = vize_typechecker::BatchTypeChecker::with_options_and_corsa_path(
             root,
-            vize_canon::BatchTypeCheckerOptions::default(),
+            vize_typechecker::BatchTypeCheckerOptions::default(),
             Some(corsa),
         )
         .unwrap();
@@ -66,7 +66,7 @@ fn check(
         checker.scan_paths(&[]).unwrap();
         assert_eq!(
             checker.virtual_root(),
-            vize_canon::persistent_batch_virtual_root(root, &app, Some(&config))
+            vize_typechecker::persistent_batch_virtual_root(root, &app, Some(&config))
         );
         checker
     });
@@ -79,7 +79,7 @@ fn check(
             .as_ref()
             .expect("capture checker must accompany the capture environment");
         let mirror = checker.virtual_root();
-        assert_ne!(mirror, vize_canon::project_virtual_root(root));
+        assert_ne!(mirror, vize_typechecker::project_virtual_root(root));
         assert!(!mirror.join("__vize_helpers.d.ts").exists());
         for name in [
             "apps/web/__vize_helpers.d.ts",
@@ -257,8 +257,11 @@ fn saved_helpers_follow_the_selected_vue_config_without_changing_diagnostics() {
         return;
     };
     for (strict, expected) in [
-        (true, vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS),
-        (false, vize_canon::virtual_ts::SHARED_PREAMBLE_DTS),
+        (
+            true,
+            vize_typechecker::virtual_ts::SHARED_PREAMBLE_STRICT_DTS,
+        ),
+        (false, vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS),
     ] {
         let directory = tempfile::tempdir().unwrap();
         let root = directory.path().canonicalize().unwrap();

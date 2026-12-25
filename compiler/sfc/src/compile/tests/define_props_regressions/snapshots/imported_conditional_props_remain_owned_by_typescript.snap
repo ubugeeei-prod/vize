@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_sfc/src/compile/tests/define_props_regressions/resolved_macro_prop_shapes.rs
+source: compiler/sfc/src/compile/tests/define_props_regressions/resolved_macro_prop_shapes.rs
 expression: result.code.as_str()
 ---
 import { defineComponent as _defineComponent } from 'vue'

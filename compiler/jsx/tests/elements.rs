@@ -5,9 +5,9 @@
 mod common;
 
 use common::{as_directive, as_element, lower_one, root_element, simple_content, vdom_code};
-use vize_atelier_jsx::JsxLang;
-use vize_l0::Allocator;
-use vize_relief::ElementType;
+use vize_ast::ElementType;
+use vize_compiler_jsx::JsxLang;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn lowers_a_single_intrinsic_element() {

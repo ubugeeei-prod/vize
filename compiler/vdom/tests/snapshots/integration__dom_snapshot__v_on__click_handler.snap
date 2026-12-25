@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_dom/tests/dom_snapshot.rs
+source: compiler/vdom/tests/dom_snapshot.rs
 expression: "get_compiled(r#\"<div @click=\"handler\"></div>\"#)"
 ---
 const { openBlock: _openBlock, createElementBlock: _createElementBlock } = Vue

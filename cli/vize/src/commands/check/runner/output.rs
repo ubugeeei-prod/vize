@@ -2,8 +2,8 @@
 
 use std::{collections::BTreeSet, path::Path, time::Duration, time::Instant};
 
-use vize_l0::profiler::global_profiler;
-use vize_l0::{String, cstr};
+use vize_shared_lib::profiler::global_profiler;
+use vize_shared_lib::{String, cstr};
 
 use super::{
     CheckArgs, JsonOutput, ProgramExecution,
@@ -42,7 +42,7 @@ pub(super) fn save_virtual_ts_targets_or_exit<'a, C>(
         cwd,
         candidates,
         quiet,
-        Some(vize_canon::virtual_ts::SHARED_PREAMBLE_DTS),
+        Some(vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS),
     )
     .unwrap_or_else(|error| {
         let style = super::text_style::TextStyle::stderr();
@@ -93,7 +93,7 @@ pub(super) fn finish_executions(
 
 pub(super) fn exit_after_execution_error(
     executions: Vec<ProgramExecution>,
-    error: vize_l0::String,
+    error: vize_shared_lib::String,
 ) -> ! {
     let style = super::text_style::TextStyle::stderr();
     eprintln!("{} {error}", style.red("Error:"));
@@ -129,23 +129,23 @@ fn report_executions(
         return Ok(0);
     }
 
-    let shared_helpers = if args
-        .save_virtual_ts_for
-        .iter()
-        .any(|path| is_shared_helpers_target(path))
-    {
-        let selected = select_shared_helpers(
-            executions
-                .iter()
-                .filter_map(|execution| execution.checker.shared_helpers_preamble()),
-        )?;
-        Some(
-            selected
-                .ok_or_else(|| vize_l0::cstr!("No shared Virtual TS helpers were generated"))?,
-        )
-    } else {
-        None
-    };
+    let shared_helpers =
+        if args
+            .save_virtual_ts_for
+            .iter()
+            .any(|path| is_shared_helpers_target(path))
+        {
+            let selected = select_shared_helpers(
+                executions
+                    .iter()
+                    .filter_map(|execution| execution.checker.shared_helpers_preamble()),
+            )?;
+            Some(selected.ok_or_else(|| {
+                vize_shared_lib::cstr!("No shared Virtual TS helpers were generated")
+            })?)
+        } else {
+            None
+        };
 
     if args.show_virtual_ts {
         let mut shown_helpers = Vec::new();
@@ -158,7 +158,7 @@ fn report_executions(
             }
             eprintln!(
                 "\n=== {} ===",
-                vize_canon::virtual_ts::SHARED_PREAMBLE_FILE_NAME
+                vize_typechecker::virtual_ts::SHARED_PREAMBLE_FILE_NAME
             );
             eprintln!("{helpers}");
             shown_helpers.push(helpers);
@@ -204,7 +204,7 @@ fn report_executions(
     // every other format and `--verbose` keep each diagnostic in full.
     let digested = args.format != "json" && !args.verbose && !args.quiet;
     let (listed, mut digests) = if digested {
-        vize_l0::profile!("cli.check.report.digest", digest::partition(&reported_raw))
+        vize_shared_lib::profile!("cli.check.report.digest", digest::partition(&reported_raw))
     } else {
         (Vec::new(), Vec::new())
     };
@@ -212,7 +212,7 @@ fn report_executions(
         if digested { &listed } else { &reported_raw },
         args.format != "json",
     );
-    let digest_text = vize_l0::profile!(
+    let digest_text = vize_shared_lib::profile!(
         "cli.check.report.digest",
         digest::render(
             cwd,
@@ -293,7 +293,7 @@ fn report_executions(
 #[expect(clippy::too_many_arguments, reason = "independent emitter inputs")]
 fn print_text(
     args: &CheckArgs,
-    virtual_files: &[&vize_canon::VirtualFile],
+    virtual_files: &[&vize_typechecker::VirtualFile],
     diagnostics: &RenderedDiagnostics,
     digests: &str,
     total_errors: usize,

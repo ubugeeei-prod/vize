@@ -6,9 +6,9 @@
 //! getters so Solid tracks them lazily. Element events use Solid's delegation.
 
 use poc_support::{Error, Node, View, escape_html, indent, js, js_string};
-use vize_l0::{Span, String, append, cstr, is_void_tag};
-use vize_l3::op::OpKind;
-use vize_l3::operand::{OperandRole, ValueKind};
+use vize_ir_l3::op::OpKind;
+use vize_ir_l3::operand::{OperandRole, ValueKind};
+use vize_shared_lib::{Span, String, append, cstr, is_void_tag};
 
 #[derive(Default)]
 pub(crate) struct Module {

@@ -47,7 +47,7 @@ test("the TypeScript runner counts the same ignore-filtered files as vize lint",
     const result = spawnSync(
       process.execPath,
       [
-        "tools/commands/fixtures/lint-divergence-report.ts",
+        ".x/commands/fixtures/lint-divergence-report.ts",
         "--registry",
         registryPath,
         "--output-dir",
@@ -124,7 +124,7 @@ test("the TypeScript runner pairs prefixed unused-component location divergences
     const result = spawnSync(
       process.execPath,
       [
-        "tools/commands/fixtures/lint-divergence-report.ts",
+        ".x/commands/fixtures/lint-divergence-report.ts",
         "--registry",
         registryPath,
         "--output-dir",
@@ -206,7 +206,7 @@ test("the TypeScript runner keeps embedded brackets in unused-component messages
     const result = spawnSync(
       process.execPath,
       [
-        "tools/commands/fixtures/lint-divergence-report.ts",
+        ".x/commands/fixtures/lint-divergence-report.ts",
         "--registry",
         registryPath,
         "--output-dir",

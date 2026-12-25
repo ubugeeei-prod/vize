@@ -1,11 +1,7 @@
 //! A real original File cannot bypass missing native For operand custody.
 
 use crate::l3::{AdmissionFailure, retained::Retained};
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     embed::{
         EmbedSource,
@@ -13,7 +9,11 @@ use vize_l1::{
     },
     markup::{SelectedTemplateComponent, SurfaceParseOptions},
 };
-use vize_l2::lang::js::NativeTemplateOwner;
+use vize_ir_l2::lang::js::NativeTemplateOwner;
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
+};
 
 #[test]
 fn actual_original_for_generic_graph_does_not_mint_native_vapor_admission() {
@@ -50,14 +50,14 @@ fn actual_original_for_generic_graph_does_not_mint_native_vapor_admission() {
     }
     let output = owner.finish();
     let file = output.view().unwrap().file().unwrap();
-    let [vize_l2::op::Op::OriginalFor(original)] = file.artifact().root().ops.as_slice() else {
+    let [vize_ir_l2::op::Op::OriginalFor(original)] = file.artifact().root().ops.as_slice() else {
         panic!("actual original For");
     };
     let head = file.for_head_for(original).unwrap().resolution().unwrap();
     assert_eq!(head.input().operand().raw_value(), "item in items");
-    let lowered = vize_l2_to_l3::lower(&arena, file.artifact().root());
-    assert!(vize_l3::verify::verify(&lowered.l3ir).is_empty());
-    assert_eq!(lowered.l3ir.ops[0].kind, vize_l3::op::OpKind::For);
+    let lowered = vize_ir_l2_to_l3::lower(&arena, file.artifact().root());
+    assert!(vize_ir_l3::verify::verify(&lowered.l3ir).is_empty());
+    assert_eq!(lowered.l3ir.ops[0].kind, vize_ir_l3::op::OpKind::For);
     assert!(
         lowered
             .l3ir

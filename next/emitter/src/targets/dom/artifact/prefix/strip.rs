@@ -3,7 +3,7 @@
 //! `slots::generate::strip_ctx_prefix_for_slot_params` (`_ctx.` only).
 //! Both match entire template-scope parameter names.
 
-use vize_l0::{String, strip_ctx_prefix_for_locals};
+use vize_shared_lib::{String, strip_ctx_prefix_for_locals};
 
 use super::scope::PrefixScope;
 

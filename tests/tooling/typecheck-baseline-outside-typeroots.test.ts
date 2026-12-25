@@ -7,7 +7,7 @@ import { test } from "node:test";
 import {
   rewriteOutsideTypeRoots,
   writeIsolatedTsconfigOverlay,
-} from "../../tools/support/compat/fixtures/typecheck-baseline-outside-paths.ts";
+} from "../../.x/support/compat/fixtures/typecheck-baseline-outside-paths.ts";
 
 /**
  * Unique isolation cannot retarget `compilerOptions.typeRoots`. An outside

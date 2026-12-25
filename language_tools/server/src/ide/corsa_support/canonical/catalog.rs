@@ -1,7 +1,7 @@
 //! Map other live native roots using the query-captured Canon source catalog.
 
 use tower_lsp::lsp_types::{Location, Url};
-use vize_canon::LspLocation;
+use vize_typechecker::LspLocation;
 
 use super::{CanonicalVirtualDocument, map_virtual_result_lsp_range_to_source};
 use crate::ide::{IdeContext, diagnostics::VirtualTsResult};
@@ -36,7 +36,7 @@ mod tests {
 
     use std::path::{Path, PathBuf};
     use tower_lsp::lsp_types::{DocumentChanges, Location, Range, Url, WorkspaceEdit};
-    use vize_canon::{CorsaBridge, CorsaBridgeConfig, CorsaScriptVirtualDocumentRequest};
+    use vize_typechecker::{CorsaBridge, CorsaBridgeConfig, CorsaScriptVirtualDocumentRequest};
 
     use super::super::{
         CanonicalVirtualDocument, canonical_source_offset_to_position,
@@ -78,7 +78,7 @@ mod tests {
                 request_path: uri.as_str(),
                 code: source,
                 source_type: oxc_span::SourceType::from_path(path).unwrap(),
-                options: vize_canon::CorsaVueVirtualDocumentOptions {
+                options: vize_typechecker::CorsaVueVirtualDocumentOptions {
                     jsx_typecheck: true,
                     ..Default::default()
                 },
@@ -93,7 +93,7 @@ mod tests {
             request_uri: host.request_uri,
             virtual_result: VirtualTsResult::from_projection(
                 host.code,
-                vize_canon::virtual_ts::ProjectionMapping::from_spans(host.mappings),
+                vize_typechecker::virtual_ts::ProjectionMapping::from_spans(host.mappings),
                 host.import_source_map,
             ),
             dependencies: Vec::new(),

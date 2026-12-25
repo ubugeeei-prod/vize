@@ -34,9 +34,9 @@ pub(super) fn source_before(path: &str, current: String) -> String {
         assert_eq!(previous.matches(addition).count(), 1);
         previous = previous.replacen(addition, "", 1);
     }
-    let frozen = fs::read_to_string(
-        support::source(format!("tests/_fixtures/byte-custody/{SOURCE}")),
-    )
+    let frozen = fs::read_to_string(support::source(format!(
+        "tests/_fixtures/byte-custody/{SOURCE}"
+    )))
     .unwrap();
     assert_eq!(previous.len(), 12_480);
     assert_eq!(support::hash(previous.as_bytes()), BEFORE);

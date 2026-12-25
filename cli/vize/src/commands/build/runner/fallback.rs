@@ -2,10 +2,10 @@ use std::{path::Path, sync::Mutex};
 
 use std::io::IsTerminal as _;
 
-use vize_fresco::{
+use vize_shared_lib::String;
+use vize_tui::{
     ColorSupport, TerminalCapabilities, TerminalCapabilityProbe, TerminalProfileOptions,
 };
-use vize_l0::String;
 
 use super::super::config::{CompileError, CompileOutput, ErrorPhase};
 
@@ -30,7 +30,7 @@ pub(super) fn report_errors(all_errors: &[CompileError], verbose: bool) {
     let (errors, digests) = if verbose {
         (all_errors.iter().collect(), String::default())
     } else {
-        vize_l0::profile!(
+        vize_shared_lib::profile!(
             "cli.build.report.digest",
             super::digest::partition(all_errors, stderr_color())
         )

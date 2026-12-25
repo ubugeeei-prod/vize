@@ -5,7 +5,7 @@
     clippy::expect_used,
     reason = "complete source-built CSS observations and immutable fixture contracts"
 )]
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     CssCompileOptions, SfcCompileOptions, SfcParseOptions, compile_css, compile_sfc, parse_sfc,
 };
 
@@ -20,7 +20,7 @@ fn selector_list_nesting_keeps_full_scoped_modules_and_cascade() {
     for case in cases {
         let source = case["source"].as_str().expect("whole SFC");
         let descriptor = parse_sfc(source, SfcParseOptions::default()).expect("valid SFC");
-        let pipeline = vize_atelier_sfc::vite_plugin::scope_css_for_pipeline(
+        let pipeline = vize_compiler_sfc::vite_plugin::scope_css_for_pipeline(
             case["css"].as_str().expect("authored CSS"),
             "data-v-nesting",
         );

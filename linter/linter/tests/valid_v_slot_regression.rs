@@ -1,6 +1,6 @@
 //! Complete legacy source API packets for the bounded n8n slot-validity fix.
 use serde_json::{Value, json};
-use vize_patina::{HelpLevel, LintPreset, LintResult, Linter, Locale, Severity};
+use vize_linter::{HelpLevel, LintPreset, LintResult, Linter, Locale, Severity};
 
 const CASES: &str = include_str!(
     "../../../tests/_fixtures/differential/lint/slot-directive-validity-8142/cases.json"
@@ -146,12 +146,12 @@ fn configured_linter() -> Linter {
                 .collect(),
         )
         .with_help_level(HelpLevel::Full)
-        .with_attribute_hyphenation(vize_patina::rules::HyphenationStyle::Always)
-        .with_component_name_in_template_casing(vize_patina::rules::ComponentCasing::PascalCase)
-        .with_sfc_element_order_options(vize_patina::rules::SfcElementOrderOptions {
+        .with_attribute_hyphenation(vize_linter::rules::HyphenationStyle::Always)
+        .with_component_name_in_template_casing(vize_linter::rules::ComponentCasing::PascalCase)
+        .with_sfc_element_order_options(vize_linter::rules::SfcElementOrderOptions {
             order: ["script", "template", "style"]
                 .into_iter()
-                .map(|name| vize_patina::rules::SfcElementOrderGroup::new(vec![name.into()]))
+                .map(|name| vize_linter::rules::SfcElementOrderGroup::new(vec![name.into()]))
                 .collect(),
         })
 }

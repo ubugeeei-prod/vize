@@ -7,7 +7,7 @@ https://github.com/oxc-project/oxc/tree/fc702c1fa9f0412d06ec6908b58cd395b826cf7f
 The adjacent LICENSE is the exact upstream MIT license at the same revision.
 Reproduce this source-copy commit with:
 
-`vp node tools/support/dependencies/upstream-oxc-parser.ts VERIFIED_OXC_CLONE`
+`vp node .x/support/dependencies/upstream-oxc-parser.ts VERIFIED_OXC_CLONE`
 
 Following commits normalize standalone manifest dependencies and apply the
 reviewed PURE recovery correction. Supporting OXC crates stay at the original
@@ -64,7 +64,7 @@ Upstream source retains its own formatting and lint policy; Vize's workspace
 continues to compile and test the fork; its crate-level Clippy policy preserves
 upstream style without changing first-party check commands.
 
-The unpublished `upstream/forks/oxc_parser_compat` package re-exports this same fork
+The unpublished `.x/upstream/forks/oxc_parser_compat` package re-exports this same fork
 under the upstream package identity for transitive Git dependencies such as
 `oxc_formatter::parse_for_format`. The repository patch retains parser safety
 in those paths; published Vize consumers use the direct fork dependency and
@@ -113,8 +113,8 @@ never mints `ProgramObservation` admission. The hook sites are
 `parse_function`, `parse_arrow_function_expression_body`, the binary-operator
 loop and expression type arguments, plus `Lexer::seat`, `Source::position_at`
 and the `ParserConfig::MARKUP` constant. Carry them on an upstream upgrade
-(#8987). The TSRX grammar itself lives in `vize_l1::markup::tsrx`; see
-`docs/davinci/decisions/2026-11-09-6858-tsrx-markup-hook.md`.
+(#8987). The TSRX grammar itself lives in `vize_ir_l1::markup::tsrx`; see
+`docs/next/decisions/2026-11-09-6858-tsrx-markup-hook.md`.
 
 Vize corrects how valid modules are read, so that `vize lint` can report syntax
 errors without reporting valid files. A string export name is refused only for a

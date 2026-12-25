@@ -2,7 +2,7 @@
 
 use alloc::collections::BTreeSet;
 use oxc_span::GetSpan;
-use vize_l0::{Span, id::NodeId};
+use vize_shared_lib::{Span, id::NodeId};
 
 use super::{IfShape, L2TemplateError, L2TemplateParts};
 use crate::expr::{ExprRef, OpaqueReason};

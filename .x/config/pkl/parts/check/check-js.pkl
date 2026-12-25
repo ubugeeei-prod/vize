@@ -36,7 +36,7 @@ steps = new Listing {
       BASE_SHA = "${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}"
       CANDIDATE_SHA = "${{ github.event.pull_request.head.sha || github.event.merge_group.head_sha }}"
     }
-    run = "vp node tools/support/compat/davinci/legacy-deletion-guard.ts"
+    run = "vp node .x/support/compat/next/legacy-deletion-guard.ts"
   }
   new Dynamic {
     name = "Select Davinci resource budget changes"
@@ -76,9 +76,9 @@ steps = new Listing {
     name = "Install ush"
     uses = "./.github/actions/setup-ush"
   }
-  ci.command("Check Pkl repository configuration", "node tools/commands/generate/repository-config.ts --check")
+  ci.command("Check Pkl repository configuration", "node .x/commands/generate/repository-config.ts --check")
   // A pull request that edits a byte-pinned source fails here with the custody procedure.
-  ci.command("Check byte custody", "node tools/ci/commands/byte-custody.ts --check")
+  ci.command("Check byte custody", "node .x/ci/commands/byte-custody.ts --check")
   new Dynamic {
     name = "Check JS/TS"
     `if` = "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}"

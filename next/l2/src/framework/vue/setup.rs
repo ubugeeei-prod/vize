@@ -25,7 +25,7 @@ use crate::resolution::ResolutionErrorKind;
 use alloc::vec::Vec;
 use oxc_ast::ast::{CallExpression, Expression, Statement};
 use oxc_span::GetSpan;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 /// One top-level macro call. Spans are authored file coordinates.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

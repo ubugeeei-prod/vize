@@ -1,5 +1,5 @@
-use vize_atelier_dom::compile_template;
-use vize_l0::{Allocator, String};
+use vize_compiler_vdom::compile_template;
+use vize_shared_lib::{Allocator, String};
 
 #[test]
 fn compile_survives_deep_bound_expression_without_recursive_static_analysis() {

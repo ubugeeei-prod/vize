@@ -1,10 +1,10 @@
-use vize_l0::{Allocator, Box, Span, Vec};
-use vize_l2::{
+use vize_ir_l2::{
     expr::ExprRef,
     op::{InterpolationOp, Op, Region},
 };
-use vize_l2_to_l3::{PartitionKind, lower};
-use vize_l3::{op::OpKind, operand::OperandRole, verify::verify};
+use vize_ir_l2_to_l3::{PartitionKind, lower};
+use vize_ir_l3::{op::OpKind, operand::OperandRole, verify::verify};
+use vize_shared_lib::{Allocator, Box, Span, Vec};
 
 #[test]
 fn opaque_child_is_dynamic_and_keeps_its_semantic_role_and_authored_expression() {

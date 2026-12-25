@@ -46,7 +46,7 @@ executed means mounting both outputs against a real Vue runtime and comparing
 rendered DOM plus patch behavior on update. The repo has no harness that does
 this today: the closest things are `playground/e2e/vrt/vapor-runtime.spec.ts`
 (a Playwright smoke over the playground app, not over compiled output) and
-`npm/fresco/src/testing/mount.ts` (an in-process `@vue/runtime-core` mount for
+`tui/fresco/src/testing/mount.ts` (an in-process `@vue/runtime-core` mount for
 Fresco's own renderer). The cheapest viable path is the latter's shape rather
 than an importmap + browser harness: `happy-dom` and `vue` are already workspace
 catalog entries, so each corpus case's two emitted modules can be evaluated and
@@ -56,8 +56,8 @@ update. Tracked on #3391; deliberately not claimed here.
 Regenerate / verify:
 
 ```text
-node crates/vize_atelier_jsx/tests/babel_compat/oracle.ts --check
-cargo test -p vize_atelier_jsx --test babel_compat_oracle
+node compiler/jsx/tests/babel_compat/oracle.ts --check
+cargo test -p vize_compiler_jsx --test babel_compat_oracle
 node --test tests/tooling/babel-jsx-oracle.test.ts
 ```
 
@@ -279,7 +279,7 @@ forwarded slots changed, with `_: 1` and the no-patch-flag variants both going
 stale — but that check is not committed and does not run in CI (#3391).
 
 `v-slots` is therefore a compiler built-in
-(`vize_l0::BUILTIN_DIRECTIVES`), not a user directive: a component-level
+(`vize_shared_lib::BUILTIN_DIRECTIVES`), not a user directive: a component-level
 `v-slots` in a `.vue` template now spreads too, rather than compiling to the
 `resolveDirective("slots")` lookup #3418 removed. A user directive named `slots`
 collides with it exactly as one named `show` or `model` would.

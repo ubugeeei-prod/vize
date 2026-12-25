@@ -10,12 +10,12 @@ use tower_lsp::lsp_types::{
     CodeAction, CodeActionKind, CodeActionOrCommand, Diagnostic, Position, Range, TextEdit,
     WorkspaceEdit,
 };
-use vize_atelier_sfc::SfcScriptBlock;
-use vize_l0::line_index::offset_to_line_col;
+use vize_compiler_sfc::SfcScriptBlock;
+use vize_shared_lib::line_index::offset_to_line_col;
 
 /// One configured full-SFC lint pass used for script suppression actions.
 pub(super) struct ScriptLint {
-    result: vize_patina::LintResult,
+    result: vize_linter::LintResult,
 }
 
 impl CodeActionService {
@@ -174,7 +174,7 @@ pub(super) fn script_suppression_edit(
 }
 
 fn script_block_at<'a>(
-    descriptor: &'a vize_atelier_sfc::SfcDescriptor<'a>,
+    descriptor: &'a vize_compiler_sfc::SfcDescriptor<'a>,
     offset: usize,
 ) -> Option<&'a SfcScriptBlock<'a>> {
     descriptor

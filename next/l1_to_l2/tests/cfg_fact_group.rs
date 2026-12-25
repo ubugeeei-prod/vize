@@ -6,13 +6,13 @@
 
 #![expect(clippy::string_slice, reason = "tests assert by panicking")]
 
-use vize_l0::analysis::{
+use vize_ir_l1_to_l2::pass::cfg::{self, TEMPLATE_FACTS, TemplateComplexityGroup};
+use vize_ir_l1_to_l2::{lower, lower_source_block};
+use vize_shared_lib::analysis::{
     Analysis, AnalysisConsumer, AnalysisError, AnalysisManager, Demand, produced_count,
     undeclared_accesses,
 };
-use vize_l0::{Allocator, SourceRoot};
-use vize_l1_to_l2::pass::cfg::{self, TEMPLATE_FACTS, TemplateComplexityGroup};
-use vize_l1_to_l2::{lower, lower_source_block};
+use vize_shared_lib::{Allocator, SourceRoot};
 
 struct Rule;
 impl AnalysisConsumer for Rule {
@@ -65,7 +65,7 @@ fn the_group_is_computed_once_read_under_demand_and_equals_the_pass() {
 
     // The table is the pass's product over the same template.
     let allocator = Allocator::new();
-    let (tree, errors) = vize_l1::markup::parse(&allocator, TEMPLATE);
+    let (tree, errors) = vize_ir_l1::markup::parse(&allocator, TEMPLATE);
     assert_eq!(rule_facts, cfg::run(&lower(&allocator, &tree, &errors)));
     assert_eq!((rule_facts.cyclomatic, rule_facts.cognitive), (5, 5));
 
@@ -94,7 +94,7 @@ fn the_group_is_computed_once_read_under_demand_and_equals_the_pass() {
     let placed = cfg::template_facts::<Rule>(&source, start as u32, end as u32).unwrap();
     let root = SourceRoot::new(&source).unwrap();
     let block = root.block(&source[start..end], start as u32).unwrap();
-    let (tree, errors) = vize_l1::markup::parse(&allocator, &source[start..end]);
+    let (tree, errors) = vize_ir_l1::markup::parse(&allocator, &source[start..end]);
     assert_eq!(
         placed,
         cfg::run(&lower_source_block(&allocator, &tree, &errors, block))

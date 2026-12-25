@@ -14,10 +14,10 @@
 //! sits in a function, where TypeScript's assignment analysis does not
 //! depend on its position. Children are not the owner's and stay in place.
 
+use vize_ast::{ElementNode, ElementType, ExpressionNode, PropNode, TemplateChildNode};
 use vize_carton::FxHashSet;
-use vize_croquis::analysis::ComponentUsage;
-use vize_croquis::{BindingType, ScopeData, ScopeId, ScopeKind};
-use vize_relief::{ElementNode, ElementType, ExpressionNode, PropNode, TemplateChildNode};
+use vize_semantic::analysis::ComponentUsage;
+use vize_semantic::{BindingType, ScopeData, ScopeId, ScopeKind};
 
 use super::{SplicePoint, Streams};
 use crate::virtual_ts::expressions::is_v_if_chain_boundary;
@@ -172,7 +172,7 @@ pub(super) fn plan_owner<'a, 't>(
 /// The one scope that holds every binding of the owner, as a contiguous run
 /// of its ordered stream whose end is a statement boundary of that stream.
 pub(super) fn owned_run(
-    summary: &vize_croquis::Croquis,
+    summary: &vize_semantic::Croquis,
     (expressions, skipped, enclosing_guards): Streams<'_, '_>,
     (start, end): (u32, u32),
     anchor: Option<u32>,
@@ -237,7 +237,7 @@ pub(super) fn owned_run(
     .then_some(scope)
 }
 
-fn ordered(exprs: &[&vize_croquis::TemplateExpression]) -> bool {
+fn ordered(exprs: &[&vize_semantic::TemplateExpression]) -> bool {
     exprs.windows(2).all(|pair| match pair {
         [a, b] => a.start <= b.start,
         _ => true,

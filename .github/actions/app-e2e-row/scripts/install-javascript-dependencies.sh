@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/config/pkl/scripts/.github/actions/app-e2e-row/scripts/install-javascript-dependencies.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/scripts/.github/actions/app-e2e-row/scripts/install-javascript-dependencies.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 vp install --frozen-lockfile --prefer-offline \
   --filter './tests...' \
-  --filter './npm/native...' \
-  --filter './npm/cli...' \
-  --filter './npm/builder/vite...' \
-  --filter './npm/framework/nuxt-lint-config...' \
-  --filter './npm/linter/oxlint...' \
-  --filter './npm/framework/nuxt...' \
-  --filter './npm/builder/vite-musea...' \
-  --filter './npm/framework/musea-nuxt...'
+  --filter './ffi/node...' \
+  --filter './cli/npm/vize...' \
+  --filter './builders/vite...' \
+  --filter './linter/adapters/nuxt-lint-config...' \
+  --filter './linter/adapters/oxlint...' \
+  --filter './builders/nuxt...' \
+  --filter './gallery/adapters/vite-plugin...' \
+  --filter './gallery/adapters/nuxt...'

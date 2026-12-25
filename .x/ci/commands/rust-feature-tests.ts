@@ -1,7 +1,7 @@
-// Runs the experimental Cargo feature rows in tools/support/ci/rust-feature-tests.ts.
+// Runs the experimental Cargo feature rows in .x/support/ci/rust-feature-tests.ts.
 //
-//   node tools/ci/commands/rust-feature-tests.ts matrix   # every row, packed into GitHub matrix jobs
-//   node tools/ci/commands/rust-feature-tests.ts run "<row>, <row>, ..."   # one job's rows, in order
+//   node .x/ci/commands/rust-feature-tests.ts matrix   # every row, packed into GitHub matrix jobs
+//   node .x/ci/commands/rust-feature-tests.ts run "<row>, <row>, ..."   # one job's rows, in order
 import { spawnSync } from "node:child_process";
 import { appendFileSync, rmSync } from "node:fs";
 import {
@@ -30,7 +30,7 @@ function runRow(id: string): void {
     // The provider receipt describes this run only; a reused target may hold an older one.
     rmSync("target/nextest/full/native-runtime-provider.json", { force: true });
     const head = spawnSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).stdout.trim();
-    run("vp", ["exec", "node", "tools/support/compat/github/full-rust-runtime.ts"], {
+    run("vp", ["exec", "node", ".x/support/compat/github/full-rust-runtime.ts"], {
       ...env,
       GITHUB_SHA: head,
     });

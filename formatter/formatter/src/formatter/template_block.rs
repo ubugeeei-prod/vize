@@ -14,7 +14,7 @@ use super::{
 use crate::error::FormatError;
 use crate::options::FormatOptions;
 use crate::template;
-use vize_l0::string_builder::TextBuf;
+use vize_shared_lib::string_builder::TextBuf;
 
 pub(super) fn write_template_block(
     output: &mut TextBuf,
@@ -29,7 +29,7 @@ pub(super) fn write_template_block(
     // indentation-sensitive source into unrelated HTML text nodes and can
     // flatten the program while still reaching a formatter fixed point.
     let language = block.lang();
-    let native_html = vize_l1::container::lang::is_html_template(language);
+    let native_html = vize_ir_l1::container::lang::is_html_template(language);
     let authored_markdown = language.is_some_and(|lang| lang.eq_ignore_ascii_case("md"));
     let opening_tag = opening_tag::raw_templated_opening_tag(source, &block.loc);
     let content = opening_tag::content_after_opening_tag(

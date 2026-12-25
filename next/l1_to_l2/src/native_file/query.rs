@@ -1,12 +1,12 @@
 //! Original SFC queries borrow the admitted assembly, not diagnostic coordinates.
 
 use super::NativeSfc;
-use vize_l0::{Span, id::NodeId};
-use vize_l2::{
+use vize_ir_l2::{
     file::{BindingRef, L2Ir, L2IrResolution, Reference, ReferenceTarget, ScopeId},
     query::{Model, PositionQueryError},
     resolution::{Occurrence, Usage},
 };
+use vize_shared_lib::{Span, id::NodeId};
 
 /// An original-owner query keeps source and semantic refusals explicit.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -26,7 +26,7 @@ enum Site<'o, 'a> {
 /// A genuine original use, its authored spelling and actual File stay borrowed.
 ///
 /// ```compile_fail
-/// use vize_l1_to_l2::native_file::NativeSfcObservation;
+/// use vize_ir_l1_to_l2::native_file::NativeSfcObservation;
 /// fn discard(owner: NativeSfcObservation<'_>, offset: u32) {
 ///     let native = owner.admitted().unwrap();
 ///     let use_site = native.reference_at_offset(offset).unwrap().unwrap();

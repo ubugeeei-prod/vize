@@ -1,8 +1,8 @@
-use vize_l0::{Allocator, id::NodeId};
-use vize_l2::{
+use vize_ir_l2::{
     analysis::{static_facts, template_complexity},
     provenance::NoProvenance,
 };
+use vize_shared_lib::{Allocator, id::NodeId};
 
 #[test]
 fn host_empty_analysis_consumes_every_page_id_at_the_enclosing_depth() {
@@ -11,8 +11,8 @@ fn host_empty_analysis_consumes_every_page_id_at_the_enclosing_depth() {
         "/../../tests/_fixtures/tsrx/mount/empty-consumers.tsrx"
     ));
     let allocator = Allocator::new();
-    let module = vize_l1::markup::tsrx::parse(&allocator, source);
-    let lowered = vize_l2::lang::tsrx::lower(&allocator, &module).unwrap();
+    let module = vize_ir_l1::markup::tsrx::parse(&allocator, source);
+    let lowered = vize_ir_l2::lang::tsrx::lower(&allocator, &module).unwrap();
     let artifact = lowered.regions()[0].artifact();
     let root = artifact.root();
     let count = artifact.node_count();

@@ -1,7 +1,7 @@
 //! Concrete color hover retains the scanner's authored source ownership.
 
 use tower_lsp::lsp_types::{Color, Hover, HoverContents, Position, Range};
-use vize_l0::line_index::PositionCursor;
+use vize_shared_lib::line_index::PositionCursor;
 
 use super::{DocumentColorService, scan};
 use crate::ide::{
@@ -17,8 +17,9 @@ pub(in crate::server::annotations) fn hover(ctx: &IdeContext<'_>) -> Option<Hove
     let style = ctx.descriptor()?.styles.get(index)?;
     // Unknown preprocessors do not gain hover admission from the color
     // provider's intentionally broader generic scanner.
-    let mode = scan::CssMode::of(vize_l1::container::lang::style_lang(style.lang.as_deref()).ok()?);
-    let selected = vize_l0::profile!(
+    let mode =
+        scan::CssMode::of(vize_ir_l1::container::lang::style_lang(style.lang.as_deref()).ok()?);
+    let selected = vize_shared_lib::profile!(
         "maestro.css_color_hover.select",
         scan::color_at(
             &ctx.content,
@@ -27,14 +28,14 @@ pub(in crate::server::annotations) fn hover(ctx: &IdeContext<'_>) -> Option<Hove
             ctx.offset
         )
     );
-    let profiler = vize_l0::profiler::global_profiler();
+    let profiler = vize_shared_lib::profiler::global_profiler();
     profiler.record_counter("maestro.css_color_hover.queries", 1);
     profiler.record_counter(
         "maestro.css_color_hover.consumed_prefix_bytes",
         selected.consumed_bytes as u64,
     );
     let literal = selected.literal?;
-    let range = vize_l0::profile!("maestro.css_color_hover.positions", {
+    let range = vize_shared_lib::profile!("maestro.css_color_hover.positions", {
         let mut positions = PositionCursor::new(&ctx.content);
         let start = positions.position(literal.start);
         let end = positions.position(literal.end);
@@ -49,7 +50,7 @@ pub(in crate::server::annotations) fn hover(ctx: &IdeContext<'_>) -> Option<Hove
         blue: literal.blue,
         alpha: literal.alpha,
     };
-    let markdown = vize_l0::profile!("maestro.css_color_hover.render", markdown(color));
+    let markdown = vize_shared_lib::profile!("maestro.css_color_hover.render", markdown(color));
     Some(Hover {
         contents: HoverContents::Markup(markdown_content(markdown)),
         range: Some(range),
@@ -57,7 +58,7 @@ pub(in crate::server::annotations) fn hover(ctx: &IdeContext<'_>) -> Option<Hove
 }
 
 fn markdown(color: Color) -> String {
-    let forms = vize_l0::profile!(
+    let forms = vize_shared_lib::profile!(
         "maestro.css_color_hover.presentations",
         DocumentColorService::presentations(color)
     );

@@ -1,7 +1,7 @@
 //! Alternate both arms against the same retained file and offset sequence.
 use super::{ExpressionPositionIndex, Model, input::repeated, observe};
 use std::{hint::black_box, time::Instant};
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 fn time(rounds: usize, mut work: impl FnMut(usize) -> usize) -> u128 {
     let t = Instant::now();

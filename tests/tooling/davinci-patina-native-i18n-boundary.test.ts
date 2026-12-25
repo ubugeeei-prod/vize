@@ -5,13 +5,13 @@ import { test } from "node:test";
 import { withoutI18nHostImports } from "./support/davinci-i18n-host-imports.ts";
 
 const callers = [
-  "crates/vize_patina/tests/native_syntax_img_alt.rs",
-  "crates/vize_patina/tests/native_syntax_img_alt/support.rs",
-  "crates/vize_patina/tests/native_canonical_tabindex/support.rs",
-  "crates/vize_patina/tests/native_canonical_tabindex/refusals.rs",
-  "crates/vize_patina/tests/native_canonical_img_alt/support.rs",
-  "crates/vize_patina/tests/native_canonical_img_alt/refusals.rs",
-  "crates/vize_patina/examples/image_alt_measurement/mod.rs",
+  "linter/linter/tests/native_syntax_img_alt.rs",
+  "linter/linter/tests/native_syntax_img_alt/support.rs",
+  "linter/linter/tests/native_canonical_tabindex/support.rs",
+  "linter/linter/tests/native_canonical_tabindex/refusals.rs",
+  "linter/linter/tests/native_canonical_img_alt/support.rs",
+  "linter/linter/tests/native_canonical_img_alt/refusals.rs",
+  "linter/linter/examples/image_alt_measurement/mod.rs",
 ];
 const declaration = "use vize_carton::i18n::{Locale, translator};";
 
@@ -40,17 +40,17 @@ test("native catalog registration does not admit storage or changed imports", ()
 
 test("catalog test registration cannot authorize native production or foreign paths", () => {
   for (const file of [
-    "crates/vize_patina/src/native.rs",
-    "crates/vize_patina/src/native/img_alt.rs",
-    "crates/vize_patina/tests/foreign.rs",
-    "davinci/vize_l1/src/lib.rs",
+    "linter/linter/src/native.rs",
+    "linter/linter/src/native/img_alt.rs",
+    "linter/linter/tests/foreign.rs",
+    "next/l1/src/lib.rs",
   ]) {
     assert.equal(withoutI18nHostImports(declaration, file), declaration);
   }
 });
 
 test("the configured SFC reporter admits only its exact original catalog host import", () => {
-  const file = "crates/vize_patina/src/native/sfc/context.rs";
+  const file = "linter/linter/src/native/sfc/context.rs";
   const host = "use vize_carton::i18n::{Locale, t, t_fmt};";
   const source = fs.readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
   assert.ok(source.includes(host), file);
@@ -63,10 +63,10 @@ test("the configured SFC reporter admits only its exact original catalog host im
     assert.equal(withoutI18nHostImports(unreviewed, file), unreviewed);
   }
   for (const foreign of [
-    "crates/vize_patina/src/native/sfc/owner.rs",
-    "crates/vize_patina/src/native/sfc/driver.rs",
-    "crates/vize_patina/src/native/sfc/tests/support.rs",
-    "davinci/vize_l2/src/lib.rs",
+    "linter/linter/src/native/sfc/owner.rs",
+    "linter/linter/src/native/sfc/driver.rs",
+    "linter/linter/src/native/sfc/tests/support.rs",
+    "next/l2/src/lib.rs",
   ]) {
     assert.equal(withoutI18nHostImports(host, foreign), host);
   }
@@ -75,11 +75,11 @@ test("the configured SFC reporter admits only its exact original catalog host im
 test("template-only SFC reporter and whole-output oracle keep exact catalog host boundaries", () => {
   const hosts = [
     [
-      "crates/vize_patina/src/native/sfc/template/context.rs",
+      "linter/linter/src/native/sfc/template/context.rs",
       "use vize_carton::i18n::{Locale, t, t_fmt};",
     ],
     [
-      "crates/vize_patina/tests/native_sfc_template_lint/support.rs",
+      "linter/linter/tests/native_sfc_template_lint/support.rs",
       "use vize_carton::i18n::translator;",
     ],
   ];
@@ -102,10 +102,10 @@ test("template-only SFC reporter and whole-output oracle keep exact catalog host
       /use vize_carton::Allocator;/u,
     );
     for (const foreign of [
-      "crates/vize_patina/src/native/sfc/template/owner.rs",
-      "crates/vize_patina/src/native/sfc/template/driver.rs",
-      "crates/vize_patina/tests/foreign.rs",
-      "davinci/vize_l2/src/lib.rs",
+      "linter/linter/src/native/sfc/template/owner.rs",
+      "linter/linter/src/native/sfc/template/driver.rs",
+      "linter/linter/tests/foreign.rs",
+      "next/l2/src/lib.rs",
     ]) {
       assert.equal(withoutI18nHostImports(host, foreign), host);
     }

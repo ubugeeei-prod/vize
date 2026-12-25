@@ -78,7 +78,7 @@ export function captureProducerCandidate(version: string, candidate: string, out
       .split("\n")
       .find((line) => line.startsWith("parent "))
       ?.slice(7) ?? "";
-  const manifest = git("cat-file", "blob", candidate + ":npm/native/package.json");
+  const manifest = git("cat-file", "blob", candidate + ":ffi/node/package.json");
   releaseCrateInventory(git("cat-file", "blob", candidate + ":" + CRATE_INVENTORY_PATH));
   const record = producerCandidateRecord(
     {
@@ -90,7 +90,7 @@ export function captureProducerCandidate(version: string, candidate: string, out
       version,
       candidateSha: candidate,
       producerSource: source,
-      nativeManifestGitBlob: git("rev-parse", candidate + ":npm/native/package.json").trim(),
+      nativeManifestGitBlob: git("rev-parse", candidate + ":ffi/node/package.json").trim(),
       inventoryGitBlob: git("rev-parse", candidate + ":" + CRATE_INVENTORY_PATH).trim(),
     },
     git("rev-parse", "HEAD").trim(),

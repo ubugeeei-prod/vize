@@ -1,13 +1,13 @@
 use alloc::vec::Vec;
-use vize_l0::{Allocator, Span, id::NodeId};
-use vize_l2::artifact::L2Template;
-use vize_l2::expr::ExprRef;
-use vize_l2::resolution::{BindingId, BindingLookup, ResolutionTable, resolve_expression};
-use vize_l3::decision::{
+use vize_ir_l2::artifact::L2Template;
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::resolution::{BindingId, BindingLookup, ResolutionTable, resolve_expression};
+use vize_ir_l3::decision::{
     build_decisions, build_dom_decisions,
     dom::{ContextOnly, DomUnsupported},
     policy::TargetPolicy,
 };
+use vize_shared_lib::{Allocator, Span, id::NodeId};
 
 use crate::expr::{
     ResolvedExpressions,
@@ -180,7 +180,7 @@ fn native_dom_module_links_follow_real_late_imports_and_named_accessor_rewrites(
             .as_str()
             .get(link.generated.start as usize..link.generated.end as usize)
             .unwrap();
-        assert_eq!(generated, vize_l0::cstr!("_ctx.{name}"));
+        assert_eq!(generated, vize_shared_lib::cstr!("_ctx.{name}"));
     }
     let map: serde_json::Value =
         serde_json::from_str(&document.source_map("NativeDom.vue", source)).unwrap();

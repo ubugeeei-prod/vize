@@ -25,10 +25,10 @@ on {
         required = true
         type = "choice"
         options = List(
-          "npm/framework/nuxt-lint-config",
-          "npm/plugin-sdk",
-          "npm/locale/ja",
-          "npm/locale/zh"
+          "linter/adapters/nuxt-lint-config",
+          "linter/plugin-sdk",
+          "shared/i18n/locale-ja",
+          "shared/i18n/locale-zh"
         )
       }
     }
@@ -84,7 +84,7 @@ jobs {
           BOOTSTRAP_STAGE_ROOT = "${{ runner.temp }}/npm-bootstrap-stage"
           GITHUB_TOKEN = "${{ github.token }}"
         }
-        run = "node tools/support/release/npm_bootstrap/policy.ts preflight"
+        run = "node .x/support/release/npm_bootstrap/policy.ts preflight"
       }
       new Dynamic {
         name = "Download the exact npm-packages artifact"
@@ -101,19 +101,19 @@ jobs {
         name = "Validate the allowlisted artifact package"
         id = "artifact"
         env { BOOTSTRAP_STAGE_ROOT = "${{ runner.temp }}/npm-bootstrap-stage" }
-        run = "node tools/support/release/npm_bootstrap/policy.ts artifact"
+        run = "node .x/support/release/npm_bootstrap/policy.ts artifact"
       }
       new Dynamic {
         name = "Resolve publish-time workspace and catalog protocols"
         env { BOOTSTRAP_PACKAGE_ROOT = "${{ steps.artifact.outputs.package_root }}" }
-        run = #"node tools/support/release/prepare_npm_publish_manifest/main.ts "$BOOTSTRAP_PACKAGE_ROOT""#
+        run = #"node .x/support/release/prepare_npm_publish_manifest/main.ts "$BOOTSTRAP_PACKAGE_ROOT""#
       }
       new Dynamic {
         name = "Validate the standalone publish manifest"
         env { BOOTSTRAP_STAGE_ROOT = "${{ runner.temp }}/npm-bootstrap-stage" }
-        run = "node tools/support/release/npm_bootstrap/policy.ts prepared"
+        run = "node .x/support/release/npm_bootstrap/policy.ts prepared"
       }
-      ci.command("Confirm the package is still absent from npm", "node tools/support/release/npm_bootstrap/policy.ts registry")
+      ci.command("Confirm the package is still absent from npm", "node .x/support/release/npm_bootstrap/policy.ts registry")
       new Dynamic {
         name = "Pack the deterministic local first-publish handoff"
         id = "handoff"
@@ -127,7 +127,7 @@ jobs {
           SOURCE_ARTIFACT_DIGEST = "${{ steps.policy.outputs.artifact_digest }}"
           SOURCE_ARTIFACT_ID = "${{ steps.policy.outputs.artifact_id }}"
         }
-        run = "node tools/support/release/npm_bootstrap/handoff.ts"
+        run = "node .x/support/release/npm_bootstrap/handoff.ts"
       }
       new Dynamic {
         name = "Upload the exact npm CLI handoff"

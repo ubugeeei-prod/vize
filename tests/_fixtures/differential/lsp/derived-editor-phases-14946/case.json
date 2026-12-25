@@ -3,7 +3,7 @@
   "id": "lsp/regression/derived-editor-phases-14946",
   "provenance": {
     "fixCommit": "c0bdf3b7956c48c9f1920e443547d311eaff5b66",
-    "witnessPath": "crates/vize_maestro/src/ide/diagnostics/editor_unparsed_script_tests.rs",
+    "witnessPath": "language_tools/server/src/ide/diagnostics/editor_unparsed_script_tests.rs",
     "witnessTest": "an_incomplete_initializer_retains_the_native_expression_error",
     "inputOrigin": "Unfinished TypeScript initializer observed during the shared 7.1.2 editor comparison for #14946.",
     "contractOrigin": "Matched folding responses from the public v0.922.0 stdio server on TypeScript 7.0.2 and 7.1.2."

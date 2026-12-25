@@ -1,8 +1,8 @@
 //! Recorded links for cached static vnode trees.
 
 use super::{DomLinks, EmitCx, authored_span, tag_span};
-use vize_l0::general::quoted_name::{KeySpelling, key_spelling};
-use vize_l2::op::Op;
+use vize_ir_l2::op::Op;
+use vize_shared_lib::general::quoted_name::{KeySpelling, key_spelling};
 
 impl<L: DomLinks> EmitCx<'_, L> {
     /// Link a static element tree the cache writer serialized at generated
@@ -13,14 +13,14 @@ impl<L: DomLinks> EmitCx<'_, L> {
     pub(in crate::targets::dom::artifact) fn link_static_tree(
         &mut self,
         at: usize,
-        element: &vize_l2::op::ElementOp<'_>,
+        element: &vize_ir_l2::op::ElementOp<'_>,
     ) {
         let mut cursor = at;
         self.link_static_element(&mut cursor, element);
     }
 
-    fn link_static_element(&mut self, cursor: &mut usize, element: &vize_l2::op::ElementOp<'_>) {
-        let mut quoted = vize_l0::String::from("\"");
+    fn link_static_element(&mut self, cursor: &mut usize, element: &vize_ir_l2::op::ElementOp<'_>) {
+        let mut quoted = vize_shared_lib::String::from("\"");
         quoted.push_str(element.tag);
         quoted.push('"');
         if let Some(start) = self.find_written(cursor, quoted.as_str()) {
@@ -45,14 +45,16 @@ impl<L: DomLinks> EmitCx<'_, L> {
         for op in element.children.ops.iter() {
             match op {
                 Op::Element(child) => {
-                    vize_l0::ensure_sufficient_stack(|| self.link_static_element(cursor, child));
+                    vize_shared_lib::ensure_sufficient_stack(|| {
+                        self.link_static_element(cursor, child)
+                    });
                 }
                 Op::Text(text) => {
                     let escaped = super::super::js::escape_js_string(text.content);
                     if escaped.is_empty() {
                         continue;
                     }
-                    let quoted = vize_l0::cstr!("\"{escaped}\"");
+                    let quoted = vize_shared_lib::cstr!("\"{escaped}\"");
                     if let Some(start) = self.find_written(cursor, quoted.as_str()) {
                         self.link_written(start + 1, start + 1 + escaped.len(), text.span, None);
                     }
@@ -62,12 +64,16 @@ impl<L: DomLinks> EmitCx<'_, L> {
         }
     }
 
-    fn link_cached_text_run(&mut self, cursor: &mut usize, element: &vize_l2::op::ElementOp<'_>) {
+    fn link_cached_text_run(
+        &mut self,
+        cursor: &mut usize,
+        element: &vize_ir_l2::op::ElementOp<'_>,
+    ) {
         // The cached writer concatenates all-text children into one token.
         // Foreign CDATA can leave several L2 texts here, while the legacy
         // parser merges them into one text with one encompassing source span.
-        let mut escaped = vize_l0::String::default();
-        let mut span: Option<vize_l0::Span> = None;
+        let mut escaped = vize_shared_lib::String::default();
+        let mut span: Option<vize_shared_lib::Span> = None;
         for op in element.children.ops.iter() {
             let Op::Text(text) = op else {
                 return;
@@ -76,19 +82,19 @@ impl<L: DomLinks> EmitCx<'_, L> {
                 continue;
             }
             escaped.push_str(super::super::js::escape_js_string(text.content).as_str());
-            span = Some(vize_l0::Span::new(
+            span = Some(vize_shared_lib::Span::new(
                 span.map_or(text.span.start, |span| span.start),
                 text.span.end,
             ));
         }
         let Some(span) = span else { return };
-        let quoted = vize_l0::cstr!("\"{escaped}\"");
+        let quoted = vize_shared_lib::cstr!("\"{escaped}\"");
         if let Some(start) = self.find_written(cursor, quoted.as_str()) {
             self.link_written(start + 1, start + 1 + escaped.len(), span, None);
         }
     }
 
-    fn link_static_props(&mut self, cursor: &mut usize, element: &vize_l2::op::ElementOp<'_>) {
+    fn link_static_props(&mut self, cursor: &mut usize, element: &vize_ir_l2::op::ElementOp<'_>) {
         use super::super::props::{Piece, pieces};
         let Ok(pieces) = pieces(&element.attributes, &element.bindings, false) else {
             return;
@@ -115,9 +121,9 @@ impl<L: DomLinks> EmitCx<'_, L> {
         at: usize,
         key: &str,
         pair: &str,
-        bind: &vize_l2::op::BindOp<'_>,
+        bind: &vize_ir_l2::op::BindOp<'_>,
     ) {
-        use vize_l2::op::DynamicName;
+        use vize_ir_l2::op::DynamicName;
         if let Some(DynamicName::Static(name)) = bind.name {
             let start = match key_spelling(key) {
                 KeySpelling::Bare => Some(at),

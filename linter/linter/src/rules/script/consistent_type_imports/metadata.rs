@@ -17,7 +17,7 @@ use oxc_ast::ast::{
     TSTypeAnnotation, TSTypeName,
 };
 use oxc_semantic::{ReferenceId, Semantic};
-use vize_l0::FxHashSet;
+use vize_shared_lib::FxHashSet;
 
 /// The references a decorator-metadata emit reads as values.
 pub(super) fn references(semantic: &Semantic<'_>) -> FxHashSet<ReferenceId> {

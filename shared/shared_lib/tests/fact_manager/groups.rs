@@ -8,11 +8,11 @@
 
 use std::sync::{Mutex, MutexGuard};
 
-use vize_l0::analysis::{
+use vize_shared_lib::analysis::{
     Analysis, AnalysisConsumer, AnalysisProducer, AnalysisRegistry, AnalysisTable, AnalysisView,
     Demand, ProducerEntry,
 };
-use vize_l0::pass::AnalysisId;
+use vize_shared_lib::pass::AnalysisId;
 
 /// Serializes the tests that read the process-global counters or the
 /// production log.

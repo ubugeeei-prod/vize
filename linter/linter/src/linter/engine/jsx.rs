@@ -9,9 +9,9 @@ use crate::diagnostic::LintDiagnostic;
 use crate::linter::config::{LintResult, Linter};
 use crate::linter::pending::PendingLintResult;
 use crate::visitor::LintVisitor;
-use vize_l0::dialect::VueDialect;
-use vize_l0::{Allocator, ToCompactString, profile};
-use vize_relief::RootNode;
+use vize_ast::RootNode;
+use vize_shared_lib::dialect::VueDialect;
+use vize_shared_lib::{Allocator, ToCompactString, profile};
 
 impl Linter {
     /// Script rules on the JSX program, the same registry `<script>` uses.
@@ -105,7 +105,7 @@ impl Linter {
 
     pub(super) fn jsx_diagnostics_lint_result(
         filename: &str,
-        diagnostics: &[vize_atelier_jsx::JsxDiagnostic],
+        diagnostics: &[vize_compiler_jsx::JsxDiagnostic],
     ) -> LintResult {
         const JSX_PARSE_RULE: &str = "parser/jsx";
         let mut lint_diagnostics = Vec::with_capacity(diagnostics.len());

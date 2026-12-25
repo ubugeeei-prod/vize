@@ -6,7 +6,7 @@ use std::fs;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::Path;
 
-use vize_l0::{CompactString, cstr};
+use vize_shared_lib::{CompactString, cstr};
 
 use crate::{PROFILER_TEST_LOCK, sweep};
 

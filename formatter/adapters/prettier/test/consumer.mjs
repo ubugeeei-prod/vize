@@ -10,10 +10,10 @@ import { pathToFileURL } from "node:url";
 import {
   nativePreparationIsActive,
   readActiveNativePreparation,
-} from "../../../native/scripts/test-preparation.mjs";
+} from "../../../../ffi/node/scripts/test-preparation.mjs";
 
 const root = path.resolve(import.meta.dirname, "../../../..");
-const packageRoot = path.join(root, "npm/formatter/prettier");
+const packageRoot = path.join(root, "formatter/adapters/prettier");
 const args = process.argv.slice(2);
 function argument(name, fallback) {
   const index = args.indexOf(name);
@@ -30,7 +30,7 @@ fs.mkdirSync(output, { recursive: true });
 const nativeVersion = argument("--native-version", "0.571.0");
 if (mode === "source-native") {
   assert.equal(
-    nativePreparationIsActive(path.join(root, "npm/native")),
+    nativePreparationIsActive(path.join(root, "ffi/node")),
     true,
     "source consumer requires the authenticated native preparation wrapper",
   );
@@ -116,14 +116,14 @@ if (mode === "source-native") {
     "@vizejs/native",
   );
   fs.rmSync(installed, { recursive: true });
-  fs.symlinkSync(path.join(root, "npm/native"), installed, "dir");
+  fs.symlinkSync(path.join(root, "ffi/node"), installed, "dir");
 }
 const require = createRequire(path.join(consumer, "package.json"));
 const preparation =
-  mode === "source-native" ? readActiveNativePreparation(path.join(root, "npm/native")) : null;
+  mode === "source-native" ? readActiveNativePreparation(path.join(root, "ffi/node")) : null;
 if (mode === "source-native") {
   assert.ok(preparation);
-  const directSourceAddon = require(path.join(root, "npm/native", preparation.binding));
+  const directSourceAddon = require(path.join(root, "ffi/node", preparation.binding));
   assert.equal(
     require("@vizejs/native").formatSfc,
     directSourceAddon.formatSfc,

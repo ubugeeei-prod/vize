@@ -11,7 +11,7 @@ use std::{
         atomic::{AtomicBool, Ordering},
     },
 };
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 pub(crate) const INCOMPLETE: &str = "Native caller retired before completing its operation";
 

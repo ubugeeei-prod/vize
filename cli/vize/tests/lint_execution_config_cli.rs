@@ -119,10 +119,12 @@ fn invalid_explicit_json_settings_fail_before_fix_and_no_config_can_ignore_them(
     ] {
         fs::write(root.join("config.json"), invalid).expect("invalid config");
         let error = if let Ok(document) = serde_json::from_str::<serde_json::Value>(invalid) {
-            serde_json::from_value::<vize_l0::config::ConfigDocument>(document["vue"].clone())
-                .expect_err("invalid projected Vue config")
+            serde_json::from_value::<vize_shared_lib::config::ConfigDocument>(
+                document["vue"].clone(),
+            )
+            .expect_err("invalid projected Vue config")
         } else {
-            serde_json::from_str::<vize_l0::config::ConfigDocument>(projected)
+            serde_json::from_str::<vize_shared_lib::config::ConfigDocument>(projected)
                 .expect_err("invalid JSON config")
         };
         for args in [
@@ -132,8 +134,9 @@ fn invalid_explicit_json_settings_fail_before_fix_and_no_config_can_ignore_them(
             let output = lint(root, &args);
             assert_eq!(output.status.code(), Some(2));
             assert!(output.stdout.is_empty());
-            let expected =
-                vize_l0::cstr!("\x1b[31mError:\x1b[0m failed to parse config.json: {error}\n");
+            let expected = vize_shared_lib::cstr!(
+                "\x1b[31mError:\x1b[0m failed to parse config.json: {error}\n"
+            );
             assert_eq!(String::from_utf8_lossy(&output.stderr), expected.as_str());
             assert_eq!(
                 fs::read(root.join("Warning.vue")).expect("unchanged source"),
@@ -255,7 +258,7 @@ fn explicit_config_basename_does_not_change_vite_shape() {
     let output = lint(root, &["--config", json_name, "Warning.vue"]);
     assert_eq!(output.status.code(), Some(2));
     let expected =
-        vize_l0::cstr!("\x1b[31mError:\x1b[0m failed to parse {json_name}: {MIGRATION}\n");
+        vize_shared_lib::cstr!("\x1b[31mError:\x1b[0m failed to parse {json_name}: {MIGRATION}\n");
     assert_eq!(String::from_utf8_lossy(&output.stderr), expected.as_str());
 
     let js_name = "configs/legacy.config.mjs";

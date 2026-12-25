@@ -18,9 +18,9 @@ use super::{
     context::CodegenContext,
     helpers::{KeySpelling, escape_js_string, key_spelling, push_escaped_name},
 };
-use vize_l0::String;
-use vize_l0::ToCompactString;
-use vize_l0::ensure_sufficient_stack;
+use vize_shared_lib::String;
+use vize_shared_lib::ToCompactString;
+use vize_shared_lib::ensure_sufficient_stack;
 
 /// Generate hoisted variable declarations.
 pub(super) fn generate_hoists(ctx: &CodegenContext, root: &RootNode<'_>) -> String {
@@ -46,7 +46,7 @@ pub(super) fn generate_hoists(ctx: &CodegenContext, root: &RootNode<'_>) -> Stri
 /// Generate `JsChildNode` to bytes.
 ///
 /// Guarded: serializing a hoisted VNode descends one frame per level of the
-/// subtree it was hoisted from (`vize_l0::recursion`).
+/// subtree it was hoisted from (`vize_shared_lib::recursion`).
 fn generate_js_child_node_to_bytes(ctx: &CodegenContext, node: &JsChildNode<'_>, out: &mut String) {
     ensure_sufficient_stack(|| generate_js_child_node_to_bytes_guarded(ctx, node, out));
 }
@@ -198,7 +198,8 @@ fn generate_props_expression_to_bytes(
             // parser records both nodes so the linter can flag the repeat,
             // so dedupe by key name here before emitting the props object.
             // (#958)
-            let mut seen: vize_l0::FxHashSet<vize_l0::String> = vize_l0::FxHashSet::default();
+            let mut seen: vize_shared_lib::FxHashSet<vize_shared_lib::String> =
+                vize_shared_lib::FxHashSet::default();
             let mut emitted = 0usize;
             for prop in obj.properties.iter() {
                 let key_string = match &prop.key {

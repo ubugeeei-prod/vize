@@ -5,7 +5,7 @@ interpreter = "bash"
 commands {
   module.strictMode
   #"""
-  # The whole workspace: vue-tsc and vue come from tools/benchmarks/scripts, tsgo from the root.
+  # The whole workspace: vue-tsc and vue come from .x/benchmarks/scripts, tsgo from the root.
   vp install --frozen-lockfile --prefer-offline
   """#
   module.command("cargo", List("--version"))
@@ -17,7 +17,7 @@ commands {
     vp run --workspace-root build:vite-plugin
     vp run --workspace-root build:nuxt-stack
   else
-    vp run --filter './npm/cli' build
+    vp run --filter './cli/npm/vize' build
   fi
   git rev-parse HEAD
   """#

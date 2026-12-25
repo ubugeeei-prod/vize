@@ -6,7 +6,7 @@ import { test } from "node:test";
 import {
   baselineIntentionalReason,
   patinaIntentionalReason,
-} from "../../tools/support/fixtures/lint_divergence/records.ts";
+} from "../../.x/support/fixtures/lint_divergence/records.ts";
 
 function finding(source: string, call: string, ruleId = "vue/prefer-use-template-ref") {
   const index = source.indexOf(call);

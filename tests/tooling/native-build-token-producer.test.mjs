@@ -3,8 +3,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { runCiBuild } from "../../npm/native/scripts/build-ci.mjs";
-import { nativeBuildEnvironment } from "../../npm/native/scripts/native-build-environment.mjs";
+import { runCiBuild } from "../../ffi/node/scripts/build-ci.mjs";
+import { nativeBuildEnvironment } from "../../ffi/node/scripts/native-build-environment.mjs";
 
 void test("build invocations override inherited identity while preserving every other environment field", () => {
   const inherited = {

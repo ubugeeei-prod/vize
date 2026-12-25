@@ -15,16 +15,16 @@ use std::path::Path;
 use serde::Deserialize;
 use vize_atelier_core::options::CustomElementMatcher;
 use vize_atelier_core::{CodegenMode, CodegenOptions, CompilerError, TemplateSyntaxMode};
-use vize_atelier_dom::{DomCompilerOptions, compile_template_with_template_syntax};
-use vize_atelier_sfc::vite_plugin::scope_css_for_pipeline;
-use vize_atelier_sfc::{
+use vize_compiler_sfc::vite_plugin::scope_css_for_pipeline;
+use vize_compiler_sfc::{
     CssCompileOptions, CssCompileResult, ScriptCompileOptions, SfcCompileExperimentalOptions,
     SfcCompileOptions, SfcCompileResult, SfcError, SfcParseOptions, SfcScriptOutputMode,
     StyleCompileOptions, TemplateCompileOptions, compile_css, compile_sfc_for_adapter,
     compile_sfc_for_adapter_with_project, compile_sfc_with_template_syntax, parse_css_ast,
     parse_sfc, print_css_ast, script::SfcTypeProject,
 };
-use vize_l0::{Allocator, String, config::VueVersion};
+use vize_compiler_vdom::{DomCompilerOptions, compile_template_with_template_syntax};
+use vize_shared_lib::{Allocator, String, config::VueVersion};
 
 mod compile_history {
     mod css_v_bind;

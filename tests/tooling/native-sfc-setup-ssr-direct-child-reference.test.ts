@@ -20,7 +20,7 @@ import {
   originalNestedSource,
 } from "./support/native-ssr-direct-child-successor.ts";
 
-const root = new URL("../../crates/vize_atelier_sfc/tests/fixtures/", import.meta.url);
+const root = new URL("../../compiler/sfc/tests/fixtures/", import.meta.url);
 const corpus = JSON.parse(
   fs.readFileSync(new URL("native-setup-ssr-direct-child-sources.json", root), "utf8"),
 );

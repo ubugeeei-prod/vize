@@ -19,9 +19,9 @@ use std::time::Instant;
 use rayon::prelude::*;
 
 use crate::config::plugin_plan::VerifiedPluginPlan;
-use vize_l0::{FxHashMap, String};
-use vize_patina::Severity;
-use vize_patina::plugin_batch::lint::PluginLintJobs;
+use vize_linter::Severity;
+use vize_linter::plugin_batch::lint::PluginLintJobs;
+use vize_shared_lib::{FxHashMap, String};
 
 pub(super) use receipt::PluginLintReceipt;
 
@@ -33,7 +33,7 @@ pub(super) fn possible_severities(
 
 /// Every public plugin rule ID in `plan`, enabled or not, for config validation.
 pub(super) fn rule_ids(plan: &VerifiedPluginPlan) -> Vec<String> {
-    vize_patina::plugin_batch::lint::rule_ids(plan)
+    vize_linter::plugin_batch::lint::rule_ids(plan)
 }
 
 pub(super) struct PluginLint {
@@ -234,8 +234,8 @@ impl PluginLint {
 }
 
 fn push_diagnostics(
-    result: &mut vize_patina::LintResult,
-    diagnostics: Vec<vize_patina::LintDiagnostic>,
+    result: &mut vize_linter::LintResult,
+    diagnostics: Vec<vize_linter::LintDiagnostic>,
 ) {
     for diagnostic in diagnostics {
         match diagnostic.severity {

@@ -62,9 +62,9 @@ mod view;
 
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::diag::{Diagnostic, Severity};
-use vize_l0::{Allocator, Span, String};
-use vize_l1::markup::pug::{PugError, PugErrorCode, PugProfile, PugTree, parse_pug_profiled};
+use vize_ir_l1::markup::pug::{PugError, PugErrorCode, PugProfile, PugTree, parse_pug_profiled};
+use vize_shared_lib::diag::{Diagnostic, Severity};
+use vize_shared_lib::{Allocator, Span, String};
 
 pub use include::{MAX_INCLUDE_BYTES, PugIncludes};
 pub use map::PugSourceMap;
@@ -253,7 +253,7 @@ pub fn lower_pug<'a>(
 ) -> PugLowered<'a> {
     let template = derive_template(tree, errors);
     let html = allocator.alloc_str(&template.html);
-    let (surface, surface_errors) = vize_l1::markup::parse(allocator, html);
+    let (surface, surface_errors) = vize_ir_l1::markup::parse(allocator, html);
     let lowered = crate::lower(allocator, &surface, &surface_errors);
     let mut diagnostics = template.diagnostics.clone();
     for diagnostic in &lowered.diagnostics {

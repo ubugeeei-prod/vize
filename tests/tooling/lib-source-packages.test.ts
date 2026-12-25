@@ -15,21 +15,21 @@ import path from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 
-import { buildPackageRegistry } from "../../tools/support/lib/package-registry.ts";
-import { sourceImports } from "../../tools/support/lib/source-imports.ts";
-import { sourceLibraryNames } from "../../tools/support/lib/packages.ts";
+import { buildPackageRegistry } from "../../.x/support/lib/package-registry.ts";
+import { sourceImports } from "../../.x/support/lib/source-imports.ts";
+import { sourceLibraryNames } from "../../.x/support/lib/packages.ts";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const digest = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 
 void test("every implemented source package builds named units without leaking development code", () => {
-  const directories = readdirSync(path.join(root, "npm/lib"), { withFileTypes: true })
+  const directories = readdirSync(path.join(root, "ui/lib"), { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name)
     .sort();
   assert.deepEqual(directories, [...sourceLibraryNames]);
   for (const name of sourceLibraryNames) {
-    const directory = path.join(root, "npm/lib", name);
+    const directory = path.join(root, "ui/lib", name);
     const manifest = JSON.parse(readFileSync(path.join(directory, "package.json"), "utf8"));
     const bundle = buildPackageRegistry(directory);
     assert.equal(bundle.manifest.items.length, Object.keys(manifest.exports).length);
@@ -78,7 +78,7 @@ function fixture(
 
 void test("real source packages include exact owned files, docs, examples and required peers", () => {
   for (const name of ["button", "events"]) {
-    const directory = path.join(root, "npm/lib", name);
+    const directory = path.join(root, "ui/lib", name);
     const bundle = buildPackageRegistry(directory);
     assert.equal(bundle.manifest.package.name, `@vizejs/lib-${name}`);
     assert.equal(bundle.manifest.items.length, 1);
@@ -99,7 +99,7 @@ void test("real source packages include exact owned files, docs, examples and re
 });
 
 void test("only the selected export's source closure is needed in a consumer", async () => {
-  const bundle = buildPackageRegistry(path.join(root, "npm/lib/events"));
+  const bundle = buildPackageRegistry(path.join(root, "ui/lib/events"));
   const item = bundle.manifest.items[0]!;
   const directory = mkdtempSync(path.join(tmpdir(), "vize-lib-consumer-"));
   try {

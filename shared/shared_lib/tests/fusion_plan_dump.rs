@@ -6,13 +6,13 @@
 
 #![expect(clippy::expect_used, reason = "tests assert by panicking")]
 
-use vize_l0::dump::plan::{Page as PlanPage, Pass as PlanPass};
-use vize_l0::dump::{Dump, Error as DumpError, Mode as DumpMode};
-use vize_l0::pass::{
+use vize_shared_lib::dump::plan::{Page as PlanPage, Pass as PlanPass};
+use vize_shared_lib::dump::{Dump, Error as DumpError, Mode as DumpMode};
+use vize_shared_lib::pass::{
     BudgetObserver, Fusability, PassDesc, PassEvent, PassKind, PassObserver, Pipeline, Preserved,
     run_pipeline,
 };
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 const fn fusable(name: &'static str) -> PassDesc {
     PassDesc::new(

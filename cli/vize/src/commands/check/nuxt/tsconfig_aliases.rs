@@ -6,7 +6,7 @@ use std::{
 };
 
 use serde_json::Value;
-use vize_l0::{FxHashSet, String};
+use vize_shared_lib::{FxHashSet, String};
 
 use crate::commands::check::tsconfig_inputs::{
     parse_jsonc_value, read_extends_entries, resolve_extended_tsconfig,
@@ -70,7 +70,7 @@ mod tests {
 
     #[test]
     fn collects_virtual_module_aliases_from_tsconfig_extends_chain() {
-        let root = std::env::temp_dir().join(vize_l0::cstr!(
+        let root = std::env::temp_dir().join(vize_shared_lib::cstr!(
             "vize-nuxt-tsconfig-aliases-{}",
             std::process::id()
         ));

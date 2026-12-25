@@ -1,10 +1,10 @@
 //! Local, production-entry profiling probe. Run against the PR benchmark corpus.
 //!
-//! `cargo run --profile ci-opt -p vize_patina --example profile_sfc -- <directory> 100`
+//! `cargo run --profile ci-opt -p vize_linter --example profile_sfc -- <directory> 100`
 //! enables wall timing; set `VIZE_LINT_PROFILE=1` for per-pass attribution.
 use std::{fs, hint::black_box, time::Instant};
-use vize_l0::profiler::global_profiler;
-use vize_patina::Linter;
+use vize_linter::Linter;
+use vize_shared_lib::profiler::global_profiler;
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let directory = std::env::args()

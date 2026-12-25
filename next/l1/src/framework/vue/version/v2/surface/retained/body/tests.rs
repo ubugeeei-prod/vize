@@ -2,7 +2,7 @@ use super::*;
 use crate::framework::vue::version::v2::surface::{
     ComponentParse, TextChildren, parse_component, parse_component_with_authored_block,
 };
-use vize_l0::{Allocator, SourceRoot, String};
+use vize_shared_lib::{Allocator, SourceRoot, String};
 
 type Record<'a> = (
     Option<*const Element<'a>>,
@@ -36,14 +36,14 @@ fn before<'o, 'a>(
                                     arg.source_type(),
                                     arg.source(),
                                     arg.hole(),
-                                    vize_l0::cstr!("{:?}", arg.expression()),
+                                    vize_shared_lib::cstr!("{:?}", arg.expression()),
                                 )
                             })
                             .collect::<alloc::vec::Vec<_>>(),
                     )
                 })
                 .collect();
-            vize_l0::cstr!(
+            vize_shared_lib::cstr!(
                 "{:?}|{}|{:?}|{:?}|{filters:?}",
                 view.binding().span(),
                 view.binding().raw_content(),
@@ -55,7 +55,7 @@ fn before<'o, 'a>(
             child.parent_element().map(core::ptr::from_ref),
             child.ordinal(),
             core::ptr::from_ref(child.surface()),
-            vize_l0::cstr!("{:?}", child.surface()),
+            vize_shared_lib::cstr!("{:?}", child.surface()),
             view,
         ));
         if let Some(children) = child.children() {
@@ -90,7 +90,7 @@ fn after<'o, 'a>(
                                         arg.source_type(),
                                         arg.source(),
                                         arg.hole(),
-                                        vize_l0::cstr!("{:?}", arg.expression()),
+                                        vize_shared_lib::cstr!("{:?}", arg.expression()),
                                     )
                                 })
                                 .collect::<alloc::vec::Vec<_>>(),
@@ -98,7 +98,7 @@ fn after<'o, 'a>(
                     })
                     .collect();
                 assert!(core::ptr::eq(view.child().component(), component));
-                vize_l0::cstr!(
+                vize_shared_lib::cstr!(
                     "{:?}|{}|{:?}|{:?}|{filters:?}",
                     view.binding().span(),
                     view.binding().raw_content(),
@@ -116,7 +116,7 @@ fn after<'o, 'a>(
             child.parent_element().map(core::ptr::from_ref),
             child.ordinal(),
             core::ptr::from_ref(child.surface()),
-            vize_l0::cstr!("{:?}", child.surface()),
+            vize_shared_lib::cstr!("{:?}", child.surface()),
             view,
         ));
         if let Some(children) = child.children() {
@@ -137,7 +137,7 @@ fn sealed_retained_children_keep_every_original_parent_ordinal_callback_and_refu
         "<a><span><a>{{x}}</a></span></a>",
         "{{x",
     ] {
-        let source = vize_l0::cstr!("前🦀<template>{body}</template>後");
+        let source = vize_shared_lib::cstr!("前🦀<template>{body}</template>後");
         let prefix = "前🦀<template>".len();
         let window = source.get(prefix..prefix + body.len()).unwrap();
         let block = SourceRoot::new(&source)

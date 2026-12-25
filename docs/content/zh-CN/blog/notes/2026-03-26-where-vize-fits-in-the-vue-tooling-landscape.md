@@ -60,7 +60,7 @@ Vize最好被理解为**独立的、完整的Vue工具链，在Rust中**。
 
 这种广度正是 Vize 与本次比较中大多数项目的不同之处。它不仅仅是编辑器集成，不仅仅是一个类型检查器，也不仅仅是一个捆绑插件。它试图成为一个连贯的 Vue 原生工具链，拥有一个架构中心。
 
-这也是为什么最近的字体检查方向很重要。Vize不仅仅是想“让事情更快”`vue-tsc`。目前的方向是将Vue支持的虚拟文件生成、诊断映射和面向编辑器的信息保留在`vize_canon`中，原生项目会话由[`corsa-bind`](https://github.com/ubugeeei/corsa-bind)驱动。
+这也是为什么最近的字体检查方向很重要。Vize不仅仅是想“让事情更快”`vue-tsc`。目前的方向是将Vue支持的虚拟文件生成、诊断映射和面向编辑器的信息保留在`vize_typechecker`中，原生项目会话由[`corsa-bind`](https://github.com/ubugeeei/corsa-bind)驱动。
 
 ## 维兹正接近`tsgo`
 
@@ -71,9 +71,9 @@ Vize最好被理解为**独立的、完整的Vue工具链，在Rust中**。
 Vize并不打算把`tsgo`变成整个产品故事，也不会把它当作一次性的CLI来对待，每个功能都会重复运行。该方向更接近将TypeScript处理视为更广泛Vue工具链中的可重用原生服务：
 
 - `vize check`实现一个支持Vue的虚拟TypeScript项目，打开Corsa项目会话，并批量请求诊断。
-- `vize_maestro`可以保留 Corsa 桥，用于悬停、补全、定义、引用和重命名，当本地类型检查启用时。
-- `vize_patina` 使用懒惰的原生 Corsa 会话来处理类型感知的 lint 规则，只探测所需的类型，而不是重建 JavaScript 托管栈中的所有类型。
-- `vize_canon` 保留 Vue 专用虚拟文件生成和源映射的所有权，而 `corsa-bind` 和 `tsgo` 则回答 TypeScript 方面的问题。
+- `vize_language_server`可以保留 Corsa 桥，用于悬停、补全、定义、引用和重命名，当本地类型检查启用时。
+- `vize_linter` 使用懒惰的原生 Corsa 会话来处理类型感知的 lint 规则，只探测所需的类型，而不是重建 JavaScript 托管栈中的所有类型。
+- `vize_typechecker` 保留 Vue 专用虚拟文件生成和源映射的所有权，而 `corsa-bind` 和 `tsgo` 则回答 TypeScript 方面的问题。
 
 所以Vize的《`tsgo`故事》不仅仅是“用更快的二进制替换`vue-tsc`”。它更接近于围绕常驻 TypeScript 处理器构建一个 Vue 原生控制层，然后在批处理检查、编辑器功能和类型识别线条间重复使用该层。
 
@@ -127,7 +127,7 @@ Vize正试图拥有Vue工具链中更大的一块：编译器、linter、格式�
 Golar 有意重用官方 Vue 工具来生成 Vue 代码。
 Vize正试图在Rust中构建更多Vue专属的技术栈。
 
-实际执行层的差异也开始显现出来。Golar 与嵌入式语言的`typescript-go`集成密切相关。Vize目前的原生类型检查路径正围绕`vize_canon`加`corsa-bind`构建，这使得问题不再是“如何用更快的TS引擎重用官方技术栈？”，而是“Vue工具链有多少能存在于一个原生架构中？”
+实际执行层的差异也开始显现出来。Golar 与嵌入式语言的`typescript-go`集成密切相关。Vize目前的原生类型检查路径正围绕`vize_typechecker`加`corsa-bind`构建，这使得问题不再是“如何用更快的TS引擎重用官方技术栈？”，而是“Vue工具链有多少能存在于一个原生架构中？”
 
 所以 Golar 更像是“让`tsgo`在嵌入式语言上运行良好”，而 Vize 更接近“构建一个端到端的原生 Vue 工具链”。
 

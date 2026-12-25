@@ -1,7 +1,7 @@
 use super::super::{ScriptCompileContext, TypeSourceSnapshot};
 use std::sync::Arc;
 use vize_carton::cstr;
-use vize_croquis::types::{ResolvedTypeWorld, TypeLookup};
+use vize_semantic::types::{ResolvedTypeWorld, TypeLookup};
 
 fn body(world: &ResolvedTypeWorld, name: &str) -> vize_carton::String {
     let TypeLookup::Found(id) = world.resolve(&world.root_module, name) else {
@@ -54,7 +54,7 @@ fn warm_dependencies_preserve_root_buffers_and_private_lexical_bindings() {
         .as_ref()
         .unwrap();
     assert!(api.module.exports.values().all(|export| match export {
-        vize_croquis::types::world::TypeExportBinding::Forward { target, .. } =>
+        vize_semantic::types::world::TypeExportBinding::Forward { target, .. } =>
             target.module.is_some(),
         _ => true,
     }));

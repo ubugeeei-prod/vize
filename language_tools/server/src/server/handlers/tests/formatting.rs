@@ -118,7 +118,7 @@ fn vue2_project_formatting_preserves_filter_names_for_document_range_and_on_type
         let project = tempfile::tempdir().unwrap();
         std::fs::write(
             project.path().join("vite.config.mjs"),
-            vize_l0::cstr!(
+            vize_shared_lib::cstr!(
                 "export default {{ vue: {} }};",
                 serde_json::json!({"version":version, "languageServer": {"formatting": true}})
             )

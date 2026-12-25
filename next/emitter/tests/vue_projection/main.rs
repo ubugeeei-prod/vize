@@ -1,15 +1,15 @@
 //! Genuine original SFC owners through the checker emission and range mapper.
 
-use vize_l0::{
+use vize_compiler_emitter::targets::ts::{
+    MappingError, SourceKind,
+    vue::{VueProjectionError, project_vue, project_vue_no_links},
+};
+use vize_ir_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
+use vize_ir_l1_to_l2::native_file::lower_sfc_native;
+use vize_shared_lib::{
     Allocator, Span,
     config::{VueDialect, VueVersion},
     cstr,
-};
-use vize_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
-use vize_l1_to_l2::native_file::lower_sfc_native;
-use vize_l4::targets::ts::{
-    MappingError, SourceKind,
-    vue::{VueProjectionError, project_vue, project_vue_no_links},
 };
 
 mod binding_reads;

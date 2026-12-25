@@ -17,12 +17,12 @@ import {
   type V1FiveCaseReceiptBundle,
   type V1FiveCaseReceiptOutcome,
   type V1FiveCasePacketIdentity,
-} from "../../tools/support/compat/v1/five-case-receipts.ts";
+} from "../../.x/support/compat/v1/five-case-receipts.ts";
 import {
   buildV1SupportMatrix,
   V1_CASES,
   V1_FIVE_CASE_PACKET_HASH_FIELDS,
-} from "../../tools/support/compat/v1/support-matrix.ts";
+} from "../../.x/support/compat/v1/support-matrix.ts";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const matrix = buildV1SupportMatrix(root);

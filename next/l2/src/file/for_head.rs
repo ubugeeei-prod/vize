@@ -7,7 +7,7 @@ use crate::resolution::{
     BindingId, ForAliasDeclaration, ForAliasRole, ForResolution, ForResolutionError,
 };
 use alloc::boxed::Box;
-use vize_l1::markup::AttributeForHeadFailure;
+use vize_ir_l1::markup::AttributeForHeadFailure;
 
 pub(crate) struct ForRecord<'a> {
     pub original: Option<core::ptr::NonNull<OriginalForOp<'a>>>,
@@ -22,7 +22,7 @@ pub(crate) struct PendingFor<'a> {
     pub input: Option<NativeForInput<'a>>,
     pub resolution: Option<ForResolution<'a>>,
     pub enclosing: ScopeId,
-    pub span: vize_l0::Span,
+    pub span: vize_shared_lib::Span,
 }
 
 pub(crate) struct TemplateDeclarationRow {
@@ -43,7 +43,7 @@ pub enum RejectedL2IrFor<'a> {
 /// A short original declaration view, minted only from a real attached row.
 /// Numeric IDs and an original AST alone do not mint this whole-owner borrow.
 /// ```compile_fail
-/// use vize_l2::{file::TemplateDeclaration, resolution::BindingId};
+/// use vize_ir_l2::{file::TemplateDeclaration, resolution::BindingId};
 /// fn overwrite(declaration: &mut TemplateDeclaration<'_, '_>) {
 ///     declaration.id = BindingId::new(0);
 /// }
@@ -78,7 +78,7 @@ impl<'f, 'a> TemplateDeclaration<'f, 'a> {
 
 /// The exact normally owned File remains borrowed beside the declaration row.
 /// ```compile_fail
-/// use vize_l2::file::L2Ir;
+/// use vize_ir_l2::file::L2Ir;
 /// fn discard(l2ir: L2Ir<'_>) {
 ///     let original = l2ir.template_declarations().next().unwrap();
 ///     drop(l2ir);

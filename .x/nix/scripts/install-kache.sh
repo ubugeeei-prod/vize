@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/scripts/tools/nix/scripts/install-kache.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/scripts/.x/nix/scripts/install-kache.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 runHook preInstall
 # kache and the engine it launches must come from the same release.
 install -Dm755 kache $out/bin/kache

@@ -1,5 +1,5 @@
 use crate::{LintPreset, Linter};
-use vize_l0::config::ConfigLintRuleOptions;
+use vize_shared_lib::config::ConfigLintRuleOptions;
 
 #[test]
 fn config_reaches_the_selected_rule() {

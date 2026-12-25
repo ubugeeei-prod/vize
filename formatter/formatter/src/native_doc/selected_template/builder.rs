@@ -1,8 +1,10 @@
 //! The shared original-child traversal and exact interpolation framing.
 
-use vize_l0::{Allocator, Vec};
-use vize_l1::markup::SurfaceChild;
-use vize_l1::markup::{ChildView, ChildrenView, InterpolationOperand, SelectedTemplateComponent};
+use vize_ir_l1::markup::SurfaceChild;
+use vize_ir_l1::markup::{
+    ChildView, ChildrenView, InterpolationOperand, SelectedTemplateComponent,
+};
+use vize_shared_lib::{Allocator, Vec};
 
 use super::super::template::{Cursor, close_element, open_element, verbatim};
 use super::input::Input;

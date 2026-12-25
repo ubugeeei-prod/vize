@@ -3,8 +3,8 @@ use super::{VaporError, VaporErrorKind, error, fragments};
 use crate::module::{ModuleParts, RenderFunctionName, ScriptPart, assemble};
 use crate::runtime::Runtime;
 use crate::write::{Emitted, LinkSink, Writer};
-use vize_l0::Span;
-use vize_l3::decision::vapor::TemplateVaporAnalysis;
+use vize_ir_l3::decision::vapor::TemplateVaporAnalysis;
+use vize_shared_lib::Span;
 
 /// Emit a complete default-exported scriptless Vue Vapor component.
 /// The original selected owner supplies script/style presence; even a completed

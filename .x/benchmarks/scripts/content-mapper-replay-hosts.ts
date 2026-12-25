@@ -3,7 +3,7 @@
  * each corpus through each mapper, alternating mappers per run, and report
  * what the host waited for and how many transforms it kept in flight.
  *
- *   node tools/benchmarks/scripts/content-mapper-replay-hosts.ts \
+ *   node .x/benchmarks/scripts/content-mapper-replay-hosts.ts \
  *     --work /tmp/replay --corpora misskey,n8n --hosts tsc,tsrs \
  *     --tsc <bin> --tsrs <bin> --mapper base=/tmp/vize-base --mapper head=/tmp/vize-head \
  *     --ready --runs 5 --out /tmp/replay-out

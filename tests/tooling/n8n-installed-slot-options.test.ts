@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { decodeFrames, LspWire } from "../differential/lsp-wire.ts";
 import { sha256, type InstalledCampaignPlan } from "./support/n8n-installed-authority.ts";
 import { installedLspRuntime } from "./support/n8n-installed-lsp.ts";
-import { runtimeOverrides } from "../../tools/support/release/public_acceptance/installed.ts";
+import { runtimeOverrides } from "../../.x/support/release/public_acceptance/installed.ts";
 
 test("existing whole-wire transport forwards explicit child env without changing its parent", async () => {
   const key = "VIZE_WIRE_ENV_PROBE";

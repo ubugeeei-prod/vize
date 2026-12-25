@@ -1,6 +1,6 @@
 //! A directive value the attribute printer moves onto its own line is
 //! formatted for that line on the first pass. Shapes reduced from habitica.
-use vize_glyph::{FormatOptions, format_sfc};
+use vize_formatter::{FormatOptions, format_sfc};
 
 fn assert_fixed_point(input: &str, expected: &str, options: &FormatOptions) {
     let first = format_sfc(input, options).expect("first pass");

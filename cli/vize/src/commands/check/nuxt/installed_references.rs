@@ -9,7 +9,7 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_l0::{FxHashSet, String, cstr};
+use vize_shared_lib::{FxHashSet, String, cstr};
 
 use super::super::tsconfig_inputs::installed_reference_declarations;
 

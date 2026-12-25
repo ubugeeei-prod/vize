@@ -1,4 +1,4 @@
-import type { OxlintHtmlOutcome } from "../../../npm/native/index.js";
+import type { OxlintHtmlOutcome } from "../../../ffi/node/index.js";
 import type { InstalledCampaignPlan } from "./n8n-installed-authority.ts";
 
 export interface HtmlCampaignPlan extends Omit<InstalledCampaignPlan, "schema"> {

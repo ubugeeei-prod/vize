@@ -1,7 +1,7 @@
 use super::support::{LOCALES, NeverLookup, complete, native, parity, selected};
 use std::{borrow::Cow, cell::Cell};
-use vize_l0::{Allocator, cstr, diag::MessageLookup};
-use vize_patina::{Linter, native::NativeSyntaxLint};
+use vize_linter::{Linter, native::NativeSyntaxLint};
+use vize_shared_lib::{Allocator, cstr, diag::MessageLookup};
 
 #[test]
 fn completed_proven_errors_and_full_help_outlive_the_original_owner_arena_and_catalog() {

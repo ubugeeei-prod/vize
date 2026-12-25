@@ -7,7 +7,7 @@
 
 use super::Intervals;
 use crate::query::PositionQueryError;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 fn check_queries<const N: usize>(bounds: [[u32; 2]; N], offset: u32, selected: u8) {
     let spans = bounds.map(|[start, end]| Span::new(start, end));

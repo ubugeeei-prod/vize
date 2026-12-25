@@ -1,4 +1,4 @@
-use vize_glyph::{FormatOptions, format_sfc};
+use vize_formatter::{FormatOptions, format_sfc};
 
 #[test]
 fn sfc_script_function_signature_return_type_is_idempotent() {

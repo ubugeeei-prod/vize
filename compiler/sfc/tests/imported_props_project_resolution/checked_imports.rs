@@ -5,7 +5,7 @@ use super::{compile_source, project};
 #[test]
 fn unresolved_parents_preserve_relative_imports_and_resolved_aliases() {
     use super::{compile, expected, write};
-    use vize_atelier_sfc::script::SfcTypeProject;
+    use vize_compiler_sfc::script::SfcTypeProject;
     let project = project();
     write(
         project.path(),
@@ -36,7 +36,7 @@ fn unresolved_parents_preserve_relative_imports_and_resolved_aliases() {
 #[test]
 fn a_generated_parent_invalidates_the_partial_project_capture() {
     use super::{compile, expected, write};
-    use vize_atelier_sfc::script::SfcTypeProject;
+    use vize_compiler_sfc::script::SfcTypeProject;
     let _edits = super::batch_window::revalidating_edits();
     let project = project();
     let config = project.path().join("tsconfig.json");
@@ -128,7 +128,7 @@ fn property_value_types_do_not_need_to_resolve_the_props_shape() {
 fn new_source_windows_detect_same_length_edits_with_unchanged_mtime() {
     use super::{RuntimeProp, RuntimeProps, write};
     use oxc_ast_visit::Visit;
-    use vize_atelier_sfc::{begin_type_resolution_batch, script::TypeSourceSnapshot};
+    use vize_compiler_sfc::{begin_type_resolution_batch, script::TypeSourceSnapshot};
     let project = project();
     let types = project.path().join("src/models/FooProps.ts");
     let original = "export interface FooProps { bar?: string }";

@@ -10,7 +10,7 @@ use std::path::{Component, Path, PathBuf};
 
 use oxc_span::SourceType;
 use vize_carton::{CompactString, FxHashMap, SmallVec};
-use vize_croquis::sfc::{SfcParseOptions, parse_sfc_without_css_vars};
+use vize_semantic::sfc::{SfcParseOptions, parse_sfc_without_css_vars};
 
 mod key;
 use key::{KeyBuffer, ModuleKey};
@@ -271,7 +271,7 @@ fn split_sfc(source: &str, path: &str) -> (SmallVec<[ScriptRange; 2]>, Option<(u
     let template = descriptor
         .template
         .as_ref()
-        .filter(|template| vize_l1::container::lang::is_html_template(template.lang.as_deref()))
+        .filter(|template| vize_ir_l1::container::lang::is_html_template(template.lang.as_deref()))
         .map(|template| (template.loc.start as u32, template.loc.end as u32));
     (scripts, template)
 }

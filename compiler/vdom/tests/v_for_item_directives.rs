@@ -8,10 +8,10 @@
 //! plain vnode with NEED_PATCH unless a custom directive on an element with
 //! children requires the block.
 
-use vize_atelier_dom::{
+use vize_compiler_vdom::{
     DomCompilerOptions, compile_template, compile_template_legacy_with_options,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 const CASES: &[(&str, &str)] = &[
     (

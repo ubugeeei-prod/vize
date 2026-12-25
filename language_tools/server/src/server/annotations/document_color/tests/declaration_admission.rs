@@ -5,7 +5,7 @@ fn expected(source: &str, prefix: &str, literal: &str, rgba: [f32; 4]) -> ColorI
     assert_eq!(prefix.get(relative..), Some(literal));
     let start = source.find(prefix).unwrap() + relative;
     let point = |at| {
-        let at = vize_l0::line_index::offset_to_position(source, at);
+        let at = vize_shared_lib::line_index::offset_to_position(source, at);
         Position::new(at.line, at.character)
     };
     let [red, green, blue, alpha] = rgba;

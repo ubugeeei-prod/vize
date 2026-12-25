@@ -2,13 +2,13 @@ use super::{
     Arc, NativeNamesConfigurationError, SOURCE, ServerState, assert_original, enable,
     linked_ticket, parser_aba, project, worker,
 };
-use vize_l0::config::{VueDialect, VueVersion};
+use vize_shared_lib::config::{VueDialect, VueVersion};
 
 fn config(source: &str) -> tempfile::TempDir {
     let dir = tempfile::tempdir().unwrap();
     std::fs::write(
         dir.path().join("vite.config.mjs"),
-        vize_l0::cstr!("export default {{ vue: {} }};", source).as_bytes(),
+        vize_shared_lib::cstr!("export default {{ vue: {} }};", source).as_bytes(),
     )
     .unwrap();
     dir

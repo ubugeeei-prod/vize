@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { vueConfigOptions } from "../../crates/vize_carton/src/config/loader/vite-runtime.mjs";
+import { vueConfigOptions } from "../../shared/carton/src/config/loader/vite-runtime.mjs";
 
 const rule = "vue/attribute-hyphenation";
 test("canonical literal tag options retain nonmatching strings and refuse regex policy evaluation", () => {

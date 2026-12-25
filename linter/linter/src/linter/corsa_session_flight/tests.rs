@@ -4,7 +4,7 @@ use std::sync::{Arc, Barrier, Mutex};
 
 use super::{Claim, PoolInner, claim, get_or_spawn};
 use crate::linter::corsa_session_pool::CorsaSessionKey;
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::{String, ToCompactString};
 
 #[test]
 fn concurrent_misses_spawn_once() {

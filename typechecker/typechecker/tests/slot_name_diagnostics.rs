@@ -1,7 +1,7 @@
 //! Native batch diagnostics must own the complete invalid static slot lookup.
 
 use davinci_test_support::script_block_project as project;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 #[test]
 fn native_checker_reports_only_the_unknown_declared_static_slot() {

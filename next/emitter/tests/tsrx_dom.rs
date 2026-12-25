@@ -5,10 +5,12 @@
 #[cfg(test)]
 mod cases {
     use std::path::Path;
-    use vize_l0::Allocator;
-    use vize_l1_to_l2::LegacyCaps;
-    use vize_l4::lang::tsrx::{CompileOptions, Target, compile};
-    use vize_l4::targets::dom::artifact::{DomEmitOptions, emit_dom_source_with_options};
+    use vize_compiler_emitter::lang::tsrx::{CompileOptions, Target, compile};
+    use vize_compiler_emitter::targets::dom::artifact::{
+        DomEmitOptions, emit_dom_source_with_options,
+    };
+    use vize_ir_l1_to_l2::LegacyCaps;
+    use vize_shared_lib::Allocator;
 
     const MODULES: [&str; 19] = [
         "and",

@@ -1,4 +1,5 @@
 import { restoreCiLibraryPaths, restoreCiLibraryValue } from "./support/ci-library-paths.ts";
+import { restoreRoleNames } from "./support/role-names.ts";
 import { automationShellPath } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -153,7 +154,7 @@ test("parallel Rust jobs preserve setup and apply the reviewed Clippy and TS-24 
   );
   assert.equal(
     migratedHydration?.run,
-    "npm install --global @pkl-community/pkl@0.27.2 && node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures element-plus",
+    "npm install --global @pkl-community/pkl@0.27.2 && node .x/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures element-plus",
   );
   assert.ok(migratedHydration);
   migratedHydration.run =
@@ -181,8 +182,11 @@ test("parallel Rust jobs preserve setup and apply the reviewed Clippy and TS-24 
   assert.ok(currentPortability);
   assert.equal(normalizePortabilityRun(currentPortability.run), portabilityRun);
   assert.ok(currentPortability.run !== undefined);
-  portability.run = restoreCiLibraryPaths(currentPortability.run);
-  assert.deepEqual(restoreCiLibraryValue(tasks), expectedTasks);
+  portability.run = restoreRoleNames(restoreCiLibraryPaths(currentPortability.run));
+  const recorded: Step[] = JSON.parse(
+    restoreRoleNames(JSON.stringify(restoreCiLibraryValue(tasks))),
+  );
+  assert.deepEqual(recorded, expectedTasks);
   const aggregate = jobs["clippy-and-test"];
   assert.deepEqual(aggregate.needs, producers);
   assert.equal(

@@ -5,7 +5,7 @@ import { existsSync, readFileSync, readdirSync, realpathSync, writeFileSync } fr
 import { dirname, join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
-import { resolveViteConfigExport } from "../../../crates/vize_carton/src/config/loader/vite-runtime.mjs";
+import { resolveViteConfigExport } from "../../../shared/carton/src/config/loader/vite-runtime.mjs";
 import { assertScopedVueHelperConfig } from "../../support/ci/vue-helper-config.ts";
 
 const root = process.env.VIZE_VUE_HELPER_CAPTURE;

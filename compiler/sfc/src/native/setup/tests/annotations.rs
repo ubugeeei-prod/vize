@@ -1,8 +1,8 @@
 use super::text;
 use crate::{NativeSfcCompileOptions, compile_native_sfc};
 use serde_json::Value;
-use vize_l0::{Allocator, Span, String, cstr};
-use vize_l2::lang::js::VueSetup;
+use vize_ir_l2::lang::js::VueSetup;
+use vize_shared_lib::{Allocator, Span, String, cstr};
 
 #[test]
 fn three_source_owned_annotation_modules_and_maps_are_captured() -> Result<(), String> {
@@ -116,7 +116,7 @@ fn three_source_owned_annotation_modules_and_maps_are_captured() -> Result<(), S
                 "{id}: actual root scope"
             );
             require!(
-                declaration.initializer == vize_l2::file::InitializerKind::PrimitiveLiteral,
+                declaration.initializer == vize_ir_l2::file::InitializerKind::PrimitiveLiteral,
                 "{id}: actual primitive initializer"
             );
             let immutable = fixture
@@ -124,7 +124,7 @@ fn three_source_owned_annotation_modules_and_maps_are_captured() -> Result<(), S
                 .and_then(Value::as_array)
                 .ok_or("immutable bindings")?;
             require!(
-                (declaration.kind == vize_l2::file::DeclarationKind::Const)
+                (declaration.kind == vize_ir_l2::file::DeclarationKind::Const)
                     == immutable.contains(name),
                 "{id}: original immutable class"
             );
@@ -165,7 +165,7 @@ fn three_source_owned_annotation_modules_and_maps_are_captured() -> Result<(), S
         rows.push(serde_json::json!({"id":id,"source":source,"code":output.code(),"nativeMap":map,"bindings":expected}));
     }
     if let Some(path) = std::env::var_os("VIZE_NATIVE_SFC_TS_ANNOTATION_SETUP_CAPTURE") {
-        let capture = serde_json::json!({"schema":"vize.native-sfc.ts_annotation-setup-capture","adapter":"vize_atelier_sfc::compile_native_sfc","fixtures":rows});
+        let capture = serde_json::json!({"schema":"vize.native-sfc.ts_annotation-setup-capture","adapter":"vize_compiler_sfc::compile_native_sfc","fixtures":rows});
         std::fs::write(
             path,
             serde_json::to_vec_pretty(&capture).map_err(|error| cstr!("{error}"))?,

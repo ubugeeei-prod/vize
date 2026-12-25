@@ -1,8 +1,10 @@
 //! Direct lexical calls that initialize top-level setup identifiers.
 use crate::Croquis;
 use vize_carton::CompactString;
-use vize_l0::analysis::{Analysis, AnalysisProducer, AnalysisTable, AnalysisView, Demand, ids};
-use vize_l0::pass::AnalysisId;
+use vize_shared_lib::analysis::{
+    Analysis, AnalysisProducer, AnalysisTable, AnalysisView, Demand, ids,
+};
+use vize_shared_lib::pass::AnalysisId;
 
 /// Authored call syntax; the callee is not an import-resolution or reactivity proof.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -95,7 +97,7 @@ mod tests {
         );
         assert_eq!(
             ordinary.get_binding_type("tab"),
-            Some(vize_relief::BindingType::SetupMaybeRef)
+            Some(vize_ast::BindingType::SetupMaybeRef)
         );
         assert!(ordinary.binding_initializers.is_none());
         let mut facts = CroquisFacts::new(&ordinary);

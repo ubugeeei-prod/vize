@@ -45,7 +45,7 @@ fn jsx_and_tsx_preserve_complete_quoted_and_unquoted_prop_name_coordinates() {
                 ("active", "active"),
                 ("名称", "名称"),
             ] {
-                let quoted = vize_l0::cstr!("\"{generated_name}\"");
+                let quoted = vize_shared_lib::cstr!("\"{generated_name}\"");
                 let key = expected_statement.find(quoted.as_str()).unwrap();
                 let authored = source.find(authored_name).unwrap();
                 expected.push(VizeSubSpan {

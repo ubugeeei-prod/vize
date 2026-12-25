@@ -1,5 +1,5 @@
 //! Build first, then measure without concurrent compilation:
-//! `cargo build --profile ci-opt -p vize_l3 --example verify_regions`
+//! `cargo build --profile ci-opt -p vize_ir_l3 --example verify_regions`
 //! `target/ci-opt/examples/verify_regions deep 4096 100`
 //! Measures verification and result destruction; graph construction is excluded.
 
@@ -8,9 +8,9 @@ use std::time::Instant;
 
 use davinci_harness::alloc::CountingAllocator;
 use davinci_harness::alloc::{mark_installed, measure};
-use vize_l0::{Allocator, Span};
-use vize_l3::op::{L3Ir, Op, OpId, OpKind, Phase, Region, RegionId};
-use vize_l3::verify::verify;
+use vize_ir_l3::op::{L3Ir, Op, OpId, OpKind, Phase, Region, RegionId};
+use vize_ir_l3::verify::verify;
+use vize_shared_lib::{Allocator, Span};
 
 #[global_allocator]
 static ALLOCATOR: CountingAllocator = CountingAllocator::mimalloc();

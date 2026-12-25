@@ -3,17 +3,17 @@ import { test } from "node:test";
 import type {
   MuseaBuild,
   MuseaObservation,
-} from "../../tools/support/compat/v1/musea-five-case/expected.ts";
+} from "../../.x/support/compat/v1/musea-five-case/expected.ts";
 import {
   museaNuxtProduct,
   museaProduct,
-} from "../../tools/support/compat/v1/musea-five-case/receipts.ts";
+} from "../../.x/support/compat/v1/musea-five-case/receipts.ts";
 import {
   projectBundles,
   type ProjectCapture,
-} from "../../tools/support/compat/v1/project-five-case-receipts.ts";
-import { V1_TOPOLOGIES } from "../../tools/support/compat/v1/support-matrix.ts";
-import { applyViteEdit } from "../../tools/support/compat/v1/vite-five-case/plan.ts";
+} from "../../.x/support/compat/v1/project-five-case-receipts.ts";
+import { V1_TOPOLOGIES } from "../../.x/support/compat/v1/support-matrix.ts";
+import { applyViteEdit } from "../../.x/support/compat/v1/vite-five-case/plan.ts";
 
 const context = {
   platform: "linux",

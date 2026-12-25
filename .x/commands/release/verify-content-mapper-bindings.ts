@@ -10,7 +10,7 @@
 // other mismatch fails the run. Only transport failures of a fetch are
 // retried, a bounded number of times; a verification failure never is.
 //
-// Usage: node tools/commands/release/verify-content-mapper-bindings.ts
+// Usage: node .x/commands/release/verify-content-mapper-bindings.ts
 //   [--repo owner/name] [--expiry-margin-days 14]
 // Writes a Markdown report to $GITHUB_STEP_SUMMARY when it is set.
 import assert from "node:assert/strict";

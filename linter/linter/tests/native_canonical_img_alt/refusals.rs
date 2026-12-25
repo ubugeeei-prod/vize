@@ -1,15 +1,16 @@
 use super::support::{jsx, options};
 use vize_carton::i18n::{Locale, translator};
-use vize_l0::{Allocator, SourceRoot, Span};
-use vize_l1_to_l2::native_file::{NativeSfcIssue, NativeSfcIssueKind, lower_sfc_native};
-use vize_l2::lang::js::{JsxL2IrProducer, JsxMarkupIssueKind};
-use vize_patina::native::canonical::{NativeCanonicalLint, NativeCanonicalLintRefusal};
+use vize_ir_l1_to_l2::native_file::{NativeSfcIssue, NativeSfcIssueKind, lower_sfc_native};
+use vize_ir_l2::lang::js::{JsxL2IrProducer, JsxMarkupIssueKind};
+use vize_linter::native::canonical::{NativeCanonicalLint, NativeCanonicalLintRefusal};
+use vize_shared_lib::{Allocator, SourceRoot, Span};
 
 #[test]
 fn later_indeterminate_attributes_keep_whole_producer_refusals() {
     for header in ["alt='' :[key]='value'", "alt='' v-bind='attrs'"] {
         let a = Allocator::default();
-        let source = vize_l0::cstr!("<template><div><img/><img {header}/></div></template>");
+        let source =
+            vize_shared_lib::cstr!("<template><div><img/><img {header}/></div></template>");
         let owner = lower_sfc_native(&a, &source, options());
         assert!(owner.admitted().is_none(), "{source}");
         assert!(!owner.issues().is_empty(), "{source}");
@@ -120,7 +121,7 @@ fn same_program_nonzero_blocks_keep_full_authored_bytes_and_utf16_positions() {
     for newline in ["\n", "\r\n"] {
         for typescript in [false, true] {
             let a = Allocator::default();
-            let source = vize_l0::cstr!(
+            let source = vize_shared_lib::cstr!(
                 "😀{newline}const prefix = '作者😀';{newline}const view = <img></img>;"
             );
             let offset = source.find("const prefix").unwrap();
@@ -203,7 +204,7 @@ fn jsx_dynamic_values_spreads_and_entities_refuse_before_query_construction() {
         ("<img alt='&amp;'/>", JsxMarkupIssueKind::ValueNormalization),
     ] {
         let a = Allocator::default();
-        let source = vize_l0::cstr!("const view = {body};");
+        let source = vize_shared_lib::cstr!("const view = {body};");
         let original =
             oxc_parser::Parser::new(&a, &source, oxc_span::SourceType::tsx().with_module(true))
                 .parse_observed();

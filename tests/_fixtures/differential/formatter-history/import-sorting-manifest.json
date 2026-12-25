@@ -25,8 +25,8 @@
         "sha256": "f3e7fbf3240f63389c3aa29b54a6545fd51c294afc7c5e088ba4de48e1af8a7a"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/import_sorting.rs",
-        "sourceSha256": "163602cab885d9c783a4ee0e5b2bc036404033645e84c931c393b20866258fd8",
+        "path": "formatter/formatter/tests/import_sorting.rs",
+        "sourceSha256": "9b5df991c8506135935fc3efd164b9edf4a6a58fc7fcc8c9a7ef502deb99a29f",
         "function": "setup_imports_match_the_authored_reference_and_stabilize"
       },
       "reference": "current-public-api-output",
@@ -59,8 +59,8 @@
         "sha256": "ae86278aa0a0b247d9e027b703699f02cf370ea37da9dd96368adf3ff334b106"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/import_sorting.rs",
-        "sourceSha256": "163602cab885d9c783a4ee0e5b2bc036404033645e84c931c393b20866258fd8",
+        "path": "formatter/formatter/tests/import_sorting.rs",
+        "sourceSha256": "9b5df991c8506135935fc3efd164b9edf4a6a58fc7fcc8c9a7ef502deb99a29f",
         "function": "setup_imports_match_the_authored_reference_and_stabilize"
       },
       "reference": "current-public-api-output",
@@ -93,8 +93,8 @@
         "sha256": "ae86278aa0a0b247d9e027b703699f02cf370ea37da9dd96368adf3ff334b106"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/import_sorting.rs",
-        "sourceSha256": "163602cab885d9c783a4ee0e5b2bc036404033645e84c931c393b20866258fd8",
+        "path": "formatter/formatter/tests/import_sorting.rs",
+        "sourceSha256": "9b5df991c8506135935fc3efd164b9edf4a6a58fc7fcc8c9a7ef502deb99a29f",
         "function": "setup_imports_match_the_authored_reference_and_stabilize"
       },
       "reference": "current-public-api-output",
@@ -127,8 +127,8 @@
         "sha256": "b1ced9d4e0c5d10d6517df48865aff2dd6ffcf56a140b58ad0c1f468f5ba5d61"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/import_sorting.rs",
-        "sourceSha256": "163602cab885d9c783a4ee0e5b2bc036404033645e84c931c393b20866258fd8",
+        "path": "formatter/formatter/tests/import_sorting.rs",
+        "sourceSha256": "9b5df991c8506135935fc3efd164b9edf4a6a58fc7fcc8c9a7ef502deb99a29f",
         "function": "ordinary_scripts_and_tsx_keep_their_block_syntax"
       },
       "reference": "current-public-api-output",
@@ -161,8 +161,8 @@
         "sha256": "02bdc4ad841811569b6b6f079c157cb8e764aace72690d1b751a370a0ca586da"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/import_sorting.rs",
-        "sourceSha256": "163602cab885d9c783a4ee0e5b2bc036404033645e84c931c393b20866258fd8",
+        "path": "formatter/formatter/tests/import_sorting.rs",
+        "sourceSha256": "9b5df991c8506135935fc3efd164b9edf4a6a58fc7fcc8c9a7ef502deb99a29f",
         "function": "ordinary_scripts_and_tsx_keep_their_block_syntax"
       },
       "reference": "current-public-api-output",
@@ -195,8 +195,8 @@
         "sha256": "38a64dedf8e2e6ae0e4f9063f872f74adc7baaf8c17d8907560a64d50fcfec60"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/import_sorting.rs",
-        "sourceSha256": "163602cab885d9c783a4ee0e5b2bc036404033645e84c931c393b20866258fd8",
+        "path": "formatter/formatter/tests/import_sorting.rs",
+        "sourceSha256": "9b5df991c8506135935fc3efd164b9edf4a6a58fc7fcc8c9a7ef502deb99a29f",
         "function": "configured_groups_custom_sources_and_boundaries_apply"
       },
       "reference": "current-public-api-output",
@@ -248,8 +248,8 @@
         "sha256": "a5545f012caa7221f9eb570ea92c62285d0981136c86aacfa16a71359812e428"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/import_sorting.rs",
-        "sourceSha256": "163602cab885d9c783a4ee0e5b2bc036404033645e84c931c393b20866258fd8",
+        "path": "formatter/formatter/tests/import_sorting.rs",
+        "sourceSha256": "9b5df991c8506135935fc3efd164b9edf4a6a58fc7fcc8c9a7ef502deb99a29f",
         "function": "side_effects_and_comment_partitions_retain_authored_order"
       },
       "reference": "current-public-api-output",
@@ -284,8 +284,8 @@
         "sha256": "66d0521b5642ac1861ce89c678ff4ee888a7733278ef4cd2f847b19e1142cf5e"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/import_sorting.rs",
-        "sourceSha256": "163602cab885d9c783a4ee0e5b2bc036404033645e84c931c393b20866258fd8",
+        "path": "formatter/formatter/tests/import_sorting.rs",
+        "sourceSha256": "9b5df991c8506135935fc3efd164b9edf4a6a58fc7fcc8c9a7ef502deb99a29f",
         "function": "internal_patterns_descending_order_and_newline_partitions_apply"
       },
       "reference": "current-public-api-output",
@@ -321,8 +321,8 @@
         "sha256": "d3e5fa8ed1d48ad673a26294b1a7faaf619691d572715dcf628262a7ca705d75"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/import_sorting.rs",
-        "sourceSha256": "163602cab885d9c783a4ee0e5b2bc036404033645e84c931c393b20866258fd8",
+        "path": "formatter/formatter/tests/import_sorting.rs",
+        "sourceSha256": "9b5df991c8506135935fc3efd164b9edf4a6a58fc7fcc8c9a7ef502deb99a29f",
         "function": "internal_patterns_descending_order_and_newline_partitions_apply"
       },
       "reference": "current-public-api-output",
@@ -358,8 +358,8 @@
         "sha256": "2e766188a839bce8cc8fdf0f4b8c6caa8d78c98eabf2c03f403dd2b853f09e4c"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/import_sorting.rs",
-        "sourceSha256": "163602cab885d9c783a4ee0e5b2bc036404033645e84c931c393b20866258fd8",
+        "path": "formatter/formatter/tests/import_sorting.rs",
+        "sourceSha256": "9b5df991c8506135935fc3efd164b9edf4a6a58fc7fcc8c9a7ef502deb99a29f",
         "function": "ordinary_scripts_and_tsx_keep_their_block_syntax"
       },
       "reference": "current-public-api-output",
@@ -392,8 +392,8 @@
         "sha256": "c53aa0efe6ad026f02dac9ed9c53aad428c8fcc4aa595860d1ae7cf71500eea7"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/import_sorting.rs",
-        "sourceSha256": "163602cab885d9c783a4ee0e5b2bc036404033645e84c931c393b20866258fd8",
+        "path": "formatter/formatter/tests/import_sorting.rs",
+        "sourceSha256": "9b5df991c8506135935fc3efd164b9edf4a6a58fc7fcc8c9a7ef502deb99a29f",
         "function": "ordinary_scripts_and_tsx_keep_their_block_syntax"
       },
       "reference": "current-public-api-output",
@@ -426,8 +426,8 @@
         "sha256": "91430109d4f4c73532712df90b46bc3340d5cf32fe241da4179b4eac7f909733"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/import_sorting.rs",
-        "sourceSha256": "163602cab885d9c783a4ee0e5b2bc036404033645e84c931c393b20866258fd8",
+        "path": "formatter/formatter/tests/import_sorting.rs",
+        "sourceSha256": "9b5df991c8506135935fc3efd164b9edf4a6a58fc7fcc8c9a7ef502deb99a29f",
         "function": "misplaced_boundaries_fail_with_the_complete_validation_error"
       },
       "reference": "current-public-api-output",
@@ -469,8 +469,8 @@
         "sha256": "efb5dc30103720639373e43ecc2c3e29e824f436a6901c61f667f45b71db15ac"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/import_sorting.rs",
-        "sourceSha256": "163602cab885d9c783a4ee0e5b2bc036404033645e84c931c393b20866258fd8",
+        "path": "formatter/formatter/tests/import_sorting.rs",
+        "sourceSha256": "9b5df991c8506135935fc3efd164b9edf4a6a58fc7fcc8c9a7ef502deb99a29f",
         "function": "contradictory_settings_fail_before_formatting"
       },
       "reference": "current-public-api-output",
@@ -507,8 +507,8 @@
         "sha256": "2391b5eaace7d4e5f2bfeed821aebd470dc0088298690a653f1e28e895167947"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/import_sorting.rs",
-        "sourceSha256": "163602cab885d9c783a4ee0e5b2bc036404033645e84c931c393b20866258fd8",
+        "path": "formatter/formatter/tests/import_sorting.rs",
+        "sourceSha256": "9b5df991c8506135935fc3efd164b9edf4a6a58fc7fcc8c9a7ef502deb99a29f",
         "function": "contradictory_settings_fail_before_formatting"
       },
       "reference": "current-public-api-output",

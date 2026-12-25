@@ -3,12 +3,12 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { gunzipSync } from "node:zlib";
-import { beforeLazyPublicReturn } from "../../../tools/support/compat/content-mapper/component-constructor-export-transition.ts";
-import { readBeforeComponentDisplayNamesBytes } from "../../../tools/support/compat/content-mapper/component-display-names-transition.ts";
+import { beforeLazyPublicReturn } from "../../../.x/support/compat/content-mapper/component-constructor-export-transition.ts";
+import { readBeforeComponentDisplayNamesBytes } from "../../../.x/support/compat/content-mapper/component-display-names-transition.ts";
 import {
   recordedSource,
   reviewedSource,
-} from "../../../tools/support/compat/content-mapper/reviewed-source.ts";
+} from "../../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 const root = new URL("../../../", import.meta.url);
 const read = (path: string) => readFileSync(recordedSource(path));

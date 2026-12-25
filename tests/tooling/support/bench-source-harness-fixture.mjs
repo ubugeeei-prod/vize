@@ -11,8 +11,8 @@ import {
   bindHarnessSource,
   sha256,
   MEMORY_ENVIRONMENT,
-} from "../../../tools/benchmarks/scripts/level-memory-lib.mjs";
-import { parseTomlLite } from "../../../tools/support/compat/davinci/toml-lite.ts";
+} from "../../../.x/benchmarks/scripts/level-memory-lib.mjs";
+import { parseTomlLite } from "../../../.x/support/compat/next/toml-lite.ts";
 import {
   write,
   listing,
@@ -50,7 +50,7 @@ export function sourceJudgeFixture(t) {
   ]) {
     const root = path.join(directory, name);
     fs.mkdirSync(root);
-    for (const prefix of ["tools/benchmarks/crates/davinci_harness", "tests/davinci_test_support"])
+    for (const prefix of [".x/benchmarks/crates/davinci_harness", "tests/davinci_test_support"])
       fs.cpSync(path.join(repo, prefix), path.join(root, prefix), { recursive: true });
     for (const suite of suites) {
       const dest = sourcePath(root, suite);
@@ -67,11 +67,11 @@ export function sourceJudgeFixture(t) {
       "Cargo.toml",
       "Cargo.lock",
       "rust-toolchain.toml",
-      "tools/benchmarks/scripts/instruction-counts-suites.mjs",
-      "docs/davinci/plan/budgets.toml",
-      "docs/davinci/plan/instruction-budgets.toml",
-      "docs/davinci/plan/formatter-instruction-registry.toml",
-      "docs/davinci/plan/formatter-instruction-budgets.toml",
+      ".x/benchmarks/scripts/instruction-counts-suites.mjs",
+      "docs/next/plan/budgets.toml",
+      "docs/next/plan/instruction-budgets.toml",
+      "docs/next/plan/formatter-instruction-registry.toml",
+      "docs/next/plan/formatter-instruction-budgets.toml",
     ]) {
       const dest = path.join(root, file);
       fs.mkdirSync(path.dirname(dest), { recursive: true });
@@ -88,8 +88,8 @@ export function sourceJudgeFixture(t) {
     }
     const build = path.join(out, name, "build"),
       provenance = path.join(out, name, "provenance");
-    const manifest = path.join(root, "tools/benchmarks/crates/davinci_harness/Cargo.toml");
-    const library = path.join(root, "tools/benchmarks/crates/davinci_harness/src/lib.rs");
+    const manifest = path.join(root, ".x/benchmarks/crates/davinci_harness/Cargo.toml");
+    const library = path.join(root, ".x/benchmarks/crates/davinci_harness/src/lib.rs");
     const packageID = `path+file://${path.dirname(manifest)}#${version}`;
     const metadata = {
       workspace_root: root,
@@ -239,7 +239,7 @@ export function sourceJudgeFixture(t) {
   refresh("head");
   const authority = loadMemoryAuthority(repo);
   const budgets = parseTomlLite(
-    fs.readFileSync(path.join(repo, "docs/davinci/plan/budgets.toml"), "utf8"),
+    fs.readFileSync(path.join(repo, "docs/next/plan/budgets.toml"), "utf8"),
   );
   const levelIds = [...authority.planes.level.registry];
   const suiteIndex = new Map(levelIds.map((id, index) => [id, index % 15]));
@@ -303,7 +303,7 @@ export function sourceJudgeFixture(t) {
   write(pair, carrier);
   const args = [
     "--budgets",
-    path.join(arms.head.root, "docs/davinci/plan/budgets.toml"),
+    path.join(arms.head.root, "docs/next/plan/budgets.toml"),
     "--baseline",
     path.join(out, "base/run-1/level-reports"),
     "--results",

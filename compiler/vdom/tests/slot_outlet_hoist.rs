@@ -1,5 +1,5 @@
-use vize_atelier_dom::compile_template;
-use vize_l0::Allocator;
+use vize_compiler_vdom::compile_template;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn slot_outlet_does_not_create_an_unused_generic_prop_hoist() {

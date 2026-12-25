@@ -11,7 +11,7 @@ const loaded = loadTypecheckerManifest(
   path.join(repo, "tests/_fixtures/differential/typechecker/manifest.json"),
 );
 const rust = fs.readFileSync(
-  path.join(repo, "crates/vize_canon/tests/support/fix_history_runner/authored_display.rs"),
+  path.join(repo, "typechecker/typechecker/tests/support/fix_history_runner/authored_display.rs"),
   "utf8",
 );
 const records = [

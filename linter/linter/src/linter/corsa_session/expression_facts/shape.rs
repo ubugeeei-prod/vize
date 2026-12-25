@@ -11,7 +11,7 @@ use corsa::api::{DocumentIdentifier, NodeHandle, TypeHandle, TypeResponse};
 use members::{declaration_kind, declared_in_default_library};
 use serde_json::{Map, Value, json};
 use std::{future::Future, pin::Pin};
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 
 // TypeScript 7 TypeFlags, from microsoft/typescript-go internal/checker/types.go.
 const VOID: u32 = 1 << 4;
@@ -88,7 +88,7 @@ pub(super) struct Shapes<'a> {
     cache: FxHashMap<TypeHandle, (u8, u8, Value)>,
     object_members: Option<FxHashMap<&'static str, Vec<NodeHandle>>>,
     /// unbound-method facts by receiver type and member name.
-    member_cache: FxHashMap<(TypeHandle, vize_l0::String), Value>,
+    member_cache: FxHashMap<(TypeHandle, vize_shared_lib::String), Value>,
     /// `checkIfMethod` inputs by property symbol.
     method_cache: FxHashMap<corsa::api::SymbolHandle, Value>,
     /// Receiver symbol facts by type.
@@ -195,7 +195,7 @@ impl<'a> Shapes<'a> {
         Value::Object(out)
     }
 
-    async fn text(&self, ty: &TypeResponse) -> vize_l0::String {
+    async fn text(&self, ty: &TypeResponse) -> vize_shared_lib::String {
         self.session
             .type_texts(ty)
             .await
@@ -323,7 +323,7 @@ impl<'a> Shapes<'a> {
         &'s self,
         ty: TypeHandle,
         depth: u8,
-        out: &'s mut Vec<vize_l0::String>,
+        out: &'s mut Vec<vize_shared_lib::String>,
     ) -> Boxed<'s, ()> {
         Box::pin(async move {
             if depth >= BASE_DEPTH {

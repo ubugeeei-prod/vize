@@ -2,13 +2,13 @@
 //! (`davinci_test_support::l3_reference`). Rust producers write the committed
 //! graph, value and trace pages; the reference reads only those pages.
 
-use vize_l0::Allocator;
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l2_to_l3::lower;
-use vize_l3::dump::Page as L3Page;
-use vize_l3::trace::{TraceBackend, backend_trace_text, reference_trace_text};
-use vize_l3::values_dump::Page as ValuesPage;
-use vize_l3::verify::verify;
+use vize_ir_l2_to_l3::lower;
+use vize_ir_l3::dump::Page as L3Page;
+use vize_ir_l3::trace::{TraceBackend, backend_trace_text, reference_trace_text};
+use vize_ir_l3::values_dump::Page as ValuesPage;
+use vize_ir_l3::verify::verify;
+use vize_shared_lib::Allocator;
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
 
 mod l3_reference_fixture {
     mod loops;
@@ -41,9 +41,9 @@ fn rust_lowered_values_match_stateful_reference_input() {
         ),
     ] {
         let allocator = Allocator::default();
-        let (tree, errors) = vize_l1::markup::parse(&allocator, source.trim_end());
+        let (tree, errors) = vize_ir_l1::markup::parse(&allocator, source.trim_end());
         assert!(errors.is_empty(), "{errors:?}");
-        let s2 = vize_l1_to_l2::lower(&allocator, &tree, &errors);
+        let s2 = vize_ir_l1_to_l2::lower(&allocator, &tree, &errors);
         let lowered = lower(&allocator, &s2.artifact.root);
         assert_eq!(verify(&lowered.l3ir), []);
         let actual = ValuesPage::of(&lowered.l3ir).print_to_string(DumpMode::Full);
@@ -104,9 +104,9 @@ fn assert_rust_lowered_fixture(
     expected_vapor: &str,
 ) {
     let allocator = Allocator::default();
-    let (tree, errors) = vize_l1::markup::parse(&allocator, source.trim_end());
+    let (tree, errors) = vize_ir_l1::markup::parse(&allocator, source.trim_end());
     assert!(errors.is_empty(), "{errors:?}");
-    let s2 = vize_l1_to_l2::lower(&allocator, &tree, &errors);
+    let s2 = vize_ir_l1_to_l2::lower(&allocator, &tree, &errors);
     let lowered = lower(&allocator, &s2.artifact.root);
     assert_eq!(verify(&lowered.l3ir), []);
 

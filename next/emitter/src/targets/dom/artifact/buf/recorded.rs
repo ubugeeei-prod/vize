@@ -2,7 +2,7 @@
 
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use super::links::DomLinks;
 use crate::targets::dom::artifact::links::{ForSource, collect_loops, compose_loop_aliases};
@@ -50,7 +50,7 @@ impl DomRecorded {
     pub(in crate::targets::dom::artifact) fn collect_loops(
         &mut self,
         source: &str,
-        root: &vize_l2::op::Region<'_>,
+        root: &vize_ir_l2::op::Region<'_>,
     ) {
         collect_loops(source, root, &mut self.loops);
     }
@@ -78,7 +78,7 @@ impl LinkSink for DomRecorded {
     }
 
     #[inline]
-    fn into_document(self, text: vize_l0::String) -> crate::write::EmitDocument {
+    fn into_document(self, text: vize_shared_lib::String) -> crate::write::EmitDocument {
         self.links.into_document(text)
     }
 }

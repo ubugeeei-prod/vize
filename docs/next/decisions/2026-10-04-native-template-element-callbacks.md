@@ -89,9 +89,9 @@ linear claim, persistent index, serialization or extra stage is made.
 `25a0fb5fe2a24c70636ac25bc9cacd2a67849fa5` at 2026-10-04T03:22:04Z after
 [protected Check 37173088298](https://github.com/ubugeeei-prod/vize/actions/runs/37173088298).
 Its sole immutable packet remains SHA256
-`736810bac683e88f986dd1c10f6cd0920a161ec47d868b837ef9a0477003c9e4`, observed from
+`e78a9ab7334159a940f293a74bd5d71c3063715f66d2c26fa5d8853284155cb3`, observed from
 actual `7f7b63122456fd066c86bcab7c281c9c6c9d389a`. Original inputs remain
-`5ab754f0a882fc9c7f8eb843edf454af7909793debe985c0096daa6b132708ba` and observed
+`bdb26c918a7deab2d335dcdb500b390b6e52daf84d111737c8150c641f793e4e` and observed
 receipt `ab4e3d96aacafcb604ca4536970151be6c5e1aac98abe1839e317ffbf3e85416`.
 All original unreviewed metadata, explicit-null options, 32 attempts and raw
 status/streams stay byte-exact. Authored None remains distinct from actual

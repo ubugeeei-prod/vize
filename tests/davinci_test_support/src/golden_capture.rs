@@ -1,4 +1,4 @@
-//! Hand a producer's actual bytes to `tools/commands/fixtures/canon-goldens.ts`.
+//! Hand a producer's actual bytes to `.x/commands/fixtures/canon-goldens.ts`.
 
 use std::path::PathBuf;
 

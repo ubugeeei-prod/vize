@@ -290,6 +290,6 @@ pub(super) fn empty(records: &[Record<'_>], index: usize) -> bool {
 fn record<'r, 'a>(records: &'r [Record<'a>], index: usize) -> Result<&'r Record<'a>, Issue> {
     records.get(index).ok_or(Issue {
         kind: Kind::InvalidRecord,
-        span: vize_l0::Span::new(0, 0),
+        span: vize_shared_lib::Span::new(0, 0),
     })
 }

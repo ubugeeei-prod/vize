@@ -1,13 +1,13 @@
 //! The lossless L1 tree and both L2 analysis results from one selected source.
 use super::{TemplateAnalysis, analyze};
 use crate::{Lowered, lower_source_block};
-use vize_l0::{
-    Allocator, SourceBlock, Span,
-    pass::{PassFailure, PassObserver},
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::vue::CheckedTemplateBlock,
     markup::{SurfaceError, SurfaceTree, parse_with_options},
+};
+use vize_shared_lib::{
+    Allocator, SourceBlock, Span,
+    pass::{PassFailure, PassObserver},
 };
 
 /// One original template for source-aware compiler and tooling requests.

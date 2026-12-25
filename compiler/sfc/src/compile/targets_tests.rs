@@ -205,7 +205,7 @@ fn collect_vue_fixtures(dir: &Path, files: &mut Vec<(std::string::String, std::s
             continue;
         };
         let source = std::fs::read_to_string(&path).expect("fixture source");
-        let file = path.with_file_name(vize_l0::cstr!("{stem}.vue").as_str());
+        let file = path.with_file_name(vize_shared_lib::cstr!("{stem}.vue").as_str());
         files.push((file.to_string_lossy().into_owned(), source));
     }
 }

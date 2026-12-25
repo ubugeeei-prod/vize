@@ -5,7 +5,7 @@
 
 mod unicode;
 
-use vize_l0::analysis::{AnalysisManager, AnalysisProducer, Demand};
+use vize_shared_lib::analysis::{AnalysisManager, AnalysisProducer, Demand};
 
 use super::batch::{PluginSpec, build_batch, diagnostics};
 use super::document::PluginDocument;

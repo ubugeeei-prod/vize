@@ -7,8 +7,8 @@
 //! binary search per children level, and every attribute extent is recovered
 //! from the tokens the parser kept — the lowering's own extent rule.
 
-use vize_l0::Span;
-use vize_l1::markup::{Attribute, Element, SurfaceChild, SurfaceTree, Token};
+use vize_ir_l1::markup::{Attribute, Element, SurfaceChild, SurfaceTree, Token};
+use vize_shared_lib::Span;
 
 /// Byte offset of a slice of `source`.
 #[inline]
@@ -137,7 +137,7 @@ pub(in crate::markup) fn attr_value<'a>(attr: &Attribute<'a>) -> Option<&'a str>
 }
 
 /// A directive spelling read off an authored attribute name without
-/// allocating — the shapes `vize_l1_to_l2`'s classifier splits (`v-name`,
+/// allocating — the shapes `vize_ir_l1_to_l2`'s classifier splits (`v-name`,
 /// `:`/`.` bind, `@` on, `#` slot, `[dynamic]` arguments, dot modifiers).
 #[derive(Clone, Copy)]
 pub(in crate::markup) struct SurfaceDirective<'a> {

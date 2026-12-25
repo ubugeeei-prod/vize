@@ -6,10 +6,11 @@ import {
   beforeGenericEventSpecialization,
   genericEventRecordPath,
 } from "../../../tests/tooling/support/generic-event-specialization-source.ts";
+import { recordedSource } from "../../support/compat/content-mapper/reviewed-source.ts";
 import { applyCurrentEmitPreamble } from "./canon-slot-provider-preamble.ts";
 
 type Read = (path: string) => string;
-const source = (path: string) => fs.readFileSync(path, "utf8");
+const source = (path: string) => fs.readFileSync(recordedSource(path), "utf8");
 
 /** Preserve the b39 producer law through its exact, authenticated successor inverse. */
 export function readPreviousEmitSource(path: string, read: Read = source): string {

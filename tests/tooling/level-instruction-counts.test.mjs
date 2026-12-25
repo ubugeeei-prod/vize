@@ -23,7 +23,7 @@ import {
   LIBC_DISPATCH,
   GUEST_ENVIRONMENT,
   BUILD_SOURCE_DATE_EPOCH,
-} from "../../tools/benchmarks/scripts/instruction-counts-lib.mjs";
+} from "../../.x/benchmarks/scripts/instruction-counts-lib.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const registry = new Set(["parse_small", "transform_small"]);
@@ -194,7 +194,7 @@ void test("measured TOML round-trips strictly and CLI refuses a missing baseline
     const child = spawnSync(
       process.execPath,
       [
-        "tools/benchmarks/scripts/instruction-counts.mjs",
+        ".x/benchmarks/scripts/instruction-counts.mjs",
         "--check",
         "--measurement",
         report,
@@ -264,7 +264,7 @@ void test("the independent JSON schema preserves the gate's strict field contrac
     fs.readFileSync(
       path.join(
         root,
-        "tools/benchmarks/crates/davinci_harness/schema/instruction-measurement.schema.json",
+        ".x/benchmarks/crates/davinci_harness/schema/instruction-measurement.schema.json",
       ),
       "utf8",
     ),

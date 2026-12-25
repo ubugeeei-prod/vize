@@ -6,7 +6,7 @@ mod tracker;
 
 pub use expose::{ExposeBinding, ExposeDefinition};
 pub use slots::SlotsDefinition;
-pub use vize_l2::framework::vue::PropDefinition;
+pub use vize_ir_l2::framework::vue::PropDefinition;
 
 use vize_carton::{CompactString, FxHashMap};
 pub const DEFINE_PROPS: &str = "defineProps";

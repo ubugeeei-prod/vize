@@ -3,7 +3,7 @@ use super::super::block_ranges;
 use super::{DocumentSymbol, LineIndex, SfcScriptBlock, Statement, SymbolKind, collect};
 use crate::source_project::ScriptQueryProducts;
 use tower_lsp::lsp_types::Range;
-use vize_l1::embed::authored_program::AuthoredProgram;
+use vize_ir_l1::embed::authored_program::AuthoredProgram;
 
 mod lines;
 mod ranges;
@@ -128,7 +128,7 @@ impl ScriptQueryProducts {
     #[cfg(feature = "micro-profiling")]
     pub(crate) fn separate_symbols(
         source: &str,
-        descriptor: &vize_croquis::sfc::SfcDescriptor<'_>,
+        descriptor: &vize_semantic::sfc::SfcDescriptor<'_>,
     ) -> Vec<DocumentSymbol> {
         let index = LineIndex::new(source);
         let mut result = Vec::new();

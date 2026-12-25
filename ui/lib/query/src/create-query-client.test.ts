@@ -2,7 +2,7 @@ import { effectScope, nextTick, ref, watch } from "vue";
 import { expect, it, vi } from "vitest";
 import { render } from "vitest-browser-vue";
 
-import { runMuseaPlay, runMuseaPreviewPlay } from "../../../../tools/support/lib/musea-browser.ts";
+import { runMuseaPlay, runMuseaPreviewPlay } from "../../../../.x/support/lib/musea-browser.ts";
 import { defineQuery, queryKey, type QueryKey } from "./define-query.ts";
 import { createQueryClient } from "./create-query-client.ts";
 import { useQuery } from "./use-query.ts";

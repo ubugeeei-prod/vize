@@ -1,9 +1,9 @@
 use super::support::{block, construct, script};
-use vize_l0::Allocator;
-use vize_l1::embed::Lang;
-use vize_l1_to_l2::native::NativeComponent;
-use vize_l1_to_l2::vue_file::{VueL2IrIssueKind, VueL2IrProducer};
-use vize_l2::lang::js::ProgramInput;
+use vize_ir_l1::embed::Lang;
+use vize_ir_l1_to_l2::native::NativeComponent;
+use vize_ir_l1_to_l2::vue_file::{VueL2IrIssueKind, VueL2IrProducer};
+use vize_ir_l2::lang::js::ProgramInput;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn equal_numeric_bindings_in_another_file_cannot_gain_vue_exposure() {
@@ -94,7 +94,7 @@ fn duplicate_roles_late_scripts_and_duplicate_template_calls_are_retained_refusa
 fn native_equal_copy_source_refuses_before_mint_and_retains_whole_component() {
     let arena = Allocator::default();
     let source = "<div>kept</div>";
-    let copied = vize_l0::String::from(source);
+    let copied = vize_shared_lib::String::from(source);
     let component = NativeComponent::parse_in(&arena, block(source, source).unwrap()).unwrap();
     let mut producer = VueL2IrProducer::new(&arena, copied.as_str()).unwrap();
     let rejected = {

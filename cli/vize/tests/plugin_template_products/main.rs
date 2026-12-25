@@ -6,13 +6,13 @@
 use davinci_harness::alloc::CountingAllocator;
 use std::alloc::System;
 use vize::plugin_template::{PluginTemplateBatch, PluginTemplateProducts, analyze};
-use vize_croquis_cf::TemplateComplexity;
-use vize_l0::analysis::AnalysisManager;
-use vize_patina::plugin_batch::{
+use vize_linter::plugin_batch::{
     batch::{PluginSpec, build_batch, diagnostics},
     document::PluginDocument,
     facts::REGISTRY,
 };
+use vize_semantic_project::TemplateComplexity;
+use vize_shared_lib::analysis::AnalysisManager;
 #[global_allocator]
 static ALLOCATOR: CountingAllocator<System> = CountingAllocator::system();
 
@@ -20,7 +20,7 @@ fn original_plugin(
     source: &str,
     name: &str,
     spec: &PluginSpec<'_>,
-) -> Result<PluginTemplateBatch, vize_patina::plugin_batch::error::HostError> {
+) -> Result<PluginTemplateBatch, vize_linter::plugin_batch::error::HostError> {
     PluginDocument::build(source, name).and_then(|document| {
         let batch = build_batch(&document, spec, &mut AnalysisManager::new(&REGISTRY))?;
         Ok(PluginTemplateBatch { batch, document })

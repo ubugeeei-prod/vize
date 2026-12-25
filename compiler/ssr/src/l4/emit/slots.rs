@@ -1,9 +1,9 @@
 //! Component slot functions render the push form and VNode fallback.
 
 use vize_atelier_core::RuntimeHelper;
-use vize_l0::{FxHashSet, String, ToCompactString};
-use vize_l2::op::{self as l2, DynamicName};
-use vize_l4::targets::dom::artifact::TransformExpressions;
+use vize_compiler_emitter::targets::dom::artifact::TransformExpressions;
+use vize_ir_l2::op::{self as l2, DynamicName};
+use vize_shared_lib::{FxHashSet, String, ToCompactString};
 
 use super::{Emitter, PLAIN, Result};
 use crate::codegen::element::props::{is_valid_js_identifier, quoted_js_string};
@@ -63,7 +63,7 @@ fn slot_content<'r, 'a>(bindings: &'r [l2::BindingOp<'a>]) -> Option<&'r l2::Slo
 }
 
 /// Recover the quoted value when whitespace pads `source`.
-fn quote_padded<'f>(file: &'f str, source: &'f str, span: vize_l0::Span) -> &'f str {
+fn quote_padded<'f>(file: &'f str, source: &'f str, span: vize_shared_lib::Span) -> &'f str {
     let (start, end) = (span.start as usize, span.end as usize);
     if file.get(start..end) != Some(source) {
         return source;
@@ -120,7 +120,7 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
             .find_map(|binding| match binding {
                 l2::BindingOp::SlotsObject(object) => Some(self.expr(
                     &object.value,
-                    vize_l4::targets::dom::artifact::TransformContent::Decoded,
+                    vize_compiler_emitter::targets::dom::artifact::TransformContent::Decoded,
                 )),
                 _ => None,
             })

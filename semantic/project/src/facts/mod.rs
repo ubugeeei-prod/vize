@@ -8,8 +8,8 @@ mod render_tree;
 #[cfg(test)]
 mod render_tree_tests;
 
-use vize_croquis::facts::{Analysis, AnalysisConsumer, Bindings, Demand};
-use vize_l0::analysis::{AnalysisManager, AnalysisRegistry};
+use vize_semantic::facts::{Analysis, AnalysisConsumer, Bindings, Demand};
+use vize_shared_lib::analysis::{AnalysisManager, AnalysisRegistry};
 
 pub use render_tree::{
     RenderEdgeKey, RenderSite, RenderTree, component_usage_targets, imported_render_target,
@@ -47,7 +47,7 @@ impl AnalysisConsumer for RenderTreeReader {
 
 /// Every project-level fact group.
 pub const PROJECT_FACTS: AnalysisRegistry<ModuleRegistry> =
-    AnalysisRegistry::new(&[vize_l0::analysis::ProducerEntry::of::<RenderTree>()]);
+    AnalysisRegistry::new(&[vize_shared_lib::analysis::ProducerEntry::of::<RenderTree>()]);
 
 /// Facts computed over one module registry.
 pub struct ProjectFacts<'a> {
@@ -66,7 +66,7 @@ impl<'a> ProjectFacts<'a> {
     /// Compute `C`'s demand and return `C`'s view. A demand on an
     /// unregistered group computes nothing for it; `AnalysisView::get` then
     /// reports that group as not computed.
-    pub fn prepare<C: AnalysisConsumer>(&mut self) -> vize_l0::analysis::AnalysisView<'_> {
+    pub fn prepare<C: AnalysisConsumer>(&mut self) -> vize_shared_lib::analysis::AnalysisView<'_> {
         // `prepare` returns exactly `view::<C>()` on success.
         let _ = self.manager.prepare::<C>(self.registry);
         self.manager.view::<C>()

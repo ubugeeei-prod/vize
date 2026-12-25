@@ -1,15 +1,15 @@
 //! Explicit scriptless component output with whole original selected custody.
 
-use vize_l0::{Allocator, String};
-use vize_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
-use vize_l1_to_l2::native_file::{NativeSelectedSfcObservation, lower_selected_sfc_native};
-use vize_l3::decision::{DecisionBuildError, template::build_template_dom_decisions};
-use vize_l4::{
+use vize_compiler_emitter::{
     module::{AssemblyError, ModuleParts, RenderFunctionName, assemble, setup::COMPONENT_BINDING},
     runtime::Runtime,
     targets::dom::{DomError, emit_template},
     write::{EmitDocument, LinkSink, NoLinks, Recorded},
 };
+use vize_ir_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
+use vize_ir_l1_to_l2::native_file::{NativeSelectedSfcObservation, lower_selected_sfc_native};
+use vize_ir_l3::decision::{DecisionBuildError, template::build_template_dom_decisions};
+use vize_shared_lib::{Allocator, String};
 
 #[derive(Debug, Clone, Copy)]
 pub struct NativeSelectedSfcDomOptions<'o> {
@@ -22,8 +22,8 @@ impl Default for NativeSelectedSfcDomOptions<'static> {
     fn default() -> Self {
         Self {
             descriptor: DescriptorOptions {
-                version: vize_l0::config::VueVersion::V3,
-                dialect: vize_l0::config::VueDialect::Vue,
+                version: vize_shared_lib::config::VueVersion::V3,
+                dialect: vize_shared_lib::config::VueDialect::Vue,
                 template: SurfaceParseOptions::default(),
             },
             filename: "anonymous.vue",
@@ -72,11 +72,11 @@ impl NativeSelectedSfcDomOutput {
 /// Caller-paired Descriptor/File/output fields cannot construct this result.
 ///
 /// ```compile_fail
-/// use vize_atelier_sfc::NativeSelectedSfcDomCompilation;
-/// use vize_l1_to_l2::native_file::NativeSelectedSfcObservation;
+/// use vize_compiler_sfc::NativeSelectedSfcDomCompilation;
+/// use vize_ir_l1_to_l2::native_file::NativeSelectedSfcObservation;
 /// fn forge(observation: NativeSelectedSfcObservation<'_>) {
 ///     let _ = NativeSelectedSfcDomCompilation { observation, result: Err(
-///         vize_atelier_sfc::NativeSelectedSfcDomError::Observation) };
+///         vize_compiler_sfc::NativeSelectedSfcDomError::Observation) };
 /// }
 /// ```
 #[derive(Debug)]

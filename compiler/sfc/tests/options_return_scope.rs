@@ -1,7 +1,7 @@
 //! Observe the complete public compiler result, including the template's actual
 //! binding receiver, rather than reaching into the private binding helper.
 
-use vize_atelier_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+use vize_compiler_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
 
 #[test]
 fn local_return_declarations_supply_the_compiler_binding() {
@@ -71,7 +71,7 @@ fn local_prototype_forms_keep_the_complete_public_compiler_packet() {
         cases: Vec<Case>,
     }
     let pack: Pack = serde_json::from_str(include_str!(
-        "../../../davinci/vize_l2/tests/fixtures/vue_options_prototype_returns.json"
+        "../../../next/l2/tests/fixtures/vue_options_prototype_returns.json"
     ))
     .unwrap();
     assert_eq!(pack.cases.len(), 7);

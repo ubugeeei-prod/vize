@@ -23,7 +23,7 @@ runs {
           VIZE_BUN_HOST_VERSION = version
           VIZE_BUN_HOST_EXECUTABLE = "${{ steps.bun-\(version.replaceAll(".", "-")).outputs.bun-path }}"
         }
-        run = "node tools/ci/commands/test-bun-host.ts"
+        run = "node .x/ci/commands/test-bun-host.ts"
       }
       new Dynamic {
         name = "Retain exact Bun \(version) host, addon and complete compatibility results"

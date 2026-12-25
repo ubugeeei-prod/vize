@@ -1,4 +1,4 @@
-amends "../../../../PackageTasks.pkl"
+amends "../../../PackageTasks.pkl"
 
 tasks {
   ["check"] {

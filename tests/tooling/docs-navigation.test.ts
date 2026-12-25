@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { Script } from "node:vm";
 
 import { buildDocsBackgroundScript, SCRIPT_BASENAMES } from "../../docs/theme/background.ts";
-import { renderReferenceDocs } from "../../npm/ui/scripts/generate-reference-docs.ts";
+import { renderReferenceDocs } from "../../ui/ui/scripts/generate-reference-docs.ts";
 import { repoRoot } from "./_helpers/tool-commands.ts";
 
 type LocaleStrings = {

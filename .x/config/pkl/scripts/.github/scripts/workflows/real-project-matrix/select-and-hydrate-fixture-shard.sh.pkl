@@ -5,7 +5,7 @@ interpreter = "bash"
 commands {
   #"""
   mapfile -t fixture_paths < <(
-    node tools/support/compat/fixtures/tool-matrix-report.ts \
+    node .x/support/compat/fixtures/tool-matrix-report.ts \
       --list-fixture-paths \
       --shard-index "$FIXTURE_SHARD_INDEX" \
       --shard-count "$FIXTURE_SHARD_COUNT"
@@ -17,6 +17,6 @@ commands {
   mkdir -p "$FIXTURE_REPORT_DIR"
   printf '%s\n' "${fixture_paths[@]}" > "$FIXTURE_REPORT_DIR/selected-fixtures.txt"
   fixtures_csv="$(IFS=,; printf '%s' "${fixture_paths[*]}")"
-  node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 4 --fixtures "$fixtures_csv"
+  node .x/support/compat/fixtures/fixture-fetch.ts fetch --jobs 4 --fixtures "$fixtures_csv"
   """#
 }

@@ -1,13 +1,13 @@
 use super::{NativeScriptObservation, NativeSfcIssue, NativeSfcIssueKind};
 use crate::vue_file::VueL2IrProducer;
 use alloc::vec::Vec;
-use vize_l0::Allocator;
-use vize_l1::container::vue::{ScriptRole, ScriptView};
-use vize_l1::embed::{
+use vize_ir_l1::container::vue::{ScriptRole, ScriptView};
+use vize_ir_l1::embed::{
     EmbedSource,
     syntax::{ProgramOptions, parse_program_once},
 };
-use vize_l2::lang::js::ProgramInput;
+use vize_ir_l2::lang::js::ProgramInput;
+use vize_shared_lib::Allocator;
 
 pub(super) fn observe<'a>(
     allocator: &'a Allocator,

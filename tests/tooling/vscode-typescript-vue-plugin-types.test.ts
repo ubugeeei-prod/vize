@@ -13,12 +13,12 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const require = createRequire(import.meta.url);
 const ts = require(
   require.resolve("typescript", {
-    paths: [path.join(root, "editors/vscode"), path.join(root, "tests")],
+    paths: [path.join(root, "language_tools/editors/vscode"), path.join(root, "tests")],
   }),
 ) as typeof import("typescript");
-const initVuePlugin = require(path.join(root, "npm/typescript-plugin/index.cjs")) as (modules: {
-  typescript: typeof ts;
-}) => {
+const initVuePlugin = require(
+  path.join(root, "typechecker/adapters/typescript-plugin/index.cjs"),
+) as (modules: { typescript: typeof ts }) => {
   create(info: {
     languageService: import("typescript").LanguageService;
     languageServiceHost: import("typescript").LanguageServiceHost;
@@ -261,7 +261,7 @@ function createProject() {
     JSON.stringify({ main: "index.cjs", name: "@vizejs/native", version: "0.0.0" }),
   );
   fs.copyFileSync(
-    path.join(root, "npm/native/language-projection.js"),
+    path.join(root, "ffi/node/language-projection.js"),
     path.join(nativeDir, "language-projection.js"),
   );
   const nativeCalls = path.join(nativeDir, "calls.txt");
@@ -291,7 +291,7 @@ function linkPlugin(project: string) {
   const scope = path.join(project, "node_modules/@vizejs");
   fs.mkdirSync(scope, { recursive: true });
   fs.symlinkSync(
-    fs.realpathSync(path.join(root, "npm/typescript-plugin")),
+    fs.realpathSync(path.join(root, "typechecker/adapters/typescript-plugin")),
     path.join(scope, "typescript-vue-plugin"),
     process.platform === "win32" ? "junction" : "dir",
   );

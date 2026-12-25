@@ -3,7 +3,7 @@
 use wasm_bindgen::prelude::*;
 
 use crate::CompilerOptions;
-use vize_atelier_sfc::{CssCompileOptions, CssTargets};
+use vize_compiler_sfc::{CssCompileOptions, CssTargets};
 
 // This is the canonical public `@vizejs/wasm` compiler-option inventory. The
 // declaration drift test reads the same entries and checks both directions:

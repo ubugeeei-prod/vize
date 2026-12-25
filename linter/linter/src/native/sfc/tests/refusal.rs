@@ -4,10 +4,10 @@ use crate::{
     HelpLevel, Linter, Severity,
     native::{NativeLintRefusal, template::NativeTemplateLintRefusal as Template},
 };
-use vize_l0::Allocator;
-use vize_l1::embed::syntax::EmbedHole;
-use vize_l2::file::vue::ExposureIssueKind;
-use vize_l2::lang::js::{SetupIssue, SetupIssueKind};
+use vize_ir_l1::embed::syntax::EmbedHole;
+use vize_ir_l2::file::vue::ExposureIssueKind;
+use vize_ir_l2::lang::js::{SetupIssue, SetupIssueKind};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn actual_parser_hole_and_retained_script_comment_cannot_supply_completed_setup() {
@@ -308,7 +308,7 @@ fn the_two_original_string_witnesses_supply_provider_and_actual_bounded_builtin_
             [(
                 "text",
                 span(source, "text"),
-                vize_l2::file::InitializerKind::PrimitiveLiteral,
+                vize_ir_l2::file::InitializerKind::PrimitiveLiteral,
                 true
             )]
         );

@@ -1,5 +1,5 @@
 //! Structural validation of `registry.json` mirroring
-//! `npm/cli/schemas/vize-lib-registry.schema.json`.
+//! `cli/npm/vize/schemas/vize-lib-registry.schema.json`.
 //!
 //! Field presence and `additionalProperties: false` are enforced by serde
 //! (`deny_unknown_fields`); this module checks every value constraint the
@@ -9,7 +9,7 @@
 
 use std::path::Path;
 
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 use super::error::{LibError, LibResult};
 use super::fs_ops::{content_hash, validate_relative_path};

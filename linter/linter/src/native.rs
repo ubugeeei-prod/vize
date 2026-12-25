@@ -6,11 +6,11 @@
 
 #![deny(missing_docs)]
 
-use vize_l0::{
+use vize_ir_l1::markup::{ElementView, SelectedTemplateComponent, TagAnalysisRefusal};
+use vize_shared_lib::{
     Span,
     diag::{Diagnostic, MessageLookup},
 };
-use vize_l1::markup::{ElementView, SelectedTemplateComponent, TagAnalysisRefusal};
 
 mod admission;
 mod aria_unsupported_elements;
@@ -145,8 +145,8 @@ impl NativeLintFinding {
 ///
 /// Detached compatibility trees cannot establish admission:
 /// ```compile_fail
-/// use vize_l1::markup::ComponentParse;
-/// use vize_patina::native::NativeSyntaxLint;
+/// use vize_ir_l1::markup::ComponentParse;
+/// use vize_linter::native::NativeSyntaxLint;
 /// fn detached(tree: &ComponentParse<'_>) {
 ///     let _ = NativeSyntaxLint::new(tree);
 /// }

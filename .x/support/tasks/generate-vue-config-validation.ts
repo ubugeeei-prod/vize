@@ -4,9 +4,9 @@ import fs from "node:fs";
 
 const root = new URL("../../../", import.meta.url);
 const schema = JSON.parse(
-  fs.readFileSync(new URL("npm/cli/schemas/vize.config.schema.json", root), "utf8"),
+  fs.readFileSync(new URL("cli/npm/vize/schemas/vize.config.schema.json", root), "utf8"),
 ) as { properties: Record<string, unknown>; definitions: Record<string, unknown> };
-const declarations = fs.readFileSync(new URL("npm/cli/src/types/runtime.ts", root), "utf8");
+const declarations = fs.readFileSync(new URL("cli/npm/vize/src/types/runtime.ts", root), "utf8");
 const optionKeys = /type VueOptionKeys =([\s\S]*?);/u.exec(declarations);
 const entryType = /export type VueOptionsEntry = Pick<\s*VizeConfigEntry,\s*([^>]+)>/u.exec(
   declarations,
@@ -85,7 +85,7 @@ function withoutAnnotations(value: unknown, parentKey?: string): unknown {
 const graph = JSON.stringify(
   withoutAnnotations({ type: "object", properties, additionalProperties: false, definitions }),
 );
-const runtimePath = new URL("crates/vize_carton/src/config/loader/vite-runtime.mjs", root);
+const runtimePath = new URL("shared/carton/src/config/loader/vite-runtime.mjs", root);
 const source = fs.readFileSync(runtimePath, "utf8");
 const pattern =
   /const vueOptionSchema = JSON.parse\(\s*(?:"(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')\s*,?\s*\);/u;

@@ -152,7 +152,7 @@ fn dom_emit_observes_materialized_table_for_patch_equivalence_fixtures() {
         ),
     ];
     for (name, source, materialized_entries, patch_site) in cases {
-        let allocator = vize_l0::Allocator::new();
+        let allocator = vize_shared_lib::Allocator::new();
         let observed = crate::targets::dom::artifact::budget::emit_dom_source_patch_facts_observed(
             &allocator, source,
         )
@@ -194,15 +194,15 @@ fn lattice_inputs_keep_dense_ids_stable() {
 }
 
 fn materialized_handler_facts(kind: BindingKind) -> PatchAnalysis {
-    let allocator = vize_l0::Allocator::new();
+    let allocator = vize_shared_lib::Allocator::new();
     let arena = &allocator;
     let handler = "handler";
-    let on = BindingOp::On(vize_l0::Box::new_in(
+    let on = BindingOp::On(vize_shared_lib::Box::new_in(
         OnOp {
-            name: Some(vize_l2::op::DynamicName::Static("click")),
-            modifiers: vize_l0::Vec::new_in(&arena),
+            name: Some(vize_ir_l2::op::DynamicName::Static("click")),
+            modifiers: vize_shared_lib::Vec::new_in(&arena),
             handler: Some(
-                vize_l2::expr::ExprRef::parse_js_in(
+                vize_ir_l2::expr::ExprRef::parse_js_in(
                     &allocator,
                     handler,
                     Span::new(0, handler.len() as u32),

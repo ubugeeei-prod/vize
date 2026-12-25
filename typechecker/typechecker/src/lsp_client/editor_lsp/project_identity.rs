@@ -4,7 +4,7 @@ use super::EditorLspSession;
 use corsa::runtime::block_on;
 use serde_json::Value;
 use std::path::{Path, PathBuf};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 mod startup_member;
 

@@ -12,7 +12,7 @@ import {
   wasmBindgenVersion,
   wasmPackCache,
   wasmRustflags,
-} from "../../tools/support/tasks/build-vitrine-wasm.ts";
+} from "../../.x/support/tasks/build-vitrine-wasm.ts";
 import {
   pathWith,
   readRecordedCalls,
@@ -20,8 +20,8 @@ import {
   writeRecordingCommand,
 } from "./_helpers/tool-commands.ts";
 
-const vitrine = "tools/support/tasks/build-vitrine-wasm.ts";
-const wasmPackage = "tools/support/tasks/build-vize-wasm-package.ts";
+const vitrine = ".x/support/tasks/build-vitrine-wasm.ts";
+const wasmPackage = ".x/support/tasks/build-vize-wasm-package.ts";
 const bindgenRoot = `.cache/wasm-pack/.wasm-bindgen-cargo-install-${wasmBindgenVersion}`;
 
 function workspace(t: TestContext) {
@@ -130,7 +130,7 @@ void test("build-vitrine-wasm installs the pinned bindgen once and binds into th
         path.join(root, "Cargo.toml"),
         "--release",
         "-p",
-        "vize_vitrine",
+        "vize_ffi",
         "--no-default-features",
         "--features",
         "wasm",
@@ -140,9 +140,11 @@ void test("build-vitrine-wasm installs the pinned bindgen once and binds into th
       [
         "wasm-bindgen",
         root,
-        path.join(root, "target/wasm32-unknown-unknown/release/vize_vitrine.wasm"),
+        path.join(root, "target/wasm32-unknown-unknown/release/vize_ffi.wasm"),
         "--out-dir",
         path.join(root, "playground/src/wasm"),
+        "--out-name",
+        "vize_vitrine",
         "--target",
         "web",
       ],
@@ -167,7 +169,7 @@ void test("build-vitrine-wasm installs the pinned bindgen once and binds into th
     readRecordedCalls(log).map(({ name, argv }) => [name, argv[0]]),
     [
       ["cargo", "build"],
-      ["wasm-bindgen", path.join(root, "target/wasm32-unknown-unknown/release/vize_vitrine.wasm")],
+      ["wasm-bindgen", path.join(root, "target/wasm32-unknown-unknown/release/vize_ffi.wasm")],
     ],
   );
 });
@@ -211,24 +213,24 @@ void test("build-vize-wasm-package reports each failed stage and restores packag
   writeRecordingCommand(bin, "cargo", log, { exitCodes: [3, 0] });
   writeRecordingCommand(bin, "wasm-bindgen", log, { exitCodes: [2, 0] });
   writeRecordingCommand(bin, "git", log, { exitCodes: [128, 0], stdout: manifest });
-  fs.mkdirSync(path.join(root, "npm/wasm"), { recursive: true });
-  fs.writeFileSync(path.join(root, "npm/wasm/package.json"), "generated");
+  fs.mkdirSync(path.join(root, "ffi/wasm"), { recursive: true });
+  fs.writeFileSync(path.join(root, "ffi/wasm/package.json"), "generated");
   const run = () =>
     runToolCommand(wasmPackage, [], { cwd: root, env: { ...env, RUSTFLAGS: "-Cx" } });
 
   for (const message of [
     "Failed to build the WASM crate\n",
     "Failed to run wasm-bindgen\n",
-    "Failed to restore npm/wasm/package.json from HEAD\n",
+    "Failed to restore ffi/wasm/package.json from HEAD\n",
   ]) {
     assert.deepEqual(
-      [run().stdout, fs.readFileSync(path.join(root, "npm/wasm/package.json"), "utf8")],
+      [run().stdout, fs.readFileSync(path.join(root, "ffi/wasm/package.json"), "utf8")],
       [message, "generated"],
     );
   }
   const restored = run();
   assert.deepEqual([restored.status, restored.stdout], [0, ""]);
-  assert.equal(fs.readFileSync(path.join(root, "npm/wasm/package.json"), "utf8"), manifest);
+  assert.equal(fs.readFileSync(path.join(root, "ffi/wasm/package.json"), "utf8"), manifest);
   const calls = readRecordedCalls(log);
   assert.deepEqual(
     calls.slice(-3).map(({ name, argv }) => [name, ...argv]),
@@ -238,7 +240,7 @@ void test("build-vize-wasm-package reports each failed stage and restores packag
         "build",
         "--release",
         "-p",
-        "vize_vitrine",
+        "vize_ffi",
         "--no-default-features",
         "--features",
         "wasm",
@@ -247,13 +249,15 @@ void test("build-vize-wasm-package reports each failed stage and restores packag
       ],
       [
         "wasm-bindgen",
-        "target/wasm32-unknown-unknown/release/vize_vitrine.wasm",
+        "target/wasm32-unknown-unknown/release/vize_ffi.wasm",
         "--out-dir",
-        "npm/wasm",
+        "ffi/wasm",
+        "--out-name",
+        "vize_vitrine",
         "--target",
         "web",
       ],
-      ["git", "show", "HEAD:npm/wasm/package.json"],
+      ["git", "show", "HEAD:ffi/wasm/package.json"],
     ],
   );
   assert.equal(calls.at(-3)!.env.RUSTFLAGS, '-Cx --cfg getrandom_backend="wasm_js"');
@@ -278,7 +282,7 @@ void test("build-vize-wasm-package --check type-checks the release configuration
       "check",
       "--release",
       "-p",
-      "vize_vitrine",
+      "vize_ffi",
       "--no-default-features",
       "--features",
       "wasm",
@@ -293,7 +297,7 @@ void test("dev-app and generate-expected forward to their Node support scripts",
   const { root, bin, log, env } = workspace(t);
   writeRecordingCommand(bin, "node", log, { exitCodes: [0, 5, 0, 3] });
   const run = (script: string, args: string[], extra: Record<string, string | undefined> = {}) =>
-    runToolCommand(`tools/support/tasks/${script}.ts`, args, {
+    runToolCommand(`.x/support/tasks/${script}.ts`, args, {
       cwd: root,
       env: { ...env, usage_target: undefined, ...extra },
     });

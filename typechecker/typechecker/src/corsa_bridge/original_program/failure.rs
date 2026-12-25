@@ -7,8 +7,8 @@ use std::{
     path::Path,
     time::{Duration, Instant},
 };
-use vize_l0::{Allocator, String, cstr};
-use vize_l1::embed::Lang;
+use vize_ir_l1::embed::Lang;
+use vize_shared_lib::{Allocator, String, cstr};
 
 mod configuration;
 #[cfg(target_os = "linux")]
@@ -211,13 +211,13 @@ fn project(root: &Path, _force: bool) -> CorsaBridge {
         ..Default::default()
     })
 }
-fn file<'a>(arena: &'a Allocator, source: &'a str, lang: Lang) -> vize_l2::file::L2Ir<'a> {
-    use vize_l0::SourceRoot;
-    use vize_l1::embed::{
+fn file<'a>(arena: &'a Allocator, source: &'a str, lang: Lang) -> vize_ir_l2::file::L2Ir<'a> {
+    use vize_ir_l1::embed::{
         EmbedSource,
         syntax::{ProgramOptions, parse_program_once},
     };
-    use vize_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+    use vize_ir_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+    use vize_shared_lib::SourceRoot;
     let block = SourceRoot::new(source).unwrap().whole_block();
     let syntax = parse_program_once(
         arena,

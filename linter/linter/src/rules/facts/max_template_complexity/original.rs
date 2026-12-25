@@ -4,7 +4,7 @@ use super::{
     MaxTemplateComplexity, label,
 };
 use crate::LintDiagnostic;
-use vize_l1_to_l2::pass::template::OriginalTemplate;
+use vize_ir_l1_to_l2::pass::template::OriginalTemplate;
 mod window;
 
 impl MaxTemplateComplexity {
@@ -20,7 +20,7 @@ impl MaxTemplateComplexity {
         let opening = template.open_tag();
         let mut diagnostic = LintDiagnostic::warn(
             META.name,
-            vize_l0::cstr!(
+            vize_shared_lib::cstr!(
                 "Template complexity is too high: cyclomatic {} (limit {CYCLOMATIC_WARN_ABOVE}), cognitive {} (limit {COGNITIVE_WARN_ABOVE})",
                 complexity.cyclomatic, complexity.cognitive,
             ),
@@ -60,8 +60,8 @@ fn ranked_labels(rows: &[Contribution]) -> impl Iterator<Item = &Contribution> {
 mod tests {
     use super::*;
     use crate::rules::facts::max_template_complexity::top_contributors;
-    use vize_l0::{Span, id::NodeId};
-    use vize_l1_to_l2::pass::cfg::DecisionKind;
+    use vize_ir_l1_to_l2::pass::cfg::DecisionKind;
+    use vize_shared_lib::{Span, id::NodeId};
 
     #[test]
     fn filtering_ties_and_displacement_keep_the_same_label_identities() {

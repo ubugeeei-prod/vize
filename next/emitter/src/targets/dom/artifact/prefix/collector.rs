@@ -19,7 +19,7 @@ use oxc_ast_visit::{
 };
 use oxc_span::GetSpan;
 use oxc_syntax::scope::ScopeFlags;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 mod setup_write;
 

@@ -6,13 +6,13 @@ use super::super::binding::template_used_script_bindings;
 use super::super::tests::fixture_descriptor;
 use super::*;
 use crate::virtual_code::extract_expressions;
-use vize_canon::projection::project_template_expression_document;
-use vize_l0::{
+use vize_ir_l1::container::vue::DescriptorOptions;
+use vize_ir_l1_to_l2::native_file::{NativeSfcObservation, lower_sfc_native};
+use vize_shared_lib::{
     Allocator,
     config::{VueDialect, VueVersion},
 };
-use vize_l1::container::vue::DescriptorOptions;
-use vize_l1_to_l2::native_file::{NativeSfcObservation, lower_sfc_native};
+use vize_typechecker::projection::project_template_expression_document;
 
 const URI: &str = "file:///project/Example.vue";
 const ENTITY: &str = "<script setup>const fj=1; const 作者=2; const unused=0;</script>\r\n<template><p :title='&fjlig;'>{{ 作者 + fj }}</p></template>";
@@ -33,7 +33,7 @@ fn separate(native: &NativeSfc<'_, '_>, descriptor: &SfcDescriptor<'_>) -> Templ
     let checker = project_template_expression_document(native.file().l2ir().artifact().root());
     let arena = Allocator::default();
     let expressions = descriptor.template.as_ref().map_or_else(Vec::new, |t| {
-        let (ast, _) = vize_armature::parse(&arena, &t.content);
+        let (ast, _) = vize_parser::parse(&arena, &t.content);
         extract_expressions(&ast)
     });
     let script_setup = descriptor.script_setup.as_ref().map(|script| {
@@ -221,7 +221,7 @@ fn original_tool_template_projections_match() {
 fn named_dom_event_expressions_keep_their_checker_links_and_editor_exports() {
     let source = "<script setup>import { save as 保存 } from './actions'; const label='送信';</script>\r\n<template><button :title='label' @click.once='保存' @cancel>{{ label }}</button></template>";
     let arena = Allocator::default();
-    let observed = vize_l1_to_l2::native_file::lower_sfc_with_listener_references(
+    let observed = vize_ir_l1_to_l2::native_file::lower_sfc_with_listener_references(
         &arena,
         source,
         DescriptorOptions {
@@ -258,7 +258,7 @@ fn original_event_documents() {
         }
         candidates += 1;
         let arena = Allocator::new();
-        let owner = vize_l1_to_l2::native_file::lower_sfc_with_listener_references(
+        let owner = vize_ir_l1_to_l2::native_file::lower_sfc_with_listener_references(
             &arena,
             source,
             DescriptorOptions {

@@ -4,7 +4,7 @@
 //! regexp-vs-divide heuristic, same failure points, so the surface tree
 //! splits exactly where the pinned `pug` does.
 
-use vize_l0::{Allocator, Vec};
+use vize_shared_lib::{Allocator, Vec};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Frame {

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { test } from "node:test";
-import { nativeVdomConsumers } from "../../npm/builder/rspack/src/test/jsx-vdom-child-values.ts";
+import { nativeVdomConsumers } from "../../builders/rspack/src/test/jsx-vdom-child-values.ts";
 const root = new URL("../../", import.meta.url);
 const hash = (bytes: Uint8Array | string) => createHash("sha256").update(bytes).digest("hex");
 const read = (path: string) => fs.readFileSync(new URL(path, root));
@@ -35,7 +35,7 @@ const data = JSON.parse(bytes.toString()) as {
   }[];
 };
 function verify(reader: (path: string) => Buffer) {
-  assert.equal(hash(bytes), "28316f1b2073569607d2dfbe4df2e6a033bc76e5c6f0da6031c6a5e4d08345c3");
+  assert.equal(hash(bytes), "f32e0dc8e6fc515d541572be2ecc167b2adad4297f96e25d2421642a22e51482");
   assert.equal(data.schema, 1);
   assert.equal(data.head, "11004c61eff840a54965a569da47cec245ae75b6");
   for (const key of [

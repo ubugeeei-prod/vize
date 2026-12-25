@@ -13,8 +13,8 @@ mod trace;
 
 use serde_json::{Value, json};
 use vize_atelier_core::{expr_parse_probe, walk_probe::WalkCounts};
-use vize_atelier_vapor::{VaporCompilerOptions, compile_vapor};
 use vize_carton::Allocator;
+use vize_compiler_vapor::{VaporCompilerOptions, compile_vapor};
 
 #[test]
 fn structural_slot_lifetimes_match_official_runtime() {

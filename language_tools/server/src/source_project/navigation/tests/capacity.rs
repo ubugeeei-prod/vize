@@ -41,7 +41,7 @@ fn live_worker_capacity_is_released_only_after_native_owner_exit_and_is_retryabl
     let mut uris = Vec::new();
     let mut workers = Vec::new();
     for index in 0..16 {
-        let uri = Url::parse(&vize_l0::cstr!("file:///capacity-{index}.js")).unwrap();
+        let uri = Url::parse(&vize_shared_lib::cstr!("file:///capacity-{index}.js")).unwrap();
         documents.open(
             uri.clone(),
             "const value=1;value;".into(),

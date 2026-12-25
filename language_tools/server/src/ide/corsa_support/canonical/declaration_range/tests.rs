@@ -1,6 +1,6 @@
 use tower_lsp::lsp_types::{Position, Range};
-use vize_canon::virtual_ts::VizeMapping;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
+use vize_typechecker::virtual_ts::VizeMapping;
 
 use super::{map_declaration_range, only_trivia};
 use crate::ide::{diagnostics::VirtualTsResult, offset_to_position};
@@ -30,7 +30,7 @@ fn fixture(body: &str, prefix: &str) -> (String, VirtualTsResult, Range, Range) 
         semantic_links: vec![],
         prop_default_key_links: vec![],
         diagnostic_mappings: vec![],
-        import_source_map: vize_canon::ImportSourceMap::empty(),
+        import_source_map: vize_typechecker::ImportSourceMap::empty(),
     };
     (source, result, declaration, selection)
 }
@@ -56,12 +56,12 @@ fn unmapped_native_leading_comments_keep_the_whole_verbatim_declaration() {
             );
             assert_ne!(expected.start, expected.end);
             let name = source.find("葉(").expect("authored name");
-            let selection_range = vize_canon::LspRange {
-                start: vize_canon::LspPosition {
+            let selection_range = vize_typechecker::LspRange {
+                start: vize_typechecker::LspPosition {
                     line: selection.start.line,
                     character: selection.start.character,
                 },
-                end: vize_canon::LspPosition {
+                end: vize_typechecker::LspPosition {
                     line: selection.end.line,
                     character: selection.end.character,
                 },

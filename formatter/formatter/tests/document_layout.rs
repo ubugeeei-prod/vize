@@ -1,11 +1,11 @@
 //! Complete document layout laws independent of any parser or semantic IR.
 
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     Doc, Line, LineEnding, PrintOptions, TemplateDocument, TemplateRefusal, print,
     template_document,
 };
-use vize_l0::{Allocator, Vec};
-use vize_l1::framework::vue::version::v3::surface::ComponentParse;
+use vize_ir_l1::framework::vue::version::v3::surface::ComponentParse;
+use vize_shared_lib::{Allocator, Vec};
 
 const DOCUMENT_SOURCE: &str = include_str!("../src/native_doc/document.rs");
 const PRINTER_SOURCE: &str = include_str!("../src/native_doc/printer.rs");
@@ -28,13 +28,13 @@ fn imports(source: &str) -> std::vec::Vec<&str> {
 fn document_ir_printer_and_l1_consumer_stay_separate() {
     assert_eq!(
         imports(DOCUMENT_SOURCE),
-        ["use vize_l0::{Allocator, Box, Vec};"],
+        ["use vize_shared_lib::{Allocator, Box, Vec};"],
         "the arena-backed document IR must stay independent of syntax and layout"
     );
     assert_eq!(
         imports(PRINTER_SOURCE),
         [
-            "use vize_l0::String;",
+            "use vize_shared_lib::String;",
             "use super::document::{Doc, Kind, Line};",
         ],
         "the iterative printer must consume only the document vocabulary"
@@ -42,9 +42,9 @@ fn document_ir_printer_and_l1_consumer_stay_separate() {
     assert_eq!(
         imports(TEMPLATE_SOURCE),
         [
-            "use vize_l0::{Allocator, Vec};",
-            "use vize_l1::framework::vue::version::v3::surface::ComponentParse;",
-            "use vize_l1::markup::{Element, SurfaceChild};",
+            "use vize_ir_l1::framework::vue::version::v3::surface::ComponentParse;",
+            "use vize_ir_l1::markup::{Element, SurfaceChild};",
+            "use vize_shared_lib::{Allocator, Vec};",
             "use super::{Doc, Line};",
         ],
         "syntax traversal must remain in the retained L1 template consumer"

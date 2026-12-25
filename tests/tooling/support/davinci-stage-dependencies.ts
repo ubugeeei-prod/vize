@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { parse as parseToml } from "@iarna/toml";
 import { withoutHostRuntimeReferences } from "./davinci-host-imports.ts";
-import { readMetadata as readCargoMetadata } from "../../../tools/support/compat/davinci/level-dependencies.ts";
+import { readMetadata as readCargoMetadata } from "../../../.x/support/compat/next/level-dependencies.ts";
 
 export const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 
@@ -89,7 +89,7 @@ export function* walkRustFiles(directory: string): Generator<string> {
 }
 
 export function s2DomWitnessFiles(): string[] {
-  const testDir = path.join(repoRoot, "crates", "vize_atelier_dom", "tests");
+  const testDir = path.join(repoRoot, "compiler", "vdom", "tests");
   const witnesses = fs
     .readdirSync(testDir, { withFileTypes: true })
     .filter((entry) => entry.isFile() && /^l2_.*\.rs$/u.test(entry.name))
@@ -114,9 +114,11 @@ export function assertL0AliasConsumer(options: {
   assert.ok(
     dependencies.some(
       (dependency) =>
-        dependency.kind === null && dependency.name === "vize_l0" && dependency.rename === null,
+        dependency.kind === null &&
+        dependency.name === "vize_shared_lib" &&
+        dependency.rename === null,
     ),
-    `${packageName} must import L0 storage through vize_l0`,
+    `${packageName} must import L0 storage through vize_shared_lib`,
   );
   if (hostRuntime) {
     assert.ok(
@@ -143,11 +145,11 @@ export function assertL0AliasConsumer(options: {
     if (/\bvize_carton::|use vize_carton\b/u.test(storageSource)) {
       offenders.push(path.relative(repoRoot, fullPath));
     }
-    if (/\bvize_l0::|use vize_l0\b/u.test(source)) {
+    if (/\bvize_shared_lib::|use vize_shared_lib\b/u.test(source)) {
       aliasImports += 1;
     }
   }
 
-  assert.ok(aliasImports > 0, `${label} should use the vize_l0 alias`);
+  assert.ok(aliasImports > 0, `${label} should use the vize_shared_lib alias`);
   assert.deepEqual(offenders, []);
 }

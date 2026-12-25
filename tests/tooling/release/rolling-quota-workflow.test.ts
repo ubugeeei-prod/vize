@@ -133,7 +133,7 @@ test("live dry-run is read-only and cannot enter npm verification or JSR publica
   }
 });
 test("neither cadence nor the cut waits for the crate quota (npm-first)", () => {
-  const main = readRepoFile("tools", "support", "release", "release", "main.ts");
+  const main = readRepoFile(".x", "support", "release", "release", "main.ts");
   const cut = main.slice(
     main.indexOf("async function cut("),
     main.indexOf("function finishCadence("),
@@ -166,7 +166,7 @@ test("current H tooling resolves historical S before stamping and remains separa
   assert.ok(resolve >= 0 && resolve < cut);
   assert.match(
     steps[resolve]!.run ?? "",
-    /git archive "\$GITHUB_SHA" package.json tools\/support\/release/,
+    /git archive "\$GITHUB_SHA" package.json \.x\/support\/release/,
   );
   assert.equal(steps[cut]!.env?.RELEASE_VERSION, "${{ steps.resolve.outputs.version }}");
   const crate = release.jobs["publish-crates"]!.steps.find((s) =>
@@ -174,7 +174,7 @@ test("current H tooling resolves historical S before stamping and remains separa
   );
   assert.ok(crate);
   assert.match(crate.run ?? "", /RUNNER_TEMP\/release-quota-tooling/);
-  const entry = readRepoFile("tools", "support", "release", "release", "quota_entry.ts");
+  const entry = readRepoFile(".x", "support", "release", "release", "quota_entry.ts");
   assert.match(entry, /ownership\?\.candidateSha \?\? source/);
   assert.doesNotMatch(entry, /import \{ publishedCrates \}/);
 });
@@ -211,8 +211,8 @@ test("release tooling staged by git archive carries every module it imports", ()
       staged.some((entry) => file === entry || file.startsWith(`${entry}/`));
     const seen = new Set<string>();
     const pending = [
-      "tools/support/release/release/main.ts",
-      "tools/support/release/release/producer_identity.ts",
+      ".x/support/release/release/main.ts",
+      ".x/support/release/release/producer_identity.ts",
       "tests/tooling/release/quota-live-legacy-refusal.ts",
     ];
     for (let file = pending.pop(); file !== undefined; file = pending.pop()) {

@@ -27,7 +27,7 @@ test("github/collect-native-artifacts copies .node files and skips node_modules"
     writeFileSync(path.join(outputDir, "keep.txt"), "keep");
 
     const result = runToolCommand(
-      "tools/support/github/collect-native-artifacts.ts",
+      ".x/support/github/collect-native-artifacts.ts",
       [sourceDir, outputDir, "example"],
       {
         cwd: tempDir,
@@ -57,7 +57,7 @@ test("github/create-site-structure assembles the Pages output tree", () => {
     writeFileSync(path.join(tempDir, "artifacts", "musea-examples", "index.html"), "musea");
     writeFileSync(path.join(tempDir, "playground", "public", "CNAME"), "example.com");
 
-    const result = runToolCommand("tools/support/github/create-site-structure.ts", [], {
+    const result = runToolCommand(".x/support/github/create-site-structure.ts", [], {
       cwd: tempDir,
     });
 
@@ -90,7 +90,7 @@ test("github/install-playwright-browsers resolves Playwright from its installed 
     );
 
     for (const workspace of ["", "./tests"]) {
-      const result = runToolCommand("tools/support/github/install-playwright-browsers.ts", [], {
+      const result = runToolCommand(".x/support/github/install-playwright-browsers.ts", [], {
         cwd: tempDir,
         env: {
           PATH: `${binDir}${path.delimiter}${process.env.PATH ?? ""}`,
@@ -121,13 +121,13 @@ test("github/install-playwright-browsers resolves Playwright from its installed 
 test("github/build-napi-package builds Apple targets with cargo and writes the expected .node artifact", () => {
   const tempDir = mkdtempSync(path.join(tmpdir(), "github-build-napi-apple-"));
   const binDir = path.join(tempDir, "bin");
-  const packageDir = path.join(tempDir, "npm", "native");
+  const packageDir = path.join(tempDir, "ffi", "node");
   const artifactPath = path.join(
     tempDir,
     "target",
     "aarch64-apple-darwin",
     "release",
-    "libvize_vitrine.dylib",
+    "libvize_ffi.dylib",
   );
   const commandArgsPath = path.join(tempDir, "cargo-args.txt");
 
@@ -144,8 +144,8 @@ test("github/build-napi-package builds Apple targets with cargo and writes the e
     );
 
     const result = runToolCommand(
-      "tools/support/github/build-napi-package.ts",
-      [packageDir, "../../crates/vize_vitrine/Cargo.toml", "vize_vitrine", "aarch64-apple-darwin"],
+      ".x/support/github/build-napi-package.ts",
+      [packageDir, "../../ffi/ffi/Cargo.toml", "vize_ffi", "aarch64-apple-darwin"],
       {
         cwd: tempDir,
         env: {
@@ -162,9 +162,9 @@ test("github/build-napi-package builds Apple targets with cargo and writes the e
         "--locked",
         "--release",
         "--manifest-path",
-        "../../crates/vize_vitrine/Cargo.toml",
+        "../../ffi/ffi/Cargo.toml",
         "-p",
-        "vize_vitrine",
+        "vize_ffi",
         "--features",
         "napi,legacy",
         "--target",
@@ -187,8 +187,8 @@ void test("github/vp-install appends caller filters to the frozen offline instal
   writeRecordingCommand(path.join(tempDir, "bin"), "vp", log, { exitCodes: [13] });
 
   const result = runToolCommand(
-    "tools/support/github/vp-install.ts",
-    ["--filter", "./playground...", "--filter", "./npm/ui..."],
+    ".x/support/github/vp-install.ts",
+    ["--filter", "./playground...", "--filter", "./ui/ui..."],
     { cwd: tempDir, env: { PATH: pathWith(path.join(tempDir, "bin")) } },
   );
 
@@ -204,7 +204,7 @@ void test("github/vp-install appends caller filters to the frozen offline instal
           "--filter",
           "./playground...",
           "--filter",
-          "./npm/ui...",
+          "./ui/ui...",
         ],
         cwd: fs.realpathSync(tempDir),
       },
@@ -223,7 +223,7 @@ void test("github/create-cli-archive archives from the target release directory"
   fs.mkdirSync(releaseDir, { recursive: true });
   const run = (archive: string, ...executables: string[]) =>
     runToolCommand(
-      "tools/support/github/create-cli-archive.ts",
+      ".x/support/github/create-cli-archive.ts",
       ["x86_64-pc-windows-msvc", archive, ...executables],
       { cwd: tempDir, env: { PATH: pathWith(bin) } },
     );
@@ -231,7 +231,7 @@ void test("github/create-cli-archive archives from the target release directory"
   assert.equal(run("vize-x86_64-pc-windows-msvc.zip", "vize.exe", "vize-tools.exe").status, 0);
   assert.equal(run("dist/vize.tar.gz", "vize", "vize-tools").status, 2);
   assert.equal(run("vize.zip", "vize.exe extra").status, 0);
-  const usage = runToolCommand("tools/support/github/create-cli-archive.ts", ["a", "b"]);
+  const usage = runToolCommand(".x/support/github/create-cli-archive.ts", ["a", "b"]);
   assert.equal(usage.status, 1);
   assert.match(
     usage.stdout,
@@ -284,7 +284,7 @@ void test("github/commit-vrt-snapshots commits and pushes only staged snapshot c
     const log = path.join(tempDir, "calls.log");
     writeRecordingCommand(path.join(tempDir, "bin"), "git", log, { exitCodes });
 
-    const result = runToolCommand("tools/support/github/commit-vrt-snapshots.ts", ["feature/vrt"], {
+    const result = runToolCommand(".x/support/github/commit-vrt-snapshots.ts", ["feature/vrt"], {
       cwd: tempDir,
       env: { PATH: pathWith(path.join(tempDir, "bin")) },
     });
@@ -301,7 +301,7 @@ void test("github/commit-vrt-snapshots commits and pushes only staged snapshot c
       ].slice(0, calls),
     );
   }
-  const usage = runToolCommand("tools/support/github/commit-vrt-snapshots.ts");
+  const usage = runToolCommand(".x/support/github/commit-vrt-snapshots.ts");
   assert.equal(usage.status, 1);
   assert.match(usage.stdout, /^Usage: .*commit-vrt-snapshots\.ts <branch>\n$/u);
 });

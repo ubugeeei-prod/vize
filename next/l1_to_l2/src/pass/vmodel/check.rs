@@ -4,11 +4,11 @@ use alloc::vec::Vec as StdVec;
 
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::diag::{Diagnostic, Stage};
-use vize_l0::id::NodeId;
-use vize_l0::{Allocator, String};
-use vize_l2::op::ModelOp;
-use vize_l2::provenance::ProvenanceSink;
+use vize_ir_l2::op::ModelOp;
+use vize_ir_l2::provenance::ProvenanceSink;
+use vize_shared_lib::diag::{Diagnostic, Stage};
+use vize_shared_lib::id::NodeId;
+use vize_shared_lib::{Allocator, String};
 
 use super::{
     ARG_ON_ELEMENT_MESSAGE, Channels, ModelAnalysis, ModelFault, ON_SCOPE_MESSAGE, ScopeName,
@@ -51,7 +51,7 @@ pub(super) fn check_model(
     ));
     channels
         .provenance
-        .record(|| vize_l2::provenance::ProvenanceRecord {
+        .record(|| vize_ir_l2::provenance::ProvenanceRecord {
             rule: String::from(rule),
             node: id,
             before: String::from(read),

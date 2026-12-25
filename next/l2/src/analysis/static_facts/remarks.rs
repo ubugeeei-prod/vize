@@ -5,7 +5,7 @@
 //! fact that licenses the hoist holds. Whether DOM realization then hoists
 //! is position- and option-dependent (`hoist.rs`'s module docs) and is not
 //! claimed. The vocabulary is registered in
-//! `docs/davinci/plan/remarks-format.md`:
+//! `docs/next/plan/remarks-format.md`:
 //!
 //! - `static-subtree` — per `ui.element`: `applied` when the subtree is
 //!   fully static (whole-hoist eligible), else `missed` with the first
@@ -22,8 +22,8 @@
 //! cannot explain a decision the analysis did not make.
 
 use crate::op::{Attribute, BindingOp, ComponentOp, ElementOp};
-use vize_l0::Span;
-use vize_l0::pass::{Remark, RemarkArg, RemarkSink};
+use vize_shared_lib::Span;
+use vize_shared_lib::pass::{Remark, RemarkArg, RemarkSink};
 
 use super::consts::{PropsBlocker, props_blocker};
 use super::lattice::RegionSummary;

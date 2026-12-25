@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/opinionated/vue/multi_word_component_names.rs
+source: linter/linter/src/rules/opinionated/vue/multi_word_component_names.rs
 expression: result.diagnostics
 ---
 [

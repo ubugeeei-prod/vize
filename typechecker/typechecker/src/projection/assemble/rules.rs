@@ -2,8 +2,8 @@
 
 use std::ops::Range;
 
-use vize_atelier_sfc::{SfcDescriptor, SfcParseOptions, parse_sfc};
 use vize_carton::{String, cstr};
+use vize_compiler_sfc::{SfcDescriptor, SfcParseOptions, parse_sfc};
 
 use super::{
     AssembledDiagnostic, AssembledOrigin, AssemblyPolicy, AuthoredSource, FinishedDiagnostic,

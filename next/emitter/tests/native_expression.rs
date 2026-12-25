@@ -1,17 +1,17 @@
-use vize_l0::{Allocator, Span};
-use vize_l1::embed::{
+use vize_compiler_emitter::expr::vue::{Access, AccessStyle, Binding, VueAccess};
+use vize_compiler_emitter::expr::{EmitErrorKind, write_expression};
+use vize_compiler_emitter::runtime::Vocabulary;
+use vize_compiler_emitter::write::{NoLinks, Recorded, Writer};
+use vize_ir_l1::embed::{
     DecodeSegmentKind, Embed, Grammar, Lang, Shape, prepare_attribute_value,
     syntax::{EmbedSyntax, parse_once},
 };
-use vize_l2::expr::{
+use vize_ir_l2::expr::{
     JsExpr,
     js::{JsCoordinates, JsSegment},
 };
-use vize_l2::resolution::{BindingId, BindingLookup, resolve_expression};
-use vize_l4::expr::vue::{Access, AccessStyle, Binding, VueAccess};
-use vize_l4::expr::{EmitErrorKind, write_expression};
-use vize_l4::runtime::Vocabulary;
-use vize_l4::write::{NoLinks, Recorded, Writer};
+use vize_ir_l2::resolution::{BindingId, BindingLookup, resolve_expression};
+use vize_shared_lib::{Allocator, Span};
 
 struct Context;
 impl BindingLookup for Context {
@@ -33,7 +33,7 @@ fn transfer<'a>(
     syntax: &'a EmbedSyntax<'a>,
 ) -> &'a JsExpr<'a> {
     let prepared = syntax.source();
-    let mut segments = vize_l0::Vec::new_in(&arena);
+    let mut segments = vize_shared_lib::Vec::new_in(&arena);
     if let Some(map) = prepared.decode_map() {
         for segment in map.segments() {
             segments.push(JsSegment {

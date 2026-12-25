@@ -2,7 +2,7 @@
 //!
 //! This reuses the existing Vize DOM compiler infrastructure rather than a
 //! separate Babel-style emitter: the shared lowering layer produces a
-//! [`RootNode`](vize_relief::RootNode), which is fed straight into
+//! [`RootNode`](vize_ast::RootNode), which is fed straight into
 //! `vize_atelier_core`'s transform lane and codegen entry point — the same
 //! route the SFC template path uses.
 //!
@@ -27,7 +27,7 @@ use vize_atelier_core::options::{CodegenMode, CodegenOptions, TransformOptions};
 // body under JSX's no-prefix closure model.
 use vize_atelier_core::CompilerError;
 use vize_atelier_core::lane::ScriptTables;
-use vize_l0::{Allocator, String};
+use vize_shared_lib::{Allocator, String};
 
 use crate::diagnostics::JsxDiagnostic;
 use crate::scoped::{ScopedStyle, build_scoped_style};
@@ -150,7 +150,9 @@ pub fn compile_to_vdom(
             Ok(calls) => calls,
             Err(error) => {
                 diagnostics.push(JsxDiagnostic::error_at(
-                    vize_l0::cstr!("The original callback call could not be emitted: {error}"),
+                    vize_shared_lib::cstr!(
+                        "The original callback call could not be emitted: {error}"
+                    ),
                     &lowered_root.root.loc,
                 ));
                 continue;
@@ -171,7 +173,7 @@ pub fn compile_to_vdom(
     }
     if let Err(error) = calls.ensure_consumed() {
         diagnostics.push(JsxDiagnostic::error(
-            vize_l0::cstr!("The original callback call could not be emitted: {error}"),
+            vize_shared_lib::cstr!("The original callback call could not be emitted: {error}"),
             0,
             0,
         ));
@@ -234,7 +236,7 @@ pub(crate) fn compile_root_to_vdom_with_calls<'a>(
         component_setup,
         scoped_css,
         // The style interpolation spans are consumed by the type checker
-        // (`vize_canon`), not the VDOM scoping backend.
+        // (`vize_typechecker`), not the VDOM scoping backend.
         scoped_style_exprs: _,
     } = lowered;
 
@@ -322,7 +324,9 @@ pub(crate) fn compile_root_to_vdom_with_calls<'a>(
             Ok(result) => result,
             Err(error) => {
                 diagnostics.push(JsxDiagnostic::error_at(
-                    vize_l0::cstr!("The original callback call could not be emitted: {error}"),
+                    vize_shared_lib::cstr!(
+                        "The original callback call could not be emitted: {error}"
+                    ),
                     &root.loc,
                 ));
                 return (

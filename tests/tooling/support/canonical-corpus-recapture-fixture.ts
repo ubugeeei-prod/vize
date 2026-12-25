@@ -1,7 +1,7 @@
 import { createHash } from "node:crypto";
 import { posix } from "node:path";
-import { cycleOwner } from "../../../tools/support/compat/github/canonical-corpus-logical-walk.ts";
-import { qualifyRecapturedObservation } from "../../../tools/support/compat/github/canonical-corpus-recapture.ts";
+import { cycleOwner } from "../../../.x/support/compat/github/canonical-corpus-logical-walk.ts";
+import { qualifyRecapturedObservation } from "../../../.x/support/compat/github/canonical-corpus-recapture.ts";
 import type {
   Boundary,
   CorpusChildren,
@@ -11,7 +11,7 @@ import type {
   PhysicalEntry,
   RecaptureBasis,
   VueFile,
-} from "../../../tools/support/compat/github/canonical-corpus-types.ts";
+} from "../../../.x/support/compat/github/canonical-corpus-types.ts";
 
 export interface RecaptureFixture {
   nodes: CorpusNodes;

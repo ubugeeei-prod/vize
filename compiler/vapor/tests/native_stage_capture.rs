@@ -1,11 +1,11 @@
 use vize_atelier_core::{TemplateSyntaxMode, options::CustomElementMatcher};
-use vize_atelier_vapor::{
+use vize_carton::Allocator;
+use vize_compiler_vapor::{
     VaporCompilerExperimentalOptions, VaporCompilerOptions, compile_vapor_with_sfc_context,
     compile_vapor_with_sfc_context_and_capture,
 };
-use vize_carton::Allocator;
-use vize_l0::dump::{Dump, Mode};
-use vize_l0::{
+use vize_shared_lib::dump::{Dump, Mode};
+use vize_shared_lib::{
     dump::capture::{CaptureOutcome, StageCapture},
     level::Level,
 };
@@ -89,9 +89,9 @@ fn accepted_vapor_pages_describe_the_checked_emitter_input() {
         ]
     );
     assert_eq!(capture.pages[0].text.as_str(), "<div>hello</div>");
-    let l2 = vize_l2::dump::Page::parse(&capture.pages[1].text).expect("L2 page parses");
+    let l2 = vize_ir_l2::dump::Page::parse(&capture.pages[1].text).expect("L2 page parses");
     assert_eq!(l2.print_to_string(Mode::Full), capture.pages[1].text);
-    let l3 = vize_l3::dump::Page::parse(&capture.pages[3].text).expect("L3 page parses");
+    let l3 = vize_ir_l3::dump::Page::parse(&capture.pages[3].text).expect("L3 page parses");
     assert_eq!(l3.print_to_string(Mode::Full), capture.pages[3].text);
     // Vapor returns a complete backend module. The SFC adapter may later
     // rewrite its imports and render function as it composes the SFC script.

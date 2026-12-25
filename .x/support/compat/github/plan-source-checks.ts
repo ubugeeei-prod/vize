@@ -3,32 +3,32 @@ import { appendFileSync } from "node:fs";
 import { inJavascriptRoots, inRustRoots } from "../../repository-layout.ts";
 
 const censusScripts = new Set([
-  "tools/support/compat/davinci/croquis-consumers.ts",
-  "tools/support/compat/davinci/lib/croquis-render.ts",
-  "tools/support/compat/davinci/lib/croquis-shards.ts",
+  ".x/support/compat/next/croquis-consumers.ts",
+  ".x/support/compat/next/lib/croquis-render.ts",
+  ".x/support/compat/next/lib/croquis-shards.ts",
 ]);
 
 // These exact report entrypoints and owned workflows have only Node CI
 // consumers. Their tooling tests guard the import/product boundary; nearby
 // release gates, shared workflows and new helpers remain conservative.
 const observabilityInputs = new Set([
-  "tools/ci/commands/ci-cost.ts",
-  "tools/ci/commands/workflow-health.ts",
-  "tools/ci/commands/development-inventory.ts",
-  "tools/ci/commands/branch-age.ts",
-  "tools/support/security/development-inventory.ts",
+  ".x/ci/commands/ci-cost.ts",
+  ".x/ci/commands/workflow-health.ts",
+  ".x/ci/commands/development-inventory.ts",
+  ".x/ci/commands/branch-age.ts",
+  ".x/support/security/development-inventory.ts",
   ".github/workflows/11-workflow-health.yml",
-  "tools/ci/workflows/11-workflow-health/workflow.pkl",
+  ".x/ci/workflows/11-workflow-health/workflow.pkl",
   ".github/workflows/11-development-inventory.yml",
-  "tools/ci/workflows/11-development-inventory/workflow.pkl",
+  ".x/ci/workflows/11-development-inventory/workflow.pkl",
 ]);
 
 // These exact Node integration drivers are consumed only by the dedicated
 // Void workflow and tooling regressions. Keep its app/native/product inputs
 // and any new neighboring driver conservative.
 const voidHarnessInputs = new Set([
-  "tools/support/compat/void/void-vue-build.ts",
-  "tools/support/compat/void/vite-server.ts",
+  ".x/support/compat/void/void-vue-build.ts",
+  ".x/support/compat/void/vite-server.ts",
 ]);
 
 // These Node-only census renderers and their owned generated reports have no
@@ -38,10 +38,10 @@ const voidHarnessInputs = new Set([
 export function isCensusToolingInput(path: string) {
   return (
     censusScripts.has(path) ||
-    path === "docs/davinci/plan/croquis-consumption.md" ||
+    path === "docs/next/plan/croquis-consumption.md" ||
     // This exact generated rule inventory has only Node check/read consumers.
-    path === "docs/davinci/plan/lint-substrate-ledger.tsv" ||
-    /^docs\/davinci\/plan\/croquis-consumption\/vize(?:_[a-z0-9]+)*\.md$/.test(path)
+    path === "docs/next/plan/lint-substrate-ledger.tsv" ||
+    /^docs\/next\/plan\/croquis-consumption\/vize(?:_[a-z0-9]+)*\.md$/.test(path)
   );
 }
 
@@ -57,11 +57,11 @@ export function isDocsQualityToolingInput(path: string) {
 // prose, with no Rust input consumer; tooling still validates its docs.
 export function isSharedRustInput(path: string) {
   return (
-    (path.startsWith("docs/davinci/plan/") &&
-      path !== "docs/davinci/plan/completion-2026-10-03.md" &&
+    (path.startsWith("docs/next/plan/") &&
+      path !== "docs/next/plan/completion-2026-10-03.md" &&
       !isCensusToolingInput(path)) ||
-    path === "npm/cli/schemas/vize.config.schema.json" ||
-    path.startsWith("npm/cli/pkl/") ||
+    path === "cli/npm/vize/schemas/vize.config.schema.json" ||
+    path.startsWith("cli/npm/vize/pkl/") ||
     path.startsWith("examples/html-conformance/")
   );
 }
@@ -69,9 +69,9 @@ export function isSharedRustInput(path: string) {
 // Build/runtime tools outside these metadata and release directories can be
 // read by Rust tests or invoked by package builds, so they remain fail-closed.
 export function isToolingOnlyInput(path: string) {
-  if (path.startsWith("tools/support/release/public_acceptance/")) return false;
+  if (path.startsWith(".x/support/release/public_acceptance/")) return false;
   if (observabilityInputs.has(path) || voidHarnessInputs.has(path)) return true;
-  return /^(?:tests\/tooling\/|tools\/(?:commands\/(?:ci|release)\/|support\/(?:ci|release|compat\/github)\/|moon\/cmd\/release\/)|\.github\/workflows\/release[^/]*\.yml$)/.test(
+  return /^(?:tests\/tooling\/|\.x\/(?:commands\/(?:ci|release)\/|support\/(?:ci|release|compat\/github)\/|moon\/cmd\/release\/)|\.github\/workflows\/release[^/]*\.yml$)/.test(
     path,
   );
 }
@@ -87,7 +87,7 @@ export function planSourceChecks(
   // Compiler changes can affect the native JS binding and its package tests.
   const result = { rust: false, js: false, tooling: false, playground: false };
   for (const path of paths) {
-    if (path === "crates/vize_carton/src/config/loader/vite-runtime.mjs") {
+    if (path === "shared/carton/src/config/loader/vite-runtime.mjs") {
       result.rust = result.js = result.playground = true;
       continue;
     }
@@ -118,12 +118,12 @@ export function planSourceChecks(
     }
     if (
       inRustRoots(path) ||
-      /^(upstream\/forks\/|\.cargo\/|Cargo\.(toml|lock)$|rust-toolchain\.toml$)/.test(path)
+      /^(\.x\/upstream\/forks\/|\.cargo\/|Cargo\.(toml|lock)$|rust-toolchain\.toml$)/.test(path)
     ) {
       result.rust = true;
       result.js = true;
       if (
-        /^(davinci\/|crates\/vize_(atelier|s[12]|l[0-4]|davinci|impeto|armature)|Cargo\.(toml|lock)$|rust-toolchain\.toml$)/.test(
+        /^(compiler\/(?!ast\/)|next\/|shared\/shared_lib(_derive)?\/|Cargo\.(toml|lock)$|rust-toolchain\.toml$)/.test(
           path,
         )
       ) {
@@ -131,11 +131,13 @@ export function planSourceChecks(
       }
     } else if (
       inJavascriptRoots(path) ||
-      /^(tests\/|playground\/|editors\/|package\.json$|pnpm-|tools\/config\/)/.test(path)
+      /^(tests\/|playground\/|language_tools\/editors\/|gallery\/adapters\/vscode-art\/|package\.json$|pnpm-|\.x\/config\/)/.test(
+        path,
+      )
     ) {
       result.js = true;
       if (
-        /^(npm\/(builder\/vite\/|native\/|cli\/|compose\/)|playground\/|package\.json$|pnpm-)/.test(
+        /^(builders\/vite\/|ffi\/node\/|cli\/npm\/vize\/|ui\/compose\/|playground\/|package\.json$|pnpm-)/.test(
           path,
         )
       ) {
@@ -155,10 +157,8 @@ export function changedPaths(base: string, head: string, cwd = process.cwd()) {
   return execFileSync(
     "git",
     ["diff", "--no-renames", "--name-only", "--diff-filter=ACDMRT", "-z", base, head],
-    {
-      cwd,
-      encoding: "utf8",
-    },
+    // A change that moves every package lists more paths than the default 1 MiB holds.
+    { cwd, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 },
   )
     .split("\0")
     .filter(Boolean);

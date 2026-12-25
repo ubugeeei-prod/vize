@@ -1,8 +1,8 @@
 //! Checker products from one original declaration, retaining each reader's recovery policy.
 use super::declaration_path::{self, observed};
 use std::path::Path;
-use vize_l0::{String, ToCompactString};
-use vize_l1::embed::declaration_program::DeclarationProgram;
+use vize_ir_l1::embed::declaration_program::DeclarationProgram;
+use vize_shared_lib::{String, ToCompactString};
 
 /// Published by the checker for the original ambient module.
 #[derive(Debug, PartialEq, Eq)]

@@ -1,11 +1,11 @@
 //! Classify both rule requests as each original op or attached binding arrives.
 use super::{NativeCanonicalLintRefusal as Refusal, Spans};
 use crate::attribute_policy::{ImageAltPolicy, positive_tabindex};
-use vize_l0::Span;
-use vize_l2::{
+use vize_ir_l2::{
     op::{Attribute, BindingOp, DynamicName, Namespace, Op},
     walk::{NodeLimit, NodeRef},
 };
+use vize_shared_lib::Span;
 
 #[derive(Default)]
 pub(super) struct Candidate {
@@ -39,7 +39,7 @@ pub(super) struct Candidates {
 }
 
 impl Candidates {
-    pub(super) fn collect(&mut self, l2ir: &vize_l2::file::L2Ir<'_>) {
+    pub(super) fn collect(&mut self, l2ir: &vize_ir_l2::file::L2Ir<'_>) {
         let artifact = l2ir.artifact();
         // The validated count includes attached bindings and nested regions.
         // An isolated root is therefore the complete input to both rules.

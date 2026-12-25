@@ -1,5 +1,5 @@
 use crate::{LintPreset, Linter};
-use vize_l0::config::ConfigLintRuleOptions;
+use vize_shared_lib::config::ConfigLintRuleOptions;
 
 const V_BIND_STYLE: &str = "vue/v-bind-style";
 const PREFER_PROPS_SHORTHAND: &str = "vue/prefer-props-shorthand";
@@ -13,7 +13,11 @@ fn options(value: serde_json::Value) -> ConfigLintRuleOptions {
 
 fn linter(rules: &[&str], options: Option<&ConfigLintRuleOptions>) -> Linter {
     let linter = Linter::with_preset(LintPreset::Incremental).with_enabled_rules(Some(
-        rules.iter().copied().map(vize_l0::String::from).collect(),
+        rules
+            .iter()
+            .copied()
+            .map(vize_shared_lib::String::from)
+            .collect(),
     ));
     match options {
         Some(options) => linter.with_config_rule_options(options),
@@ -215,7 +219,7 @@ fn a_jsx_attribute_has_neither_same_name_spelling() {
     let source = "const A = () => <Comp foo={foo} v-bind:bar={bar} baz />;";
     let observe = |linter: Linter| {
         linter
-            .lint_jsx(source, "A.tsx", vize_atelier_jsx::JsxLang::Tsx)
+            .lint_jsx(source, "A.tsx", vize_compiler_jsx::JsxLang::Tsx)
             .diagnostics
             .iter()
             .map(|diagnostic| {

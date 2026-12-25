@@ -11,9 +11,9 @@ const runtimeDirectory =
 const presetDirectory =
   "tests/_fixtures/differential/lint/setup-export-default-8090/source-custody";
 export const deepPropsFamilyPaths = [
-  "crates/vize_patina/src/rules/script/props_emits.rs",
-  "crates/vize_patina/src/rules/script.rs",
-  "crates/vize_patina/src/linter/script_rules.rs",
+  "linter/linter/src/rules/script/props_emits.rs",
+  "linter/linter/src/rules/script.rs",
+  "linter/linter/src/linter/script_rules.rs",
 ];
 const reader = (root) => (name) => fs.readFileSync(path.join(root, name));
 const matches = (bytes, identity) =>
@@ -25,7 +25,7 @@ const blob = (bytes) =>
 export function authenticateDeepPropsSourceFamily(root, read = reader(root)) {
   read = reviewedNoMutatingSourceReadView(root, read);
   const bytes = read(`${directory}/successor.json`);
-  assert.equal(sha256(bytes), "de01ccf20b54abc69935b2ffa844705b1704bac8f83c07ee832c339ff9aaa161");
+  assert.equal(sha256(bytes), "e51173e798f9765ecf5596b6a2e0713f403d017d4f72ecea40e42a228861fbc3");
   const manifest = JSON.parse(bytes);
   assert.equal(manifest.schema, "vize.lint.props-deep-destructure-api-source-successor");
   assert.equal(manifest.version, 1);
@@ -35,7 +35,7 @@ export function authenticateDeepPropsSourceFamily(root, read = reader(root)) {
   const runtimeBytes = read(`${runtimeDirectory}/successor.json`);
   assert.equal(
     sha256(runtimeBytes),
-    "ea908f5de1c09c19ad59bf9f64bbbabccab676940f584fe754bb8e10f79828cb",
+    "6c36f18d30695c53aef1975cc2c1c3d1e852c38a81053bc47d047d882d2c6174",
   );
   const runtime = JSON.parse(runtimeBytes);
   for (const source of runtime.sources) {
@@ -52,7 +52,7 @@ export function authenticateDeepPropsSourceFamily(root, read = reader(root)) {
   assert(matches(presetBytes, manifest.incomingFamily));
   assert.equal(
     sha256(presetBytes),
-    "7a612fc13dfe59fd50cfa31300980eacfa645e84a410cf6e04ea5777bc8d2e4b",
+    "31a8687c56da33ff4ea46765dbe2069e132fd680ae07b8a556ff237c52b14cf7",
   );
   assert.equal(manifest.incomingFamily.path, `${presetDirectory}/successor.json`);
   const preset = JSON.parse(presetBytes);
@@ -78,7 +78,7 @@ export function authenticateDeepPropsSourceFamily(root, read = reader(root)) {
     assert(matches(historical, previous.before));
     assert(matches(incoming, previous.after));
     if (previous.changed) {
-      assert.equal(previous.path, "crates/vize_patina/src/linter/script_rules/registry/rules.rs");
+      assert.equal(previous.path, "linter/linter/src/linter/script_rules/registry/rules.rs");
       assert.equal(historical.toString().split(preset.change.before).length, 2);
       assert.equal(
         preset.change.after,
@@ -144,7 +144,7 @@ export function authenticateDeepPropsImportCorrection(root, incoming, read = rea
   read = reviewedNoMutatingSourceReadView(root, read);
   const correctionDirectory = `${directory}/import-correction`;
   const bytes = read(`${correctionDirectory}/successor.json`);
-  assert.equal(sha256(bytes), "39cf7ab7633378ab462c6af46443fa0e235b070d067db739eaa040760e3e996f");
+  assert.equal(sha256(bytes), "57d5475e102d92240333549158de3bcaa09c12a3144d2aa888f107075fecd5b3");
   const manifest = JSON.parse(bytes);
   assert.equal(manifest.schema, "vize.lint.props-deep-destructure-import-source-successor");
   assert.equal(manifest.version, 1);
@@ -202,7 +202,7 @@ export function authenticateDeepPropsTraitScopeCorrection(root, incoming, read =
   read = reviewedNoMutatingSourceReadView(root, read);
   const correctionDirectory = `${directory}/trait-scope-correction`;
   const bytes = read(`${correctionDirectory}/successor.json`);
-  assert.equal(sha256(bytes), "9591f993ff7ff20537ffbc532ce84af6ef201ec26e248b99d7788725a7dece59");
+  assert.equal(sha256(bytes), "6e42a5a76014ec019796b35128a3b480f180120c5b80adc89bebfe8145e6a726");
   const manifest = JSON.parse(bytes);
   assert.equal(manifest.schema, "vize.lint.props-deep-destructure-trait-scope-source-successor");
   assert.equal(manifest.version, 1);
@@ -210,7 +210,7 @@ export function authenticateDeepPropsTraitScopeCorrection(root, incoming, read =
   assert.equal(manifest.incomingFamily.path, `${directory}/import-correction/successor.json`);
   const prior = read(manifest.incomingFamily.path);
   assert(matches(prior, manifest.incomingFamily));
-  assert.equal(sha256(prior), "39cf7ab7633378ab462c6af46443fa0e235b070d067db739eaa040760e3e996f");
+  assert.equal(sha256(prior), "57d5475e102d92240333549158de3bcaa09c12a3144d2aa888f107075fecd5b3");
   assert.deepEqual(JSON.parse(prior), incoming);
   assert.deepEqual(manifest.changedPaths, [deepPropsFamilyPaths[2]]);
   assert.equal(manifest.sources.length, 12);

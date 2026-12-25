@@ -1,6 +1,6 @@
 //! `--report-unused-disable-directives` for template comments.
 
-use vize_patina::{LintPreset, Linter};
+use vize_linter::{LintPreset, Linter};
 
 fn lint(source: &str, report: bool) -> Vec<(&'static str, String, String)> {
     Linter::with_preset(LintPreset::Opinionated)

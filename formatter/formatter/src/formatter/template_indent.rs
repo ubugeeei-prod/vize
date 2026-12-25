@@ -8,7 +8,7 @@ use super::raw_mask::compute_raw_line_mask;
 use super::raw_mask::starts_v_pre_attribute_at;
 use crate::template::WHITESPACE_SIGNIFICANT_NATIVE_ELEMENTS;
 use memchr::{memchr, memchr2, memchr3};
-use vize_l0::string_builder::TextBuf;
+use vize_shared_lib::string_builder::TextBuf;
 
 /// Whether the full raw-region lexer can mark any continuation line.
 ///
@@ -234,7 +234,7 @@ fn write_line(output: &mut TextBuf, line: &str, indent: &str, newline: &str, raw
 mod tests {
     use super::compute_raw_line_mask;
     use super::needs_raw_line_mask;
-    use vize_l0::string_builder::TextBuf;
+    use vize_shared_lib::string_builder::TextBuf;
 
     // The writers take `&mut TextBuf` and `&str`; these keep the retained
     // byte-level test bodies unchanged.

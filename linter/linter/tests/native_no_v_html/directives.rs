@@ -1,6 +1,6 @@
 use super::support::{LOCALES, expected, parity, span, warning};
-use vize_l0::{Span, cstr};
-use vize_patina::{Rule, RuleCategory, Severity, rules::vue::NoVHtml};
+use vize_linter::{Rule, RuleCategory, Severity, rules::vue::NoVHtml};
+use vize_shared_lib::{Span, cstr};
 
 #[test]
 fn registered_warning_essential_nonfixable_metadata_is_retained() {

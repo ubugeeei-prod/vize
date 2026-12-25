@@ -5,8 +5,8 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 
 export const lspMarkerProductionPaths = [
-  "crates/vize_maestro/src/server/state/project_contexts/root_discovery.rs",
-  "crates/vize_maestro/src/server/state/project_contexts/root_discovery/",
+  "language_tools/server/src/server/state/project_contexts/root_discovery.rs",
+  "language_tools/server/src/server/state/project_contexts/root_discovery/",
 ] as const;
 
 interface LspMarkerSourceSelection {
@@ -117,7 +117,8 @@ export function selectLspMarkerSources(options: {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
-  const git = (args: string[]) => execFileSync("git", args, { encoding: "utf8" }).trim();
+  const git = (args: string[]) =>
+    execFileSync("git", args, { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 }).trim();
   const receiptPath = process.argv[2];
   assert.ok(receiptPath);
   if (process.argv[3] === "--record-production-diff") {

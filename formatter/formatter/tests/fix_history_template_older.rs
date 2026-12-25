@@ -1,6 +1,6 @@
 //! Whole public formatter output for older fix-history regressions (#6882).
 #![expect(clippy::unwrap_used, reason = "history fixtures assert by panicking")]
-use vize_glyph::{FormatOptions, format_sfc, format_template};
+use vize_formatter::{FormatOptions, format_sfc, format_template};
 
 fn snapshot_bytes(name: &str, output: &str) {
     insta::with_settings!({prepend_module_to_snapshot => false}, {

@@ -31,7 +31,7 @@ test("legacy vscode-art language and grammar declarations stay self-consistent",
     };
     name?: string;
     publisher?: string;
-  }>("editors/vscode-art/package.json");
+  }>("gallery/adapters/vscode-art/package.json");
 
   assert.equal(manifest.publisher, "vize");
   assert.equal(manifest.name, "vize-art");
@@ -51,7 +51,7 @@ test("legacy vscode-art language and grammar declarations stay self-consistent",
 
   // The referenced grammar file must exist and declare the same scopeName the
   // manifest promises, or VS Code silently fails to tokenize art-vue documents.
-  const grammarRelativePath = path.join("editors/vscode-art", grammar.path);
+  const grammarRelativePath = path.join("gallery/adapters/vscode-art", grammar.path);
   assert.equal(
     fs.existsSync(path.join(root, grammarRelativePath)),
     true,
@@ -68,7 +68,11 @@ test("legacy vscode-art language and grammar declarations stay self-consistent",
     [undefined, undefined, undefined],
   );
   for (const file of [language.configuration, grammar.path])
-    assert.equal(fs.statSync(path.join(root, "editors/vscode-art", file!)).isFile(), true, file);
+    assert.equal(
+      fs.statSync(path.join(root, "gallery/adapters/vscode-art", file!)).isFile(),
+      true,
+      file,
+    );
 
   const embeddedLanguages = grammar.embeddedLanguages ?? {};
   assert.equal(embeddedLanguages["source.ts"], "typescript");
@@ -84,7 +88,7 @@ test("legacy vscode-art language-configuration comments, brackets, and folding a
     folding?: { markers?: { end?: string; start?: string } };
     surroundingPairs?: string[][];
     wordPattern?: string;
-  }>("editors/vscode-art/language-configuration.json");
+  }>("gallery/adapters/vscode-art/language-configuration.json");
 
   assert.deepEqual(config.comments?.blockComment, ["<!--", "-->"]);
   assert.deepEqual(config.brackets, [

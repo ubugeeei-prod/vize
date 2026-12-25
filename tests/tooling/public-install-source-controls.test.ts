@@ -7,17 +7,14 @@ import os from "node:os";
 import path from "node:path";
 import { describe, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import {
-  collect,
-  type CollectArguments,
-} from "../../tools/support/release/public_install/collect.ts";
+import { collect, type CollectArguments } from "../../.x/support/release/public_install/collect.ts";
 import {
   overrides,
   producerAuthority,
   sourceFile,
   sourceIdentity,
   sourceManifests,
-} from "../../tools/support/release/public_install/identity.ts";
+} from "../../.x/support/release/public_install/identity.ts";
 
 const repository = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 for (const key of [...overrides, "VIZE_PUBLIC_NATIVE_CUSTODY", "VIZE_OXLINT_NATIVE_CUSTODY"])
@@ -32,9 +29,9 @@ type Manifest = Record<string, unknown> & {
   optionalDependencies?: Record<string, string>;
 };
 const manifestPaths = [
-  "npm/cli/package.json",
-  "npm/linter/oxlint/package.json",
-  "npm/native/package.json",
+  "cli/npm/vize/package.json",
+  "linter/adapters/oxlint/package.json",
+  "ffi/node/package.json",
 ];
 const actualHead = execFileSync("git", ["--no-replace-objects", "rev-parse", "HEAD"], {
   cwd: repository,
@@ -47,9 +44,9 @@ const original = new Map(
   ]),
 );
 const cliManifest = (): Manifest =>
-  structuredClone(original.get("npm/cli/package.json") as Manifest);
+  structuredClone(original.get("cli/npm/vize/package.json") as Manifest);
 const workspaceText = sourceFile(repository, actualHead, "pnpm-workspace.yaml").toString("utf8");
-const wrapper = sourceFile(repository, actualHead, "npm/cli/bin/vize");
+const wrapper = sourceFile(repository, actualHead, "cli/npm/vize/bin/vize");
 
 function fixture(t: { after: (fn: () => void) => void }) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "public-install-source-")));
@@ -73,8 +70,8 @@ function fixture(t: { after: (fn: () => void) => void }) {
       (_, start: string, end: string) => `${start}${version}${end}`,
     );
     fs.writeFileSync(path.join(root, "pnpm-workspace.yaml"), workspace);
-    fs.mkdirSync(path.join(root, "npm/cli/bin"), { recursive: true });
-    fs.writeFileSync(path.join(root, "npm/cli/bin/vize"), wrapper);
+    fs.mkdirSync(path.join(root, "cli/npm/vize/bin"), { recursive: true });
+    fs.writeFileSync(path.join(root, "cli/npm/vize/bin/vize"), wrapper);
   };
   const commit = (): string => {
     git("add", ".");
@@ -129,18 +126,18 @@ describe("SourceControls", () => {
   test("wrong H versions, native edges, platform and Corsa refuse", (t) => {
     const f = fixture(t);
     const mutations: readonly [string, string, string | null, string][] = [
-      ["npm/cli/package.json", "version", null, "0.998.0"],
-      ["npm/native/package.json", "version", null, "0.998.0"],
-      ["npm/cli/package.json", "dependencies", "@vizejs/native", "workspace:^"],
-      ["npm/cli/package.json", "dependencies", "@vizejs/native", "0.998.0"],
+      ["cli/npm/vize/package.json", "version", null, "0.998.0"],
+      ["ffi/node/package.json", "version", null, "0.998.0"],
+      ["cli/npm/vize/package.json", "dependencies", "@vizejs/native", "workspace:^"],
+      ["cli/npm/vize/package.json", "dependencies", "@vizejs/native", "0.998.0"],
       [
-        "npm/cli/package.json",
+        "cli/npm/vize/package.json",
         "optionalDependencies",
         "@typescript/typescript-darwin-arm64",
         "catalog:wrong",
       ],
       [
-        "npm/linter/oxlint/package.json",
+        "linter/adapters/oxlint/package.json",
         "optionalDependencies",
         "@vizejs/native-darwin-arm64",
         "0.998.0",
@@ -173,7 +170,7 @@ describe("SourceControls", () => {
 
   test("historical bundled H stays distinct from current explicit-provider source", (t) => {
     const f = fixture(t);
-    const file = path.join(f.root, "npm/cli/package.json");
+    const file = path.join(f.root, "cli/npm/vize/package.json");
     const manifest = JSON.parse(fs.readFileSync(file, "utf8"));
     manifest.optionalDependencies = {
       "@typescript/typescript-darwin-arm64": "catalog:corsa-runtime",
@@ -317,7 +314,7 @@ describe("SourceControls", () => {
     const head = f.commit();
     assert.throws(() => sourceManifests(f.root, source(head)));
     f.writeShape("0.999.0");
-    fs.writeFileSync(path.join(f.root, "npm/cli/bin/vize"), "inert replacement wrapper");
+    fs.writeFileSync(path.join(f.root, "cli/npm/vize/bin/vize"), "inert replacement wrapper");
     f.git("add", ".");
     const replacement = f.git(
       "commit-tree",
@@ -328,8 +325,8 @@ describe("SourceControls", () => {
       "inert replacement",
     );
     f.git("replace", head, replacement);
-    assert.equal(f.git("show", `${head}:npm/cli/bin/vize`), "inert replacement wrapper");
-    assert.ok(sourceFile(f.root, head, "npm/cli/bin/vize").equals(wrapper));
+    assert.equal(f.git("show", `${head}:cli/npm/vize/bin/vize`), "inert replacement wrapper");
+    assert.ok(sourceFile(f.root, head, "cli/npm/vize/bin/vize").equals(wrapper));
     assert.equal(sourceIdentity(f.root, f.cut, head, "v0.999.0", "123").H, head);
     assert.throws(() => sourceManifests(f.root, source(head)));
   });
@@ -361,7 +358,7 @@ describe("SourceControls", () => {
     // manifest/catalog bytes into owned actual C -> H history for this law.
     // The copied shape is inert control data, never publication authority.
     const f = fixture(t);
-    for (const name of [...manifestPaths, "pnpm-workspace.yaml", "npm/cli/bin/vize"]) {
+    for (const name of [...manifestPaths, "pnpm-workspace.yaml", "cli/npm/vize/bin/vize"]) {
       fs.mkdirSync(path.dirname(path.join(f.root, name)), { recursive: true });
       fs.writeFileSync(path.join(f.root, name), sourceFile(repository, actualHead, name));
     }

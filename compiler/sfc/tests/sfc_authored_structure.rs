@@ -6,7 +6,7 @@
 //! The expected SSR markup is Vue 3.5.35's `compileTemplate` output for the
 //! same template, and the DOM trees are the ones Vue builds.
 
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcCompileResult, SfcError, SfcParseOptions, TemplateCompileOptions,
     compile_sfc, parse_sfc,
 };

@@ -30,6 +30,6 @@ steps = new Listing {
     name = "Publish to the VS Code Marketplace"
     // Only this step reads the registry token.
     env { VSCE_PAT = "${{ secrets.VSCE_PAT }}" }
-    run = "node tools/support/release/publish_vscode_extension/main.ts editor-extensions/editors/vscode/dist/vize.vsix"
+    run = "node .x/support/release/publish_vscode_extension/main.ts editor-extensions/language_tools/editors/vscode/dist/vize.vsix"
   }
 }

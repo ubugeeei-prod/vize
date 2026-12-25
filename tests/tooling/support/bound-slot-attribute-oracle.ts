@@ -97,7 +97,7 @@ function providerError(error: unknown): ProviderError {
 }
 
 export async function captureOracle({
-  benchmarkManifest = path.join(root, "tools/benchmarks/scripts/package.json"),
+  benchmarkManifest = path.join(root, ".x/benchmarks/scripts/package.json"),
   onRecorded = async () => {},
 }: {
   benchmarkManifest?: string | undefined;

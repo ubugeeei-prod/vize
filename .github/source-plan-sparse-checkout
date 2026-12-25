@@ -20,13 +20,13 @@
 /**/build.rs
 /tests/vize_test_runner/src/coverage.rs
 /tests/vize_test_runner/src/dump_patches.rs
-/tools/benchmarks/crates/vize/doctor_tui.rs
+/.x/benchmarks/crates/vize/doctor_tui.rs
 # Literal runtime imports used while selecting affected tooling tests.
-/crates/vize_carton/src/config/loader/module-runtime.mjs
-/crates/vize_carton/src/config/loader/vite-runtime.mjs
-/crates/vize_carton/src/config/loader/vite-runtime-validation.js
-/crates/vize_carton/src/config/loader/plugin-*.js
-/crates/vize_carton/src/config/loader/plugin-registry.json
+/shared/carton/src/config/loader/module-runtime.mjs
+/shared/carton/src/config/loader/vite-runtime.mjs
+/shared/carton/src/config/loader/vite-runtime-validation.js
+/shared/carton/src/config/loader/plugin-*.js
+/shared/carton/src/config/loader/plugin-registry.json
 # Runtime JSON imports: the planner follows an import edge only when its
 # target exists in this checkout.
 /playground/e2e/fixtures/generated-code-snapshot-successors-*.json
@@ -38,10 +38,32 @@
 /tests/_fixtures/differential/compiler/vapor-literal-object-styles-10749/admission-source-pairs.json
 /tests/_fixtures/differential/typechecker/vue2-rename-context-custody/*successor.json
 /tests/_fixtures/tooling/native-smoke-release-payloads.json
+# Originals of the files that the role move renamed.
+/tests/_fixtures/byte-custody-history/
 /.github/
-/tools/
-/npm/
-/editors/vscode/test/
+/.x/
+/cli/npm/
+/ffi/native-host-fixture/
+/ffi/node/
+/ffi/wasm/
+/formatter/adapters/prettier/
+/gallery/mcp/
+/gallery/adapters/nuxt/
+/gallery/adapters/vite-plugin/
+/inspector/devtools/
+/builders/
+/linter/adapters/eslint/
+/linter/adapters/nuxt-lint-config/
+/linter/adapters/oxlint/
+/linter/plugin-sdk/
+/shared/i18n/
+/tui/create/
+/tui/fresco/
+/tui/native/
+/typechecker/adapters/typescript-plugin/
+/typechecker/adapters/volar/
+/ui/
+/language_tools/editors/vscode/test/
 /tests/tooling/
 /tests/tsconfig.json
 /tests/**/*.ts

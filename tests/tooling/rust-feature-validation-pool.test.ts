@@ -10,14 +10,14 @@ import { test } from "node:test";
 import { runInNewContext } from "node:vm";
 import { parse } from "yaml";
 
-import { generatedBody } from "../../tools/support/ci/generated-header.ts";
+import { generatedBody } from "../../.x/support/ci/generated-header.ts";
 import {
   allRustFeatureRows,
   rustFeatureLaneInputs,
   rustFeatureRow,
   selectRustFeatureRows,
-} from "../../tools/support/ci/rust-feature-tests.ts";
-import { rustFeatureJobRows } from "../../tools/support/ci/rust-feature-batches.ts";
+} from "../../.x/support/ci/rust-feature-tests.ts";
+import { rustFeatureJobRows } from "../../.x/support/ci/rust-feature-batches.ts";
 import { withoutDeclarationEvidence } from "./support/declaration-evidence-successor.ts";
 import { withoutReceiptRetention } from "./support/receipt-retention-successor.ts";
 
@@ -69,7 +69,7 @@ function requireFeaturePoolSuccessor(source: string): FeatureJob {
   const priorReport = read("tests/tooling/fixtures/rust-report-vp-bootstrap.before.yml.txt");
   assert.equal(
     createHash("sha256").update(priorReport).digest("hex"),
-    "a7a8b625c3b2c88a4c4fb5ccd19a83fc6f20001c5bece1795a6b68a6d99d42a8",
+    "7c25804a1878f5b42c5b6e30591747e52a1355633278e112d699a35d5f67c8e0",
     "the complete original report remains frozen",
   );
   // Retiring the final report also removed its one blank-line separator.
@@ -78,7 +78,7 @@ function requireFeaturePoolSuccessor(source: string): FeatureJob {
     live.slice(0, start) + job.replace(after, before) + "\n" + priorReport.toString("utf8");
   assert.equal(
     digest(Buffer.from(original)),
-    "00ad9881c85c59b013c2424c854ce8e72dcb521def563cf538ff031d9fd78647",
+    "117e0cd2f63174761eb9147e9df87f33496ada9019b5e3b76d78a1bd4cafe0b5",
     "commands, selection, gates, profiles, environment and evidence stay unchanged",
   );
   return (parse(source) as { jobs: Record<string, FeatureJob> }).jobs["rust-feature-tests"]!;
@@ -147,7 +147,7 @@ void test("only the exact logical Linux32 label moves", () => {
 
 const fullFeatureCurrent = read(".github/workflows/01-rust-feature-tests.yml").toString("utf8");
 const fullFeatureHistoricalDigest =
-  "ffee982e91d45f8d070cdad5d90bed419cb46639dc0dec0ccbb9e5bf72057ecd";
+  "88deada76cc0157b97939d626bffc4eba5fb27fcfa4f2d6eda7b2467161a34e1";
 
 void test("scheduled and manual full feature qualification retain their complete original workflow bytes", () => {
   assert.equal(digest(Buffer.from(fullFeatureCurrent)), fullFeatureHistoricalDigest);
@@ -247,8 +247,8 @@ const replacements: Array<[string, string, string, boolean?]> = [
   ["reduced row arguments", "      ROWS: ${{ matrix.rows }}", '      ROWS: ""'],
   [
     "changed row command",
-    'run: node tools/ci/commands/rust-feature-tests.ts run "$ROWS"',
-    'run: node tools/ci/commands/rust-feature-tests.ts run "profile-allocations"',
+    'run: node .x/ci/commands/rust-feature-tests.ts run "$ROWS"',
+    'run: node .x/ci/commands/rust-feature-tests.ts run "profile-allocations"',
   ],
   [
     "unlocked installation",

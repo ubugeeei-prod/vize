@@ -12,8 +12,8 @@
 //! own.
 
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
-use vize_l0::String;
-use vize_l1_to_l2::lower::pug::PugSourceMap;
+use vize_ir_l1_to_l2::lower::pug::PugSourceMap;
+use vize_shared_lib::String;
 
 use crate::types::{
     SfcCompileExperimentalOptions, SfcCompileOptions, SfcCompileResult, SfcDescriptor, SfcError,
@@ -161,7 +161,7 @@ pub(super) fn compile_sfc_targets_inner_with_dependency_capture(
         ),
         ComponentCase::Setup(script_setup) => {
             let (sources, mut runs) = SetupSources::new(&prelude, script_setup);
-            let setup_arena = vize_l0::Allocator::default();
+            let setup_arena = vize_shared_lib::Allocator::default();
             // The setup facts read only call-level template options.
             let analyzed = setup_component::analyze(
                 &setup_arena,

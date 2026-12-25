@@ -3,8 +3,8 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
-const rust = read("crates/vize_vitrine/src/napi/language_code.rs");
-const declarations = read("npm/native/index.d.ts");
+const rust = read("ffi/ffi/src/napi/language_code.rs");
+const declarations = read("ffi/node/index.d.ts");
 
 /** The `///` lines directly above `marker`, skipping its attributes. */
 function rustDoc(marker: string): string {

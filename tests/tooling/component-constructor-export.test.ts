@@ -1,17 +1,17 @@
 import assert from "node:assert/strict";
-import { recordedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 import {
   beforeNamedComponent,
   namedComponentSource,
-} from "../../tools/support/compat/content-mapper/named-component-transition.ts";
+} from "../../.x/support/compat/content-mapper/named-component-transition.ts";
 import {
   beforeConstructorExport,
   constructorExportSource,
   readHistoricalConstructorSource,
-} from "../../tools/support/compat/content-mapper/component-constructor-export-transition.ts";
+} from "../../.x/support/compat/content-mapper/component-constructor-export-transition.ts";
 
 const root = new URL("../../", import.meta.url);
 const sha = (text: string) => createHash("sha256").update(text).digest("hex");

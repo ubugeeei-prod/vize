@@ -40,8 +40,8 @@
 //! for it through [`crate::rules::script::ScriptRule::uses_template_ast`], and
 //! when the template failed to parse.
 
-use vize_croquis::types::ResolvedTypeWorld;
-use vize_l1::markup::SurfaceTree;
+use vize_ir_l1::markup::SurfaceTree;
+use vize_semantic::types::ResolvedTypeWorld;
 
 /// Cross-block context handed to a script rule when the linted block is part of
 /// an SFC. See the module documentation for how the three channels differ.
@@ -170,10 +170,10 @@ pub(crate) enum TemplateSideReads<'a> {
     /// The binding analysis recorded the template side's reads. The relation
     /// itself says whether every block was walked.
     Analyzed {
-        reads: &'a vize_croquis::croquis::TemplateBindingReads,
+        reads: &'a vize_semantic::croquis::TemplateBindingReads,
         /// The component's runtime bindings, which a template name resolves
         /// to before any other source.
-        bindings: &'a vize_croquis::BindingMetadata,
+        bindings: &'a vize_semantic::BindingMetadata,
         /// Whether `bindings` holds every prop. Props typed by an import that
         /// did not resolve can declare any name.
         bindings_complete: bool,
@@ -228,8 +228,8 @@ impl TemplateSideReads<'_> {
             || !bindings_complete
             || name.starts_with('$')
             || bindings.contains(name)
-            || vize_croquis::builtins::is_js_global(name)
-            || vize_croquis::builtins::is_vue_builtin(name)
+            || vize_semantic::builtins::is_js_global(name)
+            || vize_semantic::builtins::is_vue_builtin(name)
         {
             return None;
         }

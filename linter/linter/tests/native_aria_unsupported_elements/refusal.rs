@@ -1,9 +1,9 @@
 use super::support::{LOCALES, complete, error, expected, parser, registered, selected, span};
-use vize_l0::{Allocator, Span, cstr};
-use vize_l1::markup::TagAnalysisRefusal;
-use vize_patina::native::{
+use vize_ir_l1::markup::TagAnalysisRefusal;
+use vize_linter::native::{
     NativeLintRefusal, NativeSyntaxLint, header_facts::NativeHeaderFactError,
 };
+use vize_shared_lib::{Allocator, Span, cstr};
 
 #[test]
 fn later_dynamic_object_and_custom_heads_refuse_without_omitting_original_errors() {

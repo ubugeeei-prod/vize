@@ -39,7 +39,7 @@ default-invocation measurements. This preparation slice does not establish the
 
 [Result decision](https://github.com/ubugeeei-prod/vize/issues/7698#issuecomment-5975755104).
 [Raw paired receipt](./evidence/2026-10-04-check-import-occurrence-cache.json)
-and [actual profile](../../../tools/benchmarks/results/typechecker-rejected-import-occurrence-profile.json).
+and [actual profile](../../../.x/benchmarks/results/typechecker-rejected-import-occurrence-profile.json).
 
 Fifty alternating paired default checks compare exact main `da66dc241c` to
 source candidate `a2f8356f86`, built with the same `ci-opt` profile, Corsa 7.0.2

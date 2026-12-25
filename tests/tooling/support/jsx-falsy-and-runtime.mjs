@@ -28,7 +28,7 @@ for (const key of [
 ])
   globalThis[key] = key === "window" ? window : window[key];
 const Vue = await loadRuntime();
-const fromUi = createRequire(new URL("../../../npm/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
 const fromVue = createRequire(fromUi.resolve("vue-vapor-runtime/package.json"));
 const SSR = fromVue("vue/server-renderer");
 const compilerVersions = {
@@ -315,7 +315,7 @@ if (fixtures.ternary) {
   const recording = JSON.parse(
     readFileSync(
       new URL(
-        "../../../crates/vize_atelier_jsx/tests/babel_compat/fixtures/babel-output.json",
+        "../../../compiler/jsx/tests/babel_compat/fixtures/babel-output.json",
         import.meta.url,
       ),
       "utf8",

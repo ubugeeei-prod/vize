@@ -11,8 +11,8 @@ use oxc_ast::{
     builder::{AstBuilder, NONE},
 };
 use oxc_span::{GetSpan, SourceType, Span};
-use vize_atelier_sfc::SfcDescriptor;
-use vize_l0::String;
+use vize_compiler_sfc::SfcDescriptor;
+use vize_shared_lib::String;
 
 pub(super) struct Source {
     pub text: String,

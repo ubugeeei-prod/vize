@@ -6,23 +6,23 @@ name = "cargo-semver-checks (${{ matrix.crate }})"
 `runs-on` = ci.linuxValidation
 `timeout-minutes` = 25
 permissions { contents = "read" }
-// Keep this list in sync with crates published by tools/support/release/publish_crates.
+// Keep this list in sync with crates published by .x/support/release/publish_crates.
 strategy {
   `fail-fast` = false
   matrix {
     crate = new Listing {
-      "vize_armature"
+      "vize_parser"
       "vize_atelier_core"
-      "vize_atelier_dom"
-      "vize_atelier_sfc"
-      "vize_atelier_ssr"
-      "vize_atelier_vapor"
+      "vize_compiler_vdom"
+      "vize_compiler_sfc"
+      "vize_compiler_ssr"
+      "vize_compiler_vapor"
       "vize_carton"
-      "vize_croquis"
-      "vize_fresco"
-      "vize_musea"
-      "vize_relief"
-      "vize_l1_to_l2"
+      "vize_semantic"
+      "vize_tui"
+      "vize_gallery"
+      "vize_ast"
+      "vize_ir_l1_to_l2"
     }
   }
 }
@@ -72,6 +72,6 @@ steps = new Listing {
       BASELINE_REV = "${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || (github.event_name == 'push' && github.event.before || '') }}"
       RUSTUP_TOOLCHAIN = "1.100.0"
     }
-    run = #"node tools/ci/commands/github/check-semver.ts "${{ matrix.crate }}""#
+    run = #"node .x/ci/commands/github/check-semver.ts "${{ matrix.crate }}""#
   }
 }

@@ -1,13 +1,55 @@
+// The native workflow runs this file outside a checkout, so it imports nothing.
+// Releases from before the role folders keep their packages in `npm`.
+export const packageRoots = [
+  "builders",
+  "cli/npm",
+  "ffi/native-host-fixture",
+  "ffi/node",
+  "ffi/wasm",
+  "formatter/adapters/prettier",
+  "gallery/mcp",
+  "gallery/adapters/nuxt",
+  "gallery/adapters/vite-plugin",
+  "inspector/devtools",
+  "linter/adapters/eslint",
+  "linter/adapters/nuxt-lint-config",
+  "linter/adapters/oxlint",
+  "linter/plugin-sdk",
+  "shared/i18n",
+  "tui/create",
+  "tui/fresco",
+  "tui/native",
+  "typechecker/adapters/typescript-plugin",
+  "typechecker/adapters/volar",
+  "ui",
+  "npm",
+];
+const inPackages = (path) => packageRoots.some((root) => path.startsWith(`${root}/`));
+const editorManifests = [
+  "language_tools/editors/vscode/package.json",
+  "gallery/adapters/vscode-art/package.json",
+  "editors/vscode/package.json",
+  "editors/vscode-art/package.json",
+];
+const zedManifests = ["language_tools/editors/zed", "editors/zed"].flatMap((folder) => [
+  `${folder}/extension.toml`,
+  `${folder}/Cargo.toml`,
+]);
+const cargoLocks = [
+  "Cargo.lock",
+  "language_tools/editors/zed/Cargo.lock",
+  "editors/zed/Cargo.lock",
+  "examples/volt-target/Cargo.lock",
+];
+
 /** Rewrites one manifest's version fields the way the release stamp does. */
 export function rewriteVersionMetadata(path, content, old, next) {
   const packageJson =
-    path.endsWith("/package.json") &&
-    (path.startsWith("npm/") ||
-      ["editors/vscode/package.json", "editors/vscode-art/package.json"].includes(path));
-  const readme = path === "README.md" || (path.startsWith("npm/") && path.endsWith("/README.md"));
+    path.endsWith("/package.json") && (inPackages(path) || editorManifests.includes(path));
+  const readme = path === "README.md" || (inPackages(path) && path.endsWith("/README.md"));
   // Preserve read-only metadata custody for historical published integrations.
   const cargoLock =
-    ["Cargo.lock", "editors/zed/Cargo.lock", "examples/volt-target/Cargo.lock"].includes(path) ||
+    cargoLocks.includes(path) ||
     (path.startsWith("davinci/vize_extension_host/tests/guests/") && path.endsWith("/Cargo.lock"));
   let section = "",
     pkg = "",
@@ -45,7 +87,7 @@ export function rewriteVersionMetadata(path, content, old, next) {
         return line.replace(old, next);
       }
       if (
-        ["editors/zed/Cargo.toml", "editors/zed/extension.toml"].includes(path) &&
+        zedManifests.includes(path) &&
         !replaced &&
         trimmed.startsWith('version = "') &&
         trimmed.endsWith('"') &&
@@ -93,13 +135,7 @@ export function rewriteVersionMetadata(path, content, old, next) {
 
 export function metadataCandidate(path) {
   return (
-    [
-      "Cargo.toml",
-      "editors/zed/extension.toml",
-      "editors/zed/Cargo.toml",
-      "pnpm-workspace.yaml",
-      "pnpm-lock.yaml",
-    ].includes(path) ||
+    ["Cargo.toml", ...zedManifests, "pnpm-workspace.yaml", "pnpm-lock.yaml"].includes(path) ||
     ["Cargo.lock", "package.json", "README.md"].some((name) => path.endsWith(name))
   );
 }

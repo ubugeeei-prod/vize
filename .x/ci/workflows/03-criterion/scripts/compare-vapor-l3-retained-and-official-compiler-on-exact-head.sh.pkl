@@ -4,7 +4,7 @@ interpreter = "bash"
 
 commands {
   #"""
-  node head/tools/benchmarks/scripts/vapor-compiler-compare.ts \
+  node head/.x/benchmarks/scripts/vapor-compiler-compare.ts \
     --head-sha "$HEAD_SHA" \
     --criterion "$GITHUB_WORKSPACE/head/target/criterion-ab-head.json" \
     --out "$GITHUB_WORKSPACE/vapor-compiler-comparison.json" \

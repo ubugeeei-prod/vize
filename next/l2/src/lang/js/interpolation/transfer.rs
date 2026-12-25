@@ -2,9 +2,9 @@
 
 use crate::expr::JsExpr;
 use crate::expr::js::{JsCoordinateError, JsCoordinates, JsSegment};
-use vize_l0::Vec;
-use vize_l1::embed::DecodeSegmentKind;
-use vize_l1::markup::InterpolationView;
+use vize_ir_l1::embed::DecodeSegmentKind;
+use vize_ir_l1::markup::InterpolationView;
+use vize_shared_lib::Vec;
 
 pub(super) fn retain<'a>(
     original: &InterpolationView<'_, 'a>,

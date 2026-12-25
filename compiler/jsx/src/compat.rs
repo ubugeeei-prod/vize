@@ -1,6 +1,6 @@
 //! `@vue/babel-plugin-jsx` compatibility mode selection (#3391).
 //!
-//! Vize's JSX/TSX compiler emits through `vize_atelier_dom` / `vize_atelier_vapor`,
+//! Vize's JSX/TSX compiler emits through `vize_compiler_vdom` / `vize_compiler_vapor`,
 //! so its output is template-compiler shaped: a block tree, lowered `v-if` /
 //! `v-for`, and patch flags on every node. `@vue/babel-plugin-jsx` emits bare
 //! `createVNode` calls, never opens a block, leaves `&&` / `?:` / `.map()` as
@@ -81,10 +81,10 @@ pub enum JsxCompatMode {
 
 impl JsxCompatMode {
     /// The level-shared semantics this mode selects for a file.
-    pub const fn semantics(self) -> vize_l0::dialect::JsxSemantics {
+    pub const fn semantics(self) -> vize_shared_lib::dialect::JsxSemantics {
         match self {
-            Self::Native => vize_l0::dialect::JsxSemantics::Vize,
-            Self::Babel => vize_l0::dialect::JsxSemantics::Babel,
+            Self::Native => vize_shared_lib::dialect::JsxSemantics::Vize,
+            Self::Babel => vize_shared_lib::dialect::JsxSemantics::Babel,
         }
     }
 

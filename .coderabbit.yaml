@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/repository/.coderabbit.yaml.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/repository/.coderabbit.yaml.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 # yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
 
 language: en-US
@@ -33,18 +33,18 @@ reviews:
     - "!**/.cache/**"
     - "!tests/_fixtures/_git/**"
     - "!tests/snapshots/**"
-    - "!crates/**/src/snapshots/**"
-    - "!npm/**/src/__snapshots__/**"
+    - "!**/src/snapshots/**"
+    - "!**/src/__snapshots__/**"
     - "!**/*.snap"
     - "!**/*.tar.gz"
     - "!**/*.vsix"
 
   path_instructions:
-    - path: "crates/**"
+    - path: "**/*.rs"
       instructions: |
         Focus on parser/compiler correctness, source locations, UTF-8/UTF-16 offset handling, and panic-free LSP behavior. Flag changes that only work for small fixtures but break real Vue/Nuxt projects.
 
-    - path: "npm/**"
+    - path: "**/package.json"
       instructions: |
         Check package boundaries, peer/optional dependency behavior, ESM/CJS compatibility, and whether published files stay usable from a consumer project rather than only inside the monorepo.
 

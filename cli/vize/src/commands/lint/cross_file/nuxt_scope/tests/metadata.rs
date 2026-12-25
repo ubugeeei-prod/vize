@@ -138,7 +138,11 @@ fn manifest_bytes_and_directory_entries_have_actual_read_bounds() {
     let directory = fixture.root.join("large");
     std::fs::create_dir(&directory).unwrap();
     for index in 0..4097 {
-        std::fs::write(directory.join(vize_l0::cstr!("item-{index}").as_str()), b"").unwrap();
+        std::fs::write(
+            directory.join(vize_shared_lib::cstr!("item-{index}").as_str()),
+            b"",
+        )
+        .unwrap();
     }
     let mut io = ProbeIo::default();
     assert!(io.directory(&directory).is_none());
@@ -274,7 +278,7 @@ fn a_shared_probe_cannot_open_more_than_six_distinct_manifests() {
     for index in 0..7 {
         let root = fixture
             .root
-            .join(vize_l0::cstr!("manifest-{index}").as_str());
+            .join(vize_shared_lib::cstr!("manifest-{index}").as_str());
         fixture.package(&root, "rc9", "3.1.0");
         assert_eq!(io.manifest(&root).is_some(), index < 6);
     }

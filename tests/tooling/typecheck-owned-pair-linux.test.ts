@@ -7,12 +7,12 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 import { processResultArgs } from "./support/program-path.ts";
-import { runLinuxInvocation } from "../../tools/benchmarks/scripts/typecheck-owned-pair-run.ts";
-import { assertCacheEviction } from "../../tools/benchmarks/scripts/typecheck-owned-os-cache.ts";
+import { runLinuxInvocation } from "../../.x/benchmarks/scripts/typecheck-owned-pair-run.ts";
+import { assertCacheEviction } from "../../.x/benchmarks/scripts/typecheck-owned-os-cache.ts";
 import {
   procStatHasAddressSpace,
   readTree,
-} from "../../tools/benchmarks/scripts/lsp-vs-volar-metrics.ts";
+} from "../../.x/benchmarks/scripts/lsp-vs-volar-metrics.ts";
 
 const enabled = process.platform === "linux" && process.env.GITHUB_ACTIONS === "true";
 test(

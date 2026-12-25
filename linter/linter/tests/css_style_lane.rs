@@ -1,7 +1,7 @@
 //! `linter/css-style-lane-11550`: the deliberate findings of the L1 style
 //! lane (#13222, #13234) in every style language, pinned as authored slices.
 
-use vize_patina::{LintPreset, Linter};
+use vize_linter::{LintPreset, Linter};
 
 const SOURCE: &str = include_str!(
     "../../../tests/_fixtures/differential/linter/css-style-lane-11550/StyleLanguages.vue.txt"

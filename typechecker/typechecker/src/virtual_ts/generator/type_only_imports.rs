@@ -5,7 +5,7 @@ use oxc_ast::ast::{ImportDeclarationSpecifier, ImportOrExportKind, Statement};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use vize_carton::{CompactString, FxHashSet};
-use vize_croquis::Croquis;
+use vize_semantic::Croquis;
 
 use super::global_components::GlobalComponentPlan;
 use super::imports::TypeOnlyImportPlan;
@@ -39,8 +39,9 @@ fn should_collect_syntactic_type_only_imported_names(
     global_components: &GlobalComponentPlan<'_>,
     has_options_api_props: bool,
 ) -> bool {
-    (global_components.enabled() && !vize_croquis::facts::component_usage_slice(summary).is_empty())
-        || !vize_croquis::facts::used_components_empty(summary)
+    (global_components.enabled()
+        && !vize_semantic::facts::component_usage_slice(summary).is_empty())
+        || !vize_semantic::facts::used_components_empty(summary)
         || summary.macros.define_props().is_some()
         || !summary.macros.models().is_empty()
         || has_options_api_props

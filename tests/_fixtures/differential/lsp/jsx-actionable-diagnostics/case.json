@@ -3,7 +3,7 @@
   "id": "lsp/regression/jsx-actionable-diagnostics",
   "provenance": {
     "fixCommit": "546813c1224d2af9f312a46deacf70bec5508f8b",
-    "witnessPath": "crates/vize_maestro/src/ide/diagnostics/editor_jsx_tests.rs",
+    "witnessPath": "language_tools/server/src/ide/diagnostics/editor_jsx_tests.rs",
     "witnessTest": "unparsed_source_reports_only_its_syntax_error",
     "inputOrigin": "A TSX component whose closing tag misses its `>`, beside a component used without its required prop.",
     "contractOrigin": "The parser owns source it rejects: type errors read from that text are noise. Folding provides the completed request barrier."

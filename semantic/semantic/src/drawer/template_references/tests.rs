@@ -1,11 +1,11 @@
 use super::*;
 use serde_json::Value;
-use vize_armature::Parser;
-use vize_l0::Allocator;
+use vize_parser::Parser;
+use vize_shared_lib::Allocator;
 
 fn lint_template<'t, 'a>(
-    surface: &'t vize_l1::markup::SurfaceTree<'a>,
-    lowered: &'t vize_l1_to_l2::Lowered<'a>,
+    surface: &'t vize_ir_l1::markup::SurfaceTree<'a>,
+    lowered: &'t vize_ir_l1_to_l2::Lowered<'a>,
 ) -> LintTemplate<'t, 'a> {
     LintTemplate::new(surface, lowered.allocator, &lowered.artifact.root).with_lowering_facts(
         &lowered.consumed_expressions,
@@ -48,8 +48,9 @@ fn assert_lint_packet_parity(source: &str) {
     );
     let expected = collect_template_references(&root, &syntax);
     let (surface, _, surface_errors) =
-        vize_l1::markup::parse_with_authored_diagnostics(&allocator, source);
-    let lowered = vize_l1_to_l2::lower_preserving_comments(&allocator, &surface, &surface_errors);
+        vize_ir_l1::markup::parse_with_authored_diagnostics(&allocator, source);
+    let lowered =
+        vize_ir_l1_to_l2::lower_preserving_comments(&allocator, &surface, &surface_errors);
     let actual = collect_lint_template_references(lint_template(&surface, &lowered));
     assert_eq!(
         actual.references, expected.references,
@@ -87,7 +88,7 @@ fn l1_l2_syntax_packet_matches_armature_packet() {
         let fixture: Value = serde_json::from_str(fixture).unwrap();
         for case in fixture["records"].as_array().unwrap() {
             let source = case["source"].as_str().unwrap();
-            let descriptor = vize_atelier_sfc::parse_sfc(source, Default::default()).unwrap();
+            let descriptor = vize_compiler_sfc::parse_sfc(source, Default::default()).unwrap();
             if let Some(template) = descriptor.template {
                 assert_lint_packet_parity(&template.content);
             }
@@ -113,7 +114,7 @@ fn complete_original_seventy_packets_keep_all_seventeen_template_contracts() {
     assert_eq!(authored["records"].as_array().unwrap().len(), 70);
     for case in authored["records"].as_array().unwrap() {
         let source = case["source"].as_str().unwrap();
-        let descriptor = vize_atelier_sfc::parse_sfc(source, Default::default()).unwrap();
+        let descriptor = vize_compiler_sfc::parse_sfc(source, Default::default()).unwrap();
         let Some(template) = descriptor.template else {
             continue;
         };
@@ -204,7 +205,7 @@ fn whole_boundary_packets_preserve_physical_tokens_and_explicit_refusals() {
             .unwrap_or(historical);
         assert_eq!(case["source"], historical["source"]);
         let source = case["source"].as_str().unwrap();
-        let descriptor = vize_atelier_sfc::parse_sfc(source, Default::default()).unwrap();
+        let descriptor = vize_compiler_sfc::parse_sfc(source, Default::default()).unwrap();
         let template = descriptor.template.unwrap();
         let (tokens, gaps) = component_tokens(&template.content);
         let actual: Vec<_> = tokens
@@ -262,8 +263,8 @@ fn source_identity_failure_and_traversal_limits_publish_no_partial_facts() {
     assert!(packet.references().is_empty());
     assert!(!packet.gaps().is_empty());
     for source in [
-        vize_l0::cstr!("{{ $listeners }}{}", "<i/>".repeat(MAX_UNITS)),
-        vize_l0::cstr!(
+        vize_shared_lib::cstr!("{{ $listeners }}{}", "<i/>".repeat(MAX_UNITS)),
+        vize_shared_lib::cstr!(
             "{}{{{{ $listeners }}}}{}",
             "<div>".repeat(MAX_DEPTH + 2),
             "</div>".repeat(MAX_DEPTH + 2)
@@ -280,8 +281,8 @@ fn source_identity_failure_and_traversal_limits_publish_no_partial_facts() {
 
 #[test]
 fn if_branch_keeps_original_condition_key_and_child_owners() {
-    use vize_l0::{Box, Vec as ArenaVec};
-    use vize_relief::{IfBranchNode, IfNode, PropNode, TemplateChildNode};
+    use vize_ast::{IfBranchNode, IfNode, PropNode, TemplateChildNode};
+    use vize_shared_lib::{Box, Vec as ArenaVec};
     let allocator = Allocator::default();
     let arena = &allocator;
     let source = "<div v-if=\"$listeners\" :key=\"$listeners\">{{ $listeners }}</div>";

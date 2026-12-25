@@ -10,8 +10,8 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_croquis_cf::{CrossFileAnalyzer, CrossFileOptions, FileId, TemplateScores};
-use vize_l0::FxHashMap;
+use vize_semantic_project::{CrossFileAnalyzer, CrossFileOptions, FileId, TemplateScores};
+use vize_shared_lib::FxHashMap;
 
 use super::template_section::add;
 

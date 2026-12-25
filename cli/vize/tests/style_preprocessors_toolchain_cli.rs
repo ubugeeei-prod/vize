@@ -18,7 +18,7 @@ use std::{fs, path::Path, process::Command};
 
 const STAND_INS: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/../../npm/builder/shared/test-preprocessors.cjs"
+    "/../../builders/shared/test-preprocessors.cjs"
 );
 
 const SCRIPT: &str = r#"<script setup lang="ts">

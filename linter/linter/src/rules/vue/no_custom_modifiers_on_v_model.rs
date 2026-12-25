@@ -10,9 +10,9 @@ use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::markup::{MarkupContext, MarkupDirective, MarkupElement, MarkupRule, MarkupTraversal};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::{DirectiveNode, ElementNode};
+use vize_ast::{DirectiveNode, ElementNode};
 
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 const RULE: &str = "vue/no-custom-modifiers-on-v-model";
 
@@ -100,7 +100,7 @@ mod tests {
     use crate::linter::Linter;
     use crate::preset::LintPreset;
     use crate::rule::RuleRegistry;
-    use vize_l0::String;
+    use vize_shared_lib::String;
 
     const RULE: &str = "vue/no-custom-modifiers-on-v-model";
 

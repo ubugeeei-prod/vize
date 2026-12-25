@@ -8,10 +8,10 @@
     reason = "test fixtures and insta snapshots use std strings and format"
 )]
 
-use vize_atelier_dom::{DomCompilerOptions, compile_template_with_options};
-use vize_atelier_ssr::{SsrCompilerOptions, compile_ssr_with_options};
-use vize_atelier_vapor::{VaporCompilerOptions, compile_vapor_with_diagnostics};
 use vize_carton::Allocator;
+use vize_compiler_ssr::{SsrCompilerOptions, compile_ssr_with_options};
+use vize_compiler_vapor::{VaporCompilerOptions, compile_vapor_with_diagnostics};
+use vize_compiler_vdom::{DomCompilerOptions, compile_template_with_options};
 
 const SUBJECT: &str = "`v-match` requires a subject expression.";
 const SHAPE: &str = "`v-match` does not accept directive arguments or modifiers.";

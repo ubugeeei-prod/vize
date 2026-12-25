@@ -138,7 +138,7 @@ const result: string = window.welcomeRuntime.ping();
 
     let generated: serde_json::Value = serde_json::from_str(
         &std::fs::read_to_string(
-            vize_canon::project_virtual_root(&project_root).join("tsconfig.json"),
+            vize_typechecker::project_virtual_root(&project_root).join("tsconfig.json"),
         )
         .unwrap(),
     )

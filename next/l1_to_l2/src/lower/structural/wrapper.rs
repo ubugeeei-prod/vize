@@ -7,12 +7,12 @@
 //! attributes stay recorded drops.
 
 use alloc::vec::Vec as StdVec;
-use vize_l2::analysis::fragment_facts::{FragmentAttr, FragmentClass, FragmentKey};
-use vize_l2::provenance::ProvenanceSink;
+use vize_ir_l2::analysis::fragment_facts::{FragmentAttr, FragmentClass, FragmentKey};
+use vize_ir_l2::provenance::ProvenanceSink;
 
-use vize_l0::id::NodeId;
-use vize_l0::{Span, String, cstr};
-use vize_l1::markup::Element;
+use vize_ir_l1::markup::Element;
+use vize_shared_lib::id::NodeId;
+use vize_shared_lib::{Span, String, cstr};
 
 use super::super::cx::{Cx, attr_slice, attr_span};
 use super::super::directive::{Arg, AttrForm, Head};

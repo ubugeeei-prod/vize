@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/actions/report-full-js-qualification.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/actions/report-full-js-qualification.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Report full JS qualification
 description: Install the pinned Node runtime and require every full qualification dependency to succeed.
 inputs:
@@ -14,4 +14,4 @@ runs:
     - name: Require every full JS qualification job to succeed
       shell: bash
       env: { NEEDS_JSON: "${{ inputs.needs-json }}" }
-      run: node tools/support/compat/github/require-needs-success.ts
+      run: node .x/support/compat/github/require-needs-success.ts

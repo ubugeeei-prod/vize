@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/vue/sfc_element_order/tests.rs
+source: linter/linter/src/rules/vue/sfc_element_order/tests.rs
 assertion_line: 92
 expression: result.diagnostics
 ---

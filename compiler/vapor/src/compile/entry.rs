@@ -5,7 +5,7 @@ use vize_atelier_core::{
     options::{CustomElementMatcher, TemplateSyntaxMode},
 };
 use vize_carton::Allocator;
-use vize_l0::dump::capture::CaptureSink;
+use vize_shared_lib::dump::capture::CaptureSink;
 
 use super::{
     VaporCompileResult, VaporCompilerExperimentalOptions, VaporCompilerOptions,

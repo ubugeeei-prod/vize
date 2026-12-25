@@ -9,8 +9,8 @@
 //! ownership of [`LiteralLineState`]. The spans are L1's
 //! ([`literal_line_starts`]); Glyph only decodes attribute references first.
 
-use vize_l1::embed::syntax::{LiteralLineOptions, literal_line_starts};
-use vize_l1::markup::entity::{EntityContext, decode_one};
+use vize_ir_l1::embed::syntax::{LiteralLineOptions, literal_line_starts};
+use vize_ir_l1::markup::entity::{EntityContext, decode_one};
 
 use super::literal_lines::{LiteralLineState, Representation};
 
@@ -119,8 +119,8 @@ fn multi_line_raw_lines<const NEWLINE: u8>(
 
 /// Decode attribute character references; a reference that decodes to a line
 /// terminator would change the line structure, so such values stay lexical.
-fn decode_attribute(value: &str) -> Option<vize_l0::String> {
-    let mut decoded = vize_l0::String::with_capacity(value.len());
+fn decode_attribute(value: &str) -> Option<vize_shared_lib::String> {
+    let mut decoded = vize_shared_lib::String::with_capacity(value.len());
     let mut rest = value;
     while let Some(amp) = rest.find('&') {
         decoded.push_str(rest.get(..amp)?);

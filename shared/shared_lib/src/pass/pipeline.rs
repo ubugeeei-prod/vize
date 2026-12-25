@@ -55,7 +55,7 @@
 use alloc::vec::Vec;
 use core::fmt;
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// A parsed pipeline segment: one stage and the pass names it runs.
 ///

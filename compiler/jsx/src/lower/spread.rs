@@ -9,7 +9,7 @@
 
 use oxc_ast::ast::JSXSpreadChild;
 use oxc_span::GetSpan;
-use vize_relief::{CompoundExpressionChild, CompoundExpressionNode, TemplateChildNode};
+use vize_ast::{CompoundExpressionChild, CompoundExpressionNode, TemplateChildNode};
 
 use super::Lowerer;
 use crate::spread_children::{SPREAD_BLOCK_CLOSE, SPREAD_BLOCK_OPEN};

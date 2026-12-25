@@ -4,8 +4,8 @@
 
 use alloc::vec::Vec;
 
-use vize_l0::dump::Error as DumpError;
-use vize_l0::{String, cstr};
+use vize_shared_lib::dump::Error as DumpError;
+use vize_shared_lib::{String, cstr};
 
 use crate::dump::owned::{
     Bind, Contract, Expr, Model, Name, On, SlotContent, SlotsObject, VueCloak, VueCssBind,
@@ -55,7 +55,7 @@ struct OptionalFields {
     modifiers: Vec<String>,
     expr: Option<Expr>,
     native_handler: Option<u32>,
-    span: vize_l0::Span,
+    span: vize_shared_lib::Span,
 }
 
 fn optional_fields(

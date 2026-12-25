@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/ci/workflows/02-v1-admission/scripts/admit-every-required-host-row.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/02-v1-admission/scripts/admit-every-required-host-row.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 set -euo pipefail
 args=(
   --candidate "$CANDIDATE_SHA"
@@ -11,4 +11,4 @@ args=(
   --output .qualification/v1-exact-candidate-manifest.json
 )
 if [ "$ENFORCE_COMPLETE" = true ]; then args+=(--enforce-complete); fi
-node tools/commands/release/v1-qualification-admission.ts "${args[@]}"
+node .x/commands/release/v1-qualification-admission.ts "${args[@]}"

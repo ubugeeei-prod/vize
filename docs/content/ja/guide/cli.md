@@ -59,7 +59,7 @@ OS とアーキテクチャに合うバイナリは [GitHub Releases](https://gi
 このリポジトリでローカル開発をする場合は、ワークスペースのビルドをインストールしてください。
 
 ```bash
-cargo install --path crates/vize --force --locked
+cargo install --path cli/vize --force --locked
 ```
 
 ## npm パッケージのスクリプトと Rust CLI の比較

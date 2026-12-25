@@ -107,7 +107,7 @@ impl ServerState {
         document: &ConfigDocument,
         source_path: Option<&Path>,
         project_root: Option<&Path>,
-        features: vize_l0::config::ConfigFeatureFlags,
+        features: vize_shared_lib::config::ConfigFeatureFlags,
     ) {
         let mut context = WorkspaceFolderConfig::from_project(
             root.to_path_buf(),

@@ -24,7 +24,7 @@
 //!
 //! Every check body and the rigor field exist only under
 //! `debug_assertions`, the same cfg the arena-generation stamp uses
-//! (`davinci/vize_l0/src/allocator/generation.rs`). In release the
+//! (`shared/shared_lib/src/allocator/generation.rs`). In release the
 //! struct is a ZST with empty bodies — const-asserted below — so a release
 //! pipeline makes **zero** verifier calls, and by the P2-3 zero-cost
 //! measurement (static dispatch; empty bodies inline away; the
@@ -41,18 +41,18 @@
 //! `Allocator::assert_stamp_current`, whose own P1-11 message names the
 //! outlived-compile contract; it stays that mechanism's panic on purpose.
 
-use vize_l0::pass::{PassEvent, PassObserver};
-use vize_l0::side_table::SideTable;
-use vize_l0::{Allocator, ArenaStamp};
+use vize_shared_lib::pass::{PassEvent, PassObserver};
+use vize_shared_lib::side_table::SideTable;
+use vize_shared_lib::{Allocator, ArenaStamp};
 
 use crate::dump::Page as L2Page;
 
 #[cfg(debug_assertions)]
 use super::{Rigor, Violation, verify, verify_table};
 #[cfg(debug_assertions)]
-use vize_l0::pass::PassKind;
+use vize_shared_lib::pass::PassKind;
 #[cfg(debug_assertions)]
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 /// Runs the L2 invariant checks between passes, debug/CI builds only.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -1,6 +1,6 @@
 //! Identifier prefixing for dynamic `v-bind` / `v-on` arguments.
 
-use vize_relief::SimpleExpressionNode;
+use vize_ast::SimpleExpressionNode;
 
 use super::super::{
     context::CodegenContext,

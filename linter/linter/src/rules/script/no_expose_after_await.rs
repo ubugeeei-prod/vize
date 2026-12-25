@@ -29,7 +29,7 @@ use super::{
 };
 use crate::diagnostic::{LintDiagnostic, Severity};
 use oxc_ast::ast::Program;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 static META: ScriptRuleMeta = ScriptRuleMeta {
     name: "script/no-expose-after-await",

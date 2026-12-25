@@ -1,4 +1,4 @@
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 use super::super::TemplatePropsModel;
 

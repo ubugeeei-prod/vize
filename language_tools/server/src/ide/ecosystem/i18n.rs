@@ -8,8 +8,8 @@ use tower_lsp::lsp_types::{
     CompletionItem, CompletionItemKind, Diagnostic, Documentation, InlayHint, InlayHintKind,
     InlayHintLabel, Position, Range, Url,
 };
-use vize_atelier_sfc::SfcDescriptor;
-use vize_l0::{FxHashMap, String, cstr};
+use vize_compiler_sfc::SfcDescriptor;
+use vize_shared_lib::{FxHashMap, String, cstr};
 
 use super::context::string_literal_at_cursor;
 use crate::ide::{IdeContext, offset_to_position};
@@ -261,7 +261,7 @@ fn ends_with_call_name(text: &str, name: &str) -> bool {
         .unwrap_or(true)
 }
 
-fn is_json_block(source: &str, block: &vize_atelier_sfc::SfcCustomBlock<'_>) -> bool {
+fn is_json_block(source: &str, block: &vize_compiler_sfc::SfcCustomBlock<'_>) -> bool {
     if block
         .attrs
         .get("lang")
@@ -505,7 +505,7 @@ mod tests {
 }
 </i18n>
 "#;
-        let descriptor = vize_atelier_sfc::parse_sfc(source, Default::default()).unwrap();
+        let descriptor = vize_compiler_sfc::parse_sfc(source, Default::default()).unwrap();
         let catalog = collect_catalog(&descriptor);
 
         assert_eq!(catalog.message("auth.login"), Some("Log in"));
@@ -519,7 +519,7 @@ mod tests {
 { "auth": { "login": "Log in" } }
 </i18n>
 "#;
-        let descriptor = vize_atelier_sfc::parse_sfc(source, Default::default()).unwrap();
+        let descriptor = vize_compiler_sfc::parse_sfc(source, Default::default()).unwrap();
         let catalog = collect_catalog(&descriptor);
 
         assert_eq!(catalog.message("auth.login"), Some("Log in"));

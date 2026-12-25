@@ -6,9 +6,9 @@
 //! the parsed OXC type AST to pass only concrete local boolean keys for generic
 //! setup scopes.
 
+use vize_ast::RootNode;
 use vize_carton::{String, append};
-use vize_croquis::Croquis;
-use vize_relief::RootNode;
+use vize_semantic::Croquis;
 
 mod boolean_keys;
 mod declarations;
@@ -109,7 +109,7 @@ pub(super) fn emit_return_artifacts(
 }
 
 pub(super) fn emit_setup_helpers(
-    parses: Option<&vize_croquis::script_parser::ScriptParses<'_>>,
+    parses: Option<&vize_semantic::script_parser::ScriptParses<'_>>,
     ts: &mut crate::virtual_ts::TextBuf,
     component_context: SetupHelperComponentContext<'_>,
     script_content: Option<&str>,

@@ -86,7 +86,7 @@ function linkDependencies(workspace: string, candidate: boolean): void {
     if (candidate) {
       const source = path.join(
         root,
-        entry === "nuxt" ? "npm/framework/nuxt/dist" : "npm/builder/vite/dist",
+        entry === "nuxt" ? "builders/nuxt/dist" : "builders/vite/dist",
       );
       assert.equal(
         fs.existsSync(path.join(source, "index.mjs")),
@@ -168,7 +168,7 @@ const addons = fs.readdirSync(addonDir).filter((name) => name.endsWith(".node"))
 assert.equal(addons.length, 1);
 const addon = path.join(addonDir, addons[0] ?? "");
 const candidateFiles: Record<string, string> = {};
-for (const dir of ["npm/builder/vite/dist", "npm/framework/nuxt/dist"]) {
+for (const dir of ["builders/vite/dist", "builders/nuxt/dist"]) {
   for (const filename of packageFiles(path.join(root, dir)))
     candidateFiles[path.relative(root, filename)] = sha256(fs.readFileSync(filename));
 }

@@ -1,7 +1,7 @@
 //! Where a template compile that cannot continue reports its first fatal
 //! error: in the authored Pug when the template was derived from it.
 
-use vize_l1_to_l2::lower::pug::PugSourceMap;
+use vize_ir_l1_to_l2::lower::pug::PugSourceMap;
 
 use crate::types::{BlockLocation, SfcTemplateBlock};
 

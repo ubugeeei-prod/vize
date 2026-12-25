@@ -1,16 +1,16 @@
 //! Emit a genuine source-owned plain CSS family; no legacy compiler helper.
 
-use vize_l0::Span;
-use vize_l1::{container::vue::StyleView, css::StyleSyntax};
-use vize_l4::module::ScopeId;
-use vize_l4::write::{EmitDocument, LinkSink};
+use vize_compiler_emitter::module::ScopeId;
+use vize_compiler_emitter::write::{EmitDocument, LinkSink};
+use vize_ir_l1::{container::vue::StyleView, css::StyleSyntax};
+use vize_shared_lib::Span;
 
 use super::NativeSfcCompileError;
 
 /// Whether an authored `lang` attribute value selects plain CSS. A bare
 /// `lang` (no value) is refused like any other unproven attribute.
 pub(super) fn is_css_lang_value(value: Option<&str>) -> bool {
-    value.is_some_and(|value| vize_l1::container::lang::is_css_style(Some(value)))
+    value.is_some_and(|value| vize_ir_l1::container::lang::is_css_style(Some(value)))
 }
 
 /// Private evidence that this original style needs no unavailable transform.
@@ -62,9 +62,9 @@ impl<'o, 'a> PlainStyle<'o, 'a> {
 
 pub(crate) fn emit<'o, 'a: 'o, L: LinkSink>(
     #[cfg(not(feature = "native-scoped-scss"))]
-    descriptor: vize_l1::container::vue::AdmittedDescriptor<'o, 'a>,
+    descriptor: vize_ir_l1::container::vue::AdmittedDescriptor<'o, 'a>,
     #[cfg(feature = "native-scoped-scss")] descriptor: impl Into<
-        vize_l1::container::vue::CheckedStyleBlocks<'o, 'a>,
+        vize_ir_l1::container::vue::CheckedStyleBlocks<'o, 'a>,
     >,
     syntax: &[StyleSyntax<'_>],
     scope_id: Option<ScopeId<'_>>,
@@ -83,10 +83,10 @@ pub(crate) fn emit<'o, 'a: 'o, L: LinkSink>(
     let mut prepared = scss.into_iter().flatten().peekable();
     for original in descriptor.styles() {
         #[cfg(feature = "native-sfc-scss")]
-        let is_scss = |lang: &vize_l1::container::BlockAttr<'_>| {
+        let is_scss = |lang: &vize_ir_l1::container::BlockAttr<'_>| {
             lang.name == "lang"
-                && vize_l1::container::lang::style_lang(lang.value)
-                    == Ok(vize_l1::css::lang::StyleLanguage::Scss)
+                && vize_ir_l1::container::lang::style_lang(lang.value)
+                    == Ok(vize_ir_l1::css::lang::StyleLanguage::Scss)
         };
         #[cfg(feature = "native-scoped-scss")]
         let scoped = match original.attrs() {
@@ -105,8 +105,8 @@ pub(crate) fn emit<'o, 'a: 'o, L: LinkSink>(
         let accepted = accepted || scoped.is_some();
         #[cfg(feature = "native-sfc-scss")]
         if enabled && accepted {
-            use vize_l1::css::lang::StyleLanguage;
-            use vize_l2::lang::scss::ScssProgram;
+            use vize_ir_l1::css::lang::StyleLanguage;
+            use vize_ir_l2::lang::scss::ScssProgram;
             let block = original.block();
             let lowered;
             let program = if let Some(first) = prepared.next_if(|p| {
@@ -127,10 +127,15 @@ pub(crate) fn emit<'o, 'a: 'o, L: LinkSink>(
             }
             #[cfg(feature = "native-scoped-scss")]
             if let Some(id) = scoped {
-                vize_l4::targets::css_rules::append_scoped(&mut output, program, id, trim);
+                vize_compiler_emitter::targets::css_rules::append_scoped(
+                    &mut output,
+                    program,
+                    id,
+                    trim,
+                );
                 continue;
             }
-            vize_l4::targets::css_rules::append(&mut output, program);
+            vize_compiler_emitter::targets::css_rules::append(&mut output, program);
             continue;
         }
         if original.attrs().iter().any(|attr| attr.name == "scoped") {

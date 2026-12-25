@@ -279,7 +279,7 @@ mod tests {
     #[test]
     fn complete_current_package_and_compiled_preamble_reconstruct_frozen_inputs() {
         use davinci_test_support::golden_capture::capture_golden;
-        use vize_canon::virtual_ts::{SHARED_PREAMBLE_DTS, SHARED_PREAMBLE_STRICT_DTS};
+        use vize_typechecker::virtual_ts::{SHARED_PREAMBLE_DTS, SHARED_PREAMBLE_STRICT_DTS};
         capture_golden("SHARED_PREAMBLE_DTS", SHARED_PREAMBLE_DTS);
         capture_golden("SHARED_PREAMBLE_STRICT_DTS", SHARED_PREAMBLE_STRICT_DTS);
         let update = load();
@@ -290,7 +290,7 @@ mod tests {
             );
         }
         assert_eq!(
-            preamble_before(vize_canon::virtual_ts::SHARED_PREAMBLE_DTS),
+            preamble_before(vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS),
             update["logicalPreamble"]["beforeWholeUtf8"]
                 .as_str()
                 .unwrap()

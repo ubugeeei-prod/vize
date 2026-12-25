@@ -3,7 +3,7 @@
 use glob::{MatchOptions, Pattern};
 use ignore::{DirEntry, WalkBuilder};
 use std::path::{Path, PathBuf};
-use vize_l0::{FxHashSet, String};
+use vize_shared_lib::{FxHashSet, String};
 
 use super::patterns::{is_lint_extension, is_plain_script_extension, is_standalone_html_extension};
 use crate::config;
@@ -446,6 +446,6 @@ fn nested_node_modules_ignore(pattern: &Path) -> Option<PathBuf> {
     }
     let prefix = pattern_text.trim_end_matches(suffix).trim_end_matches('/');
     Some(PathBuf::from(
-        vize_l0::cstr!("{prefix}/**/{suffix}").as_str(),
+        vize_shared_lib::cstr!("{prefix}/**/{suffix}").as_str(),
     ))
 }

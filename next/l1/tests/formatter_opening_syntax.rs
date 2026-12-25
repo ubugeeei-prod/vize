@@ -1,5 +1,5 @@
-use vize_l0::cstr;
-use vize_l1::markup::htmlish::lex::formatting::{Attribute, OpeningTag, visit_opening_tag};
+use vize_ir_l1::markup::htmlish::lex::formatting::{Attribute, OpeningTag, visit_opening_tag};
+use vize_shared_lib::cstr;
 
 fn observe(source: &str, start: usize) -> (Option<OpeningTag<'_>>, Vec<Attribute<'_>>) {
     let mut attributes = Vec::new();

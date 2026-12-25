@@ -1,6 +1,6 @@
 //! Direct typed construction of every named formatter profile (#6098).
 
-use vize_glyph::{FormatOptions, FormatPreset, format_sfc};
+use vize_formatter::{FormatOptions, FormatPreset, format_sfc};
 
 const SOURCE: &str = r#"<template>
   <section data-kind="example" aria-live="polite" class="card">

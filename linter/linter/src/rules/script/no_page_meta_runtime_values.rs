@@ -20,7 +20,7 @@ use oxc_ast_visit::{
 };
 use oxc_span::Span;
 use oxc_syntax::scope::ScopeFlags;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 static META: ScriptRuleMeta = ScriptRuleMeta {
     name: "nuxt/no-page-meta-runtime-values",
@@ -137,7 +137,7 @@ impl PageMetaVisitor<'_> {
         );
     }
 
-    fn report(&mut self, span: Span, message: impl Into<vize_l0::String>) {
+    fn report(&mut self, span: Span, message: impl Into<vize_shared_lib::String>) {
         self.result.add_diagnostic(LintDiagnostic::error(
             META.name,
             message,
@@ -203,10 +203,10 @@ mod tests {
     use serde_json::Value;
 
     const CORPUS: &str = include_str!(
-        "../../../../../npm/framework/nuxt-lint-config/test/nuxt-eslint-compat/fixtures/corpus.json"
+        "../../../../adapters/nuxt-lint-config/test/nuxt-eslint-compat/fixtures/corpus.json"
     );
     const RECORDING: &str = include_str!(
-        "../../../../../npm/framework/nuxt-lint-config/test/nuxt-eslint-compat/fixtures/nuxt-eslint-output.json"
+        "../../../../adapters/nuxt-lint-config/test/nuxt-eslint-compat/fixtures/nuxt-eslint-output.json"
     );
 
     fn lint(source: &str) -> ScriptLintResult {

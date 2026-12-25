@@ -1,5 +1,5 @@
 {
-  "description": "A content-mapper session over crates/vize/tests/fixtures/content_mapper_project, shaped like a TypeScript host's. `${project}` stands for the project directory and {\"file\": path} for that file's text. tools/support/release/smoke_release_install/content-mapper-launch.ts replays it through the native and the Node launch paths, whose replies must match byte for byte.",
+  "description": "A content-mapper session over cli/vize/tests/fixtures/content_mapper_project, shaped like a TypeScript host's. `${project}` stands for the project directory and {\"file\": path} for that file's text. .x/support/release/smoke_release_install/content-mapper-launch.ts replays it through the native and the Node launch paths, whose replies must match byte for byte.",
   "requests": [
     {
       "id": "before-initialize",

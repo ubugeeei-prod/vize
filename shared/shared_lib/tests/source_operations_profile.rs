@@ -1,8 +1,8 @@
 //! No libtest/reporting threads inside the allocation window.
 
 #[global_allocator]
-static ALLOCATOR: vize_l0::profiler::ProfilingAllocator<std::alloc::System> =
-    vize_l0::profiler::ProfilingAllocator::from_allocator(std::alloc::System);
+static ALLOCATOR: vize_shared_lib::profiler::ProfilingAllocator<std::alloc::System> =
+    vize_shared_lib::profiler::ProfilingAllocator::from_allocator(std::alloc::System);
 
 #[cfg(feature = "micro-profiling")]
 mod source_probes;
@@ -26,7 +26,7 @@ fn main() {
 #[cfg(not(feature = "micro-profiling"))]
 fn run() {
     let side_effects = std::cell::Cell::new(0);
-    vize_l0::micro_count!("test.disabled", {
+    vize_shared_lib::micro_count!("test.disabled", {
         side_effects.set(1);
         100
     });
@@ -35,7 +35,7 @@ fn run() {
         0,
         "ordinary builds must not evaluate counters"
     );
-    assert_eq!(vize_l0::micro_span!("test.disabled", 41 + 1), 42);
+    assert_eq!(vize_shared_lib::micro_span!("test.disabled", 41 + 1), 42);
 }
 
 #[cfg(feature = "micro-profiling")]
@@ -45,14 +45,14 @@ fn run() {
 )]
 fn run() {
     use std::alloc::{Layout, alloc, dealloc, realloc};
-    use vize_l0::profiler::{allocation_snapshot, global_profiler, micro};
+    use vize_shared_lib::profiler::{allocation_snapshot, global_profiler, micro};
 
     let profiler = global_profiler();
     profiler.clear();
     profiler.enable();
     let before = allocation_snapshot();
     let expected_line = line!() + 1;
-    vize_l0::micro_count!("test.registration", 7);
+    vize_shared_lib::micro_count!("test.registration", 7);
     let snapshot = micro::snapshot();
     let after = allocation_snapshot();
     assert_eq!(
@@ -76,7 +76,7 @@ fn run() {
     profiler.clear();
     profiler.enable();
 
-    vize_l0::micro_span!("test.source.outer", {
+    vize_shared_lib::micro_span!("test.source.outer", {
         // SAFETY: valid nonzero layouts; each successful pointer is released
         // once with its current layout, and the old pointer is not reused.
         unsafe {
@@ -84,7 +84,7 @@ fn run() {
             assert!(!first.is_null());
             let grown = realloc(first, Layout::from_size_align(16, 8).unwrap(), 32);
             assert!(!grown.is_null());
-            vize_l0::micro_span!("test.source.inner", {
+            vize_shared_lib::micro_span!("test.source.inner", {
                 dealloc(grown, Layout::from_size_align(32, 8).unwrap());
             });
         }
@@ -119,7 +119,7 @@ fn run() {
     let workers: [_; 64] = std::array::from_fn(|_| {
         std::thread::spawn(|| {
             for _ in 0..1_000 {
-                vize_l0::micro_count!("test.parallel", 3);
+                vize_shared_lib::micro_count!("test.parallel", 3);
             }
         })
     });

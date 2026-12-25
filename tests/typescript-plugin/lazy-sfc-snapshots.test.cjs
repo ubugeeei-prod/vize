@@ -7,7 +7,7 @@ const ts = require("../node_modules/typescript");
 require("./linked-component-navigation.test.cjs");
 
 const root = path.resolve(__dirname, "../..");
-const pluginSource = path.join(root, "npm/typescript-plugin");
+const pluginSource = path.join(root, "typechecker/adapters/typescript-plugin");
 
 function write(directory, files) {
   for (const [name, text] of Object.entries(files)) {
@@ -23,7 +23,7 @@ function fakeNative(directory) {
     "index.js": "exports.generateVueLanguageCode = () => { throw new Error('unset'); };\n",
   });
   fs.copyFileSync(
-    path.join(root, "npm/native/language-projection.js"),
+    path.join(root, "ffi/node/language-projection.js"),
     path.join(directory, "language-projection.js"),
   );
   return require(path.join(directory, "index.js"));

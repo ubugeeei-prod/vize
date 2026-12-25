@@ -6,12 +6,12 @@
 //! identifier walk and component-reference check re-runs the legacy re-parse
 //! path and panics on divergence, and every v-for destructure shape is
 //! witness-counted (wave A forks no v-for path — see
-//! `vize_croquis::drawer::differential`).
+//! `vize_semantic::drawer::differential`).
 //!
 //! Run:
 //!
 //! ```text
-//! cargo test -p vize_croquis --features legacy-differential \
+//! cargo test -p vize_semantic --features legacy-differential \
 //!     --test davinci_differential -- --nocapture
 //! ```
 //!
@@ -27,11 +27,11 @@
 
 use std::fs;
 
-use vize_armature::Parser;
-use vize_atelier_sfc::croquis::{SfcCroquisOptions, analyze_sfc_descriptor};
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
 use vize_carton::Allocator;
-use vize_croquis::drawer::differential;
+use vize_compiler_sfc::croquis::{SfcCroquisOptions, analyze_sfc_descriptor};
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_parser::Parser;
+use vize_semantic::drawer::differential;
 
 /// Complex-expression battery: every retained slow-dispatch shape the P1-6
 /// migration covers, plus component references and v-for destructures.

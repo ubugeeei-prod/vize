@@ -6,8 +6,8 @@
 //! look first, not a defect. The lint rule `vue/max-template-complexity`
 //! judges own complexity; this finding is the cross-file view.
 
-use vize_croquis_cf::{ComponentComplexity, CrossFileAnalyzer, CrossFileResult};
-use vize_l0::cstr;
+use vize_semantic_project::{ComponentComplexity, CrossFileAnalyzer, CrossFileResult};
+use vize_shared_lib::cstr;
 
 use super::{normalize_source_path, relativize_within};
 use crate::{
@@ -18,7 +18,7 @@ use crate::{
 
 /// Rendered cyclomatic complexity above which a component is a hotspot:
 /// the p95 over 40,724 components of the full corpus
-/// (`docs/davinci/plan/complexity-metrics.md`).
+/// (`docs/next/plan/complexity-metrics.md`).
 pub const RENDERED_CYCLOMATIC_HOTSPOT_ABOVE: u32 = 106;
 /// Rendered cognitive complexity above which a component is a hotspot
 /// (same measurement).

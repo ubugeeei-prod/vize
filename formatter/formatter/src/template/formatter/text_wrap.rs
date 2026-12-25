@@ -1,7 +1,7 @@
 //! Wrap only authored HTML whitespace outside JavaScript interpolation syntax.
 use super::{TemplateFormatter, parse_interpolation_range, suppression::LineJoiner};
 use unicode_width::UnicodeWidthStr;
-use vize_l0::string_builder::TextBuf;
+use vize_shared_lib::string_builder::TextBuf;
 
 impl TemplateFormatter<'_> {
     fn display_width(&self, text: &str) -> usize {
@@ -180,7 +180,7 @@ fn text_words(text: &str) -> Vec<(usize, usize)> {
     words
 }
 
-pub(super) fn compact_text_child(text: &str) -> Option<vize_l0::String> {
+pub(super) fn compact_text_child(text: &str) -> Option<vize_shared_lib::String> {
     let mut cursor = 0;
     while let Some(offset) = memchr::memmem::find(text.as_bytes().get(cursor..)?, b"{{") {
         let (start, end, close) = parse_interpolation_range(text.as_bytes(), cursor + offset)?;
@@ -189,7 +189,7 @@ pub(super) fn compact_text_child(text: &str) -> Option<vize_l0::String> {
         }
         cursor = close;
     }
-    let mut compact = vize_l0::String::with_capacity(text.len());
+    let mut compact = vize_shared_lib::String::with_capacity(text.len());
     for line in text.split(['\r', '\n']) {
         let line = line.trim_matches([' ', '\t']);
         if line.is_empty() {

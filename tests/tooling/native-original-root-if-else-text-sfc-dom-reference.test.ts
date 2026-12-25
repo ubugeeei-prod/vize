@@ -30,7 +30,7 @@ function readObject(raw: string): ObjectValue {
 const compiler = actualCompiler as typeof import("@vue/compiler-sfc");
 const inputRaw = fs.readFileSync(
   new URL(
-    "../../crates/vize_atelier_sfc/tests/fixtures/native_original_root_if_else_text_inputs_vue_3_5_35.json",
+    "../../compiler/sfc/tests/fixtures/native_original_root_if_else_text_inputs_vue_3_5_35.json",
     import.meta.url,
   ),
   "utf8",
@@ -39,7 +39,7 @@ const pack = readObject(inputRaw);
 const goldens = readObject(
   fs.readFileSync(
     new URL(
-      "../../crates/vize_atelier_sfc/tests/fixtures/native_original_root_if_else_text_sfc_vue_3_5_35.json",
+      "../../compiler/sfc/tests/fixtures/native_original_root_if_else_text_sfc_vue_3_5_35.json",
       import.meta.url,
     ),
     "utf8",
@@ -73,7 +73,7 @@ for (const fixture of fixtures.slice(0, 2)) {
   const successor = (fixture as RootIfElseTextFixture & { successorOf?: unknown }).successorOf;
   object(successor);
   assert.equal(successor.sourceRevision, "f233823358c1242013b51e53680ce257253c84fc");
-  assert.equal(successor.path, "davinci/vize_l2/src/file/region/native/pair/tests.rs");
+  assert.equal(successor.path, "next/l2/src/file/region/native/pair/tests.rs");
   assert.equal(successor.sourceSha256, hash(fixture.source));
   assert.equal(successor.oracleGitBlob, "88c13a550551258e704f32b5312478aa581af0a4");
 }
@@ -152,7 +152,7 @@ test("six original adjacent If/Else inputs pin providers and twelve genuine mode
     assert.equal(captured.schema, "vize.native-sfc.original-root-if-else-text-capture");
     assert.equal(
       captured.adapter,
-      "vize_atelier_sfc::compile_native_selected_setup_sfc_dom_with_mode",
+      "vize_compiler_sfc::compile_native_selected_setup_sfc_dom_with_mode",
     );
     const expected = modes.flatMap((current) =>
       fixtures.map((fixture) => ({ id: fixture.id, mode: current })),
@@ -331,7 +331,7 @@ after(() => {
     runtimeAttempts.length === fixtures.length &&
     runtimeAttempts.every((attempt) => attempt.state === "matched");
   const common = {
-    adapter: "vize_atelier_sfc::compile_native_selected_setup_sfc_dom_with_mode",
+    adapter: "vize_compiler_sfc::compile_native_selected_setup_sfc_dom_with_mode",
     qualification:
       !captured && primaryComplete && !requireCapture
         ? "official-primary-only-native-not-executed"

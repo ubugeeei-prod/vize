@@ -1,4 +1,4 @@
-// `levels.inputs` (docs/davinci/decisions/2026-11-17-input-neutral-levels.md):
+// `levels.inputs` (docs/next/decisions/2026-11-17-input-neutral-levels.md):
 // input-specific code ends at L2. L2→L3, L3 and L4 name no input format
 // (JSX, TSX, TSRX, SFC, Pug) in a module path, a file name or a Rust identifier,
 // and they have no `lang/` module. L1 follows the target layout: one sibling per
@@ -7,7 +7,7 @@
 // type or function so named), L1 code
 // names no product (`lint:` entries), and every htmlish ledger row has its
 // fixtures (`fixture:` entries).
-// Present differences are listed in docs/davinci/plan/input-placement-owed.json,
+// Present differences are listed in docs/next/plan/input-placement-owed.json,
 // which can only shrink; the gate passes when the list is empty. Test code is exempt.
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -15,11 +15,12 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
+import { rustPackageDirectory } from "../../.x/support/repository-layout.ts";
 import { maskRustSource } from "./davinci-storage-rust-syntax.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const owedFile = "docs/davinci/plan/input-placement-owed.json";
-const neutralCrates = ["vize_l2_to_l3", "vize_l3", "vize_l4"];
+const owedFile = "docs/next/plan/input-placement-owed.json";
+const neutralCrates = ["vize_ir_l2_to_l3", "vize_ir_l3", "vize_compiler_emitter"];
 const inputWords = new Set(["jsx", "tsx", "tsrx", "sfc", "pug"]);
 
 // L1's target layout. A top-level entry is a `name.rs` file or a `name/` directory.
@@ -50,7 +51,6 @@ const l1Children: Record<string, Set<string>> = {
 };
 
 function rustFiles(root: string): string[] {
-  if (!fs.existsSync(root)) return [];
   return fs.readdirSync(root, { withFileTypes: true }).flatMap((entry) => {
     const file = path.join(root, entry.name);
     if (entry.isDirectory()) return rustFiles(file);
@@ -82,18 +82,32 @@ export function namesInput(text: string): boolean {
   );
 }
 
-/** Non-test L2→L3/L3/L4 files that name an input in their path or code. */
-function neutralOffenders(root: string): string[] {
-  return neutralCrates
-    .flatMap((crate) => rustFiles(path.join(root, crate, "src")))
+/** The source folder of a level crate, relative to the repository. */
+function sourceOf(crate: string): string {
+  const directory = rustPackageDirectory(repoRoot, crate);
+  assert.ok(directory, `no package is named ${crate}`);
+  return `${directory}/src`;
+}
+
+/** The Rust files of a level crate, each with its path inside `src/`. */
+function levelFiles(crate: string): { relative: string; inner: string }[] {
+  const source = sourceOf(crate);
+  return rustFiles(path.join(repoRoot, source))
     .map((file) => path.relative(repoRoot, file).split(path.sep).join("/"))
     .filter((relative) => !isTestFile(relative))
-    .filter((relative) => {
-      const inner = relative.split("/").slice(3).join("/");
+    .map((relative) => ({ relative, inner: relative.slice(source.length + 1) }));
+}
+
+/** Non-test L2→L3/L3/L4 files that name an input in their path or code. */
+function neutralOffenders(): string[] {
+  return neutralCrates
+    .flatMap(levelFiles)
+    .filter(({ relative, inner }) => {
       if (inner === "lang.rs" || inner.startsWith("lang/")) return true;
       if (namesInput(inner.replace(/\.rs$/u, "").replaceAll("/", " "))) return true;
       return namesInput(maskRustSource(fs.readFileSync(path.join(repoRoot, relative), "utf8")));
-    });
+    })
+    .map(({ relative }) => relative);
 }
 
 function entries(directory: string): string[] {
@@ -109,8 +123,8 @@ function entries(directory: string): string[] {
 }
 
 /** L1 top-level entries, and children of `markup/` and `style/`, outside the target. */
-function l1Offenders(root: string): string[] {
-  const source = path.join(root, "vize_l1/src");
+function l1Offenders(): string[] {
+  const source = path.join(repoRoot, sourceOf("vize_ir_l1"));
   const relative = (...parts: string[]) =>
     path
       .relative(repoRoot, path.join(source, ...parts))
@@ -127,70 +141,64 @@ function l1Offenders(root: string): string[] {
 
 // Migration status is not a concept: no level module is named `native`.
 const levelCrates = [
-  "vize_l0",
-  "vize_l1",
-  "vize_l1_to_l2",
-  "vize_l2",
-  "vize_l2_to_l3",
-  "vize_l3",
-  "vize_l4",
+  "vize_shared_lib",
+  "vize_ir_l1",
+  "vize_ir_l1_to_l2",
+  "vize_ir_l2",
+  "vize_ir_l2_to_l3",
+  "vize_ir_l3",
+  "vize_compiler_emitter",
 ];
 const statusSegment = /^native(?:_|$)|_native$/u;
 
 /** `status:<module>` for the outermost module whose name is a migration status. */
-function statusOffenders(root: string): string[] {
+function statusOffenders(): string[] {
   const found = new Set<string>();
   for (const crate of levelCrates)
-    for (const file of rustFiles(path.join(root, crate, "src"))) {
-      const relative = path.relative(repoRoot, file).split(path.sep).join("/");
-      if (isTestFile(relative)) continue;
-      const segments = relative.replace(/\.rs$/u, "").split("/");
-      const at = segments.findIndex((segment, index) => index > 2 && statusSegment.test(segment));
-      if (at >= 0) found.add("status:" + segments.slice(0, at + 1).join("/"));
+    for (const { inner } of levelFiles(crate)) {
+      const segments = inner.replace(/\.rs$/u, "").split("/");
+      const at = segments.findIndex((segment) => statusSegment.test(segment));
+      if (at >= 0) found.add("status:" + [sourceOf(crate), ...segments.slice(0, at + 1)].join("/"));
     }
   return [...found];
 }
 
 /** `ident:<file>` for non-test level code declaring a type or function named `native`. */
-function statusIdentifierOffenders(root: string): string[] {
+function statusIdentifierOffenders(): string[] {
   const declaration =
     /\b(?:struct|enum|union|trait|type|fn|const|static)\s+([A-Za-z_][A-Za-z0-9_]*)/gu;
   return levelCrates
-    .flatMap((crate) => rustFiles(path.join(root, crate, "src")))
-    .map((file) => path.relative(repoRoot, file).split(path.sep).join("/"))
-    .filter((relative) => !isTestFile(relative))
-    .filter((relative) =>
+    .flatMap(levelFiles)
+    .filter(({ relative }) =>
       [
         ...maskRustSource(fs.readFileSync(path.join(repoRoot, relative), "utf8")).matchAll(
           declaration,
         ),
       ].some((match) => identifierWords(match[1]).includes("native")),
     )
-    .map((relative) => "ident:" + relative);
+    .map(({ relative }) => "ident:" + relative);
 }
 
 /** `lint:<file>` for L1 code that names a product (lint). */
-function productOffenders(root: string): string[] {
-  return rustFiles(path.join(root, "vize_l1", "src"))
-    .map((file) => path.relative(repoRoot, file).split(path.sep).join("/"))
-    .filter((relative) => !isTestFile(relative))
-    .filter((relative) => {
+function productOffenders(): string[] {
+  return levelFiles("vize_ir_l1")
+    .filter(({ relative, inner }) => {
       const words = (text: string) =>
         (text.match(/[A-Za-z_][A-Za-z0-9_]*/gu) ?? []).some((identifier) =>
           identifierWords(identifier).includes("lint"),
         );
       return (
-        words(relative.replace(/\.rs$/u, "").replaceAll("/", " ")) ||
+        words(inner.replace(/\.rs$/u, "").replaceAll("/", " ")) ||
         words(maskRustSource(fs.readFileSync(path.join(repoRoot, relative), "utf8")))
       );
     })
-    .map((relative) => "lint:" + relative);
+    .map(({ relative }) => "lint:" + relative);
 }
 
 /** `fixture:<row>:<dialect>` for each htmlish ledger row without a fixture. */
 function fixtureOffenders(): string[] {
   const ledger = JSON.parse(
-    fs.readFileSync(path.join(repoRoot, "docs/davinci/plan/htmlish-divergences.json"), "utf8"),
+    fs.readFileSync(path.join(repoRoot, "docs/next/plan/htmlish-divergences.json"), "utf8"),
   ) as { rows: { id: string; fixtures: Record<string, string | null> }[] };
   return ledger.rows.flatMap((row) =>
     Object.entries(row.fixtures)
@@ -200,13 +208,12 @@ function fixtureOffenders(): string[] {
 }
 
 export function offenders(): string[] {
-  const root = path.join(repoRoot, "davinci");
   return [
-    ...neutralOffenders(root),
-    ...l1Offenders(root),
-    ...statusOffenders(root),
-    ...statusIdentifierOffenders(root),
-    ...productOffenders(root),
+    ...neutralOffenders(),
+    ...l1Offenders(),
+    ...statusOffenders(),
+    ...statusIdentifierOffenders(),
+    ...productOffenders(),
     ...fixtureOffenders(),
   ].sort();
 }

@@ -6,7 +6,7 @@ import { test } from "node:test";
 
 import { toolingProgram, processResultArgs } from "./support/program-path.ts";
 
-import { runLanes } from "../../tools/support/compat/davinci/source-inventories.ts";
+import { runLanes } from "../../.x/support/compat/next/source-inventories.ts";
 
 await test("parallel source preflights keep lane order and fail on any lane", async () => {
   const cwd = mkdtempSync(join(tmpdir(), "vize-source-inventories-"));

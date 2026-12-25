@@ -1,5 +1,5 @@
 ---
-source: crates/vize_maestro/src/ide/jsx/virtual_ts.rs
+source: language_tools/server/src/ide/jsx/virtual_ts.rs
 expression: exprs
 ---
 [

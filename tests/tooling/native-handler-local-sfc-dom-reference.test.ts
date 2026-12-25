@@ -15,7 +15,7 @@ import {
 const pack = JSON.parse(
   fs.readFileSync(
     new URL(
-      "../../crates/vize_atelier_sfc/tests/fixtures/native_handler_local_sfc_click_vue_3_5_35.json",
+      "../../compiler/sfc/tests/fixtures/native_handler_local_sfc_click_vue_3_5_35.json",
       import.meta.url,
     ),
     "utf8",
@@ -229,7 +229,7 @@ test("hosted local acceptance requires genuine complete source/code/map capture 
   for (const fixture of pack.fixtures) checkMap(fixture, fixture.expectedCode, fixture.nativeMap);
   if (captured) {
     assert.equal(captured.schema, "vize.native-sfc.handler-local-click-capture");
-    assert.equal(captured.adapter, "vize_atelier_sfc::compile_native_selected_sfc_dom");
+    assert.equal(captured.adapter, "vize_compiler_sfc::compile_native_selected_sfc_dom");
     assert.deepEqual(
       captured.fixtures,
       pack.fixtures.map((fixture: any) => ({
@@ -280,7 +280,7 @@ after(() => {
     JSON.stringify(
       {
         schema: "vize.native-sfc.handler-local-click-runtime-capture",
-        adapter: "vize_atelier_sfc::compile_native_selected_sfc_dom",
+        adapter: "vize_compiler_sfc::compile_native_selected_sfc_dom",
         runtime: pack.runtime,
         host: "vue-createRenderer-custom-host",
         sourceCaptureHash: hash(fs.readFileSync(capturePath!, "utf8")),

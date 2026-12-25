@@ -3,12 +3,12 @@
 // symbol names and paths are normalized, its output is byte-identical and its
 // release binary does not grow.
 //
-//   node tools/commands/levels/ir-identity.ts --base <rev> [--head <rev>]
+//   node .x/commands/levels/ir-identity.ts --base <rev> [--head <rev>]
 //     [--crate <package>]... [--step <level-layout-move step>]...
 //     [--rename-path <base::path>=<head::path>]... [--rename <ident>=<ident>]...
 //     [--target-dir <dir>] [--work <dir>] [--keep] [--json]
 //     [--diff <lines>] [--save <dir>]
-//   node tools/commands/levels/ir-identity.ts --ir <base.ll> <head.ll> [rewrites]
+//   node .x/commands/levels/ir-identity.ts --ir <base.ll> <head.ll> [rewrites]
 //
 // `--save` keeps each package's base and head IR (`<pkg>.base.ll`,
 // `<pkg>.head.ll`) so `--ir` can recheck them without building; `--diff`
@@ -28,7 +28,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { relocate, steps, type Step } from "../davinci/level-layout-move.ts";
+import { relocate, steps, type Step } from "../next/level-layout-move.ts";
 import {
   bodyDiff,
   compareModules,

@@ -1,4 +1,4 @@
-use vize_croquis::{Croquis, Scope, ScopeData, analysis::ComponentUsage};
+use vize_semantic::{Croquis, Scope, ScopeData, analysis::ComponentUsage};
 
 use super::{SlotPayloadContext, SlotTypes};
 use crate::virtual_ts::expressions::{constructor_instance, generate_slot_constructor_capture};
@@ -116,7 +116,7 @@ pub(super) fn unread_slot_types(
 ///
 /// A template can mount the same child many times, so the tag name alone does
 /// not identify the usage whose props instantiate this slot. Both the scope and
-/// the usage's [`vize_croquis::croquis::SlotUsage`] record the offset of the
+/// the usage's [`vize_semantic::croquis::SlotUsage`] record the offset of the
 /// authored `v-slot` / `#name` directive, so that offset links the two exactly
 /// — no containment heuristic, and no ambiguity between nested usages of the
 /// same tag.
@@ -126,7 +126,7 @@ pub(super) fn find_slot_host(
     component: &str,
 ) -> Option<ComponentUsage> {
     let directive_offset = scope.span.start;
-    vize_croquis::facts::component_usage_slice(summary)
+    vize_semantic::facts::component_usage_slice(summary)
         .iter()
         .filter(|usage| usage.name.as_str() == component)
         .find(|usage| {

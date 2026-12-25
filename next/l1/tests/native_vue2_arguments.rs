@@ -7,9 +7,9 @@
     reason = "original-source argument laws fail immediately on violated golden facts"
 )]
 
-use vize_l0::{Allocator, SourceRoot, cstr};
-use vize_l1::framework::vue::version::v2::{surface, text::TextBoundaryKind};
-use vize_l1::markup::htmlish::render::check_fidelity;
+use vize_ir_l1::framework::vue::version::v2::{surface, text::TextBoundaryKind};
+use vize_ir_l1::markup::htmlish::render::check_fidelity;
+use vize_shared_lib::{Allocator, SourceRoot, cstr};
 
 #[test]
 fn blank_and_single_trailing_windows_match_original_ordered_argument_facts() {

@@ -45,5 +45,5 @@ Other upstream diagnostics and all first-party lint/check policy remain intact.
 The package is `vize_parcel_sourcemap`, with library name `parcel_sourcemap` and
 the synchronized Vize workspace version. Consumers use a direct path with an
 exact registry fallback, rather than a root-only Cargo patch. This candidate is
-unpublished. The paired [decision](../../docs/davinci/decisions/2026-10-12-css-engine-vendor-exit.md)
+unpublished. The paired [decision](../../docs/next/decisions/2026-10-12-css-engine-vendor-exit.md)
 keeps actual downstream, source-map and registry acceptance open.

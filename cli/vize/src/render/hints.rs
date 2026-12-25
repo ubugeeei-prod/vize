@@ -9,7 +9,7 @@
 //!
 //! Every hint is data in [`HINTS`]: the classifier below only picks an entry.
 //! Each [`Setting`]'s snippet is the exact text a test writes into that file
-//! (`crates/vize/tests/diagnostic_digest_hints_cli.rs`) to prove the finding
+//! (`cli/vize/tests/diagnostic_digest_hints_cli.rs`) to prove the finding
 //! disappears, and each docs URL is checked against a heading of the page it
 //! names, so a hint cannot drift from the option it documents.
 
@@ -149,7 +149,7 @@ pub fn hint(id: &str) -> Option<&'static Hint> {
 /// on the props object Vize's projection builds for one element, so its key
 /// is an authored attribute or listener and its type says whose props were
 /// checked: the component's props joined with Vue's public attrs
-/// (`vize_canon::component_check_display::names_component_props`) for a
+/// (`vize_typechecker::component_check_display::names_component_props`) for a
 /// component, Vue's
 /// `…Attributes & ReservedProps` for a native element, and for a listener the
 /// event-key object Vize projects from the component's emits
@@ -168,7 +168,7 @@ pub fn for_template_type_diagnostic(code: Option<u32>, message: &str) -> Option<
     // attrs alone; the listener key tells the event check apart.
     let id = if is_listener_key(key) && (is_event_keys_type(target) || target == VUE_PUBLIC_PROPS) {
         ids::UNDECLARED_COMPONENT_EVENT
-    } else if vize_canon::component_check_display::names_component_props(target) {
+    } else if vize_typechecker::component_check_display::names_component_props(target) {
         ids::UNDECLARED_COMPONENT_ATTR
     } else if target.contains("ReservedProps>") {
         ids::UNKNOWN_ELEMENT_ATTR

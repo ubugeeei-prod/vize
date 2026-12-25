@@ -36,7 +36,7 @@ export function assertOriginalFrames(
           fs.existsSync(
             path.join(
               contract.repoRoot,
-              "crates/vize_maestro/src/server/diagnostic_publishing/sync_feedback.rs",
+              "language_tools/server/src/server/diagnostic_publishing/sync_feedback.rs",
             ),
           ),
         );

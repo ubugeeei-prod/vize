@@ -51,7 +51,7 @@ Vize内置了**画像模式**，你可以测量时间流向，而不是猜测。
 
 - 在本地开发中，工具链揭示了解析器、编译器、分析和
   类型检查阶段。
-- CLI也有：`vize check --profile`通过**vize_curator**进行检查并打印
+- CLI也有：`vize check --profile`通过**vize_inspector**进行检查并打印
   各阶段剖析报告。用它来捕捉并分享你自己的绩效数据
   代码库。
 

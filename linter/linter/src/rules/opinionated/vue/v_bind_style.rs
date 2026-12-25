@@ -25,8 +25,8 @@ use crate::context::LintContext;
 use crate::diagnostic::{Fix, LintDiagnostic, Severity, TextEdit};
 use crate::markup::SameNameSpelling;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l0::{String, cstr};
-use vize_relief::{DirectiveNode, ElementNode, ExpressionNode};
+use vize_ast::{DirectiveNode, ElementNode, ExpressionNode};
+use vize_shared_lib::{String, cstr};
 
 mod same_name;
 

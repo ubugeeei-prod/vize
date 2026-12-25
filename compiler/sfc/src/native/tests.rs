@@ -1,10 +1,10 @@
 use super::{NativeSfcCompileError, NativeSfcCompileOptions, compile_native_sfc};
-use vize_l0::{
+use vize_compiler_emitter::module::AssemblyError;
+use vize_ir_l1::{container::vue::DescriptorIssueCode, embed::Lang};
+use vize_shared_lib::{
     Allocator,
     config::{VueDialect, VueVersion},
 };
-use vize_l1::{container::vue::DescriptorIssueCode, embed::Lang};
-use vize_l4::module::AssemblyError;
 
 #[test]
 fn whole_native_sfc_modules_match_complete_pinned_render_references() {

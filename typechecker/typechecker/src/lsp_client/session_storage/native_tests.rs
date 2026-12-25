@@ -15,10 +15,10 @@ const SUPPORT: &str = "export const value = 1;\n";
 mod logical_control;
 use logical_control::inventory;
 
-fn hash(bytes: &[u8]) -> vize_l0::String {
+fn hash(bytes: &[u8]) -> vize_shared_lib::String {
     Sha256::digest(bytes)
         .iter()
-        .map(|byte| vize_l0::cstr!("{byte:02x}"))
+        .map(|byte| vize_shared_lib::cstr!("{byte:02x}"))
         .collect()
 }
 
@@ -44,7 +44,7 @@ fn original_storage_policy(root: &Path) -> SessionStorage {
 }
 
 fn retain(capture: &Path, policy: &str, phase: &str, stage: &str, value: &Value) {
-    let path = capture.join(vize_l0::cstr!("{policy}-{phase}-{stage}.json").as_str());
+    let path = capture.join(vize_shared_lib::cstr!("{policy}-{phase}-{stage}.json").as_str());
     let file = fs::OpenOptions::new()
         .write(true)
         .create_new(true)
@@ -222,7 +222,7 @@ fn positive_answers(packet: &Value, support_uri: &str) {
         };
         assert_eq!(
             row["hover"],
-            json!({"contents":{"kind":"markdown","value":vize_l0::cstr!("```typescript\n(alias) const value: {value_type}\n```\n")},"range":{"start":{"line":2,"character":31},"end":{"line":2,"character":36}}})
+            json!({"contents":{"kind":"markdown","value":vize_shared_lib::cstr!("```typescript\n(alias) const value: {value_type}\n```\n")},"range":{"start":{"line":2,"character":31},"end":{"line":2,"character":36}}})
         );
         let targets = row["definition"].as_array().unwrap();
         assert_eq!(targets.len(), 1);
@@ -247,9 +247,9 @@ fn positive_answers(packet: &Value, support_uri: &str) {
 }
 
 #[cfg(windows)]
-fn lower_drive(path: &str) -> vize_l0::String {
+fn lower_drive(path: &str) -> vize_shared_lib::String {
     match path.as_bytes() {
-        [drive, b':', b'/', ..] if drive.is_ascii_alphabetic() => vize_l0::cstr!(
+        [drive, b':', b'/', ..] if drive.is_ascii_alphabetic() => vize_shared_lib::cstr!(
             "{}{}",
             char::from(*drive).to_ascii_lowercase(),
             path.get(1..).unwrap()
@@ -278,7 +278,7 @@ fn relocated_messages(packet: &Value, destination: &Value) -> (Value, Vec<Value>
             // Only single-quoted physical paths in the observed diagnostic
             // message field may relocate. Every other field stays byte-exact.
             let before = diagnostic["message"].as_str().unwrap();
-            let mut after = vize_l0::String::default();
+            let mut after = vize_shared_lib::String::default();
             for (part_index, part) in before.split('\'').enumerate() {
                 if part_index > 0 {
                     after.push('\'');
@@ -311,10 +311,10 @@ fn relocation_controls() {
     let to = std::env::temp_dir().join("new-owned-root");
     let from_name = path_to_typescript_name(&from);
     let to_name = path_to_typescript_name(&to);
-    let before = vize_l0::cstr!(
+    let before = vize_shared_lib::cstr!(
         "File '{from_name}/src/a.ts'; sibling '{from_name}-sibling/a.ts'; unquoted {from_name}/a.ts"
     );
-    let after = vize_l0::cstr!(
+    let after = vize_shared_lib::cstr!(
         "File '{to_name}/src/a.ts'; sibling '{from_name}-sibling/a.ts'; unquoted {from_name}/a.ts"
     );
     let packet = json!({"materializedRoot":from,"rows":[{"diagnostics":[{"code":6059,"message":before,"unknown":from_name}],"hover":null,"definition":[]}]});
@@ -340,10 +340,10 @@ fn relocation_controls() {
     {
         let from_name = lower_drive(&from_name);
         let to_name = lower_drive(&to_name);
-        let before = vize_l0::cstr!(
+        let before = vize_shared_lib::cstr!(
             "File '{from_name}/src/a.ts'; sibling '{from_name}-sibling/a.ts'; unquoted {from_name}/a.ts"
         );
-        let after = vize_l0::cstr!(
+        let after = vize_shared_lib::cstr!(
             "File '{to_name}/src/a.ts'; sibling '{from_name}-sibling/a.ts'; unquoted {from_name}/a.ts"
         );
         let mut native_spelling = packet.clone();
@@ -380,7 +380,7 @@ fn actual_native_old_and_private_roots_preserve_complete_configured_overlay_answ
         .unwrap();
     let vue = [
         repo.join("node_modules/vue"),
-        repo.join("npm/builder/vite/node_modules/vue"),
+        repo.join("builders/vite/node_modules/vue"),
     ]
     .into_iter()
     .find(|path| path.join("package.json").is_file())
@@ -424,7 +424,7 @@ fn actual_native_old_and_private_roots_preserve_complete_configured_overlay_answ
             .unwrap();
             let config = serde_json::to_vec_pretty(&json!({"compilerOptions":{"strict":true,"target":"ESNext","module":"ESNext","moduleResolution":"Bundler","noEmit":true,"rootDir":root_dir,"composite":composite,"baseUrl":".","paths":{"@/*":["src/*"]},"typeRoots":["types"]},"include":["src/**/*"]})).unwrap();
             fs::write(root.join("tsconfig.json"), &config).unwrap();
-            let label = vize_l0::cstr!(
+            let label = vize_shared_lib::cstr!(
                 "root-{}-composite-{composite}",
                 if root_dir == "." { "project" } else { "src" }
             );
@@ -453,7 +453,7 @@ fn actual_native_old_and_private_roots_preserve_complete_configured_overlay_answ
             let after = inventory(&root);
             let retained = json!({"rootDir":root_dir,"composite":composite,"authoredConfig":serde_json::from_slice::<Value>(&config).unwrap(),"originalPhysicalPolicy":old,"logicalDiskControl":disk,"logicalOverlay":private,"authoredBefore":before,"authoredAfter":after,"comparison":{"scope":"complete native logical-disk vs unsaved-logical packets, unchanged authored config; original physical-policy packets retained without filtering or acceptance transfer"}});
             fs::write(
-                capture.join(vize_l0::cstr!("{label}.json").as_str()),
+                capture.join(vize_shared_lib::cstr!("{label}.json").as_str()),
                 serde_json::to_vec_pretty(&retained).unwrap(),
             )
             .unwrap();

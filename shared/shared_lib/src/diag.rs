@@ -14,15 +14,15 @@
 //! - [`Severity::Error`] is reachable only through [`Diagnostic::proven`],
 //!   which takes a non-empty [`WitnessChain`] naming fact groups, or through
 //!   [`Diagnostic::legacy_error`], which takes a declared [`Exemption`]
-//!   counted by `docs/davinci/plan/witness-exemptions.tsv` — an inventory
+//!   counted by `docs/next/plan/witness-exemptions.tsv` — an inventory
 //!   that only shrinks.
 //! - [`Diagnostic::new`] takes an [`Advisory`] severity, so an error without
 //!   a witness is a type error — the provisional "canary that tries
 //!   error-on-unknown fails to compile":
 //!
 //! ```compile_fail,E0308
-//! use vize_l0::diag::{Diagnostic, Severity, Stage};
-//! use vize_l0::Span;
+//! use vize_shared_lib::diag::{Diagnostic, Severity, Stage};
+//! use vize_shared_lib::Span;
 //!
 //! let unproven = Diagnostic::new(Severity::Error, Stage::Semantic, Span::new(0, 1), "maybe");
 //! ```
@@ -32,8 +32,8 @@
 //!   the twin is what pins the reason):
 //!
 //! ```
-//! use vize_l0::diag::{Advisory, Diagnostic, Stage};
-//! use vize_l0::Span;
+//! use vize_shared_lib::diag::{Advisory, Diagnostic, Stage};
+//! use vize_shared_lib::Span;
 //!
 //! let unproven = Diagnostic::new(Advisory::Warning, Stage::Semantic, Span::new(0, 1), "maybe");
 //! ```
@@ -42,8 +42,8 @@
 //!   so a struct literal cannot forge an unwitnessed error either:
 //!
 //! ```compile_fail,E0451
-//! use vize_l0::diag::{Diagnostic, Severity, Stage};
-//! use vize_l0::Span;
+//! use vize_shared_lib::diag::{Diagnostic, Severity, Stage};
+//! use vize_shared_lib::Span;
 //!
 //! let forged = Diagnostic {
 //!     severity: Severity::Error,
@@ -60,17 +60,17 @@
 //!   error severity at compile time (see [`tier`]).
 //!
 //! Re-checking a witness against the fact base is P4-6b's verifier
-//! (`vize_l0::diag::verify`); this module only makes the unproven error
+//! (`vize_shared_lib::diag::verify`); this module only makes the unproven error
 //! unrepresentable.
 //!
 //! # Coordinates
 //!
-//! A diagnostic keys on [`vize_l0::Span`] — two byte offsets — and nothing
+//! A diagnostic keys on [`vize_shared_lib::Span`] — two byte offsets — and nothing
 //! else. `Position` does not exist: P1-4 retired line/column tracking after
 //! measuring the parser's to be degenerate by construction, and P1-3 shrank
 //! `SourceLocation` from 48 bytes to 8 by making it span-only. Line and column
 //! are **derived at rendering time** from the authored text, via
-//! `vize_l0::line_index::LineIndex`.
+//! `vize_shared_lib::line_index::LineIndex`.
 //!
 //! # Ownership: why the text is owned
 //!
@@ -82,7 +82,7 @@
 //! collected across a batch, and get cached.
 //!
 //! Message text is therefore **owned**, the deliberate P1-10 exception that
-//! `vize_relief::CompilerError::message` already carries. Every other node
+//! `vize_ast::CompilerError::message` already carries. Every other node
 //! field in the compiler moved to `&'a str` in that change; diagnostics did
 //! not, for exactly this reason.
 
@@ -100,7 +100,7 @@ pub use catalog::MessageLookup;
 pub use severity::{Advisory, Severity};
 pub use tier::{Domain, RuleContract, Tier};
 pub use verdict::Verdict;
-use vize_l0::{Span, String};
+use vize_shared_lib::{Span, String};
 pub use witness::{Exemption, Witness, WitnessChain, WitnessKey, WitnessKeyed, WitnessLink};
 
 /// What a structured part of a diagnostic is doing.
@@ -180,7 +180,7 @@ const _: () = assert!(size_of::<PartKind>() == 1);
 /// slice (16) and an exemption is a `&'static` reference (8) — the P2-1 note's
 /// "a real witness type must be boxed rather than inlined", honoured. These are
 /// 64-bit footprints of pointer-containing structs, so they carry the
-/// `vize_relief` guard.
+/// `vize_ast` guard.
 #[cfg(target_pointer_width = "64")]
 const _: () = assert!(size_of::<Diagnostic>() == 88);
 #[cfg(target_pointer_width = "64")]
@@ -223,7 +223,7 @@ impl Diagnostic {
 
     /// An error from a producer that predates the witness SDK, exempt from
     /// the witness law **by inventory**: `exemption` is a declared `static`
-    /// counted by `docs/davinci/plan/witness-exemptions.tsv`, never an
+    /// counted by `docs/next/plan/witness-exemptions.tsv`, never an
     /// ambient absence.
     #[must_use]
     pub fn legacy_error(

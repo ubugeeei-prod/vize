@@ -4,8 +4,8 @@
 //! branch shapes. Static prop keys are camelized.
 
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l2::expr::{ExprRef, OpaqueReason};
-use vize_l2::op::{BindingOp, CommentOp, DynamicName, InterpolationOp, Op, Region, SlotOp};
+use vize_ir_l2::expr::{ExprRef, OpaqueReason};
+use vize_ir_l2::op::{BindingOp, CommentOp, DynamicName, InterpolationOp, Op, Region, SlotOp};
 
 use super::EmitCx;
 use super::EmitError;
@@ -347,7 +347,7 @@ fn emit_fallback_interp<L: DomLinks>(
 fn emit_fallback_interpolation_vnode<L: DomLinks>(
     cx: &mut EmitCx<'_, L>,
     interp: &InterpolationOp<'_>,
-    id: Option<vize_l0::id::NodeId>,
+    id: Option<vize_shared_lib::id::NodeId>,
 ) -> Result<(), EmitError> {
     cx.buf.use_create_text();
     cx.buf.push(Buf::create_text_alias());

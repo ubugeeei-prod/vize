@@ -8,8 +8,8 @@
     reason = "inferred types are rendered into tower-lsp detail strings, which are std `String`"
 )]
 
-use vize_croquis::reactivity::ReactiveKind;
-use vize_croquis::{Drawer, DrawerOptions};
+use vize_semantic::reactivity::ReactiveKind;
+use vize_semantic::{Drawer, DrawerOptions};
 
 pub(super) fn reactive_completion_info(
     script_content: &str,
@@ -45,7 +45,7 @@ pub(super) fn reactive_kind_for_name(script_content: &str, name: &str) -> Option
     analyzer.analyze_script_setup(script_content);
     let croquis = analyzer.finish();
 
-    if let Some(source) = vize_croquis::facts::reactivity_lookup(&croquis, name) {
+    if let Some(source) = vize_semantic::facts::reactivity_lookup(&croquis, name) {
         return Some(source.kind);
     }
 

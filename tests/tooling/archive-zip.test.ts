@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { readZipEntry, writeZip, zipEntries } from "../../tools/support/archive/zip.ts";
+import { readZipEntry, writeZip, zipEntries } from "../../.x/support/archive/zip.ts";
 
 // Python's standard zipfile, ZIP_DEFLATED, one empty stderr.log at the DOS epoch.
 // This independent ZIP contains the two-byte 03 00 empty DEFLATE stream.

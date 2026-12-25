@@ -4,7 +4,7 @@ use crate::server::ServerState;
 use vize_incremental::{
     BlockKind, DescriptorParseError, artifact::SurfaceFinding, block_query::BlockPositionError,
 };
-use vize_l0::{Span, diag::Diagnostic, key::ArtifactKey};
+use vize_shared_lib::{Span, diag::Diagnostic, key::ArtifactKey};
 
 /// The most detailed stage requested by the caller.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

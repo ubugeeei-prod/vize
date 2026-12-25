@@ -23,7 +23,7 @@ pub trait LanguageServer {
     fn serve_tcp(port: u16, token: Option<Self::PairingToken>) -> ServeResult;
 }
 
-/// Define `$name` as the `vize_maestro` server. The calling crate links it.
+/// Define `$name` as the `vize_language_server` server. The calling crate links it.
 #[doc(hidden)]
 #[macro_export]
 macro_rules! maestro_language_server {
@@ -31,18 +31,18 @@ macro_rules! maestro_language_server {
         struct $name;
 
         impl $crate::cli::LanguageServer for $name {
-            type PairingToken = ::vize_maestro::PairingToken;
+            type PairingToken = ::vize_language_server::PairingToken;
 
             fn pairing_token(text: &str) -> Option<Self::PairingToken> {
-                ::vize_maestro::PairingToken::new(text)
+                ::vize_language_server::PairingToken::new(text)
             }
 
             fn serve_stdio() -> $crate::cli::ServeResult {
-                ::vize_maestro::serve_blocking()
+                ::vize_language_server::serve_blocking()
             }
 
             fn serve_tcp(port: u16, token: Option<Self::PairingToken>) -> $crate::cli::ServeResult {
-                ::vize_maestro::serve_tcp_blocking(port, token)
+                ::vize_language_server::serve_tcp_blocking(port, token)
             }
         }
     };

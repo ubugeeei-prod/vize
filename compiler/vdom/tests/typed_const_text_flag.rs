@@ -5,10 +5,10 @@
 //! identifier. The compat lane must keep the `TEXT` flag, matching L2.
 
 use vize_atelier_core::options::{BindingMetadata, BindingType, CodegenMode};
-use vize_atelier_dom::{
+use vize_compiler_vdom::{
     DomCompilerOptions, compile_template_legacy_with_options, compile_template_with_options,
 };
-use vize_l0::{Allocator, FxHashMap};
+use vize_shared_lib::{Allocator, FxHashMap};
 
 /// `(name, source, keeps the TEXT flag when inline)`. A bare setup const
 /// skips the flag only while the name stays the authored identifier.
@@ -39,7 +39,11 @@ fn options(inline: bool) -> DomCompilerOptions {
     }
 }
 
-fn render(source: &str, inline: bool, legacy: bool) -> (vize_l0::String, vize_l0::String) {
+fn render(
+    source: &str,
+    inline: bool,
+    legacy: bool,
+) -> (vize_shared_lib::String, vize_shared_lib::String) {
     let allocator = Allocator::new();
     let options = options(inline);
     let (errors, result) = if legacy {

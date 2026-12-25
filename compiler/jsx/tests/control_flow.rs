@@ -5,7 +5,7 @@
 mod common;
 
 use common::{snapshot_cases, vapor_code, vdom_code};
-use vize_atelier_jsx::JsxLang;
+use vize_compiler_jsx::JsxLang;
 
 #[test]
 fn vdom_control_flow_matrix() {
@@ -81,9 +81,9 @@ fn map_callbacks_beyond_a_list_body_are_rejected() {
         "const A = () => <ul>{items.map((...args) => <li>{args[0]}</li>)}</ul>;",
         "const A = () => <ul>{items.map(function (item) { if (!item) return null; return <li>{item}</li>; })}</ul>;",
     ] {
-        let allocator = vize_l0::Allocator::new();
+        let allocator = vize_shared_lib::Allocator::new();
         let out =
-            vize_atelier_jsx::lower_source(&allocator, allocator.as_oxc(), source, JsxLang::Jsx);
+            vize_compiler_jsx::lower_source(&allocator, allocator.as_oxc(), source, JsxLang::Jsx);
         let errors: Vec<&str> = out
             .diagnostics
             .iter()
@@ -122,9 +122,9 @@ fn structural_lists_reject_callback_semantics_they_cannot_reproduce() {
         ("item => { <li>{item}</li>; }", SHAPE),
     ] {
         let source = format!("const A = () => <ul>{{items.map({callback})}}</ul>;");
-        let allocator = vize_l0::Allocator::new();
+        let allocator = vize_shared_lib::Allocator::new();
         let out =
-            vize_atelier_jsx::lower_source(&allocator, allocator.as_oxc(), &source, JsxLang::Jsx);
+            vize_compiler_jsx::lower_source(&allocator, allocator.as_oxc(), &source, JsxLang::Jsx);
         let errors: Vec<&str> = out
             .diagnostics
             .iter()

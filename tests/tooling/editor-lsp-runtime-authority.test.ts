@@ -19,7 +19,7 @@ const runtimeVariables = [
 test("editor fixture runtime authority reaches only the child and preserves explicit choices", () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "editor-runtime-authority-"));
   try {
-    const support = fileURLToPath(new URL("../../tools/support", import.meta.url));
+    const support = fileURLToPath(new URL("../../.x/support", import.meta.url));
     const launcher = path.join(directory, "runtime-authority.rs");
     fs.writeFileSync(
       launcher,

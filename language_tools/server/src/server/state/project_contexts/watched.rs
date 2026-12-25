@@ -3,7 +3,7 @@ use super::config_reload::{ProjectConfigChanges, known_config_events, reload_err
 use super::{Arc, Ordering, ServerState, is_config_marker, paths::physical_path, registry};
 use std::path::{Path, PathBuf};
 use tower_lsp::lsp_types::{FileEvent, Url};
-use vize_l0::{FxHashMap, FxHashSet};
+use vize_shared_lib::{FxHashMap, FxHashSet};
 
 pub(super) use super::config_reload::ConfigEventScope;
 
@@ -236,7 +236,7 @@ impl ServerState {
             let changed = known_config_events(&key.root, &dependencies, markers, changes);
             result.configuration_events.extend(changed.clone());
             let (raw, before, post_read) = authored.entry(key.root.clone()).or_insert_with(|| {
-                let mut before = vize_canon::ConfigurationObservations::capture(
+                let mut before = vize_typechecker::ConfigurationObservations::capture(
                     &self.configuration_vite_paths_for_root(&key.root),
                 );
                 let loaded = self.load_observed_context_config(&key.root);

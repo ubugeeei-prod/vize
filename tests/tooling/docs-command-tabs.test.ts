@@ -68,7 +68,7 @@ void test("support gaps retain original shell examples instead of guessing flags
     "npm install --save-exact",
     "pnpm add -D",
     "vp add",
-    "vp run --filter './npm/native' build && echo done",
+    "vp run --filter './ffi/node' build && echo done",
     "npm install -g vize",
   ]) {
     assert.deepEqual(

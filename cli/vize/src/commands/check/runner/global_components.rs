@@ -10,7 +10,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use vize_l0::{FxHashSet, String, cstr};
+use vize_shared_lib::{FxHashSet, String, cstr};
 
 use super::resolve::resolve_from_config_dir;
 use crate::commands::check::tsconfig_inputs::{
@@ -26,12 +26,12 @@ pub(super) use workspace_declarations::collect_workspace_global_component_declar
 pub(super) fn build_virtual_ts_options(
     config: &crate::config::VizeConfig,
     config_dir: &Path,
-) -> vize_canon::virtual_ts::VirtualTsOptions {
+) -> vize_typechecker::virtual_ts::VirtualTsOptions {
     let mut template_globals = config
         .global_types
         .iter()
         .map(
-            |(name, declaration)| vize_canon::virtual_ts::TemplateGlobal {
+            |(name, declaration)| vize_typechecker::virtual_ts::TemplateGlobal {
                 name: name.clone(),
                 type_annotation: declaration.type_annotation.clone(),
                 default_value: declaration.template_default_value(),
@@ -60,7 +60,7 @@ pub(super) fn build_virtual_ts_options(
         }
     }
 
-    vize_canon::virtual_ts::VirtualTsOptions {
+    vize_typechecker::virtual_ts::VirtualTsOptions {
         template_globals,
         ..Default::default()
     }
@@ -94,7 +94,7 @@ pub(super) struct GlobalComponentStubOptions {
 }
 
 pub(super) fn collect_project_global_component_stubs(
-    options: &mut vize_canon::virtual_ts::VirtualTsOptions,
+    options: &mut vize_typechecker::virtual_ts::VirtualTsOptions,
     files: &[PathBuf],
     project_root: &Path,
     tsconfig_path: Option<&Path>,
@@ -296,9 +296,9 @@ fn normalize_global_component_binding_name(name: &str) -> Option<String> {
 /// Parse a `.d.ts` file containing `ComponentCustomProperties` augmentation.
 fn parse_dts_globals(
     path: &Path,
-) -> Result<Vec<vize_canon::virtual_ts::TemplateGlobal>, std::io::Error> {
+) -> Result<Vec<vize_typechecker::virtual_ts::TemplateGlobal>, std::io::Error> {
     use super::super::dts::parse_interface_members;
-    use vize_canon::virtual_ts::TemplateGlobal;
+    use vize_typechecker::virtual_ts::TemplateGlobal;
 
     Ok(
         parse_interface_members(path, "interface ComponentCustomProperties")?

@@ -35,8 +35,8 @@ use crate::diagnostic::{LintDiagnostic, Severity};
 use crate::ir::TemplateSyntax;
 use crate::markup::{MarkupContext, MarkupDocument, MarkupRule, MarkupTraversal};
 use crate::rule::{Rule, RuleCategory, RuleHooks, RuleMeta};
-use vize_l0::{FxHashMap, String, cstr};
-use vize_relief::RootNode;
+use vize_ast::RootNode;
+use vize_shared_lib::{FxHashMap, String, cstr};
 
 pub(super) static META: RuleMeta = RuleMeta {
     name: "ecosystem/tailwind-no-conflicting-classes",
@@ -195,7 +195,7 @@ impl crate::rules::script::ScriptRule for TailwindNoConflictingClasses {
         if lists.is_empty() {
             return;
         }
-        let allocator = vize_l0::Allocator::default();
+        let allocator = vize_shared_lib::Allocator::default();
         let mut ctx = LintContext::new(&allocator, source, context.filename);
         ctx.current_rule = META.name;
         ctx.set_help_level(context.help_level);

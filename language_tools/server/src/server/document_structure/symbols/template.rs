@@ -1,9 +1,9 @@
 //! HTML/art element trees use original, untransformed markup spans.
 
 use tower_lsp::lsp_types::{DocumentSymbol, SymbolKind};
-use vize_atelier_sfc::SfcTemplateBlock;
-use vize_l0::{Allocator, line_index::LineIndex};
-use vize_relief::{ElementType, TemplateChildNode};
+use vize_ast::{ElementType, TemplateChildNode};
+use vize_compiler_sfc::SfcTemplateBlock;
+use vize_shared_lib::{Allocator, line_index::LineIndex};
 
 pub(super) fn children(
     block: &SfcTemplateBlock<'_>,
@@ -11,11 +11,11 @@ pub(super) fn children(
 ) -> Option<Vec<DocumentSymbol>> {
     // A preprocessor's generated markup positions are not source positions.
     // Keep the existing block until an original-span producer is available.
-    if !vize_l1::container::lang::is_html_template(block.lang.as_deref()) {
+    if !vize_ir_l1::container::lang::is_html_template(block.lang.as_deref()) {
         return None;
     }
     let allocator = Allocator::new();
-    let (root, errors) = vize_armature::parse(&allocator, &block.content);
+    let (root, errors) = vize_parser::parse(&allocator, &block.content);
     if !errors.is_empty() {
         return None;
     }
@@ -40,7 +40,7 @@ fn elements(
         // Legacy element loc covers its opening tag. Its original children
         // bound the content; accept only the adjacent authored closing tag.
         let content_end = (element.loc.span.end as usize).max(child_end);
-        let element_end = if element.is_self_closing || vize_l0::is_void_tag(element.tag) {
+        let element_end = if element.is_self_closing || vize_shared_lib::is_void_tag(element.tag) {
             content_end
         } else {
             closing_end(source, element.tag, content_end)

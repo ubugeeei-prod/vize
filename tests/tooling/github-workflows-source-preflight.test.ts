@@ -35,7 +35,7 @@ function rejectFailedPlan(
 ): void {
   const run = spawnSync(
     process.execPath,
-    ["tools/support/compat/github/canonical-corpus-selection.mjs", "--check"],
+    [".x/support/compat/github/canonical-corpus-selection.mjs", "--check"],
     {
       cwd: root,
       encoding: "utf8",
@@ -97,7 +97,7 @@ test("full checks retain required inventory preflights and exhaustive tooling be
   );
   assert.equal(steps[inventory]["continue-on-error"], undefined);
   const action = parse(readRepoFile(".github", "actions", "check-level-inventories", "action.yml"));
-  assert.equal(action.runs.steps[0].run, "node tools/support/compat/davinci/source-inventories.ts");
+  assert.equal(action.runs.steps[0].run, "node .x/support/compat/next/source-inventories.ts");
   assert.equal(action.runs.steps[0]["continue-on-error"], undefined);
 
   assert.equal(check.jobs["full-source-cli"].uses, "./.github/workflows/full-source-cli.yml");
@@ -124,7 +124,7 @@ test("full checks retain required inventory preflights and exhaustive tooling be
     const result = spawnSync(
       process.execPath,
       [
-        "tools/support/compat/github/plan-tooling-tests.mjs",
+        ".x/support/compat/github/plan-tooling-tests.mjs",
         "0".repeat(40),
         "1".repeat(40),
         "--tier",
@@ -144,7 +144,7 @@ test("full checks retain required inventory preflights and exhaustive tooling be
     assert.ok(Array.isArray(plan.tests));
     const selected: unknown[] = plan.tests;
     assert.ok(selected.every((file): file is string => typeof file === "string"));
-    const inventory = ["tests/tooling", "tests/tooling/davinci", "tests/tooling/release"]
+    const inventory = ["tests/tooling", "tests/tooling/next", "tests/tooling/release"]
       .flatMap((directory) =>
         readdirSync(join(root, directory))
           .filter((name) => /\.test\.(?:ts|mjs)$/.test(name))

@@ -173,7 +173,7 @@ test("repository VM entrypoints load their authored programs from files", () => 
       "*.jsx",
       "*.cjs",
       "*.mjs",
-      ":(exclude)upstream/**",
+      ":(exclude).x/upstream/**",
       ":(exclude)**/upstream/**",
     ],
     { cwd: root, encoding: "utf8" },

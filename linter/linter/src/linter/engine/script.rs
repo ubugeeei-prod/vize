@@ -1,4 +1,4 @@
-use vize_l0::ToCompactString;
+use vize_shared_lib::ToCompactString;
 
 use crate::diagnostic::Severity;
 use crate::linter::PendingLintResult;

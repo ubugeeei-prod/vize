@@ -8,12 +8,12 @@ use super::{
     dom::{DomAnalysis, DomL2IrExpression, DomL2IrForHead, DomL2IrHandler},
     policy::TargetPolicy,
 };
-use vize_l0::id::NodeId;
-use vize_l2::{
+use vize_ir_l2::{
     artifact::L2Template,
     file::L2Ir,
     lang::js::{NativeTemplateL2Ir, NativeTemplateView},
 };
+use vize_shared_lib::id::NodeId;
 
 /// Decisions retain the moved, non-cloneable lower completion view.
 ///
@@ -26,15 +26,15 @@ use vize_l2::{
 ///
 /// A neutral analysis or an externally paired File cannot construct it:
 /// ```compile_fail
-/// use vize_l3::decision::{DomL2IrAnalysis, template::TemplateDomAnalysis};
+/// use vize_ir_l3::decision::{DomL2IrAnalysis, template::TemplateDomAnalysis};
 /// fn forge<'f, 'a>(analysis: DomL2IrAnalysis<'f, 'a>) {
 ///     let _ = TemplateDomAnalysis { analysis };
 /// }
 /// ```
 /// The actual lower owner cannot be discarded while its analysis is live:
 /// ```compile_fail
-/// use vize_l2::lang::js::NativeTemplateL2Ir;
-/// use vize_l3::decision::template::build_template_dom_decisions;
+/// use vize_ir_l2::lang::js::NativeTemplateL2Ir;
+/// use vize_ir_l3::decision::template::build_template_dom_decisions;
 /// fn discard(owner: NativeTemplateL2Ir<'_>) {
 ///     let analysis = build_template_dom_decisions(owner.view().unwrap()).unwrap();
 ///     drop(owner);
@@ -43,18 +43,18 @@ use vize_l2::{
 /// ```
 /// The completion view cannot be extracted as a neutral analysis or cloned:
 /// ```compile_fail
-/// use vize_l3::decision::{DomL2IrAnalysis, template::TemplateDomAnalysis};
+/// use vize_ir_l3::decision::{DomL2IrAnalysis, template::TemplateDomAnalysis};
 /// fn neutral<'f, 'a>(result: TemplateDomAnalysis<'f, 'a>)
 ///     -> DomL2IrAnalysis<'f, 'a> { result.analysis }
 /// ```
 /// ```compile_fail
-/// use vize_l3::decision::template::TemplateDomAnalysis;
+/// use vize_ir_l3::decision::template::TemplateDomAnalysis;
 /// fn clone(result: TemplateDomAnalysis<'_, '_>) { let _ = result.clone(); }
 /// ```
 /// A complete neutral File is not a template completion capability:
 /// ```compile_fail
-/// use vize_l2::file::L2Ir;
-/// use vize_l3::decision::template::build_template_dom_decisions;
+/// use vize_ir_l2::file::L2Ir;
+/// use vize_ir_l3::decision::template::build_template_dom_decisions;
 /// fn promote(l2ir: &L2Ir<'_>) { let _ = build_template_dom_decisions(l2ir); }
 /// ```
 pub struct TemplateDomAnalysis<'owner, 'arena> {

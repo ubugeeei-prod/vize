@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_dom/tests/dom_snapshot.rs
+source: compiler/vdom/tests/dom_snapshot.rs
 expression: "get_compiled(r#\"<MyComponent v-if=\"ok\"><span>slot content</span></MyComponent>\"#)"
 ---
 const { resolveComponent: _resolveComponent, createElementVNode: _createElementVNode, openBlock: _openBlock, createBlock: _createBlock, createCommentVNode: _createCommentVNode, withCtx: _withCtx } = Vue

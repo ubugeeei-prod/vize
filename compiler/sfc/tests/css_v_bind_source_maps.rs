@@ -1,6 +1,6 @@
 #![cfg(feature = "native")]
 
-use vize_atelier_sfc::{CssCompileOptions, compile_css};
+use vize_compiler_sfc::{CssCompileOptions, compile_css};
 
 #[test]
 fn whole_binding_map_points_past_replacement_to_the_actual_authored_rule() {

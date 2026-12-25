@@ -7,8 +7,8 @@
 
 use crate::support;
 
-use vize_l0::Allocator;
-use vize_l4::targets::dom::artifact::emit_dom_source;
+use vize_compiler_emitter::targets::dom::artifact::emit_dom_source;
+use vize_shared_lib::Allocator;
 
 struct Case {
     name: &'static str,

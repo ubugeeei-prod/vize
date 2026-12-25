@@ -5,7 +5,7 @@ use vize_atelier_core::options::{
     CodegenExperimentalOptions, CodegenMode, CodegenOptions, CustomElementMatcher,
     TemplateSyntaxMode,
 };
-use vize_l0::{cstr, dump::capture::StageCapture};
+use vize_shared_lib::{cstr, dump::capture::StageCapture};
 
 const fn bool_id(value: bool) -> &'static str {
     if value { "true" } else { "false" }

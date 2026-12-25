@@ -43,8 +43,8 @@ use oxc_span::SourceType;
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l0::{CompactString, String, cstr};
-use vize_relief::{DirectiveNode, ElementNode};
+use vize_ast::{DirectiveNode, ElementNode};
+use vize_shared_lib::{CompactString, String, cstr};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/warn-custom-directive",
@@ -126,7 +126,7 @@ impl Rule for WarnCustomDirective {
 
 /// `v-focus` / `v-click-outside` resolve to script-setup bindings `vFocus` / `vClickOutside`.
 fn directive_setup_binding(name: &str) -> CompactString {
-    let camel = vize_l0::camelize(name);
+    let camel = vize_shared_lib::camelize(name);
     let mut binding = CompactString::with_capacity(camel.len() + 1);
     binding.push('v');
     let mut chars = camel.chars();

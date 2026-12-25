@@ -12,7 +12,7 @@ import { loadNuxt2 } from "./host-types.ts";
 import type { Nuxt2 } from "./host-types.ts";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
-const inputDir = path.join(root, "npm/framework/nuxt/src/lint/fixtures/auto-init-vite-lint");
+const inputDir = path.join(root, "builders/nuxt/src/lint/fixtures/auto-init-vite-lint");
 const hash = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 
 function distHashes(directory: string): Record<string, string> {
@@ -124,7 +124,7 @@ async function runProbe(
     fs.writeFileSync(path.join(artifacts, "issue-7829-no-key.vue"), source);
     const installedDist = path.join(fixture, "node_modules/@vizejs/nuxt/dist");
     const candidate = distHashes(installedDist);
-    assert.deepEqual(candidate, distHashes(path.join(root, "npm/framework/nuxt/dist")));
+    assert.deepEqual(candidate, distHashes(path.join(root, "builders/nuxt/dist")));
     const vpRoot = path.join(root, "node_modules/vite-plus");
     const runLint = (phase: string): unknown[] => {
       const run = spawnSync(

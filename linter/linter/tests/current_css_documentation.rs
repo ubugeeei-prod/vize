@@ -88,7 +88,7 @@ pub(super) fn packet(
     expected
 }
 
-pub(super) fn plain(expected: &str, geometry: GeometryProjection) -> vize_l0::String {
+pub(super) fn plain(expected: &str, geometry: GeometryProjection) -> vize_shared_lib::String {
     let expected = match geometry {
         GeometryProjection::None => expected.to_owned(),
         GeometryProjection::DisplayUtf16 => expected.replace(
@@ -106,7 +106,7 @@ pub(super) fn plain(expected: &str, geometry: GeometryProjection) -> vize_l0::St
             ),
     };
     let mut rule = None;
-    let mut current = vize_l0::String::with_capacity(expected.len());
+    let mut current = vize_shared_lib::String::with_capacity(expected.len());
     for line in expected.split_inclusive('\n') {
         let words: std::vec::Vec<_> = line.split_whitespace().take(3).collect();
         if words.len() == 3 && matches!(words[1], "error" | "warning") {

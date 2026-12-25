@@ -4,7 +4,7 @@ use super::{RULE, policies};
 use crate::linter::{LintResult, Linter};
 use crate::rule::{Rule, RuleRegistry};
 use crate::rules::vue::ValidVOn;
-use vize_atelier_jsx::JsxLang;
+use vize_compiler_jsx::JsxLang;
 
 fn configured(original: bool, listener_first: bool) -> Linter {
     let (actual, frozen) =

@@ -4,13 +4,13 @@
 use alloc::vec::Vec as StdVec;
 use core::fmt;
 
-use vize_l0::diag::Diagnostic;
-use vize_l0::{Allocator, SourceBlock, SourceRoot, Span, String};
-use vize_l1::markup::{SurfaceError, SurfaceTree};
+use vize_ir_l1::markup::{SurfaceError, SurfaceTree};
+use vize_shared_lib::diag::Diagnostic;
+use vize_shared_lib::{Allocator, SourceBlock, SourceRoot, Span, String};
 
-use vize_l2::artifact::L2TemplateParts;
-use vize_l2::op::Region;
-use vize_l2::provenance::{ProvenanceRecord, ProvenanceSink};
+use vize_ir_l2::artifact::L2TemplateParts;
+use vize_ir_l2::op::Region;
+use vize_ir_l2::provenance::{ProvenanceRecord, ProvenanceSink};
 
 #[cfg(any())]
 mod caps;
@@ -108,9 +108,9 @@ impl LowerPolicy {
 /// separate argument token. Kept in the physically Vue-owned policy module so
 /// neutral lowering modules consume a resolved fact without naming a version.
 pub(super) fn directive_values_are_clauses(
-    cx: &cx::Cx<'_, impl vize_l2::provenance::ProvenanceSink>,
+    cx: &cx::Cx<'_, impl vize_ir_l2::provenance::ProvenanceSink>,
 ) -> bool {
-    cx.caps.directive_arg_style == vize_l1::framework::vue::DirectiveArgStyle::Clause
+    cx.caps.directive_arg_style == vize_ir_l1::framework::vue::DirectiveArgStyle::Clause
 }
 
 /// The canonical L2 artifact one lowering produces, beside the conversion
@@ -139,7 +139,7 @@ pub struct Lowered<'a, P = StdVec<ProvenanceRecord>> {
     /// authentic AST and authored coordinates without reparsing L1 text.
     /// Compile-only lowerings leave this empty and avoid parsing expressions
     /// that the emitter will parse from the compound text facts.
-    pub consumed_expressions: StdVec<vize_l2::expr::ExprRef<'a>>,
+    pub consumed_expressions: StdVec<vize_ir_l2::expr::ExprRef<'a>>,
     /// Vue dialect sugar the lowering (and the legalizing pass) consult.
     /// [`LegacyCaps::VUE3`] unless the caller used [`lower_with_caps`].
     pub caps: LegacyCaps,
@@ -210,7 +210,7 @@ pub fn lower_with_directives<'a>(
     allocator: &'a Allocator,
     tree: &SurfaceTree<'a>,
     errors: &[SurfaceError],
-    directive_contracts: &vize_l0::config::DirectiveContracts,
+    directive_contracts: &vize_shared_lib::config::DirectiveContracts,
 ) -> Lowered<'a> {
     let Ok(root) = SourceRoot::new(tree.source) else {
         return oversized_source(allocator, tree.source, LegacyCaps::VUE3);
@@ -245,7 +245,7 @@ pub fn lower_with_caps_and_comment_policy<'a, P: ProvenanceSink + Default>(
     let custom_elements = LowerCustomElements {
         patterns: custom_element_patterns,
         predicate: custom_element_predicate,
-        directives: &vize_l0::config::NO_DIRECTIVE_CONTRACTS,
+        directives: &vize_shared_lib::config::NO_DIRECTIVE_CONTRACTS,
     };
     lower_source_block_with_caps_and_comment_policy(
         allocator,
@@ -294,7 +294,7 @@ pub fn lower_source_block_with_caps<'a>(
 struct LowerCustomElements<'a> {
     patterns: &'a [String],
     predicate: Option<fn(&str) -> bool>,
-    directives: &'a vize_l0::config::DirectiveContracts,
+    directives: &'a vize_shared_lib::config::DirectiveContracts,
 }
 
 impl Default for LowerCustomElements<'_> {
@@ -302,7 +302,7 @@ impl Default for LowerCustomElements<'_> {
         Self {
             patterns: &[],
             predicate: None,
-            directives: &vize_l0::config::NO_DIRECTIVE_CONTRACTS,
+            directives: &vize_shared_lib::config::NO_DIRECTIVE_CONTRACTS,
         }
     }
 }
@@ -335,7 +335,7 @@ fn lower_source_block_with_caps_and_comment_policy<'a, P: ProvenanceSink + Defau
 
 /// The artifact for a source that cannot be addressed by `u32` offsets.
 ///
-/// [`vize_l1::markup::parse`] refuses such sources, so a tree reaching here was
+/// [`vize_ir_l1::markup::parse`] refuses such sources, so a tree reaching here was
 /// built by hand. Nothing can be spanned inside it: lowering yields an
 /// empty root and one diagnostic instead of mis-measured ops.
 fn oversized_source<'a, P: Default>(
@@ -348,7 +348,7 @@ fn oversized_source<'a, P: Default>(
         artifact: L2TemplateParts::new(
             source,
             Region {
-                ops: vize_l0::Vec::new_in(&allocator),
+                ops: vize_shared_lib::Vec::new_in(&allocator),
             },
         ),
         op_count: 0,

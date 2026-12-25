@@ -1,5 +1,5 @@
-use vize_armature::{PropNode, TemplateChildNode};
-use vize_l0::{Allocator, String, profiler::global_profiler};
+use vize_parser::{PropNode, TemplateChildNode};
+use vize_shared_lib::{Allocator, String, profiler::global_profiler};
 
 use super::blocks::parse_descriptor;
 
@@ -61,7 +61,7 @@ pub fn collect_template_asset_urls(
     // elements contribute asset URLs.
     global_profiler().record_counter("sfc.asset_urls.template_parse", 1);
     let allocator = Allocator::default();
-    let (root, _) = vize_armature::Parser::new(&allocator, content).parse();
+    let (root, _) = vize_parser::Parser::new(&allocator, content).parse();
     let mut urls: Vec<TemplateAssetUrl> = Vec::new();
     collect_element_asset_urls(&root.children, rules, &mut urls);
     // Namespace work is unnecessary until an actual asset import exists.

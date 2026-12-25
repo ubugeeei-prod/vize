@@ -13,10 +13,10 @@
 
 use std::path::PathBuf;
 
-use vize_l0::cstr;
-use vize_l0::dump::Dump;
-use vize_l2::dump::Page as L2Page;
-use vize_l2::verify::{Rigor, verify};
+use vize_ir_l2::dump::Page as L2Page;
+use vize_ir_l2::verify::{Rigor, verify};
+use vize_shared_lib::cstr;
+use vize_shared_lib::dump::Dump;
 
 /// Every committed invalid page. Grows only deliberately.
 const INVALID_FIXTURES: usize = 15;
@@ -54,8 +54,8 @@ fn invalid_pages() -> Vec<PathBuf> {
 
 /// Render `violations` the way the `.expected` files are committed: one
 /// line per violation, LF-terminated.
-fn render(violations: &[vize_l2::verify::Violation]) -> vize_l0::String {
-    let mut rendered = vize_l0::String::default();
+fn render(violations: &[vize_ir_l2::verify::Violation]) -> vize_shared_lib::String {
+    let mut rendered = vize_shared_lib::String::default();
     for violation in violations {
         rendered.push_str(cstr!("{violation}\n").as_str());
     }
@@ -95,9 +95,9 @@ fn every_invalid_page_is_committed_in_canonical_spelling() {
             .expect("fixture names are UTF-8");
         let text = std::fs::read_to_string(&page).expect("committed fixture reads");
         let folio = L2Page::parse(&text).expect("grammar-valid fixture parses");
-        let mut printed = vize_l0::String::default();
+        let mut printed = vize_shared_lib::String::default();
         folio
-            .print(&mut printed, vize_l0::dump::Mode::Full)
+            .print(&mut printed, vize_shared_lib::dump::Mode::Full)
             .expect("printing into a string cannot fail");
         assert_eq!(printed.as_str(), text.as_str(), "{name}");
     }

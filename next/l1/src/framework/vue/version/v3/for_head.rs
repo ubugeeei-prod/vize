@@ -1,6 +1,6 @@
 //! The current strict Vue for-head text split, before any language parse.
 
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ForKeyword {

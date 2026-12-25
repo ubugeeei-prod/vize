@@ -6,7 +6,7 @@
 //! .title { … } }`) lost its selector and declarations. The component's
 //! server module and CSS are pinned as a compiler differential input.
 
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcParseOptions, TemplateCompileOptions, compile_sfc, parse_sfc,
 };
 

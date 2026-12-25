@@ -72,7 +72,7 @@ if (candidate) assert.match(required("--source-sha"), /^[0-9a-f]{40}$/u);
 assert.equal(fs.existsSync(output), false, "never overwrite an earlier observation");
 fs.mkdirSync(output, { recursive: true });
 const sourcePackage = candidate
-  ? fs.realpathSync(options.get("--source-package") ?? path.join(repo, "npm/cli"))
+  ? fs.realpathSync(options.get("--source-package") ?? path.join(repo, "cli/npm/vize"))
   : path.join(consumer, "node_modules/vize");
 const manifest = JSON.parse(fs.readFileSync(path.join(sourcePackage, "package.json"), "utf8"));
 assert.equal(manifest.name, "vize");

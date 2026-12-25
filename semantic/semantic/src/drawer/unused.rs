@@ -1,8 +1,8 @@
 //! Template reads of setup names that no expression spells. They leave the
 //! script's unused candidate relation and join a demanded read relation.
 
+use vize_ast::{ExpressionNode, PropNode};
 use vize_carton::CompactString;
-use vize_relief::{ExpressionNode, PropNode};
 
 use super::Drawer;
 use crate::croquis::TemplateBindingReads;

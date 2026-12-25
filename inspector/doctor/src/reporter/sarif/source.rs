@@ -2,7 +2,7 @@
 
 use std::{error::Error, fmt};
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// One analyzed UTF-8 source supplied explicitly to the SARIF reporter.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -114,7 +114,7 @@ function build(input: string, role: Exclude<SourceRole, "aa">, expected?: string
     "--profile",
     "ci-opt",
     "-p",
-    "vize_vitrine",
+    "vize_ffi",
     "--features",
     "napi,legacy",
   ];
@@ -137,7 +137,7 @@ function build(input: string, role: Exclude<SourceRole, "aa">, expected?: string
     VIZE_NATIVE_BUILD_TOKEN: token,
     NAPI_TYPE_DEF_TMP_FOLDER: declarations,
   });
-  const definitions = fs.readFileSync(path.join(declarations, "vize_vitrine"), "utf8");
+  const definitions = fs.readFileSync(path.join(declarations, "vize_ffi"), "utf8");
   source.declarations = definitions
     .trim()
     .split("\n")
@@ -150,10 +150,10 @@ function build(input: string, role: Exclude<SourceRole, "aa">, expected?: string
   assert(source.declarations.length > 100, "retain the complete generated declaration inventory");
   const name =
     process.platform === "win32"
-      ? "vize_vitrine.dll"
+      ? "vize_ffi.dll"
       : process.platform === "darwin"
-        ? "libvize_vitrine.dylib"
-        : "libvize_vitrine.so";
+        ? "libvize_ffi.dylib"
+        : "libvize_ffi.so";
   const image = path.join(out, `${role}.node`);
   fs.copyFileSync(path.join(target, "ci-opt", name), image);
   source.image = image;

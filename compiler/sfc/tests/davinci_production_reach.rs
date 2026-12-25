@@ -15,12 +15,12 @@
 //!
 //! Two gates ride on the measurement:
 //!
-//! - **Reach floors.** `docs/davinci/plan/reach-budgets.toml` `[reach]` pins, per
+//! - **Reach floors.** `docs/next/plan/reach-budgets.toml` `[reach]` pins, per
 //!   shape, the accepted-template count on the committed fixtures. Floors
 //!   only rise (the ratchet); a regression fails here.
 //! - **Production parity.** Every DOM template the L2 emitter accepted is
 //!   compiled again with the legacy lane forced
-//!   (`vize_atelier_dom::differential::with_legacy_lane`) and the complete
+//!   (`vize_compiler_vdom::differential::with_legacy_lane`) and the complete
 //!   `compile_sfc` modules — code, CSS, errors, warnings — must be byte
 //!   equal (TS-11 over the production path, charter #23).
 //!
@@ -29,7 +29,7 @@
 //! its reach; parity is enforced there too, the floors are not.
 //!
 //! ```text
-//! cargo test -p vize_atelier_sfc --features legacy-dom-differential \
+//! cargo test -p vize_compiler_sfc --features legacy-dom-differential \
 //!     --test davinci_production_reach -- --nocapture
 //! ```
 
@@ -71,10 +71,10 @@ use davinci_production_reach::parity::{
 };
 use davinci_production_reach::tally::{Lane, Tally, classify, classify_route, floors};
 use davinci_test_support::corpus::read_corpus_source;
-use vize_atelier_sfc::dom_differential::diff::{divergence, error_divergence};
-use vize_atelier_sfc::dom_differential::shapes::{Shape, compile, explicit_vapor_source};
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
-use vize_l0::profiler::global_profiler;
+use vize_compiler_sfc::dom_differential::diff::{divergence, error_divergence};
+use vize_compiler_sfc::dom_differential::shapes::{Shape, compile, explicit_vapor_source};
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_shared_lib::profiler::global_profiler;
 
 // The production reach and focused parity tests all read the global profiler.
 static PROFILER_TEST_LOCK: Mutex<()> = Mutex::new(());
@@ -91,7 +91,7 @@ fn maybe_ref_event_handler_matches_legacy_module() {
         let descriptor = parse_sfc(source, SfcParseOptions::default()).unwrap();
         let shape = Shape::DomInline;
         let selected = compile(&descriptor, "MaybeRefHandler.vue", shape).unwrap();
-        let legacy = vize_atelier_dom::differential::with_legacy_lane(|| {
+        let legacy = vize_compiler_vdom::differential::with_legacy_lane(|| {
             compile(&descriptor, "MaybeRefHandler.vue", shape)
         });
         assert_eq!(divergence(&selected, &legacy), None);
@@ -112,7 +112,7 @@ fn encoded_conditional_operators_match_legacy_in_both_dom_shapes() {
         profiler.disable();
         profiler.clear();
         assert_eq!(classify(shape, &counters), Ok(Lane::Accepted), "{shape:?}");
-        let legacy = vize_atelier_dom::differential::with_legacy_lane(|| {
+        let legacy = vize_compiler_vdom::differential::with_legacy_lane(|| {
             compile(&descriptor, "EncodedConditional.vue", shape)
         });
         assert_eq!(divergence(&selected, &legacy), None, "{shape:?}");
@@ -133,7 +133,7 @@ fn scoped_component_props_do_not_trigger_static_child_cache() {
         profiler.disable();
         profiler.clear();
         assert_eq!(classify(shape, &counters), Ok(Lane::Accepted), "{shape:?}");
-        let legacy = vize_atelier_dom::differential::with_legacy_lane(|| {
+        let legacy = vize_compiler_vdom::differential::with_legacy_lane(|| {
             compile(&descriptor, "ScopedLink.vue", shape)
         });
         assert_eq!(divergence(&selected, &legacy), None, "{shape:?}");
@@ -154,7 +154,7 @@ fn conditional_v_for_branch_does_not_hoist_item_props() {
         profiler.disable();
         profiler.clear();
         assert_eq!(classify(shape, &counters), Ok(Lane::Accepted), "{shape:?}");
-        let legacy = vize_atelier_dom::differential::with_legacy_lane(|| {
+        let legacy = vize_compiler_vdom::differential::with_legacy_lane(|| {
             compile(&descriptor, "ConditionalFor.vue", shape)
         });
         assert_eq!(divergence(&selected, &legacy), None, "{shape:?}");
@@ -175,7 +175,7 @@ fn scoped_handler_shadowing_setup_const_keeps_legacy_patch_flags() {
         profiler.disable();
         profiler.clear();
         assert_eq!(classify(shape, &counters), Ok(Lane::Accepted), "{shape:?}");
-        let legacy = vize_atelier_dom::differential::with_legacy_lane(|| {
+        let legacy = vize_compiler_vdom::differential::with_legacy_lane(|| {
             compile(&descriptor, "ShadowedHandler.vue", shape)
         });
         assert_eq!(divergence(&selected, &legacy), None, "{shape:?}");
@@ -196,7 +196,7 @@ fn component_loop_prop_before_spread_keeps_legacy_layout() {
         profiler.disable();
         profiler.clear();
         assert_eq!(classify(shape, &counters), Ok(Lane::Accepted), "{shape:?}");
-        let legacy = vize_atelier_dom::differential::with_legacy_lane(|| {
+        let legacy = vize_compiler_vdom::differential::with_legacy_lane(|| {
             compile(&descriptor, "LoopSpread.vue", shape)
         });
         assert_eq!(divergence(&selected, &legacy), None, "{shape:?}");
@@ -254,7 +254,7 @@ fn tree_construction_parse_errors_keep_production_dom_parity() {
                 "{filename}: {shape:?}"
             );
 
-            let legacy = vize_atelier_dom::differential::with_legacy_lane(|| {
+            let legacy = vize_compiler_vdom::differential::with_legacy_lane(|| {
                 compile(&descriptor, filename, shape)
             });
             match (selected, legacy) {
@@ -295,7 +295,7 @@ fn malformed_slot_params_keep_production_diagnostics() {
                 );
             }
 
-            let legacy = vize_atelier_dom::differential::with_legacy_lane(|| {
+            let legacy = vize_compiler_vdom::differential::with_legacy_lane(|| {
                 compile(&descriptor, "InvalidSlotParams.vue", shape)
             });
             match (selected, legacy) {
@@ -363,10 +363,10 @@ fn sweep(root: &Path, files: &[PathBuf]) -> Sweep {
             .to_string_lossy()
             .into_owned();
         let parse_options = SfcParseOptions {
-            filename: vize_l0::String::from(name.as_str()),
+            filename: vize_shared_lib::String::from(name.as_str()),
             ..Default::default()
         };
-        let Ok(descriptor) = vize_croquis::sfc::parse_sfc(&source, parse_options) else {
+        let Ok(descriptor) = vize_semantic::sfc::parse_sfc(&source, parse_options) else {
             result.parse_errors += 1;
             continue;
         };
@@ -382,13 +382,13 @@ fn sweep(root: &Path, files: &[PathBuf]) -> Sweep {
 }
 
 fn measure(
-    descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
+    descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
     name: &str,
     shape: Shape,
     tally: &mut Tally,
 ) {
     // Drop a stale note so the refusal read below belongs to this compile.
-    let _ = vize_atelier_dom::differential::take_emit_refusal();
+    let _ = vize_compiler_vdom::differential::take_emit_refusal();
     let profiler = global_profiler();
     profiler.clear();
     profiler.enable();
@@ -396,7 +396,7 @@ fn measure(
     let counters = profiler.counter_summary();
     profiler.disable();
     profiler.clear();
-    let refusal = vize_atelier_dom::differential::take_emit_refusal();
+    let refusal = vize_compiler_vdom::differential::take_emit_refusal();
 
     let selected = match selected {
         Ok(selected) => selected,
@@ -404,7 +404,7 @@ fn measure(
             let code = error.code.as_deref().unwrap_or("unknown").to_owned();
             *tally.sfc_errors.entry(code).or_default() += 1;
             if shape.is_dom() {
-                let legacy = vize_atelier_dom::differential::with_legacy_lane(|| {
+                let legacy = vize_compiler_vdom::differential::with_legacy_lane(|| {
                     compile(descriptor, name, shape)
                 });
                 if let Some(divergence) = error_divergence(&error, &legacy) {

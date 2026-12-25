@@ -8,9 +8,9 @@ import {
   assertViteDevRun,
   buildViteDevSurfaces,
   VITE_DEV_STEPS,
-} from "../../tools/benchmarks/scripts/compare-tools-vite-dev.ts";
-import { viteDevTable } from "../../tools/benchmarks/scripts/published-snapshot-render.mjs";
-import { writeViteDevProject } from "../../tools/benchmarks/scripts/vite-dev-project.ts";
+} from "../../.x/benchmarks/scripts/compare-tools-vite-dev.ts";
+import { viteDevTable } from "../../.x/benchmarks/scripts/published-snapshot-render.mjs";
+import { writeViteDevProject } from "../../.x/benchmarks/scripts/vite-dev-project.ts";
 
 function run(overrides: { start: number; edit: number; typeClient?: number }) {
   return {

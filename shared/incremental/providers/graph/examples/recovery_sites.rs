@@ -5,8 +5,8 @@ use davinci_harness::{
 };
 use std::hint::black_box;
 use vize_incremental::{BlockKind, ResidentDatabase, block_query::BlockView};
-use vize_l0::{Lang, Span, cstr};
-use vize_l3::op::OpId;
+use vize_shared_lib::{Lang, Span, cstr};
+use vize_ir_l3::op::OpId;
 use vize_resident_graph::{TemplateGraphError, TemplateGraphObservation, TemplateQueries};
 
 mod recovery_sites {

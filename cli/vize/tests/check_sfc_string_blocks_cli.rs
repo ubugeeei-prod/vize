@@ -6,7 +6,7 @@ use std::{
     process::Command,
 };
 
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 #[test]
 fn check_ignores_sfc_blocks_inside_script_string_literals() {

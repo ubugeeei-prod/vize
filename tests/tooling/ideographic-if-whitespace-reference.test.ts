@@ -10,7 +10,7 @@ import { test } from "node:test";
 import { captureWholeValue } from "./support/sfc-entry-validation-reference.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const inputPath = "crates/vize_atelier_sfc/tests/fixtures/ideographic_if_whitespace.json";
+const inputPath = "compiler/sfc/tests/fixtures/ideographic_if_whitespace.json";
 const inputSha = "12f5aa7b64146f3a9dc753b37060f2b82721553599bf8a79a39859954d43acd5";
 const sha = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 type Case = {
@@ -56,7 +56,7 @@ test("locked Vue preserves authored ideographic conditional whitespace and rejec
     cases.map((row) => row.id),
     ["leading", "middle", "trailing", "ascii", "quoted-literal", "invalid"],
   );
-  const fromUi = createRequire(new URL("../../npm/ui/package.json", import.meta.url));
+  const fromUi = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
   const fromVue = createRequire(fromUi.resolve("vue/package.json"));
   const fromCompiler = createRequire(fromVue.resolve("@vue/compiler-sfc/package.json"));
   const packages = [

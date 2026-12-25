@@ -12,8 +12,7 @@ export const boundCasesSha256 = "1e548804413bd7bc623333a559213a8089a9c4ff0418121
 export const boundGuardSource =
   "<script setup lang=\"ts\">\nconst nativeGuard: number = 'wrong';\n</script>\n<template>{{ nativeGuard }}</template>\n";
 export const boundGuardRepair = boundGuardSource.replace("'wrong'", "1");
-const stockConfig =
-  "../../../../../crates/vize/tests/fixtures/content_mapper_project/tsconfig.json";
+const stockConfig = "../../../../../cli/vize/tests/fixtures/content_mapper_project/tsconfig.json";
 export const boundTsconfig = fs.readFileSync(new URL(stockConfig, import.meta.url), "utf8");
 assert.equal(
   createHash("sha256").update(boundTsconfig).digest("hex"),

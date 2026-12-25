@@ -1,9 +1,9 @@
 use super::{assert_output, options};
 use oxc_ast::ast::Expression;
-use vize_glyph::native_doc::LineEnding;
-use vize_l0::{Allocator, Span};
-use vize_l1::embed::DecodeSegmentKind;
-use vize_l1::markup::ConditionKind;
+use vize_formatter::native_doc::LineEnding;
+use vize_ir_l1::embed::DecodeSegmentKind;
+use vize_ir_l1::markup::ConditionKind;
+use vize_shared_lib::{Allocator, Span};
 
 mod expressions;
 mod geometry;

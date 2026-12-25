@@ -12,7 +12,7 @@ use crate::support::vite_config;
 use serde::Serialize;
 use std::{fs, path::Path, process::Command};
 use vize_atelier_core::{WhitespaceStrategy, parser::with_whitespace_mode};
-use vize_atelier_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+use vize_compiler_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
 
 const SOURCE: &str =
     include_str!("../../../tests/_fixtures/differential/compiler/cli-whitespace-7880/App.vue.txt");

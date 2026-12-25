@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 import { Document, Window } from "happy-dom";
 import type { HTMLElement } from "happy-dom";
 
-const fromUi = createRequire(new URL("../../../npm/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
 const fromTests = createRequire(new URL("../../package.json", import.meta.url));
 const happyDomPackage = fromTests("happy-dom/package.json") as { version: unknown };
 assert.equal(happyDomPackage.version, "21.0.4");

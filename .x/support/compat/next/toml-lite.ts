@@ -2,8 +2,8 @@
 //
 // Node builtins only is a hard constraint for these tools, so this file
 // implements exactly the subset the committed Davinci TOML artifacts use
-// (docs/davinci/plan/assertion-allowlist.toml, docs/davinci/plan/taxonomy.toml,
-// docs/davinci/plan/budgets.toml) and rejects everything else loudly instead
+// (docs/next/plan/assertion-allowlist.toml, docs/next/plan/taxonomy.toml,
+// docs/next/plan/budgets.toml) and rejects everything else loudly instead
 // of guessing:
 //
 //   - `#` comments and blank lines

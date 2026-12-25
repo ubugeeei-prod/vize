@@ -133,7 +133,7 @@ original map and provider archive. Both complete vectors and common ordered
 fields remain strict. This is
 not a general message equivalence rule. The full LSP vector must equal the
 native vector; originals remain captured before comparison. See the
-[rendering decision](../../../../docs/davinci/decisions/2026-10-05-typed-router-diagnostic-rendering.md).
+[rendering decision](../../../../docs/next/decisions/2026-10-05-typed-router-diagnostic-rendering.md).
 
 The three all-route fallback controls run on both native SDKs. Native 7.0.2
 must match vue-tsc in full. On 7.1.2 the last union member in TS2339 is

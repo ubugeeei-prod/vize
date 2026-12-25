@@ -1,6 +1,6 @@
-use vize_l0::cstr;
-use vize_l2::{file::Namespace, op::BindingOp, resolution::HandlerBindingRef};
-use vize_l3::decision::DecisionBuildError;
+use vize_ir_l2::{file::Namespace, op::BindingOp, resolution::HandlerBindingRef};
+use vize_ir_l3::decision::DecisionBuildError;
+use vize_shared_lib::cstr;
 
 use super::*;
 

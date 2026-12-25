@@ -13,7 +13,7 @@ impl CorsaBridge {
         &self,
         uri: &str,
         range: LspRange,
-        kinds: Vec<vize_l0::String>,
+        kinds: Vec<vize_shared_lib::String>,
     ) -> Result<Option<Value>, CorsaBridgeError> {
         let uri = uri.to_owned();
         self.with_client(move |client| {
@@ -29,7 +29,7 @@ impl CorsaBridge {
     pub async fn source_actions(
         &self,
         uri: &str,
-        kinds: Vec<vize_l0::String>,
+        kinds: Vec<vize_shared_lib::String>,
     ) -> Result<Option<Value>, CorsaBridgeError> {
         let uri = uri.to_owned();
         self.with_client(move |client| {

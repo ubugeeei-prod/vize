@@ -1,5 +1,5 @@
 #![expect(clippy::string_slice, reason = "tests assert by panicking")]
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 use crate::virtual_ts::generate_virtual_ts;
 
@@ -182,8 +182,8 @@ fn analyze<'a>(
     allocator: &'a vize_carton::Allocator,
     script: &str,
     template: &'a str,
-) -> (vize_relief::RootNode<'a>, vize_croquis::Croquis) {
-    let (root, _) = vize_armature::parse(allocator, template);
+) -> (vize_ast::RootNode<'a>, vize_semantic::Croquis) {
+    let (root, _) = vize_parser::parse(allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);

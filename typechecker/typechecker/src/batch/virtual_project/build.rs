@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use oxc_span::SourceType;
 use vize_carton::{FxHashSet, String as CompactString, ToCompactString, cstr, profile};
 
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
 
 use crate::batch::Diagnostic;
 use crate::batch::declaration_path::is_declaration_file;
@@ -69,7 +69,7 @@ pub(super) struct RegisteredFile {
     pub(super) unchecked_javascript: bool,
     pub(super) typed_router_import: bool,
     pub(super) empty_module_exports: bool,
-    pub(super) module_exports: Option<Box<[vize_croquis::script_parser::AuthoredModuleExport]>>,
+    pub(super) module_exports: Option<Box<[vize_semantic::script_parser::AuthoredModuleExport]>>,
     pub(super) star_projection: Option<super::star_exports::StarProjection>,
     /// Exact module edges already collected by the initial identity-script
     /// rewrite parse. Reachability consumes this once instead of cloning and
@@ -150,7 +150,7 @@ pub(super) fn build_vue_registered_file(
         .map_err(|error| CorsaError::SfcParse(error.message.to_compact_string()))
     )?;
     let module_sources_known =
-        vize_atelier_sfc::croquis::descriptor_module_sources_are_known(&descriptor);
+        vize_compiler_sfc::croquis::descriptor_module_sources_are_known(&descriptor);
     let descriptor = prepare_script_blocks(descriptor);
 
     let use_tsx_virtual = descriptor_uses_jsx_script(&descriptor);
@@ -260,7 +260,7 @@ pub(super) fn build_vue_registered_file(
     }
     for error in authored.preprocessing_errors() {
         let (line, column) =
-            vize_l0::line_index::offset_to_line_col(authored_content, error.start as usize);
+            vize_shared_lib::line_index::offset_to_line_col(authored_content, error.start as usize);
         diagnostics.push(Diagnostic {
             file: path.to_path_buf(),
             line,

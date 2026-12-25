@@ -1,7 +1,7 @@
 use super::{lower, observe};
 use oxc_span::SourceType;
-use vize_l0::{Allocator, SourceRoot};
-use vize_l2::lang::js::{ModuleSourceErrorKind, ProgramInput};
+use vize_ir_l2::lang::js::{ModuleSourceErrorKind, ProgramInput};
+use vize_shared_lib::{Allocator, SourceRoot};
 
 #[test]
 fn every_real_empty_reexport_and_dynamic_import_gap_refuses_before_static_prefix() {

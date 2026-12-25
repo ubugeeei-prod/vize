@@ -1,7 +1,7 @@
 use super::support;
-use vize_l0::Allocator;
-use vize_l1::embed::Lang;
-use vize_l4::targets::ts::project_program;
+use vize_compiler_emitter::targets::ts::project_program;
+use vize_ir_l1::embed::Lang;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn real_typescript_checker_diagnostics_match_original_source_and_exact_mapping() {

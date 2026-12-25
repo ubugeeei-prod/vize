@@ -1,5 +1,5 @@
 //! Per-compilation bounds apply to total work, including cached expansions.
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 pub(super) const MAX_INCLUDES: usize = 4096;
 /// Maximum total source bytes read by one compilation's includes.
@@ -74,7 +74,7 @@ impl super::super::emit::Emitter<'_> {
         if self.includes.budget.report() {
             self.error(
                 span,
-                vize_l0::String::from(super::super::refusal::INCLUDE_BUDGET),
+                vize_shared_lib::String::from(super::super::refusal::INCLUDE_BUDGET),
             );
         }
     }

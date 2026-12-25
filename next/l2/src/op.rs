@@ -1,5 +1,5 @@
 //! The L2 op family: one concrete typed enum per position, never a uniform
-//! `Operation` structure (`docs/davinci/architecture.md`, "What we take
+//! `Operation` structure (`docs/next/architecture.md`, "What we take
 //! from MLIR, and what we refuse").
 //!
 //! # Regions are owned by their op
@@ -7,7 +7,7 @@
 //! A [`Region`] is a child sequence owned by exactly one op. This is what
 //! makes fusion tractable: the shipped pipeline merges `v-else` /
 //! `v-else-if` siblings onto the **parent's** child list mid-traversal
-//! (`crates/vize_atelier_core/src/lane/structural.rs`), and that
+//! (`compiler/legacy/atelier_core/src/lane/structural.rs`), and that
 //! enter/exit sibling mutation is precisely the re-visit source a
 //! region-owning [`IfOp`] never needs - its branches are regions from
 //! birth, so no pass ever revisits a child list to stitch them together.
@@ -28,15 +28,15 @@
 //!
 //! # `Drop`-free by construction
 //!
-//! Every type here is arena-resident through `vize_l0::{Box, Vec}`,
+//! Every type here is arena-resident through `vize_shared_lib::{Box, Vec}`,
 //! whose const assertion rejects `Drop` payloads (it caught two real
 //! violations during P1-10). The `const` assertions below restate the
 //! property directly, and the node-size assertions pin each op's 64-bit
 //! footprint (guarded on pointer width for the same reason as
-//! `crates/vize_relief/src/relief/elements.rs:31-36` - the wasm32 lane
+//! `compiler/ast/src/relief/elements.rs:31-36` - the wasm32 lane
 //! P2-14 makes required is 32-bit).
 
-use vize_l0::{Box, Vec};
+use vize_shared_lib::{Box, Vec};
 
 pub mod bind;
 pub mod control;
@@ -68,7 +68,7 @@ pub use vue::{
 /// together are the closed op family of the stage.
 ///
 /// Payloads are boxed into the arena so the enum stays two words - the
-/// shape `vize_relief::TemplateChildNode` already uses for child enums.
+/// shape `vize_ast::TemplateChildNode` already uses for child enums.
 #[derive(Debug)]
 pub enum Op<'a> {
     /// `ui.element` - a native element with attributes, attached bindings,
@@ -203,7 +203,7 @@ pub struct Region<'a> {
     pub ops: Vec<'a, Op<'a>>,
 }
 
-/// The op family is `Drop`-free by construction: `vize_l0::{Box, Vec}`
+/// The op family is `Drop`-free by construction: `vize_shared_lib::{Box, Vec}`
 /// already reject `Drop` payloads at their construction sites, and these
 /// assertions restate the property on the enums themselves so a violation
 /// names this file.
@@ -213,7 +213,7 @@ const _: () = assert!(!core::mem::needs_drop::<Region<'static>>());
 
 /// Node footprints are pinned per op type (64-bit only: the figures are
 /// pointer-dependent and the wasm32-wasip2 lane is 32-bit, the same guard
-/// rationale as `crates/vize_relief/src/relief/elements.rs:31-36`). The
+/// rationale as `compiler/ast/src/relief/elements.rs:31-36`). The
 /// enums stay two words because every payload is boxed. The figures
 /// include the 16-byte [`crate::expr::ExprRef`] per expression position
 /// (P2-5b replaced the zero-sized `ExprSlot`, moving every

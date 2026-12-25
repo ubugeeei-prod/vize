@@ -13,7 +13,7 @@ use crate::virtual_ts::helpers::{
 use crate::virtual_ts::template_binding_access::TemplateBindingAccess;
 use crate::virtual_ts::types::{VizeMapping, VizeSubSpan};
 use vize_carton::{String, append};
-use vize_croquis::croquis::PassedProp;
+use vize_semantic::croquis::PassedProp;
 
 use super::NAMED_PROP_DIAGNOSTIC_MARKER;
 
@@ -365,7 +365,7 @@ mod tests {
     use super::{entry_sub_spans_with_synthetic_value_gaps, key_sub_spans};
     use crate::virtual_ts::expressions::component_props::ComponentPropSource;
     use crate::virtual_ts::types::VizeSubSpan;
-    use vize_croquis::{ScopeChain, croquis::PassedProp};
+    use vize_semantic::{ScopeChain, croquis::PassedProp};
 
     fn fixture() -> (&'static str, PassedProp, ScopeChain) {
         let template = "雪:entry=\"abcdef\"";

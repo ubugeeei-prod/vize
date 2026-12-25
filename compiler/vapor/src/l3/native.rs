@@ -6,7 +6,7 @@ pub(super) mod validate;
 
 use vize_atelier_core::RetainedJsAst;
 use vize_carton::{Allocator, Box, Vec};
-use vize_l2_to_l3::Lowered;
+use vize_ir_l2_to_l3::Lowered;
 
 use super::{AdmissionFailure, retained::Retained};
 
@@ -89,7 +89,7 @@ struct Branch<'a> {
     condition: Option<Expr<'a>>,
     /// Authored span of the untrimmed condition value.
     span: AuthoredSpan,
-    region: vize_l3::op::RegionId,
+    region: vize_ir_l3::op::RegionId,
     /// The branch body in authored order: one element, or a template fragment.
     roots: Vec<'a, usize>,
 }

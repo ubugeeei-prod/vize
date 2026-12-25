@@ -1,4 +1,4 @@
-import { runStarListingOriginalTest } from "../../tools/support/compat/github/empty-vue-star-listing-source.mjs";
+import { runStarListingOriginalTest } from "../../.x/support/compat/github/empty-vue-star-listing-source.mjs";
 
 // The complete committed current law precedes this unchanged literal source law.
 await runStarListingOriginalTest(

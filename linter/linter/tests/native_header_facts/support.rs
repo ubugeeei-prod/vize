@@ -1,10 +1,10 @@
-use vize_l0::{
-    Allocator, Span,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     markup::{SelectedTemplateComponent, SurfaceParseOptions},
+};
+use vize_shared_lib::{
+    Allocator, Span,
+    config::{VueDialect, VueVersion},
 };
 
 pub fn selected<'a>(arena: &'a Allocator, source: &'a str) -> SelectedTemplateComponent<'a> {

@@ -2,9 +2,9 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
-import { beforeListenerLibTypeQualification } from "../../../tools/support/compat/content-mapper/lib-type-qualification-listeners-transition.ts";
+import { beforeListenerLibTypeQualification } from "../../../.x/support/compat/content-mapper/lib-type-qualification-listeners-transition.ts";
 import { emitGateOracle } from "./emit-props-gate-oracle.ts";
-import { recordedSource } from "../../../tools/support/compat/content-mapper/reviewed-source.ts";
+import { recordedSource } from "../../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 // Shared by the emit-props gate oracles: the generator's own templates, the
 // component shapes a closed template can bind, and one TypeScript check.

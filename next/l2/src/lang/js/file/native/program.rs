@@ -4,9 +4,9 @@ use super::{NativeRouteState, NativeTemplateIssue, NativeTemplateIssueKind, Nati
 use crate::file::ScriptUnitId;
 use crate::lang::js::file::{L2IrProducer, ProgramInput, ProgramScope};
 use oxc_parser::AdmittedProgram;
-use vize_l0::Span;
-use vize_l1::embed::Lang;
-use vize_l1::markup::SelectedTemplateComponent;
+use vize_ir_l1::embed::Lang;
+use vize_ir_l1::markup::SelectedTemplateComponent;
+use vize_shared_lib::Span;
 
 impl<'a> NativeTemplateOwner<'a> {
     pub fn ordinary_program(

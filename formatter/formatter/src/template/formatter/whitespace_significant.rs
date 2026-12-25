@@ -9,7 +9,7 @@ use crate::template::{
     attributes::ParsedAttribute,
     helpers::{find_bytes, is_void_element_str},
 };
-use vize_l0::string_builder::TextBuf;
+use vize_shared_lib::string_builder::TextBuf;
 
 impl TemplateFormatter<'_> {
     /// Emit a whitespace-significant element verbatim, returning the source

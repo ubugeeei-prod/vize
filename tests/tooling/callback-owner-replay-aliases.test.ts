@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { withoutReplayAliasRows } from "../../tools/support/compat/content-mapper/callback-owner-replay-aliases.ts";
+import { withoutReplayAliasRows } from "../../.x/support/compat/content-mapper/callback-owner-replay-aliases.ts";
 
 const text = [
   "  for (const [entry] of __vize_v_for_source_7) {",

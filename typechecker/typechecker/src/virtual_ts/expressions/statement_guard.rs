@@ -8,8 +8,8 @@ use crate::virtual_ts::scope::{append_chained_vif_condition_open, append_chained
 use crate::virtual_ts::template_binding_access::TemplateBindingAccess;
 use crate::virtual_ts::{VizeMapping, helpers::generated_text_range};
 use vize_carton::{CompactString, FxHashSet, append, profile};
-use vize_croquis::croquis::{TemplateExpression, TemplateExpressionKind};
-use vize_croquis::drawer::{
+use vize_semantic::croquis::{TemplateExpression, TemplateExpressionKind};
+use vize_semantic::drawer::{
     EventHandlerExpression, classify_event_handler, extract_identifier_refs_checked,
 };
 

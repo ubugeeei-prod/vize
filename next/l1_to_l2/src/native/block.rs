@@ -5,11 +5,11 @@ use super::{
     PendingNativeComponent,
 };
 use alloc::{boxed::Box, vec::Vec};
-use vize_l0::{Allocator, SourceBlock, Span, diag::Diagnostic};
-use vize_l1::embed::{Lang, SourceError, syntax::EmbedSyntax};
-use vize_l1::markup::{ComponentParse, ComponentSourceError};
-use vize_l2::artifact::ComponentFactory;
-use vize_l2::op::Namespace;
+use vize_ir_l1::embed::{Lang, SourceError, syntax::EmbedSyntax};
+use vize_ir_l1::markup::{ComponentParse, ComponentSourceError};
+use vize_ir_l2::artifact::ComponentFactory;
+use vize_ir_l2::op::Namespace;
+use vize_shared_lib::{Allocator, SourceBlock, Span, diag::Diagnostic};
 
 /// A native parser's complete carrier paired with its exact checked source.
 /// Private fields prevent pairing a foreign or modified carrier with a block.
@@ -67,7 +67,7 @@ impl<'a> NativeComponent<'a> {
         allocator: &'a Allocator,
         block: SourceBlock<'a>,
     ) -> Result<Self, ComponentSourceError> {
-        let component = vize_l1::markup::parse_component(allocator, block.source())?;
+        let component = vize_ir_l1::markup::parse_component(allocator, block.source())?;
         Ok(Self {
             #[cfg(feature = "component-text-condense")]
             condense: false,
@@ -204,7 +204,7 @@ pub(super) use core::convert::identity as component_input;
 #[cfg(feature = "lexical-arrow-initializers")]
 pub(super) struct ComponentInput<'c, 'a> {
     component: &'c NativeComponent<'a>,
-    pub(super) expressions: Option<vize_l1::embed::syntax::RetainedExpressionParser<'a>>,
+    pub(super) expressions: Option<vize_ir_l1::embed::syntax::RetainedExpressionParser<'a>>,
 }
 
 #[cfg(feature = "lexical-arrow-initializers")]
@@ -215,7 +215,7 @@ pub(super) fn component_input<'c, 'a>(
         component,
         expressions: component
             .retained_expressions
-            .then(|| vize_l1::embed::syntax::RetainedExpressionParser::new(component.allocator)),
+            .then(|| vize_ir_l1::embed::syntax::RetainedExpressionParser::new(component.allocator)),
     }
 }
 

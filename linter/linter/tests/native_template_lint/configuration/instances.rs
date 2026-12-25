@@ -3,15 +3,15 @@ use std::sync::{
     Arc,
     atomic::{AtomicUsize, Ordering},
 };
-use vize_l0::config::VueVersion;
-use vize_l1::markup::ComponentTagAnalysis;
-use vize_patina::{
+use vize_ast::RootNode;
+use vize_ir_l1::markup::ComponentTagAnalysis;
+use vize_linter::{
     LintContext, LintPreset, Linter, Rule, RuleCategory, RuleMeta, RuleRegistry, Severity,
     native::template::{
         NativeTemplateLintContext, NativeTemplateLintRefusal as Refusal, NativeTemplateRule,
     },
 };
-use vize_relief::RootNode;
+use vize_shared_lib::config::VueVersion;
 
 static AUDIT_META: RuleMeta = RuleMeta {
     name: "test/native-configured-root",

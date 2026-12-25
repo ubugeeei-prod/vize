@@ -11,5 +11,5 @@ commands {
   module.inSourceRoot()
   module.cargoTest("ci-opt", "vize", List("--test", "integration"), List("--", "lsp_component_tag_types_cli::", "--nocapture"))
   module.cargoTest("ci-opt", "vize", List("--test", "integration"), List("--", "lsp_tag_completion_cli::", "--nocapture"))
-  module.cargoTest("ci-opt", "vize_maestro", List("--lib"), List("tag_name_tests::", "--", "--nocapture"))
+  module.cargoTest("ci-opt", "vize_language_server", List("--lib"), List("tag_name_tests::", "--", "--nocapture"))
 }

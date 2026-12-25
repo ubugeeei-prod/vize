@@ -49,7 +49,7 @@ export function preloadProjectNative(custody: SourcePreload): void {
   assert.equal(process.env.NAPI_RS_NATIVE_LIBRARY_PATH, undefined);
   assert.equal(process.env.NAPI_RS_FORCE_WASI, undefined);
   const expected = fs.realpathSync(
-    fileURLToPath(new URL("../../../native/index.js", import.meta.url)),
+    fileURLToPath(new URL("../../../../ffi/node/index.js", import.meta.url)),
   );
   assert.equal(
     custody.wrapper.path,

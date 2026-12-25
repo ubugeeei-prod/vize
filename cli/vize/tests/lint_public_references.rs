@@ -19,7 +19,7 @@ fn terminal_rule_references_are_absolute_and_json_retains_repository_paths() {
             .env("NO_COLOR", "1")
             .output()
             .unwrap();
-        let text = vize_l0::cstr!(
+        let text = vize_shared_lib::cstr!(
             "{}{}",
             std::str::from_utf8(&output.stdout).unwrap(),
             std::str::from_utf8(&output.stderr).unwrap()
@@ -43,8 +43,10 @@ fn terminal_rule_references_are_absolute_and_json_retains_repository_paths() {
             assert_eq!(
                 references,
                 [
-                    vize_l0::cstr!("https://github.com/ubugeeei-prod/vize/blob/main/{PAGE}")
-                        .as_str()
+                    vize_shared_lib::cstr!(
+                        "https://github.com/ubugeeei-prod/vize/blob/main/{PAGE}"
+                    )
+                    .as_str()
                 ],
                 "{format}: {text}"
             );

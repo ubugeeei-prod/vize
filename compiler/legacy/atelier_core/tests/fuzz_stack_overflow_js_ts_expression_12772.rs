@@ -8,7 +8,7 @@ use vize_atelier_core::steps::expression::{
 };
 
 const REPRODUCER: &str =
-    include_str!("../../../tests/fuzz/regressions/js_ts_expression/issue-12772.input");
+    include_str!("../../../../tests/fuzz/regressions/js_ts_expression/issue-12772.input");
 
 fn paren_run_behind(prefix: &str) -> Box<str> {
     let depth = MAX_EXPRESSION_NESTING_DEPTH + 1;

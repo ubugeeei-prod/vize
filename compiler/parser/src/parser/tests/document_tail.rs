@@ -47,7 +47,7 @@ fn test_document_mode_with_options() {
 /// Vue 2/3 treat `{{{ x }}}` as a `{{ }}` mustache plus trailing `}` text.
 #[test]
 fn triple_mustache_is_a_braced_mustache_outside_legacy_v1() {
-    use vize_l0::config::VueVersion;
+    use vize_shared_lib::config::VueVersion;
 
     for dialect in [VueVersion::V3, VueVersion::V2] {
         let allocator = Allocator::new();

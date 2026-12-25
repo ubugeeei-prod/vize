@@ -5,13 +5,13 @@
 use oxc_ast::ast::BindingPattern;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::{Allocator, SourceRoot, Span, expression_guard::expression_is_safe_to_parse};
-use vize_l1::embed::prepare_attribute_value;
-use vize_l1_to_l2::Lowered;
-use vize_l1_to_l2::lower::TextPart;
-use vize_l2::expr::{ExprRef, OpaqueReason};
-use vize_l2::op::{Attribute, BindingOp, DynamicName, ForBinding, Op, Region};
-use vize_l2::scope::{ScopeAnalysis, ScopeOrigin};
+use vize_ir_l1::embed::prepare_attribute_value;
+use vize_ir_l1_to_l2::Lowered;
+use vize_ir_l1_to_l2::lower::TextPart;
+use vize_ir_l2::expr::{ExprRef, OpaqueReason};
+use vize_ir_l2::op::{Attribute, BindingOp, DynamicName, ForBinding, Op, Region};
+use vize_ir_l2::scope::{ScopeAnalysis, ScopeOrigin};
+use vize_shared_lib::{Allocator, SourceRoot, Span, expression_guard::expression_is_safe_to_parse};
 
 pub fn assert_authored_artifact(source: &str, lowered: &Lowered<'_>) {
     let root = SourceRoot::new(source).expect("authored source");
@@ -268,11 +268,11 @@ fn assert_original_identifier(source: &str, span: Span, cooked: &str) {
 fn assert_wrapper_key(
     source: &str,
     root: SourceRoot<'_>,
-    key: &vize_l2::analysis::fragment_facts::FragmentKey,
+    key: &vize_ir_l2::analysis::fragment_facts::FragmentKey,
 ) {
     match key {
-        vize_l2::analysis::fragment_facts::FragmentKey::Static { span, .. }
-        | vize_l2::analysis::fragment_facts::FragmentKey::Dynamic { span, .. } => {
+        vize_ir_l2::analysis::fragment_facts::FragmentKey::Static { span, .. }
+        | vize_ir_l2::analysis::fragment_facts::FragmentKey::Dynamic { span, .. } => {
             assert_span(source, root, *span, "wrapper key");
         }
     }
@@ -319,7 +319,7 @@ fn assert_text_part(source: &str, root: SourceRoot<'_>, part: &TextPart) {
 fn assert_provenance(
     source: &str,
     root: SourceRoot<'_>,
-    record: &vize_l2::provenance::ProvenanceRecord,
+    record: &vize_ir_l2::provenance::ProvenanceRecord,
 ) {
     assert_span(source, root, record.span, "provenance");
 }
@@ -343,9 +343,9 @@ fn exceptional_native_scope_origins_pass_the_complete_authored_artifact_law() {
     let source =
         r#"<li v-for="({ label: \u005frow, name: &#x3b1; }, \u006bey, \u0069ndex) in rows">x</li>"#;
     let arena = Allocator::new();
-    let (tree, errors) = vize_l1::markup::parse(&arena, source);
+    let (tree, errors) = vize_ir_l1::markup::parse(&arena, source);
     assert!(errors.is_empty());
-    let lowered = vize_l1_to_l2::lower(&arena, &tree, &errors);
+    let lowered = vize_ir_l1_to_l2::lower(&arena, &tree, &errors);
     assert_authored_artifact(source, &lowered);
     let (_, scope) = lowered
         .artifact
@@ -365,8 +365,8 @@ fn exceptional_native_scope_origins_pass_the_complete_authored_artifact_law() {
 
 #[test]
 fn different_scope_spellings_require_one_complete_original_identifier_token() {
-    use vize_l0::String;
-    use vize_l2::scope::{ScopeBinding, ScopeTag};
+    use vize_ir_l2::scope::{ScopeBinding, ScopeTag};
+    use vize_shared_lib::String;
 
     for (source, cooked) in [
         (r"\u0061 + other", "a"),

@@ -4,7 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { javascriptRoots } from "../../tools/support/repository-layout.ts";
+import { javascriptRoots } from "../../.x/support/repository-layout.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -158,8 +158,8 @@ test("workspace-ignored editor extensions are correctly excluded from the portab
 
 test("CLI bin entry files use the portable env-node shebang", () => {
   const binPackages = [
-    { dir: "npm/cli", binName: "vize" },
-    { dir: "npm/linter/oxlint", binName: "oxlint-vize" },
+    { dir: "cli/npm/vize", binName: "vize" },
+    { dir: "linter/adapters/oxlint", binName: "oxlint-vize" },
   ] as const;
 
   const checked: string[] = [];

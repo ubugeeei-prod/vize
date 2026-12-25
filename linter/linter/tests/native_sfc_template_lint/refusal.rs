@@ -1,9 +1,9 @@
 use super::support::{RULE, SOURCE, configured, history_case, observe};
-use vize_l0::config::VueVersion;
-use vize_patina::{
+use vize_linter::{
     HelpLevel, Locale,
     native::{sfc::NativeSfcLintRefusal as Refusal, template::NativeTemplateLintRefusal},
 };
+use vize_shared_lib::config::VueVersion;
 
 #[test]
 fn the_original_vue2_control_remains_clean_in_legacy_and_refused_in_native() {

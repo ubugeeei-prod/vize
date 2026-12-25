@@ -40,7 +40,7 @@ export async function releasePackageDirs(): Promise<string[]> {
 
 /** The manifests of every npm package and editor extension that ships at the workspace version. */
 export async function releasePackageJsonPaths(): Promise<string[]> {
-  const paths = ["editors/vscode/package.json", "editors/vscode-art/package.json"];
+  const paths = ["language_tools/editors/vscode/package.json", "gallery/adapters/vscode-art/package.json"];
   for (const packageDir of await releasePackageDirs()) {
     paths.push(joinPath(packageDir, "package.json"));
   }

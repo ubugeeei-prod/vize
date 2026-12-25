@@ -4,13 +4,13 @@
 //!
 //! The batch is file-parallel over rayon and every compile allocates from an
 //! arena, which is no longer built per file: the compiler takes it from
-//! `vize_l0::pool`, a per-worker free list, and returns it — reset, not
+//! `vize_shared_lib::pool`, a per-worker free list, and returns it — reset, not
 //! freed — when the compile ends. Rayon worker threads outlive the batch, so
 //! one arena serves every file a worker takes, and the next file bumps into
 //! memory that is already mapped.
 //!
 //! The pool is acquired where the arena is born (the template/script/style
-//! entry points inside `vize_atelier_sfc`), not passed down from here: the
+//! entry points inside `vize_compiler_sfc`), not passed down from here: the
 //! birth site is several layers below this function, a `thread_local` is
 //! already per rayon worker, and routing a handle through the CLI would pool
 //! the CLI's callers only. What the build path owns is the **file boundary**:
@@ -19,7 +19,7 @@
 //!   [`CompileError`], [`FileProfile`], the stats cache entries — so nothing
 //!   here borrows an arena, and the resident cache in `super::cache` keeps
 //!   data that outlives the arena that produced it;
-//! - `vize_l0::pool::checked_out()` is asserted to be zero once a file's
+//! - `vize_shared_lib::pool::checked_out()` is asserted to be zero once a file's
 //!   artifacts are in hand, here and in `super::compile_stats`. That is the
 //!   runtime half of the contract: a pool guard parked anywhere it must not be
 //!   would keep an arena pinned across files.
@@ -32,16 +32,16 @@ use std::{
 };
 
 use vize_atelier_core::{CodegenOptions, options::CustomElementMatcher};
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     ScriptCompileOptions, SfcCompileExperimentalOptions, SfcCompileOptions, SfcParseOptions,
     SfcScriptOutputMode, StyleCompileOptions, TemplateCompileOptions,
     compile_sfc_for_adapter_with_project, compile_sfc_for_adapter_with_project_and_stage_capture,
     compile_sfc_with_custom_elements_template_syntax_codegen_and_experimental_options, parse_sfc,
 };
-use vize_l0::cstr;
-use vize_l0::profile;
-use vize_l0::profiler::global_profiler;
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::cstr;
+use vize_shared_lib::profile;
+use vize_shared_lib::profiler::global_profiler;
+use vize_shared_lib::{String, ToCompactString};
 
 use crate::commands::build::ScriptExtension;
 use crate::commands::build::config::{
@@ -170,7 +170,9 @@ fn compile_file_inner(
 
     let file_size = source.len();
     stats.total_bytes.fetch_add(file_size, Ordering::Relaxed);
-    if vize_l0::dialect::FileKind::of_path(path) == Some(vize_l0::dialect::FileKind::Tsrx) {
+    if vize_shared_lib::dialect::FileKind::of_path(path)
+        == Some(vize_shared_lib::dialect::FileKind::Tsrx)
+    {
         return tsrx::compile_tsrx_file(path, &source, settings, file_start);
     }
 
@@ -258,7 +260,7 @@ fn compile_file_inner(
             ssr: settings.ssr,
             is_ts,
             custom_renderer: settings.custom_renderer,
-            compiler_options: Some(vize_atelier_dom::DomCompilerOptions {
+            compiler_options: Some(vize_compiler_vdom::DomCompilerOptions {
                 experimental_in_tag_comments: settings.experimental_in_tag_comments,
                 experimental_patterned_template: settings.experimental_patterned_template,
                 directive_contracts: settings.directive_contracts.clone(),
@@ -351,7 +353,7 @@ fn compile_file_inner(
     // so this worker must be holding no arena. A non-zero count means a pool
     // guard was parked somewhere it outlives one file.
     debug_assert_eq!(
-        vize_l0::pool::checked_out(),
+        vize_shared_lib::pool::checked_out(),
         0,
         "a pooled arena is still checked out after compiling {}",
         path.display()

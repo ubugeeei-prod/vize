@@ -6,16 +6,16 @@ as the prior complete vectors. Every other scenario expectation is unchanged.
 
 The current initialization vector derives from the original vector by adding the
 three source-action kinds required by
-`crates/vize_maestro/src/server/capabilities/code_action_tests.rs`, the moniker
-provider advertised in `crates/vize_maestro/src/server/capabilities.rs`, and the
+`language_tools/server/src/server/capabilities/code_action_tests.rs`, the moniker
+provider advertised in `language_tools/server/src/server/capabilities.rs`, and the
 enabled JSX routing hint from `projectConfigDefaults` in
-`crates/vize_carton/src/config/loader/vite-runtime.mjs`. The shared real Vue
+`shared/carton/src/config/loader/vite-runtime.mjs`. The shared real Vue
 workspace selects this default through its canonical `vite.config.mjs`.
 
 The current completion vector retains both original authored candidates first,
 then appends the complete independent vector from
 `tests/_fixtures/differential/lsp/template-expression-globals-8015/globals.expected.json`.
-`crates/vize_maestro/src/ide/completion/template/globals.rs` defines the Vue
+`language_tools/server/src/ide/completion/template/globals.rs` defines the Vue
 instance members and Vue expression global allowlist. No candidates or fields
 are removed from the comparison.
 

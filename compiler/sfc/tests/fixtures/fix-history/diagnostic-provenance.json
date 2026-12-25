@@ -12,7 +12,7 @@
     },
     {
       "path": "invalid-template-expression-diagnostic.options.json",
-      "sha256": "53f3d47188deefdd2903e3bf82b260facc7d8107a8abc7ed22cae24ee4133243",
+      "sha256": "9f303b3f253dd72b931984a1547ac53bddde86611dbded6bbdb0bf673abd5ff9",
       "sourcePath": "tests/_fixtures/differential/compiler/invalid-template-expression-diagnostic/fixture-options.json"
     },
     {
@@ -32,7 +32,7 @@
       "fixCommits": ["336622af2aea3f9bce3e7c297e3b4307bd7445ff"],
       "witnesses": [
         {
-          "path": "crates/vize_atelier_sfc/src/compile/tests.rs",
+          "path": "compiler/sfc/src/compile/tests.rs",
           "symbol": "test_invalid_template_expression_fails_compile_with_diagnostic",
           "asserts": ["public Ok", "one TEMPLATE_ERROR", "partial message text"]
         }

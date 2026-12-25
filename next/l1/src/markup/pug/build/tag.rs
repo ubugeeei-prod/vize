@@ -1,7 +1,7 @@
 //! `pug-parser`'s `tag()`: head parts, the same-line content switch, and
 //! the indented (or text-only) block — for tags and mixin calls alike.
 
-use vize_l0::Vec;
+use vize_shared_lib::Vec;
 
 use super::Builder;
 use crate::markup::pug::error::PugErrorCode;
@@ -84,7 +84,7 @@ impl<'a> Builder<'a, '_> {
             }),
             Tk::Colon => {
                 let colon = self.take();
-                let node = vize_l0::ensure_sufficient_stack(|| self.parse_expr());
+                let node = vize_shared_lib::ensure_sufficient_stack(|| self.parse_expr());
                 PugInline::Expansion {
                     colon,
                     node: self.boxed(node),

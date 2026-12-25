@@ -3,7 +3,7 @@
 use super::{NativeSfcLintOwner, NativeSfcLintRefusal, NativeSfcSetup};
 use crate::{HelpLevel, LintDiagnostic, LintResult, Linter, Severity};
 use vize_carton::i18n::{Locale, t, t_fmt};
-use vize_l0::{String, config::VueVersion};
+use vize_shared_lib::{String, config::VueVersion};
 
 /// Reporting context sealed to one authenticated native SFC owner.
 pub struct NativeSfcLintContext<'o, 'a> {
@@ -71,16 +71,16 @@ impl<'o, 'a> NativeSfcLintContext<'o, 'a> {
     /// Arbitrary spans and a foreign same-buffer setup cannot mint findings.
     ///
     /// ```compile_fail
-    /// use vize_l0::Span;
-    /// use vize_patina::native::sfc::NativeSfcLintContext;
+    /// use vize_shared_lib::Span;
+    /// use vize_linter::native::sfc::NativeSfcLintContext;
     /// fn raw(context: &mut NativeSfcLintContext<'_, '_>) {
     ///     context.warn_setup_with_help(Span::new(0, 1), "message", &[], "help");
     /// }
     /// ```
     /// A raw same-buffer semantic view is not the sealed SFC owner capability:
     /// ```compile_fail
-    /// use vize_l2::lang::js::VueSetup;
-    /// use vize_patina::native::sfc::NativeSfcLintContext;
+    /// use vize_ir_l2::lang::js::VueSetup;
+    /// use vize_linter::native::sfc::NativeSfcLintContext;
     /// fn detached<'a>(context: &mut NativeSfcLintContext<'_, 'a>,
     ///     setup: &VueSetup<'_, '_, '_, 'a>) {
     ///     context.warn_setup_with_help(setup, "message", &[], "help");

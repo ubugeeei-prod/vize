@@ -1,6 +1,5 @@
 use super::support::*;
-use vize_l0::cstr;
-use vize_patina::{
+use vize_linter::{
     HelpLevel, Locale,
     native::{
         NativeLintRefusal,
@@ -9,6 +8,7 @@ use vize_patina::{
         },
     },
 };
+use vize_shared_lib::cstr;
 
 #[test]
 fn incomplete_dynamic_lexer_heads_preclude_all_root_and_element_callbacks() {
@@ -236,7 +236,7 @@ fn late_original_interpolation_refuses_after_authentic_parent_attributes() {
                     ":title",
                     ":title='opaque'",
                     "opaque",
-                    vize_l1::markup::ArgSyntax::Static(span(source, "title"))
+                    vize_ir_l1::markup::ArgSyntax::Static(span(source, "title"))
                 ),
                 element_event("actual", "span", 0, Some("div")),
                 static_event("actual", source, 0, "id", "id='literal'", Some("literal"))

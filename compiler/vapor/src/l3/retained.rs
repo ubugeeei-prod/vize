@@ -13,7 +13,7 @@ use oxc_allocator::HashMap;
 use vize_atelier_core::{JsExpression, retained::js_module_compatible};
 use vize_atelier_core::{RetainedJsAst, RetainedJsAstKind};
 use vize_carton::{Allocator, Span, Vec};
-use vize_l2::{
+use vize_ir_l2::{
     expr::{ExprRef, JsExpr, OpaqueReason},
     op::{BindingOp, DynamicName, Op, Region},
 };
@@ -132,7 +132,7 @@ impl<'s, 'a> Retained<'s, 'a> {
             }
             ExprRef::Opaque(opaque) if opaque.reason == OpaqueReason::ParseRejected => {
                 self.invalid_parse_rejected |=
-                    !vize_l4::targets::dom::artifact::parse_rejected_expression_is_raw_js(
+                    !vize_compiler_emitter::targets::dom::artifact::parse_rejected_expression_is_raw_js(
                         &expression,
                         allow_identifier,
                     );

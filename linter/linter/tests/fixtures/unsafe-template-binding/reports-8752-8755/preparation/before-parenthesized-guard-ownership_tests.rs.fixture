@@ -2,8 +2,8 @@
 
 use std::ops::Range;
 
-use vize_canon::virtual_ts::{ProjectionMapping, VizeMapping, VizeSubSpan};
-use vize_l0::String;
+use vize_typechecker::virtual_ts::{ProjectionMapping, VizeMapping, VizeSubSpan};
+use vize_shared_lib::String;
 
 use super::{TypeAwareDocument, bind_template_expressions, inferred_binding_offset};
 

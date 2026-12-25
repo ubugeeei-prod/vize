@@ -69,5 +69,5 @@ lint を実行する前に、継承先の `.generated/tsconfig.base.json` を作
 - [Vue の設定を共有する](../../guide/vue-configuration.md)
 - [型と script のルール](../type-and-script.md)
 - [型チェック](../../guide/type-checking.md)
-- [診断のソースコード](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_patina/src/linter/native_type_aware.rs)
-- [プロジェクト設定の検証処理](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_patina/src/linter/corsa_session/paths/store.rs)
+- [診断のソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/linter/native_type_aware.rs)
+- [プロジェクト設定の検証処理](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/linter/corsa_session/paths/store.rs)

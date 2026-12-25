@@ -7,7 +7,7 @@ use oxc_ast::{
 use oxc_semantic::Semantic;
 use oxc_span::GetSpan;
 use oxc_syntax::{node::NodeId, operator::UnaryOperator, symbol::SymbolId};
-use vize_l0::FxHashSet;
+use vize_shared_lib::FxHashSet;
 
 use super::super::ComponentBindings;
 

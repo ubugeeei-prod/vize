@@ -38,7 +38,7 @@ node --import tsx src/vrt/runner-comparison.bench.ts \
 Repeat with `node --cpu-prof --import tsx ...` for source-level CPU sampling.
 Keep sampling separate from the timing receipt to avoid profiler overhead in the
 reported timings. The baseline was `64dd10a0ea62778435417c2321580dccb88abae3`.
-The [receipt](../../../tools/benchmarks/results/musea-vrt-identical-images.json)
+The [receipt](../../../.x/benchmarks/results/musea-vrt-identical-images.json)
 retains every timing sample, environment, source hash, and source-profile summary.
 
 On Apple M2 Max, Node 24.14.0, macOS arm64:

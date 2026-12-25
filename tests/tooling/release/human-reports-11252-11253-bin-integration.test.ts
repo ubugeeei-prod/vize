@@ -13,25 +13,25 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
-import { readTarGz } from "../../../tools/support/archive/tar.ts";
-import { fileImage } from "../../../tools/support/release/computed_event_custody.ts";
-import { installedGraph } from "../../../tools/support/release/human_reports_11252_11253_public/package-graph.ts";
+import { readTarGz } from "../../../.x/support/archive/tar.ts";
+import { fileImage } from "../../../.x/support/release/computed_event_custody.ts";
+import { installedGraph } from "../../../.x/support/release/human_reports_11252_11253_public/package-graph.ts";
 import {
   bindBinPolicy,
   binPolicyPath,
-} from "../../../tools/support/release/human_reports_11252_11253_public/dependency-bin-policy.ts";
+} from "../../../.x/support/release/human_reports_11252_11253_public/dependency-bin-policy.ts";
 import {
   validateBinRecord,
   recheckBinPackage,
-} from "../../../tools/support/release/human_reports_11252_11253_public/dependency-bin-record.ts";
+} from "../../../.x/support/release/human_reports_11252_11253_public/dependency-bin-record.ts";
 import type {
   InstallReceipt,
   Request,
-} from "../../../tools/support/release/human_reports_11252_11253_public/model.ts";
+} from "../../../.x/support/release/human_reports_11252_11253_public/model.ts";
 import {
   gitBlob,
   sha256,
-} from "../../../tools/support/release/human_reports_11252_11253_public/value.ts";
+} from "../../../.x/support/release/human_reports_11252_11253_public/value.ts";
 import {
   fixture,
   pkg,

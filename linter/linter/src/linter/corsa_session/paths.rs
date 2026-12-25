@@ -15,7 +15,7 @@ use std::{
     sync::atomic::{AtomicU64, Ordering},
 };
 use vize_carton::corsa_resolver::CorsaResolveRequest;
-use vize_l0::{String, ToCompactString, cstr};
+use vize_shared_lib::{String, ToCompactString, cstr};
 
 const SESSION_DIRECTORY_PREFIX: &str = "session-";
 pub(super) const TSCONFIG_FILE_NAME: &str = "tsconfig.json";
@@ -133,8 +133,8 @@ mod tests {
         path::{Path, PathBuf},
         sync::atomic::{AtomicU64, Ordering},
     };
-    use vize_canon::TsconfigOwnershipCache;
-    use vize_l0::cstr;
+    use vize_shared_lib::cstr;
+    use vize_typechecker::TsconfigOwnershipCache;
 
     static NEXT_CASE_ID: AtomicU64 = AtomicU64::new(0);
 
@@ -278,7 +278,7 @@ mod tests {
             Some(&root.join("tsconfig.json")),
         ))
         .unwrap();
-        let canonical = vize_l0::path::canonicalize_non_verbatim(&root);
+        let canonical = vize_shared_lib::path::canonicalize_non_verbatim(&root);
         let options = &value["compilerOptions"];
         assert_eq!(
             Path::new(options["baseUrl"].as_str().unwrap()),
@@ -379,7 +379,7 @@ mod tests {
 
         let value: serde_json::Value =
             serde_json::from_str(&session_tsconfig_contents(&root, Some(&selected))).unwrap();
-        let canonical = vize_l0::path::canonicalize_non_verbatim(&root);
+        let canonical = vize_shared_lib::path::canonicalize_non_verbatim(&root);
         assert_eq!(
             Path::new(
                 value["compilerOptions"]["paths"]["@/*"][0]

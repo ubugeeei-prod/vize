@@ -1,5 +1,5 @@
 use crate::virtual_ts::{VirtualTsGenerationOptions, generate_virtual_ts_with_offsets_and_checks};
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 #[test]
 fn projection_is_editor_only() {

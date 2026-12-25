@@ -3,7 +3,7 @@ use super::super::keys::provide_key_argument;
 use crate::diagnostics::{CrossFileDiagnostic, CrossFileDiagnosticKind, DiagnosticSeverity};
 use crate::registry::FileId;
 use vize_carton::{CompactString, FxHashSet, cstr};
-use vize_croquis::provide::InjectEntry;
+use vize_semantic::provide::InjectEntry;
 
 pub(super) fn provider_relateds(branches: &[ResolvedProviderBranch]) -> Vec<(FileId, u32)> {
     let mut seen = FxHashSet::default();

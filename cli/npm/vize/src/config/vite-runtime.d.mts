@@ -1,1 +1,1 @@
-export * from "../../../../crates/vize_carton/src/config/loader/vite-runtime.mjs";
+export * from "../../../../../shared/carton/src/config/loader/vite-runtime.mjs";

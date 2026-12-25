@@ -4,7 +4,7 @@ use super::BatchTypeChecker;
 use crate::batch::{TypeCheckResult, TypeChecker, error::CorsaResult};
 use serde_json::{Value, json};
 use std::path::Path;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 fn finish<T>(result: CorsaResult<T>, required: bool) -> Option<T> {
     match result {
@@ -145,7 +145,7 @@ fn copy_inputs(source: &Path, target: &Path) -> std::io::Result<()> {
     Ok(())
 }
 
-fn digest(path: &Path) -> std::io::Result<vize_l0::String> {
+fn digest(path: &Path) -> std::io::Result<vize_shared_lib::String> {
     use sha2::{Digest, Sha256};
     Ok(Sha256::digest(std::fs::read(path)?)
         .iter()

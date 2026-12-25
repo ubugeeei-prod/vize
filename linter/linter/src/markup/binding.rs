@@ -9,8 +9,8 @@ use crate::ir::ByteRange;
 use oxc_ast::ast::Expression;
 use oxc_span::Span;
 use std::marker::PhantomData;
-use vize_l2::op::Attribute;
-use vize_relief::{AttributeNode, DirectiveNode, ExpressionNode};
+use vize_ast::{AttributeNode, DirectiveNode, ExpressionNode};
+use vize_ir_l2::op::Attribute;
 
 mod argument;
 mod literal;
@@ -55,7 +55,7 @@ pub(super) enum MarkupBindingInner<'a> {
     },
     L2Binding(L2Bound<'a>),
     Surface {
-        attr: &'a vize_l1::markup::Attribute<'a>,
+        attr: &'a vize_ir_l1::markup::Attribute<'a>,
         doc: &'a L2Markup<'a>,
         static_name: Option<&'a str>,
     },
@@ -82,7 +82,7 @@ pub(crate) struct RetainedMarkupExpression<'a> {
 
 enum RetainedExpressionCoordinates<'a> {
     Relative(u32),
-    L2(&'a vize_l2::expr::JsExpr<'a>),
+    L2(&'a vize_ir_l2::expr::JsExpr<'a>),
 }
 
 impl RetainedMarkupExpression<'_> {
@@ -132,7 +132,7 @@ impl<'a> MarkupBinding<'a> {
     }
 
     pub(super) const fn from_surface(
-        attr: &'a vize_l1::markup::Attribute<'a>,
+        attr: &'a vize_ir_l1::markup::Attribute<'a>,
         doc: &'a L2Markup<'a>,
         static_name: Option<&'a str>,
     ) -> Self {
@@ -386,7 +386,7 @@ pub(super) fn relief_expression<'a>(node: &'a DirectiveNode<'a>) -> Option<&'a s
 
 /// In a v-pre subtree every authored spelling is a static attribute.
 pub(super) fn surface_directive<'a>(
-    attr: &vize_l1::markup::Attribute<'a>,
+    attr: &vize_ir_l1::markup::Attribute<'a>,
     static_name: Option<&'a str>,
 ) -> Option<SurfaceDirective<'a>> {
     static_name

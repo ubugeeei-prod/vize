@@ -6,8 +6,8 @@ use crate::framework::vue::version::v1::text::TextBoundaryKind;
 use crate::markup::SurfaceParseOptions;
 use crate::markup::{SurfaceChild, check_fidelity};
 use oxc_span::GetSpan;
-use vize_l0::config::{VueDialect, VueVersion};
-use vize_l0::{Allocator, Span, String};
+use vize_shared_lib::config::{VueDialect, VueVersion};
+use vize_shared_lib::{Allocator, Span, String};
 
 mod counts;
 mod custody;

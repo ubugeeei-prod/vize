@@ -12,7 +12,7 @@
     },
     {
       "path": "separate-template-authored-render-binding.options.json",
-      "sha256": "572a482a495c53046ce070bdb8719660d721bde0b47acbc9bca84fcea7d80807",
+      "sha256": "90db616c7aee7e106740809c21085b41a813692f23453358908a28e295df8905",
       "sourcePath": "tests/_fixtures/differential/compiler/separate-template-authored-render-binding/fixture-options.json"
     },
     {
@@ -32,7 +32,7 @@
     },
     {
       "path": "dual-script-inline-type-only-imports.options.json",
-      "sha256": "d997c0356cc59ba01063744b99fe7ecaeede27fb5d94a703300a47c0f6123403",
+      "sha256": "183101d534e836f0f90b4f31948c95195a952e04666aa72f90f16c36e1c947f0",
       "sourcePath": "tests/_fixtures/differential/compiler/dual-script-inline-type-only-imports/fixture-options.json"
     },
     {
@@ -52,7 +52,7 @@
       "fixCommits": ["fe724476c7a1fd1bd9bf784699814626994ff9b4"],
       "witnesses": [
         {
-          "path": "crates/vize_atelier_sfc/src/experimental_tests.rs",
+          "path": "compiler/sfc/src/experimental_tests.rs",
           "symbol": "test_separate_template_preserves_user_render_binding",
           "executor": "rust-test",
           "asserts": ["four positive result.code.contains assertions"],
@@ -68,7 +68,7 @@
       "fixCommits": ["92adfb6927517974101e6837bed34bf76b55da9b"],
       "witnesses": [
         {
-          "path": "crates/vize_atelier_sfc/src/compile/tests.rs",
+          "path": "compiler/sfc/src/compile/tests.rs",
           "symbol": "test_dual_script_erases_inline_type_only_import_without_erasing_runtime_imports",
           "executor": "rust-test",
           "asserts": [

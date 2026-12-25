@@ -4,7 +4,7 @@ use crate::file::{Declaration, ScopeId, ScriptUnit, ScriptUnitId};
 use crate::resolution::ResolutionErrorKind;
 use crate::resolution::{SyntaxEdge, SyntaxKind};
 use oxc_ast::ast::{CallExpression, Expression, Statement};
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 pub struct StatementEvent<'s, 'a> {
     pub unit: ScriptUnitId,

@@ -1,7 +1,7 @@
 use super::*;
 use oxc_parser::{ParseOptions, Parser};
 use oxc_span::SourceType;
-use vize_l2::file::L2IrIssueKind;
+use vize_ir_l2::file::L2IrIssueKind;
 
 #[test]
 fn foreign_bytes_second_program_and_foreign_same_numeric_unit_refuse() -> Result<(), &'static str> {
@@ -97,7 +97,7 @@ fn original_js_ts_profile_and_default_options_are_required_before_ast_shape()
         let original = Observed::new(&arena, source)?;
         let file = original.file(&arena)?;
         let script = original.script()?;
-        let requested = if script.lang() == vize_l1::embed::Lang::Ts {
+        let requested = if script.lang() == vize_ir_l1::embed::Lang::Ts {
             SourceType::ts()
         } else {
             SourceType::mjs()

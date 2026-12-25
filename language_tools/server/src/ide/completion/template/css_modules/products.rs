@@ -4,8 +4,8 @@ use std::sync::Arc;
 use tower_lsp::lsp_types::{
     CompletionItem, CompletionItemKind, Documentation, MarkupContent, MarkupKind,
 };
-use vize_canon::virtual_ts::VirtualTsOptions;
-use vize_l0::{SmallVec, SourceFrameError, String as CompactString};
+use vize_shared_lib::{SmallVec, SourceFrameError, String as CompactString};
+use vize_typechecker::virtual_ts::VirtualTsOptions;
 
 #[derive(Debug)]
 pub struct StyleModuleToolProducts {
@@ -37,8 +37,8 @@ impl IdeContext<'_> {
         strict: bool,
         resolve_imports: bool,
         visit: impl FnMut(
-            &vize_atelier_sfc::SfcStyleBlock<'_>,
-            Option<vize_l1::css::lang::OriginalStyleStructure<'_, '_>>,
+            &vize_compiler_sfc::SfcStyleBlock<'_>,
+            Option<vize_ir_l1::css::lang::OriginalStyleStructure<'_, '_>>,
         ),
     ) -> Result<Option<StyleModuleToolProducts>, StyleModuleRefusal> {
         let current = || {
@@ -67,8 +67,8 @@ impl IdeContext<'_> {
         let mut names: Option<SmallVec<[CompactString; 8]>> = None;
         let read =
             |module: &str,
-             style: &vize_atelier_sfc::SfcStyleBlock<'_>,
-             observed: Option<&vize_l1::css::lang::StyleObservation<'_>>| {
+             style: &vize_compiler_sfc::SfcStyleBlock<'_>,
+             observed: Option<&vize_ir_l1::css::lang::StyleObservation<'_>>| {
                 if Some(module) == receiver {
                     let names = names.get_or_insert_with(SmallVec::new);
                     if style.src.is_none()

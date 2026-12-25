@@ -6,11 +6,11 @@ import { test, type TestContext } from "node:test";
 
 import {
   applePlatformTag,
-  binaryName,
   builtAppleLibraryPath,
   nativeBuildEnvironment,
   napiFeatures,
-} from "../../tools/support/github/build-napi-package.ts";
+} from "../../.x/support/github/build-napi-package.ts";
+import { binaryName } from "../../.x/support/github/native-build-receipt.ts";
 import {
   pathWith,
   readRecordedCalls,
@@ -18,12 +18,12 @@ import {
   writeRecordingCommand,
 } from "./_helpers/tool-commands.ts";
 
-const script = "tools/support/github/build-napi-package.ts";
+const script = ".x/support/github/build-napi-package.ts";
 
 function workspace(t: TestContext) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(tmpdir(), "github-build-napi-")));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const packageDir = path.join(root, "npm", "native");
+  const packageDir = path.join(root, "ffi", "node");
   fs.mkdirSync(packageDir, { recursive: true });
   const bin = path.join(root, "bin");
   const log = path.join(root, "calls.log");
@@ -36,16 +36,17 @@ function workspace(t: TestContext) {
 }
 
 void test("the package naming tables match the release platform files", () => {
-  assert.equal(binaryName("vize_vitrine"), "vize-vitrine");
+  assert.equal(binaryName("vize_ffi"), "vize-vitrine");
+  assert.equal(binaryName("vize_tui"), "vize-fresco");
   assert.equal(binaryName("vize_fresco_native"), "vize-fresco-native");
-  assert.equal(napiFeatures("vize_vitrine"), "napi,legacy");
-  assert.equal(napiFeatures("vize_fresco"), "napi");
+  assert.equal(napiFeatures("vize_ffi"), "napi,legacy");
+  assert.equal(napiFeatures("vize_tui"), "napi");
   assert.equal(applePlatformTag("aarch64-apple-darwin"), "darwin-arm64");
   assert.equal(applePlatformTag("x86_64-apple-darwin"), "darwin-x64");
   assert.equal(applePlatformTag("arm64e-apple-darwin"), undefined);
   assert.equal(
-    builtAppleLibraryPath("npm/native", "aarch64-apple-darwin", "vize_vitrine"),
-    path.join("target", "aarch64-apple-darwin", "release", "libvize_vitrine.dylib"),
+    builtAppleLibraryPath("ffi/node", "aarch64-apple-darwin", "vize_ffi"),
+    path.join("target", "aarch64-apple-darwin", "release", "libvize_ffi.dylib"),
   );
 });
 
@@ -73,9 +74,9 @@ void test("argument errors are reported before any build starts", (t) => {
       /^Usage: .*build-napi-package\.ts <package-dir> <manifest-path> <package-name> <target> \[--cross-compile\]\n$/u,
     );
   }
-  const unknown = run(["p", "m", "vize_fresco", "x86_64-unknown-linux-gnu", "--release"]);
+  const unknown = run(["p", "m", "vize_tui", "x86_64-unknown-linux-gnu", "--release"]);
   assert.deepEqual([unknown.status, unknown.stdout], [1, "Unknown argument\n"]);
-  const apple = run(["p", "m", "vize_fresco", "aarch64-apple-darwin", "--cross-compile"]);
+  const apple = run(["p", "m", "vize_tui", "aarch64-apple-darwin", "--cross-compile"]);
   assert.deepEqual(
     [apple.status, apple.stdout],
     [1, "Apple targets do not support --cross-compile in this helper.\n"],
@@ -87,15 +88,15 @@ void test("non-Apple targets run napi through vp with a fresh build token", (t) 
   const { root, packageDir, bin, log, run } = workspace(t);
   writeRecordingCommand(bin, "vp", log, { exitCodes: [0, 42] });
   const plain = run([
-    "npm/native",
-    "../../crates/vize_vitrine/Cargo.toml",
-    "vize_vitrine",
+    "ffi/node",
+    "../../ffi/ffi/Cargo.toml",
+    "vize_ffi",
     "x86_64-unknown-linux-gnu",
   ]);
   const cross = run([
-    "npm/native",
-    "../../crates/vize_fresco/Cargo.toml",
-    "vize_fresco",
+    "ffi/node",
+    "../../tui/tui/Cargo.toml",
+    "vize_tui",
     "aarch64-unknown-linux-gnu",
     "--cross-compile",
   ]);
@@ -124,8 +125,8 @@ void test("non-Apple targets run napi through vp with a fresh build token", (t) 
     [
       {
         argv: napi(
-          "../../crates/vize_vitrine/Cargo.toml",
-          "vize_vitrine",
+          "../../ffi/ffi/Cargo.toml",
+          "vize_ffi",
           "napi,legacy",
           "x86_64-unknown-linux-gnu",
         ).concat("--", "--locked"),
@@ -134,8 +135,8 @@ void test("non-Apple targets run napi through vp with a fresh build token", (t) 
       {
         argv: [
           ...napi(
-            "../../crates/vize_fresco/Cargo.toml",
-            "vize_fresco",
+            "../../tui/tui/Cargo.toml",
+            "vize_tui",
             "napi",
             // cargo-zigbuild links GNU targets against the documented glibc floor.
             "aarch64-unknown-linux-gnu.2.17",
@@ -158,31 +159,30 @@ void test("non-Apple targets run napi through vp with a fresh build token", (t) 
 void test("Apple targets report cargo failures, unknown platforms and missing libraries", (t) => {
   const { root, packageDir, bin, log, run } = workspace(t);
   writeRecordingCommand(bin, "cargo", log, { exitCodes: [23, 0] });
-  const failed = run(["npm/native", "m.toml", "vize_vitrine", "aarch64-apple-darwin"]);
+  const failed = run(["ffi/node", "m.toml", "vize_ffi", "aarch64-apple-darwin"]);
   assert.deepEqual([failed.status, failed.stdout], [23, ""]);
-  const unsupported = run(["npm/native", "m.toml", "vize_vitrine", "arm64e-apple-darwin"]);
+  const unsupported = run(["ffi/node", "m.toml", "vize_ffi", "arm64e-apple-darwin"]);
   assert.deepEqual(
     [unsupported.status, unsupported.stdout],
     [1, "Unsupported Apple target: arm64e-apple-darwin\n"],
   );
-  const missing = run(["./npm/native/", "m.toml", "vize_fresco", "x86_64-apple-darwin"]);
+  const missing = run(["./ffi/node/", "m.toml", "vize_tui", "x86_64-apple-darwin"]);
   assert.deepEqual(
     [missing.status, missing.stdout],
     [
       1,
-      `Built library not found: ${path.join("target", "x86_64-apple-darwin", "release", "libvize_fresco.dylib")}\n`,
+      `Built library not found: ${path.join("target", "x86_64-apple-darwin", "release", "libvize_tui.dylib")}\n`,
     ],
   );
-  fs.mkdirSync(
-    path.join(root, "target", "x86_64-apple-darwin", "release", "libvize_fresco.dylib"),
-    { recursive: true },
-  );
-  const directory = run([packageDir, "m.toml", "vize_fresco", "x86_64-apple-darwin"]);
+  fs.mkdirSync(path.join(root, "target", "x86_64-apple-darwin", "release", "libvize_tui.dylib"), {
+    recursive: true,
+  });
+  const directory = run([packageDir, "m.toml", "vize_tui", "x86_64-apple-darwin"]);
   assert.deepEqual(
     [directory.status, directory.stdout],
     [
       1,
-      `Built library not found: ${path.join(root, "target", "x86_64-apple-darwin", "release", "libvize_fresco.dylib")}\n`,
+      `Built library not found: ${path.join(root, "target", "x86_64-apple-darwin", "release", "libvize_tui.dylib")}\n`,
     ],
   );
   const calls = readRecordedCalls(log);
@@ -194,7 +194,7 @@ void test("Apple targets report cargo failures, unknown platforms and missing li
     "--manifest-path",
     "m.toml",
     "-p",
-    "vize_fresco",
+    "vize_tui",
     "--features",
     "napi",
     "--target",
@@ -205,20 +205,14 @@ void test("Apple targets report cargo failures, unknown platforms and missing li
 
 void test("Apple targets replace an existing platform binary in place", (t) => {
   const { root, packageDir, bin, log, run } = workspace(t);
-  const library = path.join(
-    root,
-    "target",
-    "x86_64-apple-darwin",
-    "release",
-    "libvize_vitrine.dylib",
-  );
+  const library = path.join(root, "target", "x86_64-apple-darwin", "release", "libvize_ffi.dylib");
   writeRecordingCommand(bin, "cargo", log, {
     hook: { name: "write-native-build-product", args: [library] },
   });
   const output = path.join(packageDir, "vize-vitrine.darwin-x64.node");
   fs.writeFileSync(output, "stale-binary-with-more-bytes");
   fs.chmodSync(output, 0o600);
-  const result = run(["npm/native", "m.toml", "vize_vitrine", "x86_64-apple-darwin"]);
+  const result = run(["ffi/node", "m.toml", "vize_ffi", "x86_64-apple-darwin"]);
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.equal(fs.readFileSync(output, "utf8"), "fresh");
   if (process.platform !== "win32") assert.equal(fs.statSync(output).mode & 0o777, 0o600);
@@ -229,7 +223,7 @@ void test("github/build-vitrine-wasm builds once and binds every output director
   writeRecordingCommand(bin, "cargo", log);
   writeRecordingCommand(bin, "wasm-bindgen", log, { exitCodes: [0, 8] });
   const run = (args: string[], env: Record<string, string | undefined>) =>
-    runToolCommand("tools/support/github/build-vitrine-wasm.ts", args, {
+    runToolCommand(".x/support/github/build-vitrine-wasm.ts", args, {
       cwd: root,
       env: { PATH: pathWith(bin), ...env },
     });
@@ -237,15 +231,17 @@ void test("github/build-vitrine-wasm builds once and binds every output director
   assert.equal(usage.status, 1);
   assert.match(usage.stdout, /^Usage: .*build-vitrine-wasm\.ts <out-dir> \[out-dir\.\.\.\]\n$/u);
   assert.equal(
-    run(["npm/wasm", "playground/src/wasm", "never"], { RUSTFLAGS: undefined }).status,
+    run(["ffi/wasm", "playground/src/wasm", "never"], { RUSTFLAGS: undefined }).status,
     8,
   );
   assert.equal(run(["out"], { RUSTFLAGS: "--cfg inherited" }).status, 8);
   const calls = readRecordedCalls(log);
   const bindgen = (outDir: string) => [
-    "target/wasm32-unknown-unknown/release/vize_vitrine.wasm",
+    "target/wasm32-unknown-unknown/release/vize_ffi.wasm",
     "--out-dir",
     outDir,
+    "--out-name",
+    "vize_vitrine",
     "--target",
     "web",
   ];
@@ -257,21 +253,21 @@ void test("github/build-vitrine-wasm builds once and binds every output director
         "build",
         "--release",
         "-p",
-        "vize_vitrine",
+        "vize_ffi",
         "--no-default-features",
         "--features",
         "wasm",
         "--target",
         "wasm32-unknown-unknown",
       ],
-      ["wasm-bindgen", ...bindgen("npm/wasm")],
+      ["wasm-bindgen", ...bindgen("ffi/wasm")],
       ["wasm-bindgen", ...bindgen("playground/src/wasm")],
       [
         "cargo",
         "build",
         "--release",
         "-p",
-        "vize_vitrine",
+        "vize_ffi",
         "--no-default-features",
         "--features",
         "wasm",

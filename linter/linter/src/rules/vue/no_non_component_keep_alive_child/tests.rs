@@ -1,6 +1,7 @@
 use super::NoNonComponentKeepAliveChild;
 use crate::linter::Linter;
 use crate::rule::RuleRegistry;
+use vize_shared_lib::cstr;
 
 fn create_linter() -> Linter {
     let mut registry = RuleRegistry::new();
@@ -165,7 +166,7 @@ fn changing_descendant_identity_reports_the_whole_wrapper_packet() {
         r#"<component v-if="visible ? NaN === 0 : NaN === 1" :is="view" />"#,
         r#"<component v-if="local === 0" :is="view" />"#,
     ] {
-        let source = vize_l0::cstr!(r#"<KeepAlive><div v-show="opened">{body}</div></KeepAlive>"#);
+        let source = cstr!(r#"<KeepAlive><div v-show="opened">{body}</div></KeepAlive>"#);
         assert_eq!(
             whole(&create_linter().lint_template(&source, "test.vue")),
             warning_packet(),
@@ -197,7 +198,7 @@ fn static_identity_and_component_owned_visibility_keep_whole_clean_packets() {
         r#"<KeepAlive><component :is="view" /></KeepAlive>"#,
         r#"<div v-for="item in items">{{ item }}</div>"#,
     ] {
-        let source = vize_l0::cstr!(r#"<KeepAlive><div v-show="opened">{body}</div></KeepAlive>"#);
+        let source = cstr!(r#"<KeepAlive><div v-show="opened">{body}</div></KeepAlive>"#);
         assert_eq!(
             whole(&create_linter().lint_template(&source, "test.vue")),
             serde_json::json!({"filename":"test.vue", "error_count":0,
@@ -222,13 +223,13 @@ fn static_identity_and_component_owned_visibility_keep_whole_clean_packets() {
 // Default lint parsing retains these documented standard-HTML recoveries.
 // Check every field instead of hiding them or changing the parser mode.
 fn assert_parse_recoveries(
-    errors: &[vize_relief::errors::CompilerError],
+    errors: &[vize_ast::errors::CompilerError],
     expected: &[(u32, u32)],
     source: &str,
 ) {
     assert_eq!(errors.len(), expected.len(), "{source}: {errors:?}");
     for (error, span) in errors.iter().zip(expected) {
-        assert_eq!(error.code, vize_relief::ErrorCode::ExtendPoint);
+        assert_eq!(error.code, vize_ast::ErrorCode::ExtendPoint);
         assert_eq!(
             error.message,
             "Invalid self-closing syntax on non-void HTML element was rewritten as an empty element with an explicit end tag."
@@ -243,18 +244,18 @@ fn assert_parse_recoveries(
 #[test]
 fn native_self_closing_syntax_keeps_its_complete_recovery_packet() {
     let source = "<KeepAlive><div/></KeepAlive>";
-    let allocator = vize_l0::Allocator::default();
-    let (_, errors) = vize_armature::Parser::new(&allocator, source).parse();
+    let allocator = vize_shared_lib::Allocator::default();
+    let (_, errors) = vize_parser::Parser::new(&allocator, source).parse();
     assert_parse_recoveries(&errors, &[(11, 17)], source);
 }
 
 #[test]
 fn normalized_if_branch_keys_and_for_nodes_preserve_wrapper_ownership() {
-    use vize_l0::{Allocator, Box};
-    use vize_relief::{
+    use vize_ast::{
         ExpressionNode, ForNode, ForParseResult, IfBranchNode, IfNode, PropNode,
         SimpleExpressionNode, TemplateChildNode,
     };
+    use vize_shared_lib::{Allocator, Box};
     for kind in [
         "if",
         "branch",
@@ -295,7 +296,7 @@ fn normalized_if_branch_keys_and_for_nodes_preserve_wrapper_ownership() {
         } else {
             r#"<KeepAlive><div v-show="opened"><Panel :key="identity" /></div></KeepAlive>"#
         };
-        let (mut root, errors) = vize_armature::Parser::new(allocator, source).parse();
+        let (mut root, errors) = vize_parser::Parser::new(allocator, source).parse();
         assert_parse_recoveries(&errors, &[], source);
         let TemplateChildNode::Element(keep_alive) = root.children.first_mut().unwrap() else {
             panic!()
@@ -303,8 +304,8 @@ fn normalized_if_branch_keys_and_for_nodes_preserve_wrapper_ownership() {
         let TemplateChildNode::Element(wrapper) = keep_alive.children.first_mut().unwrap() else {
             panic!()
         };
-        let mut children =
-            std::mem::replace(&mut wrapper.children, vize_l0::Vec::new_in(&allocator));
+        let empty = vize_shared_lib::Vec::new_in(&allocator);
+        let mut children = std::mem::replace(&mut wrapper.children, empty);
         let TemplateChildNode::Element(panel) = children.first_mut().unwrap() else {
             panic!()
         };
@@ -408,8 +409,8 @@ fn shared_vue_lifecycle_sources_preserve_complete_warning_and_repair_packets() {
 
 #[test]
 fn normalized_conditional_chains_keep_constant_truth_and_prior_unknown_ownership() {
-    use vize_l0::{Allocator, Box};
-    use vize_relief::{IfBranchNode, IfNode, PropNode, TemplateChildNode};
+    use vize_ast::{IfBranchNode, IfNode, PropNode, TemplateChildNode};
+    use vize_shared_lib::{Allocator, Box};
     let corpus: serde_json::Value = serde_json::from_str(include_str!(
         "../../../../../../tests/_fixtures/keepalive-vshow-identity.json"
     ))
@@ -429,7 +430,7 @@ fn normalized_conditional_chains_keep_constant_truth_and_prior_unknown_ownership
         let source = case["source"].as_str().unwrap();
         let allocator = Allocator::default();
         let allocator = &allocator;
-        let (mut root, errors) = vize_armature::Parser::new(allocator, source).parse();
+        let (mut root, errors) = vize_parser::Parser::new(allocator, source).parse();
         let recoveries: &[(u32, u32)] = match case["id"].as_str().unwrap() {
             "prior-unknown-before-constant-true" => &[(32, 56)],
             _ => &[],
@@ -450,7 +451,8 @@ fn normalized_conditional_chains_keep_constant_truth_and_prior_unknown_ownership
         } else {
             &mut wrapper.children
         };
-        let children = std::mem::replace(conditional_children, vize_l0::Vec::new_in(&allocator));
+        let empty = vize_shared_lib::Vec::new_in(&allocator);
+        let children = std::mem::replace(conditional_children, empty);
         for child in children {
             let TemplateChildNode::Element(mut element) = child else {
                 panic!()

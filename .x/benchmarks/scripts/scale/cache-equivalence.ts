@@ -13,7 +13,7 @@
  * pairs. Rollup names chunks by content hash, so an identical name set is
  * already strong; the digests make it exact.
  *
- * Usage: node tools/benchmarks/scripts/scale/cache-equivalence.ts <appDir> [tool=vize]
+ * Usage: node .x/benchmarks/scripts/scale/cache-equivalence.ts <appDir> [tool=vize]
  * Exit 0 when cold and warm agree, 1 when they do not.
  */
 
@@ -103,9 +103,7 @@ export function compareColdAndWarm(
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const [appDir, tool = "vize"] = process.argv.slice(2);
   if (!appDir) {
-    console.error(
-      "usage: node tools/benchmarks/scripts/scale/cache-equivalence.ts <appDir> [tool]",
-    );
+    console.error("usage: node .x/benchmarks/scripts/scale/cache-equivalence.ts <appDir> [tool]");
     process.exit(2);
   }
 

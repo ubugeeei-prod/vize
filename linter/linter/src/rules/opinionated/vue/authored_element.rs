@@ -1,7 +1,7 @@
 //! Prove authored start/end tags from existing element and child ranges.
 
 use std::ops::Range;
-use vize_relief::{ElementNode, Namespace, TemplateChildNode};
+use vize_ast::{ElementNode, Namespace, TemplateChildNode};
 
 pub(super) fn opening<'a>(source: &'a str, element: &ElementNode<'_>) -> Option<&'a str> {
     let span = element.loc.span;
@@ -75,7 +75,7 @@ fn closing_with_depth(
             TemplateChildNode::Element(nested) => {
                 let opening = opening(source, nested)?;
                 if nested.is_self_closing
-                    || (nested.ns == Namespace::Html && vize_l0::is_void_tag(nested.tag))
+                    || (nested.ns == Namespace::Html && vize_shared_lib::is_void_tag(nested.tag))
                     || opening.trim_end_matches('>').trim_end().ends_with('/')
                 {
                     nested.loc.span.end as usize

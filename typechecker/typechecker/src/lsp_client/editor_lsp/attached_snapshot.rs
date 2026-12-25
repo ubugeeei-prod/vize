@@ -11,7 +11,7 @@ use corsa::{
     runtime::block_on,
 };
 use serde_json::json;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 pub(super) enum SnapshotLease<'a> {
     Managed(ManagedSnapshot),

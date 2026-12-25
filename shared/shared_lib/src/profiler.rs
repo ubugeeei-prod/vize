@@ -38,8 +38,8 @@ pub use scope::{ProfilerScope, active_profiler_is_enabled, with_active_profiler}
 /// recording under its own `key × attribution` bucket:
 ///
 /// ```
-/// use vize_l0::profile;
-/// use vize_l0::profiler::SpanAttribution;
+/// use vize_shared_lib::profile;
+/// use vize_shared_lib::profiler::SpanAttribution;
 ///
 /// let plain = profile!("davinci.demo.plain", 1 + 1);
 /// let attributed = profile!(

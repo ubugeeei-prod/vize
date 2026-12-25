@@ -5,7 +5,7 @@
 
 use super::{Callbacks, QuoteType, Tokenizer};
 use core::cell::Cell;
-use vize_l0::{ErrorCode, String, cstr, hash::StableHasher128};
+use vize_shared_lib::{ErrorCode, String, cstr, hash::StableHasher128};
 
 struct Probe<'a> {
     trace: &'a mut String,

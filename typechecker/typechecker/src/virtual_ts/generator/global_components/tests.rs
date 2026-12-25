@@ -4,7 +4,7 @@ use crate::virtual_ts::{
     VirtualTsCheckOptions, VirtualTsGenerationOptions, VirtualTsOptions, VirtualTsOutput,
     generate_virtual_ts_with_offsets_and_checks,
 };
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 mod dynamic_props;
 mod kebab_listener_11373;
@@ -13,10 +13,10 @@ mod registry_slot_owners;
 
 fn generate(script: &str, template: &str, check_unknown_components: bool) -> VirtualTsOutput {
     let allocator = vize_carton::Allocator::new();
-    let (root, errors) = vize_armature::parse_with_options(
+    let (root, errors) = vize_parser::parse_with_options(
         &allocator,
         template,
-        vize_relief::options::ParserOptions {
+        vize_ast::options::ParserOptions {
             is_native_tag: Some(vize_carton::is_native_tag),
             ..Default::default()
         },
@@ -197,18 +197,18 @@ fn authored_alias_spelling_never_proves_dynamic_component_ownership() {
     // a generated alias, even at the exact alias(0) source position.
     for template in ["<Unknown />", "<Unknown :is=\"'button'\" />"] {
         let allocator = vize_carton::Allocator::new();
-        let (root, errors) = vize_armature::parse(&allocator, template);
+        let (root, errors) = vize_parser::parse(&allocator, template);
         assert!(errors.is_empty(), "{errors:?}");
         let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
         analyzer.analyze_template(&root);
         let summary = analyzer.finish();
-        let mut usage = vize_croquis::facts::component_usage_list(&summary)
+        let mut usage = vize_semantic::facts::component_usage_list(&summary)
             .first()
             .expect("real parsed unknown component")
             .clone();
         assert_eq!(usage.name, "Unknown");
         assert_eq!(usage.start, 0);
-        usage.name = vize_croquis::drawer::dynamic_component_alias(0);
+        usage.name = vize_semantic::drawer::dynamic_component_alias(0);
         assert!(!crate::virtual_ts::scope::is_owned_dynamic_component_alias(
             Some(&root),
             &usage,
@@ -223,11 +223,11 @@ fn authored_alias_spelling_never_proves_dynamic_component_ownership() {
         "<__vize_dynamic_is_777 />",
     ] {
         let allocator = vize_carton::Allocator::new();
-        let (root, errors) = vize_armature::parse(&allocator, template);
+        let (root, errors) = vize_parser::parse(&allocator, template);
         assert!(errors.is_empty(), "{errors:?}");
         let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
         analyzer.analyze_template(&root);
-        assert!(vize_croquis::facts::component_usage_list(&analyzer.finish()).is_empty());
+        assert!(vize_semantic::facts::component_usage_list(&analyzer.finish()).is_empty());
         let checked = generate("", template, true);
         let default = generate("", template, false);
         assert_eq!(checked.code, default.code);
@@ -242,10 +242,10 @@ fn named_dynamic_values_require_their_fresh_ast_and_matching_usage() {
         "<component :is=\"registry.button\" />",
     ] {
         let allocator = vize_carton::Allocator::new();
-        let (mut root, errors) = vize_armature::parse_with_options(
+        let (mut root, errors) = vize_parser::parse_with_options(
             &allocator,
             template,
-            vize_relief::options::ParserOptions {
+            vize_ast::options::ParserOptions {
                 is_native_tag: Some(vize_carton::is_native_tag),
                 ..Default::default()
             },
@@ -257,7 +257,7 @@ fn named_dynamic_values_require_their_fresh_ast_and_matching_usage() {
         );
         analyzer.analyze_template(&root);
         let summary = analyzer.finish();
-        let usage = vize_croquis::facts::component_usage_list(&summary)
+        let usage = vize_semantic::facts::component_usage_list(&summary)
             .first()
             .expect("actual named dynamic value")
             .clone();
@@ -271,7 +271,7 @@ fn named_dynamic_values_require_their_fresh_ast_and_matching_usage() {
         mismatched.name = "other.button".into();
         assert!(!owned(Some(&root), &mismatched));
         {
-            let Some(vize_relief::TemplateChildNode::Element(element)) = root.children.first_mut()
+            let Some(vize_ast::TemplateChildNode::Element(element)) = root.children.first_mut()
             else {
                 panic!("actual component element");
             };
@@ -279,11 +279,11 @@ fn named_dynamic_values_require_their_fresh_ast_and_matching_usage() {
                 .props
                 .iter_mut()
                 .find_map(|prop| match prop {
-                    vize_relief::PropNode::Directive(directive) => directive.exp.as_mut(),
+                    vize_ast::PropNode::Directive(directive) => directive.exp.as_mut(),
                     _ => None,
                 })
                 .expect("actual bound is");
-            let vize_relief::ExpressionNode::Simple(expression) = expression else {
+            let vize_ast::ExpressionNode::Simple(expression) = expression else {
                 panic!("actual parsed simple expression");
             };
             assert!(expression.js_ast.is_some());
@@ -291,7 +291,7 @@ fn named_dynamic_values_require_their_fresh_ast_and_matching_usage() {
         }
         assert!(!owned(Some(&root), &mismatched));
         {
-            let Some(vize_relief::TemplateChildNode::Element(element)) = root.children.first_mut()
+            let Some(vize_ast::TemplateChildNode::Element(element)) = root.children.first_mut()
             else {
                 panic!("actual component element");
             };
@@ -299,11 +299,11 @@ fn named_dynamic_values_require_their_fresh_ast_and_matching_usage() {
                 .props
                 .iter_mut()
                 .find_map(|prop| match prop {
-                    vize_relief::PropNode::Directive(directive) => directive.exp.as_mut(),
+                    vize_ast::PropNode::Directive(directive) => directive.exp.as_mut(),
                     _ => None,
                 })
                 .expect("actual bound is");
-            let vize_relief::ExpressionNode::Simple(expression) = expression else {
+            let vize_ast::ExpressionNode::Simple(expression) = expression else {
                 panic!("actual parsed simple expression");
             };
             expression.js_ast = None;
@@ -323,10 +323,10 @@ fn named_dynamic_values_require_their_fresh_ast_and_matching_usage() {
 fn named_member_exclusion_removes_only_the_exact_registry_check_and_mapping() {
     let allocator = vize_carton::Allocator::new();
     let template = "<component :is=\"registry.button\" />";
-    let (root, errors) = vize_armature::parse_with_options(
+    let (root, errors) = vize_parser::parse_with_options(
         &allocator,
         template,
-        vize_relief::options::ParserOptions {
+        vize_ast::options::ParserOptions {
             is_native_tag: Some(vize_carton::is_native_tag),
             ..Default::default()
         },

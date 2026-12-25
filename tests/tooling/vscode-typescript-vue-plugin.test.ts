@@ -1,5 +1,5 @@
-import { workspaceTaskSteps } from "../../tools/config/vite-plus/task-plan.ts";
-import { taskCatalog } from "../../tools/config/vite-plus/task-groups.ts";
+import { workspaceTaskSteps } from "../../.x/config/vite-plus/task-plan.ts";
+import { taskCatalog } from "../../.x/config/vite-plus/task-groups.ts";
 import { packageCommands } from "./support/package-task-source.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -12,16 +12,16 @@ import { fileURLToPath } from "node:url";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const require = createRequire(import.meta.url);
 // Prefer the TypeScript the VS Code extension bundles, but fall back to the
-// workspace copy: editors/vscode is excluded from the pnpm workspace, so its
+// workspace copy: language_tools/editors/vscode is excluded from the pnpm workspace, so its
 // node_modules is empty in CI while tests/node_modules pins the same version.
 const ts = require(
   require.resolve("typescript", {
-    paths: [path.join(root, "editors/vscode"), path.join(root, "tests")],
+    paths: [path.join(root, "language_tools/editors/vscode"), path.join(root, "tests")],
   }),
 ) as typeof import("typescript");
-const initVuePlugin = require(path.join(root, "npm/typescript-plugin/index.cjs")) as (modules: {
-  typescript: typeof ts;
-}) => {
+const initVuePlugin = require(
+  path.join(root, "typechecker/adapters/typescript-plugin/index.cjs"),
+) as (modules: { typescript: typeof ts }) => {
   create(info: {
     languageService: import("typescript").LanguageService;
     languageServiceHost: import("typescript").LanguageServiceHost;
@@ -39,7 +39,7 @@ test("VS Code extension installs the guarded TypeScript Vue plugin", () => {
       }>;
     };
     scripts?: Record<string, string>;
-  }>("editors/vscode/package.json");
+  }>("language_tools/editors/vscode/package.json");
 
   assert.deepEqual(manifest.contributes?.typescriptServerPlugins, [
     {
@@ -51,39 +51,50 @@ test("VS Code extension installs the guarded TypeScript Vue plugin", () => {
   assert.equal(manifest.scripts?.build, "vp pack");
   assert.equal(manifest.scripts?.watch, "vp pack --watch");
   assert.equal(
-    packageCommands(root, "editors/vscode", manifest.scripts?.package, "package").join(" && "),
-    "node ../../tools/commands/editors/vscode/sync-typescript-plugin.ts stage && vsce package --no-dependencies --out dist/vize.vsix && node ../../tools/commands/editors/vscode/sync-typescript-plugin.ts inject dist/vize.vsix",
+    packageCommands(
+      root,
+      "language_tools/editors/vscode",
+      manifest.scripts?.package,
+      "package",
+    ).join(" && "),
+    "node ../../../.x/commands/editors/vscode/sync-typescript-plugin.ts stage && vsce package --no-dependencies --out dist/vize.vsix && node ../../../.x/commands/editors/vscode/sync-typescript-plugin.ts inject dist/vize.vsix",
   );
   assert.equal(
-    packageCommands(root, "editors/vscode", manifest.scripts?.["test:host"], "test:host").join(
-      " && ",
-    ),
-    "node ../../tools/commands/editors/vscode/sync-typescript-plugin.ts stage && node test/run-extension-host.mjs",
+    packageCommands(
+      root,
+      "language_tools/editors/vscode",
+      manifest.scripts?.["test:host"],
+      "test:host",
+    ).join(" && "),
+    "node ../../../.x/commands/editors/vscode/sync-typescript-plugin.ts stage && node test/run-extension-host.mjs",
   );
 
   for (const task of ["package:vscode-extension", "test:vscode-extension:host-real"] as const) {
     const steps = workspaceTaskSteps(taskCatalog[task]);
     const stage = steps.findIndex(
       (step) =>
-        step.arguments?.includes("../../tools/commands/editors/vscode/sync-typescript-plugin.ts") &&
+        step.arguments?.includes("../../../.x/commands/editors/vscode/sync-typescript-plugin.ts") &&
         step.arguments.at(-1) === "stage",
     );
     const inject = steps.findIndex((step) => step.arguments?.includes("inject"));
     const guard = steps.findIndex((step) =>
-      step.arguments?.includes("../../tools/commands/editors/vscode/assert-vsix-package.rs"),
+      step.arguments?.includes("../../../.x/commands/editors/vscode/assert-vsix-package.rs"),
     );
     assert.ok(stage >= 0 && stage < inject && inject < guard);
   }
 
-  assert.match(readFile("editors/vscode/.vscodeignore"), /^typescript-vue-plugin\/$/m);
+  assert.match(
+    readFile("language_tools/editors/vscode/.vscodeignore"),
+    /^typescript-vue-plugin\/$/m,
+  );
   assert.ok(
-    fs.existsSync(path.join(root, "npm/typescript-plugin/index.cjs")),
+    fs.existsSync(path.join(root, "typechecker/adapters/typescript-plugin/index.cjs")),
     "plugin source is synchronized into node_modules/@vizejs/typescript-vue-plugin for VS Code",
   );
 });
 
 test("VSIX plugin injection resolves relative archive paths before changing directory", () => {
-  const source = readFile("tools/commands/editors/vscode/sync-typescript-plugin.ts");
+  const source = readFile(".x/commands/editors/vscode/sync-typescript-plugin.ts");
 
   assert.match(source, /const vsix = path\.resolve\(vsixInput\)/);
   assert.match(source, /cwd: temporaryRoot/);

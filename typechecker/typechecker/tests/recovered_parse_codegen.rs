@@ -2,7 +2,7 @@
 //! fallback stub (#3323).
 //!
 //! The parser documents a concrete recovery for `MissingWhitespaceBetweenAttributes`
-//! and twelve sibling codes (`vize_relief::errors::recovery::RECOVERED_PARSE_CODES`),
+//! and twelve sibling codes (`vize_ast::errors::recovery::RECOVERED_PARSE_CODES`),
 //! and still yields a complete tree. Treating them as hard errors dropped the
 //! AST and emitted `invalid_sfc_fallback_virtual_ts()`, so every script type
 //! diagnostic in the file disappeared behind one missing space — the same
@@ -10,7 +10,7 @@
 #![expect(clippy::expect_used, reason = "tests assert by panicking")]
 #![expect(clippy::unwrap_used, reason = "tests assert by panicking")]
 
-use vize_canon::VirtualProject;
+use vize_typechecker::VirtualProject;
 
 const RECOVERED_TEMPLATE: &str = r#"<template>
   <div id="a"class="b">{{ label }}</div>
@@ -37,7 +37,7 @@ const wrong: number = 'not a number'
 const FALLBACK_STUB: &str =
     "declare const __vize_component: any;\nexport default __vize_component;\n";
 
-fn virtual_ts_for(source: &str) -> vize_l0::String {
+fn virtual_ts_for(source: &str) -> vize_shared_lib::String {
     let temp_dir = tempfile::tempdir().expect("temp project should be created");
     let dir = temp_dir.path().canonicalize().unwrap();
     let path = dir.join("App.vue");

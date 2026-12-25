@@ -27,9 +27,9 @@ use std::fmt::Write as _;
 use std::path::PathBuf;
 
 use support::assert_sound;
-use vize_l0::{Allocator, Span};
-use vize_l1::markup::pug::parse_pug;
-use vize_l1_to_l2::lower::pug::{derive_template_source, lower_pug};
+use vize_ir_l1::markup::pug::parse_pug;
+use vize_ir_l1_to_l2::lower::pug::{derive_template_source, lower_pug};
+use vize_shared_lib::{Allocator, Span};
 
 fn fixtures(dir: &str) -> Vec<(String, String, PathBuf)> {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
@@ -230,12 +230,12 @@ fn mixin_errors_land_on_the_construct_pug_rejects() {
 /// Reads includes from disk, resolved as pug-load resolves them.
 struct FileIncludes;
 
-impl vize_l1_to_l2::lower::pug::PugIncludes for FileIncludes {
+impl vize_ir_l1_to_l2::lower::pug::PugIncludes for FileIncludes {
     fn read(
         &mut self,
         from: &str,
         path: &str,
-    ) -> Result<(vize_l0::String, vize_l0::String), vize_l0::String> {
+    ) -> Result<(vize_shared_lib::String, vize_shared_lib::String), vize_shared_lib::String> {
         let resolved = std::path::Path::new(from).parent().unwrap().join(path);
         std::fs::read_to_string(&resolved)
             .map(|content| {
@@ -254,9 +254,9 @@ fn include_fixtures_derive_the_pinned_pug_html_and_report_their_files() {
     assert_eq!(includes.len(), 1);
     for (name, source, path) in &includes {
         let expected = std::fs::read_to_string(path.with_extension("html")).expect("html");
-        let derived = vize_l1_to_l2::lower::pug::derive_template_source_including(
+        let derived = vize_ir_l1_to_l2::lower::pug::derive_template_source_including(
             source,
-            vize_l1_to_l2::lower::pug::PugRendering::Pug,
+            vize_ir_l1_to_l2::lower::pug::PugRendering::Pug,
             path.to_str().unwrap(),
             &mut FileIncludes,
         );
@@ -293,9 +293,9 @@ fn include_fixtures_derive_the_pinned_pug_html_and_report_their_files() {
     }
     // Every byte an included file adds maps to the directive that read it.
     let (_, source, path) = &includes[0];
-    let derived = vize_l1_to_l2::lower::pug::derive_template_source_including(
+    let derived = vize_ir_l1_to_l2::lower::pug::derive_template_source_including(
         source,
-        vize_l1_to_l2::lower::pug::PugRendering::Pug,
+        vize_ir_l1_to_l2::lower::pug::PugRendering::Pug,
         path.to_str().unwrap(),
         &mut FileIncludes,
     );

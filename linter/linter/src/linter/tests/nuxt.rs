@@ -1,5 +1,5 @@
 use super::{LintPreset, Linter};
-use vize_l0::ToCompactString;
+use vize_shared_lib::ToCompactString;
 
 #[test]
 fn nuxt_preset_reports_and_fixes_legacy_process_flags() {

@@ -6,8 +6,8 @@
 // faithfully by the HTML parser or it is not, and the checker must name the
 // node that diverges first — never "unknown". The checker's verdicts over the
 // differential universe are committed by the Rust test
-// `crates/vize_patina/tests/html_content_model_differential.rs` as
-// `crates/vize_patina/tests/html_content_model/checker-verdicts.tsv`; this
+// `linter/linter/tests/html_content_model_differential.rs` as
+// `linter/linter/tests/html_content_model/checker-verdicts.tsv`; this
 // script recomputes every verdict with an independent HTML parser and requires
 // exact agreement.
 //
@@ -27,7 +27,7 @@
 // chain (0 when the whole chain is faithful).
 //
 // Usage:
-//   node tools/support/compat/davinci/html-content-model-oracle.ts --engine chromium|parse5 [--module <path>]
+//   node .x/support/compat/next/html-content-model-oracle.ts --engine chromium|parse5 [--module <path>]
 
 import { readFileSync } from "node:fs";
 import path from "node:path";
@@ -36,7 +36,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
 const verdictsPath = path.join(
   repoRoot,
-  "crates/vize_patina/tests/html_content_model/checker-verdicts.tsv",
+  "linter/linter/tests/html_content_model/checker-verdicts.tsv",
 );
 const VOID = new Set([
   "area",

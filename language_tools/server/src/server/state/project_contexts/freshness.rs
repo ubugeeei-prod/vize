@@ -4,7 +4,7 @@ use super::super::config::host::ConfigLoadFailureIdentity;
 use super::{
     Arc, LoadedLspConfig, Path, PathBuf, ProjectContextKey, RetainedConfiguration, ServerState, Url,
 };
-use vize_canon::ConfigurationObservations;
+use vize_typechecker::ConfigurationObservations;
 
 #[derive(Clone, Eq, PartialEq)]
 pub(in crate::server::state) struct ConfigurationObservation {
@@ -13,7 +13,7 @@ pub(in crate::server::state) struct ConfigurationObservation {
     vite_paths: Vec<PathBuf>,
     unverified: bool,
     retry_unobservable: bool,
-    notified_error: Option<vize_l0::String>,
+    notified_error: Option<vize_shared_lib::String>,
     notified_identity: Option<ConfigLoadFailureIdentity>,
     pub(super) rejected: bool,
 }
@@ -62,14 +62,14 @@ impl ConfigurationObservation {
     ) -> Self {
         let mut observations = before.clone();
         observations.extend(compiler);
-        let phase = vize_canon::corsa_bridge::EditorPreparationPhase::start(
+        let phase = vize_typechecker::corsa_bridge::EditorPreparationPhase::start(
             "configuration_observation_membership",
             raw.watch_dependencies.len(),
         );
         let known = before
             .paths()
             .into_iter()
-            .collect::<vize_l0::FxHashSet<_>>();
+            .collect::<vize_shared_lib::FxHashSet<_>>();
         let unverified = raw
             .watch_dependencies
             .iter()
@@ -213,14 +213,14 @@ impl ServerState {
         dependencies: &[PathBuf],
         post_read: Option<&mut super::config_reload::ConfigurationPostRead>,
     ) -> (
-        Result<RetainedConfiguration, vize_l0::String>,
+        Result<RetainedConfiguration, vize_shared_lib::String>,
         ConfigurationObservation,
     ) {
         let mut compiler_observations = ConfigurationObservations::default();
         let mut applied = raw.clone();
         let mut changed_before_admission = false;
         let snapshot = if let Some(error) = &raw.error {
-            Err(vize_l0::String::from(error.as_str()))
+            Err(vize_shared_lib::String::from(error.as_str()))
         } else {
             Self::prepare_tsconfig_config_snapshot(&key.root, Some(key), &mut applied, &mut compiler_observations)
                 .map(|compiler| RetainedConfiguration {
@@ -230,7 +230,7 @@ impl ServerState {
         }.and_then(|snapshot| {
             changed_before_admission = !before.changed_paths().is_empty();
             if !changed_before_admission { Ok(snapshot) } else {
-                Err(vize_l0::cstr!("project configuration changed during evaluation; keeping the last good configuration"))
+                Err(vize_shared_lib::cstr!("project configuration changed during evaluation; keeping the last good configuration"))
             }
         });
         compiler_observations.extend(before);
@@ -262,7 +262,7 @@ impl ServerState {
                     .configuration_observation()
                     .map(|record| (key.clone(), record))
             })
-            .collect::<vize_l0::FxHashMap<_, _>>();
+            .collect::<vize_shared_lib::FxHashMap<_, _>>();
         if let Some(record) = self
             .project_contexts
             .configuration_observation
@@ -347,7 +347,7 @@ impl ServerState {
         let roots = records
             .iter()
             .map(|(key, _)| key.root.clone())
-            .collect::<vize_l0::FxHashSet<_>>();
+            .collect::<vize_shared_lib::FxHashSet<_>>();
         let mut paths = records
             .into_iter()
             .flat_map(|(_, record)| record.paths())

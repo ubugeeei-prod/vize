@@ -1,7 +1,7 @@
 //! Existing script-setup facts close the six original n8n shadowing misses.
 use serde_json::{Value, json};
 use std::sync::LazyLock;
-use vize_patina::{HelpLevel, LintResult, Linter, Locale};
+use vize_linter::{HelpLevel, LintResult, Linter, Locale};
 
 const RULE: &str = "vue/no-template-shadow";
 static CORPUS: LazyLock<Value> = LazyLock::new(|| {

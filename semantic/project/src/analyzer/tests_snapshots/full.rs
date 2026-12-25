@@ -7,7 +7,7 @@ fn test_snapshot_full_cross_file_analysis() {
     let mut analyzer = CrossFileAnalyzer::new(CrossFileOptions::all());
 
     // App.vue - entry point with provide
-    let mut app_analyzer = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+    let mut app_analyzer = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
     app_analyzer.analyze_script_setup(
         r#"import { provide, ref, computed } from 'vue'
 
@@ -25,7 +25,7 @@ const isAdmin = computed(() => user.value.role === 'admin')"#,
     let app_analysis = app_analyzer.finish();
 
     // Dashboard.vue - uses theme, provides nested state
-    let mut dashboard_analyzer = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+    let mut dashboard_analyzer = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
     dashboard_analyzer.analyze_script_setup(
         r#"import { inject, provide, ref } from 'vue'
 
@@ -41,7 +41,7 @@ provide('dashboardState', dashboardState)"#,
     let dashboard_analysis = dashboard_analyzer.finish();
 
     // Widget.vue - uses all injected values
-    let mut widget_analyzer = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+    let mut widget_analyzer = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
     widget_analyzer.analyze_script_setup(
         r#"import { inject, computed } from 'vue'
 

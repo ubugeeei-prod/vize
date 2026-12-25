@@ -2,11 +2,11 @@
 //! emits JavaScript render code. TypeScript output (`is_ts`) keeps the
 //! script's types, so no later module strip can hide what the lane emits.
 
-use vize_atelier_sfc::{
+use vize_carton::{String, cstr};
+use vize_compiler_sfc::{
     ScriptCompileOptions, SfcCompileOptions, SfcParseOptions, TemplateCompileOptions, compile_sfc,
     parse_sfc,
 };
-use vize_carton::{String, cstr};
 
 fn render(lang: &str, template: &str, is_ts: bool) -> String {
     let source = cstr!(

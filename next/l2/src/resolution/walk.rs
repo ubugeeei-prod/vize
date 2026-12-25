@@ -2,7 +2,7 @@ use oxc_ast::ast::{
     Argument, CallExpression, ChainElement, Expression, IdentifierReference, SimpleAssignmentTarget,
 };
 use oxc_span::GetSpan;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use crate::expr::JsExpr;
 

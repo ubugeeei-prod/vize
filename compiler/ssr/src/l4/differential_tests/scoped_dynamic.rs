@@ -3,7 +3,7 @@
 use super::{SsrCompilerExperimentalOptions, SsrCompilerOptions, SsrL4Selection};
 use crate::compile::{SsrLane, compile_ssr_on_lane};
 use vize_atelier_core::{TemplateSyntaxMode, options::CustomElementMatcher};
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn selected_scoped_dynamic_templates_preserve_complete_module_and_map_custody() {
@@ -11,8 +11,8 @@ fn selected_scoped_dynamic_templates_preserve_complete_module_and_map_custody() 
         env!("CARGO_MANIFEST_DIR"),
         "/../../tests/_fixtures/differential/compiler/vuefes-heading-cascade/VFHeading.vue.txt"
     ));
-    let descriptor =
-        vize_atelier_sfc::parse_sfc(sfc, Default::default()).expect("whole unchanged original SFC");
+    let descriptor = vize_compiler_sfc::parse_sfc(sfc, Default::default())
+        .expect("whole unchanged original SFC");
     let heading = descriptor
         .template
         .as_ref()

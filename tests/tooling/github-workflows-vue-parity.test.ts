@@ -208,7 +208,7 @@ test("Vue parity structurally gates compiler fixtures and incremental LSP behavi
   });
   assert.equal(
     batchIncremental?.run,
-    "cargo test --locked --profile ci -p vize_canon --test tier_l_incremental -- --ignored --nocapture",
+    "cargo test --locked --profile ci -p vize_typechecker --test tier_l_incremental -- --ignored --nocapture",
   );
 
   const vue2Build = steps.find((step) => step.name === "Check Vue 2 build snapshots");

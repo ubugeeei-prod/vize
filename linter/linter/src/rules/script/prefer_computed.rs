@@ -99,7 +99,7 @@ struct PreferComputedVisitor<'rule> {
     offset: usize,
     result: &'rule mut ScriptLintResult,
     inventory: &'rule Inventory,
-    template_writes: &'rule vize_l0::FxHashSet<vize_l0::CompactString>,
+    template_writes: &'rule vize_shared_lib::FxHashSet<vize_shared_lib::CompactString>,
 }
 
 impl<'a> Visit<'a> for PreferComputedVisitor<'_> {

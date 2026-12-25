@@ -14,7 +14,7 @@ use std::{
 };
 use tower_lsp::lsp_types::Url;
 use vize_carton::source_io as fs;
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::{String, ToCompactString};
 
 #[derive(PartialEq, Eq)]
 enum Stamp {
@@ -225,7 +225,7 @@ fn declared_names(source: &str) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use super::declared_names;
-    use vize_l0::String;
+    use vize_shared_lib::String;
     #[test]
     fn collects_vue_module_members_and_inheritance_without_unrelated_interfaces() {
         let source = "interface Shared { Extra: unknown }\ninterface GlobalComponents { Wrong: unknown }\ndeclare module 'vue' { export interface GlobalComponents extends Shared { Child: unknown; 'el-button': unknown; [computed]: unknown } }\ndeclare module '@vue/runtime-core' { interface GlobalComponents { Other: unknown } }";

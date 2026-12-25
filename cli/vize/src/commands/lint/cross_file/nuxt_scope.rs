@@ -9,8 +9,8 @@ mod inventory;
 mod tests;
 
 use std::path::Path;
-use vize_croquis_cf::{CrossFileAnalyzer, NuxtRenderDirs};
-use vize_l0::profiler::global_profiler;
+use vize_semantic_project::{CrossFileAnalyzer, NuxtRenderDirs};
+use vize_shared_lib::profiler::global_profiler;
 
 use crate::commands::project_nuxt::host_authority::{
     authority::RuntimeAuthority,

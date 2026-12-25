@@ -1,7 +1,7 @@
 //! Minimized release Matrix regressions; ranges are independently transcribed
 //! from eslint-plugin-vue 10.9.2's original complete declarations/expressions.
 use serde::Deserialize;
-use vize_patina::{LintPreset, Linter};
+use vize_linter::{LintPreset, Linter};
 
 #[derive(Debug, Deserialize, PartialEq, Eq, PartialOrd, Ord)]
 struct Finding {
@@ -42,7 +42,7 @@ fn complete_prop_declaration_diagnostics_match_the_provider() {
             .iter()
             .map(|d| Finding {
                 rule: d.rule_name.to_owned(),
-                severity: if d.severity == vize_patina::Severity::Error {
+                severity: if d.severity == vize_linter::Severity::Error {
                     "error"
                 } else {
                     "warning"

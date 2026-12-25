@@ -1,18 +1,18 @@
-use vize_l0::{
+use vize_shared_lib::{
     Allocator, SourceBlock, SourceRoot,
     config::{VueDialect, VueVersion},
 };
 pub mod body;
-use vize_l1::container::{
+use vize_ir_l1::container::{
     Vue,
     vue::{DescriptorOptions, L1Ir, ScriptRole, ScriptView},
 };
-use vize_l1::embed::{
+use vize_ir_l1::embed::{
     Embed, EmbedSource, Grammar, Lang, Shape,
     syntax::{EmbedSyntax, ProgramOptions, RetainedExpression, parse_once, parse_program_once},
 };
-use vize_l1::markup::SurfaceParseOptions;
-use vize_l2::{
+use vize_ir_l1::markup::SurfaceParseOptions;
+use vize_ir_l2::{
     artifact::{ComponentBody, ComponentFactory},
     expr::{JsExpr, js::JsCoordinates},
     file::{Declaration, L2Ir, TemplatePolicy, TemplateScope, vue::VueExposure},
@@ -85,7 +85,7 @@ impl<'a> Observed<'a> {
     pub fn element<B: ComponentBody<'a>>(
         &self,
         arena: &'a Allocator,
-        span: vize_l0::Span,
+        span: vize_shared_lib::Span,
         body: B,
     ) -> Option<L2Ir<'a>> {
         let mut producer = self.producer(arena)?;
@@ -96,8 +96,8 @@ impl<'a> Observed<'a> {
             region
                 .element(
                     "p",
-                    vize_l2::op::Namespace::Html,
-                    vize_l0::Vec::new_in(&arena),
+                    vize_ir_l2::op::Namespace::Html,
+                    vize_shared_lib::Vec::new_in(&arena),
                     span,
                     body,
                 )
@@ -146,7 +146,7 @@ pub fn expression<'a>(
 pub fn expression_at<'a>(
     arena: &'a Allocator,
     source: &'a str,
-    span: vize_l0::Span,
+    span: vize_shared_lib::Span,
     lang: Lang,
 ) -> Option<RetainedExpression<'a>> {
     parse_once(

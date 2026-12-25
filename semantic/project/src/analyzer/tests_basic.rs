@@ -2,8 +2,8 @@ use super::{CrossFileAnalyzer, CrossFileOptions, CrossFileResult};
 use crate::{CrossFileDiagnosticKind, PropsValidationIssueKind};
 use std::path::Path;
 use vize_carton::{CompactString, smallvec};
-use vize_croquis::analysis::{ComponentUsage, EventListener, PassedProp};
-use vize_croquis::{AnalyzerOptions, ScopeId};
+use vize_semantic::analysis::{ComponentUsage, EventListener, PassedProp};
+use vize_semantic::{AnalyzerOptions, ScopeId};
 
 #[test]
 fn test_cross_file_options() {
@@ -295,8 +295,8 @@ fn test_props_validation_emits_type_mismatch_for_static_literal() {
     assert_eq!(diagnostic, ("count", "number", "'not a number'", 27, 42));
 }
 
-fn script_analysis(script: &str) -> vize_croquis::Croquis {
-    let mut analyzer = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+fn script_analysis(script: &str) -> vize_semantic::Croquis {
+    let mut analyzer = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.finish()
 }
@@ -304,14 +304,14 @@ fn script_analysis(script: &str) -> vize_croquis::Croquis {
 fn script_analysis_with_component_usage(
     script: &str,
     usage: ComponentUsage,
-) -> vize_croquis::Croquis {
+) -> vize_semantic::Croquis {
     let mut analysis = script_analysis(script);
     analysis.note_used_component(usage.name.clone());
     analysis.note_component_usage(usage);
     analysis
 }
 
-fn script_analysis_with_used_component(script: &str, component: &str) -> vize_croquis::Croquis {
+fn script_analysis_with_used_component(script: &str, component: &str) -> vize_semantic::Croquis {
     let mut analysis = script_analysis(script);
     analysis.note_used_component(CompactString::new(component));
     analysis

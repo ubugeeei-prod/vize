@@ -25,9 +25,9 @@
 use std::collections::BTreeMap;
 
 use davinci_test_support::corpus::read_corpus_source;
-use vize_atelier_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
-use vize_atelier_ssr::differential::{SsrLaneComparison, compare_ssr_lanes};
-use vize_atelier_ssr::{SsrCompilerExperimentalOptions, SsrCompilerOptions};
+use vize_compiler_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+use vize_compiler_ssr::differential::{SsrLaneComparison, compare_ssr_lanes};
+use vize_compiler_ssr::{SsrCompilerExperimentalOptions, SsrCompilerOptions};
 
 mod group_template;
 
@@ -216,7 +216,7 @@ impl Report {
     }
 }
 
-fn component_name(path: &str) -> vize_l0::String {
+fn component_name(path: &str) -> vize_shared_lib::String {
     std::path::Path::new(path)
         .file_stem()
         .and_then(|stem| stem.to_str())

@@ -124,7 +124,7 @@ fn sibling_headers_elements_and_equal_input_parses_cannot_replace_the_original_e
         .unwrap();
     assert_eq!(failure.kind(), AttributeOperandError::ForeignComponent);
     assert!(failure.input().is_none());
-    let copied = vize_l0::String::from(source);
+    let copied = vize_shared_lib::String::from(source);
     let foreign = selected(&arena, copied.as_str()).unwrap();
     assert!(
         operand

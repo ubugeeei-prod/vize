@@ -12,7 +12,7 @@ const ts = createRequire(new URL("../package.json", import.meta.url))("typescrip
 const pack = JSON.parse(
   fs.readFileSync(
     new URL(
-      "../../crates/vize_atelier_sfc/tests/fixtures/native_original_for_constant_sfc_vue_3_5_35.json",
+      "../../compiler/sfc/tests/fixtures/native_original_for_constant_sfc_vue_3_5_35.json",
       import.meta.url,
     ),
     "utf8",
@@ -21,7 +21,7 @@ const pack = JSON.parse(
 const inherited = JSON.parse(
   fs.readFileSync(
     new URL(
-      "../../crates/vize_atelier_sfc/tests/fixtures/native_original_for_constant_inherited_sfc_vue_3_5_35.json",
+      "../../compiler/sfc/tests/fixtures/native_original_for_constant_inherited_sfc_vue_3_5_35.json",
       import.meta.url,
     ),
     "utf8",
@@ -134,7 +134,7 @@ test("constant whole code/object/raw maps require the current source-built captu
   if (requireCapture) assert(captured, "mandatory actual source-built Rust modules");
   if (captured) {
     assert.equal(captured.schema, "vize.native-sfc.original-for-constant-capture");
-    assert.equal(captured.adapter, "vize_atelier_sfc::compile_native_selected_setup_sfc_dom");
+    assert.equal(captured.adapter, "vize_compiler_sfc::compile_native_selected_setup_sfc_dom");
     assert.deepEqual(
       captured.fixtures,
       [...pack.fixtures, ...pack.rangeControls].map((f: any) => ({
@@ -296,7 +296,7 @@ after(() => {
     JSON.stringify(
       {
         schema: "vize.native-sfc.original-for-constant-runtime-capture",
-        adapter: "vize_atelier_sfc::compile_native_selected_setup_sfc_dom",
+        adapter: "vize_compiler_sfc::compile_native_selected_setup_sfc_dom",
         runtime: pack.runtime,
         mode,
         host: "vue-createRenderer-custom-host",

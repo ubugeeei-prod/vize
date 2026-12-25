@@ -109,7 +109,7 @@ Install `vp` once from the [Vite+ install guide](https://viteplus.dev/guide/inst
 ```bash
 git clone https://github.com/ubugeeei-prod/vize.git
 cd vize
-cd editors/vscode
+cd language_tools/editors/vscode
 vp install -- --ignore-workspace
 vp pack
 vp exec vsce package --no-dependencies --out dist/vize.vsix
@@ -138,7 +138,7 @@ Zed, and Emacs.
 Example Neovim setup with the bundled plugin:
 
 ```lua
--- editors/nvim from the Vize repository, Neovim 0.11+
+-- language_tools/editors/nvim from the Vize repository, Neovim 0.11+
 require("vize").setup({
   init_options = {
     lint = true,

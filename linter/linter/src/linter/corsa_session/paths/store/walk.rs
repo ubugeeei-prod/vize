@@ -1,5 +1,5 @@
 use super::{Path, PathBuf, String, Value};
-use vize_l0::FxHashSet;
+use vize_shared_lib::FxHashSet;
 
 /// A directory and how many pattern segments were still to match there.
 type Walked = FxHashSet<(PathBuf, usize)>;

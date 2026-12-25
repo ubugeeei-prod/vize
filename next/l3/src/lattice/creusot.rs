@@ -1,16 +1,16 @@
 //! Creusot proves the laws of the production L3 lattice on its shipped
 //! source. This file is the library root of `tests/formal/creusot/lattice`
-//! and is not part of `vize_l3`'s module tree: the modules below are the ones
+//! and is not part of `vize_ir_l3`'s module tree: the modules below are the ones
 //! the product compiles, found by ordinary module discovery.
 //!
 //! Each shipped function carries its contract in the shipped source, stated
-//! from the P3-2 rule table of `docs/davinci/plan/phase-3.md`, never from its
+//! from the P3-2 rule table of `docs/next/plan/phase-3.md`, never from its
 //! body: `ReactivityClass::join` returns `join_logic`, the higher position on
 //! the chain; `EffectSet::class_floor` returns `floor`, the join of every
 //! member's demand; the set operations state membership (`has`); `classify`
 //! returns `demanded`, the join of every demand the rule table makes. The
 //! lemmas below are the laws over those contracts, for every value. See
-//! docs/davinci/decisions/2026-11-17-creusot.md.
+//! docs/next/decisions/2026-11-17-creusot.md.
 
 mod axis;
 mod class;

@@ -259,7 +259,7 @@ function parseArgs(argv: readonly string[]): Arguments {
 
 function printHelpAndExit(): never {
   process.stdout.write(
-    `Usage: node tools/support/compat/fixtures/tool-matrix-report.ts [options]\n\n`,
+    `Usage: node .x/support/compat/fixtures/tool-matrix-report.ts [options]\n\n`,
   );
   process.stdout.write(
     `Exercise every registered real project with compiler, typechecker, linter, and formatter.\n\n`,

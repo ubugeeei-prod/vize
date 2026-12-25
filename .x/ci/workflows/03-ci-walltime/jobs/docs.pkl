@@ -4,7 +4,7 @@ import "../../../lib/Actions.pkl" as ci
 `runs-on` = ci.linux
 `timeout-minutes` = 120
 env {
-  VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/03-ci-walltime/scripts"
+  VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/03-ci-walltime/scripts"
 }
 steps = new Listing {
   new Dynamic {

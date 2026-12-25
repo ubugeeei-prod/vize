@@ -236,7 +236,7 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         std::fs::write(
             root.path().join("vite.config.mjs"),
-            vize_l0::cstr!("export default {{ vue: {} }};", CONFIG).as_bytes(),
+            vize_shared_lib::cstr!("export default {{ vue: {} }};", CONFIG).as_bytes(),
         )
         .unwrap();
         let (service, _socket) = LspService::new(MaestroServer::new);

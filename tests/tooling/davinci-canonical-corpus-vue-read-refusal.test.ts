@@ -11,11 +11,11 @@ import {
   qualifyKernelBoundary,
   resolveLogical,
   walkCommittedGraph,
-} from "../../tools/support/compat/github/canonical-corpus-logical-walk.ts";
+} from "../../.x/support/compat/github/canonical-corpus-logical-walk.ts";
 import type {
   MetadataEntry,
   NativeObservation,
-} from "../../tools/support/compat/github/canonical-corpus-types.ts";
+} from "../../.x/support/compat/github/canonical-corpus-types.ts";
 import { counterexample, fixture } from "./support/canonical-vue-read-fixture.ts";
 import {
   captureKernelObservation,

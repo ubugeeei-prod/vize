@@ -12,7 +12,7 @@ use oxc_ast::ast::{
     CallExpression, Declaration, Expression, Program, Statement, TSSignature, TSType, TSTypeName,
 };
 use oxc_span::{GetSpan, Span};
-use vize_l0::{CompactString, FxHashSet};
+use vize_shared_lib::{CompactString, FxHashSet};
 
 use super::compiler_macro_is_shadowed;
 use super::props_source::property_key_name;

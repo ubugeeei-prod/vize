@@ -34,7 +34,7 @@ await test("both slot modifier policies preserve complete pinned official Vue pa
   assert.equal(golden.records.length, 24);
   const req = createRequire(
     process.env.VIZE_SLOT_VALIDITY_ORACLE_MANIFEST ??
-      path.join(root, "tools/benchmarks/scripts/package.json"),
+      path.join(root, ".x/benchmarks/scripts/package.json"),
   );
   const artifact = path.join(root, "target/differential/slot-dynamic-modifiers-oracle.json");
   fs.mkdirSync(path.dirname(artifact), { recursive: true });

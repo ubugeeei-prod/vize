@@ -2,13 +2,13 @@
 
 use super::{DomBuilder, DomExpressionAnalysis};
 use crate::decision::dom::{DomUnsupported, for_head::DomL2IrForHead, vue::policy::FileReads};
-use vize_l0::id::NodeId;
-use vize_l2::{
+use vize_ir_l2::{
     file::{BindingRef, L2Ir, ScopeId},
     op::OriginalForOp,
     resolution::ForAliasDeclaration,
     scope::{ScopeBinding, ScopeOrigin},
 };
+use vize_shared_lib::id::NodeId;
 mod read;
 mod runtime;
 mod value;
@@ -136,7 +136,7 @@ fn alias(
     binding: Option<BindingRef<'_, '_>>,
     expected: &ForAliasDeclaration<'_, '_>,
     l2ir: &L2Ir<'_>,
-    origin: vize_l2::op::OriginalForId,
+    origin: vize_ir_l2::op::OriginalForId,
     scope: ScopeId,
 ) -> bool {
     let Some(binding) = binding else { return false };

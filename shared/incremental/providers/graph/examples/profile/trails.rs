@@ -2,7 +2,7 @@
 //! materializing the first projection. Neither measurement stores output rows.
 use davinci_harness::alloc;
 use std::{hint::black_box, ops::ControlFlow, time::Instant};
-use vize_l3::{
+use vize_ir_l3::{
     L3Ir,
     op::{OpId, StateEdge},
     query::{Direction, EdgeKinds, EdgePattern, OpGraph, ReachQuery, TwoHopMatch, TwoHopQuery},

@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { glyphHostReceipts } from "../../tools/support/compat/v1/native-product-host.ts";
-import { buildV1SupportMatrix } from "../../tools/support/compat/v1/support-matrix.ts";
+import { glyphHostReceipts } from "../../.x/support/compat/v1/native-product-host.ts";
+import { buildV1SupportMatrix } from "../../.x/support/compat/v1/support-matrix.ts";
 import {
   glyphExamples,
   observeGlyph,
   verifyGlyph,
-} from "../../tools/support/compat/v1/glyph-five-case.ts";
-import { glyphBundles } from "../../tools/support/compat/v1/glyph-five-case-receipts.ts";
-import type { GlyphCapture } from "../../tools/support/compat/v1/glyph-five-case-worker.ts";
+} from "../../.x/support/compat/v1/glyph-five-case.ts";
+import { glyphBundles } from "../../.x/support/compat/v1/glyph-five-case-receipts.ts";
+import type { GlyphCapture } from "../../.x/support/compat/v1/glyph-five-case-worker.ts";
 
 const context = {
   platform: "linux",

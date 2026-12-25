@@ -7,18 +7,18 @@ import {
   lazyPropValue,
   requiredFallthroughGate,
   withLandedEdits,
-} from "../../tools/support/compat/content-mapper/callback-owner-landed-contracts.ts";
+} from "../../.x/support/compat/content-mapper/callback-owner-landed-contracts.ts";
 import {
   closedEmitGatePath,
   renderedGateBlock,
-} from "../../tools/support/compat/content-mapper/callback-owner-closed-emit.ts";
-import { beforeComponentListenerKeys } from "../../tools/support/compat/content-mapper/component-listener-keys-transition.ts";
-import { beforeClosedEmitFactory } from "../../tools/support/compat/content-mapper/closed-emit-factory-transition.ts";
-import { beforeInstanceInputKeys } from "../../tools/support/compat/content-mapper/instance-input-keys-transition.ts";
-import { beforeJsxRequiredKeys } from "../../tools/support/compat/content-mapper/jsx-required-keys-transition.ts";
-import { beforeJsxUnionSpread } from "../../tools/support/compat/content-mapper/jsx-union-spread-transition.ts";
-import { beforeUnownedOwnedKeys } from "../../tools/support/compat/content-mapper/unowned-owned-keys-transition.ts";
-import { recordedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
+} from "../../.x/support/compat/content-mapper/callback-owner-closed-emit.ts";
+import { beforeComponentListenerKeys } from "../../.x/support/compat/content-mapper/component-listener-keys-transition.ts";
+import { beforeClosedEmitFactory } from "../../.x/support/compat/content-mapper/closed-emit-factory-transition.ts";
+import { beforeInstanceInputKeys } from "../../.x/support/compat/content-mapper/instance-input-keys-transition.ts";
+import { beforeJsxRequiredKeys } from "../../.x/support/compat/content-mapper/jsx-required-keys-transition.ts";
+import { beforeJsxUnionSpread } from "../../.x/support/compat/content-mapper/jsx-union-spread-transition.ts";
+import { beforeUnownedOwnedKeys } from "../../.x/support/compat/content-mapper/unowned-owned-keys-transition.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 type Edit = { start: number; end: number; replacement: Buffer };
 const VT = 'import("vize/virtual-ts").';

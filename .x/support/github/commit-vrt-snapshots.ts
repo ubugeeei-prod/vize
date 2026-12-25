@@ -1,7 +1,7 @@
 /**
  * Commits updated playground VRT snapshots and pushes them to a branch.
  *
- * Usage: node tools/support/github/commit-vrt-snapshots.ts <branch>
+ * Usage: node .x/support/github/commit-vrt-snapshots.ts <branch>
  */
 import {
   commandArguments,
@@ -11,7 +11,7 @@ import {
   runEntrypoint,
 } from "../command-runtime.ts";
 
-const usage = "Usage: node tools/support/github/commit-vrt-snapshots.ts <branch>";
+const usage = "Usage: node .x/support/github/commit-vrt-snapshots.ts <branch>";
 
 export function main(args: readonly string[]): number {
   if (args.length !== 1) {

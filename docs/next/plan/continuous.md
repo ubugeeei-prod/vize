@@ -10,7 +10,7 @@
 - [x] C-2 L1/L2 folio pages in the inspector (starts: P2-18)
       _Landed 2026-09-21: the wasm `analyzeSfc` feed carries the L1 page, the
       L2 lowering page and one L2 page per executed transform pass
-      (`vize_curator::inspector::ladder_pages`, TS-52 `spolvero_ladder`), and
+      (`vize_inspector::inspector::ladder_pages`, TS-52 `spolvero_ladder`), and
       the playground's Davinci tab (`playground/src/features/stages/`)
       renders them after negotiating `schema_version`; the P2-18 rendering
       review point is now a VRT baseline (`davinci-{light,dark}.png`) plus
@@ -24,7 +24,7 @@
       step's wall time. The timing is the P0-11 profile export (`analyzeSfc`
       `spolveroProfile`, key `davinci.spolvero.step`, `{stage, pass, block}`
       attribution) serialized by the profiler's own exporter from durations a
-      host clock measured (`vize_curator::inspector::ladder_run`; the browser
+      host clock measured (`vize_inspector::inspector::ladder_run`; the browser
       passes `performance.now()`, since `std::time::Instant` is absent on
       wasm32-unknown-unknown; `spolvero_timing` pins it with a deterministic
       clock). Fusion groups: the feed carries the executed plan as the

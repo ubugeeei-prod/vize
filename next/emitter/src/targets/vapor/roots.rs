@@ -3,7 +3,7 @@
 use super::{VaporError, VaporErrorKind, error, literal, number};
 use crate::runtime::{Runtime, vocabulary};
 use crate::write::{LinkSink, Writer};
-use vize_l3::decision::vapor::{VaporAnalysis, VaporPart};
+use vize_ir_l3::decision::vapor::{VaporAnalysis, VaporPart};
 
 pub(super) fn static_roots<L: LinkSink>(
     prelude: &mut Writer<L>,

@@ -128,8 +128,8 @@ await test("source-built lint preserves complete original P0 findings with nativ
     };
     fs.writeFileSync(path.join(directory, "tsconfig.json"), JSON.stringify(tsconfig));
     evidence.tsconfig = tsconfig;
-    const patina = "crates/vize_patina/tests/fixtures";
-    const croquis = "crates/vize_croquis/tests/fixtures";
+    const patina = "linter/linter/tests/fixtures";
+    const croquis = "semantic/semantic/tests/fixtures";
     const cases = [
       {
         issue: 7913,

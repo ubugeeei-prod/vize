@@ -1,7 +1,7 @@
 //! Actual per-usage constructor selection is also the props authority (#11023).
 
 use super::{resolve_test_tsgo_binary, snapshot_project_diagnostics};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 const COMPONENTS: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),

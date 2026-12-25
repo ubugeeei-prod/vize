@@ -2,27 +2,27 @@
 
 use oxc_ast::ast::Expression;
 use oxc_span::GetSpan;
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     ExpressionRefusal, LineEnding, NativeTemplateRefusal, ObservedNativeTemplateRefusal,
     observed_native_template_document,
 };
-use vize_l0::{Allocator, Span};
-use vize_l1::embed::syntax::EmbedHole;
+use vize_ir_l1::embed::syntax::EmbedHole;
+use vize_shared_lib::{Allocator, Span};
 
 use super::{SCRIPTS, WIDTHS, assert_fixed, format, newline, options, selected};
 
 #[test]
 fn genuine_depth_sixteen_succeeds_and_depth_seventeen_retains_the_current_original_leaf() {
     for script in SCRIPTS {
-        let supported = vize_l0::cstr!("{}1n", "!".repeat(16));
-        let source = vize_l0::cstr!("<template>{{{{{supported}}}}}</template>{script}");
+        let supported = vize_shared_lib::cstr!("{}1n", "!".repeat(16));
+        let source = vize_shared_lib::cstr!("<template>{{{{{supported}}}}}</template>{script}");
         assert_eq!(
             format(&source, options(200, LineEnding::Lf)),
-            vize_l0::cstr!("{{{{ {}1n }}}}", "! ".repeat(16))
+            vize_shared_lib::cstr!("{{{{ {}1n }}}}", "! ".repeat(16))
         );
         assert_fixed(&source, script);
-        let refused = vize_l0::cstr!("{}1n", "!".repeat(17));
-        let source = vize_l0::cstr!(
+        let refused = vize_shared_lib::cstr!("{}1n", "!".repeat(17));
+        let source = vize_shared_lib::cstr!(
             "<template>{{{{1n}}}}<p>{{{{{refused}}}}}</p>{{{{later}}}}</template>{script}"
         );
         let arena = Allocator::default();
@@ -68,7 +68,7 @@ fn real_thirty_one_unit_input_succeeds_and_thirty_two_keeps_the_rejected_current
         .collect::<std::vec::Vec<_>>()
         .join(",");
     for script in SCRIPTS {
-        let source = vize_l0::cstr!("<template>{{{{{at_limit}}}}}</template>{script}");
+        let source = vize_shared_lib::cstr!("<template>{{{{{at_limit}}}}}</template>{script}");
         let arena = Allocator::default();
         let owner = selected(&arena, &source);
         let document = observed_native_template_document(&owner, &arena).unwrap();
@@ -81,8 +81,8 @@ fn real_thirty_one_unit_input_succeeds_and_thirty_two_keeps_the_rejected_current
         };
         assert_eq!(sequence.expressions.len(), 15);
         assert_fixed(&source, script);
-        let over = vize_l0::cstr!("!{at_limit}");
-        let source = vize_l0::cstr!(
+        let over = vize_shared_lib::cstr!("!{at_limit}");
+        let source = vize_shared_lib::cstr!(
             "<template>{{{{1n}}}}<p>{{{{{over}}}}}</p>{{{{later}}}}</template>{script}"
         );
         let owner = selected(&arena, &source);
@@ -112,9 +112,9 @@ fn real_thirty_one_unit_input_succeeds_and_thirty_two_keeps_the_rejected_current
 
 #[test]
 fn numeric_four_thousand_ninety_six_boundary_keeps_the_original_suffix_and_failed_prefix() {
-    let literal = vize_l0::cstr!("{}n", "9".repeat(4095));
+    let literal = vize_shared_lib::cstr!("{}n", "9".repeat(4095));
     for script in SCRIPTS {
-        let source = vize_l0::cstr!("<template>{{{{{literal}}}}}</template>{script}");
+        let source = vize_shared_lib::cstr!("<template>{{{{{literal}}}}}</template>{script}");
         let arena = Allocator::default();
         let owner = selected(&arena, &source);
         let carrier = observed_native_template_document(&owner, &arena).unwrap();
@@ -130,13 +130,13 @@ fn numeric_four_thousand_ninety_six_boundary_keeps_the_original_suffix_and_faile
                 let generated = newline(ending);
                 assert_eq!(
                     format(&source, options(width, ending)),
-                    vize_l0::cstr!("{{{{{generated}  {literal}{generated}}}}}")
+                    vize_shared_lib::cstr!("{{{{{generated}  {literal}{generated}}}}}")
                 );
             }
         }
         assert_fixed(&source, script);
-        let over = vize_l0::cstr!("{}n", "9".repeat(4096));
-        let source = vize_l0::cstr!(
+        let over = vize_shared_lib::cstr!("{}n", "9".repeat(4096));
+        let source = vize_shared_lib::cstr!(
             "<template>{{{{1n}}}}<p>{{{{{over}}}}}</p>{{{{later}}}}</template>{script}"
         );
         let owner = selected(&arena, &source);

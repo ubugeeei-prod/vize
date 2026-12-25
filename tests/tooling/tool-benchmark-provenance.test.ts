@@ -11,7 +11,7 @@ import {
   resolveBackend,
   resolveFirstExisting,
   UNRECORDED_PROVENANCE_LINE,
-} from "../../tools/benchmarks/scripts/benchmark-provenance.mjs";
+} from "../../.x/benchmarks/scripts/benchmark-provenance.mjs";
 
 function withTempDir<T>(run: (dir: string) => T): T {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vize-bench-provenance-"));
@@ -214,7 +214,7 @@ test("Japanese backend provenance preserves escaping, planted-diagnostic scope a
   const ready = renderProvenanceLines(data, "ja");
   assert(
     ready.includes(
-      "バックエンド: ネイティブ TypeScript エンジンのパスは <code>/repo/&lt;native&gt;&amp;&#95;runtime</code> です。型検査の計測では、意図的に追加した診断が検出されることを tools/benchmarks/scripts/check-gate.mjs（.github/workflows/03-check-gate.yml）で検証します。",
+      "バックエンド: ネイティブ TypeScript エンジンのパスは <code>/repo/&lt;native&gt;&amp;&#95;runtime</code> です。型検査の計測では、意図的に追加した診断が検出されることを .x/benchmarks/scripts/check-gate.mjs（.github/workflows/03-check-gate.yml）で検証します。",
     ),
   );
   const unavailable = renderProvenanceLines(

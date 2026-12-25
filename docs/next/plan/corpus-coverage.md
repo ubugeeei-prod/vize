@@ -1,7 +1,7 @@
 <!-- GENERATED FILE — do not edit by hand.
-     Regenerate: node tools/commands/davinci/corpus-coverage.ts --write
-     Verify:     node tools/commands/davinci/corpus-coverage.ts --check
-     Generator:  tools/commands/davinci/corpus-coverage.ts -->
+     Regenerate: node .x/commands/next/corpus-coverage.ts --write
+     Verify:     node .x/commands/next/corpus-coverage.ts --check
+     Generator:  .x/commands/next/corpus-coverage.ts -->
 
 # Corpus construct coverage
 

@@ -59,7 +59,7 @@ use oxc_ast::ast::{
     Expression, ObjectExpression, ObjectPropertyKind, Program, PropertyKey, StringLiteral,
 };
 use oxc_span::{GetSpan, Span};
-use vize_l0::CompactString;
+use vize_shared_lib::CompactString;
 
 use super::props_emits::collect_runtime_props;
 

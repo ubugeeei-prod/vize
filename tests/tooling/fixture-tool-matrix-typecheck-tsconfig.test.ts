@@ -8,8 +8,8 @@ import {
   toolArgs,
   typecheckSourceTsconfig,
   typecheckTsconfigPath,
-} from "../../tools/support/compat/fixtures/tool-matrix-command.ts";
-import { isolatedTsconfigOverlayPath } from "../../tools/support/compat/fixtures/typecheck-baseline-outside-paths.ts";
+} from "../../.x/support/compat/fixtures/tool-matrix-command.ts";
+import { isolatedTsconfigOverlayPath } from "../../.x/support/compat/fixtures/typecheck-baseline-outside-paths.ts";
 
 /**
  * Elk's root tsconfig is a Nuxt 4 solution (`files: []` + `references`). vue-tsc

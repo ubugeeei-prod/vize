@@ -122,7 +122,7 @@ test("publishes a machine-readable harness manifest and run plan", () => {
 
   assert.equal(manifest.schemaVersion, UI_STORY_TESTBED_SCHEMA_VERSION);
   assert.equal(manifest.packageName, UI_STORY_TESTBED_PACKAGE_NAME);
-  assert.equal(manifest.sourceRoot, "npm/ui");
+  assert.equal(manifest.sourceRoot, "ui/ui");
   assert.equal(JSON.stringify(manifest), JSON.stringify(manifestAgain));
   assert.deepEqual(manifest.surfaces, uiStoryTestbedSurfaces);
   assert.deepEqual(manifest.matrixDimensions, uiStoryMatrixDimensions);

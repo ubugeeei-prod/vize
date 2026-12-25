@@ -1,8 +1,8 @@
 use tower_lsp::lsp_types::Url;
-use vize_l0::String;
-use vize_maestro::ide::IdeContext;
-use vize_maestro::ide::references::ReferencesService;
-use vize_maestro::server::ServerState;
+use vize_language_server::ide::IdeContext;
+use vize_language_server::ide::references::ReferencesService;
+use vize_language_server::server::ServerState;
+use vize_shared_lib::String;
 
 fn references(source: &str, query: usize, declaration: bool) -> Option<Vec<(usize, usize)>> {
     let state = ServerState::new();
@@ -15,13 +15,13 @@ fn references(source: &str, query: usize, declaration: bool) -> Option<Vec<(usiz
         locations
             .iter()
             .map(|location| {
-                let start = vize_maestro::ide::position_to_offset(
+                let start = vize_language_server::ide::position_to_offset(
                     source,
                     location.range.start.line,
                     location.range.start.character,
                 )
                 .unwrap();
-                let end = vize_maestro::ide::position_to_offset(
+                let end = vize_language_server::ide::position_to_offset(
                     source,
                     location.range.end.line,
                     location.range.end.character,
@@ -115,18 +115,18 @@ fn renamed(source: &str, query: &str, new: &str) -> Option<String> {
         .documents
         .open(uri.clone(), source.into(), 1, "vue".into());
     let ctx = IdeContext::new(&state, &uri, source.find(query).unwrap()).unwrap();
-    let edit = vize_maestro::ide::rename::RenameService::rename(&ctx, new)?;
+    let edit = vize_language_server::ide::rename::RenameService::rename(&ctx, new)?;
     let mut edits = edit.changes.unwrap().remove(&uri).unwrap();
     edits.sort_by_key(|edit| (edit.range.start.line, edit.range.start.character));
     let mut output = source.to_owned();
     for edit in edits.into_iter().rev() {
-        let start = vize_maestro::ide::position_to_offset(
+        let start = vize_language_server::ide::position_to_offset(
             source,
             edit.range.start.line,
             edit.range.start.character,
         )
         .unwrap();
-        let end = vize_maestro::ide::position_to_offset(
+        let end = vize_language_server::ide::position_to_offset(
             source,
             edit.range.end.line,
             edit.range.end.character,

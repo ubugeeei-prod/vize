@@ -87,7 +87,7 @@ pub fn run(
     }
     let manifest = Manifest {
         schema_version: 1,
-        tool: "tools/commands/davinci/seed-defects.rs --exact-classes",
+        tool: ".x/commands/next/seed-defects.rs --exact-classes",
         classes: seeded
             .iter()
             .map(|file| ManifestClass {

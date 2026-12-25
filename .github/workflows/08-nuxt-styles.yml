@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/08-nuxt-styles/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/08-nuxt-styles/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Nuxt scoped style build
 on:
   # Off the PR tier: main runs it per commit and nightly.
@@ -28,7 +28,7 @@ jobs:
     outputs:
       nuxt: ${{ steps.plan.outputs.nuxt }}
     env:
-      VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/08-nuxt-styles/scripts"
+      VIZE_CI_FILES: "${{ github.workspace }}/.x/ci/workflows/08-nuxt-styles/scripts"
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with: { persist-credentials: false }
@@ -66,7 +66,7 @@ jobs:
             proof: nuxt-dev-style-proof
             browser: true
     env:
-      VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/08-nuxt-styles/scripts"
+      VIZE_CI_FILES: "${{ github.workspace }}/.x/ci/workflows/08-nuxt-styles/scripts"
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
       - uses: voidzero-dev/setup-vp@ca1c46663915d6c1042ae23bd39ab85718bfb0fa # v1
@@ -76,12 +76,12 @@ jobs:
           cache: true
           run-install: false
       - name: Install adapter and browser test dependencies
-        run: vp install --filter './npm/builder/vite...' --filter './npm/framework/nuxt...' --filter './tests' --frozen-lockfile --prefer-offline
+        run: vp install --filter './builders/vite...' --filter './builders/nuxt...' --filter './tests' --frozen-lockfile --prefer-offline
       - name: Build the candidate JavaScript adapter
-        working-directory: npm/builder/vite
+        working-directory: builders/vite
         run: vp pack
       - name: Build the candidate Nuxt integration
-        working-directory: npm/framework/nuxt
+        working-directory: builders/nuxt
         run: vp pack
       - name: Cache pinned fixture package downloads
         uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
@@ -108,7 +108,7 @@ jobs:
         env:
           REGRESSION_SCRIPT: ${{ matrix.script }}
           PROOF: ${{ matrix.proof }}
-        run: node "tools/support/compat/nuxt/$REGRESSION_SCRIPT" "$RUNNER_TEMP/$PROOF"
+        run: node ".x/support/compat/nuxt/$REGRESSION_SCRIPT" "$RUNNER_TEMP/$PROOF"
       - name: Retain the exact compared JavaScript adapters
         if: ${{ always() }}
         env:

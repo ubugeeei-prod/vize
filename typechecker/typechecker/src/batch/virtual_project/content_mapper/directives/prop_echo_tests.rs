@@ -1,6 +1,6 @@
 //! Prop-check echoes against earlier directives, in and out of generated order.
 
-use vize_l0::String as CompactString;
+use vize_shared_lib::String as CompactString;
 
 use super::{DIRECTIVE_POLICY_IGNORE, with_component_prop_echoes};
 use crate::batch::virtual_project::content_mapper::protocol::{

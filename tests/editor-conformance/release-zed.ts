@@ -1,4 +1,4 @@
-import { shellLauncher } from "../../tools/support/process-launcher.ts";
+import { shellLauncher } from "../../.x/support/process-launcher.ts";
 // Launch the packaged Zed extension in the actual pinned Linux editor against
 // a project that the packaged `vize init` prepared. The extension must resolve
 // `vize-lsp` from PATH, start the exact candidate through the transparent tap, and

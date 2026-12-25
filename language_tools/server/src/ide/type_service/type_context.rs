@@ -1,6 +1,6 @@
 //! Type context construction.
 //!
-//! Builds a `vize_canon::TypeContext` from SFC descriptors by extracting
+//! Builds a `vize_typechecker::TypeContext` from SFC descriptors by extracting
 //! bindings from script blocks and adding Vue built-in globals.
 #![expect(
     clippy::disallowed_types,
@@ -13,9 +13,9 @@ use super::TypeService;
 impl TypeService {
     /// Build type context from SFC descriptor.
     pub(super) fn build_type_context(
-        descriptor: &vize_atelier_sfc::SfcDescriptor,
-    ) -> vize_canon::TypeContext {
-        let mut ctx = vize_canon::TypeContext::new();
+        descriptor: &vize_compiler_sfc::SfcDescriptor,
+    ) -> vize_typechecker::TypeContext {
+        let mut ctx = vize_typechecker::TypeContext::new();
 
         // Extract bindings from script setup
         if let Some(ref script_setup) = descriptor.script_setup {
@@ -34,7 +34,7 @@ impl TypeService {
     }
 
     /// Extract bindings from script content.
-    fn extract_bindings_from_script(script: &str, ctx: &mut vize_canon::TypeContext) {
+    fn extract_bindings_from_script(script: &str, ctx: &mut vize_typechecker::TypeContext) {
         // Use simple pattern matching to extract bindings
         // This is a simplified version - full implementation would use a proper parser
 
@@ -50,10 +50,10 @@ impl TypeService {
                 // Extract the identifier
                 if let Some(ident) = Self::extract_identifier(remaining) {
                     let kind = match pattern.trim() {
-                        "const" => vize_canon::BindingKind::Const,
-                        "let" => vize_canon::BindingKind::Let,
-                        "var" => vize_canon::BindingKind::Var,
-                        _ => vize_canon::BindingKind::Const,
+                        "const" => vize_typechecker::BindingKind::Const,
+                        "let" => vize_typechecker::BindingKind::Let,
+                        "var" => vize_typechecker::BindingKind::Var,
+                        _ => vize_typechecker::BindingKind::Const,
                     };
 
                     // Try to infer type
@@ -65,7 +65,7 @@ impl TypeService {
 
                     ctx.add_binding(
                         ident.clone(),
-                        vize_canon::Binding::new(ident, type_info, kind),
+                        vize_typechecker::Binding::new(ident, type_info, kind),
                     );
                 }
 
@@ -84,13 +84,13 @@ impl TypeService {
             if let Some(ident) = Self::extract_identifier(remaining) {
                 ctx.add_binding(
                     ident.clone(),
-                    vize_canon::Binding::new(
+                    vize_typechecker::Binding::new(
                         ident,
-                        vize_canon::TypeInfo::new(
+                        vize_typechecker::TypeInfo::new(
                             "(...args: any[]) => any",
-                            vize_canon::TypeKind::Function,
+                            vize_typechecker::TypeKind::Function,
                         ),
-                        vize_canon::BindingKind::Function,
+                        vize_typechecker::BindingKind::Function,
                     ),
                 );
             }
@@ -100,9 +100,9 @@ impl TypeService {
 
         // Find ref(), computed(), reactive() calls
         for (fn_name, kind) in [
-            ("ref(", vize_canon::BindingKind::Ref),
-            ("computed(", vize_canon::BindingKind::Computed),
-            ("reactive(", vize_canon::BindingKind::Reactive),
+            ("ref(", vize_typechecker::BindingKind::Ref),
+            ("computed(", vize_typechecker::BindingKind::Computed),
+            ("reactive(", vize_typechecker::BindingKind::Reactive),
         ] {
             let mut search_pos = 0;
             while let Some(fn_pos) = script.get(search_pos..).and_then(|rest| rest.find(fn_name)) {
@@ -111,23 +111,23 @@ impl TypeService {
                 // Look backwards for the binding name
                 if let Some(binding_name) = Self::find_binding_before(script, abs_fn_pos) {
                     let type_info = match kind {
-                        vize_canon::BindingKind::Ref => {
+                        vize_typechecker::BindingKind::Ref => {
                             Self::infer_ref_call_type(script.get(abs_fn_pos..).unwrap_or_default())
                         }
-                        vize_canon::BindingKind::Computed => vize_canon::TypeInfo::new(
+                        vize_typechecker::BindingKind::Computed => vize_typechecker::TypeInfo::new(
                             "ComputedRef<unknown>",
-                            vize_canon::TypeKind::Computed,
+                            vize_typechecker::TypeKind::Computed,
                         ),
-                        vize_canon::BindingKind::Reactive => vize_canon::TypeInfo::new(
+                        vize_typechecker::BindingKind::Reactive => vize_typechecker::TypeInfo::new(
                             "Reactive<unknown>",
-                            vize_canon::TypeKind::Reactive,
+                            vize_typechecker::TypeKind::Reactive,
                         ),
-                        _ => vize_canon::TypeInfo::unknown(),
+                        _ => vize_typechecker::TypeInfo::unknown(),
                     };
 
                     ctx.add_binding(
                         binding_name.clone(),
-                        vize_canon::Binding::new(binding_name, type_info, kind),
+                        vize_typechecker::Binding::new(binding_name, type_info, kind),
                     );
                 }
 
@@ -179,7 +179,10 @@ impl TypeService {
     }
 
     /// Infer type from binding initialization.
-    pub(super) fn infer_binding_type(after_ident: &str, _ident: &str) -> vize_canon::TypeInfo {
+    pub(super) fn infer_binding_type(
+        after_ident: &str,
+        _ident: &str,
+    ) -> vize_typechecker::TypeInfo {
         let trimmed = after_ident.trim_start();
 
         // Check for type annotation
@@ -187,7 +190,10 @@ impl TypeService {
             // Has type annotation - extract it
             if let Some((type_str, _)) = annotation.split_once('=') {
                 let type_str = type_str.trim();
-                return vize_canon::TypeInfo::new(type_str, vize_canon::TypeKind::Unknown);
+                return vize_typechecker::TypeInfo::new(
+                    type_str,
+                    vize_typechecker::TypeKind::Unknown,
+                );
             }
         }
 
@@ -197,7 +203,7 @@ impl TypeService {
 
             // String literal
             if value.starts_with('"') || value.starts_with('\'') || value.starts_with('`') {
-                return vize_canon::TypeInfo::string();
+                return vize_typechecker::TypeInfo::string();
             }
 
             // Number
@@ -207,12 +213,12 @@ impl TypeService {
                 .map(|c| c.is_ascii_digit())
                 .unwrap_or(false)
             {
-                return vize_canon::TypeInfo::number();
+                return vize_typechecker::TypeInfo::number();
             }
 
             // Boolean
             if value.starts_with("true") || value.starts_with("false") {
-                return vize_canon::TypeInfo::boolean();
+                return vize_typechecker::TypeInfo::boolean();
             }
 
             // ref()
@@ -220,9 +226,9 @@ impl TypeService {
                 .strip_prefix("ref<")
                 .and_then(|rest| rest.split_once('>').map(|(type_arg, _)| type_arg.trim()))
             {
-                return vize_canon::TypeInfo::new(
-                    vize_l0::cstr!("Ref<{type_arg}>"),
-                    vize_canon::TypeKind::Ref,
+                return vize_typechecker::TypeInfo::new(
+                    vize_shared_lib::cstr!("Ref<{type_arg}>"),
+                    vize_typechecker::TypeKind::Ref,
                 );
             }
             if value.starts_with("ref(") {
@@ -231,99 +237,114 @@ impl TypeService {
 
             // computed()
             if value.starts_with("computed(") {
-                return vize_canon::TypeInfo::new(
+                return vize_typechecker::TypeInfo::new(
                     "ComputedRef<unknown>",
-                    vize_canon::TypeKind::Computed,
+                    vize_typechecker::TypeKind::Computed,
                 );
             }
 
             // reactive()
             if value.starts_with("reactive(") {
-                return vize_canon::TypeInfo::new(
+                return vize_typechecker::TypeInfo::new(
                     "Reactive<unknown>",
-                    vize_canon::TypeKind::Reactive,
+                    vize_typechecker::TypeKind::Reactive,
                 );
             }
 
             // Array literal
             if value.starts_with('[') {
-                return vize_canon::TypeInfo::new("unknown[]", vize_canon::TypeKind::Array);
+                return vize_typechecker::TypeInfo::new(
+                    "unknown[]",
+                    vize_typechecker::TypeKind::Array,
+                );
             }
 
             // Object literal
             if value.starts_with('{') {
-                return vize_canon::TypeInfo::new("object", vize_canon::TypeKind::Object);
+                return vize_typechecker::TypeInfo::new(
+                    "object",
+                    vize_typechecker::TypeKind::Object,
+                );
             }
         }
 
-        vize_canon::TypeInfo::unknown()
+        vize_typechecker::TypeInfo::unknown()
     }
 
     /// Add Vue built-in globals to context.
-    fn add_vue_globals(ctx: &mut vize_canon::TypeContext) {
+    fn add_vue_globals(ctx: &mut vize_typechecker::TypeContext) {
         // Template globals
         ctx.globals.insert(
-            vize_l0::cstr!("$slots"),
-            vize_canon::TypeInfo::new("Slots", vize_canon::TypeKind::Object),
+            vize_shared_lib::cstr!("$slots"),
+            vize_typechecker::TypeInfo::new("Slots", vize_typechecker::TypeKind::Object),
         );
         ctx.globals.insert(
-            vize_l0::cstr!("$emit"),
-            vize_canon::TypeInfo::new(
+            vize_shared_lib::cstr!("$emit"),
+            vize_typechecker::TypeInfo::new(
                 "(event: string, ...args: any[]) => void",
-                vize_canon::TypeKind::Function,
+                vize_typechecker::TypeKind::Function,
             ),
         );
         ctx.globals.insert(
-            vize_l0::cstr!("$attrs"),
-            vize_canon::TypeInfo::new("Record<string, unknown>", vize_canon::TypeKind::Object),
+            vize_shared_lib::cstr!("$attrs"),
+            vize_typechecker::TypeInfo::new(
+                "Record<string, unknown>",
+                vize_typechecker::TypeKind::Object,
+            ),
         );
         ctx.globals.insert(
-            vize_l0::cstr!("$refs"),
-            vize_canon::TypeInfo::new(
+            vize_shared_lib::cstr!("$refs"),
+            vize_typechecker::TypeInfo::new(
                 "Record<string, Element | ComponentPublicInstance | null>",
-                vize_canon::TypeKind::Object,
+                vize_typechecker::TypeKind::Object,
             ),
         );
         ctx.globals.insert(
-            vize_l0::cstr!("$el"),
-            vize_canon::TypeInfo::new("Element | null", vize_canon::TypeKind::Object),
+            vize_shared_lib::cstr!("$el"),
+            vize_typechecker::TypeInfo::new("Element | null", vize_typechecker::TypeKind::Object),
         );
         ctx.globals.insert(
-            vize_l0::cstr!("$parent"),
-            vize_canon::TypeInfo::new(
+            vize_shared_lib::cstr!("$parent"),
+            vize_typechecker::TypeInfo::new(
                 "ComponentPublicInstance | null",
-                vize_canon::TypeKind::Object,
+                vize_typechecker::TypeKind::Object,
             ),
         );
         ctx.globals.insert(
-            vize_l0::cstr!("$root"),
-            vize_canon::TypeInfo::new("ComponentPublicInstance", vize_canon::TypeKind::Object),
+            vize_shared_lib::cstr!("$root"),
+            vize_typechecker::TypeInfo::new(
+                "ComponentPublicInstance",
+                vize_typechecker::TypeKind::Object,
+            ),
         );
         ctx.globals.insert(
-            vize_l0::cstr!("$data"),
-            vize_canon::TypeInfo::new("object", vize_canon::TypeKind::Object),
+            vize_shared_lib::cstr!("$data"),
+            vize_typechecker::TypeInfo::new("object", vize_typechecker::TypeKind::Object),
         );
         ctx.globals.insert(
-            vize_l0::cstr!("$options"),
-            vize_canon::TypeInfo::new("ComponentOptions", vize_canon::TypeKind::Object),
+            vize_shared_lib::cstr!("$options"),
+            vize_typechecker::TypeInfo::new("ComponentOptions", vize_typechecker::TypeKind::Object),
         );
         ctx.globals.insert(
-            vize_l0::cstr!("$props"),
-            vize_canon::TypeInfo::new("object", vize_canon::TypeKind::Object),
+            vize_shared_lib::cstr!("$props"),
+            vize_typechecker::TypeInfo::new("object", vize_typechecker::TypeKind::Object),
         );
         ctx.globals.insert(
-            vize_l0::cstr!("$watch"),
-            vize_canon::TypeInfo::new("WatchStopHandle", vize_canon::TypeKind::Function),
+            vize_shared_lib::cstr!("$watch"),
+            vize_typechecker::TypeInfo::new(
+                "WatchStopHandle",
+                vize_typechecker::TypeKind::Function,
+            ),
         );
         ctx.globals.insert(
-            vize_l0::cstr!("$forceUpdate"),
-            vize_canon::TypeInfo::new("() => void", vize_canon::TypeKind::Function),
+            vize_shared_lib::cstr!("$forceUpdate"),
+            vize_typechecker::TypeInfo::new("() => void", vize_typechecker::TypeKind::Function),
         );
         ctx.globals.insert(
-            vize_l0::cstr!("$nextTick"),
-            vize_canon::TypeInfo::new(
+            vize_shared_lib::cstr!("$nextTick"),
+            vize_typechecker::TypeInfo::new(
                 "(callback?: () => void) => Promise<void>",
-                vize_canon::TypeKind::Function,
+                vize_typechecker::TypeKind::Function,
             ),
         );
     }

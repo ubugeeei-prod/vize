@@ -1,6 +1,6 @@
 use super::*;
 
-fn parser(message: &str, range: vize_l0::Span, severity: &str) -> serde_json::Value {
+fn parser(message: &str, range: vize_shared_lib::Span, severity: &str) -> serde_json::Value {
     serde_json::json!({
         "rule_name": "parser/template", "severity": severity, "message": message,
         "start": range.start, "end": range.end, "help": null, "labels": [], "fix": null,

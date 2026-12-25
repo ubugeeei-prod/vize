@@ -4,7 +4,7 @@ use oxc_allocator::Allocator;
 use oxc_ast::ast::Expression;
 use oxc_parser::{ParseOptions, Parser};
 use oxc_span::SourceType;
-use vize_relief::{ExpressionNode, PropNode, TemplateChildNode};
+use vize_ast::{ExpressionNode, PropNode, TemplateChildNode};
 
 /// Whether the template binds `is` to something other than a string literal,
 /// anywhere.

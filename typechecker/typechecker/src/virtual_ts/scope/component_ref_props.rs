@@ -1,4 +1,4 @@
-use vize_croquis::croquis::{ComponentUsage, PassedProp};
+use vize_semantic::croquis::{ComponentUsage, PassedProp};
 
 use super::inline_callback_classifier::is_direct_inline_function_prop_value;
 use crate::virtual_ts::helpers::shared_types::{COMPONENT_REF_CALLBACK, TEMPLATE_COMPONENT_REF};

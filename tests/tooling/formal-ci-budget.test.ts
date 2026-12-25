@@ -6,7 +6,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "yaml";
 
-// docs/davinci/decisions/2026-11-25-proof-carrying-toolchain.md: formal
+// docs/next/decisions/2026-11-25-proof-carrying-toolchain.md: formal
 // verification never becomes the CI bottleneck. Every generated job that runs
 // Kani is capped at 10 minutes and every job that runs Creusot at 30 minutes,
 // which covers a cold toolchain build.

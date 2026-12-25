@@ -1,11 +1,11 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/05-native-project-handles/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/05-native-project-handles/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Native project handles
 on:
   pull_request:
     paths:
-      - crates/vize_canon/src/lsp_client/initial_diagnostics/**
-      - tools/ci/workflows/05-native-project-handles/**
+      - typechecker/typechecker/src/lsp_client/initial_diagnostics/**
+      - .x/ci/workflows/05-native-project-handles/**
       - .github/workflows/05-native-project-handles.yml
   workflow_dispatch:
     inputs:
@@ -57,7 +57,7 @@ jobs:
           key: native-project-handles
           cache-key-suffix: ${{ matrix.version }}
       - name: Install public SDK and run actual compiler error and repair
-        run: node tools/ci/workflows/05-native-project-handles/scripts/native-sdk.ts
+        run: node .x/ci/workflows/05-native-project-handles/scripts/native-sdk.ts
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:
@@ -84,7 +84,7 @@ jobs:
         with:
           bun-version: 1.4.5
       - name: Install the reporter fixture and exercise the public LSP
-        run: node tools/ci/workflows/05-native-project-handles/scripts/windows-consumer.ts
+        run: node .x/ci/workflows/05-native-project-handles/scripts/windows-consumer.ts
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         if: always()
         with:

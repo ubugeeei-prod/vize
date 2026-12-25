@@ -1,12 +1,12 @@
 //! Compare the original style writer to the public formatter on the exact
 //! selected tag. The document supplies the newline policy in auto mode.
 use std::path::Path;
-use vize_glyph::{EndOfLine, FormatOptions, GlyphFormatter};
-use vize_l0::{
+use vize_formatter::{EndOfLine, FormatOptions, GlyphFormatter};
+use vize_ir_l1::container::vue::{DescriptorOptions, Vue};
+use vize_shared_lib::{
     Allocator,
     config::{VueDialect, VueVersion},
 };
-use vize_l1::container::vue::{DescriptorOptions, Vue};
 
 fn view_options() -> DescriptorOptions {
     DescriptorOptions {

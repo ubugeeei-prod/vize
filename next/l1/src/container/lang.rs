@@ -46,7 +46,7 @@
 
 use alloc::borrow::Cow;
 
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 pub use crate::css::lang::StyleLanguage;
 pub use crate::markup::pug::PugProfile;
@@ -57,7 +57,7 @@ pub enum TemplateLang {
     /// The HTML-tokenizer family (htmlish): the Vue template profile in an
     /// SFC and the document profile in an `.html` file.
     Html,
-    /// The pug surface (`vize_l1::markup::pug`), lowered to a derived Vue template,
+    /// The pug surface (`vize_ir_l1::markup::pug`), lowered to a derived Vue template,
     /// with the language version the author named.
     Pug(PugProfile),
 }
@@ -94,7 +94,7 @@ pub const STYLE_LANGS: &[(&str, StyleLanguage)] = &[
 ];
 
 /// Every markup file extension and the grammar that reads the whole file.
-/// `.vue` and `.tsrx` are containers, resolved by `vize_l0::dialect::FileKind`.
+/// `.vue` and `.tsrx` are containers, resolved by `vize_shared_lib::dialect::FileKind`.
 pub const MARKUP_EXTENSIONS: &[(&str, TemplateLang)] = &[
     ("html", TemplateLang::Html),
     ("htm", TemplateLang::Html),

@@ -7,9 +7,9 @@ use std::{
     process::{Command, Output},
 };
 
-pub(super) fn digest(bytes: &[u8]) -> vize_l0::String {
+pub(super) fn digest(bytes: &[u8]) -> vize_shared_lib::String {
     use std::fmt::Write;
-    let mut value = vize_l0::String::default();
+    let mut value = vize_shared_lib::String::default();
     for byte in Sha256::digest(bytes) {
         write!(&mut value, "{byte:02x}").unwrap();
     }

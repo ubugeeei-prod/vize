@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { formatSfc } from "../../npm/native/index.js";
+import { formatSfc } from "../../ffi/node/index.js";
 import { fileURLToPath } from "node:url";
 import { soleChildVueAuthority } from "../differential/formatter-sole-child-width-reference.mjs";
 

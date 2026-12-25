@@ -26,12 +26,12 @@ impl<'a> CrossFileReactivityAnalyzer<'a> {
     pub(super) fn detect_pinia_issues(
         &mut self,
         file_id: FileId,
-        analysis: &vize_croquis::Croquis,
+        analysis: &vize_semantic::Croquis,
     ) {
         // Look for imports from pinia
         for scope in analysis.scopes.iter() {
-            if let vize_croquis::ScopeKind::ExternalModule = scope.kind
-                && let vize_croquis::ScopeData::ExternalModule(data) = scope.data()
+            if let vize_semantic::ScopeKind::ExternalModule = scope.kind
+                && let vize_semantic::ScopeData::ExternalModule(data) = scope.data()
                 && data.source.as_str() == "pinia"
             {
                 // Check for storeToRefs usage
@@ -44,7 +44,7 @@ impl<'a> CrossFileReactivityAnalyzer<'a> {
                     // named like a store is not flagged; a `defineStore` factory
                     // with a non-conforming name still is.
                     let stores = &self.registry.get(file_id).map(|entry| &entry.pinia_stores);
-                    for composable in vize_croquis::facts::composable_calls(analysis) {
+                    for composable in vize_semantic::facts::composable_calls(analysis) {
                         let is_store = stores
                             .map(|s| s.contains(composable.name.as_str()))
                             .unwrap_or(false);

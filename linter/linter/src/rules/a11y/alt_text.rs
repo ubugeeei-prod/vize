@@ -27,7 +27,7 @@ use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::markup::{MarkupContext, MarkupElement, MarkupElementKind, MarkupRule, MarkupTraversal};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::ElementNode;
+use vize_ast::ElementNode;
 
 use super::markup_helpers::get_static_or_bound_literal_markup_value;
 use super::reference_values::{has_accessible_child, has_aria_label, has_attribute_text};

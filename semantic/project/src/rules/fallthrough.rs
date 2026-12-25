@@ -264,7 +264,7 @@ pub fn analyze_fallthrough(
 }
 
 /// Check if inheritAttrs: false is set in the component options.
-fn check_inherit_attrs_disabled(analysis: &vize_croquis::Croquis) -> bool {
+fn check_inherit_attrs_disabled(analysis: &vize_semantic::Croquis) -> bool {
     // Look for defineOptions with inheritAttrs: false in runtime_args
     analysis.macros.all_calls().iter().any(|call| {
         if call.name != "defineOptions" {

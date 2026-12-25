@@ -1,13 +1,13 @@
 //! Compiler macro-shadow bindings and project reactive edges from the same script declarations.
 use crate::{SfcDescriptor, SfcScriptBlock};
 use vize_carton::{CompactString, FxHashSet};
-use vize_croquis::{
+use vize_ir_l1::container::vue::ScriptRole;
+use vize_ir_l1::embed::authored_program::AuthoredProgram;
+use vize_ir_l2::query::script::{DeclarationExport, ScriptDeclarationKind};
+use vize_semantic::{
     EffectGraph, EffectGraphScript,
     effect_graph::{ObservedEffectError, ObservedEffectScript, visit_sfc_effect_graph},
 };
-use vize_l1::container::vue::ScriptRole;
-use vize_l1::embed::authored_program::AuthoredProgram;
-use vize_l2::query::script::{DeclarationExport, ScriptDeclarationKind};
 
 #[derive(Debug)]
 pub struct ScriptBindingProducts {

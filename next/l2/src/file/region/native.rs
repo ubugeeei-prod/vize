@@ -7,8 +7,10 @@ use crate::file::{L2IrBuilder, L2IrIssueKind, ScopeId, ScriptUnitId, TemplateIss
 use crate::lang::js::file::native::{
     NativeRouteState, NativeTemplateIssue, NativeTemplateIssueKind,
 };
-use vize_l0::id::NodeId;
-use vize_l1::markup::{ChildView, ChildrenView, RootText, SelectedTemplateComponent, SurfaceChild};
+use vize_ir_l1::markup::{
+    ChildView, ChildrenView, RootText, SelectedTemplateComponent, SurfaceChild,
+};
+use vize_shared_lib::id::NodeId;
 
 mod attribute_value;
 mod body;
@@ -133,7 +135,9 @@ impl<'s, 'a> NativeTemplateWalk<'s, 'a> {
         let selected = self.selected;
         let span = selected.component().block().span();
         let result = self.root.with_walk(span, |root| {
-            vize_l0::ensure_sufficient_stack(|| pair::construct(selected, child, tail, root))
+            vize_shared_lib::ensure_sufficient_stack(|| {
+                pair::construct(selected, child, tail, root)
+            })
         });
         match result {
             Ok((node, consumed)) => {

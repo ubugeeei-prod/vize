@@ -4,19 +4,19 @@ use super::SsrAnalysis;
 use crate::decision::{
     DecisionAnalysis, DecisionBuildError, DecisionTables, build_decisions, policy::TargetPolicy,
 };
-use vize_l2::{artifact::L2Template, file::L2Ir};
+use vize_ir_l2::{artifact::L2Template, file::L2Ir};
 
 /// Completed SSR analysis retains its actual immutable file owner.
 ///
 /// A foreign artifact or independent table cannot be attached:
 /// ```compile_fail
-/// use vize_l3::decision::ssr::SsrL2IrAnalysis;
+/// use vize_ir_l3::decision::ssr::SsrL2IrAnalysis;
 /// fn detach(view: SsrL2IrAnalysis<'_, '_>) { let _ = view.analysis; }
 /// ```
 /// The owner cannot be discarded while its result is live:
 /// ```compile_fail
-/// use vize_l2::file::L2Ir;
-/// use vize_l3::decision::ssr::build_ssr_file_decisions;
+/// use vize_ir_l2::file::L2Ir;
+/// use vize_ir_l3::decision::ssr::build_ssr_file_decisions;
 /// fn discard(l2ir: L2Ir<'_>) {
 ///     let analysis = build_ssr_file_decisions(&l2ir).unwrap();
 ///     drop(l2ir);

@@ -19,12 +19,12 @@ const BUTTON: &str = "<template>\n  <button :color=\"'red'\">Go</button>\n</temp
 fn project(rules: &str) -> tempfile::TempDir {
     let dir = tempfile::tempdir().unwrap();
     let sdk = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../npm/plugin-sdk/v2.js")
+        .join("../../linter/plugin-sdk/v2.js")
         .canonicalize()
         .unwrap();
     let log = dir.path().join("evaluations.log");
     let runs = dir.path().join("runs.log");
-    let config = vize_l0::cstr!(
+    let config = vize_shared_lib::cstr!(
         r#"import {{ appendFileSync }} from "node:fs";
 import {{ pathToFileURL }} from "node:url";
 appendFileSync({log:?}, "x\n");
@@ -119,7 +119,7 @@ fn plugin_rules_lint_editor_documents_through_one_sidecar() {
     assert_eq!(found[0].range, range(1, 10, 24));
 
     // Edits and other documents reuse the running sidecar.
-    let moved = vize_l0::cstr!("<!-- 😀 -->\n{BUTTON}");
+    let moved = vize_shared_lib::cstr!("<!-- 😀 -->\n{BUTTON}");
     open(&state, dir.path(), "Button.vue", &moved, 2);
     let found = plugin_diagnostics(&state, &uri);
     assert_eq!(found.len(), 1, "{found:#?}");
@@ -159,7 +159,7 @@ fn rule_failures_are_visible_and_keep_the_sidecar() {
     assert_eq!(found[0].range, range(0, 0, 0));
     assert_eq!(
         found[0].message,
-        vize_l0::cstr!(
+        vize_shared_lib::cstr!(
             "[plugin/rule-failed] @acme/design @acme/design/no-raw-color: {}: rule-specificreason",
             uri.path()
         )

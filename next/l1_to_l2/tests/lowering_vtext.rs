@@ -3,8 +3,8 @@
 use crate::support;
 
 use support::artifact;
-use vize_l0::diag::{Advisory, Diagnostic, Stage};
-use vize_l0::{Span, cstr};
+use vize_shared_lib::diag::{Advisory, Diagnostic, Stage};
+use vize_shared_lib::{Span, cstr};
 
 #[test]
 fn v_text_lowers_to_the_text_content_dialect_op() {

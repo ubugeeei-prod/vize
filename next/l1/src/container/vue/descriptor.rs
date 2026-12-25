@@ -3,8 +3,8 @@
 //! Capture records stay public; only the original splitter can create this
 //! owner or its admitted views. No JavaScript/template syntax is parsed here.
 
-use vize_l0::config::{VueDialect, VueVersion};
-use vize_l0::{Allocator, FileDialect, SourceBlock, SourceRoot, Span, Vec};
+use vize_shared_lib::config::{VueDialect, VueVersion};
+use vize_shared_lib::{Allocator, FileDialect, SourceBlock, SourceRoot, Span, Vec};
 
 use super::super::{Container, ContainerError};
 use crate::{embed::Lang, markup::htmlish::parse::SurfaceParseOptions};
@@ -97,32 +97,32 @@ struct StyleSelection<'a> {
 ///
 /// Capture data cannot be promoted into admission:
 /// ```compile_fail
-/// use vize_l0::Allocator;
-/// use vize_l1::container::{ContainerFormat, Vue};
-/// use vize_l1::container::vue::L1Ir;
+/// use vize_shared_lib::Allocator;
+/// use vize_ir_l1::container::{ContainerFormat, Vue};
+/// use vize_ir_l1::container::vue::L1Ir;
 /// let arena = Allocator::default();
 /// let capture = Vue.split(&arena, "<script>x</script>");
 /// let owner = L1Ir::from_container(capture);
 /// ```
 /// Nor can its retained original capture be mutated:
 /// ```compile_fail
-/// use vize_l1::container::vue::L1Ir;
+/// use vize_ir_l1::container::vue::L1Ir;
 /// fn change(l1ir: &mut L1Ir<'_>) {
 ///     l1ir.container().blocks.clear();
 /// }
 /// ```
 /// An admitted view itself has no public constructor:
 /// ```compile_fail
-/// use vize_l1::container::vue::{AdmittedDescriptor, L1Ir};
+/// use vize_ir_l1::container::vue::{AdmittedDescriptor, L1Ir};
 /// fn forge(l1ir: &L1Ir<'_>) {
 ///     let view = AdmittedDescriptor { l1ir, root: l1ir.root().unwrap() };
 /// }
 /// ```
 /// Setup-only TypeScript determines the template's language:
 /// ```
-/// use vize_l0::{Allocator, config::{VueDialect, VueVersion}};
-/// use vize_l1::{container::Vue, embed::Lang, markup::SurfaceParseOptions};
-/// use vize_l1::container::vue::DescriptorOptions;
+/// use vize_shared_lib::{Allocator, config::{VueDialect, VueVersion}};
+/// use vize_ir_l1::{container::Vue, embed::Lang, markup::SurfaceParseOptions};
+/// use vize_ir_l1::container::vue::DescriptorOptions;
 /// let arena = Allocator::default();
 /// let source = "<template>{{ x }}</template><script setup lang=ts>const x=1</script>";
 /// let options = DescriptorOptions {
@@ -304,7 +304,7 @@ impl<'a> ScriptView<'_, 'a> {
 ///
 /// A public capture cannot forge an original style capability:
 /// ```compile_fail
-/// use vize_l1::container::vue::{L1Ir, StyleView};
+/// use vize_ir_l1::container::vue::{L1Ir, StyleView};
 /// fn forge(l1ir: &L1Ir<'_>) {
 ///     let view = StyleView { l1ir, selected: todo!() };
 /// }
@@ -380,7 +380,7 @@ pub(super) fn observe<'a>(
 /// no template grammar, Component/File, or compiler acceptance capability.
 ///
 /// ```compile_fail
-/// use vize_l1::container::vue::TemplateOnlyDescriptor;
+/// use vize_ir_l1::container::vue::TemplateOnlyDescriptor;
 /// let forged = TemplateOnlyDescriptor { block: todo!(), opening: todo!(), closing: todo!(), lang: todo!() };
 /// ```
 #[derive(Debug)]

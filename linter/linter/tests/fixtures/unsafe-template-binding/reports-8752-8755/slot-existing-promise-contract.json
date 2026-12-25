@@ -7,10 +7,10 @@
     "sha256": "b7cee3c362495d4d33654a68938d08f5e23e9ecaf83b975873eb45cb5e166767"
   },
   "unchangedProducer": {
-    "path": "crates/vize_patina/src/linter/native_type_aware/template_queries/calls.rs",
-    "bytes": 17726,
-    "sha256": "53109ca0f066fa90aca7a716c0324b0b2c8edeb2cfc15a135369e365d994f283",
-    "gitBlob": "16f29fa1885471533562168502cc4cb305a21ba9"
+    "path": "linter/linter/src/linter/native_type_aware/template_queries/calls.rs",
+    "bytes": 17734,
+    "sha256": "5360840f794a024389f3307cb81ddea5d15d78406f856b3eeab14090c459b8c2",
+    "gitBlob": "c4e9c6a1e744d7055e89556c3658c099b11a714d"
   },
   "basis": "Existing expression floating collector visits call/new/logical/conditional/sequence and does not descend ObjectExpression computed keys. These four computed-key floating Promise gaps remain unimplemented; unsafe callees and descendants remain required.",
   "cases": [

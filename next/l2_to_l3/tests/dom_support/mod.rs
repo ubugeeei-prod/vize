@@ -1,5 +1,4 @@
-use vize_l0::{Allocator, Box, Span, Vec};
-use vize_l2::{
+use vize_ir_l2::{
     artifact::{L2Template, L2TemplateParts},
     expr::ExprRef,
     op::{
@@ -7,6 +6,7 @@ use vize_l2::{
         Region, TextOp,
     },
 };
+use vize_shared_lib::{Allocator, Box, Span, Vec};
 
 pub const SOURCE: &str = "x + y 1 'a' id class style";
 pub const SPAN: Span = Span::new(0, SOURCE.len() as u32);

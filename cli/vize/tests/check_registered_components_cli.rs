@@ -10,7 +10,7 @@ use crate::support::corsa_requirement;
 
 use std::{path::Path, process::Command};
 
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 /// The pinned #13111 project; `content_mapper_tsgo_cli` checks the same bytes.
 pub(crate) const FIXTURE: &str =

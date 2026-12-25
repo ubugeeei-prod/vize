@@ -8,8 +8,8 @@ use super::l2::surface::{offset_in, token_range};
 use super::lint_listeners::LintListener;
 use super::{MarkupDocument, MarkupDocumentInner, MarkupElement};
 use crate::ir::ByteRange;
-use vize_l1::framework::vue::directive::{DirectivePrefix, DirectiveSyntax, VueDirectives};
-use vize_l1::markup::{Attribute, Element, SurfaceChild};
+use vize_ir_l1::framework::vue::directive::{DirectivePrefix, DirectiveSyntax, VueDirectives};
+use vize_ir_l1::markup::{Attribute, Element, SurfaceChild};
 
 #[derive(Clone, Copy)]
 enum HeaderInner<'a> {
@@ -143,7 +143,7 @@ fn walk_surface<'a>(
         let SurfaceChild::Element(element) = child else {
             continue;
         };
-        vize_l0::ensure_sufficient_stack(|| {
+        vize_shared_lib::ensure_sufficient_stack(|| {
             if element.open.is_ignored_start() {
                 walk_surface(&element.children, source, inherited_frozen, visitor);
                 return;

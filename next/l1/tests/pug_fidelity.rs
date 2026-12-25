@@ -17,11 +17,11 @@
 
 use std::path::PathBuf;
 
-use vize_l0::{Allocator, String};
-use vize_l1::markup::pug::{
+use vize_ir_l1::markup::pug::{
     PugErrorCode, PugHoleCounts, PugNode, check_pug_fidelity, parse_pug, pug_hole_counts,
     render_pug,
 };
+use vize_shared_lib::{Allocator, String};
 
 fn rendered(source: &str) -> String {
     let allocator = Allocator::new();
@@ -283,7 +283,7 @@ fn the_tree_follows_pug_structure() {
         panic!("a tag");
     };
     assert_eq!(list.tag_name(), "ul");
-    let vize_l1::markup::pug::PugBlock::Nodes(items) = &list.block else {
+    let vize_ir_l1::markup::pug::PugBlock::Nodes(items) = &list.block else {
         panic!("children");
     };
     // The `//-` comment is trivia: pug strips it, so it is not a node.

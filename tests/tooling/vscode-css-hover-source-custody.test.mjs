@@ -13,7 +13,7 @@ import {
   composeReviewedCssTrees,
   composeCurrentVsixInputs,
   verifyPinnedCssHoverProduct,
-} from "../../editors/vscode/test/css-hover-source-custody.mjs";
+} from "../../language_tools/editors/vscode/test/css-hover-source-custody.mjs";
 
 const row = (path, oid, mode = "100644") => ({ path, mode, type: "blob", oid });
 const original = row("crates/example.rs", "1".repeat(40));
@@ -104,7 +104,7 @@ await test("one-parent squash authenticates owned contents without fabricating p
   const source = "crates/vize_maestro/src/ide/style/documentation.rs";
   const fixture =
     "tests/_fixtures/differential/lsp/css-hover-stylesheet-examples-10572/responses.expected.json";
-  const contractPath = "editors/vscode/test/css-hover-source-custody.json";
+  const contractPath = "language_tools/editors/vscode/test/css-hover-source-custody.json";
   try {
     git("init", "--quiet");
     write("README.md", "main\n");
@@ -297,12 +297,18 @@ await test("merged main integration rejects altered postimages, modes, preimages
   const root = fileURLToPath(new URL("../../", import.meta.url));
   const contract = JSON.parse(
     fs.readFileSync(
-      new URL("../../editors/vscode/test/css-hover-source-custody.json", import.meta.url),
+      new URL(
+        "../../language_tools/editors/vscode/test/css-hover-source-custody.json",
+        import.meta.url,
+      ),
     ),
   );
   const currentCheckout = JSON.parse(
     fs.readFileSync(
-      new URL("../../editors/vscode/test/css-hover-current-checkout.json", import.meta.url),
+      new URL(
+        "../../language_tools/editors/vscode/test/css-hover-current-checkout.json",
+        import.meta.url,
+      ),
     ),
   );
   const entries = (revision) =>
@@ -407,7 +413,10 @@ await test("historical anchors and the pinned integrated product tree remain qua
   assert.equal(report.historicalCapture.witnesses.length, 5);
   const contract = JSON.parse(
     fs.readFileSync(
-      new URL("../../editors/vscode/test/css-hover-source-custody.json", import.meta.url),
+      new URL(
+        "../../language_tools/editors/vscode/test/css-hover-source-custody.json",
+        import.meta.url,
+      ),
     ),
   );
   assert.equal(report.sourceRevision, contract.productTreeRevision);

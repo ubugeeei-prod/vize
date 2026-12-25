@@ -5,7 +5,7 @@
 use std::fs;
 use std::path::PathBuf;
 
-use vize_l0::FxHashSet;
+use vize_shared_lib::FxHashSet;
 
 use super::installed_references::installed_reference_stubs;
 

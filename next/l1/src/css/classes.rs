@@ -7,7 +7,7 @@
 
 use alloc::collections::BTreeSet;
 use alloc::vec::Vec;
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::{String, ToCompactString};
 
 /// The local class names one style block's rules declare.
 #[derive(Debug, Clone, PartialEq, Eq)]

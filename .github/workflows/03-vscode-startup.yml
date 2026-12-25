@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/03-vscode-startup/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/03-vscode-startup/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Benchmark - VS Code startup
 run-name: "VS Code startup ${{ inputs.head }} vs ${{ inputs.base }}"
 # Two extension builds open one SFC in a generated workspace, alternating per
@@ -49,9 +49,9 @@ on:
   pull_request:
     paths:
       - .github/workflows/03-vscode-startup.yml
-      - tools/ci/workflows/03-vscode-startup/scripts/**
-      - editors/vscode/test/run-startup-latency.ts
-      - editors/vscode/test/suite/startup-latency.cjs
+      - .x/ci/workflows/03-vscode-startup/scripts/**
+      - language_tools/editors/vscode/test/run-startup-latency.ts
+      - language_tools/editors/vscode/test/suite/startup-latency.cjs
 permissions: { contents: read }
 concurrency:
   group: vscode-startup-bench-${{ github.event.pull_request.number || inputs.head }}-${{ inputs.base }}
@@ -65,7 +65,7 @@ jobs:
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 10
     env:
-      VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/03-vscode-startup/scripts"
+      VIZE_CI_FILES: "${{ github.workspace }}/.x/ci/workflows/03-vscode-startup/scripts"
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with: { persist-credentials: false }
@@ -92,8 +92,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/03-vscode-startup/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/03-vscode-startup/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - name: Validate inputs
@@ -128,7 +128,7 @@ jobs:
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 60
     env:
-      VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/03-vscode-startup/scripts"
+      VIZE_CI_FILES: "${{ github.workspace }}/.x/ci/workflows/03-vscode-startup/scripts"
       SERVER_VERSION: ${{ inputs.server_version }}
       ROUNDS: ${{ inputs.rounds }}
       LAYOUTS: ${{ inputs.layouts }}
@@ -162,7 +162,7 @@ jobs:
     runs-on: blacksmith-32vcpu-windows-2025
     timeout-minutes: 60
     env:
-      VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/03-vscode-startup/scripts"
+      VIZE_CI_FILES: "${{ github.workspace }}/.x/ci/workflows/03-vscode-startup/scripts"
       SERVER_VERSION: ${{ inputs.server_version }}
       ROUNDS: ${{ inputs.rounds }}
       LAYOUTS: ${{ inputs.layouts }}
@@ -198,7 +198,7 @@ jobs:
     runs-on: windows-2025-vs2026
     timeout-minutes: 120
     env:
-      VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/03-vscode-startup/scripts"
+      VIZE_CI_FILES: "${{ github.workspace }}/.x/ci/workflows/03-vscode-startup/scripts"
       SERVER_VERSION: ${{ inputs.server_version }}
       ROUNDS: ${{ inputs.rounds }}
       LAYOUTS: ${{ inputs.layouts }}

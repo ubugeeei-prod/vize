@@ -4,7 +4,7 @@ import { test } from "node:test";
 import {
   SPAN_FEATURES_ALL,
   sixElementTuples,
-} from "../../tools/support/compat/content-mapper/wire-tuples.ts";
+} from "../../.x/support/compat/content-mapper/wire-tuples.ts";
 
 void test("five-element spans and ignore directives decode to their TypeScript defaults", () => {
   const message = {

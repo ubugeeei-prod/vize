@@ -147,7 +147,7 @@ mod tests {
             let prior = source_before(file.path, body);
             assert_eq!(prior.replacen(file.before, file.after, 1), newer);
         }
-        let preamble = vize_canon::virtual_ts::SHARED_PREAMBLE_DTS;
+        let preamble = vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS;
         assert_eq!(
             preamble_before(preamble).replacen(FILES[1].before, FILES[1].after, 1),
             super::super::required_keys_short_circuit::preamble_before(preamble)

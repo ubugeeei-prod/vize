@@ -11,7 +11,7 @@ the modular package has not yet been published.
 
 ```sh
 # In the Vize checkout, after installing workspace development dependencies:
-pnpm --dir npm/lib/button build
+pnpm --dir ui/lib/button build
 
 # In your application, using the CLI built from this checkout:
 vize lib --registry /path/to/vize/npm/lib/button pull button --dry-run
@@ -39,8 +39,8 @@ Use the same registry with `vize lib diff button` and `vize lib update button`.
 Updates preserve local edits when upstream has not changed that file and refuse overlapping changes.
 Automatic merging of overlapping source edits is not implemented yet.
 
-Run `pnpm --dir npm/lib/button exec playwright install chromium` once, then
-`pnpm --dir npm/lib/button test`. Tests import the SFC directly in Vitest Browser Mode;
+Run `pnpm --dir ui/lib/button exec playwright install chromium` once, then
+`pnpm --dir ui/lib/button test`. Tests import the SFC directly in Vitest Browser Mode;
 Playwright drives Chromium for pointer, keyboard, focus, form, and attribute behavior.
 
 The adjacent `.art.vue` gallery variant and Browser Mode use the same `.play.ts` scenario.

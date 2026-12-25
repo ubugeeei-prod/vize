@@ -1,5 +1,5 @@
 use super::source_offsets::ScriptOffsetMapper;
-use vize_croquis::reactivity::ReactivityTracker;
+use vize_semantic::reactivity::ReactivityTracker;
 
 pub(crate) fn reactivity_overlay_json(
     source: &str,

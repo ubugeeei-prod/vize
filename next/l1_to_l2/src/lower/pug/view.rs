@@ -14,7 +14,7 @@
 
 use core::ops::Range;
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::{
     PugRendering, PugTemplate, derive_template_source_profiled, derive_template_source_with,
@@ -37,14 +37,14 @@ impl PugBlockView {
     /// A template the lowering refuses has no view: `Err` carries the
     /// derivation with its diagnostics.
     pub fn new(host: &str, body: Range<usize>) -> Result<Self, PugTemplate> {
-        Self::new_profiled(host, body, vize_l1::markup::pug::PugProfile::Pug3)
+        Self::new_profiled(host, body, vize_ir_l1::markup::pug::PugProfile::Pug3)
     }
 
     /// [`Self::new`] for a block written in `profile`.
     pub fn new_profiled(
         host: &str,
         body: Range<usize>,
-        profile: vize_l1::markup::pug::PugProfile,
+        profile: vize_ir_l1::markup::pug::PugProfile,
     ) -> Result<Self, PugTemplate> {
         let (Some(before), Some(pug), Some(after)) = (
             host.get(..body.start),
@@ -89,7 +89,7 @@ impl PugBlockView {
             }
         };
         if start >= self.body_start && start < body_end && end > start && end <= body_end {
-            let span = self.template.map.to_pug(vize_l0::Span::new(
+            let span = self.template.map.to_pug(vize_shared_lib::Span::new(
                 start - self.body_start,
                 end - self.body_start,
             ));
@@ -105,7 +105,7 @@ impl PugBlockView {
 fn refuse_range() -> PugTemplate {
     let mut template = derive_template_source_with("", PugRendering::AuthoredOrder);
     template.diagnostics.push(crate::exemptions::lowering(
-        vize_l0::Span::new(0, 0),
+        vize_shared_lib::Span::new(0, 0),
         "the pug block range is not a UTF-8 slice of the host source",
     ));
     template

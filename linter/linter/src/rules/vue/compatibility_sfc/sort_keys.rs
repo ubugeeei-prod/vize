@@ -17,7 +17,7 @@ use oxc_ast::ast::{
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_span::{GetSpan, Span};
-use vize_l0::{FxHashSet, String, cstr};
+use vize_shared_lib::{FxHashSet, String, cstr};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/sort-keys",

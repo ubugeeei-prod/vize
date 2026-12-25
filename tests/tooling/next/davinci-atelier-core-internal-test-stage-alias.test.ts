@@ -4,17 +4,17 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { scanConsumerMigrationSurfaces } from "../../../tools/support/compat/davinci/lib/consumer-migration-scan.ts";
+import { scanConsumerMigrationSurfaces } from "../../../.x/support/compat/next/lib/consumer-migration-scan.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 type StageAliasRow = readonly [relPath: string, mode: "source" | "test", sites: number];
 
 const internalTestRows = [
-  ["crates/vize_atelier_core/src/codegen/tests.rs", "test", 19],
-  ["crates/vize_atelier_core/src/codegen/tests/source_map_identity.rs", "test", 1],
-  ["crates/vize_atelier_core/src/lane/tests.rs", "test", 1],
-  ["crates/vize_atelier_core/src/lane/structural/tests.rs", "test", 1],
-  ["crates/vize_atelier_core/src/retained/tests.rs", "test", 1],
+  ["compiler/legacy/atelier_core/src/codegen/tests.rs", "test", 19],
+  ["compiler/legacy/atelier_core/src/codegen/tests/source_map_identity.rs", "test", 1],
+  ["compiler/legacy/atelier_core/src/lane/tests.rs", "test", 1],
+  ["compiler/legacy/atelier_core/src/lane/structural/tests.rs", "test", 1],
+  ["compiler/legacy/atelier_core/src/retained/tests.rs", "test", 1],
 ] satisfies readonly StageAliasRow[];
 
 function compiler() {
@@ -31,7 +31,7 @@ void test("Atelier core internal tests import L0 through the preferred name", ()
     const row = rows.find((candidate) => candidate.relPath === relPath && candidate.mode === mode);
     assert.ok(row, `${relPath} (${mode})`);
     assert.equal(row.surfaceCounts.l0, sites, relPath);
-    assert.equal(row.surfaceNameCounts.l0.vize_l0, sites, relPath);
+    assert.equal(row.surfaceNameCounts.l0.vize_shared_lib, sites, relPath);
     assert.equal(row.surfaceNameCounts.l0.vize_carton ?? 0, 0, relPath);
 
     const source = fs.readFileSync(path.join(repoRoot, relPath), "utf8");

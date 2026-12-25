@@ -17,7 +17,7 @@ export function replaceExpected(value: Json, key: "version" | "revision", expect
 
 /**
  * With `VIZE_GOLDEN_CAPTURE=DIR` set, hand the session's actual queries to
- * `tools/commands/fixtures/canon-goldens.ts` and answer `true`: a capture run
+ * `.x/commands/fixtures/canon-goldens.ts` and answer `true`: a capture run
  * writes the first queries of each variant and compares none of them.
  */
 export function captureRouterQueries(

@@ -9,11 +9,11 @@
 use crate::support;
 
 use support::assembled_dom as emitted;
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 fn shipped(source: &str) -> String {
     let allocator = Allocator::new();
-    let (_, errors, old) = vize_atelier_dom::compile_template(&allocator, source);
+    let (_, errors, old) = vize_compiler_vdom::compile_template(&allocator, source);
     let blocking: Vec<_> = errors
         .iter()
         .filter(|error| !error.is_compatibility_notice())

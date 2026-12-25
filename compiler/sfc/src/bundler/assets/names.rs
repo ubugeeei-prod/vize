@@ -6,8 +6,8 @@ use oxc_parser::{ParseOptions, Parser};
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
 use oxc_syntax::symbol::SymbolFlags;
-use vize_armature::{ExpressionNode, PropNode, TemplateChildNode};
-use vize_l0::{
+use vize_parser::{ExpressionNode, PropNode, TemplateChildNode};
+use vize_shared_lib::{
     Allocator, SmallVec, String, expression_guard::expression_is_safe_to_parse,
     profiler::global_profiler,
 };
@@ -114,7 +114,7 @@ impl Names {
                             // `of`, destructuring, and holes are not JS Expr.
                             if let ExpressionNode::Simple(node) = expression
                                 && may_reference_import_name(node.content)
-                                && let Some((aliases, collection)) = vize_croquis::drawer::retain_v_for_binding_parameters_with_source(allocator, node.content)
+                                && let Some((aliases, collection)) = vize_semantic::drawer::retain_v_for_binding_parameters_with_source(allocator, node.content)
                             {
                                 global_profiler().record_counter("sfc.asset_names.for_head", 1);
                                 self.visit_formal_parameters(&aliases.parameters);

@@ -8,7 +8,7 @@
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use std::{fs, path::Path, process::Command};
-use vize_atelier_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+use vize_compiler_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
 
 #[derive(Deserialize)]
 struct Case {

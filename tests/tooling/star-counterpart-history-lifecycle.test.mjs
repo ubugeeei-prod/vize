@@ -6,7 +6,7 @@ import os from "node:os";
 import path from "node:path";
 import { test, mock } from "node:test";
 import { syncBuiltinESMExports } from "node:module";
-import { primeStarCounterpartHistory } from "../../tools/support/compat/github/source-counterpart-snapshot.mjs";
+import { primeStarCounterpartHistory } from "../../.x/support/compat/github/source-counterpart-snapshot.mjs";
 const git = (owner, args, input) =>
   execFileSync("git", ["--no-replace-objects", ...args], {
     cwd: owner,

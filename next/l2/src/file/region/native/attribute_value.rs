@@ -10,8 +10,8 @@ use core::{
     ops::{DerefMut, Range},
     ptr::NonNull,
 };
-use vize_l0::{Span, id::NodeId};
-use vize_l1::markup::{AttributeView, ElementView, SelectedTemplateComponent};
+use vize_ir_l1::markup::{AttributeView, ElementView, SelectedTemplateComponent};
+use vize_shared_lib::{Span, id::NodeId};
 
 pub(super) struct PreparedAttributes<'a> {
     range: Range<usize>,

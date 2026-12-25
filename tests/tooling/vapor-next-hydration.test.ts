@@ -12,7 +12,7 @@ import { installDom, vaporRuntime } from "./support/upstream/pattern-runtime.ts"
 
 const require = createRequire(import.meta.url);
 const { compileSfc } =
-  require("../../npm/native/index.js") as typeof import("../../npm/native/index.js");
+  require("../../ffi/node/index.js") as typeof import("../../ffi/node/index.js");
 
 test("Vapor reuses SSR siblings around v-model with Vue 3.6.0-rc.9", async () => {
   await installDom();

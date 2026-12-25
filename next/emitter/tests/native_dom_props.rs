@@ -2,18 +2,18 @@
 
 use davinci_test_support::native_dom_file as support;
 
-use vize_l0::Allocator;
-use vize_l2::{
-    file::TemplateScope,
-    lang::js::{L2IrProducer, ProgramInput, ProgramScope},
-};
-use vize_l3::decision::build_dom_file_decisions;
-use vize_l4::{
+use vize_compiler_emitter::{
     module::assemble_template,
     runtime::{Runtime, vocabulary},
     targets::dom::emit_file,
     write::{NoLinks, Recorded},
 };
+use vize_ir_l2::{
+    file::TemplateScope,
+    lang::js::{L2IrProducer, ProgramInput, ProgramScope},
+};
+use vize_ir_l3::decision::build_dom_file_decisions;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn complete_file_literal_property_modules_keep_comments_trivia_and_authentic_owners() {

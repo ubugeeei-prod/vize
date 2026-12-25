@@ -1,7 +1,7 @@
 //! Native element child-list emission.
 
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l2::op::{Op, Region};
+use vize_ir_l2::op::{Op, Region};
 
 use super::children::{emit_comment_vnode, emit_create_text_vnode, emit_text_like};
 use super::{EmitCx, EmitError};

@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_sfc/tests/dynamic_template_ref.rs
+source: compiler/sfc/tests/dynamic_template_ref.rs
 expression: result.code.as_str()
 ---
 import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock, createElementBlock as _createElementBlock, Fragment as _Fragment, renderList as _renderList } from "vue"

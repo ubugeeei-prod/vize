@@ -4,11 +4,11 @@ mod page_files;
 
 use std::path::Path;
 
-use vize_atelier_sfc::SfcDescriptor;
-use vize_curator::inspector::{ProductCaptureSource, product_capture_value};
-use vize_l0::cstr;
-use vize_l0::dump::capture::{CaptureOutcome, CaptureSink, StageCapture};
-use vize_l0::{Span, String};
+use vize_inspector::inspector::{ProductCaptureSource, product_capture_value};
+use vize_compiler_sfc::SfcDescriptor;
+use vize_shared_lib::cstr;
+use vize_shared_lib::dump::capture::{CaptureOutcome, CaptureSink, StageCapture};
+use vize_shared_lib::{Span, String};
 
 use super::super::config::{CompileError, CompileOutput, CompileStats, ErrorPhase, FileProfile};
 use super::compile::compile_file_with_profile;
@@ -32,7 +32,7 @@ impl BuildCapture {
         // The registry names the authored grammar; pug (or its legacy jade
         // spelling) is preprocessed and every inline template is then passed
         // to the Vue template parser.
-        let authored_syntax = vize_curator::inspector::sfc_authored_syntax(
+        let authored_syntax = vize_inspector::inspector::sfc_authored_syntax(
             template.and_then(|template| template.lang.as_deref()),
         );
         if template.is_some_and(|block| block.src.is_some())

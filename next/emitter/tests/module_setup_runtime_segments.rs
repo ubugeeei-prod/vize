@@ -1,17 +1,17 @@
 //! Authentic selected source segments append into the existing target writer.
 
-use vize_l0::{
-    Allocator, Span,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
-use vize_l1_to_l2::native_file::lower_selected_setup_sfc_native;
-use vize_l4::{
+use vize_compiler_emitter::{
     module::setup::{
         SetupEmitErrorKind, emit_selected_setup, write_selected_setup_runtime_segments,
     },
     runtime::{Runtime, vocabulary},
     write::{NoLinks, Recorded, Writer},
+};
+use vize_ir_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
+use vize_ir_l1_to_l2::native_file::lower_selected_setup_sfc_native;
+use vize_shared_lib::{
+    Allocator, Span,
+    config::{VueDialect, VueVersion},
 };
 
 fn options() -> DescriptorOptions {

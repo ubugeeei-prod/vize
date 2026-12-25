@@ -10,7 +10,7 @@ use crate::graph::DependencyGraph;
 use crate::registry::{FileId, ModuleRegistry};
 use vize_carton::CompactString;
 use vize_carton::cstr;
-use vize_croquis::setup_context::{
+use vize_semantic::setup_context::{
     SetupContextViolation, SetupContextViolationKind, ViolationSeverity,
 };
 
@@ -64,7 +64,7 @@ pub fn analyze_setup_context(
 
 fn lifecycle_pair_diagnostics(
     file_id: FileId,
-    analysis: &vize_croquis::Croquis,
+    analysis: &vize_semantic::Croquis,
 ) -> Vec<CrossFileDiagnostic> {
     let mut mounted_offset = None;
     let mut before_mount_offset = None;
@@ -75,7 +75,7 @@ fn lifecycle_pair_diagnostics(
     let mut has_deactivated = false;
 
     for scope in analysis.scopes.iter() {
-        let vize_croquis::ScopeData::ClientOnly(data) = scope.data() else {
+        let vize_semantic::ScopeData::ClientOnly(data) = scope.data() else {
             continue;
         };
 
@@ -238,7 +238,7 @@ fn create_diagnostic(file_id: FileId, violation: &SetupContextViolation) -> Cros
 
 #[cfg(test)]
 mod tests {
-    use vize_croquis::setup_context::{SetupContextViolationKind, ViolationSeverity};
+    use vize_semantic::setup_context::{SetupContextViolationKind, ViolationSeverity};
 
     #[test]
     fn test_violation_severity_mapping() {

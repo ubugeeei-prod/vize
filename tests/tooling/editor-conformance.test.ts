@@ -19,7 +19,7 @@ import { readRepoFile } from "./support/github-workflows.ts";
 
 const conformanceWorkflow = readAutomationPrograms(".github/workflows/05-editor-conformance.yml");
 const smokeAction = readAutomationPrograms(".github/actions/vscode-host-smoke/action.yml");
-import { projectConfigDefaults } from "../../crates/vize_carton/src/config/loader/vite-runtime.mjs";
+import { projectConfigDefaults } from "../../shared/carton/src/config/loader/vite-runtime.mjs";
 
 const root = "/work/space";
 const scenario = loadScenario();
@@ -322,11 +322,11 @@ test("CI runs every client at the editor-host-smoke pins and requires all four r
   assert.equal(lifecycleEvidence?.with?.["if-no-files-found"], "error");
   assert.deepEqual(String(lifecycleEvidence?.with?.path).trim().split("\n"), [
     "${{ runner.temp }}/rich-host-evidence/",
-    "editors/vscode/.vscode-test/host-smoke-real/failure/",
-    "editors/vscode/.vscode-test/host-smoke/failure/",
-    "editors/vscode/.vscode-test/host-smoke/output-channel/",
-    "editors/vscode/.vscode-test/host-smoke/fake-server/events.jsonl",
-    "editors/vscode/.vscode-test/host-smoke/fake-server/existing-config-events/",
+    "language_tools/editors/vscode/.vscode-test/host-smoke-real/failure/",
+    "language_tools/editors/vscode/.vscode-test/host-smoke/failure/",
+    "language_tools/editors/vscode/.vscode-test/host-smoke/output-channel/",
+    "language_tools/editors/vscode/.vscode-test/host-smoke/fake-server/events.jsonl",
+    "language_tools/editors/vscode/.vscode-test/host-smoke/fake-server/existing-config-events/",
   ]);
   // A failed-only rerun must replace its earlier result without requiring
   // fresh artifacts from the three clients GitHub does not rerun.
@@ -395,7 +395,7 @@ test("current completion retains authored candidates and the complete independen
 });
 
 test("Helix formatting opt-in supports absent and existing initialization option tables", () => {
-  const packaged = readRepoFile("editors", "helix", "languages.toml");
+  const packaged = readRepoFile("language_tools", "editors", "helix", "languages.toml");
   for (const source of [packaged, `${packaged}\n[language-server.vize.config]\nhover = false\n`]) {
     const before = parseToml(source) as any;
     const after = parseToml(userLanguages(source)) as any;
@@ -488,10 +488,10 @@ test("current initialization derives source-backed capabilities and canonical JS
   original.capabilities.experimental.vize.jsxTypecheck =
     projectConfigDefaults().typeChecker.jsxTypecheck;
   assert.deepEqual(byId("initialize").expect, original);
-  const capabilities = readRepoFile("crates", "vize_maestro", "src", "server", "capabilities.rs");
+  const capabilities = readRepoFile("language_tools/server/src/server/capabilities.rs");
   const moniker = /moniker_provider: features\.definition\.then_some\(OneOf::Left\(true\)\)/;
   assert.match(capabilities, moniker);
-  const kinds = readRepoFile("crates/vize_maestro/src/server/capabilities/code_action_tests.rs");
+  const kinds = readRepoFile("language_tools/server/src/server/capabilities/code_action_tests.rs");
   for (const kind of original.capabilities.codeActionProvider.codeActionKinds.slice(1)) {
     assert.ok(kinds.includes(`CodeActionKind::from("${kind}".to_owned())`));
   }

@@ -20,9 +20,9 @@ mod targets;
 
 use serde_json::Value;
 use vize_carton::config::plugin_plan::{PlannedCapability, PlannedPlugin, VerifiedPluginPlan};
-use vize_l0::analysis::AnalysisManager;
-use vize_l0::config::{DirectiveContract, LintRuleSeverity};
-use vize_l0::{FxHashMap, FxHashSet, String, cstr};
+use vize_shared_lib::analysis::AnalysisManager;
+use vize_shared_lib::config::{DirectiveContract, LintRuleSeverity};
+use vize_shared_lib::{FxHashMap, FxHashSet, String, cstr};
 
 use super::batch::{BuiltBatch, PluginSpec, build_batch, build_v2_batch, validate_spec};
 use super::directives::{DIRECTIVE_CONTRACT_RULE, directive_contract_diagnostics};

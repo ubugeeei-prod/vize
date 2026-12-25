@@ -28,12 +28,12 @@ use oxc_ast::ast::{Expression, RegExpLiteral, StringLiteral, TemplateElement};
 use oxc_ast_visit::Visit;
 use oxc_span::GetSpan;
 use oxc_syntax::operator::LogicalOperator;
-use vize_l0::FxHashSet;
-use vize_l0::String;
-use vize_relief::{
+use vize_ast::{
     ElementNode, ExpressionNode, JsExpression, PropNode, RootNode, SourceLocation,
     TemplateChildNode,
 };
+use vize_shared_lib::FxHashSet;
+use vize_shared_lib::String;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-dupe-v-else-if",

@@ -71,7 +71,7 @@ prólogo diretivo.
 
 As opções do próprio plugin babel não têm grafia de arquivo de configuração no Vize. Cada um é um parâmetro de um ponto de entrada
 `compile_jsx_with_babel_*` na caixa
-[`vize_atelier_jsx`](https://github.com/ubugeeei-prod/vize/tree/main/crates/vize_atelier_jsx),
+[`vize_compiler_jsx`](https://github.com/ubugeeei-prod/vize/tree/main/compiler/jsx),
 e todos eles são inertes, a menos que `jsxCompat` seja `"babel"`.
 
 | `@vue/babel-plugin-jsx` | Ponto de entrada do Vize                    |
@@ -133,22 +133,22 @@ snapshots dessa gravação ao lado da saída do Vize com um veredito explícito 
 
 | Artefato                                                          | Função                                                    |
 | ----------------------------------------------------------------- | --------------------------------------------------------- |
-| `crates/vize_atelier_jsx/tests/babel_compat/fixtures/corpus.json` | as entradas e as opções de plugins são compiladas com     |
-| `crates/vize_atelier_jsx/tests/babel_compat/oracle.mjs`           | Executa o corpus pelo plugin real                         |
-| `crates/vize_atelier_jsx/tests/babel_compat_oracle.rs`            | snapshots da saída da babel ao lado da da Vize, por linha |
-| `crates/vize_atelier_jsx/tests/BABEL_COMPAT_INVENTORY.md`         | a forma em prosa da tabela de veredictos, e os totais     |
+| `compiler/jsx/tests/babel_compat/fixtures/corpus.json` | as entradas e as opções de plugins são compiladas com     |
+| `compiler/jsx/tests/babel_compat/oracle.mjs`           | Executa o corpus pelo plugin real                         |
+| `compiler/jsx/tests/babel_compat_oracle.rs`            | snapshots da saída da babel ao lado da da Vize, por linha |
+| `compiler/jsx/tests/BABEL_COMPAT_INVENTORY.md`         | a forma em prosa da tabela de veredictos, e os totais     |
 
 Os veredictos linha por linha, as divergências globais que valem para quase todas as linhas (formato do módulo, árvore
 bloco, flags de patch, fluxo de controle não reduzido) e os totais de corrente estão todos em
-[`BABEL_COMPAT_INVENTORY.md`](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_atelier_jsx/tests/BABEL_COMPAT_INVENTORY.md).
+[`BABEL_COMPAT_INVENTORY.md`](https://github.com/ubugeeei-prod/vize/blob/main/compiler/jsx/tests/BABEL_COMPAT_INVENTORY.md).
 Esses totais são fixados pelo teste de `babel_compat_verdict_totals`, então não podem se desviar do
 corpus — por isso esta página não cita nenhum deles. Leia-as na fonte.
 
 Para regenerar ou verificar a gravação localmente:
 
 ```bash
-node crates/vize_atelier_jsx/tests/babel_compat/oracle.mjs --check
-cargo test -p vize_atelier_jsx --test babel_compat_oracle
+node compiler/jsx/tests/babel_compat/oracle.mjs --check
+cargo test -p vize_compiler_jsx --test babel_compat_oracle
 node --test tests/tooling/babel-jsx-oracle.test.ts
 ```
 

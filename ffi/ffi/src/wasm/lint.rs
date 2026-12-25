@@ -16,7 +16,7 @@ use self::options::create_linter;
 /// Lint Vue SFC template
 #[wasm_bindgen(js_name = "lintTemplate")]
 pub fn lint_template_wasm(source: &str, options: JsValue) -> Result<JsValue, JsValue> {
-    use vize_patina::{Locale, LspEmitter};
+    use vize_linter::{Locale, LspEmitter};
 
     let filename: String = js_sys::Reflect::get(&options, &JsValue::from_str("filename"))
         .ok()
@@ -44,8 +44,8 @@ pub fn lint_template_wasm(source: &str, options: JsValue) -> Result<JsValue, JsV
             serde_json::json!({
                 "rule": d.rule_name,
                 "severity": match d.severity {
-                    vize_patina::Severity::Error => "error",
-                    vize_patina::Severity::Warning => "warning",
+                    vize_linter::Severity::Error => "error",
+                    vize_linter::Severity::Warning => "warning",
                 },
                 "message": d.message,
                 "location": {
@@ -79,7 +79,7 @@ pub fn lint_template_wasm(source: &str, options: JsValue) -> Result<JsValue, JsV
 #[wasm_bindgen(js_name = "lintSfc")]
 pub fn lint_sfc_wasm(source: &str, options: JsValue) -> Result<JsValue, JsValue> {
     use vize_carton::i18n::{Locale as TranslationLocale, t_fmt};
-    use vize_patina::{Locale, LspEmitter};
+    use vize_linter::{Locale, LspEmitter};
 
     let filename: String = js_sys::Reflect::get(&options, &JsValue::from_str("filename"))
         .ok()
@@ -121,8 +121,8 @@ pub fn lint_sfc_wasm(source: &str, options: JsValue) -> Result<JsValue, JsValue>
             serde_json::json!({
                 "rule": d.rule_name,
                 "severity": match d.severity {
-                    vize_patina::Severity::Error => "error",
-                    vize_patina::Severity::Warning => "warning",
+                    vize_linter::Severity::Error => "error",
+                    vize_linter::Severity::Warning => "warning",
                 },
                 "message": formatted_message,
                 "location": {
@@ -155,7 +155,7 @@ pub fn lint_sfc_wasm(source: &str, options: JsValue) -> Result<JsValue, JsValue>
 /// Get available locales for i18n
 #[wasm_bindgen(js_name = "getLocales")]
 pub fn get_locales_wasm() -> Result<JsValue, JsValue> {
-    use vize_patina::Locale;
+    use vize_linter::Locale;
 
     let locales: Vec<serde_json::Value> = Locale::ALL
         .iter()

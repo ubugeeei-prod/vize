@@ -1,5 +1,5 @@
 use std::path::{Path, PathBuf};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::patterns::{default_fmt_patterns, is_format_target};
 use super::{FmtArgs, files::FmtPattern};
@@ -168,7 +168,7 @@ impl FmtEntryFileScope {
         if is_format_target(path) {
             return self.files.iter().any(|file| file.matcher.matches(path));
         }
-        let directory_prefix = vize_l0::cstr!("{}/", normalized.trim_end_matches('/'));
+        let directory_prefix = vize_shared_lib::cstr!("{}/", normalized.trim_end_matches('/'));
         self.files
             .iter()
             .any(|file| file.raw == normalized || file.raw.starts_with(directory_prefix.as_str()))

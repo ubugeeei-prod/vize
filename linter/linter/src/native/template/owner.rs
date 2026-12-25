@@ -37,7 +37,7 @@ impl NativeTemplateOwnerProfile {
 /// It grants its checked opening range, never a whole-body diagnostic range.
 ///
 /// ```compile_fail
-/// use vize_patina::native::template::NativeTemplateClosedSelect;
+/// use vize_linter::native::template::NativeTemplateClosedSelect;
 /// let proof = NativeTemplateClosedSelect {};
 /// ```
 pub struct NativeTemplateClosedSelect<'s, 'o, 'a> {
@@ -48,7 +48,7 @@ pub struct NativeTemplateClosedSelect<'s, 'o, 'a> {
 /// Its diagnostic authority remains only the original opening range.
 ///
 /// ```compile_fail
-/// use vize_patina::native::template::NativeTemplateClosedTextarea;
+/// use vize_linter::native::template::NativeTemplateClosedTextarea;
 /// let proof = NativeTemplateClosedTextarea {};
 /// ```
 pub struct NativeTemplateClosedTextarea<'s, 'o, 'a> {

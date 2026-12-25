@@ -6,7 +6,7 @@ use super::super::component_prop_bindings::overridden_component_binding;
 use super::super::component_props::is_checkable_prop;
 use crate::virtual_ts::helpers::{component_aria_prop_keys, component_prop_key};
 use vize_carton::FxHashSet;
-use vize_croquis::croquis::ComponentUsage;
+use vize_semantic::croquis::ComponentUsage;
 
 /// One row per prop of `usage`: `None` when the literal writes no named
 /// entry, `Some(true)` for an `@ts-ignore`d entry whose value the per-prop

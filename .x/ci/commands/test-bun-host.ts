@@ -6,7 +6,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 const root = process.cwd();
-const packageRoot = path.join(root, "npm/builder/unplugin");
+const packageRoot = path.join(root, "builders/unplugin");
 const expected = process.env.VIZE_BUN_HOST_VERSION;
 assert.ok(expected, "VIZE_BUN_HOST_VERSION must name the pinned Bun");
 const output = path.join(process.env.RUNNER_TEMP!, "vize-bun-host-" + expected);
@@ -49,7 +49,7 @@ const host = JSON.parse(probe.stdout) as {
 };
 assert.equal(host.version, expected);
 const executable = fs.realpathSync(host.executable);
-const nativeRoot = path.join(root, "npm/native");
+const nativeRoot = path.join(root, "ffi/node");
 const candidates = fs
   .readdirSync(nativeRoot)
   .filter((file) => file.startsWith("vize-vitrine.") && file.endsWith(".node"));

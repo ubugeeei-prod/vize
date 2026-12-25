@@ -5,12 +5,12 @@ mod filter;
 use std::path::Path;
 
 use vize_doctor::{DoctorCategory, DoctorFinding, DoctorReport, FindingSeverity};
-use vize_fresco::{
+use vize_shared_lib::{String, ToCompactString};
+use vize_tui::{
     Cursor, DiagnosticWorkspaceAction, DiagnosticWorkspaceCommandOutcome,
     DiagnosticWorkspaceKeymap, DiagnosticWorkspaceState, Key, KeyEvent, KeyEventKind,
     terminal::CursorShape,
 };
-use vize_l0::{String, ToCompactString};
 
 use super::super::DoctorSource;
 use filter::{cycle, search_document};
@@ -142,8 +142,7 @@ impl<'a> DoctorTuiModel<'a> {
             cursor.hide();
             return;
         }
-        let x =
-            (2 + vize_fresco::TextWidth::width(&self.search)).min(usize::from(width - 1)) as u16;
+        let x = (2 + vize_tui::TextWidth::width(&self.search)).min(usize::from(width - 1)) as u16;
         cursor.move_to(x, 1);
         cursor.set_shape(CursorShape::Bar);
         cursor.show();
@@ -171,7 +170,7 @@ impl<'a> DoctorTuiModel<'a> {
             InteractionMode::Help => {
                 if event.is_escape()
                     || self.keymap.resolve(event)
-                        == Some(vize_fresco::DiagnosticWorkspaceCommand::Help)
+                        == Some(vize_tui::DiagnosticWorkspaceCommand::Help)
                 {
                     self.mode = InteractionMode::Browse;
                     return InteractionOutcome::Changed;

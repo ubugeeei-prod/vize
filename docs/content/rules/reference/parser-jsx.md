@@ -52,5 +52,5 @@ report it with the complete message. Changing a lint preset does not make invali
 
 - [JSX & TSX](../../guide/jsx.md)
 - [Native lint execution settings](../../guide/lint-execution.md)
-- [Diagnostic conversion source](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_patina/src/linter/engine/jsx.rs)
-- [JSX lint dispatch source](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_patina/src/linter/engine.rs)
+- [Diagnostic conversion source](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/linter/engine/jsx.rs)
+- [JSX lint dispatch source](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/linter/engine.rs)

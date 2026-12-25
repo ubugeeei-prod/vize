@@ -13,19 +13,19 @@
 //! the view is built, so a walk does not scan that table per interpolation.
 
 use crate::context::TemplateDocumentKind;
-use vize_atelier_jsx::SyntaxRoot;
-use vize_croquis::drawer::{CompatibilityView, LintTemplate};
-use vize_l0::Allocator;
-use vize_l0::side_table::SideTable;
-use vize_l1::markup::{SurfaceChild, SurfaceError, SurfaceTree};
-use vize_l1_to_l2::Lowered;
-use vize_l1_to_l2::lower::{
+use vize_ir_l1::markup::{SurfaceChild, SurfaceError, SurfaceTree};
+use vize_ir_l1_to_l2::Lowered;
+use vize_ir_l1_to_l2::lower::{
     LegacyCaps, LowerPolicy, TextParts, lower_with_caps_and_comment_policy,
 };
-use vize_l2::expr::{ExprRef, OpaqueReason};
-use vize_l2::op::{Op, Region};
-use vize_l2::provenance::ProvenanceSink;
-use vize_l2::walk::{PageWalk, visit_nodes};
+use vize_ir_l2::expr::{ExprRef, OpaqueReason};
+use vize_ir_l2::op::{Op, Region};
+use vize_ir_l2::provenance::ProvenanceSink;
+use vize_ir_l2::walk::{PageWalk, visit_nodes};
+use vize_compiler_jsx::SyntaxRoot;
+use vize_semantic::drawer::{CompatibilityView, LintTemplate};
+use vize_shared_lib::Allocator;
+use vize_shared_lib::side_table::SideTable;
 
 pub(super) mod binding;
 pub(super) mod bound;
@@ -97,7 +97,7 @@ impl<'a> L2Markup<'a> {
     /// View a sealed L2 artifact of markup embedded in a script module (a
     /// TSRX region). Like a JSX root it has no L1 surface; spans address the
     /// whole module source.
-    pub fn from_artifact(artifact: &'a vize_l2::artifact::L2Template<'a>) -> Self {
+    pub fn from_artifact(artifact: &'a vize_ir_l2::artifact::L2Template<'a>) -> Self {
         Self {
             root: artifact.root(),
             source: artifact.source(),
@@ -128,7 +128,7 @@ impl<'a> L2Markup<'a> {
     ///
     /// The side table is keyed by the compound op's page-order id. The view
     /// resolves that id through the span index built in [`Self::from_lowered`].
-    pub(super) fn text_parts(&self, span: vize_l0::Span) -> Option<&'a TextParts> {
+    pub(super) fn text_parts(&self, span: vize_shared_lib::Span) -> Option<&'a TextParts> {
         let texts = self.texts?;
         texts::lookup(self.text_index, texts, span)
     }
@@ -137,8 +137,9 @@ impl<'a> L2Markup<'a> {
     /// entity-decoded with the L2 decoder when it carries an entity.
     pub(super) fn static_part_text(&self, text: &'a str) -> &'a str {
         match self.allocator {
-            Some(allocator) if text.contains('&') => allocator
-                .alloc_str(vize_l4::targets::dom::artifact::decode_html_entities(text).as_str()),
+            Some(allocator) if text.contains('&') => allocator.alloc_str(
+                vize_compiler_emitter::targets::dom::artifact::decode_html_entities(text).as_str(),
+            ),
             _ => text,
         }
     }
@@ -152,7 +153,10 @@ impl<'a> L2Markup<'a> {
     pub(super) fn decode_attribute(&self, value: &'a str) -> &'a str {
         match self.allocator {
             Some(allocator) if value.contains('&') => allocator.alloc_str(
-                vize_l4::targets::dom::artifact::decode_html_attribute_entities(value).as_str(),
+                vize_compiler_emitter::targets::dom::artifact::decode_html_attribute_entities(
+                    value,
+                )
+                .as_str(),
             ),
             _ => value,
         }
@@ -160,7 +164,7 @@ impl<'a> L2Markup<'a> {
 
     pub(super) fn frozen_attribute_name(&self, name: &'a str) -> &'a str {
         match self.allocator {
-            Some(allocator) => vize_l1_to_l2::lower::frozen_attribute_name(allocator, name),
+            Some(allocator) => vize_ir_l1_to_l2::lower::frozen_attribute_name(allocator, name),
             None => name,
         }
     }
@@ -169,7 +173,7 @@ impl<'a> L2Markup<'a> {
     /// Relief parse records element locations as opening tags, and the lint
     /// lane's diagnostics address them). JSX projections keep the op span,
     /// which is the lowered root's own location.
-    pub(super) fn open_tag_range(&self, span: vize_l0::Span) -> crate::ir::ByteRange {
+    pub(super) fn open_tag_range(&self, span: vize_shared_lib::Span) -> crate::ir::ByteRange {
         self.element_open_tag_range(span, self.surface_element_at(span.start))
     }
 
@@ -177,8 +181,8 @@ impl<'a> L2Markup<'a> {
     /// holds the surface element at `span.start`.
     pub(super) fn element_open_tag_range(
         &self,
-        span: vize_l0::Span,
-        element: Option<&'a vize_l1::markup::Element<'a>>,
+        span: vize_shared_lib::Span,
+        element: Option<&'a vize_ir_l1::markup::Element<'a>>,
     ) -> crate::ir::ByteRange {
         let Some(element) = element else {
             return super::l2_range(span);
@@ -192,8 +196,8 @@ impl<'a> L2Markup<'a> {
     /// last carrier's reported range.
     pub(super) fn scope_range(
         &self,
-        span: vize_l0::Span,
-        last_carrier: vize_l0::Span,
+        span: vize_shared_lib::Span,
+        last_carrier: vize_shared_lib::Span,
     ) -> crate::ir::ByteRange {
         if self.surface.is_none() {
             return super::l2_range(span);
@@ -206,9 +210,9 @@ impl<'a> L2Markup<'a> {
     /// element op the scope's span covers and L1 records an element there.
     pub(super) fn unwrapped_carrier(
         &self,
-        span: vize_l0::Span,
+        span: vize_shared_lib::Span,
         region: &'a [Op<'a>],
-    ) -> Option<&'a vize_l1::markup::Element<'a>> {
+    ) -> Option<&'a vize_ir_l1::markup::Element<'a>> {
         if let [op] = region
             && L2ElementOp::from_op(op).is_some_and(|element| element.span() == span)
         {
@@ -233,7 +237,7 @@ impl<'a> L2Markup<'a> {
 pub struct LintL2Template<'a, P> {
     tree: SurfaceTree<'a>,
     authored: Option<SurfaceTree<'a>>,
-    errors: vize_l0::Vec<'a, SurfaceError>,
+    errors: vize_shared_lib::Vec<'a, SurfaceError>,
     lowered: Lowered<'a, P>,
     view: Option<CompatibilityView<'a>>,
 }
@@ -263,11 +267,11 @@ impl<'a, P: ProvenanceSink + Default> LintL2Template<'a, P> {
     ) -> Self {
         let ((tree, authored, errors), policy) = match kind {
             TemplateDocumentKind::StandaloneHtml => (
-                vize_l1::markup::parse_in_dom_with_authored_diagnostics(allocator, source),
+                vize_ir_l1::markup::parse_in_dom_with_authored_diagnostics(allocator, source),
                 LowerPolicy::lint().with_implied_table_sections(),
             ),
             TemplateDocumentKind::VueTemplate => (
-                vize_l1::markup::parse_with_authored_diagnostics(allocator, source),
+                vize_ir_l1::markup::parse_with_authored_diagnostics(allocator, source),
                 LowerPolicy::lint(),
             ),
         };
@@ -303,7 +307,10 @@ impl<'a, P: ProvenanceSink + Default> LintL2Template<'a, P> {
     /// Visit every authored expression that the existing L1 -> L2 admission
     /// rejected. This reads the retained expression payloads; it never parses
     /// template text a second time.
-    pub fn for_each_invalid_expression(&self, mut visit: impl FnMut(vize_l0::Span, OpaqueReason)) {
+    pub fn for_each_invalid_expression(
+        &self,
+        mut visit: impl FnMut(vize_shared_lib::Span, OpaqueReason),
+    ) {
         let mut inspect = |expression: ExprRef<'a>| {
             if let ExprRef::Opaque(opaque) = expression
                 && matches!(
@@ -334,8 +341,12 @@ impl<'a, P: ProvenanceSink + Default> LintL2Template<'a, P> {
     /// slot props are binding patterns; feeding either whole value to an
     /// expression parser would manufacture `parser/template` errors for
     /// valid Vue syntax such as destructuring defaults.
-    pub fn is_vue_binding_pattern_span(&self, span: vize_l0::Span) -> bool {
-        fn in_children(source: &str, children: &[SurfaceChild<'_>], span: vize_l0::Span) -> bool {
+    pub fn is_vue_binding_pattern_span(&self, span: vize_shared_lib::Span) -> bool {
+        fn in_children(
+            source: &str,
+            children: &[SurfaceChild<'_>],
+            span: vize_shared_lib::Span,
+        ) -> bool {
             for child in children {
                 let SurfaceChild::Element(element) = child else {
                     continue;
@@ -353,7 +364,7 @@ impl<'a, P: ProvenanceSink + Default> LintL2Template<'a, P> {
                             .saturating_add(value.content.text.len() as u32),
                         "for" => {
                             let Some((_, iterable)) =
-                                vize_l1_to_l2::lower::split_v_for_value(value.content.text)
+                                vize_ir_l1_to_l2::lower::split_v_for_value(value.content.text)
                             else {
                                 continue;
                             };
@@ -377,7 +388,7 @@ impl<'a, P: ProvenanceSink + Default> LintL2Template<'a, P> {
     }
 
     /// Visit every authored expression range retained by lowering.
-    pub fn for_each_expression_span(&self, mut visit: impl FnMut(vize_l0::Span)) {
+    pub fn for_each_expression_span(&self, mut visit: impl FnMut(vize_shared_lib::Span)) {
         let mut inspect = |expression: ExprRef<'a>| visit(expression.span());
         let mut walk = PageWalk::new();
         let visited = visit_nodes(

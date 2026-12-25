@@ -2,14 +2,14 @@
 
 use oxc_ast::ast::Expression;
 use oxc_span::GetSpan;
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     ExpressionRefusal, LineEnding, NativeSfcObservation, NativeSfcOptions, NativeSfcRefusal,
     NativeTemplateRefusal, ObservedNativeTemplateRefusal, observe_native_sfc_in,
 };
-use vize_l0::{Allocator, Span};
-use vize_l1::container::ContainerErrorCode;
-use vize_l1::container::vue::{DescriptorIssue, DescriptorIssueCode as Code};
-use vize_l1::embed::syntax::EmbedHole;
+use vize_ir_l1::container::ContainerErrorCode;
+use vize_ir_l1::container::vue::{DescriptorIssue, DescriptorIssueCode as Code};
+use vize_ir_l1::embed::syntax::EmbedHole;
+use vize_shared_lib::{Allocator, Span};
 
 fn span(source: &str, spelling: &str) -> Span {
     let start = source.rfind(spelling).unwrap() as u32;
@@ -79,7 +79,7 @@ fn hole(owner: &NativeSfcObservation<'_>, source: &str, content: &str, hole: Emb
     assert!(owner.interpolation_failure().is_none());
     assert_eq!(
         owner.selected().unwrap().component().block().source(),
-        vize_l0::cstr!("{{{{1n}}}}<p>{{{{{content}}}}}</p>{{{{later}}}}")
+        vize_shared_lib::cstr!("{{{{1n}}}}<p>{{{{{content}}}}}</p>{{{{later}}}}")
     );
 }
 
@@ -90,9 +90,11 @@ fn output(source: &str, expression: &str, flat_at: usize) {
             options.print.width = width;
             options.print.line_ending = ending;
             let expected = if width >= flat_at {
-                vize_l0::cstr!("<template>{{{{ {expression} }}}}</template>")
+                vize_shared_lib::cstr!("<template>{{{{ {expression} }}}}</template>")
             } else {
-                vize_l0::cstr!("<template>{{{{{newline}  {expression}{newline}}}}}</template>")
+                vize_shared_lib::cstr!(
+                    "<template>{{{{{newline}  {expression}{newline}}}}}</template>"
+                )
             };
             let arena = Allocator::default();
             let original = observe_native_sfc_in(&arena, source, options);
@@ -117,15 +119,16 @@ fn output(source: &str, expression: &str, flat_at: usize) {
 
 #[test]
 fn depth_sixteen_formats_whole_sfc_and_depth_seventeen_retains_the_original_leaf() {
-    let at_limit = vize_l0::cstr!("{}1n", "!".repeat(16));
-    let source = vize_l0::cstr!("<template>{{{{{at_limit}}}}}</template>");
-    let flat = vize_l0::cstr!("{}1n", "! ".repeat(16));
+    let at_limit = vize_shared_lib::cstr!("{}1n", "!".repeat(16));
+    let source = vize_shared_lib::cstr!("<template>{{{{{at_limit}}}}}</template>");
+    let flat = vize_shared_lib::cstr!("{}1n", "! ".repeat(16));
     output(&source, &flat, 61);
     for operator in ["!", "&#33;"] {
         let arena = Allocator::default();
-        let over = vize_l0::cstr!("{}1n", operator.repeat(17));
-        let source =
-            vize_l0::cstr!("<template>{{{{1n}}}}<p>{{{{{over}}}}}</p>{{{{later}}}}</template>tail");
+        let over = vize_shared_lib::cstr!("{}1n", operator.repeat(17));
+        let source = vize_shared_lib::cstr!(
+            "<template>{{{{1n}}}}<p>{{{{{over}}}}}</p>{{{{later}}}}</template>tail"
+        );
         let owner = observe_native_sfc_in(&arena, &source, NativeSfcOptions::default());
         assert_eq!(owner.operands().len(), 2);
         let current = &owner.operands()[1];
@@ -180,7 +183,7 @@ fn whole_parser_wrapper_thirty_one_units_and_thirty_two_units_have_distinct_outc
     let at_limit = std::iter::repeat_n("1n", 15)
         .collect::<std::vec::Vec<_>>()
         .join(",");
-    let source = vize_l0::cstr!("<template>{{{{{at_limit}}}}}</template>");
+    let source = vize_shared_lib::cstr!("<template>{{{{{at_limit}}}}}</template>");
     let flat = std::iter::repeat_n("1n", 15)
         .collect::<std::vec::Vec<_>>()
         .join(", ");
@@ -201,17 +204,18 @@ fn whole_parser_wrapper_thirty_one_units_and_thirty_two_units_have_distinct_outc
     );
     assert_eq!(accepted.operands()[0].syntax().hole(), None);
     // The actual Expr parser wrapper contributes two units to the original 29.
-    let over = vize_l0::cstr!("!{at_limit}");
-    let source =
-        vize_l0::cstr!("<template>{{{{1n}}}}<p>{{{{{over}}}}}</p>{{{{later}}}}</template>tail");
+    let over = vize_shared_lib::cstr!("!{at_limit}");
+    let source = vize_shared_lib::cstr!(
+        "<template>{{{{1n}}}}<p>{{{{{over}}}}}</p>{{{{later}}}}</template>tail"
+    );
     let owner = observe_native_sfc_in(&arena, &source, NativeSfcOptions::default());
     hole(&owner, &source, &over, EmbedHole::TokenBudget);
 }
 
 #[test]
 fn numeric_run_four_thousand_ninety_six_and_ninety_seven_keep_authored_scalar_bytes() {
-    let at_limit = vize_l0::cstr!("{}n", "9".repeat(4095));
-    let source = vize_l0::cstr!("<template>{{{{{at_limit}}}}}</template>");
+    let at_limit = vize_shared_lib::cstr!("{}n", "9".repeat(4095));
+    let source = vize_shared_lib::cstr!("<template>{{{{{at_limit}}}}}</template>");
     output(&source, &at_limit, usize::MAX);
     let arena = Allocator::default();
     let accepted = observe_native_sfc_in(&arena, &source, NativeSfcOptions::default());
@@ -222,9 +226,10 @@ fn numeric_run_four_thousand_ninety_six_and_ninety_seven_keep_authored_scalar_by
     assert_eq!(node.raw.unwrap().as_str(), at_limit);
     assert_eq!(node.raw.unwrap().as_str().len(), 4096);
     assert_eq!(syntax.hole(), None);
-    let over = vize_l0::cstr!("{}n", "9".repeat(4096));
-    let source =
-        vize_l0::cstr!("<template>{{{{1n}}}}<p>{{{{{over}}}}}</p>{{{{later}}}}</template>tail");
+    let over = vize_shared_lib::cstr!("{}n", "9".repeat(4096));
+    let source = vize_shared_lib::cstr!(
+        "<template>{{{{1n}}}}<p>{{{{{over}}}}}</p>{{{{later}}}}</template>tail"
+    );
     let owner = observe_native_sfc_in(&arena, &source, NativeSfcOptions::default());
     hole(&owner, &source, &over, EmbedHole::SafetyAdmission);
 }
@@ -262,7 +267,7 @@ fn missing_component_and_uncertain_outer_boundaries_keep_native_descriptor_error
         if source == "<template>{{1n}}" {
             assert_eq!(
                 owner.l1ir().container().errors.as_slice(),
-                &[vize_l1::container::ContainerError {
+                &[vize_ir_l1::container::ContainerError {
                     code: ContainerErrorCode::MissingCloseTag,
                     offset: 0
                 }]
@@ -275,7 +280,8 @@ fn missing_component_and_uncertain_outer_boundaries_keep_native_descriptor_error
     }
     for terminator in ["", "\r", "&#10;"] {
         let arena = Allocator::default();
-        let source = vize_l0::cstr!("<template>{{{{&#39;//x&#39;{terminator}}}}}</template>");
+        let source =
+            vize_shared_lib::cstr!("<template>{{{{&#39;//x&#39;{terminator}}}}}</template>");
         let owner = observe_native_sfc_in(&arena, &source, NativeSfcOptions::default());
         refused(&owner, &source, NativeSfcRefusal::Descriptor);
         assert_eq!(owner.l1ir().issues()[0].code, Code::UnsupportedBoundary);
@@ -319,7 +325,7 @@ fn original_raw_double_closer_refuses_at_the_earliest_selected_safety_boundary()
         }),
     );
     assert_eq!(
-        vize_l1::markup::check_fidelity(&owner.selected().unwrap().component().carrier().tree),
+        vize_ir_l1::markup::check_fidelity(&owner.selected().unwrap().component().carrier().tree),
         Ok(())
     );
     assert!(owner.interpolation_failure().is_none());

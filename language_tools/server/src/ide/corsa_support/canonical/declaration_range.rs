@@ -1,7 +1,7 @@
 //! Native declaration ranges may include an unmapped generated leading comment.
 
 use tower_lsp::lsp_types::{Location, Range, Url};
-use vize_l0::line_index::LineBreaks;
+use vize_shared_lib::line_index::LineBreaks;
 
 use super::{CanonicalVirtualDocument, IndexedDocument, uri_index};
 use crate::ide::{IdeContext, diagnostics::VirtualTsResult};
@@ -26,7 +26,8 @@ pub(crate) fn map_canonical_declaration_location(
                 &dependency.virtual_result,
             ),
             IndexedDocument::Materialized(source)
-                if source.mapping_kind == vize_canon::CorsaMaterializedMappingKind::Generated =>
+                if source.mapping_kind
+                    == vize_typechecker::CorsaMaterializedMappingKind::Generated =>
             {
                 (
                     &source.source_uri,
@@ -93,9 +94,9 @@ fn map_declaration_range(
     super::mapping::map_virtual_result_lsp_range_to_source(
         source,
         result,
-        &vize_canon::LspRange {
-            start: vize_canon::LspPosition { line, character },
-            end: vize_canon::LspPosition {
+        &vize_typechecker::LspRange {
+            start: vize_typechecker::LspPosition { line, character },
+            end: vize_typechecker::LspPosition {
                 line: range.end.line,
                 character: range.end.character,
             },

@@ -18,7 +18,7 @@ function workspaceVersion(): string {
       encoding: "utf8",
     }),
   ) as { packages: Array<{ name: string; version: string }> };
-  return metadata.packages.find((pkg) => pkg.name === "vize_atelier_jsx")?.version ?? "";
+  return metadata.packages.find((pkg) => pkg.name === "vize_compiler_jsx")?.version ?? "";
 }
 
 test("publish_crates can target the JSX and Patina handoff set", () => {
@@ -26,7 +26,7 @@ test("publish_crates can target the JSX and Patina handoff set", () => {
   const binDir = path.join(tempDir, "bin");
   const cargoLogPath = path.join(tempDir, "cargo.log");
   const curlLogPath = path.join(tempDir, "curl.log");
-  const selectedCrates = ["vize_atelier_jsx", "vize_patina"];
+  const selectedCrates = ["vize_compiler_jsx", "vize_linter"];
   const version = workspaceVersion();
   assert.ok(version);
   const manifestSnapshots = new Map(
@@ -61,49 +61,49 @@ test("publish_crates can target the JSX and Patina handoff set", () => {
     };
     const selectedPublish = runReleaseCommand(
       "publish_crates",
-      ["--crate", "vize_atelier_jsx", "--crate", "vize_patina"],
+      ["--crate", "vize_compiler_jsx", "--crate", "vize_linter"],
       { cwd: repoRoot, env },
     );
     assert.equal(selectedPublish.status, 0, selectedPublish.stderr);
     assert.match(
       selectedPublish.stdout,
-      /Selected crate publish plan: vize_atelier_jsx, vize_patina/,
+      /Selected crate publish plan: vize_compiler_jsx, vize_linter/,
     );
     assert.deepEqual(fs.readFileSync(cargoLogPath, "utf8").trim().split("\n"), [
-      "publish --allow-dirty --no-verify -p vize_atelier_jsx",
-      `info --registry crates-io vize_atelier_jsx@${version}`,
-      "publish --allow-dirty --no-verify -p vize_patina",
-      `info --registry crates-io vize_patina@${version}`,
+      "publish --allow-dirty --no-verify -p vize_compiler_jsx",
+      `info --registry crates-io vize_compiler_jsx@${version}`,
+      "publish --allow-dirty --no-verify -p vize_linter",
+      `info --registry crates-io vize_linter@${version}`,
     ]);
 
     fs.writeFileSync(cargoLogPath, "");
     fs.writeFileSync(curlLogPath, "");
     const selectedDryRun = runReleaseCommand(
       "publish_crates",
-      ["--dry-run", "--crate", "vize_atelier_jsx", "--crate", "vize_patina"],
+      ["--dry-run", "--crate", "vize_compiler_jsx", "--crate", "vize_linter"],
       {
         cwd: repoRoot,
         env: {
           ...env,
           CURL_LOG: curlLogPath,
-          TEST_PUBLISHED_CRATES: "vize_atelier_jsx",
+          TEST_PUBLISHED_CRATES: "vize_compiler_jsx",
         },
       },
     );
     assert.equal(selectedDryRun.status, 0, selectedDryRun.stderr);
     assert.deepEqual(fs.readFileSync(cargoLogPath, "utf8").trim().split("\n"), [
-      `info --registry crates-io vize_atelier_jsx@${version}`,
-      "publish --dry-run --allow-dirty --no-verify -p vize_patina",
+      `info --registry crates-io vize_compiler_jsx@${version}`,
+      "publish --dry-run --allow-dirty --no-verify -p vize_linter",
     ]);
     for (const [manifestPath, original] of manifestSnapshots) {
       assert.equal(fs.readFileSync(manifestPath, "utf8"), original);
     }
-    assert.match(selectedDryRun.stdout, /registry-resolvable frontier vize_patina/i);
+    assert.match(selectedDryRun.stdout, /registry-resolvable frontier vize_linter/i);
 
     for (const invalidArgs of [
       ["--crate"],
       ["--crate", "unknown_crate"],
-      ["--crate", "vize_patina", "--crate", "vize_patina"],
+      ["--crate", "vize_linter", "--crate", "vize_linter"],
     ]) {
       fs.writeFileSync(cargoLogPath, "");
       const invalid = runReleaseCommand("publish_crates", invalidArgs, {

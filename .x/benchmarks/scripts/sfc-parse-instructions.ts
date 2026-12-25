@@ -7,7 +7,7 @@ import { verifyRepositoryInstructionSource } from "./instruction-methodology-tra
 const root = process.cwd();
 const file = process.argv[2];
 assert.ok(file, "pass the SFC instruction measurement.json");
-const registry = loadRegistry(path.join(root, "docs/davinci/plan/sfc-instruction-registry.toml"));
+const registry = loadRegistry(path.join(root, "docs/next/plan/sfc-instruction-registry.toml"));
 const report = validateMeasurement(JSON.parse(fs.readFileSync(file, "utf8")), registry);
 verifyRepositoryInstructionSource(report, root);
 for (const run of report.runs) {

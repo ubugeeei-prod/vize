@@ -14,11 +14,11 @@
 
 use criterion::{Criterion, criterion_group};
 use davinci_harness::stage::bench_stage_with_metrics;
-use vize_l0::pass::NoObserver;
-use vize_l0::{Allocator, cstr};
-use vize_l1::markup::parse;
-use vize_l1_to_l2::lower;
-use vize_l4::targets::dom::artifact::emit_dom;
+use vize_compiler_emitter::targets::dom::artifact::emit_dom;
+use vize_ir_l1::markup::parse;
+use vize_ir_l1_to_l2::lower;
+use vize_shared_lib::pass::NoObserver;
+use vize_shared_lib::{Allocator, cstr};
 
 const VFOR_THREE_ALIASES: &str = r#"<li v-for="(item, key, index) in items">{{ item }}</li>"#;
 // v-on-storage-synthetic:start
@@ -77,7 +77,7 @@ fn davinci_storage(criterion: &mut Criterion) {
             let allocator = Allocator::new();
             let (tree, errors) = parse(&allocator, VON_TWO_PER_BUCKET);
             let mut lowered = lower(&allocator, &tree, &errors);
-            let facts = vize_l1_to_l2::pass::run_transform(&mut lowered, &mut NoObserver);
+            let facts = vize_ir_l1_to_l2::pass::run_transform(&mut lowered, &mut NoObserver);
             window.measure(|| {
                 let emitted = emit_dom(&lowered, &facts).expect("fixture must emit");
                 (emitted.preamble.len(), emitted.code.len())
@@ -94,7 +94,7 @@ fn davinci_storage(criterion: &mut Criterion) {
             let allocator = Allocator::new();
             let (tree, errors) = parse(&allocator, P2_11_DOM_SURFACE);
             let mut lowered = lower(&allocator, &tree, &errors);
-            let facts = vize_l1_to_l2::pass::run_transform(&mut lowered, &mut NoObserver);
+            let facts = vize_ir_l1_to_l2::pass::run_transform(&mut lowered, &mut NoObserver);
             window.measure(|| {
                 let emitted = emit_dom(&lowered, &facts).expect("fixture must emit");
                 (emitted.preamble.len(), emitted.code.len())
@@ -110,7 +110,7 @@ fn davinci_storage(criterion: &mut Criterion) {
         &helper_rich_errors,
     );
     let helper_rich_facts =
-        vize_l1_to_l2::pass::run_transform(&mut helper_rich_lowered, &mut NoObserver);
+        vize_ir_l1_to_l2::pass::run_transform(&mut helper_rich_lowered, &mut NoObserver);
     let helper_rich_probe =
         emit_dom(&helper_rich_lowered, &helper_rich_facts).expect("fixture must emit");
     assert!(
@@ -125,7 +125,7 @@ fn davinci_storage(criterion: &mut Criterion) {
     bench_stage_with_metrics(
         criterion,
         &helper_rich_id,
-        "fixture:davinci/vize_l1_to_l2/benches/fixtures/helper-rich-large.vue",
+        "fixture:next/l1_to_l2/benches/fixtures/helper-rich-large.vue",
         |window| {
             window.measure(|| {
                 let emitted =
@@ -147,7 +147,7 @@ fn davinci_complexity(criterion: &mut Criterion) {
             let (tree, errors) = parse(&allocator, COMPLEXITY_DASHBOARD);
             let lowered = lower(&allocator, &tree, &errors);
             window.measure(|| {
-                let facts = vize_l1_to_l2::pass::cfg::run(&lowered);
+                let facts = vize_ir_l1_to_l2::pass::cfg::run(&lowered);
                 (facts.cyclomatic, facts.contributions.len())
             })
         },

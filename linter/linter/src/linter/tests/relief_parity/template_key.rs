@@ -6,9 +6,9 @@ use crate::markup::MarkupRule;
 use crate::rule::{Rule, RuleHooks, RuleMeta};
 use crate::rules::vue::{NoTemplateKey, ValidVIf};
 use crate::{HelpLevel, Linter, Locale, Severity};
-use vize_atelier_jsx::JsxLang;
-use vize_l0::config::VueVersion;
-use vize_relief::{ElementNode, ExpressionNode, PropNode};
+use vize_ast::{ElementNode, ExpressionNode, PropNode};
+use vize_compiler_jsx::JsxLang;
+use vize_shared_lib::config::VueVersion;
 
 const NAME: &str = "vue/no-template-key";
 

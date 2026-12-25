@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/checks/rust-pr-target-seed.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/workflows/checks/rust-pr-target-seed.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Seed PR Rust target
 # Trusted writer of the sticky disks that PR and merge-queue Rust jobs mount
 # read-only. `nextest-ci` repeats a workspace-scope PR's and the queue
@@ -14,10 +14,23 @@ on:
       - "Cargo.lock"
       - "rust-toolchain.toml"
       - ".cargo/**"
-      - "crates/**"
-      - "davinci/**"
-      - "upstream/forks/**"
-      - "tools/benchmarks/crates/**"
+      - shared/carton/**
+      - shared/incremental/**
+      - shared/shared_lib/**
+      - shared/shared_lib_derive/**
+      - compiler/**
+      - typechecker/typechecker/**
+      - linter/linter/**
+      - formatter/formatter/**
+      - language_tools/server/**
+      - gallery/gallery/**
+      - tui/tui/**
+      - inspector/inspector/**
+      - inspector/doctor/**
+      - ffi/ffi/**
+      - cli/vize/**
+      - ".x/upstream/forks/**"
+      - ".x/benchmarks/crates/**"
       - "tests/davinci_test_support/**"
       - "tests/vize_test_runner/**"
       - ".github/actions/setup-rust-sticky-cache/**"
@@ -63,11 +76,11 @@ jobs:
           key: nextest-ci
           cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
       - name: Plan every PR Rust crate
-        run: node tools/support/compat/github/plan-affected-rust.ts "$GITHUB_SHA" "$GITHUB_SHA" merge_group "$RUNNER_TEMP/rust-plan.json"
+        run: node .x/support/compat/github/plan-affected-rust.ts "$GITHUB_SHA" "$GITHUB_SHA" merge_group "$RUNNER_TEMP/rust-plan.json"
       - name: Clippy every PR Rust crate
-        run: node tools/support/compat/github/run-affected-rust.ts "$RUNNER_TEMP/rust-plan.json" cargo clippy @packages@ --profile ci -- -D warnings -D clippy::wildcard_imports
+        run: node .x/support/compat/github/run-affected-rust.ts "$RUNNER_TEMP/rust-plan.json" cargo clippy @packages@ --profile ci -- -D warnings -D clippy::wildcard_imports
       - name: Build every PR Rust test binary
-        run: node tools/support/compat/github/run-affected-rust.ts "$RUNNER_TEMP/rust-plan.json" cargo test @packages@ --profile ci --no-run
+        run: node .x/support/compat/github/run-affected-rust.ts "$RUNNER_TEMP/rust-plan.json" cargo test @packages@ --profile ci --no-run
       - name: Build the merge-queue workspace producer
         # The queue runs these two builds over the whole workspace.
         run: . "${{ env.VIZE_CI_FILES }}/build-the-merge-queue-workspace-producer.sh"
@@ -167,13 +180,13 @@ jobs:
         run: . "${{ env.VIZE_CI_FILES }}/build-the-source-cli-and-sfc-oracle-like-the-producer.sh"
       - name: Install native package dependencies
         if: ${{ matrix.lane != 'source-cli' }}
-        run: vp install --frozen-lockfile --prefer-offline --filter './npm/native...'
+        run: vp install --frozen-lockfile --prefer-offline --filter './ffi/node...'
       - name: Build the debug addon like package tests and tooling workers
         if: ${{ matrix.lane != 'source-cli' }}
         run: vp run --workspace-root build:native:test
       - name: Build the CI addon like UI conformance
         if: ${{ matrix.lane == 'js-packages' }}
-        run: vp run --filter './npm/native' build:ci
+        run: vp run --filter './ffi/node' build:ci
 
   # Writes the Node.js LTS and pinned pnpm that setup-vp would otherwise
   # download on every fresh runner. Pull requests only restore this entry.

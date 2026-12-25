@@ -13,11 +13,11 @@ use std::{
     process::{Command, Stdio},
 };
 use vize_atelier_core::CodegenOptions;
-use vize_atelier_sfc::{
+use vize_carton::String;
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcParseOptions, SfcScriptOutputMode, TemplateCompileOptions,
     compile_sfc_for_adapter, parse_sfc,
 };
-use vize_carton::String;
 
 const REPORTED: &str = include_str!(
     "../../../tests/_fixtures/differential/compiler/vapor-trailing-line-comments/Reported.vue.txt"

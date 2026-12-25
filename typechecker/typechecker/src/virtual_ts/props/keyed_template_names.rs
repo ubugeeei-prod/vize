@@ -1,9 +1,9 @@
 use super::super::helpers::is_reserved_identifier;
 use super::template_bindings::should_skip_template_prop_binding;
 use vize_carton::{FxHashSet, String};
-use vize_croquis::builtins::{is_event_local, is_js_global, is_render_local, is_vue_builtin};
-use vize_croquis::drawer::{extract_identifiers_oxc, is_keyword};
-use vize_croquis::{Croquis, ScopeData};
+use vize_semantic::builtins::{is_event_local, is_js_global, is_render_local, is_vue_builtin};
+use vize_semantic::drawer::{extract_identifiers_oxc, is_keyword};
+use vize_semantic::{Croquis, ScopeData};
 
 fn can_emit_keyed_template_prop_binding(prop_name: &str) -> bool {
     let mut chars = prop_name.chars();

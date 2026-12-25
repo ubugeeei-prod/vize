@@ -3,7 +3,7 @@
   "id": "lsp/regression/unparsed-script-syntax-only",
   "provenance": {
     "fixCommit": "ba30ecf77f71e7e3fe6afbf4019d704eff914bb9",
-    "witnessPath": "crates/vize_maestro/src/ide/diagnostics/editor_unparsed_script_tests.rs",
+    "witnessPath": "language_tools/server/src/ide/diagnostics/editor_unparsed_script_tests.rs",
     "witnessTest": "an_unfinished_statement_reports_its_syntax_error_alone",
     "inputOrigin": "minimal TypeScript SFC whose setup script holds a statement being typed (`cou step;`), beside a computed ref and an imported component the template reads",
     "contractOrigin": "authored folding ranges of the pinned SFC"

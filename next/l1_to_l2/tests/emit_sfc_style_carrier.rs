@@ -14,11 +14,11 @@
 use crate::support;
 
 use support::{with_lowered, with_transformed};
-use vize_l0::pass::BudgetObserver;
-use vize_l0::{Allocator, SourceRoot};
-use vize_l1::markup::parse;
-use vize_l1_to_l2::lower_source_block;
-use vize_l4::targets::dom::artifact::{emit_dom, emit_dom_source};
+use vize_compiler_emitter::targets::dom::artifact::{emit_dom, emit_dom_source};
+use vize_ir_l1::markup::parse;
+use vize_ir_l1_to_l2::lower_source_block;
+use vize_shared_lib::pass::BudgetObserver;
+use vize_shared_lib::{Allocator, SourceRoot};
 
 fn block_between<'a>(source: &'a str, open: &str, close: &str) -> (&'a str, u32) {
     let tag = source.find(open).expect("opening tag");
@@ -42,7 +42,7 @@ fn style_carrier_emit(source: &str) -> String {
     let mut lowered = lower_source_block(&allocator, &tree, &errors, template_block);
     lowered.push_style_block_in(&allocator, css_block);
     let mut budget = BudgetObserver::new();
-    let facts = vize_l1_to_l2::pass::run_transform(&mut lowered, &mut budget);
+    let facts = vize_ir_l1_to_l2::pass::run_transform(&mut lowered, &mut budget);
     emit_dom(&lowered, &facts)
         .expect("style carrier is skipped by DOM emit")
         .assembled()

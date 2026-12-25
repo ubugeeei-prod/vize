@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/maintenance/language-project-fixtures.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/workflows/maintenance/language-project-fixtures.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Language project fixture laws
 on:
   pull_request:
@@ -9,17 +9,17 @@ on:
       - .github/scripts/workflows/typescript-plugin/**
       - .github/workflows/typescript-provider-vsix.yml
       - .github/scripts/workflows/typescript-provider-vsix/**
-      - crates/vize_vitrine/src/napi/language_code.rs
-      - npm/typescript-plugin/**
-      - npm/native/language-projection.js
-      - editors/vscode/test/run-typescript-provider-host.mjs
-      - editors/vscode/test/suite/typescript-provider-host.cjs
+      - ffi/ffi/src/napi/language_code.rs
+      - typechecker/adapters/typescript-plugin/**
+      - ffi/node/language-projection.js
+      - language_tools/editors/vscode/test/run-typescript-provider-host.mjs
+      - language_tools/editors/vscode/test/suite/typescript-provider-host.cjs
       - tests/typescript-plugin/**
-      - tools/support/compat/github/**
+      - .x/support/compat/github/**
       - tests/tooling/language-project-*.test.ts
       - tests/_fixtures/tooling/language-project-source-pairs-10740.json
       - tests/_fixtures/tooling/typescript-classification-*/**
-      - editors/vscode/test/suite/classification-provider.cjs
+      - language_tools/editors/vscode/test/suite/classification-provider.cjs
       - tests/_fixtures/differential/typechecker/**
   # Not a required check, so a queue run gated nothing while it competed with
   # every queue entry for runners. Each main commit is still validated in full;

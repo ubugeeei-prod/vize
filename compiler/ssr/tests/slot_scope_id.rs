@@ -1,13 +1,13 @@
 //! Every native element in an SSR slot must interpolate the renderer's
 //! `_scopeId`, otherwise the child's :slotted selectors cannot match it.
 
-use vize_atelier_ssr::{SsrCompilerOptions, compile_ssr_with_options};
-use vize_l0::{Allocator, String};
+use vize_compiler_ssr::{SsrCompilerOptions, compile_ssr_with_options};
+use vize_shared_lib::{Allocator, String};
 
 fn pushes(source: &str, options: SsrCompilerOptions) -> Vec<String> {
     #[cfg(feature = "legacy-differential")]
     {
-        let pair = vize_atelier_ssr::differential::compare_ssr_lanes(
+        let pair = vize_compiler_ssr::differential::compare_ssr_lanes(
             source,
             &options,
             &Default::default(),
@@ -39,7 +39,7 @@ fn slot_scope_reaches_static_dynamic_nested_and_void_elements() {
     let source = include_str!(
         "../../../tests/_fixtures/differential/compiler/ssr-slot-native-scope/Layout.vue.txt"
     );
-    let descriptor = vize_atelier_sfc::parse_sfc(source, Default::default())
+    let descriptor = vize_compiler_sfc::parse_sfc(source, Default::default())
         .expect("parse original slotted-element SFC");
     let template = descriptor.template.expect("authored template");
     assert_eq!(
@@ -98,7 +98,7 @@ fn leaving_a_slot_function_restores_ordinary_element_output() {
 
 #[test]
 fn the_original_sfc_matches_the_reviewed_complete_ssr_module() {
-    use vize_atelier_sfc::{
+    use vize_compiler_sfc::{
         SfcCompileOptions, SfcParseOptions, TemplateCompileOptions, compile_sfc, parse_sfc,
     };
     let source = include_str!(

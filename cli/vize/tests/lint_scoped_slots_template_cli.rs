@@ -6,10 +6,10 @@ use std::{fs, path::Path, process::Command};
 
 const RULE: &str = "script/no-deprecated-dollar-scopedslots-api";
 
-fn sha256(bytes: &[u8]) -> vize_l0::String {
-    let mut output = vize_l0::String::default();
+fn sha256(bytes: &[u8]) -> vize_shared_lib::String {
+    let mut output = vize_shared_lib::String::default();
     for byte in Sha256::digest(bytes) {
-        vize_l0::append!(output, "{byte:02x}");
+        vize_shared_lib::append!(output, "{byte:02x}");
     }
     output
 }
@@ -44,7 +44,7 @@ fn scoped_slots_template_cli_preserves_whole_packets_and_the_original_n8n_projec
         let source = case["source"].as_str().unwrap();
         fs::write(directory.path().join(filename), source).unwrap();
         let config_bytes = serde_json::to_vec(&config).unwrap();
-        let carrier = vize_l0::cstr!(
+        let carrier = vize_shared_lib::cstr!(
             "export default {{ vue: {} }};\n",
             std::str::from_utf8(&config_bytes).unwrap()
         );

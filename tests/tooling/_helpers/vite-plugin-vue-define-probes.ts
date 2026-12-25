@@ -14,7 +14,7 @@ import assert from "node:assert/strict";
 import type { Plugin } from "vite";
 
 import { createUpstreamPlugin } from "./vite-plugin-vue-parity.ts";
-import { vize } from "../../../npm/builder/vite/src/plugin/index.ts";
+import { vize } from "../../../builders/vite/src/plugin/index.ts";
 
 type AnyHook = (...args: never[]) => unknown;
 

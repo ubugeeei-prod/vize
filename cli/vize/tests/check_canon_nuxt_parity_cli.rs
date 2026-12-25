@@ -15,7 +15,7 @@ use std::{
     process::Command,
 };
 
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 const UNION_HOST_FIXTURE: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),

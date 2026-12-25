@@ -5,10 +5,10 @@ use std::{
     env, fs,
     path::{Path, PathBuf},
 };
-use vize_atelier_sfc::{CssCompileOptions, compile_css, parse_css_ast, print_css_ast};
-use vize_glyph::{FormatError, FormatOptions, format_sfc, format_style};
-use vize_l0::{String, cstr};
-use vize_patina::{HelpLevel, LintPreset, LintResult, Linter, Locale};
+use vize_compiler_sfc::{CssCompileOptions, compile_css, parse_css_ast, print_css_ast};
+use vize_formatter::{FormatError, FormatOptions, format_sfc, format_style};
+use vize_linter::{HelpLevel, LintPreset, LintResult, Linter, Locale};
+use vize_shared_lib::{String, cstr};
 
 const CORPUS: &str =
     include_str!("../../../tests/_fixtures/differential/css-engine-boundary-3295/cases.json");
@@ -60,7 +60,7 @@ fn main() {
     );
     assert_eq!(
         digest(ATELIER_INPUTS),
-        "27a7d73a093c02ec80e81cfc1c8d8918e1bacbe4b2b2350e8c641352bff61786"
+        "dda2580b95221a8ac03da5d2f6cc5f43f96ec8a60f863cc4a96aae9add248e30"
     );
     let corpus: Value = serde_json::from_str(CORPUS).unwrap();
     let atelier: Value = serde_json::from_str(ATELIER_INPUTS).unwrap();

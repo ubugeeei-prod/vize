@@ -2,13 +2,13 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 
-import { instanceInputKeysHelperEdit } from "../../../tools/support/compat/content-mapper/instance-input-keys-transition.ts";
-import { unownedOwnedKeysHelperEdit } from "../../../tools/support/compat/content-mapper/unowned-owned-keys-transition.ts";
-import { beforePropValueOr } from "../../../tools/support/compat/content-mapper/prop-value-or-transition.ts";
-import { beforeListenerContract } from "../../../tools/support/compat/content-mapper/listener-contract-transition.ts";
-import { beforeSharedTemplateRefUnwrapSource } from "../../../tools/support/compat/content-mapper/shared-template-ref-unwrap-transition.ts";
-import { beforeSharedUsageHelpersSource } from "../../../tools/support/compat/content-mapper/shared-usage-helpers-transition.ts";
-import { recordedSource } from "../../../tools/support/compat/content-mapper/reviewed-source.ts";
+import { instanceInputKeysHelperEdit } from "../../../.x/support/compat/content-mapper/instance-input-keys-transition.ts";
+import { unownedOwnedKeysHelperEdit } from "../../../.x/support/compat/content-mapper/unowned-owned-keys-transition.ts";
+import { beforePropValueOr } from "../../../.x/support/compat/content-mapper/prop-value-or-transition.ts";
+import { beforeListenerContract } from "../../../.x/support/compat/content-mapper/listener-contract-transition.ts";
+import { beforeSharedTemplateRefUnwrapSource } from "../../../.x/support/compat/content-mapper/shared-template-ref-unwrap-transition.ts";
+import { beforeSharedUsageHelpersSource } from "../../../.x/support/compat/content-mapper/shared-usage-helpers-transition.ts";
+import { recordedSource } from "../../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 type CanonLeftoversReceipt = {
   compiledPreamble: { edits: Array<{ before: string; after: string }> };

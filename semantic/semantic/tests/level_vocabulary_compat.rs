@@ -4,13 +4,13 @@
     deprecated,
     reason = "the supported old names remain usable for one minor release"
 )]
-use vize_croquis::facts::FactError::NotComputed;
-use vize_croquis::facts::{
+use vize_semantic::facts::FactError::NotComputed;
+use vize_semantic::facts::{
     Demand, FactConsumer, FactError, FactGroup, FactManager, FactRegistry, FactTable, FactView,
     ProducerEntry,
 };
-use vize_l0::analysis::AnalysisProducer;
-use vize_l0::pass::AnalysisId;
+use vize_shared_lib::analysis::AnalysisProducer;
+use vize_shared_lib::pass::AnalysisId;
 
 struct Values;
 impl FactGroup for Values {

@@ -59,18 +59,21 @@ fn every_selected_nuxt_import_manifest_owns_the_vue_template_ref() {
     for manifest in [".nuxt/imports.d.ts", ".nuxt/types/imports.d.ts"] {
         let reference = manifest.strip_prefix(".nuxt/").unwrap();
         for (form, tsconfig) in [
-            ("files", vize_l0::cstr!(r#"{{"files":["{manifest}"]}}"#)),
+            (
+                "files",
+                vize_shared_lib::cstr!(r#"{{"files":["{manifest}"]}}"#),
+            ),
             (
                 "literal include",
-                vize_l0::cstr!(r#"{{"include":["src/**/*.vue","{manifest}"]}}"#),
+                vize_shared_lib::cstr!(r#"{{"include":["src/**/*.vue","{manifest}"]}}"#),
             ),
             (
                 "wildcard include",
-                vize_l0::cstr!(r#"{{"include":["src/**/*.vue",".nuxt/**/*.d.ts"]}}"#),
+                vize_shared_lib::cstr!(r#"{{"include":["src/**/*.vue",".nuxt/**/*.d.ts"]}}"#),
             ),
             (
                 "nuxt.d.ts reference",
-                vize_l0::cstr!(r#"{{"include":["src/**/*.vue",".nuxt/nuxt.d.ts"]}}"#),
+                vize_shared_lib::cstr!(r#"{{"include":["src/**/*.vue",".nuxt/nuxt.d.ts"]}}"#),
             ),
         ] {
             let directory = tempfile::tempdir().unwrap();
@@ -79,7 +82,7 @@ fn every_selected_nuxt_import_manifest_owns_the_vue_template_ref() {
             write(
                 &root,
                 ".nuxt/nuxt.d.ts",
-                &vize_l0::cstr!("/// <reference path=\"{reference}\" />\nexport {{}}\n"),
+                &vize_shared_lib::cstr!("/// <reference path=\"{reference}\" />\nexport {{}}\n"),
             );
             write(&root, "src/form.vue", "<template><form /></template>\n");
 

@@ -8,10 +8,12 @@ use super::{SnapshotRefusal, SourceSnapshot};
 use crate::server::ServerState;
 use oxc_span::SourceType;
 use tower_lsp::lsp_types::DocumentSymbol;
-use vize_atelier_sfc::{SfcDescriptor, SfcScriptBlock};
+use vize_compiler_sfc::{SfcDescriptor, SfcScriptBlock};
 use vize_incremental::SharedDescriptor;
-use vize_l0::{Allocator, SourceBlock, SourceFrameError, SourceRoot, Span, line_index::LineIndex};
-use vize_l1::embed::authored_program::AuthoredProgram;
+use vize_ir_l1::embed::authored_program::AuthoredProgram;
+use vize_shared_lib::{
+    Allocator, SourceBlock, SourceFrameError, SourceRoot, Span, line_index::LineIndex,
+};
 
 /// A literal module specifier selected by the editor's file-rename reader.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -34,9 +36,9 @@ pub enum ScriptQueryRefusal {
     Frame(SourceFrameError),
     DescriptorSourceMismatch,
     #[cfg(feature = "experimental-checker-script-queries")]
-    Checker(vize_canon::ScriptDiagnosticRefusal),
+    Checker(vize_typechecker::ScriptDiagnosticRefusal),
     #[cfg(feature = "experimental-script-tools")]
-    Linter(vize_patina::rules::script::ScriptLintRefusal),
+    Linter(vize_linter::rules::script::ScriptLintRefusal),
 }
 
 impl SourceSnapshot {

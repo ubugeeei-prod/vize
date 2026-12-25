@@ -1,7 +1,7 @@
 //! A Vue directive argument can be the original source of a JS identifier.
 use super::{ConstructionFactory, Context, Directive, NativeHoleKind};
-use vize_l0::Span;
-use vize_l1::embed::EmbedSource;
+use vize_ir_l1::embed::EmbedSource;
+use vize_shared_lib::Span;
 
 pub(super) fn bind<'a, R: ConstructionFactory<'a>>(
     cx: &mut Context<'_, 'a>,

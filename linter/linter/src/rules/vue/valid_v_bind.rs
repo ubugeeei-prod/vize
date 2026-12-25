@@ -25,7 +25,7 @@
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::{DirectiveNode, ElementNode, ExpressionNode};
+use vize_ast::{DirectiveNode, ElementNode, ExpressionNode};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/valid-v-bind",
@@ -194,9 +194,9 @@ mod tests {
 
     #[test]
     fn parser_distinguishes_same_name_shorthand_from_authored_empty_values() {
-        use vize_armature::Parser;
-        use vize_l0::Allocator;
-        use vize_relief::{ExpressionNode, PropNode, TemplateChildNode, errors::ErrorCode};
+        use vize_ast::{ExpressionNode, PropNode, TemplateChildNode, errors::ErrorCode};
+        use vize_parser::Parser;
+        use vize_shared_lib::Allocator;
 
         for (source, expression, shorthand, missing_value) in [
             (r#"<div :label></div>"#, "label", true, false),
@@ -255,7 +255,7 @@ mod tests {
             r#":[name]="""#,
             r#"v-bind="""#,
         ] {
-            let source = vize_l0::cstr!("<div {attribute}></div>");
+            let source = vize_shared_lib::cstr!("<div {attribute}></div>");
             let result = linter.lint_template(&source, "test.vue");
             assert_eq!(result.error_count, 1, "{source}");
             assert_eq!(result.warning_count, 0, "{source}");

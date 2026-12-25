@@ -1,7 +1,7 @@
 //! P2-16 differential witnesses for JSX VDOM L2 migration.
 
 use vize_atelier_core::lane::ScriptTables;
-use vize_l0::{Allocator, String};
+use vize_shared_lib::{Allocator, String};
 
 use crate::l2::L2Refusal;
 use crate::{JsxLang, lower_source};

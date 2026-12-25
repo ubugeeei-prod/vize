@@ -5,19 +5,19 @@ use std::{hint::black_box, io};
 
 use criterion::{Criterion, Throughput, criterion_group, criterion_main};
 
-use vize_fresco::component::{
+use vize_tui::component::{
     BoxNode, DiagnosticPresentation, DiagnosticPresentationKind, DiagnosticPresentationProfile,
     DiagnosticTone, DiagnosticWorkspaceKeymap, DiagnosticWorkspaceState, TextNode,
     VirtualListNavigation, VirtualListState,
 };
-use vize_fresco::headless::{
+use vize_tui::headless::{
     HeadlessPresentation, HeadlessRenderer, HeadlessSemanticNode, SemanticRole,
 };
-use vize_fresco::input::{Key, KeyEvent};
-use vize_fresco::layout::{Dimension, FlexStyle, LayoutEngine};
-use vize_fresco::render::{FrameCoalescer, FrameRenderer, RenderTree};
-use vize_fresco::terminal::{Backend, Buffer, Style};
-use vize_fresco::text::{TextWidth, TextWrap, WrapMode};
+use vize_tui::input::{Key, KeyEvent};
+use vize_tui::layout::{Dimension, FlexStyle, LayoutEngine};
+use vize_tui::render::{FrameCoalescer, FrameRenderer, RenderTree};
+use vize_tui::terminal::{Backend, Buffer, Style};
+use vize_tui::text::{TextWidth, TextWrap, WrapMode};
 
 fn benchmark_buffer_set_string(c: &mut Criterion) {
     let mut buffer = Buffer::new(80, 24);

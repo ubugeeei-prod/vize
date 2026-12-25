@@ -13,7 +13,7 @@ const declarations = ["component-checks.d.ts.txt", "shared-listener-args.d.ts.tx
   .map((file) =>
     fs.readFileSync(
       new URL(
-        `../../crates/vize_canon/src/virtual_ts/helpers/declarations/${file}`,
+        `../../typechecker/typechecker/src/virtual_ts/helpers/declarations/${file}`,
         import.meta.url,
       ),
       "utf8",
@@ -21,7 +21,10 @@ const declarations = ["component-checks.d.ts.txt", "shared-listener-args.d.ts.tx
   )
   .join("\n");
 const propHelpers = fs.readFileSync(
-  new URL("../../crates/vize_canon/src/virtual_ts/component_prop_helpers.txt", import.meta.url),
+  new URL(
+    "../../typechecker/typechecker/src/virtual_ts/component_prop_helpers.txt",
+    import.meta.url,
+  ),
   "utf8",
 );
 const line = (source: string, name: string): string => {

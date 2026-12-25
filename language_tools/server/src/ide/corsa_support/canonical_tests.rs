@@ -1,6 +1,6 @@
 #![expect(clippy::string_slice, reason = "tests assert by panicking")]
 use tower_lsp::lsp_types::Url;
-use vize_canon::{LspLocation, LspPosition, LspRange};
+use vize_typechecker::{LspLocation, LspPosition, LspRange};
 
 use super::canonical::{
     CanonicalMaterializedSource, CanonicalVirtualDocument, canonical_request_path,
@@ -263,9 +263,9 @@ fn canonical_location_maps_exact_package_shadow_and_rejects_synthetic_coordinate
             semantic_links: Vec::new(),
             prop_default_key_links: Vec::new(),
             diagnostic_mappings: Vec::new(),
-            import_source_map: vize_canon::ImportSourceMap::empty(),
+            import_source_map: vize_typechecker::ImportSourceMap::empty(),
         },
-        mapping_kind: vize_canon::CorsaMaterializedMappingKind::AuthoredIdentity,
+        mapping_kind: vize_typechecker::CorsaMaterializedMappingKind::AuthoredIdentity,
     });
     let location = LspLocation {
         uri: shadow_uri.to_string(),
@@ -286,7 +286,8 @@ fn canonical_location_maps_exact_package_shadow_and_rejects_synthetic_coordinate
     assert_eq!(mapped.range.end.character, 18);
     assert!(!mapped.uri.path().contains(".vize"));
 
-    doc.materialized_sources[0].mapping_kind = vize_canon::CorsaMaterializedMappingKind::Synthetic;
+    doc.materialized_sources[0].mapping_kind =
+        vize_typechecker::CorsaMaterializedMappingKind::Synthetic;
     assert!(
         map_canonical_corsa_location(&ctx, &doc, &location).is_none(),
         "synthetic forwarder coordinates must fail closed, not leak a Canon URI"

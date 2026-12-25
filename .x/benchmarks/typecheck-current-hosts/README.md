@@ -2,12 +2,12 @@
 
 The tool-comparison workflow installs this exact npm lock for the native checker × Vue mapper matrix:
 
-| Role                                     | Package                                                        |
-| ---------------------------------------- | -------------------------------------------------------------- |
-| Go checker (`tsc` launcher; tsgo engine) | `typescript@7.1.1-rc`                                          |
-| Rust checker                             | `tsrs@7.1.0-rc.1`                                              |
-| Official Vue mapper                      | `@vue/content-mapper@4.0.0-alpha.8`                            |
-| Vize mapper                              | Source-built `npm/cli` and native addon at the recorded commit |
+| Role                                     | Package                                                             |
+| ---------------------------------------- | ------------------------------------------------------------------- |
+| Go checker (`tsc` launcher; tsgo engine) | `typescript@7.1.1-rc`                                               |
+| Rust checker                             | `tsrs@7.1.0-rc.1`                                                   |
+| Official Vue mapper                      | `@vue/content-mapper@4.0.0-alpha.8`                                 |
+| Vize mapper                              | Source-built `cli/npm/vize` and native addon at the recorded commit |
 
 Versions were resolved from the npm registry on 2026-12-06. `--legacy-peer-deps` permits the explicitly pinned TypeScript RC: npm's prerelease range handling rejects the Vue mapper's `>=7.1.0-beta` peer range for this newer RC. The benchmark still requires every installed lane to detect the planted script and template errors before timing it.
 

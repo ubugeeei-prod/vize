@@ -4,7 +4,7 @@
 use std::borrow::Cow;
 
 use corsa::api::NodeHandle;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 mod properties;
 #[cfg(test)]

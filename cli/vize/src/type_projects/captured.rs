@@ -4,11 +4,11 @@ use super::host_path::plain_windows_path_buf;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, LazyLock, Mutex, OnceLock, Weak};
-use vize_atelier_sfc::script::SfcTypeProject;
-use vize_canon::{TsconfigOwnershipSnapshot, TsconfigSourceKind};
-use vize_l0::path::sort_dedup_paths;
-use vize_l0::typescript_ownership::DirectorySpellings;
-use vize_l0::{FxHashMap, String, cstr};
+use vize_compiler_sfc::script::SfcTypeProject;
+use vize_shared_lib::path::sort_dedup_paths;
+use vize_shared_lib::typescript_ownership::DirectorySpellings;
+use vize_shared_lib::{FxHashMap, String, cstr};
+use vize_typechecker::{TsconfigOwnershipSnapshot, TsconfigSourceKind};
 
 type ProjectCell = Arc<OnceLock<Result<Arc<SfcTypeProject>, String>>>;
 type CaptureCell = Arc<Mutex<Option<Arc<CapturedProject>>>>;

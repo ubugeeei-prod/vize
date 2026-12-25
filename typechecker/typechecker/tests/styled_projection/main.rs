@@ -7,16 +7,16 @@
     reason = "standalone checker fixtures assert complete oracle inputs and use owned UTF-8 controls"
 )]
 use std::{fs, path::Path};
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
-use vize_canon::{
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_typechecker::{
     ImportRewriter, batch::generate_vue_document_virtual_ts, virtual_ts::VirtualTsOptions,
 };
 
-use vize_l0::{Allocator, Span, line_index::utf16_len};
-use vize_l1_to_l2::native_file::{NativeSfcObservation, lower_sfc_native};
-use vize_l4::targets::ts::vue::{
+use vize_compiler_emitter::targets::ts::vue::{
     StyledVueInput, VueProjection, VueProjectionError, project_vue, project_vue_no_links,
 };
+use vize_ir_l1_to_l2::native_file::{NativeSfcObservation, lower_sfc_native};
+use vize_shared_lib::{Allocator, Span, line_index::utf16_len};
 
 mod checker;
 mod input;
@@ -101,7 +101,7 @@ fn compare(current: &VueProjection<'_, '_>, original: &VueProjection<'_, '_>, co
 // belongs to code. Complete its argument on a copy of the original prefix so
 // an unfinished call is observable without rewriting comments or earlier strings.
 fn first_original_binding(css: &str) -> Option<usize> {
-    use vize_croquis::sfc::__internal::v_bind_expression_ranges;
+    use vize_semantic::sfc::__internal::v_bind_expression_ranges;
     css.match_indices("v-bind").find_map(|(start, spelling)| {
         let end = start + spelling.len();
         let first = css
@@ -124,10 +124,10 @@ fn qualify(source: &str, path: &Path, counts: &mut Counts) {
     // Exercise the lexical boundary even on components the later IR cannot admit.
     if let Ok(descriptor) = parse_sfc(source, SfcParseOptions::default()) {
         for style in &descriptor.styles {
-            use vize_croquis::sfc::__internal::{
+            use vize_ir_l1::css::bind::{first_v_bind_start, v_bind_calls};
+            use vize_semantic::sfc::__internal::{
                 checked_v_bind_expression_ranges, v_bind_expression_ranges,
             };
-            use vize_l1::css::bind::{first_v_bind_start, v_bind_calls};
             let css = style.content.as_ref();
             let checked = checked_v_bind_expression_ranges(css);
             let complete = checked.is_some();

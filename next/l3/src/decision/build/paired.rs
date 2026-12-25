@@ -10,13 +10,13 @@ use crate::decision::{
     template::{TemplateDomAnalysis, build_template_dom_decisions},
 };
 use alloc::vec::Vec;
-use vize_l0::{Span, id::NodeId};
-use vize_l2::{
+use vize_ir_l2::{
     file::L2Ir,
     lang::js::{NativeTemplateIssue, NativeTemplateL2Ir, NativeTemplateView},
     op::Op,
     walk::{NodeEvent, NodeRef},
 };
+use vize_shared_lib::{Span, id::NodeId};
 
 /// Original SSR render facts and the selected File that owns their nodes and attributes.
 pub struct ServerRenderAnalysis<'owner, 'arena> {

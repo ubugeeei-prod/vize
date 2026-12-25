@@ -1,7 +1,7 @@
-use vize_l0::{Allocator, SourceRoot};
-use vize_l1::markup::htmlish::document::ParsedDocument;
-use vize_l2::dialect::petite::PetiteDocument;
-use vize_relief::{ExpressionNode, PropNode, TemplateChildNode};
+use vize_ast::{ExpressionNode, PropNode, TemplateChildNode};
+use vize_ir_l1::markup::htmlish::document::ParsedDocument;
+use vize_ir_l2::dialect::petite::PetiteDocument;
+use vize_shared_lib::{Allocator, SourceRoot};
 
 use super::{Drawer, collect_petite_semantic_reuse};
 use crate::drawer::{DrawerOptions, helpers::extract_v_scope_bindings};
@@ -16,7 +16,7 @@ fn petite_hints_are_native_owned_and_preserve_the_complete_croquis() {
         r#"<div v-scope="{ count: 0 }, state = { count: 1 }">{{ count }}</div>"#,
     ] {
         let allocator = Allocator::new();
-        let (root, errors) = vize_armature::parse(&allocator, source);
+        let (root, errors) = vize_parser::parse(&allocator, source);
         assert!(errors.is_empty(), "legacy fixture must parse: {errors:?}");
         let owner = ParsedDocument::lex_in(
             &allocator,
@@ -74,14 +74,14 @@ fn petite_hints_are_native_owned_and_preserve_the_complete_croquis() {
 
         let mut legacy = Drawer::with_options(DrawerOptions::full());
         legacy.draw_template(&root);
-        let legacy = vize_l0::cstr!("{:#?}", legacy.finish());
+        let legacy = vize_shared_lib::cstr!("{:#?}", legacy.finish());
 
         let reuse = collect_petite_semantic_reuse(&root, &document).expect("petite reuse");
         let mut native =
             Drawer::with_options(DrawerOptions::full()).with_template_semantic_reuse(reuse);
         native.draw_template(&root);
         assert_eq!(
-            vize_l0::cstr!("{:#?}", native.finish()),
+            vize_shared_lib::cstr!("{:#?}", native.finish()),
             legacy,
             "source: {source}"
         );
@@ -100,9 +100,9 @@ fn petite_scope_property_shapes_match_legacy_bindings_and_offsets() {
         "{ café: 1, count: 0 }",
         "{ count: 0, count: 1 }",
     ] {
-        let source = vize_l0::cstr!(r#"<div v-scope="{expression}"></div>"#);
+        let source = vize_shared_lib::cstr!(r#"<div v-scope="{expression}"></div>"#);
         let allocator = Allocator::new();
-        let (root, errors) = vize_armature::parse(&allocator, &source);
+        let (root, errors) = vize_parser::parse(&allocator, &source);
         assert!(errors.is_empty(), "legacy fixture must parse: {errors:?}");
         let owner = ParsedDocument::lex_in(
             &allocator,
@@ -137,7 +137,7 @@ fn petite_scope_property_shapes_match_legacy_bindings_and_offsets() {
 fn petite_hints_honor_disabled_template_expression_collection() {
     let source = r#"<div v-scope="{ count: 0 }" v-effect="count++">{{ count }}</div>"#;
     let allocator = Allocator::new();
-    let (root, errors) = vize_armature::parse(&allocator, source);
+    let (root, errors) = vize_parser::parse(&allocator, source);
     assert!(errors.is_empty(), "legacy fixture must parse: {errors:?}");
     let owner = ParsedDocument::lex_in(
         &allocator,
@@ -156,5 +156,8 @@ fn petite_hints_honor_disabled_template_expression_collection() {
     native.draw_template(&root);
     let native = native.finish();
     assert!(native.template_expressions.is_empty());
-    assert_eq!(vize_l0::cstr!("{native:#?}"), vize_l0::cstr!("{legacy:#?}"));
+    assert_eq!(
+        vize_shared_lib::cstr!("{native:#?}"),
+        vize_shared_lib::cstr!("{legacy:#?}")
+    );
 }

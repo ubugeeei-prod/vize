@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/actions/test-native-canon.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/actions/test-native-canon.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Test native typechecker product laws
 description: Require native snapshot ownership, projection ranges and syntax/semantic completion
 inputs:
@@ -43,7 +43,7 @@ runs:
       shell: bash
       env:
         VIZE_DAVINCI_DIFFERENTIAL_CORPUS: ${{ github.workspace }}
-      run: cargo test --locked --profile ci -p vize_canon --features legacy-differential --test davinci_projection_differential -- --nocapture
+      run: cargo test --locked --profile ci -p vize_typechecker --features legacy-differential --test davinci_projection_differential -- --nocapture
       if: ${{ (inputs.group == 'all' || inputs.group == 'snapshots') && (success()) }}
     - name: Test complete model event overload contracts with the native checker
       shell: bash
@@ -318,7 +318,7 @@ runs:
       env:
         VIZE_TEST_REQUIRE_TSGO: "1"
         VIZE_IMPORTED_RAW_CAPTURE: ${{ runner.temp }}/imported-raw-callback
-      run: bash tools/support/github/test-imported-raw-callback.sh
+      run: bash .x/support/github/test-imported-raw-callback.sh
       if: ${{ (inputs.group == 'all' || inputs.group == 'beta-editor') && (success()) }}
     - name: Preserve imported markRaw callback complete observations
       if: ${{ (inputs.group == 'all' || inputs.group == 'beta-editor') && (always() && steps.imported-raw-callback.outcome != 'skipped') }}

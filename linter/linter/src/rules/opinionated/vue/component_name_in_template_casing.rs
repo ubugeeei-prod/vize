@@ -21,11 +21,11 @@ use crate::context::LintContext;
 use crate::diagnostic::{LintDiagnostic, Severity};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use crate::rules::name_patterns::NameMatcher;
-use vize_croquis::Croquis;
-use vize_croquis::croquis::TemplateComponentRegistrations;
-use vize_croquis::naming::{is_kebab_case_loose, is_pascal_case, to_pascal_case};
-use vize_l0::{Span, is_html_tag, is_math_ml_tag, is_svg_tag};
-use vize_relief::ElementNode;
+use vize_ast::ElementNode;
+use vize_semantic::Croquis;
+use vize_semantic::croquis::TemplateComponentRegistrations;
+use vize_semantic::naming::{is_kebab_case_loose, is_pascal_case, to_pascal_case};
+use vize_shared_lib::{Span, is_html_tag, is_math_ml_tag, is_svg_tag};
 
 use super::component_registration::options_api_registers_with_authored_pascal_key;
 
@@ -56,7 +56,7 @@ pub struct ComponentNameInTemplateCasing {
     /// Whether to check only component names proven to be registered.
     pub registered_components_only: bool,
     /// Additional globally registered component names.
-    pub globals: Vec<vize_l0::String>,
+    pub globals: Vec<vize_shared_lib::String>,
     /// Authored tag names the rule leaves alone.
     ignores: NameMatcher,
 }
@@ -79,7 +79,7 @@ impl ComponentNameInTemplateCasing {
     }
 
     /// Additional explicitly registered global component names.
-    pub fn with_globals(mut self, globals: Vec<vize_l0::String>) -> Self {
+    pub fn with_globals(mut self, globals: Vec<vize_shared_lib::String>) -> Self {
         self.globals = globals
             .into_iter()
             .map(|name| to_pascal_case(&name))
@@ -89,7 +89,7 @@ impl ComponentNameInTemplateCasing {
 
     /// Leave the named tags alone, registered or not. An entry is the exact
     /// authored tag name or a `/pattern/flags` regular expression.
-    pub fn with_ignores(mut self, ignores: &[vize_l0::String]) -> Self {
+    pub fn with_ignores(mut self, ignores: &[vize_shared_lib::String]) -> Self {
         self.ignores = NameMatcher::new(ignores);
         self
     }

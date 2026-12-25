@@ -1,7 +1,7 @@
 //! Empty lint result formatting for native callers.
 
 use super::super::lint_fix::LINT_EXTENSIONS_DISPLAY;
-use vize_patina::{OutputFormat, format_results};
+use vize_linter::{OutputFormat, format_results};
 
 /// Render a valid response when no files match the requested patterns.
 pub(super) fn format_empty_lint_output(patterns: &[String], format: OutputFormat) -> String {
@@ -16,7 +16,7 @@ pub(super) fn format_empty_lint_output(patterns: &[String], format: OutputFormat
 mod tests {
     use super::format_empty_lint_output;
     use serde_json::Value;
-    use vize_patina::OutputFormat;
+    use vize_linter::OutputFormat;
 
     #[test]
     fn structured_empty_output_remains_valid_json() {

@@ -5,15 +5,15 @@ use oxc_allocator::Allocator;
 use oxc_ast::ast::Expression;
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
-use vize_relief::{ExpressionNode, PropNode, TemplateChildNode};
+use vize_ast::{ExpressionNode, PropNode, TemplateChildNode};
 
 use crate::ast_hooks::{self, Next, Node};
 
 use super::{Site, Spellings, every_refs_is_known, verbatim_key};
 
 pub(super) fn collect(content: &str, base: usize, spellings: &mut Spellings) {
-    let allocator = vize_l0::Allocator::new();
-    let (root, errors) = vize_armature::parse(&allocator, content);
+    let allocator = vize_shared_lib::Allocator::new();
+    let (root, errors) = vize_parser::parse(&allocator, content);
     if errors.iter().any(|error| !error.is_recoverable()) {
         spellings.complete = false;
     }

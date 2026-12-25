@@ -10,14 +10,14 @@ import {
   bindCohort,
   cohorts,
   verifySourceCompiles,
-} from "../../tools/support/compat/nuxt/live-edits-hosts.ts";
+} from "../../.x/support/compat/nuxt/live-edits-hosts.ts";
 import {
   readUserPluginCalls,
   userPluginCalls,
-} from "../../tools/support/compat/nuxt/live-edits-production.ts";
+} from "../../.x/support/compat/nuxt/live-edits-production.ts";
 import { root } from "./support/github-workflows.ts";
 
-const fixtures = path.join(root, "tools/support/compat/nuxt/fixtures");
+const fixtures = path.join(root, ".x/support/compat/nuxt/fixtures");
 const workflow = parse(readAutomationPrograms(".github", "workflows", "08-nuxt3-module.yml")) as {
   on: { push: { paths: string[] } };
   jobs: Record<string, { steps: { name?: string; run?: string; "working-directory"?: string }[] }>;
@@ -53,7 +53,7 @@ void test("every live-edit host is one whose exact dependencies the lane already
     const install = steps.findIndex(
       (step) =>
         /^npm ci(?: --legacy-peer-deps)? --no-audit --no-fund\b/m.test(step.run ?? "") &&
-        step["working-directory"] === `tools/support/compat/nuxt/fixtures/${cohort.install}`,
+        step["working-directory"] === `.x/support/compat/nuxt/fixtures/${cohort.install}`,
     );
     assert.ok(install >= 0 && install < campaign, `${cohort.install} is installed first`);
   }
@@ -61,12 +61,12 @@ void test("every live-edit host is one whose exact dependencies the lane already
 
 void test("the lane reruns when any live-edit input changes", () => {
   const inputs = [
-    "tools/support/compat/nuxt/live-edits-build.ts",
-    "tools/support/compat/nuxt/live-edits-hosts.ts",
-    "tools/support/compat/nuxt/live-edits-page.ts",
-    "tools/support/compat/nuxt/live-edits-production.ts",
-    "tools/support/compat/nuxt/live-edits-steps.ts",
-    "tools/support/compat/nuxt/fixtures/live-edits/nuxt/app/components/LiveLeaf.vue",
+    ".x/support/compat/nuxt/live-edits-build.ts",
+    ".x/support/compat/nuxt/live-edits-hosts.ts",
+    ".x/support/compat/nuxt/live-edits-page.ts",
+    ".x/support/compat/nuxt/live-edits-production.ts",
+    ".x/support/compat/nuxt/live-edits-steps.ts",
+    ".x/support/compat/nuxt/fixtures/live-edits/nuxt/app/components/LiveLeaf.vue",
   ];
   assert.deepEqual(
     inputs.filter((input) => {

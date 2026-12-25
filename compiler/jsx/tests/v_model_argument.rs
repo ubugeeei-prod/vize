@@ -12,11 +12,11 @@
     reason = "tests assert by panicking; insta and fixtures use format!; fixtures use std strings"
 )]
 
-use vize_atelier_jsx::{
+use vize_compiler_jsx::{
     JsxCompatMode, JsxCompileConfig, JsxLang, VdomCompileOptions, compile_jsx, compile_to_vdom,
     lower_source,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 const SOURCE: &str = "const A = () => <B v-model={[foo, bar]}/>;";
 const ELEMENT_ARG: &str = "const A = () => <input v-model:foo={val}/>;";

@@ -10,7 +10,7 @@
 use core::fmt;
 use core::ops::Deref;
 
-use vize_l0::{String, string_builder::TextBuf};
+use vize_shared_lib::{String, string_builder::TextBuf};
 
 /// The widest text a `CompactString` keeps without allocating.
 const INLINE_CAPACITY: usize = core::mem::size_of::<String>();

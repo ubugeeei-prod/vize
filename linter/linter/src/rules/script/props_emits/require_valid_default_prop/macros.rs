@@ -13,7 +13,7 @@ use oxc_ast_visit::{
     walk::{walk_call_expression, walk_variable_declarator},
 };
 use oxc_span::GetSpan;
-use vize_l0::CompactString;
+use vize_shared_lib::CompactString;
 
 use super::{
     DefaultSite, ScriptLintResult, descriptor_member, native_type_names, validate_default,
@@ -27,7 +27,7 @@ pub(super) fn check_setup_defaults(
     program: &Program<'_>,
     source: &str,
     offset: usize,
-    world: Option<&vize_croquis::types::ResolvedTypeWorld>,
+    world: Option<&vize_semantic::types::ResolvedTypeWorld>,
     result: &mut ScriptLintResult,
 ) {
     let mut visitor = SetupDefaults {
@@ -47,7 +47,7 @@ struct SetupDefaults<'a, 'w, 'out> {
     program: &'a Program<'a>,
     source: &'a str,
     offset: usize,
-    world: Option<&'w vize_croquis::types::ResolvedTypeWorld>,
+    world: Option<&'w vize_semantic::types::ResolvedTypeWorld>,
     result: &'out mut ScriptLintResult,
     props_shadowed: bool,
     model_shadowed: bool,
@@ -162,7 +162,7 @@ fn check_with_defaults(
     source: &str,
     call: &CallExpression<'_>,
     offset: usize,
-    world: Option<&vize_croquis::types::ResolvedTypeWorld>,
+    world: Option<&vize_semantic::types::ResolvedTypeWorld>,
     result: &mut ScriptLintResult,
 ) {
     let Some(props_call) = call
@@ -210,7 +210,7 @@ fn prop_types(
     program: &Program<'_>,
     source: &str,
     call: &CallExpression<'_>,
-    world: Option<&vize_croquis::types::ResolvedTypeWorld>,
+    world: Option<&vize_semantic::types::ResolvedTypeWorld>,
 ) -> Vec<(CompactString, Vec<&'static str>)> {
     if let Some(ty) = call
         .type_arguments
@@ -241,7 +241,7 @@ fn prop_types(
 fn imported_prop_types(
     source: &str,
     ty: &TSType<'_>,
-    world: Option<&vize_croquis::types::ResolvedTypeWorld>,
+    world: Option<&vize_semantic::types::ResolvedTypeWorld>,
 ) -> Vec<(CompactString, Vec<&'static str>)> {
     let Some(world) = world else {
         return Vec::new();

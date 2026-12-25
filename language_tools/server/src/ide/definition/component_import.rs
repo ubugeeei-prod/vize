@@ -7,7 +7,7 @@
 use std::path::{Path, PathBuf};
 
 use tower_lsp::lsp_types::Url;
-use vize_croquis::{Drawer, DrawerOptions};
+use vize_semantic::{Drawer, DrawerOptions};
 
 use super::{IdeContext, helpers};
 
@@ -107,7 +107,8 @@ pub(crate) fn registered_component_local_name(
 
 fn component_names_match(left: &str, right: &str) -> bool {
     left == right
-        || vize_croquis::naming::to_pascal_case(left) == vize_croquis::naming::to_pascal_case(right)
+        || vize_semantic::naming::to_pascal_case(left)
+            == vize_semantic::naming::to_pascal_case(right)
 }
 
 fn find_component_import_by_name(

@@ -17,7 +17,7 @@ use std::{
     cell::{Ref, RefCell},
 };
 use vize_carton::{FxHashMap, FxHashSet, String};
-use vize_croquis::{BindingType, Croquis, ScopeData, ScopeId};
+use vize_semantic::{BindingType, Croquis, ScopeData, ScopeId};
 
 use super::expressions::{BindingRewrite, PreparedInstanceRewrite, prepare_instance_rewrite};
 use super::types::VirtualTsOptions;
@@ -107,7 +107,7 @@ impl<'a> TemplateBindingAccess<'a> {
         result.summary = Some(summary);
         if !options_api && let Some(descriptor) = summary.options_descriptor.as_ref() {
             for member in &descriptor.members {
-                let Some(name) = vize_croquis::croquis::normalize_options_template_binding_name(
+                let Some(name) = vize_semantic::croquis::normalize_options_template_binding_name(
                     member.name.as_str(),
                 ) else {
                     continue;
@@ -228,7 +228,7 @@ impl<'a> TemplateBindingAccess<'a> {
                     .map(|row| String::from(row.name.as_str())),
             );
             names.extend(
-                vize_croquis::facts::used_component_name_list(summary)
+                vize_semantic::facts::used_component_name_list(summary)
                     .into_iter()
                     .map(|name| String::from(name.as_str())),
             );

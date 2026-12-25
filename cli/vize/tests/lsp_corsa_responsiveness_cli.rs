@@ -29,8 +29,8 @@ fn request(id: Value, method: &str, params: Value) -> Value {
     }
 }
 
-fn shell_quoted_path(path: &std::path::Path) -> vize_l0::String {
-    vize_l0::cstr!("'{}'", path.to_str().unwrap().replace('\'', "'\\''"))
+fn shell_quoted_path(path: &std::path::Path) -> vize_shared_lib::String {
+    vize_shared_lib::cstr!("'{}'", path.to_str().unwrap().replace('\'', "'\\''"))
 }
 
 fn workspace(root: &Path) {
@@ -46,7 +46,7 @@ fn workspace(root: &Path) {
         &backend,
         // Native startup may use the selected private Canon working directory.
         // Both witnesses remain at the same owned paths read by this fixture.
-        vize_l0::cstr!(
+        vize_shared_lib::cstr!(
             include_str!("programs/hold-responsive-corsa.sh.in"),
             shell_quoted_path(&root.join("backend.pids")),
             shell_quoted_path(&root.join("backend.entered"))

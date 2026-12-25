@@ -273,10 +273,12 @@ impl SemanticTokensService {
         tokens: &mut Vec<AbsoluteToken>,
         line_index: &LineIndex<'_>,
     ) {
-        let allocator = vize_l0::Allocator::new();
-        let Ok(art_desc) =
-            vize_musea::parse_art(&allocator, content, vize_musea::ArtParseOptions::default())
-        else {
+        let allocator = vize_shared_lib::Allocator::new();
+        let Ok(art_desc) = vize_gallery::parse_art(
+            &allocator,
+            content,
+            vize_gallery::ArtParseOptions::default(),
+        ) else {
             return;
         };
 
@@ -416,7 +418,7 @@ impl SemanticTokensService {
     pub(super) fn collect_inline_art_tokens(
         content: &str,
         tokens: &mut Vec<AbsoluteToken>,
-        loc: &vize_atelier_sfc::BlockLocation,
+        loc: &vize_compiler_sfc::BlockLocation,
         line_index: &LineIndex<'_>,
     ) {
         let range_start = loc.tag_start;
@@ -447,9 +449,9 @@ impl SemanticTokensService {
         );
         collect_default_modifier_tokens(slice, range_start, line_index, tokens);
 
-        let allocator = vize_l0::Allocator::new();
+        let allocator = vize_shared_lib::Allocator::new();
         let Ok(art_desc) =
-            vize_musea::parse_art(&allocator, slice, vize_musea::ArtParseOptions::default())
+            vize_gallery::parse_art(&allocator, slice, vize_gallery::ArtParseOptions::default())
         else {
             return;
         };

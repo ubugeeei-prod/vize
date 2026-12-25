@@ -4,21 +4,21 @@ mod native_scriptless_ssr {
 
 use native_scriptless_ssr::class_successor;
 
-use vize_atelier_sfc::{
+use vize_compiler_emitter::module::AssemblyError;
+use vize_compiler_emitter::targets::ssr::SsrErrorKind;
+use vize_compiler_sfc::{
     NativeSsrSfcCompileError, NativeSsrSfcCompileOptions, compile_native_ssr_sfc,
 };
-use vize_l0::{Allocator, config::VueVersion};
-use vize_l1::embed::syntax::{EmbedHole, ForRefusal};
-use vize_l1_to_l2::native_file::NativeSelectedSfcIssueKind;
-use vize_l2::{
+use vize_ir_l1::embed::syntax::{EmbedHole, ForRefusal};
+use vize_ir_l1_to_l2::native_file::NativeSelectedSfcIssueKind;
+use vize_ir_l2::{
     file::{L2IrIssueKind, RejectedL2IrFor, RejectedL2IrHandler},
     lang::js::{HandlerInputErrorKind, NativeTemplateIssueKind},
     op::{BindingOp, OnOp, Op, Region},
     resolution::ResolutionErrorKind,
 };
-use vize_l3::decision::ssr::SsrUnsupported;
-use vize_l4::module::AssemblyError;
-use vize_l4::targets::ssr::SsrErrorKind;
+use vize_ir_l3::decision::ssr::SsrUnsupported;
+use vize_shared_lib::{Allocator, config::VueVersion};
 
 fn pack() -> serde_json::Value {
     serde_json::from_str(include_str!("fixtures/native-sfc-ssr-vue-3.5.35.json")).unwrap()

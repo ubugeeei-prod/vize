@@ -1,6 +1,6 @@
-# vize_l0
+# vize_shared_lib
 
-`vize_l0` is the Davinci foundation level (L0): source, arena and span storage,
+`vize_shared_lib` is the Davinci foundation level (L0): source, arena and span storage,
 node and analysis ids, side tables, artifact keys, the dump trait and runtime,
 diagnostics and witnesses, the pass and fact managers, and the level registry.
 

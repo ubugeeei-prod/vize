@@ -7,7 +7,7 @@
 
 use super::parse_art;
 use crate::types::{ArtDescriptor, ArtParseError, ArtParseOptions};
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 fn parse<'a>(
     allocator: &'a Allocator,

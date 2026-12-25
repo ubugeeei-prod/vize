@@ -35,7 +35,7 @@ for (const key of [
   "ShadowRoot",
 ])
   globalThis[key] = key === "window" ? window : window[key];
-const fromUi = createRequire(new URL("../../../npm/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
 const Vue = fromUi("vue");
 const { renderToString } = fromUi("vue/server-renderer");
 const workspace = mkdtempSync(join(tmpdir(), "vize-jsx-spread-runtime-"));

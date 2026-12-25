@@ -1,4 +1,4 @@
-use vize_relief::{DirectiveNode, ElementNode, ElementType, ExpressionNode, PropNode};
+use vize_ast::{DirectiveNode, ElementNode, ElementType, ExpressionNode, PropNode};
 
 pub(super) fn native_model_kind<'a>(element: &ElementNode<'a>) -> Option<&'a str> {
     if !matches!(element.tag_type, ElementType::Element) {

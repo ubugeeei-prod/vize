@@ -9,7 +9,7 @@ use oxc_ast::ast::{
 use oxc_ast_visit::{Visit, walk};
 use oxc_semantic::Scoping;
 use oxc_span::{GetSpan, Span};
-use vize_l0::{CompactString, FxHashMap, FxHashSet};
+use vize_shared_lib::{CompactString, FxHashMap, FxHashSet};
 
 use super::super::composition_api::is_composition_api_module;
 

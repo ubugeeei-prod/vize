@@ -1,5 +1,5 @@
 // Committed form of the croquis consumption matrix: an index that depends only
-// on `vize_croquis` itself (method + product set) and one shard per consuming
+// on `vize_semantic` itself (method + product set) and one shard per consuming
 // crate holding resolved consumption and non-product imports. Raw grep counts
 // also change when unrelated native symbols are added in the same crate; keep
 // those diagnostics in the mandatory --check report and the --summary view.
@@ -15,7 +15,7 @@ import type { GeneratedFile } from "./artifact-set.ts";
 import { ARTIFACT_REL, REGEN_COMMAND, SHARD_DIR_REL } from "./paths.ts";
 import { rustPackageDirectory } from "../../../repository-layout.ts";
 
-const CHECK_COMMAND = "node tools/support/compat/davinci/croquis-consumers.ts --check";
+const CHECK_COMMAND = "node .x/support/compat/next/croquis-consumers.ts --check";
 
 function header(extra: readonly string[] = []): string[] {
   const lines = [
@@ -43,24 +43,24 @@ function renderIndex(
 ): string {
   const lines = header([
     `     Totals:     ${SUMMARY_COMMAND}`,
-    "     Generator:  tools/support/compat/davinci/croquis-consumers.ts",
+    "     Generator:  .x/support/compat/next/croquis-consumers.ts",
   ]);
   lines.push("");
   lines.push("# Croquis consumption matrix");
   lines.push("");
   lines.push(
     "Which workspace crates consume the public analysis products of" +
-      " `crates/vize_croquis`. Mechanizes the 2026-08-13 hand audit in" +
+      " `semantic/semantic`. Mechanizes the 2026-08-13 hand audit in" +
       " [semantic-engine.md](../semantic-engine.md#the-problem-measured) (Davinci P0-7).",
   );
   lines.push("");
   lines.push("## Layout");
   lines.push("");
   lines.push(
-    "This page holds only what depends on `vize_croquis` itself: the resolution" +
+    "This page holds only what depends on `vize_semantic` itself: the resolution" +
       " method and the product set. Consumption facts are sharded one file per" +
       " consuming crate: that crate's resolved product sites and its non-product" +
-      " `vize_croquis` imports. A crate with neither has no shard. Shards record" +
+      " `vize_semantic` imports. A crate with neither has no shard. Shards record" +
       " line-level facts, so they are not committed: each run writes them under" +
       " `artifacts/davinci-ledgers/croquis-consumption/<crate>.md`, CI uploads them" +
       ` in the \`davinci-generated-ledgers\` artifact, and a shard committed under` +
@@ -128,7 +128,7 @@ function renderShard(crate: string, group: CrateGroup, productIds: readonly Prod
     ),
   );
   lines.push("");
-  lines.push("## Non-product `vize_croquis` imports");
+  lines.push("## Non-product `vize_semantic` imports");
   lines.push("");
   lines.push(
     tableOrNone(

@@ -8,7 +8,7 @@ use vize_atelier_core::steps::expression::{
 /// Exact `slow-unit-3464555815191b27223aabc2da2fa2c0f61ea14d` bytes from the
 /// `fuzz-reproducers-js_ts_expression` artifact of run 39401009352.
 const REPRODUCER: &str =
-    include_str!("../../../tests/fuzz/regressions/js_ts_expression/issue-9931.input");
+    include_str!("../../../../tests/fuzz/regressions/js_ts_expression/issue-9931.input");
 
 #[test]
 fn issue_9931_slow_unit_is_rejected_before_parsing() {

@@ -1,12 +1,12 @@
 <h1 align="center">
-  <img src="https://raw.githubusercontent.com/ubugeeei-prod/vize/main/assets/crates/vize_atelier_dom.svg" alt="vize_atelier_dom logo" width="120" height="120" /><br>
-  vize_atelier_dom
+  <img src="https://raw.githubusercontent.com/ubugeeei-prod/vize/main/assets/crates/vize_atelier_dom.svg" alt="vize_compiler_vdom logo" width="120" height="120" /><br>
+  vize_compiler_vdom
 </h1>
 
 Support and deprecation guarantees are defined in the
 [Rust crate support tiers](https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#rust-crate-support-tiers).
 
-`vize_atelier_dom` compiles Vue templates for the DOM runtime.
+`vize_compiler_vdom` compiles Vue templates for the DOM runtime.
 
 ## Highlights
 
@@ -23,7 +23,7 @@ Support and deprecation guarantees are defined in the
 ## Related Crates
 
 - `vize_atelier_core` provides shared steps and codegen
-- `vize_atelier_sfc` uses this crate for standard template compilation
+- `vize_compiler_sfc` uses this crate for standard template compilation
 
 ## License
 

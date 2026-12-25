@@ -2,7 +2,7 @@ use super::{CorsaProjectClient, virtual_overlay};
 use crate::batch::SourceFilePolicy;
 use crate::file_uri::{file_uri_to_path, path_to_file_uri};
 use std::path::{Component, Path, PathBuf};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 pub(super) fn build_session_document_uri(
     uri: &str,
@@ -127,9 +127,9 @@ fn materialized_session_path(
                 use sha2::Digest as _;
                 let digest: String = sha2::Sha256::digest(prefix.as_os_str().as_encoded_bytes())
                     .iter()
-                    .map(|byte| vize_l0::cstr!("{byte:02x}"))
+                    .map(|byte| vize_shared_lib::cstr!("{byte:02x}"))
                     .collect();
-                session_path.push(vize_l0::cstr!("__prefix_{digest}").as_str());
+                session_path.push(vize_shared_lib::cstr!("__prefix_{digest}").as_str());
             }
             Component::RootDir | Component::CurDir => {}
             Component::ParentDir => session_path.push("__parent__"),

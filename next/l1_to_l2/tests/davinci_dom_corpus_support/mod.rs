@@ -20,14 +20,14 @@ use std::{collections::BTreeMap, fs};
 use davinci_test_support::corpus::CorpusSweep;
 use sfc_inputs::{binding_table, sfc_bindings, sfc_is_ts};
 use vize_atelier_core::options::CodegenMode;
-use vize_atelier_dom::errors::ErrorCode;
-use vize_atelier_dom::{DomCompilerOptions, compile_template_legacy_with_options};
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
-use vize_l0::Allocator;
-use vize_l1_to_l2::LegacyCaps;
-use vize_l4::targets::dom::artifact::{
+use vize_compiler_emitter::targets::dom::artifact::{
     DomEmitMode, DomEmitOptions, EmitError, emit_dom_source_patch_facts_observed_with_options,
 };
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_compiler_vdom::errors::ErrorCode;
+use vize_compiler_vdom::{DomCompilerOptions, compile_template_legacy_with_options};
+use vize_ir_l1_to_l2::LegacyCaps;
+use vize_shared_lib::Allocator;
 
 /// Which shipped-lane option surface the comparison runs under.
 #[derive(Clone, Copy)]
@@ -161,7 +161,7 @@ pub fn compare_sfc_template_lane(name: &str, source: &str, report: &mut Report, 
                 is_ts,
                 component_name: component_name
                     .as_ref()
-                    .map(|name| vize_l0::String::from(name.as_str())),
+                    .map(|name| vize_shared_lib::String::from(name.as_str())),
                 binding_metadata: bindings.clone(),
                 ..Default::default()
             },

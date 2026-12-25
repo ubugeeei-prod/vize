@@ -1,6 +1,6 @@
 use crate::{HelpLevel, LintResult, Linter, Locale, RuleRegistry};
 use serde::Deserialize;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 pub const RULE: &str = "a11y/form-control-has-label";
 

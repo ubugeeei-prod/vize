@@ -6,7 +6,7 @@
 //! plan without directives. The linter and the language server will report
 //! these once every consumer of the capability admits it.
 
-use vize_l0::config::DirectiveContract;
+use vize_shared_lib::config::DirectiveContract;
 
 use super::document::PluginDocument;
 use crate::LintDiagnostic;
@@ -38,7 +38,7 @@ pub fn directive_contract_diagnostics(
             let error = contract.normalized_modifiers(&authored).err()?;
             Some(LintDiagnostic::error(
                 DIRECTIVE_CONTRACT_RULE,
-                vize_l0::cstr!("{error} (declared by {})", contract.plugin),
+                vize_shared_lib::cstr!("{error} (declared by {})", contract.plugin),
                 node.start,
                 node.end,
             ))
@@ -50,7 +50,7 @@ pub fn directive_contract_diagnostics(
 mod tests {
     use super::{DIRECTIVE_CONTRACT_RULE, directive_contract_diagnostics};
     use crate::plugin_batch::document::PluginDocument;
-    use vize_l0::config::{DirectiveContract, DirectiveModifier};
+    use vize_shared_lib::config::{DirectiveContract, DirectiveModifier};
 
     fn track() -> DirectiveContract {
         let modifier = |name: &str, optional, default| DirectiveModifier {

@@ -9,7 +9,7 @@ use crate::resolution::{
     sink::{ReferenceEvent, ReferenceSink},
 };
 use alloc::vec::Vec;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 pub(in crate::resolution) trait HandlerScopeSink<'a>:
     ReferenceSink<'a>

@@ -3,8 +3,8 @@
 use oxc_ast::ast::{
     Argument, Expression, ObjectExpression, ObjectPropertyKind, Program, Statement,
 };
-use vize_croquis::{Croquis, types::TypeDefinitions};
-use vize_l0::{CompactString, FxHashSet};
+use vize_semantic::{Croquis, types::TypeDefinitions};
+use vize_shared_lib::{CompactString, FxHashSet};
 
 /// Whether the component may declare `name` as a prop.
 ///

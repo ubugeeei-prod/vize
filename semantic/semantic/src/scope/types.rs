@@ -53,7 +53,7 @@ pub use kind::ScopeKind;
 mod tests {
     use super::{BlockKind, JsRuntime, ScopeBinding, ScopeData, ScopeId, ScopeKind, Span};
     use insta::assert_snapshot;
-    use vize_relief::BindingType;
+    use vize_ast::BindingType;
 
     #[test]
     fn test_scope_id_constants() {

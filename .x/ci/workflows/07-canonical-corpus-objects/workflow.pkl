@@ -12,7 +12,7 @@ on {
       ".gitmodules"
       "tests/_fixtures/_git/**"
       ".github/workflows/07-canonical-corpus-objects.yml"
-      "tools/ci/workflows/07-canonical-corpus-objects/scripts/**"
+      ".x/ci/workflows/07-canonical-corpus-objects/scripts/**"
     }
   }
   // Daily, so the entry is never evicted as unused.
@@ -34,7 +34,7 @@ jobs {
     `runs-on` = ci.linux
     `timeout-minutes` = 30
     env {
-      VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/07-canonical-corpus-objects/scripts"
+      VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/07-canonical-corpus-objects/scripts"
     }
     steps = new Listing {
       new Dynamic {
@@ -56,7 +56,7 @@ jobs {
       new Dynamic {
         name = "Plan canonical corpus identity"
         id = "corpus-plan"
-        run = "node tools/support/compat/github/canonical-corpus-observer.mjs plan"
+        run = "node .x/support/compat/github/canonical-corpus-observer.mjs plan"
       }
       new Dynamic {
         name = "Require a trusted cache writer"

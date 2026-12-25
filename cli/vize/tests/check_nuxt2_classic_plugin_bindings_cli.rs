@@ -5,7 +5,7 @@ use std::{
     path::{Path, PathBuf},
     process::Command,
 };
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 #[test]
 fn check_nuxt2_use_context_sees_classic_plugin_binding_injections() {

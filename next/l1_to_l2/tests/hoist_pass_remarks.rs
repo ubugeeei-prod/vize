@@ -17,15 +17,15 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_l0::assert_dump_snapshot;
-use vize_l0::dump::remarks::RemarkLog;
-use vize_l0::pass::{NoObserver, RemarkCollector, RemarkKind};
-use vize_l0::{Allocator, Span, String};
-use vize_l1::markup::parse;
-use vize_l1_to_l2::pass::hoist::{STATIC_PROPS, STATIC_SUBTREE};
-use vize_l1_to_l2::pass::{StaticAnalysis, StaticLevel, run_transform};
-use vize_l1_to_l2::{LegacyCaps, lower_with_caps};
-use vize_l2::dump::{Op as DumpOp, Page as L2Page};
+use vize_ir_l1::markup::parse;
+use vize_ir_l1_to_l2::pass::hoist::{STATIC_PROPS, STATIC_SUBTREE};
+use vize_ir_l1_to_l2::pass::{StaticAnalysis, StaticLevel, run_transform};
+use vize_ir_l1_to_l2::{LegacyCaps, lower_with_caps};
+use vize_ir_l2::dump::{Op as DumpOp, Page as L2Page};
+use vize_shared_lib::assert_dump_snapshot;
+use vize_shared_lib::dump::remarks::RemarkLog;
+use vize_shared_lib::pass::{NoObserver, RemarkCollector, RemarkKind};
+use vize_shared_lib::{Allocator, Span, String};
 
 fn fixture(name: &str) -> String {
     let path: PathBuf = Path::new(env!("CARGO_MANIFEST_DIR"))

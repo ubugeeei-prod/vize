@@ -8,8 +8,8 @@ use super::{SfcCroquisAnalysis, SfcCroquisOptions, SfcScriptParses};
 use crate::SfcDescriptor;
 use crate::script::TypeSourceSnapshot;
 use vize_atelier_core::RootNode;
-use vize_croquis::binding_occurrences::BindingOccurrences;
-use vize_croquis::drawer::LintTemplate;
+use vize_semantic::binding_occurrences::BindingOccurrences;
+use vize_semantic::drawer::LintTemplate;
 
 /// Analyze once and return a separate owned occurrence packet. Existing options,
 /// Croquis public fields, snapshots, and diagnostics are unchanged.
@@ -36,7 +36,7 @@ pub fn analyze_sfc_descriptor_with_occurrences_and_template_reuse(
     scripts: &SfcScriptParses<'_, '_>,
     root: Option<&RootNode<'_>>,
     options: SfcCroquisOptions,
-    reuse: Option<vize_croquis::drawer::TemplateSemanticReuse>,
+    reuse: Option<vize_semantic::drawer::TemplateSemanticReuse>,
 ) -> (SfcCroquisAnalysis, Option<BindingOccurrences>) {
     analyze_sfc_descriptor_with_occurrences_impl(scripts, root, options, reuse, None, None)
 }
@@ -75,7 +75,7 @@ fn analyze_sfc_descriptor_with_occurrences_impl(
     scripts: &SfcScriptParses<'_, '_>,
     template: Option<impl DescriptorTemplate>,
     options: SfcCroquisOptions,
-    reuse: Option<vize_croquis::drawer::TemplateSemanticReuse>,
+    reuse: Option<vize_semantic::drawer::TemplateSemanticReuse>,
     resolve_filename: Option<&str>,
     sources: Option<&TypeSourceSnapshot>,
 ) -> (SfcCroquisAnalysis, Option<BindingOccurrences>) {
@@ -142,7 +142,7 @@ fn analyze_sfc_descriptor_with_occurrences_impl(
         && template.is_some_and(|template| {
             descriptor.template.as_ref().is_some_and(|block| {
                 block.src.is_none()
-                    && vize_l1::container::lang::is_html_template(block.lang.as_deref())
+                    && vize_ir_l1::container::lang::is_html_template(block.lang.as_deref())
                     && template.source() == block.content.as_ref()
             })
         });

@@ -159,11 +159,11 @@ export function validateLexicalDollarPackets(root) {
     ["producer-scopes-false.json", "producer-scopes-true.json"],
   );
   const ownerSource = text(
-    "source/crates/vize_canon/src/virtual_ts/scope/globals/instance/tests/lexical_scope.rs",
+    "source/typechecker/typechecker/src/virtual_ts/scope/globals/instance/tests/lexical_scope.rs",
   );
   const template = /const TEMPLATE: &str = r#"([\s\S]+?)"#;/u.exec(ownerSource)[1];
   const originalSource = text(
-    "source/crates/vize_canon/src/virtual_ts/scope/globals/instance/tests.rs",
+    "source/typechecker/typechecker/src/virtual_ts/scope/globals/instance/tests.rs",
   );
   const script = JSON.parse(/const SCRIPT: &str = (".*");/u.exec(originalSource)[1]);
   for (const strict of [false, true]) {

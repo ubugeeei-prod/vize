@@ -52,7 +52,7 @@ use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
 use crate::diagnostic::{LintDiagnostic, Severity};
 use oxc_ast::ast::{IdentifierReference, Program};
 use oxc_ast_visit::Visit;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 static META: ScriptRuleMeta = ScriptRuleMeta {
     name: "script/no-restricted-globals",
@@ -172,9 +172,9 @@ impl RestrictedGlobals {
         let entries = entries
             .into_iter()
             .map(|(name, message)| {
-                let message = message
-                    .map(Into::into)
-                    .unwrap_or_else(|| vize_l0::cstr!("Don't reference `{name}` directly."));
+                let message = message.map(Into::into).unwrap_or_else(|| {
+                    vize_shared_lib::cstr!("Don't reference `{name}` directly.")
+                });
                 RestrictedEntry { name, message }
             })
             .collect();
@@ -251,7 +251,7 @@ mod tests {
     use super::{NoRestrictedGlobals, RestrictedGlobals};
     use crate::diagnostic::Severity;
     use crate::rules::script::ScriptLinter;
-    use vize_l0::String;
+    use vize_shared_lib::String;
 
     fn create_linter() -> ScriptLinter {
         let mut linter = ScriptLinter::new();

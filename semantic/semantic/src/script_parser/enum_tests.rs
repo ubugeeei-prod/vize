@@ -1,6 +1,6 @@
 #![expect(clippy::string_slice, reason = "tests assert by panicking")]
 use super::parse_script_setup;
-use vize_relief::BindingType;
+use vize_ast::BindingType;
 
 #[test]
 fn runtime_enum_is_a_template_binding() {

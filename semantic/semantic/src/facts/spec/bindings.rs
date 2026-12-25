@@ -16,8 +16,8 @@
 
 use std::collections::BTreeMap;
 
+use vize_ast::BindingType;
 use vize_carton::CompactString;
-use vize_relief::BindingType;
 
 use super::bindings_extract::{Decl, Form, Init, PatternSource, VarKind};
 use crate::facts::AnalysisTable;

@@ -2,7 +2,7 @@ use super::TailwindNoRestrictedClasses;
 use crate::diagnostic::Severity;
 use crate::linter::Linter;
 use crate::rule::RuleRegistry;
-use vize_l0::config::ConfigLintRuleOptions;
+use vize_shared_lib::config::ConfigLintRuleOptions;
 
 const OPTIONS: &str = r#"{ "ecosystem/tailwind-no-restricted-classes": {
     "restrict": [{ "pattern": "^text-red-500$", "message": "Use a semantic color." }]
@@ -189,7 +189,8 @@ fn object_spreads_retain_static_keys_and_refuse_array_and_string_values() {
 fn standalone_helpers_keep_unicode_ranges_complete_messages_and_no_fixes() {
     let source = "const note = 'é';\ncn('text-red-500 text-current');\ncn({ 'text-red-500': active });\nother('text-red-500');\n";
     for extension in ["js", "ts", "mjs", "cjs", "jsx", "tsx"] {
-        let result = configured(OPTIONS).lint_script(source, &vize_l0::cstr!("policy.{extension}"));
+        let result =
+            configured(OPTIONS).lint_script(source, &vize_shared_lib::cstr!("policy.{extension}"));
         let actual: Vec<_> = result
             .diagnostics
             .iter()
@@ -271,7 +272,7 @@ fn standalone_module_owner_applies_suppressions_and_no_inline_config_once() {
     let linter = configured(OPTIONS)
         .with_report_unused_disable_directives(true)
         .with_rule_severity_overrides(vec![(super::META.name.into(), Severity::Error)]);
-    let language = vize_atelier_jsx::JsxLang::Tsx;
+    let language = vize_compiler_jsx::JsxLang::Tsx;
     assert_eq!(linter.lint_script(source, "policy.ts").diagnostics.len(), 0);
     assert_eq!(
         linter

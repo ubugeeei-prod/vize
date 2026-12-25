@@ -7,8 +7,8 @@
 //!   that path for a directive value or dynamic argument exactly as written,
 //!   and for an interpolation or `v-for` source after trimming it.
 
-use vize_l0::Span;
-use vize_l1::markup::{SurfaceChild, SurfaceTree, Token};
+use vize_ir_l1::markup::{SurfaceChild, SurfaceTree, Token};
+use vize_shared_lib::Span;
 
 /// Where a rejected expression was written.
 enum Owner {
@@ -125,9 +125,11 @@ fn in_interpolation(source: &str, children: &[SurfaceChild<'_>], span: Span) -> 
             let end = start.saturating_add(interpolation.content.text.len());
             start <= span.start as usize && span.end as usize <= end
         }
-        SurfaceChild::Element(element) => vize_l0::recursion::ensure_sufficient_stack(|| {
-            in_interpolation(source, &element.children, span)
-        }),
+        SurfaceChild::Element(element) => {
+            vize_shared_lib::recursion::ensure_sufficient_stack(|| {
+                in_interpolation(source, &element.children, span)
+            })
+        }
         _ => false,
     })
 }
@@ -161,7 +163,7 @@ fn owner(source: &str, children: &[SurfaceChild<'_>], span: Span) -> Option<Owne
                     })
                 })
                 .or_else(|| {
-                    vize_l0::recursion::ensure_sufficient_stack(|| {
+                    vize_shared_lib::recursion::ensure_sufficient_stack(|| {
                         owner(source, &element.children, span)
                     })
                 })

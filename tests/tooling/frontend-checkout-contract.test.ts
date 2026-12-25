@@ -1,13 +1,11 @@
+import { beforeRoleNames } from "../../.x/support/role-move-source.ts";
 import { readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
 import { parse } from "yaml";
 
-import {
-  proseReferences,
-  readsProse,
-} from "../../tools/support/compat/github/plan-tooling-tests.mjs";
+import { proseReferences, readsProse } from "../../.x/support/compat/github/plan-tooling-tests.mjs";
 import { restoreReviewedCheckout } from "./support/frontend-checkout-contract.ts";
 import { beforeV1ReleaseRouting } from "./support/full-qualification-channel-contract.ts";
 
@@ -15,7 +13,9 @@ type Step = { uses?: string; with?: Record<string, unknown>; [key: string]: unkn
 type Job = { steps: [Step, ...Step[]] };
 type Workflow = { jobs: Record<string, Job> };
 const current = parse(
-  readAutomationPrograms(new URL("../../.github/workflows/check.yml", import.meta.url), "utf8"),
+  beforeRoleNames(
+    readAutomationPrograms(new URL("../../.github/workflows/check.yml", import.meta.url), "utf8"),
+  ),
 ) as Workflow;
 const archived = parse(
   fs.readFileSync(

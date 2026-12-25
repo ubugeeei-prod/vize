@@ -8,8 +8,8 @@ import {
   invertForegroundPreparationSource,
   originalTypedSourceSha256,
   typedSourcePath,
-} from "../../editors/vscode/test/css-hover-foreground-source.ts";
-import { assertExactCssTree } from "../../editors/vscode/test/css-hover-source-custody.mjs";
+} from "../../language_tools/editors/vscode/test/css-hover-foreground-source.ts";
+import { assertExactCssTree } from "../../language_tools/editors/vscode/test/css-hover-source-custody.mjs";
 
 const source = fs.readFileSync(
   new URL("./fixtures/css-hover-initial-project/foreground-before.rs.txt", import.meta.url),

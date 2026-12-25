@@ -1,7 +1,7 @@
 use super::{ParsedAttribute, render_attribute, write_rendered_attribute};
 
 fn write(attr: &str, continuation_depth: usize, indent_continuation: bool) -> String {
-    let mut output = vize_l0::string_builder::TextBuf::new();
+    let mut output = vize_shared_lib::string_builder::TextBuf::new();
     write_rendered_attribute(
         &mut output,
         attr,

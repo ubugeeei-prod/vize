@@ -7,7 +7,7 @@ use std::{
 };
 
 use super::{CorsaProjectClient, VirtualProject};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 pub(super) fn begin(client: &CorsaProjectClient) {
     client.begin_batch_test_receipt(std::env::var_os("VIZE_NESTED_BATCH_CAPTURE_DIR").is_some());
@@ -16,7 +16,7 @@ pub(super) fn begin(client: &CorsaProjectClient) {
 pub(super) fn capture(
     client: &mut CorsaProjectClient,
     project: &VirtualProject,
-    uris: &[vize_l0::String],
+    uris: &[vize_shared_lib::String],
     raw: &impl std::fmt::Debug,
 ) {
     let Some(dir) = std::env::var_os("VIZE_NESTED_BATCH_CAPTURE_DIR").map(PathBuf::from) else {

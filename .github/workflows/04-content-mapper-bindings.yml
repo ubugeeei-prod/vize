@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/04-content-mapper-bindings/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/04-content-mapper-bindings/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Content Mapper v1 bindings
 on:
   schedule:
@@ -32,4 +32,4 @@ jobs:
       - name: Verify binding receipts and their expiry
         env:
           GH_TOKEN: ${{ github.token }}
-        run: node tools/commands/release/verify-content-mapper-bindings.ts --repo "$GITHUB_REPOSITORY" --expiry-margin-days 14
+        run: node .x/commands/release/verify-content-mapper-bindings.ts --repo "$GITHUB_REPOSITORY" --expiry-margin-days 14

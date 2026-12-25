@@ -1,7 +1,7 @@
 //! Original syntax capability of a source-factory JSX root.
 
 use super::{L2Markup, L2Origin, texts};
-use vize_atelier_jsx::{SyntaxRoot, l2::JsxL2Root};
+use vize_compiler_jsx::{SyntaxRoot, l2::JsxL2Root};
 
 impl<'a> L2Markup<'a> {
     /// View one JSX/TSX render root's P2-16 L2 projection.
@@ -61,7 +61,7 @@ impl<'a> L2Markup<'a> {
 
     /// Only the original source/prepared-module driver grants TSRX syntax
     /// custody. A caller-created generic artifact keeps no such capability.
-    pub(crate) fn from_tsrx_artifact(artifact: &'a vize_l2::artifact::L2Template<'a>) -> Self {
+    pub(crate) fn from_tsrx_artifact(artifact: &'a vize_ir_l2::artifact::L2Template<'a>) -> Self {
         let mut markup = Self::from_artifact(artifact);
         markup.origin = L2Origin::Tsrx;
         markup

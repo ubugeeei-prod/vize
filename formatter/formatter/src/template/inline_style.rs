@@ -5,7 +5,7 @@
 //! a comment, an entity or an escape stays as written, and so does any
 //! declaration that is not `name: value`.
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 pub(super) fn normalize(value: &str) -> Option<String> {
     if value.contains(['\n', '\r', '{', '}', '&', '\\']) || value.contains("/*") {

@@ -8,8 +8,8 @@
 //! the rewritten text unconsumed ([`prefix::Site::Raw`]).
 
 use alloc::borrow::ToOwned;
-use vize_l0::{String, cstr};
-use vize_l2::expr::ExprRef;
+use vize_ir_l2::expr::ExprRef;
+use vize_shared_lib::{String, cstr};
 
 use super::js::RawJs;
 use super::options::BindingTable;
@@ -242,8 +242,8 @@ impl<'b> TransformExpressions<'b> {
     pub fn enter_for_bindings(
         &mut self,
         aliases: [Option<&str>; 3],
-        spans: [Option<vize_l0::Span>; 3],
-        facts: Option<&vize_l2::scope::ScopeAnalysis>,
+        spans: [Option<vize_shared_lib::Span>; 3],
+        facts: Option<&vize_ir_l2::scope::ScopeAnalysis>,
     ) -> TransformScopeMark {
         let mark = TransformScopeMark(self.scope.mark());
         self.scope.push_for_bindings(aliases, spans, facts, false);

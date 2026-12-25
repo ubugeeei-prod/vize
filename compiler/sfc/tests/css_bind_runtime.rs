@@ -3,8 +3,8 @@
 use std::io::Write;
 use std::path::Path;
 use std::process::{Command, Stdio};
-use vize_atelier_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
-use vize_l0::{String, cstr};
+use vize_compiler_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+use vize_shared_lib::{String, cstr};
 
 #[test]
 fn css_bind_expressions_resolve_in_client_getters_and_ssr_html() {
@@ -40,12 +40,12 @@ const fogOpacity = ref(0.5)
             let ssr = compile_sfc(&descriptor, options).expect("compile SSR");
             assert!(client.errors.is_empty(), "{:?}", client.errors);
             assert!(ssr.errors.is_empty(), "{:?}", ssr.errors);
-            let pipeline = vize_atelier_sfc::vite_plugin::transform_css_vars_for_pipeline(
+            let pipeline = vize_compiler_sfc::vite_plugin::transform_css_vars_for_pipeline(
                 &descriptor.styles[0].content,
                 "data-v-f82a533a",
             );
             let delegated =
-                vize_atelier_sfc::vite_plugin::transform_css_vars_for_pipeline_with_context(
+                vize_compiler_sfc::vite_plugin::transform_css_vars_for_pipeline_with_context(
                     &descriptor.styles[0].content,
                     "data-v-f82a533a",
                     is_prod.then_some("app/pages/index.vue"),

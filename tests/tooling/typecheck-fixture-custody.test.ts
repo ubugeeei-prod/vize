@@ -11,11 +11,11 @@ import {
   typecheckProvider,
   typecheckProviderRoot,
   verifyTypecheckProviderSource,
-} from "../../tools/support/compat/fixtures/typecheck-baseline-provider.ts";
-import { typecheckPreparationIdentity } from "../../tools/support/compat/fixtures/typecheck-input-overlays.ts";
-import { readAndValidateDependencyPreparation } from "../../tools/support/compat/fixtures/typecheck-divergence-provenance.mjs";
-import { installArguments } from "../../tools/support/compat/fixtures/typecheck-package-manager.ts";
-import { collectVueInputPaths } from "../../tools/support/compat/fixtures/tool-matrix-inputs.ts";
+} from "../../.x/support/compat/fixtures/typecheck-baseline-provider.ts";
+import { typecheckPreparationIdentity } from "../../.x/support/compat/fixtures/typecheck-input-overlays.ts";
+import { readAndValidateDependencyPreparation } from "../../.x/support/compat/fixtures/typecheck-divergence-provenance.mjs";
+import { installArguments } from "../../.x/support/compat/fixtures/typecheck-package-manager.ts";
+import { collectVueInputPaths } from "../../.x/support/compat/fixtures/tool-matrix-inputs.ts";
 
 import { processResultArgs } from "./support/program-path.ts";
 import { retainFixtureCommand } from "./support/typecheck-fixture-custody.ts";
@@ -214,7 +214,7 @@ test("provider descriptors participate in fixture preparation custody", () => {
 test("source-provider verification still executes through a linked tooling directory", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-provider-linked-cli-"));
   try {
-    const tools = fileURLToPath(new URL("../../tools", import.meta.url));
+    const tools = fileURLToPath(new URL("../../.x", import.meta.url));
     const link = path.join(root, "tools");
     fs.symlinkSync(tools, link, process.platform === "win32" ? "junction" : "dir");
     const executable = path.join(link, "support/compat/fixtures/typecheck-baseline-provider.ts");

@@ -21,7 +21,7 @@ runs {
       name = "Install source library test browser"
       `if` = "${{ success() && job.status == 'success' && (inputs.partition == 'all' || inputs.partition == 'ui') }}"
       uses = "./.github/actions/install-playwright-browsers"
-      with { workspace = "./npm/lib/button" }
+      with { workspace = "./ui/lib/button" }
     }
     // Composite success() scopes to this action; also retain the outer job guard.
     new Dynamic {
@@ -49,7 +49,7 @@ runs {
       `if` = "${{ success() && job.status == 'success' && (inputs.partition == 'all' || inputs.partition == 'original-project') }}"
       shell = "bash"
       env { VIZE_N8N_BASELINE_MODE = "partitioned" }
-      run = "node npm/linter/oxlint/scripts/check-project-transport.mjs"
+      run = "node linter/adapters/oxlint/scripts/check-project-transport.mjs"
     }
     new Dynamic {
       name = "Preserve public native formatter evidence"
@@ -57,7 +57,7 @@ runs {
       uses = ci.uploadArtifact
       with {
         name = "public-native-formatter-${{ github.sha }}-${{ github.run_attempt }}-${{ github.job }}-${{ inputs.partition }}"
-        path = "npm/native/.artifacts/native/formatter-history/**"
+        path = "ffi/node/.artifacts/native/formatter-history/**"
         `if-no-files-found` = "warn"
         `retention-days` = 14
       }
@@ -98,7 +98,7 @@ runs {
       `if` = "${{ always() && steps.original-project-qualification.outcome == 'success' && steps.original-project-evidence.outcome == 'success' }}"
       shell = "bash"
       env { VIZE_OXLINT_STAGING_DIRECTORY = "${{ steps.original-project-qualification.outputs.staging-directory }}" }
-      run = "node npm/linter/oxlint/scripts/project-native-staging.ts --cleanup"
+      run = "node linter/adapters/oxlint/scripts/project-native-staging.ts --cleanup"
     }
     new Dynamic {
       name = "Preserve bounded JS native fault diagnostics"

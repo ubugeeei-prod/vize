@@ -37,7 +37,7 @@ impl fmt::Display for AliasReference<'_> {
     }
 }
 
-impl vize_l0::ts_emit::EmitLen for AliasReference<'_> {
+impl vize_shared_lib::ts_emit::EmitLen for AliasReference<'_> {
     fn hole_len(&self) -> usize {
         let mut len = self.name.len();
         if let Some(arguments) = self.arguments {
@@ -47,7 +47,9 @@ impl vize_l0::ts_emit::EmitLen for AliasReference<'_> {
     }
 }
 
-impl<B: vize_l0::ts_emit::TsBuf> vize_l0::ts_emit::EmitHole<B> for AliasReference<'_> {
+impl<B: vize_shared_lib::ts_emit::TsBuf> vize_shared_lib::ts_emit::EmitHole<B>
+    for AliasReference<'_>
+{
     fn emit_hole(&self, buffer: &mut B) {
         buffer.push_ts_str(self.name);
         if let Some(arguments) = self.arguments {

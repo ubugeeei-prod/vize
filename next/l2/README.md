@@ -1,6 +1,9 @@
-# vize_l2
+# vize_ir_l2
 
-`vize_l2` is Davinci's input-neutral semantic IR. Dialect-specific lowering
+> **Experimental.** This package can change in any release. See the
+> [support tiers](https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#rust-crate-support-tiers).
+
+`vize_ir_l2` is Davinci's input-neutral semantic IR. Dialect-specific lowering
 crates use its operations, provenance, scope, and invariant checks.
 
 The optional `expression-queries` feature exposes the resolved uses in one

@@ -4,12 +4,13 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { analyzeLegacyFix } from "../../tools/support/compat/github/report-legacy-fix-fixtures.ts";
-import { VAPOR_STYLE_API_CASE_ID } from "../../tools/support/compat/github/vapor-style-api-fixtures.ts";
+import { analyzeLegacyFix } from "../../.x/support/compat/github/report-legacy-fix-fixtures.ts";
+import { VAPOR_STYLE_API_CASE_ID } from "../../.x/support/compat/github/vapor-style-api-fixtures.ts";
 
 import type compilerManifest from "../_fixtures/differential/compiler/manifest.json";
 import type styleAuthority from "../_fixtures/differential/compiler/vapor-literal-object-styles-10749/authority.json";
 import type admissionSourcePairs from "../_fixtures/differential/compiler/vapor-literal-object-styles-10749/admission-source-pairs.json";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 type Manifest = typeof compilerManifest;
 type StyleRows = Manifest["vaporStyleApiCases"];
@@ -104,7 +105,7 @@ function observe({
       if (side === "base") return null;
       if (file.startsWith("tests/_fixtures/differential/compiler/unit-only-ssr-control/"))
         file = file.replace("/unit-only-ssr-control/", `/${originalRoot}/`);
-      const actual = path.join(root, file);
+      const actual = recordedSource(file);
       if (!fs.existsSync(actual)) return null;
       const bytes = afterSources.get(file) ?? fs.readFileSync(actual);
       return future && file === sourcePaths[0] ? Buffer.concat([bytes, Buffer.from("\n")]) : bytes;

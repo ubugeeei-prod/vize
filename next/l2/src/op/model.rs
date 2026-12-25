@@ -12,7 +12,7 @@
 //! declaration** (charter #23 tiering); the compiler's obligation ends at
 //! selecting the realization and preserving this contract.
 
-use vize_l0::{Span, Vec};
+use vize_shared_lib::{Span, Vec};
 
 use super::{Attribute, DynamicName};
 use crate::expr::ExprRef;

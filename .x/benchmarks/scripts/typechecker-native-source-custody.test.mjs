@@ -19,12 +19,12 @@ import {
 } from "./typechecker-native-source-custody.mjs";
 
 const WORKFLOW = ".github/workflows/04-typechecker-native-phases.yml";
-const PREFIX = "tools/benchmarks/scripts/";
+const PREFIX = ".x/benchmarks/scripts/";
 const ORIGINAL = [
   WORKFLOW,
-  "crates/vize_canon/examples/native_phase_projection.rs",
-  "docs/davinci/decisions/2026-09-27-level-restructure.md",
-  "docs/davinci/decisions/2026-10-04-typechecker-native-phases.md",
+  "typechecker/typechecker/examples/native_phase_projection.rs",
+  "docs/next/decisions/2026-09-27-level-restructure.md",
+  "docs/next/decisions/2026-10-04-typechecker-native-phases.md",
   ...[
     "typechecker-native-phases.mjs",
     "typechecker-native-phase-capture.mjs",
@@ -43,7 +43,7 @@ const BRIDGES = [
   "pnpm-lock.yaml",
   ...["corpus", "leaf-corpus", "protocol"].map((name) => PREFIX + `type-snapshot-cli-${name}.mjs`),
 ];
-const PRODUCTION = "crates/vize_canon/src/lib.rs";
+const PRODUCTION = "typechecker/typechecker/src/lib.rs";
 
 function git(root, ...args) {
   const result = spawnSync("git", args, { cwd: root, encoding: "utf8", timeout: 30_000 });
@@ -287,7 +287,7 @@ for (const side of ["sourceRoot", "driverRoot"]) {
     await test(`manual rejects ${state} build inputs in ${side}`, () => {
       fixture((f) => {
         const options = manual(f);
-        const path = state === "untracked" ? "crates/vize/build.rs" : PRODUCTION;
+        const path = state === "untracked" ? "cli/vize/build.rs" : PRODUCTION;
         put(options[side], path, "uncommitted build input\n");
         if (state === "staged") git(options[side], "add", path);
         assert.throws(

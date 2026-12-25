@@ -1,11 +1,11 @@
 //! TS-16 laws for the L3 extraction page.
 
-use vize_l0::dump::{Dump, Error as DumpError, Mode as DumpMode};
-use vize_l0::{Span, String, cstr};
-use vize_l3::extract::dump::{Page as ExtractionPage, Record as DumpDecision};
-use vize_l3::extract::{Decision, DecisionKind, Delta, Metric, Reason};
-use vize_l3::op::OpId;
-use vize_l3::placement::Placement;
+use vize_ir_l3::extract::dump::{Page as ExtractionPage, Record as DumpDecision};
+use vize_ir_l3::extract::{Decision, DecisionKind, Delta, Metric, Reason};
+use vize_ir_l3::op::OpId;
+use vize_ir_l3::placement::Placement;
+use vize_shared_lib::dump::{Dump, Error as DumpError, Mode as DumpMode};
+use vize_shared_lib::{Span, String, cstr};
 
 const CANONICAL: &str = "\
 [s3-extraction-folio]

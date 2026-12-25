@@ -1,46 +1,46 @@
 [workspace]
 resolver = "3"
-exclude = ["upstream/forks/oxc_parser_compat", "tests/formal/creusot"]
+exclude = [".x/upstream/forks/oxc_parser_compat", "tests/formal/creusot"]
 members = [
-  "upstream/forks/parcel_sourcemap",
-  "upstream/forks/lightningcss",
-  "upstream/forks/oxc_parser",
-  "upstream/forks/oxc_formatter",
-  "upstream/forks/oxc_formatter_core",
-  "upstream/forks/oxlint_html_renderer186",
-  "crates/vize_carton",
-  "crates/vize_relief",
-  "crates/vize_armature",
-  "crates/vize_croquis",
-  "crates/vize_croquis_cf",
-  "crates/vize_atelier_core",
-  "crates/vize_atelier_dom",
-  "crates/vize_atelier_vapor",
-  "crates/vize_atelier_ssr",
-  "crates/vize_atelier_sfc",
-  "crates/vize_atelier_jsx",
-  "crates/vize_vitrine",
-  "crates/vize",
-  "crates/vize_canon",
-  "crates/vize_patina",
-  "crates/vize_glyph",
-  "crates/vize_musea",
-  "crates/vize_maestro",
-  "crates/vize_curator",
-  "davinci/vize_l0_derive",
-  "davinci/vize_l2",
-  "davinci/vize_l3",
-  "davinci/vize_l1_to_l2",
-  "davinci/vize_l2_to_l3",
-  "davinci/vize_l1",
-  "davinci/vize_l4",
-  "davinci/vize_l0",
-  "crates/vize_fresco",
-  "crates/vize_doctor",
-  "crates/vize_incremental",
-  "npm/builder/parcel-native",
-  "tools/benchmarks/crates/davinci_harness",
-  "tools/benchmarks/crates/vize",
+  ".x/upstream/forks/parcel_sourcemap",
+  ".x/upstream/forks/lightningcss",
+  ".x/upstream/forks/oxc_parser",
+  ".x/upstream/forks/oxc_formatter",
+  ".x/upstream/forks/oxc_formatter_core",
+  ".x/upstream/forks/oxlint_html_renderer186",
+  "shared/carton",
+  "compiler/ast",
+  "compiler/parser",
+  "semantic/semantic",
+  "semantic/project",
+  "compiler/legacy/atelier_core",
+  "compiler/vdom",
+  "compiler/vapor",
+  "compiler/ssr",
+  "compiler/sfc",
+  "compiler/jsx",
+  "ffi/ffi",
+  "cli/vize",
+  "typechecker/typechecker",
+  "linter/linter",
+  "formatter/formatter",
+  "gallery/gallery",
+  "language_tools/server",
+  "inspector/inspector",
+  "shared/shared_lib_derive",
+  "next/l2",
+  "next/l3",
+  "next/l1_to_l2",
+  "next/l2_to_l3",
+  "next/l1",
+  "next/emitter",
+  "shared/shared_lib",
+  "tui/tui",
+  "inspector/doctor",
+  "shared/incremental",
+  "builders/parcel-native",
+  ".x/benchmarks/crates/davinci_harness",
+  ".x/benchmarks/crates/vize",
   "tests/davinci_test_support",
   "tests/vize_test_runner",
   "examples/poc-moonbit",
@@ -62,49 +62,49 @@ repository = "https://github.com/ubugeeei-prod/vize"
 
 [workspace.dependencies]
 # Publishable internal crates (path for local dev, version fallback for crates.io)
-vize_carton = { path = "crates/vize_carton", version = "=0.474.0" }
-vize_relief = { path = "crates/vize_relief", version = "=0.474.0" }
-vize_armature = { path = "crates/vize_armature", version = "=0.474.0" }
-vize_croquis = { path = "crates/vize_croquis", version = "=0.474.0" }
-vize_croquis_cf = { path = "crates/vize_croquis_cf", version = "=0.474.0" }
-vize_atelier_core = { path = "crates/vize_atelier_core", version = "=0.474.0" }
-vize_atelier_dom = { path = "crates/vize_atelier_dom", version = "=0.474.0" }
-vize_atelier_vapor = { path = "crates/vize_atelier_vapor", version = "=0.474.0" }
-vize_atelier_ssr = { path = "crates/vize_atelier_ssr", version = "=0.474.0" }
-vize_atelier_sfc = { path = "crates/vize_atelier_sfc", version = "=0.474.0", default-features = false }
-vize_atelier_jsx = { path = "crates/vize_atelier_jsx", version = "=0.474.0" }
-vize_musea = { path = "crates/vize_musea", version = "=0.474.0" }
-vize_patina = { path = "crates/vize_patina", version = "=0.474.0" }
-vize_canon = { path = "crates/vize_canon", version = "=0.474.0", default-features = false }
-vize_fresco = { path = "crates/vize_fresco", version = "=0.474.0", default-features = false }
-vize_doctor = { path = "crates/vize_doctor", version = "=0.474.0" }
-vize_incremental = { path = "crates/vize_incremental", version = "=0.474.0" }
-vize_glyph = { path = "crates/vize_glyph", version = "=0.474.0" }
-vize_maestro = { path = "crates/vize_maestro", version = "=0.474.0" }
+vize_carton = { path = "shared/carton", version = "=0.474.0" }
+vize_ast = { path = "compiler/ast", version = "=0.474.0" }
+vize_parser = { path = "compiler/parser", version = "=0.474.0" }
+vize_semantic = { path = "semantic/semantic", version = "=0.474.0" }
+vize_semantic_project = { path = "semantic/project", version = "=0.474.0" }
+vize_atelier_core = { path = "compiler/legacy/atelier_core", version = "=0.474.0" }
+vize_compiler_vdom = { path = "compiler/vdom", version = "=0.474.0" }
+vize_compiler_vapor = { path = "compiler/vapor", version = "=0.474.0" }
+vize_compiler_ssr = { path = "compiler/ssr", version = "=0.474.0" }
+vize_compiler_sfc = { path = "compiler/sfc", version = "=0.474.0", default-features = false }
+vize_compiler_jsx = { path = "compiler/jsx", version = "=0.474.0" }
+vize_gallery = { path = "gallery/gallery", version = "=0.474.0" }
+vize_linter = { path = "linter/linter", version = "=0.474.0" }
+vize_typechecker = { path = "typechecker/typechecker", version = "=0.474.0", default-features = false }
+vize_tui = { path = "tui/tui", version = "=0.474.0", default-features = false }
+vize_doctor = { path = "inspector/doctor", version = "=0.474.0" }
+vize_incremental = { path = "shared/incremental", version = "=0.474.0" }
+vize_formatter = { path = "formatter/formatter", version = "=0.474.0" }
+vize_language_server = { path = "language_tools/server", version = "=0.474.0" }
 
 # Workspace-only internal crates (always use the local path)
-davinci_harness = { path = "tools/benchmarks/crates/davinci_harness" }
+davinci_harness = { path = ".x/benchmarks/crates/davinci_harness" }
 davinci_test_support = { path = "tests/davinci_test_support" }
-vize_vitrine = { path = "crates/vize_vitrine", default-features = false }
-vize_curator = { path = "crates/vize_curator" }
+vize_ffi = { path = "ffi/ffi", default-features = false }
+vize_inspector = { path = "inspector/inspector" }
 
 # Publishable Davinci stage infrastructure. Stage crates keep their physical
 # names and version fallbacks so a publishable consumer can resolve the same
 # dependency graph from crates.io.
-vize_l0_derive = { path = "davinci/vize_l0_derive", version = "=0.474.0" }
+vize_shared_lib_derive = { path = "shared/shared_lib_derive", version = "=0.474.0" }
 
 # Level dependencies use physical package identities. L0 owns the shared
 # foundation; the legacy Carton package re-exports it.
-vize_l0 = { path = "davinci/vize_l0", version = "=0.474.0" }
-vize_l1 = { path = "davinci/vize_l1", version = "=0.474.0" }
-vize_l2 = { path = "davinci/vize_l2", version = "=0.474.0" }
-vize_l3 = { path = "davinci/vize_l3", version = "=0.474.0" }
-vize_l1_to_l2 = { path = "davinci/vize_l1_to_l2", version = "=0.474.0" }
-vize_l2_to_l3 = { path = "davinci/vize_l2_to_l3", version = "=0.474.0" }
-vize_l4 = { path = "davinci/vize_l4", version = "=0.474.0" }
+vize_shared_lib = { path = "shared/shared_lib", version = "=0.474.0" }
+vize_ir_l1 = { path = "next/l1", version = "=0.474.0" }
+vize_ir_l2 = { path = "next/l2", version = "=0.474.0" }
+vize_ir_l3 = { path = "next/l3", version = "=0.474.0" }
+vize_ir_l1_to_l2 = { path = "next/l1_to_l2", version = "=0.474.0" }
+vize_ir_l2_to_l3 = { path = "next/l2_to_l3", version = "=0.474.0" }
+vize_compiler_emitter = { path = "next/emitter", version = "=0.474.0" }
 
 # OXC dependencies (pinned to a specific upstream revision for reproducibility)
-oxc_parser = { package = "vize_oxc_parser", version = "=0.474.0", path = "upstream/forks/oxc_parser" }
+oxc_parser = { package = "vize_oxc_parser", version = "=0.474.0", path = ".x/upstream/forks/oxc_parser" }
 oxc_ast = { version = "0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f" }
 oxc_ast_visit = { version = "0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f" }
 oxc_estree = { version = "0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f" }
@@ -120,12 +120,12 @@ oxc_semantic = { version = "0.142.0", git = "https://github.com/oxc-project/oxc"
 oxc_transformer = { version = "0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f" }
 oxc_codegen = { version = "0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f" }
 # Upstream does not publish oxc_formatter or oxc_formatter_core to crates.io, so Vize
-# publishes pinned copies of both so that vize_glyph and vize_maestro can be published.
+# publishes pinned copies of both so that vize_formatter and vize_language_server can be published.
 # `oxc_formatter_core` carries the language-agnostic option types (`IndentStyle`,
 # `IndentWidth`, `LineEnding`, `LineWidth`) that `oxc_formatter` takes but does not
 # re-export.
-oxc_formatter = { package = "vize_oxc_formatter", version = "=0.474.0", path = "upstream/forks/oxc_formatter" }
-oxc_formatter_core = { package = "vize_oxc_formatter_core", version = "=0.474.0", path = "upstream/forks/oxc_formatter_core" }
+oxc_formatter = { package = "vize_oxc_formatter", version = "=0.474.0", path = ".x/upstream/forks/oxc_formatter" }
+oxc_formatter_core = { package = "vize_oxc_formatter_core", version = "=0.474.0", path = ".x/upstream/forks/oxc_formatter_core" }
 
 # Serialization and schema formats
 serde = { version = "1.0.229", features = ["derive"] }
@@ -221,8 +221,8 @@ mimalloc = "0.1.52"
 
 # CSS
 cssparser = "0.37.0"
-lightningcss = { package = "vize_lightningcss", version = "=0.474.0", path = "upstream/forks/lightningcss" }
-parcel_sourcemap = { package = "vize_parcel_sourcemap", version = "=0.474.0", path = "upstream/forks/parcel_sourcemap" }
+lightningcss = { package = "vize_lightningcss", version = "=0.474.0", path = ".x/upstream/forks/lightningcss" }
+parcel_sourcemap = { package = "vize_parcel_sourcemap", version = "=0.474.0", path = ".x/upstream/forks/parcel_sourcemap" }
 parcel_selectors = "0.28.3"
 
 # Terminal / layout
@@ -251,7 +251,7 @@ corsa_lsp = { package = "corsa_lsp", version = "=2.0.0-beta.9" }
 corsa_runtime = { package = "corsa_runtime", version = "=2.0.0-beta.9" }
 
 # Shared lint contract. A member opts in with `[lints] workspace = true` once it
-# is clean; `node tools/ci/commands/check-workspace-lints.ts` tracks who is left.
+# is clean; `node .x/ci/commands/check-workspace-lints.ts` tracks who is left.
 #
 # Panic-free: shipped code (lib + bin targets) must not abort on any input, so
 # every explicit and implicit panic path is denied. Test code is exempt through
@@ -342,4 +342,4 @@ strip = "symbols"
 # Keep transitive upstream consumers (notably the formatter) on the same parser.
 # Published Vize crates use the direct vize_oxc_parser dependency above.
 [patch."https://github.com/oxc-project/oxc"]
-oxc_parser = { path = "upstream/forks/oxc_parser_compat" }
+oxc_parser = { path = ".x/upstream/forks/oxc_parser_compat" }

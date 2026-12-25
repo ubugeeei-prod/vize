@@ -9,7 +9,7 @@ use crate::linter::corsa_session::{ExpressionFact, ExpressionQuery};
 use corsa::lint::LintNode;
 use serde_json::{Value, json};
 use syntax::{call_arguments, has_expression_body, range_of, super_call_base, type_super_callee};
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 
 /// Argument positions loaded beyond the argument count, so a spread tuple can
 /// still be matched against the parameters after it.

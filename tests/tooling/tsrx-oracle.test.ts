@@ -44,7 +44,7 @@ test("the catalog and the decision record pin the installed compiler", () => {
   );
   assert.deepEqual(pinned, installed);
   const record = readFileSync(
-    join(repoRoot, "docs/davinci/decisions/2026-11-09-6858-tsrx-vue-profile.md"),
+    join(repoRoot, "docs/next/decisions/2026-11-09-6858-tsrx-vue-profile.md"),
     "utf8",
   );
   for (const [name, version] of Object.entries(installed)) {

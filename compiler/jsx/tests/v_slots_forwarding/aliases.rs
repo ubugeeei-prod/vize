@@ -15,7 +15,7 @@ fn assert_camel_alias(source: &str, config: &JsxCompileConfig, errors: usize) {
         "{source}: {:?}",
         expected.diagnostics
     );
-    let diagnostics = |input: &str, output: &vize_atelier_jsx::JsxCompileOutput| {
+    let diagnostics = |input: &str, output: &vize_compiler_jsx::JsxCompileOutput| {
         output
             .diagnostics
             .iter()

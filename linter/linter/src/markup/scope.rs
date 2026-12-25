@@ -11,9 +11,9 @@ use super::l2::{L2ElementOp, L2Markup};
 use super::loc_to_range;
 use super::relief_scopes::ReliefChain;
 use crate::ir::ByteRange;
-use vize_l2::expr::{ExprRef, OpaqueReason};
-use vize_l2::op::{AndOp, ForOp, IfOp, OriginalForOp};
-use vize_relief::{DirectiveNode, ElementNode, ExpressionNode, ForNode, IfNode, TemplateChildNode};
+use vize_ast::{DirectiveNode, ElementNode, ExpressionNode, ForNode, IfNode, TemplateChildNode};
+use vize_ir_l2::expr::{ExprRef, OpaqueReason};
+use vize_ir_l2::op::{AndOp, ForOp, IfOp, OriginalForOp};
 
 #[derive(Clone, Copy)]
 enum MarkupConditionalInner<'a> {
@@ -240,8 +240,8 @@ impl<'a> MarkupList<'a> {
 
 fn walk_list_elements<'a>(
     doc: &'a L2Markup<'a>,
-    span: vize_l0::Span,
-    region: &'a [vize_l2::op::Op<'a>],
+    span: vize_shared_lib::Span,
+    region: &'a [vize_ir_l2::op::Op<'a>],
     visitor: &mut impl FnMut(MarkupElement<'a>),
 ) {
     match scope_region(doc, span, region) {
@@ -262,7 +262,7 @@ fn split_directive<'a>(directive: &'a DirectiveNode<'a>) -> Option<(Option<&'a s
     let Some(ExpressionNode::Simple(value)) = directive.exp.as_ref() else {
         return None;
     };
-    let (alias, source) = vize_l1_to_l2::lower::split_v_for_value(value.content)?;
+    let (alias, source) = vize_ir_l1_to_l2::lower::split_v_for_value(value.content)?;
     let alias = alias.map(str::trim).filter(|text| !text.is_empty());
     Some(source.trim())
         .filter(|text| !text.is_empty())

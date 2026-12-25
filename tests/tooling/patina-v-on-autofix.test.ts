@@ -6,8 +6,8 @@ import { test } from "node:test";
 import {
   nativeHistoryReceipt,
   validateNativeHistoryBuild,
-} from "../../npm/native/scripts/formatter-history-build.mts";
-import { asRecord, asString, parseJson } from "../../tools/support/json-value.ts";
+} from "../../ffi/node/scripts/formatter-history-build.mts";
+import { asRecord, asString, parseJson } from "../../.x/support/json-value.ts";
 import {
   apply,
   cases,
@@ -32,7 +32,7 @@ const packets: unknown[] = [];
 let completedTests = 0;
 function native(): Binding {
   if (binding) return binding;
-  const directory = join(root, "npm/native");
+  const directory = join(root, "ffi/node");
   const bytes = readFileSync(nativeHistoryReceipt(directory));
   const receipt = asRecord(parseJson(bytes.toString()));
   validateNativeHistoryBuild(directory, receipt);

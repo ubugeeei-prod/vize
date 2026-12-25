@@ -28,7 +28,7 @@ mod test_support;
 
 use crate::rule::{Rule, RuleRegistry};
 use settings::TailwindConfig;
-use vize_l0::config::TailwindRuleOptions;
+use vize_shared_lib::config::TailwindRuleOptions;
 
 pub use enforce_canonical_classes::TailwindEnforceCanonicalClasses;
 pub use enforce_consistent_class_order::TailwindEnforceConsistentClassOrder;
@@ -102,7 +102,7 @@ pub(crate) fn configure(registry: &mut RuleRegistry, options: &TailwindRuleOptio
 /// Class restrictions preserve the stable public TailwindRuleOptions layout.
 pub(crate) fn configure_restrictions(
     registry: &mut RuleRegistry,
-    options: &vize_l0::config::ConfigLintRuleOptions,
+    options: &vize_shared_lib::config::ConfigLintRuleOptions,
 ) {
     let Some(restrictions) = options.tailwind_restricted_classes() else {
         return;

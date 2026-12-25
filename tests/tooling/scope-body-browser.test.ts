@@ -51,11 +51,11 @@ function capture(value: unknown): Capture {
     source: string(row.source),
   };
 }
-const root = new URL("../../crates/vize_atelier_sfc/tests/fixtures/", import.meta.url);
+const root = new URL("../../compiler/sfc/tests/fixtures/", import.meta.url);
 const pack = object(read(new URL("scope-body-10810.json.txt", root)));
 const cases = array(pack.cases).map(scopeCase);
 const before = object(read(new URL("scope-body-before-public-0.600.0.json.txt", root)));
-const fromUi = createRequire(new URL("../../npm/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
 const compiler = fromUi("@vue/compiler-sfc") as {
   version: string;
   compileStyle(options: { source: string; filename: string; id: string; scoped: boolean }): {

@@ -1,9 +1,9 @@
 //! Original field types/order, independent of the new enum's unit variants.
-use vize_l0::{Span, String};
-use vize_l2::{
+use vize_ir_l2::{
     file::{Declaration, DeclarationKind, InitializerKind, Namespace, ScopeId, ScriptUnitId},
     resolution::BindingId,
 };
+use vize_shared_lib::{Span, String};
 
 #[allow(dead_code)]
 enum OriginalInitializerKind {

@@ -14,12 +14,12 @@ import {
   type CorpusChildren,
   type CorpusNode,
   type VueFile,
-} from "../../tools/support/compat/github/canonical-corpus-logical-walk.ts";
+} from "../../.x/support/compat/github/canonical-corpus-logical-walk.ts";
 import {
   collectNativePhysical,
   parseNativeVector,
   type NativeObservation,
-} from "../../tools/support/compat/github/canonical-corpus-native-walk.ts";
+} from "../../.x/support/compat/github/canonical-corpus-native-walk.ts";
 import { kernelPrefixObserver } from "./support/kernel-prefix-observation.ts";
 import { captureKernelObservation } from "./support/kernel-prefix-assertions.ts";
 

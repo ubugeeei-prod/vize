@@ -54,7 +54,7 @@
       },
       {
         "file": "davinci/vize_l2/src/lang/js/jsx_body/markup/prepare.rs",
-        "sha256": "a66f003e4d66da203e7bc3fa6f661c13859fb2261def0e90dee152b4bc310dfa"
+        "sha256": "952bda29e46db4cafbb440fae68f7e8732b6e8c0f0bf1224b5c84322779c7c56"
       },
       {
         "file": "davinci/vize_l2/src/lang/js/jsx_body/markup/tests.rs",

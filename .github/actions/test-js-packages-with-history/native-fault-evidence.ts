@@ -33,8 +33,8 @@ export const observers = {
   taskDetails: () => runCapture(["vp", "run", "--last-details"], false, 10_000),
 };
 export const uiConformancePhases = [
-  { name: "native-build", command: ["vp", "run", "--filter", "./npm/native", "build:ci"] },
-  { name: "ui-check", command: ["vp", "run", "--filter", "./npm/ui", "check"] },
+  { name: "native-build", command: ["vp", "run", "--filter", "./ffi/node", "build:ci"] },
+  { name: "ui-check", command: ["vp", "run", "--filter", "./ui/ui", "check"] },
 ];
 type Invocation = { command: string[] } | { uiConformance: true };
 

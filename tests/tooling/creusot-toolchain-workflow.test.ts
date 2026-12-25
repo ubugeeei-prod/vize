@@ -24,7 +24,7 @@ const baseline: unknown = JSON.parse(
 );
 assert.equal(
   createHash("sha256").update(JSON.stringify(baseline)).digest("hex"),
-  "8e3f7f72e8d2ad35b09e25102b421858e45388f1a1e4e08b53112fea17fc7724",
+  "c001964d5232e36f062cc8832c4de300c6c285b70a0d1987412da7a39f4de4aa",
   "frozen original workflow differs",
 );
 const originalWorkflow = record(baseline);
@@ -103,7 +103,7 @@ function validateWorkflow(value: Record<string, unknown>): void {
     record(guard.env).EXPECTED_TOOLCHAIN_MANIFEST_SHA256,
     "${{ needs.prepare-toolchain.outputs.sha256 }}",
   );
-  assert.equal(guard.run, "node tools/ci/commands/creusot-toolchain-custody.ts");
+  assert.equal(guard.run, "node .x/ci/commands/creusot-toolchain-custody.ts");
   for (const job of [proof, producer]) {
     for (const entry of steps(job)) {
       if (entry.name !== "Cache the Creusot toolchain")
@@ -167,7 +167,7 @@ function validateWorkflow(value: Record<string, unknown>): void {
       TOOLCHAIN_OPERATION: "verify",
       EXPECTED_TOOLCHAIN_MANIFEST_SHA256: "${{ needs.prepare-toolchain.outputs.sha256 }}",
     },
-    run: "node tools/ci/commands/creusot-toolchain-custody.ts",
+    run: "node .x/ci/commands/creusot-toolchain-custody.ts",
   });
   const proofNames = steps(proof).map((entry) => entry.name);
   assert(proofNames.indexOf(guard.name) < proofNames.indexOf(download.name));
@@ -182,13 +182,13 @@ function validateWorkflow(value: Record<string, unknown>): void {
     name: "Seal the actual build-only toolchain closure",
     id: "toolchain",
     env: { TOOLCHAIN_OPERATION: "create" },
-    run: "node tools/ci/commands/creusot-toolchain-custody.ts",
+    run: "node .x/ci/commands/creusot-toolchain-custody.ts",
   });
   const plan = step(producer, "Validate the actual proof shell before building");
   assert.deepEqual(plan, {
     name: "Validate the actual proof shell before building",
     env: { TOOLCHAIN_OPERATION: "plan-shell" },
-    run: "node tools/ci/commands/creusot-toolchain-custody.ts",
+    run: "node .x/ci/commands/creusot-toolchain-custody.ts",
   });
   const producerNames = steps(producer).map((entry) => entry.name);
   assert(producerNames.indexOf(plan.name) < producerNames.indexOf("Build the pinned toolchain"));
@@ -199,15 +199,15 @@ function validateWorkflow(value: Record<string, unknown>): void {
     const actual = record(record(value.on)[event]);
     assert(Array.isArray(actual.paths));
     const additions = [
-      "tools/ci/commands/creusot-toolchain-custody.ts",
-      "tools/ci/commands/creusot-metadata-capture.ts",
-      "tools/ci/commands/creusot-toolchain-transport.ts",
+      ".x/ci/commands/creusot-toolchain-custody.ts",
+      ".x/ci/commands/creusot-metadata-capture.ts",
+      ".x/ci/commands/creusot-toolchain-transport.ts",
       "tests/tooling/creusot-toolchain-custody.test.ts",
       "tests/tooling/creusot-toolchain-transport.test.ts",
       "tests/tooling/creusot-metadata-capture.test.ts",
       "tests/tooling/creusot-toolchain-workflow.test.ts",
       "tests/_fixtures/tooling/creusot/workflow-before-toolchain.json",
-      "tools/ci/workflows/07-proofs-creusot/workflow.pkl",
+      ".x/ci/workflows/07-proofs-creusot/workflow.pkl",
     ];
     for (const path of additions) assert(actual.paths.includes(path));
     assert.deepEqual(

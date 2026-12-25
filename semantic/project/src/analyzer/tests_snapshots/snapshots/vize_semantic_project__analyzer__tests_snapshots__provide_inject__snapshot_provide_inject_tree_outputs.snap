@@ -1,5 +1,5 @@
 ---
-source: crates/vize_croquis_cf/src/analyzer/tests_snapshots/provide_inject.rs
+source: semantic/project/src/analyzer/tests_snapshots/provide_inject.rs
 expression: output
 ---
 === Provide/Inject Tree Outputs ===

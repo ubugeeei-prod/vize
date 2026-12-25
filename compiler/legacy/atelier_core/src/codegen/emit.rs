@@ -7,7 +7,7 @@ use crate::{
     RootNode, RuntimeHelper, TemplateChildNode,
     options::{CodegenExperimentalOptions, CodegenOptions},
 };
-use vize_l0::{String, profile};
+use vize_shared_lib::{String, profile};
 
 use super::children::{generate_child_refs_force_array, is_directive_comment};
 use super::context::{CodegenContext, CodegenResult, CodegenResultWithSections, CodegenSections};
@@ -45,7 +45,7 @@ pub(super) fn generate_with_sections_and_options(
     ctx.untracked_children = untracked_children;
     ctx.jsx_class = jsx_class;
     ctx.source = match source_text {
-        Some(text) => vize_l0::String::new(text),
+        Some(text) => vize_shared_lib::String::new(text),
         None => root.source.into(),
     };
     let (preamble, map, sections) = generate_with_context(root, &mut ctx, root.source);

@@ -1,7 +1,7 @@
 use super::super::{
     BatchTypeChecker, TypeChecker, create_project_case, relative_path, resolve_test_tsgo_binary,
 };
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 /// CSS `v-bind()` arguments read the template scope the SFC compiler reads
 /// them from: an undeclared name and a missing member are reported at their

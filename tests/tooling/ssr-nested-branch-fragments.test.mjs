@@ -218,7 +218,7 @@ await test(
       gunzipSync(
         readFileSync(
           new URL(
-            "../../docs/davinci/decisions/fixtures/ssr-loop-fragments-20261016/published-0.457.0.json.gz",
+            "../../docs/next/decisions/fixtures/ssr-loop-fragments-20261016/published-0.457.0.json.gz",
             import.meta.url,
           ),
         ),

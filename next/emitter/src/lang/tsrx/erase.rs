@@ -17,7 +17,7 @@ use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
 use oxc_transformer::{TransformOptions, Transformer, TypeScriptOptions};
-use vize_l0::{Allocator, String, cstr};
+use vize_shared_lib::{Allocator, String, cstr};
 
 /// `code` as JavaScript, or why it was refused.
 pub(super) fn erase(code: &str) -> Result<String, String> {

@@ -85,8 +85,8 @@ concurrency {
 }
 
 env {
-  VIZE_TOOL_BENCH_HOSTS_DIR = "tools/benchmarks/typecheck-current-hosts"
-  VIZE_TOOL_BENCH_VUE_TSC = "tools/benchmarks/vue-tsc-current/node_modules/.bin/vue-tsc"
+  VIZE_TOOL_BENCH_HOSTS_DIR = ".x/benchmarks/typecheck-current-hosts"
+  VIZE_TOOL_BENCH_VUE_TSC = ".x/benchmarks/vue-tsc-current/node_modules/.bin/vue-tsc"
   CARGO_TERM_COLOR = "always"
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true
   VIZE_TOOL_BENCH_FILE_COUNT = "${{ github.event_name == 'workflow_dispatch' && inputs.file_count || '3000' }}"
@@ -142,21 +142,21 @@ jobs {
             - '!.github/workflows/pkg-pr-new.yml'
             - '!.github/workflows/release*.yml'
             - '!.github/workflows/title-policy.yml'
-            - '!tools/benchmarks/scripts/check-gate.mjs'
-            - '!tools/benchmarks/scripts/check-gate-env.mjs'
-            - '!tools/benchmarks/scripts/check-gate-plants.mjs'
-            - '!tools/benchmarks/scripts/check-gate-report.ts'
-            - '!editors/**'
+            - '!.x/benchmarks/scripts/check-gate.mjs'
+            - '!.x/benchmarks/scripts/check-gate-env.mjs'
+            - '!.x/benchmarks/scripts/check-gate-plants.mjs'
+            - '!.x/benchmarks/scripts/check-gate-report.ts'
+            - '!language_tools/editors/**'
             - '!tests/**'
-            - '!tools/ci/commands/github/**'
-            - '!tools/support/github/**'
-            - '!tools/support/release/publish_*/**'
-            - '!tools/support/release/release/**'
-            - '!tools/ci/commands/source-coverage.ts'
-            - '!tools/ci/commands/source-file-lengths.ts'
-            - '!tools/ci/commands/check-warning-budget.ts'
-            - '!tools/commands/release/npm/tag.ts'
-            - '!tools/support/release/inject_native_optional_deps/**'
+            - '!.x/ci/commands/github/**'
+            - '!.x/support/github/**'
+            - '!.x/support/release/publish_*/**'
+            - '!.x/support/release/release/**'
+            - '!.x/ci/commands/source-coverage.ts'
+            - '!.x/ci/commands/source-file-lengths.ts'
+            - '!.x/ci/commands/check-warning-budget.ts'
+            - '!.x/commands/release/npm/tag.ts'
+            - '!.x/support/release/inject_native_optional_deps/**'
 
           """
         }
@@ -202,29 +202,29 @@ jobs {
       ci.command("Install JS dependencies", "vp install --frozen-lockfile --prefer-offline")
       new Dynamic {
         name = "Install the pinned content-mapper hosts and Vue mapper"
-        run = "npm ci --prefix tools/benchmarks/typecheck-current-hosts --legacy-peer-deps --ignore-scripts --no-audit --no-fund"
+        run = "npm ci --prefix .x/benchmarks/typecheck-current-hosts --legacy-peer-deps --ignore-scripts --no-audit --no-fund"
       }
       new Dynamic {
         name = "Install the current vue-tsc reference"
-        run = "npm ci --prefix tools/benchmarks/vue-tsc-current --ignore-scripts --no-audit --no-fund"
+        run = "npm ci --prefix .x/benchmarks/vue-tsc-current --ignore-scripts --no-audit --no-fund"
       }
       new Dynamic {
         name = "Install the pinned Nuxt benchmark app"
         `if` = "${{ matrix.part == 'tools' }}"
-        run = "npm ci --prefix tools/benchmarks/nuxt-app --ignore-scripts --no-audit --no-fund"
+        run = "npm ci --prefix .x/benchmarks/nuxt-app --ignore-scripts --no-audit --no-fund"
       }
       ci.command("Build Vize CLI", "cargo build --release -p vize")
       new Dynamic {
         name = "Verify CSS recovery in the shipped release profile"
         `if` = "${{ matrix.part == 'tools' }}"
-        run = "cargo run --release -p vize_atelier_sfc --example css_engine_recovery"
+        run = "cargo run --release -p vize_compiler_sfc --example css_engine_recovery"
       }
       ci.command("Build native package", "vp run --workspace-root build:native")
       ci.command("Build Vite plugin package", "vp run --workspace-root build:vite-plugin")
       (ci.command("Build Nuxt package stack", "vp run --workspace-root build:nuxt-stack")) {
         `if` = "${{ matrix.part == 'tools' }}"
       }
-      (ci.command("Audit the documented vue-tsc feature differences", "node tools/benchmarks/scripts/vue-tsc-feature-audit.ts")) {
+      (ci.command("Audit the documented vue-tsc feature differences", "node .x/benchmarks/scripts/vue-tsc-feature-audit.ts")) {
         `if` = "${{ matrix.part == 'tools' }}"
       }
       new Dynamic {
@@ -361,7 +361,7 @@ jobs {
           PR_NUMBER = "${{ github.event.pull_request.number }}"
           BENCHMARK_COMMENT_KEY = "tool-${{ github.event.pull_request.head.sha }}"
         }
-        run = #"node tools/benchmarks/scripts/comment-pr.mjs --body tool-benchmark-summary.md --comment-key "$BENCHMARK_COMMENT_KEY""#
+        run = #"node .x/benchmarks/scripts/comment-pr.mjs --body tool-benchmark-summary.md --comment-key "$BENCHMARK_COMMENT_KEY""#
       }
     }
   }

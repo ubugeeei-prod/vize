@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_sfc/tests/module_mode_setup_bindings.rs
+source: compiler/sfc/tests/module_mode_setup_bindings.rs
 expression: result.code.as_str()
 ---
 import { openBlock as _openBlock, createBlock as _createBlock } from "vue"

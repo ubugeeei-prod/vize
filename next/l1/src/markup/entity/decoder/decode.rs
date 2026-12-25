@@ -148,7 +148,7 @@ fn correct_numeric_entity(number: u32) -> char {
 
 #[cfg(test)]
 mod tests {
-    use vize_l0::String;
+    use vize_shared_lib::String;
 
     use super::*;
 

@@ -10,27 +10,27 @@
       "sourceState": "actual unchanged main",
       "productionModulePins": [
         {
-          "path": "crates/vize/src/commands/check/tsconfig_inputs/glob.rs",
+          "path": "cli/vize/src/commands/check/tsconfig_inputs/glob.rs",
           "bytes": 3046,
           "sha256": "47fa98f2f8ba7fac343ff45ce634223aaf67e6d60b1f1ab53a622928b46b1c20"
         },
         {
-          "path": "crates/vize/src/commands/check/tsconfig_inputs/implicit_exclude.rs",
+          "path": "cli/vize/src/commands/check/tsconfig_inputs/implicit_exclude.rs",
           "bytes": 4206,
           "sha256": "ed043cceec5206e7ecd58a7dcf544632994af8b3bd1319cb92d6a31bb5c14445"
         },
         {
-          "path": "crates/vize/src/commands/check/tsconfig_inputs/matching.rs",
+          "path": "cli/vize/src/commands/check/tsconfig_inputs/matching.rs",
           "bytes": 4094,
           "sha256": "b6e24cfa5673186d258ac858864c52303d95fe6c556937f17918d67caf400dae"
         },
         {
-          "path": "crates/vize/src/commands/check/tsconfig_inputs/spec.rs",
+          "path": "cli/vize/src/commands/check/tsconfig_inputs/spec.rs",
           "bytes": 5772,
           "sha256": "d9f0b61f05498e61e7b9d4e9855899112895854466e78a24ea62478300ccc226"
         },
         {
-          "path": "crates/vize/src/commands/check/tsconfig_inputs/collect.rs",
+          "path": "cli/vize/src/commands/check/tsconfig_inputs/collect.rs",
           "bytes": 6353,
           "sha256": "18403a1ad066c19e5893831709a56eb71c23339d091fa3790fc166f979233049"
         }
@@ -57,27 +57,27 @@
       "sourceState": "unpublished source delta on actual main",
       "productionModulePins": [
         {
-          "path": "crates/vize/src/commands/check/tsconfig_inputs/glob.rs",
+          "path": "cli/vize/src/commands/check/tsconfig_inputs/glob.rs",
           "bytes": 3046,
           "sha256": "47fa98f2f8ba7fac343ff45ce634223aaf67e6d60b1f1ab53a622928b46b1c20"
         },
         {
-          "path": "crates/vize/src/commands/check/tsconfig_inputs/implicit_exclude.rs",
+          "path": "cli/vize/src/commands/check/tsconfig_inputs/implicit_exclude.rs",
           "bytes": 4217,
           "sha256": "bb4c9b9d53e38a2e047738688d0b11a07ce34853017e8f4a58e1f8116984aad7"
         },
         {
-          "path": "crates/vize/src/commands/check/tsconfig_inputs/matching.rs",
+          "path": "cli/vize/src/commands/check/tsconfig_inputs/matching.rs",
           "bytes": 4094,
           "sha256": "b6e24cfa5673186d258ac858864c52303d95fe6c556937f17918d67caf400dae"
         },
         {
-          "path": "crates/vize/src/commands/check/tsconfig_inputs/spec.rs",
+          "path": "cli/vize/src/commands/check/tsconfig_inputs/spec.rs",
           "bytes": 5973,
           "sha256": "ad943a736873dfed780fbca94cae1b2334a03d27f4450778187cb47e75d9c5e2"
         },
         {
-          "path": "crates/vize/src/commands/check/tsconfig_inputs/collect.rs",
+          "path": "cli/vize/src/commands/check/tsconfig_inputs/collect.rs",
           "bytes": 7825,
           "sha256": "32937544fb9731f6f41195ec5defe6dcf1073f6944c948ae6895af6a2fd3edc8"
         }

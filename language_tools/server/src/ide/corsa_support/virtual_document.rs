@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
 use tower_lsp::lsp_types::Url;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use crate::ide::IdeContext;
 use crate::virtual_code::{VirtualDocument, VirtualDocuments};
@@ -178,8 +178,9 @@ fn match_current_virtual_document<'a>(
 /// projection is spelled with a single encoding.
 fn is_request_path(path: &str, request: &str) -> bool {
     path == request
-        || vize_canon::decode_uri_path(path).is_some_and(|decoded| {
-            decoded == request || vize_canon::decode_uri_path(request).as_ref() == Some(&decoded)
+        || vize_typechecker::decode_uri_path(path).is_some_and(|decoded| {
+            decoded == request
+                || vize_typechecker::decode_uri_path(request).as_ref() == Some(&decoded)
         })
 }
 

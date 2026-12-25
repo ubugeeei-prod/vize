@@ -7,7 +7,7 @@ import {
   expectedCells,
   assertNativeObservation,
   type NativeObservation,
-} from "../../tools/support/compat/content-mapper/direct-child-props-runtime-11809.ts";
+} from "../../.x/support/compat/content-mapper/direct-child-props-runtime-11809.ts";
 
 void test("numeric prop diagnostic requires every authored diagnostic byte", () => {
   const expected = expectedOutput("wrong");
@@ -78,7 +78,7 @@ void test("archive custody rejects changed bytes and package locks require the e
   const path = await import("node:path");
   const { createHash } = await import("node:crypto");
   const { archiveIdentity, lockedPackage } =
-    await import("../../tools/support/compat/content-mapper/direct-child-props-runtime-11809.ts");
+    await import("../../.x/support/compat/content-mapper/direct-child-props-runtime-11809.ts");
   const directory = fs.mkdtempSync(path.join(tmpdir(), "child-props-sri-"));
   try {
     const file = path.join(directory, "package.tgz");
@@ -118,7 +118,7 @@ for (const [name, version, executable] of [
     const { tmpdir } = await import("node:os");
     const { createRequire } = await import("node:module");
     const { physicalHost } =
-      await import("../../tools/support/compat/content-mapper/direct-child-props-runtime-11809.ts");
+      await import("../../.x/support/compat/content-mapper/direct-child-props-runtime-11809.ts");
     const project = fs.mkdtempSync(path.join(tmpdir(), "child-props-exports-"));
     try {
       const root = path.join(project, "node_modules", name);

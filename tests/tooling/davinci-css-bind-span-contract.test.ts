@@ -25,11 +25,11 @@ function taskSection(source: string, id: string): string {
 }
 
 test("P2-10 docs describe vue.css-bind spans as file-absolute", () => {
-  const phase = readRepoFile("docs/davinci", "plan", "phase-2.md");
-  const records = readRepoFile("docs/davinci", "plan", "phase-2-records.md");
-  const tasks = readRepoFile("docs/davinci", "plan", "phase-2-tasks.md");
-  const p2_10 = readRepoFile("docs/davinci", "plan", "phase-2-records", "p2-10.md");
-  const folioFormat = readRepoFile("docs/davinci", "plan", "folio-format.md");
+  const phase = readRepoFile("docs/next", "plan", "phase-2.md");
+  const records = readRepoFile("docs/next", "plan", "phase-2-records.md");
+  const tasks = readRepoFile("docs/next", "plan", "phase-2-tasks.md");
+  const p2_10 = readRepoFile("docs/next", "plan", "phase-2-records", "p2-10.md");
+  const folioFormat = readRepoFile("docs/next", "plan", "folio-format.md");
   const entries = [
     lineMatching(phase, /P2-10.*vue\.css-bind/u),
     lineMatching(records, /P2-10.*vue\.css-bind/u),
@@ -48,7 +48,7 @@ test("P2-10 docs describe vue.css-bind spans as file-absolute", () => {
 });
 
 test("P2-10 implementation pins shifted file-absolute spans", () => {
-  const regression = readRepoFile("davinci", "vize_l1_to_l2", "tests", "css_bind_lowering.rs");
+  const regression = readRepoFile("next", "l1_to_l2", "tests", "css_bind_lowering.rs");
 
   assert.match(regression, /fn block_start_produces_file_absolute_spans\(\)/u);
   assert.match(regression, /ui\.element style @90:120/u);

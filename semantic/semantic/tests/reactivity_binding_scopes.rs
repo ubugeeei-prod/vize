@@ -1,8 +1,8 @@
 //! Legacy snapshot mutation corpus, including fresh sibling bindings and captures.
 
 use serde::Deserialize;
-use vize_croquis::{reactivity::ReactivityLossKind, script_parser::parse_script_setup};
-use vize_l0::String;
+use vize_semantic::{reactivity::ReactivityLossKind, script_parser::parse_script_setup};
+use vize_shared_lib::String;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

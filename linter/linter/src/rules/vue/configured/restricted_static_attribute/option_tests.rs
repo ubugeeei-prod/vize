@@ -1,7 +1,7 @@
 use super::NoRestrictedStaticAttribute;
 use crate::{Linter, rule::RuleRegistry};
 use serde_json::json;
-use vize_l0::config::RestrictedStaticAttributes;
+use vize_shared_lib::config::RestrictedStaticAttributes;
 
 fn linter(options: serde_json::Value) -> Linter {
     let options: RestrictedStaticAttributes = serde_json::from_value(options).unwrap();
@@ -30,7 +30,10 @@ fn value_patterns_boolean_values_and_custom_messages_match_the_report() {
         3
     );
     let native = lint.lint_native_template(source, "Inputs.vue").unwrap();
-    assert_eq!(vize_l0::cstr!("{native:?}"), vize_l0::cstr!("{result:?}"));
+    assert_eq!(
+        vize_shared_lib::cstr!("{native:?}"),
+        vize_shared_lib::cstr!("{result:?}")
+    );
     let twice = r#"<input type="d&amp;#97;te"/>"#;
     assert!(
         lint.lint_template(twice, "Inputs.vue")
@@ -83,7 +86,7 @@ fn reported_configuration_is_accepted_and_only_the_date_input_is_reported() {
         env!("CARGO_MANIFEST_DIR"),
         "/../../tests/_fixtures/differential/linter/restricted-static-value-14655/Inputs.vue.txt"
     ));
-    let options: vize_l0::config::ConfigLintRuleOptions =
+    let options: vize_shared_lib::config::ConfigLintRuleOptions =
         serde_json::from_str(include_str!(concat!(
             env!("CARGO_MANIFEST_DIR"),
             "/../../tests/_fixtures/differential/linter/restricted-static-value-14655/options.json"
@@ -113,7 +116,7 @@ fn jsx_attribute_entities_are_decoded_exactly_once_and_empty_messages_use_the_de
         (r#"const App = () => <input type="d&#97;te" />;"#, 1),
         (r#"const App = () => <input type="d&amp;#97;te" />;"#, 0),
     ] {
-        let found = lint.lint_jsx(source, "Input.jsx", vize_atelier_jsx::JsxLang::Jsx);
+        let found = lint.lint_jsx(source, "Input.jsx", vize_compiler_jsx::JsxLang::Jsx);
         assert_eq!(found.diagnostics.len(), expected, "{found:?}");
         if expected == 1 {
             assert_eq!(

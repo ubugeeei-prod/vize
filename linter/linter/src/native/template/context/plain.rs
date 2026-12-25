@@ -3,15 +3,15 @@
 use super::{NativeTemplateAttribute, NativeTemplateElement, NativeTemplateLintContext};
 use crate::Severity;
 use crate::native::template::{NativeTemplateAttributeKind, NativeTemplateLintRefusal};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 impl<'a> NativeTemplateLintContext<'_, 'a> {
     /// Warn at the original name of a genuine checked static attribute.
     /// Bindings, foreign owners and caller-provided ranges grant no authority.
     ///
     /// ```compile_fail
-    /// use vize_l0::Span;
-    /// use vize_patina::native::template::NativeTemplateLintContext;
+    /// use vize_shared_lib::Span;
+    /// use vize_linter::native::template::NativeTemplateLintContext;
     /// fn raw(context: &mut NativeTemplateLintContext<'_, '_>) {
     ///     context.warn_static_attribute_name(Span::new(0, 7), "message");
     /// }
@@ -37,8 +37,8 @@ impl<'a> NativeTemplateLintContext<'_, 'a> {
     /// This grants no broader source grammar or caller-selected range.
     ///
     /// ```compile_fail
-    /// use vize_l0::Span;
-    /// use vize_patina::native::template::NativeTemplateLintContext;
+    /// use vize_shared_lib::Span;
+    /// use vize_linter::native::template::NativeTemplateLintContext;
     /// fn raw(context: &mut NativeTemplateLintContext<'_, '_>) {
     ///     context.warn_element_opening(Span::new(0, 7), "message");
     /// }

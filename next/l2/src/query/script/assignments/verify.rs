@@ -18,10 +18,10 @@ pub enum AssignmentError {
 /// Borrowing both operands binds the evidence to that immutable program.
 pub struct CheckedAssignments<'r, 'p, 'a> {
     rows: &'r [Row],
-    original: &'p vize_l1::embed::authored_program::AuthoredProgram<'a>,
+    original: &'p vize_ir_l1::embed::authored_program::AuthoredProgram<'a>,
 }
 impl<'r, 'p, 'a> CheckedAssignments<'r, 'p, 'a> {
-    pub fn original(&self) -> &'p vize_l1::embed::authored_program::AuthoredProgram<'a> {
+    pub fn original(&self) -> &'p vize_ir_l1::embed::authored_program::AuthoredProgram<'a> {
         self.original
     }
     pub fn source(&self) -> SourceBlock<'a> {

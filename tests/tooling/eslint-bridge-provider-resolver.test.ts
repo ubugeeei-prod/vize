@@ -6,7 +6,10 @@ import path from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 
-const program = new URL("../../npm/linter/eslint/test/resolve-bridge-provider.ts", import.meta.url);
+const program = new URL(
+  "../../linter/adapters/eslint/test/resolve-bridge-provider.ts",
+  import.meta.url,
+);
 const target = new URL("./fixtures/eslint-resolver-target.ts", import.meta.url);
 
 function provider(parent: string) {

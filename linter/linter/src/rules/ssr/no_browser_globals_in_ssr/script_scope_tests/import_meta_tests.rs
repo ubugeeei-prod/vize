@@ -5,7 +5,7 @@ const CORPUS: &str = include_str!(
     "../../../../../../../tests/_fixtures/differential/linter/ssr-import-meta-guards/ClientGuards.vue.txt"
 );
 
-fn names(source: &str) -> Vec<vize_l0::String> {
+fn names(source: &str) -> Vec<vize_shared_lib::String> {
     script_reads::find_reads(source, SourceType::ts())
         .into_iter()
         .map(|(name, _)| name)

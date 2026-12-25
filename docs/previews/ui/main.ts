@@ -1,6 +1,6 @@
 import { createApp, createSSRApp, h } from "vue";
 import { examples, composables } from "virtual:vize-ui-examples";
-import { themePresets } from "../../../npm/ui/src/families/foundations/theme/theme-constants.ts";
+import { themePresets } from "../../../ui/ui/src/families/foundations/theme/theme-constants.ts";
 import "./layers.css";
 import "@vizejs/ui/base.css";
 import "@vizejs/ui/theme-preset-headless.css";

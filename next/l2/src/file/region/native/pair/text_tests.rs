@@ -16,7 +16,7 @@ use crate::lang::js::NativeTemplateL2Ir;
 use crate::op::Op;
 use crate::resolution::Usage;
 use crate::walk::NodeRef;
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 mod refusal;
 

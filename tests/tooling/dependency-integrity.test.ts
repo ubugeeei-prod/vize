@@ -6,7 +6,7 @@ import {
   deepMergePatchHash,
   serializerVersion,
   verifyDependencyIntegrity,
-} from "../../tools/support/security/dependency-integrity.ts";
+} from "../../.x/support/security/dependency-integrity.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 

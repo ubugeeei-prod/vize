@@ -3,9 +3,9 @@
 //! round-trip holds for produced and dropped records, and malformed lines
 //! are refused with their line number.
 
-use vize_l0::dump::{Dump, Error as DumpError, Mode as DumpMode};
-use vize_l0::{Span, String, cstr};
-use vize_l2::dump::provenance::{Page as ProvenancePage, Record as DumpProvenance};
+use vize_ir_l2::dump::provenance::{Page as ProvenancePage, Record as DumpProvenance};
+use vize_shared_lib::dump::{Dump, Error as DumpError, Mode as DumpMode};
+use vize_shared_lib::{Span, String, cstr};
 
 const CANONICAL: &str = r#"[l2-provenance-dump-v2]
 

@@ -45,7 +45,7 @@ impl ExactSizeIterator for TextChildren<'_, '_> {}
 /// An original direct parent and ordinal, never a caller-selected raw node.
 ///
 /// ```compile_fail
-/// use vize_l1::{framework::vue::version::v1::surface::TextChild, markup::SurfaceChild};
+/// use vize_ir_l1::{framework::vue::version::v1::surface::TextChild, markup::SurfaceChild};
 /// fn forge<'o, 'a>(raw: &'o SurfaceChild<'a>) -> TextChild<'o, 'a> { raw.into() }
 /// ```
 #[derive(Debug)]
@@ -177,8 +177,8 @@ impl<'a> ComponentParse<'a> {
 /// Borrowed original callback, expression and CST occurrence custody.
 ///
 /// ```compile_fail
-/// use vize_l0::Allocator;
-/// use vize_l1::framework::vue::version::v1::surface;
+/// use vize_shared_lib::Allocator;
+/// use vize_ir_l1::framework::vue::version::v1::surface;
 /// let arena = Allocator::default();
 /// let view = {
 ///     let owner = surface::parse_component(&arena, "{{ x }}").unwrap();

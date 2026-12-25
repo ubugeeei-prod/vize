@@ -3,7 +3,7 @@
 //! `shouldMatchCase` is false (the file stem is not rewritten), and the
 //! `isPascalCase` / `isKebabCase` checkers.
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 pub(in crate::rules::vue) fn names_match(name: &str, stem: &str) -> bool {
     pascal_case(name) == stem || kebab_case(name) == stem

@@ -9,12 +9,12 @@ import {
   templateCarrierExtensions,
   V_ON_CORPUS_DIR,
   V_ON_GATE,
-} from "../../tools/support/compat/davinci/lib/v-on-corpus.ts";
-import { planToolingTests } from "../../tools/support/compat/github/plan-tooling-tests.mjs";
+} from "../../.x/support/compat/next/lib/v-on-corpus.ts";
+import { planToolingTests } from "../../.x/support/compat/github/plan-tooling-tests.mjs";
 
 function fixture() {
   const cwd = mkdtempSync(join(tmpdir(), "vize-v-on-selection-"));
-  for (const directory of ["tests/tooling", "tests/tooling/davinci", "tests/tooling/release"]) {
+  for (const directory of ["tests/tooling", "tests/tooling/next", "tests/tooling/release"]) {
     mkdirSync(join(cwd, directory), { recursive: true });
   }
   // No literal imports or repository references: selection must represent the
@@ -30,11 +30,11 @@ test("every source carrier selects the natural corpus guard before merge", () =>
   try {
     for (const extension of templateCarrierExtensions) {
       // Neither new nor deleted source paths have to exist when planning.
-      const file = `crates/vize_patina/src/new-or-deleted${extension}`;
+      const file = `linter/linter/src/new-or-deleted${extension}`;
       assert.equal(isNaturalVOnSource(file), true);
       assert.deepEqual(planToolingTests([file], { cwd: f.cwd }).tests, [V_ON_GATE]);
     }
-    for (const file of ["README.md", "docs/new-guide.md", "npm/ui/new.vue"]) {
+    for (const file of ["README.md", "docs/new-guide.md", "ui/ui/new.vue"]) {
       assert.deepEqual(planToolingTests([file], { cwd: f.cwd }).tests, [V_ON_GATE]);
     }
   } finally {
@@ -45,11 +45,11 @@ test("every source carrier selects the natural corpus guard before merge", () =>
 test("inventory changes select the guard without treating other data as carriers", () => {
   const f = fixture();
   try {
-    for (const file of [`${V_ON_CORPUS_DIR}/crates--vize_patina.tsv`, V_ON_GATE]) {
+    for (const file of [`${V_ON_CORPUS_DIR}/crates--vize_linter.tsv`, V_ON_GATE]) {
       assert.deepEqual(planToolingTests([file], { cwd: f.cwd }).tests, [V_ON_GATE]);
     }
     assert.equal(isNaturalVOnSource(V_ON_GATE), false, "the scanner excludes its synthetic gate");
-    for (const file of ["tests/data.json", "crates/Original.html.txt", "docs/unrelated.tsv"]) {
+    for (const file of ["tests/data.json", "compiler/Original.html.txt", "docs/unrelated.tsv"]) {
       assert.equal(isVOnCorpusInput(file), false);
       assert.deepEqual(planToolingTests([file], { cwd: f.cwd }).tests, []);
     }
@@ -64,8 +64,8 @@ test("inventory changes select the guard without treating other data as carriers
 
 test("the actual Patina event sources select the existing guard in the PR plan", () => {
   for (const file of [
-    "crates/vize_patina/src/native/template/context/event/tests.rs",
-    "crates/vize_patina/src/rules/vue/no_deprecated_v_on_number_modifiers/native/tests.rs",
+    "linter/linter/src/native/template/context/event/tests.rs",
+    "linter/linter/src/rules/vue/no_deprecated_v_on_number_modifiers/native/tests.rs",
   ]) {
     const plan = planToolingTests([file]);
     assert.equal(plan.reason, "import closures and named repository paths");

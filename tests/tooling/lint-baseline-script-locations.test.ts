@@ -7,8 +7,8 @@ import { fileURLToPath } from "node:url";
 import {
   baselineConfig,
   realignScriptLocations,
-} from "../../tools/support/compat/fixtures/lint-divergence-baseline.mjs";
-import { resolveScorecardRuntime } from "../../tools/support/compat/fixtures/lint-divergence-scorecard.ts";
+} from "../../.x/support/compat/fixtures/lint-divergence-baseline.mjs";
+import { resolveScorecardRuntime } from "../../.x/support/compat/fixtures/lint-divergence-scorecard.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 // Reduced from scalar's CodeInput.vue: vue-eslint-parser 10.4 places these

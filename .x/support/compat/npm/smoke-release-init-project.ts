@@ -74,11 +74,11 @@ const ANSI_SGR = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, "gu");
 const EDITOR_REPORT = [
   "[vize init] editor integrations shipped with Vize:",
   "  VS Code: ubugeeei.vize (recommended in .vscode/extensions.json)",
-  "  Zed: editors/zed",
-  "  Neovim: editors/nvim",
-  "  Vim: editors/vim",
-  "  Helix: editors/helix",
-  "  Emacs: editors/emacs",
+  "  Zed: language_tools/editors/zed",
+  "  Neovim: language_tools/editors/nvim",
+  "  Vim: language_tools/editors/vim",
+  "  Helix: language_tools/editors/helix",
+  "  Emacs: language_tools/editors/emacs",
 ];
 
 export function managerBinary(manager: PackageManager): string {

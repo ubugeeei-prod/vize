@@ -3,7 +3,7 @@
 use oxc_ast::ast::Expression;
 use oxc_parser::{AdmittedBorrowedExpression, ParseOptions};
 use oxc_span::SourceType;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use super::{CommentView, DiagnosticView, EmbedSource, EmbedSyntax, Grammar, Shape, SourceError};
 
@@ -12,9 +12,9 @@ use super::{CommentView, DiagnosticView, EmbedSource, EmbedSyntax, Grammar, Shap
 /// The owner and its source/arena must remain alive for the returned view.
 ///
 /// ```
-/// use vize_l0::{Allocator, Span};
-/// use vize_l1::embed::{Embed, EmbedSource, Grammar, Lang, Shape};
-/// use vize_l1::embed::syntax::parse_once;
+/// use vize_shared_lib::{Allocator, Span};
+/// use vize_ir_l1::embed::{Embed, EmbedSource, Grammar, Lang, Shape};
+/// use vize_ir_l1::embed::syntax::parse_once;
 /// let arena = Allocator::default();
 /// let source = "left + right";
 /// let owner = parse_once(&arena, Embed {
@@ -42,7 +42,7 @@ use super::{CommentView, DiagnosticView, EmbedSource, EmbedSyntax, Grammar, Shap
 ///
 /// ```compile_fail,E0451
 /// use oxc_parser::AdmittedBorrowedExpression;
-/// use vize_l1::embed::syntax::{ExpressionView, EmbedSyntax};
+/// use vize_ir_l1::embed::syntax::{ExpressionView, EmbedSyntax};
 /// fn forge<'o, 'a>(original: &'o EmbedSyntax<'a>, admitted: AdmittedBorrowedExpression<'o, 'a>)
 ///     -> ExpressionView<'o, 'a> {
 ///     ExpressionView { original, admitted }
@@ -53,21 +53,21 @@ use super::{CommentView, DiagnosticView, EmbedSource, EmbedSyntax, Grammar, Shap
 ///
 /// ```compile_fail
 /// use oxc_ast::ast::Expression;
-/// use vize_l1::embed::syntax::ExpressionView;
+/// use vize_ir_l1::embed::syntax::ExpressionView;
 /// fn lengthen<'o, 'a>(view: ExpressionView<'o, 'a>) -> &'a Expression<'a> {
 ///     view.expression()
 /// }
 /// ```
 ///
 /// ```compile_fail,E0515
-/// use vize_l1::embed::syntax::{ExpressionView, EmbedSyntax};
+/// use vize_ir_l1::embed::syntax::{ExpressionView, EmbedSyntax};
 /// fn outlive_owner<'a>(owner: EmbedSyntax<'a>) -> ExpressionView<'a, 'a> {
 ///     owner.borrow_expression().unwrap()
 /// }
 /// ```
 ///
 /// ```compile_fail,E0505
-/// use vize_l1::embed::syntax::EmbedSyntax;
+/// use vize_ir_l1::embed::syntax::EmbedSyntax;
 /// fn drop_while_borrowed(owner: EmbedSyntax<'_>) {
 ///     let view = owner.borrow_expression().unwrap();
 ///     drop(owner);
@@ -76,7 +76,7 @@ use super::{CommentView, DiagnosticView, EmbedSource, EmbedSyntax, Grammar, Shap
 /// ```
 ///
 /// ```compile_fail,E0505
-/// use vize_l1::embed::syntax::EmbedSyntax;
+/// use vize_ir_l1::embed::syntax::EmbedSyntax;
 /// fn move_while_borrowed(owner: EmbedSyntax<'_>) {
 ///     let view = owner.borrow_expression().unwrap();
 ///     let moved = Box::new(owner);
@@ -88,7 +88,7 @@ use super::{CommentView, DiagnosticView, EmbedSource, EmbedSyntax, Grammar, Shap
 /// Source lifetime remains independent of a longer owner borrow.
 ///
 /// ```compile_fail
-/// use vize_l1::embed::syntax::{ExpressionView, EmbedSyntax};
+/// use vize_ir_l1::embed::syntax::{ExpressionView, EmbedSyntax};
 /// fn replace_source<'o, 'a>(owner: &'o EmbedSyntax<'a>) -> ExpressionView<'o, 'static> {
 ///     owner.borrow_expression().unwrap()
 /// }
@@ -97,9 +97,9 @@ use super::{CommentView, DiagnosticView, EmbedSource, EmbedSyntax, Grammar, Shap
 /// The original arena cannot be dropped even when source bytes are static.
 ///
 /// ```compile_fail,E0597
-/// use vize_l0::{Allocator, Span};
-/// use vize_l1::embed::{Embed, EmbedSource, Grammar, Lang, Shape};
-/// use vize_l1::embed::syntax::parse_once;
+/// use vize_shared_lib::{Allocator, Span};
+/// use vize_ir_l1::embed::{Embed, EmbedSource, Grammar, Lang, Shape};
+/// use vize_ir_l1::embed::syntax::parse_once;
 /// let owner = {
 ///     let arena = Allocator::default();
 ///     parse_once(&arena, Embed {
@@ -114,7 +114,7 @@ use super::{CommentView, DiagnosticView, EmbedSource, EmbedSyntax, Grammar, Shap
 /// Existing consuming handoffs cannot discard an outstanding original borrow.
 ///
 /// ```compile_fail,E0505
-/// use vize_l1::embed::syntax::EmbedSyntax;
+/// use vize_ir_l1::embed::syntax::EmbedSyntax;
 /// fn consume_while_borrowed(owner: EmbedSyntax<'_>) {
 ///     let view = owner.borrow_expression().unwrap();
 ///     let retained = owner.into_expression().unwrap();

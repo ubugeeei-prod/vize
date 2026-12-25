@@ -11,24 +11,24 @@ import {
   readsProse,
   SHARED_HELPER_IMPORTERS,
   toolingTestFiles,
-} from "../../tools/support/compat/github/plan-tooling-tests.mjs";
+} from "../../.x/support/compat/github/plan-tooling-tests.mjs";
 import {
   auditedCliCone,
   toolingProductSelection,
   toolingSourceConeIdentity,
-} from "../../tools/support/compat/github/tooling-product-inputs.ts";
+} from "../../.x/support/compat/github/tooling-product-inputs.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const campaign = "tests/tooling/content-mapper-instance-globals-10617.test.ts";
-const nativeDeclaration = "npm/native/index.d.ts";
+const nativeDeclaration = "ffi/node/index.d.ts";
 const originalSeven = [
-  "crates/vize_vitrine/src/napi/format.rs",
+  "ffi/ffi/src/napi/format.rs",
   nativeDeclaration,
   "tests/tooling/glyph-line-endings-native.test.ts",
   "tests/tooling/glyph-line-endings-types.test.ts",
   "docs/content/guide/formatter.md",
   "docs/content/ja/guide/formatter.md",
-  "docs/davinci/decisions/2026-10-14-6098-glyph-format-presets.md",
+  "docs/next/decisions/2026-10-14-6098-glyph-format-presets.md",
 ];
 function fixture(t: TestContext) {
   const cwd = mkdtempSync(path.join(tmpdir(), "vize-cli-product-cone-"));
@@ -44,9 +44,9 @@ function fixture(t: TestContext) {
     mkdirSync(path.dirname(target), { recursive: true });
     copyFileSync(path.join(root, name), target);
   }
-  for (const directory of ["tests/tooling/davinci", "tests/tooling/release", "npm/native"])
+  for (const directory of ["tests/tooling/next", "tests/tooling/release", "ffi/node"])
     mkdirSync(path.join(cwd, directory), { recursive: true });
-  writeFileSync(path.join(cwd, "npm/native/index.js"), "export const formatSfc = () => {};\n");
+  writeFileSync(path.join(cwd, "ffi/node/index.js"), "export const formatSfc = () => {};\n");
   // Preserve the real selector's shared-helper context without importing the
   // campaign itself: its executable literals must still be tested as narrow.
   for (let index = 0; index <= SHARED_HELPER_IMPORTERS; index += 1)
@@ -116,21 +116,21 @@ test("native build planning follows runtime imports without fixture source false
   assert.ok(planToolingTests([packed]).nativeBuildTests.includes(packed));
   const cwd = mkdtempSync(path.join(tmpdir(), "vize-native-build-plan-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
-  for (const directory of ["tests/tooling", "tests/tooling/davinci", "tests/tooling/release"])
+  for (const directory of ["tests/tooling", "tests/tooling/next", "tests/tooling/release"])
     mkdirSync(path.join(cwd, directory), { recursive: true });
   const testFile = "tests/tooling/native.test.ts";
   const selected = () => planToolingTests([testFile], { cwd }).nativeBuildTests;
-  writeFileSync(path.join(cwd, testFile), 'import "../../npm/native/index.js";');
+  writeFileSync(path.join(cwd, testFile), 'import "../../ffi/node/index.js";');
   assert.deepEqual(selected(), [testFile]);
   for (const load of [
-    'createRequire(import.meta.url)("../../npm/native/index.js");',
-    'createRequire(import.meta.url)(path.join(root, "npm/native/index.js"));',
-    'readFileSync(new URL("../../npm/native/index.js", import.meta.url));',
+    'createRequire(import.meta.url)("../../ffi/node/index.js");',
+    'createRequire(import.meta.url)(path.join(root, "ffi/node/index.js"));',
+    'readFileSync(new URL("../../ffi/node/index.js", import.meta.url));',
   ]) {
     writeFileSync(path.join(cwd, testFile), load);
     assert.deepEqual(selected(), [testFile], load);
   }
-  writeFileSync(path.join(cwd, testFile), 'planAffectedJs(packages, ["npm/native/index.js"]);');
+  writeFileSync(path.join(cwd, testFile), 'planAffectedJs(packages, ["ffi/node/index.js"]);');
   assert.deepEqual(selected(), []);
   // The TypeScript plugin's default provider loads the addon through its own CJS chain.
   for (const plugin of [
@@ -141,24 +141,24 @@ test("native build planning follows runtime imports without fixture source false
   const fixtureProvider = "tests/tooling/vscode-typescript-vue-plugin-types.test.ts";
   assert.ok(!planToolingTests([fixtureProvider]).nativeBuildTests.includes(fixtureProvider));
   for (const load of [
-    'require(path.join(root, "npm/typescript-plugin/index.cjs"));',
-    'createRequire(import.meta.url)("../../npm/typescript-plugin/index.cjs");',
-    'await import("../../npm/typescript-plugin/index.cjs");',
+    'require(path.join(root, "typechecker/adapters/typescript-plugin/index.cjs"));',
+    'createRequire(import.meta.url)("../../typechecker/adapters/typescript-plugin/index.cjs");',
+    'await import("../../typechecker/adapters/typescript-plugin/index.cjs");',
   ]) {
     writeFileSync(path.join(cwd, testFile), load);
     assert.deepEqual(selected(), [testFile], load);
   }
   for (const data of [
-    'const tsserver = ["init", "npm/typescript-plugin/index.cjs"];',
-    'fs.existsSync(path.join(root, "npm/typescript-plugin/index.cjs"));',
+    'const tsserver = ["init", "typechecker/adapters/typescript-plugin/index.cjs"];',
+    'fs.existsSync(path.join(root, "typechecker/adapters/typescript-plugin/index.cjs"));',
   ]) {
     writeFileSync(path.join(cwd, testFile), data);
     assert.deepEqual(selected(), [], data);
   }
-  mkdirSync(path.join(cwd, "npm/builder/vite/src"), { recursive: true });
-  writeFileSync(path.join(cwd, testFile), 'import "../../npm/builder/vite/src/virtual.ts";');
+  mkdirSync(path.join(cwd, "builders/vite/src"), { recursive: true });
+  writeFileSync(path.join(cwd, testFile), 'import "../../builders/vite/src/virtual.ts";');
   writeFileSync(
-    path.join(cwd, "npm/builder/vite/src/virtual.ts"),
+    path.join(cwd, "builders/vite/src/virtual.ts"),
     'import { compile } from "@vizejs/native";',
   );
   assert.deepEqual(selected(), [testFile]);
@@ -172,21 +172,21 @@ test("native build planning follows runtime imports without fixture source false
 test("all CLI producers, copied declarations, fixtures and selector changes retain the campaign", (t) => {
   const f = fixture(t);
   for (const input of [
-    "crates/vize/src/content_mapper.rs",
-    "crates/vize_canon/src/lib.rs",
-    "crates/vize_corsa/src/lib.rs",
-    "crates/new-cli-dependency/src/lib.rs",
-    "davinci/vize_l0/src/lib.rs",
+    "cli/vize/src/content_mapper.rs",
+    "typechecker/typechecker/src/lib.rs",
+    "typechecker/vize_corsa/src/lib.rs",
+    "cli/new-cli-dependency/src/lib.rs",
+    "shared/shared_lib/src/lib.rs",
     "vendor/typechecker-runtime/src/lib.rs",
     ".cargo/config.toml",
     ".github/workflows/full-qualification.yml",
-    "npm/cli/content-mapper-helpers.d.ts",
-    "npm/cli/generated/content-mapper-types.d.ts",
+    "cli/npm/vize/content-mapper-helpers.d.ts",
+    "cli/npm/vize/generated/content-mapper-types.d.ts",
     "tests/fixtures/typechecker/undeclared-instance-globals-10617/authority.json",
     "tests/tooling/support/content-mapper-instance-globals-hosts-10617.ts",
-    "tools/support/compat/github/source-cli-identity.ts",
-    "tools/support/compat/github/plan-tooling-tests.mjs",
-    "tools/support/compat/github/tooling-product-inputs.ts",
+    ".x/support/compat/github/source-cli-identity.ts",
+    ".x/support/compat/github/plan-tooling-tests.mjs",
+    ".x/support/compat/github/tooling-product-inputs.ts",
   ]) {
     assert.ok(f.selected([input]).includes(campaign), input);
     assert.ok(f.selected([...originalSeven, input]).includes(campaign), input);
@@ -197,7 +197,7 @@ test("unknown and shared inputs never inherit an independent-product decision", 
   const f = fixture(t);
   for (const input of [
     "new-source-root/future-input.ts",
-    "npm/native/new-public-types.d.ts",
+    "ffi/node/new-public-types.d.ts",
     "package.json",
     "pnpm-lock.yaml",
     "pnpm-workspace.yaml",
@@ -217,10 +217,10 @@ test("an unresolved or computed import restores the campaign for Node declaratio
 
 test("direct, transitive and joined native reads invalidate the audited source cone", (t) => {
   for (const mutation of [
-    'import "../../npm/native/index.js";',
-    'const input = "npm/native/index.d.ts";',
+    'import "../../ffi/node/index.js";',
+    'const input = "ffi/node/index.d.ts";',
     'import "@vizejs/native";',
-    'const input = path.join(root, "npm", "native", "index.d.ts");',
+    'const input = path.join(root, "ffi", "node", "index.d.ts");',
   ]) {
     const f = fixture(t);
     const owner = mutation.startsWith("import")
@@ -255,7 +255,7 @@ test("a new closed helper or workspace alias cannot reuse the prior cone audit",
     writeFileSync(f.file("tests/tooling/support/new-cone-input.ts"), "export const input = 1;");
     writeFileSync(
       f.file("package.json"),
-      JSON.stringify({ imports: { "#native-declarations": "./npm/native/index.js" } }),
+      JSON.stringify({ imports: { "#native-declarations": "./ffi/node/index.js" } }),
     );
     writeFileSync(f.file(campaign), readFileSync(f.file(campaign), "utf8") + "\n" + mutation);
     assert.equal(localImportInputs(campaign, f.cwd).complete, true);
@@ -274,7 +274,7 @@ test("unregistered consumers and lost CLI-adapter identity remain conservative",
   const valid = {
     complete: true,
     files: [campaign],
-    references: ["npm", "npm/cli", "content-mapper"],
+    references: ["npm", "cli/npm/vize", "content-mapper"],
     identity: auditedCliCone,
   };
   // Exercise the eligible fast path even after a future live consumer drift
@@ -316,9 +316,9 @@ test("unregistered consumers and lost CLI-adapter identity remain conservative",
     true,
   );
   for (const reference of [
-    "../npm/native",
-    "npm\\native\\index.d.ts",
-    "/checkout/npm/native/index.d.ts",
+    "../ffi/node",
+    "ffi\\node\\index.d.ts",
+    "/checkout/ffi/node/index.d.ts",
     "@vizejs/native",
     "@vizejs/native/format",
   ])

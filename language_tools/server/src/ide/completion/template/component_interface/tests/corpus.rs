@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use vize_incremental::{ResidentDocuments, parse_descriptor};
-use vize_l2::summary::{Facet, SfcSummary};
+use vize_ir_l2::summary::{Facet, SfcSummary};
 
 use super::super::export_component_interface;
 use super::edits::replace_member_type;
@@ -192,7 +192,7 @@ fn production_expanded_prop_tracks_its_external_module_helper() {
     );
     let descriptor = parse_descriptor(filename, source).expect("descriptor");
     let pages = export_component_interface(&descriptor, filename, true, false).expect("pages");
-    let prop: vize_croquis::croquis::alpha::PropContract = serde_json::from_str(
+    let prop: vize_semantic::croquis::alpha::PropContract = serde_json::from_str(
         &pages
             .props
             .iter()
@@ -227,11 +227,11 @@ fn production_prop_catalog_completeness_preserves_known_defaults() {
     let source = "<script setup lang='ts'>withDefaults(defineProps<{ label: string; count?: number }>(), { count: 41 });</script>";
     let descriptor = parse_descriptor("Known.vue", source).expect("descriptor");
     let pages = export_component_interface(&descriptor, "Known.vue", true, false).expect("pages");
-    let signature: vize_croquis::croquis::alpha::SignatureContract =
+    let signature: vize_semantic::croquis::alpha::SignatureContract =
         serde_json::from_str(&pages.signature.params).expect("signature");
     assert!(signature.props_complete);
     assert_eq!(signature.with_defaults.as_deref(), Some("{ count: 41 }"));
-    let count: vize_croquis::croquis::alpha::PropContract = serde_json::from_str(
+    let count: vize_semantic::croquis::alpha::PropContract = serde_json::from_str(
         &pages
             .props
             .iter()
@@ -247,7 +247,7 @@ fn production_prop_catalog_completeness_preserves_known_defaults() {
     let source = "<script setup lang='ts'>defineProps<Missing>();</script>";
     let descriptor = parse_descriptor("Unknown.vue", source).expect("descriptor");
     let pages = export_component_interface(&descriptor, "Unknown.vue", true, false).expect("pages");
-    let signature: vize_croquis::croquis::alpha::SignatureContract =
+    let signature: vize_semantic::croquis::alpha::SignatureContract =
         serde_json::from_str(&pages.signature.params).expect("signature");
     assert!(!signature.props_complete);
     assert!(!signature.type_dependencies.complete);

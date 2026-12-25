@@ -111,7 +111,7 @@ fn build(root: &Path, directory: &str) {
     assert!(elapsed.is_finite() && elapsed >= 0.0);
     assert_eq!(
         head,
-        vize_l0::cstr!("Built: App.vue -> {directory}/App.js\n\x1b[32m✓ 1 file")
+        vize_shared_lib::cstr!("Built: App.vue -> {directory}/App.js\n\x1b[32m✓ 1 file")
     );
     assert_eq!(tail, "\x1b[0m\n");
 }

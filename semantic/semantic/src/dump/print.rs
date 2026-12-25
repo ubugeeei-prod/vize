@@ -9,10 +9,10 @@ use core::fmt::{Result, Write};
 
 use alloc::vec::Vec;
 
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 
 use crate::dump::{Page, ScopeEntry, ScopeRef, SurfaceEntry};
-use vize_l0::dump::Mode as DumpMode;
+use vize_shared_lib::dump::Mode as DumpMode;
 
 /// Compute the sequential-per-prefix renumbering for scope entries, keyed
 /// by `(prefix, old index)`.
@@ -39,7 +39,7 @@ pub(super) fn remap_ref(remap: &FxHashMap<(char, u64), u64>, r: ScopeRef) -> Sco
     }
 }
 
-fn sorted(names: &[vize_l0::String]) -> Vec<&str> {
+fn sorted(names: &[vize_shared_lib::String]) -> Vec<&str> {
     let mut out: Vec<&str> = names.iter().map(|n| n.as_str()).collect();
     out.sort_unstable();
     out

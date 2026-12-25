@@ -1,8 +1,8 @@
 //! Genuine two-branch originals replay whole independently reviewed captures.
 
 use super::*;
-use vize_l2::{expr::ExprRef, file::NativeL2IrConditionalState, op::Op, resolution::Usage};
-use vize_l3::decision::dom::control::ConditionalFallback;
+use vize_ir_l2::{expr::ExprRef, file::NativeL2IrConditionalState, op::Op, resolution::Usage};
+use vize_ir_l3::decision::dom::control::ConditionalFallback;
 
 #[test]
 fn twelve_whole_original_root_if_else_components_and_raw_maps_are_captured() -> Result<(), String> {
@@ -309,7 +309,7 @@ fn twelve_whole_original_root_if_else_components_and_raw_maps_are_captured() -> 
             path,
             serde_json::to_vec_pretty(&serde_json::json!({
                 "schema":"vize.native-sfc.original-root-if-else-capture",
-                "adapter":"vize_atelier_sfc::compile_native_selected_setup_sfc_dom_with_mode",
+                "adapter":"vize_compiler_sfc::compile_native_selected_setup_sfc_dom_with_mode",
             "qualification":if qualified { "current-complete-native-goldens-matched" } else { "failed-current-complete-native-goldens" },
             "nativeGoldenComparisonPerformed":true,
                 "sourceRevision":std::env::var("GITHUB_SHA").ok(),

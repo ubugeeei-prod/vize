@@ -11,15 +11,15 @@ import { test } from "node:test";
 import {
   baselineConfig,
   resolveBaselineRuntime,
-} from "../../tools/support/compat/fixtures/lint-divergence-baseline.mjs";
-import { resolveScorecardRuntime } from "../../tools/support/compat/fixtures/lint-divergence-scorecard.ts";
-import { eligibleReferenceCoverage } from "../../tools/support/fixtures/lint_reference_coverage.ts";
+} from "../../.x/support/compat/fixtures/lint-divergence-baseline.mjs";
+import { resolveScorecardRuntime } from "../../.x/support/compat/fixtures/lint-divergence-scorecard.ts";
+import { eligibleReferenceCoverage } from "../../.x/support/fixtures/lint_reference_coverage.ts";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const fixtures = path.join(root, "tests/_fixtures/differential/linter/reference-coverage-8849");
 const contract = JSON.parse(fs.readFileSync(path.join(fixtures, "contract.json")));
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
-const requireBench = createRequire(path.join(root, "tools/benchmarks/scripts/package.json"));
+const requireBench = createRequire(path.join(root, ".x/benchmarks/scripts/package.json"));
 
 await test("reviewed coverage preserves complete frozen packets and exact source identities", () => {
   assert.equal(contract.cases.length, 4);
@@ -201,7 +201,7 @@ await test("actual report retains complete raw packets and scores a neighboring 
         const result = spawnSync(
           process.execPath,
           [
-            "tools/commands/fixtures/lint-divergence-report.ts",
+            ".x/commands/fixtures/lint-divergence-report.ts",
             "--registry",
             registry,
             "--output-dir",

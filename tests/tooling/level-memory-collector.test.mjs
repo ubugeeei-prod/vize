@@ -4,18 +4,18 @@ import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { toolingProgram } from "./support/program-path.ts";
-import { loadRegistry } from "../../tools/benchmarks/scripts/instruction-counts-lib.mjs";
+import { loadRegistry } from "../../.x/benchmarks/scripts/instruction-counts-lib.mjs";
 import {
   levelInstructionSuites,
   formatterInstructionSuites,
-} from "../../tools/benchmarks/scripts/instruction-counts-suites.mjs";
+} from "../../.x/benchmarks/scripts/instruction-counts-suites.mjs";
 import {
   collectFreshReports,
   validatePair,
   MEMORY_ENVIRONMENT,
-} from "../../tools/benchmarks/scripts/level-memory-lib.mjs";
-import { run } from "../../tools/benchmarks/scripts/level-memory-runner.mjs";
-import * as memory from "../../tools/benchmarks/scripts/level-memory-lib.mjs";
+} from "../../.x/benchmarks/scripts/level-memory-lib.mjs";
+import { run } from "../../.x/benchmarks/scripts/level-memory-runner.mjs";
+import * as memory from "../../.x/benchmarks/scripts/level-memory-lib.mjs";
 import { report, fixture, originalPopulation } from "./support/level-memory-fixtures.mjs";
 
 await test("fresh complete reports retain whole packets and original identities", (t) => {
@@ -141,9 +141,9 @@ await test("normal measurements select Criterion benchmark sampling explicitly",
 });
 
 const repository = fileURLToPath(new URL("../..", import.meta.url));
-const originalLevelRegistry = loadRegistry(path.join(repository, "docs/davinci/plan/budgets.toml"));
+const originalLevelRegistry = loadRegistry(path.join(repository, "docs/next/plan/budgets.toml"));
 const originalFormatterRegistry = loadRegistry(
-  path.join(repository, "docs/davinci/plan/formatter-instruction-registry.toml"),
+  path.join(repository, "docs/next/plan/formatter-instruction-registry.toml"),
 );
 
 await test("both original source registries and sixteen providers supply the complete population", () => {

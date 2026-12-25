@@ -3,7 +3,7 @@
     clippy::disallowed_macros,
     reason = "regression fixtures construct independent complete expected bytes"
 )]
-use vize_glyph::{
+use vize_formatter::{
     Allocator, EndOfLine, FormatOptions, GlyphFormatter, VueVersion, format_json, format_jsonc,
     format_script, format_script_with_sort_imports, format_script_with_source_type, format_sfc,
     format_sfc_with_allocator, format_sfc_with_allocator_and_vue_version,

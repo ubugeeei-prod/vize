@@ -6,9 +6,9 @@ commands {
   module.strictMode
   #"""
   chmod +x replay-bin/*/*/vize
-  node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 4 --fixtures "$CORPORA"
-  npm ci --prefix tools/benchmarks/typecheck-hosts --ignore-scripts --no-audit --no-fund
-  npm ci --prefix tools/benchmarks/typecheck-corpora --ignore-scripts --no-audit --no-fund
+  node .x/support/compat/fixtures/fixture-fetch.ts fetch --jobs 4 --fixtures "$CORPORA"
+  npm ci --prefix .x/benchmarks/typecheck-hosts --ignore-scripts --no-audit --no-fund
+  npm ci --prefix .x/benchmarks/typecheck-corpora --ignore-scripts --no-audit --no-fund
   packages=(time)
   [[ "$PROFILE" == true ]] && packages+=(strace linux-tools-generic)
   sudo apt-get update -qq

@@ -1,4 +1,4 @@
-use vize_patina::{LintPreset, Linter};
+use vize_linter::{LintPreset, Linter};
 
 const RULE: &str = "vue/require-component-registration";
 const SOURCE: &str = include_str!("fixtures/global-component-registration/Card.art.vue");

@@ -106,7 +106,12 @@ export function requireComposedGate(workflow: unknown): Record<string, unknown> 
   assert(Array.isArray(steps));
   const gate = steps.find((step) => step.id === "gate");
   assert(gate);
-  assert.equal(gate.run, "node tools/support/compat/github/composed-check-report.ts");
+  // A frozen workflow names the tools folder as before the role folders. This
+  // module also runs outside a checkout, so it maps the name itself.
+  assert.equal(
+    String(gate.run).replace(" tools/", " .x/"),
+    "node .x/support/compat/github/composed-check-report.ts",
+  );
   assert.deepEqual(gate.env, { NEEDS_JSON: "${{ toJSON(needs) }}" });
   assert.equal(gate.if, undefined);
   assert.equal(gate["continue-on-error"], undefined);
@@ -128,15 +133,15 @@ export function requireComposedGate(workflow: unknown): Record<string, unknown> 
 const archives = {
   source: {
     id: "source-report",
-    sha: "2b3c4db961a9db58f0a07f60eda20f18d9025d71c7d4d79ddac450b9c5b50c30",
+    sha: "16ede1d91454579d54918b51cfe70ae56e768bb279216e501e867c04742968e8",
   },
   "rust-source": {
     id: "rust-source-report",
-    sha: "5d57d2969341ce8e5cbb9bea29f8686ab936efc56ff980d6828e98df740b36b9",
+    sha: "d66dd9f1a14da88a945d76fe97842df08efffefde57e90b90503b2ca66b32573",
   },
   "rust-products": {
     id: "rust-product-report",
-    sha: "12e7932c05f97b21a41009bafacde2511398d62337127bc1510eca7490bc3829",
+    sha: "ccce53630b1d8300e88a92441cbb9634d04dd0674758c3c3ec19e82cdf8e1f0f",
   },
 };
 

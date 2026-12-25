@@ -7,11 +7,11 @@
 //! and the compiler say.
 
 use crate::render::{Catalog, Phrase};
+use vize_ast::CompilerError;
 use vize_carton::i18n::Locale;
-use vize_l0::diag::Severity as Claim;
-use vize_l0::{String, cstr};
-use vize_patina::{HelpRenderTarget, render_help, rule_docs_path};
-use vize_relief::CompilerError;
+use vize_linter::{HelpRenderTarget, render_help, rule_docs_path};
+use vize_shared_lib::diag::Severity as Claim;
+use vize_shared_lib::{String, cstr};
 
 use super::catalog::LocaleCatalog;
 use super::examples;
@@ -78,7 +78,7 @@ pub(crate) fn page(subject: &Subject, catalog: &LocaleCatalog, color: bool) -> S
                 "explain.severity",
                 catalog.phrase(severity),
             );
-            if *code != vize_relief::ErrorCode::ExtendPoint {
+            if *code != vize_ast::ErrorCode::ExtendPoint {
                 help_section(
                     &mut out,
                     paint,

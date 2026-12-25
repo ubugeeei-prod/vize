@@ -1,5 +1,5 @@
 ---
-source: crates/vize/src/commands/lint/tests.rs
+source: cli/vize/src/commands/lint/tests.rs
 expression: diagnostic_summary(list_result)
 ---
 [

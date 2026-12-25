@@ -1,8 +1,8 @@
 //! Semantic equality checks that keep TSRX layout structure-preserving.
 
 use oxc_span::ContentEq;
-use vize_l0::{Span, String, ToCompactString};
-use vize_l1::markup::tsrx::{self, Attribute, AttributeValue, Block, Child, Node, TagName};
+use vize_ir_l1::markup::tsrx::{self, Attribute, AttributeValue, Block, Child, Node, TagName};
+use vize_shared_lib::{Span, String, ToCompactString};
 
 use crate::FormatError;
 

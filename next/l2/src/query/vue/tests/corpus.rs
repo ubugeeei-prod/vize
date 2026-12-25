@@ -240,10 +240,23 @@ fn existing_vue_corpus_agrees_with_the_independent_script_observers() {
     for tree in [
         "tests/_fixtures",
         "tests/fixtures",
-        "crates",
+        "shared",
+        "compiler",
+        "typechecker",
+        "linter",
+        "formatter",
+        "language_tools/server",
+        "gallery/gallery",
+        "gallery/adapters/nuxt",
+        "gallery/adapters/vite-plugin",
+        "tui",
+        "ui",
+        "inspector",
+        "builders",
+        "ffi",
+        "cli",
         "playground",
         "examples",
-        "npm",
     ] {
         davinci_test_support::corpus::collect_vue_files(&root.join(tree), &mut files);
     }

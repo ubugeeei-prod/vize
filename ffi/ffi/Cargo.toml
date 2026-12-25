@@ -1,5 +1,5 @@
 [package]
-name = "vize_vitrine"
+name = "vize_ffi"
 version.workspace = true
 edition = "2024"
 rust-version.workspace = true
@@ -12,60 +12,60 @@ publish = false
 wasm-opt = false
 
 [lib]
-name = "vize_vitrine"
+name = "vize_ffi"
 crate-type = ["cdylib", "rlib"]
 
 [features]
-experimental-bundler-block-products = ["napi", "vize_atelier_sfc/bundler-block-products"]
+experimental-bundler-block-products = ["napi", "vize_compiler_sfc/bundler-block-products"]
 default = ["glyph"]
-glyph = ["dep:vize_glyph"]
-legacy = ["vize/legacy", "vize_canon/legacy"]
+glyph = ["dep:vize_formatter"]
+legacy = ["vize/legacy", "vize_typechecker/legacy"]
 napi = [
   "dep:napi",
   "dep:napi-derive",
   "dep:vize",
-  "dep:vize_maestro",
+  "dep:vize_language_server",
   "dep:glob",
   "dep:rayon",
   "dep:ignore",
   "dep:oxlint_html_renderer186",
   "dep:miette178",
   "dep:regex",
-  "vize_atelier_sfc/native",
+  "vize_compiler_sfc/native",
   "glyph",
 ]
 wasm = ["dep:wasm-bindgen", "dep:serde-wasm-bindgen", "dep:js-sys", "dep:web-sys", "glyph"]
 
 [dependencies]
 vize_carton.workspace = true
-vize_l0 = { workspace = true }
-vize_relief = { workspace = true }
+vize_shared_lib = { workspace = true }
+vize_ast = { workspace = true }
 vize_atelier_core = { workspace = true }
-vize_atelier_dom = { workspace = true }
-vize_atelier_vapor = { workspace = true }
-vize_atelier_ssr = { workspace = true }
-vize_atelier_sfc = { workspace = true, default-features = false }
-vize_atelier_jsx = { workspace = true }
-vize_musea = { workspace = true }
-vize_patina = { workspace = true }
-vize_glyph = { workspace = true, optional = true }
-vize_croquis = { workspace = true }
-vize_croquis_cf = { workspace = true }
-vize_canon = { workspace = true }
-vize_curator = { workspace = true }
+vize_compiler_vdom = { workspace = true }
+vize_compiler_vapor = { workspace = true }
+vize_compiler_ssr = { workspace = true }
+vize_compiler_sfc = { workspace = true, default-features = false }
+vize_compiler_jsx = { workspace = true }
+vize_gallery = { workspace = true }
+vize_linter = { workspace = true }
+vize_formatter = { workspace = true, optional = true }
+vize_semantic = { workspace = true }
+vize_semantic_project = { workspace = true }
+vize_typechecker = { workspace = true }
+vize_inspector = { workspace = true }
 # P4-16 JS plugin SDK spike: the S2 page and the fact API a JS plugin reads.
-vize_l3 = { workspace = true }
-vize_l1 = { workspace = true }
-vize_l1_to_l2 = { workspace = true }
-vize_l2 = { workspace = true }
+vize_ir_l3 = { workspace = true }
+vize_ir_l1 = { workspace = true }
+vize_ir_l1_to_l2 = { workspace = true }
+vize_ir_l2 = { workspace = true }
 # `compileTsrx` erases TypeScript through the TSRX compile entry.
-vize_l4 = { workspace = true, features = ["typescript"] }
-vize = { path = "../vize", default-features = false, features = [
+vize_compiler_emitter = { workspace = true, features = ["typescript"] }
+vize = { path = "../../cli/vize", default-features = false, features = [
   "glyph",
   "maestro",
 ], optional = true }
 # The in-process CLI serves `vize lsp` itself; the `vize` library names no server.
-vize_maestro = { workspace = true, optional = true }
+vize_language_server = { workspace = true, optional = true }
 
 serde = { workspace = true }
 serde_json = { workspace = true }
@@ -89,7 +89,7 @@ rayon = { workspace = true, optional = true }
 ignore = { workspace = true, optional = true }
 
 # Private final conversion for the two qualified Oxlint host profiles.
-oxlint_html_renderer186 = { path = "../../upstream/forks/oxlint_html_renderer186", optional = true }
+oxlint_html_renderer186 = { path = "../../.x/upstream/forks/oxlint_html_renderer186", optional = true }
 regex = { workspace = true, optional = true }
 miette178 = { package = "oxc-miette", version = "4.0.0", optional = true }
 
@@ -110,14 +110,14 @@ napi-build.workspace = true
 sha2.workspace = true
 
 [dev-dependencies]
-vize_l1 = { workspace = true, features = ["diagnostic-edit-selection"] }
+vize_ir_l1 = { workspace = true, features = ["diagnostic-edit-selection"] }
 insta.workspace = true
 tempfile.workspace = true
 ignore.workspace = true
 sha2.workspace = true
 # The lint/fix path is covered without the `napi` feature (see `lib.rs`), so the
 # atomic writer it shares with the CLI has to be linkable in test builds too.
-vize = { path = "../vize" }
+vize = { path = "../../cli/vize" }
 
 [lints]
 workspace = true

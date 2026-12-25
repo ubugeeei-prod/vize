@@ -4,7 +4,7 @@ import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import ts from "../../../npm/cli/node_modules/typescript/lib/typescript.js";
+import ts from "../../../cli/npm/vize/node_modules/typescript/lib/typescript.js";
 import {
   assertPublicSlotExportSurface,
   publicSlotExportSurface,
@@ -135,7 +135,7 @@ function expected(file: string, before: boolean, repaired = false) {
 export function verifyPublicSlotInstance(root: string) {
   assert.equal(ts.version, "6.0.3");
   const directory = mkdtempSync(path.join(tmpdir(), "vize-public-slot-instance-"));
-  const compiler = path.join(root, "npm/cli/node_modules/typescript/bin/tsc");
+  const compiler = path.join(root, "cli/npm/vize/node_modules/typescript/bin/tsc");
   const hosts = [
     {
       name: "typescript-6.0.3",
@@ -208,7 +208,7 @@ export function verifyPublicSlotInstance(root: string) {
         mkdirSync(pkg, { recursive: true });
         const consumerPackage = inputBytes(JSON.stringify({ private: true, type: "module" }));
         writeFileSync(path.join(cwd, "package.json"), consumerPackage.utf8);
-        const currentManifest = readFileSync(path.join(root, "npm/cli/package.json"), "utf8");
+        const currentManifest = readFileSync(path.join(root, "cli/npm/vize/package.json"), "utf8");
         // Literal 1a65 preimage: release stamps and future HEAD metadata must
         // not change the historical consumer's package-resolution context.
         const oldManifest = readFileSync(
@@ -224,9 +224,13 @@ export function verifyPublicSlotInstance(root: string) {
         );
         const sdkPackage = inputBytes(role === "before" ? oldManifest : currentManifest);
         writeFileSync(path.join(pkg, "package.json"), sdkPackage.utf8);
-        symlinkSync(path.join(root, "npm/cli/node_modules"), path.join(pkg, "node_modules"), "dir");
+        symlinkSync(
+          path.join(root, "cli/npm/vize/node_modules"),
+          path.join(pkg, "node_modules"),
+          "dir",
+        );
         const sdk = Object.entries(preimages).map(([file, sha256]) => {
-          const current = readFileSync(path.join(root, "npm/cli", file), "utf8");
+          const current = readFileSync(path.join(root, "cli/npm/vize", file), "utf8");
           const old = historical.files.find(
             (item) => item.path === "npm/cli/" + file,
           )!.afterWholeUtf8;
@@ -242,7 +246,7 @@ export function verifyPublicSlotInstance(root: string) {
             "virtual-ts-slots.d.ts",
             "virtual-ts-emits.d.ts",
           ]) {
-            const body = readFileSync(path.join(root, "npm/cli", file));
+            const body = readFileSync(path.join(root, "cli/npm/vize", file));
             writeFileSync(path.join(pkg, file), body);
             sdk.push({ file, bytes: body.length, sha256: hash(body) });
           }

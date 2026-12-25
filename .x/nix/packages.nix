@@ -12,7 +12,7 @@ in
       ...
     }:
     let
-      # crane builds with the MSRV `tools/nix/pkgs.nix` pins, not the compiler
+      # crane builds with the MSRV `.x/nix/pkgs.nix` pins, not the compiler
       # nixpkgs happens to carry or the newer contributor dev shell toolchain.
       craneLib = (inputs.crane.mkLib pkgs).overrideToolchain rustToolchain;
 
@@ -40,14 +40,14 @@ in
       checks.embedded-source-assets = pkgs.runCommand "vize-embedded-source-assets" { } (
         renderScript ./scripts/check-embedded-assets.sh {
           SOURCE = "${vize.src}";
-          ORIGINAL_OFFICIAL_COMPILER = "${root + /crates/vize/src/commands/inspector/official_compiler.ts}";
+          ORIGINAL_OFFICIAL_COMPILER = "${root + /cli/vize/src/commands/inspector/official_compiler.ts}";
           ORIGINAL_PATTERN_MATCHING_D = "${
-            root + /crates/vize_canon/src/virtual_ts/helpers/pattern_matching.d.ts
+            root + /typechecker/typechecker/src/virtual_ts/helpers/pattern_matching.d.ts
           }";
-          ORIGINAL_WHATWG = "${root + /crates/vize_patina/src/html_content_model/whatwg.tsv}";
-          ORIGINAL_MODULE_RUNTIME = "${root + /crates/vize_carton/src/config/loader/module-runtime.mjs}";
+          ORIGINAL_WHATWG = "${root + /linter/linter/src/html_content_model/whatwg.tsv}";
+          ORIGINAL_MODULE_RUNTIME = "${root + /shared/carton/src/config/loader/module-runtime.mjs}";
           ORIGINAL_VITE_RUNTIME_VALIDATION = "${
-            root + /crates/vize_carton/src/config/loader/vite-runtime-validation.js
+            root + /shared/carton/src/config/loader/vite-runtime-validation.js
           }";
         }
       );

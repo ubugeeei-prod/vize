@@ -54,6 +54,14 @@ export const codeRunHostPathLayout = Object.freeze({
   ),
 });
 
+// The crates were later named after their role; nothing else in these files changed.
+const byRole = (source: string): string => source.replaceAll("vize_l0", "vize_shared_lib");
+export const roleNameHostPathLayout = Object.freeze({
+  ...codeRunHostPathLayout,
+  foundation: byRole(codeRunHostPathLayout.foundation),
+  host: byRole(codeRunHostPathLayout.host),
+});
+
 /** Retain the original caller/host law through this one authenticated move. */
 export function hostPathLayoutForOriginalLaw(layout: HostPathLayout): HostPathLayout {
   if (
@@ -70,6 +78,10 @@ export function hostPathLayoutForOriginalLaw(layout: HostPathLayout): HostPathLa
   }
   if (layout.foundation === codeRunHostPathLayout.foundation) {
     assert.deepEqual(layout, codeRunHostPathLayout, "unknown code-run-module host path layout");
+    return record.reference;
+  }
+  if (layout.foundation === roleNameHostPathLayout.foundation) {
+    assert.deepEqual(layout, roleNameHostPathLayout, "unknown role-name host path layout");
     return record.reference;
   }
   assert.deepEqual(layout, record.moved, "unknown or mixed host path source layout");

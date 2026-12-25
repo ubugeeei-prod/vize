@@ -2,9 +2,9 @@
 
 use crate::targets::dom::artifact::buf::DomLinks;
 use oxc_ast::ast as js;
-use vize_l0::{Span, String, camelize};
-use vize_l2::expr::{ExprRef, JsExpr};
-use vize_l2::op::ModelOp;
+use vize_ir_l2::expr::{ExprRef, JsExpr};
+use vize_ir_l2::op::ModelOp;
+use vize_shared_lib::{Span, String, camelize};
 
 use super::js::{escape_js_string, is_valid_js_identifier, push_ident_key};
 use super::prefix::Site;
@@ -264,7 +264,7 @@ fn emit_update_key_linked<L: DomLinks>(
         return emit_update_key(cx, key);
     };
     let prop = match model.argument {
-        Some(vize_l2::op::DynamicName::Static(prop)) => prop,
+        Some(vize_ir_l2::op::DynamicName::Static(prop)) => prop,
         _ => "modelValue",
     };
     let mut name = String::from("update:");

@@ -27,13 +27,13 @@ test("root development dependencies stay limited to root execution entry points"
 
   const ownership: Record<string, readonly string[]> = {
     "docs/package.json": ["yaml"],
-    "editors/package.json": ["@types/vscode", "vscode-languageclient"],
-    "npm/builder/unplugin/package.json": ["@tsdown/css", "tsdown"],
-    "npm/builder/vite/package.json": ["oxfmt"],
-    "npm/cli/package.json": ["json-schema-to-typescript", "oxfmt"],
-    "npm/framework/nuxt-lint-config/package.json": ["@nuxt/eslint", "@nuxt/eslint-config"],
-    "npm/framework/nuxt/package.json": ["oxlint"],
-    "npm/linter/oxlint/package.json": [
+    "language_tools/editors/package.json": ["@types/vscode", "vscode-languageclient"],
+    "builders/unplugin/package.json": ["@tsdown/css", "tsdown"],
+    "builders/vite/package.json": ["oxfmt"],
+    "cli/npm/vize/package.json": ["json-schema-to-typescript", "oxfmt"],
+    "linter/adapters/nuxt-lint-config/package.json": ["@nuxt/eslint", "@nuxt/eslint-config"],
+    "builders/nuxt/package.json": ["oxlint"],
+    "linter/adapters/oxlint/package.json": [
       "@nuxt/eslint",
       "@nuxt/eslint-config",
       "@typescript-eslint/parser",
@@ -43,7 +43,7 @@ test("root development dependencies stay limited to root execution entry points"
       "oxlint",
       "vue-eslint-parser",
     ],
-    "npm/ui/package.json": ["@babel/core"],
+    "ui/ui/package.json": ["@babel/core"],
     "tests/package.json": [
       "@babel/core",
       "@babel/plugin-syntax-typescript",
@@ -55,8 +55,8 @@ test("root development dependencies stay limited to root execution entry points"
       "vscode-textmate",
       "zigpty",
     ],
-    "tools/benchmarks/scripts/package.json": ["@iarna/toml", "ajv", "oxfmt"],
-    "tools/package.json": ["@iarna/toml", "chokidar-braces-oracle", "oxlint", "semver", "yaml"],
+    ".x/benchmarks/scripts/package.json": ["@iarna/toml", "ajv", "oxfmt"],
+    ".x/package.json": ["@iarna/toml", "chokidar-braces-oracle", "oxlint", "semver", "yaml"],
   };
 
   for (const [manifestPath, dependencies] of Object.entries(ownership)) {
@@ -67,7 +67,10 @@ test("root development dependencies stay limited to root execution entry points"
   }
 
   const workspace = parse(readRepoFile("pnpm-workspace.yaml")) as { packages?: string[] };
-  assert.ok(workspace.packages?.includes("editors"), "editor tooling must be a workspace package");
-  assert.ok(workspace.packages?.includes("tools"), "tools must be a workspace package");
+  assert.ok(
+    workspace.packages?.includes("language_tools/editors"),
+    "editor tooling must be a workspace package",
+  );
+  assert.ok(workspace.packages?.includes(".x"), ".x must be a workspace package");
   assert.equal(fs.existsSync(path.join(root, "docs/pnpm-lock.yaml")), false);
 });

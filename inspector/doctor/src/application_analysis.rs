@@ -12,8 +12,8 @@ use std::{
     path::{Component, Path},
 };
 
-use vize_croquis_cf::{CrossFileAnalyzer, CrossFileDiagnostic, CrossFileResult, FileId};
-use vize_l0::{String, cstr};
+use vize_semantic_project::{CrossFileAnalyzer, CrossFileDiagnostic, CrossFileResult, FileId};
+use vize_shared_lib::{String, cstr};
 
 use crate::{
     AnalysisProvenance, DoctorFinding, DoctorReport, FindingEvidence, FindingFix, FixSafety,

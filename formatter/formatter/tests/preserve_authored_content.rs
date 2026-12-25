@@ -1,4 +1,4 @@
-use vize_glyph::{FormatOptions, format_sfc, format_style};
+use vize_formatter::{FormatOptions, format_sfc, format_style};
 
 #[test]
 fn keeps_comments_between_and_after_sfc_blocks() {
@@ -132,6 +132,6 @@ fn css_comment_keeps_preceding_blank_line() {
     .split_once("\n---\n")
     .expect("snapshot metadata delimiter");
     // Insta writes a final LF in the .snap file; this API output has none.
-    assert_eq!(vize_l0::cstr!("{formatted}\n").as_str(), expected);
+    assert_eq!(vize_shared_lib::cstr!("{formatted}\n").as_str(), expected);
     assert_eq!(format_style(&formatted, &options).unwrap(), formatted);
 }

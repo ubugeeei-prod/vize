@@ -10,8 +10,8 @@ mod support {
 
 use support::vue_options::observe;
 use support::vue_setup::{corpus, slice, text};
-use vize_l0::{String, cstr};
-use vize_l2::framework::vue::ComponentShape;
+use vize_ir_l2::framework::vue::ComponentShape;
+use vize_shared_lib::{String, cstr};
 
 /// `(name, start, end)` of each option key, script-relative.
 type KeyRow = (String, u32, u32);
@@ -42,9 +42,9 @@ fn every_corpus_option_key_matches_the_croquis_descriptor() {
                     .collect()
             });
         let oracle: Option<Vec<KeyRow>> =
-            vize_croquis::script_parser::parse_script_with_options_and_jsx(
+            vize_semantic::script_parser::parse_script_with_options_and_jsx(
                 &content,
-                vize_croquis::script_parser::ScriptParserOptions {
+                vize_semantic::script_parser::ScriptParserOptions {
                     options_api: true,
                     legacy_vue2: false,
                 },

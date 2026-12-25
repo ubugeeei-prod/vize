@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-const glyphRoot = path.join(repoRoot, "crates", "vize_glyph");
+const glyphRoot = path.join(repoRoot, "formatter", "formatter");
 const scannedExtensions = new Set([".md", ".rs", ".toml"]);
 
 function* walkFiles(dir: string): Generator<string> {
@@ -22,7 +22,7 @@ function* walkFiles(dir: string): Generator<string> {
 test("Glyph depends on the stage-named L0 alias", () => {
   const cargoToml = fs.readFileSync(path.join(glyphRoot, "Cargo.toml"), "utf8");
 
-  assert.match(cargoToml, /^vize_l0\.workspace = true$/m);
+  assert.match(cargoToml, /^vize_shared_lib\.workspace = true$/m);
   assert.doesNotMatch(cargoToml, /^vize_carton\.workspace = true$/m);
 });
 

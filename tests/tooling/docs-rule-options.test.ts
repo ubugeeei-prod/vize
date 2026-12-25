@@ -391,7 +391,7 @@ void test("documented props rule options typecheck against the generated public 
     recipes.push(...options);
   }
   const filename = path.join(repoRoot, ".cache/docs-props-options-contract.ts");
-  const generated = path.join(repoRoot, "npm/cli/src/types/generated.ts");
+  const generated = path.join(repoRoot, "cli/npm/vize/src/types/generated.ts");
   const compilerOptions: ts.CompilerOptions = {
     noEmit: true,
     strict: true,

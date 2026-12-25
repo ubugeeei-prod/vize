@@ -8,7 +8,7 @@
 //! It is `#[ignore]`d so PR CI stays fast and offline; run it explicitly:
 //!
 //! ```text
-//! cargo test -p vize_atelier_jsx --test ecosystem_smoke -- --ignored --nocapture
+//! cargo test -p vize_compiler_jsx --test ecosystem_smoke -- --ignored --nocapture
 //! ```
 //!
 //! The smoke shallow-clones each pinned entry, walks the configured roots for
@@ -20,7 +20,7 @@
 #![expect(clippy::expect_used, reason = "tests assert by panicking")]
 // Std-only manual test harness: the manifest deserializes into plain structs, so
 // std `String` (what `serde` derives into) is intentional here rather than the
-// workspace `vize_l0::String`.
+// workspace `vize_shared_lib::String`.
 #![expect(clippy::disallowed_types, reason = "serde derives into std String")]
 
 use std::fs;
@@ -29,8 +29,8 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use serde::Deserialize;
-use vize_atelier_jsx::{JsxLang, lower_source};
-use vize_l0::Allocator;
+use vize_compiler_jsx::{JsxLang, lower_source};
+use vize_shared_lib::Allocator;
 
 #[derive(Deserialize)]
 struct Manifest {

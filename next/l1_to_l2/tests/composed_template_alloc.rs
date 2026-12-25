@@ -7,13 +7,13 @@
 
 use davinci_harness::alloc::{CountingAllocator, mark_installed, measure};
 use std::{alloc::System, hint::black_box};
-use vize_l0::{Allocator, SourceRoot, pass::NoRemarks};
-use vize_l1::markup::parse;
-use vize_l1_to_l2::lower_source_block;
-use vize_l2::{
+use vize_ir_l1::markup::parse;
+use vize_ir_l1_to_l2::lower_source_block;
+use vize_ir_l2::{
     analysis::{static_facts, template, template_complexity},
     provenance::NoProvenance,
 };
+use vize_shared_lib::{Allocator, SourceRoot, pass::NoRemarks};
 
 #[global_allocator]
 static ALLOCATOR: CountingAllocator<System> = CountingAllocator::system();

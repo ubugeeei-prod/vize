@@ -6,7 +6,7 @@ use super::checker::Checker;
 use super::{Deprecation, DeprecationAsk, DeprecationKind, Located, Span, flags};
 use crate::linter::corsa_session::boolean::checker_node_text;
 use corsa::api::{NodeHandle, SymbolResponse, TypeResponse};
-use vize_l0::String as CompactString;
+use vize_shared_lib::String as CompactString;
 
 /// TypeScript `SymbolFlags` the rule reads.
 const SYMBOL_FUNCTION: u32 = 1 << 4;
@@ -137,7 +137,7 @@ pub(super) fn literal_name(ty: &TypeResponse) -> Option<CompactString> {
     }
     match ty.value.as_ref()? {
         serde_json::Value::String(value) => Some(CompactString::from(value.as_str())),
-        serde_json::Value::Number(value) => Some(vize_l0::cstr!("{value}")),
+        serde_json::Value::Number(value) => Some(vize_shared_lib::cstr!("{value}")),
         _ => None,
     }
 }

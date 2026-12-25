@@ -7,7 +7,7 @@ use crate::batch::{
 use oxc_ast::ast::{
     ExportDefaultDeclaration, ExportDefaultDeclarationKind, ImportOrExportKind, Program, Statement,
 };
-use vize_l0::ToCompactString;
+use vize_shared_lib::ToCompactString;
 
 pub(in crate::batch) fn products(
     text: &str,

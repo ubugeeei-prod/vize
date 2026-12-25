@@ -22,10 +22,10 @@
 //! see: the pool's own bookkeeping and the owned-form contract.
 #![expect(clippy::expect_used, reason = "tests assert by panicking")]
 
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcCompileResult, SfcParseOptions, compile_sfc, parse_sfc,
 };
-use vize_l0::{String, pool};
+use vize_shared_lib::{String, pool};
 
 /// How many other files run between populating a cache and reading it back.
 ///
@@ -167,5 +167,5 @@ fn compile_results_are_owned() {
 
     assert_owned::<SfcCompileResult>();
     assert_owned::<CachedFacts>();
-    assert_owned::<vize_atelier_sfc::SfcError>();
+    assert_owned::<vize_compiler_sfc::SfcError>();
 }

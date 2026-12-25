@@ -4,13 +4,13 @@ use super::{
 };
 use oxc_ast::ast::{Argument, Expression};
 use oxc_span::GetSpan;
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     ExpressionRefusal, LineEnding, NativeSfcRefusal, NativeTemplateRefusal,
     ObservedNativeTemplateRefusal, observe_native_sfc_in,
 };
-use vize_l0::{Allocator, Span};
-use vize_l1::embed::{DecodeSegmentKind, syntax::EmbedHole};
-use vize_l1::markup::AttributeOperandError;
+use vize_ir_l1::embed::{DecodeSegmentKind, syntax::EmbedHole};
+use vize_ir_l1::markup::AttributeOperandError;
+use vize_shared_lib::{Allocator, Span};
 
 #[test]
 fn unquoted_current_binding_is_parked_after_all_three_prefix_families_before_whole_refusal() {

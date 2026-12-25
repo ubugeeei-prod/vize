@@ -189,7 +189,7 @@ fn global_ambient_patterns(source: &str) -> Vec<String> {
     }
     vize_carton::micro_count!("canon.authored_ambient.declaration_parses", 1);
     let allocator = Allocator::default();
-    let parsed = vize_croquis::script_parser::parse_program_for_analysis(
+    let parsed = vize_semantic::script_parser::parse_program_for_analysis(
         &allocator,
         source,
         SourceType::ts(),
@@ -249,7 +249,7 @@ fn decode_module_literal(literal: &str) -> Option<Cow<'_, str>> {
     vize_carton::micro_count!("canon.authored_ambient.escaped_literal_parses", 1);
     let source = cstr!("import {literal};");
     let allocator = Allocator::default();
-    let parsed = vize_croquis::script_parser::parse_program_for_analysis(
+    let parsed = vize_semantic::script_parser::parse_program_for_analysis(
         &allocator,
         &source,
         SourceType::ts(),

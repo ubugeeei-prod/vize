@@ -2,8 +2,10 @@
 #![expect(clippy::string_slice, reason = "tests assert by panicking")]
 use std::path::Path;
 
-use vize_canon::{BatchTypeChecker, BatchTypeCheckerTrait, SfcTypeCheckOptions, type_check_sfc};
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::{String, ToCompactString};
+use vize_typechecker::{
+    BatchTypeChecker, BatchTypeCheckerTrait, SfcTypeCheckOptions, type_check_sfc,
+};
 
 #[test]
 fn unresolved_component_events_accept_multi_argument_handlers() {
@@ -270,7 +272,7 @@ const item = {} as {
 
 #[test]
 fn event_handler_mapping_targets_the_user_operand() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"const __vize_cb = undefined as
   | ((event: PointerEvent) => void)
@@ -278,15 +280,15 @@ fn event_handler_mapping_targets_the_user_operand() {
 "#;
     let template = r#"<button @click="__vize_cb">Click</button>"#;
 
-    let allocator = vize_l0::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let allocator = vize_shared_lib::Allocator::new();
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);
     let summary = analyzer.finish();
     let output =
-        vize_canon::virtual_ts::generate_virtual_ts(&summary, Some(script), Some(&root), 0);
+        vize_typechecker::virtual_ts::generate_virtual_ts(&summary, Some(script), Some(&root), 0);
 
     let expression = "__vize_cb";
     let source_start = template.find(expression).unwrap();

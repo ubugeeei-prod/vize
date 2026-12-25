@@ -11,8 +11,8 @@ use std::ops::Range;
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_atelier_sfc::SfcDescriptor;
 use vize_carton::{String as CompactString, profile};
+use vize_compiler_sfc::SfcDescriptor;
 
 use super::super::javascript_sfc::descriptor_is_unchecked_javascript;
 use super::VueCodegenOptions;

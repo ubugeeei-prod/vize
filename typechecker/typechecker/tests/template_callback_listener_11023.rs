@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use vize_canon::generate_vue_content_mapper_transform;
+use vize_typechecker::generate_vue_content_mapper_transform;
 
 #[test]
 fn template_callback_beside_listener_keeps_parameter_context() {

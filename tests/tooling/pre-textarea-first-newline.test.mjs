@@ -11,7 +11,7 @@ import { pathToFileURL } from "node:url";
 const root = new URL("../../", import.meta.url);
 const corpus = new URL("_fixtures/differential/compiler/", new URL("../", import.meta.url));
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");
-const witnessRoot = new URL("crates/vize_armature/tests/_fixtures/", root);
+const witnessRoot = new URL("compiler/parser/tests/_fixtures/", root);
 const witness = JSON.parse(readFileSync(new URL("first_newline_parser_witness.json", witnessRoot)));
 for (const reference of [
   ...Object.values(witness.snapshots),
@@ -46,7 +46,7 @@ void test(
   "source-built CLI whole SFCs mount and hydrate in Chromium like pinned Vue",
   { skip: !process.env.VIZE_FIRST_NEWLINE_BIN, timeout: 180_000 },
   async () => {
-    const fromUi = createRequire(new URL("npm/ui/package.json", root));
+    const fromUi = createRequire(new URL("ui/ui/package.json", root));
     const fromVue = createRequire(fromUi.resolve("vue-vapor-runtime-supported/package.json"));
     const compiler = fromVue("vue/compiler-sfc");
     const vue = fromVue("vue");

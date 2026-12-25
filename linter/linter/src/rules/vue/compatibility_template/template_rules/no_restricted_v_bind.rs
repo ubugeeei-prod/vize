@@ -6,8 +6,8 @@ use crate::diagnostic::Severity;
 use crate::ir::ByteRange;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use crate::rules::name_patterns::NameMatcher;
-use vize_l0::{String, config::RestrictedVBind, cstr};
-use vize_relief::{DirectiveNode, ElementNode};
+use vize_ast::{DirectiveNode, ElementNode};
+use vize_shared_lib::{String, config::RestrictedVBind, cstr};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-restricted-v-bind",

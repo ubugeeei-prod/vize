@@ -1,7 +1,7 @@
 //! Tag facts of the default Vue 3 grammar, retained by original complete-header parsing.
 //! This fact is not DOM membership, runtime component resolution or File admission.
 
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use super::{ElementView, OwnedComponent};
 use crate::markup::{Element, htmlish::surface::TagKindInfo};
@@ -29,7 +29,7 @@ pub enum TagAnalysisRefusal {
 /// No raw tag, category, element, source or profile can be supplied by a caller.
 ///
 /// ```compile_fail
-/// use vize_l1::markup::TagAnalysis;
+/// use vize_ir_l1::markup::TagAnalysis;
 /// fn requires_clone<T: Clone>() {}
 /// requires_clone::<TagAnalysis<'static, 'static>>();
 /// ```

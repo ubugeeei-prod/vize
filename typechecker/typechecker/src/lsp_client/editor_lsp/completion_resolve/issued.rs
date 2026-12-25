@@ -1,7 +1,7 @@
 //! Session-owned evidence for the latest completion response of each live document.
 
 use serde_json::Value;
-use vize_l0::{FxHashMap, String};
+use vize_shared_lib::{FxHashMap, String};
 
 #[derive(Default)]
 pub(in crate::lsp_client::editor_lsp) struct IssuedCompletions {

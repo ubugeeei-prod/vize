@@ -1,28 +1,28 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/07-declaration-products/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/07-declaration-products/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Declaration source products
 on:
   pull_request:
     paths:
       - ".github/workflows/07-declaration-products.yml"
-      - tools/ci/workflows/07-declaration-products/scripts/**
-      - davinci/vize_l2/src/query/script/assignments.rs
-      - davinci/vize_l2/src/query/script/assignments/**
-      - crates/vize_canon/src/corsa_bridge/vue_document.rs
-      - crates/vize_canon/src/corsa_bridge/vue_document/ambient_diagnostics.rs
-      - crates/vize_canon/src/corsa_bridge/bridge/initial_diagnostics.rs
-      - crates/vize_canon/src/lsp_client/diagnostics.rs
-      - crates/vize_canon/src/lsp_client/diagnostics/ambient.rs
-      - crates/vize_canon/src/lsp_client/initial_diagnostics.rs
-      - crates/vize_canon/src/lsp_client/initial_diagnostics/ambient_world.rs
-      - crates/vize_canon/src/lsp_client/tracked_documents.rs
-      - crates/vize_canon/src/lsp_client/tracked_documents/**
-      - crates/vize_maestro/src/ide/diagnostics/corsa/ambient_project*
-      - crates/vize_maestro/src/ide/diagnostics/corsa/ambient_project/**
-      - crates/vize_maestro/src/server/state/global_components/editor_options/ambient.rs
+      - .x/ci/workflows/07-declaration-products/scripts/**
+      - next/l2/src/query/script/assignments.rs
+      - next/l2/src/query/script/assignments/**
+      - typechecker/typechecker/src/corsa_bridge/vue_document.rs
+      - typechecker/typechecker/src/corsa_bridge/vue_document/ambient_diagnostics.rs
+      - typechecker/typechecker/src/corsa_bridge/bridge/initial_diagnostics.rs
+      - typechecker/typechecker/src/lsp_client/diagnostics.rs
+      - typechecker/typechecker/src/lsp_client/diagnostics/ambient.rs
+      - typechecker/typechecker/src/lsp_client/initial_diagnostics.rs
+      - typechecker/typechecker/src/lsp_client/initial_diagnostics/ambient_world.rs
+      - typechecker/typechecker/src/lsp_client/tracked_documents.rs
+      - typechecker/typechecker/src/lsp_client/tracked_documents/**
+      - language_tools/server/src/ide/diagnostics/corsa/ambient_project*
+      - language_tools/server/src/ide/diagnostics/corsa/ambient_project/**
+      - language_tools/server/src/server/state/global_components/editor_options/ambient.rs
       - tests/_fixtures/differential/typechecker/ambient-global-slot-host-3011/**
       - tests/formal/ambient-diagnostics/**
-      - tools/benchmarks/scripts/compare-ambient-diagnostics.ts
+      - .x/benchmarks/scripts/compare-ambient-diagnostics.ts
       - "tests/formal/primitive-assignments/**"
 permissions: { contents: read }
 concurrency:
@@ -43,8 +43,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/07-declaration-products/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/07-declaration-products/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
@@ -74,8 +74,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/07-declaration-products/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/07-declaration-products/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd

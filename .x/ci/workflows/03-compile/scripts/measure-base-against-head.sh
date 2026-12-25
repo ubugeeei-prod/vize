@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/ci/workflows/03-compile/scripts/measure-base-against-head.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/03-compile/scripts/measure-base-against-head.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 set -euo pipefail
-node tools/benchmarks/scripts/compile-history.ts \
-  --input tools/benchmarks/scripts/__in__ \
-  --vue "$PWD/tools/benchmarks/scripts/node_modules/@vue/compiler-sfc" \
+node .x/benchmarks/scripts/compile-history.ts \
+  --input .x/benchmarks/scripts/__in__ \
+  --vue "$PWD/.x/benchmarks/scripts/node_modules/@vue/compiler-sfc" \
   --native "base-${BASE_SHA::10}=$RUNNER_TEMP/base.node" \
   --native "head-${GITHUB_SHA::10}=$RUNNER_TEMP/head.node" \
   --runs 5 --warmups 2 --rounds 4 \

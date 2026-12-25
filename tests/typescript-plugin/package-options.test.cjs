@@ -4,14 +4,16 @@ const os = require("node:os");
 const path = require("node:path");
 const { test } = require("node:test");
 const ts = require("../node_modules/typescript");
-const { installVueVirtualModules } = require("../../npm/typescript-plugin/virtual-modules.cjs");
+const {
+  installVueVirtualModules,
+} = require("../../typechecker/adapters/typescript-plugin/virtual-modules.cjs");
 
 // nativePath is honoured only when the project resolves this checkout's plugin.
 function linkPlugin(project) {
   const scope = path.join(project, "node_modules/@vizejs");
   fs.mkdirSync(scope, { recursive: true });
   fs.symlinkSync(
-    fs.realpathSync(path.join(__dirname, "../../npm/typescript-plugin")),
+    fs.realpathSync(path.join(__dirname, "../../typechecker/adapters/typescript-plugin")),
     path.join(scope, "typescript-vue-plugin"),
     process.platform === "win32" ? "junction" : "dir",
   );
@@ -46,7 +48,7 @@ void test("configured hosts refresh package-selected options once without replac
   write("native/package.json", { name: "@vizejs/native", main: "index.cjs" });
   write("native/index.cjs", "module.exports = {};\n");
   fs.copyFileSync(
-    require.resolve("../../npm/native/language-projection.js"),
+    require.resolve("../../ffi/node/language-projection.js"),
     path.join(nativeRoot, "language-projection.js"),
   );
   const native = require(path.join(nativeRoot, "index.cjs"));

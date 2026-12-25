@@ -9,7 +9,7 @@ use std::io::{self, Write};
 
 use serde::{Deserialize, Deserializer, Serialize, de};
 use sha2::{Digest, Sha256};
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::{String, ToCompactString};
 
 use crate::{
     CapabilityCacheIdentity, CapabilityCacheKey, ContentFingerprint, DoctorFinding, DoctorReport,

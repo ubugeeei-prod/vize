@@ -7,7 +7,7 @@ use corsa::{
 };
 use serde_json::json;
 use std::collections::BTreeSet;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 // TypeFlagsUnion in internal/checker/types.go, the same in 7.0.2 and 7.1.2.
 const UNION: u32 = 1 << 27;

@@ -12,13 +12,13 @@
 //! Every α page is printed inside an [`AlphaDocument`], whose header names
 //! the group and its `schema_version` (the P2-17 rule), so no α page can be
 //! written without its version and none is read back under another one.
-//! Every α group is documented in `docs/davinci/plan/fact-alpha-schemas.md`;
+//! Every α group is documented in `docs/next/plan/fact-alpha-schemas.md`;
 //! [`check_alpha_schema_doc`] is the executable half of that rule.
 
 use core::fmt;
 use core::marker::PhantomData;
 
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 use super::{Analysis, AnalysisTable};
 use crate::dump::{Dump, Error as DumpError, Mode as DumpMode};

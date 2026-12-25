@@ -1,11 +1,11 @@
 #![cfg(feature = "application-analysis")]
 
-use vize_croquis_cf::{
-    CrossFileAnalyzer, CrossFileDiagnostic, CrossFileDiagnosticKind, CrossFileOptions,
-    CrossFileResult, DiagnosticSeverity, FileId,
-};
 use vize_doctor::application_analysis::{
     ApplicationAnalysisError, findings_from_application_graph,
+};
+use vize_semantic_project::{
+    CrossFileAnalyzer, CrossFileDiagnostic, CrossFileDiagnosticKind, CrossFileOptions,
+    CrossFileResult, DiagnosticSeverity, FileId,
 };
 
 #[test]

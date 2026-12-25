@@ -3,8 +3,8 @@ use super::super::{
     sort_package_route_bindings,
 };
 use super::*;
-use vize_canon::PackageRouteSource;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
+use vize_typechecker::PackageRouteSource;
 
 fn paths(values: &[&str]) -> Vec<PathBuf> {
     values.iter().map(PathBuf::from).collect()

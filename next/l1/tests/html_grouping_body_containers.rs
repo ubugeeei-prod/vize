@@ -1,8 +1,10 @@
 #![cfg(test)]
 
 use serde_json::{Value, json};
-use vize_l0::{Allocator, SourceRoot, String, cstr};
-use vize_l1::markup::htmlish::document::{DocumentHtmlNode, DocumentHtmlRefusal, ParsedDocument};
+use vize_ir_l1::markup::htmlish::document::{
+    DocumentHtmlNode, DocumentHtmlRefusal, ParsedDocument,
+};
+use vize_shared_lib::{Allocator, SourceRoot, String, cstr};
 
 const CORPUS: &str = include_str!("fixtures/document/html-grouping-body-containers.json");
 const TAGS: [&str; 6] = [

@@ -9,7 +9,7 @@ use super::{
 };
 use serde_json::{Value, json};
 use std::{collections::BTreeMap, path::Path};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 const SOURCE: &str = include_str!(
     "../../../../tests/_fixtures/differential/config/nested-project-settings-8371/App.vue.txt"

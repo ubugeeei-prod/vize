@@ -8,7 +8,7 @@ use corsa::{
 };
 use serde_json::json;
 use std::collections::BTreeSet;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 #[derive(serde::Serialize)]
 pub(super) struct ComponentTarget {

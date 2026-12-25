@@ -1,11 +1,11 @@
 //! Owned original embed observations from the same document traversal.
 
 use std::vec::Vec as OwnedVec;
-use vize_l0::{Allocator, Vec};
-use vize_l1::markup::{
+use vize_ir_l1::markup::{
     AttributeBindingExpression, AttributeExpression, InterpolationOperand,
     SelectedTemplateComponent,
 };
+use vize_shared_lib::{Allocator, Vec};
 
 use super::super::template::Cursor;
 use super::input::Observed;
@@ -25,9 +25,9 @@ pub use failure::{
 /// This covers only the selected template body, not the enclosing SFC.
 ///
 /// ```compile_fail
-/// use vize_glyph::native_doc::{ObservedNativeTemplateDocument, observed_native_template_document};
-/// use vize_l0::Allocator;
-/// use vize_l1::markup::SelectedTemplateComponent;
+/// use vize_formatter::native_doc::{ObservedNativeTemplateDocument, observed_native_template_document};
+/// use vize_shared_lib::Allocator;
+/// use vize_ir_l1::markup::SelectedTemplateComponent;
 /// fn outlive_selected<'a>(selected: SelectedTemplateComponent<'a>, arena: &'a Allocator)
 ///     -> ObservedNativeTemplateDocument<'a, 'a> {
 ///     observed_native_template_document(&selected, arena).unwrap()

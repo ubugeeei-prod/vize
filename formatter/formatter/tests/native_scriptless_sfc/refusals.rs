@@ -1,17 +1,17 @@
 //! Whole-SFC refusals keep the original source, policies and actual observed prefix.
 
 use oxc_ast::ast::Expression;
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     ExpressionRefusal, NativeSfcBlockRole, NativeSfcObservation, NativeSfcOptions,
     NativeSfcRefusal, NativeTemplateRefusal, ObservedNativeTemplateRefusal, observe_native_sfc_in,
 };
-use vize_l0::config::{VueDialect, VueVersion};
-use vize_l0::{Allocator, Span};
-use vize_l1::container::ContainerErrorCode;
-use vize_l1::container::vue::{DescriptorIssue, DescriptorIssueCode as Code, ScriptRole};
-use vize_l1::embed::syntax::EmbedHole;
-use vize_l1::markup::InterpolationError;
-use vize_l1::markup::SurfaceChild;
+use vize_ir_l1::container::ContainerErrorCode;
+use vize_ir_l1::container::vue::{DescriptorIssue, DescriptorIssueCode as Code, ScriptRole};
+use vize_ir_l1::embed::syntax::EmbedHole;
+use vize_ir_l1::markup::InterpolationError;
+use vize_ir_l1::markup::SurfaceChild;
+use vize_shared_lib::config::{VueDialect, VueVersion};
+use vize_shared_lib::{Allocator, Span};
 
 fn refused(owner: &NativeSfcObservation<'_>, source: &str, expected: NativeSfcRefusal) {
     assert!(core::ptr::eq(owner.source(), source));

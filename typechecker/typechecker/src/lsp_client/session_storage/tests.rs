@@ -38,7 +38,7 @@ fn preferred_materialized_member_skips_hidden_directories_but_keeps_package_memb
         write_owned_file(storage.root(), &path, b"export {};").unwrap();
         uris.push(path_to_file_uri(&path));
     }
-    fn select(uris: &[vize_l0::String], root: &Path) -> Option<vize_l0::String> {
+    fn select(uris: &[vize_shared_lib::String], root: &Path) -> Option<vize_shared_lib::String> {
         crate::lsp_client::session_paths::preferred_materialized_document(
             uris.iter(),
             root,
@@ -81,7 +81,7 @@ fn preferred_materialized_member_uses_native_script_extensions_and_javascript_po
     ] {
         let path = storage
             .root()
-            .join(vize_l0::cstr!("App.{extension}").as_str());
+            .join(vize_shared_lib::cstr!("App.{extension}").as_str());
         write_owned_file(storage.root(), &path, b"export {};").unwrap();
         let uris = [path_to_file_uri(&path)];
         for (options, javascript) in [
@@ -250,7 +250,7 @@ fn preferred_materialized_member_refuses_foreign_config_and_incomplete_membershi
     let validate = crate::lsp_client::session::validate_materialized_project_selection;
     assert_eq!(validate(&project, &config, Some(&uri)), Ok(()));
     project.config_file_name = foreign.to_string_lossy().as_ref().into();
-    let refusal = vize_l0::cstr!(
+    let refusal = vize_shared_lib::cstr!(
         "Preferred materialized Corsa member did not retain its exact configured project"
     );
     assert_eq!(

@@ -4,7 +4,7 @@ use super::{Builder, Frame, L2TemplateError, Owner, check};
 use crate::op::{OriginalForId, OriginalForOp};
 use crate::resolution::ForResolution;
 use crate::scope::{ScopeAnalysis, ScopeBinding, ScopeOrigin, ScopeTag};
-use vize_l0::{Span, id::NodeId};
+use vize_shared_lib::{Span, id::NodeId};
 
 impl<'a> Builder<'a> {
     pub(super) fn begin_original_for(
@@ -38,7 +38,7 @@ impl<'a> Builder<'a> {
             let authored = declaration.authored_span();
             check::owned_span(self.parts.source, id, authored, Some(span))?;
             bindings.push(ScopeBinding {
-                name: vize_l0::String::from(declaration.fact().name()),
+                name: vize_shared_lib::String::from(declaration.fact().name()),
                 origin: ScopeOrigin::Authored { span: authored },
             });
         }
@@ -51,9 +51,9 @@ impl<'a> Builder<'a> {
             id,
             owner: Owner::OriginalFor(OriginalForId(id)),
             span,
-            bindings: vize_l0::Vec::new_in(&self.allocator),
+            bindings: vize_shared_lib::Vec::new_in(&self.allocator),
             children_started: false,
-            ops: vize_l0::Vec::new_in(&self.allocator),
+            ops: vize_shared_lib::Vec::new_in(&self.allocator),
         });
         Ok(id)
     }

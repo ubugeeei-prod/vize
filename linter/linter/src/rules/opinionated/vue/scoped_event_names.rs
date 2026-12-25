@@ -24,9 +24,9 @@
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_croquis::builtins::is_builtin_component;
-use vize_l0::cstr;
-use vize_relief::{DirectiveNode, ElementNode, ElementType, ExpressionNode};
+use vize_ast::{DirectiveNode, ElementNode, ElementType, ExpressionNode};
+use vize_semantic::builtins::is_builtin_component;
+use vize_shared_lib::cstr;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/scoped-event-names",

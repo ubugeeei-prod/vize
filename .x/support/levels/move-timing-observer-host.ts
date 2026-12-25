@@ -6,10 +6,10 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 export const timingMoves = [
-  ["davinci/vize_l0/src/pass/observer/timing.rs", "crates/vize_carton/src/timing_observer.rs"],
+  ["shared/shared_lib/src/pass/observer/timing.rs", "shared/carton/src/timing_observer.rs"],
   [
-    "davinci/vize_l0/tests/pass_observer_timing.rs",
-    "crates/vize_carton/tests/pass_observer_timing.rs",
+    "shared/shared_lib/tests/pass_observer_timing.rs",
+    "shared/carton/tests/pass_observer_timing.rs",
   ],
 ] as const;
 export const originalObserverSHA =
@@ -17,13 +17,13 @@ export const originalObserverSHA =
 export const originalLawSHA = "887262892647fd725260d1fa2b205aa914608049f269395399dbb5322d2fa8f7";
 export const hostImport = "use vize_carton::timing_observer::TimingObserver;";
 export const hostCallers = [
-  "crates/vize/src/commands/davinci_ice.rs",
-  "crates/vize_curator/src/inspector/stages/profile.rs",
+  "cli/vize/src/commands/davinci_ice.rs",
+  "inspector/inspector/src/inspector/stages/profile.rs",
 ] as const;
 const oldObserverImports =
-  "mod walk;\n\npub use walk::WalkTiming;\n\nuse vize_l0::profiler::global_profiler;\n\nuse super::{FailEvent, PassEvent, PassObserver, Pipeline};";
+  "mod walk;\n\npub use walk::WalkTiming;\n\nuse vize_shared_lib::profiler::global_profiler;\n\nuse super::{FailEvent, PassEvent, PassObserver, Pipeline};";
 const newObserverImports =
-  "use vize_l0::pass::{FailEvent, PassEvent, PassObserver, Pipeline, WalkTiming};\nuse vize_l0::profiler::global_profiler;";
+  "use vize_shared_lib::pass::{FailEvent, PassEvent, PassObserver, Pipeline, WalkTiming};\nuse vize_shared_lib::profiler::global_profiler;";
 export const portableWrapper =
   "//! Portable fused-walk state. The host clock observer lives in Carton.\n\nmod walk;\n\npub use walk::WalkTiming;\n";
 const digest = (text: string) => createHash("sha256").update(text).digest("hex");
@@ -32,7 +32,7 @@ const once = (text: string, needle: string) => assert.equal(text.split(needle).l
 /** Preflight the complete moved bodies and every known import before any write. */
 export function timingIntegrationPlan(read: (file: string) => string) {
   const plan = new Map<string, string>();
-  const facade = read("crates/vize_carton/src/lib.rs");
+  const facade = read("shared/carton/src/lib.rs");
   const pending = !facade.includes("pub mod timing_observer;\n");
   const observer = read(timingMoves[0][1]);
   const law = read(timingMoves[1][1]);
@@ -44,10 +44,10 @@ export function timingIntegrationPlan(read: (file: string) => string) {
       timingMoves[0][1],
       observer
         .replace(oldObserverImports, newObserverImports)
-        .replaceAll("super::PassEvent", "vize_l0::pass::PassEvent"),
+        .replaceAll("super::PassEvent", "vize_shared_lib::pass::PassEvent"),
     );
     plan.set(timingMoves[0][0], portableWrapper);
-    plan.set("crates/vize_carton/src/lib.rs", facade + "\npub mod timing_observer;\n");
+    plan.set("shared/carton/src/lib.rs", facade + "\npub mod timing_observer;\n");
   } else {
     assert.equal(
       digest(observer),
@@ -61,16 +61,16 @@ export function timingIntegrationPlan(read: (file: string) => string) {
       digest(
         observer
           .replace(newObserverImports, oldObserverImports)
-          .replaceAll("vize_l0::pass::PassEvent", "super::PassEvent"),
+          .replaceAll("vize_shared_lib::pass::PassEvent", "super::PassEvent"),
       ),
       originalObserverSHA,
     );
     assert.equal(
-      digest(law.replace(hostImport, "use vize_l0::pass::observer::TimingObserver;")),
+      digest(law.replace(hostImport, "use vize_shared_lib::pass::observer::TimingObserver;")),
       originalLawSHA,
     );
   }
-  const observerExports = "davinci/vize_l0/src/pass/observer.rs";
+  const observerExports = "shared/shared_lib/src/pass/observer.rs";
   const exports = read(observerExports);
   if (pending) {
     once(exports, "pub use timing::{TimingObserver, WalkTiming};");
@@ -87,31 +87,31 @@ export function timingIntegrationPlan(read: (file: string) => string) {
         !exports.includes("TimingObserver, WalkTiming"),
     );
   for (const file of [
-    "davinci/vize_l0/src/pass.rs",
+    "shared/shared_lib/src/pass.rs",
     hostCallers[0],
-    "davinci/vize_l0/tests/dump_collector.rs",
-    "davinci/vize_l0/tests/remark_zero_cost.rs",
+    "shared/shared_lib/tests/dump_collector.rs",
+    "shared/shared_lib/tests/remark_zero_cost.rs",
   ]) {
     const text = read(file);
     if (pending) {
       once(text, "TimingObserver,");
       assert.ok(!text.includes(hostImport));
       const after = text.replace(/TimingObserver,[ \t]*/u, "");
-      assert.ok(file === "davinci/vize_l0/src/pass.rs" || /^use /mu.test(after));
+      assert.ok(file === "shared/shared_lib/src/pass.rs" || /^use /mu.test(after));
       plan.set(
         file,
-        file === "davinci/vize_l0/src/pass.rs"
+        file === "shared/shared_lib/src/pass.rs"
           ? after
           : after.replace(/^use /mu, hostImport + "\nuse "),
       );
     } else {
       assert.ok(!text.includes("TimingObserver,"));
-      if (file !== "davinci/vize_l0/src/pass.rs") once(text, hostImport);
+      if (file !== "shared/shared_lib/src/pass.rs") once(text, hostImport);
     }
   }
   for (const [file, before] of [
-    [hostCallers[1], "use vize_l0::pass::TimingObserver;"],
-    [timingMoves[1][1], "use vize_l0::pass::observer::TimingObserver;"],
+    [hostCallers[1], "use vize_shared_lib::pass::TimingObserver;"],
+    [timingMoves[1][1], "use vize_shared_lib::pass::observer::TimingObserver;"],
   ] as const) {
     const text = read(file);
     if (pending) {

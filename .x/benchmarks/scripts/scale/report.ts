@@ -103,7 +103,7 @@ function pushDivergence(
 }
 
 /**
- * Print the post-build correctness checks from `tools/benchmarks/scripts/scale/verify.ts`.
+ * Print the post-build correctness checks from `.x/benchmarks/scripts/scale/verify.ts`.
  *
  * These are per-tool, not comparative: a wrong sourcemap or a dropped scope id
  * is a defect whether or not the other plugin has the same one.

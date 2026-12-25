@@ -7,7 +7,7 @@ needs = "mapper-build-linux"
 `runs-on` = "windows-2025"
 `timeout-minutes` = 150
 env {
-  VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/03-typecheck-compare/scripts"
+  VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/03-typecheck-compare/scripts"
 }
 steps = new Listing {
   new Dynamic {

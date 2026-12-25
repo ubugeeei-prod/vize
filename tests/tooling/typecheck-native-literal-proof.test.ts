@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { assertNativeLiteralProjection } from "../../tools/benchmarks/scripts/typecheck-owned-native-literals.ts";
+import { assertNativeLiteralProjection } from "../../.x/benchmarks/scripts/typecheck-owned-native-literals.ts";
 
 const source = '<template><video :srcObject.prop="null" /></template>';
 const text = `type $DomElementProp<Map, Tag extends PropertyKey, Prop extends PropertyKey> = [Map] extends [{ [K in Tag]: infer __Element }] ? Prop extends keyof __Element ? __Element[Prop] : unknown : unknown;

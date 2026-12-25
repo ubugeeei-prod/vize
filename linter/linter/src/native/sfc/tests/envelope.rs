@@ -1,11 +1,11 @@
 use super::super::NativeSfcLintRefusal as Refusal;
 use super::support::*;
 use crate::Locale;
-use vize_l0::Span;
-use vize_l1::container::{
+use vize_ir_l1::container::{
     ContainerError, ContainerErrorCode,
     vue::{DescriptorIssue, DescriptorIssueCode},
 };
+use vize_shared_lib::Span;
 
 #[test]
 fn each_actual_outer_source_gap_refuses_comments_and_unselected_text() {

@@ -54,4 +54,4 @@ Lancez ensuite `vp run lint`.
 
 - [Règles Vapor](../vapor.md)
 - [Toutes les règles](../all.md)
-- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_patina/src/rules/opinionated/vapor/prefer_static_class.rs)
+- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/opinionated/vapor/prefer_static_class.rs)

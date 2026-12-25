@@ -1,5 +1,5 @@
 ---
-source: crates/vize_musea/src/transform/to_csf/tests.rs
+source: gallery/gallery/src/transform/to_csf/tests.rs
 expression: csf
 ---
 CsfOutput {

@@ -12,7 +12,7 @@ use std::{
 
 use serde_json::{Map, Value};
 use sha2::{Digest, Sha256};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 mod cache;
 use cache::{
@@ -106,7 +106,7 @@ fn wait_for_config_test_barrier(
     if !prepared.is_generated() {
         return Err(std::io::Error::new(
             std::io::ErrorKind::InvalidData,
-            vize_l0::cstr!("{phase} barrier requires a generated Nuxt checker config"),
+            vize_shared_lib::cstr!("{phase} barrier requires a generated Nuxt checker config"),
         ));
     }
     let participant = std::env::var_os("VIZE_TEST_NUXT_CONFIG_PARTICIPANT").ok_or_else(|| {
@@ -127,7 +127,10 @@ fn wait_for_config_test_barrier(
         let mut release = [0_u8; 3];
         fs::OpenOptions::new()
             .read(true)
-            .open(barrier.join(vize_l0::cstr!("release-{}", participant.to_string_lossy())))?
+            .open(barrier.join(vize_shared_lib::cstr!(
+                "release-{}",
+                participant.to_string_lossy()
+            )))?
             .read_exact(&mut release)?;
         if release != *b"go\n" {
             return Err(std::io::Error::new(
@@ -172,7 +175,7 @@ fn write_nuxt_fallback_tsconfig_in_cache(
 ) -> Result<PreparedCheckerTsconfig, std::io::Error> {
     fs::create_dir_all(cache_root)?;
     let mut compiler_options = if let Some(tsconfig_path) = program_tsconfig_path {
-        vize_canon::snapshot_tsconfig_compiler_options(project_root, tsconfig_path)
+        vize_typechecker::snapshot_tsconfig_compiler_options(project_root, tsconfig_path)
             .map_err(std::io::Error::other)?
     } else {
         Map::new()
@@ -220,7 +223,7 @@ fn write_nuxt_fallback_tsconfig_in_cache(
     config.insert("compilerOptions".into(), Value::Object(compiler_options));
     if let Some(tsconfig_path) = program_tsconfig_path {
         let vue_compiler_options =
-            vize_canon::snapshot_tsconfig_vue_compiler_options(tsconfig_path)
+            vize_typechecker::snapshot_tsconfig_vue_compiler_options(tsconfig_path)
                 .map_err(std::io::Error::other)?;
         if !vue_compiler_options.is_empty() {
             config.insert(

@@ -67,11 +67,11 @@ orders and are not rewritten in response to successor execution.
 ## Exact source-family integration
 
 The original runtime defaults complete twelve-body source family, manifest SHA
-`ea908f5de1c09c19ad59bf9f64bbbabccab676940f584fe754bb8e10f79828cb`,
+`6c36f18d30695c53aef1975cc2c1c3d1e852c38a81053bc47d047d882d2c6174`,
 its original whole archives and all previous 79/392/357/443 inputs are immutable.
 The new complete twelve-body family is authenticated by
 `source-custody/successor.json`, SHA
-`7a612fc13dfe59fd50cfa31300980eacfa645e84a410cf6e04ea5777bc8d2e4b`.
+`31a8687c56da33ff4ea46765dbe2069e132fd680ae07b8a556ff237c52b14cf7`.
 All eleven other incoming bodies remain exact. Only the registry body receives
 the single literal preset-field substitution; unknown bodies, missing archives,
 source order, manifest identity and mixed families refuse admission. The old

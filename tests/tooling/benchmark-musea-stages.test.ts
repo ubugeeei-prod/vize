@@ -10,8 +10,8 @@ import {
   assertMuseaNativeLoaded,
   assertMuseaNativeSelection,
   resolveMuseaArtifacts,
-} from "../../tools/benchmarks/scripts/musea-artifacts.mjs";
-import { createMuseaStages } from "../../tools/benchmarks/scripts/musea-stages.mjs";
+} from "../../.x/benchmarks/scripts/musea-artifacts.mjs";
+import { createMuseaStages } from "../../.x/benchmarks/scripts/musea-stages.mjs";
 
 function digestOf(values: string[]): string {
   const hash = createHash("sha256");
@@ -40,9 +40,9 @@ function writeFixtureRuntime(
   root: string,
   companionHooks = "transform(code) { return { code: code + ':post' }; },",
 ): void {
-  const pluginDist = path.join(root, "npm", "builder", "vite-musea", "dist");
-  const nuxtDist = path.join(root, "npm", "framework", "musea-nuxt", "dist");
-  const nativeDir = path.join(root, "npm", "native");
+  const pluginDist = path.join(root, "gallery", "adapters", "vite-plugin", "dist");
+  const nuxtDist = path.join(root, "gallery", "adapters", "nuxt", "dist");
+  const nativeDir = path.join(root, "ffi", "node");
   fs.mkdirSync(path.join(pluginDist, "chunks"), { recursive: true });
   fs.mkdirSync(nuxtDist, { recursive: true });
   fs.mkdirSync(nativeDir, { recursive: true });

@@ -4,7 +4,7 @@ interpreter = "bash"
 
 commands {
   #"""
-  node head/tools/benchmarks/scripts/criterion-ab.ts \
+  node head/.x/benchmarks/scripts/criterion-ab.ts \
     --base-dir "$GITHUB_WORKSPACE/base" \
     --head-dir "$GITHUB_WORKSPACE/head" \
     --target-dir "$GITHUB_WORKSPACE/head/target" \

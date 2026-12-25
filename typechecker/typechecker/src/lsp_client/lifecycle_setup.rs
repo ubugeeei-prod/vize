@@ -1,6 +1,6 @@
 use serde_json::json;
 use std::path::Path;
-use vize_l0::{String, ToCompactString, cstr};
+use vize_shared_lib::{String, ToCompactString, cstr};
 
 /// Write a minimal `tsconfig.json` that keeps the native checker in strict mode.
 pub(super) fn write_temp_tsconfig(temp_dir_path: &Path) -> Result<(), String> {

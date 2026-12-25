@@ -15,7 +15,7 @@
  * (mirror, sources, node_modules, checker install).
  *
  * Usage:
- *   node tools/benchmarks/scripts/typecheck-cold-pair.ts \
+ *   node .x/benchmarks/scripts/typecheck-cold-pair.ts \
  *     --bin base=/tmp/vize-base --bin head=target/ci-opt/vize \
  *     --root /tmp/cold-pair --projects vue:1000,vue:5000,monorepo:5000 \
  *     --runs 5 --runtime tsrs --checkers 8 \
@@ -102,7 +102,7 @@ function installChecker(root: string, workspace: string, runtime: string): Check
   mkdirSync(dir, { recursive: true });
   if (runtime === "tsrs") {
     const manifest = JSON.parse(
-      readFileSync(join(REPO, "tools/benchmarks/typecheck-hosts/package.json"), "utf8"),
+      readFileSync(join(REPO, ".x/benchmarks/typecheck-hosts/package.json"), "utf8"),
     ) as { dependencies?: Record<string, string> };
     const version = manifest.dependencies?.tsrs;
     if (!version) throw new Error("typecheck host manifest does not pin tsrs");

@@ -6,14 +6,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { assertViteDevRun } from "../../tools/benchmarks/scripts/compare-tools-vite-dev.ts";
-import { writeViteDevProject } from "../../tools/benchmarks/scripts/vite-dev-project.ts";
+import { assertViteDevRun } from "../../.x/benchmarks/scripts/compare-tools-vite-dev.ts";
+import { writeViteDevProject } from "../../.x/benchmarks/scripts/vite-dev-project.ts";
 
 test(
   "dev measurements reject a production-mode leak by checking real type HMR",
   { timeout: 60_000 },
   () => {
-    const bench = new URL("../../tools/benchmarks/scripts/", import.meta.url);
+    const bench = new URL("../../.x/benchmarks/scripts/", import.meta.url);
     const require = createRequire(new URL("package.json", bench));
     const root = realpathSync(mkdtempSync(join(tmpdir(), "vize-dev-production-control-")));
     try {

@@ -1,10 +1,10 @@
 // Vue directive selection and argument projection.
 
 use alloc::vec::Vec;
-use vize_l1::markup::htmlish::lex::dynamic_argument_boundary;
+use vize_ir_l1::markup::htmlish::lex::dynamic_argument_boundary;
 
 // The shared directive table owns both the spelling and the discriminants.
-pub(crate) use vize_l1::framework::vue::version::v3::directive::DirectiveKind as Head;
+pub(crate) use vize_ir_l1::framework::vue::version::v3::directive::DirectiveKind as Head;
 
 /// A directive argument, static or dynamic.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -215,7 +215,7 @@ mod tests {
             "keys[`name]${indices[index]}`]",
         ] {
             for prefix in [":", ".", "@", "#", "v-bind:", "v-on:", "v-pin:"] {
-                let spelling = vize_l0::cstr!("{prefix}[{expression}].camel.stop");
+                let spelling = vize_shared_lib::cstr!("{prefix}[{expression}].camel.stop");
                 let d = directive(classify(&spelling));
                 assert_eq!(d.arg, Some(Arg::Dynamic(expression)), "{spelling}");
                 assert_eq!(d.modifiers, vec!["camel", "stop"], "{spelling}");

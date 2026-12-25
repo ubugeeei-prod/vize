@@ -19,8 +19,8 @@ use super::{
     ControlRegion, DecisionAnalysis, NodeDecision,
     policy::{BindingOwner, TargetPolicy},
 };
-use vize_l0::{id::NodeId, side_table::SideTable};
-use vize_l2::{artifact::L2Template, file::L2Ir, lang::js::NativeSelectedSetup};
+use vize_ir_l2::{artifact::L2Template, file::L2Ir, lang::js::NativeSelectedSetup};
+use vize_shared_lib::{id::NodeId, side_table::SideTable};
 
 /// Compute conservative shared facts for every canonical L2 node.
 ///

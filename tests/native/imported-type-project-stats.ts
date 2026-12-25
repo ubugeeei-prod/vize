@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import { compileFunction } from "node:vm";
 
 type Native = Pick<
-  typeof import("../../npm/native/index.js"),
+  typeof import("../../ffi/node/index.js"),
   | "compileSfc"
   | "compileSfcBatch"
   | "getNativeBuildToken"
@@ -274,18 +274,16 @@ function sourceIdentity(binding: string, native: Native) {
     assert.equal(sourceSha, process.env.VIZE_IMPORTED_TYPES_SOURCE_SHA);
     assert.equal(sourceSha, process.env.GITHUB_SHA);
     assert(
-      trackedChanges.every((name) =>
-        ["npm/native/index.js", "npm/native/index.d.ts"].includes(name),
-      ),
+      trackedChanges.every((name) => ["ffi/node/index.js", "ffi/node/index.d.ts"].includes(name)),
     );
     assert(path.isAbsolute(binding));
     const binaries = fs
-      .readdirSync(path.join(root, "npm/native"))
+      .readdirSync(path.join(root, "ffi/node"))
       .filter((name) => name.endsWith(".node"));
     assert.equal(binaries.length, 1);
     assert.equal(
       fs.realpathSync(binding),
-      fs.realpathSync(path.join(root, "npm/native", binaries[0]!)),
+      fs.realpathSync(path.join(root, "ffi/node", binaries[0]!)),
     );
   }
   return {

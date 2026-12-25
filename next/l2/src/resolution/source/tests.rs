@@ -7,7 +7,7 @@ use alloc::vec::Vec;
 use oxc_ast::ast::{Expression, Statement};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 use super::ProgramReferenceSource;
 use crate::resolution::{

@@ -1,6 +1,6 @@
 use tower_lsp::lsp_types::{DocumentChangeOperation, DocumentChanges, OneOf, Range, WorkspaceEdit};
-use vize_canon::LspLocation;
-use vize_l0::{FxHashSet, String};
+use vize_shared_lib::{FxHashSet, String};
+use vize_typechecker::LspLocation;
 
 use crate::ide::{IdeContext, corsa_support};
 
@@ -108,7 +108,7 @@ mod tests {
     use std::ops::Range as ByteRange;
 
     use tower_lsp::lsp_types::{Location, Position, TextEdit, Url, WorkspaceEdit};
-    use vize_canon::virtual_ts::VizeSemanticLinkKind;
+    use vize_typechecker::virtual_ts::VizeSemanticLinkKind;
 
     use super::retain_component_prop_edits;
     use crate::ide::{DiagnosticService, IdeContext, corsa_support};
@@ -170,7 +170,7 @@ const greeting = "hello";
             ),
             vec![other_definition],
         );
-        let mut names = vize_l0::FxHashSet::default();
+        let mut names = vize_shared_lib::FxHashSet::default();
         names.insert("title".into());
         let mut changes = HashMap::new();
         changes.insert(

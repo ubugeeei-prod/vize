@@ -1,21 +1,21 @@
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-    id::NodeId,
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::{
         Vue,
         vue::{DescriptorOptions, L1Ir},
     },
     markup::{SelectedTemplateComponent, SurfaceParseOptions},
 };
-use vize_l2::{
+use vize_ir_l2::{
     lang::js::{NativeTemplateIssueKind, NativeTemplateL2Ir, NativeTemplateOwner},
     op::Op,
 };
-use vize_l3::decision::{
+use vize_ir_l3::decision::{
     StaticLevel, dom::DomRootKind, policy::TargetPolicy, template::build_template_dom_decisions,
+};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
+    id::NodeId,
 };
 
 mod native_template_cases;
@@ -179,7 +179,11 @@ fn equal_source_foreign_child_cannot_reach_native_analysis() -> Result<(), &'sta
     }
     let output = original.finish();
     check(output.view().is_err())?;
-    check(!output.file().is_some_and(vize_l2::file::L2Ir::is_complete))?;
+    check(
+        !output
+            .file()
+            .is_some_and(vize_ir_l2::file::L2Ir::is_complete),
+    )?;
     Ok(())
 }
 
@@ -218,7 +222,11 @@ fn original_html_whitespace_refuses_before_native_decisions() -> Result<(), &'st
         }
         let output = original.finish();
         check(output.view().is_err())?;
-        check(!output.file().is_some_and(vize_l2::file::L2Ir::is_complete))?;
+        check(
+            !output
+                .file()
+                .is_some_and(vize_ir_l2::file::L2Ir::is_complete),
+        )?;
     }
     Ok(())
 }

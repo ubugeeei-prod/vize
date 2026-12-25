@@ -1,7 +1,7 @@
 //! Authored #6098 boundary controls, not a reporter-supplied counterexample.
 
-use vize_glyph::{AttributeSortOrder, FormatOptions, format_template};
-use vize_l0::String;
+use vize_formatter::{AttributeSortOrder, FormatOptions, format_template};
+use vize_shared_lib::String;
 
 const SOURCE: &str = r#"<div a-late="l" z-early="e"></div>"#;
 const ORDERED: &str = r#"<div z-early="e" a-late="l"></div>"#;

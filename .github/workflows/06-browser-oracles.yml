@@ -1,49 +1,49 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/06-browser-oracles/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/06-browser-oracles/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Level HTML content model
 
 # P4-11a parser oracle: the checker's committed parser-family verdicts
-# (crates/vize_patina/tests/html_content_model/checker-verdicts.tsv, kept
-# current by `cargo test -p vize_patina --test integration html_content_model_differential::`
+# (linter/linter/tests/html_content_model/checker-verdicts.tsv, kept
+# current by `cargo test -p vize_linter --test integration html_content_model_differential::`
 # in the Check workflow) must agree exactly with Chromium's HTML parser.
 # Charter #36: the checker's walk and verdict rule are sound for every context
 # a truncated chain describes. Kani verifies the shipped kernel in the Davinci
-# Kani workflow (crates/vize_patina/src/html_content_model/kani.rs).
+# Kani workflow (linter/linter/src/html_content_model/kani.rs).
 
 on:
   push:
     branches: [main, davinci]
     paths:
-      - "crates/vize_patina/src/html_content_model/**"
-      - "crates/vize_patina/tests/html_content_model/**"
-      - "tools/support/compat/davinci/html-content-model-oracle.ts"
+      - "linter/linter/src/html_content_model/**"
+      - "linter/linter/tests/html_content_model/**"
+      - ".x/support/compat/next/html-content-model-oracle.ts"
       - ".github/workflows/06-browser-oracles.yml"
-      - tools/ci/workflows/06-browser-oracles/scripts/**
-      - tools/ci/workflows/06-browser-oracles/jobs/**
+      - .x/ci/workflows/06-browser-oracles/scripts/**
+      - .x/ci/workflows/06-browser-oracles/jobs/**
   pull_request:
     paths:
       - .github/actions/install-playwright-browsers/**
-      - tools/ci/workflows/06-browser-oracles/scripts/**
+      - .x/ci/workflows/06-browser-oracles/scripts/**
       - .github/workflows/06-browser-oracles.yml
       - Cargo.lock
       - Cargo.toml
-      - crates/vize_armature/**
-      - crates/vize_armature/src/parser/**
-      - crates/vize_armature/tests/_fixtures/first_newline_parser_*
-      - crates/vize_armature/tests/_fixtures/tokenizer_parser_*.bin
-      - crates/vize_atelier_sfc/src/vite_plugin/css_scope.rs
-      - crates/vize_atelier_sfc/src/vite_plugin/css_scope/**
-      - crates/vize_atelier_sfc/tests/fixtures/scoped_nesting_specificity.json
-      - crates/vize_atelier_sfc/tests/scoped_nesting_specificity.rs
-      - crates/vize_atelier_vapor/src/lower/element/template.rs
-      - crates/vize_atelier_vapor/src/lower/element/template/**
-      - crates/vize_relief/**
-      - davinci/vize_l0/**
-      - davinci/vize_l1/**
-      - davinci/vize_l1_to_l2/src/lower/**
-      - davinci/vize_l1_to_l2/tests/pre_textarea_first_newline.rs
-      - davinci/vize_l1_to_l2/tests/text_pass.rs
-      - davinci/vize_l1_to_l2/tests/text_singleton.rs
+      - compiler/parser/**
+      - compiler/parser/src/parser/**
+      - compiler/parser/tests/_fixtures/first_newline_parser_*
+      - compiler/parser/tests/_fixtures/tokenizer_parser_*.bin
+      - compiler/sfc/src/vite_plugin/css_scope.rs
+      - compiler/sfc/src/vite_plugin/css_scope/**
+      - compiler/sfc/tests/fixtures/scoped_nesting_specificity.json
+      - compiler/sfc/tests/scoped_nesting_specificity.rs
+      - compiler/vapor/src/lower/element/template.rs
+      - compiler/vapor/src/lower/element/template/**
+      - compiler/ast/**
+      - shared/shared_lib/**
+      - next/l1/**
+      - next/l1_to_l2/src/lower/**
+      - next/l1_to_l2/tests/pre_textarea_first_newline.rs
+      - next/l1_to_l2/tests/text_pass.rs
+      - next/l1_to_l2/tests/text_singleton.rs
       - package.json
       - pnpm-lock.yaml
       - tests/_fixtures/differential/compiler/first-newline-runtime.manifest.json
@@ -61,7 +61,7 @@ on:
       - tests/tooling/pre-textarea-first-newline.test.mjs
       - tests/tooling/scoped-nesting-specificity.test.mjs
       - tests/tooling/support/first-newline-vapor-oracle.mjs
-      - tools/ci/workflows/06-browser-oracles/jobs/**
+      - .x/ci/workflows/06-browser-oracles/jobs/**
   workflow_dispatch:
 
 concurrency:
@@ -98,10 +98,10 @@ jobs:
               - '.github/actions/install-playwright-browsers/**'
               - 'Cargo.lock'
               - 'Cargo.toml'
-              - 'davinci/vize_l0/**'
-              - 'davinci/vize_l1/**'
-              - 'crates/vize_armature/**'
-              - 'crates/vize_relief/**'
+              - 'shared/shared_lib/**'
+              - 'next/l1/**'
+              - 'compiler/parser/**'
+              - 'compiler/ast/**'
               - 'package.json'
               - 'pnpm-lock.yaml'
               - 'tests/package.json'
@@ -113,36 +113,36 @@ jobs:
               - 'tests/tooling/davinci-document-select.test.ts'
               - 'tests/tooling/davinci-document-special-text.test.ts'
               - '.github/workflows/06-browser-oracles.yml'
-              - 'tools/ci/workflows/06-browser-oracles/scripts/**'
-              - 'tools/ci/workflows/06-browser-oracles/jobs/**'
+              - '.x/ci/workflows/06-browser-oracles/scripts/**'
+              - '.x/ci/workflows/06-browser-oracles/jobs/**'
             first-newline:
-              - 'crates/vize_armature/src/parser/**'
-              - 'crates/vize_armature/tests/_fixtures/first_newline_parser_*'
-              - 'crates/vize_armature/tests/_fixtures/tokenizer_parser_*.bin'
-              - 'crates/vize_atelier_vapor/src/lower/element/template.rs'
-              - 'crates/vize_atelier_vapor/src/lower/element/template/**'
-              - 'davinci/vize_l1_to_l2/src/lower/**'
-              - 'davinci/vize_l1_to_l2/tests/pre_textarea_first_newline.rs'
-              - 'davinci/vize_l1_to_l2/tests/text_pass.rs'
-              - 'davinci/vize_l1_to_l2/tests/text_singleton.rs'
+              - 'compiler/parser/src/parser/**'
+              - 'compiler/parser/tests/_fixtures/first_newline_parser_*'
+              - 'compiler/parser/tests/_fixtures/tokenizer_parser_*.bin'
+              - 'compiler/vapor/src/lower/element/template.rs'
+              - 'compiler/vapor/src/lower/element/template/**'
+              - 'next/l1_to_l2/src/lower/**'
+              - 'next/l1_to_l2/tests/pre_textarea_first_newline.rs'
+              - 'next/l1_to_l2/tests/text_pass.rs'
+              - 'next/l1_to_l2/tests/text_singleton.rs'
               - 'tests/tooling/pre-textarea-first-newline.test.mjs'
               - 'tests/tooling/support/first-newline-vapor-oracle.mjs'
               - 'tests/_fixtures/differential/compiler/pre-textarea-first-newline/**'
               - 'tests/_fixtures/differential/compiler/first-newline-runtime.manifest.json'
               - 'tests/_fixtures/differential/compiler/manifest.json'
               - '.github/workflows/06-browser-oracles.yml'
-              - 'tools/ci/workflows/06-browser-oracles/scripts/**'
-              - 'tools/ci/workflows/06-browser-oracles/jobs/**'
+              - '.x/ci/workflows/06-browser-oracles/scripts/**'
+              - '.x/ci/workflows/06-browser-oracles/jobs/**'
             scoped-cascade:
-              - 'crates/vize_atelier_sfc/src/vite_plugin/css_scope.rs'
-              - 'crates/vize_atelier_sfc/src/vite_plugin/css_scope/**'
-              - 'crates/vize_atelier_sfc/tests/scoped_nesting_specificity.rs'
-              - 'crates/vize_atelier_sfc/tests/fixtures/scoped_nesting_specificity.json'
+              - 'compiler/sfc/src/vite_plugin/css_scope.rs'
+              - 'compiler/sfc/src/vite_plugin/css_scope/**'
+              - 'compiler/sfc/tests/scoped_nesting_specificity.rs'
+              - 'compiler/sfc/tests/fixtures/scoped_nesting_specificity.json'
               - 'tests/tooling/scoped-nesting-specificity.test.mjs'
               - 'tests/_fixtures/differential/compiler/scoped-list-nesting-10606/**'
               - '.github/workflows/06-browser-oracles.yml'
-              - 'tools/ci/workflows/06-browser-oracles/scripts/**'
-              - 'tools/ci/workflows/06-browser-oracles/jobs/**'
+              - '.x/ci/workflows/06-browser-oracles/scripts/**'
+              - '.x/ci/workflows/06-browser-oracles/jobs/**'
   chromium-oracle:
     name: HTML content-model parser oracle (Chromium)
     if: github.event_name != 'pull_request'
@@ -164,7 +164,7 @@ jobs:
         working-directory: tests
         run: vize-ci-apt-retry vp exec playwright install --with-deps chromium
       - name: Compare checker verdicts with Chromium's parser
-        run: node tools/support/compat/davinci/html-content-model-oracle.ts --engine chromium
+        run: node .x/support/compat/next/html-content-model-oracle.ts --engine chromium
   special-text:
     if: ${{ !cancelled() && (github.event_name == 'workflow_dispatch' || needs.changes.outputs.special-text == 'true') }}
     needs: changes
@@ -181,8 +181,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/06-browser-oracles/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/06-browser-oracles/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
@@ -220,7 +220,7 @@ jobs:
     runs-on: blacksmith-32vcpu-ubuntu-2404
     timeout-minutes: 25
     env:
-      VIZE_CI_FILES: ${{ github.workspace }}/tools/ci/workflows/06-browser-oracles/scripts
+      VIZE_CI_FILES: ${{ github.workspace }}/.x/ci/workflows/06-browser-oracles/scripts
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
       - uses: dtolnay/rust-toolchain@7e38f4b43b4db5c8dd498af069a4f6196df1d067
@@ -271,8 +271,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/06-browser-oracles/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/06-browser-oracles/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd

@@ -10,7 +10,7 @@
 
 ## Suppression-telemetry pilot (P0-13, measured 2026-08-14)
 
-`tools/commands/davinci/suppression-telemetry.ts` lints byte-length-preserving
+`.x/commands/next/suppression-telemetry.ts` lints byte-length-preserving
 _defused_ copies (vize honors `eslint-disable` pragmas natively — verified
 live — so linting the raw sources would hide exactly the intersection under
 measurement) and filters candidates to rule names actually mapped to vize
@@ -60,28 +60,28 @@ untyped); the defect is location integrity — under the witness discipline a
 diagnostic pointing at unrelated source is triaged here, because users see
 squiggles on innocent code. Root: `call.start`/`call.end` from croquis
 macro analysis are script-block offsets
-(`crates/vize_patina/src/rules/type_aware/require_typed_emits.rs`), while
+(`linter/linter/src/rules/type_aware/require_typed_emits.rs`), while
 the output layer converts them against the full-SFC line index
-(`crates/vize_patina/src/output/shared.rs`).
+(`linter/linter/src/output/shared.rs`).
 
 **Disposition:** `fixed` (P4-6c, 2026-09-22). The root cause was one
 frame confusion shared by both rules: croquis' lint analysis measures macro
 calls in its script frame (`<script>` content, `\n`, `<script setup>`
 content when both exist), and the rules reported those offsets through the
-template frame. `vize_patina::output::frame::ScriptFrame` now maps the
+template frame. `vize_linter::output::frame::ScriptFrame` now maps the
 script-analysis frame to the file block by block, validated through
-`vize_l0::{SourceRoot, SourceBlock}`, and both the rule path
+`vize_shared_lib::{SourceRoot, SourceBlock}`, and both the rule path
 (`LintContext::report_in_script`) and the native type-aware static warnings
 report through it; a range no block contains is refused, never guessed.
 
 Re-measured on the same corpus shard (130 files, 49 class-a and 130 class-b
 injections, `seed-defects.rs --fixtures <shard> --assert` fed by a
-`vize_patina` library harness in place of the CLI, identical before and after
+`vize_linter` library harness in place of the CLI, identical before and after
 the fix): **baseline-shift pairs 17 → 0** (16 layoutit-grid + 1 splitpanes,
 all `type/require-typed-emits`, including both witnesses above — `AreaBox.vue`
 now reports 41:1–41:22 and `AreaButtons.vue` 63:1–63:22, exactly the
 `defineEmits(['edit'])` calls).
-Permanent tests: `crates/vize_patina/tests/script_frame_spans.rs`
+Permanent tests: `linter/linter/tests/script_frame_spans.rs`
 (template-first, script-first, `<script>` + `<script setup>`, multibyte +
 CRLF, rendered line/column). TS-9 lint snapshots changed exactly the eight
 FP-1 spans they carried (elk ×4, npmx.dev ×1, reka-ui ×2, ant-design-vue ×1),
@@ -90,7 +90,7 @@ each re-derived from the pinned fixture source.
 ## FP-2 — `vue/permitted-contents` flagged conforming label and select content
 
 Surfaced by the P4-11a upgrade, which re-derived the rule from the pinned
-WHATWG snapshot (`crates/vize_patina/src/html_content_model/whatwg.tsv`).
+WHATWG snapshot (`linter/linter/src/html_content_model/whatwg.tsv`).
 The hand-written rule treated `label`, `select` and `textarea` as containers
 that forbid interactive descendants, and restricted `select`/`optgroup`
 children to `option`.

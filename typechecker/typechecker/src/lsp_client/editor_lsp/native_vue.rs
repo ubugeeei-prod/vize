@@ -13,7 +13,7 @@ use corsa::{
 };
 use lsp_types::DocumentDiagnosticReportResult;
 use std::{path::Path, sync::Arc};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 mod filesystem;
 

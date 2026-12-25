@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { rustDifferentialLanes } from "../../tools/support/compat/github/rust-differential-lanes.ts";
+import { rustDifferentialLanes } from "../../.x/support/compat/github/rust-differential-lanes.ts";
 
 import {
   checkWorkflowJobSources,
@@ -9,17 +9,17 @@ import {
 } from "./support/github-workflows.ts";
 
 const s1ToL2LoweringCorpusCommand =
-  "cargo test -p vize_l1_to_l2 --features legacy-differential --test davinci_lowering_corpus -- --nocapture";
+  "cargo test -p vize_ir_l1_to_l2 --features legacy-differential --test davinci_lowering_corpus -- --nocapture";
 const s1ToL2DomCorpusCommand =
-  "cargo test -p vize_l1_to_l2 --features legacy-differential --test davinci_dom_corpus -- --nocapture";
+  "cargo test -p vize_ir_l1_to_l2 --features legacy-differential --test davinci_dom_corpus -- --nocapture";
 const ssrL4CorpusCommand =
-  'VIZE_DAVINCI_DIFFERENTIAL_CORPUS="$PWD" cargo test -p vize_atelier_ssr --features legacy-differential --test davinci_ssr_corpus -- --nocapture';
+  'VIZE_DAVINCI_DIFFERENTIAL_CORPUS="$PWD" cargo test -p vize_compiler_ssr --features legacy-differential --test davinci_ssr_corpus -- --nocapture';
 const s1ToL2PugCorpusCommand =
-  "cargo test -p vize_l1_to_l2 --features legacy-differential --test davinci_pug_corpus -- --nocapture";
+  "cargo test -p vize_ir_l1_to_l2 --features legacy-differential --test davinci_pug_corpus -- --nocapture";
 const jsxL2VdomParityCommand =
-  "cargo test -p vize_atelier_jsx --features legacy-differential --lib vdom::l2_differential::l2_vdom_admitted_cases_match_relief_codegen -- --exact";
+  "cargo test -p vize_compiler_jsx --features legacy-differential --lib vdom::l2_differential::l2_vdom_admitted_cases_match_relief_codegen -- --exact";
 const patinaMarkupDifferentialCommand =
-  'VIZE_DAVINCI_DIFFERENTIAL_CORPUS="$PWD" cargo test -p vize_patina --features legacy-differential --test davinci_markup_differential -- --nocapture';
+  'VIZE_DAVINCI_DIFFERENTIAL_CORPUS="$PWD" cargo test -p vize_linter --features legacy-differential --test davinci_markup_differential -- --nocapture';
 
 function containsCommand(command: string): boolean {
   const expected = command.slice(command.indexOf("cargo ") + 6).split(" ");
@@ -45,12 +45,12 @@ test("feature-gated L1-to-L2 corpus lanes run in scheduled and manual Check", ()
     "action.yml",
   );
   const testReportJob = workflowJobBody(workflow, "test-report");
-  const manifest = readRepoFile("davinci", "vize_l1_to_l2", "Cargo.toml");
-  const suites = readRepoFile("docs/davinci", "plan", "test-suites.md");
+  const manifest = readRepoFile("next", "l1_to_l2", "Cargo.toml");
+  const suites = readRepoFile("docs/next", "plan", "test-suites.md");
 
   assert.match(
     suites,
-    /\| TS-20 \| Lowering totality fuzz\s+\| `cargo test -p vize_l1_to_l2` \/ `cargo test -p vize_l2_to_l3`/u,
+    /\| TS-20 \| Lowering totality fuzz\s+\| `cargo test -p vize_ir_l1_to_l2` \/ `cargo test -p vize_ir_l2_to_l3`/u,
   );
   assert.match(suites, /`l2_to_l3_lowering`/u);
   for (const name of ["davinci_lowering_corpus", "davinci_dom_corpus", "davinci_pug_corpus"]) {
@@ -70,13 +70,10 @@ test("feature-gated L1-to-L2 corpus lanes run in scheduled and manual Check", ()
   );
   assert.doesNotMatch(testReportJob, /- clippy-and-test\b/);
   assert.match(nativeJob, /uses: \.\/\.github\/actions\/test-rust-workspace-differential/);
-  assert.match(recipe, /run: node tools\/support\/compat\/github\/run-rust-workspace-tests\.ts/);
-  assert.match(
-    recipe,
-    /run: node tools\/support\/compat\/github\/rust-differential-lanes\.ts --all/,
-  );
+  assert.match(recipe, /run: node \.x\/support\/compat\/github\/run-rust-workspace-tests\.ts/);
+  assert.match(recipe, /run: node \.x\/support\/compat\/github\/rust-differential-lanes\.ts --all/);
   const workspaceRunner = readRepoFile(
-    "tools",
+    ".x",
     "support",
     "compat",
     "github",
@@ -103,23 +100,20 @@ test("feature-gated L1-to-L2 corpus lanes run in scheduled and manual Check", ()
     "the feature-gated pug corpus entry (P4-12c baseline scope) must run in full Check",
   );
   assert.match(
-    readRepoFile("crates", "vize_atelier_ssr", "Cargo.toml"),
+    readRepoFile("compiler", "ssr", "Cargo.toml"),
     /^\[\[test\]\]\nname = "davinci_ssr_corpus"\nrequired-features = \["legacy-differential"\]$/m,
   );
   assert.ok(
     containsCommand(ssrL4CorpusCommand),
     "the feature-gated SSR L4 corpus gate must sweep the checkout after cargo test --workspace",
   );
-  assert.match(
-    readRepoFile("crates", "vize_atelier_jsx", "Cargo.toml"),
-    /^legacy-differential = \[\]$/m,
-  );
+  assert.match(readRepoFile("compiler", "jsx", "Cargo.toml"), /^legacy-differential = \[\]$/m);
   assert.ok(
     containsCommand(jsxL2VdomParityCommand),
     "the feature-gated JSX L2 VDOM parity entry must run explicitly after cargo test --workspace",
   );
   assert.match(
-    readRepoFile("crates", "vize_patina", "Cargo.toml"),
+    readRepoFile("linter", "linter", "Cargo.toml"),
     /^\[\[test\]\]\nname = "davinci_markup_differential"\nrequired-features = \["legacy-differential"\]$/m,
   );
   assert.ok(

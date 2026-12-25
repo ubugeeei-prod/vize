@@ -8,12 +8,12 @@ import {
   ownedCounterpartDirectory,
   registerWithOwnedTemporaryDirectory,
   ownedCounterpartTemporaryRoot,
-} from "../../tools/support/compat/github/source-counterpart-snapshot.mjs";
+} from "../../.x/support/compat/github/source-counterpart-snapshot.mjs";
 import {
   nodeTestCases,
   ownedPath,
   type NodeTestEvent,
-} from "../../tools/support/compat/github/test-cases.ts";
+} from "../../.x/support/compat/github/test-cases.ts";
 
 function owner(check: (root: string) => void, ignored = true): void {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(tmpdir(), "vize-counterpart-report-")));
@@ -140,17 +140,15 @@ void test("historical imports use owned temporary output and restore every envir
 
 void test("nested literal registrations retain report ownership without changing the reporter", async () => {
   const { provisionStarSourceCounterpart } =
-    await import("../../tools/support/compat/github/source-counterpart-snapshot.mjs");
+    await import("../../.x/support/compat/github/source-counterpart-snapshot.mjs");
   const repoRoot = fs.realpathSync(new URL("../../", import.meta.url));
   const fixture = provisionStarSourceCounterpart(
     repoRoot,
     "bd5702c0a4d5fb3bb64487794fc45f6f876e6e38",
     ["package.json"],
   );
-  const reporter = new URL(
-    "../../tools/support/compat/github/test-case-reporter.ts",
-    import.meta.url,
-  ).pathname;
+  const reporter = new URL("../../.x/support/compat/github/test-case-reporter.ts", import.meta.url)
+    .pathname;
   const directories: string[] = [];
   const register = async () => {
     const directory = fs.mkdtempSync(path.join(tmpdir(), "vize-star-counterpart-nested-"));

@@ -10,8 +10,8 @@ use davinci_harness::alloc::{self, CountingAllocator};
 use oxc_span::SourceType;
 use std::alloc::System;
 use vize_carton::{Allocator, SourceBlock, SourceRoot};
-use vize_croquis::{EffectGraphScript, build_effect_graph_from_sfc_scripts};
-use vize_l1::embed::authored_program::AuthoredProgram;
+use vize_ir_l1::embed::authored_program::AuthoredProgram;
+use vize_semantic::{EffectGraphScript, build_effect_graph_from_sfc_scripts};
 
 #[global_allocator]
 static ALLOCATOR: CountingAllocator<System> = CountingAllocator::system();
@@ -215,7 +215,7 @@ fn visiting_destructured_names_and_original_ranges_does_not_allocate() {
         SourceRoot::new(&source).unwrap().whole_block(),
         SourceType::ts(),
     );
-    let query = vize_l2::query::script::ScriptDeclarations::new(&original).unwrap();
+    let query = vize_ir_l2::query::script::ScriptDeclarations::new(&original).unwrap();
     alloc::mark_installed();
     let mut count = 0;
     let observed = alloc::measure(|| {

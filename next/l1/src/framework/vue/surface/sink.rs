@@ -1,6 +1,6 @@
 //! Vue policy is applied at complete authored heads, outside the generic sink.
 
-use vize_l0::{Allocator, Vec, is_void_tag};
+use vize_shared_lib::{Allocator, Vec, is_void_tag};
 
 use super::{HeaderPolicy, LexicalScope, SurfacePolicy};
 use crate::markup::entity::DecodedEntity;

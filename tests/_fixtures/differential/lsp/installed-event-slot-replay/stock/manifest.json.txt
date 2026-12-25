@@ -18,7 +18,7 @@
     },
     {
       "head": "c2bc3a55a2b70dc4dd6c4e43ee0737c347476398",
-      "file": "crates/vize/tests/support/lsp_vue_project.rs",
+      "file": "cli/vize/tests/support/lsp_vue_project.rs",
       "name": "c2bc-crates-vize-tests-support-lsp_vue_project.rs.gz",
       "rawSha256": "352aa0542cbfa01407eded744e207957484fd5ab0c0a4a9736f71c8dd869f168",
       "gzipSha256": "410c2c68fac0e66e75b2bfcc2e78e01369c4f7eaf0b9101de260c63b08929d6b"

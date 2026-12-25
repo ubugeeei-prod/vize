@@ -2,11 +2,11 @@
 
 use super::{assert_fixed, assert_original, options};
 use oxc_ast::ast::Expression;
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     ExpressionRefusal, LineEnding, NativeSfcRefusal, NativeTemplateRefusal,
     ObservedNativeTemplateRefusal, observe_native_sfc_in,
 };
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 #[test]
 fn whole_scriptless_sfc_retains_prologue_tags_raw_quasis_comments_and_tail() {
@@ -100,10 +100,8 @@ fn raw_substitution_boundaries_still_refuse_at_the_original_descriptor() {
         let owner = observe_native_sfc_in(&arena, &source, Default::default());
         assert!(core::ptr::eq(owner.source(), source.as_str()));
         assert!(owner.l1ir().admitted().is_err());
-        assert!(
-            owner.l1ir().issues().iter().any(|issue| issue.code
-                == vize_l1::container::vue::DescriptorIssueCode::UnsupportedBoundary)
-        );
+        assert!(owner.l1ir().issues().iter().any(|issue| issue.code
+            == vize_ir_l1::container::vue::DescriptorIssueCode::UnsupportedBoundary));
         assert_eq!(owner.refusal(), Some(NativeSfcRefusal::Descriptor));
         assert_eq!(owner.document().unwrap_err(), NativeSfcRefusal::Descriptor);
         assert_eq!(owner.format().unwrap_err(), NativeSfcRefusal::Descriptor);

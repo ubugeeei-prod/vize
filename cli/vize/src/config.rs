@@ -4,8 +4,7 @@ use std::{fs, path::Path};
 
 pub use vize_carton::config::*;
 
-pub const VIZE_CONFIG_SCHEMA: &str =
-    include_str!("../../../npm/cli/schemas/vize.config.schema.json");
+pub const VIZE_CONFIG_SCHEMA: &str = include_str!("../../npm/vize/schemas/vize.config.schema.json");
 
 /// Refresh an explicitly requested local editor schema in an installed project.
 /// Ordinary command/config loading must not create a dependency directory.

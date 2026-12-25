@@ -4,7 +4,7 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_l0::FxHashSet;
+use vize_shared_lib::FxHashSet;
 
 use super::super::spec::{InputSelection, ProgramInputOptions};
 use super::super::{TsconfigInputCache, collect_default_check_files_for_tsconfig};

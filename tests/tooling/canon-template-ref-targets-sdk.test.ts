@@ -12,9 +12,9 @@ import ts from "typescript";
 // published declarations through a consumer and require exact DOM types and
 // real member errors, never just an absence of diagnostics.
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const sibling = path.join(root, "npm/cli/virtual-ts-refs.d.ts");
+const sibling = path.join(root, "cli/npm/vize/virtual-ts-refs.d.ts");
 const entry = (extension = "ts") =>
-  fs.readFileSync(path.join(root, `npm/cli/virtual-ts.d.${extension}`), "utf8");
+  fs.readFileSync(path.join(root, `cli/npm/vize/virtual-ts.d.${extension}`), "utf8");
 // The entry forwards each target; its exports must stay implicit-export free.
 const forwarders = () =>
   entry()
@@ -23,7 +23,7 @@ const forwarders = () =>
     .join("\n");
 const canonical = path.join(
   root,
-  "crates/vize_canon/src/virtual_ts/helpers/declarations/shared-template-refs.d.ts.txt",
+  "typechecker/typechecker/src/virtual_ts/helpers/declarations/shared-template-refs.d.ts.txt",
 );
 const names = [
   "$DomElement",

@@ -25,7 +25,7 @@ steps = new Listing {
   ci.rust("1.100.0")
   new Dynamic {
     name = "Compare exact source normalizers and separate allocation probes"
-    run = #"node tools/benchmarks/scripts/content-mapper-normalize-micro.ts --base "$MICRO_BASE" --head "$MICRO_HEAD" --out "$RUNNER_TEMP/mapper-normalize" --runs 8"#
+    run = #"node .x/benchmarks/scripts/content-mapper-normalize-micro.ts --base "$MICRO_BASE" --head "$MICRO_HEAD" --out "$RUNNER_TEMP/mapper-normalize" --runs 8"#
   }
   new Dynamic {
     uses = ci.uploadArtifact

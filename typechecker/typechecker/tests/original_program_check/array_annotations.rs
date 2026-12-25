@@ -5,9 +5,9 @@ use super::{
 };
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::{SourceRoot, Span, String, cstr, line_index::LineBreaks};
-use vize_l2::lang::js::JsxL2IrProducer;
-use vize_l4::targets::ts::SourceKind;
+use vize_compiler_emitter::targets::ts::SourceKind;
+use vize_ir_l2::lang::js::JsxL2IrProducer;
+use vize_shared_lib::{SourceRoot, Span, String, cstr, line_index::LineBreaks};
 
 fn uri(path: &Path) -> String {
     let mut result = String::from("file://");
@@ -25,8 +25,8 @@ fn span(source: &str, diagnostic: &serde_json::Value) -> Span {
     let start = diagnostic["start"].as_u64().unwrap() as u32;
     let end = start + diagnostic["length"].as_u64().unwrap() as u32;
     Span::new(
-        vize_l0::line_index::utf16_offset(source, start).unwrap() as u32,
-        vize_l0::line_index::utf16_offset(source, end).unwrap() as u32,
+        vize_shared_lib::line_index::utf16_offset(source, start).unwrap() as u32,
+        vize_shared_lib::line_index::utf16_offset(source, end).unwrap() as u32,
     )
 }
 
@@ -69,7 +69,7 @@ fn expected(case: &serde_json::Value, uri: &str) -> serde_json::Value {
 #[test]
 fn configured_original_array_ts_tsx_preserve_complete_reports_and_related_authored_ranges() {
     let pack: serde_json::Value = serde_json::from_str(include_str!(
-        "../../../../davinci/vize_l4/tests/fixtures/array-program-checker.json"
+        "../../../../next/emitter/tests/fixtures/array-program-checker.json"
     ))
     .unwrap();
     let root = tempfile::TempDir::new().unwrap();

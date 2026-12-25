@@ -1,4 +1,4 @@
-use vize_l0::{Allocator, Vec};
+use vize_shared_lib::{Allocator, Vec};
 
 use super::axis::classify;
 use super::{BindingId, BindingInfo, BindingInput};

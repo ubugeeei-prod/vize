@@ -25,11 +25,11 @@
 
 use oxc_ast::ast::{ImportDeclaration, ImportDeclarationSpecifier, Program, Statement};
 use oxc_span::GetSpan;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 use super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
 use crate::diagnostic::{Fix, LintDiagnostic, Severity, TextEdit};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 mod public_exports;
 

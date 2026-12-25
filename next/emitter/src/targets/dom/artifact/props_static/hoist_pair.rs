@@ -1,5 +1,5 @@
-use vize_l0::String;
-use vize_l2::op::{BindOp, BindingOp};
+use vize_ir_l2::op::{BindOp, BindingOp};
+use vize_shared_lib::String;
 
 use super::super::EmitError;
 use super::super::hoist::push_attr_pair;

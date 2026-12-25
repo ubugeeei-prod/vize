@@ -13,9 +13,9 @@ use oxc_ast_visit::{
 };
 use oxc_span::GetSpan;
 use oxc_syntax::scope::ScopeFlags;
-use vize_l0::FxHashSet;
-use vize_l0::String;
-use vize_relief::ExpressionScope;
+use vize_ast::ExpressionScope;
+use vize_shared_lib::FxHashSet;
+use vize_shared_lib::String;
 
 mod scope;
 mod setup_write;

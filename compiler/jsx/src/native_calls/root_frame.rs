@@ -4,10 +4,10 @@
 use std::cell::RefCell;
 
 use oxc_ast::ast::Program;
-use vize_l0::{FxHashMap, ensure_sufficient_stack};
-use vize_l1_to_l2::framework::vue::jsx::{
+use vize_ir_l1_to_l2::framework::vue::jsx::{
     JsxRoot, ModuleVisitor, PrologueIssue, RootContext, walk_module,
 };
+use vize_shared_lib::{FxHashMap, ensure_sufficient_stack};
 
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
 pub(crate) enum RootKey {

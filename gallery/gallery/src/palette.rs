@@ -6,9 +6,9 @@
 //! # Example
 //!
 //! ```rust
-//! use vize_l0::Allocator;
-//! use vize_musea::{parse_art, ArtParseOptions};
-//! use vize_musea::palette::{generate_palette, PaletteOptions};
+//! use vize_shared_lib::Allocator;
+//! use vize_gallery::{parse_art, ArtParseOptions};
+//! use vize_gallery::palette::{generate_palette, PaletteOptions};
 //!
 //! let allocator = Allocator::new();
 //! let source = r#"

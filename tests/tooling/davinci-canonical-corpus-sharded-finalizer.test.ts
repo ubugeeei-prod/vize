@@ -6,17 +6,17 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { validateArtifactsConcurrently } from "../../tools/support/compat/github/canonical-corpus-artifact-batch.ts";
+import { validateArtifactsConcurrently } from "../../.x/support/compat/github/canonical-corpus-artifact-batch.ts";
 import {
   forcedCheckoutArgs,
   validateHydration,
-} from "../../tools/support/compat/github/canonical-corpus-hydration.mjs";
-import { observers, sha256 } from "../../tools/support/compat/github/canonical-corpus-identity.mjs";
+} from "../../.x/support/compat/github/canonical-corpus-hydration.mjs";
+import { observers, sha256 } from "../../.x/support/compat/github/canonical-corpus-identity.mjs";
 import {
   observerLogs,
   validateObserverLog,
-} from "../../tools/support/compat/github/canonical-corpus-observer.mjs";
-import { verifyCanonicalArtifacts } from "../../tools/support/compat/github/canonical-corpus-workers.mjs";
+} from "../../.x/support/compat/github/canonical-corpus-observer.mjs";
+import { verifyCanonicalArtifacts } from "../../.x/support/compat/github/canonical-corpus-workers.mjs";
 import {
   canonicalWorkerInventory,
   canonicalWorkerLog,

@@ -2,11 +2,11 @@
 
 use alloc::boxed::Box;
 use oxc_ast::ast::{Expression, FormalParameter};
-use vize_l0::Span;
-use vize_l1::embed::{SourceError, syntax::ForRefusal};
-use vize_l1::markup::{
+use vize_ir_l1::embed::{SourceError, syntax::ForRefusal};
+use vize_ir_l1::markup::{
     AttributeForHead, AttributeForHeadView, AttributeView, SelectedTemplateComponent,
 };
+use vize_shared_lib::Span;
 
 use super::ForReferenceSource;
 
@@ -42,12 +42,12 @@ impl core::fmt::Debug for RejectedNativeForInput<'_> {
 /// No File, collection resolution, child scope or canonical body is minted here.
 ///
 /// ```compile_fail
-/// use vize_l2::lang::js::NativeForInput;
+/// use vize_ir_l2::lang::js::NativeForInput;
 /// fn duplicate(input: NativeForInput<'_>) { let _ = input.clone(); }
 /// ```
 /// ```compile_fail
-/// use vize_l1::markup::{AttributeView, AttributeForHeadView, SelectedTemplateComponent};
-/// use vize_l2::lang::js::NativeForInput;
+/// use vize_ir_l1::markup::{AttributeView, AttributeForHeadView, SelectedTemplateComponent};
+/// use vize_ir_l2::lang::js::NativeForInput;
 /// fn escape<'h, 'a>(input: NativeForInput<'a>,
 ///     selected: &'h SelectedTemplateComponent<'a>, attribute: AttributeView<'h, 'a>)
 ///     -> AttributeForHeadView<'h, 'a> {

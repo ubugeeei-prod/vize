@@ -2,7 +2,7 @@
 
 use std::borrow::Cow;
 
-use vize_l0::{FxHashMap, String};
+use vize_shared_lib::{FxHashMap, String};
 
 mod literal;
 pub use literal::literal_object_style;

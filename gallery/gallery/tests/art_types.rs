@@ -1,5 +1,5 @@
-use vize_l0::Allocator;
-use vize_musea::{ArtDescriptor, ArtStatus, ViewportConfig};
+use vize_gallery::{ArtDescriptor, ArtStatus, ViewportConfig};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn art_descriptor_new_starts_empty() {

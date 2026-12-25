@@ -6,7 +6,7 @@ import path from "node:path";
 import { promisify } from "node:util";
 import test from "node:test";
 import { toolingProgram } from "./support/program-path.ts";
-import { currentNoDupeKeysPacket } from "../../tools/support/compat/nuxt/javascript-workspace-lint.ts";
+import { currentNoDupeKeysPacket } from "../../.x/support/compat/nuxt/javascript-workspace-lint.ts";
 import { ownedSessionDirectory } from "./support/lsp/javascript-workspace-captures.ts";
 
 const historical = [

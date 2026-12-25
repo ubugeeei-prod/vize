@@ -7,10 +7,10 @@ on {
   pull_request {
     paths = new Listing {
       ".github/workflows/03-xray-runtime-calibration.yml"
-      "tools/ci/workflows/03-xray-runtime-calibration/**"
-      "tools/benchmarks/observers/xray-calibration.rs"
-      "tools/benchmarks/scripts/xray-runtime-calibration.ts"
-      "tools/benchmarks/scripts/xray-runtime-calibration.md"
+      ".x/ci/workflows/03-xray-runtime-calibration/**"
+      ".x/benchmarks/observers/xray-calibration.rs"
+      ".x/benchmarks/scripts/xray-runtime-calibration.ts"
+      ".x/benchmarks/scripts/xray-runtime-calibration.md"
     }
   }
 }
@@ -21,7 +21,7 @@ concurrency {
 permissions { contents = "read" }
 env {
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true
-  VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/03-xray-runtime-calibration/scripts"
+  VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/03-xray-runtime-calibration/scripts"
 }
 jobs {
   calibration {
@@ -40,7 +40,7 @@ jobs {
         with { toolchain = "1.100.0" }
       }
       ci.command("Install the separate XRay runtime and decoder", ci.workflowScript("install-xray-runtime.sh"))
-      ci.command("Require complete canary events and unchanged outputs", "node tools/benchmarks/scripts/xray-runtime-calibration.ts")
+      ci.command("Require complete canary events and unchanged outputs", "node .x/benchmarks/scripts/xray-runtime-calibration.ts")
       new Dynamic {
         uses = ci.uploadArtifact
         `if` = "${{ always() }}"

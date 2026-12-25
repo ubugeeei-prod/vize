@@ -7,7 +7,7 @@ use crate::{
     ExpressionNode, ForNode, ForParseResult, IfBranchNode, IfNode, PropNode, RuntimeHelper,
     SimpleExpressionNode, SourceLocation, TemplateChildNode, TextNode,
 };
-use vize_l0::{Allocator, Box};
+use vize_shared_lib::{Allocator, Box};
 
 fn expression<'a>(allocator: &'a Allocator, code: &'a str) -> TemplateChildNode<'a> {
     let mut expression = CompoundExpressionNode::new(allocator, SourceLocation::STUB);
@@ -54,7 +54,7 @@ fn list<'a>(allocator: &'a Allocator, child: TemplateChildNode<'a>) -> TemplateC
             None,
             None,
         ),
-        children: vize_l0::Vec::new_in(&allocator),
+        children: vize_shared_lib::Vec::new_in(&allocator),
         loc: SourceLocation::STUB,
     };
     node.children.push(child);
@@ -129,7 +129,7 @@ fn parent_static_cache_cannot_cache_an_authored_call_as_a_static_body() {
     let body = body(&allocator);
     let mut actual = context(attach(&body), false);
     actual.static_cache = true;
-    let mut children = vize_l0::Vec::new_in(&&allocator);
+    let mut children = vize_shared_lib::Vec::new_in(&&allocator);
     children.push(TemplateChildNode::Element(body));
     crate::codegen::children::generate_children(&mut actual, &children);
     assert_eq!(
@@ -151,7 +151,7 @@ fn ordinary_body_transform_walk_and_helpers_need_no_new_public_child_variant() {
         panic!("element fixture");
     };
     calls
-        .attach(element, vize_l0::Span::new(0, source.len() as u32))
+        .attach(element, vize_shared_lib::Span::new(0, source.len() as u32))
         .expect("actual body before transform");
     let mut ctx = crate::lane::TransformContext::new(
         &allocator,

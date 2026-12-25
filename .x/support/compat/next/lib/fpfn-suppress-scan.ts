@@ -1,7 +1,7 @@
 // eslint-disable comment collection + vize-analog mapping for the
 // suppression-telemetry FP oracle (Davinci P0-13).
 //
-// Comment parsing mirrors vize_patina/src/context/eslint_directive.rs so
+// Comment parsing mirrors vize_linter/src/context/eslint_directive.rs so
 // the oracle reasons about exactly the pragmas vize itself honors:
 // marker priority eslint-disable-next-line > eslint-disable-line >
 // eslint-disable > eslint-enable, rule lists split on commas/whitespace

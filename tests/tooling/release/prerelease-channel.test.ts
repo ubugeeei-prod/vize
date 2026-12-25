@@ -35,7 +35,7 @@ test("release derives prerelease metadata from the stamped version", () => {
     channel?.env?.RELEASE_VERSION,
     "${{ steps.resume.outputs.version || steps.cut.outputs.version }}",
   );
-  assert.match(String(channel?.run), /tools\/commands\/release\/npm\/tag\.ts/u);
+  assert.match(String(channel?.run), /\.x\/commands\/release\/npm\/tag\.ts/u);
   assert.match(String(channel?.run), /npm_tag=\$npm_tag/u);
   assert.match(String(channel?.run), /prerelease=(?:true|false)/u);
   assert.match(String(channel?.run), /make_latest=(?:true|false)/u);

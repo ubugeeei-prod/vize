@@ -2,12 +2,12 @@
 
 use super::{LintVisitor, parse_slot_scope_variables, parse_v_for_variables};
 use crate::context::{CallbackSite, TemplateScope};
-use vize_l0::{CompactString, profile};
-use vize_relief::{ElementNode, PropNode};
+use vize_ast::{ElementNode, PropNode};
+use vize_shared_lib::{CompactString, profile};
 
 impl<'a, 'ctx, 'rules> LintVisitor<'a, 'ctx, 'rules> {
     #[inline]
-    pub(super) fn visit_if(&mut self, if_node: &vize_relief::IfNode<'a>) {
+    pub(super) fn visit_if(&mut self, if_node: &vize_ast::IfNode<'a>) {
         // Run if checks
         let selection = self.selection;
         profile!("patina.rules.check_if", {
@@ -31,7 +31,7 @@ impl<'a, 'ctx, 'rules> LintVisitor<'a, 'ctx, 'rules> {
     }
 
     #[inline]
-    pub(super) fn visit_for(&mut self, for_node: &vize_relief::ForNode<'a>) {
+    pub(super) fn visit_for(&mut self, for_node: &vize_ast::ForNode<'a>) {
         // Run for checks
         let selection = self.selection;
         profile!("patina.rules.check_for", {

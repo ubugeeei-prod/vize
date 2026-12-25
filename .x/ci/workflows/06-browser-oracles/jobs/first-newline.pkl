@@ -5,7 +5,7 @@ needs = "changes"
 `runs-on` = ci.linux
 `timeout-minutes` = 25
 env {
-  VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/06-browser-oracles/scripts"
+  VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/06-browser-oracles/scripts"
 }
 steps = new Listing {
   ci.use(ci.checkout)

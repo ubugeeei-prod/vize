@@ -3,9 +3,9 @@ import test from "node:test";
 import {
   assertAuditReport,
   assertCleanAuditReport,
-} from "../../tools/support/security/npm-audit-findings.ts";
-import { picomatchAdvisoryId } from "../../tools/support/security/picomatch-lock.ts";
-import { advisoryId } from "../../tools/support/security/node-forge-proof.ts";
+} from "../../.x/support/security/npm-audit-findings.ts";
+import { picomatchAdvisoryId } from "../../.x/support/security/picomatch-lock.ts";
+import { advisoryId } from "../../.x/support/security/node-forge-proof.ts";
 
 function fixture() {
   return {

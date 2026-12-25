@@ -6,7 +6,7 @@
 
 use oxc_allocator::HashSet;
 use vize_carton::{Allocator, Vec};
-use vize_l3::op::{OpId, RegionId};
+use vize_ir_l3::op::{OpId, RegionId};
 
 use super::super::{Binding, BindingKind, Content, Node, Prop};
 use super::{Result, Slots, at, at_mut, component::component_prop};

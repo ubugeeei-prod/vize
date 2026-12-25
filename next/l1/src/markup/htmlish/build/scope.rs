@@ -1,11 +1,11 @@
 //! Structural recovery shared by node construction and live scope consumers.
 //!
 //! Start tags close open elements the way the shipped parser's "in body" and
-//! "in table" rules do (`vize_armature/src/parser/element/{scope,table}.rs`).
+//! "in table" rules do (`vize_parser/src/parser/element/{scope,table}.rs`).
 //! L1 keeps authored order, so the rules that insert or move nodes (implicit
 //! `tbody`/`tr`, foster parenting) stay in L1->L2 lowering.
 
-use vize_l0::{Allocator, Vec, is_html_tag, is_math_ml_tag, is_svg_tag};
+use vize_shared_lib::{Allocator, Vec, is_html_tag, is_math_ml_tag, is_svg_tag};
 
 use crate::markup::Namespace;
 

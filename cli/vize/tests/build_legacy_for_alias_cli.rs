@@ -3,7 +3,7 @@
 #![expect(clippy::disallowed_types, reason = "whole compiler output")]
 
 use std::{fs, path::Path, process::Command};
-use vize_atelier_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+use vize_compiler_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
 
 const SOURCE: &str = r#"<script>export default {}</script>
 <template><!-- @vize:todo x --><div v-for="outer in rows"><p v-for="{ label = fallback, [key]: tag } in outer.items">{{ label + tag + outside }}</p></div></template>

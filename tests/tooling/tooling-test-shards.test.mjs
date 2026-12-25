@@ -4,12 +4,12 @@ import { existsSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
-import { toolingTestCommand } from "../../tools/support/compat/github/run-tooling-tests.mjs";
-import { parseToolingTimingLog } from "../../tools/support/compat/github/update-tooling-test-timings.ts";
+import { toolingTestCommand } from "../../.x/support/compat/github/run-tooling-tests.mjs";
+import { parseToolingTimingLog } from "../../.x/support/compat/github/update-tooling-test-timings.ts";
 import {
   planToolingTests,
   toolingTestFiles,
-} from "../../tools/support/compat/github/plan-tooling-tests.mjs";
+} from "../../.x/support/compat/github/plan-tooling-tests.mjs";
 import {
   MAX_TOOLING_SHARDS,
   TOOLING_SHARD_TARGET_MS,
@@ -24,7 +24,7 @@ import {
   TOOLING_SHARD_RUNNER,
   toolingShardNativeBuildRequired,
   toolingShards,
-} from "../../tools/support/compat/github/tooling-test-shards.ts";
+} from "../../.x/support/compat/github/tooling-test-shards.ts";
 
 const plan = (tests, tier = "pr", leadSteps, nativeBuildTests) => ({
   version: 1,
@@ -228,7 +228,7 @@ void test("an empty selection does not invoke Node's implicit test discovery", (
     writeFileSync(file, JSON.stringify(plan([])));
     const result = spawnSync(
       process.execPath,
-      ["tools/support/compat/github/run-tooling-tests.mjs", file],
+      [".x/support/compat/github/run-tooling-tests.mjs", file],
       {
         encoding: "utf8",
         env: { ...process.env, VIZE_TOOLING_TEST_TIER: "pr", VIZE_TOOLING_TEST_SHARD: "1/1" },
@@ -252,7 +252,7 @@ void test("a selected shard keeps its spec output and logs one per-file timing r
     delete env.NODE_TEST_CONTEXT;
     const result = spawnSync(
       process.execPath,
-      ["tools/support/compat/github/run-tooling-tests.mjs", file],
+      [".x/support/compat/github/run-tooling-tests.mjs", file],
       { encoding: "utf8", env },
     );
     assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
@@ -278,7 +278,7 @@ void test("the real merge runner rejects a partial PR plan before starting any t
     for (const tier of ["merge", "unknown"]) {
       const result = spawnSync(
         process.execPath,
-        ["tools/support/compat/github/run-tooling-tests.mjs", file],
+        [".x/support/compat/github/run-tooling-tests.mjs", file],
         {
           encoding: "utf8",
           env: { ...process.env, VIZE_TOOLING_TEST_TIER: tier, VIZE_TOOLING_TEST_SHARD: "1/1" },

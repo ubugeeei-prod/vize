@@ -2,8 +2,8 @@
 
 use super::{format, preservation::assert_preserved};
 use oxc_ast::ast::{Expression, ObjectPropertyKind, PropertyKey, PropertyKind};
-use vize_glyph::native_doc::{LineEnding, PrintOptions};
-use vize_l0::Allocator;
+use vize_formatter::native_doc::{LineEnding, PrintOptions};
+use vize_shared_lib::Allocator;
 
 mod custody;
 mod refusals;
@@ -29,14 +29,14 @@ fn options(width: usize, line_ending: LineEnding) -> PrintOptions {
 
 type CommentSnapshot = std::vec::Vec<(
     oxc_ast::ast::CommentKind,
-    vize_l0::Span,
-    vize_l0::Span,
+    vize_shared_lib::Span,
+    vize_shared_lib::Span,
     *const u8,
     std::string::String,
 )>;
 
 fn comment_snapshot(
-    syntax: &vize_l1::embed::syntax::RetainedExpression<'_>,
+    syntax: &vize_ir_l1::embed::syntax::RetainedExpression<'_>,
     source: &str,
 ) -> CommentSnapshot {
     syntax
@@ -88,27 +88,27 @@ fn selected_explicit_objects_pin_complete_js_ts_outputs_without_object_breaks() 
         ("{a:/*#__PURE__*/f()}", "{ a:/*#__PURE__*/f ( ) }"),
     ] {
         for script in SCRIPTS {
-            let source = vize_l0::cstr!(
+            let source = vize_shared_lib::cstr!(
                 "<!--前--><template><!--keep--><p>{{{{{content} }}}}</p></template>{script}"
             );
             for width in WIDTHS {
                 for ending in [LineEnding::Lf, LineEnding::CrLf] {
                     let generated = newline(ending);
                     let expected = if width < 80 {
-                        vize_l0::cstr!(
+                        vize_shared_lib::cstr!(
                             "<!--keep--><p>{{{{{generated}    {body}{generated}  }}}}</p>"
                         )
                     } else {
-                        vize_l0::cstr!("<!--keep--><p>{{{{ {body} }}}}</p>")
+                        vize_shared_lib::cstr!("<!--keep--><p>{{{{ {body} }}}}</p>")
                     };
                     let output = format(&source, options(width, ending));
                     assert_eq!(output, expected, "{source} / {width} / {ending:?}");
-                    let replay = vize_l0::cstr!("<template>{output}</template>{script}");
+                    let replay = vize_shared_lib::cstr!("<template>{output}</template>{script}");
                     assert_eq!(format(&replay, options(width, ending)), output);
                 }
             }
         }
-        assert_preserved(&vize_l0::cstr!("{content} "));
+        assert_preserved(&vize_shared_lib::cstr!("{content} "));
     }
 }
 
@@ -148,24 +148,25 @@ fn object_values_keep_original_infix_conditional_and_nested_child_groups() {
         ),
     ] {
         for script in SCRIPTS {
-            let source = vize_l0::cstr!("<template><p>{{{{{content} }}}}</p></template>{script}");
+            let source =
+                vize_shared_lib::cstr!("<template><p>{{{{{content} }}}}</p></template>{script}");
             for width in WIDTHS {
                 for ending in [LineEnding::Lf, LineEnding::CrLf] {
                     let generated = newline(ending);
                     let expected = if width < 80 {
                         let body = narrow.replace('\n', generated);
-                        vize_l0::cstr!("<p>{{{{{generated}    {body}{generated}  }}}}</p>")
+                        vize_shared_lib::cstr!("<p>{{{{{generated}    {body}{generated}  }}}}</p>")
                     } else {
-                        vize_l0::cstr!("<p>{{{{ {flat} }}}}</p>")
+                        vize_shared_lib::cstr!("<p>{{{{ {flat} }}}}</p>")
                     };
                     let output = format(&source, options(width, ending));
                     assert_eq!(output, expected, "{source} / {width} / {ending:?}");
-                    let replay = vize_l0::cstr!("<template>{output}</template>{script}");
+                    let replay = vize_shared_lib::cstr!("<template>{output}</template>{script}");
                     assert_eq!(format(&replay, options(width, ending)), output);
                 }
             }
         }
-        assert_preserved(&vize_l0::cstr!("{content} "));
+        assert_preserved(&vize_shared_lib::cstr!("{content} "));
     }
 }
 
@@ -184,22 +185,23 @@ fn object_keys_colons_commas_and_suffixes_keep_typed_comments_and_physical_lf() 
         ("{a&#58;\nb&#44;\nc:d}", "{ a&#58;\nb&#44;\nc: d }"),
     ] {
         for script in SCRIPTS {
-            let source = vize_l0::cstr!("<template><p>{{{{{content} }}}}</p></template>{script}");
+            let source =
+                vize_shared_lib::cstr!("<template><p>{{{{{content} }}}}</p></template>{script}");
             for width in WIDTHS {
                 for ending in [LineEnding::Lf, LineEnding::CrLf] {
                     let generated = newline(ending);
                     let output = format(&source, options(width, ending));
                     assert_eq!(
                         output,
-                        vize_l0::cstr!("<p>{{{{{generated}    {body}{generated}  }}}}</p>"),
+                        vize_shared_lib::cstr!("<p>{{{{{generated}    {body}{generated}  }}}}</p>"),
                         "{source} / {width} / {ending:?}"
                     );
-                    let replay = vize_l0::cstr!("<template>{output}</template>{script}");
+                    let replay = vize_shared_lib::cstr!("<template>{output}</template>{script}");
                     assert_eq!(format(&replay, options(width, ending)), output);
                 }
             }
         }
-        assert_preserved(&vize_l0::cstr!("{content} "));
+        assert_preserved(&vize_shared_lib::cstr!("{content} "));
     }
 }
 
@@ -219,17 +221,18 @@ fn mapped_object_braces_keep_the_complete_original_trimmed_lf_tail() {
         ("({a:b})\n \t", "({ a: b })", "\n \t"),
     ] {
         for script in SCRIPTS {
-            let source = vize_l0::cstr!("<template><p>{{{{{content}}}}}</p></template>{script}");
+            let source =
+                vize_shared_lib::cstr!("<template><p>{{{{{content}}}}}</p></template>{script}");
             for width in WIDTHS {
                 for ending in [LineEnding::Lf, LineEnding::CrLf] {
                     let generated = newline(ending);
                     let output = format(&source, options(width, ending));
                     assert_eq!(
                         output,
-                        vize_l0::cstr!("<p>{{{{{generated}    {body}{tail}}}}}</p>"),
+                        vize_shared_lib::cstr!("<p>{{{{{generated}    {body}{tail}}}}}</p>"),
                         "{source} / {width} / {ending:?}"
                     );
-                    let replay = vize_l0::cstr!("<template>{output}</template>{script}");
+                    let replay = vize_shared_lib::cstr!("<template>{output}</template>{script}");
                     assert_eq!(format(&replay, options(width, ending)), output);
                 }
             }
@@ -242,7 +245,7 @@ fn mapped_object_braces_keep_the_complete_original_trimmed_lf_tail() {
 fn actual_descriptor_requires_physical_lf_at_the_original_encoded_object_key_boundary() {
     for script in SCRIPTS {
         let arena = Allocator::default();
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<template>{{{{{} }}}}</template>{script}",
             "{&#39;//x&#39;\n:a}"
         );
@@ -266,8 +269,9 @@ fn actual_descriptor_requires_physical_lf_at_the_original_encoded_object_key_bou
             matches!(&property.key, PropertyKey::StringLiteral(key) if key.value.as_str() == "//x")
         );
         for content in ["{a:b}", "a,{b:1}"] {
-            let unsafe_source =
-                vize_l0::cstr!("<template><p>{{{{/*原*/ {content}}}}}</p></template>{script}");
+            let unsafe_source = vize_shared_lib::cstr!(
+                "<template><p>{{{{/*原*/ {content}}}}}</p></template>{script}"
+            );
             let unsafe_owner = crate::selected(&arena, &unsafe_source);
             let unsafe_original = crate::operands(&unsafe_owner);
             let unsafe_operand = unsafe_original.first().unwrap();
@@ -275,9 +279,9 @@ fn actual_descriptor_requires_physical_lf_at_the_original_encoded_object_key_bou
             assert!(unsafe_operand.syntax().admitted_expression().is_none());
             let refs = unsafe_original.iter().collect::<std::vec::Vec<_>>();
             assert!(matches!(
-                vize_glyph::native_doc::native_template_document(&unsafe_owner, &refs, &arena),
+                vize_formatter::native_doc::native_template_document(&unsafe_owner, &refs, &arena),
                 Err(
-                    vize_glyph::native_doc::NativeTemplateRefusal::OperandRejected {
+                    vize_formatter::native_doc::NativeTemplateRefusal::OperandRejected {
                         index: 0,
                         hole: Some(_),
                         ..
@@ -290,8 +294,8 @@ fn actual_descriptor_requires_physical_lf_at_the_original_encoded_object_key_bou
             );
         }
         for terminator in ["", "\r", "&#10;"] {
-            let content = vize_l0::cstr!("{{&#39;//x&#39;{terminator}:a}}");
-            let source = vize_l0::cstr!("<template>{{{{{content} }}}}</template>{script}");
+            let content = vize_shared_lib::cstr!("{{&#39;//x&#39;{terminator}:a}}");
+            let source = vize_shared_lib::cstr!("<template>{{{{{content} }}}}</template>{script}");
             let descriptor = super::Vue.observe_descriptor(
                 &arena,
                 &source,
@@ -303,7 +307,7 @@ fn actual_descriptor_requires_physical_lf_at_the_original_encoded_object_key_bou
             );
             assert!(descriptor.admitted().is_err(), "{source}");
             assert!(descriptor.issues().iter().any(|issue| issue.code
-                == vize_l1::container::vue::DescriptorIssueCode::UnsupportedBoundary));
+                == vize_ir_l1::container::vue::DescriptorIssueCode::UnsupportedBoundary));
             assert!(core::ptr::eq(descriptor.source(), source.as_str()));
         }
     }

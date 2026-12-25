@@ -5,7 +5,7 @@ import { test } from "node:test";
 import { spawnSync } from "node:child_process";
 import { parse } from "yaml";
 
-import { aggregateCheckReportResults } from "../../tools/support/compat/github/require-needs-success.ts";
+import { aggregateCheckReportResults } from "../../.x/support/compat/github/require-needs-success.ts";
 import { root } from "./support/github-workflows.ts";
 
 type Job = {
@@ -107,7 +107,7 @@ test("the actual required Check report command fails a red or missing instructio
   assert.ok(command);
   const [executable, ...args] = command.trim().split(/\s+/);
   assert.equal(executable, "node");
-  assert.deepEqual(args, ["tools/support/compat/github/composed-check-report.ts"]);
+  assert.deepEqual(args, [".x/support/compat/github/composed-check-report.ts"]);
   const run = (event: string, results: Record<string, unknown>) =>
     spawnSync(process.execPath, args, {
       cwd: root,
@@ -140,7 +140,7 @@ test("full scheduled and manual aggregate commands reject incomplete instruction
   assert.ok(command);
   const [executable, ...args] = command.trim().split(/\s+/);
   assert.equal(executable, "node");
-  assert.deepEqual(args, ["tools/support/compat/github/require-needs-success.ts"]);
+  assert.deepEqual(args, [".x/support/compat/github/require-needs-success.ts"]);
   for (const event of ["schedule", "workflow_dispatch"])
     for (const result of ["success", "failure", "cancelled", "skipped", undefined]) {
       const results: Record<string, { result?: string }> = Object.fromEntries(
@@ -190,15 +190,15 @@ test("formatter caps fail closed on every source and are enforced for every actu
   assert.equal(verify?.if, undefined);
   assert.match(
     verify?.run ?? "",
-    /git cat-file -e "\$BASE_SHA:docs\/davinci\/plan\/formatter-instruction-budgets\.toml"/,
+    /git cat-file -e "\$BASE_SHA:\$BASE_PLAN\/formatter-instruction-budgets\.toml"/,
   );
   assert.match(
     verify?.run ?? "",
-    /git show "\$BASE_SHA:docs\/davinci\/plan\/formatter-instruction-budgets\.toml"/,
+    /git show "\$BASE_SHA:\$BASE_PLAN\/formatter-instruction-budgets\.toml"/,
   );
   assert.match(
     verify?.run ?? "",
-    /[a-f0-9]{64}  docs\/davinci\/plan\/formatter-instruction-budgets\.toml' \| sha256sum --check --strict/,
+    /[a-f0-9]{64}  docs\/next\/plan\/formatter-instruction-budgets\.toml' \| sha256sum --check --strict/,
   );
   assert.match(verify?.run ?? "", /--formatter --verify-budgets "\$\{FORMATTER_BASE_ARGS\[@\]\}"/);
   const enforce = steps.find((step) => step.name === "Enforce original formatter ceilings");

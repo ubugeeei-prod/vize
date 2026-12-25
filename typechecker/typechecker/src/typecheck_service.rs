@@ -129,8 +129,8 @@ impl TypeCheckService {
     ) -> Result<SfcTypeCheckResult, CorsaBridgeError> {
         use std::time::Instant;
         use vize_atelier_core::{ParseMode, ParserOptions, parser::parse_with_options};
-        use vize_atelier_sfc::{SfcParseOptions, croquis::SfcCroquisOptions, parse_sfc};
         use vize_carton::Allocator;
+        use vize_compiler_sfc::{SfcParseOptions, croquis::SfcCroquisOptions, parse_sfc};
 
         let start_time = Instant::now();
         let mut result = SfcTypeCheckResult::default();
@@ -240,7 +240,7 @@ impl TypeCheckService {
         // types; the resolved analysis merges the script compile context's
         // props before the template pass so virtual TS generation and
         // undefined-reference detection see the full prop set.
-        let analysis = vize_atelier_sfc::croquis::analyze_sfc_descriptor_resolved(
+        let analysis = vize_compiler_sfc::croquis::analyze_sfc_descriptor_resolved(
             &descriptor,
             template_ast.as_ref(),
             croquis_options,

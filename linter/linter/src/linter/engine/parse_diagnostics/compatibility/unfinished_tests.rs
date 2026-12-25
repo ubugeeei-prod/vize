@@ -3,7 +3,7 @@
 
 use super::super::TEMPLATE_PARSE_RULE;
 use crate::linter::Linter;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 const APP: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),

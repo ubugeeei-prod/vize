@@ -20,14 +20,16 @@ use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
 use std::path::Path;
-use vize_atelier_jsx::JsxLang;
-use vize_canon::batch::generate_jsx_document_virtual_ts;
-use vize_l0::Allocator;
-use vize_l1_to_l2::framework::vue::jsx::{ModuleOptions, VIZE, lower_module_with_component_sites};
-use vize_l2::component::Exec;
-use vize_l4::targets::ts::{
+use vize_compiler_emitter::targets::ts::{
     ModuleProjectionError, project_module, project_module_with_component_checks,
 };
+use vize_compiler_jsx::JsxLang;
+use vize_ir_l1_to_l2::framework::vue::jsx::{
+    ModuleOptions, VIZE, lower_module_with_component_sites,
+};
+use vize_ir_l2::component::Exec;
+use vize_shared_lib::Allocator;
+use vize_typechecker::batch::generate_jsx_document_virtual_ts;
 
 #[test]
 fn published_helpers_match_existing_checker_diagnostics_and_original_bytes() {
@@ -93,7 +95,7 @@ fn a_canon_diagnostic_endpoint_inside_a_unicode_tag_is_an_explicit_refusal() {
 
 #[test]
 fn ordinary_module_preparation_keeps_its_original_surface() {
-    use vize_l1_to_l2::framework::vue::jsx::lower_module_def;
+    use vize_ir_l1_to_l2::framework::vue::jsx::lower_module_def;
     let source = "declare function Widget(p: object): unknown; export const view=()=> <Widget/>;";
     let arena = Allocator::default();
     let parsed = Parser::new(arena.as_oxc(), source, SourceType::tsx()).parse_observed();

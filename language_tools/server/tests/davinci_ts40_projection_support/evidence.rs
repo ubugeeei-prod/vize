@@ -208,11 +208,11 @@ fn public_instance_slot_packets_remain_authenticated() {
         include_str!(
             "fixtures/public-instance-options-api-slots/successor-integrated-11964/receipt.json"
         ),
-        "65b6114fdac3d69eae77f696bde48d9dd17fa33aac894e2326526c6f62eae013",
+        "bf24eb3b85186a2e21402960c6511b5001c7a2a399a2104dc4779e2c103dd595",
         owned_constructor,
         jsx_witness_successor,
         integrated_successor,
-        "crates/vize_maestro/tests/snapshots/davinci_ts40_projection__davinci_ts40__options-api-slots__default.snap.new",
+        "language_tools/server/tests/snapshots/davinci_ts40_projection__davinci_ts40__options-api-slots__default.snap.new",
         "fb29a6ea745462c954eb0e7b0b4c008b4c1d5ec8379ec99400ddacaf075e779f",
     );
     let discriminated_jsx_union_successor = include_str!(
@@ -222,7 +222,7 @@ fn public_instance_slot_packets_remain_authenticated() {
         include_str!(
             "fixtures/public-instance-options-api-slots/successor-discriminated-jsx-union-20261106/receipt.json"
         ),
-        "c9558a5ca5294fd7f59b87ed4264bb64b4ba958f0794910575a132c6174dae0d",
+        "09734ba0930a5829e8d4069cb09fabff0e7be70cb81fc0ba1cff36208c9fbe58",
         11964,
         integrated_successor,
         discriminated_jsx_union_successor,
@@ -234,7 +234,7 @@ fn public_instance_slot_packets_remain_authenticated() {
         include_str!(
             "fixtures/public-instance-options-api-slots/successor-strict-extra-keys-11497/receipt.json"
         ),
-        "93a7c7fd34766aca63743b965daf0c8071a97da23bc83e63fa79f13e4e7e86d6",
+        "3976b64d979afc9027369764611a99de380b0d40924e38f04c963b90a6535edc",
         12025,
         discriminated_jsx_union_successor,
         strict_extra_keys_successor,

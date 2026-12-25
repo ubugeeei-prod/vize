@@ -23,8 +23,8 @@ use oxc_ast::ast::{
     ObjectPropertyKind, PropertyKey, StringLiteral,
 };
 use oxc_span::GetSpan;
-use vize_l0::CompactString;
-use vize_l0::Span;
+use vize_shared_lib::CompactString;
+use vize_shared_lib::Span;
 
 /// Named prop metadata after a contract producer resolves its declaration.
 /// Text remains authored type/default syntax; this record performs no parsing.

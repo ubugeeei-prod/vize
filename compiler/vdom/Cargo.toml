@@ -1,5 +1,5 @@
 [package]
-name = "vize_atelier_dom"
+name = "vize_compiler_vdom"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -24,14 +24,14 @@ legacy-differential = []
 davinci-differential = ["legacy-differential"]
 
 [dependencies]
-vize_l0 = { workspace = true }
+vize_shared_lib = { workspace = true }
 vize_atelier_core = { workspace = true }
 # Profiled source-map-free DOM compiles can render through the L2 backend.
 # TypeScript expression erasure is part of the public DOM option surface, so
 # keep the stage library's opt-in implementation available in the production
 # graph.
-vize_l1_to_l2 = { workspace = true }
-vize_l4 = { workspace = true, features = ["typescript"] }
+vize_ir_l1_to_l2 = { workspace = true }
+vize_compiler_emitter = { workspace = true, features = ["typescript"] }
 
 phf = { workspace = true }
 serde = { workspace = true }
@@ -39,7 +39,7 @@ thiserror = { workspace = true }
 
 [dev-dependencies]
 # Inspection metadata is a dev-only, unpublished oracle; strip it on packaging.
-vize_curator = { path = "../vize_curator" }
+vize_inspector = { path = "../../inspector/inspector" }
 criterion = { workspace = true }
 davinci_harness = { workspace = true }
 insta = { workspace = true }

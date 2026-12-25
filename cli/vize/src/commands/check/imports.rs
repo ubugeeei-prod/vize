@@ -6,14 +6,14 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_canon::batch::is_vue_runtime_support_specifier;
-use vize_canon::{
+#[cfg(test)]
+use vize_shared_lib::cstr;
+use vize_shared_lib::{FxHashMap, FxHashSet, String};
+use vize_typechecker::batch::is_vue_runtime_support_specifier;
+use vize_typechecker::{
     PackageResolutionContext, PackageResolutionMode, PackageRoute, PackageRouteBinding,
     PackageRouteResolver, PackageSourceOptions,
 };
-#[cfg(test)]
-use vize_l0::cstr;
-use vize_l0::{FxHashMap, FxHashSet, String};
 
 use super::imports_aliases::PathAliasResolver;
 use super::imports_package_routes::sort_package_route_bindings;
@@ -152,7 +152,7 @@ pub(super) fn collect_transitive_local_imports_with_session(
             let mut package_lookup = None;
             let resolved = if relative_specifier {
                 session.local_resolutions.resolve(
-                    &vize_l0::typescript_ownership::join_specifier(dir, &specifier),
+                    &vize_shared_lib::typescript_ownership::join_specifier(dir, &specifier),
                     canonical_paths,
                     options,
                 )

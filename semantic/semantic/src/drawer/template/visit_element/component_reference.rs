@@ -4,8 +4,8 @@ use oxc_allocator::Allocator;
 use oxc_ast::ast::Expression;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
+use vize_ast::{ExpressionNode, JsExpression};
 use vize_carton::CompactString;
-use vize_relief::{ExpressionNode, JsExpression};
 
 pub(super) fn expression_identifier(
     exp: &ExpressionNode<'_>,

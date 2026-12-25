@@ -18,9 +18,11 @@
 use crate::support;
 
 use vize_atelier_core::options::{BindingMetadata, BindingType, CodegenMode, CodegenOptions};
-use vize_atelier_dom::DomCompilerOptions;
-use vize_l0::FxHashMap;
-use vize_l4::targets::dom::artifact::{BindingKind, BindingTable, DomEmitMode, DomEmitOptions};
+use vize_compiler_emitter::targets::dom::artifact::{
+    BindingKind, BindingTable, DomEmitMode, DomEmitOptions,
+};
+use vize_compiler_vdom::DomCompilerOptions;
+use vize_shared_lib::FxHashMap;
 
 const BATTERY: &[(&str, &str)] = &[
     ("setup_ref", "<div>{{ count }}</div>"),
@@ -292,7 +294,7 @@ fn binding_metadata_in_module_mode_matches_the_shipped_dom_lane() {
 fn binding_metadata_spellings_are_pinned() {
     let metadata = metadata();
     let table = table(&metadata);
-    let allocator = vize_l0::Allocator::new();
+    let allocator = vize_shared_lib::Allocator::new();
     let options = DomEmitOptions {
         mode: DomEmitMode::Module,
         prefix_identifiers: true,
@@ -300,10 +302,10 @@ fn binding_metadata_spellings_are_pinned() {
         ..DomEmitOptions::DEFAULT
     };
     let emit = |src: &str| {
-        vize_l4::targets::dom::artifact::emit_dom_source_with_options(
+        vize_compiler_emitter::targets::dom::artifact::emit_dom_source_with_options(
             &allocator,
             src,
-            vize_l1_to_l2::LegacyCaps::VUE3,
+            vize_ir_l1_to_l2::LegacyCaps::VUE3,
             &options,
         )
         .expect("binding witness must emit")
@@ -323,7 +325,7 @@ fn binding_metadata_spellings_are_pinned() {
 fn literal_const_patch_facts_preserve_independent_dynamic_sources() {
     let metadata = metadata();
     let table = table(&metadata);
-    let allocator = vize_l0::Allocator::new();
+    let allocator = vize_shared_lib::Allocator::new();
     let options = DomEmitOptions {
         mode: DomEmitMode::Module,
         prefix_identifiers: true,
@@ -358,10 +360,10 @@ fn literal_const_patch_facts_preserve_independent_dynamic_sources() {
         ),
     ] {
         let observed =
-            vize_l4::targets::dom::artifact::emit_dom_source_strict_slots_observed_with_options(
+            vize_compiler_emitter::targets::dom::artifact::emit_dom_source_strict_slots_observed_with_options(
                 &allocator,
                 source,
-                vize_l1_to_l2::LegacyCaps::VUE3,
+                vize_ir_l1_to_l2::LegacyCaps::VUE3,
                 &options,
             )
             .unwrap_or_else(|error| panic!("{name}: binding witness must emit: {error:?}"));
@@ -378,10 +380,10 @@ fn literal_const_patch_facts_preserve_independent_dynamic_sources() {
         ..options
     };
     let observed =
-        vize_l4::targets::dom::artifact::emit_dom_source_strict_slots_observed_with_options(
+        vize_compiler_emitter::targets::dom::artifact::emit_dom_source_strict_slots_observed_with_options(
             &allocator,
             r#"<input v-model="msg" :id="LIMIT">"#,
-            vize_l1_to_l2::LegacyCaps::VUE3,
+            vize_ir_l1_to_l2::LegacyCaps::VUE3,
             &cached_options,
         )
         .expect("cached model binding witness must emit");

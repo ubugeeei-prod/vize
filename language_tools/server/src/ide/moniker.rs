@@ -20,7 +20,7 @@ use oxc_ast::ast::{
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use tower_lsp::lsp_types::{Moniker, MonikerKind, Range, UniquenessLevel};
-use vize_l1::container::vue::boundary::{is_setup_script, split_blocks, tag_name_eq};
+use vize_ir_l1::container::vue::boundary::{is_setup_script, split_blocks, tag_name_eq};
 
 use crate::ide::position_to_offset;
 

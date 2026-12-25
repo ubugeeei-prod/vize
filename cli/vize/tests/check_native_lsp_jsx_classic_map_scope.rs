@@ -13,10 +13,10 @@ use lsp_types::Position;
 use serde::Deserialize;
 use serde_json::Value;
 use url::Url;
-use vize_canon::{CorsaBridge, CorsaBridgeConfig};
-use vize_maestro::ide::jsx::{JsxReferencesService, JsxService};
-use vize_maestro::ide::{IdeContext, position_to_offset};
-use vize_maestro::server::ServerState;
+use vize_language_server::ide::jsx::{JsxReferencesService, JsxService};
+use vize_language_server::ide::{IdeContext, position_to_offset};
+use vize_language_server::server::ServerState;
+use vize_typechecker::{CorsaBridge, CorsaBridgeConfig};
 
 const SOURCE: &str = include_str!(
     "../../../tests/_fixtures/differential/lsp/jsx-classic-map-scope-control-12477/Scope.jsx.txt"
@@ -82,7 +82,7 @@ fn corsa(workspace: &Path) -> PathBuf {
 fn classic_map_scope_control_preserves_complete_authored_navigation() {
     let repository = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let corsa_path = corsa(&repository);
-    vize_maestro::runtime::block_on(async {
+    vize_language_server::runtime::block_on(async {
         let temporary = tempfile::tempdir().expect("scope control workspace");
         let root = temporary.path().canonicalize().expect("physical workspace");
         for (name, bytes) in [

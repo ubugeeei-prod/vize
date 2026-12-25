@@ -6,8 +6,8 @@ use crate::template::{
     directives::normalize_attribute_with_vue_version,
     helpers::{byte_at, is_whitespace, parse_closing_tag},
 };
-use vize_l0::ToCompactString;
-use vize_l1::markup::htmlish::lex::formatting::visit_opening_tag;
+use vize_ir_l1::markup::htmlish::lex::formatting::visit_opening_tag;
+use vize_shared_lib::ToCompactString;
 
 impl TemplateFormatter<'_> {
     /// Apply the existing attribute policy to L1's original header syntax.

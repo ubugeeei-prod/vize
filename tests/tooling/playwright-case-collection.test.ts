@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
-import { mergePackets, playwrightCases } from "../../tools/support/compat/github/test-cases.ts";
+import { mergePackets, playwrightCases } from "../../.x/support/compat/github/test-cases.ts";
 import { root } from "./support/github-workflows.ts";
 
 type Step = {

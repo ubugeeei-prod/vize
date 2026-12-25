@@ -1,3 +1,4 @@
+import { recordedSource } from "../../../.x/support/compat/content-mapper/reviewed-source.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -13,7 +14,7 @@ type Output = {
 };
 
 const receiptPath = "tests/_fixtures/tooling/declaration-fallthrough-key-witness.json";
-const bytes = fs.readFileSync(path.join(repoRoot, receiptPath));
+const bytes = fs.readFileSync(recordedSource(receiptPath));
 const sha256 = (value: Buffer | string) => createHash("sha256").update(value).digest("hex");
 assert.equal(sha256(bytes), "c9ec3ae5918f4b2e03e0a4bb12e0efc40aedafdca635c16cad1692124bee7d0e");
 const receipt = JSON.parse(bytes.toString("utf8")) as {

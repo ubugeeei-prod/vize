@@ -76,13 +76,13 @@ fn identifier(binding: &BindingPattern<'_>, name: &str) -> bool {
 mod tests {
     use super::property_linked;
     use oxc_span::SourceType;
-    use vize_l0::Allocator;
+    use vize_shared_lib::Allocator;
 
     #[test]
     fn only_shorthand_object_binding_names_have_project_property_identity() {
         let source = "const local = 1; const { show, label: aliased, fallback = 1, outer: { nested } } = value; const [{ arrayNested }] = list; const { ...rest } = value; function inner({ parameter }: Shape) { return parameter; } // const { fake } = value";
         let allocator = Allocator::default();
-        let parsed = vize_croquis::script_parser::parse_program_for_analysis(
+        let parsed = vize_semantic::script_parser::parse_program_for_analysis(
             &allocator,
             source,
             SourceType::ts(),

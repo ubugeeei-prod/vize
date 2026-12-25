@@ -13,7 +13,7 @@ void test("actual whole browser controls exit failed and close their server when
   delete childEnv.NODE_TEST_CONTEXT;
   const child = spawn(
     process.execPath,
-    ["--test", "tools/support/compat/vuefes/passive-failure-sidecar.browser.test.mjs"],
+    ["--test", ".x/support/compat/vuefes/passive-failure-sidecar.browser.test.mjs"],
     {
       cwd: root,
       env: childEnv,

@@ -1,12 +1,12 @@
 import fs from "node:fs";
 import { constants } from "node:os";
 import { join, posix } from "node:path";
-import { gitObjectId } from "../../../tools/support/compat/github/canonical-corpus-inventory.mjs";
-import { cycleOwner } from "../../../tools/support/compat/github/canonical-corpus-logical-walk.ts";
+import { gitObjectId } from "../../../.x/support/compat/github/canonical-corpus-inventory.mjs";
+import { cycleOwner } from "../../../.x/support/compat/github/canonical-corpus-logical-walk.ts";
 import type {
   CorpusChildren,
   CorpusNodes,
-} from "../../../tools/support/compat/github/canonical-corpus-types.ts";
+} from "../../../.x/support/compat/github/canonical-corpus-types.ts";
 
 export function fixture(root: string) {
   const nodes: CorpusNodes = new Map([["", { path: "", mode: "40000" }]]);

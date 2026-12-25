@@ -47,7 +47,7 @@ export type RealProjectMatrixWorkflow = {
 };
 
 export const shardSummaryCommandPath =
-  "tools/ci/commands/github/publish-real-project-shard-summary.ts";
+  ".x/ci/commands/github/publish-real-project-shard-summary.ts";
 
 export function readRealProjectMatrixWorkflow(): RealProjectMatrixWorkflow {
   return parse(

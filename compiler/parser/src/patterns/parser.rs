@@ -1,6 +1,6 @@
 use oxc_ast::ast::Expression;
 use oxc_span::Span;
-use vize_l0::{FxHashSet, String, cstr};
+use vize_shared_lib::{FxHashSet, String, cstr};
 
 use super::{
     MatchArm, MatchPattern, PatternBinding, PatternExpression, PatternKind, PatternSyntaxError,

@@ -3,15 +3,15 @@
 use memchr::memchr;
 use oxc_allocator::CloneIn;
 use oxc_ast_visit::VisitMut;
-use vize_l0::{Box, Span};
-use vize_l1::framework::vue::directive::{DirectivePrefix, DirectiveSyntax, VueDirectives};
-use vize_l1::markup::entity::{EntityContext, decode_one};
-use vize_l1::markup::{AttrValue, Attribute, Element, Token};
-use vize_l2::expr::ExprRef;
-use vize_relief::{
+use vize_ast::{
     ConstantType, ElementType, ExpressionNode, Namespace, RetainedJsAst, RetainedJsAstKind,
     SimpleExpressionNode, SourceLocation,
 };
+use vize_ir_l1::framework::vue::directive::{DirectivePrefix, DirectiveSyntax, VueDirectives};
+use vize_ir_l1::markup::entity::{EntityContext, decode_one};
+use vize_ir_l1::markup::{AttrValue, Attribute, Element, Token};
+use vize_ir_l2::expr::ExprRef;
+use vize_shared_lib::{Box, Span};
 
 use super::CompatibilityRoot;
 
@@ -133,8 +133,8 @@ impl<'t, 'a> CompatibilityRoot<'t, 'a> {
     }
 }
 
-fn decode_html_entities(source: &str, context: EntityContext) -> vize_l0::String {
-    let mut decoded = vize_l0::String::with_capacity(source.len());
+fn decode_html_entities(source: &str, context: EntityContext) -> vize_shared_lib::String {
+    let mut decoded = vize_shared_lib::String::with_capacity(source.len());
     let mut rest = source;
     while let Some(candidate_offset) = memchr(b'&', rest.as_bytes()) {
         let (literal, candidate) = rest.split_at(candidate_offset);
@@ -181,7 +181,7 @@ fn decode_escaped_numeric_parenthesis(source: &str) -> Option<(char, usize)> {
 }
 
 struct DecodedExpressionSpans<'a> {
-    expression: &'a vize_l2::expr::JsExpr<'a>,
+    expression: &'a vize_ir_l2::expr::JsExpr<'a>,
     offset: u32,
 }
 
@@ -207,10 +207,10 @@ pub(super) fn surface_namespace(
     parent_tag: Option<&str>,
     tag: &str,
 ) -> Namespace {
-    if vize_l0::is_svg_tag(tag) {
+    if vize_shared_lib::is_svg_tag(tag) {
         return Namespace::Svg;
     }
-    if vize_l0::is_math_ml_tag(tag) {
+    if vize_shared_lib::is_math_ml_tag(tag) {
         return Namespace::MathMl;
     }
     match parent_namespace {
@@ -260,7 +260,7 @@ pub(super) fn element_type(
     {
         return ElementType::Template;
     }
-    if vize_l1::framework::vue::version::v3::is_component_tag(tag, true) {
+    if vize_ir_l1::framework::vue::version::v3::is_component_tag(tag, true) {
         ElementType::Component
     } else {
         ElementType::Element

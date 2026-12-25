@@ -1,7 +1,7 @@
 use super::source::{PatternEmitter, map_range};
 use crate::virtual_ts::types::VizeMapping;
-use vize_armature::patterns::{MatchPattern, PatternBinding, PatternKind};
 use vize_carton::{String, append, cstr};
+use vize_parser::patterns::{MatchPattern, PatternBinding, PatternKind};
 
 pub(super) fn emit_descriptor(
     emitter: &mut PatternEmitter<'_, '_>,

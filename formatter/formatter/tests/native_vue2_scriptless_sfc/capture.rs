@@ -4,8 +4,8 @@ use super::*;
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::panic::{AssertUnwindSafe, catch_unwind};
-use vize_glyph::FormatResult;
-use vize_glyph::native_doc::NativeVue2SfcRefusal;
+use vize_formatter::FormatResult;
+use vize_formatter::native_doc::NativeVue2SfcRefusal;
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]

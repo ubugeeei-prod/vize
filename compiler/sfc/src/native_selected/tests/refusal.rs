@@ -1,6 +1,6 @@
 use super::{Allocator, NativeSelectedSfcDomOptions, compile_native_selected_sfc_dom};
 use crate::native_selected::NativeSelectedSfcDomError;
-use vize_l1_to_l2::native_file::NativeSelectedSfcIssueKind;
+use vize_ir_l1_to_l2::native_file::NativeSelectedSfcIssueKind;
 
 #[test]
 fn whole_script_style_custom_external_and_profile_refusals_retain_the_original_envelope() {

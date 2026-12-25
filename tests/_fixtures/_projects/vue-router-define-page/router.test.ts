@@ -6,7 +6,7 @@ import { pathToFileURL } from "node:url";
 import { build, createServer, type InlineConfig } from "vite";
 import router from "vue-router/vite";
 
-import { vize } from "../../../../npm/builder/vite/src/index.ts";
+import { vize } from "../../../../builders/vite/src/index.ts";
 
 for (const scanPatterns of [undefined, []]) {
   const mode = scanPatterns ? "on demand" : "with the startup scan";

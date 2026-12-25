@@ -13,7 +13,7 @@ const native = createRequire(require.resolve("@ox-content/vite-plugin"))("@ox-co
 
 /** Members of an exported interface with their doc comments, read from the Vite plugin types. */
 function interfaceMembers(name: string) {
-  const types = read("npm/builder/vite/src/experimental-options.ts");
+  const types = read("builders/vite/src/experimental-options.ts");
   const body = types.match(new RegExp(`export interface ${name}\\b[^{]*\\{([\\s\\S]*?)^\\}`, "m"));
   assert.ok(body, `${name} is declared`);
   return [...body[1].matchAll(/(\/\*\*[\s\S]*?\*\/)?\s*("[^"]+"|\w+)\?:/g)].map(
@@ -129,7 +129,7 @@ test("anchors linked into the experimentals pages exist", () => {
 });
 
 test("CLI experimental flag notes cover every switch and link existing guide pages", () => {
-  const cliDoc = read("npm/cli/docs/experimental-vue-rfc-flags.md");
+  const cliDoc = read("cli/npm/vize/docs/experimental-vue-rfc-flags.md");
   for (const { key } of canonical) assert.ok(documents(cliDoc, key), `${key} is documented`);
   for (const [, route] of cliDoc.matchAll(/https:\/\/vizejs\.dev\/(guide\/[\w-]+)/g))
     readFileSync(join(content, `${route}.md`));

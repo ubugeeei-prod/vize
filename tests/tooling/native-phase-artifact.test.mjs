@@ -16,11 +16,11 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { pack, reconstruct } from "../../tools/support/compat/github/native-phase-artifact.mjs";
+import { pack, reconstruct } from "../../.x/support/compat/github/native-phase-artifact.mjs";
 import {
   manifestName,
   verifyReconstruction,
-} from "../../tools/support/compat/github/native-phase-artifact-files.mjs";
+} from "../../.x/support/compat/github/native-phase-artifact-files.mjs";
 
 const tarBinary = process.env.VIZE_NATIVE_ARTIFACT_TAR ?? "tar";
 const sourceSha = "1".repeat(40);

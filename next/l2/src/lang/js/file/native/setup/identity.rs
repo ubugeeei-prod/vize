@@ -2,7 +2,7 @@
 use super::{NativeSetupIssue, NativeSetupIssueKind};
 use crate::file::{Scope, ScopeId, ScriptProfile, ScriptUnit};
 use oxc_parser::{AdmittedProgram, ParseOptions};
-use vize_l1::{
+use vize_ir_l1::{
     embed::{Lang, syntax::EmbedSyntax},
     markup::{ScriptSelection, SelectedTemplateComponent},
 };

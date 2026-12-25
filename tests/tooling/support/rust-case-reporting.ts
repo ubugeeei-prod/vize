@@ -16,7 +16,7 @@ export function restoreRustCaseReporting(job: RustJob, contracts: number) {
 
   const contract = job.steps[contracts];
   const reporter =
-    ' --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./tools/support/compat/github/test-case-reporter.ts --test-reporter-destination="$VIZE_TEST_CASES"';
+    ' --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./.x/support/compat/github/test-case-reporter.ts --test-reporter-destination="$VIZE_TEST_CASES"';
   assert.equal(contract.id, "contract-cases");
   assert.ok(contract.run?.includes(reporter));
   delete contract.id;
@@ -36,15 +36,15 @@ export function restoreRustCaseReporting(job: RustJob, contracts: number) {
   assert.match(ratchet.run ?? "", /rust-test-cases\.ts capture/);
   assert.ok(
     ratchet.run?.includes(
-      'node tools/support/compat/github/clippy-test-targets.ts touched "$RUNNER_TEMP/rust-plan.json"',
+      'node .x/support/compat/github/clippy-test-targets.ts touched "$RUNNER_TEMP/rust-plan.json"',
     ),
   );
   ratchet.run =
-    'node tools/support/compat/github/clippy-test-targets.ts touched "$RUNNER_TEMP/rust-plan.json"';
+    'node .x/support/compat/github/clippy-test-targets.ts touched "$RUNNER_TEMP/rust-plan.json"';
   for (const [name, run] of [
     [
       "Native L1 markup parity",
-      "cargo test -p vize_armature --features native-lex-parity,legacy --lib --test markup_lex_parity",
+      "cargo test -p vize_parser --features native-lex-parity,legacy --lib --test markup_lex_parity",
     ],
     [
       "Test shared legacy transform capabilities",
@@ -52,7 +52,7 @@ export function restoreRustCaseReporting(job: RustJob, contracts: number) {
     ],
     [
       "Test L1 feature-enabled surface corpus",
-      "cargo test -p vize_l1 --features legacy-differential --test surface_corpus -- --nocapture",
+      "cargo test -p vize_ir_l1 --features legacy-differential --test surface_corpus -- --nocapture",
     ],
   ] as const) {
     const step = named(name).step;
@@ -70,21 +70,21 @@ export function restoreRustCaseReporting(job: RustJob, contracts: number) {
   const glyphDocs = named("Document Glyph public APIs");
   assert.equal(
     glyphDocs.step.if,
-    "${{ matrix.lane == 'clippy' && contains(fromJSON(inputs.rust-plan).packages, 'vize_glyph') }}",
+    "${{ matrix.lane == 'clippy' && contains(fromJSON(inputs.rust-plan).packages, 'vize_formatter') }}",
   );
   assert.match(
     glyphDocs.step.run ?? "",
-    /rust-test-cases\.ts capture[\s\S]*cargo rustdoc --locked -p vize_glyph --lib -- -D missing-docs/,
+    /rust-test-cases\.ts capture[\s\S]*cargo rustdoc --locked -p vize_formatter --lib -- -D missing-docs/,
   );
   job.steps.splice(glyphDocs.index, 1);
   const patinaDocs = named("Document Patina public APIs");
   assert.equal(
     patinaDocs.step.if,
-    "${{ matrix.lane == 'clippy' && contains(fromJSON(inputs.rust-plan).packages, 'vize_patina') }}",
+    "${{ matrix.lane == 'clippy' && contains(fromJSON(inputs.rust-plan).packages, 'vize_linter') }}",
   );
   assert.match(
     patinaDocs.step.run ?? "",
-    /rust-test-cases\.ts capture[\s\S]*cargo rustdoc --locked -p vize_patina --lib -- -D warnings/,
+    /rust-test-cases\.ts capture[\s\S]*cargo rustdoc --locked -p vize_linter --lib -- -D warnings/,
   );
   job.steps.splice(patinaDocs.index, 1);
 }

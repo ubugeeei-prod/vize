@@ -3,7 +3,7 @@
 //! here scans the file.
 
 use crate::types::ViewportConfig;
-use vize_l0::{Allocator, FxHashMap};
+use vize_shared_lib::{Allocator, FxHashMap};
 
 /// Parse args JSON string into a map with arena-allocated keys.
 /// HTML entities are decoded before parsing.

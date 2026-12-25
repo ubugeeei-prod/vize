@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const launcher = fileURLToPath(
-  new URL("../../tools/support/launchers/mold-clang.sh", import.meta.url),
+  new URL("../../.x/support/launchers/mold-clang.sh", import.meta.url),
 );
 
 test(

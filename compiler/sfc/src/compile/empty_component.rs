@@ -1,7 +1,7 @@
 //! Compilation requires a component block; descriptor parsing stays tolerant.
 
 use crate::types::{SfcDescriptor, SfcError};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 pub(super) fn validate_component(descriptor: &SfcDescriptor<'_>) -> Result<(), SfcError> {
     if descriptor.template.is_none()

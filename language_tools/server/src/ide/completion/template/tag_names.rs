@@ -5,9 +5,9 @@ use tower_lsp::lsp_types::{
     CompletionItem, CompletionItemKind, CompletionTextEdit, InsertTextFormat, Position, Range,
     TextEdit,
 };
-use vize_croquis::naming::hyphenate;
-use vize_l0::dom_tag_config::{HTML_TAGS, SVG_TAGS};
-use vize_relief::BindingType;
+use vize_ast::BindingType;
+use vize_semantic::naming::hyphenate;
+use vize_shared_lib::dom_tag_config::{HTML_TAGS, SVG_TAGS};
 
 struct TagNameContext<'a> {
     start: usize,
@@ -77,7 +77,7 @@ fn is_tag_name_char(ch: char) -> bool {
 
 pub(super) fn complete(
     ctx: &IdeContext<'_>,
-    globals: &[vize_l0::String],
+    globals: &[vize_shared_lib::String],
 ) -> Option<Vec<CompletionItem>> {
     let tag = context(ctx)?;
     let analysis = crate::ide::template_scope::analyze(ctx);
@@ -93,11 +93,11 @@ pub(super) fn complete(
 fn complete_analyzed(
     ctx: &IdeContext<'_>,
     tag: TagNameContext<'_>,
-    globals: &[vize_l0::String],
-    analysis: Option<&vize_croquis::Croquis>,
-    component_types: &BTreeMap<vize_l0::String, bool>,
+    globals: &[vize_shared_lib::String],
+    analysis: Option<&vize_semantic::Croquis>,
+    component_types: &BTreeMap<vize_shared_lib::String, bool>,
 ) -> Option<Vec<CompletionItem>> {
-    let mut names = BTreeMap::<vize_l0::String, (CompletionItemKind, &'static str)>::new();
+    let mut names = BTreeMap::<vize_shared_lib::String, (CompletionItemKind, &'static str)>::new();
     for name in HTML_TAGS.iter().chain(SVG_TAGS.iter()) {
         names.insert(
             (*name).into(),
@@ -160,7 +160,7 @@ fn complete_analyzed(
 }
 
 fn component(
-    names: &mut BTreeMap<vize_l0::String, (CompletionItemKind, &'static str)>,
+    names: &mut BTreeMap<vize_shared_lib::String, (CompletionItemKind, &'static str)>,
     name: &str,
     detail: &'static str,
 ) {
@@ -168,7 +168,7 @@ fn component(
     names.insert(component_alias(name), (CompletionItemKind::CLASS, detail));
 }
 
-fn component_alias(name: &str) -> vize_l0::String {
+fn component_alias(name: &str) -> vize_shared_lib::String {
     hyphenate(name).to_ascii_lowercase().as_str().into()
 }
 
@@ -180,7 +180,7 @@ pub(super) fn component_matches_prefix(name: &str, prefix: &str) -> bool {
 #[cfg(feature = "native")]
 pub(in crate::ide::completion) async fn complete_with_globals(
     ctx: &IdeContext<'_>,
-    bridge: Option<&vize_canon::CorsaBridge>,
+    bridge: Option<&vize_typechecker::CorsaBridge>,
 ) -> Option<Vec<CompletionItem>> {
     let tag = context(ctx)?;
     let globals = ctx.state.global_component_tag_names().await;
@@ -232,7 +232,7 @@ async fn append_unimported_components(
     let occupied = items
         .iter()
         .map(|item| item.label.clone())
-        .collect::<vize_l0::FxHashSet<_>>();
+        .collect::<vize_shared_lib::FxHashSet<_>>();
     let (start_line, start_character) = offset_to_position(&ctx.content, tag.start);
     let (end_line, end_character) = offset_to_position(&ctx.content, tag.end);
     let range = Range::new(

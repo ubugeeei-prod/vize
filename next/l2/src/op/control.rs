@@ -6,7 +6,7 @@
 //! why ownership is the fusion-tractability point).
 
 use oxc_ast::ast::{BindingIdentifier, ForStatementLeft};
-use vize_l0::{Box, Span, Vec};
+use vize_shared_lib::{Box, Span, Vec};
 
 use super::Region;
 use crate::expr::ExprRef;

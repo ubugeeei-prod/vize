@@ -1,6 +1,6 @@
 //! Native events enter the shared surface recorder without a legacy adapter.
 
-use vize_l0::ErrorCode;
+use vize_shared_lib::ErrorCode;
 
 use super::{EventKind, Recorder};
 use crate::markup::entity::DecodedEntity;

@@ -1,8 +1,8 @@
 //! Formatting for non-SFC files: JSON/JSONC configs, YAML, and Markdown.
 
 use std::path::Path;
-use vize_glyph::{FormatOptions, FormatResult};
-use vize_l0::profile;
+use vize_formatter::{FormatOptions, FormatResult};
+use vize_shared_lib::profile;
 
 mod plain;
 
@@ -18,7 +18,7 @@ pub(super) fn format_data_file(
     path: &Path,
     source: &str,
     options: &FormatOptions,
-) -> Option<Result<FormatResult, vize_glyph::FormatError>> {
+) -> Option<Result<FormatResult, vize_formatter::FormatError>> {
     let extension = path.extension().and_then(|extension| extension.to_str())?;
     match extension {
         "yaml" | "yml" => return Some(Ok(plain::format_yaml(source))),
@@ -30,7 +30,7 @@ pub(super) fn format_data_file(
     }
     let code = profile!(
         "cli.fmt.file.format_jsonc",
-        vize_glyph::format_jsonc(source, options)
+        vize_formatter::format_jsonc(source, options)
     );
     Some(code.map(|code| FormatResult {
         changed: code.as_str() != source,
@@ -42,7 +42,7 @@ pub(super) fn format_data_file(
 mod tests {
     use super::format_data_file;
     use std::path::Path;
-    use vize_glyph::FormatOptions;
+    use vize_formatter::FormatOptions;
 
     #[test]
     fn every_json_config_uses_the_complete_reported_jsonc_corpus() {
@@ -71,7 +71,7 @@ mod tests {
             }
             if case["strictRejected"] == true {
                 assert!(
-                    vize_glyph::format_json(source, &options).is_err(),
+                    vize_formatter::format_json(source, &options).is_err(),
                     "strict API {path:?}"
                 );
             }

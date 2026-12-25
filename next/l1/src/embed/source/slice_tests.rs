@@ -1,4 +1,4 @@
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 use super::{DecodeSegmentKind, EmbedSource, SourceError, prepare_attribute_value};
 

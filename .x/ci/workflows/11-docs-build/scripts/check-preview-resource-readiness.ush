@@ -8,4 +8,4 @@ let log = $"$evidence/tests.tap"
 vp node docs/scripts/ensure-browser.ts
 mkdir_p $evidence
 node --test --test-reporter=tap tests/tooling/docs-preview-readiness-browser.test.ts |& tee $log
-node tools/support/github/docs-preview-readiness.ts $log $evidence
+node .x/support/github/docs-preview-readiness.ts $log $evidence

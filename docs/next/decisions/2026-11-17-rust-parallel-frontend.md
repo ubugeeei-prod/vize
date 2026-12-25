@@ -21,7 +21,7 @@ This record measures it on the vize workspace and decides where it is used.
   decided. No workflow, cache key or Cargo configuration changes.
 - [`rust-frontend-threads-bench.yml`](../../../.github/workflows/rust-frontend-threads-bench.yml)
   (manual dispatch) and its driver
-  [`rust-frontend-threads-bench.ts`](../../../tools/support/github/rust-frontend-threads-bench.ts)
+  [`rust-frontend-threads-bench.ts`](../../../.x/support/github/rust-frontend-threads-bench.ts)
   stay so the comparison can be repeated for a newer nightly or when `--jobs-frontend`
   reaches stable. Stabilization is the trigger to revisit CI: it would then be a flag on
   the pinned compiler, not a second toolchain.

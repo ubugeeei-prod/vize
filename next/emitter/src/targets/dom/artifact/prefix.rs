@@ -65,10 +65,10 @@ pub(super) fn handler_source_is_expression(source: &str) -> bool {
     rewrite::with_prefix_parse(source, |_| true).unwrap_or(false)
 }
 
+use vize_ir_l2::expr::{ExprRef, JsExpr};
 #[cfg(feature = "typescript")]
-use vize_l0::FxHashMap;
-use vize_l0::{Span, String};
-use vize_l2::expr::{ExprRef, JsExpr};
+use vize_shared_lib::FxHashMap;
+use vize_shared_lib::{Span, String};
 
 use super::js::RawJs;
 use super::js_comment::convert_line_comments_to_block;
@@ -89,7 +89,7 @@ pub(super) enum Site {
 
 /// Whether an existing key AST can reach the retained rewrite without a parse.
 pub(super) fn retained_expression_is_js(js: &JsExpr<'_>) -> bool {
-    vize_l2::expr::js::js_module_compatible(js.ast, js.source)
+    vize_ir_l2::expr::js::js_module_compatible(js.ast, js.source)
 }
 
 /// The shipped node's content for one expression position: the raw
@@ -147,7 +147,7 @@ impl Erased<'_, '_, '_> {
     fn proven_js(&self) -> bool {
         self.proven_js.unwrap_or_else(|| {
             self.retained
-                .is_some_and(|js| vize_l2::expr::js::js_module_compatible(js.ast, js.source))
+                .is_some_and(|js| vize_ir_l2::expr::js::js_module_compatible(js.ast, js.source))
         })
     }
 }

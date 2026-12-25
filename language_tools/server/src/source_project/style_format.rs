@@ -5,16 +5,16 @@ use crate::{document::DocumentStore, utils::offset_to_position};
 use tower_lsp::lsp_types::{
     OneOf, OptionalVersionedTextDocumentIdentifier, Range, TextDocumentEdit, TextEdit,
 };
-use vize_atelier_sfc::scss::{ScssMismatch, ScssProducts, ScssRefusal};
-use vize_glyph::{FormatError, GlyphFormatter};
-use vize_l0::{Allocator, Span, String};
-use vize_l1::{
+use vize_compiler_sfc::scss::{ScssMismatch, ScssProducts, ScssRefusal};
+use vize_formatter::{FormatError, GlyphFormatter};
+use vize_ir_l1::{
     container::{
         BlockAttr,
         vue::{L1Ir, StyleView, Vue},
     },
     css::lang::OriginalStyleStructure,
 };
+use vize_shared_lib::{Allocator, Span, String};
 
 #[derive(Debug)]
 pub enum StyleFormatError {

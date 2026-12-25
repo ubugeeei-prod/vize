@@ -10,7 +10,7 @@ use super::NoMultipleTemplateRoot;
 use crate::linter::{LintResult, Linter};
 use crate::preset::LintPreset;
 use crate::rule::RuleRegistry;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 const RULE: &str = "vue/no-multiple-template-root";
 const PARSER: &str = "parser/template";

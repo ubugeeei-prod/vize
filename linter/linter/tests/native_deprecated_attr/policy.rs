@@ -1,5 +1,5 @@
 use super::support::{LOCALES, expected, parity, span, warning};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 fn policy(tag: &str, attrs: &[(&str, &str)]) {
     for (attr, suggestion) in attrs {

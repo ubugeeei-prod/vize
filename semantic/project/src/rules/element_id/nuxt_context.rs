@@ -7,7 +7,7 @@ use crate::graph::{DependencyEdge, DependencyGraph};
 use crate::registry::{FileId, ModuleRegistry};
 use std::path::{Path, PathBuf};
 use vize_carton::{FxHashMap, FxHashSet};
-use vize_croquis::ScopeId;
+use vize_semantic::ScopeId;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Domain {

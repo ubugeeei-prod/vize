@@ -6,7 +6,7 @@ use std::path::Path;
 
 use vize_carton::{String as CompactString, cstr};
 
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcDescriptor, SfcError, script_setup_has_semantic_validator_candidates,
     validate_script_setup_semantics_with_parses,
 };
@@ -21,7 +21,7 @@ use crate::batch::{Diagnostic, SfcBlockType};
 /// #675). The validator covers the diagnostics TypeScript cannot derive on its
 /// own; retained TypeScript scripts are parsed by the native checker.
 pub(super) fn collect_sfc_compile_diagnostic(
-    parses: Option<&vize_croquis::script_parser::ScriptParses<'_>>,
+    parses: Option<&vize_semantic::script_parser::ScriptParses<'_>>,
     path: &Path,
     source: &str,
     descriptor: &SfcDescriptor,
@@ -112,7 +112,7 @@ pub(super) struct ScriptDiagnosticPlan {
 }
 
 pub(super) fn collect_script_parse_fallbacks(
-    parses: Option<&vize_croquis::script_parser::ScriptParses<'_>>,
+    parses: Option<&vize_semantic::script_parser::ScriptParses<'_>>,
     path: &Path,
     source: &str,
     descriptor: &SfcDescriptor,

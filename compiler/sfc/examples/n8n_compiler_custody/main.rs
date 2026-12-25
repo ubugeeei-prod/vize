@@ -12,15 +12,15 @@ use vize_atelier_core::{
     CodegenOptions, TemplateSyntaxMode,
     options::{CodegenMode, CustomElementMatcher},
 };
-use vize_atelier_dom::{DomCompilerOptions, compile_template_legacy_with_options};
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     ScriptCompileOptions, SfcCompileOptions, SfcParseOptions, SfcScriptOutputMode,
     StyleCompileOptions, TemplateCompileOptions, compile_sfc_for_adapter, parse_sfc,
 };
+use vize_compiler_vdom::{DomCompilerOptions, compile_template_legacy_with_options};
 mod native;
 
-use vize_l0::Allocator;
-use vize_l4::targets::dom::artifact::{DomEmitMode, DomEmitOptions};
+use vize_compiler_emitter::targets::dom::artifact::{DomEmitMode, DomEmitOptions};
+use vize_shared_lib::Allocator;
 
 fn main() -> Result<(), Box<dyn Error>> {
     let args = env::args().skip(1).collect::<Vec<_>>();
@@ -91,7 +91,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         }
         for inline in [false, true] {
             for source_map in [false, true] {
-                let filename = vize_l0::String::from(path);
+                let filename = vize_shared_lib::String::from(path);
                 let scoped = descriptor.styles.iter().any(|style| style.scoped);
                 let options = SfcCompileOptions {
                     parse: SfcParseOptions {
@@ -136,7 +136,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                     )
                 };
                 let selected = compile();
-                let legacy = vize_atelier_dom::differential::with_legacy_lane(compile);
+                let legacy = vize_compiler_vdom::differential::with_legacy_lane(compile);
                 rows.push(json!({"kind": "sfc", "inline": inline, "sourceMap": source_map, "selected": selected, "legacy": legacy}));
             }
         }

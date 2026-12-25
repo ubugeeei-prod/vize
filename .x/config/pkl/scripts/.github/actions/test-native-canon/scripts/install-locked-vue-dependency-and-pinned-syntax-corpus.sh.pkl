@@ -5,7 +5,7 @@ interpreter = "bash"
 commands {
   module.strictMode
   #"""
-  node tools/support/github/vp-install.ts --filter './npm/builder/vite...' --filter './npm/cli...'
-  node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures element-plus
+  node .x/support/github/vp-install.ts --filter './builders/vite...' --filter './cli/npm/vize...'
+  node .x/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures element-plus
   """#
 }

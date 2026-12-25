@@ -1,10 +1,10 @@
 use oxc_parser::{ParseOptions, Parser};
 use oxc_span::SourceType;
-use vize_l0::{Allocator, SourceRoot, Span};
-use vize_l1::embed::syntax::{EmbedHole, ProgramOptions, parse_program_once};
-use vize_l1::embed::{EmbedSource, Lang};
-use vize_l2::file::L2IrIssueKind;
-use vize_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+use vize_ir_l1::embed::syntax::{EmbedHole, ProgramOptions, parse_program_once};
+use vize_ir_l1::embed::{EmbedSource, Lang};
+use vize_ir_l2::file::L2IrIssueKind;
+use vize_ir_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+use vize_shared_lib::{Allocator, SourceRoot, Span};
 
 #[test]
 fn actual_nonfatal_recovery_cannot_supply_a_public_file_program_input() {

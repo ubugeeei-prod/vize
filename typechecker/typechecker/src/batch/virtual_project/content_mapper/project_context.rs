@@ -8,7 +8,7 @@
 use std::path::Path;
 use std::sync::Arc;
 
-use vize_atelier_sfc::script::TypeSourceSnapshot;
+use vize_compiler_sfc::script::TypeSourceSnapshot;
 
 use super::super::setup_props::RuntimePropResolveCache;
 use super::{ContentMapperTransform, ContentMapperTransformOptions, transform_with_router_context};
@@ -36,7 +36,7 @@ impl ContentMapperTypeSources {
     /// host's checker does, instead of the nearest `tsconfig.json` of each
     /// importer (a solution-style config there declares no `paths`).
     pub fn for_tsconfig(config: &Path) -> Self {
-        match vize_atelier_sfc::script::SfcTypeProject::from_tsconfig(config) {
+        match vize_compiler_sfc::script::SfcTypeProject::from_tsconfig(config) {
             Ok(project) => Self(Arc::new(TypeSourceSnapshot::with_project(
                 std::iter::empty(),
                 project,

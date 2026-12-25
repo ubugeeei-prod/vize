@@ -1,4 +1,4 @@
-use vize_l0::ErrorCode;
+use vize_shared_lib::ErrorCode;
 
 use crate::markup::entity::DecodedEntity;
 pub use crate::markup::token::QuoteType;

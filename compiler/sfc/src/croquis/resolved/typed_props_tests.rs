@@ -7,7 +7,7 @@ use super::{
 use crate::croquis::{SfcCroquisOptions, analyze_sfc_descriptor};
 use crate::script::TypeSourceSnapshot;
 use crate::{SfcParseOptions, parse_sfc};
-use vize_croquis::Croquis;
+use vize_semantic::Croquis;
 
 const TYPES: &str = "export interface Imported { external: number; shared?: string }\n\
                      export type Flag = boolean\n\
@@ -15,7 +15,7 @@ const TYPES: &str = "export interface Imported { external: number; shared?: stri
                      export default interface Default { fallback: string }\n";
 
 type Merge = fn(
-    Option<&vize_croquis::script_parser::ScriptParses<'_>>,
+    Option<&vize_semantic::script_parser::ScriptParses<'_>>,
     &mut Croquis,
     &crate::SfcDescriptor<'_>,
     &str,

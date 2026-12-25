@@ -7,7 +7,7 @@ use crate::support::vite_config;
 
 use std::{path::Path, process::Command};
 
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 #[test]
 fn check_config_entry_ignores_explicit_inputs() {

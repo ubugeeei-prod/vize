@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/config/pkl/scripts/.github/actions/test-native-canon/scripts/test-stable-mapper-consumers.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/scripts/.github/actions/test-native-canon/scripts/test-stable-mapper-consumers.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 set -euo pipefail
 unset VIZE_TEST_DISABLE_TSGO
 capture="$RUNNER_TEMP/native-snapshot-source/stable-mapper"
@@ -11,7 +11,7 @@ for checker in "$VIZE_TEST_CONTENT_MAPPER_TSGO" "$GITHUB_WORKSPACE/tests/node_mo
   log="$capture/snapshots-$version.log"
   VIZE_PLAIN_TYPE_PACKETS_CORSA_PATH="$runtime" VIZE_PLAIN_TYPE_PACKETS_REQUIRED=1 \
   VIZE_TEST_TSGO_PATH="$runtime" VIZE_TEST_REQUIRE_TSGO=1 CORSA_PATH="$runtime" \
-    cargo test --locked --profile ci -p vize_patina --lib -- \
+    cargo test --locked --profile ci -p vize_linter --lib -- \
     linter::native_type_aware::plain_module_tests::packets::conditional_plain_type_packets_are_complete \
     linter::corsa_session::session::tests:: \
     --nocapture --color never 2>&1 | tee "$log"
@@ -27,16 +27,16 @@ test -x "$VIZE_TEST_CONTENT_MAPPER_TSGO"
   export CORSA_PATH="$VIZE_TEST_CONTENT_MAPPER_TSGO"
   export VIZE_TEST_TSGO_PATH="$CORSA_PATH"
   export VIZE_TEST_REQUIRE_TSGO=1
-  cargo test --locked --profile ci -p vize_canon --lib -- \
+  cargo test --locked --profile ci -p vize_typechecker --lib -- \
     batch::type_checker::tests::recent_issues::css_side_effect_import:: \
     --nocapture --color never 2>&1 | tee "$capture/css-exits.log"
   grep -Fq 'test result: ok. 3 passed; 0 failed; 0 ignored;' "$capture/css-exits.log"
-  cargo test --locked --profile ci -p vize_canon --test native_syntax_semantics -- \
+  cargo test --locked --profile ci -p vize_typechecker --test native_syntax_semantics -- \
     unavailable_native_semantic_transport_cannot_report_empty_clean \
     --exact --nocapture --color never 2>&1 | tee "$capture/transport.log"
   grep -Fq 'test result: ok. 1 passed; 0 failed; 0 ignored;' "$capture/transport.log"
   # The declaration consumer links the playground's locked Vue package.
-  node tools/support/github/vp-install.ts --filter './playground'
+  node .x/support/github/vp-install.ts --filter './playground'
   cargo test --locked --profile ci -p vize --test integration -- \
     check_cli::spread_instantiation_depth:: \
     check_packed_declaration_consumer_cli:: \
@@ -45,7 +45,7 @@ test -x "$VIZE_TEST_CONTENT_MAPPER_TSGO"
     check_vue_helper_scope_cli::original_outside_alias_sfc_keeps_models_callable_and_native_attributes_checked \
     --nocapture --color never --test-threads=1 2>&1 | tee "$capture/cli-exits.log"
   grep -Fq 'test result: ok. 9 passed; 0 failed; 0 ignored;' "$capture/cli-exits.log"
-  cargo test --locked --profile ci -p vize_maestro --lib -- \
+  cargo test --locked --profile ci -p vize_language_server --lib -- \
     ide::diagnostics::editor_typecheck_unknown_options_tests::original_unknown_options_preserve_complete_editor_vectors \
     --exact --nocapture --color never 2>&1 | tee "$capture/editor-exits.log"
   grep -Fq 'test result: ok. 1 passed; 0 failed; 0 ignored;' "$capture/editor-exits.log"
@@ -53,7 +53,7 @@ test -x "$VIZE_TEST_CONTENT_MAPPER_TSGO"
 editor_runtime="$(realpath "$VIZE_TEST_CONTENT_MAPPER_TSGO")"
 test "$("$editor_runtime" --version)" = "Version 7.1.2"
 VIZE_TEST_TSGO_PATH="$editor_runtime" CORSA_PATH="$editor_runtime" VIZE_TEST_REQUIRE_TSGO=1 \
-  cargo test --locked --profile ci -p vize_maestro --lib -- \
+  cargo test --locked --profile ci -p vize_language_server --lib -- \
     ide::diagnostics::editor_unparsed_script_tests:: \
     ide::diagnostics::editor_unparsed_art_script_tests:: \
     --nocapture --color never --test-threads=1 2>&1 | tee "$capture/unparsed-editor.log"
@@ -61,8 +61,8 @@ grep -Fq 'test result: ok. 9 passed; 0 failed; 0 ignored;' "$capture/unparsed-ed
 test -f "$VIZE_TEST_TANSTACK_TABLE_CORE/package.json"
 sha256sum --check tests/_fixtures/differential/typechecker/snapshot-source-text/protocol10-712.sha256
 test "$("$VIZE_TEST_CONTENT_MAPPER_TSGO" --version)" = "Version 7.1.2"
-# Both macro oracles resolve the locked Vue 3.5 package from npm/cli.
-node tools/support/github/vp-install.ts --filter './npm/cli'
+# Both macro oracles resolve the locked Vue 3.5 package from cli/npm/vize.
+node .x/support/github/vp-install.ts --filter './cli/npm/vize'
 for checker in "$GITHUB_WORKSPACE/tests/node_modules/historical-checker-linux-x64/lib/tsc" "$VIZE_TEST_CONTENT_MAPPER_TSGO"; do
   version="$("$checker" --version)"
   log="$capture/configured-projects-$version.log"
@@ -80,7 +80,7 @@ for checker in "$GITHUB_WORKSPACE/tests/node_modules/historical-checker-linux-x6
   grep -Fq 'test result: ok. 14 passed; 0 failed; 0 ignored;' "$log"
   log="$capture/editor-actions-$version.log"
   VIZE_TEST_TSGO_PATH="$checker" VIZE_TEST_REQUIRE_TSGO=1 CORSA_PATH="$checker" \
-    cargo test --locked --profile ci -p vize_maestro --lib -- \
+    cargo test --locked --profile ci -p vize_language_server --lib -- \
     ide::diagnostics::editor_source_action_tests::organize_imports_ \
     ide::diagnostics::editor_source_action_tests::fix_all_edits_only_authored_script_text \
     ide::native_code_actions::tests::native_source_actions_only_map_the_advertised_typescript_kinds \
@@ -91,7 +91,7 @@ sha256sum "$VIZE_TEST_CONTENT_MAPPER_TSGO" > "$capture/compiler.sha256"
 (
   export CORSA_PATH="$VIZE_TEST_CONTENT_MAPPER_TSGO"
   export VIZE_TEST_REQUIRE_TSGO=1
-  cargo test --locked --profile ci -p vize_canon --lib -- \
+  cargo test --locked --profile ci -p vize_typechecker --lib -- \
     batch::type_checker::tests::recent_issues::authored_prop_types::checked_props_print_in_authored_terms \
     --exact --nocapture --color never 2>&1 | tee "$capture/authored.log"
   grep -Fq 'authored props compared both complete diagnostic vectors' "$capture/authored.log"
@@ -135,7 +135,7 @@ for runtime in "$VIZE_TEST_CONTENT_MAPPER_TSGO" "$GITHUB_WORKSPACE/tests/node_mo
   version="$("$runtime" --version)"
   log="$capture/prop-intersections-$version.log"
   VIZE_TEST_TSGO_PATH="$runtime" CORSA_PATH="$runtime" VIZE_TEST_REQUIRE_TSGO=1 \
-    cargo test --locked --profile ci -p vize_canon --lib -- \
+    cargo test --locked --profile ci -p vize_typechecker --lib -- \
       recent_issues::component_input_props_display:: \
       recent_issues::component_prop_regressions::fallthrough_unknown_attrs:: \
       recent_issues::component_prop_regressions::generic_emit_guard:: \
@@ -149,7 +149,7 @@ for runtime in "$VIZE_TEST_CONTENT_MAPPER_TSGO" "$GITHUB_WORKSPACE/tests/node_mo
   grep -Fq 'test result: ok. 16 passed; 0 failed; 0 ignored;' "$log"
   if grep -Fq 'skipping' "$log"; then exit 1; fi
   log="$capture/variadic-$version.log"
-  CORSA_PATH="$runtime" TSGO_PATH="$runtime" cargo test --locked --profile ci -p vize_patina --lib -- \
+  CORSA_PATH="$runtime" TSGO_PATH="$runtime" cargo test --locked --profile ci -p vize_linter --lib -- \
     linter::native_type_aware::tests::typescript_parity::upstream_872_conformance_b::listed_conformance_cases_match_the_immutable_upstream_oracle \
     --exact --nocapture --color never 2>&1 | tee "$log"
   grep -Fq 'native-conformance-b checked 79 cases' "$log"

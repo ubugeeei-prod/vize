@@ -1,10 +1,10 @@
 //! Explicit original SCSS output, variable definitions and class-name products.
-use vize_l0::{SourceBlock, String};
-use vize_l1::css::{
+use vize_ir_l1::css::{
     AuthoredClasses,
     lang::{OriginalStyleStructure, StyleLanguage, StyleObservation},
 };
-pub use vize_l2::lang::scss::{ScssProgram, ScssRefusal};
+pub use vize_ir_l2::lang::scss::{ScssProgram, ScssRefusal};
+use vize_shared_lib::{SourceBlock, String};
 
 pub struct ScssProducts<'a> {
     block: SourceBlock<'a>,
@@ -15,7 +15,7 @@ pub struct ScssProducts<'a> {
 impl<'a> ScssProducts<'a> {
     /// Preprocess a selected inline Vue style at its original file offset.
     pub fn from_style(
-        style: vize_l1::container::vue::StyleView<'_, 'a>,
+        style: vize_ir_l1::container::vue::StyleView<'_, 'a>,
     ) -> Result<Self, ScssRefusal> {
         Self::from_style_with(style, |_| ()).map(|(products, ())| products)
     }
@@ -24,7 +24,7 @@ impl<'a> ScssProducts<'a> {
     /// by SCSS lowering and class discovery. A lowering refusal stays in the
     /// compiler product, so an independent analysis can still finish.
     pub fn from_style_with<R>(
-        style: vize_l1::container::vue::StyleView<'_, 'a>,
+        style: vize_ir_l1::container::vue::StyleView<'_, 'a>,
         visit: impl FnOnce(OriginalStyleStructure<'_, 'a>) -> R,
     ) -> Result<(Self, R), ScssRefusal> {
         let language = style
@@ -32,7 +32,7 @@ impl<'a> ScssProducts<'a> {
             .iter()
             .find(|attr| attr.name == "lang")
             .and_then(|attr| attr.value);
-        if vize_l1::container::lang::style_lang(language) != Ok(StyleLanguage::Scss) {
+        if vize_ir_l1::container::lang::style_lang(language) != Ok(StyleLanguage::Scss) {
             return Err(ScssRefusal::Language);
         }
         Ok(Self::read_with(style.block(), visit))
@@ -74,7 +74,8 @@ impl<'a> ScssProducts<'a> {
     }
 
     pub fn css(&self) -> Result<String, ScssRefusal> {
-        self.program().map(vize_l4::targets::css_rules::emit)
+        self.program()
+            .map(vize_compiler_emitter::targets::css_rules::emit)
     }
 
     pub fn classes(&self) -> Option<&AuthoredClasses> {

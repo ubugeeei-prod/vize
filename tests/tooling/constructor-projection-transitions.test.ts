@@ -9,21 +9,21 @@ import {
   componentConstructorTransitions,
   currentGenericComponentContext,
   previousGenericComponentContext,
-} from "../../tools/support/compat/content-mapper/component-constructor-transition.ts";
-import { certifyComponentExportTransition } from "../../tools/support/compat/content-mapper/component-export-transition.ts";
-import { certifyJsxWitnessChange } from "../../tools/support/compat/content-mapper/constructor-jsx-witness-transition.ts";
-import { beforeInstanceInputKeys } from "../../tools/support/compat/content-mapper/instance-input-keys-transition.ts";
+} from "../../.x/support/compat/content-mapper/component-constructor-transition.ts";
+import { certifyComponentExportTransition } from "../../.x/support/compat/content-mapper/component-export-transition.ts";
+import { certifyJsxWitnessChange } from "../../.x/support/compat/content-mapper/constructor-jsx-witness-transition.ts";
+import { beforeInstanceInputKeys } from "../../.x/support/compat/content-mapper/instance-input-keys-transition.ts";
 import {
   beforeDiscriminatedJsxUnion,
   discriminatedJsxUnionBeforeSha256,
-} from "../../tools/support/compat/content-mapper/discriminated-jsx-union-transition.ts";
+} from "../../.x/support/compat/content-mapper/discriminated-jsx-union-transition.ts";
 import {
   beforeCanonLeftovers,
   beforeStrictExtraKeys,
   canonLeftoversSha256,
   strictExtraKeysAfterSha256,
-} from "../../tools/support/compat/content-mapper/strict-extra-keys-transition.ts";
-import { recordedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
+} from "../../.x/support/compat/content-mapper/strict-extra-keys-transition.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 

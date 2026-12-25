@@ -42,7 +42,7 @@ jobs {
         env {
           GH_TOKEN = "${{ github.token }}"
         }
-        run = "node tools/commands/release/verify-content-mapper-bindings.ts --repo \"$GITHUB_REPOSITORY\" --expiry-margin-days 14"
+        run = "node .x/commands/release/verify-content-mapper-bindings.ts --repo \"$GITHUB_REPOSITORY\" --expiry-margin-days 14"
       }
     }
   }

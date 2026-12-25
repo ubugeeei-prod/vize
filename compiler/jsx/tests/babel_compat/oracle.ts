@@ -8,8 +8,8 @@
  * source and refuses drift from the installed plugin.
  *
  * Usage:
- *   node crates/vize_atelier_jsx/tests/babel_compat/oracle.ts --check
- *   node crates/vize_atelier_jsx/tests/babel_compat/oracle.ts --write
+ *   node compiler/jsx/tests/babel_compat/oracle.ts --check
+ *   node compiler/jsx/tests/babel_compat/oracle.ts --write
  */
 import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";

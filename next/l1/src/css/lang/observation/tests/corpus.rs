@@ -7,7 +7,7 @@ use std::{
     fs,
     path::{Path, PathBuf},
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 #[derive(Debug, Default)]
 struct Counts {
@@ -64,10 +64,23 @@ fn repository_style_blocks_match_structure_and_class_readers() {
     for dir in [
         "tests/_fixtures",
         "tests/fixtures",
-        "crates",
+        "shared",
+        "compiler",
+        "typechecker",
+        "linter",
+        "formatter",
+        "language_tools/server",
+        "gallery/gallery",
+        "gallery/adapters/nuxt",
+        "gallery/adapters/vite-plugin",
+        "tui",
+        "ui",
+        "inspector",
+        "builders",
+        "ffi",
+        "cli",
         "playground",
         "examples",
-        "npm",
     ] {
         collect_vue_files(&root.join(dir), &mut files);
     }

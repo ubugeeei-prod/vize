@@ -1,7 +1,7 @@
 //! Creusot proves the fusion grouping on the shipped scanner for plans of
 //! any length and arbitrary 64-bit preservation masks. This file is the
 //! library root of `tests/formal/creusot/fusion` and is not part of
-//! `vize_l0`'s module tree: `prefix` below is the module the product
+//! `vize_shared_lib`'s module tree: `prefix` below is the module the product
 //! compiles, found by ordinary module discovery.
 //!
 //! The grouping rule is the one `fusion.rs` documents: walk the passes in

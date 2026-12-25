@@ -13,18 +13,18 @@ import {
   patchedPicomatchRef,
   picomatchPatches,
   picomatchVersions,
-} from "../../tools/support/security/picomatch-lock.ts";
+} from "../../.x/support/security/picomatch-lock.ts";
 import {
   assertPicomatchPackage,
   installedPicomatchCensus,
   verifyInstalledPicomatch,
   verifyPicomatchPatches,
-} from "../../tools/support/security/picomatch-proof.ts";
+} from "../../.x/support/security/picomatch-proof.ts";
 import {
   pathological,
   verifyPicomatchExtglob,
   type Picomatch,
-} from "../../tools/support/security/picomatch-laws.ts";
+} from "../../.x/support/security/picomatch-laws.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const workspace = () => YAML.parse(fs.readFileSync(path.join(root, "pnpm-workspace.yaml"), "utf8"));
@@ -139,7 +139,7 @@ test("the actual lock rejects unpatched, aliased, overridden and unreviewed pico
     (_w, l) => (firstEdge(l).dependencies.alias = "picomatch@" + patched),
     (_w, l) => (l.snapshots["alien@1.0.0"] = { dependencies: { fdir: "6.5.0(picomatch@4.0.7)" } }),
     (_w, l) => (l.snapshots["alien@1.0.0(picomatch@4.0.7)"] = {}),
-    (_w, l) => (l.importers["npm/builder/vite"].dependencies.picomatch.version = "4.0.7"),
+    (_w, l) => (l.importers["builders/vite"].dependencies.picomatch.version = "4.0.7"),
     (w) => (w.audit = { ignoreGhsas: ["GHSA-fc5q-39xc-vjpf"] }),
     (w) => (w.overrides.picomatch = "4.0.7"),
     (_w, l) => (l.overrides = { ...l.overrides, "anymatch>picomatch": "2.3.2" }),
@@ -161,7 +161,7 @@ test("patch attestation rejects missing and changed bytes", () => {
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "picomatch-patch-laws-"));
   try {
     assert.throws(() => verifyPicomatchPatches(temporary));
-    fs.mkdirSync(path.join(temporary, "patches"));
+    fs.mkdirSync(path.join(temporary, ".x/upstream/patches"), { recursive: true });
     for (const version of picomatchVersions) {
       const relative = picomatchPatches[version].path;
       fs.copyFileSync(path.join(root, relative), path.join(temporary, relative));

@@ -29,7 +29,7 @@ const packet = JSON.parse(read("result.expected.json").toString("utf8"));
 assert.equal(packet.code, read("module.expected.txt").toString("utf8"));
 
 for (const oracle of [
-  { manifest: new URL("../../npm/cli/package.json", import.meta.url), version: "3.5.35" },
+  { manifest: new URL("../../cli/npm/vize/package.json", import.meta.url), version: "3.5.35" },
   { manifest: new URL("../package.json", import.meta.url), version: "3.6.0-beta.10" },
 ]) {
   test(`escaped prop strings retain Vue ${oracle.version} metadata and actual SSR output`, async (t) => {

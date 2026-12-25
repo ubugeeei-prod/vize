@@ -131,9 +131,11 @@ fn checked_slot_prop_payload_owns_computed_keys_and_selector() {
     );
     for operand in &mut s3.l3ir.operands {
         match (operand.role, operand.value.text) {
-            (vize_l3::operand::OperandRole::Name, "selected") => operand.value.text = "otherSlot",
-            (vize_l3::operand::OperandRole::Name, "name") => operand.value.text = "otherName",
-            (vize_l3::operand::OperandRole::Value, "value") => operand.value.text = "otherValue",
+            (vize_ir_l3::operand::OperandRole::Name, "selected") => {
+                operand.value.text = "otherSlot"
+            }
+            (vize_ir_l3::operand::OperandRole::Name, "name") => operand.value.text = "otherName",
+            (vize_ir_l3::operand::OperandRole::Value, "value") => operand.value.text = "otherValue",
             _ => {}
         }
     }

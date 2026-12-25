@@ -6,7 +6,7 @@ import {
   buildArtifact,
   expectedComparisonCount,
   verifyScope,
-} from "../../tools/support/compat/davinci/lib/corpus-baseline-artifact.ts";
+} from "../../.x/support/compat/next/lib/corpus-baseline-artifact.ts";
 import { requiredSection } from "./support/davinci-phase2-ledger.ts";
 
 type ManifestProject = {
@@ -23,9 +23,7 @@ function read(url: URL): string {
 }
 
 function currentManifest(): Manifest {
-  return JSON.parse(
-    read(new URL("../../tests/_fixtures/vue-ecosystem-fixtures.json", import.meta.url)),
-  );
+  return JSON.parse(read(new URL("../_fixtures/vue-ecosystem-fixtures.json", import.meta.url)));
 }
 
 function uniqueFixturePathCount(manifest: Manifest): number {
@@ -88,9 +86,9 @@ test("P2-11 DOM differential docs pin the hydrated full-corpus comparison count"
     ["tests/_fixtures/_git/primevue", ["primevue", "primevue-volt", "primevue-showcase"]],
   ]);
 
-  const phase = read(new URL("../../docs/davinci/plan/phase-2.md", import.meta.url));
-  const tasks = read(new URL("../../docs/davinci/plan/phase-2-tasks.md", import.meta.url));
-  const record = read(new URL("../../docs/davinci/plan/phase-2-records/p2-11.md", import.meta.url));
+  const phase = read(new URL("../../docs/next/plan/phase-2.md", import.meta.url));
+  const tasks = read(new URL("../../docs/next/plan/phase-2-tasks.md", import.meta.url));
+  const record = read(new URL("../../docs/next/plan/phase-2-records/p2-11.md", import.meta.url));
   const countSection = requiredSection(
     record,
     /^## Hydrated corpus differential count contract/mu,

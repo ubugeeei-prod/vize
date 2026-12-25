@@ -1,6 +1,6 @@
 use super::*;
-use vize_l0::Span;
-use vize_l2::file::{L2IrIssueKind, RejectedL2IrFor};
+use vize_ir_l2::file::{L2IrIssueKind, RejectedL2IrFor};
+use vize_shared_lib::Span;
 
 #[test]
 fn unicode_alias_and_collection_ranges_keep_both_original_intrinsic_profiles()
@@ -156,11 +156,14 @@ fn ordinary_selected_program_values_remain_invisible_to_the_original_for_collect
 fn original_for_adds_no_size_growth_to_existing_for_binding_or_operation_variants()
 -> Result<(), &'static str> {
     if usize::BITS == 64 {
-        equal(core::mem::size_of::<vize_l2::op::ForBinding<'_>>(), 64)?;
+        equal(core::mem::size_of::<vize_ir_l2::op::ForBinding<'_>>(), 64)?;
         // The host-loop head pointer is the one deliberate growth (#6858).
-        equal(core::mem::size_of::<vize_l2::op::ForOp<'_>>(), 104)?;
+        equal(core::mem::size_of::<vize_ir_l2::op::ForOp<'_>>(), 104)?;
         equal(core::mem::size_of::<Op<'_>>(), 16)?;
-        equal(core::mem::size_of::<vize_l2::op::OriginalForOp<'_>>(), 40)?;
+        equal(
+            core::mem::size_of::<vize_ir_l2::op::OriginalForOp<'_>>(),
+            40,
+        )?;
     }
     Ok(())
 }

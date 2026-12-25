@@ -32,9 +32,9 @@ fn module_link_target_physical_complete_unicode_space_and_explicit_extension_uri
     for name in names {
         std::fs::write(root.join(name), "original").unwrap();
     }
-    let requests: Vec<vize_l0::String> = names
+    let requests: Vec<vize_shared_lib::String> = names
         .iter()
-        .map(|name| vize_l0::cstr!("./{name}"))
+        .map(|name| vize_shared_lib::cstr!("./{name}"))
         .collect();
     let requests: Vec<&str> = requests.iter().map(|name| name.as_str()).collect();
     let observed = PhysicalTargets::observe(&root, &source, &requests).unwrap();

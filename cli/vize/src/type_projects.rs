@@ -8,11 +8,11 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 
-use vize_atelier_sfc::{SfcCompileResult, SfcDescriptor, SfcError, script::SfcTypeProject};
-use vize_canon::TsconfigSourceKind;
-use vize_l0::hash::hash_str;
-use vize_l0::typescript_ownership::DirectorySpellings;
-use vize_l0::{FxHashMap, String};
+use vize_compiler_sfc::{SfcCompileResult, SfcDescriptor, SfcError, script::SfcTypeProject};
+use vize_shared_lib::hash::hash_str;
+use vize_shared_lib::typescript_ownership::DirectorySpellings;
+use vize_shared_lib::{FxHashMap, String};
+use vize_typechecker::TsconfigSourceKind;
 
 mod captured;
 use captured::CapturedProject;
@@ -213,7 +213,7 @@ pub fn type_project_inputs(
 
 /// Captures index plain spellings; accept a verbatim one from older hosts.
 fn host_path(path: &Path) -> PathBuf {
-    vize_l0::typescript_project::normalize_path_lexically(&plain_windows_path_buf(
+    vize_shared_lib::typescript_project::normalize_path_lexically(&plain_windows_path_buf(
         path.to_path_buf(),
     ))
 }

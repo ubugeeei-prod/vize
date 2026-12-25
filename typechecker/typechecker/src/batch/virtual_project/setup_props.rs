@@ -1,12 +1,12 @@
 use std::path::Path;
 
-use vize_atelier_sfc::{
+use vize_carton::{CompactString, FxHashSet};
+use vize_semantic::{
+    BindingType, Croquis, macros::PropDefinition, script_parser::with_shared_parse,
+};
+use vize_compiler_sfc::{
     SfcDescriptor,
     croquis::{SfcScriptParses, merge_resolved_typed_props_into_croquis_with_sources},
-};
-use vize_carton::{CompactString, FxHashSet};
-use vize_croquis::{
-    BindingType, Croquis, macros::PropDefinition, script_parser::with_shared_parse,
 };
 
 #[cfg(all(test, unix))]
@@ -26,7 +26,7 @@ use runtime_props::{resolve_imported_runtime_props, resolve_inline_runtime_props
 use syntax::runtime_arg_identifier;
 
 pub(super) fn augment_type_based_props_from_script_context(
-    parses: Option<&vize_croquis::script_parser::ScriptParses<'_>>,
+    parses: Option<&vize_semantic::script_parser::ScriptParses<'_>>,
     croquis: &mut Croquis,
     descriptor: &SfcDescriptor<'_>,
     path: &Path,
@@ -40,7 +40,7 @@ pub(super) fn augment_type_based_props_from_script_context(
         .and_then(|call| call.type_args.as_ref())
         .is_some()
         || (croquis.macros.define_slots().and_then(|call| call.type_args.as_ref()).is_some()
-            && croquis.scopes.iter().any(|scope| matches!(scope.data(), vize_croquis::ScopeData::ScriptSetup(setup) if setup.generic.is_some())))
+            && croquis.scopes.iter().any(|scope| matches!(scope.data(), vize_semantic::ScopeData::ScriptSetup(setup) if setup.generic.is_some())))
     {
         let path_string = path.to_string_lossy();
         merge_resolved_typed_props_into_croquis_with_sources(
@@ -73,7 +73,7 @@ pub(super) fn augment_type_based_props_from_script_context(
 }
 
 fn merge_imported_runtime_props_into_croquis(
-    parses: Option<&vize_croquis::script_parser::ScriptParses<'_>>,
+    parses: Option<&vize_semantic::script_parser::ScriptParses<'_>>,
     croquis: &mut Croquis,
     descriptor: &SfcDescriptor<'_>,
     path: &Path,
@@ -195,12 +195,12 @@ mod tests {
 
     fn augment_at(source: &str, path: &Path) -> Croquis {
         let descriptor =
-            vize_atelier_sfc::parse_sfc(source, vize_atelier_sfc::SfcParseOptions::default())
+            vize_compiler_sfc::parse_sfc(source, vize_compiler_sfc::SfcParseOptions::default())
                 .unwrap();
-        let mut croquis = vize_atelier_sfc::croquis::analyze_sfc_descriptor(
+        let mut croquis = vize_compiler_sfc::croquis::analyze_sfc_descriptor(
             &descriptor,
             None,
-            vize_atelier_sfc::croquis::SfcCroquisOptions::full(),
+            vize_compiler_sfc::croquis::SfcCroquisOptions::full(),
         );
         augment_type_based_props_from_script_context(
             None,

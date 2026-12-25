@@ -9,8 +9,8 @@ import { parse } from "yaml";
 import {
   canonicalCorpusRequired,
   canonicalSourceReport,
-} from "../../tools/support/compat/github/canonical-corpus-selection.mjs";
-import { changedPaths } from "../../tools/support/compat/github/plan-source-checks.ts";
+} from "../../.x/support/compat/github/canonical-corpus-selection.mjs";
+import { changedPaths } from "../../.x/support/compat/github/plan-source-checks.ts";
 import { readRepoFile } from "./support/github-workflows.ts";
 
 await test("actual input edits, removals and renames select the full canonical corpus", () => {
@@ -51,56 +51,59 @@ await test("selection covers pinned inputs, drivers and real producers in both c
     "tests/_fixtures/differential/compiler/n8n-if-key-regression/diagnostics.json",
     "tests/_fixtures/davinci-pug/corpus-baseline.tsv",
     "tests/_fixtures/differential/lint/authored/Original.vue",
-    "docs/davinci/plan/reach-budgets.toml",
+    "docs/next/plan/reach-budgets.toml",
     "package.json",
-    "upstream/forks/lightningcss/src/lib.rs",
-    "crates/vize_curator/src/lib.rs",
+    ".x/upstream/forks/lightningcss/src/lib.rs",
+    "inspector/inspector/src/lib.rs",
     "tests/davinci_test_support/Cargo.toml",
     "tests/davinci_test_support/src/corpus.rs",
     "tests/davinci_test_support/src/corpus/io_tests.rs",
-    "tools/support/compat/fixtures/davinci-dom-corpus-workflow.ts",
-    "tools/support/compat/davinci/lib/corpus-baseline-contract.ts",
-    "tools/support/compat/github/canonical-corpus-selection.mjs",
-    "tools/support/compat/github/canonical-corpus-identity.mjs",
-    "tools/support/compat/github/canonical-corpus-inventory.mjs",
-    "tools/support/compat/github/canonical-corpus-hydration.mjs",
-    "tools/support/compat/github/canonical-corpus-observer.mjs",
-    "tools/support/compat/github/canonical-corpus-workers.mjs",
-    "tools/support/compat/github/canonical-corpus-jobs.ts",
-    "tools/support/compat/github/canonical-corpus-native-walk.ts",
-    "tools/support/compat/github/canonical-corpus-finite-walk.mjs",
+    ".x/support/compat/fixtures/davinci-dom-corpus-workflow.ts",
+    ".x/support/compat/next/lib/corpus-baseline-contract.ts",
+    ".x/support/compat/github/canonical-corpus-selection.mjs",
+    ".x/support/compat/github/canonical-corpus-identity.mjs",
+    ".x/support/compat/github/canonical-corpus-inventory.mjs",
+    ".x/support/compat/github/canonical-corpus-hydration.mjs",
+    ".x/support/compat/github/canonical-corpus-observer.mjs",
+    ".x/support/compat/github/canonical-corpus-workers.mjs",
+    ".x/support/compat/github/canonical-corpus-jobs.ts",
+    ".x/support/compat/github/canonical-corpus-native-walk.ts",
+    ".x/support/compat/github/canonical-corpus-finite-walk.mjs",
     "tests/tooling/davinci-canonical-corpus-native-archive.test.mjs",
-    "tools/support/compat/github/canonical-corpus-logical-walk.ts",
-    "tools/support/compat/github/canonical-corpus-types.ts",
-    "tools/support/compat/github/canonical-corpus-io-probe.mjs",
-    "tools/support/compat/github/canonical-corpus-io-probe.rs",
-    "tools/support/compat/github/canonical-corpus-shards.ts",
-    "tools/support/compat/github/canonical-corpus-batch.ts",
-    "tools/support/compat/github/release-preflight-github.mjs",
-    "tools/support/common.rs",
+    ".x/support/compat/github/canonical-corpus-logical-walk.ts",
+    ".x/support/compat/github/canonical-corpus-types.ts",
+    ".x/support/compat/github/canonical-corpus-io-probe.mjs",
+    ".x/support/compat/github/canonical-corpus-io-probe.rs",
+    ".x/support/compat/github/canonical-corpus-shards.ts",
+    ".x/support/compat/github/canonical-corpus-batch.ts",
+    ".x/support/compat/github/release-preflight-github.mjs",
+    ".x/support/common.rs",
     "tests/tooling/support/canonical-corpus-worker-inventory.mjs",
     "tests/tooling/fixtures/canonical-observer-logs/dom.log",
-    "tools/support/compat/github/comparison-base.mjs",
-    "tools/support/compat/github/comparison-base.ts",
-    "tools/support/compat/github/require-needs-success.ts",
-    "tools/support/compat/github/require-rust-tier.ts",
-    "tools/support/compat/github/plan-source-checks.ts",
-    "tools/benchmarks/scripts/vue-benchmarks-replay.ts",
+    ".x/support/compat/github/comparison-base.mjs",
+    ".x/support/compat/github/comparison-base.ts",
+    ".x/support/compat/github/require-needs-success.ts",
+    ".x/support/compat/github/require-rust-tier.ts",
+    ".x/support/compat/github/plan-source-checks.ts",
+    ".x/benchmarks/scripts/vue-benchmarks-replay.ts",
     ".github/workflows/07-canonical-corpus.yml",
     ".github/workflows/pr-source-checks.yml",
     ".github/workflows/check.yml",
     ".github/actions/setup-rust-script/action.yml",
     ".github/actions/setup-rust-sticky-cache/cache-policy.ts",
-    "davinci/vize_l1/src/lib.rs",
-    "crates/vize_atelier_ssr/src/lib.rs",
-    "crates/vize_armature/src/lib.rs",
+    "next/l1/src/lib.rs",
+    "compiler/ssr/src/lib.rs",
+    "compiler/parser/src/lib.rs",
     "Cargo.lock",
   ];
   for (const event of ["pull_request", "merge_group"]) {
     for (const input of inputs) assert.equal(canonicalCorpusRequired([input], event), true, input);
     assert.equal(canonicalCorpusRequired([], event), true);
     assert.equal(canonicalCorpusRequired(["docs/status.md"], event), false);
-    assert.equal(canonicalCorpusRequired(["crates/vize_maestro/src/ide/rename.rs"], event), false);
+    assert.equal(
+      canonicalCorpusRequired(["language_tools/server/src/ide/rename.rs"], event),
+      false,
+    );
     // Fixture metadata and workflows the canonical jobs never read.
     for (const unread of [
       "tests/_fixtures/fixture-compatibility-ledger.json",

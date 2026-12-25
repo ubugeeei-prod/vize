@@ -62,7 +62,7 @@ function platformPackage(): string {
 
 /** Installs the shipped `vize` files beside the source-built mapper. */
 function stagePackages(): void {
-  const cli = path.join(root, "npm/cli");
+  const cli = path.join(root, "cli/npm/vize");
   const manifest = JSON.parse(fs.readFileSync(path.join(cli, "package.json"), "utf8")) as {
     version: string;
     files: string[];

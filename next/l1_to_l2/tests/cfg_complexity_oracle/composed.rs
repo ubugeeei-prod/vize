@@ -5,11 +5,11 @@ mod profile;
 
 use std::path::{Path, PathBuf};
 
-use vize_l0::Span;
-use vize_l0::pass::{Remark, RemarkKind, RemarkSink, observer::RemarkArgValue};
-use vize_l1_to_l2::Lowered;
-use vize_l2::analysis::{static_facts, template, template_complexity::ComplexityAnalysis};
-use vize_l2::walk::{NodeRef, PageWalk, visit_nodes};
+use vize_ir_l1_to_l2::Lowered;
+use vize_ir_l2::analysis::{static_facts, template, template_complexity::ComplexityAnalysis};
+use vize_ir_l2::walk::{NodeRef, PageWalk, visit_nodes};
+use vize_shared_lib::Span;
+use vize_shared_lib::pass::{Remark, RemarkKind, RemarkSink, observer::RemarkArgValue};
 
 type Row = (
     RemarkKind,

@@ -45,7 +45,7 @@ mod tests {
     #[test]
     fn scope_views_share_diagnostic_positions_without_an_instance_owner() {
         let owner = TemplateBindingAccess::from_props(["static".into()].into_iter().collect());
-        let scope = owner.for_scope(vize_croquis::ScopeId::ROOT);
+        let scope = owner.for_scope(vize_semantic::ScopeId::ROOT);
         assert!(!scope.has_instance_globals());
         scope.record_instance_diagnostic_prefix(VizeMapping::new(100..107, 20..26));
         let mut mappings = Vec::new();

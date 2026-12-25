@@ -3,7 +3,7 @@ use crate::facts::resolve_module;
 use crate::registry::{FileId, ModuleEntry, ModuleRegistry};
 use crate::rules::cross_file_reactivity::provided_value_reactive_kind;
 use vize_carton::{CompactString, FxHashMap, FxHashSet};
-use vize_croquis::provide::{InjectEntry, InjectPattern, ProvideEntry, ProviderId};
+use vize_semantic::provide::{InjectEntry, InjectPattern, ProvideEntry, ProviderId};
 
 pub(super) struct ComposableProjection<'a> {
     registry: &'a ModuleRegistry,
@@ -31,7 +31,7 @@ impl<'a> ComposableProjection<'a> {
             .max()
             .map_or(0, |id| id.saturating_add(1));
 
-        for call in vize_croquis::facts::composable_calls(&entry.analysis) {
+        for call in vize_semantic::facts::composable_calls(&entry.analysis) {
             if !is_local_module_specifier(call.source.as_str()) {
                 continue;
             }

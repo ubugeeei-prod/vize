@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { assertNativeValueProjection } from "../../tools/benchmarks/scripts/typecheck-native-value-proof.ts";
-import { nativeMappingIndex } from "../../tools/benchmarks/scripts/typecheck-native-mapping-index.ts";
+import { assertNativeValueProjection } from "../../.x/benchmarks/scripts/typecheck-native-value-proof.ts";
+import { nativeMappingIndex } from "../../.x/benchmarks/scripts/typecheck-native-mapping-index.ts";
 
 const target = '$DomElementProp<HTMLElementTagNameMap, "video", "srcObject">';
 const ids = Array.from({ length: 513 }, (_, index) => 100 + index * 40);

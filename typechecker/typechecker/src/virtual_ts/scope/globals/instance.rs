@@ -30,7 +30,7 @@ use vize_carton::String;
 use vize_carton::append;
 use vize_carton::cstr;
 
-use vize_croquis::{Croquis, ScopeData, analyzer::extract_identifier_refs_oxc};
+use vize_semantic::{Croquis, ScopeData, analyzer::extract_identifier_refs_oxc};
 
 use crate::virtual_ts::helpers::is_vue2_instance_member;
 use crate::virtual_ts::props::TemplatePropsModel;

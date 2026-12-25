@@ -62,7 +62,7 @@ fn editor_explicit_off_preserves_the_complete_existing_baseline() {
         .collect();
     std::fs::write(
         root.path().join("vite.config.mjs"),
-        vize_l0::cstr!(
+        vize_shared_lib::cstr!(
             "export default {{ vue: {} }};",
             json!({"linter":{"rules":rules}})
         )
@@ -98,7 +98,8 @@ fn configured_editor_vue_versions_preserve_whole_existing_baselines() {
         let root = tempfile::tempdir().unwrap();
         std::fs::write(
             root.path().join("vite.config.mjs"),
-            vize_l0::cstr!("export default {{ vue: {} }};", json!({"version":version})).as_bytes(),
+            vize_shared_lib::cstr!("export default {{ vue: {} }};", json!({"version":version}))
+                .as_bytes(),
         )
         .unwrap();
         let state = ServerState::new();

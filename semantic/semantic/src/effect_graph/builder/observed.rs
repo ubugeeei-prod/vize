@@ -5,8 +5,8 @@ use super::{
 };
 use crate::EffectGraph;
 use vize_carton::{CompactString, FxHashSet};
-use vize_l1::container::vue::ScriptRole;
-use vize_l2::query::script::{
+use vize_ir_l1::container::vue::ScriptRole;
+use vize_ir_l2::query::script::{
     DeclarationExport, DeclarationSyntaxError, ScriptDeclaration, ScriptDeclarationKind,
     ScriptDeclarations,
 };

@@ -15,7 +15,7 @@ const sha256 = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex
 
 export function verifyNativeAddonImages(file: string) {
   const report = JSON.parse(fs.readFileSync(file, "utf8"));
-  assert.equal(report.package, "vize_vitrine");
+  assert.equal(report.package, "vize_ffi");
   assert.equal(report.product, "node-addon");
   assert.deepEqual(report.differences, differences(report.base, report.head));
   const read = (side: Side, relative: string) => {

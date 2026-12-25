@@ -17,7 +17,7 @@ import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { runInNewContext } from "node:vm";
 
-import { invocationWords } from "../../tools/support/ci/automation-commands.ts";
+import { invocationWords } from "../../.x/support/ci/automation-commands.ts";
 import { automationShellPath, readAutomationPrograms } from "./support/automation-source.ts";
 import { parse } from "yaml";
 
@@ -63,16 +63,16 @@ const products = workflow(".github/workflows/pr-rust-products.yml");
 const differential = workflow(".github/workflows/pr-rust-differential.yml");
 const job = differential.jobs.differential;
 const recipePath = ".github/actions/test-rust-workspace-differential";
-const runnerPath = "tools/support/compat/github/rust-differential-lanes.ts";
+const runnerPath = ".x/support/compat/github/rust-differential-lanes.ts";
 // The runner and the modules it imports, copied into each fixture checkout.
-const runnerClosure = [runnerPath, "tools/support/ci/job-packing.ts"];
+const runnerClosure = [runnerPath, ".x/support/ci/job-packing.ts"];
 // Lanes whose matrix job the planner marks `elementPlus` (rust-differential-batches.test.ts).
 const hydratedLanes = ["program", "sfc-project", "navigation"];
 const recipe = workflow(`${recipePath}/action.yml`);
 const fixturePath = "tests/_fixtures/_git/element-plus";
 const hydrationArgs = ["submodule", "update", "--init", "--depth", "1", "--", fixturePath];
 const directHydrationCommand =
-  "node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures element-plus";
+  "node .x/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures element-plus";
 const realGit = execFileSync("which", ["git"], { encoding: "utf8" }).trim();
 const fixturePin = execFileSync(realGit, ["ls-tree", "HEAD", fixturePath], {
   cwd: root,
@@ -142,7 +142,7 @@ function selectedSteps(lane: string): Step[] {
     .filter(
       (step) =>
         step.run?.startsWith("git submodule ") ||
-        step.run?.startsWith("node tools/support/compat/fixtures/fixture-fetch.ts ") ||
+        step.run?.startsWith("node .x/support/compat/fixtures/fixture-fetch.ts ") ||
         step.name === "Materialize affected Rust plan" ||
         step.run?.includes(runnerPath) ||
         step.uses === "./.github/actions/test-native-navigation",
@@ -206,7 +206,12 @@ function fixture(lane: string) {
       FAIL: failure,
       REQUIRE_HYDRATION: hydratedLanes.includes(lane) ? "1" : "0",
       RUST_PLAN_JSON: JSON.stringify({
-        packages: ["vize_maestro", "vize_l1_to_l2", "vize_atelier_ssr", "vize_atelier_sfc"],
+        packages: [
+          "vize_language_server",
+          "vize_ir_l1_to_l2",
+          "vize_compiler_ssr",
+          "vize_compiler_sfc",
+        ],
       }),
     };
     delete env.VIZE_TEST_DISABLE_TSGO;
@@ -217,7 +222,7 @@ function fixture(lane: string) {
     let result: SpawnSyncReturns<string> | undefined;
     for (const step of selectedSteps(lane)) {
       let run = step.run ?? "";
-      if (run.startsWith("node tools/support/compat/fixtures/fixture-fetch.ts ")) {
+      if (run.startsWith("node .x/support/compat/fixtures/fixture-fetch.ts ")) {
         assert.equal(run, directHydrationCommand);
         run = `git ${hydrationArgs.join(" ")}`;
       }
@@ -320,7 +325,7 @@ await test("selected sibling lanes keep pinned hydration, oracle environments an
           "test",
           "--locked",
           "-p",
-          "vize_atelier_sfc",
+          "vize_compiler_sfc",
           "--features",
           "legacy-dom-differential",
           "--lib",

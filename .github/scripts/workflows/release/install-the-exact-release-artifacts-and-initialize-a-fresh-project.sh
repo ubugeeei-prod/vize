@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/config/pkl/scripts/.github/scripts/workflows/release/install-the-exact-release-artifacts-and-initialize-a-fresh-project.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/scripts/.github/scripts/workflows/release/install-the-exact-release-artifacts-and-initialize-a-fresh-project.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 set -euo pipefail
 evidence="$RUNNER_TEMP/release-editor-evidence"
 install_root="$RUNNER_TEMP/release-editor-install"
@@ -14,18 +14,18 @@ test -x "$server"
 test "$("$server" --version)" = "vize $RELEASE_VERSION"
 
 for editor in zed nvim vim helix emacs; do
-  mv "editors/$editor" "target/source-editors/$editor"
+  mv "language_tools/editors/$editor" "target/source-editors/$editor"
   tar -xzf "$RUNNER_TEMP/release-editors/${editor}-vize-extension.tar.gz" \
-    -C editors
-  test -d "editors/$editor"
+    -C language_tools/editors
+  test -d "language_tools/editors/$editor"
 done
-vsix="$RUNNER_TEMP/release-editors/editors/vscode/dist/vize.vsix"
+vsix="$RUNNER_TEMP/release-editors/language_tools/editors/vscode/dist/vize.vsix"
 test -s "$vsix"
 
-test -f "$RUNNER_TEMP/release-npm/cli/package.json"
-test "$(node "$VIZE_CI_FILES/read-package-version.cjs" "$RUNNER_TEMP/release-npm/cli/package.json")" = \
+test -f "$RUNNER_TEMP/release-npm/cli/npm/vize/package.json"
+test "$(node "$VIZE_CI_FILES/read-package-version.cjs" "$RUNNER_TEMP/release-npm/cli/npm/vize/package.json")" = \
   "$RELEASE_VERSION"
-npm pack "$RUNNER_TEMP/release-npm/cli" \
+npm pack "$RUNNER_TEMP/release-npm/cli/npm/vize" \
   --pack-destination "$install_root/npm" --ignore-scripts >/dev/null
 cli_archive=$(find "$install_root/npm" -maxdepth 1 -type f -name '*.tgz' -print)
 test "$(printf '%s\n' "$cli_archive" | wc -l)" -eq 1

@@ -2,7 +2,7 @@
 
 use super::{SetupEmitError, SetupEmitErrorKind, SetupInput};
 use crate::write::{LinkSink, Writer};
-use vize_l0::{SourceBlock, Span};
+use vize_shared_lib::{SourceBlock, Span};
 
 pub(super) fn validate<'owner, 'arena: 'owner>(
     setup: &impl SetupInput<'owner, 'arena>,
@@ -65,7 +65,7 @@ fn invalid(span: Span) -> SetupEmitError {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use vize_l0::SourceRoot;
+    use vize_shared_lib::SourceRoot;
 
     #[test]
     fn annotation_preflight_refuses_overlap_order_empty_foreign_and_utf8_boundaries()

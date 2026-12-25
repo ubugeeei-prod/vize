@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_l0::{FxHashMap, typescript_ownership::LinkedSources};
+use vize_shared_lib::{FxHashMap, typescript_ownership::LinkedSources};
 
 /// Run-scoped cache of `Path::canonicalize` results.
 ///

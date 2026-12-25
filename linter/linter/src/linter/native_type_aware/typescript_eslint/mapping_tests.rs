@@ -23,11 +23,11 @@ const AFTER: &str = "const after = `${numbers}`;";
 #[test]
 fn every_macro_and_its_neighbours_map_to_their_setup_copy() {
     for statement in MACROS {
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<script setup lang=\"ts\">\nconst numbers = [1, 2, 3];\n{BEFORE}\n{statement}\n{AFTER}\n</script>\n"
         );
         let descriptor =
-            vize_atelier_sfc::parse_sfc(&source, vize_atelier_sfc::SfcParseOptions::default())
+            vize_compiler_sfc::parse_sfc(&source, vize_compiler_sfc::SfcParseOptions::default())
                 .expect("sfc");
         let script = descriptor.script_setup.as_ref().expect("script setup");
         let document = project_type_aware(

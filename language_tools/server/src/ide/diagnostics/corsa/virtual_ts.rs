@@ -5,8 +5,8 @@ use tower_lsp::lsp_types::Url;
 
 use super::super::{DiagnosticService, VirtualTsResult};
 #[cfg(test)]
-use vize_canon::ImportRewriter;
-use vize_canon::{CorsaVueVirtualDocument, ImportSourceMap};
+use vize_typechecker::ImportRewriter;
+use vize_typechecker::{CorsaVueVirtualDocument, ImportSourceMap};
 
 impl DiagnosticService {
     pub(in crate::ide) fn virtual_ts_result_from_corsa_vue_document(
@@ -27,7 +27,7 @@ impl DiagnosticService {
         legacy_vue2: bool,
     ) -> Option<VirtualTsResult> {
         use std::path::Path;
-        use vize_canon::{
+        use vize_typechecker::{
             batch::{VueDocumentVirtualTsOptions, generate_vue_document_virtual_ts_with_options},
             virtual_ts::VirtualTsOptions,
         };
@@ -68,8 +68,8 @@ impl VirtualTsResult {
     /// A synced document from Canon's projection: span links stay in
     /// pre-rewrite coordinates, semantic links move into the rewritten code.
     pub(in crate::ide) fn from_projection(
-        code: vize_l0::String,
-        mapping: vize_canon::virtual_ts::ProjectionMapping,
+        code: vize_shared_lib::String,
+        mapping: vize_typechecker::virtual_ts::ProjectionMapping,
         import_source_map: ImportSourceMap,
     ) -> Self {
         // Inference copies report authored diagnostics, but must not replace
@@ -80,7 +80,7 @@ impl VirtualTsResult {
             .rows()
             .enumerate()
             .filter_map(|(index, row)| {
-                (row.meta.features == vize_canon::virtual_ts::ProjectionFeatures::DIAGNOSTICS)
+                (row.meta.features == vize_typechecker::virtual_ts::ProjectionFeatures::DIAGNOSTICS)
                     .then_some(index)
             })
             .collect::<Vec<_>>()
@@ -111,9 +111,9 @@ impl VirtualTsResult {
 }
 
 pub(in crate::ide) fn semantic_links_after_import_rewrite(
-    links: Vec<vize_canon::virtual_ts::VizeSemanticLink>,
+    links: Vec<vize_typechecker::virtual_ts::VizeSemanticLink>,
     import_source_map: &ImportSourceMap,
-) -> Vec<vize_canon::virtual_ts::VizeSemanticLink> {
+) -> Vec<vize_typechecker::virtual_ts::VizeSemanticLink> {
     links
         .into_iter()
         .map(|mut link| {
@@ -140,12 +140,12 @@ mod tests {
 
     #[test]
     fn projection_result_retains_the_generated_code_allocation() {
-        let code: vize_l0::String = "generated".repeat(4_096).into();
+        let code: vize_shared_lib::String = "generated".repeat(4_096).into();
         let allocation = code.as_ptr();
         let result = VirtualTsResult::from_projection(
             code,
-            vize_canon::virtual_ts::ProjectionMapping::default(),
-            vize_canon::ImportSourceMap::empty(),
+            vize_typechecker::virtual_ts::ProjectionMapping::default(),
+            vize_typechecker::ImportSourceMap::empty(),
         );
 
         assert_eq!(result.code.as_ptr(), allocation);

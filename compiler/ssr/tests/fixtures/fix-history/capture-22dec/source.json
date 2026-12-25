@@ -15,7 +15,7 @@
     "--profile",
     "ci",
     "-p",
-    "vize_atelier_ssr",
+    "vize_compiler_ssr",
     "--example",
     "ssr_fixture_observer",
     "--message-format=json-render-diagnostics"

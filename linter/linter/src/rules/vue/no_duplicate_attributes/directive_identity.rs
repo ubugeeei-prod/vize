@@ -1,6 +1,6 @@
 use super::get_static_expression_content;
-use vize_l0::{String, ToCompactString, is_builtin_directive};
-use vize_relief::DirectiveNode;
+use vize_ast::DirectiveNode;
+use vize_shared_lib::{String, ToCompactString, is_builtin_directive};
 
 pub(super) fn key(directive: &DirectiveNode<'_>) -> Option<String> {
     let mut key = directive

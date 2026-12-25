@@ -7,17 +7,17 @@
 
 use alloc::boxed::Box;
 use alloc::vec::Vec;
-use vize_l0::diag::{Advisory, Diagnostic, Stage};
-use vize_l0::{Allocator, SourceBlock, SourceRoot, Span, String, id::NodeId};
-use vize_l1::embed::syntax::{EmbedHole, EmbedSyntax, RetainedExpression};
-use vize_l1::embed::{Lang, SourceError};
-use vize_l1::markup::{ComponentParse, DirectiveNameError};
-use vize_l1::markup::{SurfaceChild, Token};
-use vize_l2::artifact::{
+use vize_ir_l1::embed::syntax::{EmbedHole, EmbedSyntax, RetainedExpression};
+use vize_ir_l1::embed::{Lang, SourceError};
+use vize_ir_l1::markup::{ComponentParse, DirectiveNameError};
+use vize_ir_l1::markup::{SurfaceChild, Token};
+use vize_ir_l2::artifact::{
     Builder, L2Template, L2TemplateError, L2TemplateParts, RejectedL2Template,
 };
-use vize_l2::op::{Namespace, Region};
-use vize_l2::provenance::ProvenanceRecord;
+use vize_ir_l2::op::{Namespace, Region};
+use vize_ir_l2::provenance::ProvenanceRecord;
+use vize_shared_lib::diag::{Advisory, Diagnostic, Stage};
+use vize_shared_lib::{Allocator, SourceBlock, SourceRoot, Span, String, id::NodeId};
 
 mod construction;
 pub(crate) use construction::{ConstructionBody, ConstructionFactory};
@@ -37,7 +37,7 @@ pub use expression::{NativeExpressionError, retain_expression_in};
 /// An unsupported or recovered source construct, never a legacy fallback.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NativeHoleKind {
-    Surface(vize_l0::ErrorCode),
+    Surface(vize_shared_lib::ErrorCode),
     MissingMarkup,
     UnexpectedMarkup,
     UnsupportedTag,
@@ -47,7 +47,7 @@ pub enum NativeHoleKind {
     PreCarrier,
     Embed(EmbedHole),
     Source(SourceError),
-    ExpressionCoordinates(vize_l2::expr::js::JsCoordinateError),
+    ExpressionCoordinates(vize_ir_l2::expr::js::JsCoordinateError),
     /// Vue's simple-identifier spelling for outer NBSP/BOM is not admitted yet.
     InterpolationIdentifierTrivia,
     Construction(L2TemplateError),
@@ -129,7 +129,7 @@ fn empty_rejection<'a>(
         parts: Box::new(L2TemplateParts::new(
             source,
             Region {
-                ops: vize_l0::Vec::new_in(&allocator),
+                ops: vize_shared_lib::Vec::new_in(&allocator),
             },
         )),
     }
@@ -154,7 +154,7 @@ impl<'a> Context<'_, 'a> {
         children: &[SurfaceChild<'a>],
         parent: (Namespace, Option<&'a str>),
     ) {
-        vize_l0::ensure_sufficient_stack(|| {
+        vize_shared_lib::ensure_sufficient_stack(|| {
             #[cfg(feature = "component-text-condense")]
             let mut positions = 0..children.len();
             for child in children {

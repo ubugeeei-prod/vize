@@ -1,7 +1,7 @@
 //! Same-file enums and bindings the checker does not have to prove.
 use super::scan::annotation_text;
 use serde_json::Value;
-use vize_l0::{FxHashMap, FxHashSet, String};
+use vize_shared_lib::{FxHashMap, FxHashSet, String};
 
 /// One same-file enum constituent stated directly by an authored type alias.
 #[derive(Clone, Debug)]

@@ -5,7 +5,7 @@ import { test } from "node:test";
 import {
   vueConfigOptions,
   mergeVueConfigOptions,
-} from "../../crates/vize_carton/src/config/loader/vite-runtime.mjs";
+} from "../../shared/carton/src/config/loader/vite-runtime.mjs";
 import { corpus, root, rule } from "./support/patina-attribute-ignore-contract.ts";
 
 test("canonical attribute style and custom-ignore policies roundtrip without mutation", () => {
@@ -37,7 +37,7 @@ test("canonical attribute style and custom-ignore policies roundtrip without mut
 
 test("published schema/types/PKL declare the attribute option while keeping the original style form", () => {
   const schema = JSON.parse(
-    fs.readFileSync(path.join(root, "npm/cli/schemas/vize.config.schema.json"), "utf8"),
+    fs.readFileSync(path.join(root, "cli/npm/vize/schemas/vize.config.schema.json"), "utf8"),
   );
   const option = schema.definitions.LintRuleOptions.properties[rule];
   assert.deepEqual(option.oneOf[0], { type: "string", enum: ["always", "never"] });
@@ -48,7 +48,7 @@ test("published schema/types/PKL declare the attribute option while keeping the 
   ]);
   assert.equal(option.oneOf[1].additionalProperties, false);
   assert.equal(option.oneOf[1].properties.ignore.uniqueItems, true);
-  for (const file of ["npm/cli/pkl/LinterConfig.pkl", "npm/cli/pkl/vize.pkl"]) {
+  for (const file of ["cli/npm/vize/pkl/LinterConfig.pkl", "cli/npm/vize/pkl/vize.pkl"]) {
     const value = fs.readFileSync(path.join(root, file), "utf8");
     const declaration = /^class\s+AttributeHyphenationOptions\s*\{([\s\S]*?)^\}/mu.exec(value);
     assert(declaration);

@@ -6,15 +6,15 @@
   "nativeHandled": 0,
   "apiManifest": {
     "path": "tests/_fixtures/differential/formatter-history/import-sorting-manifest.json",
-    "sha256": "80d048ef118f31264d76fddbae7b7748f5d167d2f49430f6cd7595fffc069f9a"
+    "sha256": "eb5d37173c6f1baab1175d99abdbc02b74d56584be2d39f76879a3a729d5fb5a"
   },
   "napiWitness": {
-    "path": "crates/vize_vitrine/src/napi/format.rs",
+    "path": "ffi/ffi/src/napi/format.rs",
     "sourceSha256": "a0abcb393a9b87cf0757e59f81d56483388f81b6bb86fd7a87db1f87f2b7979c",
     "functions": [
       {
         "name": "native_sfc_sorting_uses_the_authored_full_reference",
-        "sha256": "8df65df37a5acf2a9d0d021b8ebe511237c86afa40ff7ca9ba91b0ba48ec773a"
+        "sha256": "9b58eb082476e765c761a45a9337c9eb7a263a82e0c6d70ad5970fcdc0b0ec5d"
       },
       {
         "name": "format_sfc_napi",
@@ -23,7 +23,7 @@
     ]
   },
   "viteWitness": {
-    "path": "npm/builder/vite/src/vite-plus/import-sorting.test.ts",
+    "path": "builders/vite/src/vite-plus/import-sorting.test.ts",
     "sourceSha256": "02b2910051683dca5108a47a622db63dc086f5a0a9b599b20ab33e043473832c",
     "testTitle": "native SFC sorting matches complete script output from the pinned Oxfmt"
   },

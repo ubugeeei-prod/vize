@@ -10,7 +10,7 @@ use oxc_ast::ast::{
     ObjectPropertyKind, Program, Statement, TSSignature, TSType, TSTypeName,
 };
 use oxc_span::{GetSpan, Span};
-use vize_l0::{CompactString, FxHashSet};
+use vize_shared_lib::{CompactString, FxHashSet};
 
 use super::{compiler_macro_is_shadowed, props_source::property_key_name};
 pub(crate) use defaults::is_false_literal;
@@ -52,7 +52,7 @@ pub(crate) fn collect_setup_props_with_types<'a>(
     source: &str,
     offset: usize,
     sibling: Option<(&'a Program<'a>, usize)>,
-    resolved_type_world: Option<&vize_croquis::types::ResolvedTypeWorld>,
+    resolved_type_world: Option<&vize_semantic::types::ResolvedTypeWorld>,
 ) -> Vec<SetupPropsDeclaration<'a>> {
     if compiler_macro_is_shadowed(program, "defineProps") {
         return Vec::new();
@@ -103,7 +103,7 @@ fn declaration_from_expression<'a>(
     source: &str,
     offset: usize,
     sibling: Option<(&'a Program<'a>, usize)>,
-    resolved_type_world: Option<&vize_croquis::types::ResolvedTypeWorld>,
+    resolved_type_world: Option<&vize_semantic::types::ResolvedTypeWorld>,
     expression: &'a Expression<'a>,
     binding: Option<&'a BindingPattern<'a>>,
 ) -> Option<SetupPropsDeclaration<'a>> {

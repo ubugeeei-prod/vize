@@ -58,8 +58,8 @@ use self::setup_component::{SetupInputs, SetupSources, SetupView};
 
 mod public;
 pub use public::*;
-use vize_l0::dump::capture::StageCapture;
-use vize_l1_to_l2::lower::pug::PugSourceMap;
+use vize_ir_l1_to_l2::lower::pug::PugSourceMap;
+use vize_shared_lib::dump::capture::StageCapture;
 
 #[expect(clippy::too_many_arguments, reason = "optional stage capture")]
 fn compile_sfc_inner(
@@ -170,7 +170,7 @@ fn compile_sfc_inner_with_dependency_capture(
         }
         ComponentCase::Setup(script_setup) => {
             let (sources, runs) = SetupSources::new(&prelude, script_setup);
-            let setup_arena = vize_l0::Allocator::default();
+            let setup_arena = vize_shared_lib::Allocator::default();
             let setup_component::AnalyzedSetup {
                 setup,
                 source_is_ts,

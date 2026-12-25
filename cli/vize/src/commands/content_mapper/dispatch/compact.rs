@@ -16,7 +16,7 @@
 //! `trivia_scan` says where trivia is; a projection it is unsure of is left
 //! as it is.
 
-use vize_canon::ContentMapperTransform;
+use vize_typechecker::ContentMapperTransform;
 
 use super::trivia_scan::{Comment, trivia};
 
@@ -52,7 +52,7 @@ const VERBATIM: usize = 0;
 /// range to the same authored range through one segment as through two, and
 /// only tells a mapped range from a synthesized one; the editor projection
 /// keeps the split, where features can differ.
-pub(super) fn join_verbatim_runs(spans: &mut Vec<vize_canon::ContentMapperSpan>) {
+pub(super) fn join_verbatim_runs(spans: &mut Vec<vize_typechecker::ContentMapperSpan>) {
     spans.dedup_by(|next, run| {
         let continues = run.0[4] == VERBATIM
             && next.0[4] == VERBATIM
@@ -96,10 +96,10 @@ pub(super) fn compact(transform: &mut ContentMapperTransform) {
 /// `None` when nothing changes or the text is not certainly understood.
 fn compacted(
     text: &str,
-    spans: &[vize_canon::ContentMapperSpan],
-) -> Option<(vize_l0::String, Vec<Kept>)> {
+    spans: &[vize_typechecker::ContentMapperSpan],
+) -> Option<(vize_shared_lib::String, Vec<Kept>)> {
     let mut covered = covered_bytes(spans);
-    let mut out = vize_l0::String::with_capacity(text.len());
+    let mut out = vize_shared_lib::String::with_capacity(text.len());
     let mut kept = Vec::new();
     let mut pieces = Vec::new();
     let mut copied_to = 0;
@@ -138,7 +138,7 @@ struct Covered {
     next_point: usize,
 }
 
-fn covered_bytes(spans: &[vize_canon::ContentMapperSpan]) -> Covered {
+fn covered_bytes(spans: &[vize_typechecker::ContentMapperSpan]) -> Covered {
     let mut ranges: Vec<(usize, usize)> = Vec::with_capacity(spans.len());
     let mut points = Vec::new();
     for span in spans {
@@ -299,7 +299,7 @@ fn kept_comment(
 }
 
 fn push_kept(
-    out: &mut vize_l0::String,
+    out: &mut vize_shared_lib::String,
     kept: &mut Vec<Kept>,
     text: &str,
     range: std::ops::Range<usize>,
@@ -328,7 +328,7 @@ fn remap(kept: &[Kept], position: usize, new_len: usize) -> usize {
 
 /// Comments that open a section of a check projection, after the generator's
 /// named banners (`// ========== Template Scope`). Tools read a projection's
-/// structure by them (`tools/benchmarks/scripts/typecheck-cost-families.ts`);
+/// structure by them (`.x/benchmarks/scripts/typecheck-cost-families.ts`);
 /// with the note below they are about one percent of the text.
 const SECTION_MARKERS: &[&str] = &[
     "User setup code",

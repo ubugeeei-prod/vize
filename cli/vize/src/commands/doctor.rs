@@ -22,7 +22,7 @@ use vize_doctor::{
     DoctorCategory, DoctorFilterError, DoctorReport, FindingConfidence, FindingSeverity,
     ReporterFailure, SarifSourceError, application_analysis::ApplicationAnalysisError,
 };
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use self::{
     analysis::analyze_application,

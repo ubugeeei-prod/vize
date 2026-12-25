@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 import { isEntrypoint, runEntrypoint } from "../../../support/command-runtime.ts";
 
 const usage =
-  "Usage: node tools/commands/editors/vscode/sync-typescript-plugin.ts <stage|inject> [vsix]";
+  "Usage: node .x/commands/editors/vscode/sync-typescript-plugin.ts <stage|inject> [vsix]";
 const packagePath = "node_modules/@vizejs/typescript-vue-plugin";
 export const pluginFiles = [
   "README.md",
@@ -106,8 +106,8 @@ export function injectPlugin(source: string, vsixInput: string): void {
 
 function main(args = process.argv.slice(2)): void {
   const root = repositoryRoot();
-  const source = path.join(root, "npm/typescript-plugin");
-  const extension = path.join(root, "editors/vscode");
+  const source = path.join(root, "typechecker/adapters/typescript-plugin");
+  const extension = path.join(root, "language_tools/editors/vscode");
   const [command, vsix] = args;
   if (command === "stage") {
     stagePlugin(source, path.join(extension, packagePath));

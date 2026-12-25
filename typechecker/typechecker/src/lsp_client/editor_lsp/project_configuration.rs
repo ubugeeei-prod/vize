@@ -11,7 +11,7 @@ use corsa_lsp::InitializeApiSessionRequest;
 use corsa_lsp::InitializeApiSessionResult;
 use serde_json::Value;
 use std::path::Path;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 pub(super) enum ConfigurationError {
     Communication(String),

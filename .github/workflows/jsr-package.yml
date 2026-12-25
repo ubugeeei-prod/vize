@@ -1,12 +1,12 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/release/jsr-package.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/workflows/release/jsr-package.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: JSR package checks
 on:
   pull_request:
     paths:
-      - "jsr/**"
-      - "npm/**/package.json"
-      - "tools/support/release/jsr/**"
+      - "cli/jsr/**"
+      - "**/package.json"
+      - ".x/support/release/jsr/**"
       - "tests/tooling/jsr-package.test.ts"
       - "tests/tooling/jsr-public-preview-consumers.test.ts"
       - "tests/tooling/release-jsr-workflow.test.ts"
@@ -49,21 +49,21 @@ jobs:
       - name: Verify scoped dependency age with the actual Deno runtime
         env:
           JSR_CONSUMER_PUBLISHED_VERSION: ${{ github.event_name == 'workflow_dispatch' && inputs.published-version || '' }}
-        run: node tools/support/release/jsr/verify-consumer-age.mjs "$RUNNER_TEMP/jsr-consumer-age"
+        run: node .x/support/release/jsr/verify-consumer-age.mjs "$RUNNER_TEMP/jsr-consumer-age"
       - name: Resolve the latest immutable public preview version
         id: preview
         run: . "${{ env.VIZE_CI_FILES }}/resolve-the-latest-immutable-public-preview-version.sh"
       - name: Generate a PR preview from that public release
         env: { JSR_PREVIEW_VERSION: "${{ steps.preview.outputs.version }}" }
-        run: node tools/support/release/jsr/package.ts prepare-preview-all "$RUNNER_TEMP/jsr-packages" "$JSR_PREVIEW_VERSION"
+        run: node .x/support/release/jsr/package.ts prepare-preview-all "$RUNNER_TEMP/jsr-packages" "$JSR_PREVIEW_VERSION"
       - name: Check every publication graph and public type surface
-        run: node tools/support/release/jsr/verify-staged.ts dry-run "$RUNNER_TEMP/jsr-packages"
+        run: node .x/support/release/jsr/verify-staged.ts dry-run "$RUNNER_TEMP/jsr-packages"
       - name: Import the staged entry points under Deno
         env: { DENO_DIR: "${{ runner.temp }}/staged-jsr-deno" }
-        run: node tools/support/release/jsr/public-preview-consumers.ts staged-deno "$RUNNER_TEMP/jsr-deno-consumer" "$RUNNER_TEMP/jsr-packages/vize"
+        run: node .x/support/release/jsr/public-preview-consumers.ts staged-deno "$RUNNER_TEMP/jsr-deno-consumer" "$RUNNER_TEMP/jsr-packages/vize"
       - name: Install the public preview in a fresh Bun project and execute the tool APIs
         env: { JSR_PREVIEW_VERSION: "${{ steps.preview.outputs.version }}" }
-        run: node tools/support/release/jsr/public-preview-consumers.ts bun "$RUNNER_TEMP/jsr-bun-consumer" "$JSR_PREVIEW_VERSION"
+        run: node .x/support/release/jsr/public-preview-consumers.ts bun "$RUNNER_TEMP/jsr-bun-consumer" "$JSR_PREVIEW_VERSION"
       - name: Preserve actual Deno consumer commands and outcomes
         if: ${{ always() }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

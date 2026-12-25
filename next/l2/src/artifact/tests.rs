@@ -1,6 +1,6 @@
 use alloc::vec;
 use alloc::vec::Vec as OwnedVec;
-use vize_l0::{Allocator, Box, Span, String, Vec, id::NodeId};
+use vize_shared_lib::{Allocator, Box, Span, String, Vec, id::NodeId};
 
 use super::{IfShape, L2Template, L2TemplateError, L2TemplateParts};
 use crate::analysis::for_facts::{ForName, ForParts};

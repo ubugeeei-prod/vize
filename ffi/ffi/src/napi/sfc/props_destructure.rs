@@ -1,5 +1,5 @@
 use napi::{Result, Status, bindgen_prelude::Either};
-use vize_atelier_sfc::PropsDestructure;
+use vize_compiler_sfc::PropsDestructure;
 
 pub(super) fn resolve<T: AsRef<str>>(value: Option<&Either<bool, T>>) -> Result<PropsDestructure> {
     match value {

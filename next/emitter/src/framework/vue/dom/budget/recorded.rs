@@ -9,7 +9,7 @@ use super::{
 use crate::write::SpanLink;
 
 use super::super::buf::DomRecorded;
-use vize_l0::{Allocator, Span, TemplateSyntaxMode};
+use vize_shared_lib::{Allocator, Span, TemplateSyntaxMode};
 
 /// A DOM render module and the template links over its render code
 /// ([`DomEmit::code`]), recorded while it was written.

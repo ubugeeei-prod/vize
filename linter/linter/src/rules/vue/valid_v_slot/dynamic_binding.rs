@@ -4,8 +4,8 @@
 //! Refused or stale carriers never trigger a fallback parse/full analyzer.
 
 use oxc_ast::ast::BindingPattern;
-use vize_croquis::drawer::extract_identifier_refs_retained_only;
-use vize_relief::{DirectiveNode, ExpressionNode};
+use vize_ast::{DirectiveNode, ExpressionNode};
+use vize_semantic::drawer::extract_identifier_refs_retained_only;
 
 pub(super) fn references_own_binding(directive: &DirectiveNode<'_>) -> bool {
     let (Some(ExpressionNode::Simple(argument)), Some(ExpressionNode::Simple(value))) =

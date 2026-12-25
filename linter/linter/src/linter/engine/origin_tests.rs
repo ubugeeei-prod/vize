@@ -3,7 +3,7 @@
 use super::*;
 use crate::rule::{Rule, RuleCategory, RuleMeta, RuleRegistry};
 use crate::{LintDiagnostic, Severity};
-use vize_relief::RootNode;
+use vize_ast::RootNode;
 
 static META: RuleMeta = RuleMeta {
     name: "test/operational-origin",

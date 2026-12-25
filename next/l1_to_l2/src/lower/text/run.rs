@@ -1,8 +1,8 @@
-use vize_l0::{Box, StringBuilder, cstr};
-use vize_l1::markup::SurfaceChild;
-use vize_l2::expr::OpaqueReason;
-use vize_l2::op::{InterpolationOp, Op, TextOp};
-use vize_l2::provenance::ProvenanceSink;
+use vize_ir_l1::markup::SurfaceChild;
+use vize_ir_l2::expr::OpaqueReason;
+use vize_ir_l2::op::{InterpolationOp, Op, TextOp};
+use vize_ir_l2::provenance::ProvenanceSink;
+use vize_shared_lib::{Box, StringBuilder, cstr};
 
 use super::lane::{RunShape, TextRun};
 use super::{TextAction, TextParts, rebuild_source};
@@ -16,7 +16,7 @@ fn record_consumed(cx: &mut Cx<'_, impl ProvenanceSink>, run: &TextRun<'_>) {
             consumed.kind,
             None,
             consumed.text,
-            vize_l0::String::default,
+            vize_shared_lib::String::default,
             consumed.span,
         );
     }
@@ -31,7 +31,7 @@ pub(crate) fn lower_text_run<'a>(
     children: &[SurfaceChild<'a>],
     plan: &[TextAction<'a>],
     start: usize,
-    out: &mut vize_l0::Vec<'a, Op<'a>>,
+    out: &mut vize_shared_lib::Vec<'a, Op<'a>>,
 ) -> usize {
     let run = cx.text_lane().run(children, plan, start);
     let end = run.end;
@@ -46,7 +46,7 @@ pub(crate) fn lower_text_run<'a>(
                         "condense.whitespace",
                         None,
                         token.text,
-                        || vize_l0::String::from(content),
+                        || vize_shared_lib::String::from(content),
                         span,
                     );
                 }
@@ -70,7 +70,7 @@ pub(crate) fn lower_text_run<'a>(
                 "lower.v-pre-text",
                 node,
                 raw,
-                || vize_l0::String::from("ui.text"),
+                || vize_shared_lib::String::from("ui.text"),
                 span,
             );
             out.push(Op::Text(Box::new_in(

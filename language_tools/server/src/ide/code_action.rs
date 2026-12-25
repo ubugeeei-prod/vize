@@ -1,7 +1,7 @@
 //! Code action provider for Vue SFC files.
 //!
 //! Provides code actions for:
-//! - Lint fixes from vize_patina and plugin lint rules
+//! - Lint fixes from vize_linter and plugin lint rules
 //! - Quick fixes for common issues
 //! - Refactoring actions
 #![expect(
@@ -17,7 +17,7 @@ use tower_lsp::lsp_types::{
     WorkspaceEdit,
 };
 // Shared, UTF-16-correct offset->(line, column) conversion (#1389).
-use vize_l0::line_index::offset_to_line_col;
+use vize_shared_lib::line_index::offset_to_line_col;
 
 #[cfg(test)]
 #[cfg(unix)]
@@ -251,7 +251,7 @@ impl CodeActionService {
                 stamp,
                 &script.content,
                 script.loc.start,
-                &[vize_patina::TextEdit::insert(
+                &[vize_linter::TextEdit::insert(
                     relative_offset,
                     import_statement.as_str(),
                 )],
@@ -283,7 +283,7 @@ impl CodeActionService {
         let descriptor = ctx.descriptor()?;
         let template = descriptor.template.as_ref()?;
 
-        let linter = vize_patina::Linter::new();
+        let linter = vize_linter::Linter::new();
         let result = linter.lint_template(&template.content, ctx.uri.path());
 
         let mut all_edits: Vec<TextEdit> = Vec::new();
@@ -361,8 +361,8 @@ pub(in crate::ide) fn push_import_specifier(output: &mut String, value: &str) {
         .bytes()
         .any(|byte| matches!(byte, b'\'' | b'\\' | 0..=0x1f))
     {
-        let mut literal = vize_l0::String::default();
-        vize_l0::js_string::push_js_string_literal(&mut literal, value);
+        let mut literal = vize_shared_lib::String::default();
+        vize_shared_lib::js_string::push_js_string_literal(&mut literal, value);
         output.push_str(literal.as_str());
     } else {
         output.push('\'');

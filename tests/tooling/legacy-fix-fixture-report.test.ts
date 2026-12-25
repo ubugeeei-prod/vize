@@ -10,7 +10,7 @@ import {
   formatSummary,
   GATE_SINCE,
   legacyProducts,
-} from "../../tools/support/compat/github/report-legacy-fix-fixtures.ts";
+} from "../../.x/support/compat/github/report-legacy-fix-fixtures.ts";
 
 const sha = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 const input = Buffer.from("<template><div /></template>\n");
@@ -22,7 +22,7 @@ const caseRow = {
 };
 const manifest = (product: string, cases: object[]) =>
   Buffer.from(JSON.stringify({ schema: "vize.differential.manifest", version: 1, product, cases }));
-const source = ["crates/vize_glyph/src/formatter.rs"];
+const source = ["formatter/formatter/src/formatter.rs"];
 
 function report({
   title = "fix(format): preserve input",
@@ -50,21 +50,18 @@ function report({
 void test("known legacy product source paths are mapped without counting tests or level crates", () => {
   assert.deepEqual(
     legacyProducts([
-      "crates/vize_atelier_sfc/src/style.rs",
-      "crates/vize_armature/src/parser.rs",
-      "crates/vize_glyph/src/formatter.rs",
-      "crates/vize_patina/src/rules.rs",
-      "crates/vize_canon/src/check.rs",
-      "crates/vize_maestro/src/server.rs",
-      "davinci/vize_l1/src/lib.rs",
-      "crates/vize_glyph/tests/fix.rs",
+      "compiler/sfc/src/style.rs",
+      "compiler/parser/src/parser.rs",
+      "formatter/formatter/src/formatter.rs",
+      "linter/linter/src/rules.rs",
+      "typechecker/typechecker/src/check.rs",
+      "language_tools/server/src/server.rs",
+      "next/l1/src/lib.rs",
+      "formatter/formatter/tests/fix.rs",
     ]),
     ["compiler", "formatter", "linter", "lsp", "typechecker"],
   );
-  assert.deepEqual(
-    legacyProducts(["crates/vize_atelier_sfc/src/compile/tests/snapshots/case.snap"]),
-    [],
-  );
+  assert.deepEqual(legacyProducts(["compiler/sfc/src/compile/tests/snapshots/case.snap"]), []);
 });
 
 void test("a fix without a new pinned input fails the requirement", () => {
@@ -154,7 +151,7 @@ void test("typechecker manifests retain their registered input array shape", () 
   const analyze = (bytes: Buffer) =>
     analyzeLegacyFix({
       title: "fix(canon): preserve project policy",
-      paths: ["crates/vize_canon/src/batch.rs"],
+      paths: ["typechecker/typechecker/src/batch.rs"],
       readFile: (side, file) => {
         if (file === "tests/_fixtures/differential/typechecker/manifest.json") {
           return manifest("typechecker", side === "base" ? [] : [row]);
@@ -179,7 +176,7 @@ void test("compiler dialect fixes pin both the registered template and SSR modul
   const analyze = (changed?: string) =>
     analyzeLegacyFix({
       title: "fix(atelier-ssr): declare pipe filters",
-      paths: ["crates/vize_atelier_ssr/src/codegen.rs"],
+      paths: ["compiler/ssr/src/codegen.rs"],
       readFile: (side, path) => {
         if (side === "base") return null;
         if (path === manifestPath) return added;
@@ -218,7 +215,7 @@ void test("a new compiler input also requires a pinned full-module reference", (
     reference: {
       path: "new-fix/module.expected.txt",
       sha256: sha(reference),
-      source: "crates/vize_atelier_sfc/tests/example.rs:full_module",
+      source: "compiler/sfc/tests/example.rs:full_module",
     },
   };
   const root = "head:tests/_fixtures/differential/compiler";
@@ -230,7 +227,7 @@ void test("a new compiler input also requires a pinned full-module reference", (
   const analyze = (overrides: Record<string, Buffer | null> = {}) =>
     analyzeLegacyFix({
       title: "fix(sfc): preserve SSR module",
-      paths: ["crates/vize_atelier_sfc/src/compile.rs"],
+      paths: ["compiler/sfc/src/compile.rs"],
       readFile: (side, path) => ({ ...files, ...overrides })[`${side}:${path}`] ?? null,
     }).products[0]?.state;
   assert.equal(analyze(), "new-inputs-registered");
@@ -255,7 +252,7 @@ void test("non-fix titles and native-only paths are not required to add inputs",
   assert.equal(
     analyzeLegacyFix({
       title: "fix(l2): correct lowering",
-      paths: ["davinci/vize_l1_to_l2/src/lower.rs"],
+      paths: ["next/l1_to_l2/src/lower.rs"],
       readFile: () => {
         throw new Error("should not read a manifest");
       },
@@ -285,5 +282,5 @@ void test("the PR planner enforces the requirement on pull requests", () => {
   assert.match(body, /if: \$\{\{ github\.event_name == 'pull_request' \}\}/);
   assert.doesNotMatch(body, /continue-on-error/);
   assert.match(body, /PR_CREATED_AT: \$\{\{ github\.event\.pull_request\.created_at \}\}/);
-  assert.match(body, /run: node tools\/support\/compat\/github\/report-legacy-fix-fixtures\.ts/);
+  assert.match(body, /run: node \.x\/support\/compat\/github\/report-legacy-fix-fixtures\.ts/);
 });

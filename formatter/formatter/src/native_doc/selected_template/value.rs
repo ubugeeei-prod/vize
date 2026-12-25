@@ -1,7 +1,7 @@
 //! Original selected-block custody for the attribute visitor's explicit policy.
 
-use vize_l0::SourceBlock;
-use vize_l1::markup::Token;
+use vize_ir_l1::markup::Token;
+use vize_shared_lib::SourceBlock;
 
 use super::super::template::AttributeValuePolicy;
 use super::{NativeTemplateRefusal, TemplateRefusal};

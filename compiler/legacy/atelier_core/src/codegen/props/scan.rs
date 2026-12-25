@@ -5,7 +5,7 @@ use crate::{DirectiveNode, ExpressionNode, PropNode};
 use super::super::context::CodegenContext;
 use super::directives::is_supported_directive;
 use super::events::{get_von_event_key, is_component_method_handler, needs_von_handler_cache};
-use vize_l0::{FxHashMap, String};
+use vize_shared_lib::{FxHashMap, String};
 
 #[derive(Default)]
 pub(super) struct EventNameCounts {

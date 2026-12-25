@@ -1,9 +1,9 @@
 //! Template attribute-syntax rules read HTML attribute text. A JSX attribute
 //! is JavaScript, so those rules and their fixes stay off `.jsx` and `.tsx`.
 
-use vize_atelier_jsx::JsxLang;
-use vize_patina::rules::{HyphenationStyle, vue::AttributeHyphenation};
-use vize_patina::{LintPreset, LintResult, Linter, RuleRegistry};
+use vize_compiler_jsx::JsxLang;
+use vize_linter::rules::{HyphenationStyle, vue::AttributeHyphenation};
+use vize_linter::{LintPreset, LintResult, Linter, RuleRegistry};
 
 const TSX: &str = include_str!(
     "../../../tests/_fixtures/differential/linter/jsx-attribute-syntax/Counter.tsx.txt"

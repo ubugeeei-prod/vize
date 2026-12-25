@@ -13,10 +13,10 @@ use vize_atelier_core::{
         is_typescript_function_expression,
     },
 };
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcParseOptions, SfcScriptOutputMode, compile_sfc_for_adapter, parse_sfc,
 };
-use vize_l0::{Allocator, String, cstr};
+use vize_shared_lib::{Allocator, String, cstr};
 
 const ROOT: &str = "../../../tests/_fixtures/differential/compiler/vapor-component-listeners/";
 const APP: &str = include_str!(concat!(
@@ -110,10 +110,10 @@ fn selected_component_events_keep_whole_retained_results_and_model_names() {
             };
             let allocator = Allocator::new();
             let result = |davinci_retained_lane| {
-                let result = vize_atelier_vapor::compile_vapor(
+                let result = vize_compiler_vapor::compile_vapor(
                     &allocator,
                     source,
-                    vize_atelier_vapor::VaporCompilerOptions {
+                    vize_compiler_vapor::VaporCompilerOptions {
                         davinci_retained_lane,
                         prefix_identifiers,
                         ..Default::default()

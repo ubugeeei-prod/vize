@@ -80,11 +80,11 @@ await test("legacy instance API packets preserve every pinned original source an
   const manifest = json("originals/manifest.json");
   const requireProvider = createRequire(
     process.env.VIZE_LEGACY_API_PROVIDER_MANIFEST ??
-      path.join(root, "tools/benchmarks/scripts/package.json"),
+      path.join(root, ".x/benchmarks/scripts/package.json"),
   );
   const requireScriptParser = createRequire(
     process.env.VIZE_LEGACY_API_SCRIPT_PARSER_MANIFEST ??
-      path.join(root, "tools/benchmarks/scripts/package.json"),
+      path.join(root, ".x/benchmarks/scripts/package.json"),
   );
   for (const [name, key] of [
     ["eslint", "eslint"],
@@ -374,7 +374,7 @@ await test("Vue 3 keeps removed APIs unavailable on public instances and Options
   const vuePackage = vueManifest ? "vue" : "vue-legacy-instance-oracle";
   const requireScriptParser = createRequire(
     process.env.VIZE_LEGACY_API_SCRIPT_PARSER_MANIFEST ??
-      path.join(root, "tools/benchmarks/scripts/package.json"),
+      path.join(root, ".x/benchmarks/scripts/package.json"),
   );
   const runtime = json("runtime.json");
   if (!vueManifest) {

@@ -4,7 +4,7 @@ use super::{MarkupElement, MarkupElementInner};
 use crate::markup::l2::binding::{L2Item, walk_items};
 use crate::markup::l2::surface::SurfaceDirective;
 use crate::markup::{MarkupAttribute, MarkupBinding, MarkupDirective, relief_scopes};
-use vize_relief::PropNode;
+use vize_ast::PropNode;
 
 impl<'a> MarkupElement<'a> {
     /// Visit static attributes on this element.

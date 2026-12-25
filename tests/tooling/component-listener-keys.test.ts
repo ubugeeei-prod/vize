@@ -2,20 +2,24 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 
-import ts from "../../npm/cli/node_modules/typescript/lib/typescript.js";
+import ts from "../../cli/npm/vize/node_modules/typescript/lib/typescript.js";
 
 import {
   beforeComponentListenerKeys,
   beforeComponentListenerKeysIn,
-} from "../../tools/support/compat/content-mapper/component-listener-keys-transition.ts";
-import { recordedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
+} from "../../.x/support/compat/content-mapper/component-listener-keys-transition.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 const read = (path: string) => readFileSync(recordedSource(path), "utf8");
 const record = JSON.parse(read("tests/_fixtures/tooling/component-listener-keys.json")) as {
   files: { path: string; before: { sha256: string } }[];
 };
 const declarations = "crates/vize_canon/src/virtual_ts/helpers/declarations/";
-const entries = ["npm/cli/virtual-ts.d.ts", "npm/cli/virtual-ts.d.mts", "npm/cli/virtual-ts.d.cts"];
+const entries = [
+  "cli/npm/vize/virtual-ts.d.ts",
+  "cli/npm/vize/virtual-ts.d.mts",
+  "cli/npm/vize/virtual-ts.d.cts",
+];
 
 test("every SDK entry and the batch preamble export the same $ComponentListenerKeys map", () => {
   const canonical = read(`${declarations}component-checks.d.ts.txt`);
@@ -85,7 +89,7 @@ const helpers = () => {
     declaration(checks, "$ComponentEvents"),
     previousWitness,
     declaration(checks, "$ComponentListenerKeys").replace("$ComponentListenerKeys<", "Canonical<"),
-    declaration(read("npm/cli/virtual-ts-globals.d.ts"), "$ComponentListenerKeyMap"),
+    declaration(read("cli/npm/vize/virtual-ts-globals.d.ts"), "$ComponentListenerKeyMap"),
     declaration(read(entries[0]!), "$ComponentListenerKeys").replace(
       "$ComponentListenerKeys<",
       "Sdk<",

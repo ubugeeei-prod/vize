@@ -2,12 +2,12 @@
 mod structure;
 
 use serde_json::{Value, json};
-use vize_armature::legacy::LegacyDialectCapabilities;
+use vize_ast::{ExpressionNode, PropNode, RootNode, TemplateChildNode};
 use vize_atelier_core::{
     CodegenMode, CodegenOptions, CompilerError, TransformOptions, codegen, lane, parser,
 };
-use vize_l0::{Allocator, config::VueVersion, profiler::global_profiler};
-use vize_relief::{ExpressionNode, PropNode, RootNode, TemplateChildNode};
+use vize_parser::legacy::LegacyDialectCapabilities;
+use vize_shared_lib::{Allocator, config::VueVersion, profiler::global_profiler};
 
 fn window<R>(action: impl FnOnce() -> R) -> (R, Value) {
     let profiler = global_profiler();

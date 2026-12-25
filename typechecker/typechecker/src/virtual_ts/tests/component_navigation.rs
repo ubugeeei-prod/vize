@@ -2,10 +2,10 @@
 use super::generate_virtual_ts;
 
 fn generate(script: &str, template: &str, script_setup: bool) -> super::super::VirtualTsOutput {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let allocator = vize_carton::Allocator::new();
-    let (root, errors) = vize_armature::parse(&allocator, template);
+    let (root, errors) = vize_parser::parse(&allocator, template);
     assert!(
         errors.is_empty(),
         "template should parse without errors: {errors:?}"
@@ -25,7 +25,7 @@ fn generate(script: &str, template: &str, script_setup: bool) -> super::super::V
 
 #[test]
 fn component_template_navigation_mappings() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     let script = r#"import Child from './Child.vue'
 const count = 1
@@ -33,7 +33,7 @@ const count = 1
     let template = r#"<Child label="ready" :count="count" />"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);

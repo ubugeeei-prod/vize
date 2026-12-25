@@ -4,8 +4,8 @@ use super::{
     DomEmit, DomEmitOptions, EmitError, EmitInvocation, LegacyCaps, NoObserver, ObservedDomEmit,
     emit_dom_source_with_options_and_observer_captured,
 };
-use vize_l0::dump::capture::CaptureSink;
-use vize_l0::{Allocator, TemplateSyntaxMode};
+use vize_shared_lib::dump::capture::CaptureSink;
+use vize_shared_lib::{Allocator, TemplateSyntaxMode};
 
 /// Observe SFC emission with its own slot-scope policy.
 #[doc(hidden)]
@@ -72,7 +72,7 @@ pub fn emit_dom_source_observed_with_options_captured_slot_scope_environment_and
     syntax: TemplateSyntaxMode,
     capture: &mut C,
 ) -> Result<ObservedDomEmit, EmitError> {
-    let mut transform = vize_l0::pass::BudgetObserver::new();
+    let mut transform = vize_shared_lib::pass::BudgetObserver::new();
     let observed = emit_dom_source_with_options_and_observer_captured(
         allocator,
         source,

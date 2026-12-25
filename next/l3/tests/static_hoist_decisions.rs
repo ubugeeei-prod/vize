@@ -9,15 +9,15 @@
     reason = "equivalence tests require complete canonical owner records"
 )]
 
-use vize_l0::Allocator;
-use vize_l1::markup::parse;
-use vize_l1_to_l2::{LegacyCaps, lower_with_caps};
-use vize_l2::{
+use vize_ir_l1::markup::parse;
+use vize_ir_l1_to_l2::{LegacyCaps, lower_with_caps};
+use vize_ir_l2::{
     analysis::static_facts::{self, StaticLevel as OldLevel},
     artifact::L2Template,
     provenance::NoProvenance,
 };
-use vize_l3::decision::{StaticLevel, build_decisions, policy::TargetPolicy};
+use vize_ir_l3::decision::{StaticLevel, build_decisions, policy::TargetPolicy};
+use vize_shared_lib::Allocator;
 
 #[cfg(feature = "client-server-decisions")]
 mod static_hoist_decisions {
@@ -30,7 +30,8 @@ fn compare(source: &str, caps: LegacyCaps) -> usize {
     let arena = Allocator::default();
     let (surface, errors) = parse(&arena, source);
     let mut lowered = lower_with_caps(&arena, &surface, &errors, caps);
-    let _ = vize_l1_to_l2::pass::run_transform(&mut lowered, &mut vize_l0::pass::NoObserver);
+    let _ =
+        vize_ir_l1_to_l2::pass::run_transform(&mut lowered, &mut vize_shared_lib::pass::NoObserver);
     let artifact = L2Template::try_new(lowered.artifact)
         .unwrap_or_else(|error| panic!("canonical test artifact {source:?}: {:?}", error.error));
     let old = static_facts::run(artifact.root(), artifact.node_count(), &mut NoProvenance);
@@ -130,7 +131,7 @@ fn all_static_columns_match_across_bindings_children_and_namespaces() {
     for tag in ["div", "Comp", "svg"] {
         for attributes in attributes {
             for children in children {
-                let source = vize_l0::cstr!("<{tag}{attributes}>{children}</{tag}>");
+                let source = vize_shared_lib::cstr!("<{tag}{attributes}>{children}</{tag}>");
                 owners += compare(&source, LegacyCaps::VUE3);
                 sources += 1;
             }
@@ -166,7 +167,7 @@ fn empty_and_text_only_artifacts_do_not_invent_static_owners() {
 #[test]
 fn optional_repository_corpus_compares_every_lowered_template() {
     use davinci_test_support::corpus::{read_corpus_source, resolve_env_sweep};
-    use vize_l1::container::{ContainerFormat, Vue};
+    use vize_ir_l1::container::{ContainerFormat, Vue};
     let Some(sweep) = resolve_env_sweep() else {
         return;
     };

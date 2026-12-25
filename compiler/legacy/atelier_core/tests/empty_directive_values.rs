@@ -10,7 +10,7 @@ use oxc_span::SourceType;
 use vize_atelier_core::{
     CodegenMode, CodegenOptions, TransformOptions, generate, parse, transform,
 };
-use vize_l0::{Allocator, String, cstr};
+use vize_shared_lib::{Allocator, String, cstr};
 
 struct RuntimeValues<'s> {
     source: &'s str,
@@ -22,7 +22,7 @@ struct RuntimeValues<'s> {
 impl<'a> Visit<'a> for RuntimeValues<'_> {
     fn visit_object_property(&mut self, property: &ObjectProperty<'a>) {
         if let Some(name) = property.key.static_name()
-            && vize_l0::is_on(name.as_ref())
+            && vize_shared_lib::is_on(name.as_ref())
         {
             self.handlers.push((
                 String::new(name.as_ref()),

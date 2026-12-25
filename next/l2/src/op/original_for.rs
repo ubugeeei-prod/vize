@@ -1,13 +1,13 @@
 //! Original iteration positions refer to their actual File-owned head.
 
 use super::Region;
-use vize_l0::{Span, id::NodeId};
+use vize_shared_lib::{Span, id::NodeId};
 
 /// A checked introducing iteration node beside its actual File owner.
 /// Numeric IDs cannot establish original head or declaration custody.
 /// ```compile_fail
-/// use vize_l2::op::OriginalForId;
-/// use vize_l0::id::NodeId;
+/// use vize_ir_l2::op::OriginalForId;
+/// use vize_shared_lib::id::NodeId;
 /// let _ = OriginalForId(NodeId::FIRST);
 /// ```
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

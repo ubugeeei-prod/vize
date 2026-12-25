@@ -48,8 +48,8 @@ assert.equal(fs.existsSync(output), false, "retain one fresh complete packet");
 fs.mkdirSync(output, { recursive: true });
 fs.cpSync(inputs, path.join(output, "original-inputs"), { recursive: true });
 const packages: readonly (readonly [string, string])[] = [
-  ["@vizejs/nuxt", "npm/framework/nuxt"],
-  ["@vizejs/vite-plugin", "npm/builder/vite"],
+  ["@vizejs/nuxt", "builders/nuxt"],
+  ["@vizejs/vite-plugin", "builders/vite"],
 ];
 const hashes = (directory: string): Record<string, string> =>
   Object.fromEntries(

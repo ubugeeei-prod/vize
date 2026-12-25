@@ -1,7 +1,7 @@
 //! Emit the checker expression document while another reader observes those same operands.
 pub use vize_atelier_core::codegen::document::EmitDocument;
-use vize_l1_to_l2::native_file::NativeSfc;
-use vize_l2::query::{ResolvedTemplateOperand, TemplateQueryError};
+use vize_ir_l1_to_l2::native_file::NativeSfc;
+use vize_ir_l2::query::{ResolvedTemplateOperand, TemplateQueryError};
 
 /// Emit decoded expression text and its complete authored extent. A refused
 /// visit discards the document and invalidates any caller observations.

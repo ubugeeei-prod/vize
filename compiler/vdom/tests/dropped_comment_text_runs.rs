@@ -27,8 +27,8 @@
     reason = "insta and fixtures use format!; fixtures use std strings"
 )]
 
-use vize_atelier_dom::compile_template;
-use vize_l0::Allocator;
+use vize_compiler_vdom::compile_template;
+use vize_shared_lib::Allocator;
 
 /// `(name, template, the children argument Vue emits)`.
 const CASES: &[(&str, &str, &str)] = &[
@@ -147,12 +147,12 @@ fn a_dropped_comment_does_not_break_a_text_run() {
 /// so it does break the run and the neighbours stay separate.
 #[test]
 fn a_preserved_comment_still_breaks_the_run() {
-    let options = vize_atelier_dom::DomCompilerOptions {
+    let options = vize_compiler_vdom::DomCompilerOptions {
         comments: true,
-        ..vize_atelier_dom::DomCompilerOptions::default()
+        ..vize_compiler_vdom::DomCompilerOptions::default()
     };
     let allocator = Allocator::new();
-    let (_, errors, result) = vize_atelier_dom::compile_template_with_options(
+    let (_, errors, result) = vize_compiler_vdom::compile_template_with_options(
         &allocator,
         "<div>a<!--c-->b</div>",
         options,

@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_sfc/src/embedding/tests.rs
+source: compiler/sfc/src/embedding/tests.rs
 expression: lowered.as_str()
 ---
 import { openBlock as _openBlock, createBlock as _createBlock } from "vue";

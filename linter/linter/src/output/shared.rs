@@ -2,8 +2,8 @@
 
 use crate::diagnostic::{HelpRenderTarget, render_help};
 use crate::linter::LintResult;
-use vize_l0::cstr;
-use vize_l0::{FxHashMap, FxHashSet, SmallVec, String};
+use vize_shared_lib::cstr;
+use vize_shared_lib::{FxHashMap, FxHashSet, SmallVec, String};
 
 /// Cross-file rules whose pages the docs generator writes under `rules/project/`.
 /// `vize:croquis/*` comes from the cross-file catalogue; these ids are the
@@ -380,7 +380,7 @@ mod public_reference_tests {
         ] {
             assert_eq!(
                 public_rule_docs_reference(page).as_str(),
-                vize_l0::cstr!("https://github.com/ubugeeei-prod/vize/blob/main/{page}")
+                vize_shared_lib::cstr!("https://github.com/ubugeeei-prod/vize/blob/main/{page}")
             );
         }
         let external = "https://example.com/team-rules/no-ualert#usage";

@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_jsx/tests/vapor.rs
+source: compiler/jsx/tests/vapor.rs
 expression: "snapshot_lang_cases(&cases, |source, lang|\n{ vapor_code(source, lang, false) })"
 ---
 ## element

@@ -1,7 +1,7 @@
 use super::{CrossFileAnalyzer, CrossFileOptions};
 use serde_json::json;
 use vize_carton::cstr;
-use vize_croquis::{
+use vize_semantic::{
     Analyzer, AnalyzerOptions, Croquis, EffectGraphSummary, build_effect_graph_from_script,
     build_effect_graph_from_script_setup,
 };

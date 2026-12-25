@@ -1,7 +1,7 @@
 //! Recognition and emission of v-if / v-else-if / v-else control-flow chains.
 
-use vize_croquis::croquis::{TemplateExpression, TemplateExpressionKind};
-use vize_croquis::drawer::strip_js_comments;
+use vize_semantic::croquis::{TemplateExpression, TemplateExpressionKind};
+use vize_semantic::drawer::strip_js_comments;
 
 mod emit;
 pub(super) use emit::emit_vif_control_flow_chain;

@@ -1,6 +1,6 @@
 #![expect(clippy::disallowed_macros, reason = "insta and fixtures use format!")]
-use vize_l0::Allocator;
-use vize_l2::op::{BindingOp, Op};
+use vize_ir_l2::op::{BindingOp, Op};
+use vize_shared_lib::Allocator;
 
 use crate::{JsxLang, lower_source};
 

@@ -5,10 +5,10 @@
 )]
 use super::*;
 use crate::CompileResult;
-use vize_atelier_vapor::{
+use vize_compiler_vapor::{
     VaporCompilerExperimentalOptions, VaporCompilerOptions, compile_vapor_with_experimental_options,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 mod cache;
 mod maps;

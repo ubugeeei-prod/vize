@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
 use serde_json::{Value, json};
-use vize_l0::{String as CompactString, cstr, path::canonicalize_non_verbatim};
+use vize_shared_lib::{String as CompactString, cstr, path::canonicalize_non_verbatim};
 
 use super::speculation::{Claim, MAX_PROJECT_FILES, MAX_READY_BYTES, Ticket, Waiter};
 use super::wire::readdress;

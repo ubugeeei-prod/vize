@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 
 const fromUi = createRequire(
-  process.env.VIZE_TEST_VUE_PACKAGE ?? new URL("../../../npm/ui/package.json", import.meta.url),
+  process.env.VIZE_TEST_VUE_PACKAGE ?? new URL("../../../ui/ui/package.json", import.meta.url),
 );
 const fromPlugin = process.env.VIZE_TEST_VUE_PLUGIN_PACKAGE
   ? createRequire(process.env.VIZE_TEST_VUE_PLUGIN_PACKAGE)

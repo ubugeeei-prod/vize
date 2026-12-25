@@ -1,11 +1,11 @@
 //! Independent source goldens for the version-owned Vue 1 surface carrier.
 
-use vize_l0::{Allocator, cstr};
-use vize_l1::framework::vue::LegacyVueVersion;
-use vize_l1::framework::vue::version::v1::surface::{
+use vize_ir_l1::framework::vue::LegacyVueVersion;
+use vize_ir_l1::framework::vue::version::v1::surface::{
     SyntaxBoundaryKind, parse_component, parse_component_with_authored,
 };
-use vize_l1::markup::{Element, Interpolation, OpenTag, SurfaceChild, Token, check_fidelity};
+use vize_ir_l1::markup::{Element, Interpolation, OpenTag, SurfaceChild, Token, check_fidelity};
+use vize_shared_lib::{Allocator, cstr};
 
 fn interpolations<'a>(children: &[SurfaceChild<'a>]) -> Vec<(&'a str, &'a str, &'a str, bool)> {
     let mut result = Vec::new();
@@ -91,7 +91,7 @@ fn raw_callback_recovery_never_claims_complete_historical_syntax() {
         );
         assert_eq!(
             parsed.unsupported()[0].span,
-            vize_l0::Span::new(0, span_end)
+            vize_shared_lib::Span::new(0, span_end)
         );
     }
 }
@@ -119,15 +119,15 @@ fn empty_and_one_time_interpolations_retain_explicit_semantic_boundaries() {
         [
             (
                 SyntaxBoundaryKind::EmptyInterpolation,
-                vize_l0::Span::new(0, 4)
+                vize_shared_lib::Span::new(0, 4)
             ),
             (
                 SyntaxBoundaryKind::OneTimeInterpolation,
-                vize_l0::Span::new(5, 12)
+                vize_shared_lib::Span::new(5, 12)
             ),
             (
                 SyntaxBoundaryKind::OneTimeInterpolation,
-                vize_l0::Span::new(13, 24)
+                vize_shared_lib::Span::new(13, 24)
             ),
         ]
     );
@@ -150,8 +150,8 @@ fn historical_line_separators_are_refused_while_line_feed_stays_admitted() {
         assert_eq!(
             parsed.unsupported(),
             [
-                vize_l1::framework::vue::version::v1::surface::SyntaxBoundary {
-                    span: vize_l0::Span::new(0, source.len() as u32),
+                vize_ir_l1::framework::vue::version::v1::surface::SyntaxBoundary {
+                    span: vize_shared_lib::Span::new(0, source.len() as u32),
                     kind: SyntaxBoundaryKind::HistoricalLineSeparator,
                 }
             ]
@@ -226,12 +226,12 @@ fn every_utf8_recovery_cut_keeps_bytes_and_subsequent_nodes() {
 #[test]
 fn default_modern_raw_construction_debug_and_layouts_are_unchanged() {
     let allocator = Allocator::new();
-    let modern = vize_l1::markup::parse_component(&allocator, "{{{ x }}}").unwrap();
+    let modern = vize_ir_l1::markup::parse_component(&allocator, "{{{ x }}}").unwrap();
     assert_eq!(
         interpolations(&modern.tree.children),
         [("{{", "{ x ", "}}", false)]
     );
-    let legacy = vize_l1::markup::parse(&allocator, "{{{ x }}}");
+    let legacy = vize_ir_l1::markup::parse(&allocator, "{{{ x }}}");
     assert_eq!(
         interpolations(&legacy.0.children),
         [("{{", "{ x ", "}}", false)]

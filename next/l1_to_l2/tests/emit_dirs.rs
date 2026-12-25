@@ -9,7 +9,7 @@
 use crate::support;
 
 use support::assembled_dom as assembled;
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 /// Vue's extra `newline()` after `genAssets` leaves indent on the blank line.
 fn pin(visual: &str) -> String {
@@ -18,7 +18,7 @@ fn pin(visual: &str) -> String {
 
 fn shipped(source: &str) -> String {
     let allocator = Allocator::new();
-    let (_, errors, old) = vize_atelier_dom::compile_template(&allocator, source);
+    let (_, errors, old) = vize_compiler_vdom::compile_template(&allocator, source);
     let blocking: Vec<_> = errors
         .iter()
         .filter(|error| !error.is_compatibility_notice())

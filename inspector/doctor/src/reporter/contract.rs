@@ -4,7 +4,7 @@ mod validation;
 mod wire;
 
 use serde::Serialize;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 pub use validation::ReporterContractError;
 

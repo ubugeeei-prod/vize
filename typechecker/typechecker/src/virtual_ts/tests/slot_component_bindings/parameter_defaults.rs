@@ -1,5 +1,5 @@
 use super::{exact_line_count, generate, generate_virtual_ts_with_offsets};
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 fn assert_inferred_type_follows_pattern(authored: &str, pattern: &str, default: Option<&str>) {
     let template = format!(r#"<Slotty v-slot="{authored}">{{{{ 1 }}}}</Slotty>"#);
@@ -99,7 +99,7 @@ fn property_default_syntax_stays_inside_the_binding_pattern() {
 fn defaulted_v_slot_initializer_stays_mapped_to_the_authored_expression() {
     let template = r#"<Slotty v-slot="{ editor } = missingFallback">{{ editor }}</Slotty>"#;
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_template(&root);
     let output = generate_virtual_ts_with_offsets(
@@ -128,7 +128,7 @@ fn defaulted_v_slot_initializer_stays_mapped_to_the_authored_expression() {
 fn default_mapping_uses_the_emitted_initializer_after_the_inferred_type() {
     let template = r#"<Slotty v-slot="{ editor } = Slotty">{{ editor }}</Slotty>"#;
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_template(&root);
     let output = generate_virtual_ts_with_offsets(

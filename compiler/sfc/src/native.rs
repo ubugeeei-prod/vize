@@ -3,20 +3,7 @@
 //! Original descriptor, syntax, diagnostics and partial File owners are always
 //! retained. Admission and target refusals never select a legacy compiler.
 
-use vize_l0::{
-    Allocator, Span, String,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{
-    container::vue::{DescriptorOptions, ScriptRole},
-    css::StyleIssue,
-    embed::Lang,
-    markup::SurfaceParseOptions,
-};
-use vize_l1_to_l2::native_file::{NativeSfcObservation, lower_sfc_native};
-use vize_l2::lang::js::{OrdinaryIssue, SetupIssue};
-use vize_l3::decision::{DecisionBuildError, build_dom_file_decisions};
-use vize_l4::{
+use vize_compiler_emitter::{
     module::{
         AssemblyError, ModuleParts, RenderFunctionName, assemble,
         ordinary::OrdinaryEmitError,
@@ -25,6 +12,19 @@ use vize_l4::{
     runtime::Runtime,
     targets::dom::{DomError, emit_file},
     write::{EmitDocument, LinkSink, NoLinks, Recorded},
+};
+use vize_ir_l1::{
+    container::vue::{DescriptorOptions, ScriptRole},
+    css::StyleIssue,
+    embed::Lang,
+    markup::SurfaceParseOptions,
+};
+use vize_ir_l1_to_l2::native_file::{NativeSfcObservation, lower_sfc_native};
+use vize_ir_l2::lang::js::{OrdinaryIssue, SetupIssue};
+use vize_ir_l3::decision::{DecisionBuildError, build_dom_file_decisions};
+use vize_shared_lib::{
+    Allocator, Span, String,
+    config::{VueDialect, VueVersion},
 };
 
 mod ordinary;
@@ -100,7 +100,7 @@ pub enum NativeSfcCompileError {
     #[cfg(feature = "native-sfc-scss")]
     Scss {
         container_index: usize,
-        issue: vize_l2::lang::scss::ScssRefusal,
+        issue: vize_ir_l2::lang::scss::ScssRefusal,
     },
 }
 
@@ -149,8 +149,8 @@ impl NativeSfcOutput {
 /// Fields and constructors are private; callers cannot pair arbitrary outputs.
 ///
 /// ```compile_fail
-/// use vize_atelier_sfc::{NativeSfcCompilation, NativeSfcCompileError};
-/// use vize_l1_to_l2::native_file::NativeSfcObservation;
+/// use vize_compiler_sfc::{NativeSfcCompilation, NativeSfcCompileError};
+/// use vize_ir_l1_to_l2::native_file::NativeSfcObservation;
 /// fn forge(observation: NativeSfcObservation<'_>) {
 ///     let _ = NativeSfcCompilation { observation, result: Err(NativeSfcCompileError::Descriptor) };
 /// }
@@ -250,7 +250,7 @@ fn emit<L: LinkSink>(
     let scope_id = scope::for_component(descriptor, options.scope_id, options.filename)?;
     let scope = scope_id
         .as_deref()
-        .map(vize_l4::module::ScopeId::new)
+        .map(vize_compiler_emitter::module::ScopeId::new)
         .transpose()
         .map_err(NativeSfcCompileError::Assembly)?;
     #[cfg(feature = "native-sfc-scss")]
@@ -311,7 +311,9 @@ fn emit<L: LinkSink>(
         .into_document();
     #[cfg(feature = "native-sfc-scss")]
     if use_shared_positions {
-        let index = vize_l4::write::source_map::SourceMapIndex::new(observation.l1ir().source());
+        let index = vize_compiler_emitter::write::source_map::SourceMapIndex::new(
+            observation.l1ir().source(),
+        );
         let source_map = Some(index.source_map(&document, options.filename));
         let css_source_map = css
             .as_ref()
@@ -412,7 +414,7 @@ impl<'a, 'o> NativeScssSession<'a, 'o> {
         options: NativeSfcCompileOptions<'o>,
     ) -> Self {
         Self {
-            observation: vize_l1_to_l2::native_file::lower_sfc_with_condensed_text(
+            observation: vize_ir_l1_to_l2::native_file::lower_sfc_with_condensed_text(
                 allocator,
                 source,
                 options.descriptor,

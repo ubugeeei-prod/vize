@@ -50,7 +50,7 @@ const observation = (f, pullRequest = f.event.pull_request, pin = f.pin) => ({
 
 await test("runtime preparation uses whole workflow-object module bytes and refuses missing authority", async () => {
   await fixture(async (f) => {
-    const path = "tools/benchmarks/scripts/typechecker-native-source-preparation.mjs";
+    const path = ".x/benchmarks/scripts/typechecker-native-source-preparation.mjs";
     const bytes = readFileSync(
       new URL("./typechecker-native-source-preparation.mjs", import.meta.url),
     );

@@ -3,12 +3,12 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
-import { verbatimSetupRelocation } from "../../../../tools/support/compat/content-mapper/verbatim-setup-relocation.ts";
+import { verbatimSetupRelocation } from "../../../../.x/support/compat/content-mapper/verbatim-setup-relocation.ts";
 
 type GoldenEntry = { file: string; sha256: string };
 type Identity = { file: string; sha256: string; bytes: number };
 
-const receiptSha256 = "6cd5b174e5dbe5662a4700e9042aac26191efd97eb43d6524d2cbb1e8897f0a6";
+const receiptSha256 = "e6be5e7b3f567a1c8e7df053e1bf21ac4a5e6d26542f52cee58c277838322854";
 const sha256 = (bytes: Buffer | string) => createHash("sha256").update(bytes).digest("hex");
 
 /**
@@ -49,7 +49,7 @@ export function constructorNoInferPredecessor(
   assert.equal(current.split(receipt.edit.after).length, 2);
   assert.deepEqual(receipt.setupVerbatim, {
     pullRequest: 12550,
-    certifier: "tools/support/compat/content-mapper/verbatim-setup-relocation.ts",
+    certifier: ".x/support/compat/content-mapper/verbatim-setup-relocation.ts",
   });
   const restored = current.replace(receipt.edit.after, () => receipt.edit.before);
   verbatimSetupRelocation(previous, Buffer.from(restored));

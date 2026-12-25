@@ -3,7 +3,7 @@ use crate::container::{Vue, vue::DescriptorOptions};
 use crate::embed::{DecodeSegmentKind, SourceError};
 use crate::markup::{RootTextError, TemplateGrammar};
 use crate::markup::{SurfaceChild, SurfaceParseOptions};
-use vize_l0::{
+use vize_shared_lib::{
     Allocator,
     config::{VueDialect, VueVersion},
 };

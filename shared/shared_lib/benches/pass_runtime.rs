@@ -1,6 +1,6 @@
 //! Davinci microbenches: the pass manager's zero-cost-when-unattached claim.
 //!
-//! Run with: cargo bench -p vize_l0 --bench pass_runtime
+//! Run with: cargo bench -p vize_shared_lib --bench pass_runtime
 //!
 //! The pair exists to make P2-3's central claim measurable rather than
 //! asserted. Observers are dispatched statically, so `NoObserver`'s empty
@@ -32,7 +32,7 @@
 )]
 
 use criterion::{Criterion, criterion_group};
-use vize_l0::pass::{
+use vize_shared_lib::pass::{
     Fusability, NoObserver, PassDesc, PassKind, Pipeline, Preserved, run_pipeline,
 };
 
@@ -80,7 +80,7 @@ fn pass_runtime(criterion: &mut Criterion) {
     davinci_harness::bench_with_metrics(
         criterion,
         "davinci_pipeline_unobserved",
-        "davinci/vize_l0/benches/pass_runtime.rs",
+        "shared/shared_lib/benches/pass_runtime.rs",
         || {
             let mut total = 0usize;
             let group_count = PIPELINE.group_count();
@@ -99,7 +99,7 @@ fn pass_runtime(criterion: &mut Criterion) {
     davinci_harness::bench_with_metrics(
         criterion,
         "davinci_pipeline_no_observer",
-        "davinci/vize_l0/benches/pass_runtime.rs",
+        "shared/shared_lib/benches/pass_runtime.rs",
         || {
             let mut total = 0usize;
             run_pipeline(&PIPELINE, &mut NoObserver, |event| {

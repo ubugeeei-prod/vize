@@ -5,8 +5,8 @@
   "sourceRevisionAtBuild": "0445aded572c3cd9b429c130e87e87327fae1514",
   "formatterSourceReference": "4ec0547a8667f3a94a8e2a9a8344c70c7ae80980",
   "testSource": {
-    "path": "crates/vize_glyph/tests/fix_history_style.rs",
-    "sha256": "3725aab431b1b95aab1e9fa81e51b397285b88e75593c6d85d114180a3633263"
+    "path": "formatter/formatter/tests/fix_history_style.rs",
+    "sha256": "dbb4edcb2277cfe7ce39a16e68066486336990f9eec088edf23806de5f26004a"
   },
   "cargoLockSha256": "be4568371f14f946452111a604efb3d2b6c1ebd10632b1f227f44ae69dca6df9",
   "rustc": "rustc 1.98.0 (88d9e12ae 2026-08-18)",

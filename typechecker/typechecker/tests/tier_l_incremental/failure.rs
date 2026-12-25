@@ -8,8 +8,8 @@ use std::{
 
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use vize_canon::IncrementalCheckMetrics;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
+use vize_typechecker::IncrementalCheckMetrics;
 
 use super::artifact::BatchIncrementalBudget;
 

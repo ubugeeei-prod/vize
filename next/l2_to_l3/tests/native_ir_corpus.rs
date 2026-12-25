@@ -4,15 +4,15 @@
 
 mod support;
 use support::bounded_reference;
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
-use vize_l1_to_l2::native_file::lower_sfc_native;
-use vize_l3::query::{
+use vize_ir_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
+use vize_ir_l1_to_l2::native_file::lower_sfc_native;
+use vize_ir_l3::query::{
     Direction, EdgeKinds, EdgePattern, OpGraph, ReachQuery, TwoHopQuery, check_reachability,
     check_two_hop_matches,
+};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
 };
 
 #[test]
@@ -77,7 +77,7 @@ fn original_graphs_and_lossless_recovery() {
             core::ptr::eq(file.root_region(), file.artifact().root()),
             "{path}"
         );
-        let lowered = vize_l2_to_l3::lower_ir(&arena, file);
+        let lowered = vize_ir_l2_to_l3::lower_ir(&arena, file);
         let ir = lowered.l3ir();
         let index = OpGraph::new(ir).unwrap();
         if ir.ops.is_empty() {
@@ -109,7 +109,7 @@ fn original_graphs_and_lossless_recovery() {
                 index
                     .check(q, &steps)
                     .unwrap_or_else(|e| panic!("{path}: {e:?}"));
-                let bounded = vize_l3::query::BoundedTrailQuery {
+                let bounded = vize_ir_l3::query::BoundedTrailQuery {
                     start: op.id,
                     step: EdgePattern {
                         direction,
@@ -131,7 +131,7 @@ fn original_graphs_and_lossless_recovery() {
                         std::ops::ControlFlow::<()>::Continue(())
                     })
                     .unwrap();
-                assert_eq!(completed, vize_l3::query::TrailVisit::Complete);
+                assert_eq!(completed, vize_ir_l3::query::TrailVisit::Complete);
                 assert!(remaining.next().is_none(), "{path}");
                 for second in [Direction::Forward, Direction::Reverse] {
                     let pattern = TwoHopQuery {

@@ -1,6 +1,6 @@
 // Natural modified-v-on corpus scan shared by the v-on storage gate
 // (tests/tooling/davinci-v-on-storage.test.ts) and the committed inventory
-// generator (tools/support/compat/davinci/v-on-corpus.ts).
+// generator (.x/support/compat/next/v-on-corpus.ts).
 //
 // Reviewed scope: Git-tracked template files, documentation, and source/test
 // formats that carry inline template fixtures. Binary/generated/untracked
@@ -13,7 +13,7 @@
 // capacity.
 //
 // The committed evidence is sharded one TSV per source area
-// (docs/davinci/plan/v-on-corpus/<area>.tsv, one spelling per line, no
+// (docs/next/plan/v-on-corpus/<area>.tsv, one spelling per line, no
 // totals), so two PRs adding fixtures in different crates never edit the
 // same committed line.
 
@@ -25,8 +25,8 @@ import { repoRoot } from "./paths.ts";
 
 // The gate itself carries lookalike and boundary fixtures for its unit tests.
 export const V_ON_GATE = "tests/tooling/davinci-v-on-storage.test.ts";
-export const V_ON_CORPUS_DIR = "docs/davinci/plan/v-on-corpus";
-export const V_ON_CORPUS_REGEN = "node tools/support/compat/davinci/v-on-corpus.ts --write";
+export const V_ON_CORPUS_DIR = "docs/next/plan/v-on-corpus";
+export const V_ON_CORPUS_REGEN = "node .x/support/compat/next/v-on-corpus.ts --write";
 
 export const templateCarrierExtensions = new Set([
   ".astro",
@@ -174,7 +174,7 @@ export function classify(spelling: string): { options: number; event: number; ke
   return buckets;
 }
 
-// Shard key: the first two directories of the path (`davinci/vize_l2`,
+// Shard key: the first two directories of the path (`next/l2`,
 // `playground/src`), or the directory itself for shallower files.
 function areaOf(file: string): string {
   const dirs = file.split("/").slice(0, -1);

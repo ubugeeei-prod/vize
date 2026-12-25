@@ -1,3 +1,4 @@
+import { beforeRoleNames } from "../../.x/support/role-move-source.ts";
 import { archivedWorkflow } from "./support/workflow-history.ts";
 import { readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
@@ -91,6 +92,11 @@ test("source provenance, original digest and archive membership cannot be omitte
   }
 });
 
+const liveRelease = () =>
+  beforeRoleNames(
+    readAutomationPrograms(new URL("../../.github/workflows/release.yml", import.meta.url)),
+  );
+
 function assertLiveInventory(workflow: string, release: string): void {
   assertMuslFreshInstallSuccessor(after, workflow);
   const expected = workflow.split("\n").find((row) => row.startsWith("  RELEASE_JS_PACKAGES: "));
@@ -103,17 +109,12 @@ function assertLiveInventory(workflow: string, release: string): void {
 }
 
 test("actual native-smoke and release files bind the registered successor", () => {
-  assertLiveInventory(
-    archivedWorkflow(".github/workflows/06-native-smoke.yml"),
-    readAutomationPrograms(new URL("../../.github/workflows/release.yml", import.meta.url)),
-  );
+  assertLiveInventory(archivedWorkflow(".github/workflows/06-native-smoke.yml"), liveRelease());
 });
 
 test("smoke rollback or Babel publication rollback cannot reuse historical admission", () => {
   const workflow = archivedWorkflow(".github/workflows/06-native-smoke.yml");
-  const release = readAutomationPrograms(
-    new URL("../../.github/workflows/release.yml", import.meta.url),
-  );
+  const release = liveRelease();
   const oldLine = before.split("\n").find((row) => row.startsWith("  RELEASE_JS_PACKAGES: "));
   const currentLine = workflow
     .split("\n")

@@ -10,7 +10,7 @@ import { expectedBuildIdentity, validateBuildReceipt } from "../differential/bui
 import { browserOriginCurrentReference } from "../differential/browser-origin-current-reference.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const fixtures = path.join(root, "crates/vize/tests/fixtures/issue-7907");
+const fixtures = path.join(root, "cli/vize/tests/fixtures/issue-7907");
 const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 
 function corpus() {

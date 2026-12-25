@@ -7,7 +7,7 @@ use crate::file::{
 use crate::file::{TemplatePolicy, TemplateRegion, TemplateScope};
 use crate::resolution::source::ProgramReferenceSource;
 use oxc_parser::{AdmittedProgram, ParseOptions};
-use vize_l0::{Allocator, SourceBlock, Span};
+use vize_shared_lib::{Allocator, SourceBlock, Span};
 
 mod guard;
 mod module_source;
@@ -46,8 +46,8 @@ pub struct ProgramInputError {
 /// Raw Programs cannot establish admission:
 /// ```compile_fail
 /// use oxc_ast::ast::Program;
-/// use vize_l0::SourceBlock;
-/// use vize_l2::lang::js::ProgramInput;
+/// use vize_shared_lib::SourceBlock;
+/// use vize_ir_l2::lang::js::ProgramInput;
 /// fn forge<'p, 'a>(program: &'p Program<'a>, block: SourceBlock<'a>) {
 ///     let _ = ProgramInput::checked(program, block, 0);
 /// }

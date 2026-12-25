@@ -1,8 +1,8 @@
 use super::*;
 use vize_carton::{CompactString, smallvec};
-use vize_croquis::ScopeId;
-use vize_croquis::analysis::{ComponentUsage, EventListener, PassedProp};
-use vize_croquis::macros::PropDefinition;
+use vize_semantic::ScopeId;
+use vize_semantic::analysis::{ComponentUsage, EventListener, PassedProp};
+use vize_semantic::macros::PropDefinition;
 
 #[test]
 fn fallthrough_component_facts_are_populated_from_analyzer() {

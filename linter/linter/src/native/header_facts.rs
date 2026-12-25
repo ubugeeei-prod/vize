@@ -4,7 +4,8 @@
 //! Exact authored lint grammar is retained; DOM membership and runtime component
 //! resolution are not inferred. This provider emits no diagnostic.
 
-use vize_l0::{
+use vize_ir_l1::markup::{Element, ElementView, SelectedTemplateComponent};
+use vize_shared_lib::{
     String,
     analysis::{AnalysisConsumer, AnalysisError, AnalysisManager, AnalysisTable, AnalysisView},
     diag::{
@@ -12,7 +13,6 @@ use vize_l0::{
         verify::{WitnessError, verify_chain},
     },
 };
-use vize_l1::markup::{Element, ElementView, SelectedTemplateComponent};
 
 use super::{NativeLintRefusal, header, header_rules};
 
@@ -59,7 +59,7 @@ struct Evidence {
 /// authored header. The source, profile and actual element remain borrowed.
 ///
 /// ```compile_fail
-/// use vize_patina::native::header_facts::NativeHeaderFacts;
+/// use vize_linter::native::header_facts::NativeHeaderFacts;
 /// fn cloneable<T: Clone>() {}
 /// cloneable::<NativeHeaderFacts<'static, 'static>>();
 /// ```

@@ -27,7 +27,7 @@ const directory = new URL(
 const manifestBytes = fs.readFileSync(new URL("manifest.json", directory));
 assert.equal(
   createHash("sha256").update(manifestBytes).digest("hex"),
-  "56a9643ba7086bfbfd23bd0512b4b2cc8eed394a353cd7fc1e5fe6eea5d4d014",
+  "4224debde5eb62f147ddcb0794c0be4ef997327a6cf60c81c80a53ed4f02446d",
   "whole frozen-source manifest",
 );
 const manifest = JSON.parse(manifestBytes.toString()) as Manifest;

@@ -1,5 +1,5 @@
 ---
-source: crates/vize_glyph/tests/fix_history_style.rs
+source: formatter/formatter/tests/fix_history_style.rs
 expression: first.as_bytes().to_vec()
 extension: txt
 snapshot_kind: binary

@@ -19,7 +19,7 @@ use super::super::macro_type_argument::macro_type_argument_span;
 
 /// A declared prop and where it is written.
 pub(super) struct Declaration {
-    pub(super) name: vize_l0::CompactString,
+    pub(super) name: vize_shared_lib::CompactString,
     pub(super) start: u32,
     pub(super) end: u32,
 }
@@ -150,7 +150,7 @@ pub(super) fn declarations(ctx: &LintContext<'_>) -> Vec<Declaration> {
 /// call is absent, so the same-file walk can still see a parse the summary missed.
 fn append_analyzed_props(
     declarations: &mut Vec<Declaration>,
-    analysis: &vize_croquis::Croquis,
+    analysis: &vize_semantic::Croquis,
     declaring_content: &str,
     declaring_offset: u32,
     setup_shift: u32,

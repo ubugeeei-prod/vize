@@ -1,9 +1,9 @@
-use vize_l0::ensure_sufficient_stack;
-use vize_l2::op::Op;
+use vize_ir_l2::op::Op;
+use vize_shared_lib::ensure_sufficient_stack;
 
-use vize_l2::analysis::pass_facts::L2Analyses;
-use vize_l2::analysis::static_facts::StaticLevel;
-use vize_l2::walk::PageWalk;
+use vize_ir_l2::analysis::pass_facts::L2Analyses;
+use vize_ir_l2::analysis::static_facts::StaticLevel;
+use vize_ir_l2::walk::PageWalk;
 
 pub(super) fn region_has_non_branch_foreign_props_hoist(
     walk: &mut PageWalk,

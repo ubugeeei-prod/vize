@@ -7,7 +7,7 @@ import { test } from "node:test";
 import {
   isManagedComment as isBenchmarkManagedComment,
   markerForKey as benchmarkMarkerForKey,
-} from "../../tools/benchmarks/scripts/comment-pr.mjs";
+} from "../../.x/benchmarks/scripts/comment-pr.mjs";
 import {
   TEST_REPORT_MARKER,
   commentRun,
@@ -18,7 +18,7 @@ import {
   renderTestReport,
   type RunIdentity,
   type WorkflowJob,
-} from "../../tools/support/compat/github/comment-test-report.ts";
+} from "../../.x/support/compat/github/comment-test-report.ts";
 
 function comment(body: string, login = "github-actions[bot]") {
   return {
@@ -109,12 +109,12 @@ const packets = [
     job: rustCompiler,
     attempt: 1,
     cases: [
-      testCase("crates/vize_armature", "vize_armature a", "passed"),
-      testCase("crates/vize_armature", "vize_armature b", "passed"),
-      testCase("crates/vize_atelier_sfc", "vize_atelier_sfc compile::x_y", "failed"),
-      testCase("crates/vize_atelier_vapor", "vize_atelier_vapor v", "passed"),
-      testCase("crates/vize", "vize::integration lint_rules::z", "passed"),
-      testCase("crates/vize", "vize::integration build_cli::w", "skipped"),
+      testCase("compiler/parser", "vize_parser a", "passed"),
+      testCase("compiler/parser", "vize_parser b", "passed"),
+      testCase("compiler/sfc", "vize_compiler_sfc compile::x_y", "failed"),
+      testCase("compiler/vapor", "vize_compiler_vapor v", "passed"),
+      testCase("cli/vize", "vize::integration lint_rules::z", "passed"),
+      testCase("cli/vize", "vize::integration build_cli::w", "skipped"),
     ],
   },
   {
@@ -122,8 +122,8 @@ const packets = [
     job: rustTypes,
     attempt: 2,
     cases: [
-      testCase("crates/vize_canon", "vize_canon t", "passed"),
-      testCase("crates/vize_canon", "vize_canon::integration check::y", "failed"),
+      testCase("typechecker/typechecker", "vize_typechecker t", "passed"),
+      testCase("typechecker/typechecker", "vize_typechecker::integration check::y", "failed"),
     ],
   },
 ];
@@ -159,8 +159,8 @@ test("the test report counts cases by product area and lists each failed case", 
   const rustJob = (id: number) => `${server}/actions/runs/200/job/${id}`;
   assert.ok(
     report.includes(
-      `- Compiler: vize\\_atelier\\_sfc compile::x\\_y · [${rustCompiler}](${rustJob(2)})\n` +
-        `- Type checker: vize\\_canon::integration check::y · [${rustTypes}](${rustJob(3)})`,
+      `- Compiler: vize\\_sfc\\_compiler compile::x\\_y · [${rustCompiler}](${rustJob(2)})\n` +
+        `- Type checker: vize\\_typechecker::integration check::y · [${rustTypes}](${rustJob(3)})`,
     ),
   );
   // Jobs stay collapsed, open only when a job failed.
@@ -308,7 +308,7 @@ void test(
     const stale = {
       ...packets[1],
       attempt: 1,
-      cases: [testCase("crates/vize_canon", "old", "failed")],
+      cases: [testCase("typechecker/typechecker", "old", "failed")],
     };
     writePackets(directory, [packets[0], stale, packets[1]]);
     const created = fakeGitHub({
@@ -427,8 +427,8 @@ void test(
   inDirectory(async (directory) => {
     const failures = Array.from({ length: 2000 }, (_, index) =>
       testCase(
-        "crates/vize_canon",
-        `vize_canon ${"case_".repeat(10)}${String(index).padStart(4, "0")}`,
+        "typechecker/typechecker",
+        `vize_typechecker ${"case_".repeat(10)}${String(index).padStart(4, "0")}`,
         "failed",
       ),
     );

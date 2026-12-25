@@ -6,7 +6,7 @@ use alloc::vec::Vec;
 use oxc_ast::ast::{JSXElement, JSXFragment};
 use oxc_ast_visit::{Visit, walk};
 use oxc_parser::AdmittedProgram;
-use vize_l0::{Lang, Span};
+use vize_shared_lib::{Lang, Span};
 
 /// Outermost replacement regions and the starts of all nested surface nodes.
 /// A host range containing such a start cannot be copied as ordinary script.

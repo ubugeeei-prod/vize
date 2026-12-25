@@ -2,8 +2,8 @@
 
 use std::{path::Path, sync::Arc};
 use tower_lsp::lsp_types::{TextDocumentContentChangeEvent, Url, WorkspaceEdit};
-use vize_canon::{CorsaBridge, CorsaBridgeConfig};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
+use vize_typechecker::{CorsaBridge, CorsaBridgeConfig};
 
 use super::{
     ArtCursorPosition, BlockType, IdeContext, NativeRename, RenameService, canonical, corsa,

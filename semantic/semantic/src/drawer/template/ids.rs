@@ -6,8 +6,8 @@
 //! - Expression undefined-reference checking
 
 use crate::croquis::{ElementIdInfo, ElementIdKind, UndefinedRef};
+use vize_ast::{ElementNode, ExpressionNode, JsExpression, PropNode};
 use vize_carton::{CompactString, profile};
-use vize_relief::{ElementNode, ExpressionNode, JsExpression, PropNode};
 
 use super::super::Drawer;
 use super::super::helpers::{

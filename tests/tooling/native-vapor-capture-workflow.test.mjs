@@ -8,33 +8,33 @@ import { dirname, join } from "node:path";
 import { parse } from "yaml";
 import { parse as parseToml } from "@iarna/toml";
 import { test } from "node:test";
-import { nativeVaporCaptureRequired } from "../../tools/support/compat/github/native-vapor-capture.mjs";
-import { planNativeRuntime } from "../../tools/support/compat/github/plan-native-runtime.ts";
+import { nativeVaporCaptureRequired } from "../../.x/support/compat/github/native-vapor-capture.mjs";
+import { planNativeRuntime } from "../../.x/support/compat/github/plan-native-runtime.ts";
 import { assertNativeRuntimeHook } from "./support/native-runtime-workflow.ts";
 
 await test("original native Vapor source qualifies a fresh affected-PR capture without prose admissions", () => {
   for (const path of [
-    "davinci/vize_l1/src/container/vue/descriptor/policy.rs",
-    "davinci/vize_l2/src/lang/js/file/native.rs",
-    "davinci/vize_l1_to_l2/src/native_file/selected.rs",
-    "davinci/vize_l3/src/decision/vapor/build.rs",
-    "davinci/vize_l4/src/targets/vapor/component.rs",
-    "davinci/vize_l4/src/module.rs",
-    "davinci/vize_l4/src/expr.rs",
-    "davinci/vize_l4/src/expr/resolved.rs",
-    "davinci/vize_l4/src/expr/vue.rs",
-    "davinci/vize_l4/src/write/source_map.rs",
-    "davinci/vize_l4/tests/native_vapor.rs",
-    "crates/vize_atelier_jsx/src/vapor.rs",
-    "crates/vize_atelier_jsx/tests/v_slots_forwarding.rs",
-    "crates/vize_atelier_vapor/src/generate/operations/component.rs",
-    "crates/vize_atelier_sfc/src/lib.rs",
-    "crates/vize_atelier_sfc/src/native_vapor.rs",
-    "crates/vize_atelier_sfc/src/native_vapor_setup.rs",
-    "crates/vize_atelier_sfc/tests/native_vapor_sfc.rs",
-    "crates/vize_atelier_sfc/tests/native_vapor_setup_sfc.rs",
-    "crates/vize_atelier_sfc/tests/vapor_setup_refusals/mod.rs",
-    "crates/vize_atelier_sfc/tests/fixtures/native_vapor_sfc_vue_3_6_rc9.json",
+    "next/l1/src/container/vue/descriptor/policy.rs",
+    "next/l2/src/lang/js/file/native.rs",
+    "next/l1_to_l2/src/native_file/selected.rs",
+    "next/l3/src/decision/vapor/build.rs",
+    "next/emitter/src/targets/vapor/component.rs",
+    "next/emitter/src/module.rs",
+    "next/emitter/src/expr.rs",
+    "next/emitter/src/expr/resolved.rs",
+    "next/emitter/src/expr/vue.rs",
+    "next/emitter/src/write/source_map.rs",
+    "next/emitter/tests/native_vapor.rs",
+    "compiler/jsx/src/vapor.rs",
+    "compiler/jsx/tests/v_slots_forwarding.rs",
+    "compiler/vapor/src/generate/operations/component.rs",
+    "compiler/sfc/src/lib.rs",
+    "compiler/sfc/src/native_vapor.rs",
+    "compiler/sfc/src/native_vapor_setup.rs",
+    "compiler/sfc/tests/native_vapor_sfc.rs",
+    "compiler/sfc/tests/native_vapor_setup_sfc.rs",
+    "compiler/sfc/tests/vapor_setup_refusals/mod.rs",
+    "compiler/sfc/tests/fixtures/native_vapor_sfc_vue_3_6_rc9.json",
     "tests/tooling/native-vapor-sfc-reference.test.mjs",
     "tests/tooling/native-vapor-setup-sfc-reference.test.mjs",
     "tests/tooling/jsx-runtime-slots-vapor.test.mjs",
@@ -52,13 +52,13 @@ await test("original native Vapor source qualifies a fresh affected-PR capture w
   }
   for (const path of [
     "README.md",
-    "docs/davinci/decisions/2026-09-27-level-restructure.md",
-    "crates/vize_atelier_sfc/src/native_ssr.rs",
-    "crates/vize_atelier_sfc/tests/vapor_setup_refusals_unrelated/mod.rs",
-    "npm/ui/src/main.ts",
-    "davinci/vize_l4/src/targets/ts.rs",
-    "davinci/vize_l4/src/expr.rs.unrelated",
-    "davinci/vize_l4/src/expr_unrelated/resolved.rs",
+    "docs/next/decisions/2026-09-27-level-restructure.md",
+    "compiler/sfc/src/native_ssr.rs",
+    "compiler/sfc/tests/vapor_setup_refusals_unrelated/mod.rs",
+    "ui/ui/src/main.ts",
+    "next/emitter/src/targets/ts.rs",
+    "next/emitter/src/expr.rs.unrelated",
+    "next/emitter/src/expr_unrelated/resolved.rs",
   ])
     assert.equal(nativeVaporCaptureRequired([path]), false, path);
   assert.equal(nativeVaporCaptureRequired([]), false);
@@ -80,14 +80,17 @@ await test("the required Vapor lane preserves mandatory whole-source payloads", 
     "jsx-runtime-slots-vapor.json.runtime.json",
   ])
     assert.ok(action.includes(path), path);
-  assert.match(action, /cargo test --locked --profile ci -p vize_l4 --test native_vapor/);
   assert.match(
     action,
-    /cargo test --locked --profile ci -p vize_atelier_sfc --test native_vapor_sfc/,
+    /cargo test --locked --profile ci -p vize_compiler_emitter --test native_vapor/,
   );
   assert.match(
     action,
-    /cargo test --locked --profile ci -p vize_atelier_jsx --test v_slots_forwarding/,
+    /cargo test --locked --profile ci -p vize_compiler_sfc --test native_vapor_sfc/,
+  );
+  assert.match(
+    action,
+    /cargo test --locked --profile ci -p vize_compiler_jsx --test v_slots_forwarding/,
   );
   assert.ok(action.includes("tests/tooling/jsx-runtime-slots-vapor.test.mjs"));
   assert.match(action, /VIZE_NATIVE_VAPOR_REQUIRE_CAPTURE: "1"/);

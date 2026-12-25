@@ -6,7 +6,7 @@ use crate::graph::{DependencyEdge, DependencyGraph};
 use crate::registry::{FileId, ModuleEntry, ModuleRegistry};
 use std::borrow::Cow;
 use vize_carton::{FxHashMap, FxHashSet};
-use vize_croquis::provide::{ProvideEntry, ProvideKey};
+use vize_semantic::provide::{ProvideEntry, ProvideKey};
 
 #[derive(Debug, Default)]
 pub(super) struct SlotScopes {
@@ -183,7 +183,7 @@ pub(super) fn runtime_component_parents(
     let mut slot_scopes = SlotScopes::default();
 
     for entry in registry.vue_components() {
-        if vize_croquis::facts::component_usage_list(&entry.analysis).is_empty() {
+        if vize_semantic::facts::component_usage_list(&entry.analysis).is_empty() {
             add_graph_component_parents(&mut component_parents, graph, entry.id);
             continue;
         }
@@ -257,7 +257,7 @@ fn runtime_usages(
     registry: &ModuleRegistry,
     graph: &DependencyGraph,
 ) -> Vec<RuntimeUsage> {
-    vize_croquis::facts::component_usage_list(&entry.analysis)
+    vize_semantic::facts::component_usage_list(&entry.analysis)
         .iter()
         .filter_map(|usage| {
             if template_usage_is_shadowed(&entry.analysis, usage) {

@@ -118,7 +118,7 @@ function main(args = process.argv.slice(2), cwd = process.cwd()): number {
   const [packageName, binName, ...binArgs] = args;
   if (packageName === undefined || binName === undefined) {
     throw new Error(
-      "Usage: node tools/commands/editors/vscode/run-package-bin.ts <package-name> <bin-name> [args...]",
+      "Usage: node .x/commands/editors/vscode/run-package-bin.ts <package-name> <bin-name> [args...]",
     );
   }
   const packageRoot = resolvePackageRoot(cwd, packageName);

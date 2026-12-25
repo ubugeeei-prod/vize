@@ -2,7 +2,7 @@
 
 use core::ops::Range;
 
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use super::{DocumentLexicalRefusal, DocumentToken, DocumentTokenKind as Kind, ParsedDocument};
 use crate::markup::QuoteType;
@@ -24,7 +24,7 @@ pub enum DocumentPetiteRefusal {
 /// A sealed cursor over original petite-vue directive attributes.
 ///
 /// ```compile_fail
-/// use vize_l1::markup::htmlish::document::DocumentPetiteDirectives;
+/// use vize_ir_l1::markup::htmlish::document::DocumentPetiteDirectives;
 /// fn requires_clone<T: Clone>() {}
 /// requires_clone::<DocumentPetiteDirectives<'static, 'static>>();
 /// ```
@@ -38,7 +38,7 @@ pub struct DocumentPetiteDirectives<'o, 'a> {
 /// One original `v-scope` or `v-effect` attribute frame.
 ///
 /// ```compile_fail
-/// use vize_l1::markup::htmlish::document::DocumentPetiteDirective;
+/// use vize_ir_l1::markup::htmlish::document::DocumentPetiteDirective;
 /// fn forge<'o, 'a>(original: DocumentPetiteDirective<'o, 'a>) -> DocumentPetiteDirective<'o, 'a> {
 ///     DocumentPetiteDirective { ..original }
 /// }
@@ -60,8 +60,8 @@ pub struct DocumentPetiteDirective<'o, 'a> {
 /// remain separate observations; no replacement buffer is constructed.
 ///
 /// ```
-/// use vize_l0::{Allocator, SourceRoot};
-/// use vize_l1::markup::htmlish::document::{DocumentPetiteDirectiveKind, ParsedDocument};
+/// use vize_shared_lib::{Allocator, SourceRoot};
+/// use vize_ir_l1::markup::htmlish::document::{DocumentPetiteDirectiveKind, ParsedDocument};
 /// let arena = Allocator::default();
 /// let source = "<div v-scope=\"{ n: 1 }\"></div>";
 /// let owner = ParsedDocument::lex_in(&arena, SourceRoot::new(source).unwrap());

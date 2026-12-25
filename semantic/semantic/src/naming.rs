@@ -41,7 +41,7 @@ fn write_pascal_case_cache() -> RwLockWriteGuard<'static, FxHashMap<CompactStrin
 ///
 /// # Examples
 /// ```
-/// use vize_croquis::naming::to_pascal_case;
+/// use vize_semantic::naming::to_pascal_case;
 ///
 /// assert_eq!(to_pascal_case("my-component"), "MyComponent");
 /// assert_eq!(to_pascal_case("myComponent"), "MyComponent");
@@ -100,7 +100,7 @@ fn to_pascal_case_uncached(s: &str) -> CompactString {
 ///
 /// # Examples
 /// ```
-/// use vize_croquis::naming::is_camel_case;
+/// use vize_semantic::naming::is_camel_case;
 ///
 /// assert!(is_camel_case("myComponent"));
 /// assert!(is_camel_case("fooBar"));
@@ -145,7 +145,7 @@ pub fn is_camel_case(s: &str) -> bool {
 ///
 /// # Examples
 /// ```
-/// use vize_croquis::naming::is_camel_case_loose;
+/// use vize_semantic::naming::is_camel_case_loose;
 ///
 /// assert!(is_camel_case_loose("myComponent"));
 /// assert!(is_camel_case_loose("foo")); // single word is OK
@@ -178,7 +178,7 @@ pub fn is_camel_case_loose(s: &str) -> bool {
 ///
 /// # Examples
 /// ```
-/// use vize_croquis::naming::is_pascal_case;
+/// use vize_semantic::naming::is_pascal_case;
 ///
 /// assert!(is_pascal_case("MyComponent"));
 /// assert!(is_pascal_case("FooBar"));
@@ -210,7 +210,7 @@ pub fn is_pascal_case(s: &str) -> bool {
 ///
 /// # Examples
 /// ```
-/// use vize_croquis::naming::is_kebab_case;
+/// use vize_semantic::naming::is_kebab_case;
 ///
 /// assert!(is_kebab_case("my-component"));
 /// assert!(is_kebab_case("foo-bar-baz"));
@@ -239,7 +239,7 @@ pub fn is_kebab_case(s: &str) -> bool {
 ///
 /// # Examples
 /// ```
-/// use vize_croquis::naming::is_kebab_case_loose;
+/// use vize_semantic::naming::is_kebab_case_loose;
 ///
 /// assert!(is_kebab_case_loose("my-component"));
 /// assert!(is_kebab_case_loose("foo")); // single word is OK
@@ -260,7 +260,7 @@ pub fn is_kebab_case_loose(s: &str) -> bool {
 ///
 /// # Examples
 /// ```
-/// use vize_croquis::naming::names_match;
+/// use vize_semantic::naming::names_match;
 ///
 /// assert!(names_match("my-prop", "myProp"));
 /// assert!(names_match("myProp", "my-prop"));

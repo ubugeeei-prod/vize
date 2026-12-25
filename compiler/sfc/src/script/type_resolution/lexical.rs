@@ -1,7 +1,7 @@
 //! Preserve complete literals and comments without treating their punctuation as type syntax.
 use std::{iter::Peekable, str::Chars};
 use vize_carton::String;
-use vize_l0::SmallVec;
+use vize_shared_lib::SmallVec;
 
 #[derive(Clone, Copy)]
 enum Mode {

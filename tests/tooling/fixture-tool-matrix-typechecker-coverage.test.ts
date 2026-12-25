@@ -10,12 +10,12 @@ import { fileURLToPath } from "node:url";
 import {
   collectTypecheckerAuthoredPaths,
   collectVueInputPaths,
-} from "../../tools/support/compat/fixtures/tool-matrix-inputs.ts";
-import { runTool } from "../../tools/support/compat/fixtures/tool-matrix-run.mjs";
+} from "../../.x/support/compat/fixtures/tool-matrix-inputs.ts";
+import { runTool } from "../../.x/support/compat/fixtures/tool-matrix-run.mjs";
 import {
   summarizeTypecheckerCoverage,
   validateTypecheckerOutput,
-} from "../../tools/support/compat/fixtures/tool-matrix-typechecker.ts";
+} from "../../.x/support/compat/fixtures/tool-matrix-typechecker.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const project = { id: "coverage", expectedVueFileCount: 1 };

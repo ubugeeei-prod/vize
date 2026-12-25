@@ -1,0 +1,83 @@
+{
+  "name": "@vizejs/native",
+  "version": "0.474.0",
+  "description": "High-performance Vue.js compiler - Native bindings",
+  "keywords": [
+    "compiler",
+    "napi",
+    "native",
+    "rust",
+    "vize",
+    "vue"
+  ],
+  "homepage": "https://github.com/ubugeeei-prod/vize",
+  "bugs": {
+    "url": "https://github.com/ubugeeei-prod/vize/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ubugeeei-prod/vize",
+    "directory": "npm/native"
+  },
+  "files": [
+    "index.js",
+    "index.d.ts",
+    "language-projection.js",
+    "language-projection.d.ts",
+    "locale-catalogs.js",
+    "native-binding.js",
+    "native-binding-identity.js",
+    "native-targets.js",
+    "scripts/package-tasks.cjs"
+  ],
+  "main": "index.js",
+  "types": "index.d.ts",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node ./scripts/build-local.mts --release",
+    "build:ci": "node ./scripts/build-ci.mjs",
+    "build:debug": "node ./scripts/build-local.mts",
+    "prepublishOnly": "node ./scripts/package-tasks.cjs prepublishOnly"
+  },
+  "devDependencies": {
+    "@napi-rs/cli": "catalog:integrations",
+    "@vizejs/locale-ja": "workspace:*",
+    "@vizejs/locale-zh": "workspace:*"
+  },
+  "optionalDependencies": {
+    "@vizejs/native-darwin-arm64": "catalog:native-binaries",
+    "@vizejs/native-darwin-x64": "catalog:native-binaries",
+    "@vizejs/native-linux-arm64-gnu": "catalog:native-binaries",
+    "@vizejs/native-linux-arm64-musl": "catalog:native-binaries",
+    "@vizejs/native-linux-x64-gnu": "catalog:native-binaries",
+    "@vizejs/native-linux-x64-musl": "catalog:native-binaries",
+    "@vizejs/native-win32-arm64-msvc": "catalog:native-binaries",
+    "@vizejs/native-win32-x64-msvc": "catalog:native-binaries"
+  },
+  "napi": {
+    "binaryName": "vize-vitrine",
+    "targets": [
+      "x86_64-apple-darwin",
+      "aarch64-apple-darwin",
+      "x86_64-pc-windows-msvc",
+      "aarch64-pc-windows-msvc",
+      "x86_64-unknown-linux-gnu",
+      "x86_64-unknown-linux-musl",
+      "aarch64-unknown-linux-gnu",
+      "aarch64-unknown-linux-musl"
+    ]
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "metadata": {
+    "vize": {
+      "stability": "alpha-supported",
+      "stabilityDocs": "https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#package-support-tiers",
+      "channel": "v1-alpha"
+    }
+  }
+}

@@ -8,9 +8,9 @@
 use std::path::Path;
 
 use crate::{CrossFileAnalyzer, CrossFileOptions, CrossFileResult};
-use vize_armature::parse;
 use vize_carton::Allocator;
-use vize_croquis::{Analyzer, AnalyzerOptions, Croquis};
+use vize_parser::parse;
+use vize_semantic::{Analyzer, AnalyzerOptions, Croquis};
 
 fn analyze(script: &str, template: &str) -> Croquis {
     let allocator = Allocator::new();

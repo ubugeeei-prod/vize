@@ -13,9 +13,9 @@ import { parse as parseYaml } from "yaml";
 import {
   canonicalCorpusRequired,
   changedLinks,
-} from "../../tools/support/compat/github/canonical-corpus-selection.mjs";
+} from "../../.x/support/compat/github/canonical-corpus-selection.mjs";
 import { readRepoFile, root } from "./support/github-workflows.ts";
-import { stripRust } from "../../tools/support/compat/davinci/lib/rust-source.ts";
+import { stripRust } from "../../.x/support/compat/next/lib/rust-source.ts";
 
 type Step = { uses?: string; run?: string };
 type Job = { uses?: string; steps?: Step[] };
@@ -104,8 +104,8 @@ await test("literal fixture reads retain complete issue-number path segments", (
 // Path constants of other tools that share a module with a corpus helper;
 // the canonical jobs never read them.
 const unreadConstants = new Set([
-  "docs/davinci/plan/croquis-consumption.md",
-  "docs/davinci/plan/croquis-consumption",
+  "docs/next/plan/croquis-consumption.md",
+  "docs/next/plan/croquis-consumption",
 ]);
 
 function scriptClosure(roots: string[]) {
@@ -147,7 +147,7 @@ function scriptClosure(roots: string[]) {
       const modules = JSON.parse(
         execFileSync(
           process.execPath,
-          [join(root, "tools/ci/commands/verify-tool-layout.ts"), "--module-closure", script],
+          [join(root, ".x/ci/commands/verify-tool-layout.ts"), "--module-closure", script],
           { cwd: root, encoding: "utf8" },
         ),
       ) as string[];
@@ -211,11 +211,11 @@ test("dependency compilation reads include assets while dormant runtime paths re
 });
 
 await test("every script, import and literal fixture read of the canonical jobs selects the corpus", () => {
-  const scriptPattern = /\b(?:node|rust-script)\s+((?:tools|tests)\/[\w./-]+\.(?:mjs|ts|rs))/g;
+  const scriptPattern = /\b(?:node|rust-script)\s+((?:\.x|tests)\/[\w./-]+\.(?:mjs|ts|rs))/g;
   const roots = steps(yaml(corpusWorkflow)).flatMap((step) =>
     [...(step.run ?? "").matchAll(scriptPattern)].map((match) => match[1] as string),
   );
-  assert(roots.includes("tools/support/compat/github/canonical-corpus-shards.ts"));
+  assert(roots.includes(".x/support/compat/github/canonical-corpus-shards.ts"));
   const { scripts, literals } = scriptClosure(roots);
   for (const literal of literals) assertSelected(literal, "canonical script read");
   // The source plan and source report run the selection itself; its path
@@ -225,12 +225,12 @@ await test("every script, import and literal fixture read of the canonical jobs 
   ]
     .map((match) => match[1] as string)
     .filter((path) => path.includes("canonical-corpus"));
-  assert(selection.includes("tools/support/compat/github/canonical-corpus-selection.mjs"));
+  assert(selection.includes(".x/support/compat/github/canonical-corpus-selection.mjs"));
   scriptClosure(selection);
   for (const expected of [
-    "tools/support/compat/github/canonical-corpus-batch.ts",
-    "tools/support/compat/github/release-preflight-github.mjs",
-    "tools/support/compat/davinci/lib/corpus-baseline-contract.ts",
+    ".x/support/compat/github/canonical-corpus-batch.ts",
+    ".x/support/compat/github/release-preflight-github.mjs",
+    ".x/support/compat/next/lib/corpus-baseline-contract.ts",
     ".github/actions/setup-rust-sticky-cache/cache-policy.ts",
   ])
     assert(scripts.has(expected), `${expected} left the derived script closure`);
@@ -238,10 +238,10 @@ await test("every script, import and literal fixture read of the canonical jobs 
 });
 
 const observerTests = [
-  "crates/vize_atelier_sfc/tests/davinci_production_reach",
-  "crates/vize_atelier_ssr/tests/davinci_ssr_corpus",
-  "davinci/vize_l1_to_l2/tests/davinci_dom_corpus",
-  "davinci/vize_l1_to_l2/tests/davinci_pug_corpus",
+  "compiler/sfc/tests/davinci_production_reach",
+  "compiler/ssr/tests/davinci_ssr_corpus",
+  "next/l1_to_l2/tests/davinci_dom_corpus",
+  "next/l1_to_l2/tests/davinci_pug_corpus",
 ];
 
 await test("every fixture the observer test binaries read selects the corpus", () => {
@@ -262,7 +262,7 @@ await test("every fixture the observer test binaries read selects the corpus", (
     "tests/_fixtures/differential/compiler/ssr-builtins-7891",
     "tests/_fixtures/differential/compiler/typed-slot-handler-scope-8142/cases.json",
     "tests/_fixtures/differential/compiler/n8n-if-key-regression/diagnostics.json",
-    "docs/davinci/plan/reach-budgets.toml",
+    "docs/next/plan/reach-budgets.toml",
   ])
     assert(literals.has(expected), `${expected} left the derived observer reads`);
   for (const literal of literals) assertSelected(literal, "observer test read");
@@ -318,7 +318,7 @@ await test("every Cargo path dependency of the observer binaries selects the cor
         if (path) pending.push({ directory: path, root: false });
       }
   }
-  assert(seen.has("davinci/vize_l0") && seen.has("crates/vize_croquis"), "Missing core crates");
+  assert(seen.has("shared/shared_lib") && seen.has("semantic/semantic"), "Missing core crates");
   for (const directory of seen) assertSelected(`${directory}/Cargo.toml`, "observer Cargo crate");
 });
 

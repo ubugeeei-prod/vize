@@ -242,7 +242,7 @@ fn runtime_import_seeds(
             continue;
         }
         for (name, binding) in scope.bindings() {
-            if binding.binding_type != vize_relief::BindingType::SetupConst {
+            if binding.binding_type != vize_ast::BindingType::SetupConst {
                 continue;
             }
             let &(start, end) = result.binding_spans.get(name)?;
@@ -303,7 +303,7 @@ fn note_runtime_import_reads(
 mod tests {
     use super::*;
     use crate::{DrawerOptions, binding_occurrences::BindingOccurrence};
-    use vize_relief::Allocator;
+    use vize_ast::Allocator;
 
     const SCRIPT: &str =
         "const label = 'Name';\nconst hint = 'Shown below the field';\nconst id = 'field';";
@@ -311,7 +311,7 @@ mod tests {
 
     fn capture(script: &str, template: &str) -> BindingOccurrences {
         let allocator = Allocator::default();
-        let (root, errors) = vize_armature::parse(&allocator, template);
+        let (root, errors) = vize_parser::parse(&allocator, template);
         assert!(errors.is_empty());
         let mut drawer = Drawer::with_options(DrawerOptions::for_lint()).with_binding_occurrences();
         drawer.draw_script_setup(script);
@@ -435,7 +435,7 @@ mod tests {
     #[test]
     fn capture_leaves_ordinary_semantic_snapshot_unchanged() {
         let allocator = Allocator::default();
-        let (root, errors) = vize_armature::parse(&allocator, TEMPLATE);
+        let (root, errors) = vize_parser::parse(&allocator, TEMPLATE);
         assert!(errors.is_empty());
         let mut ordinary = Drawer::with_options(DrawerOptions::for_lint());
         ordinary.draw_script_setup(SCRIPT).draw_template(&root);
@@ -479,7 +479,7 @@ mod tests {
     #[test]
     fn full_analysis_keeps_occurrences_explicit_and_complete_public_outputs_equal() {
         let allocator = Allocator::default();
-        let (root, errors) = vize_armature::parse(&allocator, TEMPLATE);
+        let (root, errors) = vize_parser::parse(&allocator, TEMPLATE);
         assert!(errors.is_empty());
         let mut ordinary = Drawer::with_options(DrawerOptions::full());
         assert!(ordinary.occurrence_capture.is_none());

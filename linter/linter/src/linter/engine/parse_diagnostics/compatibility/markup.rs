@@ -1,8 +1,8 @@
 //! HTML tokenizer errors the L1 tokenizer recovers from silently, reported
 //! the way vue-eslint-parser reports them.
 
-use vize_l0::{ErrorCode, Span};
-use vize_l1::markup::{SurfaceChild, SurfaceTree};
+use vize_ir_l1::markup::{SurfaceChild, SurfaceTree};
+use vize_shared_lib::{ErrorCode, Span};
 
 /// Elements whose text the tokenizer reads as raw text or RCDATA, where a
 /// `<` cannot open a tag.
@@ -27,7 +27,7 @@ fn visit(
                 let raw = RAW_TEXT_ELEMENTS
                     .iter()
                     .any(|name| tag.eq_ignore_ascii_case(name));
-                vize_l0::recursion::ensure_sufficient_stack(|| {
+                vize_shared_lib::recursion::ensure_sufficient_stack(|| {
                     visit(source, &element.children, raw, push);
                 });
             }

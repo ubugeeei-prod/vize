@@ -20,9 +20,9 @@ use oxc_ast::ast::{
 };
 use oxc_ast_visit::Visit;
 use oxc_syntax::scope::ScopeFlags;
-use vize_l0::Span;
-use vize_l1::markup::tsrx::{Node, Region, RegionSite, TsrxModule};
-use vize_l2::lang::tsrx::TsrxRegion;
+use vize_ir_l1::markup::tsrx::{Node, Region, RegionSite, TsrxModule};
+use vize_ir_l2::lang::tsrx::TsrxRegion;
+use vize_shared_lib::Span;
 
 use super::EmitIssue;
 use super::props::{self, Props};

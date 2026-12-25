@@ -9,7 +9,7 @@ use oxc_ast::ast::{ChainElement, Expression};
 use oxc_parser::Parser;
 #[cfg(any(test, feature = "legacy-differential"))]
 use oxc_span::{GetSpan, SourceType};
-use vize_relief::SimpleExpressionNode;
+use vize_ast::SimpleExpressionNode;
 
 use super::{
     is_event_handler_reference_expression, is_function_expression,
@@ -85,7 +85,7 @@ fn function_expression_node(node: &SimpleExpressionNode<'_>, fallback: fn(&str) 
 #[cfg(any(test, feature = "legacy-differential"))]
 fn differential_shape_check(raw: &str, retained_result: bool, shape: fn(&Expression<'_>) -> bool) {
     let allocator = oxc_allocator::Allocator::default();
-    let wrapped = vize_l0::cstr!("({raw}\n)");
+    let wrapped = vize_shared_lib::cstr!("({raw}\n)");
     let legacy = Parser::new(
         &allocator,
         &wrapped,

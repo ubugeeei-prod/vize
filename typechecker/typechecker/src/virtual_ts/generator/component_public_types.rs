@@ -5,8 +5,8 @@ use super::{emits::inner_type_of, generics::module_alias_generic_suffix};
 use crate::virtual_ts::generated_names as names;
 use crate::virtual_ts::macro_type_mappings::MacroTypeMappings;
 use vize_carton::{String, append, cstr};
-use vize_croquis::Croquis;
-use vize_l0::ts;
+use vize_semantic::Croquis;
+use vize_shared_lib::ts;
 
 pub(super) struct SlotsTypeOptions<'a> {
     pub generic_injection: Option<&'a (String, Vec<String>)>,
@@ -207,7 +207,7 @@ fn emit_exposed_alias(
 
 pub(super) fn infers_slots(
     summary: &Croquis,
-    root: Option<&vize_relief::RootNode<'_>>,
+    root: Option<&vize_ast::RootNode<'_>>,
     options: crate::virtual_ts::types::VirtualTsCheckOptions,
 ) -> bool {
     options.check_props

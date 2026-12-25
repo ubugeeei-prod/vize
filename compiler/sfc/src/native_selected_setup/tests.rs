@@ -1,7 +1,7 @@
 use super::*;
 use serde_json::Value;
-use vize_l0::{String, cstr, id::NodeId};
-use vize_l3::decision::{dom::vue::VueReadKind, template::build_selected_setup_dom_decisions};
+use vize_ir_l3::decision::{dom::vue::VueReadKind, template::build_selected_setup_dom_decisions};
+use vize_shared_lib::{String, cstr, id::NodeId};
 
 pub(crate) mod current_model_outside;
 mod nested;
@@ -220,7 +220,7 @@ fn seven_whole_original_setup_components_and_maps_are_captured() -> Result<(), S
         );
     }
     if let Some(path) = std::env::var_os("VIZE_NATIVE_SELECTED_SETUP_SFC_DOM_CAPTURE") {
-        std::fs::write(path, serde_json::to_vec_pretty(&serde_json::json!({"schema":"vize.native-sfc.selected-setup-capture","adapter":"vize_atelier_sfc::compile_native_selected_setup_sfc_dom","fixtures":rows})).map_err(|e| cstr!("{e}"))?).map_err(|e| cstr!("{e}"))?;
+        std::fs::write(path, serde_json::to_vec_pretty(&serde_json::json!({"schema":"vize.native-sfc.selected-setup-capture","adapter":"vize_compiler_sfc::compile_native_selected_setup_sfc_dom","fixtures":rows})).map_err(|e| cstr!("{e}"))?).map_err(|e| cstr!("{e}"))?;
     }
     Ok(())
 }
@@ -247,7 +247,7 @@ fn equal_local_ids_and_source_bytes_do_not_authorize_foreign_setup_bindings() {
     assert!(!own.same_owner(foreign));
     assert_eq!(
         a.setup().binding(foreign).err().unwrap().kind,
-        vize_l2::file::vue::ExposureIssueKind::ForeignBinding
+        vize_ir_l2::file::vue::ExposureIssueKind::ForeignBinding
     );
     assert!(a.setup().binding(own).is_ok());
 }

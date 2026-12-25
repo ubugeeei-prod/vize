@@ -32,10 +32,10 @@ use crate::markup::{
     MarkupBindingKind, MarkupContext, MarkupElement, MarkupElementKind, MarkupNode, MarkupRule,
 };
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::ElementNode;
+use vize_ast::ElementNode;
 
 use super::helpers::is_valid_datetime;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 static META: RuleMeta = RuleMeta {
     name: "html/require-datetime",

@@ -18,10 +18,10 @@
  * allocation counters through `VIZE_CONTENT_MAPPER_ALLOC_REPORT`.
  *
  * Usage:
- *   node tools/benchmarks/scripts/content-mapper-replay.ts \
+ *   node .x/benchmarks/scripts/content-mapper-replay.ts \
  *     --stream misskey=/tmp/misskey.bin@/tmp/proj/misskey \
  *     --mapper base=/tmp/vize-base --mapper head=target/ci-opt/vize \
- *     --mapper launcher=node:npm/cli/bin/vize \
+ *     --mapper launcher=node:cli/npm/vize/bin/vize \
  *     --ready --runs 5 --out /tmp/replay-out
  */
 

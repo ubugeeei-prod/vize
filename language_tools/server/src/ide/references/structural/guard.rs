@@ -3,7 +3,7 @@
 use super::snapshot::NamedReference;
 use oxc_semantic::Scoping;
 use oxc_syntax::symbol::SymbolId;
-use vize_l0::FxHashSet;
+use vize_shared_lib::FxHashSet;
 
 pub(super) fn rename_is_safe(
     scoping: &Scoping,

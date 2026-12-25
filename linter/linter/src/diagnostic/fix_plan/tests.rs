@@ -1,5 +1,5 @@
 use super::*;
-use vize_l0::SourceRoot;
+use vize_shared_lib::SourceRoot;
 
 const SOURCE: &str = "前\r\nα=雪;\r\n尾";
 const BODY: &str = "α=雪;\r\n";

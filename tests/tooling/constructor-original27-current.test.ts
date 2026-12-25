@@ -1,19 +1,19 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { asArray, asRecord, asString } from "../../tools/support/json-value.ts";
-import { sha256 } from "../../tools/support/config/windows_consumer/common.ts";
-import { captureDeclarationGraph } from "../../tools/support/release/computed_event_custody.ts";
-import { reference } from "../../tools/support/release/constructor_original27_public/oracle.ts";
+import { asArray, asRecord, asString } from "../../.x/support/json-value.ts";
+import { sha256 } from "../../.x/support/config/windows_consumer/common.ts";
+import { captureDeclarationGraph } from "../../.x/support/release/computed_event_custody.ts";
+import { reference } from "../../.x/support/release/constructor_original27_public/oracle.ts";
 import {
   assertCurrentGraph,
   assertIndependentOracles,
   assertOriginalPopulation,
   assertSameGraph,
-} from "../../tools/support/compat/content-mapper/constructor-original27-current.ts";
+} from "../../.x/support/compat/content-mapper/constructor-original27-current.ts";
 
 test("the current mapper graph preserves complete source bodies, dependencies and module attributes", () => {
-  const root = fileURLToPath(new URL("../../npm/cli", import.meta.url)),
+  const root = fileURLToPath(new URL("../../cli/npm/vize", import.meta.url)),
     graph = captureDeclarationGraph(root);
   assertCurrentGraph(graph, root);
   assertSameGraph(graph, root, graph, root);

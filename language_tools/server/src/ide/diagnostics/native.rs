@@ -90,7 +90,7 @@ fn without_carried_parser_duplicates(
     native
         .into_iter()
         .filter(|diagnostic| {
-            diagnostic.phase != vize_canon::corsa_bridge::DiagnosticPhase::Unknown
+            diagnostic.phase != vize_typechecker::corsa_bridge::DiagnosticPhase::Unknown
                 || !parser_ranges.contains(&diagnostic.range)
         })
         .collect()
@@ -246,8 +246,9 @@ pub(super) fn native_script_syntax(
             .iter()
             .any(|diagnostic| diagnostic.source.as_deref() == Some(sources::SCRIPT_PARSER))
         && state.documents.text_snapshot(uri).is_some_and(|source| {
-            DiagnosticService::descriptor_for_collect(state, uri, &source)
-                .is_ok_and(|descriptor| vize_canon::supports_native_script_syntax(&descriptor))
+            DiagnosticService::descriptor_for_collect(state, uri, &source).is_ok_and(|descriptor| {
+                vize_typechecker::supports_native_script_syntax(&descriptor)
+            })
         })
 }
 
@@ -277,8 +278,10 @@ fn without_duplicate_required_props(
                     diagnostic.code.as_ref(),
                     Some(tower_lsp::lsp_types::NumberOrString::Number(2345))
                 )
-                && vize_canon::component_check_display::missing_component_prop(&diagnostic.message)
-                    .is_some()
+                && vize_typechecker::component_check_display::missing_component_prop(
+                    &diagnostic.message,
+                )
+                .is_some()
                 && required_tags.iter().any(|tag| {
                     diagnostic.range.start.line == tag.start.line
                         && diagnostic.range.start.character >= tag.start.character.saturating_sub(1)

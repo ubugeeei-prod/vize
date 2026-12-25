@@ -83,7 +83,7 @@ fn later_unsupported_slots_retain_whole_original_capture_without_component_entry
         ("<custom>retained</custom>", Code::UnsupportedBlock),
         ("<template>second</template>", Code::DuplicateRole),
     ] {
-        let source = vize_l0::cstr!("<template>{{{{ value }}}}</template>{suffix}");
+        let source = vize_shared_lib::cstr!("<template>{{{{ value }}}}</template>{suffix}");
         let capture = Vue.split(&arena, &source);
         let measured = hooks::Armed::new(hooks::Fault::None);
         let owner = Vue.observe_vue1_descriptor(&arena, &source, options());
@@ -234,7 +234,7 @@ fn selected_envelope_preserves_original_body_holes_boundaries_recovery_and_comme
             TextRefusal::Boundary(TextBoundaryKind::EncodedDelimiter),
         ),
     ] {
-        let source = vize_l0::cstr!("<template>{body}</template>");
+        let source = vize_shared_lib::cstr!("<template>{body}</template>");
         let owner = Vue.observe_vue1_descriptor(&arena, &source, options());
         let component = owner.selected().unwrap().component();
         assert_eq!(check_fidelity(component.tree()), Ok(()));

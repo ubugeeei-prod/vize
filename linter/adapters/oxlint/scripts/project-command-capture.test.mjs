@@ -188,15 +188,15 @@ function sourceMatrixAuthority(t) {
     return { path: physical, bytes: Buffer.byteLength(bytes), sha256: digest(bytes) };
   };
   const native = file("source.cjs", "module.exports={authoredImage:true};\n");
-  const packageDir = path.join(root, "npm/linter/oxlint");
+  const packageDir = path.join(root, "linter/adapters/oxlint");
   fs.mkdirSync(path.join(packageDir, "scripts"), { recursive: true });
-  fs.mkdirSync(path.join(root, "npm/native"));
+  fs.mkdirSync(path.join(root, "ffi/node"), { recursive: true });
   fs.copyFileSync(
     fileURLToPath(new URL("./project-native-staging.ts", import.meta.url)),
     path.join(packageDir, "scripts/project-native-staging.ts"),
   );
   fs.writeFileSync(
-    path.join(root, "npm/native/index.js"),
+    path.join(root, "ffi/node/index.js"),
     readToolingProgram(
       new URL("./test-programs/project-command-capture/load-staged-binding.cjs", import.meta.url),
     ),

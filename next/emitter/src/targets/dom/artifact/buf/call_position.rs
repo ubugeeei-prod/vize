@@ -163,7 +163,7 @@ fn quoted_end(bytes: &[u8], start: usize) -> usize {
 #[cfg(test)]
 mod tests {
     use super::{helper_call_position, underscore_call_sites};
-    use vize_l0::String;
+    use vize_shared_lib::String;
 
     #[test]
     fn scans_helper_calls_without_picking_up_strings_comments_or_members() {

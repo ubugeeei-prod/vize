@@ -5,7 +5,7 @@
 //! named value for a key the runtime takes from the spread instead.
 
 use super::generate_virtual_ts;
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 const FALLTHROUGH_PROBE_MARKER: &str = "const $FallthroughProps_";
 
@@ -38,7 +38,7 @@ fn generated_props_literal(template: &str) -> vize_carton::String {
 const bag = { count: 1 }
 "#;
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);
@@ -135,7 +135,7 @@ const second = { label: 'ok' }
     let template =
         r#"<Child :count="2" v-bind="first" label="middle" v-bind="second" tone="info" />"#;
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);
@@ -186,7 +186,7 @@ const key = 'data-id'
 "#;
     let template = r#"<Child :[key]="1" :count="1" :count="2" />"#;
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);
@@ -324,7 +324,7 @@ const value = { missing: 'bad' }
 "#;
     let template = r#"<Child :count="value.missing" v-bind="bag" />"#;
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);
@@ -375,7 +375,7 @@ const bag = { count: 1 }
 "#;
     let template = r#"<Child v-bind="{ as, count: bag.missing }" />"#;
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);
@@ -411,7 +411,7 @@ const bag = { count: 1 }
         .unwrap_or_else(|| {
             panic!(
                 "following member must have a precise mapping: spreads={:?} mappings={:?}",
-                vize_croquis::facts::component_usage_list(&summary)[0].spread_props,
+                vize_semantic::facts::component_usage_list(&summary)[0].spread_props,
                 output.mapping.spans()
             )
         });
@@ -454,7 +454,7 @@ const items = ["local"]
   </div>
 </div>"#;
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);
@@ -496,7 +496,7 @@ defineProps<{ as: number }>()
   </template>
 </Provider>"#;
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);

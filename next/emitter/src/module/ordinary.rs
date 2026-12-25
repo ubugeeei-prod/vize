@@ -2,8 +2,8 @@
 
 use super::setup::COMPONENT_BINDING;
 use crate::write::{LinkSink, Writer};
-use vize_l0::Span;
-use vize_l2::lang::js::VueOrdinaryEmpty;
+use vize_ir_l2::lang::js::VueOrdinaryEmpty;
+use vize_shared_lib::Span;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum OrdinaryEmitErrorKind {
@@ -25,8 +25,8 @@ pub struct OrdinaryEmitError {
 ///
 /// A setup capability cannot substitute for this ordinary certificate:
 /// ```compile_fail
-/// use vize_l2::lang::js::VueSetup;
-/// use vize_l4::{module::ordinary::emit_ordinary_empty, write::NoLinks};
+/// use vize_ir_l2::lang::js::VueSetup;
+/// use vize_compiler_emitter::{module::ordinary::emit_ordinary_empty, write::NoLinks};
 /// fn substitute(setup: &VueSetup<'_, '_, '_, '_>) {
 ///     let _ = emit_ordinary_empty::<NoLinks>(setup);
 /// }

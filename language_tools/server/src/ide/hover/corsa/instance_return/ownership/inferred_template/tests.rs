@@ -10,7 +10,7 @@ fn owns(source: &str, needle: &str) -> bool {
     ownership::at_context(&ctx)
 }
 
-fn source(script: &str, template: &str) -> vize_l0::String {
+fn source(script: &str, template: &str) -> vize_shared_lib::String {
     format!("<script setup lang=\"ts\">{script}</script><template>{template}</template>").into()
 }
 

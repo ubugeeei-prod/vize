@@ -6,7 +6,7 @@ fn exact_integrated_source_reconstructs_the_merge_base() {
         let current = std::fs::read_to_string(support::dependency_owner(file.path)).unwrap();
         source_before(file.path, current);
     }
-    preamble_before(vize_canon::virtual_ts::SHARED_PREAMBLE_DTS);
+    preamble_before(vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS);
     assert_eq!(source_before("unrelated", "same".to_owned()), "same");
 }
 
@@ -22,6 +22,6 @@ fn missing_duplicate_and_foreign_integrated_bytes_are_refused() {
             assert!(std::panic::catch_unwind(|| source_before(file.path, changed)).is_err());
         }
     }
-    let current = vize_canon::virtual_ts::SHARED_PREAMBLE_DTS;
+    let current = vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS;
     assert!(std::panic::catch_unwind(|| preamble_before(&format!("{current}\n"))).is_err());
 }

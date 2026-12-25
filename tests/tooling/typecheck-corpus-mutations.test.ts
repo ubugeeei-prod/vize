@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 
-import type { Diagnostic } from "../../tools/benchmarks/scripts/typecheck-corpus-pair-parse.ts";
+import type { Diagnostic } from "../../.x/benchmarks/scripts/typecheck-corpus-pair-parse.ts";
 import {
   type LaneJudgement,
   type Mutation,
@@ -16,8 +16,8 @@ import {
   mutateSources,
   referenceAnswer,
   renderMutations,
-} from "../../tools/benchmarks/scripts/typecheck-corpus-mutations.ts";
-import { CORPORA } from "../../tools/benchmarks/scripts/typecheck-corpus-pair.ts";
+} from "../../.x/benchmarks/scripts/typecheck-corpus-mutations.ts";
+import { CORPORA } from "../../.x/benchmarks/scripts/typecheck-corpus-pair.ts";
 import { root } from "./support/github-workflows.ts";
 
 const SOURCE = `<template>

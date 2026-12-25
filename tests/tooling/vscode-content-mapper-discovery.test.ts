@@ -5,7 +5,7 @@ import { test } from "node:test";
 import vm from "node:vm";
 
 const source = fs.readFileSync(
-  new URL("../../editors/vscode/src/content-mapper-discovery.ts", import.meta.url),
+  new URL("../../language_tools/editors/vscode/src/content-mapper-discovery.ts", import.meta.url),
   "utf8",
 );
 

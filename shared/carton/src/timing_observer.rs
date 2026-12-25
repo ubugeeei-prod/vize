@@ -1,8 +1,8 @@
 //! The timing observer: one profile span per **walk**, not per pass.
 //!
-//! Costs are recorded through `vize_l0::profiler`, whose export is P0-11's
-//! [`profile-export.schema.json`](../../../../docs/davinci/plan/profile-export.schema.json).
-//! Attribution reuses `vize_l0::profiler::SpanAttribution` — the
+//! Costs are recorded through `vize_shared_lib::profiler`, whose export is P0-11's
+//! [`profile-export.schema.json`](../../../docs/next/plan/profile-export.schema.json).
+//! Attribution reuses `vize_shared_lib::profiler::SpanAttribution` — the
 //! `{stage, pass, file_id, block, span}` builders that already exist for
 //! exactly this — rather than introducing a second attribution model, which is
 //! the failure the P0-11 scaffolding was landed early to prevent.
@@ -13,22 +13,22 @@
 //! A timer per pass would report three walks' worth of enter/exit overhead
 //! that was never paid, and — worse — would be believed, because the numbers
 //! would look plausible. So the span opens at
-//! [`PassEvent::is_group_entry`](vize_l0::pass::PassEvent::is_group_entry) and closes
-//! at [`is_group_exit`](vize_l0::pass::PassEvent::is_group_exit), and its attribution
+//! [`PassEvent::is_group_entry`](vize_shared_lib::pass::PassEvent::is_group_entry) and closes
+//! at [`is_group_exit`](vize_shared_lib::pass::PassEvent::is_group_exit), and its attribution
 //! names the pass that **leads** the group. Which passes shared the walk is
 //! recoverable from the pipeline itself
-//! ([`PassEvent::group_members`](vize_l0::pass::PassEvent::group_members)); what is not
+//! ([`PassEvent::group_members`](vize_shared_lib::pass::PassEvent::group_members)); what is not
 //! recoverable, once thrown away, is the fact that they shared it.
 //!
 //! # Cost when profiling is off
 //!
-//! `vize_l0::profiler` is globally gated by one relaxed atomic load, and
+//! `vize_shared_lib::profiler` is globally gated by one relaxed atomic load, and
 //! this observer takes no timestamp until it has passed that check. Attaching
 //! the observer with profiling disabled therefore costs one atomic load per
 //! walk — not per node, and not per pass.
 
-use vize_l0::pass::{FailEvent, PassEvent, PassObserver, Pipeline, WalkTiming};
-use vize_l0::profiler::global_profiler;
+use vize_shared_lib::pass::{FailEvent, PassEvent, PassObserver, Pipeline, WalkTiming};
+use vize_shared_lib::profiler::global_profiler;
 
 /// Records one profile span per fused walk.
 #[derive(Debug)]
@@ -36,7 +36,7 @@ pub struct TimingObserver {
     /// The dotted span key every walk records under.
     key: &'static str,
     /// The open walk's guard, if profiling is on and a walk is open.
-    open: WalkTiming<vize_l0::profiler::Timer>,
+    open: WalkTiming<vize_shared_lib::profiler::Timer>,
     /// Walks whose span was actually recorded (profiling on).
     pub recorded_walks: u32,
 }

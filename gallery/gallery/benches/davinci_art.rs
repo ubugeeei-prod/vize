@@ -3,7 +3,7 @@
 //! Each case measures one whole `parse_art` call — the SFC split, the L1
 //! tree of the `<art>` block, the variants and the `defineArt()` reader —
 //! over a pinned input shaped like the Musea benchmark corpus
-//! (`tools/benchmarks/scripts/musea-corpus.mjs`) and the in-repo gallery.
+//! (`.x/benchmarks/scripts/musea-corpus.mjs`) and the in-repo gallery.
 //! `budgets.toml [bench]` pins the exact `allocs` of each, so a change that
 //! re-introduces work (the full script-setup analysis for `defineArt()`, the
 //! per-style `v-bind()` scan, an owned copy per block) fails the CI
@@ -17,8 +17,8 @@
 
 use criterion::{Criterion, criterion_group};
 use davinci_harness::stage::bench_stage_with_metrics;
-use vize_l0::cstr;
-use vize_musea::{Allocator, ArtParseOptions, parse_art};
+use vize_gallery::{Allocator, ArtParseOptions, parse_art};
+use vize_shared_lib::cstr;
 
 /// The corpus's majority shape: `defineArt()` metadata, three variants, two
 /// style blocks (file 1 of the Musea benchmark corpus).
@@ -146,7 +146,7 @@ fn davinci_art(criterion: &mut Criterion) {
     bench_case(
         criterion,
         &cstr!("musea_parse_art_inline"),
-        "fixture:crates/vize_musea/benches/fixtures/inline-badge.vue.txt",
+        "fixture:gallery/gallery/benches/fixtures/inline-badge.vue.txt",
         INLINE,
     );
     // Preserve every parsed field, including the explicit defineArt target.

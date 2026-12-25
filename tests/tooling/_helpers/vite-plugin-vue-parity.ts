@@ -32,7 +32,7 @@ const optionGroups = ["features", "script", "style", "template"] as const;
 const nonHookPluginKeys = new Set(["api", "name"]);
 
 const requireFromBench = createRequire(
-  path.join(repoRoot, "tools", "benchmarks", "scripts", "package.json"),
+  path.join(repoRoot, ".x", "benchmarks", "scripts", "package.json"),
 );
 
 /** Instantiate the pinned upstream plugin for behavioral parity probes. */
@@ -83,7 +83,7 @@ function createOptionsProgram(): { checker: ts.TypeChecker; source: ts.SourceFil
   // module from there.
   const probePath = path.join(
     repoRoot,
-    "tools",
+    ".x",
     "benchmarks",
     "scripts",
     "__vize_plugin_vue_option_probe__.ts",

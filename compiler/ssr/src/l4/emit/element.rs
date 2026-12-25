@@ -3,9 +3,9 @@
 //! `<select v-model>`), and the end tag.
 
 use vize_atelier_core::RuntimeHelper;
-use vize_l0::cstr;
-use vize_l2::op as l2;
-use vize_l4::targets::dom::artifact::TransformContent;
+use vize_compiler_emitter::targets::dom::artifact::TransformContent;
+use vize_ir_l2::op as l2;
+use vize_shared_lib::cstr;
 
 use super::{Emitter, Flags, Result, attrs, merged, model, plan_source};
 use crate::codegen::helpers::escape_html;
@@ -29,9 +29,9 @@ enum Content<'r, 'a> {
     /// `v-text`: the interpolated value, children ignored.
     Text(&'r l2::VueTextOp<'a>),
     /// `<textarea value="…">`: the escaped static value, children ignored.
-    TextareaStatic(vize_l0::String),
+    TextareaStatic(vize_shared_lib::String),
     /// `<textarea :value>` / `<textarea v-model>`: the interpolated value.
-    TextareaValue(&'r vize_l2::expr::ExprRef<'a>),
+    TextareaValue(&'r vize_ir_l2::expr::ExprRef<'a>),
     /// `<select v-model>`: children see the model read.
     SelectModel(&'r l2::ModelOp<'a>),
 }
@@ -110,7 +110,7 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
         }
         self.ctx.push_string_part_static(">");
 
-        let void = vize_l0::is_void_tag(tag);
+        let void = vize_shared_lib::is_void_tag(tag);
         if void {
             if !element.children.ops.is_empty() {
                 return Err(LegacyReason::Structure.into());

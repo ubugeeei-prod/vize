@@ -1,5 +1,5 @@
 import { readToolingProgram } from "./support/program-path.ts";
-import { requireRustTier } from "../../tools/support/compat/github/require-rust-tier.ts";
+import { requireRustTier } from "../../.x/support/compat/github/require-rust-tier.ts";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -7,30 +7,31 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import type { CargoMetadata } from "../../tools/support/compat/github/plan-affected-rust.ts";
-import { planPrChecks, prCheckOutputs } from "../../tools/support/compat/github/plan-pr-checks.ts";
-import { inJavascriptRoots } from "../../tools/support/repository-layout.ts";
+import type { CargoMetadata } from "../../.x/support/compat/github/plan-affected-rust.ts";
+import { planPrChecks, prCheckOutputs } from "../../.x/support/compat/github/plan-pr-checks.ts";
+import { inJavascriptRoots, rustPackageDirectory } from "../../.x/support/repository-layout.ts";
 
+const checkout = fileURLToPath(new URL("../..", import.meta.url));
 function metadata(root = "/repo"): CargoMetadata {
-  const names = ["vize_armature", "vize_curator", "vize_relief", "vize_vitrine", "vize_l4"];
+  const names = ["vize_parser", "vize_inspector", "vize_ast", "vize_ffi", "vize_compiler_emitter"];
   return {
     workspace_root: root,
     workspace_members: names,
     packages: names.map((name) => ({
       id: name,
       name,
-      manifest_path: `${root}/crates/${name}/Cargo.toml`,
-      dependencies: ["vize_vitrine", "vize_l4"].includes(name)
-        ? [{ path: `${root}/crates/vize_armature` }]
+      manifest_path: `${root}/${rustPackageDirectory(checkout, name)}/Cargo.toml`,
+      dependencies: ["vize_ffi", "vize_compiler_emitter"].includes(name)
+        ? [{ path: `${root}/compiler/parser` }]
         : [],
     })),
   };
 }
 const workspace = [
-  { name: "@vizejs/native", path: "npm/native", dependencies: [] },
-  { name: "@vizejs/cli", path: "npm/cli", dependencies: ["@vizejs/native"] },
-  { name: "@vizejs/ui", path: "npm/ui", dependencies: ["@vizejs/native"] },
-  { name: "@vizejs/oxlint", path: "npm/linter/oxlint", dependencies: ["@vizejs/native"] },
+  { name: "@vizejs/native", path: "ffi/node", dependencies: [] },
+  { name: "@vizejs/cli", path: "cli/npm/vize", dependencies: ["@vizejs/native"] },
+  { name: "@vizejs/ui", path: "ui/ui", dependencies: ["@vizejs/native"] },
+  { name: "@vizejs/oxlint", path: "linter/adapters/oxlint", dependencies: ["@vizejs/native"] },
 ];
 const plan = (paths: string[], eventName = "pull_request") =>
   planPrChecks({ paths, eventName, labels: [], workspace, cargoMetadata: metadata() });
@@ -38,20 +39,20 @@ const allPackages = metadata().workspace_members.toSorted();
 
 test("daily source contracts cover the real Rust/docs failures without widening package-only inputs", () => {
   const originalFailures = [
-    "crates/vize_atelier_dom/tests/dev_root_fragment.rs",
-    "crates/vize_canon/src/batch/virtual_project/content_mapper_config.rs",
+    "compiler/vdom/tests/dev_root_fragment.rs",
+    "typechecker/typechecker/src/batch/virtual_project/content_mapper_config.rs",
     "docs/content/ja/guide/content-mapper.md",
   ];
   for (const event of ["pull_request", "merge_group"]) {
     for (const path of [
       ...originalFailures,
-      "crates/vize_canon/src/batch/virtual_project/content_mapper/directive_tests.rs",
+      "typechecker/typechecker/src/batch/virtual_project/content_mapper/directive_tests.rs",
       "docs/content/guide/content-mapper.md",
       "docs/scripts/i18n/reviewed.ts",
-      "docs/davinci/plan/assertion-allowlist.toml",
-      "tools/commands/davinci/assertion-lint.rs",
-      "tools/support/common.rs",
-      "tools/support/compat/davinci/lib/consumer-migration-scan.ts",
+      "docs/next/plan/assertion-allowlist.toml",
+      ".x/commands/next/assertion-lint.rs",
+      ".x/support/common.rs",
+      ".x/support/compat/next/lib/consumer-migration-scan.ts",
       "tests/tooling/davinci-assertion-lint.test.ts",
       "tests/tooling/davinci-consumer-migration-surfaces.test.mjs",
       "tests/tooling/docs-reviewed-translations.test.ts",
@@ -75,7 +76,7 @@ test("daily source contracts cover the real Rust/docs failures without widening 
       "tests/tooling/typecheck-divergence.test.ts",
       "tests/tooling/typecheck-baseline-usability.test.ts",
       "tests/tooling/typecheck-baseline-provider.test.ts",
-      "tools/commands/fixtures/baseline_usability.rs",
+      ".x/commands/fixtures/baseline_usability.rs",
       ".github/workflows/pr-rust-checks.yml",
       "Cargo.lock",
       "new-runtime/lib.rs",
@@ -88,7 +89,7 @@ test("daily source contracts cover the real Rust/docs failures without widening 
     const unknownBase = plan([], event);
     assert.equal(unknownBase.sourceContracts, true, "an unknown predecessor cannot skip contracts");
     assert.equal(prCheckOutputs(unknownBase)["source-contracts"], "true");
-    for (const path of ["npm/ui/src/Button.ts", "npm/linter/oxlint/src/runtime.ts", "README.md"]) {
+    for (const path of ["ui/ui/src/Button.ts", "linter/adapters/oxlint/src/runtime.ts", "README.md"]) {
       const selected = plan([path], event);
       assert.equal(selected.sourceContracts, false, path);
       assert.equal(prCheckOutputs(selected)["source-contracts"], "false", path);
@@ -99,14 +100,14 @@ test("daily source contracts cover the real Rust/docs failures without widening 
 test("every docs, tooling and JS-only PR gets the real Relief compiler baseline", () => {
   for (const path of [
     "docs/guide.md",
-    "tools/support/release/preflight.ts",
-    "npm/linter/oxlint/src/index.ts",
+    ".x/support/release/preflight.ts",
+    "linter/adapters/oxlint/src/index.ts",
   ]) {
     const selected = plan([path]);
     const outputs = prCheckOutputs(selected);
     assert.equal(outputs.rust, "true", path);
-    assert.deepEqual(selected.rust.packages, ["vize_relief"], path);
-    assert.deepEqual(selected.rust.cargoArgs, ["--package", "vize_relief"]);
+    assert.deepEqual(selected.rust.packages, ["vize_ast"], path);
+    assert.deepEqual(selected.rust.cargoArgs, ["--package", "vize_ast"]);
     assert.deepEqual(
       selected.rust.testMatrix.include.map((entry) => entry.cohort),
       ["compiler"],
@@ -118,9 +119,9 @@ test("every docs, tooling and JS-only PR gets the real Relief compiler baseline"
 });
 
 test("Rust PRs validate their actual reverse dependency closure without replacing it with baseline", () => {
-  assert.deepEqual(plan(["crates/vize_curator/src/lib.rs"]).rust.packages, ["vize_curator"]);
-  const compiler = plan(["crates/vize_armature/src/lib.rs"]);
-  assert.deepEqual(compiler.rust.packages, ["vize_armature", "vize_l4", "vize_vitrine"]);
+  assert.deepEqual(plan(["inspector/inspector/src/lib.rs"]).rust.packages, ["vize_inspector"]);
+  const compiler = plan(["compiler/parser/src/lib.rs"]);
+  assert.deepEqual(compiler.rust.packages, ["vize_compiler_emitter", "vize_ffi", "vize_parser"]);
   assert.deepEqual(
     compiler.rust.testMatrix.include.map((entry) => entry.cohort),
     ["compiler", "cli-and-integrations"],
@@ -128,12 +129,9 @@ test("Rust PRs validate their actual reverse dependency closure without replacin
   assert.deepEqual(compiler.js.groups, ["builders", "ui", "oxlint"]);
   // Ordinary PRs execute the affected native observations before merging.
   assert.equal(compiler.native.matrix.lane.length, 8);
-  assert.equal(
-    plan(["crates/vize_armature/src/lib.rs"], "merge_group").native.matrix.lane.length,
-    8,
-  );
+  assert.equal(plan(["compiler/parser/src/lib.rs"], "merge_group").native.matrix.lane.length, 8);
   const fullCi = planPrChecks({
-    paths: ["crates/vize_armature/src/lib.rs"],
+    paths: ["compiler/parser/src/lib.rs"],
     eventName: "pull_request",
     labels: ["full-ci"],
     workspace,
@@ -154,9 +152,9 @@ test("unknown, shared, deleted and empty PR inputs retain full workspace validat
 test("every merge candidate checks all Rust packages without widening actual JS/native changes", () => {
   for (const path of [
     "docs/guide.md",
-    "npm/linter/oxlint/src/index.ts",
-    "crates/vize_curator/src/lib.rs",
-    "crates/vize_armature/src/lib.rs",
+    "linter/adapters/oxlint/src/index.ts",
+    "inspector/inspector/src/lib.rs",
+    "compiler/parser/src/lib.rs",
   ]) {
     const pr = plan([path]);
     const merge = plan([path], "merge_group");
@@ -176,9 +174,9 @@ test("every merge candidate checks all Rust packages without widening actual JS/
 test("missing baseline or Cargo metadata fails planning instead of silently skipping Rust", () => {
   const withoutRelief = metadata();
   withoutRelief.workspace_members = withoutRelief.workspace_members.filter(
-    (name) => name !== "vize_relief",
+    (name) => name !== "vize_ast",
   );
-  withoutRelief.packages = withoutRelief.packages.filter((pkg) => pkg.name !== "vize_relief");
+  withoutRelief.packages = withoutRelief.packages.filter((pkg) => pkg.name !== "vize_ast");
   assert.throws(
     () =>
       planPrChecks({
@@ -188,7 +186,7 @@ test("missing baseline or Cargo metadata fails planning instead of silently skip
         workspace,
         cargoMetadata: withoutRelief,
       }),
-    /missing required vize_relief baseline/,
+    /missing required vize_ast baseline/,
   );
   assert.throws(
     () =>
@@ -211,8 +209,8 @@ test("the real CLI reads offline metadata for docs PRs and emits mandatory PR/MQ
       readToolingProgram("commands/pr-required-rust/cargo.cjs.in", { NODE: process.execPath }),
       { mode: 0o755 },
     );
-    mkdirSync(join(cwd, "npm/native"), { recursive: true });
-    writeFileSync(join(cwd, "npm/native/package.json"), JSON.stringify({ name: "@vizejs/native" }));
+    mkdirSync(join(cwd, "ffi/node"), { recursive: true });
+    writeFileSync(join(cwd, "ffi/node/package.json"), JSON.stringify({ name: "@vizejs/native" }));
     writeFileSync(join(cwd, "pnpm-workspace.yaml"), 'packages:\n  - "npm/*"\n');
     writeFileSync(join(cwd, "README.md"), "before\n");
     git("init", "-q");
@@ -229,7 +227,7 @@ test("the real CLI reads offline metadata for docs PRs and emits mandatory PR/MQ
         process.execPath,
         [
           fileURLToPath(
-            new URL("../../tools/support/compat/github/plan-pr-checks.ts", import.meta.url),
+            new URL("../../.x/support/compat/github/plan-pr-checks.ts", import.meta.url),
           ),
           base,
           git("rev-parse", "HEAD"),
@@ -259,7 +257,7 @@ test("the real CLI reads offline metadata for docs PRs and emits mandatory PR/MQ
       assert.equal(outputs.rust, "true");
       assert.deepEqual(
         JSON.parse(outputs["rust-plan"]).packages,
-        event === "pull_request" ? ["vize_relief"] : allPackages,
+        event === "pull_request" ? ["vize_ast"] : allPackages,
       );
       assert.equal(outputs.js, "false");
       assert.deepEqual(JSON.parse(outputs["native-runtime-matrix"]), { lane: ["none"] });

@@ -1,5 +1,5 @@
+use vize_ast::ExpressionNode;
 use vize_carton::{CompactString, String};
-use vize_relief::ExpressionNode;
 
 pub(super) fn slot_argument_name(
     arg: Option<&ExpressionNode<'_>>,

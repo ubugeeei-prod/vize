@@ -1,7 +1,7 @@
 //! Optional original facts captured by the projection before realization.
 
-use vize_l0::Span;
-use vize_l2::op::{ComponentOp, ElementOp};
+use vize_ir_l2::op::{ComponentOp, ElementOp};
+use vize_shared_lib::Span;
 
 pub(super) trait ProjectionSink {
     fn slot_range(&mut self, _element: &ElementOp<'_>, _authored: Span) {}

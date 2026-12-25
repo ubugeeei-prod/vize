@@ -12,22 +12,22 @@
       "inputs": {
         "files": [
           {
-            "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/textarea-model.input.txt",
+            "path": "compiler/ssr/tests/fixtures/fix-history-next/textarea-model.input.txt",
             "sha256": "c3a529ad8dc823b0e5338020686459a83b44182c70767aeb5c331e6296d4b42f",
             "role": "entry"
           }
         ]
       },
       "options": {
-        "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/textarea-model.expected.json",
+        "path": "compiler/ssr/tests/fixtures/fix-history-next/textarea-model.expected.json",
         "sha256": "5739aaddb0d1d6b623ff5ae02c39ff63c869d826c065292a65c3da12da5d6fd9"
       },
       "reference": {
-        "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/textarea-model.expected.json",
+        "path": "compiler/ssr/tests/fixtures/fix-history-next/textarea-model.expected.json",
         "sha256": "5739aaddb0d1d6b623ff5ae02c39ff63c869d826c065292a65c3da12da5d6fd9"
       },
       "historicalObservation": {
-        "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/capture-c2451/first.stdout.json",
+        "path": "compiler/ssr/tests/fixtures/fix-history-next/capture-c2451/first.stdout.json",
         "sha256": "27f53d1ece55ea1f63f496bef0700d432491e9679aba63ac4cfb9be72e4481ec"
       },
       "provenance": {
@@ -38,7 +38,7 @@
           }
         ],
         "witness": {
-          "path": "crates/vize_atelier_ssr/src/lib.rs",
+          "path": "compiler/ssr/src/lib.rs",
           "symbol": "test_ssr_v_model_textarea_renders_bound_value"
         }
       },
@@ -61,42 +61,42 @@
       "inputs": {
         "files": [
           {
-            "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/slot-fallback-vnode.input.txt",
+            "path": "compiler/ssr/tests/fixtures/fix-history-next/slot-fallback-vnode.input.txt",
             "sha256": "465b18b3bfebc61f26fbad82682359ee46881d0f485d8ea474fe3778ef6de0d4",
             "role": "entry"
           }
         ]
       },
       "options": {
-        "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/slot-fallback-vnode.expected.json",
+        "path": "compiler/ssr/tests/fixtures/fix-history-next/slot-fallback-vnode.expected.json",
         "sha256": "5ebc501d34723565b01309f47875a360883429c579a67aa3689dbfd4178dfc77"
       },
       "reference": {
-        "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/slot-fallback-vnode.expected.json",
+        "path": "compiler/ssr/tests/fixtures/fix-history-next/slot-fallback-vnode.expected.json",
         "sha256": "5ebc501d34723565b01309f47875a360883429c579a67aa3689dbfd4178dfc77"
       },
       "referenceHistory": [
         {
-          "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/slot-fallback-vnode-current.expected.json",
-          "sha256": "ea0cd3c0d484b6699ff2e51094a5a04bc9f460df3e5d87277c764d8885659d2f",
+          "path": "compiler/ssr/tests/fixtures/fix-history-next/slot-fallback-vnode-current.expected.json",
+          "sha256": "2f71559ffdfc1a151e15bb5eb5b034bd03b485edcb60761421fdf6a267601d90",
           "supersedesSha256": "5ebc501d34723565b01309f47875a360883429c579a67aa3689dbfd4178dfc77",
           "issue": "https://github.com/ubugeeei-prod/vize/issues/9455"
         },
         {
-          "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/slot-fallback-vnode.scalar-text-11610.expected.json",
+          "path": "compiler/ssr/tests/fixtures/fix-history-next/slot-fallback-vnode.scalar-text-11610.expected.json",
           "sha256": "01f5dd9506f0a9f035fe006dfd1a77325b3a4f026aa55b2b08a39ada651cf77d",
-          "supersedesSha256": "ea0cd3c0d484b6699ff2e51094a5a04bc9f460df3e5d87277c764d8885659d2f",
+          "supersedesSha256": "2f71559ffdfc1a151e15bb5eb5b034bd03b485edcb60761421fdf6a267601d90",
           "issue": "https://github.com/ubugeeei-prod/vize/issues/11610"
         }
       ],
       "currentReference": {
-        "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/slot-fallback-vnode.slot-scope-14442.expected.json",
-        "sha256": "698315a190c6d14465c957b274cbc08982b0640a3d8028437dec8dd8fc0b4fa1",
+        "path": "compiler/ssr/tests/fixtures/fix-history-next/slot-fallback-vnode.slot-scope-14442.expected.json",
+        "sha256": "c4da0c3dd11c4fc8454a73c602e2f30bd05677ab22a57580cafb777bcaca8d3a",
         "supersedesSha256": "01f5dd9506f0a9f035fe006dfd1a77325b3a4f026aa55b2b08a39ada651cf77d",
         "issue": "https://github.com/ubugeeei-prod/vize/issues/14442"
       },
       "historicalObservation": {
-        "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/capture-c2451/first.stdout.json",
+        "path": "compiler/ssr/tests/fixtures/fix-history-next/capture-c2451/first.stdout.json",
         "sha256": "27f53d1ece55ea1f63f496bef0700d432491e9679aba63ac4cfb9be72e4481ec"
       },
       "provenance": {
@@ -107,7 +107,7 @@
           }
         ],
         "witness": {
-          "path": "crates/vize_atelier_ssr/src/component_tests.rs",
+          "path": "compiler/ssr/src/component_tests.rs",
           "symbol": "test_ssr_slot_outlet_fallback_survives_vnode_branch"
         }
       },
@@ -130,28 +130,28 @@
       "inputs": {
         "files": [
           {
-            "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/component-slot-props.input.txt",
+            "path": "compiler/ssr/tests/fixtures/fix-history-next/component-slot-props.input.txt",
             "sha256": "220c156bb2d4e5bc1fb46c732288a63eb4d08f7a6601621af8126d15aca615bb",
             "role": "entry"
           }
         ]
       },
       "options": {
-        "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/component-slot-props.expected.json",
+        "path": "compiler/ssr/tests/fixtures/fix-history-next/component-slot-props.expected.json",
         "sha256": "84b813f65e6423494a52f2bdee1fa1a6a36562dd6ed3e11e90629db9a05d69b7"
       },
       "reference": {
-        "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/component-slot-props.expected.json",
+        "path": "compiler/ssr/tests/fixtures/fix-history-next/component-slot-props.expected.json",
         "sha256": "84b813f65e6423494a52f2bdee1fa1a6a36562dd6ed3e11e90629db9a05d69b7"
       },
       "currentReference": {
-        "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/component-slot-props.slot-scope-14442.expected.json",
-        "sha256": "8a7369399cc03256683e9d0ab4bcb6a2e2882a1df7e03c5eb220f1ae39068bb0",
+        "path": "compiler/ssr/tests/fixtures/fix-history-next/component-slot-props.slot-scope-14442.expected.json",
+        "sha256": "50db90c0caeeef39dd0154ed3b6b26b557331884cf6cf305112003a6c95063c8",
         "supersedesSha256": "4d7022bb5c3225295069b0576070ec5ae25ff607f9563795fa3b989f9904f018",
         "issue": "https://github.com/ubugeeei-prod/vize/issues/14442"
       },
       "historicalObservation": {
-        "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/capture-c2451/first.stdout.json",
+        "path": "compiler/ssr/tests/fixtures/fix-history-next/capture-c2451/first.stdout.json",
         "sha256": "27f53d1ece55ea1f63f496bef0700d432491e9679aba63ac4cfb9be72e4481ec"
       },
       "provenance": {
@@ -162,7 +162,7 @@
           }
         ],
         "witness": {
-          "path": "crates/vize_atelier_ssr/src/component_tests.rs",
+          "path": "compiler/ssr/src/component_tests.rs",
           "symbol": "test_ssr_component_level_v_slot_binds_props"
         }
       },
@@ -179,7 +179,7 @@
       },
       "referenceHistory": [
         {
-          "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/component-slot-props.scalar-text-11610.expected.json",
+          "path": "compiler/ssr/tests/fixtures/fix-history-next/component-slot-props.scalar-text-11610.expected.json",
           "sha256": "4d7022bb5c3225295069b0576070ec5ae25ff607f9563795fa3b989f9904f018",
           "supersedesSha256": "84b813f65e6423494a52f2bdee1fa1a6a36562dd6ed3e11e90629db9a05d69b7",
           "issue": "https://github.com/ubugeeei-prod/vize/issues/11610"
@@ -193,28 +193,28 @@
       "inputs": {
         "files": [
           {
-            "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/named-scoped-slot.input.txt",
+            "path": "compiler/ssr/tests/fixtures/fix-history-next/named-scoped-slot.input.txt",
             "sha256": "41a5a6cf03ef53ede45b456ce769fc25af68cdd9ac099dd091a16e5a89e7c635",
             "role": "entry"
           }
         ]
       },
       "options": {
-        "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/named-scoped-slot.expected.json",
+        "path": "compiler/ssr/tests/fixtures/fix-history-next/named-scoped-slot.expected.json",
         "sha256": "898551035bded41371b19a0361b7fdff76fb62d3764e420e09ff5f0d698ceb31"
       },
       "reference": {
-        "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/named-scoped-slot.expected.json",
+        "path": "compiler/ssr/tests/fixtures/fix-history-next/named-scoped-slot.expected.json",
         "sha256": "898551035bded41371b19a0361b7fdff76fb62d3764e420e09ff5f0d698ceb31"
       },
       "currentReference": {
-        "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/named-scoped-slot.slot-scope-14442.expected.json",
-        "sha256": "75a15e21397eaf84bd1aa5e541fad888eb6ae0105868e68a3300a3f44999321d",
+        "path": "compiler/ssr/tests/fixtures/fix-history-next/named-scoped-slot.slot-scope-14442.expected.json",
+        "sha256": "584091fc42c26447955cb791344900df441b132a5ba457b78782987c4083ec46",
         "supersedesSha256": "c12a182c03edafc219522b1a3c475d2d56509a13a0d543664cfc5fd4fcf1c868",
         "issue": "https://github.com/ubugeeei-prod/vize/issues/14442"
       },
       "historicalObservation": {
-        "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/capture-c2451/first.stdout.json",
+        "path": "compiler/ssr/tests/fixtures/fix-history-next/capture-c2451/first.stdout.json",
         "sha256": "27f53d1ece55ea1f63f496bef0700d432491e9679aba63ac4cfb9be72e4481ec"
       },
       "provenance": {
@@ -225,7 +225,7 @@
           }
         ],
         "witness": {
-          "path": "crates/vize_atelier_ssr/src/component_tests.rs",
+          "path": "compiler/ssr/src/component_tests.rs",
           "symbol": "test_ssr_named_scoped_slot_keeps_props_in_vnode_fallback"
         }
       },
@@ -242,7 +242,7 @@
       },
       "referenceHistory": [
         {
-          "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/named-scoped-slot.scalar-text-11610.expected.json",
+          "path": "compiler/ssr/tests/fixtures/fix-history-next/named-scoped-slot.scalar-text-11610.expected.json",
           "sha256": "c12a182c03edafc219522b1a3c475d2d56509a13a0d543664cfc5fd4fcf1c868",
           "supersedesSha256": "898551035bded41371b19a0361b7fdff76fb62d3764e420e09ff5f0d698ceb31",
           "issue": "https://github.com/ubugeeei-prod/vize/issues/11610"
@@ -256,22 +256,22 @@
       "inputs": {
         "files": [
           {
-            "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/component-lone-spread.input.txt",
+            "path": "compiler/ssr/tests/fixtures/fix-history-next/component-lone-spread.input.txt",
             "sha256": "8ba30b7588fa7cc07546cb3f4eb9b3dc502c661b2e2082a3118bf3b2497648a7",
             "role": "entry"
           }
         ]
       },
       "options": {
-        "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/component-lone-spread.expected.json",
+        "path": "compiler/ssr/tests/fixtures/fix-history-next/component-lone-spread.expected.json",
         "sha256": "eb92b6e429e2d39e9b2de667e850d0bc1a19198790e2ebdb337c9555c264a244"
       },
       "reference": {
-        "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/component-lone-spread.expected.json",
+        "path": "compiler/ssr/tests/fixtures/fix-history-next/component-lone-spread.expected.json",
         "sha256": "eb92b6e429e2d39e9b2de667e850d0bc1a19198790e2ebdb337c9555c264a244"
       },
       "historicalObservation": {
-        "path": "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/capture-c2451/first.stdout.json",
+        "path": "compiler/ssr/tests/fixtures/fix-history-next/capture-c2451/first.stdout.json",
         "sha256": "27f53d1ece55ea1f63f496bef0700d432491e9679aba63ac4cfb9be72e4481ec"
       },
       "provenance": {
@@ -282,7 +282,7 @@
           }
         ],
         "witness": {
-          "path": "crates/vize_atelier_ssr/tests/component_spread_props.rs",
+          "path": "compiler/ssr/tests/component_spread_props.rs",
           "symbol": "lone_v_bind_spread_reaches_the_component_prop_bag"
         }
       },

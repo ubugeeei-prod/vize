@@ -6,10 +6,10 @@ use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use vize_atelier_core::parser::parse;
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcParseOptions, SfcScriptBlock, parse_sfc, script::resolve_template_used_identifiers,
 };
-use vize_l0::{FxHashSet, String, ToCompactString};
+use vize_shared_lib::{FxHashSet, String, ToCompactString};
 
 #[derive(Debug)]
 pub(super) struct ImportEdge {
@@ -58,7 +58,7 @@ fn analyze_sfc_file(path: &str, source: &str) -> FileAnalysis {
         .template
         .as_ref()
         .map(|template| {
-            let allocator = vize_l0::Allocator::new();
+            let allocator = vize_shared_lib::Allocator::new();
             let (root, _) = parse(&allocator, template.content.as_ref());
             resolve_template_used_identifiers(&root).used_ids
         })

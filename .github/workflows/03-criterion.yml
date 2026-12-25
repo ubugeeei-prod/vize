@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/03-criterion/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/03-criterion/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Benchmark - Criterion suites
 on:
   workflow_dispatch:
@@ -55,8 +55,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/03-criterion/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/03-criterion/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - name: Checkout head
@@ -165,8 +165,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/03-criterion/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/03-criterion/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - name: Checkout head
@@ -199,7 +199,7 @@ jobs:
       - name: Build vize (legacy ON)
         run: cargo build --profile ci-opt -p vize --features legacy --target-dir target/on
       - name: Generate Vue 3 corpus
-        run: node tools/benchmarks/scripts/generate.mjs "$DIALECT_GUARD_FILE_COUNT"
+        run: node .x/benchmarks/scripts/generate.mjs "$DIALECT_GUARD_FILE_COUNT"
       - name: Compare legacy OFF vs ON
         run: . "${{ env.VIZE_CI_FILES }}/compare-legacy-off-vs-on.sh"
   production-pairs:
@@ -223,8 +223,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/03-criterion/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/03-criterion/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
@@ -255,7 +255,7 @@ jobs:
       - name: Check scoped selector and benchmark compile contract
         run: . "${{ env.VIZE_CI_FILES }}/check-scoped-selector-and-benchmark-compile-contract.sh"
       - name: Build before timed windows
-        run: vp exec cargo build --profile ci-opt -p vize_atelier_sfc --features davinci-production-bench --example davinci_production_perf
+        run: vp exec cargo build --profile ci-opt -p vize_compiler_sfc --features davinci-production-bench --example davinci_production_perf
       - name: Measure shipping adapter pairs
         env:
           VIZE_BENCH_HEAD_SHA: ${{ inputs.head_sha }}
@@ -294,7 +294,7 @@ jobs:
           pattern: davinci-production-perf-*
           path: production-perf
       - name: Validate identities and aggregate all independent observations
-        run: vp exec node tools/benchmarks/scripts/davinci-production-summary.ts production-perf production-perf/summary.md
+        run: vp exec node .x/benchmarks/scripts/davinci-production-summary.ts production-perf production-perf/summary.md
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: davinci-production-summary

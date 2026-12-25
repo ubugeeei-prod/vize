@@ -1,13 +1,13 @@
 //! Walk helpers for `createSlots` entry collection.
 
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l0::ensure_sufficient_stack;
-use vize_l0::id::NodeId;
-use vize_l2::op::{BindingOp, ElementOp, ForOp, IfBranch, IfOp, Op, Region, SlotContentOp};
+use vize_ir_l2::op::{BindingOp, ElementOp, ForOp, IfBranch, IfOp, Op, Region, SlotContentOp};
+use vize_shared_lib::ensure_sufficient_stack;
+use vize_shared_lib::id::NodeId;
 
 use super::EmitCx;
 use super::slots::is_whitespace_text;
-use vize_l2::walk::PageWalk;
+use vize_ir_l2::walk::PageWalk;
 
 pub(super) fn slot_content<'a>(element: &'a ElementOp<'a>) -> Option<&'a SlotContentOp<'a>> {
     element.bindings.iter().find_map(|binding| match binding {

@@ -4,7 +4,7 @@ use super::{
     DeferredWorkspaceRoute, FxHashMap, FxHashSet, ImportReachabilityGraph, PackageRouteBinding,
     PathBuf,
 };
-use vize_l0::{profile, profiler::global_profiler};
+use vize_shared_lib::{profile, profiler::global_profiler};
 
 #[derive(Debug, Default, PartialEq, Eq)]
 pub(super) struct CompletionWork {

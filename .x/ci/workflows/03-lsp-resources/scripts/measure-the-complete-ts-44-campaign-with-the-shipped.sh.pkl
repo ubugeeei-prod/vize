@@ -4,7 +4,7 @@ interpreter = "bash"
 
 commands {
   #"""
-  rust-script tools/commands/davinci/resource-budgets.rs \
+  rust-script .x/commands/next/resource-budgets.rs \
     --measure \
     --preset linux-x64-ci \
     --runs 3 \

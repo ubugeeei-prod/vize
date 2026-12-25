@@ -8,11 +8,9 @@ use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
-use vize_croquis::drawer::{extract_slot_props, parse_v_for_scope_expression};
-use vize_l0::{CompactString, FxHashSet, cstr};
-use vize_relief::{
-    ElementNode, ElementType, ExpressionNode, PropNode, RootNode, TemplateChildNode,
-};
+use vize_ast::{ElementNode, ElementType, ExpressionNode, PropNode, RootNode, TemplateChildNode};
+use vize_semantic::drawer::{extract_slot_props, parse_v_for_scope_expression};
+use vize_shared_lib::{CompactString, FxHashSet, cstr};
 
 pub(super) struct TemplateUse {
     pub(super) reads: FxHashSet<CompactString>,
@@ -93,7 +91,8 @@ fn walk_element(
     // `<router-view>` resolves the same binding as `<RouterView>`. Inside
     // `<svg>` a non-native tag such as `<Swatch>` still resolves a component.
     if element.tag_type == ElementType::Component
-        || (element.tag_type == ElementType::Element && !vize_l0::is_platform_tag(element.tag))
+        || (element.tag_type == ElementType::Element
+            && !vize_shared_lib::is_platform_tag(element.tag))
     {
         note_component_tag(element.tag, uses);
     }

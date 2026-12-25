@@ -6,11 +6,11 @@
 //! [`ExprDialect::emit`]; the JavaScript it returns is then bound to the
 //! component: `ref` bindings read `.value`, props read `__props`.
 
-use vize_l0::{Allocator, Span, String, Vec as ArenaVec, append, cstr, is_void_tag};
-use vize_l1::container::ContainerFormat;
-use vize_l2::expr::{ExprDialect, ExprRef, ForeignExpr};
-use vize_l3::op::OpKind;
-use vize_l3::operand::{Operand, OperandRole, ValueKind};
+use vize_ir_l1::container::ContainerFormat;
+use vize_ir_l2::expr::{ExprDialect, ExprRef, ForeignExpr};
+use vize_ir_l3::op::OpKind;
+use vize_ir_l3::operand::{Operand, OperandRole, ValueKind};
+use vize_shared_lib::{Allocator, Span, String, Vec as ArenaVec, append, cstr, is_void_tag};
 
 use crate::{Error, Node, View, js_string};
 
@@ -332,7 +332,7 @@ pub fn compile<D: ExprDialect + Default>(
     script: Script,
 ) -> Result<String, Error> {
     let allocator = Allocator::default();
-    let file = vize_l1::container::Vue.split(&allocator, source);
+    let file = vize_ir_l1::container::Vue.split(&allocator, source);
     if let Some(error) = file.errors.first() {
         return Err(Error::new(
             cstr!("{:?}", error.code),
@@ -361,12 +361,12 @@ pub fn compile<D: ExprDialect + Default>(
     }
     let (imports, body, bindings) = script(text(script_block.content), script_block.content.start)?;
     let markup = text(template.content);
-    let root = vize_l0::SourceRoot::new(source)
+    let root = vize_shared_lib::SourceRoot::new(source)
         .map_err(|_| Error::new("source too large", Span::new(0, 0)))?;
     let frame = root
         .block(markup, template.content.start)
         .map_err(|_| Error::new("template out of bounds", template.content))?;
-    let (tree, errors) = vize_l1::markup::parse(&allocator, markup);
+    let (tree, errors) = vize_ir_l1::markup::parse(&allocator, markup);
     if let Some(error) = errors.first() {
         let at = template.content.start + error.offset;
         return Err(Error::new(
@@ -374,10 +374,10 @@ pub fn compile<D: ExprDialect + Default>(
             Span::new(at, at),
         ));
     }
-    let hook = vize_l1_to_l2::ForeignDialect::new::<D>(lang)
+    let hook = vize_ir_l1_to_l2::ForeignDialect::new::<D>(lang)
         .ok_or_else(|| Error::new("a language id is a lowercase word", script_block.open_tag))?;
-    let caps = vize_l1::framework::vue::LegacyCaps::VUE3;
-    let lowered = vize_l1_to_l2::lower_source_block_with_foreign_expressions(
+    let caps = vize_ir_l1::framework::vue::LegacyCaps::VUE3;
+    let lowered = vize_ir_l1_to_l2::lower_source_block_with_foreign_expressions(
         &allocator, &tree, &errors, frame, caps, hook,
     );
     if let Some(diagnostic) = lowered.diagnostics.first() {

@@ -38,8 +38,8 @@ impl ExperimentalTemplateOptions {
             | (u16::from(self.template_source_map) << 15)
     }
 
-    pub(super) fn dom_options(self) -> vize_atelier_dom::DomCompilerOptions {
-        vize_atelier_dom::DomCompilerOptions {
+    pub(super) fn dom_options(self) -> vize_compiler_vdom::DomCompilerOptions {
+        vize_compiler_vdom::DomCompilerOptions {
             experimental_in_tag_comments: self.in_tag_comments,
             experimental_patterned_template: self.patterned_template,
             // The SFC compile composes a template map only when this asks.
@@ -48,8 +48,8 @@ impl ExperimentalTemplateOptions {
         }
     }
 
-    pub(super) fn sfc_options(self) -> vize_atelier_sfc::SfcCompileExperimentalOptions {
-        vize_atelier_sfc::SfcCompileExperimentalOptions {
+    pub(super) fn sfc_options(self) -> vize_compiler_sfc::SfcCompileExperimentalOptions {
+        vize_compiler_sfc::SfcCompileExperimentalOptions {
             self_component: self.self_component,
         }
     }

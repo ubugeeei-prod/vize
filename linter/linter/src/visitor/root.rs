@@ -2,8 +2,8 @@
 
 use super::LintVisitor;
 use crate::context::CallbackSite;
-use vize_l0::profile;
-use vize_relief::RootNode;
+use vize_ast::RootNode;
+use vize_shared_lib::profile;
 
 impl<'a, 'ctx, 'rules> LintVisitor<'a, 'ctx, 'rules> {
     /// Visit the root node and traverse the AST.

@@ -9,11 +9,9 @@
 
 use super::super::types::{VizeMapping, VizeSubSpan};
 use crate::virtual_ts::scope::is_direct_inline_function_prop_value;
+use vize_ast::{DirectiveNode, ElementNode, ExpressionNode, PropNode, RootNode, TemplateChildNode};
 use vize_carton::{FxHashMap, append, is_native_tag};
-use vize_croquis::TemplateExpression;
-use vize_relief::{
-    DirectiveNode, ElementNode, ExpressionNode, PropNode, RootNode, TemplateChildNode,
-};
+use vize_semantic::TemplateExpression;
 
 pub(crate) type ComponentRefCallbackBindings = FxHashMap<(u32, u32), ComponentRefCallbackBinding>;
 
@@ -159,7 +157,7 @@ pub(super) fn generate_component_ref_callback_statement(
 mod tests {
     use super::generate_component_ref_callback_statement;
     use crate::virtual_ts::expressions::{align_retained_values, isolate_incomplete_expression};
-    use vize_croquis::{ScopeId, TemplateExpression, TemplateExpressionKind};
+    use vize_semantic::{ScopeId, TemplateExpression, TemplateExpressionKind};
 
     #[test]
     fn a_repaired_callback_maps_its_kept_bytes() {

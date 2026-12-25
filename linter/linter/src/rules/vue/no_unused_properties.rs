@@ -85,11 +85,11 @@ mod whole_props;
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l0::String;
-use vize_l0::ToCompactString;
-use vize_l0::cstr;
-use vize_l0::{CompactString, FxHashSet};
-use vize_relief::RootNode;
+use vize_ast::RootNode;
+use vize_shared_lib::String;
+use vize_shared_lib::ToCompactString;
+use vize_shared_lib::cstr;
+use vize_shared_lib::{CompactString, FxHashSet};
 
 use self::usage::{
     PropsAccess, classify_props_access, push_script_references, template_references,
@@ -227,11 +227,12 @@ impl Rule for NoUnusedProperties {
                 .macros
                 .models()
                 .iter()
-                .map(|model| vize_l0::get_modifier_prop_name(model.name.as_str()))
+                .map(|model| vize_shared_lib::get_modifier_prop_name(model.name.as_str()))
                 .collect();
             model_modifier_props.insert(CompactString::new("modelModifiers"));
             for prop in props {
-                model_modifier_props.insert(vize_l0::get_modifier_prop_name(prop.name.as_str()));
+                model_modifier_props
+                    .insert(vize_shared_lib::get_modifier_prop_name(prop.name.as_str()));
             }
 
             let destructured = analysis.macros.props_destructure();
@@ -288,7 +289,7 @@ fn unshift_span((start, end): (u32, u32), delta: u32) -> (u32, u32) {
 }
 
 fn imported_type_argument_span(
-    analysis: &vize_croquis::Croquis,
+    analysis: &vize_semantic::Croquis,
     name: &str,
     span: Option<(u32, u32)>,
 ) -> Option<(u32, u32)> {

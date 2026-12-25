@@ -12,7 +12,7 @@ import { readRepoFile, workflowJobBody } from "./support/github-workflows.ts";
 
 const coverageSummaryCommand = path.join(
   repoRoot,
-  "tools",
+  ".x",
   "ci",
   "commands",
   "github",
@@ -39,8 +39,8 @@ test("check workflow runs coverage summary with stable Node", () => {
   );
 
   assert.doesNotMatch(coverageJob, /setup-rust-script/);
-  assert.match(coverageJob, /node tools\/ci\/commands\/github\/write-coverage-summary\.ts/);
-  assert.doesNotMatch(coverageJob, /tools\/moon\/cmd\/github\/write_coverage_summary/);
+  assert.match(coverageJob, /node \.x\/ci\/commands\/github\/write-coverage-summary\.ts/);
+  assert.doesNotMatch(coverageJob, /\.x\/moon\/cmd\/github\/write_coverage_summary/);
 });
 
 test("github/write-coverage-summary appends the tail of coverage output", () => {

@@ -6,7 +6,7 @@
 //! carries each declaring plugin's supported outputs, so the SFC compiler
 //! refuses a file whose resolved output (SSR, Vapor or VDOM) a plugin lacks.
 
-use vize_l0::config::{ConfigDocument, DirectiveContracts};
+use vize_shared_lib::config::{ConfigDocument, DirectiveContracts};
 
 use crate::config::plugin_plan::{PluginPlanError, VerifiedPluginPlan, document_plugin_plan};
 

@@ -6,14 +6,14 @@ import path from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
 import "./npm-trusted-publishing.test.ts";
-import { cadenceDecision } from "../../../tools/support/release/release/cadence.ts";
-import { releasePackageJsonPaths } from "../../../tools/support/release/release/preparation.ts";
-import { stampCargoLock } from "../../../tools/support/release/release/stamp.ts";
+import { cadenceDecision } from "../../../.x/support/release/release/cadence.ts";
+import { releasePackageJsonPaths } from "../../../.x/support/release/release/preparation.ts";
+import { stampCargoLock } from "../../../.x/support/release/release/stamp.ts";
 import {
   isUnclaimedVersion,
   nextReleaseVersion,
   updateWorkspaceManifestVersions,
-} from "../../../tools/support/release/release/versions.ts";
+} from "../../../.x/support/release/release/versions.ts";
 import { readAutomationPrograms } from "../support/automation-source.ts";
 import { readRepoFile, root } from "../support/github-workflows.ts";
 
@@ -85,10 +85,10 @@ test("stamping moves every versioned manifest and leaves the native pins alone",
       '[workspace.package]\nversion = "0.1.0"\n\n[workspace.dependencies]\nvize_carton = { path = "c", version = "=0.1.0" }\n',
     );
     write("Cargo.lock", '[[package]]\nname = "vize"\nversion = "0.1.0"\n');
-    write("npm/cli/package.json", manifest("vize"));
-    write("npm/builder/vite/package.json", manifest("@vizejs/vite-plugin"));
-    write("editors/vscode/package.json", manifest("vize"));
-    write("npm/cli/README.md", "npm i vize@0.1.0\n");
+    write("cli/npm/vize/package.json", manifest("vize"));
+    write("builders/vite/package.json", manifest("@vizejs/vite-plugin"));
+    write("language_tools/editors/vscode/package.json", manifest("vize"));
+    write("cli/npm/vize/README.md", "npm i vize@0.1.0\n");
     write(
       "pnpm-workspace.yaml",
       'catalogs:\n  native-binaries:\n    "@vizejs/native-darwin-arm64": "0.1.0"\n',
@@ -96,16 +96,16 @@ test("stamping moves every versioned manifest and leaves the native pins alone",
     execFileSync("git", ["init", "-q"], { cwd: dir });
     execFileSync(
       process.execPath,
-      [path.join(root, "tools/support/release/release/main.ts"), "stamp", "0.2.0"],
+      [path.join(root, ".x/support/release/release/main.ts"), "stamp", "0.2.0"],
       { cwd: dir, stdio: "pipe" },
     );
     for (const file of [
       "Cargo.toml",
       "Cargo.lock",
-      "npm/cli/package.json",
-      "npm/builder/vite/package.json",
-      "editors/vscode/package.json",
-      "npm/cli/README.md",
+      "cli/npm/vize/package.json",
+      "builders/vite/package.json",
+      "language_tools/editors/vscode/package.json",
+      "cli/npm/vize/README.md",
     ]) {
       const content = fs.readFileSync(path.join(dir, file), "utf8");
       assert.ok(content.includes("0.2.0") && !content.includes("0.1.0"), file);
@@ -154,7 +154,7 @@ test("npm resume preserves the trusted workflow and restores only the selected r
   assert.match(restore, /git fetch --no-tags --depth=1 origin "refs\/tags\/\$RELEASE_TAG"/);
   assert.match(
     restore,
-    /for file in pnpm-workspace\.yaml npm\/native\/package\.json npm\/fresco-native\/package\.json/,
+    /for file in pnpm-workspace\.yaml ffi\/node\/package\.json tui\/native\/package\.json/,
   );
   assert.match(restore, /git show "FETCH_HEAD:\$file" > "\$file"/);
 });
@@ -223,11 +223,11 @@ test("npm exposes every native platform before packages that depend on it", () =
   const job = workflow.jobs["publish-npm"];
   const run = job.steps?.find((step) => step.id === "publish")?.run ?? "";
   const platformPublish =
-    'node tools/support/release/publish_npm_package_dirs/main.ts "${platforms[@]}" --concurrency 8 --provenance';
+    'node .x/support/release/publish_npm_package_dirs/main.ts "${platforms[@]}" --concurrency 8 --provenance';
   const nativePublish =
-    'node tools/support/release/publish_npm_package_dirs/main.ts "${native[@]}" --concurrency 1 --provenance';
+    'node .x/support/release/publish_npm_package_dirs/main.ts "${native[@]}" --concurrency 1 --provenance';
   const dependentPublish =
-    'node tools/support/release/publish_npm_package_dirs/main.ts "${dependents[@]}" --concurrency 16 --provenance --no-wait';
+    'node .x/support/release/publish_npm_package_dirs/main.ts "${dependents[@]}" --concurrency 16 --provenance --no-wait';
   const platformLine = run
     .split("\n")
     .find((line) => line.includes(platformPublish))
@@ -237,12 +237,9 @@ test("npm exposes every native platform before packages that depend on it", () =
     .find((line) => line.includes(nativePublish))
     ?.trim();
 
-  assert.match(run, /^platforms=\(npm\/native\/npm\)$/m);
-  assert.match(run, /^native=\(npm\/native\)$/m);
-  assert.match(
-    run,
-    /^dependents=\(npm\/fresco-native npm\/wasm "\$\{js\[@\]\}" "\$\{locales\[@\]\}"\)$/m,
-  );
+  assert.match(run, /^platforms=\(ffi\/node\/npm\)$/m);
+  assert.match(run, /^native=\(ffi\/node\)$/m);
+  assert.match(run, /^dependents=\(tui\/native ffi\/wasm "\$\{js\[@\]\}" "\$\{locales\[@\]\}"\)$/m);
   assert.equal(platformLine, platformPublish, "waits for every platform package to become visible");
   assert.equal(nativeLine, nativePublish, "waits for the native wrapper to become visible");
   assert.ok(
@@ -382,7 +379,7 @@ test("the stamp reaches every tracked non-private npm and editor manifest", asyn
 
 test("the stamp rewrites aliased fork pins and keeps upstream versions", () => {
   const input =
-    '[workspace.package]\nversion = "0.430.0"\n[workspace.dependencies]\noxc_parser = { package = "vize_oxc_parser", version = "=0.430.0", path = "upstream/forks/oxc_parser" }\noxc_ast = { version = "=0.142.0" }\n';
+    '[workspace.package]\nversion = "0.430.0"\n[workspace.dependencies]\noxc_parser = { package = "vize_oxc_parser", version = "=0.430.0", path = ".x/upstream/forks/oxc_parser" }\noxc_ast = { version = "=0.142.0" }\n';
   assert.equal(
     updateWorkspaceManifestVersions(input, "0.430.0", "0.430.1"),
     input.replaceAll("0.430.0", "0.430.1"),
@@ -468,7 +465,7 @@ test("release builds embed the exact planned version across trusted target cache
     assert.equal(recipe?.with?.["release-version"], "${{ needs.version.outputs.version }}");
   }
   assert.match(
-    readRepoFile("crates", "vize_carton", "src", "lib.rs"),
+    readRepoFile("shared", "carton", "src", "lib.rs"),
     /option_env!\("VIZE_RELEASE_VERSION"\)[\s\S]*option_env!\("VIZE_RELEASE_BUILD"\)[\s\S]*concat!\(env!\("CARGO_PKG_VERSION"\), "-dev"\)/,
   );
 });

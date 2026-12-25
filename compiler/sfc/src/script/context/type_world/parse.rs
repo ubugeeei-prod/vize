@@ -7,8 +7,8 @@ use oxc_ast_visit::{Visit, walk};
 use oxc_parser::{Parser, ParserReturn};
 use oxc_span::{GetSpan, SourceType, Span};
 use vize_carton::{CompactString, FxHashSet};
-use vize_croquis::script_parser::{ScriptParses, with_shared_parse};
-use vize_croquis::types::world::{
+use vize_semantic::script_parser::{ScriptParses, with_shared_parse};
+use vize_semantic::types::world::{
     TypeDeclaration, TypeDeclarationKind, TypeExportBinding, TypeImport, TypeModule,
     TypeModuleReference,
 };

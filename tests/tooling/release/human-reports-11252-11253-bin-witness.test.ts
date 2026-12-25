@@ -4,15 +4,15 @@ import { mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSy
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { writeTarGz } from "../../../tools/support/archive/tar.ts";
-import { fileImage } from "../../../tools/support/release/computed_event_custody.ts";
-import { witnessKnownBins } from "../../../tools/support/release/human_reports_11252_11253_public/bin-witness.ts";
-import { observedArchiveComparison } from "../../../tools/support/release/human_reports_11252_11253_public/package-inventory.ts";
-import { installedGraph } from "../../../tools/support/release/human_reports_11252_11253_public/package-graph.ts";
+import { writeTarGz } from "../../../.x/support/archive/tar.ts";
+import { fileImage } from "../../../.x/support/release/computed_event_custody.ts";
+import { witnessKnownBins } from "../../../.x/support/release/human_reports_11252_11253_public/bin-witness.ts";
+import { observedArchiveComparison } from "../../../.x/support/release/human_reports_11252_11253_public/package-inventory.ts";
+import { installedGraph } from "../../../.x/support/release/human_reports_11252_11253_public/package-graph.ts";
 import {
   object,
   sha256,
-} from "../../../tools/support/release/human_reports_11252_11253_public/value.ts";
+} from "../../../.x/support/release/human_reports_11252_11253_public/value.ts";
 
 function fixture(binary = false) {
   const base = realpathSync(mkdtempSync(join(tmpdir(), "human-bin-witness-")));

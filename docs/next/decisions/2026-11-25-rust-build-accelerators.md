@@ -11,7 +11,7 @@ CI jobs, on the pinned compiler. Its measurements and pitfalls stay valid backgr
 
 - **Parallel frontend in the dev shell and the Rust CI jobs.** Cargo runs every `rustc`
   call through
-  [`tools/support/launchers/rustc.sh`](../../../tools/support/launchers/rustc.sh) (`RUSTC_WRAPPER`).
+  [`tools/support/launchers/rustc.sh`](../../../.x/support/launchers/rustc.sh) (`RUSTC_WRAPPER`).
   For a workspace crate it appends `-Zunstable-options --jobs-frontend=N`. Both the Nix dev shell and CI
   use `N = 8`, the fastest count measured (16 and 32 are slower). In CI,
   [`setup-rust-sticky-cache`](../../../.github/actions/setup-rust-sticky-cache/action.yml)
@@ -31,7 +31,7 @@ CI jobs, on the pinned compiler. Its measurements and pitfalls stay valid backgr
   the same, and the `nix develop .#parallel-frontend` nightly shell is removed.
 - **kache in the dev shell.** The default `nix develop` shell provides
   [kache](https://github.com/kunobi-ninja/kache) 2.3.1 (prebuilt release, pinned to the
-  release's own SHA-256 files in [`tools/nix/kache.nix`](../../../tools/nix/kache.nix)).
+  release's own SHA-256 files in [`tools/nix/kache.nix`](../../../.x/nix/kache.nix)).
   The wrapper hands every call to it. Every worktree and target directory on a machine
   shares one content-addressed store. Restored outputs are copy-on-write clones on APFS,
   so a crate that one worktree compiled is neither compiled nor stored again by the next.

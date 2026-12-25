@@ -1,6 +1,6 @@
 use crate::virtual_ts::generated_names as names;
 use vize_carton::{String, append};
-use vize_l0::ts;
+use vize_shared_lib::ts;
 
 /// Runtime prop source used to publish an Options API component's `Props`.
 pub(crate) struct OptionsApiPropsSource {

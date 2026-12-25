@@ -13,10 +13,10 @@ use std::{
     io::Write,
     process::{Command, Stdio},
 };
-use vize_atelier_dom::{DomCompilerOptions, compile_template_legacy_with_options};
-use vize_l0::Allocator;
-use vize_l1_to_l2::LegacyCaps;
-use vize_l4::targets::dom::artifact::{DomEmitOptions, emit_dom_source_with_options};
+use vize_compiler_emitter::targets::dom::artifact::{DomEmitOptions, emit_dom_source_with_options};
+use vize_compiler_vdom::{DomCompilerOptions, compile_template_legacy_with_options};
+use vize_ir_l1_to_l2::LegacyCaps;
+use vize_shared_lib::Allocator;
 
 const ORIGINAL: &str = include_str!(
     "../../../tests/_fixtures/differential/compiler/n8n-prop-comments/RunDataJsonActions.vue.txt"
@@ -61,7 +61,7 @@ fn complete_original_n8n_template_keeps_the_legacy_module_bytes() {
             .collect::<String>(),
         "168e35ff13edb4dbce5d0a9e2ee12a5ff55baf830c00ffa7c270c8a1601c9b9b"
     );
-    let parsed = vize_atelier_sfc::parse_sfc(ORIGINAL, Default::default())
+    let parsed = vize_compiler_sfc::parse_sfc(ORIGINAL, Default::default())
         .expect("complete unchanged original n8n SFC");
     let template = parsed.template.as_ref().expect("original template");
     for is_ts in [false, true] {

@@ -1,7 +1,7 @@
 use super::from_descriptor;
-use vize_atelier_sfc::parse_sfc;
-use vize_croquis::EffectGraphSummary;
-use vize_l0::cstr;
+use vize_compiler_sfc::parse_sfc;
+use vize_semantic::EffectGraphSummary;
+use vize_shared_lib::cstr;
 
 fn summary(source: &str) -> EffectGraphSummary {
     let descriptor = parse_sfc(source, Default::default()).unwrap();

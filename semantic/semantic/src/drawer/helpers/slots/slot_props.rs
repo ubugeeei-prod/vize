@@ -2,8 +2,8 @@ use oxc_allocator::Allocator;
 use oxc_ast::ast::BindingPattern;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
+use vize_ast::SimpleExpressionNode;
 use vize_carton::{CompactString, SmallVec, String, profile};
-use vize_relief::SimpleExpressionNode;
 
 /// Read declarations from the node's complete retained slot parameter goal.
 /// Missing, failed, foreign-role or stale parses cannot produce bindings.

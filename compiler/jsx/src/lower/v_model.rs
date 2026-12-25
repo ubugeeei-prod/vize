@@ -14,9 +14,9 @@ use oxc_ast::ast::{
     ArrayExpressionElement, Expression, JSXAttribute, JSXAttributeName, JSXAttributeValue,
 };
 use oxc_span::GetSpan;
-use vize_l0::ToCompactString;
-use vize_relief::SourceLocation;
-use vize_relief::{DirectiveNode, PropNode, SimpleExpressionNode};
+use vize_ast::SourceLocation;
+use vize_ast::{DirectiveNode, PropNode, SimpleExpressionNode};
+use vize_shared_lib::ToCompactString;
 
 use super::Lowerer;
 use crate::diagnostics::JsxDiagnostic;

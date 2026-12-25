@@ -219,7 +219,7 @@ mod tests {
         ] {
             let dir = tempfile::tempdir().unwrap();
             copy_pkl(
-                &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../npm/cli/pkl"),
+                &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../cli/npm/vize/pkl"),
                 &dir.path().join("node_modules/vize/pkl"),
             );
             let path = dir.path().join("serialized-config.pkl");
@@ -274,7 +274,7 @@ linter {{ ruleOptions = new Options.LintRuleOptions {{
             };
             let dir = tempfile::tempdir().unwrap();
             copy_pkl(
-                &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../npm/cli/pkl"),
+                &std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../cli/npm/vize/pkl"),
                 &dir.path().join("node_modules/vize/pkl"),
             );
             let path = dir.path().join("serialized-config.pkl");

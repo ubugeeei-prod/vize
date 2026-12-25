@@ -8,11 +8,9 @@
 
 use crate::context::LintContext;
 use serde_json::{Map, Value, json};
-use vize_l0::Span;
-use vize_l1::markup::entity::EntityContext;
-use vize_relief::{
-    DirectiveNode, ElementNode, ExpressionNode, PropNode, RootNode, TemplateChildNode,
-};
+use vize_ast::{DirectiveNode, ElementNode, ExpressionNode, PropNode, RootNode, TemplateChildNode};
+use vize_ir_l1::markup::entity::EntityContext;
+use vize_shared_lib::Span;
 
 /// The template as one `VElement[name='template']` root.
 pub(super) fn template<'a>(ctx: &mut LintContext<'a>, root: &RootNode<'a>) -> Value {
@@ -268,7 +266,7 @@ fn directive_node<'a>(ctx: &mut LintContext<'a>, directive: &DirectiveNode<'a>) 
                 _ => end + 1,
             }
         });
-    let is_implicit_prop = |modifier: &vize_relief::SimpleExpressionNode<'_>| {
+    let is_implicit_prop = |modifier: &vize_ast::SimpleExpressionNode<'_>| {
         let (modifier_start, modifier_end) = span(modifier.loc.span);
         shorthand == Some(".")
             && modifier.content == "prop"

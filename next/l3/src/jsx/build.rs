@@ -1,9 +1,9 @@
 use super::{BuildResult, JsxDecisionKind as Decision, JsxIssue, JsxIssueKind as Issue};
 use super::{JsxAnalysis, RejectedJsxAnalysis};
 use alloc::{boxed::Box, vec::Vec};
-use vize_l2::file::{Namespace, ReferenceTarget};
-use vize_l2::lang::js::{JsxL2Ir, JsxNode};
-use vize_l2::resolution::{SyntaxKind as Syntax, Usage};
+use vize_ir_l2::file::{Namespace, ReferenceTarget};
+use vize_ir_l2::lang::js::{JsxL2Ir, JsxNode};
+use vize_ir_l2::resolution::{SyntaxKind as Syntax, Usage};
 
 /// Project only the genuine completed owner's same-walk scalar records.
 /// Unsupported constructs refuse the whole view while retaining its custody.
@@ -28,7 +28,7 @@ pub fn build_jsx_decisions(owner: JsxL2Ir<'_>) -> BuildResult<'_> {
         match classify(node) {
             Ok(kind) => decisions.push(kind),
             Err(kind) => {
-                let span = node.span().unwrap_or(vize_l0::Span::new(0, 0));
+                let span = node.span().unwrap_or(vize_shared_lib::Span::new(0, 0));
                 issues.push(JsxIssue { kind, span });
             }
         }

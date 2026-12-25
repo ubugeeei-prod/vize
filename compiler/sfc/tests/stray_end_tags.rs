@@ -7,7 +7,7 @@
     reason = "the test compares whole diagnostics"
 )]
 
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcCompileResult, SfcError, SfcParseOptions, TemplateCompileOptions,
     compile_sfc, parse_sfc,
 };

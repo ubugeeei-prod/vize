@@ -2,7 +2,7 @@
 //! Offsets are already in the final document. Growing the row buffer preserves
 //! the index, including when another enclosing link opens in the meantime.
 use super::{LinkSink, Recorded, Writer};
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 pub(crate) struct OpenLink(usize);
 

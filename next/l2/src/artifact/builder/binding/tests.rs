@@ -4,7 +4,7 @@ use crate::artifact::{Builder, L2Template, L2TemplateError};
 use crate::expr::{ExprRef, JsExpr};
 use crate::op::{BindingOp, DynamicName, Namespace, Op};
 use crate::walk::{NodeEvent, NodeRef};
-use vize_l0::{Allocator, Span, Vec, id::NodeId};
+use vize_shared_lib::{Allocator, Span, Vec, id::NodeId};
 
 const SOURCE: &str = "<x :a=\"v\" :b=\"w\">t</x>";
 const OWNER: Span = Span::new(0, 22);

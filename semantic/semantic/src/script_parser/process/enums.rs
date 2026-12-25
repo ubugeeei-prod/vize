@@ -1,8 +1,8 @@
 //! TypeScript enum declaration processing.
 
 use oxc_ast::ast::TSEnumDeclaration;
+use vize_ast::BindingType;
 use vize_carton::CompactString;
-use vize_relief::BindingType;
 
 use super::super::ScriptParseResult;
 

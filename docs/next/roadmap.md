@@ -53,8 +53,8 @@
 
 The rearchitecture cannot start blind. No behavior changes in this phase.
 
-- Criterion microbenches for the template pipeline: `vize_armature`,
-  `vize_croquis`, `vize_atelier_core`, `_dom`, `_vapor`, `_ssr` (today: none) —
+- Criterion microbenches for the template pipeline: `vize_parser`,
+  `vize_semantic`, `vize_atelier_core`, `_dom`, `_vapor`, `_ssr` (today: none) —
   measuring time **and memory**: allocation counts (promoting the profiler's
   allocation tracking to CI metrics), peak RSS per run, and node-size
   static assertions on hot types.
@@ -113,7 +113,7 @@ holds or improves — this phase should be a measurable win, not a wash.
   raw `*mut` traversal is replaced by id-based traversal.
 - The **DOM backend** is the first strangler target: it lowers from L2 while SSR
   and Vapor still run the old lane.
-- New crates (`vize_davinci`, `vize_l2`) are `no_std + alloc` from birth;
+- New crates (`vize_davinci`, `vize_ir_l2`) are `no_std + alloc` from birth;
   `wasm32-wasip2` joins CI. Pass-manager observers (Folio-after-change dumps,
   timing, remark emission) land with the pass manager itself, so the DevTool's
   data feed exists from the first L2 build.

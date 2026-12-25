@@ -4,8 +4,8 @@
 //! pair or independent decision table. L3 supplies all eligibility and original
 //! ordered roots; L4 writes complete JavaScript and linked literals once.
 
-use vize_l0::{Span, ToCompactString, id::NodeId};
-use vize_l3::decision::vapor::{TemplateVaporAnalysis, VaporUnsupported};
+use vize_ir_l3::decision::vapor::{TemplateVaporAnalysis, VaporUnsupported};
+use vize_shared_lib::{Span, ToCompactString, id::NodeId};
 
 use crate::module::{AssemblyError, assemble_template_with_prelude};
 use crate::runtime::{Runtime, vocabulary};
@@ -46,8 +46,8 @@ pub struct VaporError {
 /// Unsupported input returns no partial writer or output module.
 /// A diagnostic File analysis cannot authorize native emission:
 /// ```compile_fail
-/// use vize_l3::decision::vapor::NativeVaporFileAnalysis;
-/// use vize_l4::{targets::vapor::emit_template, write::NoLinks};
+/// use vize_ir_l3::decision::vapor::NativeVaporFileAnalysis;
+/// use vize_compiler_emitter::{targets::vapor::emit_template, write::NoLinks};
 /// fn promote(analysis: &NativeVaporFileAnalysis<'_, '_>) {
 ///     let _ = emit_template::<NoLinks>(analysis);
 /// }

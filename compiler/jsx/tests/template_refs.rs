@@ -4,8 +4,8 @@
     reason = "tests assert by panicking; fixtures use std strings"
 )]
 
-use vize_atelier_jsx::{JsxCompatMode, JsxCompileConfig, JsxLang, JsxOutputMode, compile_jsx};
-use vize_l0::Allocator;
+use vize_compiler_jsx::{JsxCompatMode, JsxCompileConfig, JsxLang, JsxOutputMode, compile_jsx};
+use vize_shared_lib::Allocator;
 
 fn component_code(src: &str, default_mode: JsxOutputMode) -> std::string::String {
     compat_component_code(src, default_mode, JsxCompatMode::Native)

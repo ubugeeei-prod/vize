@@ -9,7 +9,7 @@ tooling already moves to TypeScript under the same issue.
 
 ## The ledger
 
-[`tools/config/retired-tooling-languages.json`](../../../tools/config/retired-tooling-languages.json)
+[`tools/config/retired-tooling-languages.json`](../../../.x/config/retired-tooling-languages.json)
 lists every tracked `.py`, `.lean`, `lean-toolchain` and `.mbt` file that
 still waits for its port. At this change it holds 47 Python, 41 Lean and 21
 MoonBit files.

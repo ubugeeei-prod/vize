@@ -7,7 +7,7 @@ import { readToolingProgram } from "./support/program-path.ts";
 // seeded trees with `vize lint --cross-file`, and asserts by identity: every
 // injection found at its exact span, the one baseline finding moved through
 // the insertions, nothing else. Corpus runs are a local concern (see
-// docs/davinci/plan/phase-4-records/p4-11a.md).
+// docs/next/plan/phase-4-records/p4-11a.md).
 
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
@@ -18,7 +18,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const seedTool = path.join(root, "tools/commands/davinci/seed-defects.rs");
+const seedTool = path.join(root, ".x/commands/next/seed-defects.rs");
 const fixtures = path.join(root, "tests/_fixtures/davinci-html-nesting");
 
 function seed(env: NodeJS.ProcessEnv = process.env) {
@@ -33,7 +33,7 @@ function seed(env: NodeJS.ProcessEnv = process.env) {
 /// Every class id `ViolationClass::id` can return.
 function checkerClasses(): string[] {
   const source = fs.readFileSync(
-    path.join(root, "crates/vize_patina/src/html_content_model/class.rs"),
+    path.join(root, "linter/linter/src/html_content_model/class.rs"),
     "utf8",
   );
   const body = source.slice(source.indexOf("pub const fn id(self)"));

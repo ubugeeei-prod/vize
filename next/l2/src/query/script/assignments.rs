@@ -4,18 +4,18 @@
 use alloc::vec::Vec;
 use oxc_ast::ast::{BindingPattern, Expression, TSType, VariableDeclarationKind};
 use oxc_span::GetSpan;
-use vize_l0::{SourceBlock, Span};
-use vize_l1::embed::authored_program::{
+use vize_ir_l1::embed::authored_program::{
     AuthoredProgram,
     initializers::{InitializerSlot, LiteralInitializers, PrimitiveSyntax},
 };
+use vize_shared_lib::{SourceBlock, Span};
 
 mod relation;
 pub use relation::{Primitive, Verdict};
 mod verify;
 pub use verify::{AssignmentError, CheckedAssignments};
 
-pub use vize_l1::embed::authored_program::initializers::ScriptRefusal;
+pub use vize_ir_l1::embed::authored_program::initializers::ScriptRefusal;
 
 /// The concrete initializer and declared type of one original binding.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

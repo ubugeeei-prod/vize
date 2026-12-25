@@ -12,7 +12,7 @@ use corsa::api::{
 };
 use corsa::runtime::block_on;
 use std::cell::{OnceCell, RefCell};
-use vize_l0::{FxHashMap, String as CompactString};
+use vize_shared_lib::{FxHashMap, String as CompactString};
 
 /// `TypeFlags.Object`. An object type is never a union or an intersection.
 const OBJECT: u32 = 1 << 20;

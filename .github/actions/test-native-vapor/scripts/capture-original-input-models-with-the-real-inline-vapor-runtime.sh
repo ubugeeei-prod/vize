@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/config/pkl/scripts/.github/actions/test-native-vapor/scripts/capture-original-input-models-with-the-real-inline-vapor-runtime.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/scripts/.github/actions/test-native-vapor/scripts/capture-original-input-models-with-the-real-inline-vapor-runtime.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 model_l3_status=0
-cargo test --locked --profile ci -p vize_l3 --test native_model_vapor -- --nocapture || model_l3_status=$?
+cargo test --locked --profile ci -p vize_ir_l3 --test native_model_vapor -- --nocapture || model_l3_status=$?
 model_rust_status=0
-cargo test --locked --profile ci -p vize_atelier_sfc --lib native_vapor_setup::tests:: -- --nocapture || model_rust_status=$?
+cargo test --locked --profile ci -p vize_compiler_sfc --lib native_vapor_setup::tests:: -- --nocapture || model_rust_status=$?
 model_development_status=0
 NODE_ENV=development vp node --test tests/tooling/native-original-input-model-vapor-reference.test.ts || model_development_status=$?
 model_production_status=0

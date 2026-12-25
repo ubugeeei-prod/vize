@@ -4,11 +4,11 @@
 //! spellings, dynamic property strings and block-tree syntax belong to L4.
 
 use alloc::vec::Vec;
-use vize_l0::{Span, id::NodeId, side_table::SideTable};
-use vize_l2::{
+use vize_ir_l2::{
     expr::JsExpr,
     op::{BindingOp, Op},
 };
+use vize_shared_lib::{Span, id::NodeId, side_table::SideTable};
 
 pub(super) mod build;
 mod context;

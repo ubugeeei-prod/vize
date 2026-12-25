@@ -3,7 +3,7 @@
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};
 
-use vize_l0::{FxHashMap, FxHashSet};
+use vize_shared_lib::{FxHashMap, FxHashSet};
 
 use super::super::glob::normalize_input_path;
 
@@ -66,7 +66,8 @@ impl ReferenceRealpaths {
 
 impl Directory {
     fn read(path: &Path) -> Option<Self> {
-        let real = vize_l0::path::normalize_windows_verbatim_path(path.canonicalize().ok()?);
+        let real =
+            vize_shared_lib::path::normalize_windows_verbatim_path(path.canonicalize().ok()?);
         let files = std::fs::read_dir(&real)
             .ok()?
             .filter_map(Result::ok)

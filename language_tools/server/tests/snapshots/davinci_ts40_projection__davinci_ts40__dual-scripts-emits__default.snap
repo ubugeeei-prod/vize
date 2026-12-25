@@ -1,5 +1,5 @@
 ---
-source: crates/vize_maestro/tests/davinci_ts40_projection.rs
+source: language_tools/server/tests/davinci_ts40_projection.rs
 expression: record.render()
 ---
 fixture=dual-scripts-emits

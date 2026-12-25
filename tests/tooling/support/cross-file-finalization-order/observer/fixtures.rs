@@ -1,4 +1,4 @@
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 pub struct Case {
     pub name: &'static str,

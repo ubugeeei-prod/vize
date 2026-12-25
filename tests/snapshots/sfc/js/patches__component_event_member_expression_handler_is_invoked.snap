@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_sfc/src/snapshot_tests.rs
+source: compiler/sfc/src/snapshot_tests.rs
 expression: js_output.as_str()
 ---
 import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock, unref as _unref } from "vue"

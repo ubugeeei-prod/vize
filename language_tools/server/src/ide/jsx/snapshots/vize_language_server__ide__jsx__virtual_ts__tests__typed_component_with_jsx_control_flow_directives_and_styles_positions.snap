@@ -1,5 +1,5 @@
 ---
-source: crates/vize_maestro/src/ide/jsx/virtual_ts.rs
+source: language_tools/server/src/ide/jsx/virtual_ts.rs
 expression: "virtual_positions_for_markers(source, &generated,\n&[\"items.map\", \"tone} v-show\", \"ok}>\", \"item.id\", \"emit('select', item.id)\",\n\"item.label\", \"selected.value === item.id\", \"index\",\n\"selected.value} v-focus\", \"activeItem.value?.label\", \"slots.footer()\",\n\"gap}px\",],)"
 ---
 [

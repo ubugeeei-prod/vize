@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { test } from "node:test";
-import { joinPrefetchOwnership } from "../../tools/support/compat/nuxt/prefetch-manifest-observe.mjs";
+import { joinPrefetchOwnership } from "../../.x/support/compat/nuxt/prefetch-manifest-observe.mjs";
 
 const root = new URL("../../", import.meta.url);
 const corpus = JSON.parse(
@@ -24,7 +24,7 @@ await test("original Nuxt report and complete authored fixture bytes remain pinn
   assert.equal(sha256(issue), corpus.originalIssueSha256);
   for (const input of corpus.fixtures)
     assert.equal(sha256(fs.readFileSync(new URL(input.path, root))), input.sha256);
-  const fixture = new URL("tools/support/compat/nuxt/fixtures/nuxt-prefetch-manifest/", root);
+  const fixture = new URL(".x/support/compat/nuxt/fixtures/nuxt-prefetch-manifest/", root);
   for (const [name, language] of [
     ["nuxt.config.ts", "ts"],
     ["app/pages/reports.vue", "vue"],

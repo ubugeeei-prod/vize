@@ -7,10 +7,10 @@
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_span::Span;
 use serde::Serialize;
-use vize_l0::CompactString;
-use vize_l0::String;
-use vize_l0::ToCompactString;
-use vize_l0::cstr;
+use vize_shared_lib::CompactString;
+use vize_shared_lib::String;
+use vize_shared_lib::ToCompactString;
+use vize_shared_lib::cstr;
 
 use super::formatting::{HelpRenderTarget, render_help};
 

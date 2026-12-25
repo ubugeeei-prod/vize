@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/actions/build-release-native.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/actions/build-release-native.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Build release native bindings
 description: Shared exact-checkout native bindings recipe for release and trusted cache warming
 inputs:
@@ -34,7 +34,7 @@ runs:
       with: { version: 1.8.0, node-version-file: "package.json", cache: true, run-install: false }
     - name: Install dependencies
       shell: bash
-      run: vp install --frozen-lockfile --prefer-offline --filter './npm/native...' --filter './npm/fresco-native...'
+      run: vp install --frozen-lockfile --prefer-offline --filter './ffi/node...' --filter './tui/native...'
     - name: Select the Windows target SDK
       if: runner.os == 'Windows'
       uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1
@@ -84,7 +84,7 @@ runs:
       uses: ./.github/actions/setup-cargo-zigbuild
     - name: Clean native build outputs
       shell: bash
-      run: node tools/support/github/clean-node-binaries.ts npm/native npm/fresco-native
+      run: node .x/support/github/clean-node-binaries.ts ffi/node tui/native
     - name: Build vize-native
       if: inputs.part != 'cli'
       shell: bash
@@ -97,7 +97,7 @@ runs:
     - name: Collect vize-native artifact
       if: inputs.part != 'cli'
       shell: bash
-      run: node tools/support/github/collect-native-artifacts.ts npm/native .artifacts/vize-native vize-native
+      run: node .x/support/github/collect-native-artifacts.ts ffi/node .artifacts/vize-native vize-native
     - name: Build the platform package's vize executable
       if: inputs.part != 'addon'
       shell: bash
@@ -129,7 +129,7 @@ runs:
     - name: Collect fresco-native artifact
       if: inputs.part != 'cli'
       shell: bash
-      run: node tools/support/github/collect-native-artifacts.ts npm/fresco-native .artifacts/fresco-native fresco-native
+      run: node .x/support/github/collect-native-artifacts.ts tui/native .artifacts/fresco-native fresco-native
     - name: Upload fresco-native artifact
       if: inputs.upload-artifacts == 'true' && inputs.part != 'cli'
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

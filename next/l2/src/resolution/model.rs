@@ -2,7 +2,7 @@
 
 use super::{BindingLookup, ResolutionError, ResolutionErrorKind, ResolutionTable, sink};
 use crate::lang::js::NativeModelInput;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 pub(crate) fn resolve_model_facts<'a>(
     input: &NativeModelInput<'a>,

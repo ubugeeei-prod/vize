@@ -13,7 +13,7 @@ pub(super) use vize_carton::nuxt::{
     ConfigObject, Lookup, NUXT_CONFIG_NAMES, find, read, unwrap_expression,
 };
 use vize_carton::nuxt::{optional_path, static_key};
-use vize_croquis_cf::NuxtRenderDirs;
+use vize_semantic_project::NuxtRenderDirs;
 
 /// `srcDir`, `dir.pages` and `dir.layouts`, relative to `root` like doctor sources.
 pub(super) fn render_dirs(root: &Path) -> Option<NuxtRenderDirs> {
@@ -90,7 +90,7 @@ fn normalize(path: &Path) -> PathBuf {
 mod tests {
     use super::render_dirs;
     use std::path::{Path, PathBuf};
-    use vize_croquis_cf::NuxtRenderDirs;
+    use vize_semantic_project::NuxtRenderDirs;
 
     fn dirs_for(config: &str, files: &[&str]) -> Option<NuxtRenderDirs> {
         let project = tempfile::tempdir().unwrap();

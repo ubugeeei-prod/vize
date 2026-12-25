@@ -7,13 +7,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const toolPath = path.join(
-  root,
-  "tools",
-  "commands",
-  "fixtures",
-  "real-project-surface-verdict.ts",
-);
+const toolPath = path.join(root, ".x", "commands", "fixtures", "real-project-surface-verdict.ts");
 const realProjectSurfaceNames = [
   "waiver-audit",
   "typecheck-dependencies",

@@ -2,7 +2,7 @@ use super::super::NativeSfcLintRefusal as Refusal;
 use super::support::*;
 use crate::Locale;
 use crate::{HelpLevel, Linter, RuleRegistry, Severity};
-use vize_l0::config::VueVersion;
+use vize_shared_lib::config::VueVersion;
 
 #[test]
 fn actual_builtin_and_namesake_unprovided_instance_refuse_before_source_parsing() {

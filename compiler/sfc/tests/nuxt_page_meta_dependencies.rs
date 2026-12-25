@@ -5,7 +5,7 @@ use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
 use serde_json::json;
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode};
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     ScriptCompileOptions, SfcCompileOptions, SfcParseOptions, SfcScriptOutputMode,
     TemplateCompileOptions, compile_sfc_for_adapter_with_experimental_options,
     compile_sfc_for_adapter_with_nuxt_page_meta, parse_sfc,
@@ -166,7 +166,7 @@ fn current_scope_ownership(mut packet: serde_json::Value) -> serde_json::Value {
     clippy::expect_used,
     reason = "whole-SFC differential test prerequisite"
 )]
-fn compile_metadata(source: &str) -> vize_atelier_sfc::SfcCompileResult {
+fn compile_metadata(source: &str) -> vize_compiler_sfc::SfcCompileResult {
     let parse = SfcParseOptions {
         filename: "Metadata.vue".into(),
         ..Default::default()

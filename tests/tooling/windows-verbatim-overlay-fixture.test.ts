@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { analyzeLegacyFix } from "../../tools/support/compat/github/report-legacy-fix-fixtures.ts";
+import { analyzeLegacyFix } from "../../.x/support/compat/github/report-legacy-fix-fixtures.ts";
 import { loadTypecheckerManifest } from "../differential/typechecker.ts";
 import { assertSortedCases, summarizeDialectCoverage } from "../differential/harness.mjs";
 import { sourceInspectedDialectCoverage } from "../differential/source-dialect-coverage.ts";
@@ -119,7 +119,9 @@ test("one input-only row adds source inspection without a diagnostic pack or nat
 });
 
 test("the genuine pinned input satisfies source registration and refuses missing or modified bytes", () => {
-  const paths = ["crates/vize_canon/src/corsa_bridge/vue_document/build/tests/windows_overlays.rs"];
+  const paths = [
+    "typechecker/typechecker/src/corsa_bridge/vue_document/build/tests/windows_overlays.rs",
+  ];
   const read = (side: "base" | "head", file: string): Buffer | null => {
     if (file === manifestPath)
       return Buffer.from(JSON.stringify(side === "base" ? withoutInput : manifest));

@@ -31,9 +31,9 @@ use parking_lot::Mutex;
 use std::sync::Arc;
 use std::sync::atomic::AtomicUsize;
 use tower_lsp::lsp_types::{Location, Position, Url};
-use vize_l0::FxHashMap;
-use vize_l1::embed::{Lang, syntax::ProgramOptions};
-use vize_l2::query::{L2IrIssue, PositionQueryError};
+use vize_ir_l1::embed::{Lang, syntax::ProgramOptions};
+use vize_ir_l2::query::{L2IrIssue, PositionQueryError};
+use vize_shared_lib::FxHashMap;
 
 use super::{SnapshotRefusal, SourceQueryProject, SourceSnapshot};
 pub use intrinsic::IntrinsicTagTarget;
@@ -52,19 +52,19 @@ pub enum NavigationRefusal {
     Projection,
     Position,
     Query(PositionQueryError),
-    NativeQuery(vize_l1_to_l2::native_file::NativePositionQueryError),
-    TemplateQuery(vize_l2::query::TemplateQueryError),
-    SelectedSfcProducer(Vec<vize_l1_to_l2::native_file::NativeSelectedSfcIssue>),
+    NativeQuery(vize_ir_l1_to_l2::native_file::NativePositionQueryError),
+    TemplateQuery(vize_ir_l2::query::TemplateQueryError),
+    SelectedSfcProducer(Vec<vize_ir_l1_to_l2::native_file::NativeSelectedSfcIssue>),
     Busy,
     Capacity,
     WorkerUnavailable,
     Configuration,
     ConfigurationChanged,
     NamesRouteChanged,
-    SfcProducer(Vec<vize_l1_to_l2::native_file::NativeSfcIssue>),
+    SfcProducer(Vec<vize_ir_l1_to_l2::native_file::NativeSfcIssue>),
     TemplateNamesProducer,
-    TemplateFrameNames(vize_l1::container::vue::TemplateFrameNameRefusal),
-    ElementNames(vize_l1::markup::ElementNameRefusal),
+    TemplateFrameNames(vize_ir_l1::container::vue::TemplateFrameNameRefusal),
+    ElementNames(vize_ir_l1::markup::ElementNameRefusal),
 }
 
 struct CachedNavigation {

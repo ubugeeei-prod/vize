@@ -1,6 +1,6 @@
 //! Complete attribute entity accumulation at the existing callback boundary.
 
-use vize_l1::markup::entity::DecodedEntity;
+use vize_ir_l1::markup::entity::DecodedEntity;
 
 use super::Parser;
 

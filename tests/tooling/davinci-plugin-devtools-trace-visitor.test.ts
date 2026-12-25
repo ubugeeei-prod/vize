@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { createDevtoolsTraceRecorder } from "../../npm/devtools/src/index.ts";
+import { createDevtoolsTraceRecorder } from "../../inspector/devtools/src/index.ts";
 import {
   VISITOR_API_VERSION,
   VisitorPluginValidationError,
   createDevtoolsTraceVisitorHost,
   defineVisitorPlugin,
   type VisitorEvent,
-} from "../../npm/plugin-sdk/visitor.js";
+} from "../../linter/plugin-sdk/visitor.js";
 
 test("the production recorder delivers immutable normalized traces to visitors", () => {
   const visited: VisitorEvent<"devtools-trace">[] = [];

@@ -4,8 +4,8 @@
     reason = "tests assert by panicking; fixtures use std strings"
 )]
 use vize_atelier_core::options::{BindingMetadata, BindingType};
-use vize_atelier_ssr::{SsrCompilerOptions, compile_ssr_with_options};
-use vize_l0::{Allocator, FxHashMap};
+use vize_compiler_ssr::{SsrCompilerOptions, compile_ssr_with_options};
+use vize_shared_lib::{Allocator, FxHashMap};
 
 fn binding_matrix() -> BindingMetadata {
     let mut bindings = FxHashMap::default();

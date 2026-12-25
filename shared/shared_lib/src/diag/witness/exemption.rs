@@ -1,7 +1,7 @@
 //! [`Exemption`] — one legacy producer's error kind, exempt from the witness
 //! law by inventory.
 //!
-//! The inventory is `docs/davinci/plan/witness-exemptions.tsv` (`producer`,
+//! The inventory is `docs/next/plan/witness-exemptions.tsv` (`producer`,
 //! `code`, `exempt`), and `tests/tooling/davinci-witness-exemptions.test.ts`
 //! derives it mechanically from the source: every `Exemption::new` is a
 //! declaration, and `exempt` counts the construction sites that report under
@@ -13,8 +13,8 @@
 //! checker can count its uses:
 //!
 //! ```
-//! use vize_l0::diag::{Advisory, Diagnostic, Exemption, Severity, Stage};
-//! use vize_l0::Span;
+//! use vize_shared_lib::diag::{Advisory, Diagnostic, Exemption, Severity, Stage};
+//! use vize_shared_lib::Span;
 //!
 //! static UNTERMINATED: Exemption = Exemption::new("doc_producer", "unterminated");
 //!

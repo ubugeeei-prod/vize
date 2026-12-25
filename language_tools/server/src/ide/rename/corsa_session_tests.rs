@@ -9,7 +9,7 @@
 use std::sync::{Arc, Barrier};
 
 use harness::RealCorsaRenameSession;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 mod direct_first;
 pub(in crate::ide) mod harness;

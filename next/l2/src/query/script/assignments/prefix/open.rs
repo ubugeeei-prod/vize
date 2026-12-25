@@ -2,8 +2,8 @@
 use super::{LiteralPrefixIndex, PrefixRefusal, SourceBlock};
 use crate::query::script::assignments::{AssignmentError, LiteralAssignments, ScriptRefusal};
 use oxc_span::SourceType;
-use vize_l0::{Allocator, SourceRoot};
-use vize_l1::embed::authored_program::AuthoredProgram;
+use vize_ir_l1::embed::authored_program::AuthoredProgram;
+use vize_shared_lib::{Allocator, SourceRoot};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum PrefixOpenError {

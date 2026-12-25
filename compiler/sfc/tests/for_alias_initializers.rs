@@ -1,7 +1,7 @@
 //! #10746: loop alias initializers read component context, not free globals.
 #![expect(clippy::disallowed_types, reason = "complete compiler output")]
 
-use vize_atelier_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+use vize_compiler_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
 
 fn compile(source: &str, ssr: bool) -> std::string::String {
     let parse = SfcParseOptions {

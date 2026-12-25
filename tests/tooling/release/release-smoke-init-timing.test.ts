@@ -13,7 +13,7 @@ import {
   readLspDiagnosticSettle,
   recordPackedSmokeTiming,
   writeLspDiagnosticSettle,
-} from "../../../tools/support/compat/npm/smoke-release-init-timing.ts";
+} from "../../../.x/support/compat/npm/smoke-release-init-timing.ts";
 import { readRepoFile } from "../support/github-workflows.ts";
 
 const cell = {
@@ -281,9 +281,9 @@ test("every smoke branch rejects a missing or shadowed timing environment", () =
 });
 
 test("fresh and workspace cells both record the timing receipt", () => {
-  const fresh = readRepoFile("tools", "support", "compat", "npm", "smoke-release-init-fresh.mjs");
+  const fresh = readRepoFile(".x", "support", "compat", "npm", "smoke-release-init-fresh.mjs");
   const workspace = readRepoFile(
-    "tools",
+    ".x",
     "support",
     "compat",
     "npm",

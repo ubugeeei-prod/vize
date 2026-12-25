@@ -1,5 +1,5 @@
 // Pinned reference compiler for the TSRX Vue profile (#6858). The decision is
-// docs/davinci/decisions/2026-11-09-6858-tsrx-vue-profile.md. Products never
+// docs/next/decisions/2026-11-09-6858-tsrx-vue-profile.md. Products never
 // import this package; it records ground truth for differential tests.
 //
 // Re-record after a deliberate version bump:

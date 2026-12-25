@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "tool": "tools/commands/davinci/seed-defects.rs --assert",
+  "tool": ".x/commands/next/seed-defects.rs --assert",
   "source": {
     "kind": "fixtures",
     "label": "tests/_fixtures/davinci-fpfn"

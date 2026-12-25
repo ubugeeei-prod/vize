@@ -1,7 +1,7 @@
 //! Decoded identities that cannot be recovered by slicing their authored span.
 
 use alloc::vec::Vec;
-use vize_l0::{Span, String};
+use vize_shared_lib::{Span, String};
 
 /// Ordinary identifiers need no additional storage. Escaped names are copied
 /// directly from the original parser's atom, never decoded by a second lexer.

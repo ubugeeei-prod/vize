@@ -74,7 +74,7 @@ export function prepareRun(baseInput, headInput, directory, root) {
           "check-gate-plants.mjs",
           "typecheck-command.mjs",
           "benchmark-binary.mjs",
-        ].map((file) => [file, fileSha256(join(root, "tools/benchmarks/scripts", file))]),
+        ].map((file) => [file, fileSha256(join(root, ".x/benchmarks/scripts", file))]),
       ),
     },
     protocol: PROTOCOL,

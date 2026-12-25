@@ -1,7 +1,7 @@
 use std::hint::black_box;
 
 use criterion::{Criterion, criterion_group, criterion_main};
-use vize_fresco::{
+use vize_tui::{
     TerminalCapabilities, TerminalCapabilityProbe, TerminalProfileOptions,
     terminal::{Color, Style},
 };

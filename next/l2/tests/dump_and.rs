@@ -1,13 +1,13 @@
 //! `ui.and` (#13131): `left && <region>` whose falsy `left` renders as a child
 //! value, parseable and mirrorable like the other L2 ops.
 
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l0::{Allocator, Box, Span, String, Vec as ArenaVec};
-use vize_l2::dump::{
+use vize_ir_l2::dump::{
     And as DumpAnd, Element as DumpElement, Expr as DumpExpr, Op as DumpOp, Page as L2Page,
 };
-use vize_l2::expr::{ExprRef, OpaqueExpr, OpaqueReason};
-use vize_l2::op::{AndOp, ElementOp, Namespace, Op, Region};
+use vize_ir_l2::expr::{ExprRef, OpaqueExpr, OpaqueReason};
+use vize_ir_l2::op::{AndOp, ElementOp, Namespace, Op, Region};
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
+use vize_shared_lib::{Allocator, Box, Span, String, Vec as ArenaVec};
 
 const CANONICAL: &str = "\
 [l2-dump-v2]

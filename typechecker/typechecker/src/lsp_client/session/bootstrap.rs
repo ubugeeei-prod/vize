@@ -8,7 +8,7 @@ use corsa::{
     runtime::block_on,
 };
 use vize_carton::corsa_api_mode::uses_async_json_rpc_api;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 pub(in crate::lsp_client) fn spawn_project_session(
     executable: &str,

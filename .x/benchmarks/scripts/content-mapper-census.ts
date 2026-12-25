@@ -4,7 +4,7 @@
  * fresh snapshot) and the host's burst shape (one shared snapshot).
  *
  * Usage (Linux with strace):
- *   node tools/benchmarks/scripts/content-mapper-census.ts \
+ *   node .x/benchmarks/scripts/content-mapper-census.ts \
  *     --bin base=/tmp/vize-base --bin head=target/ci-opt/vize \
  *     --project /tmp/pair/vue-1000 --stream /tmp/pair/stream-1000.bin \
  *     --serial-files 200 --out /tmp/census.md

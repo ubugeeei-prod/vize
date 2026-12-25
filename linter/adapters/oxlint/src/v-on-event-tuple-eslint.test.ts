@@ -7,14 +7,14 @@ import {
   nativeHistoryDirectory,
   nativeHistoryReceipt,
   validateNativeHistoryBuild,
-} from "../../../native/scripts/formatter-history-build.mts";
+} from "../../../../ffi/node/scripts/formatter-history-build.mts";
 import {
   asArray,
   asNumber,
   asRecord,
   asString,
   parseJson,
-} from "../../../../tools/support/json-value.ts";
+} from "../../../../.x/support/json-value.ts";
 import { captureWholeValue } from "../../../../tests/tooling/support/sfc-entry-validation-reference.ts";
 import {
   cases,
@@ -33,7 +33,7 @@ interface Host {
   verifyAndFix(source: string, config: unknown[], options: { filename: string }): unknown;
 }
 const publicRule = "vize/" + rule;
-const directory = join(root, "npm/native");
+const directory = join(root, "ffi/node");
 const receiptBytes = readFileSync(nativeHistoryReceipt(directory));
 const receipt = asRecord(parseJson(receiptBytes.toString()));
 validateNativeHistoryBuild(directory, receipt);
@@ -245,23 +245,23 @@ try {
   record("baseline", {
     kind: "BASELINE-METADATA schema-only counterfactual; not old packed/native execution",
     base: "41a34d040670fdcbc934cb2b224b7ffb985d4d15",
-    sourcePath: "npm/linter/oxlint/src/plugin.ts",
+    sourcePath: "linter/adapters/oxlint/src/plugin.ts",
     oldSchema,
     baseSchemaSources: [
       {
-        path: "npm/linter/oxlint/src/plugin.ts",
+        path: "linter/adapters/oxlint/src/plugin.ts",
         blob: "ce86620c95cff0f711d1aba129b73a0fd08f527a",
         sha256: "fd94bb554a1e3bf6343d0f2899fd68a470722d44c946b1bf79b7c06bb279b1a1",
         bytes: 10942,
       },
       {
-        path: "npm/linter/oxlint/src/rule-options.ts",
+        path: "linter/adapters/oxlint/src/rule-options.ts",
         blob: "f06ca34c0b46d7e8814ba34a0305ce354bbbfae5",
         sha256: "e7ef5bfb5f16e659cda087d2fabe690482740708f85f8ce39b5d0f92349e631c",
         bytes: 7256,
       },
       {
-        path: "npm/linter/oxlint/src/v-on-event-options.ts",
+        path: "linter/adapters/oxlint/src/v-on-event-options.ts",
         blob: "ce7b4a6e2d5ec4db1b44e6f862dc66334027ec87",
         sha256: "b83a3bedcc9316d2b6c8847e2ab60e18f02de8c7b193233faac19086f6925fcb",
         bytes: 1644,

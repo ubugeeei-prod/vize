@@ -1,7 +1,7 @@
 //! Static prop strings use the original parser's value at public compiler boundaries.
 
 use std::collections::BTreeMap;
-use vize_atelier_sfc::{BindingType, SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+use vize_compiler_sfc::{BindingType, SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
 
 #[test]
 fn escaped_string_props_and_destructure_aliases_reach_every_template_backend() {

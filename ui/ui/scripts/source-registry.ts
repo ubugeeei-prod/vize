@@ -48,7 +48,7 @@ type CliRecord =
     };
 
 const usage = `Usage (repository checkout only; not a published @vizejs/ui package bin):
-  cd npm/ui
+  cd ui/ui
   node scripts/source-registry.ts list [--format json|jsonl]
   node scripts/source-registry.ts search <query> [--format json|jsonl]
   node scripts/source-registry.ts info <name-or-alias> [--format json|jsonl]

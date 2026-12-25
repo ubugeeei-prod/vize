@@ -1,8 +1,8 @@
-use vize_l0::{Allocator, SourceBlock, SourceRoot, Span};
-use vize_l1::embed::syntax::{EmbedSyntax, ProgramOptions, parse_program_once};
-use vize_l1::embed::{EmbedSource, Lang};
-use vize_l1_to_l2::native::{NativeComponent, NativeProduced};
-use vize_l1_to_l2::vue_file::VueL2IrProducer;
+use vize_ir_l1::embed::syntax::{EmbedSyntax, ProgramOptions, parse_program_once};
+use vize_ir_l1::embed::{EmbedSource, Lang};
+use vize_ir_l1_to_l2::native::{NativeComponent, NativeProduced};
+use vize_ir_l1_to_l2::vue_file::VueL2IrProducer;
+use vize_shared_lib::{Allocator, SourceBlock, SourceRoot, Span};
 
 pub fn block<'a>(source: &'a str, content: &str) -> Option<SourceBlock<'a>> {
     let start = source.find(content)?;

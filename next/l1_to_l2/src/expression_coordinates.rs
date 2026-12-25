@@ -1,8 +1,8 @@
 //! One L1 source-preparation → L2 coordinate handoff for every producer.
 
-use vize_l0::{Allocator, Vec};
-use vize_l1::embed::{DecodeSegmentKind, EmbedSource};
-use vize_l2::expr::js::{JsCoordinateError, JsCoordinates, JsSegment};
+use vize_ir_l1::embed::{DecodeSegmentKind, EmbedSource};
+use vize_ir_l2::expr::js::{JsCoordinateError, JsCoordinates, JsSegment};
+use vize_shared_lib::{Allocator, Vec};
 
 pub(crate) fn expression_coordinates<'a>(
     allocator: &'a Allocator,

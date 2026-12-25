@@ -77,7 +77,7 @@ export async function installedCorsaProvider(
   const cli = packageProvider(consumer, "vize", cliVersion);
   const provider = packageProvider(consumer, name, version);
   const manifest = JSON.parse(fs.readFileSync(path.join(cli.directory, "package.json"), "utf8"));
-  const frozenCli = JSON.parse(readRawBlob(root, head, "npm/cli/package.json").toString());
+  const frozenCli = JSON.parse(readRawBlob(root, head, "cli/npm/vize/package.json").toString());
   if (frozenCli.optionalDependencies?.[name] === undefined) {
     assert(!hasCheckerDependency(frozenCli), "CLI has an incomplete bundled checker declaration");
     assert(!hasCheckerDependency(manifest), "installed CLI must not bundle a checker");
@@ -114,7 +114,7 @@ export async function installedCorsaProvider(
     "published CLI declares exact H provider",
   );
   assert.equal(name, `@typescript/typescript-${process.platform}-${process.arch}`);
-  const sourceFile = "npm/cli/src/corsa-runtime.ts";
+  const sourceFile = "cli/npm/vize/src/corsa-runtime.ts";
   const module = contained(path.join(cli.directory, "src/corsa-runtime.ts"), cli.directory);
   const source = fs.readFileSync(module);
   const moduleSha256 = sha256(source);

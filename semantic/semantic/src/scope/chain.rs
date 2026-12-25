@@ -18,10 +18,10 @@ use std::borrow::Cow;
 use std::ops::Range;
 
 use rows::Rows;
+use vize_ast::BindingType;
 use vize_carton::{
     CompactString, FxHashMap, FxHashSet, SmallVec, String, ToCompactString, smallvec,
 };
-use vize_relief::BindingType;
 
 use super::globals::{BindingMap, StandardGlobals, UNIVERSAL};
 use super::types::{

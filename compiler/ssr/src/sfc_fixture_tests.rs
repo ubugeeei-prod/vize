@@ -2,7 +2,7 @@
 //! `compiler/sfc/ssr-setup-dynamic-attributes` differential cases: the whole
 //! SSR module the public SFC API emits for each authored `Layout.vue`.
 
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcParseOptions, TemplateCompileOptions, compile_sfc, parse_sfc,
 };
 

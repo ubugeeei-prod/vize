@@ -5,7 +5,7 @@ use oxc_ast::ast::{BindingPattern, Declaration, Expression, Statement};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use vize_carton::{CompactString, FxHashMap, FxHashSet, cstr};
-use vize_croquis::{Croquis, macros::MacroKind, script_parser::ScriptParses};
+use vize_semantic::{Croquis, macros::MacroKind, script_parser::ScriptParses};
 
 use super::{
     RuntimePropResolveCache,

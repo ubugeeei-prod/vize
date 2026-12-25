@@ -272,7 +272,7 @@ fn rewrite_binding(
         let scopes = match template_binding_access.instance_summary() {
             Some(summary) => &summary.scopes,
             None => {
-                empty_scopes = vize_croquis::ScopeChain::default();
+                empty_scopes = vize_semantic::ScopeChain::default();
                 &empty_scopes
             }
         };

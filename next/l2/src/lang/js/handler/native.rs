@@ -2,11 +2,11 @@
 
 use alloc::boxed::Box;
 use oxc_ast::ast::FunctionBody;
-use vize_l0::Span;
-use vize_l1::embed::SourceError;
-use vize_l1::markup::{
+use vize_ir_l1::embed::SourceError;
+use vize_ir_l1::markup::{
     AttributeHandler, AttributeHandlerView, AttributeView, SelectedTemplateComponent,
 };
+use vize_shared_lib::Span;
 
 use super::{HandlerInputErrorKind, HandlerReferenceSource};
 
@@ -42,7 +42,7 @@ impl core::fmt::Debug for RejectedNativeHandlerInput<'_> {
 /// No File, scopes, reference resolution or ui.on association is minted here.
 ///
 /// ```compile_fail
-/// use vize_l2::lang::js::NativeHandlerInput;
+/// use vize_ir_l2::lang::js::NativeHandlerInput;
 /// fn duplicate(input: NativeHandlerInput<'_>) {
 ///     let _ = input.clone();
 /// }
@@ -117,12 +117,12 @@ impl core::fmt::Debug for NativeHandlerInput<'_> {
 mod tests {
     use oxc_ast::ast::{Expression, Statement};
     use oxc_span::GetSpan;
-    use vize_l0::{
+    use vize_ir_l1::container::{Vue, vue::DescriptorOptions};
+    use vize_ir_l1::markup::SelectedTemplateComponent;
+    use vize_shared_lib::{
         Allocator, Span,
         config::{VueDialect, VueVersion},
     };
-    use vize_l1::container::{Vue, vue::DescriptorOptions};
-    use vize_l1::markup::SelectedTemplateComponent;
 
     use super::{HandlerInputErrorKind, NativeHandlerInput};
 
@@ -133,7 +133,7 @@ mod tests {
             DescriptorOptions {
                 version: VueVersion::V3,
                 dialect: VueDialect::Vue,
-                template: vize_l1::markup::SurfaceParseOptions::default(),
+                template: vize_ir_l1::markup::SurfaceParseOptions::default(),
             },
         );
         SelectedTemplateComponent::parse_in(allocator, descriptor.admitted().unwrap())

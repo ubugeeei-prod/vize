@@ -3,15 +3,15 @@
 #![expect(clippy::unwrap_used, reason = "a refused fixture is a test failure")]
 use std::{collections::BTreeSet, ptr};
 use vize_atelier_core::Parser;
-use vize_croquis::drawer::{TemplateReferenceOwner, collect_template_references};
-use vize_l0::{
+use vize_ir_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
+use vize_ir_l1_to_l2::native_file::{NativeSfcObservation, lower_sfc_native};
+use vize_ir_l2::query::{
+    ExpressionPositionIndex, ExpressionReferenceRef, Model, PositionQueryError, TemplateQueryError,
+};
+use vize_semantic::drawer::{TemplateReferenceOwner, collect_template_references};
+use vize_shared_lib::{
     Allocator,
     config::{VueDialect, VueVersion},
-};
-use vize_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
-use vize_l1_to_l2::native_file::{NativeSfcObservation, lower_sfc_native};
-use vize_l2::query::{
-    ExpressionPositionIndex, ExpressionReferenceRef, Model, PositionQueryError, TemplateQueryError,
 };
 
 #[cfg(feature = "setup-component-imports")]

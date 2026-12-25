@@ -2,9 +2,9 @@
 
 use super::{assert_preserved, format, options, retained};
 use crate::refusals::assert_unsupported;
-use vize_glyph::native_doc::{ExpressionRefusal, expression_document};
-use vize_l0::{Allocator, SourceRoot, Span};
-use vize_l1::embed::Lang;
+use vize_formatter::native_doc::{ExpressionRefusal, expression_document};
+use vize_ir_l1::embed::Lang;
+use vize_shared_lib::{Allocator, SourceRoot, Span};
 
 #[test]
 fn optional_chain_spread_type_arguments_and_unsupported_call_descendants_refuse_whole_docs() {

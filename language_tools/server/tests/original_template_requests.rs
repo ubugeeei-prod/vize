@@ -1,30 +1,30 @@
 //! A genuine UTF-16 edit, incomplete source and repair on the same open URI.
 #![cfg(test)]
 use tower_lsp::lsp_types::{Position, Range, TextDocumentContentChangeEvent, Url};
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-    pass::NoObserver,
-};
 #[cfg(not(feature = "experimental-component-passes"))]
-use vize_l1::container::Vue;
-use vize_l1::{
+use vize_ir_l1::container::Vue;
+use vize_ir_l1::{
     container::vue::{DescriptorOptions, L1Ir},
     markup::{SurfaceParseOptions, render},
 };
-use vize_l1_to_l2::pass::{cfg::DecisionKind, template::OriginalTemplate};
-use vize_maestro::{
+use vize_ir_l1_to_l2::pass::{cfg::DecisionKind, template::OriginalTemplate};
+use vize_language_server::{
     document::DocumentStore,
     runtime::block_on,
     source_project::{SnapshotRefusal, SourceQueryResult, SourceSnapshot, SourceSnapshotCache},
     utils::offset_to_position_str,
 };
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
+    pass::NoObserver,
+};
 
 #[derive(Debug, PartialEq, Eq)]
 struct Response {
     version: i32,
-    text: vize_l0::String,
-    condition: Option<(Range, vize_l0::String)>,
+    text: vize_shared_lib::String,
+    condition: Option<(Range, vize_shared_lib::String)>,
     diagnostics: usize,
     whole: bool,
 }
@@ -60,7 +60,7 @@ fn template_response<'a>(
     let source = snapshot.source();
     let selected = l1ir.admitted_template().unwrap().unwrap();
     let template = OriginalTemplate::analyze(arena, selected, &mut NoObserver).unwrap();
-    let mut text = vize_l0::String::default();
+    let mut text = vize_shared_lib::String::default();
     render(template.l1ir(), &mut |s| text.push_str(s));
     let condition = template
         .analysis()
@@ -96,7 +96,7 @@ fn independent_template_outputs_follow_actual_utf16_edits_and_reject_obsolete_pu
     let body = "😀<b v-if='open && next'>雪</b>";
     docs.open(
         uri.clone(),
-        vize_l0::cstr!("{prefix}<template>{body}</template>").into(),
+        vize_shared_lib::cstr!("{prefix}<template>{body}</template>").into(),
         1,
         "vue".into(),
     );
@@ -143,7 +143,7 @@ fn independent_template_outputs_follow_actual_utf16_edits_and_reject_obsolete_pu
         }
     );
 
-    let replace = |text: vize_l0::String| TextDocumentContentChangeEvent {
+    let replace = |text: vize_shared_lib::String| TextDocumentContentChangeEvent {
         range: None,
         range_length: None,
         text: text.into(),
@@ -151,7 +151,7 @@ fn independent_template_outputs_follow_actual_utf16_edits_and_reject_obsolete_pu
     let damaged = "<p :x=>雪</p>";
     assert!(docs.apply_changes(
         &uri,
-        vec![replace(vize_l0::cstr!(
+        vec![replace(vize_shared_lib::cstr!(
             "{prefix}<template>{damaged}</template>"
         ))],
         3
@@ -171,7 +171,9 @@ fn independent_template_outputs_follow_actual_utf16_edits_and_reject_obsolete_pu
     let fixed = "<p>雪</p>";
     assert!(docs.apply_changes(
         &uri,
-        vec![replace(vize_l0::cstr!("<template>{fixed}</template>"))],
+        vec![replace(vize_shared_lib::cstr!(
+            "<template>{fixed}</template>"
+        ))],
         4
     ));
     assert_eq!(

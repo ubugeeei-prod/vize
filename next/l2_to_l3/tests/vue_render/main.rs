@@ -3,13 +3,13 @@ mod vue_render_constants;
 mod vue_render_properties;
 mod vue_render_support;
 
-use vize_l0::{Allocator, id::NodeId};
-use vize_l1::embed::Lang;
-use vize_l2::resolution::Usage;
-use vize_l3::decision::dom::{
+use vize_ir_l1::embed::Lang;
+use vize_ir_l2::resolution::Usage;
+use vize_ir_l3::decision::dom::{
     DomUnsupported, ValueKind,
     vue::{VueReadKind, build_vue_render_decisions},
 };
+use vize_shared_lib::{Allocator, id::NodeId};
 use vue_render_support::{Observed, bridge, expression};
 
 #[test]
@@ -122,7 +122,7 @@ fn writes_and_mixed_membership_never_publish_partial_read_lists() {
             "msg + fixed",
         ),
     ] {
-        let source = arena.alloc_str(&vize_l0::cstr!(
+        let source = arena.alloc_str(&vize_shared_lib::cstr!(
             "<script setup>{program}</script><template>{{{{{text}}}}}</template>"
         ));
         let observed = Observed::new(&arena, source).unwrap();

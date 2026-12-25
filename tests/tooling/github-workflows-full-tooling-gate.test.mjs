@@ -7,13 +7,13 @@ import { checkWorkflowJobSources } from "./support/github-workflows.ts";
 import {
   planToolingTests,
   toolingTestFiles,
-} from "../../tools/support/compat/github/plan-tooling-tests.mjs";
-import { toolingTestCommand } from "../../tools/support/compat/github/run-tooling-tests.mjs";
+} from "../../.x/support/compat/github/plan-tooling-tests.mjs";
+import { toolingTestCommand } from "../../.x/support/compat/github/run-tooling-tests.mjs";
 import {
   MAX_TOOLING_SHARDS,
   toolingShardMatrix,
-} from "../../tools/support/compat/github/tooling-test-shards.ts";
-import { aggregateNeedsResults } from "../../tools/support/compat/github/require-needs-success.ts";
+} from "../../.x/support/compat/github/tooling-test-shards.ts";
+import { aggregateNeedsResults } from "../../.x/support/compat/github/require-needs-success.ts";
 
 const root = new URL("../../", import.meta.url);
 const read = (file) => readFileSync(new URL(file, root), "utf8");
@@ -29,7 +29,7 @@ const alwaysFullCondition = fullCondition
   .replace("${{ ", "${{ always() && (")
   .replace(" }}", ") }}");
 const planCommand =
-  'node tools/support/compat/github/plan-tooling-tests.mjs 0000000000000000000000000000000000000000 "$GITHUB_SHA" --tier merge --output "$RUNNER_TEMP/tooling-plan.json"';
+  'node .x/support/compat/github/plan-tooling-tests.mjs 0000000000000000000000000000000000000000 "$GITHUB_SHA" --tier merge --output "$RUNNER_TEMP/tooling-plan.json"';
 
 void test("one planner owns the exhaustive matrix that every full worker regenerates", () => {
   const jobs = yaml(".github/workflows/check.yml").jobs;

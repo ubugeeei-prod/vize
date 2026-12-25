@@ -10,8 +10,8 @@ import {
   readAssets,
   relocatePacket,
   relocateVirtualPacket,
-} from "../../tools/support/compat/content-mapper/constructor-projection-parity.ts";
-import { recordedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
+} from "../../.x/support/compat/content-mapper/constructor-projection-parity.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 const previous =
@@ -38,7 +38,7 @@ function roots(context: TestContext) {
     ]) {
       const destination = path.join(role, file);
       mkdirSync(path.dirname(destination), { recursive: true });
-      copyFileSync(path.join(root, file), destination);
+      copyFileSync(recordedSource(file), destination);
     }
   writeFileSync(path.join(base, corePath), previousCore);
   return { base, head };

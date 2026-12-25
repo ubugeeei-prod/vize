@@ -35,15 +35,15 @@ impl Level {
         }
     }
 
-    /// The level crate name, e.g. `vize_l2`.
+    /// The level crate name, e.g. `vize_ir_l2`.
     #[must_use]
     pub const fn crate_name(self) -> &'static str {
         match self {
-            Level::L0 => "vize_l0",
-            Level::L1 => "vize_l1",
-            Level::L2 => "vize_l2",
-            Level::L3 => "vize_l3",
-            Level::L4 => "vize_l4",
+            Level::L0 => "vize_shared_lib",
+            Level::L1 => "vize_ir_l1",
+            Level::L2 => "vize_ir_l2",
+            Level::L3 => "vize_ir_l3",
+            Level::L4 => "vize_compiler_emitter",
         }
     }
 
@@ -61,7 +61,7 @@ pub struct Conversion {
     pub from: Level,
     /// Output level.
     pub to: Level,
-    /// The crate name, e.g. `vize_l1_to_l2`.
+    /// The crate name, e.g. `vize_ir_l1_to_l2`.
     pub crate_name: &'static str,
 }
 
@@ -70,12 +70,12 @@ pub const CONVERSIONS: &[Conversion] = &[
     Conversion {
         from: Level::L1,
         to: Level::L2,
-        crate_name: "vize_l1_to_l2",
+        crate_name: "vize_ir_l1_to_l2",
     },
     Conversion {
         from: Level::L2,
         to: Level::L3,
-        crate_name: "vize_l2_to_l3",
+        crate_name: "vize_ir_l2_to_l3",
     },
 ];
 
@@ -86,11 +86,11 @@ mod tests {
     #[test]
     fn ids_round_trip() {
         let expected = [
-            (Level::L0, "l0", "vize_l0"),
-            (Level::L1, "l1", "vize_l1"),
-            (Level::L2, "l2", "vize_l2"),
-            (Level::L3, "l3", "vize_l3"),
-            (Level::L4, "l4", "vize_l4"),
+            (Level::L0, "l0", "vize_shared_lib"),
+            (Level::L1, "l1", "vize_ir_l1"),
+            (Level::L2, "l2", "vize_ir_l2"),
+            (Level::L3, "l3", "vize_ir_l3"),
+            (Level::L4, "l4", "vize_compiler_emitter"),
         ];
         for (level, id, crate_name) in expected {
             assert_eq!(level.id(), id);
@@ -105,7 +105,7 @@ mod tests {
         for conversion in CONVERSIONS {
             let to = conversion
                 .crate_name
-                .strip_prefix("vize_")
+                .strip_prefix("vize_ir_")
                 .and_then(|rest| rest.strip_prefix(conversion.from.id()))
                 .and_then(|rest| rest.strip_prefix("_to_"));
             assert_eq!(to, Some(conversion.to.id()));

@@ -14,7 +14,7 @@ use oxc_ast_visit::{Visit, walk};
 use oxc_span::{GetSpan, Span};
 
 pub(super) struct BindingOrigin {
-    pub(super) name: vize_l0::String,
+    pub(super) name: vize_shared_lib::String,
     pub(super) span: Span,
 }
 

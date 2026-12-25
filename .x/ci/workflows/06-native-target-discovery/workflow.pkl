@@ -8,9 +8,9 @@ name = "Native target discovery"
 on {
   pull_request {
     paths = new Listing {
-      "npm/cli/src/cli.ts"
-      "npm/cli/src/native/**"
-      "tools/ci/workflows/06-native-target-discovery/**"
+      "cli/npm/vize/src/cli.ts"
+      "cli/npm/vize/src/native/**"
+      ".x/ci/workflows/06-native-target-discovery/**"
       ".github/workflows/06-native-target-discovery.yml"
     }
   }
@@ -34,13 +34,13 @@ jobs {
     steps = new Listing {
       ci.use(ci.checkout)
       ci.workspaceVp()
-      ci.command("Install npm CLI dependencies", "node tools/support/github/vp-install.ts --filter './npm/cli...'")
+      ci.command("Install npm CLI dependencies", "node .x/support/github/vp-install.ts --filter './cli/npm/vize...'")
       new Dynamic {
         name = "Pack the npm CLI"
-        `working-directory` = "npm/cli"
+        `working-directory` = "cli/npm/vize"
         run = "vp pack"
       }
-      ci.command("Discover installed simulators", "node tools/ci/workflows/06-native-target-discovery/scripts/smoke.ts")
+      ci.command("Discover installed simulators", "node .x/ci/workflows/06-native-target-discovery/scripts/smoke.ts")
     }
   }
 }

@@ -8,7 +8,10 @@ fn published_experimental_page_import_keeps_complete_code_and_authored_anchors()
         assert!(!imported);
         assert_eq!(
             output.code,
-            source.replace("definePage(", &vize_l0::cstr!("definePage<{FILE}>("))
+            source.replace(
+                "definePage(",
+                &vize_shared_lib::cstr!("definePage<{FILE}>(")
+            )
         );
         for token in ["missing", "after"] {
             let authored = source.find(token).unwrap();
@@ -53,7 +56,11 @@ fn imported_page_macro_does_not_rewrite_shadowed_calls_or_explicit_generics() {
     assert!(!imported);
     assert_eq!(
         output.code,
-        source.replacen("definePage(", &vize_l0::cstr!("definePage<{FILE}>("), 1)
+        source.replacen(
+            "definePage(",
+            &vize_shared_lib::cstr!("definePage<{FILE}>("),
+            1
+        )
     );
 }
 
@@ -64,6 +71,9 @@ fn a_type_alias_does_not_hide_the_auto_imported_value_macro() {
     assert_eq!(imported, false);
     assert_eq!(
         output.code,
-        source.replace("definePage(", &vize_l0::cstr!("definePage<{FILE}>("))
+        source.replace(
+            "definePage(",
+            &vize_shared_lib::cstr!("definePage<{FILE}>(")
+        )
     );
 }

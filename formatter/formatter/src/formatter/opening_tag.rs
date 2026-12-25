@@ -1,5 +1,5 @@
 use super::BlockLocation;
-use vize_l0::string_builder::TextBuf;
+use vize_shared_lib::string_builder::TextBuf;
 
 pub(super) struct RawOpeningTag<'a> {
     text: &'a str,

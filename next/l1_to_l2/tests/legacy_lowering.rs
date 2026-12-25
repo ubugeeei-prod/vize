@@ -7,8 +7,8 @@
 use crate::support;
 
 use support::{artifact, artifact_caps, assert_sound, assert_sound_caps};
-use vize_l0::config::VueVersion;
-use vize_l1_to_l2::LegacyCaps;
+use vize_ir_l1_to_l2::LegacyCaps;
+use vize_shared_lib::config::VueVersion;
 
 fn vue2() -> LegacyCaps {
     LegacyCaps::for_version(VueVersion::V2)

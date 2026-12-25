@@ -2,7 +2,7 @@
 
 use super::VaporAnalysis;
 use crate::decision::{DecisionAnalysis, DecisionBuildError, DecisionTables, build};
-use vize_l2::{
+use vize_ir_l2::{
     artifact::L2Template,
     file::L2Ir,
     lang::js::{NativeSelectedSetup, NativeTemplateL2Ir, NativeTemplateView},
@@ -12,15 +12,15 @@ use vize_l2::{
 /// Neither a neutral File nor an independently supplied template grants this
 /// capability; original expression rows are joined by the sole event walk.
 /// ```compile_fail
-/// use vize_l2::lang::js::NativeSelectedSetup;
-/// use vize_l3::decision::vapor::SelectedSetupVaporAnalysis;
+/// use vize_ir_l2::lang::js::NativeSelectedSetup;
+/// use vize_ir_l3::decision::vapor::SelectedSetupVaporAnalysis;
 /// fn forge(setup: &NativeSelectedSetup<'_, '_>) {
 ///     let _ = SelectedSetupVaporAnalysis { setup };
 /// }
 /// ```
 /// ```compile_fail
-/// use vize_l2::lang::js::NativeSelectedSetup;
-/// use vize_l3::decision::vapor::build_selected_setup_vapor_decisions;
+/// use vize_ir_l2::lang::js::NativeSelectedSetup;
+/// use vize_ir_l3::decision::vapor::build_selected_setup_vapor_decisions;
 /// fn discard(setup: NativeSelectedSetup<'_, '_>) {
 ///     let analysis = build_selected_setup_vapor_decisions(&setup).unwrap();
 ///     drop(setup);

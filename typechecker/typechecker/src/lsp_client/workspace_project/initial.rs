@@ -2,7 +2,7 @@
 
 use super::CorsaProjectClient;
 use crate::{batch::virtual_project::MaterializedFileDelta, file_uri::path_to_file_uri};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 impl CorsaProjectClient {
     /// Exact selected configuration for the native first-owner control.

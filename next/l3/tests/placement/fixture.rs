@@ -14,13 +14,13 @@
 //! op7   set-text {{ msg }}                  r1  fx7   (keyed pred is op4)
 //! ```
 
-use vize_l0::{Allocator, Span, String, cstr};
-use vize_l3::op::{
+use vize_ir_l3::op::{
     EdgeKind, EffectId, EffectScope, L3Ir, Op, OpId, OpKind, Phase, Region, RegionId, StateEdge,
 };
-use vize_l3::operand::{Operand, OperandRole, OperandValue, ValueKind};
-use vize_l3::placement::{Placement, PlacementRecord, PlacementSet};
-use vize_l3::verify::verify;
+use vize_ir_l3::operand::{Operand, OperandRole, OperandValue, ValueKind};
+use vize_ir_l3::placement::{Placement, PlacementRecord, PlacementSet};
+use vize_ir_l3::verify::verify;
+use vize_shared_lib::{Allocator, Span, String, cstr};
 
 pub const JS: ValueKind = ValueKind::Js;
 pub const LIT: ValueKind = ValueKind::Literal;

@@ -26,7 +26,7 @@ use oxc_ast::ast::{Expression, FunctionBody, Program};
 use oxc_diagnostics::OxcDiagnostic;
 use oxc_parser::{ParseOptions, Parser, ParserReturn};
 use oxc_span::SourceType;
-use vize_l0::{Allocator, Span, Vec};
+use vize_shared_lib::{Allocator, Span, Vec};
 
 mod diagnostic;
 mod directive;

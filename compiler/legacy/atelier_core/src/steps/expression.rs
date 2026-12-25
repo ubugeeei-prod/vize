@@ -18,7 +18,7 @@ mod typescript;
 
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
-use vize_l0::{Allocator, Box, String, cstr};
+use vize_shared_lib::{Allocator, Box, String, cstr};
 
 use crate::{
     CompoundExpressionChild, CompoundExpressionNode, ConstantType, ExpressionNode,
@@ -45,7 +45,7 @@ pub use shape_checks::{
 };
 use shape_checks::{is_function_shape, is_handler_reference_shape};
 pub use typescript::{erase_typescript, erase_typescript_params, strip_typescript_from_expression};
-pub use vize_relief::{ExpressionScope, for_each_function_var};
+pub use vize_ast::{ExpressionScope, for_each_function_var};
 
 /// An authored empty directive value has no runtime expression, while its
 /// presence and location remain meaningful to parser and lint consumers.

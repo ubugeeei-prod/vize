@@ -4,7 +4,7 @@ import { matchesGlob } from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
 
-import { localImportInputs } from "../../tools/support/compat/github/plan-tooling-tests.mjs";
+import { localImportInputs } from "../../.x/support/compat/github/plan-tooling-tests.mjs";
 
 const file = ".github/workflows/08-nuxt2-bridge.yml";
 const workflow = parse(readFileSync(new URL(`../../${file}`, import.meta.url), "utf8")) as {
@@ -13,12 +13,12 @@ const workflow = parse(readFileSync(new URL(`../../${file}`, import.meta.url), "
 };
 
 void test("both Bridge event filters reach real host helper imports and referenced local actions", () => {
-  const helpers = localImportInputs("tools/support/compat/nuxt/nuxt2-module-build.ts").files;
+  const helpers = localImportInputs(".x/support/compat/nuxt/nuxt2-module-build.ts").files;
   const actions = Object.values(workflow.jobs).flatMap(({ steps }) =>
     steps.flatMap(({ uses }) => (uses?.startsWith("./") ? [`${uses.slice(2)}/action.yml`] : [])),
   );
-  assert.ok(helpers.includes("tools/support/compat/nuxt/host-types.ts"));
-  assert.ok(helpers.includes("tools/support/json-value.ts"));
+  assert.ok(helpers.includes(".x/support/compat/nuxt/host-types.ts"));
+  assert.ok(helpers.includes(".x/support/json-value.ts"));
   assert.ok(actions.length > 0, "the actual workflow retains local setup actions");
   for (const event of ["pull_request", "push"])
     for (const input of [file, ...helpers, ...actions])

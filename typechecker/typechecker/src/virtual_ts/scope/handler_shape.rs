@@ -5,7 +5,7 @@ use oxc_allocator::Allocator;
 use oxc_ast::ast::Statement;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_croquis::drawer::{EventHandlerExpression, classify_event_handler};
+use vize_semantic::drawer::{EventHandlerExpression, classify_event_handler};
 
 pub(super) fn inline_callback_event_argument(content: &str) -> Option<&'static str> {
     // A callback is an arrow or function expression, which spells one of these.

@@ -1,6 +1,6 @@
 use super::*;
-use vize_l0::{Span, String as Text};
-use vize_l4::module::ScopeId;
+use vize_compiler_emitter::module::ScopeId;
+use vize_shared_lib::{Span, String as Text};
 
 // Independently expand to a complete unscoped document, then traverse its
 // generated lines once to add the validated scope and rebase each retained link.
@@ -9,7 +9,7 @@ fn separate(
     scope: ScopeId<'_>,
     trim: bool,
     mapped: bool,
-) -> (Text, Vec<vize_l4::write::SpanLink>) {
+) -> (Text, Vec<vize_compiler_emitter::write::SpanLink>) {
     let mut doc = EmitDocument::new(mapped);
     scss::append(&mut doc, program);
     let (raw, mut links) = doc.into_parts();

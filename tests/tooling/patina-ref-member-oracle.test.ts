@@ -7,11 +7,11 @@ import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
 
 const root = path.resolve(import.meta.dirname, "../..");
-const directory = path.join(root, "crates/vize_patina/tests/fixtures/ref-member-access");
+const directory = path.join(root, "linter/linter/tests/fixtures/ref-member-access");
 const manifest = JSON.parse(fs.readFileSync(path.join(directory, "source.json"), "utf8"));
 const fixturePath = path.join(directory, "oracle.json");
 const fixture = JSON.parse(fs.readFileSync(fixturePath, "utf8"));
-const requireProvider = createRequire(path.join(root, "tools/benchmarks/scripts/package.json"));
+const requireProvider = createRequire(path.join(root, ".x/benchmarks/scripts/package.json"));
 const hash = (bytes: string | Buffer, algorithm = "sha256") =>
   createHash(algorithm).update(bytes).digest("hex");
 const bodies = [

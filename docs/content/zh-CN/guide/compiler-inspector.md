@@ -22,7 +22,7 @@ https://vizejs.dev/play/?tab=inspector
 - Vize WASM 用于 Vize 输出
 - 针对所选文件的Canon支持的虚拟技术系统
 - Croquis VIR 用于所选文件
-- 与CLI共享的原生`vize_curator`图和微分元数据
+- 与CLI共享的原生`vize_inspector`图和微分元数据
 - 有效载荷文件的跨文件诊断
 - DOM或SSR目标选择
 - 可选自定义渲染器和模板语法模式控制
@@ -68,7 +68,7 @@ Vize工作空间`node_modules`。
 vize inspector "src/**/*.vue" --format compare --output inspector-compare.json
 ```
 
-有效载荷和代理报告由`vize_curator`生成，这也是本地仅使用的一个Rust箱
+有效载荷和代理报告由`vize_inspector`生成，这也是本地仅使用的一个Rust箱
 通过游乐场WASM绑定用于图和线差分元数据。这样可以保留批处理CLI报告，
 浏览器检查对齐，同时官方 Vue 编译器仍运行于浏览器内。
 

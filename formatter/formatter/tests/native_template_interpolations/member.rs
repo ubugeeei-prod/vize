@@ -1,11 +1,11 @@
 //! Complete selected-template member documents retain genuine original facts.
 
 use super::{format, operands, preservation::assert_preserved, selected};
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     ExpressionRefusal, LineEnding, NativeTemplateRefusal, PrintOptions, native_template_document,
     print,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn genuine_selected_static_and_computed_members_keep_complete_outputs_and_numeric_dots() {
@@ -29,14 +29,14 @@ fn genuine_selected_static_and_computed_members_keep_complete_outputs_and_numeri
         ("obj/*a*/[/*b*/key/*c*/]", "obj/*a*/[/*b*/key/*c*/]"),
     ] {
         for script in ["", "<script setup lang=ts>let a=1</script>"] {
-            let source = vize_l0::cstr!(
+            let source = vize_shared_lib::cstr!(
                 "<!--前--><template><p>{}{content}{}</p></template>{script}",
                 "{{",
                 "}}"
             );
             assert_eq!(
                 format(&source, PrintOptions::default()),
-                vize_l0::cstr!("<p>{} {expected} {}</p>", "{{", "}}"),
+                vize_shared_lib::cstr!("<p>{} {expected} {}</p>", "{{", "}}"),
                 "{source}"
             );
         }
@@ -150,7 +150,7 @@ fn optional_private_chain_and_unsupported_member_descendants_refuse_whole_select
                 continue;
             }
             let arena = Allocator::default();
-            let source = vize_l0::cstr!(
+            let source = vize_shared_lib::cstr!(
                 "<template>{}/*原*/ {content}{}</template>{script}",
                 "{{",
                 "}}"
@@ -192,8 +192,8 @@ fn optional_private_chain_and_unsupported_member_descendants_refuse_whole_select
 #[test]
 fn genuine_mixed_unary_member_depth_keeps_original_provider_and_document_limits() {
     let members = ".key".repeat(8);
-    let content = vize_l0::cstr!("{}obj{members}", "!".repeat(8));
-    let source = vize_l0::cstr!("<template>{}{content}{}</template>", "{{", "}}");
+    let content = vize_shared_lib::cstr!("{}obj{members}", "!".repeat(8));
+    let source = vize_shared_lib::cstr!("<template>{}{content}{}</template>", "{{", "}}");
     assert_eq!(
         format(
             &source,
@@ -202,7 +202,7 @@ fn genuine_mixed_unary_member_depth_keeps_original_provider_and_document_limits(
                 ..PrintOptions::default()
             }
         ),
-        vize_l0::cstr!(
+        vize_shared_lib::cstr!(
             "{} {}obj{} {}",
             "{{",
             "! ".repeat(8),
@@ -212,8 +212,8 @@ fn genuine_mixed_unary_member_depth_keeps_original_provider_and_document_limits(
     );
     assert_preserved(&content);
     let arena = Allocator::default();
-    let content = vize_l0::cstr!("{}obj{members}", "!".repeat(9));
-    let source = vize_l0::cstr!("<template>{}{content}{}</template>", "{{", "}}");
+    let content = vize_shared_lib::cstr!("{}obj{members}", "!".repeat(9));
+    let source = vize_shared_lib::cstr!("<template>{}{content}{}</template>", "{{", "}}");
     let owner = selected(&arena, &source);
     let original = operands(&owner);
     let operand = original.first().unwrap();
@@ -247,7 +247,7 @@ fn selected_members_keep_encoded_quote_internal_lf_boundary_and_fixed_points() {
         ),
     ] {
         for script in ["", "<script setup lang=ts>let a=1</script>"] {
-            let source = vize_l0::cstr!(
+            let source = vize_shared_lib::cstr!(
                 "<!--前--><template>{}{}{}</template>{script}",
                 "{{",
                 content,
@@ -268,10 +268,14 @@ fn selected_members_keep_encoded_quote_internal_lf_boundary_and_fixed_points() {
                     let output = format(&source, options);
                     assert_eq!(
                         output,
-                        vize_l0::cstr!("{}{generated}  {expected}{generated}{}", "{{", "}}"),
+                        vize_shared_lib::cstr!(
+                            "{}{generated}  {expected}{generated}{}",
+                            "{{",
+                            "}}"
+                        ),
                         "{source}"
                     );
-                    let replay = vize_l0::cstr!("<template>{output}</template>{script}");
+                    let replay = vize_shared_lib::cstr!("<template>{output}</template>{script}");
                     assert_eq!(format(&replay, options), output, "{replay}");
                 }
             }

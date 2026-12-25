@@ -1,4 +1,4 @@
-//! # vize_musea
+//! # vize_gallery
 //!
 //! Musea - Component gallery and documentation for Vize.
 //!
@@ -10,7 +10,7 @@
 //! ## Name Origin
 //!
 //! **Musea** (plural of museum) represents a gallery space where art is
-//! displayed and documented. Similarly, `vize_musea` provides a gallery
+//! displayed and documented. Similarly, `vize_gallery` provides a gallery
 //! for Vue components, allowing developers to view and interact with
 //! components in isolation - similar to Storybook.
 //!
@@ -25,7 +25,7 @@
 //!
 //! This crate is optimized for high performance:
 //! - **Zero-copy parsing**: All strings are borrowed from source
-//! - **Arena allocation**: Uses `vize_l0::Allocator` for fast allocation
+//! - **Arena allocation**: Uses `vize_shared_lib::Allocator` for fast allocation
 //! - **Minimal allocations**: Only allocates when absolutely necessary
 //! - **Shared parse stages**: Art files split through the shared SFC block
 //!   splitter (Davinci L0) and the `<art>` block parses as a lossless L1
@@ -34,9 +34,9 @@
 //! ## Usage
 //!
 //! ```rust
-//! use vize_l0::Allocator;
-//! use vize_musea::{parse_art, transform_to_csf};
-//! use vize_musea::types::ArtParseOptions;
+//! use vize_shared_lib::Allocator;
+//! use vize_gallery::{parse_art, transform_to_csf};
+//! use vize_gallery::types::ArtParseOptions;
 //!
 //! let allocator = Allocator::new();
 //! let source = r#"
@@ -95,8 +95,8 @@ pub use types::{
     ArtStyleBlockOwned, ArtVariant, ArtVariantOwned, CsfOutput, SourceLocation, ViewportConfig,
 };
 
-// Re-export vize_l0::Allocator for convenience
-pub use vize_l0::Allocator;
+// Re-export vize_shared_lib::Allocator for convenience
+pub use vize_shared_lib::Allocator;
 
 /// Former entry point for a Rust-side component gallery server.
 ///

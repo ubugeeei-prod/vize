@@ -1,7 +1,7 @@
 //! Bounded style evaluation from the producer's original expression AST.
 
 use oxc_ast::ast::{Expression, ObjectExpression, ObjectPropertyKind, PropertyKey, PropertyKind};
-use vize_l0::{FxHashMap, String, profiler::global_profiler};
+use vize_shared_lib::{FxHashMap, String, profiler::global_profiler};
 
 /// Serialize a pure object with literal string keys/values as Vue inline CSS.
 ///
@@ -20,7 +20,7 @@ pub fn literal_object_style(expression: &Expression<'_>) -> Option<String> {
     }
     let profiler = global_profiler();
     let profiling = profiler.is_enabled();
-    let result = vize_l0::profile!("relief.inline_style.literal_object", evaluate(object));
+    let result = vize_shared_lib::profile!("relief.inline_style.literal_object", evaluate(object));
     if profiling {
         profiler.record_counter_enabled("relief.inline_style.literal_object_candidates", 1);
         profiler.record_counter_enabled(

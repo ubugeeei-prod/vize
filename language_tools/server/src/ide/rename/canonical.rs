@@ -4,8 +4,8 @@ use tower_lsp::lsp_types::{
     DocumentChangeOperation, DocumentChanges, OneOf, PrepareRenameResponse, Range, TextEdit, Url,
     WorkspaceEdit,
 };
-use vize_canon::CorsaBridge;
-use vize_l0::{FxHashSet, String, cstr};
+use vize_shared_lib::{FxHashSet, String, cstr};
+use vize_typechecker::CorsaBridge;
 
 use crate::ide::{IdeContext, ReferencesService, corsa_support};
 

@@ -5,7 +5,7 @@ use oxc_allocator::Allocator;
 use oxc_ast_visit::Visit;
 use oxc_parser::Parser;
 use oxc_span::{SourceType, Span};
-use vize_l1::markup::{SurfaceChild, SurfaceTree};
+use vize_ir_l1::markup::{SurfaceChild, SurfaceTree};
 
 pub(super) fn collect(root: &SurfaceTree<'_>, offset: u32, out: &mut Vec<Condition>) {
     children(root, &root.children, offset, false, out);

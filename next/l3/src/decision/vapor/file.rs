@@ -4,19 +4,19 @@ use super::VaporAnalysis;
 use crate::decision::{
     DecisionAnalysis, DecisionBuildError, DecisionTables, build_decisions, policy::TargetPolicy,
 };
-use vize_l2::{artifact::L2Template, file::L2Ir};
+use vize_ir_l2::{artifact::L2Template, file::L2Ir};
 
 /// Target input retains its original completed immutable File owner.
 ///
 /// A caller cannot substitute an independently supplied analysis:
 /// ```compile_fail
-/// use vize_l3::decision::vapor::VaporL2IrAnalysis;
+/// use vize_ir_l3::decision::vapor::VaporL2IrAnalysis;
 /// fn detach(view: VaporL2IrAnalysis<'_, '_>) { let _ = view.analysis; }
 /// ```
 /// Original ownership remains live through the borrowed output:
 /// ```compile_fail
-/// use vize_l2::file::L2Ir;
-/// use vize_l3::decision::vapor::build_vapor_file_decisions;
+/// use vize_ir_l2::file::L2Ir;
+/// use vize_ir_l3::decision::vapor::build_vapor_file_decisions;
 /// fn discard(l2ir: L2Ir<'_>) {
 ///     let analysis = build_vapor_file_decisions(&l2ir).unwrap();
 ///     drop(l2ir);

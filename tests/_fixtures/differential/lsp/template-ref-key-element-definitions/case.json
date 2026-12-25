@@ -3,7 +3,7 @@
   "id": "lsp/regression/template-ref-key-element-definitions",
   "provenance": {
     "fixCommit": "7b56c699fefb018e351e4ac63d936897bcf27b8d",
-    "witnessPath": "crates/vize_maestro/src/ide/template_ref/keys/wire_tests.rs",
+    "witnessPath": "language_tools/server/src/ide/template_ref/keys/wire_tests.rs",
     "witnessTest": "pinned_fixtures_answer_over_the_wire",
     "inputOrigin": "repository-authored script setup SFC: useTemplateRef('item') registered by a v-for ref=\"item\" element and a bound :ref=\"'item'\"",
     "contractOrigin": "complete definition response at the call argument: both registering elements, in source order"

@@ -1,7 +1,7 @@
 //! Same-event original attribute selection, expression custody and quoted Doc.
 
-use vize_l0::Vec;
-use vize_l1::markup::{ElementClose, ElementView};
+use vize_ir_l1::markup::{ElementClose, ElementView};
+use vize_shared_lib::Vec;
 
 use super::super::{
     directive::name_document,

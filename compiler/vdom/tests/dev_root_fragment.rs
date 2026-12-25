@@ -2,8 +2,8 @@
 use vize_atelier_core::{
     WhitespaceStrategy, options::CodegenMode, parser::with_whitespace_strategy,
 };
-use vize_atelier_dom::{DomCompilerOptions, compile_template_with_options};
-use vize_l0::{Allocator, cstr};
+use vize_compiler_vdom::{DomCompilerOptions, compile_template_with_options};
+use vize_shared_lib::{Allocator, cstr};
 
 #[test]
 fn comment_root_fragments_keep_attribute_fallthrough_and_real_siblings() {

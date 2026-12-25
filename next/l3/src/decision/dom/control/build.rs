@@ -1,8 +1,8 @@
 //! Branch header accounting inside the existing DOM event frame.
 
 use alloc::vec::Vec;
-use vize_l0::{Span, id::NodeId};
-use vize_l2::op::{IfOp, Namespace, Op};
+use vize_ir_l2::op::{IfOp, Namespace, Op};
+use vize_shared_lib::{Span, id::NodeId};
 
 use super::{
     BranchDiscriminant, ConditionalFallback, DomBlockEligibility, DomConditional,
@@ -133,13 +133,13 @@ mod tests {
     use super::ConditionalFrame;
     use crate::decision::DecisionBuildError;
     use alloc::vec::Vec as Owned;
-    use vize_l0::{Allocator, Box, Span, Vec, id::NodeId};
-    use vize_l2::{
+    use vize_ir_l2::{
         artifact::{L2Template, L2TemplateParts},
         expr::{ExprRef, JsExpr},
         op::{ElementOp, IfBranch, IfOp, Namespace, Op, Region},
         walk::{NodeEvent, NodeRef},
     };
+    use vize_shared_lib::{Allocator, Box, Span, Vec, id::NodeId};
 
     fn fixture(a: &Allocator, first_roots: usize) -> L2Template<'_> {
         let source = "ok";

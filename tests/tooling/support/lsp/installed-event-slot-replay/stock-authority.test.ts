@@ -20,7 +20,7 @@ const digest = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex
 const manifestBytes = fs.readFileSync(new URL("manifest.json.txt", fixtureRoot));
 assert.equal(
   digest(manifestBytes),
-  "d4b43406d1e871060e6ddbe93f2de4917fd476cfab9f2ae2483f83a451f2bec5",
+  "214af3c89f38315fae5b0079cc310581634d7ceffd3d221cbeccdf3212bacce4",
 );
 const manifest = JSON.parse(manifestBytes.toString("utf8"));
 assert.equal(manifest.runtimeSourceFallback, false);

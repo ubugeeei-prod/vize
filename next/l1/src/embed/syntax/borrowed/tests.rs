@@ -10,7 +10,7 @@
 
 use oxc_parser::{EmbeddingGoal, EmbeddingInput, EmbeddingObservation};
 use oxc_span::SourceType;
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 use super::super::{Embed, EmbedSource, EmbedSyntax, Grammar, Lang, Shape, parse_once};
 

@@ -7,10 +7,10 @@ use crate::native::{
 };
 use crate::vue_file::{NativeTemplateProfile, VueL2IrRegion};
 use alloc::boxed::Box;
-use vize_l0::{SourceBlock, diag::Diagnostic};
-use vize_l1::embed::syntax::EmbedSyntax;
-use vize_l2::artifact::L2TemplateError;
-use vize_l2::file::TemplateIssue;
+use vize_ir_l1::embed::syntax::EmbedSyntax;
+use vize_ir_l2::artifact::L2TemplateError;
+use vize_ir_l2::file::TemplateIssue;
+use vize_shared_lib::{SourceBlock, diag::Diagnostic};
 
 /// Source, interruption and repeat refusal retain the original pending owner.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

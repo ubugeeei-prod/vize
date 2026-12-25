@@ -2,8 +2,8 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
 
-import { assertPublicKitAudit } from "../../tools/support/security/nuxt-kit-consumer.ts";
-import { record } from "../../tools/support/security/braces-lock.ts";
+import { assertPublicKitAudit } from "../../.x/support/security/nuxt-kit-consumer.ts";
+import { record } from "../../.x/support/security/braces-lock.ts";
 
 function packet(version: string): unknown {
   return JSON.parse(

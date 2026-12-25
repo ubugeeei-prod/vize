@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/04-typecheck-wsl2/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/04-typecheck-wsl2/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: WSL2 type-check qualification
 run-name: "WSL2 ${{ (github.event_name != 'workflow_dispatch' || inputs.capability_only) && 'capability (performance HOLD)' || inputs.vize }}"
 
@@ -38,9 +38,9 @@ on:
   pull_request:
     paths:
       - .github/workflows/04-typecheck-wsl2.yml
-      - tools/ci/workflows/04-typecheck-wsl2/**
-      - tools/benchmarks/scripts/typecheck-wsl2.ts
-      - tools/benchmarks/scripts/wsl2-capability*.ts
+      - .x/ci/workflows/04-typecheck-wsl2/**
+      - .x/benchmarks/scripts/typecheck-wsl2.ts
+      - .x/benchmarks/scripts/wsl2-capability*.ts
       - tests/tooling/wsl2-capability.test.ts
 
 permissions: { contents: read }
@@ -54,7 +54,7 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 25
     env:
-      VIZE_CI_FILES: ${{ github.workspace }}/tools/ci/workflows/04-typecheck-wsl2/scripts
+      VIZE_CI_FILES: ${{ github.workspace }}/.x/ci/workflows/04-typecheck-wsl2/scripts
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
         with:
@@ -98,7 +98,7 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 180
     env:
-      VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/04-typecheck-wsl2/scripts"
+      VIZE_CI_FILES: "${{ github.workspace }}/.x/ci/workflows/04-typecheck-wsl2/scripts"
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with: { persist-credentials: false }

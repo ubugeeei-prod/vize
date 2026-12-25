@@ -6,7 +6,7 @@
 //! All other compatibility operations remain delegated to the original sink.
 
 use crate::tokenizer::Callbacks;
-use vize_l1::markup::{
+use vize_ir_l1::markup::{
     LexErrorCode, LexMode, QuoteType, Sink, entity::DecodedEntity,
     htmlish::lex::compat::adapter::CompatSink,
 };

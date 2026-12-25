@@ -4,7 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { readBeforeNativeAttributeNames } from "../../tools/support/compat/content-mapper/native-attribute-names-transition.ts";
+import { readBeforeNativeAttributeNames } from "../../.x/support/compat/content-mapper/native-attribute-names-transition.ts";
 import {
   canonicalPaths,
   comparePackets,
@@ -24,7 +24,7 @@ import {
   relocateVirtualPacket,
   type Assets,
   type Row,
-} from "../../tools/support/compat/content-mapper/constructor-projection-parity.ts";
+} from "../../.x/support/compat/content-mapper/constructor-projection-parity.ts";
 import { registerSharedUsageGateChecks } from "./support/shared-usage-gates-parity.ts";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));

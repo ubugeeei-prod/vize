@@ -33,9 +33,9 @@ pub struct NodeId(NonZeroU32);
 /// `Option<NodeId>` the same width as the id.
 ///
 /// Deliberately **not** `#[cfg(target_pointer_width = "64")]`-guarded, unlike
-/// the node-size asserts in `vize_relief`. That guard exists because those
+/// the node-size asserts in `vize_ast`. That guard exists because those
 /// figures are 64-bit footprints of pointer-containing structs ("the wasm32
-/// build is 32-bit", `crates/vize_relief/src/relief/elements.rs:31-36`).
+/// build is 32-bit", `compiler/ast/src/relief/elements.rs:31-36`).
 /// `NodeId` holds a `u32` and no pointer, so its footprint is the same on
 /// every target and guarding would only stop the wasm32 lane P2-14 makes
 /// required from checking the niche - which is the property most worth
@@ -122,7 +122,7 @@ impl fmt::Display for NodeId {
 #[cfg(test)]
 mod tests {
     use super::NodeId;
-    use vize_l0::cstr;
+    use vize_shared_lib::cstr;
 
     #[test]
     fn index_round_trips_through_the_niche() {

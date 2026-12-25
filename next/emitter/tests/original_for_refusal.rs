@@ -1,10 +1,10 @@
 //! Authentic L3 head custody must not silently grant a loop writer.
 
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
+use vize_compiler_emitter::{
+    targets::dom::{DomErrorKind, emit_template},
+    write::Recorded,
 };
-use vize_l1::{
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     embed::{
         EmbedSource,
@@ -12,11 +12,11 @@ use vize_l1::{
     },
     markup::{SelectedTemplateComponent, SurfaceParseOptions},
 };
-use vize_l2::{lang::js::NativeTemplateOwner, op::Op};
-use vize_l3::decision::{dom::DomUnsupported, template::build_template_dom_decisions};
-use vize_l4::{
-    targets::dom::{DomErrorKind, emit_template},
-    write::Recorded,
+use vize_ir_l2::{lang::js::NativeTemplateOwner, op::Op};
+use vize_ir_l3::decision::{dom::DomUnsupported, template::build_template_dom_decisions};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
 };
 
 #[test]

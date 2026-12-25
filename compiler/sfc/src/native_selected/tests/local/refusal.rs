@@ -1,7 +1,7 @@
 use super::*;
 use crate::NativeSelectedSfcDomError;
-use vize_l3::decision::dom::DomUnsupported;
-use vize_l4::targets::dom::DomErrorKind;
+use vize_compiler_emitter::targets::dom::DomErrorKind;
+use vize_ir_l3::decision::dom::DomUnsupported;
 
 #[test]
 fn pinned_root_and_sibling_prefix_boundaries_return_no_whole_output() {

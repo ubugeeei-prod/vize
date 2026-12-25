@@ -6,9 +6,9 @@
 //! whitespace alphabet is the ASCII set `[ \t\n\f\r]`, so this module uses
 //! `is_vue_whitespace` rather than the full-Unicode `char::is_whitespace`.
 
-use vize_l0::{Allocator, StringBuilder, Vec, ensure_sufficient_stack};
-use vize_l1::markup::Namespace;
-use vize_relief::{ElementNode, ElementType, PropNode, TemplateChildNode};
+use vize_ast::{ElementNode, ElementType, PropNode, TemplateChildNode};
+use vize_ir_l1::markup::Namespace;
+use vize_shared_lib::{Allocator, StringBuilder, Vec, ensure_sufficient_stack};
 
 /// Per Vue: only `[ \t\n\f\r]` is whitespace for the condense strategy.
 #[inline]
@@ -85,7 +85,7 @@ fn condense_internal_whitespace<'a>(
 /// Tokenizing is iterative — the parser keeps its own open-element stack — but
 /// this post-pass walks the finished tree with the call stack, so it is the one
 /// place where parsing costs a frame per nesting level. Its descent is therefore
-/// guarded (`vize_l0::recursion`).
+/// guarded (`vize_shared_lib::recursion`).
 pub(super) fn condense_whitespace<'a>(
     allocator: &'a Allocator,
     children: &mut Vec<'a, TemplateChildNode<'a>>,
@@ -420,7 +420,7 @@ fn text_run_members_are_contiguous(
     previous: &TemplateChildNode<'_>,
     next: &TemplateChildNode<'_>,
 ) -> bool {
-    fn span(child: &TemplateChildNode<'_>) -> Option<vize_l0::Span> {
+    fn span(child: &TemplateChildNode<'_>) -> Option<vize_shared_lib::Span> {
         match child {
             TemplateChildNode::Text(text) => Some(text.loc.span),
             TemplateChildNode::Interpolation(interpolation) => Some(interpolation.loc.span),

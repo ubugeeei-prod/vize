@@ -10,7 +10,7 @@ use crate::support::indexed_access as support;
 use crate::support::vite_config;
 use serde_json::{Value, json};
 use std::{fs, path::Path, process::Command};
-use vize_patina::{HelpLevel, Linter, Severity};
+use vize_linter::{HelpLevel, Linter, Severity};
 
 const RULE: &str = "type/strict-boolean-expressions";
 const CORPUS: &str = "tests/_fixtures/differential/linter/unchecked-index-access";
@@ -31,7 +31,7 @@ fn json_file(root: &Path, name: &str) -> Value {
     serde_json::from_str(&read(root, name)).unwrap()
 }
 
-fn complete_result(result: &vize_patina::LintResult) -> Value {
+fn complete_result(result: &vize_linter::LintResult) -> Value {
     json!({
         "filename":result.filename,
         "diagnostics":result.diagnostics.iter().map(|diagnostic| json!({

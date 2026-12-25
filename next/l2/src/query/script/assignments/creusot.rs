@@ -1,7 +1,7 @@
 //! Creusot proves that a primitive annotation accepts a literal exactly when
 //! the literal's value lies in that primitive's value set, for every literal.
 //! This file is the library root of `tests/formal/creusot/assignability` and
-//! is not part of `vize_l2`'s module tree: `relation` below is the module the
+//! is not part of `vize_ir_l2`'s module tree: `relation` below is the module the
 //! product compiles, found by ordinary module discovery.
 mod relation;
 

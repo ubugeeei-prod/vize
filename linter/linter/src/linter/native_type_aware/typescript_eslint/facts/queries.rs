@@ -15,7 +15,7 @@ use corsa::lint::LintNode;
 use members::{accessed_name, is_receiver_position, pattern_keys};
 use serde_json::Value;
 use tree::{TreeNeeds, wants_tree};
-use vize_l0::{FxHashMap, FxHashSet, String};
+use vize_shared_lib::{FxHashMap, FxHashSet, String};
 
 /// What the enabled rules read, by fact family.
 #[derive(Clone, Copy, Default)]

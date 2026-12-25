@@ -5,7 +5,7 @@ use super::super::promise_facts::PromiseChecker;
 use super::{ExpressionFact, ExpressionQuery};
 use corsa::api::{NodeHandle, TypeResponse};
 use corsa::fast::ToCompactString as _;
-use vize_l0::String as CompactString;
+use vize_shared_lib::String as CompactString;
 
 pub(super) struct Responses {
     pub(super) types: Vec<Option<TypeResponse>>,
@@ -245,8 +245,8 @@ pub(in super::super) fn same_file(path: &str, file: &str) -> bool {
     if path.eq_ignore_ascii_case(file) {
         return true;
     }
-    let path = vize_l0::typescript_project::normalize_path_lexically(Path::new(path));
-    let file = vize_l0::typescript_project::normalize_path_lexically(Path::new(file));
+    let path = vize_shared_lib::typescript_project::normalize_path_lexically(Path::new(path));
+    let file = vize_shared_lib::typescript_project::normalize_path_lexically(Path::new(file));
     path.to_string_lossy()
         .eq_ignore_ascii_case(&file.to_string_lossy())
 }
@@ -274,7 +274,7 @@ mod tests {
     fn same_file_normalizes_virtual_parent_segments() {
         assert!(same_file(
             "/workspace/.vize/session/src/App.vue.patina.ts",
-            "/workspace/crates/vize_patina/../../.vize/session/src/App.vue.patina.ts"
+            "/workspace/linter/linter/../../.vize/session/src/App.vue.patina.ts"
         ));
     }
 }

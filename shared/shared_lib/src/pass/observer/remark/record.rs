@@ -17,7 +17,7 @@
 use alloc::vec::Vec;
 use core::cmp::Reverse;
 
-use vize_l0::{Span, String};
+use vize_shared_lib::{Span, String};
 
 use super::{PassEvent, PassObserver, Remark, RemarkKind, RemarkValue};
 

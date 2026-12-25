@@ -4,8 +4,8 @@
 use super::trace::trace;
 use serde_json::{Value, json};
 use vize_atelier_core::walk_probe::WalkCounts;
-use vize_atelier_vapor::{VaporCompilerOptions, compile_vapor};
 use vize_carton::Allocator;
+use vize_compiler_vapor::{VaporCompilerOptions, compile_vapor};
 
 fn view(child: &str, label: &str, value: &str, child_id: u32) -> Value {
     json!({

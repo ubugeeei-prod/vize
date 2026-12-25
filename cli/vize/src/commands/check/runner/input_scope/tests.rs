@@ -10,7 +10,7 @@ use std::{
     fs,
     path::{Path, PathBuf},
 };
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 use super::{
     DefaultRunScope, classify_default_run_scope, unowned_project_error, validate_tsconfig_chain,
@@ -20,8 +20,9 @@ use super::{
 fn unique_case_dir(name: &str) -> PathBuf {
     static NEXT_CASE_ID: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
     let case_id = NEXT_CASE_ID.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
-    std::env::temp_dir()
-        .join(vize_l0::cstr!("vize-input-scope-{name}-{}-{case_id}", std::process::id()).as_str())
+    std::env::temp_dir().join(
+        vize_shared_lib::cstr!("vize-input-scope-{name}-{}-{case_id}", std::process::id()).as_str(),
+    )
 }
 
 fn symlink_dir(source: &Path, target: &Path) -> std::io::Result<()> {
@@ -302,8 +303,8 @@ fn widened_scope_note_reports_the_root_and_the_input_counts() {
 
 /// Missing `extends` entries are skipped like `tsc` does, each reported
 /// against the config that declares it (TS6053) while checking continues.
-fn unresolved(config: &Path) -> Vec<(std::path::PathBuf, vize_l0::String)> {
-    let mut project = vize_canon::VirtualProject::new(config.parent().unwrap()).unwrap();
+fn unresolved(config: &Path) -> Vec<(std::path::PathBuf, vize_shared_lib::String)> {
+    let mut project = vize_typechecker::VirtualProject::new(config.parent().unwrap()).unwrap();
     project.set_tsconfig_path(Some(config.to_path_buf()));
     project
         .unresolved_tsconfig_extends()
@@ -328,7 +329,7 @@ fn missing_inherited_base_is_reported_and_recreation_recovers_without_source_edi
     let config_before = fs::read(&config).unwrap();
     let missing = vec![(
         config.clone(),
-        vize_l0::String::from("File './tsconfig.base.json' not found."),
+        vize_shared_lib::String::from("File './tsconfig.base.json' not found."),
     )];
     validate_tsconfig_chain(&config).unwrap();
     assert_eq!(unresolved(&config), missing);
@@ -379,7 +380,7 @@ fn nested_missing_dependency_names_the_declaring_config() {
         unresolved(&config),
         vec![(
             base,
-            vize_l0::String::from("File './missing.json' not found.")
+            vize_shared_lib::String::from("File './missing.json' not found.")
         )]
     );
 }

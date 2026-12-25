@@ -4,9 +4,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { runPluginLintJobs } from "../../crates/vize_carton/src/config/loader/plugin-lint.js";
-import { resolvePluginPlan } from "../../crates/vize_carton/src/config/loader/plugin-plan.js";
-import { definePlugin } from "../../npm/plugin-sdk/index.js";
+import { runPluginLintJobs } from "../../shared/carton/src/config/loader/plugin-lint.js";
+import { resolvePluginPlan } from "../../shared/carton/src/config/loader/plugin-plan.js";
+import { definePlugin } from "../../linter/plugin-sdk/index.js";
 import {
   defineFragment,
   defineRule,
@@ -14,7 +14,7 @@ import {
   facts,
   records,
   type LintRule,
-} from "../../npm/plugin-sdk/v2.js";
+} from "../../linter/plugin-sdk/v2.js";
 
 const batch = JSON.stringify({
   schema: 1,

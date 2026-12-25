@@ -11,13 +11,13 @@
 //! [`OpaqueReason::ForValue`] exists: the whole value is **not a JS
 //! expression**. The lowering therefore splits the authored text with
 //! the same grammar the shipped splitter uses
-//! (`crates/vize_atelier_core/src/steps/v_for.rs`,
+//! (`compiler/legacy/atelier_core/src/steps/v_for.rs`,
 //! `find_for_separator` / `split_top_level_aliases`, strict mode — no
 //! `template_syntax_quirks`), then admits each **sub-slice** through the
 //! shared rule ([`super::expr`]); a value that cannot split at all rides
 //! whole as `Opaque(ForValue)` with pessimal semantics.
 
-use vize_l0::SmallVec;
+use vize_shared_lib::SmallVec;
 
 /// Vue gives `v-for` exactly three binding positions: value, key, and
 /// index. Keep that overwhelmingly common shape inline while retaining

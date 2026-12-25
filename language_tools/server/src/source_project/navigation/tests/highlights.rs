@@ -215,7 +215,7 @@ fn original_shadow_scopes_source_holes_and_foreign_family_refusals_are_not_name_
 
 #[test]
 fn genuine_original_file_refusal_stays_sticky_for_highlight_requests() {
-    use vize_l2::file::L2IrIssueKind::{UnresolvedReference, UnsupportedSyntax};
+    use vize_ir_l2::file::L2IrIssueKind::{UnresolvedReference, UnsupportedSyntax};
     let (_, project) = project("const {value}=other;value;", "javascript");
     let first = block_on(project.highlights(&uri(), Position::new(0, 7)));
     let Err(NavigationRefusal::Producer(issues)) = &first else {
@@ -227,8 +227,8 @@ fn genuine_original_file_refusal_stays_sticky_for_highlight_requests() {
             .map(|issue| (issue.unit.index(), issue.span, issue.kind))
             .collect::<Vec<_>>(),
         vec![
-            (0, vize_l0::Span::new(6, 19), UnsupportedSyntax),
-            (0, vize_l0::Span::new(20, 25), UnresolvedReference),
+            (0, vize_shared_lib::Span::new(6, 19), UnsupportedSyntax),
+            (0, vize_shared_lib::Span::new(20, 25), UnresolvedReference),
         ]
     );
     for _ in 0..2 {

@@ -8,7 +8,7 @@ import { createRequire } from "node:module";
 import { chromium, type Browser } from "playwright";
 import { createServer, type ViteDevServer } from "vite";
 import ts from "typescript";
-import vize from "../../vite/src/index.ts";
+import vize from "../../../../builders/vite/src/index.ts";
 import { musea } from "./plugin/index.ts";
 import { runtimeArt, runtimeComponent, expectedRuntimeDefaults } from "./runtime-props-fixtures.ts";
 

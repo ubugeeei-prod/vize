@@ -12,7 +12,7 @@
   "repository": {
     "type": "git",
     "url": "https://github.com/ubugeeei-prod/vize",
-    "directory": "editors/vscode"
+    "directory": "language_tools/editors/vscode"
   },
   "publisher": "ubugeeei",
   "type": "module",

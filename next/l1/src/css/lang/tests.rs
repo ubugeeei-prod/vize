@@ -1,7 +1,7 @@
 use super::StyleLanguage::{self, Css, Less, Sass, Scss, Stylus};
 use alloc::vec::Vec;
 
-fn names(language: StyleLanguage, source: &str) -> Vec<vize_l0::String> {
+fn names(language: StyleLanguage, source: &str) -> Vec<vize_shared_lib::String> {
     language
         .authored_classes(source)
         .expect("readable source")

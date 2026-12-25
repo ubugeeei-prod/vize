@@ -75,7 +75,7 @@ fn later_scripts_styles_custom_and_duplicates_preserve_the_whole_capture() {
         ("<custom>retained</custom>", Code::UnsupportedBlock),
         ("<template>second</template>", Code::DuplicateRole),
     ] {
-        let source = vize_l0::cstr!("<template>{{{{ value | upper }}}}</template>{suffix}");
+        let source = vize_shared_lib::cstr!("<template>{{{{ value | upper }}}}</template>{suffix}");
         let capture = Vue.split(&arena, &source);
         let owner = Vue.observe_vue2_descriptor(&arena, &source, options());
         assert!(owner.selected().is_err() && owner.component().is_none());
@@ -167,7 +167,7 @@ fn scanner_complete_holes_comments_and_recovery_keep_real_component_refusals() {
             TextRefusal::Boundary(TextBoundaryKind::EncodedDelimiter),
         ),
     ] {
-        let source = vize_l0::cstr!("<template>{body}</template>");
+        let source = vize_shared_lib::cstr!("<template>{body}</template>");
         let owner = Vue.observe_vue2_descriptor(&arena, &source, options());
         let component = owner.selected().unwrap().component();
         assert_eq!(check_fidelity(component.tree()), Ok(()));

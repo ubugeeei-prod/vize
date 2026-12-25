@@ -1,5 +1,5 @@
 // Generated from whatwg.tsv by html_content_model/facts/render.rs; do not edit.
-// Regenerate: VIZE_BLESS_CONTENT_MODEL_TABLES=1 cargo test -p vize_patina --lib html_content_model::facts
+// Regenerate: VIZE_BLESS_CONTENT_MODEL_TABLES=1 cargo test -p vize_linter --lib html_content_model::facts
 use super::{Attr, Bits, Cond, ElemId, Members, Ns};
 
 /// The longest table name, in bytes.

@@ -1,7 +1,7 @@
 //! Validated deserialization for the reporter descriptor wire shape.
 
 use serde::{Deserialize, Deserializer, de};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::{ReporterAudience, ReporterCapability, ReporterDescriptor, ReporterTransport};
 

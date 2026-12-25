@@ -24,8 +24,8 @@ test("staged drivers and their compiled builds survive replacing the product che
   const checkout = join(workspace, ".vize-workflow-tools");
   const script = join(checkout, ".github/actions/stage-workflow-scripts/stage.ts");
   const programs = {
-    acceptance: join(checkout, "tools/ci/workflows/09-acceptance/scripts"),
-    shared: join(checkout, "tools/ci/lib/scripts"),
+    acceptance: join(checkout, ".x/ci/workflows/09-acceptance/scripts"),
+    shared: join(checkout, ".x/ci/lib/scripts"),
   };
   function prepare() {
     mkdirSync(join(checkout, ".github/actions/stage-workflow-scripts"), { recursive: true });

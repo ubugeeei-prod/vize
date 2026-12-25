@@ -4,7 +4,7 @@
 //! and utility predicates for v-for rendering.
 
 use crate::{ElementNode, ExpressionNode, PropNode};
-use vize_l0::{SmallVec, String, ToCompactString};
+use vize_shared_lib::{SmallVec, String, ToCompactString};
 
 /// Extract parameter names from a v-for callback expression.
 /// Handles simple identifiers ("item"), destructuring patterns ("{ id, name }"),
@@ -255,7 +255,7 @@ mod tests {
     use super::{
         extract_destructure_params, extract_for_params, is_numeric_content, split_top_level,
     };
-    use vize_l0::{Allocator, String};
+    use vize_shared_lib::{Allocator, String};
 
     #[test]
     fn changed_alias_content_cannot_reuse_its_old_retained_names() {

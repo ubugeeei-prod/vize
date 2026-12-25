@@ -5,13 +5,13 @@ import {
   lspBundles,
   lspSelectors,
   productExamples,
-} from "../../tools/support/compat/v1/lsp-five-case-receipts.ts";
-import { LABEL_HOVER } from "../../tools/support/compat/v1/lsp-five-case-session.ts";
-import type { LspCapture } from "../../tools/support/compat/v1/lsp-five-case-worker.ts";
-import { buildV1SupportMatrix } from "../../tools/support/compat/v1/support-matrix.ts";
-import type { EditorWindow } from "../../tools/support/compat/v1/editor-five-case/window.ts";
-import { VSCODE_JSX } from "../../tools/support/compat/v1/editor-five-case/product.ts";
-import { windowRows } from "../../tools/support/compat/v1/editor-five-case/worker.ts";
+} from "../../.x/support/compat/v1/lsp-five-case-receipts.ts";
+import { LABEL_HOVER } from "../../.x/support/compat/v1/lsp-five-case-session.ts";
+import type { LspCapture } from "../../.x/support/compat/v1/lsp-five-case-worker.ts";
+import { buildV1SupportMatrix } from "../../.x/support/compat/v1/support-matrix.ts";
+import type { EditorWindow } from "../../.x/support/compat/v1/editor-five-case/window.ts";
+import { VSCODE_JSX } from "../../.x/support/compat/v1/editor-five-case/product.ts";
+import { windowRows } from "../../.x/support/compat/v1/editor-five-case/worker.ts";
 
 const context = {
   candidate: "a".repeat(40),

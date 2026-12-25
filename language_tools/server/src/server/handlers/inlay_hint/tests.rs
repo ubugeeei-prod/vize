@@ -56,7 +56,7 @@ fn query(service: &mut LspService<MaestroServer>, id: i32, range: Value) -> Valu
 }
 
 fn builtin_hint(line: u32, character: u32, label: &str, wrapper: &str) -> Value {
-    json!({"position":{"line":line,"character":character},"label":label,"kind":1,"tooltip":vize_l0::cstr!("Vue reactive binding ({wrapper})"),"paddingLeft":true})
+    json!({"position":{"line":line,"character":character},"label":label,"kind":1,"tooltip":vize_shared_lib::cstr!("Vue reactive binding ({wrapper})"),"paddingLeft":true})
 }
 
 #[test]
@@ -183,7 +183,7 @@ fn unavailable_checker_keeps_known_builtin_without_rendering_computed_placeholde
     let root = crate::test_support::tempdir().unwrap();
     std::fs::write(
         root.path().join("vite.config.mjs"),
-        vize_l0::cstr!(
+        vize_shared_lib::cstr!(
             "export default {{ vue: {} }};",
             serde_json::to_string(
                 &json!({"typeChecker":{"corsaPath":root.path().join("missing-native")}}),

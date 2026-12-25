@@ -5,7 +5,7 @@ import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 import { captureVaporProcess } from "./native-vapor-process-capture.mjs";
 
-const fromUi = createRequire(new URL("../../../npm/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
 const fromVue = createRequire(fromUi.resolve("vue-vapor-runtime/package.json"));
 const runtimeVersion = fromVue("./package.json").version;
 assert.equal(runtimeVersion, "3.6.0-rc.9");

@@ -46,7 +46,7 @@ languageServer {
 }
 
 fn install_pkl_modules(root: &std::path::Path) {
-    let source = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../npm/cli/pkl");
+    let source = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../cli/npm/vize/pkl");
     let target = root.join("node_modules/vize/pkl");
     copy_dir_recursive(&source, &target);
 }

@@ -5,7 +5,7 @@
 //! entry the engine cannot compile stays a literal.
 
 use regex::Regex;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 /// Compile a `/pattern/flags` entry. `None` leaves the entry a literal.
 pub(crate) fn compile_pattern(entry: &str) -> Option<Regex> {
@@ -89,7 +89,7 @@ impl NameMatcher {
 #[cfg(test)]
 mod tests {
     use super::NameMatcher;
-    use vize_l0::String;
+    use vize_shared_lib::String;
 
     fn matcher(entries: &[&str]) -> NameMatcher {
         NameMatcher::new(

@@ -5,7 +5,7 @@ use super::{
 };
 use serde_json::{Value, json};
 use std::{fs, path::PathBuf};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 #[test]
 fn resolved_model_props_preserve_authored_contract_and_assignment_errors() {
@@ -57,7 +57,8 @@ fn resolved_model_props_preserve_authored_contract_and_assignment_errors() {
         install_vue_package(project.path());
         let output = check_project(&tsgo, project.path(), "tsconfig.json");
         let transform =
-            vize_canon::generate_vue_content_mapper_transform(&source_path, authored).unwrap();
+            vize_typechecker::generate_vue_content_mapper_transform(&source_path, authored)
+                .unwrap();
         let stdout = std::str::from_utf8(&output.stdout).unwrap();
         let codes: Vec<u32> = stdout
             .lines()

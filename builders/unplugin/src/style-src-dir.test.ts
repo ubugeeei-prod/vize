@@ -88,7 +88,7 @@ void test("#11522 the style module sits beside its src file and names its SFC", 
 
 void test("#11522 tsdown compiles a src block's scss `@use` from the src file's directory", (t) => {
   const requireFromUnplugin = createRequire(
-    path.join(workspaceRoot, "npm/builder/unplugin/package.json"),
+    path.join(workspaceRoot, "builders/unplugin/package.json"),
   );
   const tsdown = requireFromUnplugin.resolve("tsdown");
   const cli = requireFromUnplugin.resolve("tsdown/run");

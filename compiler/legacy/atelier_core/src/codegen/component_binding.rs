@@ -1,6 +1,6 @@
 use crate::options::BindingType;
 use crate::{CodegenContext, RuntimeHelper};
-use vize_l0::{String, ToCompactString, camelize, capitalize};
+use vize_shared_lib::{String, ToCompactString, camelize, capitalize};
 
 struct ComponentBinding {
     name: String,

@@ -5,9 +5,9 @@ use crate::virtual_ts::template_binding_access::TemplateBindingAccess;
 mod descriptor;
 mod source;
 
-use vize_armature::patterns::{MatchPattern, PatternKind};
 use vize_carton::{FxHashMap, FxHashSet, cstr};
-use vize_croquis::{Croquis, Scope, ScopeData, ScopeId};
+use vize_parser::patterns::{MatchPattern, PatternKind};
+use vize_semantic::{Croquis, Scope, ScopeData, ScopeId};
 
 use crate::virtual_ts::types::VizeMapping;
 use descriptor::{emit_bindings, emit_descriptor};
@@ -147,7 +147,7 @@ pub(super) fn emit_match(
             "Enclosing pattern guard",
         );
     }
-    vize_l0::emit_ts!(ts, "{indent}{{\n{inner}const {local} = (");
+    vize_shared_lib::emit_ts!(ts, "{indent}{{\n{inner}const {local} = (");
     let subject_text =
         emitter.expression(ts, mappings, &subject.subject, subject.start, subject.end);
     ts.push_str(");\n");
@@ -155,7 +155,7 @@ pub(super) fn emit_match(
     // Capture before a predicate narrows `local`: the second predicate must
     // still accept the unrefined authored subject.
     let subject_type = emitter.name();
-    vize_l0::emit_ts!(ts, "{inner}type {subject_type} = typeof {local};\n");
+    vize_shared_lib::emit_ts!(ts, "{inner}type {subject_type} = typeof {local};\n");
     let mut remaining = subject_type.clone();
     if let Some(children) = ctx.children.get(&scope.id.as_u32()) {
         for id in children {
@@ -170,13 +170,13 @@ pub(super) fn emit_match(
                 emit_descriptor(&mut emitter, ts, mappings, &when.arm.pattern, when.offset);
             let pattern_type = emitter.name();
             let narrowed = emitter.name();
-            vize_l0::emit_ts!(
+            vize_shared_lib::emit_ts!(
                 ts,
                 "{inner}type {pattern_type} = {descriptor};\n{inner}type {narrowed} = $Patterns.Match<{remaining}, {pattern_type}>;\n"
             );
             if ctx.verification {
                 let marker = cstr!("{}unreachable", emitter.name());
-                vize_l0::emit_ts!(ts, "{inner}const ");
+                vize_shared_lib::emit_ts!(ts, "{inner}const ");
                 let start = ts.len();
                 ts.push_str(&marker);
                 map_range(
@@ -185,7 +185,7 @@ pub(super) fn emit_match(
                     (ctx.template_offset + when.offset + when.arm.pattern.span.start) as usize
                         ..(ctx.template_offset + when.offset + when.arm.pattern.span.end) as usize,
                 );
-                vize_l0::emit_ts!(
+                vize_shared_lib::emit_ts!(
                     ts,
                     ": $Patterns.Reachable<{narrowed}> = true;\n{inner}void {marker};\n"
                 );
@@ -193,13 +193,13 @@ pub(super) fn emit_match(
             let condition = cstr!(
                 "((value: {subject_type}): value is {subject_type} & {narrowed} => (void value, true))"
             );
-            vize_l0::emit_ts!(
+            vize_shared_lib::emit_ts!(
                 ts,
                 "{inner}if ({condition}({local}) && {condition}(({subject_text}))) {{\n"
             );
             let arm_indent = cstr!("{inner}  ");
             let value = emitter.name();
-            vize_l0::emit_ts!(ts, "{arm_indent}const {value} = {local} as {narrowed};\n");
+            vize_shared_lib::emit_ts!(ts, "{arm_indent}const {value} = {local} as {narrowed};\n");
             emit_bindings(
                 &mut emitter,
                 ts,
@@ -210,7 +210,7 @@ pub(super) fn emit_match(
                 &arm_indent,
             );
             if let Some(guard) = &when.arm.guard {
-                vize_l0::emit_ts!(ts, "{arm_indent}if (");
+                vize_shared_lib::emit_ts!(ts, "{arm_indent}if (");
                 emitter.expression(
                     ts,
                     mappings,
@@ -220,14 +220,14 @@ pub(super) fn emit_match(
                 );
                 ts.push_str(") {\n");
                 body(ts, mappings, arm_scope, &cstr!("{arm_indent}  "));
-                vize_l0::emit_ts!(ts, "{arm_indent}}}\n");
+                vize_shared_lib::emit_ts!(ts, "{arm_indent}}}\n");
             } else {
                 body(ts, mappings, arm_scope, &arm_indent);
             }
-            vize_l0::emit_ts!(ts, "{inner}}}\n");
+            vize_shared_lib::emit_ts!(ts, "{inner}}}\n");
             if when.arm.guard.is_none() {
                 let next = emitter.name();
-                vize_l0::emit_ts!(
+                vize_shared_lib::emit_ts!(
                     ts,
                     "{inner}type {next} = $Patterns.Subtract<{remaining}, {pattern_type}>;\n"
                 );
@@ -237,7 +237,7 @@ pub(super) fn emit_match(
     }
     if ctx.verification {
         let check = emitter.name();
-        vize_l0::emit_ts!(ts, "{inner}const ");
+        vize_shared_lib::emit_ts!(ts, "{inner}const ");
         let start = ts.len();
         ts.push_str(&check);
         map_range(
@@ -246,14 +246,14 @@ pub(super) fn emit_match(
             (ctx.template_offset + subject.start) as usize
                 ..(ctx.template_offset + subject.end) as usize,
         );
-        vize_l0::emit_ts!(
+        vize_shared_lib::emit_ts!(
             ts,
             ": $Patterns.Exhaustiveness<{remaining}> = true;\n{inner}void {check};\n"
         );
     }
-    vize_l0::emit_ts!(ts, "{indent}}}\n");
+    vize_shared_lib::emit_ts!(ts, "{indent}}}\n");
     if guard.is_some() {
-        vize_l0::emit_ts!(ts, "{indent}}}\n");
+        vize_shared_lib::emit_ts!(ts, "{indent}}}\n");
     }
 }
 

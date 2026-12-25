@@ -1,8 +1,8 @@
 //! The L2 folio: the stage dump.
 //!
 //! [`Page`] is an **owned document model** of an L2 op tree,
-//! printable and parseable under the `vize_l0::dump` contract; the
-//! grammar is documented in `docs/davinci/plan/folio-format.md` ("Disegno
+//! printable and parseable under the `vize_shared_lib::dump` contract; the
+//! grammar is documented in `docs/next/plan/folio-format.md` ("Disegno
 //! page"). [`Page::of`] mirrors a live arena tree into the owned
 //! model, because arena references cannot persist across a compile
 //! (P1-11's contract) and `parse` must construct values without an arena.
@@ -28,9 +28,9 @@
 
 use alloc::vec::Vec;
 
-use vize_l0::dump::{Dump, Error as DumpError, Mode as DumpMode};
-use vize_l0::key::{KeySink, KeyedArtifact, schema};
-use vize_l0::stage::Stage;
+use vize_shared_lib::dump::{Dump, Error as DumpError, Mode as DumpMode};
+use vize_shared_lib::key::{KeySink, KeyedArtifact, schema};
+use vize_shared_lib::stage::Stage;
 
 mod codec;
 pub mod historical;
@@ -49,7 +49,7 @@ pub use crate::dump::provenance::{Page as ProvenancePage, Record as DumpProvenan
 
 /// Render any existing stage page in its canonical full form for opt-in capture.
 #[must_use]
-pub fn render_full_page<P: Dump>(page: &P) -> vize_l0::String {
+pub fn render_full_page<P: Dump>(page: &P) -> vize_shared_lib::String {
     page.print_to_string(DumpMode::Full)
 }
 

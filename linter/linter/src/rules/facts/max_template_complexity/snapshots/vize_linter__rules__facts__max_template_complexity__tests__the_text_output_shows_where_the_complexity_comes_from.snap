@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/facts/max_template_complexity_tests.rs
+source: linter/linter/src/rules/facts/max_template_complexity_tests.rs
 expression: strip_ansi(&output)
 ---
 

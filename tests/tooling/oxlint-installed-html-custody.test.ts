@@ -18,11 +18,11 @@ import { installedHtmlRuntime } from "./support/oxlint-installed-html-runtime.ts
 import { retainHtmlProcess } from "./support/oxlint-installed-html-packets.ts";
 import { verifyStockArchives } from "./support/oxlint-installed-html-stock.ts";
 import type { HtmlCampaignPlan } from "./support/oxlint-installed-html-types.ts";
-import { runtimeOverrides } from "../../tools/support/release/public_acceptance/installed.ts";
+import { runtimeOverrides } from "../../.x/support/release/public_acceptance/installed.ts";
 import {
   fixtures,
   finishCapture,
-} from "../../npm/linter/oxlint/src/test-support/html-cli-oracles.mjs";
+} from "../../linter/adapters/oxlint/src/test-support/html-cli-oracles.mjs";
 
 const plan = (): HtmlCampaignPlan => ({
   schema: "vize.oxlint.installed-html-campaign-v1",

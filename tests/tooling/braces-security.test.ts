@@ -11,15 +11,15 @@ import {
   assertBracesLock,
   bracesPatchHash,
   bracesPatchPath,
-} from "../../tools/support/security/braces-lock.ts";
-import { assertNoDirectBraces } from "../../tools/support/security/braces-consumers.ts";
+} from "../../.x/support/security/braces-lock.ts";
+import { assertNoDirectBraces } from "../../.x/support/security/braces-consumers.ts";
 import {
   assertBracesPackage,
   installedBracesCensus,
   verifyBracesPatch,
   verifyInstalledBraces,
-} from "../../tools/support/security/braces-proof.ts";
-import { verifyBracesDepth, type Braces } from "../../tools/support/security/braces-laws.ts";
+} from "../../.x/support/security/braces-proof.ts";
+import { verifyBracesDepth, type Braces } from "../../.x/support/security/braces-laws.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const workspace = () => YAML.parse(fs.readFileSync(path.join(root, "pnpm-workspace.yaml"), "utf8"));

@@ -1,20 +1,20 @@
 import { readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { nativeVaporCaptureRequired } from "../../tools/support/compat/github/native-vapor-capture.mjs";
+import { nativeVaporCaptureRequired } from "../../.x/support/compat/github/native-vapor-capture.mjs";
 
 test("modifier inputs, native producers, and all real consumer leaves select hosted capture", () => {
   for (const path of [
-    "davinci/vize_l3/tests/native_model_lazy.rs",
-    "crates/vize_atelier_sfc/src/native_selected_setup/tests/original_input_model_modifiers.rs",
+    "next/l3/tests/native_model_lazy.rs",
+    "compiler/sfc/src/native_selected_setup/tests/original_input_model_modifiers.rs",
     ...["custody", "output", "outside", "refusal", "finish"].map(
       (name) =>
-        `crates/vize_atelier_sfc/src/native_selected_setup/tests/original_input_model_modifiers/${name}.rs`,
+        `compiler/sfc/src/native_selected_setup/tests/original_input_model_modifiers/${name}.rs`,
     ),
-    "crates/vize_atelier_sfc/tests/fixtures/native_original_input_model_modifier_inputs.json",
-    "crates/vize_atelier_sfc/tests/fixtures/native_original_input_model_modifiers_all_targets.json",
-    "crates/vize_atelier_sfc/tests/fixtures/native_original_input_model_current_outside.json",
-    "crates/vize_atelier_sfc/src/native_selected_setup/tests/current_model_outside.rs",
+    "compiler/sfc/tests/fixtures/native_original_input_model_modifier_inputs.json",
+    "compiler/sfc/tests/fixtures/native_original_input_model_modifiers_all_targets.json",
+    "compiler/sfc/tests/fixtures/native_original_input_model_current_outside.json",
+    "compiler/sfc/src/native_selected_setup/tests/current_model_outside.rs",
     "tests/tooling/native-input-model-modifiers-reference.test.ts",
     "tests/tooling/native-input-model-modifiers-capture-workflow.test.ts",
     "tests/tooling/support/native-input-model-lazy-dom-runtime.ts",
@@ -26,10 +26,10 @@ test("modifier inputs, native producers, and all real consumer leaves select hos
   ])
     assert.equal(nativeVaporCaptureRequired([path]), true, path);
   for (const path of [
-    "davinci/vize_l3/tests/native_model_lazy_old.rs",
-    "crates/vize_atelier_sfc/tests/fixtures/native_original_input_model_modifier_inputs.json.old",
+    "next/l3/tests/native_model_lazy_old.rs",
+    "compiler/sfc/tests/fixtures/native_original_input_model_modifier_inputs.json.old",
     "tests/tooling/support/native-input-model-lazy-unknown.ts",
-    "docs/davinci/model-lazy.md",
+    "docs/next/model-lazy.md",
   ])
     assert.equal(nativeVaporCaptureRequired([path]), false, path);
 });

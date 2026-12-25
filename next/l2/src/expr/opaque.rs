@@ -43,10 +43,10 @@
 //! expression is unsound by definition**, so the only valid handlings
 //! are pass-through and diagnostic. A pass that wants to do better must
 //! first move the input out of this class - by widening the retained
-//! contract (`crates/vize_armature/src/parser/expression.rs`), which the
+//! contract (`compiler/parser/src/parser/expression.rs`), which the
 //! laws make a monotone, always-safe change.
 
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 /// Why an expression position carries no AST.
 ///
@@ -71,7 +71,7 @@ pub enum OpaqueReason {
     /// statement (`a++; b++`). A lone `Expression` cannot represent it.
     MultiStatement,
     /// Text-classifiable: the shared nesting guard
-    /// (`vize_l0::expression_guard::expression_is_safe_to_parse`)
+    /// (`vize_shared_lib::expression_guard::expression_is_safe_to_parse`)
     /// refused the text before parsing - oxc's recursive parser cannot
     /// be depth-limited, so the text was never handed to it at all.
     NestingRefused,

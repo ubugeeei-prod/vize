@@ -1,8 +1,8 @@
 use std::any::TypeId;
 
-use vize_armature::ErrorCode as ArmatureErrorCode;
-use vize_l0::ErrorCode as L0ErrorCode;
-use vize_relief::ErrorCode as ReliefErrorCode;
+use vize_ast::ErrorCode as ReliefErrorCode;
+use vize_parser::ErrorCode as ArmatureErrorCode;
+use vize_shared_lib::ErrorCode as L0ErrorCode;
 
 fn through_relief(code: ReliefErrorCode) -> L0ErrorCode {
     code

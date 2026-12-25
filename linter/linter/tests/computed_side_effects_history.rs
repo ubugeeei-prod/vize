@@ -1,5 +1,5 @@
 //! Issue #8826: the original pinned n8n Composition getter must diagnose writes.
-use vize_patina::{LintDiagnostic, LintPreset, LintResult, Linter};
+use vize_linter::{LintDiagnostic, LintPreset, LintResult, Linter};
 
 const RULE: &str = "script/no-side-effects-in-computed-properties";
 

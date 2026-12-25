@@ -26,7 +26,7 @@ fn retained_reads_are_dual_run_across_the_unit_suite() {
     let before = differential::stats();
 
     let allocator = Allocator::new();
-    let (root, errors) = vize_armature::parse(&allocator, template);
+    let (root, errors) = vize_parser::parse(&allocator, template);
     assert_eq!(
         errors.len(),
         0,

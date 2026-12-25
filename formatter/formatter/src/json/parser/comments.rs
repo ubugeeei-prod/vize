@@ -4,7 +4,7 @@ use super::Parser;
 use crate::error::FormatError;
 use crate::json::ast::Comment;
 use crate::json::{json_error, trim_end};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 impl Parser<'_> {
     /// Parse a `//` or `/* */` comment. The leading `/` has not been consumed.

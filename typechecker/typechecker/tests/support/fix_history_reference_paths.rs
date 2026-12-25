@@ -8,7 +8,7 @@
 use super::fix_history_paths::safe_relative;
 use serde::Deserialize;
 use std::path::{Path, PathBuf};
-use vize_canon::virtual_ts::VirtualTsOptions;
+use vize_typechecker::virtual_ts::VirtualTsOptions;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use vize_l0::FxHashSet;
+use vize_shared_lib::FxHashSet;
 
 use super::{
     CollectedRoots,
@@ -36,11 +36,11 @@ pub(super) struct ExplicitAmbientImportContext<'a> {
 
 pub(super) struct RegisteredLocalImports {
     pub(super) authored: Vec<PathBuf>,
-    pub(super) package_routes: Vec<vize_canon::PackageRouteBinding>,
+    pub(super) package_routes: Vec<vize_typechecker::PackageRouteBinding>,
 }
 
 pub(super) struct RegisteredExplicitAmbientImports {
-    pub(super) package_routes: Vec<vize_canon::PackageRouteBinding>,
+    pub(super) package_routes: Vec<vize_typechecker::PackageRouteBinding>,
     /// Declarations reached through the program tsconfig's `files`/`include`.
     /// They are program roots even under an ancestor `node_modules`, so the
     /// runner keeps them past `retain_project_files` like explicit inputs.
@@ -88,7 +88,7 @@ pub(super) fn collect_default_run_files(
     context: DefaultRunFileContext<'_>,
     tsconfig_input_cache: &mut TsconfigInputCache,
     canonical_paths: &mut CanonicalPathCache,
-    resolver: &mut vize_canon::PackageRouteResolver,
+    resolver: &mut vize_typechecker::PackageRouteResolver,
 ) -> CollectedRoots {
     let inputs = collect_default_run_inputs(context, tsconfig_input_cache);
     canonical_paths.record_linked_sources(context.project_root, &inputs);
@@ -108,7 +108,7 @@ pub(super) fn collect_default_roots(
     context: DefaultRunFileContext<'_>,
     tsconfig_input_cache: &mut TsconfigInputCache,
     canonical_paths: &mut CanonicalPathCache,
-    resolver: &mut vize_canon::PackageRouteResolver,
+    resolver: &mut vize_typechecker::PackageRouteResolver,
 ) -> CollectedRoots {
     let inputs = collect_default_run_inputs(context, tsconfig_input_cache);
     canonical_paths.record_linked_sources(context.project_root, &inputs);
@@ -145,7 +145,7 @@ fn collect_default_run_inputs(
     context: DefaultRunFileContext<'_>,
     tsconfig_input_cache: &mut TsconfigInputCache,
 ) -> Vec<PathBuf> {
-    let mut files = vize_l0::profile!(
+    let mut files = vize_shared_lib::profile!(
         "cli.check.collect.tsconfig_files",
         collect_default_check_files(
             context.project_root,
@@ -163,15 +163,15 @@ fn complete_default_run_files(
     context: DefaultRunFileContext<'_>,
     tsconfig_input_cache: &mut TsconfigInputCache,
     canonical_paths: &mut CanonicalPathCache,
-    resolver: &mut vize_canon::PackageRouteResolver,
+    resolver: &mut vize_typechecker::PackageRouteResolver,
 ) -> CollectedRoots {
     let inputs = files.clone();
-    let mut reported_files = vize_l0::profile!(
+    let mut reported_files = vize_shared_lib::profile!(
         "cli.check.collect.canonical",
         canonical_file_set(&files, canonical_paths)
     );
     let mut import_session = LocalImportSession::new(resolver);
-    let discovered = vize_l0::profile!(
+    let discovered = vize_shared_lib::profile!(
         "cli.check.collect.imports",
         register_transitive_local_imports_with_session(
             &mut files,
@@ -193,7 +193,7 @@ fn complete_default_run_files(
     retain_program_owned_sources(context.tsconfig_path, &mut authored, tsconfig_input_cache);
     reported_files.extend(canonical_file_set(&authored, canonical_paths));
     let before_ambient_files = files.len();
-    vize_l0::profile!(
+    vize_shared_lib::profile!(
         "cli.check.collect.ambient",
         register_ambient_declaration_files(
             &mut files,
@@ -208,7 +208,7 @@ fn complete_default_run_files(
     // appends paths, so an unchanged root set cannot discover another edge.
     // Avoid resolving every source/package a second time in ordinary projects.
     if files.len() > before_ambient_files {
-        let hidden_discovered = vize_l0::profile!(
+        let hidden_discovered = vize_shared_lib::profile!(
             "cli.check.collect.hidden_imports",
             register_transitive_local_imports_with_session(
                 &mut files,
@@ -261,8 +261,8 @@ pub(super) fn register_explicit_ambient_imports(
     context: ExplicitAmbientImportContext<'_>,
     tsconfig_input_cache: &mut TsconfigInputCache,
     canonical_paths: &mut CanonicalPathCache,
-    package_routes: &mut vize_canon::PackageRouteResolver,
-) -> Vec<vize_canon::PackageRouteBinding> {
+    package_routes: &mut vize_typechecker::PackageRouteResolver,
+) -> Vec<vize_typechecker::PackageRouteBinding> {
     let mut import_session = LocalImportSession::new(package_routes);
     register_explicit_ambient_imports_with_session(
         files,
@@ -280,7 +280,7 @@ pub(super) fn register_explicit_ambient_imports_with_session(
     context: ExplicitAmbientImportContext<'_>,
     tsconfig_input_cache: &mut TsconfigInputCache,
     canonical_paths: &mut CanonicalPathCache,
-    package_routes: &mut vize_canon::PackageRouteResolver,
+    package_routes: &mut vize_typechecker::PackageRouteResolver,
     import_session: &mut LocalImportSession,
 ) -> RegisteredExplicitAmbientImports {
     let keep_package_local =
@@ -382,7 +382,7 @@ pub(super) fn register_transitive_local_imports_with_session(
     files: &mut Vec<PathBuf>,
     context: LocalImportContext<'_>,
     canonical_paths: &mut CanonicalPathCache,
-    package_routes: &mut vize_canon::PackageRouteResolver,
+    package_routes: &mut vize_typechecker::PackageRouteResolver,
     import_session: &mut LocalImportSession,
 ) -> RegisteredLocalImports {
     let discovered = collect_local_imports_with_session(
@@ -415,7 +415,7 @@ fn collect_local_imports_with_session(
     tsconfig_path: Option<&Path>,
     import_options: ImportFileOptions,
     canonical_paths: &mut CanonicalPathCache,
-    package_routes: &mut vize_canon::PackageRouteResolver,
+    package_routes: &mut vize_typechecker::PackageRouteResolver,
     import_session: &mut LocalImportSession,
 ) -> TransitiveLocalImports {
     let aliases = PathAliasResolver::from_tsconfig(tsconfig_path);

@@ -9,7 +9,7 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const manifest = JSON.parse(
-  fs.readFileSync(path.join(root, "npm/builder/vite/package.json"), "utf8"),
+  fs.readFileSync(path.join(root, "builders/vite/package.json"), "utf8"),
 ) as { scripts: Record<string, string> };
 
 void test("the actual Vite package command discovers new tests and preserves failures", () => {
@@ -18,7 +18,7 @@ void test("the actual Vite package command discovers new tests and preserves fai
   try {
     fs.mkdirSync(path.join(directory, "scripts"));
     fs.copyFileSync(
-      path.join(root, "npm/builder/vite/scripts/package-tasks.cjs"),
+      path.join(root, "builders/vite/scripts/package-tasks.cjs"),
       path.join(directory, "scripts/package-tasks.cjs"),
     );
     fs.writeFileSync(

@@ -2,7 +2,7 @@
 #![expect(clippy::disallowed_types, reason = "owned JSON fixture transport")]
 use serde::Deserialize;
 use unicode_width::UnicodeWidthStr;
-use vize_glyph::{ArrowParens, EndOfLine, FormatOptions, TrailingComma, format_sfc};
+use vize_formatter::{ArrowParens, EndOfLine, FormatOptions, TrailingComma, format_sfc};
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]

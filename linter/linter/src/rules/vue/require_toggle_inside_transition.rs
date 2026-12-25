@@ -48,8 +48,8 @@
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l0::dom_tag_config::is_platform_tag;
-use vize_relief::{ElementNode, ElementType, ExpressionNode, PropNode, TemplateChildNode};
+use vize_ast::{ElementNode, ElementType, ExpressionNode, PropNode, TemplateChildNode};
+use vize_shared_lib::dom_tag_config::is_platform_tag;
 
 mod configured;
 

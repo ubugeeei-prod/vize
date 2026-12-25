@@ -79,7 +79,7 @@ fn load_uncached() -> Value {
 }
 
 pub(super) fn prior_preamble() -> String {
-    payload_update::preamble_before(vize_canon::virtual_ts::SHARED_PREAMBLE_DTS)
+    payload_update::preamble_before(vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS)
 }
 
 pub(super) fn read_current(path: &str, record: &Value) -> String {
@@ -144,7 +144,7 @@ pub(super) fn apply(manifest: &mut Value, members: &mut [Value], update: Value) 
     payload_update::retain_current(
         manifest,
         members,
-        vize_canon::virtual_ts::SHARED_PREAMBLE_DTS,
+        vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS,
     );
 }
 

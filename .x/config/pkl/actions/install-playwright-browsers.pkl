@@ -20,7 +20,7 @@ runs {
       name = "Install Playwright browsers"
       shell = "bash"
       env { PLAYWRIGHT_WORKSPACE = "${{ inputs.workspace }}" }
-      run = "vize-ci-apt-retry node tools/support/github/install-playwright-browsers.ts"
+      run = "vize-ci-apt-retry node .x/support/github/install-playwright-browsers.ts"
     }
   }
 }

@@ -3,10 +3,10 @@
 //! Not everything a Vue project means lives inside one file: the route tree a
 //! `createRouter({ routes })` call declares, `definePageMeta`, i18n catalogs.
 //! A **provider** turns such a convention into ordinary fact groups on the
-//! P4-1 fact API ([`vize_l0::analysis`]), so a consumer demands "the route
+//! P4-1 fact API ([`vize_shared_lib::analysis`]), so a consumer demands "the route
 //! params of `user-posts`" exactly the way it demands bindings or scopes.
 //!
-//! # The contract (`docs/davinci/open-questions.md`, settled here)
+//! # The contract (`docs/next/open-questions.md`, settled here)
 //!
 //! A provider is **neither a new plug-in kind nor a fact consumer with write
 //! access**. It is a *project-level population pass* in the demand graph:
@@ -21,7 +21,7 @@
 //!   `const` item, at compile time;
 //! - its groups are registered producers over the project artifact
 //!   ([`ProjectSources`]) in [`PROJECT_FACTS`], so consumers declare them in a
-//!   [`AnalysisConsumer::DEMAND`](vize_l0::analysis::AnalysisConsumer::DEMAND) and
+//!   [`AnalysisConsumer::DEMAND`](vize_shared_lib::analysis::AnalysisConsumer::DEMAND) and
 //!   the TS-35 detector polices every read.
 //!
 //! In-tree providers compile in behind cargo features (charter #15's first
@@ -42,15 +42,15 @@ pub use project::{
     ModuleId, ModuleKind, ProjectModule, ProjectSources, ScriptBlock, TemplateBlock,
 };
 
-use vize_l0::analysis::{AnalysisRegistry, Demand, ProducerEntry};
-use vize_l0::pass::AnalysisId;
+use vize_shared_lib::analysis::{AnalysisRegistry, Demand, ProducerEntry};
+use vize_shared_lib::pass::AnalysisId;
 
 /// Fact-group ids of the project-level (provider-owned) groups.
 ///
 /// `40..48` is reserved for providers; per-artifact groups (P4-3) allocate
 /// from the bottom of the id space.
 pub mod ids {
-    use vize_l0::pass::AnalysisId;
+    use vize_shared_lib::pass::AnalysisId;
 
     /// `vue-router` — one statically extracted route tree per router.
     pub const ROUTE_TREE: AnalysisId = AnalysisId::new(40);
@@ -204,11 +204,11 @@ pub const fn produced<A: ?Sized>(producers: &[ProducerEntry<A>]) -> Demand {
 /// runtime abort. A second writer to the route tree does not compile:
 ///
 /// ```compile_fail,E0080
-/// use vize_croquis_cf::providers::{
+/// use vize_semantic_project::providers::{
 ///     AmbientInput, PROJECT_FACTS, ProjectSources, Provider, ProviderRegistry,
 ///     vue_router::{RouteTree, VueRouterProvider},
 /// };
-/// use vize_l0::analysis::{Demand, Analysis};
+/// use vize_shared_lib::analysis::{Demand, Analysis};
 ///
 /// struct FileRoutes;
 /// impl Provider for FileRoutes {
@@ -227,7 +227,7 @@ pub const fn produced<A: ?Sized>(producers: &[ProducerEntry<A>]) -> Demand {
 /// pins the failure above to the shared group:
 ///
 /// ```
-/// use vize_croquis_cf::providers::{
+/// use vize_semantic_project::providers::{
 ///     PROJECT_FACTS, ProjectSources, Provider, ProviderRegistry, vue_router::VueRouterProvider,
 /// };
 ///

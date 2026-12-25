@@ -15,7 +15,7 @@ impl<'a> CrossFileReactivityAnalyzer<'a> {
             let consumer_file_id = entry.id;
             let analysis = &entry.analysis;
 
-            for inject in vize_croquis::facts::inject_entries(analysis) {
+            for inject in vize_semantic::facts::inject_entries(analysis) {
                 let key_str = provide_key_display(&inject.key);
                 let key_identity = provide_key_identity(&inject.key);
 
@@ -25,7 +25,7 @@ impl<'a> CrossFileReactivityAnalyzer<'a> {
                 for provider in self.find_nearest_providers(consumer_file_id, key_identity.as_str())
                 {
                     // Check if inject result is destructured
-                    use vize_croquis::provide::InjectPattern;
+                    use vize_semantic::provide::InjectPattern;
                     if provider.is_reactive {
                         match &inject.pattern {
                             InjectPattern::ObjectDestructure(props) => {

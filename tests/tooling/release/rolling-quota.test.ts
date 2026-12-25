@@ -9,7 +9,7 @@ import {
   readRollingCrateQuota,
   type RegistrySnapshot,
   type ReleaseOwnership,
-} from "../../../tools/support/release/release/quota.ts";
+} from "../../../.x/support/release/release/quota.ts";
 
 const now = Date.parse("2026-10-28T00:00:00Z");
 const checksum = "a".repeat(64);

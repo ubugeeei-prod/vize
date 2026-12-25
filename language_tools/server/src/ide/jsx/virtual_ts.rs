@@ -4,8 +4,8 @@
 //! Native editor requests consume the same Canon project as the CLI; stateless
 //! projection tests also call the shared Canon generator.
 
-use vize_atelier_jsx::{JsxLang, lower_source};
-use vize_l0::Allocator;
+use vize_compiler_jsx::{JsxLang, lower_source};
+use vize_shared_lib::Allocator;
 
 mod collect;
 #[cfg(any(test, feature = "native"))]
@@ -108,7 +108,7 @@ fn flatten_emits(emits: &[JsxEmit], out: &mut Vec<JsxExpr>) {
 mod tests {
     use std::ops::Range;
 
-    use vize_l0::cstr;
+    use vize_shared_lib::cstr;
 
     use super::*;
     use crate::ide::jsx::position::source_offset_to_virtual_position;
@@ -268,7 +268,7 @@ mod tests {
     /// generator does, byte for byte, or a diagnostic would land at a different
     /// range in the editor than on the CLI (#4042). The expected text below is the
     /// exact string asserted by
-    /// `vize_canon::batch::virtual_project::jsx_codegen::tests`.
+    /// `vize_typechecker::batch::virtual_project::jsx_codegen::tests`.
     #[test]
     fn scoped_slot_lowering_matches_the_batch_generator() {
         let source = "import Widget from './Widget.vue';\nexport const view = <Widget fooBar=\"ok\">{{ default: (props: { item: string }) => props.item }}</Widget>;\n";

@@ -6,7 +6,7 @@ use super::Literal;
 use super::checker::{CALL, CONSTRUCT, Checker, flags};
 use crate::linter::corsa_session::boolean::checker_node_text;
 use corsa::api::{NodeHandle, SymbolResponse, TypeHandle, TypeResponse};
-use vize_l0::{FxHashSet, String as CompactString};
+use vize_shared_lib::{FxHashSet, String as CompactString};
 
 /// Types visited by one `typeContains` walk before it gives up.
 const VISIT_BUDGET: usize = 48;

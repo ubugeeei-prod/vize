@@ -1,8 +1,8 @@
 //! #7332 and #7328: accessible image names and mutually exclusive landmarks.
 
 use serde::Deserialize;
-use vize_l0::String;
-use vize_patina::{LintPreset, Linter};
+use vize_linter::{LintPreset, Linter};
+use vize_shared_lib::String;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

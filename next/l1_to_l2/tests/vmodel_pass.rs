@@ -4,16 +4,16 @@
 //! validations with relief's exact wording, and the sparse fault table
 //! that mirrors the legacy lane's removal of invalid models — plus the
 //! scope-environment rules the port mirrors from the live transform
-//! (`crates/vize_atelier_core/src/lane/element.rs` +
-//! `crates/vize_atelier_core/src/lane/traverse.rs`). The TS-17 folio
+//! (`compiler/legacy/atelier_core/src/lane/element.rs` +
+//! `compiler/legacy/atelier_core/src/lane/traverse.rs`). The TS-17 folio
 //! snapshots live in `vmodel_pass_snapshot.rs`.
 
 use crate::support;
 
-use vize_l0::diag::{Severity, Stage};
-use vize_l1_to_l2::exemptions;
-use vize_l1_to_l2::pass::vmodel;
-use vize_l2::analysis::model_facts::{ModelAnalysis, ModelFault};
+use vize_ir_l1_to_l2::exemptions;
+use vize_ir_l1_to_l2::pass::vmodel;
+use vize_ir_l2::analysis::model_facts::{ModelAnalysis, ModelFault};
+use vize_shared_lib::diag::{Severity, Stage};
 
 use support::{assert_transformed_sound, with_transformed};
 

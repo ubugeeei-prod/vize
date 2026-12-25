@@ -1,7 +1,7 @@
 //! Physical Art script conclusions over independently scoped original variants.
 
 use serde_json::{Value, json};
-use vize_patina::{LintPreset, LintResult, Linter};
+use vize_linter::{LintPreset, LintResult, Linter};
 
 const CASES: &str =
     include_str!("../../../tests/_fixtures/differential/linter/art-setup-bindings-7940/cases.json");

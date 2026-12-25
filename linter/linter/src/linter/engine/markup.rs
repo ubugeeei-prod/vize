@@ -6,9 +6,9 @@ use crate::ir::TemplateSyntax;
 use crate::linter::PendingLintResult;
 use crate::linter::config::{LintResult, Linter};
 use crate::markup::{L2Markup, MarkupContext, MarkupDocument, MarkupRules};
-use vize_croquis::Croquis;
-use vize_l0::{Allocator, ToCompactString, profile};
-use vize_relief::RootNode;
+use vize_ast::RootNode;
+use vize_semantic::Croquis;
+use vize_shared_lib::{Allocator, ToCompactString, profile};
 
 impl Linter {
     /// Lint one L2 markup artifact (a JSX/TSX render root, a TSRX component)

@@ -1,4 +1,5 @@
 import { archivedWorkflow } from "./support/workflow-history.ts";
+import { roleFolderPath } from "../../.x/support/role-move-source.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -12,19 +13,20 @@ import {
   CLASSIFICATION_RUNTIME_ID,
   authenticateClassificationRuntime,
   historicalClassificationConsumers,
-} from "../../tools/support/compat/github/language-project-classification-runtime.ts";
+} from "../../.x/support/compat/github/language-project-classification-runtime.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const digest = (body: Buffer) => createHash("sha256").update(body).digest("hex");
 const read = (_side: "base" | "head", file: string) => {
-  const source = path.join(root, file);
+  const source = recordedSource(file);
   return fs.existsSync(source) ? fs.readFileSync(source) : null;
 };
 const custodyPath = directory + "custody.json";
 const record = () => JSON.parse(read("head", custodyPath)!.toString());
 const require = createRequire(import.meta.url);
 const probe = require("../typescript-plugin/classification-probe.cjs");
-const provider = require("../../editors/vscode/test/suite/classification-provider.cjs");
+const provider = require("../../language_tools/editors/vscode/test/suite/classification-provider.cjs");
 const retainedEntry = /require\(\s*(["'])\.\/classifications\.test\.cjs\1\s*\)/;
 
 test("live runtime successors preserve seven original consumers and leave base and unrelated reads actual", () => {
@@ -145,7 +147,7 @@ test("new helper and input paths select the existing jobs and cannot be removed 
   for (const [workflow, paths] of triggers) {
     const current = read("head", workflow)!.toString();
     for (const trigger of paths) {
-      const line = `      - ${trigger}\n`;
+      const line = `      - ${roleFolderPath(trigger)}\n`;
       assert.equal(current.split(line).length, 2);
       const altered = (side: "base" | "head", file: string) =>
         side === "head" && file === workflow

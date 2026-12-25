@@ -1,11 +1,11 @@
-use vize_l0::{Allocator, Span};
-use vize_l2::expr::JsExpr;
-use vize_l2::resolution::{BindingId, BindingLookup, resolve_expression};
-use vize_l4::expr::{
+use vize_compiler_emitter::expr::{
     AccessError, AccessProvider, AccessSpelling, EmitErrorKind, ResolutionSetError,
     ResolvedExpressions,
 };
-use vize_l4::write::{NoLinks, Writer};
+use vize_compiler_emitter::write::{NoLinks, Writer};
+use vize_ir_l2::expr::JsExpr;
+use vize_ir_l2::resolution::{BindingId, BindingLookup, resolve_expression};
+use vize_shared_lib::{Allocator, Span};
 
 struct AllBindings;
 impl BindingLookup for AllBindings {
@@ -16,7 +16,7 @@ impl BindingLookup for AllBindings {
 impl AccessProvider for AllBindings {
     fn spelling(
         &self,
-        _: &vize_l2::resolution::Occurrence<'_>,
+        _: &vize_ir_l2::resolution::Occurrence<'_>,
     ) -> Result<AccessSpelling<'_>, AccessError> {
         Ok(AccessSpelling::Rewrite {
             prefix: "_ctx.",

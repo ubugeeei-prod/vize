@@ -9,7 +9,7 @@ import {
   type NativeHistoryToolchain,
   validateNativeHistoryToolchain,
 } from "./formatter-history-toolchain.mts";
-import { rustRoots } from "../../../tools/support/repository-layout.ts";
+import { rustRoots } from "../../../.x/support/repository-layout.ts";
 
 interface CargoArtifact extends Record<string, unknown> {
   target: { name: string; kind: string[]; src_path?: unknown };
@@ -129,8 +129,8 @@ export function nativeHistorySource(nativeDir: string) {
     "--exclude-standard",
     "--",
     ...rustRoots,
-    "npm/native",
-    "npm/builder/vite/src",
+    "ffi/node",
+    "builders/vite/src",
     "tests/differential",
     "tests/_fixtures/differential/formatter-history",
   );
@@ -141,8 +141,8 @@ export function nativeHistorySource(nativeDir: string) {
     workingDiff: hash(workingDiff),
     cargoLock: hash(fs.readFileSync(path.join(root, "Cargo.lock"))),
     pnpmLock: hash(fs.readFileSync(path.join(root, "pnpm-lock.yaml"))),
-    vitrineSourceTree: git("rev-parse", "HEAD:crates/vize_vitrine/src").toString().trim(),
-    glyphSourceTree: git("rev-parse", "HEAD:crates/vize_glyph/src").toString().trim(),
+    vitrineSourceTree: git("rev-parse", "HEAD:ffi/ffi/src").toString().trim(),
+    glyphSourceTree: git("rev-parse", "HEAD:formatter/formatter/src").toString().trim(),
   };
 }
 
@@ -166,7 +166,7 @@ export function emittedNativeArtifact(stdout: Buffer) {
   const artifacts = messages.filter(({ reason, target }) => {
     if (reason !== "compiler-artifact" || target === null || target === undefined) return false;
     assertRecord(target);
-    if (target.name !== "vize_vitrine") return false;
+    if (target.name !== "vize_ffi") return false;
     assertStrings(target.kind);
     return target.kind.includes("cdylib");
   });
@@ -241,7 +241,7 @@ export function captureNativeHistoryBuild(
   assert.equal(generated.length, 1);
   assert.equal(
     fs.realpathSync(emitted.cargo.target.src_path),
-    fs.realpathSync(path.join(nativeDir, "../../crates/vize_vitrine/src/lib.rs")),
+    fs.realpathSync(path.join(nativeDir, "../ffi/src/lib.rs")),
   );
   const emittedBytes = fs.readFileSync(emitted.filename);
   const generatedBytes = fs.readFileSync(path.join(nativeDir, ".artifacts/native", generated[0]));
@@ -279,9 +279,9 @@ export function validateNativeHistoryCommand(nativeDir: string, command: unknown
     "build",
     "--platform",
     "--manifest-path",
-    "../../crates/vize_vitrine/Cargo.toml",
+    "../ffi/Cargo.toml",
     "-p",
-    "vize_vitrine",
+    "vize_ffi",
     "--features",
     "napi,legacy",
     "--output-dir",
@@ -324,7 +324,7 @@ export function validateNativeHistoryBuild(nativeDir: string, receipt: unknown):
   assert(typeof receipt.emitted.cargo.target.src_path === "string");
   assert.equal(
     fs.realpathSync(receipt.emitted.cargo.target.src_path),
-    fs.realpathSync(path.join(nativeDir, "../../crates/vize_vitrine/src/lib.rs")),
+    fs.realpathSync(path.join(nativeDir, "../ffi/src/lib.rs")),
   );
   assert(typeof receipt.emitted.filename === "string");
   assertRecord(receipt.generated);

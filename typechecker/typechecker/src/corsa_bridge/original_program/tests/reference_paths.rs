@@ -6,13 +6,13 @@ use crate::{BatchTypeChecker, BatchTypeCheckerTrait};
 use corsa::runtime::block_on;
 use lsp_types::{DocumentDiagnosticReport, DocumentDiagnosticReportResult};
 use std::path::Path;
-use vize_l0::{Allocator, SourceRoot};
-use vize_l1::embed::{
+use vize_compiler_emitter::targets::ts::{ProjectionError, project_program};
+use vize_ir_l1::embed::{
     EmbedSource, Lang,
     syntax::{ProgramOptions, parse_program_once},
 };
-use vize_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
-use vize_l4::targets::ts::{ProjectionError, project_program};
+use vize_ir_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+use vize_shared_lib::{Allocator, SourceRoot};
 
 use davinci_test_support::reference_path_project as project;
 
@@ -73,7 +73,7 @@ fn path_references_retain_original_sources_native_reports_and_configuration() {
             let source_uri = crate::file_uri::path_to_file_uri(&source_path);
             let uri = source_uri.clone();
             let config = root.join("tsconfig.json");
-            let authored = vize_l0::String::from(source.as_str());
+            let authored = vize_shared_lib::String::from(source.as_str());
             // Read-only authored overlay through the existing configured TSGO
             // request. This is an oracle, never a native File projection.
             let (report, configuration, configuration_path, custody) =
@@ -185,7 +185,8 @@ fn path_references_retain_original_sources_native_reports_and_configuration() {
                         "virtualFiles":checker.virtual_files().iter().map(|file| serde_json::json!({"originalPath":file.original_path,"virtualPath":file.virtual_path,"source":file.content.as_str()})).collect::<Vec<_>>()}
                 });
                 std::fs::write(
-                    output.join(vize_l0::cstr!("{}-{invalid}-native.json", case.0).as_str()),
+                    output
+                        .join(vize_shared_lib::cstr!("{}-{invalid}-native.json", case.0).as_str()),
                     serde_json::to_vec_pretty(&record).unwrap(),
                 )
                 .unwrap();

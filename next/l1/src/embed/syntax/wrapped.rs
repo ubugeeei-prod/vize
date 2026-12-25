@@ -2,7 +2,7 @@
 
 use oxc_diagnostics::Diagnostics;
 use oxc_parser::{EmbeddingGoal, EmbeddingHole, EmbeddingInput, EmbeddingInputError};
-use vize_l0::{Allocator, expression_guard::expression_is_safe_to_parse};
+use vize_shared_lib::{Allocator, expression_guard::expression_is_safe_to_parse};
 
 use super::{
     Embed, EmbedHole, EmbedSyntax, ProgramOptions, Shape, admission, coordinates::Coordinates,

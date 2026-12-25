@@ -2,7 +2,7 @@ use super::super::super::super::names::NamesConfiguration;
 use super::{
     Arc, NavigationRefusal, Position, SOURCE, block_on, enable, linked_ticket, project, ranges, uri,
 };
-use vize_l0::config::VueDialect;
+use vize_shared_lib::config::VueDialect;
 
 #[test]
 fn ready_actual_names_response_rejects_route_aba_inside_original_document_publication_guard() {

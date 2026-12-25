@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { parse as parseToml } from "@iarna/toml";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-const doctorRoot = path.join(repoRoot, "crates", "vize_doctor");
+const doctorRoot = path.join(repoRoot, "inspector", "doctor");
 const scannedExtensions = new Set([".md", ".rs", ".toml"]);
 
 type CargoDependency =
@@ -36,7 +36,7 @@ test("Doctor depends on the stage-named L0 alias", () => {
   const manifest = parseToml(cargoToml) as CargoManifest;
   const dependencies = manifest.dependencies ?? {};
 
-  assert.deepEqual(dependencies.vize_l0, { workspace: true });
+  assert.deepEqual(dependencies.vize_shared_lib, { workspace: true });
   assert.equal(dependencies.vize_carton, undefined);
 });
 

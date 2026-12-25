@@ -3,7 +3,7 @@
     clippy::disallowed_macros,
     reason = "regressions construct independent complete output and immutable options"
 )]
-use vize_glyph::{EndOfLine, FormatOptions, VueVersion, format_sfc_with_vue_version};
+use vize_formatter::{EndOfLine, FormatOptions, VueVersion, format_sfc_with_vue_version};
 
 const SOURCE: &str = "<template><p>hello</p></template>\n";
 const REFERENCE_THREE: &str = "<template>\n   <p>hello</p>\n</template>\n";

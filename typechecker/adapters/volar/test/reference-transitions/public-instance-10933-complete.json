@@ -44,17 +44,17 @@
       }
     },
     "sourceFiles": {
-      "crates/vize_vitrine/src/napi/language_code.rs": "7954365cd0a7d91c5c411fb3e56883092f1185d6115f4810973318264ee42864",
-      "npm/native/language-projection.js": "9f2a8aa56033b86bbb51e25ec2f80f3d681e300ef547ef54d4731b0af90cbffe",
-      "npm/volar/src/language-plugin.js": "0de3c7cf86aa277345e8bba9aac15af23953c4f7af8a9ef27ea8586c55a94f20",
-      "npm/volar/src/language-service.js": "6ffb8240a7a8c25c7d627cfbb2af07f83fd99de04656ac6cbcfa3c36ce6e9982",
-      "npm/volar/test/service.test.js": "04e3b65bc4be65215b4e3ed33d86c0e6d0a31cb8eaca6bede9c6c20844d60d93",
-      "npm/volar/test/service-harness.js": "08f82d927956ae3899048811f8f06ed4c2e62a19d67a5da6f6f34cfa07707b3e",
-      "npm/volar/test/expected-packets.provenance.json": "209d33dc7517e4956dff404f0864beb1227170718bf001aeba9894fd1b32b17d",
-      "npm/volar/test/expected-packets/art.json": "ced80238e380cb549a2c5e88313434ae38d05e10f4886e7abf2a82068395a66f",
-      "npm/volar/test/expected-packets/basic.json": "3fa7d6a5452c8086b5b2c4ae68af6181cfb0fd0230d1f70c1264ee9946d48471",
-      "npm/volar/test/expected-packets/feature-boundaries.json": "195eb1d74b784ebf6a8d78df51bcfd64e3bf5d50197816dcf8b309b8ea45c5a8",
-      "npm/volar/test/expected-packets/updates-and-language.json": "4b83838c868deaccea9e9ab867960e6fcedba402a29c09a56490c589adefa9e4"
+      "ffi/ffi/src/napi/language_code.rs": "d7c6c3390c6e4d386dc241a675fd07ac71873cada2f8aa8ea76f05918210dc46",
+      "ffi/node/language-projection.js": "9f2a8aa56033b86bbb51e25ec2f80f3d681e300ef547ef54d4731b0af90cbffe",
+      "typechecker/adapters/volar/src/language-plugin.js": "0de3c7cf86aa277345e8bba9aac15af23953c4f7af8a9ef27ea8586c55a94f20",
+      "typechecker/adapters/volar/src/language-service.js": "6ffb8240a7a8c25c7d627cfbb2af07f83fd99de04656ac6cbcfa3c36ce6e9982",
+      "typechecker/adapters/volar/test/service.test.js": "04e3b65bc4be65215b4e3ed33d86c0e6d0a31cb8eaca6bede9c6c20844d60d93",
+      "typechecker/adapters/volar/test/service-harness.js": "08f82d927956ae3899048811f8f06ed4c2e62a19d67a5da6f6f34cfa07707b3e",
+      "typechecker/adapters/volar/test/expected-packets.provenance.json": "209d33dc7517e4956dff404f0864beb1227170718bf001aeba9894fd1b32b17d",
+      "typechecker/adapters/volar/test/expected-packets/art.json": "ced80238e380cb549a2c5e88313434ae38d05e10f4886e7abf2a82068395a66f",
+      "typechecker/adapters/volar/test/expected-packets/basic.json": "3fa7d6a5452c8086b5b2c4ae68af6181cfb0fd0230d1f70c1264ee9946d48471",
+      "typechecker/adapters/volar/test/expected-packets/feature-boundaries.json": "195eb1d74b784ebf6a8d78df51bcfd64e3bf5d50197816dcf8b309b8ea45c5a8",
+      "typechecker/adapters/volar/test/expected-packets/updates-and-language.json": "4b83838c868deaccea9e9ab867960e6fcedba402a29c09a56490c589adefa9e4"
     }
   },
   "packets": [

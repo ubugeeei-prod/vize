@@ -1,6 +1,6 @@
 use super::{Capture, MAX_DEPTH, SyntaxFacts, TemplateReferenceGapKind};
-use vize_l0::Span;
-use vize_relief::{ElementNode, ExpressionNode, IfBranchNode, PropNode, TemplateChildNode};
+use vize_ast::{ElementNode, ExpressionNode, IfBranchNode, PropNode, TemplateChildNode};
+use vize_shared_lib::Span;
 
 impl<'facts, 'source, F: SyntaxFacts<'source>> Capture<'facts, 'source, F> {
     pub(super) fn walk(&mut self, children: &[TemplateChildNode<'_>], depth: usize) {

@@ -74,7 +74,7 @@ O [servidor de linguagem](../guide/language-server.md) usa o mesmo `tsconfig.jso
 
 ## Como é testado
 
-A cada mudança no plugin Vite ou no compilador nativo, a CI constrói um app Void 1.1.12 fixado com `@void/vue` (`tools/support/compat/void/fixtures/void-vue`) e verifica:
+A cada mudança no plugin Vite ou no compilador nativo, a CI constrói um app Void 1.1.12 fixado com `@void/vue` (`.x/support/compat/void/fixtures/void-vue`) e verifica:
 
 - o build de produção e o SSR no `vite preview` com workerd (incluindo o CSS das rotas e um binding KV);
 - SSR em desenvolvimento, hidratação e HMR que preserva o estado;

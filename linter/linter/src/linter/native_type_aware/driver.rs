@@ -27,15 +27,15 @@ use planning::{
 };
 pub(in crate::linter) use prepared::PreparedSfc;
 use prepared::SfcQueryPlan;
-use vize_croquis::script_parser;
-use vize_l0::{ToCompactString, profile};
+use vize_semantic::script_parser;
+use vize_shared_lib::{ToCompactString, profile};
 /// Single-file compatibility path. Batch callers publish all prepared documents
 /// before refreshing the checker, then call `evaluate` without reopening them.
 pub(super) fn lint_with_descriptor<'a>(
     linter: &Linter,
     source: &str,
     filename: &str,
-    descriptor: &vize_atelier_sfc::SfcDescriptor<'a>,
+    descriptor: &vize_compiler_sfc::SfcDescriptor<'a>,
     derived: bool,
 ) -> PendingLintResult {
     let mut prepared: super::PreparedSfc =
@@ -64,11 +64,11 @@ pub(in crate::linter) fn prepare_with_descriptor<'a>(
     linter: &Linter,
     source: &str,
     filename: &str,
-    descriptor: &vize_atelier_sfc::SfcDescriptor<'a>,
+    descriptor: &vize_compiler_sfc::SfcDescriptor<'a>,
     derived: bool,
 ) -> PreparedSfc {
     let allocator =
-        vize_l0::Allocator::with_capacity((source.len() * 4).max(linter.initial_capacity));
+        vize_shared_lib::Allocator::with_capacity((source.len() * 4).max(linter.initial_capacity));
     let script_allocator = oxc_allocator::Allocator::default();
     let parses = crate::linter::sfc_scripts::lint_scripts(&script_allocator, descriptor);
     let scripts = crate::linter::sfc_scripts::ScriptSemantics::new(&parses);

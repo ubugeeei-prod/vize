@@ -15,13 +15,13 @@ import {
   defineOutputPlugin,
   definePlugin,
   defineTransformPlugin,
-} from "../../npm/plugin-sdk/index.js";
+} from "../../linter/plugin-sdk/index.js";
 import booleanAttributes from "./fixtures/davinci-plugin-sdk/boolean-attributes.mjs";
 import { TODO_LIST } from "./fixtures/davinci-plugin-sdk/sources.mjs";
 import team from "./fixtures/davinci-plugin-sdk/team-conventions.mjs";
 import design from "./fixtures/davinci-plugin-sdk/transforms/design-system.mjs";
 
-const native = createRequire(import.meta.url)("../../npm/native/index.js");
+const native = createRequire(import.meta.url)("../../ffi/node/index.js");
 const golden = new URL("./fixtures/davinci-plugin-sdk/api-v1-packets.json", import.meta.url);
 
 const BOOLEAN_FORM = `<template>\r\n  <form>\r\n    <input :disabled="true" :required="true" />\r\n    <!-- 日本語🎨 -->\r\n    <select :multiple="true"><option :selected="true">é</option></select>\r\n  </form>\r\n</template>\r\n`;

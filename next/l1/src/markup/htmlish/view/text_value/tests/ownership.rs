@@ -86,7 +86,7 @@ fn equal_sibling_foreign_parent_shared_source_reparse_and_copied_source_never_jo
             .admitted_for(&owner, sibling_parent.children().next().unwrap())
             .is_none()
     );
-    let copied = vize_l0::String::from(source);
+    let copied = vize_shared_lib::String::from(source);
     for original in [source, copied.as_str()] {
         let foreign = selected(&arena, original);
         let foreign_child = foreign.children().next().unwrap();

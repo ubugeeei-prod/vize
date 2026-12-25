@@ -4,8 +4,8 @@ interpreter = "bash"
 
 commands {
   #"""
-  vp run --filter './npm/cli' build
-  vp run --filter './npm/builder/unplugin' build
-  vp run --filter './npm/builder/vite' build
+  vp run --filter './cli/npm/vize' build
+  vp run --filter './builders/unplugin' build
+  vp run --filter './builders/vite' build
   """#
 }

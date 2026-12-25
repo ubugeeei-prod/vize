@@ -1,4 +1,4 @@
-import type { ObjectValue } from "../../crates/vize_canon/src/binding_origins/native_api_probe/verify-codec.ts";
+import type { ObjectValue } from "../../typechecker/typechecker/src/binding_origins/native_api_probe/verify-codec.ts";
 
 type Version = "7.0.2" | "7.1.0-beta";
 type Role = "import" | "function";

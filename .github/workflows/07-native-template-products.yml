@@ -1,21 +1,21 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/07-native-template-products/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/07-native-template-products/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Native template products
 on:
   pull_request:
     paths:
       - .github/workflows/07-native-template-products.yml
-      - tools/ci/workflows/07-native-template-products/**
-      - crates/vize_maestro/src/virtual_code/script_code.rs
-      - crates/vize_maestro/src/virtual_code/generator/template_products.rs
-      - crates/vize_maestro/src/virtual_code/generator/template_products/**
-      - crates/vize_maestro/src/source_project.rs
-      - crates/vize_maestro/src/source_project/query.rs
-      - crates/vize_maestro/src/source_project/template_products.rs
-      - crates/vize_maestro/src/source_project/template_products/**
-      - crates/vize_canon/src/projection/native_template.rs
-      - davinci/vize_l1_to_l2/src/native_file/operands.rs
-      - davinci/vize_l2/src/query/expression/operand.rs
+      - .x/ci/workflows/07-native-template-products/**
+      - language_tools/server/src/virtual_code/script_code.rs
+      - language_tools/server/src/virtual_code/generator/template_products.rs
+      - language_tools/server/src/virtual_code/generator/template_products/**
+      - language_tools/server/src/source_project.rs
+      - language_tools/server/src/source_project/query.rs
+      - language_tools/server/src/source_project/template_products.rs
+      - language_tools/server/src/source_project/template_products/**
+      - typechecker/typechecker/src/projection/native_template.rs
+      - next/l1_to_l2/src/native_file/operands.rs
+      - next/l2/src/query/expression/operand.rs
   workflow_dispatch: {}
 permissions:
   contents: read
@@ -45,8 +45,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/07-native-template-products/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/07-native-template-products/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd

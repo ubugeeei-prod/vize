@@ -8,9 +8,9 @@
  * phases so Rust-side preparation can be compared run to run.
  *
  * Usage:
- *   node tools/benchmarks/scripts/check-workspace.ts --bin target/ci-opt/vize
- *   node tools/benchmarks/scripts/check-workspace.ts --bin a --bin b --runs 5
- *   node tools/benchmarks/scripts/check-workspace.ts --generate-only --out /tmp/ws
+ *   node .x/benchmarks/scripts/check-workspace.ts --bin target/ci-opt/vize
+ *   node .x/benchmarks/scripts/check-workspace.ts --bin a --bin b --runs 5
+ *   node .x/benchmarks/scripts/check-workspace.ts --generate-only --out /tmp/ws
  *   (--vue / --typescript <dir> link packages when this checkout has no install)
  */
 

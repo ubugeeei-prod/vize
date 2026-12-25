@@ -1,10 +1,10 @@
 use super::support::*;
-use vize_l0::config::VueVersion;
-use vize_patina::{
+use vize_ast::RootNode;
+use vize_linter::{
     HelpLevel, LintContext, LintPreset, Linter, Locale, Rule, RuleCategory, RuleMeta, RuleRegistry,
     Severity, native::template::NativeTemplateLintRefusal as Refusal,
 };
-use vize_relief::RootNode;
+use vize_shared_lib::config::VueVersion;
 
 mod instances;
 

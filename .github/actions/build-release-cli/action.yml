@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/actions/build-release-cli.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/actions/build-release-cli.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Build release CLI
 description: Shared exact-checkout CLI recipe for release and trusted cache warming
 inputs:
@@ -43,14 +43,14 @@ runs:
       # A pinned release: the default nightly master re-downloads (and can time out) every run.
       with: { version: 0.15.1 }
     # GNU CLIs link through cargo-zigbuild against the documented glibc floor
-    # (tools/support/github/glibc-floor.ts), x64 and the arm64 cross build alike.
+    # (.x/support/github/glibc-floor.ts), x64 and the arm64 cross build alike.
     - name: Setup cargo-zigbuild (Linux GNU CLI)
       if: endsWith(inputs.target, '-unknown-linux-gnu')
       uses: ./.github/actions/setup-cargo-zigbuild
     - name: Configure Zig linker (Linux musl CLI)
       if: endsWith(inputs.target, '-musl')
       shell: bash
-      run: node tools/ci/commands/github/configure-zig-musl-linkers.ts
+      run: node .x/ci/commands/github/configure-zig-musl-linkers.ts
     - name: Mount Rust sticky disks (Linux)
       if: runner.os == 'Linux'
       uses: ./.github/actions/setup-rust-sticky-cache
@@ -90,7 +90,7 @@ runs:
       env:
         RELEASE_TARGET: ${{ inputs.target }}
         RELEASE_ARCHIVE: ${{ inputs.archive }}
-      run: node tools/support/github/create-cli-archive.ts "$RELEASE_TARGET" "$RELEASE_ARCHIVE" vize.exe vize-tools.exe vize-lsp.exe
+      run: node .x/support/github/create-cli-archive.ts "$RELEASE_TARGET" "$RELEASE_ARCHIVE" vize.exe vize-tools.exe vize-lsp.exe
     - name: Upload artifact
       if: inputs.upload-artifacts == 'true'
       uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

@@ -1,6 +1,6 @@
 //! Retain the complete actual driver refusal without an invented Debug wrapper.
 
-use vize_patina::native::{sfc::NativeSfcLintRefusal, template::NativeTemplateLintRefusal};
+use vize_linter::native::{sfc::NativeSfcLintRefusal, template::NativeTemplateLintRefusal};
 
 pub(super) enum QueryRefusal {
     Template(NativeTemplateLintRefusal),

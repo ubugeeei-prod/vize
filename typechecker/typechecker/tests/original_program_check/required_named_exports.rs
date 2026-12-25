@@ -7,13 +7,13 @@ use lsp_types::{DocumentDiagnosticReport, DocumentDiagnosticReportResult, Range}
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use sha2::{Digest, Sha256};
-use vize_l0::{SourceRoot, Span, String, cstr, line_index::LineBreaks};
-use vize_l2::query::Model;
-use vize_l2::{
+use vize_compiler_emitter::targets::ts::{ProgramProjection, SourceKind};
+use vize_ir_l2::query::Model;
+use vize_ir_l2::{
     file::{DeclarationKind, Namespace},
     lang::js::JsxL2IrProducer,
 };
-use vize_l4::targets::ts::{ProgramProjection, SourceKind};
+use vize_shared_lib::{SourceRoot, Span, String, cstr, line_index::LineBreaks};
 
 fn uri(path: &Path) -> String {
     let mut result = String::from("file://");
@@ -31,8 +31,8 @@ fn span(source: &str, diagnostic: &serde_json::Value) -> Span {
     let start = diagnostic["start"].as_u64().unwrap() as u32;
     let end = start + diagnostic["length"].as_u64().unwrap() as u32;
     Span::new(
-        vize_l0::line_index::utf16_offset(source, start).unwrap() as u32,
-        vize_l0::line_index::utf16_offset(source, end).unwrap() as u32,
+        vize_shared_lib::line_index::utf16_offset(source, start).unwrap() as u32,
+        vize_shared_lib::line_index::utf16_offset(source, end).unwrap() as u32,
     )
 }
 
@@ -89,7 +89,7 @@ fn mapped(projection: &ProgramProjection<'_, '_>, range: Range) -> Span {
 fn configured_original_required_named_export_ts_tsx_preserve_whole_raw_reports_and_related_ranges()
 {
     let pack: serde_json::Value = serde_json::from_str(include_str!(
-        "../../../../davinci/vize_l4/tests/fixtures/required-named-export-program-checker.json"
+        "../../../../next/emitter/tests/fixtures/required-named-export-program-checker.json"
     ))
     .unwrap();
     let root = tempfile::TempDir::new().unwrap();

@@ -6,8 +6,8 @@
 use serde::Deserialize;
 use std::path::{Path, PathBuf};
 use vize_carton::{String, ToCompactString, cstr};
-pub(super) use vize_l0::typescript_project::ExportSelection as Selection;
-use vize_l0::typescript_project::ExportTarget as Target;
+pub(super) use vize_shared_lib::typescript_project::ExportSelection as Selection;
+use vize_shared_lib::typescript_project::ExportTarget as Target;
 
 #[derive(Deserialize)]
 struct Manifest {

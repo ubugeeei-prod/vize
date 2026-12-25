@@ -3,7 +3,7 @@
 use super::InlayHintService;
 use crate::utils::offset_to_position_str;
 use tower_lsp::lsp_types::{InlayHint, InlayHintKind, InlayHintLabel, InlayHintTooltip, Range};
-use vize_croquis::{Croquis, reactivity::ReactiveKind};
+use vize_semantic::{Croquis, reactivity::ReactiveKind};
 
 impl InlayHintService {
     pub(super) fn collect_builtin_hints(
@@ -39,12 +39,12 @@ impl InlayHintService {
             hints.push(InlayHint {
                 position,
                 label: InlayHintLabel::String(
-                    vize_l0::cstr!(": {wrapper}<{}>", fact.value_type()).into(),
+                    vize_shared_lib::cstr!(": {wrapper}<{}>", fact.value_type()).into(),
                 ),
                 kind: Some(InlayHintKind::TYPE),
                 text_edits: None,
                 tooltip: Some(InlayHintTooltip::String(
-                    vize_l0::cstr!("Vue reactive binding ({wrapper})").into(),
+                    vize_shared_lib::cstr!("Vue reactive binding ({wrapper})").into(),
                 )),
                 padding_left: Some(true),
                 padding_right: None,

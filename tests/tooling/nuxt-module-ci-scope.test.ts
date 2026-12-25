@@ -8,8 +8,9 @@ import { parse } from "yaml";
 import {
   aggregateCheckNeedsResults,
   aggregateNeedsResults,
-} from "../../tools/support/compat/github/require-needs-success.ts";
+} from "../../.x/support/compat/github/require-needs-success.ts";
 import { readRepoFile, root } from "./support/github-workflows.ts";
+import { rustRoots } from "../../.x/support/repository-layout.ts";
 
 type Step = {
   name?: string;
@@ -42,9 +43,9 @@ const campaigns = (event: string, source: Step[] = steps) =>
 test("main and merge candidates retain source-built Nuxt 3 SSR, hydration and navigation", () => {
   // Off the PR tier: merge candidates call it and main runs it per commit.
   assert.equal(workflow.on.pull_request, undefined);
-  assert.ok(workflow.on.push.paths?.includes("crates/**"));
-  assert.ok(workflow.on.push.paths?.includes("davinci/**"));
-  assert.ok(workflow.on.push.paths?.includes("npm/framework/nuxt/**"));
+  for (const folder of rustRoots)
+    assert.ok(workflow.on.push.paths?.includes(`${folder}/**`), folder);
+  assert.ok(workflow.on.push.paths?.includes("builders/nuxt/**"));
   assert.equal(job.if, undefined);
   assert.notEqual(job["continue-on-error"], true);
   for (const campaign of [
@@ -59,7 +60,7 @@ test("main and merge candidates retain source-built Nuxt 3 SSR, hydration and na
   );
   const core = steps.findIndex((step) => step.run?.includes("nuxt3-module-build.ts"));
   assert.ok(native >= 0 && core > native);
-  assert.match(steps[native].run ?? "", /--no-cache --filter '\.\/npm\/native' build:debug/);
+  assert.match(steps[native].run ?? "", /--no-cache --filter '\.\/ffi\/node' build:debug/);
   for (const step of [steps[native], steps[core]]) {
     assert.equal(step.if, undefined);
     assert.notEqual(step["continue-on-error"], true);
@@ -235,7 +236,7 @@ test("failed, cancelled, missing and skipped Nuxt queue results cannot pass the 
   ] as const) {
     const run = spawnSync(
       process.execPath,
-      ["tools/support/compat/github/require-needs-success.ts", "--check"],
+      [".x/support/compat/github/require-needs-success.ts", "--check"],
       {
         cwd: root,
         encoding: "utf8",
@@ -261,7 +262,7 @@ test("PR browser setup avoids the extended CLI and fixture prerequisites", () =>
       step.run?.includes("tests/differential/build-receipt.ts") ||
       [
         "tests/_fixtures/_projects/nuxt-critical-css-build",
-        "tools/support/compat/nuxt/fixtures/vite-relative-glob",
+        ".x/support/compat/nuxt/fixtures/vite-relative-glob",
       ].includes(step["working-directory"] ?? ""),
   );
   assert.equal(prerequisites.length, 4);

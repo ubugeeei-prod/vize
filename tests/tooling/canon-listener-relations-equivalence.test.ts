@@ -6,7 +6,7 @@ import ts from "typescript";
 const declarations = fs
   .readFileSync(
     new URL(
-      "../../crates/vize_canon/src/virtual_ts/helpers/declarations/listener-args.d.ts.txt",
+      "../../typechecker/typechecker/src/virtual_ts/helpers/declarations/listener-args.d.ts.txt",
       import.meta.url,
     ),
     "utf8",

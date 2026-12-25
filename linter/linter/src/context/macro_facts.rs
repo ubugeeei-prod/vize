@@ -3,8 +3,8 @@
 use super::LintContext;
 use crate::linter::run_type_sources::RunTypeSources;
 use std::cell::OnceCell;
-use vize_croquis::types::ResolvedTypeWorld;
-use vize_l1::markup::SurfaceTree;
+use vize_ir_l1::markup::SurfaceTree;
+use vize_semantic::types::ResolvedTypeWorld;
 
 #[derive(Default)]
 pub(crate) struct MacroFacts<'a> {
@@ -56,13 +56,13 @@ impl<'a> LintContext<'a> {
                 let descriptor = self.sfc_descriptor()?;
                 match self.macro_facts.type_sources {
                     Some(sources) => {
-                        vize_atelier_sfc::croquis::resolve_descriptor_type_world_with_sources(
+                        vize_compiler_sfc::croquis::resolve_descriptor_type_world_with_sources(
                             descriptor,
                             &sources.importer(self.filename),
                             &sources.snapshot,
                         )
                     }
-                    None => vize_atelier_sfc::croquis::resolve_descriptor_type_world(
+                    None => vize_compiler_sfc::croquis::resolve_descriptor_type_world(
                         descriptor,
                         self.filename,
                     ),

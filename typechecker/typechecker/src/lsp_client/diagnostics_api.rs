@@ -5,7 +5,7 @@ use corsa::api::{DocumentIdentifier, FileDiagnosticsResponse, ProjectDiagnostics
 #[cfg(test)]
 use lsp_types::Diagnostic;
 use std::path::Path;
-use vize_l0::{FxHashMap, String};
+use vize_shared_lib::{FxHashMap, String};
 
 pub(super) fn map_project_diagnostics(
     client: &mut CorsaProjectClient,

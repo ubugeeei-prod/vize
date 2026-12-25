@@ -4,8 +4,8 @@
   "provenance": {
     "fixCommit": "328fd0e619ff1855263ee5c44a02f818eb4ccf32",
     "witness": {
-      "path": "crates/vize/tests/project_config_cli/nested_lsp/tsconfig_policy.rs",
-      "sha256": "8e560e9b6813ab8f92e95be270149c957f845abdc058834bef3b674868bec63b"
+      "path": "cli/vize/tests/project_config_cli/nested_lsp/tsconfig_policy.rs",
+      "sha256": "c274c676d496f638b15df33feb6291b967779894931937ed73ee0e81487169a4"
     }
   },
   "documentVersion": 1,
@@ -46,7 +46,7 @@
   "sourceSession": {
     "kind": "reported-nested-tsconfig-policy-source-unit-v1",
     "state": "source-inspected",
-    "executor": "crates/vize/tests/project_config_cli/nested_lsp/tsconfig_policy.rs",
+    "executor": "cli/vize/tests/project_config_cli/nested_lsp/tsconfig_policy.rs",
     "test": "project_config_cli::nested_lsp::tsconfig_policy::nested_tsconfig_preserves_complete_cli_and_editor_lint_reports",
     "sourceVariants": 2,
     "plannedClientRpcCount": 0,

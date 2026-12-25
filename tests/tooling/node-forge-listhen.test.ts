@@ -11,7 +11,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   assertForgePackage,
   verifyInstalledForge,
-} from "../../tools/support/security/node-forge-proof.ts";
+} from "../../.x/support/security/node-forge-proof.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const store = path.join(root, "node_modules/.pnpm");

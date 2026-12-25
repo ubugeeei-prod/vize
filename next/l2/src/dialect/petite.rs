@@ -1,14 +1,14 @@
 //! Petite-vue meaning derived from one completed L1 Document owner.
 
 use oxc_ast::ast::Expression;
-use vize_l0::{Allocator, FileDialect, Span, Vec};
-use vize_l1::{
+use vize_ir_l1::{
     embed::{DecodeSegmentKind, EmbedSource, SourceError, prepare_attribute_value},
     markup::{
         QuoteType,
         htmlish::document::{DocumentPetiteDirectiveKind, DocumentPetiteRefusal, ParsedDocument},
     },
 };
+use vize_shared_lib::{Allocator, FileDialect, Span, Vec};
 
 use crate::expr::js::{JsCoordinateError, JsCoordinates, JsSegment};
 use crate::expr::{ExprRef, JsExpr, OpaqueExpr};
@@ -31,9 +31,9 @@ pub enum PetiteDocumentRefusal {
 /// One sealed L2 petite-vue view and its actual L1 owner.
 ///
 /// ```
-/// use vize_l0::{Allocator, SourceRoot};
-/// use vize_l1::markup::htmlish::document::ParsedDocument;
-/// use vize_l2::dialect::petite::{PetiteDocument, PetiteScopeShape};
+/// use vize_shared_lib::{Allocator, SourceRoot};
+/// use vize_ir_l1::markup::htmlish::document::ParsedDocument;
+/// use vize_ir_l2::dialect::petite::{PetiteDocument, PetiteScopeShape};
 /// let arena = Allocator::default();
 /// let owner = ParsedDocument::lex_in(
 ///     &arena,
@@ -45,7 +45,7 @@ pub enum PetiteDocumentRefusal {
 /// ```
 ///
 /// ```compile_fail
-/// use vize_l2::dialect::petite::PetiteDocument;
+/// use vize_ir_l2::dialect::petite::PetiteDocument;
 /// fn requires_clone<T: Clone>() {}
 /// requires_clone::<PetiteDocument<'static, 'static>>();
 /// ```
@@ -57,7 +57,7 @@ pub struct PetiteDocument<'o, 'a> {
 /// One original directive with its L2 meaning.
 ///
 /// ```compile_fail
-/// use vize_l2::dialect::petite::PetiteDirective;
+/// use vize_ir_l2::dialect::petite::PetiteDirective;
 /// fn forge<'a>(original: PetiteDirective<'a>) -> PetiteDirective<'a> {
 ///     PetiteDirective { ..original }
 /// }

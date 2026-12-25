@@ -4,9 +4,9 @@
 
 use crate::markup::{MarkupBindingKind, MarkupElement};
 use crate::rules::a11y::helpers::{canonical_component_name, matches_configured_component};
-use vize_l0::String;
-use vize_l0::config::AnchorHasContentOptions;
-use vize_relief::{ElementNode, PropNode};
+use vize_ast::{ElementNode, PropNode};
+use vize_shared_lib::String;
+use vize_shared_lib::config::AnchorHasContentOptions;
 
 /// Configured names, normalized once.
 #[derive(Debug, Clone, Default)]
@@ -115,12 +115,12 @@ mod tests {
     use super::directive_names;
     use crate::LintPreset;
     use crate::linter::Linter;
-    use vize_l0::config::ConfigLintRuleOptions;
+    use vize_shared_lib::config::ConfigLintRuleOptions;
 
     /// The start line of each report, for both content rules.
     fn report_lines(options: serde_json::Value, template: &str) -> Vec<(&'static str, usize)> {
         let options: ConfigLintRuleOptions = serde_json::from_value(options).unwrap();
-        let source = vize_l0::cstr!("<template>\n{template}\n</template>");
+        let source = vize_shared_lib::cstr!("<template>\n{template}\n</template>");
         let result = Linter::with_preset(LintPreset::Incremental)
             .with_enabled_rules(Some(vec![
                 "a11y/anchor-has-content".into(),

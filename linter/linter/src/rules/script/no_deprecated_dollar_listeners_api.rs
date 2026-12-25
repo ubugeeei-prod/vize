@@ -136,14 +136,15 @@ impl ScriptTemplateRule for NoDeprecatedDollarListenersApi {
 
     fn check_template(
         &self,
-        references: &vize_croquis::drawer::TemplateReferences,
+        references: &vize_semantic::drawer::TemplateReferences,
         component_bindings: &super::TemplateComponentBindings,
         offset: u32,
         result: &mut ScriptLintResult,
     ) {
         for reference in references.references() {
             if reference.name != DOLLAR_LISTENERS
-                || reference.owner != vize_croquis::drawer::TemplateReferenceOwner::ComponentContext
+                || reference.owner
+                    != vize_semantic::drawer::TemplateReferenceOwner::ComponentContext
                 || !component_bindings.can_report_component_reference(DOLLAR_LISTENERS)
             {
                 continue;

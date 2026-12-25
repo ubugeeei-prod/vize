@@ -1,7 +1,7 @@
 //! Exact range links are the checker mapping; generated punctuation is unlinked.
 
 use super::ProgramProjection;
-use vize_l0::{Span, line_index::utf16_offset};
+use vize_shared_lib::{Span, line_index::utf16_offset};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum MappingError {

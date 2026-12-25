@@ -3,7 +3,7 @@
 use super::origin::Origin;
 use super::{AttributeOperandError, AttributeView, SelectedTemplateComponent};
 use crate::embed::{EmbedSource, prepare_attribute_value};
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 mod failure;
 mod frame;
@@ -16,13 +16,13 @@ use frame::Frame;
 /// It does not classify a directive, validate a target name or complete a File.
 ///
 /// ```compile_fail
-/// use vize_l1::markup::AttributeValueOperand;
+/// use vize_ir_l1::markup::AttributeValueOperand;
 /// fn requires_clone<T: Clone>() {}
 /// requires_clone::<AttributeValueOperand<'static>>();
 /// ```
 ///
 /// ```compile_fail
-/// use vize_l1::{embed::EmbedSource, markup::AttributeValueOperand};
+/// use vize_ir_l1::{embed::EmbedSource, markup::AttributeValueOperand};
 /// fn fabricated(source: EmbedSource<'static>) -> AttributeValueOperand<'static> {
 ///     AttributeValueOperand { origin: panic!(), frame: panic!(), source }
 /// }

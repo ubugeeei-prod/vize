@@ -1,6 +1,6 @@
 use crate::*;
 use std::ops::ControlFlow;
-use vize_l3::query::{BoundedTrailQuery, EdgePattern, TrailVisit};
+use vize_ir_l3::query::{BoundedTrailQuery, EdgePattern, TrailVisit};
 
 type Sites = Vec<(Vec<u32>, OpId, Span)>;
 

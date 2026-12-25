@@ -15,7 +15,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 
-use vize_l0::{CompactString, cstr};
+use vize_shared_lib::{CompactString, cstr};
 
 use super::{CorpusSweep, resolve_env_sweep};
 

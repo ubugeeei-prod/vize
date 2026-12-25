@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_sfc/tests/plugin_directive_contracts.rs
+source: compiler/sfc/tests/plugin_directive_contracts.rs
 expression: "format!(\"{:?}\\n{}\", error.code, error.message)"
 ---
 Some("TEMPLATE_ERROR")

@@ -5,7 +5,7 @@
     reason = "boundary laws use formatted complete source"
 )]
 
-use vize_l0::expression_guard::{
+use vize_shared_lib::expression_guard::{
     MAX_EXPRESSION_NESTING_DEPTH, expression_is_safe_to_parse, expression_nesting_depth,
 };
 

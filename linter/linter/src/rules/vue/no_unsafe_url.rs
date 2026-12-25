@@ -53,8 +53,8 @@ use oxc_allocator::Allocator;
 use oxc_ast::ast::Expression;
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
-use vize_l0::is_platform_tag;
-use vize_relief::{DirectiveNode, ElementNode};
+use vize_ast::{DirectiveNode, ElementNode};
+use vize_shared_lib::is_platform_tag;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-unsafe-url",

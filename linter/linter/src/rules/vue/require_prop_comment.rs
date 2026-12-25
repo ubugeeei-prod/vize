@@ -11,7 +11,7 @@ use oxc_ast::ast::{
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_span::{GetSpan, Span};
-use vize_l0::{FxHashMap, FxHashSet, String, cstr};
+use vize_shared_lib::{FxHashMap, FxHashSet, String, cstr};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/require-prop-comment",

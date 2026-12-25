@@ -15,7 +15,7 @@
 #![expect(clippy::disallowed_types, reason = "fixtures use std strings")]
 
 use super::{VirtualTsOptions, generate_virtual_ts_with_offsets};
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 /// elk `CommonRouteTabs.vue` is 139 script characters with the `:key` read at
 /// template offset 99; both numbers matter, so assert the collision is real
@@ -24,7 +24,7 @@ const SCRIPT: &str = "interface Option { name: string, to: string, hide?: boolea
 
 fn strict_virtual_ts(template: &str, script: Option<&str>) -> String {
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     if let Some(script) = script {
         analyzer.analyze_script_setup(script);

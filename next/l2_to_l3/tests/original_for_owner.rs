@@ -7,12 +7,7 @@
 //! `OriginalForProviderUnavailable` until that real borrowed provider exists.
 //! Generic L3 verification proves structure only, never product admission.
 
-use vize_l0::{
-    Allocator, Span,
-    config::{VueDialect, VueVersion},
-    dump::{Dump, Mode},
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     embed::{
         EmbedSource,
@@ -20,17 +15,22 @@ use vize_l1::{
     },
     markup::{SelectedTemplateComponent, SurfaceParseOptions},
 };
-use vize_l2::{
+use vize_ir_l2::{
     dump::{Op as DumpOp, Page},
     file::L2Ir,
     lang::js::{NativeTemplateL2Ir, NativeTemplateOwner},
     op::{Op, OriginalForOp},
 };
-use vize_l2_to_l3::{PartitionKind, lower};
-use vize_l3::{
+use vize_ir_l2_to_l3::{PartitionKind, lower};
+use vize_ir_l3::{
     op::{OpKind, RegionId},
     operand::{OperandRole, ValueKind},
     verify::verify,
+};
+use vize_shared_lib::{
+    Allocator, Span,
+    config::{VueDialect, VueVersion},
+    dump::{Dump, Mode},
 };
 
 const SOURCE: &str = "<script setup>const items=2;</script><template><div v-for='item in items'>body</div></template>";

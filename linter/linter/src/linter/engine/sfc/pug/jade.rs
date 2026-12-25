@@ -6,10 +6,10 @@
 //! diagnostics on the authored bytes, plus one at the `lang` value: fixed to
 //! `pug` automatically only when no jade-only construct is left.
 
-use vize_atelier_sfc::SfcTemplateBlock;
-use vize_l0::cstr;
-use vize_l0::diag::{Diagnostic, PartKind, Severity};
-use vize_l1::markup::pug::PugProfile;
+use vize_compiler_sfc::SfcTemplateBlock;
+use vize_ir_l1::markup::pug::PugProfile;
+use vize_shared_lib::cstr;
+use vize_shared_lib::diag::{Diagnostic, PartKind, Severity};
 
 use crate::diagnostic::{Fix, LintDiagnostic, TextEdit};
 use crate::linter::config::Linter;
@@ -57,7 +57,7 @@ impl Linter {
         }
         let remaining = found.len();
         if let Some(span) =
-            vize_l1::container::Vue.open_tag_attr_value(source, template.loc.tag_start, "lang")
+            vize_ir_l1::container::Vue.open_tag_attr_value(source, template.loc.tag_start, "lang")
         {
             let lint = LintDiagnostic::warn(
                 RULE,

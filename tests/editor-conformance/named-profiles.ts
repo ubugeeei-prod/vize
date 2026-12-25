@@ -37,23 +37,23 @@ const inputs = [
   "tests/editor-conformance/lsp-tap.mjs",
   "tests/editor-conformance/record-server-exit.sh",
   ".github/workflows/05-editor-conformance.yml",
-  "crates/vize_maestro/src/server/state/features.rs",
+  "language_tools/server/src/server/state/features.rs",
   ...(editor === "neovim"
     ? [
-        "editors/nvim/lua/vize/config.lua",
-        "editors/nvim/lua/vize/init.lua",
-        "editors/nvim/ftdetect/vize.lua",
-        "editors/nvim/test/vize_spec.lua",
+        "language_tools/editors/nvim/lua/vize/config.lua",
+        "language_tools/editors/nvim/lua/vize/init.lua",
+        "language_tools/editors/nvim/ftdetect/vize.lua",
+        "language_tools/editors/nvim/test/vize_spec.lua",
       ]
     : editor === "vim"
       ? [
-          "editors/vim/autoload/vize.vim",
-          "editors/vim/plugin/vize.vim",
-          "editors/vim/ftdetect/vize.vim",
-          "editors/vim/test/vize_spec.vim",
+          "language_tools/editors/vim/autoload/vize.vim",
+          "language_tools/editors/vim/plugin/vize.vim",
+          "language_tools/editors/vim/ftdetect/vize.vim",
+          "language_tools/editors/vim/test/vize_spec.vim",
         ]
-      : ["editors/emacs/vize.el", "editors/emacs/test/vize-test.el"]),
-  `editors/${adapter}/README.md`,
+      : ["language_tools/editors/emacs/vize.el", "language_tools/editors/emacs/test/vize-test.el"]),
+  `language_tools/editors/${adapter}/README.md`,
 ];
 const hashes = await Promise.all(
   inputs.map(async (file) => {
@@ -73,7 +73,7 @@ const units = {
     "NONE",
     "--noplugin",
     "-l",
-    "editors/nvim/test/vize_spec.lua",
+    "language_tools/editors/nvim/test/vize_spec.lua",
   ],
   vim: [
     process.env.VIZE_TEST_VIM_PATH ?? "vim",
@@ -82,7 +82,7 @@ const units = {
     "-n",
     "-es",
     "-S",
-    "editors/vim/test/vize_spec.vim",
+    "language_tools/editors/vim/test/vize_spec.vim",
   ],
   emacs: [
     process.env.VIZE_TEST_EMACS_PATH ?? "emacs",
@@ -91,7 +91,7 @@ const units = {
     "-l",
     "ert",
     "-l",
-    "editors/emacs/test/vize-test.el",
+    "language_tools/editors/emacs/test/vize-test.el",
     "-f",
     "ert-run-tests-batch-and-exit",
   ],
@@ -121,7 +121,7 @@ assert.deepEqual(
 // Check the actual public native feature inventory, not just a hand-picked
 // subset. Initialization-only policy stays outside the editor feature profiles.
 const schema = fs
-  .readFileSync(path.join(repository, "crates/vize_maestro/src/server/state/features.rs"), "utf8")
+  .readFileSync(path.join(repository, "language_tools/server/src/server/state/features.rs"), "utf8")
   .split("impl LspConfigSection")[0];
 assert.match(schema, /release_closed_project_contexts: Option<bool>/u);
 const featureKeys = [...schema.matchAll(/^\s*(?:pub\(super\)\s+)?(\w+): Option<bool>,/gm)]

@@ -3,7 +3,7 @@
 
 use oxc_ast::ast::FormalParameters;
 use oxc_span::{GetSpan, SourceType};
-use vize_l0::{
+use vize_shared_lib::{
     Allocator,
     expression_guard::{expression_is_safe_to_parse, is_expression_trailing_trivia},
     profiler::global_profiler,

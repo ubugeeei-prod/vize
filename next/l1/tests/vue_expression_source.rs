@@ -2,12 +2,12 @@
 
 use oxc_ast::ast::Expression;
 use oxc_span::GetSpan;
-use vize_l0::{Allocator, Span};
-use vize_l1::embed::{
+use vize_ir_l1::embed::{
     DecodeSegmentKind, Embed, Grammar, Lang, Shape, SourceError, prepare_attribute_value,
     prepare_vue_interpolation_in,
     syntax::{EmbedSyntax, parse_once},
 };
+use vize_shared_lib::{Allocator, Span};
 
 #[cfg(test)]
 fn content(file: &str) -> Span {
@@ -48,7 +48,7 @@ fn only_five_authored_html_whitespace_bytes_are_removed_without_allocation() {
 fn non_html_whitespace_is_preserved_as_source_without_claiming_backend_admission() {
     let allocator = Allocator::default();
     for raw in ["\u{a0}msg\u{a0}", "\u{feff}msg\u{feff}", "\u{b}msg\u{b}"] {
-        let file = vize_l0::cstr!("前{{{{ {raw} }}}}後");
+        let file = vize_shared_lib::cstr!("前{{{{ {raw} }}}}後");
         let source = prepare_vue_interpolation_in(&allocator, &file, content(&file)).unwrap();
         assert_eq!(source.text(), raw);
         assert_eq!(source.span().start, content(&file).start + 1);
@@ -82,7 +82,7 @@ fn text_context_and_attribute_context_have_distinct_decoding_and_edge_policies()
 fn entities_are_decoded_once_after_edge_selection_and_unknown_references_stay_borrowed() {
     let allocator = Allocator::default();
     for raw in ["msg", "'&unknown;'", "'&#x;'", "'a&b'"] {
-        let file = vize_l0::cstr!("前{{{{ {raw} }}}}後");
+        let file = vize_shared_lib::cstr!("前{{{{ {raw} }}}}後");
         let source = prepare_vue_interpolation_in(&allocator, &file, content(&file)).unwrap();
         assert_eq!(source.text(), raw);
         assert!(source.decode_map().is_none());

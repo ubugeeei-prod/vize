@@ -7,8 +7,8 @@
 use crate::context::LintContext;
 use crate::diagnostic::{LintDiagnostic, Severity};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l0::config::MaxLinesOptions;
-use vize_l0::cstr;
+use vize_shared_lib::config::MaxLinesOptions;
+use vize_shared_lib::cstr;
 
 use super::line_count::{comment_mask, comment_only, file_lines};
 

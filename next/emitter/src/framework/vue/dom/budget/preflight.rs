@@ -2,13 +2,13 @@
 
 use super::{DomEmitBudget, EmitInvocation, emit_dom_source_with_options_and_observer_captured};
 use crate::targets::dom::artifact::{DomEmit, DomEmitOptions, EmitError};
-use vize_l0::{
+use vize_ir_l1::markup::{SurfaceError, SurfaceTree};
+use vize_ir_l1_to_l2::lower::LegacyCaps;
+use vize_shared_lib::{
     Allocator, TemplateSyntaxMode,
     dump::capture::CaptureSink,
     pass::{BudgetObserver, NoObserver},
 };
-use vize_l1::markup::{SurfaceError, SurfaceTree};
-use vize_l1_to_l2::lower::LegacyCaps;
 
 /// Invocation-local validation owned by the consumer, not the compiler stage.
 /// A false result stops before lowering; diagnostics stay with that consumer.
@@ -139,7 +139,7 @@ pub fn emit_dom_source_with_preflight_environment_and_syntax<C: CaptureSink>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use vize_l0::dump::capture::{NoCapture, StageCapture};
+    use vize_shared_lib::dump::capture::{NoCapture, StageCapture};
 
     struct Guard {
         calls: usize,

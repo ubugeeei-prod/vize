@@ -1,5 +1,5 @@
 // `<template lang="pug">` through a real Vite build renders exactly like the
-// same component written with an HTML template (npm/builder/shared/pug-twins.cjs),
+// same component written with an HTML template (builders/shared/pug-twins.cjs),
 // for both the client and the SSR compile.
 import assert from "node:assert/strict";
 import fs from "node:fs";

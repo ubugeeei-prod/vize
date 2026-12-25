@@ -4,7 +4,7 @@ use super::{CorsaBridge, CorsaBridgeConfig, CorsaBridgeError, CorsaVueVirtualDoc
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::{fs, path::Path, path::PathBuf};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 fn save(capture: &Path, phase: &str, stage: &str, value: &Value) {
     let file = fs::OpenOptions::new()
@@ -45,7 +45,7 @@ pub(crate) fn run() {
         .unwrap();
     let vue = [
         repo.join("node_modules/vue"),
-        repo.join("npm/builder/vite/node_modules/vue"),
+        repo.join("builders/vite/node_modules/vue"),
     ]
     .into_iter()
     .find(|path| path.join("package.json").is_file())
@@ -219,11 +219,11 @@ pub(crate) fn run() {
             assert_eq!(physical_code, document.code.as_bytes());
             let assets = [
                 (
-                    "crates/vize_canon/src/virtual_ts/helpers/declarations/core-types.d.ts.txt",
+                    "typechecker/typechecker/src/virtual_ts/helpers/declarations/core-types.d.ts.txt",
                     include_str!("../virtual_ts/helpers/declarations/core-types.d.ts.txt"),
                 ),
                 (
-                    "crates/vize_canon/src/virtual_ts/helpers/declarations/vue3-types.d.ts.txt",
+                    "typechecker/typechecker/src/virtual_ts/helpers/declarations/vue3-types.d.ts.txt",
                     include_str!("../virtual_ts/helpers/declarations/vue3-types.d.ts.txt"),
                 ),
             ];

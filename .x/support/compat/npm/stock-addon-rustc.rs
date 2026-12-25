@@ -10,7 +10,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let args: Vec<_> = args.collect();
     if args
         .windows(2)
-        .any(|pair| pair[0] == "--crate-name" && pair[1] == "vize_vitrine")
+        .any(|pair| pair[0] == "--crate-name" && pair[1] == "vize_ffi")
     {
         let actual = env::var("VIZE_PLUGIN_HOST_BUILD_ID")?;
         let base = env::var("VIZE_PROOF_BASE_ID")?;

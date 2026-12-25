@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/maintenance/cleanup-obsolete-merge-groups.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/workflows/maintenance/cleanup-obsolete-merge-groups.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Clean obsolete merge groups
 
 on:
@@ -33,12 +33,12 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             /package.json
-            /tools/support/compat/github/cancel-obsolete-merge-groups.ts
+            /.x/support/compat/github/cancel-obsolete-merge-groups.ts
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: "24"
       - name: Cancel only superseded queue candidates
-        run: node tools/support/compat/github/cancel-obsolete-merge-groups.ts
+        run: node .x/support/compat/github/cancel-obsolete-merge-groups.ts
         env:
           GH_TOKEN: ${{ github.token }}
       - name: Retain cancellation evidence

@@ -36,7 +36,7 @@ fn original_setup_action_packets() {
         };
         admitted += 1;
         let native_arena = Allocator::default();
-        let native = vize_l1_to_l2::native_file::lower_sfc_native(
+        let native = vize_ir_l1_to_l2::native_file::lower_sfc_native(
             &native_arena,
             &ctx.content,
             DescriptorOptions {

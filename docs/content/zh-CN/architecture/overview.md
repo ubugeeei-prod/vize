@@ -21,12 +21,12 @@ graph TD
     App["Vue apps<br/>real projects"] --> Vite["@vizejs/vite-plugin"]
     App --> Nuxt["@vizejs/nuxt"]
     App --> Cli["vize CLI"]
-    Editor["Editors"] --> Maestro["vize_maestro<br/>LSP"]
+    Editor["Editors"] --> Maestro["vize_language_server<br/>LSP"]
     Browser["Playground & docs"] --> Wasm["@vizejs/wasm"]
     MuseaUi["Musea gallery"] --> MuseaPkg["@vizejs/vite-plugin-musea"]
     Oxlint["Oxlint"] --> OxlintPkg["oxlint-plugin-vize"]
 
-    Vite --> Vitrine["vize_vitrine<br/>NAPI bridge"]
+    Vite --> Vitrine["vize_ffi<br/>NAPI bridge"]
     Nuxt --> Vitrine
     Wasm --> Vitrine
     MuseaPkg --> Vitrine
@@ -34,20 +34,20 @@ graph TD
     Cli --> Core["Rust workspace"]
     Vitrine --> Core
 
-    Core --> Armature["vize_armature<br/>parser"]
-    Armature --> Relief["vize_relief<br/>AST"]
-    Relief --> Croquis["vize_croquis<br/>semantic sketch"]
+    Core --> Armature["vize_parser<br/>parser"]
+    Armature --> Relief["vize_ast<br/>AST"]
+    Relief --> Croquis["vize_semantic<br/>semantic sketch"]
     Croquis --> Atelier["Atelier compilers"]
-    Atelier --> Dom["vize_atelier_dom"]
-    Atelier --> Vapor["vize_atelier_vapor"]
-    Atelier --> Ssr["vize_atelier_ssr"]
-    Atelier --> Sfc["vize_atelier_sfc"]
+    Atelier --> Dom["vize_compiler_vdom"]
+    Atelier --> Vapor["vize_compiler_vapor"]
+    Atelier --> Ssr["vize_compiler_ssr"]
+    Atelier --> Sfc["vize_compiler_sfc"]
 
-    Croquis --> Canon["vize_canon<br/>type checking"]
-    Croquis --> Patina["vize_patina<br/>linting"]
-    Relief --> Glyph["vize_glyph<br/>formatting"]
+    Croquis --> Canon["vize_typechecker<br/>type checking"]
+    Croquis --> Patina["vize_linter<br/>linting"]
+    Relief --> Glyph["vize_formatter<br/>formatting"]
     Croquis --> Maestro
-    Relief --> Musea["vize_musea<br/>gallery core"]
+    Relief --> Musea["vize_gallery<br/>gallery core"]
 
     Oxc["OXC"] --> Croquis
     Corsa["corsa-bind"] --> Canon
@@ -79,9 +79,9 @@ graph LR
 
 1.**源**— 包含 `<template>`、`<script>` 和 `<style>` 块的 `.vue` 文件2.**Armature**（解析器）——将原始源标记为标记流，然后将它们解析为结构化 AST。分词器处理 Vue 特定的语法：指令（`v-if`、`v-for`、`v-bind`）、表达式插值（`{{ }}`）和 SFC 块边界。3.**Relief**(AST) — 中间表示。所有下游阶段都在此共享 AST 上运行，消除了冗余解析。4.**Croquis**（语义分析）——解析模板表达式，跟踪变量范围，检测绑定类型（设置、数据、道具、注入），并验证表达式的正确性。使用 OXC 进行 JavaScript/TypeScript AST 解析。5.**Atelier**（编译）——将分析后的 AST 转换为 JavaScript 输出。三个后端服务于不同的目标：
 
-- **VDOM**(`vize_atelier_dom`) — `createVNode`/`h` 调用，带有补丁标志优化和静态提升
-- **Vapor**(`vize_atelier_vapor`) — 具有直接 DOM 操作的细粒度反应式代码（无 VDOM）
-- **SSR**(`vize_atelier_ssr`) — 带水合标记的字符串连接 6.**输出**— 生成带有源映射的 JavaScript 代码
+- **VDOM**(`vize_compiler_vdom`) — `createVNode`/`h` 调用，带有补丁标志优化和静态提升
+- **Vapor**(`vize_compiler_vapor`) — 具有直接 DOM 操作的细粒度反应式代码（无 VDOM）
+- **SSR**(`vize_compiler_ssr`) — 带水合标记的字符串连接 6.**输出**— 生成带有源映射的 JavaScript 代码
 
 ## 工具通道
 
@@ -102,7 +102,7 @@ graph TD
 
 由于所有工具共享相同的解析器和 AST，因此它们对您的代码有一致的理解。 Patina 中的 lint 规则与 Atelier 中的编译器在相同的 AST 节点上运行 - 不存在解析器不一致的风险。
 
-对于类型检查，`vize_canon` 又添加了一步：它从 Vue SFC 生成虚拟 TypeScript，并向 [`corsa-bind`](https://github.com/ubugeeei/corsa-bind) 请求 Corsa 项目会话进行本机诊断，然后将这些结果映射回原始文件。
+对于类型检查，`vize_typechecker` 又添加了一步：它从 Vue SFC 生成虚拟 TypeScript，并向 [`corsa-bind`](https://github.com/ubugeeei/corsa-bind) 请求 Corsa 项目会话进行本机诊断，然后将这些结果映射回原始文件。
 
 实施工作流程记录在
 [语言工程实践](./language-engineering-practices.md)，映射解析器，
@@ -114,22 +114,22 @@ graph TD
 | 层         | 板条箱               | 角色                                              |
 | ---------- | -------------------- | ------------------------------------------------- |
 | 基金会     | `vize_carton`        | 共享实用程序、arena 分配器、字符串实习            |
-| 谷草转氨酶 | `vize_relief`        | AST 节点定义、错误类型、编译器选项                |
-| 解析       | `vize_armature`      | 分词器 + 递归下降解析器                           |
-| 分析       | `vize_croquis`       | 语义分析、范围跟踪、绑定检测                      |
+| 谷草转氨酶 | `vize_ast`        | AST 节点定义、错误类型、编译器选项                |
+| 解析       | `vize_parser`      | 分词器 + 递归下降解析器                           |
+| 分析       | `vize_semantic`       | 语义分析、范围跟踪、绑定检测                      |
 | 编译       | `vize_atelier_core`  | 共享变换通道、codegen 实用程序、源映射            |
-| 编译       | `vize_atelier_dom`   | VDOM 代码生成                                     |
-| 编译       | `vize_atelier_vapor` | Vapor 模式代码生成                                |
-| 编译       | `vize_atelier_sfc`   | SFC编排（脚本+模板+样式+HMR）                     |
-| 编译       | `vize_atelier_ssr`   | 服务端渲染编译                                    |
-| 绑定       | `vize_vitrine`       | Node.js (NAPI) + WASM 绑定                        |
+| 编译       | `vize_compiler_vdom`   | VDOM 代码生成                                     |
+| 编译       | `vize_compiler_vapor` | Vapor 模式代码生成                                |
+| 编译       | `vize_compiler_sfc`   | SFC编排（脚本+模板+样式+HMR）                     |
+| 编译       | `vize_compiler_ssr`   | 服务端渲染编译                                    |
+| 绑定       | `vize_ffi`       | Node.js (NAPI) + WASM 绑定                        |
 | 命令行     | `vize`               | 命令行界面（拍手 + 人造丝）                       |
-| 类型检查   | `vize_canon`         | 通过 `corsa-bind` 进行本机 TypeScript 和 Vue 诊断 |
-| 绒毛       | `vize_patina`        | Vue.js linter 与 i18n (en/ja/zh)                  |
-| 格式化     | `vize_glyph`         | Vue.js 格式化程序（模板+脚本+样式）               |
-| LSP        | `vize_maestro`       | 语言服务器协议 (tower-lsp)                        |
-| 穆塞亚     | `vize_musea`         | 艺术解析、文档、调色板、autogen 和 VRT 核心       |
-| 途易       | `vize_fresco`        | 终端UI框架（crossterm + taffy）                   |
+| 类型检查   | `vize_typechecker`         | 通过 `corsa-bind` 进行本机 TypeScript 和 Vue 诊断 |
+| 绒毛       | `vize_linter`        | Vue.js linter 与 i18n (en/ja/zh)                  |
+| 格式化     | `vize_formatter`         | Vue.js 格式化程序（模板+脚本+样式）               |
+| LSP        | `vize_language_server`       | 语言服务器协议 (tower-lsp)                        |
+| 穆塞亚     | `vize_gallery`         | 艺术解析、文档、调色板、autogen 和 VRT 核心       |
+| 途易       | `vize_tui`        | 终端UI框架（crossterm + taffy）                   |
 
 Musea 的图库 UI 和开发服务器集成位于 JavaScript 包中
 `@vizejs/vite-plugin-musea`; Rust 箱专注于解析和生成核心。
@@ -165,7 +165,7 @@ Vize 箱以**艺术和雕塑术语**命名，反映了每个组件如何塑造�
 - **linter**（铜绿）检查表面光洁度 - 查找影响整体质量的缺陷
 - **格式化程序**（字形）确保比例一致 - 就像印刷师以精确的间距雕刻字母形式一样
 
-这种命名约定使 crate 层次结构直观：当您看到 `vize_atelier_dom` 时，您会立即明白它是一个生成 _VDOM 输出_ 的 _workshop_。
+这种命名约定使 crate 层次结构直观：当您看到 `vize_compiler_vdom` 时，您会立即明白它是一个生成 _VDOM 输出_ 的 _workshop_。
 
 ## 外部依赖
 
@@ -173,12 +173,12 @@ Vize 与更广泛的 Rust 生态系统集成以执行专门任务：
 
 | 依赖                                                     | 目的                           | 使用者                                      |
 | -------------------------------------------------------- | ------------------------------ | ------------------------------------------- |
-| [OXC](https://oxc.rs/)                                   | JavaScript/TypeScript AST 解析 | `vize_croquis`、`vize_atelier_core`         |
-| [人造丝](https://docs.rs/rayon)                          | 数据并行多线程                 | `vize`、`vize_vitrine`                      |
+| [OXC](https://oxc.rs/)                                   | JavaScript/TypeScript AST 解析 | `vize_semantic`、`vize_atelier_core`         |
+| [人造丝](https://docs.rs/rayon)                          | 数据并行多线程                 | `vize`、`vize_ffi`                      |
 | [bumpalo](https://docs.rs/bumpalo)                       | AST 节点的 Arena 分配          | `vize_carton`                               |
-| [LightningCSS](https://lightningcss.dev/)                | CSS解析与转换                  | `vize_atelier_sfc`                          |
-| [`corsa-bind`](https://github.com/ubugeeei/corsa-bind)   | 本机 TypeScript 项目会话和诊断 | `vize_canon`、`vize_maestro`、`vize_patina` |
-| [塔-lsp](https://docs.rs/tower-lsp)                      | LSP服务器框架                  | `vize_maestro`                              |
+| [LightningCSS](https://lightningcss.dev/)                | CSS解析与转换                  | `vize_compiler_sfc`                          |
+| [`corsa-bind`](https://github.com/ubugeeei/corsa-bind)   | 本机 TypeScript 项目会话和诊断 | `vize_typechecker`、`vize_language_server`、`vize_linter` |
+| [塔-lsp](https://docs.rs/tower-lsp)                      | LSP服务器框架                  | `vize_language_server`                              |
 | [鼓掌](https://docs.rs/clap)                             | CLI 参数解析                   | `vize`                                      |
-| [wasm-bindgen](https://rustwasm.github.io/wasm-bindgen/) | WASM-JavaScript 互操作         | `vize_vitrine`                              |
-| [napi-rs](https://napi.rs/)                              | Node.js 原生插件绑定           | `vize_vitrine`                              |
+| [wasm-bindgen](https://rustwasm.github.io/wasm-bindgen/) | WASM-JavaScript 互操作         | `vize_ffi`                              |
+| [napi-rs](https://napi.rs/)                              | Node.js 原生插件绑定           | `vize_ffi`                              |

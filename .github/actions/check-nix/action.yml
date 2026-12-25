@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/actions/check-nix.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/actions/check-nix.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Check Nix flake
 description: Qualify the locked flake and refresh a bounded store cache with current build dependencies
 
@@ -17,9 +17,9 @@ runs:
       with:
         # Refresh successful source builds instead of freezing the first store
         # forever under an immutable flake.lock-only key. Restore one archive.
-        primary-key: nix-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('flake.lock', 'flake.nix', 'default.nix', 'tools/nix/**/*.nix', 'Cargo.lock', 'rust-toolchain.toml') }}-${{ github.sha }}
+        primary-key: nix-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('flake.lock', 'flake.nix', 'default.nix', '.x/nix/**/*.nix', 'Cargo.lock', 'rust-toolchain.toml') }}-${{ github.sha }}
         restore-prefixes-first-match: |
-          nix-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('flake.lock', 'flake.nix', 'default.nix', 'tools/nix/**/*.nix', 'Cargo.lock', 'rust-toolchain.toml') }}-
+          nix-v2-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('flake.lock', 'flake.nix', 'default.nix', '.x/nix/**/*.nix', 'Cargo.lock', 'rust-toolchain.toml') }}-
           nix-v2-${{ runner.os }}-${{ runner.arch }}-
           nix-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('flake.lock') }}
         save: ${{ github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}

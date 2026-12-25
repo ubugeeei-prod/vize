@@ -1,5 +1,5 @@
 use super::super::{create_project_case, resolve_test_tsgo_binary, snapshot_project_diagnostics};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 fn write_case(name: &str, allow: Option<bool>) -> std::path::PathBuf {
     let project_root = create_project_case(

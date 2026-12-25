@@ -3,8 +3,8 @@
 use super::*;
 use oxc_ast::ast::{Expression, Statement};
 use oxc_span::GetSpan;
-use vize_l0::Allocator;
-use vize_relief::{ExpressionNode, PropNode, TemplateChildNode};
+use vize_ast::{ExpressionNode, PropNode, TemplateChildNode};
+use vize_shared_lib::Allocator;
 
 fn value<'n, 'a>(root: &'n RootNode<'a>, index: usize) -> &'n SimpleExpressionNode<'a> {
     let TemplateChildNode::Element(element) = &root.children[0] else {
@@ -244,8 +244,8 @@ fn legacy_parameter_roles_are_selected_only_for_semantic_hosts() {
     let (root, errors, facts) = Parser::with_options(
         &arena,
         source,
-        vize_relief::options::ParserOptions {
-            dialect: vize_l0::config::VueVersion::V2,
+        vize_ast::options::ParserOptions {
+            dialect: vize_shared_lib::config::VueVersion::V2,
             ..Default::default()
         },
     )
@@ -289,8 +289,8 @@ fn failed_and_over_budget_goals_remain_observed_refusals() {
     let (root, errors, facts) = Parser::with_options(
         &arena,
         source,
-        vize_relief::options::ParserOptions {
-            dialect: vize_l0::config::VueVersion::V2,
+        vize_ast::options::ParserOptions {
+            dialect: vize_shared_lib::config::VueVersion::V2,
             ..Default::default()
         },
     )
@@ -336,7 +336,7 @@ fn failed_and_over_budget_goals_remain_observed_refusals() {
     };
     assert_eq!(
         owner.hole(),
-        Some(vize_l1::embed::syntax::EmbedHole::TokenBudget)
+        Some(vize_ir_l1::embed::syntax::EmbedHole::TokenBudget)
     );
     assert!(owner.body().is_none());
 }

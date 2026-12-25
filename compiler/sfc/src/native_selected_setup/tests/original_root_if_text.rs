@@ -1,13 +1,13 @@
 //! First genuine whole root If/text observations; no desired-output fallback.
 
 use super::*;
-use vize_l2::{
+use vize_ir_l2::{
     expr::ExprRef,
     file::{NativeL2IrConditionalState, NativeL2IrInterpolationState},
     op::Op,
     resolution::Usage,
 };
-use vize_l3::decision::dom::DomChildren;
+use vize_ir_l3::decision::dom::DomChildren;
 
 #[test]
 fn eight_whole_original_root_if_text_components_and_raw_maps_are_captured() -> Result<(), String> {
@@ -357,7 +357,7 @@ fn eight_whole_original_root_if_text_components_and_raw_maps_are_captured() -> R
     if let Some(path) = std::env::var_os("VIZE_NATIVE_ORIGINAL_ROOT_IF_TEXT_SFC_DOM_CAPTURE") {
         std::fs::write(path, serde_json::to_vec_pretty(&serde_json::json!({
             "schema":"vize.native-sfc.original-root-if-text-capture",
-            "adapter":"vize_atelier_sfc::compile_native_selected_setup_sfc_dom_with_mode",
+            "adapter":"vize_compiler_sfc::compile_native_selected_setup_sfc_dom_with_mode",
             "qualification":if qualified { "current-complete-native-goldens-matched" } else { "failed-current-complete-native-goldens" },
             "nativeGoldenComparisonPerformed":true,
             "sourceRevision":std::env::var("GITHUB_SHA").ok(),

@@ -2,8 +2,8 @@
 use super::{ScriptLintResult, ScriptLinter, ScriptRule, SfcScriptContext};
 use oxc_ast::ast::Program;
 use oxc_span::{FileExtension, SourceType};
-use vize_l0::SourceBlock;
-use vize_l1::embed::authored_program::AuthoredProgram;
+use vize_ir_l1::embed::authored_program::AuthoredProgram;
+use vize_shared_lib::SourceBlock;
 
 /// The supplied parse cannot drive the configured AST-based rules.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -43,8 +43,8 @@ impl ScriptLinter {
     /// A recovered parse still runs byte-only rules in registration order.
     ///
     /// ```compile_fail
-    /// use vize_l1::embed::authored_program::AuthoredProgram;
-    /// use vize_patina::rules::script::ScriptLinter;
+    /// use vize_ir_l1::embed::authored_program::AuthoredProgram;
+    /// use vize_linter::rules::script::ScriptLinter;
     /// fn reuse(lint: &ScriptLinter, syntax: AuthoredProgram<'_>) {
     ///     let parsed = syntax.parsed();
     ///     let _ = lint.lint_authored(syntax);

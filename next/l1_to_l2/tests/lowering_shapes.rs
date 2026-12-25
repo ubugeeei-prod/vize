@@ -7,9 +7,9 @@
 use crate::support;
 
 use support::artifact;
-use vize_l0::Span;
-use vize_l0::diag::{Diagnostic, Stage};
-use vize_l1_to_l2::exemptions;
+use vize_ir_l1_to_l2::exemptions;
+use vize_shared_lib::Span;
+use vize_shared_lib::diag::{Diagnostic, Stage};
 
 #[test]
 fn a_v_if_chain_groups_into_one_region_owning_if() {

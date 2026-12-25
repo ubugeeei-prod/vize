@@ -54,7 +54,7 @@ use oxc_ast::ast::{
     PropertyKey, Statement,
 };
 use oxc_span::Span;
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 
 static META: ScriptRuleMeta = ScriptRuleMeta {
     name: "script/no-arrow-functions-in-watch",

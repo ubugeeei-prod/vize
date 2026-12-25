@@ -4,14 +4,14 @@ interpreter = "bash"
 executable = true
 
 // Cargo's rustc wrapper for development shells and CI
-// (docs/davinci/decisions/2026-11-25-rust-build-accelerators.md).
+// (docs/next/decisions/2026-11-25-rust-build-accelerators.md).
 commands {
   #"""
   # Cargo runs: rustc.sh <rustc or clippy-driver> [rustc] <arguments>
   case "${VIZE_RUSTC_FRONTEND_JOBS:-1}" in
     '' | 0 | 1) ;;
     *)
-      workspace="${0%/tools/support/launchers/rustc.sh}"
+      workspace="${0%/.x/support/launchers/rustc.sh}"
       case "${CARGO_MANIFEST_DIR:-}" in
         "$workspace"/*)
           previous=

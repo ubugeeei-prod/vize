@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/config/pkl/scripts/.github/actions/test-native-canon/scripts/test-typescript-712.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/scripts/.github/actions/test-native-canon/scripts/test-typescript-712.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 set -euo pipefail
 unset VIZE_TEST_DISABLE_TSGO
 capture="$VIZE_SNAPSHOT_SOURCE_CAPTURE_DIR"
@@ -8,19 +8,19 @@ mkdir -p "$capture"
 test -x "$CORSA_PATH"
 sha256sum --check tests/_fixtures/differential/typechecker/snapshot-source-text/protocol10-712.sha256
 sha256sum "$CORSA_PATH" | tee "$capture/compiler.sha256"
-cargo test --locked --profile ci -p vize_canon --lib typescript_712_ -- --ignored --nocapture --color never --test-threads=1 | tee "$capture/tests.log"
+cargo test --locked --profile ci -p vize_typechecker --lib typescript_712_ -- --ignored --nocapture --color never --test-threads=1 | tee "$capture/tests.log"
 grep -Fq 'test result: ok. 3 passed; 0 failed; 0 ignored;' "$capture/tests.log"
 test -s "$capture/whole-snapshot-source.json"
 test -s "$capture/compiler-kinds/provider.json"
 # The genuine ref and JSDoc cases import the locked Vue types from docs.
-node tools/support/github/vp-install.ts --filter vize-workspace --filter './docs...' --filter './npm/native...' --filter './npm/ui...' --filter './tests...'
+node .x/support/github/vp-install.ts --filter vize-workspace --filter './docs...' --filter './ffi/node...' --filter './ui/ui...' --filter './tests...'
 for checker in "$CORSA_PATH" "$GITHUB_WORKSPACE/tests/node_modules/historical-checker-linux-x64/lib/tsc"; do
   runtime="$(realpath "$checker")"
   version="$("$runtime" --version)"
   log="$capture/legacy-projects-$version.log"
   VIZE_LEXICAL_DOLLAR_CAPTURE_DIR="$capture/legacy-$version/lexical-dollar-slots" \
   VIZE_SNAPSHOT_SOURCE_CAPTURE_DIR="$capture/legacy-$version" VIZE_TEST_REQUIRE_TSGO=1 CORSA_PATH="$runtime" \
-    cargo test --locked --profile ci -p vize_canon --lib -- \
+    cargo test --locked --profile ci -p vize_typechecker --lib -- \
       batch::type_checker::tests::recent_issues::legacy_external_component_props:: \
       batch::type_checker::tests::recent_issues::legacy_js_mixin_receiver:: \
       batch::type_checker::tests::recent_issues::lexical_dollar_slots:: \
@@ -30,7 +30,7 @@ for checker in "$CORSA_PATH" "$GITHUB_WORKSPACE/tests/node_modules/historical-ch
       --color never --test-threads=1 2>&1 | tee "$log"
   grep -Fq 'test result: ok. 9 passed; 0 failed; 0 ignored;' "$log"
   log="$capture/nested-session-$version.log"
-  CORSA_PATH="$runtime" cargo test --locked --profile ci -p vize_canon --lib -- \
+  CORSA_PATH="$runtime" cargo test --locked --profile ci -p vize_typechecker --lib -- \
     batch::executor::tests::nested_generated_config:: --nocapture --color never --test-threads=1 2>&1 | tee "$log"
   grep -Fq 'test result: ok. 1 passed; 0 failed; 0 ignored;' "$log"
   log="$capture/check-cli-$version.log"
@@ -39,13 +39,13 @@ for checker in "$CORSA_PATH" "$GITHUB_WORKSPACE/tests/node_modules/historical-ch
     --nocapture --color never --test-threads=1 2>&1 | tee "$log"
   grep -Fq 'test result: ok. 2 passed; 0 failed; 0 ignored;' "$log"
   log="$capture/editor-project-$version.log"
-  CORSA_PATH="$runtime" cargo test --locked --profile ci -p vize_canon --test native_vue_check -- \
+  CORSA_PATH="$runtime" cargo test --locked --profile ci -p vize_typechecker --test native_vue_check -- \
     --nocapture --color never --test-threads=1 2>&1 | tee "$log"
   grep -Fq 'test result: ok. 12 passed; 0 failed; 0 ignored;' "$log"
   if grep -Fq 'skipping' "$log"; then exit 1; fi
   log="$capture/fix-history-$version.log"
   CORSA_PATH="$runtime" VIZE_TEST_TSGO_PATH="$runtime" \
-    cargo test --locked --profile ci -p vize_canon --test fix_history_diagnostics -- \
+    cargo test --locked --profile ci -p vize_typechecker --test fix_history_diagnostics -- \
       content_mapper_musea_art_project_preserves_bound_component_diagnostics \
       defaulted_required_props_stay_optional_for_the_parent \
       custom_properties_resolve_on_the_template_instance \

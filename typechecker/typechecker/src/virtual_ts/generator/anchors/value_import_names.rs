@@ -7,9 +7,9 @@ use crate::virtual_ts::generator::imports::{
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
 use vize_carton::{FxHashSet, String};
-use vize_croquis::{Analyzer, AnalyzerOptions, Croquis};
+use vize_semantic::{Analyzer, AnalyzerOptions, Croquis};
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
 
 const FIXTURE: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),

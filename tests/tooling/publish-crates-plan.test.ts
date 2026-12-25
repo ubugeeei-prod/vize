@@ -9,7 +9,7 @@ import {
   getMetadata,
   getPublishedCrates,
 } from "./support/publish-crates-plan.ts";
-import { rustRoots } from "../../tools/support/repository-layout.ts";
+import { rustRoots } from "../../.x/support/repository-layout.ts";
 
 test("publish_crates script keeps publishable workspace dependencies ordered", () => {
   const publishedCrates = getPublishedCrates();
@@ -44,7 +44,7 @@ test("publish_crates exactly partitions every publishable workspace crate", () =
     ...getManualPublishCrates(),
     ...getBlockedByManualPublishCrates(),
   ];
-  const workspaceSourceDirectories = [...rustRoots, path.join("upstream", "forks")];
+  const workspaceSourceDirectories = [...rustRoots, path.join(".x", "upstream", "forks")];
   const publishableCrates = getMetadata()
     .packages.filter((pkg) =>
       workspaceSourceDirectories.some((directory) =>

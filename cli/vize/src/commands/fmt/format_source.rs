@@ -3,16 +3,16 @@ use super::data;
 use super::{Allocator, FormatOptions, FormatResult, VueVersion};
 use oxc_span::SourceType;
 use std::path::Path;
-use vize_glyph::{GlyphFormatter, format_script_with_sort_imports, format_tsrx};
-use vize_l0::{Lang, dialect::FileKind, profile};
+use vize_formatter::{GlyphFormatter, format_script_with_sort_imports, format_tsrx};
+use vize_shared_lib::{Lang, dialect::FileKind, profile};
 
 pub(super) fn format_file_source(
     path: &Path,
     source: &str,
     options: &FormatOptions,
     allocator: &Allocator,
-    formatting: (VueVersion, Option<&vize_glyph::ImportSortOptions>, bool),
-) -> Result<FormatResult, vize_glyph::FormatError> {
+    formatting: (VueVersion, Option<&vize_formatter::ImportSortOptions>, bool),
+) -> Result<FormatResult, vize_formatter::FormatError> {
     let (vue_version, sort_imports, preserve_template_whitespace) = formatting;
     if FileKind::of_path(path) == Some(FileKind::Tsrx) {
         let code = profile!(

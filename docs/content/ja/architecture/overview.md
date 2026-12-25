@@ -14,8 +14,8 @@ Vize の JavaScript パッケージと Rust のコンパイラ・開発ツール
 実装ファイルは [ソースガイド](./source-guide.md)、公開 API の役割は
 [クレートリファレンス](./crates.md) で確認できます。
 
-図は `crates/` にある既存製品の処理経路を表しています。実験段階のレベル構造は `davinci/` にあり、
-移行の順序と条件は [レベル再編の決定記録](https://github.com/ubugeeei-prod/vize/blob/main/docs/davinci/decisions/2026-09-27-level-restructure%2Emd) に記載されています。
+図は既存製品の処理経路を表しています。実験段階のレベル構造は `next/` にあり、
+移行の順序と条件は [レベル再編の決定記録](https://github.com/ubugeeei-prod/vize/blob/main/docs/next/decisions/2026-09-27-level-restructure%2Emd) に記載されています。
 内部構造は引き続き変更されます。
 
 ## プロジェクト関係マップ
@@ -28,12 +28,12 @@ graph TD
     App["Vue apps<br/>real projects"] --> Vite["@vizejs/vite-plugin"]
     App --> Nuxt["@vizejs/nuxt"]
     App --> Cli["vize CLI"]
-    Editor["Editors"] --> Maestro["vize_maestro<br/>LSP"]
+    Editor["Editors"] --> Maestro["vize_language_server<br/>LSP"]
     Browser["Playground & docs"] --> Wasm["@vizejs/wasm"]
     MuseaUi["Musea gallery"] --> MuseaPkg["@vizejs/vite-plugin-musea"]
     Oxlint["Oxlint"] --> OxlintPkg["oxlint-plugin-vize"]
 
-    Vite --> Vitrine["vize_vitrine<br/>NAPI bridge"]
+    Vite --> Vitrine["vize_ffi<br/>NAPI bridge"]
     Nuxt --> Vitrine
     Wasm --> Vitrine
     MuseaPkg --> Vitrine
@@ -41,20 +41,20 @@ graph TD
     Cli --> Core["Rust workspace"]
     Vitrine --> Core
 
-    Core --> Armature["vize_armature<br/>parser"]
-    Armature --> Relief["vize_relief<br/>AST"]
-    Relief --> Croquis["vize_croquis<br/>semantic sketch"]
+    Core --> Armature["vize_parser<br/>parser"]
+    Armature --> Relief["vize_ast<br/>AST"]
+    Relief --> Croquis["vize_semantic<br/>semantic sketch"]
     Croquis --> Atelier["Atelier compilers"]
-    Atelier --> Dom["vize_atelier_dom"]
-    Atelier --> Vapor["vize_atelier_vapor"]
-    Atelier --> Ssr["vize_atelier_ssr"]
-    Atelier --> Sfc["vize_atelier_sfc"]
+    Atelier --> Dom["vize_compiler_vdom"]
+    Atelier --> Vapor["vize_compiler_vapor"]
+    Atelier --> Ssr["vize_compiler_ssr"]
+    Atelier --> Sfc["vize_compiler_sfc"]
 
-    Croquis --> Canon["vize_canon<br/>type checking"]
-    Croquis --> Patina["vize_patina<br/>linting"]
-    Relief --> Glyph["vize_glyph<br/>formatting"]
+    Croquis --> Canon["vize_typechecker<br/>type checking"]
+    Croquis --> Patina["vize_linter<br/>linting"]
+    Relief --> Glyph["vize_formatter<br/>formatting"]
     Croquis --> Maestro
-    Relief --> Musea["vize_musea<br/>gallery core"]
+    Relief --> Musea["vize_gallery<br/>gallery core"]
 
     Oxc["OXC"] --> Croquis
     Corsa["corsa-bind"] --> Canon
@@ -93,9 +93,9 @@ graph LR
 3. **Relief（AST）** — 後続の段階が利用する共通の中間表現です。構文木を共有して、同じ構文の解析を重複させないようにします。
 4. **Croquis（意味解析）** — テンプレートの式の解決、変数スコープの追跡、バインディングの種類（setup・data・props・inject）の検出、式の妥当性の確認を行います。JavaScript・TypeScript の AST の解析には OXC を使います。
 5. **Atelier（コンパイル）** — 解析済みの AST を JavaScript に変換します。出力先に応じて、次の三つのバックエンドを使います。
-   - **VDOM** (`vize_atelier_dom`) — パッチフラグによる最適化や静的な要素の巻き上げを使い、`createVNode`・`h` の呼び出しを生成します。
-   - **Vapor** (`vize_atelier_vapor`) — VDOM を使わず、DOM を直接操作する細粒度のリアクティブコードを生成します。
-   - **SSR** (`vize_atelier_ssr`) — ハイドレーション用のマーカーを含む、文字列を連結するコードを生成します。
+   - **VDOM** (`vize_compiler_vdom`) — パッチフラグによる最適化や静的な要素の巻き上げを使い、`createVNode`・`h` の呼び出しを生成します。
+   - **Vapor** (`vize_compiler_vapor`) — VDOM を使わず、DOM を直接操作する細粒度のリアクティブコードを生成します。
+   - **SSR** (`vize_compiler_ssr`) — ハイドレーション用のマーカーを含む、文字列を連結するコードを生成します。
 6. **出力** — ソースマップを含む JavaScript コードです。
 
 <a id="ツールレーン"></a>
@@ -120,7 +120,7 @@ graph TD
 構文解析と AST の共通化により、言語処理の重複を減らせます。コンパイラや各ツールの互換性は、
 それぞれのフィクスチャと連携テストで確認します。
 
-型チェックでは、`vize_canon` が Vue SFC から仮想 TypeScript を生成します。
+型チェックでは、`vize_typechecker` が Vue SFC から仮想 TypeScript を生成します。
 [`corsa-bind`](https://github.com/ubugeeei/corsa-bind) を通じて Corsa のプロジェクトセッションにネイティブ診断を依頼し、
 結果を元のファイルの位置に対応付けます。
 
@@ -135,22 +135,22 @@ graph TD
 | 層             | クレート             | 役割                                                                 |
 | -------------- | -------------------- | -------------------------------------------------------------------- |
 | 共通基盤       | `vize_carton`        | 共通のユーティリティ、アリーナアロケーター、文字列のインターン       |
-| AST            | `vize_relief`        | AST ノードの定義、エラーの型、コンパイラのオプション                 |
-| 構文解析       | `vize_armature`      | 字句解析器と再帰下降パーサー                                         |
-| 意味解析       | `vize_croquis`       | 意味解析、スコープの追跡、バインディングの検出                       |
+| AST            | `vize_ast`        | AST ノードの定義、エラーの型、コンパイラのオプション                 |
+| 構文解析       | `vize_parser`      | 字句解析器と再帰下降パーサー                                         |
+| 意味解析       | `vize_semantic`       | 意味解析、スコープの追跡、バインディングの検出                       |
 | コンパイル     | `vize_atelier_core`  | 共通の変換処理、コード生成のユーティリティ、ソースマップ             |
-| コンパイル     | `vize_atelier_dom`   | VDOM のコード生成                                                    |
-| コンパイル     | `vize_atelier_vapor` | Vapor モードのコード生成                                             |
-| コンパイル     | `vize_atelier_sfc`   | SFC 全体の処理（スクリプト・テンプレート・スタイル・HMR）            |
-| コンパイル     | `vize_atelier_ssr`   | サーバーレンダリング向けのコンパイル                                 |
-| バインディング | `vize_vitrine`       | Node.js (NAPI) と WASM のバインディング                              |
+| コンパイル     | `vize_compiler_vdom`   | VDOM のコード生成                                                    |
+| コンパイル     | `vize_compiler_vapor` | Vapor モードのコード生成                                             |
+| コンパイル     | `vize_compiler_sfc`   | SFC 全体の処理（スクリプト・テンプレート・スタイル・HMR）            |
+| コンパイル     | `vize_compiler_ssr`   | サーバーレンダリング向けのコンパイル                                 |
+| バインディング | `vize_ffi`       | Node.js (NAPI) と WASM のバインディング                              |
 | CLI            | `vize`               | コマンドラインインターフェース (clap・rayon)                         |
-| 型チェック     | `vize_canon`         | `corsa-bind` を通じたネイティブ TypeScript・Vue の診断               |
-| lint           | `vize_patina`        | 各言語の診断 (en・ja・zh) を提供する Vue.js のリンター               |
-| 整形           | `vize_glyph`         | Vue.js のフォーマッタ（テンプレート・スクリプト・スタイル）          |
-| LSP            | `vize_maestro`       | Language Server Protocol (tower-lsp)                                 |
-| Musea          | `vize_musea`         | art ファイルの解析、ドキュメント、パレット、自動生成、VRT の中核処理 |
-| TUI            | `vize_fresco`        | ターミナル UI のフレームワーク (crossterm・taffy)                    |
+| 型チェック     | `vize_typechecker`         | `corsa-bind` を通じたネイティブ TypeScript・Vue の診断               |
+| lint           | `vize_linter`        | 各言語の診断 (en・ja・zh) を提供する Vue.js のリンター               |
+| 整形           | `vize_formatter`         | Vue.js のフォーマッタ（テンプレート・スクリプト・スタイル）          |
+| LSP            | `vize_language_server`       | Language Server Protocol (tower-lsp)                                 |
+| Musea          | `vize_gallery`         | art ファイルの解析、ドキュメント、パレット、自動生成、VRT の中核処理 |
+| TUI            | `vize_tui`        | ターミナル UI のフレームワーク (crossterm・taffy)                    |
 
 Musea のギャラリー UI と開発サーバーとの連携は、JavaScript パッケージの
 `@vizejs/vite-plugin-musea` が担当します。Rust クレートは解析と生成の中核処理を担当します。
@@ -189,7 +189,7 @@ Musea のギャラリー UI と開発サーバーとの連携は、JavaScript �
 - **リンター（Patina）** は表面の仕上がりを調べます。全体の品質に影響する問題を見つけます。
 - **フォーマッタ（Glyph）** は比例を揃えます。文字の間隔を整えて彫るように、コードの形を統一します。
 
-たとえば `vize_atelier_dom` は、_VDOM 向けの出力_ を生成する _工房_ に当たるクレートです。
+たとえば `vize_compiler_vdom` は、_VDOM 向けの出力_ を生成する _工房_ に当たるクレートです。
 名前の由来に加えて、担当する機能は [クレートリファレンス](./crates.md) でも確認できます。
 
 ## 外部依存関係
@@ -198,12 +198,12 @@ Musea のギャラリー UI と開発サーバーとの連携は、JavaScript �
 
 | 依存関係                                                 | 用途                                                 | 利用するクレート                            |
 | -------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------- |
-| [OXC](https://oxc.rs/)                                   | JavaScript・TypeScript の AST の解析                 | `vize_croquis`, `vize_atelier_core`         |
-| [Rayon](https://docs.rs/rayon)                           | データ並列によるマルチスレッド処理                   | `vize`, `vize_vitrine`                      |
+| [OXC](https://oxc.rs/)                                   | JavaScript・TypeScript の AST の解析                 | `vize_semantic`, `vize_atelier_core`         |
+| [Rayon](https://docs.rs/rayon)                           | データ並列によるマルチスレッド処理                   | `vize`, `vize_ffi`                      |
 | [bumpalo](https://docs.rs/bumpalo)                       | AST ノードのアリーナ割り当て                         | `vize_carton`                               |
-| [LightningCSS](https://lightningcss.dev/)                | CSS の解析と変換                                     | `vize_atelier_sfc`                          |
-| [`corsa-bind`](https://github.com/ubugeeei/corsa-bind)   | ネイティブ TypeScript のプロジェクトセッションと診断 | `vize_canon`, `vize_maestro`, `vize_patina` |
-| [tower-lsp](https://docs.rs/tower-lsp)                   | LSP サーバーのフレームワーク                         | `vize_maestro`                              |
+| [LightningCSS](https://lightningcss.dev/)                | CSS の解析と変換                                     | `vize_compiler_sfc`                          |
+| [`corsa-bind`](https://github.com/ubugeeei/corsa-bind)   | ネイティブ TypeScript のプロジェクトセッションと診断 | `vize_typechecker`, `vize_language_server`, `vize_linter` |
+| [tower-lsp](https://docs.rs/tower-lsp)                   | LSP サーバーのフレームワーク                         | `vize_language_server`                              |
 | [clap](https://docs.rs/clap)                             | CLI の引数の解析                                     | `vize`                                      |
-| [wasm-bindgen](https://rustwasm.github.io/wasm-bindgen/) | WASM と JavaScript の連携                            | `vize_vitrine`                              |
-| [napi-rs](https://napi.rs/)                              | Node.js のネイティブアドオン用バインディング         | `vize_vitrine`                              |
+| [wasm-bindgen](https://rustwasm.github.io/wasm-bindgen/) | WASM と JavaScript の連携                            | `vize_ffi`                              |
+| [napi-rs](https://napi.rs/)                              | Node.js のネイティブアドオン用バインディング         | `vize_ffi`                              |

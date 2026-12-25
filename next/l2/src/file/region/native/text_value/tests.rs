@@ -2,14 +2,14 @@ use super::interruption::{Fault, observations, reset_observations, set_fault};
 use crate::file::{NativeL2IrTextValueState as State, NativeTextValuePolicyError as Policy};
 use crate::lang::js::{NativeTemplateIssueKind as Kind, NativeTemplateL2Ir, NativeTemplateOwner};
 use crate::op::{Op, TextOp};
-use vize_l0::{
+use vize_ir_l1::{
+    container::{Vue, vue::DescriptorOptions},
+    markup::{SelectedTemplateComponent, SurfaceParseOptions},
+};
+use vize_shared_lib::{
     Allocator, Span,
     config::{VueDialect, VueVersion},
     id::NodeId,
-};
-use vize_l1::{
-    container::{Vue, vue::DescriptorOptions},
-    markup::{SelectedTemplateComponent, SurfaceParseOptions},
 };
 mod interruption;
 mod ownership;

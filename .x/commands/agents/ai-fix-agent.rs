@@ -81,9 +81,9 @@ impl Options {
 fn usage() {
     println!(
         r#"Usage:
-  rust-script tools/commands/agents/ai-fix-agent.rs run --fix <number> [options]
-  rust-script tools/commands/agents/ai-fix-agent.rs once [options]
-  rust-script tools/commands/agents/ai-fix-agent.rs watch [options]
+  rust-script .x/commands/agents/ai-fix-agent.rs run --fix <number> [options]
+  rust-script .x/commands/agents/ai-fix-agent.rs once [options]
+  rust-script .x/commands/agents/ai-fix-agent.rs watch [options]
 
 Options:
   --repo <owner/name>          GitHub repository. Defaults to gh repo view.

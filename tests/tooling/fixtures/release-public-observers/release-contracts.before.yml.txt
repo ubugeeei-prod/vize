@@ -8,7 +8,7 @@ on:
       - ".github/actions/build-release-*/**"
       - ".github/release-notes/drop-in-scope.md"
       - "pnpm-workspace.yaml"
-      - "tools/support/release/**"
+      - ".x/support/release/**"
       - "tests/tooling/release/**"
       - "tests/tooling/package-manifests.test.ts"
       - "tests/tooling/bundler-plugin-manifests.test.ts"
@@ -108,9 +108,9 @@ jobs:
           assert.equal(valid, true, "an exact public version and matching immutable candidate are required");
           NODE
       - name: Install exact public packages in an independent fresh consumer
-        run: node tools/support/release/public_release_contracts/bootstrap.ts "$RUNNER_TEMP/public-release-consumer" "$PUBLIC_VERSION" "$RUNNER_TEMP/public-release-proof"
+        run: node .x/support/release/public_release_contracts/bootstrap.ts "$RUNNER_TEMP/public-release-consumer" "$PUBLIC_VERSION" "$RUNNER_TEMP/public-release-proof"
       - name: Verify complete packets, runtime controls, and native public custody
-        run: node tools/support/release/public_release_contracts/run.ts "$RUNNER_TEMP/public-release-consumer" "$PUBLIC_VERSION" "$RUNNER_TEMP/public-release-proof" "$PUBLIC_CANDIDATE"
+        run: node .x/support/release/public_release_contracts/run.ts "$RUNNER_TEMP/public-release-consumer" "$PUBLIC_VERSION" "$RUNNER_TEMP/public-release-proof" "$PUBLIC_CANDIDATE"
       - name: Preserve complete consumer evidence
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7

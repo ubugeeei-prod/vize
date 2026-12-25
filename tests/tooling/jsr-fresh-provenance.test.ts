@@ -10,11 +10,11 @@ import {
   freshCredentialFailure,
   parsePermissionAudience,
   publishWithFreshProvenance,
-} from "../../tools/support/release/jsr/publish-with-fresh-provenance.ts";
+} from "../../.x/support/release/jsr/publish-with-fresh-provenance.ts";
 import type {
   JwtPayload,
   PermissionBinding,
-} from "../../tools/support/release/jsr/provenance-types.ts";
+} from "../../.x/support/release/jsr/provenance-types.ts";
 
 interface OidcCall {
   audience: string | null;

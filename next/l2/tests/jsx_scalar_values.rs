@@ -1,8 +1,8 @@
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::{Allocator, SourceRoot};
-use vize_l2::lang::js::{JsxL2Ir, JsxL2IrProducer};
-use vize_l2::resolution::{SyntaxKind as Syntax, Usage};
+use vize_ir_l2::lang::js::{JsxL2Ir, JsxL2IrProducer};
+use vize_ir_l2::resolution::{SyntaxKind as Syntax, Usage};
+use vize_shared_lib::{Allocator, SourceRoot};
 
 fn lower<'a>(arena: &'a Allocator, source: &'a str) -> Result<JsxL2Ir<'a>, &'static str> {
     let block = SourceRoot::new(source).map_err(|_| "source")?.whole_block();

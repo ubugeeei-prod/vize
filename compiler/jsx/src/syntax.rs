@@ -3,11 +3,11 @@
 use crate::diagnostics::JsxDiagnostic;
 use crate::l2::{self, JsxL2Root, L2Refusal, ProjectionFacts};
 use crate::{JsxLang, LowerOutput, LoweredRoot, Lowerer, LoweringOptions};
-use vize_croquis::Croquis;
-use vize_l0::{Allocator, Span};
-use vize_l1_to_l2::framework::vue::jsx::{JsxComponent, JsxRoot, JsxSyntaxFacts};
-use vize_l2::op::{ComponentOp, ElementOp};
-use vize_relief::RootNode;
+use vize_ast::RootNode;
+use vize_ir_l1_to_l2::framework::vue::jsx::{JsxComponent, JsxRoot, JsxSyntaxFacts};
+use vize_ir_l2::op::{ComponentOp, ElementOp};
+use vize_semantic::Croquis;
+use vize_shared_lib::{Allocator, Span};
 
 pub(crate) enum RootSyntax<'a> {
     Native(JsxSyntaxFacts<'a>),
@@ -25,7 +25,7 @@ pub(crate) struct RetainedSyntaxRoot<'a> {
 /// cannot be attached to arbitrary or subsequently edited render operations.
 ///
 /// ```compile_fail
-/// use vize_atelier_jsx::SyntaxLowerOutput;
+/// use vize_compiler_jsx::SyntaxLowerOutput;
 /// let annotated = SyntaxLowerOutput { roots: Vec::new() };
 /// ```
 pub struct SyntaxLowerOutput<'a> {
@@ -236,7 +236,7 @@ impl<'a> RootProjection<'a> for SyntaxRoots {
         oxc_root: JsxRoot<'_, '_>,
         root: &RootNode<'a>,
     ) -> (Result<JsxL2Root<'a>, L2Refusal>, RootSyntax<'a>) {
-        use vize_l1_to_l2::framework::vue::jsx::{
+        use vize_ir_l1_to_l2::framework::vue::jsx::{
             JsxDialect, JsxL2Ir, lower_component_with_syntax,
         };
         let allocator = lowerer.bump();

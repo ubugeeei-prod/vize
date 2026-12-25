@@ -11,8 +11,8 @@
 use crate::support;
 
 use vize_atelier_core::options::CodegenOptions;
-use vize_atelier_dom::DomCompilerOptions;
-use vize_l4::targets::dom::artifact::DomEmitOptions;
+use vize_compiler_emitter::targets::dom::artifact::DomEmitOptions;
+use vize_compiler_vdom::DomCompilerOptions;
 
 const SCOPE_ID: &str = "data-v-abc123";
 
@@ -87,12 +87,12 @@ fn scope_id_matches_the_shipped_dom_lane() {
 /// still pass the dual runs above. Full outputs, not substrings.
 #[test]
 fn the_option_is_what_produces_the_scope_attribute() {
-    let allocator = vize_l0::Allocator::new();
+    let allocator = vize_shared_lib::Allocator::new();
     let body = |src: &str, scope_id: Option<&str>| {
-        vize_l4::targets::dom::artifact::emit_dom_source_with_options(
+        vize_compiler_emitter::targets::dom::artifact::emit_dom_source_with_options(
             &allocator,
             src,
-            vize_l1_to_l2::LegacyCaps::VUE3,
+            vize_ir_l1_to_l2::LegacyCaps::VUE3,
             &DomEmitOptions {
                 scope_id,
                 ..DomEmitOptions::DEFAULT

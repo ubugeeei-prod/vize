@@ -9,7 +9,7 @@ import { compileFunction } from "node:vm";
 import { toolingProgram } from "./support/program-path.ts";
 
 const require = createRequire(import.meta.url);
-const native = require("../../npm/native/index.js");
+const native = require("../../ffi/node/index.js");
 const Vue = require("vue");
 const source = '<button title="日本語🎨" @click="save">{{ label }}</button>';
 const options = {
@@ -156,7 +156,7 @@ test("fresh Node processes validate persistent output entries before skipping Ja
     const program = [
       toolingProgram("plugins/compile-with-cached-output-plugin.cjs"),
       JSON.stringify({
-        nativeLibrary: require.resolve("../../npm/native/index.js"),
+        nativeLibrary: require.resolve("../../ffi/node/index.js"),
         mayCall,
         source,
         options,

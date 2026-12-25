@@ -1,9 +1,9 @@
 //! Pre-migration metadata projection retained only as the parity oracle.
 use super::super::super::component_meta::{ComponentMetadata, ComponentProp, ComponentSlot};
 use std::collections::BTreeSet;
-use vize_relief::BindingType;
+use vize_ast::BindingType;
 pub(super) fn legacy_metadata(
-    descriptor: Option<&vize_atelier_sfc::SfcDescriptor<'_>>,
+    descriptor: Option<&vize_compiler_sfc::SfcDescriptor<'_>>,
     filename: &str,
     options_api: bool,
     legacy_vue2: bool,
@@ -22,10 +22,10 @@ pub(super) fn legacy_metadata(
     let mut seen_slots = BTreeSet::new();
 
     if descriptor.script_setup.is_some() || descriptor.script.is_some() {
-        let summary = vize_atelier_sfc::croquis::analyze_sfc_descriptor_resolved(
+        let summary = vize_compiler_sfc::croquis::analyze_sfc_descriptor_resolved(
             descriptor,
             None,
-            vize_atelier_sfc::croquis::SfcCroquisOptions::full(),
+            vize_compiler_sfc::croquis::SfcCroquisOptions::full(),
             options_api,
             legacy_vue2,
             filename,

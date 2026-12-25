@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/tests/lint_history.rs
+source: linter/linter/tests/lint_history.rs
 expression: first_bytes
 ---
 Case {

@@ -1,7 +1,7 @@
 //! An isolated Node entry for consumers requesting all four original block products.
 use super::super::types::{CustomBlockNapi, SfcSrcInfoNapi, StyleBlockNapi};
 use napi_derive::napi;
-use vize_atelier_sfc::bundler::BundlerBlockProducts;
+use vize_compiler_sfc::bundler::BundlerBlockProducts;
 
 #[napi(object)]
 pub struct BundlerBlockProductsNapi {

@@ -1,16 +1,16 @@
 //! Actual original bindings classify reads; lexical rows do not claim native custody.
 
 use super::{Observed, bridge, expression};
-use vize_l0::{Allocator, id::NodeId};
-use vize_l1::embed::Lang;
-use vize_l2::{
+use vize_ir_l1::embed::Lang;
+use vize_ir_l2::{
     file::{DeclarationKind, InitializerKind},
     resolution::Usage,
 };
-use vize_l3::decision::dom::{
+use vize_ir_l3::decision::dom::{
     DomUnsupported, ValueKind,
     vue::{VueReadKind, build_vue_render_decisions},
 };
+use vize_shared_lib::{Allocator, id::NodeId};
 
 #[test]
 fn primitive_const_leaf_reads_keep_real_class_owner_and_constant_value() {
@@ -32,7 +32,7 @@ fn primitive_const_leaf_reads_keep_real_class_owner_and_constant_value() {
             InitializerKind::PrimitiveStringWithLoneSurrogates,
         ),
     ] {
-        let source = arena.alloc_str(&vize_l0::cstr!(
+        let source = arena.alloc_str(&vize_shared_lib::cstr!(
             "<script setup>const value={initializer};</script><template>{{{{value}}}}</template>"
         ));
         let observed = Observed::new(&arena, source).unwrap();
@@ -83,7 +83,7 @@ fn mutable_and_mixed_const_reads_keep_dynamic_semantics_and_duplicate_order() {
             ],
         ),
     ] {
-        let source = arena.alloc_str(&vize_l0::cstr!(
+        let source = arena.alloc_str(&vize_shared_lib::cstr!(
             "<script setup>{program}</script><template>{{{{{text}}}}}</template>"
         ));
         let observed = Observed::new(&arena, source).unwrap();
@@ -132,7 +132,7 @@ fn immutable_reads_do_not_prove_calls_members_or_compound_expressions_constant()
         "[value]",
         "({value})",
     ] {
-        let source = arena.alloc_str(&vize_l0::cstr!(
+        let source = arena.alloc_str(&vize_shared_lib::cstr!(
             "<script setup>const value='x';</script><template>{{{{{text}}}}}</template>"
         ));
         let observed = Observed::new(&arena, source).unwrap();
@@ -156,7 +156,7 @@ fn immutable_reads_do_not_prove_calls_members_or_compound_expressions_constant()
 fn unknown_const_initializer_never_publishes_an_immutable_or_partial_read_row() {
     let arena = Allocator::default();
     for initializer in ["original", "-1", "`text`"] {
-        let source = arena.alloc_str(&vize_l0::cstr!(
+        let source = arena.alloc_str(&vize_shared_lib::cstr!(
             "<script setup>const original=1;const value={initializer};</script><template>{{{{original + value}}}}</template>"
         ));
         let observed = Observed::new(&arena, source).unwrap();

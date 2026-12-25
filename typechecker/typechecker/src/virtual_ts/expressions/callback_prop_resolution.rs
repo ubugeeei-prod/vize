@@ -11,7 +11,7 @@ use crate::virtual_ts::helpers::to_safe_identifier_fragment;
 use crate::virtual_ts::scope::is_inline_callback_prop;
 use crate::virtual_ts::template_binding_access::TemplateBindingAccess;
 use vize_carton::{String, cstr};
-use vize_croquis::croquis::ComponentUsage;
+use vize_semantic::croquis::ComponentUsage;
 
 pub(super) struct CallbackPropsResolution {
     /// The type of the resolved props.
@@ -25,7 +25,7 @@ pub(super) fn append_prop_check_type(
     (component_type_name, idx, safe_prop_name, prop_name): (&str, usize, &str, &str),
 ) {
     let Some(resolution) = resolution else {
-        vize_l0::emit_ts!(
+        vize_shared_lib::emit_ts!(
             ts,
             ": __{component_type_name}_{idx}_prop_{safe_prop_name} = "
         );
@@ -36,12 +36,12 @@ pub(super) fn append_prop_check_type(
     let selected_props = resolution.selected_props.as_str();
     if hoist_shared_preamble {
         let resolved_prop = crate::virtual_ts::helpers::shared_types::RESOLVED_PROP.select(true);
-        vize_l0::emit_ts!(
+        vize_shared_lib::emit_ts!(
             ts,
             ": {resolved_prop}<{resolved_props}, typeof {selected_props}, '{camel_prop_name}', __{component_type_name}_{idx}_prop_{safe_prop_name}> = "
         );
     } else {
-        vize_l0::emit_ts!(
+        vize_shared_lib::emit_ts!(
             ts,
             ": $ResolvedProp<{resolved_props}, typeof {selected_props}, '{camel_prop_name}', __{component_type_name}_{idx}_prop_{safe_prop_name}> = "
         );
@@ -84,12 +84,12 @@ pub(super) fn generate_callback_props_resolution(
         let resolved_context_props =
             crate::virtual_ts::helpers::shared_types::RESOLVED_CONTEXT_PROPS.select(true);
         let props_resolver = crate::virtual_ts::helpers::shared_types::PROPS_RESOLVER.select(true);
-        vize_l0::emit_ts!(
+        vize_shared_lib::emit_ts!(
             ts,
             "{expr_indent}const {resolved_props} = (undefined as unknown as {resolved_context_props})((undefined as unknown as {props_resolver}<typeof {component_ref}>)({{\n"
         );
     } else {
-        vize_l0::emit_ts!(
+        vize_shared_lib::emit_ts!(
             ts,
             "{expr_indent}const {resolved_props} = (undefined as unknown as $ResolvedContextProps)((undefined as unknown as $PropsResolver<typeof {component_ref}>)({{\n"
         );
@@ -103,7 +103,7 @@ pub(super) fn generate_callback_props_resolution(
         expr_indent.as_str(),
         false,
     );
-    vize_l0::emit_ts!(ts, "{expr_indent}}}));\n");
+    vize_shared_lib::emit_ts!(ts, "{expr_indent}}}));\n");
     let selector_input = if bound {
         super::bound_props::selector_input(resolved_props.as_str(), idx)
     } else {
@@ -111,12 +111,12 @@ pub(super) fn generate_callback_props_resolution(
     };
     if hoist_shared_preamble {
         let props_selector = crate::virtual_ts::helpers::shared_types::PROPS_SELECTOR.select(true);
-        vize_l0::emit_ts!(
+        vize_shared_lib::emit_ts!(
             ts,
             "{expr_indent}const {selected_props} = (undefined as unknown as {props_selector}<{selector_input}>)({{\n"
         );
     } else {
-        vize_l0::emit_ts!(
+        vize_shared_lib::emit_ts!(
             ts,
             "{expr_indent}const {selected_props} = (undefined as unknown as $PropsSelector<{selector_input}>)({{\n"
         );
@@ -129,7 +129,7 @@ pub(super) fn generate_callback_props_resolution(
         expr_indent.as_str(),
         true,
     );
-    vize_l0::emit_ts!(ts, "{expr_indent}}});\n");
+    vize_shared_lib::emit_ts!(ts, "{expr_indent}}});\n");
     let resolved_props = if bound {
         super::bound_props::append_instance(
             ts,
@@ -164,7 +164,7 @@ fn append_props_object(
             continue;
         }
         while let Some(spread) = spreads.next_if(|spread| spread.start < prop.start) {
-            vize_l0::emit_ts!(ts, "{expr_indent}  ...");
+            vize_shared_lib::emit_ts!(ts, "{expr_indent}  ...");
             append_spread_value(
                 ts,
                 usage,
@@ -188,15 +188,15 @@ fn append_props_object(
         if erase_callbacks && inline_callback {
             value = String::from("undefined as any");
         } else if inline_callback {
-            vize_l0::emit_ts!(
+            vize_shared_lib::emit_ts!(
                 ts,
                 "{expr_indent}  // @ts-ignore Inference-only callback prop; mapped prop owner checks diagnostics.\n"
             );
         }
         let name = super::super::helpers::to_camel_case(prop.name.as_str());
-        vize_l0::emit_ts!(ts, "{expr_indent}  ");
+        vize_shared_lib::emit_ts!(ts, "{expr_indent}  ");
         let key_start = ts.len();
-        vize_l0::emit_ts!(ts, "\"{name}\"");
+        vize_shared_lib::emit_ts!(ts, "\"{name}\"");
         let key_end = ts.len();
         ts.push_str(": ");
         // This copy is intentionally unmapped. `@ts-ignore` covers only the
@@ -220,7 +220,7 @@ fn append_props_object(
         ts.push_str(",\n");
     }
     for spread in spreads {
-        vize_l0::emit_ts!(ts, "{expr_indent}  ...");
+        vize_shared_lib::emit_ts!(ts, "{expr_indent}  ...");
         append_spread_value(
             ts,
             usage,

@@ -3,12 +3,12 @@
 use super::{SnapshotRefusal, SourceQuery, SourceQueryResult, SourceSnapshot};
 use crate::document::DocumentStore;
 #[cfg(feature = "experimental-scoped-component-session")]
-use vize_atelier_sfc::{NativeScssSession, NativeSfcCompileOptions};
-use vize_l0::Allocator;
-use vize_l1::container::{
+use vize_compiler_sfc::{NativeScssSession, NativeSfcCompileOptions};
+use vize_ir_l1::container::{
     Vue,
     vue::{DescriptorOptions, L1Ir},
 };
+use vize_shared_lib::Allocator;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ScopedComponentQueryError {
@@ -35,8 +35,8 @@ impl SourceQuery {
     /// The result is still subject to cancellation and the revision check.
     ///
     /// ```compile_fail
-    /// use vize_l1::container::vue::DescriptorOptions;
-    /// use vize_maestro::{document::DocumentStore, source_project::SourceQuery};
+    /// use vize_ir_l1::container::vue::DescriptorOptions;
+    /// use vize_language_server::{document::DocumentStore, source_project::SourceQuery};
     /// async fn retain_descriptor(q: SourceQuery, docs: &DocumentStore, options: DescriptorOptions) {
     ///     let _result = q.run_vue_passes(docs, options, |_, _, owner| owner.container()).await;
     /// }

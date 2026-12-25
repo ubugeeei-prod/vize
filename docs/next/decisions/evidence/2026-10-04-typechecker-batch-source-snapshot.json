@@ -56,7 +56,7 @@
     "type-snapshot-cli-corpus.mjs": "176e8093731467a4e1bd88b4526e71c51200471f7087d27c015b650f0a8fec1a",
     "type-snapshot-cli-runner.mjs": "ecc8a2d50b61ab8e3e60ffccaa3418c63cd71e634370918f7061555ba6f9c64c",
     "generate.mjs": "a3672c0952d1b545ed6f4d8bf1da2275ac38cdd6008d044001cc41b6e9109393",
-    "check-gate-env.mjs": "97f70607f64d708c18a730943eba72b00a92824f950a787234b0712c59fa7d00",
+    "check-gate-env.mjs": "9bbdc5ad1c20ae89cd540b10b97ae8798124f832bd0e164edc4478dc4c1d78a2",
     "check-gate-plants.mjs": "dd692bfa916c5bb728c1480268fb47b20696f1f920a39f7edf5d3fa29e4c7885",
     "typecheck-command.mjs": "baac9132a216baebe1db3ff04c6f2122ed659b49d57cbf0cab695b54e8fd1836",
     "benchmark-binary.mjs": "c953db1b7c57df876b13efc21d3d6333a51ccba186a86ab616c9a83a5d8cbc52"

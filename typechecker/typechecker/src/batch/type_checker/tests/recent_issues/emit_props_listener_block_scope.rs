@@ -46,9 +46,9 @@ fn sibling_listeners_after_a_guarded_callback_keep_their_payload() {
         "Argument of type 'string' is not assignable to parameter of type 'number'.";
     let row = |position: &str, message: &str| {
         (
-            vize_l0::String::from("src/Probe.vue"),
+            vize_shared_lib::String::from("src/Probe.vue"),
             Some(2345),
-            vize_l0::cstr!("{position}:error {message}"),
+            vize_shared_lib::cstr!("{position}:error {message}"),
         )
     };
     assert_eq!(

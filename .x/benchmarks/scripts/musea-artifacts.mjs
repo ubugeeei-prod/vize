@@ -102,16 +102,16 @@ function resolveNativeBinding(nativeDir) {
 
 function sourceManifest(rootDir) {
   const pluginEntry = requireBuiltModule(
-    join(rootDir, "npm", "builder", "vite-musea", "dist", "index.mjs"),
+    join(rootDir, "gallery", "adapters", "vite-plugin", "dist", "index.mjs"),
     "build:nuxt-stack",
     "@vizejs/vite-plugin-musea",
   );
   const nuxtEntry = requireBuiltModule(
-    join(rootDir, "npm", "framework", "musea-nuxt", "dist", "index.mjs"),
+    join(rootDir, "gallery", "adapters", "nuxt", "dist", "index.mjs"),
     "build:nuxt-stack",
     "@vizejs/musea-nuxt",
   );
-  const nativeDir = join(rootDir, "npm", "native");
+  const nativeDir = join(rootDir, "ffi", "node");
   const nativeBinding = resolveNativeBinding(nativeDir);
   const manifest = [];
 
@@ -195,8 +195,16 @@ export function resolveMuseaArtifacts(rootDir) {
   const manifest = sourceManifest(rootDir);
   const identity = identifyManifest(manifest);
   const snapshotRoots = {
-    plugin: join(rootDir, "npm", "builder", "vite-musea", SNAPSHOT_CACHE, identity, "package"),
-    nuxt: join(rootDir, "npm", "framework", "musea-nuxt", SNAPSHOT_CACHE, identity, "package"),
+    plugin: join(
+      rootDir,
+      "gallery",
+      "adapters",
+      "vite-plugin",
+      SNAPSHOT_CACHE,
+      identity,
+      "package",
+    ),
+    nuxt: join(rootDir, "gallery", "adapters", "nuxt", SNAPSHOT_CACHE, identity, "package"),
   };
   const artifacts = {};
 

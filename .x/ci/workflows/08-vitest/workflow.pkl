@@ -5,24 +5,24 @@ on {
   workflow_dispatch = null
   pull_request {
     paths = new Listing {
-      "crates/vize_carton/src/config/loader/vite-runtime.*"
-      "npm/cli/src/config*"
-      "npm/cli/src/config/**"
-      "npm/builder/vite/src/config.ts"
-      "npm/builder/vite/src/plugin/shared-config.ts"
-      "npm/builder/vite/src/plugin/host-config-source.ts"
+      "shared/carton/src/config/loader/vite-runtime.*"
+      "cli/npm/vize/src/config*"
+      "cli/npm/vize/src/config/**"
+      "builders/vite/src/config.ts"
+      "builders/vite/src/plugin/shared-config.ts"
+      "builders/vite/src/plugin/host-config-source.ts"
       "tests/consumers/vitest-project-extends.ts"
       "tests/tooling/vitest-project-extends.test.ts"
       "tests/_fixtures/_projects/vitest-project-extends/**"
       ".github/workflows/08-vitest.yml"
-      "tools/ci/workflows/08-vitest/scripts/**"
-      "tools/ci/workflows/08-vitest/jobs/**"
-      "npm/builder/vite/**"
-      "npm/native/**"
-      "crates/vize_atelier_sfc/src/vite_plugin/**"
-      "crates/vize_atelier_sfc/src/vite_plugin.rs"
-      "tools/support/compat/vitest-module-cache.ts"
-      "tools/support/compat/vitest/fixtures/fs-module-cache/**"
+      ".x/ci/workflows/08-vitest/scripts/**"
+      ".x/ci/workflows/08-vitest/jobs/**"
+      "builders/vite/**"
+      "ffi/node/**"
+      "compiler/sfc/src/vite_plugin/**"
+      "compiler/sfc/src/vite_plugin.rs"
+      ".x/support/compat/vitest-module-cache.ts"
+      ".x/support/compat/vitest/fixtures/fs-module-cache/**"
     }
   }
 }
@@ -36,13 +36,13 @@ jobs {
     `runs-on` = ci.linuxLight
     `timeout-minutes` = 15
     env {
-      VIZE_CI_FILES = "${{ github.workspace }}/tools/ci/workflows/08-vitest/scripts"
+      VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/08-vitest/scripts"
     }
     steps = new Listing {
       ci.use(ci.checkout)
       ci.workspaceVp()
       new Dynamic {
-        run = "vp install --filter './npm/builder/vite...' --filter './npm/cli...' --frozen-lockfile --prefer-offline"
+        run = "vp install --filter './builders/vite...' --filter './cli/npm/vize...' --frozen-lockfile --prefer-offline"
       }
       new Dynamic {
         name = "Build both source configuration adapters"

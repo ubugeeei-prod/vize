@@ -5,7 +5,7 @@ use alloc::{format, vec::Vec};
 use core::ptr;
 use oxc_ast::ast::Expression;
 use oxc_span::GetSpan;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 fn compare<'a>(
     parser: &mut RetainedExpressionParser<'a>,

@@ -1,9 +1,9 @@
 //! Link one sealed original setup body into the prepared component fragment.
 
 use crate::write::{LinkSink, Writer};
-use vize_l0::{SourceBlock, Span};
-use vize_l2::file::{BindingRef, DeclarationKind};
-use vize_l2::lang::js::{NativeSelectedSetup, SetupAnnotation, VueSetup};
+use vize_ir_l2::file::{BindingRef, DeclarationKind};
+use vize_ir_l2::lang::js::{NativeSelectedSetup, SetupAnnotation, VueSetup};
+use vize_shared_lib::{SourceBlock, Span};
 
 mod segments;
 
@@ -49,16 +49,16 @@ pub fn emit_selected_setup<L: LinkSink>(
 ///
 /// Arbitrary source cannot replace the genuine selected setup:
 /// ```compile_fail
-/// use vize_l0::SourceBlock;
-/// use vize_l4::{module::setup::write_selected_setup_runtime_segments, write::{NoLinks, Writer}};
+/// use vize_shared_lib::SourceBlock;
+/// use vize_compiler_emitter::{module::setup::write_selected_setup_runtime_segments, write::{NoLinks, Writer}};
 /// fn substitute(source: SourceBlock<'_>, writer: &mut Writer<NoLinks>) {
 ///     let _ = write_selected_setup_runtime_segments(source, writer);
 /// }
 /// ```
 /// Borrowed generic setup cannot be promoted into normally owned setup:
 /// ```compile_fail
-/// use vize_l2::lang::js::VueSetup;
-/// use vize_l4::{module::setup::write_selected_setup_runtime_segments, write::{NoLinks, Writer}};
+/// use vize_ir_l2::lang::js::VueSetup;
+/// use vize_compiler_emitter::{module::setup::write_selected_setup_runtime_segments, write::{NoLinks, Writer}};
 /// fn substitute(setup: &VueSetup<'_, '_, '_, '_>, writer: &mut Writer<NoLinks>) {
 ///     let _ = write_selected_setup_runtime_segments(setup, writer);
 /// }

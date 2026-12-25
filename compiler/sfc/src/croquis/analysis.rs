@@ -9,9 +9,9 @@ use super::{
 };
 use vize_atelier_core::RootNode;
 use vize_carton::profile;
-use vize_croquis::Drawer;
-use vize_croquis::binding_occurrences::BindingOccurrences;
-use vize_croquis::drawer::LintTemplate;
+use vize_semantic::Drawer;
+use vize_semantic::binding_occurrences::BindingOccurrences;
+use vize_semantic::drawer::LintTemplate;
 
 pub(super) trait DescriptorTemplate: Copy {
     fn source(&self) -> &str;
@@ -53,8 +53,8 @@ pub(super) struct DescriptorAnalysisMode {
 pub(super) struct DescriptorObservation<'a> {
     pub(super) occurrences: Option<&'a mut Option<BindingOccurrences>>,
     pub(super) module_exports:
-        Option<&'a mut Option<Vec<vize_croquis::script_parser::AuthoredModuleExport>>>,
-    pub(super) template_semantic_reuse: Option<vize_croquis::drawer::TemplateSemanticReuse>,
+        Option<&'a mut Option<Vec<vize_semantic::script_parser::AuthoredModuleExport>>>,
+    pub(super) template_semantic_reuse: Option<vize_semantic::drawer::TemplateSemanticReuse>,
 }
 
 pub(super) fn analyze_sfc_descriptor_resolved_impl<const CAPTURE: bool>(

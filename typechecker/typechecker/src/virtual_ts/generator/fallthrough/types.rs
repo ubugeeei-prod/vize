@@ -4,9 +4,9 @@ use super::{
     AttrsScan, FallthroughRootTarget, explicit_attrs_targets, possible_single_root_targets,
     push_ts_string_literal,
 };
+use vize_ast::RootNode;
 use vize_carton::{CompactString, FxHashSet, String, cstr};
-use vize_croquis::Croquis;
-use vize_relief::RootNode;
+use vize_semantic::Croquis;
 
 use crate::virtual_ts::{
     component_reference::{global_component_type_as, resolved_component_binding_reference},

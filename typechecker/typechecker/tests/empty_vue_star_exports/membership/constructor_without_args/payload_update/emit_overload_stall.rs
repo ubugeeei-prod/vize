@@ -133,7 +133,7 @@ mod tests {
     ));
     const CURRENT_PUBLIC: &str = include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../npm/cli/virtual-ts-globals.d.ts"
+        "/../../cli/npm/vize/virtual-ts-globals.d.ts"
     ));
 
     #[test]
@@ -144,9 +144,9 @@ mod tests {
             super::super::public_base_keys::source_before(PATH, CURRENT_ASSET.to_owned())
         );
         let newer = super::super::public_base_keys::preamble_before(
-            vize_canon::virtual_ts::SHARED_PREAMBLE_DTS,
+            vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS,
         );
-        let preamble = preamble_before(vize_canon::virtual_ts::SHARED_PREAMBLE_DTS);
+        let preamble = preamble_before(vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS);
         assert_eq!(preamble.replacen(BEFORE, AFTER, 1), newer);
         let newer =
             super::super::public_base_keys::source_before(PUBLIC_PATH, CURRENT_PUBLIC.to_owned());

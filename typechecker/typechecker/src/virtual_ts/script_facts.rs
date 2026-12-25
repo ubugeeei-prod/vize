@@ -6,11 +6,11 @@
 
 use std::cell::{OnceCell, RefCell};
 
-use vize_croquis::facts::{
+use vize_semantic::facts::{
     Analysis, AnalysisConsumer, Bindings, BindingsTable, CroquisFacts, Demand, UndefinedRefs,
 };
-use vize_croquis::{BindingType, Croquis, UndefinedRef};
-use vize_l0::analysis::AnalysisTable;
+use vize_semantic::{BindingType, Croquis, UndefinedRef};
+use vize_shared_lib::analysis::AnalysisTable;
 
 struct CanonBindings;
 
@@ -68,9 +68,9 @@ impl Drop for BindingsScope {
 fn prepare_bindings(summary: &Croquis) -> Option<AnalysisTable<Bindings>> {
     #[cfg(test)]
     preparation_count(true);
-    vize_l0::micro_count!("canon.script_facts.prepare_bindings.calls", 1);
+    vize_shared_lib::micro_count!("canon.script_facts.prepare_bindings.calls", 1);
     let facts = CroquisFacts::new(summary);
-    vize_l0::micro_span!(
+    vize_shared_lib::micro_span!(
         "canon.script_facts.prepare_bindings",
         facts.prepare_owned::<CanonBindings, Bindings>().ok()
     )
@@ -131,7 +131,7 @@ impl ScriptBindings<'_> {
 }
 
 pub(super) fn with_bindings<T>(summary: &Croquis, body: impl FnOnce(ScriptBindings<'_>) -> T) -> T {
-    vize_l0::micro_count!("canon.script_facts.with_bindings.calls", 1);
+    vize_shared_lib::micro_count!("canon.script_facts.with_bindings.calls", 1);
     CACHED_BINDINGS.with_borrow(|cache| {
         if let Some(cached) = cache
             .as_ref()
@@ -226,7 +226,7 @@ mod tests {
         binding_type, cache_bindings, has_undefined_ref, preparation_count,
         undefined_preparation_count,
     };
-    use vize_croquis::{BindingType, Croquis};
+    use vize_semantic::{BindingType, Croquis};
 
     #[test]
     fn one_projection_prepares_bindings_once_and_nested_scopes_restore_the_owner() {
@@ -269,9 +269,9 @@ mod tests {
     #[test]
     fn one_projection_prepares_undefined_refs_once_with_exact_names() {
         let allocator = vize_carton::Allocator::new();
-        let (root, _) = vize_armature::parse(&allocator, "<div>{{ missing }}</div>");
+        let (root, _) = vize_parser::parse(&allocator, "<div>{{ missing }}</div>");
         let mut analyzer =
-            vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full());
+            vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full());
         analyzer.analyze_script_setup("");
         analyzer.analyze_template(&root);
         let summary = analyzer.finish();

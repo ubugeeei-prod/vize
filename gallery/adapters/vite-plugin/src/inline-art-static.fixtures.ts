@@ -7,7 +7,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { inspect } from "node:util";
 import { build } from "vite";
-import vize from "../../vite/src/index.ts";
+import vize from "../../../../builders/vite/src/index.ts";
 import { musea } from "./plugin/index.ts";
 import type { StaticGalleryPayload } from "./static-data.ts";
 
@@ -26,7 +26,7 @@ export async function buildNativeStaticGallery(output: string) {
   const root = await mkdtemp(path.join(os.tmpdir(), "musea-native-static-"));
   await mkdir(output, { recursive: true });
   try {
-    const gallery = path.join(repository, "npm/builder/vite-musea/dist/gallery/index.html");
+    const gallery = path.join(repository, "gallery/adapters/vite-plugin/dist/gallery/index.html");
     await stat(gallery); // Refuse the lightweight fallback shell in this native browser law.
     await cp(path.join(repository, "examples/vite-musea/src"), path.join(root, "src"), {
       recursive: true,

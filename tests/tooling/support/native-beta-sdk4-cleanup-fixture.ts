@@ -8,7 +8,7 @@ const object = (value: unknown): Row => {
   return value as Row;
 };
 export const observer =
-  "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/tests/native_beta.rs";
+  "typechecker/typechecker/src/lsp_client/editor_lsp/snapshot_source/tests/native_beta.rs";
 export const helper = observer.replace(/\.rs$/u, "/storage_authority.rs");
 export const input =
   "tests/_fixtures/differential/typechecker/logical-workspace-overlay-revision-11145/input.json";
@@ -130,11 +130,11 @@ export function sdk4CleanupFixture(version = "2.0.0-beta.4") {
     role: "after",
     sdkVersion: "7.1.0-beta",
     sdkSha256: f.context.sdkSha256,
-    observerSha256: "c75ef79c388eb5aee6c93115150196c42aecb75d638ead10dab1a1b94872ca61",
+    observerSha256: "c2a0a798588d8210e4ce47f3e0e52f71eb6b333f5bf49f36ba3a49b6f62477bc",
     observerDependencies: [
       { path: helper, sha256: "9bc79324540fd1b37f649f102fa2ed90a09aaf53eca1765f799cb6bc1fe88d40" },
     ],
-    testExecutable: "/mock/vize_canon",
+    testExecutable: "/mock/vize_typechecker",
     attached: f.attached,
   };
   object(source.attached).observerInputDependencies = [
@@ -187,11 +187,11 @@ export function sdk4CleanupFixture(version = "2.0.0-beta.4") {
   artifacts.push(
     {
       reason: "compiler-artifact",
-      package_id: "path+file:///mock#vize_canon@0.1.0",
+      package_id: "path+file:///mock#vize_typechecker@0.1.0",
       manifest_path: "/mock/Cargo.toml",
-      target: { name: "vize_canon", kind: ["lib"] },
+      target: { name: "vize_typechecker", kind: ["lib"] },
       profile: { test: true },
-      executable: "/mock/vize_canon",
+      executable: "/mock/vize_typechecker",
     },
     { reason: "build-finished", success: true },
   );

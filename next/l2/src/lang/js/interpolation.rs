@@ -2,8 +2,8 @@
 
 use crate::expr::JsExpr;
 use crate::expr::js::JsCoordinateError;
-use vize_l1::embed::syntax::EmbedHole;
-use vize_l1::markup::{
+use vize_ir_l1::embed::syntax::EmbedHole;
+use vize_ir_l1::markup::{
     ChildView, InterpolationOperand, InterpolationView, SelectedTemplateComponent,
 };
 
@@ -24,12 +24,12 @@ pub enum NativeInterpolationInputError {
 /// It grants no completed File, body cursor or runtime binding access.
 ///
 /// ```compile_fail
-/// use vize_l2::lang::js::NativeInterpolationInput;
+/// use vize_ir_l2::lang::js::NativeInterpolationInput;
 /// fn requires_clone<T: Clone>() {}
 /// requires_clone::<NativeInterpolationInput<'static>>();
 /// ```
 /// ```compile_fail
-/// use vize_l2::{expr::JsExpr, lang::js::NativeInterpolationInput};
+/// use vize_ir_l2::{expr::JsExpr, lang::js::NativeInterpolationInput};
 /// fn raw(expression: JsExpr<'_>) {
 ///     let _ = NativeInterpolationInput::from_operand(expression);
 /// }
@@ -92,8 +92,8 @@ impl<'a> NativeInterpolationInput<'a> {
 /// A short genuine original join, not a neutral-body or completed File token.
 ///
 /// ```compile_fail
-/// use vize_l1::markup::{ChildView, SelectedTemplateComponent};
-/// use vize_l2::lang::js::{NativeInterpolationInput, NativeInterpolationInputView};
+/// use vize_ir_l1::markup::{ChildView, SelectedTemplateComponent};
+/// use vize_ir_l2::lang::js::{NativeInterpolationInput, NativeInterpolationInputView};
 /// fn escape<'a>(input: &mut NativeInterpolationInput<'a>,
 ///     selected: &SelectedTemplateComponent<'a>, child: ChildView<'_, 'a>)
 ///     -> NativeInterpolationInputView<'static, 'a> {
@@ -104,8 +104,8 @@ impl<'a> NativeInterpolationInput<'a> {
 /// }
 /// ```
 /// ```compile_fail
-/// use vize_l1::markup::{ChildView, SelectedTemplateComponent};
-/// use vize_l2::lang::js::NativeInterpolationInput;
+/// use vize_ir_l1::markup::{ChildView, SelectedTemplateComponent};
+/// use vize_ir_l2::lang::js::NativeInterpolationInput;
 /// fn discard<'a>(mut input: NativeInterpolationInput<'a>,
 ///     selected: &SelectedTemplateComponent<'a>, child: ChildView<'_, 'a>) {
 ///     let view = match input.admitted_for(selected, child) {

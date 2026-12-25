@@ -135,7 +135,7 @@ mod tests {
 
     fn tail_preamble() -> String {
         super::super::emit_overload_stall::preamble_before(
-            vize_canon::virtual_ts::SHARED_PREAMBLE_DTS,
+            vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS,
         )
     }
 
@@ -167,7 +167,9 @@ mod tests {
             previous(&current_asset, 1606, ASSET_BEFORE_SHA, ASSET_AFTER_SHA)
         );
         assert_eq!(
-            support::hash(preamble_before(vize_canon::virtual_ts::SHARED_PREAMBLE_DTS).as_bytes()),
+            support::hash(
+                preamble_before(vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS).as_bytes()
+            ),
             PREAMBLE_BEFORE_SHA
         );
         let other_path =
@@ -243,7 +245,7 @@ mod tests {
     fn current_published_globals_reconstruct_complete_historical_body_and_refuse_mutants() {
         let stall_current = include_str!(concat!(
             env!("CARGO_MANIFEST_DIR"),
-            "/../../npm/cli/virtual-ts-globals.d.ts"
+            "/../../cli/npm/vize/virtual-ts-globals.d.ts"
         ));
         let current = &tail_layer(PUBLIC_PATH, stall_current);
         assert_eq!(support::hash(current.as_bytes()), PUBLIC_AFTER_SHA);

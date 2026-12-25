@@ -54,7 +54,7 @@ function bridgeProvider(url: string) {
   }
 }
 
-const resolverSource = "npm/linter/eslint/test/resolve-bridge-provider.ts";
+const resolverSource = "linter/adapters/eslint/test/resolve-bridge-provider.ts";
 const resolverProgram = fileURLToPath(new URL("./resolve-bridge-provider.ts", import.meta.url));
 const authority = {
   resolver: {
@@ -118,7 +118,7 @@ try {
   assert.equal(lookup.status, 0, lookup.stderr);
   authority.adapter = bridgeProvider(lookup.stdout.trim());
   authority.direct = bridgeProvider(import.meta.resolve("oxlint-plugin-vize/eslint"));
-  const expected: string = source.inputs["npm/linter/oxlint/dist/eslint.mjs"].sha256;
+  const expected: string = source.inputs["linter/adapters/oxlint/dist/eslint.mjs"].sha256;
   authority.expectedSourceEntrySha256 = expected;
   assert.equal(
     authority.adapter.entry,

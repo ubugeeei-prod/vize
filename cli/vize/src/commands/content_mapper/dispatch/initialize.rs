@@ -3,7 +3,7 @@
 use std::io;
 
 use serde_json::{Value, json};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 use super::super::InitializeParams;
 use super::wire::{encode_error, encode_result};
@@ -39,7 +39,7 @@ pub(super) fn initialize(
 }
 
 /// The params this server rejects, worded as the npm launcher
-/// (npm/cli/src/content-mapper-launch.ts) words them when it answers
+/// (cli/npm/vize/src/content-mapper-launch.ts) words them when it answers
 /// `initialize` itself. A host then reads the same reply whether the native
 /// executable or the Node launcher received the request. Params that pass
 /// here always deserialize into [`InitializeParams`].

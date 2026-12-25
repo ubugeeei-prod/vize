@@ -2,8 +2,8 @@
 
 use crate::context::LintContext;
 use crate::diagnostic::{Fix, LintDiagnostic, TextEdit};
-use vize_l0::CompactString;
-use vize_relief::SourceLocation;
+use vize_ast::SourceLocation;
+use vize_shared_lib::CompactString;
 
 pub(super) fn report(
     ctx: &mut LintContext<'_>,

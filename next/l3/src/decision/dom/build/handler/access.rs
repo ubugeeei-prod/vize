@@ -1,10 +1,10 @@
 //! Authenticate stored references; never look up or rewrite authored names.
 
-use vize_l0::Span;
-use vize_l2::resolution::{
+use vize_ir_l2::resolution::{
     HandlerBindingRef, HandlerDeclarationKind, HandlerReference, HandlerResolution, HandlerScopeId,
     Usage,
 };
+use vize_shared_lib::Span;
 
 pub(super) fn original(
     resolution: &HandlerResolution<'_>,
@@ -91,17 +91,17 @@ fn within(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use vize_l0::{
-        Allocator,
-        config::{VueDialect, VueVersion},
-    };
-    use vize_l1::{
+    use vize_ir_l1::{
         container::{Vue, vue::DescriptorOptions},
         markup::{SelectedTemplateComponent, SurfaceParseOptions},
     };
-    use vize_l2::{
+    use vize_ir_l2::{
         lang::js::{NativeTemplateL2Ir, NativeTemplateOwner},
         op::{BindingOp, Op},
+    };
+    use vize_shared_lib::{
+        Allocator,
+        config::{VueDialect, VueVersion},
     };
 
     fn completed<'a>(arena: &'a Allocator, source: &'a str) -> NativeTemplateL2Ir<'a> {
@@ -153,8 +153,9 @@ mod tests {
             "let u;{let 雪=&quot;🌸&quot;;$event.c=雪;}",
         ] {
             let arena = Allocator::default();
-            let source =
-                vize_l0::cstr!("<!--雪🌸-->\r\n<template><button @click='{body}'/></template>");
+            let source = vize_shared_lib::cstr!(
+                "<!--雪🌸-->\r\n<template><button @click='{body}'/></template>"
+            );
             let owner = completed(&arena, &source);
             let resolution = resolution(&owner);
             assert!(
@@ -207,7 +208,7 @@ mod tests {
             "let u;{var x=1;}{$event.c=x;}",
         ] {
             let arena = Allocator::default();
-            let source = vize_l0::cstr!("<template><button @click='{body}'/></template>");
+            let source = vize_shared_lib::cstr!("<template><button @click='{body}'/></template>");
             let owner = completed(&arena, &source);
             let resolution = resolution(&owner);
             let (index, reference) = resolution
@@ -285,7 +286,7 @@ mod tests {
             "let u;{let x=1;new x;}",
         ] {
             let arena = Allocator::default();
-            let source = vize_l0::cstr!("<template><button @click='{body}'/></template>");
+            let source = vize_shared_lib::cstr!("<template><button @click='{body}'/></template>");
             let owner = completed(&arena, &source);
             let resolution = resolution(&owner);
             let (index, reference) = resolution

@@ -33,9 +33,9 @@ success(
       "-p",
       "vize",
       "-p",
-      "vize_vitrine",
+      "vize_ffi",
       "--features",
-      "vize_vitrine/napi",
+      "vize_ffi/napi",
     ],
     source,
     env,
@@ -47,7 +47,7 @@ assert.equal(process.arch, "x64");
 const image = join(
   source,
   "target/ci",
-  process.platform === "win32" ? "vize_vitrine.dll" : "libvize_vitrine.so",
+  process.platform === "win32" ? "vize_ffi.dll" : "libvize_ffi.so",
 );
 const cli = join(source, "target/ci", process.platform === "win32" ? "vize.exe" : "vize");
 const stage = join(output, "host-package");

@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_ssr/tests/vapor_anchors.rs
+source: compiler/ssr/tests/vapor_anchors.rs
 expression: "compile(SUSPENSE_SLOTS, true)"
 ---
 function ssrRender(_ctx, _push, _parent, _attrs) {

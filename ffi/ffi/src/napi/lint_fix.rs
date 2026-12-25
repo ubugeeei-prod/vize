@@ -1,8 +1,8 @@
 //! Lint text-edit application for the native API.
 
 use std::{fs, path::Path};
-use vize_l0::dialect::FileKind;
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::dialect::FileKind;
+use vize_shared_lib::{String, ToCompactString};
 
 const LINT_EXTENSIONS: &[&str] = &[
     "vue", "html", "htm", "js", "mjs", "cjs", "ts", "mts", "cts", "jsx", "tsx", "tsrx",
@@ -13,10 +13,10 @@ pub(super) const LINT_EXTENSIONS_DISPLAY: &str =
     ".vue, .html, .htm, .js, .mjs, .cjs, .ts, .mts, .cts, .jsx, .tsx, or .tsrx";
 
 pub(super) fn lint_file_with_optional_fix(
-    linter: &vize_patina::Linter,
+    linter: &vize_linter::Linter,
     path: &Path,
     should_fix: bool,
-) -> Option<(String, String, vize_patina::LintResult)> {
+) -> Option<(String, String, vize_linter::LintResult)> {
     let mut source: String = fs::read_to_string(path).ok()?.into();
     let filename = path.to_string_lossy().to_compact_string();
     let original = source.clone();
@@ -48,18 +48,18 @@ pub(super) fn lint_file_with_optional_fix(
 }
 
 pub(super) fn lint_source(
-    linter: &vize_patina::Linter,
+    linter: &vize_linter::Linter,
     source: &str,
     filename: &str,
-) -> vize_patina::LintResult {
+) -> vize_linter::LintResult {
     if is_standalone_html_filename(filename) {
         linter.lint_standalone_html(source, filename)
     } else if FileKind::of_path(Path::new(filename)) == Some(FileKind::Tsrx) {
         linter.lint_tsrx(source, filename)
     } else if filename.ends_with(".jsx") {
-        linter.lint_jsx(source, filename, vize_patina::JsxLang::Jsx)
+        linter.lint_jsx(source, filename, vize_linter::JsxLang::Jsx)
     } else if filename.ends_with(".tsx") {
-        linter.lint_jsx(source, filename, vize_patina::JsxLang::Tsx)
+        linter.lint_jsx(source, filename, vize_linter::JsxLang::Tsx)
     } else if is_script_filename(filename) {
         linter.lint_script(source, filename)
     } else {
@@ -87,8 +87,8 @@ fn is_script_filename(filename: &str) -> bool {
         })
 }
 
-fn apply_lint_fixes(source: &str, result: &vize_patina::LintResult) -> Option<String> {
-    let mut edits: Vec<&vize_patina::TextEdit> = result
+fn apply_lint_fixes(source: &str, result: &vize_linter::LintResult) -> Option<String> {
+    let mut edits: Vec<&vize_linter::TextEdit> = result
         .diagnostics
         .iter()
         .filter_map(|diagnostic| diagnostic.fix.as_ref())
@@ -135,7 +135,7 @@ mod tests {
         is_lintable_extension, is_script_filename, lint_file_with_optional_fix, lint_source,
     };
     use std::fs;
-    use vize_patina::{LintPreset, Linter};
+    use vize_linter::{LintPreset, Linter};
 
     #[test]
     fn standalone_typescript_is_linted_as_a_script() {
@@ -177,7 +177,7 @@ mod tests {
         assert!(!is_script_filename("List.tsrx"));
         let linter = Linter::new();
         let source = "export function List({ items }: { items: string[] }) @{\n  <ul>\n    @for (const item of items) {\n      <li  title={item}>{item}</li>\n    }\n  </ul>\n}\n";
-        let rows = |result: vize_patina::LintResult| -> Vec<_> {
+        let rows = |result: vize_linter::LintResult| -> Vec<_> {
             result
                 .diagnostics
                 .iter()
@@ -198,10 +198,10 @@ mod tests {
         ));
         let linter = Linter::new();
         for (filename, lang) in [
-            ("BrokenMedia.jsx", vize_patina::JsxLang::Jsx),
-            ("BrokenMedia.tsx", vize_patina::JsxLang::Tsx),
+            ("BrokenMedia.jsx", vize_linter::JsxLang::Jsx),
+            ("BrokenMedia.tsx", vize_linter::JsxLang::Tsx),
         ] {
-            let rows = |result: vize_patina::LintResult| -> Vec<_> {
+            let rows = |result: vize_linter::LintResult| -> Vec<_> {
                 result
                     .diagnostics
                     .into_iter()

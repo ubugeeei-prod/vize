@@ -7,7 +7,7 @@ mod workspace_package_vue_exports;
 
 use std::{path::Path, process::Command};
 
-use vize_l0::{String, ToCompactString, cstr};
+use vize_shared_lib::{String, ToCompactString, cstr};
 
 use crate::support::vue_stub;
 

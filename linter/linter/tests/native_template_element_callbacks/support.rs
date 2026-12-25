@@ -2,9 +2,9 @@ use std::sync::{
     Arc, Mutex,
     atomic::{AtomicBool, AtomicUsize, Ordering},
 };
-use vize_l0::{Span, String, ToCompactString, cstr};
-use vize_l1::markup::{ComponentTagAnalysis, DirectiveName};
-use vize_patina::{
+use vize_ast::{ElementNode, PropNode, RootNode};
+use vize_ir_l1::markup::{ComponentTagAnalysis, DirectiveName};
+use vize_linter::{
     HelpLevel, LintContext, LintResult, Linter, Locale, Rule, RuleCategory, RuleMeta, RuleRegistry,
     Severity,
     native::template::{
@@ -13,7 +13,7 @@ use vize_patina::{
         NativeTemplateRule,
     },
 };
-use vize_relief::{ElementNode, PropNode, RootNode};
+use vize_shared_lib::{Span, String, ToCompactString, cstr};
 
 pub const MESSAGE: &str = "vue/component-file-name-casing.message";
 pub const HELP: &str = "vue/component-file-name-casing.help";

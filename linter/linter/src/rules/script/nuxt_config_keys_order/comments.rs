@@ -1,6 +1,6 @@
 use oxc_ast::ast::ObjectExpression;
 use oxc_span::GetSpan;
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::{String, ToCompactString};
 
 use super::support::legacy_property_text_ranges;
 

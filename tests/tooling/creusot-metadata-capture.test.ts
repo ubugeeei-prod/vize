@@ -12,10 +12,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { after, test } from "node:test";
 import { fileURLToPath } from "node:url";
-import {
-  captureCommand,
-  captureMetadata,
-} from "../../tools/ci/commands/creusot-metadata-capture.ts";
+import { captureCommand, captureMetadata } from "../../.x/ci/commands/creusot-metadata-capture.ts";
 const temp = realpathSync(mkdtempSync(join(tmpdir(), "vize-creusot-fd-capture-")));
 after(() => rmSync(temp, { recursive: true, force: true }));
 function record(value: unknown): Record<string, unknown> {

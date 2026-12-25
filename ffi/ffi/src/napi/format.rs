@@ -7,7 +7,7 @@
 
 use napi::bindgen_prelude::{Error, Result, Status};
 use napi_derive::napi;
-use vize_glyph::{Allocator, FormatOptions, GlyphFormatter, VueVersion, resolve_sort_imports};
+use vize_formatter::{Allocator, FormatOptions, GlyphFormatter, VueVersion, resolve_sort_imports};
 
 mod overrides;
 pub(super) use overrides::apply_overrides;
@@ -115,12 +115,13 @@ pub(super) fn vue_version_override(opts: &FormatOptionsNapi) -> Result<Option<Vu
 /// The import sorting an options object selects, if it names one.
 pub(super) fn sort_imports_override(
     opts: &FormatOptionsNapi,
-) -> Result<Option<Option<vize_glyph::ImportSortOptions>>> {
+) -> Result<Option<Option<vize_formatter::ImportSortOptions>>> {
     let Some(value) = opts.sort_imports.as_ref() else {
         return Ok(None);
     };
-    let setting = serde_json::from_value::<vize_l0::config::SortImportsSetting>(value.clone())
-        .map_err(|error| Error::new(Status::InvalidArg, error.to_string()))?;
+    let setting =
+        serde_json::from_value::<vize_shared_lib::config::SortImportsSetting>(value.clone())
+            .map_err(|error| Error::new(Status::InvalidArg, error.to_string()))?;
     resolve_sort_imports(Some(&setting))
         .map(Some)
         .map_err(|error| Error::new(Status::InvalidArg, error.to_string()))
@@ -151,13 +152,16 @@ pub fn format_sfc_napi(
 #[cfg(test)]
 mod tests {
     use super::{FormatOptionsNapi, apply_options, format_sfc_napi};
-    use vize_glyph::{ArrowParens, AttributeSortOrder, QuoteProps, TrailingComma};
+    use vize_formatter::{ArrowParens, AttributeSortOrder, QuoteProps, TrailingComma};
 
     #[test]
     fn native_sfc_sorting_uses_the_authored_full_reference() {
-        let source = include_str!("../../../vize_glyph/tests/fixtures/sort-imports/UserCard.vue");
-        let expected =
-            include_str!("../../../vize_glyph/tests/fixtures/sort-imports/UserCard.sorted.vue");
+        let source = include_str!(
+            "../../../../formatter/formatter/tests/fixtures/sort-imports/UserCard.vue"
+        );
+        let expected = include_str!(
+            "../../../../formatter/formatter/tests/fixtures/sort-imports/UserCard.sorted.vue"
+        );
         let output = format_sfc_napi(
             source.into(),
             Some(FormatOptionsNapi {

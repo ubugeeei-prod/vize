@@ -1,7 +1,7 @@
 //! A component's `for` prop may render as its control's `id` (Quasar's
 //! `<QInput for>`), so it resolves references and is not itself checked.
 
-use vize_patina::{LintPreset, Linter};
+use vize_linter::{LintPreset, Linter};
 
 const RULE: &str = "a11y/no-refer-to-non-existent-id";
 

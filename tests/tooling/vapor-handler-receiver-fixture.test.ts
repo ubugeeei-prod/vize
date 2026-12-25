@@ -5,8 +5,8 @@ import { test } from "node:test";
 import {
   VAPOR_HANDLER_RECEIVER_CASE as approved,
   newVaporHandlerReceiverCases,
-} from "../../tools/support/compat/github/vapor-handler-receiver-fixture.ts";
-import { analyzeLegacyFix } from "../../tools/support/compat/github/report-legacy-fix-fixtures.ts";
+} from "../../.x/support/compat/github/vapor-handler-receiver-fixture.ts";
+import { analyzeLegacyFix } from "../../.x/support/compat/github/report-legacy-fix-fixtures.ts";
 
 const manifestPath = "tests/_fixtures/differential/compiler/manifest.json";
 const initialManifest = {

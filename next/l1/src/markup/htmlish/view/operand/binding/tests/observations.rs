@@ -3,7 +3,7 @@ use crate::embed::{Grammar, Lang, Shape};
 use crate::markup::{ArgSyntax, ConditionKind, DirectiveName, DirectivePrefix, TemplateGrammar};
 use oxc_ast::ast::{Expression, TSType};
 use oxc_span::GetSpan;
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 #[test]
 fn unicode_nonzero_static_heads_keep_original_parts_ordinals_and_distinct_stock_roots() {

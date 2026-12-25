@@ -1,7 +1,7 @@
 //! Exact #9217 property spans, with explicit bounded provider blind spots.
 use serde::Deserialize;
 use serde_json::{Value, json};
-use vize_patina::{HelpLevel, LintPreset, Linter};
+use vize_linter::{HelpLevel, LintPreset, Linter};
 
 #[derive(Deserialize)]
 struct Corpus {

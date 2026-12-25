@@ -12,7 +12,7 @@ import {
   LINE_BREAK,
   located,
   type SfcErrorDetail,
-} from "../../shared/code-frame.ts";
+} from "../../../../builders/shared/code-frame.ts";
 import { artScopeAttribute } from "./art-style.js";
 
 /** What musea writes into the target tag to apply the variant's props and attributes. */

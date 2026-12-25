@@ -10,22 +10,22 @@ metadata.vize.stability = "experimental"
 
 [features]
 default = []
-application-analysis = ["dep:vize_croquis_cf"]
+application-analysis = ["dep:vize_semantic_project"]
 
 [dependencies]
 globset.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
-vize_l0.workspace = true
-vize_croquis_cf = { workspace = true, optional = true }
+vize_shared_lib.workspace = true
+vize_semantic_project = { workspace = true, optional = true }
 
 [dev-dependencies]
 criterion.workspace = true
 tempfile.workspace = true
 # Real template analyses for the complexity-hotspot fixtures.
-vize_armature.workspace = true
-vize_croquis.workspace = true
+vize_parser.workspace = true
+vize_semantic.workspace = true
 
 [[bench]]
 name = "reporter"

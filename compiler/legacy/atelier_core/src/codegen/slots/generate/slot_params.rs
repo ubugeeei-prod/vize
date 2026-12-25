@@ -1,4 +1,4 @@
-use vize_l0::{String, strip_ctx_prefix_for_locals};
+use vize_shared_lib::{String, strip_ctx_prefix_for_locals};
 
 use super::CodegenContext;
 

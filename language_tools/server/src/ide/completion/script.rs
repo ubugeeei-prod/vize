@@ -17,10 +17,10 @@ mod reactive_infer;
 /// `maestro/script-completion`'s declared fact demand.
 struct ScriptCompletion;
 
-impl vize_croquis::facts::AnalysisConsumer for ScriptCompletion {
+impl vize_semantic::facts::AnalysisConsumer for ScriptCompletion {
     const NAME: &'static str = "maestro/script-completion";
-    const DEMAND: vize_croquis::facts::Demand = vize_croquis::facts::Demand::NONE
-        .with(<vize_croquis::facts::Bindings as vize_croquis::facts::Analysis>::ID);
+    const DEMAND: vize_semantic::facts::Demand = vize_semantic::facts::Demand::NONE
+        .with(<vize_semantic::facts::Bindings as vize_semantic::facts::Analysis>::ID);
 }
 
 #[cfg(test)]
@@ -30,12 +30,12 @@ use tower_lsp::lsp_types::{
     CompletionItem, CompletionItemKind, CompletionItemLabelDetails, Documentation, MarkupContent,
     MarkupKind,
 };
-use vize_croquis::ScopeKind;
-use vize_croquis::facts::BindingsTable;
-use vize_croquis::{Drawer, DrawerOptions};
+use vize_ast::BindingType;
+use vize_semantic::ScopeKind;
+use vize_semantic::facts::BindingsTable;
+use vize_semantic::{Drawer, DrawerOptions};
 #[cfg(feature = "native")]
-use vize_l0::FxHashMap;
-use vize_relief::BindingType;
+use vize_shared_lib::FxHashMap;
 
 use self::context::{
     is_nested_user_scope, receiver_is_member_chain, scope_kind_short_label,
@@ -218,7 +218,7 @@ pub(crate) fn complete_script(ctx: &IdeContext, is_setup: bool) -> Vec<Completio
     // Add common imports
     items_vec.extend(import_completions());
 
-    // Use vize_croquis for accurate bindings in script
+    // Use vize_semantic for accurate bindings in script
     if let Some((script_content, script_offset)) =
         script_content_and_offset_for_context(ctx, is_setup)
     {
@@ -234,12 +234,12 @@ pub(crate) fn complete_script(ctx: &IdeContext, is_setup: bool) -> Vec<Completio
         }
 
         let croquis = analyzer.finish();
-        let mut facts = vize_croquis::facts::CroquisFacts::new(&croquis);
+        let mut facts = vize_semantic::facts::CroquisFacts::new(&croquis);
         // `ScriptCompletion` declares the Bindings demand, so the lookup only
         // fails if that declaration drifts; keep the generic items then.
         let Ok(bindings) = facts
             .prepare::<ScriptCompletion>()
-            .get::<vize_croquis::facts::Bindings>()
+            .get::<vize_semantic::facts::Bindings>()
         else {
             return items_vec;
         };
@@ -271,7 +271,7 @@ pub(crate) fn complete_script(ctx: &IdeContext, is_setup: bool) -> Vec<Completio
         for (name, binding_type) in bindings.typed() {
             let (kind, mut type_detail, mut doc) =
                 items::binding_type_to_completion_info(binding_type);
-            let reactive_source = vize_croquis::facts::reactivity_lookup(&croquis, name);
+            let reactive_source = vize_semantic::facts::reactivity_lookup(&croquis, name);
             if let Some(ref source) = reactive_source
                 && let Some((reactive_detail, reactive_doc)) =
                     reactive_completion_info(&script_content, name, source.kind)
@@ -315,7 +315,7 @@ pub(crate) fn complete_script(ctx: &IdeContext, is_setup: bool) -> Vec<Completio
         // already emitted by the bindings loop above with their reactive type
         // detail, so skip any source whose name is a known binding to avoid
         // listing the same identifier twice.
-        for source in vize_croquis::facts::reactivity_sources(&croquis) {
+        for source in vize_semantic::facts::reactivity_sources(&croquis) {
             if bindings.contains_binding(source.name.as_str()) {
                 continue;
             }

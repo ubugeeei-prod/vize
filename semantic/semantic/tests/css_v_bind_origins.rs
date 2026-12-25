@@ -5,7 +5,7 @@
 
 use serde::Deserialize;
 use vize_carton::Allocator;
-use vize_croquis::sfc::__internal::{
+use vize_semantic::sfc::__internal::{
     extract_and_transform_v_bind_with_context, extract_and_transform_v_bind_with_edits,
 };
 

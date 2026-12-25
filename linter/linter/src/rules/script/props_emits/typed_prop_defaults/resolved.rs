@@ -11,7 +11,7 @@ pub(super) fn append_resolved_properties(
     source: &str,
     ty: &TSType<'_>,
     offset: usize,
-    world: Option<&vize_croquis::types::ResolvedTypeWorld>,
+    world: Option<&vize_semantic::types::ResolvedTypeWorld>,
 ) {
     let Some(world) = world else {
         return;

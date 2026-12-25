@@ -39,7 +39,7 @@ jobs {
           `sparse-checkout-cone-mode` = false
           `sparse-checkout` = """
           /package.json
-          /tools/support/compat/github/cancel-obsolete-merge-groups.ts
+          /.x/support/compat/github/cancel-obsolete-merge-groups.ts
 
           """
         }
@@ -50,7 +50,7 @@ jobs {
       }
       new Dynamic {
         name = "Cancel only superseded queue candidates"
-        run = "node tools/support/compat/github/cancel-obsolete-merge-groups.ts"
+        run = "node .x/support/compat/github/cancel-obsolete-merge-groups.ts"
         env { GH_TOKEN = "${{ github.token }}" }
       }
       new Dynamic {

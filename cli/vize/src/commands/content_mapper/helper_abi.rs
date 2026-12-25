@@ -12,8 +12,8 @@ use std::time::{Duration, Instant};
 use serde::Deserialize;
 use serde_json::Value;
 use sha2::{Digest, Sha256};
-use vize_canon::virtual_ts::SHARED_VIRTUAL_TYPE_EXPORTS;
-use vize_l0::{FxHashMap, String as CompactString, append};
+use vize_shared_lib::{FxHashMap, String as CompactString, append};
+use vize_typechecker::virtual_ts::SHARED_VIRTUAL_TYPE_EXPORTS;
 
 use super::file_digest::file_digest;
 
@@ -290,7 +290,7 @@ pub(super) fn installed_helpers(
             })
     };
     if project_vue.is_some() && helper_vue.is_none() && qualified("./content-mapper-helpers") {
-        capability.resolution_error = Some(vize_l0::cstr!(
+        capability.resolution_error = Some(vize_shared_lib::cstr!(
             "Cannot resolve vue from the installed Vize SDK at {}. Install vue alongside vize, or install vize in the project being checked. The Vize SDK declarations cannot be loaded safely from this installation.",
             helper_root.display()
         ));

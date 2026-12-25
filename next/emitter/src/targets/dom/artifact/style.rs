@@ -5,8 +5,8 @@ use oxc_ast::ast::{
     ArrayExpressionElement, Expression, IdentifierReference, ObjectPropertyKind, PropertyKey,
 };
 use oxc_ast_visit::Visit;
-use vize_l2::expr::JsExpr;
-use vize_l2::op::{Attribute, BindOp};
+use vize_ir_l2::expr::JsExpr;
+use vize_ir_l2::op::{Attribute, BindOp};
 
 use super::buf::Buf;
 use super::js::{escape_decoded_js_string, escape_js_string, js_expr_source};
@@ -223,7 +223,7 @@ fn emit_static_style_object<L: DomLinks>(cx: &mut EmitCx<'_, L>, value: &str) {
     cx.buf.push("{");
     let mut emitted = 0usize;
     if cx.boolean_bare_attrs {
-        vize_l1::css::for_each_inline_declaration(value, |declaration| {
+        vize_ir_l1::css::for_each_inline_declaration(value, |declaration| {
             emit_declaration(cx, declaration, &mut emitted);
         });
     } else {

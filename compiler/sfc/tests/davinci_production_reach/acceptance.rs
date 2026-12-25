@@ -1,10 +1,10 @@
 //! Whole-product accounting for the current compiler fixture sweep.
 
 use crate::Sweep;
-use vize_atelier_sfc::dom_differential::shapes::Shape;
+use vize_compiler_sfc::dom_differential::shapes::Shape;
 
 /// Every template compile in this sweep consumes the descriptor produced by
-/// `vize_croquis::sfc::parse_sfc` in `sweep`. Backend selection and parity do
+/// `vize_semantic::sfc::parse_sfc` in `sweep`. Backend selection and parity do
 /// not turn those legacy facts into native-only compiler execution.
 fn report_native_only(scope: &str, shape: Shape, sweep: &Sweep) -> String {
     let unverified = sweep.unreadable + sweep.parse_errors + sweep.without_template;

@@ -1,23 +1,23 @@
 # Stage dependency policy
 
 L0–L4 are physical Cargo package identities. The conversion packages consume
-the levels on both sides of their boundary. `vize_l0_derive` is the proc-macro
+the levels on both sides of their boundary. `vize_shared_lib_derive` is the proc-macro
 leaf used by L0; `vize_carton` is a host and compatibility consumer of L0.
 
-| Package          | Direct stage dependencies |
-| ---------------- | ------------------------- |
-| `vize_l0_derive` | none                      |
-| `vize_l0`        | `vize_l0_derive`          |
-| `vize_l1`        | L0                        |
-| `vize_l2`        | L0, L1                    |
-| `vize_l3`        | L0, L2                    |
-| `vize_l1_to_l2`  | L0, L1, L2                |
-| `vize_l2_to_l3`  | L0, L2, L3                |
-| `vize_l4`        | L0, L1, L1→L2, L2, L3     |
-| `vize_carton`    | L0                        |
+| Package                  | Direct stage dependencies |
+| ------------------------ | ------------------------- |
+| `vize_shared_lib_derive` | none                      |
+| `vize_shared_lib`        | `vize_shared_lib_derive`  |
+| `vize_ir_l1`             | L0                        |
+| `vize_ir_l2`             | L0, L1                    |
+| `vize_ir_l3`             | L0, L2                    |
+| `vize_ir_l1_to_l2`       | L0, L1, L2                |
+| `vize_ir_l2_to_l3`       | L0, L2, L3                |
+| `vize_compiler_emitter`  | L0, L1, L1→L2, L2, L3     |
+| `vize_carton`            | L0                        |
 
 The authoritative role map is
-[`stage-dependencies.ts`](../../../tools/support/compat/davinci/stage-dependencies.ts).
+[`stage-dependencies.ts`](../../../.x/support/compat/next/stage-dependencies.ts).
 The dependency gate reads Cargo metadata, so normal and build declarations are
 checked even when optional or limited to another target. Direct stage edges must
 fit the package's role. A helper cannot hide a reverse path. The policy graph
@@ -31,7 +31,7 @@ actual package owners, raw dependency fingerprints and diagnostic paths.
 Conflicting owners, conflicting roles and missing target evidence fail closed.
 Binary, test, example and benchmark targets do not create library-stage roles.
 
-The broader [level dependency gate](../../../tools/support/compat/davinci/level-dependencies.ts)
+The broader [level dependency gate](../../../.x/support/compat/next/level-dependencies.ts)
 also rejects stage-to-product paths and new legacy debt. Existing legacy
 permissions can only shrink. Its five-minute Actions job runs mutation controls
 for L4, the derive leaf, build edges, optional/target-specific declarations,
@@ -45,13 +45,13 @@ Products declare direct stage dependencies in their Cargo manifests. The table
 below records those declarations, including optional dependencies. They describe
 the product boundary and do not prove complete native adoption.
 
-| Product         | Direct declared stages and conversions | Owning manifests                   |
-| --------------- | -------------------------------------- | ---------------------------------- |
-| Compiler        | L0–L4, L1→L2, L2→L3                    | `crates/vize_atelier_*/Cargo.toml` |
-| Native linter   | L0–L4, L1→L2                           | `crates/vize_patina/Cargo.toml`    |
-| Typechecker     | L0, L1, L2, L4, L1→L2                  | `crates/vize_canon/Cargo.toml`     |
-| Language server | L0, L1, L2, L1→L2                      | `crates/vize_maestro/Cargo.toml`   |
-| Formatter       | L0, L1                                 | `crates/vize_glyph/Cargo.toml`     |
+| Product         | Direct declared stages and conversions | Owning manifests                     |
+| --------------- | -------------------------------------- | ------------------------------------ |
+| Compiler        | L0–L4, L1→L2, L2→L3                    | `crates/vize_atelier_*/Cargo.toml`   |
+| Native linter   | L0–L4, L1→L2                           | `linter/linter/Cargo.toml`           |
+| Typechecker     | L0, L1, L2, L4, L1→L2                  | `typechecker/typechecker/Cargo.toml` |
+| Language server | L0, L1, L2, L1→L2                      | `language_tools/server/Cargo.toml`   |
+| Formatter       | L0, L1                                 | `formatter/formatter/Cargo.toml`     |
 
 The [consumer inventory](./consumer-migration-surfaces.md) scans every level and
 both conversions, separating production/manifest mentions from test oracles and

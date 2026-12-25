@@ -4,7 +4,7 @@ use super::{
     style_block_to_bundler,
 };
 use crate::SfcDescriptor;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// The four native block-metadata answers used by build integrations.
 #[derive(Debug, PartialEq, Eq)]

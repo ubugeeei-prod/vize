@@ -3,13 +3,13 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { test } from "node:test";
 
-import { renderJsonValue } from "../../npm/cli/src/init/jsonc.ts";
+import { renderJsonValue } from "../../cli/npm/vize/src/init/jsonc.ts";
 import {
   TURBO_HASHED_ENV,
   TURBO_PASS_THROUGH_ENV,
   turboTaskDefinitions,
   type TurboEnvironmentVariable,
-} from "../../npm/cli/src/init/turbo-tasks.ts";
+} from "../../cli/npm/vize/src/init/turbo-tasks.ts";
 
 const root = resolve(import.meta.dirname, "../..");
 const pages = ["docs/content/guide/turborepo.md", "docs/content/ja/guide/turborepo.md"] as const;

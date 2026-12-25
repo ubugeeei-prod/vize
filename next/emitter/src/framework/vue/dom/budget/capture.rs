@@ -2,20 +2,20 @@
 
 use core::cell::RefCell;
 
-use vize_l0::dump::capture::{CaptureArg, CaptureArgValue, CaptureRemark, CaptureSink};
-use vize_l0::dump::plan::Page as PlanPage;
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l0::level::Level;
-use vize_l0::pass::observer::RemarkArgValue;
-use vize_l0::pass::{
+use vize_shared_lib::dump::capture::{CaptureArg, CaptureArgValue, CaptureRemark, CaptureSink};
+use vize_shared_lib::dump::plan::Page as PlanPage;
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
+use vize_shared_lib::level::Level;
+use vize_shared_lib::pass::observer::RemarkArgValue;
+use vize_shared_lib::pass::{
     FailEvent, PassEvent, PassObserver, Pipeline, Remark, RemarkCollector, WalkTiming,
 };
-use vize_l0::{Allocator, String, ensure_sufficient_stack};
-use vize_l1::markup::{SurfaceParseOptions, parse_with_options_and_caps};
-use vize_l2::dump::{Page as L2Page, ProvenancePage};
+use vize_shared_lib::{Allocator, String, ensure_sufficient_stack};
+use vize_ir_l1::markup::{SurfaceParseOptions, parse_with_options_and_caps};
+use vize_ir_l2::dump::{Page as L2Page, ProvenancePage};
 
-use vize_l1_to_l2::lower::{LegacyCaps, LowerPolicy, Lowered, lower_with_caps_and_comment_policy};
-use vize_l1_to_l2::pass::{TransformProfile, run_transform_with_pass_hook};
+use vize_ir_l1_to_l2::lower::{LegacyCaps, LowerPolicy, Lowered, lower_with_caps_and_comment_policy};
+use vize_ir_l1_to_l2::pass::{TransformProfile, run_transform_with_pass_hook};
 
 use super::super::EmitError;
 use super::super::run::{DomEmitObservation, emit_dom_observed};
@@ -210,7 +210,7 @@ pub(super) fn emit_dom_source_captured<'a, O: PassObserver, C: CaptureSink>(
         }
         capture.page(Level::L1, "parse", || {
             let mut text = String::default();
-            vize_l1::markup::htmlish::render::render(&tree, &mut |slice| text.push_str(slice));
+            vize_ir_l1::markup::htmlish::render::render(&tree, &mut |slice| text.push_str(slice));
             text
         });
 
@@ -255,7 +255,7 @@ pub(super) fn emit_dom_source_captured<'a, O: PassObserver, C: CaptureSink>(
         capture.page(Level::L2, "provenance", || {
             ProvenancePage::of(&lowered.artifact.provenance).print_to_string(DumpMode::Full)
         });
-        capture.page(Level::L2, "facts", || vize_l0::cstr!("{facts:#?}"));
+        capture.page(Level::L2, "facts", || vize_shared_lib::cstr!("{facts:#?}"));
         let emitted = emit_dom_observed(
             &lowered,
             &facts,

@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 
 const observer = new URL(
-  "../../tools/benchmarks/scripts/setup-binding-anchor-evidence.ts",
+  "../../.x/benchmarks/scripts/setup-binding-anchor-evidence.ts",
   import.meta.url,
 );
 const pinnedSource = readFileSync(

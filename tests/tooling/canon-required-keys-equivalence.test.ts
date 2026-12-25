@@ -8,7 +8,7 @@ import ts from "typescript";
 // The all-optional short-circuit in `$EmitRequiredFields` must compute exactly
 // what the per-key scan it skips computed. The previous definition is the oracle.
 const declarations = new URL(
-  "../../crates/vize_canon/src/virtual_ts/helpers/declarations/",
+  "../../typechecker/typechecker/src/virtual_ts/helpers/declarations/",
   import.meta.url,
 );
 const line = (file: URL, name: string): string => {
@@ -240,7 +240,15 @@ void test("generated code and helpers only intersect $EmitRequiredFields, never 
   const root = fileURLToPath(new URL("../../", import.meta.url));
   const tracked = execFileSync(
     "git",
-    ["ls-files", "-z", "--", "crates/**/*.rs", "crates/**/*.txt", "crates/**/*.snap", "npm/cli"],
+    [
+      "ls-files",
+      "-z",
+      "--",
+      "crates/**/*.rs",
+      "crates/**/*.txt",
+      "crates/**/*.snap",
+      "cli/npm/vize",
+    ],
     {
       cwd: root,
       encoding: "utf8",

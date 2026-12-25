@@ -19,8 +19,8 @@ assert.ok(GITHUB_WORKSPACE && RUNNER_TEMP && GITHUB_ENV, "GitHub runner paths ar
 const workspace = realpathSync(GITHUB_WORKSPACE);
 assert.equal(checkout, path.join(workspace, ".vize-workflow-tools"));
 
-// A workflow's programs live in tools/ci/workflows/<name>/scripts/ (or, until every
-// workflow moves there, .github/scripts/workflows/<name>/); shared ones in tools/ci/lib/scripts/.
+// A workflow's programs live in .x/ci/workflows/<name>/scripts/ (or, until every
+// workflow moves there, .github/scripts/workflows/<name>/); shared ones in .x/ci/lib/scripts/.
 function owners(parent: string, nested: string): string[] {
   const directory = path.join(checkout, parent);
   if (!existsSync(directory)) return [];
@@ -31,7 +31,7 @@ function owners(parent: string, nested: string): string[] {
   });
 }
 const programs = [
-  ...owners("tools/ci/workflows", "scripts"),
+  ...owners(".x/ci/workflows", "scripts"),
   ...owners(".github/scripts/workflows", ""),
 ];
 assert.equal(programs.length, 1, "the sparse checkout must contain exactly one workflow");
@@ -54,7 +54,7 @@ function copyTree(source: string, target: string): void {
   }
 }
 const directory = mkdtempSync(path.join(realpathSync(RUNNER_TEMP), "vize-workflow-scripts-"));
-for (const relative of [owner!, "tools/ci/lib/scripts"]) {
+for (const relative of [owner!, ".x/ci/lib/scripts"]) {
   const source = path.join(checkout, relative);
   assert.ok(lstatSync(source).isDirectory(), "expected workflow script directory");
   copyTree(source, path.join(directory, relative));

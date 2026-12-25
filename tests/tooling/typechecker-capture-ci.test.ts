@@ -7,7 +7,7 @@ const root = fileURLToPath(new URL("../../", import.meta.url));
 
 test("capture never replaces the actual diagnostic assertion and the full tier stays unfiltered", () => {
   const binary = fs.readFileSync(
-    path.join(root, "crates/vize_canon/tests/fix_history_diagnostics.rs"),
+    path.join(root, "typechecker/typechecker/tests/fix_history_diagnostics.rs"),
     "utf8",
   );
   assert(binary.includes("pub(crate) mod fix_history_runner;"));
@@ -18,7 +18,7 @@ test("capture never replaces the actual diagnostic assertion and the full tier s
   );
   assert(!binary.includes("fn check_pack("));
   const rust = fs.readFileSync(
-    path.join(root, "crates/vize_canon/tests/support/fix_history_runner.rs"),
+    path.join(root, "typechecker/typechecker/tests/support/fix_history_runner.rs"),
     "utf8",
   );
   const comparison = rust.indexOf("let (compared_actual, compared_expected) =");

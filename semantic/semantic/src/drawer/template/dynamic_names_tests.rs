@@ -1,7 +1,7 @@
 use crate::{Drawer, DrawerOptions, ScopeKind, TemplateExpressionKind};
 use serde_json::{Value, json};
-use vize_armature::parse;
 use vize_carton::Allocator;
+use vize_parser::parse;
 
 fn component_usage_json(source: &str) -> Value {
     let allocator = Allocator::new();

@@ -1,7 +1,7 @@
 use super::{META, NoBrowserGlobalsInSsr, script_reads};
 use crate::{Linter, diagnostic::HelpLevel, rule::RuleRegistry};
 use oxc_span::SourceType;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 const ORIGINAL: &str = include_str!(
     "../../../../../../tests/_fixtures/differential/linter/ssr-script-setup-7982/WidthLabel.vue.txt"

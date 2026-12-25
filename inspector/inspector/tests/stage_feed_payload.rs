@@ -1,6 +1,6 @@
 //! The inspector payload's stage feed (P2-18): the `stageFeed` member of
 //! every `build_payload` result validates against the committed schema
-//! (`docs/davinci/plan/stage-ladder-feed.schema.json`) through the shared strict
+//! (`docs/next/plan/stage-ladder-feed.schema.json`) through the shared strict
 //! validator (TS-15), and its content is pinned exactly.
 
 #![expect(clippy::expect_used, reason = "tests assert by panicking")]
@@ -8,18 +8,18 @@
 use std::path::Path;
 
 use davinci_test_support::schema as schema_check;
-use vize_curator::inspector::{
+use vize_inspector::inspector::{
     InspectorOptions, InspectorSourceFile, InspectorTarget, InspectorTemplateSyntax, build_payload,
     serialize_payload,
 };
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 /// Load the committed schema relative to this crate's manifest.
 fn load_schema() -> serde_json::Value {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("..")
         .join("..")
-        .join("docs/davinci")
+        .join("docs/next")
         .join("plan")
         .join("stage-ladder-feed.schema.json");
     let text = std::fs::read_to_string(&path).expect("committed schema reads");

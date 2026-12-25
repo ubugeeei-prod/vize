@@ -3,7 +3,7 @@
 use crate::compile::{SsrLane, compile_ssr_on_lane};
 use crate::{SsrCompilerExperimentalOptions, SsrCompilerOptions};
 use vize_atelier_core::options::{CustomElementMatcher, TemplateSyntaxMode};
-use vize_l0::{Allocator, String, cstr};
+use vize_shared_lib::{Allocator, String, cstr};
 
 fn compile(source: &str, lane: SsrLane, is_ts: bool) -> String {
     let allocator = Allocator::new();

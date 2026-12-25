@@ -1,5 +1,5 @@
 ---
-source: crates/vize/tests/project_config_cli/typecheck.rs
+source: cli/vize/tests/project_config_cli/typecheck.rs
 expression: "serde_json::to_string_pretty(&report).unwrap()"
 ---
 {

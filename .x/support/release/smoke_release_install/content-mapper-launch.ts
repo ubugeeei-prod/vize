@@ -11,7 +11,7 @@ import { gunzipSync } from "node:zlib";
 import { copyDir, repoRoot } from "./process.ts";
 
 const SESSION = "tests/fixtures/release/content-mapper-launch-session.json";
-const FIXTURE_PROJECT = "crates/vize/tests/fixtures/content_mapper_project";
+const FIXTURE_PROJECT = "cli/vize/tests/fixtures/content_mapper_project";
 
 interface SessionFile {
   readonly requests: readonly Record<string, unknown>[];

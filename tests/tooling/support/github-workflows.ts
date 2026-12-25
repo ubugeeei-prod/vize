@@ -1,6 +1,6 @@
 import { requireResultOutputs } from "./composed-report-contract.ts";
 import { readAutomationPrograms } from "./automation-source.ts";
-import { withoutGeneratedHeader } from "../../../tools/support/ci/generated-header.ts";
+import { withoutGeneratedHeader } from "../../../.x/support/ci/generated-header.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import path from "node:path";
@@ -44,7 +44,7 @@ export function restorePinnedWildAction(
   return restored;
 }
 
-/** The Vite+ CLI release that `vpVersion` in tools/ci/lib/Actions.pkl pins. */
+/** The Vite+ CLI release that `vpVersion` in .x/ci/lib/Actions.pkl pins. */
 export const pinnedVpVersion = "1.8.0";
 
 type SetupStep = { uses?: string; with?: Record<string, unknown> };
@@ -294,7 +294,7 @@ export type DailyRustSourceWorkflow = {
 // Contracts run only when selected and navigation only for PRs touching Maestro;
 // each lane gets its own runner beside Clippy and doctests.
 export const RUST_SOURCE_LANES =
-  "${{ fromJSON(format('[\"clippy\"{0}{1}]', inputs.run-source-contracts && ',\"contracts\"' || '', github.event_name == 'pull_request' && contains(fromJSON(inputs.rust-plan).packages, 'vize_maestro') && ',\"navigation\"' || '')) }}";
+  "${{ fromJSON(format('[\"clippy\"{0}{1}]', inputs.run-source-contracts && ',\"contracts\"' || '', github.event_name == 'pull_request' && contains(fromJSON(inputs.rust-plan).packages, 'vize_language_server') && ',\"navigation\"' || '')) }}";
 
 export function requireDailySourceContracts(
   planWorkflow: { jobs: Record<string, DailySourceJob> },
@@ -331,7 +331,7 @@ export function requireDailySourceContracts(
       "--test-concurrency=1",
       "--test-reporter=spec",
       "--test-reporter-destination=stdout",
-      "--test-reporter=./tools/support/compat/github/test-case-reporter.ts",
+      "--test-reporter=./.x/support/compat/github/test-case-reporter.ts",
       '--test-reporter-destination="$VIZE_TEST_CASES"',
       "tests/tooling/davinci-assertion-lint.test.ts",
       "tests/tooling/davinci-consumer-migration-surfaces.test.mjs",

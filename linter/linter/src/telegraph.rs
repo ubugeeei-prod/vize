@@ -26,11 +26,11 @@
 use crate::diagnostic::{HelpRenderTarget, Severity, render_help};
 use crate::linter::LintResult;
 use crate::output::{OutputFormat, format_results};
-use vize_l0::String;
-use vize_l0::ToCompactString;
-use vize_l0::cstr;
-pub use vize_l0::telegraph::Emitter;
-use vize_l0::telegraph::Telegraph as CartonTelegraph;
+use vize_shared_lib::String;
+use vize_shared_lib::ToCompactString;
+use vize_shared_lib::cstr;
+pub use vize_shared_lib::telegraph::Emitter;
+use vize_shared_lib::telegraph::Telegraph as CartonTelegraph;
 
 /// A Patina lint result and its source text as a Telegraph message.
 #[derive(Debug, Clone)]
@@ -465,7 +465,7 @@ impl Emitter<LintTransmission> for LspEmitter {
 /// Future: Bridge to oxlint plugin system
 ///
 /// This will be implemented when oxlint provides plugin APIs.
-/// The bridge will allow vize_patina rules to be used as oxlint plugins.
+/// The bridge will allow vize_linter rules to be used as oxlint plugins.
 #[doc(hidden)]
 pub struct OxlintBridge {
     // Reserved for future implementation

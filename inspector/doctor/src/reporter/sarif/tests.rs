@@ -1,5 +1,5 @@
 use serde_json::Value;
-use vize_l0::{ToCompactString, cstr};
+use vize_shared_lib::{ToCompactString, cstr};
 
 use super::*;
 use crate::{

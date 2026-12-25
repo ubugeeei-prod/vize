@@ -26,7 +26,7 @@ function editorArchive(editor: string, verify: string, options: string[] = []) {
     steps(
       {
         program: "tar",
-        arguments: [...options, "-czf", archive, "-C", "editors", editor],
+        arguments: [...options, "-czf", archive, "-C", "language_tools/editors", editor],
         environment: { COPYFILE_DISABLE: "1", LC_ALL: "C", LANG: "C" },
       },
       nodeCommand(verify, archive),
@@ -43,20 +43,20 @@ export const buildTasks = defineTasks({
   "build:rust": task("cargo build --workspace", { input: cacheInputs.rust }),
   "build:runtime": noCacheTask(runTasks("build:native", "build:wasm", "build:packages")),
   "build:packages": noCacheTask(runInPackages("build", packedPackages)),
-  "build:native": noCacheTask(runPackageScriptDirectly("build", ["./npm/native"])),
+  "build:native": noCacheTask(runPackageScriptDirectly("build", ["./ffi/node"])),
   // The debug build preserves the token API wrappers in index.js and is reused by test:js.
-  "build:native:test": noCacheTask(runPackageScriptDirectly("build:debug", ["./npm/native"])),
-  "build:wasm": task(nodeTool("tasks/build-vitrine-wasm", "nodejs", "npm/builder/vite/wasm")),
+  "build:native:test": noCacheTask(runPackageScriptDirectly("build:debug", ["./ffi/node"])),
+  "build:wasm": task(nodeTool("tasks/build-vitrine-wasm", "nodejs", "builders/vite/wasm")),
   "build:wasm-web": task(nodeTool("tasks/build-vitrine-wasm", "web", "playground/src/wasm")),
   "build:vite-plugin": noCacheTask(
-    steps(runInPackages("build", ["./npm/cli"]), runInPackages("build", ["./npm/builder/vite"])),
+    steps(runInPackages("build", ["./cli/npm/vize"]), runInPackages("build", ["./builders/vite"])),
   ),
   "build:nuxt-stack": noCacheTask(
     runInPackages("build", [
-      "./npm/builder/vite-musea",
-      "./npm/framework/musea-nuxt",
-      "./npm/framework/nuxt-lint-config",
-      "./npm/framework/nuxt",
+      "./gallery/adapters/vite-plugin",
+      "./gallery/adapters/nuxt",
+      "./linter/adapters/nuxt-lint-config",
+      "./builders/nuxt",
     ]),
   ),
   "build:plugin": noCacheTask(runTask("build:vite-plugin")),
@@ -71,8 +71,8 @@ export const buildTasks = defineTasks({
   "package:vscode-extension": noCacheTask(
     runInVscodeExtension(packageVscodeExtension, assertVscodePackage),
   ),
-  "check:zed-extension": task("cargo check --manifest-path editors/zed/Cargo.toml", {
-    input: ["editors/zed/**"],
+  "check:zed-extension": task("cargo check --manifest-path language_tools/editors/zed/Cargo.toml", {
+    input: ["language_tools/editors/zed/**"],
   }),
   "package:zed-extension": editorArchive("zed", "editors/zed/assert-zed-package", [
     "--exclude",
@@ -101,5 +101,5 @@ export const buildTasks = defineTasks({
       ),
     ),
   ),
-  "install:plugin": noCacheTask("vp install --filter './npm/builder/vite'"),
+  "install:plugin": noCacheTask("vp install --filter './builders/vite'"),
 });

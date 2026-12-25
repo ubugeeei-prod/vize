@@ -77,10 +77,10 @@ fn relative_type_directive_loads_only_the_declared_global_component_entry() {
         "/// <reference types \t=\t '..\\..\\.histoire\\node_modules\\@histoire\\plugin-vue\\components.d.ts' />",
     ] {
         let ignored = r#"/// <reference types="../../.histoire/node_modules/@histoire/plugin-vue/unrelated" />"#;
-        let body = vize_l0::cstr!(
+        let body = vize_shared_lib::cstr!(
             "declare const existingGlobal: string;\r\ndeclare let text: `\r\n{directive}\r\n{ignored}\r\n`;\r\n{ignored}\r\n"
         );
-        let authored = vize_l0::cstr!("{directive}\r\n{body}");
+        let authored = vize_shared_lib::cstr!("{directive}\r\n{body}");
         std::fs::write(&env, &authored).unwrap();
         let files = collect_ambient_declaration_files(
             &core,
@@ -91,15 +91,15 @@ fn relative_type_directive_loads_only_the_declared_global_component_entry() {
 
         let target = normalize_input_path(&plugin.join("components.d.ts"));
         let literal = serde_json::to_string(&target.to_string_lossy().replace('\\', "/")).unwrap();
-        let stub = vize_l0::cstr!("// @vize-module-augmentation\nimport {literal};");
-        let mut overrides = vize_l0::FxHashMap::default();
+        let stub = vize_shared_lib::cstr!("// @vize-module-augmentation\nimport {literal};");
+        let mut overrides = vize_shared_lib::FxHashMap::default();
         assert_eq!(
             collect_installed_type_references(&files, &core, Some(&tsconfig), &mut overrides),
             [stub]
         );
         assert_eq!(
             overrides.get(&env).map(|source| source.as_str()),
-            Some(vize_l0::cstr!("{}\r\n{body}", " ".repeat(directive.len())).as_str()),
+            Some(vize_shared_lib::cstr!("{}\r\n{body}", " ".repeat(directive.len())).as_str()),
         );
         assert_eq!(std::fs::read_to_string(&env).unwrap(), authored.as_str());
         overrides.clear();
@@ -155,7 +155,7 @@ fn relative_type_directive_obeys_node_esm_and_ignores_directory_spelling() {
         "mode-override",
     ] {
         std::fs::write(
-            root.join(vize_l0::cstr!("{file}.d.ts")),
+            root.join(vize_shared_lib::cstr!("{file}.d.ts")),
             "declare const value: string;",
         )
         .unwrap();

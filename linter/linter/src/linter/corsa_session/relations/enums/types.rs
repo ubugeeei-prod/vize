@@ -1,5 +1,5 @@
 use super::super::Span;
-use vize_l0::String as CompactString;
+use vize_shared_lib::String as CompactString;
 
 /// A deep enum mismatch and the receiver enum names used in its diagnostic.
 #[derive(Clone)]

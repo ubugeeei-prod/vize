@@ -1,9 +1,9 @@
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l0::{Allocator, String};
-use vize_l2_to_l3::lower;
-use vize_l3::operand::{OperandRole as Role, ValueKind};
-use vize_l3::values_dump::Page as ValuesPage;
-use vize_l3::verify::verify;
+use vize_ir_l2_to_l3::lower;
+use vize_ir_l3::operand::{OperandRole as Role, ValueKind};
+use vize_ir_l3::values_dump::Page as ValuesPage;
+use vize_ir_l3::verify::verify;
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
+use vize_shared_lib::{Allocator, String};
 
 #[test]
 fn lowered_values_outlive_both_source_text_and_the_l2_arena() {
@@ -13,9 +13,9 @@ fn lowered_values_outlive_both_source_text_and_the_l2_arena() {
             r#"<Widget v-model:title.trim="title" @save.once.capture="save"><template #default="{ item }"><input disabled value="" :[field].prop="item" /><span v-if="ready">{{ item }}</span><span v-else>wait</span><p v-for="(value, key, index) in items">{{ value }}</p><!-- note --></template></Widget>"#,
         );
         let l2_arena = Allocator::default();
-        let (tree, errors) = vize_l1::markup::parse(&l2_arena, &source);
+        let (tree, errors) = vize_ir_l1::markup::parse(&l2_arena, &source);
         assert!(errors.is_empty(), "{errors:?}");
-        let s2 = vize_l1_to_l2::lower(&l2_arena, &tree, &errors);
+        let s2 = vize_ir_l1_to_l2::lower(&l2_arena, &tree, &errors);
         lower(&l3_arena, &s2.artifact.root)
     };
     assert_eq!(verify(&lowered.l3ir), []);
@@ -92,8 +92,8 @@ fn lowered_values_outlive_both_source_text_and_the_l2_arena() {
 
 #[test]
 fn an_l2_preserved_comment_is_copied_into_the_l3_arena() {
-    use vize_l0::{Box, Span, Vec};
-    use vize_l2::op::{CommentOp, Op, Region};
+    use vize_ir_l2::op::{CommentOp, Op, Region};
+    use vize_shared_lib::{Box, Span, Vec};
 
     let l3_arena = Allocator::default();
     let lowered = {

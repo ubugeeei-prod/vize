@@ -4,18 +4,18 @@ use super::{
 };
 use crate::lang::js::{NativeTemplateL2Ir, NativeTemplateOwner};
 use crate::query::Model;
-use vize_l0::Span;
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     embed::{
         EmbedSource,
         syntax::{ProgramOptions, parse_program_once},
     },
     markup::{SelectedTemplateComponent, SurfaceParseOptions},
+};
+use vize_shared_lib::Span;
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
 };
 
 fn native<'a>(arena: &'a Allocator, source: &'a str) -> NativeTemplateL2Ir<'a> {

@@ -17,5 +17,5 @@ aggregateMain(
     renderStorageSummary(
       parseStorageInventory(readFileSync(path.join(repoRoot, STORAGE_INVENTORY_REL), "utf8")),
     ),
-  "usage: node tools/support/compat/davinci/storage-summary.ts --write | --check | --summary [--out-dir <dir>]",
+  "usage: node .x/support/compat/next/storage-summary.ts --write | --check | --summary [--out-dir <dir>]",
 );

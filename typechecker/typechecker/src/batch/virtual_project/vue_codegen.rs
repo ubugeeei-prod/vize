@@ -8,7 +8,7 @@ use vize_carton::config::VueVersion;
 use vize_carton::{Allocator, profile};
 
 use vize_atelier_core::TemplateSyntaxMode;
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcDescriptor,
     croquis::{SfcCroquisOptions, analyze_sfc_descriptor_with_module_exports},
 };
@@ -57,7 +57,7 @@ pub(super) fn generate_vue_virtual_ts(
 ) -> CorsaResult<GeneratedVueFile> {
     // Analyses reading the same script text in the same dialect share one parse.
     let script_parse_arena = oxc_allocator::Allocator::default();
-    let script_parses = vize_croquis::script_parser::ScriptParses::new(&script_parse_arena);
+    let script_parses = vize_semantic::script_parser::ScriptParses::new(&script_parse_arena);
     let shared = Some(&script_parses);
     crate::virtual_ts::validate_reference_paths(&options.reference_paths).map_err(|error| {
         crate::batch::error::CorsaError::Configuration(vize_carton::cstr!(
@@ -101,7 +101,7 @@ pub(super) fn generate_vue_virtual_ts(
         return Ok(generic_syntax::refuse(path, source, descriptor));
     }
 
-    let view = match vize_atelier_sfc::prepare_root_patterned_template(
+    let view = match vize_compiler_sfc::prepare_root_patterned_template(
         descriptor,
         codegen_options.experimental_patterned_template,
         codegen_options.experimental_in_tag_comments,
@@ -267,7 +267,7 @@ pub(super) fn generate_vue_virtual_ts(
         options,
         codegen_options.typed_router.is_some()
             && template_ast.as_ref().is_some_and(|root| {
-                vize_atelier_sfc::script::resolve_template_used_identifiers(root)
+                vize_compiler_sfc::script::resolve_template_used_identifiers(root)
                     .used_ids
                     .contains("$route")
             }),

@@ -4,7 +4,7 @@
 //! Opaque and foreign values retain their classification and must not be
 //! interpreted as JavaScript merely because their source text looks familiar.
 
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use crate::op::{OpId, RegionId};
 
@@ -160,7 +160,7 @@ impl ValueKind {
 pub struct OperandValue<'a> {
     pub kind: ValueKind,
     /// A genuine attached handler ID; text never serializes this identity.
-    pub native_handler: Option<vize_l2::op::HandlerId>,
+    pub native_handler: Option<vize_ir_l2::op::HandlerId>,
     pub text: &'a str,
     /// Opaque reason or foreign dialect, empty for other kinds.
     pub qualifier: &'a str,

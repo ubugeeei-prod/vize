@@ -13,7 +13,7 @@
 //! display-toggle / content-prop rendering / DOM cloak removal is Vue's,
 //! not a fair `ui.*` core op.
 
-use vize_l0::{Span, String, ToCompactString, Vec};
+use vize_shared_lib::{Span, String, ToCompactString, Vec};
 
 use super::DynamicName;
 use crate::expr::ExprRef;

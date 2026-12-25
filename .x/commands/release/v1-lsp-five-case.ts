@@ -27,7 +27,7 @@ const PRODUCERS = {
     worker: "editor-five-case/worker.ts",
     selection: ["vscode-jsx"],
     binaries: ["vize", "vize-lsp"],
-    packages: ["editors/vscode/dist/vize.vsix"],
+    packages: ["language_tools/editors/vscode/dist/vize.vsix"],
     timeout: 1_800_000,
   },
 };
@@ -88,7 +88,9 @@ function main(name = "lsp-server") {
   );
   const binary = realpathSync(builtServer(messages));
   const binarySha256 = fileSha256(binary);
-  const manifest = JSON.parse(readFileSync(path.join(root, "npm/cli/package.json"), "utf8")) as {
+  const manifest = JSON.parse(
+    readFileSync(path.join(root, "cli/npm/vize/package.json"), "utf8"),
+  ) as {
     version: string;
   };
 
@@ -124,7 +126,7 @@ function main(name = "lsp-server") {
   };
   writeFileSync(path.join(raw, "context.json"), JSON.stringify(context, null, 2));
 
-  const worker = path.join(root, "tools/support/compat/v1", producer.worker);
+  const worker = path.join(root, ".x/support/compat/v1", producer.worker);
   const runs = ["source", "candidate"].map((lane) => {
     const cwd = path.join(raw, lane);
     mkdirSync(cwd);

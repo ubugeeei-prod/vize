@@ -2,8 +2,8 @@
 
 use super::{format, preservation::assert_preserved};
 use oxc_ast::ast::{BigIntLiteral, BigintBase, Expression};
-use vize_glyph::native_doc::{LineEnding, PrintOptions};
-use vize_l0::Allocator;
+use vize_formatter::native_doc::{LineEnding, PrintOptions};
+use vize_shared_lib::Allocator;
 
 mod custody;
 mod refusals;
@@ -81,27 +81,27 @@ fn selected_bigints_pin_all_bases_separators_and_complete_js_ts_outputs() {
         ("/*before*/1n/*after*/", "/*before*/1n/*after*/"),
     ] {
         for script in SCRIPTS {
-            let source = vize_l0::cstr!(
+            let source = vize_shared_lib::cstr!(
                 "<!--前--><template><!--keep--><p>{{{{{content} }}}}</p></template>{script}"
             );
             for width in WIDTHS {
                 for ending in [LineEnding::Lf, LineEnding::CrLf] {
                     let generated = newline(ending);
                     let expected = if width < 80 {
-                        vize_l0::cstr!(
+                        vize_shared_lib::cstr!(
                             "<!--keep--><p>{{{{{generated}    {body}{generated}  }}}}</p>"
                         )
                     } else {
-                        vize_l0::cstr!("<!--keep--><p>{{{{ {body} }}}}</p>")
+                        vize_shared_lib::cstr!("<!--keep--><p>{{{{ {body} }}}}</p>")
                     };
                     let output = format(&source, options(width, ending));
                     assert_eq!(output, expected, "{source} / {width} / {ending:?}");
-                    let replay = vize_l0::cstr!("<template>{output}</template>{script}");
+                    let replay = vize_shared_lib::cstr!("<template>{output}</template>{script}");
                     assert_eq!(format(&replay, options(width, ending)), output);
                 }
             }
         }
-        assert_preserved(&vize_l0::cstr!("{content} "));
+        assert_preserved(&vize_shared_lib::cstr!("{content} "));
     }
 }
 
@@ -122,24 +122,25 @@ fn bigints_keep_original_child_groups_and_operator_token_boundaries() {
         ("{a:1n+2n}", "{ a: 1n + 2n }", "{ a: 1n +\n      2n }"),
     ] {
         for script in SCRIPTS {
-            let source = vize_l0::cstr!("<template><p>{{{{{content} }}}}</p></template>{script}");
+            let source =
+                vize_shared_lib::cstr!("<template><p>{{{{{content} }}}}</p></template>{script}");
             for width in WIDTHS {
                 for ending in [LineEnding::Lf, LineEnding::CrLf] {
                     let generated = newline(ending);
                     let expected = if width < 80 {
                         let body = narrow.replace('\n', generated);
-                        vize_l0::cstr!("<p>{{{{{generated}    {body}{generated}  }}}}</p>")
+                        vize_shared_lib::cstr!("<p>{{{{{generated}    {body}{generated}  }}}}</p>")
                     } else {
-                        vize_l0::cstr!("<p>{{{{ {flat} }}}}</p>")
+                        vize_shared_lib::cstr!("<p>{{{{ {flat} }}}}</p>")
                     };
                     let output = format(&source, options(width, ending));
                     assert_eq!(output, expected, "{source} / {width} / {ending:?}");
-                    let replay = vize_l0::cstr!("<template>{output}</template>{script}");
+                    let replay = vize_shared_lib::cstr!("<template>{output}</template>{script}");
                     assert_eq!(format(&replay, options(width, ending)), output);
                 }
             }
         }
-        assert_preserved(&vize_l0::cstr!("{content} "));
+        assert_preserved(&vize_shared_lib::cstr!("{content} "));
     }
 }
 
@@ -155,22 +156,23 @@ fn bigint_tokens_comments_and_encoded_quote_gaps_keep_physical_lf_without_genera
         ("1n&#44;\n2n", "1n&#44;\n2n"),
     ] {
         for script in SCRIPTS {
-            let source = vize_l0::cstr!("<template><p>{{{{{content} }}}}</p></template>{script}");
+            let source =
+                vize_shared_lib::cstr!("<template><p>{{{{{content} }}}}</p></template>{script}");
             for width in WIDTHS {
                 for ending in [LineEnding::Lf, LineEnding::CrLf] {
                     let generated = newline(ending);
                     let output = format(&source, options(width, ending));
                     assert_eq!(
                         output,
-                        vize_l0::cstr!("<p>{{{{{generated}    {body}{generated}  }}}}</p>"),
+                        vize_shared_lib::cstr!("<p>{{{{{generated}    {body}{generated}  }}}}</p>"),
                         "{source} / {width} / {ending:?}"
                     );
-                    let replay = vize_l0::cstr!("<template>{output}</template>{script}");
+                    let replay = vize_shared_lib::cstr!("<template>{output}</template>{script}");
                     assert_eq!(format(&replay, options(width, ending)), output);
                 }
             }
         }
-        assert_preserved(&vize_l0::cstr!("{content} "));
+        assert_preserved(&vize_shared_lib::cstr!("{content} "));
     }
 }
 
@@ -183,17 +185,18 @@ fn bigint_original_comment_and_encoded_quote_tails_keep_exact_lf_crlf_and_tabs()
         ("1n&#32;\n", "1n&#32;", "\n"),
     ] {
         for script in SCRIPTS {
-            let source = vize_l0::cstr!("<template><p>{{{{{content}}}}}</p></template>{script}");
+            let source =
+                vize_shared_lib::cstr!("<template><p>{{{{{content}}}}}</p></template>{script}");
             for width in WIDTHS {
                 for ending in [LineEnding::Lf, LineEnding::CrLf] {
                     let generated = newline(ending);
                     let output = format(&source, options(width, ending));
                     assert_eq!(
                         output,
-                        vize_l0::cstr!("<p>{{{{{generated}    {body}{tail}}}}}</p>"),
+                        vize_shared_lib::cstr!("<p>{{{{{generated}    {body}{tail}}}}}</p>"),
                         "{source} / {width} / {ending:?}"
                     );
-                    let replay = vize_l0::cstr!("<template>{output}</template>{script}");
+                    let replay = vize_shared_lib::cstr!("<template>{output}</template>{script}");
                     assert_eq!(format(&replay, options(width, ending)), output);
                 }
             }
@@ -206,7 +209,8 @@ fn bigint_original_comment_and_encoded_quote_tails_keep_exact_lf_crlf_and_tabs()
 fn original_bigint_sequence_descriptor_and_language_profile_require_actual_physical_lf() {
     for script in SCRIPTS {
         let arena = Allocator::default();
-        let source = vize_l0::cstr!("<template>{{{{1n,&#39;//x&#39;\n,2n}}}}</template>{script}");
+        let source =
+            vize_shared_lib::cstr!("<template>{{{{1n,&#39;//x&#39;\n,2n}}}}</template>{script}");
         let owner = crate::selected(&arena, &source);
         let original = crate::operands(&owner);
         let syntax = original.first().unwrap().syntax();
@@ -222,7 +226,7 @@ fn original_bigint_sequence_descriptor_and_language_profile_require_actual_physi
             matches!(sequence.expressions.first().unwrap(), Expression::BigIntLiteral(literal) if literal.value.as_str() == "1" && literal.base == BigintBase::Decimal)
         );
         for terminator in ["", "\r", "&#10;"] {
-            let source = vize_l0::cstr!(
+            let source = vize_shared_lib::cstr!(
                 "<template>{{{{1n,&#39;//x&#39;{terminator},2n}}}}</template>{script}"
             );
             let descriptor = super::Vue.observe_descriptor(
@@ -236,7 +240,7 @@ fn original_bigint_sequence_descriptor_and_language_profile_require_actual_physi
             );
             assert!(descriptor.admitted().is_err(), "{source}");
             assert!(descriptor.issues().iter().any(|issue| issue.code
-                == vize_l1::container::vue::DescriptorIssueCode::UnsupportedBoundary));
+                == vize_ir_l1::container::vue::DescriptorIssueCode::UnsupportedBoundary));
             assert!(core::ptr::eq(descriptor.source(), source.as_str()));
         }
     }
@@ -244,11 +248,11 @@ fn original_bigint_sequence_descriptor_and_language_profile_require_actual_physi
 
 #[test]
 fn original_bigint_method_double_closer_keeps_earliest_selected_safety_refusal() {
-    use vize_glyph::native_doc::{NativeTemplateRefusal, native_template_document};
-    use vize_l1::embed::syntax::EmbedHole;
+    use vize_formatter::native_doc::{NativeTemplateRefusal, native_template_document};
+    use vize_ir_l1::embed::syntax::EmbedHole;
     for script in SCRIPTS {
         let arena = Allocator::default();
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<template>{{{{1n}}}}<p>{{{{/*原*/ {{a:1n,b(){{}}}} }}}}</p></template>{script}"
         );
         assert_eq!(
@@ -283,7 +287,7 @@ fn original_bigint_method_double_closer_keeps_earliest_selected_safety_refusal()
         assert_eq!(syntax.source().span(), view.span());
         assert_eq!(operand.content_span().slice(&source), operand.raw_content());
         assert_eq!(
-            vize_l1::markup::check_fidelity(&owner.component().carrier().tree),
+            vize_ir_l1::markup::check_fidelity(&owner.component().carrier().tree),
             Ok(())
         );
     }

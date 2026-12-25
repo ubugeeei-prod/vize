@@ -20,7 +20,7 @@ use oxc_ast_visit::{
 use oxc_syntax::scope::ScopeFlags;
 
 use alloc::vec::Vec as StdVec;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::options::BindingKind;
 use super::prefix::PrefixScope;

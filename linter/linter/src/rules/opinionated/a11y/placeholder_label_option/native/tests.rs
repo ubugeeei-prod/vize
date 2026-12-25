@@ -2,7 +2,7 @@ mod support;
 use crate::native::template::NativeTemplateLintRefusal as Refusal;
 use crate::{HelpLevel, Locale, Severity};
 use support::*;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 #[test]
 fn all_four_originals_keep_every_legacy_byte_three_direct_values_match_native_and_optgroup_refuses()
@@ -147,7 +147,7 @@ fn text_derived_bound_entity_grouped_unknown_or_late_invalid_values_never_return
 
 #[test]
 fn actual_callback_selection_and_original_host_modes_remain_fail_closed() {
-    use vize_l0::config::VueVersion;
+    use vize_shared_lib::config::VueVersion;
     pair(
         &configured().with_disabled_rules(vec![RULE.into()]),
         "<input>",

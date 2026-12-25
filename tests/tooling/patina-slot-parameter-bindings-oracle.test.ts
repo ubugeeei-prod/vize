@@ -4,7 +4,7 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { test } from "node:test";
-import { reviewedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
+import { reviewedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 interface Packet {
   filePath: string;
@@ -276,7 +276,7 @@ await test("whole parameter goals preserve both policies and complete pinned off
   assert.equal(golden.records.length, 48);
   const req = createRequire(
     process.env.VIZE_SLOT_VALIDITY_ORACLE_MANIFEST ??
-      path.join(root, "tools/benchmarks/scripts/package.json"),
+      path.join(root, ".x/benchmarks/scripts/package.json"),
   );
   const artifact = path.join(root, "target/differential/slot-parameter-bindings-oracle.json");
   fs.mkdirSync(path.dirname(artifact), { recursive: true });

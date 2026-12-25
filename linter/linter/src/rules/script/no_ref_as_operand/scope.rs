@@ -2,7 +2,7 @@ use oxc_ast::ast::{
     BindingPattern, Expression, ImportDeclarationSpecifier, Statement, TSType, TSTypeName,
     VariableDeclaration, VariableDeclarationKind,
 };
-use vize_l0::{CompactString, FxHashMap};
+use vize_shared_lib::{CompactString, FxHashMap};
 
 mod hoisted;
 pub(super) use hoisted::collect_function_scope;
@@ -314,8 +314,10 @@ pub(super) fn prime_scope_bindings(statements: &[Statement<'_>], frame: &mut Fra
     }
 }
 
-fn imported_ref_type_names(statements: &[Statement<'_>]) -> vize_l0::FxHashSet<CompactString> {
-    let mut names = vize_l0::FxHashSet::default();
+fn imported_ref_type_names(
+    statements: &[Statement<'_>],
+) -> vize_shared_lib::FxHashSet<CompactString> {
+    let mut names = vize_shared_lib::FxHashSet::default();
     for statement in statements {
         let Statement::ImportDeclaration(import) = statement else {
             continue;
@@ -338,7 +340,7 @@ fn imported_ref_type_names(statements: &[Statement<'_>]) -> vize_l0::FxHashSet<C
 
 fn function_returns_ref(
     function: &oxc_ast::ast::Function<'_>,
-    ref_types: &vize_l0::FxHashSet<CompactString>,
+    ref_types: &vize_shared_lib::FxHashSet<CompactString>,
 ) -> bool {
     let Some(annotation) = &function.return_type else {
         return false;

@@ -24,10 +24,10 @@ use std::{
 };
 
 use rayon::iter::{IntoParallelRefIterator, ParallelIterator};
-use vize_l0::{String, cstr, profile, profiler::global_profiler};
+use vize_shared_lib::{String, cstr, profile, profiler::global_profiler};
 
 use crate::profile_support;
-use vize_curator::profile::{
+use vize_inspector::profile::{
     ProfileFileRow, ProfilePhase, ProfilePhaseKind, ProfileReport, print_profile_report,
 };
 
@@ -150,7 +150,7 @@ pub(crate) fn run(args: BuildArgs) {
     // hold still for the whole compile phase: let the compiles share one view
     // of the imported type modules, reading and resolving each one once
     // instead of once per SFC.
-    let type_resolution_batch = vize_atelier_sfc::begin_type_resolution_batch();
+    let type_resolution_batch = vize_compiler_sfc::begin_type_resolution_batch();
     let mut compile_settings = CompileFileSettings::resolve(&args, build_config);
     if !stats_only {
         compile_settings.preprocessed_styles =

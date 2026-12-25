@@ -179,7 +179,9 @@ provide('theme', 'dark')"#,
     output.push_str("\n\n== Markdown ==\n");
     output.push_str(tree.to_markdown(analyzer.registry()).as_str());
 
-    assert_snapshot!(output);
+    insta::with_settings!({ prepend_module_to_snapshot => false }, {
+        insta::assert_snapshot!("provide_inject_shared_child_branch_provider_context", output);
+    });
 }
 
 #[test]
@@ -260,8 +262,8 @@ fn test_snapshot_partial_shared_child_branches() {
     assert_snapshot!(output);
 }
 
-fn script_analysis(script: &str, components: &[&str]) -> vize_croquis::Croquis {
-    let mut analyzer = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+fn script_analysis(script: &str, components: &[&str]) -> vize_semantic::Croquis {
+    let mut analyzer = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     for component in components {
         analyzer

@@ -6,7 +6,7 @@ use crate::native::template::{
     NativeTemplateAttributeKind, NativeTemplateElement, NativeTemplateLintContext,
     NativeTemplateLintRefusal, NativeTemplateRule,
 };
-use vize_l1::markup::ComponentTagAnalysis;
+use vize_ir_l1::markup::ComponentTagAnalysis;
 
 impl NativeTemplateRule for NoDeprecatedInlineTemplate {
     fn run_on_template<'a>(

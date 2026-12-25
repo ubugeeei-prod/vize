@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
-import { certifyFallthroughSourceFields } from "../../../../tools/support/compat/content-mapper/shared-usage-gates-transition.ts";
+import { certifyFallthroughSourceFields } from "../../../../.x/support/compat/content-mapper/shared-usage-gates-transition.ts";
 import { jsxRequiredKeysPredecessor } from "./experimental-router-jsx-required-keys.ts";
 import { jsxUnionSpreadPredecessor } from "./experimental-router-jsx-union-spread.ts";
 import { withDefaultsUndefinedPredecessor } from "./experimental-router-with-defaults-undefined.ts";

@@ -1,6 +1,6 @@
 use serde_json::{Value, json};
 use vize_carton::i18n::translator;
-use vize_patina::{HelpLevel, LintPreset, LintResult, Linter, Locale, Severity};
+use vize_linter::{HelpLevel, LintPreset, LintResult, Linter, Locale, Severity};
 
 pub const RULE: &str = "vue/component-file-name-casing";
 pub const SOURCE: &str = "<div>Content</div>";

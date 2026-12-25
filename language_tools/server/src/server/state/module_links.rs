@@ -14,7 +14,7 @@ use std::{
     sync::{Arc, Weak},
 };
 use vize_carton::config::ProjectModel;
-use vize_l0::config::TypeCheckerConfig;
+use vize_shared_lib::config::TypeCheckerConfig;
 mod mutation;
 pub(super) mod physical;
 #[cfg(test)]

@@ -3,7 +3,7 @@
 use std::cell::{OnceCell, RefCell};
 
 use memchr::memmem;
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 
 use super::js_source::{imports_from_vue, source_may_define_component_options};
 

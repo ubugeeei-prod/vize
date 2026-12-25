@@ -6,7 +6,7 @@ import path from "node:path";
 import { sha256 } from "./manifest.mjs";
 
 export const JSON_LAYOUT_SOURCE = {
-  owner: "crates/vize_glyph/src/json/tests.rs",
+  owner: "formatter/formatter/src/json/tests.rs",
   originalSha256: "6eab822e3e37f81798f1e4254c4a3438f9ee80eead89bd6618fe966e1ecb5f49",
   originalAsset:
     "tests/_fixtures/differential/formatter-history/source-witnesses/json-tests.19ceb.txt",

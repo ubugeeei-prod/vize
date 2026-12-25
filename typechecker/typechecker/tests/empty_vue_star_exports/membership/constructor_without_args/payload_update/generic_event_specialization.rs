@@ -111,7 +111,7 @@ mod tests {
                 assert!(std::panic::catch_unwind(|| source_before_base(path, changed)).is_err());
             }
         }
-        let physical = vize_canon::virtual_ts::SHARED_PREAMBLE_DTS;
+        let physical = vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS;
         let current = super::super::integrated_source::preamble_before_input_and_overload(physical);
         authenticate(&preamble_before(&current), &record["preamble"]["before"]);
         assert!(std::panic::catch_unwind(|| preamble_before(&format!("{current}\n"))).is_err());

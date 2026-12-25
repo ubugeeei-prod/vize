@@ -41,13 +41,13 @@ use crate::{
     diagnostic::LintSummary,
     preset::LintPreset,
 };
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
-use vize_croquis::Croquis;
-use vize_l0::Allocator;
-use vize_l0::String;
-use vize_l0::ToCompactString;
-use vize_l0::dialect::VueDialect;
-use vize_l0::profile;
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_semantic::Croquis;
+use vize_shared_lib::Allocator;
+use vize_shared_lib::String;
+use vize_shared_lib::ToCompactString;
+use vize_shared_lib::dialect::VueDialect;
+use vize_shared_lib::profile;
 
 use super::PendingLintResult;
 use super::config::{LintResult, Linter};
@@ -65,10 +65,10 @@ pub(crate) enum TemplateAnalysis<'a> {
 
 pub(crate) struct SfcTemplateLintInput<'a> {
     pub filename: &'a str,
-    pub template: &'a vize_atelier_sfc::SfcTemplateBlock<'a>,
+    pub template: &'a vize_compiler_sfc::SfcTemplateBlock<'a>,
     pub allocator: &'a Allocator,
     pub l2: &'a crate::markup::LintInput<'a>,
-    pub descriptor: &'a vize_atelier_sfc::SfcDescriptor<'a>,
+    pub descriptor: &'a vize_compiler_sfc::SfcDescriptor<'a>,
     pub analysis: TemplateAnalysis<'a>,
 }
 
@@ -125,7 +125,7 @@ impl Linter {
         source: &'a str,
         filename: &str,
         shared: Option<(
-            &'a vize_atelier_sfc::SfcDescriptor<'a>,
+            &'a vize_compiler_sfc::SfcDescriptor<'a>,
             &'a dyn crate::linter::sfc_scripts::ScriptParses,
         )>,
     ) -> PendingLintResult {
@@ -270,7 +270,7 @@ impl Linter {
         &self,
         source: &str,
         filename: &str,
-        lang: vize_atelier_jsx::JsxLang,
+        lang: vize_compiler_jsx::JsxLang,
     ) -> LintResult {
         let mut result = self.lint_jsx_without_types(source, filename, lang);
         #[cfg(not(target_arch = "wasm32"))]
@@ -300,7 +300,7 @@ impl Linter {
         &self,
         source: &str,
         filename: &str,
-        lang: vize_atelier_jsx::JsxLang,
+        lang: vize_compiler_jsx::JsxLang,
     ) -> PendingLintResult {
         let capacity = (source.len() * 4).max(self.initial_capacity);
         let allocator = Allocator::with_capacity(capacity);
@@ -351,7 +351,7 @@ impl Linter {
         let oxc_allocator = oxc_allocator::Allocator::default();
         let parsed = profile!(
             "patina.jsx.parse",
-            vize_atelier_jsx::parse_module(&oxc_allocator, source, lang)
+            vize_compiler_jsx::parse_module(&oxc_allocator, source, lang)
         );
         let mut result: PendingLintResult =
             Self::jsx_diagnostics_lint_result(filename, &parsed.diagnostics).into();

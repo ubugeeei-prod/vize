@@ -6,7 +6,7 @@
 //! module-level type and no model adds an `update:` event. Any other binding
 //! of the name keeps its meaning, and the contract is declared beside it.
 
-use vize_croquis::Croquis;
+use vize_semantic::Croquis;
 
 use crate::virtual_ts::generator::setup_scope::define_emits_type_requires_setup_scope;
 use crate::virtual_ts::helpers::hygiene::authored_binding;

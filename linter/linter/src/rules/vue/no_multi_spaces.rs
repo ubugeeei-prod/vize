@@ -21,7 +21,7 @@ use crate::diagnostic::{Fix, LintDiagnostic, Severity, TextEdit};
 use crate::ir::ByteRange;
 use crate::markup::{MarkupContext, MarkupElement, MarkupRule, MarkupTraversal};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::{ElementNode, InterpolationNode};
+use vize_ast::{ElementNode, InterpolationNode};
 
 mod blocks;
 pub(crate) mod regions;

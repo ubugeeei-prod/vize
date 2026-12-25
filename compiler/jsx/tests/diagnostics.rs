@@ -5,8 +5,8 @@
 mod common;
 
 use common::{lower_all, root_element};
-use vize_atelier_jsx::{JsxLang, lower_source};
-use vize_l0::Allocator;
+use vize_compiler_jsx::{JsxLang, lower_source};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn valid_source_has_no_diagnostics() {
@@ -56,7 +56,7 @@ fn attribute_value_location_round_trips() {
     let src = "const a = <div title=\"hello\"/>;";
     let out = lower_all(&bump, src);
     let attr = match &root_element(&out.roots[0].root).props[0] {
-        vize_relief::PropNode::Attribute(a) => a,
+        vize_ast::PropNode::Attribute(a) => a,
         _ => panic!("expected attribute"),
     };
     let value = attr.value.as_ref().unwrap();
@@ -70,11 +70,12 @@ fn line_and_column_derive_from_the_span_offset() {
     let bump = Allocator::new();
     // `<div/>` begins at column 1 of line 2 (0-indexed: line 1, column 0).
     // Nodes store byte offsets only; line/column are derived at the edges
-    // that render them, via `vize_l0::line_index` (Davinci P1-4).
+    // that render them, via `vize_shared_lib::line_index` (Davinci P1-4).
     let src = "x;\n<div/>;";
     let out = lower_all(&bump, src);
     let loc = &root_element(&out.roots[0].root).loc;
-    let (line, column) = vize_l0::line_index::offset_to_line_col(src, loc.span.start as usize);
+    let (line, column) =
+        vize_shared_lib::line_index::offset_to_line_col(src, loc.span.start as usize);
     assert_eq!(line, 1);
     assert_eq!(column, 0);
 }
@@ -82,7 +83,7 @@ fn line_and_column_derive_from_the_span_offset() {
 /// The shapes below all used to lower to something meaningless with no signal
 /// at all: the component rendered wrong and nothing said so (#3421).
 fn diagnostic_texts<'d>(
-    out: &'d vize_atelier_jsx::LowerOutput<'_>,
+    out: &'d vize_compiler_jsx::LowerOutput<'_>,
 ) -> std::vec::Vec<(bool, &'d str)> {
     out.diagnostics
         .iter()

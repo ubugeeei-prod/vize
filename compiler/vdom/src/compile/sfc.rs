@@ -11,9 +11,9 @@ use vize_atelier_core::{
         CodegenExperimentalOptions, CodegenOptions, CustomElementMatcher, TemplateSyntaxMode,
     },
 };
-use vize_l0::dump::capture::{CaptureOutcome, CaptureSink, NoCapture};
-use vize_l0::{Allocator, String, profile};
-use vize_l4::targets::dom::artifact::SurfacePreflight;
+use vize_compiler_emitter::targets::dom::artifact::SurfacePreflight;
+use vize_shared_lib::dump::capture::{CaptureOutcome, CaptureSink, NoCapture};
+use vize_shared_lib::{Allocator, String, profile};
 
 use super::recorded_map::RecordedMap;
 
@@ -55,7 +55,7 @@ pub(super) fn compile_template_inner_for_sfc_with_sections<'a>(
 /// shared with the SSR direct lane.
 pub(super) fn direct_template_source(
     source: &str,
-    directive_contracts: &vize_l0::config::DirectiveContracts,
+    directive_contracts: &vize_shared_lib::config::DirectiveContracts,
 ) -> bool {
     selector::l2_sfc_fast_path_supported_source(source)
         && !stage_options::source_may_contain_patterned_template_syntax(source)

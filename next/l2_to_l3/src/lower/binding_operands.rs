@@ -1,7 +1,7 @@
-use vize_l0::Span;
-use vize_l2::{expr::ExprRef, op as l2};
-use vize_l3::op::OpId;
-use vize_l3::operand::OperandRole as Role;
+use vize_ir_l2::{expr::ExprRef, op as l2};
+use vize_ir_l3::op::OpId;
+use vize_ir_l3::operand::OperandRole as Role;
+use vize_shared_lib::Span;
 
 use super::{Cx, binding_span};
 
@@ -20,8 +20,8 @@ impl<'a> Cx<'a> {
                         id,
                         Role::Value,
                         Some(target),
-                        vize_l3::operand::OperandValue {
-                            kind: vize_l3::operand::ValueKind::NativeHandler,
+                        vize_ir_l3::operand::OperandValue {
+                            kind: vize_ir_l3::operand::ValueKind::NativeHandler,
                             native_handler: Some(handler),
                             text: "",
                             qualifier: "",

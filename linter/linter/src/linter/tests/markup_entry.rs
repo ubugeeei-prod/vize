@@ -4,8 +4,8 @@ use crate::linter::{LintResult, Linter};
 use crate::markup::L2Markup;
 use crate::rule::RuleRegistry;
 use crate::rules::{a11y::ImgAlt, vue::NoMultiSpaces};
-use vize_atelier_jsx::JsxLang;
-use vize_l0::Allocator;
+use vize_compiler_jsx::JsxLang;
+use vize_shared_lib::Allocator;
 
 fn linter() -> Linter {
     let mut registry = RuleRegistry::new();
@@ -28,7 +28,7 @@ fn a_jsx_root_artifact_lints_like_lint_jsx() {
     let source = "const A = () => <div  id=\"x\"><img src=\"a.png\" />{a  +  b}</div>;";
     let allocator = Allocator::new();
     let lowered =
-        vize_atelier_jsx::lower_source(&allocator, allocator.as_oxc(), source, JsxLang::Jsx);
+        vize_compiler_jsx::lower_source(&allocator, allocator.as_oxc(), source, JsxLang::Jsx);
     let [root] = lowered.roots.as_slice() else {
         panic!("one render root");
     };
@@ -49,10 +49,10 @@ fn a_sealed_artifact_lints_as_embedded_markup() {
     let linter = linter();
     let source = "<img src=\"a.png\">";
     let allocator = Allocator::new();
-    let (tree, _, errors) = vize_l1::markup::parse_with_authored_diagnostics(&allocator, source);
-    let lowered = vize_l1_to_l2::lower_preserving_comments(&allocator, &tree, &errors);
-    let artifact =
-        vize_l2::artifact::L2Template::try_new(lowered.artifact).expect("a valid sealed artifact");
+    let (tree, _, errors) = vize_ir_l1::markup::parse_with_authored_diagnostics(&allocator, source);
+    let lowered = vize_ir_l1_to_l2::lower_preserving_comments(&allocator, &tree, &errors);
+    let artifact = vize_ir_l2::artifact::L2Template::try_new(lowered.artifact)
+        .expect("a valid sealed artifact");
     let markup = L2Markup::from_artifact(&artifact);
     assert!(!markup.is_template());
 

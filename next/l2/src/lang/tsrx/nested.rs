@@ -20,8 +20,8 @@ use oxc_ast::ast::{
     LogicalOperator, Statement, UnaryOperator,
 };
 use oxc_span::GetSpan;
-use vize_l0::Span;
-use vize_l1::markup::tsrx::{Region, TsrxModule};
+use vize_ir_l1::markup::tsrx::{Region, TsrxModule};
+use vize_shared_lib::Span;
 
 use super::emit::{self, Context};
 use super::{TsrxIssue, TsrxIssueKind, expression};

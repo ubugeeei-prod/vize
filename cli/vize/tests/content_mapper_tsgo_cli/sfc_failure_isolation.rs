@@ -5,7 +5,7 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_l0::String as CompactString;
+use vize_shared_lib::String as CompactString;
 
 use super::{TSGO_ENV, check_project, install_mapper_manifest, install_vue_package, output_text};
 
@@ -116,7 +116,7 @@ fn host() -> Option<PathBuf> {
 fn check(tsgo: &Path, broken: &str, source: &str, newline: &str) -> Vec<CompactString> {
     let project = project(broken, source, newline);
     let output = check_project(tsgo, project.path(), "tsconfig.json");
-    let label = vize_l0::cstr!("{broken} {newline:?}\n{}", output_text(&output));
+    let label = vize_shared_lib::cstr!("{broken} {newline:?}\n{}", output_text(&output));
     assert!(output.stderr.is_empty(), "{label}");
     assert_eq!(output.status.code(), Some(2), "{label}");
     sorted(
@@ -151,10 +151,10 @@ fn a_failing_sfc_never_hides_an_unrelated_project_diagnostic() {
 #[test]
 fn an_sfc_script_syntax_error_hides_only_what_a_module_syntax_error_hides() {
     let Some(tsgo) = host() else { return };
-    let sfc = vize_l0::cstr!(
+    let sfc = vize_shared_lib::cstr!(
         "<script setup lang=\"ts\">\n{SYNTAX_ERROR_SCRIPT}</script>\n<template><div>{{{{ a }}}}</div></template>\n"
     );
-    let module = vize_l0::cstr!("{SYNTAX_ERROR_SCRIPT}export {{}};\n");
+    let module = vize_shared_lib::cstr!("{SYNTAX_ERROR_SCRIPT}export {{}};\n");
     for newline in ["\n", "\r\n"] {
         assert_eq!(
             check(&tsgo, "broken.ts", &module, newline),

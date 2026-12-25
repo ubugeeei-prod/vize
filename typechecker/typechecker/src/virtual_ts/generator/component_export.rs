@@ -2,7 +2,7 @@ use crate::virtual_ts::types::{
     AuthoredDefaultKind, VirtualTsCheckOptions, VirtualTsGenerationOptions,
 };
 use vize_carton::{String, append};
-use vize_croquis::Croquis;
+use vize_semantic::Croquis;
 
 use super::emits::EmitsInfo;
 mod generic;

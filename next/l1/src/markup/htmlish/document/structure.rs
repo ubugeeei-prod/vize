@@ -1,7 +1,7 @@
 //! Bounded HTML element ancestry from the sole original Document event tape.
 //! No Component surface, external event vectors, reparse or DOM payloads enter.
 
-use vize_l0::{Namespace, Span, Vec};
+use vize_shared_lib::{Namespace, Span, Vec};
 
 use super::{DocumentLexicalRefusal, ParsedDocument};
 
@@ -106,13 +106,13 @@ pub enum DocumentHtmlRefusal {
 /// This view borrows the actual original lexer owner and arena.
 ///
 /// ```compile_fail
-/// use vize_l1::markup::htmlish::document::DocumentHtmlStructure;
+/// use vize_ir_l1::markup::htmlish::document::DocumentHtmlStructure;
 /// fn requires_clone<T: Clone>() {}
 /// requires_clone::<DocumentHtmlStructure<'static, 'static>>();
 /// ```
 ///
 /// ```compile_fail
-/// use vize_l1::markup::htmlish::document::DocumentHtmlStructure;
+/// use vize_ir_l1::markup::htmlish::document::DocumentHtmlStructure;
 /// fn forge<'o, 'a>(original: DocumentHtmlStructure<'o, 'a>) -> DocumentHtmlStructure<'o, 'a> {
 ///     DocumentHtmlStructure { ..original }
 /// }
@@ -149,13 +149,13 @@ impl<'o, 'a> DocumentHtmlStructure<'o, 'a> {
 /// A readonly element borrowing its genuine source-owned structure.
 ///
 /// ```compile_fail
-/// use vize_l1::markup::htmlish::document::DocumentHtmlElement;
+/// use vize_ir_l1::markup::htmlish::document::DocumentHtmlElement;
 /// fn requires_clone<T: Clone>() {}
 /// requires_clone::<DocumentHtmlElement<'static, 'static, 'static>>();
 /// ```
 ///
 /// ```compile_fail
-/// use vize_l1::markup::htmlish::document::DocumentHtmlElement;
+/// use vize_ir_l1::markup::htmlish::document::DocumentHtmlElement;
 /// fn forge<'s, 'o, 'a>(original: DocumentHtmlElement<'s, 'o, 'a>) -> DocumentHtmlElement<'s, 'o, 'a> {
 ///     DocumentHtmlElement { ..original }
 /// }

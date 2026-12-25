@@ -1,5 +1,5 @@
 use super::*;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 #[test]
 fn native_js_ts_program_retains_original_jsdoc_receipt_after_owner_move() {

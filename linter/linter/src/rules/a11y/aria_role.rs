@@ -18,7 +18,7 @@ use crate::diagnostic::Severity;
 use crate::ir::ByteRange;
 use crate::markup::{MarkupBindingKind, MarkupContext, MarkupElement, MarkupRule, MarkupTraversal};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::{ElementNode, PropNode, SourceLocation};
+use vize_ast::{ElementNode, PropNode, SourceLocation};
 
 use super::helpers::string_literal_value;
 use module_roles::is_module_role;
@@ -288,13 +288,13 @@ impl Rule for AriaRole {
                 PropNode::Directive(dir) => {
                     // Check :role or v-bind:role with static value
                     if dir.name == "bind"
-                        && let Some(vize_relief::ExpressionNode::Simple(arg)) = &dir.arg
+                        && let Some(vize_ast::ExpressionNode::Simple(arg)) = &dir.arg
                         && arg.is_static
                         && arg.content == "role"
                     {
                         // For dynamic roles, we can only check if the entire
                         // expression is a single string/template literal.
-                        if let Some(vize_relief::ExpressionNode::Simple(expr)) = &dir.exp
+                        if let Some(vize_ast::ExpressionNode::Simple(expr)) = &dir.exp
                             && let Some(role) = string_literal_value(expr.content)
                         {
                             self.check_role(ctx, role, &dir.loc);

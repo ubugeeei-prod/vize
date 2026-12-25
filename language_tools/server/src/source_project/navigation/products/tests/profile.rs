@@ -81,7 +81,7 @@ fn paired_original_navigation_requests() {
         project.notify_host_change(&uri);
     };
     for repeats in [1, 8, 64] {
-        let mut source = vize_l0::String::from("<script setup>let value=0;");
+        let mut source = vize_shared_lib::String::from("<script setup>let value=0;");
         for _ in 0..repeats {
             source.push_str("value++;");
         }
@@ -95,14 +95,15 @@ fn paired_original_navigation_requests() {
         {
             compare(
                 &source,
-                &vize_l0::cstr!("uses-{repeats}-{index}"),
+                &vize_shared_lib::cstr!("uses-{repeats}-{index}"),
                 at as u32,
             );
         }
     }
     corpus::originals(|_, name, source| {
-        let arena = vize_l0::Allocator::default();
-        let owner = vize_l1_to_l2::native_file::lower_sfc_native(&arena, source, corpus::options());
+        let arena = vize_shared_lib::Allocator::default();
+        let owner =
+            vize_ir_l1_to_l2::native_file::lower_sfc_native(&arena, source, corpus::options());
         let Some(native) = owner.admitted() else {
             return;
         };

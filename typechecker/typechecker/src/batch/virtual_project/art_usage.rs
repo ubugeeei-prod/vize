@@ -3,9 +3,9 @@ use std::path::Path;
 use vize_atelier_core::{
     ParserOptions, TemplateSyntaxMode, parser::parse_with_options_and_template_syntax,
 };
-use vize_atelier_sfc::{SfcDescriptor, script::resolve_template_used_identifiers};
 use vize_carton::{Allocator, FxHashSet, String as CompactString};
-use vize_croquis::macros::{DEFINE_ART, DEFINE_ART_META};
+use vize_semantic::macros::{DEFINE_ART, DEFINE_ART_META};
+use vize_compiler_sfc::{SfcDescriptor, script::resolve_template_used_identifiers};
 
 use crate::virtual_ts::{VirtualTsOptions, extract_declared_name};
 

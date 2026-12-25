@@ -6,16 +6,16 @@ import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { join, matchesGlob } from "node:path";
 import { test } from "node:test";
-import { cacheInputs } from "../../tools/config/vite-plus/task-inputs.ts";
-import { toolingTestScopes } from "../../tools/config/vite-plus/tooling-test-scopes.ts";
+import { cacheInputs } from "../../.x/config/vite-plus/task-inputs.ts";
+import { toolingTestScopes } from "../../.x/config/vite-plus/tooling-test-scopes.ts";
 import {
   localImportInputs,
   proseReferences,
   toolingTestFiles,
-} from "../../tools/support/compat/github/plan-tooling-tests.mjs";
+} from "../../.x/support/compat/github/plan-tooling-tests.mjs";
 import { readRepoFile, root } from "./support/github-workflows.ts";
 
-const spawnedCommand = /^tools\/commands\/.+\.[cm]?[jt]s$/u;
+const spawnedCommand = /^\.x\/commands\/.+\.[cm]?[jt]s$/u;
 const releaseScopes = new Set(["toolingReleaseSurfaces", "toolingReleaseContracts"]);
 // Audited with the source CLI or a nonliteral import: broad tooling inputs.
 const broad = new Set(["musl", "init-typecheck"]);

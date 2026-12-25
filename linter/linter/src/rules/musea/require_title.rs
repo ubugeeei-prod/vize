@@ -27,7 +27,7 @@
 
 use super::{MuseaLintResult, MuseaRule, MuseaRuleMeta, art_rule_info};
 use crate::diagnostic::{LintDiagnostic, Severity};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 static META: MuseaRuleMeta = MuseaRuleMeta {
     name: "musea/require-title",

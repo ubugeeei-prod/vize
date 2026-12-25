@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_jsx/tests/vdom.rs
+source: compiler/jsx/tests/vdom.rs
 assertion_line: 68
 expression: "snapshot_lang_cases(&cases, vdom_code)"
 ---

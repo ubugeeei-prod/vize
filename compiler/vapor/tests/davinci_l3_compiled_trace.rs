@@ -18,9 +18,9 @@ use std::{
     process::{Command, Stdio},
 };
 
-use vize_atelier_dom::{DomCompilerOptions, compile_template_with_options};
-use vize_atelier_vapor::{VaporCompilerOptions, compile_vapor};
 use vize_carton::Allocator;
+use vize_compiler_vapor::{VaporCompilerOptions, compile_vapor};
+use vize_compiler_vdom::{DomCompilerOptions, compile_template_with_options};
 
 struct Fixture {
     name: &'static str,

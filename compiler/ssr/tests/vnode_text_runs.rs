@@ -3,8 +3,8 @@
 //! its slot in VNode mode and accepts exactly one child.
 //! #11610 keeps an element's single text run as scalar children.
 
-use vize_atelier_ssr::compile_ssr;
-use vize_l0::{Allocator, String};
+use vize_compiler_ssr::compile_ssr;
+use vize_shared_lib::{Allocator, String};
 
 fn compile(source: &str) -> String {
     let allocator = Allocator::new();
@@ -86,8 +86,8 @@ fn branch_loop_and_outlet_fallback_runs_merge() {
 #[cfg(feature = "legacy-differential")]
 #[test]
 fn both_lanes_emit_the_merged_runs() {
-    use vize_atelier_ssr::differential::compare_ssr_lanes;
-    use vize_atelier_ssr::{SsrCompilerExperimentalOptions, SsrCompilerOptions};
+    use vize_compiler_ssr::differential::compare_ssr_lanes;
+    use vize_compiler_ssr::{SsrCompilerExperimentalOptions, SsrCompilerOptions};
 
     let sources = SLOT_RUNS
         .iter()

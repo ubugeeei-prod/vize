@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/petite_vue/valid_v_effect.rs
+source: linter/linter/src/rules/petite_vue/valid_v_effect.rs
 expression: result.diagnostics
 ---
 [

@@ -75,7 +75,7 @@ there is no R to pass to `retire`. Use the reviewed main-only Release Operator o
 protocol is:
 
 ```sh
-rust-script tools/commands/release/pr.rs retire-before-release <source-PR> <H> <tag> <Q> <original-entry>
+rust-script .x/commands/release/pr.rs retire-before-release <source-PR> <H> <tag> <Q> <original-entry>
 ```
 
 Q must be the latest eligible dispatched full Check for that exact H and release branch,

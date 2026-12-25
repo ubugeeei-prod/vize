@@ -84,8 +84,8 @@ This code is not currently emitted by the CLI, so there is no CLI rule configura
 
 ## Related
 
-[Public explanation](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/src/commands/explain/snapshots/en.txt)
+[Public explanation](https://github.com/ubugeeei-prod/vize/blob/main/cli/vize/src/commands/explain/snapshots/en.txt)
 
-[Producer](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_croquis_cf/src/rules/emit.rs)
+[Producer](https://github.com/ubugeeei-prod/vize/blob/main/semantic/project/src/rules/emit.rs)
 
 [Cross-file index](../cross-file.md)

@@ -1,3 +1,4 @@
+import { beforeRoleNames, recordedPath } from "../../../.x/support/role-move-source.ts";
 import { renamedWorkflowStems } from "./workflow-renames.ts";
 
 /** Map renamed workflow files and their program directories back to the stems frozen records name. */
@@ -16,7 +17,9 @@ export function restoreWorkflowNames(text: string): string {
 
 /** Map the tools/ci layout back to the paths frozen workflow records name. */
 export function restoreCiLibraryPaths(text: string): string {
-  return restoreWorkflowNames(text)
+  return restoreWorkflowNames(beforeRoleNames(text))
+    // The built packages keep their folders inside the shared artifact.
+    .replace(/(?<=\.artifacts\/shared-js-build\/)[\w./]*\w/g, (folder) => recordedPath(folder))
     .replaceAll("../../../../tools/ci/lib/scripts/", "../shared/")
     .replaceAll("tools/ci/commands/", "tools/commands/ci/")
     .replaceAll("tools/ci/lib/scripts/", ".github/scripts/workflows/shared/");

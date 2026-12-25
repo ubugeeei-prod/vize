@@ -10,7 +10,7 @@ use std::fs;
 use std::sync::Arc;
 
 use tower_lsp::lsp_types::{GotoDefinitionResponse, Location, Url};
-use vize_canon::{CorsaBridge, CorsaBridgeConfig};
+use vize_typechecker::{CorsaBridge, CorsaBridgeConfig};
 
 use super::{DeclarationService, IdeContext, ImplementationService, TypeDefinitionService};
 use crate::server::ServerState;
@@ -360,7 +360,7 @@ fn navigation_from_vue_lands_on_authored_sources() {
         ] {
             let actual = project.targets(request, needle, nth).await;
             if actual != targets(&expected) {
-                mismatches.push(vize_l0::cstr!("{needle} @{nth}: {actual:?}"));
+                mismatches.push(vize_shared_lib::cstr!("{needle} @{nth}: {actual:?}"));
             }
         }
         project.close().await;

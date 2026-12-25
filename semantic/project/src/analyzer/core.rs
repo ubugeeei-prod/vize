@@ -13,7 +13,7 @@ use super::types::{CrossFileOptions, NuxtRenderDirs};
 use crate::graph::DependencyGraph;
 use crate::registry::{FileId, ModuleRegistry};
 use vize_carton::FxHashMap;
-use vize_croquis::{AnalyzerOptions, EffectGraphSummary};
+use vize_semantic::{AnalyzerOptions, EffectGraphSummary};
 
 /// Cross-file analyzer for Vue projects.
 pub struct CrossFileAnalyzer {

@@ -8,11 +8,11 @@ import { test } from "node:test";
 import {
   runBaseline,
   selectComparableRules,
-} from "../../tools/support/compat/fixtures/lint-divergence-baseline.mjs";
-import { resolveScorecardRuntime } from "../../tools/support/compat/fixtures/lint-divergence-scorecard.ts";
-import { collectBaselineFindings } from "../../tools/support/compat/fixtures/lint-divergence-records.ts";
-import { evaluateBudget } from "../../tools/support/compat/fixtures/lint-divergence-budget.ts";
-import { eslintBaselineProgram } from "../../tools/support/fixtures/lint_divergence/runtime.ts";
+} from "../../.x/support/compat/fixtures/lint-divergence-baseline.mjs";
+import { resolveScorecardRuntime } from "../../.x/support/compat/fixtures/lint-divergence-scorecard.ts";
+import { collectBaselineFindings } from "../../.x/support/compat/fixtures/lint-divergence-records.ts";
+import { evaluateBudget } from "../../.x/support/compat/fixtures/lint-divergence-budget.ts";
+import { eslintBaselineProgram } from "../../.x/support/fixtures/lint_divergence/runtime.ts";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const baselineProgram = eslintBaselineProgram(root);
@@ -40,7 +40,7 @@ function execute(program, cwd, filename, selected = rules) {
   const result = spawnSync(process.execPath, [program], {
     cwd: root,
     input: JSON.stringify({
-      benchPackageJson: path.join(root, "tools/benchmarks/scripts/package.json"),
+      benchPackageJson: path.join(root, ".x/benchmarks/scripts/package.json"),
       cwd,
       files: [filename],
       rules: selected,

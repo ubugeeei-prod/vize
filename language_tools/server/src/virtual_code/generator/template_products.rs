@@ -2,12 +2,14 @@
 use super::{TemplateExpression, VirtualCodeGenerator};
 use crate::virtual_code::{ExpressionKind, SourceRange, VirtualDocument};
 use std::collections::BTreeSet;
-use vize_atelier_sfc::SfcDescriptor;
-use vize_canon::projection::native_template::{EmitDocument, project_authored_template_document};
-use vize_l0::{SourceBlock, cstr};
-use vize_l1_to_l2::native_file::NativeSfc;
-use vize_l2::file::Namespace;
-use vize_l2::query::{TemplateOperandKind, TemplateQueryError};
+use vize_compiler_sfc::SfcDescriptor;
+use vize_ir_l1_to_l2::native_file::NativeSfc;
+use vize_ir_l2::file::Namespace;
+use vize_ir_l2::query::{TemplateOperandKind, TemplateQueryError};
+use vize_shared_lib::{SourceBlock, cstr};
+use vize_typechecker::projection::native_template::{
+    EmitDocument, project_authored_template_document,
+};
 
 pub struct TemplateOperandProducts {
     /// Canon's expression projection with file-absolute authored links.

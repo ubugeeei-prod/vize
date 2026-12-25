@@ -15,21 +15,21 @@ import { toolingProgram } from "./support/program-path.ts";
 import {
   CORPUS_PLANT_FILE,
   MINIMAL_PLANTS,
-} from "../../tools/benchmarks/scripts/check-gate-plants.mjs";
+} from "../../.x/benchmarks/scripts/check-gate-plants.mjs";
 import {
   createTypecheckToolVariants,
   prepareTypecheckPackages,
-} from "../../tools/benchmarks/scripts/compare-tools-typecheck.mjs";
+} from "../../.x/benchmarks/scripts/compare-tools-typecheck.mjs";
 import {
   normalizeTypecheckResult,
   runTypecheckCommand,
-} from "../../tools/benchmarks/scripts/typecheck-command.mjs";
+} from "../../.x/benchmarks/scripts/typecheck-command.mjs";
 import {
   assertCorpusPlant,
   assertMinimalPlant,
   checkedMeasurement,
   gateTypecheckVariants,
-} from "../../tools/benchmarks/scripts/typecheck-readiness.mjs";
+} from "../../.x/benchmarks/scripts/typecheck-readiness.mjs";
 
 function project(t) {
   const dir = realpathSync(mkdtempSync(join(tmpdir(), "typecheck-readiness-")));

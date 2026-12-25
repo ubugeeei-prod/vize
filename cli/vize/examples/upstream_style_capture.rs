@@ -11,16 +11,16 @@ use std::{
 use vize::upstream_style::{
     EvaluationOptions, MapAssociation, ProviderIdentity, ProviderOutcome, evaluate,
 };
-use vize_l0::{
+use vize_ir_l1::{
+    container::vue::{DescriptorOptions, Vue},
+    markup::SurfaceParseOptions,
+};
+use vize_ir_l1_to_l2::style::preprocess_inputs::OriginalPreprocessorInput;
+use vize_shared_lib::{
     Allocator, String, ToCompactString,
     config::{VueDialect, VueVersion},
     cstr,
 };
-use vize_l1::{
-    container::vue::{DescriptorOptions, Vue},
-    markup::SurfaceParseOptions,
-};
-use vize_l1_to_l2::style::preprocess_inputs::OriginalPreprocessorInput;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields, rename_all = "camelCase")]

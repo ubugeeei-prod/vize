@@ -1,12 +1,12 @@
 // Vue-aware emission entry policy; included by the compatibility module.
-use vize_l0::dump::capture::{CaptureSink, NoCapture};
-use vize_l0::pass::{BudgetObserver, NoObserver, PassObserver};
-use vize_l0::{Allocator, TemplateSyntaxMode, ensure_sufficient_stack};
-use vize_l1::markup::{SurfaceParseOptions, parse_with_options_and_caps};
-use vize_l2::provenance::NoProvenance;
+use vize_ir_l1::markup::{SurfaceParseOptions, parse_with_options_and_caps};
+use vize_ir_l2::provenance::NoProvenance;
+use vize_shared_lib::dump::capture::{CaptureSink, NoCapture};
+use vize_shared_lib::pass::{BudgetObserver, NoObserver, PassObserver};
+use vize_shared_lib::{Allocator, TemplateSyntaxMode, ensure_sufficient_stack};
 
-use vize_l1_to_l2::lower::{LegacyCaps, LowerPolicy, lower_with_caps_and_comment_policy};
-use vize_l1_to_l2::pass::{TransformProfile, run_dom_transform_with_profile};
+use vize_ir_l1_to_l2::lower::{LegacyCaps, LowerPolicy, lower_with_caps_and_comment_policy};
+use vize_ir_l1_to_l2::pass::{TransformProfile, run_dom_transform_with_profile};
 
 use super::run::{DomAttributeSemantics, DomEmitObservation, EmitBody, emit_dom_observed_into};
 use super::{DomEmit, DomEmitOptions, EmitError};
@@ -216,7 +216,7 @@ pub fn emit_dom_source_patch_facts_observed_with_options<'a>(
     caps: LegacyCaps,
     options: &DomEmitOptions<'_>,
 ) -> Result<ObservedPatchAnalysisEmit, EmitError> {
-    let mut observer = vize_l0::pass::NoObserver;
+    let mut observer = vize_shared_lib::pass::NoObserver;
     let observed = emit_dom_source_with_options_and_observer(
         allocator,
         source,

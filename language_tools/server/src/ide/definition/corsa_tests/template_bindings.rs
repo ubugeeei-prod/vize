@@ -77,8 +77,8 @@ const ariaLabel = computed(() => props.id && triggerElement.value ? (document.qu
         assert_eq!(sync_location.range.start.line, line);
         assert_eq!(sync_location.range.start.character, character);
 
-        let bridge = std::sync::Arc::new(vize_canon::CorsaBridge::with_config(
-            vize_canon::CorsaBridgeConfig {
+        let bridge = std::sync::Arc::new(vize_typechecker::CorsaBridge::with_config(
+            vize_typechecker::CorsaBridgeConfig {
                 corsa_path: Some(corsa_path),
                 working_dir: Some(dir.path().to_path_buf()),
                 timeout_ms: 30_000,
@@ -156,8 +156,8 @@ import Child from './Child.vue'
             .open(uri.clone(), parent_source.to_owned(), 1, "vue".to_owned());
         state.update_virtual_docs(&uri, parent_source);
 
-        let bridge = std::sync::Arc::new(vize_canon::CorsaBridge::with_config(
-            vize_canon::CorsaBridgeConfig {
+        let bridge = std::sync::Arc::new(vize_typechecker::CorsaBridge::with_config(
+            vize_typechecker::CorsaBridgeConfig {
                 corsa_path: Some(corsa_path),
                 working_dir: Some(dir.path().to_path_buf()),
                 timeout_ms: 30_000,

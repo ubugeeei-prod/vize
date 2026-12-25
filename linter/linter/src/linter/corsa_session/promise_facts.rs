@@ -10,7 +10,7 @@ mod dispose;
 mod unsafe_return;
 use super::checker_memo::CheckerMemo;
 use corsa::api::{SignatureResponse, SymbolHandle, SymbolResponse, TypeHandle, TypeResponse};
-use vize_l0::{FxHashMap, String as CompactString};
+use vize_shared_lib::{FxHashMap, String as CompactString};
 
 // TypeScript 7 TypeFlags, from microsoft/typescript-go internal/checker/types.go.
 const ANY: u32 = 1;

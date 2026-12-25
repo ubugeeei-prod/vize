@@ -4,8 +4,8 @@ use super::checker::ListenerFacts;
 use crate::linter::corsa_session::PathStep;
 use corsa::lint::LintNode;
 use serde_json::Value;
-use vize_l0::FxHashMap;
-use vize_l0::String as CompactString;
+use vize_shared_lib::FxHashMap;
+use vize_shared_lib::String as CompactString;
 
 /// The `(sender, pattern)` of a destructuring assignment.
 pub(super) fn destructuring(node: &LintNode) -> Option<(&LintNode, &LintNode)> {

@@ -9,14 +9,14 @@
 use alloc::vec::Vec as StdVec;
 use core::cell::Cell;
 
-use vize_l0::pass::NoObserver;
-use vize_l0::{Allocator, ensure_sufficient_stack};
-use vize_l1::markup::parse;
-use vize_l1_to_l2::lower::{Lowered, lower};
-use vize_l1_to_l2::pass::{TransformProfile, run_dom_transform_with_profile};
-use vize_l2::analysis::pass_facts::L2Analyses;
-use vize_l2::op::{AndOp, Op, Region};
-use vize_l2::walk::PageWalk;
+use vize_ir_l1::markup::parse;
+use vize_ir_l1_to_l2::lower::{Lowered, lower};
+use vize_ir_l1_to_l2::pass::{TransformProfile, run_dom_transform_with_profile};
+use vize_ir_l2::analysis::pass_facts::L2Analyses;
+use vize_ir_l2::op::{AndOp, Op, Region};
+use vize_ir_l2::walk::PageWalk;
+use vize_shared_lib::pass::NoObserver;
+use vize_shared_lib::{Allocator, ensure_sufficient_stack};
 
 use super::super::buf::Buf;
 use super::super::{component, directive};
@@ -229,17 +229,21 @@ fn fused_assets_skip_components_only_inside_and_regions() {
     // The arena constructors take the handle (`&Allocator`) by reference.
     let arena = &allocator;
     let empty = Region {
-        ops: vize_l0::Vec::new_in(&arena),
+        ops: vize_shared_lib::Vec::new_in(&arena),
     };
     let inner = core::mem::replace(&mut lowered.artifact.root, empty);
-    lowered.artifact.root.ops.push(Op::And(vize_l0::Box::new_in(
-        AndOp {
-            left,
-            region: inner,
-            span,
-        },
-        &arena,
-    )));
+    lowered
+        .artifact
+        .root
+        .ops
+        .push(Op::And(vize_shared_lib::Box::new_in(
+            AndOp {
+                left,
+                region: inner,
+                span,
+            },
+            &arena,
+        )));
 
     let fused = fused_names(&lowered, &L2Analyses::default());
     let oracle = oracle_names(&lowered.artifact.root, source);

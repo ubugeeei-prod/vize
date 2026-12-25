@@ -3,7 +3,7 @@
 use super::{DescriptorIssue, DescriptorOptions, TemplateSelection};
 use crate::container::{Container, ContainerError};
 use crate::framework::vue::version::v2::surface::ComponentParse;
-use vize_l0::{FileDialect, SourceRoot, Vec};
+use vize_shared_lib::{FileDialect, SourceRoot, Vec};
 
 mod observe;
 mod view;
@@ -20,13 +20,13 @@ mod tests;
 /// Fields are private; captures and caller syntax cannot construct this owner.
 ///
 /// ```compile_fail
-/// use vize_l1::container::vue::Vue2DescriptorObservation;
+/// use vize_ir_l1::container::vue::Vue2DescriptorObservation;
 /// fn clone(owner: Vue2DescriptorObservation<'_>) { let _ = owner.clone(); }
 /// ```
 /// Every constructor field is supplied with its real type; privacy rejects it:
 /// ```compile_fail
-/// use vize_l0::{Allocator, SourceRoot, Vec, config::{VueDialect, VueVersion}};
-/// use vize_l1::{SurfaceParseOptions, container::{ContainerFormat, Vue,
+/// use vize_shared_lib::{Allocator, SourceRoot, Vec, config::{VueDialect, VueVersion}};
+/// use vize_ir_l1::{SurfaceParseOptions, container::{ContainerFormat, Vue,
 ///     vue::{DescriptorOptions, Vue2DescriptorObservation}}};
 /// let arena = Allocator::default();
 /// let source = "<template>{{ value }}</template>";
@@ -39,15 +39,15 @@ mod tests;
 /// ```
 /// A capture is not an original historical owner:
 /// ```compile_fail
-/// use vize_l0::Allocator;
-/// use vize_l1::container::{ContainerFormat, Vue, vue::Vue2DescriptorObservation};
+/// use vize_shared_lib::Allocator;
+/// use vize_ir_l1::container::{ContainerFormat, Vue, vue::Vue2DescriptorObservation};
 /// let arena = Allocator::default();
 /// let owner: Vue2DescriptorObservation<'_> = Vue.split(&arena, "<template/>").into();
 /// ```
 /// Neither the source nor allocator can be released while this owner lives:
 /// ```compile_fail
-/// use vize_l0::{Allocator, String, config::{VueDialect, VueVersion}};
-/// use vize_l1::{container::{Vue, vue::DescriptorOptions}, markup::SurfaceParseOptions};
+/// use vize_shared_lib::{Allocator, String, config::{VueDialect, VueVersion}};
+/// use vize_ir_l1::{container::{Vue, vue::DescriptorOptions}, markup::SurfaceParseOptions};
 /// let arena = Allocator::default();
 /// let owner = {
 ///     let source = String::from("<template>{{ value }}</template>");
@@ -59,8 +59,8 @@ mod tests;
 /// let _ = owner.selected();
 /// ```
 /// ```compile_fail
-/// use vize_l0::{Allocator, config::{VueDialect, VueVersion}};
-/// use vize_l1::{container::{Vue, vue::DescriptorOptions}, markup::SurfaceParseOptions};
+/// use vize_shared_lib::{Allocator, config::{VueDialect, VueVersion}};
+/// use vize_ir_l1::{container::{Vue, vue::DescriptorOptions}, markup::SurfaceParseOptions};
 /// let owner = {
 ///     let arena = Allocator::default();
 ///     Vue.observe_vue2_descriptor(&arena, "<template/>" , DescriptorOptions {

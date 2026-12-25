@@ -13,8 +13,8 @@ use vize_atelier_core::{
     },
     options::{CodegenExperimentalOptions, CodegenOptions},
 };
-use vize_l0::dump::capture::{CaptureOutcome, CaptureSink};
-use vize_l0::profile;
+use vize_shared_lib::dump::capture::{CaptureOutcome, CaptureSink};
+use vize_shared_lib::profile;
 
 use super::selection::{self, DomLegacyReason};
 
@@ -35,7 +35,7 @@ impl SourceMapSelection {
             Self::Compatibility(result) => {
                 selection::record(Err(DomLegacyReason::SourceMapMismatch));
                 capture.finish(|| {
-                    CaptureOutcome::Legacy(vize_l0::String::from(
+                    CaptureOutcome::Legacy(vize_shared_lib::String::from(
                         DomLegacyReason::SourceMapMismatch.id(),
                     ))
                 });
@@ -92,7 +92,7 @@ fn same_generated_output(a: &CodegenResultWithSections, b: &CodegenResultWithSec
 mod tests {
     use super::select_with_compat;
     use vize_atelier_core::codegen::{CodegenResult, CodegenResultWithSections};
-    use vize_l0::{
+    use vize_shared_lib::{
         String,
         dump::capture::{CaptureOutcome, CaptureSink, StageCapture},
         level::Level,

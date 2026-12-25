@@ -1,8 +1,8 @@
 use super::*;
 use davinci_harness::alloc::measure;
 use std::{hint::black_box, time::Instant};
-use vize_l1::css::lang::StyleLanguage;
-use vize_l2::lang::scss::ScssProgram;
+use vize_ir_l1::css::lang::StyleLanguage;
+use vize_ir_l2::lang::scss::ScssProgram;
 
 #[test]
 #[ignore = "paired timings and process-wide allocator require the isolated performance job"]
@@ -52,7 +52,11 @@ fn one_structure_serves_css_classes_and_definition_queries() {
                 .iter()
                 .map(|r| program.definition_at(r.span.start).unwrap().span)
                 .collect();
-            (vize_l4::targets::scss::emit(&program), classes, refs)
+            (
+                vize_compiler_emitter::targets::scss::emit(&program),
+                classes,
+                refs,
+            )
         };
         assert_eq!(run(false), run(true));
         let a = measure(|| drop(black_box(run(false)))).unwrap();

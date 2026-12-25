@@ -59,8 +59,8 @@ use oxc_ast::ast::{
 };
 use oxc_span::GetSpan;
 
+use vize_ast::BindingType;
 use vize_carton::{CompactString, FxHashMap, hyphenate};
-use vize_relief::BindingType;
 
 use super::super::ScriptParseResult;
 use super::class_component_props::collect_prop_decorator;

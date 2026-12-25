@@ -9,7 +9,7 @@ use std::{fs, path::Path};
 use oxc_formatter_core::LineWidth;
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
-use vize_glyph::{FormatOptions, format_script, format_sfc};
+use vize_formatter::{FormatOptions, format_script, format_sfc};
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]

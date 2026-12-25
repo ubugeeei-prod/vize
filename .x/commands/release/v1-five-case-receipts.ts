@@ -163,6 +163,6 @@ switch (command) {
     break;
   default:
     throw new Error(
-      "Usage: node tools/commands/release/v1-five-case-receipts.ts <plan|validate-bundles|admit> [options]",
+      "Usage: node .x/commands/release/v1-five-case-receipts.ts <plan|validate-bundles|admit> [options]",
     );
 }

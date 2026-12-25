@@ -1,10 +1,10 @@
 #![cfg(test)]
 
 use serde_json::{Value, json};
-use vize_l0::{Allocator, SourceRoot, Span, String};
-use vize_l1::markup::htmlish::document::{
+use vize_ir_l1::markup::htmlish::document::{
     DocumentHtmlNode, DocumentHtmlRefusal as Refusal, ParsedDocument,
 };
+use vize_shared_lib::{Allocator, SourceRoot, Span, String};
 
 const CORPUS: &str = include_str!("fixtures/document/html-special-text.json");
 
@@ -90,7 +90,7 @@ fn special_text_packets_match_chromium_and_the_shipped_parser() {
 #[test]
 fn unsupported_special_text_edges_keep_precise_refusals() {
     let envelope = |head: &str, body: &str| {
-        vize_l0::cstr!("<!DOCTYPE html><html><head>{head}</head><body>{body}</body></html>")
+        vize_shared_lib::cstr!("<!DOCTYPE html><html><head>{head}</head><body>{body}</body></html>")
     };
     for (head, body, name) in [
         ("<script/>x</script>", "", "script"),

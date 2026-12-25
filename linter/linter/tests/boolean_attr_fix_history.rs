@@ -1,7 +1,7 @@
 //! Issue #7905: complete legacy boolean-attribute findings and authored edits.
 
 use serde::Deserialize;
-use vize_patina::{
+use vize_linter::{
     Fix, HelpLevel, JsxLang, LintDiagnostic, LintPreset, LintResult, Linter, Locale, TextEdit,
 };
 

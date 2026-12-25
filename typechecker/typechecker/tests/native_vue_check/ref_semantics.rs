@@ -1,8 +1,8 @@
 //! Actual Vue package types expose the difference between membership and unref.
 
 use super::*;
-use vize_canon::NativeVueError;
-use vize_l4::targets::ts::vue::VueProjectionError;
+use vize_compiler_emitter::targets::ts::vue::VueProjectionError;
+use vize_typechecker::NativeVueError;
 
 #[test]
 fn genuine_vue_ref_types_keep_script_diagnostics_but_refuse_unproven_template_unwrapping() {

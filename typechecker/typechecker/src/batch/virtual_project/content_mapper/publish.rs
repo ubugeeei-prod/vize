@@ -1,6 +1,6 @@
 //! Rewrites of generated content-mapper text.
 
-use vize_l0::String as CompactString;
+use vize_shared_lib::String as CompactString;
 
 use super::super::vue_codegen::javascript_syntax::generated_text;
 use crate::virtual_ts::diagnostic_ownership::DiagnosticOwnershipCollector;

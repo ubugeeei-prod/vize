@@ -5,11 +5,11 @@ import path from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
 
-import frescoConfig from "../../npm/fresco/vite.config.ts";
+import frescoConfig from "../../tui/fresco/vite.config.ts";
 import {
   planAffectedJs,
   readJsWorkspace,
-} from "../../tools/support/compat/github/plan-affected-js.ts";
+} from "../../.x/support/compat/github/plan-affected-js.ts";
 import { hostedOrBlacksmithExact, readRepoFile, root } from "./support/github-workflows.ts";
 
 const PLATFORM_MATRIX = [
@@ -100,7 +100,7 @@ test("repeated Fresco measurements stay outside ordinary PR and queue checks", (
   assert.equal(
     workflowStep(fresco.jobs.dimensions, "Compare actual parsing and 1k/10k node layout workloads")
       .run,
-    "cargo test --locked --profile ci-opt -p vize_fresco --lib paired_parse_and_layout -- --ignored --test-threads=1",
+    "cargo test --locked --profile ci-opt -p vize_tui --lib paired_parse_and_layout -- --ignored --test-threads=1",
   );
 });
 
@@ -118,20 +118,20 @@ test("affected Fresco conformance keeps NAPI compilation, strict lints and consu
   assert.equal(lint["continue-on-error"], undefined);
   assert.equal(
     build.run,
-    "vp run --filter './npm/fresco-native' check:generated && vp run --filter './npm/fresco-native' check:types",
+    "vp run --filter './tui/native' check:generated && vp run --filter './tui/native' check:types",
   );
   assert.equal(
     lint.run?.trim(),
     [
-      "cargo clippy --locked --profile ci -p vize_fresco --features napi --lib -- -D warnings",
-      "cargo clippy --locked --profile ci -p vize_fresco --lib --tests -- -D warnings",
+      "cargo clippy --locked --profile ci -p vize_tui --features napi --lib -- -D warnings",
+      "cargo clippy --locked --profile ci -p vize_tui --lib --tests -- -D warnings",
     ].join("\n"),
   );
   assert.equal(workflowUsesStep(job, "dtolnay/rust-toolchain@").with?.components, "clippy");
   const workspace = readJsWorkspace();
   assert.equal(
-    planAffectedJs(workspace, ["crates/vize_fresco/src/layout/dimensions.rs"], {
-      packages: ["vize_fresco"],
+    planAffectedJs(workspace, ["tui/tui/src/layout/dimensions.rs"], {
+      packages: ["vize_tui"],
       scope: "affected",
     }).conformance.fresco,
     true,
@@ -155,14 +155,14 @@ test("fresco JS lane checks, builds, and tests the package on all three platform
   assert.equal(setup?.with?.["node-version-file"], "package.json");
   assert.equal(
     workflowStep(job, "Install Fresco JS dependencies").run,
-    "vp install --frozen-lockfile --prefer-offline --filter './npm/fresco...'",
+    "vp install --frozen-lockfile --prefer-offline --filter './tui/fresco...'",
   );
-  assert.equal(workflowStep(job, "Check Fresco JS").run, "vp run --filter './npm/fresco' check");
-  assert.equal(workflowStep(job, "Build Fresco JS").run, "vp run --filter './npm/fresco' build");
-  assert.equal(workflowStep(job, "Test Fresco JS").run, "vp run --filter './npm/fresco' test");
+  assert.equal(workflowStep(job, "Check Fresco JS").run, "vp run --filter './tui/fresco' check");
+  assert.equal(workflowStep(job, "Build Fresco JS").run, "vp run --filter './tui/fresco' build");
+  assert.equal(workflowStep(job, "Test Fresco JS").run, "vp run --filter './tui/fresco' test");
 });
 
-test("fresco Rust lane tests vize_fresco with per-platform toolchain and caches", () => {
+test("fresco Rust lane tests vize_tui with per-platform toolchain and caches", () => {
   const workflow = readAutomationPrograms(".github", "workflows", "10-fresco.yml");
   const parsed = parse(workflow) as { jobs?: Record<string, WorkflowJob> };
   const job = workflowJob(parsed, "fresco-rust");
@@ -171,7 +171,7 @@ test("fresco Rust lane tests vize_fresco with per-platform toolchain and caches"
   assertLfCheckout(job);
   assert.equal(job["timeout-minutes"], 30);
   assert.equal(job.strategy?.["fail-fast"], false);
-  assert.equal(workflowStep(job, "Test vize_fresco").run, "cargo test -p vize_fresco");
+  assert.equal(workflowStep(job, "Test vize_tui").run, "cargo test -p vize_tui");
 
   const msvc = workflowStep(job, "Setup MSVC toolchain (Windows)");
   assert.equal(msvc.if, "runner.os == 'Windows'");
@@ -192,7 +192,7 @@ test("fresco Rust lane tests vize_fresco with per-platform toolchain and caches"
 });
 
 test("fresco package scripts stay portable across CI shells", () => {
-  const manifest = JSON.parse(readRepoFile("npm", "fresco", "package.json")) as {
+  const manifest = JSON.parse(readRepoFile("tui", "fresco", "package.json")) as {
     scripts: Record<string, string>;
   };
 
@@ -205,7 +205,7 @@ test("fresco package scripts stay portable across CI shells", () => {
   const include = frescoConfig.test?.include;
   assert.ok(Array.isArray(include));
   assert.ok(include.every((pattern) => typeof pattern === "string"));
-  const discovered = globSync(include as string[], { cwd: path.join(root, "npm", "fresco") });
+  const discovered = globSync(include as string[], { cwd: path.join(root, "tui", "fresco") });
   assert.ok(
     discovered.some((file) => file.endsWith(".test.ts")),
     "missing .test.ts discovery",

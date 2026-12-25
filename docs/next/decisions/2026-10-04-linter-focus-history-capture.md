@@ -23,7 +23,7 @@ input pack or protocol bytes; only this qualification and paired records change.
 
 The exact eight inputs are in
 `crates/vize_patina/tests/fixtures/focus-history/cases.json`, SHA-256
-`5ab754f0a882fc9c7f8eb843edf454af7909793debe985c0096daa6b132708ba`.
+`bdb26c918a7deab2d335dcdb500b390b6e52daf84d111737c8150c641f793e4e`.
 Every row records full fix/parent/witness revision/blob identities, original
 rule path/test name, exact source bytes and UTF8 SHA-256. The complete JSON
 wire input, input hash and original source hash remain in the capture packet.

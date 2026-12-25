@@ -9,6 +9,14 @@ import {
   nativeBetaDtoProtocolSource,
 } from "./native-beta-dto-fixtures.ts";
 import { protocolPartition } from "./native-beta-logical-workspace-fixtures.ts";
+import { fileURLToPath } from "node:url";
+import { rustPackageDirectory } from "../../repository-layout.ts";
+import { roleFolderPath } from "../../role-move-source.ts";
+
+const checkout = fileURLToPath(new URL("../../../../", import.meta.url));
+// A record made before the role folders names a package by its old crate name.
+const packageDirectory = (name: string): string =>
+  rustPackageDirectory(checkout, name) ?? roleFolderPath(`crates/${name}`);
 
 type Read = (side: "base" | "head", path: string) => Buffer | null;
 type Manifest = {
@@ -198,7 +206,7 @@ export function newSnapshotProtocol7Cases(
     const bytes = pinned(read, "head", test.source, test.sha256);
     const name = test.selector.split("::").at(-1)!;
     assert.ok(bytes.toString("utf8").includes(`fn ${name}(`), "missing protocol7 consumer");
-    assert.ok(read("head", `crates/${test.package}/Cargo.toml`), "missing test package");
+    assert.ok(read("head", `${packageDirectory(test.package)}/Cargo.toml`), "missing test package");
     result.sources.add(test.source);
   }
   for (const law of row.unchanged) {

@@ -86,7 +86,7 @@ export const LANES: Record<string, Lane> = {
     callGraph: "fp",
     command: ({ build, project }) => [
       process.execPath,
-      join(build, "npm", "cli", "bin", "vize"),
+      join(build, "cli", "npm", "vize", "bin", "vize"),
       "check",
       "--quiet",
       "--format",

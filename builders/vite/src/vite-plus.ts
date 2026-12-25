@@ -13,7 +13,7 @@ import { configureTools } from "./vite-plus/conflicts.ts";
 import { createTasks } from "./vite-plus/tasks.ts";
 import { normalizeConfig, resolveConfig } from "./vite-plus/config.ts";
 import { configurePack } from "./vite-plus/pack.ts";
-import { mergeVueConfigOptions } from "../../../cli/src/config/vite-runtime.mjs";
+import { mergeVueConfigOptions } from "../../../cli/npm/vize/src/config/vite-runtime.mjs";
 
 export type {
   ConfigWithVizeTasks,

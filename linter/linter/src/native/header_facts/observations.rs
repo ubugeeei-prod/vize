@@ -1,5 +1,5 @@
-use vize_l0::{Span, String};
-use vize_l1::markup::TagAnalysisKind;
+use vize_ir_l1::markup::TagAnalysisKind;
+use vize_shared_lib::{Span, String};
 
 /// Checked authored binding category, with opaque values left uninterpreted.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

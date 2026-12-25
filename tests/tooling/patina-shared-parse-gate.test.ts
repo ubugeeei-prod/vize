@@ -73,15 +73,15 @@ const SCRIPT_TEMPLATE_SCAN_OWNERS: Readonly<Record<string, readonly string[]>> =
 };
 
 const RETIRED_SCRIPT_TEMPLATE_INPUTS = [
-  /\bvize_relief\b/u,
+  /\bvize_ast\b/u,
   /\bRootNode\b/u,
-  /\bvize_armature\b/u,
+  /\bvize_parser\b/u,
   /\battribute_source_span\b/u,
   /\btemplate_root\b/u,
 ] as const;
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const source = join(root, "crates/vize_patina/src");
+const source = join(root, "linter/linter/src");
 const isTest = (path: string) => /(^|\/)tests?(\/|\.rs$)|_tests?\.rs$/.test(path);
 
 /** oxc `Parser` constructions plus Croquis source-text script analyses. */
@@ -99,7 +99,7 @@ export function parseSites(text: string): number {
   for (const name of names) {
     bound += text.match(new RegExp(`(?<![:\\w])${name}::new\\(`, "g"))?.length ?? 0;
   }
-  const croquis = text.includes("vize_croquis::script_parser")
+  const croquis = text.includes("vize_semantic::script_parser")
     ? (text.match(/(?<!fn )(?<![\w])(?:script_parser::)?parse_script\w*\(/g)?.length ?? 0)
     : 0;
   return qualified + bound + croquis;
@@ -117,7 +117,7 @@ function scan(dir: string, sites: Record<string, number>): void {
   }
 }
 
-void test("rule-local JavaScript parses in vize_patina only shrink", () => {
+void test("rule-local JavaScript parses in vize_linter only shrink", () => {
   const sites: Record<string, number> = {};
   scan(source, sites);
   for (const [file, count] of Object.entries(sites)) {
@@ -134,16 +134,16 @@ void test("rule-local JavaScript parses in vize_patina only shrink", () => {
 void test("the site counter sees qualified, imported and Croquis parses only", () => {
   assert.equal(parseSites("let p = oxc_parser::Parser::new(a, s, t).parse();"), 1);
   assert.equal(parseSites("use oxc_parser::{Parser, ParseOptions};\nParser::new(a, s, t);"), 1);
-  assert.equal(parseSites("use vize_armature::Parser;\nParser::new(a, s);"), 0);
+  assert.equal(parseSites("use vize_parser::Parser;\nParser::new(a, s);"), 0);
   assert.equal(
-    parseSites("use oxc_parser::Parser as Oxc;\nuse vize_armature::Parser;\nParser::new(a, s);"),
+    parseSites("use oxc_parser::Parser as Oxc;\nuse vize_parser::Parser;\nParser::new(a, s);"),
     0,
   );
   assert.equal(parseSites("use oxc_parser::Parser as Oxc;\nOxc::new(a, s, t);"), 1);
   assert.equal(parseSites("use oxc_parser::{ParseOptions, Parser as Js};\nJs::new(a, s, t);"), 1);
   assert.equal(
     parseSites(
-      "use vize_croquis::script_parser::parse_script_setup;\nlet r = parse_script_setup(s);",
+      "use vize_semantic::script_parser::parse_script_setup;\nlet r = parse_script_setup(s);",
     ),
     1,
   );

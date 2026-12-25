@@ -18,7 +18,7 @@ const engine =
   path.join(repository, "node_modules/oxlint/bin/oxlint");
 const plugin = path.join(packageDir, "dist/index.mjs");
 const cli = path.join(packageDir, "dist/cli.mjs");
-const native = createRequire(import.meta.url)(path.join(repository, "npm/native/index.js"));
+const native = createRequire(import.meta.url)(path.join(repository, "ffi/node/index.js"));
 const enabledRules = ["a11y/alt-text", "vue/no-multi-spaces"];
 const source = `export function Avatar() @{
   // é🙂 retains the original byte and UTF-16 coordinate domains.

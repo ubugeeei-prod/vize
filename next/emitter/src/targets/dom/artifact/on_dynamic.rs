@@ -5,8 +5,8 @@ use alloc::vec::Vec as StdVec;
 
 use oxc_ast::ast::{BindingIdentifier, Expression, IdentifierReference};
 use oxc_ast_visit::Visit;
-use vize_l2::expr::{ExprRef, JsExpr, OpaqueReason};
-use vize_l2::op::{DynamicName, OnOp};
+use vize_ir_l2::expr::{ExprRef, JsExpr, OpaqueReason};
+use vize_ir_l2::op::{DynamicName, OnOp};
 
 use super::buf::Buf;
 use super::js::{is_valid_js_identifier, js_expr_source};

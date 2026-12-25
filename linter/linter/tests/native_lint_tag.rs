@@ -2,25 +2,25 @@
 
 use serde_json::{Value, json};
 use std::sync::{Arc, Mutex};
-use vize_l0::{
-    Allocator, Span,
-    config::{VueDialect, VueVersion},
-    cstr,
-};
-use vize_l1::{
+use vize_ast::ElementNode;
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     markup::{
         ChildrenView, SelectedTemplateComponent, SurfaceParseOptions, TagAnalysisKind,
         TagAnalysisRefusal, check_fidelity,
     },
 };
-use vize_patina::{
+use vize_linter::{
     LintContext, LintResult, Linter, Locale, MarkupBinding, MarkupContext, MarkupElement,
     MarkupElementKind, MarkupRule, Rule, RuleMeta, RuleRegistry,
     native::{NativeLintRefusal, NativeSyntaxLint},
     rules::a11y::NoAutofocus,
 };
-use vize_relief::ElementNode;
+use vize_shared_lib::{
+    Allocator, Span,
+    config::{VueDialect, VueVersion},
+    cstr,
+};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Observation {

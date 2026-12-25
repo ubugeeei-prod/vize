@@ -10,7 +10,7 @@ import {
   tsxPropValuesPredecessor,
 } from "./support/lsp/experimental-router-tsx-prop-values.ts";
 import { componentDisplayNamesPredecessor } from "./support/lsp/experimental-router-component-display-names.ts";
-import { componentPropHelperEdits } from "../../tools/support/compat/content-mapper/component-listener-keys-transition.ts";
+import { componentPropHelperEdits } from "../../.x/support/compat/content-mapper/component-listener-keys-transition.ts";
 
 test("all six TSX helper successors retain their complete older router output", () => {
   for (const variant of ["lf", "crlf", "explicit"]) {

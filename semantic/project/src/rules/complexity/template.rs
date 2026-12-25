@@ -2,9 +2,11 @@
 //! facts (Davinci P4-9a), owned, with line/column positions so reports can
 //! say where the complexity comes from without re-reading the file.
 
-use vize_croquis::sfc::{SfcParseOptions, parse_sfc};
-use vize_l0::analysis::{Analysis, AnalysisConsumer, Demand};
-use vize_l1_to_l2::pass::cfg::{self, ComplexityAnalysis, DecisionKind, TemplateComplexityGroup};
+use vize_ir_l1_to_l2::pass::cfg::{
+    self, ComplexityAnalysis, DecisionKind, TemplateComplexityGroup,
+};
+use vize_semantic::sfc::{SfcParseOptions, parse_sfc};
+use vize_shared_lib::analysis::{Analysis, AnalysisConsumer, Demand};
 
 /// The cross-file analyzer as a fact consumer: it reads the template
 /// complexity group and nothing else (TS-35).
@@ -76,7 +78,7 @@ impl TemplateComplexity {
         let descriptor = parse_sfc(source, SfcParseOptions::default()).ok()?;
         let template = descriptor.template.as_ref()?;
         if template.src.is_some()
-            || !vize_l1::container::lang::is_html_template(template.lang.as_deref())
+            || !vize_ir_l1::container::lang::is_html_template(template.lang.as_deref())
         {
             return None;
         }

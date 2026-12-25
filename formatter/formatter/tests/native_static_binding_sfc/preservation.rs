@@ -1,7 +1,7 @@
 use super::{assert_output, options};
-use vize_glyph::native_doc::LineEnding;
-use vize_l0::{Allocator, Span};
-use vize_l1::embed::DecodeSegmentKind;
+use vize_formatter::native_doc::LineEnding;
+use vize_ir_l1::embed::DecodeSegmentKind;
+use vize_shared_lib::{Allocator, Span};
 
 #[test]
 fn complete_mixed_families_keep_quote_order_outer_bytes_and_independent_observation_ordinals() {

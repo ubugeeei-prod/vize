@@ -8,7 +8,7 @@ use crate::croquis::{SfcCroquisOptions, analyze_sfc_descriptor_resolved_with_sou
 use crate::script::TypeSourceSnapshot;
 use crate::{SfcParseOptions, parse_sfc};
 use std::sync::Arc;
-use vize_croquis::types::{ResolvedTypeWorld, TypeLookup};
+use vize_semantic::types::{ResolvedTypeWorld, TypeLookup};
 
 fn body(world: &ResolvedTypeWorld, name: &str) -> vize_carton::String {
     let TypeLookup::Found(id) = world.resolve(&world.root_module, name) else {

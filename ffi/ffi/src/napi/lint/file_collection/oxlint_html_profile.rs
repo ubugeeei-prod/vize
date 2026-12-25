@@ -11,7 +11,7 @@
 //! Sorted paths are this internal contract, not Oxlint's parallel report order.
 
 use std::path::{Path, PathBuf};
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::{String, ToCompactString};
 
 mod envelope;
 mod git_metadata;

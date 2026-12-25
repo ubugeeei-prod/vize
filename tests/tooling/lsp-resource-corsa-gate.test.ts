@@ -5,13 +5,13 @@ import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { resourceCorsaGateScript } from "../../tools/support/compat/davinci/lib/lsp-resource-corsa-gate.ts";
-import { resourceCorsaProxySource } from "../../tools/support/compat/davinci/lib/lsp-resource-corsa-proxy.ts";
+import { resourceCorsaGateScript } from "../../.x/support/compat/next/lib/lsp-resource-corsa-gate.ts";
+import { resourceCorsaProxySource } from "../../.x/support/compat/next/lib/lsp-resource-corsa-proxy.ts";
 
 const require = createRequire(import.meta.url);
 const {
   nextMirroredDocument,
-} = require("../../tools/support/compat/davinci/lib/lsp-resource-corsa-mirror.cjs");
+} = require("../../.x/support/compat/next/lib/lsp-resource-corsa-mirror.cjs");
 
 test("generated repeatable Corsa gate is valid CommonJS", () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vize-resource-gate-test-"));

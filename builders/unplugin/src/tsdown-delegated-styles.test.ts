@@ -16,7 +16,7 @@ import { workspaceRoot } from "./test/helpers.ts";
 import { assertGreenCssModule } from "./test/css-module-assertions.ts";
 
 const requireFromUnplugin = createRequire(
-  path.join(workspaceRoot, "npm/builder/unplugin/package.json"),
+  path.join(workspaceRoot, "builders/unplugin/package.json"),
 );
 const tsdown = requireFromUnplugin.resolve("tsdown");
 const cli = requireFromUnplugin.resolve("tsdown/run");

@@ -1,4 +1,4 @@
-use vize_atelier_sfc::{SfcParseOptions, compile_sfc, parse_sfc, types::SfcCompileOptions};
+use vize_compiler_sfc::{SfcParseOptions, compile_sfc, parse_sfc, types::SfcCompileOptions};
 
 #[test]
 fn standard_sfc_accepts_self_closing_native_tags_without_warnings() {

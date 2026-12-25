@@ -1,11 +1,11 @@
 use crate::{check, completed, equal};
-use vize_l0::{Allocator, Span, id::NodeId};
-use vize_l2::op::{Namespace, Op};
-use vize_l3::decision::{dom::DomUnsupported, template::build_template_dom_decisions};
-use vize_l4::{
+use vize_compiler_emitter::{
     targets::dom::{DomErrorKind, emit_template},
     write::{NoLinks, Recorded},
 };
+use vize_ir_l2::op::{Namespace, Op};
+use vize_ir_l3::decision::{dom::DomUnsupported, template::build_template_dom_decisions};
+use vize_shared_lib::{Allocator, Span, id::NodeId};
 
 #[test]
 fn target_role_refusal_preserves_complete_original_root_and_nested_search_owners()

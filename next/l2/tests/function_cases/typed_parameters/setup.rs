@@ -1,8 +1,4 @@
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::{
         Vue,
         vue::{DescriptorOptions, L1Ir},
@@ -13,12 +9,16 @@ use vize_l1::{
     },
     markup::{SelectedTemplateComponent, SurfaceParseOptions},
 };
-use vize_l2::{
+use vize_ir_l2::{
     file::{DeclarationKind, Namespace},
     lang::js::{
         L2IrProducer, NativeSetupIssueKind, NativeTemplateIssueKind, NativeTemplateOwner,
         ProgramInput, ProgramScope, SetupIssueKind, VueSetup,
     },
+};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
 };
 
 fn descriptor<'a>(arena: &'a Allocator, source: &'a str) -> L1Ir<'a> {

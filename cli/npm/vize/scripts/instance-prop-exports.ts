@@ -11,7 +11,7 @@ const leaf = "./virtual-ts-instance-props.js";
 export async function instancePropExports(root: string, pending: ReadonlyMap<string, string>) {
   const read = (file: string) => pending.get(file) ?? readFileSync(path.join(root, file), "utf8");
   const canonical = read(
-    "crates/vize_canon/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
+    "typechecker/typechecker/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
   );
   const parsed = ts.createSourceFile("canonical.d.ts", canonical, ts.ScriptTarget.Latest, true);
   const declarations: ts.TypeAliasDeclaration[] = [];
@@ -42,9 +42,9 @@ export async function instancePropExports(root: string, pending: ReadonlyMap<str
   ].join("\n");
   const generated = await format("virtual-ts-instance-props.d.ts", body, { printWidth: 100 });
   assert.deepEqual(generated.errors, []);
-  const outputs = new Map([["npm/cli/virtual-ts-instance-props.d.ts", generated.code]]);
+  const outputs = new Map([["cli/npm/vize/virtual-ts-instance-props.d.ts", generated.code]]);
   for (const extension of ["ts", "mts", "cts"]) {
-    const file = `npm/cli/virtual-ts.d.${extension}`;
+    const file = `cli/npm/vize/virtual-ts.d.${extension}`;
     const original = read(file);
     const source = ts.createSourceFile(file, original, ts.ScriptTarget.Latest, true);
     const removed = source.statements.filter(

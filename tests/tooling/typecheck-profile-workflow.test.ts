@@ -35,8 +35,8 @@ void test("the type-check profile workflow builds unstripped frame-pointer Vize 
   const script = (job?.steps ?? []).map((step) => step.run ?? "").join("\n");
   // Corpora come from the corpus pair's list, so a corpus added there is hydrated here.
   assert.match(script, /typecheck-profile\.ts --print-submodules --corpora "\$CORPORA"/u);
-  assert.match(script, /npm ci --prefix tools\/benchmarks\/typecheck-hosts/u);
-  assert.match(script, /npm ci --prefix tools\/benchmarks\/typecheck-corpora/u);
+  assert.match(script, /npm ci --prefix \.x\/benchmarks\/typecheck-hosts/u);
+  assert.match(script, /npm ci --prefix \.x\/benchmarks\/typecheck-corpora/u);
   // Rust stacks unwind through frame pointers and keep their symbol table.
   assert.match(script, /RUSTFLAGS="\$\{RUSTFLAGS:-\} -C force-frame-pointers=yes"/u);
   assert.match(script, /CARGO_PROFILE_CI_OPT_STRIP=none/u);

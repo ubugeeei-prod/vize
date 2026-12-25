@@ -1,7 +1,7 @@
 use super::super::{Drawer, DrawerOptions};
 use crate::ScopeData;
-use vize_armature::parse;
 use vize_carton::{Allocator, CompactString, cstr};
+use vize_parser::parse;
 
 fn undefined_refs(template: &str, legacy_vue2: bool) -> Vec<CompactString> {
     let allocator = Allocator::new();

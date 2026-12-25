@@ -2,11 +2,11 @@
 //! a declaration and leave its binding undefined. Vue 3.5 rejects the second
 //! top-level call, including the defineProps nested in withDefaults.
 
-use vize_atelier_sfc::{
+use vize_carton::cstr;
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcParseOptions, TemplateCompileOptions, compile_sfc, parse_sfc,
     script_setup_has_semantic_validator_candidates, validate_script_setup_semantics,
 };
-use vize_carton::cstr;
 
 #[test]
 fn duplicate_props_calls_fail_in_every_sfc_target() {

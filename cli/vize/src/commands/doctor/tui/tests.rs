@@ -11,7 +11,7 @@ use vize_doctor::{
     FindingAssessment, FindingConfidence, FindingEvidence, FindingImpact, FindingSeverity,
     HealthPenalty, RuleCost, SourceLocation,
 };
-use vize_fresco::{
+use vize_tui::{
     ColorPreference, FeaturePreference, Key, KeyEvent, TerminalCapabilities,
     TerminalCapabilityProbe, TerminalPanicHookError, TerminalPanicHookInstallation,
     TerminalProfileOptions,

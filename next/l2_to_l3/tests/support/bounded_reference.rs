@@ -1,4 +1,4 @@
-use vize_l3::{
+use vize_ir_l3::{
     L3Ir,
     op::OpId,
     query::{BoundedTrailQuery, Direction},

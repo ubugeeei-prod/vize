@@ -3,7 +3,7 @@
 
 use std::path::PathBuf;
 
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 use super::{
     TSGO_ENV, check_project, install_mapper_manifest, install_vue_package, output_text,

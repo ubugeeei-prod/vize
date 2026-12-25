@@ -8,7 +8,7 @@ fn registry(project: &Project, package: &str, version: &str, body: &str) {
     let directory = project.registry(package);
     write_registry_as(
         &directory,
-        &vize_l0::cstr!("@vizejs/lib-{package}"),
+        &vize_shared_lib::cstr!("@vizejs/lib-{package}"),
         "composable",
         version,
         &[Item::new(
@@ -132,7 +132,7 @@ fn ambiguity_candidates_always_select_one_package() {
     for package in ["button", "focus"] {
         write_registry_as(
             &project.registry(package),
-            &vize_l0::cstr!("@vizejs/lib-{package}"),
+            &vize_shared_lib::cstr!("@vizejs/lib-{package}"),
             "ui",
             "1.0.0",
             &[Item::new(
@@ -189,7 +189,7 @@ fn a_missing_feature_falls_back_to_legacy_and_configured_npm_sources() {
         let npm = project.registry("npm.sh");
         std::fs::write(
             &npm,
-            vize_l0::cstr!(
+            vize_shared_lib::cstr!(
                 include_str!("../../../../tests/programs/pack-fallback-registry.sh.in"),
                 log.display(),
                 format!("{package}@latest"),

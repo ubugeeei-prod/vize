@@ -2,8 +2,8 @@
 
 #![expect(clippy::string_slice, reason = "tests assert identifier source spans")]
 
-use vize_croquis::script_parser::parse_script;
-use vize_relief::BindingType;
+use vize_ast::BindingType;
+use vize_semantic::script_parser::parse_script;
 
 #[test]
 fn enum_names_and_identifier_spans_survive_const_and_export_modifiers() {

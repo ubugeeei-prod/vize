@@ -41,14 +41,15 @@ fn config_scoped_vue_helpers_preserve_whole_original_and_positive_editor_vectors
                 }],
             ),
         ] {
-            let uri = Url::from_file_path(app.join(vize_l0::cstr!("{name}.vue").as_str())).unwrap();
+            let uri = Url::from_file_path(app.join(vize_shared_lib::cstr!("{name}.vue").as_str()))
+                .unwrap();
             let state = state_for_fixture(&app, &uri, source);
             state.load_workspace_config(&app);
             let diagnostics =
                 crate::runtime::block_on(DiagnosticService::collect_async(&state, &uri));
             if let Some(capture) = &capture {
                 std::fs::write(
-                    capture.join(vize_l0::cstr!("{name}.diagnostics.json").as_str()),
+                    capture.join(vize_shared_lib::cstr!("{name}.diagnostics.json").as_str()),
                     serde_json::to_vec_pretty(&diagnostics).unwrap(),
                 )
                 .unwrap();

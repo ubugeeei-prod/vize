@@ -2,11 +2,11 @@
 
 use oxc_span::GetSpan;
 use std::panic::{AssertUnwindSafe, catch_unwind};
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     ExpressionRefusal, LineEnding, NativeSfcObservation, NativeSfcOptions, NativeSfcRefusal,
     NativeTemplateRefusal, ObservedNativeTemplateRefusal, observe_native_sfc_in,
 };
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 fn options() -> NativeSfcOptions {
     let mut options = NativeSfcOptions::default();
@@ -70,7 +70,7 @@ fn actual_complete_and_refused_owner_unwind_keeps_source_maps_and_genuine_next_o
         ),
     ] {
         let arena = Allocator::default();
-        let source = vize_l0::cstr!("<!--前-->\r\n<template>{body}</template>\r\n");
+        let source = vize_shared_lib::cstr!("<!--前-->\r\n<template>{body}</template>\r\n");
         let owner = observe_native_sfc_in(&arena, &source, options());
         assert_eq!(owner.refusal(), refusal);
         assert_eq!(owner.operands().len(), 2);

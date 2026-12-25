@@ -16,7 +16,7 @@ use std::sync::{Arc, Mutex};
 
 use super::corsa_session::CorsaTypeAwareSession;
 use super::corsa_session_flight::{PoolInner, get_or_spawn};
-use vize_l0::{String, ToCompactString, profile};
+use vize_shared_lib::{String, ToCompactString, profile};
 
 #[derive(Clone, Eq, PartialEq, Hash)]
 pub(in crate::linter) struct CorsaSessionKey {
@@ -143,7 +143,7 @@ mod tests {
     use crate::linter::corsa_session_pool::CorsaSessionKey;
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::sync::{Arc, Barrier, Mutex};
-    use vize_l0::ToCompactString;
+    use vize_shared_lib::ToCompactString;
 
     struct Fake {
         id: usize,

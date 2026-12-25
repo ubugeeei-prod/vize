@@ -5,9 +5,9 @@ import { test } from "node:test";
 import {
   historicalPublicInstanceReference,
   publicInstanceReference,
-} from "../../npm/volar/test/public-instance-reference.js";
+} from "../../typechecker/adapters/volar/test/public-instance-reference.js";
 
-const root = new URL("../../npm/volar/test/", import.meta.url);
+const root = new URL("../../typechecker/adapters/volar/test/", import.meta.url);
 const expected = [
   "basic.json",
   "updates-and-language.json",
@@ -43,7 +43,7 @@ test("the current helper display is a finite successor of the unchanged native a
   const sha256 = (body: Buffer | string) => createHash("sha256").update(body).digest("hex");
   assert.equal(
     sha256(certificateBytes),
-    "24b4390aa1b7636e4bc444527c01ca685e29bd12389e94a65f3461839e070ea4",
+    "d962e1832c1fcc03f2948c999e0fa25cf71df3bf1b722801dc0c3f4fb3366974",
   );
   const certificate = JSON.parse(certificateBytes.toString("utf8"));
   assert.equal(certificate.kind, "source-owned-helper-display-successor");

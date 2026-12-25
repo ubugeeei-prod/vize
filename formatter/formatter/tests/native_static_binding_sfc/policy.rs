@@ -1,10 +1,10 @@
 use super::{assert_output, options};
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     LineEnding, NativeSfcDirectivePolicy, NativeSfcObservation, NativeSfcOptions, NativeSfcRefusal,
     NativeTemplateRefusal, ObservedNativeTemplateRefusal, observe_native_sfc_in,
 };
-use vize_l0::{Allocator, Span};
-use vize_l1::markup::AttributeOperandError;
+use vize_ir_l1::markup::AttributeOperandError;
+use vize_shared_lib::{Allocator, Span};
 
 pub(super) fn empty_refusal(
     owner: &NativeSfcObservation<'_>,

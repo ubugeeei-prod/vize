@@ -19,11 +19,11 @@
 mod messages;
 
 use vize_carton::{CompactString, FxHashSet};
-use vize_l0::analysis::{
+use vize_shared_lib::analysis::{
     Analysis, AnalysisConsumer, AnalysisError, AnalysisManager, AnalysisView, Demand,
 };
-use vize_l0::diag::verify::{WitnessCheck, WitnessChecks, WitnessGroup};
-use vize_l0::diag::{
+use vize_shared_lib::diag::verify::{WitnessCheck, WitnessChecks, WitnessGroup};
+use vize_shared_lib::diag::{
     Advisory, Diagnostic, DiagnosticPart, Domain, PartKind, RuleContract, Severity, Stage, Tier,
     WitnessChain, WitnessLink,
 };
@@ -71,11 +71,11 @@ impl WitnessGroup for RouteTree {
     }
 
     /// A router's tree proves "no such name" only while it is closed.
-    fn verdict(tree: &RouterTree) -> vize_l0::diag::Verdict {
+    fn verdict(tree: &RouterTree) -> vize_shared_lib::diag::Verdict {
         if tree.is_closed() {
-            vize_l0::diag::Verdict::Proven
+            vize_shared_lib::diag::Verdict::Proven
         } else {
-            vize_l0::diag::Verdict::Unknown
+            vize_shared_lib::diag::Verdict::Unknown
         }
     }
 }
@@ -87,11 +87,11 @@ impl WitnessGroup for RouteParams {
 
     /// A route's params are proven when its path is static and the name is
     /// declared exactly once.
-    fn verdict(route: &NamedRoute) -> vize_l0::diag::Verdict {
+    fn verdict(route: &NamedRoute) -> vize_shared_lib::diag::Verdict {
         if route.params.is_some() && route.declarations == 1 {
-            vize_l0::diag::Verdict::Proven
+            vize_shared_lib::diag::Verdict::Proven
         } else {
-            vize_l0::diag::Verdict::Unknown
+            vize_shared_lib::diag::Verdict::Unknown
         }
     }
 }

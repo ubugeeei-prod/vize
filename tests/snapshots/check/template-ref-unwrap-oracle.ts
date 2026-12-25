@@ -12,7 +12,7 @@ import {
   symlinkVueTypes,
   type VizeCheckResult,
 } from "../../_helpers/realworld-typecheck.ts";
-import { withoutVizeSourceContext } from "../../../tools/support/compat/fixtures/typecheck-divergence-input.ts";
+import { withoutVizeSourceContext } from "../../../.x/support/compat/fixtures/typecheck-divergence-input.ts";
 import { testOutputRoot } from "../../tooling/support/lsp/paths.ts";
 import { assertVueTscReference } from "../../_helpers/vue-tsc-qualified-reference.ts";
 

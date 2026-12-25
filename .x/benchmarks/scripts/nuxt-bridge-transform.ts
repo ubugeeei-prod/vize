@@ -9,12 +9,12 @@
  * how many modules actually do work and how long the stage takes.
  *
  * The asymmetry is the point. Three stages are gated by the cheap regexes in
- * `npm/framework/nuxt/src/bridge-fast-path.ts` and skip modules that cannot
+ * `builders/nuxt/src/bridge-fast-path.ts` and skip modules that cannot
  * need them. The composable auto-import stage (`unimportCtx.injectImports`,
- * `npm/framework/nuxt/src/index.ts`) is **not** gated and runs on every module.
+ * `builders/nuxt/src/index.ts`) is **not** gated and runs on every module.
  *
- *   node tools/benchmarks/scripts/nuxt-bridge-transform.ts
- *   node tools/benchmarks/scripts/nuxt-bridge-transform.ts --modules 2000 --runs 5
+ *   node .x/benchmarks/scripts/nuxt-bridge-transform.ts
+ *   node .x/benchmarks/scripts/nuxt-bridge-transform.ts --modules 2000 --runs 5
  *
  * `injectImports` is only timed when `unimport` resolves from this checkout. It
  * is Nuxt's dependency, not the Vize module's, so a bare workspace cannot
@@ -28,7 +28,7 @@ import {
   hasComponentBridgeInput,
   hasI18nBridgeInput,
   hasStableKeyBridgeInput,
-} from "../../../npm/framework/nuxt/src/bridge-fast-path.ts";
+} from "../../../builders/nuxt/src/bridge-fast-path.ts";
 import { isRecord } from "./script-types.ts";
 
 /** The slice of Nuxt's `unimport` timed here; it may not resolve, so it is checked. */

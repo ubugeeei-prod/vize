@@ -2,9 +2,9 @@ use super::*;
 use oxc_ast::ast::{Statement, TSType};
 use oxc_parser::ParseOptions;
 use oxc_span::GetSpan;
-use vize_l0::{Span, String};
-use vize_l2::file::L2IrIssueKind;
-use vize_l2::lang::js::ProgramInput;
+use vize_ir_l2::file::L2IrIssueKind;
+use vize_ir_l2::lang::js::ProgramInput;
+use vize_shared_lib::{Span, String};
 
 #[test]
 fn original_nonzero_unicode_crlf_return_annotation_keeps_its_live_ast_and_authored_sites() {
@@ -123,7 +123,7 @@ fn actual_script_definition_and_javascript_profiles_never_promote_keyword_return
         assert_eq!(file.bindings().count(), 0);
         assert_eq!(
             file.issues(),
-            &[vize_l2::file::L2IrIssue {
+            &[vize_ir_l2::file::L2IrIssue {
                 unit: file.units()[0].id,
                 span: Span::new(0, source.len() as u32),
                 kind: L2IrIssueKind::InvalidProfile,
@@ -138,7 +138,7 @@ fn actual_script_definition_and_javascript_profiles_never_promote_keyword_return
     assert_eq!(file.bindings().count(), 0);
     assert_eq!(
         file.issues(),
-        &[vize_l2::file::L2IrIssue {
+        &[vize_ir_l2::file::L2IrIssue {
             unit: file.units()[0].id,
             span: Span::new(0, ambient.len() as u32),
             kind: L2IrIssueKind::InvalidProfile,

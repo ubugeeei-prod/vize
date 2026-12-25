@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { patinaIntentionalReason } from "../../tools/support/fixtures/lint_divergence/records.ts";
+import { patinaIntentionalReason } from "../../.x/support/fixtures/lint_divergence/records.ts";
 
 const collision = /same-named binding or template variable collides/u;
 

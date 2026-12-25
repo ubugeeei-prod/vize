@@ -23,8 +23,8 @@ impl Shapes<'_> {
         };
         for part in key_parts {
             let name = match &part.value {
-                Some(Value::String(value)) => Some(vize_l0::String::from(value.as_str())),
-                Some(Value::Number(value)) => Some(vize_l0::cstr!("{value}")),
+                Some(Value::String(value)) => Some(vize_shared_lib::String::from(value.as_str())),
+                Some(Value::Number(value)) => Some(vize_shared_lib::cstr!("{value}")),
                 _ => None,
             };
             if let Some(name) = name
@@ -80,7 +80,7 @@ impl Shapes<'_> {
     pub(in super::super) async fn member_methods(
         &mut self,
         ty: &TypeResponse,
-        names: &[vize_l0::String],
+        names: &[vize_shared_lib::String],
     ) -> Value {
         let snapshot = self.session.snapshot().handle.clone();
         let project = self.session.project_handle();
@@ -439,7 +439,8 @@ mod tests {
             (308, [174, 175, 176, 220, 304]),
         ] {
             let actual = raw.map(|kind| {
-                let handle = NodeHandle::from(vize_l0::cstr!("42.{kind}./fixture.ts").as_str());
+                let handle =
+                    NodeHandle::from(vize_shared_lib::cstr!("42.{kind}./fixture.ts").as_str());
                 super::normalized_declaration_kind(&handle, Some(root))
             });
             assert_eq!(

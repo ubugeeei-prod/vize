@@ -4,13 +4,7 @@ use crate::{
     NativeSfcCompileError, NativeSsrSfcCompileOptions,
     native::{scope, styles},
 };
-use vize_l0::{Allocator, String};
-use vize_l1::container::vue::DescriptorOptions;
-use vize_l1_to_l2::native_file::{
-    NativeSelectedScopedSfcObservation, NativeSelectedSfcIssue, lower_selected_scoped_sfc_native,
-};
-use vize_l3::decision::ssr::{SsrTemplateBuildError, build_scoped_template_ssr_decisions};
-use vize_l4::{
+use vize_compiler_emitter::{
     module::{
         AssemblyError, ModuleParts, RenderFunctionName, ScopeId, assemble, setup::COMPONENT_BINDING,
     },
@@ -18,6 +12,12 @@ use vize_l4::{
     targets::ssr::{SsrError, emit_scoped_template},
     write::{EmitDocument, LinkSink, NoLinks, Recorded},
 };
+use vize_ir_l1::container::vue::DescriptorOptions;
+use vize_ir_l1_to_l2::native_file::{
+    NativeSelectedScopedSfcObservation, NativeSelectedSfcIssue, lower_selected_scoped_sfc_native,
+};
+use vize_ir_l3::decision::ssr::{SsrTemplateBuildError, build_scoped_template_ssr_decisions};
+use vize_shared_lib::{Allocator, String};
 
 /// Scope identity is a checked compiler option, never a lower source fact.
 #[derive(Debug, Clone, Copy)]
@@ -96,8 +96,8 @@ impl NativeScopedSsrSfcOutput {
 /// Normal Descriptor/CSS/parser/selected File beside all output or typed refusal.
 ///
 /// ```compile_fail
-/// use vize_atelier_sfc::{NativeScopedSsrSfcCompilation, NativeScopedSsrSfcCompileError};
-/// use vize_l1_to_l2::native_file::NativeSelectedScopedSfcObservation;
+/// use vize_compiler_sfc::{NativeScopedSsrSfcCompilation, NativeScopedSsrSfcCompileError};
+/// use vize_ir_l1_to_l2::native_file::NativeSelectedScopedSfcObservation;
 /// fn forge(observation: NativeSelectedScopedSfcObservation<'_>) {
 ///     let _ = NativeScopedSsrSfcCompilation { observation, result: Err(NativeScopedSsrSfcCompileError::Custody) };
 /// }

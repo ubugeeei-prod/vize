@@ -1,6 +1,6 @@
 //! Compose the editor's script readers with the checker's SFC syntax diagnostics.
 use super::{ScriptQueryProducts, ScriptQueryRefusal, ServerState, SourceSnapshot};
-use vize_canon::{ScriptDiagnosticProfile, SfcTypeDiagnostic};
+use vize_typechecker::{ScriptDiagnosticProfile, SfcTypeDiagnostic};
 
 impl SourceSnapshot {
     /// Return the script outline, file-rename candidates and Canon's block syntax

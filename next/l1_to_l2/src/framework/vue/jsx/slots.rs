@@ -18,13 +18,13 @@ use oxc_ast::ast::{
     Statement,
 };
 use oxc_span::GetSpan;
-use vize_l0::{Box, Span, String, Vec};
-use vize_l2::artifact::OpFamily;
-use vize_l2::expr::ExprRef;
-use vize_l2::op::{
+use vize_ir_l2::artifact::OpFamily;
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::{
     BindingOp, DynamicName, ElementOp, Namespace, Op, Region, SlotContentOp, SlotsObjectOp,
 };
-use vize_l2::scope::{ScopeAnalysis, ScopeBinding, ScopeOrigin};
+use vize_ir_l2::scope::{ScopeAnalysis, ScopeBinding, ScopeOrigin};
+use vize_shared_lib::{Box, Span, String, Vec};
 
 use super::attributes::Owner;
 use super::children::{contains_jsx, element, push_children, text_op, value_child};

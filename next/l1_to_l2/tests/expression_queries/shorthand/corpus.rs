@@ -1,7 +1,7 @@
 //! Compare the complete existing operation and provenance pages before admitting new operands.
 use super::*;
-use vize_l0::Span;
-use vize_l2::dump::{Page, ProvenancePage};
+use vize_ir_l2::dump::{Page, ProvenancePage};
+use vize_shared_lib::Span;
 
 #[derive(Default, Debug)]
 struct Counts {
@@ -127,7 +127,7 @@ fn compare(source: &str, file: &str, counts: &mut Counts) {
     {
         match component_props::compare(&imports) {
             Ok((sites, _, _)) => counts.new_prop_sites += sites,
-            Err(vize_l2::query::ComponentPropIssue::Binding(_)) => {}
+            Err(vize_ir_l2::query::ComponentPropIssue::Binding(_)) => {}
             Err(issue) => panic!("{file}: {issue:?}"),
         }
     }

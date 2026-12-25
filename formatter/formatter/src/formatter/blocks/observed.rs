@@ -2,7 +2,7 @@
 use super::super::{FormatResult, GlyphFormatter, estimate_output_size, template_block};
 use super::{TemplateOnlyDescriptor, template_only};
 use crate::{EndOfLine, FormatError, FormatOptions};
-use vize_l0::string_builder::TextBuf;
+use vize_shared_lib::string_builder::TextBuf;
 
 impl GlyphFormatter<'_> {
     /// Format the complete original source selected by L1. The descriptor

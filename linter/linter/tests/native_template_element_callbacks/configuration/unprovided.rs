@@ -1,5 +1,5 @@
 use super::*;
-use vize_patina::rules::a11y::NoDistractingElements;
+use vize_linter::rules::a11y::NoDistractingElements;
 
 #[test]
 fn genuine_other_builtin_still_has_no_bare_element_capability_or_capture_admission() {

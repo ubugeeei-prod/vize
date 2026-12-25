@@ -14,13 +14,13 @@ mod uses_attrs;
 
 use sfc::{CrossFileSfcAnalysis, CrossFileSourceOffsets, analyze_sfc_for_cross_file};
 use std::path::{Path, PathBuf};
-use vize_croquis_cf::{
+use vize_inspector::complexity::render_cross_file_complexity;
+use vize_linter::{HelpLevel, LintDiagnostic, LintResult, ProjectLintDirectives};
+use vize_semantic_project::{
     CrossFileAnalyzer, CrossFileDiagnostic, CrossFileDiagnosticKind, CrossFileOptions,
     DiagnosticSeverity, DiagnosticSource, FileId, logical_import_candidates,
 };
-use vize_curator::complexity::render_cross_file_complexity;
-use vize_l0::{CompactString, FxHashMap, String, ToCompactString, cstr};
-use vize_patina::{HelpLevel, LintDiagnostic, LintResult, ProjectLintDirectives};
+use vize_shared_lib::{CompactString, FxHashMap, String, ToCompactString, cstr};
 
 pub(super) struct CrossFileLintOutput {
     pub(super) results: Vec<LintResult>,
@@ -190,8 +190,8 @@ pub(super) fn build_cross_file_lint_output_with_report<S: AsRef<str>>(
             RuleSetting::Severity(severity) => {
                 configured = CrossFileDiagnostic {
                     severity: match severity {
-                        vize_patina::Severity::Error => DiagnosticSeverity::Error,
-                        vize_patina::Severity::Warning => DiagnosticSeverity::Warning,
+                        vize_linter::Severity::Error => DiagnosticSeverity::Error,
+                        vize_linter::Severity::Warning => DiagnosticSeverity::Warning,
                     },
                     ..diagnostic.clone()
                 };
@@ -238,7 +238,7 @@ pub(super) fn build_cross_file_lint_output_with_report<S: AsRef<str>>(
         result.error_count = result
             .diagnostics
             .iter()
-            .filter(|diagnostic| diagnostic.severity == vize_patina::Severity::Error)
+            .filter(|diagnostic| diagnostic.severity == vize_linter::Severity::Error)
             .count();
         result.warning_count = result.diagnostics.len() - result.error_count;
         result
@@ -312,7 +312,7 @@ fn is_cross_file_target(path: &Path) -> bool {
 /// asks us to analyze without turning cross-file lint into a project-wide walk.
 fn admit_called_local_composables(analyzer: &mut CrossFileAnalyzer, root: &Path) {
     let physical_root = root.canonicalize().unwrap_or_else(|_| root.to_path_buf());
-    let mut attempted = vize_l0::FxHashSet::default();
+    let mut attempted = vize_shared_lib::FxHashSet::default();
 
     loop {
         let requests: Vec<_> = analyzer
@@ -320,7 +320,7 @@ fn admit_called_local_composables(analyzer: &mut CrossFileAnalyzer, root: &Path)
             .iter()
             .flat_map(|entry| {
                 let importer = entry.path.clone();
-                vize_croquis::facts::composable_calls(&entry.analysis)
+                vize_semantic::facts::composable_calls(&entry.analysis)
                     .into_iter()
                     .map(move |call| (importer.clone(), call.source))
             })

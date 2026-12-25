@@ -1,8 +1,8 @@
 //! The supported Vue 3 surface-to-document path. No product parser is called.
 
-use vize_l0::{Allocator, Vec};
-use vize_l1::framework::vue::version::v3::surface::ComponentParse;
-use vize_l1::markup::{Element, SurfaceChild};
+use vize_ir_l1::framework::vue::version::v3::surface::ComponentParse;
+use vize_ir_l1::markup::{Element, SurfaceChild};
+use vize_shared_lib::{Allocator, Vec};
 
 use super::{Doc, Line};
 

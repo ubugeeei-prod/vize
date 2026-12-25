@@ -2,9 +2,9 @@ use std::path::{Path, PathBuf};
 
 use vize_carton::FxHashMap;
 
-pub use vize_l0::typescript_ownership::TsconfigSourceKind;
-use vize_l0::typescript_ownership::source_spellings;
-pub(super) use vize_l0::typescript_ownership::unique_owner;
+pub use vize_shared_lib::typescript_ownership::TsconfigSourceKind;
+use vize_shared_lib::typescript_ownership::source_spellings;
+pub(super) use vize_shared_lib::typescript_ownership::unique_owner;
 
 use super::{graph, spec::SpecCache};
 
@@ -30,7 +30,8 @@ impl TsconfigOwnershipOptions {
 impl Default for TsconfigOwnershipOptions {
     fn default() -> Self {
         Self {
-            case_sensitive: vize_l0::typescript_ownership::host_uses_case_sensitive_file_names(),
+            case_sensitive:
+                vize_shared_lib::typescript_ownership::host_uses_case_sensitive_file_names(),
         }
     }
 }

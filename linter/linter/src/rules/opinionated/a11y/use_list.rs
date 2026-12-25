@@ -33,7 +33,7 @@ use crate::markup::{
     MarkupContext, MarkupDocument, MarkupElement, MarkupNode, MarkupRule, MarkupTraversal,
 };
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::{ElementNode, ElementType, TemplateChildNode};
+use vize_ast::{ElementNode, ElementType, TemplateChildNode};
 
 static META: RuleMeta = RuleMeta {
     name: "a11y/use-list",

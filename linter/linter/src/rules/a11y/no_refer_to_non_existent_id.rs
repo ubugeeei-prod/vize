@@ -29,11 +29,11 @@ use crate::context::LintContext;
 use crate::diagnostic::{LintDiagnostic, Severity};
 use crate::markup::{MarkupContext, MarkupDocument, MarkupRule, MarkupTraversal};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_croquis::croquis::ElementIdKind;
-use vize_l0::FxHashSet;
-use vize_l0::String;
-use vize_l0::ToCompactString;
-use vize_relief::RootNode;
+use vize_ast::RootNode;
+use vize_semantic::croquis::ElementIdKind;
+use vize_shared_lib::FxHashSet;
+use vize_shared_lib::String;
+use vize_shared_lib::ToCompactString;
 
 static META: RuleMeta = RuleMeta {
     name: "a11y/no-refer-to-non-existent-id",

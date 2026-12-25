@@ -1,6 +1,6 @@
-use vize_patina::css_ast::rules::{font_face::FontFaceRule, style::StyleRule};
-use vize_patina::css_ast::stylesheet::{ParserOptions, StyleSheet};
-use vize_patina::style::{ParsedStyleSheet, StyleDocument};
+use vize_linter::css_ast::rules::{font_face::FontFaceRule, style::StyleRule};
+use vize_linter::css_ast::stylesheet::{ParserOptions, StyleSheet};
+use vize_linter::style::{ParsedStyleSheet, StyleDocument};
 
 fn main() {
     let source = "a{color:red}@font-face{font-family:Demo;src:url(demo.woff2)}";

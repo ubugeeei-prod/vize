@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { asRecord } from "../../tools/support/json-value.ts";
+import { asRecord } from "../../.x/support/json-value.ts";
 import {
   cases,
   provider,

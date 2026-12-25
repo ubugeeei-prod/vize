@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { test } from "node:test";
-import { applyFixes, defineOutputPlugin, definePlugin } from "../../npm/plugin-sdk/index.js";
+import { applyFixes, defineOutputPlugin, definePlugin } from "../../linter/plugin-sdk/index.js";
 import design from "./fixtures/davinci-plugin-sdk/transforms/design-system.mjs";
 import booleans from "./fixtures/davinci-plugin-sdk/boolean-attributes.mjs";
 import team from "./fixtures/davinci-plugin-sdk/team-conventions.mjs";
 
-const native = createRequire(import.meta.url)("../../npm/native/index.js");
+const native = createRequire(import.meta.url)("../../ffi/node/index.js");
 const source = `<script setup>const items = [{ id: "a" }]</script>
 <template>日本語😀<button v-for="(item, i) in items" :key="i" :disabled="true">Go</button><Child :disabled="true" /></template>`;
 const options = { filename: "Buttons.vue", cache: true, validateDeterminism: true };

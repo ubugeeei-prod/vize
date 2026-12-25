@@ -3,7 +3,7 @@
 //! from actual diagnostics or rewritten in the historical fixtures.
 use super::Diagnostic;
 use std::{path::Path, process::Command};
-use vize_canon::batch::CorsaExecutor;
+use vize_typechecker::batch::CorsaExecutor;
 
 /// The TypeScript validator of the same captures reads this file too.
 const RECORD: &str = include_str!(concat!(
@@ -13,7 +13,7 @@ const RECORD: &str = include_str!(concat!(
 
 fn elisions(pack: &str, case: &str) -> Vec<serde_json::Value> {
     let mut record: serde_json::Value = serde_json::from_str(RECORD).unwrap();
-    let name = vize_l0::cstr!("{pack}/{case}");
+    let name = vize_shared_lib::cstr!("{pack}/{case}");
     record["rows"]
         .as_array_mut()
         .unwrap()

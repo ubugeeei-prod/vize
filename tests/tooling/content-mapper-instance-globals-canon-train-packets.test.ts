@@ -4,9 +4,9 @@ import {
   range,
   rangeIncludingInsertions,
   type Edit,
-} from "../../tools/support/compat/content-mapper/projection-byte-relocation.ts";
-import { withoutProducerUnmappedIgnores } from "../../tools/support/compat/content-mapper/producer-unmapped-ignores.ts";
-import { verbatimSetupRelocation } from "../../tools/support/compat/content-mapper/verbatim-setup-relocation.ts";
+} from "../../.x/support/compat/content-mapper/projection-byte-relocation.ts";
+import { withoutProducerUnmappedIgnores } from "../../.x/support/compat/content-mapper/producer-unmapped-ignores.ts";
+import { verbatimSetupRelocation } from "../../.x/support/compat/content-mapper/verbatim-setup-relocation.ts";
 import {
   readGlobalsFixture,
   sha,

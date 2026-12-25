@@ -3,7 +3,7 @@
 //! [`super::handler_shape`].
 
 use vize_carton::{String, append, cstr};
-use vize_croquis::drawer::{EventHandlerExpression, classify_event_handler_with_identifier};
+use vize_semantic::drawer::{EventHandlerExpression, classify_event_handler_with_identifier};
 
 use crate::virtual_ts::expressions::{
     guarded_callback_reads, map_rewritten_template_binding, rewrite_reserved_template_binding,
@@ -202,7 +202,7 @@ pub(super) fn generate_event_handler_expressions(
                 let name_start = ts.len();
                 ts.push_str(handler_name.as_str());
                 let name_end = ts.len();
-                vize_l0::emit_ts!(ts, ": {handler_type} | null | undefined = (");
+                vize_shared_lib::emit_ts!(ts, ": {handler_type} | null | undefined = (");
                 let mapped_start = ts.len();
                 ts.push_str(content);
                 let mapped_end = ts.len();
@@ -223,7 +223,7 @@ pub(super) fn generate_event_handler_expressions(
                 let name_start = ts.len();
                 ts.push_str(handler_name.as_str());
                 let name_end = ts.len();
-                vize_l0::emit_ts!(ts, ": {listener_type} | null | undefined = (");
+                vize_shared_lib::emit_ts!(ts, ": {listener_type} | null | undefined = (");
                 let mapped_start = ts.len();
                 ts.push_str(content);
                 let mapped_end = ts.len();
@@ -359,7 +359,7 @@ pub(super) fn generate_event_handler_expressions(
             for capture in callback_reads {
                 let rewritten = rewrite_reserved_template_binding(capture.as_str(), &scoped_access);
                 let capture = rewritten.as_deref().unwrap_or(capture.as_str());
-                vize_l0::emit_ts!(
+                vize_shared_lib::emit_ts!(
                     ts,
                     "{handler_indent}void ({capture}); // Listener capture liveness\n"
                 );

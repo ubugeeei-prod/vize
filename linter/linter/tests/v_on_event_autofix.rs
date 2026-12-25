@@ -2,8 +2,8 @@
 
 use serde_json::{Value, json};
 use std::path::PathBuf;
-use vize_l0::config::ConfigLintRuleOptions;
-use vize_patina::{LintPreset, LintResult, Linter, Severity};
+use vize_linter::{LintPreset, LintResult, Linter, Severity};
+use vize_shared_lib::config::ConfigLintRuleOptions;
 
 const RULE: &str = "vue/v-on-event-hyphenation";
 
@@ -182,7 +182,7 @@ fn opt_in_does_not_enable_a_disabled_rule_and_legacy_replacement_resets_fixes() 
         .with_enabled_rules(Some(vec![RULE.into()]))
         .with_config_rule_options(&options)
         .with_v_on_event_hyphenation_options(
-            vize_patina::rules::VOnEventHyphenationStyle::Always,
+            vize_linter::rules::VOnEventHyphenationStyle::Always,
             vec![],
         );
     assert!(

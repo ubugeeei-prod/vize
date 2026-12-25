@@ -17,7 +17,7 @@
       "sha256": "e7a6fe6547d1d5315b5eae90c91e08d15f00ca2150048c586ca6d6f15f5865e4"
     }
   ],
-  "test": "crates/vize/tests/lsp_computed_inlay_cli.rs",
+  "test": "cli/vize/tests/lsp_computed_inlay_cli.rs",
   "contract": "Whole structured native checker hint vectors from original script bytes, projected to authored UTF-16 positions; kind, padding, edits, tooltips, commands, opaque data and alias locations are retained. No hover-string parsing or guessed placeholder types.",
   "reportedConfigShape": {
     "path": "tsconfig.json.txt",

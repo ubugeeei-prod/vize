@@ -1,8 +1,8 @@
 use super::{
     Allocator, NoLinks, Recorded, build_template_dom_decisions, completed, emit_template, on,
 };
-use vize_l3::decision::dom::DomUnsupported;
-use vize_l4::targets::dom::DomErrorKind;
+use vize_compiler_emitter::targets::dom::DomErrorKind;
+use vize_ir_l3::decision::dom::DomUnsupported;
 
 #[test]
 fn syntax_access_name_and_header_order_refusals_keep_exact_original_windows() {

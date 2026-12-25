@@ -11,8 +11,8 @@ export function preambleSection(): string[] {
   const lines: string[] = [];
   lines.push("<!-- GENERATED FILE — do not edit by hand.");
   lines.push(`     Regenerate: ${REGEN_COMMAND}`);
-  lines.push("     Verify:     node tools/support/compat/davinci/rule-parity.ts --check");
-  lines.push("     Generator:  tools/support/compat/davinci/rule-parity.ts");
+  lines.push("     Verify:     node .x/support/compat/next/rule-parity.ts --check");
+  lines.push("     Generator:  .x/support/compat/next/rule-parity.ts");
   lines.push(`     Overrides:  ${OVERRIDES_REL} (hand-corrections; applied last) -->`);
   lines.push("");
   lines.push("# Rule-parity matrix (SFC × JSX/TSX)");
@@ -20,7 +20,7 @@ export function preambleSection(): string[] {
   lines.push(
     "Per-rule registration surface, SFC/JSX path membership, croquis usage, and" +
       " a first-cut portability classification for every lint rule under" +
-      " `crates/vize_patina/src/rules/**` — the classification substrate for" +
+      " `linter/linter/src/rules/**` — the classification substrate for" +
       " charter #7's fairness metric (one rule corpus serving SFC and JSX at" +
       " parity) and the fact-adoption target in charter #35 (Davinci P0-8).",
   );
@@ -55,7 +55,7 @@ export function derivationSection(model: DispatchModel): string[] {
   lines.push(
     "- **lint() (SFC path)** — a template-family rule runs iff one of its impl" +
       " types is registered into a `RuleRegistry` (every `register…(Box::new(…))`" +
-      " site across `vize_patina/src` is collected mechanically); `lint_sfc`" +
+      " site across `vize_linter/src` is collected mechanically); `lint_sfc`" +
       " then drives `run_on_sfc` plus the template visitor over every" +
       " registered rule — and, for `TYPE_AWARE_RULES`, the corsa session" +
       " (`no-op-hooks` cells cannot occur: a hook-less rule reaches SFC only" +
@@ -114,7 +114,7 @@ export function derivationSection(model: DispatchModel): string[] {
   );
   lines.push(
     "- **croquis** — symbol-aware, per P0-7's use-declaration resolution:" +
-      " `use vize_croquis::…` aliases (braces, `as`, module aliases) are" +
+      " `use vize_semantic::…` aliases (braces, `as`, module aliases) are" +
       " resolved per file and reference sites counted in comment/string-" +
       "stripped code (`direct N`), plus `.analysis()` / `.has_analysis()`" +
       " calls on receivers typed `LintContext` / `MarkupContext` /" +
@@ -131,7 +131,7 @@ export function derivationSection(model: DispatchModel): string[] {
     "- **classification** — heuristic, precedence container > dialect >" +
       " neutral: **container-bound** if the file touches SFC block structure" +
       " (`SfcDescriptor`/`Sfc*Block`/`parse_sfc`/`sfc_descriptor`/" +
-      "`vize_atelier_sfc`), implements `run_on_sfc`, appears in the engine's" +
+      "`vize_compiler_sfc`), implements `run_on_sfc`, appears in the engine's" +
       " `SHARED_SFC_DESCRIPTOR_RULES`, or is a musea rule (Art-file blocks);" +
       " **vue-dialect-bound** if it references directive-specific node kinds" +
       " (`DirectiveNode`, `ForNode`, `IfNode`, `InterpolationNode`," +

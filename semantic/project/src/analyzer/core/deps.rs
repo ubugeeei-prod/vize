@@ -10,7 +10,7 @@ mod source_update_tests;
 
 impl CrossFileAnalyzer {
     pub(super) fn update_dependency_edges(&mut self, file_id: FileId) {
-        let profiler = vize_l0::profiler::global_profiler();
+        let profiler = vize_shared_lib::profiler::global_profiler();
         let _phase = profiler.global_span("croquis_cf.dependencies.update");
         profiler.record_counter("croquis_cf.dependencies.update.calls", 1);
         let Some(entry) = self.registry.get(file_id) else {
@@ -23,11 +23,11 @@ impl CrossFileAnalyzer {
             .scopes
             .iter()
             .filter_map(|scope| {
-                let vize_croquis::ScopeData::ExternalModule(data) = scope.data() else {
+                let vize_semantic::ScopeData::ExternalModule(data) = scope.data() else {
                     return None;
                 };
                 profiler.record_counter("croquis_cf.dependencies.resolve_import.attempts", 1);
-                let target = vize_l0::profile!(
+                let target = vize_shared_lib::profile!(
                     "croquis_cf.dependencies.resolve_import",
                     self.resolve_import(data.source.as_str(), current_dir.as_deref())
                 );
@@ -51,7 +51,7 @@ impl CrossFileAnalyzer {
             self.graph.add_edge(file_id, target_id, edge_type);
         }
 
-        let targets = vize_l0::profile!(
+        let targets = vize_shared_lib::profile!(
             "croquis_cf.dependencies.component_targets",
             crate::facts::component_usage_targets(&self.registry, file_id)
         );
@@ -80,7 +80,7 @@ impl CrossFileAnalyzer {
         file_id: FileId,
         current: &[(FileId, DependencyEdge)],
     ) {
-        let profiler = vize_l0::profiler::global_profiler();
+        let profiler = vize_shared_lib::profiler::global_profiler();
         let _phase = profiler.global_span("croquis_cf.dependencies.reconcile_imports");
         let owns_imports = self.graph.get_node(file_id).is_some_and(|node| {
             node.imports.iter().any(|(_, kind)| {
@@ -115,7 +115,7 @@ impl CrossFileAnalyzer {
     }
 
     fn clear_component_usage_edges(&mut self, file_id: FileId) {
-        let _phase = vize_l0::profiler::global_profiler()
+        let _phase = vize_shared_lib::profiler::global_profiler()
             .global_span("croquis_cf.dependencies.clear_component_edges");
         let targets = self.graph.get_node(file_id).map_or_else(Vec::new, |node| {
             node.imports
@@ -158,7 +158,7 @@ mod tests {
     use super::is_relative_specifier;
     use crate::{CrossFileAnalyzer, CrossFileOptions, DependencyEdge, FileId};
     use std::path::Path;
-    use vize_croquis::Croquis;
+    use vize_semantic::Croquis;
 
     fn analyzer_with(files: &[(&str, &str)]) -> CrossFileAnalyzer {
         let mut analyzer = CrossFileAnalyzer::new(CrossFileOptions::default());

@@ -4,7 +4,7 @@
 use super::{BlockAttrs, advance_line, find_closing_tag_end, skip_regex_literal};
 use crate::container::vue::boundary::block::lexical::can_start_string_literal;
 use memchr::memmem;
-use vize_l0::expression_guard::scan::line_comment_terminator;
+use vize_shared_lib::expression_guard::scan::line_comment_terminator;
 
 pub(in crate::container::vue::boundary) fn can_start_regex_literal(
     prev_significant_char: u8,

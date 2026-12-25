@@ -5,35 +5,35 @@ import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { parse as parseToml } from "@iarna/toml";
 
-import { scanConsumerMigrationSurfaces } from "../../../tools/support/compat/davinci/lib/consumer-migration-scan.ts";
+import { scanConsumerMigrationSurfaces } from "../../../.x/support/compat/next/lib/consumer-migration-scan.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const sfcPreferredL0Rows = [
-  ["crates/vize_atelier_sfc/src/bundler/asset_rewrite.rs", "source", 1],
-  ["crates/vize_atelier_sfc/src/bundler/asset_rewrite/replacements.rs", "source", 1],
-  ["crates/vize_atelier_sfc/src/bundler/assets.rs", "source", 1],
-  ["crates/vize_atelier_sfc/src/bundler/blocks.rs", "source", 2],
-  ["crates/vize_atelier_sfc/src/bundler/css.rs", "source", 1],
-  ["crates/vize_atelier_sfc/src/bundler/scope.rs", "source", 1],
-  ["crates/vize_atelier_sfc/src/compile/bindings/ordinary.rs", "source", 1],
-  ["crates/vize_atelier_sfc/src/compile/diagnostics.rs", "source", 1],
-  ["crates/vize_atelier_sfc/src/compile/empty_component.rs", "source", 1],
-  ["crates/vize_atelier_sfc/src/compile_template.rs", "source", 2],
-  ["crates/vize_atelier_sfc/src/compile_template.rs", "test", 1],
-  ["crates/vize_atelier_sfc/src/compile_template/extraction.rs", "source", 1],
-  ["crates/vize_atelier_sfc/src/compile_template/section_offsets_tests.rs", "test", 1],
-  ["crates/vize_atelier_sfc/src/compile_template/vapor.rs", "source", 3],
-  ["crates/vize_atelier_sfc/tests/allocation_budget.rs", "test", 1],
-  ["crates/vize_atelier_sfc/tests/component_spread_props.rs", "test", 1],
-  ["crates/vize_atelier_sfc/tests/css_engine_panic_boundary.rs", "test", 2],
-  ["crates/vize_atelier_sfc/tests/support/css_engine_successors.rs", "test", 1],
-  ["crates/vize_atelier_sfc/tests/css_nesting_guard.rs", "test", 6],
-  ["crates/vize_atelier_sfc/tests/custom_directive_patch_flag.rs", "test", 1],
-  ["crates/vize_atelier_sfc/tests/davinci_arena_pool.rs", "test", 1],
-  ["crates/vize_atelier_sfc/tests/emitter_javascript_output.rs", "test", 3],
-  ["crates/vize_atelier_sfc/tests/imported_pick_intersection_props.rs", "test", 1],
-  ["crates/vize_atelier_sfc/tests/imported_type_cache.rs", "test", 2],
-  ["crates/vize_atelier_sfc/tests/workspace_prop_types.rs", "test", 2],
+  ["compiler/sfc/src/bundler/asset_rewrite.rs", "source", 1],
+  ["compiler/sfc/src/bundler/asset_rewrite/replacements.rs", "source", 1],
+  ["compiler/sfc/src/bundler/assets.rs", "source", 1],
+  ["compiler/sfc/src/bundler/blocks.rs", "source", 2],
+  ["compiler/sfc/src/bundler/css.rs", "source", 1],
+  ["compiler/sfc/src/bundler/scope.rs", "source", 1],
+  ["compiler/sfc/src/compile/bindings/ordinary.rs", "source", 1],
+  ["compiler/sfc/src/compile/diagnostics.rs", "source", 1],
+  ["compiler/sfc/src/compile/empty_component.rs", "source", 1],
+  ["compiler/sfc/src/compile_template.rs", "source", 2],
+  ["compiler/sfc/src/compile_template.rs", "test", 1],
+  ["compiler/sfc/src/compile_template/extraction.rs", "source", 1],
+  ["compiler/sfc/src/compile_template/section_offsets_tests.rs", "test", 1],
+  ["compiler/sfc/src/compile_template/vapor.rs", "source", 3],
+  ["compiler/sfc/tests/allocation_budget.rs", "test", 1],
+  ["compiler/sfc/tests/component_spread_props.rs", "test", 1],
+  ["compiler/sfc/tests/css_engine_panic_boundary.rs", "test", 2],
+  ["compiler/sfc/tests/support/css_engine_successors.rs", "test", 1],
+  ["compiler/sfc/tests/css_nesting_guard.rs", "test", 6],
+  ["compiler/sfc/tests/custom_directive_patch_flag.rs", "test", 1],
+  ["compiler/sfc/tests/davinci_arena_pool.rs", "test", 1],
+  ["compiler/sfc/tests/emitter_javascript_output.rs", "test", 3],
+  ["compiler/sfc/tests/imported_pick_intersection_props.rs", "test", 1],
+  ["compiler/sfc/tests/imported_type_cache.rs", "test", 2],
+  ["compiler/sfc/tests/workspace_prop_types.rs", "test", 2],
 ] as const;
 
 interface CargoDependencies {
@@ -47,7 +47,7 @@ interface CargoManifest extends CargoDependencies {
 
 function assertPreferredDependencies(cargoToml: string) {
   const manifest = parseToml(cargoToml) as CargoManifest;
-  assert.deepEqual(manifest.dependencies!.vize_l0, { workspace: true });
+  assert.deepEqual(manifest.dependencies!.vize_shared_lib, { workspace: true });
   assert.deepEqual(manifest["dev-dependencies"]!.vize_carton, { workspace: true });
   for (const scope of [manifest, ...Object.values(manifest.target ?? {})])
     for (const kind of ["dependencies", "build-dependencies"] as const)
@@ -64,7 +64,7 @@ function compiler() {
 
 function assertPreferredSource(source: string, relPath: string) {
   const selected =
-    relPath === "crates/vize_atelier_sfc/tests/allocation_budget.rs"
+    relPath === "compiler/sfc/tests/allocation_budget.rs"
       ? source.replace(
           /^#\[global_allocator\]\nstatic GLOBAL: ProfilingAllocator<System> = vize_carton::profile_allocator::system_allocator\(\);$/mu,
           "",
@@ -74,19 +74,13 @@ function assertPreferredSource(source: string, relPath: string) {
 }
 
 void test("Atelier SFC declares the L0 dependency through the preferred name", () => {
-  const cargoToml = fs.readFileSync(
-    path.join(repoRoot, "crates", "vize_atelier_sfc", "Cargo.toml"),
-    "utf8",
-  );
+  const cargoToml = fs.readFileSync(path.join(repoRoot, "compiler", "sfc", "Cargo.toml"), "utf8");
 
   assertPreferredDependencies(cargoToml);
 });
 
 void test("Atelier SFC permits the profiler example dev edge while rejecting normal and build Carton edges", () => {
-  const cargoToml = fs.readFileSync(
-    path.join(repoRoot, "crates", "vize_atelier_sfc", "Cargo.toml"),
-    "utf8",
-  );
+  const cargoToml = fs.readFileSync(path.join(repoRoot, "compiler", "sfc", "Cargo.toml"), "utf8");
   for (const declaration of [
     "[dependencies]\nvize_carton.workspace = true\n",
     '[build-dependencies]\nprofile_host = { package = "vize_carton", version = "*" }\n',
@@ -108,7 +102,7 @@ void test("Atelier SFC selected compiler and integration test slices import L0 t
     const row = rows.find((candidate) => candidate.relPath === relPath && candidate.mode === mode);
     assert.ok(row, `${relPath} (${mode})`);
     assert.equal(row.surfaceCounts.l0, sites, relPath);
-    assert.equal(row.surfaceNameCounts.l0.vize_l0, sites, relPath);
+    assert.equal(row.surfaceNameCounts.l0.vize_shared_lib, sites, relPath);
     assert.equal(row.surfaceNameCounts.l0.vize_carton ?? 0, 0, relPath);
 
     const source = fs.readFileSync(path.join(repoRoot, relPath), "utf8");
@@ -121,16 +115,15 @@ void test("Atelier SFC selected compiler and integration test slices import L0 t
     "tests/_fixtures/differential/css-engine-vendor-exit/finite-before/css_engine_panic_boundary.rs.txt";
   const preserved = fs.readFileSync(path.join(repoRoot, preservedPath), "utf8");
   assertPreferredSource(preserved, preservedPath);
+  // The archive keeps the name the crate had when it was recorded.
   assert.equal(preserved.match(/\bvize_l0\b/gu)?.length, 5, preservedPath);
 });
 
 void test("Atelier SFC admits only its exact host allocator selection and rejects Carton storage", () => {
-  const relPath = "crates/vize_atelier_sfc/tests/allocation_budget.rs";
+  const relPath = "compiler/sfc/tests/allocation_budget.rs";
   const source = fs.readFileSync(path.join(repoRoot, relPath), "utf8");
   assertPreferredSource(source, relPath);
-  assert.throws(() =>
-    assertPreferredSource(source, "crates/vize_atelier_sfc/src/compile_template.rs"),
-  );
+  assert.throws(() => assertPreferredSource(source, "compiler/sfc/src/compile_template.rs"));
   for (const changed of [
     source.replace("#[global_allocator]\n", ""),
     source.replace("ProfilingAllocator<System>", "ProfilingAllocator<WrongAllocator>"),

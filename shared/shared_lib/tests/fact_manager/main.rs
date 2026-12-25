@@ -14,7 +14,7 @@ use groups::{
     Impostor, PARTIAL, Parity, REGISTRY, SquareRule, Squares, Summary, SummaryRule, Unused,
     UnusedRule, Values, serial, take_log,
 };
-use vize_l0::analysis::{
+use vize_shared_lib::analysis::{
     Analysis, AnalysisConsumer, AnalysisError, AnalysisManager, AnalysisTable, Demand,
     produced_count,
 };

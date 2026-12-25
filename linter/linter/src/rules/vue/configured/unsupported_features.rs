@@ -10,8 +10,8 @@ use crate::rule::{Rule, RuleCategory, RuleMeta};
 use oxc_ast::ast::CallExpression;
 use oxc_ast_visit::{Visit, walk};
 use oxc_span::Span;
-use vize_l0::config::UnsupportedFeaturesOptions;
-use vize_l0::{String, cstr};
+use vize_shared_lib::config::UnsupportedFeaturesOptions;
+use vize_shared_lib::{String, cstr};
 
 use super::component_scan::{callee_name, callee_span};
 use super::{each_program, report};
@@ -69,7 +69,7 @@ impl Rule for NoUnsupportedFeatures {
 struct FeatureVisitor<'a> {
     minimum: (u32, u32, u32),
     ignores: &'a [String],
-    findings: Vec<(vize_l0::CompactString, Span)>,
+    findings: Vec<(vize_shared_lib::CompactString, Span)>,
 }
 
 impl<'a> Visit<'a> for FeatureVisitor<'a> {

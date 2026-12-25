@@ -9,7 +9,7 @@
   "buildInputTreeSha256": "e6458407d4dd6d4d6bb30776ee7fc63d52a83d7ddf07fa66470db7dad8952771",
   "buildInputManifestSha256": "af6e21bb7360a1454eb26e07d9cccb8a1f0c3e59a21d1facff9b5746dde2b964",
   "preparedRustPatchSha256": "c9b1ba03b4772930221ccd091c34979ec464877170bb1c63e00843a6a2b2cbcf",
-  "testSourceSha256": "c3cf22ccc59877c9594b3ce1ce15a5f34881e1bac61317084ab4729bb51d5237",
+  "testSourceSha256": "e8ab86865537b8e17084da9efa1d27680133be703d950a7ef17ef0e9a254b3f5",
   "caseFileSha256": "96b1745c527e4a65fc0347566d015d5063271e90d7fdc8d21fe160c54856c5c2",
   "historicalRuleSourceSha256": "9f5b00a654299b1a132068e1042fa34d49d67a3ef88d158a02fa1c72e9a17ea5",
   "rustcVerbose": "rustc 1.98.0 (88d9e12ae 2026-08-18)\nbinary: rustc\ncommit-hash: 88d9e12ae178fab0fb5cc050a94da85685d449ea\ncommit-date: 2026-08-18\nhost: aarch64-apple-darwin\nrelease: 1.98.0\nLLVM version: 22.1.8\n",
@@ -112,7 +112,7 @@
       "inputSha256": "06fea1388dc35732da2a2d7423593be5a47639c1efa5dc90ea96134663747dbf",
       "configurationSha256": "686f95aa6247c0d890133e2fff5787aa80cfed81ce9e858f938436003354d4cf",
       "snapshot": "crates/vize_patina/tests/snapshots/next_tick_history__valid-arrow-expression-return-script.snap",
-      "snapshotSha256": "0da90ee08d3e629fa310d5d4645c0c355ee264749b99173603eb3acddd234d3f"
+      "snapshotSha256": "e4b4af70a968540755ef7252ff482c2baeb3b7c985a7b8dd87ad08d18f623374"
     },
     {
       "id": "valid-arrow-expression-return-sfc",
@@ -120,7 +120,7 @@
       "inputSha256": "c48c484226c977c3a23bcb05c35ea3d8b8330fe792a9551a1922b70c31988082",
       "configurationSha256": "8993394f43c0740018e7d2073e1e9dc75b90a13615cb41c736644acfd7ae7ef4",
       "snapshot": "crates/vize_patina/tests/snapshots/next_tick_history__valid-arrow-expression-return-sfc.snap",
-      "snapshotSha256": "bbdec18d68348d91e32eedd186fc9519a131598a2a8f74baffb4ee4fb457f1a1"
+      "snapshotSha256": "e995e89c9b6589358104f3282c15e02c98b3dc349ab1b7054d7f9385799b9766"
     },
     {
       "id": "valid-parenthesized-arrow-expression-return-script",
@@ -128,7 +128,7 @@
       "inputSha256": "a07363337ad1e9fc9adbfe18db0ae086934f12b8e8d75850c0e63d76d971772e",
       "configurationSha256": "a2daedbd641be1c597974ff572a0474674677649ce338251f374200d9f9b4e97",
       "snapshot": "crates/vize_patina/tests/snapshots/next_tick_history__valid-parenthesized-arrow-expression-return-script.snap",
-      "snapshotSha256": "8c0d05417ed1b0e4a4a19270eb39141c35be96291a6cf18a1a75833dda0f5e48"
+      "snapshotSha256": "4daffb87c55487d14d3a2b670a68bec839115911e7429c645e4c835abd6ff7a3"
     },
     {
       "id": "valid-parenthesized-arrow-expression-return-sfc",
@@ -136,7 +136,7 @@
       "inputSha256": "a306dfe7dca6d3952602c50254fe177ae9103acf3e8627dcf537e772ddf06eb6",
       "configurationSha256": "104b65aeb71fd71e9bf2df7a608a446c0f7cf99cbc223f4cb8f11ebcf0756948",
       "snapshot": "crates/vize_patina/tests/snapshots/next_tick_history__valid-parenthesized-arrow-expression-return-sfc.snap",
-      "snapshotSha256": "d43c3bf05336e35338b5397c524f7a78f73de85a33242b8b7ef8c143a5f4fab1"
+      "snapshotSha256": "18b5e9d0759d0a7d1f55f2b962b95d90ace3387184cd46a089355ebf6f7104b2"
     },
     {
       "id": "invalid-arrow-block-bare-call-script",

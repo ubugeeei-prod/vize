@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { workflowPredecessor } from "../../tools/support/ci/workflow-program-history.ts";
+import { workflowPredecessor } from "../../.x/support/ci/workflow-program-history.ts";
 
 const root = new URL("../../", import.meta.url);
 const read = (file: string) => readFileSync(new URL(file, root));
@@ -16,8 +16,8 @@ test("retirement preserves the authenticated complete native-smoke history", () 
 
 test("retirement cannot admit another package removal or an unrelated workflow edit", () => {
   for (const [from, to] of [
-    [" npm/cli ", " "],
-    [" npm/plugin-sdk ", " npm/plugin-sdk npm/plugin-sdk "],
+    [" cli/npm/vize ", " "],
+    [" linter/plugin-sdk ", " linter/plugin-sdk linter/plugin-sdk "],
     ["timeout-minutes: 30", "timeout-minutes: 31"],
   ]) {
     assert.ok(current.toString().includes(from));

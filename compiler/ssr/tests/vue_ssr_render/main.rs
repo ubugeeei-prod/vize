@@ -26,8 +26,8 @@ use std::path::Path;
 use std::process::{Command, Stdio};
 
 use vize_atelier_core::options::{BindingMetadata, BindingType};
-use vize_atelier_ssr::{SsrCompilerOptions, compile_ssr_with_options};
-use vize_l0::Allocator;
+use vize_compiler_ssr::{SsrCompilerOptions, compile_ssr_with_options};
+use vize_shared_lib::Allocator;
 
 fn binding_type(name: &str) -> BindingType {
     match name {

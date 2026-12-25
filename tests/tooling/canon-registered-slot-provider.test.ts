@@ -35,10 +35,10 @@ export function previousDefault({ item }: $SlotPayload<any, 'default', $SilentAn
 
 for (const variant of ["embedded", "shared", "published"] as const) {
   test(`${variant} registry ownership preserves exact entry and error identities`, () => {
-    const helpers = path.join(root, "crates/vize_canon/src/virtual_ts/helpers/declarations");
+    const helpers = path.join(root, "typechecker/typechecker/src/virtual_ts/helpers/declarations");
     let declarations: string;
     if (variant === "published") {
-      const text = readFileSync(path.join(root, "npm/cli/virtual-ts.d.ts"), "utf8");
+      const text = readFileSync(path.join(root, "cli/npm/vize/virtual-ts.d.ts"), "utf8");
       const source = ts.createSourceFile("virtual-ts.d.ts", text, ts.ScriptTarget.Latest, true);
       const names = new Set([
         "$SilentAny",

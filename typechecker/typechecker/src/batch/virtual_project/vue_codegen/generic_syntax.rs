@@ -3,7 +3,7 @@
 use super::{GeneratedVueFile, diagnostic_for_offset, invalid_sfc_fallback_virtual_ts};
 use crate::batch::SfcBlockType;
 use std::path::Path;
-use vize_atelier_sfc::SfcDescriptor;
+use vize_compiler_sfc::SfcDescriptor;
 
 pub(super) fn refuse(
     path: &Path,

@@ -4,7 +4,7 @@ use crate::file::build::L2Script;
 use crate::file::{
     Declaration, DeclarationKind, Namespace, ScopeId, ScriptUnitId, TemplateDeclaration,
 };
-use vize_l1::{embed::Lang, markup::SelectedTemplateComponent};
+use vize_ir_l1::{embed::Lang, markup::SelectedTemplateComponent};
 
 #[derive(Clone, Copy)]
 pub(crate) struct NativeVisibility {

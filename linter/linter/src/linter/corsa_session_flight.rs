@@ -11,7 +11,7 @@
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 
 use super::corsa_session_pool::{CorsaSessionKey, lock_failure};
-use vize_l0::{FxHashMap, String, ToCompactString};
+use vize_shared_lib::{FxHashMap, String, ToCompactString};
 
 pub(super) struct PoolInner<V> {
     pub(super) ready: FxHashMap<CorsaSessionKey, V>,
@@ -170,7 +170,8 @@ fn claim<V: Clone>(guard: &mut PoolInner<V>, key: &CorsaSessionKey) -> Claim<V> 
 }
 
 fn lock_map<V>(inner: &Mutex<PoolInner<V>>) -> Result<MutexGuard<'_, PoolInner<V>>, String> {
-    vize_l0::profile!("patina.type_aware.corsa.lock", inner.lock()).map_err(|_| lock_failure())
+    vize_shared_lib::profile!("patina.type_aware.corsa.lock", inner.lock())
+        .map_err(|_| lock_failure())
 }
 
 #[cfg(test)]

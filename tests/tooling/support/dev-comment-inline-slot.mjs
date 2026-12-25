@@ -16,7 +16,7 @@ for (const key of [
   "Comment",
 ])
   globalThis[key] = key === "window" ? window : window[key];
-const fromUi = createRequire(new URL("../../../npm/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
 const vue = fromUi("vue");
 const server = fromUi("vue/server-renderer");
 assert.equal(process.env.NODE_ENV, "development");

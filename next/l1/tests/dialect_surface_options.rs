@@ -1,7 +1,7 @@
-use vize_l0::config::VueVersion;
-use vize_l0::{Allocator, ErrorCode, TemplateSyntaxMode};
-use vize_l1::framework::vue::LegacyCaps;
-use vize_l1::markup::{SurfaceChild, SurfaceParseOptions, parse_with_options_and_caps};
+use vize_ir_l1::framework::vue::LegacyCaps;
+use vize_ir_l1::markup::{SurfaceChild, SurfaceParseOptions, parse_with_options_and_caps};
+use vize_shared_lib::config::VueVersion;
+use vize_shared_lib::{Allocator, ErrorCode, TemplateSyntaxMode};
 
 #[test]
 fn legacy_caps_retain_triple_mustache_as_raw_html() {

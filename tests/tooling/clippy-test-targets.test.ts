@@ -11,7 +11,7 @@ import {
   parseRatchet,
   ratchetPath,
   touchedRatchetCrates,
-} from "../../tools/support/compat/github/clippy-test-targets.ts";
+} from "../../.x/support/compat/github/clippy-test-targets.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const read = (file: string) => readFileSync(path.join(repoRoot, file), "utf8");
@@ -39,19 +39,19 @@ void test("the ratchet rejects unsorted, duplicate and malformed entries", () =>
 });
 
 void test("PR lanes lint only the listed crates that own a changed file", () => {
-  const ratchet = ["vize_carton", "vize_croquis", "vize_relief"];
+  const ratchet = ["vize_carton", "vize_semantic", "vize_ast"];
   assert.deepEqual(
-    touchedRatchetCrates({ changedPackages: ["vize", "vize_relief", "vize_carton"] }, ratchet),
-    ["vize_carton", "vize_relief"],
+    touchedRatchetCrates({ changedPackages: ["vize", "vize_ast", "vize_carton"] }, ratchet),
+    ["vize_carton", "vize_ast"],
   );
   assert.deepEqual(touchedRatchetCrates({ changedPackages: ["vize"] }, ratchet), []);
   assert.throws(() => touchedRatchetCrates({}, ratchet), /changedPackages/);
-  assert.deepEqual(clippyArgs(["vize_carton", "vize_relief"]), [
+  assert.deepEqual(clippyArgs(["vize_carton", "vize_ast"]), [
     "clippy",
     "--package",
     "vize_carton",
     "--package",
-    "vize_relief",
+    "vize_ast",
     "--all-targets",
     "--profile",
     "ci",
@@ -72,7 +72,7 @@ void test("the ratchet only grows while its crates exist", () => {
 });
 
 void test("PR Clippy runs the ratchet and the plan job holds it", () => {
-  const command = "node tools/support/compat/github/clippy-test-targets.ts";
+  const command = "node .x/support/compat/github/clippy-test-targets.ts";
   const prRust = read(".github/workflows/pr-rust-checks.yml");
   assert.equal(prRust.split(`${command} touched "$RUNNER_TEMP/rust-plan.json"`).length, 2);
   const prSource = read(".github/workflows/pr-source-checks.yml");

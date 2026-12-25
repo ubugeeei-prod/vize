@@ -1,4 +1,4 @@
-use vize_canon::{
+use vize_typechecker::{
     ContentMapperDiagnosticDirective, ContentMapperDiagnosticDirectives, ContentMapperSpan,
     ContentMapperTransform,
 };

@@ -7,7 +7,7 @@
 
 use super::entity::DecodedEntity;
 
-pub use vize_l0::Namespace;
+pub use vize_shared_lib::Namespace;
 
 /// How an attribute value was written.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -18,7 +18,7 @@ export function writeJson(destination, value) {
 export function installConfigPackages(workspace) {
   fs.mkdirSync(path.join(workspace, ".git"), { recursive: true });
   fs.writeFileSync(path.join(workspace, "package.json"), '{"private":true,"type":"module"}\n');
-  const source = path.join(root, "npm/cli");
+  const source = path.join(root, "cli/npm/vize");
   const destination = path.join(workspace, "node_modules/vize");
   fs.mkdirSync(destination, { recursive: true });
   fs.copyFileSync(path.join(source, "package.json"), path.join(destination, "package.json"));

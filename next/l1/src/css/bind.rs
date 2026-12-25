@@ -248,7 +248,7 @@ mod tests {
             "\u{2028}", "\u{2029}", "\u{3000}", "\u{feff}",
         ] {
             let prefix = "/* v-bind (ignored) */ \"v-bind (text)\" my-v-bind (suffix) ";
-            let css = vize_l0::cstr!("{prefix}v-bind{gap}(incomplete");
+            let css = vize_shared_lib::cstr!("{prefix}v-bind{gap}(incomplete");
             assert_eq!(first_v_bind_start(&css), Some(prefix.len()));
             // The original CSS lowering still reports complete contiguous calls.
             assert_eq!(v_bind_calls(&css).count(), 0);

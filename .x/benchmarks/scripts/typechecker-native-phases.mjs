@@ -93,7 +93,7 @@ export function main(argv = process.argv.slice(2)) {
   };
   const vue = resolveVuePackageDir();
   assert(vue, "Vue dependency missing");
-  const wrapper = join(ROOT, "tools/benchmarks/scripts/typechecker-native-phase-capture.mjs");
+  const wrapper = join(ROOT, ".x/benchmarks/scripts/typechecker-native-phase-capture.mjs");
   assert(statSync(wrapper).mode & 0o111, "native wrapper must be committed executable");
   const helperNames = [
     ...Object.keys(COPIED),
@@ -123,7 +123,7 @@ export function main(argv = process.argv.slice(2)) {
   ];
   for (const [file, expected] of Object.entries(COPIED))
     assert.equal(
-      fileSha256(join(ROOT, "tools/benchmarks/scripts", file)),
+      fileSha256(join(ROOT, ".x/benchmarks/scripts", file)),
       expected,
       "neutral generator drift",
     );
@@ -169,7 +169,7 @@ export function main(argv = process.argv.slice(2)) {
     provenance: {
       copiedNeutralProviderSha: "3712c7cb784848655050221538a6b9cfa8bb0dd9",
       scripts: Object.fromEntries(
-        helperNames.map((file) => [file, fileSha256(join(ROOT, "tools/benchmarks/scripts", file))]),
+        helperNames.map((file) => [file, fileSha256(join(ROOT, ".x/benchmarks/scripts", file))]),
       ),
     },
     protocol: {
@@ -332,7 +332,7 @@ export function main(argv = process.argv.slice(2)) {
       );
     for (const [file, hash] of Object.entries(metadata.provenance.scripts))
       assert.equal(
-        fileSha256(join(ROOT, "tools/benchmarks/scripts", file)),
+        fileSha256(join(ROOT, ".x/benchmarks/scripts", file)),
         hash,
         `helper changed: ${file}`,
       );

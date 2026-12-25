@@ -7,7 +7,7 @@
 
 #[cfg(not(feature = "lexical-arrow-initializers"))]
 use alloc::vec::Vec;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use crate::expr::JsExpr;
 

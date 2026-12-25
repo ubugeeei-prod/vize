@@ -5,11 +5,11 @@ mod legacy_constant;
 mod root_hoist;
 
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l0::String;
-use vize_l0::id::NodeId;
-use vize_l2::op::{Attribute, BindingOp};
+use vize_ir_l2::op::{Attribute, BindingOp};
+use vize_shared_lib::String;
+use vize_shared_lib::id::NodeId;
 
-use vize_l2::analysis::static_facts::{StaticAnalysis, StaticLevel};
+use vize_ir_l2::analysis::static_facts::{StaticAnalysis, StaticLevel};
 
 use super::EmitCx;
 use super::EmitError;

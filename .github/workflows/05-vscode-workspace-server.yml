@@ -1,13 +1,13 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/05-vscode-workspace-server/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/05-vscode-workspace-server/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: VS Code workspace server
 
 on:
   pull_request:
     paths:
       - .github/workflows/05-vscode-workspace-server.yml
-      - tools/ci/workflows/05-vscode-workspace-server/scripts/**
-      - editors/vscode/**
+      - .x/ci/workflows/05-vscode-workspace-server/scripts/**
+      - language_tools/editors/vscode/**
       - tests/tooling/vscode-workspace-server*.test.mjs
   workflow_dispatch:
 
@@ -36,8 +36,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/05-vscode-workspace-server/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/05-vscode-workspace-server/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
@@ -62,16 +62,16 @@ jobs:
       - name: Ensure virtual display
         run: . "${{ env.VIZE_CI_FILES }}/ensure-virtual-display.sh"
       - name: Run installed VSIX with the pinned workspace engine
-        run: xvfb-run -a vp node editors/vscode/test/run-workspace-server-host.mjs
+        run: xvfb-run -a vp node language_tools/editors/vscode/test/run-workspace-server-host.mjs
       - name: Run installed VSIX in Restricted Mode
-        run: xvfb-run -a vp node editors/vscode/test/run-workspace-server-restricted-host.ts
+        run: xvfb-run -a vp node language_tools/editors/vscode/test/run-workspace-server-restricted-host.ts
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: workspace-server-vsix-${{ github.event.pull_request.head.sha || github.sha }}
           path: |
-            editors/vscode/dist/vize.vsix
-            editors/vscode/dist/extension.cjs
-            editors/vscode/dist/workspace-server-package.json
+            language_tools/editors/vscode/dist/vize.vsix
+            language_tools/editors/vscode/dist/extension.cjs
+            language_tools/editors/vscode/dist/workspace-server-package.json
           if-no-files-found: error
           retention-days: 7
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -79,8 +79,8 @@ jobs:
         with:
           name: workspace-server-Linux-${{ github.event.pull_request.head.sha || github.sha }}
           path: |
-            editors/vscode/.vscode-test/workspace-server/
-            editors/vscode/.vscode-test/workspace-server-restricted/
+            language_tools/editors/vscode/.vscode-test/workspace-server/
+            language_tools/editors/vscode/.vscode-test/workspace-server-restricted/
           if-no-files-found: warn
           retention-days: 7
 
@@ -112,17 +112,17 @@ jobs:
       - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         with:
           name: workspace-server-vsix-${{ github.event.pull_request.head.sha || github.sha }}
-          path: editors/vscode/dist
+          path: language_tools/editors/vscode/dist
       - name: Verify the producer hashes and run its installed VSIX
-        run: vp node editors/vscode/test/run-workspace-server-host.mjs
+        run: vp node language_tools/editors/vscode/test/run-workspace-server-host.mjs
       - name: Run the installed VSIX in Restricted Mode
-        run: vp node editors/vscode/test/run-workspace-server-restricted-host.ts
+        run: vp node language_tools/editors/vscode/test/run-workspace-server-restricted-host.ts
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         if: always()
         with:
           name: workspace-server-Windows-${{ github.event.pull_request.head.sha || github.sha }}
           path: |
-            editors/vscode/.vscode-test/workspace-server/
-            editors/vscode/.vscode-test/workspace-server-restricted/
+            language_tools/editors/vscode/.vscode-test/workspace-server/
+            language_tools/editors/vscode/.vscode-test/workspace-server-restricted/
           if-no-files-found: warn
           retention-days: 7

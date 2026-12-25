@@ -4,8 +4,8 @@ use super::{SCRIPTS, WIDTHS, assert_preserved, format, newline, options};
 use crate::{operands, preservation::fingerprint, selected};
 use oxc_ast::ast::Expression;
 use oxc_span::GetSpan;
-use vize_glyph::native_doc::{LineEnding, native_template_document, print};
-use vize_l0::Allocator;
+use vize_formatter::native_doc::{LineEnding, native_template_document, print};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn retained_reference_argument_and_order_structure_controls_remain_distinct_after_reparse() {
@@ -23,8 +23,9 @@ fn retained_reference_argument_and_order_structure_controls_remain_distinct_afte
     ] {
         for script in SCRIPTS {
             let arena = Allocator::default();
-            let left_source = vize_l0::cstr!("<template>{{{{{left}}}}}</template>{script}");
-            let right_source = vize_l0::cstr!("<template>{{{{{right}}}}}</template>{script}");
+            let left_source = vize_shared_lib::cstr!("<template>{{{{{left}}}}}</template>{script}");
+            let right_source =
+                vize_shared_lib::cstr!("<template>{{{{{right}}}}}</template>{script}");
             let left_owner = selected(&arena, &left_source);
             let right_owner = selected(&arena, &right_source);
             let left_operands = operands(&left_owner);
@@ -45,7 +46,8 @@ fn retained_reference_argument_and_order_structure_controls_remain_distinct_afte
                 for width in WIDTHS {
                     for ending in [LineEnding::Lf, LineEnding::CrLf] {
                         let output = format(source, options(width, ending));
-                        let replay = vize_l0::cstr!("<template>{output}</template>{script}");
+                        let replay =
+                            vize_shared_lib::cstr!("<template>{output}</template>{script}");
                         let second = selected(&arena, &replay);
                         let second_operands = operands(&second);
                         let syntax = second_operands.first().unwrap().syntax();
@@ -70,8 +72,9 @@ fn sequence_document_keeps_original_ordered_children_pure_call_comments_map_and_
     let content = "/*#__PURE__*/f&#40;/*x*/a&#41;&#44;/*,*/b";
     for script in SCRIPTS {
         let arena = Allocator::default();
-        let source =
-            vize_l0::cstr!("<!--前--><template><p>{{{{ \t{content} \t}}}}</p></template>{script}");
+        let source = vize_shared_lib::cstr!(
+            "<!--前--><template><p>{{{{ \t{content} \t}}}}</p></template>{script}"
+        );
         let owner = selected(&arena, &source);
         let original = operands(&owner);
         let operand = original.first().unwrap();
@@ -131,9 +134,9 @@ fn sequence_document_keeps_original_ordered_children_pure_call_comments_map_and_
                 let generated = newline(ending);
                 let body = "/*#__PURE__*/f &#40;/*x*/a &#41;&#44;/*,*/b";
                 let expected = if width < 80 {
-                    vize_l0::cstr!("<p>{{{{{generated}    {body}{generated}  }}}}</p>")
+                    vize_shared_lib::cstr!("<p>{{{{{generated}    {body}{generated}  }}}}</p>")
                 } else {
-                    vize_l0::cstr!("<p>{{{{ {body} }}}}</p>")
+                    vize_shared_lib::cstr!("<p>{{{{ {body} }}}}</p>")
                 };
                 let output = print(document.document(), &options(width, ending));
                 assert_eq!(output, expected, "{source} / {width} / {ending:?}");
@@ -202,7 +205,7 @@ fn sequence_document_keeps_original_ordered_children_pure_call_comments_map_and_
                 assert_eq!(operand.content_span(), content_span);
                 assert_eq!(operand.full_span(), full);
                 assert_eq!(content_span.slice(&source), operand.raw_content());
-                let replay = vize_l0::cstr!("<template>{output}</template>{script}");
+                let replay = vize_shared_lib::cstr!("<template>{output}</template>{script}");
                 assert_eq!(format(&replay, options(width, ending)), output);
             }
         }

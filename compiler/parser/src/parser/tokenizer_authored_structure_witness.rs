@@ -8,8 +8,8 @@
 //! authored digest the default lane produces.
 
 use super::Parser;
-use vize_l0::{Allocator, cstr, hash::StableHasher128};
-use vize_relief::options::ParserOptions;
+use vize_ast::options::ParserOptions;
+use vize_shared_lib::{Allocator, cstr, hash::StableHasher128};
 
 struct Correction {
     index: usize,

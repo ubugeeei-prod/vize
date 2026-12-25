@@ -7,7 +7,7 @@ use std::process::{Command, Stdio};
 
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]

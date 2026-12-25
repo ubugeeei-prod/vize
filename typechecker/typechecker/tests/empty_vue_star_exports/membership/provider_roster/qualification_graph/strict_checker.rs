@@ -34,8 +34,8 @@ pub(super) fn authorize(
     workspace: &[u8],
 ) -> Checked<Value> {
     let successor = update();
-    let manifest = fs::read(support::source(MANIFEST))
-        .map_err(|_| "complete strict checker manifest")?;
+    let manifest =
+        fs::read(support::source(MANIFEST)).map_err(|_| "complete strict checker manifest")?;
     let checker_declaration = fs::read(support::source(CHECKER_DECLARATION))
         .map_err(|_| "complete checker declaration")?;
     let strict_declaration = fs::read(support::source(STRICT_DECLARATION))

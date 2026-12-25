@@ -11,12 +11,12 @@ import {
   differentialMatrix,
   differentialSteps,
   rustDifferentialLanes,
-} from "../../tools/support/compat/github/rust-differential-lanes.ts";
+} from "../../.x/support/compat/github/rust-differential-lanes.ts";
 import { readToolingProgram } from "./support/program-path.ts";
 
 const allPackages = [
   ...new Set(rustDifferentialLanes.flatMap((lane) => lane.steps.map((step) => step.package))),
-  "vize_maestro",
+  "vize_language_server",
 ];
 const budget = Math.max(...Object.values(differentialLaneSeconds));
 const jobSeconds = (lane: string) =>
@@ -37,17 +37,17 @@ test("every differential lane has a cost, and packed jobs never outlast the long
 test("packing selects each affected lane exactly once and keeps navigation in its own job", () => {
   const selections = [
     allPackages,
-    ["vize_atelier_ssr"],
-    ["vize_maestro"],
-    ["vize_l1", "vize_l1_to_l2", "vize", "vize_vitrine"],
-    ["vize_atelier_sfc", "vize_atelier_vapor", "vize_patina", "vize_maestro"],
+    ["vize_compiler_ssr"],
+    ["vize_language_server"],
+    ["vize_ir_l1", "vize_ir_l1_to_l2", "vize", "vize_ffi"],
+    ["vize_compiler_sfc", "vize_compiler_vapor", "vize_linter", "vize_language_server"],
   ];
   for (const packages of selections) {
     const { include } = differentialMatrix(packages);
     const expected = rustDifferentialLanes
       .filter((lane) =>
         lane.navigation
-          ? packages.includes("vize_maestro")
+          ? packages.includes("vize_language_server")
           : lane.steps.some((step) => packages.includes(step.package)),
       )
       .map(({ name }) => name);
@@ -72,7 +72,7 @@ test("packing selects each affected lane exactly once and keeps navigation in it
 test("a packed job runs every lane's commands in order and reports each failing lane", () => {
   const cwd = realpathSync(mkdtempSync(join(tmpdir(), "vize-differential-batch-")));
   const entry = fileURLToPath(
-    new URL("../../tools/support/compat/github/rust-differential-lanes.ts", import.meta.url),
+    new URL("../../.x/support/compat/github/rust-differential-lanes.ts", import.meta.url),
   );
   try {
     const bin = join(cwd, "bin");
@@ -105,7 +105,7 @@ test("a packed job runs every lane's commands in order and reports each failing 
       assert.deepEqual(calls(lane), { status: 0, args: single }, lane);
     }
     // The compiler lane's first command fails; the cli lane after it still runs.
-    const failed = calls("compiler+cli", { FAIL_TARGET: "vize_atelier_jsx" });
+    const failed = calls("compiler+cli", { FAIL_TARGET: "vize_compiler_jsx" });
     assert.equal(failed.status, 42);
     assert.deepEqual(failed.args, [
       differentialSteps("compiler", allPackages)[0]!.args,

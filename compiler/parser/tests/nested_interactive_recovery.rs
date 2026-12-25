@@ -1,7 +1,7 @@
 //! Nested `<a>`/`<button>` repair runs only under HTML tree construction
 //! (documents, Vapor); a Vue component template keeps the authored nesting.
 
-use vize_armature::{
+use vize_parser::{
     Allocator, CompilerError, ErrorCode, RootNode, TemplateChildNode, options::ParserOptions,
     parse_with_options,
 };

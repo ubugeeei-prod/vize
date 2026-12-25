@@ -1,7 +1,7 @@
 //! Vue 2 v-on modifier sugar: strip `.native`, rewrite numeric keyCodes.
 
-use vize_l0::{Allocator, Vec};
-use vize_l2::op::BindingOp;
+use vize_ir_l2::op::BindingOp;
+use vize_shared_lib::{Allocator, Vec};
 
 /// Rewrite `ui.on` modifiers in place. `.native` is removed; the Vue 2
 /// built-in keyCode table maps onto Vue 3 key names (`13` → `enter`).

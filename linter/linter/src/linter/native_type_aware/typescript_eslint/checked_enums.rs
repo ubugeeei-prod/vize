@@ -9,7 +9,7 @@
 //! The corsa rule and the checker relations report independently, so the
 //! marking is replayed over their merged reports in listener order.
 use serde_json::Value;
-use vize_l0::{FxHashSet, String as CompactString};
+use vize_shared_lib::{FxHashSet, String as CompactString};
 
 /// One `type/no-unsafe-enum-assignment` report in script coordinates.
 pub(super) struct Report {

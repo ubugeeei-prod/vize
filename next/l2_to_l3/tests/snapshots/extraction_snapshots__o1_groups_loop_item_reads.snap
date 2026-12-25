@@ -1,5 +1,5 @@
 ---
-source: crates/vize_l2_to_l3/tests/extraction_snapshots.rs
+source: crates/vize_ir_l2_to_l3/tests/extraction_snapshots.rs
 expression: "decisions(r#\"<ul><li v-for=\"item in items\" @click=\"pick(item)\" :title=\"item.name\">{{ item.name }}</li></ul>\"#,\nOptTier::O1)"
 ---
 [s3-placement-folio]

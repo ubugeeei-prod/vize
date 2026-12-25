@@ -4,7 +4,7 @@
 //! This is the CLI edge the renderer's contract names: the one place a
 //! `vize_carton` translator becomes a [`Catalog`]. Patina diagnostics join the
 //! unified channel through P4-6c's canonical conversion
-//! ([`vize_patina::output::unified::to_unified`]: contract-clamped severity,
+//! ([`vize_linter::output::unified::to_unified`]: contract-clamped severity,
 //! counted exemptions, ranges checked against the authored file); this module
 //! only arranges the result for the terminal — the fix's own message titles
 //! its suggestions and Markdown help becomes a plain-text footer.
@@ -14,13 +14,13 @@ use std::io::IsTerminal;
 
 use crate::render::{Catalog, EnglishCatalog, Phrase, Renderer, SourceFile};
 use vize_carton::i18n::{Locale, Translator, translator};
-use vize_fresco::{
+use vize_linter::output::unified::{UnifiedError, to_unified};
+use vize_linter::{HelpRenderTarget, LintDiagnostic, LintResult, OutputFormat, render_help};
+use vize_shared_lib::diag::{Diagnostic, DiagnosticPart, PartKind};
+use vize_shared_lib::{FxHashMap, SourceRoot, String, cstr};
+use vize_tui::{
     ColorSupport, TerminalCapabilities, TerminalCapabilityProbe, TerminalProfileOptions,
 };
-use vize_l0::diag::{Diagnostic, DiagnosticPart, PartKind};
-use vize_l0::{FxHashMap, SourceRoot, String, cstr};
-use vize_patina::output::unified::{UnifiedError, to_unified};
-use vize_patina::{HelpRenderTarget, LintDiagnostic, LintResult, OutputFormat, render_help};
 
 /// The `--format` value selecting this renderer.
 const RICH: &str = "rich";
@@ -59,7 +59,7 @@ pub(super) fn format_results(
     format: OutputFormat,
 ) -> String {
     if !rich {
-        return vize_patina::format_results(results, sources, format);
+        return vize_linter::format_results(results, sources, format);
     }
     let color = color_enabled();
     render(results, sources, locale, color)
@@ -171,8 +171,8 @@ pub(crate) fn render(
 /// headline rather than an excerpt drawn on the wrong line.
 fn refused(out: &mut String, catalog: &LocaleCatalog, lint: &LintDiagnostic) {
     let word = catalog.phrase(match lint.severity {
-        vize_patina::Severity::Error => Phrase::Error,
-        vize_patina::Severity::Warning => Phrase::Warning,
+        vize_linter::Severity::Error => Phrase::Error,
+        vize_linter::Severity::Warning => Phrase::Warning,
     });
     out.push_str(&cstr!("{word}[{}]: {}\n", lint.rule_name, lint.message));
 }
@@ -183,7 +183,7 @@ fn refused(out: &mut String, catalog: &LocaleCatalog, lint: &LintDiagnostic) {
 pub(crate) fn unify(lint: &LintDiagnostic, source: &str) -> Result<Diagnostic, UnifiedError> {
     let root = SourceRoot::new(source).map_err(|_| UnifiedError::SpanOutsideSource {
         rule: lint.rule_name,
-        span: vize_l0::Span::new(lint.start, lint.end),
+        span: vize_shared_lib::Span::new(lint.start, lint.end),
     })?;
     let mut diagnostic = to_unified(lint, root)?;
     let parts = core::mem::take(&mut diagnostic.parts);
@@ -220,9 +220,9 @@ pub(crate) fn unify(lint: &LintDiagnostic, source: &str) -> Result<Diagnostic, U
 mod tests {
     use super::{LocaleCatalog, refused, unify};
     use vize_carton::i18n::Locale;
-    use vize_l0::{Span, String};
-    use vize_patina::LintDiagnostic;
-    use vize_patina::output::unified::UnifiedError;
+    use vize_linter::LintDiagnostic;
+    use vize_linter::output::unified::UnifiedError;
+    use vize_shared_lib::{Span, String};
 
     #[test]
     fn a_range_outside_the_file_is_refused_yet_still_reported() {

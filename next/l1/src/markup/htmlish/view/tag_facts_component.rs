@@ -2,7 +2,7 @@
 
 use super::{ChildrenView, OwnedComponent};
 use crate::markup::ComponentSourceError;
-use vize_l0::{Allocator, SourceBlock};
+use vize_shared_lib::{Allocator, SourceBlock};
 
 /// The exact original bare source and the component parsed once with tag facts.
 /// This owner preserves source-backed header facts. It grants neither SFC
@@ -11,21 +11,21 @@ use vize_l0::{Allocator, SourceBlock};
 ///
 /// Raw parsed carriers cannot mint this owner:
 /// ```compile_fail
-/// use vize_l1::markup::{ComponentParse, ComponentTagAnalysis};
+/// use vize_ir_l1::markup::{ComponentParse, ComponentTagAnalysis};
 /// fn detached<'a>(carrier: ComponentParse<'a>) -> ComponentTagAnalysis<'a> {
 ///     ComponentTagAnalysis::from(carrier)
 /// }
 /// ```
 /// It cannot substitute for Descriptor selection:
 /// ```compile_fail
-/// use vize_l1::markup::{ComponentTagAnalysis, SelectedTemplateComponent};
+/// use vize_ir_l1::markup::{ComponentTagAnalysis, SelectedTemplateComponent};
 /// fn selected<'a>(bare: ComponentTagAnalysis<'a>) -> SelectedTemplateComponent<'a> {
 ///     bare.into()
 /// }
 /// ```
 /// Custody is not cloneable:
 /// ```compile_fail
-/// use vize_l1::markup::ComponentTagAnalysis;
+/// use vize_ir_l1::markup::ComponentTagAnalysis;
 /// fn cloneable<T: Clone>() {}
 /// cloneable::<ComponentTagAnalysis<'static>>();
 /// ```

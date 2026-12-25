@@ -8,10 +8,10 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { validatedFileCount } from "../../tools/support/compat/fixtures/tool-matrix-metrics.ts";
+import { validatedFileCount } from "../../.x/support/compat/fixtures/tool-matrix-metrics.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const toolPath = path.join(root, "tools", "support", "compat", "fixtures", "tool-matrix-report.ts");
+const toolPath = path.join(root, ".x", "support", "compat", "fixtures", "tool-matrix-report.ts");
 
 function run(args: string[]) {
   const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), "vize-fixture-tool-matrix-"));

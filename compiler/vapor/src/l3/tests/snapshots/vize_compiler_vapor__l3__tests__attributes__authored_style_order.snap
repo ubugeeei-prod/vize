@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_vapor/src/l3/tests/attributes.rs
+source: compiler/vapor/src/l3/tests/attributes.rs
 assertion_line: 168
 expression: outputs
 ---

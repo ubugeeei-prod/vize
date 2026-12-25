@@ -4,7 +4,7 @@ use super::{L1Ir, TemplateFrameNameRefusal, TemplateView};
 use crate::container::ContainerErrorCode;
 use crate::container::vue::{DescriptorIssueCode as Code, DescriptorRefusal};
 use crate::markup::SurfaceParseOptions;
-use vize_l0::{SourceBlock, Span};
+use vize_shared_lib::{SourceBlock, Span};
 
 impl<'a> L1Ir<'a> {
     /// Borrow the original HTML template, or report its genuine absence.
@@ -72,7 +72,7 @@ impl<'a> L1Ir<'a> {
 /// The original block and frame for structural queries. A whole-file consumer
 /// still requires its original descriptor or selected-template capability.
 /// ```compile_fail
-/// use vize_l1::container::vue::{CheckedTemplateBlock, TemplateView};
+/// use vize_ir_l1::container::vue::{CheckedTemplateBlock, TemplateView};
 /// fn promote<'o,'a>(block: CheckedTemplateBlock<'o,'a>) -> TemplateView<'o,'a> { block.into() }
 /// ```
 #[derive(Debug, Clone, Copy)]

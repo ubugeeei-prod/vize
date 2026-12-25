@@ -11,7 +11,7 @@ import { assertPrefetchManifest, observePrefetchManifest } from "./prefetch-mani
 import { buildPriorVite, preparePriorNuxtHostContext } from "./prior-host-context.mjs";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
-const fixtureDirectory = "tools/support/compat/nuxt/fixtures/nuxt-prefetch-manifest";
+const fixtureDirectory = ".x/support/compat/nuxt/fixtures/nuxt-prefetch-manifest";
 const fixture = path.join(root, fixtureDirectory);
 const dependencies = path.join(
   root,
@@ -80,7 +80,7 @@ fs.mkdirSync(priorRoot);
 execFileSync("tar", ["-xf", priorArchive, "-C", priorRoot]);
 preparePriorNuxtHostContext(priorRoot, prior, artifacts);
 fs.symlinkSync(
-  path.join(root, "npm/framework/nuxt/node_modules"),
+  path.join(root, "builders/nuxt/node_modules"),
   path.join(priorPackage, "node_modules"),
   "dir",
 );
@@ -143,8 +143,8 @@ const packageHashes = (directory) =>
         return [path.relative(directory, filename), sha256(fs.readFileSync(filename))];
       }),
   );
-const candidateNuxt = path.join(root, "npm/framework/nuxt/dist");
-const candidateVite = path.join(root, "npm/builder/vite/dist");
+const candidateNuxt = path.join(root, "builders/nuxt/dist");
+const candidateVite = path.join(root, "builders/vite/dist");
 const packages = { nuxt: packageHashes(candidateNuxt), vite: packageHashes(candidateVite) };
 const nodeModules = path.join(fixture, "node_modules");
 assert.equal(

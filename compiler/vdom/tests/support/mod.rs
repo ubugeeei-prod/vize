@@ -5,17 +5,17 @@ pub mod bindings;
 pub mod profile;
 
 use vize_atelier_core::options::{CodegenOptions, TemplateSyntaxMode};
-use vize_atelier_dom::{
-    DomCompilerOptions, compile_template, compile_template_with_options,
-    compile_template_with_template_syntax_and_codegen_options,
-};
-use vize_l0::Allocator;
-use vize_l0::config::VueVersion;
-use vize_l1_to_l2::LegacyCaps;
-use vize_l4::targets::dom::artifact::{
+use vize_compiler_emitter::targets::dom::artifact::{
     DomEmitOptions, EmitError, UnsupportedReason, emit_dom_source, emit_dom_source_with_caps,
     emit_dom_source_with_options,
 };
+use vize_compiler_vdom::{
+    DomCompilerOptions, compile_template, compile_template_with_options,
+    compile_template_with_template_syntax_and_codegen_options,
+};
+use vize_ir_l1_to_l2::LegacyCaps;
+use vize_shared_lib::Allocator;
+use vize_shared_lib::config::VueVersion;
 
 #[derive(Clone, Copy)]
 pub enum ExpectedRefusal {
@@ -56,7 +56,7 @@ fn shipped_with_dialect_and_prefix(
 }
 
 /// The shipped lane under explicit DOM and codegen options — the entry
-/// `vize_atelier_sfc` compiles template blocks through.
+/// `vize_compiler_sfc` compiles template blocks through.
 pub fn shipped_with_options(
     src: &str,
     options: &DomCompilerOptions,

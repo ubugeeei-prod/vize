@@ -1,8 +1,8 @@
 //! CSS body indentation respects the tokenizer's complete token boundaries.
 
-use vize_l0::String;
-use vize_l0::string_builder::TextBuf;
-use vize_l1::css::CssIndentLines;
+use vize_ir_l1::css::CssIndentLines;
+use vize_shared_lib::String;
+use vize_shared_lib::string_builder::TextBuf;
 
 pub(super) fn write_indented_body(
     output: &mut TextBuf,

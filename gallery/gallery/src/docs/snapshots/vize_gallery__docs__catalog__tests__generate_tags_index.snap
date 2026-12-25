@@ -1,5 +1,5 @@
 ---
-source: crates/vize_musea/src/docs/catalog.rs
+source: gallery/gallery/src/docs/catalog.rs
 expression: output
 ---
 CatalogOutput {

@@ -13,11 +13,9 @@ import {
   parseTimes,
   percentile,
   type RunReport,
-} from "../../tools/ci/lib/scripts/temp-leak-gate.ts";
+} from "../../.x/ci/lib/scripts/temp-leak-gate.ts";
 
-const gate = fileURLToPath(
-  new URL("../../tools/ci/lib/scripts/temp-leak-gate.ts", import.meta.url),
-);
+const gate = fileURLToPath(new URL("../../.x/ci/lib/scripts/temp-leak-gate.ts", import.meta.url));
 
 function lane(script: string, ...options: string[]) {
   const runnerTemp = fs.mkdtempSync(path.join(os.tmpdir(), "vize-leak-gate-test-"));

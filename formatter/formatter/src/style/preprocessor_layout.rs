@@ -8,8 +8,8 @@
 //! block as written, and so does nesting past the depth the style formatter
 //! supports: every line is indented once per level.
 
-use vize_l0::String;
-use vize_l1::css::nesting::MAX_CSS_NESTING_DEPTH;
+use vize_ir_l1::css::nesting::MAX_CSS_NESTING_DEPTH;
+use vize_shared_lib::String;
 
 /// What one line contributes, scanned outside comments and strings.
 #[derive(Clone, Copy, Default)]

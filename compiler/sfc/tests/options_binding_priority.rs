@@ -1,6 +1,6 @@
 //! Authored module/runtime counterexamples also assert the whole public packet.
 use serde_json::{Value, json};
-use vize_atelier_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+use vize_compiler_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
 
 #[test]
 fn unknown_higher_groups_keep_the_actual_instance_binding_priority() {

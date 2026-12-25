@@ -2,7 +2,7 @@
 
 use super::{ChildView, SelectedTemplateComponent};
 use crate::{embed::EmbedSource, markup::Token};
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 mod failure;
 mod origin;
@@ -26,12 +26,12 @@ pub enum TextValueError {
 /// Vue whitespace semantics nor File completion.
 ///
 /// ```compile_fail
-/// use vize_l1::markup::TextValue;
+/// use vize_ir_l1::markup::TextValue;
 /// fn requires_clone<T: Clone>() {}
 /// requires_clone::<TextValue<'static>>();
 /// ```
 /// ```compile_fail
-/// use vize_l1::{embed::EmbedSource, markup::{Token, TextValue}};
+/// use vize_ir_l1::{embed::EmbedSource, markup::{Token, TextValue}};
 /// fn forge(source: EmbedSource<'static>) -> TextValue<'static> {
 ///     TextValue {
 ///         origin: panic!(), original: Token::present("", source.text()), source,
@@ -39,7 +39,7 @@ pub enum TextValueError {
 /// }
 /// ```
 /// ```compile_fail
-/// use vize_l1::markup::{ChildView, OwnedComponent};
+/// use vize_ir_l1::markup::{ChildView, OwnedComponent};
 /// fn from_unselected(owner: &OwnedComponent<'static>, child: ChildView<'_, 'static>) {
 ///     owner.observe_text_value(child);
 /// }

@@ -8,23 +8,23 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
-import { isProgramCommand } from "../../tools/support/ci/automation-commands.ts";
-import { planToolingTests } from "../../tools/support/compat/github/plan-tooling-tests.mjs";
+import { isProgramCommand } from "../../.x/support/ci/automation-commands.ts";
+import { planToolingTests } from "../../.x/support/compat/github/plan-tooling-tests.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 
 test("changed executable sources select the whole-checkout program guard", (t) => {
   const directory = mkdtempSync(path.join(tmpdir(), "vize-program-guard-selection-"));
   t.after(() => rmSync(directory, { recursive: true, force: true }));
-  for (const child of ["tests/tooling/davinci", "tests/tooling/release"])
+  for (const child of ["tests/tooling/next", "tests/tooling/release"])
     mkdirSync(path.join(directory, child), { recursive: true });
   const guard = "tests/tooling/automation-child-programs.test.ts";
   writeFileSync(path.join(directory, guard), "export {};\n");
   for (const changed of [
     "tests/tooling/rust-test-case-streams.test.ts",
     "tests/tooling/support/rust-test-case-streams/bridge.ts",
-    "npm/builder/unplugin/src/bun-serve.test.ts",
-    "crates/vize/tests/check_cli.rs",
+    "builders/unplugin/src/bun-serve.test.ts",
+    "cli/vize/tests/check_cli.rs",
   ]) {
     assert.ok(planToolingTests([changed], { cwd: directory }).tests.includes(guard), changed);
   }
@@ -191,7 +191,7 @@ test("automation clients and executable fixtures load named programs", () => {
   );
   const failures: string[] = [];
   for (const file of files.split("\0")) {
-    if (file.startsWith("upstream/") || !/\.[cm]?[jt]sx?(?:\.in)?$/u.test(file)) continue;
+    if (file.startsWith(".x/upstream/") || !/\.[cm]?[jt]sx?(?:\.in)?$/u.test(file)) continue;
     const source = path.join(root, file);
     if (!existsSync(source)) continue;
     const text = readFileSync(source, "utf8");
@@ -330,7 +330,7 @@ test("Rust subprocess clients launch named interpreter programs", () => {
   );
   const embedded: string[] = [];
   for (const file of files.split("\0")) {
-    if (!file || file.startsWith("upstream/") || !existsSync(path.join(root, file))) continue;
+    if (!file || file.startsWith(".x/upstream/") || !existsSync(path.join(root, file))) continue;
     const text = readFileSync(path.join(root, file), "utf8");
     if (text.includes("Command::new") && inlineRustProcess(text)) embedded.push(file);
   }

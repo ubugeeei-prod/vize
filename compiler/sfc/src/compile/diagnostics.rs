@@ -1,6 +1,6 @@
 //! Warning constructors emitted by the SFC compile pipeline.
 
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::{String, ToCompactString};
 
 use crate::types::SfcError;
 

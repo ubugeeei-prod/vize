@@ -10,7 +10,7 @@ import { parse } from "yaml";
 import {
   cliReleasePlatforms,
   nativeReleasePlatforms,
-} from "../../tools/support/github/release-platforms.ts";
+} from "../../.x/support/github/release-platforms.ts";
 import { readRepoFile } from "./support/github-workflows.ts";
 import { registerStampGuards } from "./support/release-stamp-guards.ts";
 
@@ -116,7 +116,7 @@ test("release builds refuse to rewrite the stamped Cargo lock", () => {
   const cliBuild = recipe("build-release-cli").runs.steps.find((step) => step.name === "Build CLI");
   assert.match(cliBuild?.run ?? "", /cargo build --locked --release/u);
 
-  const nativeHelper = readRepoFile("tools", "support", "github", "build-napi-package.ts");
+  const nativeHelper = readRepoFile(".x", "support", "github", "build-napi-package.ts");
   assert.match(nativeHelper, /"build",\s*"--locked",\s*"--release"/u);
   assert.match(nativeHelper, /commandArgs\.push\("--", "--locked"\)/u);
 });
@@ -151,7 +151,7 @@ test("all shipping platforms retain target and ABI guards on accelerated runners
   }
   const native = readAutomationPrograms(".github", "actions", "build-release-native", "action.yml");
   // GNU artifacts are gated on the documented floor, never a looser ad hoc ceiling.
-  assert.equal((native.match(/verify-glibc-symbols\.ts npm\//g) ?? []).length, 2);
+  assert.equal((native.match(/verify-glibc-symbols\.ts (?:ffi|tui)\//g) ?? []).length, 2);
   assert.doesNotMatch(native, /verify-glibc-symbols\.ts --max/);
   const cli = readAutomationPrograms(".github", "actions", "build-release-cli", "action.yml");
   assert.match(cli, /verify-glibc-symbols\.ts "target\/\$RELEASE_TARGET\/release\/vize"/);

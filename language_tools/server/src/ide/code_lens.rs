@@ -24,7 +24,7 @@ pub struct CodeLensService;
 impl CodeLensService {
     /// Read the shared, revision-bound authored facts. No request-time parsing.
     pub fn get_lenses(state: &ServerState, content: &str, uri: &Url) -> Vec<CodeLens> {
-        use vize_croquis::binding_occurrences::OccurrenceBlock;
+        use vize_semantic::binding_occurrences::OccurrenceBlock;
         let Some(packet) = state.binding_occurrence_facts(uri, content) else {
             return Vec::new();
         };

@@ -1,8 +1,8 @@
 //! `ui.for` fact attachment for the lowering context.
 
-use vize_l0::id::NodeId;
-use vize_l0::{Span, cstr};
-use vize_l2::provenance::ProvenanceSink;
+use vize_ir_l2::provenance::ProvenanceSink;
+use vize_shared_lib::id::NodeId;
+use vize_shared_lib::{Span, cstr};
 
 use super::Cx;
 

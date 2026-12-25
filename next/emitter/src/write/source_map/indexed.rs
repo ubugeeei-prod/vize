@@ -2,7 +2,7 @@
 use super::{ResolvedSegment, SourceMapBuilder, encode_mappings, floor_char_boundary};
 use crate::write::EmitDocument;
 use alloc::vec::Vec;
-use vize_l0::{
+use vize_shared_lib::{
     SmallVec, String,
     line_index::{LineBreaks, utf16_len},
 };

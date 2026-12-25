@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/repository/socket.yml.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/repository/socket.yml.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 version: 2
 
 projectIgnorePaths:
@@ -17,14 +17,40 @@ triggerPaths:
   - "/pnpm-workspace.yaml"
   - "/Cargo.toml"
   - "/Cargo.lock"
-  - "/tools/benchmarks/scripts/package.json"
+  - "/.x/benchmarks/scripts/package.json"
   - "/docs/package.json"
   - "/docs/pnpm-lock.yaml"
-  - "/npm/**/package.json"
-  - "/editors/**/package.json"
-  - "/editors/**/Cargo.toml"
-  - "/editors/**/Cargo.lock"
-  - "/crates/**/Cargo.toml"
+  - /cli/**/package.json
+  - /cli/**/Cargo.toml
+  - /compiler/**/package.json
+  - /compiler/**/Cargo.toml
+  - /ffi/**/package.json
+  - /ffi/**/Cargo.toml
+  - /formatter/**/package.json
+  - /formatter/**/Cargo.toml
+  - /gallery/**/package.json
+  - /gallery/**/Cargo.toml
+  - /inspector/**/package.json
+  - /inspector/**/Cargo.toml
+  - /builders/**/package.json
+  - /builders/**/Cargo.toml
+  - /language_tools/**/package.json
+  - /language_tools/**/Cargo.toml
+  - /linter/**/package.json
+  - /linter/**/Cargo.toml
+  - /next/**/package.json
+  - /next/**/Cargo.toml
+  - /semantic/**/package.json
+  - /semantic/**/Cargo.toml
+  - /shared/**/package.json
+  - /shared/**/Cargo.toml
+  - /tui/**/package.json
+  - /tui/**/Cargo.toml
+  - /typechecker/**/package.json
+  - /typechecker/**/Cargo.toml
+  - /ui/**/package.json
+  - /ui/**/Cargo.toml
+  - "/language_tools/editors/**/Cargo.lock"
   - "/examples/**/package.json"
   - "/playground/**/package.json"
   - "/tests/package.json"

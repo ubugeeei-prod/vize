@@ -1,8 +1,8 @@
 use super::{SyntaxLowerOutput, SyntaxRoot, lower_with_options};
 use crate::lower::BabelLoweringOptions;
 use crate::{JsxLang, LowerOutput, LoweringOptions};
-use vize_l0::{Allocator, Span};
-use vize_l2::op::{ComponentOp, ElementOp, Op};
+use vize_ir_l2::op::{ComponentOp, ElementOp, Op};
+use vize_shared_lib::{Allocator, Span};
 
 fn options(native: bool) -> LoweringOptions<'static> {
     LoweringOptions {

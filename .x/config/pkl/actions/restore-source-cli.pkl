@@ -16,7 +16,7 @@ runs {
       id = "producer"
       shell = "bash"
       env { SOURCE_CLI_PRODUCER_OUTPUTS = "${{ inputs.producer }}" }
-      run = "node tools/support/compat/github/source-cli-artifact.ts producer"
+      run = "node .x/support/compat/github/source-cli-artifact.ts producer"
     }
     new Dynamic {
       uses = ci.downloadArtifact

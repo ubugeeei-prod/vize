@@ -1,7 +1,7 @@
 //! Lossless byte-span Vue SFC block splitter for opt-in stage capture.
 //! Compatibility descriptor consumers build on this lossless container layer.
 
-use vize_l0::{Allocator, Span, Vec};
+use vize_shared_lib::{Allocator, Span, Vec};
 
 use super::{Block, Container, ContainerError, ContainerErrorCode, ContainerFormat};
 
@@ -380,7 +380,7 @@ mod tests {
 
     #[test]
     fn long_closed_interpolation_has_no_artificial_limit() {
-        let mut source = vize_l0::String::from("<template>{{ ");
+        let mut source = vize_shared_lib::String::from("<template>{{ ");
         source.push_str(&"x".repeat(8192));
         source.push_str(" }}</template>");
         let allocator = Allocator::default();

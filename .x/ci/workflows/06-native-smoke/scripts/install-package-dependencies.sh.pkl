@@ -7,8 +7,8 @@ commands {
   vp install --frozen-lockfile --prefer-offline \
     --filter . \
     --filter '@vize/tools' \
-    --filter './npm/native...' \
-    --filter './npm/cli...' \
-    --filter './npm/builder/vite...'
+    --filter './ffi/node...' \
+    --filter './cli/npm/vize...' \
+    --filter './builders/vite...'
   """#
 }

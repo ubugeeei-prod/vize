@@ -140,7 +140,7 @@ pub(super) fn trivia(
             },
             // A closing JSX tag: its text is not code.
             b'<' if bytes.get(at + 1) == Some(&b'/') => return None,
-            _ => at = vize_l0::code_run::skip_code(bytes, at + 1),
+            _ => at = vize_shared_lib::code_run::skip_code(bytes, at + 1),
         }
     }
 }

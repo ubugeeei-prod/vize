@@ -4,7 +4,7 @@ import {
   assertCacheEviction,
   requestedOsCacheEviction,
   type CacheEviction,
-} from "../../tools/benchmarks/scripts/typecheck-owned-os-cache.ts";
+} from "../../.x/benchmarks/scripts/typecheck-owned-os-cache.ts";
 
 const accepted: CacheEviction = {
   method: "Linux sync then drop_caches=3",

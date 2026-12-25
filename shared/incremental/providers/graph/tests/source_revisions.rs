@@ -5,9 +5,9 @@ use vize_incremental::{
     BlockKind, ParsedSfc, ResidentDatabase, SourceFile, block_query::BlockView,
     descriptor::parse_outcome,
 };
-use vize_l0::{Allocator, Lang, Span};
-use vize_l1_to_l2::native::lower_component_native;
-use vize_l3::{
+use vize_shared_lib::{Allocator, Lang, Span};
+use vize_ir_l1_to_l2::native::lower_component_native;
+use vize_ir_l3::{
     L3Ir,
     op::OpId,
     query::{Direction, EdgeKinds, GraphError, OpGraph, ReachQuery, check_reachability},
@@ -242,7 +242,7 @@ fn selected(source: &str, block: BlockView<'_>, lang: Lang, counts: &mut Counts)
         panic!("fresh native lowering admitted a complete graph");
     };
     counts.accepted += 1;
-    let native = vize_l2_to_l3::lower(&arena, native.artifact.root());
+    let native = vize_ir_l2_to_l3::lower(&arena, native.artifact.root());
     checked_graph(
         source,
         block,

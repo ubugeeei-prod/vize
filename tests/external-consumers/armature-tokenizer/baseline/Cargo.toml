@@ -7,7 +7,7 @@ publish = false
 [workspace]
 
 [dependencies]
-vize_armature = "=0.429.1"
+vize_parser = "=0.429.1"
 
 [features]
 default = ["published"]

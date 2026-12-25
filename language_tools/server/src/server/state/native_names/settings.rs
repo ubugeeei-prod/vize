@@ -1,5 +1,5 @@
 //! Values copied from actual server settings under their coherent gate.
-use vize_l0::config::{VueDialect, VueVersion};
+use vize_shared_lib::config::{VueDialect, VueVersion};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(crate) struct NativeNamesSettings {

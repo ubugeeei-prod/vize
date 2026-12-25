@@ -2,7 +2,7 @@
 use crate::virtual_ts::VirtualTsOptions;
 use crate::virtual_ts::component_reference::component_binding_reference;
 use vize_carton::{FxHashSet, String};
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 const SCRIPT: &str = r#"
 import { defineAsyncComponent, defineComponent } from "vue";
@@ -24,7 +24,7 @@ const TEMPLATE: &str = concat!(
     "<member-card label=\"d\" /><Lazy /><NotRegistered />",
 );
 
-fn analyze(template: &vize_relief::RootNode<'_>) -> vize_croquis::Croquis {
+fn analyze(template: &vize_ast::RootNode<'_>) -> vize_semantic::Croquis {
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full()).with_options_api();
     analyzer.analyze_script_plain(SCRIPT);
     analyzer.analyze_template(template);
@@ -34,10 +34,10 @@ fn analyze(template: &vize_relief::RootNode<'_>) -> vize_croquis::Croquis {
 #[test]
 fn registered_keys_resolve_to_their_values_and_skip_the_unknown_probe() {
     let allocator = vize_carton::Allocator::new();
-    let (root, errors) = vize_armature::parse_with_options(
+    let (root, errors) = vize_parser::parse_with_options(
         &allocator,
         TEMPLATE,
-        vize_relief::options::ParserOptions {
+        vize_ast::options::ParserOptions {
             is_native_tag: Some(vize_carton::is_native_tag),
             ..Default::default()
         },

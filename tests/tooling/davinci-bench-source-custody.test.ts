@@ -200,8 +200,8 @@ await test("source-owned comparison retains complete protocol, dependencies and 
     assert.match(result.stderr, reason);
   };
   for (const relative of [
-    "tools/benchmarks/crates/davinci_harness/src/alloc.rs",
-    "tools/benchmarks/crates/davinci_harness/src/report.rs",
+    ".x/benchmarks/crates/davinci_harness/src/alloc.rs",
+    ".x/benchmarks/crates/davinci_harness/src/report.rs",
     "tests/davinci_test_support/src/lib.rs",
     path.relative(f.arms.head.root, f.arms.head.binaries[1].source),
   ]) {
@@ -215,10 +215,7 @@ await test("source-owned comparison retains complete protocol, dependencies and 
     f.refresh("head");
     f.save();
   }
-  const removed = path.join(
-      f.arms.head.root,
-      "tools/benchmarks/crates/davinci_harness/src/report.rs",
-    ),
+  const removed = path.join(f.arms.head.root, ".x/benchmarks/crates/davinci_harness/src/report.rs"),
     removedBody = fs.readFileSync(removed);
   fs.unlinkSync(removed);
   f.refresh("head");
@@ -230,10 +227,13 @@ await test("source-owned comparison retains complete protocol, dependencies and 
   const workspace = path.join(f.arms.head.root, "Cargo.toml"),
     workspaceBody = fs.readFileSync(workspace);
   for (const [index, replacement] of [
-    'vize_l0 = { path = "davinci/vize_l0", version = "9.9.9" }',
-    'vize_l0 = { path = "davinci/vize_l0", version = "=0.442.0", features = ["foreign"] }',
+    'vize_shared_lib = { path = "shared/shared_lib", version = "9.9.9" }',
+    'vize_shared_lib = { path = "shared/shared_lib", version = "=0.442.0", features = ["foreign"] }',
   ].entries()) {
-    fs.writeFileSync(workspace, workspaceBody.toString().replace(/^vize_l0 = .*$/m, replacement));
+    fs.writeFileSync(
+      workspace,
+      workspaceBody.toString().replace(/^vize_shared_lib = .*$/m, replacement),
+    );
     f.refresh("head");
     f.save();
     refuse(

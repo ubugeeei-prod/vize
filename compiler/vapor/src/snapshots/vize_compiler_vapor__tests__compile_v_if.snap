@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_vapor/src/lib.rs
+source: compiler/vapor/src/lib.rs
 expression: code.as_str()
 ---
 import { createIf as _createIf, template as _template } from 'vue';

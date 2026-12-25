@@ -8,7 +8,7 @@ import { parse } from "yaml";
 import {
   parseInventory,
   renderInventory,
-} from "../../tools/support/security/development-inventory.ts";
+} from "../../.x/support/security/development-inventory.ts";
 import { writeFakeCommand } from "./support/fake-command.ts";
 import { readToolingProgram } from "./support/program-path.ts";
 import { readRepoFile, root } from "./support/github-workflows.ts";
@@ -145,7 +145,7 @@ function fixture(value: unknown, status: number) {
   const invoke = (expected = sha) =>
     spawnSync(
       process.execPath,
-      [path.join(root, "tools/ci/commands/development-inventory.ts"), output],
+      [path.join(root, ".x/ci/commands/development-inventory.ts"), output],
       {
         cwd: directory,
         env: {

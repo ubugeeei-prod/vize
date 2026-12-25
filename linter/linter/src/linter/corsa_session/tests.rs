@@ -40,7 +40,7 @@ fn initialization_errors_keep_the_entire_original_cause_and_resolved_path() {
 
 #[test]
 fn finished_sessions_are_removed_once_per_linted_directory() {
-    let root = crate::linter::tests::scratch_project_root().join(&*vize_l0::cstr!(
+    let root = crate::linter::tests::scratch_project_root().join(&*vize_shared_lib::cstr!(
         "patina-corsa-finished-directories-{}",
         std::process::id()
     ));

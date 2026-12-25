@@ -19,15 +19,15 @@
 //! concurrently would corrupt the measurement.
 //!
 //! Re-bless ritual: when a change legitimately shifts allocations, run
-//! `cargo test -p vize_atelier_sfc --test allocation_budget -- --nocapture`,
+//! `cargo test -p vize_compiler_sfc --test allocation_budget -- --nocapture`,
 //! read the printed `measured ...`, and update the matching budget below.
 
 #![expect(clippy::disallowed_macros, reason = "budget messages use format!")]
 
 use std::alloc::System;
 
-use vize_atelier_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
-use vize_l0::profiler::{
+use vize_compiler_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+use vize_shared_lib::profiler::{
     ProfilingAllocator, allocation_snapshot, reset_allocation_counters,
     set_allocation_tracking_enabled,
 };

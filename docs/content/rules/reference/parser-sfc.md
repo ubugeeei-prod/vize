@@ -52,5 +52,5 @@ If the SFC blocks are complete and the error is inside the template, consult
 
 - [Native lint execution settings](../../guide/lint-execution.md)
 - [`parser/template`](./parser-template.md)
-- [SFC diagnostic source](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_patina/src/linter/engine/parse_diagnostics.rs)
-- [Art variant diagnostic source](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_patina/src/linter/engine/sfc/art.rs)
+- [SFC diagnostic source](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/linter/engine/parse_diagnostics.rs)
+- [Art variant diagnostic source](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/linter/engine/sfc/art.rs)

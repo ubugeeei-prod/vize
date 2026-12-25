@@ -358,11 +358,11 @@ fn authored_revision_precedes_admission_but_valid_policy_reload_remains_usable()
             wait_for_actual_config_admission(operation.as_mut(), &root.join("entered"));
             if changed {
                 let replacement = if matches!(mode, Request::LocalCompletion) {
-                    vize_l0::cstr!(
+                    vize_shared_lib::cstr!(
                         "{source}\n<!-- a real unsaved edit, preserving the completion target -->\n"
                     )
                 } else {
-                    vize_l0::String::from("<template>new revision</template>")
+                    vize_shared_lib::String::from("<template>new revision</template>")
                 };
                 assert!(server.state.documents.apply_changes(
                     &uri,
@@ -386,7 +386,7 @@ fn authored_revision_precedes_admission_but_valid_policy_reload_remains_usable()
                 let items = ["tone", "count"].map(|label| json!({
                     "label":label,"kind":10,"detail":"local object member",
                     "documentation":{"kind":"markdown","value":"Statically declared member of the local object `palette`."},
-                    "sortText":vize_l0::cstr!("0{label}")
+                    "sortText":vize_shared_lib::cstr!("0{label}")
                 }));
                 // The edited buffer must still produce this exact Some answer.
                 // Falling through to the native guard cannot qualify this case.

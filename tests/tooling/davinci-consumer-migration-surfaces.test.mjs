@@ -6,9 +6,9 @@ import {
   SURFACES,
   scanConsumerMigrationSurfaces,
   surfaceNameKind,
-} from "../../tools/support/compat/davinci/lib/consumer-migration-scan.ts";
-import { lexicalView } from "../../tools/support/levels/move-host-runtime.ts";
-import { renderConsumerMigrationSurfaceRows } from "../../tools/support/compat/davinci/lib/consumer-migration-render.ts";
+} from "../../.x/support/compat/next/lib/consumer-migration-scan.ts";
+import { lexicalView } from "../../.x/support/levels/move-host-runtime.ts";
+import { renderConsumerMigrationSurfaceRows } from "../../.x/support/compat/next/lib/consumer-migration-render.ts";
 
 import {
   hostPathLayoutForOriginalLaw,
@@ -49,7 +49,7 @@ function expectCompilerL0PreferredRow(compiler, relPath, mode, sites) {
   );
   assert.ok(row, `${relPath} (${mode})`);
   assert.equal(row.surfaceCounts.l0, sites, relPath);
-  assert.equal(row.surfaceNameCounts.l0.vize_l0, sites, relPath);
+  assert.equal(row.surfaceNameCounts.l0.vize_shared_lib, sites, relPath);
   assert.equal(row.surfaceNameCounts.l0.vize_carton ?? 0, 0, relPath);
 }
 
@@ -57,7 +57,7 @@ void test("consumer migration scan classifies stage physical names separately fr
   const s0 = SURFACES.find((surface) => surface.id === "l0");
   assert.ok(s0);
   assert.equal(s0.label, "L0");
-  assert.equal(surfaceNameKind(s0, "vize_l0"), "preferred");
+  assert.equal(surfaceNameKind(s0, "vize_shared_lib"), "preferred");
   assert.ok(!s0.names.includes("vize_carton"));
   const stageSurfaces = SURFACES.filter((surface) => surface.group === "stage");
   assert.deepEqual(
@@ -97,7 +97,9 @@ void test("consumer migration TSV exposes matched names and name kind", () => {
   assert.ok(
     rows.some(
       (row) =>
-        row.surface_id === "l0" && row.matched_name === "vize_l0" && row.name_kind === "preferred",
+        row.surface_id === "l0" &&
+        row.matched_name === "vize_shared_lib" &&
+        row.name_kind === "preferred",
     ),
   );
 
@@ -121,11 +123,11 @@ void test("consumer migration TSV exposes matched names and name kind", () => {
 
 void test("consumer migration TSV serializes retained compatibility stage names", () => {
   const stages = [
-    { id: "l1", label: "L1", preferred: "vize_l1", compat: "vize_sinopia" },
-    { id: "l2", label: "L2", preferred: "vize_l2", compat: "vize_disegno" },
-    { id: "l1_to_l2", label: "L1->L2", preferred: "vize_l1_to_l2", compat: "vize_ricalco" },
-    { id: "l3", label: "L3", preferred: "vize_l3", compat: "vize_impeto" },
-    { id: "l4", label: "L4", preferred: "vize_l4", compat: "vize_stesura" },
+    { id: "l1", label: "L1", preferred: "vize_ir_l1", compat: "vize_sinopia" },
+    { id: "l2", label: "L2", preferred: "vize_ir_l2", compat: "vize_disegno" },
+    { id: "l1_to_l2", label: "L1->L2", preferred: "vize_ir_l1_to_l2", compat: "vize_ricalco" },
+    { id: "l3", label: "L3", preferred: "vize_ir_l3", compat: "vize_impeto" },
+    { id: "l4", label: "L4", preferred: "vize_compiler_emitter", compat: "vize_stesura" },
   ];
   const surfaceNameCounts = Object.fromEntries(SURFACES.map((surface) => [surface.id, {}]));
   for (const stage of stages) {
@@ -182,7 +184,7 @@ void test("Atelier core emit codegen imports L0 through the preferred physical n
 
   expectCompilerL0PreferredRow(
     compiler,
-    "crates/vize_atelier_core/src/codegen/emit.rs",
+    "compiler/legacy/atelier_core/src/codegen/emit.rs",
     "source",
     2,
   );
@@ -193,14 +195,14 @@ void test("Atelier core expression codegen imports L0 through the preferred phys
   const compiler = scan.consumers.find((consumer) => consumer.id === "compiler");
   assert.ok(compiler);
   const expectedRows = [
-    ["crates/vize_atelier_core/src/codegen/expression.rs", "source", 2],
-    ["crates/vize_atelier_core/src/codegen/expression/comment_rewrite.rs", "source", 1],
-    ["crates/vize_atelier_core/src/codegen/expression/generate.rs", "source", 1],
-    ["crates/vize_atelier_core/src/codegen/expression/generate.rs", "test", 2],
-    ["crates/vize_atelier_core/src/codegen/expression/helpers.rs", "source", 1],
-    ["crates/vize_atelier_core/src/codegen/expression/prefix_context.rs", "source", 3],
-    ["crates/vize_atelier_core/src/codegen/expression/prefix_visitor.rs", "source", 3],
-    ["crates/vize_atelier_core/src/codegen/expression/scope_prefix.rs", "source", 1],
+    ["compiler/legacy/atelier_core/src/codegen/expression.rs", "source", 2],
+    ["compiler/legacy/atelier_core/src/codegen/expression/comment_rewrite.rs", "source", 1],
+    ["compiler/legacy/atelier_core/src/codegen/expression/generate.rs", "source", 1],
+    ["compiler/legacy/atelier_core/src/codegen/expression/generate.rs", "test", 2],
+    ["compiler/legacy/atelier_core/src/codegen/expression/helpers.rs", "source", 1],
+    ["compiler/legacy/atelier_core/src/codegen/expression/prefix_context.rs", "source", 3],
+    ["compiler/legacy/atelier_core/src/codegen/expression/prefix_visitor.rs", "source", 3],
+    ["compiler/legacy/atelier_core/src/codegen/expression/scope_prefix.rs", "source", 1],
   ];
   for (const [relPath, mode, sites] of expectedRows) {
     expectCompilerL0PreferredRow(compiler, relPath, mode, sites);
@@ -213,9 +215,9 @@ void test("Atelier core generate codegen imports L0 through the preferred physic
   assert.ok(compiler);
 
   const expectedRows = [
-    ["crates/vize_atelier_core/src/codegen/generate.rs", "source", 6],
-    ["crates/vize_atelier_core/src/codegen/generate/collect_helpers.rs", "source", 1],
-    ["crates/vize_atelier_core/src/codegen/generate/static_vnode.rs", "source", 4],
+    ["compiler/legacy/atelier_core/src/codegen/generate.rs", "source", 6],
+    ["compiler/legacy/atelier_core/src/codegen/generate/collect_helpers.rs", "source", 1],
+    ["compiler/legacy/atelier_core/src/codegen/generate/static_vnode.rs", "source", 4],
   ];
   for (const [relPath, mode, sites] of expectedRows) {
     expectCompilerL0PreferredRow(compiler, relPath, mode, sites);
@@ -229,7 +231,7 @@ void test("Atelier core node codegen imports L0 through the preferred physical n
 
   expectCompilerL0PreferredRow(
     compiler,
-    "crates/vize_atelier_core/src/codegen/node.rs",
+    "compiler/legacy/atelier_core/src/codegen/node.rs",
     "source",
     1,
   );
@@ -241,8 +243,8 @@ void test("Atelier core helper codegen imports L0 through the preferred physical
   assert.ok(compiler);
 
   const expectedRows = [
-    ["crates/vize_atelier_core/src/codegen/helpers.rs", "source", 2],
-    ["crates/vize_atelier_core/src/codegen/helpers/constant_expression.rs", "source", 3],
+    ["compiler/legacy/atelier_core/src/codegen/helpers.rs", "source", 2],
+    ["compiler/legacy/atelier_core/src/codegen/helpers/constant_expression.rs", "source", 3],
   ];
   for (const [relPath, mode, sites] of expectedRows) {
     expectCompilerL0PreferredRow(compiler, relPath, mode, sites);
@@ -255,8 +257,8 @@ void test("Atelier core patch flag codegen imports L0 through the preferred phys
   assert.ok(compiler);
 
   const expectedRows = [
-    ["crates/vize_atelier_core/src/codegen/patch_flag.rs", "source", 1],
-    ["crates/vize_atelier_core/src/codegen/patch_flag/static_literal.rs", "source", 1],
+    ["compiler/legacy/atelier_core/src/codegen/patch_flag.rs", "source", 1],
+    ["compiler/legacy/atelier_core/src/codegen/patch_flag/static_literal.rs", "source", 1],
   ];
   for (const [relPath, mode, sites] of expectedRows) {
     expectCompilerL0PreferredRow(compiler, relPath, mode, sites);
@@ -269,13 +271,13 @@ void test("Atelier core singleton and element step slices import L0 through the 
   assert.ok(compiler);
 
   const expectedRows = [
-    ["crates/vize_atelier_core/src/codegen/root.rs", "source", 1],
-    ["crates/vize_atelier_core/src/lane/options.rs", "source", 1],
-    ["crates/vize_atelier_core/src/lane/structural_keys.rs", "source", 1],
-    ["crates/vize_atelier_core/src/lane/context.rs", "source", 3],
-    ["crates/vize_atelier_core/src/lane/context/for_bindings.rs", "source", 1],
-    ["crates/vize_atelier_core/src/steps/element.rs", "source", 3],
-    ["crates/vize_atelier_core/src/steps/element.rs", "test", 1],
+    ["compiler/legacy/atelier_core/src/codegen/root.rs", "source", 1],
+    ["compiler/legacy/atelier_core/src/lane/options.rs", "source", 1],
+    ["compiler/legacy/atelier_core/src/lane/structural_keys.rs", "source", 1],
+    ["compiler/legacy/atelier_core/src/lane/context.rs", "source", 3],
+    ["compiler/legacy/atelier_core/src/lane/context/for_bindings.rs", "source", 1],
+    ["compiler/legacy/atelier_core/src/steps/element.rs", "source", 3],
+    ["compiler/legacy/atelier_core/src/steps/element.rs", "test", 1],
   ];
   for (const [relPath, mode, sites] of expectedRows) {
     expectCompilerL0PreferredRow(compiler, relPath, mode, sites);
@@ -288,14 +290,14 @@ void test("Atelier core lane element imports L0 through the preferred physical n
   assert.ok(compiler);
 
   const expectedRows = [
-    ["crates/vize_atelier_core/src/lane/element.rs", "source", 2],
-    ["crates/vize_atelier_core/src/lane/element/directive_expressions.rs", "source", 1],
-    ["crates/vize_atelier_core/src/lane/element/tests.rs", "test", 1],
-    ["crates/vize_atelier_core/src/lane/extensions.rs", "source", 1],
-    ["crates/vize_atelier_core/src/lane.rs", "source", 1],
-    ["crates/vize_atelier_core/src/lane/patterned_template.rs", "source", 1],
-    ["crates/vize_atelier_core/src/lane/structural.rs", "source", 1],
-    ["crates/vize_atelier_core/src/lane/traverse.rs", "source", 3],
+    ["compiler/legacy/atelier_core/src/lane/element.rs", "source", 2],
+    ["compiler/legacy/atelier_core/src/lane/element/directive_expressions.rs", "source", 1],
+    ["compiler/legacy/atelier_core/src/lane/element/tests.rs", "test", 1],
+    ["compiler/legacy/atelier_core/src/lane/extensions.rs", "source", 1],
+    ["compiler/legacy/atelier_core/src/lane.rs", "source", 1],
+    ["compiler/legacy/atelier_core/src/lane/patterned_template.rs", "source", 1],
+    ["compiler/legacy/atelier_core/src/lane/structural.rs", "source", 1],
+    ["compiler/legacy/atelier_core/src/lane/traverse.rs", "source", 3],
   ];
   for (const [relPath, mode, sites] of expectedRows) {
     expectCompilerL0PreferredRow(compiler, relPath, mode, sites);
@@ -348,7 +350,7 @@ function assertPreferredContentMapperL0(contentMapper) {
   assert.ok(sites.length > 0, "content mapper must have at least one L0 site");
   assert.equal(contentMapper.nameKindCounts.compat, 0);
   assert.ok(
-    sites.every((site) => site.matchedName === "vize_l0" && site.nameKind === "preferred"),
+    sites.every((site) => site.matchedName === "vize_shared_lib" && site.nameKind === "preferred"),
     "content mapper must use the preferred physical L0 name",
   );
 }
@@ -383,7 +385,7 @@ void test("LSP L0 surface stays on the preferred physical name", () => {
   assert.ok(
     lsp.sites
       .filter((site) => site.surfaceId === "l0")
-      .every((site) => site.matchedName === "vize_l0" && site.nameKind === "preferred"),
+      .every((site) => site.matchedName === "vize_shared_lib" && site.nameKind === "preferred"),
   );
 });
 
@@ -393,9 +395,9 @@ const readSurfaceSource = (relPath) =>
 function assertContentMapperHostPath(
   contentMapper,
   read = readSurfaceSource,
-  foundation = read("davinci/vize_l0/src/lib.rs"),
-  host = read("crates/vize_carton/src/path.rs"),
-  lowerPathExists = existsSync(new URL("../../davinci/vize_l0/src/path.rs", import.meta.url)),
+  foundation = read("shared/shared_lib/src/lib.rs"),
+  host = read("shared/carton/src/path.rs"),
+  lowerPathExists = existsSync(new URL("../../shared/shared_lib/src/path.rs", import.meta.url)),
 ) {
   const nonStage = contentMapper.sites.filter((site) => site.group !== "stage");
   assert.ok(nonStage.length > 0, "the host adapter must remain visible in the inventory");
@@ -413,7 +415,7 @@ function assertContentMapperHostPath(
     foundation,
     host,
     lowerPathExists,
-    ...(lowerPathExists ? { lower: read("davinci/vize_l0/src/path.rs") } : {}),
+    ...(lowerPathExists ? { lower: read("shared/shared_lib/src/path.rs") } : {}),
   }));
   assert.match(lexicalView(host), /\bpub\s+fn\s+canonicalize_non_verbatim\s*\(/u);
   assert.doesNotMatch(lexicalView(foundation), /\bpub\s+mod\s+path\s*;/u);
@@ -427,8 +429,8 @@ void test("content mapper records the exact host path role without admitting leg
   assert.ok(mapper);
   assertContentMapperHostPath(mapper);
   for (const [surfaceId, matchedName, group] of [
-    ["old_ast", "vize_relief", "old"],
-    ["croquis", "vize_croquis", "old"],
+    ["old_ast", "vize_ast", "old"],
+    ["croquis", "vize_semantic", "old"],
     ["raw_oxc", "oxc_parser", "raw"],
   ]) {
     const introduced = { ...mapper, sites: structuredClone(mapper.sites) };
@@ -454,7 +456,7 @@ void test("content mapper records the exact host path role without admitting leg
       }),
     { name: "AssertionError" },
   );
-  const foundation = readSurfaceSource("davinci/vize_l0/src/lib.rs");
+  const foundation = readSurfaceSource("shared/shared_lib/src/lib.rs");
   assert.throws(() =>
     assertContentMapperHostPath(mapper, readSurfaceSource, `${foundation}\npub mod path;\n`),
   );

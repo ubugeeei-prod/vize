@@ -34,7 +34,7 @@ export function runBatchCheck(
   const result = spawnSync(
     process.execPath,
     [
-      join(buildDir, "npm", "cli", "bin", "vize"),
+      join(buildDir, "cli", "npm", "vize", "bin", "vize"),
       // No positional pattern: `.` would add files the tsconfig excludes (tests, stories).
       "check",
       "--quiet",

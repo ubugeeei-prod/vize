@@ -1,7 +1,7 @@
 import "../../../ci/lib/Actions.pkl" as ci
 
 name = "Restore release npm packages"
-description = "Download the built npm packages, native bindings and executables into npm/ and lay out the native platform packages"
+description = "Download the built npm packages, native bindings and executables in place and lay out the native platform packages"
 inputs {
   `run-id` {
     description = "Prior Release run whose artifacts should be restored"
@@ -25,14 +25,14 @@ runs {
     new Dynamic {
       name = "Install native package tooling"
       shell = "bash"
-      run = "vp install --frozen-lockfile --prefer-offline --filter './npm/native...' --filter './npm/fresco-native...' --filter '@vize/tools'"
+      run = "vp install --frozen-lockfile --prefer-offline --filter './ffi/node...' --filter './tui/native...' --filter '@vize/tools'"
     }
     new Dynamic {
       `if` = "inputs.run-id == ''"
       uses = ci.downloadArtifact
       with {
         name = "npm-packages"
-        path = "npm"
+        path = "."
       }
     }
     new Dynamic {
@@ -40,7 +40,7 @@ runs {
       uses = ci.downloadArtifact
       with {
         name = "npm-packages"
-        path = "npm"
+        path = "."
         `run-id` = "${{ inputs.run-id }}"
         `github-token` = "${{ inputs.github-token }}"
         repository = "${{ github.repository }}"
@@ -51,7 +51,7 @@ runs {
       uses = ci.downloadArtifact
       with {
         pattern = "bindings-*"
-        path = "npm/native/artifacts"
+        path = "ffi/node/artifacts"
       }
     }
     new Dynamic {
@@ -59,7 +59,7 @@ runs {
       uses = ci.downloadArtifact
       with {
         pattern = "bindings-*"
-        path = "npm/native/artifacts"
+        path = "ffi/node/artifacts"
         `run-id` = "${{ inputs.run-id }}"
         `github-token` = "${{ inputs.github-token }}"
         repository = "${{ github.repository }}"
@@ -70,7 +70,7 @@ runs {
       uses = ci.downloadArtifact
       with {
         pattern = "fresco-bindings-*"
-        path = "npm/fresco-native/artifacts"
+        path = "tui/native/artifacts"
       }
     }
     new Dynamic {
@@ -78,7 +78,7 @@ runs {
       uses = ci.downloadArtifact
       with {
         pattern = "fresco-bindings-*"
-        path = "npm/fresco-native/artifacts"
+        path = "tui/native/artifacts"
         `run-id` = "${{ inputs.run-id }}"
         `github-token` = "${{ inputs.github-token }}"
         repository = "${{ github.repository }}"
@@ -94,7 +94,7 @@ runs {
     new Dynamic {
       name = "Lay out native platform packages"
       shell = "bash"
-      `working-directory` = "npm/native"
+      `working-directory` = "ffi/node"
       run = ci.actionScript("lay-out-native-platform-packages.sh")
     }
     // Every platform package ships its `vize` executable and `vize` ships the
@@ -102,7 +102,7 @@ runs {
     new Dynamic {
       name = "Stage the native vize executables"
       shell = "bash"
-      run = "node tools/support/github/native-cli.ts stage npm/native npm/native/artifacts npm/cli --require-all"
+      run = "node .x/support/github/native-cli.ts stage ffi/node ffi/node/artifacts cli/npm/vize --require-all"
     }
     new Dynamic {
       name = "Stage Fresco native binaries"

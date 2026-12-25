@@ -59,4 +59,4 @@ export default defineConfig({}).withVue({
 
 - [型と script のルール](../type-and-script.md)
 - [全ルール](../all.md)
-- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_patina/src/rules/opinionated/type_aware/prefer_reduce_type_parameter.rs)
+- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/opinionated/type_aware/prefer_reduce_type_parameter.rs)

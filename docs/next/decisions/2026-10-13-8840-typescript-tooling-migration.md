@@ -172,7 +172,7 @@ Batch 9 alone depends on a provider outside this directory.
 - The benchmark scripts that already were `.ts` (`run`, `vite`, `lint`,
   `fmt`, `check`, `instruction-hotspots`, `typecheck-real-world`,
   `css-documentation`) are not yet in a checked project.
-- `vite-hmr-owner-lookup.mjs` imports `../npm/builder/vite/...`, a path that has
+- `vite-hmr-owner-lookup.mjs` imports `../builders/vite/...`, a path that has
   not existed since the #5535 consolidation, so it cannot run or type-check.
   It moved from batch 2 to batch 5 and needs a separate fix commit first.
 - `scale/corpus.ts` writes its vendor package to `node_modules/@bench/ui` but

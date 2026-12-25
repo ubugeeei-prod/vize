@@ -3,8 +3,8 @@
 
 use super::*;
 use std::{hint::black_box, time::Instant};
-use vize_l0::{String, append};
-use vize_l1_to_l2::framework::vue::jsx::lower_module;
+use vize_ir_l1_to_l2::framework::vue::jsx::lower_module;
+use vize_shared_lib::{String, append};
 
 #[test]
 #[ignore = "run the optimized paired module projection profile separately"]

@@ -80,7 +80,7 @@ impl Fixture {
         let config = json!({"typeChecker":{"corsaPath":runtime},"languageServer":flags});
         std::fs::write(
             root.join("vite.config.mjs"),
-            vize_l0::cstr!(
+            vize_shared_lib::cstr!(
                 "export default {{ vue: {} }};",
                 serde_json::to_string(&config).expect("config JSON")
             )
@@ -229,7 +229,7 @@ impl Fixture {
 }
 
 pub(super) fn offset(source: &str, position: Position) -> usize {
-    vize_l0::line_index::LineBreaks::Lsp
+    vize_shared_lib::line_index::LineBreaks::Lsp
         .position_to_offset(source, position.line, position.character)
         .expect("complete authored UTF16 position")
 }

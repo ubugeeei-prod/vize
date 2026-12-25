@@ -4,7 +4,7 @@ use crate::linter::{LintResult, Linter};
 use crate::output::{OutputFormat, format_results};
 use crate::rule::RuleRegistry;
 use serde_json::Value;
-use vize_atelier_jsx::JsxLang;
+use vize_compiler_jsx::JsxLang;
 
 const CASES: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),

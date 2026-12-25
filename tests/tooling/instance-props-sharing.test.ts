@@ -11,12 +11,12 @@ const oracle = readFileSync(path.join(directory, "contract.ts.txt"), "utf8");
 
 function diagnostics(extension: string, boxedComponent = false) {
   const file = path.join(directory, "consumer.mts");
-  const entry = path.join(root, `npm/cli/virtual-ts.d.${extension}`);
+  const entry = path.join(root, `cli/npm/vize/virtual-ts.d.${extension}`);
   const relative = path.relative(directory, entry).split(path.sep).join("/");
   const source = oracle.replace('"#sdk-entry"', JSON.stringify(relative));
   const normalize = (name: string) => path.resolve(name).split(path.sep).join("/");
   const consumerPath = normalize(file);
-  const predicatePath = normalize(path.join(root, "npm/cli/virtual-ts-instance-props.d.ts"));
+  const predicatePath = normalize(path.join(root, "cli/npm/vize/virtual-ts-instance-props.d.ts"));
   let mutationApplied = false;
   const options: ts.CompilerOptions = {
     strict: true,

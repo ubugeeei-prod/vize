@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { FEATURE_SETTING_KEYS } from "../../editors/vscode/src/extension-core.ts";
+import { FEATURE_SETTING_KEYS } from "../../language_tools/editors/vscode/src/extension-core.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const require = createRequire(import.meta.url);
@@ -72,7 +72,10 @@ test("patterned template grammar is contributed", () => {
 test("multiline Vue script grammar preserves each declared dialect", () => {
   type Rule = { contentName?: string; patterns?: Array<{ include?: string }> };
   const grammar = JSON.parse(
-    fs.readFileSync(path.join(root, "editors/vscode/syntaxes/vue-script.tmLanguage.json"), "utf-8"),
+    fs.readFileSync(
+      path.join(root, "language_tools/editors/vscode/syntaxes/vue-script.tmLanguage.json"),
+      "utf-8",
+    ),
   ) as { repository?: Record<string, Rule> };
   const repository = grammar.repository ?? {};
   const cases = [
@@ -90,7 +93,7 @@ test("multiline Vue script grammar preserves each declared dialect", () => {
 });
 
 function readManifest(): Manifest {
-  return JSON.parse(readText("editors/vscode/package.json")) as Manifest;
+  return JSON.parse(readText("language_tools/editors/vscode/package.json")) as Manifest;
 }
 
 function readText(relativePath: string): string {
@@ -99,7 +102,7 @@ function readText(relativePath: string): string {
 
 function readExtensionHostFixtures(): ExtensionHostFixtures {
   return require(
-    path.join(root, "editors/vscode/test/suite/extension-host-fixtures.cjs"),
+    path.join(root, "language_tools/editors/vscode/test/suite/extension-host-fixtures.cjs"),
   ) as ExtensionHostFixtures;
 }
 
@@ -244,7 +247,7 @@ test("configuration properties are well-formed and typed", () => {
 test("vscode README documents every published feature switch", () => {
   const manifest = readManifest();
   const properties = manifest.contributes?.configuration?.properties ?? {};
-  const readme = readText("editors/vscode/README.md");
+  const readme = readText("language_tools/editors/vscode/README.md");
 
   for (const key of FEATURE_SETTING_KEYS) {
     const setting = `vize.${key}`;

@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_ssr/tests/ssr_snapshot.rs
+source: compiler/ssr/tests/ssr_snapshot.rs
 assertion_line: 96
 expression: "get_compiled_string(\"<div></div>\")"
 ---

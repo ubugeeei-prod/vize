@@ -136,8 +136,8 @@ fn verify_originals() {
         assert_eq!(case["originals"][name]["bytes"], bytes.len());
         let digest = Sha256::digest(bytes.as_bytes())
             .iter()
-            .map(|byte| vize_l0::cstr!("{byte:02x}"))
-            .collect::<vize_l0::String>();
+            .map(|byte| vize_shared_lib::cstr!("{byte:02x}"))
+            .collect::<vize_shared_lib::String>();
         assert_eq!(case["originals"][name]["sha256"], digest.as_str());
     }
 }
@@ -147,7 +147,7 @@ fn whole_vector(root: &Path, result: &TypeCheckResult) -> serde_json::Value {
         "diagnostics": result.diagnostics.iter().map(|d| serde_json::json!({
             "file": d.file.strip_prefix(root).unwrap(), "line": d.line,
             "column": d.column, "message": d.message, "code": d.code,
-            "severity": d.severity, "blockType": d.block_type.map(|b| vize_l0::cstr!("{b:?}")),
+            "severity": d.severity, "blockType": d.block_type.map(|b| vize_shared_lib::cstr!("{b:?}")),
         })).collect::<Vec<_>>() })
 }
 
@@ -198,7 +198,7 @@ fn save_vectors(case_index: usize, root: &Path, results: [&TypeCheckResult; 4]) 
     if let Some(dir) = std::env::var_os("VIZE_NESTED_BATCH_CAPTURE_DIR") {
         fs::create_dir_all(&dir).unwrap();
         fs::write(
-            Path::new(&dir).join(vize_l0::cstr!("case-{case_index}-mapped.json").as_str()),
+            Path::new(&dir).join(vize_shared_lib::cstr!("case-{case_index}-mapped.json").as_str()),
             serde_json::to_vec_pretty(&results.map(|result| whole_vector(root, result))).unwrap(),
         )
         .unwrap();
@@ -233,7 +233,8 @@ fn native_oracle(native: &Path, project: &crate::batch::VirtualProject, case_ind
     if let Some(dir) = std::env::var_os("VIZE_NESTED_BATCH_CAPTURE_DIR") {
         fs::create_dir_all(&dir).unwrap();
         fs::write(
-            Path::new(&dir).join(vize_l0::cstr!("case-{case_index}-native-cli.json").as_str()),
+            Path::new(&dir)
+                .join(vize_shared_lib::cstr!("case-{case_index}-native-cli.json").as_str()),
             serde_json::to_vec_pretty(&observations).unwrap(),
         )
         .unwrap();
@@ -258,7 +259,7 @@ fn native_oracle(native: &Path, project: &crate::batch::VirtualProject, case_ind
     let line = before.bytes().filter(|byte| *byte == b'\n').count() + 1;
     let column = before.rsplit('\n').next().unwrap().chars().count() + 1;
     let descriptor: serde_json::Value = serde_json::from_str(CASE).unwrap();
-    let expected_stdout = vize_l0::cstr!(
+    let expected_stdout = vize_shared_lib::cstr!(
         "{}({line},{column}): error TS2322: {}\n",
         app.virtual_path
             .strip_prefix(project.virtual_root())

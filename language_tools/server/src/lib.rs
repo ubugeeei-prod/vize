@@ -1,4 +1,4 @@
-//! # vize_maestro
+//! # vize_language_server
 //!
 //! Maestro - Language Server Protocol implementation for Vize.
 //!
@@ -9,14 +9,14 @@
 //!
 //! **Maestro** is a master conductor who coordinates an orchestra,
 //! bringing together all the instruments in harmony. Similarly,
-//! `vize_maestro` orchestrates all the Vize compiler tools to provide
+//! `vize_language_server` orchestrates all the Vize compiler tools to provide
 //! a seamless IDE experience through the Language Server Protocol.
 //!
 //! ## Architecture
 //!
 //! ```text
 //! +------------------------------------------------------------------+
-//! |                        vize_maestro (LSP Server)                  |
+//! |                        vize_language_server (LSP Server)                  |
 //! +------------------------------------------------------------------+
 //! |                                                                    |
 //! |  +--------------------+     +-------------------+                  |
@@ -40,7 +40,7 @@
 //! |                                      v                             |
 //! |  +-----------------------------------------------------------+    |
 //! |  |                    Syntax Analysis Layer                   |    |
-//! |  |  vize_atelier_sfc | vize_armature | vize_relief            |    |
+//! |  |  vize_compiler_sfc | vize_parser | vize_ast            |    |
 //! |  +-----------------------------------------------------------+    |
 //! +------------------------------------------------------------------+
 //! ```
@@ -59,7 +59,7 @@
 //! ## Usage
 //!
 //! ```no_run
-//! vize_maestro::serve_blocking().unwrap();
+//! vize_language_server::serve_blocking().unwrap();
 //! ```
 
 mod ast_hooks;
@@ -164,7 +164,7 @@ pub async fn serve_tcp(
 
     tracing::info!("Starting vize_maestro LSP server on port {}", port);
 
-    let addr = vize_l0::cstr!("127.0.0.1:{port}");
+    let addr = vize_shared_lib::cstr!("127.0.0.1:{port}");
     let listener = TcpListener::bind(addr.as_str())?;
     tracing::info!("Listening on 127.0.0.1:{}", port);
 

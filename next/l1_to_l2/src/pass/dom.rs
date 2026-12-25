@@ -3,12 +3,12 @@
 //! The public pass-manager path remains in `pass.rs`; this module holds the
 //! DOM-specific shortcut that folds preserving products before codegen.
 
-use vize_l0::pass::{PassDesc, PassFailure, PassObserver, Pipeline, run_pipeline};
+use vize_shared_lib::pass::{PassDesc, PassFailure, PassObserver, Pipeline, run_pipeline};
 
 use crate::lower::Lowered;
-use vize_l2::provenance::ProvenanceSink;
+use vize_ir_l2::provenance::ProvenanceSink;
 
-use vize_l2::analysis::pass_facts::L2Analyses;
+use vize_ir_l2::analysis::pass_facts::L2Analyses;
 
 use super::{L2_STAGE, TransformProfile, hoist, legacy, vmodel, vslot};
 
@@ -54,7 +54,7 @@ fn run_dom_legacy_transform<'a, O: PassObserver>(
     facts: &mut L2Analyses,
 ) {
     #[cfg(debug_assertions)]
-    let mut verify = vize_l2::verify::VerifyObserver::new();
+    let mut verify = vize_ir_l2::verify::VerifyObserver::new();
 
     let outcome = run_pipeline(&DOM_LEGACY_TRANSFORM, observer, |event| {
         if event.desc().name != legacy::DESC.name {
@@ -65,7 +65,7 @@ fn run_dom_legacy_transform<'a, O: PassObserver>(
         #[cfg(debug_assertions)]
         {
             verify.note(event);
-            let folio = vize_l2::dump::Page::of(&lowered.artifact.root.ops);
+            let folio = vize_ir_l2::dump::Page::of(&lowered.artifact.root.ops);
             verify.check(event, &folio);
             verify.check_table(event, &folio, &lowered.artifact.scopes);
             verify.check_table(event, &folio, &lowered.artifact.texts);
@@ -82,7 +82,7 @@ fn run_dom_legacy_transform<'a, O: PassObserver>(
     });
     if let Err(failure) = outcome {
         lowered.diagnostics.push(crate::exemptions::lowering(
-            vize_l0::Span::new(0, 0),
+            vize_shared_lib::Span::new(0, 0),
             failure.reason,
         ));
     }

@@ -9,8 +9,8 @@ use super::super::{
     worker::{Command, Control, refused},
 };
 use std::sync::{Arc, mpsc::Receiver};
-use vize_l0::Allocator;
-use vize_l1::{container::Vue, markup::SelectedTemplateComponent};
+use vize_ir_l1::{container::Vue, markup::SelectedTemplateComponent};
+use vize_shared_lib::Allocator;
 mod query;
 mod serve;
 
@@ -62,7 +62,7 @@ pub(in crate::source_project::navigation) fn run(
     if !carrier.errors.is_empty() || !carrier.unsupported.is_empty() || carrier.authored.is_some() {
         return refused(receiver, &control, NavigationRefusal::TemplateNamesProducer);
     }
-    let lines = vize_l0::line_index::LineBreaks::Lsp
+    let lines = vize_shared_lib::line_index::LineBreaks::Lsp
         .line_starts(snapshot.source())
         .collect::<Vec<_>>();
     let query = query::TemplateNames {

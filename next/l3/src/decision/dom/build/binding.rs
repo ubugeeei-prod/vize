@@ -2,11 +2,11 @@
 
 use super::{DomBinding, DomBuilder, DomExpressionAnalysis, DomUnsupported, PropertyRole};
 use crate::decision::dom::vue::policy::FileReads;
-use vize_l0::id::NodeId;
-use vize_l2::{
+use vize_ir_l2::{
     op::{BindingOp, DynamicName, Op},
     walk::NodeRef,
 };
+use vize_shared_lib::id::NodeId;
 
 impl<'owner, 'arena, F: DomExpressionAnalysis, R: FileReads<'owner, 'arena>>
     DomBuilder<'_, 'owner, 'arena, F, R>

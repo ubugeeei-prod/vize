@@ -43,8 +43,8 @@ pub struct CssCompileResultNapi {
 
 fn css_options_from_napi(
     options: Option<CssCompileOptionsNapi>,
-) -> vize_atelier_sfc::CssCompileOptions {
-    use vize_atelier_sfc::{CssCompileOptions, CssTargets};
+) -> vize_compiler_sfc::CssCompileOptions {
+    use vize_compiler_sfc::{CssCompileOptions, CssTargets};
 
     let opts = options.unwrap_or_default();
     let targets = opts.targets.map(|targets| CssTargets {
@@ -73,7 +73,7 @@ pub fn parse_css_ast_napi(
     source: String,
     options: Option<CssCompileOptionsNapi>,
 ) -> Result<CssAstResultNapi> {
-    let result = vize_atelier_sfc::parse_css_ast(&source, &css_options_from_napi(options));
+    let result = vize_compiler_sfc::parse_css_ast(&source, &css_options_from_napi(options));
 
     Ok(CssAstResultNapi {
         ast: result.ast,
@@ -87,7 +87,7 @@ pub fn print_css_ast_napi(
     ast: serde_json::Value,
     options: Option<CssCompileOptionsNapi>,
 ) -> Result<CssCompileResultNapi> {
-    let result = vize_atelier_sfc::print_css_ast(ast, &css_options_from_napi(options));
+    let result = vize_compiler_sfc::print_css_ast(ast, &css_options_from_napi(options));
 
     Ok(CssCompileResultNapi {
         code: result.code.into(),
@@ -103,7 +103,7 @@ pub fn compile_css_napi(
     source: String,
     options: Option<CssCompileOptionsNapi>,
 ) -> Result<CssCompileResultNapi> {
-    let result = vize_atelier_sfc::compile_css(&source, &css_options_from_napi(options));
+    let result = vize_compiler_sfc::compile_css(&source, &css_options_from_napi(options));
 
     Ok(CssCompileResultNapi {
         code: result.code.into(),

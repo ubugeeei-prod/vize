@@ -5,7 +5,7 @@ import { test } from "node:test";
 import {
   trustedServerPath,
   workspaceDevServerPaths,
-} from "../../editors/vscode/src/server-trust.ts";
+} from "../../language_tools/editors/vscode/src/server-trust.ts";
 
 const repository = path.join(path.sep, "work", "cloned");
 const setting = {

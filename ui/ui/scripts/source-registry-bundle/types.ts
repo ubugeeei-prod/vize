@@ -5,7 +5,7 @@
  * files it describes under `registry/files/`, inside their npm tarballs so the
  * `vize lib` CLI can copy source-owned units into a consumer project without a
  * network registry. The JSON Schema for this document lives at
- * `npm/cli/schemas/vize-lib-registry.schema.json`; the two must change together.
+ * `cli/npm/vize/schemas/vize-lib-registry.schema.json`; the two must change together.
  *
  * This module is dependency-free (Node built-ins only) because it is shared by
  * both packages' build scripts.

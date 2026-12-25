@@ -38,15 +38,14 @@ function requiredRustPlan(
   }
   // Relief's AST, binding and diagnostic tests provide a real compiler baseline
   // for docs/JS-only PRs, without running higher-level dev-oracle suites.
-  const packages = ["vize_relief"];
-  if (!full.packages.includes(packages[0]))
-    throw new Error("missing required vize_relief baseline");
+  const packages = ["vize_ast"];
+  if (!full.packages.includes(packages[0])) throw new Error("missing required vize_ast baseline");
   return {
     ...full,
     scope: "affected",
     packages,
     cargoArgs: packages.flatMap((name) => ["--package", name]),
-    reasons: ["required PR compiler baseline: vize_relief"],
+    reasons: ["required PR compiler baseline: vize_ast"],
     differentialMatrix: differentialMatrix(packages),
   };
 }

@@ -12,7 +12,7 @@
 //! the typescript-eslint keys. Variables and parameters matching `/^_/u` stay
 //! quiet by default; caught errors have no default pattern.
 
-use vize_relief::RootNode;
+use vize_ast::RootNode;
 
 use super::decide::Which;
 use super::options::UnusedOptions;
@@ -37,7 +37,7 @@ pub struct NoUnusedScriptVars {
 
 impl NoUnusedScriptVars {
     /// Rule with `linter.ruleOptions["vue/no-unused-script-vars"]` applied.
-    pub fn from_options(options: &vize_l0::config::NoUnusedScriptVarsOptions) -> Self {
+    pub fn from_options(options: &vize_shared_lib::config::NoUnusedScriptVarsOptions) -> Self {
         Self {
             options: UnusedOptions::from_config(options),
         }

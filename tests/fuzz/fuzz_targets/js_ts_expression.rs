@@ -17,12 +17,12 @@
 // from 0.141.0 onward the lazy `ParserDiagnostic` refactor leaves TS1257
 // unmaterialized, so the inverted span is never labeled and the class parses
 // cleanly. The whole class is replayed as a workspace test by
-// `crates/vize_atelier_core/tests/upstream_tuple_type_span_assertion.rs`, so a
+// `compiler/legacy/atelier_core/tests/upstream_tuple_type_span_assertion.rs`, so a
 // pin that reintroduces the panic fails CI rather than only the fuzz job.
 // The pinned parser's PURE error-recovery/idempotency and duplicate-comment
 // rewind defects are repaired by the local exact-source parser patch. PURE
 // annotations are no longer skipped. The retained boundary matrix in
-// `crates/vize_atelier_core/tests/upstream_pure_comment_assertion.rs` now
+// `compiler/legacy/atelier_core/tests/upstream_pure_comment_assertion.rs` now
 // parses every formerly skipped class directly and requires no panic.
 use libfuzzer_sys::fuzz_target;
 use oxc_allocator::Allocator;

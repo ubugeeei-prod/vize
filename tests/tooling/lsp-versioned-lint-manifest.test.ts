@@ -11,7 +11,7 @@ import {
   loadLspManifest,
   NATIVE_REASON,
 } from "../differential/lsp-manifest.ts";
-import { asArray, asRecord, parseJson } from "../../tools/support/json-value.ts";
+import { asArray, asRecord, parseJson } from "../../.x/support/json-value.ts";
 import { runLspPack } from "../differential/lsp.ts";
 
 import {

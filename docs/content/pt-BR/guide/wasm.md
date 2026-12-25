@@ -10,7 +10,7 @@ title: Encadernações WASM
 
 `@vizejs/wasm` fornece bindings WebAssembly para executar o compilador Vue diretamente no navegador. Isso permite compilação, linting e formatação de SFC em tempo real sem servidor — ideal para playgrounds, documentação e ferramentas educacionais.
 
-As ligações WASM são compiladas a partir do mesmo código Rust que as ligações CLI e NAPI (`vize_vitrine`), garantindo saída de compilação idêntica em todas as plataformas.
+As ligações WASM são compiladas a partir do mesmo código Rust que as ligações CLI e NAPI (`vize_ffi`), garantindo saída de compilação idêntica em todas as plataformas.
 
 ## Instalação
 
@@ -163,15 +163,16 @@ Use bindings WASM para compilação leve em ambientes onde binários nativos nã
 cargo install wasm-bindgen-cli
 
 # Build WASM
-cargo build --release -p vize_vitrine \
+cargo build --release -p vize_ffi \
   --no-default-features \
   --features wasm \
   --target wasm32-unknown-unknown
 
 # Generate JS bindings
 wasm-bindgen \
-  target/wasm32-unknown-unknown/release/vize_vitrine.wasm \
-  --out-dir npm/wasm \
+  target/wasm32-unknown-unknown/release/vize_ffi.wasm \
+  --out-dir ffi/wasm \
+  --out-name vize_vitrine \
   --target web
 ```
 

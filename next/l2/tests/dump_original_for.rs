@@ -1,9 +1,9 @@
 //! Original For diagnostics preserve a numeric readback, never a File receipt.
 
-use vize_l0::dump::{Dump, Mode};
-use vize_l0::{Span, String};
-use vize_l2::dump::{Op, OriginalFor, Page, Text};
-use vize_l2::verify::{Rigor, ViolationCode, verify};
+use vize_ir_l2::dump::{Op, OriginalFor, Page, Text};
+use vize_ir_l2::verify::{Rigor, ViolationCode, verify};
+use vize_shared_lib::dump::{Dump, Mode};
+use vize_shared_lib::{Span, String};
 
 const CANONICAL: &str = "\
 [l2-dump-v2]

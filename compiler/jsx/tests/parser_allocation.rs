@@ -1,7 +1,7 @@
 //! Shared parser safety for malformed TSX generic arguments (#7421, #7444).
 
-use vize_atelier_jsx::{JsxLang, parse_module};
-use vize_l0::Allocator;
+use vize_compiler_jsx::{JsxLang, parse_module};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn malformed_nested_type_arguments_have_bounded_arena_allocation() {

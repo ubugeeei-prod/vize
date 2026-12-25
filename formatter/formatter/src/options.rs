@@ -1,4 +1,4 @@
-//! Format options for vize_glyph.
+//! Format options for vize_formatter.
 //!
 //! These options are designed to be compatible with Prettier and oxfmt.
 
@@ -7,8 +7,8 @@ mod oxc;
 
 pub(crate) use oxc::javascript_line_width;
 use serde::{Deserialize, Serialize};
-pub use vize_l0::config::{BlockSpacing, ObjectWrap};
-use vize_l0::{String, ToCompactString};
+pub use vize_shared_lib::config::{BlockSpacing, ObjectWrap};
+use vize_shared_lib::{String, ToCompactString};
 
 /// Formatting options for Vue SFC
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -201,12 +201,12 @@ impl Default for FormatOptions {
 }
 
 /// A named set of formatter defaults (#6098); see [`FormatOptions::apply_preset`].
-pub use vize_l0::config::FormatterPreset as FormatPreset;
+pub use vize_shared_lib::config::FormatterPreset as FormatPreset;
 
 impl FormatOptions {
     /// Construct a complete option set from a named formatter preset.
     ///
-    /// This is the typed entry point for direct `vize_glyph` callers. Use
+    /// This is the typed entry point for direct `vize_formatter` callers. Use
     /// [`Self::apply_preset`] when a preset should overlay an existing set of
     /// options instead.
     #[must_use]
@@ -219,7 +219,7 @@ impl FormatOptions {
     /// Resolve a config file's formatter options; keys the config does not
     /// set keep their defaults.
     pub fn from_profile(
-        profile: &vize_l0::config::FormatterProfile,
+        profile: &vize_shared_lib::config::FormatterProfile,
     ) -> Result<Self, serde_json::Error> {
         let mut options = Self::default();
         options.overlay(&profile.options)?;

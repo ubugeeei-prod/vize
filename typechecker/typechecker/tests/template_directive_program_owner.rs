@@ -3,14 +3,14 @@
 
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_canon::ImportSourceMap;
-use vize_canon::projection::{
+use vize_carton::{Allocator, cstr};
+use vize_ir_l1::embed::authored_program::AuthoredProgram;
+use vize_shared_lib::SourceRoot;
+use vize_typechecker::ImportSourceMap;
+use vize_typechecker::projection::{
     AssembledDiagnostic, AssembledOrigin, AssemblyPolicy, AuthoredSource, FinishedDiagnostic,
     ProjectedDocument, assemble_diagnostics,
 };
-use vize_carton::{Allocator, cstr};
-use vize_l0::SourceRoot;
-use vize_l1::embed::authored_program::AuthoredProgram;
 
 #[test]
 fn original_raw_unambiguous_ts_program_keeps_the_stock_public_observation() {

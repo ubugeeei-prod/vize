@@ -1,5 +1,8 @@
 import type { PluginOption, UserConfig } from "vite-plus";
-import type { FormatterConfig, TypeCheckerConfig } from "../../../../cli/src/types/index.ts";
+import type {
+  FormatterConfig,
+  TypeCheckerConfig,
+} from "../../../../cli/npm/vize/src/types/index.ts";
 import type {
   VizeCompilerOptions,
   VizeLintOptions,

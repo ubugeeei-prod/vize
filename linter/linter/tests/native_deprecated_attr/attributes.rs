@@ -1,5 +1,5 @@
 use super::support::{LOCALES, expected, parity, span, warning};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 const ALIGN: &str = "CSS `text-align` or `margin: auto`";
 

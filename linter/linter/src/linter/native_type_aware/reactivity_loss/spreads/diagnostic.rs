@@ -1,6 +1,6 @@
 use super::super::ReactivityLossQuery;
-use vize_croquis::reactivity::{ReactivityLoss, ReactivityLossKind};
-use vize_l0::cstr;
+use vize_semantic::reactivity::{ReactivityLoss, ReactivityLossKind};
+use vize_shared_lib::cstr;
 
 pub(in super::super) fn reactivity_loss_diagnostic(loss: &ReactivityLoss) -> ReactivityLossQuery {
     let (message, help) = match &loss.kind {

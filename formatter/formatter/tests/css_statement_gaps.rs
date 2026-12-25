@@ -3,7 +3,7 @@
 //! statement at-rule such as `@apply` or `@tailwind` apart from its neighbours
 //! with blank lines of its own, which used to reach the output.
 
-use vize_glyph::{FormatOptions, FormatPreset, format_sfc, format_style};
+use vize_formatter::{FormatOptions, FormatPreset, format_sfc, format_style};
 
 #[track_caller]
 fn assert_formats(source: &str, expected: &str) {
@@ -89,7 +89,7 @@ const EXPECTED: &str = include_str!(
 #[test]
 fn style_block_keeps_authored_statement_gaps() {
     let options = FormatOptions::default();
-    let mut current: vize_l0::String = INPUT.into();
+    let mut current: vize_shared_lib::String = INPUT.into();
     for pass in 0..3 {
         let result = format_sfc(&current, &options).unwrap();
         assert_eq!(result.code.as_str(), EXPECTED, "pass {pass}");

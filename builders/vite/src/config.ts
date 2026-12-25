@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import {
   VITE_CONFIG_FILE_NAMES,
   resolveViteConfigExport as projectViteConfigExport,
-} from "../../../cli/src/config/vite-runtime.mjs";
+} from "../../../cli/npm/vize/src/config/vite-runtime.mjs";
 
 /**
  * Shared Vize configuration helpers for the Vite plugin package.

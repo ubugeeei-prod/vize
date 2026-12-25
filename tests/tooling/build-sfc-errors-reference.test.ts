@@ -6,10 +6,10 @@ import { test } from "node:test";
 
 const root = new URL("../_fixtures/differential/compiler/build-sfc-errors/", import.meta.url);
 const pack = JSON.parse(fs.readFileSync(new URL("case.json", root), "utf8"));
-const ui = createRequire(new URL("../../npm/ui/package.json", import.meta.url));
+const ui = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
 const vue = createRequire(ui.resolve("vue/package.json"));
 const compiler = vue("@vue/compiler-sfc");
-const native = createRequire(import.meta.url)("../../npm/native/index.js");
+const native = createRequire(import.meta.url)("../../ffi/node/index.js");
 const errors = (values: any[]) =>
   values.map((error) => ({
     name: error.name,

@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 
 const require = createRequire(
-  fileURLToPath(new URL("../../../npm/ui/package.json", import.meta.url)),
+  fileURLToPath(new URL("../../../ui/ui/package.json", import.meta.url)),
 );
 const vue = require("vue");
 const server = require("vue/server-renderer");

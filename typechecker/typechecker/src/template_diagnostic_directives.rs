@@ -1,12 +1,12 @@
 //! Authored-node ownership for Vue diagnostic comments, shared by all clients.
 
 use std::ops::Range;
+use vize_ast::{RootNode, TemplateChildNode};
 use vize_atelier_core::{ParserOptions, parser::parse_with_options};
-use vize_atelier_sfc::{
+use vize_carton::Allocator;
+use vize_compiler_sfc::{
     BlockLocation, SfcDescriptor, SfcParseOptions, SfcTemplateBlock, parse_sfc,
 };
-use vize_carton::Allocator;
-use vize_relief::{RootNode, TemplateChildNode};
 
 /// Vue's unused expect-error diagnostic uses TypeScript's directive code.
 pub const UNUSED_EXPECT_ERROR_CODE: u32 = 2578;

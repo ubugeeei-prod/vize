@@ -30,7 +30,7 @@ use oxc_ast::ast::{BooleanLiteral, Program};
 
 use self::options::{InheritAttrs, declared_inherit_attrs};
 use self::template::{AttrsSpread, attrs_spreads};
-use vize_l1::markup::SurfaceTree;
+use vize_ir_l1::markup::SurfaceTree;
 
 static META: ScriptRuleMeta = ScriptRuleMeta {
     name: "script/no-duplicate-attr-inheritance",

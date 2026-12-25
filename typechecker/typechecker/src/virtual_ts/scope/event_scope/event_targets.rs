@@ -1,6 +1,6 @@
+use vize_ast::{ElementNode, PropNode, RootNode, TemplateChildNode};
 use vize_carton::String;
-use vize_croquis::EventHandlerScopeData;
-use vize_relief::{ElementNode, PropNode, RootNode, TemplateChildNode};
+use vize_semantic::EventHandlerScopeData;
 
 use crate::virtual_ts::helpers::is_known_dom_event_name;
 
@@ -219,8 +219,8 @@ mod tests {
         source.find(directive).expect("directive in source") as u32
     }
 
-    fn parse<'a>(allocator: &'a Allocator, source: &'a str) -> vize_relief::RootNode<'a> {
-        let (root, errors) = vize_armature::parse(allocator, source);
+    fn parse<'a>(allocator: &'a Allocator, source: &'a str) -> vize_ast::RootNode<'a> {
+        let (root, errors) = vize_parser::parse(allocator, source);
         assert!(errors.is_empty(), "{errors:?}");
         root
     }

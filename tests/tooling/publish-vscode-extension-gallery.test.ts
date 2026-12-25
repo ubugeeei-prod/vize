@@ -9,8 +9,8 @@ import {
   marketplaceQuery,
   marketplaceQueryAccept,
   marketplaceQueryUrl,
-} from "../../tools/support/release/marketplace_query.ts";
-import { galleryListsVersion } from "../../tools/support/release/publish_vscode_extension/main.ts";
+} from "../../.x/support/release/marketplace_query.ts";
+import { galleryListsVersion } from "../../.x/support/release/publish_vscode_extension/main.ts";
 import { writeFakeCommand } from "./support/fake-command.ts";
 import { galleryWith, recordedGallery } from "./support/marketplace-gallery.ts";
 import { runReleaseCommand } from "./support/release-command.ts";

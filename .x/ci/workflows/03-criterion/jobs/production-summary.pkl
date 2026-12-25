@@ -23,7 +23,7 @@ steps = new Listing {
   }
   new Dynamic {
     name = "Validate identities and aggregate all independent observations"
-    run = "vp exec node tools/benchmarks/scripts/davinci-production-summary.ts production-perf production-perf/summary.md"
+    run = "vp exec node .x/benchmarks/scripts/davinci-production-summary.ts production-perf production-perf/summary.md"
   }
   new Dynamic {
     uses = ci.uploadArtifact

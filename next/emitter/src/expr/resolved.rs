@@ -1,7 +1,7 @@
 //! Borrow already-produced L2 tables; emitters never resolve expressions again.
 
-use vize_l0::Span;
-use vize_l2::expr::JsExpr;
+use vize_ir_l2::expr::JsExpr;
+use vize_shared_lib::Span;
 
 use super::{AccessProvider, EmitError, EmitErrorKind, ResolutionTable, write_expression};
 use crate::write::{LinkSink, Writer};

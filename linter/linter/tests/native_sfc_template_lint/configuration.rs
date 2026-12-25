@@ -3,8 +3,7 @@ use std::sync::{
     Arc,
     atomic::{AtomicBool, AtomicUsize, Ordering},
 };
-use vize_l0::Span;
-use vize_patina::{
+use vize_linter::{
     Linter, Rule, RuleCategory, RuleMeta, RuleRegistry, Severity,
     native::{
         sfc::{
@@ -18,6 +17,7 @@ use vize_patina::{
     },
     rules::vue::NoDeprecatedSlotAttribute,
 };
+use vize_shared_lib::Span;
 
 static PROBE_META: RuleMeta = RuleMeta {
     name: "test/native-sfc-template-probe",

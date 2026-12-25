@@ -1,4 +1,4 @@
-use vize_atelier_ssr::{Allocator, compile_ssr};
+use vize_compiler_ssr::{Allocator, compile_ssr};
 
 #[test]
 fn nested_elements_omit_static_and_bound_vnode_metadata() {

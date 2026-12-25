@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { assertNativeDomValueHelper } from "../../tools/benchmarks/scripts/typecheck-native-dom-helper-proof.ts";
+import { assertNativeDomValueHelper } from "../../.x/benchmarks/scripts/typecheck-native-dom-helper-proof.ts";
 
-const sdk = readFileSync(new URL("../../npm/cli/virtual-ts-globals.d.ts", import.meta.url), "utf8");
+const sdk = readFileSync(
+  new URL("../../cli/npm/vize/virtual-ts-globals.d.ts", import.meta.url),
+  "utf8",
+);
 const projection = 'import type {} from "vize/virtual-ts-checker-strict";';
 
 test("shared native values require the source-owned SDK's exact structural helper", () => {

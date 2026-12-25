@@ -5,10 +5,10 @@ mod setup;
 use super::{finish, finish_block};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::{Allocator, SourceRoot, cstr};
-use vize_l2::file::{DeclarationKind, Namespace, ReferenceTarget};
-use vize_l2::lang::js::JsxL2IrProducer;
-use vize_l2::query::Model;
+use vize_ir_l2::file::{DeclarationKind, Namespace, ReferenceTarget};
+use vize_ir_l2::lang::js::JsxL2IrProducer;
+use vize_ir_l2::query::Model;
+use vize_shared_lib::{Allocator, SourceRoot, cstr};
 
 #[test]
 fn all_three_original_primitive_return_refusals_now_keep_complete_neutral_facts() {

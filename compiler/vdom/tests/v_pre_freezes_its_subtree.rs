@@ -29,13 +29,13 @@
 use vize_atelier_core::options::{
     CodegenExperimentalOptions, CodegenOptions, CustomElementMatcher, TemplateSyntaxMode,
 };
-use vize_atelier_dom::{
+use vize_compiler_vdom::{
     DomCompilerOptions, compile_template, compile_template_legacy_with_options,
     compile_template_with_custom_elements_template_syntax_codegen_and_experimental_options_with_stage_capture,
     compile_template_with_template_syntax,
 };
-use vize_l0::Allocator;
-use vize_l0::dump::capture::{CaptureOutcome, StageCapture};
+use vize_shared_lib::Allocator;
+use vize_shared_lib::dump::capture::{CaptureOutcome, StageCapture};
 
 /// `(name, template)` — every directive kind, on the `v-pre` element
 /// itself and one level under it.

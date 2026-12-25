@@ -7,7 +7,10 @@ import { runVmProgram } from "./vm-programs.ts";
 import { EventEmitter } from "node:events";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-const source = fs.readFileSync(path.join(root, "editors/vscode/src/workspace-config.ts"), "utf8");
+const source = fs.readFileSync(
+  path.join(root, "language_tools/editors/vscode/src/workspace-config.ts"),
+  "utf8",
+);
 
 export const CONFIG_GLOB = "original-project-config-glob";
 

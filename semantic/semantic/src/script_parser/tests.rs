@@ -6,8 +6,8 @@ use self::reactivity_offsets::assert_reactive_source;
 use super::{ScriptParserOptions, parse_script, parse_script_setup, parse_script_with_options};
 use crate::croquis::ComponentShape;
 use crate::reactivity::ReactiveKind;
+use vize_ast::BindingType;
 use vize_carton::{CompactString, append, cstr};
-use vize_relief::BindingType;
 
 #[test]
 fn test_parse_define_props_runtime_object_spread_local_literal() {

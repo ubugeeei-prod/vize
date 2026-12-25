@@ -17,7 +17,7 @@ const fixture = JSON.parse(
   ),
 );
 const hash = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
-const packageManifest = path.join(root, "tools/benchmarks/scripts/package.json");
+const packageManifest = path.join(root, ".x/benchmarks/scripts/package.json");
 const requireProvider = createRequire(
   process.env.VIZE_LEGACY_API_PROVIDER_MANIFEST ?? packageManifest,
 );

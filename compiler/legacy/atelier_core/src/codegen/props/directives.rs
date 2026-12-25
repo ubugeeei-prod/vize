@@ -10,7 +10,7 @@ use super::super::{
 use super::StaticMerge;
 use super::dynamic_arg::emit_dynamic_directive_arg;
 use super::v_model::generate_vmodel_prop;
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::{String, ToCompactString};
 
 /// Check if an expression is a static literal (no runtime identifiers).
 /// Returns true for: object literals, array literals, string literals, numbers
@@ -175,14 +175,14 @@ fn generate_vbind_prop(
             is_class = *key == "class";
             is_style = *key == "style";
 
-            let base_key: vize_l0::String =
+            let base_key: vize_shared_lib::String =
                 if has_camel || matches!(static_key_casing, StaticBindKeyCasing::Camelize) {
                     camelize(key)
                 } else {
                     key.to_compact_string()
                 };
 
-            let transformed_key: vize_l0::String = if has_prop {
+            let transformed_key: vize_shared_lib::String = if has_prop {
                 // Add . prefix for DOM property binding
                 let mut name = String::with_capacity(1 + base_key.len());
                 name.push('.');
@@ -258,9 +258,8 @@ fn generate_vbind_prop(
             if let Some(static_val) = static_style {
                 let emit_static_style = |ctx: &mut CodegenContext| {
                     ctx.push("{");
-                    for (index, (key, value)) in vize_relief::parse_inline_style(static_val)
-                        .iter()
-                        .enumerate()
+                    for (index, (key, value)) in
+                        vize_ast::parse_inline_style(static_val).iter().enumerate()
                     {
                         if index > 0 {
                             ctx.push(",");

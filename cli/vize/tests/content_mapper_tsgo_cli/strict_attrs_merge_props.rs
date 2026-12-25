@@ -19,7 +19,11 @@ macro_rules! fixture {
 
 /// The host's error lines for `Foo` (the forwarding component) used by `App`,
 /// up to the type the host prints, which spells its own helper names.
-fn host_errors(prefix: &str, foo: &str, app: &str) -> Option<(Vec<String>, vize_l0::String)> {
+fn host_errors(
+    prefix: &str,
+    foo: &str,
+    app: &str,
+) -> Option<(Vec<String>, vize_shared_lib::String)> {
     let Some(tsgo) = std::env::var_os(TSGO_ENV).map(PathBuf::from) else {
         eprintln!("skipping exact Content Mapper conformance: {TSGO_ENV} is not set");
         return None;

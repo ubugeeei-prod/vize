@@ -11,12 +11,12 @@ use vize_atelier_core::options::{
     BindingMetadata, BindingType, CodegenExperimentalOptions, CodegenMode, CodegenOptions,
     CustomElementMatcher, TemplateSyntaxMode,
 };
-use vize_atelier_dom::{
+use vize_compiler_vdom::{
     DomCompilerOptions,
     compile_sfc_template_with_custom_elements_template_syntax_hoisted_scope_id_sections_codegen_and_experimental_options_with_stage_capture as selected,
     compile_template_with_custom_elements_and_template_syntax_and_hoisted_scope_id_and_codegen_options as compatibility,
 };
-use vize_l0::{
+use vize_shared_lib::{
     Allocator, FxHashMap, cstr,
     dump::capture::{CaptureOutcome, StageCapture},
 };

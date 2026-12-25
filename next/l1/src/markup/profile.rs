@@ -8,7 +8,7 @@
 //! reads the name, self-closing, implied-end, select and table rules.
 
 /// Which profile a generic function was instantiated with.
-pub use vize_l0::ProfileKind;
+pub use vize_shared_lib::ProfileKind;
 
 /// Host rules for one markup profile. Implemented by zero-sized markers only.
 pub trait Profile: Copy + Default + 'static {

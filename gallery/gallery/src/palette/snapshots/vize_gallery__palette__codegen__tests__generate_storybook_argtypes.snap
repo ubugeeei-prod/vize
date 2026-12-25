@@ -1,5 +1,5 @@
 ---
-source: crates/vize_musea/src/palette/codegen.rs
+source: gallery/gallery/src/palette/codegen.rs
 expression: argtypes.as_str()
 ---
 export const argTypes = {

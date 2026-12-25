@@ -1,7 +1,7 @@
 //! Complete deferred branch-gap removal after the active child borrow ends.
 
 use crate::TemplateChildNode;
-use vize_l0::Vec;
+use vize_shared_lib::Vec;
 
 pub(super) fn remove_branch_whitespace<'a>(
     children: &mut Vec<'a, TemplateChildNode<'a>>,

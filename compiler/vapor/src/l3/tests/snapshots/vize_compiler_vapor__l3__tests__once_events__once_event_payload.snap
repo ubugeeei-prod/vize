@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_vapor/src/l3/tests/once_events.rs
+source: compiler/vapor/src/l3/tests/once_events.rs
 expression: code
 ---
 import { on as _on, template as _template } from 'vue';

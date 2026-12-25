@@ -7,10 +7,10 @@
 
 use oxc_sourcemap::SourceMap;
 use serde_json::{Value, json};
-use vize_atelier_vapor::{
+use vize_compiler_vapor::{
     VaporCompilerExperimentalOptions, VaporCompilerOptions, compile_vapor_with_experimental_options,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 fn coordinate(text: &str, offset: usize) -> (u32, u32) {
     let prefix = text.get(..offset).unwrap();

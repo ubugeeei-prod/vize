@@ -6,7 +6,7 @@ use crate::virtual_ts::scope::{
 };
 use std::cell::RefCell;
 use vize_carton::{FxHashSet, String};
-use vize_croquis::Croquis;
+use vize_semantic::Croquis;
 
 impl<'a> TemplateBindingAccess<'a> {
     /// Reserve real script bindings and normalized undefined template reads.
@@ -18,7 +18,7 @@ impl<'a> TemplateBindingAccess<'a> {
     }
 
     pub(crate) fn for_template(
-        parses: Option<&vize_croquis::script_parser::ScriptParses<'_>>,
+        parses: Option<&vize_semantic::script_parser::ScriptParses<'_>>,
         summary: &'a Croquis,
         source: &ScopeGenerationOptions<'a, '_>,
     ) -> Self {
@@ -28,7 +28,7 @@ impl<'a> TemplateBindingAccess<'a> {
             && !summary
                 .scopes
                 .iter()
-                .any(|scope| scope.kind == vize_croquis::ScopeKind::ScriptSetup);
+                .any(|scope| scope.kind == vize_semantic::ScopeKind::ScriptSetup);
         let result = Self::collect(summary, source.options_api).with_instance_globals(
             summary,
             source.virtual_ts_options,

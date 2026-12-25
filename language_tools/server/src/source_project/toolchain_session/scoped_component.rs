@@ -2,8 +2,8 @@ use super::*;
 use crate::runtime::block_on;
 use crate::source_project::style_format::composition::diagnostics;
 use std::sync::Arc;
-use vize_atelier_sfc::NativeScssSession;
-use vize_l1::css::lang::StyleLanguage;
+use vize_compiler_sfc::NativeScssSession;
+use vize_ir_l1::css::lang::StyleLanguage;
 
 pub(super) fn scope_the_live_style(
     docs: &DocumentStore,
@@ -199,7 +199,7 @@ pub(super) fn current_styles(
     expected: &SourceSnapshot,
     options: NativeSfcCompileOptions<'_>,
     expected_css: &str,
-) -> SourceQueryResult<vize_atelier_sfc::NativeStyleOutput> {
+) -> SourceQueryResult<vize_compiler_sfc::NativeStyleOutput> {
     let (query, _) = snapshots.begin_query(docs, expected.uri()).unwrap();
     block_on(
         query.run_vue_descriptor(docs, options.descriptor, |snapshot, owner| {
@@ -227,7 +227,7 @@ pub(super) fn current_styles(
                 .unwrap();
             assert!(verified.publish(docs).unwrap().is_none());
             let out =
-                vize_atelier_sfc::compile_native_styles(owner, options.into(), [style.products()])
+                vize_compiler_sfc::compile_native_styles(owner, options.into(), [style.products()])
                     .unwrap();
             assert_eq!(out.css_document().unwrap().as_str(), expected_css);
             let map: Value = serde_json::from_str(out.css_source_map().unwrap()).unwrap();
@@ -262,7 +262,7 @@ fn toolchain_session_style_only_rechecks_publication_even_with_an_external_scrip
             assert!(owner.admitted().is_err());
             let (style, ()) = snapshot.prepare_scss_with(&docs, owner, 0, |_| ()).unwrap();
             let output =
-                vize_atelier_sfc::compile_native_styles(owner, options.into(), [style.products()])
+                vize_compiler_sfc::compile_native_styles(owner, options.into(), [style.products()])
                     .unwrap();
             assert_eq!(
                 output.css().unwrap(),

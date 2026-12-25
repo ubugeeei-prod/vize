@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/config/pkl/scripts/.github/actions/test-native-vapor/scripts/capture-original-trim-models-with-all-three-real-runtime-targets.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/scripts/.github/actions/test-native-vapor/scripts/capture-original-trim-models-with-all-three-real-runtime-targets.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 model_trim_l1_status=0
-cargo test --locked --profile ci -p vize_l1 --lib markup::htmlish::view::operand::model::tests:: -- --nocapture || model_trim_l1_status=$?
+cargo test --locked --profile ci -p vize_ir_l1 --lib markup::htmlish::view::operand::model::tests:: -- --nocapture || model_trim_l1_status=$?
 model_trim_l2_status=0
-cargo test --locked --profile ci -p vize_l2 --lib file::region::native::model::tests:: -- --nocapture || model_trim_l2_status=$?
+cargo test --locked --profile ci -p vize_ir_l2 --lib file::region::native::model::tests:: -- --nocapture || model_trim_l2_status=$?
 model_trim_l3_status=0
-cargo test --locked --profile ci -p vize_l3 --test native_model_trim -- --nocapture || model_trim_l3_status=$?
+cargo test --locked --profile ci -p vize_ir_l3 --test native_model_trim -- --nocapture || model_trim_l3_status=$?
 model_trim_rust_status=0
-cargo test --locked --profile ci -p vize_atelier_sfc --test native_input_model_trim -- --nocapture || model_trim_rust_status=$?
+cargo test --locked --profile ci -p vize_compiler_sfc --test native_input_model_trim -- --nocapture || model_trim_rust_status=$?
 model_trim_dom_development_status=0
 VIZE_NATIVE_MODEL_TRIM_TARGET=dom NODE_ENV=development vp node --test tests/tooling/native-input-model-trim-reference.test.ts || model_trim_dom_development_status=$?
 model_trim_dom_production_status=0

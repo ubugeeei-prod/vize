@@ -12,7 +12,7 @@ export const helperPaths = [
   "native-lexical-dollar.sh",
   "native-lexical-dollar-metadata.mjs",
   "native-lexical-dollar-receipt.mjs",
-].map((name) => `tools/support/compat/github/${name}`);
+].map((name) => `.x/support/compat/github/${name}`);
 export const digest = (bytes) => createHash("sha256").update(bytes).digest("hex");
 export const cargoArgs = [
   "cargo",
@@ -21,7 +21,7 @@ export const cargoArgs = [
   "--profile",
   "ci-opt",
   "-p",
-  "vize_canon",
+  "vize_typechecker",
   "--lib",
   "--no-run",
   "--message-format=json",
@@ -67,7 +67,7 @@ export function captureMetadata(output) {
   const executables = compilerLines.filter(
     (record) =>
       record.reason === "compiler-artifact" &&
-      record.target.name === "vize_canon" &&
+      record.target.name === "vize_typechecker" &&
       record.target.kind.join() === "lib" &&
       record.profile.test &&
       record.executable,
@@ -76,7 +76,7 @@ export function captureMetadata(output) {
   const artifact = executables[0];
   assert.equal(
     fs.realpathSync(artifact.target.src_path),
-    path.join(root, "crates/vize_canon/src/lib.rs"),
+    path.join(root, "typechecker/typechecker/src/lib.rs"),
   );
   assert.equal(fs.readFileSync(path.join(output, "cargo.status"), "utf8").trim(), "0");
   assert.deepEqual(fs.readFileSync(path.join(output, "cargo.argv.nul"), "utf8").split("\0"), [
@@ -219,7 +219,7 @@ export function validateMetadata(output) {
   const artifacts = records.filter(
     (record) =>
       record.reason === "compiler-artifact" &&
-      record.target.name === "vize_canon" &&
+      record.target.name === "vize_typechecker" &&
       record.target.kind.join() === "lib" &&
       record.profile.test &&
       record.executable,
@@ -233,7 +233,7 @@ export function validateMetadata(output) {
   assert.equal(artifact.executable, metadata.testBinary.path);
   assert.equal(
     artifact.target.src_path,
-    path.join(metadata.source.root, "crates/vize_canon/src/lib.rs"),
+    path.join(metadata.source.root, "typechecker/typechecker/src/lib.rs"),
   );
   assert.equal(artifact.profile.opt_level, "3");
   assert.equal(artifact.profile.debug_assertions, false);

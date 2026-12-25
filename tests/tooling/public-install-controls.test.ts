@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import {
   archiveComparison,
   recheckFiles,
-} from "../../tools/support/release/public_install/archive.ts";
+} from "../../.x/support/release/public_install/archive.ts";
 import {
   exactPath,
   freshOutputs,
@@ -18,15 +18,15 @@ import {
   producerAuthority,
   producerFiles,
   rejectOverrides,
-} from "../../tools/support/release/public_install/identity.ts";
-import { verifyJournal } from "../../tools/support/release/public_install/probe.ts";
+} from "../../.x/support/release/public_install/identity.ts";
+import { verifyJournal } from "../../.x/support/release/public_install/probe.ts";
 import {
   packageMetadata,
   provenancePayloadBinding,
   publicUrl,
   sriSha512,
-} from "../../tools/support/release/public_install/registry.ts";
-import { writeTarGz, type TarEntry } from "../../tools/support/archive/tar.ts";
+} from "../../.x/support/release/public_install/registry.ts";
+import { writeTarGz, type TarEntry } from "../../.x/support/archive/tar.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 for (const key of [...overrides, "VIZE_PUBLIC_NATIVE_CUSTODY", "VIZE_OXLINT_NATIVE_CUSTODY"])
@@ -301,7 +301,7 @@ describe("IdentityControls", () => {
       fs.mkdirSync(path.dirname(path.join(copied, name)), { recursive: true });
       fs.copyFileSync(path.join(root, name), path.join(copied, name));
     }
-    const collector = path.join(copied, "tools/support/release/public_install/collect.ts");
+    const collector = path.join(copied, ".x/support/release/public_install/collect.ts");
     const result = spawnSync(process.execPath, [collector, "--print-collector-authority"], {
       encoding: "utf8",
       timeout: 30_000,

@@ -1,5 +1,5 @@
-use vize_l0::config::{VueDialect, VueVersion};
-use vize_l1::container::vue::DescriptorOptions;
+use vize_ir_l1::container::vue::DescriptorOptions;
+use vize_shared_lib::config::{VueDialect, VueVersion};
 
 pub(super) fn options() -> DescriptorOptions {
     DescriptorOptions {

@@ -119,8 +119,8 @@ vp run lint
 
 ## Voir aussi
 
-[Explication publique](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/src/commands/explain/snapshots/en.txt)
+[Explication publique](https://github.com/ubugeeei-prod/vize/blob/main/cli/vize/src/commands/explain/snapshots/en.txt)
 
-[Producteur de diagnostics](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_croquis_cf/src/rules/provide_inject/keys.rs)
+[Producteur de diagnostics](https://github.com/ubugeeei-prod/vize/blob/main/semantic/project/src/rules/provide_inject/keys.rs)
 
 [Index des règles inter-fichiers](../cross-file.md)

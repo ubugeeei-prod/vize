@@ -5,7 +5,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { readGeneratedFixtureLock } from "../../tools/support/compat/fixtures/generated-fixture-lock.ts";
+import { readGeneratedFixtureLock } from "../../.x/support/compat/fixtures/generated-fixture-lock.ts";
 import { type AppConfig, syncGitFixtureWorktree } from "./apps.ts";
 import { attachNpmxWorkspaceDependencies } from "./npmx-check.ts";
 import { prepareSeparateLintInstallGraph } from "./lint-fixture-install-graph.ts";

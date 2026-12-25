@@ -2,8 +2,8 @@
 
 use crate::targets::dom::artifact::buf::DomLinks;
 use oxc_ast::ast::Expression;
-use vize_l0::Span;
-use vize_l2::expr::JsExpr;
+use vize_ir_l2::expr::JsExpr;
+use vize_shared_lib::Span;
 
 use super::EmitCx;
 

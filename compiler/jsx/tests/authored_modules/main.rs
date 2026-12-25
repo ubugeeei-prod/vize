@@ -14,19 +14,19 @@ use std::{
     path::Path,
     process::{Command, Stdio},
 };
-use vize_atelier_jsx::{JsxCompatMode, JsxCompileConfig, JsxLang, compile_jsx};
-use vize_l0::Allocator;
+use vize_compiler_jsx::{JsxCompatMode, JsxCompileConfig, JsxLang, compile_jsx};
+use vize_shared_lib::Allocator;
 
-fn compile(source: &str) -> vize_l0::String {
+fn compile(source: &str) -> vize_shared_lib::String {
     compile_with_config(source, &JsxCompileConfig::default())
 }
 
-fn compile_with_config(source: &str, config: &JsxCompileConfig) -> vize_l0::String {
+fn compile_with_config(source: &str, config: &JsxCompileConfig) -> vize_shared_lib::String {
     let arena = Allocator::new();
     let out = compile_jsx(&arena, source, JsxLang::Tsx, config);
     assert!(!out.has_errors(), "{:?}", out.diagnostics);
     let module = out.module_code();
-    let parsed = vize_atelier_jsx::parse_module(arena.as_oxc(), &module, JsxLang::Tsx);
+    let parsed = vize_compiler_jsx::parse_module(arena.as_oxc(), &module, JsxLang::Tsx);
     assert!(
         !parsed.has_errors(),
         "emitted module: {module}\n{:?}",
@@ -175,8 +175,8 @@ fn complete_tsx_modules_execute_with_imports_defaults_and_mixed_roots() {
 fn modules_without_jsx_keep_exact_source_and_identity_maps() {
     let source = "// 😀 保全\r\nimport type { Ref } from 'vue';\r\nexport interface Props { label: Ref<string> }\r\nexport const label: string = 'retained';\r\nexport default label;\r\n";
     for default_mode in [
-        vize_atelier_jsx::JsxOutputMode::Vdom,
-        vize_atelier_jsx::JsxOutputMode::Vapor,
+        vize_compiler_jsx::JsxOutputMode::Vdom,
+        vize_compiler_jsx::JsxOutputMode::Vapor,
     ] {
         let allocator = Allocator::new();
         let mut config = JsxCompileConfig {

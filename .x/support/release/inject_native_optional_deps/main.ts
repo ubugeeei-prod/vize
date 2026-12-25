@@ -11,7 +11,7 @@ function parseArgs(argv: readonly string[]): Options {
   const positional = argv.filter((argument) => argument !== "--print");
   if (positional.length < 1 || positional.length > 2) {
     throw new Error(
-      "Usage: node tools/support/release/inject_native_optional_deps/main.ts <package-json> [version-package-json] [--print]",
+      "Usage: node .x/support/release/inject_native_optional_deps/main.ts <package-json> [version-package-json] [--print]",
     );
   }
   return {

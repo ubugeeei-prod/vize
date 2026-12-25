@@ -1,6 +1,6 @@
 //! The compiler's CSS call grammar in the owning Vue file's byte coordinates.
 use crate::container::vue::StyleView;
-use vize_l0::{SourceBlock, Span};
+use vize_shared_lib::{SourceBlock, Span};
 
 /// A completed call in an original style. Its argument is a slice of the file.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

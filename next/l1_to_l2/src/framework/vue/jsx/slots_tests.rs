@@ -1,4 +1,4 @@
-use vize_l2::component::Exec;
+use vize_ir_l2::component::Exec;
 
 use super::JsxRefusal;
 use super::tests::lower;

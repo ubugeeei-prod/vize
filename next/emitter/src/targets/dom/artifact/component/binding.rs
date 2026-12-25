@@ -6,7 +6,7 @@
 //! carried through.
 
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l0::{String, camelize, capitalize};
+use vize_shared_lib::{String, camelize, capitalize};
 
 use super::super::EmitCx;
 use super::super::helper::Helper;

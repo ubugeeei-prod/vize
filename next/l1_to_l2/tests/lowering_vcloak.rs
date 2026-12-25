@@ -3,7 +3,7 @@
 use crate::support;
 
 use support::artifact;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 #[test]
 fn bare_v_cloak_lowers_to_the_cloak_dialect_op() {
     let art = artifact("<p v-cloak>x</p>");

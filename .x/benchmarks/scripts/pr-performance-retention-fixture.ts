@@ -33,14 +33,14 @@ function fixture(t: { after(fn: () => void): void }) {
     const directory = join(workspace, role);
     write(
       join(directory, "Cargo.toml"),
-      `# controlled ${role} source\n[workspace]\nmembers = ["crates/vize"]\n[workspace.package]\nversion = "1.0.0"\n`,
+      `# controlled ${role} source\n[workspace]\nmembers = ["cli/vize"]\n[workspace.package]\nversion = "1.0.0"\n`,
     );
     write(
-      join(directory, "crates/vize/Cargo.toml"),
+      join(directory, "cli/vize/Cargo.toml"),
       '[package]\nname = "vize"\nversion.workspace = true\n[[bin]]\nname = "vize"\npath = "src/main.rs"\n',
     );
     write(
-      join(directory, "crates/vize/src/main.rs"),
+      join(directory, "cli/vize/src/main.rs"),
       `// controlled ${role} source; never compiled\nfn main() {}\n`,
     );
     write(join(directory, "Cargo.lock"), `# ${role} exact committed lock\n`);
@@ -95,18 +95,18 @@ function fixture(t: { after(fn: () => void): void }) {
     const profile = { debug_assertions: false, test: false };
     const artifact = {
       reason: "compiler-artifact",
-      manifest_path: join(workspace, role, "crates/vize/Cargo.toml"),
+      manifest_path: join(workspace, role, "cli/vize/Cargo.toml"),
       target: {
         name: "vize",
         kind: ["bin"],
         crate_types: ["bin"],
-        src_path: join(workspace, role, "crates/vize/src/main.rs"),
+        src_path: join(workspace, role, "cli/vize/src/main.rs"),
       },
       executable: binary(role),
       fresh: false,
       features: [],
       profile,
-      package_id: `path+${pathToFileURL(join(workspace, role, "crates/vize")).href}#1.0.0`,
+      package_id: `path+${pathToFileURL(join(workspace, role, "cli/vize")).href}#1.0.0`,
     };
     const receipt = {
       schemaVersion: 1,

@@ -1,6 +1,6 @@
 use oxc_ast::ast::{Comment, CommentKind};
 use oxc_diagnostics::{LabeledSpan, OxcCode, OxcDiagnostic, Severity};
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use super::{SourceError, coordinates::Coordinates};
 

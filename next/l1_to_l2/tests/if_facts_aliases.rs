@@ -1,10 +1,10 @@
 //! Real L1 lowering publishes the canonical L2 type through every old alias.
 
 use crate::support;
-use vize_l0::{Span, String, side_table::SideTable};
-use vize_l1_to_l2::{lower, pass};
-use vize_l2::analysis::if_facts::{BranchKey, BranchKeyKind, IfAnalysis};
-use vize_l2::dump::Op;
+use vize_ir_l1_to_l2::{lower, pass};
+use vize_ir_l2::analysis::if_facts::{BranchKey, BranchKeyKind, IfAnalysis};
+use vize_ir_l2::dump::Op;
+use vize_shared_lib::{Span, String, side_table::SideTable};
 
 fn span(source: &str, token: &str) -> Result<Span, String> {
     let at = source

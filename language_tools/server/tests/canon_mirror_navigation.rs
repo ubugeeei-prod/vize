@@ -17,9 +17,11 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use tower_lsp::lsp_types::{GotoDefinitionResponse, HoverContents, Url};
-use vize_canon::{CorsaBridge, CorsaBridgeConfig};
-use vize_maestro::ide::{HoverService, IdeContext, ImplementationService, TypeDefinitionService};
-use vize_maestro::server::ServerState;
+use vize_language_server::ide::{
+    HoverService, IdeContext, ImplementationService, TypeDefinitionService,
+};
+use vize_language_server::server::ServerState;
+use vize_typechecker::{CorsaBridge, CorsaBridgeConfig};
 
 const TSCONFIG: &str = include_str!(
     "../../../tests/_fixtures/differential/typechecker/materialized-canon-root-12533/tsconfig.json.txt"
@@ -176,7 +178,7 @@ impl Project {
 
 #[test]
 fn style_binding_navigation_keeps_canon_project_types() {
-    vize_maestro::runtime::block_on(async {
+    vize_language_server::runtime::block_on(async {
         let Some(tsgo) = tsgo() else {
             return;
         };

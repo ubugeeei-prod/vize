@@ -1,10 +1,10 @@
 //! Checked projection and custody controls over actual original L1 syntax.
 
-use vize_l0::{Allocator, SourceRoot, Span};
-use vize_l1::embed::{
+use vize_ir_l1::embed::{
     Embed, EmbedSource, Grammar, Lang, Shape, SourceError, prepare_attribute_value,
     syntax::{RetainedExpression, parse_once},
 };
+use vize_shared_lib::{Allocator, SourceRoot, Span};
 
 use super::{ExpressionRefusal, expression_document, source::Context};
 use crate::native_doc::document::Kind;

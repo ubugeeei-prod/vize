@@ -13,7 +13,7 @@ import {
   assertChangedDependenciesBuilt,
   changedSourceDependencies,
 } from "./warm-type-backed-dependency-custody.ts";
-import { rustPackageDirectory } from "../../../tools/support/repository-layout.ts";
+import { rustPackageDirectory } from "../../../.x/support/repository-layout.ts";
 
 const side = process.argv[2];
 assert.ok(side === "before" || side === "after");
@@ -67,9 +67,9 @@ const clean =
         profile,
         "--locked",
         "-p",
-        "vize_canon",
+        "vize_typechecker",
         "-p",
-        "vize_maestro",
+        "vize_language_server",
         "-p",
         "vize",
         ...changedDependencies.flatMap((name) => ["-p", name]),
@@ -112,8 +112,13 @@ const localArtifacts = messages
 assert.ok(localArtifacts.length >= 4);
 assertChangedDependenciesBuilt(changedDependencies, localArtifacts);
 const required = [
-  { name: "vize_canon", kind: "lib", file: "lib.rs", features: ["native"] },
-  { name: "vize_maestro", kind: "lib", file: "lib.rs", features: ["default", "glyph", "native"] },
+  { name: "vize_typechecker", kind: "lib", file: "lib.rs", features: ["native"] },
+  {
+    name: "vize_language_server",
+    kind: "lib",
+    file: "lib.rs",
+    features: ["default", "glyph", "native"],
+  },
   { name: "vize", kind: "lib", file: "lib.rs", features: ["default", "glyph", "maestro"] },
   { name: "vize", kind: "bin", file: "main.rs", features: ["default", "glyph", "maestro"] },
 ];

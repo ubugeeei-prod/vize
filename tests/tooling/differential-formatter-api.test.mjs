@@ -11,7 +11,7 @@ import {
 } from "../differential/formatter-api.mjs";
 import { sha256 } from "../differential/manifest.mjs";
 import { observerSourceIdentity, OBSERVER_SOURCE } from "../differential/formatter-api-build.mjs";
-import { planToolingTests } from "../../tools/support/compat/github/plan-tooling-tests.mjs";
+import { planToolingTests } from "../../.x/support/compat/github/plan-tooling-tests.mjs";
 import {
   currentFormatterReferenceSummary,
   formatterReferenceComparisons,
@@ -214,7 +214,7 @@ void test("source identity rejects untracked production Rust while keeping isola
   t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
   for (const [file, content] of [
     ["Cargo.lock", "fixture lock\n"],
-    ["crates/vize_glyph/src/lib.rs", "// synthetic source identity fixture\n"],
+    ["formatter/formatter/src/lib.rs", "// synthetic source identity fixture\n"],
     [OBSERVER_SOURCE, "// synthetic observer identity fixture\n"],
   ]) {
     fs.mkdirSync(path.dirname(path.join(dir, file)), { recursive: true });
@@ -238,11 +238,11 @@ void test("source identity rejects untracked production Rust while keeping isola
     assert.equal(result.status, 0, result.stderr);
   }
   const identity = observerSourceIdentity(dir);
-  const fixture = path.join(dir, "crates/vize_glyph/tests/fixture.rs");
+  const fixture = path.join(dir, "formatter/formatter/tests/fixture.rs");
   fs.mkdirSync(path.dirname(fixture), { recursive: true });
   fs.writeFileSync(fixture, "// isolated test fixture\n");
   assert.deepEqual(observerSourceIdentity(dir), identity);
-  const untracked = path.join(dir, "crates/vize_glyph/src/未登録.rs");
+  const untracked = path.join(dir, "formatter/formatter/src/未登録.rs");
   fs.writeFileSync(untracked, "// not a tracked source\n");
   assert.throws(() => observerSourceIdentity(dir), /untracked Rust product sources/);
   fs.rmSync(untracked);
@@ -271,7 +271,7 @@ void test("prepared history registers every binary output and keeps typed errors
     .filter((item) => item.outcome !== "error")
     .map((item) => path.basename(item.expected.path));
   const snapshots = fs
-    .readdirSync(path.join(root, "crates/vize_glyph/tests/snapshots"))
+    .readdirSync(path.join(root, "formatter/formatter/tests/snapshots"))
     .filter((file) => /^history_.*\.snap\.txt$/.test(file));
   assert.equal(new Set(manifestRows).size, manifestRows.length);
   assert.deepEqual(manifestRows.sort(), snapshots.sort());

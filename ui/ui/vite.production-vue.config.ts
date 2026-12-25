@@ -11,7 +11,7 @@ import { defineConfig } from "vite-plus";
 import { uiStoryVariants } from "./scripts/story-variants.ts";
 
 // Exercise the unchanged UI suite against the Vue actually shipped by an example.
-const example = fileURLToPath(new URL("../builder/vite/example/package.json", import.meta.url));
+const example = fileURLToPath(new URL("../../builders/vite/example/package.json", import.meta.url));
 const requireExample = createRequire(example);
 const vueManifest = fs.realpathSync(requireExample.resolve("vue/package.json"));
 const requireVue = createRequire(vueManifest);

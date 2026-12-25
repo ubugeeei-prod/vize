@@ -5,7 +5,7 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { FEATURE_SETTING_KEYS } from "../../editors/vscode/src/extension-core.ts";
+import { FEATURE_SETTING_KEYS } from "../../language_tools/editors/vscode/src/extension-core.ts";
 
 const require = createRequire(import.meta.url);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
@@ -13,7 +13,7 @@ const moduleRuntime = require("node:module") as {
   _load: (request: string, parent: unknown, isMain: boolean) => unknown;
 };
 const { featureSettingKeys } =
-  require("../../editors/vscode/test/suite/extension-host-fixtures.cjs") as {
+  require("../../language_tools/editors/vscode/test/suite/extension-host-fixtures.cjs") as {
     featureSettingKeys: string[];
   };
 
@@ -22,7 +22,7 @@ test("VS Code host smokes reset every extension feature switch before starting a
 
   const realServerUpdates: ConfigurationUpdate[] = [];
   const { prepareConfiguredRealServer } = requireWithVscodeStub(
-    "../../editors/vscode/test/suite/real-server-support.cjs",
+    "../../language_tools/editors/vscode/test/suite/real-server-support.cjs",
     createVscodeStub(realServerUpdates),
   ) as {
     prepareConfiguredRealServer: (serverPath: string) => Promise<void>;
@@ -33,7 +33,7 @@ test("VS Code host smokes reset every extension feature switch before starting a
   const autoInsertUpdates: ConfigurationUpdate[] = [];
   const stopAfterReset = new Error("stop after feature reset");
   const { runAutoInsertSmoke } = requireWithVscodeStub(
-    "../../editors/vscode/test/suite/auto-insert-smoke.cjs",
+    "../../language_tools/editors/vscode/test/suite/auto-insert-smoke.cjs",
     createVscodeStub(autoInsertUpdates, stopAfterReset),
   ) as {
     runAutoInsertSmoke: () => Promise<void>;

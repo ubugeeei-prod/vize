@@ -8,7 +8,7 @@ use std::{
     process::Command,
 };
 
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 fn workspace_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))

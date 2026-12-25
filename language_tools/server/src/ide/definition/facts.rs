@@ -1,8 +1,8 @@
 //! Go-to-definition's declared fact demands (Davinci P4-3a): definition
 //! spans come from the `Bindings` group, never from `Croquis` fields.
 
-use vize_croquis::Croquis;
-use vize_croquis::facts::{
+use vize_semantic::Croquis;
+use vize_semantic::facts::{
     Analysis, AnalysisConsumer, Bindings, BindingsTable, CroquisFacts, Demand,
 };
 

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { solved, validateProofs } from "../../tools/ci/commands/editor-projection-mutants.ts";
+import { solved, validateProofs } from "../../.x/ci/commands/editor-projection-mutants.ts";
 
 const closed = { prover: "z3", time: 0.01 };
 function journals() {
@@ -37,7 +37,7 @@ function journals() {
 }
 const actualKernel = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
-  "../../crates/vize_incremental/src/template/projection.rs",
+  "../../shared/incremental/src/template/projection.rs",
 );
 const expectedFailure = `File "${actualKernel}", line 40, characters 0-73: proof failed\nGoal Coma.vc_authored: ✘`;
 

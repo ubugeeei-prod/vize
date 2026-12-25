@@ -1,7 +1,7 @@
 //! Source-ordered props generation for v-if branches.
 
 use crate::{ElementNode, ElementType, ExpressionNode, IfBranchNode, PropNode, RuntimeHelper};
-use vize_l0::{FxHashSet, String};
+use vize_shared_lib::{FxHashSet, String};
 
 use super::{
     super::{

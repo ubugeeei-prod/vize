@@ -27,7 +27,7 @@ fn main() -> ExitCode {
 
 fn run() -> Result<(), String> {
     let root = common::repo_root()?;
-    let default_vsix = root.join("editors/vscode/dist/vize.vsix");
+    let default_vsix = root.join("language_tools/editors/vscode/dist/vize.vsix");
     let vsix = env::args_os()
         .nth(1)
         .map(PathBuf::from)

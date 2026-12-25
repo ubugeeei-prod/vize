@@ -1,7 +1,7 @@
 //! The production sweep: every SFC compiled through the adapter entry point
 //! exactly as the Vite plugin calls it in SSR mode, once on the selected lane
 //! and once with the legacy walker pinned
-//! (`vize_atelier_sfc::ssr_differential`, shared with the reducer's divergence
+//! (`vize_compiler_sfc::ssr_differential`, shared with the reducer's divergence
 //! predicate). The whole SFC output must be byte-identical, and each
 //! production SSR compile's lane verdict is the honest production-reach
 //! number: unlike the emitter sweep, nothing here is derived by hand, so a
@@ -10,8 +10,8 @@
 
 use std::collections::BTreeMap;
 
-use vize_atelier_sfc::ssr_differential::compare_production;
-use vize_atelier_ssr::differential::on_both_lanes;
+use vize_compiler_sfc::ssr_differential::compare_production;
+use vize_compiler_ssr::differential::on_both_lanes;
 
 #[derive(Default)]
 pub(crate) struct ProductionReport {

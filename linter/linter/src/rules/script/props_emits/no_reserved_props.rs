@@ -45,7 +45,7 @@
 use oxc_ast::ast::{Expression, Program};
 use oxc_span::GetSpan;
 
-use vize_l0::CompactString;
+use vize_shared_lib::CompactString;
 
 use super::super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
 use super::props_source::{PropsSource, collect_runtime_props};

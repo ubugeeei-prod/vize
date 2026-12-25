@@ -1,9 +1,9 @@
 use super::*;
 use crate::source_project::{SnapshotRefusal, SourceSnapshotCache};
 use tower_lsp::lsp_types::Url;
-use vize_glyph::{EndOfLine, FormatOptions, VueVersion};
-use vize_l0::Allocator;
-use vize_patina::rules::script::NoReactiveDestructure;
+use vize_formatter::{EndOfLine, FormatOptions, VueVersion};
+use vize_linter::rules::script::NoReactiveDestructure;
+use vize_shared_lib::Allocator;
 
 // The original formatter, standalone rules and the already-composed editor and
 // checker products are all called against the same resident document.
@@ -20,7 +20,7 @@ fn separate(
             let desc = state
                 .sfc_descriptor(snapshot.uri(), snapshot.source())
                 .unwrap();
-            let lint = |block: &vize_atelier_sfc::SfcScriptBlock<'_>| ScriptBlockLint {
+            let lint = |block: &vize_compiler_sfc::SfcScriptBlock<'_>| ScriptBlockLint {
                 span: Span::new(block.loc.start as u32, block.loc.end as u32),
                 result: linter.lint(&block.content, block.loc.start),
             };
@@ -92,7 +92,7 @@ fn recovery_roles_and_configured_formatting_match_the_original_tools() {
         ..FormatOptions::default()
     };
     let allocator = Allocator::default();
-    let sort = vize_glyph::ImportSortOptions::default();
+    let sort = vize_formatter::ImportSortOptions::default();
     let formatter = GlyphFormatter::new_with_vue_version(&options, &allocator, VueVersion::V3)
         .with_sort_imports(Some(&sort))
         .with_template_whitespace_preserved(true);
@@ -267,7 +267,7 @@ mod profile;
 fn a_semantic_lint_rule_receives_its_exact_filename_profile_after_borrowers() {
     use oxc_ast::ast::Program;
     use oxc_span::FileExtension;
-    use vize_patina::rules::script::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
+    use vize_linter::rules::script::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
 
     struct CheckFilename(std::sync::Arc<std::sync::atomic::AtomicUsize>);
     impl ScriptRule for CheckFilename {
@@ -326,7 +326,7 @@ fn a_semantic_lint_rule_receives_its_exact_filename_profile_after_borrowers() {
 #[test]
 fn a_revision_replaced_during_lint_cannot_publish_any_tool_product() {
     use std::sync::Arc;
-    use vize_patina::rules::script::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
+    use vize_linter::rules::script::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
 
     struct Replace(Arc<ServerState>, Url);
     impl ScriptRule for Replace {

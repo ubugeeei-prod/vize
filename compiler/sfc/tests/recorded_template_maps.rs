@@ -28,11 +28,11 @@ use std::sync::Mutex;
 
 use recorded_template_maps::segments::{self, Segment};
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileExperimentalOptions, SfcCompileOptions, SfcParseOptions, SfcScriptOutputMode,
     compile_sfc_for_adapter_with_project, parse_sfc,
 };
-use vize_l0::profiler::global_profiler;
+use vize_shared_lib::profiler::global_profiler;
 
 static PROFILER: Mutex<()> = Mutex::new(());
 
@@ -61,7 +61,7 @@ fn compile(source: &str, filename: &str, mode: SfcScriptOutputMode, map: bool) -
         },
         ..Default::default()
     };
-    options.template.compiler_options = Some(vize_atelier_dom::DomCompilerOptions {
+    options.template.compiler_options = Some(vize_compiler_vdom::DomCompilerOptions {
         source_map: map,
         ..Default::default()
     });
@@ -117,7 +117,7 @@ fn lanes(source: &str, filename: &str, mode: SfcScriptOutputMode) -> Lanes {
         native,
         recorded: recorded == 1,
         plain: compile(source, filename, mode, false),
-        compat: vize_atelier_dom::differential::with_compatibility_maps(|| {
+        compat: vize_compiler_vdom::differential::with_compatibility_maps(|| {
             compile(source, filename, mode, true)
         }),
     }

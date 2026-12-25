@@ -3,9 +3,9 @@
 use super::ComponentCasing;
 use crate::diagnostic::{Fix, TextEdit};
 use crate::rules::opinionated::vue::authored_element::{closing, opening};
-use vize_croquis::naming::to_pascal_case;
-use vize_l0::String;
-use vize_relief::{ElementNode, Namespace};
+use vize_ast::{ElementNode, Namespace};
+use vize_semantic::naming::to_pascal_case;
+use vize_shared_lib::String;
 
 pub(super) fn element_fix(
     source: &str,
@@ -16,7 +16,7 @@ pub(super) fn element_fix(
     let tag = element.tag;
     // Member expressions/custom namespace spellings are not ordinary Vue casing.
     if element.ns != Namespace::Html
-        || vize_l0::is_math_ml_tag(tag)
+        || vize_shared_lib::is_math_ml_tag(tag)
         || !tag.as_bytes().first()?.is_ascii_alphabetic()
         || !tag.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-')
         || tag.ends_with('-')

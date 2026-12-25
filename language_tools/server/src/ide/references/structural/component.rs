@@ -1,11 +1,11 @@
 //! Component tag spellings are aliases of lexical bindings, not identifiers.
 //! Retain only parser-owned tag names and let OXC establish their binding.
 
-use vize_l0::FxHashMap;
-use vize_relief::{
+use vize_ast::{
     ElementType, PropNode, TemplateChildNode,
     options::{ParseMode, ParserOptions},
 };
+use vize_shared_lib::FxHashMap;
 
 use super::{IdeContext, Occurrence, Span, edits};
 
@@ -26,16 +26,16 @@ pub(super) fn tags(ctx: &IdeContext<'_>) -> Option<Tags> {
     let Some(template) = descriptor.template.as_ref() else {
         return Some(Tags::default());
     };
-    if !vize_l1::container::lang::is_html_template(template.lang.as_deref()) {
+    if !vize_ir_l1::container::lang::is_html_template(template.lang.as_deref()) {
         return Some(Tags::default());
     }
-    let arena = vize_l0::Allocator::new();
-    let (root, errors, closing) = vize_armature::Parser::with_options(
+    let arena = vize_shared_lib::Allocator::new();
+    let (root, errors, closing) = vize_parser::Parser::with_options(
         &arena,
         &template.content,
         ParserOptions {
             mode: ParseMode::Sfc,
-            is_native_tag: Some(vize_l0::is_platform_tag),
+            is_native_tag: Some(vize_shared_lib::is_platform_tag),
             ..Default::default()
         },
     )
@@ -58,7 +58,7 @@ fn collect(
     children: &[TemplateChildNode<'_>],
     source: &str,
     offset: usize,
-    closing: &FxHashMap<u32, vize_l0::Span>,
+    closing: &FxHashMap<u32, vize_shared_lib::Span>,
     tags: &mut Tags,
 ) -> Option<()> {
     for child in children {
@@ -114,11 +114,11 @@ fn collect(
 pub(super) fn mapped_tags(
     ctx: &IdeContext<'_>,
     code: &str,
-    mappings: &[vize_canon::virtual_ts::VizeMapping],
+    mappings: &[vize_typechecker::virtual_ts::VizeMapping],
     tags: &Tags,
 ) -> Option<FxHashMap<(u32, u32), (AuthoredSpan, edits::Kind)>> {
     let mut index = FxHashMap::default();
-    let mut ambiguous = vize_l0::FxHashSet::default();
+    let mut ambiguous = vize_shared_lib::FxHashSet::default();
     for mapping in mappings {
         for (generated, authored) in std::iter::once((&mapping.gen_range, &mapping.src_range))
             .chain(
@@ -248,7 +248,7 @@ pub(super) fn local_declaration(ctx: &IdeContext<'_>) -> Option<AuthoredSpan> {
         || setup.src.is_some()
         || setup.attrs.contains_key("generic")
         || template.src.is_some()
-        || !vize_l1::container::lang::is_html_template(template.lang.as_deref())
+        || !vize_ir_l1::container::lang::is_html_template(template.lang.as_deref())
         || ctx.content.get(setup.loc.start..setup.loc.end)? != setup.content.as_ref()
     {
         return None;
@@ -258,8 +258,8 @@ pub(super) fn local_declaration(ctx: &IdeContext<'_>) -> Option<AuthoredSpan> {
         None | Some("js") => SourceType::mjs(),
         _ => return None,
     };
-    let arena = vize_l0::Allocator::new();
-    let parsed = vize_croquis::script_parser::parse_program_for_analysis(
+    let arena = vize_shared_lib::Allocator::new();
+    let parsed = vize_semantic::script_parser::parse_program_for_analysis(
         &arena,
         &setup.content,
         source_type,
@@ -285,7 +285,7 @@ pub(super) fn local_declaration(ctx: &IdeContext<'_>) -> Option<AuthoredSpan> {
     {
         return None;
     }
-    let mut drawer = vize_croquis::Drawer::with_options(vize_croquis::DrawerOptions::full());
+    let mut drawer = vize_semantic::Drawer::with_options(vize_semantic::DrawerOptions::full());
     drawer.analyze_script_setup_program(&parsed.program, &setup.content, None);
     if !drawer.finish().macros.all_calls().is_empty() {
         return None;
@@ -346,7 +346,7 @@ pub(super) fn select_local(
     // reference. Every potentially matching tag still needs a resolved OXC
     // occurrence, including same-spelled tags owned by a template shadow.
     let name = ctx.content.get(declaration.0..declaration.1)?;
-    let covered: vize_l0::FxHashSet<_> = occurrences
+    let covered: vize_shared_lib::FxHashSet<_> = occurrences
         .iter()
         .filter(|occurrence| {
             !occurrence.declaration
@@ -383,11 +383,11 @@ pub(super) fn select_local(
         .symbol;
     if let Some(new_name) = new_name {
         let kebab = hyphenate(new_name);
-        let aliases: vize_l0::FxHashSet<_> = [new_name, kebab.as_str()]
+        let aliases: vize_shared_lib::FxHashSet<_> = [new_name, kebab.as_str()]
             .into_iter()
             .flat_map(|spelling| {
-                let camel = vize_l0::camelize(spelling);
-                let pascal = vize_l0::capitalize(camel.as_str());
+                let camel = vize_shared_lib::camelize(spelling);
+                let pascal = vize_shared_lib::capitalize(camel.as_str());
                 [spelling.to_string(), camel.to_string(), pascal.to_string()]
             })
             .collect();

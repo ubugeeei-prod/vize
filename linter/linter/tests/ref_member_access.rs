@@ -1,7 +1,7 @@
 //! Full original files and pinned official packets for ref member operands.
 
 use serde_json::Value;
-use vize_patina::{HelpLevel, LintDiagnostic, LintPreset, LintResult, Linter, Locale};
+use vize_linter::{HelpLevel, LintDiagnostic, LintPreset, LintResult, Linter, Locale};
 
 const RULE: &str = "script/no-ref-as-operand";
 const ORACLE: &str = include_str!("fixtures/ref-member-access/oracle.json");

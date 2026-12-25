@@ -1,8 +1,8 @@
 //! Complete existing public static-class repair oracle, without field filtering.
 
 use serde::Deserialize;
-use vize_l0::String;
-use vize_patina::{HelpLevel, LintPreset, Linter, Locale};
+use vize_linter::{HelpLevel, LintPreset, Linter, Locale};
+use vize_shared_lib::String;
 
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]

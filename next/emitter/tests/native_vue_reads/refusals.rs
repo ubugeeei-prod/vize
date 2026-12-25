@@ -1,11 +1,11 @@
-use vize_l0::Allocator;
-use vize_l1_to_l2::native_file::{NativeSfcIssueKind, lower_sfc_native};
-use vize_l2::file::vue::VueExposure;
-use vize_l3::decision::dom::{DomUnsupported, vue::build_vue_render_decisions};
-use vize_l4::{
+use vize_compiler_emitter::{
     targets::dom::{DomErrorKind, emit_vue},
     write::{NoLinks, Recorded},
 };
+use vize_ir_l1_to_l2::native_file::{NativeSfcIssueKind, lower_sfc_native};
+use vize_ir_l2::file::vue::VueExposure;
+use vize_ir_l3::decision::dom::{DomUnsupported, vue::build_vue_render_decisions};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn genuine_read_classification_and_leaf_spelling_refuse_without_partial_output() {
@@ -37,7 +37,7 @@ fn genuine_read_classification_and_leaf_spelling_refuse_without_partial_output()
         ),
     ] {
         let arena = Allocator::default();
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<script setup>{body}</script><template><p :title=\"'already'\">{{{{{value}}}}}</p></template>"
         );
         let observed = lower_sfc_native(&arena, &source, super::options());
@@ -94,7 +94,7 @@ fn membership_owners_reject_ordinary_calls_markers_and_equal_text_foreign_progra
     assert_eq!(observed.issues().len(), 2);
     assert!(matches!(observed.issues().first().map(|issue| issue.kind),
         Some(NativeSfcIssueKind::TemplateFactory(issue))
-        if issue.kind == vize_l1_to_l2::vue_file::VueL2IrIssueKind::PreviousIssues));
+        if issue.kind == vize_ir_l1_to_l2::vue_file::VueL2IrIssueKind::PreviousIssues));
     assert_eq!(
         observed.issues().last().unwrap().kind,
         NativeSfcIssueKind::FileRejected

@@ -7,7 +7,7 @@ use std::{
     path::{Path, PathBuf},
     process::Command,
 };
-use vize_l0::String;
+use vize_shared_lib::String;
 
 const CONFIG: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),

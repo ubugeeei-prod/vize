@@ -4,8 +4,8 @@
 #![expect(clippy::disallowed_macros, reason = "fixtures are built with format!")]
 
 use super::parse_document;
-use vize_l0::Allocator;
-use vize_relief::TemplateChildNode;
+use vize_ast::TemplateChildNode;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn test_parse_in_body_omits_p_and_li_end_tags() {

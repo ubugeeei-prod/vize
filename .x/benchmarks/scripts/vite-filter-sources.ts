@@ -15,7 +15,7 @@ for (const side of ["base", "head"]) {
   execFileSync("git", ["fetch", "--no-tags", "--depth=1", "origin", sha]);
   const actual = execFileSync("git", ["rev-parse", `${sha}^{commit}`], { encoding: "utf8" }).trim();
   assert.equal(actual, sha);
-  const source = execFileSync("git", ["show", `${sha}:npm/builder/vite/src/utils/filter.ts`]);
+  const source = execFileSync("git", ["show", `${sha}:builders/vite/src/utils/filter.ts`]);
   writeFileSync(join(directory, `${side}-filter.ts`), source);
   sources[side] = sha;
 }

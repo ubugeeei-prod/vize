@@ -11,7 +11,7 @@ use oxc_ast::ast::{
 };
 use oxc_parser::Parser;
 use parking_lot::Mutex;
-use vize_l0::{CompactString, FxHashMap, FxHashSet};
+use vize_shared_lib::{CompactString, FxHashMap, FxHashSet};
 
 use super::script_source_type;
 use crate::ide::IdeContext;

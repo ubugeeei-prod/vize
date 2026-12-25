@@ -52,13 +52,13 @@ function stringArray(value: unknown): string[] {
 }
 
 function releasePackageNames(): string[] | null {
-  const native = parseManifest("npm/native/package.json");
+  const native = parseManifest("ffi/node/package.json");
   if (native === null || typeof native.name !== "string") return null;
   const optional = native.optionalDependencies;
   if (optional === null || typeof optional !== "object" || Array.isArray(optional)) return null;
   const dirs = [
-    "npm/fresco-native",
-    "npm/wasm",
+    "tui/native",
+    "ffi/wasm",
     ...(nonEmptyEnv("RELEASE_JS_PACKAGES") ?? "").split(" "),
     ...(nonEmptyEnv("RELEASE_LOCALE_PACKAGES") ?? "").split(" "),
   ].filter((value) => value !== "");
@@ -72,8 +72,8 @@ function releasePackageNames(): string[] | null {
 }
 
 function requiredArtifacts(): string[] | null {
-  const native = parseManifest("npm/native/package.json");
-  const fresco = parseManifest("npm/fresco-native/package.json");
+  const native = parseManifest("ffi/node/package.json");
+  const fresco = parseManifest("tui/native/package.json");
   const nativeTargets = stringArray(native?.napi?.targets);
   const frescoTargets = stringArray(fresco?.napi?.targets);
   if (nativeTargets.length === 0 || frescoTargets.length === 0) return null;

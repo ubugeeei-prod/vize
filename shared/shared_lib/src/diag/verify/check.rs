@@ -5,7 +5,7 @@ use super::WitnessError;
 use crate::analysis::{Analysis, AnalysisView, Demand};
 use crate::diag::{Verdict, WitnessKeyed, WitnessLink};
 use crate::pass::AnalysisId;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 /// A fact group a witness link may cite: its key erases to a
 /// [`WitnessKey`](crate::diag::WitnessKey), and every fact states the
@@ -124,11 +124,11 @@ fn check_link<G: WitnessGroup>(
 /// build:
 ///
 /// ```compile_fail,E0080
-/// use vize_l0::diag::Verdict;
-/// use vize_l0::analysis::{Demand, Analysis};
-/// use vize_l0::pass::AnalysisId;
-/// use vize_l0::diag::verify::{WitnessCheck, WitnessChecks, WitnessGroup};
-/// use vize_l0::Span;
+/// use vize_shared_lib::diag::Verdict;
+/// use vize_shared_lib::analysis::{Demand, Analysis};
+/// use vize_shared_lib::pass::AnalysisId;
+/// use vize_shared_lib::diag::verify::{WitnessCheck, WitnessChecks, WitnessGroup};
+/// use vize_shared_lib::Span;
 ///
 /// struct Tags;
 /// impl Analysis for Tags {
@@ -153,11 +153,11 @@ fn check_link<G: WitnessGroup>(
 /// the repeat (stable rustdoc does not check the error code):
 ///
 /// ```
-/// use vize_l0::diag::Verdict;
-/// use vize_l0::analysis::{Demand, Analysis};
-/// use vize_l0::pass::AnalysisId;
-/// use vize_l0::diag::verify::{WitnessCheck, WitnessChecks, WitnessGroup};
-/// use vize_l0::Span;
+/// use vize_shared_lib::diag::Verdict;
+/// use vize_shared_lib::analysis::{Demand, Analysis};
+/// use vize_shared_lib::pass::AnalysisId;
+/// use vize_shared_lib::diag::verify::{WitnessCheck, WitnessChecks, WitnessGroup};
+/// use vize_shared_lib::Span;
 ///
 /// struct Tags;
 /// impl Analysis for Tags {

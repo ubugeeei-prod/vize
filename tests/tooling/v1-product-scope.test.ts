@@ -3,9 +3,9 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 
-import { realProjectMatrix } from "../../tools/support/compat/github/real-project-matrix-plan.ts";
-import { buildV1SupportMatrix } from "../../tools/support/compat/v1/support-matrix.ts";
-import { productChannel } from "../../tools/support/release/product-channels.ts";
+import { realProjectMatrix } from "../../.x/support/compat/github/real-project-matrix-plan.ts";
+import { buildV1SupportMatrix } from "../../.x/support/compat/v1/support-matrix.ts";
+import { productChannel } from "../../.x/support/release/product-channels.ts";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const matrix = buildV1SupportMatrix(root);

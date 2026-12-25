@@ -1,7 +1,8 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { newLevelConsumerCases } from "../../tools/support/compat/github/level-consumer-fixtures.ts";
+import { newLevelConsumerCases } from "../../.x/support/compat/github/level-consumer-fixtures.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 for (const product of ["compiler", "linter", "typechecker"]) {
   const manifest = JSON.parse(
@@ -10,7 +11,7 @@ for (const product of ["compiler", "linter", "typechecker"]) {
   const rows = manifest.levelConsumerCases;
   const read = (_side: "base" | "head", path: string) => {
     try {
-      return readFileSync(path);
+      return readFileSync(recordedSource(path));
     } catch {
       return null;
     }

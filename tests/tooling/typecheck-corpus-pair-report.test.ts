@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import type { Diagnostic } from "../../tools/benchmarks/scripts/typecheck-corpus-pair-parse.ts";
+import type { Diagnostic } from "../../.x/benchmarks/scripts/typecheck-corpus-pair-parse.ts";
 import {
   type LaneResult,
   type PairResults,
   percentDelta,
   renderPairSummary,
   summarizePair,
-} from "../../tools/benchmarks/scripts/typecheck-corpus-pair-report.ts";
+} from "../../.x/benchmarks/scripts/typecheck-corpus-pair-report.ts";
 
 function lane(
   host: string,

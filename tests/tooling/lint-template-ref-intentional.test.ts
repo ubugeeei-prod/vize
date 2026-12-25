@@ -6,9 +6,9 @@ import { test } from "node:test";
 import {
   baselineIntentionalReason,
   patinaIntentionalReason,
-} from "../../tools/support/fixtures/lint_divergence/records.ts";
-import { compareLintFindings } from "../../tools/support/fixtures/lint_divergence/compare.ts";
-import { mutableTemplateRefReason } from "../../tools/support/fixtures/lint_divergence/template_ref_intentional.ts";
+} from "../../.x/support/fixtures/lint_divergence/records.ts";
+import { compareLintFindings } from "../../.x/support/fixtures/lint_divergence/compare.ts";
+import { mutableTemplateRefReason } from "../../.x/support/fixtures/lint_divergence/template_ref_intentional.ts";
 
 function sample(body: string, call = "ref<HTMLInputElement>()") {
   const source = `<script setup lang="ts">\nimport { ref } from 'vue'\nconst element = ${call}\n${body}\n</script>\n<template><input ref="element" /></template>\n`;

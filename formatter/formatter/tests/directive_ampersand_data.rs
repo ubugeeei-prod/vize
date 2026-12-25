@@ -1,7 +1,7 @@
 //! Authored entity DATA must survive HTML → JS formatting → HTML consumption.
 //! These are legacy public formatter laws, not native whole-adapter admission.
 #![expect(clippy::unwrap_used, reason = "pinned test data asserts by panicking")]
-use vize_glyph::{FormatOptions, format_sfc};
+use vize_formatter::{FormatOptions, format_sfc};
 
 #[test]
 fn complete_encoded_ampersand_outputs_retain_data_and_reach_fixed_points() {

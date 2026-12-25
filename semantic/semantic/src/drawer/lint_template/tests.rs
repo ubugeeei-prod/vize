@@ -1,10 +1,10 @@
 use super::{CompatibilityView, LintTemplate};
 use crate::Drawer;
 use oxc_span::GetSpan;
-use vize_armature::Parser;
-use vize_l0::Allocator;
-use vize_l1_to_l2::{Lowered, lower_preserving_comments};
-use vize_relief::{ExpressionNode, PropNode, TemplateChildNode};
+use vize_ast::{ExpressionNode, PropNode, TemplateChildNode};
+use vize_ir_l1_to_l2::{Lowered, lower_preserving_comments};
+use vize_parser::Parser;
+use vize_shared_lib::Allocator;
 
 const CASES: &[&str] = &[
     "<div id=app :aria-controls=panel>{{ title }}<input ref=field></div>",
@@ -27,7 +27,7 @@ const CASES: &[&str] = &[
 ];
 
 fn lint_template<'t, 'a>(
-    surface: &'t vize_l1::markup::SurfaceTree<'a>,
+    surface: &'t vize_ir_l1::markup::SurfaceTree<'a>,
     lowered: &'t Lowered<'a>,
 ) -> LintTemplate<'t, 'a> {
     LintTemplate::new(surface, lowered.allocator, &lowered.artifact.root).with_lowering_facts(
@@ -45,7 +45,7 @@ fn l1_l2_lint_projection_matches_relief_semantics() {
             legacy_errors.is_empty(),
             "legacy fixture must parse: {source}"
         );
-        let (surface, errors) = vize_l1::markup::parse(&allocator, source);
+        let (surface, errors) = vize_ir_l1::markup::parse(&allocator, source);
         assert!(errors.is_empty(), "L1 fixture must parse: {source}");
         let lowered = lower_preserving_comments(&allocator, &surface, &errors);
         let mut expected = Drawer::for_lint();
@@ -79,7 +79,7 @@ fn l1_l2_lint_projection_matches_relief_semantics() {
 fn l1_l2_static_attribute_entities_are_decoded() {
     let source = "<p title=\"&fjlig;&amp;&#x1f642;\">entities</p>";
     let allocator = Allocator::default();
-    let (surface, errors) = vize_l1::markup::parse(&allocator, source);
+    let (surface, errors) = vize_ir_l1::markup::parse(&allocator, source);
     assert!(errors.is_empty());
     let lowered = lower_preserving_comments(&allocator, &surface, &errors);
     let root = CompatibilityView::new(lint_template(&surface, &lowered)).root;
@@ -99,12 +99,12 @@ fn l1_l2_static_attribute_entities_are_decoded() {
 fn l1_l2_entity_decoding_respects_attribute_and_text_contexts() {
     let source = "<p title=\"&copy=1\">&amp</p>";
     let allocator = Allocator::default();
-    let (surface, errors) = vize_l1::markup::parse(&allocator, source);
+    let (surface, errors) = vize_ir_l1::markup::parse(&allocator, source);
     assert!(errors.is_empty());
     let lowered = lower_preserving_comments(&allocator, &surface, &errors);
     let expected_attribute =
-        vize_l4::targets::dom::artifact::decode_html_attribute_entities("&copy=1");
-    let expected_text = vize_l4::targets::dom::artifact::decode_html_entities("&amp");
+        vize_compiler_emitter::targets::dom::artifact::decode_html_attribute_entities("&copy=1");
+    let expected_text = vize_compiler_emitter::targets::dom::artifact::decode_html_entities("&amp");
 
     let root = CompatibilityView::new(lint_template(&surface, &lowered)).root;
     let TemplateChildNode::Element(element) = &root.children[0] else {
@@ -130,7 +130,7 @@ fn l1_l2_entity_decoding_respects_attribute_and_text_contexts() {
 fn l1_l2_text_decoding_preserves_escaped_numeric_parentheses() {
     let source = "<p>before &amp;#40;inside&amp;#041; after</p>";
     let allocator = Allocator::default();
-    let (surface, errors) = vize_l1::markup::parse(&allocator, source);
+    let (surface, errors) = vize_ir_l1::markup::parse(&allocator, source);
     assert!(errors.is_empty());
     let lowered = lower_preserving_comments(&allocator, &surface, &errors);
     let root = CompatibilityView::new(lint_template(&surface, &lowered)).root;
@@ -142,7 +142,7 @@ fn l1_l2_text_decoding_preserves_escaped_numeric_parentheses() {
     };
 
     assert_eq!(
-        vize_l4::targets::dom::artifact::decode_html_entities(
+        vize_compiler_emitter::targets::dom::artifact::decode_html_entities(
             "before &amp;#40;inside&amp;#041; after"
         ),
         "before (inside) after"
@@ -154,7 +154,7 @@ fn l1_l2_text_decoding_preserves_escaped_numeric_parentheses() {
 fn l1_l2_slot_props_retain_decoded_authored_text() {
     let source = "<Child v-slot=\"{ value = &quot;fallback&quot;, ...rest }\">{{ value }}</Child>";
     let allocator = Allocator::default();
-    let (surface, errors) = vize_l1::markup::parse(&allocator, source);
+    let (surface, errors) = vize_ir_l1::markup::parse(&allocator, source);
     assert!(errors.is_empty());
     let lowered = lower_preserving_comments(&allocator, &surface, &errors);
     let template = lint_template(&surface, &lowered);
@@ -204,7 +204,7 @@ fn l1_l2_slot_props_retain_decoded_authored_text() {
 fn l1_l2_compatibility_retains_whitespace_wrapped_expression() {
     let source = r#"<div v-if="  !ok "/>"#;
     let allocator = Allocator::default();
-    let (surface, errors) = vize_l1::markup::parse(&allocator, source);
+    let (surface, errors) = vize_ir_l1::markup::parse(&allocator, source);
     let lowered = lower_preserving_comments(&allocator, &surface, &errors);
     let CompatibilityView { index, root } =
         CompatibilityView::new(lint_template(&surface, &lowered));
@@ -235,17 +235,17 @@ fn l1_l2_compatibility_retains_whitespace_wrapped_expression() {
 fn l1_l2_projection_omits_tree_construction_ignored_start_tags() {
     let source = "<form><form v-html='x'><span>kept</span></form></form>";
     let allocator = Allocator::default();
-    let html = vize_relief::options::ParserOptions {
+    let html = vize_ast::options::ParserOptions {
         html_tree_construction: true,
-        ..vize_relief::options::ParserOptions::default()
+        ..vize_ast::options::ParserOptions::default()
     };
     let (legacy, _) = Parser::with_options(&allocator, source, html).parse();
     // Only an in-DOM parse ignores the nested form, as a browser does; a Vue
     // template keeps it.
     let (surface, _, errors) =
-        vize_l1::markup::parse_in_dom_with_authored_diagnostics(&allocator, source);
+        vize_ir_l1::markup::parse_in_dom_with_authored_diagnostics(&allocator, source);
     let lowered = lower_preserving_comments(&allocator, &surface, &errors);
-    assert!(surface.children.iter().any(|child| matches!(child, vize_l1::markup::SurfaceChild::Element(element) if element.children.iter().any(|child| matches!(child, vize_l1::markup::SurfaceChild::Element(element) if element.open.is_ignored_start())))));
+    assert!(surface.children.iter().any(|child| matches!(child, vize_ir_l1::markup::SurfaceChild::Element(element) if element.children.iter().any(|child| matches!(child, vize_ir_l1::markup::SurfaceChild::Element(element) if element.open.is_ignored_start())))));
 
     let mut expected = Drawer::for_lint();
     expected.draw_template(&legacy);
@@ -262,7 +262,8 @@ fn l1_l2_projection_keeps_a_vue_templates_nested_form_like_the_legacy_parse() {
     let source = "<form><form v-html='x'><span>kept</span></form></form>";
     let allocator = Allocator::default();
     let (legacy, _) = Parser::new(&allocator, source).parse();
-    let (surface, _, errors) = vize_l1::markup::parse_with_authored_diagnostics(&allocator, source);
+    let (surface, _, errors) =
+        vize_ir_l1::markup::parse_with_authored_diagnostics(&allocator, source);
     assert!(errors.is_empty(), "{errors:?}");
     let lowered = lower_preserving_comments(&allocator, &surface, &errors);
 

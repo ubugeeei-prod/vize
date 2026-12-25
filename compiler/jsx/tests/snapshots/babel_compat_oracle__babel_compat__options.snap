@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_jsx/tests/babel_compat_oracle.rs
+source: compiler/jsx/tests/babel_compat_oracle.rs
 expression: body
 ---
 ## options/transform_on_off

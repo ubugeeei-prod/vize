@@ -3,7 +3,7 @@
 //! through the same versioned EditSet as other authored edits.
 
 use super::{EditError, EditSet, SpanEdit, VersionedSource};
-use vize_l0::{SmallVec, Span, String};
+use vize_shared_lib::{SmallVec, Span, String};
 
 /// Selected edits in byte order. Borrow the set for either publication or
 /// one-pass application against the host's current version.

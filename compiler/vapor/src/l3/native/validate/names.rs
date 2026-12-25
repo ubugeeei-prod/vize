@@ -7,7 +7,7 @@ use super::{
 };
 use crate::l3::{LegacyReason, retained::Retained};
 use vize_carton::Vec;
-use vize_l3::operand::{Operand, OperandRole as Role, ValueKind};
+use vize_ir_l3::operand::{Operand, OperandRole as Role, ValueKind};
 
 pub(super) fn named<'a>(
     values: &[Operand<'a>],

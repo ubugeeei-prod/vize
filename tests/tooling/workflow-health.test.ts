@@ -10,7 +10,7 @@ import {
   transitions,
   type ReportContext,
   type Run,
-} from "../../tools/support/ci/workflow-health.ts";
+} from "../../.x/support/ci/workflow-health.ts";
 
 const nightly = ".github/workflows/10-nightly.yml";
 let nextId = 1;

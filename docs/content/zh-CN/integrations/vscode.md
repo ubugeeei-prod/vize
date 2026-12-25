@@ -95,12 +95,12 @@ Vize状态栏条项会`Vize: Show Status`打开，显示配置文件切换器和
 ```diagram
 VS Code
   ↕ Language Server Protocol
-vize lsp (vize_maestro)
-  → vize_armature
-  → vize_croquis
-  → vize_patina
-  → vize_canon
-  → vize_glyph
+vize lsp (vize_language_server)
+  → vize_parser
+  → vize_semantic
+  → vize_linter
+  → vize_typechecker
+  → vize_formatter
 ```
 
 ### 从源代码或VSIX安装
@@ -110,7 +110,7 @@ vize lsp (vize_maestro)
 ```bash
 git clone https://github.com/ubugeeei-prod/vize.git
 cd vize
-cd editors/vscode
+cd language_tools/editors/vscode
 vp install -- --ignore-workspace
 vp pack
 vp exec vsce package --no-dependencies --out dist/vize.vsix

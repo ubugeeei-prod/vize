@@ -22,5 +22,5 @@ pub(crate) fn with_sfc_options<R>(
     indexed_if: Option<bool>,
     compile: impl FnOnce() -> R,
 ) -> R {
-    vize_atelier_vapor::with_indexed_if(indexed_if.unwrap_or(false), || whitespace.apply(compile))
+    vize_compiler_vapor::with_indexed_if(indexed_if.unwrap_or(false), || whitespace.apply(compile))
 }

@@ -1,5 +1,5 @@
 ---
-source: crates/vize_croquis/src/scope/chain/chain_tests.rs
+source: semantic/semantic/src/scope/chain/chain_tests.rs
 expression: output
 ---
 Scope 0 (JsGlobalUniversal): 66 bindings

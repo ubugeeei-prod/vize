@@ -12,9 +12,9 @@ use crate::virtual_ts::{
 };
 use std::ops::Range;
 use vize_carton::append;
-use vize_croquis::ScopeId;
-use vize_croquis::croquis::{PassedProp, SpreadProp};
-use vize_l0::ts;
+use vize_semantic::ScopeId;
+use vize_semantic::croquis::{PassedProp, SpreadProp};
+use vize_shared_lib::ts;
 
 enum SlotOutletLiteralEntry<'a> {
     Prop(&'a PassedProp),

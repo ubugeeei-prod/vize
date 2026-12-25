@@ -12,8 +12,10 @@ mod text;
 mod witness;
 
 use vize_carton::i18n::Locale;
-use vize_l0::Span;
-use vize_l0::diag::{Advisory, Diagnostic, DiagnosticPart, Exemption, PartKind, Severity, Stage};
+use vize_shared_lib::Span;
+use vize_shared_lib::diag::{
+    Advisory, Diagnostic, DiagnosticPart, Exemption, PartKind, Severity, Stage,
+};
 
 /// Diagnostics as a case produces them: `(code, diagnostic)`.
 pub type Produced = Vec<(Option<&'static str>, Diagnostic)>;

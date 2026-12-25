@@ -6,7 +6,7 @@
 use vize_atelier_core::options::{
     BindingMetadata, BindingType, CustomElementMatcher, TemplateSyntaxMode,
 };
-use vize_l0::{Allocator, String};
+use vize_shared_lib::{Allocator, String};
 
 use crate::compile::{SsrLane, compile_ssr_on_lane};
 use crate::{SsrCompilerExperimentalOptions, SsrCompilerOptions};

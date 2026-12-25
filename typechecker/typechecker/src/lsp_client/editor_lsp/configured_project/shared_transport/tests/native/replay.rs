@@ -101,7 +101,7 @@ fn api_type(
     client: &mut CorsaProjectClient,
     root: &std::path::Path,
     source: &str,
-) -> vize_l0::String {
+) -> vize_shared_lib::String {
     sibling_type(
         client,
         &crate::file_uri::path_to_file_uri(&root.join("source.ts")),
@@ -109,7 +109,11 @@ fn api_type(
     )
 }
 
-fn sibling_type(client: &mut CorsaProjectClient, uri: &str, source: &str) -> vize_l0::String {
+fn sibling_type(
+    client: &mut CorsaProjectClient,
+    uri: &str,
+    source: &str,
+) -> vize_shared_lib::String {
     client.project_session().unwrap();
     let session_uri = client.session_document_uris.get(uri).unwrap().clone();
     let session = client.project_session().unwrap();
@@ -193,7 +197,7 @@ fn actual_memberless_vue_preparation_reattaches_same_editor_owner() {
         fs::create_dir_all(app.join("node_modules")).unwrap();
         symlink("../../ui", app.join("node_modules/ui")).unwrap();
         let vue = repo
-            .join("npm/builder/vite/node_modules/vue")
+            .join("builders/vite/node_modules/vue")
             .canonicalize()
             .unwrap();
         fs::create_dir_all(root.join("node_modules")).unwrap();
@@ -459,12 +463,12 @@ fn capture_prepared_world(
     })).unwrap()).unwrap();
     for (index, (uri, code)) in project.documents.iter().enumerate() {
         fs::write(
-            capture.join(vize_l0::cstr!("generated-{index}.ts").as_str()),
+            capture.join(vize_shared_lib::cstr!("generated-{index}.ts").as_str()),
             code.as_bytes(),
         )
         .unwrap();
         fs::write(
-            capture.join(vize_l0::cstr!("generated-{index}.uri").as_str()),
+            capture.join(vize_shared_lib::cstr!("generated-{index}.uri").as_str()),
             uri.as_bytes(),
         )
         .unwrap();

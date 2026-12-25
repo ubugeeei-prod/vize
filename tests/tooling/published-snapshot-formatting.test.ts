@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readFileSync } from "node:fs";
-import { formatSpeedup } from "../../tools/benchmarks/scripts/compare-tools-report.mjs";
+import { formatSpeedup } from "../../.x/benchmarks/scripts/compare-tools-report.mjs";
 import { stagedSnapshotFiles } from "./support/benchmark-staging.ts";
 
 test("ratio formatting never rounds a regression to parity or zero", () => {
@@ -19,7 +19,7 @@ test("ratio formatting never rounds a regression to parity or zero", () => {
 test("all published summary tables retain the measured Nuxt ratio", () => {
   const latest = JSON.parse(
     readFileSync(
-      new URL("../../tools/benchmarks/results/tool-benchmark-latest.json", import.meta.url),
+      new URL("../../.x/benchmarks/results/tool-benchmark-latest.json", import.meta.url),
       "utf8",
     ),
   );

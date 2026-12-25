@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 use tower_lsp::lsp_types::{PrepareRenameResponse, WorkspaceEdit};
-use vize_canon::CorsaBridge;
+use vize_typechecker::CorsaBridge;
 
 use super::{
     ArtCursorPosition, BlockType, IdeContext, NativeRename, RenameService, canonical, corsa,
@@ -114,10 +114,11 @@ impl RenameService {
         }
         let kebab = crate::ide::references::structural::component_hyphenate(new_name);
         if [new_name, kebab.as_str()].iter().any(|name| {
-            vize_l0::is_platform_tag(name) || vize_croquis::builtins::is_builtin_component(name)
+            vize_shared_lib::is_platform_tag(name)
+                || vize_semantic::builtins::is_builtin_component(name)
         }) || (kebab != new_name
             && crate::ide::kebab_to_pascal(&kebab) != new_name
-            && vize_l0::camelize(&kebab).as_str() != new_name)
+            && vize_shared_lib::camelize(&kebab).as_str() != new_name)
         {
             // A generated tag spelling must still resolve to the renamed
             // binding; Unicode lowercasing is not always reversible.

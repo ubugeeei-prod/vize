@@ -14,11 +14,11 @@ use oxc_ast::ast::{
 };
 use oxc_ast_visit::{Visit, walk};
 use oxc_syntax::scope::ScopeFlags;
-use vize_l0::Span;
-use vize_l1::markup::tsrx::{
+use vize_ir_l1::markup::tsrx::{
     Attribute, AttributeValue, Block, Child, Element, Node, RegionSite, TagName, TsrxModule,
 };
-use vize_l2::lang::tsrx::is_component;
+use vize_ir_l2::lang::tsrx::is_component;
+use vize_shared_lib::Span;
 
 use super::component::Component;
 use super::scopes;

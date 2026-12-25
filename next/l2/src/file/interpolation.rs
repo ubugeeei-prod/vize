@@ -2,7 +2,7 @@
 
 use super::{L2Ir, RejectedL2Ir};
 use crate::lang::js::{NativeInterpolationInput, NativeTemplateIssueKind};
-use vize_l0::id::NodeId;
+use vize_shared_lib::id::NodeId;
 
 mod failure;
 pub use failure::NativeL2IrInterpolationFailure;

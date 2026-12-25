@@ -1,5 +1,5 @@
 ---
-source: crates/vize_l2_to_l3/tests/extraction_snapshots.rs
+source: crates/vize_ir_l2_to_l3/tests/extraction_snapshots.rs
 expression: "decisions(BRANCH_AND_HANDLER, OptTier::O0)"
 ---
 [s3-placement-folio]

@@ -1,6 +1,6 @@
 use super::*;
-use vize_l3::decision::dom::DomUnsupported;
-use vize_l4::targets::dom::DomErrorKind;
+use vize_compiler_emitter::targets::dom::DomErrorKind;
+use vize_ir_l3::decision::dom::DomUnsupported;
 
 #[test]
 fn generated_alias_prefixes_keep_the_earliest_owned_resolution_refusal() {
@@ -29,14 +29,15 @@ fn generated_alias_prefixes_keep_the_earliest_owned_resolution_refusal() {
         );
         assert!(compiled.observation().admitted().is_none());
         let owner = compiled.observation().original().template().unwrap();
-        let [vize_l2::file::RejectedL2IrFor::Resolution { input, error }] = rejected_heads(owner)
+        let [vize_ir_l2::file::RejectedL2IrFor::Resolution { input, error }] =
+            rejected_heads(owner)
         else {
             panic!("original prefix refusal: {alias}");
         };
-        assert_eq!(error.part, vize_l1::embed::syntax::ForHeadPart::Aliases);
+        assert_eq!(error.part, vize_ir_l1::embed::syntax::ForHeadPart::Aliases);
         assert_eq!(
             error.kind,
-            vize_l2::resolution::ForResolutionErrorKind::ReservedAlias
+            vize_ir_l2::resolution::ForResolutionErrorKind::ReservedAlias
         );
         assert_eq!(input.operand().raw_value(), format!("{alias} in count"));
         assert_eq!(input.aliases().len(), 1);
@@ -56,8 +57,8 @@ fn generated_alias_prefixes_keep_the_earliest_owned_resolution_refusal() {
 }
 
 fn rejected_heads<'o, 'a>(
-    owner: &'o vize_l2::lang::js::NativeTemplateL2Ir<'a>,
-) -> &'o [vize_l2::file::RejectedL2IrFor<'a>] {
+    owner: &'o vize_ir_l2::lang::js::NativeTemplateL2Ir<'a>,
+) -> &'o [vize_ir_l2::file::RejectedL2IrFor<'a>] {
     owner
         .file()
         .map(|file| file.rejected_for_heads())
@@ -146,7 +147,7 @@ fn constant_full_capture_generic_and_zero_occurrence_literal_preserve_distinct_p
     assert_eq!(compiled.result().unwrap().code(), positive.expected_code);
     let view = compiled.observation().admitted().unwrap();
     let file = view.setup().l2ir();
-    let generic = vize_l3::decision::build_dom_file_decisions(file).unwrap();
+    let generic = vize_ir_l3::decision::build_dom_file_decisions(file).unwrap();
     assert_eq!(
         generic.dom().unwrap().unsupported()[0].reason,
         DomUnsupported::Operation
@@ -166,7 +167,7 @@ fn constant_full_capture_generic_and_zero_occurrence_literal_preserve_distinct_p
         let view = mutable.observation().admitted().unwrap();
         let selected = build_selected_setup_dom_decisions(view.setup()).unwrap();
         assert!(selected.dom().unwrap().unsupported().is_empty());
-        let generic = vize_l3::decision::build_dom_file_decisions(view.setup().l2ir()).unwrap();
+        let generic = vize_ir_l3::decision::build_dom_file_decisions(view.setup().l2ir()).unwrap();
         assert_eq!(
             generic.dom().unwrap().unsupported()[0].reason,
             DomUnsupported::Operation
@@ -189,12 +190,12 @@ fn constant_full_capture_generic_and_zero_occurrence_literal_preserve_distinct_p
         Some(NativeSelectedSetupSfcDomError::Observation)
     ));
     let owner = literal.observation().original().template().unwrap();
-    let [vize_l2::file::RejectedL2IrFor::Syntax(input)] = rejected_heads(owner) else {
+    let [vize_ir_l2::file::RejectedL2IrFor::Syntax(input)] = rejected_heads(owner) else {
         panic!("whole zero-occurrence refusal");
     };
     assert_eq!(
         input.kind,
-        vize_l1::embed::syntax::ForRefusal::CollectionShape
+        vize_ir_l1::embed::syntax::ForRefusal::CollectionShape
     );
     assert_eq!(input.operand().raw_value(), "item in 2");
     assert!(

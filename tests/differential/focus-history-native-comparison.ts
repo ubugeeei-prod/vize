@@ -32,6 +32,21 @@ function laneComparison(lane: any, comparisons: any[], admitted: string) {
   };
 }
 
+/** The reviewed packet names each rule's Rust type while its crate was called
+ * `vize_patina`. Only that one crate name is read as the recorded one; every
+ * other byte is compared as observed. */
+function withReviewedCrateName(bytes: Buffer) {
+  return Buffer.from(
+    bytes
+      .toString("latin1")
+      .replace(
+        '\n    concrete_type: "vize_linter::rules::',
+        '\n    concrete_type: "vize_patina::rules::',
+      ),
+    "latin1",
+  );
+}
+
 /** Current v3 joins real native observation bytes to the unchanged legacy
  * authority. Historical native refusal bytes retain their original meaning. */
 export function compareFocusNativeOutputs(root: string, capture: any, receipt: any) {
@@ -42,10 +57,12 @@ export function compareFocusNativeOutputs(root: string, capture: any, receipt: a
     const expected = rawBytes(oracle.rows[index].legacy.attempts[0].stdoutBase64);
     const originals = row.legacy.attempts.map((attempt: any) => rawBytes(attempt.stdoutBase64));
     const native = row.native.attempts.map(nativeObservation);
-    const legacyComparisons = originals.map((bytes: Buffer) => compareBytes(expected, bytes));
+    const legacyComparisons = originals.map((bytes: Buffer) =>
+      compareBytes(expected, withReviewedCrateName(bytes)),
+    );
     const nativeComparisons = native.map((observation: any) =>
       observation.bytes
-        ? compareBytes(expected, observation.bytes)
+        ? compareBytes(expected, withReviewedCrateName(observation.bytes))
         : unavailable(observation.error),
     );
     const pairs = originals.flatMap((original: Buffer, legacyAttempt: number) =>

@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_sfc/tests/module_mode_setup_bindings.rs
+source: compiler/sfc/tests/module_mode_setup_bindings.rs
 expression: code.as_str()
 ---
 const { openBlock: _openBlock, createElementBlock: _createElementBlock } = Vue

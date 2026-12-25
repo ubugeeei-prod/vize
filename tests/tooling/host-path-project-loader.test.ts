@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import {
   analysisHostPathLayout,
-  codeRunHostPathLayout,
+  roleNameHostPathLayout,
   hostPathLayoutForOriginalLaw,
   movedHostPathLayout,
   originalHostPathLayout,
@@ -24,12 +24,12 @@ void test("the exact analysis-module successor reconstructs the original host la
 void test("the exact code-run-module successor reconstructs the original host law", () => {
   const read = (file: string) => readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
   const actual = {
-    foundation: read("davinci/vize_l0/src/lib.rs"),
-    host: read("crates/vize_carton/src/path.rs"),
+    foundation: read("shared/shared_lib/src/lib.rs"),
+    host: read("shared/carton/src/path.rs"),
     lowerPathExists: true,
-    lower: read("davinci/vize_l0/src/path.rs"),
+    lower: read("shared/shared_lib/src/path.rs"),
   };
-  assert.deepEqual(actual, codeRunHostPathLayout);
+  assert.deepEqual(actual, roleNameHostPathLayout);
   assert.equal(hostPathLayoutForOriginalLaw(actual), originalHostPathLayout);
 });
 
@@ -64,12 +64,12 @@ void test("missing, mixed and unknown source layouts cannot acquire the historic
     { ...analysisHostPathLayout, host: originalHostPathLayout.host },
     { ...analysisHostPathLayout, lower: undefined },
     { ...analysisHostPathLayout, extra: "unknown" },
-    { ...codeRunHostPathLayout, extra: "unknown" },
-    { ...codeRunHostPathLayout, host: originalHostPathLayout.host },
-    { ...codeRunHostPathLayout, lower: undefined },
+    { ...roleNameHostPathLayout, extra: "unknown" },
+    { ...roleNameHostPathLayout, host: originalHostPathLayout.host },
+    { ...roleNameHostPathLayout, lower: undefined },
     {
-      ...codeRunHostPathLayout,
-      foundation: `${codeRunHostPathLayout.foundation}\npub mod extra;\n`,
+      ...roleNameHostPathLayout,
+      foundation: `${roleNameHostPathLayout.foundation}\npub mod extra;\n`,
     },
   ]) {
     assert.throws(() => hostPathLayoutForOriginalLaw(changed), { name: "AssertionError" });

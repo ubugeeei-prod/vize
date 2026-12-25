@@ -48,7 +48,8 @@ export interface MeasuredSurface {
 
 export interface BenchmarkSnapshot {
   generatedAt: string;
-  commit: { sha: string; runUrl: string };
+  /** `benchmarks` is the folder of the scripts in that commit; older records had `tools/benchmarks`. */
+  commit: { sha: string; runUrl: string; benchmarks?: string };
   runner: {
     label: string;
     platform: string;

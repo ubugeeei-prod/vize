@@ -3,7 +3,7 @@
 use super::{ReliefOnly, linter};
 use crate::native::template::NativeTemplateLintRefusal;
 use crate::rules::vapor::NoInlineTemplate;
-use vize_atelier_jsx::JsxLang;
+use vize_compiler_jsx::JsxLang;
 
 #[test]
 fn vapor_inline_template_preserves_whole_template_sfc_jsx_and_tsx_results() {
@@ -80,7 +80,7 @@ fn the_native_callback_preserves_whole_input_refusal() {
                 .lint_native_template(source, "Vapor.vue")
                 .unwrap_err(),
             NativeTemplateLintRefusal::UnsupportedContext {
-                span: vize_l0::Span::new(start, end),
+                span: vize_shared_lib::Span::new(start, end),
             }
         );
     }

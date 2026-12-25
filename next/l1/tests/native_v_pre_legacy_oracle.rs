@@ -2,10 +2,10 @@
 
 #![cfg(test)]
 
-use vize_armature::{ExpressionNode, PropNode, TemplateChildNode, parse};
-use vize_l0::{Allocator, String, cstr};
-use vize_l1::markup::parse_component;
-use vize_l1::markup::{SurfaceChild, check_fidelity};
+use vize_ir_l1::markup::parse_component;
+use vize_ir_l1::markup::{SurfaceChild, check_fidelity};
+use vize_parser::{ExpressionNode, PropNode, TemplateChildNode, parse};
+use vize_shared_lib::{Allocator, String, cstr};
 
 fn native_interpolations<'a>(children: &[SurfaceChild<'a>], values: &mut Vec<&'a str>) {
     for child in children {
@@ -34,7 +34,7 @@ fn interpolation_policy(source: &str) -> (Vec<std::string::String>, Vec<std::str
     let allocator = Allocator::new();
     let parsed = parse_component(&allocator, source).unwrap();
     assert!(parsed.unsupported.is_empty(), "{source}");
-    let legacy_allocator = vize_armature::Allocator::new();
+    let legacy_allocator = vize_parser::Allocator::new();
     let (legacy, _) = parse(&legacy_allocator, source);
     let mut native_values = Vec::new();
     let mut legacy_values = Vec::new();
@@ -93,7 +93,7 @@ fn no_colon_bracket_name_keeps_native_interpolations_while_legacy_retains_its_ol
 
     // The preserved legacy tokenizer accepts '[' without ':' as an argument.
     // The pinned upstream Vue 3.5.35 oracle proves the native full-name rule.
-    let legacy_allocator = vize_armature::Allocator::new();
+    let legacy_allocator = vize_parser::Allocator::new();
     let (legacy, _) = parse(&legacy_allocator, source);
     let mut legacy_values = Vec::new();
     legacy_interpolations(&legacy.children, &mut legacy_values);
@@ -162,7 +162,7 @@ fn same_tag_pre_proves_unrelated_directive_heads_are_raw_regardless_of_order() {
     for attrs in [cstr!("{head} v-pre"), cstr!("v-pre {head}")] {
         let source =
             cstr!("<div {attrs}>{{{{ raw }}}}<span>{{{{ nested }}}}</span></div>{{{{ tail }}}}");
-        let allocator = vize_armature::Allocator::new();
+        let allocator = vize_parser::Allocator::new();
         let (legacy, _) = parse(&allocator, &source);
         let TemplateChildNode::Element(div) = &legacy.children[0] else {
             panic!("div")

@@ -13,7 +13,7 @@
 //! path of the requiring package, through each ancestor's `node_modules`.
 //! Every package must be the same release as this one.
 //!
-//! Std only, built with plain `rustc` (tools/support/github/
+//! Std only, built with plain `rustc` (.x/support/github/
 //! build-content-mapper-launcher.ts). It also builds on Unix, where it
 //! `exec`s, so the resolution tests run on every host.
 

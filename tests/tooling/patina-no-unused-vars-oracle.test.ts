@@ -7,7 +7,7 @@ import type { EslintModule } from "./support/eslint-module.ts";
 
 const repoRoot = path.resolve(import.meta.dirname, "../..");
 const requireFromBench = createRequire(
-  path.join(repoRoot, "tools", "benchmarks", "scripts", "package.json"),
+  path.join(repoRoot, ".x", "benchmarks", "scripts", "package.json"),
 );
 const { ESLint } = requireFromBench("eslint") as EslintModule;
 const pluginVue = requireFromBench("eslint-plugin-vue");

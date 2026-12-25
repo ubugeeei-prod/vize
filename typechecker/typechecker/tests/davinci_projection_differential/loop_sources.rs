@@ -125,7 +125,7 @@ mod controls {
             sha256(include_str!(
                 "fixtures/public-instance-loop-sources/baseline-observer.rs.txt"
             )),
-            "a973e915ed4a453491ca0ce4c3d1bcacbef0e45f3a728854f773abaec300788b"
+            "aa40878ebee9545a1f825f0ce731c21bcf63b19b5fb825883fa4c4931810fcaa"
         );
     }
 

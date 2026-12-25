@@ -1,8 +1,8 @@
-use vize_armature::{ExpressionNode, PropNode, TemplateChildNode, parse_document};
-use vize_l0::{Allocator, SourceRoot, Span};
-use vize_l1::markup::htmlish::document::{
+use vize_ir_l1::markup::htmlish::document::{
     DocumentPetiteDirectiveKind, DocumentPetiteValue, DocumentTokenKind, ParsedDocument,
 };
+use vize_parser::{ExpressionNode, PropNode, TemplateChildNode, parse_document};
+use vize_shared_lib::{Allocator, SourceRoot, Span};
 
 #[derive(Debug, PartialEq, Eq)]
 struct Observed {

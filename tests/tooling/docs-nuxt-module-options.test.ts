@@ -6,9 +6,9 @@ import ts from "typescript";
 
 import { repoRoot } from "./_helpers/tool-commands.ts";
 
-const optionsSource = path.join(repoRoot, "npm/framework/nuxt/src/options.ts");
-const checkerSource = path.join(repoRoot, "npm/framework/nuxt/src/lint/checker/options.ts");
-const lintSource = path.join(repoRoot, "npm/framework/nuxt/src/lint/options.ts");
+const optionsSource = path.join(repoRoot, "builders/nuxt/src/options.ts");
+const checkerSource = path.join(repoRoot, "builders/nuxt/src/lint/checker/options.ts");
+const lintSource = path.join(repoRoot, "builders/nuxt/src/lint/options.ts");
 
 /** Property names an exported interface declares itself, in source order. */
 function interfaceMembers(file: string, name: string): string[] {

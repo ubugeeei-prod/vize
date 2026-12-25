@@ -23,9 +23,9 @@ use vize_incremental::snapshot::isolate::{FileJob, FileOutcome, update_files_iso
 use vize_incremental::snapshot::region::{RegionLowering, RegionSyntax, lower_region};
 use vize_incremental::snapshot::{JointCounts, SnapshotStats, SnapshotTree, Stages};
 use vize_incremental::{BlockSource, StageConfig, SurfaceArtifact, compute_file_artifacts};
-use vize_l0::String;
-use vize_l0::config::VueVersion;
-use vize_l1_to_l2::LegacyCaps;
+use vize_ir_l1_to_l2::LegacyCaps;
+use vize_shared_lib::String;
+use vize_shared_lib::config::VueVersion;
 
 const BASE: &str = "<script setup>
 const a = 1

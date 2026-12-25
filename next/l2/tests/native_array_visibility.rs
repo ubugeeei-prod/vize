@@ -1,22 +1,22 @@
 #[cfg(test)]
 mod cases {
-    use vize_l0::{
-        Allocator,
-        config::{VueDialect, VueVersion},
-        cstr,
-    };
-    use vize_l1::{
+    use vize_ir_l1::{
         container::{
             Vue,
             vue::{DescriptorOptions, L1Ir},
         },
         markup::{SelectedTemplateComponent, SurfaceParseOptions},
     };
-    use vize_l2::file::L2IrIssueKind;
-    use vize_l2::file::NativeL2IrInterpolationState;
-    use vize_l2::lang::js::{
+    use vize_ir_l2::file::L2IrIssueKind;
+    use vize_ir_l2::file::NativeL2IrInterpolationState;
+    use vize_ir_l2::lang::js::{
         NativeInterpolationInput, NativeSetupIssueKind, NativeTemplateIssueKind,
         NativeTemplateOwner,
+    };
+    use vize_shared_lib::{
+        Allocator,
+        config::{VueDialect, VueVersion},
+        cstr,
     };
 
     fn descriptor<'a>(arena: &'a Allocator, source: &'a str) -> L1Ir<'a> {

@@ -11,12 +11,13 @@ import {
   changedPaths,
   isDocsQualityToolingInput,
   planSourceChecks,
-} from "../../tools/support/compat/github/plan-source-checks.ts";
-import { planAffectedRust } from "../../tools/support/compat/github/plan-affected-rust.ts";
+} from "../../.x/support/compat/github/plan-source-checks.ts";
+import { planAffectedRust } from "../../.x/support/compat/github/plan-affected-rust.ts";
 import {
   localImportInputs,
   planToolingTests,
-} from "../../tools/support/compat/github/plan-tooling-tests.mjs";
+} from "../../.x/support/compat/github/plan-tooling-tests.mjs";
+import { javascriptRoots } from "../../.x/support/repository-layout.ts";
 import { fixture } from "./_helpers/rust-workspace-fixture.ts";
 
 const quality = "docs/quality/more-guides-coverage.json";
@@ -32,8 +33,8 @@ void test("the exact authored More ledger retains Docs tooling without product s
       "docs/content/credits.md",
       "docs/content/ja/contributing.md",
       "docs/content/ja/credits.md",
-      "docs/davinci/decisions/2026-09-27-level-restructure.md",
-      "docs/davinci/decisions/2026-10-11-japanese-contribution-credits-review.md",
+      "docs/next/decisions/2026-09-27-level-restructure.md",
+      "docs/next/decisions/2026-10-11-japanese-contribution-credits-review.md",
       quality,
       "tests/tooling/docs-reviewed-translations.test.ts",
     ]),
@@ -63,7 +64,7 @@ void test("the actual reader remains Node-only and Docs checks do not build the 
   ])
     assert.ok(localImportInputs(consumer).files.includes(reader), consumer);
   const rendering = readAutomationPrograms(join(root, ".github/workflows/11-docs-build.yml"));
-  assert.match(rendering, /vp run --filter '\.\/npm\/native' build:ci/);
+  assert.match(rendering, /vp run --filter \.\/ffi\/node build:ci/);
   assert.doesNotMatch(rendering, /verify-more-guides-render/);
   const japaneseReading = rendering
     .split("      - name: ")
@@ -117,7 +118,7 @@ void test("every actual workspace Rust source and manifest remains outside the M
     .filter(Boolean);
   assert.ok(paths.length, "workspace members must not be empty");
   for (const path of paths) {
-    const member = /^"((?:[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+)",?$/.exec(path);
+    const member = /^"((?:\.?[A-Za-z0-9_-]+\/)*[A-Za-z0-9_-]+)",?$/.exec(path);
     assert.ok(member, `workspace member syntax requires consumer review: ${path}`);
     visit(join(root, member[1]));
   }
@@ -142,7 +143,7 @@ void test("actual npm product sources, scripts and manifests retain no More qual
       }
     }
   };
-  visit(join(root, "npm"));
+  for (const directory of javascriptRoots) visit(join(root, directory));
   assert.ok(sources > 0, "actual product sources must be scanned");
   assert.ok(manifests > 0, "actual product manifests must be scanned");
 });
@@ -175,10 +176,10 @@ void test("nearby unknown contracts, scripts and changed spelling preserve conse
 void test("mixed product, workflow, native and shared contracts retain their actual gates and Rust consumers", () => {
   for (const path of [
     "crates/syntax/src/lib.rs",
-    "davinci/vize_l1/src/lib.rs",
-    "npm/native/src/index.ts",
-    "npm/cli/schemas/vize.config.schema.json",
-    "docs/davinci/plan/budgets.toml",
+    "next/l1/src/lib.rs",
+    "ffi/node/src/index.ts",
+    "cli/npm/vize/schemas/vize.config.schema.json",
+    "docs/next/plan/budgets.toml",
     ".github/workflows/pr-source-checks.yml",
     ".github/actions/test-native-js-setup/action.yml",
     "Cargo.lock",

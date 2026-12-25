@@ -1,6 +1,6 @@
 use crate::{HelpLevel, LintPreset, LintResult, Linter};
 use serde_json::{Value, json};
-use vize_l0::config::ConfigLintRuleOptions;
+use vize_shared_lib::config::ConfigLintRuleOptions;
 
 const RULE: &str = "vue/v-on-event-hyphenation";
 const SOURCE: &str = include_str!(

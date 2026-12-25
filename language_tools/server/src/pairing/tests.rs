@@ -1,7 +1,7 @@
 use super::{PairingToken, Refusal, accept_client, read_paired_message};
 use std::io::{Read, Write};
 use std::net::{TcpListener, TcpStream};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 fn token() -> PairingToken {
     PairingToken::new("k3y-from-the-launcher\n").unwrap()

@@ -11,7 +11,7 @@ const read = (file: string) => fs.readFileSync(new URL(file, import.meta.url), "
 const originalBytes = read("./fixtures/real-project-matrix-original-67e3.yml");
 assert.equal(
   createHash("sha256").update(originalBytes).digest("hex"),
-  "3f5650d943dfbb73d9cea41782499c6225938d7ce4330549d4c27f7f90ea267c",
+  "615f46576ffdf7c2ee01594cd33f40356c872eb033957dad01c8ac1ddfc93a5d",
 );
 const prefix =
   "node tests/differential/build-receipt.ts\n" +
@@ -82,8 +82,8 @@ test("passive native LSP capture retains the complete original Matrix workflow",
   const lint = steps.find((step) => step.id === "lint_divergence");
   const oldLint = oldSteps.find((step) => step.id === "lint_divergence");
   assert.ok(lint && oldLint);
-  const rustCommand = "rust-script tools/commands/fixtures/lint-divergence-report.rs";
-  const nodeCommand = "node tools/commands/fixtures/lint-divergence-report.ts";
+  const rustCommand = "rust-script .x/commands/fixtures/lint-divergence-report.rs";
+  const nodeCommand = "node .x/commands/fixtures/lint-divergence-report.ts";
   assert.equal(oldLint.run.split(rustCommand).length, 2);
   const nodeRun = [
     `${nodeCommand} \\`,
@@ -139,7 +139,7 @@ test("passive native LSP capture retains the complete original Matrix workflow",
   assert.ok(publisher && oldPublisher);
   assert.deepEqual(publisher, {
     ...oldPublisher,
-    run: "node tools/ci/commands/github/publish-real-project-shard-summary.ts",
+    run: "node .x/ci/commands/github/publish-real-project-shard-summary.ts",
   });
   publisher.run = oldPublisher.run;
   const linterReadiness = steps.findIndex(
@@ -218,7 +218,7 @@ test("passive native LSP capture retains the complete original Matrix workflow",
       VIZE_TEST_FIX_HISTORY_CAPTURE_DIR:
         "${{ github.workspace }}/${{ env.FIXTURE_REPORT_DIR }}/misskey-generated-diagnostics-9516",
     },
-    run: "cargo test --locked --profile ci -p vize_canon --lib pinned_misskey_preserves_current_and_tuple_diagnostic_boundaries -- --nocapture --test-threads=1",
+    run: "cargo test --locked --profile ci -p vize_typechecker --lib pinned_misskey_preserves_current_and_tuple_diagnostic_boundaries -- --nocapture --test-threads=1",
   });
 
   const integrity = steps.findIndex((step) => step.name === "Validate source-bound LSP wire");
@@ -302,7 +302,7 @@ test("passive native LSP capture retains the complete original Matrix workflow",
   for (const [name, run] of [
     [
       "Install pinned typecheck baseline dependencies",
-      "node --experimental-strip-types tools/commands/fixtures/typecheck-dependency-prepare.ts \\\n" +
+      "node --experimental-strip-types .x/commands/fixtures/typecheck-dependency-prepare.ts \\\n" +
         '  --output-dir "$FIXTURE_REPORT_DIR" \\\n' +
         '  --shard-index "$FIXTURE_SHARD_INDEX" \\\n' +
         '  --shard-count "$FIXTURE_SHARD_COUNT" \\\n' +
@@ -310,7 +310,7 @@ test("passive native LSP capture retains the complete original Matrix workflow",
     ],
     [
       "Audit formatter waiver owners",
-      "node tools/support/compat/fixtures/glyph-corpus-waiver-audit.ts \\\n" +
+      "node .x/support/compat/fixtures/glyph-corpus-waiver-audit.ts \\\n" +
         '  --output "$FIXTURE_REPORT_DIR/glyph-waiver-issues.json"\n',
     ],
   ] as const) {
@@ -331,27 +331,27 @@ test("passive native LSP capture retains the complete original Matrix workflow",
   );
   assert.match(
     hydration.run,
-    /node tools\/support\/compat\/fixtures\/fixture-fetch\.ts fetch --jobs 4 --fixtures "\$fixtures_csv"/,
+    /node \.x\/support\/compat\/fixtures\/fixture-fetch\.ts fetch --jobs 4 --fixtures "\$fixtures_csv"/,
   );
   hydration.run = hydration.run.replace(
-    /\n\s*fixtures_csv="\$\(IFS=,; printf '%s' "\$\{fixture_paths\[\*\]\}"\)"\n\s*node tools\/support\/compat\/fixtures\/fixture-fetch\.ts fetch --jobs 4 --fixtures "\$fixtures_csv"/,
+    /\n\s*fixtures_csv="\$\(IFS=,; printf '%s' "\$\{fixture_paths\[\*\]\}"\)"\n\s*node \.x\/support\/compat\/fixtures\/fixture-fetch\.ts fetch --jobs 4 --fixtures "\$fixtures_csv"/,
     '\n  git submodule update --init --depth 1 -- "${fixture_paths[@]}"',
   );
   for (const [name, rustCommand, nodeCommand] of [
     [
       "Select and hydrate fixture shard",
-      "rust-script tools/commands/fixtures/tool-matrix-report.rs",
-      "node tools/support/compat/fixtures/tool-matrix-report.ts",
+      "rust-script .x/commands/fixtures/tool-matrix-report.rs",
+      "node .x/support/compat/fixtures/tool-matrix-report.ts",
     ],
     [
       "Exercise real projects with every core tool",
-      "rust-script tools/commands/fixtures/tool-matrix-report.rs",
-      "node tools/support/compat/fixtures/tool-matrix-report.ts",
+      "rust-script .x/commands/fixtures/tool-matrix-report.rs",
+      "node .x/support/compat/fixtures/tool-matrix-report.ts",
     ],
     [
       "Enforce all real-project surface verdicts",
-      "rust-script tools/commands/fixtures/real-project-surface-verdict.rs",
-      "node tools/commands/fixtures/real-project-surface-verdict.ts",
+      "rust-script .x/commands/fixtures/real-project-surface-verdict.rs",
+      "node .x/commands/fixtures/real-project-surface-verdict.ts",
     ],
   ] as const) {
     const oldStep = oldSteps.find((step) => step.name === name);

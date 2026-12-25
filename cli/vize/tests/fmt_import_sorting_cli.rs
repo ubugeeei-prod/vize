@@ -4,9 +4,10 @@ use crate::support::vite_config;
 
 use std::{fs, process::Command};
 
-const SOURCE: &str = include_str!("../../vize_glyph/tests/fixtures/sort-imports/UserCard.vue");
+const SOURCE: &str =
+    include_str!("../../../formatter/formatter/tests/fixtures/sort-imports/UserCard.vue");
 const EXPECTED: &str =
-    include_str!("../../vize_glyph/tests/fixtures/sort-imports/UserCard.sorted.vue");
+    include_str!("../../../formatter/formatter/tests/fixtures/sort-imports/UserCard.sorted.vue");
 
 fn fmt(root: &std::path::Path, args: &[&str]) -> std::process::Output {
     Command::new(env!("CARGO_BIN_EXE_vize"))

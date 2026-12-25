@@ -13,7 +13,7 @@ use std::sync::Arc;
 use tower_lsp::lsp_types::GotoDefinitionResponse;
 
 #[cfg(feature = "native")]
-use vize_canon::CorsaBridge;
+use vize_typechecker::CorsaBridge;
 
 mod import_target;
 #[cfg(feature = "native")]
@@ -85,7 +85,7 @@ impl super::DefinitionService {
         let name = helpers::get_tag_at_offset(&ctx.content, ctx.offset)?;
         // Vue also accepts lowercase setup imports such as demo_ListView.
         // The native resolver verifies the parsed use, scope and value import.
-        if vize_l0::is_platform_tag(&name) {
+        if vize_shared_lib::is_platform_tag(&name) {
             return None;
         }
         let path =
@@ -452,7 +452,7 @@ impl super::DefinitionService {
     /// Convert a Corsa location to tower-lsp Location.
     #[cfg(feature = "native")]
     fn convert_lsp_locations(
-        locations: Vec<vize_canon::LspLocation>,
+        locations: Vec<vize_typechecker::LspLocation>,
         ctx: &IdeContext<'_>,
     ) -> Option<GotoDefinitionResponse> {
         let locations = corsa_support::map_corsa_locations(ctx, locations);

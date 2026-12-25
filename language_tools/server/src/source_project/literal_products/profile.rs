@@ -2,12 +2,12 @@ use super::tests::options;
 use super::*;
 use davinci_harness::alloc;
 use std::{fmt::Write, hint::black_box, time::Instant};
-use vize_l0::SourceBlock;
-use vize_l1::container::Vue;
+use vize_ir_l1::container::Vue;
+use vize_shared_lib::SourceBlock;
 
 fn read<R>(
     block: SourceBlock<'_>,
-    project: impl FnOnce(&vize_l2::query::script::assignments::CheckedAssignments<'_, '_, '_>) -> R,
+    project: impl FnOnce(&vize_ir_l2::query::script::assignments::CheckedAssignments<'_, '_, '_>) -> R,
 ) -> R {
     let arena = Allocator::new();
     let syntax = AuthoredProgram::parse(&arena, block, SourceType::ts());
@@ -24,13 +24,13 @@ fn compare(name: &str, source: &str) {
         let mut types = Vec::new();
         let mut lint = Vec::new();
         let mut type_product =
-            |checked: &vize_l2::query::script::assignments::CheckedAssignments<'_, '_, '_>| {
+            |checked: &vize_ir_l2::query::script::assignments::CheckedAssignments<'_, '_, '_>| {
                 visit_binding_types(checked, |binding, d| {
                     types.push((binding, d.map(|d| d.message)))
                 })
             };
         let mut lint_product =
-            |checked: &vize_l2::query::script::assignments::CheckedAssignments<'_, '_, '_>| {
+            |checked: &vize_ir_l2::query::script::assignments::CheckedAssignments<'_, '_, '_>| {
                 default_prefer_const(&owner, checked, |d| lint.push((d.start, d.end, d.message)))
                     .unwrap()
             };

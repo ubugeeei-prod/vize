@@ -4,7 +4,7 @@ import path from "node:path";
 import { sha256 } from "./manifest.mjs";
 import { retainedFormatterFunction } from "./formatter-history-source-artifact.ts";
 
-const OWNER = "crates/vize_glyph/src/template/attributes/tests.rs";
+const OWNER = "formatter/formatter/src/template/attributes/tests.rs";
 const ORIGINAL = "2d5d6bc0be19870417705dbaa6d1d55e1e532db6d2e39f65fa44e124d231dda3";
 const ASSET =
   "tests/_fixtures/differential/formatter-regressions/expression-print-width-7876/attributes-tests.cc87.original.txt";

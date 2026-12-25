@@ -11,7 +11,7 @@ use crate::native::template::{
     NativeTemplateElement, NativeTemplateLintContext, NativeTemplateLintRefusal as Refusal,
     NativeTemplateRule,
 };
-use vize_l1::markup::ComponentTagAnalysis;
+use vize_ir_l1::markup::ComponentTagAnalysis;
 
 #[cfg(test)]
 mod tests;

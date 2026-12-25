@@ -5,8 +5,8 @@ use std::{
 };
 
 use ignore::{DirEntry, WalkBuilder};
-use vize_croquis::{Analyzer, AnalyzerOptions, naming::to_pascal_case};
-use vize_l0::{FxHashSet, String};
+use vize_semantic::{Analyzer, AnalyzerOptions, naming::to_pascal_case};
+use vize_shared_lib::{FxHashSet, String};
 
 use super::{is_declaration_path, normalize_global_component_binding_name};
 
@@ -69,9 +69,9 @@ fn collect_explicit_template_component_names(files: &[PathBuf]) -> FxHashSet<Str
         let Ok(source) = fs::read_to_string(path) else {
             continue;
         };
-        let Ok(descriptor) = vize_atelier_sfc::parse_sfc(
+        let Ok(descriptor) = vize_compiler_sfc::parse_sfc(
             &source,
-            vize_atelier_sfc::SfcParseOptions {
+            vize_compiler_sfc::SfcParseOptions {
                 filename: path.to_string_lossy().into_owned().into(),
                 ..Default::default()
             },
@@ -81,12 +81,12 @@ fn collect_explicit_template_component_names(files: &[PathBuf]) -> FxHashSet<Str
         let Some(template) = descriptor.template.as_ref() else {
             continue;
         };
-        let allocator = vize_l0::Allocator::new();
-        let (root, _) = vize_armature::parse(&allocator, template.content.as_ref());
+        let allocator = vize_shared_lib::Allocator::new();
+        let (root, _) = vize_parser::parse(&allocator, template.content.as_ref());
         let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
         analyzer.analyze_template(&root);
         let croquis = analyzer.finish();
-        for usage in vize_croquis::facts::component_usage_list(&croquis) {
+        for usage in vize_semantic::facts::component_usage_list(&croquis) {
             names.insert(String::from(usage.name.as_str()));
             names.insert(String::from(to_pascal_case(usage.name.as_str()).as_str()));
         }

@@ -1,7 +1,7 @@
 {
   "schema": "vize.attribute-ignore.runtime-counterfactual.v1",
   "producer": {
-    "source": "crates/vize_carton/src/config/loader/vite-runtime.mjs",
+    "source": "shared/carton/src/config/loader/vite-runtime.mjs",
     "revision": "6852b4994a3d06f1852c59d11a15dda1a254d3dc",
     "bytes": 35659,
     "sha256": "3efc312a8430dac0e331dc823fd3fd134f59c694404b3283da0eb851b6663de0"

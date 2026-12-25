@@ -192,7 +192,7 @@ await test("observer boundary checks the forbidden old path of an actual identic
   };
   commit("original");
   const baseline = decode(git(["rev-parse", "HEAD"], "original-head")).trim();
-  const target = "tools/ci/workflows/07-upstream-style-products/scripts/renamed.ts";
+  const target = ".x/ci/workflows/07-upstream-style-products/scripts/renamed.ts";
   mkdirSync(dirname(join(source, target)), { recursive: true });
   renameSync(join(source, "production.ts"), join(source, target));
   commit("renamed");
@@ -203,9 +203,9 @@ await test("observer boundary checks the forbidden old path of an actual identic
 });
 await test("only an observer-only candidate is the frozen replay and current sources keep product paths", () => {
   const observer = [
-    "tools/ci/workflows/07-upstream-style-products/scripts/source-guard.ts",
-    "tools/config/byte-custody.tsv",
-    "crates/vize/tests/fixtures/upstream_style/bundle.json",
+    ".x/ci/workflows/07-upstream-style-products/scripts/source-guard.ts",
+    ".x/config/byte-custody.tsv",
+    "cli/vize/tests/fixtures/upstream_style/bundle.json",
   ];
   assert.equal(selectSourceContract([]), frozenObserverReplay);
   assert.equal(selectSourceContract(observer), frozenObserverReplay);
@@ -216,11 +216,11 @@ await test("only an observer-only candidate is the frozen replay and current sou
   assert.throws(() => assertObserverChanges(later), /owning source changed .gitattributes/);
   assertCurrentSourceChanges(later);
   for (const product of [
-    "crates/vize/Cargo.toml",
-    "crates/vize/src/upstream_style.rs",
-    "crates/vize/src/upstream_style/process.rs",
-    "crates/vize/tests/fixtures/upstream_style/bundle.json",
-    "davinci/vize_l1_to_l2/src/style/preprocess_inputs.rs",
+    "cli/vize/Cargo.toml",
+    "cli/vize/src/upstream_style.rs",
+    "cli/vize/src/upstream_style/process.rs",
+    "cli/vize/tests/fixtures/upstream_style/bundle.json",
+    "next/l1_to_l2/src/style/preprocess_inputs.rs",
   ]) {
     assert.equal(productPath(product), true, product);
     assert.equal(selectSourceContract([...later, product]), currentSourceQualification);
@@ -230,10 +230,10 @@ await test("only an observer-only candidate is the frozen replay and current sou
     );
   }
   for (const near of [
-    "crates/vize/src/upstream_style_other.rs",
-    "crates/vize/src/upstream_styles/process.rs",
-    "davinci/vize_l1_to_l2/src/styles.rs",
-    "crates/vize/src/lib.rs.orig",
+    "cli/vize/src/upstream_style_other.rs",
+    "cli/vize/src/upstream_styles/process.rs",
+    "next/l1_to_l2/src/styles.rs",
+    "cli/vize/src/lib.rs.orig",
   ])
     assert.equal(productPath(near), false, near);
 });
@@ -277,7 +277,7 @@ await test("actual later sources select their contract and product bytes name th
   const reviewedListing = productListing(source, artifacts(), reviewed);
   const changes = (): string[] => observerChanges(source, artifacts(), reviewed);
 
-  write("tools/ci/workflows/07-upstream-style-products/scripts/protocol.ts", "rebind\n");
+  write(".x/ci/workflows/07-upstream-style-products/scripts/protocol.ts", "rebind\n");
   commit("observer");
   assert.equal(selectSourceContract(changes()), frozenObserverReplay);
 
@@ -289,20 +289,20 @@ await test("actual later sources select their contract and product bytes name th
   assertCurrentSourceChanges(later);
   assert.deepEqual(productListing(source, artifacts(), "HEAD"), reviewedListing);
 
-  write("crates/vize/src/upstream_style/owned.rs", "unreviewed producer\n");
+  write("cli/vize/src/upstream_style/owned.rs", "unreviewed producer\n");
   commit("producer");
   const producer = changes();
   assert.equal(selectSourceContract(producer), currentSourceQualification);
   assert.throws(
     () => assertCurrentSourceChanges(producer),
-    /reviewed product path crates\/vize\/src\/upstream_style\/owned\.rs/,
+    /reviewed product path cli\/vize\/src\/upstream_style\/owned\.rs/,
   );
   assert.notDeepEqual(productListing(source, artifacts(), "HEAD"), reviewedListing);
 
-  rmSync(join(source, "davinci/vize_l1_to_l2/src/style.rs"));
+  rmSync(join(source, "next/l1_to_l2/src/style.rs"));
   commit("missing-product");
   assert.throws(
     () => productListing(source, artifacts(), "HEAD"),
-    /reviewed product path is absent: davinci\/vize_l1_to_l2\/src\/style\.rs/,
+    /reviewed product path is absent: next\/l1_to_l2\/src\/style\.rs/,
   );
 });

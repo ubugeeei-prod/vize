@@ -27,7 +27,7 @@ fn complete_refusal_corpus_agrees_across_single_file_batch_and_mapper() {
         let original = std::fs::read_to_string(&path_in_corpus).unwrap();
         for ending in ["\n", "\r\n"] {
             let body = original.replace('\n', ending);
-            let lowered = vize_l1_to_l2::lower::pug::derive_template_source(&body);
+            let lowered = vize_ir_l1_to_l2::lower::pug::derive_template_source(&body);
             for language in ["pug", "jade", "PuG", "JADE"] {
                 let prefix = format!("<!-- 日本 🧭 -->{ending}<template lang=\"{language}\">");
                 let source = format!(
@@ -36,7 +36,9 @@ fn complete_refusal_corpus_agrees_across_single_file_batch_and_mapper() {
                 let expected: Vec<_> = lowered
                     .diagnostics
                     .iter()
-                    .filter(|diagnostic| diagnostic.severity() == vize_l0::diag::Severity::Error)
+                    .filter(|diagnostic| {
+                        diagnostic.severity() == vize_shared_lib::diag::Severity::Error
+                    })
                     .map(|diagnostic| {
                         (
                             diagnostic.message.as_str(),
@@ -127,7 +129,7 @@ fn complete_refusal_corpus_agrees_across_single_file_batch_and_mapper() {
                     .iter()
                     .map(|&(message, start, _)| {
                         let (line, column) =
-                            vize_l0::line_index::offset_to_line_col(&source, start);
+                            vize_shared_lib::line_index::offset_to_line_col(&source, start);
                         (message, line, column, None, 1, Some(SfcBlockType::Template))
                     })
                     .collect();
@@ -158,10 +160,11 @@ fn repaired_templates_clear_refusals_and_unicode_suffixes_keep_authored_coordina
             let marker = sfc.analyzed().find("sentinel").unwrap();
             let expected = source.find("sentinel").unwrap();
             assert_eq!(sfc.to_authored(marker..marker + 8), expected..expected + 8);
-            let (line, column) = vize_l0::line_index::offset_to_line_col(sfc.analyzed(), marker);
+            let (line, column) =
+                vize_shared_lib::line_index::offset_to_line_col(sfc.analyzed(), marker);
             assert_eq!(
                 sfc.to_authored_line_column(line, column),
-                vize_l0::line_index::offset_to_line_col(source, expected)
+                vize_shared_lib::line_index::offset_to_line_col(source, expected)
             );
             project.register_vue_file(&path, source).unwrap();
             assert_eq!(project.diagnostics().len(), error_count);

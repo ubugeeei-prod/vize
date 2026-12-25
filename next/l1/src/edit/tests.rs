@@ -4,7 +4,7 @@ use crate::embed::{
     source::prepare_vue_interpolation_in, syntax::parse_once,
 };
 use oxc_span::GetSpan;
-use vize_l0::{Allocator, SourceRoot, Span, String};
+use vize_shared_lib::{Allocator, SourceRoot, Span, String};
 
 fn snapshot(source: &str) -> VersionedSource<'_, (&str, u64)> {
     // These are explicit caller inputs for the law, not a product URI authority.

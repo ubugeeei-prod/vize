@@ -2,8 +2,8 @@
 
 use crate::lower::BabelLoweringOptions;
 use crate::{JsxCompatMode, JsxLang, JsxOutputMode, LowerOutput, LoweringOptions};
-use vize_l0::Allocator;
-use vize_relief::{ElementNode, TemplateChildNode};
+use vize_ast::{ElementNode, TemplateChildNode};
+use vize_shared_lib::Allocator;
 
 pub(super) struct CapturedLowering<'a> {
     output: LowerOutput<'a>,
@@ -76,12 +76,12 @@ pub(super) fn retained<'o, 'a>(output: &'o LowerOutput<'a>) -> &'o ElementNode<'
 
 pub(super) fn assert_same_root(actual: &crate::LoweredRoot<'_>, old: &crate::LoweredRoot<'_>) {
     assert_eq!(
-        vize_l0::cstr!("{:?}", actual.root),
-        vize_l0::cstr!("{:?}", old.root)
+        vize_shared_lib::cstr!("{:?}", actual.root),
+        vize_shared_lib::cstr!("{:?}", old.root)
     );
     assert_eq!(
-        vize_l0::cstr!("{:?}", actual.l2),
-        vize_l0::cstr!("{:?}", old.l2)
+        vize_shared_lib::cstr!("{:?}", actual.l2),
+        vize_shared_lib::cstr!("{:?}", old.l2)
     );
     assert_eq!(actual.vdom_value_children, old.vdom_value_children);
 }

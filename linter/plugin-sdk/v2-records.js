@@ -1,5 +1,5 @@
-// DO NOT EDIT. Generated from crates/vize_patina/src/plugin_batch/records.rs.
-// Run `VIZE_UPDATE_PLUGIN_RECORDS=1 cargo test -p vize_patina plugin_batch::records` to update it.
+// DO NOT EDIT. Generated from linter/linter/src/plugin_batch/records.rs.
+// Run `VIZE_UPDATE_PLUGIN_RECORDS=1 cargo test -p vize_linter plugin_batch::records` to update it.
 
 /** Visitor keys: each namespace maps a camelCase key to its record kind. */
 export const RECORD_KEYS = Object.freeze({

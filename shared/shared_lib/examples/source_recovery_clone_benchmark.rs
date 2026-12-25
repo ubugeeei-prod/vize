@@ -6,13 +6,13 @@
 
 #[cfg(feature = "micro-profiling")]
 #[global_allocator]
-static ALLOCATOR: vize_l0::profiler::ProfilingAllocator<std::alloc::System> =
-    vize_l0::profiler::ProfilingAllocator::from_allocator(std::alloc::System);
+static ALLOCATOR: vize_shared_lib::profiler::ProfilingAllocator<std::alloc::System> =
+    vize_shared_lib::profiler::ProfilingAllocator::from_allocator(std::alloc::System);
 
 fn main() {
-    let args: vize_l0::SmallVec<[_; 4]> = std::env::args()
+    let args: vize_shared_lib::SmallVec<[_; 4]> = std::env::args()
         .skip(1)
-        .map(vize_l0::String::from)
+        .map(vize_shared_lib::String::from)
         .collect();
     let iterations = args
         .first()
@@ -27,7 +27,7 @@ fn main() {
     assert!(matches!(scenario, "irreparable" | "valid" | "repairable"));
     assert!(!instrument || cfg!(feature = "micro-profiling"));
 
-    let mut source = vize_l0::String::default();
+    let mut source = vize_shared_lib::String::default();
     if scenario == "irreparable" {
         source.push_str("const broken = ;\r\n");
     }
@@ -45,13 +45,13 @@ fn main() {
         });
     }
     assert!(source.contains("日本🙂") && source.contains("\r\n"));
-    let source_hash = vize_l0::hash::hash_bytes(source.as_bytes());
+    let source_hash = vize_shared_lib::hash::hash_bytes(source.as_bytes());
     let expected_bindings = if scenario == "irreparable" {
         0
     } else {
         rows + 1
     };
-    let profiler = vize_l0::profiler::global_profiler();
+    let profiler = vize_shared_lib::profiler::global_profiler();
     if instrument {
         profiler.clear();
         profiler.enable();
@@ -59,12 +59,13 @@ fn main() {
     let started = std::time::Instant::now();
     let mut checksum = 0_u64;
     for _ in 0..iterations {
-        let result = vize_croquis::script_parser::parse_script_setup(std::hint::black_box(&source));
+        let result =
+            vize_semantic::script_parser::parse_script_setup(std::hint::black_box(&source));
         checksum += std::hint::black_box(result.bindings.bindings.len()) as u64;
     }
     let elapsed_ns = started.elapsed().as_nanos();
     #[cfg(feature = "micro-profiling")]
-    let allocations = vize_l0::profiler::allocation_snapshot();
+    let allocations = vize_shared_lib::profiler::allocation_snapshot();
     profiler.disable();
     assert_eq!(checksum, (expected_bindings * iterations) as u64);
     let report = serde_json::json!({
@@ -77,7 +78,7 @@ fn main() {
     let report = {
         let mut report = report;
         if instrument {
-            report["micro"] = serde_json::to_value(vize_l0::profiler::micro::snapshot())
+            report["micro"] = serde_json::to_value(vize_shared_lib::profiler::micro::snapshot())
                 .expect("counts serialize");
             report["allocation"] = serde_json::json!({
                 "calls": allocations.allocation_calls(),

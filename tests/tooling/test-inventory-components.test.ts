@@ -7,7 +7,7 @@ import {
   attachSourceCoverage,
   collectInventory,
   renderInventoryMarkdown,
-} from "../../tools/benchmarks/scripts/test-inventory.ts";
+} from "../../.x/benchmarks/scripts/test-inventory.ts";
 
 test("component inventory separates static declarations from measured execution", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-component-inventory-"));
@@ -17,23 +17,23 @@ test("component inventory separates static declarations from measured execution"
     fs.writeFileSync(absolute, content);
   };
   try {
-    write("crates/formatter/Cargo.toml", '[package]\nname = "formatter"\n');
-    write("crates/formatter/src/lib.rs", "#[test]\nfn preserves_input() {}\n");
-    write("crates/lsp/Cargo.toml", '[package]\nname = "lsp"\n');
-    write("npm/editor/package.json", '{"name":"editor"}');
-    write("npm/editor/provider.test.ts", 'test("opens document", () => {});');
+    write("compiler/formatter/Cargo.toml", '[package]\nname = "formatter"\n');
+    write("compiler/formatter/src/lib.rs", "#[test]\nfn preserves_input() {}\n");
+    write("compiler/lsp/Cargo.toml", '[package]\nname = "lsp"\n');
+    write("integrations/editor/package.json", '{"name":"editor"}');
+    write("integrations/editor/provider.test.ts", 'test("opens document", () => {});');
     write("tests/tooling/workspace.test.ts", 'test("cross component", () => {});');
     write("node_modules/external/fake.test.ts", 'test("ignored", () => {});');
     const inventory = collectInventory(root);
     assert.deepEqual(inventory.components, [
-      { component: "crates/formatter", files: 1, cases: 1 },
-      { component: "crates/lsp", files: 0, cases: 0 },
-      { component: "npm/editor", files: 1, cases: 1 },
+      { component: "compiler/formatter", files: 1, cases: 1 },
+      { component: "compiler/lsp", files: 0, cases: 0 },
+      { component: "integrations/editor", files: 1, cases: 1 },
       { component: "tests/tooling", files: 1, cases: 1 },
     ]);
     assert.equal(inventory.totalCases, 3);
     const before = renderInventoryMarkdown(inventory);
-    assert.match(before, /crates\/lsp \| 0 \| 0 \| unmeasured/);
+    assert.match(before, /compiler\/lsp \| 0 \| 0 \| unmeasured/);
     const measuredFile = (filename: string, count: number, covered: number) => ({
       filename,
       summary: Object.fromEntries(
@@ -47,10 +47,10 @@ test("component inventory separates static declarations from measured execution"
         data: [
           {
             files: [
-              measuredFile("/checkout/crates/formatter/src/one.rs", 1, 1),
-              measuredFile("C:\\checkout\\crates\\formatter\\src\\two.rs", 9, 0),
-              measuredFile("/checkout/crates/lsp/src/provider.rs", 5, 0),
-              measuredFile("/checkout/davinci/removed_component/src/lib.rs", 2, 1),
+              measuredFile("/checkout/compiler/formatter/src/one.rs", 1, 1),
+              measuredFile("C:\\checkout\\compiler\\formatter\\src\\two.rs", 9, 0),
+              measuredFile("/checkout/compiler/lsp/src/provider.rs", 5, 0),
+              measuredFile("/checkout/compiler/removed_component/src/lib.rs", 2, 1),
               measuredFile("/checkout/tests/tooling/helper.rs", 2, 1),
               measuredFile("/checkout/vendor/engine/src/lib.rs", 100, 100),
             ],
@@ -63,9 +63,9 @@ test("component inventory separates static declarations from measured execution"
     assert.deepEqual(inventory.components[0].coverage?.lines, { count: 10, covered: 1 });
     const markdown = renderInventoryMarkdown(inventory);
     assert.match(markdown, /1\/10 \(10\.00%\)/, "weight totals instead of averaging files");
-    assert.match(markdown, /crates\/lsp \| 0 \| 0 \| 0\/5 \(0\.00%\)/);
-    assert.match(markdown, /npm\/editor \| 1 \| 1 \| unmeasured/);
-    assert.match(markdown, /davinci\/removed_component \| 0 \| 0 \| 1\/2/);
+    assert.match(markdown, /compiler\/lsp \| 0 \| 0 \| 0\/5 \(0\.00%\)/);
+    assert.match(markdown, /integrations\/editor \| 1 \| 1 \| unmeasured/);
+    assert.match(markdown, /compiler\/removed_component \| 0 \| 0 \| 1\/2/);
     assert.match(markdown, /tests\/tooling \| 1 \| 1 \| 1\/2/);
     assert.match(markdown, /coverage describes this separate commit/);
     assert.ok(!markdown.includes("vendor/engine"));
@@ -88,7 +88,7 @@ test("source coverage refuses absent provenance and malformed metric totals", ()
       {
         files: [
           {
-            filename: "crates/lsp/src/lib.rs",
+            filename: "compiler/lsp/src/lib.rs",
             summary: { lines: metric, regions: metric, functions: metric },
           },
         ],

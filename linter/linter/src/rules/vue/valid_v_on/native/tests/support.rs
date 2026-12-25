@@ -1,6 +1,6 @@
 use crate::rules::vue::{NoDeprecatedVOnNativeModifier, NoDeprecatedVOnNumberModifiers, ValidVOn};
 use crate::{HelpLevel, LintResult, Linter, Locale, RuleRegistry, Severity};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 pub const RULE: &str = "vue/valid-v-on";
 pub const NATIVE: &str = "vue/no-deprecated-v-on-native-modifier";
@@ -201,7 +201,7 @@ pub fn pair_with(linter: &Linter, input: &Case<'_>) -> Observation {
 pub fn pair(input: &Case<'_>) -> Observation {
     pair_with(&configured(input), input)
 }
-pub fn span(source: &str, needle: &str) -> vize_l0::Span {
+pub fn span(source: &str, needle: &str) -> vize_shared_lib::Span {
     let start = source.find(needle).unwrap() as u32;
-    vize_l0::Span::new(start, start + needle.len() as u32)
+    vize_shared_lib::Span::new(start, start + needle.len() as u32)
 }

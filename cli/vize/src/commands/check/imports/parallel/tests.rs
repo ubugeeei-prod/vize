@@ -2,7 +2,7 @@ use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, Instant};
 
-use vize_canon::PackageRouteResolver;
+use vize_typechecker::PackageRouteResolver;
 
 use super::super::super::imports_aliases::PathAliasResolver;
 use super::super::super::path_cache::CanonicalPathCache;

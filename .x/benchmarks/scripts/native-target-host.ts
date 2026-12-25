@@ -79,7 +79,7 @@ const features =
         "--profile",
         "ci-opt",
         "-p",
-        "vize_vitrine",
+        "vize_ffi",
         "--features",
         "napi,legacy",
       ]);

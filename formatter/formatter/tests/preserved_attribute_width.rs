@@ -1,5 +1,5 @@
 //! Preserve-mode text and actual SFC attribute columns share one layout context.
-use vize_glyph::{Allocator, FormatOptions, GlyphFormatter};
+use vize_formatter::{Allocator, FormatOptions, GlyphFormatter};
 
 #[test]
 fn preserved_text_keeps_whole_bytes_beside_wrapped_attribute_values() {

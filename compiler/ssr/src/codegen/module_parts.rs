@@ -6,8 +6,8 @@
 use super::SsrCodegenContext;
 use super::element::props::quoted_js_string;
 use vize_atelier_core::RuntimeHelper;
-use vize_l0::{String, cstr};
-use vize_l2::op::vue::asset_identifier;
+use vize_ir_l2::op::vue::asset_identifier;
+use vize_shared_lib::{String, cstr};
 
 impl SsrCodegenContext<'_> {
     /// A fresh `_tempN` binding, declared at the top of `ssrRender`.
@@ -112,7 +112,7 @@ impl SsrCodegenContext<'_> {
             core_helpers.sort();
             push_helper_imports(&mut preamble, &core_helpers);
             preamble.push_str(" } from ");
-            vize_l0::js_string::push_js_string_literal(
+            vize_shared_lib::js_string::push_js_string_literal(
                 &mut preamble,
                 self.runtime_module_name.as_str(),
             );

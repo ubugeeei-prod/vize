@@ -1,5 +1,5 @@
 ---
-source: crates/vize_canon/tests/setup_ambient_declarations.rs
+source: typechecker/typechecker/tests/setup_ambient_declarations.rs
 expression: output
 ---
 /// <reference lib="es2022" />

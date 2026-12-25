@@ -1,8 +1,8 @@
 //! Conservative boundaries of the existing root expression emission stream.
 
+use vize_ast::{ElementType, TemplateChildNode};
 use vize_carton::{FxHashMap, profile};
-use vize_croquis::ScopeKind;
-use vize_relief::{ElementType, TemplateChildNode};
+use vize_semantic::ScopeKind;
 
 use super::{
     super::{context::ComponentPropsContext, root_owner_packets::callback_input_facts},

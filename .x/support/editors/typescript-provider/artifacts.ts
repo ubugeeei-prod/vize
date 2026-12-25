@@ -83,16 +83,19 @@ export function providerSource(resolvedHead: string, pinnedSource?: string): str
   return pinnedSource;
 }
 export function assertPackageOutput(root: string, output: string): void {
-  const relative = path.relative(path.join(root, "editors/vscode"), path.resolve(output));
+  const relative = path.relative(
+    path.join(root, "language_tools/editors/vscode"),
+    path.resolve(output),
+  );
   assert(
     relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative),
-    "Write platform VSIX outputs outside editors/vscode: VSCE prepublish rebuilds dist, and prior target archives must not enter the next package",
+    "Write platform VSIX outputs outside language_tools/editors/vscode: VSCE prepublish rebuilds dist, and prior target archives must not enter the next package",
   );
 }
 /**
  * Largest native image the provider stages, verifies and loads. It bounds what is read
  * and hashed, and is not the size budget: that is the 50MB platform VSIX. The loader in
- * npm/typescript-plugin/provider.cjs enforces the same number on the user's machine, so
+ * typechecker/adapters/typescript-plugin/provider.cjs enforces the same number on the user's machine, so
  * a larger image would package here and then be refused there.
  */
 export const nativeImageLimit = 200_000_000;
@@ -204,11 +207,11 @@ export function stageProvider(
     if (names) checkCompanionArtifacts(path.join(artifactDir, entry), names);
     else assert(knownArtifacts.has(entry), `Unexpected native artifact: ${entry}`);
   }
-  const version = readJson(path.join(root, "npm/typescript-plugin/package.json")).version;
-  const nativeVersion = readJson(path.join(root, "npm/native/package.json")).version;
+  const version = readJson(path.join(root, "typechecker/adapters/typescript-plugin/package.json")).version;
+  const nativeVersion = readJson(path.join(root, "ffi/node/package.json")).version;
   assert.equal(version, nativeVersion, "Adapter and native package versions differ");
   assert.equal(
-    readJson(path.join(root, "editors/vscode/package.json")).version,
+    readJson(path.join(root, "language_tools/editors/vscode/package.json")).version,
     version,
     "Extension and adapter versions differ",
   );
@@ -218,7 +221,7 @@ export function stageProvider(
   checkBuildReceipt(build, image, source, version, target, pinnedSource);
   const fileBytes: Array<readonly [string, Buffer]> = providerFiles.map((file) => [
     file,
-    regularBytes(path.join(root, "npm/native", file), 2_000_000),
+    regularBytes(path.join(root, "ffi/node", file), 2_000_000),
   ]);
   assert(
     fileBytes.reduce((total, [, bytes]) => total + bytes.length, 0) <= 2_000_000,

@@ -23,13 +23,13 @@ import {
   runVize,
   withFormattedWorkspace,
   writeGlyphCorpusPropertyEvidence,
-} from "../../tools/support/compat/fixtures/glyph-corpus.ts";
+} from "../../.x/support/compat/fixtures/glyph-corpus.ts";
 import {
   assertNoEnclosingContext,
   createIsolatedWorkspaceRoot,
   mirrorProjectContext,
   withPristineWorkspace,
-} from "../../tools/support/compat/fixtures/glyph-corpus-context.ts";
+} from "../../.x/support/compat/fixtures/glyph-corpus-context.ts";
 
 type CorpusProject = {
   id: string;

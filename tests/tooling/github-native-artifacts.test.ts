@@ -5,10 +5,10 @@ import path from "node:path";
 import { test, type TestContext } from "node:test";
 
 import { runToolCommand } from "./_helpers/tool-commands.ts";
-import { selectBuiltTargets } from "../../tools/support/github/stage-built-native-packages.ts";
+import { selectBuiltTargets } from "../../.x/support/github/stage-built-native-packages.ts";
 
-const collect = "tools/support/github/collect-native-artifacts.ts";
-const site = "tools/support/github/create-site-structure.ts";
+const collect = ".x/support/github/collect-native-artifacts.ts";
+const site = ".x/support/github/create-site-structure.ts";
 
 function workspace(t: TestContext): string {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(tmpdir(), "github-native-artifacts-")));

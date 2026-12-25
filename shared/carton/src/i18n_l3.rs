@@ -1,4 +1,4 @@
-//! Catalog of L3 verifier codes (`vize_l3::verify::ViolationCode`).
+//! Catalog of L3 verifier codes (`vize_ir_l3::verify::ViolationCode`).
 //!
 //! Each code has `s3/<code>.message` and `s3/<code>.help` in en (here) and
 //! in the ja and zh catalogs (`i18n/<code>.json`). The verifier still prints its call-site message; these entries name

@@ -13,11 +13,11 @@ mod costs;
 use davinci_harness::alloc::{CountingAllocator, mark_installed};
 use oxc_ast::ast::{BindingPattern, Expression, FormalParameters};
 use oxc_span::{GetSpan, SourceType};
-use vize_armature::parse;
-use vize_l0::expression_guard::MAX_EXPRESSION_NESTING_DEPTH;
-use vize_l0::profiler::global_profiler;
-use vize_l0::{Allocator, String};
-use vize_relief::{ExpressionNode, PropNode, RootNode, SimpleExpressionNode, TemplateChildNode};
+use vize_ast::{ExpressionNode, PropNode, RootNode, SimpleExpressionNode, TemplateChildNode};
+use vize_parser::parse;
+use vize_shared_lib::expression_guard::MAX_EXPRESSION_NESTING_DEPTH;
+use vize_shared_lib::profiler::global_profiler;
+use vize_shared_lib::{Allocator, String};
 
 #[global_allocator]
 static ALLOCATOR: CountingAllocator<std::alloc::System> = CountingAllocator::system();
@@ -330,7 +330,7 @@ fn original_slot_producer_retains_roles_diagnostics_and_exact_attempt_counts() {
 }
 
 fn demanded_syntax_reuses_original_goals_without_changing_default_counters() {
-    use vize_armature::parser::{Parser, TemplateSyntax};
+    use vize_parser::parser::{Parser, TemplateSyntax};
 
     let arena = Allocator::new();
     let source = "<Panel :value=\"$listeners\" v-slot=\"{ value = fallback }\"/>";
@@ -401,7 +401,7 @@ fn demanded_syntax_reuses_original_goals_without_changing_default_counters() {
 }
 
 fn named_handler_expressions_keep_the_original_goals_and_counters() {
-    use vize_armature::parser::{Parser, TemplateSyntax};
+    use vize_parser::parser::{Parser, TemplateSyntax};
 
     let arena = Allocator::new();
     let source = "<p @a=\"function(event) { use($listeners) }\" @b=\"{ ...$listeners }\" @c=\"() => use($listeners)\"></p>";

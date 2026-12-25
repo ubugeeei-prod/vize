@@ -6,9 +6,9 @@
 //! completion. The producer visits the existing flat records, never the AST.
 
 use alloc::{boxed::Box, vec::Vec};
-use vize_l0::Span;
-use vize_l2::lang::js::{JsxL2Ir, JsxNode};
-use vize_l2::resolution::BindingId;
+use vize_ir_l2::lang::js::{JsxL2Ir, JsxNode};
+use vize_ir_l2::resolution::BindingId;
+use vize_shared_lib::Span;
 
 mod build;
 pub use build::build_jsx_decisions;
@@ -78,8 +78,8 @@ pub struct JsxIssue {
 /// A caller cannot associate independent tables or foreign numeric ids.
 ///
 /// ```compile_fail
-/// use vize_l2::lang::js::JsxL2Ir;
-/// use vize_l3::jsx::JsxAnalysis;
+/// use vize_ir_l2::lang::js::JsxL2Ir;
+/// use vize_ir_l3::jsx::JsxAnalysis;
 /// fn forge<'a>(owner: JsxL2Ir<'a>) {
 ///     let _ = JsxAnalysis { owner, decisions: vec![] };
 /// }
@@ -123,7 +123,7 @@ impl<'a> JsxAnalysis<'a> {
 /// A completed decision borrows its exact node and original owner together.
 ///
 /// ```compile_fail
-/// use vize_l3::jsx::{JsxDecision, JsxAnalysis};
+/// use vize_ir_l3::jsx::{JsxDecision, JsxAnalysis};
 /// fn discard<'a>(analysis: JsxAnalysis<'a>) {
 ///     let decision = analysis.decisions().next().unwrap();
 ///     drop(analysis);
@@ -132,8 +132,8 @@ impl<'a> JsxAnalysis<'a> {
 /// ```
 /// Public role values cannot mint a decision for an arbitrary foreign node:
 /// ```compile_fail
-/// use vize_l2::lang::js::JsxNode;
-/// use vize_l3::jsx::{JsxDecision, JsxDecisionKind};
+/// use vize_ir_l2::lang::js::JsxNode;
+/// use vize_ir_l3::jsx::{JsxDecision, JsxDecisionKind};
 /// fn forge<'f, 'a>(node: JsxNode<'f, 'a>) {
 ///     let _ = JsxDecision { node, kind: JsxDecisionKind::Root };
 /// }

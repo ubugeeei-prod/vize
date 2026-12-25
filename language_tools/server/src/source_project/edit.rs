@@ -4,9 +4,9 @@ use tower_lsp::lsp_types::{
     DocumentChanges, OneOf, OptionalVersionedTextDocumentIdentifier, Position, Range,
     TextDocumentEdit, TextEdit, WorkspaceEdit,
 };
-use vize_l0::line_index::offset_to_line_col;
-use vize_l0::{SourceFrameError, SourceRoot, String};
-use vize_l1::edit::{EditError, EditSet, VersionedSource};
+use vize_ir_l1::edit::{EditError, EditSet, VersionedSource};
+use vize_shared_lib::line_index::offset_to_line_col;
+use vize_shared_lib::{SourceFrameError, SourceRoot, String};
 
 use crate::document::DocumentStore;
 

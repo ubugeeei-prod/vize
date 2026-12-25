@@ -8,7 +8,7 @@
 use vize_atelier_core::codegen::CodegenResult;
 use vize_atelier_core::options::{CodegenOptions, CustomElementMatcher, TemplateSyntaxMode};
 use vize_atelier_core::{CompilerError, RootNode};
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 use super::inner::compile_template_inner_with_sections;
 use super::pipeline::DomCompilePipelineOptions;

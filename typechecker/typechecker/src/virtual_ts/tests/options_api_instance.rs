@@ -33,9 +33,10 @@ fn test_options_api_template_bindings_use_default_instance_type() {
 }
 "#;
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, "<div>{{ count }}</div>");
-    let mut analyzer = vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full())
-        .with_options_api();
+    let (root, _) = vize_parser::parse(&allocator, "<div>{{ count }}</div>");
+    let mut analyzer =
+        vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full())
+            .with_options_api();
     analyzer.analyze_script_plain(script);
     analyzer.analyze_template(&root);
     let summary = analyzer.finish();
@@ -114,9 +115,10 @@ export default {
 "#;
     let allocator = vize_carton::Allocator::new();
     let (root, _) =
-        vize_armature::parse(&allocator, "<div>{{ Bare.label }} {{ missingThing }}</div>");
-    let mut analyzer = vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full())
-        .with_options_api();
+        vize_parser::parse(&allocator, "<div>{{ Bare.label }} {{ missingThing }}</div>");
+    let mut analyzer =
+        vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full())
+            .with_options_api();
     analyzer.analyze_script_plain(script);
     analyzer.analyze_template(&root);
     let summary = analyzer.finish();
@@ -155,9 +157,10 @@ export default {
 }
 "#;
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, "<div>{{ icon }} {{ missingThing }}</div>");
-    let mut analyzer = vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full())
-        .with_options_api();
+    let (root, _) = vize_parser::parse(&allocator, "<div>{{ icon }} {{ missingThing }}</div>");
+    let mut analyzer =
+        vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full())
+            .with_options_api();
     analyzer.analyze_script_plain(script);
     analyzer.analyze_template(&root);
     let summary = analyzer.finish();
@@ -196,9 +199,10 @@ export default {
 }
 "#;
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, "<div>{{ missingThing }}</div>");
-    let mut analyzer = vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full())
-        .with_options_api();
+    let (root, _) = vize_parser::parse(&allocator, "<div>{{ missingThing }}</div>");
+    let mut analyzer =
+        vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full())
+            .with_options_api();
     analyzer.analyze_script_plain(script);
     analyzer.analyze_template(&root);
     let summary = analyzer.finish();
@@ -232,18 +236,18 @@ fn test_options_api_script_setup_next_to_plain_script_disables_the_instance_form
 }
 "#;
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, "<div>{{ toaster }} {{ missingThing }}</div>");
+    let (root, _) = vize_parser::parse(&allocator, "<div>{{ toaster }} {{ missingThing }}</div>");
     // The split-script shape the SFC pipeline builds: the setup summary is the
     // base, the plain script is merged into it, then the template is drawn.
-    let options = vize_croquis::AnalyzerOptions::full();
-    let mut setup_analyzer = vize_croquis::Analyzer::with_options(options).with_options_api();
+    let options = vize_semantic::AnalyzerOptions::full();
+    let mut setup_analyzer = vize_semantic::Analyzer::with_options(options).with_options_api();
     setup_analyzer.analyze_script_setup(setup);
     let mut summary = setup_analyzer.finish();
-    let mut plain_analyzer = vize_croquis::Analyzer::with_options(options).with_options_api();
+    let mut plain_analyzer = vize_semantic::Analyzer::with_options(options).with_options_api();
     plain_analyzer.analyze_script_plain(script);
     summary.merge_plain_script(plain_analyzer.finish());
     let mut analyzer =
-        vize_croquis::Analyzer::with_summary(options, summary, true).with_options_api();
+        vize_semantic::Analyzer::with_summary(options, summary, true).with_options_api();
     analyzer.analyze_template(&root);
     let summary = analyzer.finish();
     let output = generate_virtual_ts_with_offsets_options_api(
@@ -277,16 +281,16 @@ fn test_script_setup_keeps_options_separate_from_the_component_instance() {
 }
 "#;
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, "<div>{{ toaster }}</div>");
-    let options = vize_croquis::AnalyzerOptions::full();
-    let mut setup_analyzer = vize_croquis::Analyzer::with_options(options).with_options_api();
+    let (root, _) = vize_parser::parse(&allocator, "<div>{{ toaster }}</div>");
+    let options = vize_semantic::AnalyzerOptions::full();
+    let mut setup_analyzer = vize_semantic::Analyzer::with_options(options).with_options_api();
     setup_analyzer.analyze_script_setup(setup);
     let mut summary = setup_analyzer.finish();
-    let mut plain_analyzer = vize_croquis::Analyzer::with_options(options).with_options_api();
+    let mut plain_analyzer = vize_semantic::Analyzer::with_options(options).with_options_api();
     plain_analyzer.analyze_script_plain(script);
     summary.merge_plain_script(plain_analyzer.finish());
     let mut analyzer =
-        vize_croquis::Analyzer::with_summary(options, summary, true).with_options_api();
+        vize_semantic::Analyzer::with_summary(options, summary, true).with_options_api();
     analyzer.analyze_template(&root);
     let summary = analyzer.finish();
     let output = generate_virtual_ts_with_offsets_options_api(
@@ -320,9 +324,10 @@ fn test_options_api_configured_globals_are_not_redeclared_by_the_instance_form()
 }
 "#;
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, "<div>{{ toThousandFilter(1) }}</div>");
-    let mut analyzer = vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full())
-        .with_options_api();
+    let (root, _) = vize_parser::parse(&allocator, "<div>{{ toThousandFilter(1) }}</div>");
+    let mut analyzer =
+        vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full())
+            .with_options_api();
     analyzer.analyze_script_plain(script);
     analyzer.analyze_template(&root);
     let summary = analyzer.finish();
@@ -376,9 +381,10 @@ export default defineComponent({
 "#;
     let allocator = vize_carton::Allocator::new();
     let (root, _) =
-        vize_armature::parse(&allocator, r#"<component :is="as">{{ title }}</component>"#);
-    let mut analyzer = vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full())
-        .with_options_api();
+        vize_parser::parse(&allocator, r#"<component :is="as">{{ title }}</component>"#);
+    let mut analyzer =
+        vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full())
+            .with_options_api();
     analyzer.analyze_script_plain(script);
     analyzer.analyze_template(&root);
     let summary = analyzer.finish();
@@ -417,7 +423,7 @@ fn default_export_expression_retains_its_authored_byte_range() {
         let script_start = source.find('>').unwrap() + 1;
         let script = &source[script_start..source.find("</script>").unwrap()];
         let mut analyzer =
-            vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full());
+            vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full());
         analyzer.analyze_script_plain(script);
         let output = generate_virtual_ts_with_offsets_options_api(
             &analyzer.finish(),

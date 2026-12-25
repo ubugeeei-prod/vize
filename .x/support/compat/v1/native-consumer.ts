@@ -7,7 +7,7 @@ export function nativeConsumer() {
   const installed = process.argv[2] === "--installed";
   const consumer = createRequire(path.resolve("package.json"));
   const entry = installed ? consumer.resolve("@vizejs/native") : process.argv[2]!;
-  const native = consumer(entry) as typeof import("../../../../npm/native/index.js");
+  const native = consumer(entry) as typeof import("../../../../ffi/node/index.js");
   const binary = realpathSync(installed ? createRequire(entry).resolve(process.argv[3]!) : entry);
   if (installed) {
     for (const file of [realpathSync(entry), binary])

@@ -8,7 +8,7 @@ import { pathToFileURL } from "node:url";
 import { inspect } from "node:util";
 import { vueVaporBrowserRuntime, vueVaporVersion } from "./support/vue-vapor-release.mjs";
 const require = createRequire(import.meta.url);
-const ui = createRequire(new URL("../../npm/ui/package.json", import.meta.url));
+const ui = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
 const [providers, output] = process.argv.slice(2);
 fs.mkdirSync(output, { recursive: true });
 const hash = (bytes) => createHash("sha256").update(bytes).digest("hex");

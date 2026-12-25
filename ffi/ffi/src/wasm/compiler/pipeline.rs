@@ -1,18 +1,18 @@
 use crate::{CompileResult, CompilerOptions, template_syntax::resolve_template_syntax};
 use vize_atelier_core::options::{BindingMetadata, CodegenMode, CustomElementMatcher};
-use vize_atelier_dom::{
-    DomCompilerOptions,
-    compile_template_with_custom_elements_template_syntax_codegen_and_experimental_options,
-};
-use vize_atelier_ssr::{
+use vize_compiler_ssr::{
     SsrCompilerExperimentalOptions, SsrCompilerOptions,
     compile_ssr_with_custom_elements_template_syntax_and_experimental_options,
 };
-use vize_atelier_vapor::{
+use vize_compiler_vapor::{
     VaporCompilerExperimentalOptions, VaporCompilerOptions,
     compile_vapor_with_custom_elements_template_syntax_and_experimental_options,
 };
-use vize_l0::Allocator;
+use vize_compiler_vdom::{
+    DomCompilerOptions,
+    compile_template_with_custom_elements_template_syntax_codegen_and_experimental_options,
+};
+use vize_shared_lib::Allocator;
 
 use super::{compiler_codegen_experimental_options, compiler_codegen_options, self_component_name};
 use crate::wasm::ast::build_ast_json;

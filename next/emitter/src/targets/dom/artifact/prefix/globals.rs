@@ -6,7 +6,7 @@
 
 /// Names available independently of a lexical binding.
 pub(crate) fn is_global_allowed(name: &str) -> bool {
-    vize_l0::template_globals::is_vue_template_global(name)
+    vize_shared_lib::template_globals::is_vue_template_global(name)
         || matches!(
             name,
             "require"
@@ -22,7 +22,7 @@ pub(crate) fn is_global_allowed(name: &str) -> bool {
 
 /// An unprefixed global whose value is stable for constant folding and hoisting.
 pub(crate) fn is_constant_global(name: &str) -> bool {
-    vize_l0::template_globals::is_vue_template_global(name)
+    vize_shared_lib::template_globals::is_vue_template_global(name)
 }
 
 pub(super) fn is_generated_filter_helper(name: &str) -> bool {

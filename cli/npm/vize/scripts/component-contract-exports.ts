@@ -49,12 +49,12 @@ export async function componentContractExports(root: string, pending: ReadonlyMa
   const canonical = readFileSync(
     path.join(
       root,
-      "crates/vize_canon/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
+      "typechecker/typechecker/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
     ),
     "utf8",
   );
   const emitter = readFileSync(
-    path.join(root, "crates/vize_canon/src/virtual_ts/scope/component_slots.rs"),
+    path.join(root, "typechecker/typechecker/src/virtual_ts/scope/component_slots.rs"),
     "utf8",
   );
   const nav = /("  type \$NativeNavigationSlots[^\n]+"),/u.exec(emitter);
@@ -62,7 +62,7 @@ export async function componentContractExports(root: string, pending: ReadonlyMa
   const navigation = JSON.parse(nav[1]!) as string;
   const output = new Map<string, string>();
   for (const extension of ["ts", "mts", "cts"]) {
-    const file = `npm/cli/virtual-ts.d.${extension}`;
+    const file = `cli/npm/vize/virtual-ts.d.${extension}`;
     let text = pending.get(file) ?? readFileSync(path.join(root, file), "utf8");
     for (const name of names) {
       const target = name === "$NativeNavigationSlots" ? navigation : canonical;

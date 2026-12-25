@@ -6,12 +6,10 @@
 
 use super::super::types::VizeMapping;
 use crate::virtual_ts::script_facts::ScriptBindings;
+use vize_ast::{DirectiveNode, ElementNode, ExpressionNode, PropNode, RootNode, TemplateChildNode};
 use vize_carton::{CompactString, String, append, camelize, capitalize};
-use vize_croquis::TemplateExpression;
-use vize_l0::ts;
-use vize_relief::{
-    DirectiveNode, ElementNode, ExpressionNode, PropNode, RootNode, TemplateChildNode,
-};
+use vize_semantic::TemplateExpression;
+use vize_shared_lib::ts;
 
 mod arguments;
 mod presence;

@@ -2,14 +2,14 @@ use super::{
     SsrStringPayloadKind, SsrStringPlanErrorKind, SsrStringSegment, SsrStringSegmentKind,
     lower_l2_to_string_plan,
 };
-use vize_l0::Allocator;
-use vize_l1::markup::parse;
-use vize_l2_to_l3::{PartitionKind, lower};
+use vize_ir_l1::markup::parse;
+use vize_ir_l2_to_l3::{PartitionKind, lower};
+use vize_shared_lib::Allocator;
 
 fn with_plan(source: &str, check: impl FnOnce(super::SsrStringPlanLowering<'_, '_>)) {
     let allocator = Allocator::new();
     let (tree, errors) = parse(&allocator, source);
-    let s2 = vize_l1_to_l2::lower(&allocator, &tree, &errors);
+    let s2 = vize_ir_l1_to_l2::lower(&allocator, &tree, &errors);
     let s3 = lower(&allocator, &s2.artifact.root);
     check(lower_l2_to_string_plan(
         &allocator,
@@ -123,9 +123,9 @@ fn custom_directive_values_carry_expression_payloads() {
 fn stale_partition_facts_are_rejected() {
     let allocator = Allocator::new();
     let (tree, errors) = parse(&allocator, "<p>{{ msg }}</p>");
-    let s2 = vize_l1_to_l2::lower(&allocator, &tree, &errors);
+    let s2 = vize_ir_l1_to_l2::lower(&allocator, &tree, &errors);
     let s3 = lower(&allocator, &s2.artifact.root);
-    let mut truncated = vize_l2_to_l3::PartitionAnalysis::new(&allocator);
+    let mut truncated = vize_ir_l2_to_l3::PartitionAnalysis::new(&allocator);
     truncated.push(s3.partition.ops[0]);
 
     let lowered = lower_l2_to_string_plan(&allocator, &s2.artifact.root, &truncated);
@@ -158,8 +158,8 @@ fn host_empty_is_a_typed_refusal_without_corrupting_the_partition_cursor() {
         "/../../tests/_fixtures/tsrx/mount/empty-consumers.tsrx"
     ));
     let allocator = Allocator::new();
-    let module = vize_l1::markup::tsrx::parse(&allocator, source);
-    let lowered = vize_l2::lang::tsrx::lower(&allocator, &module).unwrap();
+    let module = vize_ir_l1::markup::tsrx::parse(&allocator, source);
+    let lowered = vize_ir_l2::lang::tsrx::lower(&allocator, &module).unwrap();
     let root = lowered.regions()[0].artifact().root();
     let partition = lower(&allocator, root);
     let plan = lower_l2_to_string_plan(&allocator, root, &partition.partition);

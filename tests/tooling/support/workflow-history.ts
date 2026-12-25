@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { workflowPredecessor } from "../../../tools/support/ci/workflow-program-history.ts";
+import { workflowPredecessor } from "../../../.x/support/ci/workflow-program-history.ts";
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 
 /** Byte-for-byte predecessor used by historical inverse and release-identity contracts. */

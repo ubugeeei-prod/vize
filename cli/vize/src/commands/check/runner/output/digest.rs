@@ -5,10 +5,10 @@
 
 use std::{fs, path::Path};
 
-use vize_canon::{BatchDiagnostic, SfcBlockType};
-use vize_l0::String;
-use vize_l0::diag::Severity;
-use vize_l0::line_index::LineIndex;
+use vize_shared_lib::String;
+use vize_shared_lib::diag::Severity;
+use vize_shared_lib::line_index::LineIndex;
+use vize_typechecker::{BatchDiagnostic, SfcBlockType};
 
 use crate::render::digest::{DigestOptions, Finding, Representative, attribute_end, render_digest};
 use crate::render::hints::{HINTS, Hint, for_template_type_diagnostic};

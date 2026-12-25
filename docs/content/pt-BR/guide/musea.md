@@ -10,7 +10,7 @@ title: Musea
 
 O Musea é a cadeia de ferramentas de arquivos de arte e galeria de componentes da Vize.
 
-- `vize_musea` é o núcleo Rust para análise de `*.art.vue`, geração de documentos, construção de paletas de props,
+- `vize_gallery` é o núcleo Rust para análise de `*.art.vue`, geração de documentos, construção de paletas de props,
   autogeração de variantes e preparação de dados VRT.
 - `@vizejs/vite-plugin-musea` é a galeria recomendada e o fluxo de trabalho de dev-server atualmente.
 - `musea-vrt` é o CLI para snapshots de regressão visual, auditorias a11y, aprovações, limpeza e
@@ -319,4 +319,4 @@ vize musea new
 
 - `@vizejs/vite-plugin-musea`
 - `@vizejs/musea-mcp-server`
-- `vize_musea`
+- `vize_gallery`

@@ -7,10 +7,10 @@ use corsa::runtime::block_on;
 use lsp_types::{DocumentDiagnosticReport, DocumentDiagnosticReportResult};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_canon::{CorsaBridge, CorsaBridgeConfig, OriginalProgramError};
-use vize_l0::{Allocator, SourceRoot, Span, cstr, line_index::LineBreaks};
-use vize_l2::lang::js::{JsxL2Ir, JsxL2IrProducer};
-use vize_l4::targets::ts::{ProjectionError, SourceKind};
+use vize_compiler_emitter::targets::ts::{ProjectionError, SourceKind};
+use vize_ir_l2::lang::js::{JsxL2Ir, JsxL2IrProducer};
+use vize_shared_lib::{Allocator, SourceRoot, Span, cstr, line_index::LineBreaks};
+use vize_typechecker::{CorsaBridge, CorsaBridgeConfig, OriginalProgramError};
 
 fn owner<'a>(arena: &'a Allocator, source: &'a str, profile: SourceType) -> JsxL2Ir<'a> {
     let block = SourceRoot::new(source).unwrap().whole_block();
@@ -62,8 +62,8 @@ fn range(source: &str, start: usize, length: usize) -> serde_json::Value {
     serde_json::json!({"start":{"line":sl,"character":sc},"end":{"line":el,"character":ec}})
 }
 
-fn file_uri(path: &Path) -> vize_l0::String {
-    let mut uri = vize_l0::String::from("file://");
+fn file_uri(path: &Path) -> vize_shared_lib::String {
+    let mut uri = vize_shared_lib::String::from("file://");
     for byte in path.to_string_lossy().bytes() {
         if byte.is_ascii_alphanumeric() || b"-._~/".contains(&byte) {
             uri.push(char::from(byte));

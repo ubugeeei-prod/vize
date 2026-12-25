@@ -8,7 +8,7 @@
 //! [`SourceType`]: oxc_span::SourceType
 
 use oxc_ast::ast::Program;
-use vize_croquis::{Croquis, Drawer};
+use vize_semantic::{Croquis, Drawer};
 
 /// Analyze a parsed JSX/TSX program, returning the Croquis binding metadata,
 /// scope chain, reactivity tracking, and macro/import information.

@@ -10,8 +10,8 @@ Vize を変更するときに、担当する実装とテストを見つけるた
 パッケージとクレートの関係は [アーキテクチャの概要](./overview.md) で確認し、
 下の [クレートの入口](#クレートエントリーポイント)・[JavaScript パッケージの入口](#javascript-パッケージのエントリ-ポイント) で変更箇所を選んでください。
 
-テンプレートの誤った診断は `vize_croquis` や `vize_patina`、エディターの応答が返らない問題は
-`vize_maestro` が調査の入口です。担当を見つけたら [変更の進め方](#ワークフローの変更) に従い、
+テンプレートの誤った診断は `vize_semantic` や `vize_linter`、エディターの応答が返らない問題は
+`vize_language_server` が調査の入口です。担当を見つけたら [変更の進め方](#ワークフローの変更) に従い、
 小さな再現例と検証を追加してください。
 
 ## リポジトリの構成
@@ -20,16 +20,26 @@ Vize を変更するときに、担当する実装とテストを見つけるた
 
 | パス                        | 内容                                                                                                           |
 | --------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `crates/`                   | 解析、意味解析、コンパイル、lint、整形、型チェック、LSP、CLI、ネイティブバインディングを担当する Rust クレート |
-| `davinci/`                  | 実験段階のレベルクレートと、新しい処理経路の共有基盤                                                           |
-| `npm/`                      | Vite、Nuxt、エディター拡張、Musea の連携、公開パッケージのラッパーを提供する JavaScript パッケージ             |
+| `compiler/` | パーサー、意味解析、SFC・VDOM・Vapor・SSR・JSX のコンパイラ。`next/` は実験段階のレベルクレート |
+| `typechecker/` | 型チェッカー、Volar プラグイン、TypeScript プラグイン |
+| `linter/` | リンター、プラグイン SDK、ESLint・Oxlint・Nuxt 向けパッケージ |
+| `formatter/` | フォーマッター、Prettier 向けパッケージ |
+| `language_server/` | 言語サーバーとエディター拡張 |
+| `gallery/` | コンポーネントギャラリー Musea とそのパッケージ |
+| `inspector/` | インスペクター、doctor、devtools |
+| `tui/` | ターミナル UI の Fresco |
+| `ui/` | Vue の UI ライブラリと Compose ライブラリ |
+| `integrations/` | Vite、Nuxt、Rspack、unplugin などの連携 |
+| `cli/` | `vize` コマンドとその npm パッケージ |
+| `ffi/` | ネイティブと WebAssembly のバインディング |
+| `shared/` | ほかのディレクトリが使う基盤。メモリー管理、文字列、差分計算、i18n |
 | `docs/`                     | 利用者向けドキュメント、アーキテクチャの説明、リリースノート、ドキュメントサイトのテーマ                       |
 | `tests/`                    | 複数のパッケージで使うフィクスチャ、実際のプロジェクト、ツールのテスト、スナップショットの管理                 |
-| `tools/benchmarks/scripts/` | 性能比較のスクリプトと、PR のベンチマーク予算の適用                                                            |
-| `tools/`                    | 製品に含めないリポジトリの自動化                                                                               |
+| `.x/benchmarks/scripts/` | 性能比較のスクリプトと、PR のベンチマーク予算の適用                                                            |
+| `.x/`                    | 製品に含めないリポジトリの自動化                                                                               |
 
 変更が複数のディレクトリにまたがる場合は、通常、利用者が目にする動作を生成する層が実装を担当します。
-たとえば、npm パッケージのテストで見つかったコンパイラの出力の問題も、変更先は `crates/` です。
+たとえば、npm パッケージのテストで見つかったコンパイラの出力の問題も、変更先は `compiler/` です。
 
 ## 言語パイプライン
 
@@ -37,12 +47,12 @@ Vize を変更するときに、担当する実装とテストを見つけるた
 
 ```mermaid
 graph LR
-    Source[".vue source"] --> Armature["vize_armature<br/>tokenize and parse"]
-    Armature --> Relief["vize_relief<br/>AST and options"]
-    Relief --> Croquis["vize_croquis<br/>semantic analysis"]
+    Source[".vue source"] --> Armature["vize_parser<br/>tokenize and parse"]
+    Armature --> Relief["vize_ast<br/>AST and options"]
+    Relief --> Croquis["vize_semantic<br/>semantic analysis"]
     Croquis --> Atelier["atelier crates<br/>compile output"]
     Croquis --> Tools["patina / canon / maestro<br/>tool features"]
-    Atelier --> Vitrine["vize_vitrine<br/>NAPI and WASM"]
+    Atelier --> Vitrine["vize_ffi<br/>NAPI and WASM"]
     Vitrine --> Packages["npm packages"]
 ```
 
@@ -52,20 +62,20 @@ graph LR
 
 | 変更の対象                         | 調査の入口                             | 次に確認するもの                                                        |
 | ---------------------------------- | -------------------------------------- | ----------------------------------------------------------------------- |
-| テンプレートの構文解析             | `crates/vize_armature/src/lib.rs`      | パーサーのフィクスチャと、期待する AST のスナップショット               |
-| AST の構造・コンパイラのオプション | `crates/vize_relief/src/lib.rs`        | 後続のコンパイラ・lint・フォーマッタからの呼び出し                      |
-| テンプレートの意味解析             | `crates/vize_croquis/src/lib.rs`       | スコープ、バインディング、リアクティビティ、仮想 TypeScript の補助処理  |
-| 共通のコンパイラ処理               | `crates/vize_atelier_core/src/lib.rs`  | 各バックエンドの atelier クレート                                       |
-| クライアント用テンプレートの出力   | `crates/vize_atelier_dom/src/lib.rs`   | 生成コードのスナップショットと、実行時のフィクスチャのテスト            |
-| Vapor の出力                       | `crates/vize_atelier_vapor/src/lib.rs` | Vapor 固有のルールと、実際のプロジェクトのフィクスチャの出力            |
-| SSR の出力                         | `crates/vize_atelier_ssr/src/lib.rs`   | SSR のスナップショット、エスケープ、ハイドレーションの動作              |
-| SFC 全体の処理                     | `crates/vize_atelier_sfc/src/lib.rs`   | スクリプト・テンプレート・スタイル・HMR・ソースマップの処理経路         |
-| lint ルール                        | `crates/vize_patina/src/lib.rs`        | ルールのスナップショットと、各言語の診断                                |
-| 型チェック                         | `crates/vize_canon/src/lib.rs`         | 生成する仮想 TS と `corsa-bind` の診断                                  |
-| LSP の動作                         | `crates/vize_maestro/src/lib.rs`       | サーバーのハンドラー、仮想ドキュメント、エディターの基本動作のテスト    |
-| 整形                               | `crates/vize_glyph/src/lib.rs`         | 整形後の文字列を照合するスナップショット                                |
-| ネイティブ・WASM バインディング    | `crates/vize_vitrine/src/lib.rs`       | npm パッケージのラッパーと、生成する型宣言                              |
-| CLI の動作                         | `crates/vize/src/main.rs`              | コマンドのモジュール、スナップショット、build・check・lint の統合テスト |
+| テンプレートの構文解析             | `compiler/parser/src/lib.rs`      | パーサーのフィクスチャと、期待する AST のスナップショット               |
+| AST の構造・コンパイラのオプション | `compiler/ast/src/lib.rs`        | 後続のコンパイラ・lint・フォーマッタからの呼び出し                      |
+| テンプレートの意味解析             | `semantic/semantic/src/lib.rs`       | スコープ、バインディング、リアクティビティ、仮想 TypeScript の補助処理  |
+| 共通のコンパイラ処理               | `compiler/legacy/atelier_core/src/lib.rs`  | 各バックエンドの atelier クレート                                       |
+| クライアント用テンプレートの出力   | `compiler/vdom/src/lib.rs`   | 生成コードのスナップショットと、実行時のフィクスチャのテスト            |
+| Vapor の出力                       | `compiler/vapor/src/lib.rs` | Vapor 固有のルールと、実際のプロジェクトのフィクスチャの出力            |
+| SSR の出力                         | `compiler/ssr/src/lib.rs`   | SSR のスナップショット、エスケープ、ハイドレーションの動作              |
+| SFC 全体の処理                     | `compiler/sfc/src/lib.rs`   | スクリプト・テンプレート・スタイル・HMR・ソースマップの処理経路         |
+| lint ルール                        | `linter/linter/src/lib.rs`        | ルールのスナップショットと、各言語の診断                                |
+| 型チェック                         | `typechecker/typechecker/src/lib.rs`         | 生成する仮想 TS と `corsa-bind` の診断                                  |
+| LSP の動作                         | `language_tools/server/src/lib.rs`       | サーバーのハンドラー、仮想ドキュメント、エディターの基本動作のテスト    |
+| 整形                               | `formatter/formatter/src/lib.rs`         | 整形後の文字列を照合するスナップショット                                |
+| ネイティブ・WASM バインディング    | `ffi/ffi/src/lib.rs`       | npm パッケージのラッパーと、生成する型宣言                              |
+| CLI の動作                         | `cli/vize/src/main.rs`              | コマンドのモジュール、スナップショット、build・check・lint の統合テスト |
 
 まず、各クレートの公開エントリーポイントからたどってください。多くのクレートの `lib.rs` は短く、
 実際に変更する内部モジュールを再エクスポートしています。
@@ -76,11 +86,11 @@ graph LR
 
 | パッケージ                  | ソースの入口                                                       | Rust 側との接点                                            |
 | --------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------- |
-| `@vizejs/vite-plugin`       | `npm/builder/vite/src/index.ts`                                    | `vize_vitrine` のバインディングを提供する `@vizejs/native` |
-| `@vizejs/nuxt`              | `npm/framework/nuxt/src/index.ts`                                  | Vite プラグインのオプションとコンポーネント連携            |
-| `@vizejs/wasm`              | `vize_vitrine` の WASM エクスポートから生成するパッケージ          | `crates/vize_vitrine/src/wasm`                             |
-| `@vizejs/vite-plugin-musea` | `npm/builder/vite-musea/src/index.ts` と関連するパッケージのコード | バインディングで公開する `vize_musea` の API               |
-| `oxlint-plugin-vize`        | `npm/linter/oxlint/src/index.ts`                                          | バインディングで取得する `vize_patina` の診断              |
+| `@vizejs/vite-plugin`       | `builders/vite/src/index.ts`                                    | `vize_ffi` のバインディングを提供する `@vizejs/native` |
+| `@vizejs/nuxt`              | `builders/nuxt/src/index.ts`                                  | Vite プラグインのオプションとコンポーネント連携            |
+| `@vizejs/wasm`              | `vize_ffi` の WASM エクスポートから生成するパッケージ          | `ffi/ffi/src/wasm`                             |
+| `@vizejs/vite-plugin-musea` | `gallery/adapters/vite-plugin/src/index.ts` と関連するパッケージのコード | バインディングで公開する `vize_gallery` の API               |
+| `oxlint-plugin-vize`        | `linter/adapters/oxlint/src/index.ts`                                          | バインディングで取得する `vize_linter` の診断              |
 
 パッケージのテストでは連携を確認し、言語の意味に関わる動作は Rust のテストで確認してください。
 パッケージ側では主に、オプション、仮想モジュール、HMR、ネイティブ呼び出しが正しく接続されることを検証します。
@@ -117,14 +127,14 @@ vendor の出力、カバレッジの出力、ビルドディレクトリは集�
 
 ## ツールスクリプト
 
-リポジトリの自動化では、TypeScript (`.ts`) に統一する方針です。コマンドは `tools/commands/` に、
-共通の補助処理は用途に応じて `tools/support/` に置きます。
+リポジトリの自動化では、TypeScript (`.ts`) に統一する方針です。コマンドは `.x/commands/` に、
+共通の補助処理は用途に応じて `.x/support/` に置きます。
 
 既存の Rust Script (`.rs`) や Node (`.mjs`) のスクリプトは、まだ残っています。
 すべてが移行済みというわけではありません。新しい処理は TypeScript で書き、既存のスクリプトを移行するときは、
 公開しているタスク名、引数、出力、呼び出し元との互換性を保ちながら進めてください。
 
-ルートのタスクは `tools/config/vite-plus/task-commands.ts` でコマンドの呼び出しをまとめています。
+ルートのタスクは `.x/config/vite-plus/task-commands.ts` でコマンドの呼び出しをまとめています。
 既存の Rust Script には `rustTool` を使う呼び出しがあるため、対応するスクリプトを移行するまでは維持します。
 利用側では、インラインコマンドではなく、安定したタスク名を使ってください。
 

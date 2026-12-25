@@ -1,5 +1,5 @@
 ---
-source: crates/vize/tests/project_config_cli.rs
+source: cli/vize/tests/project_config_cli.rs
 expression: "serde_json::to_string_pretty(&support::normalized_report(root,\nreport)).unwrap()"
 ---
 [

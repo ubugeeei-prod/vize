@@ -1,13 +1,13 @@
 use super::{custody, inputs, successor};
 use inputs::{FILENAME, Fixture, Inputs, sha256};
 use serde_json::{Value, json};
-use vize_atelier_sfc::{
+use vize_compiler_emitter::write::EmitDocument;
+use vize_compiler_sfc::{
     NativeSelectedSfcDomOptions, NativeSsrSfcCompileOptions, NativeVaporSfcCompileOptions,
     compile_native_selected_sfc_dom, compile_native_ssr_sfc, compile_native_vapor_sfc,
 };
-use vize_l0::{Allocator, String, ToCompactString, cstr};
-use vize_l1_to_l2::native_file::{NativeSelectedSfcIssueKind, NativeSelectedSfcObservation};
-use vize_l4::write::EmitDocument;
+use vize_ir_l1_to_l2::native_file::{NativeSelectedSfcIssueKind, NativeSelectedSfcObservation};
+use vize_shared_lib::{Allocator, String, ToCompactString, cstr};
 
 #[derive(Clone, Copy)]
 pub enum Target {

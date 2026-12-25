@@ -5,8 +5,8 @@ use futures::task::noop_waker_ref;
 use tower_lsp::lsp_types::{
     FoldingRange, FoldingRangeKind, Position, Range, TextDocumentContentChangeEvent, Url,
 };
-use vize_l0::config::{VueDialect, VueVersion};
-use vize_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
+use vize_ir_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
+use vize_shared_lib::config::{VueDialect, VueVersion};
 
 use crate::document::DocumentStore;
 use crate::runtime::block_on;

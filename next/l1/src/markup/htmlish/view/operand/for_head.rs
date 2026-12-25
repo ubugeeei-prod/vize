@@ -1,7 +1,7 @@
 //! Whole once-retained Vue For observations at their genuine selected header.
 
 use alloc::boxed::Box;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use super::super::{AttributeView, SelectedTemplateComponent, TemplateGrammar};
 use super::{AttributeOperandError, origin::Origin};
@@ -37,14 +37,14 @@ impl<'a> From<AttributeOperandError> for AttributeForHeadFailure<'a> {
 /// No caller value, source range, language, allocator or raw AST can assemble it.
 ///
 /// ```compile_fail
-/// use vize_l1::markup::AttributeForHead;
+/// use vize_ir_l1::markup::AttributeForHead;
 /// fn requires_clone<T: Clone>() {}
 /// requires_clone::<AttributeForHead<'static>>();
 /// ```
 ///
 /// ```compile_fail,E0616
-/// use vize_l1::embed::syntax::ForHead;
-/// use vize_l1::markup::AttributeForHead;
+/// use vize_ir_l1::embed::syntax::ForHead;
+/// use vize_ir_l1::markup::AttributeForHead;
 /// fn substitute<'a>(owner: &mut AttributeForHead<'a>, head: ForHead<'a>) {
 ///     owner.syntax = head;
 /// }
@@ -148,7 +148,7 @@ impl<'a> AttributeForHead<'a> {
 /// Short actual header/For join, without File/body, scope or execution completion.
 ///
 /// ```compile_fail,E0515
-/// use vize_l1::markup::{AttributeView, AttributeForHead,
+/// use vize_ir_l1::markup::{AttributeView, AttributeForHead,
 ///     AttributeForHeadView, SelectedTemplateComponent};
 /// fn escape<'s, 'a>(owner: AttributeForHead<'a>,
 ///     selected: &'s SelectedTemplateComponent<'a>, attribute: AttributeView<'s, 'a>)
@@ -158,7 +158,7 @@ impl<'a> AttributeForHead<'a> {
 /// ```
 ///
 /// ```compile_fail,E0515
-/// use vize_l1::markup::{AttributeView, AttributeForHead,
+/// use vize_ir_l1::markup::{AttributeView, AttributeForHead,
 ///     AttributeForHeadView, SelectedTemplateComponent};
 /// fn escape_selected<'s, 'a>(owner: &'s AttributeForHead<'a>,
 ///     selected: SelectedTemplateComponent<'a>, attribute: AttributeView<'s, 'a>)

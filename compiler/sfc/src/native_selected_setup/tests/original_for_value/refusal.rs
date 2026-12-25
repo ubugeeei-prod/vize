@@ -1,6 +1,6 @@
 use super::*;
-use vize_l3::decision::dom::DomUnsupported;
-use vize_l4::targets::dom::DomErrorKind;
+use vize_compiler_emitter::targets::dom::DomErrorKind;
+use vize_ir_l3::decision::dom::DomUnsupported;
 
 #[test]
 fn only_current_value_singleton_admits_while_outer_literal_mixed_and_compound_bodies_refuse() {
@@ -65,7 +65,7 @@ fn generic_and_neutral_same_mutable_owner_keep_operation_refusal() {
         let [interpolation] = file.native_interpolations() else {
             panic!("one original Vue interpolation, never literal braces");
         };
-        let vize_l2::file::NativeL2IrInterpolationState::Admitted(node) = interpolation.state()
+        let vize_ir_l2::file::NativeL2IrInterpolationState::Admitted(node) = interpolation.state()
         else {
             panic!("normally attached original interpolation");
         };
@@ -90,12 +90,12 @@ fn generic_and_neutral_same_mutable_owner_keep_operation_refusal() {
                 .expression()
                 .unwrap()
         ));
-        let generic = vize_l3::decision::build_dom_file_decisions(file).unwrap();
+        let generic = vize_ir_l3::decision::build_dom_file_decisions(file).unwrap();
         assert_eq!(
             generic.dom().unwrap().unsupported()[0].reason,
             DomUnsupported::Operation
         );
-        let neutral = vize_l3::decision::template::build_template_dom_decisions(
+        let neutral = vize_ir_l3::decision::template::build_template_dom_decisions(
             compiled
                 .observation()
                 .admitted()
@@ -129,12 +129,12 @@ fn display_helper_alias_keeps_original_lower_reserved_alias_owner() {
         .map(|file| file.rejected_for_heads())
         .or_else(|| owner.rejected_file().map(|file| file.rejected_for_heads()))
         .unwrap();
-    let [vize_l2::file::RejectedL2IrFor::Resolution { input, error }] = rejected else {
+    let [vize_ir_l2::file::RejectedL2IrFor::Resolution { input, error }] = rejected else {
         panic!("whole reserved alias input");
     };
     assert_eq!(
         error.kind,
-        vize_l2::resolution::ForResolutionErrorKind::ReservedAlias
+        vize_ir_l2::resolution::ForResolutionErrorKind::ReservedAlias
     );
     assert_eq!(input.operand().raw_value(), "_toDisplayString in count");
     assert_eq!(input.aliases().len(), 1);
@@ -163,9 +163,9 @@ fn syntax_hole_keeps_whole_for_setup_and_original_body_without_read_admission() 
     let owner = compiled.observation().original().template().unwrap();
     assert_eq!(
         owner.view().err().unwrap().kind,
-        vize_l2::lang::js::NativeTemplateIssueKind::Interpolation(
-            vize_l2::lang::js::NativeInterpolationInputError::Hole(
-                vize_l1::embed::syntax::EmbedHole::Syntax
+        vize_ir_l2::lang::js::NativeTemplateIssueKind::Interpolation(
+            vize_ir_l2::lang::js::NativeInterpolationInputError::Hole(
+                vize_ir_l1::embed::syntax::EmbedHole::Syntax
             )
         )
     );
@@ -184,10 +184,10 @@ fn syntax_hole_keeps_whole_for_setup_and_original_body_without_read_admission() 
     };
     assert_eq!(
         record.state(),
-        vize_l2::file::NativeL2IrInterpolationState::Refused(
-            vize_l2::lang::js::NativeTemplateIssueKind::Interpolation(
-                vize_l2::lang::js::NativeInterpolationInputError::Hole(
-                    vize_l1::embed::syntax::EmbedHole::Syntax
+        vize_ir_l2::file::NativeL2IrInterpolationState::Refused(
+            vize_ir_l2::lang::js::NativeTemplateIssueKind::Interpolation(
+                vize_ir_l2::lang::js::NativeInterpolationInputError::Hole(
+                    vize_ir_l1::embed::syntax::EmbedHole::Syntax
                 )
             )
         )
@@ -195,7 +195,7 @@ fn syntax_hole_keeps_whole_for_setup_and_original_body_without_read_admission() 
     assert_eq!(record.input().operand().raw_content(), "item +");
     assert_eq!(
         record.input().operand().syntax().hole(),
-        Some(vize_l1::embed::syntax::EmbedHole::Syntax)
+        Some(vize_ir_l1::embed::syntax::EmbedHole::Syntax)
     );
     assert!(core::ptr::eq(
         record.input().operand().syntax().source().authored_root(),

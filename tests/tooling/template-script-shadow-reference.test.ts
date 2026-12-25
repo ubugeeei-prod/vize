@@ -71,7 +71,7 @@ const corpusBytes = readFileSync(path.join(fixtureRoot, "cases.json"));
 const corpus = JSON.parse(corpusBytes.toString("utf8")) as Corpus;
 const oracle = createRequire(
   path.join(
-    process.env.VIZE_ESLINT_ORACLE_ROOT ?? path.join(root, "tools/benchmarks/scripts"),
+    process.env.VIZE_ESLINT_ORACLE_ROOT ?? path.join(root, ".x/benchmarks/scripts"),
     "package.json",
   ),
 );
@@ -84,7 +84,7 @@ const digest = (bytes: Buffer | string) => createHash("sha256").update(bytes).di
 test("original n8n sources and zero-budget findings retain their exact immutable inputs", () => {
   assert.equal(
     digest(corpusBytes),
-    "5dcd654c0d98d50a293d2aa544ac6b75873e5049ff3c0660efeb33303554fcfe",
+    "1887d9da125a794011e1976ad25f41f2bef6d7b66e6013b90acf534ed3e5c382",
   );
   assert.equal(corpus.schema, "vize.template-script-shadow-correctness");
   assert.equal(corpus.version, 1);

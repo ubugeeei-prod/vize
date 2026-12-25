@@ -1,7 +1,7 @@
 use std::ops::Deref;
 
 use tower_lsp::lsp_types::Diagnostic;
-use vize_canon::corsa_bridge::DiagnosticPhase;
+use vize_typechecker::corsa_bridge::DiagnosticPhase;
 
 /// Native ownership retained internally, independently of the published wire.
 #[derive(Clone, Debug, PartialEq)]

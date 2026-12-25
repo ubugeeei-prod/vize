@@ -31,8 +31,8 @@ use crate::context::LintContext;
 use crate::diagnostic::{Fix, LintDiagnostic, Severity, TextEdit};
 use crate::markup::{MarkupContext, MarkupElement, MarkupRule, MarkupTraversal};
 use crate::rule::{Rule, RuleCategory, RuleHooks, RuleMeta};
-use vize_l0::{FxHashSet, String, cstr};
-use vize_relief::ElementNode;
+use vize_ast::ElementNode;
+use vize_shared_lib::{FxHashSet, String, cstr};
 
 pub(super) static META: RuleMeta = RuleMeta {
     name: "ecosystem/tailwind-no-duplicate-classes",

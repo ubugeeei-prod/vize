@@ -6,10 +6,10 @@
 
 use std::sync::{Arc, mpsc::Receiver};
 use tower_lsp::lsp_types::{Location, Position};
-use vize_l0::{Allocator, Span};
-use vize_l1_to_l2::native_file::lower_selected_sfc_native;
-use vize_l2::file::L2Ir;
-use vize_l2::query::{Model, TemplateSymbolRef};
+use vize_ir_l1_to_l2::native_file::lower_selected_sfc_native;
+use vize_ir_l2::file::L2Ir;
+use vize_ir_l2::query::{Model, TemplateSymbolRef};
+use vize_shared_lib::{Allocator, Span};
 
 use super::super::{
     NavigationRefusal, SourceSnapshot, coordinates,
@@ -53,7 +53,7 @@ pub(in crate::source_project::navigation) fn run(
         let Some(file) = template.file() else {
             return refused(receiver, &control, NavigationRefusal::Projection);
         };
-        let lines = vize_l0::line_index::LineBreaks::Lsp
+        let lines = vize_shared_lib::line_index::LineBreaks::Lsp
             .line_starts(snapshot.source())
             .collect::<Vec<_>>();
         let query = SelectedNavigation {

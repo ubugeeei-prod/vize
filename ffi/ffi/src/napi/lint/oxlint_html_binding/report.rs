@@ -4,8 +4,8 @@ use super::super::oxlint_html::Operation;
 use super::dto::OxlintHtmlOptions;
 use std::fmt::Write;
 use std::panic::{AssertUnwindSafe, catch_unwind};
-use vize_l0::cstr;
-use vize_patina::Severity;
+use vize_linter::Severity;
+use vize_shared_lib::cstr;
 
 mod diagnostic;
 mod message;

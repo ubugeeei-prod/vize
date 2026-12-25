@@ -13,7 +13,7 @@ use std::path::{Path, PathBuf};
 
 use tower_lsp::lsp_types::{InitializeParams, Url, WorkspaceFolder, WorkspaceFoldersChangeEvent};
 use vize_carton::config::matcher::{LintPlanScope, ProjectIgnoreSet};
-use vize_l0::config::{
+use vize_shared_lib::config::{
     ConfigDocument, ConfigLintRuleOptions, LinterConfig, LinterConfigPlanWithConfigRuleOptions,
     LinterFeatureFlags,
 };

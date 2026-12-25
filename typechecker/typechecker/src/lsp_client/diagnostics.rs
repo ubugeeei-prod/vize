@@ -8,7 +8,7 @@ use crate::file_uri::file_uri_to_path;
 use crate::lsp_client::shared_text::DocumentTexts;
 use corsa::{CorsaError, runtime::block_on};
 use std::time::Duration;
-use vize_l0::{FxHashMap, String, cstr};
+use vize_shared_lib::{FxHashMap, String, cstr};
 
 type DiagnosticBatch = Vec<(String, Vec<LspDiagnostic>)>;
 type EditorLspDiagnosticDocuments = DocumentTexts;

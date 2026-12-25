@@ -1,6 +1,6 @@
 use crate::{NativeSfcCompileOptions, compile_native_sfc};
 use serde_json::Value;
-use vize_l0::{Allocator, String, cstr};
+use vize_shared_lib::{Allocator, String, cstr};
 
 macro_rules! require {
     ($condition:expr, $($message:tt)+) => {
@@ -129,7 +129,7 @@ fn capture_pack(pack: Value, count: usize, capture_env: &str, schema: &str) -> R
             .map_err(|_| "descriptor")?
             .setup()
             .ok_or("selected setup")?;
-        let setup = vize_l2::lang::js::VueSetup::checked(
+        let setup = vize_ir_l2::lang::js::VueSetup::checked(
             file,
             selected,
             original
@@ -157,12 +157,12 @@ fn capture_pack(pack: Value, count: usize, capture_env: &str, schema: &str) -> R
                 "{id}: root setup scope"
             );
             require!(
-                declaration.initializer == vize_l2::file::InitializerKind::PrimitiveLiteral,
+                declaration.initializer == vize_ir_l2::file::InitializerKind::PrimitiveLiteral,
                 "{id}: original primitive fact"
             );
             if let Some(immutable) = fixture.get("immutableBindings").and_then(Value::as_array) {
                 require!(
-                    (declaration.kind == vize_l2::file::DeclarationKind::Const)
+                    (declaration.kind == vize_ir_l2::file::DeclarationKind::Const)
                         == immutable.contains(name),
                     "{id}: genuine immutable declaration class"
                 );
@@ -172,7 +172,7 @@ fn capture_pack(pack: Value, count: usize, capture_env: &str, schema: &str) -> R
     }
     if let Some(path) = std::env::var_os(capture_env) {
         std::fs::write(path, serde_json::to_vec_pretty(&serde_json::json!({
-            "schema":schema, "adapter":"vize_atelier_sfc::compile_native_sfc", "fixtures":capture
+            "schema":schema, "adapter":"vize_compiler_sfc::compile_native_sfc", "fixtures":capture
         })).map_err(|error|cstr!("{error}"))?).map_err(|error|cstr!("{error}"))?;
     }
     Ok(())

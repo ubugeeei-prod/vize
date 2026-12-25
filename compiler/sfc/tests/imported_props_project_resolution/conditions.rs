@@ -266,17 +266,17 @@ fn pinned_source_condition_project_retains_its_complete_ssr_module() {
     }
     let filename = project.path().join("Layout.vue");
     write(project.path(), "Layout.vue", source);
-    let parse = vize_atelier_sfc::SfcParseOptions {
+    let parse = vize_compiler_sfc::SfcParseOptions {
         filename: filename.to_string_lossy().as_ref().into(),
         ..Default::default()
     };
-    let descriptor = vize_atelier_sfc::parse_sfc(source, parse.clone()).unwrap();
-    let mut options = vize_atelier_sfc::SfcCompileOptions {
+    let descriptor = vize_compiler_sfc::parse_sfc(source, parse.clone()).unwrap();
+    let mut options = vize_compiler_sfc::SfcCompileOptions {
         parse,
         ..Default::default()
     };
     options.template.ssr = true;
-    let result = vize_atelier_sfc::compile_sfc(&descriptor, options).unwrap();
+    let result = vize_compiler_sfc::compile_sfc(&descriptor, options).unwrap();
     assert_eq!(result.errors.len(), 0, "{ROOT}");
     assert_eq!(
         result.code.as_str(),

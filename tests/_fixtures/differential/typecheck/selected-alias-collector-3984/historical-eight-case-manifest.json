@@ -12,19 +12,19 @@
       "gitBlob": "000f5a06afe7bdfe0d1045c554d5c0eb0d3e2910"
     },
     {
-      "path": "crates/vize/src/commands/check/imports_aliases.rs",
+      "path": "cli/vize/src/commands/check/imports_aliases.rs",
       "bytes": 8040,
       "sha256": "5a612ebb5f2e263a404c8692fc5847862929842e07d837c0e6eb1d22bf4ffd5b",
       "gitBlob": "ef212910d8cb4e806e313e0d069365e100f875ec"
     },
     {
-      "path": "crates/vize_canon/src/batch/virtual_project/dependency_scan/resolution.rs",
+      "path": "typechecker/typechecker/src/batch/virtual_project/dependency_scan/resolution.rs",
       "bytes": 7255,
       "sha256": "3d97f55712486403c0accc0db1121391ab70140177deb8630ce591e4df4781e8",
       "gitBlob": "8a52bdbcbbc28be6b9a704a4cceab0fefe8620d3"
     },
     {
-      "path": "docs/davinci/decisions/2026-10-10-path-alias-pattern-selection.md",
+      "path": "docs/next/decisions/2026-10-10-path-alias-pattern-selection.md",
       "bytes": 5710,
       "sha256": "289eb163961104eccce92d79f88a6ff65e2e659e2512745f63351668a117595c",
       "gitBlob": "0b0a03818cd2f650533dc7dc855266c771d0e02e"

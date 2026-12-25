@@ -183,7 +183,7 @@ fn carried_family_keeps_fresh_script_parser_errors() {
             stale_syntax.into(),
             super::NativeDiagnostic {
                 diagnostic: semantic.clone(),
-                phase: vize_canon::corsa_bridge::DiagnosticPhase::Semantic,
+                phase: vize_typechecker::corsa_bridge::DiagnosticPhase::Semantic,
             },
             unknown.clone().into(),
         ],
@@ -209,7 +209,7 @@ fn carried_family_keeps_fresh_script_parser_errors() {
 #[test]
 fn an_unparsed_script_family_keeps_only_checker_syntax_errors() {
     use super::{NativeDiagnostic, NativeFamily, ScriptSyntax};
-    use vize_canon::corsa_bridge::DiagnosticPhase;
+    use vize_typechecker::corsa_bridge::DiagnosticPhase;
 
     let finding = |phase, code, message: &str| NativeDiagnostic {
         diagnostic: Diagnostic {

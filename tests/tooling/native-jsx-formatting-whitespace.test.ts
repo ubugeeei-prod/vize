@@ -9,10 +9,7 @@ import babel, { type PluginObj } from "@babel/core";
 import jsx from "@vue/babel-plugin-jsx";
 import { Window } from "happy-dom";
 
-const fixture = new URL(
-  "../../davinci/vize_l2/tests/fixtures/jsx-formatting-whitespace/",
-  import.meta.url,
-);
+const fixture = new URL("../../next/l2/tests/fixtures/jsx-formatting-whitespace/", import.meta.url);
 const inputPath = new URL("cases.json", fixture);
 const input = readFileSync(inputPath, "utf8");
 const cases = JSON.parse(input).cases as Array<{

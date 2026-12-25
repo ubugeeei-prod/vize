@@ -1,9 +1,12 @@
 <h1 align="center">
-  <img src="https://raw.githubusercontent.com/ubugeeei-prod/vize/main/assets/crates/vize_curator.svg" alt="vize_curator logo" width="120" height="120" /><br>
-  vize_curator
+  <img src="https://raw.githubusercontent.com/ubugeeei-prod/vize/main/assets/crates/vize_curator.svg" alt="vize_inspector logo" width="120" height="120" /><br>
+  vize_inspector
 </h1>
 
-`vize_curator` contains local-only inspection and reporting helpers for Vize.
+> **Experimental.** This package can change in any release. See the
+> [support tiers](https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#rust-crate-support-tiers).
+
+`vize_inspector` contains local-only inspection and reporting helpers for Vize.
 
 The crate is not published. It is meant for developer workflows that package
 compiler inspector payloads, agent-readable reports, graph metadata, and profile

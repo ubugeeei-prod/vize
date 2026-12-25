@@ -1,4 +1,4 @@
-// Real VS Code (pinned in CI) with the packaged `editors/vscode/dist/vize.vsix`
+// Real VS Code (pinned in CI) with the packaged `language_tools/editors/vscode/dist/vize.vsix`
 // installed into an isolated profile; `vscode-suite.cjs` plays the scenario
 // through VS Code's own provider commands inside the extension host, so
 // every request is built by vscode-languageclient.
@@ -8,7 +8,7 @@ import path from "node:path";
 
 import { repoRoot, suiteRoot, type Driver, type DriverContext } from "../support/context.ts";
 
-const extensionRoot = path.join(repoRoot, "editors", "vscode");
+const extensionRoot = path.join(repoRoot, "language_tools", "editors", "vscode");
 const vscodeVersion = process.env.VIZE_TEST_VSCODE_VERSION ?? "1.107.1";
 
 async function run(context: DriverContext): Promise<void> {

@@ -6,15 +6,15 @@
 //! need their own scope (`v-for` bodies and scoped-slot bodies) and the semantic
 //! component calls that carry the props contract.
 
-use vize_carton::{String as CompactString, ToCompactString};
-use vize_relief::{
+use vize_ast::{
     ElementNode, ExpressionNode, RootNode, TemplateChildNode,
     elements::PropNode,
     expressions::{CompoundExpressionChild, CompoundExpressionNode},
 };
+use vize_carton::{String as CompactString, ToCompactString};
 
 use super::{JsxEmit, JsxExpr, component, slot};
-use vize_atelier_jsx::StyleExprSpan;
+use vize_compiler_jsx::StyleExprSpan;
 
 pub(super) fn collect_root_expressions(
     root: &RootNode<'_>,
@@ -29,7 +29,7 @@ pub(super) fn collect_root_expressions(
 ///
 /// The style block is extracted out of the rendered tree (#1495), so its
 /// `${expr}` interpolations are recovered separately on
-/// [`LoweredRoot::scoped_style_exprs`](vize_atelier_jsx::LoweredRoot). Each
+/// [`LoweredRoot::scoped_style_exprs`](vize_compiler_jsx::LoweredRoot). Each
 /// references script values in the component scope (`props`, setup-scope
 /// bindings, the `Ctx` context), so re-emitting it through the same sink and
 /// scope as the root's JSX expressions type-checks it, with its mapping pointing
@@ -242,7 +242,7 @@ fn collect_element(
         out.push(JsxEmit::Component(component));
     }
     let native = check_native_props
-        && element.tag_type == vize_relief::ElementType::Element
+        && element.tag_type == vize_ast::ElementType::Element
         && vize_carton::is_native_tag(element.tag);
     for (index, prop) in element.props.iter().enumerate() {
         if Some(index) == guard_index {
@@ -262,8 +262,8 @@ fn collect_element(
     );
 }
 
-fn collect_text_call(content: &vize_relief::TextCallContent<'_>, out: &mut Vec<JsxEmit>) {
-    use vize_relief::TextCallContent;
+fn collect_text_call(content: &vize_ast::TextCallContent<'_>, out: &mut Vec<JsxEmit>) {
+    use vize_ast::TextCallContent;
     match content {
         TextCallContent::Interpolation(interpolation) => {
             collect_expression(&interpolation.content, out);
@@ -278,7 +278,7 @@ fn native_prop(tag: &str, prop: &PropNode<'_>) -> Option<JsxEmit> {
         PropNode::Attribute(attribute) => {
             let value = match attribute.value.as_ref() {
                 Some(text) => JsxExpr {
-                    content: if (vize_l0::is_boolean_attr(attribute.name)
+                    content: if (vize_shared_lib::is_boolean_attr(attribute.name)
                         && (text.content.is_empty()
                             || text.content.eq_ignore_ascii_case(attribute.name)))
                         || (attribute.name.eq_ignore_ascii_case("contenteditable")
@@ -293,7 +293,7 @@ fn native_prop(tag: &str, prop: &PropNode<'_>) -> Option<JsxEmit> {
                 },
                 None => JsxExpr {
                     content: CompactString::from(
-                        if vize_l0::is_boolean_attr(attribute.name)
+                        if vize_shared_lib::is_boolean_attr(attribute.name)
                             || attribute.name.eq_ignore_ascii_case("contenteditable")
                         {
                             "true"
@@ -398,7 +398,7 @@ fn collect_compound(compound: &CompoundExpressionNode<'_>, out: &mut Vec<JsxEmit
     }
 }
 
-fn push_expr(content: &str, loc: &vize_relief::SourceLocation, out: &mut Vec<JsxEmit>) {
+fn push_expr(content: &str, loc: &vize_ast::SourceLocation, out: &mut Vec<JsxEmit>) {
     if let Some(expr) = jsx_expr(content, loc.span.start, loc.span.end) {
         out.push(JsxEmit::Expr(expr));
     }

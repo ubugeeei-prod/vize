@@ -1,10 +1,10 @@
 //! Creusot proves the composition laws of UTF-8 well-formedness (`utf8.rs`)
 //! for sequences of every length, and that `is_well_formed` decides it.
 //! This file is the library root of `tests/formal/creusot/utf8` and is not
-//! part of `vize_l0`'s module tree.
+//! part of `vize_shared_lib`'s module tree.
 //!
 //! The unchecked conversions in the product (see
-//! docs/davinci/decisions/2026-11-24-unsafe-model-checking.md) each claim
+//! docs/next/decisions/2026-11-24-unsafe-model-checking.md) each claim
 //! that their buffer is a concatenation of well-formed pieces and ASCII
 //! bytes, or that they copied a source range whose ends sit at ASCII bytes.
 //! The lemmas below are those claims' general step: concatenation keeps

@@ -1,6 +1,6 @@
 use std::path::{Path, PathBuf};
 
-use vize_l0::FxHashSet;
+use vize_shared_lib::FxHashSet;
 
 use crate::commands::check::path_cache::CanonicalPathCache;
 

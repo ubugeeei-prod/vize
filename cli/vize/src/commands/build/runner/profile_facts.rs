@@ -3,9 +3,9 @@
 use std::{path::Path, time::Duration};
 
 use vize_atelier_core::TemplateSyntaxMode;
-use vize_l0::config::VueVersion;
-use vize_l0::profiler::global_profiler;
-use vize_l0::{String, cstr};
+use vize_shared_lib::config::VueVersion;
+use vize_shared_lib::profiler::global_profiler;
+use vize_shared_lib::{String, cstr};
 
 use crate::commands::build::config::FileProfile;
 

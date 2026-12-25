@@ -1,5 +1,5 @@
 use lightningcss::stylesheet::{ParserOptions, StyleSheet};
-use vize_glyph::{FormatOptions, format_sfc, format_style};
+use vize_formatter::{FormatOptions, format_sfc, format_style};
 
 #[test]
 fn comments_inside_rule_preludes_keep_the_authored_css() {

@@ -7,7 +7,7 @@ use crate::types::world::{
 };
 use std::sync::Arc;
 use vize_carton::{CompactString, cstr};
-use vize_l2::summary::{Facet, SfcSummary};
+use vize_ir_l2::summary::{Facet, SfcSummary};
 
 fn declaration(name: &str, body: &str) -> TypeDeclaration {
     TypeDeclaration {

@@ -1,10 +1,10 @@
 use super::syntax;
 use crate::module_source_cases::{lower, observe};
 use oxc_span::SourceType;
-use vize_l0::{Allocator, SourceRoot};
-use vize_l1::embed::Lang;
-use vize_l2::file::L2IrIssueKind;
-use vize_l2::lang::js::{L2IrProducer, ModuleSourceErrorKind, ProgramInput, ProgramScope};
+use vize_ir_l1::embed::Lang;
+use vize_ir_l2::file::L2IrIssueKind;
+use vize_ir_l2::lang::js::{L2IrProducer, ModuleSourceErrorKind, ProgramInput, ProgramScope};
+use vize_shared_lib::{Allocator, SourceRoot};
 
 #[test]
 fn jsx_profile_views_reject_wrong_profile_original_reparse_and_equal_foreign_buffer() {
@@ -23,7 +23,7 @@ fn jsx_profile_views_reject_wrong_profile_original_reparse_and_equal_foreign_buf
     assert!(
         matches!(file.original_module_sources(ProgramInput::checked(reparsed.admitted().unwrap(), block, 0).unwrap()), Err(error) if error.kind == ModuleSourceErrorKind::ProgramOrigin)
     );
-    let foreign_source = vize_l0::String::from(source);
+    let foreign_source = vize_shared_lib::String::from(source);
     let foreign_block = SourceRoot::new(foreign_source.as_str())
         .unwrap()
         .whole_block();

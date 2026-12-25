@@ -1,5 +1,5 @@
 //! TS-34 for the template-complexity fact group (Davinci P4-9a): the
-//! production pass (`vize_l1_to_l2::pass::cfg`) against the naive
+//! production pass (`vize_ir_l1_to_l2::pass::cfg`) against the naive
 //! evaluator (`spec.rs`), exact agreement on totals **and** on every
 //! breakdown row, over
 //!
@@ -144,17 +144,22 @@ fn nested_logical_run(depth: usize, right_nested: bool) -> String {
 
 #[test]
 fn deep_left_and_right_logical_runs_keep_full_naive_agreement() {
-    use vize_l0::expression_guard::{MAX_EXPRESSION_NESTING_DEPTH, expression_is_safe_to_parse};
+    use vize_shared_lib::expression_guard::{
+        MAX_EXPRESSION_NESTING_DEPTH, expression_is_safe_to_parse,
+    };
 
     for right_nested in [false, true] {
         let expression = nested_logical_run(MAX_EXPRESSION_NESTING_DEPTH, right_nested);
         // Successful retained admission is required before this can prove AST scoring.
         assert!(expression_is_safe_to_parse(&expression));
-        let arena = vize_l0::Allocator::new();
-        vize_l2::expr::JsExpr::parse_in(
+        let arena = vize_shared_lib::Allocator::new();
+        vize_ir_l2::expr::JsExpr::parse_in(
             &arena,
             &expression,
-            vize_l0::Span::new(0, u32::try_from(expression.len()).expect("bounded fixture")),
+            vize_shared_lib::Span::new(
+                0,
+                u32::try_from(expression.len()).expect("bounded fixture"),
+            ),
         )
         .expect("the actual guard-boundary tree retains a real AST");
         let template = format!("{{{{ {expression} }}}}");
@@ -172,20 +177,23 @@ fn deep_left_and_right_logical_runs_keep_full_naive_agreement() {
 
 #[test]
 fn past_guard_logical_runs_never_invent_retained_ast_facts() {
-    use vize_l0::expression_guard::expression_is_safe_to_parse;
+    use vize_shared_lib::expression_guard::expression_is_safe_to_parse;
 
     // Preserve the exact 64-depth failed fixture as a genuine refusal control.
     for right_nested in [false, true] {
         let expression = nested_logical_run(64, right_nested);
         assert!(!expression_is_safe_to_parse(&expression));
-        let arena = vize_l0::Allocator::new();
+        let arena = vize_shared_lib::Allocator::new();
         assert!(matches!(
-            vize_l2::expr::JsExpr::parse_in(
+            vize_ir_l2::expr::JsExpr::parse_in(
                 &arena,
                 &expression,
-                vize_l0::Span::new(0, u32::try_from(expression.len()).expect("bounded fixture")),
+                vize_shared_lib::Span::new(
+                    0,
+                    u32::try_from(expression.len()).expect("bounded fixture")
+                ),
             ),
-            Err(vize_l2::expr::OpaqueReason::NestingRefused),
+            Err(vize_ir_l2::expr::OpaqueReason::NestingRefused),
         ));
         let template = format!("{{{{ {expression} }}}}");
         let (production, naive) = both_template(&template);

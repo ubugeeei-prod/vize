@@ -179,7 +179,7 @@ export function build(root, target, out) {
   const binaries = suites.map(({ plane, pkg, bench }) => {
     const directory =
       pkg === "davinci_harness"
-        ? "tools/benchmarks/crates/davinci_harness"
+        ? ".x/benchmarks/crates/davinci_harness"
         : rustPackageDirectory(root, pkg);
     assert.ok(directory, `${pkg} is not a Rust package of this checkout`);
     const source = path.join(root, directory, "benches", `${bench}.rs`);

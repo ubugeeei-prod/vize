@@ -8,8 +8,8 @@
 
 use super::class_lists::Callees;
 use std::path::{Path, PathBuf};
-use vize_l0::String;
-use vize_l0::config::{TailwindEntry, TailwindSettings};
+use vize_shared_lib::String;
+use vize_shared_lib::config::{TailwindEntry, TailwindSettings};
 
 /// Where a file's Tailwind CSS entry comes from.
 #[derive(Debug, Clone, Default)]

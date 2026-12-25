@@ -1,7 +1,7 @@
 //! Whole original release-blocker inputs and configured service regressions.
 
 use serde_json::{Value, json};
-use vize_patina::{LintPreset, LintResult, Linter, Severity};
+use vize_linter::{LintPreset, LintResult, Linter, Severity};
 
 const CORPUS: &str =
     include_str!("../../../tests/_fixtures/differential/linter/no-dupe-keys-447/cases.json");

@@ -11,7 +11,12 @@ import {
   workspacePackage,
 } from "./support/davinci-stage-dependencies.ts";
 
-const domStageDeps = new Set(["vize_l0", "vize_l1_to_l2", "vize_l2", "vize_l4"]);
+const domStageDeps = new Set([
+  "vize_shared_lib",
+  "vize_ir_l1_to_l2",
+  "vize_ir_l2",
+  "vize_compiler_emitter",
+]);
 const compilerOptionsProjectedToS2 = [
   "mode",
   "prefix_identifiers",
@@ -69,12 +74,16 @@ const codegenOptionsHandledAroundS2 = ["filename"];
 const codegenOptionsNoopForDomS2 = ["optimize_imports"];
 
 test("DOM compiler keeps the published L2 renderer available for profiling", () => {
-  const dependencies = workspacePackage(metadata, "vize_atelier_dom").dependencies;
+  const dependencies = workspacePackage(metadata, "vize_compiler_vdom").dependencies;
   const productionStageDeps = dependencies
     .filter((dependency) => dependency.kind === null && domStageDeps.has(dependency.name))
     .map((dependency) => dependency.name)
     .sort();
-  assert.deepEqual(productionStageDeps, ["vize_l0", "vize_l1_to_l2", "vize_l4"]);
+  assert.deepEqual(productionStageDeps, [
+    "vize_compiler_emitter",
+    "vize_ir_l1_to_l2",
+    "vize_shared_lib",
+  ]);
 
   const witnessDeps = dependencies
     .filter((dependency) => dependency.kind === "dev" && domStageDeps.has(dependency.name))
@@ -92,7 +101,7 @@ test("source-map-disabled DOM compile records the L2 profiling counter", () => {
     [
       "test",
       "-p",
-      "vize_atelier_dom",
+      "vize_compiler_vdom",
       "--test",
       "l2_profile",
       "profile_reports_real_l2_dom_walks",
@@ -113,7 +122,7 @@ test("source-map-disabled DOM compile records the L2 profiling counter", () => {
 
 test("DOM L2 production switch classifies every compiler option", () => {
   const fields = publicStructFieldNames(
-    readRepoFile("crates", "vize_atelier_dom", "src", "options.rs"),
+    readRepoFile("compiler", "vdom", "src", "options.rs"),
     "DomCompilerOptions",
   );
 
@@ -155,7 +164,7 @@ test("DOM L2 emit options stay scoped to the supported switch surface", () => {
   assert.deepEqual(
     [
       ...publicStructFieldNames(
-        readRepoFile("davinci", "vize_l4", "src", "targets", "dom", "artifact", "options.rs"),
+        readRepoFile("next", "emitter", "src", "targets", "dom", "artifact", "options.rs"),
         "DomEmitOptions",
       ),
     ].sort(),
@@ -165,7 +174,7 @@ test("DOM L2 emit options stay scoped to the supported switch surface", () => {
 
 test("DOM L2 production switch classifies every adapter codegen option", () => {
   const fields = publicStructFieldNames(
-    readRepoFile("crates", "vize_relief", "src", "options.rs"),
+    readRepoFile("compiler", "ast", "src", "options.rs"),
     "CodegenOptions",
   );
 
@@ -186,11 +195,11 @@ test("DOM production selector has no live env lane override", () => {
   const removedSelectorFn = ["dom", "lane", "selection"].join("_");
   const removedSelectorType = ["Dom", "Lane", "Selection"].join("");
   const liveSources = [
-    ["crates", "vize_atelier_dom", "src", "compile.rs"],
-    ["crates", "vize_atelier_dom", "src", "compile", "sfc.rs"],
-    ["crates", "vize_atelier_dom", "src", "compile", "stage_options.rs"],
-    ["davinci", "vize_l4", "src", "targets", "dom", "artifact.rs"],
-    ["davinci", "vize_l1_to_l2", "src", "lib.rs"],
+    ["compiler", "vdom", "src", "compile.rs"],
+    ["compiler", "vdom", "src", "compile", "sfc.rs"],
+    ["compiler", "vdom", "src", "compile", "stage_options.rs"],
+    ["next", "emitter", "src", "targets", "dom", "artifact.rs"],
+    ["next", "l1_to_l2", "src", "lib.rs"],
   ] as const;
 
   for (const sourcePath of liveSources) {
@@ -205,7 +214,7 @@ test("DOM production selector has no live env lane override", () => {
 });
 
 test("DOM SFC parser-backed sections do not force legacy codegen", () => {
-  const source = readRepoFile("crates", "vize_atelier_dom", "src", "compile", "sfc.rs");
+  const source = readRepoFile("compiler", "vdom", "src", "compile", "sfc.rs");
 
   assert.match(
     source,

@@ -3,8 +3,8 @@ import assert from "node:assert/strict";
 import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 import { test } from "node:test";
 import { parse } from "yaml";
-import { aggregateNeedsResults } from "../../tools/support/compat/github/require-needs-success.ts";
-import { sourceInventoryLanes } from "../../tools/support/compat/davinci/source-inventories.ts";
+import { aggregateNeedsResults } from "../../.x/support/compat/github/require-needs-success.ts";
+import { sourceInventoryLanes } from "../../.x/support/compat/next/source-inventories.ts";
 import { checkWorkflowJobSources, readRepoFile, root } from "./support/github-workflows.ts";
 const FULL_ONLY =
   "${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}";
@@ -104,7 +104,7 @@ test("source gates cover iteration events while full qualification runs on sched
   const reportSteps = workflow.jobs?.["test-report"]?.steps ?? [];
   const aggregate = reportSteps.find((step) => step.name === "Require every needed job to succeed");
   assert.ok(aggregate);
-  assert.equal(aggregate.run, "node tools/support/compat/github/composed-check-report.ts");
+  assert.equal(aggregate.run, "node .x/support/compat/github/composed-check-report.ts");
   assert.equal(aggregate["continue-on-error"], undefined);
   assert.deepEqual(
     reportSteps.slice(reportSteps.indexOf(aggregate) + 1).map((step) => step["continue-on-error"]),
@@ -131,17 +131,17 @@ test("source gates cover iteration events while full qualification runs on sched
   const validate = inventoryAction.runs.steps.find(
     (step) => step.name === "Check Davinci source inventories",
   );
-  assert.equal(validate?.run, "node tools/support/compat/davinci/source-inventories.ts");
+  assert.equal(validate?.run, "node .x/support/compat/next/source-inventories.ts");
   // The same six checks, in the same order within each dependent lane.
   assert.deepEqual(
     sourceInventoryLanes.flat().map((args) => `node ${args.join(" ")}`),
     [
-      "node tools/support/compat/davinci/croquis-consumers.ts --check",
-      "node tools/support/compat/davinci/consumer-migration-surfaces.ts --check",
-      "node tools/support/compat/davinci/lint-substrate.ts --check",
+      "node .x/support/compat/next/croquis-consumers.ts --check",
+      "node .x/support/compat/next/consumer-migration-surfaces.ts --check",
+      "node .x/support/compat/next/lint-substrate.ts --check",
       "node --test tests/tooling/davinci-storage-policy.test.ts",
-      "node tools/support/compat/davinci/generated-ledgers.ts --write",
-      "node tools/support/compat/davinci/generated-ledgers.ts --check",
+      "node .x/support/compat/next/generated-ledgers.ts --write",
+      "node .x/support/compat/next/generated-ledgers.ts --check",
     ],
   );
   assert.ok(
@@ -175,7 +175,7 @@ test("source gates cover iteration events while full qualification runs on sched
   assert.ok(appSteps.some((step) => /cargo build --profile ci -p vize/.test(step.run ?? "")));
   const configExports = appSteps.findIndex((step) => step.name === "Build public Vue config APIs");
   const configBuild = appSteps[configExports]?.run;
-  assert.equal(configBuild, "(cd npm/cli && vp pack) && (cd npm/builder/vite && vp pack)");
+  assert.equal(configBuild, "(cd cli/npm/vize && vp pack) && (cd builders/vite && vp pack)");
   assert.doesNotMatch(
     configBuild,
     /vp run|rust-script|generate:rule-types|build:native|cargo build/,
@@ -208,13 +208,16 @@ test("source gates cover iteration events while full qualification runs on sched
   ) as { runs: { steps: Array<{ run?: string }> } };
   const jsTestCommands = history.runs.steps.map((step) => step.run ?? "").join("\n");
   assert.match(jsTestCommands, /vp run --workspace-root test:js/);
-  assert.match(jsTestCommands, /node npm\/linter\/oxlint\/scripts\/check-project-transport\.mjs/);
+  assert.match(
+    jsTestCommands,
+    /node linter\/adapters\/oxlint\/scripts\/check-project-transport\.mjs/,
+  );
   assert.match(commands("rust-clippy-portability"), /cargo clippy --workspace/);
   assert.equal(
     workflow.jobs?.["rust-native-differential"]?.steps?.find((step) => step.name === "Test")?.uses,
     "./.github/actions/test-rust-workspace-differential",
   );
-  assert.match(commands("rust-davinci-allocations"), /cargo bench -p vize_l1_to_l2/);
+  assert.match(commands("rust-davinci-allocations"), /cargo bench -p vize_ir_l1_to_l2/);
   assert.match(commands("branch-coverage"), /coverage:source:branch/);
   assert.match(commands("playground-test"), /test:browser/);
   assert.deepEqual(workflow.jobs?.["playground-test"]?.needs, ["build-js-packages"]);
@@ -222,10 +225,10 @@ test("source gates cover iteration events while full qualification runs on sched
 test("input selection gates work inside required jobs and keeps the planner dependency", () => {
   const planner = workflow.jobs?.["iteration-plan"];
   assert.ok(planner);
-  assert.equal(planner.steps?.at(-1)?.run, "node tools/support/compat/github/plan-check-inputs.ts");
+  assert.equal(planner.steps?.at(-1)?.run, "node .x/support/compat/github/plan-check-inputs.ts");
   assert.ok(planner.steps?.some((step) => step.uses?.startsWith("actions/setup-node@")));
   for (const [jobName, output, command] of [
-    ["security-audit", "dependencies", "node tools/ci/commands/npm-audit-retry.ts"],
+    ["security-audit", "dependencies", "node .x/ci/commands/npm-audit-retry.ts"],
     ["node-engine-compat", "engines", "node --test tests/tooling/node-engine-matrix.test.ts"],
     ["check-vize-apps", "apps", "./.github/actions/check-vize-apps"],
   ]) {
@@ -264,7 +267,7 @@ test("report fails closed when any required check or its planner fails or skips"
   assert.throws(() => aggregateNeedsResults({}), /needs context is empty/);
 });
 test("report CLI propagates required check and planner failures", () => {
-  const script = "tools/support/compat/github/require-needs-success.ts";
+  const script = ".x/support/compat/github/require-needs-success.ts";
   const run = (results: Record<string, string>) =>
     spawnSync(process.execPath, [script], {
       cwd: root,
@@ -305,7 +308,7 @@ test("full JS qualification retains independent native builds and strictly gates
   const gate = report.runs.steps.at(-1);
   assert.ok(gate?.run);
   assert.deepEqual(gate.env, { NEEDS_JSON: "${{ inputs.needs-json }}" });
-  assert.equal(gate?.run, "node tools/support/compat/github/require-needs-success.ts");
+  assert.equal(gate?.run, "node .x/support/compat/github/require-needs-success.ts");
   const setup = report.runs.steps.find((step) => step.uses?.startsWith("voidzero-dev/setup-vp@"));
   assert.ok(setup);
   assert.deepEqual(setup.with, {
@@ -321,7 +324,7 @@ test("full JS qualification retains independent native builds and strictly gates
   const packageGate = testJob?.steps?.at(-1);
   assert.equal(
     packageGate?.run,
-    "node tools/support/compat/github/require-needs-success.ts --full-js-packages",
+    "node .x/support/compat/github/require-needs-success.ts --full-js-packages",
   );
   assert.deepEqual(packageGate?.env, { NEEDS_JSON: "${{ toJSON(needs) }}" });
   for (const [id, partition] of [

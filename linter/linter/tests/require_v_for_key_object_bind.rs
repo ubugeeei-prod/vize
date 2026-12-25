@@ -1,6 +1,6 @@
 use serde_json::Value;
-use vize_patina::rules::vue::RequireVForKey;
-use vize_patina::{LintResult, Linter, RuleRegistry};
+use vize_linter::rules::vue::RequireVForKey;
+use vize_linter::{LintResult, Linter, RuleRegistry};
 
 const CASES: &str = include_str!("fixtures/require-v-for-key-object-bind.json");
 const RULE: &str = "vue/require-v-for-key";

@@ -4,8 +4,9 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "yaml";
+import { rustPackages } from "../../.x/support/repository-layout.ts";
 
-// docs/davinci/decisions/2026-11-24-unsafe-model-checking.md: every `unsafe`
+// docs/next/decisions/2026-11-24-unsafe-model-checking.md: every `unsafe`
 // token in product Rust (the module trees of crates/*/src, davinci/*/src and
 // the provider packages crates/*/providers/*/src, without `#[cfg(test)]`
 // modules) is a row of the inventory, every Kani
@@ -17,7 +18,7 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../
 const inventoryFile = path.join(
   repoRoot,
   "docs",
-  "davinci",
+  "next",
   "decisions",
   "2026-11-24-unsafe-model-checking.md",
 );
@@ -119,21 +120,7 @@ function productFiles(): Map<string, string> {
       visit(target, isDirOwner ? path.dirname(target) : target.slice(0, -3));
     });
   };
-  const packages = ["crates", "davinci"].flatMap((group) =>
-    fs
-      .readdirSync(path.join(repoRoot, group))
-      .sort()
-      .flatMap((crate) => {
-        const providers = path.join(repoRoot, group, crate, "providers");
-        const nested = fs.existsSync(providers)
-          ? fs
-              .readdirSync(providers)
-              .sort()
-              .map((provider) => path.join(providers, provider))
-          : [];
-        return [path.join(repoRoot, group, crate), ...nested];
-      }),
-  );
+  const packages = rustPackages(repoRoot).map(({ directory }) => path.join(repoRoot, directory));
   for (const dir of packages) {
     const src = path.join(dir, "src");
     for (const root of ["lib.rs", "main.rs"]) {

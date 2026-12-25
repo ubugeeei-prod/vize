@@ -9,10 +9,10 @@
 mod common;
 
 use common::{snapshot_cases, snapshot_lang_cases};
-use vize_atelier_jsx::{JsxLang, JsxOutputMode, SsrCompileOptions, compile_to_ssr};
-use vize_l0::Allocator;
+use vize_compiler_jsx::{JsxLang, JsxOutputMode, SsrCompileOptions, compile_to_ssr};
+use vize_shared_lib::Allocator;
 
-fn ssr_code(source: &str, lang: JsxLang) -> vize_l0::String {
+fn ssr_code(source: &str, lang: JsxLang) -> vize_shared_lib::String {
     let bump = Allocator::new();
     let out = compile_to_ssr(&bump, source, lang, SsrCompileOptions::default());
     assert!(
@@ -146,7 +146,7 @@ fn unsupported_roots_and_builtins_keep_the_original_slots_diagnostic() {
 
 #[test]
 fn vapor_server_mode_uses_the_same_checked_ssr_plan() {
-    use vize_atelier_jsx::{VaporCompileOptions, compile_to_vapor};
+    use vize_compiler_jsx::{VaporCompileOptions, compile_to_vapor};
     let source = "const A = () => <B v-slots={slots}/>;";
     let allocator = Allocator::new();
     let output = compile_to_vapor(
@@ -196,7 +196,7 @@ fn lowercase_component_keeps_the_original_plain_element_diagnostic() {
 
 #[test]
 fn vapor_server_slots_capture_all_nine_complete_modules() {
-    use vize_atelier_jsx::{VaporCompileOptions, compile_to_vapor};
+    use vize_compiler_jsx::{VaporCompileOptions, compile_to_vapor};
     let cases = [
         ("bare", "const A = () => <B v-slots={slots}/>;"),
         (

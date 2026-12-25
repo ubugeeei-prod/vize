@@ -1,8 +1,8 @@
 //! The refusal diagnostics: why each pug construct has no static Vue
 //! template, and what to write instead.
 
-use vize_l0::{String, cstr};
-use vize_l1::markup::pug::PugRefusal;
+use vize_ir_l1::markup::pug::PugRefusal;
+use vize_shared_lib::{String, cstr};
 
 /// The error message for a refused keyword construct.
 pub(super) fn message(refusal: PugRefusal) -> String {

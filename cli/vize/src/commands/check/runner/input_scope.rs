@@ -13,7 +13,7 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 use super::super::{CheckArgs, patterns::CHECK_INPUTS_DISPLAY, reporting::JsonOutput};
 use super::{collect::path_is_inside_root, diagnostics::emit_json_output};
@@ -173,7 +173,7 @@ pub(super) fn validate_tsconfig_chain(path: &Path) -> Result<(), String> {
     }
     let root = path.parent().unwrap_or_else(|| Path::new("."));
     let checked = || {
-        let mut project = vize_canon::VirtualProject::new(root)?;
+        let mut project = vize_typechecker::VirtualProject::new(root)?;
         project.set_tsconfig_path(Some(path.to_path_buf()));
         project.checked_config_chain_paths()
     };

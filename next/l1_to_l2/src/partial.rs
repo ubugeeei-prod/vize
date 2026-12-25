@@ -12,9 +12,9 @@ mod page;
 
 use alloc::vec::Vec;
 
-use vize_l0::analysis::AnalysisManager;
-use vize_l0::{Allocator, Span, String};
-use vize_l1::markup::{SurfaceTree, parse};
+use vize_ir_l1::markup::{SurfaceTree, parse};
+use vize_shared_lib::analysis::AnalysisManager;
+use vize_shared_lib::{Allocator, Span, String};
 
 use crate::lower::{Lowered, lower};
 

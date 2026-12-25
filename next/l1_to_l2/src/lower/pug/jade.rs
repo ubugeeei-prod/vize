@@ -17,8 +17,8 @@
 //! Every warning names `vue/prefer-pug-lang`, the lint rule that reports
 //! them with the template's `lang`.
 
-use vize_l0::{Span, String, cstr};
-use vize_l1::markup::pug::{PugAttr, PugRefused};
+use vize_ir_l1::markup::pug::{PugAttr, PugRefused};
+use vize_shared_lib::{Span, String, cstr};
 
 use super::emit::Emitter;
 

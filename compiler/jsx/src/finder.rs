@@ -11,7 +11,7 @@ pub(crate) mod signature;
 
 use oxc_ast::ast::{ArrowFunctionExpression, Expression, Program, Statement};
 use oxc_span::{GetSpan, Span};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use self::signature::{destructured_prop_names, formal_parameters_range, type_parameters_range};
 
@@ -20,12 +20,12 @@ use crate::lower::{Lowerer, ScopedStyleExpr};
 use crate::mode::JsxOutputMode;
 use crate::syntax::{PlainRoots, RootProjection};
 use crate::{ComponentSetupSpan, LoweredRoot, StyleExprSpan, l2};
-use vize_l1_to_l2::framework::vue::jsx::{
+use vize_ast::RootNode;
+use vize_ir_l1_to_l2::framework::vue::jsx::{
     EnteredFunction, FunctionNode, JsxComponent, JsxRoot, ModuleVisitor, PrologueIssue,
     RootContext, walk_module,
 };
-use vize_l2::component::Exec;
-use vize_relief::RootNode;
+use vize_ir_l2::component::Exec;
 
 /// Lower every outermost JSX root in `program` into a [`LoweredRoot`].
 pub(crate) fn lower_program_roots<'a, P: RootProjection<'a>>(
@@ -188,7 +188,7 @@ impl<'a, P: RootProjection<'a>> RootLowerer<'_, 'a, '_, '_, P> {
                 second,
             } => (
                 span,
-                vize_l0::cstr!(
+                vize_shared_lib::cstr!(
                     "conflicting JSX mode directives: \"{}\" follows \"{}\" in the \
                      same component; a component can select only one output mode",
                     mode_of(second).directive(),
@@ -197,7 +197,7 @@ impl<'a, P: RootProjection<'a>> RootLowerer<'_, 'a, '_, '_, P> {
             ),
             PrologueIssue::Unknown { span, directive } => (
                 span,
-                vize_l0::cstr!(
+                vize_shared_lib::cstr!(
                     "unknown JSX mode directive \"{directive}\": expected \"{}\" or \"{}\"",
                     JsxOutputMode::Vdom.directive(),
                     JsxOutputMode::Vapor.directive()

@@ -14,12 +14,12 @@
 
 #![expect(clippy::expect_used, reason = "tests assert by panicking")]
 
-use vize_l0::pass::observer::{AnalysisEvent, FailEvent, Pair, PassEvent, PassObserver};
-use vize_l0::pass::{
+use vize_shared_lib::pass::observer::{AnalysisEvent, FailEvent, Pair, PassEvent, PassObserver};
+use vize_shared_lib::pass::{
     BudgetObserver, Fusability, NoObserver, PassDesc, PassFailure, PassKind, Pipeline, Preserved,
     run_pipeline,
 };
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 const A: PassDesc = PassDesc::new(
     "alpha",

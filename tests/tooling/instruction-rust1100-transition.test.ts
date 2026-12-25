@@ -11,11 +11,11 @@ import {
   ratchetBudgets,
   validateBudgets,
   validateMeasurement,
-} from "../../tools/benchmarks/scripts/instruction-counts-lib.mjs";
+} from "../../.x/benchmarks/scripts/instruction-counts-lib.mjs";
 import {
   authenticateInstructionMeasurementSource,
   verifyRepositoryInstructionBudgets,
-} from "../../tools/benchmarks/scripts/instruction-methodology-transition.mjs";
+} from "../../.x/benchmarks/scripts/instruction-methodology-transition.mjs";
 import { assertActiveInstructionFixture } from "./support/musea-inline-instruction-fixture.ts";
 
 // The reviewed Rust 1.99.1 to 1.100.0 instruction re-baseline. The 1.98, 1.99.0
@@ -54,7 +54,7 @@ const digest = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex
 function rebase1100(family: Family) {
   const old = loadBudgets(path.join(fixture, `${family.name}-rust1991.toml`));
   const registry = new Set(Object.keys(old.instruction));
-  const active = loadBudgets(path.join(root, "docs/davinci/plan", family.active));
+  const active = loadBudgets(path.join(root, "docs/next/plan", family.active));
   for (const [id, row] of Object.entries<any>(old.instruction)) {
     const now = active.instruction[id];
     assert.ok(now, `${id}: active row removed`);

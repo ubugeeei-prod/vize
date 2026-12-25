@@ -4,8 +4,8 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { sixElementTuples } from "../../../tools/support/compat/content-mapper/wire-tuples.ts";
-import { captureCurrentSdkDeclarations } from "../../../tools/support/compat/content-mapper/current-sdk-declarations.ts";
+import { sixElementTuples } from "../../../.x/support/compat/content-mapper/wire-tuples.ts";
+import { captureCurrentSdkDeclarations } from "../../../.x/support/compat/content-mapper/current-sdk-declarations.ts";
 
 export type GlobalCase = {
   id: string;
@@ -458,16 +458,18 @@ export function makeSourceProject(
   }
   const adapter = path.join(modules, "vize");
   fs.mkdirSync(adapter, { recursive: true });
-  const manifest = JSON.parse(fs.readFileSync(path.join(repoRoot, "npm/cli/package.json"), "utf8"));
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(repoRoot, "cli/npm/vize/package.json"), "utf8"),
+  );
   manifest.private = true;
   manifest.typescript.contentMapper.exec = [binary, "content-mapper"];
   fs.writeFileSync(path.join(adapter, "package.json"), `${JSON.stringify(manifest, null, 2)}\n`);
-  const sourceSdk = captureCurrentSdkDeclarations(path.join(repoRoot, "npm/cli"));
+  const sourceSdk = captureCurrentSdkDeclarations(path.join(repoRoot, "cli/npm/vize"));
   const helperFiles = sourceSdk.files;
   for (const name of helperFiles) {
     const target = path.join(adapter, name);
     fs.mkdirSync(path.dirname(target), { recursive: true });
-    fs.copyFileSync(path.join(repoRoot, "npm/cli", name), target);
+    fs.copyFileSync(path.join(repoRoot, "cli/npm/vize", name), target);
   }
   captureCurrentSdkDeclarations(adapter);
   return {

@@ -10,7 +10,7 @@ title: 博物馆
 
 Musea是Vize的艺术文件和组件画廊工具链。
 
-- `vize_musea` 是用于解析`*.art.vue`、生成文档、构建道具调色板的 Rust 核心，
+- `vize_gallery` 是用于解析`*.art.vue`、生成文档、构建道具调色板的 Rust 核心，
   自动生成变体，并准备VRT数据。
 - `@vizejs/vite-plugin-musea` 是目前推荐的画廊和开发服务器工作流程。
 - `musea-vrt` 是用于可视化回归快照、a11y 审计、审批、清理和
@@ -319,4 +319,4 @@ vize musea new
 
 - `@vizejs/vite-plugin-musea`
 - `@vizejs/musea-mcp-server`
-- `vize_musea`
+- `vize_gallery`

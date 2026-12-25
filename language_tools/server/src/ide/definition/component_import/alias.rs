@@ -8,7 +8,7 @@ use oxc_ast::ast::{
     Statement, VariableDeclarationKind,
 };
 use oxc_span::SourceType;
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 use super::{IdeContext, helpers, is_vue_path, resolve_component_file, resolve_exported_component};
 
@@ -24,7 +24,7 @@ pub(super) fn resolve(ctx: &IdeContext<'_>, name: &str, depth: usize) -> Option<
     let descriptor = ctx.descriptor()?;
     let script_setup = descriptor.script_setup.as_ref()?;
     let allocator = Allocator::default();
-    let parsed = vize_croquis::script_parser::parse_program_for_analysis(
+    let parsed = vize_semantic::script_parser::parse_program_for_analysis(
         &allocator,
         &script_setup.content,
         SourceType::ts(),

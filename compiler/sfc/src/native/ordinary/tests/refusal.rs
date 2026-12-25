@@ -1,6 +1,6 @@
 use crate::{NativeSfcCompileError, NativeSfcCompileOptions, compile_native_sfc};
-use vize_l0::Allocator;
-use vize_l2::lang::js::VueOrdinaryEmpty;
+use vize_ir_l2::lang::js::VueOrdinaryEmpty;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn ordinary_empty_product_keeps_other_options_mixed_setup_and_strict_refusals() {

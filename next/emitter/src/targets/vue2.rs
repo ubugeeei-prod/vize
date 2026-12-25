@@ -9,13 +9,13 @@ use crate::{
     expr::{EmitError, ResolvedExpressions},
     write::{LinkSink, Writer},
 };
-use vize_l0::{Span, id::NodeId};
-use vize_l2::{expr::ExprRef, op::Op, walk::NodeRef};
-use vize_l3::decision::{
+use vize_ir_l2::{expr::ExprRef, op::Op, walk::NodeRef};
+use vize_ir_l3::decision::{
     DecisionAnalysis,
     dom::{DomAnalysis, DomChild, DomRootKind, DomUnsupported},
     policy::TargetPolicy,
 };
+use vize_shared_lib::{Span, id::NodeId};
 
 mod access;
 mod children;
@@ -159,7 +159,7 @@ impl<L: LinkSink> Emitter<'_, '_, '_, L> {
         }
     }
     fn node(&mut self, node: NodeId) -> Result<(), Vue2Error> {
-        vize_l0::ensure_sufficient_stack(|| {
+        vize_shared_lib::ensure_sufficient_stack(|| {
             let fact = self
                 .facts
                 .node(node)

@@ -6,22 +6,17 @@ use davinci_harness::{
 };
 use std::{alloc::System, hint::black_box};
 use tower_lsp::lsp_types::{GotoDefinitionResponse, OneOf, Position, Range, TextDocumentEdit, Url};
-use vize_atelier_sfc::{NativeStyleOptions, NativeStyleOutput, compile_native_styles};
-use vize_glyph::{FormatOptions, GlyphFormatter};
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-    pass::NoObserver,
-};
-use vize_l1::{
+use vize_compiler_sfc::{NativeStyleOptions, NativeStyleOutput, compile_native_styles};
+use vize_formatter::{FormatOptions, GlyphFormatter};
+use vize_ir_l1::{
     container::vue::{
         DescriptorOptions, L1Ir, ScriptRole,
         boundary::{split_blocks, tag_name_eq},
     },
     markup::render,
 };
-use vize_l1_to_l2::pass::template::OriginalTemplate;
-use vize_maestro::{
+use vize_ir_l1_to_l2::pass::template::OriginalTemplate;
+use vize_language_server::{
     document::DocumentStore,
     runtime::block_on,
     source_project::{
@@ -29,7 +24,12 @@ use vize_maestro::{
     },
     utils::offset_to_position_str,
 };
-use vize_patina::{LintDiagnostic, Linter, RuleRegistry, rules::facts::MaxTemplateComplexity};
+use vize_linter::{LintDiagnostic, Linter, RuleRegistry, rules::facts::MaxTemplateComplexity};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
+    pass::NoObserver,
+};
 
 #[global_allocator]
 static MEMORY: CountingAllocator<System> = CountingAllocator::system();
@@ -130,7 +130,7 @@ impl Editor {
 }
 
 struct Template {
-    body: vize_l0::String,
+    body: vize_shared_lib::String,
     owner_count: usize,
     warning: Option<LintDiagnostic>,
 }
@@ -138,7 +138,7 @@ struct Template {
 fn template<'a>(arena: &'a Allocator, l1ir: &L1Ir<'a>) -> Template {
     let selected = l1ir.admitted_template().unwrap().unwrap();
     let pass = OriginalTemplate::analyze(arena, selected, &mut NoObserver).unwrap();
-    let mut body = vize_l0::String::default();
+    let mut body = vize_shared_lib::String::default();
     render(pass.l1ir(), &mut |part| body.push_str(part));
     Template {
         body,
@@ -283,7 +283,7 @@ fn measure_five_tools_on_one_revision() {
         let (current, after) = measure_returning(|| editor.run(true));
         check(&editor, width, &prior, &current);
         let (before, after) = (before.unwrap(), after.unwrap());
-        let label = vize_l0::cstr!(
+        let label = vize_shared_lib::cstr!(
             "five tools width={width} calls={}/{} peak={}/{}",
             before.calls,
             after.calls,

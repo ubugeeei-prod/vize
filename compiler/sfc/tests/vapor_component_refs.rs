@@ -6,7 +6,7 @@ use std::{
     process::{Command, Stdio},
 };
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode};
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcParseOptions, SfcScriptOutputMode, compile_sfc_for_adapter, parse_sfc,
 };
 
@@ -109,7 +109,7 @@ fn original_component_refs_and_loop_scope_match_pinned_vue() {
             let output = child
                 .wait_with_output()
                 .expect("reap component-ref process");
-            let name = vize_l0::cstr!("vapor-component-refs-{production}-{inline}.json");
+            let name = vize_shared_lib::cstr!("vapor-component-refs-{production}-{inline}.json");
             std::fs::write(destination.join(name), serde_json::to_vec(&json!({
                 "input": input, "stdinWriteError": write.as_ref().err().map(ToString::to_string),
                 "exit": output.status.to_string(), "success": output.status.success(),

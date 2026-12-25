@@ -5,13 +5,7 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import {
-  asArray,
-  asNumber,
-  asRecord,
-  asString,
-  parseJson,
-} from "../../tools/support/json-value.ts";
+import { asArray, asNumber, asRecord, asString, parseJson } from "../../.x/support/json-value.ts";
 
 interface Host {
   verify(
@@ -42,13 +36,13 @@ assert.equal(hash(original), "38580d4997ffb6104558c50bbcb01dd751295aad1a12a33dd9
 const provenanceBytes = readFileSync(join(directory, "source-provenance.json"));
 assert.equal(
   hash(provenanceBytes),
-  "17799eff67320b2e6a5f2f8f7431c227171896723be20d279f1024fdcd03b4c8",
+  "4ef9f9c04c7039b02e6616669e4f0a5ed28a655fa51648d858840405c0927a62",
 );
 const provenance = asRecord(parseJson(provenanceBytes.toString()));
 
 test("the pinned Vue rule retains complete original slot-presence and boundary outcomes", () => {
   assert.equal(process.env.GITHUB_ACTIONS, "true", "reference execution is Actions-only");
-  const require = createRequire(join(root, "npm/linter/oxlint/package.json"));
+  const require = createRequire(join(root, "linter/adapters/oxlint/package.json"));
   const providers = Object.fromEntries(
     Object.entries({
       eslint: "10.14.0",
@@ -88,7 +82,7 @@ test("the pinned Vue rule retains complete original slot-presence and boundary o
     inlineConfig:
       "disabled for this isolated-rule host; original non-target directives remain literal input",
     currentRuleSha256: hash(
-      readFileSync(join(root, "crates/vize_patina/src/rules/script/require_slots_as_functions.rs")),
+      readFileSync(join(root, "linter/linter/src/rules/script/require_slots_as_functions.rs")),
     ),
     scope:
       "Historical matrix ESLint10.4.1 is distinct from current explicit-rule ESLint10.14.0. Other unary/direct-return differences remain outside this correction.",

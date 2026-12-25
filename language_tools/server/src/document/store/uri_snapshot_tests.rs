@@ -46,7 +46,7 @@ fn wait_for_mutation(store: &DocumentStore, document: &Url, sources: usize) {
 fn independent_uri(store: &DocumentStore, guarded: &Url) -> Url {
     let guarded_stripe = store.uri_snapshots.stripe_index(guarded);
     for index in 0..10_000 {
-        let value = vize_l0::cstr!("file:///workspace/independent-{index}.vue");
+        let value = vize_shared_lib::cstr!("file:///workspace/independent-{index}.vue");
         let candidate = uri(value.as_str());
         if store.uri_snapshots.stripe_index(&candidate) != guarded_stripe
             && matches!(store.documents.try_get_mut(&candidate), TryResult::Absent)

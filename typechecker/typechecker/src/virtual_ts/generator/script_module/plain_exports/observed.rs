@@ -7,12 +7,12 @@ use super::{
 use crate::virtual_ts::{TextBuf, VizeMapping, VizeSemanticLink};
 use oxc_span::SourceType;
 use std::borrow::Cow;
-use vize_atelier_sfc::SfcDescriptor;
 use vize_carton::{CompactString, FxHashSet, SmallVec, SourceBlock, SourceRoot, Span};
-use vize_l1::embed::authored_program::AuthoredProgram;
-use vize_l1::embed::authored_program::declarations::{
+use vize_ir_l1::embed::authored_program::AuthoredProgram;
+use vize_ir_l1::embed::authored_program::declarations::{
     DeclarationExport, DeclarationSyntaxError, ScriptDeclarationKind, ScriptDeclarations,
 };
+use vize_compiler_sfc::SfcDescriptor;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PlainScriptBridgeError {
@@ -230,7 +230,7 @@ impl<'a> PlainScriptBridge<'a> {
     /// projection scope preserves authored utility-type names in both pieces.
     pub fn project(
         &self,
-        summary: &vize_croquis::Croquis,
+        summary: &vize_semantic::Croquis,
         text: CompactString,
         mappings: &mut Vec<VizeMapping>,
     ) -> PlainScriptExportText {

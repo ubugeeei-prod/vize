@@ -29,8 +29,8 @@ use std::time::Instant;
 use napi_derive::napi;
 use serde::Serialize;
 use serde_json::Value;
-use vize_atelier_sfc::croquis::{SfcCroquisOptions, analyze_sfc_descriptor};
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
+use vize_compiler_sfc::croquis::{SfcCroquisOptions, analyze_sfc_descriptor};
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
 
 use cache::AnalysisCache;
 use defaults::{DefaultInput, project_defaults};

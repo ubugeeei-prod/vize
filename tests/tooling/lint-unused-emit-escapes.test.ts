@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { baselineIntentionalReason } from "../../tools/support/fixtures/lint_divergence/records.ts";
+import { baselineIntentionalReason } from "../../.x/support/fixtures/lint_divergence/records.ts";
 
 /** An upstream unused-emit finding on `event` in `sfc`. */
 function unused(sfc: string, event: string): string | null {

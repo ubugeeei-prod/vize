@@ -10,7 +10,7 @@
 
 use std::ops::Range;
 
-use vize_l1_to_l2::lower::pug::PugBlockView;
+use vize_ir_l1_to_l2::lower::pug::PugBlockView;
 
 use crate::sfc_typecheck::SfcTypeCheckResult;
 use crate::virtual_ts::VizeMapping;
@@ -23,8 +23,8 @@ pub(crate) struct AuthoredSfc<'a> {
 enum SfcView {
     Derived(PugBlockView),
     Refused {
-        source: vize_l0::String,
-        diagnostics: Vec<vize_l0::diag::Diagnostic>,
+        source: vize_shared_lib::String,
+        diagnostics: Vec<vize_shared_lib::diag::Diagnostic>,
         body_start: u32,
     },
 }
@@ -76,7 +76,7 @@ impl<'a> AuthoredSfc<'a> {
         };
         diagnostics
             .iter()
-            .filter(|diagnostic| diagnostic.severity() == vize_l0::diag::Severity::Error)
+            .filter(|diagnostic| diagnostic.severity() == vize_shared_lib::diag::Severity::Error)
             .map(move |diagnostic| AuthoredTemplateError {
                 message: &diagnostic.message,
                 start: offset + diagnostic.span.start,
@@ -151,13 +151,13 @@ impl<'a> AuthoredSfc<'a> {
         let Some(view) = &self.view else {
             return (line, column);
         };
-        let Some(offset) =
-            vize_l0::line_index::LineIndex::new(view.source()).line_col_to_offset(line, column)
+        let Some(offset) = vize_shared_lib::line_index::LineIndex::new(view.source())
+            .line_col_to_offset(line, column)
         else {
             return (line, column);
         };
         let authored = self.to_authored(offset..offset).start;
-        vize_l0::line_index::offset_to_line_col(self.authored, authored)
+        vize_shared_lib::line_index::offset_to_line_col(self.authored, authored)
     }
 }
 
@@ -166,7 +166,7 @@ impl<'a> AuthoredSfc<'a> {
 /// a template whose lang the block-language registry does not resolve, so
 /// no grammar's absence is analyzed as HTML.
 fn pug_view(source: &str) -> Option<SfcView> {
-    use vize_l1::container::lang::{TemplateLang, sfc_template_lang, template_lang};
+    use vize_ir_l1::container::lang::{TemplateLang, sfc_template_lang, template_lang};
     // The registry reads the template's `lang` from the L1 container walk
     // (stopping at the template), so HTML SFCs never pay for the descriptor.
     if matches!(
@@ -175,7 +175,7 @@ fn pug_view(source: &str) -> Option<SfcView> {
     ) {
         return None;
     }
-    let descriptor = vize_atelier_sfc::parse_sfc(source, Default::default()).ok()?;
+    let descriptor = vize_compiler_sfc::parse_sfc(source, Default::default()).ok()?;
     let template = descriptor.template.as_ref()?;
     if template.src.is_some() {
         return None;
@@ -183,7 +183,7 @@ fn pug_view(source: &str) -> Option<SfcView> {
     let body = template.loc.start..template.loc.end;
     match template_lang(template.lang.as_deref()) {
         Ok(TemplateLang::Html) => None,
-        Ok(TemplateLang::Pug(profile)) => match vize_l0::profile!(
+        Ok(TemplateLang::Pug(profile)) => match vize_shared_lib::profile!(
             "canon.sfc.pug.lower",
             PugBlockView::new_profiled(source, body.clone(), profile)
         ) {
@@ -199,9 +199,9 @@ fn pug_view(source: &str) -> Option<SfcView> {
 fn blank_template(
     source: &str,
     body: Range<usize>,
-    diagnostics: Vec<vize_l0::diag::Diagnostic>,
+    diagnostics: Vec<vize_shared_lib::diag::Diagnostic>,
 ) -> Option<SfcView> {
-    let mut masked = vize_l0::String::with_capacity(source.len());
+    let mut masked = vize_shared_lib::String::with_capacity(source.len());
     masked.push_str(source.get(..body.start)?);
     for byte in source.get(body.clone())?.bytes() {
         masked.push(if matches!(byte, b'\r' | b'\n') {
@@ -254,10 +254,10 @@ mod tests {
             sfc.to_authored(style..style + 4),
             source.find(".a{}").unwrap()..source.find(".a{}").unwrap() + 4
         );
-        let (line, column) = vize_l0::line_index::offset_to_line_col(analyzed, attribute);
+        let (line, column) = vize_shared_lib::line_index::offset_to_line_col(analyzed, attribute);
         assert_eq!(
             sfc.to_authored_line_column(line, column),
-            vize_l0::line_index::offset_to_line_col(source, authored.start)
+            vize_shared_lib::line_index::offset_to_line_col(source, authored.start)
         );
     }
 

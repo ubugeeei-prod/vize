@@ -7,9 +7,9 @@
     reason = "whole original-source framing goldens fail immediately on a violated law"
 )]
 
-use vize_l0::{Allocator, SourceRoot, cstr};
-use vize_l1::framework::vue::version::v2::{surface, text::TextBoundaryKind};
-use vize_l1::markup::htmlish::render::check_fidelity;
+use vize_ir_l1::framework::vue::version::v2::{surface, text::TextBoundaryKind};
+use vize_ir_l1::markup::htmlish::render::check_fidelity;
+use vize_shared_lib::{Allocator, SourceRoot, cstr};
 
 #[test]
 fn encoded_historical_separators_are_refused_before_expression_edge_trim() {

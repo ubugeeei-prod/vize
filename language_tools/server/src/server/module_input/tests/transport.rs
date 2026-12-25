@@ -130,7 +130,7 @@ impl Service<Request> for HeldService {
 
 fn frame(value: &Value) -> Vec<u8> {
     let body = serde_json::to_vec(value).unwrap();
-    let header = vize_l0::cstr!("Content-Length: {}\r\n\r\n", body.len());
+    let header = vize_shared_lib::cstr!("Content-Length: {}\r\n\r\n", body.len());
     [header.as_bytes(), body.as_slice()].concat()
 }
 fn frames(bytes: &[u8]) -> Vec<Value> {

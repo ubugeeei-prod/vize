@@ -9,14 +9,14 @@ use std::path::{Component, Path, PathBuf};
 
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
-use vize_croquis::reactivity::ReactiveKind;
-use vize_l0::{String, cstr};
-use vize_l2::framework::vue::{ReactiveSource, SetupBindingKind};
+use vize_ir_l2::framework::vue::{ReactiveSource, SetupBindingKind};
+use vize_semantic::reactivity::ReactiveKind;
+use vize_shared_lib::{String, cstr};
 
 #[cfg(test)]
 mod tests;
 
-const DIRECTORY: &str = "davinci/vize_l2/tests/fixtures/vue-setup-additions";
+const DIRECTORY: &str = "next/l2/tests/fixtures/vue-setup-additions";
 
 #[derive(Debug)]
 struct Observation {

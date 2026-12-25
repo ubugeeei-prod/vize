@@ -6,7 +6,7 @@ use super::{
     template_model::{has_top_level_type_operator, is_plain_inline_type_literal},
 };
 use oxc_ast::ast::TSType;
-use vize_croquis::{
+use vize_semantic::{
     Croquis, TypeExportKind,
     types::{TypeDeclarationKind, TypeLookup},
 };
@@ -96,7 +96,7 @@ fn is_object_literal_type(type_text: &str) -> bool {
 #[cfg(test)]
 mod tests {
     use super::props_may_be_union;
-    use vize_croquis::script_parser::parse_script_setup;
+    use vize_semantic::script_parser::parse_script_setup;
 
     fn may_be_union(script: &str) -> bool {
         let summary = parse_script_setup(script).into_croquis();

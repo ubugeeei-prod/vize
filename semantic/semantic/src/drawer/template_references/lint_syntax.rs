@@ -3,15 +3,15 @@
 use super::{SyntaxFacts, SyntaxKind, SyntaxRecord};
 use crate::drawer::lint_template::ProjectionIndex;
 use oxc_span::Span as JsSpan;
-use vize_l0::{Allocator, SourceRoot, Span};
-use vize_l1::embed::syntax::{
+use vize_ast::{ExpressionNode, PropNode, RootNode, TemplateChildNode};
+use vize_ir_l1::embed::syntax::{
     ForHead, ForInput, RetainedExpression, RetainedHandlerBody, RetainedSlotParams, parse_once,
 };
-use vize_l1::embed::{
+use vize_ir_l1::embed::{
     Embed, EmbedSource, Grammar, Lang, Shape, prepare_attribute_value, prepare_vue_interpolation_in,
 };
-use vize_l2::expr::JsExpr;
-use vize_relief::{ExpressionNode, PropNode, RootNode, TemplateChildNode};
+use vize_ir_l2::expr::JsExpr;
+use vize_shared_lib::{Allocator, SourceRoot, Span};
 
 const RECORD_LIMIT: usize = 4096;
 
@@ -114,8 +114,8 @@ impl<'a> LintSyntaxFacts<'a> {
                             {
                                 if let Some(value) = &attribute.value {
                                     self.record(
-                                        &ExpressionNode::Simple(vize_l0::Box::new_in(
-                                            vize_relief::SimpleExpressionNode::new(
+                                        &ExpressionNode::Simple(vize_shared_lib::Box::new_in(
+                                            vize_ast::SimpleExpressionNode::new(
                                                 value.content,
                                                 false,
                                                 value.loc.clone(),
@@ -289,7 +289,7 @@ impl<'a> LintSyntaxFacts<'a> {
         allocator: &'a Allocator,
         source: EmbedSource<'a>,
         shape: Shape,
-    ) -> vize_l1::embed::syntax::EmbedSyntax<'a> {
+    ) -> vize_ir_l1::embed::syntax::EmbedSyntax<'a> {
         parse_once(
             allocator,
             Embed {
@@ -307,14 +307,14 @@ impl<'a> SyntaxRecord<'a> for LintSyntaxRecord<'a> {
     fn syntax(&self) -> SyntaxKind<'_, 'a> {
         match &self.syntax {
             LintSyntax::Expression(expression) => {
-                SyntaxKind::Expression(expression.map(|expression| vize_relief::JsExpression {
+                SyntaxKind::Expression(expression.map(|expression| vize_ast::JsExpression {
                     ast: expression.ast,
                     raw: expression.source,
                 }))
             }
             LintSyntax::ParsedExpression(owner) => {
                 SyntaxKind::Expression(owner.expression().map(|expression| {
-                    vize_relief::JsExpression {
+                    vize_ast::JsExpression {
                         ast: expression,
                         raw: owner.source().text(),
                     }
@@ -323,7 +323,7 @@ impl<'a> SyntaxRecord<'a> for LintSyntaxRecord<'a> {
             LintSyntax::Slot(owner) => SyntaxKind::SlotNative(owner.as_deref()),
             LintSyntax::For(owner) => SyntaxKind::For(owner),
             LintSyntax::HandlerExpression(expression) => {
-                SyntaxKind::HandlerExpression(vize_relief::JsExpression {
+                SyntaxKind::HandlerExpression(vize_ast::JsExpression {
                     ast: expression.ast,
                     raw: expression.source,
                 })

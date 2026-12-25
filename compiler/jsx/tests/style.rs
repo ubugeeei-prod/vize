@@ -8,11 +8,11 @@
 )]
 
 use std::fmt::Write as _;
-use vize_atelier_jsx::{
+use vize_compiler_jsx::{
     JsxLang, VaporCompileOptions, VdomCompileOptions, compile_to_vapor, compile_to_vdom,
     lower_source,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 const SCOPED: &str = r#"
 const Comp = () => (
@@ -35,7 +35,7 @@ const Comp = () => (
 );
 "#;
 
-fn vdom(src: &str, lang: JsxLang) -> vize_atelier_jsx::VdomComponent {
+fn vdom(src: &str, lang: JsxLang) -> vize_compiler_jsx::VdomComponent {
     let bump = Allocator::new();
     let out = compile_to_vdom(&bump, src, lang, VdomCompileOptions::default());
     assert!(!out.has_errors(), "diagnostics: {:?}", out.diagnostics);
@@ -43,7 +43,7 @@ fn vdom(src: &str, lang: JsxLang) -> vize_atelier_jsx::VdomComponent {
     out.components.into_iter().next().unwrap()
 }
 
-fn vapor(src: &str) -> vize_atelier_jsx::VaporComponent {
+fn vapor(src: &str) -> vize_compiler_jsx::VaporComponent {
     let bump = Allocator::new();
     let out = compile_to_vapor(&bump, src, JsxLang::Jsx, VaporCompileOptions::default());
     assert!(!out.has_errors(), "diagnostics: {:?}", out.diagnostics);
@@ -51,7 +51,7 @@ fn vapor(src: &str) -> vize_atelier_jsx::VaporComponent {
     out.components.into_iter().next().unwrap()
 }
 
-fn vdom_snapshot(component: &vize_atelier_jsx::VdomComponent) -> std::string::String {
+fn vdom_snapshot(component: &vize_compiler_jsx::VdomComponent) -> std::string::String {
     let mut snapshot = std::string::String::new();
     writeln!(snapshot, "## code").unwrap();
     snapshot.push_str(component.code.as_str());
@@ -67,7 +67,7 @@ fn vdom_snapshot(component: &vize_atelier_jsx::VdomComponent) -> std::string::St
     snapshot
 }
 
-fn vapor_snapshot(component: &vize_atelier_jsx::VaporComponent) -> std::string::String {
+fn vapor_snapshot(component: &vize_compiler_jsx::VaporComponent) -> std::string::String {
     let mut snapshot = std::string::String::new();
     writeln!(snapshot, "## code").unwrap();
     snapshot.push_str(component.code.as_str());

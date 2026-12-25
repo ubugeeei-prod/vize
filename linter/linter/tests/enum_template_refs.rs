@@ -1,6 +1,6 @@
 //! The compiler and undefined-ref rule accept the same enum declarations (#7893, #7896).
 
-use vize_patina::Linter;
+use vize_linter::Linter;
 
 #[test]
 fn regular_and_const_enums_from_both_script_blocks_are_defined_template_refs() {

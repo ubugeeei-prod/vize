@@ -3,8 +3,8 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
-use vize_canon::IncrementalCheckMetrics;
-use vize_l0::{String, append, cstr};
+use vize_shared_lib::{String, append, cstr};
+use vize_typechecker::IncrementalCheckMetrics;
 
 #[derive(Clone, Debug, Deserialize, Serialize)]
 #[serde(rename_all = "camelCase")]

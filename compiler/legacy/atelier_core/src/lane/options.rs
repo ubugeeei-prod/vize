@@ -1,4 +1,4 @@
-use vize_l0::{FxHashSet, Span, String};
+use vize_shared_lib::{FxHashSet, Span, String};
 
 use crate::options::CustomElementMatcher;
 

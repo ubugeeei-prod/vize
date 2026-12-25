@@ -16,7 +16,7 @@ void test("the actual Rust VSIX configuration validator keeps typed defaults and
     [
       "test",
       "--manifest-path",
-      path.join(root, "tools/support/Cargo.toml"),
+      path.join(root, ".x/support/Cargo.toml"),
       "vsix_configuration::tests",
       "--",
       "--nocapture",

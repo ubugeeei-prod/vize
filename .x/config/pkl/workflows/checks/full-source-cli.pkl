@@ -51,7 +51,7 @@ jobs {
       new Dynamic {
         name = "Pack original source binaries and receipt"
         id = "pack"
-        run = #"node tools/support/compat/github/source-cli-artifact.ts pack "$RUNNER_TEMP/source-cli.tar.gz""#
+        run = #"node .x/support/compat/github/source-cli-artifact.ts pack "$RUNNER_TEMP/source-cli.tar.gz""#
       }
       new Dynamic {
         uses = ci.uploadArtifact

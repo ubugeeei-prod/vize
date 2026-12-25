@@ -1,7 +1,7 @@
 /**
  * Planted-diagnostic gate of the real-corpus type-check pair. Copies each
  * selected corpus with a mutation set once per build, applies every mutation
- * of tools/benchmarks/typecheck-corpora/mutations, checks the copies with tsc
+ * of .x/benchmarks/typecheck-corpora/mutations, checks the copies with tsc
  * and tsrs through that build's Vize mapper, and judges each run against the
  * unmutated diagnostics the measure step wrote to <out>/diagnostics. Vue's
  * mapper under tsc and vue-tsc check the mutated base copy as references.
@@ -58,7 +58,7 @@ function checkRevision(set: MutationSet, corpus: Corpus): void {
   const pinned = /^160000 commit ([0-9a-f]{40})\t/u.exec(tree.stdout)?.[1];
   if (pinned !== set.revision) {
     throw new Error(
-      `${set.corpus}: the mutations target ${set.revision}, the checkout pins ${pinned ?? tree.stderr}; re-pin tools/benchmarks/typecheck-corpora/mutations/${set.corpus}.json`,
+      `${set.corpus}: the mutations target ${set.revision}, the checkout pins ${pinned ?? tree.stderr}; re-pin .x/benchmarks/typecheck-corpora/mutations/${set.corpus}.json`,
     );
   }
 }
@@ -102,8 +102,8 @@ function main(): void {
     throw new Error("--base, --head, --work and --out are required");
   }
   const builds = {
-    base: resolveMapperHosts(TYPECHECK_HOSTS_DIR, join(resolve(values.base), "npm", "cli")),
-    head: resolveMapperHosts(TYPECHECK_HOSTS_DIR, join(resolve(values.head), "npm", "cli")),
+    base: resolveMapperHosts(TYPECHECK_HOSTS_DIR, join(resolve(values.base), "cli", "npm", "vize")),
+    head: resolveMapperHosts(TYPECHECK_HOSTS_DIR, join(resolve(values.head), "cli", "npm", "vize")),
   };
   const work = resolve(values.work);
   const out = resolve(values.out);

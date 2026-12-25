@@ -2,7 +2,7 @@
 //!
 //! One fused compile per ladder fixture, counting the surviving legacy oxc
 //! expression re-parses via the P0-3 probe — the same sweep that produced
-//! `docs/davinci/plan/expr-reparse-baseline.md`, pinned exactly at the
+//! `docs/next/plan/expr-reparse-baseline.md`, pinned exactly at the
 //! post-P1-7 floor (the pre-P1-7 counts are the baseline doc's table). Any
 //! change means a retained-consumption gate or a legacy site moved:
 //! re-derive the floor deliberately and update the baseline doc's post-P1-7
@@ -10,14 +10,14 @@
 //!
 //! The probe is process-global and monotone, so this file holds a single
 //! `#[test]` (its own binary — no concurrent recorder), mirroring
-//! `vize_armature/tests/davinci_expr_parses.rs`. Integration binaries
+//! `vize_parser/tests/davinci_expr_parses.rs`. Integration binaries
 //! compile the library without `cfg(test)`, so the P1-7 differential
 //! comparators are disarmed here and the deltas are the production floor.
 
 use davinci_harness::fixtures::{LADDER, template_block};
 use vize_atelier_core::expr_parse_probe;
-use vize_atelier_ssr::compile_ssr;
-use vize_l0::Allocator;
+use vize_compiler_ssr::compile_ssr;
+use vize_shared_lib::Allocator;
 
 /// fixture name → surviving legacy re-parses per fused SSR compile.
 const FLOOR: [(&str, u64); 6] = [

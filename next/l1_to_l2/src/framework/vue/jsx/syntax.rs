@@ -1,8 +1,8 @@
 //! Sparse pre-realization JSX facts, keyed by exact allocated object identity.
 
 use alloc::vec::Vec;
-use vize_l0::Span;
-use vize_l2::op::{ComponentOp, ElementOp};
+use vize_ir_l2::op::{ComponentOp, ElementOp};
+use vize_shared_lib::Span;
 
 pub(super) trait SyntaxSink {
     fn slot_range(&mut self, _element: &ElementOp<'_>, _authored: Span) {}

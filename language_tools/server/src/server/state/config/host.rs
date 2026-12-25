@@ -26,7 +26,7 @@ pub(crate) struct ExitStorageLease(std::sync::Arc<ConfigEvaluationSession>);
 impl Drop for ExitStorageLease {
     fn drop(&mut self) {
         self.0.retire();
-        vize_canon::corsa_bridge::retire_idle_editor_sessions();
+        vize_typechecker::corsa_bridge::retire_idle_editor_sessions();
     }
 }
 
@@ -42,7 +42,7 @@ impl crate::server::ServerState {
 #[derive(Clone)]
 pub(in crate::server::state) struct ObservedLspConfig {
     pub loaded: LoadedLspConfig,
-    pub before: vize_canon::ConfigurationObservations,
+    pub before: vize_typechecker::ConfigurationObservations,
     pub needs_confirmation: bool,
 }
 
@@ -51,11 +51,13 @@ pub(in crate::server::state) fn load_observed_lsp_config_snapshot(
     path: Option<&std::path::Path>,
     session: &ConfigEvaluationSession,
 ) -> ObservedLspConfig {
-    let phase =
-        vize_canon::corsa_bridge::EditorPreparationPhase::start("public_configuration_capture", 1);
-    let mut before = vize_canon::ConfigurationObservations::default();
+    let phase = vize_typechecker::corsa_bridge::EditorPreparationPhase::start(
+        "public_configuration_capture",
+        1,
+    );
+    let mut before = vize_typechecker::ConfigurationObservations::default();
     let loaded = session.load_snapshot_observed(path, &mut |paths| {
-        before.extend(&vize_canon::ConfigurationObservations::capture(paths));
+        before.extend(&vize_typechecker::ConfigurationObservations::capture(paths));
     });
     phase.finish();
     ObservedLspConfig {

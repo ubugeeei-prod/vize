@@ -2,7 +2,7 @@ use super::{ScriptParses, ScriptSemantics, build, lint_scripts};
 use crate::{LintPreset, Linter};
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
 
 const SOURCE: &str = r#"<template>
   <ul><li v-for="count in items" :key="count">{{ count }}</li></ul>

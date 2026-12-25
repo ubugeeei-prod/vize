@@ -3,7 +3,7 @@
 use lsp_types::notification::DidCloseTextDocument;
 use lsp_types::{DidCloseTextDocumentParams, TextDocumentIdentifier, Uri};
 use std::str::FromStr;
-use vize_l0::{FxHashSet, String, cstr};
+use vize_shared_lib::{FxHashSet, String, cstr};
 
 use super::EditorLspSession;
 use crate::lsp_client::tracked_documents::TrackedDocumentTexts;
@@ -12,7 +12,7 @@ use crate::{
     lsp_client::shared_text::{DocumentTexts, RetainedText},
 };
 #[cfg(test)]
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 
 /// Stay comfortably below the transport's bounded outbound notification queue.
 /// A response-backed symbol request drains preceding notifications.

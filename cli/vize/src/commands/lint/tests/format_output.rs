@@ -1,5 +1,5 @@
 use super::super::aggregate::should_render_details;
-use vize_patina::OutputFormat;
+use vize_linter::OutputFormat;
 
 #[test]
 fn quiet_mode_still_renders_error_details() {

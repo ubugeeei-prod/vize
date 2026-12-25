@@ -3,7 +3,7 @@
 use crate::linter::LintResult;
 use crate::output::format_summary;
 use crate::output::shared::{diagnostic_views, escape_html, result_counts};
-use vize_l0::{String, append};
+use vize_shared_lib::{String, append};
 
 pub(super) fn format_html(results: &[LintResult], sources: &[(String, String)]) -> String {
     let views = diagnostic_views(results, sources);

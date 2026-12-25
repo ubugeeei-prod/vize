@@ -9,8 +9,8 @@ use oxc_allocator::Allocator;
 use oxc_ast::ast::{Expression, ObjectPropertyKind};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_croquis::{Croquis, ScopeData, ScopeKind};
-use vize_relief::{ElementNode, PropNode, RootNode, TemplateChildNode};
+use vize_ast::{ElementNode, PropNode, RootNode, TemplateChildNode};
+use vize_semantic::{Croquis, ScopeData, ScopeKind};
 
 use super::attrs_expr::expression_source;
 

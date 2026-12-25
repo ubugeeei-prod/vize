@@ -8,10 +8,10 @@ use miette::{Diagnostic, SourceCode};
 use oxc_diagnostics::{GraphicalReportHandler, GraphicalTheme, NamedSource, OxcDiagnostic};
 use oxc_span::Span;
 use std::borrow::Cow;
-use vize_l0::FxHashMap;
-use vize_l0::String;
-use vize_l0::ToCompactString;
-use vize_l0::cstr;
+use vize_shared_lib::FxHashMap;
+use vize_shared_lib::String;
+use vize_shared_lib::ToCompactString;
+use vize_shared_lib::cstr;
 
 /// Format lint results as rich terminal output
 pub fn format_text(results: &[LintResult], sources: &[(String, String)]) -> String {
@@ -200,7 +200,7 @@ fn to_oxc_diagnostic(diagnostic: &LintDiagnostic, help_target: HelpRenderTarget)
 mod primary_location_tests {
     use super::format_text;
     use crate::{LintDiagnostic, LintResult};
-    use vize_l0::ToCompactString;
+    use vize_shared_lib::ToCompactString;
 
     #[test]
     fn secondary_label_does_not_replace_the_diagnostic_header_location() {

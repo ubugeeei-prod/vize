@@ -32,27 +32,27 @@
       "remaining": "Arbitrary executable JavaScript, while and case control flow, template inheritance, filters, rooted includes and external template src stay explicitly refused instead of entering the supported deterministic subset.",
       "witnesses": [
         {
-          "path": "crates/vize_atelier_sfc/tests/pug_compile_oracle.rs",
+          "path": "compiler/sfc/tests/pug_compile_oracle.rs",
           "anchor": "fn pug_compiles_exactly_like_its_pug_rendered_html_in_every_lane()",
           "dialects": ["pug"]
         },
         {
-          "path": "crates/vize_atelier_sfc/tests/pug_compile_oracle.rs",
+          "path": "compiler/sfc/tests/pug_compile_oracle.rs",
           "anchor": "fn jade_alias_compiles_exactly_like_pug_in_every_lane()",
           "dialects": ["jade"]
         },
         {
-          "path": "crates/vize_atelier_sfc/tests/pug_compile_oracle.rs",
+          "path": "compiler/sfc/tests/pug_compile_oracle.rs",
           "anchor": "fn template_only_map_navigates_generated_tokens_to_authored_pug()",
           "dialects": ["pug", "jade"]
         },
         {
-          "path": "crates/vize_atelier_sfc/tests/pug_compile_oracle.rs",
+          "path": "compiler/sfc/tests/pug_compile_oracle.rs",
           "anchor": "fn pug_includes_resolve_against_the_sfc_and_compile_like_their_html()",
           "dialects": ["pug", "jade"]
         },
         {
-          "path": "davinci/vize_l1_to_l2/tests/pug_lowering.rs",
+          "path": "next/l1_to_l2/tests/pug_lowering.rs",
           "anchor": "fn every_matrix_fixture_derives_the_pinned_pug_html()",
           "dialects": ["pug", "jade"]
         }
@@ -66,22 +66,22 @@
       "remaining": "Bundlers inherit the compiler's deterministic-subset refusals; filtered, rooted or over-budget include graphs fail closed and do not produce partial modules.",
       "witnesses": [
         {
-          "path": "npm/builder/vite/src/pug-template.test.ts",
+          "path": "builders/vite/src/pug-template.test.ts",
           "anchor": "assert.equal(await render(twins.jade, ssr), html);",
           "dialects": ["pug", "jade"]
         },
         {
-          "path": "npm/builder/unplugin/src/pug-template.test.ts",
+          "path": "builders/unplugin/src/pug-template.test.ts",
           "anchor": "t.assert.equal(await render(\"jade\", twins.jade), html);",
           "dialects": ["pug", "jade"]
         },
         {
-          "path": "npm/builder/rspack/src/pug-template.test.ts",
+          "path": "builders/rspack/src/pug-template.test.ts",
           "anchor": "t.assert.equal(await render(\"jade\", twins.jade), html);",
           "dialects": ["pug", "jade"]
         },
         {
-          "path": "npm/builder/vite/src/compiler-pug-includes-hmr.test.ts",
+          "path": "builders/vite/src/compiler-pug-includes-hmr.test.ts",
           "anchor": "Pug include edits reach the owning module through the real Vite watcher",
           "dialects": ["pug", "jade"]
         }
@@ -95,17 +95,17 @@
       "remaining": "External template src and deliberately refused Pug programs are not projected, because no supported template program exists from which to derive trustworthy TypeScript ranges.",
       "witnesses": [
         {
-          "path": "crates/vize/tests/check_pug_template_cli.rs",
+          "path": "cli/vize/tests/check_pug_template_cli.rs",
           "anchor": "fn pug_attribute_expressions_report_like_html_at_authored_positions()",
           "dialects": ["pug"]
         },
         {
-          "path": "crates/vize/tests/check_pug_template_cli.rs",
+          "path": "cli/vize/tests/check_pug_template_cli.rs",
           "anchor": "fn jade_alias_reports_like_pug_at_authored_positions()",
           "dialects": ["jade"]
         },
         {
-          "path": "crates/vize_canon/src/authored_sfc.rs",
+          "path": "typechecker/typechecker/src/authored_sfc.rs",
           "anchor": "fn jade_alias_uses_the_same_authored_mapping_as_pug()",
           "dialects": ["pug", "jade"]
         }
@@ -119,12 +119,12 @@
       "remaining": "Autofixes inside the derived template remain withheld. vue-eslint-parser cannot expose inside-Pug nodes, so upstream parity is measured against the exact rendered HTML twin while script findings remain directly comparable.",
       "witnesses": [
         {
-          "path": "crates/vize_patina/tests/pug_template_lint.rs",
+          "path": "linter/linter/tests/pug_template_lint.rs",
           "anchor": "fn every_matrix_fixture_lints_like_its_pug_rendered_html()",
           "dialects": ["pug", "jade"]
         },
         {
-          "path": "crates/vize_patina/tests/pug_template_lint.rs",
+          "path": "linter/linter/tests/pug_template_lint.rs",
           "anchor": "fn jade_alias_reports_the_same_authored_diagnostics_as_pug()",
           "dialects": ["jade"]
         },
@@ -139,7 +139,7 @@
           "dialects": ["pug"]
         },
         {
-          "path": "crates/vize_patina/tests/pug_template_lint.rs",
+          "path": "linter/linter/tests/pug_template_lint.rs",
           "anchor": "fn dho_real_project_matches_the_pinned_eslint_plugin_vue_twin()",
           "dialects": ["pug", "jade"]
         }
@@ -153,12 +153,12 @@
       "remaining": "There is no language-aware Pug printer; formatting intentionally does not rewrite Pug syntax.",
       "witnesses": [
         {
-          "path": "crates/vize_glyph/tests/sfc_opaque_template_language.rs",
+          "path": "formatter/formatter/tests/sfc_opaque_template_language.rs",
           "anchor": "fn pug_keeps_relative_program_indentation_and_verbatim_content()",
           "dialects": ["pug"]
         },
         {
-          "path": "crates/vize_glyph/tests/sfc_opaque_template_language.rs",
+          "path": "formatter/formatter/tests/sfc_opaque_template_language.rs",
           "anchor": "fn jade_alias_preserves_pug_content()",
           "dialects": ["jade"]
         }
@@ -172,27 +172,27 @@
       "remaining": "External template src and deliberately refused Pug programs do not expose a complete editor surface, matching the compiler and type-checker boundary.",
       "witnesses": [
         {
-          "path": "crates/vize_maestro/src/ide/completion/component_pug_props_tests.rs",
+          "path": "language_tools/server/src/ide/completion/component_pug_props_tests.rs",
           "anchor": "fn template_component_prop_completion_resolves_multiline_pug_props()",
           "dialects": ["pug"]
         },
         {
-          "path": "crates/vize_maestro/src/ide/completion/component_pug_props_tests.rs",
+          "path": "language_tools/server/src/ide/completion/component_pug_props_tests.rs",
           "anchor": "fn template_component_prop_completion_resolves_jade_props()",
           "dialects": ["jade"]
         },
         {
-          "path": "crates/vize_maestro/src/ide/definition/tests/pug_template.rs",
+          "path": "language_tools/server/src/ide/definition/tests/pug_template.rs",
           "anchor": "fn pug_directive_values_resolve_like_html_attributes()",
           "dialects": ["pug", "jade"]
         },
         {
-          "path": "crates/vize_maestro/src/ide/definition/tests/pug_template.rs",
+          "path": "language_tools/server/src/ide/definition/tests/pug_template.rs",
           "anchor": "fn script_binding_references_reach_pug_attribute_values()",
           "dialects": ["pug", "jade"]
         },
         {
-          "path": "crates/vize_maestro/src/ide/definition/tests/pug_template.rs",
+          "path": "language_tools/server/src/ide/definition/tests/pug_template.rs",
           "anchor": "fn pug_attribute_names_resolve_component_and_native_contracts()",
           "dialects": ["pug", "jade"]
         }

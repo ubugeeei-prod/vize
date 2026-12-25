@@ -109,7 +109,7 @@ pub fn assert_legacy_config_rejected(output: &Output) {
     assert_eq!(output.status.code(), Some(2), "{output:?}");
     assert_eq!(
         String::from_utf8_lossy(&output.stderr),
-        vize_l0::cstr!(
+        vize_shared_lib::cstr!(
             "\x1b[31mError:\x1b[0m failed to parse vize.config.json: {LEGACY_CONFIG_ERROR}\n"
         )
         .as_str(),
@@ -157,7 +157,7 @@ pub fn normalized_report(root: &Path, mut report: serde_json::Value) -> serde_js
 }
 
 #[cfg(feature = "glyph")]
-pub fn formatted(root: &Path, args: &[&str]) -> vize_l0::String {
+pub fn formatted(root: &Path, args: &[&str]) -> vize_shared_lib::String {
     write(root, "Quotes.vue", QUOTES);
     let mut command = vec!["fmt", "--write", "Quotes.vue"];
     command.extend_from_slice(args);

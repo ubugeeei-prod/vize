@@ -1,7 +1,7 @@
 #![expect(
     clippy::disallowed_types,
     clippy::disallowed_methods,
-    reason = "vize_l0 defines and bridges the std types the rest of the workspace avoids"
+    reason = "vize_shared_lib defines and bridges the std types the rest of the workspace avoids"
 )]
 
 //! L0 — the shared foundation for Vize.
@@ -22,7 +22,7 @@
 //! # Example
 //!
 //! ```
-//! use vize_l0::{Allocator, Box, Vec};
+//! use vize_shared_lib::{Allocator, Box, Vec};
 //!
 //! let allocator = Allocator::default();
 //! let allocator = &allocator;
@@ -94,7 +94,7 @@ pub use oxc_allocator::StringBuilder;
 pub use compact_str::CompactString;
 pub use compact_str::CompactString as String;
 pub use compact_str::ToCompactString;
-pub use vize_l0_derive::{emit_ts, ts};
+pub use vize_shared_lib_derive::{emit_ts, ts};
 
 // Re-export smallvec for stack-optimized collections
 pub use smallvec::{SmallVec, smallvec};
@@ -118,7 +118,7 @@ pub use flags::*;
 pub use general::*;
 
 extern crate alloc;
-extern crate self as vize_l0;
+extern crate self as vize_shared_lib;
 pub mod analysis;
 pub mod diag;
 pub mod dump;

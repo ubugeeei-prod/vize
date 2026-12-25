@@ -1,12 +1,12 @@
 //! A component or a directive resolves through a JavaScript string literal
 //! that spells exactly its name.
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 fn rendered(source: &str) -> String {
     let allocator = crate::Allocator::new();
     let options = crate::ParserOptions {
-        is_native_tag: Some(vize_l0::is_platform_tag),
+        is_native_tag: Some(vize_shared_lib::is_platform_tag),
         ..Default::default()
     };
     let (mut root, errors) = crate::parse_with_options(&allocator, source, options);

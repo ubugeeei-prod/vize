@@ -3,7 +3,7 @@
 //! before it names the prop. The server render of a component with such
 //! listeners is pinned as a compiler differential input.
 
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcParseOptions, TemplateCompileOptions, compile_sfc, parse_sfc,
 };
 

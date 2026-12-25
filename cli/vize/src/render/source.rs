@@ -5,12 +5,12 @@
 //! [`LineIndex`]. [`SourceFile`] builds that index once per file so every
 //! diagnostic in the file reuses it.
 //!
-//! Offsets are normalized exactly as [`vize_l0::Span::slice`] does — clamped
+//! Offsets are normalized exactly as [`vize_shared_lib::Span::slice`] does — clamped
 //! into the text, then snapped down to a `char` boundary — so the renderer
 //! underlines precisely `span.slice(text)` and never panics on a malformed
 //! span.
 
-use vize_l0::line_index::LineIndex;
+use vize_shared_lib::line_index::LineIndex;
 
 use super::text;
 
@@ -59,7 +59,7 @@ impl<'a> SourceFile<'a> {
 
     /// The normalized `[start, end)` of a span; an inverted span is empty at
     /// its clamped end, as `Span::slice` treats it.
-    pub(crate) fn range(&self, span: vize_l0::Span) -> (usize, usize) {
+    pub(crate) fn range(&self, span: vize_shared_lib::Span) -> (usize, usize) {
         let end = self.clamp(span.end);
         let start = self.clamp(span.start).min(end);
         (start, end)

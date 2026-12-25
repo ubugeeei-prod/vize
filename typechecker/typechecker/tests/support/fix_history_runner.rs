@@ -6,7 +6,7 @@ use super::fix_history_contract::{Diagnostic, Pack};
 use super::fix_history_normalization::normalize_generated_check_ordinals;
 use super::fix_history_paths::{link_vue, safe_relative};
 use std::path::Path;
-use vize_canon::{
+use vize_typechecker::{
     BatchTypeChecker, BatchTypeCheckerOptions, BatchTypeCheckerTrait,
     batch::{TsconfigOwnershipCache, TsconfigSourceKind},
     virtual_ts::VirtualTsOptions,

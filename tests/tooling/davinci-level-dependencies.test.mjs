@@ -21,9 +21,11 @@ import {
   repoRoot,
   validateAllowlist,
   validateProductAllowlist,
-} from "../../tools/support/compat/davinci/level-dependencies.ts";
+} from "../../.x/support/compat/next/level-dependencies.ts";
 
 import { fixture, rejectsPath } from "./support/level-dependencies.mjs";
+
+const levels = ["l1", "l1_to_l2", "l2", "l2_to_l3"].map((level) => `vize_ir_${level}`);
 
 void test("three actual entries produce five witnesses and include both alias owners", () => {
   const value = fixture(),
@@ -33,17 +35,17 @@ void test("three actual entries produce five witnesses and include both alias ow
   assert.equal(report.witnesses.length, 5);
   assert.deepEqual(
     report.roots.map(({ name }) => name),
-    ["vize_carton", "vize_impeto", "vize_l1", "vize_l1_to_l2", "vize_l2", "vize_l2_to_l3"],
+    ["vize_carton", "vize_impeto", ...levels],
   );
-  assert.equal(report.aliases.vize_l0, "vize_carton");
-  assert.equal(report.aliases.vize_l3, "vize_impeto");
+  assert.equal(report.aliases.vize_shared_lib, "vize_carton");
+  assert.equal(report.aliases.vize_ir_l3, "vize_impeto");
   assert.ok(report.unknown.some((entry) => entry.includes("physical L4")));
 });
 
 for (const owner of ["vize_carton", "vize_impeto"]) {
   void test("legacy normal dependency of alias owner " + owner + " is rejected", () => {
     rejectsPath(
-      ({ add }) => add(owner, "vize_relief"),
+      ({ add }) => add(owner, "vize_ast"),
       ({ root, edge }) => root === owner && edge.from === owner,
     );
   });
@@ -52,13 +54,14 @@ for (const owner of ["vize_carton", "vize_impeto"]) {
 void test("canonical L3 package replaces its old alias owner without expanding debt", () => {
   const value = fixture(),
     old = value.pkg("vize_impeto");
-  old.name = "vize_l3";
-  old.manifest_path = "/fixtures/crates/vize_l3/Cargo.toml";
-  const dep = value.pkg("vize_l2_to_l3").dependencies.find((entry) => entry.name === "vize_impeto");
-  Object.assign(dep, { name: "vize_l3", rename: null, path: "/fixtures/crates/vize_l3" });
+  old.name = "vize_ir_l3";
+  old.manifest_path = "/fixtures/next/l3/Cargo.toml";
+  const { dependencies } = value.pkg("vize_ir_l2_to_l3");
+  const dep = dependencies.find((entry) => entry.name === "vize_impeto");
+  Object.assign(dep, { name: "vize_ir_l3", rename: null, path: "/fixtures/next/l3" });
   const report = value.report();
   assertDependencyReport(report);
-  assert.ok(report.roots.some(({ name }) => name === "vize_l3"));
+  assert.ok(report.roots.some(({ name }) => name === "vize_ir_l3"));
   assert.ok(!report.roots.some(({ name }) => name === "vize_impeto"));
   assert.equal(report.exceptions, 3);
 });
@@ -66,37 +69,37 @@ void test("canonical L3 package replaces its old alias owner without expanding d
 void test("renaming an existing legacy import does not reuse its exception", () => {
   rejectsPath(
     ({ pkg }) => {
-      pkg("vize_l1").dependencies.find((entry) => entry.name === "vize_armature").rename = "lexer";
+      pkg("vize_ir_l1").dependencies.find((entry) => entry.name === "vize_parser").rename = "lexer";
     },
-    ({ edge }) => edge.to === "vize_armature" && edge.rename === "lexer",
+    ({ edge }) => edge.to === "vize_parser" && edge.rename === "lexer",
   );
 });
 
 void test("renaming a legacy package to a level alias cannot hide its identity", () => {
   const value = fixture();
-  value.add("helper", "vize_armature", { rename: "vize_l4" });
+  value.add("helper", "vize_parser", { rename: "vize_compiler_emitter" });
   assert.throws(value.report, /level alias hides a legacy/u);
 });
 
 void test("a build dependency cannot hide a legacy package behind a stage alias", () => {
   const value = fixture();
-  value.add("vize_l2", "vize_relief", { kind: "build", rename: "vize_l4" });
+  value.add("vize_ir_l2", "vize_ast", { kind: "build", rename: "vize_compiler_emitter" });
   assert.throws(value.report, /level alias hides a legacy/u);
 });
 
 void test("an external build declaration cannot invent an unowned stage", () => {
   const value = fixture();
-  value.add("vize_l2", "vize_l5", { kind: "build" });
-  delete value.pkg("vize_l2").dependencies.at(-1).path;
+  value.add("vize_ir_l2", "vize_ir_l5", { kind: "build" });
+  delete value.pkg("vize_ir_l2").dependencies.at(-1).path;
   assert.throws(value.report, /missing level alias owner/u);
 });
 
 void test("a registry declaration cannot reuse a measured workspace exception", () => {
   rejectsPath(
     ({ pkg }) => {
-      delete pkg("vize_l1").dependencies.find((entry) => entry.name === "vize_armature").path;
+      delete pkg("vize_ir_l1").dependencies.find((entry) => entry.name === "vize_parser").path;
     },
-    ({ edge }) => edge.to === "vize_armature" && !edge.workspace,
+    ({ edge }) => edge.to === "vize_parser" && !edge.workspace,
   );
 });
 
@@ -107,28 +110,28 @@ void test("invalid or missing comparison-base evidence fails", () => {
 
 void test("target-specific normal dependencies are checked even on another host", () => {
   rejectsPath(
-    ({ add }) => add("vize_l2", "vize_relief", { target: "cfg(windows)" }),
+    ({ add }) => add("vize_ir_l2", "vize_ast", { target: "cfg(windows)" }),
     ({ edge }) => edge.target === "cfg(windows)",
   );
 });
 
 void test("inactive optional normal dependencies remain prohibited", () => {
   rejectsPath(
-    ({ add }) => add("vize_l2", "vize_croquis", { optional: true }),
-    ({ edge }) => edge.to === "vize_croquis" && edge.optional,
+    ({ add }) => add("vize_ir_l2", "vize_semantic", { optional: true }),
+    ({ edge }) => edge.to === "vize_semantic" && edge.optional,
   );
 });
 
 void test("a newly introduced level root cannot inherit a known legacy exception", () => {
   const value = fixture();
-  value.addPackage("vize_l4");
-  value.add("vize_l4", "vize_l1");
+  value.addPackage("vize_compiler_emitter");
+  value.add("vize_compiler_emitter", "vize_ir_l1");
   const report = value.report();
   assert.deepEqual(
     report.unlisted.map(({ root, edge }) => [root, edge.to]),
     [
-      ["vize_l4", "vize_armature"],
-      ["vize_l4", "vize_relief"],
+      ["vize_compiler_emitter", "vize_ast"],
+      ["vize_compiler_emitter", "vize_parser"],
     ],
   );
   assert.throws(() => assertDependencyReport(report), /new protected-root-to-legacy/u);
@@ -137,34 +140,34 @@ void test("a newly introduced level root cannot inherit a known legacy exception
 void test("Glyph is a protected product root with one exact shrinking migration permission", () => {
   const value = fixture(),
     product = structuredClone(initialGlyphProductAllowlist);
-  value.add("vize_glyph", "vize_atelier_sfc");
+  value.add("vize_formatter", "vize_compiler_sfc");
   const combined = validateAllowlist({
     ...value.policy,
     entries: [...value.policy.entries, ...product.entries],
   });
   const report = inspectLevelDependencies(value.metadata, combined, [product.root]);
   assertDependencyReport(report);
-  assert.deepEqual(report.protectedProducts, ["vize_glyph"]);
+  assert.deepEqual(report.protectedProducts, ["vize_formatter"]);
   assert.ok(
     report.witnesses.some(
       ({ root, edge, path: route }) =>
-        root === "vize_glyph" &&
-        edge.from === "vize_glyph" &&
-        edge.to === "vize_atelier_sfc" &&
-        route.join("/") === "vize_glyph/vize_atelier_sfc",
+        root === "vize_formatter" &&
+        edge.from === "vize_formatter" &&
+        edge.to === "vize_compiler_sfc" &&
+        route.join("/") === "vize_formatter/vize_compiler_sfc",
     ),
   );
 
-  value.add("vize_glyph", "helper");
-  value.add("helper", "vize_croquis");
+  value.add("vize_formatter", "helper");
+  value.add("helper", "vize_semantic");
   const expanded = inspectLevelDependencies(value.metadata, combined, [product.root]);
   assert.ok(
     expanded.unlisted.some(
       ({ root, edge, path: route }) =>
-        root === "vize_glyph" &&
+        root === "vize_formatter" &&
         edge.from === "helper" &&
-        edge.to === "vize_croquis" &&
-        route.join("/") === "vize_glyph/helper/vize_croquis",
+        edge.to === "vize_semantic" &&
+        route.join("/") === "vize_formatter/helper/vize_semantic",
     ),
   );
   assert.throws(() => assertDependencyReport(expanded), /new protected-root-to-legacy/u);
@@ -173,7 +176,7 @@ void test("Glyph is a protected product root with one exact shrinking migration 
 void test("Patina is protected across its direct and inherited Canon legacy paths", () => {
   const value = fixture();
   for (const entry of initialGlyphProductAllowlist.entries) value.add(entry.from, entry.to);
-  value.add("vize_patina", "vize_canon", { target: 'cfg(not(target_arch = "wasm32"))' });
+  value.add("vize_linter", "vize_typechecker", { target: 'cfg(not(target_arch = "wasm32"))' });
   for (const entry of initialPatinaProductAllowlist.entries) value.add(entry.from, entry.to);
   const products = combineProductAllowlists([
     initialGlyphProductAllowlist,
@@ -185,28 +188,28 @@ void test("Patina is protected across its direct and inherited Canon legacy path
   });
   const report = inspectLevelDependencies(value.metadata, combined, products.roots);
   assertDependencyReport(report);
-  assert.deepEqual(report.protectedProducts, ["vize_glyph", "vize_patina"]);
-  assert.equal(report.witnesses.filter(({ root }) => root === "vize_patina").length, 11);
+  assert.deepEqual(report.protectedProducts, ["vize_formatter", "vize_linter"]);
+  assert.equal(report.witnesses.filter(({ root }) => root === "vize_linter").length, 11);
   assert.ok(
     report.witnesses.some(
       ({ root, edge, path: route }) =>
-        root === "vize_patina" &&
-        edge.from === "vize_canon" &&
+        root === "vize_linter" &&
+        edge.from === "vize_typechecker" &&
         edge.to === "vize_atelier_core" &&
-        route.join("/") === "vize_patina/vize_canon/vize_atelier_core",
+        route.join("/") === "vize_linter/vize_typechecker/vize_atelier_core",
     ),
   );
 
-  value.add("vize_patina", "helper");
+  value.add("vize_linter", "helper");
   value.add("helper", "vize_atelier_core");
   const expanded = inspectLevelDependencies(value.metadata, combined, products.roots);
   assert.ok(
     expanded.unlisted.some(
       ({ root, edge, path: route }) =>
-        root === "vize_patina" &&
+        root === "vize_linter" &&
         edge.from === "helper" &&
         edge.to === "vize_atelier_core" &&
-        route.join("/") === "vize_patina/helper/vize_atelier_core",
+        route.join("/") === "vize_linter/helper/vize_atelier_core",
     ),
   );
   assert.throws(() => assertDependencyReport(expanded), /new protected-root-to-legacy/u);
@@ -214,15 +217,15 @@ void test("Patina is protected across its direct and inherited Canon legacy path
 
 void test("Canon and Maestro are protected across their direct and inherited legacy paths", () => {
   const value = fixture();
-  value.add("vize_patina", "vize_canon", { target: 'cfg(not(target_arch = "wasm32"))' });
+  value.add("vize_linter", "vize_typechecker", { target: 'cfg(not(target_arch = "wasm32"))' });
   for (const product of [
-    "vize_canon",
-    "vize_glyph",
+    "vize_typechecker",
+    "vize_formatter",
     "vize_incremental",
-    "vize_musea",
-    "vize_patina",
+    "vize_gallery",
+    "vize_linter",
   ])
-    value.add("vize_maestro", product);
+    value.add("vize_language_server", product);
   const initials = productPolicies.map(({ initial }) => initial);
   const edges = new Set(
     initials.flatMap(({ entries }) => entries.map(({ from, to }) => from + ">" + to)),
@@ -236,29 +239,30 @@ void test("Canon and Maestro are protected across their direct and inherited leg
   const report = inspectLevelDependencies(value.metadata, combined, products.roots);
   assertDependencyReport(report);
   assert.deepEqual(report.protectedProducts, [
-    "vize_canon",
-    "vize_glyph",
-    "vize_maestro",
-    "vize_patina",
+    "vize_formatter",
+    "vize_language_server",
+    "vize_linter",
+    "vize_typechecker",
   ]);
   const count = (root) => report.witnesses.filter((witness) => witness.root === root).length;
-  assert.deepEqual([count("vize_canon"), count("vize_maestro")], [6, 21]);
+  assert.deepEqual([count("vize_typechecker"), count("vize_language_server")], [6, 21]);
   assert.ok(
     report.witnesses.some(
       ({ root, path: route }) =>
-        root === "vize_maestro" && route.join("/") === "vize_maestro/vize_incremental/vize_relief",
+        root === "vize_language_server" &&
+        route.join("/") === "vize_language_server/vize_incremental/vize_ast",
     ),
   );
 
-  value.add("vize_canon", "helper");
-  value.add("helper", "vize_croquis_cf");
+  value.add("vize_typechecker", "helper");
+  value.add("helper", "vize_semantic_project");
   const expanded = inspectLevelDependencies(value.metadata, combined, products.roots);
   assert.deepEqual(
     expanded.unlisted.map(({ root, path: route }) => root + ":" + route.join("/")).sort(),
     [
-      "vize_canon:vize_canon/helper/vize_croquis_cf",
-      "vize_maestro:vize_maestro/vize_canon/helper/vize_croquis_cf",
-      "vize_patina:vize_patina/vize_canon/helper/vize_croquis_cf",
+      "vize_language_server:vize_language_server/vize_typechecker/helper/vize_semantic_project",
+      "vize_linter:vize_linter/vize_typechecker/helper/vize_semantic_project",
+      "vize_typechecker:vize_typechecker/helper/vize_semantic_project",
     ],
   );
   assert.throws(() => assertDependencyReport(expanded), /new protected-root-to-legacy/u);
@@ -273,16 +277,17 @@ for (const { initial } of productPolicies) {
 
     for (const change of [
       (policy) => {
-        policy.root = policy.root === "vize_glyph" ? "vize_patina" : "vize_glyph";
+        policy.root = policy.root === "vize_formatter" ? "vize_linter" : "vize_formatter";
       },
       (policy) => {
         policy.baselineRevision = "0".repeat(40);
       },
       (policy) => {
-        policy.entries.push({ ...policy.entries[0], to: "vize_relief" });
+        policy.entries.push({ ...policy.entries[0], to: "vize_ast" });
       },
       (policy) => {
-        policy.entries[0].roots = [policy.root === "vize_glyph" ? "vize_patina" : "vize_glyph"];
+        const other = policy.root === "vize_formatter" ? "vize_linter" : "vize_formatter";
+        policy.entries[0].roots = [other];
       },
     ]) {
       const changed = structuredClone(initial);
@@ -297,70 +302,70 @@ void test("product policy composition merges the same legacy edge by protected r
     initialPatinaProductAllowlist,
     initialCanonProductAllowlist,
   ]);
-  assert.deepEqual(combined.roots, ["vize_canon", "vize_patina"]);
-  assert.deepEqual(combined.entries[0].roots, ["vize_canon", "vize_patina"]);
+  assert.deepEqual(combined.roots, ["vize_linter", "vize_typechecker"]);
+  assert.deepEqual(combined.entries[0].roots, ["vize_linter", "vize_typechecker"]);
 });
 
 void test("a non-level helper cannot launder a new legacy entry", () => {
   rejectsPath(
     ({ add }) => {
-      add("vize_l2", "helper");
-      add("helper", "vize_croquis");
+      add("vize_ir_l2", "helper");
+      add("helper", "vize_semantic");
     },
     ({ edge, path: route }) =>
-      edge.from === "helper" && route.join("/") === "vize_l2/helper/vize_croquis",
+      edge.from === "helper" && route.join("/") === "vize_ir_l2/helper/vize_semantic",
   );
 });
 
 void test("a new root reaching an existing L1 entry is rejected", () => {
   rejectsPath(
-    ({ add }) => add("vize_l2", "vize_l1"),
-    ({ root, edge }) => root === "vize_l2" && edge.from === "vize_l1",
+    ({ add }) => add("vize_ir_l2", "vize_ir_l1"),
+    ({ root, edge }) => root === "vize_ir_l2" && edge.from === "vize_ir_l1",
   );
 });
 
 void test("dev oracle edges are excluded at every hop; build kind remains separate", () => {
   const value = fixture();
-  value.add("vize_l2", "helper");
-  value.add("helper", "vize_relief", { kind: "dev" });
-  value.add("vize_l1_to_l2", "vize_croquis", { kind: "dev" });
-  value.add("vize_l2", "vize_armature", { kind: "build" });
+  value.add("vize_ir_l2", "helper");
+  value.add("helper", "vize_ast", { kind: "dev" });
+  value.add("vize_ir_l1_to_l2", "vize_semantic", { kind: "dev" });
+  value.add("vize_ir_l2", "vize_parser", { kind: "build" });
   const report = value.report();
   assertDependencyReport(report);
   assert.equal(report.devOracleEdges, 1);
   assert.deepEqual(
     report.buildEdges.map(({ from, to }) => [from, to]),
-    [["vize_l2", "vize_armature"]],
+    [["vize_ir_l2", "vize_parser"]],
   );
 });
 
 void test("a normal edge is not excused by an additional dev edge", () => {
   rejectsPath(
     ({ add }) => {
-      add("vize_l2", "vize_relief", { kind: "dev" });
-      add("vize_l2", "vize_relief");
+      add("vize_ir_l2", "vize_ast", { kind: "dev" });
+      add("vize_ir_l2", "vize_ast");
     },
-    ({ edge }) => edge.from === "vize_l2" && edge.to === "vize_relief",
+    ({ edge }) => edge.from === "vize_ir_l2" && edge.to === "vize_ast",
   );
 });
 
 void test("deleting an allowlist entry cannot hide a remaining dependency", () => {
   rejectsPath(
     ({ policy }) => {
-      policy.entries = policy.entries.filter((entry) => entry.to !== "vize_armature");
+      policy.entries = policy.entries.filter((entry) => entry.to !== "vize_parser");
     },
-    ({ edge }) => edge.to === "vize_armature",
+    ({ edge }) => edge.to === "vize_parser",
   );
 });
 
 void test("unused exception entries must be removed with their dependencies", () => {
   const value = fixture();
-  value.pkg("vize_l1").dependencies = value
-    .pkg("vize_l1")
-    .dependencies.filter((dep) => dep.name !== "vize_armature");
+  value.pkg("vize_ir_l1").dependencies = value
+    .pkg("vize_ir_l1")
+    .dependencies.filter((dep) => dep.name !== "vize_parser");
   assert.throws(() => assertDependencyReport(value.report()), /remove stale/u);
   const old = structuredClone(value.policy);
-  value.policy.entries = value.policy.entries.filter((entry) => entry.to !== "vize_armature");
+  value.policy.entries = value.policy.entries.filter((entry) => entry.to !== "vize_parser");
   assertAllowlistRatchet(value.policy, old);
   const report = value.report();
   assertDependencyReport(report);
@@ -370,20 +375,20 @@ void test("unused exception entries must be removed with their dependencies", ()
 
 void test("unused root reachability must shrink without adding derived exceptions", () => {
   const value = fixture();
-  value.pkg("vize_l1_to_l2").dependencies = value
-    .pkg("vize_l1_to_l2")
-    .dependencies.filter((dep) => dep.name !== "vize_l1");
+  value.pkg("vize_ir_l1_to_l2").dependencies = value
+    .pkg("vize_ir_l1_to_l2")
+    .dependencies.filter((dep) => dep.name !== "vize_ir_l1");
   assert.throws(() => assertDependencyReport(value.report()), /remove stale/u);
   const old = structuredClone(value.policy);
-  for (const entry of value.policy.entries.filter((entry) => entry.from === "vize_l1"))
-    entry.roots = ["vize_l1"];
+  for (const entry of value.policy.entries.filter((entry) => entry.from === "vize_ir_l1"))
+    entry.roots = ["vize_ir_l1"];
   assertAllowlistRatchet(value.policy, old);
   assertDependencyReport(value.report());
 });
 
 for (const [name, change] of [
-  ["entry", (policy) => policy.entries.push({ ...policy.entries[0], from: "vize_l2" })],
-  ["root", (policy) => policy.entries[0].roots.push("vize_l2")],
+  ["entry", (policy) => policy.entries.push({ ...policy.entries[0], from: "vize_ir_l2" })],
+  ["root", (policy) => policy.entries[0].roots.push("vize_ir_l2")],
   [
     "target",
     (policy) => {
@@ -448,13 +453,13 @@ void test("missing and ambiguous metadata identity fail instead of passing", () 
       metadata.packages[1].id = metadata.packages[0].id;
     },
     ({ pkg }) => {
-      delete pkg("vize_l1").dependencies[0].path;
+      delete pkg("vize_ir_l1").dependencies[0].path;
     },
     ({ pkg }) => {
-      delete pkg("vize_l1").dependencies[0].target;
+      delete pkg("vize_ir_l1").dependencies[0].target;
     },
     ({ pkg }) => {
-      pkg("vize_l1").dependencies[0].path = "/fixtures/crates/vize_relief";
+      pkg("vize_ir_l1").dependencies[0].path = "/fixtures/compiler/ast";
     },
     ({ metadata }) => {
       metadata.packages[1].manifest_path = metadata.packages[0].manifest_path;
@@ -487,9 +492,9 @@ void test("the real workspace metadata has no new or stale legacy permissions", 
   assertDependencyReport(report);
   assert.ok(report.roots.length > 0);
   assert.deepEqual(report.protectedProducts, [
-    "vize_canon",
-    "vize_glyph",
-    "vize_maestro",
-    "vize_patina",
+    "vize_formatter",
+    "vize_language_server",
+    "vize_linter",
+    "vize_typechecker",
   ]);
 });

@@ -39,7 +39,7 @@ fn replace_exact(cases: &mut [ExpectedCase], successor: ExpectedCase) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use vize_l0::String;
+    use vize_shared_lib::String;
 
     #[test]
     fn current_authorities_replace_only_the_exact_historical_name_and_input() {

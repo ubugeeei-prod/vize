@@ -1,7 +1,7 @@
 //! Davinci fact microbenches: the fact verify mode's zero-cost-when-off
 //! claim (P4-1b, the P2-3 pair shape).
 //!
-//! Run with: cargo bench -p vize_l0 --bench fact_runtime
+//! Run with: cargo bench -p vize_shared_lib --bench fact_runtime
 //!
 //! Both cases run the same plan over the same artifact — compute a demand,
 //! run three passes with post-hoc `Preserved` invalidation, recompute, query
@@ -23,11 +23,11 @@
 )]
 
 use criterion::{Criterion, criterion_group};
-use vize_l0::analysis::{
+use vize_shared_lib::analysis::{
     Analysis, AnalysisConsumer, AnalysisManager, AnalysisProducer, AnalysisRegistry, AnalysisTable,
     AnalysisVerify, AnalysisVerifyObserver, AnalysisView, Demand, NoAnalysisVerify, ProducerEntry,
 };
-use vize_l0::pass::{AnalysisId, Fusability, PassDesc, PassKind, Preserved};
+use vize_shared_lib::pass::{AnalysisId, Fusability, PassDesc, PassKind, Preserved};
 
 struct Values;
 impl Analysis for Values {
@@ -122,13 +122,13 @@ fn fact_runtime(criterion: &mut Criterion) {
     davinci_harness::bench_with_metrics(
         criterion,
         "davinci_fact_query_unobserved",
-        "davinci/vize_l0/benches/fact_runtime.rs",
+        "shared/shared_lib/benches/fact_runtime.rs",
         run::<NoAnalysisVerify>,
     );
     davinci_harness::bench_with_metrics(
         criterion,
         "davinci_fact_query_observed",
-        "davinci/vize_l0/benches/fact_runtime.rs",
+        "shared/shared_lib/benches/fact_runtime.rs",
         run::<AnalysisVerifyObserver>,
     );
 }

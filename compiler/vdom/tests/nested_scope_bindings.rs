@@ -4,8 +4,8 @@
 //! the props that resolve their identifier at code generation.
 
 use vize_atelier_core::options::CodegenMode;
-use vize_atelier_dom::{DomCompilerOptions, compile_template_with_options};
-use vize_l0::{Allocator, String};
+use vize_compiler_vdom::{DomCompilerOptions, compile_template_with_options};
+use vize_shared_lib::{Allocator, String};
 
 fn render(source: &str) -> String {
     let allocator = Allocator::new();

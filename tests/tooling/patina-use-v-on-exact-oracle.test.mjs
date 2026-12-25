@@ -8,16 +8,16 @@ import { test } from "node:test";
 import {
   baselineConfig,
   resolveBaselineRuntime,
-} from "../../tools/support/compat/fixtures/lint-divergence-baseline.mjs";
+} from "../../.x/support/compat/fixtures/lint-divergence-baseline.mjs";
 
 const root = path.resolve(import.meta.dirname, "../..");
-const directory = path.join(root, "crates/vize_patina/tests/fixtures/use-v-on-exact");
+const directory = path.join(root, "linter/linter/tests/fixtures/use-v-on-exact");
 const fixturePath = path.join(directory, "cases.json");
 const fixture = JSON.parse(fs.readFileSync(fixturePath, "utf8"));
-const requireProvider = createRequire(path.join(root, "tools/benchmarks/scripts/package.json"));
+const requireProvider = createRequire(path.join(root, ".x/benchmarks/scripts/package.json"));
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");
 const pins = JSON.parse(
-  fs.readFileSync(path.join(root, "tools/benchmarks/scripts/package.json")),
+  fs.readFileSync(path.join(root, ".x/benchmarks/scripts/package.json")),
 ).devDependencies;
 const providers = Object.fromEntries(
   ["eslint", "eslint-plugin-vue", "vue-eslint-parser", "@typescript-eslint/parser"].map((name) => {
@@ -56,7 +56,7 @@ providers["eslint-plugin-vue"].ruleImplementationSha256 = sha256(
 const configuration = {
   rules: { [fixture.rule]: "warn" },
   baselineHelperSha256: sha256(
-    fs.readFileSync(path.join(root, "tools/support/compat/fixtures/lint-divergence-baseline.mjs")),
+    fs.readFileSync(path.join(root, ".x/support/compat/fixtures/lint-divergence-baseline.mjs")),
   ),
 };
 const Vue = requireProvider("vue");

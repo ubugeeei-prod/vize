@@ -1,4 +1,4 @@
-use vize_l0::SmallVec;
+use vize_shared_lib::SmallVec;
 
 use super::{LexOptions, Lexer};
 use crate::markup::entity::DecodedEntity;

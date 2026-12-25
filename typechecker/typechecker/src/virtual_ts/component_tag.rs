@@ -3,8 +3,8 @@
 
 use std::cell::RefCell;
 use std::ops::Range;
-use vize_croquis::croquis::ComponentUsage;
-use vize_l0::{FxHashMap, Span};
+use vize_semantic::croquis::ComponentUsage;
+use vize_shared_lib::{FxHashMap, Span};
 
 #[derive(Default)]
 struct ClosingTags {

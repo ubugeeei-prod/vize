@@ -7,7 +7,7 @@ object values stay shallow and should be replaced with immutable updates.
 This source package is experimental and unpublished. Build its registry in this checkout:
 
 ```sh
-node tools/commands/lib/build.ts npm/lib/state
+node .x/commands/lib/build.ts ui/lib/state
 vize lib --registry /path/to/vize/npm/lib/state pull state/use-atom --with-examples
 ```
 
@@ -42,5 +42,5 @@ an explicitly owned query client.
 
 The `atom`, `create-store`, and `use-atom` entries can be acquired independently. `--with-examples`
 also copies the example's Art and Musea `play`, so its interaction can evolve with the fork.
-Run `pnpm --dir npm/lib/state check` and `pnpm --dir npm/lib/state test` for strict inference
+Run `pnpm --dir ui/lib/state check` and `pnpm --dir ui/lib/state test` for strict inference
 checks and Chromium Browser Mode, including the exact Musea preview context.

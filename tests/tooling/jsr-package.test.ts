@@ -18,12 +18,12 @@ import {
   preparePreviewPackageSet,
   publishedAt,
   waitForPublishedVersion,
-} from "../../tools/support/release/jsr/package.ts";
+} from "../../.x/support/release/jsr/package.ts";
 import {
   jsrPackageDirectory,
   jsrPackages,
   npmOnlyReleasePackageDirectories,
-} from "../../tools/support/release/jsr/packages.ts";
+} from "../../.x/support/release/jsr/packages.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 
@@ -126,7 +126,7 @@ await test("the JSR package refuses a version other than the checked-out release
     () => preparePackage(output, { version: "0.1.0; echo unsafe" }),
     /match the checked-out/,
   );
-  assert.throws(() => preparePackage(resolve(root, "jsr/vize")), /separate staging/);
+  assert.throws(() => preparePackage(resolve(root, "cli/jsr")), /separate staging/);
 });
 
 await test("the PR preview checks new entry points against one public release without weakening publication", (t) => {
@@ -216,13 +216,13 @@ await test("a facade is never generated over npm packages with different version
     mkdirSync(resolve(fixture, directory), { recursive: true });
     cpSync(resolve(root, directory, "package.json"), resolve(fixture, directory, "package.json"));
   }
-  mkdirSync(resolve(fixture, "jsr/vize"), { recursive: true });
+  mkdirSync(resolve(fixture, "cli/jsr"), { recursive: true });
   for (const file of ["jsr.json", "README.md"]) {
-    cpSync(resolve(root, "jsr/vize", file), resolve(fixture, "jsr/vize", file));
+    cpSync(resolve(root, "cli/jsr", file), resolve(fixture, "cli/jsr", file));
   }
   cpSync(resolve(root, "LICENSE"), resolve(fixture, "LICENSE"));
   preparePackage(resolve(fixture, "output"), { root: fixture });
-  for (const directory of directories.filter((directory) => directory !== "npm/cli")) {
+  for (const directory of directories.filter((directory) => directory !== "cli/npm/vize")) {
     const manifestPath = resolve(fixture, directory, "package.json");
     const original = readFileSync(manifestPath, "utf8");
     writeFileSync(manifestPath, JSON.stringify({ ...JSON.parse(original), version: "0.1.0" }));
@@ -246,7 +246,7 @@ await test("the JSR channel is an explicit boolean and never defaults to disable
   ]) {
     assert.throws(() => parseChannel(invalid), /must be exactly/);
   }
-  parseChannel(readFileSync(resolve(root, "jsr/vize/channel.json"), "utf8"));
+  parseChannel(readFileSync(resolve(root, "cli/jsr/channel.json"), "utf8"));
 });
 
 await test("the JSR public wait survives server processing and proves immutable metadata", async () => {
@@ -309,10 +309,10 @@ await test("Deno exempts exactly the fresh Vize dependency closure and retains t
   }
   const directories = new Set([
     ...Object.values(entrypoints).map(({ directory }) => directory),
-    "npm/builder/unplugin",
+    "builders/unplugin",
     // Optional peers of vize and @vizejs/native: the opt-in locale catalogs.
-    "npm/locale/ja",
-    "npm/locale/zh",
+    "shared/i18n/locale-ja",
+    "shared/i18n/locale-zh",
   ]);
   const manifests = new Map<string, Manifest>();
   for (const directory of directories) {
@@ -321,7 +321,7 @@ await test("Deno exempts exactly the fresh Vize dependency closure and retains t
     );
     manifests.set(manifest.name, manifest);
   }
-  const jsrManifest = JSON.parse(readFileSync(resolve(root, "jsr/vize/jsr.json"), "utf8"));
+  const jsrManifest = JSON.parse(readFileSync(resolve(root, "cli/jsr/jsr.json"), "utf8"));
   const expected = new Set([`jsr:${jsrManifest.name}`]);
   const pending = Object.values(entrypoints).map(({ name }) => name);
   for (const name of pending) {
@@ -347,7 +347,7 @@ await test("Deno exempts exactly the fresh Vize dependency closure and retains t
     }
   }
   const config = JSON.parse(
-    readFileSync(resolve(root, "tools/support/release/jsr/consumer-deno.json"), "utf8"),
+    readFileSync(resolve(root, ".x/support/release/jsr/consumer-deno.json"), "utf8"),
   );
   config.minimumDependencyAge.exclude.sort((left: string, right: string) =>
     left.localeCompare(right),

@@ -4,12 +4,12 @@ use std::io;
 
 use serde::{Deserialize, Serialize};
 use vize_atelier_core::{CodegenOptions, options::CustomElementMatcher};
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     ScriptCompileOptions, SfcCompileExperimentalOptions, SfcCompileOptions, SfcMacroArtifact,
     SfcParseOptions, StyleCompileOptions, TemplateCompileOptions,
     compile_sfc_with_custom_elements_template_syntax_codegen_and_experimental_options, parse_sfc,
 };
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::{String, ToCompactString};
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
@@ -70,7 +70,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             ssr: false,
             is_ts: false,
             custom_renderer: false,
-            compiler_options: Some(vize_atelier_dom::DomCompilerOptions::default()),
+            compiler_options: Some(vize_compiler_vdom::DomCompilerOptions::default()),
             ..Default::default()
         },
         style: StyleCompileOptions {

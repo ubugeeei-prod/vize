@@ -3,7 +3,7 @@
 use super::{FmtArgs, FmtEndOfLine, FormatOptions};
 use crate::config;
 use clap::ValueEnum;
-use vize_glyph::VueVersion;
+use vize_formatter::VueVersion;
 
 /// Authored object layout modes selectable from the CLI.
 #[derive(Debug, Clone, Copy, ValueEnum)]
@@ -14,7 +14,7 @@ pub(in crate::commands) enum FmtObjectWrap {
     Collapse,
 }
 
-impl From<FmtObjectWrap> for vize_glyph::ObjectWrap {
+impl From<FmtObjectWrap> for vize_formatter::ObjectWrap {
     fn from(value: FmtObjectWrap) -> Self {
         match value {
             FmtObjectWrap::Preserve => Self::Preserve,
@@ -32,7 +32,7 @@ pub(in crate::commands) enum FmtBlockSpacing {
     Preserve,
 }
 
-impl From<FmtBlockSpacing> for vize_glyph::BlockSpacing {
+impl From<FmtBlockSpacing> for vize_formatter::BlockSpacing {
     fn from(value: FmtBlockSpacing) -> Self {
         match value {
             FmtBlockSpacing::BlankLine => Self::BlankLine,
@@ -54,7 +54,7 @@ pub enum FmtPreset {
     Documentation,
 }
 
-impl From<FmtPreset> for vize_glyph::FormatPreset {
+impl From<FmtPreset> for vize_formatter::FormatPreset {
     fn from(preset: FmtPreset) -> Self {
         match preset {
             FmtPreset::Vize => Self::Vize,
@@ -74,7 +74,7 @@ pub(in crate::commands) enum FmtAttributeSortOrder {
     AsWritten,
 }
 
-impl From<FmtAttributeSortOrder> for vize_glyph::AttributeSortOrder {
+impl From<FmtAttributeSortOrder> for vize_formatter::AttributeSortOrder {
     fn from(value: FmtAttributeSortOrder) -> Self {
         match value {
             FmtAttributeSortOrder::Alphabetical => Self::Alphabetical,
@@ -83,7 +83,7 @@ impl From<FmtAttributeSortOrder> for vize_glyph::AttributeSortOrder {
     }
 }
 
-impl From<FmtEndOfLine> for vize_glyph::EndOfLine {
+impl From<FmtEndOfLine> for vize_formatter::EndOfLine {
     fn from(value: FmtEndOfLine) -> Self {
         match value {
             FmtEndOfLine::Lf => Self::Lf,
@@ -102,9 +102,9 @@ pub(super) fn build_format_options(
 ) -> (
     FormatOptions,
     VueVersion,
-    Option<vize_glyph::ImportSortOptions>,
+    Option<vize_formatter::ImportSortOptions>,
 ) {
-    let sort_imports = vize_glyph::resolve_sort_imports(snapshot.sort_imports.as_ref())
+    let sort_imports = vize_formatter::resolve_sort_imports(snapshot.sort_imports.as_ref())
         .unwrap_or_else(|error| {
             eprintln!("Invalid formatter configuration: {error}");
             std::process::exit(2);

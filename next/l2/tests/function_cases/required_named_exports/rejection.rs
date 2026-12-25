@@ -1,6 +1,6 @@
 use super::*;
-use vize_l2::file::L2IrIssueKind;
-use vize_l2::query::{Model, PositionQueryError};
+use vize_ir_l2::file::L2IrIssueKind;
+use vize_ir_l2::query::{Model, PositionQueryError};
 
 #[test]
 fn optional_named_exports_keep_full_genuine_refusals_with_and_without_keyword_return() {

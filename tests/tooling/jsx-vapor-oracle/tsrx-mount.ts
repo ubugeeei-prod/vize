@@ -2,11 +2,11 @@
 // pipeline and Vize's DOM output run against one Vue runtime in happy-dom, and
 // their normalized DOM observations must be equal after the mount and after
 // every scripted step. The decision record is
-// docs/davinci/decisions/2026-11-09-6858-tsrx-vue-profile.md ("What parity means").
+// docs/next/decisions/2026-11-09-6858-tsrx-vue-profile.md ("What parity means").
 //
 // Reference: `@tsrx/vue` → the `vue-jsx-vapor` Vite transforms with the options
 // the reference Vite plugin passes (`macros: true`, runtime module
-// `vue-jsx-vapor`) → Vapor. Vize: `vize_l4::lang::tsrx::compile` (DOM) → VDOM.
+// `vue-jsx-vapor`) → Vapor. Vize: `vize_compiler_emitter::lang::tsrx::compile` (DOM) → VDOM.
 //
 // It lives beside the vue-jsx-vapor oracle, whose packages it shares; the
 // pinned `@tsrx/vue` comes through `tests/tooling/tsrx-oracle`.

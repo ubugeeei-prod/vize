@@ -1,8 +1,8 @@
 // A first-party expression language selected once for an authored block.
 
-use vize_l0::{Allocator, SourceBlock};
-use vize_l1::markup::{SurfaceError, SurfaceTree};
-use vize_l2::expr::{ExprDialect, ExprRef};
+use vize_ir_l1::markup::{SurfaceError, SurfaceTree};
+use vize_ir_l2::expr::{ExprDialect, ExprRef};
+use vize_shared_lib::{Allocator, SourceBlock};
 
 use super::{LegacyCaps, Lowered, cx::Cx, finish::lower_in_context};
 

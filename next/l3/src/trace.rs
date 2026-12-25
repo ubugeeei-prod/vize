@@ -6,7 +6,7 @@
 
 use core::fmt::{self, Write};
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use crate::op::{EffectId, L3Ir, Op, OpKind};
 

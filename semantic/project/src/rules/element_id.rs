@@ -14,7 +14,7 @@ use crate::graph::DependencyGraph;
 use crate::registry::{FileId, ModuleRegistry};
 use nuxt_context::NuxtIdDomains;
 use vize_carton::{CompactString, FxHashMap, cstr};
-use vize_croquis::croquis::ElementIdKind;
+use vize_semantic::croquis::ElementIdKind;
 
 /// Information about a unique ID issue.
 #[derive(Debug, Clone)]

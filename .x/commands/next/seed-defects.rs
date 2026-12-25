@@ -25,8 +25,8 @@ mod seed_print;
 use davinci_fpfn::{assert_seeded_tree, resolve_vize_cli};
 
 pub const USAGE: &str = "\
-Usage: rust-script tools/commands/davinci/seed-defects.rs [--html-nesting | --exact-classes] (--fixtures <dir> | --matrix | --corpus-shard) --out <dir> [--assert] [--report <path>]
-       rust-script tools/commands/davinci/seed-defects.rs --check-classes [--contracts <table.rs>] [--ledger <ledger-fn.md>]
+Usage: rust-script .x/commands/next/seed-defects.rs [--html-nesting | --exact-classes] (--fixtures <dir> | --matrix | --corpus-shard) --out <dir> [--assert] [--report <path>]
+       rust-script .x/commands/next/seed-defects.rs --check-classes [--contracts <table.rs>] [--ledger <ledger-fn.md>]
 
 Seeds defect classes and (with --assert) verifies recall by diagnostic
 identity. --html-nesting seeds the P4-11 HTML nesting classes.

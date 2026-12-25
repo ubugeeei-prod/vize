@@ -14,8 +14,8 @@ mod trace;
 
 use serde_json::{Value, json};
 use vize_atelier_core::walk_probe::WalkCounts;
-use vize_atelier_vapor::{VaporCompilerOptions, compile_vapor};
 use vize_carton::Allocator;
+use vize_compiler_vapor::{VaporCompilerOptions, compile_vapor};
 
 const STATIC_SOURCE: &str = r#"<main data-id="root"><Suspense v-if="visible" :timeout="limit" @pending="record('pending')" @fallback="record('fallback')" @resolve="record('resolve')"><template #default><AsyncChild :label="label" @send="record" /></template><template #fallback><p data-id="fallback">{{ waiting }}</p></template></Suspense><i data-id="tail">tail</i></main>"#;
 const COMPUTED_SOURCE: &str = r#"<main data-id="root"><Suspense v-if="visible" :[propKey]="limit" @pending="record('pending')" @fallback="record('fallback')" @resolve="record('resolve')"><template #default><AsyncChild :label="label" @send="record" /></template><template #fallback><p data-id="fallback">{{ waiting }}</p></template></Suspense><i data-id="tail">tail</i></main>"#;

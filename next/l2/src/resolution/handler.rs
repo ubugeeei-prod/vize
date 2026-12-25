@@ -3,13 +3,13 @@
 use super::{BindingLookup, ResolutionError, walk};
 use crate::lang::js::NativeHandlerInput;
 use alloc::boxed::Box;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 /// Private facts are minted from a live original input borrow. The owning
 /// File keeps that input parked across the fallible walk and short rejoin.
 pub(crate) struct ResolvedHandlerAnalysis<'a> {
     body: &'a oxc_ast::ast::FunctionBody<'a>,
-    source: vize_l1::embed::EmbedSource<'a>,
+    source: vize_ir_l1::embed::EmbedSource<'a>,
     tables: Tables<'a>,
 }
 
@@ -61,7 +61,7 @@ use sink::{Pending, Tables};
 /// identities do not establish native File association or template visibility.
 ///
 /// ```compile_fail
-/// use vize_l2::resolution::HandlerResolution;
+/// use vize_ir_l2::resolution::HandlerResolution;
 /// fn substitute<'a>(result: &mut HandlerResolution<'a>) {
 ///     result.tables.references.clear();
 /// }
@@ -101,7 +101,7 @@ impl<'a> HandlerResolution<'a> {
     pub fn into_input(self) -> NativeHandlerInput<'a> {
         self.input
     }
-    pub fn authored_span(&self, span: Span) -> Result<Span, vize_l1::embed::SourceError> {
+    pub fn authored_span(&self, span: Span) -> Result<Span, vize_ir_l1::embed::SourceError> {
         self.input.operand().syntax().source().authored_span(span)
     }
 }

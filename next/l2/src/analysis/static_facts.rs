@@ -6,8 +6,8 @@
 //! Hoisting decisions remain position- and option-dependent in the backend.
 //! The transitional Vue pass is only an adapter to this implementation.
 
-use vize_l0::pass::{Fusability, NoRemarks, PassDesc, PassKind, Preserved, RemarkSink};
-use vize_l0::side_table::SideTable;
+use vize_shared_lib::pass::{Fusability, NoRemarks, PassDesc, PassKind, Preserved, RemarkSink};
+use vize_shared_lib::side_table::SideTable;
 
 use crate::op::{Namespace, Region};
 use crate::provenance::ProvenanceSink;

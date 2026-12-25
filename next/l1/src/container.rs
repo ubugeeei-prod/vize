@@ -16,7 +16,7 @@
 pub mod lang;
 pub mod vue;
 
-use vize_l0::{Allocator, Span, Vec};
+use vize_shared_lib::{Allocator, Span, Vec};
 
 pub use vue::Vue;
 

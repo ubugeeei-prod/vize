@@ -6,8 +6,8 @@ use oxc_ast_visit::Visit;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use oxc_syntax::scope::ScopeFlags;
+use vize_ast::{ExpressionNode, PropNode, RootNode, TemplateChildNode};
 use vize_carton::FxHashMap;
-use vize_relief::{ExpressionNode, PropNode, RootNode, TemplateChildNode};
 
 use super::expression_scanner::{has_top_level_comma, skip_js_trivia};
 use super::handler_shape::inline_callback_event_argument;
@@ -35,7 +35,7 @@ impl<'template> LegacyInlineCallbacks<'template> {
             return false;
         }
         self.values.get(value).copied().unwrap_or_else(|| {
-            if !vize_l0::expression_guard::expression_is_safe_to_parse(value) {
+            if !vize_shared_lib::expression_guard::expression_is_safe_to_parse(value) {
                 return super::component_prop_checker::contains_inline_function_prop_value(value);
             }
             let allocator = Allocator::new();
@@ -252,7 +252,7 @@ mod tests {
     #[test]
     fn legacy_facts_reuse_retained_expressions() {
         let allocator = vize_carton::Allocator::new();
-        let (root, errors) = vize_armature::parse(
+        let (root, errors) = vize_parser::parse(
             &allocator,
             r#"<Comp :method="{ format(value) { return !!value } }" :count="'a=>b'" />"#,
         );

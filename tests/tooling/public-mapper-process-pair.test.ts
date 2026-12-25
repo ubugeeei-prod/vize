@@ -5,22 +5,22 @@ import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 
-import { publicMapperProcessFixture } from "../../tools/benchmarks/scripts/public-mapper-process-fixture.ts";
+import { publicMapperProcessFixture } from "../../.x/benchmarks/scripts/public-mapper-process-fixture.ts";
 import {
   assertProcessCoverage,
   negativeProcessSource,
   PROCESS_CONTROL_KINDS,
-} from "../../tools/benchmarks/scripts/public-mapper-process-controls.ts";
-import { assertCleanProcess } from "../../tools/benchmarks/scripts/public-mapper-process-check.ts";
-import { observePublicCommand } from "../../tools/benchmarks/scripts/public-mapper-process-observe.ts";
+} from "../../.x/benchmarks/scripts/public-mapper-process-controls.ts";
+import { assertCleanProcess } from "../../.x/benchmarks/scripts/public-mapper-process-check.ts";
+import { observePublicCommand } from "../../.x/benchmarks/scripts/public-mapper-process-observe.ts";
 import {
   processRoleOrder,
   publicProcessRounds,
-} from "../../tools/benchmarks/scripts/public-mapper-process-pair.ts";
+} from "../../.x/benchmarks/scripts/public-mapper-process-pair.ts";
 import {
   publishedVersion,
   inputDigest,
-} from "../../tools/benchmarks/scripts/public-mapper-process-install.ts";
+} from "../../.x/benchmarks/scripts/public-mapper-process-install.ts";
 
 test("the owned workload covers 1473 distinct SFCs with 60 independent programs", () => {
   const fixture = publicMapperProcessFixture();

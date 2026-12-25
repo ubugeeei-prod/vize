@@ -1,10 +1,10 @@
 //! Every unsupported construct is found before any canonical op is written.
 
 use alloc::vec::Vec;
-use vize_l0::Span;
-use vize_l1::markup::tsrx::{
+use vize_ir_l1::markup::tsrx::{
     Attribute, AttributeValue, Block, Child, Element, Node, Region, RegionSite, TagName,
 };
+use vize_shared_lib::Span;
 
 use super::{TsrxIssue, TsrxIssueKind};
 
@@ -108,7 +108,7 @@ pub(super) fn slice(source: &str, span: Span) -> &str {
 /// Keep authored spellings for the DOM emitter to decode exactly once.
 /// Only admit complete references whose JSX and HTML interpretations agree.
 fn supported_references(value: &str) -> bool {
-    use vize_l1::markup::entity::{DecodedEntity, EntityContext, decode_one};
+    use vize_ir_l1::markup::entity::{DecodedEntity, EntityContext, decode_one};
 
     value.match_indices('&').all(|(at, _)| {
         let Some(tail) = value.get(at..) else {

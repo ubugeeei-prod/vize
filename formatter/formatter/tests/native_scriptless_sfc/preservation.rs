@@ -2,9 +2,9 @@
 
 use super::{assert_fixed, fingerprint, options};
 use oxc_ast::ast::CommentKind;
-use vize_glyph::native_doc::{LineEnding, observe_native_sfc_in};
-use vize_l0::Allocator;
-use vize_l1::embed::syntax::RetainedExpression;
+use vize_formatter::native_doc::{LineEnding, observe_native_sfc_in};
+use vize_ir_l1::embed::syntax::RetainedExpression;
+use vize_shared_lib::Allocator;
 
 pub(super) fn comments(
     original: &RetainedExpression<'_>,

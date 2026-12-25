@@ -9,8 +9,8 @@ roadmaps [#6826](https://github.com/ubugeeei-prod/vize/issues/6826) (levels),
 they measure, and the rules each gate enforces, are in the [charter](./charter.md).
 
 ```sh
-node tools/commands/davinci/completion-gates.ts            # measured gates
-node tools/commands/davinci/completion-gates.ts --issues   # plus issue state via gh
+node .x/commands/next/completion-gates.ts            # measured gates
+node .x/commands/next/completion-gates.ts --issues   # plus issue state via gh
 ```
 
 A **measured** gate is computed from the repository by the tool. An **issue** gate passes
@@ -32,23 +32,23 @@ are not committed here; the tool prints them.
 
 ## T0: foundation
 
-| Gate                   | Passes when                                                                                                                                                                                                                                                                                   | Kind     | Issues                                                 |
-| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------------------ |
-| `levels.crates`        | The only crates under `davinci/` are `vize_l0`, `vize_l0_derive`, `vize_l1`, `vize_l1_to_l2`, `vize_l2`, `vize_l2_to_l3`, `vize_l3` and `vize_l4`.                                                                                                                                            | measured | #6833                                                  |
-| `levels.dependencies`  | No level crate has a normal or build dependency on a legacy crate: `docs/davinci/plan/level-dependency-allowlist.json` is empty.                                                                                                                                                              | measured | #6831                                                  |
-| `levels.skeleton`      | No `#![expect(clippy::todo, reason = "skeleton: …")]` module remains.                                                                                                                                                                                                                         | measured | #6826                                                  |
-| `levels.codenames`     | No codename (Davinci, Sinopia, Disegno, Ricalco, Impeto, Stesura, Folio, Spolvero) appears in a path or a line. Exempt: `docs/davinci/`, captured output of past runs, and lines that say "codename" (the crate-doc alias). Other `docs/` pages may keep the level codenames but not Davinci. | measured | #6832                                                  |
-| `formal.rust-only`     | Implementation laws run as Creusot proofs, Kani harnesses or Rust oracles. The standalone graph theory accompanies the verified graph kernel. Each supplemental theorem requires its Rust kernel and Kani harness. Lake projects and standalone Lean workflows count against the gate.        | measured | #10825                                                 |
-| `ci.tiers`             | PR checks meet p50 ≤ 3 min and p90 ≤ 6 min, with the full suites in the merge queue.                                                                                                                                                                                                          | issue    | #6830                                                  |
-| `harness.differential` | One differential harness runs every product, dialect coverage has no gaps, real-project differences reduce into fixtures, and both JSX oracles have value-sensitive rows.                                                                                                                     | issue    | #6891, #6892, #6893, #6884, #6890                      |
-| `history.fixtures`     | Every behavior fix in each product's history is a fixture in that product's differential corpus.                                                                                                                                                                                              | issue    | #6879, #6880, #6881, #6883 (formatter #6882 is closed) |
+| Gate                   | Passes when                                                                                                                                                                                                                                                                                | Kind     | Issues                                                 |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- | ------------------------------------------------------ |
+| `levels.crates`        | The only crates under `davinci/` are `vize_shared_lib`, `vize_shared_lib_derive`, `vize_ir_l1`, `vize_ir_l1_to_l2`, `vize_ir_l2`, `vize_ir_l2_to_l3`, `vize_ir_l3` and `vize_compiler_emitter`.                                                                                            | measured | #6833                                                  |
+| `levels.dependencies`  | No level crate has a normal or build dependency on a legacy crate: `docs/next/plan/level-dependency-allowlist.json` is empty.                                                                                                                                                              | measured | #6831                                                  |
+| `levels.skeleton`      | No `#![expect(clippy::todo, reason = "skeleton: …")]` module remains.                                                                                                                                                                                                                      | measured | #6826                                                  |
+| `levels.codenames`     | No codename (Davinci, Sinopia, Disegno, Ricalco, Impeto, Stesura, Folio, Spolvero) appears in a path or a line. Exempt: `docs/next/`, captured output of past runs, and lines that say "codename" (the crate-doc alias). Other `docs/` pages may keep the level codenames but not Davinci. | measured | #6832                                                  |
+| `formal.rust-only`     | Implementation laws run as Creusot proofs, Kani harnesses or Rust oracles. The standalone graph theory accompanies the verified graph kernel. Each supplemental theorem requires its Rust kernel and Kani harness. Lake projects and standalone Lean workflows count against the gate.     | measured | #10825                                                 |
+| `ci.tiers`             | PR checks meet p50 ≤ 3 min and p90 ≤ 6 min, with the full suites in the merge queue.                                                                                                                                                                                                       | issue    | #6830                                                  |
+| `harness.differential` | One differential harness runs every product, dialect coverage has no gaps, real-project differences reduce into fixtures, and both JSX oracles have value-sensitive rows.                                                                                                                  | issue    | #6891, #6892, #6893, #6884, #6890                      |
+| `history.fixtures`     | Every behavior fix in each product's history is a fixture in that product's differential corpus.                                                                                                                                                                                           | issue    | #6879, #6880, #6881, #6883 (formatter #6882 is closed) |
 
 ## T1: level structure
 
 | Gate               | Passes when                                                                                                                                                 | Kind  | Issues       |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ----- | ------------ |
-| `levels.markup`    | The template lexer and tree builder live in `vize_l1::markup` with document and component profiles, and petite-vue runs on L1/L2.                           | issue | #6835, #6843 |
-| `levels.container` | SFC block splitting is `vize_l1::container`; nothing reads the Croquis SFC parser.                                                                          | issue | #6837        |
+| `levels.markup`    | The template lexer and tree builder live in `vize_ir_l1::markup` with document and component profiles, and petite-vue runs on L1/L2.                        | issue | #6835, #6843 |
+| `levels.container` | SFC block splitting is `vize_ir_l1::container`; nothing reads the Croquis SFC parser.                                                                       | issue | #6837        |
 | `levels.dialects`  | Each level keeps dialects in its own modules, resolved from one per-file descriptor; core modules don't reference them; Vue 0.x, 1.x and quirks are native. | issue | #6841, #6842 |
 
 ## T2: IR contracts
@@ -62,40 +62,40 @@ are not committed here; the tool prints them.
 
 ## T3: backends
 
-| Gate            | Passes when                                                                                                                                                     | Kind     | Issues       |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------ |
-| `levels.l3`     | L3 makes the shared decisions for every backend.                                                                                                                | issue    | #6839        |
-| `levels.l4`     | DOM, SSR, Vapor and virtual-TS emission live in `vize_l4`.                                                                                                      | issue    | #6840        |
-| `levels.inputs` | Input-specific code ends at L2: L2→L3, L3 and L4 name no input format and L1 follows the target layout. `docs/davinci/plan/input-placement-owed.json` is empty. | measured | #6839, #6840 |
+| Gate            | Passes when                                                                                                                                                  | Kind     | Issues       |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- | ------------ |
+| `levels.l3`     | L3 makes the shared decisions for every backend.                                                                                                             | issue    | #6839        |
+| `levels.l4`     | DOM, SSR, Vapor and virtual-TS emission live in `vize_compiler_emitter`.                                                                                     | issue    | #6840        |
+| `levels.inputs` | Input-specific code ends at L2: L2→L3, L3 and L4 name no input format and L1 follows the target layout. `docs/next/plan/input-placement-owed.json` is empty. | measured | #6839, #6840 |
 
 ## T4: products
 
-| Gate                    | Passes when                                                                                                                                                                    | Kind     | Issues       |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------- | ------------ |
-| `products.formatter`    | Glyph formats from L1 only.                                                                                                                                                    | issue    | #6847        |
-| `products.linter`       | Patina runs syntax rules on L1 and semantic rules on L2.                                                                                                                       | issue    | #6848        |
-| `products.typechecker`  | Canon type-checks through the `vize_l4` TS projection.                                                                                                                         | issue    | #6849        |
-| `products.lsp`          | Maestro serves from incremental level artifacts and never parses on its own.                                                                                                   | issue    | #6850, #6872 |
-| `products.project`      | The CLI and the LSP share one project model.                                                                                                                                   | issue    | #6874        |
-| `products.fixes`        | Diagnostic fixes, code actions and lint autofixes are one mechanism that edits L1 spans.                                                                                       | issue    | #6876        |
-| `products.dependencies` | Glyph, Patina, Canon and Maestro have no normal dependency, direct or inherited, on a legacy crate: every file in `docs/davinci/plan/product-dependency-allowlists/` is empty. | measured | #6851        |
-| `inputs.pug`            | Pug templates: every product that reads it runs natively on the levels, its differential corpus rows show zero fallback, and it is in a published release.                     | issue    | #8908        |
-| `inputs.sass`           | Sass (indented) style blocks: every product that reads it runs natively on the levels, its differential corpus rows show zero fallback, and it is in a published release.      | issue    | #11550       |
-| `inputs.scss`           | SCSS style blocks: every product that reads it runs natively on the levels, its differential corpus rows show zero fallback, and it is in a published release.                 | issue    | #11551       |
-| `inputs.less`           | Less style blocks: every product that reads it runs natively on the levels, its differential corpus rows show zero fallback, and it is in a published release.                 | issue    | #11552       |
-| `inputs.stylus`         | Stylus style blocks: every product that reads it runs natively on the levels, its differential corpus rows show zero fallback, and it is in a published release.               | issue    | #11553       |
-| `inputs.jsx`            | JSX: every product that reads it runs natively on the levels, its differential corpus rows show zero fallback, and it is in a published release.                               | issue    | #11554       |
-| `inputs.tsx`            | TSX: every product that reads it runs natively on the levels, its differential corpus rows show zero fallback, and it is in a published release.                               | issue    | #11555       |
-| `inputs.vapor`          | Vapor targets (DOM and SSR): every product that reads it runs natively on the levels, its differential corpus rows show zero fallback, and it is in a published release.       | issue    | #11556       |
+| Gate                    | Passes when                                                                                                                                                                 | Kind     | Issues       |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------ |
+| `products.formatter`    | Glyph formats from L1 only.                                                                                                                                                 | issue    | #6847        |
+| `products.linter`       | Patina runs syntax rules on L1 and semantic rules on L2.                                                                                                                    | issue    | #6848        |
+| `products.typechecker`  | Canon type-checks through the `vize_compiler_emitter` TS projection.                                                                                                        | issue    | #6849        |
+| `products.lsp`          | Maestro serves from incremental level artifacts and never parses on its own.                                                                                                | issue    | #6850, #6872 |
+| `products.project`      | The CLI and the LSP share one project model.                                                                                                                                | issue    | #6874        |
+| `products.fixes`        | Diagnostic fixes, code actions and lint autofixes are one mechanism that edits L1 spans.                                                                                    | issue    | #6876        |
+| `products.dependencies` | Glyph, Patina, Canon and Maestro have no normal dependency, direct or inherited, on a legacy crate: every file in `docs/next/plan/product-dependency-allowlists/` is empty. | measured | #6851        |
+| `inputs.pug`            | Pug templates: every product that reads it runs natively on the levels, its differential corpus rows show zero fallback, and it is in a published release.                  | issue    | #8908        |
+| `inputs.sass`           | Sass (indented) style blocks: every product that reads it runs natively on the levels, its differential corpus rows show zero fallback, and it is in a published release.   | issue    | #11550       |
+| `inputs.scss`           | SCSS style blocks: every product that reads it runs natively on the levels, its differential corpus rows show zero fallback, and it is in a published release.              | issue    | #11551       |
+| `inputs.less`           | Less style blocks: every product that reads it runs natively on the levels, its differential corpus rows show zero fallback, and it is in a published release.              | issue    | #11552       |
+| `inputs.stylus`         | Stylus style blocks: every product that reads it runs natively on the levels, its differential corpus rows show zero fallback, and it is in a published release.            | issue    | #11553       |
+| `inputs.jsx`            | JSX: every product that reads it runs natively on the levels, its differential corpus rows show zero fallback, and it is in a published release.                            | issue    | #11554       |
+| `inputs.tsx`            | TSX: every product that reads it runs natively on the levels, its differential corpus rows show zero fallback, and it is in a published release.                            | issue    | #11555       |
+| `inputs.vapor`          | Vapor targets (DOM and SSR): every product that reads it runs natively on the levels, its differential corpus rows show zero fallback, and it is in a published release.    | issue    | #11556       |
 
 ## T5: legacy deletion
 
 | Gate                   | Passes when                                                                                                                                                                                                          | Kind     | Issues |
 | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------ |
-| `legacy.zero-fallback` | Every product's native-only verifier reports zero legacy fallbacks over the differential corpus, every dialect listed in `docs/davinci/plan/deletion-readiness-policy.json` and the real-project corpus.             | issue    | #6854  |
+| `legacy.zero-fallback` | Every product's native-only verifier reports zero legacy fallbacks over the differential corpus, every dialect listed in `docs/next/plan/deletion-readiness-policy.json` and the real-project corpus.                | issue    | #6854  |
 | `legacy.acceptance`    | Native-only acceptance rates are published per product.                                                                                                                                                              | issue    | #6853  |
 | `legacy.stability`     | `deletion-readiness-policy.json` sets `minimumStableDays` (30) and `maximumGapDays` (7), and `legacy.zero-fallback` has held for that period. The tool measures the policy; the #6854 verifier owns the held period. | measured | #6828  |
-| `legacy.deleted`       | No legacy crate remains in the workspace: `vize_armature`, `vize_relief`, `vize_croquis`, `vize_croquis_cf` and every `vize_atelier_*`.                                                                              | measured | #6828  |
+| `legacy.deleted`       | No legacy crate remains in the workspace: `vize_parser`, `vize_ast`, `vize_semantic`, `vize_semantic_project` and every `vize_atelier_*`.                                                                            | measured | #6828  |
 
 ## T6: TSRX and proofs of concept
 
@@ -128,7 +128,7 @@ are not committed here; the tool prints them.
    Solid, MoonBit, CoffeeScript and Python. MoonBit and Python are example input languages only;
    repository tooling stays TypeScript/Rust.
 3. **The `davinci` name** (`levels.codenames`): Davinci is a codename. It is removed everywhere
-   except `docs/davinci/` by one scripted, replayable rename, landed in a merge window the
+   except `docs/next/` by one scripted, replayable rename, landed in a merge window the
    maintainer schedules.
 
 ## Maintainer decisions (2026-11-18)
@@ -141,6 +141,6 @@ are not committed here; the tool prints them.
 
 ## Supplemental mathematical reference, 2026-11-23
 
-The standalone UTF-16 theorem proves coordinate addition for finite sequences of Unicode scalar widths. The compiled Rust kernel owns the arithmetic and Kani checks it on machine words. The completion gate recognizes the exact theorem path only when both Rust files are present. The coordinate CI job executes both proofs. [Coordinate theorem](../../tests/formal/source-map/Coordinates.lean) · [Rust verification](../../davinci/vize_l4/src/write/source_map/indexed/kani.rs)
+The standalone UTF-16 theorem proves coordinate addition for finite sequences of Unicode scalar widths. The compiled Rust kernel owns the arithmetic and Kani checks it on machine words. The completion gate recognizes the exact theorem path only when both Rust files are present. The coordinate CI job executes both proofs. [Coordinate theorem](../../tests/formal/source-map/Coordinates.lean) · [Rust verification](../../next/emitter/src/write/source_map/indexed/kani.rs)
 
-For any finite sequence of byte classes, Lean proves that the forward and reverse searches return the first and last line starts after a line ending. This includes CRLF and excludes the iterator's initial zero. Kani checks both Rust searches on every byte slice up to length four and compares the LSP iterator on all valid UTF-8 slices within that bound. [Line-break theorems](../../tests/formal/source-map/LineBreaks.lean) · [Rust harness](../../davinci/vize_l0/src/line_index/lsp_breaks/kani.rs)
+For any finite sequence of byte classes, Lean proves that the forward and reverse searches return the first and last line starts after a line ending. This includes CRLF and excludes the iterator's initial zero. Kani checks both Rust searches on every byte slice up to length four and compares the LSP iterator on all valid UTF-8 slices within that bound. [Line-break theorems](../../tests/formal/source-map/LineBreaks.lean) · [Rust harness](../../shared/shared_lib/src/line_index/lsp_breaks/kani.rs)

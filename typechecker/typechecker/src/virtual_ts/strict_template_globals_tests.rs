@@ -1,7 +1,7 @@
 use super::helpers::generate_template_context;
 use super::{TemplateGlobal, VirtualTsOptions, generate_virtual_ts_with_offsets};
 use vize_carton::config::VueVersion;
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 #[test]
 fn test_strict_template_context_keeps_router_but_not_unknown_plugin_globals() {
@@ -35,7 +35,7 @@ fn test_strict_template_context_does_not_inherit_public_instance_unknowns() {
     let template = r#"<div>{{ $t('account.follow') }}</div>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_template(&root);
@@ -73,7 +73,7 @@ fn test_strict_template_context_does_not_recheck_v_for_scope_bindings() {
     let script = r#"const items = [{ label: "ready" }];"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -110,7 +110,7 @@ fn test_strict_template_context_does_not_recheck_template_props() {
     let script = "defineProps<{ title: string; confirm?: string }>();\n";
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -148,7 +148,7 @@ fn test_strict_template_unknown_refs_read_context_without_shadowing_auto_imports
     let template = r#"<div>{{ getPreferences() }} {{ getPreferences() }} {{ currentUser.name }} {{ $shout('ok') }}</div>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_template(&root);
@@ -217,7 +217,7 @@ fn test_strict_template_expression_keeps_member_root_type() {
     let script = "const route = { query: { tab: 'home' } };\n";
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -253,7 +253,7 @@ fn test_strict_template_expression_reports_unknown_member_root() {
     let template = r#"<div>{{ plugin.translate }} {{ plugin["translate"] }} {{ plugin[key] }} {{ (plugin).translate }} {{ plugin /* comment */.translate }}</div>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_template(&root);
@@ -310,7 +310,7 @@ fn test_strict_template_expression_ignores_literals_and_builtins() {
     let template = r#"<div>{{ false }} {{ true }} {{ null }} {{ undefined }} {{ NaN }} {{ Infinity }} {{ Math.max(1, 2) }} {{ Date.now() }} {{ JSON.stringify({}) }}</div>"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_template(&root);

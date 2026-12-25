@@ -4,7 +4,9 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 const { test } = require("node:test");
 const ts = require("../node_modules/typescript");
-const { resolveVueImportDefinition } = require("../../npm/typescript-plugin/import-resolution.cjs");
+const {
+  resolveVueImportDefinition,
+} = require("../../typechecker/adapters/typescript-plugin/import-resolution.cjs");
 
 for (const newline of ["\n", "\r\n"]) {
   void test("component re-exports retain linked package paths " + JSON.stringify(newline), () => {

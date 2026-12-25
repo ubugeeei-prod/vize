@@ -3,8 +3,8 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_canon::DeclarationEmitOptions;
-use vize_l0::{FxHashSet, String};
+use vize_shared_lib::{FxHashSet, String};
+use vize_typechecker::DeclarationEmitOptions;
 
 use crate::commands::check::tsconfig_inputs::{
     TsconfigDeclarationOptions, load_tsconfig_declaration_options,
@@ -246,7 +246,7 @@ fn validate_explicit_inputs_in_root(root: &Path, files: &[PathBuf]) -> Result<()
     for file in files {
         let path = vize_carton::path::canonicalize_non_verbatim(file);
         if !path.starts_with(&root) {
-            return Err(vize_l0::cstr!(
+            return Err(vize_shared_lib::cstr!(
                 "explicit check input `{}` is outside project root `{}`.",
                 path.display(),
                 root.display()
@@ -307,8 +307,8 @@ fn path_has_component(path: &Path, component: &str) -> bool {
         .any(|part| part.as_os_str().to_str() == Some(component))
 }
 
-pub(super) fn display_path(base: &Path, path: &Path) -> vize_l0::String {
-    use vize_l0::cstr;
+pub(super) fn display_path(base: &Path, path: &Path) -> vize_shared_lib::String {
+    use vize_shared_lib::cstr;
 
     path.strip_prefix(base)
         .map(|relative| cstr!("{}", relative.display()))
@@ -337,7 +337,7 @@ pub(super) fn validate_corsa_server_count(servers: Option<usize>) -> Result<(), 
         return Err("typeChecker.servers must be at least 1.".into());
     }
     if servers > MAX_CORSA_SERVERS {
-        return Err(vize_l0::cstr!(
+        return Err(vize_shared_lib::cstr!(
             "typeChecker.servers={servers} exceeds the supported maximum of {MAX_CORSA_SERVERS}."
         ));
     }

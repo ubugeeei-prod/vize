@@ -1,8 +1,8 @@
 use super::super::{Allocator, NodeId, Op, check, owner};
-use vize_l2::{
+use vize_ir_l2::{
     expr::ExprRef, file::NativeL2IrInterpolationState, lang::js::NativeInterpolationInput,
 };
-use vize_l3::decision::{
+use vize_ir_l3::decision::{
     dom::{DomChild, DomDependency, DomRootKind},
     template::build_template_dom_decisions,
 };

@@ -5,7 +5,7 @@ import {
   partitionWeightInputs,
   verifyPartitionWeightPacket,
   partitionBackendObserver,
-} from "../../tools/benchmarks/scripts/partition-weight-cli.ts";
+} from "../../.x/benchmarks/scripts/partition-weight-cli.ts";
 void test("whole shard packets require every authored file and independent negative count", () => {
   const inputs = partitionWeightInputs("/public");
   assert.equal(inputs.length, 26);

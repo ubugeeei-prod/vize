@@ -1,6 +1,6 @@
 use crate::linter::Linter;
 use crate::preset::LintPreset;
-use vize_l0::config::ConfigLintRuleOptions;
+use vize_shared_lib::config::ConfigLintRuleOptions;
 
 const SHOWCASE: &str = r#"<script setup lang="ts">
 import { onMounted } from "vue";
@@ -93,7 +93,11 @@ pub(super) fn reports(
 ) -> Vec<(u32, u32, String, String)> {
     let result = Linter::with_preset(LintPreset::Incremental)
         .with_enabled_rules(Some(
-            RULES.iter().copied().map(vize_l0::String::from).collect(),
+            RULES
+                .iter()
+                .copied()
+                .map(vize_shared_lib::String::from)
+                .collect(),
         ))
         .with_config_rule_options(parsed)
         .lint_sfc(source, "Fixture.vue");
@@ -230,7 +234,11 @@ fn configured_rules_match_the_eslint_plugin_vue_reproduction() {
 fn empty_options_and_a_bare_string_stay_within_the_configured_shape() {
     let enabled = Linter::with_preset(LintPreset::Incremental)
         .with_enabled_rules(Some(
-            RULES.iter().copied().map(vize_l0::String::from).collect(),
+            RULES
+                .iter()
+                .copied()
+                .map(vize_shared_lib::String::from)
+                .collect(),
         ))
         .lint_sfc(SHOWCASE, "Fixture.vue");
     let configured = enabled

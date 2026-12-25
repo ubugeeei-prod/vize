@@ -1,12 +1,12 @@
 <h1 align="center">
-  <img src="https://raw.githubusercontent.com/ubugeeei-prod/vize/main/assets/crates/vize_canon.svg" alt="vize_canon logo" width="120" height="120" /><br>
-  vize_canon
+  <img src="https://raw.githubusercontent.com/ubugeeei-prod/vize/main/assets/crates/vize_canon.svg" alt="vize_typechecker logo" width="120" height="120" /><br>
+  vize_typechecker
 </h1>
 
 Support and deprecation guarantees are defined in the
 [Rust crate support tiers](https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#rust-crate-support-tiers).
 
-`vize_canon` provides Vue-aware type checking and virtual TypeScript generation.
+`vize_typechecker` provides Vue-aware type checking and virtual TypeScript generation.
 
 ## Highlights
 
@@ -26,8 +26,8 @@ Support and deprecation guarantees are defined in the
 
 ## Related Crates
 
-- `vize_atelier_sfc` provides the SFC descriptor and binding metadata
-- `vize_maestro` uses Canon for type-aware editor features
+- `vize_compiler_sfc` provides the SFC descriptor and binding metadata
+- `vize_language_server` uses Canon for type-aware editor features
 - `vize` exposes Canon through `vize check`
 
 ## License

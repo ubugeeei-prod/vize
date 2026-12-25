@@ -3,7 +3,7 @@
     reason = "`insta::assert_snapshot!` expands to `format!`"
 )]
 
-use vize_atelier_sfc::{SfcCompileOptions, compile_sfc, parse_sfc};
+use vize_compiler_sfc::{SfcCompileOptions, compile_sfc, parse_sfc};
 
 #[test]
 fn template_expression_entities_are_decoded() {

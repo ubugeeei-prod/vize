@@ -18,9 +18,9 @@
 //! result is dual-run against the legacy wrapped re-parse and compared
 //! exactly (code bytes and helper usage); divergence panics.
 
+use vize_ast::JsExpression;
 #[cfg(any(test, feature = "legacy-differential"))]
-use vize_l0::String;
-use vize_relief::JsExpression;
+use vize_shared_lib::String;
 
 use crate::lane::TransformContext;
 

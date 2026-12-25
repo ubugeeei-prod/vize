@@ -8,7 +8,7 @@
 //! provenance stay with the lowering; backends read only these facts.
 
 use alloc::vec::Vec as StdVec;
-use vize_l0::{Span, String};
+use vize_shared_lib::{Span, String};
 
 /// One carrier's authored key.
 #[derive(Debug, Clone, PartialEq, Eq)]

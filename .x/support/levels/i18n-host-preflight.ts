@@ -1,4 +1,6 @@
+import path from "node:path";
 import { parse as parseToml } from "@iarna/toml";
+import { rustPackageDirectory } from "../repository-layout.ts";
 import {
   coreRoot,
   hostRoot,
@@ -14,6 +16,7 @@ import {
   edges,
 } from "./i18n-host-contract.ts";
 
+const root = path.resolve(import.meta.dirname, "../../..");
 type Reader = (path: string) => string;
 type Exists = (path: string) => boolean;
 export const compact = (source: string) => source.replace(/\s+/gu, "");
@@ -44,9 +47,11 @@ const isTable = (value: unknown): value is Table =>
   !!value && typeof value === "object" && !Array.isArray(value);
 export function validateManifestEdges(read: Reader, old: boolean) {
   for (const [name, additions] of edges) {
+    const directory = rustPackageDirectory(root, name);
+    requireState(directory !== undefined, `missing host package: ${name}`);
     let manifest: Table;
     try {
-      manifest = parseToml(read(`crates/${name}/Cargo.toml`));
+      manifest = parseToml(read(`${directory}/Cargo.toml`));
     } catch {
       throw new Error("malformed host manifest: " + name);
     }
@@ -101,8 +106,8 @@ export function preflight(read: Reader, exists: Exists): string {
   );
   expectMigration(
     host,
-    "Canonical implementations live in `vize_l0`.",
-    "Portable storage identities are re-exported from `vize_l0`.",
+    "Canonical implementations live in `vize_shared_lib`.",
+    "Portable storage identities are re-exported from `vize_shared_lib`.",
     old,
     "host storage documentation",
   );
@@ -133,14 +138,14 @@ export function preflight(read: Reader, exists: Exists): string {
     expectMigration(
       text,
       "use crate::diag::MessageLookup;",
-      "use vize_l0::diag::MessageLookup;",
+      "use vize_shared_lib::diag::MessageLookup;",
       old,
       file,
     );
   }
   expectMigration(
     read(hostRoot + "i18n.rs"),
-    "use vize_l0::i18n::{Locale, Translator};",
+    "use vize_shared_lib::i18n::{Locale, Translator};",
     "use vize_carton::i18n::{Locale, Translator};",
     old,
     "catalog example",
@@ -153,7 +158,7 @@ export function preflight(read: Reader, exists: Exists): string {
   );
   expectMigration(
     read(coreRoot + "compiler_error/codes.rs"),
-    "The catalog (`vize_l0::i18n`)",
+    "The catalog (`vize_shared_lib::i18n`)",
     "The host translation catalog",
     old,
     "compiler documentation",
@@ -178,7 +183,7 @@ export function preflight(read: Reader, exists: Exists): string {
       !/localized_(?:message|help)\(locale\)/u.test(read(hostTests)),
       "retired host test API",
     );
-  const catalog = read("crates/vize/src/commands/explain/catalog.rs");
+  const catalog = read("cli/vize/src/commands/explain/catalog.rs");
   requireState(catalog.includes("pub(crate) const fn locale("), "missing explain insertion anchor");
   requireState(
     old
@@ -186,7 +191,7 @@ export function preflight(read: Reader, exists: Exists): string {
       : compact(catalog).includes("self.translator.for_locale(self.locale)"),
     "unexpected explain provider binding",
   );
-  const wasm = read("crates/vize_vitrine/src/wasm/lint.rs");
+  const wasm = read("ffi/ffi/src/wasm/lint.rs");
   for (const [before, after] of [
     ["L0Locale", "TranslationLocale"],
     ["l0_locale", "translation_locale"],
@@ -197,15 +202,15 @@ export function preflight(read: Reader, exists: Exists): string {
   for (const suffix of ["file)", '"i18n",'])
     expectMigration(
       reader,
-      `read("davinci", "vize_l0", "src", ${suffix}`,
-      `read("crates", "vize_carton", "src", ${suffix}`,
+      `read("shared", "shared_lib", "src", ${suffix}`,
+      `read("shared", "carton", "src", ${suffix}`,
       old,
       "catalog source reader",
     );
   let lock = read("Cargo.lock");
   for (const dependency of ["once_cell", "rustc-hash"])
     requireState(
-      new RegExp(`^ "${dependency}(?: [^"]+)?",$`, "mu").test(lockPackage(lock, "vize_l0")),
+      new RegExp(`^ "${dependency}(?: [^"]+)?",$`, "mu").test(lockPackage(lock, "vize_shared_lib")),
       "retained core dependency: " + dependency,
     );
   for (const [name, additions] of edges) {

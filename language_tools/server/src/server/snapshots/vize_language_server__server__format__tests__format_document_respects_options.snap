@@ -1,5 +1,5 @@
 ---
-source: crates/vize_maestro/src/server/format.rs
+source: language_tools/server/src/server/format.rs
 expression: "edits[0].new_text.as_str()"
 ---
 <script>

@@ -2,20 +2,20 @@
 //!
 //! Flattened into the build, lint, and check argument structs so every
 //! pipeline-running subcommand can emit the machine-readable profile report
-//! defined by `docs/davinci/plan/profile-export.schema.json`.
+//! defined by `docs/next/plan/profile-export.schema.json`.
 
 use std::path::{Path, PathBuf};
 
 use clap::Args;
 use vize_carton::profile_export::{ProfileExportBudget, ProfileExportOptions, export_report};
-use vize_l0::profiler::global_profiler;
+use vize_shared_lib::profiler::global_profiler;
 
 use crate::profile_support;
 
 /// Shared machine-readable profile export flags.
 #[derive(Args, Debug, Clone, Default)]
 pub struct ProfileExportArgs {
-    /// Write a machine-readable profiling report as JSON to this path (implies profile collection; schema: docs/davinci/plan/profile-export.schema.json)
+    /// Write a machine-readable profiling report as JSON to this path (implies profile collection; schema: docs/next/plan/profile-export.schema.json)
     #[arg(long, value_name = "PATH")]
     pub profile_json: Option<PathBuf>,
 }
@@ -68,7 +68,7 @@ impl ProfileExportArgs {
 
 fn write_export(path: &Path, command: &'static str) -> std::io::Result<()> {
     #[cfg(feature = "profiling")]
-    vize_canon::profiling::ensure_vts_source_census_output_distinct(path)?;
+    vize_typechecker::profiling::ensure_vts_source_census_output_distinct(path)?;
     let allocation = profile_support::allocation_snapshot();
     let export = export_report(
         global_profiler(),
@@ -89,7 +89,7 @@ fn write_profile_then_receipt(path: &Path, bytes: &[u8]) -> std::io::Result<()> 
     write_profile_then(
         path,
         bytes,
-        vize_canon::profiling::write_vts_source_census_receipt,
+        vize_typechecker::profiling::write_vts_source_census_receipt,
     )
 }
 

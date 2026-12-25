@@ -2,8 +2,8 @@
 
 use super::{Context, NativeHoleKind};
 use crate::native::ConstructionFactory;
-use vize_l0::Span;
-use vize_l1::framework::vue::directive::DirectiveName;
+use vize_ir_l1::framework::vue::directive::DirectiveName;
+use vize_shared_lib::Span;
 
 #[derive(Clone, Copy)]
 pub(super) struct Directive {

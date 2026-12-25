@@ -18,7 +18,7 @@ fn lint(source: &str) -> Vec<String> {
 fn lint_with_order(source: &str, order: &[&str]) -> Vec<String> {
     let mut linter = ScriptLinter::new();
     linter.add_rule(Box::new(DefineMacrosOrder::configured(
-        vize_l0::config::DefineMacrosOrderOptions {
+        vize_shared_lib::config::DefineMacrosOrderOptions {
             order: order.iter().map(|name| (*name).into()).collect(),
             define_expose_last: false,
         },

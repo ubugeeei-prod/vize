@@ -1,11 +1,11 @@
 //! Statically selected expression writers; the caller cannot supply a file policy.
 
-use vize_l0::id::NodeId;
-use vize_l2::{
+use vize_ir_l2::{
     expr::ExprRef,
     op::{OnOp, OriginalForOp},
 };
-use vize_l3::decision::DecisionAnalysis;
+use vize_ir_l3::decision::DecisionAnalysis;
+use vize_shared_lib::id::NodeId;
 
 use super::{DomError, DomErrorKind};
 use crate::expr::{AccessProvider, ResolvedExpressions};

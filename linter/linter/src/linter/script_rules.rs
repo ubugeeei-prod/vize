@@ -6,8 +6,8 @@ use crate::rules::script::{
 use oxc_allocator::Allocator;
 use oxc_parser::{ParseOptions, Parser, ParserReturn};
 use oxc_span::SourceType;
-use vize_atelier_sfc::{SfcDescriptor, SfcParseOptions, parse_sfc};
-use vize_l0::profile;
+use vize_compiler_sfc::{SfcDescriptor, SfcParseOptions, parse_sfc};
+use vize_shared_lib::profile;
 
 mod active;
 mod html_scripts;
@@ -133,7 +133,7 @@ fn builtin_script_rule_entry(rule_name: &str) -> Option<&'static BuiltinScriptRu
 pub(crate) fn parse_sfc_for_lint<'a>(
     source: &'a str,
     filename: &str,
-) -> Result<SfcDescriptor<'a>, vize_atelier_sfc::SfcError> {
+) -> Result<SfcDescriptor<'a>, vize_compiler_sfc::SfcError> {
     profile!(
         "patina.sfc.parse_for_lint",
         parse_sfc(

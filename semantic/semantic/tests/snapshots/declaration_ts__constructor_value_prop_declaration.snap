@@ -1,5 +1,5 @@
 ---
-source: crates/vize_croquis/tests/declaration_ts.rs
+source: semantic/semantic/tests/declaration_ts.rs
 expression: declaration.as_str()
 ---
 import { Counter } from "./Counter";

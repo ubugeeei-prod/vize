@@ -1,12 +1,12 @@
 use super::*;
-use vize_l1_to_l2::native_file::lower_selected_setup_sfc_native;
+use vize_ir_l1_to_l2::native_file::lower_selected_setup_sfc_native;
 
 #[test]
 fn every_actual_setup_target_preserves_its_own_context_and_original_value_cursor() -> Test {
     for lang in ["", " lang='ts'"] {
         for declaration in ["const unused=1", "let unused=1", "var unused=1"] {
             let arena = Allocator::default();
-            let source = vize_l0::cstr!(
+            let source = vize_shared_lib::cstr!(
                 "<script setup{lang}>{declaration}</script><template><div title='&amp;lt;'>x</div></template>"
             );
             let original = lower_selected_setup_sfc_native(

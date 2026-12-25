@@ -32,7 +32,7 @@ type Fixture = {
 const pack = JSON.parse(
   readFileSync(
     new URL(
-      "../../davinci/vize_l4/tests/fixtures/native-selected-root-text-vue-3.5.35.json",
+      "../../next/emitter/tests/fixtures/native-selected-root-text-vue-3.5.35.json",
       import.meta.url,
     ),
     "utf8",
@@ -48,14 +48,11 @@ const pack = JSON.parse(
 };
 const provider = JSON.parse(
   readFileSync(
-    new URL(
-      "../../davinci/vize_l1/tests/fixtures/native-root-text-vue-3.5.35.json",
-      import.meta.url,
-    ),
+    new URL("../../next/l1/tests/fixtures/native-root-text-vue-3.5.35.json", import.meta.url),
     "utf8",
   ),
 ) as { cases: Array<Fixture & { nativeEligible: boolean }> };
-const fromUi = createRequire(new URL("../../npm/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
 const fromVue = createRequire(fromUi.resolve("vue/package.json"));
 const compiler = fromVue("@vue/compiler-dom") as {
   compile(source: string, options: Record<string, unknown>): { code: string; map: MapValue };

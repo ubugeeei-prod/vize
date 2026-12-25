@@ -1,6 +1,6 @@
 use super::CrossFileAnalyzer;
 use std::path::Path;
-use vize_croquis::{Analyzer, Croquis};
+use vize_semantic::{Analyzer, Croquis};
 
 impl CrossFileAnalyzer {
     pub(super) fn analyze_single_file(&self, source: &str, path: &Path) -> Croquis {

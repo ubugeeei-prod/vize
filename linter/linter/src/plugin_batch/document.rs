@@ -11,14 +11,14 @@
 
 use serde::Serialize;
 // The compiler's descriptor: `<script vapor>` is the setup block there.
-use vize_atelier_sfc::parse_sfc;
-use vize_croquis::sfc::SfcParseOptions;
-use vize_l0::side_table::SideTable;
-use vize_l0::{Allocator, SourceRoot, Span};
-use vize_l1_to_l2::lower_source_block;
-use vize_l2::analysis::text_facts::TextParts;
-use vize_l2::expr::{ExprRef, OpaqueReason};
-use vize_l2::op::{BindingOp, DynamicName, Op, Region};
+use vize_compiler_sfc::parse_sfc;
+use vize_ir_l1_to_l2::lower_source_block;
+use vize_ir_l2::analysis::text_facts::TextParts;
+use vize_ir_l2::expr::{ExprRef, OpaqueReason};
+use vize_ir_l2::op::{BindingOp, DynamicName, Op, Region};
+use vize_semantic::sfc::SfcParseOptions;
+use vize_shared_lib::side_table::SideTable;
+use vize_shared_lib::{Allocator, SourceRoot, Span};
 
 use super::error::HostError;
 
@@ -160,9 +160,9 @@ impl PluginDocument {
     fn lower_template(
         &mut self,
         source: &str,
-        template: &vize_croquis::sfc::SfcTemplateBlock<'_>,
+        template: &vize_semantic::sfc::SfcTemplateBlock<'_>,
     ) -> Result<(), HostError> {
-        if !vize_l1::container::lang::is_html_template(template.lang.as_deref())
+        if !vize_ir_l1::container::lang::is_html_template(template.lang.as_deref())
             || template.src.is_some()
         {
             return Err(HostError::Split(
@@ -179,7 +179,7 @@ impl PluginDocument {
             .block(content, start as u32)
             .map_err(|_| HostError::Split("template is not a source slice".into()))?;
         let allocator = Allocator::new();
-        let (tree, errors) = vize_l1::markup::parse(&allocator, content);
+        let (tree, errors) = vize_ir_l1::markup::parse(&allocator, content);
         let mut lowered = lower_source_block(&allocator, &tree, &errors, block);
         // L2 already counted the template ops. Grow only for extra projections.
         let mut walk = Walk {
@@ -372,9 +372,10 @@ fn static_name(name: Option<&DynamicName<'_>>) -> Option<String> {
     }
 }
 
-fn attrs(attributes: &[vize_l2::op::Attribute<'_>]) -> Vec<(String, Option<String>)> {
-    let own =
-        |attr: &vize_l2::op::Attribute<'_>| (attr.name.to_owned(), attr.value.map(str::to_owned));
+fn attrs(attributes: &[vize_ir_l2::op::Attribute<'_>]) -> Vec<(String, Option<String>)> {
+    let own = |attr: &vize_ir_l2::op::Attribute<'_>| {
+        (attr.name.to_owned(), attr.value.map(str::to_owned))
+    };
     attributes.iter().map(own).collect()
 }
 
@@ -444,9 +445,9 @@ mod host_empty_tests;
 #[cfg(test)]
 mod tests {
     use super::binding_parts;
-    use vize_l0::{Allocator, Box, Span, Vec};
-    use vize_l2::expr::ExprRef;
-    use vize_l2::op::{BindingOp, SlotsObjectOp, VueDirectiveOp};
+    use vize_ir_l2::expr::ExprRef;
+    use vize_ir_l2::op::{BindingOp, SlotsObjectOp, VueDirectiveOp};
+    use vize_shared_lib::{Allocator, Box, Span, Vec};
 
     #[test]
     fn typed_slots_preserve_the_complete_plugin_name_value_and_span_tuple() {

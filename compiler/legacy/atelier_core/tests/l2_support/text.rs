@@ -6,8 +6,8 @@
 //!
 //! The legacy lane condenses whitespace at parse and groups consecutive
 //! text/interpolation children at codegen
-//! (`crates/vize_atelier_core/src/codegen/children.rs`); L2 does both
-//! at lowering (`davinci/vize_l1_to_l2/src/lower/text.rs`), so its
+//! (`compiler/legacy/atelier_core/src/codegen/children.rs`); L2 does both
+//! at lowering (`next/l1_to_l2/src/lower/text.rs`), so its
 //! remaining text-family ops *are* the units. The projections read each
 //! lane's own tree — legacy runs re-grouped exactly as codegen groups
 //! them ([`super::text_old`]), L2 ops one-to-one — and compare the
@@ -45,8 +45,8 @@
 //!   compound opaque are included once the legacy filter pass refreshes
 //!   their dynamic text side-table entries.
 
-use vize_l0::{Allocator, Span, String};
-use vize_l2::expr::VueFilterExpr;
+use vize_ir_l2::expr::VueFilterExpr;
+use vize_shared_lib::{Allocator, Span, String};
 
 /// The comparator's text accounting, part of [`super::Counters`].
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -172,7 +172,7 @@ pub fn check(name: &str, source: &str, old: &[TUnit], s2: &[TUnit], counters: &m
     }
 }
 
-/// Replay of `vize_l1_to_l2::pass::legacy::filter` wrap: `a | f` →
+/// Replay of `vize_ir_l1_to_l2::pass::legacy::filter` wrap: `a | f` →
 /// `_filter_f(a)`, `a | f(b)` → `_filter_f(a,b)`. Admission is
 /// [`VueFilterExpr::parse_in`] — the same splitter L2 lowering uses.
 fn legalized_filter(authored: &str) -> Option<String> {

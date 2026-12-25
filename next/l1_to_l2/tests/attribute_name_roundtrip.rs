@@ -2,18 +2,18 @@
 
 use core::fmt::Write;
 use sha2::{Digest, Sha256};
-use vize_l0::dump::{Dump, Mode};
-use vize_l0::side_table::SideTable;
-use vize_l0::{Allocator, SourceRoot};
-use vize_l1_to_l2::lower;
-use vize_l2::dump::Page;
-use vize_l2::verify::{Rigor, verify, verify_table};
+use vize_ir_l1_to_l2::lower;
+use vize_ir_l2::dump::Page;
+use vize_ir_l2::verify::{Rigor, verify, verify_table};
+use vize_shared_lib::dump::{Dump, Mode};
+use vize_shared_lib::side_table::SideTable;
+use vize_shared_lib::{Allocator, SourceRoot};
 
 #[test]
 fn recorded_attribute_input_retains_all_lowering_and_roundtrip_laws() {
     let source = include_str!("../../../tests/fuzz/regressions/l1_lowering/issue-8628.input");
     assert_eq!(source.len(), 1516, "keep the complete original input");
-    let mut source_digest = vize_l0::String::default();
+    let mut source_digest = vize_shared_lib::String::default();
     for byte in Sha256::digest(source.as_bytes()).iter() {
         write!(source_digest, "{byte:02x}").expect("source digest formats");
     }
@@ -23,7 +23,7 @@ fn recorded_attribute_input_retains_all_lowering_and_roundtrip_laws() {
         "keep every byte of the authenticated original input",
     );
     let allocator = Allocator::new();
-    let (tree, errors) = vize_l1::markup::parse(&allocator, source);
+    let (tree, errors) = vize_ir_l1::markup::parse(&allocator, source);
     let lowered = lower(&allocator, &tree, &errors);
     let authored = SourceRoot::new(source).expect("retained input is u32-addressable UTF-8");
     for diagnostic in &lowered.diagnostics {
@@ -62,7 +62,7 @@ fn recorded_attribute_input_retains_all_lowering_and_roundtrip_laws() {
 fn recorded_newline_component_name_retains_all_lowering_laws() {
     let source = include_str!("../../../tests/fuzz/regressions/l1_lowering/issue-10400.input");
     assert_eq!(source.len(), 187);
-    let mut digest = vize_l0::String::default();
+    let mut digest = vize_shared_lib::String::default();
     for byte in Sha256::digest(source.as_bytes()).iter() {
         write!(digest, "{byte:02x}").unwrap();
     }

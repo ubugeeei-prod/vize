@@ -162,7 +162,7 @@ function expectedClassARows(
       ruleId: injection.expectedRule,
       // vue/no-undefined-refs default severity is Warning (=1 in the JSON
       // format) per its RuleMeta in
-      // crates/vize_patina/src/rules/vue/no_undefined_refs.rs.
+      // linter/linter/src/rules/vue/no_undefined_refs.rs.
       severity: 1,
       line: injection.expected.line,
       column: injection.expected.column,
@@ -229,7 +229,7 @@ export function assertSeededTree({ manifest, outDir, cli, hooks }: SeedAssertInp
 
   return {
     schemaVersion: 1,
-    tool: "tools/davinci/seed-defects.mjs --assert",
+    tool: ".x/davinci/seed-defects.mjs --assert",
     source: manifest.source,
     scope: manifest.scope,
     lint: {

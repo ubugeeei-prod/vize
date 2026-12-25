@@ -1,14 +1,14 @@
 //! Complete genuine primitive setup component modules, maps and refusals.
-use vize_atelier_sfc::{
-    NativeVaporSetupSfcCompileError, NativeVaporSfcCompileOptions, compile_native_vapor_setup_sfc,
-};
-use vize_l0::Allocator;
-use vize_l3::decision::vapor::{VaporUnsupported, build_selected_setup_vapor_decisions};
-use vize_l4::{
+use vize_compiler_emitter::{
     module::AssemblyError,
     targets::vapor::{VaporErrorKind, emit_selected_setup_component},
     write::{NoLinks, Recorded},
 };
+use vize_compiler_sfc::{
+    NativeVaporSetupSfcCompileError, NativeVaporSfcCompileOptions, compile_native_vapor_setup_sfc,
+};
+use vize_ir_l3::decision::vapor::{VaporUnsupported, build_selected_setup_vapor_decisions};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn complete_original_setup_components_and_maps_match_independent_expectations() {

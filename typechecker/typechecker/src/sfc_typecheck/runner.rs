@@ -1,5 +1,5 @@
-use vize_l0::Allocator;
-use vize_l0::cstr;
+use vize_shared_lib::Allocator;
+use vize_shared_lib::cstr;
 
 use crate::script_parse::collect_script_parse_diagnostics;
 
@@ -62,7 +62,7 @@ fn type_check_analyzed(
     legacy_vue2: bool,
 ) -> SfcTypeCheckResult {
     use vize_atelier_core::{ParseMode, options::ParserOptions, parser::parse_with_options};
-    use vize_atelier_sfc::{SfcParseOptions, croquis::SfcCroquisOptions, parse_sfc};
+    use vize_compiler_sfc::{SfcParseOptions, croquis::SfcCroquisOptions, parse_sfc};
 
     #[cfg(not(target_arch = "wasm32"))]
     let start_time = std::time::Instant::now();
@@ -89,7 +89,7 @@ fn type_check_analyzed(
         }
     };
 
-    let descriptor = match vize_atelier_sfc::prepare_root_patterned_template(
+    let descriptor = match vize_compiler_sfc::prepare_root_patterned_template(
         &descriptor,
         options.experimental_patterned_template,
         options.experimental_in_tag_comments,
@@ -218,7 +218,7 @@ fn type_check_analyzed(
     // the resolved analysis merges the script compile context's props before
     // the template pass so undefined-reference detection doesn't flag them
     // (editor-only false positives that `vize check` never reported).
-    let analysis = vize_atelier_sfc::croquis::analyze_sfc_descriptor_resolved(
+    let analysis = vize_compiler_sfc::croquis::analyze_sfc_descriptor_resolved(
         &descriptor,
         template_ast.as_ref(),
         croquis_options,
@@ -318,7 +318,7 @@ fn type_check_analyzed(
         if summary
             .scopes
             .iter()
-            .any(|scope| matches!(scope.data(), vize_croquis::ScopeData::VMatch(_)))
+            .any(|scope| matches!(scope.data(), vize_semantic::ScopeData::VMatch(_)))
         {
             result.virtual_ts_helpers =
                 Some(include_str!("../virtual_ts/helpers/pattern_matching.d.ts"));
@@ -359,7 +359,7 @@ impl crate::ScriptDiagnosticProfile {
     /// renderer. The byte range may include its established one-byte EOF marker.
     pub fn diagnostics(
         self,
-        syntax: &vize_l1::embed::authored_program::AuthoredProgram<'_>,
+        syntax: &vize_ir_l1::embed::authored_program::AuthoredProgram<'_>,
     ) -> Result<Vec<SfcTypeDiagnostic>, crate::ScriptDiagnosticRefusal> {
         let mut result = SfcTypeCheckResult::empty();
         add_script_parse_diagnostics(self.read(syntax)?, &mut result);

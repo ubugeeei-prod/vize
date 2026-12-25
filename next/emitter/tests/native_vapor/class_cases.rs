@@ -1,12 +1,12 @@
 //! Authored whole class module controls; runtime authority remains separately hosted.
 use serde_json::{Value, json};
-use vize_l0::{Allocator, Span};
-use vize_l2::lang::js::{NativeTemplateIssue, NativeTemplateIssueKind};
-use vize_l3::decision::vapor::{VaporUnsupported, build_template_vapor_decisions};
-use vize_l4::{
+use vize_compiler_emitter::{
     targets::vapor::{VaporErrorKind, emit_template},
     write::{NoLinks, Recorded},
 };
+use vize_ir_l2::lang::js::{NativeTemplateIssue, NativeTemplateIssueKind};
+use vize_ir_l3::decision::vapor::{VaporUnsupported, build_template_vapor_decisions};
+use vize_shared_lib::{Allocator, Span};
 
 #[test]
 fn static_class_whitespace_entities_and_original_root_flags_emit_whole_modules() {
@@ -54,8 +54,10 @@ fn static_class_whitespace_entities_and_original_root_flags_emit_whole_modules()
                 json!({"generated":span(link.generated),"authored":span(link.authored)})
             })
             .collect();
-        let component =
-            vize_l4::targets::vapor::emit_component::<Recorded>(&analysis, "3.6.0-rc.9");
+        let component = vize_compiler_emitter::targets::vapor::emit_component::<Recorded>(
+            &analysis,
+            "3.6.0-rc.9",
+        );
         let component = if analysis.vapor().unwrap().roots().len() > 1 {
             let error = component.unwrap_err();
             assert_eq!(error.kind, VaporErrorKind::ComponentFragmentLifecycle);
@@ -90,22 +92,22 @@ fn static_class_never_authorizes_nul_ordinary_cr_style_duplicates_or_dynamic_hea
     for row in pack["negative"].as_array().unwrap() {
         let arena = Allocator::default();
         let source = row["source"].as_str().unwrap();
-        let descriptor = vize_l1::container::Vue.observe_descriptor(
+        let descriptor = vize_ir_l1::container::Vue.observe_descriptor(
             &arena,
             source,
-            vize_l1::container::vue::DescriptorOptions {
-                version: vize_l0::config::VueVersion::V3,
-                dialect: vize_l0::config::VueDialect::Vue,
-                template: vize_l1::markup::SurfaceParseOptions::default(),
+            vize_ir_l1::container::vue::DescriptorOptions {
+                version: vize_shared_lib::config::VueVersion::V3,
+                dialect: vize_shared_lib::config::VueDialect::Vue,
+                template: vize_ir_l1::markup::SurfaceParseOptions::default(),
             },
         );
-        let selected = vize_l1::markup::SelectedTemplateComponent::parse_in(
+        let selected = vize_ir_l1::markup::SelectedTemplateComponent::parse_in(
             &arena,
             descriptor.admitted().unwrap(),
         )
         .unwrap()
         .unwrap();
-        let mut owner = vize_l2::lang::js::NativeTemplateOwner::new(selected)
+        let mut owner = vize_ir_l2::lang::js::NativeTemplateOwner::new(selected)
             .map_err(|_| "owner")
             .unwrap();
         let mut refusal = None;

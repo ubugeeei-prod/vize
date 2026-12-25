@@ -5,9 +5,9 @@
 
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
 use vize_carton::{String, profile};
-use vize_l0::dump::capture::StageCapture;
-use vize_l1_to_l2::lower::pug::PugSourceMap;
-use vize_l4::module::RenderFunctionName;
+use vize_compiler_emitter::module::RenderFunctionName;
+use vize_ir_l1_to_l2::lower::pug::PugSourceMap;
+use vize_shared_lib::dump::capture::StageCapture;
 
 use crate::compile_template::{
     TemplateBlockCompileContext, compile_template_block_vapor, compile_template_block_with_capture,

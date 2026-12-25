@@ -1,9 +1,9 @@
 //! Genuine ordered Sequence documents preserve references and child layouts.
 
 use oxc_ast::ast::Expression;
-use vize_glyph::native_doc::{LineEnding, PrintOptions};
-use vize_l0::{Allocator, Span};
-use vize_l1::embed::Lang;
+use vize_formatter::native_doc::{LineEnding, PrintOptions};
+use vize_ir_l1::embed::Lang;
+use vize_shared_lib::{Allocator, Span};
 
 use super::{format, preservation::assert_preserved as assert_semantics, retained};
 

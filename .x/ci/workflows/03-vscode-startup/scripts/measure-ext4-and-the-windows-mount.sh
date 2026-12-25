@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/ci/workflows/03-vscode-startup/scripts/measure-ext4-and-the-windows-mount.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/03-vscode-startup/scripts/measure-ext4-and-the-windows-mount.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 set -euo pipefail
 [[ "$ROUNDS" =~ ^[1-9][0-9]?$ ]] && [[ "$SFCS" =~ ^[0-9]+$ ]] && [[ "$NOISE" =~ ^[0-9]+$ ]]
 # Extensions and the server live on ext4, as a WSL remote installs them.
@@ -11,9 +11,9 @@ for layout in $LAYOUTS; do
   [[ "$layout" =~ ^(root|nested)$ ]]
   for entry in "wsl2-ext4=$HOME/ws-$layout" "wsl2-windows-mount=$WSL_MOUNT_ROOT/ws-$layout"; do
     label=${entry%%=*}
-    node editors/vscode/test/run-startup-latency.ts generate --root "${entry#*=}" \
+    node language_tools/editors/vscode/test/run-startup-latency.ts generate --root "${entry#*=}" \
       --layout "$layout" --sfcs "$SFCS" --noise "$NOISE"
-    xvfb-run -a node editors/vscode/test/run-startup-latency.ts run --code "$(cat "$HOME/code-path")" \
+    xvfb-run -a node language_tools/editors/vscode/test/run-startup-latency.ts run --code "$(cat "$HOME/code-path")" \
       --server "$HOME/server/vize" --workspace "${entry#*=}" \
       --extension "base=$HOME/ext-builds/base" --extension "head=$HOME/ext-builds/head" \
       --rounds "$ROUNDS" --profiles "$HOME/profiles" --out "$WSL_MOUNT_ROOT/out/$label-$layout" \

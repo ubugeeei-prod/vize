@@ -8,7 +8,7 @@ import type { EslintMessage } from "./support/eslint-module.ts";
 import {
   baselineConfig,
   resolveBaselineRuntime,
-} from "../../tools/support/compat/fixtures/lint-divergence-baseline.mjs";
+} from "../../.x/support/compat/fixtures/lint-divergence-baseline.mjs";
 
 const repoRoot = path.resolve(import.meta.dirname, "../..");
 const fixture = path.join(

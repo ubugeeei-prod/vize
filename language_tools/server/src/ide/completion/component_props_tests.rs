@@ -153,7 +153,7 @@ defineSlots<{
     .unwrap();
 
     for (suffix, prefix) in [("#></template>", "#"), ("v-slot:></template>", "v-slot:")] {
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             r#"<script setup lang="ts">
 import MySelect from "./MySelect.vue"
 </script>
@@ -163,7 +163,7 @@ import MySelect from "./MySelect.vue"
         );
         let parent_path = dir
             .path()
-            .join(vize_l0::cstr!("Parent-{}.vue", prefix.len()));
+            .join(vize_shared_lib::cstr!("Parent-{}.vue", prefix.len()));
         fs::write(&parent_path, &source).unwrap();
         let uri = Url::from_file_path(&parent_path).unwrap();
         let state = ServerState::new();
@@ -173,7 +173,7 @@ import MySelect from "./MySelect.vue"
         state.update_virtual_docs(&uri, &source);
 
         let offset = source
-            .find(vize_l0::cstr!("<template {prefix}").as_str())
+            .find(vize_shared_lib::cstr!("<template {prefix}").as_str())
             .unwrap()
             + "<template ".len()
             + prefix.len();
@@ -195,8 +195,8 @@ import MySelect from "./MySelect.vue"
         assert_eq!(
             edits,
             vec![
-                vize_l0::cstr!(r#"{prefix}selection="{{ ${{1:item}} }}""#),
-                vize_l0::cstr!(r#"{prefix}item="{{ ${{1:item}} }}""#),
+                vize_shared_lib::cstr!(r#"{prefix}selection="{{ ${{1:item}} }}""#),
+                vize_shared_lib::cstr!(r#"{prefix}item="{{ ${{1:item}} }}""#),
             ]
         );
     }
@@ -425,8 +425,8 @@ import Child from './Child.vue'
             .open(uri.clone(), source.to_string(), 1, "vue".to_string());
         state.update_virtual_docs(&uri, source);
 
-        let bridge = std::sync::Arc::new(vize_canon::CorsaBridge::with_config(
-            vize_canon::CorsaBridgeConfig {
+        let bridge = std::sync::Arc::new(vize_typechecker::CorsaBridge::with_config(
+            vize_typechecker::CorsaBridgeConfig {
                 corsa_path: Some(corsa_path),
                 working_dir: Some(dir.path().to_path_buf()),
                 timeout_ms: 30_000,

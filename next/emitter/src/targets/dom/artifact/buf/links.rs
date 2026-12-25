@@ -7,7 +7,7 @@
 //! [`crate::write::Recorded`] the same calls keep the links the compatibility codegen's
 //! document keeps for the same bytes.
 
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use super::Buf;
 use super::recorded_spans::recorded_expression_links;

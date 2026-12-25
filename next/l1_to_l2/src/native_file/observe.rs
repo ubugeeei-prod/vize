@@ -1,11 +1,11 @@
 use super::{NativeSfcIssue, NativeSfcIssueKind, NativeTemplateObservation};
 use crate::vue_file::{RejectedVueL2Ir, VueL2Ir, VueScriptReceipt};
 use alloc::vec::Vec;
-use vize_l0::SourceBlock;
-use vize_l1::container::vue::{L1Ir, ScriptRole, ScriptView};
-use vize_l1::css::StyleSyntax;
-use vize_l1::embed::{Lang, syntax::EmbedSyntax};
-use vize_l2::file::ScriptUnitId;
+use vize_ir_l1::container::vue::{L1Ir, ScriptRole, ScriptView};
+use vize_ir_l1::css::StyleSyntax;
+use vize_ir_l1::embed::{Lang, syntax::EmbedSyntax};
+use vize_ir_l2::file::ScriptUnitId;
+use vize_shared_lib::SourceBlock;
 
 /// Original selected role, original syntax and the actually minted unit, if any.
 #[derive(Debug)]
@@ -84,7 +84,7 @@ impl<'a> NativeScriptObservation<'a> {
 /// Fields are private; diagnostic factories cannot assemble this observation.
 ///
 /// ```compile_fail
-/// use vize_l1_to_l2::native_file::NativeSfcObservation;
+/// use vize_ir_l1_to_l2::native_file::NativeSfcObservation;
 /// fn change(owner: &mut NativeSfcObservation<'_>) {
 ///     owner.scripts.clear();
 /// }
@@ -221,7 +221,7 @@ impl<'a> NativeSfcObservation<'a> {
 /// Private-constructor view of this exact source-admitted assembly.
 ///
 /// ```compile_fail
-/// use vize_l1_to_l2::native_file::{NativeSfc, NativeSfcObservation};
+/// use vize_ir_l1_to_l2::native_file::{NativeSfc, NativeSfcObservation};
 /// fn forge<'o, 'a>(observation: &'o NativeSfcObservation<'a>) {
 ///     if let Some(file) = observation.file() {
 ///         let _ = NativeSfc { observation, file };

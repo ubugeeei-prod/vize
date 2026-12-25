@@ -42,12 +42,12 @@ const BEFORE_NEXT_TICK_STYLE_RUNTIME: &str = include_str!(
 );
 
 /// A historical runtime assembled with the plugin modules it was frozen with.
-fn historical(runtime: &str, registry: &str) -> Result<vize_l0::String, &'static str> {
+fn historical(runtime: &str, registry: &str) -> Result<vize_shared_lib::String, &'static str> {
     super::assemble_with(runtime, false, registry, BEFORE_RULE_OPTIONS_CAPABILITIES)
 }
 
-fn digest(bytes: &[u8]) -> vize_l0::String {
-    let mut hex = vize_l0::String::with_capacity(64);
+fn digest(bytes: &[u8]) -> vize_shared_lib::String {
+    let mut hex = vize_shared_lib::String::with_capacity(64);
     for byte in Sha256::digest(bytes) {
         hex.push_str(crate::cstr!("{byte:02x}").as_str());
     }
@@ -62,11 +62,11 @@ fn complete_product_sources_and_native_assembly_keep_their_exact_postimages() {
     );
     assert_eq!(
         digest(super::super::VITE_RUNTIME.as_bytes()),
-        "3c9b355954c60a8f25280cb2a2522dddc8bd39a7b3a818688f3c1780b1ed26b2"
+        "fae0a63848ee154c46668ae514af1dca7bdacdf468695efe0ec77e4b7b9c79ca"
     );
     assert_eq!(
         digest(vite_runtime().unwrap().as_bytes()),
-        "3973e8e935afe8f0f47115bdf22b6d1a019a9111d13a58361cdfdfd8782e4033"
+        "df1d05962ef7201f91aeaa4e0e7bdba01fd7f69f6a37dfaff33d96cd968588be"
     );
 }
 

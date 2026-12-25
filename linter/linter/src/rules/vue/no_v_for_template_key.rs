@@ -26,7 +26,7 @@
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::{ElementNode, ExpressionNode, PropNode};
+use vize_ast::{ElementNode, ExpressionNode, PropNode};
 
 const MESSAGE: &str = "'<template v-for>' cannot be keyed. Place the key on real elements instead.";
 
@@ -82,7 +82,7 @@ mod tests {
     use crate::linter::Linter;
     use crate::preset::LintPreset;
     use crate::rule::RuleRegistry;
-    use vize_l0::String;
+    use vize_shared_lib::String;
 
     const RULE: &str = "vue/no-v-for-template-key";
 

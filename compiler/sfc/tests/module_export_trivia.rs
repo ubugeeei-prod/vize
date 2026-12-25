@@ -3,7 +3,7 @@
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_atelier_sfc::module_shape::{analyze_module_shape, finalize_module_output_with_map};
+use vize_compiler_sfc::module_shape::{analyze_module_shape, finalize_module_output_with_map};
 
 #[test]
 fn export_keyword_offsets_accept_all_parsed_trivia() {

@@ -1,6 +1,6 @@
 use super::*;
 use serde_json::Value;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 macro_rules! require {
     ($condition:expr, $($message:tt)+) => {

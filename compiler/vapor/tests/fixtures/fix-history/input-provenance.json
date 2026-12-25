@@ -3,7 +3,7 @@
   "cases": [
     {
       "id": "destructured-aliases",
-      "sourcePath": "crates/vize_atelier_vapor/src/tests.rs",
+      "sourcePath": "compiler/vapor/src/tests.rs",
       "symbol": "test_compile_v_for_destructured_aliases_resolve_source_paths",
       "prefixIdentifiers": false,
       "fixCommit": "6812891ddaaf2404e71589d5cc57859646de5973",
@@ -11,7 +11,7 @@
     },
     {
       "id": "named-slot-fallback",
-      "sourcePath": "crates/vize_atelier_vapor/src/tests.rs",
+      "sourcePath": "compiler/vapor/src/tests.rs",
       "symbol": "test_compile_slot_outlet_preserves_static_name_props_and_fallback",
       "prefixIdentifiers": false,
       "fixCommit": "b7a657e126cc4c0cef92630f9c5626f3569616e2",
@@ -19,7 +19,7 @@
     },
     {
       "id": "nested-slot-outlet",
-      "sourcePath": "crates/vize_atelier_vapor/src/tests.rs",
+      "sourcePath": "compiler/vapor/src/tests.rs",
       "symbol": "test_compile_nested_slot_outlet_child",
       "prefixIdentifiers": false,
       "fixCommit": "d90df360f333eda938117bc46a271788720d0c81",
@@ -27,7 +27,7 @@
     },
     {
       "id": "directive-dynamic-argument",
-      "sourcePath": "crates/vize_atelier_vapor/src/tests.rs",
+      "sourcePath": "compiler/vapor/src/tests.rs",
       "symbol": "test_compile_custom_directive_preserves_payloads",
       "prefixIdentifiers": false,
       "fixCommit": "faa404cc05004560db04dc088cd9cbcb13a3b999",
@@ -51,7 +51,7 @@
     },
     {
       "id": "delegated-if",
-      "sourcePath": "crates/vize_atelier_vapor/tests/nested_delegate_events.rs",
+      "sourcePath": "compiler/vapor/tests/nested_delegate_events.rs",
       "symbol": "delegated_events_are_registered_from_every_nested_emitted_block",
       "prefixIdentifiers": true,
       "fixCommit": "3b0400f76165e2bafa3f4b61e728cc7ae9769bc8",
@@ -59,7 +59,7 @@
     },
     {
       "id": "delegated-loop",
-      "sourcePath": "crates/vize_atelier_vapor/tests/nested_delegate_events.rs",
+      "sourcePath": "compiler/vapor/tests/nested_delegate_events.rs",
       "symbol": "delegated_events_are_registered_from_every_nested_emitted_block",
       "prefixIdentifiers": true,
       "fixCommit": "3b0400f76165e2bafa3f4b61e728cc7ae9769bc8",
@@ -67,7 +67,7 @@
     },
     {
       "id": "delegated-slot-fallback",
-      "sourcePath": "crates/vize_atelier_vapor/tests/nested_delegate_events.rs",
+      "sourcePath": "compiler/vapor/tests/nested_delegate_events.rs",
       "symbol": "delegated_events_are_registered_from_every_nested_emitted_block",
       "prefixIdentifiers": true,
       "fixCommit": "3b0400f76165e2bafa3f4b61e728cc7ae9769bc8",

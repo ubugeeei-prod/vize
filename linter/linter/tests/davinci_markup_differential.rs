@@ -18,14 +18,14 @@
 //!
 //! ```text
 //! VIZE_DAVINCI_DIFFERENTIAL_CORPUS=tests/_fixtures/_git \
-//!     cargo test -p vize_patina --features legacy-differential \
+//!     cargo test -p vize_linter --features legacy-differential \
 //!     --test davinci_markup_differential -- --nocapture
 //! ```
 
 use std::fs;
 
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
-use vize_patina::markup::differential::{self, TemplateComparison, compare_template};
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_linter::markup::differential::{self, TemplateComparison, compare_template};
 
 #[test]
 fn markup_facade_observes_one_document() {

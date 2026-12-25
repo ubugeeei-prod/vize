@@ -1,7 +1,7 @@
 //! Source-authored whole packets for the existing setup-export rule's presets.
 
 use serde_json::{Value, json};
-use vize_patina::{HelpLevel, LintPreset, LintResult, Linter, Severity};
+use vize_linter::{HelpLevel, LintPreset, LintResult, Linter, Severity};
 
 const RULE: &str = "script/no-export-in-script-setup";
 

@@ -5,7 +5,7 @@
 use crate::linter::Linter;
 use crate::rule::{Rule, RuleRegistry};
 use crate::rules::vue::ValidVOn;
-use vize_atelier_jsx::JsxLang;
+use vize_compiler_jsx::JsxLang;
 
 fn configured(original: bool, order: &[usize]) -> Linter {
     let (shared, frozen) = super::configured_headers::mixed_order_policies();

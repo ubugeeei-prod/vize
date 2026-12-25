@@ -1,7 +1,7 @@
 //! Check server command - Start JSON-RPC server for type checking
 
 use clap::Args;
-use vize_canon::{CorsaServer, ServerConfig};
+use vize_typechecker::{CorsaServer, ServerConfig};
 
 #[derive(Args)]
 #[expect(clippy::disallowed_types, reason = "dependency API uses std String")]

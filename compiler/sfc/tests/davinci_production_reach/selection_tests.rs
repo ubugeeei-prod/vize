@@ -1,12 +1,12 @@
 use std::collections::BTreeMap;
 
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
-use vize_l0::profiler::{CounterEntry, CounterSummary, global_profiler};
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_shared_lib::profiler::{CounterEntry, CounterSummary, global_profiler};
 
 use super::parity::parity_failures;
 use super::tally::{Lane, Tally, classify_route};
 use crate::Sweep;
-use vize_atelier_sfc::dom_differential::shapes::{Shape, compile, explicit_vapor_source};
+use vize_compiler_sfc::dom_differential::shapes::{Shape, compile, explicit_vapor_source};
 
 fn vapor_counter() -> CounterSummary {
     CounterSummary {

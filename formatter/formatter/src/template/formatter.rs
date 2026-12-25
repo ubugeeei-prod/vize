@@ -7,8 +7,8 @@
 use crate::{error::FormatError, options::FormatOptions};
 use memchr::memchr3;
 use unicode_width::UnicodeWidthStr;
-use vize_l0::String;
-use vize_l0::string_builder::TextBuf;
+use vize_shared_lib::String;
+use vize_shared_lib::string_builder::TextBuf;
 
 use super::{
     attributes::sort_attributes,

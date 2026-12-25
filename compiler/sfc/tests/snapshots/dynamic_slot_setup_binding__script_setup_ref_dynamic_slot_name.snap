@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_sfc/tests/dynamic_slot_setup_binding.rs
+source: compiler/sfc/tests/dynamic_slot_setup_binding.rs
 expression: result.code
 ---
 import { openBlock as _openBlock, createBlock as _createBlock, createTextVNode as _createTextVNode, withCtx as _withCtx } from "vue"

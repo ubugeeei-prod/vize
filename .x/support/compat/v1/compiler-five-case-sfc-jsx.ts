@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 
-import type { SourceMapV3 } from "../../../../npm/builder/shared/source-map.ts";
+import type { SourceMapV3 } from "../../../../builders/shared/source-map.ts";
 
 // This module loads the candidate source dynamically, just as the independent
 // compiler/runtime APIs are loaded. Describe the consumed boundary here;
@@ -69,7 +69,7 @@ export interface SfcJsxPacket {
 
 /** Where the plugin reports a JSX failure, read from its source so an edit above it is not a change. */
 export function sfcJsxFailureSite(root: string) {
-  const sourceURL = path.join(root, "npm/builder/vite/src/plugin/sfc-jsx.ts");
+  const sourceURL = path.join(root, "builders/vite/src/plugin/sfc-jsx.ts");
   const sites = readFileSync(sourceURL, "utf8")
     .split(/\r?\n/u)
     .flatMap((text, index) => {

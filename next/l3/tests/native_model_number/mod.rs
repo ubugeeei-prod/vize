@@ -1,21 +1,21 @@
 //! Actual original modifier custody reaches all three existing Model consumers.
 
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-    cstr,
-};
-use vize_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
-use vize_l1_to_l2::native_file::lower_selected_setup_sfc_native;
-use vize_l2::{
+use vize_ir_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
+use vize_ir_l1_to_l2::native_file::lower_selected_setup_sfc_native;
+use vize_ir_l2::{
     file::{DeclarationKind, NativeL2IrModelState},
     op::{BindingOp, Op},
     resolution::Usage,
 };
-use vize_l3::decision::{
+use vize_ir_l3::decision::{
     ssr::build_selected_setup_ssr_decisions,
     template::build_selected_setup_dom_decisions,
     vapor::{VaporPart, build_selected_setup_vapor_decisions},
+};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
+    cstr,
 };
 
 fn descriptor() -> DescriptorOptions {
@@ -29,8 +29,9 @@ fn descriptor() -> DescriptorOptions {
 #[test]
 fn original_number_tokens_and_write_bindings_are_shared_without_generic_read_promotion() {
     let pack: serde_json::Value = serde_json::from_str(include_str!(
-        "../../../../crates/vize_atelier_sfc/tests/fixtures/native_original_input_model_number_inputs.json"
-    )).expect("original input fixtures");
+        "../../../../compiler/sfc/tests/fixtures/native_original_input_model_number_inputs.json"
+    ))
+    .expect("original input fixtures");
     let fixtures = pack["fixtures"]
         .as_array()
         .expect("three new number input fixtures");

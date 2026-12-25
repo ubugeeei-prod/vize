@@ -3,7 +3,7 @@
 use oxc_semantic::{Scoping, SemanticBuilder};
 use oxc_span::Span;
 use oxc_syntax::symbol::SymbolId;
-use vize_l0::{CompactString, FxHashMap, FxHashSet, String, cstr};
+use vize_shared_lib::{CompactString, FxHashMap, FxHashSet, String, cstr};
 
 use super::classify::{BindingInfo, Classified, Kind, ParamSlot, classify};
 use super::global_directives;

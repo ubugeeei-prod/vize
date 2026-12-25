@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/linter/tests/directives.rs
+source: linter/linter/src/linter/tests/directives.rs
 expression: result.diagnostics
 ---
 [

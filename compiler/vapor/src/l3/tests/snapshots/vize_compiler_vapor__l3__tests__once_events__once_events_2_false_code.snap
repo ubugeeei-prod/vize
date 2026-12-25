@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_vapor/src/l3/tests/once_events.rs
+source: compiler/vapor/src/l3/tests/once_events.rs
 expression: native.code
 ---
 import { child as _child, txt as _txt, toDisplayString as _toDisplayString, setText as _setText, withKeys as _withKeys, on as _on, template as _template } from 'vue';

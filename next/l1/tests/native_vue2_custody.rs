@@ -7,11 +7,11 @@
     reason = "complete original source/token/AST custody laws fail on invalid evidence"
 )]
 
-use vize_l0::{Allocator, SourceRoot};
-use vize_l1::framework::vue::LegacyVueVersion;
-use vize_l1::framework::vue::version::v2::surface::{self, TextChildren, TextRefusal, TextView};
-use vize_l1::markup::SurfaceChild;
-use vize_l1::markup::htmlish::render::check_fidelity;
+use vize_ir_l1::framework::vue::LegacyVueVersion;
+use vize_ir_l1::framework::vue::version::v2::surface::{self, TextChildren, TextRefusal, TextView};
+use vize_ir_l1::markup::SurfaceChild;
+use vize_ir_l1::markup::htmlish::render::check_fidelity;
+use vize_shared_lib::{Allocator, SourceRoot};
 
 mod native_vue2_custody_cases;
 
@@ -158,8 +158,8 @@ fn complete_nonzero_unicode_packet_keeps_original_occurrences_and_every_ast() {
             .zip(original_syntax)
         {
             assert!(syntax.hole().is_none());
-            assert_eq!(syntax.grammar().shape, vize_l1::embed::Shape::Expr);
-            assert_eq!(syntax.grammar().lang, vize_l1::embed::Lang::Js);
+            assert_eq!(syntax.grammar().shape, vize_ir_l1::embed::Shape::Expr);
+            assert_eq!(syntax.grammar().lang, vize_ir_l1::embed::Lang::Js);
             assert!(core::ptr::eq(syntax.source().authored_root(), root));
             assert!(block.contains_block_span(syntax.source().span()));
             assert!(core::ptr::eq(syntax, original));

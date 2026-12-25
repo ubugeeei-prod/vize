@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_sfc/src/compile_script/define_expose_tests.rs
+source: compiler/sfc/src/compile_script/define_expose_tests.rs
 expression: compile_inline(content)
 ---
 

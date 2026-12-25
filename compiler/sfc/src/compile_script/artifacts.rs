@@ -8,7 +8,7 @@ use oxc_allocator::Allocator;
 use oxc_ast::ast::{Argument, CallExpression, Expression, Statement};
 use oxc_span::{GetSpan, SourceType};
 use vize_carton::{String, ToCompactString};
-use vize_l2::framework::vue::{artifact_macro_names, macro_artifact_kind};
+use vize_ir_l2::framework::vue::{artifact_macro_names, macro_artifact_kind};
 
 use crate::module_map::{Runs, apply_edits};
 use crate::types::SfcMacroArtifact;
@@ -203,7 +203,7 @@ fn unwrap_call_expression<'a>(expr: &'a Expression<'a>) -> Option<&'a CallExpres
 }
 
 fn call_name<'a>(call: &'a CallExpression<'a>) -> Option<&'a str> {
-    vize_l2::framework::vue::direct_callee(call).map(|id| id.name.as_str())
+    vize_ir_l2::framework::vue::direct_callee(call).map(|id| id.name.as_str())
 }
 
 fn argument_source(arg: &Argument<'_>, source: &str) -> String {

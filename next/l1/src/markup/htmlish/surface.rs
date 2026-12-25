@@ -7,7 +7,7 @@
 //! the crate-level hole policy's clauses 1 and 2 (see the crate docs).
 
 pub(crate) use tag_facts::{HeaderAnalysis, TagKindInfo};
-use vize_l0::{Box, Vec};
+use vize_shared_lib::{Box, Vec};
 
 /// Whether a token's syntax is present in the source or a typed hole.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -296,8 +296,8 @@ pub struct SurfaceTree<'a> {
 /// Node footprints are pinned (P1-10 discipline: slices, not owned
 /// strings; oxc containers). All of these hold pointers, so the figures
 /// are 64-bit footprints and the asserts are guarded the way
-/// `vize_relief`'s are ("the wasm32 build is 32-bit",
-/// `crates/vize_relief/src/relief/elements.rs:31-36`).
+/// `vize_ast`'s are ("the wasm32 build is 32-bit",
+/// `compiler/ast/src/relief/elements.rs:31-36`).
 #[cfg(target_pointer_width = "64")]
 const _: () = {
     assert!(size_of::<Token<'_>>() == 40);

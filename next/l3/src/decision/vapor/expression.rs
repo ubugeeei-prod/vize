@@ -2,14 +2,14 @@
 
 use super::VaporUnsupported;
 use oxc_ast::ast::Expression;
-use vize_l0::id::NodeId;
-use vize_l2::{
+use vize_ir_l2::{
     expr::{ExprRef, JsExpr},
     file::{DeclarationKind, InitializerKind, L2IrResolution, Namespace},
     lang::js::NativeSelectedSetup,
     op::InterpolationOp,
     resolution::Usage,
 };
+use vize_shared_lib::id::NodeId;
 
 /// Primitive const and mutable lexical reads have distinct runtime spelling.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

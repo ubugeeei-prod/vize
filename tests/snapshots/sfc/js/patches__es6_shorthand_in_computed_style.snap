@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_sfc/src/snapshot_tests.rs
+source: compiler/sfc/src/snapshot_tests.rs
 expression: js_output.as_str()
 ---
 import { normalizeStyle as _normalizeStyle, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"

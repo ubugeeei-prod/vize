@@ -70,8 +70,8 @@ A CLI não emite este código atualmente, portanto não há uma configuração d
 
 ## Páginas relacionadas
 
-[Explicação pública](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/src/commands/explain/snapshots/en.txt)
+[Explicação pública](https://github.com/ubugeeei-prod/vize/blob/main/cli/vize/src/commands/explain/snapshots/en.txt)
 
-[Produtor](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_croquis_cf/src/rules/setup_context.rs)
+[Produtor](https://github.com/ubugeeei-prod/vize/blob/main/semantic/project/src/rules/setup_context.rs)
 
 [Índice de verificações entre arquivos](../cross-file.md)

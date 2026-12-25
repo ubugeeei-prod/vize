@@ -12,8 +12,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const child = [
   toolingProgram("plugins/compile-with-cached-fact-provider.js"),
   JSON.stringify({
-    sdkModule: pathToFileURL(path.join(root, "npm/plugin-sdk/index.js")).href,
-    nativeLibrary: path.join(root, "npm/native/index.js"),
+    sdkModule: pathToFileURL(path.join(root, "linter/plugin-sdk/index.js")).href,
+    nativeLibrary: path.join(root, "ffi/node/index.js"),
   }),
 ];
 
@@ -83,10 +83,7 @@ test("a corrupted provider table is recomputed before a consumer diagnostic cach
 
 test("canonical provider result identity rejects a legacy digest with unchanged fact bytes", () => {
   const baseline = JSON.parse(
-    readFileSync(
-      path.join(root, "crates/vize_vitrine/tests/fixtures/hash-migration-v1.json"),
-      "utf8",
-    ),
+    readFileSync(path.join(root, "ffi/ffi/tests/fixtures/hash-migration-v1.json"), "utf8"),
   );
   assert.equal(baseline.state, "captured-old-source");
   assert.match(baseline.providerResult, /^s0\.v1:[a-f0-9]{32}$/);

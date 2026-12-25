@@ -6,8 +6,8 @@ use super::super::core_checks::{
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l1::markup::entity::EntityContext;
-use vize_relief::{DirectiveNode, ElementNode, InterpolationNode};
+use vize_ast::{DirectiveNode, ElementNode, InterpolationNode};
+use vize_ir_l1::markup::entity::EntityContext;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-implicit-coercion",

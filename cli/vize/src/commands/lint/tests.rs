@@ -8,7 +8,7 @@ mod nuxt_layout;
 
 use super::cross_file::build_cross_file_lint_output;
 use std::{fs, path::Path};
-use vize_patina::{LintPreset, LintResult, Linter};
+use vize_linter::{LintPreset, LintResult, Linter};
 
 fn result_for_file<'a>(results: &'a [LintResult], file_name: &str) -> &'a LintResult {
     results
@@ -43,7 +43,7 @@ fn all_diagnostic_summary(results: &[LintResult]) -> Vec<String> {
 #[test]
 fn strict_reactivity_can_be_enabled_without_opinionated_preset() {
     let linter = Linter::with_preset(LintPreset::HappyPath).with_rule(Box::new(
-        vize_patina::rules::type_aware::NoReactivityLoss::new(),
+        vize_linter::rules::type_aware::NoReactivityLoss::new(),
     ));
 
     assert!(linter.registry().has_rule("type/no-reactivity-loss"));
@@ -99,7 +99,7 @@ const { count } = inject('state') as { count: number }
         .into_iter()
         .map(|path| (path.to_path_buf(), fs::read_to_string(path).unwrap()))
         .collect::<Vec<_>>();
-    let output = build_cross_file_lint_output(&files, vize_patina::HelpLevel::Short, true);
+    let output = build_cross_file_lint_output(&files, vize_linter::HelpLevel::Short, true);
 
     let child_result = result_for_file(&output.results, "Child.vue");
     insta::assert_debug_snapshot!(diagnostic_summary(child_result));
@@ -167,7 +167,7 @@ import Provider from './Provider.vue'
         .into_iter()
         .map(|path| (path.to_path_buf(), fs::read_to_string(path).unwrap()))
         .collect::<Vec<_>>();
-    let output = build_cross_file_lint_output(&files, vize_patina::HelpLevel::Short, true);
+    let output = build_cross_file_lint_output(&files, vize_linter::HelpLevel::Short, true);
 
     insta::assert_debug_snapshot!(all_diagnostic_summary(&output.results));
 
@@ -236,7 +236,7 @@ const toast = inject(ToastKey)
         .into_iter()
         .map(|path| (path.to_path_buf(), fs::read_to_string(path).unwrap()))
         .collect::<Vec<_>>();
-    let output = build_cross_file_lint_output(&files, vize_patina::HelpLevel::Short, false);
+    let output = build_cross_file_lint_output(&files, vize_linter::HelpLevel::Short, false);
 
     for file_name in ["AppHeader.vue", "SaveButton.vue"] {
         let result = result_for_file(&output.results, file_name);
@@ -277,7 +277,7 @@ const ready = true
         .into_iter()
         .map(|path| (path.to_path_buf(), fs::read_to_string(path).unwrap()))
         .collect::<Vec<_>>();
-    let output = build_cross_file_lint_output(&files, vize_patina::HelpLevel::Short, false);
+    let output = build_cross_file_lint_output(&files, vize_linter::HelpLevel::Short, false);
 
     let first_result = result_for_file(&output.results, "First.vue");
     insta::assert_debug_snapshot!(diagnostic_summary(first_result));
@@ -317,7 +317,7 @@ fn cross_file_opt_in_skips_template_ast_after_fatal_parse_error() {
         .into_iter()
         .map(|path| (path.to_path_buf(), fs::read_to_string(path).unwrap()))
         .collect::<Vec<_>>();
-    let output = build_cross_file_lint_output(&files, vize_patina::HelpLevel::Short, false);
+    let output = build_cross_file_lint_output(&files, vize_linter::HelpLevel::Short, false);
 
     assert_eq!(
         all_diagnostic_summary(&output.results),
@@ -360,7 +360,7 @@ const { item } = props
         .into_iter()
         .map(|path| (path.to_path_buf(), fs::read_to_string(path).unwrap()))
         .collect::<Vec<_>>();
-    let output = build_cross_file_lint_output(&files, vize_patina::HelpLevel::Short, false);
+    let output = build_cross_file_lint_output(&files, vize_linter::HelpLevel::Short, false);
 
     let child_result = result_for_file(&output.results, "Child.vue");
     insta::assert_debug_snapshot!(diagnostic_summary(child_result));
@@ -394,7 +394,7 @@ const item2 = item
         .into_iter()
         .map(|path| (path.to_path_buf(), fs::read_to_string(path).unwrap()))
         .collect::<Vec<_>>();
-    let output = build_cross_file_lint_output(&files, vize_patina::HelpLevel::Short, false);
+    let output = build_cross_file_lint_output(&files, vize_linter::HelpLevel::Short, false);
 
     let direct_result = result_for_file(&output.results, "Direct.vue");
     assert_eq!(diagnostic_summary(direct_result), Vec::<String>::new());
@@ -426,7 +426,7 @@ const rows = [{ name: 'Ada' }]
         .into_iter()
         .map(|path| (path.to_path_buf(), fs::read_to_string(path).unwrap()))
         .collect::<Vec<_>>();
-    let output = build_cross_file_lint_output(&files, vize_patina::HelpLevel::Short, false);
+    let output = build_cross_file_lint_output(&files, vize_linter::HelpLevel::Short, false);
 
     let list_result = result_for_file(&output.results, "List.vue");
     insta::assert_debug_snapshot!(diagnostic_summary(list_result));
@@ -480,7 +480,7 @@ watch(query, async () => {
         .into_iter()
         .map(|path| (path.to_path_buf(), fs::read_to_string(path).unwrap()))
         .collect::<Vec<_>>();
-    let output = build_cross_file_lint_output(&files, vize_patina::HelpLevel::Short, false);
+    let output = build_cross_file_lint_output(&files, vize_linter::HelpLevel::Short, false);
 
     let child_result = result_for_file(&output.results, "Child.vue");
     insta::assert_debug_snapshot!(diagnostic_summary(child_result));

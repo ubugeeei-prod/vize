@@ -5,7 +5,7 @@ import fs from "node:fs";
 import { syncBuiltinESMExports } from "node:module";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { captureLeafRefusal } from "../../../tools/support/compat/github/canonical-corpus-leaf-refusal.ts";
+import { captureLeafRefusal } from "../../../.x/support/compat/github/canonical-corpus-leaf-refusal.ts";
 
 const replacement = process.argv[2];
 assert(replacement === "fifo" || replacement === "symlink", "Expected a leaf replacement kind");

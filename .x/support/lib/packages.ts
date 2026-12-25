@@ -10,4 +10,4 @@ export const sourceLibraryNames = [
 ] as const;
 
 /** Explicit small workspaces. Adding a package enrolls it in type checks, browser tests, and builds. */
-export const sourceLibraryPaths = sourceLibraryNames.map((name) => `./npm/lib/${name}` as const);
+export const sourceLibraryPaths = sourceLibraryNames.map((name) => `./ui/lib/${name}` as const);

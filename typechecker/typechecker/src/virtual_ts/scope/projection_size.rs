@@ -1,13 +1,13 @@
 //! Many sibling v-if / v-for branches must not reprint each cumulative guard.
 
 use vize_carton::{String, append};
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 const BRANCHES: usize = 40;
 
 fn project(script: &str, template: &str) -> String {
     let allocator = vize_carton::Allocator::new();
-    let (root, errors) = vize_armature::parse(&allocator, template);
+    let (root, errors) = vize_parser::parse(&allocator, template);
     assert!(errors.is_empty(), "{errors:?}");
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);

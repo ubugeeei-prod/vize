@@ -7,13 +7,13 @@ use crate::expr::EmitErrorKind;
 use crate::runtime::{Runtime, vocabulary};
 use crate::targets::dom::DomErrorKind;
 use crate::write::{Recorded, Writer};
-use vize_l0::{Allocator, Span};
-use vize_l2::{
+use vize_ir_l2::{
     expr::ExprRef,
     file::TemplateScope,
     lang::js::{L2IrProducer, ProgramInput, ProgramScope},
 };
-use vize_l3::decision::build_dom_file_decisions;
+use vize_ir_l3::decision::build_dom_file_decisions;
+use vize_shared_lib::{Allocator, Span};
 
 #[test]
 fn equal_numeric_nodes_do_not_authorize_a_foreign_retained_literal() {

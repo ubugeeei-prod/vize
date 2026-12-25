@@ -19,7 +19,7 @@ commands {
   helper_root="$(mktemp -d "$RUNNER_TEMP/native-phase-artifact-helper-XXXXXX")"
   helper_root="$(cd "$helper_root" && pwd -P)"
   for helper in native-phase-artifact.mjs native-phase-artifact-files.mjs native-phase-artifact-paths.json; do
-    git show "$GITHUB_WORKFLOW_SHA:tools/support/compat/github/$helper" > "$helper_root/$helper"
+    git show "$GITHUB_WORKFLOW_SHA:.x/support/compat/github/$helper" > "$helper_root/$helper"
   done
   node "$helper_root/native-phase-artifact.mjs" pack "$RUNNER_TEMP" "$RUNNER_TEMP/native-phase-artifact"
   """#

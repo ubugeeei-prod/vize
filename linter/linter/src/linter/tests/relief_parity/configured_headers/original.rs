@@ -2,7 +2,7 @@
 
 use crate::context::LintContext;
 use crate::diagnostic::LintDiagnostic;
-use vize_l0::{String, config::RestrictedNames};
+use vize_shared_lib::{String, config::RestrictedNames};
 
 mod rule;
 mod template_walk;

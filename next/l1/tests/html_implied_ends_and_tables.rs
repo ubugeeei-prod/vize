@@ -1,8 +1,10 @@
 #![cfg(test)]
 
 use serde_json::{Value, json};
-use vize_l0::{Allocator, SourceRoot, Span, String};
-use vize_l1::markup::htmlish::document::{DocumentHtmlNode, DocumentHtmlRefusal, ParsedDocument};
+use vize_ir_l1::markup::htmlish::document::{
+    DocumentHtmlNode, DocumentHtmlRefusal, ParsedDocument,
+};
+use vize_shared_lib::{Allocator, SourceRoot, Span, String};
 
 const CORPUS: &str = include_str!("fixtures/document/html-implied-ends-and-tables.json");
 const VOID: [&str; 3] = ["hr", "col", "br"];
@@ -150,7 +152,8 @@ fn transitions_without_authored_tags_refuse_with_typed_reasons() {
             DocumentHtmlRefusal::ImpliedEnd(at(8, 13)),
         ),
     ] {
-        let source = vize_l0::cstr!("<!DOCTYPE html><html><head></head><body>{body}</body></html>");
+        let source =
+            vize_shared_lib::cstr!("<!DOCTYPE html><html><head></head><body>{body}</body></html>");
         let arena = Allocator::default();
         let owner = ParsedDocument::lex_in(&arena, SourceRoot::new(&source).unwrap());
         assert_eq!(owner.html_structure().unwrap_err(), refusal, "{body}");

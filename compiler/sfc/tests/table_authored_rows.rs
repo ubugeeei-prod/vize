@@ -3,7 +3,7 @@
 //! such row or cell a template of its own and inserts it, as Vue 3.6's Vapor
 //! compiler does, so `innerHTML` never implies a `tbody` around it.
 
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcParseOptions, TemplateCompileOptions, compile_sfc, parse_sfc,
 };
 

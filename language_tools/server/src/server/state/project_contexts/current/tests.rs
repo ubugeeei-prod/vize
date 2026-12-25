@@ -5,7 +5,7 @@ use tower_lsp::lsp_types::{FileChangeType, FileEvent, Url};
 #[test]
 fn continuation_union_keeps_common_disjoint_absent_and_conflicting_inputs_in_both_orders() {
     use super::super::{ProjectContextKey, freshness::ConfigurationObservation};
-    use vize_canon::{CompilerConfigurationSnapshot, ConfigurationObservations};
+    use vize_typechecker::{CompilerConfigurationSnapshot, ConfigurationObservations};
 
     let fixture = crate::test_support::tempdir().unwrap();
     let root = super::super::paths::physical_path(fixture.path());

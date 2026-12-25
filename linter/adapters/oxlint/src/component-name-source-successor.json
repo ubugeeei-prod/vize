@@ -1,10 +1,10 @@
 {
   "schema": "vize.component-name-eslint.source-successor.v1",
-  "path": "crates/vize/tests/lint_rule_options_casing_cli.rs",
+  "path": "cli/vize/tests/lint_rule_options_casing_cli.rs",
   "originalDescriptor": {
     "path": "tests/_fixtures/differential/linter/formatter-on-style-policy-6098/cases.json",
-    "bytes": 1571,
-    "sha256": "adacad5b6d7eeedddadcdde38ea57d514809b39eb46b9002d323302d9d7cfa1e"
+    "bytes": 1568,
+    "sha256": "32445a2a8550efa2bf76a923884ca742be4ba26bdb54716bd4d5606a6a0ec537"
   },
   "historical": {
     "snapshot": "tests/_fixtures/differential/linter/formatter-on-style-policy-6098/OriginalConsumer.rs.txt",
@@ -20,9 +20,9 @@
   },
   "latest": {
     "source": "e8d781b3f2cc647f9e0f0f0243c8e925b7b7a49e",
-    "bytes": 16871,
-    "sha256": "9560ef6e61e147c9395f4a1fead9f3766577c7c07f89e2e5ed316d3a55b6d6d0",
-    "gitBlob": "916b70bfc06a11a401249724de56a477921554fc"
+    "bytes": 16887,
+    "sha256": "a5a2dc50df229f3bb2d8ac1347265c7733066198f32d75281332b9303574cd2c",
+    "gitBlob": "343da869171fefc3289e32031f77352820d7d5a9"
   },
   "changes": [
     {
@@ -59,8 +59,8 @@
     },
     {
       "ruleId": "real-project-rule-allowances",
-      "before": "fn output_details(output: &Output) -> vize_l0::String {",
-      "after": "pub(super) fn output_details(output: &Output) -> vize_l0::String {",
+      "before": "fn output_details(output: &Output) -> vize_shared_lib::String {",
+      "after": "pub(super) fn output_details(output: &Output) -> vize_shared_lib::String {",
       "occurrences": 1
     }
   ]

@@ -10,7 +10,7 @@ import { fileURLToPath } from "node:url";
 import { runInNewContext } from "node:vm";
 import { parse } from "yaml";
 import { parse as parseToml } from "@iarna/toml";
-import { runCiBuild } from "../../npm/native/scripts/build-ci.mjs";
+import { runCiBuild } from "../../ffi/node/scripts/build-ci.mjs";
 import { admitBabelSmokeInventory } from "./support/native-smoke-babel-inventory.ts";
 import { assertMuslFreshInstallSuccessor } from "./support/native-smoke-musl-successor.ts";
 
@@ -37,7 +37,7 @@ test("native smoke keeps MoonBit out of the npm fresh install path", () => {
   assert.doesNotMatch(hostJob, /setup-moonbit|moon (?:run|test)/);
   assert.match(freshJob, /target:\s*darwin-x64/);
   assert.doesNotMatch(freshJob, /setup-moonbit/);
-  assert.match(freshJob, /vp run --filter '\.\/npm\/cli' build/);
+  assert.match(freshJob, /vp run --filter '\.\/cli\/npm\/vize' build/);
   // Installed-package assertions import the shared semver test helper. The
   // root owns that dependency; selecting only npm package closures misses it.
   const parsed = parse(workflow) as {
@@ -89,7 +89,7 @@ test("one Linux Node 24 row runs the packed Nuxt LSP release graph", () => {
   const nuxt = steps.find((step) => step.name === "Fresh packed Nuxt init, check, and LSP smoke");
   assert.equal(nuxt?.if, selected);
   assert.match(nuxt?.run ?? "", /read -ra js <<< "\$RELEASE_JS_PACKAGES"/u);
-  assert.match(nuxt?.run ?? "", /npm\/native npm\/native\/npm\/\* "\$\{js\[@\]\}"/u);
+  assert.match(nuxt?.run ?? "", /ffi\/node ffi\/node\/npm\/\* "\$\{js\[@\]\}"/u);
 });
 
 const selected =
@@ -228,7 +228,7 @@ void test("only the real selected producer runs the token laws while default qua
 
 void test("the actual default native producer executes only its unchanged NAPI and Node recipes", () => {
   const commands: Array<{ command: string; args: string[]; shell: boolean; cwd: string }> = [];
-  const nativeDir = path.join(root, "npm/native");
+  const nativeDir = path.join(root, "ffi/node");
   const controlledRun = ((
     command: string,
     args: string[],
@@ -247,9 +247,9 @@ void test("the actual default native producer executes only its unchanged NAPI a
         "--profile",
         "ci",
         "--manifest-path",
-        "../../crates/vize_vitrine/Cargo.toml",
+        "../ffi/Cargo.toml",
         "-p",
-        "vize_vitrine",
+        "vize_ffi",
         "--features",
         "napi,legacy",
         "--output-dir",
@@ -275,17 +275,17 @@ void test("the actual default native producer executes only its unchanged NAPI a
       if (match[1].startsWith("."))
         visit(path.posix.normalize(path.posix.join(path.posix.dirname(file), match[1])));
   };
-  visit("npm/native/scripts/build-ci.mjs");
-  visit("npm/native/scripts/sync-entrypoint.mjs");
-  assert.ok(closure.has("npm/native/scripts/formatter-history-ci-build.mjs"));
-  assert.ok(closure.has("npm/native/scripts/native-build-environment.mjs"));
+  visit("ffi/node/scripts/build-ci.mjs");
+  visit("ffi/node/scripts/sync-entrypoint.mjs");
+  assert.ok(closure.has("ffi/node/scripts/formatter-history-ci-build.mjs"));
+  assert.ok(closure.has("ffi/node/scripts/native-build-environment.mjs"));
   for (const file of [
-    "crates/vize_vitrine/build.rs",
-    "crates/vize_fresco/build.rs",
-    "tools/ci/commands/github/verify-glibc-symbols.ts",
-    "tools/commands/release/npm/smoke-release-install.ts",
-    "tools/support/release/smoke_release_install/main.ts",
-    "tools/support/common.rs",
+    "ffi/ffi/build.rs",
+    "tui/tui/build.rs",
+    ".x/ci/commands/github/verify-glibc-symbols.ts",
+    ".x/commands/release/npm/smoke-release-install.ts",
+    ".x/support/release/smoke_release_install/main.ts",
+    ".x/support/common.rs",
     ".github/actions/setup-rust-script/action.yml",
     ".github/actions/setup-rust-sticky-cache/action.yml",
     ".github/actions/setup-runtime-package-managers/action.yml",
@@ -316,7 +316,7 @@ void test("all transitive local normal and build dependencies keep Moon out of d
   const workspace = parseToml(readRepoFile("Cargo.toml")) as Manifest;
   const inherited = workspace.workspace!.dependencies;
   const visited = new Set<string>();
-  const pending = ["crates/vize/Cargo.toml", "crates/vize_vitrine/Cargo.toml"];
+  const pending = ["cli/vize/Cargo.toml", "ffi/ffi/Cargo.toml"];
   // Registry and Git dependencies can enter repository source through Cargo patch overrides.
   for (const patches of Object.values(workspace.patch ?? {}))
     for (const dependency of Object.values(patches))
@@ -352,6 +352,6 @@ void test("all transitive local normal and build dependencies keep Moon out of d
           );
         }
   }
-  assert.ok(visited.has("crates/vize_fresco/Cargo.toml"));
-  assert.ok(visited.has("upstream/forks/oxc_parser_compat/Cargo.toml"));
+  assert.ok(visited.has("tui/tui/Cargo.toml"));
+  assert.ok(visited.has(".x/upstream/forks/oxc_parser_compat/Cargo.toml"));
 });

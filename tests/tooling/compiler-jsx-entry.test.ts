@@ -8,12 +8,14 @@ import {
   loadJsxEntryCases,
   newJsxEntryCases,
 } from "../differential/compiler-jsx-entry.ts";
-import { analyzeLegacyFix } from "../../tools/support/compat/github/report-legacy-fix-fixtures.ts";
+import { analyzeLegacyFix } from "../../.x/support/compat/github/report-legacy-fix-fixtures.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 const fixtures = "tests/_fixtures/differential/compiler/";
 const manifestPath = `${fixtures}manifest.json`;
 const manifest = JSON.parse(fs.readFileSync(manifestPath, "utf8"));
-const disk = (path: string) => (fs.existsSync(path) ? fs.readFileSync(path) : null);
+const disk = (path: string) =>
+  fs.existsSync(recordedSource(path)) ? fs.readFileSync(recordedSource(path)) : null;
 const hash = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 
 const source = Buffer.from("export const App = () => <p>{label}</p>;\n");
@@ -76,17 +78,17 @@ test("the registered JSX entry cases are valid and their runner is in the tree",
 });
 
 test("a new JSX entry case registers a fix to the JSX compiler only", () => {
-  const jsx = ["crates/vize_atelier_jsx/src/lower/control_flow.rs"];
-  assert.deepEqual(report([row()], [...jsx, "crates/vize_atelier_jsx/tests/control_flow.rs"]), [
+  const jsx = ["compiler/jsx/src/lower/control_flow.rs"];
+  assert.deepEqual(report([row()], [...jsx, "compiler/jsx/tests/control_flow.rs"]), [
     { product: "compiler", state: "new-inputs-registered", cases: [row().id] },
   ]);
   assert.equal(report([], jsx)[0]!.state, "new-input-missing");
-  const shared = [...jsx, "crates/vize_atelier_vapor/src/generate.rs"];
+  const shared = [...jsx, "compiler/vapor/src/generate.rs"];
   assert.equal(report([row()], shared)[0]!.state, "new-input-missing");
 });
 
 test("JSX entry cases are closed, pinned and complete per target", () => {
-  const jsx = ["crates/vize_atelier_jsx/src/lower/child.rs"];
+  const jsx = ["compiler/jsx/src/lower/child.rs"];
   const mutations: ((value: Row) => void)[] = [
     (value) => void (value.id = "compiler/jsx/Upper"),
     (value) => void (value.adapter = "compiler-cli-ssr-v1"),

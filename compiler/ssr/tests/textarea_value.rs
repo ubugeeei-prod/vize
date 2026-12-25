@@ -8,8 +8,8 @@
 
 #![cfg(feature = "legacy-differential")]
 
-use vize_atelier_ssr::differential::compare_ssr_lanes;
-use vize_atelier_ssr::{SsrCompilerExperimentalOptions, SsrCompilerOptions};
+use vize_compiler_ssr::differential::compare_ssr_lanes;
+use vize_compiler_ssr::{SsrCompilerExperimentalOptions, SsrCompilerOptions};
 
 const CASES: &[(&str, &str)] = &[
     (
@@ -61,7 +61,7 @@ fn textarea_value_renders_as_content_on_both_lanes() {
     let options = SsrCompilerOptions::default();
     let experimental = SsrCompilerExperimentalOptions::default();
     for (source, markup) in CASES {
-        let expected = vize_l0::cstr!(
+        let expected = vize_shared_lib::cstr!(
             "function ssrRender(_ctx, _push, _parent, _attrs) {{\n  _push(`{markup}`)\n}}\n"
         );
         let lanes = compare_ssr_lanes(source, &options, &experimental);

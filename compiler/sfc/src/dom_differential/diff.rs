@@ -7,7 +7,7 @@
     reason = "differential reports are std strings; windows slice at char boundaries"
 )]
 
-use vize_atelier_dom::differential::{with_croquis_projection, with_legacy_lane};
+use vize_compiler_vdom::differential::{with_croquis_projection, with_legacy_lane};
 
 use super::shapes::{Shape, compile};
 use crate::{SfcCompileResult, SfcDescriptor, SfcError};

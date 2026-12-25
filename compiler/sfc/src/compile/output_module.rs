@@ -4,7 +4,7 @@ use crate::module_map::{Runs, apply_edits};
 use crate::types::{CssModuleMapping, SfcCompileOptions, SfcError, css_modules_object_literal};
 use vize_atelier_core::CodegenOptions;
 use vize_carton::{String, ToCompactString, cstr};
-use vize_l4::module::RenderFunctionName;
+use vize_compiler_emitter::module::RenderFunctionName;
 
 fn create_standalone_import_warning() -> SfcError {
     SfcError {
@@ -24,7 +24,7 @@ fn rewrite_runtime_import_line(
     let (specifiers, rest) = rest.split_once("} from ")?;
     let source = rest.trim().trim_end_matches(';');
     let mut expected_double = String::default();
-    vize_l0::js_string::push_js_string_literal(&mut expected_double, runtime_module_name);
+    vize_shared_lib::js_string::push_js_string_literal(&mut expected_double, runtime_module_name);
     let expected_single = cstr!("'{runtime_module_name}'");
     // A raw single-quote wrapper is canonical only without characters whose
     // authored spelling must be escaped. Otherwise the string value can name

@@ -1,7 +1,7 @@
 //! Source maps belong to the actual parsed CSS, never an untracked prepass.
 #![cfg(feature = "native")]
 
-use vize_atelier_sfc::{CssCompileOptions, compile_css};
+use vize_compiler_sfc::{CssCompileOptions, compile_css};
 
 #[test]
 fn complete_unicode_crlf_rule_maps_have_independent_utf16_origins() {
@@ -85,7 +85,7 @@ fn modules_keyframes_custom_properties_assets_and_targets_preserve_every_non_map
                     filename: Some("/src/雪😀.css".into()),
                     css_modules,
                     minify,
-                    targets: Some(vize_atelier_sfc::CssTargets {
+                    targets: Some(vize_compiler_sfc::CssTargets {
                         safari: Some(12),
                         ..Default::default()
                     }),

@@ -37,7 +37,7 @@ type RegistrationCase = readonly [
 ];
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const fixture = path.join(root, "crates/vize_patina/tests/fixtures/issue-7979");
+const fixture = path.join(root, "linter/linter/tests/fixtures/issue-7979");
 const rule = "vue/require-component-registration";
 const sha256 = (bytes: string | Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 const help = "Import the component in <script setup> or register it in components option";

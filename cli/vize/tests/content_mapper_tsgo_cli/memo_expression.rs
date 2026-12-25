@@ -43,7 +43,7 @@ fn install_observed_mapper_manifest(project: &Path, receipt: &Path) {
     let node = std::env::var_os("VIZE_TEST_NODE")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from("node"));
-    let proxy = workspace_root().join("tools/support/compat/content-mapper/process-receipt.ts");
+    let proxy = workspace_root().join(".x/support/compat/content-mapper/process-receipt.ts");
     assert!(
         proxy.is_file(),
         "missing mapper process proxy: {}",

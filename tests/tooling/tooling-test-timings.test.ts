@@ -16,19 +16,19 @@ import {
   TOOLING_TIMINGS_LOG_MARKER,
   TOOLING_TIMINGS_PATH,
   validateToolingTimings,
-} from "../../tools/support/compat/github/tooling-test-shards.ts";
+} from "../../.x/support/compat/github/tooling-test-shards.ts";
 import {
   leadStepDurations,
   measureToolingJobs,
   mergeToolingTimings,
   parseToolingTimingLog,
   parseToolingLeadLog,
-} from "../../tools/support/compat/github/update-tooling-test-timings.ts";
+} from "../../.x/support/compat/github/update-tooling-test-timings.ts";
 import { checkWorkflowJobSources, readRepoFile } from "./support/github-workflows.ts";
 
 type Step = { name?: string; if?: string; uses?: string };
 const reporter = fileURLToPath(
-  new URL("../../tools/support/compat/github/tooling-test-timing-reporter.ts", import.meta.url),
+  new URL("../../.x/support/compat/github/tooling-test-timing-reporter.ts", import.meta.url),
 );
 const committed = () =>
   validateToolingTimings(JSON.parse(readFileSync(TOOLING_TIMINGS_PATH, "utf8")));

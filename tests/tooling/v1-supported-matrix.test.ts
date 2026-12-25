@@ -8,15 +8,15 @@ import {
   renderV1SupportMatrix,
   V1_CASES,
   V1_TOPOLOGIES,
-} from "../../tools/support/compat/v1/support-matrix.ts";
-import { CONTENT_MAPPER_PROTOCOL_FEATURES } from "../../tools/support/compat/v1/content-mapper-qualification.ts";
+} from "../../.x/support/compat/v1/support-matrix.ts";
+import { CONTENT_MAPPER_PROTOCOL_FEATURES } from "../../.x/support/compat/v1/content-mapper-qualification.ts";
 import {
   CONTENT_MAPPER_V1_BINDINGS,
   type ContentMapperV1Binding,
   type ContentMapperV1Receipt,
   validateContentMapperV1Bindings,
-} from "../../tools/support/compat/v1/content-mapper-bindings.ts";
-import { stepLogEvidence } from "../../tools/support/compat/v1/job-log-evidence.ts";
+} from "../../.x/support/compat/v1/content-mapper-bindings.ts";
+import { stepLogEvidence } from "../../.x/support/compat/v1/job-log-evidence.ts";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const output = path.join(root, "docs/release/v1-supported-matrix.json");
@@ -353,10 +353,8 @@ void test("Content Mapper protocol features match the pinned Rust protocol contr
     matrix.contentMapper.protocolFeatures.map(({ id }) => id),
     CONTENT_MAPPER_PROTOCOL_FEATURES,
   );
-  const source = readFileSync(
-    path.join(root, "crates/vize_canon/src/batch/virtual_project/content_mapper/span_features.rs"),
-    "utf8",
-  );
+  const contentMapper = "typechecker/typechecker/src/batch/virtual_project/content_mapper";
+  const source = readFileSync(path.join(root, contentMapper, "span_features.rs"), "utf8");
   const enumBody = /enum ContentMapperSpanFeature \{(?<body>[\s\S]*?)\n\}/u.exec(source)?.groups
     ?.body;
   assert.ok(enumBody, "missing ContentMapperSpanFeature enum");

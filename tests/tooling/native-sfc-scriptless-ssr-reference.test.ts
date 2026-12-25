@@ -12,26 +12,20 @@ import {
 
 const pack = JSON.parse(
   fs.readFileSync(
-    new URL(
-      "../../crates/vize_atelier_sfc/tests/fixtures/native-sfc-ssr-vue-3.5.35.json",
-      import.meta.url,
-    ),
+    new URL("../../compiler/sfc/tests/fixtures/native-sfc-ssr-vue-3.5.35.json", import.meta.url),
     "utf8",
   ),
 );
 const archiveNativePack = JSON.parse(
   fs.readFileSync(
-    new URL(
-      "../../crates/vize_atelier_sfc/tests/fixtures/native-scriptless-ssr-output.json",
-      import.meta.url,
-    ),
+    new URL("../../compiler/sfc/tests/fixtures/native-scriptless-ssr-output.json", import.meta.url),
     "utf8",
   ),
 );
 const nativePack = JSON.parse(
   fs.readFileSync(
     new URL(
-      "../../crates/vize_atelier_sfc/tests/fixtures/native-scriptless-ssr-output-v2.json",
+      "../../compiler/sfc/tests/fixtures/native-scriptless-ssr-output-v2.json",
       import.meta.url,
     ),
     "utf8",
@@ -262,7 +256,7 @@ test(
       const fixture = JSON.parse(
         fs.readFileSync(
           new URL(
-            "../../crates/vize_atelier_sfc/tests/fixtures/native-selected-static-class-vue-3.5.35.json",
+            "../../compiler/sfc/tests/fixtures/native-selected-static-class-vue-3.5.35.json",
             import.meta.url,
           ),
           "utf8",

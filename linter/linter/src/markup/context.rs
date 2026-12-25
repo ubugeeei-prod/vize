@@ -4,8 +4,8 @@ use super::MarkupDocument;
 use super::element::MarkupElement;
 use crate::context::LintContext;
 use crate::ir::TemplateSyntax;
-use vize_croquis::Croquis;
-use vize_l0::SmallVec;
+use vize_semantic::Croquis;
+use vize_shared_lib::SmallVec;
 
 /// Context handed to [`MarkupRule`](super::MarkupRule) callbacks.
 ///

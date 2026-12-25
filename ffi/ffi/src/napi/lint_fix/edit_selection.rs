@@ -1,9 +1,9 @@
 //! Compare the native entry point with the versioned diagnostic batch.
 
 use super::{apply_lint_fixes, lint_source};
-use vize_l0::{SourceRoot, Span, String};
-use vize_l1::edit::VersionedSource;
-use vize_patina::{Fix, LintDiagnostic, LintPreset, LintResult, Linter, TextEdit};
+use vize_ir_l1::edit::VersionedSource;
+use vize_linter::{Fix, LintDiagnostic, LintPreset, LintResult, Linter, TextEdit};
+use vize_shared_lib::{SourceRoot, Span, String};
 
 fn compare(source: &str, version: i32, result: &LintResult) -> Option<String> {
     let frame = VersionedSource::new(

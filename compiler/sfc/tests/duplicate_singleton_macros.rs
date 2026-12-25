@@ -1,11 +1,11 @@
 //! Reject singleton macros before codegen drops an earlier public contract.
 //! References are the actual macro positions accepted by Vue 3.5.45.
 
-use vize_atelier_sfc::{
+use vize_carton::cstr;
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcParseOptions, TemplateCompileOptions, compile_sfc, parse_sfc,
     script_setup_has_semantic_validator_candidates, validate_script_setup_semantics,
 };
-use vize_carton::cstr;
 
 fn contract(name: &str) -> (&'static str, &'static str) {
     match name {

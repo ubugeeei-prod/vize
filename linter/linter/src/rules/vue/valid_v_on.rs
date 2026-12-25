@@ -25,7 +25,7 @@
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::{DirectiveNode, ElementNode, ExpressionNode};
+use vize_ast::{DirectiveNode, ElementNode, ExpressionNode};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/valid-v-on",
@@ -108,7 +108,7 @@ impl Rule for ValidVOn {
 
 impl ValidVOn {
     /// Custom modifier names supplement the built-in and keyboard modifiers.
-    pub fn with_modifiers(modifiers: Vec<vize_l0::String>) -> impl Rule {
+    pub fn with_modifiers(modifiers: Vec<vize_shared_lib::String>) -> impl Rule {
         ConfiguredValidVOn { modifiers }
     }
 
@@ -116,7 +116,7 @@ impl ValidVOn {
         &self,
         ctx: &mut LintContext<'a>,
         directive: &DirectiveNode<'a>,
-        custom_modifiers: &[vize_l0::String],
+        custom_modifiers: &[vize_shared_lib::String],
     ) {
         if directive.name != "on" {
             return;
@@ -186,7 +186,7 @@ impl ValidVOn {
 }
 
 struct ConfiguredValidVOn {
-    modifiers: Vec<vize_l0::String>,
+    modifiers: Vec<vize_shared_lib::String>,
 }
 
 impl Rule for ConfiguredValidVOn {
@@ -219,7 +219,7 @@ const VALID_MODIFIERS: &[&str] = &[
     "right", "middle", "passive", "esc", "tab", "enter", "space", "up", "down", "delete", "exact",
 ];
 
-fn is_valid_modifier(modifier: &str, custom: &[vize_l0::String]) -> bool {
+fn is_valid_modifier(modifier: &str, custom: &[vize_shared_lib::String]) -> bool {
     VALID_MODIFIERS.contains(&modifier)
         || modifier.chars().count() == 1
         || key_aliases::KEY_ALIASES.binary_search(&modifier).is_ok()

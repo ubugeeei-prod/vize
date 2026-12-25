@@ -12,10 +12,10 @@ mod original_argument_ownership {
         options::{BindingMetadata, BindingType, TransformOptions},
         parser::parse,
     };
-    use vize_l0::{Allocator, FxHashMap, Span};
+    use vize_shared_lib::{Allocator, FxHashMap, Span};
 
     const APP: &str = include_str!(
-        "../../../../../../tests/_fixtures/differential/compiler/setup-dynamic-args-7881/App.vue.txt"
+        "../../../../../../../tests/_fixtures/differential/compiler/setup-dynamic-args-7881/App.vue.txt"
     );
 
     fn original_template() -> &'static str {

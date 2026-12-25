@@ -1,29 +1,29 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { manifestBytes } from "../../../tools/support/release/human_reports_11252_11253_public/installation.ts";
-import { loadOriginalFixture } from "../../../tools/support/release/human_reports_11252_11253_public/fixtures.ts";
-import { authenticateRelease } from "../../../tools/support/release/human_reports_11252_11253_public/authority.ts";
+import { manifestBytes } from "../../../.x/support/release/human_reports_11252_11253_public/installation.ts";
+import { loadOriginalFixture } from "../../../.x/support/release/human_reports_11252_11253_public/fixtures.ts";
+import { authenticateRelease } from "../../../.x/support/release/human_reports_11252_11253_public/authority.ts";
 import {
   beforeCommands,
   requireCaptureReady,
   requireComplete,
-} from "../../../tools/support/release/human_reports_11252_11253_public/recipes.ts";
+} from "../../../.x/support/release/human_reports_11252_11253_public/recipes.ts";
 import {
   validateCapture,
   validateObservation,
-} from "../../../tools/support/release/human_reports_11252_11253_public/processes.ts";
+} from "../../../.x/support/release/human_reports_11252_11253_public/processes.ts";
 import {
   bytes,
   sha256,
-} from "../../../tools/support/release/human_reports_11252_11253_public/value.ts";
-import { assertRenderedTimings } from "../../../tools/support/release/human_reports_11252_11253_public/timing-oracle.ts";
+} from "../../../.x/support/release/human_reports_11252_11253_public/value.ts";
+import { assertRenderedTimings } from "../../../.x/support/release/human_reports_11252_11253_public/timing-oracle.ts";
 import type {
   CommandPlan,
   InstallReceipt,
   Observation,
   Request,
-} from "../../../tools/support/release/human_reports_11252_11253_public/model.ts";
+} from "../../../.x/support/release/human_reports_11252_11253_public/model.ts";
 const encode = (v: string) => Buffer.from(v).toString("base64");
 const nullFixture = () => loadOriginalFixture("runtime-prop-null-11252");
 test("whole pinned owner fixtures are consumed without report re-extraction", () => {
@@ -173,7 +173,7 @@ function synthetic() {
     stderrBase64: "",
     sourceFiles: [],
     environment: {
-      NODE_OPTIONS: `--import=${pathToFileURL(fileURLToPath(new URL("../../../tools/support/release/human_reports_11252_11253_public/native-observer.ts", import.meta.url))).href}`,
+      NODE_OPTIONS: `--import=${pathToFileURL(fileURLToPath(new URL("../../../.x/support/release/human_reports_11252_11253_public/native-observer.ts", import.meta.url))).href}`,
     },
     instrumentation: "load-observed-companion",
     companionOf: plan.id,

@@ -2,8 +2,8 @@
 
 use crate::ir::ByteRange;
 use oxc_span::Span;
-use vize_l0::{Span as SourceSpan, String};
-use vize_l1::markup::entity::{EntityContext, decode_one};
+use vize_ir_l1::markup::entity::{EntityContext, decode_one};
+use vize_shared_lib::{Span as SourceSpan, String};
 
 pub(super) struct Origin {
     start: u32,

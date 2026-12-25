@@ -1,10 +1,10 @@
 use super::{operands, selected};
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     ExpressionRefusal, NativeTemplateRefusal, TemplateRefusal, UnsupportedSyntax,
     native_template_document, template_document,
 };
-use vize_l0::Allocator;
-use vize_l1::embed::{Embed, EmbedSource, Grammar, Lang, Shape, syntax::parse_once};
+use vize_ir_l1::embed::{Embed, EmbedSource, Grammar, Lang, Shape, syntax::parse_once};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn missing_extra_reversed_and_duplicate_operands_are_explicitly_refused() {
@@ -44,7 +44,7 @@ fn foreign_equal_bytes_and_independent_equal_input_owners_cannot_admit() {
     let original = operands(&selected_owner);
     let refs = original.iter().collect::<std::vec::Vec<_>>();
     let independent = selected(&arena, source);
-    let copied = vize_l0::String::from(source);
+    let copied = vize_shared_lib::String::from(source);
     let foreign = selected(&arena, copied.as_str());
     for owner in [&independent, &foreign] {
         assert!(matches!(
@@ -139,7 +139,7 @@ fn recovered_template_refuses_and_bare_api_keeps_interpolation_refusal() {
         ))
     ));
     let bare =
-        vize_l1::framework::vue::version::v3::surface::parse_component(&arena, "<p>{{ a }}</p>")
+        vize_ir_l1::framework::vue::version::v3::surface::parse_component(&arena, "<p>{{ a }}</p>")
             .unwrap();
     assert!(matches!(
         template_document(&bare, &arena),
@@ -167,10 +167,8 @@ fn raw_cr_or_absent_line_terminators_refuse_and_encoded_comments_keep_genuine_ad
             },
         );
         assert!(descriptor.admitted().is_err());
-        assert!(
-            descriptor.issues().iter().any(|issue| issue.code
-                == vize_l1::container::vue::DescriptorIssueCode::UnsupportedBoundary)
-        );
+        assert!(descriptor.issues().iter().any(|issue| issue.code
+            == vize_ir_l1::container::vue::DescriptorIssueCode::UnsupportedBoundary));
         assert!(core::ptr::eq(descriptor.source(), source));
     }
     let source = "<template>{{a &#47;&#47;tail}}</template>";
@@ -182,16 +180,16 @@ fn raw_cr_or_absent_line_terminators_refuse_and_encoded_comments_keep_genuine_ad
     let refs = original.iter().collect::<std::vec::Vec<_>>();
     let document = native_template_document(&selected, &refs, &arena).unwrap();
     assert_eq!(
-        vize_glyph::native_doc::print(
+        vize_formatter::native_doc::print(
             document.document(),
-            &vize_glyph::native_doc::PrintOptions::default()
+            &vize_formatter::native_doc::PrintOptions::default()
         ),
         "{{ a &#47;&#47;tail }}"
     );
     assert_eq!(
         super::format(
             "<template>{{ a &#47;&#47;tail }}</template>",
-            vize_glyph::native_doc::PrintOptions::default()
+            vize_formatter::native_doc::PrintOptions::default()
         ),
         "{{ a &#47;&#47;tail }}"
     );

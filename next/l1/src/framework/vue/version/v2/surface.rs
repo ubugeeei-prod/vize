@@ -1,7 +1,7 @@
 //! Distinct Vue 2 component syntax, using the existing native lexer/scope visit.
 
 use alloc::vec::Vec as OwnedVec;
-use vize_l0::{Allocator, SourceBlock, SourceFrameError, SourceRoot, Vec};
+use vize_shared_lib::{Allocator, SourceBlock, SourceFrameError, SourceRoot, Vec};
 
 use super::text::{self, TextBinding, TextBoundary, TextBoundaryKind};
 use crate::framework::vue::LegacyVueVersion;
@@ -24,7 +24,7 @@ pub use retained::{
 /// An original Vue 2 owner. Captures and modern carriers cannot construct it.
 ///
 /// ```compile_fail
-/// use vize_l1::{framework::vue::version::v2::surface, markup};
+/// use vize_ir_l1::{framework::vue::version::v2::surface, markup};
 /// fn modern<'a>(parsed: surface::ComponentParse<'a>) -> markup::ComponentParse<'a> {
 ///     parsed.into()
 /// }
@@ -177,7 +177,7 @@ impl Sink for TextSink<'_, '_> {
     fn on_text_entity(&mut self, ch: char, start: usize, end: usize) {
         if matches!(ch, '{' | '}') {
             self.unsupported.push(TextBoundary {
-                span: vize_l0::Span::new(
+                span: vize_shared_lib::Span::new(
                     self.block.start() + start as u32,
                     self.block.start() + end as u32,
                 ),
@@ -191,7 +191,7 @@ impl Sink for TextSink<'_, '_> {
         value.for_each(|ch| brace |= matches!(ch, '{' | '}'));
         if brace {
             self.unsupported.push(TextBoundary {
-                span: vize_l0::Span::new(
+                span: vize_shared_lib::Span::new(
                     self.block.start() + start as u32,
                     self.block.start() + end as u32,
                 ),

@@ -41,7 +41,7 @@ features:
     details: 在 `vite.config.*` 的 `vue:` 中共享编译器、lint、格式化、LSP 和 Musea 设置，并在 `tsconfig.json` 中配置类型检查。
     link: zh-CN/guide/configuration.md
   - title: 原生类型检查
-    details: "`vize:check`包脚本通过`vize_canon`和 Corsa 项目会话运行，由 `corsa-bind` 支持，使 Vue 识别的诊断保持在本地路径上。"
+    details: "`vize:check`包脚本通过`vize_typechecker`和 Corsa 项目会话运行，由 `corsa-bind` 支持，使 Vue 识别的诊断保持在本地路径上。"
     link: zh-CN/guide/static-analysis.md
   - title: 包脚本和CLI引用
     details: 应用工作流程使用项目脚本中的 npm 包，Rust CLI 文档用于 LSP、配置文件和直接二进制使用。
@@ -83,7 +83,7 @@ features:
 ## 当前方向
 
 Vize最近最大的转变之一是原生类型检查。`vize check`命令由
-NPM 包脚本和面向编辑器的类型检查流水线正在转向 `vize_canon` Plus
+NPM 包脚本和面向编辑器的类型检查流水线正在转向 `vize_typechecker` Plus
 [`corsa-bind`](https://github.com/ubugeeei/corsa-bind)，这使得 Vize 能够保留虚拟文件和
 TypeScript项目诊断在原生路径上运行更长时间。
 

@@ -5,8 +5,8 @@
 use std::path::Path;
 
 use rayon::prelude::*;
-use vize_l0::{FxHashSet, String, cstr, profiler::global_profiler};
-use vize_patina::LintResult;
+use vize_linter::LintResult;
+use vize_shared_lib::{FxHashSet, String, cstr, profiler::global_profiler};
 
 use super::{PluginLint, PluginLintReceipt};
 use crate::commands::atomic_write::atomic_write_in_project;

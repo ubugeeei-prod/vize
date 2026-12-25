@@ -2,12 +2,12 @@ use super::*;
 use crate::source_project::SourceSnapshotCache;
 use std::path::Path;
 use tower_lsp::lsp_types::Url;
-use vize_l0::{
+use vize_ir_l1::container::vue::{DescriptorOptions, Vue};
+use vize_shared_lib::{
     Allocator, SourceRoot,
     config::{VueDialect, VueVersion},
     line_index::LineBreaks,
 };
-use vize_l1::container::vue::{DescriptorOptions, Vue};
 
 fn vue() -> DescriptorOptions {
     DescriptorOptions {

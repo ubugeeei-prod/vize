@@ -26,7 +26,7 @@ export type Suite = BuildTarget & {
 
 const reach: Suite = {
   kind: "reach",
-  package: "vize_atelier_sfc",
+  package: "vize_compiler_sfc",
   features: "legacy-dom-differential",
   test: "davinci_production_reach",
   sweep: "production_compiles_report_and_hold_their_davinci_reach",
@@ -35,7 +35,7 @@ const reach: Suite = {
 };
 const ssr: Suite = {
   kind: "ssr",
-  package: "vize_atelier_ssr",
+  package: "vize_compiler_ssr",
   features: "legacy-differential",
   test: "davinci_ssr_corpus",
   sweep: "ssr_lanes_agree_on_sfc_templates",
@@ -44,7 +44,7 @@ const ssr: Suite = {
 };
 const pug: Suite = {
   kind: "pug",
-  package: "vize_l1_to_l2",
+  package: "vize_ir_l1_to_l2",
   features: "legacy-differential",
   test: "davinci_pug_corpus",
   sweep: null,
@@ -52,7 +52,7 @@ const pug: Suite = {
   minimumTests: 1,
 };
 const dom: BuildTarget = {
-  package: "vize_l1_to_l2",
+  package: "vize_ir_l1_to_l2",
   features: "legacy-differential",
   test: "davinci_dom_corpus",
 };

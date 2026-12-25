@@ -2,7 +2,7 @@
 
 use serde_json::{Value, json};
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     ScriptCompileOptions, SfcCompileOptions, SfcError, SfcParseOptions, compile_sfc,
     compile_sfc_with_template_syntax_and_codegen_options, parse_sfc,
     validate_script_setup_semantics_located,
@@ -37,7 +37,7 @@ pub fn observe() -> Result<Value, Box<dyn std::error::Error>> {
         parse: parse.clone(),
         script: ScriptCompileOptions {
             // Replay the archived option independently of current defaults.
-            props_destructure: vize_atelier_sfc::PropsDestructure::False,
+            props_destructure: vize_compiler_sfc::PropsDestructure::False,
             id: Some("/app/src/Counter.vue".into()),
             inline_template: false,
             ..ScriptCompileOptions::default()
@@ -62,7 +62,7 @@ pub fn observe() -> Result<Value, Box<dyn std::error::Error>> {
     let options = SfcCompileOptions {
         script: ScriptCompileOptions {
             // Replay the archived option independently of current defaults.
-            props_destructure: vize_atelier_sfc::PropsDestructure::False,
+            props_destructure: vize_compiler_sfc::PropsDestructure::False,
             id: Some("test.vue".into()),
             ..ScriptCompileOptions::default()
         },

@@ -1,18 +1,18 @@
 // Live negative control: a genuine historical release must not be upgraded into new producer authority.
 import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
-import { readReleaseIdentity } from "../../../tools/support/release/release/quota_ownership.ts";
+import { readReleaseIdentity } from "../../../.x/support/release/release/quota_ownership.ts";
 import {
   CRATE_INVENTORY_PATH,
   decodeCrateInventoryFile,
   releaseCrateInventory,
-} from "../../../tools/support/release/release/quota/inventory.ts";
-import { githubJson, boundedBytes } from "../../../tools/support/release/release/quota/http.ts";
+} from "../../../.x/support/release/release/quota/inventory.ts";
+import { githubJson, boundedBytes } from "../../../.x/support/release/release/quota/http.ts";
 import {
   MissingProducerAttestation,
   readProducedCandidate,
-} from "../../../tools/support/release/release/quota/producer.ts";
-import { readOwnedCrateSource } from "../../../tools/support/release/release/quota/crate_source.ts";
+} from "../../../.x/support/release/release/quota/producer.ts";
+import { readOwnedCrateSource } from "../../../.x/support/release/release/quota/crate_source.ts";
 
 async function main(output: string): Promise<void> {
   const temp = process.env.RUNNER_TEMP;

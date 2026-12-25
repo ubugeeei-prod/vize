@@ -10,7 +10,7 @@ are communicated while the packages remain below 1.0.
 - Minor releases may change an incubating public API when the replacement and migration are
   documented in the release notes. When practical, the previous spelling remains deprecated for
   at least one minor release.
-- The JavaScript renderer, `@vizejs/fresco-native`, and `vize_fresco` use one repository version.
+- The JavaScript renderer, `@vizejs/fresco-native`, and `vize_tui` use one repository version.
   Mixing versions is unsupported because the render protocol is validated as an exact contract.
 - A major 1.0 release will promote named surfaces to stable status and publish any longer support
   window before that release ships.
@@ -26,7 +26,7 @@ Extensions may depend on these documented public surfaces:
   stable host lifecycle, routed input, focus management, test utilities, and `FrameBuffer`;
 - the closed `FrescoRenderNode` TypeScript union when building a version-matched adapter;
 - public exports from `@vizejs/fresco-native` only when the extension pins the matching version;
-- public modules re-exported by the `vize_fresco` crate.
+- public modules re-exported by the `vize_tui` crate.
 
 Imports from `src/`, generated bundle chunks, private renderer helpers, NAPI implementation
 modules, and non-public Rust modules are unsupported. Moving or changing them is not a breaking

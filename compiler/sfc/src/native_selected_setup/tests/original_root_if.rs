@@ -1,6 +1,6 @@
 //! Whole original root If observations, with explicit target mode and no guessed goldens.
 use super::*;
-use vize_l2::{expr::ExprRef, file::NativeL2IrConditionalState, op::Op};
+use vize_ir_l2::{expr::ExprRef, file::NativeL2IrConditionalState, op::Op};
 
 #[test]
 fn eighteen_whole_original_root_if_components_and_maps_are_captured() -> Result<(), String> {
@@ -228,7 +228,7 @@ fn eighteen_whole_original_root_if_components_and_maps_are_captured() -> Result<
     if let Some(path) = std::env::var_os("VIZE_NATIVE_ORIGINAL_ROOT_IF_SFC_DOM_CAPTURE") {
         std::fs::write(path, serde_json::to_vec_pretty(&serde_json::json!({
             "schema":"vize.native-sfc.original-root-if-capture",
-            "adapter":"vize_atelier_sfc::compile_native_selected_setup_sfc_dom_with_mode",
+            "adapter":"vize_compiler_sfc::compile_native_selected_setup_sfc_dom_with_mode",
             "qualification":if qualified { "current-complete-native-goldens-matched" } else { "failed-current-complete-native-goldens" },
             "nativeGoldenComparisonPerformed":true,
             "sourceRevision":std::env::var("GITHUB_SHA").ok(),"fixtures":captures,"custody":custody,"attempts":attempts,"failures":&failures,

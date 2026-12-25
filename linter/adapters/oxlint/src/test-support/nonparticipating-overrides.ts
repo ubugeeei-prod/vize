@@ -11,7 +11,7 @@ import {
   at,
   readJson,
   type JsonRecord,
-} from "../../../../../tools/support/json-value.ts";
+} from "../../../../../.x/support/json-value.ts";
 
 interface Context {
   packageDir: string;

@@ -10,12 +10,12 @@ export function freshBuildBoundary(directory: string, source: string) {
   assert.equal(sourceRevision(directory), source);
   assert.equal(existsSync(join(directory, "target")), false, "pre-existing Cargo output");
   assert.equal(
-    existsSync(join(directory, "npm/native/.artifacts")),
+    existsSync(join(directory, "ffi/node/.artifacts")),
     false,
     "pre-existing N-API build output",
   );
   assert.deepEqual(
-    readdirSync(join(directory, "npm/native")).filter((file) => file.endsWith(".node")),
+    readdirSync(join(directory, "ffi/node")).filter((file) => file.endsWith(".node")),
     [],
     "pre-existing loader image",
   );
@@ -26,7 +26,7 @@ export function freshBuildBoundary(directory: string, source: string) {
     nativeOutputAbsent: true,
     loaderImagesAbsent: true,
     nativeRecipe: "vp run --workspace-root build:native",
-    cliRecipe: "vp run --filter './npm/cli' build",
+    cliRecipe: "vp run --filter './cli/npm/vize' build",
   };
 }
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

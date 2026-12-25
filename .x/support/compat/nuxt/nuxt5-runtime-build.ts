@@ -10,7 +10,7 @@ import { freePort, loadChromium } from "./host-types.ts";
 import { prepareNuxtSourceBinding } from "./source-binding.ts";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
-const fixtureRelative = "tools/support/compat/nuxt/fixtures/nuxt5-runtime-build";
+const fixtureRelative = ".x/support/compat/nuxt/fixtures/nuxt5-runtime-build";
 const fixture = path.join(root, fixtureRelative);
 const output = path.resolve(process.argv[2] ?? "");
 assert.ok(process.argv[2] && process.argv[3], "usage: nuxt5-runtime-build.ts OUTPUT RUNTIME_NODE");
@@ -85,8 +85,8 @@ for (const [name, expected] of [
 }
 const sourceBinding = prepareNuxtSourceBinding(root, output, { fixtureDirectory: fixtureRelative });
 const swaps = [
-  ["nuxt", "npm/framework/nuxt"],
-  ["vite-plugin", "npm/builder/vite"],
+  ["nuxt", "builders/nuxt"],
+  ["vite-plugin", "builders/vite"],
 ] as const;
 const dist: Record<string, Record<string, string>> = {};
 function hashes(directory: string): Record<string, string> {

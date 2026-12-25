@@ -13,7 +13,7 @@ use corsa::{
 use serde::Serialize;
 use serde_json::Value;
 use std::{fmt, sync::Arc};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 mod query;
 #[cfg(test)]

@@ -1,5 +1,5 @@
 # Install the ush release that flake.nix pins, verified against the checksums published with it.
-mod "../../../../tools/ci/lib/github.ush" as github
+mod "../../../../.x/ci/lib/github.ush" as github
 use $bin::{curl, sha256sum, tar}
 
 # The flake.nix pin. The repository-config check rejects a compiler of any other version.

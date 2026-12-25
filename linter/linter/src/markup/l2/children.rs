@@ -17,9 +17,9 @@ use crate::ir::ByteRange;
 use crate::markup::element::MarkupElement;
 use crate::markup::l2_range;
 use crate::markup::node::{MarkupNode, MarkupText};
-use vize_l0::Span;
-use vize_l1::markup::SurfaceChild;
-use vize_l2::op::{IfOp, InterpolationOp, Op, TextOp};
+use vize_ir_l1::markup::SurfaceChild;
+use vize_ir_l2::op::{IfOp, InterpolationOp, Op, TextOp};
+use vize_shared_lib::Span;
 
 /// Visit the child nodes a region contributes, in authored order.
 ///
@@ -131,7 +131,7 @@ fn walk_chain<'a>(
                 }
                 Some((index, SurfaceChild::Text(token))) => {
                     if let Some(allocator) = doc.allocator
-                        && let Some(content) = vize_l1_to_l2::lower::branch_gap_text_at(
+                        && let Some(content) = vize_ir_l1_to_l2::lower::branch_gap_text_at(
                             allocator, siblings, index, in_pre,
                         )
                     {
@@ -166,7 +166,7 @@ pub(in crate::markup) fn walk_kept_gaps<'a>(
             if start > if_op.span.start
                 && start < if_op.span.end
                 && let Some(content) =
-                    vize_l1_to_l2::lower::branch_gap_text_at(allocator, siblings, index, in_pre)
+                    vize_ir_l1_to_l2::lower::branch_gap_text_at(allocator, siblings, index, in_pre)
             {
                 visitor(MarkupText::from_static(
                     content,

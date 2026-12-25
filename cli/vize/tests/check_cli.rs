@@ -15,7 +15,7 @@ use stubs::{write_test_vite_stub, write_test_vue_runtime_dom_stub, write_test_vu
 use std::io::{BufRead, Write};
 use std::{path::Path, process::Command};
 use vize_carton::corsa_resolver::platform_suffix;
-use {vize_carton::path::canonicalize_non_verbatim, vize_l0::cstr};
+use {vize_carton::path::canonicalize_non_verbatim, vize_shared_lib::cstr};
 
 #[test]
 fn check_json_reports_type_errors_via_project_typechecker() {
@@ -210,7 +210,7 @@ fn check_save_virtual_ts_for_writes_shared_helpers_target() {
             "<script setup lang=\"ts\">\nconst foo = 1\n</script>\n<template><div>{{ foo }}</div></template>\n",
         )],
     );
-    let helpers_name = vize_canon::virtual_ts::SHARED_PREAMBLE_FILE_NAME;
+    let helpers_name = vize_typechecker::virtual_ts::SHARED_PREAMBLE_FILE_NAME;
     let output = Command::new(env!("CARGO_BIN_EXE_vize"))
         .current_dir(&project_root)
         .env("CORSA_PATH", corsa_path)
@@ -239,7 +239,7 @@ fn check_save_virtual_ts_for_writes_shared_helpers_target() {
     );
     assert_eq!(
         std::fs::read_to_string(&helpers_path).unwrap(),
-        vize_canon::virtual_ts::SHARED_PREAMBLE_DTS
+        vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS
     );
     assert!(project_root.join("src/Foo.vue.virtual.ts").exists());
 
@@ -2526,7 +2526,7 @@ const count = 0;
     let stderr = std::string::String::from_utf8(output.stderr).unwrap();
 
     assert!(
-        stderr.contains(vize_canon::virtual_ts::SHARED_PREAMBLE_FILE_NAME),
+        stderr.contains(vize_typechecker::virtual_ts::SHARED_PREAMBLE_FILE_NAME),
         "expected shared helpers header in --show-virtual-ts output, got:\n{stderr}"
     );
     assert!(

@@ -3,7 +3,7 @@
   "id": "lsp/regression/jsx-style-opt-out-14488-jsx",
   "provenance": {
     "fixCommit": "0d9600ef78741a9fead8fd0f2ea60844fef653f7",
-    "witnessPath": "crates/vize_maestro/src/server/handlers/tests/css.rs",
+    "witnessPath": "language_tools/server/src/server/handlers/tests/css.rs",
     "witnessTest": "jsx_style_elements_keep_completion_and_hover_opt_in_precedence",
     "inputOrigin": "Byte-identical original one-line style literal, language ID and opt-out initialization from the unchanged Rust regression",
     "contractOrigin": "Original complete None completion and hover responses at the authored color position; the JSX typecheck opt-in remains disabled by default"

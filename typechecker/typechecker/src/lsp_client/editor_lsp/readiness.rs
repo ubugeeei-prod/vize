@@ -2,12 +2,12 @@
 
 use lsp_types::Uri;
 use std::str::FromStr;
-use vize_l0::{FxHashSet, String, cstr};
+use vize_shared_lib::{FxHashSet, String, cstr};
 
 use super::EditorLspSession;
 use crate::lsp_client::shared_text::DocumentTexts;
 #[cfg(test)]
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 
 impl EditorLspSession {
     pub(super) fn ready_document_uri(&mut self, document_uri: &str) -> Result<Uri, String> {

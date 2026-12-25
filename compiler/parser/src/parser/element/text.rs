@@ -1,9 +1,9 @@
 //! Text, fostered text, and interpolation processing.
 
-use vize_l0::{Box, String};
-use vize_relief::{
+use vize_ast::{
     ExpressionNode, InterpolationNode, SimpleExpressionNode, TemplateChildNode, TextNode,
 };
+use vize_shared_lib::{Box, String};
 
 use super::super::{Parser, PendingText, TextSlot};
 
@@ -209,7 +209,7 @@ impl<'a> Parser<'a> {
         let interp = InterpolationNode {
             content: ExpressionNode::Simple(expr_boxed),
             loc,
-            // `vize_armature/legacy` forwards to `vize_relief/_legacy`, so the
+            // `vize_parser/legacy` forwards to `vize_ast/_legacy`, so the
             // `raw` field exists exactly when this feature is enabled.
             #[cfg(feature = "legacy")]
             raw,

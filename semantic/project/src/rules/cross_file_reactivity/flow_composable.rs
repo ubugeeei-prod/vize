@@ -11,7 +11,7 @@ impl<'a> CrossFileReactivityAnalyzer<'a> {
             let analysis = &entry.analysis;
 
             // Check for composable calls
-            for composable in vize_croquis::facts::composable_calls(analysis) {
+            for composable in vize_semantic::facts::composable_calls(analysis) {
                 // A call fact proves invocation, not the shape of the returned
                 // value. Only a composable whose analysis established reactive
                 // output can support a destructuring-loss diagnostic.

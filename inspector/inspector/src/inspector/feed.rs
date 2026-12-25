@@ -6,7 +6,7 @@
 //! (`devtool.md`'s data-layer requirement - a consumer refuses a mismatch
 //! loudly instead of misrendering), the producing surface's `command`, and
 //! the folio pages in emission order. The committed schema is
-//! `docs/davinci/plan/stage-ladder-feed.schema.json`, validated in tests through
+//! `docs/next/plan/stage-ladder-feed.schema.json`, validated in tests through
 //! the strict TS-15 subset validator - one producer here, one validator in
 //! the tree.
 //!
@@ -22,11 +22,11 @@
 use alloc::vec::Vec;
 use core::fmt::Write as _;
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
-use vize_l0::dump::json::push_json_string;
-use vize_l0::dump::remarks::push_remark_fields;
-use vize_l0::pass::observer::RecordedRemark;
+use vize_shared_lib::dump::json::push_json_string;
+use vize_shared_lib::dump::remarks::push_remark_fields;
+use vize_shared_lib::pass::observer::RecordedRemark;
 
 /// The feed format version. Incompatible shape changes bump this **and**
 /// the committed schema's `const` together.

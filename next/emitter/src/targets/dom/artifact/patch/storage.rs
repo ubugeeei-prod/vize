@@ -1,5 +1,5 @@
-use vize_l0::id::NodeId;
-use vize_l0::{SmallVec, String};
+use vize_shared_lib::id::NodeId;
+use vize_shared_lib::{SmallVec, String};
 
 use super::PatchAnalysis;
 

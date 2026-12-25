@@ -263,7 +263,7 @@ export function assertAllLspPackets(
         fs.readFileSync(
           path.join(
             preparation.sourceTree,
-            "crates/vize/tests/fixtures/content_mapper_project/tsconfig.json",
+            "cli/vize/tests/fixtures/content_mapper_project/tsconfig.json",
           ),
           "utf8",
         ),

@@ -21,12 +21,12 @@
         "sha256": "38eaecf66f0bc5b5d956462ea8d8736f30250e30e2a3197f05cd9f90a9f68b9c"
       },
       "expected": {
-        "path": "crates/vize_glyph/tests/snapshots/history_template_dynamic_attribute_barriers.snap.txt",
+        "path": "formatter/formatter/tests/snapshots/history_template_dynamic_attribute_barriers.snap.txt",
         "sha256": "d6868cfb14bfff2055bc7f7a46cbce7e6e37ed3de30953ca67ae396f59a36a10"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_runtime_semantics.rs",
-        "sourceSha256": "b9cd9ba15906129219c344034b95d061eadcc6f19015c7f9d00c6509d44b85c4",
+        "path": "formatter/formatter/tests/template_runtime_semantics.rs",
+        "sourceSha256": "4015ce2d725c7dd5548427247e221b237fb27df991f72cf56c45889c12cd550d",
         "function": "runtime_bindings_and_custom_directives_remain_in_authored_order"
       },
       "reference": "current-public-api-output",

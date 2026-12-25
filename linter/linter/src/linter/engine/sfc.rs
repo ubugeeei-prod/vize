@@ -10,8 +10,8 @@ use crate::linter::PendingLintResult;
 use crate::linter::config::{LintResult, Linter};
 use crate::linter::sfc_scripts::{ScriptParses, ScriptSemantics, lint_scripts};
 use crate::markup::LintInput;
-use vize_l0::dialect::VueDialect;
-use vize_l0::{Allocator, ToCompactString, profile};
+use vize_shared_lib::dialect::VueDialect;
+use vize_shared_lib::{Allocator, ToCompactString, profile};
 
 impl Linter {
     pub(crate) fn lint_sfc_template_root<'a>(
@@ -59,7 +59,7 @@ impl Linter {
     fn lint_sfc_with_descriptor<'a>(
         &self,
         filename: &str,
-        descriptor: &vize_atelier_sfc::SfcDescriptor<'a>,
+        descriptor: &vize_compiler_sfc::SfcDescriptor<'a>,
         scripts: &ScriptSemantics<'_, '_>,
         derived: bool,
     ) -> PendingLintResult {
@@ -83,7 +83,7 @@ impl Linter {
             return result.into();
         };
 
-        let profiler = vize_l0::profiler::global_profiler();
+        let profiler = vize_shared_lib::profiler::global_profiler();
         let template_profile = profiler
             .is_enabled()
             .then(|| profiler.global_span("patina.sfc.descriptor.template_lint"));
@@ -173,7 +173,7 @@ impl Linter {
                     rules,
                     (!has_fatal_parse_errors
                         && template.src.is_none()
-                        && vize_l1::container::lang::is_html_template(template.lang.as_deref()))
+                        && vize_ir_l1::container::lang::is_html_template(template.lang.as_deref()))
                     .then_some(l2.surface()),
                 )
             });
@@ -357,7 +357,7 @@ impl Linter {
         source: &str,
         filename: &str,
         mut result: PendingLintResult,
-        descriptor: Option<&vize_atelier_sfc::SfcDescriptor<'_>>,
+        descriptor: Option<&vize_compiler_sfc::SfcDescriptor<'_>>,
         scripts: Option<&crate::linter::sfc_scripts::SfcScripts<'_>>,
     ) -> PendingLintResult {
         super::super::musea_rules::append_builtin_musea_diagnostics(

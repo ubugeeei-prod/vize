@@ -3,9 +3,9 @@
 use oxc_ast::ast::{BindingPattern, Expression};
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
-use vize_l0::expression_guard::expression_is_safe_to_parse;
-use vize_l0::{Allocator, SmallVec, Span, String};
-use vize_l2::scope::{ScopeAnalysis, ScopeOrigin};
+use vize_ir_l2::scope::{ScopeAnalysis, ScopeOrigin};
+use vize_shared_lib::expression_guard::expression_is_safe_to_parse;
+use vize_shared_lib::{Allocator, SmallVec, Span, String};
 
 /// Exceptional alias names already observed by the original binding-goal
 /// producer. `Some(empty)` is a refusal, never permission to scan raw text.

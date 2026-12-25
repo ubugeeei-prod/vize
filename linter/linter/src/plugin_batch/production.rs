@@ -19,13 +19,14 @@ mod tests;
 use super::{document::PluginDocument, error::HostError};
 use serde_json::{Map, Value, json};
 use std::sync::{Mutex, OnceLock};
-use vize_atelier_sfc::croquis::{
+use vize_compiler_sfc::croquis::{
     SfcCroquisAnalysis, SfcCroquisOptions, analyze_sfc_descriptor_with_context,
 };
 // The compiler's descriptor: `<script vapor>` is the setup block there.
-use vize_atelier_sfc::parse_sfc;
-use vize_croquis::sfc::{SfcDescriptor, SfcParseOptions};
-use vize_croquis::{
+use vize_compiler_sfc::parse_sfc;
+use vize_ir_l2::summary::{AlphaPages, Facet};
+use vize_semantic::sfc::{SfcDescriptor, SfcParseOptions};
+use vize_semantic::{
     Croquis,
     facts::{
         Analysis, AnalysisConsumer, AnalysisManager, BindingInitializers, BindingKey, Bindings,
@@ -33,9 +34,8 @@ use vize_croquis::{
         UnusedBindings,
     },
 };
-use vize_l0::Allocator;
-use vize_l0::analysis::Demand;
-use vize_l2::summary::{AlphaPages, Facet};
+use vize_shared_lib::Allocator;
+use vize_shared_lib::analysis::Demand;
 
 /// Production (Croquis) fact groups a plugin may demand.
 pub const GROUPS: &[&str] = &[
@@ -149,7 +149,7 @@ impl ProductionDocument {
                 let root = descriptor
                     .template
                     .as_ref()
-                    .map(|template| vize_armature::parse(&allocator, template.content.as_ref()).0);
+                    .map(|template| vize_parser::parse(&allocator, template.content.as_ref()).0);
                 let generic = descriptor
                     .script_setup
                     .as_ref()

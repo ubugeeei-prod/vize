@@ -18,7 +18,7 @@ import type { ImplBlock } from "./rule-parity-rust-text.ts";
 import { expandUseTree, findUseDecls, maskKeepNewlines, stripRust } from "./rust-source.ts";
 
 const CONTAINER_TOKEN_RE =
-  /\b(SfcDescriptor|SfcBlock|SfcTemplateBlock|SfcScriptBlock|SfcStyleBlock|SfcParseOptions|parse_sfc|sfc_descriptor|sfc_template_descriptor|vize_atelier_sfc)\b/g;
+  /\b(SfcDescriptor|SfcBlock|SfcTemplateBlock|SfcScriptBlock|SfcStyleBlock|SfcParseOptions|parse_sfc|sfc_descriptor|sfc_template_descriptor|vize_compiler_sfc)\b/g;
 const DIALECT_NODE_RE =
   /\b(DirectiveNode|DirectiveArgumentNode|ForNode|IfNode|IfBranchNode|InterpolationNode|MarkupDirective)\b|PropNode::Directive/g;
 const DIALECT_SEMANTIC_RE =
@@ -205,10 +205,10 @@ export function parseRuleSource(
       masked.slice(d.end);
   }
   const itemAliases = new Map<string, string>(); // localName -> item
-  const moduleAliases = new Map<string, string>(); // localName -> module path under vize_croquis
+  const moduleAliases = new Map<string, string>(); // localName -> module path under vize_semantic
   for (const d of decls) {
     for (const entry of expandUseTree(d.body)) {
-      if (entry.segments[0] !== "vize_croquis") continue;
+      if (entry.segments[0] !== "vize_semantic") continue;
       if (entry.glob) {
         moduleAliases.set("__glob__", entry.segments.slice(1).join("::"));
         continue;
@@ -229,7 +229,7 @@ export function parseRuleSource(
   };
   let text = masked;
   text = text.replace(
-    /\bvize_croquis((?:::[A-Za-z_][A-Za-z0-9_]*)+)/g,
+    /\bvize_semantic((?:::[A-Za-z_][A-Za-z0-9_]*)+)/g,
     (whole: string, rest: string) => {
       bumpItem(rest.slice(2), 1);
       return " ".repeat(whole.length);

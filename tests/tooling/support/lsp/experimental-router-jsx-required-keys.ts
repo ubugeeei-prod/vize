@@ -6,7 +6,7 @@ import path from "node:path";
 import {
   jsxRequiredKeysHelperEdit,
   jsxRequiredKeysOwnerExportEdit,
-} from "../../../../tools/support/compat/content-mapper/jsx-required-keys-transition.ts";
+} from "../../../../.x/support/compat/content-mapper/jsx-required-keys-transition.ts";
 
 type GoldenEntry = { file: string; sha256: string };
 type Identity = { file: string; sha256: string; bytes: number };

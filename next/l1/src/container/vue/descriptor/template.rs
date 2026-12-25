@@ -1,7 +1,7 @@
 //! Original selected-template view and retained outer-frame names.
 
 use super::{L1Ir, Selection};
-use vize_l0::{SourceBlock, SourceRoot, Span};
+use vize_shared_lib::{SourceBlock, SourceRoot, Span};
 
 #[derive(Debug)]
 pub(super) struct TemplateNamePair {
@@ -37,8 +37,8 @@ impl<'o, 'a> TemplateView<'o, 'a> {
     /// This lexical frame receipt grants no Component grammar or native File.
     ///
     /// ```
-    /// use vize_l0::{Allocator, Span, config::{VueDialect, VueVersion}};
-    /// use vize_l1::{container::vue::{Vue, DescriptorOptions}, markup::SurfaceParseOptions};
+    /// use vize_shared_lib::{Allocator, Span, config::{VueDialect, VueVersion}};
+    /// use vize_ir_l1::{container::vue::{Vue, DescriptorOptions}, markup::SurfaceParseOptions};
     /// let arena = Allocator::default();
     /// let options = DescriptorOptions {
     ///     version: VueVersion::V3, dialect: VueDialect::Vue,
@@ -102,13 +102,13 @@ pub enum TemplateFrameNameRefusal {
 ///
 /// A public capture or caller coordinates cannot mint a receipt:
 /// ```compile_fail
-/// use vize_l1::container::vue::TemplateFrameNames;
+/// use vize_ir_l1::container::vue::TemplateFrameNames;
 /// let _ = TemplateFrameNames { l1ir: todo!(), selected: todo!(), root: todo!(), names: todo!() };
 /// ```
 /// The original descriptor must remain alive:
 /// ```compile_fail
-/// use vize_l0::{Allocator, config::{VueDialect, VueVersion}};
-/// use vize_l1::{container::vue::{Vue, DescriptorOptions}, markup::SurfaceParseOptions};
+/// use vize_shared_lib::{Allocator, config::{VueDialect, VueVersion}};
+/// use vize_ir_l1::{container::vue::{Vue, DescriptorOptions}, markup::SurfaceParseOptions};
 /// let options = DescriptorOptions {
 ///     version: VueVersion::V3, dialect: VueDialect::Vue,
 ///     template: SurfaceParseOptions::default(),
@@ -122,8 +122,8 @@ pub enum TemplateFrameNameRefusal {
 /// ```
 /// Its whole-root projection cannot outlive the original source bytes:
 /// ```compile_fail
-/// use vize_l0::{Allocator, String, config::{VueDialect, VueVersion}};
-/// use vize_l1::{container::vue::{Vue, DescriptorOptions}, markup::SurfaceParseOptions};
+/// use vize_shared_lib::{Allocator, String, config::{VueDialect, VueVersion}};
+/// use vize_ir_l1::{container::vue::{Vue, DescriptorOptions}, markup::SurfaceParseOptions};
 /// let options = DescriptorOptions {
 ///     version: VueVersion::V3, dialect: VueDialect::Vue,
 ///     template: SurfaceParseOptions::default(),
@@ -138,8 +138,8 @@ pub enum TemplateFrameNameRefusal {
 /// ```
 /// The original arena must also remain alive:
 /// ```compile_fail
-/// use vize_l0::{Allocator, config::{VueDialect, VueVersion}};
-/// use vize_l1::{container::vue::{Vue, DescriptorOptions}, markup::SurfaceParseOptions};
+/// use vize_shared_lib::{Allocator, config::{VueDialect, VueVersion}};
+/// use vize_ir_l1::{container::vue::{Vue, DescriptorOptions}, markup::SurfaceParseOptions};
 /// let options = DescriptorOptions {
 ///     version: VueVersion::V3, dialect: VueDialect::Vue,
 ///     template: SurfaceParseOptions::default(),
@@ -152,14 +152,14 @@ pub enum TemplateFrameNameRefusal {
 /// ```
 /// Template views have no public constructor:
 /// ```compile_fail
-/// use vize_l1::container::vue::{L1Ir, TemplateView};
+/// use vize_ir_l1::container::vue::{L1Ir, TemplateView};
 /// fn forge(l1ir: &L1Ir<'_>) {
 ///     let _ = TemplateView { l1ir, selected: todo!() };
 /// }
 /// ```
 /// Receipts cannot detach a shared ownership handle:
 /// ```compile_fail
-/// use vize_l1::container::vue::TemplateFrameNames;
+/// use vize_ir_l1::container::vue::TemplateFrameNames;
 /// fn requires_clone<T: Clone>() {}
 /// requires_clone::<TemplateFrameNames<'static, 'static>>();
 /// ```

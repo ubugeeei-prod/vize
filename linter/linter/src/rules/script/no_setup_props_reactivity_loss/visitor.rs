@@ -3,7 +3,7 @@ use crate::diagnostic::LintDiagnostic;
 use crate::rules::script::ScriptLintResult;
 use oxc_ast::ast::{ChainElement, Expression};
 use oxc_span::Span;
-use vize_l0::{CompactString, FxHashMap};
+use vize_shared_lib::{CompactString, FxHashMap};
 
 mod bind;
 mod verify;

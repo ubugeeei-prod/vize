@@ -2,13 +2,13 @@
 //! into one compound op; the SSR lane renders each recorded part in place.
 
 use vize_atelier_core::RuntimeHelper;
-use vize_l0::Span;
-use vize_l0::id::NodeId;
-use vize_l0::side_table::SideTable;
-use vize_l2::analysis::text_facts::{TextPart, TextParts, rebuild_source};
-use vize_l2::expr::{ExprRef, OpaqueReason};
-use vize_l2::op as l2;
-use vize_l4::targets::dom::artifact::{TransformContent, decode_ssr_static_text};
+use vize_compiler_emitter::targets::dom::artifact::{TransformContent, decode_ssr_static_text};
+use vize_ir_l2::analysis::text_facts::{TextPart, TextParts, rebuild_source};
+use vize_ir_l2::expr::{ExprRef, OpaqueReason};
+use vize_ir_l2::op as l2;
+use vize_shared_lib::Span;
+use vize_shared_lib::id::NodeId;
+use vize_shared_lib::side_table::SideTable;
 
 use super::{Emitter, Result, spans};
 use crate::codegen::SsrCodegenContext;
@@ -85,9 +85,9 @@ pub(super) fn emit_interpolation(
 /// HTML entities inside an interpolation are text, not JavaScript source.
 /// Decode after the transform so a string literal `'&nbsp;'` becomes the
 /// character the legacy parser stored.
-pub(super) fn decode_interpolation_js(text: vize_l0::String) -> vize_l0::String {
+pub(super) fn decode_interpolation_js(text: vize_shared_lib::String) -> vize_shared_lib::String {
     if text.contains('&') {
-        vize_l4::targets::dom::artifact::decode_template_entities(&text)
+        vize_compiler_emitter::targets::dom::artifact::decode_template_entities(&text)
     } else {
         text
     }
@@ -95,7 +95,11 @@ pub(super) fn decode_interpolation_js(text: vize_l0::String) -> vize_l0::String 
 
 /// `_ssrInterpolate(exp)`, anchored at the authored content `span` as the AST
 /// walker anchors an interpolation.
-fn push_interpolate(em: &mut Emitter<'_, '_, '_, '_, '_, '_>, text: vize_l0::String, span: Span) {
+fn push_interpolate(
+    em: &mut Emitter<'_, '_, '_, '_, '_, '_>,
+    text: vize_shared_lib::String,
+    span: Span,
+) {
     em.ctx.use_ssr_helper(RuntimeHelper::SsrInterpolate);
     em.ctx
         .push_wrapped_expression_part("_ssrInterpolate(", &text, ")", span);

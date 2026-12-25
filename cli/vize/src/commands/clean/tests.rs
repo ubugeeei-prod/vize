@@ -23,7 +23,7 @@ fn scoped_vize_artifact_dirs_can_target_each_root() {
 #[test]
 fn managed_artifact_paths_are_lifecycle_owned_entries() {
     let root = Path::new("/project");
-    let legacy = vize_canon::legacy_project_virtual_roots(root);
+    let legacy = vize_typechecker::legacy_project_virtual_roots(root);
     assert_eq!(
         project_vize_artifact_paths(root),
         vec![
@@ -31,11 +31,11 @@ fn managed_artifact_paths_are_lifecycle_owned_entries() {
             root.join(".vize/reports"),
             root.join(".vize/snapshots"),
             root.join(".vize/tokens"),
-            vize_canon::project_virtual_root(root),
-            vize_canon::persistent_batch_storage_root(root),
-            vize_canon::project_virtual_access_path(root),
-            vize_canon::project_virtual_lock_paths(root)[0].clone(),
-            vize_canon::project_virtual_lock_paths(root)[1].clone(),
+            vize_typechecker::project_virtual_root(root),
+            vize_typechecker::persistent_batch_storage_root(root),
+            vize_typechecker::project_virtual_access_path(root),
+            vize_typechecker::project_virtual_lock_paths(root)[0].clone(),
+            vize_typechecker::project_virtual_lock_paths(root)[1].clone(),
             legacy[0].clone(),
             legacy[0].with_extension("lock"),
             legacy[0].with_extension("materialize.lock"),
@@ -67,14 +67,14 @@ fn clean_removes_managed_project_and_node_modules_vize_artifacts() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path();
     let project_artifact = root.join(".vize/patina/session-1-0");
-    let node_modules_artifact = vize_canon::project_virtual_root(root);
-    let legacy_artifact = &vize_canon::legacy_project_virtual_roots(root)[0];
+    let node_modules_artifact = vize_typechecker::project_virtual_root(root);
+    let legacy_artifact = &vize_typechecker::legacy_project_virtual_roots(root)[0];
     std::fs::create_dir_all(&project_artifact).unwrap();
     std::fs::create_dir_all(&node_modules_artifact).unwrap();
-    std::fs::write(vize_canon::project_virtual_access_path(root), "").unwrap();
+    std::fs::write(vize_typechecker::project_virtual_access_path(root), "").unwrap();
     std::fs::create_dir_all(legacy_artifact).unwrap();
     std::fs::write(legacy_artifact.join("old.vue.ts"), "old").unwrap();
-    for lock_path in vize_canon::project_virtual_lock_paths(root) {
+    for lock_path in vize_typechecker::project_virtual_lock_paths(root) {
         std::fs::write(lock_path, "").unwrap();
     }
     std::fs::create_dir_all(root.join("node_modules/.vize")).unwrap();
@@ -91,7 +91,7 @@ fn clean_removes_managed_project_and_node_modules_vize_artifacts() {
     });
     assert!(!root.join(".vize").exists());
     assert!(!node_modules_artifact.exists());
-    assert!(!vize_canon::project_virtual_access_path(root).exists());
+    assert!(!vize_typechecker::project_virtual_access_path(root).exists());
     assert!(!root.join("node_modules/.vize").exists());
     assert!(root.join("node_modules/keep.txt").exists());
 }
@@ -108,7 +108,7 @@ fn clean_removes_only_this_worktrees_legacy_git_cache() {
         "gitdir: ../main/.git/worktrees/linked\n",
     )
     .unwrap();
-    let legacy = vize_canon::legacy_project_virtual_roots(&project);
+    let legacy = vize_typechecker::legacy_project_virtual_roots(&project);
     let old_git_cache = &legacy[1];
     let foreign = old_git_cache.parent().unwrap().join("foreign-key");
     std::fs::create_dir_all(old_git_cache).unwrap();
@@ -133,7 +133,7 @@ fn clean_preserves_unrecognized_entries_without_force() {
     let root = dir.path();
     let managed_project_artifact = root.join(".vize/reports");
     let unknown_project_artifact = root.join(".vize/custom/keep.txt");
-    let managed_node_modules_artifact = vize_canon::project_virtual_root(root);
+    let managed_node_modules_artifact = vize_typechecker::project_virtual_root(root);
     let unknown_node_modules_artifact = root.join("node_modules/.vize/custom/keep.txt");
     std::fs::create_dir_all(&managed_project_artifact).unwrap();
     std::fs::create_dir_all(unknown_project_artifact.parent().unwrap()).unwrap();
@@ -160,10 +160,11 @@ fn project_clean_preserves_a_foreign_canon_namespace_without_force() {
     for scope in [CleanScope::All, CleanScope::Project] {
         let dir = tempfile::tempdir().unwrap();
         let root = dir.path();
-        let current = vize_canon::project_virtual_root(root);
-        let foreign = vize_canon::project_virtual_root(&root.join("foreign"));
-        let private_current = vize_canon::persistent_batch_storage_root(root);
-        let private_foreign = vize_canon::persistent_batch_storage_root(&root.join("foreign"));
+        let current = vize_typechecker::project_virtual_root(root);
+        let foreign = vize_typechecker::project_virtual_root(&root.join("foreign"));
+        let private_current = vize_typechecker::persistent_batch_storage_root(root);
+        let private_foreign =
+            vize_typechecker::persistent_batch_storage_root(&root.join("foreign"));
         let foreign_lock = foreign.with_extension("lock");
         let foreign_windows_lock = foreign.with_extension("materialize.lock");
         std::fs::create_dir_all(&current).unwrap();
@@ -237,9 +238,9 @@ fn force_clean_removes_selected_artifact_roots() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path();
     let unknown_project_artifact = root.join(".vize/custom/keep.txt");
-    let current_canon_artifact = vize_canon::project_virtual_root(root).join("current.ts");
+    let current_canon_artifact = vize_typechecker::project_virtual_root(root).join("current.ts");
     let foreign_canon_artifact =
-        vize_canon::project_virtual_root(&root.join("foreign")).join("foreign.ts");
+        vize_typechecker::project_virtual_root(&root.join("foreign")).join("foreign.ts");
     let unknown_node_modules_artifact = root.join("node_modules/.vize/custom/keep.txt");
     std::fs::create_dir_all(unknown_project_artifact.parent().unwrap()).unwrap();
     std::fs::write(&unknown_project_artifact, "keep").unwrap();
@@ -268,9 +269,9 @@ fn force_clean_removes_selected_artifact_roots() {
 fn force_all_preserves_foreign_project_canon_entries() {
     let dir = tempfile::tempdir().unwrap();
     let root = dir.path();
-    let current_canon_artifact = vize_canon::project_virtual_root(root).join("current.ts");
+    let current_canon_artifact = vize_typechecker::project_virtual_root(root).join("current.ts");
     let foreign_canon_artifact =
-        vize_canon::project_virtual_root(&root.join("foreign")).join("foreign.ts");
+        vize_typechecker::project_virtual_root(&root.join("foreign")).join("foreign.ts");
     let node_modules_artifact = root.join("node_modules/.vize/custom/keep.txt");
     std::fs::create_dir_all(current_canon_artifact.parent().unwrap()).unwrap();
     std::fs::write(&current_canon_artifact, "current").unwrap();

@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   wasmPackageCargoArgs,
   wasmPackageCargoEnvironment,
-} from "../../../tools/support/tasks/build-vize-wasm-package.ts";
+} from "../../../.x/support/tasks/build-vize-wasm-package.ts";
 import { wasmCases } from "./cross-file-sfc-effects/wasm-corpus.ts";
 import { expectedWasmPacket } from "./cross-file-sfc-effects/wasm-oracle.ts";
 
@@ -51,19 +51,14 @@ function command(
 
 const source = command("source-head", "git", ["rev-parse", "HEAD"], repo).trim();
 assert.equal(source, process.env.EXPECTED_SOURCE_SHA);
-command(
-  "rust-source-clean",
-  "git",
-  ["diff", "--exit-code", "--", "crates/vize_vitrine/src/wasm"],
-  repo,
-);
-const sourceDirectory = path.join(repo, "npm/wasm");
+command("rust-source-clean", "git", ["diff", "--exit-code", "--", "ffi/ffi/src/wasm"], repo);
+const sourceDirectory = path.join(repo, "ffi/wasm");
 const sourceImage = fs.readFileSync(path.join(sourceDirectory, "vize_vitrine_bg.wasm"));
 const sourceLoader = fs.readFileSync(path.join(sourceDirectory, "vize_vitrine.js"));
 const cargoEnvironment = wasmPackageCargoEnvironment();
 save("source-build.json", {
   source,
-  recipe: "node tools/support/tasks/build-vize-wasm-package.ts",
+  recipe: "node .x/support/tasks/build-vize-wasm-package.ts",
   cargoArgs: wasmPackageCargoArgs("build"),
   compilerEnvironment: {
     RUSTFLAGS: cargoEnvironment.RUSTFLAGS,
@@ -75,7 +70,7 @@ save("source-build.json", {
   image: { bytes: sourceImage.length, sha256: hash(sourceImage) },
   loader: { bytes: sourceLoader.length, sha256: hash(sourceLoader) },
   cargoImageSha256: hash(
-    fs.readFileSync(path.join(repo, "target/wasm32-unknown-unknown/release/vize_vitrine.wasm")),
+    fs.readFileSync(path.join(repo, "target/wasm32-unknown-unknown/release/vize_ffi.wasm")),
   ),
 });
 const consumer = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "vize-wasm-effects-")));

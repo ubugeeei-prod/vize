@@ -1,7 +1,7 @@
 use std::ops::Range;
 
 use vize_carton::cstr;
-use vize_croquis::croquis::{ComponentUsage, PassedProp, SlotUsage};
+use vize_semantic::croquis::{ComponentUsage, PassedProp, SlotUsage};
 
 use crate::virtual_ts::component_reference::component_binding_reference;
 use crate::virtual_ts::helpers::{to_camel_case, to_safe_identifier_fragment};
@@ -122,7 +122,7 @@ fn emit_prop_references(
     let completion_offset = ts.len();
     let component_navigation_props =
         crate::virtual_ts::helpers::shared_types::COMPONENT_NAVIGATION_PROPS.select(false);
-    vize_l0::emit_ts!(
+    vize_shared_lib::emit_ts!(
         ts,
         "}} = undefined as unknown as {component_navigation_props}<__{component_type_name}_Props_{idx}>;\n"
     );
@@ -147,7 +147,7 @@ fn emit_prop_references(
             // so TypeScript's own `@ts-ignore` keeps their checks
             // (`noPropertyAccessFromIndexSignature`, #12531) off every path; it
             // covers one line, which carries every reference statement.
-            vize_l0::emit_ts!(
+            vize_shared_lib::emit_ts!(
                 ts,
                 "  const {props_ref} = undefined as unknown as __{component_type_name}_Props_{idx} & globalThis.Record<string, unknown>;\n  // @ts-ignore Navigation-only references; no diagnostic owner.\n  void "
             );
@@ -243,12 +243,12 @@ fn emit_slot_references(
             let navigation_slots = crate::virtual_ts::helpers::shared_types::NAVIGATION_SLOTS
                 .select(ctx.hoist_shared_preamble);
             if ctx.type_only_slot_references {
-                vize_l0::emit_ts!(
+                vize_shared_lib::emit_ts!(
                     ts,
                     "  type {slots_ref} = {navigation_slots}<typeof {component_ref}>;\n"
                 );
             } else {
-                vize_l0::emit_ts!(
+                vize_shared_lib::emit_ts!(
                     ts,
                     "  const {slots_ref} = undefined as unknown as {navigation_slots}<typeof {component_ref}>;\n"
                 );
@@ -260,13 +260,13 @@ fn emit_slot_references(
         if ctx.type_only_slot_references {
             // An indexed access names the slot as the destructuring does and
             // reports a missing one identically, without a flow node.
-            vize_l0::emit_ts!(ts, "  void (undefined as unknown as {slots_ref}[");
+            vize_shared_lib::emit_ts!(ts, "  void (undefined as unknown as {slots_ref}[");
         } else if identifier {
             ts.push_str("  const { ");
         } else {
             // Native quoted binding keys use string-literal search rather than
             // the owner's property identity. Indexed typeof also rejects missing keys.
-            vize_l0::emit_ts!(
+            vize_shared_lib::emit_ts!(
                 ts,
                 "  const __vize_slot_nav_{idx}_{slot_index} = undefined as unknown as typeof {slots_ref}["
             );
@@ -283,12 +283,12 @@ fn emit_slot_references(
         if ctx.type_only_slot_references {
             ts.push_str("]);\n");
         } else if identifier {
-            vize_l0::emit_ts!(
+            vize_shared_lib::emit_ts!(
                 ts,
                 ": __vize_slot_nav_{idx}_{slot_index} }} = {slots_ref};\n  void __vize_slot_nav_{idx}_{slot_index};\n"
             );
         } else {
-            vize_l0::emit_ts!(ts, "];\n  void __vize_slot_nav_{idx}_{slot_index};\n");
+            vize_shared_lib::emit_ts!(ts, "];\n  void __vize_slot_nav_{idx}_{slot_index};\n");
         }
         let src_range = (ctx.template_offset as usize + source_range.start)
             ..(ctx.template_offset as usize + source_range.end);

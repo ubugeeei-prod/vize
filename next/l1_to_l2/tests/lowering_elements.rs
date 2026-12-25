@@ -6,9 +6,9 @@
 use crate::support;
 
 use support::artifact;
-use vize_l0::diag::{Advisory, Diagnostic, Stage};
-use vize_l0::{Span, cstr};
-use vize_l1_to_l2::exemptions;
+use vize_ir_l1_to_l2::exemptions;
+use vize_shared_lib::diag::{Advisory, Diagnostic, Stage};
+use vize_shared_lib::{Span, cstr};
 
 #[test]
 fn a_non_native_tag_lowers_as_a_component() {
@@ -170,7 +170,7 @@ fn the_parser_shorthands_are_mirrored_at_lowering() {
     // The same-name shorthand (`:foo-bar` reads its camelized argument)
     // and the `.` dot shorthand (a synthesized leading `prop` modifier),
     // both exactly as the shipped parser applies them
-    // (`vize_armature/src/parser/attribute.rs:267-340`).
+    // (`vize_parser/src/parser/attribute.rs:267-340`).
     let art = artifact("<a :model-value .innerHTML=\"h\"></a>");
     assert_eq!(
         art.folio,
@@ -293,7 +293,7 @@ fn v_pre_freezes_its_subtree_and_leaves_no_diagnostic() {
     // `drop.v-pre`), the binding stays the attribute it was authored as
     // and the interpolation stays literal text, so nothing is deferred
     // and nothing is reported. The compiled form is pinned in
-    // `vize_atelier_dom/tests/v_pre_freezes_its_subtree.rs`.
+    // `vize_compiler_vdom/tests/v_pre_freezes_its_subtree.rs`.
     let art = artifact("<p v-pre :x=\"1\">{{ y }}</p>");
     assert_eq!(
         art.folio,

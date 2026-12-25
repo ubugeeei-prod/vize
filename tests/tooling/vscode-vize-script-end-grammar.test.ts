@@ -54,7 +54,10 @@ async function tokenizeSfc(lines: string[]): Promise<ScopedText[][]> {
     loadGrammar: async (scopeName: string) => {
       const name = shipped[scopeName];
       if (name == null) return openStatementGrammar(scopeName);
-      const file = path.join(root, `editors/vscode/syntaxes/${name}.tmLanguage.json`);
+      const file = path.join(
+        root,
+        `language_tools/editors/vscode/syntaxes/${name}.tmLanguage.json`,
+      );
       return JSON.parse(fs.readFileSync(file, "utf8")) as IRawGrammar;
     },
   });

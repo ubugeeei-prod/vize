@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { fileURLToPath } from "node:url";
-import { assertCompilerSuccessors } from "../../tools/commands/fixtures/compiler-successors.ts";
+import { assertCompilerSuccessors } from "../../.x/commands/fixtures/compiler-successors.ts";
 import { loadProductManifest, readPinnedArtifact, sha256 } from "./harness.mjs";
 import type { ObserverSpec } from "./observer-build.ts";
 import type {
@@ -12,7 +12,7 @@ import type {
   JsonValue,
   PinnedSfcOptions,
 } from "./compiler-api-types.ts";
-import { rustPackageDirectory } from "../../tools/support/repository-layout.ts";
+import { rustPackageDirectory } from "../../.x/support/repository-layout.ts";
 
 const NATIVE_REASON = "whole-product native compiler path unavailable";
 const ARCHIVED_SFC_OPTIONS_WITH_EXTERNAL_WITNESS = new Set([
@@ -53,7 +53,7 @@ const checkout = fileURLToPath(new URL("../../", import.meta.url));
 
 function observer(target: CompilerTarget): ObserverSpec {
   const product = target === "dom" ? "sfc" : target;
-  const packageName = `vize_atelier_${product}`;
+  const packageName = target === "dom" ? "vize_compiler_sfc" : `vize_compiler_${target}`;
   const exampleName = `${product}_fix_history_observer`;
   return {
     product: "compiler",
@@ -71,7 +71,7 @@ export const COMPILER_TARGET_CONTRACTS = {
   dom: {
     ids: names.dom.map((name) => `compiler/sfc/${name}`),
     fields: ["code", "css", "map", "errors", "warnings", "bindings", "macroArtifacts"],
-    prefix: "crates/vize_atelier_sfc/tests/fixtures/fix-history",
+    prefix: "compiler/sfc/tests/fixtures/fix-history",
     name: "sfc",
     packetSchema: "vize.compiler.public-sfc-observation",
     capture: null,
@@ -80,7 +80,7 @@ export const COMPILER_TARGET_CONTRACTS = {
   ssr: {
     ids: names.ssr.map((name) => `compiler/ssr/${name}`),
     fields: ["code", "preamble", "map", "diagnostics"],
-    prefix: "crates/vize_atelier_ssr/tests/fixtures/fix-history-next",
+    prefix: "compiler/ssr/tests/fixtures/fix-history-next",
     name: "ssr",
     packetSchema: "vize.compiler.public-target-observation",
     capture: "capture-c2451",
@@ -89,7 +89,7 @@ export const COMPILER_TARGET_CONTRACTS = {
   vapor: {
     ids: names.vapor.map((name) => `compiler/vapor/${name}`),
     fields: ["code", "templates", "map", "errorMessages"],
-    prefix: "crates/vize_atelier_vapor/tests/fixtures/fix-history-next",
+    prefix: "compiler/vapor/tests/fixtures/fix-history-next",
     name: "vapor",
     packetSchema: "vize.compiler.public-target-observation",
     capture: "capture-b11eb",

@@ -18,7 +18,7 @@ fn fixtures() -> PathBuf {
 }
 
 fn read(name: &str) -> String {
-    fs::read_to_string(fixtures().join(vize_l0::cstr!("{name}.txt").as_str())).unwrap()
+    fs::read_to_string(fixtures().join(vize_shared_lib::cstr!("{name}.txt").as_str())).unwrap()
 }
 
 fn editor(root: &Path) -> Value {

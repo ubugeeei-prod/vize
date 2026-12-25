@@ -13,7 +13,7 @@
 // no meaning, and vize orders merged `class` / `style` keys last.
 //
 // Vue is loaded from the `vue-stable` catalog through a workspace package
-// that depends on it (`npm/ui`), so the oracle is the pinned 3.5 line rather
+// that depends on it (`ui/ui`), so the oracle is the pinned 3.5 line rather
 // than the beta the `tests` package tracks. `VIZE_SSR_VUE_ORACLE` overrides
 // the package the resolution starts from.
 
@@ -31,7 +31,7 @@ for (const key of ["window", "document", "Element", "HTMLElement", "SVGElement",
 
 const oracle =
   process.env.VIZE_SSR_VUE_ORACLE ??
-  fileURLToPath(new URL("../../../npm/ui/package.json", import.meta.url));
+  fileURLToPath(new URL("../../../ui/ui/package.json", import.meta.url));
 const require = createRequire(oracle);
 const vue = require("vue");
 const { compileTemplate } = require("vue/compiler-sfc");

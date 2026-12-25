@@ -82,7 +82,7 @@ fn combined_original_products() {
     // A distinct URI per input keeps every retained snapshot current.
     let mut uris = 0..;
     let mut uri = || {
-        Url::parse(&vize_l0::cstr!(
+        Url::parse(&vize_shared_lib::cstr!(
             "file:///projects/{}.vue",
             uris.next().unwrap()
         ))
@@ -108,7 +108,7 @@ fn combined_original_products() {
     );
     for lang in ["js", "ts", "jsx", "tsx"] {
         for count in [1, 8, 64] {
-            let mut source = vize_l0::cstr!(
+            let mut source = vize_shared_lib::cstr!(
                 "<script lang='{lang}'>export const first = '雪';</script><script setup lang='{lang}'>\n"
             );
             for i in 0..count {
@@ -119,7 +119,11 @@ fn combined_original_products() {
                 .unwrap();
             }
             source.push_str("</script><template><div/></template>");
-            controlled(&vize_l0::cstr!("{lang}-{count}"), &source, &mut failures);
+            controlled(
+                &vize_shared_lib::cstr!("{lang}-{count}"),
+                &source,
+                &mut failures,
+            );
         }
     }
     let manifest = std::fs::read(std::env::var_os("VIZE_SCRIPT_QUERY_INPUTS").unwrap()).unwrap();
@@ -149,7 +153,7 @@ fn combined_original_products() {
         assert_calibrated_paired_time(name, 8, |composed| drop(run(snapshot, &state, composed)));
     }
     assert_paired_time(
-        &vize_l0::cstr!("{} other original inputs", corpus.len()),
+        &vize_shared_lib::cstr!("{} other original inputs", corpus.len()),
         1,
         |composed| {
             for snapshot in &corpus {

@@ -52,7 +52,7 @@ use oxc_ast::ast::{
 };
 use oxc_ast_visit::{Visit, walk::walk_call_expression};
 
-use vize_l0::CompactString;
+use vize_shared_lib::CompactString;
 
 use super::super::{ScriptLintResult, ScriptRule, ScriptRuleMeta};
 use super::compiler_macro_is_shadowed;

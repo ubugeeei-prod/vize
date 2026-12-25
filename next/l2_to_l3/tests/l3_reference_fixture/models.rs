@@ -16,11 +16,11 @@
 
 use serde_json::{Value, json};
 use std::path::Path;
-use vize_l0::Allocator;
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l3::dump::Page as L3Page;
-use vize_l3::values_dump::Page as ValuesPage;
-use vize_l3::verify::verify;
+use vize_ir_l3::dump::Page as L3Page;
+use vize_ir_l3::values_dump::Page as ValuesPage;
+use vize_ir_l3::verify::verify;
+use vize_shared_lib::Allocator;
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
 
 fn event(name: &str, selector: &str) -> Value {
     json!({ "event": name, "selector": selector })
@@ -169,11 +169,11 @@ fn cases() -> Vec<(&'static str, &'static str, Value, Vec<Value>)> {
 
 fn lowered(source: &str) -> (String, String) {
     let allocator = Allocator::default();
-    let (tree, errors) = vize_l1::markup::parse(&allocator, source);
+    let (tree, errors) = vize_ir_l1::markup::parse(&allocator, source);
     assert!(errors.is_empty(), "{errors:?}");
-    let s2 = vize_l1_to_l2::lower(&allocator, &tree, &errors);
+    let s2 = vize_ir_l1_to_l2::lower(&allocator, &tree, &errors);
     assert!(s2.diagnostics.is_empty(), "{:?}", s2.diagnostics);
-    let lowered = vize_l2_to_l3::lower(&allocator, &s2.artifact.root);
+    let lowered = vize_ir_l2_to_l3::lower(&allocator, &s2.artifact.root);
     assert_eq!(verify(&lowered.l3ir), [], "{source}");
     (
         L3Page::of(&lowered.l3ir)

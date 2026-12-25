@@ -15,7 +15,7 @@ use super::props_literal::{
 };
 use crate::virtual_ts::template_binding_access::TemplateBindingAccess;
 use vize_carton::cstr;
-use vize_croquis::croquis::ComponentUsage;
+use vize_semantic::croquis::ComponentUsage;
 
 /// Emit a single call into the child's generic functional prop-checker (#775),
 /// assembling the dynamic props into one object literal so TypeScript can infer
@@ -93,10 +93,10 @@ pub(super) fn generate_generic_props_call(
             },
         );
         super::native_slot_names::append_capture(ts, expr_indent.as_str(), slot_result.as_deref());
-        vize_l0::emit_ts!(ts, "(undefined as unknown as {checker})(");
+        vize_shared_lib::emit_ts!(ts, "(undefined as unknown as {checker})(");
     } else {
         super::native_slot_names::append_capture(ts, expr_indent.as_str(), slot_result.as_deref());
-        vize_l0::emit_ts!(
+        vize_shared_lib::emit_ts!(
             ts,
             "(undefined as unknown as __{component_type_name}_Check_{idx})("
         );
@@ -131,7 +131,7 @@ pub(super) fn generate_generic_props_call(
         expr_indent.as_str(),
     );
     let fallthrough_argument_range = check_spread_values.then(|| {
-        vize_l0::emit_ts!(ts, "{expr_indent}const $FallthroughProps_{idx} = ");
+        vize_shared_lib::emit_ts!(ts, "{expr_indent}const $FallthroughProps_{idx} = ");
         append_inference_props_literal(
             ts,
             usage,
@@ -143,12 +143,12 @@ pub(super) fn generate_generic_props_call(
         if hoist_shared_preamble {
             let fallthrough_spread_checker =
                 crate::virtual_ts::helpers::shared_types::FALLTHROUGH_SPREAD_CHECKER.select(true);
-            vize_l0::emit_ts!(ts, "{expr_indent}(undefined as unknown as {fallthrough_spread_checker}<__{component_type_name}_Component_{idx}, __{component_type_name}_Props_{idx}>)(");
+            vize_shared_lib::emit_ts!(ts, "{expr_indent}(undefined as unknown as {fallthrough_spread_checker}<__{component_type_name}_Component_{idx}, __{component_type_name}_Props_{idx}>)(");
         } else {
-            vize_l0::emit_ts!(ts, "{expr_indent}(undefined as unknown as $FallthroughSpreadChecker<__{component_type_name}_Component_{idx}, __{component_type_name}_Props_{idx}>)(");
+            vize_shared_lib::emit_ts!(ts, "{expr_indent}(undefined as unknown as $FallthroughSpreadChecker<__{component_type_name}_Component_{idx}, __{component_type_name}_Props_{idx}>)(");
         }
         let start = ts.len();
-        vize_l0::emit_ts!(ts, "$FallthroughProps_{idx}");
+        vize_shared_lib::emit_ts!(ts, "$FallthroughProps_{idx}");
         let range = start..ts.len();
         ts.push_str(");\n");
         range
@@ -230,12 +230,12 @@ pub(crate) fn generate_slot_host_binding(
     if captured.is_some() {
         // Private constructor inputs are not Vue's public $props. The mapped
         // props check owns diagnostics; this line only captures real results.
-        vize_l0::emit_ts!(
+        vize_shared_lib::emit_ts!(
             ts,
             "{indent}// @ts-ignore Inference-only constructor; authored props checks own diagnostics.\n"
         );
     } else if usage.vif_guard.is_some() {
-        vize_l0::emit_ts!(
+        vize_shared_lib::emit_ts!(
             ts,
             "{indent}// @ts-ignore Inference-only guard; authored v-if checks own diagnostics.\n"
         );
@@ -255,12 +255,12 @@ pub(crate) fn generate_slot_host_binding(
             crate::virtual_ts::helpers::shared_types::SLOT_CONSTRUCTOR_WITH_ARGUMENTS.select(true);
         let slot_constructor_instance =
             crate::virtual_ts::helpers::shared_types::SLOT_CONSTRUCTOR_INSTANCE.select(true);
-        vize_l0::emit_ts!(
+        vize_shared_lib::emit_ts!(
             ts,
             "{indent}const {binding_name} = (undefined as unknown as {slot_host_selector}<typeof {component_ref}>)((undefined as unknown as <__Z, __P>(withoutArguments: __Z, withArguments: __P) => {slot_constructor_instance}<{slot_constructor}<typeof {component_ref}>, __Z, __P>)(new (undefined as unknown as {slot_constructor_without_arguments}<{slot_constructor}<typeof {component_ref}>>)(), new (undefined as unknown as {slot_constructor_with_arguments}<{slot_constructor}<typeof {component_ref}>>)("
         );
     } else {
-        vize_l0::emit_ts!(
+        vize_shared_lib::emit_ts!(
             ts,
             "{indent}const {binding_name} = (undefined as unknown as $SlotHostSelector<typeof {component_ref}>)(__vizeSlotConstructorInstance<$SlotConstructor<typeof {component_ref}>>()(new (undefined as unknown as $SlotConstructorWithoutArguments<$SlotConstructor<typeof {component_ref}>>)(), new (undefined as unknown as $SlotConstructorWithArguments<$SlotConstructor<typeof {component_ref}>>)("
         );
@@ -276,7 +276,7 @@ pub(crate) fn generate_slot_host_binding(
         .map(|guard| super::incomplete::isolate_incomplete_expression(guard.as_str()));
     if let Some(guard) = isolated_guard.as_ref() {
         let guard = guard.as_str();
-        vize_l0::emit_ts!(ts, "({guard}) ? ");
+        vize_shared_lib::emit_ts!(ts, "({guard}) ? ");
     }
     append_props_literal(
         ts,
@@ -305,12 +305,12 @@ pub(crate) fn generate_slot_host_binding(
         let slot_constructor_args =
             crate::virtual_ts::helpers::shared_types::SLOT_CONSTRUCTOR_ARGS.select(true);
         let slots_factory = crate::virtual_ts::helpers::shared_types::SLOTS_FACTORY.select(true);
-        vize_l0::emit_ts!(
+        vize_shared_lib::emit_ts!(
             ts,
             ", ...([] as unknown as {slot_constructor_args}<{slot_constructor}<typeof {component_ref}>>))), (undefined as unknown as {slots_factory}<typeof {component_ref}>)({component_ref})("
         );
     } else {
-        vize_l0::emit_ts!(
+        vize_shared_lib::emit_ts!(
             ts,
             ", ...([] as unknown as $SlotConstructorArgs<$SlotConstructor<typeof {component_ref}>>))), (undefined as unknown as $SlotsFactory<typeof {component_ref}>)({component_ref})("
         );
@@ -319,12 +319,12 @@ pub(crate) fn generate_slot_host_binding(
         // The constructor's props literal inserts a newline. The factory's
         // repeated guard needs its own physical-line suppression: it can be
         // impossible in the already narrowed outer branch (#10660).
-        vize_l0::emit_ts!(
+        vize_shared_lib::emit_ts!(
             ts,
             "\n{indent}// @ts-ignore Inference-only guard; authored v-if checks own diagnostics.\n{indent}"
         );
         let guard = guard.as_str();
-        vize_l0::emit_ts!(ts, "({guard}) ? ");
+        vize_shared_lib::emit_ts!(ts, "({guard}) ? ");
     }
     append_props_literal(
         ts,
@@ -338,7 +338,7 @@ pub(crate) fn generate_slot_host_binding(
         ts.push_str(" : (undefined as unknown as never)");
     }
     ts.push_str("));\n");
-    vize_l0::emit_ts!(ts, "{indent}void {binding_name};\n");
+    vize_shared_lib::emit_ts!(ts, "{indent}void {binding_name};\n");
 }
 
 /// Emit only the constructor-instance pair of a slot host, for a slot whose
@@ -360,7 +360,7 @@ pub(crate) fn generate_slot_constructor_capture(
     (source_context, hoist_shared_preamble): (ComponentPropSource<'_>, bool),
 ) {
     let pair = constructor_instance::instance_pair_name(binding_name, source_context.scopes);
-    vize_l0::emit_ts!(
+    vize_shared_lib::emit_ts!(
         ts,
         "{indent}// @ts-ignore Inference-only constructor; authored props checks own diagnostics.\n"
     );
@@ -391,7 +391,7 @@ fn append_captured_constructors_open(
             .select(hoist_shared_preamble);
     let with_arguments = crate::virtual_ts::helpers::shared_types::SLOT_CONSTRUCTOR_WITH_ARGUMENTS
         .select(hoist_shared_preamble);
-    vize_l0::emit_ts!(
+    vize_shared_lib::emit_ts!(
         ts,
         "new (undefined as unknown as {without_arguments}<{constructor}<typeof {component_ref}>>)(), new (undefined as unknown as {with_arguments}<{constructor}<typeof {component_ref}>>)("
     );
@@ -407,7 +407,7 @@ fn append_captured_constructors_close(
         crate::virtual_ts::helpers::shared_types::SLOT_CONSTRUCTOR.select(hoist_shared_preamble);
     let args = crate::virtual_ts::helpers::shared_types::SLOT_CONSTRUCTOR_ARGS
         .select(hoist_shared_preamble);
-    vize_l0::emit_ts!(
+    vize_shared_lib::emit_ts!(
         ts,
         ", ...([] as unknown as {args}<{constructor}<typeof {component_ref}>>))"
     );

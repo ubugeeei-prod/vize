@@ -6,11 +6,11 @@ use core::{
     iter,
     ops::{ControlFlow, Range},
 };
-use vize_l0::{
+use vize_shared_lib::{
     Span,
     diag::{Diagnostic, DiagnosticPart, WitnessLink},
 };
-use vize_l1_to_l2::native::NativeHole;
+use vize_ir_l1_to_l2::native::NativeHole;
 use window::matching_positions;
 
 /// Each value borrows the original lowering, including the parent of a related site.

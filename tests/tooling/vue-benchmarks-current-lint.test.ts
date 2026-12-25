@@ -18,11 +18,11 @@ import {
   relativeFiles,
   sha256,
   verifyWorkInventory,
-} from "../../tools/benchmarks/scripts/vue-benchmarks-current-lint-contract.mjs";
+} from "../../.x/benchmarks/scripts/vue-benchmarks-current-lint-contract.mjs";
 import {
   inventory,
   probeCurrentLint,
-} from "../../tools/benchmarks/scripts/vue-benchmarks-current-lint.mjs";
+} from "../../.x/benchmarks/scripts/vue-benchmarks-current-lint.mjs";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 

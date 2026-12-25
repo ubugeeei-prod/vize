@@ -1,8 +1,8 @@
 //! Public SFC regression corpus for #7899 and #7901; no Davinci parity claim.
 use serde::Deserialize;
 use std::path::Path;
-use vize_l0::String;
-use vize_patina::{HelpLevel, LintPreset, Linter, Locale};
+use vize_linter::{HelpLevel, LintPreset, Linter, Locale};
+use vize_shared_lib::String;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]

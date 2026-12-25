@@ -1,7 +1,7 @@
 use super::format_template_content;
 use crate::options::FormatOptions;
 
-fn format(source: &str) -> vize_l0::String {
+fn format(source: &str) -> vize_shared_lib::String {
     format_template_content(source, &FormatOptions::default())
         .unwrap_or_else(|error| panic!("template formats: {error}"))
 }

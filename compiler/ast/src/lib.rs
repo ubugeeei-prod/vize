@@ -1,4 +1,4 @@
-//! # vize_relief
+//! # vize_ast
 //!
 //! Relief - The sculptured AST surface for Vize.
 //! Vue template Abstract Syntax Tree definitions, errors, and compiler options.
@@ -7,7 +7,7 @@
 //!
 //! **Relief** (/rɪˈliːf/) is a sculptural technique where figures project from a flat
 //! background, creating depth and dimension. Like how relief carving reveals forms
-//! from a surface, `vize_relief` defines the structural forms (AST nodes) that
+//! from a surface, `vize_ast` defines the structural forms (AST nodes) that
 //! represent Vue template syntax.
 //!
 //! ## Features
@@ -33,4 +33,4 @@ pub use options::*;
 pub use relief::*;
 
 /// Re-export allocator types for convenience
-pub use vize_l0::{Allocator, Box as AllocBox, CloneIn, Vec as AllocVec};
+pub use vize_shared_lib::{Allocator, Box as AllocBox, CloneIn, Vec as AllocVec};

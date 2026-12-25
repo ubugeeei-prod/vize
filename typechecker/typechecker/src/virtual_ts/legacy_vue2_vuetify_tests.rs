@@ -1,7 +1,7 @@
 #![expect(clippy::disallowed_methods, reason = "fixtures use std strings")]
 #![expect(clippy::disallowed_types, reason = "fixtures use std strings")]
 use vize_carton::config::VueVersion;
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 use super::{
     VirtualTsCheckOptions, VirtualTsGenerationOptions, VirtualTsOptions,
@@ -10,7 +10,7 @@ use super::{
 
 fn standard_virtual_ts(script: &str, template: &str, options: &VirtualTsOptions) -> String {
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);
@@ -30,7 +30,7 @@ fn legacy_virtual_ts_with_checks(
     check_options: VirtualTsCheckOptions,
 ) -> String {
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);
@@ -89,7 +89,7 @@ fn dialect_virtual_ts(
     dialect: VueVersion,
 ) -> String {
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);
@@ -216,7 +216,7 @@ defineProps<Props>()
 
     let legacy = legacy_virtual_ts(script, template, &VirtualTsOptions::default());
     let previous = include_str!(
-        "snapshots/vize_canon__virtual_ts__legacy_vue2_vuetify_tests__legacy_vue2_unresolved_keyed_props_are_unchecked.snap"
+        "snapshots/vize_typechecker__virtual_ts__legacy_vue2_vuetify_tests__legacy_vue2_unresolved_keyed_props_are_unchecked.snap"
     );
     let (_, previous_legacy) = previous.split_once("\n=== legacy ===\n").unwrap();
     assert_eq!(legacy, previous_legacy, "Vue 2 output stays byte-exact");

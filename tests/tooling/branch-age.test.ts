@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-const command = fileURLToPath(new URL("../../tools/ci/commands/branch-age.ts", import.meta.url));
+const command = fileURLToPath(new URL("../../.x/ci/commands/branch-age.ts", import.meta.url));
 
 test("branch age reads only the requested remote and preserves all refs", (t) => {
   const cwd = mkdtempSync(join(tmpdir(), "vize-branch-age-"));

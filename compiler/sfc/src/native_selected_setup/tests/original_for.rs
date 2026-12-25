@@ -1,7 +1,7 @@
 //! Whole runtime qualification keeps original For/collection/alias custody.
 use super::*;
-use vize_l2::{op::Op, resolution::Usage};
-use vize_l3::decision::dom::{DomChild, DomChildren, DomDependency};
+use vize_ir_l2::{op::Op, resolution::Usage};
+use vize_ir_l3::decision::dom::{DomChild, DomChildren, DomDependency};
 mod class_successor;
 mod refusal;
 
@@ -170,7 +170,7 @@ fn ten_whole_original_for_components_and_maps_are_captured() -> Result<(), Strin
             path,
             serde_json::to_vec_pretty(&serde_json::json!({
             "schema":"vize.native-sfc.original-for-capture",
-            "adapter":"vize_atelier_sfc::compile_native_selected_setup_sfc_dom",
+            "adapter":"vize_compiler_sfc::compile_native_selected_setup_sfc_dom",
             "fixtures":captured}))
             .map_err(|e| cstr!("{e}"))?,
         )

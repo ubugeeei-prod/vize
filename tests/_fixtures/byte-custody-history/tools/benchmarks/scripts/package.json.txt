@@ -1,0 +1,38 @@
+{
+  "name": "@vize/bench",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "generate": "node generate.mjs",
+    "bench:vite": "node vite.ts",
+    "bench:musea": "node musea.mjs",
+    "bench:scale": "node scale.ts",
+    "bench:scale:cache": "node scale/cache-equivalence.ts",
+    "bench:lint": "node lint.ts",
+    "bench:check": "node check.ts",
+    "bench:check-workspace": "node check-workspace.ts",
+    "bench:fmt": "node fmt.ts",
+    "compare-tools": "node compare-tools.mjs"
+  },
+  "devDependencies": {
+    "@golar/vue": "0.1.11",
+    "@iarna/toml": "catalog:repo-tooling",
+    "@typescript-eslint/parser": "8.65.0",
+    "@vitejs/plugin-vue": "catalog:vite-stack",
+    "@vue/compiler-sfc": "catalog:vue-beta",
+    "@vue/compiler-vapor": "catalog:vue-beta",
+    "ajv": "catalog:repo-tooling",
+    "eslint": "10.4.1",
+    "eslint-plugin-vue": "10.9.2",
+    "eslint-plugin-vue-scorecard": "npm:eslint-plugin-vue@10.12.0",
+    "golar": "0.1.11",
+    "oxfmt": "catalog:linting",
+    "prettier": "catalog:repo-tooling",
+    "verter-tsc": "0.0.1-beta.7",
+    "vite": "catalog:vite-stack",
+    "vite-plus": "catalog:vite-stack",
+    "vue": "catalog:vue-beta",
+    "vue-eslint-parser": "10.4.1",
+    "vue-tsc": "3.3.14"
+  }
+}

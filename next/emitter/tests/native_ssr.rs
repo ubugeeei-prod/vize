@@ -1,14 +1,14 @@
-use vize_l0::{Allocator, SourceRoot, Span};
-use vize_l1::embed::Lang;
-use vize_l1_to_l2::native::NativeComponent;
-use vize_l2::file::{Declaration, TemplatePolicy, TemplateScope};
-use vize_l2::lang::js::L2IrProducer;
-use vize_l3::decision::ssr::{SsrUnsupported, build_ssr_file_decisions};
-use vize_l3::decision::{build_decisions, policy::TargetPolicy};
-use vize_l4::module::{ModuleParts, RenderFunctionName, assemble, assemble_template};
-use vize_l4::runtime::{Runtime, vocabulary};
-use vize_l4::targets::ssr::{SsrErrorKind, emit, emit_file};
-use vize_l4::write::{NoLinks, Recorded};
+use vize_compiler_emitter::module::{ModuleParts, RenderFunctionName, assemble, assemble_template};
+use vize_compiler_emitter::runtime::{Runtime, vocabulary};
+use vize_compiler_emitter::targets::ssr::{SsrErrorKind, emit, emit_file};
+use vize_compiler_emitter::write::{NoLinks, Recorded};
+use vize_ir_l1::embed::Lang;
+use vize_ir_l1_to_l2::native::NativeComponent;
+use vize_ir_l2::file::{Declaration, TemplatePolicy, TemplateScope};
+use vize_ir_l2::lang::js::L2IrProducer;
+use vize_ir_l3::decision::ssr::{SsrUnsupported, build_ssr_file_decisions};
+use vize_ir_l3::decision::{build_decisions, policy::TargetPolicy};
+use vize_shared_lib::{Allocator, SourceRoot, Span};
 
 #[derive(Clone, Copy)]
 struct DiagnosticValues;
@@ -22,7 +22,7 @@ impl TemplatePolicy for DiagnosticValues {
     clippy::unwrap_used,
     reason = "invalid original dev fixture must fail construction"
 )]
-fn native_file<'a>(arena: &'a Allocator, source: &'a str) -> vize_l2::file::L2Ir<'a> {
+fn native_file<'a>(arena: &'a Allocator, source: &'a str) -> vize_ir_l2::file::L2Ir<'a> {
     let block = SourceRoot::new(source).unwrap().block(source, 0).unwrap();
     let component = NativeComponent::parse_in(arena, block).unwrap();
     let mut producer = L2IrProducer::new(arena, source).unwrap();
@@ -106,7 +106,7 @@ fn native_complete_modules_match_pinned_ssr_function_bytes_and_original_maps() {
         let sfc = assemble(parts).unwrap().into_document();
         let sfc_map: serde_json::Value =
             serde_json::from_str(&sfc.source_map("NativeSsr.vue", source)).unwrap();
-        let links = |document: &vize_l4::write::EmitDocument| {
+        let links = |document: &vize_compiler_emitter::write::EmitDocument| {
             document.links().iter().map(|link| {
                 serde_json::json!({"authored":{"start":link.authored.start,"end":link.authored.end},"generated":{"start":link.generated.start,"end":link.generated.end},"name":link.name.as_deref(),"segment":link.segment})
             }).collect::<Vec<_>>()

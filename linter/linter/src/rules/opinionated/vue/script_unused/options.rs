@@ -5,11 +5,11 @@
 //! `^_`, as the rule documents. Caught errors have no default pattern.
 
 use regex::Regex;
-use vize_l0::config::{
+use vize_shared_lib::config::{
     NoUnusedScriptVarsOptions as ConfigUnused, PreferConstDestructuring,
     PreferConstOptions as ConfigPreferConst, UnusedArgs, UnusedCaughtErrors, UnusedVarsScope,
 };
-use vize_l0::{String, ToCompactString, cstr};
+use vize_shared_lib::{String, ToCompactString, cstr};
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(super) enum Args {

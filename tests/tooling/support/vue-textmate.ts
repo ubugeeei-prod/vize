@@ -74,13 +74,22 @@ export async function loadVueTextMateGrammar(
     readJson("tests/tooling/fixtures/javascript-regexp.tmLanguage.json"),
   );
   grammars.set("source.sassdoc", readJson("tests/tooling/fixtures/sassdoc.tmLanguage.json"));
-  grammars.set("source.vue", readJson("editors/vscode/syntaxes/vue.tmLanguage.json"));
+  grammars.set(
+    "source.vue",
+    readJson("language_tools/editors/vscode/syntaxes/vue.tmLanguage.json"),
+  );
   grammars.set(
     "source.vue.pattern",
-    readJson("editors/vscode/syntaxes/vue-pattern.tmLanguage.json"),
+    readJson("language_tools/editors/vscode/syntaxes/vue-pattern.tmLanguage.json"),
   );
-  grammars.set("source.vue.script", readJson("editors/vscode/syntaxes/vue-script.tmLanguage.json"));
-  grammars.set("source.art-vue", readJson("editors/vscode/syntaxes/art-vue.tmLanguage.json"));
+  grammars.set(
+    "source.vue.script",
+    readJson("language_tools/editors/vscode/syntaxes/vue-script.tmLanguage.json"),
+  );
+  grammars.set(
+    "source.art-vue",
+    readJson("language_tools/editors/vscode/syntaxes/art-vue.tmLanguage.json"),
+  );
   const configuredGrammarSha256 = createHash("sha256")
     .update(
       JSON.stringify([...grammars.entries()].sort(([left], [right]) => left.localeCompare(right))),

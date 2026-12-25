@@ -1,7 +1,7 @@
 //! Supported model shape selected from the already decomposed original head.
 
 use crate::markup::{AttributeOperandError, DirectiveName, DirectivePrefix};
-use vize_l0::{SourceBlock, Span};
+use vize_shared_lib::{SourceBlock, Span};
 
 #[derive(Clone, Copy)]
 pub(crate) enum ModelModifier {

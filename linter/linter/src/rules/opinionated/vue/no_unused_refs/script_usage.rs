@@ -69,7 +69,7 @@ impl ScriptRefUses {
     }
 
     /// The content of an optional script block, empty when absent.
-    fn block_content<'b>(block: Option<&'b vize_atelier_sfc::SfcScriptBlock<'_>>) -> &'b str {
+    fn block_content<'b>(block: Option<&'b vize_compiler_sfc::SfcScriptBlock<'_>>) -> &'b str {
         block.map_or("", |block| block.content.as_ref())
     }
 

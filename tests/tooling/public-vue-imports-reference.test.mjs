@@ -4,6 +4,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { gunzipSync } from "node:zlib";
+import { roleFolderPath } from "../../.x/support/role-move-source.ts";
 import { sha256, wholeJson } from "./lint-default-correctness-reference.mjs";
 import {
   validateProviderEnvelope,
@@ -53,7 +54,7 @@ await test("pinned whole carriers, public exports and legacy producers retain so
     primary.observer.envelopeContract,
     ...primary.consumers,
   ])
-    assert(fs.existsSync(path.join(root, entry.path)), entry.path);
+    assert(fs.existsSync(path.join(root, roleFolderPath(entry.path))), entry.path);
   for (const entry of corpus.cases) {
     const bytes = read(entry.sourceFile);
     assert.equal(bytes.toString("utf8"), entry.source);
@@ -132,8 +133,14 @@ await test("pinned whole carriers, public exports and legacy producers retain so
   assert.deepEqual(authenticate(primary.sourceProducer.releasedFixture), before);
   // The live producer and export table are shipped code: the archived producer
   // stays pinned, and the live table is checked by its exported names below.
-  assert(fs.existsSync(path.join(root, primary.sourceProducer.path)), primary.sourceProducer.path);
-  const table = fs.readFileSync(path.join(root, primary.compileTimeTable.path), "utf8");
+  assert(
+    fs.existsSync(path.join(root, roleFolderPath(primary.sourceProducer.path))),
+    primary.sourceProducer.path,
+  );
+  const table = fs.readFileSync(
+    path.join(root, roleFolderPath(primary.compileTimeTable.path)),
+    "utf8",
+  );
   const names = [
     ...table.slice(table.indexOf("= &["), table.indexOf("];")).matchAll(/"([^"]+)"/g),
   ].map((m) => m[1]);

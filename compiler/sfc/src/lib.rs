@@ -12,7 +12,7 @@
 //! # Example
 //!
 //! ```ignore
-//! use vize_atelier_sfc::{parse_sfc, compile_sfc, SfcParseOptions, SfcCompileOptions};
+//! use vize_compiler_sfc::{parse_sfc, compile_sfc, SfcParseOptions, SfcCompileOptions};
 //!
 //! let source = r#"
 //! <script setup>
@@ -29,7 +29,7 @@
 //! println!("{}", result.code);
 //! ```
 
-extern crate vize_l0 as vize_carton;
+extern crate vize_shared_lib as vize_carton;
 
 // Core modules - following Vue.js compiler-sfc structure
 pub mod bundler;
@@ -159,11 +159,11 @@ pub use types::{
     SfcDescriptor, SfcError, SfcMacroArtifact, SfcParseOptions, SfcScriptBlock, SfcStyleBlock,
     SfcTemplateBlock, StyleCompileOptions, TemplateCompileOptions,
 };
-pub use vize_l4::targets::dom::DomMode as NativeDomMode;
+pub use vize_compiler_emitter::targets::dom::DomMode as NativeDomMode;
 
 // Re-export key types from dependencies
 pub use vize_atelier_core::CompilerError;
-pub use vize_atelier_dom::compile_template;
+pub use vize_compiler_vdom::compile_template;
 
 #[cfg(test)]
 mod compile_tests;

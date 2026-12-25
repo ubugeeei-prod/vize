@@ -72,8 +72,8 @@ CLI 当前不会输出这个诊断代码，因此这里没有可启用它的 CLI
 
 ## 相关页面
 
-[公开说明](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize/src/commands/explain/snapshots/en.txt)
+[公开说明](https://github.com/ubugeeei-prod/vize/blob/main/cli/vize/src/commands/explain/snapshots/en.txt)
 
-[诊断实现](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_croquis_cf/src/rules/setup_context.rs)
+[诊断实现](https://github.com/ubugeeei-prod/vize/blob/main/semantic/project/src/rules/setup_context.rs)
 
 [跨文件规则索引](../cross-file.md)

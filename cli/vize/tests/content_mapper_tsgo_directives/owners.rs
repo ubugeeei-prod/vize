@@ -2,7 +2,7 @@
 use std::path::{Path, PathBuf};
 
 use serde_json::json;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 pub(super) const COMPONENT: &str = "<script setup lang=\"ts\">\ndefineProps<{ id: 'ok' }>();\ndefineEmits<{ save: [value: number] }>();\n</script>\n<template><div /></template>\n";
 
@@ -138,13 +138,23 @@ pub(super) fn capture_root() -> PathBuf {
     )
 }
 
-pub(super) fn source(newline: &str, prefix: &str, id: &str, handler: &str) -> vize_l0::String {
+pub(super) fn source(
+    newline: &str,
+    prefix: &str,
+    id: &str,
+    handler: &str,
+) -> vize_shared_lib::String {
     cstr!(
         "<script setup lang=\"ts\">{newline}import Comp from './OwnerComp.vue';{newline}const value = 1;{newline}const wrong = (value: string) => {{}};{newline}const correct = (value: number) => {{}};{newline}</script>{newline}<template>{prefix}{newline}<!-- @vue-expect-error -->{newline}<Comp{newline} id=\"{id}\"{newline} @save=\"{handler}\"{newline} @missing=\"correct\"{newline}>{{{{ value.bad }}}}</Comp>{newline}</template>{newline}"
     )
 }
 
-fn calibrate(tsgo: &Path, project: &Path, retained: &Path, failures: &mut Vec<vize_l0::String>) {
+fn calibrate(
+    tsgo: &Path,
+    project: &Path,
+    retained: &Path,
+    failures: &mut Vec<vize_shared_lib::String>,
+) {
     for (index, (id, handler, count)) in [
         ("bad", "wrong", 3),
         ("ok", "wrong", 2),
@@ -191,8 +201,8 @@ fn calibrate(tsgo: &Path, project: &Path, retained: &Path, failures: &mut Vec<vi
     }
 }
 
-fn calibration_expected(id: &str, handler: &str) -> vize_l0::String {
-    let mut output = vize_l0::String::from(
+fn calibration_expected(id: &str, handler: &str) -> vize_shared_lib::String {
+    let mut output = vize_shared_lib::String::from(
         "directives/Owner.vue(12,11): error TS2339: Property 'bad' does not exist on type '1'.\n",
     );
     if handler == "wrong" {
@@ -206,9 +216,9 @@ fn calibration_expected(id: &str, handler: &str) -> vize_l0::String {
 
 // Preserve the previous complete calibration packet, including its duplicate
 // prop diagnostic, as evidence rather than retaining that defect as a law.
-fn historical_calibration_expected(id: &str, handler: &str) -> vize_l0::String {
+fn historical_calibration_expected(id: &str, handler: &str) -> vize_shared_lib::String {
     const BAD_ID: &str = "error TS2322: Type '\"bad\"' is not assignable to type '\"ok\"'.\n";
-    let mut output = vize_l0::String::from(
+    let mut output = vize_shared_lib::String::from(
         "directives/Owner.vue(12,11): error TS2339: Property 'bad' does not exist on type '1'.\n",
     );
     if id == "bad" {
@@ -229,7 +239,7 @@ fn calibrate_plain_typescript(
     tsgo: &Path,
     project: &Path,
     retained: &Path,
-    failures: &mut Vec<vize_l0::String>,
+    failures: &mut Vec<vize_shared_lib::String>,
 ) {
     let config = json!({
         "compilerOptions": { "strict": true, "target": "ES2022", "module": "ESNext", "moduleResolution": "bundler", "noEmit": true },
@@ -252,7 +262,7 @@ fn calibrate_plain_typescript(
                 );
                 std::fs::write(project.join("directives/OwnerReference.ts"), &source).unwrap();
                 let output = super::check_project(tsgo, project, "tsconfig.reference.json");
-                let mut expected = vize_l0::String::default();
+                let mut expected = vize_shared_lib::String::default();
                 if id == "bad" {
                     let offset = source.find("const id").unwrap() + "const ".len();
                     let (line, column) = line_column(&source, offset);

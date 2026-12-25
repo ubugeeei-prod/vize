@@ -60,7 +60,13 @@ function main(): number {
   if (!fs.existsSync(runtime)) throw new Error(`Helix runtime does not exist: ${runtime}`);
 
   const installed = path.join(configHome, "helix", "languages.toml");
-  const packaged = path.join(repositoryRoot, "editors", "helix", "languages.toml");
+  const packaged = path.join(
+    repositoryRoot,
+    "language_tools",
+    "editors",
+    "helix",
+    "languages.toml",
+  );
   if (fs.readFileSync(installed, "utf8") !== fs.readFileSync(packaged, "utf8"))
     throw new Error("Helix must inspect the exact packaged languages.toml");
 

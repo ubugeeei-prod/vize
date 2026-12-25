@@ -9,8 +9,8 @@ import {
   CHANNEL_DEPENDENCY_EXCEPTIONS,
   channelDependencyProblems,
   type DependencyManifest,
-} from "../../tools/support/release/channel-dependencies.ts";
-import { jsrPackages } from "../../tools/support/release/jsr/packages.ts";
+} from "../../.x/support/release/channel-dependencies.ts";
+import { jsrPackages } from "../../.x/support/release/jsr/packages.ts";
 import {
   channelArtifacts,
   NATIVE_PLATFORM_PACKAGES,
@@ -21,8 +21,8 @@ import {
   renderStabilityPage,
   STABILITY_LOCALES,
   stabilityPagePath,
-} from "../../tools/support/release/product-channels.ts";
-import { javascriptRoots } from "../../tools/support/repository-layout.ts";
+} from "../../.x/support/release/product-channels.ts";
+import { javascriptRoots } from "../../.x/support/repository-layout.ts";
 
 const root = path.resolve(import.meta.dirname, "../..");
 
@@ -85,7 +85,7 @@ void test("every publishable npm package and native binary is registered", () =>
 // Manifests whose exact bytes an enforced byte-custody record pins keep those bytes; the
 // registry alone carries their channel until the record moves on.
 const custodyPinned = new Set(
-  readFileSync(path.join(root, "tools/config/byte-custody.tsv"), "utf8")
+  readFileSync(path.join(root, ".x/config/byte-custody.tsv"), "utf8")
     .split("\n")
     .map((line) => line.split("\t"))
     .filter(([, , kind]) => kind === "enforced")
@@ -114,7 +114,8 @@ void test("every publishable crate is registered", () => {
 });
 
 void test("every editor extension, JSR mirror and released npm directory is registered", () => {
-  const extensions = trackedManifests("editors")
+  const extensions = ["language_tools/editors", "gallery/adapters/vscode-art"]
+    .flatMap((directory) => trackedManifests(directory))
     .filter((manifest) => manifest.engines?.vscode !== undefined)
     .map(({ name }) => name)
     .toSorted();
@@ -128,7 +129,7 @@ void test("every editor extension, JSR mirror and released npm directory is regi
   };
   const directories = release.env.RELEASE_JS_PACKAGES.split(" ");
   assert.ok(directories.length > 0);
-  for (const directory of [...directories, "npm/wasm"]) {
+  for (const directory of [...directories, "ffi/wasm"]) {
     const manifest = publicNpm.find(({ file }) => file === `${directory}/package.json`);
     assert.ok(manifest, directory);
     assert.ok(npmProduct(manifest.name), directory);
@@ -140,7 +141,7 @@ void test("the stability pages show the current channel table in every locale", 
     assert.equal(
       readFileSync(stabilityPagePath(root, locale), "utf8"),
       renderStabilityPage(root, locale),
-      `${locale}: run node tools/commands/release/product-channels.ts`,
+      `${locale}: run node .x/commands/release/product-channels.ts`,
     );
 });
 

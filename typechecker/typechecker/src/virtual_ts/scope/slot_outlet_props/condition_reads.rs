@@ -1,8 +1,6 @@
 //! The declared slots each `v-if` branch renders through a `<slot>` outlet.
 
-use vize_relief::{
-    ElementNode, ExpressionNode, IfBranchNode, PropNode, RootNode, TemplateChildNode,
-};
+use vize_ast::{ElementNode, ExpressionNode, IfBranchNode, PropNode, RootNode, TemplateChildNode};
 
 use crate::virtual_ts::expressions::SlotConditionReads;
 

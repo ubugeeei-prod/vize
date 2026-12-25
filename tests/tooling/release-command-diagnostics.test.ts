@@ -15,7 +15,7 @@ function temporary(t: { after: (callback: () => void) => void }) {
 }
 
 const usage = (name: string, rest: string) =>
-  `Usage: node tools/support/release/${name}/main.ts ${rest}\n`;
+  `Usage: node .x/support/release/${name}/main.ts ${rest}\n`;
 
 test("argument errors keep their exact diagnostics and statuses", (t) => {
   const root = temporary(t);
@@ -50,14 +50,14 @@ test("argument errors keep their exact diagnostics and statuses", (t) => {
       [],
       1,
       "",
-      "Usage: node tools/support/release/publish_npm_package_dirs/main.ts <dir>... [--concurrency 1..16] [publish_npm_package flags]\n       node tools/support/release/publish_npm_package_dirs/main.ts --names <dir>...\n",
+      "Usage: node .x/support/release/publish_npm_package_dirs/main.ts <dir>... [--concurrency 1..16] [publish_npm_package flags]\n       node .x/support/release/publish_npm_package_dirs/main.ts --names <dir>...\n",
     ],
     [
       "publish_npm_package_dirs",
       [root, "--concurrency", "17"],
       1,
       "",
-      "Usage: node tools/support/release/publish_npm_package_dirs/main.ts <dir>... [--concurrency 1..16] [publish_npm_package flags]\n       node tools/support/release/publish_npm_package_dirs/main.ts --names <dir>...\n",
+      "Usage: node .x/support/release/publish_npm_package_dirs/main.ts <dir>... [--concurrency 1..16] [publish_npm_package flags]\n       node .x/support/release/publish_npm_package_dirs/main.ts --names <dir>...\n",
     ],
     ["publish_npm_package_dirs", [root], 1, "", `No package directories in: ${root}\n`],
     [

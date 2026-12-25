@@ -1,5 +1,5 @@
 use super::*;
-use vize_atelier_sfc::{native::NativeScssSession, scss::ScssProducts};
+use vize_compiler_sfc::{native::NativeScssSession, scss::ScssProducts};
 
 #[test]
 fn whole_component_reuses_only_the_selected_original_styles_in_document_order() {

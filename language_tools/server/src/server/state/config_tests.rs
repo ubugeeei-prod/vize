@@ -1,4 +1,4 @@
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 use super::ServerState;
 
@@ -16,7 +16,7 @@ fn lsp_corsa_request_bound_uses_workspace_config() {
     assert_eq!(state.lsp_request_timeout_ms(), 90_000);
     assert_eq!(
         state.get_type_checker_config(),
-        vize_l0::config::TypeCheckerConfig::default()
+        vize_shared_lib::config::TypeCheckerConfig::default()
     );
     std::fs::write(
         dir.path().join("vite.config.mjs"),
@@ -110,7 +110,7 @@ fn patterned_template_opt_in_is_reloaded_by_both_config_loaders() {
         ] {
             std::fs::write(
                 dir.path().join("vite.config.mjs"),
-                vize_l0::cstr!("export default {{ vue: {} }};", config).as_bytes(),
+                vize_shared_lib::cstr!("export default {{ vue: {} }};", config).as_bytes(),
             )
             .unwrap();
             load(&state, dir.path());
@@ -157,7 +157,7 @@ fn language_server_legacy_vue2_reaches_logged_lsp_feature_payload() {
     assert!(state.legacy_vue2_enabled());
     assert_eq!(
         state.type_checker_vue_version(),
-        vize_l0::config::VueVersion::V3
+        vize_shared_lib::config::VueVersion::V3
     );
     assert!(state.options_api_enabled());
 
@@ -268,7 +268,7 @@ fn vue_version_2_7_alone_enables_legacy_lowering() {
     assert!(state.legacy_vue2_enabled());
     assert_eq!(
         state.type_checker_vue_version(),
-        vize_l0::config::VueVersion::V2_7
+        vize_shared_lib::config::VueVersion::V2_7
     );
     assert!(
         state.options_api_enabled(),
@@ -291,7 +291,7 @@ fn compiler_compatibility_vue_version_2_alone_enables_legacy_lowering() {
     assert!(state.legacy_vue2_enabled());
     assert_eq!(
         state.type_checker_vue_version(),
-        vize_l0::config::VueVersion::V2
+        vize_shared_lib::config::VueVersion::V2
     );
 }
 
@@ -310,7 +310,7 @@ fn vue_version_3_keeps_legacy_lowering_disabled() {
     assert!(!state.legacy_vue2_enabled());
     assert_eq!(
         state.type_checker_vue_version(),
-        vize_l0::config::VueVersion::V3
+        vize_shared_lib::config::VueVersion::V3
     );
 }
 

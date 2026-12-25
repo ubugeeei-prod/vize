@@ -1,6 +1,6 @@
 use alloc::vec::Vec;
 use oxc_span::GetSpan;
-use vize_l0::{Allocator, SourceRoot, Span};
+use vize_shared_lib::{Allocator, SourceRoot, Span};
 
 use crate::embed::{Grammar, Lang, Shape};
 use crate::framework::vue::LegacyVueVersion;

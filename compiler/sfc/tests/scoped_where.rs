@@ -1,4 +1,4 @@
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     css::{CssCompileOptions, compile_css},
     style::apply_scoped_css,
 };

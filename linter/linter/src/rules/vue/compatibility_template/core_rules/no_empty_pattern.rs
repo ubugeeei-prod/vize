@@ -7,8 +7,8 @@ use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::ir::ByteRange;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l1::markup::entity::EntityContext;
-use vize_relief::{DirectiveNode, ElementNode, InterpolationNode, PropNode};
+use vize_ast::{DirectiveNode, ElementNode, InterpolationNode, PropNode};
+use vize_ir_l1::markup::entity::EntityContext;
 
 mod slot_scope;
 

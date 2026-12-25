@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-import { requireWorkingTypeCheck } from "../../tools/benchmarks/scripts/compare-pr-checker.ts";
+import { requireWorkingTypeCheck } from "../../.x/benchmarks/scripts/compare-pr-checker.ts";
 
 function withBinary(
   source: string,

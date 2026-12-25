@@ -17,7 +17,7 @@ commands {
   summary_path=$(wslpath "$GITHUB_STEP_SUMMARY")
   for entry in "wsl2-ext4=$HOME/vize-cold-pair" "wsl2-windows-mount=$WSL_MOUNT_ROOT/projects"; do
     label=${entry%%=*}
-    node tools/benchmarks/scripts/typecheck-cold-pair.ts \
+    node .x/benchmarks/scripts/typecheck-cold-pair.ts \
       --bin "base=$bin/base/vize" --bin "head=$bin/head/vize" \
       --root "${entry#*=}" --cache-root "$HOME/vize-cold-pair-cache" \
       --projects "$PROJECTS" --runs "$RUNS" --runtime "$RUNTIME" --checkers "$CHECKERS" $ALLOW \

@@ -28,7 +28,7 @@ use oxc_ast_visit::{
 };
 use oxc_semantic::Semantic;
 use oxc_span::Span;
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 
 /// How an object literal was recognized as a Vue object.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]

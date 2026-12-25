@@ -164,8 +164,8 @@ export function createServerDiscovery(
     }
 
     const devPaths = [
-      path.join(context.extensionPath, "..", "..", "target", "release", exeName),
-      path.join(context.extensionPath, "..", "..", "target", "debug", exeName),
+      path.join(context.extensionPath, "..", "..", "..", "target", "release", exeName),
+      path.join(context.extensionPath, "..", "..", "..", "target", "debug", exeName),
       ...getWorkspaceDevPaths(exeName),
     ];
     for (const serverPath of devPaths) {

@@ -6,7 +6,7 @@
 use crate::artifact::L2Template;
 use crate::resolution::{BindingId, ResolutionTable};
 use alloc::boxed::Box;
-use vize_l0::id::NodeId;
+use vize_shared_lib::id::NodeId;
 
 pub(crate) mod build;
 pub(crate) mod region;
@@ -53,7 +53,7 @@ pub use records::{
 ///
 /// Arbitrary declarations cannot establish file ownership:
 /// ```compile_fail,E0451
-/// use vize_l2::{artifact::L2Template, file::L2Ir};
+/// use vize_ir_l2::{artifact::L2Template, file::L2Ir};
 /// fn forge<'a>(artifact: L2Template<'a>, actual: L2Ir<'a>) {
 ///     let _ = L2Ir { artifact, ..actual };
 /// }
@@ -192,7 +192,7 @@ impl<'a> L2Ir<'a> {
 /// A query handle retains the actual file; matching numeric IDs are insufficient.
 ///
 /// ```compile_fail
-/// use vize_l2::{file::{BindingRef, L2Ir}, resolution::BindingId};
+/// use vize_ir_l2::{file::{BindingRef, L2Ir}, resolution::BindingId};
 /// fn forge(l2ir: &L2Ir<'_>) {
 ///     let _ = BindingRef { l2ir, id: BindingId::new(0) };
 /// }
@@ -230,8 +230,8 @@ impl<'f, 'a> BindingRef<'f, 'a> {
 /// A complete expression entry remains associated with its actual factory node.
 ///
 /// ```compile_fail
-/// use vize_l0::id::NodeId;
-/// use vize_l2::file::{L2Ir, L2IrResolution};
+/// use vize_shared_lib::id::NodeId;
+/// use vize_ir_l2::file::{L2Ir, L2IrResolution};
 /// fn forge(l2ir: &L2Ir<'_>) {
 ///     let _ = L2IrResolution { l2ir, node: NodeId::FIRST };
 /// }

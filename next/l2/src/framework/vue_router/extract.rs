@@ -6,7 +6,7 @@ use oxc_ast::ast::{
     ObjectPropertyKind,
 };
 use oxc_span::GetSpan;
-use vize_l0::{Span, String};
+use vize_shared_lib::{Span, String};
 
 use super::path::join_route_path;
 use super::project::Project;

@@ -76,7 +76,7 @@ The existing driver's only changes are one import and a wrapper around its
 complete original local pair. The whole URI/range sorting and exact comparison
 remain intact. The registry, generic laws, subsequent requests, timeouts,
 rename expectations and lifecycle expectations remain byte-identical.
-The [native prop-reference laws](../../../crates/vize_maestro/src/ide/references/corsa_tests/component_props.rs)
+The [native prop-reference laws](../../../language_tools/server/src/ide/references/corsa_tests/component_props.rs)
 remain whole: `cross_file=false` still permits the same Child/parent prop group,
 and the 64 unrelated same-spelling component attributes stay excluded.
 

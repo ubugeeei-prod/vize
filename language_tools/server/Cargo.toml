@@ -1,5 +1,5 @@
 [package]
-name = "vize_maestro"
+name = "vize_language_server"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -12,51 +12,51 @@ metadata.vize.stability = "experimental"
 experimental-lexical-arrow-queries = [
   "experimental-component-listeners",
   "experimental-navigation-products",
-  "vize_l1_to_l2/lexical-arrow-initializers",
+  "vize_ir_l1_to_l2/lexical-arrow-initializers",
 ]
 # Rewrite event rename edits against a retained current component File.
-experimental-component-listeners = ["native", "vize_l1_to_l2/component-listener-queries"]
+experimental-component-listeners = ["native", "vize_ir_l1_to_l2/component-listener-queries"]
 # Share a lossless Vue descriptor and a temporary arena across editor passes.
 experimental-component-passes = []
 # Run scoped component passes against the original buffer of a cancellable request.
 experimental-scoped-component-session = [
   "experimental-component-passes",
   "experimental-native-scss-session",
-  "vize_atelier_sfc/native-scoped-scss",
+  "vize_compiler_sfc/native-scoped-scss",
 ]
 # Reuse original style passes in an explicitly prepared complete component.
 experimental-native-scss-session = [
   "experimental-verified-style-format",
-  "vize_atelier_sfc/native-sfc-scss",
+  "vize_compiler_sfc/native-sfc-scss",
 ]
 experimental-recovered-literal-prefix = [
   "experimental-literal-products",
-  "vize_l2/recovered-literal-prefix",
+  "vize_ir_l2/recovered-literal-prefix",
 ]
 experimental-literal-products = [
-  "vize_canon/verified-literal-assignments",
-  "vize_patina/verified-prefer-const",
+  "vize_typechecker/verified-literal-assignments",
+  "vize_linter/verified-prefer-const",
 ]
 experimental-style-lint-products = [
   "experimental-style-module-products",
-  "vize_patina/observed-style-rules",
+  "vize_linter/observed-style-rules",
 ]
 # Collect required-prop diagnostics from resolved component operations on explicit requests.
-experimental-component-props = ["vize_l1_to_l2/component-prop-queries"]
+experimental-component-props = ["vize_ir_l1_to_l2/component-prop-queries"]
 # Share admitted template operands with Canon for explicitly selected editor products.
-experimental-template-operand-products = ["vize_canon/template-operand-projection"]
-experimental-style-module-products = ["vize_canon/observed-style-modules"]
+experimental-template-operand-products = ["vize_typechecker/template-operand-projection"]
+experimental-style-module-products = ["vize_typechecker/observed-style-modules"]
 experimental-verified-style-format = [
   "experimental-scss-definitions",
   "glyph",
-  "vize_glyph/observed-style",
-  "vize_atelier_sfc/verified-scss-edits",
+  "vize_formatter/observed-style",
+  "vize_compiler_sfc/verified-scss-edits",
 ]
 # Project original SCSS variable definitions for an explicitly selected document revision.
-experimental-scss-definitions = ["vize_atelier_sfc/original-scss-products"]
+experimental-scss-definitions = ["vize_compiler_sfc/original-scss-products"]
 default = ["native", "glyph"]
-glyph = ["dep:vize_glyph"]
-native = ["vize_canon/native", "retained-program"]
+glyph = ["dep:vize_formatter"]
+native = ["vize_typechecker/native", "retained-program"]
 # Original Program/File providers; this does not select navigation endpoints.
 retained-program = []
 # Explicit native Program projection; existing LSP routing stays independent.
@@ -65,35 +65,35 @@ experimental-source-folding = []
 experimental-sfc-folding = []
 # Optional genuine native edit and original Program observation adapters.
 experimental-source-project = []
-experimental-ambient-project = ["native", "vize_canon/ambient-project-declarations"]
+experimental-ambient-project = ["native", "vize_typechecker/ambient-project-declarations"]
 # Publish an explicitly selected diagnostic fix batch against its original open revision.
 experimental-versioned-fixes = [
   "experimental-source-project",
-  "vize_l1/diagnostic-edit-selection",
-  "vize_l1/positioned-edits",
+  "vize_ir_l1/diagnostic-edit-selection",
+  "vize_ir_l1/positioned-edits",
 ]
 # Read one explicitly requested block stage from the open editor revision.
 experimental-resident-blocks = ["vize_incremental/open-block-queries"]
 # Read the paired compiler and lint template analysis from the open source revision.
 experimental-resident-template-passes = ["vize_incremental/resident-template-passes"]
 # Read both the editor outline and import specifiers from each original script.
-experimental-script-queries = ["vize_l1/authored-script-queries"]
+experimental-script-queries = ["vize_ir_l1/authored-script-queries"]
 # Share canonical setup binding facts across explicitly requested code actions.
-experimental-setup-actions = ["vize_l2/script-queries"]
+experimental-setup-actions = ["vize_ir_l2/script-queries"]
 experimental-declaration-products = [
   "native",
-  "vize_canon/authored-declarations",
-  "vize_l1/authored-declarations",
+  "vize_typechecker/authored-declarations",
+  "vize_ir_l1/authored-declarations",
 ]
 experimental-checker-script-queries = [
   "experimental-script-queries",
-  "vize_canon/authored-script-diagnostics",
+  "vize_typechecker/authored-script-diagnostics",
 ]
 # Run the requested checker, editor, formatter and configured lint products on one open revision.
 experimental-script-tools = [
   "experimental-checker-script-queries",
-  "vize_patina/authored-script-rules",
-  "vize_glyph/observed-template",
+  "vize_linter/authored-script-rules",
+  "vize_formatter/observed-template",
   "glyph",
 ]
 # Opt-in same-file JS/TS/Vue queries from original retained native owners.
@@ -101,13 +101,13 @@ experimental-source-navigation = ["experimental-source-project", "retained-progr
 # Explicit definition, references and highlights on the same retained File.
 experimental-navigation-products = [
   "experimental-source-navigation",
-  "vize_l1_to_l2/native-navigation-products",
+  "vize_ir_l1_to_l2/native-navigation-products",
 ]
 # Opt-in legacy Vue (v0.10 / v0.11 / v1 / v2) editor / LSP surface. Not enabled by the
 # default Vue 3 build; turns on the type-checker-side legacy feature too.
-legacy = ["vize_canon/legacy"]
+legacy = ["vize_typechecker/legacy"]
 # Opt-in source counters for the bounded snapshot carrier.
-micro-profiling = ["vize_l0/micro-profiling"]
+micro-profiling = ["vize_shared_lib/micro-profiling"]
 
 [dependencies]
 vize_carton = { workspace = true, features = ["lint-glob"] }
@@ -148,22 +148,22 @@ oxc_syntax.workspace = true
 oxc_diagnostics.workspace = true
 
 # Internal crates
-vize_l0 = { workspace = true }
-vize_l1 = { workspace = true }
-vize_l1_to_l2.workspace = true
-vize_relief.workspace = true
-vize_armature.workspace = true
-vize_atelier_sfc.workspace = true
-vize_atelier_jsx.workspace = true
-vize_glyph = { workspace = true, optional = true }
-vize_patina.workspace = true
-vize_canon = { workspace = true }
-vize_croquis.workspace = true
-vize_l2 = { workspace = true, features = ["router-project-queries"] }
+vize_shared_lib = { workspace = true }
+vize_ir_l1 = { workspace = true }
+vize_ir_l1_to_l2.workspace = true
+vize_ast.workspace = true
+vize_parser.workspace = true
+vize_compiler_sfc.workspace = true
+vize_compiler_jsx.workspace = true
+vize_formatter = { workspace = true, optional = true }
+vize_linter.workspace = true
+vize_typechecker = { workspace = true }
+vize_semantic.workspace = true
+vize_ir_l2 = { workspace = true, features = ["router-project-queries"] }
 # The resident tier (Davinci P5-6a): request paths read memoized SFC
 # descriptors instead of calling `parse_sfc` per request.
 vize_incremental.workspace = true
-vize_musea.workspace = true
+vize_gallery.workspace = true
 
 [target.'cfg(unix)'.dependencies]
 # Anchored no-follow descriptor observations; no new dependency version.
@@ -191,13 +191,13 @@ required-features = ["experimental-versioned-fixes"]
 
 [[test]]
 name = "original_template_requests"
-required-features = ["vize_l1_to_l2/original-template-queries"]
+required-features = ["vize_ir_l1_to_l2/original-template-queries"]
 
 [[test]]
 name = "component_tool_passes"
 required-features = [
   "experimental-scoped-component-session",
   "experimental-literal-products",
-  "vize_l1_to_l2/original-template-queries",
-  "vize_patina/original-template-lint",
+  "vize_ir_l1_to_l2/original-template-queries",
+  "vize_linter/original-template-lint",
 ]

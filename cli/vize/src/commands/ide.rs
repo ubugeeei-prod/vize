@@ -8,7 +8,7 @@ use clap::{Args, Subcommand};
 use std::ffi::OsString;
 use std::path::Path;
 use std::process::Command;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 mod zed_archive;
 #[cfg(test)]

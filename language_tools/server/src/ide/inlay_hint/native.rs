@@ -7,7 +7,7 @@ use crate::ide::corsa_support::{
 };
 use crate::ide::{IdeContext, offset_to_position};
 use tower_lsp::lsp_types::{InlayHint, InlayHintLabel, Range};
-use vize_canon::CorsaBridge;
+use vize_typechecker::CorsaBridge;
 
 impl InlayHintService {
     pub(crate) async fn native_hints(

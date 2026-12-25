@@ -6,11 +6,11 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { captureLiveTransport } from "../../tools/support/compat/nuxt/live-edits-transport.ts";
-import { runEdits } from "../../tools/support/compat/nuxt/live-edits-steps.ts";
-import { cohorts } from "../../tools/support/compat/nuxt/live-edits-hosts.ts";
-import type { DevelopmentHost } from "../../tools/support/compat/nuxt/live-edits-hosts.ts";
-import type { Browser, Page } from "../../tools/support/compat/nuxt/host-types.ts";
+import { captureLiveTransport } from "../../.x/support/compat/nuxt/live-edits-transport.ts";
+import { runEdits } from "../../.x/support/compat/nuxt/live-edits-steps.ts";
+import { cohorts } from "../../.x/support/compat/nuxt/live-edits-hosts.ts";
+import type { DevelopmentHost } from "../../.x/support/compat/nuxt/live-edits-hosts.ts";
+import type { Browser, Page } from "../../.x/support/compat/nuxt/host-types.ts";
 
 const leaf = "http://127.0.0.1:3000/components/LiveLeaf.vue";
 const sha = (body: string) => createHash("sha256").update(body).digest("hex");

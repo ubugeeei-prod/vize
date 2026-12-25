@@ -465,7 +465,7 @@ mod memory_census {
 
     #[cfg(feature = "profiling")]
     fn live_heap_bytes() -> Option<i128> {
-        Some(vize_l0::profiler::allocation_snapshot().net_bytes())
+        Some(vize_shared_lib::profiler::allocation_snapshot().net_bytes())
     }
 
     #[cfg(not(feature = "profiling"))]

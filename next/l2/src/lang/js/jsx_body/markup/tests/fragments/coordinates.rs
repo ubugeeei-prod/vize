@@ -8,7 +8,7 @@ use crate::lang::js::{JsxL2Ir, JsxL2IrProducer, JsxMarkupL2Ir};
 use alloc::{vec, vec::Vec};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::{SourceBlock, SourceRoot, Span, cstr};
+use vize_shared_lib::{SourceBlock, SourceRoot, Span, cstr};
 
 fn native<'a>(
     arena: &'a Allocator,

@@ -5,7 +5,7 @@ use oxc_ast::ast::{Expression, ObjectPropertyKind, PropertyKey};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use vize_carton::{FxHashSet, String};
-use vize_croquis::{BindingType, Croquis};
+use vize_semantic::{BindingType, Croquis};
 
 /// Vue resolves an absent runtime Boolean prop to `false`, including a
 /// Boolean/String constructor union. A type annotation containing `boolean`

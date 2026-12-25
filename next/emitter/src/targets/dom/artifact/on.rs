@@ -12,9 +12,9 @@ use crate::targets::dom::artifact::buf::DomLinks;
 pub(super) use cache::{
     bypasses_component_cache, caches_owned_handler, needs_handler_cache as caches_handler,
 };
-use vize_l0::{SmallVec, String, camelize, capitalize};
-use vize_l2::expr::{ExprRef, OpaqueReason};
-use vize_l2::op::{DynamicName, OnOp};
+use vize_ir_l2::expr::{ExprRef, OpaqueReason};
+use vize_ir_l2::op::{DynamicName, OnOp};
+use vize_shared_lib::{SmallVec, String, camelize, capitalize};
 pub(super) use wrapped::emit_wrapped_handler;
 
 use super::{EmitCx, EmitError, UnsupportedReason as Reason};
@@ -22,7 +22,7 @@ use super::{EmitCx, EmitError, UnsupportedReason as Reason};
 // The checked modifier inventory in `tests/tooling/davinci-v-on-storage.test.ts`
 // selects two inline entries per classifier bucket. Authored directives remain
 // unbounded and spill without changing order or output; the allocation budget in
-// `docs/davinci/plan/budgets.toml` owns the measured proof.
+// `docs/next/plan/budgets.toml` owns the measured proof.
 const OPTION_INLINE_CAP: usize = 2;
 const EVENT_INLINE_CAP: usize = 2;
 const KEY_INLINE_CAP: usize = 2;
@@ -150,7 +150,7 @@ pub(super) fn emit_on_pair<L: DomLinks>(
     {
         let key = event_key_for(on, is_plain_element)?;
         match on.name {
-            Some(vize_l2::op::DynamicName::Static(name)) if L::RECORDING => {
+            Some(vize_ir_l2::op::DynamicName::Static(name)) if L::RECORDING => {
                 cx.push_named_key(key.as_str(), name);
             }
             _ => super::js::push_ident_key(cx, key.as_str()),

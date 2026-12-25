@@ -4,7 +4,7 @@
 
 use super::super::{compile_sfc_batch_for_targets, compile_sfc_batch_with_results};
 use super::{BUILDS, inputs, options, targets, typed_project};
-use vize_atelier_sfc::{begin_type_resolution_batch, join_type_resolution_batch};
+use vize_compiler_sfc::{begin_type_resolution_batch, join_type_resolution_batch};
 
 /// A call that begins a window of its own ends it while the host's is still
 /// open, which moves the process to a new generation. A call that joined

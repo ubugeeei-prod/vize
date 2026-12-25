@@ -19,8 +19,8 @@ use oxc_ast_visit::Visit;
 use oxc_parser::{Parser, ParserReturn};
 use oxc_semantic::{Semantic, SemanticBuilder};
 use oxc_span::SourceType;
-use vize_l0::config::{VOnHandlerAllowed, VOnHandlerKind};
-use vize_l0::{String, cstr};
+use vize_shared_lib::config::{VOnHandlerAllowed, VOnHandlerKind};
+use vize_shared_lib::{String, cstr};
 
 use crate::context::LintContext;
 

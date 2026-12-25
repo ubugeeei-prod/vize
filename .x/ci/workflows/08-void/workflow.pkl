@@ -7,23 +7,23 @@ on {
     branches = List("main")
     paths = new Listing {
       ".github/workflows/08-void.yml"
-      "tools/support/compat/void/**"
-      "tools/support/compat/nuxt/source-binding*"
-      "npm/builder/vite/**"
-      "npm/native/**"
-      "crates/vize/src/commands/check/**"
-      "crates/vize/src/commands/fmt/**"
-      "crates/vize/src/commands/lint/**"
+      ".x/support/compat/void/**"
+      ".x/support/compat/nuxt/source-binding*"
+      "builders/vite/**"
+      "ffi/node/**"
+      "cli/vize/src/commands/check/**"
+      "cli/vize/src/commands/fmt/**"
+      "cli/vize/src/commands/lint/**"
     }
   }
   push {
     branches = List("main")
     paths = new Listing {
       ".github/workflows/08-void.yml"
-      "tools/support/compat/void/**"
-      "tools/support/compat/nuxt/source-binding*"
-      "npm/builder/vite/**"
-      "npm/native/**"
+      ".x/support/compat/void/**"
+      ".x/support/compat/nuxt/source-binding*"
+      "builders/vite/**"
+      "ffi/node/**"
       for (sources in layout.rustSources) {
         sources
       }
@@ -64,16 +64,16 @@ jobs {
         }
       }
       ci.use("./.github/actions/setup-rust-script")
-      ci.command("Build and capture the actual source native compiler", "vp run --no-cache --filter './npm/native' build:debug")
+      ci.command("Build and capture the actual source native compiler", "vp run --no-cache --filter './ffi/node' build:debug")
       new Dynamic {
         name = "Build the candidate Vite adapter"
-        `working-directory` = "npm/builder/vite"
+        `working-directory` = "builders/vite"
         run = "vp pack"
       }
       ci.command("Build the candidate CLI", "cargo build --profile ci -p vize")
       new Dynamic {
         name = "Install the pinned Void app"
-        `working-directory` = "tools/support/compat/void/fixtures/void-vue"
+        `working-directory` = ".x/support/compat/void/fixtures/void-vue"
         run = "npm ci --no-audit --no-fund"
       }
       ci.use("./.github/actions/setup-ubuntu-archive")
@@ -84,7 +84,7 @@ jobs {
       }
       new Dynamic {
         name = "Verify build, workerd SSR, dev HMR, check parity, lint and fmt"
-        run = #"vp env exec node tools/support/compat/void/void-vue-build.ts "$RUNNER_TEMP/void-vue-proof" target/ci/vize"#
+        run = #"vp env exec node .x/support/compat/void/void-vue-build.ts "$RUNNER_TEMP/void-vue-proof" target/ci/vize"#
       }
       new Dynamic {
         name = "Upload Void evidence"

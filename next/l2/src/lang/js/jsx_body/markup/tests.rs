@@ -12,7 +12,7 @@ use crate::{
 use alloc::{vec, vec::Vec};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::{Allocator, SourceRoot, Span, cstr};
+use vize_shared_lib::{Allocator, SourceRoot, Span, cstr};
 
 type Law = Result<(), &'static str>;
 
@@ -75,7 +75,7 @@ fn producer<'a>(
     Ok(producer)
 }
 
-fn facts(l2ir: &L2Ir<'_>) -> vize_l0::String {
+fn facts(l2ir: &L2Ir<'_>) -> vize_shared_lib::String {
     let units: Vec<_> = l2ir
         .units()
         .iter()

@@ -64,7 +64,7 @@ async function execute(source: string, artifacts: string, final: FinalContext): 
   const frozen = guard.contract === frozenObserverReplay;
   const sourceState = guard.evidence;
   const helpers = helperGuard(source, artifacts);
-  const docSource = readFileSync(join(source, "crates/vize/src/upstream_style.rs"));
+  const docSource = readFileSync(join(source, "cli/vize/src/upstream_style.rs"));
   writeFileSync(join(artifacts, "public-doc-source.bin"), docSource);
   assertDocSourceNames(docSource, docNames);
   const bundleRaw = readFileSync(join(source, dataPrefix, "bundle.json"));
@@ -95,7 +95,7 @@ async function execute(source: string, artifacts: string, final: FinalContext): 
       [
         "--test",
         "--test-reporter=tap",
-        join(source, "crates/vize/src/upstream_style/provider.test.ts"),
+        join(source, "cli/vize/src/upstream_style/provider.test.ts"),
       ],
       source,
       artifacts,
@@ -189,7 +189,7 @@ async function execute(source: string, artifacts: string, final: FinalContext): 
       [
         "--test",
         "--test-reporter=tap",
-        join(source, "crates/vize/src/upstream_style/provider-domain.test.ts"),
+        join(source, "cli/vize/src/upstream_style/provider-domain.test.ts"),
       ],
       source,
       artifacts,

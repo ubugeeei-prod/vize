@@ -26,7 +26,7 @@ import {
   type ModelSsrContext,
 } from "./support/native-original-input-model-sfc-ssr-boundary.ts";
 
-const fixtureRoot = new URL("../../crates/vize_atelier_sfc/tests/fixtures/", import.meta.url);
+const fixtureRoot = new URL("../../compiler/sfc/tests/fixtures/", import.meta.url);
 const inputRaw = fs.readFileSync(
   new URL("native_original_input_model_modifier_inputs.json", fixtureRoot),
   "utf8",

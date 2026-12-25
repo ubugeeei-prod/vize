@@ -1,7 +1,7 @@
 //! Isolated original-goal parser counters; no timing-based acceptance claim.
 use serde_json::json;
-use vize_atelier_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
-use vize_l0::profiler::global_profiler;
+use vize_compiler_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+use vize_shared_lib::profiler::global_profiler;
 
 fn main() {
     let profiler = global_profiler();

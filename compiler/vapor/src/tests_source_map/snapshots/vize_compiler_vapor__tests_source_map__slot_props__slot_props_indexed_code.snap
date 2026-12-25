@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_vapor/src/tests_source_map/slot_props.rs
+source: compiler/vapor/src/tests_source_map/slot_props.rs
 expression: code
 ---
 import { createSlot as _createSlot, txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';

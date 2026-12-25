@@ -1,8 +1,8 @@
 use super::support::*;
-use vize_l0::Span;
-use vize_patina::{
+use vize_linter::{
     HelpLevel, LintPreset, Linter, Locale, Rule, Severity, rules::vue::NoDeprecatedInlineTemplate,
 };
+use vize_shared_lib::Span;
 
 #[test]
 fn original_native_element_input_and_complete_output_survive_all_configured_views() {

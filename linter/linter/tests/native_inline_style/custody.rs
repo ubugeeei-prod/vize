@@ -1,11 +1,11 @@
 use super::support::{FILENAME, LOCALES, NeverLookup, complete, native, parity, selected};
 use std::{borrow::Cow, cell::Cell};
-use vize_l0::{Allocator, cstr, diag::MessageLookup};
-use vize_l1::markup::check_fidelity;
-use vize_patina::{
+use vize_ir_l1::markup::check_fidelity;
+use vize_linter::{
     Linter,
     native::{NativeLintRefusal, NativeSyntaxLint},
 };
+use vize_shared_lib::{Allocator, cstr, diag::MessageLookup};
 
 #[test]
 fn equal_foreign_owners_refuse_before_lookup_and_preserve_original_custody() {

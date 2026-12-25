@@ -1,4 +1,4 @@
-use vize_croquis::Scope;
+use vize_semantic::Scope;
 
 use super::super::emit::SlotParameterGeneratedParts;
 use crate::virtual_ts::types::VizeMapping;

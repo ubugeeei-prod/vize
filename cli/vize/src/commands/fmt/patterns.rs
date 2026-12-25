@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use vize_l0::dialect::FileKind;
+use vize_shared_lib::dialect::FileKind;
 
 /// Data formats the formatter reads beside Vize source kinds.
 const DATA_EXTENSIONS: &[&str] = &["json", "jsonc", "yaml", "yml", "md", "markdown"];
@@ -40,7 +40,7 @@ pub(super) fn default_fmt_patterns() -> Vec<std::string::String> {
         .filter(|extension| !is_unimplemented_document_extension(extension));
     sources
         .chain(data)
-        .map(|extension| vize_l0::cstr!("./**/*.{extension}").into())
+        .map(|extension| vize_shared_lib::cstr!("./**/*.{extension}").into())
         .collect()
 }
 
@@ -68,7 +68,7 @@ mod tests {
             "vue", "js", "mjs", "cjs", "ts", "mts", "cts", "jsx", "tsx", "tsrx", "json", "jsonc",
         ]
         .iter()
-        .map(|extension| vize_l0::cstr!("./**/*.{extension}"))
+        .map(|extension| vize_shared_lib::cstr!("./**/*.{extension}"))
         .collect::<Vec<_>>();
 
         assert_eq!(default_fmt_patterns(), expected);

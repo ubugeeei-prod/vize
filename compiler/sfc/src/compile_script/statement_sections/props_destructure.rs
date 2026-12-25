@@ -15,7 +15,7 @@ fn retained_call<'a, 's, const REACTIVE: bool>(
         return None;
     }
     let call = unwrap_call_expression(init)?;
-    let name = vize_l2::framework::vue::direct_callee(call)?;
+    let name = vize_ir_l2::framework::vue::direct_callee(call)?;
     let replacement = match name.name.as_str() {
         "defineProps" if !REACTIVE => "__props",
         "withDefaults" => "__props",

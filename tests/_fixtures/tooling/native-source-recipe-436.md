@@ -14,21 +14,21 @@ recipe selection; it grants no hosted compiler or release acceptance.
 `native-current-recipe-8231.sh` preserves the complete current step from signed
 actual main `b41811e3b33676f68a0843a693c9ed4898f2e86a`, including the nine declared
 CLI targets and every downstream command/flag. Its SHA256 is
-`397a7119bdeab7cecdb7e1f7c5ed62b8df1232005fcd3d538ac6f20bf761fb13`.
+`90f4645525e3dac69c86fd915eefb267106e9b25a17645d13c0d4e9d0fee642c`.
 The original full bytes and digest remain immutable controls.
 
 `native-current-recipe-8253.sh` independently authors the complete ten-target
 successor by adding only `--test check_tsconfig_bom_cli` after the last existing
 target. All original nine targets and downstream bytes remain unchanged; the
 fixture law verifies this complete additive relation. Its SHA256 is
-`b2bd7c08e90ca1625044d09cbe221c22f8a8344be8c4347854acb73a66dfc05f`.
+`c561b3892c69ebd168558c84e3cb2796bd57d9efb198986735a0f751d009f90e`.
 At the BOM layer the wrapper executes that complete successor once; a version-only
 source that deletes its new target is rejected. Neither fixture is derived from
 an executing producer's response or grants hosted native acceptance.
 
 `native-current-recipe-ignore-3984.sh` adds only
 `--test check_tsconfig_ignore_cli` to the complete ten-target successor. Its SHA256
-is `8a2b3e2ffc52c4a80a3c02ae15cede5d8c15fd3415a2368aa1974135703e9c56`.
+is `89e399cc551baacc2429126842e8a52a44fb598c780f067e32f2528aaac1c0f7`.
 The nine- and ten-target files, digests and complete additive laws remain fixed.
 The configured-ignore layer must execute the whole eleven-target recipe once;
 version-only sources that remove either new target are rejected.

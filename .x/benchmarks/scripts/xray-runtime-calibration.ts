@@ -13,7 +13,7 @@ const root = resolve(dirname(driver), "../../..");
 assert(process.env.RUNNER_TEMP);
 const out = join(process.env.RUNNER_TEMP, "xray-runtime-calibration");
 mkdirSync(out);
-const source = join(root, "tools/benchmarks/observers/xray-calibration.rs");
+const source = join(root, ".x/benchmarks/observers/xray-calibration.rs");
 const sha = (file: string) => createHash("sha256").update(readFileSync(file)).digest("hex");
 const save = (file: string, value: unknown) =>
   writeFileSync(join(out, file), JSON.stringify(value, null, 2));

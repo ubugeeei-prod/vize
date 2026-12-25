@@ -2,7 +2,7 @@
 //!
 //! Serializes the profiler's span, counter, and allocation data into the
 //! stable JSON shape committed at
-//! `docs/davinci/plan/profile-export.schema.json` (the `--profile-json` CLI
+//! `docs/next/plan/profile-export.schema.json` (the `--profile-json` CLI
 //! contract). The export is size-budgeted following the
 //! `vize_doctor::ai_context` conventions: hard entry limits applied in
 //! deterministic order, with every omission accounted for in an explicit
@@ -12,8 +12,8 @@ mod assemble;
 
 use serde::Serialize;
 
-use vize_l0::String;
-use vize_l0::profiler::{AllocationSnapshot, Profiler, SpanAttribution};
+use vize_shared_lib::String;
+use vize_shared_lib::profiler::{AllocationSnapshot, Profiler, SpanAttribution};
 
 /// Current `schema_version` stamped into every export.
 pub const PROFILE_EXPORT_SCHEMA_VERSION: u64 = 1;
@@ -214,7 +214,7 @@ pub struct ProfileExportAllocationOperations {
 
 /// Versioned, deterministic machine-readable profile report.
 ///
-/// Shape is committed at `docs/davinci/plan/profile-export.schema.json`;
+/// Shape is committed at `docs/next/plan/profile-export.schema.json`;
 /// bump [`PROFILE_EXPORT_SCHEMA_VERSION`] with any incompatible change.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize)]
 pub struct ProfileExport {
@@ -222,7 +222,7 @@ pub struct ProfileExport {
     /// Profiling-only; ordinary builds preserve the existing serialized shape.
     #[cfg(feature = "micro-profiling")]
     #[serde(skip_serializing_if = "Option::is_none")]
-    pub micro: Option<Vec<vize_l0::profiler::micro::Entry>>,
+    pub micro: Option<Vec<vize_shared_lib::profiler::micro::Entry>>,
     /// Export format version.
     pub schema_version: u64,
     /// Producing tool. Always `"vize"`.
@@ -270,8 +270,8 @@ pub fn export_report(profiler: &Profiler, options: &ProfileExportOptions) -> Pro
         let mut report = report;
         // Micros belong to this process's global profiling window only.
         // Local profiler exports never acquire another collector.
-        if core::ptr::eq(profiler, vize_l0::profiler::global_profiler()) {
-            let entries = vize_l0::profiler::micro::snapshot();
+        if core::ptr::eq(profiler, vize_shared_lib::profiler::global_profiler()) {
+            let entries = vize_shared_lib::profiler::micro::snapshot();
             if !entries.is_empty() {
                 report.micro = Some(entries);
             }

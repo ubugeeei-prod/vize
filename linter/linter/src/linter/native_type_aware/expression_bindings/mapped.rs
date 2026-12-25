@@ -3,8 +3,10 @@
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
-use vize_canon::virtual_ts::{ProjectionFeatures, ProjectionMeta, ProjectionSpanKind, VizeMapping};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
+use vize_typechecker::virtual_ts::{
+    ProjectionFeatures, ProjectionMeta, ProjectionSpanKind, VizeMapping,
+};
 
 use super::TypeAwareDocument;
 
@@ -293,7 +295,7 @@ fn comment_stripped_expression_matches(
     else {
         return false;
     };
-    let stripped = vize_croquis::drawer::strip_js_comments(authored_expression);
+    let stripped = vize_semantic::drawer::strip_js_comments(authored_expression);
     matches!(&stripped, std::borrow::Cow::Owned(_)) && stripped.as_ref() == generated
 }
 

@@ -5,7 +5,7 @@ use std::cell::RefCell;
 use vize_carton::{
     CompactString, FxHashMap, FxHashSet, String, append, camelize, capitalize, cstr,
 };
-use vize_croquis::Croquis;
+use vize_semantic::Croquis;
 
 use super::component_reference::{contains_compact_name, has_type_only_component_candidate};
 use super::generator::extract_declared_name;
@@ -49,7 +49,7 @@ pub(super) fn needs_imported_names(
     summary: &Croquis,
     type_only: &FxHashSet<CompactString>,
 ) -> bool {
-    vize_croquis::facts::used_component_name_list(summary)
+    vize_semantic::facts::used_component_name_list(summary)
         .iter()
         .any(|name| {
             has_type_only_component_candidate(type_only, name)
@@ -64,7 +64,7 @@ impl Aliases {
         type_only: &FxHashSet<CompactString>,
         imported: &FxHashSet<&str>,
     ) -> Self {
-        let names = vize_croquis::facts::used_component_name_list(summary);
+        let names = vize_semantic::facts::used_component_name_list(summary);
         let inline_names: FxHashSet<&str> = options
             .auto_import_stubs
             .iter()

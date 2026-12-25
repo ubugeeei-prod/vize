@@ -1,5 +1,5 @@
 ---
-source: crates/vize_l1_to_l2/tests/hoist_pass_remarks.rs
+source: crates/vize_ir_l1_to_l2/tests/hoist_pass_remarks.rs
 expression: "$crate :: folio :: Folio ::\nprint_to_string(& run.remarks, $crate :: folio :: FolioMode :: Full,)"
 ---
 [remarks]

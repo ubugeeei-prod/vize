@@ -1,5 +1,5 @@
 // Reproduce the source-only import of an Oxc formatter crate from exact official Git objects.
-// Usage: node tools/support/dependencies/upstream-oxc-formatter.ts OXC_CLONE [CRATE]
+// Usage: node .x/support/dependencies/upstream-oxc-formatter.ts OXC_CLONE [CRATE]
 // CRATE is `oxc_formatter` (default) or `oxc_formatter_core`.
 import { spawnSync } from "node:child_process";
 import { mkdirSync, existsSync, writeFileSync } from "node:fs";
@@ -11,7 +11,7 @@ if (!source) throw new Error("Supply the verified OXC source clone");
 const crate = process.argv[3] ?? "oxc_formatter";
 if (crate !== "oxc_formatter" && crate !== "oxc_formatter_core")
   throw new Error(`Unsupported Oxc formatter crate: ${crate}`);
-const target = path.resolve(`upstream/forks/${crate}`);
+const target = path.resolve(`.x/upstream/forks/${crate}`);
 if (existsSync(target)) throw new Error("Refusing to overwrite existing vendor source");
 function git(...args: string[]): Buffer {
   const result = spawnSync("git", ["-C", source, ...args], { maxBuffer: 8 * 1024 * 1024 });

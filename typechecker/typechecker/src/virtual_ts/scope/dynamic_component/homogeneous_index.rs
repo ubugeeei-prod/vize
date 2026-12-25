@@ -1,7 +1,7 @@
 //! Consume exact original-Program entry identity without changing the indexing expression.
 use oxc_ast::ast::Expression;
-use vize_croquis::{Croquis, croquis::ComponentUsage};
-use vize_relief::{ExpressionNode, RootNode};
+use vize_ast::{ExpressionNode, RootNode};
+use vize_semantic::{Croquis, croquis::ComponentUsage};
 
 pub(super) fn value(
     summary: &Croquis,
@@ -23,7 +23,7 @@ pub(super) fn value(
     else {
         return None;
     };
-    let property = vize_croquis::facts::components::homogeneous_index_property(
+    let property = vize_semantic::facts::components::homogeneous_index_property(
         summary,
         object.name.as_str(),
         usage.scope_id,
@@ -36,9 +36,9 @@ pub(super) fn value(
 
 #[cfg(test)]
 mod tests {
-    use vize_armature::parse;
     use vize_carton::{Allocator, cstr};
-    use vize_croquis::{Drawer, DrawerOptions};
+    use vize_parser::parse;
+    use vize_semantic::{Drawer, DrawerOptions};
 
     // An object spelled like the alias is never admitted, so the annotation
     // cannot name the alias it declares.

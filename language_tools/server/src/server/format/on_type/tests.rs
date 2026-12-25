@@ -36,8 +36,8 @@ fn edits_at(source: &str, line: u32) -> Option<Vec<TextEdit>> {
         source,
         "/App.vue",
         Position::new(line, 0),
-        &vize_glyph::FormatOptions::default(),
-        vize_glyph::VueVersion::V3,
+        &vize_formatter::FormatOptions::default(),
+        vize_formatter::VueVersion::V3,
     )
 }
 

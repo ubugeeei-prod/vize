@@ -40,8 +40,8 @@
 mod calls;
 
 use crate::markup::surface_source::{DecodedSource, directive, element_verbatim};
-use vize_l0::String;
-use vize_l1::markup::{Element, SurfaceChild, SurfaceTree};
+use vize_ir_l1::markup::{Element, SurfaceChild, SurfaceTree};
+use vize_shared_lib::String;
 
 pub(crate) use calls::TemplateCall;
 
@@ -202,7 +202,7 @@ impl Walker<'_> {
 /// back to the whole expression, whose identifier tokens include the source as
 /// well as the aliases. Over-collecting only suppresses calls.
 fn push_for_aliases(source: &str, out: &mut Vec<String>) {
-    if let Some(parsed) = vize_croquis::drawer::parse_v_for_scope_expression(source) {
+    if let Some(parsed) = vize_semantic::drawer::parse_v_for_scope_expression(source) {
         out.extend(parsed.value_bindings);
         out.extend(parsed.key_alias);
         out.extend(parsed.index_alias);

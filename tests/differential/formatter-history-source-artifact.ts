@@ -3,14 +3,14 @@ import { resolvePreservedDynamicAttributeSnapshot } from "./formatter-dynamic-at
 import fs from "node:fs";
 import path from "node:path";
 import { sha256 } from "./manifest.mjs";
-import { currentSourcePath } from "../../tools/support/source-layout-relocations.ts";
+import { currentSourcePath } from "../../.x/support/source-layout-relocations.ts";
 import { validateRootCommentSnapshotTransition } from "./formatter-root-comment-reference.ts";
 import { resolvePreservedLayoutSource } from "./formatter-history-layout-artifact.ts";
 import {
   resolvePreservedJsonLayoutSource,
   validatePreservedJsonLayoutWitness,
 } from "./formatter-json-layout-source.ts";
-import { stripRust } from "../../tools/support/compat/davinci/lib/rust-source.ts";
+import { stripRust } from "../../.x/support/compat/next/lib/rust-source.ts";
 import {
   resolveSoleChildVueSource,
   validateSoleChildVueWitness,
@@ -20,9 +20,9 @@ import {
 // The original pins remain authoritative. `currentSha256` records the owner at
 // the time it was preserved; later edits only need the preserved functions.
 export const PRESERVED_FORMATTER_SOURCE = {
-  owner: "crates/vize_glyph/tests/preserve_authored_content.rs",
+  owner: "formatter/formatter/tests/preserve_authored_content.rs",
   originalSha256: "9affca9435fc96cc470bf07840c71ed17844629c3361749484c893269855fa5d",
-  currentSha256: "f6b9060822826c8a3942ce9a7c40f5876bf82fb7b2bfef81f10ff3c68aec8ec0",
+  currentSha256: "5620350645fbd1a031ac9eba2a77817269e85f07401eae498cf071707feab6e4",
   originalAsset:
     "tests/_fixtures/differential/formatter-history/source-witnesses/preserve_authored_content.cc87.txt",
   revisions: [
@@ -49,37 +49,37 @@ const FUNCTIONS = [
     "retains_authored_css_color_spellings",
     "ae191cfc05fd31ed38e73a1b7762919923dadb7d4e1bb10098019974c02b55fc",
     "3a39a25742ce3dc0c9be4350deb98dfb3a8dd230a1d60e4e9798129b7a9f1066",
-    "1bb7e9ad11d4b1ba8359209f2a94056600c90cc326fb225a65f37a08ebd30eec",
+    "05fb7592a7fd31b0e0f20e0c9623a0d825e473a2ae57ff3a5691d79e454ba0ac",
   ],
   [
     "retains_color_functions_and_hex_without_touching_strings_or_urls",
     "5f25c9ba09e658927d57fae21cae1bd7a4f2a914baabe536c08417c6e2a631b8",
     "95f60ba293ee24bcb27087f13cb08d7df0906d4a2dff1f8361a0e2b2ba8e13a9",
-    "c6553a41b80069bbd5449301a21cfd21479e4ecc37d4a8b02a10fed857a1cf17",
+    "626b0aeb37b8109151dff71639fb07dc99dafad4081dbedd9fbb0815310a4e3b",
   ],
   [
     "retains_authored_css_color_spellings_in_sfc",
     "cacbb449c8728b44229fe57ce9641d83cb21b519bc992f8f9d7054c6e7e02486",
     "260697cac771272786635a79cd2e666bc5de174303f13ef4cb304f9f54719939",
-    "a36198f3ca2b10fc48cc32e4a53c70aacf20a12f968ed1256b550f42a675875b",
+    "38b4ce1771b8785718419c110bf31d7be105f9a816b8d8ed3443adf8630b195c",
   ],
   [
     "css_formatting_keeps_media_features_values_and_nested_selectors",
     "3f6a9b403d26482dd668c08f659cde0410a27e2b732015926938dde1b412a828",
     "3143dfb478b430951ae7b350ca61045b1ab7d9f0099cc12685d86909c9bc258a",
-    "6f2f564b7edcb36fa17eccc7658ed90e2ef781cac5a282cb94b1f1c34aa94e96",
+    "d59b63ac9aaad5f9d805c65ba897e93b8513310b077216bf95ddbf935bf75668",
   ],
   [
     "scoped_css_keeps_implicit_nested_selectors",
     "4723f6a59d2b7f834abec08279909191159a4090f495d32f456cf10f3bdd0c4e",
     "b9b84fa951043112fa376877cee3ffe905e2c5493c5ceb5b9967fa10570958f6",
-    "0c87c9be7227664fb40d7c3079c7c363e3386017bba88ea607cce6514e22ef98",
+    "59f31e1dc13682017f46fe95c31955c56838ca4a1fc7fc4dd26610e876b410f0",
   ],
   [
     "css_comment_keeps_preceding_blank_line",
     "1b991a9ea3143da526eb1a82b585548ccdf641174e5afec33fe55f54c76df070",
-    "5868c0cf19c7651096cd733f3f7e6b65b063bb3b465a89f270739729c4595e89",
-    "f837d3f507e7744b6847cc8f76b9228aa524be7c731143ffac40233ee9ec192b",
+    "7d832daebe9b908cf70ab0871b93188559c9a8c413c71287884d9640369cd588",
+    "d0c318d7b79e25db06262dff1e3d45e667fecd3ef48a038ed93657251a0a798b",
   ],
 ] as const;
 
@@ -134,7 +134,7 @@ function preservedSource(root: string, originalSha256: string) {
     assert(after.toString().endsWith(split[1]!), "original fixed-point suffix changed");
     const snapshot = sourceBytes(
       root,
-      `crates/vize_glyph/tests/snapshots/preserve_authored_content__${name}.snap`,
+      `formatter/formatter/tests/snapshots/preserve_authored_content__${name}.snap`,
     );
     if (!validateRootCommentSnapshotTransition(root, name, snapshot, snapshotHash)) {
       assert.equal(sha256(snapshot), snapshotHash, "preserved snapshot bytes changed");

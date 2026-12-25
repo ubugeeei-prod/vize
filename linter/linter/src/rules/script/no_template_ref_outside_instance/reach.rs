@@ -1,7 +1,7 @@
 //! Where each `useTemplateRef` call runs, from the owners the walk recorded.
 
 use oxc_syntax::symbol::SymbolId;
-use vize_l0::FxHashSet;
+use vize_shared_lib::FxHashSet;
 
 use super::owners::{DeferredApi, Owner, Walk};
 use super::template_uses::template_uses;

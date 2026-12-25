@@ -2,7 +2,7 @@
 
 use super::{configuration, configure, example, reference_root};
 use serde_json::Value;
-use vize_patina::{OutputFormat, format_results};
+use vize_linter::{OutputFormat, format_results};
 
 #[test]
 fn newly_documented_rule_examples_preserve_all_twenty_four_public_report_packets() {

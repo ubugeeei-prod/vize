@@ -1,6 +1,6 @@
 use super::{ChildView, SelectedTemplateComponent, TextValueError as Kind};
 use crate::markup::{Element, ElementClose, SurfaceChild, TemplateGrammar, Token};
-use vize_l0::{SourceBlock, Span};
+use vize_shared_lib::{SourceBlock, Span};
 
 /// Only original immutable arena addresses survive wrapper movement.
 pub(super) struct Origin<'a> {

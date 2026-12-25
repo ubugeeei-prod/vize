@@ -1,4 +1,4 @@
-use vize_l1::container::vue::boundary::{CompatBlockLocation, split_blocks};
+use vize_ir_l1::container::vue::boundary::{CompatBlockLocation, split_blocks};
 
 #[derive(Debug, PartialEq, Eq)]
 struct Block {

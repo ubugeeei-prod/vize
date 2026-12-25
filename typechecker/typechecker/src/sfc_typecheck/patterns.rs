@@ -1,5 +1,5 @@
-use vize_croquis::patterns::PatternDiagnostic;
-use vize_relief::{PropNode, RootNode, TemplateChildNode};
+use vize_ast::{PropNode, RootNode, TemplateChildNode};
+use vize_semantic::patterns::PatternDiagnostic;
 
 /// A disabled experimental directive must not be silently treated as an
 /// ordinary custom directive by a type-checking entry point.

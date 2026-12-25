@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_vapor/src/s3/tests/models.rs
+source: compiler/vapor/src/s3/tests/models.rs
 expression: code
 ---
 import { createDynamicComponent as _createDynamicComponent } from 'vue';

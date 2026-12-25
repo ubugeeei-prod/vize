@@ -30,16 +30,17 @@ const TOOLS_UNAVAILABLE: &str =
     "Promise.reject(new Error(\"plugin tools are not part of the config runtime\"))";
 
 /// The config evaluation runtime.
-pub(in crate::config::loader) fn vite_runtime() -> Result<vize_l0::String, &'static str> {
+pub(in crate::config::loader) fn vite_runtime() -> Result<vize_shared_lib::String, &'static str> {
     assemble(super::VITE_RUNTIME, false)
 }
 
 /// The runtime of `vize plugin inspect` and the lint sidecar, which also carry the plugin tools.
-pub(in crate::config::loader) fn vite_tools_runtime() -> Result<vize_l0::String, &'static str> {
+pub(in crate::config::loader) fn vite_tools_runtime()
+-> Result<vize_shared_lib::String, &'static str> {
     assemble(super::VITE_RUNTIME, true)
 }
 
-fn assemble(runtime: &str, tools: bool) -> Result<vize_l0::String, &'static str> {
+fn assemble(runtime: &str, tools: bool) -> Result<vize_shared_lib::String, &'static str> {
     assemble_with(runtime, tools, REGISTRY, CAPABILITIES)
 }
 
@@ -50,18 +51,18 @@ fn assemble_with(
     tools: bool,
     registry: &str,
     capabilities: &str,
-) -> Result<vize_l0::String, &'static str> {
+) -> Result<vize_shared_lib::String, &'static str> {
     let capabilities = (CAPABILITIES_PATH, capabilities);
     // `plugin-host.js`: everything config evaluation needs, in dependency order.
     let plugin_host = [CANONICAL, capabilities, PLAN];
     // `plugin-tools.js`: the host plus inspection and lint jobs, in dependency order.
     let plugin_tools = [CANONICAL, capabilities, PLAN, INSPECT, LINT];
-    let mut source = vize_l0::String::with_capacity(VALIDATION.len() + runtime.len() + 1);
+    let mut source = vize_shared_lib::String::with_capacity(VALIDATION.len() + runtime.len() + 1);
     for (_, module) in OWNED {
         append_module(module, &OWNED, true, &mut source, registry)?;
         source.push('\n');
     }
-    let mut body = vize_l0::String::with_capacity(runtime.len());
+    let mut body = vize_shared_lib::String::with_capacity(runtime.len());
     append_module(runtime, &OWNED, false, &mut body, registry)?;
     if body.contains(PLUGIN_HOST_IMPORT) {
         body = body
@@ -87,13 +88,16 @@ fn assemble_with(
 /// # Errors
 ///
 /// A bundled module whose imports cannot be resolved.
-pub fn plugin_tools_module() -> Result<vize_l0::String, &'static str> {
+pub fn plugin_tools_module() -> Result<vize_shared_lib::String, &'static str> {
     let capabilities = (CAPABILITIES_PATH, CAPABILITIES);
     bundle(&[CANONICAL, capabilities, PLAN, INSPECT, LINT], REGISTRY)
 }
 
-fn bundle(modules: &[(&str, &str)], registry: &str) -> Result<vize_l0::String, &'static str> {
-    let mut bundle = vize_l0::String::default();
+fn bundle(
+    modules: &[(&str, &str)],
+    registry: &str,
+) -> Result<vize_shared_lib::String, &'static str> {
+    let mut bundle = vize_shared_lib::String::default();
     for (_, module) in modules {
         append_module(module, modules, true, &mut bundle, registry)?;
         bundle.push('\n');
@@ -103,11 +107,14 @@ fn bundle(modules: &[(&str, &str)], registry: &str) -> Result<vize_l0::String, &
 
 /// A dynamic import of one bundled module. The source travels as a JSON string
 /// literal and is URL-encoded only when the import actually runs.
-fn lazy_import(modules: &[(&str, &str)], registry: &str) -> Result<vize_l0::String, &'static str> {
+fn lazy_import(
+    modules: &[(&str, &str)],
+    registry: &str,
+) -> Result<vize_shared_lib::String, &'static str> {
     let bundle = bundle(modules, registry)?;
     let literal = serde_json::to_string(bundle.as_str())
         .map_err(|_| "unencodable plugin module in the product runtime")?;
-    let mut import = vize_l0::String::from(
+    let mut import = vize_shared_lib::String::from(
         "import(\"data:text/javascript;charset=utf-8,\" + encodeURIComponent(",
     );
     import.push_str(&literal);
@@ -120,7 +127,7 @@ fn append_module(
     module: &str,
     owned: &[(&str, &str)],
     is_owned: bool,
-    output: &mut vize_l0::String,
+    output: &mut vize_shared_lib::String,
     registry: &str,
 ) -> Result<(), &'static str> {
     let mut rest = module;

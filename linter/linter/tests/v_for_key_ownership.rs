@@ -1,9 +1,9 @@
 //! Rule ownership controls minimized from the pinned release real-project matrix.
 
 use serde::Deserialize;
-use vize_l0::String;
-use vize_patina::rules::vue::{RequireVForKey, ValidVFor};
-use vize_patina::{HelpLevel, JsxLang, Linter, RuleRegistry};
+use vize_linter::rules::vue::{RequireVForKey, ValidVFor};
+use vize_linter::{HelpLevel, JsxLang, Linter, RuleRegistry};
+use vize_shared_lib::String;
 
 use crate::v_for_key_capture;
 use v_for_key_capture::{whole_packet, write_capture};

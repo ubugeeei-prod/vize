@@ -3,8 +3,8 @@ use super::{tests::options, *};
 use crate::source_project::SourceSnapshotCache;
 use serde_json::{Value, json};
 use tower_lsp::lsp_types::Url;
-use vize_l0::line_index::LineIndex;
-use vize_l1::container::Vue;
+use vize_ir_l1::container::Vue;
+use vize_shared_lib::line_index::LineIndex;
 
 #[test]
 #[ignore = "writes actual typed hovers for the stdio comparison"]

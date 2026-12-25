@@ -6,7 +6,7 @@ import { compileBatch, compileFile } from "./compiler.ts";
 for (const name of ["Page", "global", "mixed", "local", "alias", "shadowed"]) {
   const source = fs.readFileSync(
     new URL(
-      `../../../../tests/_fixtures/differential/compiler/page-meta-runtime/${name}.vue.txt`,
+      `../../../tests/_fixtures/differential/compiler/page-meta-runtime/${name}.vue.txt`,
       import.meta.url,
     ),
     "utf8",

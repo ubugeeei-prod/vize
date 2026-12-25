@@ -1,6 +1,6 @@
 //! Independent L3 reference: the C-23 graph checker and the P3-15 scheduling
 //! contract over the P3-4 trace semantics. It reads only committed pages and
-//! never calls `vize_l3`, so the Rust producers are checked against a second
+//! never calls `vize_ir_l3`, so the Rust producers are checked against a second
 //! implementation of the same contract. The dependency-free modules are also
 //! included by `l3_reference/kani.rs`, which proves their laws.
 #![expect(

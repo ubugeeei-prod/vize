@@ -49,7 +49,7 @@ The workflow token has only contents/actions read and issues write permissions.
 Run this in a checkout with current remote-tracking refs for the repository under review.
 
 ```sh
-node tools/ci/commands/branch-age.ts --remote origin --base main --days 90
+node .x/ci/commands/branch-age.ts --remote origin --base main --days 90
 ```
 
 The JSON report lists branches whose tip commit is at least 90 full days old,
@@ -66,7 +66,7 @@ Authenticate with `gh auth login`, then run from the repository root:
 
 ```sh
 GITHUB_REPOSITORY=ubugeeei-prod/vize GH_TOKEN="$(gh auth token)" \
-  node tools/ci/commands/ci-cost.ts --workflow check.yml --runs 30
+  node .x/ci/commands/ci-cost.ts --workflow check.yml --runs 30
 ```
 
 The command makes read-only API requests. It reports execution minutes per run,
@@ -102,8 +102,8 @@ can exceed its encoding limit after tests and coverage thresholds succeed.
 Edit a workflow's Pkl source, identified by its generated header, then run:
 
 ```sh
-node tools/commands/generate/repository-config.ts
-node tools/commands/generate/repository-config.ts --check
+node .x/commands/generate/repository-config.ts
+node .x/commands/generate/repository-config.ts --check
 ```
 
 Use the existing Actions checks for workflow validation, affected tooling tests,
@@ -119,7 +119,7 @@ records all registry advisory matches, including development tools and fixed
 compatibility oracles. Its successful collection does not mean dependencies are
 healthy; triage the raw paths and source receipts before proposing changes.
 
-The [source selector](../../tools/support/compat/github/plan-source-checks.ts)
+The [source selector](../../.x/support/compat/github/plan-source-checks.ts)
 classifies the exact cost/health/inventory reporting commands and their owned
 workflows as tooling inputs. Their [boundary tests](../../tests/tooling/observability-source-scope.test.ts)
 retain the compiler baseline, reporting regressions and all mixed product

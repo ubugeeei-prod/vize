@@ -9,7 +9,7 @@ use oxc_ast::ast::{
 use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::{SourceType, Span};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 pub(super) enum Target {
     Import { specifier: String, exported: String },
@@ -169,7 +169,7 @@ mod tests {
                 let project = crate::test_support::tempdir().unwrap();
                 let target = project.path().join("index.ts");
                 fs::write(&target, target_source).unwrap();
-                let source: std::string::String = vize_l0::cstr!(
+                let source: std::string::String = vize_shared_lib::cstr!(
                     "<script setup lang=\"ts\">\nimport {local} from './index';\n</script>\n<template><{local} /></template>"
                 ).into();
                 let uri = Url::from_file_path(project.path().join("App.vue")).unwrap();

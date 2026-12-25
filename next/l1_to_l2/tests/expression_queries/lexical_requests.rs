@@ -3,15 +3,15 @@ use super::component_projection::{Site, draw_descriptor, original, retained_prod
 use davinci_harness::alloc::measure;
 use oxc_span::SourceType;
 use std::{hint::black_box, time::Instant};
-use vize_l0::{
-    Allocator, SourceRoot, Span,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::container::vue::DescriptorOptions;
-use vize_l1_to_l2::native_file::lower_sfc_with_lexical_initializers;
-use vize_l2::{
+use vize_ir_l1::container::vue::DescriptorOptions;
+use vize_ir_l1_to_l2::native_file::lower_sfc_with_lexical_initializers;
+use vize_ir_l2::{
     file::{DeclarationKind, InitializerKind},
     query::ComponentListenerIssue,
+};
+use vize_shared_lib::{
+    Allocator, SourceRoot, Span,
+    config::{VueDialect, VueVersion},
 };
 
 use super::lexical_symbols as oracle;
@@ -27,7 +27,7 @@ struct Event {
 type Products = (oracle::Symbols, Vec<Site>, Vec<Event>);
 
 fn independent(source: &str, resolved_sites: bool) -> Products {
-    let descriptor = vize_atelier_sfc::parse_sfc(source, Default::default()).unwrap();
+    let descriptor = vize_compiler_sfc::parse_sfc(source, Default::default()).unwrap();
     let setup = descriptor.script_setup.as_ref().unwrap();
     let block = SourceRoot::new(source)
         .unwrap()
@@ -45,7 +45,7 @@ fn independent(source: &str, resolved_sites: bool) -> Products {
         Vec::new()
     };
     let mut events = Vec::new();
-    for site in vize_croquis::facts::component_usage_slice(&analysis) {
+    for site in vize_semantic::facts::component_usage_slice(&analysis) {
         for e in &site.events {
             events.push(Event {
                 name: e.name.to_string(),

@@ -6,6 +6,6 @@ commands {
   module.strictMode
   #"""
   export VIZE_BABEL_PACKED_PLUGIN=$(find "$RUNNER_TEMP/babel-plugin/packed" -maxdepth 1 -name '*.tgz' -print -quit)
-  node npm/native/scripts/test-preparation.mjs node --test npm/builder/babel/test/style-guards.test.ts
+  node ffi/node/scripts/test-preparation.mjs node --test builders/babel/test/style-guards.test.ts
   """#
 }

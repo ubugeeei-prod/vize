@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 
-const ui = createRequire(new URL("../../../npm/ui/package.json", import.meta.url));
+const ui = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
 const data = (code: string) =>
   `data:text/javascript;base64,${Buffer.from(code).toString("base64")}`;
 let sequence = 0;

@@ -5,11 +5,11 @@ use crate::{
     attribute_policy::{ImageAltMessages, ImageAltPolicy},
     native::{IMG_ALT_RULE, NativeLintFinding},
 };
-use vize_l0::{Span, diag::MessageLookup};
-use vize_l2::{
+use vize_ir_l2::{
     op::{BindingOp, DynamicName, Namespace, Op},
     walk::NodeRef,
 };
+use vize_shared_lib::{Span, diag::MessageLookup};
 
 struct PendingImage {
     policy: ImageAltPolicy,
@@ -29,7 +29,7 @@ impl NativeCanonicalLint<'_, '_> {
         &self,
         messages: &impl MessageLookup,
     ) -> Result<Vec<NativeLintFinding>, NativeCanonicalLintRefusal> {
-        vize_l0::profile!(
+        vize_shared_lib::profile!(
             "patina.native.canonical.img_alt",
             self.check_img_alt(messages)
         )

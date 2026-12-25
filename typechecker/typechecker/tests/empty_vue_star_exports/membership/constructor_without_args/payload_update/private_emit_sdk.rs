@@ -27,9 +27,7 @@ fn load_uncached() -> Value {
     assert_eq!(record["files"].as_array().unwrap().len(), 5);
     assert_eq!(record["newAssets"].as_array().unwrap().len(), 1);
     for asset in record["newAssets"].as_array().unwrap() {
-        let current =
-            fs::read_to_string(support::source(asset["path"].as_str().unwrap()))
-                .unwrap();
+        let current = fs::read_to_string(support::source(asset["path"].as_str().unwrap())).unwrap();
         let current =
             super::emit_member_infer::source_before(asset["path"].as_str().unwrap(), current);
         let current = super::generic_event_specialization::source_before(

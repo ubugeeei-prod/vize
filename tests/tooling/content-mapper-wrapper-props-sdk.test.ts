@@ -27,8 +27,8 @@ for (const [extension, declaration] of [
       fs.mkdirSync(path.join(directory, "node_modules"));
       fs.writeFileSync(path.join(directory, "package.json"), '{"type":"module"}\n');
       for (const [name, target] of [
-        ["vue", path.join(root, "npm/cli/node_modules/vue")],
-        ["vize", path.join(root, "npm/cli")],
+        ["vue", path.join(root, "cli/npm/vize/node_modules/vue")],
+        ["vize", path.join(root, "cli/npm/vize")],
       ]) {
         fs.symlinkSync(
           target!,
@@ -41,7 +41,7 @@ for (const [extension, declaration] of [
       fs.writeFileSync(path.join(directory, "Foo.tsx"), projection);
       const specifier =
         extension === "ts"
-          ? path.join(root, "npm/cli/virtual-ts.js").split(path.sep).join("/")
+          ? path.join(root, "cli/npm/vize/virtual-ts.js").split(path.sep).join("/")
           : "vize/virtual-ts";
       const content = `import type { DefineComponent } from "vue";
 import type { $ComponentRawProps } from ${JSON.stringify(specifier)};
@@ -89,7 +89,7 @@ const unknownOverride: $ComponentRawProps<LazyFoo, unknown> = { arbitrary: true 
         expected,
         JSON.stringify(actual),
       );
-      const sdk = path.join(root, "npm/cli", `virtual-ts.d.${declaration}`);
+      const sdk = path.join(root, "cli/npm/vize", `virtual-ts.d.${declaration}`);
       assert.ok(program.getSourceFile(sdk), `checked the installed ${declaration} export`);
     } finally {
       fs.rmSync(directory, { recursive: true, force: true });

@@ -1,6 +1,6 @@
 use super::*;
-use vize_l1_to_l2::LegacyCaps;
-use vize_l4::targets::dom::artifact::{DomEmitOptions, emit_dom_source_with_options};
+use vize_compiler_emitter::targets::dom::artifact::{DomEmitOptions, emit_dom_source_with_options};
+use vize_ir_l1_to_l2::LegacyCaps;
 
 #[test]
 fn a_root_component_matches_the_shipped_snapshot() {
@@ -69,7 +69,7 @@ function render(_ctx, _cache, $props, $setup, $data, $options) {
 #[test]
 fn a_matching_custom_element_pattern_emits_an_element_not_a_component() {
     let allocator = Allocator::new();
-    let patterns = [vize_l0::String::from("ion-*")];
+    let patterns = [vize_shared_lib::String::from("ion-*")];
     let options = DomEmitOptions {
         custom_element_patterns: &patterns,
         ..DomEmitOptions::DEFAULT

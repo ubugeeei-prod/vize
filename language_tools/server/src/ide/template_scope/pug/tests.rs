@@ -33,7 +33,10 @@ fn mapped_scopes_keep_nearest_declarations_and_complete_local_names() {
     for language in ["pug", "jade", "PUG", "JADE"] {
         for newline in ["\n", "\r\n"] {
             let source = SOURCE
-                .replace("lang=\"pug\"", &vize_l0::cstr!("lang=\"{language}\""))
+                .replace(
+                    "lang=\"pug\"",
+                    &vize_shared_lib::cstr!("lang=\"{language}\""),
+                )
                 .replace('\n', newline);
             let state = ServerState::new();
             let uri = Url::parse("file:///tmp/Scopes.vue").unwrap();
@@ -106,7 +109,7 @@ fn mapped_scopes_keep_nearest_declarations_and_complete_local_names() {
 fn multiline_attributes_and_encoded_preceding_values_keep_exact_identifiers() {
     for newline in ["\n", "\r\n"] {
         for quote in ['\'', '"'] {
-            let source = vize_l0::cstr!("<script setup>const 条目 = 0; const rows = [];</script>\n<template lang=\"jade\">\nli(\n  :title={quote}a < b && c{quote}\n  v-for={quote}(条目, index) in rows{quote}\n) 🧭{{{{ 条目 }}}}\n</template>").replace('\n', newline);
+            let source = vize_shared_lib::cstr!("<script setup>const 条目 = 0; const rows = [];</script>\n<template lang=\"jade\">\nli(\n  :title={quote}a < b && c{quote}\n  v-for={quote}(条目, index) in rows{quote}\n) 🧭{{{{ 条目 }}}}\n</template>").replace('\n', newline);
             let state = ServerState::new();
             let uri = Url::parse("file:///tmp/Multiline.vue").unwrap();
             let offset = source.rfind("条目").unwrap();
@@ -131,7 +134,7 @@ fn iterable_expression_does_not_see_its_own_alias_and_refused_pug_has_no_scope()
         "li(v-for=\"item in item\") {{ item }}",
         "mixin broken(item)\n  li {{ item }}",
     ] {
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<script setup>const item = [];</script><template lang=\"pug\">\n{body}\n</template>"
         );
         let state = ServerState::new();

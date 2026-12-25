@@ -7,8 +7,8 @@
 
 use crate::virtual_ts::types::{VizeMapping, VizeSubSpan};
 use vize_carton::append;
-use vize_croquis::croquis::TemplateExpression;
-use vize_croquis::drawer::strip_js_comments_with_offsets;
+use vize_semantic::croquis::TemplateExpression;
+use vize_semantic::drawer::strip_js_comments_with_offsets;
 
 /// Sub-spans for `emitted`, the stripped text of authored `source` written at
 /// `generated_start`. Empty when nothing was stripped or `emitted` is not a

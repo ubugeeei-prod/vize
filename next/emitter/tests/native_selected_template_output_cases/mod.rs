@@ -1,15 +1,15 @@
 //! Original admission and an independent Source Map v3 position decoder.
 
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{
+use vize_compiler_emitter::targets::dom::TemplateDomOutput;
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     markup::{SelectedTemplateComponent, SurfaceChild, SurfaceParseOptions},
 };
-use vize_l2::lang::js::{NativeInterpolationInput, NativeTemplateL2Ir, NativeTemplateOwner};
-use vize_l4::targets::dom::TemplateDomOutput;
+use vize_ir_l2::lang::js::{NativeInterpolationInput, NativeTemplateL2Ir, NativeTemplateOwner};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
+};
 
 #[track_caller]
 pub(super) fn check(condition: bool) -> Result<(), &'static str> {

@@ -1,6 +1,6 @@
 use super::selected;
 use crate::markup::{AttributeOperandError, ConditionKind};
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn original_header_recovery_and_verbatim_precede_head_and_expression_selection() {

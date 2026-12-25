@@ -70,7 +70,7 @@ use crate::diagnostic::{LintDiagnostic, Severity};
 use crate::linter::sfc_scripts::BlockSemantic;
 use oxc_ast::ast::Program;
 use oxc_ast_visit::Visit;
-use vize_l0::{CompactString, cstr};
+use vize_shared_lib::{CompactString, cstr};
 
 use self::owners::{Owner, Walk};
 use self::reach::Placement;

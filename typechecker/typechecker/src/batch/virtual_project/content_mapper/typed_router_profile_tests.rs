@@ -1,6 +1,6 @@
 use serde_json::json;
 use sha2::{Digest, Sha256};
-use vize_l0::profiler::{Metrics, global_profiler};
+use vize_shared_lib::profiler::{Metrics, global_profiler};
 
 use crate::{
     ContentMapperProjectConfiguration, generate_vue_content_mapper_transform_with_project_context,

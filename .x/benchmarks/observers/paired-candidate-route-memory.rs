@@ -4,7 +4,7 @@
 use std::{fs::OpenOptions, io::Write, mem::size_of, path::Path};
 
 use serde::Serialize;
-use vize_canon::{PackageRoute, PackageRouteBinding, PackageRouteSource};
+use vize_typechecker::{PackageRoute, PackageRouteBinding, PackageRouteSource};
 
 #[derive(Default, Serialize)]
 struct Counts {

@@ -1,11 +1,11 @@
 //! All original outside inputs remain whole current attempts, including lazy.
 
 use serde_json::{Value, json};
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     compile_native_selected_setup_sfc_dom, compile_native_setup_ssr_sfc,
     compile_native_vapor_setup_sfc,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 pub(super) fn capture() -> (Vec<Value>, Vec<String>) {
     let mut rows = Vec::new();

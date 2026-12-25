@@ -1,9 +1,9 @@
 //! Original handler source coordinates, borrowed only from the full L1 owner.
 
 use oxc_ast::ast::FunctionBody;
-use vize_l0::Span;
-use vize_l1::embed::SourceError;
-use vize_l1::embed::syntax::RetainedHandlerBody;
+use vize_ir_l1::embed::SourceError;
+use vize_ir_l1::embed::syntax::RetainedHandlerBody;
+use vize_shared_lib::Span;
 
 use super::ReferenceSource;
 

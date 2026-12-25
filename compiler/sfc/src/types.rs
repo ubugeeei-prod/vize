@@ -3,7 +3,7 @@
 //! Zero-copy design using borrowed strings for maximum parsing performance.
 
 #[doc(inline)]
-pub use vize_croquis::sfc::{
+pub use vize_semantic::sfc::{
     BindingMetadata, BindingType, BlockLocation, PadOption, SfcCustomBlock, SfcDescriptor,
     SfcError, SfcParseOptions, SfcScriptBlock, SfcStyleBlock, SfcTemplateBlock,
 };
@@ -169,7 +169,7 @@ pub struct TemplateCompileOptions {
 
     /// Compiler options. Their `directive_contracts` (#13074) reach the
     /// VDOM, SSR and Vapor template compilers alike.
-    pub compiler_options: Option<vize_atelier_dom::DomCompilerOptions>,
+    pub compiler_options: Option<vize_compiler_vdom::DomCompilerOptions>,
 }
 
 /// Experimental SFC compiler options kept separate from [`SfcCompileOptions`]

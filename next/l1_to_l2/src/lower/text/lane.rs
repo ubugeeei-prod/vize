@@ -5,8 +5,8 @@
 
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::{Allocator, SourceBlock, Span, String};
-use vize_l1::markup::{Element, SurfaceChild, Token};
+use vize_ir_l1::markup::{Element, SurfaceChild, Token};
+use vize_shared_lib::{Allocator, SourceBlock, Span, String};
 
 use super::condense::plan_whitespace;
 use super::leading_newline::normalize_special_text;

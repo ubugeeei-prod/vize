@@ -3,7 +3,7 @@
 //! A resolved file dialect becomes target options once, before an emitter is
 //! selected. Emitters consume these booleans and never rematch input variants.
 
-use vize_l0::{
+use vize_shared_lib::{
     FileDialect, ProfileKind, TemplateSyntaxMode, config::VueVersion, dialect::VueDialect,
 };
 
@@ -43,7 +43,7 @@ impl TargetOptions {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use vize_l0::Lang;
+    use vize_shared_lib::Lang;
 
     #[test]
     fn output_policy_keeps_vue3_projection_and_vue2_runtime_distinct() {

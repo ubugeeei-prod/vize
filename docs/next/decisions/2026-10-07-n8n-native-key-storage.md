@@ -43,7 +43,7 @@ source and merge-queue checks; source inventory growth grants no budget waiver.
 Reviewed source SHA-256 identities:
 
 - `emit/prefix/rewrite.rs`: `38938c816a762ad183ff0c86370a24732b64605e46c40105b6b0012d48b67c0b`
-- `emit/prefix/rewrite/reparse.rs`: `cba3d55ffd4058171d5cf7fb186ac08b75050ff1bd8d2656bdd737336937ea66`
+- `emit/prefix/rewrite/reparse.rs`: `0b86cfeceb7717eec5e995bafd42abb051de0616eab6087b894b724d10f82978`
 - `emit/vif.rs`: `bfc36cef244d8dfa1d102688cd01b0ddcc98f2e9801467dca90515301937789d`
 - `emit/vif/keys.rs`: `2677b2085d1ee654160fcf3224f777511f23ab1151f09e1b87e728c884713b8b`
 

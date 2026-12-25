@@ -8,7 +8,7 @@ use crate::virtual_ts::{
     types::VizeMapping,
 };
 use vize_carton::{FxHashSet, String, cstr};
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 const SCRIPT: &str = "import Comp from './Comp.vue'; const value = 1; const noop = () => {};";
 type Output = (String, Vec<VizeMapping>, Vec<VizeSemanticLink>);
@@ -39,7 +39,7 @@ fn render_generic_projection(
     generic_parameters: Option<&GenericParameters>,
 ) -> Output {
     let allocator = vize_carton::Allocator::new();
-    let (root, errors) = vize_armature::parse(&allocator, template);
+    let (root, errors) = vize_parser::parse(&allocator, template);
     assert!(errors.is_empty(), "{errors:?}");
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);

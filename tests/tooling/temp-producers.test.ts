@@ -15,7 +15,7 @@ import {
   parseInventory,
   rustProductLines,
   scanTree,
-} from "../../tools/ci/commands/temp-producers.ts";
+} from "../../.x/ci/commands/temp-producers.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const header = inventoryColumns.join("\t");
@@ -51,7 +51,7 @@ test("cfg(test) items are not product code", () => {
     "fn product() { let _ = tempfile::tempdir(); }",
     "fn after() { let _ = std::env::temp_dir(); }",
   ]);
-  assert.equal(countSites("crates/a/src/lib.rs", source), 2);
+  assert.equal(countSites("compiler/a/src/lib.rs", source), 2);
 });
 
 test("comments and string literals are not sites", () => {
@@ -60,31 +60,31 @@ test("comments and string literals are not sites", () => {
     'let label = "tempfile::tempdir()";',
     "let dir = tempfile::Builder::new().tempdir()?; // the one site",
   ].join("\n");
-  assert.equal(countSites("crates/a/src/lib.rs", rust), 1);
+  assert.equal(countSites("compiler/a/src/lib.rs", rust), 1);
   const script = [
     "// os.tmpdir() is avoided here",
     'const label = "mkdtempSync(";',
     'const dir = fs.mkdtempSync(path.join(os.tmpdir(), "x-"));',
   ].join("\n");
-  assert.equal(countSites("npm/a/src/index.ts", script), 1);
+  assert.equal(countSites("integrations/a/src/index.ts", script), 1);
 });
 
 test("only product sources are in scope", () => {
   assert.deepEqual(
     [
-      "crates/vize/src/commands/node_module.rs",
-      "crates/vize/src/commands/check/runner/tests.rs",
-      "crates/vize/src/commands/check/runner/shell_tests.rs",
-      "crates/vize/tests/cli.rs",
-      "crates/vize/build.rs",
-      "npm/cli/src/cli.ts",
-      "npm/cli/src/cli.test.ts",
-      "npm/cli/scripts/release.ts",
-      "npm/builder/vite-musea/src/art.fixtures.ts",
-      "npm/linter/oxlint/src/test-support/fixture-dir.ts",
-      "tools/ci/commands/temp-producers.ts",
+      "cli/vize/src/commands/node_module.rs",
+      "cli/vize/src/commands/check/runner/tests.rs",
+      "cli/vize/src/commands/check/runner/shell_tests.rs",
+      "cli/vize/tests/cli.rs",
+      "cli/vize/build.rs",
+      "cli/npm/vize/src/cli.ts",
+      "cli/npm/vize/src/cli.test.ts",
+      "cli/npm/vize/scripts/release.ts",
+      "gallery/adapters/vite-plugin/src/art.fixtures.ts",
+      "linter/adapters/oxlint/src/test-support/fixture-dir.ts",
+      ".x/ci/commands/temp-producers.ts",
     ].filter(inScope),
-    ["crates/vize/src/commands/node_module.rs", "npm/cli/src/cli.ts"],
+    ["cli/vize/src/commands/node_module.rs", "cli/npm/vize/src/cli.ts"],
   );
 });
 
@@ -92,20 +92,20 @@ test("a module declared under cfg(test) is skipped with its children", () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-temp-producers-"));
   try {
     const files = new Map([
-      ["crates/a/src/lib.rs", "mod product;\n#[cfg(test)]\nmod checks;\n"],
-      ["crates/a/src/product.rs", "fn f() { let _ = tempfile::tempdir(); }\n"],
-      ["crates/a/src/checks.rs", "fn f() { let _ = tempfile::tempdir(); }\n"],
-      ["crates/a/src/checks/deep.rs", "fn f() { let _ = tempfile::tempdir(); }\n"],
+      ["compiler/a/src/lib.rs", "mod product;\n#[cfg(test)]\nmod checks;\n"],
+      ["compiler/a/src/product.rs", "fn f() { let _ = tempfile::tempdir(); }\n"],
+      ["compiler/a/src/checks.rs", "fn f() { let _ = tempfile::tempdir(); }\n"],
+      ["compiler/a/src/checks/deep.rs", "fn f() { let _ = tempfile::tempdir(); }\n"],
     ]);
     for (const [file, source] of files) {
       fs.mkdirSync(path.dirname(path.join(root, file)), { recursive: true });
       fs.writeFileSync(path.join(root, file), source);
     }
     const found = scanTree(root, [...files.keys()]);
-    assert.deepEqual([...found], [["crates/a/src/product.rs", 1]]);
+    assert.deepEqual([...found], [["compiler/a/src/product.rs", 1]]);
     const unlisted = compare(found, parseInventory(`${header}\n`));
     assert.deepEqual(unlisted.map(describe), [
-      `crates/a/src/product.rs: 1 unlisted temp site(s); add a row to ${inventoryPath}`,
+      `compiler/a/src/product.rs: 1 unlisted temp site(s); add a row to ${inventoryPath}`,
     ]);
   } finally {
     fs.rmSync(root, { recursive: true, force: true });

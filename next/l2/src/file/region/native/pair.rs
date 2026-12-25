@@ -9,10 +9,10 @@ use crate::file::{
 use crate::lang::js::NativeTemplateIssueKind as Kind;
 use crate::op::{Attribute, Namespace};
 use core::ops::DerefMut;
-use vize_l0::{Span, Vec, id::NodeId};
-use vize_l1::markup::{
+use vize_ir_l1::markup::{
     ChildView, ChildrenView, ElementView, SelectedTemplateComponent, SurfaceChild,
 };
+use vize_shared_lib::{Span, Vec, id::NodeId};
 
 #[cfg(test)]
 mod composite_tests;

@@ -7,8 +7,8 @@
 
 use super::Parser;
 use super::compat_reference::parse_with_compat as parse_with_adapter;
-use vize_l0::Allocator;
-use vize_relief::options::ParserOptions;
+use vize_ast::options::ParserOptions;
+use vize_shared_lib::Allocator;
 
 fn assert_parser_parity_with_options(source: &str, document: bool, options: ParserOptions) {
     let old_allocator = Allocator::new();
@@ -82,7 +82,7 @@ fn shared_lexer_adapter_preserves_parser_ast_and_diagnostics() {
         "<p>{{{ rawHtml }}} and {{ text }}</p>",
         false,
         ParserOptions {
-            dialect: vize_l0::config::VueVersion::V1,
+            dialect: vize_shared_lib::config::VueVersion::V1,
             ..ParserOptions::default()
         },
     );

@@ -2,11 +2,11 @@
 
 use super::{format, preservation::assert_preserved, retained};
 use oxc_ast::ast::Expression;
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     ExpressionRefusal, LineEnding, PrintOptions, expression_document, print,
 };
-use vize_l0::{Allocator, SourceRoot, Span};
-use vize_l1::embed::Lang;
+use vize_ir_l1::embed::Lang;
+use vize_shared_lib::{Allocator, SourceRoot, Span};
 
 #[test]
 fn template_quasis_escapes_empty_parts_and_original_substitutions_have_complete_outputs() {
@@ -222,7 +222,7 @@ fn nested_template_token_admission_remains_independent_of_document_depth() {
         Lang::Js,
         false,
     );
-    let hole = vize_l1::embed::syntax::EmbedHole::TokenBudget;
+    let hole = vize_ir_l1::embed::syntax::EmbedHole::TokenBudget;
     assert_eq!(original.hole(), Some(hole));
     assert!(original.expression().is_none());
     assert_eq!(

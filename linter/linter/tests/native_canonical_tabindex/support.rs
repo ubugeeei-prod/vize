@@ -1,17 +1,17 @@
 use serde_json::{Value, json};
 use vize_carton::i18n::{Locale, translator};
-use vize_l0::{
-    Allocator, SourceRoot,
-    config::{VueDialect, VueVersion},
-    diag::{PartKind, Stage},
-};
-use vize_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
-use vize_l1_to_l2::native_file::lower_sfc_native;
-use vize_l2::lang::js::{JsxL2IrProducer, JsxMarkupL2Ir};
-use vize_patina::{
+use vize_ir_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
+use vize_ir_l1_to_l2::native_file::lower_sfc_native;
+use vize_ir_l2::lang::js::{JsxL2IrProducer, JsxMarkupL2Ir};
+use vize_linter::{
     Linter, RuleRegistry,
     native::{NativeLintFinding, canonical::NativeCanonicalLint},
     rules::a11y::TabindexNoPositive,
+};
+use vize_shared_lib::{
+    Allocator, SourceRoot,
+    config::{VueDialect, VueVersion},
+    diag::{PartKind, Stage},
 };
 
 #[derive(Clone, Copy)]
@@ -63,7 +63,7 @@ pub fn profile(lint: &NativeCanonicalLint<'_, '_>, lane: &str, expected: usize) 
         lint.tabindex_no_positive(&messages).unwrap().len(),
         expected
     );
-    let profiler = vize_l0::profiler::global_profiler();
+    let profiler = vize_shared_lib::profiler::global_profiler();
     profiler.clear();
     profiler.enable();
     for _ in 0..500 {
@@ -83,13 +83,15 @@ pub fn profile(lint: &NativeCanonicalLint<'_, '_>, lane: &str, expected: usize) 
 
 fn query(
     lint: &NativeCanonicalLint<'_, '_>,
-    messages: &impl vize_l0::diag::MessageLookup,
+    messages: &impl vize_shared_lib::diag::MessageLookup,
 ) -> Vec<NativeLintFinding> {
     struct Count<'m, M> {
         messages: &'m M,
         calls: core::cell::Cell<usize>,
     }
-    impl<M: vize_l0::diag::MessageLookup> vize_l0::diag::MessageLookup for Count<'_, M> {
+    impl<M: vize_shared_lib::diag::MessageLookup> vize_shared_lib::diag::MessageLookup
+        for Count<'_, M>
+    {
         fn lookup(&self, key: &str) -> std::borrow::Cow<'static, str> {
             self.calls.set(self.calls.get() + 1);
             self.messages.lookup(key)
@@ -125,7 +127,8 @@ pub fn parity(dialect: Dialect, body: &str, newline: &str, locale: Locale) -> Ve
     let messages = translator().for_locale(locale);
     let (source, actual, reference) = match dialect {
         Dialect::Vue => {
-            let source = vize_l0::cstr!("<!--作者😀-->{newline}<template>{body}</template>");
+            let source =
+                vize_shared_lib::cstr!("<!--作者😀-->{newline}<template>{body}</template>");
             let owner = lower_sfc_native(&a, &source, options());
             let admitted = owner
                 .admitted()
@@ -138,15 +141,16 @@ pub fn parity(dialect: Dialect, body: &str, newline: &str, locale: Locale) -> Ve
             (source, findings, reference)
         }
         Dialect::Jsx | Dialect::Tsx => {
-            let source = vize_l0::cstr!("const prefix = '作者😀';{newline}const view = {body};");
+            let source =
+                vize_shared_lib::cstr!("const prefix = '作者😀';{newline}const view = {body};");
             let owner = jsx(&a, &source, matches!(dialect, Dialect::Tsx));
             let actual = NativeCanonicalLint::from_jsx(&owner).unwrap();
             assert!(core::ptr::eq(actual.l2ir(), owner.l2ir()));
             let findings = query(&actual, &messages);
             let lang = if matches!(dialect, Dialect::Tsx) {
-                vize_atelier_jsx::JsxLang::Tsx
+                vize_compiler_jsx::JsxLang::Tsx
             } else {
-                vize_atelier_jsx::JsxLang::Jsx
+                vize_compiler_jsx::JsxLang::Jsx
             };
             let reference = linter.lint_jsx(&source, "native.tsx", lang);
             drop(owner);

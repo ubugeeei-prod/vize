@@ -11,11 +11,11 @@
 
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::{Allocator, Span, String, cstr};
-use vize_l1::markup::pug::{
+use vize_ir_l1::markup::pug::{
     PugBlock, PugHtmlItem, PugInline, PugNode, PugRefusal, PugRefused, PugTag, PugTextPiece,
     PugTree,
 };
+use vize_shared_lib::{Allocator, Span, String, cstr};
 
 use super::emit::Emitter;
 
@@ -131,7 +131,7 @@ fn tag_location(tag: &PugTag<'_>) -> Option<usize> {
 fn walk<'t>(nodes: &'t [PugNode<'t>], visit: &mut dyn FnMut(&'t PugNode<'t>)) {
     for node in nodes {
         visit(node);
-        vize_l0::ensure_sufficient_stack(|| walk_children(node, visit));
+        vize_shared_lib::ensure_sufficient_stack(|| walk_children(node, visit));
     }
 }
 
@@ -247,8 +247,8 @@ impl<'t> Emitter<'t> {
         let arena = self.includes.arena;
         let pug = path.rsplit_once('.').is_some_and(|(_, extension)| {
             matches!(
-                vize_l1::container::lang::markup_extension(extension),
-                Some(vize_l1::container::lang::TemplateLang::Pug(_))
+                vize_ir_l1::container::lang::markup_extension(extension),
+                Some(vize_ir_l1::container::lang::TemplateLang::Pug(_))
             )
         });
         if !pug {
@@ -262,7 +262,8 @@ impl<'t> Emitter<'t> {
         }
         let source = arena.alloc_str(&content);
         // An included file is rendered by the including template's engine.
-        let (tree, errors) = vize_l1::markup::pug::parse_pug_profiled(arena, source, self.profile);
+        let (tree, errors) =
+            vize_ir_l1::markup::pug::parse_pug_profiled(arena, source, self.profile);
         let tree: &'t PugTree<'t> = arena.as_oxc().alloc(tree);
         self.includes.active.push(name.clone());
         self.includes.files.push(File {

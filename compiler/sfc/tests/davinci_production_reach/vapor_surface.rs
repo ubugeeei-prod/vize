@@ -7,8 +7,8 @@
 //! here names the first such cause; a template with neither was refused by
 //! the bridge's own markup admission.
 
-use vize_l0::Allocator;
-use vize_l1::markup::SurfaceParseOptions;
+use vize_ir_l1::markup::SurfaceParseOptions;
+use vize_shared_lib::Allocator;
 
 /// The bridge refused the template after lowering, in markup admission.
 pub const MARKUP_ADMISSION: &str = "markup_admission";
@@ -16,9 +16,12 @@ pub const MARKUP_ADMISSION: &str = "markup_admission";
 /// The first lowering cause that keeps `template` off native L3, as a bucket.
 pub fn first_cause(template: &str) -> String {
     let allocator = Allocator::new();
-    let (tree, errors) =
-        vize_l1::markup::parse_with_options(&allocator, template, SurfaceParseOptions::default());
-    let lowered = vize_l1_to_l2::lower(&allocator, &tree, &errors);
+    let (tree, errors) = vize_ir_l1::markup::parse_with_options(
+        &allocator,
+        template,
+        SurfaceParseOptions::default(),
+    );
+    let lowered = vize_ir_l1_to_l2::lower(&allocator, &tree, &errors);
     if let Some(diagnostic) = lowered.diagnostics.first() {
         return format!("diagnostic:{}", message_shape(&diagnostic.message));
     }
@@ -33,7 +36,7 @@ pub fn first_cause(template: &str) -> String {
         )
 }
 
-/// Mirrors the bridge's provenance predicate in `vize_atelier_vapor`'s L3
+/// Mirrors the bridge's provenance predicate in `vize_compiler_vapor`'s L3
 /// admission; keep the two in step.
 fn keeps_retained_lane(rule: &str, template: &str, start: u32) -> bool {
     let harmless = rule.starts_with("lower.")

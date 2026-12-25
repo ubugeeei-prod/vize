@@ -3,13 +3,13 @@
 
 #![expect(clippy::string_slice, reason = "tests assert by panicking")]
 
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l0::{Allocator, SourceFrameError, SourceRoot};
-use vize_l1_to_l2::{lower_style_block, lower_style_block_in};
-use vize_l2::dump::{
+use vize_ir_l1_to_l2::{lower_style_block, lower_style_block_in};
+use vize_ir_l2::dump::{
     Binding as DumpBinding, Element as DumpElement, Expr as DumpExpr, Op as DumpOp, Page as L2Page,
 };
-use vize_l2::op::Op;
+use vize_ir_l2::op::Op;
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
+use vize_shared_lib::{Allocator, SourceFrameError, SourceRoot};
 
 fn folio(css: &str, block_start: u32) -> L2Page {
     let arena = Allocator::default();
@@ -181,7 +181,7 @@ fn strings_comments_and_prefixed_names_are_not_calls() {
         panic!("comment-bearing argument is not one JS expression");
     };
     assert_eq!(source.as_str(), "color /* keep ) inside comments */");
-    assert_eq!(*reason, vize_l2::expr::OpaqueReason::ParseRejected);
+    assert_eq!(*reason, vize_ir_l2::expr::OpaqueReason::ParseRejected);
 }
 
 #[test]

@@ -6,12 +6,12 @@ which records the result in `fixtures/nuxt-eslint-output.json`. Rule cases run
 through the real `@nuxt/eslint-plugin` rule and record diagnostics, output, and
 a second pass proving fix convergence or non-fixable stability.
 
-- `npm/framework/nuxt-lint-config/src/oracle.test.ts` reads the plan recording offline and
+- `linter/adapters/nuxt-lint-config/src/oracle.test.ts` reads the plan recording offline and
   holds Vize's implementation to it.
 - `tests/tooling/nuxt-eslint-oracle.test.ts` re-derives the recording from the
   installed packages in CI, so an upstream bump fails loudly.
 - Re-record with
-  `node npm/framework/nuxt-lint-config/test/nuxt-eslint-compat/oracle.mjs --write`.
+  `node linter/adapters/nuxt-lint-config/test/nuxt-eslint-compat/oracle.mjs --write`.
 
 Each project case records both the upstream Nuxt-aware config items and the
 complete oxlint artifact Vize emits from them. The offline suite compares that

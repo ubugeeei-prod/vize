@@ -10,7 +10,7 @@ import {
   prepareBunPreviewConsumer,
   prepareStagedDenoPreview,
   stagedDenoArguments,
-} from "../../tools/support/release/jsr/public-preview-consumers.ts";
+} from "../../.x/support/release/jsr/public-preview-consumers.ts";
 
 const output = mkdtempSync(join(tmpdir(), "vize-jsr-bun-preview-test-"));
 after(() => rmSync(output, { recursive: true, force: true }));
@@ -25,7 +25,7 @@ test("the Bun preview project contains only the shared consumer and minimal mani
   });
   assert.equal(
     readFileSync(join(output, "consumer.ts"), "utf8"),
-    readFileSync(join(sourceRoot, "tools/support/release/jsr/consumer.ts"), "utf8"),
+    readFileSync(join(sourceRoot, ".x/support/release/jsr/consumer.ts"), "utf8"),
   );
 });
 
@@ -74,11 +74,11 @@ test("the staged Deno preview copies the shared policy and imports a directory U
   const prepared = prepareStagedDenoPreview(denoOutput, sourceRoot);
   assert.equal(
     readFileSync(prepared.config, "utf8"),
-    readFileSync(join(sourceRoot, "tools/support/release/jsr/consumer-deno.json"), "utf8"),
+    readFileSync(join(sourceRoot, ".x/support/release/jsr/consumer-deno.json"), "utf8"),
   );
   assert.equal(
     readFileSync(prepared.consumer, "utf8"),
-    readFileSync(join(sourceRoot, "tools/support/release/jsr/consumer.ts"), "utf8"),
+    readFileSync(join(sourceRoot, ".x/support/release/jsr/consumer.ts"), "utf8"),
   );
   const arguments_ = stagedDenoArguments(denoOutput, stagedPackage);
   assert.deepEqual(arguments_.slice(0, 7), [

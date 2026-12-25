@@ -4,12 +4,12 @@ import { test } from "node:test";
 import { metadata, workspacePackage, type Package } from "./support/davinci-stage-dependencies.ts";
 
 const publishedDavinciStages = new Set([
-  "vize_l0",
-  "vize_l1",
-  "vize_l2",
-  "vize_l3",
-  "vize_l1_to_l2",
-  "vize_l2_to_l3",
+  "vize_shared_lib",
+  "vize_ir_l1",
+  "vize_ir_l2",
+  "vize_ir_l3",
+  "vize_ir_l1_to_l2",
+  "vize_ir_l2_to_l3",
 ]);
 const publishedDifferentialAlias = ["davinci", "differential"].join("-");
 
@@ -39,7 +39,7 @@ test("Feature values resolve unpublished stages through dependency keys", () => 
   const pkg: FeatureOwner = {
     dependencies: [
       {
-        name: "vize_l1_to_l2",
+        name: "vize_ir_l1_to_l2",
         features: [],
         rename: "stage_alias",
         kind: null,
@@ -49,9 +49,9 @@ test("Feature values resolve unpublished stages through dependency keys", () => 
     ],
   };
 
-  assert.equal(referencedWorkspaceFeaturePackage(pkg, "dep:stage_alias"), "vize_l1_to_l2");
-  assert.equal(referencedWorkspaceFeaturePackage(pkg, "stage_alias?/legacy"), "vize_l1_to_l2");
-  assert.equal(referencedWorkspaceFeaturePackage(pkg, "vize_l1"), null);
+  assert.equal(referencedWorkspaceFeaturePackage(pkg, "dep:stage_alias"), "vize_ir_l1_to_l2");
+  assert.equal(referencedWorkspaceFeaturePackage(pkg, "stage_alias?/legacy"), "vize_ir_l1_to_l2");
+  assert.equal(referencedWorkspaceFeaturePackage(pkg, "vize_ir_l1"), null);
   assert.equal(referencedWorkspaceFeaturePackage(pkg, "local_feature"), null);
 });
 
@@ -65,7 +65,7 @@ test("Davinci stage crates are published before a production feature can select 
 });
 
 test("DOM production keeps the published L2 renderer available for profiling", () => {
-  const dom = workspacePackage(metadata, "vize_atelier_dom");
+  const dom = workspacePackage(metadata, "vize_compiler_vdom");
   assert.deepEqual(dom.features, {
     legacy: ["vize_atelier_core/legacy"],
     // Test-only surface: exposes `compile_template_legacy_with_options` so
@@ -99,36 +99,36 @@ test("DOM production keeps the published L2 renderer available for profiling", (
 
   assert.deepEqual(stageEdges, [
     {
-      name: "vize_l0",
+      name: "vize_ir_l1_to_l2",
       kind: null,
-      req: versionRequirement("vize_l0"),
+      req: versionRequirement("vize_ir_l1_to_l2"),
       rename: null,
       optional: false,
       features: [],
     },
     {
-      name: "vize_l1_to_l2",
+      name: "vize_shared_lib",
       kind: null,
-      req: versionRequirement("vize_l1_to_l2"),
+      req: versionRequirement("vize_shared_lib"),
       rename: null,
       optional: false,
       features: [],
     },
   ]);
 
-  // The profiled DOM renderer lives in `vize_l4`. TypeScript templates are part
+  // The profiled DOM renderer lives in `vize_compiler_emitter`. TypeScript templates are part
   // of the public DOM compiler contract, so it enables the opt-in erasure.
   const renderer = dom.dependencies.find(
-    (dependency) => dependency.kind === null && dependency.name === "vize_l4",
+    (dependency) => dependency.kind === null && dependency.name === "vize_compiler_emitter",
   );
   assert.deepEqual(
     renderer && { req: renderer.req, optional: renderer.optional, features: renderer.features },
-    { req: versionRequirement("vize_l4"), optional: false, features: ["typescript"] },
+    { req: versionRequirement("vize_compiler_emitter"), optional: false, features: ["typescript"] },
   );
 });
 
 test("Vapor production selects only published stages for the L3 bridge", () => {
-  const stageEdges = workspacePackage(metadata, "vize_atelier_vapor")
+  const stageEdges = workspacePackage(metadata, "vize_compiler_vapor")
     .dependencies.filter(
       (dependency) => dependency.kind === null && publishedDavinciStages.has(dependency.name),
     )
@@ -143,44 +143,44 @@ test("Vapor production selects only published stages for the L3 bridge", () => {
 
   assert.deepEqual(stageEdges, [
     {
-      name: "vize_l0",
-      req: versionRequirement("vize_l0"),
+      name: "vize_ir_l1",
+      req: versionRequirement("vize_ir_l1"),
       rename: null,
       optional: false,
       features: [],
     },
     {
-      name: "vize_l1",
-      req: versionRequirement("vize_l1"),
-      rename: null,
-      optional: false,
-      features: [],
-    },
-    {
-      name: "vize_l1_to_l2",
-      req: versionRequirement("vize_l1_to_l2"),
+      name: "vize_ir_l1_to_l2",
+      req: versionRequirement("vize_ir_l1_to_l2"),
       rename: null,
       optional: false,
       features: [],
     },
     // Retained L2 expression ASTs move into the Vapor output arena.
     {
-      name: "vize_l2",
-      req: versionRequirement("vize_l2"),
+      name: "vize_ir_l2",
+      req: versionRequirement("vize_ir_l2"),
       rename: null,
       optional: false,
       features: [],
     },
     {
-      name: "vize_l2_to_l3",
-      req: versionRequirement("vize_l2_to_l3"),
+      name: "vize_ir_l2_to_l3",
+      req: versionRequirement("vize_ir_l2_to_l3"),
       rename: null,
       optional: false,
       features: [],
     },
     {
-      name: "vize_l3",
-      req: versionRequirement("vize_l3"),
+      name: "vize_ir_l3",
+      req: versionRequirement("vize_ir_l3"),
+      rename: null,
+      optional: false,
+      features: [],
+    },
+    {
+      name: "vize_shared_lib",
+      req: versionRequirement("vize_shared_lib"),
       rename: null,
       optional: false,
       features: [],
@@ -189,7 +189,7 @@ test("Vapor production selects only published stages for the L3 bridge", () => {
 });
 
 test("SSR production selects only published stages for the L4 bridge", () => {
-  const stageEdges = workspacePackage(metadata, "vize_atelier_ssr")
+  const stageEdges = workspacePackage(metadata, "vize_compiler_ssr")
     .dependencies.filter(
       (dependency) => dependency.kind === null && publishedDavinciStages.has(dependency.name),
     )
@@ -202,48 +202,48 @@ test("SSR production selects only published stages for the L4 bridge", () => {
     }))
     .sort((left, right) => left.name.localeCompare(right.name));
 
-  // P3-8 emits from the L4 plan: L2 side tables are keyed by `vize_l0`
+  // P3-8 emits from the L4 plan: L2 side tables are keyed by `vize_shared_lib`
   // node ids. The transform expression rewrite, which erases TypeScript like
-  // the L2 DOM lane, now comes from `vize_l4` with its `typescript` feature.
+  // the L2 DOM lane, now comes from `vize_compiler_emitter` with its `typescript` feature.
   assert.deepEqual(stageEdges, [
     {
-      name: "vize_l0",
-      req: versionRequirement("vize_l0"),
+      name: "vize_ir_l1",
+      req: versionRequirement("vize_ir_l1"),
       rename: null,
       optional: false,
       features: [],
     },
     {
-      name: "vize_l1",
-      req: versionRequirement("vize_l1"),
+      name: "vize_ir_l1_to_l2",
+      req: versionRequirement("vize_ir_l1_to_l2"),
       rename: null,
       optional: false,
       features: [],
     },
     {
-      name: "vize_l1_to_l2",
-      req: versionRequirement("vize_l1_to_l2"),
+      name: "vize_ir_l2",
+      req: versionRequirement("vize_ir_l2"),
       rename: null,
       optional: false,
       features: [],
     },
     {
-      name: "vize_l2",
-      req: versionRequirement("vize_l2"),
+      name: "vize_ir_l2_to_l3",
+      req: versionRequirement("vize_ir_l2_to_l3"),
       rename: null,
       optional: false,
       features: [],
     },
     {
-      name: "vize_l2_to_l3",
-      req: versionRequirement("vize_l2_to_l3"),
+      name: "vize_ir_l3",
+      req: versionRequirement("vize_ir_l3"),
       rename: null,
       optional: false,
       features: [],
     },
     {
-      name: "vize_l3",
-      req: versionRequirement("vize_l3"),
+      name: "vize_shared_lib",
+      req: versionRequirement("vize_shared_lib"),
       rename: null,
       optional: false,
       features: [],

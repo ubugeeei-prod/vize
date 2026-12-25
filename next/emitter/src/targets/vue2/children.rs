@@ -1,7 +1,7 @@
 use super::{Emitter, Vue2Error, Vue2ErrorKind, quote::quoted};
 use crate::write::LinkSink;
-use vize_l2::op::Op;
-use vize_l3::decision::dom::{DomChild, DomChildren, DomText};
+use vize_ir_l2::op::Op;
+use vize_ir_l3::decision::dom::{DomChild, DomChildren, DomText};
 
 impl<L: LinkSink> Emitter<'_, '_, '_, L> {
     pub(super) fn children(&mut self, children: &DomChildren) -> Result<(), Vue2Error> {

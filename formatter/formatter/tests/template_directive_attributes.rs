@@ -1,4 +1,4 @@
-use vize_glyph::{FormatOptions, format_sfc, format_template};
+use vize_formatter::{FormatOptions, format_sfc, format_template};
 
 #[test]
 fn object_v_bind_stays_between_independently_sorted_attribute_groups() {
@@ -383,7 +383,7 @@ fn sfc_dynamic_directive_arrow_keeps_comments_crlf_and_formatter_options() {
     let source = "<template>\r\n  <!-- retained -->\r\n  <Card v-bind:[(name=>name)(outside)]=\"value\" id=\"next\"></Card>\r\n</template>\r\n";
     let options = FormatOptions {
         print_width: 500,
-        end_of_line: vize_glyph::EndOfLine::Crlf,
+        end_of_line: vize_formatter::EndOfLine::Crlf,
         sort_attributes: false,
         ..FormatOptions::default()
     };
@@ -494,7 +494,7 @@ fn sfc_assignment_trivia_keeps_authored_quoted_newlines_and_crlf() {
     let source = "<template>\r\n  <!-- retained -->\r\n  <div title\r\n=\r\n\"first\r\nsecond\">text</div>\r\n</template>\r\n";
     let expected = "<template>\r\n  <!-- retained -->\r\n  <div\r\n    title=\"first\r\nsecond\"\r\n  >text</div>\r\n</template>\r\n";
     let options = FormatOptions {
-        end_of_line: vize_glyph::EndOfLine::Crlf,
+        end_of_line: vize_formatter::EndOfLine::Crlf,
         ..FormatOptions::default()
     };
     let first = format_sfc(source, &options).unwrap();

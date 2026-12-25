@@ -3,7 +3,7 @@
 use super::{TsconfigInputCache, load_tsconfig_declaration_options, resolve_extended_tsconfig};
 use std::path::{Path, PathBuf};
 use std::{fs, slice};
-use {vize_carton::path::canonicalize_non_verbatim, vize_l0::cstr};
+use {vize_carton::path::canonicalize_non_verbatim, vize_shared_lib::cstr};
 mod allow_js;
 mod codegen;
 mod reference_programs;

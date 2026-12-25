@@ -5,14 +5,14 @@
 //!
 //! Vue dialect legalization and lowering adapters stay in this conversion
 //! crate. Backend-neutral analyses, including static-subtree and template
-//! complexity, execute in `vize_l2` over its canonical regions. The current
+//! complexity, execute in `vize_ir_l2` over its canonical regions. The current
 //! transform plan still selects them and publishes their facts beside the
 //! transitional lowering result.
 //!
 //! # Driving a run
 //!
 //! [`run_transform`] executes the artifact-selected L2 plan through the
-//! P2-2 pass manager (`vize_l0::pass::run_pipeline`) with a
+//! P2-2 pass manager (`vize_shared_lib::pass::run_pipeline`) with a
 //! caller-supplied observer, and wires the P2-6 [`VerifyObserver`] between
 //! passes in debug builds exactly as its module documents: `note` then
 //! `check` / `check_table` after every pass, so a broken invariant names
@@ -21,10 +21,10 @@
 //! through the same observer (P3-13 remarks, `hoist-static` first); an
 //! observer that consumes none compiles the explanation away.
 
-use vize_l0::pass::{
+use vize_ir_l2::analysis::pass_facts::L2Analyses;
+use vize_shared_lib::pass::{
     PassDesc, PassEvent, PassFailure, PassObserver, Pipeline, run_pipeline_remarked,
 };
-use vize_l2::analysis::pass_facts::L2Analyses;
 
 use crate::lower::Lowered;
 
@@ -94,7 +94,7 @@ const _: () = {
 /// Panics only on a compiler bug: a pipeline pass with no registered
 /// body, or (debug builds) a verifier violation.
 ///
-/// [`VerifyObserver`]: vize_l2::verify::VerifyObserver
+/// [`VerifyObserver`]: vize_ir_l2::verify::VerifyObserver
 pub fn run_transform<'a, O: PassObserver>(
     lowered: &mut Lowered<'a>,
     observer: &mut O,
@@ -132,7 +132,7 @@ where
 {
     let mut facts = L2Analyses::default();
     #[cfg(debug_assertions)]
-    let mut verify = vize_l2::verify::VerifyObserver::new();
+    let mut verify = vize_ir_l2::verify::VerifyObserver::new();
 
     let pipeline = plan::pipeline_for_profile(lowered.caps, lowered.artifact.features, profile);
     let outcome = run_pipeline_remarked(&pipeline, observer, |event, remarks| {
@@ -157,7 +157,7 @@ where
         #[cfg(debug_assertions)]
         {
             verify.note(event);
-            let folio = vize_l2::dump::Page::of(&lowered.artifact.root.ops);
+            let folio = vize_ir_l2::dump::Page::of(&lowered.artifact.root.ops);
             verify.check(event, &folio);
             verify.check_table(event, &folio, &lowered.artifact.scopes);
             verify.check_table(event, &folio, &lowered.artifact.texts);
@@ -177,7 +177,7 @@ where
     // lowering diagnostic so the caller sees the failure instead of a crash.
     if let Err(failure) = outcome {
         lowered.diagnostics.push(crate::exemptions::lowering(
-            vize_l0::Span::new(0, 0),
+            vize_shared_lib::Span::new(0, 0),
             failure.reason,
         ));
     }
@@ -187,7 +187,7 @@ where
 #[cfg(test)]
 mod tests {
     use super::{L2_STAGE, TRANSFORM, TRANSFORM_PASSES, cfg, hoist, vif, vmodel, vslot};
-    use vize_l0::pass::{Fusability, PassKind, Preserved};
+    use vize_shared_lib::pass::{Fusability, PassKind, Preserved};
 
     #[test]
     fn the_pipeline_holds_exactly_the_landed_passes() {

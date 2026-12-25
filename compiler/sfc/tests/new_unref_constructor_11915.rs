@@ -6,11 +6,11 @@ use std::{
     process::{Command, Stdio},
 };
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode};
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcParseOptions, SfcScriptOutputMode, compile_sfc, compile_sfc_for_adapter,
     parse_sfc,
 };
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 #[test]
 fn inline_unref_constructors_execute_like_vue_with_ordinary_call_controls() {

@@ -2,10 +2,10 @@
 
 use serde_json::{Value, json};
 use vize_atelier_core::CompilerError;
-use vize_atelier_ssr::{
+use vize_compiler_ssr::{
     SsrCodegenResult, SsrCompilerExperimentalOptions, SsrCompilerOptions, compile_ssr,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 pub const CASES: &[(&str, &str)] = &[
     (
@@ -32,7 +32,7 @@ pub const CASES: &[(&str, &str)] = &[
 
 pub fn options() -> Result<Value, Box<dyn std::error::Error>> {
     let options = SsrCompilerOptions::default();
-    if options.dialect != vize_l0::config::VueVersion::V3
+    if options.dialect != vize_shared_lib::config::VueVersion::V3
         || options.binding_metadata.is_some()
         || options.script_tables.is_some()
     {

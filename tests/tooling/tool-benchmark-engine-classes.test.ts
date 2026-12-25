@@ -4,7 +4,7 @@ import { test } from "node:test";
 import {
   createSurface,
   rankWithinEngineClasses,
-} from "../../tools/benchmarks/scripts/compare-tools-report.mjs";
+} from "../../.x/benchmarks/scripts/compare-tools-report.mjs";
 import {
   CHECK_ENGINE_CLASSES,
   CHECK_VARIANTS,

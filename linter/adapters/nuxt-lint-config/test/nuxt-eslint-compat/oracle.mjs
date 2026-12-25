@@ -27,14 +27,14 @@
  * plus a second application proving fix convergence or non-fixable stability.
  *
  * Usage:
- *   node npm/framework/nuxt-lint-config/test/nuxt-eslint-compat/oracle.mjs --check
- *   node npm/framework/nuxt-lint-config/test/nuxt-eslint-compat/oracle.mjs --write
+ *   node linter/adapters/nuxt-lint-config/test/nuxt-eslint-compat/oracle.mjs --check
+ *   node linter/adapters/nuxt-lint-config/test/nuxt-eslint-compat/oracle.mjs --write
  */
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { renderNuxtOxlintConfig } from "../../../nuxt/src/lint/emitter.ts";
+import { renderNuxtOxlintConfig } from "../../../../../builders/nuxt/src/lint/emitter.ts";
 import { buildNuxtLintPlan } from "../../src/plan.ts";
 import { recordCheckerOptions } from "./checker-oracle.mjs";
 import { recordNoNuxtConfigTestKeyCases } from "./no-nuxt-config-test-key-oracle.mjs";

@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/07-level-dependencies/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/07-level-dependencies/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Level dependencies
 on:
   workflow_call:
@@ -13,7 +13,7 @@ jobs:
     runs-on: blacksmith-4vcpu-ubuntu-2404
     timeout-minutes: 5
     env:
-      VIZE_CI_FILES: "${{ github.workspace }}/tools/ci/workflows/07-level-dependencies/scripts"
+      VIZE_CI_FILES: "${{ github.workspace }}/.x/ci/workflows/07-level-dependencies/scripts"
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
         with:
@@ -35,4 +35,4 @@ jobs:
       - name: Test every physical stage direction
         run: node --test tests/tooling/davinci-stage-direction.test.ts
       - name: Report and ratchet normal level dependencies
-        run: node tools/support/compat/davinci/level-dependencies.ts --base "$DEPENDENCY_BASE"
+        run: node .x/support/compat/next/level-dependencies.ts --base "$DEPENDENCY_BASE"

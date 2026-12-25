@@ -2,8 +2,8 @@
 //! compiler/effect rows, editor spans and independently verified witness.
 use davinci_harness::alloc::{self, CountingAllocator};
 use std::{hint::black_box, time::Instant};
-use vize_l0::{Allocator, Lang, Span};
-use vize_l3::{
+use vize_shared_lib::{Allocator, Lang, Span};
+use vize_ir_l3::{
     op::{EffectId, OpId, RegionId},
     query::{Direction, EdgeKinds, OpGraph, ReachQuery, ReachStep},
 };
@@ -53,9 +53,9 @@ fn products(graph: &OpGraph<'_>, query: ReachQuery, joined: bool) -> Products {
 
 fn profile(source: &str, label: &str) {
     let arena = Allocator::default();
-    let native = vize_l1_to_l2::native::lower_component_native(&arena, source, Lang::Js).unwrap();
+    let native = vize_ir_l1_to_l2::native::lower_component_native(&arena, source, Lang::Js).unwrap();
     assert!(native.is_supported());
-    let lower = vize_l2_to_l3::lower(&arena, native.artifact.root());
+    let lower = vize_ir_l2_to_l3::lower(&arena, native.artifact.root());
     let ir = lower.l3ir();
     let graph = OpGraph::new(ir).unwrap();
     let query = ReachQuery {
@@ -184,7 +184,7 @@ fn scan(
 }
 
 fn batch_profile() {
-    let source = vize_l0::cstr!("<template>{}</template>", "<p/>".repeat(256));
+    let source = vize_shared_lib::cstr!("<template>{}</template>", "<p/>".repeat(256));
     let (old, old_alloc, _) = scan(&source, false, true);
     let (new, new_alloc, _) = scan(&source, true, true);
     assert_eq!(old, new);
@@ -223,9 +223,9 @@ fn main() {
         let source = "<p :title=\"title\">{{title}}</p>".repeat(siblings);
         let arena = Allocator::default();
         let native =
-            vize_l1_to_l2::native::lower_component_native(&arena, &source, Lang::Js).unwrap();
+            vize_ir_l1_to_l2::native::lower_component_native(&arena, &source, Lang::Js).unwrap();
         assert!(native.is_supported());
-        let mut lowered = vize_l2_to_l3::lower(&arena, native.artifact.root());
+        let mut lowered = vize_ir_l2_to_l3::lower(&arena, native.artifact.root());
         if siblings > 1 {
             profile::trails::profile(lowered.l3ir(), siblings);
             profile::bounded::profile(lowered.l3ir(), siblings);

@@ -13,7 +13,7 @@ use corsa::{
 };
 use serde_json::json;
 use std::path::Path;
-use vize_l0::{FxHashMap, String};
+use vize_shared_lib::{FxHashMap, String};
 
 mod protocol;
 #[cfg(test)]
@@ -73,7 +73,7 @@ pub struct SnapshotSourceProject<'owner> {
 /// ```rust,standalone_crate
 /// use corsa::api::ApiClient;
 /// use std::path::Path;
-/// use vize_canon::lsp_client::snapshot_source::{SnapshotSourceOwner, SourceTextOutcome};
+/// use vize_typechecker::lsp_client::snapshot_source::{SnapshotSourceOwner, SourceTextOutcome};
 /// fn scoped(client: &ApiClient) {
 ///     let mut owner = SnapshotSourceOwner::create(client).unwrap();
 ///     {
@@ -89,7 +89,7 @@ pub struct SnapshotSourceProject<'owner> {
 /// ```compile_fail
 /// use corsa::api::ApiClient;
 /// use std::path::Path;
-/// use vize_canon::lsp_client::snapshot_source::{
+/// use vize_typechecker::lsp_client::snapshot_source::{
 ///     SnapshotSourceOwner, SnapshotSourceText, SourceTextOutcome,
 /// };
 /// fn escape(client: &ApiClient) -> SnapshotSourceText<'_> {
@@ -105,7 +105,7 @@ pub struct SnapshotSourceProject<'owner> {
 /// ```compile_fail
 /// use corsa::api::ApiClient;
 /// use std::path::Path;
-/// use vize_canon::lsp_client::snapshot_source::{SnapshotSourceOwner, SourceTextOutcome};
+/// use vize_typechecker::lsp_client::snapshot_source::{SnapshotSourceOwner, SourceTextOutcome};
 /// fn read_after_release(client: &ApiClient) {
 ///     let mut owner = SnapshotSourceOwner::create(client).unwrap();
 ///     let project = owner.project(Path::new("/project/tsconfig.json")).unwrap().unwrap();

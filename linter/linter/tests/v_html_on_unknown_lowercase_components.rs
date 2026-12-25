@@ -1,5 +1,5 @@
 //! Native identity is independent of lexical namespace, as in Vue's compiler.
-use vize_patina::{HelpLevel, LintDiagnostic, LintPreset, LintResult, Linter};
+use vize_linter::{HelpLevel, LintDiagnostic, LintPreset, LintResult, Linter};
 
 const RULE: &str = "vue/no-v-text-v-html-on-component";
 const HELP: &str = "**Why:** Components have their own rendering logic. `v-text`/`v-html` would overwrite the component's content unexpectedly.\n\n**Fix:** Pass content via props or slots:\n```vue\n<!-- Instead of -->\n<MyComponent v-html=\"content\" />\n\n<!-- Use slots -->\n<MyComponent><div v-html=\"content\" /></MyComponent>\n```";

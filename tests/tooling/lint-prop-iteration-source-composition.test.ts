@@ -1,3 +1,4 @@
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -49,7 +50,7 @@ const blob = (body: Buffer) =>
     .update("blob " + body.length + "\0")
     .update(body)
     .digest("hex");
-const bytes = fs.readFileSync(path.join(root, fixture));
+const bytes = fs.readFileSync(recordedSource(fixture));
 assert.equal(sha(bytes), digest, "complete immutable cumulative authority");
 const original = JSON.parse(String(bytes)) as Proof;
 function decode(cell: Cell) {

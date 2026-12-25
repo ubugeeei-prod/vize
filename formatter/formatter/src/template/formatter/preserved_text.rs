@@ -2,8 +2,8 @@
 use super::{TemplateFormatter, parse_interpolation_range};
 use crate::{error::FormatError, template::helpers};
 use memchr::memchr2;
-use vize_l0::String;
-use vize_l0::string_builder::TextBuf;
+use vize_shared_lib::String;
+use vize_shared_lib::string_builder::TextBuf;
 
 impl TemplateFormatter<'_> {
     pub(crate) fn format_preserving_text(&self, text: &str) -> Result<String, FormatError> {

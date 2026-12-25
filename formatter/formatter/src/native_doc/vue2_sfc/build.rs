@@ -1,8 +1,8 @@
-use vize_l0::{Allocator, SourceFrameError, Vec};
-use vize_l1::container::{
+use vize_ir_l1::container::{
     Vue,
     vue::{Vue2DescriptorObservation, Vue2TemplateView},
 };
+use vize_shared_lib::{Allocator, SourceFrameError, Vec};
 
 use super::super::{Doc, vue2_template};
 use super::observation::Outcome;

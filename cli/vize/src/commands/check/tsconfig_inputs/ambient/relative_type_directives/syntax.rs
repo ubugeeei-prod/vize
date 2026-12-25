@@ -96,7 +96,7 @@ mod tests {
     #[test]
     fn returns_only_leading_reference_comments_and_their_exact_spans() {
         let header = "/// <reference data=\"sometypes='./bad'\" TYPES \t= './ok' resolution-mode = \"require\" /> trailing";
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "#!/usr/bin/env node\r\n// Ordinary comment mentioning <reference types='./bad' />\r\n//// <reference types='./bad' />\r\n/*\r\n/// <reference types='./bad' />\r\n*/ {header}\r\ndeclare let text: `\r\n/// <reference types='./bad' />\r\n`;\r\n/// <reference types='./bad' />"
         );
         let actual = leading_type_directives(&source)

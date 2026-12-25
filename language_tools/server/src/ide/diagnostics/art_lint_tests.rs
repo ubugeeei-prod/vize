@@ -39,7 +39,7 @@ fn both_art_language_ids_publish_the_cli_variant_findings() {
             let lint_only = a11y(DiagnosticService::collect_lint_only(&state, &uri));
             assert_eq!(full, lint_only, "{language}, unicode={unicode}");
             assert_eq!(full.len(), 2, "{language}, unicode={unicode}");
-            let cli = vize_patina::Linter::new()
+            let cli = vize_linter::Linter::new()
                 .with_enabled_rules(Some(vec![
                     "a11y/anchor-is-valid".into(),
                     "a11y/alt-text".into(),

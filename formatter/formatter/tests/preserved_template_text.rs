@@ -1,5 +1,5 @@
 //! #7871: retain rendered whitespace while continuing to format tag syntax.
-use vize_glyph::{Allocator, EndOfLine, FormatOptions, GlyphFormatter};
+use vize_formatter::{Allocator, EndOfLine, FormatOptions, GlyphFormatter};
 
 const ORIGINAL: &str = include_str!(
     "../../../tests/_fixtures/differential/formatter/sfc-preserved-template-text-7871/App.vue.txt"

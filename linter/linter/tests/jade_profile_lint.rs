@@ -5,7 +5,7 @@
 //! authored bytes with its rewrite; the `lang` is fixed to `pug` only when
 //! nothing jade-only is left. A `lang="pug"` template reports nothing.
 
-use vize_patina::{LintResult, Linter};
+use vize_linter::{LintResult, Linter};
 
 const RULE: &str = "vue/prefer-pug-lang";
 

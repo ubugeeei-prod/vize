@@ -9,7 +9,7 @@ const root = fileURLToPath(new URL("../../../", import.meta.url));
 type Row = { id: string; en: string; ja: string; ratios: number[] };
 type Metrics = { cpuNs: number; wallNs: number };
 const record = JSON.parse(
-  readFileSync(resolve(root, "tools/benchmarks/results/linux-directory-worlds.json"), "utf8"),
+  readFileSync(resolve(root, ".x/benchmarks/results/linux-directory-worlds.json"), "utf8"),
 ) as {
   schema: string;
   jobs: unknown[];
@@ -105,7 +105,7 @@ for (const language of ["en", "ja"] as const) {
         "Jobs are not pooled and ranges are not confidence intervals. This is a source comparison, not a published-binary or whole-LSP benchmark. The JSON retains every pair, CLI elapsed time and peak child RSS, source/image/input identities, and complete artifact hashes.",
       ];
   text.push(
-    `[${ja ? "計測実行と生データ" : "Measurement run and raw artifacts"}](https://github.com/ubugeeei-prod/vize/actions/runs/47643552995) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/tools/benchmarks/results/linux-directory-worlds.json) · [${ja ? "固定した計測器" : "Immutable driver"}](https://github.com/ubugeeei-prod/vize/blob/987174b3087cc44bd651e0d31984fe7be9b7c580/tools/ci/workflows/03-xray-runtime-calibration/scripts/directory-pair.py) · [PR #14530](https://github.com/ubugeeei-prod/vize/pull/14530). ${ja ? "Artifact は 30 日間保持。初期の警告判定で中断した実行も記録に明示しています。" : "Artifacts are retained for 30 days. Earlier runs stopped on harness warning assumptions and remain identified in the record."}`,
+    `[${ja ? "計測実行と生データ" : "Measurement run and raw artifacts"}](https://github.com/ubugeeei-prod/vize/actions/runs/47643552995) · [JSON](https://github.com/ubugeeei-prod/vize/blob/main/.x/benchmarks/results/linux-directory-worlds.json) · [${ja ? "固定した計測器" : "Immutable driver"}](https://github.com/ubugeeei-prod/vize/blob/987174b3087cc44bd651e0d31984fe7be9b7c580/tools/ci/workflows/03-xray-runtime-calibration/scripts/directory-pair.py) · [PR #14530](https://github.com/ubugeeei-prod/vize/pull/14530). ${ja ? "Artifact は 30 日間保持。初期の警告判定で中断した実行も記録に明示しています。" : "Artifacts are retained for 30 days. Earlier runs stopped on harness warning assumptions and remain identified in the record."}`,
   );
   const path = resolve(root, `docs/content/${ja ? "ja/" : ""}architecture/performance.md`);
   const source = readFileSync(path, "utf8");

@@ -57,7 +57,7 @@ const result = spawnSync(
     "NONE",
     `-V1${path.join(output, "vim-verbose.log")}`,
     "-S",
-    path.join(repositoryRoot, "editors/vim/test/config_project_spec.vim"),
+    path.join(repositoryRoot, "language_tools/editors/vim/test/config_project_spec.vim"),
   ],
   {
     cwd: workspace,
@@ -66,7 +66,7 @@ const result = spawnSync(
     killSignal: "SIGKILL",
     env: {
       ...process.env,
-      VIZE_E2E_PLUGIN_ROOT: path.join(repositoryRoot, "editors/vim"),
+      VIZE_E2E_PLUGIN_ROOT: path.join(repositoryRoot, "language_tools/editors/vim"),
       VIZE_E2E_WORKSPACE: workspace,
       VIZE_UNSAVED_COMPONENT: unsavedComponent,
       VIZE_E2E_SERVER: wrapper,

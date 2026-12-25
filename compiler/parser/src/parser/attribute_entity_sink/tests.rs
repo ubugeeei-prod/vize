@@ -4,7 +4,7 @@ mod recorder;
 
 use super::OriginalFirstScalarSink;
 use recorder::{Event, FullRecorder, Recorder};
-use vize_l1::markup::{
+use vize_ir_l1::markup::{
     Component, Delimiters, Document, LexErrorCode, LexMode, LexOptions, Lexer, Profile, QuoteType,
     Sink, entity::DecodedEntity, htmlish::lex::compat::adapter::CompatSink,
 };
@@ -229,8 +229,8 @@ fn first_scalar_reference_adds_no_fields_drop_owner_or_retained_state() {
     assert!(!core::mem::needs_drop::<OriginalFirstScalarSink<Callback>>());
     #[cfg(target_pointer_width = "64")]
     {
-        assert_eq!(size_of::<Option<vize_relief::RetainedJsAst<'static>>>(), 24);
-        assert_eq!(size_of::<vize_relief::SimpleExpressionNode<'static>>(), 88);
+        assert_eq!(size_of::<Option<vize_ast::RetainedJsAst<'static>>>(), 24);
+        assert_eq!(size_of::<vize_ast::SimpleExpressionNode<'static>>(), 88);
     }
 }
 

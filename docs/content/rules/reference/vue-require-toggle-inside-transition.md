@@ -59,4 +59,4 @@ Then run `vp run lint`.
 - [Vue rules](../vue.md)
 - [Rule options](../options.md)
 - [All rules](../all.md)
-- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_patina/src/rules/vue/require_toggle_inside_transition.rs)
+- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/vue/require_toggle_inside_transition.rs)

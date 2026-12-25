@@ -126,7 +126,7 @@ export function planAffectedRust(
     if (inJavascriptRoots(path) || /^(?:playground|examples)\//.test(path)) continue;
     if (isToolingOnlyInput(path)) continue;
     // Zed has its own [workspace] and is checked by the editor lane.
-    if (path.startsWith("editors/zed/")) {
+    if (path.startsWith("language_tools/editors/zed/")) {
       excludedPaths.push(path);
       continue;
     }

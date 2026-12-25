@@ -3,7 +3,7 @@
   "id": "lsp/regression/stdio-client-eof-12433",
   "provenance": {
     "fixCommit": "de461c4b34542c219c89a446b6a5aeeb74459a83",
-    "witnessPath": "crates/vize/tests/lsp_cli.rs",
+    "witnessPath": "cli/vize/tests/lsp_cli.rs",
     "witnessTest": "lsp_stdio_eof_terminates_with_an_unanswered_server_request",
     "inputOrigin": "minimal authored Vue workspace retained for the stdio client-lifecycle regression",
     "contractOrigin": "the differential response remains a content control; process termination is asserted by the Rust integration witness"

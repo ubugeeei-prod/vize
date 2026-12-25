@@ -11,13 +11,13 @@
 
 use std::{ffi::OsString, sync::Arc};
 use vize_atelier_core::options::{CodegenMode, CodegenOptions, TemplateSyntaxMode};
-use vize_atelier_dom::{
+use vize_compiler_vdom::{
     DomCompilerOptions,
     compile_template_with_template_syntax_and_hoisted_scope_id_with_sections_and_codegen_options,
 };
-use vize_l0::Allocator;
-use vize_l0::config::VueVersion;
-use vize_l0::profiler::{CounterSummary, Profiler, ProfilerScope};
+use vize_shared_lib::Allocator;
+use vize_shared_lib::config::VueVersion;
+use vize_shared_lib::profiler::{CounterSummary, Profiler, ProfilerScope};
 
 #[test]
 fn historical_dialects_and_quirks_match_the_compatibility_lane_byte_for_byte() {
@@ -127,11 +127,11 @@ fn historical_dialects_and_quirks_match_the_compatibility_lane_byte_for_byte() {
                 prefix_identifiers,
                 ..Default::default()
             };
-            let compatibility = vize_atelier_dom::differential::with_legacy_lane(|| {
+            let compatibility = vize_compiler_vdom::differential::with_legacy_lane(|| {
                 compile_result(source, options.clone(), syntax)
             });
             let (native, counters) = compile_with_l2_profiler(source, options, syntax);
-            let refusal = vize_atelier_dom::differential::take_emit_refusal();
+            let refusal = vize_compiler_vdom::differential::take_emit_refusal();
             assert_eq!(
                 native.errors, compatibility.errors,
                 "{name}/{lane}: diagnostics"

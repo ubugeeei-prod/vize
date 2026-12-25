@@ -1,13 +1,13 @@
 //! The condense half of `lower::text`: the whitespace plan — the
-//! armature algorithm (`crates/vize_armature/src/parser/whitespace.rs`)
+//! armature algorithm (`compiler/parser/src/parser/whitespace.rs`)
 //! expressed as per-index actions over the L1 child list, comments and
 //! every other non-text child standing exactly where the legacy tree
 //! holds them. The merge half (and the module-level decision record)
 //! stays in `lower/text.rs`.
 
 use alloc::vec::Vec as StdVec;
-use vize_l0::{Allocator, String, StringBuilder};
-use vize_l1::markup::SurfaceChild;
+use vize_ir_l1::markup::SurfaceChild;
+use vize_shared_lib::{Allocator, String, StringBuilder};
 
 use super::lane::Lane;
 

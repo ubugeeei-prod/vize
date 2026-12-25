@@ -2,9 +2,9 @@
 
 use std::path::Path;
 
+use vize_ast::{RootNode, options::ParseMode};
 use vize_atelier_core::{CompilerError, ErrorCode, ParserOptions};
 use vize_carton::{Allocator, cstr, profile};
-use vize_relief::{RootNode, options::ParseMode};
 
 use super::{VueCodegenOptions, diagnostic_for_offset};
 use crate::batch::{Diagnostic, SfcBlockType};
@@ -21,11 +21,11 @@ pub(super) fn parse<'a>(
     Option<RootNode<'a>>,
     bool,
     bool,
-    vize_l0::FxHashMap<u32, vize_l0::Span>,
+    vize_shared_lib::FxHashMap<u32, vize_shared_lib::Span>,
 ) {
     let mut template_hard_error = false;
     let (template_ast, incomplete_tag, closing_tags) = profile!("canon.template.parse", {
-        let parser = vize_armature::parser::Parser::with_options_and_template_syntax(
+        let parser = vize_parser::parser::Parser::with_options_and_template_syntax(
             allocator,
             template_content,
             ParserOptions {

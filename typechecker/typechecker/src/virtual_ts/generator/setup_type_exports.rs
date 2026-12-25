@@ -1,7 +1,7 @@
 use std::borrow::Cow;
 
 use vize_carton::{FxHashSet, String, append, cstr};
-use vize_croquis::Croquis;
+use vize_semantic::Croquis;
 
 use super::script_blocks::ScriptBlockScopes;
 
@@ -209,7 +209,7 @@ mod tests {
     use std::borrow::Cow;
 
     use super::{ScriptBlockScopes, SetupTypeExportsPlan, exported_type_is_generic};
-    use vize_croquis::{Croquis, TypeExport, TypeExportKind};
+    use vize_semantic::{Croquis, TypeExport, TypeExportKind};
 
     #[test]
     fn only_explicit_non_hoisted_exports_are_planned() {

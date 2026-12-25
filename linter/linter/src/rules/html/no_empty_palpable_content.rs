@@ -36,7 +36,7 @@ use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use crate::rules::html::helpers::{PALPABLE_CONTENT_ELEMENTS, has_palpable_content};
-use vize_relief::{DirectiveNode, ElementNode, ElementType, ExpressionNode, PropNode};
+use vize_ast::{DirectiveNode, ElementNode, ElementType, ExpressionNode, PropNode};
 
 static META: RuleMeta = RuleMeta {
     name: "html/no-empty-palpable-content",
@@ -52,7 +52,7 @@ pub struct NoEmptyPalpableContent;
 
 impl NoEmptyPalpableContent {
     /// Configure exact bare directive names without changing the default rule.
-    pub fn with_content_directives(names: Vec<vize_l0::String>) -> impl Rule {
+    pub fn with_content_directives(names: Vec<vize_shared_lib::String>) -> impl Rule {
         ContentDirectives { names }
     }
 }
@@ -79,7 +79,7 @@ fn is_content_bind(tag: &str, bind: &DirectiveNode<'_>) -> bool {
 }
 
 struct ContentDirectives {
-    names: Vec<vize_l0::String>,
+    names: Vec<vize_shared_lib::String>,
 }
 
 impl Rule for ContentDirectives {

@@ -3,7 +3,7 @@
 
 use std::time::Duration;
 
-use vize_l0::{String as CompactString, cstr};
+use vize_shared_lib::{String as CompactString, cstr};
 
 use super::speculation::{MAX_PROJECT_FILES, MAX_READY_BYTES, Speculation, Ticket};
 

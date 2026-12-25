@@ -8,8 +8,8 @@ use super::{field, targets};
 use crate::plugin_batch::{batch::diagnostics, document::PluginDocument};
 use crate::{Fix, LintDiagnostic, Severity, TextEdit};
 use vize_carton::config::plugin_plan::{PlannedCapability, PlannedPlugin};
-use vize_l0::config::LintRuleSeverity;
-use vize_l0::{FxHashMap, String, cstr};
+use vize_shared_lib::config::LintRuleSeverity;
+use vize_shared_lib::{FxHashMap, String, cstr};
 
 /// The enabled rules of one job.
 pub(super) enum Rules {

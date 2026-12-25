@@ -2,7 +2,7 @@
 
 use super::CompilerError;
 
-pub use vize_l0::compiler_error::RECOVERED_PARSE_CODES;
+pub use vize_shared_lib::compiler_error::RECOVERED_PARSE_CODES;
 
 impl CompilerError {
     /// Returns true when the parse defect behind this error still left a
@@ -12,7 +12,7 @@ impl CompilerError {
     /// This is deliberately broader than [`CompilerError::is_recoverable`],
     /// which additionally implies downstream codegen may proceed without
     /// gating. It covers every code in [`RECOVERED_PARSE_CODES`] (the codes
-    /// `vize_armature` builds a recovery message for) plus the already
+    /// `vize_parser` builds a recovery message for) plus the already
     /// recoverable ones.
     #[must_use]
     pub fn is_recovered_parse(&self) -> bool {

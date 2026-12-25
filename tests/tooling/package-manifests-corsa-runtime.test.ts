@@ -23,7 +23,7 @@ const USER_GUIDANCE_FILES = [
   "docs/content/ja/guide/content-mapper.md",
   "docs/content/pt-BR/guide/content-mapper.md",
   "docs/content/zh-CN/guide/content-mapper.md",
-  "npm/cli/README.md",
+  "cli/npm/vize/README.md",
 ];
 
 const checkerDeclaration = (name: string, value: unknown): boolean =>
@@ -38,7 +38,10 @@ const checkerDeclaration = (name: string, value: unknown): boolean =>
     ));
 
 test("published CLI and editor do not install or constrain a user's compiler", () => {
-  for (const relative of ["npm/cli/package.json", "editors/vscode/package.json"]) {
+  for (const relative of [
+    "cli/npm/vize/package.json",
+    "language_tools/editors/vscode/package.json",
+  ]) {
     const packageJson = JSON.parse(fs.readFileSync(path.join(root, relative), "utf-8")) as Record<
       string,
       Record<string, unknown> | undefined
@@ -63,8 +66,8 @@ test("published CLI and editor do not install or constrain a user's compiler", (
 test("workspace tooling does not depend on the retired native preview package", () => {
   for (const relative of [
     "package.json",
-    "editors/vscode/package.json",
-    "npm/fresco/package.json",
+    "language_tools/editors/vscode/package.json",
+    "tui/fresco/package.json",
   ]) {
     const packageJson = JSON.parse(fs.readFileSync(path.join(root, relative), "utf-8")) as Record<
       string,
@@ -114,7 +117,7 @@ test("the lockfile keeps comparison runtimes only in the private root importer",
     return lock.slice(bodyStart, relativeEnd === -1 ? undefined : bodyStart + relativeEnd);
   };
   const workspace = importer(".", true);
-  const cli = importer("npm/cli");
+  const cli = importer("cli/npm/vize");
   for (const name of TYPESCRIPT_PLATFORM_PACKAGES) {
     const declaration = `      '${name}':\n        specifier: catalog:corsa-runtime\n`;
     assert.ok(workspace.includes(declaration), `private root lock missing ${name}`);

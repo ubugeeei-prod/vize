@@ -193,7 +193,7 @@ fn equal_foreign_source_and_revision_cannot_reuse_original_name_owner() {
 }
 #[test]
 fn deep_original_elements_use_an_iterative_request_stack() {
-    let source = vize_l0::cstr!(
+    let source = vize_shared_lib::cstr!(
         "<template>{}x{}</template>",
         "<p>".repeat(2048),
         "</p>".repeat(2048)

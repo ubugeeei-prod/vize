@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { qualifyDeployment } from "../../tools/support/compat/github/docs-deployment-custody.ts";
+import { qualifyDeployment } from "../../.x/support/compat/github/docs-deployment-custody.ts";
 import {
   artifactIdentity,
   docsBuildPredecessors,
-} from "../../tools/support/compat/github/docs-deployment-policy.ts";
+} from "../../.x/support/compat/github/docs-deployment-policy.ts";
 import { repositoryId, run, sourceArtifacts, sourceSha } from "./support/docs-deployment.ts";
 
-import { verifySolePagesWriter } from "../../tools/support/compat/github/docs-deployment-writers.ts";
+import { verifySolePagesWriter } from "../../.x/support/compat/github/docs-deployment-writers.ts";
 import { custodyFixture } from "./support/docs-deployment-custody.ts";
 
 test("durable custody is qualified by its exact primary writer log, source run, native artifact and actual Pages step", async () => {

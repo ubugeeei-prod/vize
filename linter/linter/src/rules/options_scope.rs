@@ -13,9 +13,9 @@ use oxc_ast::ast::{
     Argument, ArrayExpression, ArrayExpressionElement, Expression, ObjectExpression,
     ObjectPropertyKind, Program, PropertyKey, Statement,
 };
-use vize_croquis::croquis::{OptionsDescriptor, normalize_options_template_binding_name};
-use vize_croquis::script_parser::collect_options_object;
-use vize_l0::String;
+use vize_semantic::croquis::{OptionsDescriptor, normalize_options_template_binding_name};
+use vize_semantic::script_parser::collect_options_object;
+use vize_shared_lib::String;
 
 /// The instance names the component defines, or `None` when its members
 /// cannot be resolved statically.

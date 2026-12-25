@@ -1,10 +1,10 @@
 use crate::targets::dom::artifact::buf::DomLinks;
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use crate::write::NoLinks;
-use vize_l2::op::{BindingOp, ElementOp, Op, Region, TextOp};
+use vize_ir_l2::op::{BindingOp, ElementOp, Op, Region, TextOp};
 
 use crate::targets::dom::artifact::children::{emit_slot_text_child, emit_slot_text_run};
 use crate::targets::dom::artifact::hoist::{emit_hoisted_element, is_static_element_tree};

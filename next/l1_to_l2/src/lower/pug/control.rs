@@ -5,8 +5,8 @@
 
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::{Span, String, cstr};
-use vize_l1::markup::pug::{PugNode, PugRefusal, PugRefused};
+use vize_ir_l1::markup::pug::{PugNode, PugRefusal, PugRefused};
+use vize_shared_lib::{Span, String, cstr};
 
 use super::emit::Emitter;
 use super::eval;

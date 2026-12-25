@@ -10,7 +10,7 @@ fn default_and_bare_slot_policies_preserve_the_existing_formatter_behavior() {
     let source = FIXED
         .replace("v-slot:default", "v-slot")
         .replace("v-slot:header", "#header");
-    let expected = vize_glyph::format_sfc(&source, &vize_glyph::FormatOptions::default())
+    let expected = vize_formatter::format_sfc(&source, &vize_formatter::FormatOptions::default())
         .unwrap()
         .code;
     for style in [None, Some(json!({})), Some(json!({"default":"v-slot"}))] {

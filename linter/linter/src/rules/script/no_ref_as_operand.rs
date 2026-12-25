@@ -30,7 +30,7 @@ use crate::diagnostic::{LintDiagnostic, Severity};
 use oxc_ast::ast::{BindingPattern, Expression, Program, Statement};
 use oxc_ast_visit::Visit;
 use oxc_span::Span;
-use vize_l0::CompactString;
+use vize_shared_lib::CompactString;
 
 mod scope;
 
@@ -99,8 +99,8 @@ fn check_program_with_scopes<'a>(
     visitor.visit_program(program);
 }
 
-fn collect_emit_bindings(program: &Program<'_>) -> vize_l0::FxHashSet<CompactString> {
-    let mut bindings = vize_l0::FxHashSet::default();
+fn collect_emit_bindings(program: &Program<'_>) -> vize_shared_lib::FxHashSet<CompactString> {
+    let mut bindings = vize_shared_lib::FxHashSet::default();
     for statement in &program.body {
         let Statement::VariableDeclaration(declaration) = statement else {
             continue;
@@ -137,7 +137,7 @@ struct RefOperandVisitor<'rule> {
     offset: usize,
     result: &'rule mut ScriptLintResult,
     scopes: Vec<Frame>,
-    emit_bindings: vize_l0::FxHashSet<CompactString>,
+    emit_bindings: vize_shared_lib::FxHashSet<CompactString>,
 }
 
 impl RefOperandVisitor<'_> {

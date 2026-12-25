@@ -1,6 +1,6 @@
 //! External consumers retain the published full literal, pattern and signatures.
 
-use vize_l0::config::{
+use vize_shared_lib::config::{
     CompilerConfigEntry, CompilerConfigEntryWithScript, CompilerPropsDestructure, ConfigDocument,
 };
 

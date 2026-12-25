@@ -1,8 +1,7 @@
 //! Whole scriptless SFC custody through its once-selected original template.
 
 use alloc::{boxed::Box, vec::Vec};
-use vize_l0::{Allocator, Span};
-use vize_l1::{
+use vize_ir_l1::{
     container::{
         Vue,
         vue::{DescriptorOptions, L1Ir, ScriptRole},
@@ -10,13 +9,14 @@ use vize_l1::{
     css::StyleSyntax,
     markup::{ComponentSourceError, InterpolationFailure, SelectedTemplateComponent},
 };
-use vize_l2::{
+use vize_ir_l2::{
     artifact::L2TemplateError,
     lang::js::{
         NativeScopedTemplateIssueKind, NativeTemplateIssue, NativeTemplateL2Ir,
         NativeTemplateOwner, NativeTemplateView, RejectedNativeTemplateOwner,
     },
 };
+use vize_shared_lib::{Allocator, Span};
 
 #[cfg(test)]
 mod tests;
@@ -34,8 +34,8 @@ pub enum NativeSelectedSfcIssueKind {
     Source(ComponentSourceError),
     FileCreation(L2TemplateError),
     Template(NativeTemplateIssue),
-    RootText(vize_l1::markup::RootTextError),
-    Interpolation(vize_l1::markup::InterpolationError),
+    RootText(vize_ir_l1::markup::RootTextError),
+    Interpolation(vize_ir_l1::markup::InterpolationError),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -50,7 +50,7 @@ pub struct NativeSelectedSfcIssue {
 /// No caller-supplied File, source block or syntax can construct this owner.
 ///
 /// ```compile_fail
-/// use vize_l1_to_l2::native_file::NativeSelectedSfcObservation;
+/// use vize_ir_l1_to_l2::native_file::NativeSelectedSfcObservation;
 /// fn alter(owner: &mut NativeSelectedSfcObservation<'_>) {
 ///     owner.template.take();
 /// }
@@ -139,14 +139,14 @@ impl<'a> NativeSelectedSfcObservation<'a> {
 /// A short view joins the whole original SFC with its actual selected File.
 ///
 /// ```compile_fail
-/// use vize_l1_to_l2::native_file::{NativeSelectedSfc, NativeSelectedSfcObservation};
+/// use vize_ir_l1_to_l2::native_file::{NativeSelectedSfc, NativeSelectedSfcObservation};
 /// fn forge<'o, 'a>(observation: &'o NativeSelectedSfcObservation<'a>) {
 ///     let template = observation.template().unwrap().view().unwrap();
 ///     let _ = NativeSelectedSfc { observation, template };
 /// }
 /// ```
 /// ```compile_fail
-/// use vize_l1_to_l2::native_file::NativeSelectedSfcObservation;
+/// use vize_ir_l1_to_l2::native_file::NativeSelectedSfcObservation;
 /// fn discard(owner: NativeSelectedSfcObservation<'_>) {
 ///     let view = owner.admitted().unwrap();
 ///     drop(owner);

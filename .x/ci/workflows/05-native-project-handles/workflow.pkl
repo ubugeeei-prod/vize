@@ -3,8 +3,8 @@ name = "Native project handles"
 on {
   pull_request {
     paths = new Listing {
-      "crates/vize_canon/src/lsp_client/initial_diagnostics/**"
-      "tools/ci/workflows/05-native-project-handles/**"
+      "typechecker/typechecker/src/lsp_client/initial_diagnostics/**"
+      ".x/ci/workflows/05-native-project-handles/**"
       ".github/workflows/05-native-project-handles.yml"
     }
   }
@@ -67,7 +67,7 @@ jobs {
           `cache-key-suffix` = "${{ matrix.version }}"
         }
       }
-      ci.command("Install public SDK and run actual compiler error and repair", "node tools/ci/workflows/05-native-project-handles/scripts/native-sdk.ts")
+      ci.command("Install public SDK and run actual compiler error and repair", "node .x/ci/workflows/05-native-project-handles/scripts/native-sdk.ts")
       new Dynamic {
         uses = ci.uploadArtifact
         `if` = "always()"
@@ -105,7 +105,7 @@ ${{ runner.temp }}/native-project-handles/*.log
           `bun-version` = "1.4.5"
         }
       }
-      ci.command("Install the reporter fixture and exercise the public LSP", "node tools/ci/workflows/05-native-project-handles/scripts/windows-consumer.ts")
+      ci.command("Install the reporter fixture and exercise the public LSP", "node .x/ci/workflows/05-native-project-handles/scripts/windows-consumer.ts")
       new Dynamic {
         uses = ci.uploadArtifact
         `if` = "always()"

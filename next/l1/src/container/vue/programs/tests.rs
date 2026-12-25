@@ -1,7 +1,7 @@
 use super::*;
 use crate::container::{Vue, vue::DescriptorOptions};
 use crate::markup::SurfaceParseOptions;
-use vize_l0::config::{VueDialect, VueVersion};
+use vize_shared_lib::config::{VueDialect, VueVersion};
 
 fn options() -> DescriptorOptions {
     DescriptorOptions {

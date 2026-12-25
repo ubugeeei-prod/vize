@@ -2,12 +2,12 @@ use super::*;
 use alloc::format;
 use oxc_ast::ast::VariableDeclarationKind;
 use oxc_span::SourceType;
-use vize_l0::{Allocator, SourceRoot};
-use vize_l1::embed::authored_program::AuthoredProgram;
+use vize_ir_l1::embed::authored_program::AuthoredProgram;
+use vize_shared_lib::{Allocator, SourceRoot};
 
 #[test]
 fn public_query_types_are_the_original_l1_views() {
-    use vize_l1::embed::authored_program::declarations as original;
+    use vize_ir_l1::embed::authored_program::declarations as original;
     fn old_path<'p, 'a>(query: original::ScriptDeclarations<'p, 'a>) -> ScriptDeclarations<'p, 'a> {
         query
     }

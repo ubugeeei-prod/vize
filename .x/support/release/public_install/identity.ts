@@ -19,7 +19,7 @@ export const overrides = [
 ] as const;
 const observerOverrides = ["VIZE_PUBLIC_NATIVE_CUSTODY", "VIZE_OXLINT_NATIVE_CUSTODY"] as const;
 export const producerFiles: readonly string[] = [
-  "tools/support/archive/tar.ts",
+  ".x/support/archive/tar.ts",
   ...[
     "collect.ts",
     "identity.ts",
@@ -28,7 +28,7 @@ export const producerFiles: readonly string[] = [
     "probe.ts",
     "native-custody.cjs",
     "authority-schema.ts",
-  ].map((name) => `tools/support/release/public_install/${name}`),
+  ].map((name) => `.x/support/release/public_install/${name}`),
 ];
 
 export interface Source {
@@ -203,9 +203,9 @@ export function sourceManifests(
 ): { files: FileDigest[]; corsaVersion: string; corsaResolutionMode?: "explicit-user-provider" } {
   const version = source.tag.slice(1);
   const manifests = [
-    ["npm/cli/package.json", "vize"],
-    ["npm/linter/oxlint/package.json", "oxlint-plugin-vize"],
-    ["npm/native/package.json", "@vizejs/native"],
+    ["cli/npm/vize/package.json", "vize"],
+    ["linter/adapters/oxlint/package.json", "oxlint-plugin-vize"],
+    ["ffi/node/package.json", "@vizejs/native"],
   ] as const;
   const workspace = sourceFile(root, source.H, "pnpm-workspace.yaml");
   if (catalogVersion(workspace, "native-binaries", "@vizejs/native-darwin-arm64") !== version)

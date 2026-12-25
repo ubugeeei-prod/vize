@@ -8,10 +8,10 @@ import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 
 const root = new URL(
-  "../../../../tests/_fixtures/differential/compiler/unicode-script-line-comments-11798/",
+  "../../../tests/_fixtures/differential/compiler/unicode-script-line-comments-11798/",
   import.meta.url,
 );
-const nativeEntry = new URL("../../../native/index.js", import.meta.url);
+const nativeEntry = new URL("../../../ffi/node/index.js", import.meta.url);
 const fromNative = createRequire(nativeEntry);
 const native = fromNative(fileURLToPath(nativeEntry)) as typeof import("@vizejs/native");
 const { readActiveNativePreparation } = fromNative("./scripts/test-preparation.mjs") as {
@@ -34,9 +34,9 @@ void test("#11798 real NAPI preserves all 36 scripts and complete module shapes"
   );
   assert.equal(bindings.length, 1, "one actual source NAPI image");
   const binding = realpathSync(bindings[0]!.filename);
-  assert.equal(dirname(binding), realpathSync(new URL("../../../native/", import.meta.url)));
+  assert.equal(dirname(binding), realpathSync(new URL("../../../ffi/node/", import.meta.url)));
   const checkout = execFileSync("git", ["rev-parse", "HEAD"], {
-    cwd: fileURLToPath(new URL("../../../../", import.meta.url)),
+    cwd: fileURLToPath(new URL("../../../", import.meta.url)),
     encoding: "utf8",
   }).trim();
   const preparation = readActiveNativePreparation(dirname(binding));

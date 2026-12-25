@@ -19,16 +19,16 @@
 
 ## Where the contract lives
 
-- Authoring: `@vizejs/plugin-sdk/v2` (`npm/plugin-sdk/v2.js`). `defineVizePlugin`
+- Authoring: `@vizejs/plugin-sdk/v2` (`linter/plugin-sdk/v2.js`). `defineVizePlugin`
   returns a factory. Each call runs `setup` once and returns a frozen entry. The
   entry holds the lowered plain-data manifest and its callbacks, keyed by the
   registered symbol `Symbol.for("vize.plugin.entry")`.
-- Resolution: `crates/vize_carton/src/config/loader/plugin-plan.js`, beside the
+- Resolution: `shared/carton/src/config/loader/plugin-plan.js`, beside the
   shared `vite.config.*` projector. This is the only plan builder.
 - Native verification: `vize_carton::config::plugin_plan`. It re-serializes the
   plan canonically and checks the digest, registry versions, stable order and
   claims. It never rebuilds the plan.
-- Registry: `crates/vize_carton/src/config/loader/plugin-registry.json`, read by
+- Registry: `shared/carton/src/config/loader/plugin-registry.json`, read by
   both sides. It lists the plan schema, API versions, products, backends, and
   each capability's schema versions, consumers and admitting products.
 - Shared fixtures: `tests/_fixtures/plugin-plan/resolve` (JS resolves, Rust
@@ -144,9 +144,9 @@ invalidating a plan that is valid today.
 
 - **Records and facts.** Schema 1 rules visit the same public L2 template
   records and demand the same native fact groups as plugin API v1. The host
-  builds them with `vize_patina::plugin_batch`, so an adapted v1 plugin receives
+  builds them with `vize_linter::plugin_batch`, so an adapted v1 plugin receives
   byte-identical batches. v2 rules receive every record through the public
-  record schema (`vize_patina::plugin_batch::records`): required fields are
+  record schema (`vize_linter::plugin_batch::records`): required fields are
   always present (`attrs` is `[]` without static attributes) and
   `ui.interpolation` records carry their `parts`. The SDK's record types are
   generated from that schema.

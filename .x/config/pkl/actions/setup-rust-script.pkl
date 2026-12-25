@@ -2,7 +2,7 @@ import "../../../ci/lib/Actions.pkl" as ci
 
 
 name = "Setup Rust Script"
-description = "Install the pinned rust-script runner used by tools/commands"
+description = "Install the pinned rust-script runner used by .x/commands"
 
 runs {
   using = "composite"

@@ -3,7 +3,7 @@
 
 use crate::virtual_ts::VizeMapping;
 use std::ops::Range;
-use vize_croquis::{Croquis, TemplateExpressionKind};
+use vize_semantic::{Croquis, TemplateExpressionKind};
 
 pub(super) fn interpolations(summary: &Croquis, offset: u32) -> Vec<Range<usize>> {
     let mut ranges: Vec<_> = summary

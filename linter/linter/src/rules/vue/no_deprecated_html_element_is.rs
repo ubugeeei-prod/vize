@@ -35,8 +35,8 @@ use crate::diagnostic::Severity;
 use crate::ir::ByteRange;
 use crate::markup::{MarkupContext, MarkupDirective, MarkupElement, MarkupElementKind, MarkupRule};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l0::is_html_tag;
-use vize_relief::{DirectiveNode, ElementNode};
+use vize_ast::{DirectiveNode, ElementNode};
+use vize_shared_lib::is_html_tag;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-deprecated-html-element-is",

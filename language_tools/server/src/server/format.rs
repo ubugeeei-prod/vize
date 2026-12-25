@@ -1,6 +1,6 @@
 //! Document formatting support.
 //!
-//! Provides SFC document formatting via the vize_glyph formatter.
+//! Provides SFC document formatting via the vize_formatter formatter.
 
 #[cfg(all(test, feature = "glyph"))]
 mod vite_whitespace;
@@ -30,8 +30,8 @@ use tower_lsp::lsp_types::{Position, Range, TextEdit};
 /// Complete formatting policy from one validated project snapshot.
 #[cfg(feature = "glyph")]
 pub(crate) struct FormatterContext {
-    pub(crate) options: vize_glyph::FormatOptions,
-    pub(crate) sorting: Option<vize_glyph::ImportSortOptions>,
+    pub(crate) options: vize_formatter::FormatOptions,
+    pub(crate) sorting: Option<vize_formatter::ImportSortOptions>,
     pub(crate) preserve_template_whitespace: bool,
 }
 
@@ -39,16 +39,16 @@ pub(crate) struct FormatterContext {
 impl FormatterContext {
     fn formatter<'a>(
         &'a self,
-        allocator: &'a vize_glyph::Allocator,
-        vue_version: vize_glyph::VueVersion,
-    ) -> vize_glyph::GlyphFormatter<'a> {
-        vize_glyph::GlyphFormatter::new_with_vue_version(&self.options, allocator, vue_version)
+        allocator: &'a vize_formatter::Allocator,
+        vue_version: vize_formatter::VueVersion,
+    ) -> vize_formatter::GlyphFormatter<'a> {
+        vize_formatter::GlyphFormatter::new_with_vue_version(&self.options, allocator, vue_version)
             .with_sort_imports(self.sorting.as_ref())
             .with_template_whitespace_preserved(self.preserve_template_whitespace)
     }
 
     #[cfg(test)]
-    fn without_sorting(options: &vize_glyph::FormatOptions, preserve: bool) -> Self {
+    fn without_sorting(options: &vize_formatter::FormatOptions, preserve: bool) -> Self {
         Self {
             options: options.clone(),
             sorting: None,
@@ -65,8 +65,8 @@ impl FormatterContext {
 #[cfg(test)]
 pub(crate) fn format_document(
     content: &str,
-    options: &vize_glyph::FormatOptions,
-    vue_version: vize_glyph::VueVersion,
+    options: &vize_formatter::FormatOptions,
+    vue_version: vize_formatter::VueVersion,
 ) -> Option<Vec<TextEdit>> {
     format_document_with_template_whitespace(content, options, vue_version, false)
 }
@@ -75,8 +75,8 @@ pub(crate) fn format_document(
 #[cfg(test)]
 pub(crate) fn format_document_with_template_whitespace(
     content: &str,
-    options: &vize_glyph::FormatOptions,
-    vue_version: vize_glyph::VueVersion,
+    options: &vize_formatter::FormatOptions,
+    vue_version: vize_formatter::VueVersion,
     preserve_template_whitespace: bool,
 ) -> Option<Vec<TextEdit>> {
     format_document_with_context(
@@ -90,9 +90,9 @@ pub(crate) fn format_document_with_template_whitespace(
 pub(crate) fn format_document_with_context(
     content: &str,
     context: &FormatterContext,
-    vue_version: vize_glyph::VueVersion,
+    vue_version: vize_formatter::VueVersion,
 ) -> Option<Vec<TextEdit>> {
-    let allocator = vize_glyph::Allocator::with_capacity(content.len());
+    let allocator = vize_formatter::Allocator::with_capacity(content.len());
 
     let formatted = match context.formatter(&allocator, vue_version).format(content) {
         Ok(result) => result,
@@ -113,8 +113,8 @@ pub(crate) fn format_tsrx_document_with_context(
     content: &str,
     context: &FormatterContext,
 ) -> Option<Vec<TextEdit>> {
-    let allocator = vize_glyph::Allocator::with_capacity(content.len());
-    let code = vize_glyph::format_tsrx(
+    let allocator = vize_formatter::Allocator::with_capacity(content.len());
+    let code = vize_formatter::format_tsrx(
         content,
         &context.options,
         &allocator,
@@ -184,15 +184,15 @@ mod tests {
     #[test]
     fn format_document_is_idempotent() {
         let source = "<template>\n<div>hello</div>\n</template>\n";
-        let options = vize_glyph::FormatOptions::default();
+        let options = vize_formatter::FormatOptions::default();
 
-        let result = format_document(source, &options, vize_glyph::VueVersion::V3);
+        let result = format_document(source, &options, vize_formatter::VueVersion::V3);
         assert!(result.is_some());
         let edits = result.unwrap();
         assert!(!edits.is_empty(), "expected edits on first format");
 
         let formatted = &edits[0].new_text;
-        let result2 = format_document(formatted, &options, vize_glyph::VueVersion::V3);
+        let result2 = format_document(formatted, &options, vize_formatter::VueVersion::V3);
         assert!(result2.is_some());
         let edits2 = result2.unwrap();
         assert!(
@@ -204,8 +204,8 @@ mod tests {
     #[test]
     fn format_document_returns_edit_for_unformatted() {
         let source = "<template>\n<div>hello</div>\n</template>\n";
-        let options = vize_glyph::FormatOptions::default();
-        let result = format_document(source, &options, vize_glyph::VueVersion::V3);
+        let options = vize_formatter::FormatOptions::default();
+        let result = format_document(source, &options, vize_formatter::VueVersion::V3);
         assert!(result.is_some());
         let edits = result.unwrap();
         if !edits.is_empty() {
@@ -219,11 +219,11 @@ mod tests {
     #[test]
     fn format_document_respects_options() {
         let source = "<script>\nconst x = 1;\n</script>\n";
-        let options = vize_glyph::FormatOptions {
+        let options = vize_formatter::FormatOptions {
             semi: false,
             ..Default::default()
         };
-        let result = format_document(source, &options, vize_glyph::VueVersion::V3);
+        let result = format_document(source, &options, vize_formatter::VueVersion::V3);
         assert!(result.is_some());
         let edits = result.unwrap();
         if !edits.is_empty() {
@@ -234,8 +234,8 @@ mod tests {
     #[test]
     fn format_document_edit_covers_full_range() {
         let source = "<template>\n<div   class=\"a\"   id=\"b\" >\nhello\n</div>\n</template>\n";
-        let options = vize_glyph::FormatOptions::default();
-        let result = format_document(source, &options, vize_glyph::VueVersion::V3);
+        let options = vize_formatter::FormatOptions::default();
+        let result = format_document(source, &options, vize_formatter::VueVersion::V3);
         assert!(result.is_some());
         let edits = result.unwrap();
         if !edits.is_empty() {
@@ -248,8 +248,8 @@ mod tests {
     #[test]
     fn format_document_edit_uses_real_eof_for_trailing_newline() {
         let source = "<template>\n<div>hello</div>\n</template>\n";
-        let options = vize_glyph::FormatOptions::default();
-        let result = format_document(source, &options, vize_glyph::VueVersion::V3);
+        let options = vize_formatter::FormatOptions::default();
+        let result = format_document(source, &options, vize_formatter::VueVersion::V3);
         assert!(result.is_some());
         let edits = result.unwrap();
         if !edits.is_empty() {
@@ -260,8 +260,8 @@ mod tests {
     #[test]
     fn format_document_edit_uses_utf16_columns() {
         let source = "<template><div>😀</div></template>";
-        let options = vize_glyph::FormatOptions::default();
-        let result = format_document(source, &options, vize_glyph::VueVersion::V3);
+        let options = vize_formatter::FormatOptions::default();
+        let result = format_document(source, &options, vize_formatter::VueVersion::V3);
         assert!(result.is_some());
         let edits = result.unwrap();
         if !edits.is_empty() {
@@ -272,11 +272,11 @@ mod tests {
     #[test]
     fn format_document_with_single_quote() {
         let source = "<script>\nconst x = \"hello\";\n</script>\n";
-        let options = vize_glyph::FormatOptions {
+        let options = vize_formatter::FormatOptions {
             single_quote: true,
             ..Default::default()
         };
-        let result = format_document(source, &options, vize_glyph::VueVersion::V3);
+        let result = format_document(source, &options, vize_formatter::VueVersion::V3);
         assert!(result.is_some());
         let edits = result.unwrap();
         if !edits.is_empty() {
@@ -299,7 +299,7 @@ mod tests {
         assert!(options.single_quote);
 
         let source = "<script>\nconst x = \"hello\";\n</script>\n";
-        let result = format_document(source, &options, vize_glyph::VueVersion::V3);
+        let result = format_document(source, &options, vize_formatter::VueVersion::V3);
         assert!(result.is_some());
         let edits = result.unwrap();
         if !edits.is_empty() {

@@ -8,10 +8,10 @@ use sha2::{Digest, Sha256};
 use std::path::PathBuf;
 use std::process::Command;
 
-fn sha256(bytes: &[u8]) -> vize_l0::String {
-    let mut value = vize_l0::String::with_capacity(64);
+fn sha256(bytes: &[u8]) -> vize_shared_lib::String {
+    let mut value = vize_shared_lib::String::with_capacity(64);
     for byte in Sha256::digest(bytes) {
-        value.push_str(vize_l0::cstr!("{byte:02x}").as_str());
+        value.push_str(vize_shared_lib::cstr!("{byte:02x}").as_str());
     }
     value
 }

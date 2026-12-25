@@ -6,11 +6,11 @@
     reason = "tests assert by panicking"
 )]
 
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l0::{Allocator, SourceRoot};
-use vize_l1::markup::parse;
-use vize_l1_to_l2::lower_source_block;
-use vize_l2::dump::Page as L2Page;
+use vize_ir_l1::markup::parse;
+use vize_ir_l1_to_l2::lower_source_block;
+use vize_ir_l2::dump::Page as L2Page;
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
+use vize_shared_lib::{Allocator, SourceRoot};
 
 fn block_between<'a>(source: &'a str, open: &str, close: &str) -> (&'a str, u32) {
     let tag = source.find(open).expect("opening tag");

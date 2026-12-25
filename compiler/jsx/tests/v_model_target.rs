@@ -15,8 +15,8 @@
 #[expect(dead_code, reason = "shared test helpers; each binary uses a subset")]
 mod common;
 
-use vize_atelier_jsx::{JsxLang, VdomCompileOptions, compile_to_vdom, lower_source};
-use vize_l0::Allocator;
+use vize_compiler_jsx::{JsxLang, VdomCompileOptions, compile_to_vdom, lower_source};
+use vize_shared_lib::Allocator;
 
 fn errors(source: &str) -> Vec<String> {
     let bump = Allocator::new();
@@ -170,7 +170,7 @@ fn optional_chain_targets_are_rejected() {
 /// has no Vapor output, so it is checked on the VDOM targets.
 #[test]
 fn optional_chain_target_reaches_compile_jsx_as_one_diagnostic() {
-    use vize_atelier_jsx::{JsxCompatMode, JsxCompileConfig, JsxOutputMode, compile_jsx};
+    use vize_compiler_jsx::{JsxCompatMode, JsxCompileConfig, JsxOutputMode, compile_jsx};
     let source = "const A = () => <input v-model={state?.val}/>;";
     for compat in [JsxCompatMode::Native, JsxCompatMode::Babel] {
         for (default_mode, ssr) in [

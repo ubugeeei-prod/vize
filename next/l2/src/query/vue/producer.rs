@@ -8,9 +8,9 @@ use crate::framework::vue::{OptionsObserver, OrdinaryObserver, SetupObserver};
 use crate::lang::js::{L2IrProducer, ProgramInput, ProgramInputError, ProgramScope};
 use alloc::boxed::Box;
 use oxc_parser::AdmittedProgram;
-use vize_l0::Allocator;
-use vize_l1::container::vue::{AdmittedDescriptor, ScriptRole, ScriptView};
-use vize_l1::embed::syntax::ProgramOptions;
+use vize_ir_l1::container::vue::{AdmittedDescriptor, ScriptRole, ScriptView};
+use vize_ir_l1::embed::syntax::ProgramOptions;
+use vize_shared_lib::Allocator;
 
 /// Normal-script families to observe in one traversal.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
 
-import { satisfiesVersionRange } from "../../tools/support/compat/npm/smoke-release-semver.ts";
+import { satisfiesVersionRange } from "../../.x/support/compat/npm/smoke-release-semver.ts";
 
 const manifest = JSON.parse(
-  fs.readFileSync(new URL("../../npm/cli/package.json", import.meta.url), "utf8"),
+  fs.readFileSync(new URL("../../cli/npm/vize/package.json", import.meta.url), "utf8"),
 );
 const corpus = JSON.parse(
   fs.readFileSync(

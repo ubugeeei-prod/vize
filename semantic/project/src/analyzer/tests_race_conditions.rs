@@ -2,11 +2,11 @@ use super::{CrossFileAnalyzer, CrossFileOptions};
 use crate::diagnostics::{CrossFileDiagnosticKind, DiagnosticSeverity};
 use std::path::Path;
 use vize_carton::{CompactString, SmallVec};
-use vize_croquis::AnalyzerOptions;
-use vize_croquis::analysis::ComponentUsage;
+use vize_semantic::AnalyzerOptions;
+use vize_semantic::analysis::ComponentUsage;
 
-fn script_analysis(script: &str, usages: &[&str]) -> vize_croquis::Croquis {
-    let mut analyzer = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+fn script_analysis(script: &str, usages: &[&str]) -> vize_semantic::Croquis {
+    let mut analyzer = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
 
     for component in usages {
@@ -31,7 +31,7 @@ fn component_usage(component: &str) -> ComponentUsage {
         slots: SmallVec::new(),
         has_spread_attrs: false,
         spread_props: SmallVec::new(),
-        scope_id: vize_croquis::ScopeId::ROOT,
+        scope_id: vize_semantic::ScopeId::ROOT,
         vif_guard: None,
     }
 }

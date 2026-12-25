@@ -148,7 +148,7 @@ mod retained_only_tests {
     use oxc_allocator::Allocator;
     use oxc_parser::Parser;
     use oxc_span::SourceType;
-    use vize_relief::JsExpression;
+    use vize_ast::JsExpression;
 
     #[test]
     fn retained_reads_preserve_comments_lexical_scope_and_mismatch_refusal() {
@@ -177,8 +177,8 @@ mod retained_only_tests {
     }
 }
 
+use vize_ast::JsExpression;
 use vize_carton::{CompactString, profile};
-use vize_relief::JsExpression;
 
 use ast::{
     extract_identifier_refs_oxc_ast, extract_identifiers_oxc_ast, extract_identifiers_retained_ast,

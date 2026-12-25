@@ -8,10 +8,10 @@
 
 use crate::support;
 
-use vize_l0::id::NodeId;
-use vize_l1_to_l2::pass::vfor::{ForFacts, ForName};
-use vize_l2::dump::{Attribute as DumpAttribute, Op as DumpOp};
-use vize_l2::scope::ScopeOrigin;
+use vize_ir_l1_to_l2::pass::vfor::{ForFacts, ForName};
+use vize_ir_l2::dump::{Attribute as DumpAttribute, Op as DumpOp};
+use vize_ir_l2::scope::ScopeOrigin;
+use vize_shared_lib::id::NodeId;
 
 use support::{assert_transformed_sound, with_lowered, with_transformed};
 

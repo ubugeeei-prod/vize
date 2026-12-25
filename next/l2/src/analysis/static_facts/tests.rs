@@ -2,7 +2,7 @@ use super::{StaticAnalysis, StaticLevel, run};
 use crate::artifact::Builder;
 use crate::op::Namespace;
 use crate::provenance::ProvenanceRecord;
-use vize_l0::{Allocator, Span, String, Vec, id::NodeId};
+use vize_shared_lib::{Allocator, Span, String, Vec, id::NodeId};
 
 #[test]
 fn native_artifact_publishes_exact_static_facts_and_postorder_provenance() {

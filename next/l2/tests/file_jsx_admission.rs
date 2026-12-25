@@ -9,9 +9,9 @@ mod support {
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use support::file_jsx::{LawResult, Required, lower};
-use vize_l0::{Allocator, SourceRoot, Span, String};
-use vize_l2::file::L2IrIssueKind;
-use vize_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+use vize_ir_l2::file::L2IrIssueKind;
+use vize_ir_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+use vize_shared_lib::{Allocator, SourceRoot, Span, String};
 
 #[test]
 fn copied_and_foreign_whole_source_are_rejected_before_any_unit_or_binding_mint() -> LawResult {

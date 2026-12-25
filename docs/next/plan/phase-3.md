@@ -27,7 +27,7 @@
 ---
 
 **P3-1 `vize_impeto`.** Flat id-based ops (generalizing
-`vize_atelier_vapor/src/ir.rs`'s 16 variants), **explicit state edges** for
+`vize_compiler_vapor/src/ir.rs`'s 16 variants), **explicit state edges** for
 DOM/effect ordering, named phases `built → partitioned → scheduled` with a
 between-pass validator (edges resolve, regions nest, effects well-scoped —
 TS-27), `no_std + alloc`, folio from birth (TS-16). _Accept:_ TS-16/24/27;
@@ -55,7 +55,7 @@ exports are a verifier failure, not a footgun. ANF-ish
 discipline: pure expressions vs effectful ops separated. _Accept:_ TS-17
 pass snapshots; TS-20 totality fuzz extended to L2→L3.
 _First slice 2026-09-12:_ see
-[P3-3 record](./phase-3-records/p3-3.md) for the `vize_l2_to_l3` crate,
+[P3-3 record](./phase-3-records/p3-3.md) for the `vize_ir_l2_to_l3` crate,
 total lowering skeleton, and exported partition fact contract. _Closed
 2026-09-12:_ TS-17 L3 Folio snapshots and TS-20 L2→L3 fuzz coverage were added
 to the same record.
@@ -89,14 +89,14 @@ branches and keyed loops) now share eight full observations too. The mounted
 runner and the independent reference use one contract across the fixture ladder, the
 TS-29 matrix and the model/slot references (see the record).
 
-**P3-5 Op reference doc.** `docs/davinci/plan/impeto-ops.md`: every op's
+**P3-5 Op reference doc.** `docs/next/plan/impeto-ops.md`: every op's
 meaning under both interpretations, written **before any optional pass
 lands** (MIR anti-lesson); the independent Rust reference is the normative
 companion; Folio is the concrete syntax. _Accept:_ review point — signed off;
 doc cross-linked from rustdoc. _Landed 2026-09-12:_ see
 [P3-5 record](./phase-3-records/p3-5.md).
 
-**P3-6 Vapor on L3.** `vize_atelier_vapor` lowers L2→L3→generate with full
+**P3-6 Vapor on L3.** `vize_compiler_vapor` lowers L2→L3→generate with full
 semantic context; deletes the run-then-discard double transform
 (`compile.rs`) and the duplicated directive transforms
 (`transforms/{v_if,v_for,v_on,v_bind,v_model,v_show,transform_slot,transform_text}.rs`);
@@ -158,7 +158,7 @@ comparisons, 390,264 patch-fact entries, zero L2 refusals, and zero divergences.
 The [record](./phase-3-records/p3-7.md) preserves the corpus scope and exclusions.
 
 **P3-8 SSR thin path.** L2→L4 string-plan lowering reading partition facts;
-`vize_atelier_ssr` codegen re-targets. _Accept:_ SSR corpus byte-parity
+`vize_compiler_ssr` codegen re-targets. _Accept:_ SSR corpus byte-parity
 (TS-11 empty for ssr).
 _First slice 2026-09-13:_ see
 [P3-8 record](./phase-3-records/p3-8.md) for the production-path L4 bridge,
@@ -210,7 +210,7 @@ corpus emits from the plan with empty divergence ([record](./phase-3-records/p3-
 **P3-9 L4 emitter + source maps.** Structured span-carrying emission document
 replaces `CodegenContext.code` string appends across dom/vapor/ssr; one
 `SourceMapBuilder`; **SSR and Vapor emit source maps**; delete
-`crates/vize_atelier_sfc/src/source_map.rs` text-matching recovery.
+`compiler/sfc/src/source_map.rs` text-matching recovery.
 _Accept:_ TS-31 coverage budget — **the numeric threshold is pinned in
 `budgets.toml` before this task merges**, and the text-matching recovery may
 only be deleted once the new path's measured coverage ≥ the old heuristic's

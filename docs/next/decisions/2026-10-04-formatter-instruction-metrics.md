@@ -13,7 +13,7 @@ The paired decision is recorded on [#6882](https://github.com/ubugeeei-prod/vize
 Start from signed actual main `d013629e9ebc190bdd6e1f2780d54b20d4bee4a0`.
 Keep `crates/vize_glyph/benches/formatter.rs` byte-identical, including historical
 source S021: 5,222 bytes, SHA256
-`f84876728c734572b018dec9da79917ceadd46e57d9ab7b48ae515ddebcdbea5`.
+`c9fc93a6d4807e6b84c5680c029e4e8ba013240d329f399768fa955bb4b0ae39`.
 Its three literal bodies are copied exactly into separate immutable input
 fixtures: SIMPLE_SFC 454 bytes, LARGE_SCRIPT 1,083 bytes and COMPLEX_TEMPLATE
 1,279 bytes. Leading and trailing LF bytes remain original. These are input

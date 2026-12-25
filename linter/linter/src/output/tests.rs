@@ -1,7 +1,7 @@
 use crate::{
     LintDiagnostic, LintPreset, LintResult, Linter, OutputFormat, format_results, rule_docs_path,
 };
-use vize_l0::ToCompactString;
+use vize_shared_lib::ToCompactString;
 
 mod byte_order_mark;
 mod documentation;
@@ -16,11 +16,11 @@ const items = [1]
   <div v-for="item in items">{{ item }}</div>
 </template>
 "#;
-    let filename = vize_l0::String::from("Component.vue");
+    let filename = vize_shared_lib::String::from("Component.vue");
     let result = Linter::new().lint_sfc(source, &filename);
     let output = format_results(
         &[result],
-        &[(filename, vize_l0::String::from(source))],
+        &[(filename, vize_shared_lib::String::from(source))],
         OutputFormat::Json,
     );
 
@@ -36,7 +36,7 @@ const items = [1]
 #[test]
 fn json_output_uses_character_columns_after_multibyte_text() {
     let source = r#"<template><div title="café" v-html="x"></div></template>"#;
-    let filename = vize_l0::String::from("Component.vue");
+    let filename = vize_shared_lib::String::from("Component.vue");
     let start = source.find("v-html").unwrap() as u32;
     let end = start + "v-html".len() as u32;
     let result = LintResult {
@@ -52,7 +52,7 @@ fn json_output_uses_character_columns_after_multibyte_text() {
     };
     let output = format_results(
         &[result],
-        &[(filename, vize_l0::String::from(source))],
+        &[(filename, vize_shared_lib::String::from(source))],
         OutputFormat::Json,
     );
     let json: serde_json::Value = serde_json::from_str(&output).unwrap();
@@ -67,7 +67,7 @@ fn json_output_uses_character_columns_after_multibyte_text() {
 #[test]
 fn json_output_uses_utf16_columns_after_astral_text() {
     let source = "<template><div>👇</div></template>";
-    let filename = vize_l0::String::from("Component.vue");
+    let filename = vize_shared_lib::String::from("Component.vue");
     let start = source.find("</div>").unwrap() as u32;
     let result = LintResult {
         filename: filename.clone(),
@@ -82,7 +82,7 @@ fn json_output_uses_utf16_columns_after_astral_text() {
     };
     let output = format_results(
         &[result],
-        &[(filename, vize_l0::String::from(source))],
+        &[(filename, vize_shared_lib::String::from(source))],
         OutputFormat::Json,
     );
     let json: serde_json::Value = serde_json::from_str(&output).unwrap();
@@ -101,11 +101,11 @@ const msg = "hello";
   </div>
 </template>
 "#;
-    let filename = vize_l0::String::from("Component.vue");
+    let filename = vize_shared_lib::String::from("Component.vue");
     let result = Linter::new().lint_sfc(source, &filename);
     let output = format_results(
         &[result],
-        &[(filename, vize_l0::String::from(source))],
+        &[(filename, vize_shared_lib::String::from(source))],
         OutputFormat::Json,
     );
     let json: serde_json::Value = serde_json::from_str(&output).unwrap();
@@ -153,7 +153,7 @@ const url = ""
   <a :href="url" />
 </template>
 "#;
-    let filename = vize_l0::String::from("Label.vue");
+    let filename = vize_shared_lib::String::from("Label.vue");
     let result = Linter::with_preset(LintPreset::Essential).lint_sfc(source, &filename);
 
     assert!(
@@ -173,7 +173,7 @@ const url = ""
         result.diagnostics
     );
 
-    let sources = [(filename.clone(), vize_l0::String::from(source))];
+    let sources = [(filename.clone(), vize_shared_lib::String::from(source))];
     for format in [
         OutputFormat::Text,
         OutputFormat::Ansi,
@@ -227,11 +227,11 @@ fn rule_docs_path_maps_namespaces_to_reference_pages() {
 #[test]
 fn stylish_output_includes_reference_paths() {
     let source = "<template><div v-for=\"item in items\"></div></template>";
-    let filename = vize_l0::String::from("Component.vue");
+    let filename = vize_shared_lib::String::from("Component.vue");
     let result = Linter::new().lint_sfc(source, &filename);
     let output = format_results(
         &[result],
-        &[(filename, vize_l0::String::from(source))],
+        &[(filename, vize_shared_lib::String::from(source))],
         OutputFormat::Stylish,
     );
 
@@ -259,8 +259,8 @@ fn text_output_includes_reference_paths() {
     let output = format_results(
         &[result],
         &[(
-            vize_l0::String::from("Component.vue"),
-            vize_l0::String::from("abc"),
+            vize_shared_lib::String::from("Component.vue"),
+            vize_shared_lib::String::from("abc"),
         )],
         OutputFormat::Text,
     );
@@ -285,8 +285,8 @@ fn ansi_output_includes_summary_and_ansi_help() {
     let output = format_results(
         &[result],
         &[(
-            vize_l0::String::from("Component.vue"),
-            vize_l0::String::from("abc"),
+            vize_shared_lib::String::from("Component.vue"),
+            vize_shared_lib::String::from("abc"),
         )],
         OutputFormat::Ansi,
     );
@@ -313,8 +313,8 @@ fn plain_output_includes_reference_paths_without_ansi() {
     let output = format_results(
         &[result],
         &[(
-            vize_l0::String::from("Component.vue"),
-            vize_l0::String::from("abc"),
+            vize_shared_lib::String::from("Component.vue"),
+            vize_shared_lib::String::from("abc"),
         )],
         OutputFormat::Plain,
     );
@@ -345,8 +345,8 @@ fn markdown_output_keeps_help_and_reference_paths() {
     let output = format_results(
         &[result],
         &[(
-            vize_l0::String::from("Component.vue"),
-            vize_l0::String::from(""),
+            vize_shared_lib::String::from("Component.vue"),
+            vize_shared_lib::String::from(""),
         )],
         OutputFormat::Markdown,
     );
@@ -378,8 +378,8 @@ fn html_output_escapes_messages() {
     let output = format_results(
         &[result],
         &[(
-            vize_l0::String::from("Component.vue"),
-            vize_l0::String::from("<center>"),
+            vize_shared_lib::String::from("Component.vue"),
+            vize_shared_lib::String::from("<center>"),
         )],
         OutputFormat::Html,
     );
@@ -407,8 +407,8 @@ fn agent_output_is_line_oriented() {
     let output = format_results(
         &[result],
         &[(
-            vize_l0::String::from("Component.vue"),
-            vize_l0::String::from("abc"),
+            vize_shared_lib::String::from("Component.vue"),
+            vize_shared_lib::String::from("abc"),
         )],
         OutputFormat::Agent,
     );

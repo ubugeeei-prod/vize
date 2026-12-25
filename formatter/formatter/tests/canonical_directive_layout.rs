@@ -1,7 +1,7 @@
 //! Whole directive packets reach one layout regardless of authored quote trivia.
 #![expect(clippy::disallowed_types, reason = "owned JSON fixture transport")]
 use serde::Deserialize;
-use vize_glyph::{ArrowParens, EndOfLine, FormatOptions, TrailingComma, format_sfc};
+use vize_formatter::{ArrowParens, EndOfLine, FormatOptions, TrailingComma, format_sfc};
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]

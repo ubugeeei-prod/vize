@@ -1,6 +1,6 @@
 use super::{TypeIntelligence, get_vue_global_hover, is_ident_char};
-use vize_croquis::Croquis;
-use vize_relief::BindingType;
+use vize_ast::BindingType;
+use vize_semantic::Croquis;
 
 #[test]
 fn test_is_ident_char() {

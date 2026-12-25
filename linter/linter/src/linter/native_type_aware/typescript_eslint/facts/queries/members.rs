@@ -1,7 +1,7 @@
 //! unbound-method positions: receiver checks, accessed names and destructured keys.
 use corsa::lint::LintNode;
 use serde_json::Value;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// `obj.method()` and `a.b.c` never unbind `this`; skip their checker work.
 pub(super) fn is_receiver_position(node: &LintNode) -> bool {
@@ -24,7 +24,7 @@ pub(super) fn accessed_name(node: &LintNode) -> Option<String> {
     if node.field_bool("computed") == Some(true) {
         return match property.fields.get("value")? {
             Value::String(value) => Some(String::from(value.as_str())),
-            Value::Number(value) => Some(vize_l0::cstr!("{value}")),
+            Value::Number(value) => Some(vize_shared_lib::cstr!("{value}")),
             _ => None,
         };
     }

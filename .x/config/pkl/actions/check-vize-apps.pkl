@@ -43,11 +43,11 @@ runs {
     new Dynamic {
       name = "Lint authored source with the opinionated preset"
       shell = "bash"
-      run = "vp node tools/ci/commands/opinionated-source-lint.ts"
+      run = "vp node .x/ci/commands/opinionated-source-lint.ts"
     }
     new Dynamic {
       name = "Test gallery Markdown renderer"
-      `working-directory` = "npm/builder/vite-musea"
+      `working-directory` = "gallery/adapters/vite-plugin"
       shell = "bash"
       run = "vp exec tsx --test gallery/components/MarkdownContent.test.ts"
     }

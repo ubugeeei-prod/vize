@@ -1,7 +1,7 @@
 use super::{Test, check, inputs::FILENAME};
 use serde_json::{Value, json};
-use vize_atelier_sfc::NativeSelectedSfcDomOptions;
-use vize_l0::{String, ToCompactString, cstr};
+use vize_compiler_sfc::NativeSelectedSfcDomOptions;
+use vize_shared_lib::{String, ToCompactString, cstr};
 
 fn field<'a>(value: &'a Value, name: &str) -> Test<&'a Value> {
     value.get(name).ok_or_else(|| cstr!("missing {name}"))

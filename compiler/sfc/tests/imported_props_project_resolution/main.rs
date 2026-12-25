@@ -2,8 +2,8 @@ use std::path::Path;
 
 use oxc_ast::ast::{Expression, ObjectProperty, ObjectPropertyKind};
 use oxc_ast_visit::{Visit, walk};
-use vize_atelier_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
 use vize_carton::{String, ToCompactString, cstr};
+use vize_compiler_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
 
 mod batch_window;
 mod checked_imports;
@@ -311,7 +311,7 @@ fn earlier_paths_target_created_after_a_compile_replaces_the_old_fallback() {
 #[test]
 fn selected_project_snapshots_share_capture_but_isolate_overlay_resolution() {
     use std::sync::Arc;
-    use vize_atelier_sfc::script::{SfcTypeProject, TypeSourceSnapshot};
+    use vize_compiler_sfc::script::{SfcTypeProject, TypeSourceSnapshot};
     let _edits = batch_window::revalidating_edits();
     let project = project();
     let config = project.path().join("tsconfig.json");
@@ -382,7 +382,7 @@ fn selected_project_snapshots_share_capture_but_isolate_overlay_resolution() {
 fn compile_source(
     root: &Path,
     source: &str,
-) -> Result<vize_atelier_sfc::SfcCompileResult, vize_atelier_sfc::SfcError> {
+) -> Result<vize_compiler_sfc::SfcCompileResult, vize_compiler_sfc::SfcError> {
     let filename = root
         .join("app/Checked.vue")
         .to_string_lossy()

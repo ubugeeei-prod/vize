@@ -15,7 +15,7 @@
 
 use alloc::vec::Vec;
 
-use vize_l0::{Span, String};
+use vize_shared_lib::{Span, String};
 
 use super::source_map::SourceMapBuilder;
 

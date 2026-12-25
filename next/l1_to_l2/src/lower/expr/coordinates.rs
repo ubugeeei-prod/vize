@@ -2,11 +2,11 @@
 
 use super::{Cx, ExprRef, OpaqueReason, VueFilterExpr, expression_in, opaque_at};
 use crate::expression_coordinates::expression_coordinates;
-use vize_l0::Span;
-use vize_l1::embed::prepare_attribute_value;
-use vize_l1::markup::entity::needs_decoding;
-use vize_l2::expr::JsExpr;
-use vize_l2::provenance::ProvenanceSink;
+use vize_ir_l1::embed::prepare_attribute_value;
+use vize_ir_l1::markup::entity::needs_decoding;
+use vize_ir_l2::expr::JsExpr;
+use vize_ir_l2::provenance::ProvenanceSink;
+use vize_shared_lib::Span;
 
 #[cfg(test)]
 mod tests;

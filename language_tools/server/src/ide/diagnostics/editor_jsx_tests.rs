@@ -79,7 +79,7 @@ fn only_checked_files_ask_the_type_checker() {
         });
         std::fs::write(
             dir.path().join("vite.config.mjs"),
-            vize_l0::cstr!("export default {{ vue: {config} }};").as_bytes(),
+            vize_shared_lib::cstr!("export default {{ vue: {config} }};").as_bytes(),
         )
         .expect("config");
         let state = ServerState::new();

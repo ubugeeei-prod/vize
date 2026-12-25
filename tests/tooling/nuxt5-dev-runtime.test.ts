@@ -16,14 +16,14 @@ import path, { matchesGlob } from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import { parse } from "yaml";
-import observeNitro2 from "../../tools/support/compat/nuxt/fixtures/nuxt5-dev-runtime/modules/runtime/stylesheet-observer.nitro2.ts";
-import observeNitro3 from "../../tools/support/compat/nuxt/fixtures/nuxt5-dev-runtime/modules/runtime/stylesheet-observer.nitro3.ts";
-import { closeConsumer } from "../../tools/support/compat/nuxt/host-types.ts";
-import { waitForDevelopmentSsr } from "../../tools/support/compat/nuxt/development-response.ts";
+import observeNitro2 from "../../.x/support/compat/nuxt/fixtures/nuxt5-dev-runtime/modules/runtime/stylesheet-observer.nitro2.ts";
+import observeNitro3 from "../../.x/support/compat/nuxt/fixtures/nuxt5-dev-runtime/modules/runtime/stylesheet-observer.nitro3.ts";
+import { closeConsumer } from "../../.x/support/compat/nuxt/host-types.ts";
+import { waitForDevelopmentSsr } from "../../.x/support/compat/nuxt/development-response.ts";
 import {
   developmentProcessIsRunning,
   verifyDevelopmentProcesses,
-} from "../../tools/support/compat/nuxt/development-processes.ts";
+} from "../../.x/support/compat/nuxt/development-processes.ts";
 
 type Step = {
   name?: string;
@@ -180,7 +180,7 @@ void test(
     assert.equal(restored, true);
   },
 );
-const fixture = new URL("tools/support/compat/nuxt/fixtures/nuxt5-dev-runtime/", root);
+const fixture = new URL(".x/support/compat/nuxt/fixtures/nuxt5-dev-runtime/", root);
 const workflow = parse(
   readAutomationPrograms(new URL(".github/workflows/08-nuxt3-module.yml", root)),
 ) as {
@@ -246,7 +246,7 @@ void test("both control variants insert one broken and two identical valid style
 
 void test("the actual peer range accepts the reported nightly and stable Nuxt hosts", () => {
   const manifest = JSON.parse(
-    fs.readFileSync(new URL("npm/framework/nuxt/package.json", root), "utf8"),
+    fs.readFileSync(new URL("builders/nuxt/package.json", root), "utf8"),
   ) as { peerDependencies: { nuxt: string } };
   // semver belongs to the test workspace, so resolve its CLI from that manifest.
   const semver = createRequire(new URL("tests/package.json", root)).resolve("semver/bin/semver.js");
@@ -295,13 +295,13 @@ void test("the source job appends development qualification after production wit
   assert.equal(workflow.on.pull_request, undefined);
   for (const trigger of [workflow.on.push]) {
     for (const file of [
-      "tools/support/compat/nuxt/fixtures/nuxt5-dev-runtime/app/app.vue",
-      "tools/support/compat/nuxt/fixtures/nuxt5-dev-runtime/modules/runtime/stylesheet-observer.nitro3.ts",
-      "tools/support/compat/nuxt/nuxt5-dev-runtime-build.ts",
-      "tools/support/compat/nuxt/development-response.ts",
-      "tools/support/compat/nuxt/development-processes.ts",
-      "tools/support/compat/nuxt/host-types.ts",
-      "tools/support/json-value.ts",
+      ".x/support/compat/nuxt/fixtures/nuxt5-dev-runtime/app/app.vue",
+      ".x/support/compat/nuxt/fixtures/nuxt5-dev-runtime/modules/runtime/stylesheet-observer.nitro3.ts",
+      ".x/support/compat/nuxt/nuxt5-dev-runtime-build.ts",
+      ".x/support/compat/nuxt/development-response.ts",
+      ".x/support/compat/nuxt/development-processes.ts",
+      ".x/support/compat/nuxt/host-types.ts",
+      ".x/support/json-value.ts",
       "tests/tooling/nuxt5-dev-runtime.test.ts",
     ])
       assert.ok(
@@ -317,7 +317,7 @@ void test("the development command uses the captured producer and forwards the c
     const bin = path.join(directory, "bin");
     fs.mkdirSync(bin);
     installToolingProgram(path.join(bin, "node"), "workflow/record-ambient-node.cjs");
-    const runner = path.join(directory, "tools/support/compat/nuxt/nuxt5-dev-runtime-build.ts");
+    const runner = path.join(directory, ".x/support/compat/nuxt/nuxt5-dev-runtime-build.ts");
     fs.mkdirSync(path.dirname(runner), { recursive: true });
     fs.copyFileSync(toolingProgram("workflow/record-nuxt-producer.cjs"), runner);
     const current = find("Verify source-bound Nuxt 5 development stylesheets and hydration").run;
@@ -328,7 +328,7 @@ void test("the development command uses the captured producer and forwards the c
         "ambient-before",
         "node",
         [
-          "tools/support/compat/nuxt/nuxt5-dev-runtime-build.ts",
+          ".x/support/compat/nuxt/nuxt5-dev-runtime-build.ts",
           path.join(directory, "nuxt5-dev-runtime-proof/acceptance"),
         ],
       ],
@@ -411,9 +411,7 @@ void test("the actual development install shell retains npm failure and its raw 
 
 void test("the real runner rejects a foreign producer path or image before loading any native consumer", () => {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "nuxt5-dev-producer-"));
-  const runner = fileURLToPath(
-    new URL("tools/support/compat/nuxt/nuxt5-dev-runtime-build.ts", root),
-  );
+  const runner = fileURLToPath(new URL(".x/support/compat/nuxt/nuxt5-dev-runtime-build.ts", root));
   try {
     for (const [id, node, hash] of [
       ["wrong-path", path.join(directory, "foreign-node"), "unused"],

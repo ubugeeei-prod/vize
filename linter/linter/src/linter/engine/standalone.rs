@@ -2,7 +2,7 @@
 
 use super::{Allocator, LintResult, Linter, TemplateRuleEnv};
 use crate::context::TemplateDocumentKind;
-use vize_l0::dialect::standalone_html_dialect;
+use vize_shared_lib::dialect::standalone_html_dialect;
 
 impl Linter {
     /// Lint a standalone HTML document that may use Vue from a CDN.
@@ -36,13 +36,13 @@ impl Linter {
             .into_iter()
             .any(|name| self.registry.has_rule(name) && self.is_rule_enabled(name));
         let native_document = (use_davinci && dialect.is_petite_vue() && petite_document_demand)
-            .then(|| vize_l0::SourceRoot::new(source).ok())
+            .then(|| vize_shared_lib::SourceRoot::new(source).ok())
             .flatten()
             .map(|root| {
-                vize_l1::markup::htmlish::document::ParsedDocument::lex_in(&allocator, root)
+                vize_ir_l1::markup::htmlish::document::ParsedDocument::lex_in(&allocator, root)
             });
         let petite_document = native_document.as_ref().and_then(|owner| {
-            vize_l2::dialect::petite::PetiteDocument::lower_in(&allocator, owner).ok()
+            vize_ir_l2::dialect::petite::PetiteDocument::lower_in(&allocator, owner).ok()
         });
         let mut env = TemplateRuleEnv::relief(dialect);
         env.document_kind = TemplateDocumentKind::StandaloneHtml;

@@ -5,7 +5,7 @@
 //! The concrete syntax policy belongs to each version's table.
 
 pub use crate::markup::grammar::DirectiveSyntax;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 /// How the directive was spelled.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

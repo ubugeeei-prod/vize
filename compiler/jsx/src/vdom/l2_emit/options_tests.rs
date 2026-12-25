@@ -1,4 +1,4 @@
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 use crate::{JsxLang, lower_source};
 

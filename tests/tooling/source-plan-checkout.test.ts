@@ -15,6 +15,7 @@ import test from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parse } from "yaml";
 import { readAutomationPrograms } from "./support/automation-source.ts";
+import { javascriptRoots } from "../../.x/support/repository-layout.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const workflow = parse(readAutomationPrograms(".github/workflows/pr-source-checks.yml"));
@@ -30,26 +31,26 @@ const expansionStep = job.steps.find(
   (step: { name?: string }) => step.name === "Expand the source planner checkout",
 );
 const sparseCheckoutPath = ".github/source-plan-sparse-checkout";
-const comparisonPath = "tools/support/compat/github/comparison-base.ts";
-const sourcePath = "tools/support/compat/github/plan-source-checks.ts";
+const comparisonPath = ".x/support/compat/github/comparison-base.ts";
+const sourcePath = ".x/support/compat/github/plan-source-checks.ts";
 const runtimeFiles = [
   sparseCheckoutPath,
   "Cargo.lock",
   "package.json",
-  "crates/vize_carton/src/config/loader/module-runtime.mjs",
-  "crates/vize_carton/src/config/loader/plugin-canonical.js",
-  "crates/vize_carton/src/config/loader/plugin-capabilities.js",
-  "crates/vize_carton/src/config/loader/plugin-host.js",
-  "crates/vize_carton/src/config/loader/plugin-inspect.js",
-  "crates/vize_carton/src/config/loader/plugin-lint.js",
-  "crates/vize_carton/src/config/loader/plugin-plan.js",
-  "crates/vize_carton/src/config/loader/plugin-registry.json",
-  "crates/vize_carton/src/config/loader/plugin-tools.js",
-  "crates/vize_carton/src/config/loader/vite-runtime-validation.js",
-  "crates/vize_carton/src/config/loader/vite-runtime.mjs",
+  "shared/carton/src/config/loader/module-runtime.mjs",
+  "shared/carton/src/config/loader/plugin-canonical.js",
+  "shared/carton/src/config/loader/plugin-capabilities.js",
+  "shared/carton/src/config/loader/plugin-host.js",
+  "shared/carton/src/config/loader/plugin-inspect.js",
+  "shared/carton/src/config/loader/plugin-lint.js",
+  "shared/carton/src/config/loader/plugin-plan.js",
+  "shared/carton/src/config/loader/plugin-registry.json",
+  "shared/carton/src/config/loader/plugin-tools.js",
+  "shared/carton/src/config/loader/vite-runtime-validation.js",
+  "shared/carton/src/config/loader/vite-runtime.mjs",
   comparisonPath,
   sourcePath,
-  "tools/support/repository-layout.ts",
+  ".x/support/repository-layout.ts",
 ].sort();
 
 function git(cwd: string, ...args: string[]) {
@@ -297,7 +298,13 @@ await test("the source plan checkout carries every JSON import target followed b
         .replaceAll("\u0000", "(?:.*/)?");
       return new RegExp(`^${glob}${line.endsWith("/") ? "" : "$"}`);
     });
-  const scripts = ["tests", "tools", "docs", "npm", "editors/vscode/test"].flatMap((dir) =>
+  const scripts = [
+    "tests",
+    ".x",
+    "docs",
+    ...javascriptRoots,
+    "language_tools/editors/vscode/test",
+  ].flatMap((dir) =>
     ["ts", "mts", "cts", "js", "mjs", "cjs"].map((extension) => `${dir}/*.${extension}`),
   );
   const sources = git(root, "ls-files", "--", ...scripts).split("\n");

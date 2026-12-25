@@ -1,9 +1,9 @@
 //! Complete-file custody laws for the original Vue 1 component construction.
 
-use vize_l0::{Allocator, ErrorCode, SourceFrameError, SourceRoot, Span, cstr};
-use vize_l1::framework::vue::LegacyVueVersion;
-use vize_l1::framework::vue::version::v1::surface::{self, SyntaxBoundary, SyntaxBoundaryKind};
-use vize_l1::markup::{SurfaceChild, check_fidelity};
+use vize_ir_l1::framework::vue::LegacyVueVersion;
+use vize_ir_l1::framework::vue::version::v1::surface::{self, SyntaxBoundary, SyntaxBoundaryKind};
+use vize_ir_l1::markup::{SurfaceChild, check_fidelity};
+use vize_shared_lib::{Allocator, ErrorCode, SourceFrameError, SourceRoot, Span, cstr};
 
 fn contents<'a>(children: &[SurfaceChild<'a>]) -> Vec<&'a str> {
     let mut result = Vec::new();

@@ -7,17 +7,17 @@ import {
   commentStyle,
   withGeneratedHeader,
   withoutGeneratedHeader,
-} from "../../tools/support/ci/generated-header.ts";
+} from "../../.x/support/ci/generated-header.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const regenerate = "node tools/commands/generate/repository-config.ts";
+const regenerate = "node .x/commands/generate/repository-config.ts";
 
 test("generated YAML opens with the do-not-edit notice for its Pkl source", () => {
-  const text = withGeneratedHeader("name: Check\n", "hash", "tools/config/pkl/workflows/x.pkl");
+  const text = withGeneratedHeader("name: Check\n", "hash", ".x/config/pkl/workflows/x.pkl");
 
   assert.equal(
     text,
-    "# DO NOT EDIT. Generated from tools/config/pkl/workflows/x.pkl.\n" +
+    "# DO NOT EDIT. Generated from .x/config/pkl/workflows/x.pkl.\n" +
       `# Edit the Pkl source and run \`${regenerate}\`.\n` +
       "name: Check\n",
   );
@@ -48,7 +48,7 @@ test("removing the notice restores the body even after the source moves", () => 
 });
 
 test("an HTML notice keeps a blank line before the document and strips with it", () => {
-  const text = withGeneratedHeader("# Catalog\n", "html", "tools/config/pkl/workflows");
+  const text = withGeneratedHeader("# Catalog\n", "html", ".x/config/pkl/workflows");
 
   assert.equal(text.split("\n")[2], "");
   assert.equal(withoutGeneratedHeader(text, "html"), "# Catalog\n");
@@ -69,10 +69,10 @@ test("checked-in outputs carry the notice", () => {
 
   assert.equal(
     workflow.split("\n")[0],
-    "# DO NOT EDIT. Generated from tools/config/pkl/workflows/checks/check.pkl.",
+    "# DO NOT EDIT. Generated from .x/config/pkl/workflows/checks/check.pkl.",
   );
   assert.equal(
     catalog.split("\n")[0],
-    "<!-- DO NOT EDIT. Generated from tools/config/pkl/workflows. -->",
+    "<!-- DO NOT EDIT. Generated from .x/config/pkl/workflows. -->",
   );
 });

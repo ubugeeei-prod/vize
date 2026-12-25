@@ -3,7 +3,7 @@
 use super::{ChildrenView, OwnedComponent};
 use crate::container::vue::{AdmittedDescriptor, ScriptRole, ScriptView};
 use crate::{embed::Lang, markup::ComponentSourceError};
-use vize_l0::{Allocator, SourceBlock};
+use vize_shared_lib::{Allocator, SourceBlock};
 
 /// Intrinsic first-family grammar, selected by the authentic Descriptor.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -36,7 +36,7 @@ impl<'a> Selection<'a> {
 /// This owner does not certify clean grammar or a completed native File.
 ///
 /// ```compile_fail
-/// use vize_l1::markup::SelectedTemplateComponent;
+/// use vize_ir_l1::markup::SelectedTemplateComponent;
 /// fn requires_clone<T: Clone>() {}
 /// requires_clone::<SelectedTemplateComponent<'static>>();
 /// ```
@@ -75,8 +75,10 @@ impl<'a> SelectedTemplateComponent<'a> {
     pub(super) fn parse_diagnostics_in(
         allocator: &'a Allocator,
         descriptor: AdmittedDescriptor<'_, 'a>,
-    ) -> Result<Option<(Self, vize_l0::Vec<'a, crate::markup::SurfaceError>)>, ComponentSourceError>
-    {
+    ) -> Result<
+        Option<(Self, vize_shared_lib::Vec<'a, crate::markup::SurfaceError>)>,
+        ComponentSourceError,
+    > {
         let Some(template) = descriptor.template() else {
             return Ok(None);
         };
@@ -175,7 +177,7 @@ mod tests {
     use crate::container::Vue;
     use crate::container::vue::{DescriptorOptions, ScriptRole};
     use crate::{embed::Lang, markup::SurfaceParseOptions};
-    use vize_l0::{
+    use vize_shared_lib::{
         Allocator,
         config::{VueDialect, VueVersion},
     };

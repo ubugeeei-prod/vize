@@ -9,7 +9,7 @@ use crate::commands::check::{
 };
 use std::fs;
 use std::path::{Path, PathBuf};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 mod allow_js;
 mod vue_files;

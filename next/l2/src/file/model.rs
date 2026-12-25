@@ -4,8 +4,8 @@ use super::{L2Ir, RejectedL2Ir, ScopeId};
 use crate::lang::js::{NativeModelInput, NativeTemplateIssueKind};
 use crate::op::{ElementOp, ModelOp};
 use crate::resolution::BindingId;
-use vize_l0::id::NodeId;
-use vize_l1::markup::AttributeExpressionFailure;
+use vize_ir_l1::markup::AttributeExpressionFailure;
+use vize_shared_lib::id::NodeId;
 
 #[derive(Default)]
 pub(crate) struct ModelStorage<'a> {

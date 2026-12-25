@@ -1,11 +1,11 @@
 use super::support::{construct, script, whole_span};
-use vize_l0::{Allocator, Vec};
-use vize_l1::embed::Lang;
-use vize_l1_to_l2::vue_file::{VueL2IrIssueKind, VueL2IrProducer};
-use vize_l2::artifact::{ComponentBody, ComponentFactory};
-use vize_l2::file::L2IrIssueKind;
-use vize_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
-use vize_l2::op::Namespace;
+use vize_ir_l1::embed::Lang;
+use vize_ir_l1_to_l2::vue_file::{VueL2IrIssueKind, VueL2IrProducer};
+use vize_ir_l2::artifact::{ComponentBody, ComponentFactory};
+use vize_ir_l2::file::L2IrIssueKind;
+use vize_ir_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+use vize_ir_l2::op::Namespace;
+use vize_shared_lib::{Allocator, Vec};
 
 #[test]
 fn ordinary_only_local_is_not_template_context_and_failure_retains_original_owners() {
@@ -161,7 +161,7 @@ fn component_node_is_retained_but_tag_exposure_cannot_be_claimed_complete() {
 
 struct Unwind;
 impl<'a> ComponentBody<'a> for Unwind {
-    fn run<R: ComponentFactory<'a>>(self, _: &mut R, _: vize_l0::id::NodeId) {
+    fn run<R: ComponentFactory<'a>>(self, _: &mut R, _: vize_shared_lib::id::NodeId) {
         std::panic::resume_unwind(Box::new("kept owner"));
     }
 }

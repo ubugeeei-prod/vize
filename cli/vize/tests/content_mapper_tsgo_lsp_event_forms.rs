@@ -6,7 +6,7 @@ use std::time::Duration;
 use corsa_lsp::{LspClient, LspSpawnConfig, VirtualDocument, jsonrpc::InboundEvent};
 use lsp_types::Uri;
 use serde_json::{Value, json};
-use vize_l0::FxHashSet;
+use vize_shared_lib::FxHashSet;
 
 mod cases;
 use cases::EVENT_CASES;

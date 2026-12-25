@@ -11,7 +11,7 @@ pub use max_template_complexity::MaxTemplateComplexity;
 pub use unused_setup_bindings::NoUnusedSetupBindings;
 pub(crate) use unused_setup_bindings::v_for_source_reads;
 
-use vize_l0::analysis::AnalysisConsumer;
+use vize_shared_lib::analysis::AnalysisConsumer;
 
 use crate::rule::RuleRegistry;
 

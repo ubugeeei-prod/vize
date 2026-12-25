@@ -8,10 +8,10 @@ import {
   ariaDeclarationDigests,
   copyAriaDeclarations,
   sourceAriaDeclarationFiles,
-} from "../../tools/support/compat/content-mapper/aria-source-package.ts";
+} from "../../.x/support/compat/content-mapper/aria-source-package.ts";
 import { repoRoot } from "./_helpers/tool-commands.ts";
 
-const source = path.join(repoRoot, "npm/cli");
+const source = path.join(repoRoot, "cli/npm/vize");
 const manifest = JSON.parse(fs.readFileSync(path.join(source, "package.json"), "utf8"));
 const declared = manifest.files.filter((file: string) => /\.d\.(?:ts|mts|cts)$/u.test(file));
 

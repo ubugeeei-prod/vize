@@ -39,7 +39,7 @@ test("the metamorphic corpus shard holds with a scope proof", (t) => {
     [
       "test",
       "-p",
-      "vize_l1_to_l2",
+      "vize_ir_l1_to_l2",
       "--test",
       "metamorphic",
       "the_corpus_shard_is_metamorphically_stable",

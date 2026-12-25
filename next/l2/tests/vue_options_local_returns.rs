@@ -10,8 +10,8 @@ mod support {
 }
 
 use serde::Deserialize;
-use vize_l0::{Span, String, cstr};
-use vize_l2::framework::vue::{ComponentShape, OptionMember, OptionMemberKind};
+use vize_ir_l2::framework::vue::{ComponentShape, OptionMember, OptionMemberKind};
+use vize_shared_lib::{Span, String, cstr};
 
 #[derive(Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -72,13 +72,13 @@ fn deep_authored_function_scopes_survive_a_small_observer_stack() {
     std::thread::Builder::new()
         .stack_size(128 * 1024)
         .spawn(|| {
-            use vize_l0::{Allocator, Lang, SourceRoot, recursion::with_stack_for_script};
-            use vize_l1::embed::{
+            use vize_shared_lib::{Allocator, Lang, SourceRoot, recursion::with_stack_for_script};
+            use vize_ir_l1::embed::{
                 EmbedSource,
                 syntax::{ProgramOptions, parse_program_once},
             };
-            use vize_l2::framework::vue::OptionsObserver;
-            use vize_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+            use vize_ir_l2::framework::vue::OptionsObserver;
+            use vize_ir_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
 
             for (hoisted, branching) in [(false, false), (true, false), (false, true), (true, true)] {
                 let declaration = if hoisted {
@@ -190,13 +190,13 @@ fn deep_authored_binding_patterns_survive_a_small_observer_stack() {
     std::thread::Builder::new()
         .stack_size(128 * 1024)
         .spawn(move || {
-            use vize_l0::{Allocator, Lang, SourceRoot, recursion::with_stack_for_script};
-            use vize_l1::embed::{
+            use vize_ir_l1::embed::{
                 EmbedSource,
                 syntax::{ProgramOptions, parse_program_once},
             };
-            use vize_l2::framework::vue::OptionsObserver;
-            use vize_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+            use vize_ir_l2::framework::vue::OptionsObserver;
+            use vize_ir_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+            use vize_shared_lib::{Allocator, Lang, SourceRoot, recursion::with_stack_for_script};
 
             for (id, source, shadows) in cases {
                 let arena = Allocator::default();

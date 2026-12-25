@@ -1,5 +1,5 @@
 use super::generate_virtual_ts_with_offsets;
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 #[test]
 fn slot_payload_preserves_the_actual_value_provider_and_missing_registry_fallback() {
@@ -23,7 +23,7 @@ fn slot_payload_preserves_the_actual_value_provider_and_missing_registry_fallbac
             ("", None),
         ] {
             let allocator = vize_carton::Allocator::new();
-            let (root, _) = vize_armature::parse(&allocator, template);
+            let (root, _) = vize_parser::parse(&allocator, template);
             let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
             analyzer.analyze_script_setup(script);
             analyzer.analyze_template(&root);
@@ -32,7 +32,7 @@ fn slot_payload_preserves_the_actual_value_provider_and_missing_registry_fallbac
                 .scopes
                 .iter()
                 .find_map(|scope| {
-                    matches!(scope.data(), vize_croquis::ScopeData::VSlot(_))
+                    matches!(scope.data(), vize_semantic::ScopeData::VSlot(_))
                         .then_some(scope.id.as_u32())
                 })
                 .expect("one authored slot scope");

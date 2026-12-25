@@ -19,7 +19,7 @@
 
 use napi::bindgen_prelude::{Error, Result, Status};
 use napi_derive::napi;
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 use crate::{
     CompileResult, CompilerOptions, template_syntax::resolve_template_syntax,
@@ -36,7 +36,7 @@ use vize_atelier_core::{
     },
     parser::{Parser, parse_with_options_custom_elements_and_template_syntax},
 };
-use vize_atelier_vapor::{
+use vize_compiler_vapor::{
     VaporCompilerExperimentalOptions, VaporCompilerOptions,
     compile_vapor_with_custom_elements_template_syntax_and_experimental_options,
 };
@@ -66,7 +66,7 @@ fn compile_scoped(
     let parser_opts = ParserOptions {
         whitespace,
         is_pre_tag: |tag| tag == "pre",
-        is_native_tag: Some(vize_l0::is_platform_tag),
+        is_native_tag: Some(vize_shared_lib::is_platform_tag),
         custom_renderer: opts.custom_renderer.unwrap_or(false),
         experimental_in_tag_comments: opts.experimental_in_tag_comments.unwrap_or(false),
         ..Default::default()

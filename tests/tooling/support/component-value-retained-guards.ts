@@ -35,15 +35,15 @@ type Identity = {
 const ownRoot = path.resolve(import.meta.dirname, "../../..");
 const capsuleFile =
   "tests/_fixtures/differential/linter/component-import-value-host-before/retained-guard-callers.json";
-const capsuleSHA = "9d0ed3a82979fe10f0ff4afed1747f063c646e77b575346fa2e68c016be0944c";
+const capsuleSHA = "365659359d45fdf8422e9911f2aaa6910b7ae98c655fe9656f2b235365860680";
 const beforeFile =
   "tests/_fixtures/differential/linter/component-import-value-host-before/entries.json";
 const absentFile =
   "tests/_fixtures/differential/linter/component-import-value-host-before/host-supplement-before.json";
 const hostCapsule =
   "tests/_fixtures/differential/linter/component-import-value-host-before/host-composition.json";
-const sfc = "crates/vize_patina/src/linter/engine/sfc.rs";
-const ruleSets = "crates/vize_patina/src/linter/engine/rule_sets.rs";
+const sfc = "linter/linter/src/linter/engine/sfc.rs";
+const ruleSets = "linter/linter/src/linter/engine/rule_sets.rs";
 const callerBodies = [
   [
     "tests/tooling/props-deep-import-source-custody.test.mjs",

@@ -60,7 +60,7 @@ Babel 互換を求めていないプロジェクトの出力を、設定なし�
 ## プラグインオプションの対応
 
 Babel プラグイン固有のオプションを、Vize の設定ファイルへ同じ名前で指定することはできません。
-これらは [`vize_atelier_jsx`](https://github.com/ubugeeei-prod/vize/tree/main/crates/vize_atelier_jsx) の `compile_jsx_with_babel_*` 関数へ渡す引数です。
+これらは [`vize_compiler_jsx`](https://github.com/ubugeeei-prod/vize/tree/main/compiler/jsx) の `compile_jsx_with_babel_*` 関数へ渡す引数です。
 `jsxCompat` が `"babel"` のときにだけ適用します。
 
 | `@vue/babel-plugin-jsx` | Vize のエントリーポイント                   |
@@ -120,21 +120,21 @@ Rust のテストは、そのデータと Vize の出力を並べて保存し、
 
 | 成果物                                                            | 役割                                           |
 | ----------------------------------------------------------------- | ---------------------------------------------- |
-| `crates/vize_atelier_jsx/tests/babel_compat/fixtures/corpus.json` | 入力と、それぞれに適用するプラグインオプション |
-| `crates/vize_atelier_jsx/tests/babel_compat/oracle.mjs`           | 実際のプラグインによるコーパスの処理           |
-| `crates/vize_atelier_jsx/tests/babel_compat_oracle.rs`            | Babel と Vize の出力を入力ごとに記録するテスト |
-| `crates/vize_atelier_jsx/tests/BABEL_COMPAT_INVENTORY.md`         | 入力ごとの判定と合計を説明する一覧             |
+| `compiler/jsx/tests/babel_compat/fixtures/corpus.json` | 入力と、それぞれに適用するプラグインオプション |
+| `compiler/jsx/tests/babel_compat/oracle.mjs`           | 実際のプラグインによるコーパスの処理           |
+| `compiler/jsx/tests/babel_compat_oracle.rs`            | Babel と Vize の出力を入力ごとに記録するテスト |
+| `compiler/jsx/tests/BABEL_COMPAT_INVENTORY.md`         | 入力ごとの判定と合計を説明する一覧             |
 
 詳しい判定、モジュールの形・ブロック構造・パッチフラグ・制御フローの変換に関する差異、現在の合計は、
-[`BABEL_COMPAT_INVENTORY.md`](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_atelier_jsx/tests/BABEL_COMPAT_INVENTORY%2Emd)にあります。
+[`BABEL_COMPAT_INVENTORY.md`](https://github.com/ubugeeei-prod/vize/blob/main/compiler/jsx/tests/BABEL_COMPAT_INVENTORY%2Emd)にあります。
 合計は `babel_compat_verdict_totals` のテストでコーパスと一致することを確認するため、このページでは重複して掲載しません。
 数値は元の一覧を参照してください。
 
 ローカルで正解データを再生成・検証するには、次を実行します。
 
 ```bash
-node crates/vize_atelier_jsx/tests/babel_compat/oracle.mjs --check
-cargo test -p vize_atelier_jsx --test babel_compat_oracle
+node compiler/jsx/tests/babel_compat/oracle.mjs --check
+cargo test -p vize_compiler_jsx --test babel_compat_oracle
 node --test tests/tooling/babel-jsx-oracle.test.ts
 ```
 

@@ -3,6 +3,6 @@ amends "../../../../../../../ci/lib/ShellScript.pkl"
 interpreter = "bash"
 
 commands {
-  module.command("node", List("tools/support/github/clean-node-binaries.ts", "npm/fresco-native"))
-  module.command("node", List("tools/support/github/collect-native-artifacts.ts", "npm/fresco-native/artifacts", "npm/fresco-native", "fresco-native"))
+  module.command("node", List(".x/support/github/clean-node-binaries.ts", "tui/native"))
+  module.command("node", List(".x/support/github/collect-native-artifacts.ts", "tui/native/artifacts", "tui/native", "fresco-native"))
 }

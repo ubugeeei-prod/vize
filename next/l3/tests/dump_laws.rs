@@ -1,9 +1,9 @@
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l0::{Allocator, Span};
-use vize_l3::dump::Page as L3Page;
-use vize_l3::op::{
+use vize_ir_l3::dump::Page as L3Page;
+use vize_ir_l3::op::{
     EdgeKind, EffectId, EffectScope, L3Ir, Op, OpId, OpKind, Phase, Region, RegionId, StateEdge,
 };
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
+use vize_shared_lib::{Allocator, Span};
 
 const CANONICAL: &str = "\
 [l3-dump-v2]

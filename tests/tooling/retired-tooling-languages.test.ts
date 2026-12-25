@@ -11,15 +11,15 @@ import {
   independentGraphTheory,
   retiredToolingLedger as ledgerPath,
   type RetiredToolingLanguage as Language,
-} from "../../tools/support/retired-tooling-languages.ts";
+} from "../../.x/support/retired-tooling-languages.ts";
 
 // Python, Lean, MoonBit and `.mjs` tooling were retired by the maintainer on
 // 2026-10-13 (#8840). Python, MoonBit and `.mjs` tooling are rewritten in strictly
 // typed TypeScript and Lean proofs become Rust Kani harnesses. The ledger lists
 // every file that still waits for its port, and this test makes the ledger a ratchet.
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const pinnedPath = "tools/config/retired-tooling-pinned.json";
-const byteCustody = "tools/config/byte-custody.tsv";
+const pinnedPath = ".x/config/retired-tooling-pinned.json";
+const byteCustody = ".x/config/byte-custody.tsv";
 const testsProject = "tests/tsconfig.json";
 const replacement: Readonly<Record<Language, string>> = {
   py: "write TypeScript instead",
@@ -204,7 +204,7 @@ void test("pinned names the retiring files another file holds in place", () => {
     [],
     "an enforced byte-custody row pins its retiring file and the retiring files it imports",
   );
-  const host = "editors/vscode/test/suite";
+  const host = "language_tools/editors/vscode/test/suite";
   const loaded = readdirSync(path.join(repoRoot, host)).flatMap((name) =>
     name.endsWith(".cjs") ? relativeModules(`${host}/${name}`) : [],
   );

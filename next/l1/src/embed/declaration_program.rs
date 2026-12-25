@@ -2,7 +2,7 @@
 use super::authored_program::AuthoredProgram;
 use oxc_ast::ast::Program;
 use oxc_span::SourceType;
-use vize_l0::{Allocator, SourceRoot};
+use vize_shared_lib::{Allocator, SourceRoot};
 
 /// Keeps the input and both recovery views tied to the same parse.
 pub struct DeclarationProgram<'a>(AuthoredProgram<'a>);

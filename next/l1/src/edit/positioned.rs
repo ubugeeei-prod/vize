@@ -1,6 +1,6 @@
 //! Project checked, source-ordered edits to the shared UTF-16 coordinate type.
 use super::{EditError, EditSet, SpanEdit, VersionedSource};
-use vize_l0::{
+use vize_shared_lib::{
     Span,
     line_index::{AsciiLineCursor, Position, Range},
 };
@@ -101,7 +101,7 @@ impl<'edits, 'source, 'replacement, K: Copy + Eq>
 mod tests {
     use super::*;
     use alloc::vec::Vec;
-    use vize_l0::{SourceRoot, Span, line_index::offset_to_position};
+    use vize_shared_lib::{SourceRoot, Span, line_index::offset_to_position};
 
     #[test]
     #[expect(

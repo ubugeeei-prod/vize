@@ -2,7 +2,7 @@
 
 use serde_json::{Value, json};
 use std::{fs, path::Path};
-use vize_patina::{
+use vize_linter::{
     HelpLevel, LintPreset, LintResult, Linter, Locale, OutputFormat, format_results,
 };
 

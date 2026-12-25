@@ -210,7 +210,7 @@ await test("a reused target keeps only Cargo's build cache", () => {
     "ci/incremental/vize-3/s",
     "ci/examples/cli_build_result_oracle",
     "wasm32-unknown-unknown/release/.fingerprint/vitrine-4/lib",
-    "wasm32-unknown-unknown/release/deps/vize_vitrine.wasm",
+    "wasm32-unknown-unknown/release/deps/vize_ffi.wasm",
     "llvm-cov-target/debug/.fingerprint/carton-5/lib",
     "contract-guests/wasm32-wasip2/release/.fingerprint/guest-6/lib",
   ];
@@ -219,7 +219,7 @@ await test("a reused target keeps only Cargo's build cache", () => {
     "ci/vize.d",
     "ci/vize.differential-build.json",
     "ci/receipts/run.json",
-    "wasm32-unknown-unknown/release/vize_vitrine.wasm",
+    "wasm32-unknown-unknown/release/vize_ffi.wasm",
     "wasm32-unknown-unknown/notes.txt",
     "differential/formatter/observations.json",
     "oxlint-original-project-transport/run-1/package.json",

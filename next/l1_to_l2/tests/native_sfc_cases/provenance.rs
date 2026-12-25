@@ -1,7 +1,7 @@
 use super::support::options;
-use vize_l0::Allocator;
-use vize_l1::embed::Lang;
-use vize_l1_to_l2::native_file::lower_sfc_native;
+use vize_ir_l1::embed::Lang;
+use vize_ir_l1_to_l2::native_file::lower_sfc_native;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn setup_only_ts_absolute_spans_and_exact_ast_scope_identity_survive() {

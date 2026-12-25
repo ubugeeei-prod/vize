@@ -7,7 +7,7 @@ Inputs and transformed outputs keep their separate inferred types.
 This source package is experimental and unpublished:
 
 ```sh
-node tools/commands/lib/build.ts npm/lib/validation
+node .x/commands/lib/build.ts ui/lib/validation
 vize lib --registry /path/to/vize/npm/lib/validation pull validation/use-validation --with-examples
 ```
 
@@ -33,5 +33,5 @@ Each call returns its own result; only the latest call writes visible state. Res
 scope disposal invalidate pending writes. Validation itself follows the schema's protocol,
 which does not define transport cancellation. Invalid input does not throw; validator failures do.
 
-The optional example includes its Art and Musea `play`. Run `pnpm --dir npm/lib/validation check`
-and `pnpm --dir npm/lib/validation test` for strict types and Chromium Browser Mode.
+The optional example includes its Art and Musea `play`. Run `pnpm --dir ui/lib/validation check`
+and `pnpm --dir ui/lib/validation test` for strict types and Chromium Browser Mode.

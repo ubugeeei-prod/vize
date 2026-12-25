@@ -13,8 +13,8 @@ if (isHarnessChild) {
   void test("the public harness runs under the plain Node test runner", async () => {
     const [{ h, ref }, { TextInput }, { getByRole, getByText, renderTui }] = await Promise.all([
       import("vue"),
-      import("../../npm/fresco/src/components/TextInput.js"),
-      import("../../npm/fresco/src/testing/index.js"),
+      import("../../tui/fresco/src/components/TextInput.js"),
+      import("../../tui/fresco/src/testing/index.js"),
     ]);
     const value = ref("");
     const rendered = renderTui(() =>
@@ -48,7 +48,7 @@ if (isHarnessChild) {
       process.execPath,
       ["--import", "tsx", "--test", fileURLToPath(import.meta.url)],
       {
-        cwd: fileURLToPath(new URL("../../npm/fresco/", import.meta.url)),
+        cwd: fileURLToPath(new URL("../../tui/fresco/", import.meta.url)),
         encoding: "utf8",
         env: { ...process.env, VIZE_FRESCO_NODE_HARNESS_CHILD: "1" },
       },

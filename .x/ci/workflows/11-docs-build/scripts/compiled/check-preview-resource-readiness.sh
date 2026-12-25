@@ -160,5 +160,5 @@ __ush_at 10 'node --test --test-reporter=tap tests/tooling/docs-preview-readines
   { (command tee "${__ush_binding_6_log}") 7>&-; printf ' 2:%s' "$?" >&7; }
 ); } 8>&1
 __ush_pipe_check "$__ush_pipe" 'pipeline stage 1 failed: node --test --test-reporter=tap tests/tooling/docs-previe...' 'pipeline stage 2 failed: tee $log' || exit "$?"
-__ush_at 11 'node tools/support/github/docs-preview-readiness.ts $log $evidence'
-command node 'tools/support/github/docs-preview-readiness.ts' "${__ush_binding_6_log}" "${__ush_binding_5_evidence}"
+__ush_at 11 'node .x/support/github/docs-preview-readiness.ts $log $evidence'
+command node '.x/support/github/docs-preview-readiness.ts' "${__ush_binding_6_log}" "${__ush_binding_5_evidence}"

@@ -89,7 +89,7 @@ fn install(root: &Path, issue: &str) -> PathBuf {
     )
     .unwrap();
     std::os::unix::fs::symlink(
-        repo.join("npm/builder/vite/node_modules/vite")
+        repo.join("builders/vite/node_modules/vite")
             .canonicalize()
             .unwrap(),
         modules.join("vite"),

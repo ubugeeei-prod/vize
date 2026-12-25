@@ -35,7 +35,7 @@
 //! scanner. It names the duty's home for future dialect implementations and
 //! keeps opaque text on the pessimal path.
 
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use super::ExprRef;
 

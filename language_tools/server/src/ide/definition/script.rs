@@ -14,7 +14,7 @@ use super::{
     helpers,
 };
 use crate::virtual_code::BlockType;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 /// Find definition for a symbol in script context.
 pub(crate) fn definition_in_script(ctx: &IdeContext) -> Option<GotoDefinitionResponse> {
@@ -113,12 +113,12 @@ pub(crate) fn definition_in_script(ctx: &IdeContext) -> Option<GotoDefinitionRes
 /// Returns `None` for ordinary `<script setup>` files without either signal,
 /// leaving the raw-text binding lookup untouched.
 pub(crate) fn find_analyzed_binding_location(ctx: &IdeContext, word: &str) -> Option<Location> {
-    use vize_atelier_sfc::croquis::{
+    use vize_compiler_sfc::croquis::{
         SfcCroquisOptions, analyze_sfc_descriptor_with_context,
         analyze_sfc_descriptor_with_context_legacy_vue2,
         analyze_sfc_descriptor_with_context_options_api,
     };
-    use vize_croquis::ComponentShape;
+    use vize_semantic::ComponentShape;
 
     let descriptor = ctx.descriptor()?;
 

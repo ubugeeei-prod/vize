@@ -1,7 +1,7 @@
 //! Same-owner native cold/warm controls use the unchanged original seven roots.
 
 use super::*;
-use vize_canon::{BatchTypeChecker, BatchTypeCheckerOptions, BatchTypeCheckerTrait};
+use vize_typechecker::{BatchTypeChecker, BatchTypeCheckerOptions, BatchTypeCheckerTrait};
 
 fn expected_result(case: &Value, broken: bool) -> Value {
     let mut diagnostics = Vec::new();
@@ -20,7 +20,7 @@ fn expected_result(case: &Value, broken: bool) -> Value {
 fn result_view(
     checker: &BatchTypeChecker,
     root: &Path,
-    result: &Result<vize_canon::batch::TypeCheckResult, vize_canon::batch::CorsaError>,
+    result: &Result<vize_typechecker::batch::TypeCheckResult, vize_typechecker::batch::CorsaError>,
 ) -> Value {
     let Ok(result) = result else {
         return json!({"error":result.as_ref().err().unwrap().to_string()});
@@ -94,7 +94,10 @@ fn original_literal_roots_reuse_one_native_owner_and_clean_its_storage() {
     let storage = namespace.parent().unwrap().parent().unwrap().to_path_buf();
     cleanup_receipt.storage = Some(storage.clone());
     cleanup_receipt.namespace = Some(namespace.clone());
-    assert_ne!(namespace, vize_canon::batch::project_virtual_root(&root));
+    assert_ne!(
+        namespace,
+        vize_typechecker::batch::project_virtual_root(&root)
+    );
     assert_eq!(namespace.strip_prefix(&root).ok(), None);
     let virtual_paths = checker
         .virtual_files()

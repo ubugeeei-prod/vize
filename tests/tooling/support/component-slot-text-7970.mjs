@@ -45,7 +45,7 @@ for (const name of [
   "SVGElement",
 ])
   globalThis[name] = name === "window" ? window : window[name];
-const fromUi = createRequire(new URL("npm/ui/package.json", root));
+const fromUi = createRequire(new URL("ui/ui/package.json", root));
 const compiler = fromUi("vue/compiler-sfc");
 const fromSfc = createRequire(fromUi.resolve("@vue/compiler-sfc/package.json"));
 const codec = createRequire(fromSfc.resolve("magic-string/package.json"))(
@@ -230,10 +230,10 @@ async function observe(component, child, updates) {
 }
 try {
   const { assembleComponentOutput } =
-    await import("../../../npm/builder/vite/src/utils/component-output.ts");
+    await import("../../../builders/vite/src/utils/component-output.ts");
   // The native compiler returns each module with its shape; these rows carry
   // the template compile alone, so the shape is derived from the same code.
-  const { withModuleShape } = await import("../../../npm/builder/vite/test/oxc-module-output.ts");
+  const { withModuleShape } = await import("../../../builders/vite/test/oxc-module-output.ts");
   const adapterSfc = (current) =>
     assembleComponentOutput(withModuleShape({ ...current, hasScoped: false, scopeId: "" })).emitted
       .code;

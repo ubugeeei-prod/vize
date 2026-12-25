@@ -1,6 +1,6 @@
 //! Token scan for `ts!`: repetition, statement braces, and quoted text.
 //!
-//! Quoted escapes stay aligned with `vize_l0::ts_emit::push_quoted`.
+//! Quoted escapes stay aligned with `vize_shared_lib::ts_emit::push_quoted`.
 
 use proc_macro2::{Delimiter, Spacing, TokenStream, TokenTree};
 use syn::Expr;

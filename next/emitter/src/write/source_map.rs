@@ -34,7 +34,7 @@
 
 use super::source_positions::{ResolvedSegment, Segment, resolve_positions};
 use alloc::vec::Vec;
-use vize_l0::{FxHashMap, String, ToCompactString};
+use vize_shared_lib::{FxHashMap, String, ToCompactString};
 
 /// Accumulates source-map segments during codegen and serializes a v3 map.
 ///

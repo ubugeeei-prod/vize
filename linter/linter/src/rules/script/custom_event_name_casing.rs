@@ -66,7 +66,7 @@ use oxc_ast_visit::{
 use oxc_semantic::{Semantic, SemanticBuilder};
 use oxc_span::Span;
 use oxc_syntax::symbol::SymbolId;
-use vize_l0::CompactString;
+use vize_shared_lib::CompactString;
 
 use super::props_emits::require_explicit_emits::setup_context;
 use super::vue_object::VueObjects;
@@ -352,7 +352,7 @@ fn report(
         EventNameCasing::KebabCase => "Rename this emitted event to kebab-case (e.g. `my-event`).",
     };
     let diagnostic = LintDiagnostic::error(META.name, message, start, end)
-        .with_label(vize_l0::cstr!("expected {casing_name}"), start, end)
+        .with_label(vize_shared_lib::cstr!("expected {casing_name}"), start, end)
         .with_help(help);
     result.add_diagnostic(diagnostic);
 }

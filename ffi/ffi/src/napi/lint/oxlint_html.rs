@@ -6,8 +6,8 @@ use std::time::{Duration, Instant};
 use super::super::lint_fix::lint_source;
 use super::file_collection::oxlint_html_profile as profile;
 use profile::{Refusal, RefusalKind, Request, Selection};
-use vize_l0::{String, ToCompactString};
-use vize_patina::{LintResult, Linter, Severity};
+use vize_linter::{LintResult, Linter, Severity};
+use vize_shared_lib::{String, ToCompactString};
 
 mod config;
 mod root_json;

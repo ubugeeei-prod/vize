@@ -5,9 +5,9 @@ use super::{
 use crate::graph::{DependencyEdge, DependencyGraph, ModuleNode};
 use crate::registry::{FileId, ModuleRegistry};
 use vize_carton::{CompactString, FxHashSet, smallvec};
-use vize_croquis::analysis::{ComponentUsage, EventListener, PassedProp};
-use vize_croquis::macros::{EmitDefinition, PropDefinition};
-use vize_croquis::{Croquis, ScopeId};
+use vize_semantic::analysis::{ComponentUsage, EventListener, PassedProp};
+use vize_semantic::macros::{EmitDefinition, PropDefinition};
+use vize_semantic::{Croquis, ScopeId};
 
 fn passed_prop(name: &str) -> PassedProp {
     passed_prop_at(name, 0, 0, false)

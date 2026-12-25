@@ -9,8 +9,8 @@ use oxc_ast::ast::Program;
 use oxc_parser::ParserReturn;
 use oxc_semantic::{SemanticBuilder, SemanticBuilderReturn};
 use oxc_span::SourceType;
-use vize_atelier_sfc::SfcDescriptor;
-use vize_atelier_sfc::croquis::SfcScriptParses;
+use vize_compiler_sfc::SfcDescriptor;
+use vize_compiler_sfc::croquis::SfcScriptParses;
 
 /// The descriptor's script parses, in the lint language.
 pub(crate) type SfcScripts<'a> = SfcScriptParses<'a, 'a>;

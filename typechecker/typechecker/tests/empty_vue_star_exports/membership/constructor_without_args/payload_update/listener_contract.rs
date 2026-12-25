@@ -120,8 +120,8 @@ mod tests {
             }
         }
         for (current, (after, before)) in [
-            vize_canon::virtual_ts::SHARED_PREAMBLE_DTS,
-            vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS,
+            vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS,
+            vize_typechecker::virtual_ts::SHARED_PREAMBLE_STRICT_DTS,
         ]
         .into_iter()
         .zip(PREAMBLE)

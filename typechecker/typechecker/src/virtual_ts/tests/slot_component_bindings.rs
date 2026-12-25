@@ -1,5 +1,5 @@
 use super::generate_virtual_ts_with_offsets;
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 mod hoisted_owner;
 mod parameter_defaults;
@@ -66,7 +66,7 @@ fn local_const_lines<'a>(code: &'a str, name: &str) -> Vec<&'a str> {
 /// Generate the embedded-preamble virtual TS for a template with no script.
 fn generate(template: &str) -> vize_carton::String {
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_template(&root);
     let summary = analyzer.finish();
@@ -158,7 +158,7 @@ fn slot_constructor_calls_adapt_the_first_argument_without_replacing_the_signatu
 fn kebab_case_slot_host_uses_pascal_case_setup_binding() {
     let script = r#"import { ElBadge } from 'element-plus'"#;
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, TEMPLATE);
+    let (root, _) = vize_parser::parse(&allocator, TEMPLATE);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);
@@ -192,7 +192,7 @@ fn kebab_case_slot_host_uses_pascal_case_setup_binding() {
 #[test]
 fn kebab_case_slot_host_uses_ambient_pascal_global_component() {
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, TEMPLATE);
+    let (root, _) = vize_parser::parse(&allocator, TEMPLATE);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_template(&root);
     let summary = analyzer.finish();
@@ -235,7 +235,7 @@ fn type_only_local_component_import_keeps_ambient_global_component_value() {
 type BadgeInstance = typeof ElBadge
 "#;
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, TEMPLATE);
+    let (root, _) = vize_parser::parse(&allocator, TEMPLATE);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);
@@ -279,7 +279,7 @@ type BadgeInstance = typeof ElBadge
 #[test]
 fn unresolved_slot_host_uses_vue_global_components_fallback() {
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, TEMPLATE);
+    let (root, _) = vize_parser::parse(&allocator, TEMPLATE);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_template(&root);
     let summary = analyzer.finish();
@@ -342,7 +342,7 @@ fn empty_v_slot_expression_keeps_the_slot_function_parseable() {
         r#"<el-badge><template #content=" ">{{ label }}</template></el-badge>"#,
     ] {
         let allocator = vize_carton::Allocator::new();
-        let (root, _) = vize_armature::parse(&allocator, template);
+        let (root, _) = vize_parser::parse(&allocator, template);
         let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
         analyzer.analyze_template(&root);
         let summary = analyzer.finish();
@@ -350,7 +350,7 @@ fn empty_v_slot_expression_keeps_the_slot_function_parseable() {
             .scopes
             .iter()
             .find_map(|scope| match scope.data() {
-                vize_croquis::ScopeData::VSlot(_) => Some(scope.id.as_u32()),
+                vize_semantic::ScopeData::VSlot(_) => Some(scope.id.as_u32()),
                 _ => None,
             })
             .expect("the slot template must open a v-slot scope");
@@ -387,7 +387,7 @@ fn empty_v_slot_expression_keeps_the_slot_function_parseable() {
 #[test]
 fn hoisted_slot_constructor_branches_keep_the_component_owner() {
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(
+    let (root, _) = vize_parser::parse(
         &allocator,
         r#"<el-badge :value="1"><template #content="{ value }">{{ value.missing }}</template></el-badge>"#,
     );

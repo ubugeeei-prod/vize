@@ -6,7 +6,7 @@ import test from "node:test";
 const pack = JSON.parse(
   readFileSync(
     new URL(
-      "../../crates/vize_atelier_sfc/tests/fixtures/native_template_descriptor_vue_3_5_41.json",
+      "../../compiler/sfc/tests/fixtures/native_template_descriptor_vue_3_5_41.json",
       import.meta.url,
     ),
     "utf8",

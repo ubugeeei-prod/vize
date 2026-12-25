@@ -1,4 +1,4 @@
-// The native image token laws for `tools/support/github/build-napi-package.ts`.
+// The native image token laws for `.x/support/github/build-napi-package.ts`.
 // Native Smoke's selected producer runs exactly this file before it builds.
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -7,7 +7,7 @@ import {
   nativeBuildEnvironment,
   nativeBuildToken,
   platformEntropy,
-} from "../../tools/support/github/build-napi-package.ts";
+} from "../../.x/support/github/build-napi-package.ts";
 
 function assertNativeBuildToken(token: string | undefined): asserts token is string {
   assert.equal(token?.length, 32);

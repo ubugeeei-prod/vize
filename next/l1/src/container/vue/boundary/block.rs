@@ -5,7 +5,7 @@ mod script;
 
 use alloc::borrow::Cow;
 use memchr::memchr;
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 
 pub(super) use super::{
     BlockAttrs, BlockEndSearch, BlockParseResult, advance_line, build_malformed_error,

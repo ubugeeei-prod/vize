@@ -1,12 +1,12 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/release/release-jsr.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/workflows/release/release-jsr.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Release JSR
 # Publishes every npm release package to JSR at the same exact version, then
 # installs the compatibility facade from JSR in fresh Node, Deno and Bun projects.
 # release-verify.yml dispatches it as the maintainer once npm is verified.
 # Every release runs the publish dry-run against the just-published npm
 # packages. The real publication and the consumers wait for
-# `jsr/vize/channel.json` to enable them.
+# `cli/jsr/channel.json` to enable them.
 on:
   workflow_dispatch:
     inputs:
@@ -47,7 +47,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/release-jsr/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
@@ -85,7 +85,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/release-jsr/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
@@ -103,12 +103,12 @@ jobs:
         if: inputs.backfill_existing_npm_release != true
         env:
           JSR_VERSION: ${{ inputs.version }}
-        run: node tools/support/release/jsr/package.ts prepare "$RUNNER_TEMP/jsr-package" "$JSR_VERSION"
+        run: node .x/support/release/jsr/package.ts prepare "$RUNNER_TEMP/jsr-package" "$JSR_VERSION"
       - name: Generate a registry-verified npm release backfill
         if: inputs.backfill_existing_npm_release == true
         env:
           JSR_VERSION: ${{ inputs.version }}
-        run: node tools/support/release/jsr/package.ts prepare-backfill "$RUNNER_TEMP/jsr-package" "$JSR_VERSION"
+        run: node .x/support/release/jsr/package.ts prepare-backfill "$RUNNER_TEMP/jsr-package" "$JSR_VERSION"
       - name: Check the publication graph and public types
         working-directory: ${{ runner.temp }}/jsr-package
         run: deno publish --dry-run --config jsr.json
@@ -122,7 +122,7 @@ jobs:
         if: needs.channel.outputs.enabled == 'true'
         env:
           JSR_VERSION: ${{ inputs.version }}
-        run: node tools/support/release/jsr/package.ts wait-public "${JSR_VERSION#v}"
+        run: node .x/support/release/jsr/package.ts wait-public "${JSR_VERSION#v}"
   publish-packages:
     name: Publish JSR package (${{ matrix.jsrName }})
     needs: channel
@@ -143,7 +143,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/release-jsr/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
@@ -162,13 +162,13 @@ jobs:
         env:
           JSR_PACKAGE: ${{ matrix.jsrName }}
           JSR_VERSION: ${{ inputs.version }}
-        run: node tools/support/release/jsr/package.ts prepare-one "$RUNNER_TEMP/jsr-package" "$JSR_PACKAGE" "$JSR_VERSION"
+        run: node .x/support/release/jsr/package.ts prepare-one "$RUNNER_TEMP/jsr-package" "$JSR_PACKAGE" "$JSR_VERSION"
       - name: Generate a registry-verified npm release backfill
         if: inputs.backfill_existing_npm_release == true
         env:
           JSR_PACKAGE: ${{ matrix.jsrName }}
           JSR_VERSION: ${{ inputs.version }}
-        run: node tools/support/release/jsr/package.ts prepare-backfill-one "$RUNNER_TEMP/jsr-package" "$JSR_PACKAGE" "$JSR_VERSION"
+        run: node .x/support/release/jsr/package.ts prepare-backfill-one "$RUNNER_TEMP/jsr-package" "$JSR_PACKAGE" "$JSR_VERSION"
       - name: Check the publication graph and public types
         working-directory: ${{ runner.temp }}/jsr-package
         run: deno publish --dry-run --config jsr.json
@@ -184,7 +184,7 @@ jobs:
         env:
           JSR_PACKAGE: ${{ matrix.jsrName }}
           JSR_VERSION: ${{ inputs.version }}
-        run: node tools/support/release/jsr/package.ts wait-public "$JSR_PACKAGE" "${JSR_VERSION#v}"
+        run: node .x/support/release/jsr/package.ts wait-public "$JSR_PACKAGE" "${JSR_VERSION#v}"
   consumer:
     name: JSR consumer (${{ matrix.runtime }}, ${{ matrix.os }})
     needs: [channel, publish, publish-packages]
@@ -216,7 +216,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/release-jsr/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
@@ -225,8 +225,8 @@ jobs:
           ref: "${{ inputs.source_sha || github.sha }}"
           persist-credentials: false
           sparse-checkout: |
-            tools/support/release/jsr/consumer.ts
-            tools/support/release/jsr/consumer-deno.json
+            .x/support/release/jsr/consumer.ts
+            .x/support/release/jsr/consumer-deno.json
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with: { node-version: "${{ matrix.node }}", package-manager-cache: false }

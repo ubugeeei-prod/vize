@@ -17,8 +17,8 @@ use crate::rules::css::{
     NoUtilityClasses, NoVBindPerformance, PreferLogicalProperties, PreferNestedSelectors,
     PreferSlotted, RequireFontDisplay, StyleRule,
 };
-use vize_atelier_sfc::SfcDescriptor;
-use vize_l0::profile;
+use vize_compiler_sfc::SfcDescriptor;
+use vize_shared_lib::profile;
 
 pub(crate) const RULE_NO_IMPORTANT: &str = "css/no-important";
 pub(crate) const RULE_NO_ID_SELECTORS: &str = "css/no-id-selectors";
@@ -186,7 +186,7 @@ pub(crate) fn append_builtin_css_diagnostics(
     linter: &Linter,
     descriptor: &SfcDescriptor<'_>,
     result: &mut LintResult,
-    template_surface: Option<&vize_l1::markup::SurfaceTree<'_>>,
+    template_surface: Option<&vize_ir_l1::markup::SurfaceTree<'_>>,
 ) {
     if descriptor.styles.is_empty() {
         return;
@@ -225,7 +225,7 @@ pub(crate) fn append_builtin_css_diagnostics(
     for style in &descriptor.styles {
         // External styles (`<style src="...">`) have no inline content to lint.
         // A `lang` with no style dialect stays opaque.
-        let Some(language) = vize_l1::container::lang::style_lang(style.lang.as_deref()).ok()
+        let Some(language) = vize_ir_l1::container::lang::style_lang(style.lang.as_deref()).ok()
         else {
             continue;
         };

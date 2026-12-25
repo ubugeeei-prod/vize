@@ -1,4 +1,4 @@
-use vize_glyph::{FormatOptions, format_sfc};
+use vize_formatter::{FormatOptions, format_sfc};
 
 #[test]
 fn templated_script_opening_tag_is_source_owned() {

@@ -1,7 +1,7 @@
 //! Resolve regular Git metadata before the walker reads any ignore authority.
 use std::fs;
 use std::path::{Component, Path, PathBuf};
-use vize_l0::ToCompactString;
+use vize_shared_lib::ToCompactString;
 
 use super::{Refusal, RefusalKind, SourceCustody, SourceRole};
 

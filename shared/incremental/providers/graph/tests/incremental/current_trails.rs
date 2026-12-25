@@ -2,8 +2,8 @@
 //! from the resident graph on each buffer produced by the editor.
 use crate::*;
 use std::ops::ControlFlow;
-use vize_l0::Allocator;
-use vize_l3::query::{EdgePattern, TwoHopMatch, TwoHopQuery, check_two_hop_matches};
+use vize_shared_lib::Allocator;
+use vize_ir_l3::query::{EdgePattern, TwoHopMatch, TwoHopQuery, check_two_hop_matches};
 
 pub(crate) fn read(
     db: &ResidentDatabase,
@@ -15,9 +15,9 @@ pub(crate) fn read(
     let template = block.source();
     let arena = Allocator::default();
     let native =
-        vize_l1_to_l2::native::lower_component_native(&arena, &template.text, Lang::Ts).unwrap();
+        vize_ir_l1_to_l2::native::lower_component_native(&arena, &template.text, Lang::Ts).unwrap();
     assert!(native.is_supported());
-    let lowering = vize_l2_to_l3::lower(&arena, native.artifact.root());
+    let lowering = vize_ir_l2_to_l3::lower(&arena, native.artifact.root());
     let ir = lowering.l3ir();
     let mut observations = Vec::new();
     for op in &ir.ops {

@@ -6,13 +6,15 @@ fn cli_config_permits_preview_globals_and_retains_missing_component_errors() {
     let project = tempfile::tempdir().unwrap();
     fs::write(
         project.path().join("Card.art.vue"),
-        include_str!("../../vize_patina/tests/fixtures/global-component-registration/Card.art.vue"),
+        include_str!(
+            "../../../linter/linter/tests/fixtures/global-component-registration/Card.art.vue"
+        ),
     )
     .unwrap();
     fs::write(
         project.path().join("vite.config.mjs"),
         vite_config::source(include_str!(
-            "../../vize_patina/tests/fixtures/global-component-registration/vize.config.json"
+            "../../../linter/linter/tests/fixtures/global-component-registration/vize.config.json"
         )),
     )
     .unwrap();

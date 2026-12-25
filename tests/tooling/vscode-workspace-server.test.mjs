@@ -1,4 +1,4 @@
-import { configuredNodeLauncher } from "../../tools/support/process-launcher.ts";
+import { configuredNodeLauncher } from "../../.x/support/process-launcher.ts";
 import assert from "node:assert/strict";
 import { execFile, spawn } from "node:child_process";
 import fs from "node:fs";
@@ -13,21 +13,24 @@ import {
   discoverWorkspaceServers,
   existingPaths,
   workspaceServerProbePaths,
-} from "../../editors/vscode/src/workspace-server.ts";
-import { serverInvocation } from "../../editors/vscode/src/server-command.ts";
+} from "../../language_tools/editors/vscode/src/workspace-server.ts";
+import { serverInvocation } from "../../language_tools/editors/vscode/src/server-command.ts";
 import {
   parseVizeVersion,
   serverMatchesExtension,
-} from "../../editors/vscode/src/extension-core.ts";
+} from "../../language_tools/editors/vscode/src/extension-core.ts";
 import {
   trustedServerPath,
   workspaceDevServerPaths,
-} from "../../editors/vscode/src/server-trust.ts";
+} from "../../language_tools/editors/vscode/src/server-trust.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const exeName = process.platform === "win32" ? "vize.exe" : "vize";
 function load(file, dependencies, name) {
-  const source = fs.readFileSync(path.join(root, "editors/vscode/src", file), "utf8");
+  const source = fs.readFileSync(
+    path.join(root, "language_tools/editors/vscode/src", file),
+    "utf8",
+  );
   const body = stripTypeScriptTypes(source)
     .replace(/^import[\s\S]*?;\n/gm, "")
     .replace(/^export /gm, "");
@@ -63,7 +66,7 @@ function fixture(t) {
       destination,
       configuredNodeLauncher(
         new URL(
-          "../../editors/vscode/test/fixtures/workspace-protocol-server.cjs",
+          "../../language_tools/editors/vscode/test/fixtures/workspace-protocol-server.cjs",
           import.meta.url,
         ),
         { log, version, mode },
@@ -340,7 +343,10 @@ for (const mode of ["exit", "timeout", "overflow"]) {
 }
 
 await test("an actual client startup failure disposes the workspace client before one fallback", async () => {
-  const source = fs.readFileSync(path.join(root, "editors/vscode/src/extension.ts"), "utf8");
+  const source = fs.readFileSync(
+    path.join(root, "language_tools/editors/vscode/src/extension.ts"),
+    "utf8",
+  );
   const body = stripTypeScriptTypes(source);
   const start = body.slice(
     body.indexOf("async function startClient("),

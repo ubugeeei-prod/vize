@@ -8,6 +8,7 @@ import {
   assertCompilerSuccessors,
   type CompilerSuccessorReference,
 } from "./compiler-successors.ts";
+import { roleFolderPath } from "../../support/role-move-source.ts";
 
 // This is an audit index, never a denominator or an execution certificate.
 export const HISTORY_REVISION = "9aaa1fe458a09e0d0c6604dc8835ccf7c737d943";
@@ -21,6 +22,9 @@ export const HISTORY_CRATES = [
   "vize_armature",
   "vize_croquis",
 ];
+// The index names every file by its path at that revision, which the packages
+// have left since; `current` finds the file where it is today.
+const current = (root: string, recorded: string) => path.join(root, roleFolderPath(recorded));
 const INDEX = "docs/davinci/plan/compiler-fix-history.tsv";
 const RECEIPT = "docs/davinci/plan/compiler-fix-history-index.json";
 const REVIEWS = "docs/davinci/plan/compiler-fix-history-reviews.json";
@@ -118,7 +122,7 @@ function assertPinnedArtifact(root: string, artifact: PinnedArtifact) {
 }
 
 function reviewedScopes(root: string, links: Map<string, CaseReference[]>) {
-  const reviewBytes = fs.readFileSync(path.join(root, REVIEWS), "utf8");
+  const reviewBytes = fs.readFileSync(current(root, REVIEWS), "utf8");
   const document = JSON.parse(reviewBytes) as ReviewDocument;
   assert.equal(document.schema, "vize.compiler.fix-history-reviews");
   assert.equal(document.version, 2);
@@ -229,8 +233,8 @@ function fixtureReferences(root: string): Map<string, CaseReference[]> {
     "crates/vize_atelier_vapor/tests/fixtures/fix-history-next/input-provenance.json",
   ];
   for (const pack of packs) {
-    if (!fs.existsSync(path.join(root, pack))) continue;
-    const document = JSON.parse(fs.readFileSync(path.join(root, pack), "utf8"));
+    if (!fs.existsSync(current(root, pack))) continue;
+    const document = JSON.parse(fs.readFileSync(current(root, pack), "utf8"));
     assert(Array.isArray(document.cases), `missing provenance cases: ${pack}`);
     for (const fixture of document.cases) {
       const fixes: string[] = fixture.fixCommits ?? [fixture.fixCommit];
@@ -263,7 +267,7 @@ export function readCohort(
   root: string,
   cohort: string = COHORT,
 ): { id: string; history: string }[] {
-  const cases = JSON.parse(fs.readFileSync(path.join(root, cohort), "utf8"));
+  const cases = JSON.parse(fs.readFileSync(current(root, cohort), "utf8"));
   assert(Array.isArray(cases), `${cohort} must be an array`);
   const ids = new Set<string>();
   for (const fixture of cases) {
@@ -278,7 +282,7 @@ export function readCohort(
 // Fix subjects whose behavior has no compiled-output effect, each with the
 // reason and the current tests that cover what the commit changed.
 export function readDispositions(root: string): Map<string, string> {
-  const document = JSON.parse(fs.readFileSync(path.join(root, DISPOSITIONS), "utf8"));
+  const document = JSON.parse(fs.readFileSync(current(root, DISPOSITIONS), "utf8"));
   assert.equal(document.schema, "vize.compiler.fix-history-dispositions");
   assert.equal(document.version, 1);
   const states = new Map<string, string>();
@@ -446,15 +450,15 @@ export function renderHistory(history: ReturnType<typeof collectHistory>) {
     noCompileBehaviorFixSubjects: history.rows.filter((row) => row.review === NO_BEHAVIOR).length,
     currentApiCohort: {
       path: COHORT,
-      sha256: digest(fs.readFileSync(path.join(history.root, COHORT))),
+      sha256: digest(fs.readFileSync(current(history.root, COHORT))),
     },
     jsxApiCohort: {
       path: JSX_COHORT,
-      sha256: digest(fs.readFileSync(path.join(history.root, JSX_COHORT))),
+      sha256: digest(fs.readFileSync(current(history.root, JSX_COHORT))),
     },
     dispositions: {
       path: DISPOSITIONS,
-      sha256: digest(fs.readFileSync(path.join(history.root, DISPOSITIONS))),
+      sha256: digest(fs.readFileSync(current(history.root, DISPOSITIONS))),
     },
     wholeFixReviewedSubjects: 0,
     wholeFixReviewPendingSubjects: history.rows.length,
@@ -485,16 +489,16 @@ function main() {
   const mode = process.argv[2];
   assert(
     ["--write", "--check"].includes(mode),
-    "usage: vp node tools/commands/fixtures/compiler-fix-history.ts --write|--check",
+    "usage: vp node .x/commands/fixtures/compiler-fix-history.ts --write|--check",
   );
   const rendered = renderHistory(collectHistory(root));
   for (const [relative, bytes] of [
     [INDEX, rendered.index],
     [RECEIPT, rendered.receipt],
   ]) {
-    if (mode === "--write") fs.writeFileSync(path.join(root, relative), bytes);
+    if (mode === "--write") fs.writeFileSync(current(root, relative), bytes);
     else {
-      const actual = fs.readFileSync(path.join(root, relative), "utf8");
+      const actual = fs.readFileSync(current(root, relative), "utf8");
       if (relative === RECEIPT)
         assert.deepEqual(
           JSON.parse(actual),

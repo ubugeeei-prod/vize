@@ -5,7 +5,7 @@ use oxc_ast::ast::Expression;
 use oxc_diagnostics::Diagnostics;
 use oxc_parser::{AdmittedExpression, ExpressionObservation};
 use oxc_span::SourceType;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use super::{
     CommentView, DiagnosticView, EmbedHole, EmbedSource, EmbedSyntax, Grammar, Shape, SourceError,
@@ -142,7 +142,7 @@ pub(super) fn into_expression<'a>(
 mod tests {
     use oxc_ast::ast::Expression;
     use oxc_span::GetSpan;
-    use vize_l0::{Allocator, Span};
+    use vize_shared_lib::{Allocator, Span};
 
     use super::super::{Embed, EmbedHole, EmbedSource, Grammar, Lang, Shape, parse_once};
     use crate::embed::prepare_attribute_value;

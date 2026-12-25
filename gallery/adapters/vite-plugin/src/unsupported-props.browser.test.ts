@@ -6,7 +6,7 @@ import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { chromium, type Browser } from "playwright";
 import { createServer, type ViteDevServer } from "vite";
-import vize from "../../vite/src/index.ts";
+import vize from "../../../../builders/vite/src/index.ts";
 import type { PaletteApiResponse } from "../gallery/api.ts";
 import { getPaletteStateStorageKey } from "../gallery/composables/paletteState.ts";
 import { musea } from "./plugin/index.ts";

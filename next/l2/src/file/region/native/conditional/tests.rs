@@ -4,13 +4,13 @@ use super::*;
 use crate::file::{InitializerKind, NativeL2IrConditionalState};
 use crate::lang::js::{NativeTemplateL2Ir, NativeTemplateOwner};
 use crate::op::Op;
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     markup::SurfaceParseOptions,
+};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
 };
 
 std::thread_local! {
@@ -172,17 +172,17 @@ fn native_boolean_if_keeps_actual_input_read_scope_and_if_allocation_without_ali
             .span_of(original_element.surface().open.lt_name.text)
             .unwrap();
         let closing = match &original_element.surface().close {
-            vize_l1::markup::ElementClose::Present(close) => {
+            vize_ir_l1::markup::ElementClose::Present(close) => {
                 original_block.span_of(close.gt.text).unwrap()
             }
-            vize_l1::markup::ElementClose::NotExpected => original_block
+            vize_ir_l1::markup::ElementClose::NotExpected => original_block
                 .span_of(original_element.surface().open.gt.text)
                 .unwrap(),
             _ => panic!("actual normal original close"),
         };
         assert_eq!(
             original.span,
-            vize_l0::Span::new(opening.start, closing.end)
+            vize_shared_lib::Span::new(opening.start, closing.end)
         );
         assert_eq!(record.input().operand().name_span().slice(source), "v-if");
         assert_eq!(

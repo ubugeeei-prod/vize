@@ -5,7 +5,7 @@ use serde::Serialize;
 use std::collections::BTreeMap;
 
 use crate::CompileResult;
-use vize_atelier_sfc::{SfcDescriptor, SfcMacroArtifact};
+use vize_compiler_sfc::{SfcDescriptor, SfcMacroArtifact};
 
 /// SFC compile result for WASM
 #[derive(Serialize)]
@@ -127,7 +127,7 @@ pub struct SfcBlockLocationWasm {
 }
 
 fn attrs_to_wasm(
-    attrs: &vize_l0::FxHashMap<std::borrow::Cow<'_, str>, std::borrow::Cow<'_, str>>,
+    attrs: &vize_shared_lib::FxHashMap<std::borrow::Cow<'_, str>, std::borrow::Cow<'_, str>>,
 ) -> BTreeMap<String, String> {
     attrs
         .iter()
@@ -135,7 +135,7 @@ fn attrs_to_wasm(
         .collect()
 }
 
-fn loc_to_wasm(loc: &vize_atelier_sfc::BlockLocation) -> SfcBlockLocationWasm {
+fn loc_to_wasm(loc: &vize_compiler_sfc::BlockLocation) -> SfcBlockLocationWasm {
     SfcBlockLocationWasm {
         start: loc.start,
         end: loc.end,
@@ -148,7 +148,7 @@ fn loc_to_wasm(loc: &vize_atelier_sfc::BlockLocation) -> SfcBlockLocationWasm {
     }
 }
 
-fn template_block_to_wasm(block: &vize_atelier_sfc::SfcTemplateBlock<'_>) -> SfcTemplateBlockWasm {
+fn template_block_to_wasm(block: &vize_compiler_sfc::SfcTemplateBlock<'_>) -> SfcTemplateBlockWasm {
     SfcTemplateBlockWasm {
         content: block.content.to_string(),
         loc: loc_to_wasm(&block.loc),
@@ -158,7 +158,7 @@ fn template_block_to_wasm(block: &vize_atelier_sfc::SfcTemplateBlock<'_>) -> Sfc
     }
 }
 
-fn script_block_to_wasm(block: &vize_atelier_sfc::SfcScriptBlock<'_>) -> SfcScriptBlockWasm {
+fn script_block_to_wasm(block: &vize_compiler_sfc::SfcScriptBlock<'_>) -> SfcScriptBlockWasm {
     SfcScriptBlockWasm {
         content: block.content.to_string(),
         loc: loc_to_wasm(&block.loc),
@@ -169,7 +169,7 @@ fn script_block_to_wasm(block: &vize_atelier_sfc::SfcScriptBlock<'_>) -> SfcScri
     }
 }
 
-fn style_block_to_wasm(block: &vize_atelier_sfc::SfcStyleBlock<'_>) -> SfcStyleBlockWasm {
+fn style_block_to_wasm(block: &vize_compiler_sfc::SfcStyleBlock<'_>) -> SfcStyleBlockWasm {
     SfcStyleBlockWasm {
         content: block.content.to_string(),
         loc: loc_to_wasm(&block.loc),
@@ -181,7 +181,7 @@ fn style_block_to_wasm(block: &vize_atelier_sfc::SfcStyleBlock<'_>) -> SfcStyleB
     }
 }
 
-fn custom_block_to_wasm(block: &vize_atelier_sfc::SfcCustomBlock<'_>) -> SfcCustomBlockWasm {
+fn custom_block_to_wasm(block: &vize_compiler_sfc::SfcCustomBlock<'_>) -> SfcCustomBlockWasm {
     SfcCustomBlockWasm {
         r#type: block.block_type.to_string(),
         content: block.content.to_string(),

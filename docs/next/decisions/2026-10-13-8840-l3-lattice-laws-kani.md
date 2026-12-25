@@ -19,7 +19,7 @@ Rust evaluator against it.
 
 To let Kani include the evaluator, `BindingOrigin` and `EscapeKind` move
 unchanged from `lattice/input.rs` to the dependency-free
-[`lattice/axis.rs`](../../../davinci/vize_l3/src/lattice/axis.rs), which also
+[`lattice/axis.rs`](../../../next/l3/src/lattice/axis.rs), which also
 gains `classify`. `evaluate_binding` calls it. Classes do not change.
 
 ## Each Lean theorem and its replacement

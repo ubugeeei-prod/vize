@@ -3,13 +3,13 @@
 use super::{ExpressionPositionIndex, Model, PositionQueryError, TemplateQueryError};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::{Allocator, SourceRoot, Span};
-use vize_l2::{
+use vize_ir_l2::{
     artifact::ComponentFactory,
     expr::JsExpr,
     file::{Declaration, TemplatePolicy, TemplateScope},
     lang::js::{L2IrProducer, ProgramInput, ProgramScope},
 };
+use vize_shared_lib::{Allocator, SourceRoot, Span};
 
 #[derive(Clone, Copy)]
 struct Visible;
@@ -127,7 +127,7 @@ fn a_refused_expression_invalidates_earlier_uses() {
 
 #[test]
 fn indivisible_source_segments_refuse_partial_tokens_in_both_lookups() {
-    use vize_l2::expr::js::{JsCoordinates, JsSegment};
+    use vize_ir_l2::expr::js::{JsCoordinates, JsSegment};
     let arena = Allocator::default();
     let source = "const n=0;\n&multi;";
     let start = source.find('&').unwrap() as u32;

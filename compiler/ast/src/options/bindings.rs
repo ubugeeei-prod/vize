@@ -1,6 +1,6 @@
 //! Script-setup binding metadata shared by transform and codegen.
 
-use vize_l0::{FxHashMap, String};
+use vize_shared_lib::{FxHashMap, String};
 
 /// Binding metadata from script setup
 #[derive(Debug, Clone, Default, serde::Serialize, serde::Deserialize)]

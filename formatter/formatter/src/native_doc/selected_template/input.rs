@@ -1,14 +1,14 @@
 //! Two inputs to the same original-child document traversal.
 
 use std::vec::Vec;
-use vize_l0::Span;
-use vize_l1::markup::{
+use vize_ir_l1::markup::{
     AttributeBindingExpression, AttributeExpression, AttributeExpressionFailure, AttributeHead,
     StaticBindingHead,
 };
-use vize_l1::markup::{
+use vize_ir_l1::markup::{
     ChildView, InterpolationFailure, InterpolationOperand, SelectedTemplateComponent,
 };
+use vize_shared_lib::Span;
 
 use super::NativeTemplateRefusal;
 

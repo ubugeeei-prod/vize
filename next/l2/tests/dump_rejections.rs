@@ -5,9 +5,9 @@
 //! `P` puts the body's first line at line 5.
 #![expect(clippy::expect_used, reason = "tests assert by panicking")]
 
-use vize_l0::String;
-use vize_l0::dump::{Dump, Error as DumpError};
-use vize_l2::dump::Page as L2Page;
+use vize_ir_l2::dump::Page as L2Page;
+use vize_shared_lib::String;
+use vize_shared_lib::dump::{Dump, Error as DumpError};
 
 /// Valid page prefix: `[l2-dump-v2]` header, `ops=0`, blank, `[l2-dump-v2.ops]`.
 const P: &str = "[l2-dump-v2]\nops=0\n\n[l2-dump-v2.ops]\n";

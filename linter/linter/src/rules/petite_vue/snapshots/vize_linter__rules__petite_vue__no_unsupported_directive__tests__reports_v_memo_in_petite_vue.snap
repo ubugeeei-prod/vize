@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/petite_vue/no_unsupported_directive.rs
+source: linter/linter/src/rules/petite_vue/no_unsupported_directive.rs
 expression: result.diagnostics
 ---
 [

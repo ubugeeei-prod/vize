@@ -5,10 +5,10 @@
 //! parse. A double quote in a directive name is reported, as Vue reports it,
 //! and no module is written.
 
-use vize_atelier_dom::{
+use vize_compiler_vdom::{
     DomCompilerOptions, compile_template_legacy_with_options, compile_template_with_options,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 const CASES: &[(&str, &str)] = &[
     (
@@ -116,7 +116,7 @@ fn quoted_names_are_escaped_in_both_lanes() {
             compile_template_legacy_with_options(&allocator, source, options());
         assert!(errors.is_empty(), "{source}: {errors:?}");
         let module = |result: &vize_atelier_core::codegen::CodegenResult| {
-            let mut module = vize_l0::String::from(result.preamble.as_str());
+            let mut module = vize_shared_lib::String::from(result.preamble.as_str());
             module.push('\n');
             module.push_str(&result.code);
             module

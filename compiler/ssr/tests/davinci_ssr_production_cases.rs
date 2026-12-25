@@ -10,12 +10,12 @@
 
 use vize_atelier_core::CodegenOptions;
 use vize_atelier_core::options::{CustomElementMatcher, TemplateSyntaxMode};
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     ScriptCompileOptions, SfcCompileExperimentalOptions, SfcCompileOptions, SfcParseOptions,
     SfcScriptOutputMode, StyleCompileOptions, TemplateCompileOptions,
     compile_sfc_for_adapter_with_experimental_options, parse_sfc,
 };
-use vize_atelier_ssr::differential::{record_lanes, with_legacy_lane};
+use vize_compiler_ssr::differential::{record_lanes, with_legacy_lane};
 
 mod component_camel_boundaries;
 mod literal_slot_boundaries;
@@ -25,7 +25,7 @@ mod v_pre_boundaries;
 
 fn compile(source: &str) -> String {
     let descriptor = parse_sfc(source, SfcParseOptions::default()).expect("parse");
-    let filename: vize_l0::String = "Fixture.vue".into();
+    let filename: vize_shared_lib::String = "Fixture.vue".into();
     let options = SfcCompileOptions {
         parse: SfcParseOptions {
             filename: filename.clone(),
@@ -112,7 +112,7 @@ div
 }
 
 fn complete_v_pre_ssr(source: &str) -> serde_json::Value {
-    let filename: vize_l0::String = "format-v-pre-content.vue".into();
+    let filename: vize_shared_lib::String = "format-v-pre-content.vue".into();
     let parse = SfcParseOptions {
         filename: filename.clone(),
         ..Default::default()

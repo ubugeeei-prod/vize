@@ -7,8 +7,8 @@
 
 use std::sync::{Arc, Weak};
 
-use vize_atelier_sfc::SharedDependencyPaths;
-use vize_l0::CompactString;
+use vize_compiler_sfc::SharedDependencyPaths;
+use vize_shared_lib::CompactString;
 
 struct Chunk {
     origin: Weak<Vec<CompactString>>,
@@ -206,7 +206,7 @@ mod tests {
 
     #[test]
     fn normalization_and_regular_paths_match_the_existing_owned_boundary() {
-        let shared = vize_atelier_sfc::SharedDependencyPaths::default();
+        let shared = vize_compiler_sfc::SharedDependencyPaths::default();
         let paths = Paths::new(
             shared,
             Some(vec!["/z.ts".into(), "/a.ts".into(), "/z.ts".into()]),
@@ -229,7 +229,7 @@ mod tests {
         if cfg!(windows) {
             assert_eq!(
                 normalized.as_ref(),
-                &[vize_l0::CompactString::from(r"C:\repo\types.ts")]
+                &[vize_shared_lib::CompactString::from(r"C:\repo\types.ts")]
             );
             assert_eq!(
                 original.len(),
@@ -248,7 +248,7 @@ mod tests {
 
     #[test]
     fn every_chunk_uses_the_existing_mapper_even_for_foreign_and_virtual_spellings() {
-        let names: Arc<Vec<vize_l0::CompactString>> = Arc::new(vec![
+        let names: Arc<Vec<vize_shared_lib::CompactString>> = Arc::new(vec![
             "/project/tsconfig.json".into(),
             "/project/link/../types.ts".into(),
             "virtual:component.vue".into(),
@@ -258,7 +258,7 @@ mod tests {
             r"\\?\UNC\host\share\types.ts".into(),
             r"\\?\C:\repo\..\types.ts".into(),
         ]);
-        let mut expected: Vec<vize_l0::CompactString> = names
+        let mut expected: Vec<vize_shared_lib::CompactString> = names
             .iter()
             .map(|path| {
                 vize::type_projects::plain_windows_path(path).unwrap_or_else(|| path.clone())

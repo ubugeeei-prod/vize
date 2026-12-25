@@ -12,8 +12,8 @@ use super::attrs::{attr_value, has_attr};
 use super::{calculate_location_with_line, line_of};
 use crate::types::{ArtParseError, ArtVariant};
 use values::{parse_args_json, parse_viewport};
-use vize_l0::{Allocator, SourceBlock, ToCompactString};
-use vize_l1::markup::{Element, ElementClose, SurfaceChild};
+use vize_ir_l1::markup::{Element, ElementClose, SurfaceChild};
+use vize_shared_lib::{Allocator, SourceBlock, ToCompactString};
 
 /// Collect every `<variant>` element under `children` (the `<art>`
 /// element's contents), in document order.
@@ -122,8 +122,8 @@ fn end_in(frame: SourceBlock<'_>, slice: &str) -> u32 {
 mod tests {
     use super::parse_variants;
     use crate::types::{ArtParseError, ArtVariant};
-    use vize_l0::{Allocator, SourceRoot};
-    use vize_l1::markup::parse;
+    use vize_ir_l1::markup::parse;
+    use vize_shared_lib::{Allocator, SourceRoot};
 
     /// Parse `content` as the `<art>` block's contents, framed at offset 0.
     fn variants_of<'a>(

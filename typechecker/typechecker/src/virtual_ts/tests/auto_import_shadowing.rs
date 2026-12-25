@@ -1,5 +1,5 @@
 use crate::virtual_ts::{VirtualTsOptions, generate_virtual_ts_with_offsets};
-use vize_croquis::{Analyzer, AnalyzerOptions};
+use vize_semantic::{Analyzer, AnalyzerOptions};
 
 #[test]
 fn test_type_only_imports_do_not_shadow_auto_imported_components() {
@@ -10,7 +10,7 @@ const count = 1
     let template = r#"<Differences :count="count" />"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -56,7 +56,7 @@ const paginatorRef = ref<PaginatorRef>()
     let template = r#"<CommonPaginator ref="paginatorRef" />"#;
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -99,7 +99,7 @@ const chartComponent = { template: '<div />' }
     let template = "<chartComponent />";
 
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
 
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
@@ -147,7 +147,7 @@ fn setup_css_module_names_do_not_gain_an_implicit_template_declaration() {
             format!("import {{ useCssModule }} from 'vue';\nconst {name} = {initializer};");
         let template = format!(r#"<div :class="{name}.active" />"#);
         let allocator = vize_carton::Allocator::new();
-        let (root, _) = vize_armature::parse(&allocator, &template);
+        let (root, _) = vize_parser::parse(&allocator, &template);
         let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
         analyzer.analyze_script_setup(&script);
         analyzer.analyze_template(&root);
@@ -220,7 +220,7 @@ fn setup_css_module_names_do_not_gain_an_implicit_template_declaration() {
 #[test]
 fn unshadowed_css_modules_keep_their_implicit_template_declaration() {
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, r#"<div :class="$style.active" />"#);
+    let (root, _) = vize_parser::parse(&allocator, r#"<div :class="$style.active" />"#);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_template(&root);
     let options = VirtualTsOptions {

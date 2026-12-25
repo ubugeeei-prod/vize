@@ -1,8 +1,8 @@
 //! Validate public configured IDs against the rules the lint engine actually supplies.
 
 use crate::config::{LinterConfig, LinterConfigPlan};
-use vize_l0::{FxHashSet, String, cstr};
-use vize_patina::{RuleRegistry, builtin_css_rules, builtin_musea_rules, builtin_script_rules};
+use vize_linter::{RuleRegistry, builtin_css_rules, builtin_musea_rules, builtin_script_rules};
+use vize_shared_lib::{FxHashSet, String, cstr};
 
 pub(super) fn validate(plan: &LinterConfigPlan, plugin_rules: &[String]) -> Result<(), String> {
     let root = configured_names(&plan.base);
@@ -32,7 +32,7 @@ pub(super) fn validate(plan: &LinterConfigPlan, plugin_rules: &[String]) -> Resu
     known.extend(builtin_script_rules().into_iter().map(|rule| rule.name));
     known.extend(builtin_css_rules().into_iter().map(|rule| rule.name));
     known.extend(builtin_musea_rules().into_iter().map(|rule| rule.name));
-    use vize_croquis_cf::{CrossFileDiagnostic, providers::vue_router::typing};
+    use vize_semantic_project::{CrossFileDiagnostic, providers::vue_router::typing};
     known.extend([
         "cross-file",
         super::super::cross_file::CROSS_COMPONENT_RULE,

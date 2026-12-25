@@ -35,7 +35,7 @@ mod nesting_tests;
 mod semantic_attribute_order_tests;
 
 use crate::{error::FormatError, options::FormatOptions};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use formatter::TemplateFormatter;
 #[cfg(test)]

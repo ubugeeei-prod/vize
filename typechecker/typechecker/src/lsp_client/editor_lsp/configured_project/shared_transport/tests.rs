@@ -117,7 +117,7 @@ fn attached_project_tracks_an_unsaved_return_type_and_its_repair() {
     let root = tempfile::tempdir().unwrap();
     for file in ["source.ts", "shared.js", "tsconfig.json"] {
         std::fs::copy(
-            inputs.join(vize_l0::cstr!("{file}.txt").as_str()),
+            inputs.join(vize_shared_lib::cstr!("{file}.txt").as_str()),
             root.path().join(file),
         )
         .unwrap();

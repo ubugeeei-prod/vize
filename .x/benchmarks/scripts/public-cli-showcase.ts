@@ -6,10 +6,7 @@ import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const measurement = JSON.parse(
-  readFileSync(
-    resolve(root, "tools/benchmarks/results/public-cli-scoped-css-0.846.0.json"),
-    "utf8",
-  ),
+  readFileSync(resolve(root, ".x/benchmarks/results/public-cli-scoped-css-0.846.0.json"), "utf8"),
 ) as {
   runs: unknown[];
   measurement: { normalSamples: number; warmups: number; sameJobObserverControls: number };

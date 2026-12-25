@@ -7,13 +7,13 @@
 
 use std::collections::BTreeMap;
 
-use vize_l0::profiler::CounterSummary;
+use vize_shared_lib::profiler::CounterSummary;
 
 use super::refusal::RefusalCensus;
 use super::vapor_surface;
-use vize_atelier_sfc::dom_differential::shapes::Shape;
-use vize_atelier_sfc::{SfcDescriptor, SfcError};
-use vize_l4::targets::dom::artifact::EmitError;
+use vize_compiler_emitter::targets::dom::artifact::EmitError;
+use vize_compiler_sfc::dom_differential::shapes::Shape;
+use vize_compiler_sfc::{SfcDescriptor, SfcError};
 
 /// The selection reason of a template the L2 DOM emitter attempted and refused.
 pub const EMIT_REFUSED: &str = "emit_refused";
@@ -216,13 +216,13 @@ pub struct Floor {
     pub templates_min: u64,
 }
 
-/// Read the `[reach]` section of `docs/davinci/plan/reach-budgets.toml`.
+/// Read the `[reach]` section of `docs/next/plan/reach-budgets.toml`.
 pub fn floors() -> BTreeMap<String, Floor> {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../docs/davinci/plan/reach-budgets.toml"
+        "/../../docs/next/plan/reach-budgets.toml"
     );
-    let text = std::fs::read_to_string(path).expect("read docs/davinci/plan/reach-budgets.toml");
+    let text = std::fs::read_to_string(path).expect("read docs/next/plan/reach-budgets.toml");
     let budgets: toml::Table = text.parse().expect("parse reach-budgets.toml");
     let reach = budgets
         .get("reach")

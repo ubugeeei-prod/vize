@@ -19,7 +19,9 @@ type ReferencePack = {
 const sortBindingEntries = (left: [string, string], right: [string, string]) =>
   left[0].localeCompare(right[0]);
 
-const stableVueRequire = createRequire(new URL("../../npm/devtools/package.json", import.meta.url));
+const stableVueRequire = createRequire(
+  new URL("../../inspector/devtools/package.json", import.meta.url),
+);
 const compiler = stableVueRequire("@vue/compiler-sfc") as {
   parse(source: string, options: { filename: string }): { descriptor: unknown; errors: unknown[] };
   compileScript(
@@ -30,7 +32,7 @@ const compiler = stableVueRequire("@vue/compiler-sfc") as {
 const packageVersion = (stableVueRequire("@vue/compiler-sfc/package.json") as { version: string })
   .version;
 const fixtureUrl = new URL(
-  "../../crates/vize_atelier_sfc/tests/fixtures/setup_binding_kinds_vue_3_5_35.json",
+  "../../compiler/sfc/tests/fixtures/setup_binding_kinds_vue_3_5_35.json",
   import.meta.url,
 );
 const pack = JSON.parse(readFileSync(fixtureUrl, "utf8")) as ReferencePack;

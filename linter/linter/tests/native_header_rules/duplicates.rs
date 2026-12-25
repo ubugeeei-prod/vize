@@ -2,9 +2,9 @@ use super::support::{
     HeaderRule, LOCALES, NeverLookup, complete, expected, parser, registered, selected, span,
     warning,
 };
-use vize_l0::{Allocator, cstr};
-use vize_patina::Locale;
-use vize_patina::native::{NativeLintRefusal, NativeSyntaxLint};
+use vize_linter::Locale;
+use vize_linter::native::{NativeLintRefusal, NativeSyntaxLint};
+use vize_shared_lib::{Allocator, cstr};
 
 #[test]
 fn duplicate_unrelated_static_attributes_refuse_even_when_components_are_exempt() {

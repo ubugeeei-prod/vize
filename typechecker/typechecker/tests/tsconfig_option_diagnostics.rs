@@ -12,9 +12,9 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_canon::{BatchTypeChecker, BatchTypeCheckerTrait, project_virtual_root};
 use vize_carton::corsa_resolver::{CorsaResolveRequest, resolve_corsa_executable};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
+use vize_typechecker::{BatchTypeChecker, BatchTypeCheckerTrait, project_virtual_root};
 
 fn resolve_test_tsgo_binary() -> Option<PathBuf> {
     if std::env::var_os("VIZE_TEST_DISABLE_TSGO").is_some() {
@@ -85,7 +85,7 @@ fn write_case(name: &str, extra_options: &str) -> PathBuf {
     // Pinning 6.0.3 states the baseline these cases measure against instead of
     // inheriting whatever happens to resolve above the case directory. The 5.x
     // baseline, where the family is dropped, is covered end to end by
-    // `crates/vize/tests/check_base_url_cli.rs`.
+    // `cli/vize/tests/check_base_url_cli.rs`.
     write(
         &root,
         "node_modules/typescript/package.json",

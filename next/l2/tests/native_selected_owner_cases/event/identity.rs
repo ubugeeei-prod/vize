@@ -1,6 +1,6 @@
 use super::*;
-use vize_l0::dump::{Dump, Mode};
-use vize_l2::dump::Page;
+use vize_ir_l2::dump::Page;
+use vize_shared_lib::dump::{Dump, Mode};
 
 #[test]
 fn actual_on_membership_rejects_copied_and_foreign_equal_id_bindings() -> Result<(), &'static str> {
@@ -49,9 +49,9 @@ fn actual_on_membership_rejects_copied_and_foreign_equal_id_bindings() -> Result
     check(first_file.handler(id).is_some())?;
     check(first_file.handler_for(second_on).is_none())?;
     check(!first_handler.accepts_on(second_on))?;
-    let copied = vize_l2::op::OnOp {
+    let copied = vize_ir_l2::op::OnOp {
         name: first_on.name,
-        modifiers: vize_l0::Vec::new_in(&&arena),
+        modifiers: vize_shared_lib::Vec::new_in(&&arena),
         handler: first_on.handler,
         span: first_on.span,
     };
@@ -85,9 +85,9 @@ fn diagnostic_body_reference_round_trips_without_granting_whole_handler_authorit
         Page::parse(&text.replace("handler-ref=1", "handler=js(\"$event\") handler-ref=1"))
             .is_err(),
     )?;
-    equal(core::mem::size_of::<vize_l2::expr::ExprRef<'_>>(), 16)?;
+    equal(core::mem::size_of::<vize_ir_l2::expr::ExprRef<'_>>(), 16)?;
     equal(core::mem::size_of::<OnHandlerRef<'_>>(), 16)?;
-    equal(core::mem::size_of::<vize_l2::op::OnOp<'_>>(), 72)?;
+    equal(core::mem::size_of::<vize_ir_l2::op::OnOp<'_>>(), 72)?;
     Ok(())
 }
 

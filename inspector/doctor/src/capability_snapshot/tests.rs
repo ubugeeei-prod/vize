@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
 use serde_json::json;
-use vize_l0::ToCompactString;
+use vize_shared_lib::ToCompactString;
 
 use super::{
     CapabilityCacheIdentity, CapabilitySnapshot, CapabilitySnapshotError, ContentFingerprint,

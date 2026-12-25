@@ -33,22 +33,22 @@
   "productionMatchesBaseline": false,
   "changedPaths": [
     ".github/workflows/typechecker-native-phases.yml",
-    "crates/vize/src/commands/check/tsconfig_inputs.rs",
-    "crates/vize/src/commands/check/tsconfig_inputs/collect.rs",
-    "crates/vize/src/commands/check/tsconfig_inputs/ignore_file_tests.rs",
-    "crates/vize/src/commands/check/tsconfig_inputs/implicit_exclude.rs",
-    "crates/vize/src/commands/check/tsconfig_inputs/jsonc.rs",
-    "crates/vize/src/commands/check/tsconfig_inputs/jsonc/bom_tests.rs",
-    "crates/vize/src/commands/check/tsconfig_inputs/spec.rs",
-    "crates/vize/tests/check_tsconfig_bom_cli.rs",
-    "crates/vize/tests/check_tsconfig_ignore_cli.rs",
-    "crates/vize/tests/check_tsconfig_ignore_cli/literal_package.rs",
-    "crates/vize_canon/src/batch/virtual_project/tsconfig_paths.rs",
-    "crates/vize_canon/src/batch/virtual_project/tsconfig_paths/bom_tests.rs",
-    "docs/davinci/decisions/2026-09-27-level-restructure.md",
-    "docs/davinci/decisions/2026-10-08-tsconfig-bom.md",
-    "docs/davinci/decisions/2026-10-08-tsconfig-ignore-authority.md",
-    "docs/davinci/decisions/2026-10-08-tsconfig-literal-package-replay.md",
+    "cli/vize/src/commands/check/tsconfig_inputs.rs",
+    "cli/vize/src/commands/check/tsconfig_inputs/collect.rs",
+    "cli/vize/src/commands/check/tsconfig_inputs/ignore_file_tests.rs",
+    "cli/vize/src/commands/check/tsconfig_inputs/implicit_exclude.rs",
+    "cli/vize/src/commands/check/tsconfig_inputs/jsonc.rs",
+    "cli/vize/src/commands/check/tsconfig_inputs/jsonc/bom_tests.rs",
+    "cli/vize/src/commands/check/tsconfig_inputs/spec.rs",
+    "cli/vize/tests/check_tsconfig_bom_cli.rs",
+    "cli/vize/tests/check_tsconfig_ignore_cli.rs",
+    "cli/vize/tests/check_tsconfig_ignore_cli/literal_package.rs",
+    "typechecker/typechecker/src/batch/virtual_project/tsconfig_paths.rs",
+    "typechecker/typechecker/src/batch/virtual_project/tsconfig_paths/bom_tests.rs",
+    "docs/next/decisions/2026-09-27-level-restructure.md",
+    "docs/next/decisions/2026-10-08-tsconfig-bom.md",
+    "docs/next/decisions/2026-10-08-tsconfig-ignore-authority.md",
+    "docs/next/decisions/2026-10-08-tsconfig-literal-package-replay.md",
     "docs/davinci/plan/consumer-migration-surfaces/typechecker/vize.tsv",
     "docs/davinci/plan/consumer-migration-surfaces/typechecker/vize_canon.tsv",
     "tests/_fixtures/differential/typechecker/tsconfig-bom-3984/README.md",
@@ -68,8 +68,8 @@
     "tests/_fixtures/tooling/native-current-recipe-8253.sh",
     "tests/_fixtures/tooling/native-current-recipe-ignore-3984.sh",
     "tests/_fixtures/tooling/native-source-recipe-436.md",
-    "tools/benchmarks/scripts/typechecker-native-source-recipe-fixture.mjs",
-    "tools/benchmarks/scripts/typechecker-native-source-recipe.test.mjs"
+    ".x/benchmarks/scripts/typechecker-native-source-recipe-fixture.mjs",
+    ".x/benchmarks/scripts/typechecker-native-source-recipe.test.mjs"
   ],
   "changedEntries": [
     {
@@ -81,7 +81,7 @@
       "afterBlob": "21c89e95adef678c64d80c636b6b33b015a9663c"
     },
     {
-      "path": "crates/vize/src/commands/check/tsconfig_inputs.rs",
+      "path": "cli/vize/src/commands/check/tsconfig_inputs.rs",
       "status": "M",
       "beforeMode": "100644",
       "afterMode": "100644",
@@ -89,7 +89,7 @@
       "afterBlob": "834a3d2b58c78269758fa7885c165caa92afca36"
     },
     {
-      "path": "crates/vize/src/commands/check/tsconfig_inputs/collect.rs",
+      "path": "cli/vize/src/commands/check/tsconfig_inputs/collect.rs",
       "status": "M",
       "beforeMode": "100644",
       "afterMode": "100644",
@@ -97,7 +97,7 @@
       "afterBlob": "fd46764245fed0b60fe8c413a8a2dbd8272583e4"
     },
     {
-      "path": "crates/vize/src/commands/check/tsconfig_inputs/ignore_file_tests.rs",
+      "path": "cli/vize/src/commands/check/tsconfig_inputs/ignore_file_tests.rs",
       "status": "A",
       "beforeMode": "000000",
       "afterMode": "100644",
@@ -105,7 +105,7 @@
       "afterBlob": "637e1e29c9ced8fbca82652f379cee24fa0eb3aa"
     },
     {
-      "path": "crates/vize/src/commands/check/tsconfig_inputs/implicit_exclude.rs",
+      "path": "cli/vize/src/commands/check/tsconfig_inputs/implicit_exclude.rs",
       "status": "M",
       "beforeMode": "100644",
       "afterMode": "100644",
@@ -113,7 +113,7 @@
       "afterBlob": "3d01ac9f249c21e4c6a3ae0f24e69833cd278472"
     },
     {
-      "path": "crates/vize/src/commands/check/tsconfig_inputs/jsonc.rs",
+      "path": "cli/vize/src/commands/check/tsconfig_inputs/jsonc.rs",
       "status": "M",
       "beforeMode": "100644",
       "afterMode": "100644",
@@ -121,15 +121,15 @@
       "afterBlob": "ccec0a39ae1ac33cdd16599c8c3736dca223e666"
     },
     {
-      "path": "crates/vize/src/commands/check/tsconfig_inputs/jsonc/bom_tests.rs",
+      "path": "cli/vize/src/commands/check/tsconfig_inputs/jsonc/bom_tests.rs",
       "status": "A",
       "beforeMode": "000000",
       "afterMode": "100644",
       "beforeBlob": "0000000000000000000000000000000000000000",
-      "afterBlob": "4eca96adb6a199fa8cecfd58caf97d8772855c0e"
+      "afterBlob": "00d7686ca206ddb8a82cccffadca233897e08465"
     },
     {
-      "path": "crates/vize/src/commands/check/tsconfig_inputs/spec.rs",
+      "path": "cli/vize/src/commands/check/tsconfig_inputs/spec.rs",
       "status": "M",
       "beforeMode": "100644",
       "afterMode": "100644",
@@ -137,7 +137,7 @@
       "afterBlob": "b647eb998576ba3b1b7035800c0efc6672b6045f"
     },
     {
-      "path": "crates/vize/tests/check_tsconfig_bom_cli.rs",
+      "path": "cli/vize/tests/check_tsconfig_bom_cli.rs",
       "status": "A",
       "beforeMode": "000000",
       "afterMode": "100644",
@@ -145,7 +145,7 @@
       "afterBlob": "6c3393b2bcf82c0ef60670810211960dc9da3228"
     },
     {
-      "path": "crates/vize/tests/check_tsconfig_ignore_cli.rs",
+      "path": "cli/vize/tests/check_tsconfig_ignore_cli.rs",
       "status": "A",
       "beforeMode": "000000",
       "afterMode": "100644",
@@ -153,7 +153,7 @@
       "afterBlob": "44a79fc9634513c7c290fe6efff2d119e78acbc6"
     },
     {
-      "path": "crates/vize/tests/check_tsconfig_ignore_cli/literal_package.rs",
+      "path": "cli/vize/tests/check_tsconfig_ignore_cli/literal_package.rs",
       "status": "A",
       "beforeMode": "000000",
       "afterMode": "100644",
@@ -161,7 +161,7 @@
       "afterBlob": "957d0bc747d960069990cd2840a5eafbf06bda00"
     },
     {
-      "path": "crates/vize_canon/src/batch/virtual_project/tsconfig_paths.rs",
+      "path": "typechecker/typechecker/src/batch/virtual_project/tsconfig_paths.rs",
       "status": "M",
       "beforeMode": "100644",
       "afterMode": "100644",
@@ -169,7 +169,7 @@
       "afterBlob": "e1f49bf07eabd4be5679e445308fb96a6188eaca"
     },
     {
-      "path": "crates/vize_canon/src/batch/virtual_project/tsconfig_paths/bom_tests.rs",
+      "path": "typechecker/typechecker/src/batch/virtual_project/tsconfig_paths/bom_tests.rs",
       "status": "A",
       "beforeMode": "000000",
       "afterMode": "100644",
@@ -177,7 +177,7 @@
       "afterBlob": "b56771018f4dc132999c133572f956007c38b1e8"
     },
     {
-      "path": "docs/davinci/decisions/2026-09-27-level-restructure.md",
+      "path": "docs/next/decisions/2026-09-27-level-restructure.md",
       "status": "M",
       "beforeMode": "100644",
       "afterMode": "100644",
@@ -185,7 +185,7 @@
       "afterBlob": "75db10877dbdc60684079cec248c6cf39add589a"
     },
     {
-      "path": "docs/davinci/decisions/2026-10-08-tsconfig-bom.md",
+      "path": "docs/next/decisions/2026-10-08-tsconfig-bom.md",
       "status": "A",
       "beforeMode": "000000",
       "afterMode": "100644",
@@ -193,7 +193,7 @@
       "afterBlob": "33fb563982b404aefe09e24f4ed9de5ce65b48b8"
     },
     {
-      "path": "docs/davinci/decisions/2026-10-08-tsconfig-ignore-authority.md",
+      "path": "docs/next/decisions/2026-10-08-tsconfig-ignore-authority.md",
       "status": "A",
       "beforeMode": "000000",
       "afterMode": "100644",
@@ -201,7 +201,7 @@
       "afterBlob": "40ff963e916884ef0fd2d8e80a7363fc5e045a2d"
     },
     {
-      "path": "docs/davinci/decisions/2026-10-08-tsconfig-literal-package-replay.md",
+      "path": "docs/next/decisions/2026-10-08-tsconfig-literal-package-replay.md",
       "status": "A",
       "beforeMode": "000000",
       "afterMode": "100644",
@@ -238,7 +238,7 @@
       "beforeMode": "000000",
       "afterMode": "100644",
       "beforeBlob": "0000000000000000000000000000000000000000",
-      "afterBlob": "ec1faa03daac6da62b166f19402951b0f5a76d7b"
+      "afterBlob": "c0bfb2e981ea6c56ab03a00423cefe6e5c67a837"
     },
     {
       "path": "tests/_fixtures/differential/typechecker/tsconfig-bom-3984/expected-cli.json",
@@ -278,7 +278,7 @@
       "beforeMode": "000000",
       "afterMode": "100644",
       "beforeBlob": "0000000000000000000000000000000000000000",
-      "afterBlob": "e9ffe2179ed78715e991c4cd0a917b8f1bb9b22a"
+      "afterBlob": "b77c57eb39641370ae9cc124bc626c9c293a2078"
     },
     {
       "path": "tests/_fixtures/differential/typechecker/tsconfig-bom-3984/parser-controls.json",
@@ -302,7 +302,7 @@
       "beforeMode": "000000",
       "afterMode": "100644",
       "beforeBlob": "0000000000000000000000000000000000000000",
-      "afterBlob": "c4a3d23e0067b97dea9c06aee86825d3c4041b25"
+      "afterBlob": "202d35c8dc7402539349524d2902d19b4741ef16"
     },
     {
       "path": "tests/_fixtures/differential/typechecker/tsconfig-ignore-3984/generated-before-after-helper-receipts.json",
@@ -310,7 +310,7 @@
       "beforeMode": "000000",
       "afterMode": "100644",
       "beforeBlob": "0000000000000000000000000000000000000000",
-      "afterBlob": "0b45b19cd0631d10a556a90a4b50651c73828a10"
+      "afterBlob": "7a307705a62a80bd30b6743aa071c478c8740c28"
     },
     {
       "path": "tests/_fixtures/differential/typechecker/tsconfig-ignore-3984/generated-boundaries.json",
@@ -342,7 +342,7 @@
       "beforeMode": "000000",
       "afterMode": "100644",
       "beforeBlob": "0000000000000000000000000000000000000000",
-      "afterBlob": "9da1f3a0d0a09bfe092de957d1ef893b2c1e2990"
+      "afterBlob": "5272aaa807ca4ef1ed435420245914d8d041dc92"
     },
     {
       "path": "tests/_fixtures/tooling/native-current-recipe-ignore-3984.sh",
@@ -350,7 +350,7 @@
       "beforeMode": "000000",
       "afterMode": "100644",
       "beforeBlob": "0000000000000000000000000000000000000000",
-      "afterBlob": "415c503ffaa5f80285c799c0257479b961d4f995"
+      "afterBlob": "810ff9eb9a891904822908aa4854ba5a13b00353"
     },
     {
       "path": "tests/_fixtures/tooling/native-source-recipe-436.md",
@@ -358,10 +358,10 @@
       "beforeMode": "100644",
       "afterMode": "100644",
       "beforeBlob": "3e3a54d786069ad0e89ed730532bb79ffe24584d",
-      "afterBlob": "fe3620e58e648cdaea7afbf6ad9a987b9aebd638"
+      "afterBlob": "de6fc75c031b92da0b5a897816fd6d78764177d4"
     },
     {
-      "path": "tools/benchmarks/scripts/typechecker-native-source-recipe-fixture.mjs",
+      "path": ".x/benchmarks/scripts/typechecker-native-source-recipe-fixture.mjs",
       "status": "M",
       "beforeMode": "100644",
       "afterMode": "100644",
@@ -369,7 +369,7 @@
       "afterBlob": "a51e09ec30c5f3b2f749cb4201a73df41d9aefa2"
     },
     {
-      "path": "tools/benchmarks/scripts/typechecker-native-source-recipe.test.mjs",
+      "path": ".x/benchmarks/scripts/typechecker-native-source-recipe.test.mjs",
       "status": "M",
       "beforeMode": "100644",
       "afterMode": "100644",
@@ -394,15 +394,15 @@
       "sourceSha256": "6c311bea2e8c89e938f1fe4f4c3c87e08d5776022a316070538178e61ef2ea86",
       "driverSha256": "6c311bea2e8c89e938f1fe4f4c3c87e08d5776022a316070538178e61ef2ea86"
     },
-    "tools/benchmarks/scripts/type-snapshot-cli-corpus.mjs": {
+    ".x/benchmarks/scripts/type-snapshot-cli-corpus.mjs": {
       "sourceSha256": "7d32655b382fe822cb04928fb4d64f81ab4c9179afdbb3bf9362ac18d34ec0aa",
       "driverSha256": "7d32655b382fe822cb04928fb4d64f81ab4c9179afdbb3bf9362ac18d34ec0aa"
     },
-    "tools/benchmarks/scripts/type-snapshot-cli-leaf-corpus.mjs": {
+    ".x/benchmarks/scripts/type-snapshot-cli-leaf-corpus.mjs": {
       "sourceSha256": "910957c9fdc61e8b480ed23a5521c074599dbc578eed0dba40c7e763a760b54c",
       "driverSha256": "910957c9fdc61e8b480ed23a5521c074599dbc578eed0dba40c7e763a760b54c"
     },
-    "tools/benchmarks/scripts/type-snapshot-cli-protocol.mjs": {
+    ".x/benchmarks/scripts/type-snapshot-cli-protocol.mjs": {
       "sourceSha256": "60dfeeeccb3d3a9bf98a7ae4947d7f5cd041751cb506f1ad87d6f893e1c795a1",
       "driverSha256": "60dfeeeccb3d3a9bf98a7ae4947d7f5cd041751cb506f1ad87d6f893e1c795a1"
     }
@@ -411,50 +411,50 @@
   "nativeProfile": "none",
   "originalInfrastructurePaths": [
     ".github/workflows/typechecker-native-phases.yml",
-    "crates/vize_canon/examples/native_phase_projection.rs",
-    "docs/davinci/decisions/2026-09-27-level-restructure.md",
-    "docs/davinci/decisions/2026-10-04-typechecker-native-phases.md",
-    "tools/benchmarks/scripts/typechecker-native-phases.mjs",
-    "tools/benchmarks/scripts/typechecker-native-phase-capture.mjs",
-    "tools/benchmarks/scripts/typechecker-native-phase-report.mjs",
-    "tools/benchmarks/scripts/typechecker-native-phase-runner.mjs",
-    "tools/benchmarks/scripts/typechecker-native-phase-forwarding.test.mjs",
-    "tools/benchmarks/scripts/type-snapshot-cli-corpus.mjs",
-    "tools/benchmarks/scripts/type-snapshot-cli-leaf-corpus.mjs",
-    "tools/benchmarks/scripts/type-snapshot-cli-protocol.mjs"
+    "typechecker/typechecker/examples/native_phase_projection.rs",
+    "docs/next/decisions/2026-09-27-level-restructure.md",
+    "docs/next/decisions/2026-10-04-typechecker-native-phases.md",
+    ".x/benchmarks/scripts/typechecker-native-phases.mjs",
+    ".x/benchmarks/scripts/typechecker-native-phase-capture.mjs",
+    ".x/benchmarks/scripts/typechecker-native-phase-report.mjs",
+    ".x/benchmarks/scripts/typechecker-native-phase-runner.mjs",
+    ".x/benchmarks/scripts/typechecker-native-phase-forwarding.test.mjs",
+    ".x/benchmarks/scripts/type-snapshot-cli-corpus.mjs",
+    ".x/benchmarks/scripts/type-snapshot-cli-leaf-corpus.mjs",
+    ".x/benchmarks/scripts/type-snapshot-cli-protocol.mjs"
   ],
   "allowedInfrastructurePaths": [
     ".github/workflows/typechecker-native-phases.yml",
-    "crates/vize_canon/examples/native_phase_projection.rs",
-    "docs/davinci/decisions/2026-09-27-level-restructure.md",
-    "docs/davinci/decisions/2026-10-04-typechecker-native-phases.md",
-    "tools/benchmarks/scripts/typechecker-native-phases.mjs",
-    "tools/benchmarks/scripts/typechecker-native-phase-capture.mjs",
-    "tools/benchmarks/scripts/typechecker-native-phase-report.mjs",
-    "tools/benchmarks/scripts/typechecker-native-phase-runner.mjs",
-    "tools/benchmarks/scripts/typechecker-native-phase-forwarding.test.mjs",
-    "tools/benchmarks/scripts/type-snapshot-cli-corpus.mjs",
-    "tools/benchmarks/scripts/type-snapshot-cli-leaf-corpus.mjs",
-    "tools/benchmarks/scripts/type-snapshot-cli-protocol.mjs",
-    "docs/davinci/decisions/2026-10-04-typechecker-cold-native-profiles.md",
-    "docs/davinci/decisions/2026-10-04-shared-leaf-native-trivia.md",
-    "tools/benchmarks/scripts/typechecker-native-profile-corpus-fixture.mjs",
-    "tools/benchmarks/scripts/typechecker-native-dependency-link.test.mjs",
-    "tools/benchmarks/scripts/typechecker-native-graph-archive.mjs",
-    "tools/benchmarks/scripts/typechecker-native-graph-archive.test.mjs",
-    "tools/benchmarks/scripts/typechecker-native-profile-replay.mjs",
-    "tools/benchmarks/scripts/typechecker-native-profile-replay.test.mjs",
-    "tools/benchmarks/scripts/typechecker-native-profile-corpus.mjs",
-    "tools/benchmarks/scripts/typechecker-native-profile-corpus.test.mjs",
-    "tools/benchmarks/scripts/typechecker-native-source-custody.mjs",
-    "tools/benchmarks/scripts/typechecker-native-source-custody.test.mjs"
+    "typechecker/typechecker/examples/native_phase_projection.rs",
+    "docs/next/decisions/2026-09-27-level-restructure.md",
+    "docs/next/decisions/2026-10-04-typechecker-native-phases.md",
+    ".x/benchmarks/scripts/typechecker-native-phases.mjs",
+    ".x/benchmarks/scripts/typechecker-native-phase-capture.mjs",
+    ".x/benchmarks/scripts/typechecker-native-phase-report.mjs",
+    ".x/benchmarks/scripts/typechecker-native-phase-runner.mjs",
+    ".x/benchmarks/scripts/typechecker-native-phase-forwarding.test.mjs",
+    ".x/benchmarks/scripts/type-snapshot-cli-corpus.mjs",
+    ".x/benchmarks/scripts/type-snapshot-cli-leaf-corpus.mjs",
+    ".x/benchmarks/scripts/type-snapshot-cli-protocol.mjs",
+    "docs/next/decisions/2026-10-04-typechecker-cold-native-profiles.md",
+    "docs/next/decisions/2026-10-04-shared-leaf-native-trivia.md",
+    ".x/benchmarks/scripts/typechecker-native-profile-corpus-fixture.mjs",
+    ".x/benchmarks/scripts/typechecker-native-dependency-link.test.mjs",
+    ".x/benchmarks/scripts/typechecker-native-graph-archive.mjs",
+    ".x/benchmarks/scripts/typechecker-native-graph-archive.test.mjs",
+    ".x/benchmarks/scripts/typechecker-native-profile-replay.mjs",
+    ".x/benchmarks/scripts/typechecker-native-profile-replay.test.mjs",
+    ".x/benchmarks/scripts/typechecker-native-profile-corpus.mjs",
+    ".x/benchmarks/scripts/typechecker-native-profile-corpus.test.mjs",
+    ".x/benchmarks/scripts/typechecker-native-source-custody.mjs",
+    ".x/benchmarks/scripts/typechecker-native-source-custody.test.mjs"
   ],
   "build": {
     "root": "/home/runner/_work/vize/vize",
     "projectionExample": {
-      "path": "crates/vize_canon/examples/native_phase_projection.rs",
-      "sourceSha256": "1f90c218137798021d51bde756bccb568644f015d7c352f16937ce774520891f",
-      "driverSha256": "1f90c218137798021d51bde756bccb568644f015d7c352f16937ce774520891f"
+      "path": "typechecker/typechecker/examples/native_phase_projection.rs",
+      "sourceSha256": "da081f82071c42b2b19bce5063f0ce6160407ff698eacf25e5ef8c2cbef467d2",
+      "driverSha256": "da081f82071c42b2b19bce5063f0ce6160407ff698eacf25e5ef8c2cbef467d2"
     },
     "cargoProfile": "ci-opt",
     "inherits": "release",

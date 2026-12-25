@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_sfc/src/compile_template/tests.rs
+source: compiler/sfc/src/compile_template/tests.rs
 expression: render_body.as_str()
 ---
 (cond.value)

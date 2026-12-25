@@ -1,6 +1,6 @@
 use super::{Allocator, NativeInterpolationInput, Test, check, same, selected};
 use oxc_span::GetSpan;
-use vize_l1::embed::Lang;
+use vize_ir_l1::embed::Lang;
 
 #[test]
 fn root_original_stock_ast_and_coordinates_survive_moves_and_cached_rejoins() -> Test {

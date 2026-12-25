@@ -23,10 +23,10 @@ import {
   monorepoMapperConfigs,
   plantCounts,
   projectShape,
-} from "../../tools/benchmarks/scripts/scale-project-generator.ts";
-import { autoImportName, nuxtPlace } from "../../tools/benchmarks/scripts/scale-project-nuxt.ts";
-import { PLANT_KINDS } from "../../tools/benchmarks/scripts/scale-project-sfc.ts";
-import { gate, parseRun } from "../../tools/benchmarks/scripts/typecheck-scaling-gate.ts";
+} from "../../.x/benchmarks/scripts/scale-project-generator.ts";
+import { autoImportName, nuxtPlace } from "../../.x/benchmarks/scripts/scale-project-nuxt.ts";
+import { PLANT_KINDS } from "../../.x/benchmarks/scripts/scale-project-sfc.ts";
+import { gate, parseRun } from "../../.x/benchmarks/scripts/typecheck-scaling-gate.ts";
 import { root } from "./support/github-workflows.ts";
 
 const plantLine = (files: Map<string, string>, plant: Plant) =>
@@ -235,14 +235,14 @@ void test(
   "vue-tsc reports exactly the planted errors of a small project",
   {
     skip:
-      !existsSync(join(root, "tools/benchmarks/scripts/node_modules/vue-tsc")) &&
+      !existsSync(join(root, ".x/benchmarks/scripts/node_modules/vue-tsc")) &&
       "vue-tsc is not installed",
   },
   (t: TestContext) => {
     const dir = realpathSync(mkdtempSync(join(tmpdir(), "scale-project-vue-tsc-")));
     t.after(() => rmSync(dir, { recursive: true, force: true }));
     const project = generateScaleProject({ sfcs: minSfcs("vue"), kind: "vue", dir, seed: 4 });
-    const modules = join(root, "tools/benchmarks/scripts/node_modules");
+    const modules = join(root, ".x/benchmarks/scripts/node_modules");
     mkdirSync(join(dir, "node_modules"));
     symlinkSync(realpathSync(join(modules, "vue")), join(dir, "node_modules", "vue"));
     const vueTsc = join(realpathSync(join(modules, "vue-tsc")), "bin", "vue-tsc.js");

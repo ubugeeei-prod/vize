@@ -1,7 +1,7 @@
 //! Issue #7911: retain authored assertions and complete legacy filter findings.
 
-use vize_l0::config::VueVersion;
-use vize_patina::{HelpLevel, LintDiagnostic, LintPreset, LintResult, Linter, Locale};
+use vize_linter::{HelpLevel, LintDiagnostic, LintPreset, LintResult, Linter, Locale};
+use vize_shared_lib::config::VueVersion;
 
 const RULE: &str = "vue/no-deprecated-filter";
 const MESSAGE: &str =

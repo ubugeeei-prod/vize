@@ -27,7 +27,7 @@ export async function inventory(directory: string): Promise<Record<string, strin
 // Compile the real complete gallery with one explicit producer perturbation. Original
 // native preview modules, payload and source checkout remain byte-exact in isolated sites.
 export async function mutantSite(root: string, repairedSite: string, kind: "callback" | "smooth") {
-  const source = path.join(repository, "npm/builder/vite-musea");
+  const source = path.join(repository, "gallery/adapters/vite-plugin");
   const isolated = path.join(root, `mutation-${kind}`);
   await mkdir(isolated);
   for (const name of ["gallery", "src", "package.json", "gallery-vite.config.ts"])

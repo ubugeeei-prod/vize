@@ -6,8 +6,8 @@ use super::{MarkupRule, MarkupRuleRequirements, MarkupTraversal};
 use crate::ir::TemplateSyntax;
 use crate::markup::{MarkupContext, MarkupDocument, MarkupRules, RankedMarkupRule};
 use crate::{LintContext, LintDiagnostic};
-use vize_atelier_jsx::JsxLang;
-use vize_l0::Allocator;
+use vize_compiler_jsx::JsxLang;
+use vize_shared_lib::Allocator;
 
 struct PacketOnly {
     element: bool,
@@ -71,7 +71,7 @@ fn dispatch<'a>(
 fn packet_only_requirements_refuse_unqualified_l2_identically_on_direct_and_ranked_routes() {
     let arena = Allocator::new();
     let source = "const View = () => <button onClick={handler}/>;";
-    let lowered = vize_atelier_jsx::lower_source(&arena, arena.as_oxc(), source, JsxLang::Tsx);
+    let lowered = vize_compiler_jsx::lower_source(&arena, arena.as_oxc(), source, JsxLang::Tsx);
     assert!(lowered.diagnostics.is_empty());
     let markup =
         crate::markup::L2Markup::from_projected_root(lowered.roots[0].l2.as_ref().unwrap());
@@ -105,7 +105,7 @@ fn packet_only_requirements_refuse_unqualified_l2_identically_on_direct_and_rank
 fn packet_only_requirements_keep_genuine_template_callbacks_on_both_routes() {
     let arena = Allocator::new();
     let source = "<button @click=\"handler\"></button>";
-    let (root, errors) = vize_armature::Parser::new(&arena, source).parse();
+    let (root, errors) = vize_parser::Parser::new(&arena, source).parse();
     assert!(errors.is_empty(), "{errors:?}");
     let document = MarkupDocument::new(&root, TemplateSyntax::Vue);
     for (element, listener) in [(true, false), (false, true)] {

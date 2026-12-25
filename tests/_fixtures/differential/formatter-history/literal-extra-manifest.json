@@ -25,7 +25,7 @@
         "sha256": "148606b86915047dfa7a588f071a2524cdec0bc5883ebf0dba185aeb8607ac09"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_runtime_semantics.rs",
+        "path": "formatter/formatter/tests/template_runtime_semantics.rs",
         "function": "comments_and_inline_sibling_whitespace_keep_their_boundaries",
         "sourceSha256": "a76fe83befcecc19dad3e8d59da3e60eac811bd781c5c8309e02fd76e2e84a04"
       },
@@ -71,7 +71,7 @@
         "sha256": "15e05d1baec7a9bcf2efc571b9ced764b5ab4cec5e05813a2327e74b74c518fd"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_runtime_semantics.rs",
+        "path": "formatter/formatter/tests/template_runtime_semantics.rs",
         "function": "comments_and_inline_sibling_whitespace_keep_their_boundaries",
         "sourceSha256": "a76fe83befcecc19dad3e8d59da3e60eac811bd781c5c8309e02fd76e2e84a04"
       },
@@ -117,7 +117,7 @@
         "sha256": "148606b86915047dfa7a588f071a2524cdec0bc5883ebf0dba185aeb8607ac09"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_runtime_semantics.rs",
+        "path": "formatter/formatter/tests/template_runtime_semantics.rs",
         "function": "comments_and_inline_sibling_whitespace_keep_their_boundaries",
         "sourceSha256": "a76fe83befcecc19dad3e8d59da3e60eac811bd781c5c8309e02fd76e2e84a04"
       },
@@ -167,7 +167,7 @@
         "sha256": "148606b86915047dfa7a588f071a2524cdec0bc5883ebf0dba185aeb8607ac09"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_runtime_semantics.rs",
+        "path": "formatter/formatter/tests/template_runtime_semantics.rs",
         "function": "comments_and_inline_sibling_whitespace_keep_their_boundaries",
         "sourceSha256": "a76fe83befcecc19dad3e8d59da3e60eac811bd781c5c8309e02fd76e2e84a04"
       },
@@ -217,9 +217,9 @@
         "sha256": "09bb31c5a6d3521ec0950646319f64c50e91307ce5e6abcb7038bf2f248fa017"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_suppression_line.rs",
+        "path": "formatter/formatter/tests/template_suppression_line.rs",
         "function": "eslint_disable_next_line_keeps_text_and_element_together",
-        "sourceSha256": "82d3c6dcef66561043935e5bcd455860845053f58fa61c3947f67a8fa26ace29"
+        "sourceSha256": "252b79d00897e3c36bc3048854c91ad415d19350f4f7901e054e6c62e6408dd6"
       },
       "reference": "current-public-api-output",
       "commonCorpusRegistration": "formatter-public-api-v1; Actions pending",
@@ -264,9 +264,9 @@
         "sha256": "32f48fad63f2a2615b3afa2c2c84355807dd371c65d64c7a83c26496e30891f4"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_suppression_line.rs",
+        "path": "formatter/formatter/tests/template_suppression_line.rs",
         "function": "joined_chunks_reuse_the_source_spacing",
-        "sourceSha256": "82d3c6dcef66561043935e5bcd455860845053f58fa61c3947f67a8fa26ace29"
+        "sourceSha256": "252b79d00897e3c36bc3048854c91ad415d19350f4f7901e054e6c62e6408dd6"
       },
       "reference": "current-public-api-output",
       "commonCorpusRegistration": "formatter-public-api-v1; Actions pending",
@@ -311,9 +311,9 @@
         "sha256": "05a2691d4ad1bfbbfce33f60774cdc8af44b46e3cc088637d78bce3eebfff4bf"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_suppression_line.rs",
+        "path": "formatter/formatter/tests/template_suppression_line.rs",
         "function": "joined_chunks_reuse_the_source_spacing",
-        "sourceSha256": "82d3c6dcef66561043935e5bcd455860845053f58fa61c3947f67a8fa26ace29"
+        "sourceSha256": "252b79d00897e3c36bc3048854c91ad415d19350f4f7901e054e6c62e6408dd6"
       },
       "reference": "current-public-api-output",
       "commonCorpusRegistration": "formatter-public-api-v1; Actions pending",
@@ -358,9 +358,9 @@
         "sha256": "ff5455d3eaf37f9d24d842885d989c14c3bccde6feb19e7957ffe14bb1a5e806"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_suppression_line.rs",
+        "path": "formatter/formatter/tests/template_suppression_line.rs",
         "function": "joined_chunks_reuse_the_source_spacing",
-        "sourceSha256": "82d3c6dcef66561043935e5bcd455860845053f58fa61c3947f67a8fa26ace29"
+        "sourceSha256": "252b79d00897e3c36bc3048854c91ad415d19350f4f7901e054e6c62e6408dd6"
       },
       "reference": "current-public-api-output",
       "commonCorpusRegistration": "formatter-public-api-v1; Actions pending",
@@ -405,7 +405,7 @@
         "sha256": "63dfe291c21c35107e17e66c2fe125806ce515102335eaaccff451742622aeac"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_directive_attributes.rs",
+        "path": "formatter/formatter/tests/template_directive_attributes.rs",
         "function": "object_directive_modifiers_are_also_ordering_barriers",
         "sourceSha256": "c94576cec7d6c5a665f3476f9424318a1402e5268ba0433399ea194976917e96"
       },
@@ -453,7 +453,7 @@
         "sha256": "de33356ba376da0010297933c7f9f284174158311490923b008ab4302f10025a"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_directive_attributes.rs",
+        "path": "formatter/formatter/tests/template_directive_attributes.rs",
         "function": "object_directive_modifiers_are_also_ordering_barriers",
         "sourceSha256": "c94576cec7d6c5a665f3476f9424318a1402e5268ba0433399ea194976917e96"
       },
@@ -501,9 +501,9 @@
         "sha256": "9efc503fc19e742b853dd0e2c8ed70aed71d6e111f2183f1a4a6ec68acb603f6"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_suppression_line.rs",
+        "path": "formatter/formatter/tests/template_suppression_line.rs",
         "function": "ordinary_same_line_spacing_is_preserved_without_a_suppression",
-        "sourceSha256": "82d3c6dcef66561043935e5bcd455860845053f58fa61c3947f67a8fa26ace29"
+        "sourceSha256": "252b79d00897e3c36bc3048854c91ad415d19350f4f7901e054e6c62e6408dd6"
       },
       "reference": "current-public-api-output",
       "commonCorpusRegistration": "formatter-public-api-v1; Actions pending",
@@ -548,9 +548,9 @@
         "sha256": "72b64e8e5a88590f8ccefe14603af89bdcc0e712e6d959230ea24da64aa0a4db"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_suppression_line.rs",
+        "path": "formatter/formatter/tests/template_suppression_line.rs",
         "function": "ordinary_same_line_spacing_is_preserved_without_a_suppression",
-        "sourceSha256": "82d3c6dcef66561043935e5bcd455860845053f58fa61c3947f67a8fa26ace29"
+        "sourceSha256": "252b79d00897e3c36bc3048854c91ad415d19350f4f7901e054e6c62e6408dd6"
       },
       "reference": "current-public-api-output",
       "commonCorpusRegistration": "formatter-public-api-v1; Actions pending",
@@ -595,9 +595,9 @@
         "sha256": "8c18025bacc574a0921e7a4591ad1dddce945e33aaa14d4e4d249d7aa9e775e1"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_suppression_line.rs",
+        "path": "formatter/formatter/tests/template_suppression_line.rs",
         "function": "ordinary_same_line_spacing_is_preserved_without_a_suppression",
-        "sourceSha256": "82d3c6dcef66561043935e5bcd455860845053f58fa61c3947f67a8fa26ace29"
+        "sourceSha256": "252b79d00897e3c36bc3048854c91ad415d19350f4f7901e054e6c62e6408dd6"
       },
       "reference": "current-public-api-output",
       "commonCorpusRegistration": "formatter-public-api-v1; Actions pending",
@@ -642,9 +642,9 @@
         "sha256": "7e0466ad78048933c8ecb4eba70018e2238b2ab7ee8b4c52efb4dfa5fb9b3b2f"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_suppression_line.rs",
+        "path": "formatter/formatter/tests/template_suppression_line.rs",
         "function": "ordinary_same_line_spacing_is_preserved_without_a_suppression",
-        "sourceSha256": "82d3c6dcef66561043935e5bcd455860845053f58fa61c3947f67a8fa26ace29"
+        "sourceSha256": "252b79d00897e3c36bc3048854c91ad415d19350f4f7901e054e6c62e6408dd6"
       },
       "reference": "current-public-api-output",
       "commonCorpusRegistration": "formatter-public-api-v1; Actions pending",
@@ -689,7 +689,7 @@
         "sha256": "9c464cbb06f0d6da5e53545779acee2cf15deb2f63e406dc7593c35dd92d5efa"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_whitespace_significant.rs",
+        "path": "formatter/formatter/tests/template_whitespace_significant.rs",
         "function": "pascal_case_raw_names_remain_components_in_template_and_sfc_paths",
         "sourceSha256": "a569ba0cd8c728fa249c6773283d3e91484291c9ecebf540d3b0df110c77199f"
       },
@@ -743,7 +743,7 @@
         "sha256": "12d85b2b4b8c1fb9fc6b7e621f72366de4e196b8ef84cc68a11e08845ebfc0c0"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_whitespace_significant.rs",
+        "path": "formatter/formatter/tests/template_whitespace_significant.rs",
         "function": "pascal_case_raw_names_remain_components_in_template_and_sfc_paths",
         "sourceSha256": "a569ba0cd8c728fa249c6773283d3e91484291c9ecebf540d3b0df110c77199f"
       },
@@ -797,7 +797,7 @@
         "sha256": "4f2b7708d0408d3c790131661758a75790f610cc67e6c3110b51bdfa2623ce4d"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_whitespace_significant.rs",
+        "path": "formatter/formatter/tests/template_whitespace_significant.rs",
         "function": "pascal_case_raw_names_remain_components_in_template_and_sfc_paths",
         "sourceSha256": "a569ba0cd8c728fa249c6773283d3e91484291c9ecebf540d3b0df110c77199f"
       },
@@ -851,7 +851,7 @@
         "sha256": "11a8dc978b85d6efd90fc3c11aa64ddea18c510df23cc6295d427545031d6f94"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_whitespace_significant.rs",
+        "path": "formatter/formatter/tests/template_whitespace_significant.rs",
         "function": "pascal_case_raw_names_remain_components_in_template_and_sfc_paths",
         "sourceSha256": "a569ba0cd8c728fa249c6773283d3e91484291c9ecebf540d3b0df110c77199f"
       },
@@ -905,7 +905,7 @@
         "sha256": "52ff7ebcc2da1db7b412b63bbb7b52cc5e158d3e5c49fd78d3c44bb21a6efc1e"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_whitespace_significant.rs",
+        "path": "formatter/formatter/tests/template_whitespace_significant.rs",
         "function": "pascal_case_raw_names_remain_components_in_template_and_sfc_paths",
         "sourceSha256": "a569ba0cd8c728fa249c6773283d3e91484291c9ecebf540d3b0df110c77199f"
       },
@@ -959,7 +959,7 @@
         "sha256": "185e4fb4170536cd15fecabcc0dad235f759a649259131a1e2bf87d2dc768b98"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_whitespace_significant.rs",
+        "path": "formatter/formatter/tests/template_whitespace_significant.rs",
         "function": "pascal_case_raw_names_remain_components_in_template_and_sfc_paths",
         "sourceSha256": "a569ba0cd8c728fa249c6773283d3e91484291c9ecebf540d3b0df110c77199f"
       },
@@ -1013,9 +1013,9 @@
         "sha256": "187d98113877928d5df369522738836d99be88e0fe18e36259006a958d5dd84f"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_suppression_line.rs",
+        "path": "formatter/formatter/tests/template_suppression_line.rs",
         "function": "pinned_line_does_not_leak_into_neighbours",
-        "sourceSha256": "82d3c6dcef66561043935e5bcd455860845053f58fa61c3947f67a8fa26ace29"
+        "sourceSha256": "252b79d00897e3c36bc3048854c91ad415d19350f4f7901e054e6c62e6408dd6"
       },
       "reference": "current-public-api-output",
       "commonCorpusRegistration": "formatter-public-api-v1; Actions pending",
@@ -1060,9 +1060,9 @@
         "sha256": "0fb359363d7d8653eb8f60d82dc9f34a00fa81d47d38d9a5260aec47851a44ac"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_suppression_line.rs",
+        "path": "formatter/formatter/tests/template_suppression_line.rs",
         "function": "same_line_pragma_keeps_its_own_line_intact",
-        "sourceSha256": "82d3c6dcef66561043935e5bcd455860845053f58fa61c3947f67a8fa26ace29"
+        "sourceSha256": "252b79d00897e3c36bc3048854c91ad415d19350f4f7901e054e6c62e6408dd6"
       },
       "reference": "current-public-api-output",
       "commonCorpusRegistration": "formatter-public-api-v1; Actions pending",
@@ -1107,7 +1107,7 @@
         "sha256": "196943e5f990a9478e4c88915877b370fd886f56d89983d8887e671040e3291a"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_whitespace_significant.rs",
+        "path": "formatter/formatter/tests/template_whitespace_significant.rs",
         "function": "self_closing_raw_tags_do_not_capture_following_sfc_lines",
         "sourceSha256": "a569ba0cd8c728fa249c6773283d3e91484291c9ecebf540d3b0df110c77199f"
       },
@@ -1161,7 +1161,7 @@
         "sha256": "da209fdf9e5a00d3203040f63955e513e4a4c7e47e067ed44922513cc97fef04"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_whitespace_significant.rs",
+        "path": "formatter/formatter/tests/template_whitespace_significant.rs",
         "function": "self_closing_raw_tags_do_not_capture_following_sfc_lines",
         "sourceSha256": "a569ba0cd8c728fa249c6773283d3e91484291c9ecebf540d3b0df110c77199f"
       },
@@ -1215,7 +1215,7 @@
         "sha256": "e60768ef1ce67f76b30498b9eebb2deab6375a917541435cbe911a800f0116e2"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_whitespace_significant.rs",
+        "path": "formatter/formatter/tests/template_whitespace_significant.rs",
         "function": "self_closing_raw_tags_do_not_capture_following_sfc_lines",
         "sourceSha256": "a569ba0cd8c728fa249c6773283d3e91484291c9ecebf540d3b0df110c77199f"
       },
@@ -1269,9 +1269,9 @@
         "sha256": "c3c49df3c0d81fa570c83ec5176ea9960ccc5baf8ff6516536bc1f957cbd8f94"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_suppression_line.rs",
+        "path": "formatter/formatter/tests/template_suppression_line.rs",
         "function": "suppression_pragma_variants_all_pin_the_next_line",
-        "sourceSha256": "82d3c6dcef66561043935e5bcd455860845053f58fa61c3947f67a8fa26ace29"
+        "sourceSha256": "252b79d00897e3c36bc3048854c91ad415d19350f4f7901e054e6c62e6408dd6"
       },
       "reference": "current-public-api-output",
       "commonCorpusRegistration": "formatter-public-api-v1; Actions pending",
@@ -1315,9 +1315,9 @@
         "sha256": "6454311b7d4cf796e8e5a47bed7701e026cabc53693042be474ed5de5af72077"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_suppression_line.rs",
+        "path": "formatter/formatter/tests/template_suppression_line.rs",
         "function": "suppression_pragma_variants_all_pin_the_next_line",
-        "sourceSha256": "82d3c6dcef66561043935e5bcd455860845053f58fa61c3947f67a8fa26ace29"
+        "sourceSha256": "252b79d00897e3c36bc3048854c91ad415d19350f4f7901e054e6c62e6408dd6"
       },
       "reference": "current-public-api-output",
       "commonCorpusRegistration": "formatter-public-api-v1; Actions pending",
@@ -1361,9 +1361,9 @@
         "sha256": "4c611e5c5172e9de8a13f7420ff44302797c0d0c275976fc6caae3b4b6cba328"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_suppression_line.rs",
+        "path": "formatter/formatter/tests/template_suppression_line.rs",
         "function": "suppression_pragma_variants_all_pin_the_next_line",
-        "sourceSha256": "82d3c6dcef66561043935e5bcd455860845053f58fa61c3947f67a8fa26ace29"
+        "sourceSha256": "252b79d00897e3c36bc3048854c91ad415d19350f4f7901e054e6c62e6408dd6"
       },
       "reference": "current-public-api-output",
       "commonCorpusRegistration": "formatter-public-api-v1; Actions pending",
@@ -1407,9 +1407,9 @@
         "sha256": "1332feed5f35c6a92d8b85f50b62bb2f736119380acca3766219e948e67d8802"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_suppression_line.rs",
+        "path": "formatter/formatter/tests/template_suppression_line.rs",
         "function": "suppression_pragma_variants_all_pin_the_next_line",
-        "sourceSha256": "82d3c6dcef66561043935e5bcd455860845053f58fa61c3947f67a8fa26ace29"
+        "sourceSha256": "252b79d00897e3c36bc3048854c91ad415d19350f4f7901e054e6c62e6408dd6"
       },
       "reference": "current-public-api-output",
       "commonCorpusRegistration": "formatter-public-api-v1; Actions pending",
@@ -1453,9 +1453,9 @@
         "sha256": "daa0c8bff0e16d1bf4c6695ce336c773f8882c5c176f7b8683675c6ea1e3ca03"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_suppression_line.rs",
+        "path": "formatter/formatter/tests/template_suppression_line.rs",
         "function": "suppression_pragma_variants_all_pin_the_next_line",
-        "sourceSha256": "82d3c6dcef66561043935e5bcd455860845053f58fa61c3947f67a8fa26ace29"
+        "sourceSha256": "252b79d00897e3c36bc3048854c91ad415d19350f4f7901e054e6c62e6408dd6"
       },
       "reference": "current-public-api-output",
       "commonCorpusRegistration": "formatter-public-api-v1; Actions pending",
@@ -1499,9 +1499,9 @@
         "sha256": "ccfea801638807c58ac78c5c2b2210511e98f9874a0476956e1eab300fbabf25"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_suppression_line.rs",
+        "path": "formatter/formatter/tests/template_suppression_line.rs",
         "function": "suppression_pragma_variants_all_pin_the_next_line",
-        "sourceSha256": "82d3c6dcef66561043935e5bcd455860845053f58fa61c3947f67a8fa26ace29"
+        "sourceSha256": "252b79d00897e3c36bc3048854c91ad415d19350f4f7901e054e6c62e6408dd6"
       },
       "reference": "current-public-api-output",
       "commonCorpusRegistration": "formatter-public-api-v1; Actions pending",
@@ -1545,9 +1545,9 @@
         "sha256": "202b60468532e8ee1e163fba28aca93ef9d7e43665a156659990b25bffebea95"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_suppression_line.rs",
+        "path": "formatter/formatter/tests/template_suppression_line.rs",
         "function": "suppression_pragma_variants_all_pin_the_next_line",
-        "sourceSha256": "82d3c6dcef66561043935e5bcd455860845053f58fa61c3947f67a8fa26ace29"
+        "sourceSha256": "252b79d00897e3c36bc3048854c91ad415d19350f4f7901e054e6c62e6408dd6"
       },
       "reference": "current-public-api-output",
       "commonCorpusRegistration": "formatter-public-api-v1; Actions pending",
@@ -1591,9 +1591,9 @@
         "sha256": "db6649a074eef3c773ab4f2f9b55f7ce2618b5b3e51c5195a9c2de3e4fd385a1"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_suppression_line.rs",
+        "path": "formatter/formatter/tests/template_suppression_line.rs",
         "function": "suppression_pragma_variants_all_pin_the_next_line",
-        "sourceSha256": "82d3c6dcef66561043935e5bcd455860845053f58fa61c3947f67a8fa26ace29"
+        "sourceSha256": "252b79d00897e3c36bc3048854c91ad415d19350f4f7901e054e6c62e6408dd6"
       },
       "reference": "current-public-api-output",
       "commonCorpusRegistration": "formatter-public-api-v1; Actions pending",
@@ -1637,9 +1637,9 @@
         "sha256": "f9b569a610c4c82ae3ee2cb5f42ff0329f92ec090e9cb648f3f0255c13aed431"
       },
       "witness": {
-        "path": "crates/vize_glyph/tests/template_suppression_line.rs",
+        "path": "formatter/formatter/tests/template_suppression_line.rs",
         "function": "whitespace_significant_element_on_a_pinned_line_stays_verbatim",
-        "sourceSha256": "82d3c6dcef66561043935e5bcd455860845053f58fa61c3947f67a8fa26ace29"
+        "sourceSha256": "252b79d00897e3c36bc3048854c91ad415d19350f4f7901e054e6c62e6408dd6"
       },
       "reference": "current-public-api-output",
       "commonCorpusRegistration": "formatter-public-api-v1; Actions pending",

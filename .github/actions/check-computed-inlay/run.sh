@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/config/pkl/scripts/.github/actions/check-computed-inlay/run.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/scripts/.github/actions/check-computed-inlay/run.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 set -euo pipefail
 unset VIZE_TEST_DISABLE_TSGO
 export VIZE_TEST_REQUIRE_TSGO=1
 export VIZE_INLAY_HINT_CAPTURE="$RUNNER_TEMP/outside-import-types/computed-inlay"
 cd "$NATIVE_PHASE_SOURCE_ROOT"
 cargo test --locked --profile ci-opt -p vize --test integration -- lsp_computed_inlay_cli:: --nocapture
-cargo test --locked --profile ci-opt -p vize_maestro --lib inlay_hint:: -- --nocapture
-cargo test --locked --profile ci-opt -p vize_croquis --lib builtin_types:: -- --nocapture
-cargo test --locked --profile ci-opt -p vize_croquis --lib builtin_types_default_analysis_keeps_whole_output_without_fact_storage -- --nocapture
-cargo test --locked --profile ci-opt -p vize_croquis --lib fused_resolution_ -- --nocapture
+cargo test --locked --profile ci-opt -p vize_language_server --lib inlay_hint:: -- --nocapture
+cargo test --locked --profile ci-opt -p vize_semantic --lib builtin_types:: -- --nocapture
+cargo test --locked --profile ci-opt -p vize_semantic --lib builtin_types_default_analysis_keeps_whole_output_without_fact_storage -- --nocapture
+cargo test --locked --profile ci-opt -p vize_semantic --lib fused_resolution_ -- --nocapture
 cargo build --profile ci -p vize
 vp node tests/differential/build-receipt.ts
 scorecard_status=0

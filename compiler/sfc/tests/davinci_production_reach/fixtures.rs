@@ -34,9 +34,9 @@ pub fn collect_committed_fixtures(dir: &Path, out: &mut Vec<PathBuf>) {
 /// stays red until the product difference is fixed.
 #[test]
 fn promoted_real_project_reach_fixtures_agree() {
-    use vize_atelier_sfc::dom_differential::diff::production_divergence;
-    use vize_atelier_sfc::dom_differential::shapes::Shape;
-    use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
+    use vize_compiler_sfc::dom_differential::diff::production_divergence;
+    use vize_compiler_sfc::dom_differential::shapes::Shape;
+    use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
 
     // Compiles record the same process-wide counters that the reach tests read.
     let _guard = crate::PROFILER_TEST_LOCK.lock().unwrap();

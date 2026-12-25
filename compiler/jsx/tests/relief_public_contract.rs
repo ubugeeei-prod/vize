@@ -1,11 +1,11 @@
 //! Compile as a downstream crate: exhaustive variants and public literals stay valid.
 
-use vize_atelier_jsx::{JsxLang, LowerOutput, LoweredRoot, lower_source};
-use vize_l0::{Allocator, Box, Vec};
-use vize_relief::{
+use vize_ast::{
     CompoundExpressionChild, CompoundExpressionNode, ConstantType, SimpleExpressionNode,
     SourceLocation, TemplateChildNode,
 };
+use vize_compiler_jsx::{JsxLang, LowerOutput, LoweredRoot, lower_source};
+use vize_shared_lib::{Allocator, Box, Vec};
 
 fn compound_kind(child: &CompoundExpressionChild<'_>) -> &'static str {
     match child {

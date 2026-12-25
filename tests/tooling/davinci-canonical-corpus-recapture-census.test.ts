@@ -1,12 +1,12 @@
 import assert from "node:assert/strict";
 import { posix } from "node:path";
 import { test } from "node:test";
-import { cycleOwner } from "../../tools/support/compat/github/canonical-corpus-logical-walk.ts";
+import { cycleOwner } from "../../.x/support/compat/github/canonical-corpus-logical-walk.ts";
 import type {
   CorpusNode,
   MetadataEntry,
   RecaptureBasis,
-} from "../../tools/support/compat/github/canonical-corpus-types.ts";
+} from "../../.x/support/compat/github/canonical-corpus-types.ts";
 import {
   at,
   blob,

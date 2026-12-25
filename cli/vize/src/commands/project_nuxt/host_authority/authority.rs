@@ -3,7 +3,7 @@
 
 use serde_json::Value;
 use std::path::Path;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::io::{ManifestEvidence, PackageDirectory, PathMetadata, ProbeIo};
 
@@ -76,7 +76,7 @@ impl RuntimeAuthority {
     }
 
     pub(crate) fn witness_bytes(&self) -> u64 {
-        let mut paths = vize_l0::FxHashSet::default();
+        let mut paths = vize_shared_lib::FxHashSet::default();
         [
             &self.project,
             &self.nuxt,

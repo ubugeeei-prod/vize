@@ -1,9 +1,9 @@
 //! Runtime text-model realization from a distinct authenticated read/write row.
 
-use vize_l0::id::NodeId;
-use vize_l2::file::NativeL2IrModelKind;
-use vize_l2::op::{BindingOp, ElementOp, ModelOp};
-use vize_l3::decision::dom::{DomChild, DomL2IrModel, PropertyRole};
+use vize_ir_l2::file::NativeL2IrModelKind;
+use vize_ir_l2::op::{BindingOp, ElementOp, ModelOp};
+use vize_ir_l3::decision::dom::{DomChild, DomL2IrModel, PropertyRole};
+use vize_shared_lib::id::NodeId;
 
 use super::write::spell;
 use super::{DomError, DomErrorKind, Emitter, ExpressionWriter, LinkSink};

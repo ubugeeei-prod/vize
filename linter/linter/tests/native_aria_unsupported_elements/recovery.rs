@@ -1,10 +1,10 @@
 use super::support::{
     LOCALES, NeverLookup, collect, complete, expected, parser, registered, selected, span,
 };
-use vize_l0::{Allocator, cstr};
-use vize_patina::native::{
+use vize_linter::native::{
     NativeLintRefusal, NativeSyntaxLint, header_facts::NativeHeaderFactError,
 };
+use vize_shared_lib::{Allocator, cstr};
 
 fn refused(source: &str, path: &[usize]) {
     let arena = Allocator::default();

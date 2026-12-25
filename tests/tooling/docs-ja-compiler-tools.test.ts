@@ -16,7 +16,7 @@ const verdictNames: Record<string, string> = {
 
 /** Corpus row → documented verdict word, read from the Rust oracle table. */
 function rustVerdicts(): Map<string, string> {
-  const source = read("crates/vize_atelier_jsx/tests/babel_compat/verdicts.rs");
+  const source = read("compiler/jsx/tests/babel_compat/verdicts.rs");
   const verdicts = new Map<string, string>();
   for (const [, row, variant] of source.matchAll(
     /\(\s*"([a-z_]+\/[a-z0-9_]+)",\s*(?:Verdict::)?([A-Z][A-Za-z]*)/g,

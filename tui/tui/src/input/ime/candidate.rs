@@ -222,7 +222,7 @@ impl CandidateList {
 #[cfg(test)]
 mod tests {
     use super::{Candidate, CandidateList};
-    use vize_l0::cstr;
+    use vize_shared_lib::cstr;
 
     #[test]
     fn test_candidate_new() {

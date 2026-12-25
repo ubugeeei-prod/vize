@@ -1,34 +1,40 @@
 packages = new Listing {
   "playground"
-  "npm/*"
-  "npm/builder/*"
-  "npm/linter/*"
-  "npm/formatter/*"
-  "npm/entry/*"
-  "npm/compose/*"
-  "npm/lib/*"
-  "npm/locale/*"
-  "editors"
-  "editors/*"
-  "npm/framework/*"
-  "npm/ui"
-  "!editors/vscode-art"
-  "!editors/vscode"
-  "npm/builder/vite/example"
-  "npm/builder/rspack/example"
-  "npm/builder/unplugin/example"
-  "npm/fresco/examples/*"
+  "cli/npm/vize"
+  "cli/npm/entries/*"
+  "ffi/*"
+  "formatter/adapters/*"
+  "gallery/*"
+  "gallery/adapters/*"
+  "inspector/*"
+  "builders/*"
+  "language_tools/editors"
+  "language_tools/editors/*"
+  "linter/*"
+  "linter/adapters/*"
+  "shared/i18n/*"
+  "tui/*"
+  "typechecker/adapters/*"
+  "ui/compose/*"
+  "ui/lib/*"
+  "ui/ui"
+  "!gallery/adapters/vscode-art"
+  "!language_tools/editors/vscode"
+  "builders/vite/example"
+  "builders/rspack/example"
+  "builders/unplugin/example"
+  "tui/fresco/examples/*"
   "examples/vite-musea"
   "examples/oxlint-vize"
   "examples/jsx-tsx"
   "docs"
   "tests"
-  "tools"
+  ".x"
   "tests/tooling/jsx-vapor-oracle"
   "tests/tooling/tsrx-oracle"
   "tests/tooling/vue-setup-await-oracle"
-  "tools/benchmarks/scripts"
-  "crates/vize_patina/tests/fixtures/unsafe-template-binding/reports-8752-8755"
+  ".x/benchmarks/scripts"
+  "linter/linter/tests/fixtures/unsafe-template-binding/reports-8752-8755"
 }
 
 minimumReleaseAgeExclude = new Listing {
@@ -38,12 +44,12 @@ minimumReleaseAgeExclude = new Listing {
 }
 
 patchedDependencies {
-  `@ox-content/vite-plugin@3.8.2` = "patches/@ox-content__vite-plugin@3.8.2.patch"
-  `braces@3.0.3` = "patches/braces@3.0.3.patch"
-  `deepmerge@4.3.1` = "patches/deepmerge@4.3.1.patch"
-  `picomatch@2.3.2` = "patches/picomatch@2.3.2.patch"
-  `picomatch@4.0.7` = "patches/picomatch@4.0.7.patch"
-  `vscode-languageclient@9.0.1` = "patches/vscode-languageclient@9.0.1.patch"
+  `@ox-content/vite-plugin@3.8.2` = ".x/upstream/patches/@ox-content__vite-plugin@3.8.2.patch"
+  `braces@3.0.3` = ".x/upstream/patches/braces@3.0.3.patch"
+  `deepmerge@4.3.1` = ".x/upstream/patches/deepmerge@4.3.1.patch"
+  `picomatch@2.3.2` = ".x/upstream/patches/picomatch@2.3.2.patch"
+  `picomatch@4.0.7` = ".x/upstream/patches/picomatch@4.0.7.patch"
+  `vscode-languageclient@9.0.1` = ".x/upstream/patches/vscode-languageclient@9.0.1.patch"
 }
 
 overrides {
@@ -116,7 +122,7 @@ catalogs {
   }
 
   // Real @vue/babel-plugin-jsx toolchain, used only as the differential oracle
-  // for JSX/TSX babel-compatibility tests (crates/vize_atelier_jsx/tests/babel_compat).
+  // for JSX/TSX babel-compatibility tests (compiler/jsx/tests/babel_compat).
   // Bump deliberately: a version change re-records the committed ground truth.
   `babel-jsx-oracle` {
     `@babel/core` = "7.29.0"
@@ -152,7 +158,7 @@ catalogs {
   }
 
   // Real @nuxt/eslint toolchain, used only as the differential oracle for the
-  // Nuxt lint config port (npm/framework/nuxt/test/nuxt-eslint-compat).
+  // Nuxt lint config port (builders/nuxt/test/nuxt-eslint-compat).
   // Bump deliberately: a version change re-records the committed ground truth.
   `nuxt-eslint-oracle` {
     `@nuxt/eslint` = "1.16.0"

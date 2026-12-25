@@ -10,25 +10,25 @@ import {
   baselineConfig,
   retainEnabledFindings,
   selectComparableRules,
-} from "../../tools/support/compat/fixtures/lint-divergence-baseline.mjs";
+} from "../../.x/support/compat/fixtures/lint-divergence-baseline.mjs";
 import {
   baselineProviderPackage,
   configureScorecardRules,
   resolveScorecardRuntime,
   runScorecardBaseline,
-} from "../../tools/support/compat/fixtures/lint-divergence-scorecard.ts";
-import { collectBaselineFindings } from "../../tools/support/compat/fixtures/lint-divergence-records.ts";
+} from "../../.x/support/compat/fixtures/lint-divergence-scorecard.ts";
+import { collectBaselineFindings } from "../../.x/support/compat/fixtures/lint-divergence-records.ts";
 import {
   assertBudgetsPassed,
   evaluateBudget,
-} from "../../tools/support/compat/fixtures/lint-divergence-budget.ts";
-import { selectComparableRules as selectCurrentComparableRules } from "../../tools/support/fixtures/lint_divergence/compare.ts";
-import { eslintBaselineProgram } from "../../tools/support/fixtures/lint_divergence/runtime.ts";
+} from "../../.x/support/compat/fixtures/lint-divergence-budget.ts";
+import { selectComparableRules as selectCurrentComparableRules } from "../../.x/support/fixtures/lint_divergence/compare.ts";
+import { eslintBaselineProgram } from "../../.x/support/fixtures/lint_divergence/runtime.ts";
 
 const root = path.resolve(import.meta.dirname, "../..");
 const baselineProgram = eslintBaselineProgram(root);
 const digest = (body) => createHash("sha256").update(body).digest("hex");
-const requireFromBench = createRequire(path.join(root, "tools/benchmarks/scripts/package.json"));
+const requireFromBench = createRequire(path.join(root, ".x/benchmarks/scripts/package.json"));
 const runtime = resolveScorecardRuntime();
 const providers = Object.fromEntries(
   [
@@ -71,7 +71,7 @@ assert.equal(runtime.version, "10.12.0");
 assert.equal(base.processor, "vue/vue");
 assert.equal(runtime.plugin.processors.vue, runtime.plugin.processors[".vue"]);
 const producer = fs.readFileSync(
-  path.join(root, "tools/support/fixtures/lint_divergence/runtime.ts"),
+  path.join(root, ".x/support/fixtures/lint_divergence/runtime.ts"),
   "utf8",
 );
 assert.ok(
@@ -134,7 +134,7 @@ function actual(input, selected) {
   const child = spawnSync(process.execPath, [baselineProgram], {
     cwd: root,
     input: JSON.stringify({
-      benchPackageJson: path.join(root, "tools/benchmarks/scripts/package.json"),
+      benchPackageJson: path.join(root, ".x/benchmarks/scripts/package.json"),
       cwd: input.cwd,
       files: [input.filename],
       rules: selected,

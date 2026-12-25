@@ -23,9 +23,7 @@ const corpus = JSON.parse(
   reference: { package: string; version: string };
   cases: Case[];
 };
-const require = createRequire(
-  new URL("../../tools/benchmarks/scripts/package.json", import.meta.url),
-);
+const require = createRequire(new URL("../../.x/benchmarks/scripts/package.json", import.meta.url));
 const prettier = require("prettier") as {
   version: string;
   format(

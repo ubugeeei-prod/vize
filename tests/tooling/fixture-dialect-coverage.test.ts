@@ -5,8 +5,8 @@ import {
   createCompatibilityContext,
   readCompatibilityLedger,
   validateCompatibilityLedger,
-} from "../../tools/support/compat/fixtures/fixture-compatibility-ledger.ts";
-import { createCompatibilityReport } from "../../tools/support/compat/fixtures/fixture-compatibility-report.ts";
+} from "../../.x/support/compat/fixtures/fixture-compatibility-ledger.ts";
+import { createCompatibilityReport } from "../../.x/support/compat/fixtures/fixture-compatibility-report.ts";
 
 const context = createCompatibilityContext();
 const ledger = readCompatibilityLedger();

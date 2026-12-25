@@ -57,4 +57,4 @@ export default defineConfig({}).withVue({
 
 - [型と script のルール](../type-and-script.md)
 - [全ルール](../all.md)
-- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_patina/src/rules/script/no_import_compiler_macros.rs)
+- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/script/no_import_compiler_macros.rs)

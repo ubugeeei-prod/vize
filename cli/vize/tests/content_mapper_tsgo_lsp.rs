@@ -6,7 +6,7 @@ use std::time::Duration;
 use corsa_lsp::{LspClient, LspSpawnConfig, VirtualDocument, jsonrpc::InboundEvent};
 use lsp_types::Uri;
 use serde_json::json;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 use crate::content_mapper_lsp_support;
 use content_mapper_lsp_support::raw_requests::{

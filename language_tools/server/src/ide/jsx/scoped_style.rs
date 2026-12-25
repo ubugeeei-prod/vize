@@ -2,8 +2,8 @@
 //! #1498).
 //!
 //! A Vize JSX/TSX component may carry a `<style scoped>` intrinsic element whose
-//! body is the component's scoped CSS (`vize_atelier_jsx` extracts this at
-//! compile time, see [`vize_atelier_jsx::ScopedStyle`]). For the editor this is
+//! body is the component's scoped CSS (`vize_compiler_jsx` extracts this at
+//! compile time, see [`vize_compiler_jsx::ScopedStyle`]). For the editor this is
 //! exactly an embedded language: the SFC path exposes each `<style>` block as a
 //! CSS [`VirtualDocument`](crate::virtual_code::VirtualDocument) with a 1:1
 //! source map so the editor's CSS language service can attach CSS diagnostics
@@ -13,7 +13,7 @@
 //! The CSS content is taken as the **raw source slice** spanning the `<style>`
 //! element's children, which keeps the generated→source map a true byte-for-byte
 //! 1:1 (no escape cooking), matching the SFC [`StyleCodeGenerator`] precisely.
-//! Detection mirrors `vize_atelier_jsx`'s extractor: a lowercase intrinsic
+//! Detection mirrors `vize_compiler_jsx`'s extractor: a lowercase intrinsic
 //! `style` element carrying a bare `scoped` attribute.
 #![expect(
     clippy::disallowed_methods,
@@ -26,7 +26,7 @@ use oxc_span::GetSpan;
 
 use crate::ast_hooks::{self, Next, Node};
 use tower_lsp::lsp_types::Url;
-use vize_atelier_jsx::{JsxLang, parse_module};
+use vize_compiler_jsx::{JsxLang, parse_module};
 
 use crate::virtual_code::{ProjectionMapping, VirtualDocument, VirtualLanguage, VizeMapping};
 
@@ -107,7 +107,7 @@ impl JsxScopedStyleService {
         source_map.set_authored_base(style.start as usize);
 
         VirtualDocument {
-            uri: vize_l0::cstr!("{base_path}.__jsx_style_{index}.css").to_string(),
+            uri: vize_shared_lib::cstr!("{base_path}.__jsx_style_{index}.css").to_string(),
             content: style.css.clone(),
             language: VirtualLanguage::Style,
             source_map,

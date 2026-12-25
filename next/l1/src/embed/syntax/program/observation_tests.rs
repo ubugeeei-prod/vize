@@ -4,7 +4,7 @@ use oxc_parser::{
     config::{NoTokensParserConfig, RuntimeParserConfig, TokensParserConfig},
 };
 use oxc_span::SourceType;
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 use super::{EmbedSource, Lang, ProgramOptions, parse_program_once};
 use crate::embed::syntax::{EmbedHole, EmbedSyntax};

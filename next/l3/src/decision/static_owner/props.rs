@@ -1,6 +1,6 @@
 //! Static prop eligibility reads the retained L2 expressions directly.
 
-use vize_l2::{
+use vize_ir_l2::{
     analysis::constant_expression::is_self_bound_constant,
     op::{Attribute, BindingOp, DynamicName, SlotOp},
 };
@@ -28,7 +28,7 @@ fn binding(binding: &BindingOp<'_>) -> bool {
     let camel = bind.modifiers.contains(&"camel");
     let prefixed = !camel && (bind.modifiers.contains(&"prop") || bind.modifiers.contains(&"attr"));
     let reserved = if camel {
-        matches!(vize_l0::camelize(name).as_str(), "ref" | "class")
+        matches!(vize_shared_lib::camelize(name).as_str(), "ref" | "class")
     } else {
         !prefixed && matches!(*name, "ref" | "class")
     };

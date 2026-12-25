@@ -7,7 +7,7 @@ use crate::ide::{CompletionService, IdeContext};
 use crate::server::ServerState;
 use std::collections::BTreeSet;
 use tower_lsp::lsp_types::{CompletionResponse, Url};
-use vize_canon::virtual_ts::TemplateGlobal;
+use vize_typechecker::virtual_ts::TemplateGlobal;
 
 const CURSOR: &str = "$style.";
 const TEMPLATE: &str = "<template><p>{{ $style.card }}</p></template>\r\n";

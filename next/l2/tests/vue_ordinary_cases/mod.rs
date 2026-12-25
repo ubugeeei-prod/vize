@@ -39,7 +39,8 @@ fn original_js_ts_empty_default_spans_comments_directives_and_layout_stay_bound(
             equal(file.imports().len(), 0)?;
             equal(file.exports().len(), 1)?;
             equal(view.unit(), file.units().first().ok_or("unit")?.id)?;
-            let slice = |span: vize_l0::Span| source.get(span.start as usize..span.end as usize);
+            let slice =
+                |span: vize_shared_lib::Span| source.get(span.start as usize..span.end as usize);
             equal(slice(view.export_keyword_span()), Some("export"))?;
             equal(slice(view.default_keyword_span()), Some("default"))?;
             equal(
@@ -66,8 +67,8 @@ fn original_js_ts_empty_default_spans_comments_directives_and_layout_stay_bound(
         }
     }
     if cfg!(target_pointer_width = "64") {
-        equal(core::mem::size_of::<vize_l2::file::ScriptUnit>(), 48)?;
-        equal(core::mem::align_of::<vize_l2::file::ScriptUnit>(), 8)?;
+        equal(core::mem::size_of::<vize_ir_l2::file::ScriptUnit>(), 48)?;
+        equal(core::mem::align_of::<vize_ir_l2::file::ScriptUnit>(), 8)?;
     }
     Ok(())
 }

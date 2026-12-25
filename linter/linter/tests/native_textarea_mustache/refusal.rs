@@ -1,9 +1,9 @@
 use super::support::{LOCALES, complete, error, expected, parser, registered, selected, span};
-use vize_l0::{Allocator, Span, cstr};
-use vize_l1::markup::TagAnalysisRefusal;
-use vize_patina::native::{
+use vize_ir_l1::markup::TagAnalysisRefusal;
+use vize_linter::native::{
     NativeLintRefusal, NativeSyntaxLint, header_facts::NativeHeaderFactError,
 };
+use vize_shared_lib::{Allocator, Span, cstr};
 
 #[test]
 fn late_dynamic_object_and_custom_headers_refuse_before_marker_lookup() {
@@ -178,14 +178,14 @@ fn missing_original_parent_close_retains_parser_error_without_claiming_body_clea
 
 #[test]
 fn unsupported_descriptor_version_dialect_and_options_never_mint_marker_custody() {
-    use vize_l0::config::{VueDialect, VueVersion};
-    use vize_l1::{
+    use vize_ir_l1::{
         container::{
             Vue,
             vue::{DescriptorIssue, DescriptorIssueCode, DescriptorOptions},
         },
         markup::SurfaceParseOptions,
     };
+    use vize_shared_lib::config::{VueDialect, VueVersion};
     let source = "<template><textarea>{{x}}</textarea></template>";
     let supported = DescriptorOptions {
         version: VueVersion::V3,
@@ -272,14 +272,14 @@ fn unterminated_marker_refuses_recovery_and_retains_original_parser_only_order()
 
 #[test]
 fn missing_outer_template_boundary_preserves_descriptor_refusal_and_original_empty_route() {
-    use vize_l0::config::{VueDialect, VueVersion};
-    use vize_l1::{
+    use vize_ir_l1::{
         container::{
             ContainerError, ContainerErrorCode, Vue,
             vue::{DescriptorIssue, DescriptorIssueCode, DescriptorOptions},
         },
         markup::SurfaceParseOptions,
     };
+    use vize_shared_lib::config::{VueDialect, VueVersion};
     let source = "<template><textarea>{{x}}</textarea>";
     let arena = Allocator::default();
     let observation = Vue.observe_descriptor(

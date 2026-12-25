@@ -4,7 +4,7 @@
 //! `textContent` write content, `<textarea>` and `<select>` ignore a `value`
 //! attribute, and the server drops a checkbox's `true-value` / `false-value`.
 
-use vize_l0::Box;
+use vize_shared_lib::Box;
 
 use crate::{
     AttributeNode, DirectiveNode, ElementNode, ExpressionNode, PropNode, SimpleExpressionNode,

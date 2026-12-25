@@ -1,6 +1,6 @@
 // Davinci traversal budgets (plan/phase-2.md P2-12a).
 //
-// Three suites, all reading docs/davinci/plan/budgets.toml:
+// Three suites, all reading docs/next/plan/budgets.toml:
 //   1. Traversal reconciliation — every `<backend>_<fixture>` id under
 //      [traversal] has a walk-probe recorder that measures it and vice versa.
 //      The backend domain is derived from the crates that ship a
@@ -17,7 +17,7 @@
 // because either file alone would breach the 350-line source budget.
 //
 // The measurement, the exclusion list and the reading of the numbers:
-// docs/davinci/plan/walk-baseline.md and plan/phase-2-records.md#p2-12a.
+// docs/next/plan/walk-baseline.md and plan/phase-2-records.md#p2-12a.
 
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -25,11 +25,11 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { parseTomlLite } from "../../tools/support/compat/davinci/toml-lite.ts";
-import { rustPackages } from "../../tools/support/repository-layout.ts";
+import { parseTomlLite } from "../../.x/support/compat/next/toml-lite.ts";
+import { rustPackages } from "../../.x/support/repository-layout.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const budgetsPath = path.join(repoRoot, "docs/davinci", "plan", "budgets.toml");
+const budgetsPath = path.join(repoRoot, "docs/next", "plan", "budgets.toml");
 
 const budgetsText = fs.readFileSync(budgetsPath, "utf8");
 const budgets = parseTomlLite(budgetsText) as {
@@ -41,7 +41,7 @@ const budgets = parseTomlLite(budgetsText) as {
 // restated, so a fixture added there without a ceiling fails here.
 function ladderNames(): string[] {
   const fixturesRs = fs.readFileSync(
-    path.join(repoRoot, "tools", "benchmarks", "crates", "davinci_harness", "src", "fixtures.rs"),
+    path.join(repoRoot, ".x", "benchmarks", "crates", "davinci_harness", "src", "fixtures.rs"),
     "utf8",
   );
   const start = fixturesRs.indexOf("pub const LADDER");

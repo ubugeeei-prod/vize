@@ -8,7 +8,7 @@
 )]
 
 //! Every product reads a block's `lang` through the one block-language
-//! registry (`vize_l1::container::lang`), so each alias of a language is
+//! registry (`vize_ir_l1::container::lang`), so each alias of a language is
 //! the same input to the compiler, `vize check`, the linter, the formatter
 //! and the language server: `pug`, `jade`, `PUG` and `Jade`; `css`,
 //! `postcss` and an absent `lang`; `stylus` and `styl`; any letter case.
@@ -18,7 +18,7 @@
 use std::{fs, path::Path, process::Command};
 
 use serde_json::{Value, json};
-use vize_atelier_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+use vize_compiler_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
 
 use crate::support::{corsa_requirement, lsp_vue_project::Fixture};
 
@@ -130,7 +130,7 @@ fn compiled(source: &str) -> (String, Option<String>) {
 }
 
 fn linted(source: &str) -> Vec<(String, (usize, usize), (usize, usize))> {
-    vize_patina::Linter::new()
+    vize_linter::Linter::new()
         .lint_sfc(source, "App.vue")
         .diagnostics
         .iter()
@@ -147,8 +147,8 @@ fn linted(source: &str) -> Vec<(String, (usize, usize), (usize, usize))> {
 }
 
 fn formatted(source: &str) -> String {
-    let result =
-        vize_glyph::format_sfc(source, &vize_glyph::FormatOptions::default()).expect("SFC formats");
+    let result = vize_formatter::format_sfc(source, &vize_formatter::FormatOptions::default())
+        .expect("SFC formats");
     without_lang(&result.code)
 }
 

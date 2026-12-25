@@ -1,8 +1,8 @@
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     BlockLocation, PadOption, SfcCustomBlock, SfcDescriptor, SfcError, SfcParseOptions,
     SfcScriptBlock, SfcStyleBlock, SfcTemplateBlock, parse_sfc,
 };
-use vize_croquis::sfc::SfcDescriptor as CroquisSfcDescriptor;
+use vize_semantic::sfc::SfcDescriptor as CroquisSfcDescriptor;
 
 #[test]
 fn full_compiler_reexports_the_parse_only_descriptor_type() {
@@ -14,8 +14,8 @@ fn full_compiler_reexports_the_parse_only_descriptor_type() {
 
 #[test]
 fn full_compiler_preserves_every_legacy_parse_import_path() {
-    use vize_atelier_sfc::parse::parse_sfc as parse_from_module;
-    use vize_atelier_sfc::types::{
+    use vize_compiler_sfc::parse::parse_sfc as parse_from_module;
+    use vize_compiler_sfc::types::{
         BlockLocation as TypesBlockLocation, PadOption as TypesPadOption,
         SfcCustomBlock as TypesSfcCustomBlock, SfcDescriptor as TypesSfcDescriptor,
         SfcError as TypesSfcError, SfcParseOptions as TypesSfcParseOptions,

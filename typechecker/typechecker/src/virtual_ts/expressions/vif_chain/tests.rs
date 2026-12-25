@@ -1,6 +1,6 @@
 use super::{VifControlFlowChain, find_branch_condition_expr};
 use vize_carton::CompactString;
-use vize_croquis::{ScopeId, TemplateExpression, TemplateExpressionKind};
+use vize_semantic::{ScopeId, TemplateExpression, TemplateExpressionKind};
 
 fn expression(content: &str, kind: TemplateExpressionKind, guard: &str) -> TemplateExpression {
     TemplateExpression {

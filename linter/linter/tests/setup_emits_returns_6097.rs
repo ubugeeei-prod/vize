@@ -1,5 +1,5 @@
 use serde_json::{Value, json};
-use vize_patina::{HelpLevel, LintPreset, LintResult, Linter};
+use vize_linter::{HelpLevel, LintPreset, LintResult, Linter};
 
 fn whole(result: &LintResult) -> Value {
     json!({
@@ -100,7 +100,7 @@ fn setup_emits_return_checks_preserve_owned_macros_and_sibling_offsets() {
 
 #[test]
 fn standalone_and_plain_scripts_do_not_gain_compiler_macro_ownership() {
-    use vize_patina::rules::script::{
+    use vize_linter::rules::script::{
         ReturnInEmitsValidator, ScriptLintResult, ScriptLinter, ScriptRule,
     };
     let source = "const emit = defineEmits({ submit(payload) { void payload } })";

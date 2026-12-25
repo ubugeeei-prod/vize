@@ -104,7 +104,7 @@ mod tests {
                 assert!(std::panic::catch_unwind(|| source_before(path, mutation)).is_err());
             }
         }
-        let physical = vize_canon::virtual_ts::SHARED_PREAMBLE_DTS;
+        let physical = vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS;
         let current = super::super::integrated_source::preamble_before(physical);
         let previous = preamble_before(&current);
         assert_eq!(preamble_after(&previous), current);

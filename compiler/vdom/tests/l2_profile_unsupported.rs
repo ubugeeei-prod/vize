@@ -1,9 +1,9 @@
 //! P2-11 witness: profiling must not make unsupported DOM option shapes look
 //! like L2 production-selector coverage.
 
-use vize_atelier_dom::{DomCompilerOptions, compile_template_with_options};
-use vize_l0::Allocator;
-use vize_l0::profiler::{CounterSummary, global_profiler};
+use vize_compiler_vdom::{DomCompilerOptions, compile_template_with_options};
+use vize_shared_lib::Allocator;
+use vize_shared_lib::profiler::{CounterSummary, global_profiler};
 
 static PROFILER_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 

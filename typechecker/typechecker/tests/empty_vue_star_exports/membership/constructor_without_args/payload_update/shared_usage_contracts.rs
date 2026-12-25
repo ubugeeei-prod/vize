@@ -77,21 +77,18 @@ mod tests {
             .iter()
             .map(|entry| {
                 let path = entry["path"].as_str().unwrap();
-                (
-                    entry,
-                    fs::read_to_string(support::source(path)).unwrap(),
-                )
+                (entry, fs::read_to_string(support::source(path)).unwrap())
             })
             .collect();
         let preambles = record["compiledPreambles"].as_array().unwrap();
         assert_eq!(preambles.len(), 2);
         images.push((
             &preambles[0],
-            vize_canon::virtual_ts::SHARED_PREAMBLE_DTS.into(),
+            vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS.into(),
         ));
         images.push((
             &preambles[1],
-            vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS.into(),
+            vize_typechecker::virtual_ts::SHARED_PREAMBLE_STRICT_DTS.into(),
         ));
         for (entry, current) in images {
             assert_eq!(support::hash(current.as_bytes()), entry["after"]["sha256"]);

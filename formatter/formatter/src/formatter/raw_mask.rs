@@ -300,13 +300,15 @@ fn quoted_value(
     index: usize,
     quote_pos: usize,
     quote: u8,
-) -> Option<vize_l0::String> {
+) -> Option<vize_shared_lib::String> {
     let mut value = Vec::new();
     let mut tail = lines.get(index)?.get(quote_pos + 1..)?;
     for next in lines.iter().skip(index + 1).map(Some).chain([None]) {
         if let Some(close) = memchr::memchr(quote, tail) {
             value.extend_from_slice(tail.get(..close)?);
-            return std::str::from_utf8(&value).ok().map(vize_l0::String::from);
+            return std::str::from_utf8(&value)
+                .ok()
+                .map(vize_shared_lib::String::from);
         }
         value.extend_from_slice(tail);
         value.push(b'\n');

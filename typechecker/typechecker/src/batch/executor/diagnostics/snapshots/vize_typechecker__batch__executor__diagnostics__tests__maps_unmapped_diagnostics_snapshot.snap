@@ -1,5 +1,5 @@
 ---
-source: crates/vize_canon/src/batch/executor/diagnostics/tests.rs
+source: typechecker/typechecker/src/batch/executor/diagnostics/tests.rs
 expression: diagnostics
 ---
 []

@@ -1,11 +1,11 @@
 //! Check existing original frame spans, never split or parse the source again.
 
 use super::NativeSfcLintRefusal as Refusal;
-use vize_l0::{SourceRoot, Span};
-use vize_l1::{
+use vize_ir_l1::{
     container::{Block, vue::L1Ir},
     embed::Lang,
 };
+use vize_shared_lib::{SourceRoot, Span};
 
 pub(super) fn check(l1ir: &L1Ir<'_>) -> Result<(), Refusal> {
     let admitted = l1ir.admitted().map_err(|error| Refusal::Descriptor {

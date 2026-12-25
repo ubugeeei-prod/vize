@@ -7,7 +7,7 @@
 
 use core::cell::Cell;
 
-use vize_l0::pass::{
+use vize_shared_lib::pass::{
     FailEvent, Fusability, PassDesc, PassEvent, PassFailure, PassKind, PassObserver, Pipeline,
     Preserved, WalkTiming, run_pipeline,
 };

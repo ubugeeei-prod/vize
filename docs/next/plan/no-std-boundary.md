@@ -11,17 +11,17 @@ Five libraries declare `#![no_std]` unconditionally. L4 uses
 `#![cfg_attr(not(test), no_std)]` so its unit tests can use the standard
 library prelude. All six import `alloc` explicitly.
 
-| Level    | Package         | Role                                 |
-| -------- | --------------- | ------------------------------------ |
-| L1       | `vize_l1`       | lossless surface syntax              |
-| L2       | `vize_l2`       | semantic artifacts and summaries     |
-| L3       | `vize_l3`       | shared decision contracts            |
-| L4       | `vize_l4`       | emission, including the DOM target   |
-| L1 to L2 | `vize_l1_to_l2` | surface lowering and semantic passes |
-| L2 to L3 | `vize_l2_to_l3` | decision-layer lowering              |
+| Level    | Package                 | Role                                 |
+| -------- | ----------------------- | ------------------------------------ |
+| L1       | `vize_ir_l1`            | lossless surface syntax              |
+| L2       | `vize_ir_l2`            | semantic artifacts and summaries     |
+| L3       | `vize_ir_l3`            | shared decision contracts            |
+| L4       | `vize_compiler_emitter` | emission, including the DOM target   |
+| L1 to L2 | `vize_ir_l1_to_l2`      | surface lowering and semantic passes |
+| L2 to L3 | `vize_ir_l2_to_l3`      | decision-layer lowering              |
 
 The compatibility substrate is retired under #6833. Its shared Dump, keys,
-fact/pass and diagnostic implementations now belong to the real `vize_l0`
+fact/pass and diagnostic implementations now belong to the real `vize_shared_lib`
 package, alongside storage, configuration, profiling and host services.
 L0 is accepted std infrastructure; `vize_carton` remains a legacy facade
 in `crates/`. Neither is presented as a `no_std` library.
@@ -68,8 +68,8 @@ The scheduled and manual `rust-clippy-portability` job runs both commands. Routi
 PR and merge-group Check use their separately pinned tier selection.
 
 ```sh
-cargo build -p vize_l0 -p vize_l1 -p vize_l2 -p vize_l3 -p vize_l4 -p vize_l1_to_l2 -p vize_l2_to_l3 --lib --target wasm32-wasip2
-cargo build -p vize_l0 -p vize_l1 -p vize_l2 -p vize_l3 -p vize_l4 -p vize_l1_to_l2 -p vize_l2_to_l3 --lib --target wasm32-wasip2 --no-default-features
+cargo build -p vize_shared_lib -p vize_ir_l1 -p vize_ir_l2 -p vize_ir_l3 -p vize_compiler_emitter -p vize_ir_l1_to_l2 -p vize_ir_l2_to_l3 --lib --target wasm32-wasip2
+cargo build -p vize_shared_lib -p vize_ir_l1 -p vize_ir_l2 -p vize_ir_l3 -p vize_compiler_emitter -p vize_ir_l1_to_l2 -p vize_ir_l2_to_l3 --lib --target wasm32-wasip2 --no-default-features
 ```
 
 The target is pinned by `rust-toolchain.toml`. The portability workflow law

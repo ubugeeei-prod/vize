@@ -3,7 +3,7 @@
 use super::*;
 use serde_json::{Value, json};
 use std::io::{BufRead, Write};
-use vize_l2::query::script::assignments::prefix::LiteralPrefixIndex;
+use vize_ir_l2::query::script::assignments::prefix::LiteralPrefixIndex;
 
 #[derive(Default, Debug)]
 struct Counts {

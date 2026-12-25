@@ -6,7 +6,7 @@ import {
   criterionSideTargetDirs,
   cargoBenchArgs,
   resolveSuiteSelection,
-} from "../../tools/benchmarks/scripts/criterion-ab.ts";
+} from "../../.x/benchmarks/scripts/criterion-ab.ts";
 import {
   compareBaselineExports,
   compareVaporNativePairs,
@@ -16,8 +16,8 @@ import {
   evaluateAbsoluteBudgets,
   parseCritcmpExport,
   validateComparisonTable,
-} from "../../tools/benchmarks/scripts/criterion-baselines.ts";
-import { renderSummary } from "../../tools/benchmarks/scripts/criterion-summary.ts";
+} from "../../.x/benchmarks/scripts/criterion-baselines.ts";
+import { renderSummary } from "../../.x/benchmarks/scripts/criterion-summary.ts";
 
 test("Criterion driver snapshots both baselines before comparing them", () => {
   assert.deepEqual(criterionSideTargetDirs("/work/head/target"), {
@@ -92,7 +92,7 @@ test("Vapor A/B measures the same complete native/retained fixture on both revis
   assert.equal(controlFlow?.baseRatio, 1.125);
   assert.equal(controlFlow?.headRatio, 0.875);
   const selection = resolveSuiteSelection({
-    selected: ["vize_atelier_vapor"],
+    selected: ["vize_compiler_vapor"],
     reason: "Vapor-only dispatch.",
   });
   const summary = renderSummary({
@@ -132,7 +132,7 @@ test("Vapor A/B measures the same complete native/retained fixture on both revis
 test("Vapor Criterion driver filters to paired compile cases", () => {
   assert.deepEqual(
     cargoBenchArgs({
-      pkg: "vize_atelier_vapor",
+      pkg: "vize_compiler_vapor",
       benches: ["davinci"],
       filter: "vapor_native_pair",
       baseline: "head",
@@ -141,7 +141,7 @@ test("Vapor Criterion driver filters to paired compile cases", () => {
     [
       "bench",
       "-p",
-      "vize_atelier_vapor",
+      "vize_compiler_vapor",
       "--bench",
       "davinci",
       "--target-dir",
@@ -203,7 +203,7 @@ test("Criterion driver reports a useful summary when no suite is affected", () =
 
   assert.match(summary, /Selection: CLI-only change\./);
   assert.match(summary, /Ran: none/);
-  assert.match(summary, /Skipped: vize_canon, vize_atelier_sfc, vize_atelier_jsx/);
+  assert.match(summary, /Skipped: vize_typechecker, vize_compiler_sfc, vize_compiler_jsx/);
   assert.match(summary, /timing execution was skipped/);
 });
 

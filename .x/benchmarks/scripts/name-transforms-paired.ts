@@ -1,4 +1,4 @@
-/** Actual vize_l0 consumers, isolated source builds, AB/BA timing and separate allocation/PMU profiles. */
+/** Actual vize_shared_lib consumers, isolated source builds, AB/BA timing and separate allocation/PMU profiles. */
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -51,11 +51,11 @@ function lockPackages(file: string): Array<Record<string, string>> {
 function build(side: string, source: string, sourceSha: string) {
   const consumer = join(out, side);
   mkdirSync(consumer);
-  const sourceFile = join(root, "tools/benchmarks/src/name_transforms.rs");
+  const sourceFile = join(root, ".x/benchmarks/src/name_transforms.rs");
   copyFileSync(sourceFile, join(consumer, "main.rs"));
   writeFileSync(
     join(consumer, "Cargo.toml"),
-    `[package]\nname="vize_name_bench"\nversion="0.0.0"\nedition="2024"\n[workspace]\n[dependencies]\nvize_l0={path=${JSON.stringify(join(source, "davinci/vize_l0"))}}\n[features]\nallocation-probe=[]\n[[bin]]\nname="name-transforms"\npath="main.rs"\n[profile.release]\nopt-level=3\nlto="fat"\ncodegen-units=1\ndebug=1\npanic="unwind"\n`,
+    `[package]\nname="vize_name_bench"\nversion="0.0.0"\nedition="2024"\n[workspace]\n[dependencies]\nvize_l0={path=${JSON.stringify(join(source, "shared/shared_lib"))}}\n[features]\nallocation-probe=[]\n[[bin]]\nname="name-transforms"\npath="main.rs"\n[profile.release]\nopt-level=3\nlto="fat"\ncodegen-units=1\ndebug=1\npanic="unwind"\n`,
   );
   copyFileSync(
     side === "base" ? join(source, "Cargo.lock") : join(out, "base/Cargo.lock"),
@@ -123,8 +123,8 @@ function build(side: string, source: string, sourceSha: string) {
       "1",
     ]),
   );
-  const foundation = metadata.packages.find((p: { name: string }) => p.name === "vize_l0");
-  assert.equal(foundation.manifest_path, join(source, "davinci/vize_l0/Cargo.toml"));
+  const foundation = metadata.packages.find((p: { name: string }) => p.name === "vize_shared_lib");
+  assert.equal(foundation.manifest_path, join(source, "shared/shared_lib/Cargo.toml"));
   json(join(consumer, "metadata.json"), metadata);
   return {
     source,
@@ -133,7 +133,7 @@ function build(side: string, source: string, sourceSha: string) {
     binaries,
     carrierSha256: hash(readFileSync(sourceFile)),
     lockSha256: hash(readFileSync(join(consumer, "Cargo.lock"))),
-    generalSha256: hash(readFileSync(join(source, "davinci/vize_l0/src/general.rs"))),
+    generalSha256: hash(readFileSync(join(source, "shared/shared_lib/src/general.rs"))),
   };
 }
 
@@ -292,7 +292,7 @@ function setupPerf() {
   json(join(out, "perf-setup.json"), results);
   const perf = spawnSync(
     "sh",
-    [join(root, "tools/benchmarks/scripts/name-transforms-programs/find-perf.sh")],
+    [join(root, ".x/benchmarks/scripts/name-transforms-programs/find-perf.sh")],
     { encoding: "utf8" },
   );
   if (perf.status === 0 && perf.stdout)

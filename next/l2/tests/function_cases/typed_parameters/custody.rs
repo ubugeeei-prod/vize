@@ -4,9 +4,9 @@ use super::{
 use oxc_ast::ast::{Statement, TSType};
 use oxc_parser::ParseOptions;
 use oxc_span::GetSpan;
-use vize_l0::String;
-use vize_l2::file::L2IrIssueKind;
-use vize_l2::lang::js::ProgramInput;
+use vize_ir_l2::file::L2IrIssueKind;
+use vize_ir_l2::lang::js::ProgramInput;
+use vize_shared_lib::String;
 
 #[test]
 fn typed_identifier_and_annotation_keep_nonzero_unicode_crlf_original_geometry() {

@@ -6,9 +6,9 @@ on {
   pull_request {
     paths = new Listing {
       ".github/workflows/03-vite-client-resolution.yml"
-      "tools/ci/workflows/03-vite-client-resolution/**"
-      "tools/benchmarks/scripts/vite-client-resolution-profile*"
-      "tools/benchmarks/fixtures/client-vue-resolution-13795/**"
+      ".x/ci/workflows/03-vite-client-resolution/**"
+      ".x/benchmarks/scripts/vite-client-resolution-profile*"
+      ".x/benchmarks/fixtures/client-vue-resolution-13795/**"
     }
   }
 }
@@ -47,12 +47,12 @@ jobs {
       }
       new Dynamic {
         name = "Check the experiment source transforms"
-        run = "node --test tools/benchmarks/scripts/vite-client-resolution-profile.test.ts"
+        run = "node --test .x/benchmarks/scripts/vite-client-resolution-profile.test.ts"
       }
       new Dynamic {
         name = "Measure the pinned published consumer"
         env { PROFILE_OUTPUT = "${{ runner.temp }}/vite-client-resolution" }
-        run = "node tools/benchmarks/scripts/vite-client-resolution-profile.ts"
+        run = "node .x/benchmarks/scripts/vite-client-resolution-profile.ts"
       }
       new Dynamic {
         name = "Retain original samples and identities"

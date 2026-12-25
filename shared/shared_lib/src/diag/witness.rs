@@ -14,7 +14,7 @@
 //!
 //! Producers that predate the witness SDK report errors under a declared
 //! [`Exemption`] instead — [`Witness::LegacyExempt`] — so the exemption is an
-//! entry in an inventory (`docs/davinci/plan/witness-exemptions.tsv`) rather
+//! entry in an inventory (`docs/next/plan/witness-exemptions.tsv`) rather
 //! than an absence, which is the whole point of "never silently".
 
 pub mod exemption;
@@ -28,7 +28,7 @@ pub use key::{WitnessKey, WitnessKeyed};
 
 use crate::analysis::Analysis;
 use crate::pass::AnalysisId;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 /// One link of a witness chain: the fact stored under `key` in fact group
 /// `group`, about the source range `span`.

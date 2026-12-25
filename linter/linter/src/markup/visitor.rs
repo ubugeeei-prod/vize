@@ -8,9 +8,9 @@ use super::node::{MarkupNode, MarkupText};
 use super::relief_scopes::{BranchKind, ReliefChain, branch_of, list_of};
 use super::scope::{MarkupConditional, MarkupList};
 use super::{MarkupContext, MarkupDocument, MarkupDocumentInner, MarkupRule, MarkupTraversal};
-use vize_l0::profile;
-use vize_l2::op::Op;
-use vize_relief::{ElementNode, TemplateChildNode};
+use vize_ast::{ElementNode, TemplateChildNode};
+use vize_ir_l2::op::Op;
+use vize_shared_lib::profile;
 
 /// Projection visitor that drives a [`MarkupRule`] from any backend.
 ///
@@ -208,7 +208,7 @@ impl<'rule, 'ctx, 'mc, 'a, R: MarkupRule + ?Sized> MarkupDocumentVisitor<'rule, 
 
     /// Element nesting is authored depth; grow the stack as the Relief visitor does.
     pub(super) fn visit_element(&mut self, element: MarkupElement<'a>) {
-        vize_l0::ensure_sufficient_stack(|| self.visit_element_inner(element));
+        vize_shared_lib::ensure_sufficient_stack(|| self.visit_element_inner(element));
     }
 
     fn visit_element_inner(&mut self, element: MarkupElement<'a>) {

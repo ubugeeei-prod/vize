@@ -1,14 +1,14 @@
 //! Under `is_ts` the Vapor generator type-erases every authored expression
 //! it parses, so render code is JavaScript on both lanes, in the positions
-//! the DOM lanes cover (vize_atelier_dom `l2_is_ts.rs`).
+//! the DOM lanes cover (vize_compiler_vdom `l2_is_ts.rs`).
 
 use vize_atelier_core::options::{
     BindingMetadata, BindingType, CustomElementMatcher, TemplateSyntaxMode,
 };
-use vize_atelier_vapor::{
+use vize_carton::{Allocator, FxHashMap, String, cstr};
+use vize_compiler_vapor::{
     VaporCompilerExperimentalOptions, VaporCompilerOptions, compile_vapor_with_sfc_context,
 };
-use vize_carton::{Allocator, FxHashMap, String, cstr};
 
 const POSITIONS: &[(&str, &str)] = &[
     (

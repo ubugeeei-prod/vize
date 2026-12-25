@@ -36,7 +36,7 @@ use crate::diagnostic::Severity;
 use crate::ir::ByteRange;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
 use scan::{NameFinding, Scan, scan_normal_script, scan_setup_script};
-use vize_relief::RootNode;
+use vize_ast::RootNode;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/multi-word-component-names",
@@ -50,7 +50,7 @@ static META: RuleMeta = RuleMeta {
 pub struct MultiWordComponentNames {
     /// Component names to ignore (e.g., "App", "Nuxt")
     pub ignore: Vec<&'static str>,
-    configured_ignores: Vec<vize_l0::String>,
+    configured_ignores: Vec<vize_shared_lib::String>,
 }
 
 impl Default for MultiWordComponentNames {
@@ -64,7 +64,7 @@ impl Default for MultiWordComponentNames {
 
 impl MultiWordComponentNames {
     /// Add project-local component names to the upstream default exemptions.
-    pub fn with_ignores(configured_ignores: Vec<vize_l0::String>) -> Self {
+    pub fn with_ignores(configured_ignores: Vec<vize_shared_lib::String>) -> Self {
         Self {
             configured_ignores,
             ..Self::default()
@@ -174,9 +174,9 @@ impl Rule for MultiWordComponentNames {
     }
 }
 
-fn kebab_case(value: &str) -> vize_l0::String {
+fn kebab_case(value: &str) -> vize_shared_lib::String {
     let dashed: Vec<char> = value.replace('_', "-").chars().collect();
-    let mut out = vize_l0::String::with_capacity(dashed.len() + 4);
+    let mut out = vize_shared_lib::String::with_capacity(dashed.len() + 4);
     for (index, ch) in dashed.iter().copied().enumerate() {
         if ch.is_ascii_uppercase()
             && index > 0

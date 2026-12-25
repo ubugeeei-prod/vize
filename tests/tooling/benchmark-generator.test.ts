@@ -5,15 +5,15 @@ import path from "node:path";
 import { test } from "node:test";
 import { pathToFileURL } from "node:url";
 
-import { resolveViteConfigExport } from "../../crates/vize_carton/src/config/loader/vite-runtime.mjs";
+import { resolveViteConfigExport } from "../../shared/carton/src/config/loader/vite-runtime.mjs";
 
-import { prepareTypecheckDir } from "../../tools/benchmarks/scripts/compare-tools-typecheck.mjs";
-import { generateCorpus, SFC_TEMPLATES } from "../../tools/benchmarks/scripts/generate.mjs";
+import { prepareTypecheckDir } from "../../.x/benchmarks/scripts/compare-tools-typecheck.mjs";
+import { generateCorpus, SFC_TEMPLATES } from "../../.x/benchmarks/scripts/generate.mjs";
 import {
   CLASS_STYLE_TEMPLATE_INDEX,
   corpusSizeForTypecheck,
   typecheckCorpusFiles,
-} from "../../tools/benchmarks/scripts/typecheck-corpus.ts";
+} from "../../.x/benchmarks/scripts/typecheck-corpus.ts";
 
 function withTempDir(fn) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "vize-bench-generator-"));
@@ -137,10 +137,7 @@ test("bench pins the whole eslint-plugin-vue reference toolchain at exact versio
   // every `lang="ts"` block in the corpus is unreadable (#3410). All four are
   // exact versions so a reference run is reproducible.
   const benchPackage = JSON.parse(
-    fs.readFileSync(
-      new URL("../../tools/benchmarks/scripts/package.json", import.meta.url),
-      "utf8",
-    ),
+    fs.readFileSync(new URL("../../.x/benchmarks/scripts/package.json", import.meta.url), "utf8"),
   );
   const referencePins = [
     "@typescript-eslint/parser",

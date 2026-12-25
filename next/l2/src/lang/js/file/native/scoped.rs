@@ -2,12 +2,12 @@
 
 use super::{NativeTemplateIssue, NativeTemplateL2Ir, NativeTemplateView};
 use crate::file::L2Ir;
-use vize_l0::Span;
-use vize_l1::{
+use vize_ir_l1::{
     container::vue::{AdmittedDescriptor, L1Ir},
     css::{EmptyClassStyle, StyleIssue, StyleSyntax},
     markup::{SurfaceParseOptions, TemplateGrammar},
 };
+use vize_shared_lib::Span;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NativeScopedTemplateIssueKind {
@@ -34,29 +34,29 @@ pub struct NativeScopedTemplateIssue {
 /// Normal lower orchestration separately owns its one original CSS parse.
 ///
 /// ```compile_fail
-/// use vize_l1::{container::vue::AdmittedDescriptor, css::EmptyClassStyle};
-/// use vize_l2::{file::L2Ir, lang::js::{NativeScopedTemplateView, NativeTemplateView}};
+/// use vize_ir_l1::{container::vue::AdmittedDescriptor, css::EmptyClassStyle};
+/// use vize_ir_l2::{file::L2Ir, lang::js::{NativeScopedTemplateView, NativeTemplateView}};
 /// fn forge<'o, 'a>(template: NativeTemplateView<'o, 'a>, l2ir: &'o L2Ir<'a>,
 ///     descriptor: AdmittedDescriptor<'o, 'a>, empty: EmptyClassStyle<'o, 'a>) {
 ///     let _ = NativeScopedTemplateView { template, l2ir, descriptor, empty };
 /// }
 /// ```
 /// ```compile_fail
-/// use vize_l2::lang::js::NativeScopedTemplateView;
+/// use vize_ir_l2::lang::js::NativeScopedTemplateView;
 /// fn copy(view: NativeScopedTemplateView<'_, '_>) { let _ = view.clone(); }
 /// ```
 /// The separately supplied original owners must remain alive:
 /// ```compile_fail
-/// use vize_l1::{container::vue::L1Ir, css::StyleSyntax};
-/// use vize_l2::lang::js::NativeTemplateL2Ir;
+/// use vize_ir_l1::{container::vue::L1Ir, css::StyleSyntax};
+/// use vize_ir_l2::lang::js::NativeTemplateL2Ir;
 /// fn discard_style<'a>(owner: &NativeTemplateL2Ir<'a>, l1ir: &L1Ir<'a>, syntax: StyleSyntax<'a>) {
 ///     let view = owner.scoped_view(l1ir, &syntax).unwrap();
 ///     drop(syntax); let _ = view.l2ir();
 /// }
 /// ```
 /// ```compile_fail
-/// use vize_l1::{container::vue::L1Ir, css::StyleSyntax};
-/// use vize_l2::lang::js::NativeTemplateL2Ir;
+/// use vize_ir_l1::{container::vue::L1Ir, css::StyleSyntax};
+/// use vize_ir_l2::lang::js::NativeTemplateL2Ir;
 /// fn discard_descriptor<'a>(owner: &NativeTemplateL2Ir<'a>, l1ir: L1Ir<'a>, syntax: &StyleSyntax<'a>) {
 ///     let view = owner.scoped_view(&l1ir, syntax).unwrap();
 ///     drop(l1ir); let _ = view.l2ir();
@@ -141,7 +141,7 @@ impl<'arena> NativeTemplateL2Ir<'arena> {
                 .iter()
                 .any(|attr| match (attr.name, attr.value) {
                     ("scoped", None) => false,
-                    ("lang", Some(lang)) => !vize_l1::container::lang::is_css_style(Some(lang)),
+                    ("lang", Some(lang)) => !vize_ir_l1::container::lang::is_css_style(Some(lang)),
                     _ => true,
                 })
         {

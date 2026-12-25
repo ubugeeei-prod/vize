@@ -7,8 +7,8 @@
 
 use alloc::vec::Vec as StdVec;
 use core::mem::MaybeUninit;
-use vize_l0::id::NodeId;
-use vize_l0::{Span, String};
+use vize_shared_lib::id::NodeId;
+use vize_shared_lib::{Span, String};
 
 /// One part of a merged run, owned (the fact crosses compile boundaries
 /// with its artifact, P1-11).

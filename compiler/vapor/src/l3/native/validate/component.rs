@@ -3,7 +3,7 @@
 
 use oxc_allocator::HashSet;
 use vize_carton::{Allocator, Vec};
-use vize_l3::operand::{Operand, OperandRole as Role, ValueKind};
+use vize_ir_l3::operand::{Operand, OperandRole as Role, ValueKind};
 
 use super::super::{Content, Expr, Prop};
 use super::{
@@ -30,7 +30,7 @@ pub(super) fn component<'a>(
         kind: match tag.value.text {
             "component"
                 if source.is_empty()
-                    || vize_l0::general::is_authored_tag(
+                    || vize_shared_lib::general::is_authored_tag(
                         source,
                         tag.value.span,
                         tag.value.text,
@@ -118,8 +118,8 @@ fn static_props<'a>(
 /// Ordinary user components and `<component :is>` (its `:is` checked once
 /// bindings attach). Teleport has a separate checked runtime contract;
 /// other built-ins and self references stay on the legacy lane.
-fn component_tag(tag: &str, span: vize_l0::Span, source: &str) -> bool {
-    if tag == "Component" && !vize_l0::general::is_authored_tag(source, span, tag) {
+fn component_tag(tag: &str, span: vize_shared_lib::Span, source: &str) -> bool {
+    if tag == "Component" && !vize_shared_lib::general::is_authored_tag(source, span, tag) {
         return true;
     }
     if matches!(

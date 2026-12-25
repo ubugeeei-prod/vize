@@ -62,7 +62,10 @@ pub(crate) fn rewrite_default_traced_observed<T, U>(
     as_name: &str,
     source_type: SourceType,
     finish: impl FnOnce((String, bool, Runs)) -> T,
-    observe: impl for<'p, 'a> FnOnce(&'a vize_l0::Allocator, oxc_parser::AdmittedProgram<'p, 'a>) -> U,
+    observe: impl for<'p, 'a> FnOnce(
+        &'a vize_shared_lib::Allocator,
+        oxc_parser::AdmittedProgram<'p, 'a>,
+    ) -> U,
 ) -> (T, Option<U>) {
     if source_type.is_jsx() {
         return (
@@ -71,7 +74,7 @@ pub(crate) fn rewrite_default_traced_observed<T, U>(
         );
     }
     let fallback = {
-        let arena = vize_l0::Allocator::default();
+        let arena = vize_shared_lib::Allocator::default();
         let observation = profile!(
             "atelier.normal_script.rewrite_default.parse",
             Parser::new(arena.as_oxc(), input, source_type).parse_observed()

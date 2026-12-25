@@ -30,7 +30,7 @@
 //! # The one assumption left
 //!
 //! A family that gains a *new* construction site needs the observation
-//! there too. `davinci/vize_l1_to_l2/tests/lowering_features.rs` is the pin:
+//! there too. `next/l1_to_l2/tests/lowering_features.rs` is the pin:
 //! it lowers a template per family — malformed spellings included — and
 //! fails if the bit is missing, then proves the planned run and the full
 //! four-pass table agree on every product an artifact has.
@@ -202,7 +202,7 @@ mod tests {
     fn built_child_values_record_the_jsx_child_family() {
         use crate::artifact::Builder;
         use crate::expr::{ExprRef, JsExpr};
-        use vize_l0::{Allocator, Span};
+        use vize_shared_lib::{Allocator, Span};
 
         let a = Allocator::default();
         let source = "{v}{{w}}";

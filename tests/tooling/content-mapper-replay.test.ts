@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import { frame } from "../../tools/benchmarks/scripts/content-mapper-pair-report.ts";
+import { frame } from "../../.x/benchmarks/scripts/content-mapper-pair-report.ts";
 import {
   type ReplayRequest,
   type ReplayRun,
@@ -10,12 +10,9 @@ import {
   markdown,
   replyDigest,
   summarizeReplay,
-} from "../../tools/benchmarks/scripts/content-mapper-replay-report.ts";
-import {
-  concurrency,
-  hostStats,
-} from "../../tools/benchmarks/scripts/content-mapper-replay-hosts.ts";
-import { parseMapper, replyKey } from "../../tools/benchmarks/scripts/content-mapper-replay.ts";
+} from "../../.x/benchmarks/scripts/content-mapper-replay-report.ts";
+import { concurrency, hostStats } from "../../.x/benchmarks/scripts/content-mapper-replay-hosts.ts";
+import { parseMapper, replyKey } from "../../.x/benchmarks/scripts/content-mapper-replay.ts";
 
 test("host timelines give in-flight transforms and the first latency", () => {
   const events = [

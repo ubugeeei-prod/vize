@@ -1,0 +1,3 @@
+declare module "vize:virtual-ts" {
+  export type __EmitProps<T> = $ResolvedEmitProps<T>;
+}

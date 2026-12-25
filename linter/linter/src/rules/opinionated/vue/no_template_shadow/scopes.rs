@@ -6,8 +6,8 @@ use super::{
     frozen,
 };
 use crate::context::LintContext;
-use vize_l0::{CompactString, FxHashSet};
-use vize_relief::{ElementNode, PropNode, TemplateChildNode};
+use vize_ast::{ElementNode, PropNode, TemplateChildNode};
+use vize_shared_lib::{CompactString, FxHashSet};
 
 #[derive(Default)]
 struct Scope {
@@ -24,7 +24,7 @@ pub(super) fn check<'a>(ctx: &mut LintContext<'a>, children: &[TemplateChildNode
 }
 
 fn walk<'a>(ctx: &mut LintContext<'a>, children: &[TemplateChildNode<'a>], scope: &mut Scope) {
-    vize_l0::recursion::ensure_sufficient_stack(|| {
+    vize_shared_lib::recursion::ensure_sufficient_stack(|| {
         for child in children {
             match child {
                 TemplateChildNode::Element(element) => {

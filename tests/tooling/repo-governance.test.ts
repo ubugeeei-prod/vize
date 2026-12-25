@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { generatedBody } from "../../tools/support/ci/generated-header.ts";
+import { generatedBody } from "../../.x/support/ci/generated-header.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -62,7 +62,7 @@ test("release SBOM scans exclude test fixtures and the Zed extension", () => {
 
   assert.equal(
     generatedBody(Buffer.from(syft)).toString(),
-    "exclude:\n  - ./tests/**\n  - ./editors/zed/**\n",
+    "exclude:\n  - ./tests/**\n  - ./language_tools/editors/zed/**\n",
   );
 });
 

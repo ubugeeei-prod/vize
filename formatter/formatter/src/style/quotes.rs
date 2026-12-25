@@ -7,7 +7,7 @@
 //! Less), every `//` starts a comment; a `//` inside an unquoted `url()` then
 //! only leaves the rest of that line as written.
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 pub(super) fn normalize(css: &str, prefer_single: bool, line_comments: bool) -> String {
     let (preferred, alternate) = if prefer_single {

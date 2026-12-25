@@ -8,7 +8,7 @@ use vize_doctor::{
     AnalysisProvenance, DoctorCategory, DoctorFinding, DoctorReport, FindingAssessment,
     FindingConfidence, FindingImpact, FindingSeverity, HealthPenalty, RuleCost, SourceLocation,
 };
-use vize_fresco::{
+use vize_tui::{
     ColorPreference, FeaturePreference, TerminalCapabilities, TerminalCapabilityProbe,
     TerminalProfileOptions,
 };

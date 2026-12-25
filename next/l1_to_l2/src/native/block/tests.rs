@@ -1,9 +1,9 @@
 use super::NativeComponent;
-use vize_l0::{Allocator, SourceRoot, Span, cstr};
-use vize_l1::embed::Lang;
-use vize_l2::artifact::Builder;
-use vize_l2::expr::ExprRef;
-use vize_l2::op::{BindingOp, Op};
+use vize_ir_l1::embed::Lang;
+use vize_ir_l2::artifact::Builder;
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::{BindingOp, Op};
+use vize_shared_lib::{Allocator, SourceRoot, Span, cstr};
 
 #[test]
 fn whole_file_template_block_keeps_absolute_entities_and_the_same_once_ast() {
@@ -69,7 +69,7 @@ fn whole_file_template_block_keeps_absolute_entities_and_the_same_once_ast() {
 #[test]
 fn equal_bytes_in_a_foreign_allocation_reject_before_mint_and_keep_the_owner() {
     let a = Allocator::default();
-    let original = vize_l0::String::from("<p>{{ value }}</p>");
+    let original = vize_shared_lib::String::from("<p>{{ value }}</p>");
     let foreign = original.clone();
     let owner =
         NativeComponent::parse_in(&a, SourceRoot::new(&original).unwrap().whole_block()).unwrap();
@@ -100,7 +100,7 @@ fn equal_bytes_in_a_foreign_allocation_reject_before_mint_and_keep_the_owner() {
 fn recursive_short_borrows_record_only_actual_expression_ids_and_keep_raw_output() {
     use super::observed::{Observed, Sites};
     let a = Allocator::default();
-    let file = vize_l0::String::from(
+    let file = vize_shared_lib::String::from(
         "<p title=\"作者\" :id=\"value\">x<Child :title=\"value + 1\">{{ value }}</Child><!--tail--></p>",
     );
     let raw = crate::native::lower_component_native(&a, &file, Lang::Js).unwrap();
@@ -160,10 +160,10 @@ fn recursive_short_borrows_record_only_actual_expression_ids_and_keep_raw_output
 fn block_rebases_all_error_and_admission_facts_without_modifying_original_carrier() {
     use crate::native::NativeHoleKind;
     let a = Allocator::default();
-    let opens: vize_l0::String = (0..64)
+    let opens: vize_shared_lib::String = (0..64)
         .map(|n| if n % 2 == 0 { '(' } else { '[' })
         .collect();
-    let closes: vize_l0::String = opens
+    let closes: vize_shared_lib::String = opens
         .chars()
         .rev()
         .map(|ch| if ch == '(' { ')' } else { ']' })

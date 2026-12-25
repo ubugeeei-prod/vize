@@ -17,7 +17,7 @@ fn shared_template_and_style_requests_match_two_independent_publications() {
         let cache = SourceSnapshotCache::default();
         let uri = Url::parse("file:///joint.vue").unwrap();
         let markup = "<p v-if='ok && next'>雪</p>".repeat(width);
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<script src='external.ts'></script>\r\n<template>😀{markup}</template><style>.x{{color:red}}</style>"
         );
         docs.open(uri.clone(), source.into(), 1, "vue".into());
@@ -49,7 +49,7 @@ fn shared_template_and_style_requests_match_two_independent_publications() {
         assert_eq!(prior.0.decisions.len(), width * 2);
         assert_eq!(prior.1.css(), Some(".x{color:red}"));
         let (before, after) = (before.unwrap(), after.unwrap());
-        let label = vize_l0::cstr!(
+        let label = vize_shared_lib::cstr!(
             "editor template+style width={width} map={map} allocations={}/{} peak_bytes={}/{}",
             before.calls,
             after.calls,

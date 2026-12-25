@@ -32,14 +32,14 @@ pub(crate) fn tsgo() -> Option<std::path::PathBuf> {
                     ..Default::default()
                 },
             )
-            .map_err(|error| vize_l0::cstr!("{error:?}"))
+            .map_err(|error| vize_shared_lib::cstr!("{error:?}"))
         },
     )
 }
 
 fn select_tsgo(
     env: impl Fn(&str) -> Option<std::ffi::OsString>,
-    resolve: impl FnOnce() -> Result<std::path::PathBuf, vize_l0::String>,
+    resolve: impl FnOnce() -> Result<std::path::PathBuf, vize_shared_lib::String>,
 ) -> Option<std::path::PathBuf> {
     let set = |name: &str| env(name).is_some_and(|value| !value.is_empty() && value != "false");
     let required = env("VIZE_TEST_REQUIRE_TSGO").is_some_and(|value| value == "1");
@@ -81,7 +81,7 @@ mod tests {
         }
     }
 
-    fn missing() -> Result<std::path::PathBuf, vize_l0::String> {
+    fn missing() -> Result<std::path::PathBuf, vize_shared_lib::String> {
         Err("NotFound".into())
     }
 
@@ -93,7 +93,7 @@ mod tests {
 
     #[test]
     fn explicit_disable_skips_without_resolving() {
-        let resolve = || -> Result<std::path::PathBuf, vize_l0::String> {
+        let resolve = || -> Result<std::path::PathBuf, vize_shared_lib::String> {
             panic!("a disabled run must not resolve tsgo")
         };
         assert_eq!(

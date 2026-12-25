@@ -80,7 +80,7 @@ test("generated native entrypoint delegates loading without losing static named 
   const check = run(process.execPath, [entrypointSyncScript, "--check"], {
     cwd: root,
   });
-  assertSucceeded(check, "node npm/native/scripts/sync-entrypoint.mjs --check");
+  assertSucceeded(check, "node ffi/node/scripts/sync-entrypoint.mjs --check");
 
   const manifest = JSON.parse(
     fs.readFileSync(path.join(nativePackageDir, "package.json"), "utf8"),

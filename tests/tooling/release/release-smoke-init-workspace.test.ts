@@ -4,7 +4,7 @@ import { test } from "node:test";
 import {
   WORKSPACE_PACKAGE_MANAGERS,
   workspaceRootFiles,
-} from "../../../tools/support/compat/npm/smoke-release-init-workspace-roots.ts";
+} from "../../../.x/support/compat/npm/smoke-release-init-workspace-roots.ts";
 
 const redirects = {
   "@vizejs/native": "file:../../packs/vizejs-native.tgz",

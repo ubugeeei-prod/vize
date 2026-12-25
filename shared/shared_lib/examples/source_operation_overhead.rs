@@ -4,7 +4,9 @@ use std::hint::black_box;
 use std::time::Instant;
 
 fn main() {
-    let args: vize_l0::SmallVec<[_; 4]> = std::env::args().map(vize_l0::String::from).collect();
+    let args: vize_shared_lib::SmallVec<[_; 4]> = std::env::args()
+        .map(vize_shared_lib::String::from)
+        .collect();
     let enabled = args.get(1).is_some_and(|arg| arg == "enabled");
     let workers = args
         .get(2)
@@ -14,20 +16,20 @@ fn main() {
         .get(3)
         .and_then(|arg| arg.parse::<u64>().ok())
         .unwrap_or(500_000);
-    let profiler = vize_l0::profiler::global_profiler();
+    let profiler = vize_shared_lib::profiler::global_profiler();
     profiler.clear();
     if enabled {
         profiler.enable();
     }
     let start = Instant::now();
     let checksum: u64 = std::thread::scope(|scope| {
-        let handles: vize_l0::SmallVec<[_; 8]> = (0..workers)
+        let handles: vize_shared_lib::SmallVec<[_; 8]> = (0..workers)
             .map(|_| {
                 scope.spawn(|| {
                     let mut total = 0_u64;
                     for index in 0..iterations {
                         let value = black_box(index.wrapping_mul(3));
-                        vize_l0::micro_count!("control.synthetic.units", value);
+                        vize_shared_lib::micro_count!("control.synthetic.units", value);
                         total = total.wrapping_add(value);
                     }
                     total
@@ -46,7 +48,7 @@ fn main() {
     profiler.disable();
     #[cfg(feature = "micro-profiling")]
     let counters = {
-        let counters = vize_l0::profiler::micro::snapshot();
+        let counters = vize_shared_lib::profiler::micro::snapshot();
         if enabled {
             assert_eq!(counters.len(), 1);
             assert_eq!(

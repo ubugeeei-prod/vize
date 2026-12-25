@@ -6,12 +6,12 @@ import { spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 const probes = [
   [
-    "crates/vize_canon/src/virtual_ts/script_facts.rs",
+    "typechecker/typechecker/src/virtual_ts/script_facts.rs",
     "pub(super) fn with_bindings<T>",
     "canon.component_binding_observer.with_bindings",
   ],
   [
-    "crates/vize_croquis/src/facts/access.rs",
+    "semantic/semantic/src/facts/access.rs",
     "pub fn used_component_name_list(",
     "canon.component_binding_observer.used_component_name_list",
   ],

@@ -9,7 +9,7 @@ export const NESTED_PACKAGE_POLICY_REASON =
 export const NESTED_PACKAGE_POLICY_SESSION = {
   kind: "reported-nested-package-policy-source-unit-v1",
   state: "source-inspected",
-  executor: "crates/vize/tests/project_config_cli/nested_lsp/package_policy.rs",
+  executor: "cli/vize/tests/project_config_cli/nested_lsp/package_policy.rs",
   test: "project_config_cli::nested_lsp::package_policy::nested_package_preserves_complete_cli_and_editor_lint_reports",
   sourceVariants: 2,
   plannedClientRpcCount: 0,
@@ -50,8 +50,8 @@ const expectedReference = {
   sha256: "4366724b9e0527070e120ed9c4d4514afb8fba0eb449596960f53a6b80a07edf",
 };
 const witness = {
-  path: "crates/vize/tests/project_config_cli/nested_lsp/package_policy.rs",
-  sha256: "7f4ccf0fb89182e4acc1cef3d8982463426d4284b6a2c96cfbb9a1454ae66505",
+  path: "cli/vize/tests/project_config_cli/nested_lsp/package_policy.rs",
+  sha256: "91f5f98f59587db62ad550c7134f055f34d021e7f9564f749aeb0be5fd6d1092",
 };
 const CASING = "vue/component-file-name-casing";
 

@@ -3,7 +3,7 @@
 use crate::virtual_ts::diagnostic_ownership::DiagnosticOwnershipCollector;
 use crate::virtual_ts::template_binding_access::TemplateBindingAccess;
 use vize_carton::{FxHashSet, String};
-use vize_croquis::{Croquis, analyzer::extract_identifier_refs_oxc};
+use vize_semantic::{Croquis, analyzer::extract_identifier_refs_oxc};
 
 use crate::virtual_ts::types::{VirtualTsOptions, VizeMapping};
 

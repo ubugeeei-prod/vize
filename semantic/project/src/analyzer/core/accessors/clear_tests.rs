@@ -1,5 +1,5 @@
 use crate::{CrossFileAnalyzer, CrossFileOptions, FileId};
-use vize_croquis::{Croquis, EffectGraphSummary};
+use vize_semantic::{Croquis, EffectGraphSummary};
 
 const FIRST: &str = "<template><section v-if=\"visible\"><p v-for=\"item in items\">{{ item }}</p></section></template>";
 const SECOND: &str = "<template><p v-if=\"日本語\">🙂</p>\r\n<p v-else>復元</p></template>";

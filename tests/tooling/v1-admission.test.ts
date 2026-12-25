@@ -6,13 +6,13 @@ import path from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
 
-import { V1_EXACT_CANDIDATE_BUNDLE_SCHEMA } from "../../tools/support/compat/v1/exact-candidate.ts";
+import { V1_EXACT_CANDIDATE_BUNDLE_SCHEMA } from "../../.x/support/compat/v1/exact-candidate.ts";
 import { automationShellPath, readAutomationPrograms } from "./support/automation-source.ts";
 import { readToolingProgram } from "./support/program-path.ts";
 import { candidate, completeBundle, runIdentity } from "./support/v1-exact-candidate-receipts.ts";
 
 const root = path.resolve(import.meta.dirname, "../..");
-const cli = path.join(root, "tools/commands/release/v1-exact-candidate.ts");
+const cli = path.join(root, ".x/commands/release/v1-exact-candidate.ts");
 const fiveCaseAction = "./.github/actions/v1-five-case-receipts";
 
 interface Step {
@@ -162,7 +162,7 @@ void test("the joint admission program passes enforcement through to the exact C
       });
       assert.equal(result.status, 0, result.stderr);
       assert.deepEqual(readFileSync(log, "utf8").trimEnd().split("\n"), [
-        "tools/commands/release/v1-qualification-admission.ts",
+        ".x/commands/release/v1-qualification-admission.ts",
         "--candidate",
         candidate,
         "--run",

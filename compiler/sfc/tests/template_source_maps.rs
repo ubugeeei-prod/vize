@@ -7,7 +7,7 @@
 
 use oxc_sourcemap::SourceMap;
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileExperimentalOptions, SfcCompileOptions, SfcCompileResult, SfcParseOptions,
     SfcScriptOutputMode, compile_sfc, compile_sfc_for_adapter_with_project, parse_sfc,
 };
@@ -29,7 +29,7 @@ fn options(ssr: bool) -> SfcCompileOptions {
     };
     options.template.ssr = ssr;
     // Template maps are opt-in.
-    options.template.compiler_options = Some(vize_atelier_dom::DomCompilerOptions {
+    options.template.compiler_options = Some(vize_compiler_vdom::DomCompilerOptions {
         source_map: true,
         ..Default::default()
     });

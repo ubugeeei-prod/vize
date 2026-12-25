@@ -41,6 +41,6 @@ steps = new Listing {
     name = "Publish to Open VSX"
     // Only this step reads the registry token.
     env { OVSX_PAT = "${{ secrets.OVSX_PAT }}" }
-    run = #"node tools/support/release/publish_open_vsx_extension/main.ts "editor-extensions/$VSIX_SOURCE_PATH""#
+    run = #"node .x/support/release/publish_open_vsx_extension/main.ts "editor-extensions/$VSIX_SOURCE_PATH""#
   }
 }

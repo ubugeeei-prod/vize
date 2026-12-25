@@ -1,7 +1,7 @@
 use std::collections::BTreeMap;
 
 use serde::{Deserialize, Deserializer, Serialize, de};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::assessment::{EvidenceKind, RuleCost};
 use crate::ContentFingerprint;
@@ -168,7 +168,7 @@ impl<'de> Deserialize<'de> for AnalysisProvenance {
             .keys()
             .find(|input| provenance.invalidation_inputs.binary_search(input).is_err())
         {
-            return Err(de::Error::custom(vize_l0::cstr!(
+            return Err(de::Error::custom(vize_shared_lib::cstr!(
                 "invalidation fingerprint {input:?} has no declared input"
             )));
         }

@@ -120,7 +120,7 @@ fn a_dynamic_slot_name_checks_the_member_it_selects() {
 fn the_content_mapper_maps_the_checked_callback_to_the_slot_expression() {
     let source = PARENT.replace("SLOT_EXPRESSION", "{ data }: { data: { mode: 'new' } }");
     let transform =
-        vize_canon::generate_vue_content_mapper_transform(Path::new("Parent.vue"), &source)
+        vize_typechecker::generate_vue_content_mapper_transform(Path::new("Parent.vue"), &source)
             .expect("complete mapper projection");
     let callback = transform
         .text

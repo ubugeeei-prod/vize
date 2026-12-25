@@ -2,7 +2,7 @@ use super::*;
 use crate::container::{ContainerFormat, Vue};
 use crate::embed::EmbedSource;
 use alloc::format;
-use vize_l0::{ProfileKind, SourceFrameError, String, TemplateSyntaxMode};
+use vize_shared_lib::{ProfileKind, SourceFrameError, String, TemplateSyntaxMode};
 
 fn options() -> DescriptorOptions {
     DescriptorOptions {

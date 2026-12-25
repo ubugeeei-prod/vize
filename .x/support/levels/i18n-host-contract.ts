@@ -1,5 +1,5 @@
-export const coreRoot = "davinci/vize_l0/src/";
-export const hostRoot = "crates/vize_carton/src/";
+export const coreRoot = "shared/shared_lib/src/";
+export const hostRoot = "shared/carton/src/";
 const modules = [
   "i18n_compiler",
   "i18n_compiler_directive",
@@ -56,14 +56,14 @@ export const hostScope = `#[expect(
 `;
 export const calls: [string, string, string][] = [
   ...["message", "help"].map((kind): [string, string, string] => [
-    "crates/vize/src/commands/explain/page.rs",
+    "cli/vize/src/commands/explain/page.rs",
     `code.localized_${kind}(catalog.locale())`,
     `code.localized_${kind}_with(&catalog.messages())`,
   ]),
   ...["self.code", "code"].flatMap((receiver) =>
     (receiver === "code" ? ["locale", "Locale::En"] : ["locale"]).flatMap((locale) =>
       ["message", "help"].map((kind): [string, string, string] => [
-        "crates/vize_relief/src/errors/diagnostic.rs",
+        "compiler/ast/src/errors/diagnostic.rs",
         `${receiver}.localized_${kind}(${locale})`,
         `${receiver}.localized_${kind}_with(&translator().for_locale(${locale}))`,
       ]),
@@ -71,51 +71,43 @@ export const calls: [string, string, string][] = [
   ),
 ];
 const directConsumers = [
-  "crates/vize/src/commands/explain/tests.rs",
-  "crates/vize/src/commands/explain/catalog.rs",
-  "crates/vize/src/commands/explain/page.rs",
-  "crates/vize/src/commands/lint/rich.rs",
-  "crates/vize/src/commands/lint/cross_file/component.rs",
-  "crates/vize/tests/diagnostic_render.rs",
-  "crates/vize/tests/diagnostic_render/cases/markup.rs",
-  "crates/vize/tests/diagnostic_render/cases.rs",
-  "crates/vize_relief/src/errors/diagnostic.rs",
-  "crates/vize_patina/src/lib.rs",
-  "crates/vize_patina/src/linter/engine/sfc/facade/tests/content_model.rs",
-  "crates/vize_patina/src/rules/vue/no_use_v_else_with_v_for/tests.rs",
-  "crates/vize_canon/src/lib.rs",
-  "crates/vize_vitrine/src/wasm/lint.rs",
+  "cli/vize/src/commands/explain/tests.rs",
+  "cli/vize/src/commands/explain/catalog.rs",
+  "cli/vize/src/commands/explain/page.rs",
+  "cli/vize/src/commands/lint/rich.rs",
+  "cli/vize/src/commands/lint/cross_file/component.rs",
+  "cli/vize/tests/diagnostic_render.rs",
+  "cli/vize/tests/diagnostic_render/cases/markup.rs",
+  "cli/vize/tests/diagnostic_render/cases.rs",
+  "compiler/ast/src/errors/diagnostic.rs",
+  "linter/linter/src/lib.rs",
+  "linter/linter/src/linter/engine/sfc/facade/tests/content_model.rs",
+  "linter/linter/src/rules/vue/no_use_v_else_with_v_for/tests.rs",
+  "typechecker/typechecker/src/lib.rs",
+  "ffi/ffi/src/wasm/lint.rs",
 ];
 export const changes: [string, string, string][] = directConsumers.map((path) => [
   path,
-  "vize_l0::i18n",
+  "vize_shared_lib::i18n",
   "vize_carton::i18n",
 ]);
 changes.push(
-  ["crates/vize/src/render/catalog.rs", "`vize_l0::i18n::Translator`", "the host translator"],
-  ["crates/vize_patina/src/context.rs", "    i18n::{Locale, t, t_fmt},\n", ""],
+  ["cli/vize/src/render/catalog.rs", "`vize_shared_lib::i18n::Translator`", "the host translator"],
+  ["linter/linter/src/context.rs", "    i18n::{Locale, t, t_fmt},\n", ""],
   [
-    "crates/vize_patina/src/context.rs",
-    "use vize_croquis::Croquis;",
-    "use vize_carton::i18n::{Locale, t, t_fmt};\nuse vize_croquis::Croquis;",
+    "linter/linter/src/context.rs",
+    "use vize_semantic::Croquis;",
+    "use vize_carton::i18n::{Locale, t, t_fmt};\nuse vize_semantic::Croquis;",
   ],
   [
-    "crates/vize_patina/src/linter/config.rs",
-    "use vize_l0::{FxHashMap, FxHashSet, String, i18n::Locale};",
-    "use vize_carton::i18n::Locale;\nuse vize_l0::{FxHashMap, FxHashSet, String};",
+    "linter/linter/src/linter/config.rs",
+    "use vize_shared_lib::{FxHashMap, FxHashSet, String, i18n::Locale};",
+    "use vize_carton::i18n::Locale;\nuse vize_shared_lib::{FxHashMap, FxHashSet, String};",
   ],
+  ["compiler/ast/Cargo.toml", "[dependencies]\n", "[dependencies]\nvize_carton.workspace = true\n"],
+  ["ffi/ffi/Cargo.toml", "[dependencies]\n", "[dependencies]\nvize_carton.workspace = true\n"],
   [
-    "crates/vize_relief/Cargo.toml",
-    "[dependencies]\n",
-    "[dependencies]\nvize_carton.workspace = true\n",
-  ],
-  [
-    "crates/vize_vitrine/Cargo.toml",
-    "[dependencies]\n",
-    "[dependencies]\nvize_carton.workspace = true\n",
-  ],
-  [
-    "crates/vize_carton/Cargo.toml",
+    "shared/carton/Cargo.toml",
     "[dependencies]\n",
     "[dependencies]\nonce_cell.workspace = true\nrustc-hash.workspace = true\n",
   ],
@@ -123,6 +115,6 @@ changes.push(
 
 export const edges: [string, string[]][] = [
   ["vize_carton", ["once_cell", "rustc-hash"]],
-  ["vize_relief", ["vize_carton"]],
-  ["vize_vitrine", ["vize_carton"]],
+  ["vize_ast", ["vize_carton"]],
+  ["vize_ffi", ["vize_carton"]],
 ];

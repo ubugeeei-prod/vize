@@ -10,7 +10,7 @@ use oxc_ast::ast::{Expression, ObjectPropertyKind, PropertyKind, Statement};
 use oxc_span::GetSpan;
 use std::ops::Range;
 use vize_carton::{FxHashSet, String};
-use vize_croquis::{
+use vize_semantic::{
     BindingType, Croquis, ScopeKind,
     croquis::{ComponentUsage, PassedProp},
 };
@@ -144,7 +144,7 @@ fn script_declaration(
     name: &str,
 ) -> Option<(u32, u32)> {
     if usage.vif_guard.is_some()
-        || !vize_croquis::facts::bindings::has_single_setup_binding_frame(summary)
+        || !vize_semantic::facts::bindings::has_single_setup_binding_frame(summary)
         || !bindings.is_script_setup()
         || bindings.binding_type(name) != Some(BindingType::SetupConst)
         || name.starts_with("__")
@@ -331,10 +331,10 @@ mod tests {
 
     fn echoes(script: &str, template: &str, rewrite: bool) -> Vec<super::super::DiagnosticEcho> {
         let allocator = vize_carton::Allocator::new();
-        let (root, errors) = vize_armature::parse(&allocator, template);
+        let (root, errors) = vize_parser::parse(&allocator, template);
         assert!(errors.is_empty(), "{errors:?}");
         let mut analyzer =
-            vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full());
+            vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full());
         analyzer.analyze_script_setup(script);
         analyzer.analyze_template(&root);
         let summary = analyzer.finish();
@@ -343,7 +343,7 @@ mod tests {
         crate::virtual_ts::script_facts::with_bindings(&summary, |bindings| {
             eprintln!(
                 "receiver-source-facts: single_program={} setup={} kinds={:?} spans={:?} candidate_keys={:?} scopes={:?}",
-                vize_croquis::facts::bindings::has_single_setup_binding_frame(&summary),
+                vize_semantic::facts::bindings::has_single_setup_binding_frame(&summary),
                 bindings.is_script_setup(),
                 bindings.typed().collect::<Vec<_>>(),
                 bindings.spans().collect::<Vec<_>>(),
@@ -359,7 +359,7 @@ mod tests {
                     ))
                     .collect::<Vec<_>>()
             );
-            for usage in vize_croquis::facts::component_usage_list(&summary) {
+            for usage in vize_semantic::facts::component_usage_list(&summary) {
                 eprintln!(
                     "receiver-usage-facts: start={} scope={:?} guard={:?} props={:?}",
                     usage.start, usage.scope_id, usage.vif_guard, usage.props
@@ -484,12 +484,12 @@ mod tests {
     #[test]
     fn mixed_script_programs_do_not_prove_one_setup_binding_frame() {
         let mut analyzer =
-            vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full());
+            vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full());
         analyzer.analyze_script_setup(SCRIPT);
         let mut summary = analyzer.finish();
         summary.merge_plain_script(
-            vize_croquis::script_parser::parse_script("export const outer = 1;").into_croquis(),
+            vize_semantic::script_parser::parse_script("export const outer = 1;").into_croquis(),
         );
-        assert!(!vize_croquis::facts::bindings::has_single_setup_binding_frame(&summary));
+        assert!(!vize_semantic::facts::bindings::has_single_setup_binding_frame(&summary));
     }
 }

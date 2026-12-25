@@ -1,5 +1,5 @@
-// DO NOT EDIT. Generated from crates/vize_patina/src/plugin_batch/records.rs.
-// Run `VIZE_UPDATE_PLUGIN_RECORDS=1 cargo test -p vize_patina plugin_batch::records` to update it.
+// DO NOT EDIT. Generated from linter/linter/src/plugin_batch/records.rs.
+// Run `VIZE_UPDATE_PLUGIN_RECORDS=1 cargo test -p vize_linter plugin_batch::records` to update it.
 
 /** One static attribute as authored: its name and its value, `null` when it has none. */
 export type StaticAttribute = readonly [name: string, value: string | null];

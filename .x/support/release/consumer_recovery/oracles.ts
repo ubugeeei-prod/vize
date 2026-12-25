@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { lstatSync, readFileSync } from "node:fs";
 import path from "node:path";
+import { beforeRoleFolders } from "../../repository-layout.ts";
 import { sha256, same } from "./policy.ts";
 import { effectiveDenoConfig } from "./runtime.ts";
 
@@ -12,69 +13,69 @@ export const policyFiles = [
   ".github/workflows/release-public-acceptance.yml",
   "tests/_fixtures/release/public-corsa-resolver.json",
   "tests/performance/support/warm-type-backed-public-archives.ts",
-  "tools/support/release/consumer_recovery/archive.ts",
-  "tools/support/release/consumer_recovery/consumer.ts",
-  "tools/support/release/consumer_recovery/custody.ts",
-  "tools/support/release/consumer_recovery/evidence.ts",
-  "tools/support/release/consumer_recovery/main.ts",
-  "tools/support/release/consumer_recovery/oracles.ts",
-  "tools/support/release/consumer_recovery/policy.ts",
-  "tools/support/release/consumer_recovery/runtime.ts",
-  "tools/support/release/jsr/consumer-deno.json",
-  "tools/support/release/marketplace_query.ts",
-  "tools/support/release/public_acceptance/a11y.ts",
-  "tools/support/release/public_acceptance/accept.ts",
-  "tools/support/release/public_acceptance/browser.ts",
-  "tools/support/release/public_acceptance/browser_observation.ts",
-  "tools/support/release/public_acceptance/gallery.ts",
-  "tools/support/release/public_acceptance/github.ts",
-  "tools/support/release/public_acceptance/http.ts",
-  "tools/support/release/public_acceptance/inputs.ts",
-  "tools/support/release/public_acceptance/installed.ts",
-  "tools/support/release/public_acceptance/lsp.ts",
-  "tools/support/release/public_acceptance/lsp_assets.ts",
-  "tools/support/release/public_acceptance/lsp_atomic.ts",
-  "tools/support/release/public_acceptance/lsp_cargo.ts",
-  "tools/support/release/public_acceptance/lsp_case.ts",
-  "tools/support/release/public_acceptance/lsp_packets.ts",
-  "tools/support/release/public_acceptance/lsp_source.ts",
-  "tools/support/release/public_acceptance/native.ts",
-  "tools/support/release/public_acceptance/plan.ts",
-  "tools/support/release/public_acceptance/registry.ts",
-  "tools/support/release/public_acceptance/unicode.ts",
-  "tools/support/release/public_acceptance/vrt_api.ts",
-  "tools/support/release/public_acceptance/vrt_artifacts.ts",
-  "tools/support/release/public_acceptance/vrt_audit.ts",
-  "tools/support/release/public_acceptance/vrt_cli.ts",
-  "tools/support/release/public_acceptance/vrt_fixtures.ts",
-  "tools/support/release/public_acceptance/vrt_host.ts",
-  "tools/support/release/public_acceptance/vrt_hosted.ts",
-  "tools/support/release/public_acceptance/vrt_literal.ts",
-  "tools/support/release/public_acceptance/vrt_observer.ts",
-  "tools/support/release/public_acceptance/vrt_retained.ts",
-  "tools/support/release/public_acceptance/vrt_retained_scan.ts",
-  "tools/support/release/public_acceptance/vrt_secrets.ts",
-  "tools/support/release/public_acceptance/vrt_service_announcement.ts",
-  "tools/support/release/public_acceptance/vrt_service_process.ts",
-  "tools/support/release/public_acceptance/vrt_trusted_color_build.ts",
-  "tools/support/release/public_acceptance/vrt_trusted_color_capture.ts",
-  "tools/support/release/public_acceptance/vrt_trusted_colors.ts",
-  "tools/support/release/public_acceptance/vrt_trusted_failures.ts",
-  "tools/support/release/public_acceptance/vrt_trusted_gallery.ts",
-  "tools/support/release/public_acceptance/vrt_trusted_network.ts",
-  "tools/support/release/public_acceptance/vrt_trusted_observation.ts",
-  "tools/support/release/public_acceptance/vrt_trusted_report_isolation.ts",
-  "tools/support/release/public_acceptance/vrt_trusted_surface.ts",
-  "tools/support/release/public_acceptance/vrt_trusted_ui.ts",
-  "tools/support/release/public_acceptance/vrt_tunnel.ts",
-  "tools/support/release/public_acceptance/vrt_tunnel_metadata.ts",
-  "tools/support/release/public_acceptance/vrt_tunnel_process.ts",
-  "tools/support/release/public_acceptance/vrt_tunnel_setup.ts",
-  "tools/support/release/windows_hover_acceptance.ts",
+  ".x/support/release/consumer_recovery/archive.ts",
+  ".x/support/release/consumer_recovery/consumer.ts",
+  ".x/support/release/consumer_recovery/custody.ts",
+  ".x/support/release/consumer_recovery/evidence.ts",
+  ".x/support/release/consumer_recovery/main.ts",
+  ".x/support/release/consumer_recovery/oracles.ts",
+  ".x/support/release/consumer_recovery/policy.ts",
+  ".x/support/release/consumer_recovery/runtime.ts",
+  ".x/support/release/jsr/consumer-deno.json",
+  ".x/support/release/marketplace_query.ts",
+  ".x/support/release/public_acceptance/a11y.ts",
+  ".x/support/release/public_acceptance/accept.ts",
+  ".x/support/release/public_acceptance/browser.ts",
+  ".x/support/release/public_acceptance/browser_observation.ts",
+  ".x/support/release/public_acceptance/gallery.ts",
+  ".x/support/release/public_acceptance/github.ts",
+  ".x/support/release/public_acceptance/http.ts",
+  ".x/support/release/public_acceptance/inputs.ts",
+  ".x/support/release/public_acceptance/installed.ts",
+  ".x/support/release/public_acceptance/lsp.ts",
+  ".x/support/release/public_acceptance/lsp_assets.ts",
+  ".x/support/release/public_acceptance/lsp_atomic.ts",
+  ".x/support/release/public_acceptance/lsp_cargo.ts",
+  ".x/support/release/public_acceptance/lsp_case.ts",
+  ".x/support/release/public_acceptance/lsp_packets.ts",
+  ".x/support/release/public_acceptance/lsp_source.ts",
+  ".x/support/release/public_acceptance/native.ts",
+  ".x/support/release/public_acceptance/plan.ts",
+  ".x/support/release/public_acceptance/registry.ts",
+  ".x/support/release/public_acceptance/unicode.ts",
+  ".x/support/release/public_acceptance/vrt_api.ts",
+  ".x/support/release/public_acceptance/vrt_artifacts.ts",
+  ".x/support/release/public_acceptance/vrt_audit.ts",
+  ".x/support/release/public_acceptance/vrt_cli.ts",
+  ".x/support/release/public_acceptance/vrt_fixtures.ts",
+  ".x/support/release/public_acceptance/vrt_host.ts",
+  ".x/support/release/public_acceptance/vrt_hosted.ts",
+  ".x/support/release/public_acceptance/vrt_literal.ts",
+  ".x/support/release/public_acceptance/vrt_observer.ts",
+  ".x/support/release/public_acceptance/vrt_retained.ts",
+  ".x/support/release/public_acceptance/vrt_retained_scan.ts",
+  ".x/support/release/public_acceptance/vrt_secrets.ts",
+  ".x/support/release/public_acceptance/vrt_service_announcement.ts",
+  ".x/support/release/public_acceptance/vrt_service_process.ts",
+  ".x/support/release/public_acceptance/vrt_trusted_color_build.ts",
+  ".x/support/release/public_acceptance/vrt_trusted_color_capture.ts",
+  ".x/support/release/public_acceptance/vrt_trusted_colors.ts",
+  ".x/support/release/public_acceptance/vrt_trusted_failures.ts",
+  ".x/support/release/public_acceptance/vrt_trusted_gallery.ts",
+  ".x/support/release/public_acceptance/vrt_trusted_network.ts",
+  ".x/support/release/public_acceptance/vrt_trusted_observation.ts",
+  ".x/support/release/public_acceptance/vrt_trusted_report_isolation.ts",
+  ".x/support/release/public_acceptance/vrt_trusted_surface.ts",
+  ".x/support/release/public_acceptance/vrt_trusted_ui.ts",
+  ".x/support/release/public_acceptance/vrt_tunnel.ts",
+  ".x/support/release/public_acceptance/vrt_tunnel_metadata.ts",
+  ".x/support/release/public_acceptance/vrt_tunnel_process.ts",
+  ".x/support/release/public_acceptance/vrt_tunnel_setup.ts",
+  ".x/support/release/windows_hover_acceptance.ts",
 ] as const;
 const legacyPolicyFiles = policyFiles.map((file) =>
   file === "tests/_fixtures/release/public-corsa-resolver.json"
-    ? "npm/cli/src/corsa-runtime.ts"
+    ? "cli/npm/vize/src/corsa-runtime.ts"
     : file,
 );
 const declarationFor = (files: readonly string[]) =>
@@ -83,16 +84,13 @@ const declarationFor = (files: readonly string[]) =>
 /** Read an authenticated historical policy as data, never as an imported module. */
 export function sourceAuthority(sha: string, read: (sha: string, file: string) => string) {
   assert.match(sha, /^[0-9a-f]{40}$/);
-  const inventory = read(sha, "tools/support/release/consumer_recovery/oracles.ts");
+  const inventory = read(sha, ".x/support/release/consumer_recovery/oracles.ts");
   const declarations =
     inventory.match(/^export const policyFiles = \[\n(?: {2}"[^"\r\n]*",\n)*\] as const;$/gm) ?? [];
   assert.equal(declarations.length, 1, "one historical recovery source inventory required");
-  const selected =
-    declarations[0] === declarationFor(policyFiles)
-      ? policyFiles
-      : declarations[0] === declarationFor(legacyPolicyFiles)
-        ? legacyPolicyFiles
-        : undefined;
+  const selected = [policyFiles, legacyPolicyFiles]
+    .flatMap((files) => [files, files.map(beforeRoleFolders)])
+    .find((files) => declarations[0] === declarationFor(files));
   assert.ok(selected, "unsupported historical recovery source inventory");
   return selected.map((file) => ({ file, sha256: sha256(read(sha, file)) }));
 }

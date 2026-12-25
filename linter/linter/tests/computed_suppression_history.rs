@@ -1,5 +1,5 @@
 //! ReKa's authored ESLint alias must suppress only the selected computed write.
-use vize_patina::{HelpLevel, LintDiagnostic, LintPreset, LintResult, Linter};
+use vize_linter::{HelpLevel, LintDiagnostic, LintPreset, LintResult, Linter};
 
 const RULE: &str = "script/no-side-effects-in-computed-properties";
 const ESLINT_RULE: &str = "vue/no-side-effects-in-computed-properties";

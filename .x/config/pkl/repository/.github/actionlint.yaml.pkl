@@ -7,7 +7,7 @@ import "../../../../ci/lib/Actions.pkl" as ci
     ci.linuxValidation
     ci.macos
     ci.linux2204
-    // The arm64 release rows (tools/support/github/release-platforms.ts).
+    // The arm64 release rows (.x/support/github/release-platforms.ts).
     "blacksmith-32vcpu-ubuntu-2204-arm"
     ci.linux
     "blacksmith-32vcpu-ubuntu-2404-arm"

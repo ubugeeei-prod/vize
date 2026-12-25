@@ -1,11 +1,11 @@
 //! Semantic title, status, shortcut, and help chrome.
 
-use vize_fresco::{
+use vize_shared_lib::cstr;
+use vize_tui::{
     DiagnosticPresentation, DiagnosticTone, HeadlessSemanticNode, Rect, SemanticRole,
     SemanticState, TerminalCapabilities,
     terminal::{Color, Style},
 };
-use vize_l0::cstr;
 
 use super::{profile, tree::DoctorFrameBuilder};
 use crate::commands::doctor::tui::{

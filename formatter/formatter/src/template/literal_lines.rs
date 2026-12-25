@@ -3,15 +3,15 @@
 //! Mirrors existing quasi/substitution tracking, adding legal continued quotes
 //! and rendered quote entities. Retains the prior raw-byte quasi ownership as
 //! a lower bound; the assignment-regexp shield is deliberately bounded.
-use vize_l1::markup::entity::{DecodedEntity, EntityContext, decode_one};
+use vize_ir_l1::markup::entity::{DecodedEntity, EntityContext, decode_one};
 
 /// Protect only reference DATA produced by the existing amp-decoding arm.
 /// Original HTML fallback bytes and ordinary `&&`/bitwise bytes stay exact.
 pub(super) fn encode_reference_data(
-    value: vize_l0::String,
+    value: vize_shared_lib::String,
     decoded_amp_positions: &[usize],
-) -> vize_l0::String {
-    let mut encoded: Option<vize_l0::String> = None;
+) -> vize_shared_lib::String {
+    let mut encoded: Option<vize_shared_lib::String> = None;
     let mut start = 0;
     for &index in decoded_amp_positions {
         if value.as_bytes().get(index) == Some(&b'&')
@@ -21,8 +21,8 @@ pub(super) fn encode_reference_data(
             )
             .is_some()
         {
-            let output =
-                encoded.get_or_insert_with(|| vize_l0::String::with_capacity(value.len() + 4));
+            let output = encoded
+                .get_or_insert_with(|| vize_shared_lib::String::with_capacity(value.len() + 4));
             output.push_str(value.get(start..index).unwrap_or_default());
             output.push_str("&amp;");
             start = index + 1;

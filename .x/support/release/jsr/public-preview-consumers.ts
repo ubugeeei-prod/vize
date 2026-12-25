@@ -59,7 +59,7 @@ export function bunPreviewCommands(version: string): readonly PreviewCommand[] {
 export function prepareBunPreviewConsumer(output: string, sourceRoot: string = repository): void {
   mkdirSync(output, { recursive: true });
   copyFileSync(
-    resolve(sourceRoot, "tools/support/release/jsr/consumer.ts"),
+    resolve(sourceRoot, ".x/support/release/jsr/consumer.ts"),
     resolve(output, "consumer.ts"),
   );
   writeFileSync(
@@ -107,8 +107,8 @@ export function prepareStagedDenoPreview(
   const consumer = resolve(output, "consumer.ts");
   const config = resolve(output, "deno.json");
   const lock = resolve(output, "deno.lock");
-  copyFileSync(resolve(sourceRoot, "tools/support/release/jsr/consumer.ts"), consumer);
-  copyFileSync(resolve(sourceRoot, "tools/support/release/jsr/consumer-deno.json"), config);
+  copyFileSync(resolve(sourceRoot, ".x/support/release/jsr/consumer.ts"), consumer);
+  copyFileSync(resolve(sourceRoot, ".x/support/release/jsr/consumer-deno.json"), config);
   return { config, consumer, lock };
 }
 

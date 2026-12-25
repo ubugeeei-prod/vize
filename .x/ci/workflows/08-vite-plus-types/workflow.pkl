@@ -7,12 +7,12 @@ on {
   push {
     branches = List("main", "davinci")
     paths = new Listing {
-      "npm/builder/vite/src/vite-plus.ts"
-      "npm/builder/vite/src/vite-plus/**"
-      "npm/builder/vite/client.d.ts"
-      "npm/builder/vite/type-tests/markdown/**"
-      "npm/builder/vite/type-tests/plugin-vue/**"
-      "npm/builder/vite/package.json"
+      "builders/vite/src/vite-plus.ts"
+      "builders/vite/src/vite-plus/**"
+      "builders/vite/client.d.ts"
+      "builders/vite/type-tests/markdown/**"
+      "builders/vite/type-tests/plugin-vue/**"
+      "builders/vite/package.json"
       "pnpm-lock.yaml"
       ".github/workflows/08-vite-plus-types.yml"
     }
@@ -20,12 +20,12 @@ on {
   pull_request {
     branches = List("main", "davinci")
     paths = new Listing {
-      "npm/builder/vite/src/vite-plus.ts"
-      "npm/builder/vite/src/vite-plus/**"
-      "npm/builder/vite/client.d.ts"
-      "npm/builder/vite/type-tests/markdown/**"
-      "npm/builder/vite/type-tests/plugin-vue/**"
-      "npm/builder/vite/package.json"
+      "builders/vite/src/vite-plus.ts"
+      "builders/vite/src/vite-plus/**"
+      "builders/vite/client.d.ts"
+      "builders/vite/type-tests/markdown/**"
+      "builders/vite/type-tests/plugin-vue/**"
+      "builders/vite/package.json"
       "pnpm-lock.yaml"
       ".github/workflows/08-vite-plus-types.yml"
     }
@@ -48,10 +48,10 @@ jobs {
       ci.workspaceVp()
       new Dynamic {
         name = "Install Vite plugin dependencies"
-        run = "vp install --frozen-lockfile --prefer-offline --filter './npm/builder/vite...' --ignore-scripts"
+        run = "vp install --frozen-lockfile --prefer-offline --filter './builders/vite...' --ignore-scripts"
       }
-      ci.command("Type-check plugin-vue against real Vite 8", "vp run --filter './npm/builder/vite' test:types:real-vite")
-      ci.command("Type-check Ox Content Markdown modules", "vp run --filter './npm/builder/vite' test:types:markdown")
+      ci.command("Type-check plugin-vue against real Vite 8", "vp run --filter './builders/vite' test:types:real-vite")
+      ci.command("Type-check Ox Content Markdown modules", "vp run --filter './builders/vite' test:types:markdown")
     }
   }
 }

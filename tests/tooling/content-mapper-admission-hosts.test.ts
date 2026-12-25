@@ -10,7 +10,7 @@ import {
   hostConfig,
   semanticPacket,
   mapperExitReceipt,
-} from "../../tools/support/compat/content-mapper/admission-hosts-core.ts";
+} from "../../.x/support/compat/content-mapper/admission-hosts-core.ts";
 const encode = (packet: unknown) => {
   const body = Buffer.from(JSON.stringify(packet));
   return Buffer.concat([Buffer.from(`Content-Length: ${body.length}\r\n\r\n`), body]);
@@ -189,8 +189,7 @@ void test("host raw descriptors and argv are durable before a controlled Node ch
   const { mkdtempSync, readFileSync, rmSync } = await import("node:fs");
   const { tmpdir } = await import("node:os");
   const { join } = await import("node:path");
-  const { run } =
-    await import("../../tools/support/compat/content-mapper/admission-hosts-process.ts");
+  const { run } = await import("../../.x/support/compat/content-mapper/admission-hosts-process.ts");
   const root = mkdtempSync(join(tmpdir(), "mapper-admission-fds-"));
   const previous = process.env.ADMISSION_DEADLINE_MS;
   try {
@@ -213,8 +212,7 @@ void test("a process deadline retains partial raw output and fails outside seman
   const { mkdtempSync, readFileSync, rmSync } = await import("node:fs");
   const { tmpdir } = await import("node:os");
   const { join } = await import("node:path");
-  const { run } =
-    await import("../../tools/support/compat/content-mapper/admission-hosts-process.ts");
+  const { run } = await import("../../.x/support/compat/content-mapper/admission-hosts-process.ts");
   const root = mkdtempSync(join(tmpdir(), "mapper-admission-deadline-"));
   const previous = process.env.ADMISSION_DEADLINE_MS;
   try {
@@ -335,8 +333,7 @@ void test("a detached immediate orphan remains owned after its parent exits", as
   const { existsSync, mkdtempSync, readFileSync, rmSync } = await import("node:fs");
   const { tmpdir } = await import("node:os");
   const { join } = await import("node:path");
-  const { run } =
-    await import("../../tools/support/compat/content-mapper/admission-hosts-process.ts");
+  const { run } = await import("../../.x/support/compat/content-mapper/admission-hosts-process.ts");
   const root = mkdtempSync(join(tmpdir(), "mapper-admission-orphan-"));
   const previous = process.env.ADMISSION_DEADLINE_MS;
   let escaped: number | undefined;
@@ -363,7 +360,7 @@ void test("a detached immediate orphan remains owned after its parent exits", as
   } finally {
     if (existsSync(join(root, "process/spawn.json"))) {
       const { OwnedProcesses } =
-        await import("../../tools/support/compat/content-mapper/admission-hosts-owned.ts");
+        await import("../../.x/support/compat/content-mapper/admission-hosts-owned.ts");
       const { ownerNonce } = JSON.parse(readFileSync(join(root, "process/spawn.json"), "utf8"));
       new OwnedProcesses(undefined, ownerNonce).killAll();
     }
@@ -377,7 +374,7 @@ void test("known child cleanup survives a failed whole-process inventory", async
   const { spawn } = await import("node:child_process");
   const { randomUUID } = await import("node:crypto");
   const { OwnedProcesses, ownerVariable } =
-    await import("../../tools/support/compat/content-mapper/admission-hosts-owned.ts");
+    await import("../../.x/support/compat/content-mapper/admission-hosts-owned.ts");
   const nonce = randomUUID();
   const child = spawn(process.execPath, [toolingProgram("process/hold-process-open.js")], {
     env: { ...process.env, [ownerVariable]: nonce },
@@ -423,9 +420,8 @@ void test("missing child close is bounded and keeps an incomplete raw result", a
   const { tmpdir } = await import("node:os");
   const { join } = await import("node:path");
   const { OwnedProcesses } =
-    await import("../../tools/support/compat/content-mapper/admission-hosts-owned.ts");
-  const { run } =
-    await import("../../tools/support/compat/content-mapper/admission-hosts-process.ts");
+    await import("../../.x/support/compat/content-mapper/admission-hosts-owned.ts");
+  const { run } = await import("../../.x/support/compat/content-mapper/admission-hosts-process.ts");
   const root = mkdtempSync(join(tmpdir(), "mapper-admission-missing-close-"));
   const output = join(root, "process");
   const previous = process.env.ADMISSION_DEADLINE_MS;

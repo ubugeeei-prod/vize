@@ -8,12 +8,12 @@ use crate::virtual_ts::{
     StyleBindingReferences, VirtualTsGenerationOptions, VirtualTsOptions,
     generate_virtual_ts_with_offsets_and_checks,
 };
-use vize_atelier_sfc::{croquis::analyze_sfc_descriptor, parse_sfc};
-use vize_l0::{
+use vize_ir_l1::container::vue::{DescriptorOptions, Vue};
+use vize_compiler_sfc::{croquis::analyze_sfc_descriptor, parse_sfc};
+use vize_shared_lib::{
     Allocator,
     config::{VueDialect, VueVersion},
 };
-use vize_l1::container::vue::{DescriptorOptions, Vue};
 
 #[test]
 fn css_reads_preserve_unused_setup_diagnostics_and_all_virtual_mappings() {
@@ -35,7 +35,7 @@ fn css_reads_preserve_unused_setup_diagnostics_and_all_virtual_mappings() {
     assert_eq!(data.names(), &names);
     assert_eq!(data.expressions(), ["fg", "size + 'px'"]);
     let template = descriptor.template.as_ref().unwrap();
-    let (ast, _) = vize_armature::parse(&arena, &template.content);
+    let (ast, _) = vize_parser::parse(&arena, &template.content);
     let summary = analyze_sfc_descriptor(&descriptor, Some(&ast), Default::default());
     let script = descriptor.script_setup.as_ref().unwrap();
     let options = VirtualTsOptions::default();

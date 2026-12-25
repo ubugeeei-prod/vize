@@ -1,7 +1,7 @@
 //! Borrowed lint replacements checked against the caller's authored snapshot.
 
-use vize_l0::{SmallVec, Span};
-use vize_l1::edit::{EditError, EditSet, SpanEdit, VersionedSource};
+use vize_ir_l1::edit::{EditError, EditSet, SpanEdit, VersionedSource};
+use vize_shared_lib::{SmallVec, Span};
 
 use super::{Fix, TextEdit};
 

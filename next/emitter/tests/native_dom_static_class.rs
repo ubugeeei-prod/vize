@@ -1,19 +1,19 @@
 //! Static class output from a genuinely completed lower File, before SFC admission.
 
-use vize_l0::{Allocator, SourceRoot};
-use vize_l1::embed::Lang;
-use vize_l1_to_l2::native::NativeComponent;
-use vize_l2::{
-    file::{Declaration, TemplatePolicy, TemplateScope},
-    lang::js::L2IrProducer,
-};
-use vize_l3::decision::{build_dom_file_decisions, dom::DomUnsupported};
-use vize_l4::{
+use vize_compiler_emitter::{
     module::{ModuleParts, RenderFunctionName, assemble, assemble_template},
     runtime::{Runtime, vocabulary},
     targets::dom::{DomErrorKind, emit_file},
     write::{EmitDocument, NoLinks, Recorded},
 };
+use vize_ir_l1::embed::Lang;
+use vize_ir_l1_to_l2::native::NativeComponent;
+use vize_ir_l2::{
+    file::{Declaration, TemplatePolicy, TemplateScope},
+    lang::js::L2IrProducer,
+};
+use vize_ir_l3::decision::{build_dom_file_decisions, dom::DomUnsupported};
+use vize_shared_lib::{Allocator, SourceRoot};
 
 #[derive(Clone, Copy)]
 struct DiagnosticValues;
@@ -23,7 +23,7 @@ impl TemplatePolicy for DiagnosticValues {
     }
 }
 
-fn file<'a>(arena: &'a Allocator, source: &'a str) -> vize_l2::file::L2Ir<'a> {
+fn file<'a>(arena: &'a Allocator, source: &'a str) -> vize_ir_l2::file::L2Ir<'a> {
     let block = SourceRoot::new(source).unwrap().block(source, 0).unwrap();
     let native = NativeComponent::parse_in(arena, block).unwrap();
     let mut producer = L2IrProducer::new(arena, source).unwrap();

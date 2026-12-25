@@ -212,7 +212,7 @@ fn the_run_scan_matches_the_byte_scan() {
         (state % bound as u64) as usize
     };
     for round in 0..20_000 {
-        let mut text = vize_l0::String::default();
+        let mut text = vize_shared_lib::String::default();
         for _ in 0..next(24) + 1 {
             text.push_str(PIECES[next(PIECES.len())]);
         }

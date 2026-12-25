@@ -26,10 +26,10 @@ const [vp, ...argv] = browser.run.split(" ") as string[];
 
 test("the HMR task retains its original build and all browser cases without caching a session", () => {
   const manifest = JSON.parse(
-    readFileSync(path.join(repo, "npm/builder/rspack/package.json"), "utf8"),
+    readFileSync(path.join(repo, "builders/rspack/package.json"), "utf8"),
   );
   assert.equal(
-    packageScripts("npm/builder/rspack", manifest.scripts)["test:hmr"],
+    packageScripts("builders/rspack", manifest.scripts)["test:hmr"],
     "pnpm build && node --test test/hmr.test.mjs",
   );
   assert.equal(vp, "vp");

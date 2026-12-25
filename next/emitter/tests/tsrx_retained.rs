@@ -1,6 +1,6 @@
 #![cfg(feature = "retained-tsrx")]
-use vize_l1_to_l2::lower::tsrx::with_prepared;
-use vize_l4::lang::tsrx::{CompileOptions, Target, compile, compile_prepared};
+use vize_compiler_emitter::lang::tsrx::{CompileOptions, Target, compile, compile_prepared};
+use vize_ir_l1_to_l2::lower::tsrx::with_prepared;
 
 #[test]
 fn target_capabilities_and_stage_refusal_precedence_match_the_compiler() {

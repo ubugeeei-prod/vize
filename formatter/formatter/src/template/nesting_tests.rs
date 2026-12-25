@@ -4,7 +4,7 @@
 use super::formatter::nesting::{MAX_ELEMENT_NESTING_DEPTH, NESTING_DEPTH_ERROR};
 use super::{format_template_content, format_template_content_preserving_text};
 use crate::{FormatError, FormatOptions, VueVersion};
-use vize_l0::expression_guard::MAX_EXPRESSION_NESTING_DEPTH;
+use vize_shared_lib::expression_guard::MAX_EXPRESSION_NESTING_DEPTH;
 
 /// `depth` open elements around one self-closing leaf, one tag per line.
 ///
@@ -52,14 +52,14 @@ fn first_difference(actual: &str, expected: &str) -> Option<(usize, String, Stri
 }
 
 #[track_caller]
-fn assert_nesting_depth_error(result: Result<vize_l0::String, FormatError>) {
+fn assert_nesting_depth_error(result: Result<vize_shared_lib::String, FormatError>) {
     let Err(FormatError::TemplateFormatError(message)) = result else {
         panic!("nesting past the limit must be a template format error");
     };
     assert_eq!(message.as_str(), NESTING_DEPTH_ERROR);
 }
 
-fn format(source: &str) -> vize_l0::String {
+fn format(source: &str) -> vize_shared_lib::String {
     format_template_content(source, &FormatOptions::default()).unwrap()
 }
 

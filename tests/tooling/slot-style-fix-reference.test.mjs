@@ -89,7 +89,7 @@ await test("7905 slot contracts retain whole original carriers, edits and comple
     assert.deepEqual(wholeJson(entry, true), wholeJson(entry));
   }
   const booleanCases = fs.readFileSync(
-    path.join(root, "crates/vize_patina/tests/fixtures/issue-7905/cases.json"),
+    path.join(root, "linter/linter/tests/fixtures/issue-7905/cases.json"),
   );
   assert.equal(JSON.parse(booleanCases).length, 21);
   assert.equal(

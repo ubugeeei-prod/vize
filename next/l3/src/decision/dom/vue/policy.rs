@@ -1,7 +1,7 @@
 //! Private policies specialize the existing complete occurrence check.
 
 use super::VueReadKind;
-use vize_l2::{
+use vize_ir_l2::{
     file::{BindingRef, DeclarationKind, vue::VueExposure},
     resolution::{Occurrence, Usage},
 };

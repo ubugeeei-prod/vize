@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_dom/src/tests.rs
+source: compiler/vdom/src/tests.rs
 assertion_line: 504
 expression: full.as_str()
 ---

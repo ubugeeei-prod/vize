@@ -1,6 +1,6 @@
 use super::{fixture, profile};
-use vize_l0::String;
-use vize_patina::TextEdit;
+use vize_linter::TextEdit;
+use vize_shared_lib::String;
 
 #[test]
 #[ignore = "paired optimized one/two edit comparison on large retained sources"]
@@ -11,12 +11,12 @@ fn paired_fix_batches_large_source() {
             source.push_str("0123456789α🙂\n");
         }
         profile(
-            &vize_l0::cstr!("{label} one"),
+            &vize_shared_lib::cstr!("{label} one"),
             &source,
             fixture(vec![TextEdit::replace(0, 3, "a")]),
         );
         profile(
-            &vize_l0::cstr!("{label} two"),
+            &vize_shared_lib::cstr!("{label} two"),
             &source,
             fixture(vec![
                 TextEdit::insert(0, "!"),

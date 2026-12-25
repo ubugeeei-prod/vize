@@ -7,7 +7,7 @@ use crate::virtual_ts::expressions::{
 };
 use crate::virtual_ts::{VizeMapping, template_binding_access::TemplateBindingAccess};
 use vize_carton::{append, cstr};
-use vize_croquis::TemplateExpression;
+use vize_semantic::TemplateExpression;
 
 struct BranchContext<'a, 'b> {
     exprs: &'a [&'b TemplateExpression],

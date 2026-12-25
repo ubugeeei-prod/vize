@@ -1,7 +1,7 @@
 //! An explicit `useTemplateRef` import from `#imports` (#13319).
 
 use serde_json::{Value, json};
-use vize_l0::path::canonicalize_non_verbatim;
+use vize_shared_lib::path::canonicalize_non_verbatim;
 
 use super::test_support::{exchange, frames, initialize_request, open_project_request};
 
@@ -16,7 +16,7 @@ const form = useTemplateRef("form")
 </template>
 "##;
 
-fn open_and_transform(imports: &str) -> (Value, vize_l0::String) {
+fn open_and_transform(imports: &str) -> (Value, vize_shared_lib::String) {
     let directory = tempfile::tempdir().unwrap();
     let declaration = directory.path().join("imports.d.ts");
     std::fs::write(&declaration, imports).unwrap();

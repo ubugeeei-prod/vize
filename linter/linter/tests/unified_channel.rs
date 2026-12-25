@@ -1,15 +1,15 @@
 //! P4-6c: Patina diagnostics on the unified channel, pinned as whole
-//! `vize_l0::diag::Diagnostic` values — severity by the rule's
+//! `vize_shared_lib::diag::Diagnostic` values — severity by the rule's
 //! contract, the exemption an unwitnessed error reports under, the stage,
 //! the span and every structured part.
 
 #![expect(clippy::expect_used, reason = "tests assert by panicking")]
 
-use vize_l0::diag::{Advisory, Diagnostic, DiagnosticPart, PartKind, Stage};
-use vize_l0::{SourceRoot, Span};
-use vize_patina::output::unified::{UnifiedError, to_unified};
-use vize_patina::rule_contracts::contract_for;
-use vize_patina::{Fix, LintDiagnostic, TextEdit};
+use vize_linter::output::unified::{UnifiedError, to_unified};
+use vize_linter::rule_contracts::contract_for;
+use vize_linter::{Fix, LintDiagnostic, TextEdit};
+use vize_shared_lib::diag::{Advisory, Diagnostic, DiagnosticPart, PartKind, Stage};
+use vize_shared_lib::{SourceRoot, Span};
 
 const SOURCE: &str = "<template>\n  <div v-if>ok</div>\n</template>\n";
 
@@ -92,7 +92,7 @@ fn configuration_cannot_make_a_heuristic_rule_an_error() {
     let unified = to_unified(&demoted, root()).expect("convertible");
     assert_eq!(
         (unified.severity(), unified.exemption()),
-        (vize_l0::diag::Severity::Warning, None)
+        (vize_shared_lib::diag::Severity::Warning, None)
     );
 }
 
@@ -115,7 +115,7 @@ fn parser_errors_are_surface_diagnostics_under_their_parser_rows() {
     let sfc = to_unified(&sfc, root()).expect("convertible");
     let script = LintDiagnostic::error("parser/script", "Unexpected token", 13, 16);
     let script = to_unified(&script, root()).expect("convertible");
-    assert_eq!(script.span, vize_l0::Span::new(13, 16));
+    assert_eq!(script.span, vize_shared_lib::Span::new(13, 16));
     assert_eq!(
         [
             (template.stage, exemption_code(&template)),

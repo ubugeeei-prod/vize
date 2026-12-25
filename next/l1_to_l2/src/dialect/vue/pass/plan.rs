@@ -1,10 +1,10 @@
 // Artifact-scoped L2 transform plans selected by Vue legalization policy.
 // Module documentation remains on the compatibility owner.
 
-use vize_l0::pass::{PassDesc, Pipeline};
+use vize_shared_lib::pass::{PassDesc, Pipeline};
 
 use crate::lower::LegacyCaps;
-use vize_l2::artifact::LoweringFeatures;
+use vize_ir_l2::artifact::LoweringFeatures;
 
 use super::{L2_STAGE, cfg, hoist, legacy, vmodel, vslot};
 
@@ -191,13 +191,13 @@ mod tests {
     };
     use crate::lower::LegacyCaps;
     use crate::pass::{TRANSFORM, TRANSFORM_PASSES, TransformProfile, cfg, hoist, legacy, vmodel};
-    use vize_l2::artifact::{LoweringFeatures, OpFamily};
+    use vize_ir_l2::artifact::{LoweringFeatures, OpFamily};
 
     /// The profile every emitter runs under: neither optional analysis.
     const EMIT: TransformProfile = TransformProfile::DEFAULT
         .without_static_analysis()
         .without_complexity_analysis();
-    use vize_l0::config::VueVersion;
+    use vize_shared_lib::config::VueVersion;
 
     const EVERY: [OpFamily; 5] = [
         OpFamily::If,
@@ -220,7 +220,7 @@ mod tests {
     fn default_pipeline_for(
         caps: LegacyCaps,
         features: LoweringFeatures,
-    ) -> vize_l0::pass::Pipeline {
+    ) -> vize_shared_lib::pass::Pipeline {
         pipeline_for_profile(caps, features, TransformProfile::DEFAULT)
     }
 
@@ -229,7 +229,7 @@ mod tests {
     /// separate module, so `davinci-storage-policy`'s `cfg(test)` masking
     /// does not reach it.
     #[track_caller]
-    fn assert_names(pipeline: &vize_l0::pass::Pipeline, expected: &[&str]) {
+    fn assert_names(pipeline: &vize_shared_lib::pass::Pipeline, expected: &[&str]) {
         assert_eq!(
             pipeline.passes.len(),
             expected.len(),

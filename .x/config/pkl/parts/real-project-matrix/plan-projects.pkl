@@ -17,6 +17,6 @@ steps = new Listing {
     name = "Name every project in its fixture partition"
     id = "projects"
     env { SELECTED_PROJECT = "${{ inputs.project || '' }}" }
-    run = #"node tools/support/compat/github/real-project-matrix-plan.ts matrix --project "$SELECTED_PROJECT""#
+    run = #"node .x/support/compat/github/real-project-matrix-plan.ts matrix --project "$SELECTED_PROJECT""#
   }
 }

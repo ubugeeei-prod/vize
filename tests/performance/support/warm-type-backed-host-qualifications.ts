@@ -20,7 +20,7 @@ import {
   qualifyStarListingBD,
   qualifyStarListingSDK,
   qualifyStarListingMain,
-} from "../../../tools/support/compat/github/empty-vue-star-listing-source.mjs";
+} from "../../../.x/support/compat/github/empty-vue-star-listing-source.mjs";
 
 /** Compose finite qualifications without changing existing path/timing authorities. */
 export function qualifyHostMoves(

@@ -3,12 +3,12 @@
 //! with no `_` arm on purpose — a new op, binding or expression variant must
 //! break this file loudly, never be left unshifted.
 
-use vize_l0::Span;
-use vize_l0::diag::Diagnostic;
-use vize_l2::dump::{
+use vize_ir_l2::dump::{
     Attribute as DumpAttribute, Binding as DumpBinding, Expr as DumpExpr,
     ForBinding as DumpForBinding, Name as DumpName, Op as DumpOp,
 };
+use vize_shared_lib::Span;
+use vize_shared_lib::diag::Diagnostic;
 
 use super::region::RegionLowering;
 
@@ -234,8 +234,8 @@ mod tests {
 
     use super::shifted;
     use crate::snapshot::region::RegionLowering;
-    use vize_l0::{Span, String};
-    use vize_l2::dump::{Expr, Interpolation, Op, OriginalFor};
+    use vize_ir_l2::dump::{Expr, Interpolation, Op, OriginalFor};
+    use vize_shared_lib::{Span, String};
 
     fn original_region(start: u32) -> RegionLowering {
         RegionLowering {

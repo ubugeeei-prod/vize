@@ -7,10 +7,10 @@
     reason = "VirtualDocument fields store std String"
 )]
 
-use vize_atelier_sfc::SfcStyleBlock;
+use vize_compiler_sfc::SfcStyleBlock;
 
 use super::{ProjectionMapping, SourceRange, VirtualDocument, VirtualLanguage, VizeMapping};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 /// Style code generator.
 pub struct StyleCodeGenerator {
@@ -115,7 +115,7 @@ impl StyleMetadata {
 mod tests {
     use super::{StyleCodeGenerator, StyleMetadata};
     use std::borrow::Cow;
-    use vize_atelier_sfc::{BlockLocation, SfcStyleBlock};
+    use vize_compiler_sfc::{BlockLocation, SfcStyleBlock};
 
     fn make_style_block(content: &str, scoped: bool) -> SfcStyleBlock<'static> {
         SfcStyleBlock {

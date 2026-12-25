@@ -1,7 +1,7 @@
 //! Authored markup the legacy parser diagnoses although L1 and L2 accept it
 //! silently. An admitted source skips the legacy parser, so it has none.
 
-use vize_l3::{
+use vize_ir_l3::{
     op::{L3Ir, OpKind},
     operand::OperandRole,
 };
@@ -123,7 +123,7 @@ fn scan(
     allocator: &vize_carton::Allocator,
     source: &str,
     l3ir: &L3Ir<'_>,
-    mut reproduced: impl FnMut(&vize_l3::op::Op, &str) -> bool,
+    mut reproduced: impl FnMut(&vize_ir_l3::op::Op, &str) -> bool,
 ) -> bool {
     let mut bindings = vize_carton::Vec::with_capacity_in(l3ir.ops.len(), &allocator);
     bindings.resize(l3ir.ops.len(), false);

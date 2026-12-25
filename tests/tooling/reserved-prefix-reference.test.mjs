@@ -1,3 +1,4 @@
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -113,7 +114,7 @@ await test("reserved membership authority retains full references, initial failu
     is(primary[key].sha256, frozen[primary[key].path]);
   }
   const whole = primary.observer.wholeJson;
-  bytesMatch(fs.readFileSync(path.join(root, whole.path)), whole);
+  bytesMatch(fs.readFileSync(recordedSource(whole.path)), whole);
   eq(primary.sourceParent, corpus.sourceParent);
   is(primary.sourceParent.commit, "30637987a17857bdb69a7a0f33b72d5cc36422d2");
   const reserved =

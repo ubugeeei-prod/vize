@@ -5,8 +5,8 @@
 mod common;
 
 use common::{as_attribute, as_directive, as_element, lower_one, lower_one_tsx, simple_content};
-use vize_l0::Allocator;
-use vize_relief::{ElementType, ExpressionNode, TemplateChildNode};
+use vize_ast::{ElementType, ExpressionNode, TemplateChildNode};
+use vize_shared_lib::Allocator;
 
 fn expr_text<'a>(expr: &'a ExpressionNode<'a>) -> &'a str {
     simple_content(expr)
@@ -197,7 +197,7 @@ fn scoped_style_extraction_removes_style_child_and_keeps_interpolations() {
   </>
 );"#;
     let out =
-        vize_atelier_jsx::lower_source(&bump, bump.as_oxc(), src, vize_atelier_jsx::JsxLang::Tsx);
+        vize_compiler_jsx::lower_source(&bump, bump.as_oxc(), src, vize_compiler_jsx::JsxLang::Tsx);
     assert!(!out.has_errors(), "diagnostics: {:?}", out.diagnostics);
     assert_eq!(out.roots.len(), 1);
 

@@ -18,7 +18,7 @@ import {
   inspectFixture,
   readPinnedFixtures,
   selectFixtures,
-} from "../../tools/support/compat/fixtures/fixture-fetch.ts";
+} from "../../.x/support/compat/fixtures/fixture-fetch.ts";
 import {
   git,
   initializeUpstream,

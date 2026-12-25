@@ -84,7 +84,7 @@ pub(in crate::batch) enum VueStarTarget<'a> {
     Empty,
     /// The component's authored named exports, which exclude the declarations
     /// the virtual module generates for it (`Props`, `Emits`, `Slots`, ...).
-    Names(&'a [vize_croquis::script_parser::AuthoredModuleExport]),
+    Names(&'a [vize_semantic::script_parser::AuthoredModuleExport]),
 }
 
 /// Replay only captured original star bytes onto their original literal baseline.
@@ -201,7 +201,7 @@ fn mentions_identifier(code: &str, name: &str) -> bool {
 /// `{ value, type Props }` for an ordinary star; an `export type *` star makes
 /// every name type-only already, so its list carries no modifiers.
 fn named_star_replacement(
-    names: &[vize_croquis::script_parser::AuthoredModuleExport],
+    names: &[vize_semantic::script_parser::AuthoredModuleExport],
     type_star: bool,
 ) -> String {
     if names.is_empty() {

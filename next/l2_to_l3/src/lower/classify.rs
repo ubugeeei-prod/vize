@@ -1,7 +1,7 @@
 use crate::PartitionKind;
-use vize_l0::Span;
-use vize_l2::op as l2;
-use vize_l3::op::OpKind;
+use vize_ir_l2::op as l2;
+use vize_ir_l3::op::OpKind;
+use vize_shared_lib::Span;
 
 pub(super) fn binding_kind(binding: &l2::BindingOp<'_>) -> OpKind {
     match binding {

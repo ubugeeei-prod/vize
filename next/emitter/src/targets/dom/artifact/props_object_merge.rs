@@ -3,7 +3,7 @@
 use crate::targets::dom::artifact::buf::DomLinks;
 use core::hash::BuildHasher;
 
-use vize_l0::{FxHashMap, SmallVec, String};
+use vize_shared_lib::{FxHashMap, SmallVec, String};
 
 use super::js::push_ident_key;
 use super::model_key::ModelUpdateKey;

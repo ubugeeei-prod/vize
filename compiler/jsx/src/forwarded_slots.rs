@@ -6,7 +6,7 @@
 //! public raw-slots argument. SSR's legacy fallback cannot represent it and
 //! must retain the diagnostic rather than silently drop the directive.
 
-use vize_relief::{ElementNode, PropNode, RootNode, SourceLocation, TemplateChildNode};
+use vize_ast::{ElementNode, PropNode, RootNode, SourceLocation, TemplateChildNode};
 
 use crate::diagnostics::JsxDiagnostic;
 

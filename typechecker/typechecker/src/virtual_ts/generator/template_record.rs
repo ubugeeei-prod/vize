@@ -9,8 +9,8 @@
 use super::fallthrough::{FallthroughComponentScope, ForwardedRoots};
 use crate::virtual_ts::helpers::shared_types::TEMPLATE_REF_INSTANCE;
 use crate::virtual_ts::scope::{REFS_RETURN_KEY, SLOTS_RETURN_KEY, instantiated_ref_starts};
+use vize_ast::RootNode;
 use vize_carton::{String, append};
-use vize_relief::RootNode;
 
 /// The type of the template's own `$refs` and of the public instance's.
 const DOLLAR_REFS_TYPE: &str = "$DollarRefs";
@@ -47,7 +47,7 @@ impl TemplateRecord {
             forwarded: ForwardedRoots::plan(scope, template_ast, generic),
             infer_model_emits: scope.checks.strict_v_model
                 && scope.checks.check_emits
-                && vize_croquis::facts::component_usage_slice(scope.summary)
+                && vize_semantic::facts::component_usage_slice(scope.summary)
                     .iter()
                     .any(|usage| {
                         usage.props.iter().any(|prop| {

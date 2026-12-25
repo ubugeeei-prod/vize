@@ -1,9 +1,9 @@
 //! Dual-run instrumentation for the Davinci differential lane (split from
 //! `retained.rs` under the source budget; see the module docs there).
-//! Counter pattern mirrors `vize_croquis::drawer::differential`.
+//! Counter pattern mirrors `vize_semantic::drawer::differential`.
 //!
 //! Compiled unconditionally (a few atomics, dead in production) so the
-//! cfg-gated comparators in this crate *and* in `vize_atelier_vapor` can
+//! cfg-gated comparators in this crate *and* in `vize_compiler_vapor` can
 //! record into one set of counters regardless of which crate's `test` cfg
 //! or `legacy-differential` feature armed them.
 //!

@@ -1,8 +1,8 @@
 use alloc::vec::Vec;
 
-use vize_l0::String;
-use vize_l0::diag::{PartKind, Severity};
-use vize_l1::markup::pug::PugProfile;
+use vize_ir_l1::markup::pug::PugProfile;
+use vize_shared_lib::String;
+use vize_shared_lib::diag::{PartKind, Severity};
 
 use crate::lower::pug::{PugRendering, PugTemplate, derive_template_source_profiled};
 

@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 import { createHash } from "node:crypto";
-import { sha256 } from "../../../tools/benchmarks/scripts/level-memory-lib.mjs";
+import { sha256 } from "../../../.x/benchmarks/scripts/level-memory-lib.mjs";
+import { rustPackageDirectory } from "../../../.x/support/repository-layout.ts";
 
 export const write = (file, value) => {
   fs.mkdirSync(path.dirname(file), { recursive: true });
@@ -28,11 +29,9 @@ export function listing(root) {
 export function sourcePathFor(repo, root, suite) {
   const directory =
     suite.pkg === "davinci_harness"
-      ? "tools/benchmarks/crates"
-      : fs.existsSync(path.join(repo, "davinci", suite.pkg))
-        ? "davinci"
-        : "crates";
-  return path.join(root, directory, suite.pkg, "benches", `${suite.bench}.rs`);
+      ? ".x/benchmarks/crates/davinci_harness"
+      : rustPackageDirectory(repo, suite.pkg);
+  return path.join(root, directory, "benches", `${suite.bench}.rs`);
 }
 
 export function fixtureProcessRecorder(image, tool) {
@@ -116,7 +115,7 @@ export function fixtureReportWriter({ arms, out, authority, budgets, measurement
         window: identity.window,
       },
       raw_sha256: sha256(raw),
-      file: path.join(arm.root, "tools/benchmarks/results/davinci", `${id}.json`),
+      file: path.join(arm.root, ".x/benchmarks/results/next", `${id}.json`),
       raw_file: rawFile,
     };
     measurement.measurements[name][repetition - 1][id] = row;

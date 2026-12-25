@@ -1,6 +1,6 @@
-use vize_croquis::{Analyzer, AnalyzerOptions, Croquis};
-use vize_l0::{Allocator, CompactString, FxHashSet, String, cstr};
-use vize_relief::BindingType;
+use vize_ast::BindingType;
+use vize_semantic::{Analyzer, AnalyzerOptions, Croquis};
+use vize_shared_lib::{Allocator, CompactString, FxHashSet, String, cstr};
 
 use super::super::super::template_record::TemplateRecord;
 use crate::virtual_ts::{
@@ -8,7 +8,7 @@ use crate::virtual_ts::{
     types::{VirtualTsCheckOptions, VirtualTsOptions},
 };
 
-fn registry_of(template: &str) -> Option<vize_l0::String> {
+fn registry_of(template: &str) -> Option<vize_shared_lib::String> {
     registry_for(
         "import { useTemplateRef } from 'vue';\nconst box = useTemplateRef('box')",
         template,
@@ -48,8 +48,8 @@ fn registry_checked(
     (summary, options): (&Croquis, &VirtualTsOptions),
     checked: (VirtualTsCheckOptions, &TemplateRecord),
 ) -> Option<super::TemplateRefRegistry> {
-    let allocator = vize_l0::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let allocator = vize_shared_lib::Allocator::new();
+    let (root, _) = vize_parser::parse(&allocator, template);
     super::template_ref_registry(
         summary,
         options,
@@ -339,7 +339,7 @@ const inner = useTemplateRef("inner");
 "#;
     let template = r#"<component :is="is" ref="inner" />"#;
     let allocator = Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);
@@ -369,7 +369,7 @@ const inner = useTemplateRef("inner");
 "#;
     let template = r#"<component :is="current.component" ref="inner" />"#;
     let allocator = Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let croquis = Croquis::default();
     let registry = super::template_ref_registry(
         &croquis,
@@ -398,7 +398,7 @@ const root = useTemplateRef("root");
 "#;
     let template = r#"<component :is="condition ? Child : 'div'" ref="root" />"#;
     let allocator = Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let (root, _) = vize_parser::parse(&allocator, template);
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
     analyzer.analyze_script_setup(script);
     analyzer.analyze_template(&root);

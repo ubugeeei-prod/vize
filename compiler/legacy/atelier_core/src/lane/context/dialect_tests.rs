@@ -2,8 +2,8 @@
 mod tests {
     use crate::lane::TransformContext;
     use crate::options::TransformOptions;
-    use vize_l0::Allocator;
-    use vize_l0::config::VueVersion;
+    use vize_shared_lib::Allocator;
+    use vize_shared_lib::config::VueVersion;
 
     #[test]
     fn legacy_capabilities_follow_current_options_without_stale_context_state() {

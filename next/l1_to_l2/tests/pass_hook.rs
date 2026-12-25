@@ -3,19 +3,19 @@
 //! post-pass L2 tree, and it only observes - the facts, diagnostics and
 //! folio equal the hook-free `run_transform` run exactly.
 
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l0::pass::BudgetObserver;
-use vize_l0::{Allocator, String};
-use vize_l1_to_l2::lower;
-use vize_l1_to_l2::pass::{TransformProfile, run_transform, run_transform_with_pass_hook};
-use vize_l2::dump::Page as L2Page;
+use vize_ir_l1_to_l2::lower;
+use vize_ir_l1_to_l2::pass::{TransformProfile, run_transform, run_transform_with_pass_hook};
+use vize_ir_l2::dump::Page as L2Page;
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
+use vize_shared_lib::pass::BudgetObserver;
+use vize_shared_lib::{Allocator, String};
 
 const SOURCE: &str = r#"<Comp v-model="x"><template #a>hi</template></Comp><p>{{ y }}</p>"#;
 
 #[test]
 fn the_hook_sees_every_executed_pass_in_order_with_the_post_pass_tree() {
     let allocator = Allocator::default();
-    let (tree, errors) = vize_l1::markup::parse(&allocator, SOURCE);
+    let (tree, errors) = vize_ir_l1::markup::parse(&allocator, SOURCE);
     let mut lowered = lower(&allocator, &tree, &errors);
     let before = L2Page::of(&lowered.artifact.root.ops).print_to_string(DumpMode::Full);
 
@@ -63,7 +63,7 @@ fn the_hook_sees_every_executed_pass_in_order_with_the_post_pass_tree() {
 #[test]
 fn the_hook_only_observes() {
     let allocator = Allocator::default();
-    let (tree, errors) = vize_l1::markup::parse(&allocator, SOURCE);
+    let (tree, errors) = vize_ir_l1::markup::parse(&allocator, SOURCE);
     let mut hooked = lower(&allocator, &tree, &errors);
     let mut plain = lower(&allocator, &tree, &errors);
 

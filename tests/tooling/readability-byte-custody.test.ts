@@ -12,7 +12,7 @@ import {
   parseRegistry,
   registryPath,
   renderRegistry,
-} from "../../tools/ci/commands/byte-custody.ts";
+} from "../../.x/ci/commands/byte-custody.ts";
 
 function repository(files: Record<string, string>): string {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "vize-custody-"));
@@ -54,7 +54,7 @@ test("a pinned source must be registered, and registering it settles the check",
     },
   ]);
 
-  fs.mkdirSync(path.join(root, "tools/config"), { recursive: true });
+  fs.mkdirSync(path.join(root, ".x/config"), { recursive: true });
   fs.writeFileSync(path.join(root, registryPath), renderRegistry(first.next));
   execFileSync("git", ["add", "."], { cwd: root });
   const registry = parseRegistry(fs.readFileSync(path.join(root, registryPath), "utf8"));
@@ -154,7 +154,7 @@ test("freezing requires a tracked regular fixture with every recorded digest", (
   const frozen = checkCustody(root, registry);
   assert.deepEqual(frozen.problems, []);
   assert.deepEqual(frozen.next, []);
-  fs.mkdirSync(path.join(root, "tools/config"), { recursive: true });
+  fs.mkdirSync(path.join(root, ".x/config"), { recursive: true });
   fs.writeFileSync(path.join(root, registryPath), renderRegistry(original));
   assert.equal(custodyMain(["--write"], root), 0);
   assert.equal(parseRegistry(fs.readFileSync(path.join(root, registryPath), "utf8")).size, 0);

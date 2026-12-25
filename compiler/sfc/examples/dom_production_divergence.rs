@@ -11,9 +11,9 @@
 
 use std::process::ExitCode;
 
-use vize_atelier_sfc::dom_differential::diff::production_divergence;
-use vize_atelier_sfc::dom_differential::shapes::Shape;
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
+use vize_compiler_sfc::dom_differential::diff::production_divergence;
+use vize_compiler_sfc::dom_differential::shapes::Shape;
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
 
 fn usage() -> ExitCode {
     eprintln!("usage: dom_production_divergence --shape dom_inline|dom_module [--name NAME] FILE");

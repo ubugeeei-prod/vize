@@ -5,7 +5,7 @@
   "sourceRevisionAtBuild": "6cc3b521cfdbf398c94b5848b6b349350a96663c",
   "formatterSourceReference": "4ec0547a8667f3a94a8e2a9a8344c70c7ae80980",
   "testSource": {
-    "path": "crates/vize_glyph/tests/fix_history_template_gaps.rs",
+    "path": "formatter/formatter/tests/fix_history_template_gaps.rs",
     "sha256": "02bd83fe34c6d0d9327782f5f03606dfa16479fb41d01ac58c844b60949611fc"
   },
   "cargoLockSha256": "be4568371f14f946452111a604efb3d2b6c1ebd10632b1f227f44ae69dca6df9",

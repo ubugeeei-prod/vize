@@ -12,7 +12,7 @@ pub use crate::framework::vue::{
 use crate::framework::vue::{OptionsAnalysis, OrdinaryAnalysis, SetupAnalysis};
 use alloc::boxed::Box;
 use core::ops::Deref;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 mod producer;
 #[cfg(test)]

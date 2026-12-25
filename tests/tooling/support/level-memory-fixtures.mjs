@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import * as memory from "../../../tools/benchmarks/scripts/level-memory-lib.mjs";
+import * as memory from "../../../.x/benchmarks/scripts/level-memory-lib.mjs";
 
 const repository = fileURLToPath(new URL("../../..", import.meta.url));
 export const report = (id) => ({
@@ -19,7 +19,7 @@ export const report = (id) => ({
 export function fixture(t) {
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "level-memory-law-")));
   t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const dir = path.join(root, "tools/benchmarks/results/davinci");
+  const dir = path.join(root, ".x/benchmarks/results/next");
   fs.mkdirSync(dir, { recursive: true });
   const identities = new Map(
     ["one", "two"].map((id) => [
@@ -64,7 +64,7 @@ export function sourceHarnessFixture(t, version, existingRoot) {
     existingRoot ??
     fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "memory-source-harness-")));
   if (existingRoot === undefined) t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-  const directory = path.join(root, "tools/benchmarks/crates/davinci_harness");
+  const directory = path.join(root, ".x/benchmarks/crates/davinci_harness");
   fs.mkdirSync(path.join(directory, "src"), { recursive: true });
   fs.writeFileSync(path.join(root, "Cargo.toml"), `[workspace.package]\nversion = "${version}"\n`);
   const manifest = path.join(directory, "Cargo.toml");
@@ -73,8 +73,8 @@ export function sourceHarnessFixture(t, version, existingRoot) {
   fs.writeFileSync(source, 'pub const VERSION: &str = env!("CARGO_PKG_VERSION");\n');
   const sourcePaths = [
     "Cargo.toml",
-    "tools/benchmarks/crates/davinci_harness/Cargo.toml",
-    "tools/benchmarks/crates/davinci_harness/src/lib.rs",
+    ".x/benchmarks/crates/davinci_harness/Cargo.toml",
+    ".x/benchmarks/crates/davinci_harness/src/lib.rs",
   ];
   const wholeTree = sourcePaths
     .map((relative) => {

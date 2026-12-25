@@ -5,8 +5,8 @@ use super::settings::TailwindConfig;
 use crate::linter::{LintResult, Linter};
 use crate::rule::{Rule, RuleRegistry};
 use std::path::PathBuf;
-use vize_l0::String;
-use vize_l0::config::{TailwindEntry, TailwindSettings};
+use vize_shared_lib::String;
+use vize_shared_lib::config::{TailwindEntry, TailwindSettings};
 
 /// `class` with Tailwind's answer: whether it is known and what it sets.
 pub(super) type Seed<'a> = (&'a str, bool, Option<&'a str>);

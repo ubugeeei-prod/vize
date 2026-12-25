@@ -4,7 +4,7 @@
 //! Corsa build, flag set or host: a key covering less than the session's
 //! inputs is a cache-corruption bug, not a performance detail. The key is
 //! therefore the P5-1b ambient manifest's fingerprint for the
-//! `corsa.session` artifact (`docs/davinci/plan/key-manifests.md`), which
+//! `corsa.session` artifact (`docs/next/plan/key-manifests.md`), which
 //! folds **exactly** these inputs — the fold refuses a missing or an extra
 //! one:
 //!
@@ -24,7 +24,7 @@ use core::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use vize_carton::String;
-use vize_l0::key::manifest::{AmbientInput, CachedArtifact, KeyManifest};
+use vize_shared_lib::key::manifest::{AmbientInput, CachedArtifact, KeyManifest};
 
 mod chain;
 mod lifecycle;

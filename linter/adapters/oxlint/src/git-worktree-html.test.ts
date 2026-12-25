@@ -6,14 +6,14 @@ import { createRequire } from "node:module";
 import os from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
-import type { OxlintHtmlOptions, OxlintHtmlOutcome } from "../../../native/index.js";
+import type { OxlintHtmlOptions, OxlintHtmlOutcome } from "../../../../ffi/node/index.js";
 import { snapshot, plainHostEnvironment, readEvents } from "./test-support/html-cli-oracles.mjs";
 import { captureHtmlCustody } from "./cli/html-custody.ts";
 
 const repository = path.resolve(import.meta.dirname, "../../../..");
-const nativeDirectory = path.join(repository, "npm/native");
-const wrapper = path.join(repository, "npm/linter/oxlint/dist/cli.mjs");
-const plugin = path.join(repository, "npm/linter/oxlint/dist/index.mjs");
+const nativeDirectory = path.join(repository, "ffi/node");
+const wrapper = path.join(repository, "linter/adapters/oxlint/dist/cli.mjs");
+const plugin = path.join(repository, "linter/adapters/oxlint/dist/index.mjs");
 const require = createRequire(import.meta.url);
 const capturePath =
   process.env.VIZE_OXLINT_LINKED_WORKTREE_CAPTURE ??
@@ -84,7 +84,7 @@ before(() => {
   ) as NativeCustody;
   assert.equal(custody.schema, "vize.oxlint.source-native");
   assert.equal(custody.version, 1);
-  const history = require("../../../native/scripts/formatter-history-build.mts") as {
+  const history = require("../../../../ffi/node/scripts/formatter-history-build.mts") as {
     nativeHistoryReceipt(directory: string): string;
     validateNativeHistoryBuild(directory: string, receipt: unknown): void;
   };

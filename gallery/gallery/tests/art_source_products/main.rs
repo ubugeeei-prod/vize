@@ -4,7 +4,7 @@
     reason = "fixtures and serialization are verified in this test"
 )]
 
-use vize_musea::{
+use vize_gallery::{
     Allocator, ArtParseOptions, ArtSourceProducts,
     docs::{CatalogEntry, DocOptions, generate_component_doc},
     parse_art, parse_art_products, parse_art_status_warnings, transform_to_csf, transform_to_vue,

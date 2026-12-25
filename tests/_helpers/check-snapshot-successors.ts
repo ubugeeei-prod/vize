@@ -1,3 +1,4 @@
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -233,8 +234,8 @@ export function validateSnapshotBook(book: SnapshotBook, read: (file: string) =>
 }
 
 export function readSnapshotBook(repoRoot: string): SnapshotBook {
-  const bytes = fs.readFileSync(path.join(repoRoot, SNAPSHOT_BOOK));
-  return loadSnapshotBook(bytes, (file) => fs.readFileSync(path.join(repoRoot, file)));
+  const bytes = fs.readFileSync(recordedSource(SNAPSHOT_BOOK));
+  return loadSnapshotBook(bytes, (file) => fs.readFileSync(recordedSource(file)));
 }
 
 export function loadSnapshotBook(bytes: Buffer, read: (file: string) => Buffer): SnapshotBook {
@@ -264,7 +265,7 @@ export function readSnapshotSuccessor<T extends Record<string, unknown> | null>(
         input.commit,
       );
     } else {
-      const bytes = fs.readFileSync(path.join(repoRoot, input.path));
+      const bytes = fs.readFileSync(recordedSource(input.path));
       assert.equal(bytes.length, input.bytes, input.path);
       assert.equal(sha(bytes), input.sha256, input.path);
     }

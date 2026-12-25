@@ -18,14 +18,14 @@ import { parse } from "yaml";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const runtimeFiles = [
+  ".x/support/compat/github/comparison-base.ts",
+  ".x/support/compat/github/full-qualification-channel.ts",
+  ".x/support/compat/github/plan-check-inputs.ts",
+  ".x/support/github/opinionated-source-inputs.ts",
+  ".x/support/repository-layout.ts",
   "package.json",
-  "tools/support/compat/github/comparison-base.ts",
-  "tools/support/compat/github/full-qualification-channel.ts",
-  "tools/support/compat/github/plan-check-inputs.ts",
-  "tools/support/github/opinionated-source-inputs.ts",
-  "tools/support/repository-layout.ts",
 ];
-const plannerPath = "tools/support/compat/github/plan-check-inputs.ts";
+const plannerPath = ".x/support/compat/github/plan-check-inputs.ts";
 const workflow = parse(readAutomationPrograms(join(root, ".github/workflows/check.yml"), "utf8"));
 const job = workflow.jobs["iteration-plan"];
 const checkoutInputs = job.steps.find((step: { uses?: string }) =>

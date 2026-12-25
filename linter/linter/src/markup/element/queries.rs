@@ -8,9 +8,9 @@ use crate::markup::l2::binding::opens_v_pre;
 use crate::markup::l2::surface::{SurfaceDirective, attr_span};
 use crate::markup::l2::{L2ElementOp, L2Markup};
 use crate::markup::node::MarkupNode;
-use vize_l0::String;
-pub(in crate::markup) use vize_l1::framework::vue::version::v3::is_component_tag;
-use vize_relief::ElementNode;
+use vize_ast::ElementNode;
+pub(in crate::markup) use vize_ir_l1::framework::vue::version::v3::is_component_tag;
+use vize_shared_lib::String;
 
 impl<'a> MarkupElement<'a> {
     /// Find the first binding matching a [`MarkupBindingKind`] and argument
@@ -77,7 +77,7 @@ impl<'a> MarkupElement<'a> {
     /// consumed into an L2 list scope. An enclosing list is not evidence.
     /// Frozen `v-pre` spellings are plain attributes, as in the original parse.
     pub(crate) fn has_own_v_for(&self) -> bool {
-        let authored = |element: &vize_l1::markup::Element<'_>| {
+        let authored = |element: &vize_ir_l1::markup::Element<'_>| {
             element.open.attrs.iter().any(|attribute| {
                 SurfaceDirective::parse(attribute.name.text)
                     .is_some_and(|directive| directive.name == "for")
@@ -85,7 +85,7 @@ impl<'a> MarkupElement<'a> {
         };
         match self.inner {
             MarkupElementInner::Relief(element) => element.props.iter().any(|prop| {
-                matches!(prop, vize_relief::PropNode::Directive(directive) if directive.name == "for")
+                matches!(prop, vize_ast::PropNode::Directive(directive) if directive.name == "for")
             }),
             MarkupElementInner::Authored { element, frozen, .. }
             | MarkupElementInner::L2 {
@@ -127,7 +127,7 @@ impl<'a> MarkupElement<'a> {
         text
     }
 
-    /// The backing `vize_relief` element, when this element was projected from
+    /// The backing `vize_ast` element, when this element was projected from
     /// a Vue template. Lets a migrating rule fall back to concrete-node helpers
     /// for template-only cases while still sharing one entry point.
     pub fn as_relief(&self) -> Option<&'a ElementNode<'a>> {
@@ -143,7 +143,7 @@ impl<'a> MarkupElement<'a> {
 /// kept the op for) — Relief's `ElementType::Template` rule.
 pub(super) fn l2_template_is_special(
     op: L2ElementOp<'_>,
-    surface: Option<&vize_l1::markup::Element<'_>>,
+    surface: Option<&vize_ir_l1::markup::Element<'_>>,
     doc: &L2Markup<'_>,
 ) -> bool {
     match surface {
@@ -164,6 +164,6 @@ pub(super) fn l2_template_is_special(
         None => op
             .bindings()
             .iter()
-            .any(|binding| matches!(binding, vize_l2::op::BindingOp::SlotContent(_))),
+            .any(|binding| matches!(binding, vize_ir_l2::op::BindingOp::SlotContent(_))),
     }
 }

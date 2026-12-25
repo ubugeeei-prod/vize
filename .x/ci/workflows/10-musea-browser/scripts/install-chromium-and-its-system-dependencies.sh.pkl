@@ -10,6 +10,6 @@ commands {
   Acquire::IndexTargets::deb::DEP-11::DefaultEnabled "false";
   Acquire::IndexTargets::deb::CNF::DefaultEnabled "false";
   APT
-  vize-ci-apt-retry vp exec --filter './npm/builder/vite-musea' -- playwright install --with-deps chromium
+  vize-ci-apt-retry vp exec --filter './gallery/adapters/vite-plugin' -- playwright install --with-deps chromium
   """#
 }

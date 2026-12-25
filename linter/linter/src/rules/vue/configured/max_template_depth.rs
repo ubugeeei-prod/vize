@@ -5,9 +5,9 @@ use crate::diagnostic::Severity;
 use crate::ir::TemplateSyntax;
 use crate::markup::{MarkupContext, MarkupDocument, MarkupRule, MarkupTraversal};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l0::config::MaxTemplateDepthOptions;
-use vize_l0::cstr;
-use vize_relief::RootNode;
+use vize_ast::RootNode;
+use vize_shared_lib::config::MaxTemplateDepthOptions;
+use vize_shared_lib::cstr;
 
 use super::report_template;
 

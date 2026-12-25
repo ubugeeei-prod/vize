@@ -1,7 +1,7 @@
 use criterion::{BatchSize, Criterion};
 use std::{hint::black_box, path::PathBuf, time::Duration};
-use vize_canon::batch::{CompositeSourceMap, VirtualFile};
 use vize_carton::{FxHashMap, String};
+use vize_typechecker::batch::{CompositeSourceMap, VirtualFile};
 mod baseline;
 mod candidate;
 type Bins = Vec<(usize, Vec<usize>)>;

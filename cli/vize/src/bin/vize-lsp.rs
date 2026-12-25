@@ -2,7 +2,7 @@
 //! hands its command line to it.
 //!
 //! Cargo discovers this target from `src/bin`, so it has no `[[bin]]` entry
-//! and no `required-features`: `crates/vize/Cargo.toml` is a frozen reviewed
+//! and no `required-features`: `cli/vize/Cargo.toml` is a frozen reviewed
 //! product path. A build without `maestro` gets a stub that says so.
 
 #[cfg(feature = "maestro")]

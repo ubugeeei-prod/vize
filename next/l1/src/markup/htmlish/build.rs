@@ -17,7 +17,7 @@ pub(crate) mod scope;
 mod tag;
 
 use crate::markup::Namespace;
-use vize_l0::{Allocator, Box, Vec};
+use vize_shared_lib::{Allocator, Box, Vec};
 
 use crate::markup::htmlish::event::{Event, EventKind};
 use crate::markup::htmlish::surface::{
@@ -97,8 +97,8 @@ pub(crate) fn build<
         let encounter = src.len() as u32;
         for (start, end) in pending {
             b.errors.push(crate::markup::SurfaceError::at_encounter(
-                vize_l0::ErrorCode::MissingEndTag,
-                vize_l0::Span::new(start, end),
+                vize_shared_lib::ErrorCode::MissingEndTag,
+                vize_shared_lib::Span::new(start, end),
                 encounter,
             ));
         }
@@ -210,11 +210,11 @@ impl<'a, const RAW: bool, const TAG_FACTS: bool, const STRUCTURAL_DIAGNOSTICS: b
         (slice.as_ptr() as usize).saturating_sub(self.src.as_ptr() as usize) as u32
     }
 
-    fn open_span(&self, open: &OpenTag<'_>) -> vize_l0::Span {
+    fn open_span(&self, open: &OpenTag<'_>) -> vize_shared_lib::Span {
         let start = self.source_offset(open.lt_name.text);
         let gt_start = self.source_offset(open.gt.text);
         let end = gt_start.saturating_add(open.gt.text.len() as u32);
-        vize_l0::Span::new(start, end.max(start))
+        vize_shared_lib::Span::new(start, end.max(start))
     }
 
     fn missing_end_tag(&mut self, frame: &Frame<'_>) {
@@ -226,7 +226,7 @@ impl<'a, const RAW: bool, const TAG_FACTS: bool, const STRUCTURAL_DIAGNOSTICS: b
         if !crate::markup::htmlish::build::scope::can_omit_end_tag(tag) {
             let span = self.open_span(&frame.open);
             self.errors.push(crate::markup::SurfaceError::at_encounter(
-                vize_l0::ErrorCode::MissingEndTag,
+                vize_shared_lib::ErrorCode::MissingEndTag,
                 span,
                 self.cursor as u32,
             ));
@@ -306,8 +306,8 @@ impl<'a, const RAW: bool, const TAG_FACTS: bool, const STRUCTURAL_DIAGNOSTICS: b
         {
             let start = (ev.start as usize).saturating_sub(9) as u32;
             self.errors.push(crate::markup::SurfaceError::at(
-                vize_l0::ErrorCode::CdataInHtmlContent,
-                vize_l0::Span::new(start, start.saturating_add(1)),
+                vize_shared_lib::ErrorCode::CdataInHtmlContent,
+                vize_shared_lib::Span::new(start, start.saturating_add(1)),
             ));
         }
         let e = ev.end as usize;

@@ -19,9 +19,11 @@
 use crate::support;
 
 use vize_atelier_core::options::{BindingMetadata, BindingType, CodegenMode, CodegenOptions};
-use vize_atelier_dom::DomCompilerOptions;
-use vize_l0::FxHashMap;
-use vize_l4::targets::dom::artifact::{BindingKind, BindingTable, DomEmitMode, DomEmitOptions};
+use vize_compiler_emitter::targets::dom::artifact::{
+    BindingKind, BindingTable, DomEmitMode, DomEmitOptions,
+};
+use vize_compiler_vdom::DomCompilerOptions;
+use vize_shared_lib::FxHashMap;
 
 const BATTERY: &[(&str, &str)] = &[
     // The shape that reorders: the default body is authored first and
@@ -239,16 +241,17 @@ fn the_same_battery_agrees_without_cached_handlers() {
 fn a_named_slot_printed_first_takes_the_first_slot() {
     let metadata = metadata();
     let table = table(&metadata);
-    let allocator = vize_l0::Allocator::new();
+    let allocator = vize_shared_lib::Allocator::new();
     let slots = |src: &str| {
-        let assembled = vize_l4::targets::dom::artifact::emit_dom_source_with_options(
-            &allocator,
-            src,
-            vize_l1_to_l2::LegacyCaps::VUE3,
-            &emit_options(&table, true),
-        )
-        .expect("cache slot order witness must emit")
-        .assembled();
+        let assembled =
+            vize_compiler_emitter::targets::dom::artifact::emit_dom_source_with_options(
+                &allocator,
+                src,
+                vize_ir_l1_to_l2::LegacyCaps::VUE3,
+                &emit_options(&table, true),
+            )
+            .expect("cache slot order witness must emit")
+            .assembled();
         assembled
             .lines()
             .filter(|line| line.contains("_cache["))
@@ -256,10 +259,10 @@ fn a_named_slot_printed_first_takes_the_first_slot() {
             .collect::<Vec<_>>()
     };
     let memo_tail = |src: &str| {
-        vize_l4::targets::dom::artifact::emit_dom_source_with_options(
+        vize_compiler_emitter::targets::dom::artifact::emit_dom_source_with_options(
             &allocator,
             src,
-            vize_l1_to_l2::LegacyCaps::VUE3,
+            vize_ir_l1_to_l2::LegacyCaps::VUE3,
             &emit_options(&table, true),
         )
         .expect("cache slot order witness must emit")

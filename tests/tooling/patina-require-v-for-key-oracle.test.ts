@@ -7,7 +7,7 @@ import { test } from "node:test";
 import type { EslintModule } from "./support/eslint-module.ts";
 
 const repoRoot = path.resolve(import.meta.dirname, "../..");
-const benchManifest = path.join(repoRoot, "tools", "benchmarks", "scripts", "package.json");
+const benchManifest = path.join(repoRoot, ".x", "benchmarks", "scripts", "package.json");
 const requireFromBench = createRequire(benchManifest);
 const { ESLint } = requireFromBench("eslint") as EslintModule;
 const pluginVue = requireFromBench("eslint-plugin-vue");
@@ -17,8 +17,8 @@ const cases = JSON.parse(
   fs.readFileSync(
     path.join(
       repoRoot,
-      "crates",
-      "vize_patina",
+      "linter",
+      "linter",
       "tests",
       "fixtures",
       "require-v-for-key-object-bind.json",

@@ -18,15 +18,15 @@
 //!
 //! ```text
 //! VIZE_DAVINCI_DIFFERENTIAL_CORPUS=tests/_fixtures/_git \
-//!     cargo test -p vize_l1 --features legacy-differential \
+//!     cargo test -p vize_ir_l1 --features legacy-differential \
 //!     --test surface_corpus -- --nocapture
 //! ```
 
 use std::fs;
 
 use davinci_test_support::surface_fixture as common;
-use vize_l0::{Allocator, String};
-use vize_l1::markup::{HoleCounts, hole_counts, parse, render};
+use vize_ir_l1::markup::{HoleCounts, hole_counts, parse, render};
+use vize_shared_lib::{Allocator, String};
 
 fn assert_round_trip(source: &str, context: &str) {
     let allocator = Allocator::new();

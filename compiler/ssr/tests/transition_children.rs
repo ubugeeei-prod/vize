@@ -5,7 +5,7 @@
 //! keep Vue's default child rules.
 #![cfg(feature = "legacy-differential")]
 
-use vize_atelier_ssr::{SsrCompilerExperimentalOptions, SsrCompilerOptions};
+use vize_compiler_ssr::{SsrCompilerExperimentalOptions, SsrCompilerOptions};
 
 /// Template, then the render function. Its body is what Vue 3.5.44's
 /// compiler-ssr emits with `comments: true` (the Vite and Nuxt development
@@ -87,7 +87,7 @@ fn transition_children_follow_vue_ssr_rules_in_both_lanes() {
             comments: true,
             ..Default::default()
         };
-        let pair = vize_atelier_ssr::differential::compare_ssr_lanes(
+        let pair = vize_compiler_ssr::differential::compare_ssr_lanes(
             source,
             &compiler_options,
             &SsrCompilerExperimentalOptions::default(),

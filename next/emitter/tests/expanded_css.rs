@@ -1,7 +1,7 @@
 use core::cell::Cell;
-use vize_l0::{SourceBlock, SourceRoot, Span};
-use vize_l2::style::{ExpandedRules, Property, RuleRun};
-use vize_l4::{targets::css_rules, write::EmitDocument};
+use vize_compiler_emitter::{targets::css_rules, write::EmitDocument};
+use vize_ir_l2::style::{ExpandedRules, Property, RuleRun};
+use vize_shared_lib::{SourceBlock, SourceRoot, Span};
 
 struct Sheet<'a> {
     block: SourceBlock<'a>,

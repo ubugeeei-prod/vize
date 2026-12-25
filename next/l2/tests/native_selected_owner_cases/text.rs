@@ -48,8 +48,8 @@ fn root_text_boundary_retains_completed_siblings_unicode_and_original_comment()
     check(result.view().is_err())?;
     let file = result.file().ok_or("partial File")?;
     let [
-        vize_l2::op::Op::Text(first),
-        vize_l2::op::Op::Comment(comment),
+        vize_ir_l2::op::Op::Text(first),
+        vize_ir_l2::op::Op::Comment(comment),
     ] = file.artifact().root().ops.as_slice()
     else {
         return Err("completed actual siblings");

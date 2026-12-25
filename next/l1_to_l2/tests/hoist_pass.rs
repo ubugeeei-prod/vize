@@ -9,10 +9,12 @@
 use crate::support;
 
 use support::{assert_transformed_sound, with_transformed};
-use vize_l2::analysis::static_facts::{StaticAnalysis, StaticLevel};
+use vize_ir_l2::analysis::static_facts::{StaticAnalysis, StaticLevel};
 
 /// The facts as `(op index, level, props, nested, native)` rows.
-fn rows(facts: &vize_l0::side_table::SideTable<StaticAnalysis>) -> Vec<(u32, StaticAnalysis)> {
+fn rows(
+    facts: &vize_shared_lib::side_table::SideTable<StaticAnalysis>,
+) -> Vec<(u32, StaticAnalysis)> {
     facts
         .sorted_entries()
         .into_iter()

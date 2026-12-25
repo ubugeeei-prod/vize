@@ -9,13 +9,13 @@ import type { Plugin } from "vite-plus";
 
 const prefix = "virtual:vize-svg-namespace-8624/";
 const root = new URL("../../../tests/_fixtures/differential/compiler/", import.meta.url);
-const fromUi = createRequire(new URL("../../../npm/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
 // Keep native resolution relative to its original entry, never Vite's bundled config.
-const nativeEntry = new URL("../../../npm/native/index.js", import.meta.url);
+const nativeEntry = new URL("../../../ffi/node/index.js", import.meta.url);
 const fromNative = createRequire(nativeEntry);
 const native = fromNative(
   fileURLToPath(nativeEntry),
-) as typeof import("../../../npm/native/index.js");
+) as typeof import("../../../ffi/node/index.js");
 const fromVue = createRequire(fromUi.resolve("vue-vapor-runtime/package.json"));
 const compiler = fromVue("@vue/compiler-sfc");
 const runtime = fromUi.resolve("vue-vapor-runtime/dist/vue.runtime-with-vapor.esm-browser.js");
@@ -61,7 +61,7 @@ export function svgNamespaceCorpusPlugin(): Plugin {
         const binding = realpathSync(bindings[0]!.filename);
         assert.equal(
           dirname(binding),
-          realpathSync(new URL("../../../npm/native/", import.meta.url)),
+          realpathSync(new URL("../../../ffi/node/", import.meta.url)),
           "the browser gate must use this checkout's freshly built NAPI artifact",
         );
         const checkout = execFileSync("git", ["rev-parse", "HEAD"], {

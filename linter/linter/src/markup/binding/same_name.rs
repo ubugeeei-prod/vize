@@ -5,7 +5,7 @@
 //! identifier and the authored value, if any, is that identifier.
 
 use super::{MarkupBinding, MarkupBindingInner, MarkupBindingKind};
-use vize_l0::{String, camelize, is_simple_identifier};
+use vize_shared_lib::{String, camelize, is_simple_identifier};
 
 /// How a same-name binding is written.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -130,7 +130,7 @@ mod tests {
         MarkupBinding, MarkupContext, MarkupDocument, MarkupElement, MarkupRule, MarkupTraversal,
     };
     use std::cell::RefCell;
-    use vize_l0::Allocator;
+    use vize_shared_lib::Allocator;
 
     /// Records each binding's classification, after checking that the two
     /// spelling-specific queries give the same answer.
@@ -172,7 +172,7 @@ mod tests {
     fn one_detection_answers_the_classifier_and_both_spelling_queries() {
         let source = r#"<div :a="a" :b-c="bC" :d :e-f :g.prop="g" .h="h" .i v-bind:j="j" v-bind:k :l="m" :n="n()" :o="" :[p]="p" :[q] v-bind="r" :1="1" s="s" @t="t" />"#;
         let allocator = Allocator::with_capacity(source.len() * 4 + 1024);
-        let (root, _errors) = vize_armature::Parser::new(&allocator, source).parse();
+        let (root, _errors) = vize_parser::Parser::new(&allocator, source).parse();
         let document = MarkupDocument::new(&root, TemplateSyntax::Vue);
         let mut lint = LintContext::new(&allocator, source, "test.vue");
         let mut ctx = MarkupContext::new(&mut lint, &document);

@@ -24,7 +24,7 @@ use crate::error::FormatError;
 use crate::options::FormatOptions;
 use comment_scan::{CssSegment, SegmentKind, split_standalone_comments};
 use lightningcss::stylesheet::{ParserOptions, PrinterOptions, StyleSheet};
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::{String, ToCompactString};
 
 /// Format CSS content using lightningcss.
 ///

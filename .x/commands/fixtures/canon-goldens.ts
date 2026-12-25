@@ -1,13 +1,13 @@
 // Refresh the goldens, receipts and digests that pin canon's generated text.
 //
-//   node tools/commands/fixtures/canon-goldens.ts --check [--capture DIR]
-//   node tools/commands/fixtures/canon-goldens.ts --write [--capture DIR] [--base REV] [--record FILE]
+//   node .x/commands/fixtures/canon-goldens.ts --check [--capture DIR]
+//   node .x/commands/fixtures/canon-goldens.ts --write [--capture DIR] [--base REV] [--record FILE]
 //
 // DIR holds what the real producers wrote under `VIZE_GOLDEN_CAPTURE=DIR`:
-//   cargo test -p vize_canon --lib loose_is_listener
-//   cargo test -p vize_canon --test empty_vue_star_exports complete_current_package
-//   cargo test -p vize_maestro --features legacy --test davinci_ts40_projection evidence
-//   cargo test -p vize_maestro --test split_script_checker
+//   cargo test -p vize_typechecker --lib loose_is_listener
+//   cargo test -p vize_typechecker --test empty_vue_star_exports complete_current_package
+//   cargo test -p vize_language_server --features legacy --test davinci_ts40_projection evidence
+//   cargo test -p vize_language_server --test split_script_checker
 //   node --test tests/tooling/lsp-experimental-router-params.test.ts
 // A golden without a capture keeps its bytes. Everything derived from goldens
 // and sources (identities, hunks, deltas, positions, digest constants) is
@@ -29,6 +29,8 @@ import { isDeepStrictEqual, parseArgs } from "node:util";
 import { beforeSharedNamespace } from "../../../tests/_helpers/shared-namespace-output-transition.ts";
 import { sha256 } from "../../../tests/differential/sha256.ts";
 import { isEntrypoint } from "../../support/command-runtime.ts";
+import { recordedSource } from "../../support/compat/content-mapper/reviewed-source.ts";
+import { roleFolderPath } from "../../support/role-move-source.ts";
 import { embeddedHunk, lineHunks, replayHunks, type Hunk } from "../../support/fixtures/hunks.ts";
 
 type Identity = { bytes: number; sha256: string };
@@ -44,26 +46,26 @@ type Options = { capture?: string; base?: string; record?: string };
 
 const records = "tests/_fixtures/tooling";
 const router = "tests/_fixtures/differential/lsp/experimental-router-params-10518";
-const projection = "crates/vize_maestro/tests/davinci_ts40_projection_support";
+const projection = "language_tools/server/tests/davinci_ts40_projection_support";
 const helperImports =
-  "crates/vize_canon/src/virtual_ts/helpers/declarations/content-mapper-type-imports.d.ts.txt";
+  "typechecker/typechecker/src/virtual_ts/helpers/declarations/content-mapper-type-imports.d.ts.txt";
 
 /** Modules that authenticate a source record by its digest. */
 const recordOwners = [
-  "tools/support/compat/content-mapper",
-  "crates/vize_canon/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update",
+  ".x/support/compat/content-mapper",
+  "typechecker/typechecker/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update",
 ];
 
 /** Producers whose golden is one whole captured text, named by its owner. */
 const included = [
   {
     capture: "loose-targets.ts",
-    owner: "crates/vize_canon/src/virtual_ts/loose_is_listener_tests.rs",
+    owner: "typechecker/typechecker/src/virtual_ts/loose_is_listener_tests.rs",
     golden: /include_str!\(\s*"(loose_is_listener_tests\/current_output\/loose-targets[^"]*)"/u,
   },
   {
     capture: "split-script.ts",
-    owner: "crates/vize_maestro/tests/split_script_checker.rs",
+    owner: "language_tools/server/tests/split_script_checker.rs",
     golden: /include_str!\(\s*"(fixtures\/split_script_checker[^"]*)"/u,
   },
 ];
@@ -97,7 +99,9 @@ class Tree {
   }
 
   read(file: string): string {
-    return this.changed.get(file) ?? fs.readFileSync(path.join(this.root, file), "utf8");
+    // A record names a producer by the path it had when the record was made.
+    const source = () => recordedSource(file, pathToFileURL(`${this.root}/`));
+    return this.changed.get(file) ?? fs.readFileSync(source(), "utf8");
   }
 
   atBase(file: string): string {
@@ -107,11 +111,17 @@ class Tree {
         cwd: this.root,
         encoding: "utf8",
       }).trim();
-    return execFileSync("git", ["show", `${base}:${file}`], {
+    const show = (at: string) =>
+      execFileSync("git", ["show", `${base}:${at}`], {
+        cwd: this.root,
+        encoding: "utf8",
+        maxBuffer: 1 << 28,
+      });
+    const known = execFileSync("git", ["ls-tree", "--name-only", base, "--", file], {
       cwd: this.root,
       encoding: "utf8",
-      maxBuffer: 1 << 28,
-    });
+    }).trim();
+    return show(known === "" ? roleFolderPath(file) : file);
   }
 
   write(file: string, next: string): void {
@@ -287,7 +297,7 @@ function refreshSourceRecord(
       // Compiled preambles embed the canonical texts whole, as one edit each.
       const whole = compiled.some(({ text }) => text?.includes(after.trimEnd()));
       if (!current) entry.hunks = whole ? [embeddedHunk(before, after)] : lineHunks(before, after);
-      if (entry.path === helperImports && value.generatedEdits)
+      if (roleFolderPath(entry.path) === helperImports && value.generatedEdits)
         value.generatedEdits = exportListEdits(value.generatedEdits, before, after);
     }
     const embedded = compiledSourceHunks(
@@ -314,7 +324,7 @@ function refreshSourceRecord(
 }
 
 const isCanonicalHelper = (file: string) =>
-  file.endsWith(".txt") && file !== helperImports && file.includes("/virtual_ts/");
+  file.endsWith(".txt") && roleFolderPath(file) !== helperImports && file.includes("/virtual_ts/");
 
 /** Shared preambles embed the exported resolver, not its private per-SFC twin. */
 export function compiledSourceHunks(
@@ -323,11 +333,12 @@ export function compiledSourceHunks(
   preambles: readonly string[],
 ): Hunk[] {
   const privateResolver =
-    "crates/vize_canon/src/virtual_ts/helpers/declarations/slot-resolver.d.ts.txt";
+    "typechecker/typechecker/src/virtual_ts/helpers/declarations/slot-resolver.d.ts.txt";
   return files.flatMap((entry) => {
+    const place = roleFolderPath(entry.path);
     // Its declaration is also a suffix of `export type ...`; applying both
     // source edits would reverse the same compiled declaration twice.
-    if (entry.path === privateResolver || entry.path === helperImports) return [];
+    if (place === privateResolver || place === helperImports) return [];
     const whole = preambles.some((text) => text.includes(read(entry.path).trimEnd()));
     return whole || isCanonicalHelper(entry.path) ? entry.hunks : [];
   });

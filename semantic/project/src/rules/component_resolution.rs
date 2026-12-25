@@ -7,7 +7,7 @@ use crate::facts::ComponentResolutionRule;
 use crate::graph::DependencyGraph;
 use crate::registry::{FileId, ModuleRegistry};
 use vize_carton::{CompactString, FxHashSet, String, cstr};
-use vize_croquis::facts::{Bindings, BindingsTable, CroquisFacts};
+use vize_semantic::facts::{Bindings, BindingsTable, CroquisFacts};
 
 mod paths;
 
@@ -67,7 +67,7 @@ pub fn analyze_component_resolution(
             .collect();
 
         // Check used components
-        for component_name in vize_croquis::facts::used_component_name_list(analysis) {
+        for component_name in vize_semantic::facts::used_component_name_list(analysis) {
             // Skip built-in components
             if is_builtin_component(component_name.as_str()) {
                 continue;
@@ -126,8 +126,8 @@ pub fn analyze_component_resolution(
 
         // Check for unresolved imports
         for scope in analysis.scopes.iter() {
-            if scope.kind == vize_croquis::ScopeKind::ExternalModule
-                && let vize_croquis::ScopeData::ExternalModule(data) = scope.data()
+            if scope.kind == vize_semantic::ScopeKind::ExternalModule
+                && let vize_semantic::ScopeData::ExternalModule(data) = scope.data()
             {
                 let source = &data.source;
 
@@ -180,8 +180,8 @@ pub fn analyze_component_resolution(
     (issues, diagnostics)
 }
 
-fn component_usage_offset(analysis: &vize_croquis::Croquis, component_name: &str) -> Option<u32> {
-    vize_croquis::facts::component_usage_list(analysis)
+fn component_usage_offset(analysis: &vize_semantic::Croquis, component_name: &str) -> Option<u32> {
+    vize_semantic::facts::component_usage_list(analysis)
         .iter()
         .find(|usage| component_names_match(usage.name.as_str(), component_name))
         .map(|usage| usage.start)

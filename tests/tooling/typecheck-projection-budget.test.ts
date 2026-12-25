@@ -12,12 +12,12 @@ import {
   probeBytesByFile,
   projectionReport,
   renderProjection,
-} from "../../tools/benchmarks/scripts/typecheck-corpus-pair-projection.ts";
+} from "../../.x/benchmarks/scripts/typecheck-corpus-pair-projection.ts";
 import {
   assertOwnedProjectionBudget,
   compareOwnedProjections,
   ownedProbeRows,
-} from "../../tools/benchmarks/scripts/typecheck-owned-pair-projection.ts";
+} from "../../.x/benchmarks/scripts/typecheck-owned-pair-projection.ts";
 
 test("projection proof rejects missing, errored and unstable transforms and fails every violation", () => {
   const line = (bytes: number, file = "A.vue", sourceBytes = 20, templateBytes = 8) =>

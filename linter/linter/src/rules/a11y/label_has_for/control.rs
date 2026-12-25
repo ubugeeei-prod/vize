@@ -5,7 +5,7 @@ use crate::rules::a11y::helpers::{
     is_aria_hidden_true, matches_configured_component, string_literal_value,
 };
 use crate::rules::a11y::markup_helpers;
-use vize_relief::{ElementNode, ElementType, ExpressionNode, PropNode};
+use vize_ast::{ElementNode, ElementType, ExpressionNode, PropNode};
 
 const FORM_CONTROL_TAGS: &[&str] = &["input", "select", "textarea", "meter", "progress"];
 
@@ -107,7 +107,7 @@ pub(super) fn markup_hides_control(element: &MarkupElement<'_>) -> bool {
 
 pub(super) fn markup_is_control(
     element: &MarkupElement<'_>,
-    control_components: &[vize_l0::String],
+    control_components: &[vize_shared_lib::String],
 ) -> bool {
     if element.kind() == MarkupElementKind::Element
         && FORM_CONTROL_TAGS

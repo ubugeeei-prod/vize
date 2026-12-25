@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/checks/real-project-matrix.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/workflows/checks/real-project-matrix.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Real Project Matrix
 # "enforced" gates every surface. "release-gated" is the exact release dispatch:
 # tool surfaces and the Davinci corpus enforce, lint and LSP parity record their
@@ -118,7 +118,7 @@ jobs:
         id: projects
         env:
           SELECTED_PROJECT: ${{ inputs.project || '' }}
-        run: node tools/support/compat/github/real-project-matrix-plan.ts matrix --project "$SELECTED_PROJECT"
+        run: node .x/support/compat/github/real-project-matrix-plan.ts matrix --project "$SELECTED_PROJECT"
 
   real-project-matrix:
     name: real projects (${{ matrix.name }})
@@ -199,7 +199,7 @@ jobs:
           VIZE_TEST_REQUIRE_TSGO: "1"
           VIZE_TEST_FIX_HISTORY_CAPTURE_DIR: ${{ github.workspace }}/${{ env.FIXTURE_REPORT_DIR }}/misskey-generated-diagnostics-9516
         run: >-
-          cargo test --locked --profile ci -p vize_canon --lib
+          cargo test --locked --profile ci -p vize_typechecker --lib
           pinned_misskey_preserves_current_and_tuple_diagnostic_boundaries
           -- --nocapture --test-threads=1
       - name: Exercise real projects with every core tool
@@ -295,12 +295,12 @@ jobs:
           VIZE_SYNTAX_HIGHLIGHTER_OUTCOME: ${{ steps.syntax_highlighter.outcome }}
           VIZE_GLYPH_OUTCOME: ${{ steps.glyph.outcome }}
           VIZE_TYPECHECK_DIVERGENCE_OUTCOME: ${{ steps.typecheck_divergence.outcome }}
-        run: node tools/commands/fixtures/real-project-surface-verdict.ts --from-workflow-env --output "$FIXTURE_REPORT_DIR/surface-verdict.json"
+        run: node .x/commands/fixtures/real-project-surface-verdict.ts --from-workflow-env --output "$FIXTURE_REPORT_DIR/surface-verdict.json"
 
       - name: Publish shard summary
         if: ${{ always() }}
         shell: bash
-        run: node tools/ci/commands/github/publish-real-project-shard-summary.ts
+        run: node .x/ci/commands/github/publish-real-project-shard-summary.ts
 
       - name: Upload shard report
         if: ${{ always() }}

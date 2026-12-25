@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/checks/pr-source-checks.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/workflows/checks/pr-source-checks.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: PR source checks
 on:
   workflow_call:
@@ -79,7 +79,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/pr-source-checks/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
@@ -104,35 +104,35 @@ jobs:
         env:
           BASE_SHA: ${{ steps.comparison.outputs.base }}
           PR_LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
-        run: node tools/support/compat/github/plan-pr-checks.ts "$BASE_SHA" "$GITHUB_SHA" "$GITHUB_EVENT_NAME"
+        run: node .x/support/compat/github/plan-pr-checks.ts "$BASE_SHA" "$GITHUB_SHA" "$GITHUB_EVENT_NAME"
       - name: Require legacy fix differential inputs
         if: ${{ github.event_name == 'pull_request' }}
         env:
           BASE_SHA: ${{ steps.comparison.outputs.base }}
           PR_TITLE: ${{ github.event.pull_request.title }}
           PR_CREATED_AT: ${{ github.event.pull_request.created_at }}
-        run: node tools/support/compat/github/report-legacy-fix-fixtures.ts "$BASE_SHA" "$GITHUB_SHA"
+        run: node .x/support/compat/github/report-legacy-fix-fixtures.ts "$BASE_SHA" "$GITHUB_SHA"
       - name: Hold the Clippy test-target ratchet
         if: ${{ github.event_name == 'pull_request' }}
         env: { BASE_SHA: "${{ steps.comparison.outputs.base }}" }
-        run: node tools/support/compat/github/clippy-test-targets.ts hold "$BASE_SHA"
+        run: node .x/support/compat/github/clippy-test-targets.ts hold "$BASE_SHA"
       - name: Plan canonical corpus inputs
         id: canonical-corpus-plan
         env: { BASE_SHA: "${{ steps.comparison.outputs.base }}" }
-        run: node tools/support/compat/github/canonical-corpus-selection.mjs "$BASE_SHA" "$GITHUB_SHA" "$GITHUB_EVENT_NAME"
+        run: node .x/support/compat/github/canonical-corpus-selection.mjs "$BASE_SHA" "$GITHUB_SHA" "$GITHUB_EVENT_NAME"
       - name: Plan affected tooling tests
         id: tooling-plan
         env: { BASE_SHA: "${{ steps.comparison.outputs.base }}" }
-        run: node tools/support/compat/github/plan-tooling-tests.mjs "$BASE_SHA" "$GITHUB_SHA" --tier pr --output "$RUNNER_TEMP/tooling-plan.json" --github-output
+        run: node .x/support/compat/github/plan-tooling-tests.mjs "$BASE_SHA" "$GITHUB_SHA" --tier pr --output "$RUNNER_TEMP/tooling-plan.json" --github-output
   # Check the release-only non-native WASM configuration beside PR Rust lanes.
   wasm-release-check:
     name: WASM release build check
     needs: pr-source-plan
-    runs-on: ${{ contains(fromJSON(needs.pr-source-plan.outputs.rust-plan).packages, 'vize_vitrine') && 'blacksmith-16vcpu-ubuntu-2404' || 'ubuntu-24.04' }}
+    runs-on: ${{ contains(fromJSON(needs.pr-source-plan.outputs.rust-plan).packages, 'vize_ffi') && 'blacksmith-16vcpu-ubuntu-2404' || 'ubuntu-24.04' }}
     timeout-minutes: 20
     env:
       CARGO_BUILD_JOBS: "24"
-      AFFECTED: ${{ contains(fromJSON(needs.pr-source-plan.outputs.rust-plan).packages, 'vize_vitrine') }}
+      AFFECTED: ${{ contains(fromJSON(needs.pr-source-plan.outputs.rust-plan).packages, 'vize_ffi') }}
     steps:
       - name: Check out the workflow's scripts
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
@@ -217,7 +217,7 @@ jobs:
         if: ${{ needs.pr-source-plan.outputs.tooling == 'true' }}
         env: { TEST_CASES_JOB: "CI selection tests" }
         run: >-
-          node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./tools/support/compat/github/test-case-reporter.ts --test-reporter-destination="$RUNNER_TEMP/test-cases-ci-selection.json" tests/tooling/ci-iteration-plans.test.ts tests/tooling/pr-required-rust.test.ts tests/tooling/rust-test-cohorts.test.ts tests/tooling/rust-build-evidence.test.mjs tests/tooling/pinned-fixture-hydration.test.ts tests/tooling/native-preparation-identity.test.ts tests/tooling/native-formatter-build-custody.test.mjs tests/tooling/native-ci-formatter-custody.test.mjs tests/tooling/native-history-profile.test.ts tests/tooling/native-history-toolchain.test.ts tests/tooling/publish-npm-package*.test.ts tests/tooling/davinci-canonical-corpus-kernel-prefix.test.ts
+          node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=./.x/support/compat/github/test-case-reporter.ts --test-reporter-destination="$RUNNER_TEMP/test-cases-ci-selection.json" tests/tooling/ci-iteration-plans.test.ts tests/tooling/pr-required-rust.test.ts tests/tooling/rust-test-cohorts.test.ts tests/tooling/rust-build-evidence.test.mjs tests/tooling/pinned-fixture-hydration.test.ts tests/tooling/native-preparation-identity.test.ts tests/tooling/native-formatter-build-custody.test.mjs tests/tooling/native-ci-formatter-custody.test.mjs tests/tooling/native-history-profile.test.ts tests/tooling/native-history-toolchain.test.ts tests/tooling/publish-npm-package*.test.ts tests/tooling/davinci-canonical-corpus-kernel-prefix.test.ts
       - name: Upload CI selection test cases
         if: ${{ !cancelled() && steps.cases.outcome != 'skipped' }}
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
@@ -327,12 +327,12 @@ jobs:
           cache-key-suffix: ${{ runner.os }}-${{ runner.arch }}
       - name: Install native runtime oracle dependencies
         if: ${{ matrix.lane != 'none' }}
-        run: node tools/support/github/vp-install.ts --filter vize-workspace --filter './npm/native...' --filter './npm/ui...' --filter './tests...'
+        run: node .x/support/github/vp-install.ts --filter vize-workspace --filter './ffi/node...' --filter './ui/ui...' --filter './tests...'
       - name: Prepare native runtime test case capture
         if: ${{ matrix.lane != 'none' }}
         env:
           VIZE_NATIVE_CASE_GROUP: ${{ matrix.group && matrix.group != 'all' && format('-{0}', matrix.group) || '' }}
-        run: node tools/support/compat/github/job-test-cases.ts setup "$RUNNER_TEMP/native-test-cases-${{ matrix.lane }}$VIZE_NATIVE_CASE_GROUP"
+        run: node .x/support/compat/github/job-test-cases.ts setup "$RUNNER_TEMP/native-test-cases-${{ matrix.lane }}$VIZE_NATIVE_CASE_GROUP"
       - name: Test native typechecker ownership and projection laws
         if: ${{ matrix.lane == 'canon' }}
         uses: ./.github/actions/test-native-canon
@@ -418,7 +418,7 @@ jobs:
         uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5
         with:
           path: playground/src/wasm/vize_vitrine*
-          key: ${{ runner.os }}-wasm-v2-${{ hashFiles('crates/**/*.rs', 'davinci/**/*.rs', 'crates/**/Cargo.toml', 'davinci/**/Cargo.toml', 'Cargo.toml', 'Cargo.lock', 'tools/support/github/build-vitrine-wasm.ts', 'tools/support/tasks/build-vitrine-wasm.ts', 'tools/support/command-runtime.ts') }}
+          key: ${{ runner.os }}-wasm-v2-${{ hashFiles('shared/carton/**/*.rs', 'shared/incremental/**/*.rs', 'shared/shared_lib/**/*.rs', 'shared/shared_lib_derive/**/*.rs', 'compiler/**/*.rs', 'typechecker/typechecker/**/*.rs', 'linter/linter/**/*.rs', 'formatter/formatter/**/*.rs', 'language_tools/server/**/*.rs', 'gallery/gallery/**/*.rs', 'tui/tui/**/*.rs', 'inspector/inspector/**/*.rs', 'inspector/doctor/**/*.rs', 'ffi/ffi/**/*.rs', 'cli/vize/**/*.rs', 'shared/carton/**/Cargo.toml', 'shared/incremental/**/Cargo.toml', 'shared/shared_lib/**/Cargo.toml', 'shared/shared_lib_derive/**/Cargo.toml', 'compiler/**/Cargo.toml', 'typechecker/typechecker/**/Cargo.toml', 'linter/linter/**/Cargo.toml', 'formatter/formatter/**/Cargo.toml', 'language_tools/server/**/Cargo.toml', 'gallery/gallery/**/Cargo.toml', 'tui/tui/**/Cargo.toml', 'inspector/inspector/**/Cargo.toml', 'inspector/doctor/**/Cargo.toml', 'ffi/ffi/**/Cargo.toml', 'cli/vize/**/Cargo.toml', 'Cargo.toml', 'Cargo.lock', '.x/support/github/build-vitrine-wasm.ts', '.x/support/tasks/build-vitrine-wasm.ts', '.x/support/command-runtime.ts') }}
       - name: Install wasm-bindgen-cli
         if: ${{ env.RUN_PLAYGROUND == 'true' && steps.cache-wasm.outputs.cache-hit != 'true' }}
         uses: taiki-e/install-action@184183c2401be73c3bf42c2e61268aa5855379c1 # v2
@@ -436,7 +436,7 @@ jobs:
           run-install: false
       - name: Build WASM
         if: ${{ env.RUN_PLAYGROUND == 'true' && steps.cache-wasm.outputs.cache-hit != 'true' }}
-        run: node tools/support/github/build-vitrine-wasm.ts playground/src/wasm
+        run: node .x/support/github/build-vitrine-wasm.ts playground/src/wasm
       - name: Install JS dependencies
         if: ${{ env.RUN_PLAYGROUND == 'true' }}
         run: vp install --frozen-lockfile --prefer-offline
@@ -460,7 +460,7 @@ jobs:
           TEST_CASES_JOB: "PR playground browser tests"
           VIZE_TEST_CASES: ${{ runner.temp }}/test-cases-playground-browser.json
         run: >-
-          node tools/support/compat/github/js-test-cases.ts capture -- vp run --filter './playground' test:browser
+          node .x/support/compat/github/js-test-cases.ts capture -- vp run --filter './playground' test:browser
       - name: Run VRT
         if: ${{ github.event_name == 'merge_group' && env.RUN_PLAYGROUND == 'true' }}
         env: { VIZE_PLAYWRIGHT_CASES: "e2e/vrt/test-results/case-report.json" }

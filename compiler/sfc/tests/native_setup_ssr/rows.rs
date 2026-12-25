@@ -1,9 +1,9 @@
-use vize_l2::{
+use vize_ir_l2::{
     lang::js::NativeSelectedSetup,
     op::{BindingOp, Op},
     resolution::{HandlerBindingRef, Usage},
 };
-use vize_l3::decision::ssr::{SelectedSetupSsrAnalysis, SsrPart};
+use vize_ir_l3::decision::ssr::{SelectedSetupSsrAnalysis, SsrPart};
 
 pub fn setup(
     setup: &NativeSelectedSetup<'_, '_>,

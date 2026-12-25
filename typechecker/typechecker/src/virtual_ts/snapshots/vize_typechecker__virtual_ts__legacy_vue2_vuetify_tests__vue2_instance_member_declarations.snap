@@ -1,5 +1,5 @@
 ---
-source: crates/vize_canon/src/virtual_ts/legacy_vue2_vuetify_tests.rs
+source: typechecker/typechecker/src/virtual_ts/legacy_vue2_vuetify_tests.rs
 expression: "format!(\"=== legacy ===\\n{legacy}\\n=== Vue2 dialect ===\\n{vue2}\\n=== standard ===\\n{standard}\")"
 ---
 === legacy ===

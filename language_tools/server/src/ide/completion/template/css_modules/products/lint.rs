@@ -1,6 +1,6 @@
 //! CSS lint diagnostics, checker options and editor completions for one open revision.
 use super::{IdeContext, StyleModuleRefusal, StyleModuleToolProducts, VirtualTsOptions};
-use vize_patina::rules::css::{CssLintResult, CssLinter, StyleRuleInput};
+use vize_linter::rules::css::{CssLintResult, CssLinter, StyleRuleInput};
 
 impl IdeContext<'_> {
     /// Read the module tool products and the complete diagnostics from the
@@ -23,7 +23,7 @@ impl IdeContext<'_> {
                 if style.src.is_some() {
                     return;
                 }
-                let Ok(language) = vize_l1::container::lang::style_lang(style.lang.as_deref())
+                let Ok(language) = vize_ir_l1::container::lang::style_lang(style.lang.as_deref())
                 else {
                     return;
                 };

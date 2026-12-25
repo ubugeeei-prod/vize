@@ -25,7 +25,7 @@ The release operator may also collect a read-only receipt before admission.
 Check out the current metadata PR's synthetic merge SHA, then run:
 
 ```sh
-rust-script tools/commands/release/pr.rs verify-integration-candidate \
+rust-script .x/commands/release/pr.rs verify-integration-candidate \
   INTEGRATION_PR CANDIDATE_SHA BASE_SHA INTEGRATION_HEAD_SHA
 ```
 

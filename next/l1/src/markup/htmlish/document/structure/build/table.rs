@@ -154,7 +154,7 @@ impl<P: Profile> Builder<'_, '_, P> {
     fn leave(
         &mut self,
         parts: &[&str],
-        span: vize_l0::Span,
+        span: vize_shared_lib::Span,
         event: usize,
         mode: Mode,
     ) -> Result<(), Refusal> {
@@ -167,7 +167,11 @@ impl<P: Profile> Builder<'_, '_, P> {
         Ok(())
     }
 
-    fn leave_column_group(&mut self, span: vize_l0::Span, event: usize) -> Result<(), Refusal> {
+    fn leave_column_group(
+        &mut self,
+        span: vize_shared_lib::Span,
+        event: usize,
+    ) -> Result<(), Refusal> {
         if self.current() != Some("colgroup") {
             return Err(Refusal::IgnoredTag(span));
         }
@@ -176,7 +180,7 @@ impl<P: Profile> Builder<'_, '_, P> {
         Ok(())
     }
 
-    fn close_cell(&mut self, span: vize_l0::Span, event: usize) -> Result<(), Refusal> {
+    fn close_cell(&mut self, span: vize_shared_lib::Span, event: usize) -> Result<(), Refusal> {
         self.implied_ends(None, event)?;
         if !matches!(self.current(), Some("td" | "th")) {
             return Err(Refusal::ImpliedEnd(span));
@@ -188,7 +192,7 @@ impl<P: Profile> Builder<'_, '_, P> {
 
     fn close_caption(
         &mut self,
-        span: vize_l0::Span,
+        span: vize_shared_lib::Span,
         end: Option<&End>,
         event: usize,
     ) -> Result<(), Refusal> {

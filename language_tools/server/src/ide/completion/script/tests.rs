@@ -3,7 +3,7 @@ use super::infer_reactive_value_type;
 use super::merge_completion_items;
 #[cfg(feature = "native")]
 use tower_lsp::lsp_types::{CompletionItem, CompletionItemKind};
-use vize_croquis::reactivity::ReactiveKind;
+use vize_semantic::reactivity::ReactiveKind;
 
 fn infer(script: &str, name: &str, kind: ReactiveKind) -> Option<String> {
     infer_reactive_value_type(script, name, kind)

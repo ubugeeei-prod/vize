@@ -23,26 +23,27 @@ export function planNativeRuntime(
   // Source and test changes in either native producer (including transitive
   // Cargo dependencies such as L0 derive) qualify all of its runtime outputs.
   const nativeProducer =
-    rust?.packages.some((pkg) => pkg === "vize_l4" || pkg === "vize_atelier_sfc") ?? false;
+    rust?.packages.some((pkg) => pkg === "vize_compiler_emitter" || pkg === "vize_compiler_sfc") ??
+    false;
   const broad =
     paths.length === 0 ||
     nativeProducer ||
     (source.rust && source.tooling && source.playground) ||
     paths.some((path) =>
-      /^tools\/support\/compat\/github\/(?:(?:(?:job|rust|js)-test-cases|test-cases|test-case-reporter)\.ts|reporters\/(?:job|js)\.sh)$/.test(
+      /^\.x\/support\/compat\/github\/(?:(?:(?:job|rust|js)-test-cases|test-cases|test-case-reporter)\.ts|reporters\/(?:job|js)\.sh)$/.test(
         path,
       ),
     ) ||
     paths.some((path) =>
-      /^(?:Cargo\.(?:toml|lock)|rust-toolchain\.toml|package\.json|pnpm-(?:lock|workspace)\.yaml|\.cargo\/|\.github\/(?:workflows\/(?:pr-source-checks|pr-rust-checks|check)\.yml|actions\/setup-)|tools\/support\/compat\/github\/plan-native-runtime\.ts)/.test(
+      /^(?:Cargo\.(?:toml|lock)|rust-toolchain\.toml|package\.json|pnpm-(?:lock|workspace)\.yaml|\.cargo\/|\.github\/(?:workflows\/(?:pr-source-checks|pr-rust-checks|check)\.yml|actions\/setup-)|\.x\/support\/compat\/github\/plan-native-runtime\.ts)/.test(
         path,
       ),
     );
   const dom = nativeSetupCaptureRequired(paths);
   const typechecker =
-    rust?.packages.includes("vize_canon") ||
+    rust?.packages.includes("vize_typechecker") ||
     paths.some((path) =>
-      /^(?:crates\/vize_canon\/|\.github\/actions\/test-native-canon\/)/.test(path),
+      /^(?:typechecker\/typechecker\/|\.github\/actions\/test-native-canon\/)/.test(path),
     );
   const formatter = paths.some(
     (path) =>
@@ -55,9 +56,9 @@ export function planNativeRuntime(
   );
   const lsp =
     formatter ||
-    rust?.packages.some((pkg) => pkg === "vize" || pkg === "vize_maestro") ||
+    rust?.packages.some((pkg) => pkg === "vize" || pkg === "vize_language_server") ||
     paths.some((path) =>
-      /^(?:crates\/vize(?:_maestro)?\/|tests\/tooling\/(?:lsp-|support\/(?:lsp\/|editor-jsconfig|package-private-imports|project-navigation|typecheck-dependency))|tests\/differential\/|tests\/_fixtures\/differential\/lsp\/|\.github\/actions\/test-native-lsp\/)/.test(
+      /^(?:cli\/vize\/|language_tools\/server\/|tests\/tooling\/(?:lsp-|support\/(?:lsp\/|editor-jsconfig|package-private-imports|project-navigation|typecheck-dependency))|tests\/differential\/|tests\/_fixtures\/differential\/lsp\/|\.github\/actions\/test-native-lsp\/)/.test(
         path,
       ),
     );
@@ -70,7 +71,7 @@ export function planNativeRuntime(
       nativeSsrCaptureRequired(paths) ||
         nativeScopedCaptureRequired(paths) ||
         paths.some((path) =>
-          /^(?:crates\/vize_atelier_sfc\/src\/native\/(?:scoped|class_list)|crates\/vize_atelier_ssr\/|tests\/tooling\/(?:native-sfc-scoped|ssr-fragment-css-vars))/.test(
+          /^(?:compiler\/sfc\/src\/native\/(?:scoped|class_list)|compiler\/ssr\/|tests\/tooling\/(?:native-sfc-scoped|ssr-fragment-css-vars))/.test(
             path,
           ),
         ),
@@ -82,12 +83,12 @@ export function planNativeRuntime(
       "selected-template",
       dom ||
         paths.some((path) =>
-          /^(?:crates\/vize_armature\/src\/parser\/whitespace(?:\.rs|_tests\.rs|\/)|crates\/vize_atelier_dom\/tests\/(?:dev_root_fragment\.rs|fixtures\/dev_root_fragment\.json)$|tests\/tooling\/dev-root-fragment-runtime\.test\.ts$)/.test(
+          /^(?:compiler\/parser\/src\/parser\/whitespace(?:\.rs|_tests\.rs|\/)|compiler\/vdom\/tests\/(?:dev_root_fragment\.rs|fixtures\/dev_root_fragment\.json)$|tests\/tooling\/dev-root-fragment-runtime\.test\.ts$)/.test(
             path,
           ),
         ) ||
         paths.some((path) =>
-          /^(?:davinci\/vize_l[0-4](?:_to_l[0-4])?\/src\/|tools\/support\/compat\/davinci\/selected-template|\.github\/actions\/test-native-selected-template)/.test(
+          /^(?:(?:next\/[^/]+|shared\/shared_lib)\/src\/|\.x\/support\/compat\/next\/selected-template|\.github\/actions\/test-native-selected-template)/.test(
             path,
           ),
         ),

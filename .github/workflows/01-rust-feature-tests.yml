@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/checks/01-rust-feature-tests.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/workflows/checks/01-rust-feature-tests.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Rust feature tests
 on:
   workflow_call: {}
@@ -23,7 +23,7 @@ jobs:
           package-manager-cache: false
       - name: List every feature row
         id: plan
-        run: node tools/ci/commands/rust-feature-tests.ts matrix
+        run: node .x/ci/commands/rust-feature-tests.ts matrix
   rust-feature-tests:
     name: Rust feature tests (${{ matrix.rows }})
     if: ${{ success() }}
@@ -64,5 +64,5 @@ jobs:
       - name: Install frozen source dependencies
         run: vp install --frozen-lockfile --prefer-offline
       - name: Run the feature rows
-        run: node tools/ci/commands/rust-feature-tests.ts run "$ROWS"
+        run: node .x/ci/commands/rust-feature-tests.ts run "$ROWS"
     needs: rust-feature-plan

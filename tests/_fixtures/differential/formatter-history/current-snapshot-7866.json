@@ -5,7 +5,7 @@
   "law": "L090",
   "function": "test_format_nested_css_at_rule",
   "source": {
-    "path": "crates/vize_glyph/src/style.rs",
+    "path": "formatter/formatter/src/style.rs",
     "originalSha256": "8e13635eab09e08a32282d372ef5379c22210cc4117fbccf05d164df76233a61",
     "functionSha256": "8e0bf6f220ae5a4835ee7f70023c216a1a4f1dea16990f1cda52af29e9b998e8"
   },
@@ -14,8 +14,8 @@
     "sha256": "aba736ea0f41a939bb08cc84885c82f46b0d80376b6cae388de83107691869d4"
   },
   "currentSnapshot": {
-    "path": "crates/vize_glyph/src/snapshots/vize_glyph__style__tests__format_nested_css_at_rule.snap",
-    "sha256": "5ea562b78c25145d1abfccafdf76698168fdc55563a24ccd196c4a633aede4f0"
+    "path": "formatter/formatter/src/snapshots/vize_formatter__style__tests__format_nested_css_at_rule.snap",
+    "sha256": "4d6b2134a7ce18178763dac7f36aafa8fe4f1516b1e6d9b2e14aff8a944766c6"
   },
   "historicalExpected": "@media (min-width: 640px) {\n  .container {\n    color:red\n  }\n}\n",
   "currentExpected": "@media (min-width: 640px) {\n  .container {\n    color: red;\n  }\n}\n",

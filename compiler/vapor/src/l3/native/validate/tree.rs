@@ -2,7 +2,7 @@
 //! and loop bodies. Every owner is accounted for exactly once.
 
 use vize_carton::{Allocator, Vec};
-use vize_l3::op::L3Ir;
+use vize_ir_l3::op::L3Ir;
 
 use super::super::{Content, Node};
 use super::{Result, Slots, at, at_mut};

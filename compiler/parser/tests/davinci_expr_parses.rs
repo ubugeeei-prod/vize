@@ -16,12 +16,10 @@
 )]
 
 use oxc_ast::ast::Expression;
-use vize_armature::parse;
-use vize_l0::profiler::global_profiler;
-use vize_l0::{Allocator, String};
-use vize_relief::{
-    ExpressionNode, JsExpression, PropNode, SimpleExpressionNode, TemplateChildNode,
-};
+use vize_ast::{ExpressionNode, JsExpression, PropNode, SimpleExpressionNode, TemplateChildNode};
+use vize_parser::parse;
+use vize_shared_lib::profiler::global_profiler;
+use vize_shared_lib::{Allocator, String};
 
 /// Nine distinct non-static expression nodes, exercising every retained-parse
 /// shape: an entity-decoded value (arena-copy `raw`), a dynamic argument, a

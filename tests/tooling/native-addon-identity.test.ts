@@ -6,7 +6,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import test from "node:test";
-import { verifyNativeAddons } from "../../tools/commands/levels/native-addon-identity.ts";
+import { verifyNativeAddons } from "../../.x/commands/levels/native-addon-identity.ts";
 
 void test("cache-controlled comparison rejects changed machine code and an unrelated raw identity", () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "native-addon-control-"));
@@ -38,7 +38,7 @@ void test("cache-controlled comparison rejects changed machine code and an unrel
       differences: [],
     };
     const report = {
-      package: "vize_vitrine",
+      package: "vize_ffi",
       product: "node-addon",
       differences: ["node-addon"],
       base,
@@ -72,7 +72,7 @@ void test(
   () => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "native-addon-build-"));
     const tool = fileURLToPath(
-      new URL("../../tools/commands/levels/codegen-equivalence.ts", import.meta.url),
+      new URL("../../.x/commands/levels/codegen-equivalence.ts", import.meta.url),
     );
     const run = (bin: string, ...args: string[]) =>
       execFileSync(bin, args, {
@@ -100,16 +100,7 @@ void test(
       const file = path.join(root, "report.json");
       const child = spawnSync(
         process.execPath,
-        [
-          tool,
-          base,
-          head,
-          "vize_vitrine",
-          "node-addon",
-          "default",
-          file,
-          "--control-plugin-identity",
-        ],
+        [tool, base, head, "vize_ffi", "node-addon", "default", file, "--control-plugin-identity"],
         { cwd: root, encoding: "utf8" },
       );
       assert.equal(child.status, 1, child.stderr + child.stdout);
@@ -119,7 +110,7 @@ void test(
       run("git", "init", "-q");
       fs.writeFileSync(
         path.join(root, "Cargo.toml"),
-        '[package]\nname="vize_vitrine"\nversion="0.1.0"\nedition="2024"\n[lib]\ncrate-type=["cdylib"]\npath="lib.rs"\n[features]\nnapi=[]\nlegacy=[]\n[profile.ci-opt]\ninherits="release"\n',
+        '[package]\nname="vize_ffi"\nversion="0.1.0"\nedition="2024"\n[lib]\ncrate-type=["cdylib"]\npath="lib.rs"\n[features]\nnapi=[]\nlegacy=[]\n[profile.ci-opt]\ninherits="release"\n',
       );
       fs.writeFileSync(
         path.join(root, "build.rs"),

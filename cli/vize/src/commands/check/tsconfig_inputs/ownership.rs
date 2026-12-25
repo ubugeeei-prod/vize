@@ -2,7 +2,7 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_canon::batch::TsconfigSourceKind;
+use vize_typechecker::batch::TsconfigSourceKind;
 
 use super::{
     glob::normalize_input_path,

@@ -3,10 +3,10 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-use vize_canon::{
+use vize_shared_lib::String as CompactString;
+use vize_typechecker::{
     ContentMapperProjectConfiguration, generate_vue_content_mapper_transform_with_project_context,
 };
-use vize_l0::String as CompactString;
 
 use super::test_support::{
     exchange, frames, initialize_request, open_project_request, transform_request,
@@ -36,7 +36,7 @@ impl InstalledSdk {
         std::fs::create_dir_all(&package).unwrap();
         let config = project.join("tsconfig.json");
         std::fs::write(&config, "{}").unwrap();
-        let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../npm/cli");
+        let source = Path::new(env!("CARGO_MANIFEST_DIR")).join("../npm/vize");
         copy_declarations(&source, &package);
         std::fs::copy(source.join("package.json"), package.join("package.json")).unwrap();
         let vue = directory.path().join("node_modules/vue");

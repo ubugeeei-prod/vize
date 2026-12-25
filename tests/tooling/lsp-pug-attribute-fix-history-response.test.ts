@@ -12,7 +12,7 @@ import { LspSession } from "./support/lsp/session.ts";
 
 const fixtureDir = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
-  "../../tests/_fixtures/differential/lsp/pug-attribute-navigation-8908",
+  "../_fixtures/differential/lsp/pug-attribute-navigation-8908",
 );
 
 type FixtureFile = {

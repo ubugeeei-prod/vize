@@ -16,7 +16,7 @@
 //!
 //! The P2-15 `merge_text` and `condense` rules are **gone — the P2-9
 //! ratchet**: installment 4 absorbed the text merge and the condense
-//! into the lowering itself (`davinci/vize_l1_to_l2/src/lower/text.rs`),
+//! into the lowering itself (`next/l1_to_l2/src/lower/text.rs`),
 //! so split/merge and whitespace mutants lower to the original's
 //! artifact with no declared rule at all, exactly as the P2-15 record's
 //! "left open" clause demanded ("turn them off and watch the suite stay
@@ -28,11 +28,11 @@
 //! never invent one; the sensitivity pins in `main.rs` prove the
 //! remaining quotient does not collapse real differences.
 
-use vize_l0::String;
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l2::dump::{
+use vize_ir_l2::dump::{
     Attribute as DumpAttribute, Binding as DumpBinding, Op as DumpOp, Page as L2Page,
 };
+use vize_shared_lib::String;
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
 
 /// Which structural rules a comparison applies (spans always elide).
 #[derive(Debug, Clone, Copy, Default)]

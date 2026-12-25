@@ -1,5 +1,5 @@
 use super::support::{LOCALES, expected, parity, span, warning};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 #[test]
 fn static_attributes_retain_complete_authored_ranges_in_every_locale() {

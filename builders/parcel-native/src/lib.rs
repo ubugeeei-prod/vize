@@ -1,13 +1,13 @@
 use parcel_plugin::{Asset, BuildMode, Diagnostic, Options, Plugin, register_plugin};
 use serde::Deserialize;
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
-use vize_atelier_sfc::{
+use vize_carton::{String, cstr};
+use vize_compiler_sfc::{
     ScriptCompileOptions, SfcCompileOptions, SfcParseOptions, SfcScriptOutputMode,
     StyleCompileOptions, TemplateCompileOptions, collect_template_asset_urls,
     compile_sfc_for_adapter, generate_bundler_scope_id,
     module_shape::finalize_module_output_with_map, parse_sfc,
 };
-use vize_carton::{String, cstr};
 
 #[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq)]
 #[serde(rename_all = "lowercase")]
@@ -132,7 +132,7 @@ fn compile_source(
         is_production,
         is_production.then_some(source),
     );
-    let mut dom_options = vize_atelier_dom::DomCompilerOptions::default();
+    let mut dom_options = vize_compiler_vdom::DomCompilerOptions::default();
     if has_scoped {
         dom_options.scope_id = Some(cstr!("data-v-{scope_id}"));
     }
@@ -215,7 +215,7 @@ fn compile_source(
     };
     if !assets.is_empty() {
         let rewritten =
-            vize_atelier_sfc::bundler::rewrite_template_asset_references(&code, &assets);
+            vize_compiler_sfc::bundler::rewrite_template_asset_references(&code, &assets);
         if rewritten != code {
             code = String::from(rewritten.as_str());
             // Asset substitutions edit generated columns. Until the native ABI
@@ -262,7 +262,7 @@ fn compile_source(
 }
 
 fn validate_descriptor(
-    descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
+    descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
     filename: &str,
 ) -> Result<(), String> {
     let external_script = descriptor

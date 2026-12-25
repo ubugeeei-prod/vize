@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/actions/check-vue-parity.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/actions/check-vue-parity.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Check Vue parity
 description: Gate compiler fixtures and incremental LSP behavior against pinned Vue projects
 
@@ -67,7 +67,7 @@ runs:
         VIZE_TIER_L_METRICS_DIR: target/vize-tests/metrics/vben-batch-incremental
         VIZE_TIER_L_BUDGET_SCALE: ${{ env.VIZE_TIER_L_BUDGET_SCALE }}
         VIZE_RUNTIME_NODE_MODULES: node_modules
-      run: cargo test --locked --profile ci -p vize_canon --test tier_l_incremental -- --ignored --nocapture
+      run: cargo test --locked --profile ci -p vize_typechecker --test tier_l_incremental -- --ignored --nocapture
 
     - name: Check Vue 2 build snapshots
       shell: bash

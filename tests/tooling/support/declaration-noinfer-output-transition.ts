@@ -1,3 +1,4 @@
+import { recordedSource } from "../../../.x/support/compat/content-mapper/reviewed-source.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
@@ -7,15 +8,15 @@ import { repoRoot } from "../_helpers/tool-commands.ts";
 import {
   currentDefaultNativeType,
   previousDefaultNativeType,
-} from "../../../tools/support/compat/content-mapper/with-defaults-undefined-transition.ts";
+} from "../../../.x/support/compat/content-mapper/with-defaults-undefined-transition.ts";
 import {
   jsxRequiredKeysGeneratedEdits,
   jsxRequiredKeysHelperEdit,
-} from "../../../tools/support/compat/content-mapper/jsx-required-keys-transition.ts";
+} from "../../../.x/support/compat/content-mapper/jsx-required-keys-transition.ts";
 import {
   jsxUnionSpreadGeneratedEdits,
   jsxUnionSpreadHelperEdit,
-} from "../../../tools/support/compat/content-mapper/jsx-union-spread-transition.ts";
+} from "../../../.x/support/compat/content-mapper/jsx-union-spread-transition.ts";
 
 import { runtimeSpecifierOutputTransition } from "./declaration-runtime-specifier-output-transition.ts";
 import { fallthroughKeyWitnessOutputTransition } from "./declaration-fallthrough-key-witness-output-transition.ts";
@@ -30,7 +31,7 @@ type Output = {
 
 const receiptPath =
   "tests/_fixtures/differential/typechecker/declaration-slot-export-own-instance/constructor-noinfer-successor.json";
-const receiptBytes = fs.readFileSync(path.join(repoRoot, receiptPath));
+const receiptBytes = fs.readFileSync(recordedSource(receiptPath));
 const identity = (bytes: Buffer | string): Identity => ({
   sha256: createHash("sha256").update(bytes).digest("hex"),
   bytes: Buffer.byteLength(bytes),
@@ -50,7 +51,7 @@ assert.equal(receipt.schema, "vize.declaration-constructor-noinfer-successor.v1"
 assert.equal(receipt.pullRequest, 12523);
 assert.equal(receipt.qualificationCredit, false);
 assert.equal(
-  identity(fs.readFileSync(path.join(repoRoot, receipt.sourceReceipt.path))).sha256,
+  identity(fs.readFileSync(recordedSource(receipt.sourceReceipt.path))).sha256,
   receipt.sourceReceipt.sha256,
 );
 

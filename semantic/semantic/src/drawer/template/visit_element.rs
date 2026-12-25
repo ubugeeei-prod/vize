@@ -16,8 +16,8 @@ mod v_for_scope;
 use crate::croquis::ComponentUsage;
 use crate::drawer::Drawer;
 use crate::drawer::helpers::{ConditionalKind, is_component_tag};
+use vize_ast::{ElementNode, PropNode};
 use vize_carton::{CompactString, SmallVec, profile};
-use vize_relief::{ElementNode, PropNode};
 
 impl Drawer {
     /// Visit element node.

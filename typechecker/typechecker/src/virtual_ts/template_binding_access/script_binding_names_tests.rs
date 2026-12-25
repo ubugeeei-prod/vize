@@ -136,10 +136,10 @@ fn unavailable_public_and_mismatched_owners_leave_the_parser_fallback_available(
 
 #[test]
 fn receiver_preparation_retains_the_complete_owned_name_set() {
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
     let script = "const __ctx = 1; export default {};";
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, "<button @click=\"inherited()\" />");
+    let (root, _) = vize_parser::parse(&allocator, "<button @click=\"inherited()\" />");
     let mut analyzer = Analyzer::with_options(AnalyzerOptions::full()).with_options_api();
     analyzer.analyze_script_plain(script);
     analyzer.analyze_template(&root);

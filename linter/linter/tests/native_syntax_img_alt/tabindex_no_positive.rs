@@ -1,12 +1,12 @@
 use super::support::{native, owner, tabindex_parity as parity, tabindex_reference};
 use vize_carton::i18n::{Locale, translator};
-use vize_l0::{Allocator, Span};
-use vize_patina::native::{NativeLintRefusal, NativeSyntaxLint};
+use vize_linter::native::{NativeLintRefusal, NativeSyntaxLint};
+use vize_shared_lib::{Allocator, Span};
 
 #[test]
 fn complete_catalog_diagnostics_keep_full_authored_attribute_ranges() {
     for attribute in ["tabindex=1", "tabindex='1'", "tabindex=\"+1\""] {
-        let source = vize_l0::cstr!("<template><div {attribute}>body</div></template>");
+        let source = vize_shared_lib::cstr!("<template><div {attribute}>body</div></template>");
         for locale in [Locale::En, Locale::Ja, Locale::Zh] {
             let output = parity(&source, locale);
             assert_eq!(output.len(), 1);
@@ -38,7 +38,7 @@ fn positive_values_follow_javascript_numeric_coercion() {
         "0b1",
         "0o1",
     ] {
-        let source = vize_l0::cstr!("<template><div tabindex='{value}' /></template>");
+        let source = vize_shared_lib::cstr!("<template><div tabindex='{value}' /></template>");
         assert_eq!(parity(&source, Locale::En).len(), 1, "{value}");
     }
 }
@@ -61,7 +61,7 @@ fn zero_negative_and_invalid_values_are_not_positive() {
         "１",
         "١",
     ] {
-        let source = vize_l0::cstr!("<template><div tabindex='{value}' /></template>");
+        let source = vize_shared_lib::cstr!("<template><div tabindex='{value}' /></template>");
         assert!(parity(&source, Locale::En).is_empty(), "{value:?}");
     }
     assert!(parity("<template><div tabindex /></template>", Locale::En).is_empty());
@@ -81,11 +81,11 @@ fn native_attribute_entities_feed_the_same_numeric_coercion() {
         "&nbsp;1",
         "2&#49;47483648",
     ] {
-        let source = vize_l0::cstr!("<template><div tabindex='{value}' /></template>");
+        let source = vize_shared_lib::cstr!("<template><div tabindex='{value}' /></template>");
         assert_eq!(parity(&source, Locale::En).len(), 1, "{value}");
     }
     for value in ["&#45;1", "&#0;1", "&amp;1", "&unknown;1", "&fjlig;"] {
-        let source = vize_l0::cstr!("<template><div tabindex='{value}' /></template>");
+        let source = vize_shared_lib::cstr!("<template><div tabindex='{value}' /></template>");
         assert!(parity(&source, Locale::En).is_empty(), "{value}");
     }
 }
@@ -98,7 +98,7 @@ fn literal_bindings_match_while_other_directives_remain_opaque() {
         "v-bind:tabindex='1'",
         ":tabindex.prop='1'",
     ] {
-        let source = vize_l0::cstr!("<template><div {header} /></template>");
+        let source = vize_shared_lib::cstr!("<template><div {header} /></template>");
         assert_eq!(parity(&source, Locale::En).len(), 1, "{header}");
     }
     for header in [
@@ -106,7 +106,7 @@ fn literal_bindings_match_while_other_directives_remain_opaque() {
         "v-model:tabindex='value'",
         "data-tabindex='1'",
     ] {
-        let source = vize_l0::cstr!("<template><div {header} /></template>");
+        let source = vize_shared_lib::cstr!("<template><div {header} /></template>");
         assert!(parity(&source, Locale::En).is_empty(), "{header}");
     }
 }
@@ -205,7 +205,8 @@ fn static_and_bound_class_or_style_pairs_preserve_tabindex_findings() {
 #[test]
 fn later_unsupported_headers_discard_an_earlier_positive_result() {
     for (head, unresolved) in [(":[key]", true), ("v-bind", true), ("v-unknown", false)] {
-        let source = vize_l0::cstr!("<template><div tabindex='1' {head}='value' /></template>");
+        let source =
+            vize_shared_lib::cstr!("<template><div tabindex='1' {head}='value' /></template>");
         let arena = Allocator::default();
         let original = owner(&arena, &source);
         let lint = NativeSyntaxLint::new(&original).unwrap();

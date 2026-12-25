@@ -8,7 +8,7 @@ import {
 
 export const UI_SOURCE_REGISTRY_SCHEMA_VERSION = 1;
 export const UI_SOURCE_REGISTRY_PACKAGE_NAME = "@vizejs/ui";
-export const UI_SOURCE_REGISTRY_SOURCE_ROOT = "npm/ui";
+export const UI_SOURCE_REGISTRY_SOURCE_ROOT = "ui/ui";
 
 export type UiSourceRegistryKind = "source-owned";
 export type UiSourceFamilyKind = "component" | "foundation";

@@ -1,7 +1,7 @@
 //! The `[remarks]` page and the remark JSON document (P3-13), pinned
 //! exactly: canonical text, both round-trip laws, `Display` elision, every
 //! parse rejection's message, and the JSON document validated against the
-//! committed schema (`docs/davinci/plan/remarks.schema.json`) through the
+//! committed schema (`docs/next/plan/remarks.schema.json`) through the
 //! shared strict validator (TS-15).
 
 #![expect(clippy::expect_used, reason = "tests assert by panicking")]
@@ -9,11 +9,11 @@
 use std::path::Path;
 
 use davinci_test_support::schema as schema_check;
-use vize_l0::dump::remarks::{RemarkLog, RemarksSchemaMismatch};
-use vize_l0::dump::{Dump, Error as DumpError, Mode as DumpMode};
-use vize_l0::pass::RemarkKind;
-use vize_l0::pass::observer::{RecordedArg, RecordedRemark, RemarkArgValue};
-use vize_l0::{Span, String};
+use vize_shared_lib::dump::remarks::{RemarkLog, RemarksSchemaMismatch};
+use vize_shared_lib::dump::{Dump, Error as DumpError, Mode as DumpMode};
+use vize_shared_lib::pass::RemarkKind;
+use vize_shared_lib::pass::observer::{RecordedArg, RecordedRemark, RemarkArgValue};
+use vize_shared_lib::{Span, String};
 
 fn arg(key: &str, value: RemarkArgValue) -> RecordedArg {
     RecordedArg {
@@ -115,7 +115,7 @@ fn a_unicode_escape_normalizes_on_the_first_print() {
 }
 
 fn reject(entry: &str) -> DumpError {
-    let input = vize_l0::cstr!("[remarks]\n\n[remarks.entries]\n{entry}\n");
+    let input = vize_shared_lib::cstr!("[remarks]\n\n[remarks.entries]\n{entry}\n");
     RemarkLog::parse(input.as_str()).expect_err("malformed entry must fail")
 }
 
@@ -202,7 +202,7 @@ fn every_malformed_entry_is_rejected_with_its_line_and_reason() {
 
 fn load_schema() -> serde_json::Value {
     let path =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/davinci/plan/remarks.schema.json");
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/next/plan/remarks.schema.json");
     let text = std::fs::read_to_string(path).expect("committed schema reads");
     serde_json::from_str(&text).expect("committed schema is valid JSON")
 }

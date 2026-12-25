@@ -14,11 +14,11 @@ use std::collections::BTreeMap;
 use support::ui_inventory::{Inventory, assert_new_ui_present, inventory};
 use support::vue_setup::{corpus, observe, slice, text};
 use support::vue_setup_additions::{Additions, Walk};
-use vize_l0::{String, cstr};
-use vize_l2::framework::vue::{ReactiveSource, SetupAnalysis, SetupBindingKind};
+use vize_ir_l2::framework::vue::{ReactiveSource, SetupAnalysis, SetupBindingKind};
+use vize_shared_lib::{String, cstr};
 
-fn croquis_kind(kind: vize_relief::BindingType) -> Option<SetupBindingKind> {
-    use vize_relief::BindingType;
+fn croquis_kind(kind: vize_ast::BindingType) -> Option<SetupBindingKind> {
+    use vize_ast::BindingType;
     Some(match kind {
         BindingType::SetupConst => SetupBindingKind::SetupConst,
         BindingType::SetupLet => SetupBindingKind::SetupLet,
@@ -104,7 +104,7 @@ fn every_corpus_setup_binding_matches_croquis() {
         };
         additions.source(path, &source);
         compared += 1;
-        let oracle = vize_croquis::script_parser::parse_script_setup(&content).bindings;
+        let oracle = vize_semantic::script_parser::parse_script_setup(&content).bindings;
         let rest = facts.props_destructure().and_then(|props| props.rest);
         let mut native = Vec::new();
         for binding in facts.bindings() {
@@ -268,7 +268,7 @@ fn native_destructure(content: &str, base: u32, facts: &SetupAnalysis) -> Option
 }
 
 fn croquis_destructure(content: &str) -> Option<Destructure> {
-    let parsed = vize_croquis::script_parser::parse_script_setup(content);
+    let parsed = vize_semantic::script_parser::parse_script_setup(content);
     let props = parsed.macros.props_destructure()?;
     let mut fields = props
         .bindings
@@ -399,8 +399,8 @@ fn unsupported_props_destructures_stay_unclassified() {
     );
 }
 
-fn croquis_reactive(source: ReactiveSource) -> vize_croquis::reactivity::ReactiveKind {
-    use vize_croquis::reactivity::ReactiveKind;
+fn croquis_reactive(source: ReactiveSource) -> vize_semantic::reactivity::ReactiveKind {
+    use vize_semantic::reactivity::ReactiveKind;
     match source {
         ReactiveSource::Ref | ReactiveSource::CustomRef | ReactiveSource::Model => {
             ReactiveKind::Ref

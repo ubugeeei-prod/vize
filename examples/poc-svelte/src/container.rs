@@ -3,8 +3,10 @@
 //! A block opens at the start of a line. Every other byte is markup, which
 //! the L1 markup parser reads in place, so spans stay file-absolute.
 
-use vize_l0::{Allocator, Span, Vec};
-use vize_l1::container::{Block, Container, ContainerError, ContainerErrorCode, ContainerFormat};
+use vize_ir_l1::container::{
+    Block, Container, ContainerError, ContainerErrorCode, ContainerFormat,
+};
+use vize_shared_lib::{Allocator, Span, Vec};
 
 pub(crate) struct Svelte;
 
@@ -25,7 +27,7 @@ impl ContainerFormat for Svelte {
             let content = start + gt + 1;
             let close = source
                 .get(content..)
-                .and_then(|rest| rest.find(&*vize_l0::cstr!("</{name}>")))
+                .and_then(|rest| rest.find(&*vize_shared_lib::cstr!("</{name}>")))
                 .map(|found| content + found);
             let end = close.map_or(source.len(), |close| close + name.len() + 3);
             blocks.push(Block {
@@ -72,8 +74,8 @@ fn next_block(source: &str, from: usize) -> Option<(&str, usize)> {
 #[cfg(test)]
 mod tests {
     use super::Svelte;
-    use vize_l0::Allocator;
-    use vize_l1::container::ContainerFormat;
+    use vize_ir_l1::container::ContainerFormat;
+    use vize_shared_lib::Allocator;
 
     #[test]
     fn blocks_split_losslessly_around_the_markup() {

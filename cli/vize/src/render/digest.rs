@@ -40,8 +40,8 @@ use super::hints::Hint;
 use super::paint::{Painter, Style};
 use super::source::SourceFile;
 use super::text;
-use vize_l0::String;
-use vize_l0::diag::Severity;
+use vize_shared_lib::String;
+use vize_shared_lib::diag::Severity;
 
 /// One finding in a digest.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -328,8 +328,8 @@ mod tests {
     use super::{DigestOptions, Finding, attribute_end, render_digest};
     use crate::render::EnglishCatalog;
     use crate::render::hints::{Hint, Place, Setting};
-    use vize_l0::String;
-    use vize_l0::diag::Severity;
+    use vize_shared_lib::String;
+    use vize_shared_lib::diag::Severity;
 
     const HINT: Hint = Hint {
         id: "test/kind",

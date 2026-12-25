@@ -5,11 +5,11 @@
 use super::super::error::HostError;
 use serde::{Serialize, de::DeserializeOwned};
 use serde_json::{Map, Value, json};
-use vize_croquis::croquis::alpha::{
+use vize_ir_l2::summary::{AlphaEntry, AlphaPages, Facet};
+use vize_semantic::croquis::alpha::{
     ComponentContract, EmitContract, PropContract, ReactivityContract, SignatureContract,
     SlotContract,
 };
-use vize_l2::summary::{AlphaEntry, AlphaPages, Facet};
 
 pub(super) fn project(
     pages: &AlphaPages,

@@ -10,8 +10,8 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 
 test("tool command surface prefers stable Node and bounds the Rust migration", () => {
   const commandFiles = [
-    ...collectFiles(path.join(root, "tools", "commands")),
-    ...collectFiles(path.join(root, "tools", "ci", "commands")),
+    ...collectFiles(path.join(root, ".x", "commands")),
+    ...collectFiles(path.join(root, ".x", "ci", "commands")),
   ];
   const rustCommands = commandFiles.filter(
     (file) =>
@@ -41,18 +41,14 @@ test("tool command surface prefers stable Node and bounds the Rust migration", (
 
 test("tool layout verifier rejects retired runners and Rust Script budget growth", () => {
   const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "vize-tool-layout-"));
-  const commands = path.join(fixture, "tools/commands");
+  const commands = path.join(fixture, ".x/commands");
   try {
     fs.mkdirSync(commands, { recursive: true });
     fs.writeFileSync(path.join(fixture, "Cargo.toml"), "[workspace]\n");
     fs.writeFileSync(path.join(fixture, "pnpm-workspace.yaml"), "packages: []\n");
     fs.writeFileSync(path.join(commands, "check.ts"), "export {};\n");
 
-    for (const retired of [
-      "tools/rust",
-      "tools/support/legacy_command.rs",
-      "tools/support/tool_host.rs",
-    ]) {
+    for (const retired of [".x/rust", ".x/support/legacy_command.rs", ".x/support/tool_host.rs"]) {
       const target = path.join(fixture, retired);
       if (path.extname(target)) {
         fs.mkdirSync(path.dirname(target), { recursive: true });
@@ -82,7 +78,7 @@ test("tool layout verifier rejects retired runners and Rust Script budget growth
 
 test("ordinary tool modules must be reachable and resolve without ambiguity", () => {
   const fixture = fs.mkdtempSync(path.join(os.tmpdir(), "vize-tool-modules-"));
-  const commands = path.join(fixture, "tools/commands");
+  const commands = path.join(fixture, ".x/commands");
   try {
     fs.mkdirSync(commands, { recursive: true });
     fs.writeFileSync(path.join(commands, "check.ts"), "export {};\n");
@@ -101,18 +97,18 @@ test("ordinary tool modules must be reachable and resolve without ambiguity", ()
     const closure = spawnSync(
       process.execPath,
       [
-        path.join(root, "tools/ci/commands/verify-tool-layout.ts"),
+        path.join(root, ".x/ci/commands/verify-tool-layout.ts"),
         "--module-closure",
-        "tools/commands/main.rs",
+        ".x/commands/main.rs",
       ],
       { cwd: fixture, encoding: "utf8" },
     );
     assert.equal(closure.status, 0, closure.stderr);
     assert.deepEqual(JSON.parse(closure.stdout), [
-      "tools/commands/main.rs",
-      "tools/commands/nested/type.rs",
-      "tools/commands/support.rs",
-      "tools/commands/support/child.rs",
+      ".x/commands/main.rs",
+      ".x/commands/nested/type.rs",
+      ".x/commands/support.rs",
+      ".x/commands/support/child.rs",
     ]);
     fs.writeFileSync(path.join(commands, "orphan.rs"), "fn main() {}\n");
     const orphan = verify(fixture);
@@ -144,16 +140,16 @@ test("ordinary tool modules must be reachable and resolve without ambiguity", ()
 });
 
 function verify(cwd: string) {
-  return spawnSync(process.execPath, [path.join(root, "tools/ci/commands/verify-tool-layout.ts")], {
+  return spawnSync(process.execPath, [path.join(root, ".x/ci/commands/verify-tool-layout.ts")], {
     cwd,
     encoding: "utf8",
   });
 }
 
 test("tool tree keeps retired command runners absent", () => {
-  assert.equal(fs.existsSync(path.join(root, "tools", "rust")), false);
-  assert.equal(fs.existsSync(path.join(root, "tools", "support", "legacy_command.rs")), false);
-  assert.equal(fs.existsSync(path.join(root, "tools", "support", "tool_host.rs")), false);
+  assert.equal(fs.existsSync(path.join(root, ".x", "rust")), false);
+  assert.equal(fs.existsSync(path.join(root, ".x", "support", "legacy_command.rs")), false);
+  assert.equal(fs.existsSync(path.join(root, ".x", "support", "tool_host.rs")), false);
 });
 
 function collectFiles(dir: string): string[] {

@@ -3,7 +3,7 @@
 use super::ProgramInput;
 use crate::file::{Export, Import, L2Ir, Namespace, ScriptUnit, ScriptUnitId};
 use oxc_ast::ast::StringLiteral;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 mod read;
 
@@ -39,18 +39,18 @@ pub enum ModuleSourceKind {
 /// URI, snapshot and whole-SFC policy are not established by this neutral view.
 ///
 /// ```compile_fail
-/// use vize_l2::{file::L2Ir, lang::js::{OriginalModuleSources, ProgramInput}};
+/// use vize_ir_l2::{file::L2Ir, lang::js::{OriginalModuleSources, ProgramInput}};
 /// fn forge<'f, 'p, 'a>(l2ir: &'f L2Ir<'a>, input: ProgramInput<'p, 'a>) {
 ///     let unit = &l2ir.units()[0];
 ///     let _ = OriginalModuleSources { l2ir, input, unit };
 /// }
 /// ```
 /// ```compile_fail
-/// use vize_l2::lang::js::OriginalModuleSources;
+/// use vize_ir_l2::lang::js::OriginalModuleSources;
 /// fn copy(view: OriginalModuleSources<'_, '_, '_>) { let _ = view.clone(); }
 /// ```
 /// ```compile_fail
-/// use vize_l2::{file::L2Ir, lang::js::ProgramInput};
+/// use vize_ir_l2::{file::L2Ir, lang::js::ProgramInput};
 /// fn discard<'p, 'a>(l2ir: L2Ir<'a>, input: ProgramInput<'p, 'a>) {
 ///     let view = l2ir.original_module_sources(input).unwrap();
 ///     let mut original = None;
@@ -61,7 +61,7 @@ pub enum ModuleSourceKind {
 /// ```
 /// ```compile_fail
 /// use oxc_ast::ast::Program;
-/// use vize_l2::file::L2Ir;
+/// use vize_ir_l2::file::L2Ir;
 /// fn substitute(l2ir: &L2Ir<'_>, program: &Program<'_>) {
 ///     let _ = l2ir.original_module_sources(program);
 /// }
@@ -69,8 +69,8 @@ pub enum ModuleSourceKind {
 /// ```compile_fail
 /// use oxc_parser::Parser;
 /// use oxc_span::SourceType;
-/// use vize_l0::{Allocator, SourceRoot};
-/// use vize_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+/// use vize_shared_lib::{Allocator, SourceRoot};
+/// use vize_ir_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
 /// let arena = Allocator::default();
 /// let source = "import 'x';";
 /// let block = SourceRoot::new(source).unwrap().whole_block();
@@ -160,14 +160,14 @@ enum Row<'f> {
 /// Metadata extraction does not grant completion to another File/source.
 ///
 /// ```compile_fail
-/// use vize_l2::{file::L2Ir, lang::js::OriginalModuleSource};
+/// use vize_ir_l2::{file::L2Ir, lang::js::OriginalModuleSource};
 /// fn substitute<'f, 'p, 'a>(l2ir: &'f L2Ir<'a>, original: OriginalModuleSource<'f, 'p, 'a>) {
 ///     let _ = OriginalModuleSource { l2ir, ..original };
 /// }
 /// ```
 /// ```compile_fail
-/// use vize_l0::{Span, String};
-/// use vize_l2::file::{Import, Namespace, ScriptUnitId};
+/// use vize_shared_lib::{Span, String};
+/// use vize_ir_l2::file::{Import, Namespace, ScriptUnitId};
 /// fn forge(unit: ScriptUnitId, span: Span) {
 ///     let _ = Import { unit, source: String::from("x"), namespace: Namespace::Value, span, source_site: None };
 /// }

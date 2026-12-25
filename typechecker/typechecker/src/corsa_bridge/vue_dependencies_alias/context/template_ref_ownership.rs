@@ -70,11 +70,11 @@ pub(super) fn editor_declares_vue_template_ref(
 }
 
 fn declaration_facts(path: &Path, overlays: &FxHashMap<PathBuf, &str>) -> Option<DeclarationFacts> {
-    if let Some(text) = overlays
-        .get(path)
-        .copied()
-        .or_else(|| overlays.get(&vize_l0::path::physical_path(path)).copied())
-    {
+    if let Some(text) = overlays.get(path).copied().or_else(|| {
+        overlays
+            .get(&vize_shared_lib::path::physical_path(path))
+            .copied()
+    }) {
         // Unsaved bytes are authoritative and never cached.
         return Some(read_facts(path, text, None));
     }

@@ -6,10 +6,10 @@ use std::sync::Arc;
 use oxc_ast::ast::{Expression, ObjectProperty, ObjectPropertyKind};
 use oxc_ast_visit::{Visit, walk};
 use serde_json::Value;
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcParseOptions, compile_sfc_for_adapter_with_project, parse_sfc,
 };
-use vize_l0::ToCompactString;
+use vize_shared_lib::ToCompactString;
 
 use super::*;
 
@@ -101,7 +101,7 @@ fn compile(
     root: &Path,
     fixture: &Value,
     projects: &ImportedTypeProjects,
-) -> Result<vize_atelier_sfc::SfcCompileResult, SfcError> {
+) -> Result<vize_compiler_sfc::SfcCompileResult, SfcError> {
     let path = root.join(fixture["source"].as_str().expect("source path"));
     let source = std::fs::read_to_string(&path).expect("source input");
     let filename = path.to_string_lossy().to_compact_string();
@@ -122,7 +122,7 @@ fn compile(
         Default::default(),
         Default::default(),
         Default::default(),
-        vize_atelier_sfc::SfcScriptOutputMode::InlineTemplate,
+        vize_compiler_sfc::SfcScriptOutputMode::InlineTemplate,
         Default::default(),
         false,
         selected.as_deref(),
@@ -400,7 +400,7 @@ fn selected_options_are_built_once_from_the_captured_bytes_after_config_deletion
             &capture.project(&selected).expect("reuse options")
         ));
     }
-    let sources = vize_atelier_sfc::script::TypeSourceSnapshot::with_project([], first);
+    let sources = vize_compiler_sfc::script::TypeSourceSnapshot::with_project([], first);
     assert_eq!(
         sources.resolve_import(&source, "@lib/FooProps"),
         Some(root.join("types/FooProps.ts"))

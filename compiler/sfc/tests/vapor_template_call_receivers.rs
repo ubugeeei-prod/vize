@@ -8,12 +8,12 @@
 use serde::Deserialize;
 use std::collections::BTreeMap;
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     ScriptCompileOptions, SfcCompileOptions, SfcCompileResult, SfcParseOptions,
     SfcScriptOutputMode, StyleCompileOptions, TemplateCompileOptions, compile_sfc_for_adapter,
     parse_sfc,
 };
-use vize_l0::String;
+use vize_shared_lib::String;
 
 const INPUTS: &str = include_str!(
     "../../../tests/_fixtures/differential/compiler/vapor-template-calls-14745/inputs.json"
@@ -243,7 +243,7 @@ fn collision_safe_setup_receivers_keep_named_template_map_tokens() {
         )
     }
     use vize_atelier_core::options::{BindingMetadata, BindingType};
-    use vize_atelier_vapor::{
+    use vize_compiler_vapor::{
         VaporCompilerExperimentalOptions, VaporCompilerOptions,
         compile_vapor_with_experimental_options,
     };

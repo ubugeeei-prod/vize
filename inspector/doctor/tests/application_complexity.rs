@@ -4,14 +4,14 @@
 //! notice, with its own and rendered scores, its largest contributors and
 //! every file of its render tree as invalidation inputs.
 
-use vize_armature::parse;
-use vize_croquis::{Analyzer, AnalyzerOptions, Croquis};
-use vize_croquis_cf::{CrossFileAnalyzer, CrossFileOptions};
 use vize_doctor::application_analysis::{
     RENDERED_COGNITIVE_HOTSPOT_ABOVE, TEMPLATE_COMPLEXITY_HOTSPOT, findings_from_application_graph,
 };
 use vize_doctor::{DoctorCategory, FindingSeverity};
-use vize_l0::{Allocator, cstr};
+use vize_parser::parse;
+use vize_semantic::{Analyzer, AnalyzerOptions, Croquis};
+use vize_semantic_project::{CrossFileAnalyzer, CrossFileOptions};
+use vize_shared_lib::{Allocator, cstr};
 
 /// Cognitive 15, cyclomatic 6: three nested `v-if`s (+1, +2, +3), a
 /// nested `v-for` (+4) and a `?:` inside it (+5).

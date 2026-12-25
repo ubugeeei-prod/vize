@@ -21,7 +21,7 @@ rustc debug backend, so it trades peak code quality for compile speed and
 says so. Functions are independent, so whole-module compilation parallelizes
 across them without coordination.
 _Davinci state:_ the same trade is the charter's priority order, and files
-compile independently on per-worker arenas (`vize_l0::pool`). The
+compile independently on per-worker arenas (`vize_shared_lib::pool`). The
 [walk budget](./plan/budgets.toml) `[traversal]` is meant to pin walks per
 backend, but for DOM it cannot see the walks that matter (ledger O-1).
 _Anti-lesson:_ Cranelift's original "meta" crate (encoding recipes, a
@@ -69,7 +69,7 @@ Keep it that way.
 checker that symbolically re-executes the allocation and proves each use
 reads the right value. Fuzzing runs the checker, not output diffs.
 _Import:_ the stage verifiers already have this shape
-(`vize_l2::verify::VerifyObserver` between passes in debug builds). The
+(`vize_ir_l2::verify::VerifyObserver` between passes in debug builds). The
 extension is a **result checker for each decision pass**. Example: the L3
 placement decisions are re-checked against the L2 facts they read, so a
 fuzzer finds wrong decisions without a reference compiler.
@@ -77,9 +77,9 @@ fuzzer finds wrong decisions without a reference compiler.
 **Incremental cache keyed by a stable IR hash.** Wasmtime caches compiled
 functions keyed by a hash of the CLIF, with relocations and external names
 parameterized out, so a renamed callee does not invalidate the caller.
-_Davinci state:_ declaration fingerprints in `vize_l2::summary` (XXH3-128
+_Davinci state:_ declaration fingerprints in `vize_ir_l2::summary` (XXH3-128
 per declaration, not per file) and salsa backdating in
-`crates/vize_incremental/src/summary.rs` already do this for cross-file
+`shared/incremental/src/summary.rs` already do this for cross-file
 facts. _Owed:_ the same parameterization for **emitted blocks**. A
 template's L4 cache key should cover its L2 content hash and every emit
 option that affects the output, including mode, development, inline and
@@ -114,11 +114,11 @@ pass needs but does not run itself. The manager merges pending TODOs, so
 three passes that each dirty the CFG pay for one cleanup.
 _Davinci state:_ `gate` exists as artifact-selected plans. The L2 transform
 plan is chosen from `LoweringFeatures` bits published during lowering
-(`davinci/vize_l1_to_l2/src/dialect/vue/pass/plan.rs`), and all 32 plans
+(`next/l1_to_l2/src/dialect/vue/pass/plan.rs`), and all 32 plans
 are `static`, so a file with no slots never enters `v-slot`. The DOM build
 path does not use that table: it repeats the same three gates by hand in
-`davinci/vize_l1_to_l2/src/pass/dom.rs` (ledger O-3). The typestate exists
-as `Raw`/`Canonical` (`vize_l0::pass::canonical`).
+`next/l1_to_l2/src/pass/dom.rs` (ledger O-3). The typestate exists
+as `Raw`/`Canonical` (`vize_shared_lib::pass::canonical`).
 _Owed:_ deferred, coalesced cleanup. When two fused passes each need the
 same follow-up (re-numbering hoists, rebuilding a side table), the manager
 should run it once at the group's end, declared as data on `PassDesc` like
@@ -132,7 +132,7 @@ decisions. LTRANS applies the decisions to partitions in parallel. The whole
 program is never in memory at once.
 _Import — the model for project-level checking:_ cross-SFC questions (prop
 and emit types, component registration, auto-imports) are WPA questions.
-They should read per-SFC summary facets (`vize_l2::summary::SfcSummary`),
+They should read per-SFC summary facets (`vize_ir_l2::summary::SfcSummary`),
 never another file's L2 body. Per-file type checking and lint are then
 LTRANS: parallel, and limited by the largest file, not the project.
 
@@ -162,9 +162,9 @@ _Davinci state:_ this is the strategic lesson the north star is built on,
 and it is the least finished part. The gates say every product reads the
 same levels and "never parses on its own" (`products.lsp`). Today the
 products still parse separately: the type checker's template codegen parses
-with the legacy `vize_armature` parser
-(`crates/vize_canon/src/batch/virtual_project/vue_codegen/template.rs`),
-`vize_maestro` refers to `vize_armature` in 37 places, and the per-block
+with the legacy `vize_parser` parser
+(`typechecker/typechecker/src/batch/virtual_project/vue_codegen/template.rs`),
+`vize_language_server` refers to `vize_parser` in 37 places, and the per-block
 resident queries are behind `experimental-resident-*` features that are not
 in the default set (ledger O-5, O-6).
 
@@ -194,7 +194,7 @@ measurement table.
 pass manager started in 2013, became the default in LLVM 13 (2021), and the
 legacy one lingered in codegen after that. The cause was the stale-analysis
 bugs part 1 names.
-_Davinci state:_ the pass manager (`vize_l0::pass`) existed before the
+_Davinci state:_ the pass manager (`vize_shared_lib::pass`) existed before the
 passes. Plans are `const` data and fusion groups are `const`-pinned, so a
 grouping regression is a compile error. But a group is a plan, not an
 execution: `run_pipeline_remarked` calls the step once per pass, so two
@@ -296,7 +296,7 @@ the [no-regression rule](./charter.md).
 
 - **O-1 (open): Make the DOM walk budget measure real walks.** `DomEmitBudget`
   reports `emit_walks: 1` as a constant
-  (`davinci/vize_l4/src/framework/vue/dom/budget.rs`), and the three fact passes
+  (`next/emitter/src/framework/vue/dom/budget.rs`), and the three fact passes
   run outside the observer (`pass/dom.rs`). The emitter also walks for
   static-cache admission, helper order and, until O-2, asset names. Count every
   `PageWalk` and gate the count. _Source:_ LLVM compile-time tracker.
@@ -317,7 +317,7 @@ the [no-regression rule](./charter.md).
   `budgets.toml` targets one (`dom_walks_max = 1`).
   - Fact passes: `v-slot`, `v-model` and `hoist-static` are three shaped
     recursions, each with its own state (owner context, a scope environment,
-    a post-order lattice). `vize_l2::analysis::template` already composes
+    a post-order lattice). `vize_ir_l2::analysis::template` already composes
     `hoist-static` with `template-complexity` in one walk, behind
     `composed-template-analysis`. Extend that composed form to the two
     mandatory fact passes, then let the manager drive it for any group.
@@ -340,7 +340,7 @@ the [no-regression rule](./charter.md).
   move features onto them one at a time. Overlaps #13539 and #13516; coordinate
   before starting. _Source:_ clangd preamble, GCC "no library".
 - **O-6 (open): One virtual-TypeScript projection.** Canon, Maestro and the
-  type-aware lint rules each generate virtual TS. The `vize_l4` projection is
+  type-aware lint rules each generate virtual TS. The `vize_compiler_emitter` projection is
   the intended single source (`products.typechecker`). _Source:_ Clang tooling.
 - **O-7 (open): Summaries decide project questions.** Audit cross-file lint
   and type checking for reads of another file's body instead of its `SfcSummary`
@@ -353,7 +353,7 @@ the [no-regression rule](./charter.md).
   TODO flags.
 
 - **O-10 (open): SSR stops at L4 when L4 emitted.**
-  `compile_ssr_on_lane_with_runtime` (`crates/vize_atelier_ssr/src/compile.rs`)
+  `compile_ssr_on_lane_with_runtime` (`compiler/ssr/src/compile.rs`)
   parses with the legacy parser, lets `select_ssr_lane` parse again in L1,
   lower and emit, and then always runs the legacy transform, even after
   `SsrL4Selection::Emitted`. The SFC caller drops the transformed tree and
@@ -361,7 +361,7 @@ the [no-regression rule](./charter.md).
 
   The transform cannot be skipped yet, because it is still the lane's
   diagnostic producer. An experiment on 2026-11-24 logged every SSR compile in
-  the `vize_atelier_ssr` and `vize_atelier_sfc` suites and the fix-history
+  the `vize_compiler_ssr` and `vize_compiler_sfc` suites and the fix-history
   corpus: of 3,826 compiles that L4 emitted, 35 (10 distinct inputs) carried a
   fatal error that only the legacy transform reported. The classes were
   `InvalidExpression` (slot parameters, TypeScript in a JavaScript template),

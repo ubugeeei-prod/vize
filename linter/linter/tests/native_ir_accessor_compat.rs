@@ -1,15 +1,15 @@
 //! Downstream access to the deprecated getters and their original borrow contracts.
 
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::container::vue::{DescriptorOptions, L1Ir};
-use vize_l1_to_l2::native_file::lower_sfc_native;
-use vize_l2::file::L2Ir;
-use vize_patina::native::{
+use vize_ir_l1::container::vue::{DescriptorOptions, L1Ir};
+use vize_ir_l1_to_l2::native_file::lower_sfc_native;
+use vize_ir_l2::file::L2Ir;
+use vize_linter::native::{
     canonical::NativeCanonicalLint,
     sfc::{NativeSfcLintOwner, NativeSfcTemplateOwner},
+};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
 };
 
 fn cases() -> serde_json::Value {

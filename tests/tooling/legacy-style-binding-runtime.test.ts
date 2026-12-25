@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const source = readFileSync(
   new URL(
-    "../../crates/vize_atelier_vapor/tests/fixtures/static-style-merged-binding.input.txt",
+    "../../compiler/vapor/tests/fixtures/static-style-merged-binding.input.txt",
     import.meta.url,
   ),
   "utf8",
@@ -23,7 +23,7 @@ await test("source-built retained Vapor #7600 fixture keeps static style through
       "--profile",
       "ci",
       "-p",
-      "vize_atelier_vapor",
+      "vize_compiler_vapor",
       "--example",
       "style_binding_runtime",
     ],

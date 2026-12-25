@@ -1,7 +1,7 @@
 use super::Linter;
 use crate::{LintResult, OutputFormat, format_results};
 use serde_json::{Value, json};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 const RULE: &str = "script/no-restricted-globals";
 const MESSAGE: &str = "[vize:script/no-restricted-globals] Don't reference `process` directly. Read environment values through a typed config helper so server and client paths stay distinct.";

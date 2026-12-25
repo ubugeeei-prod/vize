@@ -17,8 +17,8 @@
 //! here, and both shapes end at the same accounting assertion.
 
 use crate::op::Op;
-use vize_l0::ensure_sufficient_stack;
-use vize_l0::id::NodeId;
+use vize_shared_lib::ensure_sufficient_stack;
+use vize_shared_lib::id::NodeId;
 
 mod nodes;
 pub use nodes::{NodeEvent, NodeLimit, NodeRef, visit_events, visit_nodes};

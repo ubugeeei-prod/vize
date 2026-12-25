@@ -3,7 +3,7 @@
 
 use super::comment_scan::{consume_css_escape, find_comment_end};
 use crate::options::FormatOptions;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 #[cfg(test)]
 fn preserve(source: &str, formatted: String, options: &FormatOptions) -> String {
@@ -350,7 +350,7 @@ impl<'a> Iterator for Tokens<'a> {
 mod tests {
     use super::preserve;
     use crate::FormatOptions;
-    use vize_l0::cstr;
+    use vize_shared_lib::cstr;
 
     #[test]
     fn comment_punctuation_cannot_take_rule_group_ownership() {

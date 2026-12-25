@@ -1,4 +1,5 @@
 /** Preserve complete prior sources and every process field outside the reviewed display delta. */
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
@@ -11,7 +12,7 @@ import {
 } from "./support/content-mapper-lazy-return-baselines.ts";
 
 const root = new URL("../../", import.meta.url);
-const read = (path: string) => readFileSync(new URL(path, root));
+const read = (path: string) => readFileSync(recordedSource(path, root));
 const bytes = read("tests/_fixtures/tooling/content-mapper-lazy-return-baselines/record.json");
 const record = authenticateContentMapperBaselineRecord(bytes);
 const previous = JSON.parse(read(record.genericResults.previous.path).toString("utf8"));

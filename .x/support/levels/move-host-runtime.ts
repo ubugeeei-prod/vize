@@ -13,7 +13,12 @@ export const FILES = [
   "corsa_resolver/tests.rs",
   "corsa_resolver/tests/package_runtime.rs",
 ] as const;
-const CONSUMERS = ["vize", "vize_canon", "vize_maestro", "vize_patina"] as const;
+const CONSUMERS = [
+  "cli/vize",
+  "typechecker/typechecker",
+  "language_tools/server",
+  "linter/linter",
+] as const;
 type Phase = "moves" | "integrate" | "check";
 
 function update(root: string, relative: string, change: (source: string) => string) {
@@ -33,12 +38,13 @@ function* rustSources(directory: string): Generator<string> {
 }
 
 const HOST = /^(?:r#)?corsa_(?:api_mode|resolver)(?![\p{ID_Continue}])/u;
-const GROUP = /(?<![\p{ID_Continue}])([ \t]*)((?:pub(?:\([^)]*\))?\s+)?use)\s+vize_l0\s*::\s*\{/gu;
+const GROUP =
+  /(?<![\p{ID_Continue}])([ \t]*)((?:pub(?:\([^)]*\))?\s+)?use)\s+vize_shared_lib\s*::\s*\{/gu;
 const RAW_STRING = /^(?:br|cr|r)(#*)"/u;
 const CHAR = /^'(?:\\(?:x[0-9a-fA-F]{2}|u\{[0-9a-fA-F_]+\}|[^\n])|[^\\'\n])'/u;
 const LEX_START = /\/\/|\/\*|(?<![\p{ID_Continue}])(?:br|cr|r)#*"|["']/gu;
 const DIRECT =
-  /(?<![\p{ID_Continue}])vize_l0(?=\s*::\s*(?:r#)?corsa_(?:api_mode|resolver)(?![\p{ID_Continue}]))/gu;
+  /(?<![\p{ID_Continue}])vize_shared_lib(?=\s*::\s*(?:r#)?corsa_(?:api_mode|resolver)(?![\p{ID_Continue}]))/gu;
 
 /** Mask Rust comments/literals without changing offsets or line boundaries. */
 export function lexicalView(text: string): string {
@@ -165,7 +171,7 @@ export function rewriteGroupedImports(text: string): string {
     const storage = items.filter((item) => !isHost(item));
     const prefixStart = match.index + match[1].length;
     const prefix = match[1] + text.slice(prefixStart, prefixStart + match[2].length);
-    const lines = storage.length ? [`${prefix} vize_l0::{${storage.join(", ")}};`] : [];
+    const lines = storage.length ? [`${prefix} vize_shared_lib::{${storage.join(", ")}};`] : [];
     lines.push(...host.map((item) => `${prefix} vize_carton::${item};`));
     text =
       text.slice(0, first) + lines.map((line) => attributes + line).join("\n") + text.slice(end);
@@ -187,16 +193,16 @@ export function hasHostImport(text: string): boolean {
 }
 
 function integrate(root: string) {
-  update(root, "crates/vize_carton/src/corsa_resolver/tests.rs", (s) =>
+  update(root, "shared/carton/src/corsa_resolver/tests.rs", (s) =>
     s.replaceAll("error.to_string()", 'crate::cstr!("{error}")'),
   );
-  update(root, "davinci/vize_l0/src/lib.rs", (s) =>
+  update(root, "shared/shared_lib/src/lib.rs", (s) =>
     s.replace(
       /#\[cfg\(not\(target_arch = "wasm32"\)\)\]\npub mod corsa_(?:api_mode|resolver);\n/gu,
       "",
     ),
   );
-  update(root, "crates/vize_carton/src/lib.rs", (s) =>
+  update(root, "shared/carton/src/lib.rs", (s) =>
     s.includes("pub mod corsa_resolver;")
       ? s
       : s.replace(
@@ -209,13 +215,13 @@ function integrate(root: string) {
         '    reason = "legacy host discovery retains its environment and path collections"\n)]\n' +
         "pub mod corsa_resolver;\n",
   );
-  update(root, "davinci/vize_l0/Cargo.toml", (s) =>
+  update(root, "shared/shared_lib/Cargo.toml", (s) =>
     s.replace(
       "[target.'cfg(not(target_arch = \"wasm32\"))'.dependencies]\nwhich = { workspace = true }\n\n",
       "",
     ),
   );
-  update(root, "crates/vize_carton/Cargo.toml", (s) =>
+  update(root, "shared/carton/Cargo.toml", (s) =>
     s.includes("which = { workspace = true }")
       ? s
       : s.replace(
@@ -225,25 +231,25 @@ function integrate(root: string) {
         ),
   );
   for (const name of CONSUMERS) {
-    update(root, `crates/${name}/Cargo.toml`, (s) =>
+    update(root, `${name}/Cargo.toml`, (s) =>
       /^vize_carton\s*[.=]/mu.test(s)
         ? s
         : s.replace("[dependencies]\n", "[dependencies]\nvize_carton.workspace = true\n"),
     );
-    for (const source of rustSources(path.join(root, "crates", name))) {
+    for (const source of rustSources(path.join(root, name))) {
       const before = readFileSync(source, "utf8");
       let text = before;
       // Canon's private storage alias otherwise shadows the real host owner.
       for (const alias of [
-        ...lexicalView(text).matchAll(/^extern crate vize_l0 as vize_carton;\n/gmu),
+        ...lexicalView(text).matchAll(/^extern crate vize_shared_lib as vize_carton;\n/gmu),
       ].reverse()) {
         text = text.slice(0, alias.index) + text.slice(alias.index + alias[0].length);
       }
       text = rewriteHostImports(text);
-      if (name === "vize" && path.basename(source) === "check_cli.rs") {
+      if (name === "cli/vize" && path.basename(source) === "check_cli.rs") {
         text = text.replace(
-          "};\n\nuse vize_l0::{cstr, path::canonicalize_non_verbatim};\n\nuse vize_carton::corsa_resolver::platform_suffix;",
-          "};\nuse vize_l0::{cstr, path::canonicalize_non_verbatim};\nuse vize_carton::corsa_resolver::platform_suffix;",
+          "};\n\nuse vize_shared_lib::{cstr, path::canonicalize_non_verbatim};\n\nuse vize_carton::corsa_resolver::platform_suffix;",
+          "};\nuse vize_shared_lib::{cstr, path::canonicalize_non_verbatim};\nuse vize_carton::corsa_resolver::platform_suffix;",
         );
       }
       if (text !== before) writeFileSync(source, text);
@@ -253,8 +259,8 @@ function integrate(root: string) {
 
 export function replay(phase: Phase, root = ROOT) {
   const locations = FILES.map((relative) => [
-    path.join(root, "davinci/vize_l0/src", relative),
-    path.join(root, "crates/vize_carton/src", relative),
+    path.join(root, "shared/shared_lib/src", relative),
+    path.join(root, "shared/carton/src", relative),
   ]);
   for (const [old, destination] of locations) {
     if (existsSync(old) === existsSync(destination)) {
@@ -271,7 +277,7 @@ export function replay(phase: Phase, root = ROOT) {
   } else if (phase === "integrate") integrate(root);
   else {
     for (const name of CONSUMERS) {
-      for (const source of rustSources(path.join(root, "crates", name))) {
+      for (const source of rustSources(path.join(root, name))) {
         if (hasHostImport(readFileSync(source, "utf8"))) {
           throw new Error(`Unmigrated host import: ${path.relative(root, source)}`);
         }

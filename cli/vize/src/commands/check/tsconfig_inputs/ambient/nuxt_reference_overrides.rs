@@ -2,7 +2,7 @@
 
 use std::{fs, path::PathBuf};
 
-use vize_l0::{FxHashMap, FxHashSet, String};
+use vize_shared_lib::{FxHashMap, FxHashSet, String};
 
 use super::{
     declares_shadowing_ambient_module, is_declaration_file, normalize_input_path,

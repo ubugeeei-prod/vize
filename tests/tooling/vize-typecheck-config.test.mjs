@@ -3,7 +3,7 @@ import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
-import { vizeTypecheckConfig } from "../../tools/benchmarks/scripts/vize-typecheck-config.mjs";
+import { vizeTypecheckConfig } from "../../.x/benchmarks/scripts/vize-typecheck-config.mjs";
 
 function withProject(run) {
   const root = mkdtempSync(join(tmpdir(), "vize-adapter-options-"));

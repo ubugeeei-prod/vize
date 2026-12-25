@@ -2,7 +2,7 @@
 
 use super::LintContext;
 use crate::diagnostic::LintDiagnostic;
-use vize_l0::{FxHashMap, SmallVec};
+use vize_shared_lib::{FxHashMap, SmallVec};
 
 #[derive(Clone, Copy, Hash, PartialEq, Eq)]
 pub(crate) enum CallbackSite {

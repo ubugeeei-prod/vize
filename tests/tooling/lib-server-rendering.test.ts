@@ -4,12 +4,12 @@ import test from "node:test";
 import { createSSRApp, h } from "vue";
 import { renderToString } from "vue/server-renderer";
 
-import { atom, derivedAtom } from "../../npm/lib/state/src/atom.ts";
-import { createStore } from "../../npm/lib/state/src/create-store.ts";
-import { useAtomValue } from "../../npm/lib/state/src/use-atom.ts";
-import { defineQuery } from "../../npm/lib/query/src/define-query.ts";
-import { createQueryClient } from "../../npm/lib/query/src/create-query-client.ts";
-import { useQuery } from "../../npm/lib/query/src/use-query.ts";
+import { atom, derivedAtom } from "../../ui/lib/state/src/atom.ts";
+import { createStore } from "../../ui/lib/state/src/create-store.ts";
+import { useAtomValue } from "../../ui/lib/state/src/use-atom.ts";
+import { defineQuery } from "../../ui/lib/query/src/define-query.ts";
+import { createQueryClient } from "../../ui/lib/query/src/create-query-client.ts";
+import { useQuery } from "../../ui/lib/query/src/use-query.ts";
 
 void test("server requests share definitions while keeping atom values and query snapshots isolated", async () => {
   const count = atom(0);

@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { assertExpectedNativeBinding } from "../../../tools/support/compat/npm/smoke-release-init-fresh.mjs";
+import { assertExpectedNativeBinding } from "../../../.x/support/compat/npm/smoke-release-init-fresh.mjs";
 
 test("fresh-project native evidence identifies the binding that actually loaded", () => {
   const calls: Array<{
@@ -31,7 +31,7 @@ test("fresh-project native evidence identifies the binding that actually loaded"
   assert.equal(calls.length, 1);
   assert.equal(calls[0]?.command, process.execPath);
   const probe = fileURLToPath(
-    new URL("../../../tools/support/compat/npm/smoke-loaded-native-package.cjs", import.meta.url),
+    new URL("../../../.x/support/compat/npm/smoke-loaded-native-package.cjs", import.meta.url),
   );
   assert.deepEqual(calls[0]?.args, [probe, expectedPackage]);
   assert.equal(calls[0]?.options?.cwd, "/fresh/project");

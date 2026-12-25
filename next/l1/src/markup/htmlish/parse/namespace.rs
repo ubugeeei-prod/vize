@@ -1,6 +1,6 @@
 //! Generic live namespace recovery; authored heads are recorded uninterpreted.
 
-use vize_l0::{Allocator, Vec, is_void_tag};
+use vize_shared_lib::{Allocator, Vec, is_void_tag};
 
 use crate::markup::entity::DecodedEntity;
 use crate::markup::htmlish::build::scope::{Frame, Recovery};
@@ -168,7 +168,7 @@ impl Sink for NamespaceSink<'_, '_> {
 mod tests {
     //! The deferred owner must retain the complete previous eager event stream.
 
-    use vize_l0::{Allocator, Vec};
+    use vize_shared_lib::{Allocator, Vec};
 
     use super::NamespaceSink;
     use crate::markup::htmlish::event::{Event, Recorder};

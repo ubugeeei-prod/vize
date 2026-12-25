@@ -1,14 +1,14 @@
 //! C-13's first version: the missed-remarks backlog, rendered from the
-//! TS-32 corpus by `vize_l0::dump::remarks::backlog::mine_missed` and
-//! pinned as `docs/davinci/plan/remarks-backlog.md`.
+//! TS-32 corpus by `vize_shared_lib::dump::remarks::backlog::mine_missed` and
+//! pinned as `docs/next/plan/remarks-backlog.md`.
 
-use vize_l0::dump::remarks::backlog::mine_missed;
-use vize_l0::dump::remarks::corpus::RemarkCorpus;
-use vize_l0::pass::RemarkKind;
-use vize_l0::{String, cstr};
+use vize_shared_lib::dump::remarks::backlog::mine_missed;
+use vize_shared_lib::dump::remarks::corpus::RemarkCorpus;
+use vize_shared_lib::pass::RemarkKind;
+use vize_shared_lib::{String, cstr};
 
 /// The committed backlog document, relative to the repo root.
-pub const BACKLOG_REL: &str = "docs/davinci/plan/remarks-backlog.md";
+pub const BACKLOG_REL: &str = "docs/next/plan/remarks-backlog.md";
 
 /// Render the backlog for `corpus` (formatter-stable Markdown).
 pub fn backlog_markdown(corpus: &RemarkCorpus) -> String {
@@ -25,7 +25,7 @@ pub fn backlog_markdown(corpus: &RemarkCorpus) -> String {
          > [!NOTE]\n\
          > Generated; do not edit. Mined from the TS-32 corpus baseline\n\
          > (`tests/_fixtures/davinci-remarks-baseline.folio`) by\n\
-         > `davinci/vize_l1_to_l2/tests/davinci_remarks_corpus.rs`, which pins this file\n\
+         > `next/l1_to_l2/tests/davinci_remarks_corpus.rs`, which pins this file\n\
          > and rewrites it under `UPDATE_REMARKS_BASELINE=1`. Each item is one missed\n\
          > reason (a remark's arguments after its subject, per\n\
          > [remarks-format.md](./remarks-format.md)), ranked by corpus hits: the\n\

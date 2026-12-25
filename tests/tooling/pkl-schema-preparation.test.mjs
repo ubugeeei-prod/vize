@@ -10,15 +10,15 @@ import {
   pinnedPklPackages,
   recoverPklPackage,
   verifyPklRuntime,
-} from "../../tools/support/compat/github/prepare-pkl-schema.mjs";
+} from "../../.x/support/compat/github/prepare-pkl-schema.mjs";
 import {
   planToolingTests,
   toolingTestFiles,
-} from "../../tools/support/compat/github/plan-tooling-tests.mjs";
-import { toolingShardMatrix } from "../../tools/support/compat/github/tooling-test-shards.ts";
+} from "../../.x/support/compat/github/plan-tooling-tests.mjs";
+import { toolingShardMatrix } from "../../.x/support/compat/github/tooling-test-shards.ts";
 
 const lock = JSON.parse(
-  readFileSync(new URL("../../npm/cli/pkl/PklProject.deps.json", import.meta.url), "utf8"),
+  readFileSync(new URL("../../cli/npm/vize/pkl/PklProject.deps.json", import.meta.url), "utf8"),
 );
 const success = { status: 0, stdout: "", stderr: "" };
 const timeout = {

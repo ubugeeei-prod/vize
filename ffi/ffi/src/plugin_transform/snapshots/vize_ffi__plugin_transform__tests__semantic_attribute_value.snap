@@ -1,5 +1,5 @@
 ---
-source: crates/vize_vitrine/src/plugin_transform/tests.rs
+source: ffi/ffi/src/plugin_transform/tests.rs
 expression: output.result.code
 ---
 export function render(_ctx, _cache) {

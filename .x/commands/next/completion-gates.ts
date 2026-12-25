@@ -1,6 +1,6 @@
 // Davinci completion gates: the one executable definition of "Davinci complete".
-// Definitions: docs/davinci/completion-gates.md. Usage:
-//   node tools/commands/davinci/completion-gates.ts [--json] [--issues]
+// Definitions: docs/next/completion-gates.md. Usage:
+//   node .x/commands/next/completion-gates.ts [--json] [--issues]
 // `--issues` asks GitHub (gh) for issue state; without it issue gates print "unknown".
 import {
   independentGraphTheory,
@@ -32,27 +32,27 @@ export interface Gate {
 }
 
 export const levelCrates = [
-  "vize_l0",
-  "vize_l0_derive",
-  "vize_l1",
-  "vize_l1_to_l2",
-  "vize_l2",
-  "vize_l2_to_l3",
-  "vize_l3",
-  "vize_l4",
+  "vize_shared_lib",
+  "vize_shared_lib_derive",
+  "vize_ir_l1",
+  "vize_ir_l1_to_l2",
+  "vize_ir_l2",
+  "vize_ir_l2_to_l3",
+  "vize_ir_l3",
+  "vize_compiler_emitter",
 ] as const;
 
 export const legacyCrates = [
-  "vize_armature",
-  "vize_relief",
-  "vize_croquis",
-  "vize_croquis_cf",
+  "vize_parser",
+  "vize_ast",
+  "vize_semantic",
+  "vize_semantic_project",
   "vize_atelier_core",
-  "vize_atelier_dom",
-  "vize_atelier_ssr",
-  "vize_atelier_vapor",
-  "vize_atelier_sfc",
-  "vize_atelier_jsx",
+  "vize_compiler_vdom",
+  "vize_compiler_ssr",
+  "vize_compiler_vapor",
+  "vize_compiler_sfc",
+  "vize_compiler_jsx",
 ] as const;
 
 export const codenames = [
@@ -78,11 +78,11 @@ const gateFiles = new Set([
     .relative(toolRoot, fileURLToPath(import.meta.url))
     .split(path.sep)
     .join("/"),
-  "tools/support/levels/rename-program-codename.ts",
+  ".x/support/levels/rename-program-codename.ts",
 ]);
 
 const exemptPath = (file: string) =>
-  file.startsWith("docs/davinci/") || gateFiles.has(file) || capturePattern.test(file);
+  file.startsWith("docs/next/") || gateFiles.has(file) || capturePattern.test(file);
 
 // Other docs may keep the level codenames as aliases, but not the program name.
 const counts = (file: string, name: string) =>
@@ -152,8 +152,8 @@ const allowlistEntries = (repo: Repo, file: string): number => {
 
 const measureLevelCrates = (repo: Repo): Measured => {
   const all = members(repo);
-  const home = all.find((member) => path.basename(member) === "vize_l0");
-  if (!home) throw new Error("no vize_l0 workspace member");
+  const home = all.find((member) => path.basename(member) === "vize_shared_lib");
+  if (!home) throw new Error("no vize_shared_lib workspace member");
   const found = all
     .filter((member) => path.dirname(member) === path.dirname(home))
     .map((member) => path.basename(member))
@@ -168,14 +168,14 @@ const measureLevelCrates = (repo: Repo): Measured => {
 };
 
 const measureLevelDependencies = (repo: Repo): Measured => {
-  const count = allowlistEntries(repo, "docs/davinci/plan/level-dependency-allowlist.json");
+  const count = allowlistEntries(repo, "docs/next/plan/level-dependency-allowlist.json");
   return { pass: count === 0, detail: `${count} allowlisted legacy edges` };
 };
 
 const measureSkeleton = (repo: Repo): Measured => {
   let modules = 0;
   for (const file of repo.paths) {
-    if (!file.endsWith(".rs") || file.startsWith("tools/")) continue;
+    if (!file.endsWith(".rs") || file.startsWith(".x/")) continue;
     if (/reason\s*=\s*"skeleton:/.test(repo.read(file) ?? "")) modules++;
   }
   return { pass: modules === 0, detail: `${modules} skeleton todo!() modules` };
@@ -208,11 +208,11 @@ const measureRustOnlyFormal = (repo: Repo): Measured => {
 };
 
 const measureInputPlacement = (repo: Repo): Measured => {
-  const count = allowlistEntries(repo, "docs/davinci/plan/input-placement-owed.json");
+  const count = allowlistEntries(repo, "docs/next/plan/input-placement-owed.json");
   return { pass: count === 0, detail: `${count} owed input placements` };
 };
 
-const productAllowlistDir = "docs/davinci/plan/product-dependency-allowlists/";
+const productAllowlistDir = "docs/next/plan/product-dependency-allowlists/";
 
 const measureProductDependencies = (repo: Repo): Measured => {
   const files = repo.paths.filter(
@@ -227,9 +227,10 @@ const measureProductDependencies = (repo: Repo): Measured => {
 };
 
 const measureStabilityPolicy = (repo: Repo): Measured => {
-  const policy = JSON.parse(
-    requireText(repo, "docs/davinci/plan/deletion-readiness-policy.json"),
-  ) as { minimumStableDays?: unknown; maximumGapDays?: unknown };
+  const policy = JSON.parse(requireText(repo, "docs/next/plan/deletion-readiness-policy.json")) as {
+    minimumStableDays?: unknown;
+    maximumGapDays?: unknown;
+  };
   const positive = (value: unknown) =>
     typeof value === "number" && Number.isInteger(value) && value > 0;
   const { minimumStableDays: days, maximumGapDays: gap } = policy;

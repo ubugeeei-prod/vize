@@ -3,8 +3,8 @@
 
 use std::{path::Path, time::Instant};
 
-use vize_l0::{String, cstr, line_index::offset_to_line_col, profile};
-use vize_l4::lang::tsrx::{Code, CompileOptions, Diagnostic, Target, compile};
+use vize_compiler_emitter::lang::tsrx::{Code, CompileOptions, Diagnostic, Target, compile};
+use vize_shared_lib::{String, cstr, line_index::offset_to_line_col, profile};
 
 use crate::commands::build::ScriptExtension;
 use crate::commands::build::config::{CompileError, CompileOutput, ErrorPhase, FileProfile};
@@ -94,9 +94,9 @@ fn report(source: &str, diagnostics: &[Diagnostic]) -> String {
 #[cfg(test)]
 mod tests {
     use super::{CompileOptions, Target, compile, report};
-    use vize_atelier_sfc::compile_script::typescript::transform_typescript_to_js;
+    use vize_compiler_sfc::compile_script::typescript::transform_typescript_to_js;
 
-    fn refusal(source: &str, erase_types: bool) -> vize_l0::String {
+    fn refusal(source: &str, erase_types: bool) -> vize_shared_lib::String {
         let options = CompileOptions {
             filename: "App.tsrx",
             target: Target::Dom,

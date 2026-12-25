@@ -4,11 +4,11 @@
 //! emitter's admission grammar. Variables, mixins, interpolation, nesting and
 //! malformed stylesheet bytes pass unchanged to the owning upstream provider.
 
-use vize_l0::SourceBlock;
-use vize_l1::{
+use vize_ir_l1::{
     container::{BlockAttr, vue::StyleView},
     css::{AuthoredClasses, lang::StyleLanguage},
 };
+use vize_shared_lib::SourceBlock;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum PreprocessorInputIssue {
@@ -29,7 +29,7 @@ impl<'o, 'a> OriginalPreprocessorInput<'o, 'a> {
         if style.attrs().iter().any(|attr| attr.name == "src") {
             return Err(PreprocessorInputIssue::ExternalSource);
         }
-        let language = vize_l1::container::lang::style_lang(
+        let language = vize_ir_l1::container::lang::style_lang(
             style
                 .attrs()
                 .iter()
@@ -56,7 +56,7 @@ impl<'o, 'a> OriginalPreprocessorInput<'o, 'a> {
     }
 
     pub fn upstream_language(&self) -> &'static str {
-        vize_l1::container::lang::style_name(self.language)
+        vize_ir_l1::container::lang::style_name(self.language)
     }
 
     pub fn attrs(&self) -> &'o [BlockAttr<'a>] {
@@ -89,7 +89,7 @@ impl<'o, 'a> OriginalPreprocessorInput<'o, 'a> {
     }
 
     #[cfg(feature = "original-style-bindings")]
-    pub fn binding_calls(&self) -> impl Iterator<Item = vize_l1::css::bind::StyleBinding<'a>> {
+    pub fn binding_calls(&self) -> impl Iterator<Item = vize_ir_l1::css::bind::StyleBinding<'a>> {
         self.style.binding_calls()
     }
 

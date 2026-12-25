@@ -6,7 +6,7 @@ import {
   resolveVuePackagePath,
 } from "../../../support/compat/editor-e2e/real-vue-workspace.ts";
 
-const usage = `Usage: node tools/commands/editors/e2e/real-vue-workspace.ts <prepare|server-path|corsa-path|vue-path> [workspace]
+const usage = `Usage: node .x/commands/editors/e2e/real-vue-workspace.ts <prepare|server-path|corsa-path|vue-path> [workspace]
 
 prepare <workspace> materializes the shared real-vue editor fixture.`;
 

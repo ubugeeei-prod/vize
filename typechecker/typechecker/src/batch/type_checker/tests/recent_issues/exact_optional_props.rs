@@ -14,7 +14,7 @@
 
 use super::super::{create_project_case, resolve_test_tsgo_binary, snapshot_project_diagnostics};
 use std::path::Path;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 const CHILD: &str = r#"<script setup lang="ts">
 defineProps<{ label?: string }>()
@@ -183,7 +183,9 @@ fn component_keys_preserve_the_exact_optional_vnode_contract() {
         );
         by_option.push((exact, diagnostics));
     }
-    insta::assert_debug_snapshot!("component_key_exact_optional", by_option);
+    insta::with_settings!({ prepend_module_to_snapshot => false }, {
+        insta::assert_debug_snapshot!("recent_issues_component_key_exact_optional", by_option);
+    });
 }
 
 /// The shapes that must stay silent under the option. Each one would be a false

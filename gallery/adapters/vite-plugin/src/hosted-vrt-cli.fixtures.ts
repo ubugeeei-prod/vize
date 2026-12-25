@@ -18,7 +18,7 @@ export async function proveCompiledSession(
     format: "der",
   });
   assert.equal(createHash("sha256").update(publicKey).digest("base64"), host.spki);
-  const entry = path.join(repository, "npm/builder/vite-musea/dist/cli/index.mjs");
+  const entry = path.join(repository, "gallery/adapters/vite-plugin/dist/cli/index.mjs");
   const compiledEntrySha256 = sha256(await readFile(entry));
   const child = spawn(
     process.execPath,
@@ -166,7 +166,7 @@ export async function proveCompiledStartupRefusal(
     [[], "serve requires --gallery-url"],
     [["--gallery-url", `${host.origin}/missing-gallery/`], "Hosted gallery manifest: HTTP 404"],
   ] as const) {
-    const entry = path.join(repository, "npm/builder/vite-musea/dist/cli/index.mjs");
+    const entry = path.join(repository, "gallery/adapters/vite-plugin/dist/cli/index.mjs");
     const child = spawn(
       process.execPath,
       [entry, "serve", ...args, "--config", path.join(root, "absent.vite.config.ts")],

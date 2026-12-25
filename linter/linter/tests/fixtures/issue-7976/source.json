@@ -82,11 +82,11 @@
       "after": "cases.json",
       "authority": [
         {
-          "file": "crates/vize_patina/src/output/shared.rs",
+          "file": "linter/linter/src/output/shared.rs",
           "sha256": "5c41a5fb774e5acdeff210a2620abb727bdadcbcaafd0ae9ea0f35fd4b299e43"
         },
         {
-          "file": "crates/vize_patina/src/output/json.rs",
+          "file": "linter/linter/src/output/json.rs",
           "sha256": "32937f0714c101c226814a2fe3c3a3ae7aadab54a289aafcbe84809b7f146fdc"
         }
       ],

@@ -1,6 +1,6 @@
 //! Exhaustive downstream experimental-option literals from published 0.429.0.
 use vize_atelier_core::{TemplateSyntaxMode, options::CustomElementMatcher};
-use vize_atelier_ssr::{
+use vize_compiler_ssr::{
     Allocator, SsrCompilerExperimentalOptions, SsrCompilerOptions,
     compile_ssr_with_custom_elements_template_syntax_and_experimental_options,
     compile_ssr_with_options,

@@ -2,9 +2,9 @@
 // existing public type identity remains stable.
 
 use alloc::vec::Vec;
-use vize_l0::{Span, line_index::utf16_offset};
-use vize_l1_to_l2::{native::NativeEmbed, native_file::NativeSfc};
-use vize_l2::{
+use vize_shared_lib::{Span, line_index::utf16_offset};
+use vize_ir_l1_to_l2::{native::NativeEmbed, native_file::NativeSfc};
+use vize_ir_l2::{
     expr::ExprRef, file::L2Ir, lang::js::VueSetup, op::Op, resolution::Usage, walk::NodeRef,
 };
 
@@ -31,8 +31,8 @@ struct ExpressionLink<'o, 'a> {
 /// One derived checker document, bound to all original native owners.
 ///
 /// ```compile_fail
-/// use vize_l4::targets::ts::vue::VueProjection;
-/// use vize_l4::write::EmitDocument;
+/// use vize_compiler_emitter::targets::ts::vue::VueProjection;
+/// use vize_compiler_emitter::write::EmitDocument;
 /// fn forge(document: EmitDocument) { let _ = VueProjection { document }; }
 /// ```
 pub struct VueProjection<'o, 'a> {
@@ -330,7 +330,7 @@ fn project<'o, 'a, L: LinkSink>(
 /// Recorded and silent projections share the same source and admission.
 #[cfg(feature = "vue-style-projection")]
 pub struct StyledVueInput<'o, 'a> {
-    original: &'o vize_l1_to_l2::native_file::NativeSfcObservation<'a>,
+    original: &'o vize_ir_l1_to_l2::native_file::NativeSfcObservation<'a>,
     omitted_style_bytes: usize,
 }
 
@@ -352,14 +352,14 @@ impl<'o, 'a> StyledVueInput<'o, 'a> {
                 "scoped" => attr.value.is_none(),
                 "lang" => {
                     attr.value
-                        == Some(vize_l1::container::lang::style_name(
-                            vize_l1::container::lang::StyleLanguage::Css,
+                        == Some(vize_ir_l1::container::lang::style_name(
+                            vize_ir_l1::container::lang::StyleLanguage::Css,
                         ))
                 }
                 _ => false,
             });
             if !inline_css
-                || vize_l1::css::bind::first_v_bind_start(style.block().source()).is_some()
+                || vize_ir_l1::css::bind::first_v_bind_start(style.block().source()).is_some()
             {
                 return Err(VueProjectionError::UnsupportedStyles);
             }

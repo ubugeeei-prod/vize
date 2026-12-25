@@ -4,7 +4,7 @@
     reason = "`to_string()` builds the std `String` values tower_lsp::lsp_types payloads take"
 )]
 
-use vize_relief::{ElementNode, ExpressionNode, PropNode, SourceLocation, TemplateChildNode};
+use vize_ast::{ElementNode, ExpressionNode, PropNode, SourceLocation, TemplateChildNode};
 
 use super::{TemplateScopeBinding, TemplateScopeBindingKind};
 use crate::ide::IdeContext;
@@ -25,8 +25,8 @@ pub(super) fn binding_at(ctx: &IdeContext<'_>, word: &str) -> Option<TemplateSco
     }
 
     let cursor = ctx.offset - start;
-    let allocator = vize_l0::Allocator::new();
-    let (ast, _) = vize_armature::parse(&allocator, content);
+    let allocator = vize_shared_lib::Allocator::new();
+    let (ast, _) = vize_parser::parse(&allocator, content);
 
     find_in_children(&ast.children, start, cursor, word)
 }

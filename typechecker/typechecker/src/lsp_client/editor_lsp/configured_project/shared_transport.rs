@@ -7,7 +7,7 @@ use corsa::{
     runtime::block_on,
 };
 use std::{path::Path, sync::Arc};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 type SharedProject = (ProjectSession, Arc<CapabilitiesResponse>, EditorLspSession);
 

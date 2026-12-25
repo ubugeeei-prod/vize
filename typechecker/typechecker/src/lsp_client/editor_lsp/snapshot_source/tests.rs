@@ -3,7 +3,7 @@
 use super::{SourceTextRefusal, protocol::source_text, source_members};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 const PAYLOAD: &[u8] = include_bytes!(concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -144,7 +144,7 @@ fn exact_native_uri_membership_refuses_dot_slash_percent_and_foreign_aliases() {
     };
     let sources = source_members(&[String::from(name)]).unwrap();
     assert_eq!(
-        sources.get(vize_l0::cstr!("{prefix}workspace/a%20%23.ts").as_str()),
+        sources.get(vize_shared_lib::cstr!("{prefix}workspace/a%20%23.ts").as_str()),
         Some(&String::from(name))
     );
     for path in [
@@ -153,7 +153,10 @@ fn exact_native_uri_membership_refuses_dot_slash_percent_and_foreign_aliases() {
         "workspace/%61%20%23.ts",
         "foreign/a%20%23.ts",
     ] {
-        assert_eq!(sources.get(vize_l0::cstr!("{prefix}{path}").as_str()), None);
+        assert_eq!(
+            sources.get(vize_shared_lib::cstr!("{prefix}{path}").as_str()),
+            None
+        );
     }
     assert_eq!(
         source_members(&[String::from(name), String::from(name)]),
@@ -166,7 +169,7 @@ fn exact_native_uri_membership_refuses_dot_slash_percent_and_foreign_aliases() {
 fn hash(bytes: &[u8]) -> String {
     Sha256::digest(bytes)
         .iter()
-        .map(|byte| vize_l0::cstr!("{byte:02x}"))
+        .map(|byte| vize_shared_lib::cstr!("{byte:02x}"))
         .collect()
 }
 

@@ -7,8 +7,8 @@
 )]
 
 use super::{VaporCompilerOptions, compile_vapor};
-use vize_atelier_dom::{DomCompilerOptions, compile_template_with_options};
 use vize_carton::Allocator;
+use vize_compiler_vdom::{DomCompilerOptions, compile_template_with_options};
 
 const V_MATCH: &str = r#"<div><ul v-match="status"><li v-case="'ready'">Ready</li><li>Plain</li></ul><span>{{ x }}</span></div>"#;
 const DYNAMIC_SIBLING: &str = r#"<div><ul v-match="status"><li v-case="'ready'">Ready</li><li :id="plainId"><span>{{ label }}</span></li></ul><footer :class="cls">Tail</footer></div>"#;
@@ -205,7 +205,7 @@ fn deeply_nested_patterned_ir_teardown_is_stack_safe() {
 #[test]
 fn deeply_nested_transparent_templates_compile_on_a_small_stack() {
     // Match the depth/stack ratio used by the whole-pipeline regression in
-    // vize_atelier_dom: an ordinary recursive walk exhausts this stack well
+    // vize_compiler_vdom: an ordinary recursive walk exhausts this stack well
     // before reaching the innermost patterned child.
     let output = vapor_output_on_small_stack(deeply_nested_template_source(false));
 

@@ -12,9 +12,9 @@
 use std::path::Path;
 
 use davinci_harness::fixtures::{LADDER, template_block};
-use vize_atelier_dom::compile_template;
-use vize_l0::Allocator;
-use vize_l0::profiler::{CounterSummary, global_profiler};
+use vize_compiler_vdom::compile_template;
+use vize_shared_lib::Allocator;
+use vize_shared_lib::profiler::{CounterSummary, global_profiler};
 
 static PROFILER_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
@@ -167,7 +167,7 @@ fn budgets() -> toml::Value {
         .expect("crate directory")
         .parent()
         .expect("repo root");
-    let text = std::fs::read_to_string(repo.join("docs/davinci/plan/budgets.toml"))
+    let text = std::fs::read_to_string(repo.join("docs/next/plan/budgets.toml"))
         .expect("budgets.toml reads");
     toml::from_str(&text).expect("budgets.toml parses")
 }

@@ -6,8 +6,8 @@ use crate::CrossFileDiagnosticKind;
 use crate::graph::DependencyGraph;
 use crate::registry::ModuleRegistry;
 use vize_carton::{CompactString, smallvec};
-use vize_croquis::analysis::ComponentUsage;
-use vize_croquis::{Croquis, ScopeId};
+use vize_semantic::analysis::ComponentUsage;
+use vize_semantic::{Croquis, ScopeId};
 
 #[test]
 fn test_is_builtin_component() {

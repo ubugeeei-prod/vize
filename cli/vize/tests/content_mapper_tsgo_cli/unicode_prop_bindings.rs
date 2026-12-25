@@ -4,7 +4,7 @@ use std::{path::PathBuf, process::Command};
 
 use serde::Deserialize;
 use serde_json::{Value, json};
-use vize_canon::sfc_typecheck::{SfcTypeCheckOptions, type_check_sfc};
+use vize_typechecker::sfc_typecheck::{SfcTypeCheckOptions, type_check_sfc};
 
 use super::{TSGO_ENV, check_project, install_mapper_manifest, install_vue_package, output_text};
 use crate::support::corsa_requirement;

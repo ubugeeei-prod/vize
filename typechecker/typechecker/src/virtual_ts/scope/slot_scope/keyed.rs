@@ -1,5 +1,5 @@
 use vize_carton::cstr;
-use vize_croquis::analysis::ComponentUsage;
+use vize_semantic::analysis::ComponentUsage;
 
 use super::{SlotPayloadContext, SlotTypes};
 

@@ -1,9 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import {
-  readRuleMap,
-  validateRuleMap,
-} from "../../tools/support/compat/fixtures/patina-rule-map.ts";
+import { readRuleMap, validateRuleMap } from "../../.x/support/compat/fixtures/patina-rule-map.ts";
 
 test("the Patina scorecard exhaustively maps the pinned eslint-plugin-vue rule surface", () => {
   const ruleMap = validateRuleMap(readRuleMap());
@@ -36,7 +33,7 @@ test("the Patina scorecard exhaustively maps the pinned eslint-plugin-vue rule s
       reason:
         'Patina\'s default policy reports every inline function and statement; eslint-plugin-vue\'s default ["method", "inline-function"] accepts one that a method reference cannot express, such as a handler that reads a v-for or slot variable.',
       documentation: {
-        path: "crates/vize_patina/src/rules/opinionated/vue/v_on_handler_style.rs",
+        path: "linter/linter/src/rules/opinionated/vue/v_on_handler_style.rs",
         line: 6,
         text: "and inline statements are reported by the default method-handler policy.",
         upstreamOptions: '["method", "inline-function"]',

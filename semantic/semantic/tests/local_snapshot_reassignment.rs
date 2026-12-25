@@ -1,10 +1,10 @@
 //! Issue #7914: replacing a binding does not mutate its old reactive snapshot.
 
-use vize_croquis::{
+use vize_semantic::{
     reactivity::{ReactivityLoss, ReactivityLossKind},
     script_parser::parse_script_setup,
 };
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 fn property(source: &str, target: &str, initializer: &str) -> ReactivityLoss {
     let start = source.find(initializer);

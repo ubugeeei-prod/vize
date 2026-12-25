@@ -6,12 +6,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
-import { generate } from "../../tools/commands/fixtures/generate-css-catalog.ts";
+import { generate } from "../../.x/commands/fixtures/generate-css-catalog.ts";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
-const SOURCE = new URL("../../tools/data/css/fixtures/web-custom-data.json.txt", import.meta.url);
-const COLORS = new URL("../../tools/data/css/named-colors.json", import.meta.url);
-const PIN = new URL("../../tools/data/css/source.json", import.meta.url);
+const SOURCE = new URL("../../.x/data/css/fixtures/web-custom-data.json.txt", import.meta.url);
+const COLORS = new URL("../../.x/data/css/named-colors.json", import.meta.url);
+const PIN = new URL("../../.x/data/css/source.json", import.meta.url);
 const FAMILIES = [
   ["properties", 888, 888],
   ["atDirectives", 25, 25],
@@ -170,7 +170,7 @@ test("complete pinned CSS metadata and colors match compiled Rust and reproduce 
       [
         "--edition=2024",
         "-Dwarnings",
-        "crates/vize_maestro/src/ide/style/css_catalog_custody.rs",
+        "language_tools/server/src/ide/style/css_catalog_custody.rs",
         "-o",
         executable,
       ],

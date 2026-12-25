@@ -2,9 +2,9 @@
 
 use crate::config::{LoadedFormatterSnapshot, formatter_lint_plan::FormatterLinterPlan};
 use std::path::{Path, PathBuf};
-use vize_glyph::FormatOptions;
-use vize_l0::{String, cstr};
-use vize_patina::Linter;
+use vize_formatter::FormatOptions;
+use vize_linter::Linter;
+use vize_shared_lib::{String, cstr};
 
 pub(super) fn validate_selected_files(
     files: &[PathBuf],

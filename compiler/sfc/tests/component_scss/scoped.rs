@@ -1,5 +1,5 @@
 use super::*;
-use vize_atelier_sfc::NativeScssSession;
+use vize_compiler_sfc::NativeScssSession;
 
 const REAL: &str = include_str!(
     "../../../../tests/_fixtures/differential/linter/patina-rule-fixes-9872-9873/ScssBox.vue.txt"
@@ -120,8 +120,8 @@ fn condensed_text_keeps_each_authored_span_and_existing_svg_refusal() {
     let session = NativeScssSession::new_scoped(&arena, source, Default::default());
     assert!(matches!(
         session.emit([]),
-        Err(NativeSfcCompileError::Dom(vize_l4::targets::dom::DomError {
-            kind: vize_l4::targets::dom::DomErrorKind::Unsupported(vize_l3::decision::dom::DomUnsupported::Namespace),
+        Err(NativeSfcCompileError::Dom(vize_compiler_emitter::targets::dom::DomError {
+            kind: vize_compiler_emitter::targets::dom::DomErrorKind::Unsupported(vize_ir_l3::decision::dom::DomUnsupported::Namespace),
             span, ..
         })) if &source[span.start as usize..span.end as usize] == "<svg><title> a  b </title></svg>"
     ));
@@ -174,7 +174,7 @@ fn observed_scoped_components_match_published_style_and_render_products() {
         if !source.to_ascii_lowercase().contains("scss") {
             continue;
         }
-        let Ok(descriptor) = vize_atelier_sfc::parse_sfc(&source, Default::default()) else {
+        let Ok(descriptor) = vize_compiler_sfc::parse_sfc(&source, Default::default()) else {
             continue;
         };
         let styles: Vec<_> = descriptor
@@ -247,7 +247,7 @@ fn observed_scoped_components_match_published_style_and_render_products() {
         );
     }
     let mut oracle = Command::new("node")
-        .arg(root.join("crates/vize_atelier_sfc/tests/component_scss/oracle.ts"))
+        .arg(root.join("compiler/sfc/tests/component_scss/oracle.ts"))
         .stdin(Stdio::piped())
         .spawn()
         .unwrap();

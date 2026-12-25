@@ -5,7 +5,7 @@ interpreter = "bash"
 commands {
   #"""
   mkdir -p .qualification
-  node tools/commands/release/v1-exact-candidate.ts plan \
+  node .x/commands/release/v1-exact-candidate.ts plan \
     --candidate "$SOURCE_SHA" \
     --output .qualification/v1-exact-candidate-plan.json
   """#

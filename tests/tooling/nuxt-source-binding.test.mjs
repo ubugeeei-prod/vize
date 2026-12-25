@@ -9,7 +9,7 @@ import vm from "node:vm";
 import {
   normalizeNuxtCompilerCall,
   verifyNuxtSourceBindingEvents,
-} from "../../tools/support/compat/nuxt/source-binding.ts";
+} from "../../.x/support/compat/nuxt/source-binding.ts";
 
 const custody = {
   schema: "vize.nuxt.source-binding",
@@ -216,7 +216,7 @@ await test("actual preload scopes source selection and preserves other addons an
       },
     };
     const source = fs.readFileSync(
-      new URL("../../tools/support/compat/nuxt/source-binding-preload.cjs", import.meta.url),
+      new URL("../../.x/support/compat/nuxt/source-binding-preload.cjs", import.meta.url),
       "utf8",
     );
     vm.runInNewContext(source, context);

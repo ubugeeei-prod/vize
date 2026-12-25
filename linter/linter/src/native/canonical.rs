@@ -4,9 +4,9 @@
 //! the configured product route. Constructors retain the actual completed
 //! producer borrow; a detached Artifact/File cannot grant native admission.
 
-use vize_l0::{Span, diag::MessageLookup};
-use vize_l1_to_l2::native_file::NativeSfc;
-use vize_l2::{file::L2Ir, lang::js::JsxMarkupL2Ir, op::Op, walk::NodeRef};
+use vize_ir_l1_to_l2::native_file::NativeSfc;
+use vize_ir_l2::{file::L2Ir, lang::js::JsxMarkupL2Ir, op::Op, walk::NodeRef};
+use vize_shared_lib::{Span, diag::MessageLookup};
 
 use super::{NativeLintFinding, tabindex_no_positive};
 
@@ -44,8 +44,8 @@ pub enum NativeCanonicalLintRefusal {
 /// An actual native Vue/JSX owner's canonical File, never caller-joined parts.
 ///
 /// ```compile_fail
-/// use vize_l2::file::L2Ir;
-/// use vize_patina::native::canonical::NativeCanonicalLint;
+/// use vize_ir_l2::file::L2Ir;
+/// use vize_linter::native::canonical::NativeCanonicalLint;
 /// fn forge<'a>(l2ir: &L2Ir<'a>) {
 ///     let _ = NativeCanonicalLint { l2ir };
 /// }
@@ -107,7 +107,7 @@ impl<'o, 'a> NativeCanonicalLint<'o, 'a> {
         &self,
         messages: &impl MessageLookup,
     ) -> Result<Vec<NativeLintFinding>, NativeCanonicalLintRefusal> {
-        vize_l0::profile!(
+        vize_shared_lib::profile!(
             "patina.native.canonical.tabindex",
             self.check_tabindex(messages)
         )
@@ -167,8 +167,8 @@ pub use accessibility::AccessibilityFindings;
 #[inline]
 fn visit_markup_nodes<'s, 'a>(
     l2ir: &'s L2Ir<'a>,
-    visit: &mut impl FnMut(vize_l0::id::NodeId, NodeRef<'s, 'a>),
-) -> Result<(), vize_l2::walk::NodeLimit> {
+    visit: &mut impl FnMut(vize_shared_lib::id::NodeId, NodeRef<'s, 'a>),
+) -> Result<(), vize_ir_l2::walk::NodeLimit> {
     #[cfg(feature = "canonical-rule-group")]
     {
         l2ir.artifact().visit_markup_preorder(visit)

@@ -3,8 +3,8 @@
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::path::Path;
-use vize_canon::{BatchTypeChecker, BatchTypeCheckerTrait};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
+use vize_typechecker::{BatchTypeChecker, BatchTypeCheckerTrait};
 
 #[test]
 fn runtime_proptype_keeps_typed_callbacks_and_wrong_assignment() {

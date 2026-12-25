@@ -119,7 +119,7 @@ fn authored_any_component_exports_remain_unsafe() {
     let filename = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("tests/fixtures/unsafe-template-binding/UnsafeComponentControl.vue");
     for component in ["UnsafeComponent", "UnsafeSplitComponent"] {
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<script setup lang=\"ts\">\nimport Unsafe from './controls/{component}.vue'\n</script>\n<template><component :is=\"Unsafe\" /></template>"
         );
         let result = lint_sfc_with_corsa(&linter, &source, &filename.to_string_lossy());

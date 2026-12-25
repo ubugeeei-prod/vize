@@ -4,7 +4,7 @@ use crate::context::LintContext;
 use crate::linter::Linter;
 use crate::rule::{Rule, RuleMeta, RuleRegistry};
 use crate::rules::a11y::NoRedundantRoles;
-use vize_relief::ElementNode;
+use vize_ast::ElementNode;
 
 struct Legacy;
 

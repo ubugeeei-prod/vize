@@ -3,8 +3,8 @@ use crate::source_project::SourceSnapshotCache;
 use tower_lsp::lsp_types::{
     HoverContents, MarkupContent, MarkupKind, TextDocumentContentChangeEvent, Url,
 };
-use vize_l0::config::{VueDialect, VueVersion};
-use vize_l1::container::{Vue, vue::DescriptorOptions};
+use vize_ir_l1::container::{Vue, vue::DescriptorOptions};
+use vize_shared_lib::config::{VueDialect, VueVersion};
 
 pub(super) fn options() -> DescriptorOptions {
     DescriptorOptions {

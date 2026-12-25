@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/config/pkl/scripts/tools/support/github/test-imported-raw-callback.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/scripts/.x/support/github/test-imported-raw-callback.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 set -euo pipefail
 
 unset VIZE_TEST_DISABLE_TSGO
@@ -12,4 +12,4 @@ set -e
 printf '%s\n' "$status" >"$VIZE_IMPORTED_RAW_CAPTURE/test.status"
 cat "$VIZE_IMPORTED_RAW_CAPTURE/test.stdout"
 cat "$VIZE_IMPORTED_RAW_CAPTURE/test.stderr" >&2
-node tools/support/github/test-imported-raw-callback.ts check_imported_raw_callback_cli::imported_mark_raw_getter_reads_keep_direct_callback_and_authored_error_controls
+node .x/support/github/test-imported-raw-callback.ts check_imported_raw_callback_cli::imported_mark_raw_getter_reads_keep_direct_callback_and_authored_error_controls

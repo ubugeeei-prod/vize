@@ -14,8 +14,8 @@ use crate::virtual_ts::{
     component_reference::resolved_component_binding_reference,
     scope::{FORWARDED_RETURN_KEY, FORWARDED_ROOT_HELPERS},
 };
+use vize_ast::RootNode;
 use vize_carton::{String, append};
-use vize_relief::RootNode;
 
 /// The setup return field the forwarded props leave the setup scope through.
 const SETUP_FIELD: &str = "__vize_forwarded";
@@ -131,7 +131,7 @@ mod tests {
     use super::{FallthroughComponentScope, ForwardedRoots};
     use crate::virtual_ts::types::VirtualTsOptions;
     use vize_carton::{Allocator, String};
-    use vize_croquis::{Analyzer, AnalyzerOptions};
+    use vize_semantic::{Analyzer, AnalyzerOptions};
 
     /// `(root starts, setup return fields, props tail)`.
     fn plan(
@@ -140,7 +140,7 @@ mod tests {
         check_required: bool,
     ) -> (Vec<u32>, Vec<String>, String) {
         let allocator = Allocator::new();
-        let (root, _) = vize_armature::parse(&allocator, template);
+        let (root, _) = vize_parser::parse(&allocator, template);
         let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
         analyzer
             .analyze_script_setup("import Basic from './basic.vue'\ndefineProps<{ bar?: T }>()");

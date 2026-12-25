@@ -7,7 +7,7 @@ use crate::op::{ForBinding, ForOp, HostFor, Op, Region};
 use crate::scope::{ScopeAnalysis, ScopeBinding, ScopeOrigin, ScopeTag};
 use oxc_ast::ast::{BindingIdentifier, ForStatementLeft};
 use oxc_span::GetSpan;
-use vize_l0::{Box, Span, id::NodeId};
+use vize_shared_lib::{Box, Span, id::NodeId};
 
 /// The authored head of a host loop, as the host parser produced it.
 #[derive(Debug, Clone, Copy)]
@@ -90,7 +90,7 @@ impl<'a> Builder<'a> {
             let authored = span_of(identifier.span);
             check::owned_span(self.parts.source, id, authored, Some(span))?;
             bindings.push(ScopeBinding {
-                name: vize_l0::String::from(identifier.name.as_str()),
+                name: vize_shared_lib::String::from(identifier.name.as_str()),
                 origin: ScopeOrigin::Authored { span: authored },
             });
         }
@@ -127,9 +127,9 @@ impl<'a> Builder<'a> {
                 body: None,
             },
             span,
-            bindings: vize_l0::Vec::new_in(&self.allocator),
+            bindings: vize_shared_lib::Vec::new_in(&self.allocator),
             children_started: false,
-            ops: vize_l0::Vec::new_in(&self.allocator),
+            ops: vize_shared_lib::Vec::new_in(&self.allocator),
         });
         let depth = self.frames.len();
         regions(
@@ -200,9 +200,9 @@ impl<'a> Builder<'a> {
             id: node,
             owner: Owner::HostRegion,
             span,
-            bindings: vize_l0::Vec::new_in(&self.allocator),
+            bindings: vize_shared_lib::Vec::new_in(&self.allocator),
             children_started: false,
-            ops: vize_l0::Vec::new_in(&self.allocator),
+            ops: vize_shared_lib::Vec::new_in(&self.allocator),
         });
         let depth = self.frames.len();
         children(&mut RegionBuilder { builder: self }, node);

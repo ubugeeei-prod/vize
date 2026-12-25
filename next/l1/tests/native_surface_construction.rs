@@ -3,14 +3,14 @@
 #![cfg(test)]
 
 use davinci_test_support::surface_fixture as common;
-use vize_l0::{Allocator, ErrorCode, cstr};
-use vize_l1::markup::{
+use vize_ir_l1::markup::{
     HoleCounts, SurfaceChild, SurfaceParseOptions, check_fidelity, hole_counts, parse,
     parse_with_authored, parse_with_authored_diagnostics, parse_with_options,
 };
-use vize_l1::markup::{
+use vize_ir_l1::markup::{
     parse_component, parse_component_with_authored, parse_component_with_options,
 };
+use vize_shared_lib::{Allocator, ErrorCode, cstr};
 
 fn assert_parity(source: &str, options: SurfaceParseOptions) {
     let allocator = Allocator::new();

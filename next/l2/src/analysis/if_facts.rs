@@ -7,7 +7,7 @@
 //! seal or native source-admission contract.
 
 use alloc::vec::Vec as StdVec;
-use vize_l0::{Span, String, Vec};
+use vize_shared_lib::{Span, String, Vec};
 
 use crate::expr::ExprRef;
 use crate::op::{Attribute, BindOp, BindingOp, DynamicName, IfBranch, Op};

@@ -2,9 +2,9 @@
 #![expect(clippy::disallowed_types, reason = "fixtures use std strings")]
 use super::*;
 use vize_carton::{CompactString, smallvec};
-use vize_croquis::analysis::{ComponentUsage, EventListener, PassedProp};
-use vize_croquis::macros::{EmitDefinition, PropDefinition};
-use vize_croquis::{Croquis, ScopeId};
+use vize_semantic::analysis::{ComponentUsage, EventListener, PassedProp};
+use vize_semantic::macros::{EmitDefinition, PropDefinition};
+use vize_semantic::{Croquis, ScopeId};
 
 fn prop(name: &str, start: u32, end: u32, dynamic: bool) -> PassedProp {
     PassedProp {

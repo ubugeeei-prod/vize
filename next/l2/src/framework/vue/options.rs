@@ -23,7 +23,7 @@ use observer::Program;
 use crate::lang::js::StatementEvent;
 use alloc::vec::Vec;
 use read::{Entry, Export, Group, Object, ObjectId, Reads, Target, Value};
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 /// How the component is declared.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

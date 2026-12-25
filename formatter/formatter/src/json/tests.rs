@@ -213,7 +213,7 @@ fn nested_objects(depth: usize) -> std::string::String {
 }
 
 #[track_caller]
-fn assert_nesting_depth_error(result: Result<vize_l0::String, FormatError>) {
+fn assert_nesting_depth_error(result: Result<vize_shared_lib::String, FormatError>) {
     let Err(FormatError::JsonFormatError(message)) = result else {
         panic!("nesting past the limit must be a JSON format error");
     };

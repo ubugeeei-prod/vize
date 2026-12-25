@@ -3,7 +3,7 @@ import { test } from "node:test";
 import {
   attrValuePredecessors,
   linePrefixAt,
-} from "../../tools/support/compat/content-mapper/attr-value-transition.ts";
+} from "../../.x/support/compat/content-mapper/attr-value-transition.ts";
 
 const owned = (value: string) =>
   `: $AttrValue<__WitnessChild_Props_0, "value", typeof WitnessChild, __WitnessChild_0_prop_value> = ${value} satisfies __WitnessChild_0_prop_value;\n`;

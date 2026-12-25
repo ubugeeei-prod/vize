@@ -4,9 +4,9 @@ use super::{
     NativeSelectedSfcObservation,
     selected::{self, SelectedMode},
 };
-use vize_l0::Allocator;
-use vize_l1::{container::vue::DescriptorOptions, embed::Lang, markup::TemplateGrammar};
-use vize_l2::lang::js::{NativeSelectedSetup, NativeTemplateView};
+use vize_ir_l1::{container::vue::DescriptorOptions, embed::Lang, markup::TemplateGrammar};
+use vize_ir_l2::lang::js::{NativeSelectedSetup, NativeTemplateView};
+use vize_shared_lib::Allocator;
 
 #[cfg(test)]
 mod tests;
@@ -15,13 +15,13 @@ mod tests;
 /// same sealed owner. The scriptless observation remains a separate admission.
 ///
 /// ```compile_fail
-/// use vize_l1_to_l2::native_file::{NativeSelectedSfcObservation, NativeSelectedSetupSfcObservation};
+/// use vize_ir_l1_to_l2::native_file::{NativeSelectedSfcObservation, NativeSelectedSetupSfcObservation};
 /// fn pair(original: NativeSelectedSfcObservation<'_>) {
 ///     let _ = NativeSelectedSetupSfcObservation { original };
 /// }
 /// ```
 /// ```compile_fail
-/// use vize_l1_to_l2::native_file::NativeSelectedSetupSfcObservation;
+/// use vize_ir_l1_to_l2::native_file::NativeSelectedSetupSfcObservation;
 /// fn alter(owner: &mut NativeSelectedSetupSfcObservation<'_>) { owner.original.template.take(); }
 /// ```
 pub struct NativeSelectedSetupSfcObservation<'a> {
@@ -99,7 +99,7 @@ impl<'a> NativeSelectedSetupSfcObservation<'a> {
 /// This provides no runtime read spelling, setup emitter or product default.
 ///
 /// ```compile_fail
-/// use vize_l1_to_l2::native_file::NativeSelectedSetupSfcObservation;
+/// use vize_ir_l1_to_l2::native_file::NativeSelectedSetupSfcObservation;
 /// fn discard(owner: NativeSelectedSetupSfcObservation<'_>) {
 ///     let view = owner.admitted().unwrap();
 ///     drop(owner);
@@ -107,16 +107,16 @@ impl<'a> NativeSelectedSetupSfcObservation<'a> {
 /// }
 /// ```
 /// ```compile_fail
-/// use vize_l1_to_l2::native_file::NativeSelectedSetupSfc;
+/// use vize_ir_l1_to_l2::native_file::NativeSelectedSetupSfc;
 /// fn copy(view: NativeSelectedSetupSfc<'_, '_>) { let _ = view.clone(); }
 /// ```
 /// ```compile_fail
-/// use vize_l1_to_l2::native_file::NativeSelectedSetupSfc;
+/// use vize_ir_l1_to_l2::native_file::NativeSelectedSetupSfc;
 /// fn forge() { let _ = NativeSelectedSetupSfc { setup: true }; }
 /// ```
 /// ```compile_fail
-/// use vize_l1_to_l2::native_file::NativeSelectedSetupSfcObservation;
-/// use vize_l2::lang::js::NativeSelectedSetup;
+/// use vize_ir_l1_to_l2::native_file::NativeSelectedSetupSfcObservation;
+/// use vize_ir_l2::lang::js::NativeSelectedSetup;
 /// fn separate<'a>(owner: NativeSelectedSetupSfcObservation<'a>) -> NativeSelectedSetup<'a, 'a> {
 ///     owner.original().template().unwrap().setup().unwrap()
 /// }

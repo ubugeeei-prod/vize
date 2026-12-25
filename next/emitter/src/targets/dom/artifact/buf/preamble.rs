@@ -1,7 +1,7 @@
 //! The helper preamble: the function-mode destructure or the module-mode
 //! import, then the hoist block.
 
-use vize_l0::{String, ToCompactString};
+use vize_shared_lib::{String, ToCompactString};
 
 use super::super::options::{DomEmitMode, DomEmitOptions};
 use super::Buf;
@@ -54,7 +54,7 @@ impl Buf {
                     preamble.push_str(helper.alias());
                 }
                 preamble.push_str(" } from ");
-                vize_l0::js_string::push_js_string_literal(
+                vize_shared_lib::js_string::push_js_string_literal(
                     &mut preamble,
                     options.runtime_module_name,
                 );

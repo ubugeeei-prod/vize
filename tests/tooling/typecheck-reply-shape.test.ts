@@ -8,7 +8,7 @@ import {
   familyShapes,
   renderReplyShape,
   shapeSidecar,
-} from "../../tools/benchmarks/scripts/typecheck-reply-shape.ts";
+} from "../../.x/benchmarks/scripts/typecheck-reply-shape.ts";
 
 const TEXT = [
   "// ========== Template Scope (inherits from setup) ==========",

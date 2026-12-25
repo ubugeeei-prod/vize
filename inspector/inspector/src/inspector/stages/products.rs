@@ -1,8 +1,8 @@
 //! A shared original template for the inspector and the project health report.
 use super::{InspectorSourceFile, StagePage, StageRemark, stage_feed_value_with_remarks};
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
-use vize_croquis_cf::TemplateComplexity;
-use vize_l0::{
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_semantic_project::TemplateComplexity;
+use vize_shared_lib::{
     Allocator, String, cstr,
     pass::{RemarkCollector, observer::RecordedRemark},
 };
@@ -47,15 +47,15 @@ fn template_products(file: &InspectorSourceFile) -> Option<TemplateProducts> {
         let descriptor = parse_sfc(source, SfcParseOptions::default()).ok()?;
         let template = descriptor.template?;
         let arena = Allocator::default();
-        let (tree, errors) = vize_l1::markup::parse(&arena, template.content.as_ref());
+        let (tree, errors) = vize_ir_l1::markup::parse(&arena, template.content.as_ref());
         let mut text = String::with_capacity(template.content.len());
-        vize_l1::markup::htmlish::render::render(&tree, &mut |slice| text.push_str(slice));
+        vize_ir_l1::markup::htmlish::render::render(&tree, &mut |slice| text.push_str(slice));
         let mut observer = RemarkCollector::new();
         let facts = if template.src.is_none()
-            && vize_l1::container::lang::is_html_template(template.lang.as_deref())
+            && vize_ir_l1::container::lang::is_html_template(template.lang.as_deref())
         {
-            let mut lowered = vize_l1_to_l2::lower(&arena, &tree, &errors);
-            let facts = vize_l1_to_l2::pass::run_transform(&mut lowered, &mut observer);
+            let mut lowered = vize_ir_l1_to_l2::lower(&arena, &tree, &errors);
+            let facts = vize_ir_l1_to_l2::pass::run_transform(&mut lowered, &mut observer);
             facts.complexity.and_then(|complexity| {
                 u32::try_from(template.loc.end).ok()?;
                 Some(complexity.shifted(u32::try_from(template.loc.start).ok()?))

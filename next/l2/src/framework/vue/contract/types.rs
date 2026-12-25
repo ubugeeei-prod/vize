@@ -19,7 +19,7 @@ use oxc_ast::ast::{
     TSSignature, TSType, TSTypeName, TSTypeParameterInstantiation,
 };
 use oxc_span::GetSpan;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 /// A property or method signature.
 #[derive(Debug, Clone, Copy)]

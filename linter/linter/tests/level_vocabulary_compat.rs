@@ -6,14 +6,14 @@
 )]
 
 fn through_both_old_facades<'a>(
-    value: vize_patina::L2Template<'a>,
-) -> vize_patina::LintL2Template<'a> {
-    let value: vize_patina::markup::L2Template<'a> = value;
+    value: vize_linter::L2Template<'a>,
+) -> vize_linter::LintL2Template<'a> {
+    let value: vize_linter::markup::L2Template<'a> = value;
     value
 }
 
 #[test]
 fn the_deprecated_template_facades_retain_the_canonical_owned_type() {
-    let _: for<'a> fn(vize_patina::LintL2Template<'a>) -> vize_patina::LintL2Template<'a> =
+    let _: for<'a> fn(vize_linter::LintL2Template<'a>) -> vize_linter::LintL2Template<'a> =
         through_both_old_facades;
 }

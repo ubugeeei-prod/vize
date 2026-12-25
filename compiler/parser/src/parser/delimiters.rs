@@ -1,11 +1,11 @@
 //! Interpolation delimiter validation and tokenizer setup.
 
 use super::{Parser, callbacks::ParserCallbacks};
-use vize_l0::{ErrorCode, Vec};
-use vize_l1::framework::vue::VueTemplate;
-use vize_l1::markup::htmlish::lex::compat::adapter::CompatSink;
-use vize_l1::markup::{Component, Delimiters, Document, LexOptions, Lexer};
-use vize_relief::{RootNode, errors::CompilerError, options::ParseMode};
+use vize_ast::{RootNode, errors::CompilerError, options::ParseMode};
+use vize_ir_l1::framework::vue::VueTemplate;
+use vize_ir_l1::markup::htmlish::lex::compat::adapter::CompatSink;
+use vize_ir_l1::markup::{Component, Delimiters, Document, LexOptions, Lexer};
+use vize_shared_lib::{ErrorCode, Vec};
 
 impl<'a> Parser<'a> {
     pub(super) fn tokenize_template(&mut self) -> bool {
@@ -74,8 +74,8 @@ impl<'a> Parser<'a> {
 #[cfg(test)]
 mod tests {
     use super::super::parse_with_options;
-    use vize_l0::{Allocator, ErrorCode};
-    use vize_relief::options::ParserOptions;
+    use vize_ast::options::ParserOptions;
+    use vize_shared_lib::{Allocator, ErrorCode};
 
     #[test]
     fn empty_interpolation_delimiters_are_rejected_without_partial_output() {

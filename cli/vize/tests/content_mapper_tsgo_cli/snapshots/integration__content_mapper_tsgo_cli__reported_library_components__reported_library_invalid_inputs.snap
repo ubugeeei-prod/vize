@@ -1,5 +1,5 @@
 ---
-source: crates/vize/tests/content_mapper_tsgo_cli/reported_library_components.rs
+source: cli/vize/tests/content_mapper_tsgo_cli/reported_library_components.rs
 expression: invalid_outputs.join("\n")
 ---
 Issue #14177

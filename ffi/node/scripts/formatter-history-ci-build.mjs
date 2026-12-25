@@ -15,7 +15,7 @@ import {
   validateNativeHistoryEnvironment,
   napiToolchain,
 } from "./formatter-history-build.mts";
-import { rustRoots } from "../../../tools/support/repository-layout.ts";
+import { rustRoots } from "../../../.x/support/repository-layout.ts";
 
 export const ciBuildCommand = [
   "napi",
@@ -24,9 +24,9 @@ export const ciBuildCommand = [
   "--profile",
   "ci",
   "--manifest-path",
-  "../../crates/vize_vitrine/Cargo.toml",
+  "../ffi/Cargo.toml",
   "-p",
-  "vize_vitrine",
+  "vize_ffi",
   "--features",
   "napi,legacy",
   "--output-dir",
@@ -38,7 +38,7 @@ export const ciBuildCommand = [
 export function validateCiBuildCommand(command) {
   assert.deepEqual(command, ciBuildCommand);
 }
-const generatedPaths = ["npm/native/index.js", "npm/native/index.d.ts"];
+const generatedPaths = ["ffi/node/index.js", "ffi/node/index.d.ts"];
 const emptyHash = createHash("sha256").update(Buffer.alloc(0)).digest("hex");
 const git = (directory, ...args) =>
   execFileSync("git", args, { cwd: directory, maxBuffer: 64 * 1024 * 1024 });
@@ -65,8 +65,8 @@ export function ciSourceIdentity(nativeDir) {
       "--exclude-standard",
       "--",
       ...rustRoots,
-      "npm/native",
-      "npm/builder/vite/src",
+      "ffi/node",
+      "builders/vite/src",
       "tests/differential",
       "tests/_fixtures/differential/formatter-history",
     ).length,
@@ -78,8 +78,8 @@ export function ciSourceIdentity(nativeDir) {
     workingDiff: hash(git(root, "diff", "--binary", "HEAD")),
     cargoLock: hash(fs.readFileSync(path.join(root, "Cargo.lock"))),
     pnpmLock: hash(fs.readFileSync(path.join(root, "pnpm-lock.yaml"))),
-    vitrineSourceTree: git(root, "rev-parse", "HEAD:crates/vize_vitrine/src").toString().trim(),
-    glyphSourceTree: git(root, "rev-parse", "HEAD:crates/vize_glyph/src").toString().trim(),
+    vitrineSourceTree: git(root, "rev-parse", "HEAD:ffi/ffi/src").toString().trim(),
+    glyphSourceTree: git(root, "rev-parse", "HEAD:formatter/formatter/src").toString().trim(),
   };
 }
 export function validateCiProfile(profile) {
@@ -170,7 +170,7 @@ export function captureCiBuild(nativeDir, before, build, sync) {
   validateCiProfile(emitted.cargo.profile);
   assert.equal(
     fs.realpathSync(emitted.cargo.target.src_path),
-    fs.realpathSync(path.join(nativeDir, "../../crates/vize_vitrine/src/lib.rs")),
+    fs.realpathSync(path.join(nativeDir, "../ffi/src/lib.rs")),
   );
   const names = fs.readdirSync(nativeDir).filter((name) => /^vize-vitrine\..*\.node$/.test(name));
   assert.equal(names.length, 1);
@@ -278,7 +278,7 @@ export function validateCiBuild(nativeDir, receipt) {
   validateCiProfile(emitted.cargo.profile);
   assert.equal(
     fs.realpathSync(emitted.cargo.target.src_path),
-    fs.realpathSync(path.join(nativeDir, "../../crates/vize_vitrine/src/lib.rs")),
+    fs.realpathSync(path.join(nativeDir, "../ffi/src/lib.rs")),
   );
   validateCiArtifactCopies(nativeDir, receipt);
   assert.deepEqual(receipt.toolchain, toolchain(nativeDir));

@@ -3,7 +3,7 @@ use super::complexity::summarize_complexity;
 use crate::analyzer::CrossFileResult;
 use crate::registry::ModuleRegistry;
 use vize_carton::CompactString;
-use vize_croquis::Croquis;
+use vize_semantic::Croquis;
 
 #[test]
 fn plain_provide_inject_matches_do_not_count_as_reactive_edges() {

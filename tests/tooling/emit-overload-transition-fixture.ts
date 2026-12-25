@@ -7,10 +7,10 @@ import { fileURLToPath } from "node:url";
 import {
   canonicalPaths,
   nativeAttributesPath,
-} from "../../tools/support/compat/content-mapper/constructor-projection-parity.ts";
-import { beforeCanonLeftovers } from "../../tools/support/compat/content-mapper/strict-extra-keys-transition.ts";
-import { beforeSharedKebabCaseSource } from "../../tools/support/compat/content-mapper/shared-kebab-case-transition.ts";
-import { recordedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
+} from "../../.x/support/compat/content-mapper/constructor-projection-parity.ts";
+import { beforeCanonLeftovers } from "../../.x/support/compat/content-mapper/strict-extra-keys-transition.ts";
+import { beforeSharedKebabCaseSource } from "../../.x/support/compat/content-mapper/shared-kebab-case-transition.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 export const root = fileURLToPath(new URL("../..", import.meta.url));
 export const emitPath =

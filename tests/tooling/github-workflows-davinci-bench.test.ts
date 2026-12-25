@@ -38,19 +38,19 @@ test("check workflow uploads Davinci allocation bench reports", () => {
   assert.notEqual(gateIndex, -1);
   assert.match(
     steps[gateIndex].run ?? "",
-    /cargo bench -p vize_l1_to_l2 --bench davinci_storage -- --quick/,
+    /cargo bench -p vize_ir_l1_to_l2 --bench davinci_storage -- --quick/,
   );
   assert.match(
     steps[gateIndex].run ?? "",
-    /cargo bench -p vize_patina --bench davinci_markup -- --quick/,
+    /cargo bench -p vize_linter --bench davinci_markup -- --quick/,
   );
   assert.match(
     steps[gateIndex].run ?? "",
-    /rust-script tools\/commands\/davinci\/bench-compare\.rs --bench s1_to_s2_lower_vfor_three_aliases --bench s1_to_s2_emit_von_two_per_bucket --bench s1_to_s2_emit_p2_11_dom_surface --bench s1_to_s2_emit_helper_rich_large --bench s1_to_s2_pass_template_complexity --bench patina_jsx_markup_one_root --bench patina_s2_markup_one_root/,
+    /rust-script \.x\/commands\/next\/bench-compare\.rs --bench s1_to_s2_lower_vfor_three_aliases --bench s1_to_s2_emit_von_two_per_bucket --bench s1_to_s2_emit_p2_11_dom_surface --bench s1_to_s2_emit_helper_rich_large --bench s1_to_s2_pass_template_complexity --bench patina_jsx_markup_one_root --bench patina_s2_markup_one_root/,
   );
   assert.match(
     steps[gateIndex].run ?? "",
-    /cargo bench -p vize_musea --bench davinci_art -- --quick && rust-script tools\/commands\/davinci\/bench-compare\.rs --bench musea_parse_art_define_art --bench musea_parse_art_legacy_attrs --bench musea_parse_art_inline$/,
+    /cargo bench -p vize_gallery --bench davinci_art -- --quick && rust-script \.x\/commands\/next\/bench-compare\.rs --bench musea_parse_art_define_art --bench musea_parse_art_legacy_attrs --bench musea_parse_art_inline$/,
   );
   assert.deepEqual(steps[gateIndex + 1], {
     name: "Upload Davinci allocation bench reports",
@@ -63,7 +63,7 @@ test("check workflow uploads Davinci allocation bench reports", () => {
       uses: "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
       with: {
         name: "davinci-allocation-bench-reports",
-        path: "tools/benchmarks/results/davinci/*.json",
+        path: ".x/benchmarks/results/next/*.json",
         "if-no-files-found": "error",
         "retention-days": 14,
       },
@@ -156,7 +156,7 @@ test("Vapor Criterion dispatch validates revisions and selects only its suite", 
     env,
   });
   assert.equal(vapor.status, 0, vapor.stderr);
-  assert.deepEqual(JSON.parse(readFileSync(selection, "utf8")).selected, ["vize_atelier_vapor"]);
+  assert.deepEqual(JSON.parse(readFileSync(selection, "utf8")).selected, ["vize_compiler_vapor"]);
   assert.match(readFileSync(output, "utf8"), /has_suites=true/);
 
   const bin = join(root, "bin");
@@ -172,7 +172,7 @@ test("Vapor Criterion dispatch validates revisions and selects only its suite", 
     env: { ...env, VAPOR_ONLY: "false", PATH: `${bin}${delimiter}${process.env.PATH ?? ""}` },
   });
   assert.equal(affected.status, 0, affected.stderr);
-  assert.deepEqual(JSON.parse(readFileSync(selection, "utf8")).selected, ["vize_glyph"]);
+  assert.deepEqual(JSON.parse(readFileSync(selection, "utf8")).selected, ["vize_formatter"]);
 });
 
 function git(cwd: string, args: string[]): string {

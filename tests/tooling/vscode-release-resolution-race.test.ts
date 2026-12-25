@@ -8,7 +8,10 @@ import vm from "node:vm";
 import { runVmProgram, vmProgramSource } from "./support/vm-programs.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const source = fs.readFileSync(path.join(root, "editors/vscode/src/server-discovery.ts"), "utf8");
+const source = fs.readFileSync(
+  path.join(root, "language_tools/editors/vscode/src/server-discovery.ts"),
+  "utf8",
+);
 const body = stripTypeScriptTypes(source, { mode: "transform" })
   .replace(/^import[\s\S]*?;\n/gm, "")
   .replace(/^export /gm, "");

@@ -1,7 +1,7 @@
 use super::{NativeSelectedSfcDomOptions, compile_native_selected_sfc_dom};
 use serde_json::Value;
-use vize_l0::{Allocator, String, cstr};
-use vize_l2::op::{BindingOp, OnOp, Op, Region};
+use vize_ir_l2::op::{BindingOp, OnOp, Op, Region};
+use vize_shared_lib::{Allocator, String, cstr};
 
 mod refusal;
 
@@ -199,7 +199,7 @@ fn five_whole_original_click_components_and_maps_are_captured() -> Result<(), St
         );
     }
     if let Some(path) = std::env::var_os("VIZE_NATIVE_SELECTED_SFC_DOM_CAPTURE") {
-        let capture = serde_json::json!({"schema":"vize.native-sfc.selected-click-capture","adapter":"vize_atelier_sfc::compile_native_selected_sfc_dom","fixtures":rows});
+        let capture = serde_json::json!({"schema":"vize.native-sfc.selected-click-capture","adapter":"vize_compiler_sfc::compile_native_selected_sfc_dom","fixtures":rows});
         std::fs::write(
             path,
             serde_json::to_vec_pretty(&capture).map_err(|error| cstr!("{error}"))?,

@@ -30,9 +30,9 @@ use oxc_ast::ast::{Expression, IdentifierReference, StaticMemberExpression};
 use oxc_ast_visit::{Visit, walk::walk_static_member_expression};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_croquis::drawer::{extract_slot_props, parse_v_for_scope_expression};
-use vize_l0::{CompactString, FxHashSet};
-use vize_relief::{ExpressionNode, PropNode, RootNode, TemplateChildNode};
+use vize_ast::{ExpressionNode, PropNode, RootNode, TemplateChildNode};
+use vize_semantic::drawer::{extract_slot_props, parse_v_for_scope_expression};
+use vize_shared_lib::{CompactString, FxHashSet};
 
 /// How the `defineProps(...)` return value is consumed.
 pub(super) enum PropsAccess {

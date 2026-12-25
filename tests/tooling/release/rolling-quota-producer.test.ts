@@ -1,14 +1,14 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { test } from "node:test";
-import { producerCandidateRecord } from "../../../tools/support/release/release/producer_identity.ts";
+import { producerCandidateRecord } from "../../../.x/support/release/release/producer_identity.ts";
 import {
   CRATE_INVENTORY_PATH,
   releaseCrateInventory,
   decodeCrateInventoryFile,
-} from "../../../tools/support/release/release/quota/inventory.ts";
-import { readProducedCandidate } from "../../../tools/support/release/release/quota/producer.ts";
-import { readOwnedCrateSource } from "../../../tools/support/release/release/quota/crate_source.ts";
+} from "../../../.x/support/release/release/quota/inventory.ts";
+import { readProducedCandidate } from "../../../.x/support/release/release/quota/producer.ts";
+import { readOwnedCrateSource } from "../../../.x/support/release/release/quota/crate_source.ts";
 import { mockProduced, mockProducerResponse, mockCrate } from "./quota-fixtures.ts";
 const owner = {
   version: "0.602.0",

@@ -3,11 +3,11 @@ import { mkdtempSync, mkdirSync, realpathSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import test from "node:test";
-import { readTarGz } from "../../../tools/support/archive/tar.ts";
-import { capturePublicPayload } from "../../../tools/support/release/human_reports_11252_11253_public/capture-payload.ts";
-import { prepareInstalledGraph } from "../../../tools/support/release/human_reports_11252_11253_public/package-graph.ts";
-import { retainCaptureBeforeQualification } from "../../../tools/support/release/human_reports_11252_11253_public/pipeline.ts";
-import { validateRecordedInstall } from "../../../tools/support/release/human_reports_11252_11253_public/installation-record.ts";
+import { readTarGz } from "../../../.x/support/archive/tar.ts";
+import { capturePublicPayload } from "../../../.x/support/release/human_reports_11252_11253_public/capture-payload.ts";
+import { prepareInstalledGraph } from "../../../.x/support/release/human_reports_11252_11253_public/package-graph.ts";
+import { retainCaptureBeforeQualification } from "../../../.x/support/release/human_reports_11252_11253_public/pipeline.ts";
+import { validateRecordedInstall } from "../../../.x/support/release/human_reports_11252_11253_public/installation-record.ts";
 import type {
   Bundle,
   CaptureInstallReceipt,
@@ -16,7 +16,7 @@ import type {
   Recipe,
   ReleaseAuthority,
   Request,
-} from "../../../tools/support/release/human_reports_11252_11253_public/model.ts";
+} from "../../../.x/support/release/human_reports_11252_11253_public/model.ts";
 import { pkg } from "./human-reports-11252-11253-bin.fixture.ts";
 
 // These are inert synthetic filesystem/egress fixtures, never installations,

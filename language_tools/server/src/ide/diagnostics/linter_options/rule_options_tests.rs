@@ -1,5 +1,5 @@
 use super::apply_rule_options;
-use vize_patina::{
+use vize_linter::{
     HelpLevel, LintDiagnostic, LintResult, Linter, Locale, RuleRegistry,
     rules::vue::{MustacheInterpolationSpacing, ValidVOn},
 };
@@ -20,7 +20,7 @@ fn lsp_custom_modifiers_reach_the_configured_rule() {
         std::fs::create_dir_all(&directory).unwrap();
         std::fs::write(
             std::path::Path::new(&directory).join("lsp-custom-modifier.txt"),
-            vize_l0::cstr!("{result:#?}").as_bytes(),
+            vize_shared_lib::cstr!("{result:#?}").as_bytes(),
         )
         .unwrap();
     }
@@ -38,8 +38,8 @@ fn lsp_custom_modifiers_reach_the_configured_rule() {
         warning_count: 0,
     };
     assert_eq!(
-        vize_l0::cstr!("{result:#?}"),
-        vize_l0::cstr!("{expected:#?}"),
+        vize_shared_lib::cstr!("{result:#?}"),
+        vize_shared_lib::cstr!("{expected:#?}"),
         "complete LSP-configured modifier diagnostic, including receiver and fix fields"
     );
     let empty = apply_rule_options(

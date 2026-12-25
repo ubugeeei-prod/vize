@@ -3,9 +3,9 @@ use crate::support;
 use serde_json::Value;
 
 fn record() -> Value {
-    let bytes = std::fs::read(
-        support::source("tests/_fixtures/tooling/dompurify-security-transition-20261204.json"),
-    )
+    let bytes = std::fs::read(support::source(
+        "tests/_fixtures/tooling/dompurify-security-transition-20261204.json",
+    ))
     .unwrap();
     assert_eq!(
         support::hash(&bytes),
@@ -88,11 +88,8 @@ pub(super) fn before_dompurify_security(path: &str, body: &[u8]) -> Option<Vec<u
         .as_array()?
         .iter()
         .find(|entry| entry["path"] == path)?;
-    let previous = std::fs::read(
-        support::source("tests/_fixtures/byte-custody")
-            .join(path),
-    )
-    .ok()?;
+    let previous =
+        std::fs::read(support::source("tests/_fixtures/byte-custody").join(path)).ok()?;
     reconstruct(entry, path, body, &previous)
 }
 

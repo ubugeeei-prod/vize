@@ -77,7 +77,8 @@ fn fourteen_original_history_sources_keep_thirteen_actual_slots_and_entity_text_
 #[test]
 fn one_header_storage_survives_empty_boolean_slots_nested_growth_and_owner_movement() -> Test {
     let arena = Allocator::default();
-    let mut source = vize_l0::String::from("<template><div hidden title='' role='&unknown;' ");
+    let mut source =
+        vize_shared_lib::String::from("<template><div hidden title='' role='&unknown;' ");
     for index in 0..40 {
         source.push_str(&alloc::format!("data-{index}='&amp;lt;' "));
     }
@@ -170,7 +171,7 @@ fn equal_source_files_sibling_slots_and_neutral_elements_cannot_borrow_value_aut
                 .is_none(),
         )?;
     }
-    let mut attributes = vize_l0::Vec::new_in(&&arena);
+    let mut attributes = vize_shared_lib::Vec::new_in(&&arena);
     for attribute in &actual.attributes {
         attributes.push(crate::op::Attribute {
             name: attribute.name,
@@ -183,9 +184,9 @@ fn equal_source_files_sibling_slots_and_neutral_elements_cannot_borrow_value_aut
         namespace: actual.namespace,
         span: actual.span,
         attributes,
-        bindings: vize_l0::Vec::new_in(&&arena),
+        bindings: vize_shared_lib::Vec::new_in(&&arena),
         children: crate::op::Region {
-            ops: vize_l0::Vec::new_in(&&arena),
+            ops: vize_shared_lib::Vec::new_in(&&arena),
         },
     };
     same(neutral.attributes[0].span, actual.attributes[0].span)?;
@@ -312,11 +313,11 @@ fn moved_file_keeps_nonzero_unicode_full_value_and_complete_original_decode_atom
         )?;
         if segment.authored().slice(source) == "&acE;" {
             same(
-                value.source().authored_span(vize_l0::Span::new(
+                value.source().authored_span(vize_shared_lib::Span::new(
                     segment.decoded().start,
                     segment.decoded().start + 3,
                 )),
-                Err(vize_l1::embed::SourceError::PartialEntityBoundary),
+                Err(vize_ir_l1::embed::SourceError::PartialEntityBoundary),
             )?;
         }
         decoded = segment.decoded().end;

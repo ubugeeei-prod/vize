@@ -2,9 +2,9 @@
 use super::{Model, observe};
 use std::{hint::black_box, time::Instant};
 use vize_atelier_core::{Parser, RootNode};
-use vize_croquis::{Drawer, DrawerOptions, TemplateExpressionKind};
-use vize_l0::{Allocator, Span};
-use vize_l2::query::{Namespace, TemplateOperandKind as Kind};
+use vize_ir_l2::query::{Namespace, TemplateOperandKind as Kind};
+use vize_semantic::{Drawer, DrawerOptions, TemplateExpressionKind};
+use vize_shared_lib::{Allocator, Span};
 
 #[derive(Debug, PartialEq, Eq)]
 struct Row {
@@ -117,8 +117,8 @@ fn reads_constants_entities_whitespace_and_repeated_uses() {
 
 #[test]
 fn selected_conditions_and_mutable_models_use_the_original_operation_and_binding() {
-    use vize_l1::markup::SelectedTemplateComponent;
-    use vize_l2::{lang::js::NativeTemplateOwner, resolution::Usage};
+    use vize_ir_l1::markup::SelectedTemplateComponent;
+    use vize_ir_l2::{lang::js::NativeTemplateOwner, resolution::Usage};
     for (source, kind, usage) in [
         (
             "<script setup>let ready=true</script><template><div v-if='ready'>kept</div></template>",

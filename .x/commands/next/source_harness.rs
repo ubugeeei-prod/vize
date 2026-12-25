@@ -269,40 +269,33 @@ fn original_specs(
     tree: &BTreeMap<String, GitFile>,
 ) -> Result<Vec<(String, String, String, String)>, String> {
     let pairs = [
-        ("davinci_harness", "selfcheck"),
-        ("vize_armature", "davinci"),
-        ("vize_croquis", "davinci"),
-        ("vize_atelier_core", "davinci"),
-        ("vize_atelier_dom", "davinci"),
-        ("vize_atelier_vapor", "davinci"),
-        ("vize_atelier_ssr", "davinci"),
-        ("vize_atelier_jsx", "levels"),
-        ("vize_l0", "pass_runtime"),
-        ("vize_l0", "fact_runtime"),
-        ("vize_l1_to_l2", "l1_to_l2_storage"),
-        ("vize_patina", "davinci_markup"),
-        ("vize_patina", "davinci_script_lint"),
-        ("vize_patina", "davinci_plugin_batch"),
-        ("vize_musea", "davinci_art"),
-        ("vize_glyph", "formatter_instructions"),
+        ("davinci_harness", ".x/benchmarks/crates/davinci_harness", "selfcheck"),
+        ("vize_parser", "compiler/parser", "davinci"),
+        ("vize_semantic", "semantic/semantic", "davinci"),
+        ("vize_atelier_core", "compiler/legacy/atelier_core", "davinci"),
+        ("vize_compiler_vdom", "compiler/vdom", "davinci"),
+        ("vize_compiler_vapor", "compiler/vapor", "davinci"),
+        ("vize_compiler_ssr", "compiler/ssr", "davinci"),
+        ("vize_compiler_jsx", "compiler/jsx", "levels"),
+        ("vize_shared_lib", "shared/shared_lib", "pass_runtime"),
+        ("vize_shared_lib", "shared/shared_lib", "fact_runtime"),
+        ("vize_ir_l1_to_l2", "next/l1_to_l2", "l1_to_l2_storage"),
+        ("vize_linter", "linter/linter", "davinci_markup"),
+        ("vize_linter", "linter/linter", "davinci_script_lint"),
+        ("vize_linter", "linter/linter", "davinci_plugin_batch"),
+        ("vize_gallery", "gallery/gallery", "davinci_art"),
+        ("vize_formatter", "formatter/formatter", "formatter_instructions"),
     ];
     let mut specs = Vec::new();
-    for (pkg, bench) in pairs {
-        let benches = if pkg == "vize_l1_to_l2" {
+    for (pkg, folder, bench) in pairs {
+        let benches = if pkg == "vize_ir_l1_to_l2" {
             vec![bench, "davinci_storage"]
         } else {
             vec![bench]
         };
         let paths = benches
             .iter()
-            .flat_map(|bench| {
-                ["tools/benchmarks/crates", "davinci", "crates"].map(|directory| {
-                    (
-                        bench.to_string(),
-                        format!("{directory}/{pkg}/benches/{bench}.rs"),
-                    )
-                })
-            })
+            .map(|bench| (bench.to_string(), format!("{folder}/benches/{bench}.rs")))
             .filter(|(_, path)| tree.contains_key(path))
             .collect::<Vec<_>>();
         require!(
@@ -312,7 +305,7 @@ fn original_specs(
         let (bench, path) = &paths[0];
         source(root, tree, path)?;
         specs.push((
-            if pkg == "vize_glyph" {
+            if pkg == "vize_formatter" {
                 "formatter"
             } else {
                 "level"
@@ -387,8 +380,8 @@ fn arm(out: &Path, measurement: &Value, name: &str, head_root: &Path) -> Result<
     )?;
     let tree = git_tree(&listing)?;
     let workspace = source_toml(&root, &tree, "Cargo.toml")?;
-    let harness_path = "tools/benchmarks/crates/davinci_harness/Cargo.toml";
-    let library_path = "tools/benchmarks/crates/davinci_harness/src/lib.rs";
+    let harness_path = ".x/benchmarks/crates/davinci_harness/Cargo.toml";
+    let library_path = ".x/benchmarks/crates/davinci_harness/src/lib.rs";
     let harness = source_toml(&root, &tree, harness_path)?;
     require!(
         toml_at(&harness, &["package", "version", "workspace"])?.as_bool() == Some(true),
@@ -559,10 +552,10 @@ fn arm(out: &Path, measurement: &Value, name: &str, head_root: &Path) -> Result<
         .ok_or("source harness: missing provider images")?;
     require!(binaries.len() == 16, "complete16 provider images required");
     let mut protocol = BTreeMap::new();
-    let registry_path = "tools/benchmarks/scripts/instruction-counts-suites.mjs";
+    let registry_path = ".x/benchmarks/scripts/instruction-counts-suites.mjs";
     protocol.insert(registry_path.into(), source(&root, &tree, registry_path)?);
     for prefix in [
-        "tools/benchmarks/crates/davinci_harness/",
+        ".x/benchmarks/crates/davinci_harness/",
         "tests/davinci_test_support/",
     ] {
         let expected = tree
@@ -689,7 +682,7 @@ fn arm(out: &Path, measurement: &Value, name: &str, head_root: &Path) -> Result<
     require!(
         utf8(after)?
             .lines()
-            .all(|file| file.starts_with("tools/benchmarks/results/davinci/")),
+            .all(|file| file.starts_with(".x/benchmarks/results/next/")),
         "source changed after measurements"
     );
     let lock = source_toml(&root, &tree, "Cargo.lock")?;
@@ -820,7 +813,7 @@ fn comparable(base: &Arm, head: &Arm) -> Result<(), String> {
             .get(&name)
             .ok_or("source harness: missing candidate workspace dependency")?
             .clone();
-        if ["vize_l0", "vize_l1", "vize_l1_to_l2", "vize_l2"].contains(&name.as_str()) {
+        if ["vize_shared_lib", "vize_ir_l1", "vize_ir_l1_to_l2", "vize_ir_l2"].contains(&name.as_str()) {
             let base_requirement = format!("={}", base.version);
             let head_requirement = format!("={}", head.version);
             require!(
@@ -950,7 +943,7 @@ fn completed_normal_rows(
             expected.insert(
                 source_arm
                     .root
-                    .join("tools/benchmarks/results/davinci")
+                    .join(".x/benchmarks/results/next")
                     .join(format!("{id}.json")),
             );
             require!(
@@ -1018,7 +1011,7 @@ pub fn load(
     comparable(&base, &head)?;
     require!(
         fs::canonicalize(budgets).map_err(|e| e.to_string())?
-            == head.root.join("docs/davinci/plan/budgets.toml"),
+            == head.root.join("docs/next/plan/budgets.toml"),
         "foreign original budget source"
     );
     for file in [
@@ -1027,7 +1020,7 @@ pub fn load(
         "formatter-instruction-registry.toml",
         "formatter-instruction-budgets.toml",
     ] {
-        let path = format!("docs/davinci/plan/{file}");
+        let path = format!("docs/next/plan/{file}");
         require!(
             source(&base.root, &base.tree, &path)? == source(&head.root, &head.tree, &path)?,
             "changed original population/caps"
@@ -1036,7 +1029,7 @@ pub fn load(
     let formatter = source_toml(
         &head.root,
         &head.tree,
-        "docs/davinci/plan/formatter-instruction-registry.toml",
+        "docs/next/plan/formatter-instruction-registry.toml",
     )?;
     let formatter_ids = toml_at(&formatter, &["bench"])?
         .as_table()
@@ -1057,7 +1050,7 @@ pub fn load(
         "instruction-budgets.toml",
         "formatter-instruction-budgets.toml",
     ] {
-        let authority = source_toml(&head.root, &head.tree, &format!("docs/davinci/plan/{file}"))?;
+        let authority = source_toml(&head.root, &head.tree, &format!("docs/next/plan/{file}"))?;
         for (id, value) in toml_at(&authority, &["instruction"])?
             .as_table()
             .ok_or("source harness: missing identity plane")?
@@ -1126,7 +1119,7 @@ pub fn load(
                     text(row, "file")?
                         == source_arm
                             .root
-                            .join("tools/benchmarks/results/davinci")
+                            .join(".x/benchmarks/results/next")
                             .join(format!("{id}.json"))
                             .to_str()
                             .unwrap_or(""),

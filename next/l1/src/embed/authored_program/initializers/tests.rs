@@ -1,7 +1,7 @@
 use super::*;
 use alloc::{format, vec::Vec};
 use oxc_span::SourceType;
-use vize_l0::{Allocator, SourceRoot};
+use vize_shared_lib::{Allocator, SourceRoot};
 
 #[test]
 fn original_syntax_tags_keep_every_slot_and_the_exact_file_frame() {

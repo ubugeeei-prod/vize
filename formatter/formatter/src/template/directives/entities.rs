@@ -1,7 +1,7 @@
 //! Authored directive HTML decoding and decoded amp DATA provenance.
 
-use vize_l0::{SmallVec, String};
-use vize_l1::markup::entity::{EntityContext, decode_one};
+use vize_ir_l1::markup::entity::{EntityContext, decode_one};
+use vize_shared_lib::{SmallVec, String};
 
 pub(super) struct DecodedExpression {
     pub(super) code: String,

@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_sfc/src/compile/tests.rs
+source: compiler/sfc/src/compile/tests.rs
 expression: "sfc_compile_snapshot(&descriptor.css_vars, &result)"
 ---
 css vars:

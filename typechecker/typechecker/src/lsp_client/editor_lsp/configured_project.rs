@@ -11,7 +11,7 @@ use lsp_types::{
     notification::{DidCloseTextDocument, DidOpenTextDocument},
 };
 use std::{path::Path, str::FromStr};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 mod shared_transport;
 

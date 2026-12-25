@@ -1,7 +1,7 @@
 use crate::{NativeSfcCompileOptions, NativeSfcOutput, compile_native_sfc};
 use serde_json::Value;
-use vize_l0::{Allocator, Span, String, cstr};
-use vize_l2::lang::js::VueOrdinaryEmpty;
+use vize_ir_l2::lang::js::VueOrdinaryEmpty;
+use vize_shared_lib::{Allocator, Span, String, cstr};
 
 macro_rules! require {
     ($condition:expr, $($message:tt)+) => {
@@ -161,7 +161,7 @@ fn three_whole_ordinary_empty_modules_and_maps_are_captured() -> Result<(), Stri
         rows.push(serde_json::json!({"id":id,"source":source,"code":result.as_ref().map_err(|_| "result")?.code(),"nativeMap":map,"bindings":[]}));
     }
     if let Some(path) = std::env::var_os("VIZE_NATIVE_SFC_ORDINARY_EMPTY_CAPTURE") {
-        let capture = serde_json::json!({"schema":"vize.native-sfc.ordinary-empty-capture","adapter":"vize_atelier_sfc::compile_native_sfc","fixtures":rows});
+        let capture = serde_json::json!({"schema":"vize.native-sfc.ordinary-empty-capture","adapter":"vize_compiler_sfc::compile_native_sfc","fixtures":rows});
         std::fs::write(
             path,
             serde_json::to_vec_pretty(&capture).map_err(|error| cstr!("{error}"))?,

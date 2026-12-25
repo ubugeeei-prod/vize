@@ -1,7 +1,7 @@
 use super::{StyleIssueCode, StyleSyntax};
 use crate::{container::Vue, container::vue::DescriptorOptions, markup::SurfaceParseOptions};
 use cssparser::Token;
-use vize_l0::{
+use vize_shared_lib::{
     Allocator, Span,
     config::{VueDialect, VueVersion},
 };

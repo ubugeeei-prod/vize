@@ -1,7 +1,7 @@
 //! Doctor-domain labels and non-color presentation tones.
 
 use vize_doctor::{EvidenceKind, FindingConfidence, FindingImpact, FixSafety, RuleCost};
-use vize_fresco::DiagnosticTone;
+use vize_tui::DiagnosticTone;
 
 pub(super) const fn confidence_label(value: FindingConfidence) -> &'static str {
     match value {

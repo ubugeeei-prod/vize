@@ -10,11 +10,11 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l0::{Allocator, String, append, cstr};
-use vize_l1::markup::parse;
-use vize_l1_to_l2::lower;
-use vize_l2::dump::Page as L2Page;
+use vize_ir_l1::markup::parse;
+use vize_ir_l1_to_l2::lower;
+use vize_ir_l2::dump::Page as L2Page;
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
+use vize_shared_lib::{Allocator, String, append, cstr};
 
 use super::mutators::{Mutant, apply, merge_text};
 use super::normalize::{Normalization, normalized_display};

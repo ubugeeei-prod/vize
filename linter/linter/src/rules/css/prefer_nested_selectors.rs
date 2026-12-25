@@ -5,7 +5,7 @@
 use std::borrow::Cow;
 
 use lightningcss::stylesheet::StyleSheet;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use crate::diagnostic::Severity;
 

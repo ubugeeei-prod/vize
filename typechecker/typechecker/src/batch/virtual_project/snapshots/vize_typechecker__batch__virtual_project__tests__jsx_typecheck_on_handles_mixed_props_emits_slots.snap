@@ -1,5 +1,5 @@
 ---
-source: crates/vize_canon/src/batch/virtual_project/tests.rs
+source: typechecker/typechecker/src/batch/virtual_project/tests.rs
 expression: virtual_file.content.as_str()
 ---
 declare function __vize_jsx_expr__(...args: unknown[]): any;

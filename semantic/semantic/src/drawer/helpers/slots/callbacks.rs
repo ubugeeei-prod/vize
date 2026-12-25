@@ -55,7 +55,7 @@ pub fn classify_event_handler_with_identifier(
 /// Reuse only the actual producer-owned complete expression. Classification is
 /// identical to the historical wrapped parse above; source parsing stays there.
 pub(in crate::drawer) fn classify_retained_event_handler(
-    retained: &vize_relief::JsExpression<'_>,
+    retained: &vize_ast::JsExpression<'_>,
 ) -> EventHandlerExpression {
     classify_event_handler_ast(retained.ast)
 }

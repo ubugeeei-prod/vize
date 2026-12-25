@@ -2,8 +2,8 @@
 
 use super::{DomBinding, DomBuilder, DomExpressionAnalysis, PropertyRole, ValueKind};
 use crate::decision::dom::{DomUnsupported, handler::DomL2IrHandler, vue::policy::FileReads};
-use vize_l0::id::NodeId;
-use vize_l2::op::{BindingOp, DynamicName, OnOp, Op};
+use vize_ir_l2::op::{BindingOp, DynamicName, OnOp, Op};
+use vize_shared_lib::id::NodeId;
 
 mod access;
 

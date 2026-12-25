@@ -261,7 +261,7 @@ fn static_component_expect_owns_one_packet_without_its_child() {
                 ("bad", "save"),
                 ("ok", "save"),
             ] {
-                let source = vize_l0::cstr!(
+                let source = vize_shared_lib::cstr!(
                     "<script setup lang=\"ts\">import Comp from './Comp.vue'; const value = 1; const noop = () => {{}};</script>{newline}<template>{prefix}<!-- @vue-expect-error -->{newline}<Comp{newline} id=\"{id}\" @{event}=\"noop\">{{{{ value.bad }}}}</Comp></template>"
                 );
                 let result = transform(source.as_str());
@@ -340,7 +340,7 @@ fn unrelated_marker_text_never_creates_owner_directives() {
         "@vue-expect-error<Comp id=\"bad\" @save=\"noop\">{{ value.bad }}</Comp>",
         "<Comp id=\"@vue-expect-error\" @save=\"noop\">{{ value.bad }}</Comp>",
     ] {
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<script setup lang=\"ts\">import Comp from './Comp.vue'; const value = 1; const noop = () => {{}};</script><template>{template}</template>"
         );
         let result = transform(source.as_str());
@@ -393,7 +393,7 @@ fn block_directives_cover_duplicate_css_module_names_only() {
         ("@vue-ignore", DIRECTIVE_POLICY_IGNORE),
         ("@vue-expect-error", DIRECTIVE_POLICY_EXPECT),
     ] {
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<template><div /></template>\n<!-- {token} -->\n<style module=\"foo\"></style>\n<!-- {token} -->\n<style module=\"foo\"></style>\n"
         );
         let source = source.as_str();

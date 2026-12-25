@@ -7,7 +7,7 @@
   "afterSha256": "cafb12cf0394e2f4c435c927cedea516ceeca7e72348a0689559740aa5356b97",
   "addedKeys": {
     "importers": [
-      "crates/vize_patina/tests/fixtures/unsafe-template-binding/reports-8752-8755"
+      "linter/linter/tests/fixtures/unsafe-template-binding/reports-8752-8755"
     ],
     "packages": [
       "@vizejs/native-darwin-arm64@0.443.0",

@@ -1,5 +1,5 @@
 use tower_lsp::lsp_types::Url;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 use super::setup_local_references;
 use crate::ide::IdeContext;

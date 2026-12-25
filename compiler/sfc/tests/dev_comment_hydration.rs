@@ -13,11 +13,11 @@ use std::{
     path::Path,
     process::{Command, Stdio},
 };
-use vize_atelier_dom::DomCompilerOptions;
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcCompileResult, SfcParseOptions, TemplateCompileOptions, compile_sfc,
     parse_sfc,
 };
+use vize_compiler_vdom::DomCompilerOptions;
 
 const SOURCE: &str = include_str!(
     "../../../tests/_fixtures/differential/compiler/dev-comment-hydration/groups.vue.txt"

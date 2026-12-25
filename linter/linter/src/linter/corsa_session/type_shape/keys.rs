@@ -10,7 +10,7 @@ use serde_json::{Map, Value};
 /// One constituent of a computed member key type.
 pub(super) struct Key {
     /// String or number literal key, as the property name it reads.
-    pub(super) name: Option<vize_l0::String>,
+    pub(super) name: Option<vize_shared_lib::String>,
     /// `{ key?, typeName }` for the shape.
     pub(super) json: Value,
 }
@@ -22,9 +22,9 @@ pub(super) async fn type_name(
     session: &CheckerMemo<'_>,
     ty: &TypeResponse,
     cache: &mut ShapeCache,
-) -> corsa::Result<vize_l0::String> {
+) -> corsa::Result<vize_shared_lib::String> {
     if is_string_named(session, ty, cache, 0).await? {
-        return Ok(vize_l0::String::from("string"));
+        return Ok(vize_shared_lib::String::from("string"));
     }
     Ok(session
         .client()
@@ -36,7 +36,7 @@ pub(super) async fn type_name(
             None,
         )
         .await
-        .map(vize_l0::String::from)
+        .map(vize_shared_lib::String::from)
         .unwrap_or_default())
 }
 
@@ -110,12 +110,12 @@ pub(super) async fn keys(
 }
 
 /// `String(value)` of a string or number literal value.
-pub(super) fn property_name(value: &Value) -> Option<vize_l0::String> {
+pub(super) fn property_name(value: &Value) -> Option<vize_shared_lib::String> {
     match value {
-        Value::String(text) => Some(vize_l0::String::from(text.as_str())),
+        Value::String(text) => Some(vize_shared_lib::String::from(text.as_str())),
         Value::Number(number) => Some(match number.as_i64() {
-            Some(integer) => vize_l0::cstr!("{integer}"),
-            None => vize_l0::cstr!("{number}"),
+            Some(integer) => vize_shared_lib::cstr!("{integer}"),
+            None => vize_shared_lib::cstr!("{number}"),
         }),
         _ => None,
     }

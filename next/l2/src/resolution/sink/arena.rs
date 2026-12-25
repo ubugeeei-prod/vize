@@ -4,7 +4,7 @@ use super::{
     walk,
 };
 use crate::{expr::JsExpr, resolution::ResolutionTable};
-use vize_l0::{Allocator, Vec};
+use vize_shared_lib::{Allocator, Vec};
 
 pub(crate) fn resolve<'a>(
     allocator: &'a Allocator,

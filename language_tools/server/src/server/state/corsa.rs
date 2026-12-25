@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
-use vize_canon::{CorsaBridge, CorsaBridgeConfig, CorsaBridgeError};
+use vize_typechecker::{CorsaBridge, CorsaBridgeConfig, CorsaBridgeError};
 
 use super::ServerState;
 
@@ -14,12 +14,12 @@ use initial_project::InitialCanonicalSource;
 
 type InitialBridge = (
     Arc<CorsaBridge>,
-    Option<vize_canon::CorsaInitialVueDocument>,
+    Option<vize_typechecker::CorsaInitialVueDocument>,
 );
 
 impl ServerState {
     /// `extends` entries the admitted compiler configuration skipped.
-    pub(crate) fn unresolved_tsconfig_extends(&self) -> Vec<vize_canon::UnresolvedExtends> {
+    pub(crate) fn unresolved_tsconfig_extends(&self) -> Vec<vize_typechecker::UnresolvedExtends> {
         self.project_contexts
             .compiler_configuration
             .read()
@@ -175,7 +175,7 @@ impl ServerState {
             }
             Err(CorsaBridgeError::Timeout) => {
                 self.discard_corsa_startup(&bridge);
-                let reason = vize_l0::cstr!(
+                let reason = vize_shared_lib::cstr!(
                     "spawn timed out after {request_timeout_ms}ms (working_dir={working_dir:?}, corsa_path={corsa_path:?})"
                 );
                 tracing::warn!("corsa bridge {}", reason);
@@ -184,7 +184,7 @@ impl ServerState {
             }
             Err(e) => {
                 self.discard_corsa_startup(&bridge);
-                let reason = vize_l0::cstr!(
+                let reason = vize_shared_lib::cstr!(
                     "spawn failed: {e} (working_dir={working_dir:?}, corsa_path={corsa_path:?})"
                 );
                 tracing::warn!("corsa bridge {}", reason);

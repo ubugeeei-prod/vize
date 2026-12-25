@@ -1,7 +1,7 @@
 use super::{Vue2HoleKind, lower_vue2_component};
-use vize_l0::{Allocator, SourceRoot, Span};
-use vize_l1::framework::vue::version::v2::surface::{parse_component, parse_component_block};
-use vize_l2::{expr::ExprRef, op::Op};
+use vize_ir_l1::framework::vue::version::v2::surface::{parse_component, parse_component_block};
+use vize_ir_l2::{expr::ExprRef, op::Op};
+use vize_shared_lib::{Allocator, SourceRoot, Span};
 
 #[test]
 fn ordinary_html_uses_the_shared_arena_ops_and_decoded_static_attributes() {

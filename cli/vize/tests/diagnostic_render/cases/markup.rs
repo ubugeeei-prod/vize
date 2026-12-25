@@ -3,8 +3,8 @@
 
 use super::{Case, Produced, after, diagnostic, fix, help, nth, primary, secondary, span, tr};
 use vize_carton::i18n::Locale;
-use vize_l0::Span;
-use vize_l0::diag::Severity;
+use vize_shared_lib::Span;
+use vize_shared_lib::diag::Severity;
 
 const V_FOR_KEY_SOURCE: &str = r#"<script setup lang="ts">
 import { ref } from "vue"

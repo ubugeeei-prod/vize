@@ -100,7 +100,7 @@ code --install-extension vize.vize-art
 
 `vize ide zed --install` で Zed に Vize 拡張機能をインストールします。リリース版の `vize` は自身の
 バージョンに対応する拡張機能をダウンロードし、Vize リポジトリのクローン内でビルドした `vize` は
-そのクローンの `editors/zed` をコピーします。そのうえで、Zed の `settings.json` でサーバーを選びます。
+そのクローンの `language_tools/editors/zed` をコピーします。そのうえで、Zed の `settings.json` でサーバーを選びます。
 
 ```json
 {
@@ -123,7 +123,7 @@ code --install-extension vize.vize-art
 
 ## Neovim
 
-Neovim 0.11 以降が必要です。プラグインマネージャーで Vize リポジトリの `editors/nvim` を追加し、
+Neovim 0.11 以降が必要です。プラグインマネージャーで Vize リポジトリの `language_tools/editors/nvim` を追加し、
 次のように設定します。
 
 ```lua
@@ -145,7 +145,7 @@ Vim では [vim-lsp](https://github.com/prabirshrestha/vim-lsp) が必要です�
 
 ```vim
 Plug 'prabirshrestha/vim-lsp'
-Plug 'ubugeeei-prod/vize', { 'rtp': 'editors/vim' }
+Plug 'ubugeeei-prod/vize', { 'rtp': 'language_tools/editors/vim' }
 
 call vize#setup({'profile': 'recommended'})
 ```
@@ -153,7 +153,7 @@ call vize#setup({'profile': 'recommended'})
 ## Helix
 
 次の内容を `~/.config/helix/languages.toml` にマージします。`art-vue` 言語を含む完全なファイルは、
-リポジトリの `editors/helix/languages.toml` にあります。
+リポジトリの `language_tools/editors/helix/languages.toml` にあります。
 
 ```toml
 [language-server.vize]

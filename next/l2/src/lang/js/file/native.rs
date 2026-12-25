@@ -4,8 +4,8 @@ use super::L2IrProducer;
 use crate::artifact::L2TemplateError;
 use crate::file::region::native::NativeTemplateWalk;
 use crate::file::{L2Ir, L2IrIssueKind, RejectedL2Ir, ScriptUnitId};
-use vize_l0::Span;
-use vize_l1::{embed::syntax::EmbedSyntax, markup::SelectedTemplateComponent};
+use vize_ir_l1::{embed::syntax::EmbedSyntax, markup::SelectedTemplateComponent};
+use vize_shared_lib::Span;
 
 // The implementation is included from its compatibility module to retain the
 // existing type identity. Keep an ordinary, disabled declaration here so
@@ -25,21 +25,21 @@ pub enum NativeTemplateIssueKind {
     Interpolation(super::super::NativeInterpolationInputError),
     InterpolationPreparation {
         span: Span,
-        kind: vize_l1::markup::InterpolationError,
+        kind: vize_ir_l1::markup::InterpolationError,
     },
     AttributeValue {
         span: Span,
-        kind: vize_l1::markup::AttributeOperandError,
+        kind: vize_ir_l1::markup::AttributeOperandError,
     },
     TextValuePreparation {
         span: Span,
-        kind: vize_l1::markup::TextValueError,
+        kind: vize_ir_l1::markup::TextValueError,
     },
     TextValuePolicy(crate::file::NativeTextValuePolicyError),
     Artifact(L2TemplateError),
     Program(L2IrIssueKind),
-    SetupSyntax(vize_l1::embed::syntax::EmbedHole),
-    SetupSource(vize_l1::embed::SourceError),
+    SetupSyntax(vize_ir_l1::embed::syntax::EmbedHole),
+    SetupSource(vize_ir_l1::embed::SourceError),
     SetupPolicy(NativeSetupIssueKind),
     UnsupportedOrdinaryScript,
     UnsupportedStyle,
@@ -79,7 +79,7 @@ pub(crate) enum NativeRouteState {
 /// Consume original Descriptor-selected ownership before any fallible walk.
 /// The File producer is private and created internally, never paired by caller.
 /// ```compile_fail
-/// use vize_l2::lang::js::{L2IrProducer, NativeTemplateOwner};
+/// use vize_ir_l2::lang::js::{L2IrProducer, NativeTemplateOwner};
 /// fn replace<'a>(owner: &mut NativeTemplateOwner<'a>, producer: L2IrProducer<'a>) {
 ///     owner.producer = producer;
 /// }
@@ -207,13 +207,13 @@ impl<'a> NativeTemplateOwner<'a> {
 
 /// Keep original Component and canonical File together across movement/failure.
 /// ```compile_fail
-/// use vize_l2::{file::L2Ir, lang::js::NativeTemplateL2Ir};
+/// use vize_ir_l2::{file::L2Ir, lang::js::NativeTemplateL2Ir};
 /// fn replace<'a>(owner: &mut NativeTemplateL2Ir<'a>, l2ir: L2Ir<'a>) {
 ///     owner.outcome = Ok(l2ir);
 /// }
 /// ```
 /// ```compile_fail
-/// use vize_l2::lang::js::NativeTemplateL2Ir;
+/// use vize_ir_l2::lang::js::NativeTemplateL2Ir;
 /// fn move_after_view(owner: NativeTemplateL2Ir<'_>) {
 ///     if let Ok(view) = owner.view() { drop(owner); let _ = view.file(); }
 /// }
@@ -255,7 +255,7 @@ impl<'a> NativeTemplateL2Ir<'a> {
 }
 /// Constructor private: no external File+Component pair or numeric registrar.
 /// ```compile_fail
-/// use vize_l2::lang::js::NativeTemplateView;
+/// use vize_ir_l2::lang::js::NativeTemplateView;
 /// fn copy(view: NativeTemplateView<'_, '_>) { let _ = view.clone(); }
 /// ```
 pub struct NativeTemplateView<'f, 'a> {

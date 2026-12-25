@@ -286,7 +286,7 @@ const ssr: DivergenceObserver = {
   parse: parseSsrDivergences,
   describe: (sample: SsrSample) =>
     `- ${code(sample.sourcePath)}: production lanes=${code(sample.lanes.join(", ") || "none")}${sample.selectedFailed ? "; the selected lane failed to compile" : ""}`,
-  // The `vize_atelier_ssr` example built beside the reducer compiles each
+  // The `vize_compiler_ssr` example built beside the reducer compiles each
   // candidate under the original corpus path as its bundler id.
   oracle: () => ({}),
   reducerArguments: ({ sourcePath }, vizeBin) => [
@@ -306,7 +306,7 @@ const reach: DivergenceObserver = {
   describe: (sample: ReachSample) =>
     `- ${code(sample.sourcePath)} [${sample.shape}]: ${sample.kind}`,
   oracle: (sample: ReachSample) => ({ shape: sample.shape, name: sample.name }),
-  // The `vize_atelier_sfc` example built beside the reducer compiles each
+  // The `vize_compiler_sfc` example built beside the reducer compiles each
   // candidate on the recorded shape under the gate's corpus-relative name.
   reducerArguments: ({ oracle }, vizeBin) => {
     assert(oracle?.shape && oracle.name, "A reach reduction needs its shape and name");

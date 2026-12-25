@@ -36,7 +36,7 @@ fn run_check(app: &Path, corsa: &str, servers: Option<&str>) -> serde_json::Valu
         let directory = Path::new(&directory).join("workspace-cli");
         std::fs::create_dir_all(&directory).unwrap();
         std::fs::write(
-            directory.join(vize_l0::cstr!("{sequence:02}.json").as_str()),
+            directory.join(vize_shared_lib::cstr!("{sequence:02}.json").as_str()),
             serde_json::to_vec_pretty(&serde_json::json!({
                 "cwd": app, "servers": servers, "exitCode": output.status.code(),
                 "wholeStdout": stdout, "wholeStderr": stderr,
@@ -118,7 +118,7 @@ fn check_workspace_server_deps(vue_files: usize) {
     for name in 0..vue_files {
         write_file(
             root,
-            vize_l0::cstr!("app/src/{name}.vue").as_str(),
+            vize_shared_lib::cstr!("app/src/{name}.vue").as_str(),
             "<template><div /></template>",
         );
     }
@@ -153,7 +153,7 @@ fn check_workspace_server_deps(vue_files: usize) {
 // diagnostic receivers. Server agreement alone could agree on the same omission.
 fn expected_report(root: &Path, vue_files: usize, broken: bool) -> serde_json::Value {
     let mut source_files: Vec<_> = (0..vue_files)
-        .map(|index| vize_l0::cstr!("src/{index}.vue"))
+        .map(|index| vize_shared_lib::cstr!("src/{index}.vue"))
         .collect();
     source_files.push("src/main.ts".into());
     source_files.sort();

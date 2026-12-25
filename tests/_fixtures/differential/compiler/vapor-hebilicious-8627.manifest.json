@@ -37,7 +37,7 @@
         "source": "original whole reported SFCs and independently authored runtime expectations; complete locked Vue VDOM differential packet"
       },
       "runtime": {
-        "rustTarget": "crates/vize_atelier_sfc/tests/vapor_third_party_reports.rs",
+        "rustTarget": "compiler/sfc/tests/vapor_third_party_reports.rs",
         "helper": "tests/tooling/support/vapor-slot-defaults-7886.mjs",
         "lockedVue": "3.6.0-rc.9",
         "reportedVue": "3.6.0-rc.10",

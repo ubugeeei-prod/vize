@@ -7,8 +7,8 @@
 use crate::markup::surface_source::{
     DirectiveArgument, directive, element_span, element_verbatim, static_attribute_value,
 };
-use vize_l0::CompactString;
-use vize_l1::markup::{Element, SurfaceChild, SurfaceTree};
+use vize_ir_l1::markup::{Element, SurfaceChild, SurfaceTree};
+use vize_shared_lib::CompactString;
 
 /// A `<slot>` outlet and its complete element range, relative to the template.
 pub(super) struct RenderedSlot {

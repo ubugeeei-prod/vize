@@ -5,19 +5,19 @@ import {
   planToolingTests,
   proseReferences,
   readsProse,
-} from "../../tools/support/compat/github/plan-tooling-tests.mjs";
+} from "../../.x/support/compat/github/plan-tooling-tests.mjs";
 
 void test("prose references come from literals, joined segments and globs", () => {
   const references = proseReferences(
     [
       'readRepoFile("docs", "content", "guide.md");',
-      'const glob = "docs/davinci/plan/**/*.md";',
+      'const glob = "docs/next/plan/**/*.md";',
       "const dir = `docs/content/${language}/`;",
       'const any = "**/*"; const star = "*"; const dot = ".";',
     ].join("\n"),
   );
   assert.ok(references.includes("docs/content/guide.md"));
-  assert.ok(references.includes("docs/davinci/plan/**/*.md"));
+  assert.ok(references.includes("docs/next/plan/**/*.md"));
   assert.ok(references.includes("docs/content/"));
   for (const vague of ["**/*", "*", "."]) assert.ok(!references.includes(vague), vague);
 });
@@ -27,8 +27,8 @@ void test("a prose path is read when a source names it, a directory above it or 
   assert.equal(read("AGENTS.md", 'readFileSync("AGENTS.md")'), true);
   assert.equal(read("docs/content/guide/index.md", 'join(root, "docs", "content")'), true);
   assert.equal(read("docs/content/guide/index.md", 'const root = "docs/";'), true);
-  assert.equal(read("docs/davinci/plan/x.md", '"docs/davinci/plan/**/*.md"'), true);
-  assert.equal(read("docs/content/guide/index.md", '"docs/davinci/plan/**/*.md"'), false);
+  assert.equal(read("docs/next/plan/x.md", '"docs/next/plan/**/*.md"'), true);
+  assert.equal(read("docs/content/guide/index.md", '"docs/next/plan/**/*.md"'), false);
   assert.equal(read("docs/content/guide/index.md", '"docs-site" "documents"'), false);
   assert.equal(read("AGENTS.md", 'readFileSync("README.md"); const glob = "**/*";'), false);
 });
@@ -43,7 +43,7 @@ void test("PRs select readers by name, while the merge tier stays complete", () 
   const merge = planToolingTests(["docs/content/guide/index.md"], { tier: "merge" });
   assert.equal(merge.tests.length, merge.totalTests);
   // Code is selected the same way, by the tests that name its directory.
-  const mixed = planToolingTests(["docs/content/guide/index.md", "tools/support/ci/x.ts"]);
+  const mixed = planToolingTests(["docs/content/guide/index.md", ".x/support/ci/x.ts"]);
   assert.ok(mixed.tests.length < mixed.totalTests / 4);
   assert.ok(prose.tests.every((file) => mixed.tests.includes(file)));
 });

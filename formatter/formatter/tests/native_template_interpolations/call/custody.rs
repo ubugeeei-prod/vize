@@ -4,8 +4,8 @@ use super::super::{operands, selected};
 use super::WIDTHS;
 use super::assert_preserved;
 use oxc_ast::ast::Expression;
-use vize_glyph::native_doc::{LineEnding, PrintOptions, native_template_document, print};
-use vize_l0::Allocator;
+use vize_formatter::native_doc::{LineEnding, PrintOptions, native_template_document, print};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn pure_call_documents_borrow_original_callee_arguments_comments_map_and_content_storage() {
@@ -59,9 +59,9 @@ fn pure_call_documents_borrow_original_callee_arguments_comments_map_and_content
             };
             let body = "/*#__PURE__*/f &#40;/*a*/a, b,/*z*/&#41;";
             let expected = if width < 80 {
-                vize_l0::cstr!("<p>{{{{{newline}    {body}{newline}  }}}}</p>")
+                vize_shared_lib::cstr!("<p>{{{{{newline}    {body}{newline}  }}}}</p>")
             } else {
-                vize_l0::cstr!("<p>{{{{ {body} }}}}</p>")
+                vize_shared_lib::cstr!("<p>{{{{ {body} }}}}</p>")
             };
             assert_eq!(
                 print(

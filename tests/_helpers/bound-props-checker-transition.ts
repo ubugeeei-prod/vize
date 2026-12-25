@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import ts from "../../npm/cli/node_modules/typescript/lib/typescript.js";
+import ts from "../../cli/npm/vize/node_modules/typescript/lib/typescript.js";
 
 type Edit = { start: number; end: number; previous: string };
 

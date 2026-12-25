@@ -11,9 +11,9 @@ work in T1, not in the T0 PR tier. A fast-tier PR now plans these lanes and
 defers them: its matrix is `none` and the plan summary lists the deferred lanes
 as `T1: …`.
 
-[`plan-pr-checks.ts`](../../../tools/support/compat/github/plan-pr-checks.ts)
+[`plan-pr-checks.ts`](../../../.x/support/compat/github/plan-pr-checks.ts)
 still computes the affected lanes for every event. They run on the PR when
-[`select-pr-tier.ts`](../../../tools/support/compat/github/select-pr-tier.ts)
+[`select-pr-tier.ts`](../../../.x/support/compat/github/select-pr-tier.ts)
 selects the heavy tier: the `full-ci` label or an unknown (empty) diff. Every
 merge candidate runs exactly the lanes the same diff selects, so the lanes a PR
 deferred run before anything reaches `main`.

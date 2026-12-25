@@ -2,7 +2,7 @@
 
 use super::super::config::Linter;
 use crate::rules::vue::{NextTickPreference, NextTickStyle};
-use vize_l0::config::NextTickStyleOption;
+use vize_shared_lib::config::NextTickStyleOption;
 
 /// Options alone do not enable the rule: an unregistered rule stays out.
 pub(super) fn apply(mut linter: Linter, style: NextTickStyleOption) -> Linter {

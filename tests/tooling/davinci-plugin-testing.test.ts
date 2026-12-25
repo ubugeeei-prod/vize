@@ -10,8 +10,8 @@ import {
   record,
   runRecords,
   testRule,
-} from "../../npm/plugin-sdk/testing.js";
-import { defineRule, facts, records } from "../../npm/plugin-sdk/v2.js";
+} from "../../linter/plugin-sdk/testing.js";
+import { defineRule, facts, records } from "../../linter/plugin-sdk/v2.js";
 
 const fixture = new URL(
   "../_fixtures/differential/linter/plugin-interpolation-14869/",

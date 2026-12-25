@@ -2,7 +2,7 @@
 use super::scan::{self, LocalFn};
 use corsa::lint::LintNode;
 use serde_json::{Value, json};
-use vize_l0::{FxHashMap, FxHashSet, String};
+use vize_shared_lib::{FxHashMap, FxHashSet, String};
 
 const ENUM_LITERAL: u32 = 1 << 15;
 const NUMBER_LITERAL: u32 = 1 << 11;
@@ -81,7 +81,7 @@ fn fill_authored_enum_binding(
         } else {
             ENUM_LITERAL
         };
-        let id = vize_l0::cstr!("authored-enum:{}:{}", part.enum_id, part.kind);
+        let id = vize_shared_lib::cstr!("authored-enum:{}:{}", part.enum_id, part.kind);
         part_ids.push(id.clone());
         if let Some(detail_parts) = node
             .fields

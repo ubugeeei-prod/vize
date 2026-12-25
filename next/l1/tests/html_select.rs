@@ -1,10 +1,10 @@
 #![cfg(test)]
 
 use serde_json::{Value, json};
-use vize_l0::{Allocator, SourceRoot, Span, String};
-use vize_l1::markup::htmlish::document::{
+use vize_ir_l1::markup::htmlish::document::{
     DocumentHtmlNode, DocumentHtmlRefusal as Refusal, DocumentTokenKind, ParsedDocument,
 };
+use vize_shared_lib::{Allocator, SourceRoot, Span, String};
 
 const CORPUS: &str = include_str!("fixtures/document/html-select.json");
 
@@ -138,9 +138,10 @@ fn unfinished_select_frames_and_cross_table_transitions_keep_precise_refusals() 
             "td",
         ),
     ] {
-        let source = vize_l0::cstr!("<!DOCTYPE html><html><head></head><body>{body}</body></html>");
+        let source =
+            vize_shared_lib::cstr!("<!DOCTYPE html><html><head></head><body>{body}</body></html>");
         let prefix = if kind == "foster" { "<" } else { "</" };
-        let needle = vize_l0::cstr!("{prefix}{token}>");
+        let needle = vize_shared_lib::cstr!("{prefix}{token}>");
         let start = source.find(needle.as_str()).unwrap() + prefix.len();
         let at = Span::new(start as u32, (start + token.len()) as u32);
         let expected = if kind == "foster" {

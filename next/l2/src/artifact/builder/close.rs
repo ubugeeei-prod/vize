@@ -2,7 +2,7 @@
 
 use super::{Builder, Frame, Owner, element::ElementAllocation};
 use crate::op::{ComponentOp, ElementOp, Op, Region};
-use vize_l0::Box;
+use vize_shared_lib::Box;
 
 pub(super) struct ClosedFrame<'a> {
     pub(super) native_if: Option<core::ptr::NonNull<crate::op::IfOp<'a>>>,
@@ -20,7 +20,7 @@ impl<'a> Builder<'a> {
         let mut element = None;
         let op = match frame.owner {
             Owner::NativeIf(condition) => {
-                let mut branches = vize_l0::Vec::new_in(&self.allocator);
+                let mut branches = vize_shared_lib::Vec::new_in(&self.allocator);
                 branches.push(crate::op::IfBranch {
                     condition: Some(crate::expr::ExprRef::Js(condition)),
                     region: children,
@@ -36,7 +36,7 @@ impl<'a> Builder<'a> {
                 first_span,
                 else_span,
             } => {
-                let mut branches = vize_l0::Vec::new_in(&self.allocator);
+                let mut branches = vize_shared_lib::Vec::new_in(&self.allocator);
                 branches.push(crate::op::IfBranch {
                     condition: Some(crate::expr::ExprRef::Js(condition)),
                     region: first,

@@ -4,12 +4,8 @@
 #![cfg(test)]
 
 use std::{fs, path::Path};
-use vize_glyph::{FormatOptions, format_script_with_source_type};
-use vize_l0::{
-    Allocator, SourceBlock, SourceRoot, String, ToCompactString,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{
+use vize_formatter::{FormatOptions, format_script_with_source_type};
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     embed::{
         EmbedSource, Lang,
@@ -19,9 +15,13 @@ use vize_l1::{
     },
     markup::SurfaceParseOptions,
 };
-use vize_l2::{
+use vize_ir_l2::{
     file::L2Ir,
     lang::js::{L2IrProducer, ProgramInput, ProgramScope},
+};
+use vize_shared_lib::{
+    Allocator, SourceBlock, SourceRoot, String, ToCompactString,
+    config::{VueDialect, VueVersion},
 };
 
 mod profile;
@@ -47,7 +47,7 @@ fn rows(l2ir: &L2Ir<'_>) -> String {
         .iter()
         .map(|u| (u.id, u.span, u.profile, u.scope, u.interruption()))
         .collect();
-    vize_l0::cstr!(
+    vize_shared_lib::cstr!(
         "{units:?}{:?}{:?}{:?}{:?}{:?}{:?}",
         l2ir.scopes(),
         l2ir.bindings().map(|b| b.declaration()).collect::<Vec<_>>(),
@@ -123,7 +123,7 @@ fn check(arena: &Allocator, block: SourceBlock<'_>, options: ProgramOptions, cou
             counts.printed += 1;
             counts.bytes += printed.len();
         }
-        (Err(diagnostics), Err(vize_glyph::FormatError::ScriptParseError(message))) => {
+        (Err(diagnostics), Err(vize_formatter::FormatError::ScriptParseError(message))) => {
             assert_eq!(
                 diagnostics
                     .iter()
@@ -244,10 +244,23 @@ fn repository_vue_scripts_match_both_original_consumers() {
     for directory in [
         "tests/_fixtures",
         "tests/fixtures",
-        "crates",
+        "shared",
+        "compiler",
+        "typechecker",
+        "linter",
+        "formatter",
+        "language_tools/server",
+        "gallery/gallery",
+        "gallery/adapters/nuxt",
+        "gallery/adapters/vite-plugin",
+        "tui",
+        "ui",
+        "inspector",
+        "builders",
+        "ffi",
+        "cli",
         "playground",
         "examples",
-        "npm",
     ] {
         davinci_test_support::corpus::collect_vue_files(&root.join(directory), &mut files);
     }

@@ -1,7 +1,7 @@
 use super::super::{Drawer, DrawerOptions};
 use crate::scope::ScopeData;
-use vize_armature::parse;
 use vize_carton::{Allocator, cstr};
+use vize_parser::parse;
 
 #[test]
 fn v_slot_object_pattern_declaration_offsets_use_local_bindings() {
@@ -123,7 +123,7 @@ fn slot_declarations_address_complete_authored_attribute_bytes() {
 
 #[test]
 fn invalid_authored_attribute_windows_do_not_invent_declaration_offsets() {
-    use vize_relief::{ExpressionNode, PropNode, TemplateChildNode};
+    use vize_ast::{ExpressionNode, PropNode, TemplateChildNode};
 
     let source = "<p>🚀</p><Panel v-slot=\"{ item }\">{{ item }}</Panel>";
     for (start, end) in [(4, 37), (26, source.len() as u32 + 1), (37, 26)] {

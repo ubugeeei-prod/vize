@@ -1,5 +1,5 @@
 // Constant true native boolean props can use their equivalent literal spelling.
-import { definePlugin } from "../../../../npm/plugin-sdk/index.js";
+import { definePlugin } from "../../../../linter/plugin-sdk/index.js";
 
 const BOOLEAN = new Set([
   "disabled",

@@ -10,7 +10,7 @@ use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::markup::{MarkupContext, MarkupElement, MarkupRule, MarkupTraversal};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::{ElementNode, PropNode};
+use vize_ast::{ElementNode, PropNode};
 
 static META: RuleMeta = RuleMeta {
     name: "ecosystem/nuxt-prefer-nuxt-link",

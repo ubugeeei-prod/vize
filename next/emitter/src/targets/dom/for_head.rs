@@ -1,9 +1,9 @@
 //! Encode only the original root For carrier sealed by the DOM walk.
 
 use super::{DomError, DomErrorKind, Emitter, ExpressionWriter, LinkSink, write::spell};
-use vize_l0::id::NodeId;
-use vize_l2::{op::OriginalForOp, scope::ScopeOrigin};
-use vize_l3::decision::dom::{DomChild, DomChildren, DomNode, vue::VueReadKind};
+use vize_ir_l2::{op::OriginalForOp, scope::ScopeOrigin};
+use vize_ir_l3::decision::dom::{DomChild, DomChildren, DomNode, vue::VueReadKind};
+use vize_shared_lib::id::NodeId;
 
 impl<E: ExpressionWriter, L: LinkSink> Emitter<'_, '_, '_, E, L> {
     pub(super) fn original_for(

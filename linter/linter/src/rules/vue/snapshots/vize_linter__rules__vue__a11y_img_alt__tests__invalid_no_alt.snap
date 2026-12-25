@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/vue/a11y_img_alt.rs
+source: linter/linter/src/rules/vue/a11y_img_alt.rs
 expression: result.diagnostics
 ---
 [

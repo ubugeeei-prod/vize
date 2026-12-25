@@ -5,7 +5,7 @@
 (require 'json)
 (require 'seq)
 
-(load-file (expand-file-name "editors/emacs/vize.el" (getenv "VIZE_EMACS_REPOSITORY")))
+(load-file (expand-file-name "language_tools/editors/emacs/vize.el" (getenv "VIZE_EMACS_REPOSITORY")))
 
 (defvar vize-real--cases nil)
 

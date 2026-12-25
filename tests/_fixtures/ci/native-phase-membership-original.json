@@ -150,7 +150,7 @@
   },
   "originalDrivers": [
     {
-      "file": "tools/benchmarks/scripts/typechecker-native-phase-runner.mjs",
+      "file": ".x/benchmarks/scripts/typechecker-native-phase-runner.mjs",
       "source": "6be9ffbbca772b49c76dfae80282349d5f662716",
       "mode": "100644",
       "blob": "5e88b6a2b09fe26b05d6a9bc0d920f90b2ea1ef9",
@@ -181,7 +181,7 @@
       ]
     },
     {
-      "file": "tools/benchmarks/scripts/typechecker-native-phases.mjs",
+      "file": ".x/benchmarks/scripts/typechecker-native-phases.mjs",
       "source": "6be9ffbbca772b49c76dfae80282349d5f662716",
       "mode": "100644",
       "blob": "e6cb016e27d527462cb34caf779a6c03338dee0f",

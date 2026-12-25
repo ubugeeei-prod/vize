@@ -47,7 +47,7 @@ fn module_link_target_context_root_checker_aba_and_sticky_retirement_refuse_whol
             1 => {
                 std::fs::write(
                     root.join("vite.config.mjs"),
-                    vize_l0::cstr!(
+                    vize_shared_lib::cstr!(
                         "export default {{ vue: {} }};",
                         "{\"typeChecker\":{\"strict\":true}}"
                     )

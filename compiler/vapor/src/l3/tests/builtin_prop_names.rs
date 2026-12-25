@@ -94,7 +94,8 @@ fn checked_builtin_prop_name_payload_owns_the_key() {
         .operands
         .iter_mut()
         .find(|operand| {
-            operand.role == vize_l3::operand::OperandRole::Name && operand.value.text == "disabled"
+            operand.role == vize_ir_l3::operand::OperandRole::Name
+                && operand.value.text == "disabled"
         })
         .unwrap();
     name.value.text = "otherFlag";

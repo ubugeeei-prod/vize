@@ -4,6 +4,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { beforeRoleFolders } from "../../repository-layout.ts";
 import { rejectOverrides } from "../public_acceptance/installed.ts";
 import { publicReader } from "../public_acceptance/http.ts";
 import { captureCommand, effectiveDenoConfig, publicEnvironment, strictUtf8 } from "./runtime.ts";
@@ -296,10 +297,14 @@ async function main() {
   const config = fs.readFileSync(path.join(path.dirname(originalFile), "consumer-deno.json"));
   assert.equal(digest(source), original.policy.consumerSha256);
   assert.equal(digest(config), original.policy.denoConfigSha256);
-  const frozen = await fetch(
-    `https://raw.githubusercontent.com/ubugeeei-prod/vize/${original.identity.head}/tools/support/release/jsr/consumer.ts`,
-    { signal: AbortSignal.timeout(30_000) },
-  );
+  const consumer = ".x/support/release/jsr/consumer.ts";
+  const read = (file: string) =>
+    fetch(
+      `https://raw.githubusercontent.com/ubugeeei-prod/vize/${original.identity.head}/${file}`,
+      { signal: AbortSignal.timeout(30_000) },
+    );
+  let frozen = await read(consumer);
+  if (frozen.status === 404) frozen = await read(beforeRoleFolders(consumer));
   assert.ok(frozen.ok, `frozen consumer HTTP ${frozen.status}`);
   assert.equal(digest(Buffer.from(await frozen.arrayBuffer())), digest(source));
   fs.writeFileSync(path.join(project, "consumer.ts"), source);

@@ -1,8 +1,8 @@
 //! `pre` preserves formatting only in the HTML namespace.
 
-use vize_armature::{ParserOptions, parse_with_options};
-use vize_l0::Allocator;
-use vize_relief::{Namespace, TemplateChildNode, options::WhitespaceStrategy};
+use vize_ast::{Namespace, TemplateChildNode, options::WhitespaceStrategy};
+use vize_parser::{ParserOptions, parse_with_options};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn preformatted_text_follows_the_elements_namespace() {

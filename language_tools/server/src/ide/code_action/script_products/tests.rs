@@ -1,15 +1,15 @@
 use super::*;
 use crate::server::ServerState;
 use tower_lsp::lsp_types::{Position, Url};
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     markup::SurfaceParseOptions,
 };
-use vize_l2::query::vue::{VueDemand, VueL2IrProducer};
+use vize_ir_l2::query::vue::{VueDemand, VueL2IrProducer};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
+};
 
 mod corpus;
 #[cfg(feature = "micro-profiling")]
@@ -148,7 +148,7 @@ fn real_original_call_fixture_supplies_script_actions_without_template_admission
     let uri = Url::parse("file:///setup-actions/App.vue").unwrap();
     let source = include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../vize/tests/fixtures/lint-execution/App.vue"
+        "/../../cli/vize/tests/fixtures/lint-execution/App.vue"
     ));
     let offset = source.find("base.value").unwrap() + "base.va".len();
     let ctx = IdeContext::testing(&state, &uri, offset, source.into());
@@ -162,7 +162,7 @@ fn real_original_call_fixture_supplies_script_actions_without_template_admission
     );
     compare(&ctx, &owner);
     let native_arena = Allocator::default();
-    let native = vize_l1_to_l2::native_file::lower_sfc_native(
+    let native = vize_ir_l1_to_l2::native_file::lower_sfc_native(
         &native_arena,
         &ctx.content,
         DescriptorOptions {
@@ -235,7 +235,7 @@ fn no_cursor_query_keeps_the_ordinary_entry_available() {
             .unwrap_err(),
         SetupActionRefusal::NoQuery
     );
-    let original = vize_l1_to_l2::native_file::lower_sfc_native(
+    let original = vize_ir_l1_to_l2::native_file::lower_sfc_native(
         &arena,
         &ctx.content,
         DescriptorOptions {
@@ -295,7 +295,7 @@ fn native_declared_name_query_keeps_the_complete_real_auto_import_packet() {
         serde_json::to_value(&expected).unwrap()
     );
     let arena = Allocator::default();
-    let original = vize_l1_to_l2::native_file::lower_sfc_native(
+    let original = vize_ir_l1_to_l2::native_file::lower_sfc_native(
         &arena,
         &ctx.content,
         DescriptorOptions {

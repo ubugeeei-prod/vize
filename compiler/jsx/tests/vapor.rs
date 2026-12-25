@@ -5,8 +5,8 @@
 mod common;
 
 use common::{snapshot_lang_cases, vapor_code};
-use vize_atelier_jsx::{JsxLang, JsxOutputMode, VaporCompileOptions, compile_to_vapor};
-use vize_l0::Allocator;
+use vize_compiler_jsx::{JsxLang, JsxOutputMode, VaporCompileOptions, compile_to_vapor};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn vapor_codegen_matrix() {

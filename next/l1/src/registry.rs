@@ -4,7 +4,7 @@
 //! registry for a capability table or a checked component profile, keeping
 //! variant selection out of generic L1 owners.
 
-use vize_l0::{FileDialect, TemplateSyntaxMode, config::VueVersion, dialect::VueDialect};
+use vize_shared_lib::{FileDialect, TemplateSyntaxMode, config::VueVersion, dialect::VueDialect};
 
 use crate::framework::vue::{LegacyDialectCapabilities, LegacyVueVersion};
 
@@ -80,25 +80,25 @@ pub const fn capabilities(version: VueVersion) -> LegacyDialectCapabilities {
 /// Vue 4 shares.
 #[must_use]
 pub fn is_standard_vue3_component(dialect: FileDialect) -> bool {
-    vize_l0::registry::is_standard_vue3_component(dialect)
+    vize_shared_lib::registry::is_standard_vue3_component(dialect)
 }
 
 /// Whether an L1 owner may expose the standard Vue 2 component profile.
 #[must_use]
 pub fn is_standard_vue2_component(dialect: FileDialect) -> bool {
-    vize_l0::registry::is_standard_vue_component(dialect, VueVersion::V2)
+    vize_shared_lib::registry::is_standard_vue_component(dialect, VueVersion::V2)
 }
 
 /// Whether an L1 owner may expose the standard Vue 1 component profile.
 #[must_use]
 pub fn is_standard_vue1_component(dialect: FileDialect) -> bool {
-    vize_l0::registry::is_standard_vue_component(dialect, VueVersion::V1)
+    vize_shared_lib::registry::is_standard_vue_component(dialect, VueVersion::V1)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-    use vize_l0::{Lang, ProfileKind};
+    use vize_shared_lib::{Lang, ProfileKind};
 
     #[test]
     fn every_configured_version_resolves_to_the_existing_table() {

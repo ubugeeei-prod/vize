@@ -12,7 +12,7 @@ import { createRequire } from "node:module";
 import { createHash } from "node:crypto";
 import path from "node:path";
 
-import type { SfcCompileOptionsNapi, SfcCompileResultNapi } from "../../../../npm/native/index.js";
+import type { SfcCompileOptionsNapi, SfcCompileResultNapi } from "../../../../ffi/node/index.js";
 import { isEntrypoint } from "../../command-runtime.ts";
 import type { V1Case } from "./support-matrix.ts";
 import {
@@ -66,7 +66,7 @@ export async function captureCompilerFiveCases(
   const configuration = compilerFiveCaseConfiguration(sourceKind, backend);
   mkdirSync(output, { recursive: true });
   const require = createRequire(path.join(nativeDirectory, "package.json"));
-  const native = require("./index.js") as typeof import("../../../../npm/native/index.js");
+  const native = require("./index.js") as typeof import("../../../../ffi/node/index.js");
   const images = Object.keys(require.cache).filter(
     (file) => file.endsWith(".node") && path.basename(file).startsWith("vize-vitrine."),
   );

@@ -3,7 +3,7 @@
 use crate::{NativeSelectedSfcDomOutput, NativeSsrSfcOutput, NativeVaporSetupSfcOutput};
 use serde_json::{Value, json};
 use std::fmt::Debug;
-use vize_l1_to_l2::native_file::NativeSelectedSetupSfcObservation;
+use vize_ir_l1_to_l2::native_file::NativeSelectedSetupSfcObservation;
 
 pub(super) trait Output {
     fn code(&self) -> &str;

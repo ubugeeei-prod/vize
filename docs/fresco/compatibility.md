@@ -2,7 +2,7 @@
 
 This is the reference compatibility matrix for
 [#3113 — feat(fresco): build the Vue-native OpenTUI component platform](https://github.com/ubugeeei-prod/vize/issues/3113).
-It records what `@vizejs/fresco`, `@vizejs/fresco-native`, and the `vize_fresco` crate implement
+It records what `@vizejs/fresco`, `@vizejs/fresco-native`, and the `vize_tui` crate implement
 today against the three reference surfaces:
 
 - [React Ink](https://github.com/vadimdemedes/ink) — API-compatibility baseline (`Box`, `Text`,
@@ -25,9 +25,9 @@ Migration and extension contracts:
 
 | Surface          | Audited source                                                                                            |
 | ---------------- | --------------------------------------------------------------------------------------------------------- |
-| Fresco Vue layer | `npm/fresco/src` (`index.ts`, `app.ts`, `renderer.ts`, `accessibility.ts`, `components/`, `composables/`) |
-| Native bindings  | `npm/fresco-native/index.d.ts` (checked-in declarations; node kind mirrors its Rust annotation)           |
-| Rust renderer    | `crates/vize_fresco/src` (`component/`, `input/`, `layout/`, `render/`, `terminal/`, `text/`, `napi/`)    |
+| Fresco Vue layer | `tui/fresco/src` (`index.ts`, `app.ts`, `renderer.ts`, `accessibility.ts`, `components/`, `composables/`) |
+| Native bindings  | `tui/native/index.d.ts` (checked-in declarations; node kind mirrors its Rust annotation)                  |
+| Rust renderer    | `tui/tui/src` (`component/`, `input/`, `layout/`, `render/`, `terminal/`, `text/`, `napi/`)               |
 | Ink              | `vadimdemedes/ink` README + v6 type declarations, retrieved 2026-07-19                                    |
 | OpenTUI          | opentui.com core-concepts/renderables documentation, retrieved 2026-07-19                                 |
 | Vue TermUI       | `posva/vue-termui` `main` branch exports (OpenTUI-based rewrite), retrieved 2026-07-19                    |
@@ -199,7 +199,7 @@ can use the same `focusId` bridge without importing private renderer state.
 | Devtools/diagnostics                    | —                                                                           | [`createFrescoDevtools`](./devtools.md) joins stable host nodes to native layouts, records bounded lifecycle/input/render traces and metrics, and formats an optional terminal debug overlay without scheduling idle work.                                                                                                          | Implemented |
 | Typed render protocol                   | —                                                                           | JS exports a closed five-variant `FrescoRenderNode` plus shared style, appearance, and event contracts; camel/snake aliases normalize to the canonical payload. Generated NAPI declarations include the raw kind and exact row payload.                                                                                             | Implemented |
 | SFC / Vite / HMR                        | — (Vue TermUI: SFC + dedicated Vite plugin with HMR)                        | `@vizejs/create-fresco` generates strict SFC/Vite projects with watch-mode reloads, typecheck/build commands, safe overwrite policy, and executable delivery guidance.                                                                                                                                                              | Implemented |
-| Rust test/bench coverage                | —                                                                           | Unit tests across `input`/`layout`/`render`/`terminal`/`text`; Criterion `render` bench; JS Fresco has focused renderer/component/testing suites. The `fresco` workflow re-runs the JS check/build/test tasks and `cargo test -p vize_fresco` on Linux/macOS/Windows for every Fresco change (M0).                                  | Partial     |
+| Rust test/bench coverage                | —                                                                           | Unit tests across `input`/`layout`/`render`/`terminal`/`text`; Criterion `render` bench; JS Fresco has focused renderer/component/testing suites. The `fresco` workflow re-runs the JS check/build/test tasks and `cargo test -p vize_tui` on Linux/macOS/Windows for every Fresco change (M0).                                     | Partial     |
 
 ## Intentional differences
 
@@ -213,7 +213,7 @@ constraints:
 - **No React reconciler semantics.** `concurrent` and `incrementalRendering` render options are
   accepted for Ink signature parity but stay no-ops: batching is Vue's scheduler plus the native
   diff, so there is nothing for those flags to switch. This is Not planned, not a gap.
-- **Native pipeline.** Layout, diffing, and painting run in Rust (`vize_fresco`), not in
+- **Native pipeline.** Layout, diffing, and painting run in Rust (`vize_tui`), not in
   JS Yoga + string diffing. JS owns component state and the render protocol only.
 - **Template-first element names.** The renderer maps lowercase intrinsic tags (`box`, `div`,
   `view` → box; `text`, `span` → text; `input` → input), so SFC templates need no imports for

@@ -55,7 +55,7 @@ fn a_deleted_module_rechecks_the_files_behind_its_re_export() {
         return;
     };
     let directory = tempfile::tempdir().unwrap();
-    let root = vize_l0::path::canonicalize_non_verbatim(directory.path());
+    let root = vize_shared_lib::path::canonicalize_non_verbatim(directory.path());
     let module = root.join("src/names.ts");
     vue_stub::install_vue_jsx_type_stub(&root);
     fs::create_dir_all(root.join("src")).unwrap();

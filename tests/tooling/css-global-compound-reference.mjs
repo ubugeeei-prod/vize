@@ -5,7 +5,7 @@ import { globalCorpus, root, sha256 } from "./css-global-ownership-reference.mjs
 import { universalTransition } from "./css-global-universal-transition.mjs";
 
 export { root, sha256 };
-export const fixture = path.join(root, "crates/vize_patina/tests/fixtures/issue-7976-compound");
+export const fixture = path.join(root, "linter/linter/tests/fixtures/issue-7976-compound");
 
 export function compoundCorpus() {
   const historical = globalCorpus();

@@ -7,12 +7,12 @@ import {
   fixtureSource,
   hoverCases,
   workspaceSettings,
-} from "../../editors/vscode/test/css-hover-visual-contract.mjs";
+} from "../../language_tools/editors/vscode/test/css-hover-visual-contract.mjs";
 import {
   currentHoverPackets,
   currentDocumentColors,
   currentColorPresentations,
-} from "../../editors/vscode/test/css-hover-current-packets.mjs";
+} from "../../language_tools/editors/vscode/test/css-hover-current-packets.mjs";
 
 await test("registered renderer differential input pins both complete current hovers", () => {
   const fixture = new URL(
@@ -129,11 +129,14 @@ await test("picker acceptance rejects standalone/default picker and wrong actual
 
 await test("visual mechanism observes real Electron DOM and never uses standalone picker or HTML mocks", () => {
   const capture = fs.readFileSync(
-    new URL("../../editors/vscode/test/css-hover-visual-capture.mjs", import.meta.url),
+    new URL(
+      "../../language_tools/editors/vscode/test/css-hover-visual-capture.mjs",
+      import.meta.url,
+    ),
     "utf8",
   );
   const suite = fs.readFileSync(
-    new URL("../../editors/vscode/test/suite/css-hover-visual.cjs", import.meta.url),
+    new URL("../../language_tools/editors/vscode/test/suite/css-hover-visual.cjs", import.meta.url),
     "utf8",
   );
   assert.match(capture, /connectOverCDP/);

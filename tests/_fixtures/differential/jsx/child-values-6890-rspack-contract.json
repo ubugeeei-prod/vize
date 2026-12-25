@@ -1,9 +1,9 @@
 {
   "schema": 1,
   "issue": 6890,
-  "previous": "npm/builder/rspack/src/__snapshots__/jsx.test.ts.snap",
+  "previous": "builders/rspack/src/__snapshots__/jsx.test.ts.snap",
   "previousSha256": "ea414d6cdfcb2442efa5c2bf711cef11c57eb8b419784b2ed30e240abad04a9f",
-  "successor": "npm/builder/rspack/src/__snapshots__/jsx.test.ts.child-values-6890.snap",
+  "successor": "builders/rspack/src/__snapshots__/jsx.test.ts.child-values-6890.snap",
   "successorSha256": "b87755a7c9fa7c2b50e2c1410d475ac93748118d90fde29e57d493465cc171fd",
   "changedKey": "jsx: a vapor .jsx component compiles to template render code 1",
   "unchangedKeys": [
@@ -12,11 +12,11 @@
   ],
   "inputs": [
     {
-      "path": "npm/builder/rspack/src/test/fixtures/jsx-vapor/App.jsx",
+      "path": "builders/rspack/src/test/fixtures/jsx-vapor/App.jsx",
       "sha256": "cb90141f2c7dc3cbaf83a28e75c021f3a21b80a050bafeeb888475c290d4fa4a"
     },
     {
-      "path": "npm/builder/rspack/src/test/fixtures/jsx-vapor/entry.ts",
+      "path": "builders/rspack/src/test/fixtures/jsx-vapor/entry.ts",
       "sha256": "d1054dd134915f10a60c7f57f79149ea55a089fda13083a9f0272cc9684adf33"
     }
   ],

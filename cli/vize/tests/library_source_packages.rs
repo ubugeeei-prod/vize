@@ -13,7 +13,7 @@ fn source_library_sfcs_follow_opinionated_conventions() {
             "opinionated",
             "--max-warnings",
             "0",
-            "npm/lib",
+            "ui/lib",
         ])
         .output()
         .unwrap();
@@ -31,7 +31,7 @@ fn source_library_sfcs_use_the_native_formatter() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let output = Command::new(env!("CARGO_BIN_EXE_vize"))
         .current_dir(root)
-        .args(["fmt", "--no-config", "--check", "npm/lib/**/*.vue"])
+        .args(["fmt", "--no-config", "--check", "ui/lib/**/*.vue"])
         .output()
         .unwrap();
     assert!(

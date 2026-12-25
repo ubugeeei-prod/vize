@@ -585,109 +585,101 @@ importers:
         specifier: catalog:corsa-runtime
         version: 7.1.2
 
-  crates/vize_patina/tests/fixtures/unsafe-template-binding/reports-8752-8755:
-    dependencies:
-      vue:
-        specifier: catalog:vue-production
-        version: 3.5.42(typescript@6.0.3)
-      vue-router:
-        specifier: 5.3.1
-        version: 5.3.1(@rspack/core@2.3.1(@swc/helpers@0.5.24))(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(@vue/compiler-sfc@3.5.45)(esbuild@0.28.1)(rolldown@1.3.0)(rollup@4.68.0)(vue@3.5.42(typescript@6.0.3))(webpack@5.112.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.32))(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@25.9.2)))
-
-  docs:
+  .x:
     devDependencies:
-      '@ox-content/vite-plugin':
-        specifier: catalog:integrations
-        version: 3.8.2(patch_hash=6c898491579dc7aed83b949f2b2440f33bfbd7dbc9fe08e19a0312f663b2dec3)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(csstype@3.2.3)(katex@0.16.47)(vue@3.5.35(typescript@6.0.3))
-      '@vizejs/vite-plugin':
-        specifier: workspace:*
-        version: link:../npm/builder/vite
-      playwright:
-        specifier: catalog:testing
-        version: 1.65.0
-      pythonia:
-        specifier: 1.2.6
-        version: 1.2.6(ws@7.5.14)
-      three:
-        specifier: catalog:content
-        version: 0.187.0
-      vite:
-        specifier: catalog:vite-stack
-        version: '@voidzero-dev/vite-plus-core@0.1.24(@tsdown/css@0.22.14)(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)'
-      vite-plus:
-        specifier: catalog:vite-stack
-        version: 0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
-      vue:
+      '@iarna/toml':
+        specifier: catalog:repo-tooling
+        version: 2.2.5
+      '@vue/compiler-sfc':
         specifier: catalog:vue-stable
-        version: 3.5.35(typescript@6.0.3)
+        version: 3.5.35
+      chokidar-braces-oracle:
+        specifier: npm:chokidar@3.6.0
+        version: chokidar@3.6.0
+      oxlint:
+        specifier: catalog:linting
+        version: 1.78.0(oxlint-tsgolint@7.0.2005)(vite-plus@0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))
+      semver:
+        specifier: catalog:repo-tooling
+        version: 7.8.6
+      typescript:
+        specifier: catalog:typescript
+        version: 6.0.3
+      vitest:
+        specifier: catalog:testing
+        version: 4.1.10(@types/node@25.9.2)(@vitest/browser-playwright@4.1.10)(@vitest/browser-preview@4.1.10)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(happy-dom@21.0.4)
       yaml:
         specifier: 2.9.1
         version: 2.9.1
 
-  editors:
+  .x/benchmarks/scripts:
     devDependencies:
-      '@types/vscode':
-        specifier: 1.75.0
-        version: 1.75.0
-      vscode-languageclient:
-        specifier: 9.0.1
-        version: 9.0.1(patch_hash=507db4cd05afc3ee9f45acce0e15a195181d015379bff1e09a919a67b62bc41c)
-
-  examples/jsx-tsx:
-    dependencies:
-      vue:
-        specifier: catalog:vue-production
-        version: 3.5.42(typescript@6.0.3)
-    devDependencies:
-      typescript:
-        specifier: catalog:typescript
-        version: 6.0.3
-      vize:
-        specifier: workspace:*
-        version: link:../../npm/cli
-
-  examples/oxlint-vize:
-    devDependencies:
-      oxlint:
+      '@golar/vue':
+        specifier: 0.1.11
+        version: 0.1.11
+      '@iarna/toml':
+        specifier: catalog:repo-tooling
+        version: 2.2.5
+      '@typescript-eslint/parser':
+        specifier: 8.65.0
+        version: 8.65.0(eslint@10.4.1(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
+      '@vitejs/plugin-vue':
+        specifier: catalog:vite-stack
+        version: 6.0.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(vue@3.6.0-beta.10(typescript@6.0.3))
+      '@vue/compiler-sfc':
+        specifier: catalog:vue-beta
+        version: 3.6.0-beta.10
+      '@vue/compiler-vapor':
+        specifier: catalog:vue-beta
+        version: 3.6.0-beta.10
+      ajv:
+        specifier: catalog:repo-tooling
+        version: 8.20.0
+      eslint:
+        specifier: 10.4.1
+        version: 10.4.1(jiti@2.7.0)(supports-color@10.2.2)
+      eslint-plugin-vue:
+        specifier: 10.9.2
+        version: 10.9.2(@stylistic/eslint-plugin@5.10.0(eslint@10.4.1(jiti@2.7.0)(supports-color@10.2.2)))(@typescript-eslint/parser@8.65.0(eslint@10.4.1(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.4.1(jiti@2.7.0)(supports-color@10.2.2))(vue-eslint-parser@10.4.1(eslint@10.4.1(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))
+      eslint-plugin-vue-scorecard:
+        specifier: npm:eslint-plugin-vue@10.12.0
+        version: eslint-plugin-vue@10.12.0(@stylistic/eslint-plugin@5.10.0(eslint@10.4.1(jiti@2.7.0)(supports-color@10.2.2)))(@typescript-eslint/parser@8.65.0(eslint@10.4.1(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.4.1(jiti@2.7.0)(supports-color@10.2.2))(vue-eslint-parser@10.4.1(eslint@10.4.1(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))
+      golar:
+        specifier: 0.1.11
+        version: 0.1.11
+      oxfmt:
         specifier: catalog:linting
-        version: 1.78.0(oxlint-tsgolint@7.0.2005)(vite-plus@0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))
-
-  examples/vite-musea:
-    dependencies:
-      vue:
-        specifier: catalog:vue-production
-        version: 3.5.42(typescript@6.0.3)
-    devDependencies:
-      '@playwright/test':
-        specifier: catalog:testing
-        version: 1.65.0
-      '@vizejs/vite-plugin':
-        specifier: workspace:*
-        version: link:../../npm/builder/vite
-      '@vizejs/vite-plugin-musea':
-        specifier: workspace:*
-        version: link:../../npm/builder/vite-musea
-      typescript:
-        specifier: catalog:typescript
-        version: 6.0.3
+        version: 0.63.0(vite-plus@0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))
+      prettier:
+        specifier: catalog:repo-tooling
+        version: 3.9.10
+      verter-tsc:
+        specifier: 0.0.1-beta.7
+        version: 0.0.1-beta.7
       vite:
         specifier: catalog:vite-stack
         version: '@voidzero-dev/vite-plus-core@0.1.24(@tsdown/css@0.22.14)(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)'
       vite-plus:
         specifier: catalog:vite-stack
         version: 0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
-      vize:
-        specifier: workspace:*
-        version: link:../../npm/cli
+      vue:
+        specifier: catalog:vue-beta
+        version: 3.6.0-beta.10(typescript@6.0.3)
+      vue-eslint-parser:
+        specifier: 10.4.1
+        version: 10.4.1(eslint@10.4.1(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
+      vue-tsc:
+        specifier: 3.3.14
+        version: 3.3.14(typescript@6.0.3)
 
-  npm/builder/babel:
+  builders/babel:
     dependencies:
       '@jridgewell/remapping':
         specifier: 2.3.5
         version: 2.3.5
       '@vizejs/native':
         specifier: workspace:*
-        version: link:../../native
+        version: link:../../ffi/node
       convert-source-map:
         specifier: 2.0.0
         version: 2.0.0
@@ -714,7 +706,56 @@ importers:
         specifier: 3.6.0-rc.17
         version: 3.6.0-rc.17(typescript@6.0.3)
 
-  npm/builder/parcel:
+  builders/nuxt:
+    dependencies:
+      '@nuxt/kit':
+        specifier: catalog:nuxt-module
+        version: 3.21.8(magicast@0.5.5)
+      '@vizejs/native':
+        specifier: workspace:*
+        version: link:../../ffi/node
+      '@vizejs/nuxt-lint-config':
+        specifier: workspace:*
+        version: link:../../linter/adapters/nuxt-lint-config
+      '@vizejs/vite-plugin':
+        specifier: workspace:*
+        version: link:../vite
+      '@vizejs/vite-plugin-musea':
+        specifier: workspace:*
+        version: link:../../gallery/adapters/vite-plugin
+      nuxt:
+        specifier: 4.6.4
+        version: 4.6.4(@parcel/watcher@2.6.0)(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@1.5.1(@types/node@25.9.2)(@volar/typescript@2.4.31(typescript@6.0.3))(@vue/language-core@3.3.14)(esbuild@0.28.1)(jiti@1.21.7)(sass@1.108.1)(tsx@4.23.15)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))(yaml@2.9.1))(db0@0.3.4)(esbuild@0.28.1)(ioredis@5.11.1)(oxlint@1.78.0(oxlint-tsgolint@7.0.2005)(vite-plus@1.5.1(@types/node@25.9.2)(@vitest/ui@5.1.0)(@volar/typescript@2.4.31(typescript@6.0.3))(@vue/language-core@3.3.14)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@1.21.7)(playwright@1.65.0)(sass@1.108.1)(tsx@4.23.15)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))(yaml@2.9.1)))(rolldown@1.2.19)(rollup@4.68.0)(sass@1.108.1)(tsx@4.23.15)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))(yaml@2.9.1)
+      vize:
+        specifier: workspace:*
+        version: link:../../cli/npm/vize
+    devDependencies:
+      jiti-nuxt2:
+        specifier: npm:jiti@1.21.7
+        version: jiti@1.21.7
+      oxlint:
+        specifier: catalog:linting
+        version: 1.78.0(oxlint-tsgolint@7.0.2005)(vite-plus@1.5.1(@types/node@25.9.2)(@vitest/ui@5.1.0)(@volar/typescript@2.4.31(typescript@6.0.3))(@vue/language-core@3.3.14)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@1.21.7)(playwright@1.65.0)(sass@1.108.1)(tsx@4.23.15)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))(yaml@2.9.1))
+      oxlint-plugin-vize:
+        specifier: workspace:*
+        version: link:../../linter/adapters/oxlint
+      typescript:
+        specifier: catalog:typescript
+        version: 6.0.3
+      vite:
+        specifier: npm:@voidzero-dev/vite-plus-core@1.5.1
+        version: '@voidzero-dev/vite-plus-core@1.5.1(@types/node@25.9.2)(@volar/typescript@2.4.31(typescript@6.0.3))(@vue/language-core@3.3.14)(esbuild@0.28.1)(jiti@1.21.7)(sass@1.108.1)(tsx@4.23.15)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))(yaml@2.9.1)'
+      vite-plus:
+        specifier: 1.5.1
+        version: 1.5.1(@types/node@25.9.2)(@vitest/ui@5.1.0)(@volar/typescript@2.4.31(typescript@6.0.3))(@vue/language-core@3.3.14)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@1.21.7)(playwright@1.65.0)(sass@1.108.1)(tsx@4.23.15)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))(yaml@2.9.1)
+      vue:
+        specifier: catalog:vue-stable
+        version: 3.5.35(typescript@6.0.3)
+      vue-router:
+        specifier: catalog:vue-stable
+        version: 4.5.1(vue@3.5.35(typescript@6.0.3))
+
+  builders/parcel:
     dependencies:
       '@parcel/diagnostic':
         specifier: 2.16.4
@@ -727,7 +768,7 @@ importers:
         version: 2.1.1
       '@vizejs/native':
         specifier: workspace:*
-        version: link:../../native
+        version: link:../../ffi/node
       diff:
         specifier: 9.0.0
         version: 9.0.0
@@ -766,7 +807,7 @@ importers:
         specifier: catalog:vue-stable
         version: 3.5.35(typescript@6.0.3)
 
-  npm/builder/parcel-native:
+  builders/parcel-native:
     devDependencies:
       parcel:
         specifier: 3.0.0-alpha.2
@@ -775,11 +816,11 @@ importers:
         specifier: catalog:vue-stable
         version: 3.5.35(typescript@6.0.3)
 
-  npm/builder/rspack:
+  builders/rspack:
     dependencies:
       '@vizejs/native':
         specifier: workspace:*
-        version: link:../../native
+        version: link:../../ffi/node
       diff:
         specifier: 9.0.0
         version: 9.0.0
@@ -842,7 +883,7 @@ importers:
         specifier: catalog:vue-stable
         version: 3.5.35(typescript@6.0.3)
 
-  npm/builder/rspack/example:
+  builders/rspack/example:
     dependencies:
       vue:
         specifier: catalog:vue-production
@@ -862,9 +903,9 @@ importers:
         version: 6.0.3
       vize:
         specifier: workspace:*
-        version: link:../../../cli
+        version: link:../../../cli/npm/vize
 
-  npm/builder/shared:
+  builders/shared:
     dependencies:
       diff:
         specifier: 9.0.0
@@ -879,11 +920,11 @@ importers:
         specifier: 3.7.0
         version: 3.7.0
 
-  npm/builder/turbopack:
+  builders/turbopack:
     dependencies:
       '@vizejs/native':
         specifier: workspace:*
-        version: link:../../native
+        version: link:../../ffi/node
       diff:
         specifier: 9.0.0
         version: 9.0.0
@@ -928,11 +969,11 @@ importers:
         specifier: catalog:vue-stable
         version: 3.5.35(typescript@6.0.3)
 
-  npm/builder/unplugin:
+  builders/unplugin:
     dependencies:
       '@vizejs/native':
         specifier: workspace:*
-        version: link:../../native
+        version: link:../../ffi/node
       oxc-transform:
         specifier: catalog:oxc
         version: 0.157.0
@@ -971,7 +1012,7 @@ importers:
         specifier: catalog:bundlers
         version: 5.112.2(@swc/core@1.16.22(@swc/helpers@0.5.23))(clean-css@5.3.3)(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.26)(sharp@0.35.5(@types/node@25.9.2))
 
-  npm/builder/unplugin/example:
+  builders/unplugin/example:
     dependencies:
       vue:
         specifier: catalog:vue-production
@@ -996,14 +1037,14 @@ importers:
         specifier: catalog:bundlers
         version: 5.112.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.32))(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@25.9.2))
 
-  npm/builder/vite:
+  builders/vite:
     dependencies:
       '@rolldown/pluginutils':
         specifier: 1.0.1
         version: 1.0.1
       '@vizejs/native':
         specifier: workspace:*
-        version: link:../../native
+        version: link:../../ffi/node
       '@vizejs/unplugin':
         specifier: workspace:*
         version: link:../unplugin
@@ -1018,7 +1059,7 @@ importers:
         version: 0.2.17
       vize:
         specifier: workspace:*
-        version: link:../../cli
+        version: link:../../cli/npm/vize
     devDependencies:
       '@types/node':
         specifier: catalog:typescript
@@ -1042,11 +1083,345 @@ importers:
         specifier: catalog:vue-stable
         version: 3.5.35(typescript@6.0.3)
 
-  npm/builder/vite-musea:
+  builders/vite/example:
+    dependencies:
+      vue:
+        specifier: catalog:vue-production
+        version: 3.5.42(typescript@6.0.3)
+    devDependencies:
+      '@vizejs/vite-plugin':
+        specifier: workspace:*
+        version: link:..
+      typescript:
+        specifier: catalog:typescript
+        version: 6.0.3
+      vite:
+        specifier: catalog:vite-stack
+        version: '@voidzero-dev/vite-plus-core@0.1.24(@tsdown/css@0.22.14)(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)'
+      vite-plugin-inspect:
+        specifier: catalog:vite-stack
+        version: 12.1.0(@devframes/agentic@1.3.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(cac@7.1.0)(srvx@0.11.15)
+      vite-plus:
+        specifier: catalog:vite-stack
+        version: 0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
+      vize:
+        specifier: workspace:*
+        version: link:../../../cli/npm/vize
+
+  cli/npm/entries/compile:
     dependencies:
       '@vizejs/native':
         specifier: workspace:*
-        version: link:../../native
+        version: link:../../../../ffi/node
+      vize:
+        specifier: workspace:*
+        version: link:../../vize
+
+  cli/npm/entries/compile-jsx:
+    dependencies:
+      '@vizejs/native':
+        specifier: workspace:*
+        version: link:../../../../ffi/node
+
+  cli/npm/entries/compile-tsrx:
+    dependencies:
+      '@vizejs/native':
+        specifier: workspace:*
+        version: link:../../../../ffi/node
+
+  cli/npm/entries/content-mapper:
+    dependencies:
+      vize:
+        specifier: workspace:*
+        version: link:../../vize
+
+  cli/npm/entries/curator:
+    dependencies:
+      vize:
+        specifier: workspace:*
+        version: link:../../vize
+
+  cli/npm/entries/doctor:
+    dependencies:
+      vize:
+        specifier: workspace:*
+        version: link:../../vize
+
+  cli/npm/entries/fmt:
+    dependencies:
+      '@vizejs/native':
+        specifier: workspace:*
+        version: link:../../../../ffi/node
+      vize:
+        specifier: workspace:*
+        version: link:../../vize
+
+  cli/npm/entries/lint:
+    dependencies:
+      '@vizejs/native':
+        specifier: workspace:*
+        version: link:../../../../ffi/node
+      vize:
+        specifier: workspace:*
+        version: link:../../vize
+
+  cli/npm/entries/lsp:
+    dependencies:
+      vize:
+        specifier: workspace:*
+        version: link:../../vize
+
+  cli/npm/entries/tui:
+    dependencies:
+      '@vizejs/fresco':
+        specifier: workspace:*
+        version: link:../../../../tui/fresco
+    devDependencies:
+      vue:
+        specifier: catalog:vue-stable
+        version: 3.5.35(typescript@6.0.3)
+
+  cli/npm/entries/typecheck:
+    dependencies:
+      '@vizejs/native':
+        specifier: workspace:*
+        version: link:../../../../ffi/node
+      vize:
+        specifier: workspace:*
+        version: link:../../vize
+
+  cli/npm/vize:
+    dependencies:
+      '@vizejs/native':
+        specifier: workspace:*
+        version: link:../../../ffi/node
+      oxc-transform:
+        specifier: catalog:oxc
+        version: 0.157.0
+    devDependencies:
+      '@pkl-community/pkl':
+        specifier: catalog:repo-tooling
+        version: 0.30.2
+      '@tsdown/css':
+        specifier: catalog:content
+        version: 0.22.14(jiti@2.7.0)(postcss@8.5.26)(sass@1.108.1)(tsdown@0.22.14)(tsx@4.23.15)(yaml@2.9.1)
+      '@types/node':
+        specifier: catalog:typescript
+        version: 25.9.2
+      '@vizejs/locale-ja':
+        specifier: workspace:*
+        version: link:../../../shared/i18n/locale-ja
+      '@vizejs/locale-zh':
+        specifier: workspace:*
+        version: link:../../../shared/i18n/locale-zh
+      json-schema-to-typescript:
+        specifier: catalog:repo-tooling
+        version: 16.0.0
+      oxfmt:
+        specifier: catalog:linting
+        version: 0.63.0(vite-plus@0.1.24(@tsdown/css@0.22.14)(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@tsdown/css@0.22.14)(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))
+      tsdown:
+        specifier: catalog:vite-stack
+        version: 0.22.14(@tsdown/css@0.22.14)(@volar/typescript@2.4.31(typescript@6.0.3))(tsx@4.23.15)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))
+      turbo:
+        specifier: catalog:repo-tooling
+        version: 2.11.13
+      typescript:
+        specifier: catalog:typescript
+        version: 6.0.3
+      vite:
+        specifier: catalog:vite-stack
+        version: '@voidzero-dev/vite-plus-core@0.1.24(@tsdown/css@0.22.14)(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)'
+      vite-plus:
+        specifier: catalog:vite-stack
+        version: 0.1.24(@tsdown/css@0.22.14)(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@tsdown/css@0.22.14)(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
+      vue:
+        specifier: catalog:vue-stable
+        version: 3.5.35(typescript@6.0.3)
+
+  docs:
+    devDependencies:
+      '@ox-content/vite-plugin':
+        specifier: catalog:integrations
+        version: 3.8.2(patch_hash=6c898491579dc7aed83b949f2b2440f33bfbd7dbc9fe08e19a0312f663b2dec3)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(csstype@3.2.3)(katex@0.16.47)(vue@3.5.35(typescript@6.0.3))
+      '@vizejs/vite-plugin':
+        specifier: workspace:*
+        version: link:../builders/vite
+      playwright:
+        specifier: catalog:testing
+        version: 1.65.0
+      pythonia:
+        specifier: 1.2.6
+        version: 1.2.6(ws@7.5.14)
+      three:
+        specifier: catalog:content
+        version: 0.187.0
+      vite:
+        specifier: catalog:vite-stack
+        version: '@voidzero-dev/vite-plus-core@0.1.24(@tsdown/css@0.22.14)(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)'
+      vite-plus:
+        specifier: catalog:vite-stack
+        version: 0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
+      vue:
+        specifier: catalog:vue-stable
+        version: 3.5.35(typescript@6.0.3)
+      yaml:
+        specifier: 2.9.1
+        version: 2.9.1
+
+  examples/jsx-tsx:
+    dependencies:
+      vue:
+        specifier: catalog:vue-production
+        version: 3.5.42(typescript@6.0.3)
+    devDependencies:
+      typescript:
+        specifier: catalog:typescript
+        version: 6.0.3
+      vize:
+        specifier: workspace:*
+        version: link:../../cli/npm/vize
+
+  examples/oxlint-vize:
+    devDependencies:
+      oxlint:
+        specifier: catalog:linting
+        version: 1.78.0(oxlint-tsgolint@7.0.2005)(vite-plus@0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))
+
+  examples/vite-musea:
+    dependencies:
+      vue:
+        specifier: catalog:vue-production
+        version: 3.5.42(typescript@6.0.3)
+    devDependencies:
+      '@playwright/test':
+        specifier: catalog:testing
+        version: 1.65.0
+      '@vizejs/vite-plugin':
+        specifier: workspace:*
+        version: link:../../builders/vite
+      '@vizejs/vite-plugin-musea':
+        specifier: workspace:*
+        version: link:../../gallery/adapters/vite-plugin
+      typescript:
+        specifier: catalog:typescript
+        version: 6.0.3
+      vite:
+        specifier: catalog:vite-stack
+        version: '@voidzero-dev/vite-plus-core@0.1.24(@tsdown/css@0.22.14)(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)'
+      vite-plus:
+        specifier: catalog:vite-stack
+        version: 0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
+      vize:
+        specifier: workspace:*
+        version: link:../../cli/npm/vize
+
+  ffi/native-host-fixture:
+    dependencies:
+      vue:
+        specifier: catalog:vue-production
+        version: 3.5.42(typescript@6.0.3)
+    devDependencies:
+      '@types/node':
+        specifier: catalog:typescript
+        version: 25.9.2
+      '@vizejs/native':
+        specifier: workspace:*
+        version: link:../node
+      '@vizejs/vite-plugin':
+        specifier: workspace:*
+        version: link:../../builders/vite
+      typescript:
+        specifier: catalog:typescript
+        version: 6.0.3
+      vite-plus:
+        specifier: catalog:vite-stack
+        version: 0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
+
+  ffi/node:
+    devDependencies:
+      '@napi-rs/cli':
+        specifier: catalog:integrations
+        version: 3.10.12(@emnapi/runtime@1.11.3)(@types/node@25.9.2)(supports-color@10.2.2)
+      '@vizejs/locale-ja':
+        specifier: workspace:*
+        version: link:../../shared/i18n/locale-ja
+      '@vizejs/locale-zh':
+        specifier: workspace:*
+        version: link:../../shared/i18n/locale-zh
+    optionalDependencies:
+      '@vizejs/native-darwin-arm64':
+        specifier: catalog:native-binaries
+        version: 0.474.0
+      '@vizejs/native-darwin-x64':
+        specifier: catalog:native-binaries
+        version: 0.474.0
+      '@vizejs/native-linux-arm64-gnu':
+        specifier: catalog:native-binaries
+        version: 0.474.0
+      '@vizejs/native-linux-arm64-musl':
+        specifier: catalog:native-binaries
+        version: 0.474.0
+      '@vizejs/native-linux-x64-gnu':
+        specifier: catalog:native-binaries
+        version: 0.474.0
+      '@vizejs/native-linux-x64-musl':
+        specifier: catalog:native-binaries
+        version: 0.474.0
+      '@vizejs/native-win32-arm64-msvc':
+        specifier: catalog:native-binaries
+        version: 0.474.0
+      '@vizejs/native-win32-x64-msvc':
+        specifier: catalog:native-binaries
+        version: 0.474.0
+
+  ffi/wasm: {}
+
+  formatter/adapters/prettier:
+    dependencies:
+      '@vizejs/native':
+        specifier: workspace:*
+        version: link:../../../ffi/node
+    devDependencies:
+      '@types/node':
+        specifier: catalog:typescript
+        version: 25.9.2
+      prettier:
+        specifier: 3.9.10
+        version: 3.9.10
+      typescript:
+        specifier: catalog:typescript
+        version: 6.0.3
+      vite-plus:
+        specifier: catalog:vite-stack
+        version: 0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
+      vue:
+        specifier: catalog:vue-stable
+        version: 3.5.35(typescript@6.0.3)
+
+  gallery/adapters/nuxt:
+    devDependencies:
+      typescript:
+        specifier: catalog:typescript
+        version: 6.0.3
+      vite:
+        specifier: catalog:vite-stack
+        version: '@voidzero-dev/vite-plus-core@0.1.24(@tsdown/css@0.22.14)(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)'
+      vite-plus:
+        specifier: catalog:vite-stack
+        version: 0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
+      vue:
+        specifier: catalog:vue-stable
+        version: 3.5.35(typescript@6.0.3)
+      vue-router:
+        specifier: catalog:vue-stable
+        version: 4.5.1(vue@3.5.35(typescript@6.0.3))
+
+  gallery/adapters/vite-plugin:
+    dependencies:
+      '@vizejs/native':
+        specifier: workspace:*
+        version: link:../../../ffi/node
       axe-core:
         specifier: ^4.7.0
         version: 4.14.0
@@ -1077,7 +1452,7 @@ importers:
         version: 6.0.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.35(typescript@6.0.3))
       '@vizejs/vite-plugin':
         specifier: workspace:*
-        version: link:../vite
+        version: link:../../../builders/vite
       highlight.js:
         specifier: catalog:content
         version: 11.12.0
@@ -1106,169 +1481,41 @@ importers:
         specifier: catalog:vue-stable
         version: 4.5.1(vue@3.5.35(typescript@6.0.3))
 
-  npm/builder/vite/example:
+  gallery/mcp:
     dependencies:
-      vue:
-        specifier: catalog:vue-production
-        version: 3.5.42(typescript@6.0.3)
-    devDependencies:
-      '@vizejs/vite-plugin':
+      '@modelcontextprotocol/sdk':
+        specifier: catalog:integrations
+        version: 1.32.2(supports-color@10.2.2)(zod@4.6.6)
+      '@vizejs/native':
         specifier: workspace:*
-        version: link:..
+        version: link:../../ffi/node
+      '@vue/compiler-dom':
+        specifier: catalog:vue-stable
+        version: 3.5.35
       typescript:
         specifier: catalog:typescript
         version: 6.0.3
-      vite:
-        specifier: catalog:vite-stack
-        version: '@voidzero-dev/vite-plus-core@0.1.24(@tsdown/css@0.22.14)(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)'
-      vite-plugin-inspect:
-        specifier: catalog:vite-stack
-        version: 12.1.0(@devframes/agentic@1.3.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(cac@7.1.0)(srvx@0.11.15)
-      vite-plus:
-        specifier: catalog:vite-stack
-        version: 0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
-      vize:
-        specifier: workspace:*
-        version: link:../../../cli
-
-  npm/cli:
-    dependencies:
-      '@vizejs/native':
-        specifier: workspace:*
-        version: link:../native
-      oxc-transform:
-        specifier: catalog:oxc
-        version: 0.157.0
     devDependencies:
-      '@pkl-community/pkl':
-        specifier: catalog:repo-tooling
-        version: 0.30.2
       '@tsdown/css':
         specifier: catalog:content
         version: 0.22.14(jiti@2.7.0)(postcss@8.5.26)(sass@1.108.1)(tsdown@0.22.14)(tsx@4.23.15)(yaml@2.9.1)
       '@types/node':
         specifier: catalog:typescript
         version: 25.9.2
-      '@vizejs/locale-ja':
-        specifier: workspace:*
-        version: link:../locale/ja
-      '@vizejs/locale-zh':
-        specifier: workspace:*
-        version: link:../locale/zh
-      json-schema-to-typescript:
-        specifier: catalog:repo-tooling
-        version: 16.0.0
-      oxfmt:
-        specifier: catalog:linting
-        version: 0.63.0(vite-plus@0.1.24(@tsdown/css@0.22.14)(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@tsdown/css@0.22.14)(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))
       tsdown:
         specifier: catalog:vite-stack
         version: 0.22.14(@tsdown/css@0.22.14)(@volar/typescript@2.4.31(typescript@6.0.3))(tsx@4.23.15)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))
-      turbo:
-        specifier: catalog:repo-tooling
-        version: 2.11.13
-      typescript:
+      tsx:
         specifier: catalog:typescript
-        version: 6.0.3
+        version: 4.23.15
       vite:
         specifier: catalog:vite-stack
         version: '@voidzero-dev/vite-plus-core@0.1.24(@tsdown/css@0.22.14)(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)'
       vite-plus:
         specifier: catalog:vite-stack
         version: 0.1.24(@tsdown/css@0.22.14)(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@tsdown/css@0.22.14)(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
-      vue:
-        specifier: catalog:vue-stable
-        version: 3.5.35(typescript@6.0.3)
 
-  npm/compose/core:
-    dependencies:
-      temporal-polyfill-lite:
-        specifier: 1.0.0
-        version: 1.0.0
-    devDependencies:
-      '@types/node':
-        specifier: catalog:typescript
-        version: 25.9.2
-      '@vizejs/native':
-        specifier: workspace:*
-        version: link:../../native
-      happy-dom:
-        specifier: catalog:testing
-        version: 21.0.4
-      typescript:
-        specifier: catalog:typescript
-        version: 6.0.3
-      vite-plus:
-        specifier: catalog:vite-stack
-        version: 0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
-      vue:
-        specifier: catalog:vue-stable
-        version: 3.5.35(typescript@6.0.3)
-      vue-vapor-runtime:
-        specifier: npm:vue@3.6.0-rc.9
-        version: vue@3.6.0-rc.9(typescript@6.0.3)
-
-  npm/compose/data:
-    devDependencies:
-      '@types/node':
-        specifier: catalog:typescript
-        version: 25.9.2
-      tsdown:
-        specifier: catalog:vite-stack
-        version: 0.22.14(@tsdown/css@0.22.14)(@volar/typescript@2.4.31(typescript@6.0.3))(tsx@4.23.15)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))
-      typescript:
-        specifier: catalog:typescript
-        version: 6.0.3
-      vite-plus:
-        specifier: catalog:vite-stack
-        version: 0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
-
-  npm/compose/router:
-    devDependencies:
-      '@types/node':
-        specifier: catalog:typescript
-        version: 25.9.2
-      tsdown:
-        specifier: catalog:vite-stack
-        version: 0.22.14(@tsdown/css@0.22.14)(@volar/typescript@2.4.31(typescript@6.0.3))(tsx@4.23.15)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))
-      typescript:
-        specifier: catalog:typescript
-        version: 6.0.3
-      vite-plus:
-        specifier: catalog:vite-stack
-        version: 0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
-
-  npm/compose/state:
-    devDependencies:
-      '@types/node':
-        specifier: catalog:typescript
-        version: 25.9.2
-      tsdown:
-        specifier: catalog:vite-stack
-        version: 0.22.14(@tsdown/css@0.22.14)(@volar/typescript@2.4.31(typescript@6.0.3))(tsx@4.23.15)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))
-      typescript:
-        specifier: catalog:typescript
-        version: 6.0.3
-      vite-plus:
-        specifier: catalog:vite-stack
-        version: 0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
-
-  npm/create-fresco:
-    devDependencies:
-      '@types/node':
-        specifier: catalog:typescript
-        version: 25.9.2
-      tsx:
-        specifier: catalog:typescript
-        version: 4.23.15
-      typescript:
-        specifier: catalog:typescript
-        version: 6.0.3
-      vite-plus:
-        specifier: catalog:vite-stack
-        version: 0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
-
-  npm/devtools:
+  inspector/devtools:
     devDependencies:
       '@types/node':
         specifier: catalog:typescript
@@ -1295,178 +1542,44 @@ importers:
         specifier: catalog:typescript
         version: 3.3.14(typescript@6.0.3)
 
-  npm/entry/compile:
-    dependencies:
-      '@vizejs/native':
-        specifier: workspace:*
-        version: link:../../native
-      vize:
-        specifier: workspace:*
-        version: link:../../cli
-
-  npm/entry/compile-jsx:
-    dependencies:
-      '@vizejs/native':
-        specifier: workspace:*
-        version: link:../../native
-
-  npm/entry/compile-tsrx:
-    dependencies:
-      '@vizejs/native':
-        specifier: workspace:*
-        version: link:../../native
-
-  npm/entry/content-mapper:
-    dependencies:
-      vize:
-        specifier: workspace:*
-        version: link:../../cli
-
-  npm/entry/curator:
-    dependencies:
-      vize:
-        specifier: workspace:*
-        version: link:../../cli
-
-  npm/entry/doctor:
-    dependencies:
-      vize:
-        specifier: workspace:*
-        version: link:../../cli
-
-  npm/entry/fmt:
-    dependencies:
-      '@vizejs/native':
-        specifier: workspace:*
-        version: link:../../native
-      vize:
-        specifier: workspace:*
-        version: link:../../cli
-
-  npm/entry/lint:
-    dependencies:
-      '@vizejs/native':
-        specifier: workspace:*
-        version: link:../../native
-      vize:
-        specifier: workspace:*
-        version: link:../../cli
-
-  npm/entry/lsp:
-    dependencies:
-      vize:
-        specifier: workspace:*
-        version: link:../../cli
-
-  npm/entry/tui:
-    dependencies:
-      '@vizejs/fresco':
-        specifier: workspace:*
-        version: link:../../fresco
+  language_tools/editors:
     devDependencies:
-      vue:
-        specifier: catalog:vue-stable
-        version: 3.5.35(typescript@6.0.3)
+      '@types/vscode':
+        specifier: 1.75.0
+        version: 1.75.0
+      vscode-languageclient:
+        specifier: 9.0.1
+        version: 9.0.1(patch_hash=507db4cd05afc3ee9f45acce0e15a195181d015379bff1e09a919a67b62bc41c)
 
-  npm/entry/typecheck:
+  linter/adapters/eslint:
     dependencies:
-      '@vizejs/native':
+      '@typescript-eslint/parser':
+        specifier: 8.72.1
+        version: 8.72.1(eslint@10.14.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
+      oxlint-plugin-vize:
         specifier: workspace:*
-        version: link:../../native
-      vize:
-        specifier: workspace:*
-        version: link:../../cli
-
-  npm/formatter/prettier:
-    dependencies:
-      '@vizejs/native':
-        specifier: workspace:*
-        version: link:../../native
+        version: link:../oxlint
+      vue-eslint-parser:
+        specifier: 10.4.2
+        version: 10.4.2(eslint@10.14.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
     devDependencies:
       '@types/node':
         specifier: catalog:typescript
         version: 25.9.2
-      prettier:
-        specifier: 3.9.10
-        version: 3.9.10
-      typescript:
-        specifier: catalog:typescript
-        version: 6.0.3
-      vite-plus:
-        specifier: catalog:vite-stack
-        version: 0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
-      vue:
-        specifier: catalog:vue-stable
-        version: 3.5.35(typescript@6.0.3)
-
-  npm/framework/musea-nuxt:
-    devDependencies:
-      typescript:
-        specifier: catalog:typescript
-        version: 6.0.3
-      vite:
-        specifier: catalog:vite-stack
-        version: '@voidzero-dev/vite-plus-core@0.1.24(@tsdown/css@0.22.14)(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)'
-      vite-plus:
-        specifier: catalog:vite-stack
-        version: 0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
-      vue:
-        specifier: catalog:vue-stable
-        version: 3.5.35(typescript@6.0.3)
-      vue-router:
-        specifier: catalog:vue-stable
-        version: 4.5.1(vue@3.5.35(typescript@6.0.3))
-
-  npm/framework/nuxt:
-    dependencies:
-      '@nuxt/kit':
-        specifier: catalog:nuxt-module
-        version: 3.21.8(magicast@0.5.5)
       '@vizejs/native':
         specifier: workspace:*
-        version: link:../../native
-      '@vizejs/nuxt-lint-config':
-        specifier: workspace:*
-        version: link:../nuxt-lint-config
-      '@vizejs/vite-plugin':
-        specifier: workspace:*
-        version: link:../../builder/vite
-      '@vizejs/vite-plugin-musea':
-        specifier: workspace:*
-        version: link:../../builder/vite-musea
-      nuxt:
-        specifier: 4.6.4
-        version: 4.6.4(@parcel/watcher@2.6.0)(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@1.5.1(@types/node@25.9.2)(@volar/typescript@2.4.31(typescript@6.0.3))(@vue/language-core@3.3.14)(esbuild@0.28.1)(jiti@1.21.7)(sass@1.108.1)(tsx@4.23.15)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))(yaml@2.9.1))(db0@0.3.4)(esbuild@0.28.1)(ioredis@5.11.1)(oxlint@1.78.0(oxlint-tsgolint@7.0.2005)(vite-plus@1.5.1(@types/node@25.9.2)(@vitest/ui@5.1.0)(@volar/typescript@2.4.31(typescript@6.0.3))(@vue/language-core@3.3.14)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@1.21.7)(playwright@1.65.0)(sass@1.108.1)(tsx@4.23.15)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))(yaml@2.9.1)))(rolldown@1.2.19)(rollup@4.68.0)(sass@1.108.1)(tsx@4.23.15)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))(yaml@2.9.1)
-      vize:
-        specifier: workspace:*
-        version: link:../../cli
-    devDependencies:
-      jiti-nuxt2:
-        specifier: npm:jiti@1.21.7
-        version: jiti@1.21.7
-      oxlint:
-        specifier: catalog:linting
-        version: 1.78.0(oxlint-tsgolint@7.0.2005)(vite-plus@1.5.1(@types/node@25.9.2)(@vitest/ui@5.1.0)(@volar/typescript@2.4.31(typescript@6.0.3))(@vue/language-core@3.3.14)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@1.21.7)(playwright@1.65.0)(sass@1.108.1)(tsx@4.23.15)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))(yaml@2.9.1))
-      oxlint-plugin-vize:
-        specifier: workspace:*
-        version: link:../../linter/oxlint
+        version: link:../../../ffi/node
+      eslint:
+        specifier: 10.14.0
+        version: 10.14.0(jiti@2.7.0)(supports-color@10.2.2)
       typescript:
         specifier: catalog:typescript
         version: 6.0.3
-      vite:
-        specifier: npm:@voidzero-dev/vite-plus-core@1.5.1
-        version: '@voidzero-dev/vite-plus-core@1.5.1(@types/node@25.9.2)(@volar/typescript@2.4.31(typescript@6.0.3))(@vue/language-core@3.3.14)(esbuild@0.28.1)(jiti@1.21.7)(sass@1.108.1)(tsx@4.23.15)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))(yaml@2.9.1)'
       vite-plus:
-        specifier: 1.5.1
-        version: 1.5.1(@types/node@25.9.2)(@vitest/ui@5.1.0)(@volar/typescript@2.4.31(typescript@6.0.3))(@vue/language-core@3.3.14)(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@1.21.7)(playwright@1.65.0)(sass@1.108.1)(tsx@4.23.15)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))(yaml@2.9.1)
-      vue:
-        specifier: catalog:vue-stable
-        version: 3.5.35(typescript@6.0.3)
-      vue-router:
-        specifier: catalog:vue-stable
-        version: 4.5.1(vue@3.5.35(typescript@6.0.3))
+        specifier: catalog:vite-stack
+        version: 0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
 
-  npm/framework/nuxt-lint-config:
+  linter/adapters/nuxt-lint-config:
     devDependencies:
       '@nuxt/eslint':
         specifier: catalog:nuxt-eslint-oracle
@@ -1487,319 +1600,7 @@ importers:
         specifier: catalog:vite-stack
         version: 0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
 
-  npm/fresco:
-    dependencies:
-      '@vizejs/fresco-native':
-        specifier: workspace:*
-        version: link:../fresco-native
-    devDependencies:
-      '@types/node':
-        specifier: catalog:typescript
-        version: 25.9.2
-      '@vitejs/plugin-vue':
-        specifier: catalog:vite-stack
-        version: 6.0.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.35(typescript@6.0.3))
-      '@vue/compiler-sfc':
-        specifier: catalog:vue-stable
-        version: 3.5.35
-      happy-dom:
-        specifier: catalog:testing
-        version: 21.0.4
-      tsx:
-        specifier: catalog:typescript
-        version: 4.23.15
-      typescript:
-        specifier: catalog:typescript
-        version: 6.0.3
-      vite-plus:
-        specifier: catalog:vite-stack
-        version: 0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
-      vitest:
-        specifier: catalog:vite-stack
-        version: '@voidzero-dev/vite-plus-test@0.1.24(@tsdown/css@0.22.14)(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)'
-      vue:
-        specifier: catalog:vue-stable
-        version: 3.5.35(typescript@6.0.3)
-      vue-tsc:
-        specifier: catalog:typescript
-        version: 3.3.14(typescript@6.0.3)
-
-  npm/fresco-native:
-    devDependencies:
-      '@napi-rs/cli':
-        specifier: catalog:integrations
-        version: 3.10.12(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)(@types/node@25.9.2)(supports-color@10.2.2)
-      typescript:
-        specifier: catalog:typescript
-        version: 6.0.3
-
-  npm/fresco/examples/sfc-app:
-    dependencies:
-      '@vizejs/fresco':
-        specifier: workspace:*
-        version: link:../..
-      '@vue/runtime-core':
-        specifier: catalog:vue-stable
-        version: 3.5.35
-    devDependencies:
-      '@vizejs/vite-plugin':
-        specifier: workspace:*
-        version: link:../../../builder/vite
-      vite:
-        specifier: catalog:vite-stack
-        version: '@voidzero-dev/vite-plus-core@0.1.24(@tsdown/css@0.22.14)(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)'
-      vite-node:
-        specifier: catalog:vite-stack
-        version: 6.0.0(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(tsx@4.23.15)(yaml@2.9.1)
-      vite-plus:
-        specifier: catalog:vite-stack
-        version: 0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
-      vue:
-        specifier: catalog:vue-stable
-        version: 3.5.35(typescript@6.0.3)
-
-  npm/lib/button:
-    devDependencies:
-      '@types/node':
-        specifier: catalog:typescript
-        version: 25.9.2
-      '@vitejs/plugin-vue':
-        specifier: catalog:vite-stack
-        version: 6.0.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.35(typescript@6.0.3))
-      '@vitest/browser-playwright':
-        specifier: catalog:testing
-        version: 4.1.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(playwright@1.65.0)(vitest@4.1.10)
-      '@vue/compiler-sfc':
-        specifier: catalog:vue-stable
-        version: 3.5.35
-      playwright:
-        specifier: catalog:testing
-        version: 1.65.0
-      typescript:
-        specifier: catalog:typescript
-        version: 6.0.3
-      vitest:
-        specifier: catalog:testing
-        version: 4.1.10(@types/node@25.9.2)(@vitest/browser-playwright@4.1.10)(@vitest/browser-preview@4.1.10)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(happy-dom@21.0.4)
-      vitest-browser-vue:
-        specifier: catalog:testing
-        version: 3.1.0(@vue/compiler-dom@3.6.0-rc.17)(@vue/server-renderer@3.5.45)(vitest@4.1.10)(vue@3.5.35(typescript@6.0.3))
-      vue:
-        specifier: catalog:vue-stable
-        version: 3.5.35(typescript@6.0.3)
-      vue-tsc:
-        specifier: catalog:typescript
-        version: 3.3.14(typescript@6.0.3)
-
-  npm/lib/dialog:
-    devDependencies:
-      '@types/node':
-        specifier: catalog:typescript
-        version: 25.9.2
-      '@vitejs/plugin-vue':
-        specifier: catalog:vite-stack
-        version: 6.0.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.35(typescript@6.0.3))
-      '@vitest/browser-playwright':
-        specifier: catalog:testing
-        version: 4.1.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(playwright@1.65.0)(vitest@4.1.10)
-      playwright:
-        specifier: catalog:testing
-        version: 1.65.0
-      typescript:
-        specifier: catalog:typescript
-        version: 6.0.3
-      vitest:
-        specifier: catalog:testing
-        version: 4.1.10(@types/node@25.9.2)(@vitest/browser-playwright@4.1.10)(@vitest/browser-preview@4.1.10)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(happy-dom@21.0.4)
-      vitest-browser-vue:
-        specifier: catalog:testing
-        version: 3.1.0(@vue/compiler-dom@3.6.0-rc.17)(@vue/server-renderer@3.5.45)(vitest@4.1.10)(vue@3.5.35(typescript@6.0.3))
-      vue:
-        specifier: catalog:vue-stable
-        version: 3.5.35(typescript@6.0.3)
-      vue-tsc:
-        specifier: catalog:typescript
-        version: 3.3.14(typescript@6.0.3)
-
-  npm/lib/events:
-    devDependencies:
-      '@types/node':
-        specifier: catalog:typescript
-        version: 25.9.2
-      '@vitejs/plugin-vue':
-        specifier: catalog:vite-stack
-        version: 6.0.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.35(typescript@6.0.3))
-      '@vitest/browser-playwright':
-        specifier: catalog:testing
-        version: 4.1.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(playwright@1.65.0)(vitest@4.1.10)
-      playwright:
-        specifier: catalog:testing
-        version: 1.65.0
-      typescript:
-        specifier: catalog:typescript
-        version: 6.0.3
-      vitest:
-        specifier: catalog:testing
-        version: 4.1.10(@types/node@25.9.2)(@vitest/browser-playwright@4.1.10)(@vitest/browser-preview@4.1.10)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(happy-dom@21.0.4)
-      vitest-browser-vue:
-        specifier: catalog:testing
-        version: 3.1.0(@vue/compiler-dom@3.6.0-rc.17)(@vue/server-renderer@3.5.45)(vitest@4.1.10)(vue@3.5.35(typescript@6.0.3))
-      vue:
-        specifier: catalog:vue-stable
-        version: 3.5.35(typescript@6.0.3)
-      vue-tsc:
-        specifier: catalog:typescript
-        version: 3.3.14(typescript@6.0.3)
-
-  npm/lib/fetch:
-    devDependencies:
-      '@types/node':
-        specifier: catalog:typescript
-        version: 25.9.2
-      '@vitejs/plugin-vue':
-        specifier: catalog:vite-stack
-        version: 6.0.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.35(typescript@6.0.3))
-      '@vitest/browser-playwright':
-        specifier: catalog:testing
-        version: 4.1.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(playwright@1.65.0)(vitest@4.1.10)
-      playwright:
-        specifier: catalog:testing
-        version: 1.65.0
-      typescript:
-        specifier: catalog:typescript
-        version: 6.0.3
-      vitest:
-        specifier: catalog:testing
-        version: 4.1.10(@types/node@25.9.2)(@vitest/browser-playwright@4.1.10)(@vitest/browser-preview@4.1.10)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(happy-dom@21.0.4)
-      vitest-browser-vue:
-        specifier: catalog:testing
-        version: 3.1.0(@vue/compiler-dom@3.6.0-rc.17)(@vue/server-renderer@3.5.45)(vitest@4.1.10)(vue@3.5.35(typescript@6.0.3))
-      vue:
-        specifier: catalog:vue-stable
-        version: 3.5.35(typescript@6.0.3)
-      vue-tsc:
-        specifier: catalog:typescript
-        version: 3.3.14(typescript@6.0.3)
-
-  npm/lib/query:
-    devDependencies:
-      '@types/node':
-        specifier: catalog:typescript
-        version: 25.9.2
-      '@vitejs/plugin-vue':
-        specifier: catalog:vite-stack
-        version: 6.0.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.35(typescript@6.0.3))
-      '@vitest/browser-playwright':
-        specifier: catalog:testing
-        version: 4.1.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(playwright@1.65.0)(vitest@4.1.10)
-      playwright:
-        specifier: catalog:testing
-        version: 1.65.0
-      typescript:
-        specifier: catalog:typescript
-        version: 6.0.3
-      vitest:
-        specifier: catalog:testing
-        version: 4.1.10(@types/node@25.9.2)(@vitest/browser-playwright@4.1.10)(@vitest/browser-preview@4.1.10)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(happy-dom@21.0.4)
-      vitest-browser-vue:
-        specifier: catalog:testing
-        version: 3.1.0(@vue/compiler-dom@3.6.0-rc.17)(@vue/server-renderer@3.5.45)(vitest@4.1.10)(vue@3.5.35(typescript@6.0.3))
-      vue:
-        specifier: catalog:vue-stable
-        version: 3.5.35(typescript@6.0.3)
-      vue-tsc:
-        specifier: catalog:typescript
-        version: 3.3.14(typescript@6.0.3)
-
-  npm/lib/state:
-    devDependencies:
-      '@types/node':
-        specifier: catalog:typescript
-        version: 25.9.2
-      '@vitejs/plugin-vue':
-        specifier: catalog:vite-stack
-        version: 6.0.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.35(typescript@6.0.3))
-      '@vitest/browser-playwright':
-        specifier: catalog:testing
-        version: 4.1.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(playwright@1.65.0)(vitest@4.1.10)
-      playwright:
-        specifier: catalog:testing
-        version: 1.65.0
-      typescript:
-        specifier: catalog:typescript
-        version: 6.0.3
-      vitest:
-        specifier: catalog:testing
-        version: 4.1.10(@types/node@25.9.2)(@vitest/browser-playwright@4.1.10)(@vitest/browser-preview@4.1.10)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(happy-dom@21.0.4)
-      vitest-browser-vue:
-        specifier: catalog:testing
-        version: 3.1.0(@vue/compiler-dom@3.6.0-rc.17)(@vue/server-renderer@3.5.45)(vitest@4.1.10)(vue@3.5.35(typescript@6.0.3))
-      vue:
-        specifier: catalog:vue-stable
-        version: 3.5.35(typescript@6.0.3)
-      vue-tsc:
-        specifier: catalog:typescript
-        version: 3.3.14(typescript@6.0.3)
-
-  npm/lib/validation:
-    devDependencies:
-      '@types/node':
-        specifier: catalog:typescript
-        version: 25.9.2
-      '@vitejs/plugin-vue':
-        specifier: catalog:vite-stack
-        version: 6.0.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.35(typescript@6.0.3))
-      '@vitest/browser-playwright':
-        specifier: catalog:testing
-        version: 4.1.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(playwright@1.65.0)(vitest@4.1.10)
-      playwright:
-        specifier: catalog:testing
-        version: 1.65.0
-      typescript:
-        specifier: catalog:typescript
-        version: 6.0.3
-      vitest:
-        specifier: catalog:testing
-        version: 4.1.10(@types/node@25.9.2)(@vitest/browser-playwright@4.1.10)(@vitest/browser-preview@4.1.10)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(happy-dom@21.0.4)
-      vitest-browser-vue:
-        specifier: catalog:testing
-        version: 3.1.0(@vue/compiler-dom@3.6.0-rc.17)(@vue/server-renderer@3.5.45)(vitest@4.1.10)(vue@3.5.35(typescript@6.0.3))
-      vue:
-        specifier: catalog:vue-stable
-        version: 3.5.35(typescript@6.0.3)
-      vue-tsc:
-        specifier: catalog:typescript
-        version: 3.3.14(typescript@6.0.3)
-
-  npm/linter/eslint:
-    dependencies:
-      '@typescript-eslint/parser':
-        specifier: 8.72.1
-        version: 8.72.1(eslint@10.14.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
-      oxlint-plugin-vize:
-        specifier: workspace:*
-        version: link:../oxlint
-      vue-eslint-parser:
-        specifier: 10.4.2
-        version: 10.4.2(eslint@10.14.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
-    devDependencies:
-      '@types/node':
-        specifier: catalog:typescript
-        version: 25.9.2
-      '@vizejs/native':
-        specifier: workspace:*
-        version: link:../../native
-      eslint:
-        specifier: 10.14.0
-        version: 10.14.0(jiti@2.7.0)(supports-color@10.2.2)
-      typescript:
-        specifier: catalog:typescript
-        version: 6.0.3
-      vite-plus:
-        specifier: catalog:vite-stack
-        version: 0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
-
-  npm/linter/oxlint:
+  linter/adapters/oxlint:
     dependencies:
       '@oxlint/plugins':
         specifier: catalog:linting
@@ -1822,7 +1623,7 @@ importers:
         version: 8.72.1(eslint@10.14.0(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
       '@vizejs/native':
         specifier: workspace:*
-        version: link:../../native
+        version: link:../../../ffi/node
       ajv:
         specifier: catalog:repo-tooling
         version: 8.20.0
@@ -1876,189 +1677,20 @@ importers:
         specifier: catalog:native-binaries
         version: 0.474.0
 
-  npm/locale/ja: {}
-
-  npm/locale/zh: {}
-
-  npm/mcp-musea:
-    dependencies:
-      '@modelcontextprotocol/sdk':
-        specifier: catalog:integrations
-        version: 1.32.2(supports-color@10.2.2)(zod@4.6.6)
-      '@vizejs/native':
-        specifier: workspace:*
-        version: link:../native
-      '@vue/compiler-dom':
-        specifier: catalog:vue-stable
-        version: 3.5.35
-      typescript:
-        specifier: catalog:typescript
-        version: 6.0.3
-    devDependencies:
-      '@tsdown/css':
-        specifier: catalog:content
-        version: 0.22.14(jiti@2.7.0)(postcss@8.5.26)(sass@1.108.1)(tsdown@0.22.14)(tsx@4.23.15)(yaml@2.9.1)
-      '@types/node':
-        specifier: catalog:typescript
-        version: 25.9.2
-      tsdown:
-        specifier: catalog:vite-stack
-        version: 0.22.14(@tsdown/css@0.22.14)(@volar/typescript@2.4.31(typescript@6.0.3))(tsx@4.23.15)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))
-      tsx:
-        specifier: catalog:typescript
-        version: 4.23.15
-      vite:
-        specifier: catalog:vite-stack
-        version: '@voidzero-dev/vite-plus-core@0.1.24(@tsdown/css@0.22.14)(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)'
-      vite-plus:
-        specifier: catalog:vite-stack
-        version: 0.1.24(@tsdown/css@0.22.14)(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@tsdown/css@0.22.14)(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
-
-  npm/native:
-    devDependencies:
-      '@napi-rs/cli':
-        specifier: catalog:integrations
-        version: 3.10.12(@emnapi/runtime@1.11.3)(@types/node@25.9.2)(supports-color@10.2.2)
-      '@vizejs/locale-ja':
-        specifier: workspace:*
-        version: link:../locale/ja
-      '@vizejs/locale-zh':
-        specifier: workspace:*
-        version: link:../locale/zh
-    optionalDependencies:
-      '@vizejs/native-darwin-arm64':
-        specifier: catalog:native-binaries
-        version: 0.474.0
-      '@vizejs/native-darwin-x64':
-        specifier: catalog:native-binaries
-        version: 0.474.0
-      '@vizejs/native-linux-arm64-gnu':
-        specifier: catalog:native-binaries
-        version: 0.474.0
-      '@vizejs/native-linux-arm64-musl':
-        specifier: catalog:native-binaries
-        version: 0.474.0
-      '@vizejs/native-linux-x64-gnu':
-        specifier: catalog:native-binaries
-        version: 0.474.0
-      '@vizejs/native-linux-x64-musl':
-        specifier: catalog:native-binaries
-        version: 0.474.0
-      '@vizejs/native-win32-arm64-msvc':
-        specifier: catalog:native-binaries
-        version: 0.474.0
-      '@vizejs/native-win32-x64-msvc':
-        specifier: catalog:native-binaries
-        version: 0.474.0
-
-  npm/native-host-fixture:
+  linter/linter/tests/fixtures/unsafe-template-binding/reports-8752-8755:
     dependencies:
       vue:
         specifier: catalog:vue-production
         version: 3.5.42(typescript@6.0.3)
-    devDependencies:
-      '@types/node':
-        specifier: catalog:typescript
-        version: 25.9.2
-      '@vizejs/native':
-        specifier: workspace:*
-        version: link:../native
-      '@vizejs/vite-plugin':
-        specifier: workspace:*
-        version: link:../builder/vite
-      typescript:
-        specifier: catalog:typescript
-        version: 6.0.3
-      vite-plus:
-        specifier: catalog:vite-stack
-        version: 0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
+      vue-router:
+        specifier: 5.3.1
+        version: 5.3.1(@rspack/core@2.3.1(@swc/helpers@0.5.24))(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(@vue/compiler-sfc@3.5.45)(esbuild@0.28.1)(rolldown@1.3.0)(rollup@4.68.0)(vue@3.5.42(typescript@6.0.3))(webpack@5.112.2(@swc/core@1.16.22(@swc/helpers@0.5.24))(clean-css@5.3.3)(cssnano@9.9.0(postcss@8.5.32))(esbuild@0.28.1)(html-minifier-terser@7.2.0)(lightningcss@1.33.0)(postcss@8.5.32)(sharp@0.35.5(@types/node@25.9.2)))
 
-  npm/plugin-sdk:
+  linter/plugin-sdk:
     devDependencies:
       '@vizejs/native':
         specifier: workspace:*
-        version: link:../native
-
-  npm/typescript-plugin:
-    dependencies:
-      '@vizejs/native':
-        specifier: workspace:*
-        version: link:../native
-      typescript:
-        specifier: '>=5.7 <7'
-        version: 6.0.3
-      vue:
-        specifier: 3.5.42
-        version: 3.5.42(typescript@6.0.3)
-
-  npm/ui:
-    devDependencies:
-      '@babel/core':
-        specifier: catalog:babel-jsx-oracle
-        version: 7.29.0(supports-color@10.2.2)
-      '@tsdown/css':
-        specifier: catalog:content
-        version: 0.22.14(jiti@2.7.0)(postcss@8.5.26)(sass@1.108.1)(tsdown@0.22.14)(tsx@4.23.15)(yaml@2.9.1)
-      '@types/node':
-        specifier: catalog:typescript
-        version: 25.9.2
-      '@vitejs/plugin-vue':
-        specifier: catalog:vite-stack
-        version: 6.0.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.35(typescript@6.0.3))
-      '@vizejs/native':
-        specifier: workspace:*
-        version: link:../native
-      '@vue/compiler-sfc':
-        specifier: catalog:vue-stable
-        version: 3.5.35
-      '@vue/test-utils':
-        specifier: catalog:vue-stable
-        version: 2.4.10(@vue/compiler-dom@3.6.0-rc.17)(@vue/server-renderer@3.5.45)(vue@3.5.35(typescript@6.0.3))
-      happy-dom:
-        specifier: catalog:testing
-        version: 21.0.4
-      typescript:
-        specifier: catalog:typescript
-        version: 6.0.3
-      vite:
-        specifier: catalog:vite-stack
-        version: '@voidzero-dev/vite-plus-core@0.1.24(@tsdown/css@0.22.14)(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)'
-      vite-plus:
-        specifier: catalog:vite-stack
-        version: 0.1.24(@tsdown/css@0.22.14)(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@tsdown/css@0.22.14)(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
-      vue:
-        specifier: catalog:vue-stable
-        version: 3.5.35(typescript@6.0.3)
-      vue-tsc:
-        specifier: catalog:typescript
-        version: 3.3.14(typescript@6.0.3)
-      vue-vapor-runtime:
-        specifier: npm:vue@3.6.0-rc.9
-        version: vue@3.6.0-rc.9(typescript@6.0.3)
-      vue-vapor-runtime-supported:
-        specifier: npm:vue@3.6.0-rc.17
-        version: vue@3.6.0-rc.17(typescript@6.0.3)
-
-  npm/volar:
-    dependencies:
-      '@vizejs/native':
-        specifier: workspace:*
-        version: link:../native
-      '@volar/language-core':
-        specifier: 2.4.31
-        version: 2.4.31
-      '@volar/typescript':
-        specifier: 2.4.31
-        version: 2.4.31(typescript@6.0.3)
-    devDependencies:
-      typescript:
-        specifier: catalog:typescript
-        version: 6.0.3
-      vue:
-        specifier: catalog:vue-production
-        version: 3.5.42(typescript@6.0.3)
-
-  npm/wasm: {}
+        version: link:../../ffi/node
 
   playground:
     dependencies:
@@ -2083,13 +1715,13 @@ importers:
         version: 1.65.0
       '@vizejs/locale-ja':
         specifier: workspace:*
-        version: link:../npm/locale/ja
+        version: link:../shared/i18n/locale-ja
       '@vizejs/locale-zh':
         specifier: workspace:*
-        version: link:../npm/locale/zh
+        version: link:../shared/i18n/locale-zh
       '@vizejs/vite-plugin':
         specifier: workspace:*
-        version: link:../npm/builder/vite
+        version: link:../builders/vite
       '@vue/test-utils':
         specifier: catalog:vue-stable
         version: 2.4.10(@vue/compiler-dom@3.6.0-rc.17)(@vue/server-renderer@3.5.45)(vue@3.6.0-rc.17(typescript@6.0.3))
@@ -2102,6 +1734,10 @@ importers:
       vite-plus:
         specifier: catalog:vite-stack
         version: 0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
+
+  shared/i18n/locale-ja: {}
+
+  shared/i18n/locale-zh: {}
 
   tests:
     devDependencies:
@@ -2398,92 +2034,456 @@ importers:
         specifier: 3.5.38
         version: 3.5.38(typescript@6.0.3)
 
-  tools:
+  tui/create:
     devDependencies:
-      '@iarna/toml':
-        specifier: catalog:repo-tooling
-        version: 2.2.5
+      '@types/node':
+        specifier: catalog:typescript
+        version: 25.9.2
+      tsx:
+        specifier: catalog:typescript
+        version: 4.23.15
+      typescript:
+        specifier: catalog:typescript
+        version: 6.0.3
+      vite-plus:
+        specifier: catalog:vite-stack
+        version: 0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
+
+  tui/fresco:
+    dependencies:
+      '@vizejs/fresco-native':
+        specifier: workspace:*
+        version: link:../native
+    devDependencies:
+      '@types/node':
+        specifier: catalog:typescript
+        version: 25.9.2
+      '@vitejs/plugin-vue':
+        specifier: catalog:vite-stack
+        version: 6.0.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.35(typescript@6.0.3))
       '@vue/compiler-sfc':
         specifier: catalog:vue-stable
         version: 3.5.35
-      chokidar-braces-oracle:
-        specifier: npm:chokidar@3.6.0
-        version: chokidar@3.6.0
-      oxlint:
-        specifier: catalog:linting
-        version: 1.78.0(oxlint-tsgolint@7.0.2005)(vite-plus@0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))
-      semver:
-        specifier: catalog:repo-tooling
-        version: 7.8.6
+      happy-dom:
+        specifier: catalog:testing
+        version: 21.0.4
+      tsx:
+        specifier: catalog:typescript
+        version: 4.23.15
+      typescript:
+        specifier: catalog:typescript
+        version: 6.0.3
+      vite-plus:
+        specifier: catalog:vite-stack
+        version: 0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
+      vitest:
+        specifier: catalog:vite-stack
+        version: '@voidzero-dev/vite-plus-test@0.1.24(@tsdown/css@0.22.14)(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)'
+      vue:
+        specifier: catalog:vue-stable
+        version: 3.5.35(typescript@6.0.3)
+      vue-tsc:
+        specifier: catalog:typescript
+        version: 3.3.14(typescript@6.0.3)
+
+  tui/fresco/examples/sfc-app:
+    dependencies:
+      '@vizejs/fresco':
+        specifier: workspace:*
+        version: link:../..
+      '@vue/runtime-core':
+        specifier: catalog:vue-stable
+        version: 3.5.35
+    devDependencies:
+      '@vizejs/vite-plugin':
+        specifier: workspace:*
+        version: link:../../../../builders/vite
+      vite:
+        specifier: catalog:vite-stack
+        version: '@voidzero-dev/vite-plus-core@0.1.24(@tsdown/css@0.22.14)(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)'
+      vite-node:
+        specifier: catalog:vite-stack
+        version: 6.0.0(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(tsx@4.23.15)(yaml@2.9.1)
+      vite-plus:
+        specifier: catalog:vite-stack
+        version: 0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
+      vue:
+        specifier: catalog:vue-stable
+        version: 3.5.35(typescript@6.0.3)
+
+  tui/native:
+    devDependencies:
+      '@napi-rs/cli':
+        specifier: catalog:integrations
+        version: 3.10.12(@emnapi/core@2.0.0-beta.3)(@emnapi/runtime@2.0.0-beta.3)(@types/node@25.9.2)(supports-color@10.2.2)
+      typescript:
+        specifier: catalog:typescript
+        version: 6.0.3
+
+  typechecker/adapters/typescript-plugin:
+    dependencies:
+      '@vizejs/native':
+        specifier: workspace:*
+        version: link:../../../ffi/node
+      typescript:
+        specifier: '>=5.7 <7'
+        version: 6.0.3
+      vue:
+        specifier: 3.5.42
+        version: 3.5.42(typescript@6.0.3)
+
+  typechecker/adapters/volar:
+    dependencies:
+      '@vizejs/native':
+        specifier: workspace:*
+        version: link:../../../ffi/node
+      '@volar/language-core':
+        specifier: 2.4.31
+        version: 2.4.31
+      '@volar/typescript':
+        specifier: 2.4.31
+        version: 2.4.31(typescript@6.0.3)
+    devDependencies:
+      typescript:
+        specifier: catalog:typescript
+        version: 6.0.3
+      vue:
+        specifier: catalog:vue-production
+        version: 3.5.42(typescript@6.0.3)
+
+  ui/compose/core:
+    dependencies:
+      temporal-polyfill-lite:
+        specifier: 1.0.0
+        version: 1.0.0
+    devDependencies:
+      '@types/node':
+        specifier: catalog:typescript
+        version: 25.9.2
+      '@vizejs/native':
+        specifier: workspace:*
+        version: link:../../../ffi/node
+      happy-dom:
+        specifier: catalog:testing
+        version: 21.0.4
+      typescript:
+        specifier: catalog:typescript
+        version: 6.0.3
+      vite-plus:
+        specifier: catalog:vite-stack
+        version: 0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
+      vue:
+        specifier: catalog:vue-stable
+        version: 3.5.35(typescript@6.0.3)
+      vue-vapor-runtime:
+        specifier: npm:vue@3.6.0-rc.9
+        version: vue@3.6.0-rc.9(typescript@6.0.3)
+
+  ui/compose/data:
+    devDependencies:
+      '@types/node':
+        specifier: catalog:typescript
+        version: 25.9.2
+      tsdown:
+        specifier: catalog:vite-stack
+        version: 0.22.14(@tsdown/css@0.22.14)(@volar/typescript@2.4.31(typescript@6.0.3))(tsx@4.23.15)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))
+      typescript:
+        specifier: catalog:typescript
+        version: 6.0.3
+      vite-plus:
+        specifier: catalog:vite-stack
+        version: 0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
+
+  ui/compose/router:
+    devDependencies:
+      '@types/node':
+        specifier: catalog:typescript
+        version: 25.9.2
+      tsdown:
+        specifier: catalog:vite-stack
+        version: 0.22.14(@tsdown/css@0.22.14)(@volar/typescript@2.4.31(typescript@6.0.3))(tsx@4.23.15)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))
+      typescript:
+        specifier: catalog:typescript
+        version: 6.0.3
+      vite-plus:
+        specifier: catalog:vite-stack
+        version: 0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
+
+  ui/compose/state:
+    devDependencies:
+      '@types/node':
+        specifier: catalog:typescript
+        version: 25.9.2
+      tsdown:
+        specifier: catalog:vite-stack
+        version: 0.22.14(@tsdown/css@0.22.14)(@volar/typescript@2.4.31(typescript@6.0.3))(tsx@4.23.15)(typescript@6.0.3)(vue-tsc@3.3.14(typescript@6.0.3))
+      typescript:
+        specifier: catalog:typescript
+        version: 6.0.3
+      vite-plus:
+        specifier: catalog:vite-stack
+        version: 0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
+
+  ui/lib/button:
+    devDependencies:
+      '@types/node':
+        specifier: catalog:typescript
+        version: 25.9.2
+      '@vitejs/plugin-vue':
+        specifier: catalog:vite-stack
+        version: 6.0.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.35(typescript@6.0.3))
+      '@vitest/browser-playwright':
+        specifier: catalog:testing
+        version: 4.1.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(playwright@1.65.0)(vitest@4.1.10)
+      '@vue/compiler-sfc':
+        specifier: catalog:vue-stable
+        version: 3.5.35
+      playwright:
+        specifier: catalog:testing
+        version: 1.65.0
       typescript:
         specifier: catalog:typescript
         version: 6.0.3
       vitest:
         specifier: catalog:testing
         version: 4.1.10(@types/node@25.9.2)(@vitest/browser-playwright@4.1.10)(@vitest/browser-preview@4.1.10)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(happy-dom@21.0.4)
-      yaml:
-        specifier: 2.9.1
-        version: 2.9.1
+      vitest-browser-vue:
+        specifier: catalog:testing
+        version: 3.1.0(@vue/compiler-dom@3.6.0-rc.17)(@vue/server-renderer@3.5.45)(vitest@4.1.10)(vue@3.5.35(typescript@6.0.3))
+      vue:
+        specifier: catalog:vue-stable
+        version: 3.5.35(typescript@6.0.3)
+      vue-tsc:
+        specifier: catalog:typescript
+        version: 3.3.14(typescript@6.0.3)
 
-  tools/benchmarks/scripts:
+  ui/lib/dialog:
     devDependencies:
-      '@golar/vue':
-        specifier: 0.1.11
-        version: 0.1.11
-      '@iarna/toml':
-        specifier: catalog:repo-tooling
-        version: 2.2.5
-      '@typescript-eslint/parser':
-        specifier: 8.65.0
-        version: 8.65.0(eslint@10.4.1(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3)
+      '@types/node':
+        specifier: catalog:typescript
+        version: 25.9.2
       '@vitejs/plugin-vue':
         specifier: catalog:vite-stack
-        version: 6.0.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(vue@3.6.0-beta.10(typescript@6.0.3))
+        version: 6.0.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.35(typescript@6.0.3))
+      '@vitest/browser-playwright':
+        specifier: catalog:testing
+        version: 4.1.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(playwright@1.65.0)(vitest@4.1.10)
+      playwright:
+        specifier: catalog:testing
+        version: 1.65.0
+      typescript:
+        specifier: catalog:typescript
+        version: 6.0.3
+      vitest:
+        specifier: catalog:testing
+        version: 4.1.10(@types/node@25.9.2)(@vitest/browser-playwright@4.1.10)(@vitest/browser-preview@4.1.10)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(happy-dom@21.0.4)
+      vitest-browser-vue:
+        specifier: catalog:testing
+        version: 3.1.0(@vue/compiler-dom@3.6.0-rc.17)(@vue/server-renderer@3.5.45)(vitest@4.1.10)(vue@3.5.35(typescript@6.0.3))
+      vue:
+        specifier: catalog:vue-stable
+        version: 3.5.35(typescript@6.0.3)
+      vue-tsc:
+        specifier: catalog:typescript
+        version: 3.3.14(typescript@6.0.3)
+
+  ui/lib/events:
+    devDependencies:
+      '@types/node':
+        specifier: catalog:typescript
+        version: 25.9.2
+      '@vitejs/plugin-vue':
+        specifier: catalog:vite-stack
+        version: 6.0.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.35(typescript@6.0.3))
+      '@vitest/browser-playwright':
+        specifier: catalog:testing
+        version: 4.1.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(playwright@1.65.0)(vitest@4.1.10)
+      playwright:
+        specifier: catalog:testing
+        version: 1.65.0
+      typescript:
+        specifier: catalog:typescript
+        version: 6.0.3
+      vitest:
+        specifier: catalog:testing
+        version: 4.1.10(@types/node@25.9.2)(@vitest/browser-playwright@4.1.10)(@vitest/browser-preview@4.1.10)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(happy-dom@21.0.4)
+      vitest-browser-vue:
+        specifier: catalog:testing
+        version: 3.1.0(@vue/compiler-dom@3.6.0-rc.17)(@vue/server-renderer@3.5.45)(vitest@4.1.10)(vue@3.5.35(typescript@6.0.3))
+      vue:
+        specifier: catalog:vue-stable
+        version: 3.5.35(typescript@6.0.3)
+      vue-tsc:
+        specifier: catalog:typescript
+        version: 3.3.14(typescript@6.0.3)
+
+  ui/lib/fetch:
+    devDependencies:
+      '@types/node':
+        specifier: catalog:typescript
+        version: 25.9.2
+      '@vitejs/plugin-vue':
+        specifier: catalog:vite-stack
+        version: 6.0.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.35(typescript@6.0.3))
+      '@vitest/browser-playwright':
+        specifier: catalog:testing
+        version: 4.1.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(playwright@1.65.0)(vitest@4.1.10)
+      playwright:
+        specifier: catalog:testing
+        version: 1.65.0
+      typescript:
+        specifier: catalog:typescript
+        version: 6.0.3
+      vitest:
+        specifier: catalog:testing
+        version: 4.1.10(@types/node@25.9.2)(@vitest/browser-playwright@4.1.10)(@vitest/browser-preview@4.1.10)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(happy-dom@21.0.4)
+      vitest-browser-vue:
+        specifier: catalog:testing
+        version: 3.1.0(@vue/compiler-dom@3.6.0-rc.17)(@vue/server-renderer@3.5.45)(vitest@4.1.10)(vue@3.5.35(typescript@6.0.3))
+      vue:
+        specifier: catalog:vue-stable
+        version: 3.5.35(typescript@6.0.3)
+      vue-tsc:
+        specifier: catalog:typescript
+        version: 3.3.14(typescript@6.0.3)
+
+  ui/lib/query:
+    devDependencies:
+      '@types/node':
+        specifier: catalog:typescript
+        version: 25.9.2
+      '@vitejs/plugin-vue':
+        specifier: catalog:vite-stack
+        version: 6.0.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.35(typescript@6.0.3))
+      '@vitest/browser-playwright':
+        specifier: catalog:testing
+        version: 4.1.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(playwright@1.65.0)(vitest@4.1.10)
+      playwright:
+        specifier: catalog:testing
+        version: 1.65.0
+      typescript:
+        specifier: catalog:typescript
+        version: 6.0.3
+      vitest:
+        specifier: catalog:testing
+        version: 4.1.10(@types/node@25.9.2)(@vitest/browser-playwright@4.1.10)(@vitest/browser-preview@4.1.10)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(happy-dom@21.0.4)
+      vitest-browser-vue:
+        specifier: catalog:testing
+        version: 3.1.0(@vue/compiler-dom@3.6.0-rc.17)(@vue/server-renderer@3.5.45)(vitest@4.1.10)(vue@3.5.35(typescript@6.0.3))
+      vue:
+        specifier: catalog:vue-stable
+        version: 3.5.35(typescript@6.0.3)
+      vue-tsc:
+        specifier: catalog:typescript
+        version: 3.3.14(typescript@6.0.3)
+
+  ui/lib/state:
+    devDependencies:
+      '@types/node':
+        specifier: catalog:typescript
+        version: 25.9.2
+      '@vitejs/plugin-vue':
+        specifier: catalog:vite-stack
+        version: 6.0.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.35(typescript@6.0.3))
+      '@vitest/browser-playwright':
+        specifier: catalog:testing
+        version: 4.1.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(playwright@1.65.0)(vitest@4.1.10)
+      playwright:
+        specifier: catalog:testing
+        version: 1.65.0
+      typescript:
+        specifier: catalog:typescript
+        version: 6.0.3
+      vitest:
+        specifier: catalog:testing
+        version: 4.1.10(@types/node@25.9.2)(@vitest/browser-playwright@4.1.10)(@vitest/browser-preview@4.1.10)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(happy-dom@21.0.4)
+      vitest-browser-vue:
+        specifier: catalog:testing
+        version: 3.1.0(@vue/compiler-dom@3.6.0-rc.17)(@vue/server-renderer@3.5.45)(vitest@4.1.10)(vue@3.5.35(typescript@6.0.3))
+      vue:
+        specifier: catalog:vue-stable
+        version: 3.5.35(typescript@6.0.3)
+      vue-tsc:
+        specifier: catalog:typescript
+        version: 3.3.14(typescript@6.0.3)
+
+  ui/lib/validation:
+    devDependencies:
+      '@types/node':
+        specifier: catalog:typescript
+        version: 25.9.2
+      '@vitejs/plugin-vue':
+        specifier: catalog:vite-stack
+        version: 6.0.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.35(typescript@6.0.3))
+      '@vitest/browser-playwright':
+        specifier: catalog:testing
+        version: 4.1.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(playwright@1.65.0)(vitest@4.1.10)
+      playwright:
+        specifier: catalog:testing
+        version: 1.65.0
+      typescript:
+        specifier: catalog:typescript
+        version: 6.0.3
+      vitest:
+        specifier: catalog:testing
+        version: 4.1.10(@types/node@25.9.2)(@vitest/browser-playwright@4.1.10)(@vitest/browser-preview@4.1.10)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(happy-dom@21.0.4)
+      vitest-browser-vue:
+        specifier: catalog:testing
+        version: 3.1.0(@vue/compiler-dom@3.6.0-rc.17)(@vue/server-renderer@3.5.45)(vitest@4.1.10)(vue@3.5.35(typescript@6.0.3))
+      vue:
+        specifier: catalog:vue-stable
+        version: 3.5.35(typescript@6.0.3)
+      vue-tsc:
+        specifier: catalog:typescript
+        version: 3.3.14(typescript@6.0.3)
+
+  ui/ui:
+    devDependencies:
+      '@babel/core':
+        specifier: catalog:babel-jsx-oracle
+        version: 7.29.0(supports-color@10.2.2)
+      '@tsdown/css':
+        specifier: catalog:content
+        version: 0.22.14(jiti@2.7.0)(postcss@8.5.26)(sass@1.108.1)(tsdown@0.22.14)(tsx@4.23.15)(yaml@2.9.1)
+      '@types/node':
+        specifier: catalog:typescript
+        version: 25.9.2
+      '@vitejs/plugin-vue':
+        specifier: catalog:vite-stack
+        version: 6.0.10(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(vue@3.5.35(typescript@6.0.3))
+      '@vizejs/native':
+        specifier: workspace:*
+        version: link:../../ffi/node
       '@vue/compiler-sfc':
-        specifier: catalog:vue-beta
-        version: 3.6.0-beta.10
-      '@vue/compiler-vapor':
-        specifier: catalog:vue-beta
-        version: 3.6.0-beta.10
-      ajv:
-        specifier: catalog:repo-tooling
-        version: 8.20.0
-      eslint:
-        specifier: 10.4.1
-        version: 10.4.1(jiti@2.7.0)(supports-color@10.2.2)
-      eslint-plugin-vue:
-        specifier: 10.9.2
-        version: 10.9.2(@stylistic/eslint-plugin@5.10.0(eslint@10.4.1(jiti@2.7.0)(supports-color@10.2.2)))(@typescript-eslint/parser@8.65.0(eslint@10.4.1(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.4.1(jiti@2.7.0)(supports-color@10.2.2))(vue-eslint-parser@10.4.1(eslint@10.4.1(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))
-      eslint-plugin-vue-scorecard:
-        specifier: npm:eslint-plugin-vue@10.12.0
-        version: eslint-plugin-vue@10.12.0(@stylistic/eslint-plugin@5.10.0(eslint@10.4.1(jiti@2.7.0)(supports-color@10.2.2)))(@typescript-eslint/parser@8.65.0(eslint@10.4.1(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)(typescript@6.0.3))(eslint@10.4.1(jiti@2.7.0)(supports-color@10.2.2))(vue-eslint-parser@10.4.1(eslint@10.4.1(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2))
-      golar:
-        specifier: 0.1.11
-        version: 0.1.11
-      oxfmt:
-        specifier: catalog:linting
-        version: 0.63.0(vite-plus@0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))
-      prettier:
-        specifier: catalog:repo-tooling
-        version: 3.9.10
-      verter-tsc:
-        specifier: 0.0.1-beta.7
-        version: 0.0.1-beta.7
+        specifier: catalog:vue-stable
+        version: 3.5.35
+      '@vue/test-utils':
+        specifier: catalog:vue-stable
+        version: 2.4.10(@vue/compiler-dom@3.6.0-rc.17)(@vue/server-renderer@3.5.45)(vue@3.5.35(typescript@6.0.3))
+      happy-dom:
+        specifier: catalog:testing
+        version: 21.0.4
+      typescript:
+        specifier: catalog:typescript
+        version: 6.0.3
       vite:
         specifier: catalog:vite-stack
         version: '@voidzero-dev/vite-plus-core@0.1.24(@tsdown/css@0.22.14)(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)'
       vite-plus:
         specifier: catalog:vite-stack
-        version: 0.1.24(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
+        version: 0.1.24(@tsdown/css@0.22.14)(@types/node@25.9.2)(@voidzero-dev/vite-plus-core@0.1.24(@tsdown/css@0.22.14)(@types/node@25.9.2)(esbuild@0.28.1)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1))(esbuild@0.28.1)(happy-dom@21.0.4)(jiti@2.7.0)(sass@1.108.1)(terser@5.51.4)(tsx@4.23.15)(typescript@6.0.3)(yaml@2.9.1)
       vue:
-        specifier: catalog:vue-beta
-        version: 3.6.0-beta.10(typescript@6.0.3)
-      vue-eslint-parser:
-        specifier: 10.4.1
-        version: 10.4.1(eslint@10.4.1(jiti@2.7.0)(supports-color@10.2.2))(supports-color@10.2.2)
+        specifier: catalog:vue-stable
+        version: 3.5.35(typescript@6.0.3)
       vue-tsc:
-        specifier: 3.3.14
+        specifier: catalog:typescript
         version: 3.3.14(typescript@6.0.3)
+      vue-vapor-runtime:
+        specifier: npm:vue@3.6.0-rc.9
+        version: vue@3.6.0-rc.9(typescript@6.0.3)
+      vue-vapor-runtime-supported:
+        specifier: npm:vue@3.6.0-rc.17
+        version: vue@3.6.0-rc.17(typescript@6.0.3)
 
 packages:
 

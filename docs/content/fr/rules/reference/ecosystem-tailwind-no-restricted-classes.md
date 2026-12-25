@@ -74,4 +74,4 @@ Exécutez la tâche générée : `vp run lint`, ou `vp run vize:lint` lorsque `p
 - [Règles de l’écosystème et de Nuxt](../ecosystem.md)
 - [Options des règles](/rules/options.md)
 - [Toutes les règles](../all.md)
-- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_patina/src/rules/ecosystem/tailwind/no_restricted_classes.rs)
+- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/ecosystem/tailwind/no_restricted_classes.rs)

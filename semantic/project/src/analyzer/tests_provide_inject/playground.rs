@@ -21,7 +21,7 @@ const theme = ref('dark')
 provide('theme', theme)
 provide('user', { name: 'John', id: 1 })"#;
 
-    let mut app_analyzer = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+    let mut app_analyzer = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
     app_analyzer.analyze_script_setup(app_script);
     // Simulate template analysis adding used component
     app_analyzer
@@ -32,7 +32,7 @@ provide('user', { name: 'John', id: 1 })"#;
     // Debug: check used_components
     eprintln!(
         "App.vue used_components: {:?}",
-        vize_croquis::facts::used_component_name_list(&app_analysis)
+        vize_semantic::facts::used_component_name_list(&app_analysis)
     );
 
     // ParentComponent.vue - injects 'theme' and 'user', uses ChildComponent
@@ -42,7 +42,7 @@ import ChildComponent from './ChildComponent.vue'
 const theme = inject('theme')
 const { name } = inject('user')"#;
 
-    let mut parent_analyzer = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+    let mut parent_analyzer = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
     parent_analyzer.analyze_script_setup(parent_script);
     parent_analyzer
         .croquis_mut()
@@ -51,12 +51,12 @@ const { name } = inject('user')"#;
 
     eprintln!(
         "ParentComponent.vue used_components: {:?}",
-        vize_croquis::facts::used_component_name_list(&parent_analysis)
+        vize_semantic::facts::used_component_name_list(&parent_analysis)
     );
 
     // ChildComponent.vue - no provide/inject
     let child_script = r#"const emit = defineEmits(['change'])"#;
-    let mut child_analyzer = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+    let mut child_analyzer = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
     child_analyzer.analyze_script_setup(child_script);
     let child_analysis = child_analyzer.finish();
 
@@ -122,7 +122,7 @@ fn test_provide_inject_with_component_usage_edge() {
 
     // App.vue provides 'theme' and 'user'
     // App uses Child component in template (simulated via used_components)
-    let mut app_analyzer = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+    let mut app_analyzer = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
     app_analyzer.analyze_script_setup(
         r#"import { provide, ref } from 'vue'
 
@@ -139,7 +139,7 @@ provide('user', user)"#,
     let app_analysis = app_analyzer.finish();
 
     // Child.vue injects 'theme' and 'user'
-    let mut child_analyzer = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+    let mut child_analyzer = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
     child_analyzer.analyze_script_setup(
         r#"import { inject } from 'vue'
 

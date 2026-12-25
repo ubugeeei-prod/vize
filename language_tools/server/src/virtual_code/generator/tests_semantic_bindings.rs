@@ -1,5 +1,5 @@
 use super::VirtualCodeGenerator;
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 const COMPLEX_BINDINGS_SFC: &str = r#"<script setup lang="ts">
 import DefaultWidget, {
@@ -33,7 +33,8 @@ const unused = 'not referenced'
 
 #[test]
 fn generator_exports_semantic_script_bindings_used_by_template() {
-    let descriptor = vize_atelier_sfc::parse_sfc(COMPLEX_BINDINGS_SFC, Default::default()).unwrap();
+    let descriptor =
+        vize_compiler_sfc::parse_sfc(COMPLEX_BINDINGS_SFC, Default::default()).unwrap();
     let mut generator = VirtualCodeGenerator::new();
     let documents = generator.generate(&descriptor, "complex.vue");
     let script_setup = documents.script_setup.expect("script setup document");
@@ -62,12 +63,15 @@ fn generator_exports_semantic_script_bindings_used_by_template() {
         );
     }
 
-    insta::assert_snapshot!(script_setup.content.as_str());
+    insta::with_settings!({ prepend_module_to_snapshot => false }, {
+        insta::assert_snapshot!("semantic_script_bindings_used_by_template", script_setup.content.as_str());
+    });
 }
 
 #[test]
 fn allocator_and_owned_generation_keep_semantic_exports_in_sync() {
-    let descriptor = vize_atelier_sfc::parse_sfc(COMPLEX_BINDINGS_SFC, Default::default()).unwrap();
+    let descriptor =
+        vize_compiler_sfc::parse_sfc(COMPLEX_BINDINGS_SFC, Default::default()).unwrap();
     let mut generator = VirtualCodeGenerator::new();
     let owned = generator.generate(&descriptor, "owned.vue");
     let allocator = Allocator::new();

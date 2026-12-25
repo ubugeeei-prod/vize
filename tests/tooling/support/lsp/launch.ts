@@ -7,6 +7,7 @@ import {
   expectedBuildIdentity,
   validateBuildReceipt,
 } from "../../../differential/build-receipt.ts";
+import { rustRoots } from "../../../../.x/support/repository-layout.ts";
 import { root } from "./paths.ts";
 
 export type VerifiedLspLaunch = {
@@ -122,7 +123,7 @@ function newestSourceMtimeMs(repoRoot: string): number {
   if (cached !== undefined) return cached;
   let newest =
     fs.statSync(path.join(repoRoot, "Cargo.lock"), { throwIfNoEntry: false })?.mtimeMs ?? 0;
-  const stack = [path.join(repoRoot, "crates")];
+  const stack = rustRoots.map((directory) => path.join(repoRoot, directory));
   while (stack.length > 0) {
     const dir = stack.pop()!;
     let entries: fs.Dirent[];

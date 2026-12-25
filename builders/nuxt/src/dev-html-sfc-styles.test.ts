@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { sanitizeNuxtDevStylesheetLinks } from "./dev-html.ts";
-import { createStyleVirtualId } from "../../../builder/vite/src/plugin/style-request.ts";
+import { createStyleVirtualId } from "../../vite/src/plugin/style-request.ts";
 
 // Whole literal-H HTTP 200 component response retained this exact style import.
 const actual =

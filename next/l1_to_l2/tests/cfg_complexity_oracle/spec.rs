@@ -12,7 +12,7 @@
 //!   regions, parent links for AST nodes), and an operator tree's runs come
 //!   from sorting its nodes by operator position — no inherited counters.
 
-use vize_l2::dump::{
+use vize_ir_l2::dump::{
     Binding as DumpBinding, Expr as DumpExpr, If as DumpIf, Name as DumpName, Op as DumpOp,
     Page as L2Page,
 };
@@ -20,7 +20,7 @@ use vize_l2::dump::{
 use super::ast::expression_facts;
 use super::coordinates::Coordinates;
 use super::graph::Graph;
-use vize_l1::markup::entity::EntityContext;
+use vize_ir_l1::markup::entity::EntityContext;
 
 /// One breakdown row, comparable across both implementations.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
@@ -151,7 +151,7 @@ impl Eval<'_> {
             // `left && <region>` decides like a one-branch `v-if`.
             DumpOp::And(and) => {
                 let chain = DumpIf {
-                    branches: vec![vize_l2::dump::Branch {
+                    branches: vec![vize_ir_l2::dump::Branch {
                         condition: Some(and.left.clone()),
                         ops: and.ops.clone(),
                         span: and.span,

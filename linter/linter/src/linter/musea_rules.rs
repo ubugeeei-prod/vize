@@ -6,7 +6,7 @@
 
 use super::{Linter, PendingLintResult};
 use crate::rules::musea::MuseaLinter;
-use vize_l0::profile;
+use vize_shared_lib::profile;
 
 pub(crate) const RULE_REQUIRE_TITLE: &str = "musea/require-title";
 pub(crate) const RULE_REQUIRE_COMPONENT: &str = "musea/require-component";

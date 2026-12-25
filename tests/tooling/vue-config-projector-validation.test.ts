@@ -7,17 +7,17 @@ import {
   projectViteConfigSource,
   resolveViteConfigExport,
   vueConfigOptions,
-} from "../../crates/vize_carton/src/config/loader/vite-runtime.mjs";
+} from "../../shared/carton/src/config/loader/vite-runtime.mjs";
 
 async function readNativeSchema() {
-  const url = new URL("../../npm/cli/schemas/vize.config.schema.json", import.meta.url);
+  const url = new URL("../../cli/npm/vize/schemas/vize.config.schema.json", import.meta.url);
   return JSON.parse(await readFile(url, "utf8"));
 }
 
 test("the complete canonical validation graph derives from the authoritative native schema", async () => {
   const authoritative = await readNativeSchema();
   const body = await readFile(
-    new URL("../../crates/vize_carton/src/config/loader/vite-runtime.mjs", import.meta.url),
+    new URL("../../shared/carton/src/config/loader/vite-runtime.mjs", import.meta.url),
     "utf8",
   );
   const encoded =
@@ -28,7 +28,7 @@ test("the complete canonical validation graph derives from the authoritative nat
   // The matched expression is one complete string literal, regardless of formatter quoting.
   const actual = JSON.parse(runInNewContext(encoded[1], Object.create(null), { timeout: 100 }));
   const runtime = await readFile(
-    new URL("../../npm/cli/src/types/runtime.ts", import.meta.url),
+    new URL("../../cli/npm/vize/src/types/runtime.ts", import.meta.url),
     "utf8",
   );
   const optionKeys = /type VueOptionKeys =([\s\S]*?);/u.exec(runtime);
@@ -602,7 +602,7 @@ test("evaluated fluent output retains native policy without evaluating Vite plug
 
 test("every native language-server boolean survives canonical projection, including crossFile opt-outs", async () => {
   const model = await readFile(
-    new URL("../../davinci/vize_l0/src/config/model/language_server.rs", import.meta.url),
+    new URL("../../shared/shared_lib/src/config/model/language_server.rs", import.meta.url),
     "utf8",
   );
   const fields = [...model.matchAll(/pub ([a-z_]+): Option<bool>/gu)].map((match) =>
@@ -626,7 +626,7 @@ test("every native language-server boolean survives canonical projection, includ
 
 test("canonical lint preset names match the native parser, including accepted aliases", async () => {
   const native = await readFile(
-    new URL("../../crates/vize_patina/src/preset.rs", import.meta.url),
+    new URL("../../linter/linter/src/preset.rs", import.meta.url),
     "utf8",
   );
   const parse = /pub fn parse\(value: &str\) -> Option<Self> \{([\s\S]*?)\n    \}/u.exec(native);
@@ -641,7 +641,7 @@ test("canonical lint preset names match the native parser, including accepted al
     accepted.toSorted(),
   );
   const generated = await readFile(
-    new URL("../../npm/cli/src/types/generated.ts", import.meta.url),
+    new URL("../../cli/npm/vize/src/types/generated.ts", import.meta.url),
     "utf8",
   );
   const presetType = /export interface LinterConfig \{[\s\S]*?\bpreset\?:\s*([\s\S]*?);/u.exec(

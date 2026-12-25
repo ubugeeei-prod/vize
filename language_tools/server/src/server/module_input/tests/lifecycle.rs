@@ -193,7 +193,7 @@ fn module_link_actual_transport_keeps_malformed_shutdown_parameters_rejected() {
         initialize_disabled(&mut service);
         let state = Arc::clone(&service.inner().state);
         let (mut service, _exit) = crate::server::with_exit_signal(service);
-        let message = vize_l0::cstr!("Unexpected params: {params}");
+        let message = vize_shared_lib::cstr!("Unexpected params: {params}");
         let response = block_on(async {
             futures::future::poll_fn(|cx| service.poll_ready(cx))
                 .await

@@ -1,7 +1,7 @@
 //! Cached static-props object layout.
 
-use vize_l0::String;
-use vize_l2::op::Attribute;
+use vize_ir_l2::op::Attribute;
+use vize_shared_lib::String;
 
 use super::{compact_props_object, push_attr_pair, push_spaces, unique_attrs};
 

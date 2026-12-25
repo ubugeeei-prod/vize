@@ -1,8 +1,8 @@
 //! P2-16 JSX-to-L2 projection witnesses.
 
-use vize_atelier_jsx::{JsxLang, lower_source};
-use vize_l0::Allocator;
-use vize_l2::op::{BindingOp, DynamicName, Namespace, Op};
+use vize_compiler_jsx::{JsxLang, lower_source};
+use vize_ir_l2::op::{BindingOp, DynamicName, Namespace, Op};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn dynamic_bind_props_project_to_l2_bindings() {

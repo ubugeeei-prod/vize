@@ -1,13 +1,13 @@
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use super::{BindingId, BindingOrigin, EffectSet, EscapeKind, ReactivityClass};
 
 /// Epistemic axis for a lattice classification.
 ///
 /// One axis for every fact group: P4-6a moved the type into
-/// `vize_l0::diag` so witnesses and the verifier share it, and the
+/// `vize_shared_lib::diag` so witnesses and the verifier share it, and the
 /// lattice re-exports it with its folio spellings unchanged.
-pub use vize_l0::diag::Verdict;
+pub use vize_shared_lib::diag::Verdict;
 
 /// Summary provided by the retained-AST analyzer.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

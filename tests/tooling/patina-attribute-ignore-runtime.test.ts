@@ -3,11 +3,11 @@ import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
 import { test } from "node:test";
-import { projectViteConfigSource } from "../../crates/vize_carton/src/config/loader/vite-runtime.mjs";
+import { projectViteConfigSource } from "../../shared/carton/src/config/loader/vite-runtime.mjs";
 import { directory, hash, root, rule } from "./support/patina-attribute-ignore-contract.ts";
 
 const bytes = fs.readFileSync(path.join(directory, "runtime-controls.original.json"));
-assert.equal(hash(bytes), "96711d8ae2e3d73365ed768b3acff4334bf0d241cbf13764f4a95102a076a5fa");
+assert.equal(hash(bytes), "8f5960c9a77b9f6afc03129fad7f83d247f28da1e12df721ad130296cbf215f8");
 const packet = JSON.parse(bytes.toString()) as {
   producer: { bytes: number; sha256: string; revision: string };
   rows: { id: string; input: unknown; outcome: unknown }[];
@@ -80,8 +80,8 @@ test("current runtime refuses invalid attribute objects and projects an authored
 
 test("Git keeps byte-qualified native runtime sources LF even with autocrlf enabled", () => {
   const files = [
-    "crates/vize_carton/src/config/loader/vite-runtime.mjs",
-    "crates/vize_carton/src/config/loader/vite-runtime-validation.js",
+    "shared/carton/src/config/loader/vite-runtime.mjs",
+    "shared/carton/src/config/loader/vite-runtime-validation.js",
   ];
   const actual = execFileSync(
     "git",

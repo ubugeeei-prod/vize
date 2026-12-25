@@ -74,7 +74,7 @@ fn prepared_nuxt_config_and_fetch_keep_native_declaration_contracts() {
         .unwrap()
         .parent()
         .unwrap();
-    let modules = root.join("npm/framework/nuxt/node_modules");
+    let modules = root.join("builders/nuxt/node_modules");
     let nuxt_cli = modules.join("nuxt/bin/nuxt.mjs");
     assert!(
         nuxt_cli.is_file(),

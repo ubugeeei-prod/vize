@@ -128,8 +128,7 @@ test("mandatory hosted paths reject absent capture instead of using fixture nati
 });
 
 test("a capture spelled with today's names meets the pinned V3 through the rename map", () => {
-  const file =
-    "crates/vize_atelier_sfc/tests/fixtures/native_attribute_values_7502/reviewed_output_v3.json";
+  const file = "compiler/sfc/tests/fixtures/native_attribute_values_7502/reviewed_output_v3.json";
   const text = readFileSync(outputUrl7502, "utf8");
   const frozen = JSON.parse(text);
   const today = JSON.parse(spellForwardText(text, file)).capture;
@@ -191,7 +190,7 @@ test("pinned history also requires its unchanged whole scriptless Rust and runti
         "--profile",
         "ci",
         "-p",
-        "vize_atelier_sfc",
+        "vize_compiler_sfc",
         "--test",
         "native_scriptless_ssr",
         "--",
@@ -213,7 +212,7 @@ test("pinned history retains the original native Vapor lower-refusal gate", () =
       "--profile",
       "ci",
       "-p",
-      "vize_l4",
+      "vize_compiler_emitter",
       "--test",
       "native_vapor",
       "--",

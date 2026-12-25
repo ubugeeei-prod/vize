@@ -7,8 +7,10 @@ use super::{
 use crate::{FileId, ModuleRegistry};
 use std::{collections::BTreeMap, path::Path};
 use vize_carton::{CompactString, FxHashMap, FxHashSet};
-use vize_croquis::facts::{component_usage_slice, used_component_name_list, used_components_empty};
-use vize_l1_to_l2::native_file::SetupComponentImports;
+use vize_ir_l1_to_l2::native_file::SetupComponentImports;
+use vize_semantic::facts::{
+    component_usage_slice, used_component_name_list, used_components_empty,
+};
 
 /// Native tag and import facts paired with the revision stored by the project registry.
 pub struct SetupRenderInput<'q, 'o, 'a> {
@@ -36,7 +38,7 @@ impl ModuleRegistry {
     pub fn register_setup_caller<'q, 'o, 'a>(
         &mut self,
         path: &Path,
-        analysis: vize_croquis::Croquis,
+        analysis: vize_semantic::Croquis,
         imports: &'q SetupComponentImports<'o, 'a>,
     ) -> Result<(FileId, SetupRenderInput<'q, 'o, 'a>), SetupRenderRefusal> {
         if !path

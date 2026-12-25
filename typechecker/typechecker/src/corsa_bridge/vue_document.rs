@@ -200,7 +200,7 @@ impl CorsaBridge {
         ),
         CorsaBridgeError,
     > {
-        let project = vize_l0::profile!(
+        let project = vize_shared_lib::profile!(
             "canon.editor.project_prepare",
             build_vue_virtual_workspace_project(
                 source_path,
@@ -251,7 +251,7 @@ impl CorsaBridge {
         let cache_len = self
             .with_client(move |client| {
                 if let Some(project_root) = session_project_root {
-                    vize_l0::profile!("canon.editor.project_activate", {
+                    vize_shared_lib::profile!("canon.editor.project_activate", {
                         client
                             .synchronize_materialized_project(
                                 &project_root,
@@ -261,7 +261,7 @@ impl CorsaBridge {
                             .map_err(CorsaBridgeError::CommunicationError)
                     })?;
                 }
-                vize_l0::profile!("canon.editor.native_batch_open", {
+                vize_shared_lib::profile!("canon.editor.native_batch_open", {
                     client
                         .did_open_immutable_batch(&documents)
                         .map_err(CorsaBridgeError::CommunicationError)

@@ -1,9 +1,9 @@
 use super::support::{jsx, options};
 use vize_carton::i18n::{Locale, translator};
-use vize_l0::{Allocator, SourceRoot, Span};
-use vize_l1_to_l2::native_file::lower_sfc_native;
-use vize_l2::lang::js::{JsxL2IrProducer, JsxMarkupIssueKind};
-use vize_patina::native::canonical::{NativeCanonicalLint, NativeCanonicalLintRefusal};
+use vize_ir_l1_to_l2::native_file::lower_sfc_native;
+use vize_ir_l2::lang::js::{JsxL2IrProducer, JsxMarkupIssueKind};
+use vize_linter::native::canonical::{NativeCanonicalLint, NativeCanonicalLintRefusal};
+use vize_shared_lib::{Allocator, SourceRoot, Span};
 
 #[test]
 fn later_vue_markup_comment_refuses_the_whole_query_without_mutating_the_owner() {
@@ -114,7 +114,7 @@ fn later_unprovided_jsx_shapes_never_create_a_partial_native_lint_context() {
             let original = refused.rejected_owner().unwrap();
             assert_eq!(
                 original.error(),
-                vize_l2::lang::js::JsxL2IrError::IncompleteFile
+                vize_ir_l2::lang::js::JsxL2IrError::IncompleteFile
             );
             assert!(original.observation().admitted().is_some());
             let file = original.file().unwrap();

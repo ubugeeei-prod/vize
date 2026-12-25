@@ -66,7 +66,7 @@ fn chunk(case: &str, direction: &str, bytes: &[u8]) {
 impl Peer {
     pub(super) fn send(&self, message: Value) {
         let body = serde_json::to_vec(&message).unwrap();
-        let header = vize_l0::cstr!("Content-Length: {}\r\n\r\n", body.len());
+        let header = vize_shared_lib::cstr!("Content-Length: {}\r\n\r\n", body.len());
         let bytes = [header.as_bytes(), body.as_slice()].concat();
         let wake = {
             let mut state = self.0.lock();

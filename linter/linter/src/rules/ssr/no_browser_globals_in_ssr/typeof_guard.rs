@@ -2,7 +2,7 @@ use super::script_symbols;
 use oxc_ast::ast::Expression;
 use oxc_semantic::Semantic;
 use oxc_syntax::operator::BinaryOperator;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// A truthy static `import.meta.client` arm does not execute in SSR: Nuxt
 /// replaces it with false, and hosts without the flag leave it undefined.

@@ -9,7 +9,7 @@ use crate::rules::{
     a11y::AltText,
     opinionated::vue::{HtmlSelfClosing, VBindStyle},
 };
-use vize_relief::{DirectiveNode, ElementNode, RootNode};
+use vize_ast::{DirectiveNode, ElementNode, RootNode};
 
 const SOURCE: &str = r#"<template><button v-bind:title="title"><span v-bind:title="title"></span></button></template>"#;
 
@@ -137,8 +137,8 @@ fn expected(events: &[(Kind, &'static str)]) -> LintResult {
     }
 }
 
-fn packet(result: &LintResult) -> vize_l0::CompactString {
-    vize_l0::cstr!("{result:?}")
+fn packet(result: &LintResult) -> vize_shared_lib::CompactString {
+    vize_shared_lib::cstr!("{result:?}")
 }
 
 #[test]
@@ -237,7 +237,11 @@ fn callback_order_preserves_comment_producers_between_real_visits() {
         (M, "exit"),
     ];
     let comment = "<!-- @vize:todo order -->";
-    let source = SOURCE.replacen("<template>", &vize_l0::cstr!("<template>{comment}\n"), 1);
+    let source = SOURCE.replacen(
+        "<template>",
+        &vize_shared_lib::cstr!("<template>{comment}\n"),
+        1,
+    );
     let mut expected = expected(&events);
     let start = "<template>".len() as u32;
     expected.diagnostics.insert(

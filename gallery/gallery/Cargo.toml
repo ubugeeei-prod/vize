@@ -1,5 +1,5 @@
 [package]
-name = "vize_musea"
+name = "vize_gallery"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -12,9 +12,9 @@ metadata.vize.stability = "experimental"
 art-source-products = []
 
 [dependencies]
-vize_l0.workspace = true
-vize_l1.workspace = true
-vize_croquis.workspace = true
+vize_shared_lib.workspace = true
+vize_ir_l1.workspace = true
+vize_semantic.workspace = true
 
 serde = { workspace = true, features = ["derive"] }
 serde_json.workspace = true

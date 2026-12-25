@@ -15,9 +15,9 @@ use crate::{
 use std::path::PathBuf;
 #[cfg(not(target_arch = "wasm32"))]
 use std::sync::Mutex;
+use vize_ast::options::CustomElementMatcher;
 use vize_carton::i18n::Locale;
-use vize_l0::{FxHashMap, FxHashSet, String};
-use vize_relief::options::CustomElementMatcher;
+use vize_shared_lib::{FxHashMap, FxHashSet, String};
 
 mod constructors;
 
@@ -83,7 +83,7 @@ pub struct Linter {
     /// Project-wide Vapor mode, when selected by the host.
     pub(crate) vapor_mode: bool,
     /// Original host requests retained for native constructor/profile admission.
-    pub(crate) requested_vue_version: Option<vize_l0::config::VueVersion>,
+    pub(crate) requested_vue_version: Option<vize_shared_lib::config::VueVersion>,
     pub(crate) requested_vapor_mode: Option<bool>,
     /// Vapor-only script rules the host selected by name.
     pub(crate) explicit_vapor_rules: Vec<&'static str>,
@@ -101,9 +101,9 @@ pub struct Linter {
     pub(crate) musea_design_tokens: Option<PreferDesignTokensConfig>,
     /// Whether native type-aware lint rules may run.
     pub(crate) type_aware_enabled: bool,
-    pub(crate) strict_boolean_options: vize_l0::config::StrictBooleanExpressionsOptions,
+    pub(crate) strict_boolean_options: vize_shared_lib::config::StrictBooleanExpressionsOptions,
     /// `linter.ruleOptions` for the typescript-eslint type-aware rules.
-    pub(crate) type_aware_options: vize_l0::config::TypeAwareRuleOptions,
+    pub(crate) type_aware_options: vize_shared_lib::config::TypeAwareRuleOptions,
     /// Live native Corsa sessions, one per project root and tsconfig.
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) native_corsa: CorsaSessionPool,
@@ -112,7 +112,7 @@ pub struct Linter {
     pub(crate) type_aware_project_configs: Mutex<FxHashMap<PathBuf, Option<String>>>,
     /// Parsed project-reference ownership shared by every file in this lint run.
     #[cfg(not(target_arch = "wasm32"))]
-    pub(crate) type_aware_project_ownership: Mutex<vize_canon::TsconfigOwnershipCache>,
+    pub(crate) type_aware_project_ownership: Mutex<vize_typechecker::TsconfigOwnershipCache>,
     /// Invalid project configurations whose run-level diagnostic was already emitted.
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) reported_type_aware_project_configs: Mutex<FxHashSet<PathBuf>>,
@@ -283,7 +283,7 @@ impl Linter {
     #[inline]
     pub(crate) fn sfc_macro_type_resolution<'a>(
         &'a self,
-        descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
+        descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
         filename: &'a str,
     ) -> Option<super::engine::MacroTypeResolution<'a>> {
         self.macro_type_resolution(filename)
@@ -350,7 +350,7 @@ impl Linter {
         &self,
         count: usize,
         keep: impl Fn(&'static str, &dyn crate::rule::Rule) -> bool,
-    ) -> vize_l0::SmallVec<[crate::markup::RankedMarkupRule<'_>; 96]> {
+    ) -> vize_shared_lib::SmallVec<[crate::markup::RankedMarkupRule<'_>; 96]> {
         self.registry
             .rules()
             .iter()
@@ -371,7 +371,7 @@ impl Linter {
         &self,
         count: usize,
         names: &'static [&'static str],
-    ) -> vize_l0::SmallVec<[crate::markup::RankedMarkupRule<'_>; 96]> {
+    ) -> vize_shared_lib::SmallVec<[crate::markup::RankedMarkupRule<'_>; 96]> {
         let rules = self.registry.rules();
         let rule_names = self.rule_names();
         self.registry
@@ -405,7 +405,7 @@ impl Linter {
                     configs.clear();
                 }
                 if let Ok(mut ownership) = linter.type_aware_project_ownership.lock() {
-                    *ownership = vize_canon::TsconfigOwnershipCache::default();
+                    *ownership = vize_typechecker::TsconfigOwnershipCache::default();
                 }
                 if let Ok(mut reported) = linter.reported_type_aware_project_configs.lock() {
                     reported.clear();
@@ -433,7 +433,7 @@ pub(super) fn is_type_rule(rule_name: &str) -> bool {
 /// Whether the script setup may declare a typed `defineProps`, `defineEmits`,
 /// `defineSlots` or `defineModel`, the macros whose types resolve across files.
 pub(crate) fn descriptor_may_have_typed_macros(
-    descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
+    descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
 ) -> bool {
     descriptor.script_setup.as_ref().is_some_and(|block| {
         let source = block.content.as_ref();

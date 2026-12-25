@@ -2,7 +2,7 @@
 
 use serde_json::{Value, json};
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     ScriptCompileOptions, SfcCompileOptions, SfcError, SfcParseOptions, compile_sfc,
     compile_sfc_with_template_syntax_and_codegen_options, parse_sfc,
     validate_script_setup_semantics_located,

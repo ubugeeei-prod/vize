@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const driver = fileURLToPath(
-  new URL("../../tools/benchmarks/scripts/string-storage.ts", import.meta.url),
+  new URL("../../.x/benchmarks/scripts/string-storage.ts", import.meta.url),
 );
 
 test("benchmark preparation validates both checkouts before overlaying the candidate harness", (t) => {
@@ -29,7 +29,7 @@ test("benchmark preparation validates both checkouts before overlaying the candi
     ).trim();
   const head = path.join(cwd, "head");
   const base = path.join(cwd, "base");
-  const crate = "crates/vize_croquis_cf";
+  const crate = "semantic/project";
   const benches = ["cross_file.rs", "string_storage.rs"];
   mkdirSync(path.join(head, crate, "benches"), { recursive: true });
   git(head, "init", "-q");

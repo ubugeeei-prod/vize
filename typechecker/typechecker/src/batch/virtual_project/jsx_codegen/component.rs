@@ -7,8 +7,8 @@
 
 use std::vec::Vec;
 
+use vize_ast::{ElementNode, ElementType, ExpressionNode, PropNode};
 use vize_carton::{String as CompactString, ToCompactString};
-use vize_relief::{ElementNode, ElementType, ExpressionNode, PropNode};
 
 use crate::virtual_ts::{VizeMapping, key_sub_spans};
 

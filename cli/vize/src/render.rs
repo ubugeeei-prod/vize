@@ -65,8 +65,8 @@ use fix::{Edit, Fix};
 use frame::Frame;
 use paint::{Painter, Style};
 pub use source::SourceFile;
-use vize_l0::String;
-use vize_l0::diag::{Diagnostic, PartKind, Severity};
+use vize_shared_lib::String;
+use vize_shared_lib::diag::{Diagnostic, PartKind, Severity};
 
 /// Renders diagnostics with one catalog's vocabulary.
 #[derive(Debug, Clone, Copy)]

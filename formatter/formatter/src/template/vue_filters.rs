@@ -1,9 +1,9 @@
-//! Vue 2 filter boundaries, following `vize_l2::expr::filter::split_filters`.
+//! Vue 2 filter boundaries, following `vize_ir_l2::expr::filter::split_filters`.
 //! TODO(#6836): consume the native FilterChain payload after the formatter cutover.
 //! The legacy formatter must not depend on L2 just to recognize authored pipes.
 
 use crate::{FormatOptions, VueVersion, script};
-use vize_l0::{String, ToCompactString, cstr};
+use vize_shared_lib::{String, ToCompactString, cstr};
 
 pub(super) fn format_filter_expression(
     expression: &str,

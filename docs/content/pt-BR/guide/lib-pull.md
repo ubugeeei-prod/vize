@@ -171,7 +171,7 @@ caminhos relativos e são registrados em `vize-lib.lock.json` como qualquer outr
 
 Os mesmos exemplos alimentam uma galeria [Musea](./musea.md) com uma história por família e uma variante por
 exemplo. No repositório, rode `pnpm gallery:ui` em `examples/vite-musea`: ele regenera as histórias
-(`npm/ui/scripts/generate-gallery.ts`) e inicia a galeria.
+(`ui/ui/scripts/generate-gallery.ts`) e inicia a galeria.
 
 ## Versionamento e atualizações seguras
 
@@ -216,9 +216,9 @@ ainda importa o alvo e mantém arquivos editados localmente, a menos que `--forc
 ## Formato do registro
 
 O documento do registro é descrito por
-[`vize-lib-registry.schema.json`](https://github.com/ubugeeei-prod/vize/blob/main/npm/cli/schemas/vize-lib-registry.schema.json)
+[`vize-lib-registry.schema.json`](https://github.com/ubugeeei-prod/vize/blob/main/cli/npm/vize/schemas/vize-lib-registry.schema.json)
 e o lockfile por
-[`vize-lib-lock.schema.json`](https://github.com/ubugeeei-prod/vize/blob/main/npm/cli/schemas/vize-lib-lock.schema.json).
+[`vize-lib-lock.schema.json`](https://github.com/ubugeeei-prod/vize/blob/main/cli/npm/vize/schemas/vize-lib-lock.schema.json).
 Ambos são publicados no pacote npm `vize` em `schemas/`.
 
 - `registryDependencies` é o fechamento transitivo completo calculado a partir do grafo de imports relativos

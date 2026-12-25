@@ -8,7 +8,7 @@
 
 use std::fs::Metadata;
 use std::path::{Component, Path, PathBuf};
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 
 use super::session_paths::is_within_physical_project_namespace;
 use crate::file_uri::{file_uri_to_path, path_to_file_uri};

@@ -2,8 +2,8 @@
 
 use super::build_cross_file_lint_output;
 use std::path::PathBuf;
-use vize_l0::String;
-use vize_patina::{HelpLevel, OutputFormat, format_results};
+use vize_linter::{HelpLevel, OutputFormat, format_results};
+use vize_shared_lib::String;
 
 const FIXTURES: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),

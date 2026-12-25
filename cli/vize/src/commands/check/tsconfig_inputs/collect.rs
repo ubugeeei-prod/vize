@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use ignore::WalkBuilder;
-use vize_l0::FxHashSet;
+use vize_shared_lib::FxHashSet;
 
 use super::glob::{normalize_input_path, normalize_walked_path};
 use super::implicit_exclude::is_package_folder;

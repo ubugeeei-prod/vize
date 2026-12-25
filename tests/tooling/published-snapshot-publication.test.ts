@@ -8,19 +8,19 @@ import {
   publishSnapshot,
   REPO_ROOT,
   performancePath,
-} from "../../tools/benchmarks/scripts/publish-snapshot.mjs";
-import { RESULT_PATH } from "../../tools/benchmarks/scripts/published-snapshot-render.mjs";
-import { SNAPSHOT_LOCALES } from "../../tools/benchmarks/scripts/published-snapshot-locales.mjs";
-import { diagnosticText } from "../../tools/benchmarks/scripts/published-snapshot-diagnostics.mjs";
-import { PROVENANCE_LABELS } from "../../tools/benchmarks/scripts/benchmark-provenance.mjs";
+} from "../../.x/benchmarks/scripts/publish-snapshot.mjs";
+import { RESULT_PATH } from "../../.x/benchmarks/scripts/published-snapshot-render.mjs";
+import { SNAPSHOT_LOCALES } from "../../.x/benchmarks/scripts/published-snapshot-locales.mjs";
+import { diagnosticText } from "../../.x/benchmarks/scripts/published-snapshot-diagnostics.mjs";
+import { PROVENANCE_LABELS } from "../../.x/benchmarks/scripts/benchmark-provenance.mjs";
 import {
   diagnosticMismatch,
   mismatchLabel,
-} from "../../tools/benchmarks/scripts/benchmark-comparability.ts";
+} from "../../.x/benchmarks/scripts/benchmark-comparability.ts";
 import {
   updateReadme,
   updatePerformance,
-} from "../../tools/benchmarks/scripts/published-snapshot-sections.mjs";
+} from "../../.x/benchmarks/scripts/published-snapshot-sections.mjs";
 
 const read = (file: string) => readFileSync(join(REPO_ROOT, file), "utf8");
 const artifact = JSON.parse(read(RESULT_PATH));

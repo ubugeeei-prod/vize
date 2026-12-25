@@ -6,11 +6,11 @@ use oxc_ast_visit::{Visit, walk};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use vize_atelier_core::TemplateSyntaxMode;
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     BindingType, SfcCompileOptions, SfcParseOptions, SfcScriptOutputMode, TemplateCompileOptions,
     compile_sfc, compile_sfc_for_adapter, parse_sfc,
 };
-use vize_l0::CompactString;
+use vize_shared_lib::CompactString;
 
 const SOURCE: &str = include_str!("../../../tests/fixtures/sfc/enum-template-bindings/Badge.vue");
 const ORIGINAL: &str = include_str!(

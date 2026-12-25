@@ -1,5 +1,5 @@
 //! The stage feed v1 (P2-18). The document validates against the committed
-//! schema (`docs/davinci/plan/stage-ladder-feed.schema.json`) through the
+//! schema (`docs/next/plan/stage-ladder-feed.schema.json`) through the
 //! shared strict validator (TS-15), and its serialization is pinned exactly,
 //! escaping law included.
 
@@ -8,7 +8,7 @@
 use std::path::Path;
 
 use davinci_test_support::schema as schema_check;
-use vize_curator::inspector::feed::{StageFeed, StageFeedSchemaMismatch, StagePage};
+use vize_inspector::inspector::feed::{StageFeed, StageFeedSchemaMismatch, StagePage};
 
 fn negotiate_feed_schema(feed: &serde_json::Value) -> Result<(), SchemaGateError> {
     let version = feed
@@ -34,7 +34,7 @@ fn load_schema() -> serde_json::Value {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("..")
         .join("..")
-        .join("docs/davinci")
+        .join("docs/next")
         .join("plan")
         .join("stage-ladder-feed.schema.json");
     let text = std::fs::read_to_string(&path).expect("committed schema reads");
@@ -43,7 +43,7 @@ fn load_schema() -> serde_json::Value {
 
 #[test]
 fn the_feed_escapes_page_text_into_valid_json_exactly() {
-    use vize_l0::String;
+    use vize_shared_lib::String;
 
     // Every escape class: quote, backslash, the three named controls, an
     // unnamed control, and multi-byte UTF-8.
@@ -155,10 +155,10 @@ fn consumers_negotiate_schema_version_before_reading_pages() {
 
 #[test]
 fn the_feed_carries_remarks_beside_the_pages() {
-    use vize_curator::inspector::feed::StageRemark;
-    use vize_l0::pass::RemarkKind;
-    use vize_l0::pass::observer::{RecordedArg, RecordedRemark, RemarkArgValue};
-    use vize_l0::{Span, String};
+    use vize_inspector::inspector::feed::StageRemark;
+    use vize_shared_lib::pass::RemarkKind;
+    use vize_shared_lib::pass::observer::{RecordedArg, RecordedRemark, RemarkArgValue};
+    use vize_shared_lib::{Span, String};
 
     let arg = |key: &str, value: &str| RecordedArg {
         key: String::from(key),

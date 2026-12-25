@@ -21,7 +21,7 @@ import {
 
 export const ROOT_DRV = "/nix/store/xihrr3vf0np1fnfvnk4h5r7w5a4m8w6k-creusot-wrapped.drv";
 export const ROOT_OUT = "/nix/store/jpjvdwmixgx4zcqfc4sdjql5f6v7fqzv-creusot-wrapped";
-export const FLAKE_SHA = "45eecce9d71b3d3fa41c4e618f97654aa4dfe38df11dbfe4b6bf61aad2023a76";
+export const FLAKE_SHA = "5a9cf6da0e64fe6d7dd56bd57ca752b27fde2fbcfcfd40b2aa403cee4ea89464";
 export const LOCK_SHA = "7ae5389b5217d75a9f3a1903534237b0732f378da7a7cd7acad44439c6fa8b4e";
 const HEX40 = /^[a-f0-9]{40}$/;
 const HEX64 = /^[a-f0-9]{64}$/;
@@ -192,7 +192,7 @@ export function evaluateProofShell(run: Command = command): ProofShell {
       "--json",
       "--apply",
       PROOF_SHELL_PROJECTION,
-      "path:./tools/nix/creusot#devShells.x86_64-linux.default",
+      "path:./.x/nix/creusot#devShells.x86_64-linux.default",
     ]),
   );
   return parseProofShell(raw);
@@ -209,7 +209,7 @@ export function verifyShellSerializer(run: Command = command): void {
   assert.throws(() => parseProofShell(incompatible));
 }
 export function validateProofShell(run: Command = command): void {
-  run(["nix", "develop", "path:../../../tools/nix/creusot", "--command", "true"], {
+  run(["nix", "develop", "path:../../../.x/nix/creusot", "--command", "true"], {
     cwd: resolve("tests/formal/creusot"),
   });
 }
@@ -328,8 +328,8 @@ export async function main(
   assert.equal(run(["git", "rev-parse", "HEAD"]), context.source);
   assert.equal(run(["git", "status", "--porcelain", "--untracked-files=no"]), "");
   const recipeSha = validateSourceRecipe(
-    readFileSync("tools/nix/creusot/flake.nix"),
-    readFileSync("tools/nix/creusot/flake.lock"),
+    readFileSync(".x/nix/creusot/flake.nix"),
+    readFileSync(".x/nix/creusot/flake.lock"),
   );
   if (operation === "plan-shell") {
     verifyShellSerializer(run);
@@ -365,7 +365,7 @@ export async function main(
     );
   }
   const proofShell = evaluateProofShell(run);
-  const attr = "path:./tools/nix/creusot#packages.x86_64-linux.default";
+  const attr = "path:./.x/nix/creusot#packages.x86_64-linux.default";
   assert.equal(run(["nix", "eval", "--raw", `${attr}.drvPath`]), ROOT_DRV);
   assert.equal(run(["nix", "eval", "--raw", `${attr}.outPath`]), ROOT_OUT);
   if (operation === "create") assert.equal(realpathSync(join(temp, "creusot")), ROOT_OUT);

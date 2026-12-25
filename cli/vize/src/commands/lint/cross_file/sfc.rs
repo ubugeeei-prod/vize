@@ -3,18 +3,18 @@
 //! diagnostics shift by.
 
 use std::path::Path;
-use vize_armature::Parser;
-use vize_atelier_sfc::{
+use vize_ast::{PropNode, TemplateChildNode};
+use vize_parser::Parser;
+use vize_semantic::croquis::NuxtTemplateRenderFacts;
+use vize_semantic::{
+    Croquis, EffectGraphScript, EffectGraphSummary, build_effect_graph_from_sfc_scripts,
+};
+use vize_compiler_sfc::{
     SfcParseOptions,
     croquis::{SfcCroquisOptions, analyze_sfc_descriptor_with_occurrences as capture_sfc},
     parse_sfc,
 };
-use vize_croquis::croquis::NuxtTemplateRenderFacts;
-use vize_croquis::{
-    Croquis, EffectGraphScript, EffectGraphSummary, build_effect_graph_from_sfc_scripts,
-};
-use vize_l0::{Allocator, profile, profiler::global_profiler};
-use vize_relief::{PropNode, TemplateChildNode};
+use vize_shared_lib::{Allocator, profile, profiler::global_profiler};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub(super) enum FallthroughRoot {
@@ -96,7 +96,7 @@ pub(super) fn analyze_sfc_for_cross_file(
         let template_ast = if parse_errors.iter().any(|error| !error.is_recoverable()) {
             None
         } else {
-            if vize_l1::container::lang::is_html_template(template.lang.as_deref()) {
+            if vize_ir_l1::container::lang::is_html_template(template.lang.as_deref()) {
                 offsets.fallthrough_root = fallthrough_root(&root);
             }
             Some(&root)
@@ -115,7 +115,7 @@ pub(super) fn analyze_sfc_for_cross_file(
     // custom blocks retain the existing conservative duplicate-ID behavior.
     let inline_template = descriptor.template.as_ref().is_some_and(|template| {
         template.src.is_none()
-            && vize_l1::container::lang::is_html_template(template.lang.as_deref())
+            && vize_ir_l1::container::lang::is_html_template(template.lang.as_deref())
     });
     let inline_scripts = [descriptor.script.as_ref(), descriptor.script_setup.as_ref()]
         .into_iter()
@@ -185,7 +185,7 @@ pub(super) fn analyze_sfc_for_cross_file(
     })
 }
 
-fn fallthrough_root(root: &vize_relief::RootNode<'_>) -> Option<FallthroughRoot> {
+fn fallthrough_root(root: &vize_ast::RootNode<'_>) -> Option<FallthroughRoot> {
     let mut significant = root
         .children
         .iter()

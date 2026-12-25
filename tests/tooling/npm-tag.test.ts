@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const commandPath = "tools/commands/release/npm/tag.ts";
+const commandPath = ".x/commands/release/npm/tag.ts";
 
 function runNpmTag(args: readonly string[]) {
   return spawnSync(process.execPath, [commandPath, ...args], { cwd: repoRoot, encoding: "utf8" });
@@ -30,5 +30,5 @@ test("npm tag script prints usage when the version is missing", () => {
   const result = runNpmTag([]);
 
   assert.equal(result.status, 1, result.stderr);
-  assert.match(result.stdout, /Usage: node tools\/commands\/release\/npm\/tag\.ts <version>/);
+  assert.match(result.stdout, /Usage: node \.x\/commands\/release\/npm\/tag\.ts <version>/);
 });

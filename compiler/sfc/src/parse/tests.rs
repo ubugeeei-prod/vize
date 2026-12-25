@@ -21,7 +21,7 @@ fn assert_oracle<'a>(
     options: SfcParseOptions,
 ) -> Result<SfcDescriptor<'a>, SfcError> {
     let actual = parse_sfc(source, options.clone());
-    let expected = vize_croquis::sfc::parse_sfc(source, options);
+    let expected = vize_semantic::sfc::parse_sfc(source, options);
     assert_eq!(
         serde_json::to_value(&actual).unwrap(),
         serde_json::to_value(&expected).unwrap(),
@@ -33,7 +33,7 @@ fn assert_oracle<'a>(
 #[test]
 fn default_entry_cannot_reintroduce_the_croquis_sfc_parser() {
     for source in [include_str!("../parse.rs"), include_str!("native.rs")] {
-        assert_eq!(source.matches("vize_croquis::sfc::parse_sfc").count(), 0);
+        assert_eq!(source.matches("vize_semantic::sfc::parse_sfc").count(), 0);
     }
 }
 
@@ -144,11 +144,11 @@ fn nondefault_parse_policies_keep_complete_shipped_diagnostics() {
 #[test]
 fn native_projection_borrows_original_bytes_after_the_reused_arena_is_overwritten() {
     let source = format!("<template><p>{}</p></template>", "雪🌸".repeat(2048));
-    let before = vize_l0::pool::checked_out();
+    let before = vize_shared_lib::pool::checked_out();
     let descriptor = parse_sfc(&source, SfcParseOptions::default()).unwrap();
-    assert_eq!(vize_l0::pool::checked_out(), before);
+    assert_eq!(vize_shared_lib::pool::checked_out(), before);
     {
-        let arena = vize_l0::pool::acquire();
+        let arena = vize_shared_lib::pool::acquire();
         let _ = arena.alloc_str(&"x".repeat(source.len()));
     }
     let template = descriptor.template.unwrap();
@@ -156,7 +156,7 @@ fn native_projection_borrows_original_bytes_after_the_reused_arena_is_overwritte
     let original = source.get(template.loc.start..template.loc.end).unwrap();
     assert!(core::ptr::eq(template.content.as_ref(), original));
     assert_eq!(template.content, format!("<p>{}</p>", "雪🌸".repeat(2048)));
-    assert_eq!(vize_l0::pool::checked_out(), before);
+    assert_eq!(vize_shared_lib::pool::checked_out(), before);
 }
 
 #[test]
@@ -182,11 +182,11 @@ fn whole_script_template_and_style_descriptors_do_not_acquire_an_arena() {
         "<script setup>const value=1;</script><template>{{value}}</template>",
         "<template><p/></template><style scoped>.p{color:red}</style>",
     ] {
-        vize_l0::pool::clear();
-        assert_eq!(vize_l0::pool::idle(), 0);
-        assert_eq!(vize_l0::pool::checked_out(), 0);
+        vize_shared_lib::pool::clear();
+        assert_eq!(vize_shared_lib::pool::idle(), 0);
+        assert_eq!(vize_shared_lib::pool::checked_out(), 0);
         assert_oracle(source, SfcParseOptions::default()).unwrap();
-        assert_eq!(vize_l0::pool::checked_out(), 0);
+        assert_eq!(vize_shared_lib::pool::checked_out(), 0);
     }
 }
 

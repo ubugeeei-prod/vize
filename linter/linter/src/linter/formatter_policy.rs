@@ -5,7 +5,7 @@ use crate::LintPreset;
 use crate::rules::vue::{
     VBindStyleOption, VOnStyleOption, VSlotStyle as SlotRule, VSlotStyleOption,
 };
-use vize_l0::{
+use vize_shared_lib::{
     String,
     config::{
         ConfigLintRuleOptions, LinterConfig, VBindStyle, VOnStyle, VSlotNamedStyle, VSlotStyle,
@@ -166,7 +166,7 @@ mod slot_style_tests;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use vize_l0::config::ConfigDocument;
+    use vize_shared_lib::config::ConfigDocument;
 
     fn active(linter: serde_json::Value) -> Result<bool, String> {
         let document: ConfigDocument =

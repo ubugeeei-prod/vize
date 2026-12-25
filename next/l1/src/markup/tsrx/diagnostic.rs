@@ -3,7 +3,7 @@
 //! reference compiler's wording.
 
 use oxc_diagnostics::OxcDiagnostic;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 fn tsrx(
     code: &'static str,

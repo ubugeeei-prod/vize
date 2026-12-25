@@ -92,7 +92,7 @@ const EXPECTED_EXPORTS = [
 function requireArg(argv: readonly string[]): string {
   const packageDir = argv[0];
   if (!packageDir) {
-    throw new Error("Usage: smoke-wasm-package.ts <npm/wasm>");
+    throw new Error("Usage: smoke-wasm-package.ts <ffi/wasm>");
   }
   return path.resolve(packageDir);
 }

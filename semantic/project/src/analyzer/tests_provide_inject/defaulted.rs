@@ -207,7 +207,7 @@ fn spread_defaults_keep_unproven_findings() {
                 let script =
                     cstr!("import {{ inject, toRefs }} from 'vue'; {prelude} {statement};");
                 let analysis = script_analysis(&script, &[]);
-                let entries = vize_croquis::facts::inject_entries(&analysis);
+                let entries = vize_semantic::facts::inject_entries(&analysis);
                 assert_eq!(entries.len(), 1);
                 assert!(entries[0].default_value.is_some());
                 // Keep this control independent of the new fact's representation:

@@ -4,9 +4,9 @@ use crate::expr::{
     JsExpr,
     js::{JsCoordinateError, JsCoordinates},
 };
-use vize_l0::Span;
-use vize_l1::embed::syntax::EmbedHole;
-use vize_l1::markup::{AttributeModelExpression, AttributeView, SelectedTemplateComponent};
+use vize_ir_l1::embed::syntax::EmbedHole;
+use vize_ir_l1::markup::{AttributeModelExpression, AttributeView, SelectedTemplateComponent};
+use vize_shared_lib::Span;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum NativeModelInputError {
@@ -22,7 +22,7 @@ mod tests;
 /// A distinct original Model owner, never an interpolation or assignment shim.
 /// File mutation authority is checked separately against its actual declaration.
 /// ```compile_fail
-/// use vize_l2::lang::js::NativeModelInput;
+/// use vize_ir_l2::lang::js::NativeModelInput;
 /// fn duplicate(input: NativeModelInput<'_>) { let _ = input.clone(); }
 /// ```
 pub struct NativeModelInput<'a> {

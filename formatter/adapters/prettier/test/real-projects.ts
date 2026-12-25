@@ -78,7 +78,7 @@ export async function qualifyRealProjects({
   );
   const packet = {
     schema: "vize.prettier.real-projects.v1",
-    owner: "formatter/vize_glyph",
+    owner: "formatter/vize_formatter",
     issue: 13019,
     maturity: "experimental",
     scope:

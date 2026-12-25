@@ -24,7 +24,7 @@
 //! # Why a verdict column instead of an equality assertion
 //!
 //! Vize does not aim to be byte-identical to babel by default: it emits through
-//! `vize_atelier_dom`, which builds a block tree and lowers control flow, while
+//! `vize_compiler_vdom`, which builds a block tree and lowers control flow, while
 //! `@vue/babel-plugin-jsx` emits bare `createVNode` calls and leaves `&&` / `?:`
 //! / `.map()` as plain JavaScript. Each row therefore carries an explicit
 //! [`Verdict`] naming the relationship, and the snapshot shows both outputs so
@@ -33,7 +33,7 @@
 //! `tests/tooling/babel-jsx-oracle.test.ts`.
 #![expect(clippy::disallowed_macros, reason = "insta and fixtures use format!")]
 // The oracle fixtures deserialize into plain `serde` structs, so std `String`
-// is intentional here rather than the workspace `vize_l0::String`.
+// is intentional here rather than the workspace `vize_shared_lib::String`.
 #![expect(clippy::disallowed_types, reason = "serde derives into std String")]
 
 mod babel_compat;

@@ -1,8 +1,8 @@
-use vize_l0::Span;
-use vize_patina::{
+use vize_linter::{
     HelpLevel, LintDiagnostic, LintResult, Linter, Locale, RuleRegistry, Severity,
     native::template::NativeTemplateLintRefusal, rules::vue::NoDeprecatedInlineTemplate,
 };
+use vize_shared_lib::Span;
 
 pub const RULE: &str = "vue/no-deprecated-inline-template";
 pub const FILE: &str = "App.vue";

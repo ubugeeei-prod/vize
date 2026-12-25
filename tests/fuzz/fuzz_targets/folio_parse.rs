@@ -6,21 +6,21 @@
 // under the invariant that *no input must panic*: parsers return
 // `Result<_, DumpError>` for malformed pages, so a panic here is always
 // a bug. Four parsers share the input — the L2 Disegno page
-// (`vize_l2`, path `davinci/vize_l2`), the L3 Impeto page, the croquis page,
-// and the repro page (`vize_curator`).
+// (`vize_ir_l2`, path `next/l2`), the L3 Impeto page, the croquis page,
+// and the repro page (`vize_inspector`).
 //
 // When an input does parse, the mode-explicit round-trip law is asserted
 // on it: the canonical `Full`-mode print must re-parse to a document
 // that prints identically (normalization by the first print).
 //
 // The corpus is seeded from the committed .folio fixtures by
-// `tools/ci/commands/fuzz/seed-corpus.ts`.
+// `.x/ci/commands/fuzz/seed-corpus.ts`.
 use libfuzzer_sys::fuzz_target;
-use vize_croquis::dump::Page as CroquisPage;
-use vize_curator::repro::Page as ReproPage;
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l2::dump::Page as L2Page;
-use vize_l3::dump::Page as L3Page;
+use vize_semantic::dump::Page as CroquisPage;
+use vize_inspector::repro::Page as ReproPage;
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
+use vize_ir_l2::dump::Page as L2Page;
+use vize_ir_l3::dump::Page as L3Page;
 
 fn round_trip<F: Dump + PartialEq + core::fmt::Debug>(source: &str) {
     let Ok(parsed) = F::parse(source) else {

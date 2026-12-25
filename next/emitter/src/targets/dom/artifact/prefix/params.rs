@@ -7,8 +7,8 @@ use alloc::vec::Vec as StdVec;
 use oxc_ast::ast::BindingPattern;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::expression_guard::expression_is_safe_to_parse;
-use vize_l0::{Allocator, SmallVec, String};
+use vize_shared_lib::expression_guard::expression_is_safe_to_parse;
+use vize_shared_lib::{Allocator, SmallVec, String};
 
 /// Parameter names of a destructuring pattern string, in the shipped
 /// codegen's text-scanning order.

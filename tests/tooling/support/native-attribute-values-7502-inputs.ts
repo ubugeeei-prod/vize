@@ -6,7 +6,7 @@ import { spellBack } from "./evidence-renames.ts";
 export const hash7502 = (bytes: string | Buffer) =>
   createHash("sha256").update(bytes).digest("hex");
 export const fixtureUrl7502 = new URL(
-  "../../../crates/vize_atelier_sfc/tests/fixtures/native_attribute_values_7502/original_inputs.json",
+  "../../../compiler/sfc/tests/fixtures/native_attribute_values_7502/original_inputs.json",
   import.meta.url,
 );
 export const archiveOutputUrl7502 = new URL("reviewed_output.json", fixtureUrl7502);
@@ -14,7 +14,7 @@ export const previousOutputUrl7502 = new URL("reviewed_output_v2.json", fixtureU
 export const previousOutputSha7502 =
   "4802cc3a776f7711cbe32893858bf770407123a2745c34be9f35e9ed3b880428";
 export const outputUrl7502 = new URL("reviewed_output_v3.json", fixtureUrl7502);
-const evidence7502 = "crates/vize_atelier_sfc/tests/fixtures/native_attribute_values_7502";
+const evidence7502 = "compiler/sfc/tests/fixtures/native_attribute_values_7502";
 export const archiveOutputSha7502 =
   "d32b8138113cbae60ea28b82c5653fa9b5fdb40a8b9f8a90ebd7e67a88b9a2cb";
 export const baseline7502 = {

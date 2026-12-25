@@ -1,4 +1,4 @@
-use vize_l0::{SmallVec, String};
+use vize_shared_lib::{SmallVec, String};
 
 pub fn strip_css_comments_for_scoped(css: &str) -> String {
     if !css.contains("/*") {
@@ -65,7 +65,7 @@ pub fn wrap_scoped_preprocessor_style(
     let Some(lang) = lang else {
         return String::from(content);
     };
-    if vize_l1::container::lang::is_css_style(Some(lang)) {
+    if vize_ir_l1::container::lang::is_css_style(Some(lang)) {
         return String::from(content);
     }
 

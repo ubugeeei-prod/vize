@@ -1,9 +1,9 @@
 //! Literal names preserve the opening ordinal and complete authored spans.
 
 use super::{Parser, parse, parse_with_options_and_template_syntax};
-use vize_l0::{Allocator, ErrorCode};
-use vize_relief::options::{CustomElementMatcher, ParserOptions, TemplateSyntaxMode};
-use vize_relief::{ElementType, PropNode, TemplateChildNode};
+use vize_ast::options::{CustomElementMatcher, ParserOptions, TemplateSyntaxMode};
+use vize_ast::{ElementType, PropNode, TemplateChildNode};
+use vize_shared_lib::{Allocator, ErrorCode};
 
 #[test]
 fn complete_names_and_spans_follow_the_v_pre_boundary() {
@@ -180,7 +180,7 @@ fn native_unknown_and_custom_element_slashes_keep_existing_recovery_modes() {
             ("Child", true, true),
         ] {
             let arena = Allocator::new();
-            let source = vize_l0::cstr!(
+            let source = vize_shared_lib::cstr!(
                 "<{tag}{}{}/>",
                 if frozen { " v-pre" } else { "" },
                 if tag == "tr" { "" } else { " is=\"vue:Child\"" }
@@ -270,7 +270,7 @@ fn missing_or_foreign_completed_heads_are_fatal_before_freezing_an_opening() {
     ] {
         let arena = Allocator::new();
         let mut parser = Parser::new(&arena, "<div v-pre>");
-        parser.frozen_elements = Some(vize_l0::Vec::new_in(&parser.allocator));
+        parser.frozen_elements = Some(vize_shared_lib::Vec::new_in(&parser.allocator));
         // Feed the real private parser callbacks, then corrupt only custody.
         parser.on_open_tag_name_impl(1, 4);
         parser.on_dir_name_impl(5, 10);

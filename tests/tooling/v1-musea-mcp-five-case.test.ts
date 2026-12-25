@@ -1,13 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { McpObservation } from "../../tools/support/compat/v1/musea-mcp-five-case/expected.ts";
-import { museaMcpProduct } from "../../tools/support/compat/v1/musea-mcp-five-case/receipts.ts";
+import type { McpObservation } from "../../.x/support/compat/v1/musea-mcp-five-case/expected.ts";
+import { museaMcpProduct } from "../../.x/support/compat/v1/musea-mcp-five-case/receipts.ts";
 import {
   projectBundles,
   type ProjectCapture,
-} from "../../tools/support/compat/v1/project-five-case-receipts.ts";
-import { V1_TOPOLOGIES } from "../../tools/support/compat/v1/support-matrix.ts";
-import { applyViteEdit } from "../../tools/support/compat/v1/vite-five-case/plan.ts";
+} from "../../.x/support/compat/v1/project-five-case-receipts.ts";
+import { V1_TOPOLOGIES } from "../../.x/support/compat/v1/support-matrix.ts";
+import { applyViteEdit } from "../../.x/support/compat/v1/vite-five-case/plan.ts";
 
 const context = {
   platform: "linux",

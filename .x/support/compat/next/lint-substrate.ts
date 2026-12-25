@@ -15,7 +15,7 @@ import {
 } from "./lib/lint-substrate.ts";
 
 const usage =
-  "usage: node tools/support/compat/davinci/lint-substrate.ts --write | --check | --summary [--ledger <path>]";
+  "usage: node .x/support/compat/next/lint-substrate.ts --write | --check | --summary [--ledger <path>]";
 
 function main(argv: readonly string[]): number {
   const [mode, ...options] = argv;

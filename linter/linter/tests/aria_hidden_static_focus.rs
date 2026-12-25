@@ -1,14 +1,14 @@
 //! Original #7977 inputs and complete diagnostics on existing product paths.
 
-use vize_atelier_jsx::JsxLang;
-use vize_l0::Allocator;
-use vize_patina::{
+use vize_compiler_jsx::JsxLang;
+use vize_linter::{
     HelpLevel, LintContext, LintDiagnostic, LintResult, Linter, Locale, RuleRegistry,
     ir::TemplateSyntax,
     markup::{LintL2Template, MarkupContext, MarkupDocument},
     native::template::NativeTemplateLintRefusal,
     rules::a11y::NoAriaHiddenOnFocusable,
 };
+use vize_shared_lib::Allocator;
 
 const RULE: &str = "a11y/no-aria-hidden-on-focusable";
 const FILE: &str = "MySelect.vue";
@@ -175,7 +175,7 @@ fn genuine_relief_and_l1_l2_facade_ancestor_views_publish_identical_whole_findin
         DiagnosticSurface::Template,
     );
     let allocator = Allocator::default();
-    let (root, errors) = vize_armature::Parser::new(&allocator, source).parse();
+    let (root, errors) = vize_parser::Parser::new(&allocator, source).parse();
     assert!(errors.is_empty(), "{errors:?}");
     let lowered = LintL2Template::lower(&allocator, source);
     assert!(lowered.surface_errors().is_empty());

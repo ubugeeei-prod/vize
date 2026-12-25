@@ -2,7 +2,7 @@
 
 use crate::context::LintContext;
 use crate::diagnostic::LintDiagnostic;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 mod max_depth;
 mod restricted_html;

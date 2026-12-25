@@ -15,8 +15,8 @@ const fixture = path.join(root, "target/vize-tests/oxlint-original-locations-790
 const capturePath =
   process.env.VIZE_OXLINT_ORIGINAL_CAPTURE ??
   path.join(root, "target/oxlint-original-locations-7904.json");
-const cli = path.join(root, "npm/linter/oxlint/dist/cli.mjs");
-const plugin = path.join(root, "npm/linter/oxlint/dist/index.mjs");
+const cli = path.join(root, "linter/adapters/oxlint/dist/cli.mjs");
+const plugin = path.join(root, "linter/adapters/oxlint/dist/index.mjs");
 process.env.VIZE_PREFER_WORKSPACE_BINDING = "1";
 const cliEnv = { ...process.env };
 // Match the reported terminal invocation, as the existing integration suite does.
@@ -72,7 +72,7 @@ try {
     path.join(fixture, "node_modules/oxlint/bin/oxlint"),
   );
   const nativeFiles = fs
-    .readdirSync(path.join(root, "npm/native"))
+    .readdirSync(path.join(root, "ffi/node"))
     .filter((name) => name.endsWith(".node"));
   assert.ok(nativeFiles.length > 0, "this checkout's freshly built native binding is required");
   save({
@@ -81,7 +81,7 @@ try {
     pluginSha256: digest(fs.readFileSync(plugin)),
     nativeFiles: nativeFiles.map((name) => ({
       name,
-      sha256: digest(fs.readFileSync(path.join(root, "npm/native", name))),
+      sha256: digest(fs.readFileSync(path.join(root, "ffi/node", name))),
     })),
     pins,
   });

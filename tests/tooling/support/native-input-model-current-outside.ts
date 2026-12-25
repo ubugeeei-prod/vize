@@ -14,7 +14,7 @@ export function isLazyOriginalOutside(id: unknown, source: unknown): boolean {
   );
 }
 export function currentModelOutside(family: "dom" | "ssr" | "vapor" | "trim"): unknown[] {
-  const root = new URL("../../../crates/vize_atelier_sfc/tests/fixtures/", import.meta.url);
+  const root = new URL("../../../compiler/sfc/tests/fixtures/", import.meta.url);
   const input = fs.readFileSync(new URL("native_original_input_model_modifier_inputs.json", root));
   const expected: unknown = JSON.parse(
     fs.readFileSync(new URL("native_original_input_model_current_outside.json", root), "utf8"),

@@ -6,7 +6,7 @@ use poc_support::vue::{Binding, Bindings};
 use ruff_python_ast as ast;
 use ruff_python_parser::parse_module;
 use ruff_text_size::{Ranged, TextSize};
-use vize_l0::{Span, String};
+use vize_shared_lib::{Span, String};
 
 use super::{emit, unsupported};
 

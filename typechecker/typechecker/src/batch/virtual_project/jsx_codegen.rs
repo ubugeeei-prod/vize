@@ -24,7 +24,7 @@
 //!
 //! # Why a textual JSX → plain-TS lowering
 //!
-//! `vize_canon` virtual TypeScript stays plain `.ts` (never JSX-format virtual
+//! `vize_typechecker` virtual TypeScript stays plain `.ts` (never JSX-format virtual
 //! documents — standing directive). A `.jsx` source stays plain JavaScript, so
 //! TypeScript itself applies `checkJs`, `@ts-check`, `@ts-nocheck` and JSDoc
 //! types to it. A `.tsx` Vue component is, syntactically,
@@ -73,8 +73,8 @@
 
 use std::path::Path;
 
-use vize_atelier_jsx::{JsxDiagnostic, JsxLang, lower_source_for_typecheck};
 use vize_carton::{Allocator, String as CompactString, cstr};
+use vize_compiler_jsx::{JsxDiagnostic, JsxLang, lower_source_for_typecheck};
 
 use crate::batch::error::CorsaResult;
 use crate::batch::{Diagnostic, SfcBlockType};

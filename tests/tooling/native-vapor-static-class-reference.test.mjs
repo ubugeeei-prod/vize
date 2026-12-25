@@ -6,7 +6,7 @@ import { createRequire } from "node:module";
 import { captureVaporProcess } from "./support/native-vapor-process-capture.mjs";
 
 const fixture = new URL(
-  "../../davinci/vize_l4/tests/fixtures/native-vapor-static-class-controls.json",
+  "../../next/emitter/tests/fixtures/native-vapor-static-class-controls.json",
   import.meta.url,
 );
 const source = JSON.parse(readFileSync(fixture, "utf8"));
@@ -16,7 +16,7 @@ const capturePath = process.env.VIZE_NATIVE_VAPOR_CAPTURE
   : null;
 assert(!required || capturePath, "actual supplemental class capture required");
 const captures = capturePath ? JSON.parse(readFileSync(capturePath, "utf8")) : null;
-const ui = createRequire(new URL("../../npm/ui/package.json", import.meta.url));
+const ui = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
 const vue = createRequire(ui.resolve("vue-vapor-runtime/package.json"));
 const { SourceMapConsumer } = createRequire(vue.resolve("@vue/compiler-sfc"))("source-map-js");
 function position(text, offset) {

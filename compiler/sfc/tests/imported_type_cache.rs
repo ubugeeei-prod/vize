@@ -7,11 +7,11 @@ use std::path::{Path, PathBuf};
 use std::sync::{Barrier, Mutex, MutexGuard};
 use std::time::Duration;
 
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcCompileResult, SfcParseOptions, begin_type_resolution_batch, compile_sfc,
     parse_sfc,
 };
-use vize_l0::{ToCompactString, cstr};
+use vize_shared_lib::{ToCompactString, cstr};
 
 /// A batch is process-wide: a test that opens one, or that expects a compile
 /// outside every batch, must not overlap another.
@@ -28,7 +28,7 @@ fn temp_project_dir() -> PathBuf {
         .duration_since(std::time::UNIX_EPOCH)
         .unwrap()
         .as_nanos();
-    let name = vize_l0::cstr!(
+    let name = vize_shared_lib::cstr!(
         "vize-sfc-imported-type-cache-{}-{nonce}",
         std::process::id()
     );
@@ -218,7 +218,7 @@ fn batch_workers_share_imported_types_without_changing_any_component() {
         .map(|(path, source)| compiled(source, path))
         .collect();
     // The barrel, its twelve models and `types.ts`, and the discovery inputs.
-    let discovery = vize_atelier_sfc::script::SfcTypeProject::discovery_inputs(&components[0].0)
+    let discovery = vize_compiler_sfc::script::SfcTypeProject::discovery_inputs(&components[0].0)
         .unwrap()
         .len();
     assert_eq!(alone[0].1.len(), 14 + discovery);

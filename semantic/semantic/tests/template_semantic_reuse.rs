@@ -13,13 +13,13 @@
 use oxc_ast::ast::Expression;
 use oxc_span::GetSpan;
 use serde_json::{Value, json};
-use vize_armature::{Parser, parser::TemplateSyntax};
+use vize_ast::{ExpressionNode, PropNode, RootNode, SimpleExpressionNode, TemplateChildNode};
 use vize_carton::{Allocator, CompactString, cstr};
-use vize_croquis::{
+use vize_parser::{Parser, parser::TemplateSyntax};
+use vize_semantic::{
     Drawer, DrawerOptions, drawer::collect_template_semantic_reuse, sfc::parse_sfc,
 };
-use vize_l0::profiler::global_profiler;
-use vize_relief::{ExpressionNode, PropNode, RootNode, SimpleExpressionNode, TemplateChildNode};
+use vize_shared_lib::profiler::global_profiler;
 
 const SCRIPT: &str = "<script setup lang=\"ts\">const holder = { value: 1, $listeners: {} }; const items = [holder]; const consume = (...args: unknown[]) => args; const handler = (event: unknown) => consume(event);</script>";
 const CONTROLS: &[(&str, &str)] = &[

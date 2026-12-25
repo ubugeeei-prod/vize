@@ -3,7 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { root, sha256 } from "./css-external-target-reference.ts";
 
-export const fixture = path.join(root, "crates/vize_patina/tests/fixtures/issue-7976-universal");
+export const fixture = path.join(root, "linter/linter/tests/fixtures/issue-7976-universal");
 
 export function universalCorpus() {
   const source = JSON.parse(fs.readFileSync(path.join(fixture, "source.json"), "utf8"));

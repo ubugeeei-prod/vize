@@ -1,6 +1,6 @@
 use alloc::vec::Vec as StdVec;
 
-use vize_l2::op::{Attribute, BindOp, BindingOp, OnOp};
+use vize_ir_l2::op::{Attribute, BindOp, BindingOp, OnOp};
 
 use super::super::EmitError;
 use super::super::props::{Piece, pieces};

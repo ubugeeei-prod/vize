@@ -19,15 +19,16 @@ fn object_wrap_config_and_cli_overrides_format_the_reported_source() {
     ] {
         let project = tempfile::tempdir().unwrap();
         let root = project.path();
-        let config =
-            vize_l0::cstr!("export default {{ fmt: {{ objectWrap: \"{configured}\" }} }};\n");
+        let config = vize_shared_lib::cstr!(
+            "export default {{ fmt: {{ objectWrap: \"{configured}\" }} }};\n"
+        );
         write(root, "vite.config.mjs", &config);
         for (file, original, expected) in [
             ("case.ts", source.into(), expected.into()),
             (
                 "Case.vue",
-                vize_l0::cstr!("<script setup lang=\"ts\">\n{source}</script>\n"),
-                vize_l0::cstr!("<script setup lang=\"ts\">\n{expected}</script>\n"),
+                vize_shared_lib::cstr!("<script setup lang=\"ts\">\n{source}</script>\n"),
+                vize_shared_lib::cstr!("<script setup lang=\"ts\">\n{expected}</script>\n"),
             ),
         ] {
             write(root, file, &original);

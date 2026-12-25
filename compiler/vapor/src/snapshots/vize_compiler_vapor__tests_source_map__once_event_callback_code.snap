@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_vapor/src/tests_source_map.rs
+source: compiler/vapor/src/tests_source_map.rs
 expression: code
 ---
 import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, on as _on, template as _template } from 'vue';

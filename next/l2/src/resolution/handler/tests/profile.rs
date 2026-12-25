@@ -2,7 +2,7 @@ use super::{
     Allocator, DescriptorOptions, NativeHandlerInput, Outer, ResolutionErrorKind,
     SelectedTemplateComponent, Vue, VueDialect, VueVersion, resolve_handler,
 };
-use vize_l1::embed::Lang;
+use vize_ir_l1::embed::Lang;
 
 #[test]
 fn original_ts_profile_is_intrinsic_and_type_annotations_remain_precise_refusals() {
@@ -23,7 +23,7 @@ fn original_ts_profile_is_intrinsic_and_type_annotations_remain_precise_refusals
             DescriptorOptions {
                 version: VueVersion::V3,
                 dialect: VueDialect::Vue,
-                template: vize_l1::markup::SurfaceParseOptions::default(),
+                template: vize_ir_l1::markup::SurfaceParseOptions::default(),
             },
         );
         let selected =

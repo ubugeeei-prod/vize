@@ -6,9 +6,9 @@ use super::{
     should_format_expression_with_head,
 };
 use crate::options::FormatOptions;
-use vize_l0::{String, ToCompactString, cstr};
-use vize_l1::framework::vue::version::v3::DirectiveKind;
-use vize_l1::markup::DirectivePrefix;
+use vize_ir_l1::framework::vue::version::v3::DirectiveKind;
+use vize_ir_l1::markup::DirectivePrefix;
+use vize_shared_lib::{String, ToCompactString, cstr};
 
 pub(crate) fn normalize_attribute_with_vue_version(
     name: &str,

@@ -1,7 +1,7 @@
 use std::fs;
 
 use tower_lsp::lsp_types::{CompletionResponse, CompletionTextEdit, Url};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::CompletionService;
 use crate::{ide::IdeContext, server::ServerState};
@@ -124,7 +124,7 @@ fn imported_declared_events(child: &str) -> Vec<String> {
                 item.kind,
                 Some(tower_lsp::lsp_types::CompletionItemKind::EVENT)
             );
-            let expected = vize_l0::cstr!("{}=\"$1\"", item.label);
+            let expected = vize_shared_lib::cstr!("{}=\"$1\"", item.label);
             assert_eq!(item.insert_text.as_deref(), Some(expected.as_str()));
             item.label.into()
         })

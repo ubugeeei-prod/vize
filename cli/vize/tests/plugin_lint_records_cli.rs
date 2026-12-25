@@ -88,7 +88,7 @@ fn lint(source: &str, locale: &str) -> Vec<Value> {
     fs::write(dir.path().join("Probe.vue"), source).unwrap();
     let output = Command::new(env!("CARGO_BIN_EXE_vize"))
         .current_dir(dir.path())
-        .env("VIZE_TEST_PLUGIN_SDK", repo("npm/plugin-sdk/v2.js"))
+        .env("VIZE_TEST_PLUGIN_SDK", repo("linter/plugin-sdk/v2.js"))
         .env("VIZE_CONFIG_CACHE", "0")
         .args(["lint", "Probe.vue", "--format", "json"])
         .output()

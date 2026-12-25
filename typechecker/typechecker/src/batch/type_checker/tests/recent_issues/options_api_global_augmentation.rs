@@ -4,7 +4,7 @@
 use super::super::{BatchTypeChecker, relative_path, resolve_test_tsgo_binary};
 use super::real_vue::create_project_case;
 use crate::batch::{BatchTypeCheckerOptions, TypeChecker};
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 const AUGMENTATION: &str = r#"import 'vue';
 declare module 'vue' {

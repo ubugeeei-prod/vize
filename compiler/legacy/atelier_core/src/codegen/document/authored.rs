@@ -16,7 +16,7 @@
 
 use core::cell::Cell;
 
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use super::EmitDocument;
 
@@ -27,7 +27,7 @@ pub type ComposedPoints = Vec<(usize, usize)>;
 /// The map pass of a composing compile: it takes the finished document and
 /// its template, hands the links on to whoever composes them, and returns
 /// the map the compile reports (none to speak of: the links went ahead).
-pub type Composer = fn(&EmitDocument, &str) -> vize_l0::String;
+pub type Composer = fn(&EmitDocument, &str) -> vize_shared_lib::String;
 
 /// The template a composing compile maps: its address and length, and the
 /// pass its map takes instead of being serialized.
@@ -97,7 +97,7 @@ pub fn authored_offset(authored: &str, source_text: &str) -> Option<u32> {
 /// compile, what its [`Composing`] scope's map pass returns.
 #[cold]
 #[inline(never)]
-pub fn recorded_map(doc: &EmitDocument, filename: &str, source: &str) -> vize_l0::String {
+pub fn recorded_map(doc: &EmitDocument, filename: &str, source: &str) -> vize_shared_lib::String {
     match COMPOSING.try_with(Cell::get) {
         Ok(Some((_, _, compose))) => compose(doc, source),
         _ => doc.source_map(filename, source),
@@ -173,9 +173,9 @@ pub fn anchor_binding_read(read: &mut EmitDocument, tag: u32) {
 #[inline(never)]
 pub fn anchor_composed_aliases(
     doc: &mut EmitDocument,
-    binding: &vize_l2::op::ForBinding<'_>,
+    binding: &vize_ir_l2::op::ForBinding<'_>,
     authored: [Option<&str>; 3],
-    aliases: &[Option<vize_l0::String>; 3],
+    aliases: &[Option<vize_shared_lib::String>; 3],
 ) {
     if !matches!(COMPOSING.try_with(Cell::get), Ok(Some(_))) {
         return;

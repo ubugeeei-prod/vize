@@ -9,8 +9,8 @@ use oxc_ast::ast::CommentKind;
 pub mod project;
 
 use tower_lsp::lsp_types::{FoldingRange, FoldingRangeKind};
-use vize_l0::line_index::LineBreaks;
-use vize_l1_to_l2::native_file::NativeSfc;
+use vize_ir_l1_to_l2::native_file::NativeSfc;
+use vize_shared_lib::line_index::LineBreaks;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SfcFoldingRefusal {

@@ -5,8 +5,8 @@
 
 use crate::op::{AndOp, BindingOp, DynamicName, ForOp, IfOp, Op};
 use crate::walk::PageWalk;
-use vize_l0::ensure_sufficient_stack;
-use vize_l0::id::NodeId;
+use vize_shared_lib::ensure_sufficient_stack;
+use vize_shared_lib::id::NodeId;
 
 use super::expr::score;
 use super::{ComplexityAnalysis, Contribution, DecisionKind};
@@ -233,7 +233,7 @@ fn dynamic_name(
 
 /// Rule `scoped-slot`: recorded for the breakdown, no increment.
 fn scoped_slot(
-    span: vize_l0::Span,
+    span: vize_shared_lib::Span,
     id: Option<NodeId>,
     depth: u32,
     facts: &mut ComplexityAnalysis,

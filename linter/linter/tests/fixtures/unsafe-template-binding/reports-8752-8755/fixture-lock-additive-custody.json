@@ -7,7 +7,7 @@
   "afterSha256": "f83208b48ac69a7fd603384bb4962d0da0116b04ff2b19793daa2a63dc5378db",
   "addedKeys": {
     "importers": [
-      "crates/vize_patina/tests/fixtures/unsafe-template-binding/reports-8752-8755"
+      "linter/linter/tests/fixtures/unsafe-template-binding/reports-8752-8755"
     ],
     "packages": [
       "vue-router@5.3.1"

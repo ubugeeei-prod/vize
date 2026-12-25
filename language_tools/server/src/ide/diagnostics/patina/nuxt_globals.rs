@@ -1,8 +1,8 @@
 //! Nuxt auto-import names for `vue/no-undefined-refs`, as `vize lint` applies them.
 
 use tower_lsp::lsp_types::Url;
-use vize_l0::String;
-use vize_patina::Linter;
+use vize_linter::Linter;
+use vize_shared_lib::String;
 
 use crate::server::{NuxtTemplateNames, ServerState};
 

@@ -1,7 +1,7 @@
 //! Precomputed legacy-template callback dispatch.
 
 use super::{Rule, RuleHooks};
-use vize_l0::SmallVec;
+use vize_shared_lib::SmallVec;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub(crate) struct IndexedHookMask {

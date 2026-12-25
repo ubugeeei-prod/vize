@@ -47,7 +47,7 @@ void test("input-label native contract pins all six whole originals and rejects 
   }
   const originals = JSON.parse(
     fs.readFileSync(
-      path.join(root, "crates/vize_patina/tests/fixtures/lint-history/cases.json"),
+      path.join(root, "linter/linter/tests/fixtures/lint-history/cases.json"),
       "utf8",
     ),
   ).filter((wire: { rule: string }) => wire.rule === "a11y/form-control-has-label");
@@ -73,7 +73,7 @@ void test("input-label native contract pins all six whole originals and rejects 
 void test("inline-style native contract pins both whole originals and its exact context refusal", () => {
   const originals = JSON.parse(
     fs.readFileSync(
-      path.join(root, "crates/vize_patina/tests/fixtures/lint-history/cases.json"),
+      path.join(root, "linter/linter/tests/fixtures/lint-history/cases.json"),
       "utf8",
     ),
   ).filter(

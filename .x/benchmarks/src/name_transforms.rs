@@ -1,11 +1,11 @@
 //! Standalone consumer of the actual foundation crate, used by the paired driver.
 use std::{error::Error, hint::black_box, time::Instant};
-use vize_l0::general::{camelize, capitalize, hyphenate, to_handler_key};
+use vize_shared_lib::general::{camelize, capitalize, hyphenate, to_handler_key};
 
 #[cfg(feature = "allocation-probe")]
 #[global_allocator]
-static ALLOCATOR: vize_l0::profiler::ProfilingAllocator<std::alloc::System> =
-    vize_l0::profiler::ProfilingAllocator::from_allocator(std::alloc::System);
+static ALLOCATOR: vize_shared_lib::profiler::ProfilingAllocator<std::alloc::System> =
+    vize_shared_lib::profiler::ProfilingAllocator::from_allocator(std::alloc::System);
 
 fn inputs(shape: &str) -> Result<Vec<String>, Box<dyn Error>> {
     let names = match shape {
@@ -60,7 +60,7 @@ fn hex(bytes: &[u8]) -> String {
     result
 }
 
-fn run(function: fn(&str) -> vize_l0::String, names: &[String], rounds: usize) -> usize {
+fn run(function: fn(&str) -> vize_shared_lib::String, names: &[String], rounds: usize) -> usize {
     let mut checksum = 0usize;
     for _ in 0..rounds {
         for name in names {
@@ -123,8 +123,8 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     #[cfg(feature = "allocation-probe")]
     {
-        vize_l0::profiler::reset_allocation_counters();
-        vize_l0::profiler::set_allocation_tracking_enabled(true);
+        vize_shared_lib::profiler::reset_allocation_counters();
+        vize_shared_lib::profiler::set_allocation_tracking_enabled(true);
     }
     let cpu_start = process_cpu_ns()?;
     let start = Instant::now();
@@ -134,10 +134,10 @@ fn main() -> Result<(), Box<dyn Error>> {
         .checked_sub(cpu_start)
         .ok_or("CPU clock regressed")?;
     #[cfg(feature = "allocation-probe")]
-    vize_l0::profiler::set_allocation_tracking_enabled(false);
+    vize_shared_lib::profiler::set_allocation_tracking_enabled(false);
 
     let allocation = if cfg!(feature = "allocation-probe") {
-        let snapshot = vize_l0::profiler::allocation_snapshot();
+        let snapshot = vize_shared_lib::profiler::allocation_snapshot();
         format!(
             "{{\"calls\":{},\"requestedBytes\":{},\"releasedBytes\":{}}}",
             snapshot.allocation_calls(),

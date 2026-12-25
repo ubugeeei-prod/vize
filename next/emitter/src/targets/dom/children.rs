@@ -1,7 +1,7 @@
 //! Encode L3's already grouped child sequences.
 
-use vize_l2::op::Op;
-use vize_l3::decision::dom::{DomChild, DomText};
+use vize_ir_l2::op::Op;
+use vize_ir_l3::decision::dom::{DomChild, DomText};
 
 use super::write::{helper, quoted, spell};
 use super::{DomError, DomErrorKind, Emitter, ExpressionWriter, LinkSink};

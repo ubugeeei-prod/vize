@@ -4,8 +4,8 @@
 )]
 use super::*;
 use crate::script_parse::collect_script_parse_diagnostics;
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
-use vize_l0::{Allocator, SourceRoot};
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_shared_lib::{Allocator, SourceRoot};
 
 #[test]
 fn incompatible_editor_grammar_refuses_even_when_the_source_has_no_errors() {

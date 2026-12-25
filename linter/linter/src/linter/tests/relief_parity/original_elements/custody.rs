@@ -3,10 +3,10 @@ use crate::diagnostic::LintDiagnostic;
 use crate::linter::{LintResult, Linter};
 use crate::markup::L2Markup;
 use crate::rule::RuleRegistry;
-use vize_atelier_jsx::{
+use vize_compiler_jsx::{
     JsxLang, lower_source_with_lint_syntax, lower_source_with_lint_syntax_for_vdom,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 fn combined(original: bool) -> Linter {
     let mut registry = RuleRegistry::new();
@@ -157,8 +157,8 @@ fn original_and_prepared_tsrx_regions_keep_fixed_complete_packets_and_raw_views_
         format!("{expected:?}")
     );
     let arena = Allocator::new();
-    let module = vize_l1::markup::tsrx::parse(&arena, source);
-    let artifacts = vize_l2::lang::tsrx::lower(&arena, &module).unwrap();
+    let module = vize_ir_l1::markup::tsrx::parse(&arena, source);
+    let artifacts = vize_ir_l2::lang::tsrx::lower(&arena, &module).unwrap();
     let region = artifacts.regions().first().unwrap();
     let raw = L2Markup::from_artifact(region.artifact());
     assert_eq!(
@@ -172,7 +172,7 @@ fn original_and_prepared_tsrx_regions_keep_fixed_complete_packets_and_raw_views_
     // only in the retained-TSRX feature lane, where every assertion below runs.
     #[cfg(feature = "retained-tsrx")]
     {
-        use vize_l1_to_l2::lower::tsrx::{RegionLowering, with_prepared};
+        use vize_ir_l1_to_l2::lower::tsrx::{RegionLowering, with_prepared};
         with_prepared(source, |prepared| {
             assert_eq!(
                 format!(

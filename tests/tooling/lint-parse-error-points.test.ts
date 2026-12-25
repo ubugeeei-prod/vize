@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { pairRuleLocationDivergences } from "../../tools/support/fixtures/lint_divergence/records.ts";
+import { pairRuleLocationDivergences } from "../../.x/support/fixtures/lint_divergence/records.ts";
 
 function record(
   column: number,

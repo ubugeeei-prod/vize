@@ -5,7 +5,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { assertCompilerSuccessors } from "../../tools/commands/fixtures/compiler-successors.ts";
+import { assertCompilerSuccessors } from "../../.x/commands/fixtures/compiler-successors.ts";
 import {
   compilerCssApiReport,
   compilerCssApiSources,
@@ -21,12 +21,14 @@ import {
   analyzeLegacyFix,
   failingProducts,
   legacyProducts,
-} from "../../tools/support/compat/github/report-legacy-fix-fixtures.ts";
+} from "../../.x/support/compat/github/report-legacy-fix-fixtures.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
+import { beforeRoleNames, recordedPath } from "../../.x/support/role-move-source.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const manifestPath = "tests/_fixtures/differential/compiler/manifest.json";
 const read = (file) =>
-  fs.existsSync(path.join(root, file)) ? fs.readFileSync(path.join(root, file)) : null;
+  fs.existsSync(recordedSource(file)) ? fs.readFileSync(recordedSource(file)) : null;
 const from = (revision, file) => {
   try {
     return execFileSync("git", ["show", `${revision}:${file}`], {
@@ -45,7 +47,7 @@ const frozenProducer = "crates/vize_croquis/src/sfc/css_transform.rs";
 const frozen = fs.readFileSync(path.join(root, "tests/_fixtures/byte-custody", frozenProducer));
 assert.deepEqual(frozen, from(fixed, frozenProducer));
 const before = JSON.parse(from(baseline, manifestPath)),
-  current = JSON.parse(read(manifestPath));
+  current = JSON.parse(beforeRoleNames(String(read(manifestPath))));
 // Keep the entire original envelope: future independent registrations cannot
 // become part of the historical CSS-only source permission.
 const cssOnly = Buffer.from(JSON.stringify({ ...before, cssApiCases: current.cssApiCases }));
@@ -191,11 +193,16 @@ await test("binding registration preserves every previous compiler row and pins 
     change(changed);
     assert.throws(() => assertPreservedCompilerCase(changed, predecessor));
   }
-  for (const pack of before.runtimePacks)
-    assert.deepEqual(
-      current.runtimePacks.find((candidate) => candidate.path === pack.path),
-      pack,
+  for (const pack of before.runtimePacks) {
+    const live = current.runtimePacks.find((candidate) => candidate.path === pack.path);
+    // A pack that names its sources is compared with the names they had then.
+    const named = String(read(`tests/_fixtures/differential/compiler/${pack.path}`)).replace(
+      /(?<=")[\w.@-]+(?:\/[\w.@-]+)+(?=")/gu,
+      (name) => (fs.existsSync(path.join(root, name)) ? recordedPath(name) : name),
     );
+    const sha256 = createHash("sha256").update(named).digest("hex");
+    assert.deepEqual({ ...live, sha256 }, pack);
+  }
   assert.deepEqual(newCss.slice(0, oldCss.length), oldCss);
   const loaded = loadCompilerCssApiCases(newCss, read);
   const entry = loaded.find((row) => row.id === "compiler/css/v-bind-source-map-10712");

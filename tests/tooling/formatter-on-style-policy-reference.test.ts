@@ -6,7 +6,7 @@ import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { asRecord } from "../../tools/support/json-value.ts";
+import { asRecord } from "../../.x/support/json-value.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 interface ReferenceLinter {
@@ -15,7 +15,7 @@ interface ReferenceLinter {
 }
 
 test("pinned official v-on longform fixes the complete original configured SFC and is a fixed point", () => {
-  const require = createRequire(join(root, "tools/benchmarks/scripts/package.json"));
+  const require = createRequire(join(root, ".x/benchmarks/scripts/package.json"));
   for (const [name, version] of Object.entries({
     eslint: "10.4.1",
     "eslint-plugin-vue": "10.9.2",

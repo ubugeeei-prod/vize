@@ -126,16 +126,16 @@ fn original_longform_fix_conflicts_explicitly_until_normalization_is_disabled() 
 
     // This existing standalone output is the concrete cycle witness. The
     // consumer fix does not change either individual formatter option.
-    let shorthand = vize_glyph::format_sfc(&fixed, &vize_glyph::FormatOptions::default())
+    let shorthand = vize_formatter::format_sfc(&fixed, &vize_formatter::FormatOptions::default())
         .unwrap()
         .code;
     assert_eq!(
         shorthand.as_str(),
         "<template>\n  <a :title.prop=\"t\"></a>\n</template>\n"
     );
-    let linter = vize_patina::Linter::with_preset(vize_patina::LintPreset::Incremental)
+    let linter = vize_linter::Linter::with_preset(vize_linter::LintPreset::Incremental)
         .with_additional_rules(vec![RULE.into()])
-        .with_v_bind_style(vize_patina::rules::vue::VBindStyleOption::Longform);
+        .with_v_bind_style(vize_linter::rules::vue::VBindStyleOption::Longform);
     assert_eq!(
         linter.lint_template(&fixed, "VBindProp.vue").warning_count,
         0
@@ -316,9 +316,10 @@ fn entry_preset_does_not_replace_the_actual_base_preset_authority() {
             );
         } else {
             assert_eq!(fs::read_to_string(&file).unwrap(), fixed);
-            let shorthand = vize_glyph::format_sfc(&fixed, &vize_glyph::FormatOptions::default())
-                .unwrap()
-                .code;
+            let shorthand =
+                vize_formatter::format_sfc(&fixed, &vize_formatter::FormatOptions::default())
+                    .unwrap()
+                    .code;
             fs::write(&file, shorthand.as_bytes()).unwrap();
             let output = run(
                 root,
@@ -353,7 +354,7 @@ fn disabled_unselected_and_shorthand_policies_keep_existing_formatter_output() {
     let root = project.path();
     fs::create_dir(root.join("src")).unwrap();
     let source = fixed_original();
-    let expected = vize_glyph::format_sfc(&source, &vize_glyph::FormatOptions::default())
+    let expected = vize_formatter::format_sfc(&source, &vize_formatter::FormatOptions::default())
         .unwrap()
         .code;
     for linter in [

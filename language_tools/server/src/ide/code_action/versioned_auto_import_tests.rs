@@ -35,7 +35,7 @@ fn body_edit(
         captured,
         &script.content,
         script.loc.start,
-        &[vize_patina::TextEdit::insert(
+        &[vize_linter::TextEdit::insert(
             0,
             "import MyButton from './MyButton.vue'\n",
         )],
@@ -79,7 +79,7 @@ fn script_body_adapter_refuses_wrong_spans_without_crossing_into_template() {
             captured,
             &script.content,
             script.loc.start,
-            &[vize_patina::TextEdit::insert(offset, "x")],
+            &[vize_linter::TextEdit::insert(offset, "x")],
         )
     });
     eprintln!("whole invalid script insertion outcomes: {outcomes:#?}");
@@ -90,7 +90,7 @@ fn script_body_adapter_refuses_wrong_spans_without_crossing_into_template() {
             captured,
             "foreign body",
             script.loc.start,
-            &[vize_patina::TextEdit::insert(0, "x")]
+            &[vize_linter::TextEdit::insert(0, "x")]
         )
         .is_none()
     );
@@ -100,7 +100,7 @@ fn script_body_adapter_refuses_wrong_spans_without_crossing_into_template() {
             captured,
             &script.content,
             usize::MAX,
-            &[vize_patina::TextEdit::insert(0, "x")]
+            &[vize_linter::TextEdit::insert(0, "x")]
         )
         .is_none()
     );

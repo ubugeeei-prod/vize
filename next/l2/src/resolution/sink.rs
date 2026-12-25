@@ -1,7 +1,7 @@
 //! Internal reference events; binding policy runs in the owning sink.
 
 use alloc::vec::Vec;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 use super::{BindingLookup, Occurrence, ResolutionError, ResolutionErrorKind, Usage, walk};
 use crate::expr::JsExpr;

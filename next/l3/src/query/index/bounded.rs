@@ -5,7 +5,7 @@ use crate::{
     query::{EdgeKinds, EdgePattern, GraphError, ReachQuery},
 };
 use core::ops::ControlFlow;
-use vize_l0::{FxHashSet, SmallVec};
+use vize_shared_lib::{FxHashSet, SmallVec};
 
 /// Repeat one directed relationship pattern over an inclusive range of lengths.
 /// A range with its minimum above its maximum has no matches.

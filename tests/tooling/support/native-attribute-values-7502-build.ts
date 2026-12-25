@@ -30,7 +30,7 @@ export const cargoArgs7502 = [
   "--profile",
   "ci",
   "-p",
-  "vize_atelier_sfc",
+  "vize_compiler_sfc",
   "--test",
   name,
   "--message-format=json-render-diagnostics",

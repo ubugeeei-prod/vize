@@ -27,7 +27,7 @@ export const rowsRequiringExecutedEvidence = new Set([
 const toolingTestCiEvidence: Evidence = {
   kind: "ci",
   label: "test-scripts runs tests/tooling with VIZE_TEST_REQUIRE_TSGO=1",
-  path: "tools/config/vite-plus/tasks/test-benchmark.ts",
+  path: ".x/config/vite-plus/tasks/test-benchmark.ts",
   requiredText: [
     [
       'program: "node",',
@@ -37,8 +37,8 @@ const toolingTestCiEvidence: Evidence = {
     ].join("\n"),
     '"tests/tooling/*.test.ts"',
     '"tests/tooling/*.test.mjs"',
-    '"tests/tooling/davinci/*.test.ts"',
-    '"tests/tooling/davinci/*.test.mjs"',
+    '"tests/tooling/next/*.test.ts"',
+    '"tests/tooling/next/*.test.mjs"',
   ],
 };
 
@@ -54,7 +54,7 @@ export const matrix: MatrixRow[] = [
     evidence: [
       {
         kind: "file",
-        path: "crates/vize/tests/check_text_diagnostics_cli.rs",
+        path: "cli/vize/tests/check_text_diagnostics_cli.rs",
         requiredText: [
           "const count: string = 0;",
           "Type 'number' is not assignable to type 'string'.",
@@ -82,7 +82,7 @@ export const matrix: MatrixRow[] = [
     evidence: [
       {
         kind: "file",
-        path: "crates/vize_canon/src/sfc_typecheck/tests/fallthrough_ranges.rs",
+        path: "typechecker/typechecker/src/sfc_typecheck/tests/fallthrough_ranges.rs",
         requiredText: [
           "fallthrough_diagnostic_range_uses_authored_template_offsets",
           "diagnostic.start > script_start",
@@ -164,7 +164,7 @@ export const matrix: MatrixRow[] = [
     evidence: [
       {
         kind: "file",
-        path: "editors/vscode/test/suite/real-scenario.cjs",
+        path: "language_tools/editors/vscode/test/suite/real-scenario.cjs",
         requiredText: ["refSurfaceHovers", "Ref<unknown>|ComputedRef<unknown>|MaybeRef<unknown>"],
       },
       vscodeHostCiEvidence,
@@ -177,7 +177,7 @@ export const matrix: MatrixRow[] = [
     evidence: [
       {
         kind: "file",
-        path: "editors/vscode/test/suite/real-scenario.cjs",
+        path: "language_tools/editors/vscode/test/suite/real-scenario.cjs",
         requiredText: [
           "componentContractHovers",
           "__vizeComponentMarker|__vizeRawProps|\\$ComponentConstructor",
@@ -185,7 +185,7 @@ export const matrix: MatrixRow[] = [
       },
       {
         kind: "file",
-        path: "editors/vscode/test/suite/real-scenario-expected.cjs",
+        path: "language_tools/editors/vscode/test/suite/real-scenario-expected.cjs",
         requiredText: [
           "const ContractChild: VueComponent",
           "props: { label: string; count?: number };",
@@ -297,7 +297,7 @@ export const matrix: MatrixRow[] = [
     evidence: [
       {
         kind: "file",
-        path: "editors/nvim/test/ref_surface_hover.lua",
+        path: "language_tools/editors/nvim/test/ref_surface_hover.lua",
         requiredText: [
           "degraded to an unknown reactive type",
           "script ref hover",
@@ -306,7 +306,7 @@ export const matrix: MatrixRow[] = [
       },
       {
         kind: "file",
-        path: "editors/nvim/test/vize_e2e_expected.lua",
+        path: "language_tools/editors/nvim/test/vize_e2e_expected.lua",
         requiredText: [
           "ref_surface_hovers",
           "const count: Ref<number, number>",
@@ -329,7 +329,7 @@ export const matrix: MatrixRow[] = [
     evidence: [
       {
         kind: "file",
-        path: "editors/nvim/test/component_contract_hover.lua",
+        path: "language_tools/editors/nvim/test/component_contract_hover.lua",
         requiredText: [
           "leaked generated component carrier types",
           "component contract import hover",
@@ -338,7 +338,7 @@ export const matrix: MatrixRow[] = [
       },
       {
         kind: "file",
-        path: "editors/nvim/test/vize_e2e_expected.lua",
+        path: "language_tools/editors/nvim/test/vize_e2e_expected.lua",
         requiredText: [
           "component_contract_hovers",
           "const ContractChild: VueComponent",

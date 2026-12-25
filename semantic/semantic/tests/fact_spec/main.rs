@@ -3,7 +3,7 @@
 //! Every artifact is analyzed by production (`analyze_sfc_descriptor`, the
 //! `full` options every lint/check consumer uses) with the `UndefinedRefs`
 //! input trace armed, then each group's table is compared by exact equality
-//! with the naive evaluator of its spec (`vize_croquis::facts::spec`).
+//! with the naive evaluator of its spec (`vize_semantic::facts::spec`).
 //!
 //! Planes, each with its scope proof:
 //!
@@ -30,7 +30,7 @@ mod generic_reads;
 use std::path::{Path, PathBuf};
 
 use runner::{Planes, collect_vue_files, run_source};
-use vize_croquis::facts::spec::reactivity;
+use vize_semantic::facts::spec::reactivity;
 
 fn matrix_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../tests/fixtures/davinci-matrix")
@@ -177,16 +177,16 @@ const element = ref(null);
 
 #[test]
 fn unused_bindings_require_the_inline_template_view() {
-    use vize_atelier_sfc::croquis::{SfcCroquisOptions, analyze_sfc_descriptor};
-    use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
-    use vize_croquis::facts::{Analysis, AnalysisConsumer, CroquisFacts, Demand, UnusedBindings};
+    use vize_compiler_sfc::croquis::{SfcCroquisOptions, analyze_sfc_descriptor};
+    use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+    use vize_semantic::facts::{Analysis, AnalysisConsumer, CroquisFacts, Demand, UnusedBindings};
 
     struct Reader;
     impl AnalysisConsumer for Reader {
         const NAME: &'static str = "test/unused-template-view";
         const DEMAND: Demand = Demand::NONE.with(UnusedBindings::ID);
     }
-    let names = |croquis: &vize_croquis::Croquis| {
+    let names = |croquis: &vize_semantic::Croquis| {
         let mut facts = CroquisFacts::new(croquis);
         let view = facts.prepare::<Reader>();
         view.get::<UnusedBindings>()
@@ -203,7 +203,7 @@ fn unused_bindings_require_the_inline_template_view() {
     assert_eq!(names(&incomplete).len(), 0);
 
     let allocator = vize_carton::Allocator::new();
-    let (root, errors) = vize_armature::Parser::new(
+    let (root, errors) = vize_parser::Parser::new(
         &allocator,
         descriptor.template.as_ref().unwrap().content.as_ref(),
     )

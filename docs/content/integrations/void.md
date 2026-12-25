@@ -72,7 +72,7 @@ The [language server](../guide/language-server.md) uses the same `tsconfig.json`
 
 ## How this is tested
 
-CI builds a pinned Void 1.1.12 app with `@void/vue` (`tools/support/compat/void/fixtures/void-vue`) on every change to the Vite plugin or native compiler. It checks:
+CI builds a pinned Void 1.1.12 app with `@void/vue` (`.x/support/compat/void/fixtures/void-vue`) on every change to the Vite plugin or native compiler. It checks:
 
 - production build, and SSR in `vite preview` on workerd (including route CSS and a KV binding);
 - dev SSR, hydration, and HMR that keeps state;

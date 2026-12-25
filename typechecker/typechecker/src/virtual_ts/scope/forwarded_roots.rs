@@ -12,7 +12,7 @@
 //! own no diagnostics: the root's mapped prop checks report every problem.
 
 use vize_carton::{CompactString, FxHashSet, String, append, cstr};
-use vize_croquis::{Croquis, analysis::ComponentUsage};
+use vize_semantic::{Croquis, analysis::ComponentUsage};
 
 use crate::virtual_ts::{
     component_reference::resolved_component_binding_reference,
@@ -48,7 +48,7 @@ pub(super) fn emit_forwarded_root_probes(
     root_starts: &[u32],
 ) -> Option<String> {
     let mut forwarded = String::default();
-    for (index, usage) in vize_croquis::facts::component_usage_slice(ctx.summary)
+    for (index, usage) in vize_semantic::facts::component_usage_slice(ctx.summary)
         .iter()
         .filter(|usage| root_starts.contains(&usage.start))
         .enumerate()

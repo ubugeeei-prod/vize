@@ -108,17 +108,17 @@ impl DirectoryMarkerCache {
         let Ok(metadata) = directory.metadata() else {
             return uncached_directory_markers(directory).unwrap_or_default();
         };
-        vize_l0::micro_count!("fs.directory_metadata.calls", 1);
+        vize_shared_lib::micro_count!("fs.directory_metadata.calls", 1);
         let mut identity = DirectoryIdentity::capture(&metadata);
         if let Some(cached) = self.entries.get(directory)
             && cached.identity == identity
             && cached.generation == generation
         {
-            vize_l0::micro_count!("fs.directory_marker_cache.hits", 1);
+            vize_shared_lib::micro_count!("fs.directory_marker_cache.hits", 1);
             return cached.markers;
         }
 
-        vize_l0::micro_count!("fs.directory_marker_cache.misses", 1);
+        vize_shared_lib::micro_count!("fs.directory_marker_cache.misses", 1);
         // A scan racing a directory-entry mutation cannot certify either
         // generation. Retry the new generation once, then return a fresh
         // uncached observation rather than retaining an ambiguous result.
@@ -130,7 +130,7 @@ impl DirectoryMarkerCache {
             let Ok(after) = directory.metadata() else {
                 return DirectoryMarkers::default();
             };
-            vize_l0::micro_count!("fs.directory_metadata.calls", 1);
+            vize_shared_lib::micro_count!("fs.directory_metadata.calls", 1);
             let after = DirectoryIdentity::capture(&after);
             let Some(after_generation) = self.changes.generation(directory) else {
                 return markers;
@@ -187,12 +187,12 @@ fn document_root_with_markers<'a>(
     workspace: &'a Path,
     cache: Option<&DirectoryMarkerCache>,
 ) -> &'a Path {
-    vize_l0::micro_span!("maestro.project.document_root", {
+    vize_shared_lib::micro_span!("maestro.project.document_root", {
         let mut directory = path.parent().unwrap_or(workspace);
         let mut package_root = None;
         let mut vite_root = None;
         while directory.starts_with(workspace) {
-            vize_l0::micro_count!("fs.directory_scan.calls", 1);
+            vize_shared_lib::micro_count!("fs.directory_scan.calls", 1);
             let markers = cache.map_or_else(
                 || uncached_directory_markers(directory).unwrap_or_default(),
                 |cache| cache.markers(directory),
@@ -259,10 +259,10 @@ fn uncached_directory_markers(directory: &Path) -> std::io::Result<DirectoryMark
 }
 
 fn standard_directory_markers(directory: &Path) -> std::io::Result<DirectoryMarkers> {
-    vize_l0::micro_count!("fs.read_dir.calls", 1);
+    vize_shared_lib::micro_count!("fs.read_dir.calls", 1);
     let mut markers = DirectoryMarkers::default();
     for entry in std::fs::read_dir(directory)?.flatten() {
-        vize_l0::micro_count!("fs.read_dir.entries", 1);
+        vize_shared_lib::micro_count!("fs.read_dir.entries", 1);
         if markers.observe(&entry.file_name()) {
             break;
         }

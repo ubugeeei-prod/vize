@@ -1,6 +1,6 @@
 //! Shared helper functions for HTML conformance rules.
 
-use vize_relief::{ElementNode, ElementType, TemplateChildNode};
+use vize_ast::{ElementNode, ElementType, TemplateChildNode};
 
 pub use crate::tag_policy::DEPRECATED_ELEMENTS;
 

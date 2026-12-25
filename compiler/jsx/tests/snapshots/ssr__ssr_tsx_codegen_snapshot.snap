@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_jsx/tests/ssr.rs
+source: compiler/jsx/tests/ssr.rs
 expression: "snapshot_lang_cases(&cases, ssr_code)"
 ---
 ## tsx ssr

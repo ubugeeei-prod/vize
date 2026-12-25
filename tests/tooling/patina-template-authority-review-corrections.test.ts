@@ -33,7 +33,7 @@ assert.equal(proofJson.length, overlay.proof.uncompressedBytes);
 assert.equal(hash(proofJson), overlay.proof.uncompressedSha256);
 const fixture = JSON.parse(String(proofJson));
 
-const packageManifest = path.join(root, "tools/benchmarks/scripts/package.json");
+const packageManifest = path.join(root, ".x/benchmarks/scripts/package.json");
 const requireProvider = createRequire(
   process.env.VIZE_LEGACY_API_PROVIDER_MANIFEST ?? packageManifest,
 );

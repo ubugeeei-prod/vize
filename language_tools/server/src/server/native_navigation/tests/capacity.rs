@@ -4,7 +4,7 @@ use super::{error, json, send, service};
 fn native_worker_capacity_has_a_complete_json_rpc_refusal_without_eviction() {
     let mut service = service();
     for index in 0..17 {
-        let uri = vize_l0::cstr!("file:///wire-capacity-{index}.js");
+        let uri = vize_shared_lib::cstr!("file:///wire-capacity-{index}.js");
         assert_eq!(
             send(
                 &mut service,

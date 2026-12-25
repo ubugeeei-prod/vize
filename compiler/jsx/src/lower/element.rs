@@ -2,8 +2,8 @@
 
 use oxc_ast::ast::{JSXAttributeItem, JSXElement, JSXElementName, JSXFragment};
 use oxc_span::{GetSpan, Span};
-use vize_l0::String;
-use vize_relief::{DirectiveNode, ElementNode, ElementType, PropNode};
+use vize_ast::{DirectiveNode, ElementNode, ElementType, PropNode};
+use vize_shared_lib::String;
 
 use super::{Lowerer, name};
 
@@ -26,8 +26,8 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
         let custom_element_tag =
             name::identifier_name(&opening.name).filter(|tag| self.is_babel_custom_element(tag));
         let bound_custom_element = custom_element_tag.is_some_and(|tag| {
-            !vize_l0::is_html_tag(tag)
-                && !vize_l0::is_svg_tag(tag)
+            !vize_shared_lib::is_html_tag(tag)
+                && !vize_shared_lib::is_svg_tag(tag)
                 && self.is_bound_jsx_identifier(&opening.name)
         });
         // A member-expression or bound predicate match is a value, so it becomes
@@ -116,9 +116,9 @@ impl<'a, 'm, 's: 'a> Lowerer<'a, 'm, 's> {
         directive.arg = Some(self.static_expr("is", span));
         directive.exp = Some(self.dyn_expr(span));
         if stable_component
-            && let Some(vize_relief::ExpressionNode::Simple(expression)) = &mut directive.exp
+            && let Some(vize_ast::ExpressionNode::Simple(expression)) = &mut directive.exp
         {
-            expression.const_type = vize_relief::ConstantType::CanSkipPatch;
+            expression.const_type = vize_ast::ConstantType::CanSkipPatch;
         }
         PropNode::Directive(self.boxed(directive))
     }

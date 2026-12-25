@@ -1,11 +1,11 @@
 //! Canonical construction for checked regions, in authored preorder.
 
 use oxc_span::GetSpan;
-use vize_l0::{Allocator, Span};
-use vize_l1::markup::tsrx::{
+use vize_ir_l1::markup::tsrx::{
     Attribute, AttributeValue, Block, Child, Element, For, Node, Region, RegionSite, TagName,
     TsrxModule,
 };
+use vize_shared_lib::{Allocator, Span};
 
 use super::nested::{self, Folded};
 use super::{TsrxIssue, TsrxIssueKind, expression, is_component, text};
@@ -152,7 +152,7 @@ fn element<'a>(
         TagName::Static(span) => (slice(cx, *span)?, None),
         TagName::Dynamic { span, expression } => (DYNAMIC_COMPONENT, Some((*span, expression))),
     };
-    let mut attributes = vize_l0::Vec::new_in(&cx.allocator);
+    let mut attributes = vize_shared_lib::Vec::new_in(&cx.allocator);
     for attribute in &element.attributes {
         if let Attribute::Named { span, name, value } = attribute {
             let value = match value {

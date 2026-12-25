@@ -12,11 +12,10 @@ fn mixed_layout_and_page_locations_retain_the_whole_group() {
         .diagnostics
         .iter()
         .find_map(|diagnostic| match &diagnostic.kind {
-            vize_croquis_cf::CrossFileDiagnosticKind::DuplicateElementId { id, locations }
-                if id == "shell" =>
-            {
-                Some(locations)
-            }
+            vize_semantic_project::CrossFileDiagnosticKind::DuplicateElementId {
+                id,
+                locations,
+            } if id == "shell" => Some(locations),
             _ => None,
         })
         .unwrap();
@@ -35,11 +34,10 @@ fn repeated_locations_in_one_alternative_are_never_filtered() {
         .diagnostics
         .iter()
         .find_map(|diagnostic| match &diagnostic.kind {
-            vize_croquis_cf::CrossFileDiagnosticKind::DuplicateElementId { id, locations }
-                if id == "auth-page" =>
-            {
-                Some(locations)
-            }
+            vize_semantic_project::CrossFileDiagnosticKind::DuplicateElementId {
+                id,
+                locations,
+            } if id == "auth-page" => Some(locations),
             _ => None,
         })
         .unwrap();
@@ -136,7 +134,7 @@ fn nested_parent_and_child_and_loop_errors_remain_reported() {
     let result = analyzer.analyze();
     assert!(result.diagnostics.iter().any(|diagnostic| matches!(
         diagnostic.kind,
-        vize_croquis_cf::CrossFileDiagnosticKind::NonUniqueIdInLoop { .. }
+        vize_semantic_project::CrossFileDiagnosticKind::NonUniqueIdInLoop { .. }
     )));
 }
 
@@ -148,7 +146,7 @@ fn private_render_carriers_preserve_the_original_semantic_debug_projection() {
         std::path::Path::new("src/pages/debug.vue"),
     )
     .unwrap();
-    let original = vize_l0::cstr!("{:?}", captured.analysis);
+    let original = vize_shared_lib::cstr!("{:?}", captured.analysis);
     for script in [None, Some(false), Some(true)] {
         captured.analysis.nuxt_static_render_script = script;
         if let Some(template) = captured.analysis.nuxt_render_template.as_mut() {
@@ -156,6 +154,6 @@ fn private_render_carriers_preserve_the_original_semantic_debug_projection() {
             template.opaque_structure = true;
             template.slot_outlets = 99;
         }
-        assert_eq!(vize_l0::cstr!("{:?}", captured.analysis), original);
+        assert_eq!(vize_shared_lib::cstr!("{:?}", captured.analysis), original);
     }
 }

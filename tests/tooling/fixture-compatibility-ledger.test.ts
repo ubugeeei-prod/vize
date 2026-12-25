@@ -9,11 +9,11 @@ import {
   createCompatibilityContext,
   readCompatibilityLedger,
   validateCompatibilityLedger,
-} from "../../tools/support/compat/fixtures/fixture-compatibility-ledger.ts";
+} from "../../.x/support/compat/fixtures/fixture-compatibility-ledger.ts";
 import {
   createCompatibilityReport,
   formatCompatibilityReport,
-} from "../../tools/support/compat/fixtures/fixture-compatibility-report.ts";
+} from "../../.x/support/compat/fixtures/fixture-compatibility-report.ts";
 import { capabilityCounts as counts } from "./support/fixture-compatibility-counts.ts";
 
 const context = createCompatibilityContext();
@@ -24,7 +24,7 @@ test("source profiling submodules stay outside the strict fixture inventory", (t
   t.after(() => rmSync(root, { recursive: true, force: true }));
   const git = (...args: string[]) => execFileSync("git", args, { cwd: root });
   const fixture = "tests/_fixtures/_git/control";
-  const upstream = "upstream/tsrs";
+  const upstream = ".x/upstream/tsrs";
   const revision = "1111111111111111111111111111111111111111";
   git("init", "--quiet");
   mkdirSync(path.join(root, "tests/_fixtures"), { recursive: true });

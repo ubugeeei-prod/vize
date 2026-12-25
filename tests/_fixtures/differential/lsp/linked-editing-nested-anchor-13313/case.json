@@ -3,7 +3,7 @@
   "id": "lsp/regression/linked-editing-nested-anchor-13313",
   "provenance": {
     "fixCommit": "2aa5ca5cc2406202d44c14f98c4ae33aea9db964",
-    "witnessPath": "crates/vize_maestro/src/source_project/navigation/tests/linked.rs",
+    "witnessPath": "language_tools/server/src/source_project/navigation/tests/linked.rs",
     "witnessTest": "original_missing_implicit_void_and_self_closing_do_not_guess_a_second_name",
     "inputOrigin": "Authored nested anchor from the #13313 authored-structure change",
     "contractOrigin": "Vue keeps a nested <a> as written, so each start tag name links to its own authored end tag name"

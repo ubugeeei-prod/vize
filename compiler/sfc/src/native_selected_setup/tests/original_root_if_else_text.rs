@@ -1,13 +1,13 @@
 //! First genuine paired setup-text observations; complete current oracles remain pending.
 
 use super::*;
-use vize_l2::{
+use vize_ir_l2::{
     expr::ExprRef,
     file::{NativeL2IrConditionalState, NativeL2IrInterpolationState},
     op::Op,
     resolution::Usage,
 };
-use vize_l3::decision::dom::{DomChildren, control::ConditionalFallback};
+use vize_ir_l3::decision::dom::{DomChildren, control::ConditionalFallback};
 
 mod refusal;
 
@@ -319,9 +319,9 @@ fn twelve_whole_original_root_if_else_text_components_and_raw_maps_are_captured(
                                     && text_read.kind() == expected_kind
                                     && text_row.value()
                                         == if dynamic {
-                                            vize_l3::decision::dom::ValueKind::FileDependent
+                                            vize_ir_l3::decision::dom::ValueKind::FileDependent
                                         } else {
-                                            vize_l3::decision::dom::ValueKind::LiteralConstant
+                                            vize_ir_l3::decision::dom::ValueKind::LiteralConstant
                                         }
                                     && (text_binding.id() == binding.id())
                                         == (name == text(fixture, "conditionBinding")?)
@@ -454,7 +454,7 @@ fn twelve_whole_original_root_if_else_text_components_and_raw_maps_are_captured(
             path,
             serde_json::to_vec_pretty(&serde_json::json!({
                 "schema":"vize.native-sfc.original-root-if-else-text-capture",
-                "adapter":"vize_atelier_sfc::compile_native_selected_setup_sfc_dom_with_mode",
+                "adapter":"vize_compiler_sfc::compile_native_selected_setup_sfc_dom_with_mode",
             "qualification":if qualified { "current-complete-native-goldens-matched" } else { "failed-current-complete-native-goldens" },
             "nativeGoldenComparisonPerformed":true,
                 "sourceRevision":std::env::var("GITHUB_SHA").ok(),

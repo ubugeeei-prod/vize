@@ -4,8 +4,7 @@ mod support;
 use support::bounded_reference;
 
 use std::collections::BTreeSet;
-use vize_l0::{Allocator, Span};
-use vize_l3::{
+use vize_ir_l3::{
     L3Ir,
     op::{EdgeKind, Op, OpId, OpKind, Phase, RegionId, StateEdge},
     query::{
@@ -13,6 +12,7 @@ use vize_l3::{
         check_reachability, incident,
     },
 };
+use vize_shared_lib::{Allocator, Span};
 
 fn build<'a>(arena: &'a Allocator, ops: &[u32], edges: &[(u32, u32, EdgeKind)]) -> L3Ir<'a> {
     let mut ir = L3Ir::new(arena, Phase::Built);
@@ -242,10 +242,10 @@ fn reference_templates_match_at_every_start_in_both_directions_for_every_edge_ma
         ),
         r#"<main class="shell"><button :disabled="locked" @click="save">{{ label }}</button></main>"#,
     ] {
-        let (tree, errors) = vize_l1::markup::parse(&arena, source.trim_end());
+        let (tree, errors) = vize_ir_l1::markup::parse(&arena, source.trim_end());
         assert!(errors.is_empty());
-        let l2 = vize_l1_to_l2::lower(&arena, &tree, &errors);
-        let lowered = vize_l2_to_l3::lower(&arena, &l2.artifact.root);
+        let l2 = vize_ir_l1_to_l2::lower(&arena, &tree, &errors);
+        let lowered = vize_ir_l2_to_l3::lower(&arena, &l2.artifact.root);
         assert!(lowered.l3ir().ops.len() > 2);
         differential(lowered.l3ir());
     }
@@ -253,8 +253,8 @@ fn reference_templates_match_at_every_start_in_both_directions_for_every_edge_ma
 
 #[test]
 fn original_l1_round_trips_recovered_source_and_only_admitted_l2_supplies_the_graph() {
-    use vize_l0::config::{VueDialect, VueVersion};
-    use vize_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
+    use vize_ir_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
+    use vize_shared_lib::config::{VueDialect, VueVersion};
     let arena = Allocator::default();
     let options = DescriptorOptions {
         version: VueVersion::V3,
@@ -270,7 +270,7 @@ fn original_l1_round_trips_recovered_source_and_only_admitted_l2_supplies_the_gr
             false,
         ),
     ] {
-        let observed = vize_l1_to_l2::native_file::lower_sfc_native(&arena, text, options);
+        let observed = vize_ir_l1_to_l2::native_file::lower_sfc_native(&arena, text, options);
         let l1 = observed.l1ir();
         let mut cursor = 0;
         let rebuilt: String = l1
@@ -292,7 +292,7 @@ fn original_l1_round_trips_recovered_source_and_only_admitted_l2_supplies_the_gr
             let file = native.l2ir();
             assert!(core::ptr::eq(file.source(), text));
             assert!(core::ptr::eq(file.root_region(), file.artifact().root()));
-            let ir = vize_l2_to_l3::lower_ir(&arena, file);
+            let ir = vize_ir_l2_to_l3::lower_ir(&arena, file);
             assert!(!ir.l3ir().ops.is_empty());
             differential(ir.l3ir());
         } else {

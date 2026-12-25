@@ -11,8 +11,8 @@ mod format;
 use crate::error::FormatError;
 use crate::options::FormatOptions;
 use oxc_span::{FileExtension, SourceType};
-use vize_l0::{Allocator, String};
-use vize_l1::embed::syntax::format::{ParserReturn, parse_program_for_format};
+use vize_ir_l1::embed::syntax::format::{ParserReturn, parse_program_for_format};
+use vize_shared_lib::{Allocator, String};
 
 /// The formatter-profile parse of one embedded expression, kept out of line so
 /// the per-expression formatter frame does not grow by a parser.
@@ -143,7 +143,7 @@ mod tests {
     use super::format::format_script_content_with_source_type;
     use super::{Allocator, FormatOptions, format_js_expression, format_script_content};
     use oxc_span::SourceType;
-    use vize_l0::String;
+    use vize_shared_lib::String;
 
     #[test]
     fn test_format_simple_script() {

@@ -78,7 +78,8 @@ impl Owned {
             temporary,
             root,
             config,
-            receipt_path: directory.join(vize_l0::cstr!("{}-{host:?}.json", case.name).as_str()),
+            receipt_path: directory
+                .join(vize_shared_lib::cstr!("{}-{host:?}.json", case.name).as_str()),
             evidence: json!({
                 "contract":"private configured original HTML operation; no public wrapper/renderer/installed qualification",
                 "host_profile":host,
@@ -102,7 +103,7 @@ impl Owned {
                 output.status.success(),
             ),
             Err(error) => (
-                json!({"program":"git","argv":["init","-q"],"cwd":owned.root,"spawn_error":vize_l0::cstr!("{error}")}),
+                json!({"program":"git","argv":["init","-q"],"cwd":owned.root,"spawn_error":vize_shared_lib::cstr!("{error}")}),
                 false,
             ),
         };

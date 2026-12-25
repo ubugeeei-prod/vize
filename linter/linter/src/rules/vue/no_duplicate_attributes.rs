@@ -21,12 +21,12 @@ mod directive_identity;
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l0::SmallVec;
-use vize_l0::String;
-use vize_l0::ToCompactString;
-use vize_l0::cstr;
-use vize_l0::is_builtin_directive;
-use vize_relief::{ElementNode, PropNode};
+use vize_ast::{ElementNode, PropNode};
+use vize_shared_lib::SmallVec;
+use vize_shared_lib::String;
+use vize_shared_lib::ToCompactString;
+use vize_shared_lib::cstr;
+use vize_shared_lib::is_builtin_directive;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-duplicate-attributes",
@@ -256,11 +256,9 @@ impl NoDuplicateAttributes {
 }
 
 /// Get content from a static directive argument.
-fn get_static_expression_content(expr: &vize_relief::ExpressionNode) -> Option<String> {
+fn get_static_expression_content(expr: &vize_ast::ExpressionNode) -> Option<String> {
     match expr {
-        vize_relief::ExpressionNode::Simple(s) if s.is_static => {
-            Some(s.content.to_compact_string())
-        }
+        vize_ast::ExpressionNode::Simple(s) if s.is_static => Some(s.content.to_compact_string()),
         _ => None,
     }
 }

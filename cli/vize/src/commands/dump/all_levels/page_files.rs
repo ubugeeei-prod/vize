@@ -3,7 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
-use vize_l0::dump::capture::{CaptureOutcome, StageCapture};
+use vize_shared_lib::dump::capture::{CaptureOutcome, StageCapture};
 
 use super::{fail, required_field, write_json};
 

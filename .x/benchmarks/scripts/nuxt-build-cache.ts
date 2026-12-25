@@ -3,8 +3,8 @@
  *
  * `prepareNuxtDir` gives every generated app a fresh directory under
  * `target/tool-benchmark/nuxt/`, but it symlinks each app's `node_modules` at
- * one shared directory (`npm/framework/nuxt/node_modules`, falling back to
- * `tools/benchmarks/scripts/node_modules`) so the app can resolve `nuxt` and `vue`. Every build
+ * one shared directory (`builders/nuxt/node_modules`, falling back to
+ * `.x/benchmarks/scripts/node_modules`) so the app can resolve `nuxt` and `vue`. Every build
  * cache that lives under `node_modules` is therefore shared by every measured
  * run, by both variants, and across separate invocations of the benchmark --
  * `target/tool-benchmark` is wiped at startup, but this directory is not.

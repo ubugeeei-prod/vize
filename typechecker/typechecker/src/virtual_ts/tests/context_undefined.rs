@@ -278,9 +278,10 @@ fn options_api_setup_return_preserves_its_authored_undefined_shadow() {
     let script =
         "export default { setup() { const undefined = 'authored'; return { undefined }; } };";
     let allocator = vize_carton::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, "<p>{{ undefined }}</p>");
-    let mut analyzer = vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full())
-        .with_options_api();
+    let (root, _) = vize_parser::parse(&allocator, "<p>{{ undefined }}</p>");
+    let mut analyzer =
+        vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full())
+            .with_options_api();
     analyzer.analyze_script_plain(script);
     analyzer.analyze_template(&root);
     let summary = analyzer.finish();

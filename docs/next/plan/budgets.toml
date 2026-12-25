@@ -15,7 +15,7 @@ schema_version = 1
 # the budget"). Fields define the measurement so CI runs are comparable.
 description = "End-to-end SFC compile over the 15k-file benchmark corpus"
 machine = "blacksmith-32vcpu-ubuntu-2404"
-source_snapshot = "tools/benchmarks/results/tool-benchmark-latest.json"
+source_snapshot = ".x/benchmarks/results/tool-benchmark-latest.json"
 statistic = "median"
 runs = 5
 cache_state = "cold"
@@ -32,12 +32,12 @@ tolerance = 0.05
 # davinci bench id (one line per bench: the entries are uniform four-field
 # records, and the registry grows with every new bench).
 # Bench ids are the exact strings the benches export to
-# `tools/benchmarks/results/davinci/<bench_id>.json` (see the `cstr!` id construction in
+# `.x/benchmarks/results/next/<bench_id>.json` (see the `cstr!` id construction in
 # `crates/*/benches/davinci.rs` and the literal id in
-# `tools/benchmarks/crates/davinci_harness/benches/selfcheck.rs`); the registry here and
+# `.x/benchmarks/crates/davinci_harness/benches/selfcheck.rs`); the registry here and
 # the bench sources must reconcile exactly — a bench without a budget entry,
 # or an entry without a bench, fails `tests/tooling/davinci-budgets.test.ts`
-# and `tools/commands/davinci/bench-compare.rs`. New benches (the P0-3 atelier
+# and `.x/commands/next/bench-compare.rs`. New benches (the P0-3 atelier
 # core/dom/vapor/ssr stages) append their entries in the same shape.
 #
 # Fields, all mandatory:
@@ -378,7 +378,7 @@ tie_policy = "reject"
 # Every metric: ceiling <= ceil(baseline * (1 + headroom)); ceilings and headrooms only tighten.
 
 [resource.linux-x64-ci]
-methodology = { machine = "blacksmith-32vcpu-ubuntu-2404 (GitHub Actions reference runner, linux x86_64)", project = "editors/vscode/test-fixtures/extension-host/real-vue, document src/Scenario.vue (the TS-45 fixture); lint, typecheck, editor and ecosystem on", server_build = "cargo build --profile ci-opt -p vize (release, thin LTO, 16 codegen units)", command = "rust-script tools/commands/davinci/resource-budgets.rs --measure --preset linux-x64-ci --runs 3 --keystrokes 20 --idle-seconds 60 --server target/ci-opt/vize-lsp", runs = 3, recorded_at = "2026-09-22", recorded_run = "https://github.com/ubugeeei-prod/vize/actions/runs/35640713079", summary_cache = { summaries = 128, declarations = 512, intern_revisions = 2 } }
+methodology = { machine = "blacksmith-32vcpu-ubuntu-2404 (GitHub Actions reference runner, linux x86_64)", project = "language_tools/editors/vscode/test-fixtures/extension-host/real-vue, document src/Scenario.vue (the TS-45 fixture); lint, typecheck, editor and ecosystem on", server_build = "cargo build --profile ci-opt -p vize (release, thin LTO, 16 codegen units)", command = "rust-script .x/commands/next/resource-budgets.rs --measure --preset linux-x64-ci --runs 3 --keystrokes 20 --idle-seconds 60 --server target/ci-opt/vize-lsp", runs = 3, recorded_at = "2026-09-22", recorded_run = "https://github.com/ubugeeei-prod/vize/actions/runs/35640713079", summary_cache = { summaries = 128, declarations = 512, intern_revisions = 2 } }
 cold_start_ms = { baseline = 4.1, ceiling = 9, headroom = 1.0, unit = "ms", statistic = "median over runs", sampler = "process spawn -> initialize response, monotonic clock" }
 first_diagnostics_ms = { baseline = 1118.4, ceiling = 1398, headroom = 0.25, unit = "ms", statistic = "median over runs", sampler = "didOpen -> first publish carrying the TS 2322 diagnostic" }
 keystroke_p95_ms = { baseline = 30.1, ceiling = 46, headroom = 0.5, unit = "ms", statistic = "nearest-rank p95 over every keystroke of every run (60 samples)", sampler = "didChange -> publish for that version carrying that edit's own TS 2322 message" }

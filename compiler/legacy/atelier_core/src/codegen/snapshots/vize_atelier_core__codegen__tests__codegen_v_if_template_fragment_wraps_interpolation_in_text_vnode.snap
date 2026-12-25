@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_core/src/codegen/tests.rs
+source: compiler/legacy/atelier_core/src/codegen/tests.rs
 assertion_line: 457
 expression: output.as_str()
 ---

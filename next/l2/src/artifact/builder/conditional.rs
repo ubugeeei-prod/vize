@@ -4,7 +4,7 @@ use super::{Builder, Frame, L2TemplateError, Owner, RegionBuilder, check};
 use crate::artifact::IfShape;
 use crate::expr::ExprRef;
 use crate::op::{IfBranch, Region};
-use vize_l0::{Span, id::NodeId};
+use vize_shared_lib::{Span, id::NodeId};
 
 /// The branch scope of one `ui.if`; it can only add branches to that owner.
 pub struct BranchBuilder<'s, 'a> {
@@ -35,12 +35,12 @@ impl<'a> Builder<'a> {
         self.frames.push(Frame {
             id,
             owner: Owner::Conditional {
-                branches: vize_l0::Vec::new_in(&self.allocator),
+                branches: vize_shared_lib::Vec::new_in(&self.allocator),
             },
             span,
-            bindings: vize_l0::Vec::new_in(&self.allocator),
+            bindings: vize_shared_lib::Vec::new_in(&self.allocator),
             children_started: false,
-            ops: vize_l0::Vec::new_in(&self.allocator),
+            ops: vize_shared_lib::Vec::new_in(&self.allocator),
         });
         let depth = self.frames.len();
         branches(
@@ -118,9 +118,9 @@ impl<'a> Builder<'a> {
             id: node,
             owner: Owner::Branch { condition },
             span,
-            bindings: vize_l0::Vec::new_in(&self.allocator),
+            bindings: vize_shared_lib::Vec::new_in(&self.allocator),
             children_started: false,
-            ops: vize_l0::Vec::new_in(&self.allocator),
+            ops: vize_shared_lib::Vec::new_in(&self.allocator),
         });
         let depth = self.frames.len();
         children(&mut RegionBuilder { builder: self }, node);

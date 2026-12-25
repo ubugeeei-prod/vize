@@ -2,7 +2,7 @@ import { effectScope } from "vue";
 import { expect, it, vi } from "vitest";
 import { render } from "vitest-browser-vue";
 
-import { runMuseaPlay, runMuseaPreviewPlay } from "../../../../tools/support/lib/musea-browser.ts";
+import { runMuseaPlay, runMuseaPreviewPlay } from "../../../../.x/support/lib/musea-browser.ts";
 import { createFetch, HTTPError } from "./create-fetch.ts";
 import { useFetch } from "./use-fetch.ts";
 import FetchExample from "./use-fetch-example.vue";

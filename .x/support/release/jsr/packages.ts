@@ -13,7 +13,7 @@ export interface JsrPackageDescriptor {
  * npm-only launchers and source archives. Source archives are acquired by the
  * source distribution CLI and have no executable root entry for a JSR facade.
  */
-export const npmOnlyReleasePackageDirectories = ["npm/create-fresco"] as const;
+export const npmOnlyReleasePackageDirectories = ["tui/create"] as const;
 
 /**
  * JavaScript packages shipped by the release workflow and mirrored on JSR.
@@ -21,78 +21,78 @@ export const npmOnlyReleasePackageDirectories = ["npm/create-fresco"] as const;
  * are removed: this is a release contract, not a best-effort registry selection.
  */
 export const jsrPackages = [
-  { directory: "npm/cli", jsrName: "@vizejs/vize", npmName: "vize" },
+  { directory: "cli/npm/vize", jsrName: "@vizejs/vize", npmName: "vize" },
   {
-    directory: "npm/builder/vite",
+    directory: "builders/vite",
     jsrName: "@vizejs/vite-plugin",
     npmName: "@vizejs/vite-plugin",
     hasDefault: true,
   },
   {
-    directory: "npm/linter/oxlint",
+    directory: "linter/adapters/oxlint",
     jsrName: "@vizejs/oxlint-plugin-vize",
     npmName: "oxlint-plugin-vize",
     hasDefault: true,
   },
   {
-    directory: "npm/builder/unplugin",
+    directory: "builders/unplugin",
     jsrName: "@vizejs/unplugin",
     npmName: "@vizejs/unplugin",
     hasDefault: true,
   },
-  { directory: "npm/fresco", jsrName: "@vizejs/fresco", npmName: "@vizejs/fresco" },
+  { directory: "tui/fresco", jsrName: "@vizejs/fresco", npmName: "@vizejs/fresco" },
   {
-    directory: "npm/mcp-musea",
+    directory: "gallery/mcp",
     jsrName: "@vizejs/musea-mcp-server",
     npmName: "@vizejs/musea-mcp-server",
     hasDefault: true,
   },
   {
-    directory: "npm/builder/vite-musea",
+    directory: "gallery/adapters/vite-plugin",
     jsrName: "@vizejs/vite-plugin-musea",
     npmName: "@vizejs/vite-plugin-musea",
     hasDefault: true,
   },
   {
-    directory: "npm/builder/rspack",
+    directory: "builders/rspack",
     jsrName: "@vizejs/rspack-plugin",
     npmName: "@vizejs/rspack-plugin",
   },
   {
-    directory: "npm/framework/musea-nuxt",
+    directory: "gallery/adapters/nuxt",
     jsrName: "@vizejs/musea-nuxt",
     npmName: "@vizejs/musea-nuxt",
   },
   {
-    directory: "npm/framework/nuxt-lint-config",
+    directory: "linter/adapters/nuxt-lint-config",
     jsrName: "@vizejs/nuxt-lint-config",
     npmName: "@vizejs/nuxt-lint-config",
   },
   {
-    directory: "npm/framework/nuxt",
+    directory: "builders/nuxt",
     jsrName: "@vizejs/nuxt",
     npmName: "@vizejs/nuxt",
     hasDefault: true,
   },
   {
-    directory: "npm/compose/core",
+    directory: "ui/compose/core",
     jsrName: "@vizejs/composable",
     npmName: "@vizejs/composable",
   },
   {
-    directory: "npm/compose/router",
+    directory: "ui/compose/router",
     jsrName: "@vizejs/router",
     npmName: "@vizejs/router",
   },
-  { directory: "npm/compose/data", jsrName: "@vizejs/data", npmName: "@vizejs/data" },
-  { directory: "npm/ui", jsrName: "@vizejs/ui", npmName: "@vizejs/ui" },
+  { directory: "ui/compose/data", jsrName: "@vizejs/data", npmName: "@vizejs/data" },
+  { directory: "ui/ui", jsrName: "@vizejs/ui", npmName: "@vizejs/ui" },
   {
-    directory: "npm/plugin-sdk",
+    directory: "linter/plugin-sdk",
     jsrName: "@vizejs/plugin-sdk",
     npmName: "@vizejs/plugin-sdk",
   },
   {
-    directory: "npm/builder/babel",
+    directory: "builders/babel",
     jsrName: "@vizejs/babel-plugin",
     npmName: "@vizejs/babel-plugin",
     hasDefault: true,

@@ -1,11 +1,11 @@
 use super::to_sfc_utf16_range;
 use vize_atelier_core::{ParserOptions, TemplateSyntaxMode, parser::parse_with_options};
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcDescriptor, SfcParseOptions,
     croquis::{SfcCroquisAnalysis, SfcCroquisOptions, analyze_sfc_descriptor_with_context},
     parse_sfc, prepare_root_patterned_template,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 pub(super) fn analyze<'a>(
     source: &'a str,
@@ -58,7 +58,7 @@ pub(super) fn analyze<'a>(
 pub(super) fn diagnostics(
     source: &str,
     offset: u32,
-    summary: &vize_croquis::Croquis,
+    summary: &vize_semantic::Croquis,
 ) -> Vec<serde_json::Value> {
     summary
         .pattern_diagnostics

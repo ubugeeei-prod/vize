@@ -71,7 +71,7 @@ fn format_file(source: &str, request: FormatFileOptionsNapi) -> Result<FormatRes
         }),
         (Err(_), Some(error)) => Err(Error::new(
             error.status,
-            vize_l0::cstr!("{filename}: {}", error.reason).as_str(),
+            vize_shared_lib::cstr!("{filename}: {}", error.reason).as_str(),
         )),
         (Err(message), None) => Err(Error::new(Status::GenericFailure, message.as_str())),
     }

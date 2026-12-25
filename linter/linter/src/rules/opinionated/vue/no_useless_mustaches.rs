@@ -32,7 +32,7 @@
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::{ExpressionNode, InterpolationNode};
+use vize_ast::{ExpressionNode, InterpolationNode};
 
 use super::no_useless_string_literal::static_string_literal_inner;
 

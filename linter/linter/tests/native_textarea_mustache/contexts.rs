@@ -1,10 +1,10 @@
 use super::support::{
     LOCALES, NeverLookup, collect, complete, error, expected, registered, selected, span,
 };
-use vize_l0::{Allocator, cstr};
-use vize_patina::native::{
+use vize_linter::native::{
     NativeLintRefusal, NativeSyntaxLint, header_facts::NativeHeaderFactError,
 };
+use vize_shared_lib::{Allocator, cstr};
 
 fn table_refused(source: &str, depth: usize) {
     let arena = Allocator::default();
@@ -92,11 +92,11 @@ fn genuine_pre_recovery_context_is_refused_without_fabricating_children() {
 
 #[test]
 fn unchanged_header_registry_still_verifies_aria_and_rejects_child_only_groups() {
-    use vize_l0::{
+    use vize_linter::native::child_facts::NativeDirectInterpolations;
+    use vize_shared_lib::{
         analysis::Analysis,
         diag::{WitnessChain, WitnessLink, verify::WitnessError},
     };
-    use vize_patina::native::child_facts::NativeDirectInterpolations;
     let source = "<template><meta role /></template>";
     let arena = Allocator::default();
     let owner = selected(&arena, source);

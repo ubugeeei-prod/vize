@@ -20,8 +20,8 @@ export type FileCounts = ReadonlyMap<string, Counts>;
 
 export const baselineHeader = [
   "# Readability ratchet baseline (shrink-only). Generated; do not edit by hand.",
-  "# Lower it with `node tools/ci/commands/readability-ratchet.ts --write`.",
-  "# Counters are defined in tools/ci/commands/readability/counters.ts.",
+  "# Lower it with `node .x/ci/commands/readability-ratchet.ts --write`.",
+  "# Counters are defined in .x/ci/commands/readability/counters.ts.",
 ];
 
 export function parseBaseline(text: string): Map<string, Counts> {
@@ -61,7 +61,7 @@ export function renderBaseline(files: FileCounts): string {
   return [...baselineHeader, ["path", ...counterNames].join("\t"), ...rows, ""].join("\n");
 }
 
-/** `crates/vize_x/…` → `crates/vize_x`; a root file is its own area. */
+/** `compiler/parser/…` → `compiler/parser`; a root file is its own area. */
 export function areaOf(path: string): string {
   const parts = path.split("/");
   return parts.length > 2 ? `${parts[0]}/${parts[1]}` : parts[0];

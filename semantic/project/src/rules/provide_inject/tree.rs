@@ -4,7 +4,7 @@ use super::types::{InjectInfo, ProvideInfo, ProvideInjectBranch, ProvideInjectTr
 use crate::registry::{FileId, ModuleRegistry};
 use std::hash::Hash;
 use vize_carton::{FxHashMap, FxHashSet};
-use vize_croquis::provide::ProvideKey;
+use vize_semantic::provide::ProvideKey;
 
 type ExpandedContext<K> = (FileId, Vec<(K, FileId)>, Option<Vec<FileId>>);
 

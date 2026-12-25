@@ -19,16 +19,16 @@
 //! DOM realization (P2-11).
 
 use alloc::vec::Vec as StdVec;
-use vize_l2::artifact::OpFamily;
+use vize_ir_l2::artifact::OpFamily;
 
-use vize_l0::{Box, Span, String, Vec, cstr};
+use vize_shared_lib::{Box, Span, String, Vec, cstr};
 
-use vize_l2::expr::{ExprRef, OpaqueReason};
-use vize_l2::op::{
+use vize_ir_l2::expr::{ExprRef, OpaqueReason};
+use vize_ir_l2::op::{
     Attribute, BindingContract, BindingOp, DynamicName, ModelOp, SlotContentOp, VueDirectiveOp,
 };
-use vize_l2::provenance::ProvenanceSink;
-use vize_l2::scope::{ScopeAnalysis, ScopeBinding, ScopeOrigin};
+use vize_ir_l2::provenance::ProvenanceSink;
+use vize_ir_l2::scope::{ScopeAnalysis, ScopeBinding, ScopeOrigin};
 
 use super::cx::{Cx, attr_slice, attr_span};
 use super::directive::{Arg, Directive, Head};
@@ -47,7 +47,7 @@ pub(crate) struct Owner<'a> {
 /// component.
 pub(crate) fn lower_attr<'a>(
     cx: &mut Cx<'a, impl ProvenanceSink>,
-    attr: &vize_l1::markup::Attribute<'a>,
+    attr: &vize_ir_l1::markup::Attribute<'a>,
     directive: &Directive<'a>,
     owner: &Owner<'a>,
     bindings: &mut Vec<'a, BindingOp<'a>>,
@@ -138,7 +138,7 @@ pub(crate) fn defer(
 /// modifiers ride as synthesized attributes carrying the binding's span.
 fn lower_model<'a>(
     cx: &mut Cx<'a, impl ProvenanceSink>,
-    attr: &vize_l1::markup::Attribute<'a>,
+    attr: &vize_ir_l1::markup::Attribute<'a>,
     directive: &Directive<'a>,
     owner: &Owner<'a>,
 ) -> Option<BindingOp<'a>> {
@@ -205,7 +205,7 @@ fn lower_model<'a>(
 /// op, exactly as authored.
 fn lower_custom<'a>(
     cx: &mut Cx<'a, impl ProvenanceSink>,
-    attr: &vize_l1::markup::Attribute<'a>,
+    attr: &vize_ir_l1::markup::Attribute<'a>,
     directive: &Directive<'a>,
 ) -> BindingOp<'a> {
     let span = attr_span(cx, attr);
@@ -297,7 +297,7 @@ fn apply_contract<'a>(
 /// identifier-enumeration seam (#4365).
 pub(crate) fn lower_slot_content<'a>(
     cx: &mut Cx<'a, impl ProvenanceSink>,
-    attr: &vize_l1::markup::Attribute<'a>,
+    attr: &vize_ir_l1::markup::Attribute<'a>,
     directive: &Directive<'a>,
 ) -> BindingOp<'a> {
     let span = attr_span(cx, attr);

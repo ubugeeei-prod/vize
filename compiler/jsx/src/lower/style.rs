@@ -21,14 +21,14 @@
 //! extracted at compile time, its CSS content captured, and the backends
 //! ([`crate::vdom`] / [`crate::vapor`]) run the SFC scoped-CSS rewrite + scope-id
 //! injection over it. This module performs only the detection + extraction; the
-//! scoped transform lives in the backends so it can reuse `vize_atelier_sfc`.
+//! scoped transform lives in the backends so it can reuse `vize_compiler_sfc`.
 
 use oxc_ast::ast::{
     JSXAttributeItem, JSXAttributeName, JSXChild, JSXElement, JSXElementName, JSXExpression,
 };
 use oxc_span::GetSpan;
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::Lowerer;
 

@@ -112,9 +112,9 @@ A workspace-level number tells you what to budget for but not what happened. `-Z
 
 | Crate                      | old NLL   | Polonius Alpha    | `-Zpolonius=next` |
 | -------------------------- | --------- | ----------------- | ----------------- |
-| `vize_patina` (90k lines)  | 0.622s    | 0.749s (1.20x)    | 0.674s (1.08x)    |
-| `vize_canon` (75k lines)   | 0.729s    | 0.876s (1.20x)    | 0.798s (1.09x)    |
-| `vize_croquis` (36k lines) | 0.443s    | 0.468s (1.06x)    | 0.472s (1.07x)    |
+| `vize_linter` (90k lines)  | 0.622s    | 0.749s (1.20x)    | 0.674s (1.08x)    |
+| `vize_typechecker` (75k lines)   | 0.729s    | 0.876s (1.20x)    | 0.798s (1.09x)    |
+| `vize_semantic` (36k lines) | 0.443s    | 0.468s (1.06x)    | 0.472s (1.07x)    |
 | **total**                  | **1.79s** | **2.09s (1.17x)** | **1.94s (1.08x)** |
 
 So the borrow-check pass itself gets about 20% more expensive on the two largest crates — a much larger relative regression than the 5% the workspace showed. Both numbers are true, and the gap between them is the actual lesson: borrow checking is a small enough slice of compilation that a 20% regression inside it lands as a rounding error outside it. In absolute terms the alpha costs an extra 0.30 seconds across 200k lines of Rust.
@@ -131,9 +131,9 @@ The key methodological point: we did not classify these by reading them. Every c
 
 These three are real Problem Case #3. The natural formulation is rejected by NLL (verified: E0502, E0502, E0506) and accepted by Polonius Alpha:
 
-- **`vize_canon`, `batch/executor/diagnostics.rs` — `original_source`.** The purest instance. It reads a file into a cache and returns `Option<&CachedSource>`. Because initialization is fallible (`read_to_string(path).ok()?`), neither `entry()` nor `or_insert_with` can express it — a closure cannot propagate the `?`. So the code does `contains_key`, then `insert`, then `get`: three lookups where one would do.
+- **`vize_typechecker`, `batch/executor/diagnostics.rs` — `original_source`.** The purest instance. It reads a file into a cache and returns `Option<&CachedSource>`. Because initialization is fallible (`read_to_string(path).ok()?`), neither `entry()` nor `or_insert_with` can express it — a closure cannot propagate the `?`. So the code does `contains_key`, then `insert`, then `get`: three lookups where one would do.
 - **`vize`, `commands/check/tsconfig_inputs/loader.rs` — `load`.** Worked around with `entry().or_insert_with_key()`, which compiles today but forces an owned `PathBuf` key on every call, including cache hits. Polonius would allow a `get`-based hit path with no allocation.
-- **`vize_patina`, `context/reporting.rs` — `sfc_directives`.** Lazy initialization guarded by a separate `sfc_directives_scanned` flag instead of matching on the field itself. This one comes with a caveat: the flag also serves as a negative cache, distinguishing "scanned, found nothing" from "not yet scanned". Removing it would change behavior, not just syntax, so this site is only partly a borrow-checker artifact.
+- **`vize_linter`, `context/reporting.rs` — `sfc_directives`.** Lazy initialization guarded by a separate `sfc_directives_scanned` flag instead of matching on the field itself. This one comes with a caveat: the flag also serves as a negative cache, distinguishing "scanned, found nothing" from "not yet scanned". Removing it would change behavior, not just syntax, so this site is only partly a borrow-checker artifact.
 
 **None of these are fixed in this PR, and that is deliberate.** Vize pins stable 1.95.0 in `rust-toolchain.toml`, in CI, and in every crate's `rust-version`. Writing any of them in the natural form would break the stable build immediately. They are recorded here so the eventual toolchain bump has a ready-made worklist.
 
@@ -141,10 +141,10 @@ These three are real Problem Case #3. The natural formulation is rejected by NLL
 
 Separately, the audit found six workarounds that were never required by NLL in the first place. These are fixed in this PR, and each was verified to compile on stable 1.95.0:
 
-- `vize_croquis`, `scope/chain/resolution.rs` (two sites) — cloned a `SmallVec` of parent scope IDs before iterating. A shared reborrow works; the loop body only touches locals.
-- `vize_croquis`, `call_graph/analysis.rs` (two sites) — built an intermediate `Vec` of `(index, bool)` pairs before writing back. An index loop reads the `Copy` field, does the lookup, and writes in place, with no allocation.
-- `vize_croquis_cf`, `graph.rs` — collected all node IDs into a `Vec` before a DFS that only ever reads the same map. Two shared borrows never conflicted.
-- `vize_canon`, `lsp_client/editor_lsp/client.rs` — hoisted a single `as_mut()` above the branch that uses it, removing a redundant second lookup and a duplicated unreachable error branch.
+- `vize_semantic`, `scope/chain/resolution.rs` (two sites) — cloned a `SmallVec` of parent scope IDs before iterating. A shared reborrow works; the loop body only touches locals.
+- `vize_semantic`, `call_graph/analysis.rs` (two sites) — built an intermediate `Vec` of `(index, bool)` pairs before writing back. An index loop reads the `Copy` field, does the lookup, and writes in place, with no allocation.
+- `vize_semantic_project`, `graph.rs` — collected all node IDs into a `Vec` before a DFS that only ever reads the same map. Two shared borrows never conflicted.
+- `vize_typechecker`, `lsp_client/editor_lsp/client.rs` — hoisted a single `as_mut()` above the branch that uses it, removing a redundant second lookup and a duplicated unreachable error branch.
 
 None of these are Polonius wins. They are code that was shaped defensively around a rule that did not apply, and the honest summary is that the audit found more of that than it found genuine NLL limitations.
 

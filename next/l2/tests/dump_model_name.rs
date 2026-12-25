@@ -1,7 +1,7 @@
 //! `ui.model name=` folio grammar pins.
 
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l2::dump::Page as L2Page;
+use vize_ir_l2::dump::Page as L2Page;
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
 
 #[test]
 fn model_names_round_trip_on_the_model_line() {

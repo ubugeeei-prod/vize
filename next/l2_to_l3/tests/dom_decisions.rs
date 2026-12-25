@@ -1,12 +1,12 @@
 //! Real owner-bound DOM facts, without a legacy or fabricated semantic input.
 
-use vize_l0::{Allocator, id::NodeId};
-use vize_l2::op::{Attribute, Namespace, Op};
-use vize_l3::decision::{
+use vize_ir_l2::op::{Attribute, Namespace, Op};
+use vize_ir_l3::decision::{
     build_decisions,
     dom::{DomChild, DomChildren, DomRootKind, DomText, DomUnsupported, PropertyRole, ValueKind},
     policy::TargetPolicy,
 };
+use vize_shared_lib::{Allocator, id::NodeId};
 
 mod dom_support;
 use dom_support::{SPAN, bind, comment, element, expression, interpolation, region, seal, text};

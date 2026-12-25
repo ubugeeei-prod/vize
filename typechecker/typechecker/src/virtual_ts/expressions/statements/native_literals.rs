@@ -4,7 +4,7 @@ use super::super::value_checks::NATIVE_LITERAL_ISOLATION_THRESHOLD;
 use super::ExpressionListEmitContext;
 use crate::virtual_ts::{VizeMapping, template_binding_access::TemplateBindingAccess};
 use vize_carton::{append, cstr};
-use vize_croquis::croquis::{TemplateExpression, TemplateExpressionKind};
+use vize_semantic::croquis::{TemplateExpression, TemplateExpressionKind};
 
 // A 16..1024 sweep on 8,192 checks puts both TS7 and tsrs near their
 // checker-time minimum at 64, while retaining a smaller projection.

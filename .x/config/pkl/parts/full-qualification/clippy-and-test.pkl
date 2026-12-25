@@ -16,6 +16,6 @@ steps = new Listing {
   new Dynamic {
     name = "Require Clippy, portability, allocations and native differential execution"
     env { NEEDS_JSON = "${{ toJSON(needs) }}" }
-    run = "node tools/support/compat/github/require-needs-success.ts"
+    run = "node .x/support/compat/github/require-needs-success.ts"
   }
 }

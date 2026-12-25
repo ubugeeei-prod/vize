@@ -3,9 +3,9 @@
 use super::{assert_diagnosing_options, file};
 use corsa::runtime::block_on;
 use std::path::Path;
-use vize_canon::{CorsaBridge, CorsaBridgeConfig};
-use vize_l0::{Allocator, String};
-use vize_l1::embed::Lang;
+use vize_ir_l1::embed::Lang;
+use vize_shared_lib::{Allocator, String};
+use vize_typechecker::{CorsaBridge, CorsaBridgeConfig};
 
 use davinci_test_support::original_diagnosing_process as control;
 

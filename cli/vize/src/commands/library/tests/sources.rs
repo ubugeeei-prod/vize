@@ -118,7 +118,7 @@ fn packs_an_explicit_version_with_npm_when_not_installed() {
     let script = project.registry("fake-npm.sh");
     fs::write(
         &script,
-        vize_l0::cstr!(
+        vize_shared_lib::cstr!(
             include_str!("../../../../tests/programs/pack-ui-registry.sh.in"),
             log.display(),
             project.registry("packed").display()

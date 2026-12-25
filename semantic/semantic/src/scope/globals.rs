@@ -6,8 +6,8 @@
 
 use std::sync::LazyLock;
 
+use vize_ast::BindingType;
 use vize_carton::{CompactString, FxHashMap};
-use vize_relief::BindingType;
 
 use super::ScopeChain;
 use super::types::{

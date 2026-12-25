@@ -171,7 +171,7 @@ open; see [typed-world evidence](./phase-6-records/p6-4b-typed-world.md) and the
 
 **Lane:** D
 
-**Deliverable:** `docs/davinci/plan/exprref-validation.md`: what the second expression implementation revealed about `ExprRef` — capability-set gaps, span-model fit, projection-contract adequacy — with the fixes merged or explicitly deferred with rationale (charter #28's accepted late-validation risk gets its bill here).
+**Deliverable:** `docs/next/plan/exprref-validation.md`: what the second expression implementation revealed about `ExprRef` — capability-set gaps, span-model fit, projection-contract adequacy — with the fixes merged or explicitly deferred with rationale (charter #28's accepted late-validation risk gets its bill here).
 
 **Steps:**
 

@@ -13,22 +13,22 @@ resolver = "3"
 [dependencies]
 salsa = { version = "=0.28.5", default-features = false, features = ["macros", "inventory"] }
 vize_incremental = { path = "../..", features = ["resident-providers"] }
-vize_l0 = { path = "../../../../davinci/vize_l0" }
-vize_l1_to_l2 = { path = "../../../../davinci/vize_l1_to_l2" }
-vize_l2 = { path = "../../../../davinci/vize_l2" }
-vize_l2_to_l3 = { path = "../../../../davinci/vize_l2_to_l3", features = ["graph-queries"] }
-vize_l3 = { path = "../../../../davinci/vize_l3", features = ["graph-queries"] }
+vize_shared_lib = { path = "../../../shared_lib" }
+vize_ir_l1_to_l2 = { path = "../../../../next/l1_to_l2" }
+vize_ir_l2 = { path = "../../../../next/l2" }
+vize_ir_l2_to_l3 = { path = "../../../../next/l2_to_l3", features = ["graph-queries"] }
+vize_ir_l3 = { path = "../../../../next/l3", features = ["graph-queries"] }
 
 [lints.rust]
 # The Creusot proof package compiles `src/recovery/positions/window.rs` with
-# `cfg(creusot)` (docs/davinci/decisions/2026-11-17-creusot.md).
+# `cfg(creusot)` (docs/next/decisions/2026-11-17-creusot.md).
 unexpected_cfgs = { level = "warn", check-cfg = ['cfg(creusot)'] }
 
 [dev-dependencies]
-davinci_harness = { path = "../../../../tools/benchmarks/crates/davinci_harness" }
+davinci_harness = { path = "../../../../.x/benchmarks/crates/davinci_harness" }
 
 [patch."https://github.com/oxc-project/oxc"]
-oxc_parser = { path = "../../../../upstream/forks/oxc_parser_compat" }
+oxc_parser = { path = "../../../../.x/upstream/forks/oxc_parser_compat" }
 
 [profile.ci-opt]
 inherits = "release"

@@ -13,7 +13,7 @@
 //! their final position is known, always record; appending a fragment rebases
 //! its links onto the offset where it lands.
 
-use vize_l0::{Span, String};
+use vize_shared_lib::{Span, String};
 
 use self::text::Text;
 use super::source_map::SourceMapBuilder;

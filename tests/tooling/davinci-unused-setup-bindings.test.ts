@@ -13,15 +13,15 @@ import {
   intersectSuppressions,
   loadRuleMap,
   scanSuppressions,
-} from "../../tools/support/compat/davinci/lib/fpfn-suppress-scan.ts";
+} from "../../.x/support/compat/next/lib/fpfn-suppress-scan.ts";
 import {
   flattenLintJson,
   resolveVizeCli,
   runVizeLintJson,
-} from "../../tools/support/compat/davinci/lib/fpfn-shared.ts";
+} from "../../.x/support/compat/next/lib/fpfn-shared.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const script = path.join(root, "tools/commands/davinci/seed-defects.rs");
+const script = path.join(root, ".x/commands/next/seed-defects.rs");
 const shard = ["splitpanes", "layoutit-grid", "cssgridgenerator"];
 
 for (const [mode, expected] of [

@@ -1,4 +1,4 @@
-use vize_armature::{Allocator, ExpressionNode, PropNode, TemplateChildNode, parse};
+use vize_parser::{Allocator, ExpressionNode, PropNode, TemplateChildNode, parse};
 
 #[test]
 fn directive_retains_expression_with_trailing_block_comment() {

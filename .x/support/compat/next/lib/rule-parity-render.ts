@@ -17,7 +17,7 @@ function fileAccountingSection(matrix: Matrix, stats: RuleStats): string[] {
   const lines: string[] = [];
   lines.push("## File accounting");
   lines.push("");
-  lines.push(`- \`.rs\` files under \`crates/vize_patina/src/rules/**\`: **${files.length}**`);
+  lines.push(`- \`.rs\` files under \`linter/linter/src/rules/**\`: **${files.length}**`);
   lines.push(
     `- rule-defining files (exactly one \`static META\` each): **${ruleFiles.length}**` +
       ` → **${rows.length} rules**`,
@@ -92,7 +92,7 @@ function summarySection(stats: RuleStats): string[] {
       TIERS.map((t) => `${t} **${stats.tierCounts.get(t)}**`).join(" · "),
   );
   lines.push(
-    `- croquis adoption: **${croquisUsers.length}** rules touch vize_croquis` +
+    `- croquis adoption: **${croquisUsers.length}** rules touch vize_semantic` +
       ` (${count((r) => r.croquis.size > 0)} direct imports,` +
       ` ${count((r) => r.ctxSites > 0)} via context analysis)`,
   );

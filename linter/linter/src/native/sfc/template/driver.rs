@@ -4,7 +4,7 @@ use super::{NativeSfcTemplateLintContext, NativeSfcTemplateOwner, NativeSfcTempl
 use crate::native::sfc::NativeSfcLintRefusal as Refusal;
 use crate::native::template::{NativeTemplateAttributeProfile, NativeTemplateTextProfile};
 use crate::{LintResult, Linter, Severity};
-use vize_l0::{Allocator, String};
+use vize_shared_lib::{Allocator, String};
 
 pub(in crate::native::sfc) fn lint<'a>(
     linter: &Linter,

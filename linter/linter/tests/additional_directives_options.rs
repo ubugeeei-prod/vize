@@ -5,8 +5,8 @@
 //! where eslint-plugin-vue starts them. Ends differ by design: the transition
 //! rule reports the whole element, upstream only its start tag.
 use serde_json::{Value, json};
-use vize_l0::config::ConfigLintRuleOptions;
-use vize_patina::{LintPreset, Linter};
+use vize_linter::{LintPreset, Linter};
+use vize_shared_lib::config::ConfigLintRuleOptions;
 
 const REFERENCE: &str = include_str!("fixtures/additional-directives/eslint-plugin-vue.json");
 const SOURCE: &str = include_str!("fixtures/additional-directives/Directives.vue.txt");

@@ -1,13 +1,13 @@
 use super::{options, policy::empty_refusal, selected};
 use oxc_ast::ast::Expression;
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     ExpressionRefusal, LineEnding, NativeSfcBlockRole, NativeSfcRefusal, NativeTemplateRefusal,
     NativeTemplateValuePolicy, ObservedNativeTemplateRefusal, observe_native_sfc_in,
     observed_native_template_document_with_policy,
 };
-use vize_l0::{Allocator, Span};
-use vize_l1::container::vue::ScriptRole;
-use vize_l1::{embed::Lang, markup::TemplateGrammar};
+use vize_ir_l1::container::vue::ScriptRole;
+use vize_ir_l1::{embed::Lang, markup::TemplateGrammar};
+use vize_shared_lib::{Allocator, Span};
 
 #[test]
 fn genuine_setup_ts_profile_keeps_original_lower_binding_but_whole_sfc_refuses_its_script_role() {

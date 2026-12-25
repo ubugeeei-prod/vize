@@ -3,20 +3,20 @@ use oxc_parser::Parser;
 use oxc_span::SourceType;
 use std::io::Write;
 use std::process::{Command, Stdio};
-use vize_l0::{Allocator, SourceRoot, Span, cstr};
-use vize_l1::embed::{
-    EmbedSource, Lang,
-    syntax::{ProgramOptions, parse_program_once},
-};
-use vize_l2::query::Model;
-use vize_l2::{
-    file::{DeclarationKind, Namespace},
-    lang::js::{JsxL2IrProducer, L2IrProducer, ProgramInput, ProgramScope},
-};
-use vize_l4::targets::ts::{
+use vize_compiler_emitter::targets::ts::{
     MappingError, ProgramProjection, ProjectionError, SourceKind, project_jsx_program,
     project_jsx_program_no_links, project_program, project_program_no_links,
 };
+use vize_ir_l1::embed::{
+    EmbedSource, Lang,
+    syntax::{ProgramOptions, parse_program_once},
+};
+use vize_ir_l2::query::Model;
+use vize_ir_l2::{
+    file::{DeclarationKind, Namespace},
+    lang::js::{JsxL2IrProducer, L2IrProducer, ProgramInput, ProgramScope},
+};
+use vize_shared_lib::{Allocator, SourceRoot, Span, cstr};
 
 fn packet(case: &serde_json::Value, projection: &ProgramProjection<'_, '_>) -> serde_json::Value {
     let source = case["source"].as_str().unwrap();
@@ -250,10 +250,12 @@ fn original_required_after_optional_parser_refusal_is_not_a_native_checker_case(
             source.find("second:number").unwrap()
         );
         assert_eq!(label.len() as usize, "second:number".len());
-        let start =
-            vize_l0::line_index::utf16_offset(source, primary["start"].as_u64().unwrap() as u32)
-                .unwrap();
-        let end = vize_l0::line_index::utf16_offset(
+        let start = vize_shared_lib::line_index::utf16_offset(
+            source,
+            primary["start"].as_u64().unwrap() as u32,
+        )
+        .unwrap();
+        let end = vize_shared_lib::line_index::utf16_offset(
             source,
             (primary["start"].as_u64().unwrap() + primary["length"].as_u64().unwrap()) as u32,
         )

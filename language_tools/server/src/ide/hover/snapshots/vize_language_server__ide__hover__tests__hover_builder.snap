@@ -1,5 +1,5 @@
 ---
-source: crates/vize_maestro/src/ide/hover.rs
+source: language_tools/server/src/ide/hover.rs
 expression: content.value.as_str()
 ---
 **ref**

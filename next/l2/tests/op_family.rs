@@ -4,17 +4,17 @@
 //! Every enum of the family is matched with **no `_` arm**, so adding a
 //! variant breaks this file at compile time. The canary is proved by
 //! injection, not assumed (the P0-7 staleness-check pattern): the landing
-//! records (`docs/davinci/plan/phase-2-records/p2-5a.md`, `p2-5b.md`)
+//! records (`docs/next/plan/phase-2-records/p2-5a.md`, `p2-5b.md`)
 //! document the injected variants and the resulting build failures.
 
-use vize_l0::{Allocator, Box, Span, Vec};
-use vize_l2::expr::{ExprRef, OpaqueExpr, OpaqueReason};
-use vize_l2::op::{
+use vize_ir_l2::expr::{ExprRef, OpaqueExpr, OpaqueReason};
+use vize_ir_l2::op::{
     AndOp, Attribute, BindOp, BindingContract, BindingOp, CommentOp, ComponentOp, DynamicName,
     ElementOp, ForBinding, ForOp, IfBranch, IfOp, InterpolationOp, ModelOp, Namespace, OnOp, Op,
     Region, SlotContentOp, SlotOp, SlotsObjectOp, TextOp, VueCloakOp, VueCssBindOp, VueDirectiveOp,
     VueHtmlOp, VueMemoOp, VueOnceOp, VueShowOp, VueSlotScopeOp, VueSyncOp, VueTextOp,
 };
+use vize_shared_lib::{Allocator, Box, Span, Vec};
 
 /// The escape payload standing in for "some expression" wherever the op
 /// under test does not care which - honest by construction, since the

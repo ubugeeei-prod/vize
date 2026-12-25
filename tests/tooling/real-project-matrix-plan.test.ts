@@ -9,7 +9,7 @@ import {
   realProjectMatrix,
   realProjectRegistryPath,
   realProjectWorkflowPath,
-} from "../../tools/support/compat/github/real-project-matrix-plan.ts";
+} from "../../.x/support/compat/github/real-project-matrix-plan.ts";
 import { readRepoFile, root } from "./support/github-workflows.ts";
 import { matrixSourceFixture } from "./support/real-project-matrix-source.ts";
 
@@ -34,7 +34,7 @@ test("names describe every actual project in the existing balanced partitions", 
   const planned = JSON.parse(
     execFileSync(
       process.execPath,
-      ["tools/support/compat/github/real-project-matrix-plan.ts", "matrix"],
+      [".x/support/compat/github/real-project-matrix-plan.ts", "matrix"],
       { cwd: root, encoding: "utf8" },
     ),
   );
@@ -55,7 +55,7 @@ test("historical and named job evidence reads only its selected source revision"
     execFileSync(
       process.execPath,
       [
-        "tools/support/compat/github/real-project-matrix-plan.ts",
+        ".x/support/compat/github/real-project-matrix-plan.ts",
         "job-names",
         "--revision",
         source.namedSha,
@@ -132,7 +132,7 @@ test("scoped diagnostics select exactly one original pinned row without changing
   const cli = (args: string[]) =>
     execFileSync(
       process.execPath,
-      ["tools/support/compat/github/real-project-matrix-plan.ts", "matrix", ...args],
+      [".x/support/compat/github/real-project-matrix-plan.ts", "matrix", ...args],
       { cwd: root, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] },
     );
   assert.deepEqual(JSON.parse(cli(["--project", ""])), { include: full });

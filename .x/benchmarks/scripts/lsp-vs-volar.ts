@@ -11,12 +11,12 @@
  * fixtures on one size curve add each metric against SFC count.
  *
  * Usage:
- *   node tools/benchmarks/scripts/lsp-vs-volar.ts --fixture misskey \
+ *   node .x/benchmarks/scripts/lsp-vs-volar.ts --fixture misskey \
  *     --vize head=target/ci-opt/vize --vize base=/tmp/vize-base --tsgo <tsgo> \
  *     --volar-root <dir with node_modules/{@vue/language-server,@vue/typescript-plugin,typescript}> \
  *     --tsserver-plugin <dir with node_modules/{@vizejs/typescript-vue-plugin,@vizejs/native,typescript}> \
  *     --fixtures-dir /tmp/projects --rounds 3 --cycles 10 --out lsp.md --json lsp.json
- *   node tools/benchmarks/scripts/lsp-vs-volar.ts --plan --fixture misskey --fixture scale-1k
+ *   node .x/benchmarks/scripts/lsp-vs-volar.ts --plan --fixture misskey --fixture scale-1k
  *     (prints the CI jobs: one per fixture, one per size curve)
  */
 

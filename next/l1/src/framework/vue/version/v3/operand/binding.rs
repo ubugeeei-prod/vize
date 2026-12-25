@@ -1,7 +1,7 @@
 //! Static binding shape selected from the already decomposed original head.
 
 use crate::markup::{ArgSyntax, AttributeOperandError, DirectiveName, DirectivePrefix};
-use vize_l0::{SourceBlock, Span};
+use vize_shared_lib::{SourceBlock, Span};
 
 pub(crate) fn static_binding_parts(
     parts: Option<DirectiveName>,

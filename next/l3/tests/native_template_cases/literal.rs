@@ -1,9 +1,9 @@
 use super::super::{Allocator, NodeId, Op, check, owner};
-use vize_l2::{
+use vize_ir_l2::{
     expr::ExprRef,
     lang::js::{NativeInterpolationInput, NativeTemplateL2Ir},
 };
-use vize_l3::decision::{dom::DomUnsupported, template::build_template_dom_decisions};
+use vize_ir_l3::decision::{dom::DomUnsupported, template::build_template_dom_decisions};
 
 fn completed<'a>(
     arena: &'a Allocator,

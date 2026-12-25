@@ -1,11 +1,11 @@
 //! Per-file compilation shared by owned Rust and native target products.
 
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     ScriptCompileOptions, SfcCompileOptions, SfcCompileTarget, SfcDescriptor, SfcParseOptions,
     StyleCompileOptions, TemplateCompileOptions, module_shape::finalize_module_output_with_map,
     parse_sfc,
 };
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 use super::super::batch_target_products::{TargetProducts, TargetsCompileCall};
 use super::super::codegen_options::sfc_codegen_options;
@@ -20,7 +20,7 @@ use super::Shared;
 /// The parts of a file's result every target reports alike.
 struct FileFacts {
     path: String,
-    scope_id: vize_l0::String,
+    scope_id: vize_shared_lib::String,
     has_scoped: bool,
     template_hash: Option<String>,
     style_hash: Option<String>,
@@ -82,11 +82,11 @@ pub(super) fn compile_file_for_targets<M: TargetProducts>(
     mode: &M,
 ) -> (Vec<(M::Row, bool)>, bool) {
     let opts = shared.opts;
-    let scope_id: vize_l0::String = file.scope_id.as_deref().map_or_else(
-        || vize_atelier_sfc::generate_bundler_scope_id(&file.path, None, false, None),
+    let scope_id: vize_shared_lib::String = file.scope_id.as_deref().map_or_else(
+        || vize_compiler_sfc::generate_bundler_scope_id(&file.path, None, false, None),
         Into::into,
     );
-    let filename: vize_l0::CompactString = file.path.as_str().into();
+    let filename: vize_shared_lib::CompactString = file.path.as_str().into();
     let mut facts = FileFacts {
         path: file.path,
         scope_id,
@@ -267,7 +267,7 @@ pub(super) fn compile_file_for_targets<M: TargetProducts>(
 fn call_compile_options(
     shared: &Shared<'_>,
     facts: &FileFacts,
-    filename: &vize_l0::CompactString,
+    filename: &vize_shared_lib::CompactString,
 ) -> SfcCompileOptions {
     let opts = shared.opts;
     let mut dom_options = shared.experimentals.dom_options();

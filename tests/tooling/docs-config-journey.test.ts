@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, resolve } from "node:path";
 import { test } from "node:test";
-import { renderReferenceDocs } from "../../npm/ui/scripts/generate-reference-docs.ts";
+import { renderReferenceDocs } from "../../ui/ui/scripts/generate-reference-docs.ts";
 
 const root = resolve(import.meta.dirname, "../..");
 const require = createRequire(new URL("../../docs/package.json", import.meta.url));

@@ -7,7 +7,7 @@
 use crate::support::vite_config;
 use std::{fs, path::Path, process::Command};
 use vize_atelier_core::parser::with_vue2_preserve_whitespace;
-use vize_atelier_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
+use vize_compiler_sfc::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
 
 const SOURCE: &str = include_str!(
     "../../../tests/_fixtures/differential/compiler/whitespace-vue2-preserve-8259/App.vue.txt"

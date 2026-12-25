@@ -7,9 +7,9 @@ const result = spawnSync(
   [
     "--test",
     "--test-concurrency=1",
-    "npm/native-host-fixture/test/application.test.ts",
-    "npm/native-host-fixture/test/development.test.ts",
-    "npm/native-host-fixture/test/simulator-overlay.test.ts",
+    "ffi/native-host-fixture/test/application.test.ts",
+    "ffi/native-host-fixture/test/development.test.ts",
+    "ffi/native-host-fixture/test/simulator-overlay.test.ts",
   ],
   {
     cwd: fileURLToPath(new URL("../../../", import.meta.url)),

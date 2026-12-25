@@ -3,8 +3,8 @@
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
-use vize_canon::batch::{TsconfigOwnershipCache, TsconfigSourceKind};
-use vize_l0::{FxHashMap, profile, profiler::global_profiler};
+use vize_shared_lib::{FxHashMap, profile, profiler::global_profiler};
+use vize_typechecker::batch::{TsconfigOwnershipCache, TsconfigSourceKind};
 
 use super::chain::ConfigChain;
 use super::glob::{compiler_option_dir_exclude, normalize_input_path};

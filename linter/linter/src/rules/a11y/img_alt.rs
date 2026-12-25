@@ -12,7 +12,7 @@ use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::markup::{MarkupBindingKind, MarkupContext, MarkupElement, MarkupRule};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_relief::ElementNode;
+use vize_ast::ElementNode;
 
 static META: RuleMeta = RuleMeta {
     name: "a11y/img-alt",
@@ -88,12 +88,12 @@ impl Rule for ImgAlt {
 
         // Check for alt attribute (static or dynamic)
         let has_alt = element.props.iter().any(|prop| match prop {
-            vize_relief::PropNode::Attribute(attr) => attr.name == "alt",
-            vize_relief::PropNode::Directive(dir) => {
+            vize_ast::PropNode::Attribute(attr) => attr.name == "alt",
+            vize_ast::PropNode::Directive(dir) => {
                 if dir.name == "bind" {
                     matches!(
                         &dir.arg,
-                        Some(vize_relief::ExpressionNode::Simple(s)) if s.is_static && s.content == "alt"
+                        Some(vize_ast::ExpressionNode::Simple(s)) if s.is_static && s.content == "alt"
                     )
                 } else {
                     false

@@ -13,7 +13,7 @@
  * load-bearing: identical bodies let content-addressed compile caches (the
  * vite plugin's persistent pre-compile cache, `vize build --format stats`)
  * serve most of the corpus from a hash lookup, which would make the benchmark
- * measure cache hits instead of compilation. `tools/benchmarks/scripts/generate.mjs` documents the
+ * measure cache hits instead of compilation. `.x/benchmarks/scripts/generate.mjs` documents the
  * same constraint for the flat corpus.
  */
 

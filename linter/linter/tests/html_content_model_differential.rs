@@ -6,12 +6,12 @@
 //! checked in a no-quirks `<body>` context. There the checker must decide
 //! every node: an `unknown` parser verdict fails this test outright. The
 //! verdicts are committed as `html_content_model/checker-verdicts.tsv` and
-//! compared exactly on every run; `tools/support/compat/davinci/html-content-model-oracle.ts`
+//! compared exactly on every run; `.x/support/compat/next/html-content-model-oracle.ts`
 //! recomputes each one with an independent HTML parser (Chromium in CI) and
 //! requires exact agreement.
 //!
 //! Regenerate after an intended change:
-//! `VIZE_HTML_CONTENT_MODEL_WRITE=1 cargo test -p vize_patina --test html_content_model_differential`
+//! `VIZE_HTML_CONTENT_MODEL_WRITE=1 cargo test -p vize_linter --test html_content_model_differential`
 
 #![expect(
     clippy::disallowed_macros,
@@ -24,7 +24,7 @@ use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::PathBuf;
 
-use vize_patina::html_content_model::{
+use vize_linter::html_content_model::{
     Context, Element, Family, NodeKind, Ns, Skeleton, Verdict, check, facts,
 };
 
@@ -76,7 +76,7 @@ const BREAKOUT: [&str; 44] = [
     "ul",
     "var",
 ];
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 const EXTRA: [&str; 9] = [
     "image",
@@ -197,8 +197,8 @@ fn render(unknown: &mut Vec<String>) -> String {
     let pairs = pair_universe();
     let mut out = String::from(
         "# Checker parser-family verdicts over the P4-11a differential universe (generated).\n\
-         # Regenerate: VIZE_HTML_CONTENT_MODEL_WRITE=1 cargo test -p vize_patina --test html_content_model_differential\n\
-         # Verify: node tools/support/compat/davinci/html-content-model-oracle.ts --engine chromium|parse5\n\
+         # Regenerate: VIZE_HTML_CONTENT_MODEL_WRITE=1 cargo test -p vize_linter --test html_content_model_differential\n\
+         # Verify: node .x/support/compat/next/html-content-model-oracle.ts --engine chromium|parse5\n\
          # One digit per leaf of the section universe: 0 faithful, k = the k-th node diverges first.\n",
     );
     for (section, parents, leaves) in [

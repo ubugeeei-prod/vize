@@ -21,10 +21,7 @@ import { hydrate } from "./support/native-scoped-ssr-browser.ts";
 
 const pack = JSON.parse(
   fs.readFileSync(
-    new URL(
-      "../../crates/vize_atelier_sfc/tests/fixtures/native-scoped-ssr-vue-3.5.35.json",
-      import.meta.url,
-    ),
+    new URL("../../compiler/sfc/tests/fixtures/native-scoped-ssr-vue-3.5.35.json", import.meta.url),
     "utf8",
   ),
 );

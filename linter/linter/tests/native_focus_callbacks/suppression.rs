@@ -1,6 +1,6 @@
 use super::support::*;
-use vize_l0::Span;
-use vize_patina::{HelpLevel, Severity, native::template::NativeTemplateLintRefusal as Refusal};
+use vize_linter::{HelpLevel, Severity, native::template::NativeTemplateLintRefusal as Refusal};
+use vize_shared_lib::Span;
 
 #[test]
 fn actual_next_line_and_multiline_opening_geometry_remain_whole_original_controls_only() {

@@ -1,7 +1,7 @@
 /**
  * Starts a real-world development application.
  *
- * Usage: node tools/support/tasks/dev-app.ts [target]
+ * Usage: node .x/support/tasks/dev-app.ts [target]
  *
  * The optional target is passed to `tests/tooling/support/dev-app.ts` through
  * the `usage_target` environment variable, which owns target validation. An
@@ -17,7 +17,7 @@ import {
   runEntrypoint,
 } from "../command-runtime.ts";
 
-const usage = "Usage: node tools/support/tasks/dev-app.ts [target]";
+const usage = "Usage: node .x/support/tasks/dev-app.ts [target]";
 
 export function main(args: readonly string[]): number {
   if (args.length > 1) {

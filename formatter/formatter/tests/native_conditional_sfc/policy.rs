@@ -1,9 +1,9 @@
 use super::{assert_original, options};
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     LineEnding, NativeSfcDirectivePolicy, NativeSfcOptions, NativeSfcRefusal,
     NativeTemplateRefusal, ObservedNativeTemplateRefusal, observe_native_sfc_in,
 };
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 #[test]
 fn default_strict_policy_keeps_the_original_complete_directive_value_refusal() {

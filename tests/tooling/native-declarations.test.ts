@@ -1,7 +1,7 @@
 // `@vizejs/native`'s generated NAPI surface must come from exactly one file: the
 // `index.d.ts` that `napi build` generates from the `#[napi]` items in
-// `crates/vize_vitrine`. A hand-written second copy cannot be kept in sync --
-// `npm/native/types/` drifted until its `SfcCompileOptionsNapi` was missing four
+// `ffi/ffi`. A hand-written second copy cannot be kept in sync --
+// `ffi/node/types/` drifted until its `SfcCompileOptionsNapi` was missing four
 // fields and its `BatchCompileOptionsNapi` eight, while `package.json` shipped
 // the directory and no test compared it to the generated file (#3494).
 //
@@ -19,10 +19,10 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const nativeDir = path.join(root, "npm/native");
+const nativeDir = path.join(root, "ffi/node");
 const require = createRequire(import.meta.url);
 
-/** Every `.d.ts` under `npm/native`, repo-relative and sorted. Skips installed dependencies. */
+/** Every `.d.ts` under `ffi/node`, repo-relative and sorted. Skips installed dependencies. */
 function declarationFiles(dir: string, prefix: string): string[] {
   const found: string[] = [];
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -37,7 +37,7 @@ function declarationFiles(dir: string, prefix: string): string[] {
   return found.sort();
 }
 
-test("npm/native retains one generated NAPI authority and one portable helper", () => {
+test("ffi/node retains one generated NAPI authority and one portable helper", () => {
   assert.deepEqual(declarationFiles(nativeDir, ""), ["index.d.ts", "language-projection.d.ts"]);
   const generated = fs.readFileSync(path.join(nativeDir, "index.d.ts"), "utf8");
   const portable = fs.readFileSync(path.join(nativeDir, "language-projection.d.ts"), "utf8");
@@ -77,7 +77,7 @@ test("npm/native retains one generated NAPI authority and one portable helper", 
   );
 });
 
-test("npm/native ships the exact generated and portable helper closure", () => {
+test("ffi/node ships the exact generated and portable helper closure", () => {
   const manifest = JSON.parse(fs.readFileSync(path.join(nativeDir, "package.json"), "utf8")) as {
     files: string[];
     types: string;

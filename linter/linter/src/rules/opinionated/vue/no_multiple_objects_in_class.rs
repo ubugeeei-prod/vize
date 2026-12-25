@@ -31,7 +31,7 @@ use oxc_allocator::Allocator;
 use oxc_ast::ast::{ArrayExpressionElement, Expression};
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
-use vize_relief::{DirectiveNode, ElementNode, ExpressionNode};
+use vize_ast::{DirectiveNode, ElementNode, ExpressionNode};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-multiple-objects-in-class",

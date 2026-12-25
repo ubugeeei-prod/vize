@@ -12,7 +12,7 @@ use std::{
     path::Path,
     process::{Command, Stdio},
 };
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcScriptOutputMode, TemplateCompileOptions, compile_sfc_for_adapter,
     parse_sfc,
 };

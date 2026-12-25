@@ -44,7 +44,8 @@ fn reference_path_modules_keep_complete_cli_diagnostics() {
                     "report":report
                 });
                 std::fs::write(
-                    output_dir.join(vize_l0::cstr!("{}-{invalid}-cli.json", case.0).as_str()),
+                    output_dir
+                        .join(vize_shared_lib::cstr!("{}-{invalid}-cli.json", case.0).as_str()),
                     serde_json::to_vec_pretty(&record).unwrap(),
                 )
                 .unwrap();

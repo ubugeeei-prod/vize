@@ -7,8 +7,8 @@ use crate::linter::{LintResult, Linter};
 use crate::markup::{MarkupContext, MarkupDocument};
 use crate::rule::Rule;
 use crate::rules::vue::configured::NoRestrictedVOn;
-use vize_atelier_jsx::JsxLang;
-use vize_l0::{Allocator, config::ConfigLintRuleOptions};
+use vize_compiler_jsx::JsxLang;
+use vize_shared_lib::{Allocator, config::ConfigLintRuleOptions};
 
 mod custody;
 mod ordering;
@@ -198,7 +198,7 @@ fn tsrx_keeps_actual_bind_semantics_and_all_original_parse_refusals() {
         );
         #[cfg(feature = "retained-tsrx")]
         {
-            vize_l1_to_l2::lower::tsrx::with_prepared(source, |prepared| {
+            vize_ir_l1_to_l2::lower::tsrx::with_prepared(source, |prepared| {
                 for configured in [&actual, &original] {
                     assert_eq!(
                         format!(

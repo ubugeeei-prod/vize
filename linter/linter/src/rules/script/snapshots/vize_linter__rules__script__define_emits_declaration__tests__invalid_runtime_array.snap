@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/script/define_emits_declaration.rs
+source: linter/linter/src/rules/script/define_emits_declaration.rs
 expression: result.diagnostics
 ---
 [

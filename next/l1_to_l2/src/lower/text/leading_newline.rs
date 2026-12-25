@@ -2,7 +2,7 @@
 //! L1 text is still entity encoded here; remove the spelling of only the first
 //! decoded newline, so later entity decoding remains exactly once.
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::lane::Lane;
 

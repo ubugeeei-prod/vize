@@ -1,5 +1,5 @@
 use vize_carton::config::VueVersion;
-use vize_croquis::Croquis;
+use vize_semantic::Croquis;
 
 use super::super::helpers::VUE_TYPE_HELPERS;
 use super::super::types::{VirtualTsGenerationOptions, VirtualTsOptions, VirtualTsOutput};
@@ -106,7 +106,7 @@ pub(super) use instance::{generic_instance_suffix, instance_base, instance_helpe
 pub fn generate_virtual_ts_with_offsets_legacy_vue2(
     summary: &Croquis,
     script_content: Option<&str>,
-    template_ast: Option<&vize_relief::RootNode<'_>>,
+    template_ast: Option<&vize_ast::RootNode<'_>>,
     script_offset: u32,
     template_offset: u32,
     options: &VirtualTsOptions,

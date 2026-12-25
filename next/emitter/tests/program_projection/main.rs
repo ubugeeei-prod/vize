@@ -3,14 +3,14 @@
 mod checker;
 mod support;
 
-use vize_l0::{Allocator, SourceRoot, Span, String, cstr};
-use vize_l1::embed::syntax::{ProgramOptions, parse_program_once};
-use vize_l1::embed::{EmbedSource, Lang};
-use vize_l2::file::{L2IrBuilder, L2IrIssueKind, Namespace};
-use vize_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
-use vize_l4::targets::ts::{
+use vize_compiler_emitter::targets::ts::{
     MappingError, ProjectionError, SourceKind, project_program, project_program_no_links,
 };
+use vize_ir_l1::embed::syntax::{ProgramOptions, parse_program_once};
+use vize_ir_l1::embed::{EmbedSource, Lang};
+use vize_ir_l2::file::{L2IrBuilder, L2IrIssueKind, Namespace};
+use vize_ir_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+use vize_shared_lib::{Allocator, SourceRoot, Span, String, cstr};
 
 #[test]
 fn admitted_whole_modules_preserve_exact_bytes_kind_owner_links_and_bindings() {
@@ -203,7 +203,7 @@ fn incomplete_profiles_and_supported_parser_recovery_are_never_promoted() {
         ),
         (
             ProgramOptions {
-                goal: vize_l1::embed::syntax::ProgramGoal::Script,
+                goal: vize_ir_l1::embed::syntax::ProgramGoal::Script,
                 ..ProgramOptions::module(Lang::Js)
             },
             false,
@@ -258,8 +258,8 @@ fn equal_copy_source_is_rejected_before_file_unit_mint() {
 
 #[test]
 fn authentic_nested_units_and_mixed_template_nodes_remain_outside_program_projection() {
-    use vize_l2::artifact::ComponentFactory;
-    use vize_l2::file::{Declaration, TemplatePolicy, TemplateScope};
+    use vize_ir_l2::artifact::ComponentFactory;
+    use vize_ir_l2::file::{Declaration, TemplatePolicy, TemplateScope};
     #[derive(Clone, Copy)]
     struct NoBindings;
     impl TemplatePolicy for NoBindings {

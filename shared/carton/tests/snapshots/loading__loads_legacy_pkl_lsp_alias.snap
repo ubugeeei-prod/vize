@@ -1,5 +1,5 @@
 ---
-source: crates/vize_carton/tests/loading.rs
+source: shared/carton/tests/loading.rs
 expression: "serde_json::to_string_pretty(&config).unwrap()"
 ---
 {

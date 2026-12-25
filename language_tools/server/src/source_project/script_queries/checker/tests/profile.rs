@@ -75,7 +75,7 @@ fn shared_and_distinct_checking_grammars() {
     // A distinct URI per input keeps every retained snapshot current.
     let mut uris = 0..;
     let mut uri = || {
-        Url::parse(&vize_l0::cstr!(
+        Url::parse(&vize_shared_lib::cstr!(
             "file:///checker/{}.vue",
             uris.next().unwrap()
         ))
@@ -88,7 +88,7 @@ fn shared_and_distinct_checking_grammars() {
     };
     for lang in ["js", "ts", "jsx", "tsx"] {
         for count in [1, 8, 64] {
-            let mut source = vize_l0::cstr!(
+            let mut source = vize_shared_lib::cstr!(
                 "<script lang='{lang}'>export const first = '🌱';</script><script setup lang='{lang}'>\n"
             );
             for i in 0..count {
@@ -99,7 +99,11 @@ fn shared_and_distinct_checking_grammars() {
                 .unwrap();
             }
             source.push_str("</script><template><span/></template>");
-            controlled(&vize_l0::cstr!("{lang}-{count}"), &source, &mut failures);
+            controlled(
+                &vize_shared_lib::cstr!("{lang}-{count}"),
+                &source,
+                &mut failures,
+            );
         }
     }
     for (name, source) in [
@@ -142,7 +146,7 @@ fn shared_and_distinct_checking_grammars() {
         assert_calibrated_paired_time(name, 12, |joined| drop(run(snapshot, &state, joined)));
     }
     assert_paired_time(
-        &vize_l0::cstr!("{} other original inputs", corpus.len()),
+        &vize_shared_lib::cstr!("{} other original inputs", corpus.len()),
         1,
         |joined| {
             for snapshot in &corpus {

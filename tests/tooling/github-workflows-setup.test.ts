@@ -79,7 +79,7 @@ test("apt-based CI setup pins Blacksmith to official Ubuntu archives in fallback
   assert.ok(playgroundSetup >= 0 && playgroundSetup < playgroundInstall);
   assert.match(
     playground,
-    /vize-ci-apt-retry node tools\/support\/github\/install-playwright-browsers\.ts$/m,
+    /vize-ci-apt-retry node \.x\/support\/github\/install-playwright-browsers\.ts$/m,
   );
 });
 
@@ -87,7 +87,7 @@ test("deploy-docs deploy job sets up Node before running the site assembler", ()
   const workflow = readAutomationPrograms(".github", "workflows", "deploy-docs.yml");
   const deployJob = workflow.slice(workflow.indexOf("\n  deploy:\n"));
   const setupIndex = deployJob.indexOf("uses: voidzero-dev/setup-vp@");
-  const runIndex = deployJob.indexOf("run: node tools/support/github/create-site-structure.ts\n");
+  const runIndex = deployJob.indexOf("run: node .x/support/github/create-site-structure.ts\n");
 
   assert.notEqual(setupIndex, -1);
   assert.notEqual(runIndex, -1);
@@ -129,25 +129,25 @@ test("WASM build jobs set up Node before invoking the TypeScript builders", () =
       workflowName: "full-qualification.yml",
       jobName: "playground-test",
       setup: "- name: Setup Vite+ and Node.js",
-      command: "run: node tools/support/github/build-vitrine-wasm.ts playground/src/wasm",
+      command: "run: node .x/support/github/build-vitrine-wasm.ts playground/src/wasm",
     },
     {
       workflowName: "pr-source-checks.yml",
       jobName: "pr-playground-test",
       setup: "- uses: voidzero-dev/setup-vp@",
-      command: "run: node tools/support/github/build-vitrine-wasm.ts playground/src/wasm",
+      command: "run: node .x/support/github/build-vitrine-wasm.ts playground/src/wasm",
     },
     {
       workflowName: "11-docs-build.yml",
       jobName: "build-playground",
       setup: "- name: Setup Vite+ and Node.js",
-      command: "run: node tools/support/github/build-vitrine-wasm.ts npm/wasm playground/src/wasm",
+      command: "run: node .x/support/github/build-vitrine-wasm.ts ffi/wasm playground/src/wasm",
     },
     {
       workflowName: "release.yml",
       jobName: "build-wasm",
       setup: "- uses: actions/setup-node@",
-      command: "run: node tools/support/tasks/build-vize-wasm-package.ts",
+      command: "run: node .x/support/tasks/build-vize-wasm-package.ts",
     },
   ] as const;
 
@@ -203,16 +203,16 @@ test("native smoke workflow covers host platforms before release tags", () => {
     assert.match(job, new RegExp(`runner:\\s*${runner}[\\s\\S]*target:\\s*${target}`));
   }
   assert.match(job, /cargo build --profile ci -p vize/);
-  assert.match(job, /vp run --filter '\.\/npm\/native' build:ci/);
+  assert.match(job, /vp run --filter '\.\/ffi\/node' build:ci/);
   assert.match(
     job,
-    /node tools\/ci\/commands\/github\/verify-glibc-symbols\.ts --max 2\.36 npm\/native\/\*\.linux-\*-gnu\.node/,
+    /node \.x\/ci\/commands\/github\/verify-glibc-symbols\.ts --max 2\.36 ffi\/node\/\*\.linux-\*-gnu\.node/,
   );
   assert.match(
     workflowProgram("06-native-smoke", job, "smoke-vizejs-native.cjs"),
-    /requireFromWorkspace\("\.\/npm\/native"\)/u,
+    /requireFromWorkspace\("\.\/ffi\/node"\)/u,
   );
-  assert.match(job, /smoke-release-install\.ts --prepare-manifests npm\/native/);
+  assert.match(job, /smoke-release-install\.ts --prepare-manifests ffi\/node/);
 });
 
 test("native smoke workflow fresh-installs runtime tarballs across supported targets", () => {
@@ -238,7 +238,7 @@ test("native smoke workflow fresh-installs runtime tarballs across supported tar
   assert.doesNotMatch(job, /\.node-version\.ci/);
   assert.equal(runtimeSetup?.with?.["node-version"], "${{ matrix.node-version }}");
   // Smoke jobs build one host binding; only release lays out and validates all.
-  assert.match(job, /node tools\/support\/github\/stage-built-native-packages\.ts npm\/native/);
+  assert.match(job, /node \.x\/support\/github\/stage-built-native-packages\.ts ffi\/node/);
   assert.doesNotMatch(job, /napi pre-publish/);
   assert.match(
     readAutomationPrograms(".github", "actions", "release-npm-artifacts", "action.yml"),
@@ -246,7 +246,7 @@ test("native smoke workflow fresh-installs runtime tarballs across supported tar
   );
   assert.match(
     job,
-    /smoke-release-install\.ts --prepare-manifests --runtime-checks[\s\S]*npm\/native npm\/native\/npm\/\*[\s\S]*npm\/cli npm\/builder\/vite/,
+    /smoke-release-install\.ts --prepare-manifests --runtime-checks[\s\S]*ffi\/node ffi\/node\/npm\/\*[\s\S]*cli\/npm\/vize builders\/vite/,
   );
 });
 
@@ -278,17 +278,17 @@ test("pkg.pr.new workflow publishes built npm packages from the lockfile", () =>
   assert.equal([...job.matchAll(/pkg-pr-new publish/g)].length, 1);
 
   for (const packagePath of [
-    "./npm/cli",
-    "./npm/builder/vite",
-    "./npm/linter/oxlint",
-    "./npm/builder/unplugin",
-    "./npm/fresco",
-    "./npm/mcp-musea",
-    "./npm/builder/vite-musea",
-    "./npm/builder/rspack",
-    "./npm/framework/musea-nuxt",
-    "./npm/framework/nuxt-lint-config",
-    "./npm/framework/nuxt",
+    "./cli/npm/vize",
+    "./builders/vite",
+    "./linter/adapters/oxlint",
+    "./builders/unplugin",
+    "./tui/fresco",
+    "./gallery/mcp",
+    "./gallery/adapters/vite-plugin",
+    "./builders/rspack",
+    "./gallery/adapters/nuxt",
+    "./linter/adapters/nuxt-lint-config",
+    "./builders/nuxt",
   ]) {
     assert.match(job, new RegExp(packagePath.replaceAll("/", "\\/").replace(".", "\\.")));
   }

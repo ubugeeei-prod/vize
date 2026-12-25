@@ -6,8 +6,8 @@ use vize_carton::FxHashSet;
 use vize_carton::append;
 use vize_carton::cstr;
 use vize_carton::profile;
-use vize_croquis::Croquis;
-use vize_croquis::croquis::ComponentUsage;
+use vize_semantic::Croquis;
+use vize_semantic::croquis::ComponentUsage;
 
 use crate::virtual_ts::component_reference::component_binding_reference;
 use crate::virtual_ts::expressions::generate_component_prop_checks;
@@ -96,7 +96,7 @@ struct EmptyChecksContext<'a, 'template, 'b> {
     mappings: &'b mut Vec<VizeMapping>,
     summary: &'a Croquis,
     options: &'a VirtualTsOptions,
-    template_ast: Option<&'a vize_relief::RootNode<'template>>,
+    template_ast: Option<&'a vize_ast::RootNode<'template>>,
     syntactic_type_only_imported_names: &'a FxHashSet<CompactString>,
     template_binding_access: &'a TemplateBindingAccess<'a>,
     source_context: ComponentPropSource<'a>,
@@ -180,7 +180,7 @@ pub(super) fn generate_scope_checks(
                     None,
                     (source, ctx.source_context.offset),
                     start,
-                    vize_croquis::drawer::dynamic_component_alias(start).as_str(),
+                    vize_semantic::drawer::dynamic_component_alias(start).as_str(),
                     indent,
                 );
             }

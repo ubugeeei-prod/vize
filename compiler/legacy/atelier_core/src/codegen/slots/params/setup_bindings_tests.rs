@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 fn inline_immutable_setup_defaults_keep_exact_authored_parameter_packets() {
     let controls: Value = serde_json::from_str(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../tests/_fixtures/differential/compiler/slot-default-setup-bindings-8142/controls.json"
+        "/../../../tests/_fixtures/differential/compiler/slot-default-setup-bindings-8142/controls.json"
     )))
     .expect("independently authored controls");
     let mut packets = Vec::new();
@@ -40,7 +40,7 @@ fn inline_immutable_setup_defaults_keep_exact_authored_parameter_packets() {
     }
     // Retain every complete context/input/output before judging any product law.
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(
-        "../../target/differential/slot-default-setup-bindings-8142/core-parameter-packets.json",
+        "../../../target/differential/slot-default-setup-bindings-8142/core-parameter-packets.json",
     );
     std::fs::create_dir_all(path.parent().expect("output directory"))
         .expect("create raw directory");

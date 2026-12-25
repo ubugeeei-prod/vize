@@ -12,7 +12,7 @@ import { expectedBuildIdentity, validateBuildReceipt } from "../differential/bui
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const fixtures = JSON.parse(
   fs.readFileSync(
-    path.join(root, "crates/vize_glyph/tests/fixtures/preset-layout-10609/directives.json"),
+    path.join(root, "formatter/formatter/tests/fixtures/preset-layout-10609/directives.json"),
     "utf8",
   ),
 ) as { id: string; input: string; expected: string; printWidth: number }[];
@@ -26,7 +26,7 @@ void test("source CLI directive layouts preserve parsed expressions and rendered
     identity,
   );
   const binary = path.join(root, identity.binaryPath);
-  const require = createRequire(path.join(root, "npm/ui/package.json"));
+  const require = createRequire(path.join(root, "ui/ui/package.json"));
   const Vue = require("vue");
   const vueRequire = createRequire(require.resolve("vue"));
   const { compile } = vueRequire("@vue/compiler-dom");
@@ -174,7 +174,7 @@ void test("fluent formatter presets retain default order and explicit sorting ov
   const input =
     '<template>\n  <div title="kept" id="main">{{ id }}</div>\n</template>\n\n<script setup lang="ts">\nconst id = "main";\n</script>\n';
   const file = path.join(directory, "App.vue");
-  const helper = pathToFileURL(path.join(root, "npm/builder/vite/src/vite-plus.ts")).href;
+  const helper = pathToFileURL(path.join(root, "builders/vite/src/vite-plus.ts")).href;
   for (const sorting of [undefined, false, true]) {
     const formatter = {
       preset: "prettier",

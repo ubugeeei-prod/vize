@@ -39,12 +39,12 @@
 #[expect(dead_code, reason = "shared test helpers; each binary uses a subset")]
 mod common;
 
-use vize_atelier_jsx::{
+use vize_compiler_jsx::{
     JsxCompatMode, JsxCompileConfig, JsxLang, JsxOutputMode, SsrCompileOptions,
     VaporCompileOptions, VdomCompileOptions, compile_jsx, compile_to_ssr, compile_to_vapor,
     compile_to_vdom,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 const VAPOR_RUNTIME_CASES: [(&str, &str); 7] = [
     ("bare", "const A = () => <B v-slots={slots}/>;"),

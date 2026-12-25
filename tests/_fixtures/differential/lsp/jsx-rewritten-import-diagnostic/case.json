@@ -3,7 +3,7 @@
   "id": "lsp/regression/jsx-rewritten-import-diagnostic",
   "provenance": {
     "fixCommit": "88a363ebcb27067bbb31dace3017b1a1ae06cba7",
-    "witnessPath": "editors/vscode/test/suite/real-tsx.cjs",
+    "witnessPath": "language_tools/editors/vscode/test/suite/real-tsx.cjs",
     "witnessTest": "TSX/JSX activation, routing and lifecycle",
     "inputOrigin": "byte-exact real VS Code host TSX and JSX workspace inputs",
     "contractOrigin": "the source-built editor host regression validates the complete diagnostics and language-service lifecycle; this differential row pins the authored project bytes"

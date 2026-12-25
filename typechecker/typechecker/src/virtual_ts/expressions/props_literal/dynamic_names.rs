@@ -28,7 +28,7 @@ use crate::virtual_ts::expressions::prop_sources::prop_value_source_range;
 use crate::virtual_ts::template_binding_access::TemplateBindingAccess;
 use crate::virtual_ts::types::VizeMapping;
 use vize_carton::append;
-use vize_croquis::croquis::{ComponentUsage, PassedProp};
+use vize_semantic::croquis::{ComponentUsage, PassedProp};
 
 /// The block-local camelize alias of the props call `$CamelizedPropKey_{idx}`.
 const CAMELIZED_KEY_ALIAS: &str = "$CamelizedPropKey_";

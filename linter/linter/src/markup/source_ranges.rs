@@ -14,7 +14,7 @@ impl MarkupElement<'_> {
         match self.inner {
             MarkupElementInner::Relief(node) => {
                 for prop in &node.props {
-                    if let vize_relief::PropNode::Directive(directive) = prop
+                    if let vize_ast::PropNode::Directive(directive) = prop
                         && directive.name == name
                     {
                         visitor(loc_to_range(&directive.loc));

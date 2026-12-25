@@ -195,7 +195,7 @@ fn unchanged_nested_slot_body_preserves_complete_native_cli_packets() {
         workspace.join("tests/_fixtures/differential/typecheck/jsx-nested-native-expressions-8441");
     let source = std::fs::read(fixture.join("AfsStepperDialog.stories.tsx.txt")).unwrap();
     let original =
-        std::fs::read_to_string(workspace.join("crates/vize/tests/check_tsx_sfc_attrs_cli.rs"))
+        std::fs::read_to_string(workspace.join("cli/vize/tests/check_tsx_sfc_attrs_cli.rs"))
             .unwrap();
     let authored = original
         .split_once("fn check_tsx_story_allows_slot_object_with_kebab_update_handler()")

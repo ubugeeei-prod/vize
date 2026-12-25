@@ -1,6 +1,6 @@
 //! JS plugin SDK spike — the napi host (Davinci P4-16, charter #29).
 //!
-//! The decided shape (record: `docs/davinci/plan/phase-4-records/p4-16.md`):
+//! The decided shape (record: `docs/next/plan/phase-4-records/p4-16.md`):
 //!
 //! - **Serialized visit batches, not proxies.** Per plugin per document the
 //!   host builds one JSON batch of the L2 page (only the node kinds the
@@ -37,7 +37,7 @@ mod plugin_cache;
 mod providers;
 mod proxy;
 
-use vize_patina::plugin_batch::{batch, document, error, facts};
+use vize_linter::plugin_batch::{batch, document, error, facts};
 #[cfg(test)]
 mod tests;
 
@@ -47,7 +47,7 @@ use std::time::Instant;
 use napi::Env;
 use napi::bindgen_prelude::{Error, FunctionRef, Result, Status};
 use napi_derive::napi;
-use vize_l0::analysis::AnalysisManager;
+use vize_shared_lib::analysis::AnalysisManager;
 
 use batch::{
     PluginDiagnostic, PluginSpec, build_batch, diagnostics, sort, valid_cached, validate_spec,

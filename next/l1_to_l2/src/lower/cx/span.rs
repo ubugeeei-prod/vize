@@ -7,9 +7,9 @@
 //! by policy and contributes nothing, which is what makes a `Missing`
 //! close fall back to its children's extent instead of guessing.
 
-use vize_l0::Span;
-use vize_l1::markup::{CloseTag, Element, ElementClose, SurfaceChild};
-use vize_l2::provenance::ProvenanceSink;
+use vize_ir_l1::markup::{CloseTag, Element, ElementClose, SurfaceChild};
+use vize_ir_l2::provenance::ProvenanceSink;
+use vize_shared_lib::Span;
 
 use super::Cx;
 
@@ -54,7 +54,7 @@ pub(crate) fn element_span(cx: &Cx<'_, impl ProvenanceSink>, element: &Element<'
 /// (closing quote included when present).
 pub(crate) fn attr_span(
     cx: &Cx<'_, impl ProvenanceSink>,
-    attr: &vize_l1::markup::Attribute<'_>,
+    attr: &vize_ir_l1::markup::Attribute<'_>,
 ) -> Span {
     let start = cx.offset(attr.name.text);
     let end = match &attr.value {
@@ -73,7 +73,7 @@ pub(crate) fn attr_span(
 /// The authored slice an attribute covers (for provenance `before`).
 pub(crate) fn attr_slice<'a>(
     cx: &Cx<'a, impl ProvenanceSink>,
-    attr: &vize_l1::markup::Attribute<'a>,
+    attr: &vize_ir_l1::markup::Attribute<'a>,
 ) -> &'a str {
     let span = attr_span(cx, attr);
     cx.source

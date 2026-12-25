@@ -52,81 +52,81 @@ pub(super) fn install_published_sdk(project: &Path) {
     let mut manifest: serde_json::Value =
         serde_json::from_slice(&std::fs::read(&manifest_path).unwrap()).unwrap();
     let published: serde_json::Value =
-        serde_json::from_str(include_str!("../../../../npm/cli/package.json")).unwrap();
+        serde_json::from_str(include_str!("../../../npm/vize/package.json")).unwrap();
     manifest["exports"] = published["exports"].clone();
     std::fs::write(manifest_path, serde_json::to_vec_pretty(&manifest).unwrap()).unwrap();
     for (name, contents) in [
         (
             "content-mapper-helpers.d.ts",
-            include_str!("../../../../npm/cli/content-mapper-helpers.d.ts"),
+            include_str!("../../../npm/vize/content-mapper-helpers.d.ts"),
         ),
         (
             "content-mapper-helpers.d.mts",
-            include_str!("../../../../npm/cli/content-mapper-helpers.d.mts"),
+            include_str!("../../../npm/vize/content-mapper-helpers.d.mts"),
         ),
         (
             "content-mapper-helpers.d.cts",
-            include_str!("../../../../npm/cli/content-mapper-helpers.d.cts"),
+            include_str!("../../../npm/vize/content-mapper-helpers.d.cts"),
         ),
         (
             "generated/content-mapper-types.d.ts",
-            include_str!("../../../../npm/cli/generated/content-mapper-types.d.ts"),
+            include_str!("../../../npm/vize/generated/content-mapper-types.d.ts"),
         ),
         (
             "virtual-ts-checker.d.ts",
-            include_str!("../../../../npm/cli/virtual-ts-checker.d.ts"),
+            include_str!("../../../npm/vize/virtual-ts-checker.d.ts"),
         ),
         (
             "virtual-ts-checker-strict.d.ts",
-            include_str!("../../../../npm/cli/virtual-ts-checker-strict.d.ts"),
+            include_str!("../../../npm/vize/virtual-ts-checker-strict.d.ts"),
         ),
         (
             "virtual-ts-emit-overloads.d.ts",
-            include_str!("../../../../npm/cli/virtual-ts-emit-overloads.d.ts"),
+            include_str!("../../../npm/vize/virtual-ts-emit-overloads.d.ts"),
         ),
         (
             "virtual-ts-emits.d.ts",
-            include_str!("../../../../npm/cli/virtual-ts-emits.d.ts"),
+            include_str!("../../../npm/vize/virtual-ts-emits.d.ts"),
         ),
         (
             "virtual-ts-globals.d.ts",
-            include_str!("../../../../npm/cli/virtual-ts-globals.d.ts"),
+            include_str!("../../../npm/vize/virtual-ts-globals.d.ts"),
         ),
         (
             "virtual-ts-instance-props.d.ts",
-            include_str!("../../../../npm/cli/virtual-ts-instance-props.d.ts"),
+            include_str!("../../../npm/vize/virtual-ts-instance-props.d.ts"),
         ),
         (
             "virtual-ts-raw-props.d.ts",
-            include_str!("../../../../npm/cli/virtual-ts-raw-props.d.ts"),
+            include_str!("../../../npm/vize/virtual-ts-raw-props.d.ts"),
         ),
         (
             "virtual-ts-listeners.d.ts",
-            include_str!("../../../../npm/cli/virtual-ts-listeners.d.ts"),
+            include_str!("../../../npm/vize/virtual-ts-listeners.d.ts"),
         ),
         (
             "virtual-ts-patterns.d.ts",
-            include_str!("../../../../npm/cli/virtual-ts-patterns.d.ts"),
+            include_str!("../../../npm/vize/virtual-ts-patterns.d.ts"),
         ),
         (
             "virtual-ts-refs.d.ts",
-            include_str!("../../../../npm/cli/virtual-ts-refs.d.ts"),
+            include_str!("../../../npm/vize/virtual-ts-refs.d.ts"),
         ),
         (
             "virtual-ts-slots.d.ts",
-            include_str!("../../../../npm/cli/virtual-ts-slots.d.ts"),
+            include_str!("../../../npm/vize/virtual-ts-slots.d.ts"),
         ),
         (
             "virtual-ts.d.ts",
-            include_str!("../../../../npm/cli/virtual-ts.d.ts"),
+            include_str!("../../../npm/vize/virtual-ts.d.ts"),
         ),
         (
             "virtual-ts.d.mts",
-            include_str!("../../../../npm/cli/virtual-ts.d.mts"),
+            include_str!("../../../npm/vize/virtual-ts.d.mts"),
         ),
         (
             "virtual-ts.d.cts",
-            include_str!("../../../../npm/cli/virtual-ts.d.cts"),
+            include_str!("../../../npm/vize/virtual-ts.d.cts"),
         ),
     ] {
         let path = package.join(name);

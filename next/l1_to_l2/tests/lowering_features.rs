@@ -22,16 +22,16 @@
     reason = "test fixtures and insta snapshots use std strings and format"
 )]
 
-use vize_l0::Allocator;
-use vize_l0::diag::Diagnostic;
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l0::pass::BudgetObserver;
-use vize_l1::markup::parse;
-use vize_l1_to_l2::pass::run_transform;
-use vize_l1_to_l2::{LegacyCaps, lower, lower_with_caps};
-use vize_l2::analysis::pass_facts::L2Analyses;
-use vize_l2::artifact::{L2TemplateParts, LoweringFeatures, OpFamily};
-use vize_l2::dump::Page as L2Page;
+use vize_ir_l1::markup::parse;
+use vize_ir_l1_to_l2::pass::run_transform;
+use vize_ir_l1_to_l2::{LegacyCaps, lower, lower_with_caps};
+use vize_ir_l2::analysis::pass_facts::L2Analyses;
+use vize_ir_l2::artifact::{L2TemplateParts, LoweringFeatures, OpFamily};
+use vize_ir_l2::dump::Page as L2Page;
+use vize_shared_lib::Allocator;
+use vize_shared_lib::diag::Diagnostic;
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
+use vize_shared_lib::pass::BudgetObserver;
 
 /// Controls whose absent families the planner is supposed to save walks on.
 ///
@@ -196,7 +196,7 @@ struct Products {
     text_facts: usize,
     model_faults: usize,
     static_facts: usize,
-    complexity: Option<vize_l1_to_l2::pass::ComplexityAnalysis>,
+    complexity: Option<vize_ir_l1_to_l2::pass::ComplexityAnalysis>,
 }
 
 fn products(

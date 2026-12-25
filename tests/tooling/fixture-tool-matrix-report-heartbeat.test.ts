@@ -9,7 +9,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const toolPath = path.join(root, "tools", "support", "compat", "fixtures", "tool-matrix-report.ts");
+const toolPath = path.join(root, ".x", "support", "compat", "fixtures", "tool-matrix-report.ts");
 
 function runToolMatrix(args: string[]) {
   const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), "vize-fixture-tool-matrix-"));

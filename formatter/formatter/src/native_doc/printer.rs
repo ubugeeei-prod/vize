@@ -1,6 +1,6 @@
 //! Iterative document layout. This module never inspects parser nodes.
 
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::document::{Doc, Kind, Line};
 

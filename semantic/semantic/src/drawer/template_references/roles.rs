@@ -7,8 +7,8 @@ use crate::drawer::helpers::{
     classify_retained_event_handler, retained_expression_refs, retained_handler_refs,
     retained_parameter_refs,
 };
-use vize_l0::Span;
-use vize_relief::{ExpressionNode, JsExpression};
+use vize_ast::{ExpressionNode, JsExpression};
+use vize_shared_lib::Span;
 
 impl<'facts, 'source, F: SyntaxFacts<'source>> Capture<'facts, 'source, F> {
     pub(super) fn record(&self, expression: &ExpressionNode<'_>) -> Option<&'facts F::Record> {

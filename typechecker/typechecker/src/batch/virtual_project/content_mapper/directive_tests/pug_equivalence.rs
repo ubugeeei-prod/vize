@@ -5,7 +5,7 @@
 
 use std::path::Path;
 
-use vize_l0::String as CompactString;
+use vize_shared_lib::String as CompactString;
 
 use super::super::protocol::DIRECTIVE_POLICY_IGNORE;
 use super::super::{
@@ -112,11 +112,11 @@ const TEMPLATES: [(&str, &str, &str); 17] = [
 ];
 
 fn html(body: &str) -> CompactString {
-    vize_l0::cstr!("{SCRIPT}<template>\n{body}\n</template>\n")
+    vize_shared_lib::cstr!("{SCRIPT}<template>\n{body}\n</template>\n")
 }
 
 fn pug(body: &str) -> CompactString {
-    vize_l0::cstr!("{SCRIPT}<template lang=\"pug\">\n{body}\n</template>\n")
+    vize_shared_lib::cstr!("{SCRIPT}<template lang=\"pug\">\n{body}\n</template>\n")
 }
 
 /// Generated names carry analyzed offsets; only their shape is compared.
@@ -219,10 +219,10 @@ fn the_reported_prop_assignment_is_an_echo_of_the_props_literal() {
 #[test]
 fn script_after_a_pug_template_keeps_authored_generic_owners() {
     let generic = "<script setup lang=\"ts\" generic=\"T extends string, U extends T = T\">\nimport Child from \"./Child.vue\";\ndefineProps<{ value: T; other: U }>();\n</script>\n";
-    let html_source = vize_l0::cstr!(
+    let html_source = vize_shared_lib::cstr!(
         "<template>\n<Child :title=\"value\" :other=\"other\"></Child>\n</template>\n{generic}"
     );
-    let pug_source = vize_l0::cstr!(
+    let pug_source = vize_shared_lib::cstr!(
         "<template lang=\"pug\">\nChild(:title=\"value\" :other=\"other\")\n</template>\n{generic}"
     );
     for check_unknown_props in [true, false] {

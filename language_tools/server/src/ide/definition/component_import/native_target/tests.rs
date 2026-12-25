@@ -55,7 +55,7 @@ fn native_selected_package_branch_supplies_tag_definition_and_generic_prop_hover
             let hover = HoverService::hover_with_corsa(&tag, Some(Arc::clone(&bridge)))
                 .await
                 .unwrap();
-            let expected_tag = vize_l0::cstr!(
+            let expected_tag = vize_shared_lib::cstr!(
                 "```typescript\nconst Child: VueComponent &\n{{\n  props: {props};\n}}\n```\n\nVue component: {selected}.vue"
             );
             assert_eq!(
@@ -92,7 +92,7 @@ fn selected_barrels_never_follow_commented_reexports_for_component_contracts() {
             let workspace = Workspace::new(false);
             let source = Workspace::source("Level11").replace(
                 "import Child from '@scope/ui/Level11.vue';",
-                vize_l0::cstr!("import {clause} from '@scope/ui/Barrel';").as_str(),
+                vize_shared_lib::cstr!("import {clause} from '@scope/ui/Barrel';").as_str(),
             );
             let state = ServerState::new();
             workspace.open(&state, &source, 1);
@@ -207,7 +207,7 @@ fn native_component_fallback_authenticates_the_original_value_binding_and_usage(
             ),
         ];
         for (index, (script, template, expected)) in sources.into_iter().enumerate() {
-            let source = vize_l0::cstr!(
+            let source = vize_shared_lib::cstr!(
                 "<script setup lang=\"ts\">\n{script}\n</script>\n<template>{template}</template>"
             );
             workspace.open(&state, &source, index as i32 + 1);

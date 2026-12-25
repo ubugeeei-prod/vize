@@ -1,7 +1,7 @@
 use super::SlotScopes;
 use crate::registry::FileId;
 use vize_carton::FxHashMap;
-use vize_croquis::provide::ProvideEntry;
+use vize_semantic::provide::ProvideEntry;
 
 impl SlotScopes {
     pub(in crate::rules::provide_inject::index) fn tree_edge_visible(

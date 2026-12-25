@@ -1,10 +1,10 @@
 use super::{Allocator, Kind, check, descriptor, equal, owner, selected, syntax};
-use vize_l0::Span;
-use vize_l2::{
+use vize_ir_l2::{
     file::{L2IrIssueKind, RejectedL2IrHandler},
     op::{BindingOp, OnHandlerRef, Op},
     resolution::HandlerBindingRef,
 };
+use vize_shared_lib::Span;
 
 #[test]
 fn original_header_body_and_file_handlers_preserve_owner_binding_child_order()
@@ -211,13 +211,13 @@ fn actual_header_syntax_and_semantic_refusals_keep_complete_owners_and_precise_r
                     // before parsing; do not invent a stock syntax diagnostic.
                     equal(
                         syntax.hole(),
-                        Some(vize_l1::embed::syntax::EmbedHole::SafetyAdmission),
+                        Some(vize_ir_l1::embed::syntax::EmbedHole::SafetyAdmission),
                     )?;
                     equal(syntax.diagnostics().count(), 0)?;
                 } else {
                     equal(
                         syntax.hole(),
-                        Some(vize_l1::embed::syntax::EmbedHole::Syntax),
+                        Some(vize_ir_l1::embed::syntax::EmbedHole::Syntax),
                     )?;
                     check(syntax.diagnostics().next().is_some())
                         .map_err(|_| "stock syntax diagnostic")?;

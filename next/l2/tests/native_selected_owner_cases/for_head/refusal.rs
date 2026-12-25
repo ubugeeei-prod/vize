@@ -1,6 +1,6 @@
 use super::*;
-use vize_l1::embed::syntax::{ForHeadPart, ForRefusal};
-use vize_l2::{
+use vize_ir_l1::embed::syntax::{ForHeadPart, ForRefusal};
+use vize_ir_l2::{
     file::{L2IrIssueKind, RejectedL2IrFor, RejectedL2IrHandler},
     resolution::{ForResolutionErrorKind, ResolutionErrorKind},
 };
@@ -53,7 +53,7 @@ fn syntax_source_and_pattern_refusals_keep_the_complete_original_for_owners()
             operand.syntax().source().authored_root(),
             source.as_str(),
         ))?;
-        equal(operand.syntax().grammar().lang, vize_l1::embed::Lang::Ts)?;
+        equal(operand.syntax().grammar().lang, vize_ir_l1::embed::Lang::Ts)?;
         if let Some(expected) = expected {
             equal(rejected.kind, expected)?;
         } else {

@@ -60,7 +60,7 @@ void test("is deterministic and conforms to the published JSON Schema", () => {
   const again = buildLibRegistry(createPackageLibRegistryInput(composableLibRegistryOptions()));
   assert.equal(serializeLibRegistryManifest(again), serializeLibRegistryManifest(bundle));
   const schema = readJson(
-    path.join(packageRoot, "../../cli/schemas/vize-lib-registry.schema.json"),
+    path.join(packageRoot, "../../../cli/npm/vize/schemas/vize-lib-registry.schema.json"),
   );
   assert.deepEqual(validateJsonSchemaSubset(schema, manifest), []);
 });

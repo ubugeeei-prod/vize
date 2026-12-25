@@ -20,7 +20,7 @@ use oxc_ast::{
 use oxc_semantic::Semantic;
 use oxc_span::{GetSpan, Span};
 use oxc_syntax::symbol::SymbolId;
-use vize_l0::{CompactString, ToCompactString};
+use vize_shared_lib::{CompactString, ToCompactString};
 
 use super::declared::{Collect, Emits, define_value_into, param_spans, tail_span};
 
@@ -36,7 +36,7 @@ pub(super) struct Resolver<'s, 'a, 'c> {
     pub(super) program: &'a Program<'a>,
     pub(super) sibling: Option<&'c Program<'c>>,
     pub(super) source: &'s str,
-    pub(super) resolved_type_world: Option<&'s vize_croquis::types::ResolvedTypeWorld>,
+    pub(super) resolved_type_world: Option<&'s vize_semantic::types::ResolvedTypeWorld>,
 }
 
 impl Resolver<'_, '_, '_> {

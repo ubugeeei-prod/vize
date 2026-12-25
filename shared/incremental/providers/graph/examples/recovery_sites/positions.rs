@@ -1,6 +1,6 @@
 use core::{hint::black_box, ops::ControlFlow};
 use davinci_harness::{alloc, paired::assert_paired_time};
-use vize_l0::{Span, cstr};
+use vize_shared_lib::{Span, cstr};
 use vize_resident_graph::{RecoveryRecord, TemplateRecovery};
 
 fn for_each<'a>(

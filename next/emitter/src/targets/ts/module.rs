@@ -9,8 +9,8 @@ use alloc::vec::Vec;
 
 use oxc_ast::ast::{JSXElement, JSXFragment, Program};
 use oxc_ast_visit::{Visit, walk};
-use vize_l0::Span;
-use vize_l2::component::{ComponentDef, Exec, RenderScope};
+use vize_ir_l2::component::{ComponentDef, Exec, RenderScope};
+use vize_shared_lib::Span;
 
 use super::MODULE_SUFFIX;
 use super::ops;
@@ -99,7 +99,7 @@ pub(super) struct Cx<'s> {
     pub(super) source: &'s str,
     markup: &'s [u32],
     #[cfg(feature = "component-projection")]
-    pub(super) component_checks: Option<&'s vize_l2::module::ComponentSites>,
+    pub(super) component_checks: Option<&'s vize_ir_l2::module::ComponentSites>,
     pub(super) out: Out,
 }
 

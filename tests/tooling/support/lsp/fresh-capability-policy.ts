@@ -36,7 +36,9 @@ export function observeInitializePacket(session: LspSession, label: string): () 
 }
 
 export function assertInitializePacket(packet: JsonRpcMessage, capabilities: unknown): void {
-  const { version } = JSON.parse(fs.readFileSync(path.join(root, "npm/cli/package.json"), "utf8"));
+  const { version } = JSON.parse(
+    fs.readFileSync(path.join(root, "cli/npm/vize/package.json"), "utf8"),
+  );
   assert.deepEqual(packet, {
     jsonrpc: "2.0",
     id: 1,

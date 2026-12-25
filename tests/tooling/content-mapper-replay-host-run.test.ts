@@ -19,7 +19,7 @@ import { fileURLToPath } from "node:url";
 import {
   requireHostIdentity,
   runColdHost,
-} from "../../tools/benchmarks/scripts/content-mapper-replay-host-run.ts";
+} from "../../.x/benchmarks/scripts/content-mapper-replay-host-run.ts";
 import {
   installToolingProgram,
   processResultArgs,
@@ -189,7 +189,7 @@ test(
     installToolingProgram(host, "commands/content-mapper-replay-host-run/fake-tsc-host.cjs");
     const out = join(dir, "out");
     const program = fileURLToPath(
-      new URL("../../tools/benchmarks/scripts/content-mapper-replay-hosts.ts", import.meta.url),
+      new URL("../../.x/benchmarks/scripts/content-mapper-replay-hosts.ts", import.meta.url),
     );
     const run = (output = out, runs = "2") =>
       spawnSync(

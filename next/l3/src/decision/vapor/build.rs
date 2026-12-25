@@ -2,12 +2,12 @@
 
 use super::{VaporAnalysis, VaporPart, VaporRejection, VaporRoot, VaporUnsupported};
 use alloc::vec::Vec;
-use vize_l0::{Span, id::NodeId};
-use vize_l2::{
+use vize_ir_l2::{
     lang::js::NativeSelectedSetup,
     op::{BindingOp, ElementOp, Namespace, Op},
     walk::NodeRef,
 };
+use vize_shared_lib::{Span, id::NodeId};
 
 mod model;
 

@@ -3,7 +3,7 @@ use std::ops::Range as OffsetRange;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
 use tower_lsp::lsp_types::{Range, WorkspaceEdit};
-use vize_croquis::{Drawer, DrawerOptions};
+use vize_semantic::{Drawer, DrawerOptions};
 
 use crate::ide::{
     IdeContext, corsa_support::CanonicalVirtualDocument, definition::helpers, is_component_tag,
@@ -46,7 +46,7 @@ pub(super) fn semantic_name(kind: Option<RenameKind>, new_name: &str) -> Option<
         return Some(candidate.to_string());
     }
     kind?;
-    if !vize_croquis::naming::is_kebab_case(candidate) {
+    if !vize_semantic::naming::is_kebab_case(candidate) {
         return None;
     }
     let camel = crate::ide::definition::helpers::kebab_to_camel(candidate);
@@ -138,8 +138,8 @@ pub(super) fn component_event_ranges(source: &str, filename: &str) -> Vec<Offset
     let Some(template_source) = source.get(template.loc.start..template.loc.end) else {
         return Vec::new();
     };
-    let allocator = vize_l0::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template_source);
+    let allocator = vize_shared_lib::Allocator::new();
+    let (root, _) = vize_parser::parse(&allocator, template_source);
     let mut drawer = Drawer::with_options(DrawerOptions {
         analyze_template_scopes: true,
         track_usage: true,
@@ -148,7 +148,7 @@ pub(super) fn component_event_ranges(source: &str, filename: &str) -> Vec<Offset
     drawer.draw_template(&root);
     let croquis = drawer.finish();
     let mut ranges = Vec::new();
-    for usage in vize_croquis::facts::component_usage_list(&croquis) {
+    for usage in vize_semantic::facts::component_usage_list(&croquis) {
         for event in &usage.events {
             if event.name_is_dynamic {
                 continue;
@@ -218,7 +218,7 @@ fn query_is_event_source(ctx: &IdeContext<'_>) -> bool {
         script.lang.as_deref().map(str::trim),
         Some("tsx" | "jsx")
     ));
-    let parsed = vize_croquis::script_parser::parse_program_for_analysis(
+    let parsed = vize_semantic::script_parser::parse_program_for_analysis(
         &allocator,
         &script.content,
         source_type,
@@ -249,7 +249,7 @@ fn query_is_event_source(ctx: &IdeContext<'_>) -> bool {
     }
     let built = SemanticBuilder::new().build(&parsed.program);
     built.diagnostics.is_empty()
-        && vize_canon::virtual_ts::owned_emit_navigation_source_ranges(
+        && vize_typechecker::virtual_ts::owned_emit_navigation_source_ranges(
             &parsed.program,
             built.semantic.scoping(),
             &script.content,
@@ -278,7 +278,7 @@ pub(super) fn offset_range(source: &str, range: OffsetRange<usize>) -> Range {
 #[cfg(test)]
 mod tests {
     use tower_lsp::lsp_types::Url;
-    use vize_l0::cstr;
+    use vize_shared_lib::cstr;
 
     use super::{RenameKind, component_event_ranges, semantic_name};
     use crate::ide::IdeContext;

@@ -3,8 +3,8 @@
 //! same sixth revision in the enclosing end-to-end test.
 use super::*;
 use crate::source_project::style_format::composition::compare_costs;
-use vize_atelier_sfc::NativeSfcOutput;
-use vize_patina::rules::css::CssLintResult;
+use vize_compiler_sfc::NativeSfcOutput;
+use vize_linter::rules::css::CssLintResult;
 
 fn compile_and_lint(
     docs: &DocumentStore,

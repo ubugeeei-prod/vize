@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { test } from "node:test";
-import { hostImport } from "../../tools/support/levels/move-timing-observer-host.ts";
+import { hostImport } from "../../.x/support/levels/move-timing-observer-host.ts";
 import { withoutHostRuntimeReferences } from "./support/davinci-host-imports.ts";
 import { timingHostCallers } from "./support/davinci-timing-host-imports.ts";
 
@@ -24,9 +24,9 @@ test("only the existing normal host import is admitted", () => {
       );
   }
   for (const file of [
-    "davinci/vize_l0/src/lib.rs",
-    "crates/vize_curator/src/other.rs",
-    "crates/vize_curator/src/inspector/stages/profile.rs",
+    "shared/shared_lib/src/lib.rs",
+    "inspector/inspector/src/other.rs",
+    "inspector/inspector/src/inspector/stages/profile.rs",
   ])
     assert.match(withoutHostRuntimeReferences(hostImport, file), /\bvize_carton\b/u);
 });

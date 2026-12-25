@@ -4,7 +4,7 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::{Path, PathBuf};
 
 use serde_json::Value;
-use vize_l0::String as CompactString;
+use vize_shared_lib::String as CompactString;
 
 use super::speculation::{Batch, Ticket};
 use super::type_sources::SharedTypeSources;
@@ -160,7 +160,7 @@ fn queue(
 /// named, as TypeScript spells root files.
 fn project_vue_inputs(config: &Path, include_walk: &ProgramInputWalk) -> Vec<CompactString> {
     let host_dir = config.parent().unwrap_or(Path::new(""));
-    let canonical_dir = vize_l0::path::canonicalize_non_verbatim(host_dir);
+    let canonical_dir = vize_shared_lib::path::canonicalize_non_verbatim(host_dir);
     collect_program_inputs(config, include_walk)
         .into_iter()
         .filter(|path| path.extension().is_some_and(|extension| extension == "vue"))

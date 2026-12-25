@@ -40,11 +40,13 @@ test("10617 source adapter preserves the complete current SDK declaration closur
   for (const name of helpers) {
     assert.deepEqual(
       fs.readFileSync(path.join(adapter, name)),
-      fs.readFileSync(path.join(repoRoot, "npm/cli", name)),
+      fs.readFileSync(path.join(repoRoot, "cli/npm/vize", name)),
       name,
     );
   }
-  const manifest = JSON.parse(fs.readFileSync(path.join(repoRoot, "npm/cli/package.json"), "utf8"));
+  const manifest = JSON.parse(
+    fs.readFileSync(path.join(repoRoot, "cli/npm/vize/package.json"), "utf8"),
+  );
   manifest.private = true;
   manifest.typescript.contentMapper.exec = [binary, "content-mapper"];
   const manifestBytes = `${JSON.stringify(manifest, null, 2)}\n`;
@@ -76,7 +78,7 @@ test("10617 source adapter preserves the complete current SDK declaration closur
       assert.ok(fs.lstatSync(path.join(adapter, target)).isFile(), `${subpath}/${condition}`);
       assert.deepEqual(
         fs.readFileSync(path.join(adapter, target)),
-        fs.readFileSync(path.join(repoRoot, "npm/cli", target)),
+        fs.readFileSync(path.join(repoRoot, "cli/npm/vize", target)),
         `${subpath}/${condition}`,
       );
     }
@@ -99,7 +101,7 @@ test("10617 source adapter preserves the complete current SDK declaration closur
     binarySha256: sha(fs.readFileSync(binary)),
     helperFiles: helpers.map((name) => ({
       name,
-      sha256: sha(fs.readFileSync(path.join(repoRoot, "npm/cli", name))),
+      sha256: sha(fs.readFileSync(path.join(repoRoot, "cli/npm/vize", name))),
     })),
   });
   assert.deepEqual(fs.readdirSync(adapter).sort(), [

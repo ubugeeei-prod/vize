@@ -75,4 +75,4 @@ parent IDs, delegation, focus traps, and deterministic next/previous traversal.
 4. Run the real terminal application on every supported platform and degraded terminal profile.
 5. Keep the JS and native package versions aligned before release.
 
-The repository's `npm/fresco/examples/sfc-app` fixture is the executable SFC reference.
+The repository's `tui/fresco/examples/sfc-app` fixture is the executable SFC reference.

@@ -1,13 +1,13 @@
 // Inert R=42 mock packets only. Never upload these as a real producer artifact.
 import { createHash } from "node:crypto";
-import { writeZip } from "../../../tools/support/archive/zip.ts";
-import { writeTarGz } from "../../../tools/support/archive/tar.ts";
+import { writeZip } from "../../../.x/support/archive/zip.ts";
+import { writeTarGz } from "../../../.x/support/archive/tar.ts";
 import type {
   OwnedCrateSourceProof,
   ProducedCandidateProof,
   ProducerCandidateRecord,
   ReleaseOwnership,
-} from "../../../tools/support/release/release/quota/types.ts";
+} from "../../../.x/support/release/release/quota/types.ts";
 
 const hash = (bytes: Uint8Array | string) => createHash("sha256").update(bytes).digest("hex");
 export function mockProduced(owner: ReleaseOwnership) {

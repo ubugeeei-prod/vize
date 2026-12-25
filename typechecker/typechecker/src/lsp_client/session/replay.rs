@@ -6,7 +6,7 @@ use corsa::{
     api::{FileChangeSummary, FileChanges},
     runtime::block_on,
 };
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 impl CorsaProjectClient {
     pub(in crate::lsp_client) fn synchronize_materialized_project_documents(

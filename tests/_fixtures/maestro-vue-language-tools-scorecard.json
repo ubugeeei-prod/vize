@@ -30,7 +30,7 @@
               "contains": ["Type 'string' is not assignable to type 'number'.", "bindingStart"]
             },
             {
-              "file": "editors/vscode/test/suite/real-scenario-expected.cjs",
+              "file": "language_tools/editors/vscode/test/suite/real-scenario-expected.cjs",
               "contains": ["source: \"vize/types\"", "range: [7, 9, 7, 14]"]
             }
           ]
@@ -59,7 +59,7 @@
               ]
             },
             {
-              "file": "editors/vscode/test/suite/extension-host-real.cjs",
+              "file": "language_tools/editors/vscode/test/suite/extension-host-real.cjs",
               "contains": ["repairedDiagnostics", "assert.deepEqual(diagnostics, [])"]
             }
           ]
@@ -168,7 +168,7 @@
           "summary": "Type-aware VS Code hover does not fall back to removed heuristic preambles.",
           "evidence": [
             {
-              "file": "editors/vscode/test/real-host-lsp-request-oracle.mjs",
+              "file": "language_tools/editors/vscode/test/real-host-lsp-request-oracle.mjs",
               "contains": [
                 "assert.doesNotMatch",
                 "TypeScript quick info|Template binding from script|Ref<unknown>|ComputedRef<unknown>|MaybeRef<unknown>"
@@ -251,7 +251,7 @@
               "contains": ["rename of a template-used binding", "edits.length, 2"]
             },
             {
-              "file": "editors/vscode/test/suite/real-scenario-expected.cjs",
+              "file": "language_tools/editors/vscode/test/suite/real-scenario-expected.cjs",
               "contains": ["renameEdit", "renameNewName"]
             }
           ]
@@ -518,7 +518,7 @@
       "mustExclude": ["extension-development-path"],
       "evidence": [
         {
-          "file": "editors/vscode/test/suite/real-scenario.cjs",
+          "file": "language_tools/editors/vscode/test/suite/real-scenario.cjs",
           "contains": [
             "type bug -> diagnostic",
             "stepQuickFix",
@@ -553,7 +553,7 @@
       "mustExclude": ["substring-only-assertions"],
       "evidence": [
         {
-          "file": "tools/support/editors/lsp_smoke.rs",
+          "file": ".x/support/editors/lsp_smoke.rs",
           "contains": ["expected_diagnostics()", "expected_formatting()", "expected_rename(&uri)"]
         },
         {
@@ -582,7 +582,7 @@
       "mustExclude": ["buffer-wide-sync-requests"],
       "evidence": [
         {
-          "file": "editors/nvim/test/vize_e2e_spec.lua",
+          "file": "language_tools/editors/nvim/test/vize_e2e_spec.lua",
           "contains": [
             "step_diagnostics",
             "step_quick_fix",
@@ -617,11 +617,11 @@
       "mustExclude": ["editor-defaults-overriding-project-settings"],
       "evidence": [
         {
-          "file": "tools/commands/editors/helix/run-real-server.rs",
+          "file": ".x/commands/editors/helix/run-real-server.rs",
           "contains": ["run_editor_contract(&repo, \"helix\")"]
         },
         {
-          "file": "tools/support/editors/lsp_smoke.rs",
+          "file": ".x/support/editors/lsp_smoke.rs",
           "contains": [
             "documentFormattingProvider",
             "expected_rename(&uri)",
@@ -655,7 +655,7 @@
       "mustExclude": ["ambient-vim-lsp-revision"],
       "evidence": [
         {
-          "file": "editors/vim/test/vize_e2e_spec.vim",
+          "file": "language_tools/editors/vim/test/vize_e2e_spec.vim",
           "contains": [
             "real server did not publish the scenario diagnostics",
             "textDocument/formatting",
@@ -682,7 +682,7 @@
       "mustExclude": ["real-server-e2e-claim"],
       "evidence": [
         {
-          "file": "editors/emacs/test/vize-test.el",
+          "file": "language_tools/editors/emacs/test/vize-test.el",
           "contains": [
             "vize-eglot-default-program",
             ":initializationOptions",

@@ -8,7 +8,7 @@ use std::{
     process::Command,
 };
 
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 fn workspace_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -45,7 +45,7 @@ fn workspace_vue_package() -> Option<PathBuf> {
         root.join("playground/node_modules/vue"),
         root.join("examples/vite-musea/node_modules/vue"),
         root.join("examples/jsx-tsx/node_modules/vue"),
-        root.join("npm/framework/nuxt/node_modules/vue"),
+        root.join("builders/nuxt/node_modules/vue"),
     ]
     .into_iter()
     .find(|candidate| candidate.exists())
@@ -150,17 +150,17 @@ fn check_tsx_intrinsic_elements_with_experimental_jsx_vapor() {
     let json: serde_json::Value = serde_json::from_str(stdout).unwrap();
     assert_eq!(json["errorCount"], serde_json::json!(0), "{stdout}");
     assert!(
-        vize_canon::project_virtual_root(&project_root)
+        vize_typechecker::project_virtual_root(&project_root)
             .join("src/Standalone.tsx.ts")
             .exists()
     );
     let helpers = std::fs::read_to_string(
-        vize_canon::project_virtual_root(&project_root).join("__vize_helpers.d.ts"),
+        vize_typechecker::project_virtual_root(&project_root).join("__vize_helpers.d.ts"),
     )
     .unwrap();
     assert!(helpers.contains("/// <reference types=\"vue/jsx\" />"));
     let generated_tsconfig = std::fs::read_to_string(
-        vize_canon::project_virtual_root(&project_root).join("tsconfig.json"),
+        vize_typechecker::project_virtual_root(&project_root).join("tsconfig.json"),
     )
     .unwrap();
     let generated_tsconfig: serde_json::Value = serde_json::from_str(&generated_tsconfig).unwrap();

@@ -13,7 +13,7 @@ commands {
   mounted="$WSL_MOUNT_ROOT/mounted"
   output="$WSL_MOUNT_ROOT/results"
   mkdir -p "$ext4" "$mounted" "$output"
-  node tools/benchmarks/scripts/typecheck-wsl2.ts \
+  node .x/benchmarks/scripts/typecheck-wsl2.ts \
     --location "ext4=$ext4" --location "windows-mount=$mounted" \
     --vize "$VIZE_SPEC" --sizes "$SIZES" --giant-blocks "$GIANT_BLOCKS" \
     --monorepo-sfcs "$MONOREPO_SFCS" --runs "$RUNS" --out "$output"

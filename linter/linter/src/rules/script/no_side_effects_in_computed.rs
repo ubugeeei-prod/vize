@@ -69,7 +69,7 @@ use oxc_ast_visit::{
 };
 use oxc_span::Span;
 use oxc_syntax::operator::UnaryOperator;
-use vize_l0::{CompactString, FxHashMap};
+use vize_shared_lib::{CompactString, FxHashMap};
 
 mod composition;
 mod this_receiver;

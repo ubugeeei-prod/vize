@@ -4,8 +4,8 @@
 //! `component.rs` under the 350-line source budget.
 
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l0::id::NodeId;
-use vize_l2::op::ComponentOp;
+use vize_ir_l2::op::ComponentOp;
+use vize_shared_lib::id::NodeId;
 
 use super::super::EmitCx;
 use super::super::EmitError;

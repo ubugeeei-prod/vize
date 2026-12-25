@@ -74,7 +74,7 @@ function parseArgs(argv: readonly string[]): Options {
   }
   if (!options.packageDirs.length)
     throw new Error(
-      "Usage: node tools/commands/release/npm/smoke-release-install.ts [--prepare-manifests] [--runtime-checks] [--bun-runtime-checks] [--content-mapper-checks] [--content-mapper-launch-checks] [--keep-temp] <package-dir>...",
+      "Usage: node .x/commands/release/npm/smoke-release-install.ts [--prepare-manifests] [--runtime-checks] [--bun-runtime-checks] [--content-mapper-checks] [--content-mapper-launch-checks] [--keep-temp] <package-dir>...",
     );
   if (options.bunRuntimeChecks && !options.runtimeChecks)
     throw new Error("--bun-runtime-checks requires --runtime-checks for Node/Bun parity");

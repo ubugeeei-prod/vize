@@ -3,7 +3,9 @@
 use super::super::config::Linter;
 use crate::markup::SameNameSpelling;
 use crate::rules::vue::{PreferPropsShorthand, VBindStyle, VBindStyleOption};
-use vize_l0::config::{VBindSameNameShorthand, VBindStyle as ConfigVBindStyle, VBindStyleConfig};
+use vize_shared_lib::config::{
+    VBindSameNameShorthand, VBindStyle as ConfigVBindStyle, VBindStyleConfig,
+};
 
 pub(super) fn apply(linter: Linter, config: VBindStyleConfig) -> Linter {
     linter.with_v_bind_style_policy(

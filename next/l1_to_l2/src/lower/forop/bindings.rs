@@ -4,12 +4,14 @@ use alloc::vec::Vec;
 use oxc_ast::ast::{BindingIdentifier, BindingPattern, FormalParameters};
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
-use vize_l0::expression_guard::{expression_is_safe_to_parse, is_expression_trailing_trivia};
-use vize_l0::{SmallVec, Span, String, profiler::global_profiler};
-use vize_l1::embed::{EmbedSource, prepare_attribute_value};
-use vize_l2::expr::ExprRef;
-use vize_l2::provenance::ProvenanceSink;
-use vize_l2::scope::{ScopeBinding, ScopeOrigin};
+use vize_ir_l1::embed::{EmbedSource, prepare_attribute_value};
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::provenance::ProvenanceSink;
+use vize_ir_l2::scope::{ScopeBinding, ScopeOrigin};
+use vize_shared_lib::expression_guard::{
+    expression_is_safe_to_parse, is_expression_trailing_trivia,
+};
+use vize_shared_lib::{SmallVec, Span, String, profiler::global_profiler};
 
 use super::{Cx, ForName};
 

@@ -7,7 +7,7 @@ use crate::markup::{
 };
 use crate::{LintContext, RuleRegistry};
 use std::cell::RefCell;
-use vize_l0::{Allocator, SmallVec};
+use vize_shared_lib::{Allocator, SmallVec};
 
 #[test]
 fn default_directive_dispatch_stays_inline_without_losing_registry_order() {

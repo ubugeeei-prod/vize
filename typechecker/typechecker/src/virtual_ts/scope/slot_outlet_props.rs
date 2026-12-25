@@ -14,12 +14,12 @@ mod literal;
 mod name_diagnostic_tests;
 pub(crate) use inference::has_inferred_slots;
 
+use vize_ast::RootNode;
 use vize_carton::{CompactString, FxHashMap, FxHashSet, String, cstr};
-use vize_croquis::{
+use vize_semantic::{
     Croquis,
     croquis::{PassedProp, SpreadProp},
 };
-use vize_relief::RootNode;
 
 use crate::virtual_ts::generator::generics::references_any_identifier;
 use crate::virtual_ts::generator::setup_scope::define_slots_type_requires_setup_scope;

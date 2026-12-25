@@ -10,7 +10,7 @@ runs {
       uses = ci.uploadArtifact
       with {
         name = "davinci-allocation-bench-reports"
-        path = "tools/benchmarks/results/davinci/*.json"
+        path = ".x/benchmarks/results/next/*.json"
         `if-no-files-found` = "error"
         `retention-days` = 14
       }

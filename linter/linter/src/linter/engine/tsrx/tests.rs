@@ -180,7 +180,7 @@ fn expression_spacing_excludes_nested_markup_but_keeps_authored_js_and_tag_range
     }
 
     #[cfg(feature = "retained-tsrx")]
-    vize_l1_to_l2::lower::tsrx::with_prepared(source, |prepared| {
+    vize_ir_l1_to_l2::lower::tsrx::with_prepared(source, |prepared| {
         assert_eq!(
             rows(&linter.lint_prepared_tsrx(&prepared, "Example.tsrx")),
             expected

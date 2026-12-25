@@ -1,7 +1,7 @@
 import { expect, vi } from "vitest";
 import { page, userEvent } from "vitest/browser";
 
-import { MUSEA_PLAY_RUNTIME_CODE } from "../../../npm/builder/vite-musea/src/preview/play.ts";
+import { MUSEA_PLAY_RUNTIME_CODE } from "../../../gallery/adapters/vite-plugin/src/preview/play.ts";
 
 interface PreviewReport {
   readonly trace: readonly { readonly name: string; readonly status: string }[];

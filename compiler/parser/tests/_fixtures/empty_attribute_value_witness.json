@@ -13,7 +13,7 @@
   },
   "rawWholePacketSha256": "ac74b09895e213f82286d94b7eb280ec8e7de3b9e03da3d54033b2913f0f5c42",
   "binary": {
-    "path": "crates/vize_armature/tests/_fixtures/empty_attribute_value_witness.bin",
+    "path": "compiler/parser/tests/_fixtures/empty_attribute_value_witness.bin",
     "bytes": 588306,
     "sha256": "4f200a42df3626be33e352596b4012343dd2fe6981c107ac05afb86819ffcf60"
   },

@@ -1,7 +1,7 @@
 //! Forwarded slot-outlet discovery with the existing recursive stack guard.
 
 use crate::{ElementNode, ElementType, TemplateChildNode};
-use vize_l0::ensure_sufficient_stack;
+use vize_shared_lib::ensure_sufficient_stack;
 
 /// Check whether this component forwards an incoming slot to another component,
 /// e.g. `<Inner><slot /></Inner>`.

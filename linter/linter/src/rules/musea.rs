@@ -1,7 +1,7 @@
 //! Musea lint rules for Art files (*.art.vue).
 //!
 //! These rules validate Art files used by the Musea component gallery
-//! system (vize_musea).
+//! system (vize_gallery).
 //!
 //! Art files have a specific structure:
 //! - `<art>` block with metadata (title, component, etc.)
@@ -30,7 +30,7 @@ pub use unique_variant_names::UniqueVariantNames;
 pub use valid_variant::ValidVariant;
 
 use memchr::memmem;
-use vize_l0::FxHashSet;
+use vize_shared_lib::FxHashSet;
 
 use crate::diagnostic::{LintDiagnostic, Severity};
 
@@ -318,16 +318,16 @@ struct ArtRuleInfo {
 }
 
 fn art_rule_info(source: &str) -> ArtRuleInfo {
-    let Ok(descriptor) = vize_atelier_sfc::parse_sfc(source, Default::default()) else {
+    let Ok(descriptor) = vize_compiler_sfc::parse_sfc(source, Default::default()) else {
         return ArtRuleInfo::default();
     };
     let Some(script_setup) = descriptor.script_setup.as_ref() else {
         return ArtRuleInfo::default();
     };
 
-    let parsed = vize_croquis::script_parser::parse_script_setup(script_setup.content.as_ref());
+    let parsed = vize_semantic::script_parser::parse_script_setup(script_setup.content.as_ref());
     let art = parsed.macros.define_art();
-    let meta = vize_croquis::script_parser::parse_define_art_meta(script_setup.content.as_ref());
+    let meta = vize_semantic::script_parser::parse_define_art_meta(script_setup.content.as_ref());
     let art_source = source
         .find("<art")
         .and_then(|start| source.get(start..))
@@ -335,12 +335,12 @@ fn art_rule_info(source: &str) -> ArtRuleInfo {
     // The target Musea itself infers: the one imported tag every variant
     // renders. Several candidates are an error in Musea, so both stay missing.
     let has_inferred_target = matches!(
-        vize_croquis::script_parser::infer_art_target(
+        vize_semantic::script_parser::infer_art_target(
             &parsed.import_sources,
             &variant_templates(art_source),
             |template| *template,
         ),
-        vize_croquis::script_parser::ArtTarget::One { .. }
+        vize_semantic::script_parser::ArtTarget::One { .. }
     );
 
     ArtRuleInfo {

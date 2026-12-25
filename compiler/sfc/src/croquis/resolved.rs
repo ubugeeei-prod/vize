@@ -1,8 +1,8 @@
 use crate::script::{ScriptCompileContext, TypeSourceSnapshot};
 use crate::types::SfcDescriptor;
 use vize_carton::FxHashSet;
-use vize_croquis::Croquis;
-use vize_croquis::script_parser::ScriptParses;
+use vize_semantic::Croquis;
+use vize_semantic::script_parser::ScriptParses;
 
 /// Merge props resolved by the script compile context — which performs
 /// cross-file and node_modules type resolution — into a Croquis summary.
@@ -99,7 +99,7 @@ pub fn merge_resolved_typed_props_into_croquis_with_sources(
 pub fn resolve_descriptor_type_world(
     descriptor: &SfcDescriptor<'_>,
     filename: &str,
-) -> Option<vize_croquis::types::ResolvedTypeWorld> {
+) -> Option<vize_semantic::types::ResolvedTypeWorld> {
     descriptor_world(None, descriptor, filename, &TypeSourceSnapshot::default())
 }
 
@@ -108,7 +108,7 @@ pub fn resolve_descriptor_type_world_with_sources(
     descriptor: &SfcDescriptor<'_>,
     filename: &str,
     sources: &TypeSourceSnapshot,
-) -> Option<vize_croquis::types::ResolvedTypeWorld> {
+) -> Option<vize_semantic::types::ResolvedTypeWorld> {
     descriptor_world(None, descriptor, filename, sources)
 }
 
@@ -117,7 +117,7 @@ fn descriptor_world(
     descriptor: &SfcDescriptor<'_>,
     filename: &str,
     sources: &TypeSourceSnapshot,
-) -> Option<vize_croquis::types::ResolvedTypeWorld> {
+) -> Option<vize_semantic::types::ResolvedTypeWorld> {
     descriptor_world_with(descriptor, |context, normal_script, is_tsx| {
         context.resolve_type_world_with_parses(parses, filename, normal_script, is_tsx, sources)
     })
@@ -131,8 +131,8 @@ fn descriptor_world_with(
         ScriptCompileContext,
         Option<&str>,
         bool,
-    ) -> vize_croquis::types::ResolvedTypeWorld,
-) -> Option<vize_croquis::types::ResolvedTypeWorld> {
+    ) -> vize_semantic::types::ResolvedTypeWorld,
+) -> Option<vize_semantic::types::ResolvedTypeWorld> {
     let tsx = |block: Option<&crate::types::SfcScriptBlock<'_>>| {
         block.is_some_and(|block| block.lang.as_deref() == Some("tsx"))
     };
@@ -171,7 +171,7 @@ fn generic_slot_contract(
     croquis: &Croquis,
 ) -> Option<(vize_carton::CompactString, vize_carton::CompactString)> {
     let generic = croquis.scopes.iter().find_map(|scope| match scope.data() {
-        vize_croquis::ScopeData::ScriptSetup(setup) => setup.generic.clone(),
+        vize_semantic::ScopeData::ScriptSetup(setup) => setup.generic.clone(),
         _ => None,
     })?;
     let expression = croquis.macros.define_slots()?.type_args.as_deref()?;
@@ -215,7 +215,7 @@ pub(super) fn merge_resolved(
 
 fn add_resolved_props(
     croquis: &mut Croquis,
-    resolved: vize_croquis::types::world::ScopedTypeProperties,
+    resolved: vize_semantic::types::world::ScopedTypeProperties,
 ) {
     use crate::types::BindingType;
     let mut known: FxHashSet<_> = croquis
@@ -234,7 +234,7 @@ fn add_resolved_props(
         }
         croquis
             .macros
-            .add_prop(vize_croquis::macros::PropDefinition {
+            .add_prop(vize_semantic::macros::PropDefinition {
                 name: prop.name,
                 prop_type: prop.prop_type,
                 required: !prop.optional,

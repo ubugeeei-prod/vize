@@ -2,7 +2,7 @@
 //! the double it is stored as, the way ESLint's core rule does.
 
 use oxc_ast::ast::NumericLiteral;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 pub(super) fn numeric_literal_may_lose_precision(literal: &NumericLiteral<'_>) -> bool {
     let Some(raw) = literal.raw.as_ref().map(|raw| raw.as_str()) else {
@@ -72,7 +72,7 @@ fn base_ten_loses_precision(raw: &str, value: f64) -> bool {
     if precision > 100 || !value.is_finite() {
         return true;
     }
-    let stored = vize_l0::cstr!("{:.*e}", precision.saturating_sub(1), value);
+    let stored = vize_shared_lib::cstr!("{:.*e}", precision.saturating_sub(1), value);
     Scientific::parse(&stored, true).is_none_or(|stored| stored != written)
 }
 

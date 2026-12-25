@@ -11,7 +11,7 @@ use oxc_ast_visit::walk::{
 };
 use oxc_span::GetSpan;
 use oxc_syntax::scope::ScopeFlags;
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 
 impl Visitor<'_, '_> {
     /// Hoisted function and class names shadow an imported Vue API of the

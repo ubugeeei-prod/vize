@@ -16,8 +16,8 @@
 //! contributes nothing here and its binding keeps reporting `TS6133` exactly
 //! like `vue-tsc`.
 
-use vize_atelier_sfc::SfcDescriptor;
 use vize_carton::{FxHashSet, String as CompactString};
+use vize_compiler_sfc::SfcDescriptor;
 
 /// Identifiers referenced by every CSS `v-bind()` expression in `descriptor`.
 ///
@@ -28,7 +28,7 @@ pub(super) fn collect_css_var_referenced_names(
 ) -> FxHashSet<CompactString> {
     let mut names = FxHashSet::default();
     for expression in &descriptor.css_vars {
-        for identifier in vize_croquis::drawer::extract_identifiers_oxc(expression.as_ref()) {
+        for identifier in vize_semantic::drawer::extract_identifiers_oxc(expression.as_ref()) {
             names.insert(CompactString::new(identifier.as_str()));
         }
     }
@@ -37,8 +37,8 @@ pub(super) fn collect_css_var_referenced_names(
 
 #[cfg(test)]
 mod tests {
-    use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
     use vize_carton::{FxHashSet, String as CompactString};
+    use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
 
     use super::collect_css_var_referenced_names;
 

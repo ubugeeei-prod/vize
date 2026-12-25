@@ -4,7 +4,7 @@ import { test } from "node:test";
 import {
   collectVizeDiagnostics,
   collectVueTscDiagnostics,
-} from "../../tools/support/compat/fixtures/typecheck-divergence-input.ts";
+} from "../../.x/support/compat/fixtures/typecheck-divergence-input.ts";
 
 const diagnostic = "error:3:7 [TS2322] Type  string is not assignable (source: value)";
 const expected = {

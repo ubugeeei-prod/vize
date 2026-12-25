@@ -3,9 +3,9 @@
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l0::config::RestrictedNames;
-use vize_l0::{String, cstr};
-use vize_relief::{PropNode, RootNode};
+use vize_ast::{PropNode, RootNode};
+use vize_shared_lib::config::RestrictedNames;
+use vize_shared_lib::{String, cstr};
 
 use super::template_walk::{quoted_span, walk};
 use super::{hits, listed, report_template};

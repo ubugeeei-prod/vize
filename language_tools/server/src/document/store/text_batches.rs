@@ -44,46 +44,47 @@ impl DocumentStore {
     /// can still stall other LSP handlers that need the same shard's write lock
     /// and then make later readers wait behind that writer.
     pub fn vue_texts(&self) -> Arc<[(Url, Arc<String>)]> {
-        vize_l0::micro_count!("lsp.document_store.vue_texts.calls", 1);
-        let snapshots = vize_l0::micro_span!("lsp.document_store.vue_texts.clone_snapshot", {
-            let revision = self.vue_revision.load(Ordering::Acquire);
-            if let Some(snapshot) = self.vue_text_snapshots.get(revision) {
-                snapshot
-            } else {
-                let mut snapshots = self
-                    .documents
-                    .iter()
-                    .filter_map(|document| {
-                        let uri = document.key();
-                        is_vue_uri(uri).then(|| (uri.clone(), document.value().text_snapshot()))
-                    })
-                    .collect::<Vec<_>>();
-                sort_by_uri(&mut snapshots);
-                let snapshots = Arc::from(snapshots);
-
-                // A concurrent edit may make this batch a legitimate older view,
-                // but it must not become the cache entry for the newer revision.
-                // The caller can still consume the immutable batch it captured;
-                // the next stable request rebuilds and publishes the current set.
-                if revision == self.vue_revision.load(Ordering::Acquire) {
-                    self.vue_text_snapshots.publish(revision, snapshots)
+        vize_shared_lib::micro_count!("lsp.document_store.vue_texts.calls", 1);
+        let snapshots =
+            vize_shared_lib::micro_span!("lsp.document_store.vue_texts.clone_snapshot", {
+                let revision = self.vue_revision.load(Ordering::Acquire);
+                if let Some(snapshot) = self.vue_text_snapshots.get(revision) {
+                    snapshot
                 } else {
-                    snapshots
+                    let mut snapshots = self
+                        .documents
+                        .iter()
+                        .filter_map(|document| {
+                            let uri = document.key();
+                            is_vue_uri(uri).then(|| (uri.clone(), document.value().text_snapshot()))
+                        })
+                        .collect::<Vec<_>>();
+                    sort_by_uri(&mut snapshots);
+                    let snapshots = Arc::from(snapshots);
+
+                    // A concurrent edit may make this batch a legitimate older view,
+                    // but it must not become the cache entry for the newer revision.
+                    // The caller can still consume the immutable batch it captured;
+                    // the next stable request rebuilds and publishes the current set.
+                    if revision == self.vue_revision.load(Ordering::Acquire) {
+                        self.vue_text_snapshots.publish(revision, snapshots)
+                    } else {
+                        snapshots
+                    }
                 }
-            }
-        });
-        vize_l0::micro_count!(
+            });
+        vize_shared_lib::micro_count!(
             "lsp.document_store.vue_texts.returned_items",
             snapshots.len()
         );
-        vize_l0::micro_count!(
+        vize_shared_lib::micro_count!(
             "lsp.document_store.vue_texts.returned_uri_utf8_bytes",
             snapshots
                 .iter()
                 .map(|(uri, _)| uri.as_str().len() as u64)
                 .sum::<u64>()
         );
-        vize_l0::micro_count!(
+        vize_shared_lib::micro_count!(
             "lsp.document_store.vue_texts.returned_text_utf8_bytes",
             snapshots
                 .iter()

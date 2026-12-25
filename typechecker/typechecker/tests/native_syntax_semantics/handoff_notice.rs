@@ -13,7 +13,7 @@ const OBSERVED_EXIT_WARNINGS: &str =
     "error handling method 'exit': EOF\nerror handling method 'exit': EOF\n";
 
 const CAPTURE: &str = "VIZE_TEST_HANDOFF_NOTICE_CAPTURE";
-const TARGET: &str = "vize_canon::corsa::fallback";
+const TARGET: &str = "vize_typechecker::corsa::fallback";
 const CONTROL: &str = "handoff notice subscriber control";
 
 #[derive(Clone, Default)]
@@ -157,7 +157,7 @@ fn required_semantic_completion_does_not_report_runtime_degradation() {
     retain_packet(
         "semantic-handoff-shutdown-observation",
         &serde_json::json!({
-            "category": vize_l0::cstr!("{shutdown_observation:?}").as_str(),
+            "category": vize_shared_lib::cstr!("{shutdown_observation:?}").as_str(),
             "wholeStderr": stderr, "nativeSha256": native_sha256,
             "followUp": "https://github.com/ubugeeei-prod/vize/pull/9239",
         }),

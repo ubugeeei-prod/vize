@@ -5,7 +5,7 @@
 //! positions inside an authored entity; diagnostic projection can conservatively
 //! highlight the entire reference instead. Neither operation reparses syntax.
 
-use vize_l0::{Allocator, Span, String, Vec};
+use vize_shared_lib::{Allocator, Span, String, Vec};
 
 use crate::markup::entity::{EntityContext, decode_one, needs_decoding};
 
@@ -287,7 +287,7 @@ fn prepare_decoded_value<'a>(
 impl<'a> EmbedSource<'a> {
     /// A SourceBlock already certifies the root, UTF-8 boundaries and slice identity.
     #[inline]
-    pub(crate) fn from_block(block: vize_l0::SourceBlock<'a>) -> Self {
+    pub(crate) fn from_block(block: vize_shared_lib::SourceBlock<'a>) -> Self {
         Self {
             authored_root: block.root_source(),
             span: block.span(),

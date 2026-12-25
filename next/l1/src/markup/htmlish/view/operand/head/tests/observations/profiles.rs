@@ -3,7 +3,7 @@ use crate::embed::{Grammar, Lang, Shape};
 use crate::markup::{ConditionKind, TemplateGrammar};
 use oxc_ast::ast::{Expression, TSType};
 use oxc_span::GetSpan;
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 #[test]
 fn js_and_setup_ts_profiles_retain_each_routes_own_original_ast_and_spans() {

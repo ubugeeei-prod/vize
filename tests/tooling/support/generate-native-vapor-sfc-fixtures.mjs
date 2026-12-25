@@ -7,13 +7,13 @@ import {
   pluginVersion,
   compilerVersion,
 } from "./native-vapor-sfc-oracle.mjs";
-const ui = createRequire(new URL("../../../npm/ui/package.json", import.meta.url));
+const ui = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
 const vue = createRequire(ui.resolve("vue-vapor-runtime/package.json"));
 const { SourceMapGenerator } = createRequire(vue.resolve("@vue/compiler-sfc"))("source-map-js");
 const standalone = JSON.parse(
   readFileSync(
     new URL(
-      "../../../davinci/vize_l4/tests/fixtures/native-vapor-vue-3.6.0-rc.9.json",
+      "../../../next/emitter/tests/fixtures/native-vapor-vue-3.6.0-rc.9.json",
       import.meta.url,
     ),
     "utf8",
@@ -107,7 +107,7 @@ for (const fixture of standalone.fixtures) {
 }
 writeFileSync(
   new URL(
-    "../../../crates/vize_atelier_sfc/tests/fixtures/native_vapor_sfc_vue_3_6_rc9.json",
+    "../../../compiler/sfc/tests/fixtures/native_vapor_sfc_vue_3_6_rc9.json",
     import.meta.url,
   ),
   JSON.stringify(

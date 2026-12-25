@@ -21,7 +21,7 @@ mod gap;
 use super::TemplateFormatter;
 use crate::template::helpers::is_whitespace;
 use gap::{is_single_line_break_gap, whitespace_gap_line_breaks};
-use vize_l0::string_builder::TextBuf;
+use vize_shared_lib::string_builder::TextBuf;
 
 /// Pragmas whose suppression covers the line *after* the comment.
 const NEXT_LINE_PRAGMAS: [&[u8]; 4] = [

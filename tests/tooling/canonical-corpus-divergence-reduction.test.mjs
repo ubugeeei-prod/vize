@@ -6,8 +6,8 @@ import { test } from "node:test";
 import {
   createReductionPlan,
   runReduction,
-} from "../../tools/support/compat/github/canonical-corpus-divergence-reduction.mjs";
-import { divergenceObservers } from "../../tools/support/compat/github/canonical-corpus-divergence-observers.ts";
+} from "../../.x/support/compat/github/canonical-corpus-divergence-reduction.mjs";
+import { divergenceObservers } from "../../.x/support/compat/github/canonical-corpus-divergence-observers.ts";
 
 const { dom } = divergenceObservers;
 

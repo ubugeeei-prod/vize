@@ -85,7 +85,7 @@ export function batchCommand(build: string, project: string, backend: string, wi
   assert.ok(width === 1 || width === 8, "explicit width must be 1 or 8");
   return [
     process.execPath,
-    join(build, "npm/cli/bin/vize"),
+    join(build, "cli/npm/vize/bin/vize"),
     "check",
     "--quiet",
     "--format",

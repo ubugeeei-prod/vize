@@ -15,7 +15,7 @@ use crate::virtual_ts::helpers::{
     component_prop_key, push_ts_string_literal, to_safe_identifier_fragment,
 };
 use vize_carton::{String, append};
-use vize_croquis::croquis::{ComponentUsage, PassedProp};
+use vize_semantic::croquis::{ComponentUsage, PassedProp};
 
 /// Opening of every owned per-prop annotation. The content mapper appends
 /// [`attr_value_declaration`] once when it finds one.

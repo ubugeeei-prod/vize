@@ -2,13 +2,20 @@ import { spawnSync } from "node:child_process";
 import { isEntrypoint } from "../../../support/command-runtime.ts";
 
 const commands = [
-  ["check", "-p", "vize_maestro", "--no-default-features"],
-  ["test", "-p", "vize_maestro", "--no-default-features", "--test", "non_native_structural"],
-  ["check", "-p", "vize_maestro", "--no-default-features", "--features", "glyph"],
+  ["check", "-p", "vize_language_server", "--no-default-features"],
   [
     "test",
     "-p",
-    "vize_maestro",
+    "vize_language_server",
+    "--no-default-features",
+    "--test",
+    "non_native_structural",
+  ],
+  ["check", "-p", "vize_language_server", "--no-default-features", "--features", "glyph"],
+  [
+    "test",
+    "-p",
+    "vize_language_server",
     "--no-default-features",
     "--features",
     "glyph",
@@ -20,7 +27,7 @@ const commands = [
 export function checkMaestroFeatureContract(arguments_: readonly string[]): number {
   if (arguments_.length > 0) {
     console.error(
-      `Usage: node tools/ci/commands/github/check-maestro-feature-contract.ts; unexpected argument ${arguments_[0]}`,
+      `Usage: node .x/ci/commands/github/check-maestro-feature-contract.ts; unexpected argument ${arguments_[0]}`,
     );
     return 1;
   }

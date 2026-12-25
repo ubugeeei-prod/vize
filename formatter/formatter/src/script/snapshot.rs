@@ -4,8 +4,8 @@
 use super::{block_identity::retained_empty_body, format_script_content_stable};
 use crate::{FormatError, FormatOptions, ImportSortOptions};
 use core::cell::OnceCell;
-use vize_l0::{Allocator, String};
-use vize_l1::embed::{Shape, syntax::EmbedSyntax};
+use vize_ir_l1::embed::{Shape, syntax::EmbedSyntax};
+use vize_shared_lib::{Allocator, String};
 
 /// A request-local script formatter. Construction borrows its inputs. The
 /// first read runs Glyph with the source type and exact text of the L1 Program.

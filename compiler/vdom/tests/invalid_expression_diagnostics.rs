@@ -18,8 +18,8 @@
 )]
 
 use vize_atelier_core::{CompilerError, ErrorCode};
-use vize_atelier_dom::{DomCompilerOptions, compile_template_with_options};
-use vize_l0::Allocator;
+use vize_compiler_vdom::{DomCompilerOptions, compile_template_with_options};
+use vize_shared_lib::Allocator;
 
 fn analyzed_options() -> DomCompilerOptions {
     DomCompilerOptions {

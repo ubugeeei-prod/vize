@@ -276,7 +276,7 @@ void test("generation writes the recorded initial and regenerated artifacts byte
   const corpus = JSON.parse(
     await readFile(
       new URL(
-        "../../../nuxt-lint-config/test/nuxt-eslint-compat/fixtures/corpus.json",
+        "../../../../linter/adapters/nuxt-lint-config/test/nuxt-eslint-compat/fixtures/corpus.json",
         import.meta.url,
       ),
       "utf8",
@@ -287,7 +287,7 @@ void test("generation writes the recorded initial and regenerated artifacts byte
   const recording = JSON.parse(
     await readFile(
       new URL(
-        "../../../nuxt-lint-config/test/nuxt-eslint-compat/fixtures/nuxt-eslint-output.json",
+        "../../../../linter/adapters/nuxt-lint-config/test/nuxt-eslint-compat/fixtures/nuxt-eslint-output.json",
         import.meta.url,
       ),
       "utf8",

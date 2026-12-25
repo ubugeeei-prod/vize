@@ -24,7 +24,7 @@ fn add_inject_button(analyzer: &mut CrossFileAnalyzer) -> crate::FileId {
     )
 }
 
-fn provide(path: &str, used: &[&str]) -> vize_croquis::Croquis {
+fn provide(path: &str, used: &[&str]) -> vize_semantic::Croquis {
     script_analysis(
         &vize_carton::cstr!(
             "import {{ provide }} from 'vue'; import {{ NoticeKey }} from '{path}'; provide(NoticeKey, {{ show: (text: string) => console.warn(text) }})"

@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_jsx/src/compile/tests/attribute_tests.rs
+source: compiler/jsx/src/compile/tests/attribute_tests.rs
 expression: packet
 ---
 (

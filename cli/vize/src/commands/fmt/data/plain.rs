@@ -13,8 +13,8 @@
 //!
 //! Richer, structure-aware formatting is a follow-up that needs real parsers.
 
-use vize_glyph::FormatResult;
-use vize_l0::String;
+use vize_formatter::FormatResult;
+use vize_shared_lib::String;
 
 /// Format a YAML document (lossless newline normalization).
 pub(super) fn format_yaml(source: &str) -> FormatResult {

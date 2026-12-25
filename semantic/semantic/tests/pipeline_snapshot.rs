@@ -13,10 +13,10 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_croquis::dump::Page as CroquisPage;
-use vize_l0::assert_dump_snapshot;
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l0::pass::{
+use vize_semantic::dump::Page as CroquisPage;
+use vize_shared_lib::assert_dump_snapshot;
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
+use vize_shared_lib::pass::{
     BudgetObserver, Fusability, PassDesc, PassKind, Pipeline, Preserved, run_pipeline,
 };
 

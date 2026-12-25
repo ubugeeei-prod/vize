@@ -5,7 +5,7 @@ use super::{FixtureFile, build_analyzer};
 use criterion::{BatchSize, Criterion};
 use std::{hint::black_box, path::Path};
 use vize_carton::{CompactString, cstr};
-use vize_croquis_cf::{CrossFileOptions, providers::ProjectSources};
+use vize_semantic_project::{CrossFileOptions, providers::ProjectSources};
 
 fn tree_project(long: bool) -> Vec<FixtureFile> {
     let keys = (0..16)

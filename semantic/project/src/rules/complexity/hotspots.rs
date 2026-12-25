@@ -4,7 +4,7 @@ use crate::analyzer::CrossFileResult;
 use crate::registry::{FileId, ModuleEntry, ModuleRegistry};
 use crate::rules::ReactivityIssueKind;
 use vize_carton::{CompactString, FxHashMap};
-use vize_croquis::EffectGraphSummary;
+use vize_semantic::EffectGraphSummary;
 
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
 #[serde(rename_all = "camelCase")]
@@ -65,16 +65,16 @@ fn local_input(entry: &ModuleEntry, effect_graph: EffectGraphSummary) -> Complex
     ComplexityInput {
         component_count: 1,
         slot_count: analysis.macros.slots().len().saturating_add(
-            vize_croquis::facts::component_usage_list(analysis)
+            vize_semantic::facts::component_usage_list(analysis)
                 .iter()
                 .map(|usage| usage.slots.len())
                 .fold(0usize, usize::saturating_add),
         ),
-        prop_drilling_edge_count: vize_croquis::facts::component_usage_list(analysis)
+        prop_drilling_edge_count: vize_semantic::facts::component_usage_list(analysis)
             .iter()
             .map(|usage| usage.props.len())
             .fold(0usize, usize::saturating_add),
-        reactive_node_count: vize_croquis::facts::reactivity_count(analysis),
+        reactive_node_count: vize_semantic::facts::reactivity_count(analysis),
         reactive_edge_count: effect_graph.edge_count,
         reactive_cycle_count: effect_graph.cycle_count,
         ..ComplexityInput::default()

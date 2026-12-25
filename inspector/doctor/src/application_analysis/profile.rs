@@ -1,4 +1,6 @@
-use vize_croquis_cf::{CrossFileDiagnosticKind as Kind, DiagnosticSeverity as SourceSeverity};
+use vize_semantic_project::{
+    CrossFileDiagnosticKind as Kind, DiagnosticSeverity as SourceSeverity,
+};
 
 use crate::{
     DoctorCategory, EvidenceKind, FindingAssessment, FindingConfidence, FindingImpact,

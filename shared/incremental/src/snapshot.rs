@@ -36,8 +36,8 @@ mod shift;
 )]
 type Shared<T> = std::sync::Arc<T>;
 
-use vize_l0::String;
-use vize_l1_to_l2::LegacyCaps;
+use vize_ir_l1_to_l2::LegacyCaps;
+use vize_shared_lib::String;
 
 use crate::artifact::{
     BlockArtifacts, BlockKind, BlockSource, PageArtifact, StageConfig, SurfaceArtifact,

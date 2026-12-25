@@ -20,7 +20,7 @@ pub(super) struct TemplateLint {
     /// Byte offset where the template content starts inside the SFC.
     start_offset: usize,
     /// Lint diagnostics for the template block.
-    result: vize_patina::LintResult,
+    result: vize_linter::LintResult,
 }
 
 impl CodeActionService {
@@ -43,7 +43,7 @@ impl CodeActionService {
         })
     }
 
-    /// Collect lint fix actions from vize_patina diagnostics.
+    /// Collect lint fix actions from vize_linter diagnostics.
     pub(super) fn collect_lint_fixes(
         ctx: &IdeContext,
         range: Range,
@@ -199,7 +199,7 @@ impl CodeActionService {
                     stamp,
                     template_content,
                     lint.start_offset,
-                    &[vize_patina::TextEdit::insert(
+                    &[vize_linter::TextEdit::insert(
                         offset,
                         edit.new_text.as_str(),
                     )],
@@ -244,7 +244,7 @@ fn unversioned_suppression_edit(ctx: &IdeContext, edit: TextEdit) -> WorkspaceEd
 fn unversioned_fix_edit(
     ctx: &IdeContext,
     lint: &TemplateLint,
-    fix: &vize_patina::Fix,
+    fix: &vize_linter::Fix,
 ) -> WorkspaceEdit {
     let edits: Vec<TextEdit> = fix
         .edits

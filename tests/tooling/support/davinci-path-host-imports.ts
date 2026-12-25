@@ -1,8 +1,8 @@
-import { lexicalView } from "../../../tools/support/levels/move-host-runtime.ts";
+import { lexicalView } from "../../../.x/support/levels/move-host-runtime.ts";
 import {
   pathHostCallers,
   pathHostFunctions,
-} from "../../../tools/support/compat/levels/path-host-callers.ts";
+} from "../../../.x/support/compat/levels/path-host-callers.ts";
 
 /** Admit only the three existing path APIs at their complete physical host callers. */
 export function withoutPathHostReferences(source: string, file: string): string {

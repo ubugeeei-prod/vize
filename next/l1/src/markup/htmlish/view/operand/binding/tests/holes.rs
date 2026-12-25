@@ -3,7 +3,7 @@ use crate::embed::{Grammar, Lang, Shape, syntax::EmbedHole};
 use alloc::vec::Vec;
 use oxc_ast::ast::CommentKind;
 use oxc_diagnostics::{OxcCode, Severity};
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 #[test]
 fn empty_and_syntax_holes_keep_complete_value_comments_diagnostics_and_no_binding_admission() {

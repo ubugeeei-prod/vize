@@ -1,9 +1,9 @@
 //! Davinci microbenches: tokenizer and parser over the P0-2 fixture ladder.
 //!
-//! Run with: cargo bench -p vize_armature --bench davinci
+//! Run with: cargo bench -p vize_parser --bench davinci
 //!
 //! Each case exports wall p50/p95, allocation calls, peak transient heap, and
-//! the RSS delta to `tools/benchmarks/results/davinci/<bench_id>.json` via
+//! the RSS delta to `.x/benchmarks/results/next/<bench_id>.json` via
 //! `davinci_harness`. Inputs are the root `<template>` block contents of the
 //! committed ladder fixtures, matching what the SFC pipeline hands armature.
 //! The tokenize cases drive the tokenizer with no-op callbacks, so they price
@@ -17,8 +17,8 @@
 
 use criterion::{Criterion, criterion_group};
 use davinci_harness::fixtures::{LADDER, template_block};
-use vize_armature::{Callbacks, ErrorCode, Parser, QuoteType, Tokenizer};
-use vize_l0::{Allocator, cstr};
+use vize_parser::{Callbacks, ErrorCode, Parser, QuoteType, Tokenizer};
+use vize_shared_lib::{Allocator, cstr};
 
 /// No-op tokenizer sink: every callback discards its span, so the measured
 /// cost is the tokenizer state machine alone.

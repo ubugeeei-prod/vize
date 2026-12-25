@@ -5,9 +5,9 @@
 //! defer the read again. A non-generic key keeps its exact entry type.
 use oxc_ast::ast::Expression;
 use oxc_span::{GetSpan, Span};
+use vize_ast::{ExpressionNode, RootNode};
 use vize_carton::String;
-use vize_croquis::croquis::ComponentUsage;
-use vize_relief::{ExpressionNode, RootNode};
+use vize_semantic::croquis::ComponentUsage;
 
 const BOX: &str =
     "(<__M,>(__m: __M) => __m as unknown as { [__K in keyof __M]-?: { v: __M[__K] } })";
@@ -70,9 +70,9 @@ fn slice(raw: &str, span: Span) -> Option<&str> {
 
 #[cfg(test)]
 mod tests {
-    use vize_armature::parse;
     use vize_carton::{Allocator, cstr};
-    use vize_croquis::{Drawer, DrawerOptions};
+    use vize_parser::parse;
+    use vize_semantic::{Drawer, DrawerOptions};
 
     fn boxed(is: &str) -> Option<vize_carton::String> {
         let allocator = Allocator::new();

@@ -1,7 +1,7 @@
 //! Same-event static binding observation, normal custody and original value Doc.
 
-use vize_l0::{Allocator, Span};
-use vize_l1::markup::{SelectedTemplateComponent, StaticBindingHead};
+use vize_ir_l1::markup::{SelectedTemplateComponent, StaticBindingHead};
+use vize_shared_lib::{Allocator, Span};
 
 use super::input::Input;
 use super::{Doc, NativeTemplateRefusal, expression_document};

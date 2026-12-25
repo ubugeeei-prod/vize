@@ -16,7 +16,7 @@ runs {
       id = "formatter-css-browser"
       `if` = "env.VIZE_TOOLING_TEST_PLAN != ''"
       shell = "bash"
-      run = "node tools/support/compat/github/formatter-css-browser-plan.ts"
+      run = "node .x/support/compat/github/formatter-css-browser-plan.ts"
     }
     new Dynamic {
       uses = "./.github/actions/setup-ubuntu-archive"

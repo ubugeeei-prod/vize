@@ -3,7 +3,7 @@
 use super::pending::InitialDiagnosticsJob;
 use std::time::Instant;
 use tower_lsp::lsp_types::Url;
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 
 mod heap;
 use heap::IndexedHeap;

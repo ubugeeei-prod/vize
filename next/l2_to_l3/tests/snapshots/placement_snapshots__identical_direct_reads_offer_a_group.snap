@@ -1,5 +1,5 @@
 ---
-source: crates/vize_l2_to_l3/tests/placement_snapshots.rs
+source: crates/vize_ir_l2_to_l3/tests/placement_snapshots.rs
 expression: "snapshot(r#\"<div :title=\"msg\">{{ msg }}</div>\"#)"
 ---
 [l3-dump-v2]

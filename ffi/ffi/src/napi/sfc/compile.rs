@@ -2,8 +2,8 @@ use super::codegen_options::sfc_codegen_options;
 use super::error_details::error_details;
 use napi::{Result, Status};
 use napi_derive::napi;
-use vize_atelier_sfc::module_shape::finalize_module_output_with_map;
-use vize_l0::cstr;
+use vize_compiler_sfc::module_shape::finalize_module_output_with_map;
+use vize_shared_lib::cstr;
 
 use super::types::ModuleShapeNapi;
 use super::vue_version::resolve_sfc_vue_version;
@@ -22,14 +22,14 @@ pub fn compile_sfc(
     source: String,
     options: Option<SfcCompileOptionsNapi>,
 ) -> Result<SfcCompileResultNapi> {
-    use vize_atelier_sfc::{SfcParseOptions, parse_sfc as sfc_parse};
+    use vize_compiler_sfc::{SfcParseOptions, parse_sfc as sfc_parse};
 
     let opts = options.unwrap_or_default();
     let vue_version = resolve_sfc_vue_version(opts.vue_version.as_deref())?;
     let type_projects = vize::type_projects::ImportedTypeProjects::new(
         opts.type_resolution_fallback_tsconfig.as_deref(),
     );
-    let filename: vize_l0::CompactString =
+    let filename: vize_shared_lib::CompactString =
         opts.filename.as_deref().unwrap_or("anonymous.vue").into();
     let parse_opts = SfcParseOptions {
         filename: filename.clone(),
@@ -68,19 +68,19 @@ pub fn compile_sfc(
         .chain(&descriptor.script_setup)
         .map(|block| block.content.len())
         .sum();
-    vize_l0::recursion::with_stack_for_script(script_len, || {
+    vize_shared_lib::recursion::with_stack_for_script(script_len, || {
         compile_descriptor(&descriptor, opts, vue_version, &type_projects, filename)
     })
 }
 
 fn compile_descriptor(
-    descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
+    descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
     opts: SfcCompileOptionsNapi,
-    vue_version: vize_l0::config::VueVersion,
+    vue_version: vize_shared_lib::config::VueVersion,
     type_projects: &vize::type_projects::ImportedTypeProjects,
-    filename: vize_l0::CompactString,
+    filename: vize_shared_lib::CompactString,
 ) -> Result<SfcCompileResultNapi> {
-    use vize_atelier_sfc::{
+    use vize_compiler_sfc::{
         ScriptCompileOptions, SfcCompileOptions, SfcParseOptions, SfcScriptOutputMode,
         StyleCompileOptions, TemplateCompileOptions, compile_sfc_for_adapter_with_project,
     };
@@ -110,7 +110,7 @@ fn compile_descriptor(
     let custom_elements = vize_atelier_core::options::CustomElementMatcher::from_patterns(
         crate::types::custom_element_patterns(opts.custom_elements.as_deref()),
     );
-    let external_scope_id: Option<vize_l0::CompactString> = opts
+    let external_scope_id: Option<vize_shared_lib::CompactString> = opts
         .scope_id
         .as_ref()
         .map(|sid| sid.strip_prefix("data-v-").unwrap_or(sid).into());

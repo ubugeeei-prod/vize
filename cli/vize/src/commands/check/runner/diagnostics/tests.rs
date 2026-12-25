@@ -9,14 +9,14 @@ fn json_vue_diagnostic_retains_authored_event_member_context() {
     let file = temp.path().join("App.vue");
     let source = r#"<button type="button" @click.prevent="$event.key">go</button>"#;
     std::fs::write(&file, source).unwrap();
-    let diagnostic = vize_canon::BatchDiagnostic {
+    let diagnostic = vize_typechecker::BatchDiagnostic {
         file: file.clone(),
         line: 0,
         column: source.find("$event").unwrap() as u32,
         message: "Property '$event' does not exist on the component instance.".into(),
         code: Some(2551),
         severity: 1,
-        block_type: Some(vize_canon::SfcBlockType::Template),
+        block_type: Some(vize_typechecker::SfcBlockType::Template),
     };
 
     let rendered = render_diagnostics(&[diagnostic], false);
@@ -36,14 +36,14 @@ fn json_vue_script_diagnostic_stays_concise() {
     let temp = tempfile::tempdir().unwrap();
     let file = temp.path().join("App.vue");
     std::fs::write(&file, "export const value: string = 1;\n").unwrap();
-    let diagnostic = vize_canon::BatchDiagnostic {
+    let diagnostic = vize_typechecker::BatchDiagnostic {
         file: file.clone(),
         line: 0,
         column: 13,
         message: "Type 'number' is not assignable to type 'string'.".into(),
         code: Some(2322),
         severity: 1,
-        block_type: Some(vize_canon::SfcBlockType::ScriptSetup),
+        block_type: Some(vize_typechecker::SfcBlockType::ScriptSetup),
     };
 
     let rendered = render_diagnostics(&[diagnostic], false);
@@ -152,7 +152,7 @@ fn save_virtual_ts_for_path_writes_matching_canonical_file() {
 
 #[test]
 fn is_shared_helpers_target_matches_helpers_file_name_in_any_form() {
-    let bare = std::path::Path::new(vize_canon::virtual_ts::SHARED_PREAMBLE_FILE_NAME);
+    let bare = std::path::Path::new(vize_typechecker::virtual_ts::SHARED_PREAMBLE_FILE_NAME);
     assert!(is_shared_helpers_target(bare));
     assert!(is_shared_helpers_target(std::path::Path::new(
         "some/nested/dir/__vize_helpers.d.ts"
@@ -175,21 +175,21 @@ fn save_virtual_ts_for_path_writes_shared_helpers_preamble() {
     // No `.vue` candidate matches the helpers target; it is served from the
     // shared preamble constant instead of the per-file virtual modules.
     let saved = save_virtual_ts_for_path(
-        std::path::Path::new(vize_canon::virtual_ts::SHARED_PREAMBLE_FILE_NAME),
+        std::path::Path::new(vize_typechecker::virtual_ts::SHARED_PREAMBLE_FILE_NAME),
         temp.path(),
         std::iter::empty(),
-        Some(vize_canon::virtual_ts::SHARED_PREAMBLE_DTS),
+        Some(vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS),
     )
     .unwrap();
 
     assert_eq!(
         saved,
         temp.path()
-            .join(vize_canon::virtual_ts::SHARED_PREAMBLE_FILE_NAME)
+            .join(vize_typechecker::virtual_ts::SHARED_PREAMBLE_FILE_NAME)
     );
     assert_eq!(
         std::fs::read_to_string(saved).unwrap(),
-        vize_canon::virtual_ts::SHARED_PREAMBLE_DTS
+        vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS
     );
 }
 
@@ -204,31 +204,31 @@ fn save_virtual_ts_for_path_writes_shared_helpers_to_absolute_target() {
         &target,
         std::path::Path::new("/nonexistent"),
         std::iter::empty(),
-        Some(vize_canon::virtual_ts::SHARED_PREAMBLE_DTS),
+        Some(vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS),
     )
     .unwrap();
 
     assert_eq!(saved, target);
     assert_eq!(
         std::fs::read_to_string(saved).unwrap(),
-        vize_canon::virtual_ts::SHARED_PREAMBLE_DTS
+        vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS
     );
 }
 
 #[test]
 fn save_virtual_ts_helpers_use_the_configured_strict_preamble() {
     let temp = tempfile::tempdir().unwrap();
-    let helpers = vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS;
+    let helpers = vize_typechecker::virtual_ts::SHARED_PREAMBLE_STRICT_DTS;
     let selected = select_shared_helpers([helpers, helpers]).unwrap();
     let target = save_virtual_ts_for_path(
-        std::path::Path::new(vize_canon::virtual_ts::SHARED_PREAMBLE_FILE_NAME),
+        std::path::Path::new(vize_typechecker::virtual_ts::SHARED_PREAMBLE_FILE_NAME),
         temp.path(),
         std::iter::empty(),
         selected,
     )
     .unwrap();
     assert_eq!(std::fs::read_to_string(target).unwrap(), helpers);
-    assert_ne!(helpers, vize_canon::virtual_ts::SHARED_PREAMBLE_DTS);
+    assert_ne!(helpers, vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS);
 }
 
 #[test]
@@ -236,10 +236,10 @@ fn shared_virtual_ts_helpers_refuse_ambiguous_or_absent_programs() {
     let temp = tempfile::tempdir().unwrap();
     let target = temp
         .path()
-        .join(vize_canon::virtual_ts::SHARED_PREAMBLE_FILE_NAME);
+        .join(vize_typechecker::virtual_ts::SHARED_PREAMBLE_FILE_NAME);
     let error = select_shared_helpers([
-        vize_canon::virtual_ts::SHARED_PREAMBLE_DTS,
-        vize_canon::virtual_ts::SHARED_PREAMBLE_STRICT_DTS,
+        vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS,
+        vize_typechecker::virtual_ts::SHARED_PREAMBLE_STRICT_DTS,
     ])
     .unwrap_err();
     assert_eq!(

@@ -8,7 +8,7 @@ import successors from "../../playground/e2e/fixtures/generated-code-snapshot-su
 import currentSuccessors from "../../playground/e2e/fixtures/generated-code-snapshot-successors-46d8fec5.json" with { type: "json" };
 import { normalizeGeneratedCodeForSnapshot } from "../../playground/e2e/snapshot-utils.ts";
 
-const ts: typeof TS = createRequire(new URL("../../npm/cli/package.json", import.meta.url))(
+const ts: typeof TS = createRequire(new URL("../../cli/npm/vize/package.json", import.meta.url))(
   "typescript",
 );
 const root = new URL("../../", import.meta.url);

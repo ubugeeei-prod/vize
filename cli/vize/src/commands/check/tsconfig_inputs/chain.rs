@@ -5,7 +5,7 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use vize_l0::{FxHashMap, FxHashSet};
+use vize_shared_lib::{FxHashMap, FxHashSet};
 
 /// A config shared by multiple extends entries must be merged into each entry.
 /// Only the active ancestry closes a cycle; completed acyclic values are reused

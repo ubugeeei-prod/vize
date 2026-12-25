@@ -4,10 +4,11 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
+import { recordedPath } from "../../../.x/support/role-move-source.ts";
 import type { Result } from "./lint-report-rust-parity.ts";
 import { assertScorecardIdentityTransition } from "./lint-report-scorecard.ts";
 export const root = path.resolve(import.meta.dirname, "../../..");
-export const command = "tools/commands/fixtures/lint-divergence-report";
+export const command = ".x/commands/fixtures/lint-divergence-report";
 export const contractDirectory = "tests/_fixtures/differential/linter/reference-coverage-8849";
 export const originalRef = "49545646fde08ade1000c4a33b38c9dd1ac4fb99";
 export const updatedRef = "7421901d05ac2e252636dd8ee426e8783255378d";
@@ -234,7 +235,7 @@ function hostSeams(result: Result, rust: boolean) {
   }
 }
 function runtimeVersions(provider: string): Record<string, string> {
-  const require = createRequire(path.join(root, "tools/benchmarks/scripts/package.json"));
+  const require = createRequire(path.join(root, ".x/benchmarks/scripts/package.json"));
   const version = (packageName: string): string => {
     const value = object(require(`${packageName}/package.json`) as unknown).version;
     assert.equal(typeof value, "string");
@@ -278,7 +279,7 @@ function removeOriginalAdditions(artifact: ProjectReport) {
 export function assertParity(expected: Result, actual: Result, oracle: Oracle) {
   expected = structuredClone(expected);
   actual = structuredClone(actual);
-  const oldHeader = `Usage: rust-script ${command}.rs [options]`;
+  const oldHeader = `Usage: rust-script ${recordedPath(`${command}.rs`)} [options]`;
   if (expected.stdout.startsWith(`${oldHeader}\n`)) {
     const [header, ...remaining] = actual.stdout.split("\n");
     assert.ok([oldHeader, `Usage: node ${command}.ts [options]`].includes(header));

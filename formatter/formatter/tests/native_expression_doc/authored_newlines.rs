@@ -2,9 +2,9 @@
 
 use oxc_ast::ast::Expression;
 use oxc_span::GetSpan;
-use vize_glyph::native_doc::{LineEnding, PrintOptions, expression_document, print};
-use vize_l0::{Allocator, SourceRoot, Span};
-use vize_l1::embed::{DecodeSegmentKind, Lang, syntax::RetainedExpression};
+use vize_formatter::native_doc::{LineEnding, PrintOptions, expression_document, print};
+use vize_ir_l1::embed::{DecodeSegmentKind, Lang, syntax::RetainedExpression};
+use vize_shared_lib::{Allocator, SourceRoot, Span};
 
 use super::{format, retained};
 

@@ -63,7 +63,7 @@ fn project_batches_refresh_once_and_preserve_every_document_probe() {
                 .into();
             let sources: Vec<_> = ["unknown", "null", "undefined", "never"].into_iter().enumerate().map(|(index, ty)| {
                 let import = if index == 0 { "import Child from './Child.vue';\n" } else { "" };
-                vize_l0::cstr!("{import}export {{}};\n// 😀 retained coordinates\ndeclare const query: {ty};\nquery;\n").replace('\n', newline)
+                vize_shared_lib::cstr!("{import}export {{}};\n// 😀 retained coordinates\ndeclare const query: {ty};\nquery;\n").replace('\n', newline)
             }).collect();
             let counter = Arc::new(Snapshots::default());
             let mut session = CorsaTypeAwareSession::new_with_configure(
@@ -131,7 +131,7 @@ fn project_batches_refresh_once_and_preserve_every_document_probe() {
             ];
             assert_eq!(
                 session.open_virtual_projects(&duplicate).unwrap_err(),
-                vize_l0::cstr!(
+                vize_shared_lib::cstr!(
                     "Duplicate authored document in patina snapshot batch: {}",
                     filenames.first().unwrap()
                 )

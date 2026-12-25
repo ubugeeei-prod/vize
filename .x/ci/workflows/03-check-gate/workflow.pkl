@@ -2,7 +2,7 @@ import "../../lib/Actions.pkl" as ci
 
 name = "Benchmark - Type checking gate"
 
-// Fail-closed budget/report job for `vize check` (#3283): tools/benchmarks/scripts/check-gate.mjs
+// Fail-closed budget/report job for `vize check` (#3283): .x/benchmarks/scripts/check-gate.mjs
 // refuses to emit any timing unless the measured binary reports every planted
 // diagnostic in minimal plant projects and in a planted copy of the timed
 // corpus, and it records the exact vize/tsgo/vue-tsc/vue versions, entry
@@ -75,7 +75,7 @@ jobs {
         }
       }
       ci.workspaceVp()
-      ci.command("Test check benchmark report helpers", "node --test tools/benchmarks/scripts/check-gate-report.test.ts")
+      ci.command("Test check benchmark report helpers", "node --test .x/benchmarks/scripts/check-gate-report.test.ts")
       ci.command("Install JS dependencies", "vp install --frozen-lockfile --prefer-offline")
       // Same ci-opt settings the PR benchmark measures under, injected via
       // --config so the profile does not need to exist in Cargo.toml.
@@ -83,7 +83,7 @@ jobs {
         name = "Build Vize CLI"
         run = #"cargo build --profile ci-opt -p vize --config 'profile.ci-opt.inherits="release"' --config 'profile.ci-opt.lto="thin"' --config 'profile.ci-opt.codegen-units=16'"#
       }
-      ci.command("Generate benchmark corpus", #"node tools/benchmarks/scripts/generate.mjs "$VIZE_CHECK_BENCH_FILE_COUNT""#)
+      ci.command("Generate benchmark corpus", #"node .x/benchmarks/scripts/generate.mjs "$VIZE_CHECK_BENCH_FILE_COUNT""#)
       new Dynamic {
         name = "Run the fail-closed check benchmark gate"
         env {

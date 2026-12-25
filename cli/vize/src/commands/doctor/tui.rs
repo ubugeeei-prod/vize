@@ -16,14 +16,14 @@ use std::{
 };
 
 use vize_doctor::DoctorReport;
-use vize_fresco::{
+use vize_shared_lib::{String, ToCompactString, cstr};
+use vize_tui::{
     Backend, Event, FrameActivityTelemetry, FrameRenderer, TerminalCapabilities,
     TerminalCapabilityProbe, TerminalPanicHookError, TerminalPanicHookInstallation,
     TerminalProfileOptions, TerminalSignalHookError, TerminalSignalHookInstallation,
     input::read_event, install_terminal_panic_hook, install_terminal_signal_hook,
     terminal::TerminalOptions,
 };
-use vize_l0::{String, ToCompactString, cstr};
 
 use super::{DoctorFormat, DoctorSource};
 use model::{DoctorTuiModel, InteractionOutcome};
@@ -46,8 +46,8 @@ pub(super) enum DoctorTuiError {
     InvalidFormat,
     NonInteractive(&'static str),
     Io(io::Error),
-    Presentation(vize_fresco::DiagnosticPresentationError),
-    Frame(vize_fresco::FrameRenderError),
+    Presentation(vize_tui::DiagnosticPresentationError),
+    Frame(vize_tui::FrameRenderError),
     /// Fresco could not install process-wide emergency terminal restoration.
     PanicSupervision(TerminalPanicHookError),
     /// Fresco could not install process-wide termination-signal restoration.
@@ -112,14 +112,14 @@ impl From<io::Error> for DoctorTuiError {
     }
 }
 
-impl From<vize_fresco::DiagnosticPresentationError> for DoctorTuiError {
-    fn from(error: vize_fresco::DiagnosticPresentationError) -> Self {
+impl From<vize_tui::DiagnosticPresentationError> for DoctorTuiError {
+    fn from(error: vize_tui::DiagnosticPresentationError) -> Self {
         Self::Presentation(error)
     }
 }
 
-impl From<vize_fresco::FrameRenderError> for DoctorTuiError {
-    fn from(error: vize_fresco::FrameRenderError) -> Self {
+impl From<vize_tui::FrameRenderError> for DoctorTuiError {
+    fn from(error: vize_tui::FrameRenderError) -> Self {
         Self::Frame(error)
     }
 }

@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use vize_l0::{FxHashSet, String};
+use vize_shared_lib::{FxHashSet, String};
 
 use super::super::{
     CheckArgs, JsonFileResult, JsonOutput, JsonProgramResult, ProgramExecution,
@@ -22,7 +22,7 @@ pub(super) fn emit_json(
     total_warnings: usize,
     emitted: Option<&DeclarationSummary>,
     canonical_paths: &mut CanonicalPathCache,
-) -> Result<(), vize_l0::String> {
+) -> Result<(), vize_shared_lib::String> {
     let mut files_json = executions
         .iter()
         .flat_map(|execution| {
@@ -97,10 +97,10 @@ pub(super) fn emit_json(
                 compiler_options: execution
                     .tsconfig_path
                     .as_ref()
-                    .map(|path| vize_canon::snapshot_tsconfig_compiler_options(cwd, path))
+                    .map(|path| vize_typechecker::snapshot_tsconfig_compiler_options(cwd, path))
                     .transpose()
                     .map_err(|error| {
-                        vize_l0::cstr!(
+                        vize_shared_lib::cstr!(
                             "Failed to snapshot compiler options for JSON output: {}",
                             error
                         )
@@ -108,7 +108,7 @@ pub(super) fn emit_json(
                 files,
             })
         })
-        .collect::<Result<Vec<_>, vize_l0::String>>()?;
+        .collect::<Result<Vec<_>, vize_shared_lib::String>>()?;
 
     let reported_keys = executions
         .iter()

@@ -116,7 +116,7 @@ runs {
     new Dynamic {
       name = "Build native package"
       shell = "bash"
-      run = "vp run --filter './npm/native' build:ci"
+      run = "vp run --filter './ffi/node' build:ci"
     }
     new Dynamic {
       name = "Build Vize CLI"

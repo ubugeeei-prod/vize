@@ -60,7 +60,7 @@ fn selected(
     root: &Path,
     target: &str,
     host: HostProfile,
-    cli: &[vize_l0::String],
+    cli: &[vize_shared_lib::String],
 ) -> super::super::Selection {
     select(Request {
         cwd: root,

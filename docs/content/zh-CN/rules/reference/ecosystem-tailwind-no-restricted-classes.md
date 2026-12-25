@@ -74,4 +74,4 @@ export default defineConfig({}).withVue({
 - [生态系统与 Nuxt 规则](../ecosystem.md)
 - [规则选项](/rules/options.md)
 - [全部规则](../all.md)
-- [源代码](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_patina/src/rules/ecosystem/tailwind/no_restricted_classes.rs)
+- [源代码](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/ecosystem/tailwind/no_restricted_classes.rs)

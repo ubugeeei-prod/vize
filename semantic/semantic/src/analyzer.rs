@@ -1,7 +1,7 @@
 //! Compatibility re-exports for the croquis drawer.
 //!
 //! New code should prefer [`crate::drawer`] and [`crate::Drawer`]. This module
-//! remains public so downstream imports such as `vize_croquis::analyzer::Analyzer`
+//! remains public so downstream imports such as `vize_semantic::analyzer::Analyzer`
 //! keep working.
 
 pub use crate::drawer::{

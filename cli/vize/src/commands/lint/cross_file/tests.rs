@@ -1,6 +1,6 @@
 use super::{build_cross_file_lint_output_with_report, combine_cross_file_report};
 use std::fs;
-use vize_patina::HelpLevel;
+use vize_linter::HelpLevel;
 
 #[test]
 fn cross_file_complexity_report_mentions_hotspot_reason() {
@@ -61,7 +61,7 @@ fn combined_cross_file_report_keeps_tree_before_complexity() {
 fn legacy_script_coordinates_match_explicit_source_for_both_script_blocks() {
     use super::{cross_file_diagnostic_to_lint, sfc::analyze_sfc_for_cross_file};
     use std::path::Path;
-    use vize_croquis_cf::{
+    use vize_semantic_project::{
         CrossFileDiagnostic, CrossFileDiagnosticKind, DiagnosticSeverity, DiagnosticSource, FileId,
     };
 

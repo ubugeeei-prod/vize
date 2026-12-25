@@ -1,6 +1,6 @@
 //! Original 65a configured-rule depth walk, without the unused quoted helper.
 
-use vize_relief::{ElementNode, TemplateChildNode};
+use vize_ast::{ElementNode, TemplateChildNode};
 
 pub(super) fn walk(
     children: &[TemplateChildNode<'_>],

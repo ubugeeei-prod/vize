@@ -1,3 +1,4 @@
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -45,11 +46,7 @@ test("the mapper wire omits only four wire-only template-ref links", () => {
   assert.equal(provenance.producer.pullRequestHead, "393142e7e6e77c9dde476131485011bfef8dfe59");
   assert.deepEqual(provenance.sourceReceipt, {
     path: "crates/vize/src/commands/content_mapper/mode.rs",
-    sha256: sha(
-      readFileSync(
-        new URL("../../crates/vize/src/commands/content_mapper/mode.rs", import.meta.url),
-      ),
-    ),
+    sha256: sha(readFileSync(recordedSource("crates/vize/src/commands/content_mapper/mode.rs"))),
   });
   assert.deepEqual(provenance.previousPopulation, {
     path: previousName,

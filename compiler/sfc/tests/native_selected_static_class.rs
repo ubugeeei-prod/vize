@@ -3,12 +3,12 @@ mod native_selected_static_class {
     mod history_successor;
 }
 
-use vize_atelier_sfc::{
+use vize_compiler_emitter::write::EmitDocument;
+use vize_compiler_sfc::{
     NativeScopedSsrSfcCompileOptions, NativeSelectedSfcDomOptions, NativeSsrSfcCompileOptions,
     compile_native_scoped_ssr_sfc, compile_native_selected_sfc_dom, compile_native_ssr_sfc,
 };
-use vize_l0::Allocator;
-use vize_l4::write::EmitDocument;
+use vize_shared_lib::Allocator;
 
 fn prepared(code: &str, target: &str) -> String {
     let imports = code
@@ -89,7 +89,7 @@ fn whole_public_selected_class_components_preserve_once_decoding_and_complete_so
                     );
                     assert!(matches!(
                         record.state(),
-                        vize_l2::file::NativeL2IrAttributeValueState::Attached { .. }
+                        vize_ir_l2::file::NativeL2IrAttributeValueState::Attached { .. }
                     ));
                 }
             }

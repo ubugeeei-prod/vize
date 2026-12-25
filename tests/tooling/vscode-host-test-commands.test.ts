@@ -13,15 +13,15 @@ import {
   type HostTestLanguageClient,
   type HostTestServerInfo,
   type TestCompletionRequest,
-} from "../../editors/vscode/src/host-test-core.ts";
+} from "../../language_tools/editors/vscode/src/host-test-core.ts";
 import {
   HOST_TEST_COMPLETION_COMMAND as suiteHostCompletionCommand,
   assertRealHostCompletionLabels,
-} from "../../editors/vscode/test/real-host-completion-oracle.mjs";
+} from "../../language_tools/editors/vscode/test/real-host-completion-oracle.mjs";
 import {
   HOST_TEST_SERVER_INFO_COMMAND as suiteHostServerInfoCommand,
   assertRealHostServerInfo,
-} from "../../editors/vscode/test/real-host-server-info-oracle.mjs";
+} from "../../language_tools/editors/vscode/test/real-host-server-info-oracle.mjs";
 
 test("the hidden host commands only exist for the host smoke", async () => {
   const client = createFakeClient([{ label: "label" }]);

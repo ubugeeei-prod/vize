@@ -15,10 +15,10 @@
 
 use alloc::vec::Vec;
 
-use vize_l0::{FxHashSet, String, cstr};
+use vize_shared_lib::{FxHashSet, String, cstr};
 
 use crate::dump::{Page, SurfaceEntry};
-use vize_l0::dump::Error as DumpError;
+use vize_shared_lib::dump::Error as DumpError;
 
 mod entry;
 

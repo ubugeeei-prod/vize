@@ -2,7 +2,7 @@
 
 use super::cross_file::CliLintFileResult;
 use std::cmp::Ordering;
-use vize_patina::{LintDiagnostic, OutputFormat, Severity};
+use vize_linter::{LintDiagnostic, OutputFormat, Severity};
 
 pub(super) struct LintRunAccumulator {
     error_count: usize,
@@ -149,7 +149,7 @@ mod tests {
         CliLintFileResult, LintRunAccumulator, should_retain_file_results, sort_details_for_output,
     };
     use std::path::PathBuf;
-    use vize_patina::{LintDiagnostic, LintResult};
+    use vize_linter::{LintDiagnostic, LintResult};
 
     #[test]
     fn quiet_text_uses_summary_only_collection_without_cross_file_analysis() {

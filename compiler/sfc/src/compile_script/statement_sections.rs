@@ -9,7 +9,7 @@ use oxc_span::{GetSpan, SourceType};
 
 use super::macros::is_runtime_erased_macro;
 use vize_carton::{FxHashSet, String, ToCompactString};
-use vize_l2::framework::vue::{direct_callee, is_builtin_macro};
+use vize_ir_l2::framework::vue::{direct_callee, is_builtin_macro};
 
 use super::runtime_bindings::collect_runtime_bindings;
 use crate::module_map::Runs;

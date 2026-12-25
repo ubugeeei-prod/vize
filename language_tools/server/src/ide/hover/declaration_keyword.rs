@@ -152,9 +152,10 @@ fn align_v_for_parameter(
 /// or callback's parameter named like the alias — inside the loop element or
 /// anywhere else in the template — keeps the checker's `(parameter)` answer.
 fn is_v_for_alias(template: &str, word: &str, offset: u32) -> bool {
-    let allocator = vize_l0::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
-    let mut analyzer = vize_croquis::Analyzer::with_options(vize_croquis::AnalyzerOptions::full());
+    let allocator = vize_shared_lib::Allocator::new();
+    let (root, _) = vize_parser::parse(&allocator, template);
+    let mut analyzer =
+        vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full());
     analyzer.analyze_template(&root);
     let summary = analyzer.finish();
     summary
@@ -162,7 +163,7 @@ fn is_v_for_alias(template: &str, word: &str, offset: u32) -> bool {
         .bindings_visible_at(offset)
         .into_iter()
         .find(|(name, _, _)| *name == word)
-        .is_some_and(|(_, _, kind)| kind == vize_croquis::ScopeKind::VFor)
+        .is_some_and(|(_, _, kind)| kind == vize_semantic::ScopeKind::VFor)
 }
 
 /// The oxc source type for a `<script setup lang="…">` block. `tsx`/`jsx` need

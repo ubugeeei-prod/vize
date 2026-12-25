@@ -2,7 +2,7 @@ use super::static_type::{has_only_native_element_descendants, has_only_static_ne
 use super::{StaticType, get_static_type, is_static_node};
 use crate::TemplateChildNode;
 use crate::parser::parse;
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn test_static_text() {
@@ -84,11 +84,14 @@ fn test_nested_with_dynamic_text_not_fully_static() {
     assert_eq!(get_static_type(&root.children[0]), StaticType::NotStatic);
 }
 
-fn compile_hoisted(src: &str) -> (vize_l0::String, vize_l0::String) {
+fn compile_hoisted(src: &str) -> (vize_shared_lib::String, vize_shared_lib::String) {
     compile_with_hoisting(src, true)
 }
 
-fn compile_with_hoisting(src: &str, hoist_static: bool) -> (vize_l0::String, vize_l0::String) {
+fn compile_with_hoisting(
+    src: &str,
+    hoist_static: bool,
+) -> (vize_shared_lib::String, vize_shared_lib::String) {
     let allocator = Allocator::new();
     let (mut root, _errors) = parse(&allocator, src);
     let opts = crate::options::TransformOptions {
@@ -192,11 +195,11 @@ fn dynamic_component_hoisted_props_omit_is() {
 fn static_style_merged_with_constant_bind_is_not_hoisted() {
     let source = include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../tests/_fixtures/differential/compiler/constant-style-hoist-14738/original.template.html"
+        "/../../../tests/_fixtures/differential/compiler/constant-style-hoist-14738/original.template.html"
     ));
     let expected: serde_json::Value = serde_json::from_str(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/../../tests/_fixtures/differential/compiler/constant-style-hoist-14738/render.expected.json"
+        "/../../../tests/_fixtures/differential/compiler/constant-style-hoist-14738/render.expected.json"
     )))
     .unwrap();
     for hoist in [false, true] {

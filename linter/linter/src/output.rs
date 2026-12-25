@@ -19,7 +19,7 @@ pub use shared::{register_plugin_rule_docs, rule_docs_path, use_public_rule_docs
 pub use text::*;
 
 use crate::linter::LintResult;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 /// Output format for lint results
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]

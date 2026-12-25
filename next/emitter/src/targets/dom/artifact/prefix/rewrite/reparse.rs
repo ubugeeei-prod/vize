@@ -1,5 +1,5 @@
 use oxc_ast_visit::Visit;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::{
     Allocator, IdentifierCollector, Parser, PrefixScope, Retained, RewriteResult,

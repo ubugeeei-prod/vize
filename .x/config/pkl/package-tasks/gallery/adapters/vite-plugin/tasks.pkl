@@ -7,7 +7,7 @@ tasks {
     module.run("vp", List("build", "--config", "gallery-vite.config.ts"))
   }
   ["test"] {
-    module.run("pnpm", List("--dir", "../vite", "build"))
+    module.run("pnpm", List("--dir", "../../../builders/vite", "build"))
     (module.run("vp", List(
       "exec",
       "tsx",

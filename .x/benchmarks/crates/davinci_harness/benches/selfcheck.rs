@@ -5,7 +5,7 @@
 //! The routine allocates one Vec, fills it, and reduces it - enough to make
 //! the allocation counters, peak-bytes tracking, wall percentiles, and RSS
 //! delta all take non-degenerate values in the exported report at
-//! `tools/benchmarks/results/davinci/harness-selfcheck.json`.
+//! `.x/benchmarks/results/next/harness-selfcheck.json`.
 
 use std::hint::black_box;
 

@@ -1,14 +1,14 @@
 //! Whole named original class source reaches the native template entry.
 use crate::{check, completed, equal};
-use vize_l0::Allocator;
-use vize_l2::op::Op;
-use vize_l3::decision::template::build_template_dom_decisions;
-use vize_l4::{
+use vize_compiler_emitter::{
     module::assemble_template,
     runtime::{Runtime, vocabulary},
     targets::dom::emit_template,
     write::{NoLinks, Recorded},
 };
+use vize_ir_l2::op::Op;
+use vize_ir_l3::decision::template::build_template_dom_decisions;
+use vize_shared_lib::Allocator;
 
 pub(super) fn assert_current(arena: &Allocator, source: &str) -> Result<(), &'static str> {
     equal(

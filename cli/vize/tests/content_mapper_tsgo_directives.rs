@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
 
 use serde_json::json;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 mod owners;
 
@@ -191,7 +191,7 @@ fn check_project(tsgo: &Path, project_root: &Path, config: &str) -> Output {
         .unwrap_or_else(|error| panic!("failed to run {}: {error}", tsgo.display()))
 }
 
-fn output_text(output: &Output) -> vize_l0::String {
+fn output_text(output: &Output) -> vize_shared_lib::String {
     let stdout = std::str::from_utf8(&output.stdout).unwrap_or("<non-UTF-8 stdout>");
     let stderr = std::str::from_utf8(&output.stderr).unwrap_or("<non-UTF-8 stderr>");
     cstr!(

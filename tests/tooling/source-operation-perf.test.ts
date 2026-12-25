@@ -10,7 +10,7 @@ import {
   parsePerfEventStats,
   parsePerfStat,
   sourcePerfEnvironment,
-} from "../../tools/benchmarks/scripts/source-operation-perf.ts";
+} from "../../.x/benchmarks/scripts/source-operation-perf.ts";
 
 test("PMU unavailable and multiplexing evidence remain distinct from measured zero", () => {
   const rows = parsePerfStat(

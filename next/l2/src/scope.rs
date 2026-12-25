@@ -3,7 +3,7 @@
 //!
 //! # The imported practice
 //!
-//! `docs/davinci/prior-art-toolchains.md` (Lean 4, metaprogramming
+//! `docs/next/prior-art-toolchains.md` (Lean 4, metaprogramming
 //! anti-lesson): dialect lowerings that synthesize identifiers (slot
 //! props, `v-for` scopes) need **hygiene-style scope tagging so
 //! synthesized names can't capture author bindings**. The mechanism here
@@ -25,8 +25,8 @@
 //! # Residency
 //!
 //! Facts live beside the tree in a
-//! [`SideTable<ScopeAnalysis>`](vize_l0::side_table::SideTable) keyed by
-//! the introducing op's [`NodeId`](vize_l0::id::NodeId) (dense
+//! [`SideTable<ScopeAnalysis>`](vize_shared_lib::side_table::SideTable) keyed by
+//! the introducing op's [`NodeId`](vize_shared_lib::id::NodeId) (dense
 //! page-order ids, `folio-format.md` "Node numbering"). The table is the
 //! sparse non-arena form, so names are owned [`String`]s and the facts are
 //! `'static` - they survive `Allocator::reset` the way diagnostics do
@@ -51,7 +51,7 @@
 
 use alloc::vec::Vec;
 
-use vize_l0::{Span, String};
+use vize_shared_lib::{Span, String};
 
 /// One binding-introduction site, minted densely per artifact.
 ///
@@ -133,7 +133,7 @@ const _: () = {
 };
 
 /// The tag is a bare index on every target; the owning types are 64-bit
-/// figures of pointer-containing structs, so they carry the `vize_relief`
+/// figures of pointer-containing structs, so they carry the `vize_ast`
 /// guard (see `crate::op`).
 const _: () = assert!(core::mem::size_of::<ScopeTag>() == 4);
 #[cfg(target_pointer_width = "64")]
@@ -147,7 +147,7 @@ const _: () = {
 mod tests {
     use super::{ScopeAnalysis, ScopeBinding, ScopeOrigin, ScopeTag};
     use alloc::vec;
-    use vize_l0::{Span, String, cstr};
+    use vize_shared_lib::{Span, String, cstr};
 
     #[test]
     fn tags_mint_densely_and_order_by_index() {

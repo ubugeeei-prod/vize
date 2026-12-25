@@ -1,7 +1,7 @@
 //! DOM spelling primitives; decisions remain in the native L3 producer.
 
-use vize_l0::{Span, ToCompactString};
-use vize_l3::decision::dom::DomDependency;
+use vize_ir_l3::decision::dom::DomDependency;
+use vize_shared_lib::{Span, ToCompactString};
 
 use crate::runtime::{Helper, Vocabulary};
 use crate::write::{LinkSink, Writer};

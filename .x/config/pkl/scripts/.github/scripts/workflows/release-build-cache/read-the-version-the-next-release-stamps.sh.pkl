@@ -5,7 +5,7 @@ interpreter = "bash"
 commands {
   module.strictMode
   #"""
-  version=$(node tools/support/release/release/main.ts next)
+  version=$(node .x/support/release/release/main.ts next)
   printf 'version=%s\n' "$version" >> "$GITHUB_OUTPUT"
   """#
 }

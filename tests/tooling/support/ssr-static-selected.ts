@@ -46,7 +46,7 @@ const fixture = new URL(
 const hash = (value: string | Buffer) => createHash("sha256").update(value).digest("hex");
 const read = (name: string) => readFileSync(new URL(name, fixture));
 const json = <T>(name: string): T => JSON.parse(read(name).toString("utf8")) as T;
-const fromUi = createRequire(new URL("../../../npm/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
 const fromTests = createRequire(new URL("../../package.json", import.meta.url));
 const { parse } = fromTests("@babel/parser") as typeof import("@babel/parser");
 const original = json<Case[]>("original-cases.json");

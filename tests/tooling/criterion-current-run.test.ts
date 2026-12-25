@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { delimiter, join, resolve } from "node:path";
 import { test, type TestContext } from "node:test";
 
-const driver = resolve(import.meta.dirname, "../../tools/benchmarks/scripts/criterion-ab.ts");
+const driver = resolve(import.meta.dirname, "../../.x/benchmarks/scripts/criterion-ab.ts");
 
 function fixture(t: TestContext) {
   const root = mkdtempSync(join(tmpdir(), "vize-criterion-current-run-"));
@@ -30,7 +30,7 @@ function fixture(t: TestContext) {
   }
   writeFileSync(
     join(root, "selection.json"),
-    JSON.stringify({ selected: ["vize_glyph"], reason: "Formatter-only change." }),
+    JSON.stringify({ selected: ["vize_formatter"], reason: "Formatter-only change." }),
   );
   // Exercise the real driver and filesystem boundaries without compiling Rust.
   // The fake exporter includes every saved row, just as critcmp does.

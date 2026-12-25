@@ -19,7 +19,7 @@ const family = loadCompilerManifest(
   path.join(root, "tests/_fixtures/differential/compiler/manifest.json"),
 ).cssApiCases.find((row) => row.id === "compiler/css/v-bind-source-map-10712");
 assert.ok(family);
-const native = createRequire(import.meta.url)("../../npm/native/index.js");
+const native = createRequire(import.meta.url)("../../ffi/node/index.js");
 const directory = path.join(root, "target/css-compile-source-maps");
 fs.mkdirSync(directory, { recursive: true });
 const packet = {
@@ -116,10 +116,10 @@ await test("actual source v-bind maps preserve complete outputs and literal auth
   const source = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
   assert.equal(source, process.env.VIZE_CSS_MAP_SOURCE_SHA);
   const images = fs
-    .readdirSync(path.join(root, "npm/native"))
+    .readdirSync(path.join(root, "ffi/node"))
     .filter((name) => name.endsWith(".node"));
   assert.equal(images.length, 1);
-  const binary = path.join(root, "npm/native", images[0]),
+  const binary = path.join(root, "ffi/node", images[0]),
     token = native.getNativeBuildToken();
   assert.match(token, /^[0-9a-f]{32}$/u);
   const changed = execFileSync("git", ["diff", "--name-only", "HEAD"], {
@@ -129,9 +129,7 @@ await test("actual source v-bind maps preserve complete outputs and literal auth
     .trim()
     .split("\n")
     .filter(Boolean);
-  assert.ok(
-    changed.every((name) => ["npm/native/index.js", "npm/native/index.d.ts"].includes(name)),
-  );
+  assert.ok(changed.every((name) => ["ffi/node/index.js", "ffi/node/index.d.ts"].includes(name)));
   packet.source = { source, binary, binarySha256: digest(binary), token };
   retain();
   assert.equal(frozen.schema, "vize.css.compile-binding-map.public-before");

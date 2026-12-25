@@ -2,11 +2,11 @@
 //! complexity analysis over a single lowered owner and its original spans.
 use super::{L2_STAGE, cfg, hoist};
 use crate::Lowered;
-use vize_l0::pass::{PassFailure, PassObserver, Pipeline, run_grouped_pipeline};
-use vize_l2::{analysis::template, provenance::ProvenanceSink};
+use vize_ir_l2::{analysis::template, provenance::ProvenanceSink};
+use vize_shared_lib::pass::{PassFailure, PassObserver, Pipeline, run_grouped_pipeline};
 
 /// Both L2 query results from the shared traversal.
-pub use vize_l2::analysis::template::TemplateAnalysis;
+pub use vize_ir_l2::analysis::template::TemplateAnalysis;
 
 #[cfg(feature = "original-template-queries")]
 mod original;

@@ -90,8 +90,8 @@ impl Generation {
     /// `defineProps` contract also becomes the public and template contract.
     pub(super) fn prepare(
         &mut self,
-        croquis: &mut vize_croquis::Croquis,
-        descriptor: &vize_atelier_sfc::SfcDescriptor,
+        croquis: &mut vize_semantic::Croquis,
+        descriptor: &vize_compiler_sfc::SfcDescriptor,
         script: Option<&str>,
         script_offset: u32,
         split: Option<(usize, usize)>,
@@ -137,7 +137,7 @@ impl Generation {
     pub(super) fn apply(
         &self,
         output: &mut crate::virtual_ts::VirtualTsOutput,
-        descriptor: &vize_atelier_sfc::SfcDescriptor,
+        descriptor: &vize_compiler_sfc::SfcDescriptor,
         script: Option<&str>,
         script_offset: u32,
         split: Option<(usize, usize)>,
@@ -281,7 +281,9 @@ pub(super) fn file_literal(root: &Path, path: &Path) -> Option<String> {
         Some(RelativeName { name, inside: true }) => name,
         lexical => {
             physical_file_name(path)
-                .and_then(|file| relative_file_name(&vize_l0::path::physical_path(root), &file))
+                .and_then(|file| {
+                    relative_file_name(&vize_shared_lib::path::physical_path(root), &file)
+                })
                 .filter(|physical| physical.inside)
                 .or(lexical)?
                 .name
@@ -299,7 +301,7 @@ struct RelativeName {
 /// The physical directory followed by the authored file name. A page that is
 /// itself a link keeps its name, as the router's page scan reports it.
 fn physical_file_name(path: &Path) -> Option<PathBuf> {
-    Some(vize_l0::path::physical_path(path.parent()?).join(path.file_name()?))
+    Some(vize_shared_lib::path::physical_path(path.parent()?).join(path.file_name()?))
 }
 
 fn relative_file_name(root: &Path, path: &Path) -> Option<RelativeName> {

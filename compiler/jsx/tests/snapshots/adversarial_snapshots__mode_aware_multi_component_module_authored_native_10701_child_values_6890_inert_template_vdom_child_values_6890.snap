@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_jsx/tests/adversarial_snapshots.rs
+source: compiler/jsx/tests/adversarial_snapshots.rs
 expression: output.module_code().as_str()
 ---
 import { openBlock as _openBlock, createElementBlock as _createElementBlock, createElementVNode as _createElementVNode, insert as _insert, txt as _txt, VaporFragment as _VaporFragment, EffectScope as _EffectScope, isFragment as _isFragment, remove as _remove, isVaporComponent as _isVaporComponent, createTextNode as _createTextNode, renderEffect as _renderEffect, template as _template } from "vue"

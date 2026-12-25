@@ -15,7 +15,7 @@ const APP: &str = include_str!(concat!(
 fn original_key_cannot_query_a_coarse_element_and_real_props_keep_producer_keys() {
     for newline in ["\n", "\r\n"] {
         for prefix in ["", "<!-- 😀 unsaved -->\n"] {
-            let source = vize_l0::cstr!("{prefix}{APP}").replace('\n', newline);
+            let source = vize_shared_lib::cstr!("{prefix}{APP}").replace('\n', newline);
             let uri = Url::parse("file:///workspace/App.vue").unwrap();
             let state = ServerState::new();
             state
@@ -47,7 +47,7 @@ fn original_key_cannot_query_a_coarse_element_and_real_props_keep_producer_keys(
 
 #[test]
 fn copied_query_requires_the_complete_owner_bytes_and_unique_native_identity() {
-    use vize_canon::virtual_ts::VizeMapping;
+    use vize_typechecker::virtual_ts::VizeMapping;
     let uri = Url::parse("file:///workspace/App.vue").unwrap();
     let mut document = host_document(&uri, APP);
     let result = &mut document.virtual_result;

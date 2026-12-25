@@ -1,31 +1,31 @@
 import { readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { nativeScopedCaptureRequired } from "../../tools/support/compat/github/native-scoped-capture.ts";
-import { nativeSsrCaptureRequired } from "../../tools/support/compat/github/native-ssr-capture.ts";
-import { planNativeRuntime } from "../../tools/support/compat/github/plan-native-runtime.ts";
+import { nativeScopedCaptureRequired } from "../../.x/support/compat/github/native-scoped-capture.ts";
+import { nativeSsrCaptureRequired } from "../../.x/support/compat/github/native-ssr-capture.ts";
+import { planNativeRuntime } from "../../.x/support/compat/github/plan-native-runtime.ts";
 import { assertNativeRuntimeHook } from "./support/native-runtime-workflow.ts";
 
 void test("every new original scoped dependency selects both source proofs even without ordinary tooling files", () => {
   for (const path of [
-    "davinci/vize_l1/src/css.rs",
-    "davinci/vize_l1/src/css/empty.rs",
-    "davinci/vize_l1/src/css/parser.rs",
-    "davinci/vize_l1_to_l2/src/native_file/selected_scoped.rs",
-    "davinci/vize_l1_to_l2/src/dialect/vue3/native_file/selected_scoped.rs",
-    "davinci/vize_l4/src/module/scope.rs",
-    "crates/vize_atelier_sfc/src/native.rs",
-    "crates/vize_atelier_sfc/src/native/styles/scoped.rs",
-    "crates/vize_atelier_sfc/src/native/scope.rs",
-    "crates/vize_atelier_sfc/src/native_scoped_ssr.rs",
-    "crates/vize_atelier_sfc/tests/native_scoped_ssr.rs",
-    "crates/vize_atelier_sfc/tests/fixtures/native-scoped-ssr-vue-3.5.35.json",
+    "next/l1/src/css.rs",
+    "next/l1/src/css/empty.rs",
+    "next/l1/src/css/parser.rs",
+    "next/l1_to_l2/src/native_file/selected_scoped.rs",
+    "next/l1_to_l2/src/dialect/vue3/native_file/selected_scoped.rs",
+    "next/emitter/src/module/scope.rs",
+    "compiler/sfc/src/native.rs",
+    "compiler/sfc/src/native/styles/scoped.rs",
+    "compiler/sfc/src/native/scope.rs",
+    "compiler/sfc/src/native_scoped_ssr.rs",
+    "compiler/sfc/tests/native_scoped_ssr.rs",
+    "compiler/sfc/tests/fixtures/native-scoped-ssr-vue-3.5.35.json",
     "tests/tooling/native-sfc-scoped-ssr-reference.test.ts",
     "tests/tooling/support/native-scoped-ssr-maps.ts",
     "tests/tooling/support/native-scoped-ssr-browser.ts",
     ".github/actions/test-native-scoped-css/action.yml",
-    "tools/support/compat/github/native-scoped-capture.mjs",
-    "tools/support/compat/github/native-scoped-capture.ts",
+    ".x/support/compat/github/native-scoped-capture.mjs",
+    ".x/support/compat/github/native-scoped-capture.ts",
   ]) {
     assert.equal(nativeScopedCaptureRequired([path]), true, path);
     const plan = planNativeRuntime([path]);
@@ -37,11 +37,11 @@ void test("every new original scoped dependency selects both source proofs even 
 
 void test("SSR input classification stays precise and affected changes select both runtime proofs", () => {
   for (const path of [
-    "davinci/vize_l1_to_l2/src/native_file/selected.rs",
-    "davinci/vize_l2/src/lang/js/file/native/scoped.rs",
-    "davinci/vize_l3/src/decision/ssr/scoped.rs",
-    "davinci/vize_l4/src/targets/ssr.rs",
-    "crates/vize_atelier_sfc/src/native_ssr.rs",
+    "next/l1_to_l2/src/native_file/selected.rs",
+    "next/l2/src/lang/js/file/native/scoped.rs",
+    "next/l3/src/decision/ssr/scoped.rs",
+    "next/emitter/src/targets/ssr.rs",
+    "compiler/sfc/src/native_ssr.rs",
   ]) {
     assert.equal(nativeSsrCaptureRequired([path]), true, path);
     const plan = planNativeRuntime([path]);
@@ -51,14 +51,14 @@ void test("SSR input classification stays precise and affected changes select bo
   }
   for (const path of [
     "README.md",
-    "tools/support/compat/github/native-scoped-capture.tsx",
-    "tools/support/compat/github/native-scoped-capture.ts/child",
-    "tools/support/compat/github/native-scoped-capture.mjs.bak",
-    "docs/davinci/decisions/2026-10-04-native-selected-scoped-ssr.md",
-    "docs/davinci/plan/storage-inventory.tsv",
-    "docs/davinci/plan/croquis-consumption/vize_atelier_sfc.md",
-    "crates/vize_atelier_sfc/src/native_vapor.rs",
-    "davinci/vize_l4/src/targets/dom.rs",
+    ".x/support/compat/github/native-scoped-capture.tsx",
+    ".x/support/compat/github/native-scoped-capture.ts/child",
+    ".x/support/compat/github/native-scoped-capture.mjs.bak",
+    "docs/next/decisions/2026-10-04-native-selected-scoped-ssr.md",
+    "docs/next/plan/storage-inventory.tsv",
+    "docs/next/plan/croquis-consumption/vize_compiler_sfc.md",
+    "compiler/sfc/src/native_vapor.rs",
+    "next/emitter/src/targets/dom.rs",
   ]) {
     assert.equal(nativeScopedCaptureRequired([path]), false, path);
     assert.equal(nativeSsrCaptureRequired([path]), false, path);

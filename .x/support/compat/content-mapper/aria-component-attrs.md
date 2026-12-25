@@ -29,14 +29,14 @@ Source mode copies all shipped declaration files and the actual CLI manifest,
 changing only its mapper command to the supplied source CLI. Installed mode uses
 the installed package and its mapper command without modifications.
 For a binary built in another clean checkout, pass `--source-package` with that
-checkout's `npm/cli` path. Its Git revision must equal `--source-sha`; installed
+checkout's `cli/npm/vize` path. Its Git revision must equal `--source-sha`; installed
 mode refuses this override.
 
 After the existing component-input workflow builds its source CLI and installs
 the three physical SDKs, invoke once per SDK:
 
 ```sh
-node tools/support/compat/content-mapper/aria-component-attrs.ts \
+node .x/support/compat/content-mapper/aria-component-attrs.ts \
   --consumer "$RUNNER_TEMP/component-input-consumer" \
   --candidate-cli "$GITHUB_WORKSPACE/target/ci/vize" \
   --source-sha "$SOURCE_SHA" \
@@ -54,7 +54,7 @@ For public release acceptance, install the target `vize`, `tsrs` and `vue`
 versions in a fresh consumer, then omit both source arguments:
 
 ```sh
-node tools/support/compat/content-mapper/aria-component-attrs.ts \
+node .x/support/compat/content-mapper/aria-component-attrs.ts \
   --consumer /absolute/path/to/fresh-consumer \
   --mapper-host /absolute/path/to/fresh-consumer/node_modules/@tsrs/linux-x64/tsrs \
   --mapper-version 'the complete exact --version output without its final newline' \

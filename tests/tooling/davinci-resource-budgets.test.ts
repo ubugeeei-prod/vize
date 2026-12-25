@@ -1,6 +1,6 @@
 import { readAutomationPrograms } from "./support/automation-source.ts";
 // TS-44 baselines (Davinci P5-11a): `budgets.toml [resource]` and its gate,
-// `tools/commands/davinci/resource-budgets.rs`. The tool is exercised on the
+// `.x/commands/next/resource-budgets.rs`. The tool is exercised on the
 // committed file and on injected mutations: a number without methodology and
 // a loosened or dropped ceiling must each fail, and a measurement over a
 // ceiling must fail the check.
@@ -12,15 +12,15 @@ import path from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
 
-import { parseTomlLite } from "../../tools/support/compat/davinci/toml-lite.ts";
+import { parseTomlLite } from "../../.x/support/compat/next/toml-lite.ts";
 import {
   readRepoFile,
   restorePinnedWildAction,
   root as repoRoot,
 } from "./support/github-workflows.ts";
 
-const tool = path.join(repoRoot, "tools/commands/davinci/resource-budgets.rs");
-const budgetsText = readRepoFile("docs/davinci", "plan", "budgets.toml");
+const tool = path.join(repoRoot, ".x/commands/next/resource-budgets.rs");
+const budgetsText = readRepoFile("docs/next", "plan", "budgets.toml");
 const presetFields = [
   "machine",
   "project",
@@ -186,7 +186,7 @@ test("the CLI build script asks only rust-lld release links to fold and pack", (
     const script = path.join(dir, "build-script");
     const compiled = spawnSync(
       process.env.RUSTC ?? "rustc",
-      ["--edition", "2024", "-o", script, path.join(repoRoot, "crates/vize/build.rs")],
+      ["--edition", "2024", "-o", script, path.join(repoRoot, "cli/vize/build.rs")],
       { encoding: "utf8" },
     );
     assert.equal(compiled.status, 0, compiled.stderr);
@@ -252,7 +252,7 @@ test("a number without methodology is rejected", () => {
 });
 
 test("validation and the ratchet reject invalid limits on a new preset", () => {
-  const base = path.join(repoRoot, "docs/davinci/plan/budgets.toml");
+  const base = path.join(repoRoot, "docs/next/plan/budgets.toml");
   const methodology = budgetsText.match(/^methodology = .*$/mu)![0];
   const line = budgetsText.split("\n").find((row) => row.startsWith(`${firstMetric} = {`));
   assert.ok(line);
@@ -273,7 +273,7 @@ test("validation and the ratchet reject invalid limits on a new preset", () => {
 
 test("an injected loosening fails the ratchet; a tightening passes", () => {
   const ceiling = (resource[firstPreset][firstMetric] as Metric).ceiling;
-  const base = path.join(repoRoot, "docs/davinci/plan/budgets.toml");
+  const base = path.join(repoRoot, "docs/next/plan/budgets.toml");
   withBudgets(
     mutateMetric(firstMetric, (line) => line.replace(/ceiling = [\d.]+, /u, "")),
     (file) => {

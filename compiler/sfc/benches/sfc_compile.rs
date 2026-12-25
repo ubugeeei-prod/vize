@@ -1,10 +1,10 @@
 //! Native Rust benchmarks for SFC compilation performance.
 //!
-//! Run with: cargo bench -p vize_atelier_sfc --bench sfc_compile
+//! Run with: cargo bench -p vize_compiler_sfc --bench sfc_compile
 #![expect(clippy::expect_used, reason = "benchmarks abort on fixture errors")]
 use criterion::{Criterion, Throughput, criterion_group, criterion_main};
 use std::hint::black_box;
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     ScriptCompileOptions, SfcCompileOptions, SfcParseOptions, StyleCompileOptions,
     TemplateCompileOptions, compile_sfc, parse_sfc,
 };

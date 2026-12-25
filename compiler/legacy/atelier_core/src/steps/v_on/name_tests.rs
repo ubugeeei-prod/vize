@@ -1,5 +1,5 @@
 use super::create_on_name;
-use vize_l0::{String, camelize, capitalize};
+use vize_shared_lib::{String, camelize, capitalize};
 
 #[test]
 fn component_event_keys_preserve_complete_camelization() {

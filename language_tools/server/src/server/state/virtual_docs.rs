@@ -22,29 +22,29 @@ use art::{
 
 #[cfg(feature = "retained-program")]
 fn petite_semantic_reuse(
-    allocator: &vize_l0::Allocator,
-    root: &vize_relief::RootNode<'_>,
+    allocator: &vize_shared_lib::Allocator,
+    root: &vize_ast::RootNode<'_>,
     content: &str,
-) -> Option<vize_croquis::drawer::TemplateSemanticReuse> {
-    let owner = vize_l1::markup::htmlish::document::ParsedDocument::lex_in(
+) -> Option<vize_semantic::drawer::TemplateSemanticReuse> {
+    let owner = vize_ir_l1::markup::htmlish::document::ParsedDocument::lex_in(
         allocator,
-        vize_l0::SourceRoot::new(content).ok()?,
+        vize_shared_lib::SourceRoot::new(content).ok()?,
     );
-    let document = vize_l2::dialect::petite::PetiteDocument::lower_in(allocator, &owner).ok()?;
-    vize_croquis::drawer::collect_petite_semantic_reuse(root, &document)
+    let document = vize_ir_l2::dialect::petite::PetiteDocument::lower_in(allocator, &owner).ok()?;
+    vize_semantic::drawer::collect_petite_semantic_reuse(root, &document)
 }
 
 #[cfg(not(feature = "retained-program"))]
 fn petite_semantic_reuse(
-    _allocator: &vize_l0::Allocator,
-    _root: &vize_relief::RootNode<'_>,
+    _allocator: &vize_shared_lib::Allocator,
+    _root: &vize_ast::RootNode<'_>,
     _content: &str,
-) -> Option<vize_croquis::drawer::TemplateSemanticReuse> {
+) -> Option<vize_semantic::drawer::TemplateSemanticReuse> {
     None
 }
 
 fn script_projection<'a>(
-    descriptor: &'a vize_atelier_sfc::SfcDescriptor<'a>,
+    descriptor: &'a vize_compiler_sfc::SfcDescriptor<'a>,
 ) -> (Option<&'a str>, bool, u32) {
     if let Some(block) = descriptor.script_setup.as_ref() {
         (Some(block.content.as_ref()), true, block.loc.start as u32)
@@ -118,8 +118,10 @@ impl ServerState {
         }
 
         #[cfg(feature = "native")]
-        let descriptor_phase =
-            vize_canon::corsa_bridge::EditorPreparationPhase::start("foreground_sfc_descriptor", 1);
+        let descriptor_phase = vize_typechecker::corsa_bridge::EditorPreparationPhase::start(
+            "foreground_sfc_descriptor",
+            1,
+        );
         let descriptor = self.sfc_descriptor(uri, content);
         #[cfg(feature = "native")]
         descriptor_phase.finish();
@@ -134,7 +136,7 @@ impl ServerState {
             && crate::virtual_code::PhysicalOccurrences::supports_sfc_descriptor(&descriptor);
         // Include the existing generator lock wait in this foreground boundary.
         #[cfg(feature = "native")]
-        let generation_phase = vize_canon::corsa_bridge::EditorPreparationPhase::start(
+        let generation_phase = vize_typechecker::corsa_bridge::EditorPreparationPhase::start(
             "foreground_sfc_virtual_generation",
             1,
         );
@@ -168,10 +170,10 @@ impl ServerState {
             VirtualDocuments, project_petite_template_fragment, project_template_fragment,
         };
 
-        let allocator = vize_l0::Allocator::new();
-        let (ast, _errors) = vize_armature::parse(&allocator, content);
+        let allocator = vize_shared_lib::Allocator::new();
+        let (ast, _errors) = vize_parser::parse(&allocator, content);
         let base_uri = uri.path();
-        let template_uri = vize_l0::cstr!("{base_uri}.__template.ts").to_string();
+        let template_uri = vize_shared_lib::cstr!("{base_uri}.__template.ts").to_string();
         let reuse = self
             .document_dialect(uri, content)
             .is_petite_vue()
@@ -217,10 +219,12 @@ impl ServerState {
             project_template_fragment_with_occurrences,
         };
 
-        let allocator = vize_l0::Allocator::new();
-        let Ok(art_desc) =
-            vize_musea::parse_art(&allocator, content, vize_musea::ArtParseOptions::default())
-        else {
+        let allocator = vize_shared_lib::Allocator::new();
+        let Ok(art_desc) = vize_gallery::parse_art(
+            &allocator,
+            content,
+            vize_gallery::ArtParseOptions::default(),
+        ) else {
             self.remove_virtual_docs_at_revision(uri, revision);
             return;
         };
@@ -252,7 +256,7 @@ impl ServerState {
             .map(script_projection)
             .unwrap_or((None, false, 0));
         let generic = descriptor.as_deref().and_then(|descriptor| {
-            vize_canon::virtual_ts::GenericParameters::from_setup(content, descriptor)
+            vize_typechecker::virtual_ts::GenericParameters::from_setup(content, descriptor)
         });
 
         // One checker document per variant, so a non-default variant keeps its own mappings.
@@ -264,8 +268,8 @@ impl ServerState {
                 continue;
             }
 
-            let template_allocator = vize_l0::Allocator::new();
-            let (ast, errors) = vize_armature::parse(&template_allocator, template_content);
+            let template_allocator = vize_shared_lib::Allocator::new();
+            let (ast, errors) = vize_parser::parse(&template_allocator, template_content);
 
             let template_ptr = template_content.as_ptr() as usize;
             let source_ptr = content.as_ptr() as usize;
@@ -278,7 +282,7 @@ impl ServerState {
                 generic.as_ref(),
                 &ast,
                 block_offset,
-                vize_l0::cstr!("{base_uri}.art_variant_{index}.template.ts").to_string(),
+                vize_shared_lib::cstr!("{base_uri}.art_variant_{index}.template.ts").to_string(),
                 (capture && errors.is_empty()).then_some(content),
             );
             match (facts.as_mut(), packet) {
@@ -308,13 +312,13 @@ impl ServerState {
                     isolate,
                     generic.as_ref(),
                 );
-                script_doc.uri = vize_l0::cstr!("{base_uri}.__script_setup.ts").to_string();
+                script_doc.uri = vize_shared_lib::cstr!("{base_uri}.__script_setup.ts").to_string();
                 docs.script_setup = Some(script_doc);
             }
             if let Some(ref script) = descriptor.script {
                 let mut script_gen = ScriptCodeGenerator::new();
                 let mut script_doc = script_gen.generate(script, false);
-                script_doc.uri = vize_l0::cstr!("{base_uri}.__script.ts").to_string();
+                script_doc.uri = vize_shared_lib::cstr!("{base_uri}.__script.ts").to_string();
                 docs.script = Some(script_doc);
             }
         }

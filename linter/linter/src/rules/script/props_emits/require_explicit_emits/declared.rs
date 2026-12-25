@@ -11,7 +11,7 @@ use oxc_ast::ast::{
 };
 use oxc_span::{GetSpan, Span};
 use oxc_syntax::symbol::SymbolId;
-use vize_l0::{CompactString, FxHashSet, ToCompactString};
+use vize_shared_lib::{CompactString, FxHashSet, ToCompactString};
 
 use super::types::{Block, Resolver};
 
@@ -251,7 +251,7 @@ pub(crate) fn define_emits_entries<'a>(
     program: &'a oxc_ast::ast::Program<'a>,
     sibling: Option<&oxc_ast::ast::Program<'_>>,
     source: &str,
-    resolved_type_world: Option<&vize_croquis::types::ResolvedTypeWorld>,
+    resolved_type_world: Option<&vize_semantic::types::ResolvedTypeWorld>,
 ) -> (Vec<MacroEntry>, bool) {
     let resolver = Resolver {
         semantic,

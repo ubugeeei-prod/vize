@@ -2,7 +2,7 @@
 //! with the full nested event walk.
 use super::{NodeEvent, NodeLimit, NodeRef, PageWalk, visit_events};
 use crate::op::{BindingOp, Op};
-use vize_l0::{ensure_sufficient_stack, id::NodeId};
+use vize_shared_lib::{ensure_sufficient_stack, id::NodeId};
 
 pub(crate) fn visit_sealed_nodes<'s, 'a>(
     walk: &mut PageWalk,

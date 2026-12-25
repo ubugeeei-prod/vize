@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/opinionated/vue/no_unused_refs/tests.rs
+source: linter/linter/src/rules/opinionated/vue/no_unused_refs/tests.rs
 expression: result.diagnostics
 ---
 [

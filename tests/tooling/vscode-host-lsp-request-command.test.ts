@@ -7,11 +7,11 @@ import {
   createHostTestCommands,
   type HostTestLanguageClient,
   type TestLspRequest,
-} from "../../editors/vscode/src/host-test-core.ts";
+} from "../../language_tools/editors/vscode/src/host-test-core.ts";
 import {
   HOST_TEST_LSP_REQUEST_COMMAND as suiteHostLspRequestCommand,
   assertRealHostTemplateBindingHover,
-} from "../../editors/vscode/test/real-host-lsp-request-oracle.mjs";
+} from "../../language_tools/editors/vscode/test/real-host-lsp-request-oracle.mjs";
 
 test("the generic host LSP request command only exists for the host smoke", () => {
   const client = createFakeClientResponse(null);

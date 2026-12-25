@@ -14,7 +14,7 @@ fn shared_dom_lookup_matches_inline_and_published_helpers() {
     source.push_str(include_str!(
         "../../../../../virtual_ts/scope/native_prop_names/dom-name-lookup.d.ts.txt"
     ));
-    let sdk = include_str!("../../../../../../../../npm/cli/virtual-ts-globals.d.ts");
+    let sdk = include_str!("../../../../../../../../cli/npm/vize/virtual-ts-globals.d.ts");
     let public = sdk
         .split_once("type $DomElementProp")
         .unwrap()

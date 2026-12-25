@@ -86,7 +86,7 @@ fn full_element_ends_use_original_opaque_children_and_never_consume_parent_closu
     let outer = &symbols[0].children.as_ref().unwrap()[0];
     let children = outer.children.as_ref().unwrap();
     assert_eq!(names(children), ["Widget", "input", "textarea", "p"]);
-    let index = vize_l0::line_index::LineIndex::new(source);
+    let index = vize_shared_lib::line_index::LineIndex::new(source);
     for (symbol, fragment) in [
         (
             outer,
@@ -149,7 +149,7 @@ fn declarations_follow_ast_order_without_local_variables_references_or_comments(
 #[test]
 fn tsx_jsx_and_typed_exports_keep_original_identifier_spans() {
     for lang in ["tsx", "jsx"] {
-        let source = vize_l0::cstr!(
+        let source = vize_shared_lib::cstr!(
             "<script setup lang=\"{lang}\">\nexport const Render = () => <Widget />;\n</script>"
         );
         let symbols = outline(&source);
@@ -244,7 +244,7 @@ fn failed_and_empty_content_keep_the_block_without_inventing_children() {
 #[test]
 fn html_markup_uses_original_html_spans_and_other_langs_remain_explicitly_block_only() {
     for lang in ["html", "HTML"] {
-        let html = outline(&vize_l0::cstr!(
+        let html = outline(&vize_shared_lib::cstr!(
             "<template lang=\"{lang}\"><section><Widget>{{{{value}}}}</Widget></section></template>"
         ));
         assert_eq!(html[0].children.as_ref().unwrap()[0].name, "section");

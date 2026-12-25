@@ -4,10 +4,10 @@
 #[expect(dead_code, reason = "shared test helpers; each binary uses a subset")]
 mod common;
 
-use vize_atelier_jsx::{JsxLang, analyze_jsx_program, lower_source, parse_module};
-use vize_croquis::BindingMetadata;
-use vize_l0::Allocator;
-use vize_relief::BindingType;
+use vize_ast::BindingType;
+use vize_compiler_jsx::{JsxLang, analyze_jsx_program, lower_source, parse_module};
+use vize_semantic::BindingMetadata;
+use vize_shared_lib::Allocator;
 
 fn sorted_binding_entries(bindings: &BindingMetadata) -> Vec<(String, BindingType)> {
     let mut entries: Vec<_> = bindings
@@ -18,7 +18,7 @@ fn sorted_binding_entries(bindings: &BindingMetadata) -> Vec<(String, BindingTyp
     entries
 }
 
-fn sorted_bindings(out: &vize_atelier_jsx::LowerOutput<'_>) -> Vec<(String, BindingType)> {
+fn sorted_bindings(out: &vize_compiler_jsx::LowerOutput<'_>) -> Vec<(String, BindingType)> {
     sorted_binding_entries(out.bindings())
 }
 

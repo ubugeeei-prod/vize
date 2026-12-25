@@ -12,9 +12,9 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
-import { readPackets } from "../../tools/support/compat/github/test-cases.ts";
-import { rustOutputCases } from "../../tools/support/compat/github/rust-test-cases.ts";
-import { withPreparedNative } from "../../npm/native/scripts/test-preparation.mjs";
+import { readPackets } from "../../.x/support/compat/github/test-cases.ts";
+import { rustOutputCases } from "../../.x/support/compat/github/rust-test-cases.ts";
+import { withPreparedNative } from "../../ffi/node/scripts/test-preparation.mjs";
 import { readRepoFile, root } from "./support/github-workflows.ts";
 
 function withDirectory(check: (directory: string) => void) {
@@ -96,7 +96,7 @@ void test(
       readToolingProgram("commands/test-case-collection/throw-on-load.js"),
     );
     const out = path.join(directory, "packet.json");
-    const reporter = path.join(root, "tools/support/compat/github/test-case-reporter.ts");
+    const reporter = path.join(root, ".x/support/compat/github/test-case-reporter.ts");
     // A nested run must not look like a subtest of this one.
     const { NODE_TEST_CONTEXT: _context, ...nested } = process.env;
     const result = spawnSync(
@@ -134,7 +134,7 @@ void test(
   withDirectory((directory) => {
     const write = (file: string, job: string, attempt: number) => {
       mkdirSync(path.dirname(path.join(directory, file)), { recursive: true });
-      const cases = [{ path: "crates/vize", name: `${job} ${attempt}`, outcome: "passed" }];
+      const cases = [{ path: "cli/vize", name: `${job} ${attempt}`, outcome: "passed" }];
       writeFileSync(
         path.join(directory, file),
         JSON.stringify({ version: 1, job, attempt, cases }),
@@ -417,7 +417,7 @@ void test(
     writeFileSync(
       vpCli,
       readToolingProgram("commands/test-case-collection/report-vitest.js.in", {
-        TEST_FILE: JSON.stringify(path.join(directory, "npm/ui/src/one.test.ts")),
+        TEST_FILE: JSON.stringify(path.join(directory, "ui/ui/src/one.test.ts")),
       }),
     );
     writeFileSync(
@@ -439,7 +439,7 @@ void test(
       { mode: 0o755 },
     );
     const out = path.join(directory, "captured.json");
-    const helper = path.join(root, "tools/support/compat/github/js-test-cases.ts");
+    const helper = path.join(root, ".x/support/compat/github/js-test-cases.ts");
     const { NODE_TEST_CONTEXT: _context, ...nested } = process.env;
     const result = spawnSync(
       process.execPath,
@@ -481,7 +481,7 @@ void test(
         ["a.test.ts", "a.test.ts › fails", "failed"],
         ["a.test.ts", "a.test.ts › passes", "passed"],
         ["b.test.ts", "b.test.ts › passes", "passed"],
-        ["npm/ui/src/one.test.ts", "npm/ui/src/one.test.ts › renders", "passed"],
+        ["ui/ui/src/one.test.ts", "ui/ui/src/one.test.ts › renders", "passed"],
       ],
     );
   }),

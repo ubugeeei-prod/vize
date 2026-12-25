@@ -6,8 +6,8 @@ use crate::file::NativeL2IrInterpolationFailure;
 use crate::file::region::L2IrRegion;
 use crate::lang::js::{NativeInterpolationInput, NativeTemplateIssueKind as Kind};
 use core::ops::DerefMut;
-use vize_l0::{Span, id::NodeId};
-use vize_l1::markup::{ChildView, SelectedTemplateComponent, SurfaceChild};
+use vize_ir_l1::markup::{ChildView, SelectedTemplateComponent, SurfaceChild};
+use vize_shared_lib::{Span, id::NodeId};
 
 pub(in crate::file::region::native) fn construct<'a: 'b, 'b, R>(
     selected: &SelectedTemplateComponent<'a>,

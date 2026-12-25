@@ -1,10 +1,10 @@
 //! Descriptor-aware scope analysis shared by authored editor operations.
 
-use vize_atelier_sfc::croquis::{
+use vize_compiler_sfc::croquis::{
     SfcCroquisOptions, analyze_sfc_descriptor, analyze_sfc_descriptor_with_context_legacy_vue2,
     analyze_sfc_descriptor_with_context_options_api,
 };
-use vize_croquis::{Croquis, ScopeBinding, ScopeData, ScopeKind};
+use vize_semantic::{Croquis, ScopeBinding, ScopeData, ScopeKind};
 
 use crate::ide::IdeContext;
 
@@ -17,14 +17,14 @@ pub(super) fn analyze_with_patterns(
     patterned: bool,
 ) -> Option<(Croquis, usize)> {
     let descriptor = ctx.descriptor()?;
-    let descriptor = vize_atelier_sfc::prepare_root_patterned_template(
+    let descriptor = vize_compiler_sfc::prepare_root_patterned_template(
         descriptor,
         patterned,
         false,
         Default::default(),
     )
     .ok()?;
-    let allocator = vize_l0::Allocator::new();
+    let allocator = vize_shared_lib::Allocator::new();
     // The descriptor's ordinary template may be absent (`.art.vue`) or belong
     // to a different scope (inline `<art>`). Keep the prepared ordinary
     // template for patterned syntax, selecting art from the physical source.
@@ -36,7 +36,7 @@ pub(super) fn analyze_with_patterns(
             .as_ref()
             .map(|template| (template.content.as_ref(), template.loc.start))
     };
-    let parsed = template.map(|(content, _)| vize_armature::parse(&allocator, content));
+    let parsed = template.map(|(content, _)| vize_parser::parse(&allocator, content));
     let ast = parsed.as_ref().map(|(root, _)| root);
     let mut options = SfcCroquisOptions::full();
     options.analyzer_options.experimental_patterned_template = patterned;
@@ -162,9 +162,10 @@ const result = {} as { kind: 'ok'; rows: number[]; marker: number } | { kind: 'e
         );
         let visible = bindings_visible_at(&croquis, (ctx.offset - start) as u32);
         assert!(
-            visible.iter().any(
-                |(name, _, kind)| *name == "armOnly" && *kind == vize_croquis::ScopeKind::VWhen
-            ),
+            visible
+                .iter()
+                .any(|(name, _, kind)| *name == "armOnly"
+                    && *kind == vize_semantic::ScopeKind::VWhen),
             "{visible:?}"
         );
     }

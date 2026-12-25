@@ -53,7 +53,7 @@ fn original_js_ts_whole_program_and_actual_unit_survive_owner_moves() -> Result<
         check(setup.program().program().body.len() == length)?;
         check(
             setup.program().source_type().is_typescript()
-                == (script.lang() == vize_l1::embed::Lang::Ts),
+                == (script.lang() == vize_ir_l1::embed::Lang::Ts),
         )?;
         check(setup.l2ir().bindings().count() == 4)?;
         for binding in setup.l2ir().bindings() {

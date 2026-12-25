@@ -4,7 +4,7 @@ use super::{AttributeHead, AttributeView, Origin, SelectedTemplateComponent};
 use crate::embed::syntax::RetainedExpression;
 use crate::framework::vue::version::v3::operand::ModelModifier;
 use oxc_parser::AdmittedExpression;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 mod head;
 pub use head::ModelHead;
@@ -14,14 +14,14 @@ pub use head::ModelHead;
 /// A model operand by itself grants no write, File, body or target authority.
 ///
 /// ```compile_fail
-/// use vize_l1::markup::AttributeModelExpression;
+/// use vize_ir_l1::markup::AttributeModelExpression;
 /// fn requires_clone<T: Clone>() {}
 /// requires_clone::<AttributeModelExpression<'static>>();
 /// ```
 ///
 /// ```compile_fail
-/// use vize_l0::Span;
-/// use vize_l1::markup::AttributeModelExpression;
+/// use vize_shared_lib::Span;
+/// use vize_ir_l1::markup::AttributeModelExpression;
 /// fn replace_value(mut owner: AttributeModelExpression<'_>) {
 ///     owner.origin.value_span = Span::new(0, 0);
 /// }
@@ -101,7 +101,7 @@ impl<'a> AttributeModelExpression<'a> {
 /// Short readonly join borrowed from the same private original Model owner.
 ///
 /// ```compile_fail
-/// use vize_l1::markup::{AttributeView, AttributeModelExpression,
+/// use vize_ir_l1::markup::{AttributeView, AttributeModelExpression,
 ///     AttributeModelExpressionView, SelectedTemplateComponent};
 /// fn forge<'s, 'a>(owner: &'s AttributeModelExpression<'a>,
 ///     selected: &'s SelectedTemplateComponent<'a>, attribute: AttributeView<'s, 'a>
@@ -111,7 +111,7 @@ impl<'a> AttributeModelExpression<'a> {
 /// ```
 ///
 /// ```compile_fail
-/// use vize_l1::markup::{AttributeView, AttributeModelExpression,
+/// use vize_ir_l1::markup::{AttributeView, AttributeModelExpression,
 ///     AttributeModelExpressionView, SelectedTemplateComponent};
 /// fn escape<'s, 'a>(owner: AttributeModelExpression<'a>,
 ///     selected: &'s SelectedTemplateComponent<'a>, attribute: AttributeView<'s, 'a>

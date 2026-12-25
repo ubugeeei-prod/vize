@@ -1,6 +1,6 @@
 use super::{AttributeOperandError, AttributeView, Origin};
 use crate::embed::SourceError;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 pub(super) struct Frame {
     pub(super) value: Span,

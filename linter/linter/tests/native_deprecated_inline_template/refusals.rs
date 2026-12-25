@@ -1,6 +1,6 @@
 use super::support::*;
-use vize_l0::{Span, config::VueVersion};
-use vize_patina::{
+use vize_ast::RootNode;
+use vize_linter::{
     HelpLevel, LintContext, Linter, Locale, Rule, RuleMeta, RuleRegistry, Severity,
     native::{
         NativeLintRefusal, sfc::NativeSfcLintRefusal,
@@ -8,7 +8,7 @@ use vize_patina::{
     },
     rules::vue::NoDeprecatedInlineTemplate,
 };
-use vize_relief::RootNode;
+use vize_shared_lib::{Span, config::VueVersion};
 
 #[test]
 fn original_component_snapshot_and_late_unsupported_children_keep_whole_refusals() {
@@ -107,12 +107,12 @@ fn bound_names_dynamic_arguments_and_recovery_are_not_silent_clean_results() {
     println!("inline-template-recovery {result:#?}\n{legacy:#?}");
     assert_eq!(result.unwrap_err(), Refusal::Recovered { offset: 4 });
     let expected = expected(vec![
-        vize_patina::LintDiagnostic {
+        vize_linter::LintDiagnostic {
             rule_name: "parser/template", severity: Severity::Error,
             message: "Unexpected end of input inside a tag; inferred the missing tag close so parsing can continue.".into(),
             start: 3, end: 4, help: None, labels: vec![], fix: None,
         },
-        vize_patina::LintDiagnostic {
+        vize_linter::LintDiagnostic {
             rule_name: "parser/template", severity: Severity::Error,
             message: "Element is missing end tag.".into(), start: 0, end: 4,
             help: None, labels: vec![], fix: None,
@@ -179,7 +179,7 @@ fn custom_namesakes_and_unknown_requested_rules_have_no_builtin_capability() {
     );
     assert_eq!(
         full(&legacy),
-        full(&expected(vec![vize_patina::LintDiagnostic {
+        full(&expected(vec![vize_linter::LintDiagnostic {
             rule_name: RULE,
             severity: Severity::Error,
             message: "actual custom namesake".into(),

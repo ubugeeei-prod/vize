@@ -4,7 +4,7 @@ mod support;
 use crate::native::template::NativeTemplateLintRefusal as Refusal;
 use crate::{HelpLevel, Locale, Severity};
 use support::*;
-use vize_l0::{Span, config::VueVersion};
+use vize_shared_lib::{Span, config::VueVersion};
 
 #[test]
 fn original_bare_unit_retains_its_independent_whole_diagnostic_snapshot_and_observation() {
@@ -22,7 +22,7 @@ fn original_bare_unit_retains_its_independent_whole_diagnostic_snapshot_and_obse
     );
     let observation = assert_pair(&fixture, Locale::En, HelpLevel::Full, None);
     let old = include_str!(
-        "../../snapshots/vize_patina__rules__vue__no_deprecated_html_element_is__tests__reports_is_on_native_element.snap"
+        "../../snapshots/vize_linter__rules__vue__no_deprecated_html_element_is__tests__reports_is_on_native_element.snap"
     );
     let body = old.split_once("\n---\n").unwrap().1;
     assert_eq!(format!("{:#?}\n", observation.initial.diagnostics), body);

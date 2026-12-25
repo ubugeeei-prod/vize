@@ -3,12 +3,13 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
-import { main as nativePhaseMain } from "../../tools/benchmarks/scripts/typechecker-native-phases.mjs";
+import { beforeRoleNames } from "../../.x/support/role-move-source.ts";
+import { main as nativePhaseMain } from "../../.x/benchmarks/scripts/typechecker-native-phases.mjs";
 import {
   assertSavedNativeProjection,
   nativeVueCheckName,
   nativeVueSources,
-} from "../../tools/benchmarks/scripts/typechecker-native-phase-membership.mjs";
+} from "../../.x/benchmarks/scripts/typechecker-native-phase-membership.mjs";
 
 const fixturePath = "tests/_fixtures/ci/native-phase-membership-original.json";
 const file = new URL(`../../${fixturePath}`, import.meta.url);
@@ -16,13 +17,13 @@ const stat = fs.lstatSync(file);
 assert(stat.isFile() && (stat.mode & 0o777) === 0o644);
 const bytes = fs.readFileSync(file);
 const sha = (body) => createHash("sha256").update(body).digest("hex");
-assert.equal(sha(bytes), "c7c12caf0399493ab456974022ee3399626c0b3601a09a4afc340f54b6a1add9");
+assert.equal(sha(bytes), "d494f2b1a078e95258b88e37e0f205d118cac703c3288c8e4d12eeb0dd05c05d");
 const fixture = JSON.parse(bytes);
 assert.equal(fixture.schema, 1);
 assert.equal(fixture.sourceSha, "6be9ffbbca772b49c76dfae80282349d5f662716");
 
-const phaseDriver = "tools/benchmarks/scripts/typechecker-native-phases.mjs";
-const phaseRunner = "tools/benchmarks/scripts/typechecker-native-phase-runner.mjs";
+const phaseDriver = ".x/benchmarks/scripts/typechecker-native-phases.mjs";
+const phaseRunner = ".x/benchmarks/scripts/typechecker-native-phase-runner.mjs";
 // The build-info observer adds two provenance hashes. This exact 51-byte
 // spelling delta is independent of the immutable original membership law.
 const provenanceClause = [
@@ -149,7 +150,9 @@ void test("complete original runner and phase provenance source invert with ever
     assert.equal(original.length, entry.bytes);
     assert.equal(sha(original), entry.sha256);
     assert.equal(entry.mode, "100644");
-    const current = fs.readFileSync(new URL(`../../${entry.file}`, import.meta.url), "utf8");
+    const current = beforeRoleNames(
+      fs.readFileSync(new URL(`../../${entry.file}`, import.meta.url), "utf8"),
+    );
     invertDriver(entry, current);
   }
 });
@@ -157,7 +160,9 @@ void test("complete original runner and phase provenance source invert with ever
 for (const [path, clauses] of workerClauses) {
   const entry = fixture.originalDrivers.find((row) => row.file === path);
   assert(entry);
-  const current = fs.readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
+  const current = beforeRoleNames(
+    fs.readFileSync(new URL(`../../${path}`, import.meta.url), "utf8"),
+  );
   for (const [index, [before, after]] of clauses.entries()) {
     for (const [kind, changed] of [
       ["missing", current.replace(after, before)],

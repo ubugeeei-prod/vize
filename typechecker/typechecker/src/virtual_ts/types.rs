@@ -217,7 +217,7 @@ pub(crate) struct AuthoredScriptMetadata<'a> {
 
 #[cfg(feature = "native")]
 impl<'a> AuthoredScriptMetadata<'a> {
-    pub(crate) fn from_descriptor(descriptor: &'a vize_atelier_sfc::SfcDescriptor<'_>) -> Self {
+    pub(crate) fn from_descriptor(descriptor: &'a vize_compiler_sfc::SfcDescriptor<'_>) -> Self {
         Self {
             has_setup: descriptor.script_setup.is_some(),
             has_plain: descriptor.script.is_some(),

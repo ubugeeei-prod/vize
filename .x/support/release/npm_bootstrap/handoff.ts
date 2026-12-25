@@ -4,6 +4,7 @@ import os from "node:os";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { inJavascriptRoots } from "../../repository-layout.ts";
 
 const strictVersion =
   /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-(?:(?:0|[1-9]\d*)|(?:\d*[A-Za-z-][0-9A-Za-z-]*))(?:\.(?:(?:0|[1-9]\d*)|(?:\d*[A-Za-z-][0-9A-Za-z-]*)))*)?$/;
@@ -113,7 +114,7 @@ function validateInput(input: HandoffInput): void {
   required(input.parentSha, /^[0-9a-f]{40}$/, "candidate parent SHA required");
   required(input.originalManifestSha512, /^[0-9a-f]{128}$/, "original manifest SHA-512 required");
   requireValue(input.tagName === `v${input.version}`, "tag and package version differ");
-  requireValue(input.packagePath.startsWith("npm/"), "approved npm package path required");
+  requireValue(inJavascriptRoots(`${input.packagePath}/`), "approved npm package path required");
   requireValue(path.isAbsolute(input.packageRoot), "absolute package artifact path required");
   requireValue(path.isAbsolute(input.outputRoot), "absolute handoff output path required");
 }

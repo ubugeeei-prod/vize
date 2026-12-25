@@ -5,7 +5,7 @@ import { compileFile } from "./compiler.ts";
 import { generateOutputWithMap } from "./utils/index.ts";
 
 const fixture = new URL(
-  "../../../../tests/_fixtures/differential/compiler/vuefes-heading-cascade/",
+  "../../../tests/_fixtures/differential/compiler/vuefes-heading-cascade/",
   import.meta.url,
 );
 const corpus: { files: Record<string, { bytes: number; sha256: string; gitBlob: string }> } =

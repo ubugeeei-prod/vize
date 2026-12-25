@@ -6,17 +6,17 @@
 //! leave the graph page byte-identical, keep the exported partition current,
 //! verify, and match a detached run exactly.
 
-use vize_l0::dump::remarks::RemarkLog;
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l0::pass::{NoObserver, RemarkCollector};
-use vize_l0::{Allocator, String};
-use vize_l2_to_l3::lower;
-use vize_l3::dump::Page as L3Page;
-use vize_l3::extract::OptTier;
-use vize_l3::extract::dump::Page as ExtractionPage;
-use vize_l3::optimize::optimize;
-use vize_l3::placement::dump::Page as PlacementPage;
-use vize_l3::verify::verify;
+use vize_ir_l2_to_l3::lower;
+use vize_ir_l3::dump::Page as L3Page;
+use vize_ir_l3::extract::OptTier;
+use vize_ir_l3::extract::dump::Page as ExtractionPage;
+use vize_ir_l3::optimize::optimize;
+use vize_ir_l3::placement::dump::Page as PlacementPage;
+use vize_ir_l3::verify::verify;
+use vize_shared_lib::dump::remarks::RemarkLog;
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
+use vize_shared_lib::pass::{NoObserver, RemarkCollector};
+use vize_shared_lib::{Allocator, String};
 
 macro_rules! assert_extraction_snapshot {
     ($value:expr) => {{
@@ -29,8 +29,8 @@ macro_rules! assert_extraction_snapshot {
 
 fn decisions(source: &str, tier: OptTier) -> String {
     let allocator = Allocator::default();
-    let (tree, errors) = vize_l1::markup::parse(&allocator, source);
-    let s2 = vize_l1_to_l2::lower(&allocator, &tree, &errors);
+    let (tree, errors) = vize_ir_l1::markup::parse(&allocator, source);
+    let s2 = vize_ir_l1_to_l2::lower(&allocator, &tree, &errors);
     let mut lowered = lower(&allocator, &s2.artifact.root);
     let graph = L3Page::of(&lowered.l3ir).print_to_string(DumpMode::Full);
 

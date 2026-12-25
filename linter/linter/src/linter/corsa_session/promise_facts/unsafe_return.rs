@@ -3,7 +3,7 @@ use super::{
     ANY, CALL, DEPTH, HAS_REST_PARAMETER, INTERSECTION, PromiseChecker, UNION, from_default_library,
 };
 use corsa::api::{TypeHandle, TypeResponse};
-use vize_l0::FxHashSet;
+use vize_shared_lib::FxHashSet;
 
 impl PromiseChecker<'_> {
     /// The final intrinsic `any` awaited from a thenable constituent, matching

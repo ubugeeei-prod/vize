@@ -1,5 +1,5 @@
 ---
-source: crates/vize_canon/tests/authored_pick_inline_helpers.rs
+source: typechecker/typechecker/tests/authored_pick_inline_helpers.rs
 expression: virtual_ts.as_str()
 ---
 /// <reference lib="es2022" />

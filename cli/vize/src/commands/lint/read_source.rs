@@ -3,8 +3,8 @@
 use std::io;
 use std::path::Path;
 use vize_carton::source_io as fs;
-use vize_l0::{String, ToCompactString, cstr, profile, profiler::global_profiler};
-use vize_patina::{LintDiagnostic, LintResult};
+use vize_linter::{LintDiagnostic, LintResult};
+use vize_shared_lib::{String, ToCompactString, cstr, profile, profiler::global_profiler};
 
 const UNREADABLE: &str = "lint/unreadable";
 
@@ -46,8 +46,8 @@ mod tests {
     use crate::commands::lint::aggregate::LintRunAccumulator;
     use serde_json::json;
     use std::path::Path;
-    use vize_l0::String;
-    use vize_patina::OutputFormat;
+    use vize_linter::OutputFormat;
+    use vize_shared_lib::String;
 
     fn write_bytes(path: &Path, bytes: &[u8]) {
         std::fs::write(path, bytes).unwrap();
@@ -72,7 +72,7 @@ mod tests {
                 path.display()
             )
         );
-        let json = vize_patina::format_results(
+        let json = vize_linter::format_results(
             std::slice::from_ref(&result),
             &[(result.filename.clone(), String::default())],
             OutputFormat::Json,

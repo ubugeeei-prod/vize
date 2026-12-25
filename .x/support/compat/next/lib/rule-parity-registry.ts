@@ -1,5 +1,5 @@
 // Registration surfaces: which rules the dispatch paths can actually reach.
-// Every `register…(Box::new(…))` site under vize_patina/src is collected
+// Every `register…(Box::new(…))` site under vize_linter/src is collected
 // mechanically, and the script/css block registries are read from their own
 // name tables, so an unregistered rule surfaces instead of being assumed live.
 
@@ -11,7 +11,7 @@ import { PATINA_SRC } from "./rule-parity-paths.ts";
 import { stripRustComments } from "./rule-parity-rust-text.ts";
 import { stripRust } from "./rust-source.ts";
 
-/** Type names registered into a RuleRegistry anywhere in vize_patina/src. */
+/** Type names registered into a RuleRegistry anywhere in vize_linter/src. */
 export function collectRegisteredRuleTypes(): Set<string> {
   const types = new Set<string>();
   const patterns = [

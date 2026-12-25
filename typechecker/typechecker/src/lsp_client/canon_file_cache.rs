@@ -12,7 +12,7 @@ use std::time::Duration;
 use std::time::SystemTime;
 #[cfg(unix)]
 use std::time::UNIX_EPOCH;
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 
 #[derive(Default)]
 pub(super) struct CanonFileCache {

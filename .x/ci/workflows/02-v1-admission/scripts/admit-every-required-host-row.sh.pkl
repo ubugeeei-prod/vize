@@ -14,6 +14,6 @@ commands {
     --output .qualification/v1-exact-candidate-manifest.json
   )
   if [ "$ENFORCE_COMPLETE" = true ]; then args+=(--enforce-complete); fi
-  node tools/commands/release/v1-qualification-admission.ts "${args[@]}"
+  node .x/commands/release/v1-qualification-admission.ts "${args[@]}"
   """#
 }

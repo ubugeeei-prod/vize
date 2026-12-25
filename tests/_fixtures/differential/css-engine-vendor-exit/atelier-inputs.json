@@ -1,6 +1,6 @@
 {
   "schema": "vize.css-engine-vendor-atelier-inputs",
-  "originalLawPath": "crates/vize_atelier_sfc/tests/css_engine_panic_boundary.rs",
+  "originalLawPath": "compiler/sfc/tests/css_engine_panic_boundary.rs",
   "originalLawSha256": "7eefb93c2985526b20fe38ce76ffe09594064a17f08d85e9fcb6b54b6a197df7",
   "observations": [
     {
@@ -403,37 +403,37 @@
   "additionalInputs": [
     {
       "id": "fuzz-recovery",
-      "origin": "crates/vize_atelier_sfc/tests/fixtures/css-engine/6190.css",
+      "origin": "compiler/sfc/tests/fixtures/css-engine/6190.css",
       "source": "\n@keyframes kflex{\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\u0000\n tcodeht {\u0017\u0000 flex-pack: cos4)cos(8)kelineke:;\n}cos(8)kelineke:;\n}\u0000\u0000k\n",
       "sourceSha256": "562de29c854bfc90a513528f8a653a90c21144ee31d7b1d7d8da73d5748a3431"
     },
     {
       "id": "release-keyframes",
-      "origin": "crates/vize_atelier_sfc/examples/css_engine_recovery.rs",
+      "origin": "compiler/sfc/examples/css_engine_recovery.rs",
       "source": "@keyframes x { cos(8) {} }",
       "sourceSha256": "570f5b59ecc78a34d31494dd7e50932ea05b7d6effa4595a161e4753185ef302"
     },
     {
       "id": "release-border-image",
-      "origin": "crates/vize_atelier_sfc/examples/css_engine_recovery.rs",
+      "origin": "compiler/sfc/examples/css_engine_recovery.rs",
       "source": "a{border-image-slice:abs(-50%)}",
       "sourceSha256": "7b53eff923f65fec1819c191b9a745d9a8454ebd8b49535e2a6caeb085cc45a6"
     },
     {
       "id": "release-number",
-      "origin": "crates/vize_atelier_sfc/examples/css_engine_recovery.rs",
+      "origin": "compiler/sfc/examples/css_engine_recovery.rs",
       "source": "a{text-size-adjust:calc(5)}",
       "sourceSha256": "d790ef1ee15baffebd81b761f8ae144620e2f5d229b71d4961218c891db0e912"
     },
     {
       "id": "release-property",
-      "origin": "crates/vize_atelier_sfc/examples/css_engine_recovery.rs",
+      "origin": "compiler/sfc/examples/css_engine_recovery.rs",
       "source": "@property --x{syntax:\"<percentage>\";inherits:false;initial-value:calc(5);}",
       "sourceSha256": "3462475ba787b64f48ae7c7f6b1adf28bd62fdf7bdadea9872c84b9d3ed8aec2"
     },
     {
       "id": "release-healthy-next",
-      "origin": "crates/vize_atelier_sfc/examples/css_engine_recovery.rs",
+      "origin": "compiler/sfc/examples/css_engine_recovery.rs",
       "source": "@keyframes x { 50% { opacity: 0.5 } }",
       "sourceSha256": "bad99ca7b1ea56b3866ac3048deeed56805856292431e1804b28add6c9f1ba2c"
     }

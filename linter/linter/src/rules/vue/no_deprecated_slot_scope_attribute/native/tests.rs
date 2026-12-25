@@ -8,7 +8,7 @@ use crate::native::{
 };
 use crate::{HelpLevel, Locale, Severity};
 use support::*;
-use vize_l0::{Span, config::VueVersion};
+use vize_shared_lib::{Span, config::VueVersion};
 
 #[test]
 fn admitted_html_preserves_the_complete_frozen_diagnostic_contract_and_requeries() {

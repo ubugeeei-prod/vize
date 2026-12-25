@@ -16,7 +16,7 @@ mod tests {
     use super::SourceSite;
     use crate::file::{Export, Import, Namespace, ScriptUnit, ScriptUnitId};
     use crate::resolution::BindingId;
-    use vize_l0::{Span, String};
+    use vize_shared_lib::{Span, String};
 
     #[expect(
         dead_code,

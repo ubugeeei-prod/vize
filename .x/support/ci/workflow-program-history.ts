@@ -1,9 +1,12 @@
 import assert from "node:assert/strict";
+import { beforeRoleNames, roleFolderPath } from "../role-move-source.ts";
 import { beforeNativeSmokeReleaseFile } from "../compat/github/native-smoke-release-payload-successor.ts";
 import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
 import { generatedBody } from "./generated-header.ts";
 import transitions from "./workflow-program-history.json" with { type: "json" };
+
+const beforeRoleBytes = (bytes: Buffer) => Buffer.from(beforeRoleNames(bytes.toString("utf8")));
 
 type WorkflowName = keyof typeof transitions;
 const digest = (bytes: Buffer) => createHash("sha256").update(generatedBody(bytes)).digest("hex");
@@ -29,6 +32,13 @@ export function workflowPredecessor(
   current: Buffer,
   read: (path: string) => Buffer | null,
 ): Buffer {
+  // The records name every folder and crate as before the role folders.
+  current = beforeRoleBytes(current);
+  const liveRead = read;
+  read = (file) => {
+    const bytes = liveRead(roleFolderPath(file)) ?? liveRead(file);
+    return bytes && (file.endsWith(".gz") ? bytes : beforeRoleBytes(bytes));
+  };
   if (owner === "06-native-smoke") {
     current = beforeNativeSmokeReleaseFile(".github/workflows/06-native-smoke.yml", current);
     const originalRead = read;
@@ -64,6 +74,7 @@ export function priorRegisteredWorkflow(
   current: Buffer,
   read: (path: string) => Buffer | null,
 ): Buffer {
+  current = beforeRoleBytes(current);
   if (owner === "06-native-smoke")
     current = beforeNativeSmokeReleaseFile(".github/workflows/06-native-smoke.yml", current);
   if (

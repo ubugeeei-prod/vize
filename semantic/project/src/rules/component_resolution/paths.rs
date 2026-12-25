@@ -40,7 +40,7 @@ mod tests {
     use super::resolve_import;
     use crate::registry::ModuleRegistry;
     use std::path::Path;
-    use vize_croquis::Croquis;
+    use vize_semantic::Croquis;
 
     #[test]
     fn relative_import_resolves_to_sibling_not_same_named_file_elsewhere() {

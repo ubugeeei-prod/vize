@@ -1,5 +1,5 @@
 ---
-source: crates/vize/src/cli.rs
+source: cli/vize/src/cli.rs
 assertion_line: 127
 expression: "command_help(\"clean\")"
 ---

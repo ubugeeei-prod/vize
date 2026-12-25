@@ -68,9 +68,9 @@ fn nested_callback_body_diagnostic_has_one_typed_owner() {
     assert_eq!(
         actual,
         Some(vec![(
-            vize_l0::String::from("src/Parent.vue"),
+            vize_shared_lib::String::from("src/Parent.vue"),
             Some(2339),
-            vize_l0::String::from(
+            vize_shared_lib::String::from(
                 "11:45:error Property 'missing' does not exist on type '{ id: string; }'.",
             ),
         )]),

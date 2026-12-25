@@ -105,7 +105,7 @@ test("real-project workflow schedules every balanced fixture shard nightly", () 
   assert.equal(planner?.outputs?.matrix, "${{ steps.projects.outputs.matrix }}");
   assert.equal(
     findStep(planner?.steps ?? [], "Name every project in its fixture partition").run,
-    'node tools/support/compat/github/real-project-matrix-plan.ts matrix --project "$SELECTED_PROJECT"',
+    'node .x/support/compat/github/real-project-matrix-plan.ts matrix --project "$SELECTED_PROJECT"',
   );
   assert.deepEqual(
     findStep(planner?.steps ?? [], "Name every project in its fixture partition").env,
@@ -154,7 +154,7 @@ test("real-project workflow schedules every balanced fixture shard nightly", () 
   assert.equal(hydrateReduction.if, "${{ steps.reduction.outputs.required == 'true' }}");
   assert.equal(
     hydrateReduction.run,
-    'node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures "$FIXTURE_PATH"',
+    'node .x/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures "$FIXTURE_PATH"',
   );
   const predicate = findStep(reducerSteps, "Build SSR divergence predicate");
   assert.equal(
@@ -163,7 +163,7 @@ test("real-project workflow schedules every balanced fixture shard nightly", () 
   );
   assert.match(
     predicate.run ?? "",
-    /-p vize_atelier_ssr --features legacy-differential --example ssr_lane_divergence$/,
+    /-p vize_compiler_ssr --features legacy-differential --example ssr_lane_divergence$/,
   );
   assert.match(
     findStep(reducerSteps, "Reduce the first divergence witness").run ?? "",
@@ -279,7 +279,7 @@ test("real-project workflow hydrates only its shard and runs every core tool", (
   );
   assert.match(
     dependency.run ?? "",
-    /node --experimental-strip-types tools\/commands\/fixtures\/typecheck-dependency-prepare\.ts/,
+    /node --experimental-strip-types \.x\/commands\/fixtures\/typecheck-dependency-prepare\.ts/,
   );
   assert.match(dependency.run ?? "", /--output-dir "\$FIXTURE_REPORT_DIR"/);
   assert.match(dependency.run ?? "", /--shard-index "\$FIXTURE_SHARD_INDEX"/);
@@ -303,10 +303,10 @@ test("real-project workflow hydrates only its shard and runs every core tool", (
   assert.deepEqual(waiverAudit.env, { GITHUB_TOKEN: "${{ github.token }}" });
   assert.match(
     waiverAudit.run ?? "",
-    /node tools\/support\/compat\/fixtures\/glyph-corpus-waiver-audit\.ts/,
+    /node \.x\/support\/compat\/fixtures\/glyph-corpus-waiver-audit\.ts/,
   );
   assert.match(waiverAudit.run ?? "", /glyph-waiver-issues\.json/);
-  assert.match(run.run ?? "", /tools\/support\/compat\/fixtures\/tool-matrix-report\.ts/);
+  assert.match(run.run ?? "", /\.x\/support\/compat\/fixtures\/tool-matrix-report\.ts/);
   assert.match(run.run ?? "", /--vize-bin target\/ci\/vize/);
   assert.match(run.run ?? "", /--timeout-ms "\$CORE_TOOLS_TIMEOUT_MS"/);
   assert.match(run.run ?? "", /--output-dir "\$FIXTURE_REPORT_DIR"/);
@@ -352,7 +352,7 @@ test("real-project workflow hydrates only its shard and runs every core tool", (
   );
   for (const pattern of [
     /\/usr\/bin\/time --verbose --output "\$FIXTURE_REPORT_DIR\/lint-divergence-resource\.txt"/,
-    /node tools\/commands\/fixtures\/lint-divergence-report\.ts \\\n/,
+    /node \.x\/commands\/fixtures\/lint-divergence-report\.ts \\\n/,
     /--shard-index "\$FIXTURE_SHARD_INDEX"/,
     /--shard-count "\$FIXTURE_SHARD_COUNT"/,
     /--all-mapped-rules/,
@@ -426,7 +426,7 @@ test("real-project workflow hydrates only its shard and runs every core tool", (
     /\[\[ ! -s "\$FIXTURE_REPORT_DIR\/glyph-pug-semantics\.json" \]\][\s\S]*?glyph_exit_code=1/,
   );
   assert.ok(runIndex < divergenceIndex);
-  assert.match(divergence.run ?? "", /tools\/commands\/fixtures\/typecheck-divergence-report\.rs/);
+  assert.match(divergence.run ?? "", /\.x\/commands\/fixtures\/typecheck-divergence-report\.rs/);
   assert.match(divergence.run ?? "", /--report-dir "\$FIXTURE_REPORT_DIR"/);
   assert.match(divergence.run ?? "", /--shard-index "\$FIXTURE_SHARD_INDEX"/);
   assert.match(divergence.run ?? "", /--shard-count "\$FIXTURE_SHARD_COUNT"/);
@@ -438,7 +438,7 @@ test("real-project workflow hydrates only its shard and runs every core tool", (
   const surfaceVerdict = findStep(steps, "Enforce all real-project surface verdicts");
   assert.match(
     surfaceVerdict.run ?? "",
-    /node tools\/commands\/fixtures\/real-project-surface-verdict\.ts/,
+    /node \.x\/commands\/fixtures\/real-project-surface-verdict\.ts/,
   );
   assert.match(surfaceVerdict.run ?? "", /--from-workflow-env/);
   assert.equal(

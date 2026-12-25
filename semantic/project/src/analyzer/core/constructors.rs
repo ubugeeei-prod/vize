@@ -3,7 +3,7 @@ use crate::analyzer::types::{CrossFileOptions, NuxtRenderDirs};
 use crate::graph::DependencyGraph;
 use crate::registry::ModuleRegistry;
 use std::path::Path;
-use vize_croquis::AnalyzerOptions;
+use vize_semantic::AnalyzerOptions;
 
 impl CrossFileAnalyzer {
     /// Create a new cross-file analyzer.

@@ -1,4 +1,4 @@
-import { workspaceTaskSteps } from "../../tools/config/vite-plus/task-plan.ts";
+import { workspaceTaskSteps } from "../../.x/config/vite-plus/task-plan.ts";
 import { readAutomationPrograms } from "./support/automation-source.ts";
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
@@ -8,7 +8,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { parse } from "yaml";
 
-import { testAndBenchmarkTasks } from "../../tools/config/vite-plus/tasks/test-benchmark.ts";
+import { testAndBenchmarkTasks } from "../../.x/config/vite-plus/tasks/test-benchmark.ts";
 import { checkWorkflowJobSources, readRepoFile, root } from "./support/github-workflows.ts";
 
 // Guardrails for the #3457 real-server editor scenarios. A scenario nobody
@@ -53,14 +53,16 @@ function stepEnvironment(action: string, stepName: string): Record<string, strin
   );
 }
 
-// Packs `editors/vim` the way `package:vim-extension` does — optionally
+// Packs `language_tools/editors/vim` the way `package:vim-extension` does — optionally
 // dropping entries first — and runs the packaging guard over the archive, so
 // tests can assert what the guard accepts and rejects instead of its source.
 function runVimPackageGuard(omit: string[] = []): { status: number; output: string } {
   const workdir = fs.mkdtempSync(path.join(os.tmpdir(), "vim-vize-package-"));
   try {
     const editors = path.join(workdir, "editors");
-    fs.cpSync(path.join(root, "editors", "vim"), path.join(editors, "vim"), { recursive: true });
+    fs.cpSync(path.join(root, "language_tools", "editors", "vim"), path.join(editors, "vim"), {
+      recursive: true,
+    });
     for (const entry of omit) {
       fs.rmSync(path.join(editors, entry));
     }
@@ -72,7 +74,7 @@ function runVimPackageGuard(omit: string[] = []): { status: number; output: stri
 
     const guard = spawnSync(
       process.execPath,
-      [path.join(root, "tools", "commands", "editors", "vim", "assert-vim-package.ts"), archive],
+      [path.join(root, ".x", "commands", "editors", "vim", "assert-vim-package.ts"), archive],
       { encoding: "utf8" },
     );
     return { status: guard.status ?? 1, output: `${guard.stdout ?? ""}${guard.stderr ?? ""}` };
@@ -84,14 +86,14 @@ function runVimPackageGuard(omit: string[] = []): { status: number; output: stri
 test("the Neovim real-server scenario has a task that runs its Node launcher", () => {
   assert.equal(
     taskCommand("test:nvim-extension:real-server"),
-    "'node' 'tools/commands/editors/neovim/run-real-server.ts'",
+    "'node' '.x/commands/editors/neovim/run-real-server.ts'",
   );
 });
 
 test("the Vim real-server scenario has a task that runs its Node launcher", () => {
   assert.equal(
     taskCommand("test:vim-extension:real-server"),
-    "'node' 'tools/commands/editors/vim/run-real-server.ts'",
+    "'node' '.x/commands/editors/vim/run-real-server.ts'",
   );
 });
 
@@ -181,7 +183,14 @@ test("CI runs both headless editor specs", () => {
 
   const nvim = {
     program: "nvim",
-    arguments: ["--headless", "-u", "NONE", "--noplugin", "-l", "editors/nvim/test/vize_spec.lua"],
+    arguments: [
+      "--headless",
+      "-u",
+      "NONE",
+      "--noplugin",
+      "-l",
+      "language_tools/editors/nvim/test/vize_spec.lua",
+    ],
   };
   assert.deepEqual(workspaceTaskSteps(testAndBenchmarkTasks["test:nvim-extension:headless"]), [
     nvim,
@@ -262,8 +271,8 @@ test("CI pins vim-lsp before running the Vim real-server scenario", () => {
     "${{ inputs.expected-source-sha || github.sha }}",
   );
   for (const source of [
-    readRepoFile("tools", "support", "compat", "vim-vize", "run-config-server.ts"),
-    readRepoFile("tools", "support", "compat", "emacs-vize", "run-real-server.ts"),
+    readRepoFile(".x", "support", "compat", "vim-vize", "run-config-server.ts"),
+    readRepoFile(".x", "support", "compat", "emacs-vize", "run-real-server.ts"),
   ]) {
     assert.match(source, /process\.env\.VIZE_EXPECTED_SOURCE_SHA \|\| process\.env\.GITHUB_SHA/);
   }
@@ -275,7 +284,7 @@ test("CI executes the packaged Emacs ERT suite", () => {
 
   assert.equal(
     taskCommand("test:emacs-extension:headless"),
-    "emacs -Q --batch -l ert -l editors/emacs/test/vize-test.el -f ert-run-tests-batch-and-exit",
+    "emacs -Q --batch -l ert -l language_tools/editors/emacs/test/vize-test.el -f ert-run-tests-batch-and-exit",
   );
 
   // The interpreter is only guaranteed by the emacs-nox fallback, so the setup
@@ -307,13 +316,7 @@ test("check.yml keeps the editor real-server job in scheduled and manual Check",
 });
 
 test("the packaged Neovim archive ships the real-server scenario", () => {
-  const assertion = readRepoFile(
-    "tools",
-    "commands",
-    "editors",
-    "neovim",
-    "assert-nvim-package.ts",
-  );
+  const assertion = readRepoFile(".x", "commands", "editors", "neovim", "assert-nvim-package.ts");
 
   assert.match(assertion, /"nvim\/test\/vize_e2e_expected\.lua"/);
   assert.match(assertion, /"nvim\/test\/vize_e2e_spec\.lua"/);
@@ -342,7 +345,7 @@ test("the packaged Vim archive ships the real-server scenario", () => {
 });
 
 test("the Vim real-server scenario pins complete host responses", () => {
-  const scenario = readRepoFile("editors", "vim", "test", "vize_e2e_spec.vim");
+  const scenario = readRepoFile("language_tools", "editors", "vim", "test", "vize_e2e_spec.vim");
 
   for (const method of [
     "textDocument/completion",
@@ -361,8 +364,14 @@ test("the Vim real-server scenario pins complete host responses", () => {
 });
 
 test("the Neovim real-server scenario pins completion and hover responses", () => {
-  const scenario = readRepoFile("editors", "nvim", "test", "vize_e2e_spec.lua");
-  const expected = readRepoFile("editors", "nvim", "test", "vize_e2e_expected.lua");
+  const scenario = readRepoFile("language_tools", "editors", "nvim", "test", "vize_e2e_spec.lua");
+  const expected = readRepoFile(
+    "language_tools",
+    "editors",
+    "nvim",
+    "test",
+    "vize_e2e_expected.lua",
+  );
 
   assert.match(scenario, /textDocument\/completion/);
   assert.match(scenario, /textDocument\/hover/);
@@ -380,7 +389,7 @@ test("the Neovim real-server scenario pins completion and hover responses", () =
 });
 
 test("the Neovim real-server scenario drains post-save diagnostics before rename", () => {
-  const scenario = readRepoFile("editors", "nvim", "test", "vize_e2e_spec.lua");
+  const scenario = readRepoFile("language_tools", "editors", "nvim", "test", "vize_e2e_spec.lua");
 
   // A buffer-wide synchronous request waits for every attached client and can
   // turn a disappearing client into a full timeout. This scenario starts one
@@ -405,8 +414,22 @@ test("the Neovim real-server scenario drains post-save diagnostics before rename
 });
 
 test("the VS Code real-server suite drives the packaged type-aware scorecard", () => {
-  const scenario = readRepoFile("editors", "vscode", "test", "suite", "real-scenario.cjs");
-  const expected = readRepoFile("editors", "vscode", "test", "suite", "real-scenario-expected.cjs");
+  const scenario = readRepoFile(
+    "language_tools",
+    "editors",
+    "vscode",
+    "test",
+    "suite",
+    "real-scenario.cjs",
+  );
+  const expected = readRepoFile(
+    "language_tools",
+    "editors",
+    "vscode",
+    "test",
+    "suite",
+    "real-scenario-expected.cjs",
+  );
 
   assert.match(scenario, /vscode\.executeCodeActionProvider/);
   assert.match(scenario, /vscode\.executeDefinitionProvider/);

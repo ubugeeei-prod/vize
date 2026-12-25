@@ -3,8 +3,8 @@ mod scans;
 use crate::targets::dom::artifact::buf::DomLinks;
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::id::NodeId;
-use vize_l2::op::{Attribute, BindingOp, ComponentOp, DynamicName, Op, Region};
+use vize_ir_l2::op::{Attribute, BindingOp, ComponentOp, DynamicName, Op, Region};
+use vize_shared_lib::id::NodeId;
 
 use super::super::EmitCx;
 use super::super::hoist::compact_props_object;

@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { browserOriginCurrentReference } from "../differential/browser-origin-current-reference.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const directory = path.join(root, "crates/vize/tests/fixtures/issue-7907");
+const directory = path.join(root, "cli/vize/tests/fixtures/issue-7907");
 const source = JSON.parse(fs.readFileSync(path.join(directory, "source.json"), "utf8"));
 const bytes = fs.readFileSync(path.join(directory, "current-reference-7908.json"));
 

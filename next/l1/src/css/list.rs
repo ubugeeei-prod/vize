@@ -7,7 +7,7 @@ use cssparser::Token;
 /// Every insertion is the end of an actual original classname token.
 ///
 /// ```compile_fail
-/// use vize_l1::css::SimpleClassListStyle;
+/// use vize_ir_l1::css::SimpleClassListStyle;
 /// let _ = SimpleClassListStyle { count: 2, insertions: [1, 2] };
 /// ```
 #[derive(Debug, Clone, Copy)]
@@ -104,7 +104,7 @@ mod tests {
         markup::SurfaceParseOptions,
     };
     use cssparser::Token;
-    use vize_l0::{
+    use vize_shared_lib::{
         Allocator,
         config::{VueDialect, VueVersion},
     };
@@ -138,7 +138,7 @@ mod tests {
             assert!(
                 syntax
                     .source()
-                    .contains_block_span(vize_l0::Span::new(end, end))
+                    .contains_block_span(vize_shared_lib::Span::new(end, end))
             );
         }
         let moved = syntax;

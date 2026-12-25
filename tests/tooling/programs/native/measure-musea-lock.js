@@ -1,4 +1,4 @@
-import { measureMusea } from "../../../../tools/benchmarks/scripts/musea.mjs";
+import { measureMusea } from "../../../../.x/benchmarks/scripts/musea.mjs";
 
 try {
   await measureMusea({ root: process.env.VIZE_TEST_ROOT, files: 2, runs: 1, warmups: 0 });

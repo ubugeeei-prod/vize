@@ -1,6 +1,6 @@
+use vize_ast::{ElementNode, ExpressionNode, IfNode, PropNode, RootNode, TemplateChildNode};
 use vize_carton::{String, camelize, capitalize, cstr, is_native_tag};
-use vize_croquis::Croquis;
-use vize_relief::{ElementNode, ExpressionNode, IfNode, PropNode, RootNode, TemplateChildNode};
+use vize_semantic::Croquis;
 
 use crate::virtual_ts::component_reference::resolves_before_setup_bindings;
 

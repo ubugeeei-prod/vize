@@ -2,9 +2,9 @@
 //! the dynamic-type helper, and `selected` on options of a modelled select.
 
 use vize_atelier_core::RuntimeHelper;
-use vize_l0::{String, ToCompactString, cstr};
-use vize_l2::op::{self as l2, DynamicName};
-use vize_l4::targets::dom::artifact::{TransformContent, decode_template_entities};
+use vize_compiler_emitter::targets::dom::artifact::{TransformContent, decode_template_entities};
+use vize_ir_l2::op::{self as l2, DynamicName};
+use vize_shared_lib::{String, ToCompactString, cstr};
 
 use super::attrs::{Attached, admit_value, bound_value, static_value};
 use super::{Emitter, Result};

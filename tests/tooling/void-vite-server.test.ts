@@ -9,7 +9,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { startViteServer } from "../../tools/support/compat/void/vite-server.ts";
+import { startViteServer } from "../../.x/support/compat/void/vite-server.ts";
 
 const cli = fileURLToPath(
   new URL("./programs/void-vite-server/workspace-vite.ts", import.meta.url),

@@ -5,7 +5,7 @@ use crate::options::{SsrCompilerExperimentalOptions, SsrCompilerOptions};
 use vize_atelier_core::TemplateSyntaxMode;
 use vize_atelier_core::lane::ScriptTables;
 use vize_atelier_core::options::{BindingMetadata, BindingType, CustomElementMatcher};
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 fn select(source: &str, options: &SsrCompilerOptions) -> SsrL4Selection {
     let allocator = Allocator::new();

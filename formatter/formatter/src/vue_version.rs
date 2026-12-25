@@ -1,9 +1,9 @@
 //! Explicit Vue version selection without changing serialized formatting options.
 
 use crate::{Allocator, FormatError, FormatOptions, FormatResult, GlyphFormatter};
-use vize_l0::String;
+use vize_shared_lib::String;
 
-pub use vize_l0::config::VueVersion;
+pub use vize_shared_lib::config::VueVersion;
 
 /// Format an SFC using the project's explicit Vue version.
 pub fn format_sfc_with_vue_version(

@@ -1,8 +1,8 @@
 //! Preserve unmasked original fixtures and independently prove admitted JSDoc copies.
 
 use super::*;
-use vize_canon::NativeVueError;
-use vize_l4::targets::ts::vue::VueProjectionError;
+use vize_compiler_emitter::targets::ts::vue::VueProjectionError;
+use vize_typechecker::NativeVueError;
 
 #[test]
 fn original_jsdoc_vectors_remain_recorded_but_actual_template_bindings_refuse() {

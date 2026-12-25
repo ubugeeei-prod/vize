@@ -30,7 +30,7 @@ function readObject(raw: string): ObjectValue {
 const compiler = actualCompiler as typeof import("@vue/compiler-sfc");
 const inputRaw = fs.readFileSync(
   new URL(
-    "../../crates/vize_atelier_sfc/tests/fixtures/native_original_root_if_else_composite_inputs_vue_3_5_35.json",
+    "../../compiler/sfc/tests/fixtures/native_original_root_if_else_composite_inputs_vue_3_5_35.json",
     import.meta.url,
   ),
   "utf8",
@@ -39,7 +39,7 @@ const pack = readObject(inputRaw);
 const goldens = readObject(
   fs.readFileSync(
     new URL(
-      "../../crates/vize_atelier_sfc/tests/fixtures/native_original_root_if_else_composite_sfc_vue_3_5_35.json",
+      "../../compiler/sfc/tests/fixtures/native_original_root_if_else_composite_sfc_vue_3_5_35.json",
       import.meta.url,
     ),
     "utf8",
@@ -78,8 +78,8 @@ for (const [index, fixture] of fixtures.slice(0, 5).entries()) {
   assert.equal(
     successor.path,
     index < 4
-      ? "davinci/vize_l2/src/file/region/native/pair/text_tests/refusal.rs"
-      : "crates/vize_atelier_sfc/src/native_selected_setup/tests/original_root_if_else_text/refusal.rs",
+      ? "next/l2/src/file/region/native/pair/text_tests/refusal.rs"
+      : "compiler/sfc/src/native_selected_setup/tests/original_root_if_else_text/refusal.rs",
   );
   assert.equal(
     successor.blob,
@@ -165,7 +165,7 @@ test("seven original composite If/Else inputs pin providers and fourteen genuine
     assert.equal(captured.schema, "vize.native-sfc.original-root-if-else-composite-capture");
     assert.equal(
       captured.adapter,
-      "vize_atelier_sfc::compile_native_selected_setup_sfc_dom_with_mode",
+      "vize_compiler_sfc::compile_native_selected_setup_sfc_dom_with_mode",
     );
     const expected = modes.flatMap((current) =>
       fixtures.map((fixture) => ({ id: fixture.id, mode: current })),
@@ -344,7 +344,7 @@ after(() => {
     runtimeAttempts.length === fixtures.length &&
     runtimeAttempts.every((attempt) => attempt.state === "matched");
   const common = {
-    adapter: "vize_atelier_sfc::compile_native_selected_setup_sfc_dom_with_mode",
+    adapter: "vize_compiler_sfc::compile_native_selected_setup_sfc_dom_with_mode",
     qualification:
       !captured && primaryComplete && !requireCapture
         ? "official-primary-only-native-not-executed"

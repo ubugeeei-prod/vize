@@ -90,7 +90,7 @@
       "inputSha256": "757f7d4efc9b86322f720e5559576c9087922d52a6765e6d5682726cc1645007",
       "configurationSha256": "1dc2c692b694fbc0448acf1ac42b1f6a736e5165d157188d99d26780e028b57d",
       "snapshot": "crates/vize_patina/tests/snapshots/lint_history__ref-string-untyped.snap",
-      "snapshotSha256": "126d2b99b87ecc8a6005572590733177df45adfeef0a2becd8a425b363ef6b1f"
+      "snapshotSha256": "cea42b7d80b8fb589890e31eef9ef6e2267c823e8c05544b72bd429ad17315b9"
     },
     {
       "id": "ref-string-typed",
@@ -98,7 +98,7 @@
       "inputSha256": "221cea327dd124f87eddab4a1fbdcfff509f6ef5dec1b2db4e161f2cd901ed0b",
       "configurationSha256": "e74f3bf467ae3886d02e4adffb21a9b77adeb2263d68171fe84c667b0e37e764",
       "snapshot": "crates/vize_patina/tests/snapshots/lint_history__ref-string-typed.snap",
-      "snapshotSha256": "dfa5f1a62c18689ee71a7bac7db56c165ef9bc4736399a7e82118d7a2c00b5f3"
+      "snapshotSha256": "85d44ad8a7076cc70296d040321dd4059a31a3054398cb1763cb91751d1e9571"
     },
     {
       "id": "ref-call-control",
@@ -106,7 +106,7 @@
       "inputSha256": "bbf44eaafba39cd0a85a3b4632f0dd487b83af473e263f049c3933f56ba9f72e",
       "configurationSha256": "c001716b23b6a02b2fcf8e58c0032cb36b478e1d5cc1348069eb83678e0443d4",
       "snapshot": "crates/vize_patina/tests/snapshots/lint_history__ref-call-control.snap",
-      "snapshotSha256": "b2cdad3016b35594ce55184e09f1ce5d0d46a76b80f9cd22b1088e51f92ddf00"
+      "snapshotSha256": "d13a828aeca3c816a7e87bd9d1128824ab736a98c142a98694af5e2f59281319"
     },
     {
       "id": "v-for-no-separator",
@@ -114,7 +114,7 @@
       "inputSha256": "03cbf8f3b205ed9e0bc6709129d50adc73915f85d3f4177f8c04f80494da7e61",
       "configurationSha256": "f6cdf8aaba4ba1cb7554bebf5e12f98a5b4ead391bafc1e41461216f55833355",
       "snapshot": "crates/vize_patina/tests/snapshots/lint_history__v-for-no-separator.snap",
-      "snapshotSha256": "8182a8392166add90955297a1313d01ee2224acdb86f08f19f427cb5785426c2"
+      "snapshotSha256": "2650f416fad70e7ca88f40e117bd54937a1639433084994acc5efe7d03e2bfd4"
     },
     {
       "id": "v-for-separator-control",
@@ -122,7 +122,7 @@
       "inputSha256": "03d7fc3e4e54432f26ea17f493a72da44e58c94e231afa6fad21b4f574934eae",
       "configurationSha256": "a2d9a20e999987e67af4930a2576a4ababb4d01546f4890afbde96ee6d3fab7f",
       "snapshot": "crates/vize_patina/tests/snapshots/lint_history__v-for-separator-control.snap",
-      "snapshotSha256": "a563c9c932b0db4fb5450cb6a6683ce67a6586e909399ef3f1c0a328c8cd3350"
+      "snapshotSha256": "f72fe17fedccbe781328a8f19c20de8a59396fe9d2912ae82729c9376eda6b72"
     },
     {
       "id": "slot-compat-vue2",
@@ -130,7 +130,7 @@
       "inputSha256": "c6d8e85eca60a68dfafeab3ce6fc19918c77ba2bcf7eae3abf94d6e2f281f030",
       "configurationSha256": "9e7885505ef5cd1042ab9df3ec8674bd81317568842cc68735e659cdcd747d06",
       "snapshot": "crates/vize_patina/tests/snapshots/lint_history__slot-compat-vue2.snap",
-      "snapshotSha256": "12c552cca42a5f51b6dc3aa33c650991ed6b104366fc86c7c6096630e874137d"
+      "snapshotSha256": "9d313af5dc105f8d00f7a46d6336b7405ad71559d070d32e6f5978297ee64a07"
     },
     {
       "id": "shorthand-compat-vue2",
@@ -138,7 +138,7 @@
       "inputSha256": "423da6b57f1c89a9f7a1a5d16288e67a64c31fef51ff777be832fdb7bee2e432",
       "configurationSha256": "41b4bf1b4eed8da4ecfbce8a66b1d5a3123513f9d05b2eee3e2e9a934bc6b0c0",
       "snapshot": "crates/vize_patina/tests/snapshots/lint_history__shorthand-compat-vue2.snap",
-      "snapshotSha256": "29f0f22efc715107ea92db76240885a3d2d0569c4819a65c0ab6dc665f31f69e"
+      "snapshotSha256": "ccaa0491166fb5b97735e0a88c6ad754ba625f1b431ad0c96eb3eace54a25125"
     },
     {
       "id": "slot-compat-vue3",
@@ -146,7 +146,7 @@
       "inputSha256": "c6d8e85eca60a68dfafeab3ce6fc19918c77ba2bcf7eae3abf94d6e2f281f030",
       "configurationSha256": "98db308206bf834cfe315d20e3fe62f0f0032d5dfffc5844f54bae515d6254f3",
       "snapshot": "crates/vize_patina/tests/snapshots/lint_history__slot-compat-vue3.snap",
-      "snapshotSha256": "fc333428c404d45ec093e9e0b320ace031ed47a26b74bab86c203960f3f96ff3"
+      "snapshotSha256": "bea45d245d5ab6064ee9bc638226e6ea3e9363fab06f4f02cc1d185c1f8fb0a8"
     },
     {
       "id": "shorthand-compat-vue3",
@@ -162,7 +162,7 @@
       "inputSha256": "694ab1f0ea26d1e99018eb1757d81ab91fa9662e01e603afc7c13d7890e15ddb",
       "configurationSha256": "bfc2c3cb2c8a6b70d09f430b0fdf1c1c304e7cc02d7d85862dc97e2632fe1a5a",
       "snapshot": "crates/vize_patina/tests/snapshots/lint_history__next-tick-unspecified.snap",
-      "snapshotSha256": "bc0a4b1af13e040a637c54a3e334775db7705580efd0e37250bc9cdb1857c3d2"
+      "snapshotSha256": "266970187fdb558b068d0153ca12b67ccf49e3d8d221ce9d1a0d89554eef4e2d"
     },
     {
       "id": "next-tick-disabled",
@@ -170,7 +170,7 @@
       "inputSha256": "694ab1f0ea26d1e99018eb1757d81ab91fa9662e01e603afc7c13d7890e15ddb",
       "configurationSha256": "08b55c6682384d0ccce948485a899120715cbac65bdf7bd293bc461bedd675b2",
       "snapshot": "crates/vize_patina/tests/snapshots/lint_history__next-tick-disabled.snap",
-      "snapshotSha256": "61e0ed4d6d9a4bf001df351b7768e9abbbbf1e699453c3bcbcc67186d6df6737"
+      "snapshotSha256": "b8ccaac2a10639d2c3f36dcd4d800461557e5dc67608e423661fc1e74e7f7129"
     },
     {
       "id": "static-class-empty-expression",
@@ -178,7 +178,7 @@
       "inputSha256": "b1aaa9f5da26d1f4d97b49dc7bf4ccf09be1476e37466b391080ccef92973b61",
       "configurationSha256": "f732323cbbc96e00635cd23a2e4f7829643ee17f142cc0dbf9e0b7a8ea24aa4d",
       "snapshot": "crates/vize_patina/tests/snapshots/lint_history__static-class-empty-expression.snap",
-      "snapshotSha256": "b268475a9de3fad89e47b3f359b51d8dcca54031c19b699a539749c80a97fd13"
+      "snapshotSha256": "1fea6493e92c873c5322e0e2ae50a63750ea2051391415f110c3732d0cdc7970"
     },
     {
       "id": "static-class-utf8-fix-control",
@@ -186,7 +186,7 @@
       "inputSha256": "2196f951768ca319cd88d4a75066df66414fdbf404a20d1e218129a9f8394a63",
       "configurationSha256": "6ab4cb051b4fefd47fdfa50746156da39f6655892ce2e5517e5dca511ed4b1a7",
       "snapshot": "crates/vize_patina/tests/snapshots/lint_history__static-class-utf8-fix-control.snap",
-      "snapshotSha256": "1a045bef701482a8543a5d2737e3bfe86a4f67178ba5aa7e98877c8357071f9a"
+      "snapshotSha256": "64e53aa17d6bafb99851de4cbeafb8eff5e987f35c0cdbed029bc699263a1253"
     }
   ],
   "nativeHandled": 0,

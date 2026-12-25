@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# DO NOT EDIT. Generated from tools/config/pkl/scripts/.github/scripts/workflows/level-deletion-readiness/download-exact-sha-differential-evidence.sh.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/scripts/.github/scripts/workflows/level-deletion-readiness/download-exact-sha-differential-evidence.sh.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 if [[ -n "${DIFFERENTIAL_RUN_ID:-}" ]]; then
   test -z "${EVIDENCE_RUN_ID:-}"
   EVIDENCE_RUN_ID="$DIFFERENTIAL_RUN_ID"

@@ -12,10 +12,10 @@ use napi::bindgen_prelude::{Error, Result, Status};
 use napi_derive::napi;
 use serde_json::{Value, json};
 use vize_carton::config::plugin_plan::verify_plugin_plan;
-use vize_l0::config::LintRuleSeverity;
-use vize_l0::{FxHashMap, cstr};
-use vize_patina::plugin_batch::lint::{LoweredDocument, PluginLintJobs};
-use vize_patina::{LintDiagnostic, Severity};
+use vize_linter::plugin_batch::lint::{LoweredDocument, PluginLintJobs};
+use vize_linter::{LintDiagnostic, Severity};
+use vize_shared_lib::config::LintRuleSeverity;
+use vize_shared_lib::{FxHashMap, cstr};
 
 /// One document a harness lints.
 #[napi(object)]
@@ -49,7 +49,7 @@ impl PluginLintHarnessNapi {
                 "error" => LintRuleSeverity::Error,
                 _ => return Err(invalid(cstr!("{rule}: level must be off, warn or error"))),
             };
-            severities.insert(vize_l0::String::from(rule.as_str()), severity);
+            severities.insert(vize_shared_lib::String::from(rule.as_str()), severity);
         }
         let jobs = PluginLintJobs::plan(&verified, &severities, "lint").map_err(invalid)?;
         Ok(Self {
@@ -136,7 +136,7 @@ pub fn plugin_tools_module() -> Result<String> {
 }
 
 fn report(
-    document: &vize_patina::plugin_batch::document::PluginDocument,
+    document: &vize_linter::plugin_batch::document::PluginDocument,
     diagnostic: &LintDiagnostic,
 ) -> Value {
     let position = |offset: u32| {

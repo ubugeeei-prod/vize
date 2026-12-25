@@ -19,7 +19,7 @@ The workspace's [`package.json`](./package.json) names the main browser,
 snapshot, readiness, and performance commands. Tests under `tooling/` also run
 in focused GitHub Actions lanes; inspect the relevant workflow when changing
 one of their paths or assumptions. For the Davinci stage model and phase-specific
-oracles, start at the [Davinci guide](../docs/davinci/README.md).
+oracles, start at the [Davinci guide](../docs/next/README.md).
 
 ### Compare the prepared npmx check (#14922)
 

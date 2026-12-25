@@ -13,9 +13,9 @@ use std::collections::BTreeMap;
 
 use support::vue_options::observe;
 use support::vue_setup::{corpus, slice, text};
-use vize_l0::{String, cstr};
-use vize_l2::framework::vue::{ComponentShape, OptionMemberKind, OptionsAnalysis};
-use vize_relief::BindingType;
+use vize_ast::BindingType;
+use vize_ir_l2::framework::vue::{ComponentShape, OptionMemberKind, OptionsAnalysis};
+use vize_shared_lib::{String, cstr};
 
 /// Files where Croquis disagrees with Vue, which is the authority. A
 /// top-level declaration spelled like a member replaces the member's
@@ -27,8 +27,8 @@ use vize_relief::BindingType;
 /// fixtures under `_git` show the same shape. They are hydrated only on some
 /// lanes, so a path counts only when it is present.
 const CROQUIS_DEFECTS: &[&str] = &[
-    "crates/vize_patina/tests/fixtures/deprecated-diagnostic-spans/originals/src/views/dashboard/admin/components/TodoList/index.vue",
-    "crates/vize_patina/tests/fixtures/deprecated-diagnostic-spans/originals/src/views/table/complex-table.vue",
+    "linter/linter/tests/fixtures/deprecated-diagnostic-spans/originals/src/views/dashboard/admin/components/TodoList/index.vue",
+    "linter/linter/tests/fixtures/deprecated-diagnostic-spans/originals/src/views/table/complex-table.vue",
     "tests/_fixtures/_git/bootstrap-vue/docs/components/importdoc.vue",
     "tests/_fixtures/_git/buefy/packages/buefy/src/components/colorpicker/ColorpickerHSLRepresentationTriangle.vue",
     "tests/_fixtures/_git/buefy/packages/docs/src/pages/components/image/examples/ExSimple.vue",
@@ -105,9 +105,9 @@ fn forwarded(binding: BindingType) -> bool {
 }
 
 fn croquis_bindings(content: &str) -> BTreeMap<String, BindingType> {
-    let parsed = vize_croquis::script_parser::parse_script_with_options_and_jsx(
+    let parsed = vize_semantic::script_parser::parse_script_with_options_and_jsx(
         content,
-        vize_croquis::script_parser::ScriptParserOptions {
+        vize_semantic::script_parser::ScriptParserOptions {
             options_api: true,
             legacy_vue2: false,
         },

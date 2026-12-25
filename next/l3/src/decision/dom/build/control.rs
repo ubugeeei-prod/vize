@@ -3,12 +3,12 @@
 use super::{DomBuilder, DomExpressionAnalysis, DomUnsupported, ValueKind};
 use crate::decision::dom::vue::policy::FileReads;
 use crate::decision::{DecisionBuildError, dom::control::build::ConditionalFrame};
-use vize_l0::{Span, id::NodeId};
-use vize_l2::{
+use vize_ir_l2::{
     expr::ExprRef,
     op::{IfOp, Op},
     resolution::Usage,
 };
+use vize_shared_lib::{Span, id::NodeId};
 
 impl<'owner, 'arena, F: DomExpressionAnalysis, R: FileReads<'owner, 'arena>>
     DomBuilder<'_, 'owner, 'arena, F, R>

@@ -7,7 +7,7 @@
 
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode, options::CustomElementMatcher};
 use vize_carton::{String, profile};
-use vize_l1_to_l2::lower::pug::PugSourceMap;
+use vize_ir_l1_to_l2::lower::pug::PugSourceMap;
 
 use crate::types::{
     SfcCompileOptions, SfcDescriptor, SfcError, SfcMacroArtifact, TemplateCompileOptions,

@@ -6,7 +6,7 @@ use oxc_allocator::Allocator;
 use oxc_parser::ParserReturn;
 use oxc_span::{FileExtension, SourceType};
 use vize_carton::profile;
-use vize_croquis::script_parser::{ScriptParses, SharedProgram, parse_original_for_analysis};
+use vize_semantic::script_parser::{ScriptParses, SharedProgram, parse_original_for_analysis};
 
 use crate::{SfcDescriptor, SfcScriptBlock};
 

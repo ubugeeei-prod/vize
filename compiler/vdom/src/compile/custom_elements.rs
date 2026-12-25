@@ -14,8 +14,8 @@ use vize_atelier_core::{
         CodegenExperimentalOptions, CodegenOptions, CustomElementMatcher, TemplateSyntaxMode,
     },
 };
-use vize_l0::dump::capture::StageCapture;
-use vize_l0::{Allocator, String};
+use vize_shared_lib::dump::capture::StageCapture;
+use vize_shared_lib::{Allocator, String};
 
 /// Compile with declarative custom-element patterns without growing public options.
 #[doc(hidden)]
@@ -358,7 +358,7 @@ pub fn compile_sfc_template_with_preflight<'a>(
     codegen_options: CodegenOptions,
     codegen_experimental_options: CodegenExperimentalOptions,
     no_slotted: bool,
-    preflight: Option<&mut dyn vize_l4::targets::dom::artifact::SurfacePreflight>,
+    preflight: Option<&mut dyn vize_compiler_emitter::targets::dom::artifact::SurfacePreflight>,
     capture: Option<&mut StageCapture>,
 ) -> (Vec<CompilerError>, CodegenResultWithSections) {
     compile_sfc_template_with_preflight_and_environment(
@@ -393,7 +393,7 @@ pub fn compile_sfc_template_with_preflight_and_environment<'a>(
     codegen_options: CodegenOptions,
     codegen_experimental_options: CodegenExperimentalOptions,
     no_slotted: bool,
-    preflight: Option<&mut dyn vize_l4::targets::dom::artifact::SurfacePreflight>,
+    preflight: Option<&mut dyn vize_compiler_emitter::targets::dom::artifact::SurfacePreflight>,
     capture: Option<&mut StageCapture>,
     development: bool,
 ) -> (Vec<CompilerError>, CodegenResultWithSections) {
@@ -433,7 +433,7 @@ pub fn compile_sfc_template_with_preflight_and_environment<'a>(
             codegen_experimental_options,
             no_slotted,
             development,
-            &mut vize_l0::dump::capture::NoCapture,
+            &mut vize_shared_lib::dump::capture::NoCapture,
             preflight,
         )
     }

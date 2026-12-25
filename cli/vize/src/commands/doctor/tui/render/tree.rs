@@ -1,6 +1,6 @@
 //! Render-tree and accessibility metadata assembly for one Doctor frame.
 
-use vize_fresco::{
+use vize_tui::{
     HeadlessPresentation, HeadlessSemanticNode, RenderNode, RenderTree,
     layout::{Dimension, FlexStyle, Inset, LengthPercentageAuto, Position},
     render::{Appearance, NodeKind, RawContent},
@@ -73,7 +73,7 @@ impl DoctorFrameBuilder {
     pub(super) fn container(
         &mut self,
         parent: u64,
-        area: vize_fresco::Rect,
+        area: vize_tui::Rect,
         semantic: Option<HeadlessSemanticNode>,
         focused: bool,
     ) -> u64 {
@@ -86,8 +86,8 @@ impl DoctorFrameBuilder {
     pub(super) fn text(
         &mut self,
         parent: u64,
-        area: vize_fresco::Rect,
-        text: impl Into<vize_l0::String>,
+        area: vize_tui::Rect,
+        text: impl Into<vize_shared_lib::String>,
         style: Style,
         semantic: Option<HeadlessSemanticNode>,
         focused: bool,
@@ -95,7 +95,7 @@ impl DoctorFrameBuilder {
         let id = self.tree.next_id();
         let mut node = RenderNode::text_node(id, text.into());
         node.style = absolute_style(area);
-        if let vize_fresco::render::NodeKind::Text(content) = &mut node.kind {
+        if let vize_tui::render::NodeKind::Text(content) = &mut node.kind {
             content.wrap = true;
             content.wrap_mode = WrapMode::TruncateEnd;
         }
@@ -107,7 +107,7 @@ impl DoctorFrameBuilder {
     pub(super) fn vertical_rule(
         &mut self,
         parent: u64,
-        area: vize_fresco::Rect,
+        area: vize_tui::Rect,
         glyph: &str,
         style: Style,
     ) -> u64 {
@@ -141,7 +141,7 @@ impl DoctorFrameBuilder {
         {
             self.text(
                 parent,
-                vize_fresco::Rect::new(0, row as u16, width, 1),
+                vize_tui::Rect::new(0, row as u16, width, 1),
                 line.text.clone(),
                 line.style,
                 line.semantic.clone(),
@@ -191,7 +191,7 @@ impl DoctorFrameBuilder {
     }
 }
 
-fn absolute_style(area: vize_fresco::Rect) -> FlexStyle {
+fn absolute_style(area: vize_tui::Rect) -> FlexStyle {
     FlexStyle {
         position: Position::Absolute,
         width: Dimension::Points(f32::from(area.width)),

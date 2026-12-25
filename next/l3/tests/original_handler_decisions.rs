@@ -1,21 +1,21 @@
 //! Whole original File/body association at genuine canonical binding events.
 
-use vize_l0::{
-    Allocator, Span,
-    config::{VueDialect, VueVersion},
-    cstr,
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     markup::{SelectedTemplateComponent, SurfaceParseOptions},
 };
-use vize_l2::{
+use vize_ir_l2::{
     lang::js::{NativeTemplateL2Ir, NativeTemplateOwner},
     op::{BindingOp, Op},
 };
-use vize_l3::decision::{
+use vize_ir_l3::decision::{
     build_dom_decisions, build_dom_file_decisions,
     dom::{DomUnsupported, LiteralExpressions},
+};
+use vize_shared_lib::{
+    Allocator, Span,
+    config::{VueDialect, VueVersion},
+    cstr,
 };
 
 fn completed<'a>(
@@ -163,9 +163,9 @@ fn equal_ids_and_copied_on_do_not_replace_the_actual_joined_allocation() {
         .unwrap();
     assert!(row.accepts_on(on));
     assert!(!row.accepts_on(other));
-    let copied = vize_l2::op::OnOp {
+    let copied = vize_ir_l2::op::OnOp {
         name: on.name,
-        modifiers: vize_l0::Vec::new_in(&&arena),
+        modifiers: vize_shared_lib::Vec::new_in(&&arena),
         handler: on.handler,
         span: on.span,
     };

@@ -1,7 +1,7 @@
 //! One append-only HTML-in-JavaScript encoding pass over original L3 parts.
 
 use crate::write::{LinkSink, Writer};
-use vize_l3::decision::vapor::VaporPart;
+use vize_ir_l3::decision::vapor::VaporPart;
 
 pub(super) fn html_part<L: LinkSink>(writer: &mut Writer<L>, part: &VaporPart<'_, '_>) {
     match *part {

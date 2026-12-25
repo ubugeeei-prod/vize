@@ -35,8 +35,8 @@ fn run(root: &Path, args: &[&str]) -> Output {
     output
 }
 
-fn changed(file: &str) -> vize_l0::String {
-    vize_l0::cstr!(
+fn changed(file: &str) -> vize_shared_lib::String {
+    vize_shared_lib::cstr!(
         "Found 1 file(s)\nReformatted: {file}\n\nFormatted 1 file(s)\n  1 file(s) reformatted\n"
     )
 }

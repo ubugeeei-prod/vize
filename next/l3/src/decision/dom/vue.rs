@@ -3,12 +3,12 @@
 use super::{DomAnalysis, LiteralExpressions, ValueKind};
 use crate::decision::{DecisionAnalysis, DecisionBuildError, DecisionTables, TargetPolicy, build};
 use alloc::vec::Vec;
-use vize_l0::id::NodeId;
-use vize_l2::{
+use vize_ir_l2::{
     artifact::L2Template,
     file::{BindingRef, L2Ir, L2IrResolution, vue::VueExposure},
     resolution::Occurrence,
 };
+use vize_shared_lib::id::NodeId;
 
 pub(in crate::decision) mod policy;
 
@@ -28,8 +28,8 @@ pub enum VueReadKind {
 /// One read retains the exact original resolver occurrence, including duplicates.
 /// A public kind does not authorize an externally paired occurrence/binding:
 /// ```compile_fail
-/// use vize_l2::{file::BindingRef, resolution::Occurrence};
-/// use vize_l3::decision::dom::vue::{VueReadKind, VueRenderRead};
+/// use vize_ir_l2::{file::BindingRef, resolution::Occurrence};
+/// use vize_ir_l3::decision::dom::vue::{VueReadKind, VueRenderRead};
 /// fn forge<'o, 'a>(occurrence: &'o Occurrence<'a>, binding: BindingRef<'o, 'a>) {
 ///     let _ = VueRenderRead { occurrence, binding, kind: VueReadKind::ForValue };
 /// }
@@ -98,17 +98,17 @@ impl<'owner, 'arena> VueRenderExpression<'owner, 'arena> {
 /// There is no conversion into a bare artifact or neutral file analysis.
 ///
 /// ```compile_fail
-/// use vize_l3::decision::dom::vue::VueRenderAnalysis;
+/// use vize_ir_l3::decision::dom::vue::VueRenderAnalysis;
 /// fn clone(view: VueRenderAnalysis<'_, '_, '_, '_, '_>) { let _ = view.clone(); }
 /// ```
 /// ```compile_fail
-/// use vize_l3::decision::dom::vue::VueRenderRead;
+/// use vize_ir_l3::decision::dom::vue::VueRenderRead;
 /// fn forge() { let _ = VueRenderRead { kind: Default::default() }; }
 /// ```
 /// A live result keeps the authentic membership owner borrowed:
 /// ```compile_fail
-/// use vize_l2::file::vue::VueExposure;
-/// use vize_l3::decision::dom::vue::build_vue_render_decisions;
+/// use vize_ir_l2::file::vue::VueExposure;
+/// use vize_ir_l3::decision::dom::vue::build_vue_render_decisions;
 /// fn discard(exposure: VueExposure<'_, '_, '_, '_>) {
 ///     let result = build_vue_render_decisions(&exposure).unwrap();
 ///     drop(exposure);
@@ -117,7 +117,7 @@ impl<'owner, 'arena> VueRenderExpression<'owner, 'arena> {
 /// ```
 /// The checked access rows have no mutable or neutral conversion:
 /// ```compile_fail
-/// use vize_l3::decision::{DomL2IrAnalysis, dom::vue::VueRenderAnalysis};
+/// use vize_ir_l3::decision::{DomL2IrAnalysis, dom::vue::VueRenderAnalysis};
 /// fn discard<'v,'f,'d,'p,'a>(result: VueRenderAnalysis<'v,'f,'d,'p,'a>)
 ///     -> DomL2IrAnalysis<'f,'a> { result.analysis }
 /// ```

@@ -1,11 +1,11 @@
 //! Vue 2 pipe-filter asset resolution.
 
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 use super::EmitCx;
 use super::buf::Buf;
-use vize_l2::op::vue::asset_identifier;
+use vize_ir_l2::op::vue::asset_identifier;
 
 pub(super) fn emit_resolves<L: DomLinks>(cx: &mut EmitCx<'_, L>, names: &[String]) {
     cx.buf.use_resolve_filter();

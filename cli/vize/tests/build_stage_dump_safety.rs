@@ -143,7 +143,7 @@ fn syntax_labels_match_the_vue_template_parser_route() {
     assert_eq!(pug["source"]["authored_syntax"], "pug");
     assert_eq!(pug["source"]["compiled_syntax"], "vue-template");
     let schema_value: Value = serde_json::from_str(include_str!(
-        "../../../docs/davinci/plan/product-stage-feed.schema.json"
+        "../../../docs/next/plan/product-stage-feed.schema.json"
     ))
     .unwrap();
     assert_eq!(schema::validate(&schema_value, &pug, "$"), Ok(()));

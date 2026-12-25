@@ -1,11 +1,11 @@
 //! Whole refusals retain the actual original L1 observations.
 
-use vize_glyph::native_doc::{ExpressionRefusal, expression_document};
-use vize_l0::{Allocator, SourceRoot, Span};
-use vize_l1::embed::{
+use vize_formatter::native_doc::{ExpressionRefusal, expression_document};
+use vize_ir_l1::embed::{
     Lang,
     syntax::{EmbedHole, RetainedExpression},
 };
+use vize_shared_lib::{Allocator, SourceRoot, Span};
 
 use super::{format, retained};
 

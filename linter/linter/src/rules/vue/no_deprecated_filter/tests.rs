@@ -203,7 +203,7 @@ fn ignores_jsx_pipes() {
     let result = create_linter().lint_jsx(
         "const App = (o: any) => <div title={o.a | o.b}>{(o.id as string | number) | 0}</div>;",
         "App.tsx",
-        vize_atelier_jsx::JsxLang::Tsx,
+        vize_compiler_jsx::JsxLang::Tsx,
     );
     assert_eq!(result.error_count, 0, "{:?}", result.diagnostics);
 }

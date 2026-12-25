@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_jsx/tests/vapor_ssr.rs
+source: compiler/jsx/tests/vapor_ssr.rs
 assertion_line: 105
 expression: "snapshot_cases(&cases, |source| { vapor_code(source, JsxLang::Jsx, false) })"
 ---

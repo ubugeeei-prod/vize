@@ -8,9 +8,9 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const targetDir = "davinci/vize_l4/src/targets/ts";
-const helpersFile = "davinci/vize_l4/src/targets/ts/helpers.rs";
-const globalsFile = "npm/cli/virtual-ts-globals.d.ts";
+const targetDir = "next/emitter/src/targets/ts";
+const helpersFile = "next/emitter/src/targets/ts/helpers.rs";
+const globalsFile = "cli/npm/vize/virtual-ts-globals.d.ts";
 
 function rustFiles(dir: string): string[] {
   return fs.readdirSync(path.join(root, dir), { withFileTypes: true }).flatMap((entry) => {

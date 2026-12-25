@@ -17,8 +17,8 @@
 )]
 
 use davinci_harness::alloc::{CountingAllocator, diagnostics, mark_installed, measure};
-use vize_atelier_vapor::{VaporCompilerOptions, compile_vapor};
 use vize_carton::Allocator;
+use vize_compiler_vapor::{VaporCompilerOptions, compile_vapor};
 
 #[global_allocator]
 static GLOBAL: CountingAllocator = CountingAllocator::mimalloc();

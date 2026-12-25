@@ -1,5 +1,5 @@
 //! The `-O` tier table equals `[optimization]` and `[target.p3-10]` in
-//! `docs/davinci/plan/budgets.toml`, field for field. The file is the source
+//! `docs/next/plan/budgets.toml`, field for field. The file is the source
 //! of truth: loosening or tightening it without the Rust table (or the
 //! reverse) fails here.
 
@@ -11,14 +11,14 @@
 
 use std::path::Path;
 
-use vize_l3::extract::{Metric, OptTier, OptimizationBudget, TiePolicy};
+use vize_ir_l3::extract::{Metric, OptTier, OptimizationBudget, TiePolicy};
 
 fn budgets() -> toml::Value {
     let repo = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .and_then(Path::parent)
+        .ancestors()
+        .nth(3)
         .expect("repo root");
-    let text = std::fs::read_to_string(repo.join("docs/davinci/plan/budgets.toml"))
+    let text = std::fs::read_to_string(repo.join("docs/next/plan/budgets.toml"))
         .expect("budgets.toml reads");
     toml::from_str(&text).expect("budgets.toml parses")
 }

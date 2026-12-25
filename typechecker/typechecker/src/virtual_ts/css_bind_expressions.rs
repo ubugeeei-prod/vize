@@ -35,7 +35,7 @@ impl Drop for Binding {
 /// Bind every `v-bind()` argument of the original style blocks, in source
 /// order. A block whose content is not its own byte range of `source`
 /// contributes nothing, since its arguments could not be mapped back.
-pub(crate) fn bind(source: &str, styles: &[vize_croquis::sfc::SfcStyleBlock<'_>]) -> Binding {
+pub(crate) fn bind(source: &str, styles: &[vize_semantic::sfc::SfcStyleBlock<'_>]) -> Binding {
     let mut expressions = Vec::new();
     for style in styles {
         let Some(content) = source.get(style.loc.start..style.loc.end) else {
@@ -44,7 +44,7 @@ pub(crate) fn bind(source: &str, styles: &[vize_croquis::sfc::SfcStyleBlock<'_>]
         if content != style.content {
             continue;
         }
-        for call in vize_l1::css::bind::v_bind_calls(content) {
+        for call in vize_ir_l1::css::bind::v_bind_calls(content) {
             let Some(expression) = content.get(call.expression_range()) else {
                 continue;
             };
@@ -74,7 +74,7 @@ mod tests {
     #[test]
     fn binds_original_style_arguments_and_restores_the_outer_projection() {
         let source = "<template><i/></template>\n<style>\ni { color: v-bind(color); width: v-bind('size + \"px\"'); }\n/* v-bind(skipped) */\n</style>\n";
-        let descriptor = vize_atelier_sfc::parse_sfc(source, Default::default()).expect("parse");
+        let descriptor = vize_compiler_sfc::parse_sfc(source, Default::default()).expect("parse");
         {
             let _binding = bind(source, &descriptor.styles);
             with_current(|current| {

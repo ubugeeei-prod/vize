@@ -309,7 +309,7 @@ test(
       fs.writeFileSync(path.join(directory, "App.vue"), unused);
       for (const schema of ["LinterConfig.pkl", "vize.pkl"]) {
         for (const setting of [undefined, false, true]) {
-          const input = `import ${JSON.stringify(path.join(root, "npm/cli/pkl", schema))} as Schema
+          const input = `import ${JSON.stringify(path.join(root, "cli/npm/vize/pkl", schema))} as Schema
 entry = new Schema.LinterConfig {
   preset = "essential"
 ${setting === undefined ? "" : `  reportUnusedDisableDirectives = ${setting}\n`}}

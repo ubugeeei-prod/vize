@@ -1,5 +1,5 @@
 use tower_lsp::lsp_types::{InitializeParams, Url, WorkspaceFolder, WorkspaceFoldersChangeEvent};
-use vize_l0::{config::LintRuleSeverity, cstr};
+use vize_shared_lib::{config::LintRuleSeverity, cstr};
 
 use crate::server::ServerState;
 
@@ -177,7 +177,7 @@ fn folder_with_config(parent: &std::path::Path, name: &str, config: &str) -> std
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(
         dir.join("vite.config.mjs"),
-        vize_l0::cstr!("export default {{ vue: {} }};", config).as_bytes(),
+        vize_shared_lib::cstr!("export default {{ vue: {} }};", config).as_bytes(),
     )
     .unwrap();
     dir

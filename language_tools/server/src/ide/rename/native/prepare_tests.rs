@@ -2,7 +2,7 @@
 
 use std::{fs, path::Path, sync::Arc};
 use tower_lsp::lsp_types::{PrepareRenameResponse, Range, TextDocumentContentChangeEvent, Url};
-use vize_canon::{CorsaBridge, CorsaBridgeConfig};
+use vize_typechecker::{CorsaBridge, CorsaBridgeConfig};
 
 use super::{ArtCursorPosition, BlockType, IdeContext, RenameService, canonical, corsa};
 use crate::server::ServerState;
@@ -110,7 +110,7 @@ fn negatives() -> Vec<(std::string::String, &'static str)> {
         ("const message = 1;", "{{ message }}", "<style>.x{color:v-bind(message)}</style>", "message ="),
         ("const message = 1;", "{{ message }}", "<art title=\"A\" component=\"./Child.vue\"><variant name=\"V\">{{ message }}</variant></art>", "message ="),
     ].into_iter().map(|(script, template, suffix, query)| {
-        (vize_l0::cstr!("<script setup lang=\"ts\">{script}</script><template>{template}</template>{suffix}").into(), query)
+        (vize_shared_lib::cstr!("<script setup lang=\"ts\">{script}</script><template>{template}</template>{suffix}").into(), query)
     }).collect()
 }
 

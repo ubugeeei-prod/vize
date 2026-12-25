@@ -1,5 +1,5 @@
 use tower_lsp::lsp_types::{Hover, HoverContents, MarkupContent, MarkupKind, Position, Range, Url};
-use vize_canon::{
+use vize_typechecker::{
     LspHover, LspHoverContents, LspMarkedString, LspMarkupContent, LspPosition, LspRange,
 };
 

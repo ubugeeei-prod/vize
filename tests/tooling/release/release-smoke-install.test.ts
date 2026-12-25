@@ -6,11 +6,11 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { preparePublishManifest } from "../../../tools/support/compat/npm/prepare-publish-manifest.ts";
+import { preparePublishManifest } from "../../../.x/support/compat/npm/prepare-publish-manifest.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-const smokeCommand = path.join(root, "tools/commands/release/npm/smoke-release-install.ts");
-const smokeModule = path.join(root, "tools/support/release/smoke_release_install/main.ts");
+const smokeCommand = path.join(root, ".x/commands/release/npm/smoke-release-install.ts");
+const smokeModule = path.join(root, ".x/support/release/smoke_release_install/main.ts");
 
 test("release install smoke packs and installs local package tarballs", () => {
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "vize-release-smoke-test-"));
@@ -159,13 +159,13 @@ test("release install smoke prepares workspace dependencies without MoonBit", ()
     fs.mkdirSync(repoDir, { recursive: true });
     fs.writeFileSync(
       path.join(repoDir, "pnpm-workspace.yaml"),
-      ["packages:", '  - "npm/*"', ""].join("\n"),
+      ["packages:", '  - "builders/*"', ""].join("\n"),
     );
-    const dependencyDir = writePackage(repoDir, "npm/dependency", {
+    const dependencyDir = writePackage(repoDir, "integrations/dependency", {
       name: "@vizejs/smoke-dependency",
       version: "1.2.3",
     });
-    const packageDir = writePackage(repoDir, "npm/package", {
+    const packageDir = writePackage(repoDir, "integrations/package", {
       dependencies: {
         "@vizejs/smoke-dependency": "workspace:*",
       },
@@ -205,14 +205,14 @@ test("prepare publish manifest rewrites workspace and catalog dependencies witho
         "",
       ].join("\n"),
     );
-    const nativeDir = writePackage(repoDir, "npm/native", {
+    const nativeDir = writePackage(repoDir, "ffi/node", {
       name: "@vizejs/native",
       optionalDependencies: {
         "@vizejs/native-darwin-x64": "catalog:native-binaries",
       },
       version: "0.58.0",
     });
-    const pluginDir = writePackage(repoDir, "npm/builder/vite", {
+    const pluginDir = writePackage(repoDir, "builders/vite", {
       dependencies: {
         "@vizejs/native": "workspace:*",
         tinyglobby: "catalog:repo-tooling",
@@ -267,12 +267,12 @@ test("release install smoke skips libc-incompatible tarballs", () => {
 test("release install smoke can run runtime checks for Vize packages", () => {
   const script = fs.readFileSync(smokeModule, "utf8");
   const runtimeScript = fs.readFileSync(
-    path.join(root, "tools/support/release/smoke_release_install/runtime.ts"),
+    path.join(root, ".x/support/release/smoke_release_install/runtime.ts"),
     "utf8",
   );
   const smokeSources = `${script}\n${runtimeScript}`;
   const initTypecheckScript = fs.readFileSync(
-    path.join(root, "tools/support/compat/npm/smoke-release-init-typecheck.mjs"),
+    path.join(root, ".x/support/compat/npm/smoke-release-init-typecheck.mjs"),
     "utf8",
   );
 
@@ -288,7 +288,7 @@ test("release install smoke can run runtime checks for Vize packages", () => {
   assert.doesNotMatch(smokeSources, /"@typescript\/native-preview":/);
   assert.ok(runtimeScript.includes('consumerProgram(installDir, "native-check.cjs")'));
   const nativeCheck = fs.readFileSync(
-    path.join(root, "tools/support/release/smoke_release_install/programs/native-check.cjs"),
+    path.join(root, ".x/support/release/smoke_release_install/programs/native-check.cjs"),
     "utf8",
   );
   assert.match(nativeCheck, /require\("@vizejs\/native"\)/);
@@ -296,7 +296,7 @@ test("release install smoke can run runtime checks for Vize packages", () => {
   assert.match(nativeCheck, /native\.compileSfc/);
   // Bins are resolved out of the installed tree and invoked through
   // `process.execPath` so that `npm exec` cannot re-resolve native optional
-  // deps and drop them mid-run (npm/cli#4828).
+  // deps and drop them mid-run (cli/npm/vize#4828).
   assert.match(smokeSources, /resolveInstalledBin\(installDir, "vize", "vize"\)/);
   assert.match(smokeSources, /vizeBin, "--version"/);
   assert.match(smokeSources, /"check"[\s\S]*"src\/App\.vue"/);

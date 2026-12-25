@@ -5,11 +5,11 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 use serde::Deserialize;
-use vize_canon::{
+use vize_carton::corsa_resolver::{CorsaResolveRequest, resolve_corsa_executable};
+use vize_shared_lib::String;
+use vize_typechecker::{
     BatchTypeChecker, BatchTypeCheckerOptions, BatchTypeCheckerTrait, CompilerConfigurationSnapshot,
 };
-use vize_carton::corsa_resolver::{CorsaResolveRequest, resolve_corsa_executable};
-use vize_l0::String;
 
 mod artifact;
 mod budget;
@@ -87,7 +87,7 @@ fn assert_configuration_readiness(repo_root: &Path, fixture_root: &Path) {
                 "kind": "file", "freshReadBytes": fs::read(path).map_err(|error| error.to_string()),
             }),
             Ok(meta) => serde_json::json!({"kind": if meta.is_dir() { "directory" } else { "other" }}),
-            Err(error) => serde_json::json!({"kind": "metadata-error", "errorKind": vize_l0::cstr!("{:?}", error.kind()), "error": error.to_string()}),
+            Err(error) => serde_json::json!({"kind": "metadata-error", "errorKind": vize_shared_lib::cstr!("{:?}", error.kind()), "error": error.to_string()}),
         };
         serde_json::json!({"path": path, "state": state})
     }).collect::<Vec<_>>();

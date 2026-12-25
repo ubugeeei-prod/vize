@@ -37,7 +37,7 @@ use crate::linter::sfc_scripts::BlockSemantic;
 use oxc_ast::ast::Program;
 use oxc_ast_visit::Visit;
 
-use vize_l0::{CompactString, FxHashSet};
+use vize_shared_lib::{CompactString, FxHashSet};
 
 use self::calls::{EmitCallVisitor, SetupOwner};
 pub(crate) use self::calls::{dispatched_events, setup_context};

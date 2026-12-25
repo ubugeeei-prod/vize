@@ -8,7 +8,7 @@ import {
   missingLegacyRouteWitnesses,
   removedLegacyManifests,
   retiredLegacyRouteWitnesses,
-} from "../../tools/support/compat/davinci/legacy-deletion-guard.ts";
+} from "../../.x/support/compat/next/legacy-deletion-guard.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const sha = "a".repeat(40);
@@ -23,18 +23,18 @@ void test("crate manifest deletion or move triggers the guard", () => {
   assert.deepEqual(
     removedLegacyManifests(
       [
-        "D\tcrates/vize_armature/Cargo.toml",
-        "D\tcrates/vize_croquis_cf/Cargo.toml",
-        "R100\tcrates/vize_atelier_core/Cargo.toml\tdavinci/vize_l2/Cargo.toml",
-        "D\tcrates/vize_relief/src/lib.rs",
-        "M\tcrates/vize_croquis/Cargo.toml",
-        "D\tdavinci/vize_l1/Cargo.toml",
+        "D\tcompiler/parser/Cargo.toml",
+        "D\tcompiler/semantic_project_analyzer/Cargo.toml",
+        "R100\tcompiler/legacy/atelier_core/Cargo.toml\tcompiler/next/l2/Cargo.toml",
+        "D\tcompiler/ast/src/lib.rs",
+        "M\tcompiler/semantic/Cargo.toml",
+        "D\tcompiler/next/l1/Cargo.toml",
       ].join("\n"),
     ),
     [
-      "crates/vize_armature/Cargo.toml",
-      "crates/vize_croquis_cf/Cargo.toml",
-      "crates/vize_atelier_core/Cargo.toml",
+      "compiler/parser/Cargo.toml",
+      "semantic/project/Cargo.toml",
+      "compiler/legacy/atelier_core/Cargo.toml",
     ],
   );
 });
@@ -60,10 +60,10 @@ void test("audit lookup rejects absent, stale, or unrelated runs", () => {
 });
 
 void test("retiring a retained compiler route witness triggers the guard", () => {
-  const build = "crates/vize/src/commands/build/runner/compile.rs";
-  const buildStats = "crates/vize/src/commands/build/runner/compile_stats.rs";
-  const dom = "crates/vize_atelier_dom/src/compile/inner.rs";
-  const vapor = "crates/vize_atelier_vapor/src/compile/inner.rs";
+  const build = "cli/vize/src/commands/build/runner/compile.rs";
+  const buildStats = "cli/vize/src/commands/build/runner/compile_stats.rs";
+  const dom = "compiler/vdom/src/compile/inner.rs";
+  const vapor = "compiler/vapor/src/compile/inner.rs";
   const base = {
     [build]: "compile_sfc_with_custom_elements_template_syntax_codegen_and_experimental_options(",
     [buildStats]:
@@ -101,12 +101,12 @@ void test("retiring a retained compiler route witness triggers the guard", () =>
 void test("the checked-in compiler routes retain every guarded witness", () => {
   const files = Object.fromEntries(
     [
-      "crates/vize/src/commands/build/runner/compile.rs",
-      "crates/vize/src/commands/build/runner/compile_stats.rs",
-      "crates/vize_atelier_dom/src/compile/inner.rs",
-      "crates/vize_atelier_dom/src/compile/sfc.rs",
-      "crates/vize_atelier_ssr/src/compile.rs",
-      "crates/vize_atelier_vapor/src/compile/inner.rs",
+      "cli/vize/src/commands/build/runner/compile.rs",
+      "cli/vize/src/commands/build/runner/compile_stats.rs",
+      "compiler/vdom/src/compile/inner.rs",
+      "compiler/vdom/src/compile/sfc.rs",
+      "compiler/ssr/src/compile.rs",
+      "compiler/vapor/src/compile/inner.rs",
     ].map((file) => [file, fs.readFileSync(path.join(root, file), "utf8")]),
   );
   assert.deepEqual(missingLegacyRouteWitnesses(files), []);
@@ -117,5 +117,5 @@ void test("the existing PR and merge-group check runs the conditional deletion g
   assert.match(workflow, /- name: Guard legacy crate deletion\n\s+if: .*pull_request.*merge_group/);
   assert.match(workflow, /BASE_SHA: .*pull_request\.base\.sha.*merge_group\.base_sha/);
   assert.match(workflow, /CANDIDATE_SHA: .*pull_request\.head\.sha.*merge_group\.head_sha/);
-  assert.match(workflow, /vp node tools\/support\/compat\/davinci\/legacy-deletion-guard\.ts/);
+  assert.match(workflow, /vp node \.x\/support\/compat\/next\/legacy-deletion-guard\.ts/);
 });

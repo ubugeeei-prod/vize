@@ -1,4 +1,4 @@
-use vize_l0::{SmallVec, String, append, cstr};
+use vize_shared_lib::{SmallVec, String, append, cstr};
 
 use super::canon::{capture_canon, capture_content_mapper};
 use super::maestro::capture_maestro;
@@ -50,9 +50,9 @@ pub fn capture_fixture(fixture: &Fixture) -> ProjectionRecord {
         return ProjectionRecord {
             fixture: fixture.id.clone(),
             source_sha256: sha256(&source),
-            canon: LaneRecord::disabled("feature-disabled:vize_canon/legacy"),
+            canon: LaneRecord::disabled("feature-disabled:vize_typechecker/legacy"),
             content_mapper: mapper,
-            maestro: LaneRecord::disabled("feature-disabled:vize_maestro/legacy"),
+            maestro: LaneRecord::disabled("feature-disabled:vize_language_server/legacy"),
         };
     }
 
@@ -112,8 +112,14 @@ impl ProjectionRecord {
             }
         );
         if fixture.legacy_vue2 && !cfg!(feature = "legacy") {
-            assert_eq!(self.canon.status, "feature-disabled:vize_canon/legacy");
-            assert_eq!(self.maestro.status, "feature-disabled:vize_maestro/legacy");
+            assert_eq!(
+                self.canon.status,
+                "feature-disabled:vize_typechecker/legacy"
+            );
+            assert_eq!(
+                self.maestro.status,
+                "feature-disabled:vize_language_server/legacy"
+            );
             assert!(self.content_mapper.mapping_count > 0);
             let content_mapper_anchors = fixture.content_mapper_expected_anchors();
             assert_exact_authored_hit_anchors(

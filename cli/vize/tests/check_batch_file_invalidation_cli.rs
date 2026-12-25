@@ -12,7 +12,7 @@ use std::{
     process::Command,
 };
 
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 const UTIL: &str = r#"export function greet(name: string): string {
   return `Hello, ${name}`

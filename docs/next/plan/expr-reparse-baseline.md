@@ -6,14 +6,14 @@
 > fused compile of the fixture — the count of oxc expression parses (one per
 > parse-scoped `oxc_allocator::Allocator` creation) on that backend's compile
 > path today. The probe instruments 18 sites: 16 in `vize_atelier_core`
-> (transform + codegen stages) and 2 in `vize_atelier_vapor`
+> (transform + codegen stages) and 2 in `vize_compiler_vapor`
 > (`generate/expression.rs`). Counts are deterministic — identical across
 > every recorded run.
 >
 > This is the number P1 drives toward "parse once": after P1-7 retains
 > expression ASTs, TS-26 asserts that
 > `davinci.expr.parses == distinct expressions`. Regenerate by running
-> `cargo bench -p vize_atelier_dom -p vize_atelier_vapor -p vize_atelier_ssr`
+> `cargo bench -p vize_compiler_vdom -p vize_compiler_vapor -p vize_compiler_ssr`
 > and reading the `davinci.expr.parses <backend> <fixture> <count>` stderr
 > lines.
 
@@ -75,7 +75,7 @@ the `davinci.expr.parses` name: the bench recorders' stderr lines read this
 probe (the legacy re-parse count — the table above, which is what P1-7
 drives down), while the P1-5 profiler counter of the same name counts
 armature's retained parses and is unchanged by construction (pinned by
-`vize_armature/tests/davinci_expr_parses.rs`).
+`vize_parser/tests/davinci_expr_parses.rs`).
 
 ## Retained slot parameter role (2026-10-10)
 
@@ -103,7 +103,7 @@ qualify an installed release or the complete n8n adoption requirements.
 
 ## Scope and caveats
 
-- Compile path only. `vize_croquis`'s analysis-side parses (13 further oxc
+- Compile path only. `vize_semantic`'s analysis-side parses (13 further oxc
   parse sites) are not instrumented in this round; the croquis analyze
   benches (P0-2) price that cost in wall/allocs instead.
 - The probe counts parse-scoped arena creations, so a site that parses twice

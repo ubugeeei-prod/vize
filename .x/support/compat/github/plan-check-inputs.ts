@@ -10,13 +10,13 @@ import { inJavascriptRoots, inRustRoots } from "../../repository-layout.ts";
 export function planCheckInputs(paths: readonly string[], full = false) {
   // A change to the selector or task definitions must exercise its consumers.
   const shared = paths.some((path) =>
-    /^(?:\.github\/workflows\/check\.yml|\.github\/scripts\/workflows\/(?:check|shared)\/|\.github\/actions\/stage-workflow-scripts\/|tools\/ci\/lib\/scripts\/|tools\/config\/pkl\/(?:parts\/check\/|workflows\/checks\/check\.pkl)|tools\/support\/compat\/github\/plan-check-inputs\.ts|tools\/support\/(?:github\/opinionated-source-inputs|repository-layout)\.ts|tools\/config\/vite-plus\/|vite\.config\.ts)/.test(
+    /^(?:\.github\/workflows\/check\.yml|\.github\/scripts\/workflows\/(?:check|shared)\/|\.github\/actions\/stage-workflow-scripts\/|\.x\/ci\/lib\/scripts\/|\.x\/config\/pkl\/(?:parts\/check\/|workflows\/checks\/check\.pkl)|\.x\/support\/compat\/github\/plan-check-inputs\.ts|\.x\/support\/(?:github\/opinionated-source-inputs|repository-layout)\.ts|\.x\/config\/vite-plus\/|vite\.config\.ts)/.test(
       path,
     ),
   );
   const matches = (pattern: RegExp) => full || shared || paths.some((path) => pattern.test(path));
   const dependencies = matches(
-    /(^|\/)(?:Cargo\.(?:toml|lock)|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml)$|^patches\/|^tools\/support\/security\/|^tools\/ci\/commands\/npm-audit|^\.cargo\/audit\.toml$/,
+    /(^|\/)(?:Cargo\.(?:toml|lock)|package\.json|pnpm-lock\.yaml|pnpm-workspace\.yaml)$|^\.x\/upstream\/patches\/|^\.x\/support\/security\/|^\.x\/ci\/commands\/npm-audit|^\.cargo\/audit\.toml$/,
   );
   return {
     full,
@@ -25,21 +25,21 @@ export function planCheckInputs(paths: readonly string[], full = false) {
     engines:
       dependencies ||
       matches(
-        /^tools\/(?:ci|config|commands|support)\/.*\.(?:[cm]?js|[cm]?ts)$|^tests\/tooling\/(?:node-engine-matrix|package-manifests|bundler-plugin-manifests|dependency-security-compat)\.test\./,
+        /^\.x\/(?:ci|config|commands|support)\/.*\.(?:[cm]?js|[cm]?ts)$|^tests\/tooling\/(?:node-engine-matrix|package-manifests|bundler-plugin-manifests|dependency-security-compat)\.test\./,
       ) ||
       // A declaration change that skips the helper ABI generator must fail PR CI.
       matches(
-        /^(?:npm\/cli\/(?:virtual-ts|content-mapper-helpers)|crates\/vize_canon\/src\/virtual_ts\/helpers\/)|content-mapper-helper-abi|helper-abi\.json/,
+        /^(?:cli\/npm\/vize\/(?:virtual-ts|content-mapper-helpers)|typechecker\/typechecker\/src\/virtual_ts\/helpers\/)|content-mapper-helper-abi|helper-abi\.json/,
       ),
     apps:
       dependencies ||
       paths.some(isOpinionatedSourceInput) ||
-      paths.some((path) => path.startsWith("upstream/forks/")) ||
+      paths.some((path) => path.startsWith(".x/upstream/forks/")) ||
       paths.some(inRustRoots) ||
       // Retain the existing conservative npm Vue routing as well as authored inputs.
       paths.some((path) => inJavascriptRoots(path) && path.endsWith(".vue")) ||
       matches(
-        /^(?:playground|examples\/vite-musea)\/|^npm\/(?:cli|native|builder\/(?:vite|vite-musea|unplugin))\/|^\.cargo\/|^rust-toolchain(?:\.toml)?$|^docs\/davinci\/plan\/(?!.*\.md$)|^docs\/davinci\/plan\/.*fact-alpha-schemas\.md$|^\.github\/actions\/(?:setup-rust-sticky-cache|check-vize-apps)\/|^tools\/ci\/commands\/opinionated-source-lint\./,
+        /^(?:playground|examples\/vite-musea)\/|^(?:cli\/npm\/vize|ffi\/node|gallery\/adapters\/vite-plugin|builders\/(?:vite|unplugin))\/|^\.cargo\/|^rust-toolchain(?:\.toml)?$|^docs\/next\/plan\/(?!.*\.md$)|^docs\/next\/plan\/.*fact-alpha-schemas\.md$|^\.github\/actions\/(?:setup-rust-sticky-cache|check-vize-apps)\/|^\.x\/ci\/commands\/opinionated-source-lint\./,
       ),
   };
 }

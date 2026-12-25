@@ -31,7 +31,7 @@ fn compile(
     source: &str,
     kind: &str,
     route: &str,
-) -> vize_atelier_sfc::SfcCompileResult {
+) -> vize_compiler_sfc::SfcCompileResult {
     let descriptor = parse_sfc(source, SfcParseOptions::default()).expect("whole source");
     let options = SfcCompileOptions {
         parse: SfcParseOptions::default(),

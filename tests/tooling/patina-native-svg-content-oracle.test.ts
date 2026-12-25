@@ -18,9 +18,9 @@ const provenance = JSON.parse(read("provenance.json")) as {
   files: { file: string; sha256: string; eslintDefaultLocation: [number, number] }[];
 };
 const fromBench = createRequire(
-  new URL("../../tools/benchmarks/scripts/package.json", import.meta.url),
+  new URL("../../.x/benchmarks/scripts/package.json", import.meta.url),
 );
-const fromUi = createRequire(new URL("../../npm/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
 const fromVue = createRequire(fromUi.resolve("vue/package.json"));
 const vue = fromVue("vue");
 const compiler = fromVue("@vue/compiler-dom");

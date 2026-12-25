@@ -45,14 +45,14 @@ impl ContextFingerprint {
         tsconfig_path: Option<&Path>,
     ) -> Self {
         use std::hash::{Hash, Hasher};
-        let mut host = vize_l0::micro_default_hasher!("canon.context.host");
+        let mut host = vize_shared_lib::micro_default_hasher!("canon.context.host");
         source_path.hash(&mut host);
         content.hash(&mut host);
         let host_path = vize_carton::path::canonicalize_non_verbatim(source_path);
         let mut overlay_entries: Vec<_> = overlays.iter().collect();
         overlay_entries.sort_by(|left, right| left.0.cmp(right.0));
-        let mut overlay_hash = vize_l0::micro_default_hasher!("canon.context.overlays");
-        let mut dependencies = vize_l0::micro_default_hasher!("canon.context.dependencies");
+        let mut overlay_hash = vize_shared_lib::micro_default_hasher!("canon.context.overlays");
+        let mut dependencies = vize_shared_lib::micro_default_hasher!("canon.context.dependencies");
         source_path.hash(&mut dependencies);
         let mut overlay_inputs = FxHashMap::default();
         for (path, text) in overlay_entries {
@@ -96,7 +96,7 @@ impl ContextFingerprint {
         facts: Option<&mut ModuleSpecifierFactsCache>,
     ) {
         use std::hash::{Hash, Hasher};
-        let mut graph = vize_l0::micro_default_hasher!("canon.context.host_graph");
+        let mut graph = vize_shared_lib::micro_default_hasher!("canon.context.host_graph");
         context.host_facts.hash(&mut graph);
         self.host_graph = Some(graph.finish());
         let mut paths = vec![self.host_path.clone()];
@@ -151,7 +151,7 @@ impl ContextFingerprint {
         }
         use std::hash::{Hash, Hasher};
         let host_path = vize_carton::path::canonicalize_non_verbatim(source_path);
-        let mut hash = vize_l0::micro_default_hasher!("canon.context.requested_sources");
+        let mut hash = vize_shared_lib::micro_default_hasher!("canon.context.requested_sources");
         self.dependencies.hash(&mut hash);
         let mut sources = sources
             .iter()
@@ -320,7 +320,7 @@ impl ContextFingerprint {
     /// requests can share one preparation.
     pub(crate) fn identity(&self) -> u64 {
         use std::hash::{Hash, Hasher};
-        let mut hash = vize_l0::micro_default_hasher!("canon.context.identity");
+        let mut hash = vize_shared_lib::micro_default_hasher!("canon.context.identity");
         (
             self.host_content,
             self.dependencies,
@@ -334,7 +334,7 @@ impl ContextFingerprint {
 
 fn overlay_content_identity(text: &str) -> u64 {
     use std::hash::{Hash, Hasher};
-    let mut input = vize_l0::micro_default_hasher!("canon.context.overlay_input");
+    let mut input = vize_shared_lib::micro_default_hasher!("canon.context.overlay_input");
     text.hash(&mut input);
     input.finish()
 }

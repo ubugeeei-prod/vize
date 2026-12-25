@@ -24,7 +24,7 @@ fn copy_declarations(source: &Path, destination: &Path) {
 }
 
 fn install_sdk(project: &Path) {
-    let source = workspace_root().join("npm/cli");
+    let source = workspace_root().join("cli/npm/vize");
     let destination = project.join("node_modules/vize");
     copy_declarations(&source, &destination);
     let mut manifest: serde_json::Value =

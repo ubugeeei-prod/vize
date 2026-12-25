@@ -2,7 +2,7 @@
 
 use alloc::boxed::Box;
 use oxc_parser::{AdmittedExpression, AdmittedParameters};
-use vize_l0::{Allocator, SourceBlock, Span};
+use vize_shared_lib::{Allocator, SourceBlock, Span};
 
 use super::{ForHead, ForHeadHole, parse_vue_for_head_once};
 use crate::embed::{

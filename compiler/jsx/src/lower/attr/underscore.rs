@@ -2,8 +2,8 @@
 
 use oxc_ast::ast::JSXAttribute;
 use oxc_span::Span;
-use vize_l0::{String, is_builtin_directive};
-use vize_relief::{DirectiveNode, PropNode, SimpleExpressionNode, SourceLocation};
+use vize_ast::{DirectiveNode, PropNode, SimpleExpressionNode, SourceLocation};
+use vize_shared_lib::{String, is_builtin_directive};
 
 use super::Lowerer;
 

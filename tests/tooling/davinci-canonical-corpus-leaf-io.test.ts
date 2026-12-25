@@ -10,9 +10,9 @@ import { fixture, metadataFailure } from "./support/canonical-leaf-fixture.ts";
 import {
   cycleOwner,
   resolveLogical,
-} from "../../tools/support/compat/github/canonical-corpus-logical-walk.ts";
-import { collectNativePhysical } from "../../tools/support/compat/github/canonical-corpus-native-walk.ts";
-import type { NativeObservation } from "../../tools/support/compat/github/canonical-corpus-types.ts";
+} from "../../.x/support/compat/github/canonical-corpus-logical-walk.ts";
+import { collectNativePhysical } from "../../.x/support/compat/github/canonical-corpus-native-walk.ts";
+import type { NativeObservation } from "../../.x/support/compat/github/canonical-corpus-types.ts";
 
 type StatArguments = Parameters<typeof fs.statSync>;
 type StatTail = StatArguments extends [unknown, ...infer Rest] ? Rest : never;

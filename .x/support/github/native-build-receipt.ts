@@ -16,6 +16,16 @@ const platformTags: Readonly<Record<string, string>> = {
   "x86_64-unknown-linux-musl": "linux-x64-musl",
 };
 
+/** Published platform packages keep the file names they have always had. */
+const publishedNames: Readonly<Record<string, string>> = {
+  vize_ffi: "vize-vitrine",
+  vize_tui: "vize-fresco",
+};
+
+export function binaryName(crateName: string): string {
+  return publishedNames[crateName] ?? crateName.split("_").join("-");
+}
+
 interface ReceiptContext {
   readonly output: string;
   readonly source: string;
@@ -60,7 +70,7 @@ export function finishNativeBuildReceipt(
   if (!nativeBuildToken || !/^[0-9a-f]{32}$/.test(nativeBuildToken)) {
     throw new Error("Native receipt requires this invocation's fresh build token");
   }
-  const nodeFile = `${crateName.replaceAll("_", "-")}.${platformTags[target]}.node`;
+  const nodeFile = `${binaryName(crateName)}.${platformTags[target]}.node`;
   const imagePath = path.join(packageDir, nodeFile);
   if (!fs.lstatSync(imagePath).isFile())
     throw new Error(`Native image must be a regular file: ${nodeFile}`);

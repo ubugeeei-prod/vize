@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { test } from "node:test";
-import { preparePublication } from "../../tools/benchmarks/scripts/publish-snapshot.mjs";
+import { preparePublication } from "../../.x/benchmarks/scripts/publish-snapshot.mjs";
 
 const root = resolve(import.meta.dirname, "../..");
 const read = (file: string) => readFileSync(resolve(root, file), "utf8");
@@ -12,7 +12,7 @@ const pages = ["", "ja/", "zh-CN/", "pt-BR/", "fr/"].map(
 
 void test("all five performance pages use canonical Markdown snapshot links from the real publisher", async () => {
   const outputs = await preparePublication(
-    JSON.parse(read("tools/benchmarks/results/tool-benchmark-latest.json")),
+    JSON.parse(read(".x/benchmarks/results/tool-benchmark-latest.json")),
     read,
   );
   for (const file of pages) {

@@ -1,6 +1,6 @@
 //! Genuine new ForKey captures; immutable older For packs stay separate.
 use super::*;
-use vize_l2::{op::Op, resolution::ForAliasRole};
+use vize_ir_l2::{op::Op, resolution::ForAliasRole};
 
 #[test]
 fn nine_whole_original_key_sources_capture_real_bindings_and_maps() -> Result<(), String> {
@@ -122,7 +122,8 @@ fn nine_whole_original_key_sources_capture_real_bindings_and_maps() -> Result<()
             let [interpolation] = file.native_interpolations() else {
                 return Err(cstr!("{id}: one actual key interpolation"));
             };
-            let vize_l2::file::NativeL2IrInterpolationState::Admitted(node) = interpolation.state()
+            let vize_ir_l2::file::NativeL2IrInterpolationState::Admitted(node) =
+                interpolation.state()
             else {
                 return Err(cstr!("{id}: attached original interpolation"));
             };
@@ -177,7 +178,7 @@ fn nine_whole_original_key_sources_capture_real_bindings_and_maps() -> Result<()
     let qualified = failures.is_empty() && emitted == 9;
     if let Some(path) = std::env::var_os("VIZE_NATIVE_ORIGINAL_FOR_KEY_SFC_DOM_CAPTURE") {
         std::fs::write(path, serde_json::to_vec_pretty(&serde_json::json!({
-            "schema":"vize.native-sfc.original-for-key-capture", "adapter":"vize_atelier_sfc::compile_native_selected_setup_sfc_dom",
+            "schema":"vize.native-sfc.original-for-key-capture", "adapter":"vize_compiler_sfc::compile_native_selected_setup_sfc_dom",
             "nativeGoldenComparisonPerformed":true,
             "qualification":if qualified { "current-complete-native-goldens-matched" } else { "failed-current-complete-native-goldens" },
             "sourceRevision":std::env::var("GITHUB_SHA").ok(),"fixtures":captures,"custody":custody,"attempts":attempts,

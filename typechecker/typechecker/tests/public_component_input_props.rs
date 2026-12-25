@@ -4,8 +4,8 @@
 use std::{path::Path, process::Command};
 
 use serde_json::{Value, json};
-use vize_canon::batch::generate_vue_content_mapper_transform;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
+use vize_typechecker::batch::generate_vue_content_mapper_transform;
 
 const FIXTURE: &str =
     include_str!("../../../tests/_fixtures/content-mapper/escaton-public-props-9498.json");

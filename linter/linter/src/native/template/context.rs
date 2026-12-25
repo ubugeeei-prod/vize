@@ -7,8 +7,8 @@ use super::{
 };
 use crate::{HelpLevel, LintDiagnostic, LintResult, Linter, Severity};
 use vize_carton::i18n::{Locale, t, t_fmt};
-use vize_l0::{SmallVec, Span, String, config::VueVersion};
-use vize_l1::markup::ComponentTagAnalysis;
+use vize_ir_l1::markup::ComponentTagAnalysis;
+use vize_shared_lib::{SmallVec, Span, String, config::VueVersion};
 
 mod event;
 mod formatted_attribute;
@@ -105,8 +105,8 @@ impl<'o, 'a> NativeTemplateLintContext<'o, 'a> {
     /// Equal source buffers/spans cannot substitute for component identity.
     ///
     /// ```compile_fail
-    /// use vize_l0::Span;
-    /// use vize_patina::native::template::NativeTemplateLintContext;
+    /// use vize_shared_lib::Span;
+    /// use vize_linter::native::template::NativeTemplateLintContext;
     /// fn raw(context: &mut NativeTemplateLintContext<'_, '_>) {
     ///     context.warn_attribute_with_help(Span::new(0, 1), "message", &[], "help");
     /// }
@@ -129,8 +129,8 @@ impl<'o, 'a> NativeTemplateLintContext<'o, 'a> {
     /// raw range or foreign-owner authority; configured severity still wins.
     ///
     /// ```compile_fail
-    /// use vize_l0::Span;
-    /// use vize_patina::native::template::NativeTemplateLintContext;
+    /// use vize_shared_lib::Span;
+    /// use vize_linter::native::template::NativeTemplateLintContext;
     /// fn raw(context: &mut NativeTemplateLintContext<'_, '_>) {
     ///     context.error_attribute_with_help(Span::new(0, 1), "message", &[], "help");
     /// }
@@ -160,8 +160,8 @@ impl<'o, 'a> NativeTemplateLintContext<'o, 'a> {
     /// stand in for this original checked header.
     ///
     /// ```compile_fail
-    /// use vize_l0::Span;
-    /// use vize_patina::native::template::NativeTemplateLintContext;
+    /// use vize_shared_lib::Span;
+    /// use vize_linter::native::template::NativeTemplateLintContext;
     /// fn raw(context: &mut NativeTemplateLintContext<'_, '_>) {
     ///     context.warn_void_element_with_help(Span::new(0, 7), "message", &[], "help");
     /// }
@@ -177,7 +177,7 @@ impl<'o, 'a> NativeTemplateLintContext<'o, 'a> {
         let range = self.element_opening_range(element)?;
         if !matches!(
             original.surface().close,
-            vize_l1::markup::ElementClose::NotExpected
+            vize_ir_l1::markup::ElementClose::NotExpected
         ) {
             return Err(NativeTemplateLintRefusal::UnsupportedContext { span: range });
         }

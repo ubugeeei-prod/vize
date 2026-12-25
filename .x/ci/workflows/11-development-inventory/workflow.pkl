@@ -8,9 +8,9 @@ on {
   pull_request {
     paths = List(
       ".github/workflows/11-development-inventory.yml",
-      "tools/ci/workflows/11-development-inventory/**",
-      "tools/ci/commands/development-inventory.ts",
-      "tools/support/security/development-inventory.ts",
+      ".x/ci/workflows/11-development-inventory/**",
+      ".x/ci/commands/development-inventory.ts",
+      ".x/support/security/development-inventory.ts",
       "tests/tooling/development-inventory.test.ts"
     )
   }
@@ -41,7 +41,7 @@ jobs {
       ci.command("Install frozen dependencies", "vp install --frozen-lockfile --prefer-offline")
       new Dynamic {
         name = "Record advisory matches without changing the production gate"
-        run = #"node tools/ci/commands/development-inventory.ts "$RUNNER_TEMP/dependency-inventory""#
+        run = #"node .x/ci/commands/development-inventory.ts "$RUNNER_TEMP/dependency-inventory""#
       }
       new Dynamic {
         name = "Retain complete audit and source receipts"

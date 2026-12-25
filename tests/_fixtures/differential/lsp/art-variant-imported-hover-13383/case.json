@@ -4,7 +4,7 @@
   "provenance": {
     "fixCommit": "0fd57ff91558f72568c34f401edd634de3fceced",
     "issue": 13383,
-    "witnessPath": "crates/vize_maestro/src/ide/diagnostics/art_variant_hover_after_diagnostics_tests.rs",
+    "witnessPath": "language_tools/server/src/ide/diagnostics/art_variant_hover_after_diagnostics_tests.rs",
     "inputOrigin": "The exact #13383 workspace: an Art variant template using an imported callable and its alias",
     "contractOrigin": "Complete stdio hovers after the on-open diagnostics pass; the checker signatures, not a `() => any` stand-in"
   },

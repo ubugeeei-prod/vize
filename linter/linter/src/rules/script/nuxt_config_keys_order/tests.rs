@@ -2,15 +2,15 @@ use super::{META, NuxtConfigKeysOrder};
 use crate::diagnostic::Severity;
 use crate::rules::script::{ScriptLintResult, ScriptLinter, ScriptRule};
 use serde_json::Value;
-use vize_l0::{String, ToCompactString, cstr};
+use vize_shared_lib::{String, ToCompactString, cstr};
 
 const CORPUS: &str = include_str!(
-    "../../../../../../npm/framework/nuxt-lint-config/test/nuxt-eslint-compat/fixtures/corpus.json"
+    "../../../../../adapters/nuxt-lint-config/test/nuxt-eslint-compat/fixtures/corpus.json"
 );
 const CORRECTED: &str =
     include_str!("../../../../tests/fixtures/issue-7963/original-nuxt-corpus-expected.json");
 const RECORDING: &str = include_str!(
-    "../../../../../../npm/framework/nuxt-lint-config/test/nuxt-eslint-compat/fixtures/nuxt-eslint-output.json"
+    "../../../../../adapters/nuxt-lint-config/test/nuxt-eslint-compat/fixtures/nuxt-eslint-output.json"
 );
 
 fn lint_at(source: &str, offset: usize) -> ScriptLintResult {

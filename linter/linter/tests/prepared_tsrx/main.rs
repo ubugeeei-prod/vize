@@ -4,9 +4,11 @@
 )]
 
 use std::{fs, path::Path};
-use vize_l1_to_l2::lower::tsrx::{RegionLowering, with_prepared};
-use vize_l4::lang::tsrx::{CompileOptions, Compiled, Failure, Target, compile, compile_prepared};
-use vize_patina::{HelpLevel, LintPreset, LintResult, Linter, Locale};
+use vize_compiler_emitter::lang::tsrx::{
+    CompileOptions, Compiled, Failure, Target, compile, compile_prepared,
+};
+use vize_ir_l1_to_l2::lower::tsrx::{RegionLowering, with_prepared};
+use vize_linter::{HelpLevel, LintPreset, LintResult, Linter, Locale};
 
 mod profile;
 
@@ -38,8 +40,8 @@ fn same(before: &Products, after: &Products, filename: &str) {
     // LintResult's derived Debug includes the full labels, optional help, fix
     // edits, severities and both counts. The compiler result has structural Eq.
     assert_eq!(
-        vize_l0::cstr!("{:?}", before.0),
-        vize_l0::cstr!("{:?}", after.0),
+        vize_shared_lib::cstr!("{:?}", before.0),
+        vize_shared_lib::cstr!("{:?}", after.0),
         "{filename}"
     );
     assert_eq!(&before.1, &after.1, "{filename}");
@@ -99,7 +101,10 @@ fn all_readers_observe_the_same_host_expressions_and_original_product_refusals()
                         .with_help_level(HelpLevel::Full);
                     let actual = linter.lint_prepared_tsrx(&stages, "Same.tsrx");
                     let expected = linter.lint_tsrx(source, "Same.tsrx");
-                    assert_eq!(vize_l0::cstr!("{actual:?}"), vize_l0::cstr!("{expected:?}"));
+                    assert_eq!(
+                        vize_shared_lib::cstr!("{actual:?}"),
+                        vize_shared_lib::cstr!("{expected:?}")
+                    );
                 }
             }
             assert_eq!(

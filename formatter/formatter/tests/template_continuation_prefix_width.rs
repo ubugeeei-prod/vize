@@ -2,8 +2,8 @@
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use std::{error::Error, fs, path::Path};
-use vize_glyph::{FormatOptions, format_sfc};
-use vize_l0::String;
+use vize_formatter::{FormatOptions, format_sfc};
+use vize_shared_lib::String;
 
 #[derive(Deserialize)]
 struct Corpus {
@@ -21,10 +21,10 @@ struct Case {
     options: FormatOptions,
 }
 
-fn sha256(bytes: &[u8]) -> vize_l0::String {
-    let mut hex = vize_l0::String::with_capacity(64);
+fn sha256(bytes: &[u8]) -> vize_shared_lib::String {
+    let mut hex = vize_shared_lib::String::with_capacity(64);
     for byte in Sha256::digest(bytes) {
-        hex.push_str(vize_l0::cstr!("{byte:02x}").as_str());
+        hex.push_str(vize_shared_lib::cstr!("{byte:02x}").as_str());
     }
     hex
 }

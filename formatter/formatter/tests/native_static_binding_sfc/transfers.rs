@@ -1,13 +1,13 @@
 use super::{options, selected};
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     Doc, LineEnding, NativeTemplateRefusal, NativeTemplateValuePolicy,
     ObservedNativeTemplateFailureParts, ObservedNativeTemplateRefusal,
     observed_native_template_document_with_policy, print,
 };
-use vize_l0::{Allocator, Span};
-use vize_l1::markup::{
+use vize_ir_l1::markup::{
     AttributeExpression, AttributeOperandError, InterpolationOperand, SelectedTemplateComponent,
 };
+use vize_shared_lib::{Allocator, Span};
 
 #[test]
 fn complete_named_document_transfer_keeps_all_three_original_families_and_old_four_part_schema() {

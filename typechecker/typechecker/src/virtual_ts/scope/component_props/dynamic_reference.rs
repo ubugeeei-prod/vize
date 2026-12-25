@@ -2,7 +2,7 @@
 
 use oxc_ast::ast::Expression;
 use vize_carton::{String, append};
-use vize_croquis::analysis::ComponentUsage;
+use vize_semantic::analysis::ComponentUsage;
 
 use crate::virtual_ts::component_reference::resolved_exact_component_binding_reference;
 

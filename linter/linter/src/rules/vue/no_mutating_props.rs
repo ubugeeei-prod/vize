@@ -29,11 +29,11 @@ use self::scope::PropScope;
 use crate::context::LintContext;
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_croquis::facts::{Analysis, AnalysisConsumer, Bindings, Demand};
-use vize_l0::FxHashSet;
-use vize_l0::String;
-use vize_l0::cstr;
-use vize_relief::RootNode;
+use vize_ast::RootNode;
+use vize_semantic::facts::{Analysis, AnalysisConsumer, Bindings, Demand};
+use vize_shared_lib::FxHashSet;
+use vize_shared_lib::String;
+use vize_shared_lib::cstr;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-mutating-props",

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { verifyPartitionBenchLayout } from "../../tools/benchmarks/scripts/partition-weight-layout.ts";
+import { verifyPartitionBenchLayout } from "../../.x/benchmarks/scripts/partition-weight-layout.ts";
 
 void test("ordinary partition benchmark layout preserves bodies and rejects source drift", () => {
   const before = {

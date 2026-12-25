@@ -9,7 +9,7 @@ use crate::{Allocator, Box, Vec};
 /// # Example
 ///
 /// ```
-/// use vize_l0::{Allocator, Box, CloneIn};
+/// use vize_shared_lib::{Allocator, Box, CloneIn};
 ///
 /// let allocator = Allocator::default();
 /// let allocator = &allocator;

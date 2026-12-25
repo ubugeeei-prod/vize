@@ -8,7 +8,7 @@ use crate::lsp_client::{CorsaProjectClient, session::uri_document_identifier};
 use corsa::{api::TypeResponse, runtime::block_on};
 use serde_json::json;
 use std::path::Path;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 mod capture;
 mod shape;

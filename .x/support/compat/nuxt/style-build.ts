@@ -10,9 +10,9 @@ import { freePort } from "./host-types.ts";
 
 const root = fileURLToPath(new URL("../../../../", import.meta.url));
 const fixture = path.join(root, "tests/_fixtures/_projects/nuxt-scoped-style-build");
-const candidate = path.join(root, "npm/builder/vite/dist");
+const candidate = path.join(root, "builders/vite/dist");
 const nuxtPackageRoot = path.join(fixture, "node_modules/@vizejs/nuxt");
-const candidateNuxt = path.join(root, "npm/framework/nuxt/dist");
+const candidateNuxt = path.join(root, "builders/nuxt/dist");
 const artifacts = path.resolve(process.argv[2] ?? path.join(os.tmpdir(), "vize-nuxt-style-build"));
 fs.mkdirSync(artifacts, { recursive: true });
 const packageRoot = path.join(fixture, "node_modules/@vizejs/vite-plugin");

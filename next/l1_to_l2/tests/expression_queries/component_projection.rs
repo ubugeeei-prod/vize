@@ -1,10 +1,10 @@
 //! Materialize the complete authored import product from either reader.
 use vize_atelier_core::Parser;
-use vize_croquis::{Croquis, Drawer, DrawerOptions, facts::component_identity};
-use vize_l0::{Allocator, Span};
-use vize_l1_to_l2::native_file::{
+use vize_ir_l1_to_l2::native_file::{
     ComponentImportRefusal, NativeSfcObservation, SetupComponentImports,
 };
+use vize_semantic::{Croquis, Drawer, DrawerOptions, facts::component_identity};
+use vize_shared_lib::{Allocator, Span};
 
 #[derive(Debug, PartialEq, Eq)]
 pub(super) struct Site {
@@ -34,12 +34,12 @@ pub(super) fn retained_product(imports: &SetupComponentImports<'_, '_>) -> Vec<S
 }
 
 pub(super) fn draw(source: &str) -> (Croquis, u32, usize) {
-    let descriptor = vize_atelier_sfc::parse_sfc(source, Default::default()).unwrap();
+    let descriptor = vize_compiler_sfc::parse_sfc(source, Default::default()).unwrap();
     draw_descriptor(&descriptor)
 }
 
 pub(super) fn draw_descriptor(
-    descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
+    descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
 ) -> (Croquis, u32, usize) {
     let template = descriptor.template.as_ref().unwrap();
     let arena = Allocator::new();

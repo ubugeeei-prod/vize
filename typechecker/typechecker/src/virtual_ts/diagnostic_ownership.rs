@@ -7,7 +7,7 @@
 use std::{cell::RefCell, ops::Range};
 
 use vize_carton::FxHashSet;
-use vize_croquis::croquis::{ComponentUsage, PassedProp};
+use vize_semantic::croquis::{ComponentUsage, PassedProp};
 
 mod contextual;
 pub(crate) use contextual::contextual_prop_facts;

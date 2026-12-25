@@ -4,7 +4,7 @@ use alloc::vec::Vec;
 use core::cell::RefCell;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_l0::{Allocator, SourceRoot, Span};
+use vize_shared_lib::{Allocator, SourceRoot, Span};
 
 struct Events<'f> {
     label: u8,

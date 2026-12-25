@@ -1,8 +1,8 @@
 //! Complete independent #7876 closing outputs, changed flags and three fixed points.
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
-use vize_glyph::{FormatOptions, format_sfc};
-use vize_l0::String;
+use vize_formatter::{FormatOptions, format_sfc};
+use vize_shared_lib::String;
 
 #[derive(Deserialize)]
 struct Corpus {
@@ -23,7 +23,7 @@ struct Case {
 fn digest(bytes: &[u8]) -> String {
     let mut hex = String::with_capacity(64);
     for byte in Sha256::digest(bytes) {
-        hex.push_str(vize_l0::cstr!("{byte:02x}").as_str());
+        hex.push_str(vize_shared_lib::cstr!("{byte:02x}").as_str());
     }
     hex
 }

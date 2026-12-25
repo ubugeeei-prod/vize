@@ -5,13 +5,13 @@ use super::named_dynamic_reference;
 use crate::virtual_ts::SharedNames;
 use crate::virtual_ts::script_facts::{self, ScriptBindings};
 use vize_carton::{camelize, capitalize};
-use vize_croquis::analysis::ComponentUsage;
+use vize_semantic::analysis::ComponentUsage;
 
 pub(in crate::virtual_ts::scope) fn collect_checkable_usages(
     ctx: &ComponentPropsContext<'_, '_>,
 ) -> Vec<(usize, ComponentUsage)> {
     let external_template_bindings = &ctx.options.external_template_bindings;
-    let usages = vize_croquis::facts::component_usage_slice(ctx.summary);
+    let usages = vize_semantic::facts::component_usage_slice(ctx.summary);
     if usages.is_empty() {
         return Vec::new();
     }
@@ -65,7 +65,7 @@ pub(in crate::virtual_ts::scope) fn component_usage_has_checkable_binding(
     }
     external
         || component_binding_check.allows(name)
-        || vize_croquis::drawer::is_dynamic_component_alias(name)
+        || vize_semantic::drawer::is_dynamic_component_alias(name)
 }
 
 pub(in crate::virtual_ts::scope) fn has_script_binding(

@@ -1,11 +1,6 @@
 //! Genuine File-owned For receipts, without loop output admission.
 
-use vize_l0::{
-    Allocator,
-    config::{VueDialect, VueVersion},
-    cstr,
-};
-use vize_l1::{
+use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     embed::{
         EmbedSource,
@@ -13,14 +8,19 @@ use vize_l1::{
     },
     markup::{SelectedTemplateComponent, SurfaceParseOptions},
 };
-use vize_l2::{
+use vize_ir_l2::{
     lang::js::{NativeTemplateL2Ir, NativeTemplateOwner},
     op::{Op, OriginalForOp},
 };
-use vize_l3::decision::{
+use vize_ir_l3::decision::{
     ControlKind, StaticLevel, build_dom_decisions, build_dom_file_decisions,
     dom::{DomUnsupported, LiteralExpressions},
     template::build_template_dom_decisions,
+};
+use vize_shared_lib::{
+    Allocator,
+    config::{VueDialect, VueVersion},
+    cstr,
 };
 
 mod original_for_decision_cases;

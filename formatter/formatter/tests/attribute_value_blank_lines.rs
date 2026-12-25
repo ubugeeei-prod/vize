@@ -1,7 +1,7 @@
 //! A blank line inside a multi-line attribute value is written empty, like
 //! every other blank line in the file, instead of carrying the attribute's
 //! indentation as trailing whitespace.
-use vize_glyph::{EndOfLine, FormatOptions, format_sfc};
+use vize_formatter::{EndOfLine, FormatOptions, format_sfc};
 
 fn check_options() -> FormatOptions {
     FormatOptions {
@@ -11,7 +11,7 @@ fn check_options() -> FormatOptions {
 }
 
 fn assert_fixed_point(input: &str, expected: &str, options: &FormatOptions) {
-    let mut current: vize_l0::String = input.into();
+    let mut current: vize_shared_lib::String = input.into();
     for pass in 0..3 {
         let result = format_sfc(&current, options).expect("format");
         assert_eq!(result.code.as_str(), expected, "pass {pass}");

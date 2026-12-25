@@ -10,12 +10,12 @@
 //! like the reference's props restructure.
 
 use alloc::vec::Vec;
-use vize_l0::pass::NoObserver;
-use vize_l0::{Allocator, Span, String};
-use vize_l1::markup::tsrx::TsrxModule;
-use vize_l1_to_l2::pass::{TransformProfile, run_transform_with_profile};
-use vize_l1_to_l2::{LegacyCaps, Lowered};
-use vize_l2::lang::tsrx::TsrxL2Templates;
+use vize_ir_l1::markup::tsrx::TsrxModule;
+use vize_ir_l1_to_l2::pass::{TransformProfile, run_transform_with_profile};
+use vize_ir_l1_to_l2::{LegacyCaps, Lowered};
+use vize_ir_l2::lang::tsrx::TsrxL2Templates;
+use vize_shared_lib::pass::NoObserver;
+use vize_shared_lib::{Allocator, Span, String};
 
 use super::component::{self, Component, Form};
 use super::names::{Names, Use};
@@ -241,7 +241,7 @@ fn options(out: &mut String, props: &Props<'_>) {
             if index > 0 {
                 out.push_str(", ");
             }
-            vize_l0::js_string::push_js_string_literal(out, key);
+            vize_shared_lib::js_string::push_js_string_literal(out, key);
             if object {
                 out.push_str(": ");
                 match options {

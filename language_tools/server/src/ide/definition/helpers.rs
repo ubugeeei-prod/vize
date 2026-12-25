@@ -8,7 +8,7 @@
 use std::path::PathBuf;
 
 use tower_lsp::lsp_types::Url;
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 use super::{IdeContext, component_model};
 

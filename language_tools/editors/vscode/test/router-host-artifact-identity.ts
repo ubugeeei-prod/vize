@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { spawnSync } from "node:child_process";
-import { validateBuildReceipt } from "../../../tests/differential/build-receipt.ts";
+import { validateBuildReceipt } from "../../../../tests/differential/build-receipt.ts";
 
 export function fileIdentity(file: string) {
   const bytes = fs.readFileSync(file);

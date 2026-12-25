@@ -62,7 +62,9 @@ impl CorsaProjectClient {
                     .raw_json_request("getSourceFileNames", request),
             ) {
                 Ok(value) => json!({"status":"ok","wholeResponse":value}),
-                Err(error) => json!({"status":"error","wholeError":vize_l0::cstr!("{error}")}),
+                Err(error) => {
+                    json!({"status":"error","wholeError":vize_shared_lib::cstr!("{error}")})
+                }
             };
             match corsa::runtime::block_on(session.client().parse_config_file(
                 corsa::api::DocumentIdentifier::from(session.project().config_file_name.as_str()),
@@ -71,7 +73,9 @@ impl CorsaProjectClient {
                     receipt["normalizedRequestedOptions"] = parsed.options;
                     receipt["normalizedRequestedFiles"] = json!(parsed.file_names);
                 }
-                Err(error) => receipt["observationError"] = json!(vize_l0::cstr!("{error}")),
+                Err(error) => {
+                    receipt["observationError"] = json!(vize_shared_lib::cstr!("{error}"))
+                }
             }
         } else {
             receipt["mode"] = json!("unknown");

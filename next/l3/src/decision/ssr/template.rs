@@ -2,12 +2,12 @@
 
 use super::{SsrAnalysis, SsrL2IrAnalysis};
 use crate::decision::{DecisionBuildError, DecisionTables};
-use vize_l0::Span;
-use vize_l2::{
+use vize_ir_l2::{
     artifact::L2Template,
     file::L2Ir,
     lang::js::{NativeTemplateL2Ir, NativeTemplateView},
 };
+use vize_shared_lib::Span;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SsrTemplateBuildError {
@@ -23,31 +23,31 @@ pub enum SsrTemplateBuildError {
 ///
 /// A complete neutral File cannot mint original-template output authority:
 /// ```compile_fail
-/// use vize_l2::file::L2Ir;
-/// use vize_l3::decision::ssr::build_template_ssr_decisions;
+/// use vize_ir_l2::file::L2Ir;
+/// use vize_ir_l3::decision::ssr::build_template_ssr_decisions;
 /// fn promote(l2ir: &L2Ir<'_>) { let _ = build_template_ssr_decisions(l2ir); }
 /// ```
 /// Diagnostic SSR analysis cannot construct this receipt:
 /// ```compile_fail
-/// use vize_l3::decision::ssr::{SsrL2IrAnalysis, TemplateSsrAnalysis};
+/// use vize_ir_l3::decision::ssr::{SsrL2IrAnalysis, TemplateSsrAnalysis};
 /// fn forge<'f, 'a>(analysis: SsrL2IrAnalysis<'f, 'a>) {
 ///     let _ = TemplateSsrAnalysis { analysis };
 /// }
 /// ```
 /// The neutral analysis and original completion capability remain private:
 /// ```compile_fail
-/// use vize_l3::decision::ssr::{SsrL2IrAnalysis, TemplateSsrAnalysis};
+/// use vize_ir_l3::decision::ssr::{SsrL2IrAnalysis, TemplateSsrAnalysis};
 /// fn detach<'f, 'a>(receipt: TemplateSsrAnalysis<'f, 'a>)
 ///     -> SsrL2IrAnalysis<'f, 'a> { receipt.analysis }
 /// ```
 /// ```compile_fail
-/// use vize_l3::decision::ssr::TemplateSsrAnalysis;
+/// use vize_ir_l3::decision::ssr::TemplateSsrAnalysis;
 /// fn duplicate(receipt: TemplateSsrAnalysis<'_, '_>) { let _ = receipt.clone(); }
 /// ```
 /// The original owner cannot be dropped while the result remains live:
 /// ```compile_fail
-/// use vize_l2::lang::js::NativeTemplateL2Ir;
-/// use vize_l3::decision::ssr::build_template_ssr_decisions;
+/// use vize_ir_l2::lang::js::NativeTemplateL2Ir;
+/// use vize_ir_l3::decision::ssr::build_template_ssr_decisions;
 /// fn discard(owner: NativeTemplateL2Ir<'_>) {
 ///     let receipt = build_template_ssr_decisions(owner.view().unwrap()).unwrap();
 ///     drop(owner);

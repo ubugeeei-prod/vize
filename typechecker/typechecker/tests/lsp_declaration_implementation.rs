@@ -3,8 +3,8 @@
 #![expect(clippy::disallowed_types, reason = "fixtures use std strings")]
 use std::path::{Path, PathBuf};
 
-use vize_canon::{CorsaBridge, CorsaBridgeConfig, LspLocation};
-use vize_l0::ToCompactString;
+use vize_shared_lib::ToCompactString;
+use vize_typechecker::{CorsaBridge, CorsaBridgeConfig, LspLocation};
 
 #[test]
 fn bridge_requests_implementation_from_corsa_tsgo() {

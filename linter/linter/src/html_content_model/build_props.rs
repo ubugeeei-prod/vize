@@ -11,8 +11,8 @@
 //! model name it writes, camelized; a spread (`v-bind="obj"`, `v-on="obj"`)
 //! or a dynamic argument makes the usage opaque — every prop may be passed.
 
-use vize_l0::CompactString;
-use vize_relief::{ExpressionNode, PropNode};
+use vize_ast::{ExpressionNode, PropNode};
+use vize_shared_lib::CompactString;
 
 use super::skeleton::{PropFacts, Skeleton, component_usage_name};
 use crate::markup::MarkupElement;
@@ -83,7 +83,7 @@ impl PropRecorder {
         self.depth += u32::from(scoped);
     }
 
-    fn passed(&mut self, node: &vize_relief::ElementNode<'_>, usage: u32) {
+    fn passed(&mut self, node: &vize_ast::ElementNode<'_>, usage: u32) {
         for prop in &node.props {
             let name = match prop {
                 PropNode::Attribute(attr) => camelize(attr.name, ""),

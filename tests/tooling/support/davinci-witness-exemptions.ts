@@ -2,7 +2,7 @@
 // ledger, derive it mechanically from the Rust sources, and compare it with
 // the base revision so it can only shrink.
 //
-// Contract (`docs/davinci/plan/phase-4-tasks-later.md#p4-6a`): a producer that
+// Contract (`docs/next/plan/phase-4-tasks-later.md#p4-6a`): a producer that
 // predates the witness SDK reports errors through
 // `Diagnostic::legacy_error(&EXEMPTION, ..)`, where `EXEMPTION` is a named
 // `static` declared with `Exemption::new("<producer>", "<code>")`. A row is
@@ -12,8 +12,9 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
+import { rustPackages } from "../../../.x/support/repository-layout.ts";
 
-export const inventoryRelative = "docs/davinci/plan/witness-exemptions.tsv";
+export const inventoryRelative = "docs/next/plan/witness-exemptions.tsv";
 export const inventoryHeader = "producer\tcode\texempt";
 
 export type ExemptionRow = { producer: string; code: string; exempt: number };
@@ -24,7 +25,11 @@ const declaration =
   /^\s*(?:pub(?:\([^)]*\))?\s+)?static\s+(?<ident>[A-Z][A-Z0-9_]*)\s*:\s*Exemption\s*=\s*Exemption::new\("(?<producer>[^"]*)",\s*"(?<code>[^"]*)"\);\s*$/u;
 
 // Exemption producer names are persistent ratchet identities, independent of crate paths.
-const historicalProducers: Readonly<Record<string, string>> = { vize_l1_to_l2: "vize_s1_to_s2" };
+const historicalProducers: Readonly<Record<string, string>> = {
+  vize_ast: "vize_relief",
+  vize_ir_l1_to_l2: "vize_s1_to_s2",
+  vize_linter: "vize_patina",
+};
 
 const key = (row: { producer: string; code: string }): string => `${row.producer}\t${row.code}`;
 
@@ -43,8 +48,8 @@ export interface ContractTable {
 export const contractTables: readonly ContractTable[] = [
   {
     producer: "vize_patina",
-    constructor: "crates/vize_patina/src/rule_contracts.rs",
-    rows: "crates/vize_patina/src/rule_contracts/table.rs",
+    constructor: "linter/linter/src/rule_contracts.rs",
+    rows: "linter/linter/src/rule_contracts/table.rs",
   },
 ];
 
@@ -108,7 +113,7 @@ function codeLines(file: string): Array<{ line: number; text: string }> {
 }
 
 /**
- * Derive the inventory from `crates/<crate>/src/**` under `root`: every
+ * Derive the inventory from the `src` folder of every Rust package under `root`: every
  * `Exemption::new` must be a named-static declaration whose producer is its
  * crate, and each declaration's row counts its `&NAME` construction sites.
  */
@@ -134,13 +139,9 @@ export function deriveInventory(
       }
     }
   }
-  const crates = ["crates", "davinci"].flatMap((directory) =>
-    (fs.existsSync(path.join(root, directory)) ? fs.readdirSync(path.join(root, directory)) : [])
-      .sort()
-      .map((crate) => ({ directory, crate })),
-  );
-  for (const { directory, crate } of crates) {
-    const files = rustFiles(path.join(root, directory, crate, "src"));
+  const crates = rustPackages(root).toSorted((left, right) => (left.name < right.name ? -1 : 1));
+  for (const { directory, name: crate } of crates) {
+    const files = rustFiles(path.join(root, directory, "src"));
     const declared: Array<ExemptionRow & { ident: string; at: string }> = [];
     for (const file of files) {
       const relative = path.relative(root, file);

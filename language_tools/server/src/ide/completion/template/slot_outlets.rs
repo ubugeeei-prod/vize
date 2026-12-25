@@ -2,12 +2,12 @@
 
 use std::collections::BTreeSet;
 
-use vize_relief::{ElementNode, PropNode, RootNode, TemplateChildNode};
+use vize_ast::{ElementNode, PropNode, RootNode, TemplateChildNode};
 
 #[cfg(test)]
 pub(super) fn extract_template_slot_names(template: &str) -> Vec<String> {
-    let allocator = vize_l0::Allocator::new();
-    let (root, _) = vize_armature::parse(&allocator, template);
+    let allocator = vize_shared_lib::Allocator::new();
+    let (root, _) = vize_parser::parse(&allocator, template);
     extract_slot_names_from_root(&root)
 }
 

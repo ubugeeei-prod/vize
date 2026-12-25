@@ -7,13 +7,13 @@
 
 use vize_atelier_core::parser::parse_with_options as old_parse_with_options;
 use vize_atelier_core::{ParserOptions, TransformOptions, transform};
-use vize_l0::Allocator;
-use vize_l0::config::VueVersion;
-use vize_l0::diag::Severity;
-use vize_l0::pass::NoObserver;
-use vize_l1_to_l2::LegacyCaps;
-use vize_l1_to_l2::pass::run_transform;
-use vize_l2::dump::Page as L2Page;
+use vize_ir_l1_to_l2::LegacyCaps;
+use vize_ir_l1_to_l2::pass::run_transform;
+use vize_ir_l2::dump::Page as L2Page;
+use vize_shared_lib::Allocator;
+use vize_shared_lib::config::VueVersion;
+use vize_shared_lib::diag::Severity;
+use vize_shared_lib::pass::NoObserver;
 
 use super::{
     Counters, checks, hoist, hoist_old, l2_lane, old_lane, slots, slots_old, surface_check,
@@ -41,7 +41,7 @@ pub fn compare_with(name: &str, source: &str, counters: &mut Counters, dialect: 
     // Legacy lane: the shipped parse + transform.
     //
     // `is_pre_tag` takes the shipped DOM configuration
-    // (`crates/vize_atelier_dom/src/compile/stage_options.rs`) so both
+    // (`compiler/vdom/src/compile/stage_options.rs`) so both
     // lanes exempt `<pre>` from whitespace condensing the same way — the
     // default `|_| false` would condense inside `<pre>`, which no shipped
     // compile does. It feeds only the condense strategy, so every
@@ -128,8 +128,8 @@ pub fn compare_with(name: &str, source: &str, counters: &mut Counters, dialect: 
     // L2 lane: L1 parse -> L1-to-L2 lower -> the L2 passes through
     // the P2-2 pass manager (verifier between passes in debug).
     let l2_allocator = Allocator::new();
-    let (tree, surface_errors) = vize_l1::markup::parse(&l2_allocator, source);
-    let mut lowered = vize_l1_to_l2::lower_with_caps(
+    let (tree, surface_errors) = vize_ir_l1::markup::parse(&l2_allocator, source);
+    let mut lowered = vize_ir_l1_to_l2::lower_with_caps(
         &l2_allocator,
         &tree,
         &surface_errors,
@@ -219,9 +219,9 @@ pub fn compare_with(name: &str, source: &str, counters: &mut Counters, dialect: 
     } else {
         let mut scan = hoist_old::TemplateScan::default();
         hoist_old::scan_template(&root.children, &mut scan);
-        let mut old_shape = vize_l0::String::default();
+        let mut old_shape = vize_shared_lib::String::default();
         hoist_old::shape_of(&root.children, &mut old_shape);
-        let mut l2_shape = vize_l0::String::default();
+        let mut l2_shape = vize_shared_lib::String::default();
         hoist::shape_of_l2(&folio.ops, &mut l2_shape);
         if scan.classifier {
             counters.hoist.classifier_templates += 1;
@@ -264,7 +264,7 @@ fn transform_options(dialect: VueVersion, hoist_static: bool) -> TransformOption
     }
 }
 
-fn blocks_l2_comparison(diagnostic: &vize_l0::diag::Diagnostic) -> bool {
+fn blocks_l2_comparison(diagnostic: &vize_shared_lib::diag::Diagnostic) -> bool {
     diagnostic.severity() == Severity::Error
-        && diagnostic.message.as_str() != vize_l1_to_l2::pass::vif::SAME_KEY_MESSAGE
+        && diagnostic.message.as_str() != vize_ir_l1_to_l2::pass::vif::SAME_KEY_MESSAGE
 }

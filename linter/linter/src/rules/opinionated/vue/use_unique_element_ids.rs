@@ -48,8 +48,8 @@ use crate::diagnostic::Severity;
 use crate::ir::ByteRange;
 use crate::markup::{MarkupContext, MarkupElement, MarkupRule, MarkupTraversal};
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_l0::cstr;
-use vize_relief::ElementNode;
+use vize_ast::ElementNode;
+use vize_shared_lib::cstr;
 
 static META: RuleMeta = RuleMeta {
     name: "vue/use-unique-element-ids",

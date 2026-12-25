@@ -9,8 +9,8 @@ import { fileURLToPath } from "node:url";
 import {
   materializeReferenceTree,
   referenceDirectory,
-} from "../../npm/linter/oxlint/scripts/n8n-reference-tree.ts";
-import { referenceSource } from "../../npm/linter/oxlint/scripts/n8n-reference-source.mjs";
+} from "../../linter/adapters/oxlint/scripts/n8n-reference-tree.ts";
+import { referenceSource } from "../../linter/adapters/oxlint/scripts/n8n-reference-source.mjs";
 
 const repository = fileURLToPath(new URL("../../", import.meta.url));
 const git = (cwd: string, ...args: string[]) =>
@@ -89,7 +89,7 @@ await test("the immutable reference uses its historical directory and preserves 
 });
 
 await test("an empty historical directory fails before any package build can start", async (t) => {
-  const source = project(t, ["npm/linter/oxlint/package.json"]);
+  const source = project(t, ["linter/adapters/oxlint/package.json"]);
   const root = temporary(t);
   await assert.rejects(materializeReferenceTree(source, root, "HEAD"), /source must not be empty/);
   assert.deepEqual(fs.readdirSync(root), []);

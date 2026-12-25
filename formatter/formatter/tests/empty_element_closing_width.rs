@@ -1,9 +1,9 @@
 //! An empty element prints `></tag>` on its start-tag line, so the closing tag
 //! counts toward that line's width exactly like ` />` on a self-closing tag.
-use vize_glyph::{EndOfLine, FormatOptions, FormatPreset, format_sfc};
+use vize_formatter::{EndOfLine, FormatOptions, FormatPreset, format_sfc};
 
 fn assert_fixed_point(input: &str, expected: &str, options: &FormatOptions) {
-    let mut current: vize_l0::String = input.into();
+    let mut current: vize_shared_lib::String = input.into();
     for pass in 0..3 {
         let result = format_sfc(&current, options).expect("format");
         assert_eq!(result.code.as_str(), expected, "pass {pass}");

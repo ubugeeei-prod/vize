@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/checks/pr-rust-differential.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/workflows/checks/pr-rust-differential.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Required Rust differential checks
 on:
   workflow_call:
@@ -57,16 +57,16 @@ jobs:
       - name: Install Pkl CLI
         run: npm install --global @pkl-community/pkl@0.27.2
       - name: Install product oracle dependencies
-        run: node tools/support/github/vp-install.ts --filter vize-workspace --filter './tests...' --filter './npm/ui...'
+        run: node .x/support/github/vp-install.ts --filter vize-workspace --filter './tests...' --filter './ui/ui...'
       - name: Hydrate pinned Element Plus fixture
         if: ${{ matrix.elementPlus }}
-        run: node tools/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures element-plus
+        run: node .x/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures element-plus
       - name: Materialize affected Rust plan
         run: . "${{ env.VIZE_CI_FILES }}/materialize-affected-rust-plan.sh"
       - name: Run affected feature and production corpora
         if: ${{ matrix.lane != 'navigation' && matrix.lane != 'none' }}
         env: { DIFFERENTIAL_LANE: "${{ matrix.lane }}" }
-        run: node tools/support/compat/github/rust-differential-lanes.ts "$DIFFERENTIAL_LANE" "$RUNNER_TEMP/rust-plan.json"
+        run: node .x/support/compat/github/rust-differential-lanes.ts "$DIFFERENTIAL_LANE" "$RUNNER_TEMP/rust-plan.json"
       - name: Test native Program and Vue navigation responses
         id: navigation
         if: ${{ matrix.lane == 'navigation' }}
@@ -76,7 +76,7 @@ jobs:
         env:
           NAVIGATION_OUTCOME: ${{ steps.navigation.outcome == 'success' && 'passed' || (steps.navigation.outcome == 'skipped' && 'skipped' || 'failed') }}
         run: >-
-          node tools/support/compat/github/rust-test-cases.ts record --label "Native Program and Vue navigation responses" --path crates/vize_maestro --outcome "$NAVIGATION_OUTCOME"
+          node .x/support/compat/github/rust-test-cases.ts record --label "Native Program and Vue navigation responses" --path language_tools/server --outcome "$NAVIGATION_OUTCOME"
       - name: Require Rust differential test cases
         id: cases
         if: ${{ !cancelled() && matrix.lane != 'none' }}

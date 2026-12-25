@@ -1,10 +1,10 @@
 //! Whole original direct-child modules and refusal packets; never a substring oracle.
-use vize_atelier_sfc::{
+use vize_compiler_emitter::targets::ssr::SsrErrorKind;
+use vize_compiler_sfc::{
     NativeSetupSsrSfcCompileError, NativeSsrSfcCompileOptions, compile_native_setup_ssr_sfc,
 };
-use vize_l0::Allocator;
-use vize_l3::decision::ssr::build_selected_setup_ssr_decisions;
-use vize_l4::targets::ssr::SsrErrorKind;
+use vize_ir_l3::decision::ssr::build_selected_setup_ssr_decisions;
+use vize_shared_lib::Allocator;
 
 fn inputs() -> serde_json::Value {
     serde_json::from_str(include_str!(
@@ -191,7 +191,7 @@ fn equal_source_foreign_setup_bindings_cannot_substitute_for_the_original_owner(
     assert!(setup_a.binding(binding_b).is_err());
     assert!(setup_b.binding(binding_a).is_err());
     assert!(!binding_a.same_owner(binding_b));
-    let vize_l2::file::NativeL2IrInterpolationState::Admitted(node_a) =
+    let vize_ir_l2::file::NativeL2IrInterpolationState::Admitted(node_a) =
         setup_a.l2ir().native_interpolations()[0].state()
     else {
         panic!("original node")

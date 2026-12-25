@@ -1,7 +1,7 @@
 use super::scoped_tests::verify_css_map;
 use super::{NativeSfcCompileError, NativeSfcCompileOptions, compile_native_sfc};
 use crate::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 #[test]
 fn three_original_class_list_sfc_modules_css_maps_and_scope_id_match_whole_contracts() {

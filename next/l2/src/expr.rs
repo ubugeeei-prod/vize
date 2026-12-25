@@ -19,7 +19,7 @@
 //!   classes P1-5/P1-9 measured, with **pessimal documented semantics from
 //!   day one** (the imported LLVM `undef`/`poison` rule - see
 //!   [`opaque`]'s module docs for the laws, and
-//!   `docs/davinci/plan/phase-2-records/p2-5b.md` for the decision record
+//!   `docs/next/plan/phase-2-records/p2-5b.md` for the decision record
 //!   and the measurement that picked this resolution).
 //!
 //! # No equality, on purpose
@@ -50,7 +50,7 @@ pub use foreign::{ForeignExpr, ForeignInfo};
 pub use js::JsExpr;
 pub use opaque::{OpaqueExpr, OpaqueReason};
 
-use vize_l0::{Allocator, Span};
+use vize_shared_lib::{Allocator, Span};
 
 /// One expression position's reference: retained JS AST, foreign dialect,
 /// or the classified escape.

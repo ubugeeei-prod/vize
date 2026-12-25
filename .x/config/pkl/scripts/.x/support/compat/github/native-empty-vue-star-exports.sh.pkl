@@ -12,7 +12,7 @@ commands {
   module.makeDirectory("VIZE_NATIVE_SYNTAX_CAPTURE_DIR")
   module.inSourceRoot()
   #"""
-  options=(--locked --profile ci-opt -p vize_canon --test empty_vue_star_exports)
+  options=(--locked --profile ci-opt -p vize_typechecker --test empty_vue_star_exports)
   options+=(--config 'profile.ci-opt.inherits="release"' --config 'profile.ci-opt.lto="thin"')
   options+=(--config 'profile.ci-opt.codegen-units=16')
   status=0
@@ -22,5 +22,5 @@ commands {
   cat "$VIZE_NATIVE_SYNTAX_CAPTURE_DIR/builder.stderr" >&2
   if [[ "$status" != 0 ]]; then cat "$VIZE_NATIVE_SYNTAX_CAPTURE_DIR/builder.ndjson" >&2; exit "$status"; fi
   """#
-  module.command("node", List("tools/support/compat/github/native-empty-vue-star-exports.mjs"))
+  module.command("node", List(".x/support/compat/github/native-empty-vue-star-exports.mjs"))
 }

@@ -4,11 +4,11 @@ use vize_atelier_core::{
     ExpressionNode, PropNode, TemplateChildNode, lane::transform, options::TransformOptions,
     parser::parse,
 };
-use vize_atelier_vapor::{
+use vize_carton::Allocator;
+use vize_compiler_vapor::{
     ir::{NegativeBranch, OperationNode},
     lower::transform_to_ir,
 };
-use vize_carton::Allocator;
 
 #[test]
 fn actual_core_branch_keys_keep_original_spans_and_completed_child_blocks() {

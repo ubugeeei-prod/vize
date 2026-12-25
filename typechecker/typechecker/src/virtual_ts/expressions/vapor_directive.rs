@@ -9,7 +9,7 @@ use super::directive_values::DirectiveValueBinding;
 use crate::virtual_ts::helpers::push_ts_string_literal;
 use crate::virtual_ts::types::VizeMapping;
 use vize_carton::append;
-use vize_l0::ts;
+use vize_shared_lib::ts;
 
 pub(super) fn generate(
     ts: &mut crate::virtual_ts::TextBuf,

@@ -26,14 +26,14 @@ import {
 
 const WORKFLOW = ".github/workflows/04-typechecker-native-phases.yml";
 const PATINA_REPORT_FIXTURE =
-  "crates/vize_patina/tests/fixtures/unsafe-template-binding/reports-8752-8755";
+  "linter/linter/tests/fixtures/unsafe-template-binding/reports-8752-8755";
 const REQUIRED_PACKAGE_JSONS = [
   "node_modules/oxfmt/package.json",
   "tests/node_modules/vue/package.json",
   "tests/node_modules/vue-component-type-helpers/package.json",
   "tests/node_modules/vue-ssr-css-vars-oracle/package.json",
   "playground/node_modules/vue/package.json",
-  "npm/cli/node_modules/vue/package.json",
+  "cli/npm/vize/node_modules/vue/package.json",
   `${PATINA_REPORT_FIXTURE}/node_modules/vue/package.json`,
   `${PATINA_REPORT_FIXTURE}/node_modules/vue-router/package.json`,
 ];
@@ -43,7 +43,7 @@ const BRIDGES = [
   "package.json",
   "pnpm-lock.yaml",
   ...["corpus", "leaf-corpus", "protocol"].map(
-    (name) => `tools/benchmarks/scripts/type-snapshot-cli-${name}.mjs`,
+    (name) => `.x/benchmarks/scripts/type-snapshot-cli-${name}.mjs`,
   ),
 ];
 function git(root, ...args) {
@@ -70,7 +70,7 @@ function fixture(run) {
     for (const path of [
       ...BRIDGES,
       WORKFLOW,
-      "crates/vize_canon/examples/native_phase_projection.rs",
+      "typechecker/typechecker/examples/native_phase_projection.rs",
     ])
       put(root, path);
     put(root, ".gitignore", "node_modules/\ntarget/\n");
@@ -276,12 +276,7 @@ await test("PR cannot borrow the manual exception for its driver-side dependency
   });
 });
 
-for (const path of [
-  "crates/vize/build.rs",
-  "node_modules\n",
-  "node_modules ",
-  "node_modules-other",
-]) {
+for (const path of ["cli/vize/build.rs", "node_modules\n", "node_modules ", "node_modules-other"]) {
   await test(`other untracked input remains forbidden: ${JSON.stringify(path)}`, () =>
     fixture((f) => {
       install(f);

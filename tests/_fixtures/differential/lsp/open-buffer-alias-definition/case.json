@@ -54,7 +54,7 @@
     },
     {
       "path": "historical-5ed/source-comparison.json.txt",
-      "sha256": "58dff8d72456436689640b55bac5a5e4fcb5b8ee4a9bf35ad1d5f93c0568d545"
+      "sha256": "ebbf90627b586dc155888fc0aa0db252ebe7ea2dc906cd6179d6e6a4480befe2"
     },
     {
       "path": "historical-5ed/stderr.log.txt",

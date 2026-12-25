@@ -7,12 +7,12 @@ import { test } from "node:test";
 import type {
   CargoMetadata,
   CargoPackage,
-} from "../../../tools/support/compat/davinci/directory-dependencies.ts";
+} from "../../../.x/support/compat/next/directory-dependencies.ts";
 import {
   assertDependencyReport,
   inspectLevelDependencies,
-} from "../../../tools/support/compat/davinci/level-dependencies.ts";
-import { inspectStageDependencies } from "../../../tools/support/compat/davinci/stage-dependencies.ts";
+} from "../../../.x/support/compat/next/level-dependencies.ts";
+import { inspectStageDependencies } from "../../../.x/support/compat/next/stage-dependencies.ts";
 
 interface Package extends CargoPackage {
   readonly targets: readonly { readonly name: string; readonly kind: readonly string[] }[];
@@ -102,7 +102,7 @@ export function withMetadata(
   }
 }
 
-for (const alias of ["vize-l5", "vize-l5-derive", "vize-l4-to-l5"]) {
+for (const alias of ["vize-ir-l5", "vize-ir-l5-derive", "vize-ir-l4-to-l5"]) {
   for (const extra of [
     {},
     { kind: "build" as const },
@@ -111,8 +111,8 @@ for (const alias of ["vize-l5", "vize-l5-derive", "vize-l4-to-l5"]) {
   ]) {
     test(`Cargo retains unregistered stage alias ${alias} ${JSON.stringify(extra)}`, () => {
       withMetadata(
-        ["vize_l0", "helper"],
-        [{ from: "vize_l0", to: "helper", alias, ...extra }],
+        ["vize_shared_lib", "helper"],
+        [{ from: "vize_shared_lib", to: "helper", alias, ...extra }],
         (metadata) => {
           const report = inspectLevelDependencies(metadata, policy);
           assert.deepEqual(report.aliases, { [alias]: "helper" });
@@ -127,8 +127,8 @@ for (const alias of ["vize-l5", "vize-l5-derive", "vize-l4-to-l5"]) {
                 reason: "unregistered-stage",
               },
               {
-                root: "vize_l0",
-                path: ["vize_l0", "helper"],
+                root: "vize_shared_lib",
+                path: ["vize_shared_lib", "helper"],
                 kind: extra.kind ?? null,
                 target: extra.target ?? null,
                 reason: "forbidden-stage-edge",
@@ -151,11 +151,11 @@ for (const alias of ["vize-l5", "vize-l5-derive", "vize-l4-to-l5"]) {
 
 test("a real known hyphen alias retains its raw name and actual owner", () => {
   withMetadata(
-    ["vize_l1", "helper"],
-    [{ from: "vize_l1", to: "helper", alias: "vize-l0" }],
+    ["vize_ir_l1", "helper"],
+    [{ from: "vize_ir_l1", to: "helper", alias: "vize-shared-lib" }],
     (metadata) => {
       const report = inspectLevelDependencies(metadata, policy);
-      assert.deepEqual(report.aliases, { "vize-l0": "helper" });
+      assert.deepEqual(report.aliases, { "vize-shared-lib": "helper" });
       assert.deepEqual(report.stageViolations, []);
       assertDependencyReport(report);
     },
@@ -164,8 +164,8 @@ test("a real known hyphen alias retains its raw name and actual owner", () => {
 
 test("a known hyphen alias cannot hide the actual legacy package owner", () => {
   withMetadata(
-    ["vize_l1", "vize_relief"],
-    [{ from: "vize_l1", to: "vize_relief", alias: "vize-l0" }],
+    ["vize_ir_l1", "vize_ast"],
+    [{ from: "vize_ir_l1", to: "vize_ast", alias: "vize-shared-lib" }],
     (metadata) => {
       assert.throws(
         () => inspectLevelDependencies(metadata, policy),
@@ -175,15 +175,15 @@ test("a known hyphen alias cannot hide the actual legacy package owner", () => {
   );
 });
 
-for (const owner of ["vize_l2", "vize-l2"]) {
+for (const owner of ["vize_ir_l2", "vize-ir-l2"]) {
   test(`a hyphen alias cannot replace physical owner ${owner}`, () => {
     withMetadata(
-      ["vize_l3", owner, "helper"],
-      [{ from: "vize_l3", to: "helper", alias: "vize-l2" }],
+      ["vize_ir_l3", owner, "helper"],
+      [{ from: "vize_ir_l3", to: "helper", alias: "vize-ir-l2" }],
       (metadata) => {
         assert.throws(() => inspectLevelDependencies(metadata, policy), /physical stage owner/u);
         assert.throws(
-          () => inspectStageDependencies(metadata, { "vize-l2": "helper" }),
+          () => inspectStageDependencies(metadata, { "vize-ir-l2": "helper" }),
           /physical stage owner/u,
         );
       },
@@ -193,10 +193,10 @@ for (const owner of ["vize_l2", "vize-l2"]) {
 
 test("normalized aliases cannot claim different owners across real Cargo consumers", () => {
   withMetadata(
-    ["vize_l4", "other", "helper_a", "helper_b"],
+    ["vize_compiler_emitter", "other", "helper_a", "helper_b"],
     [
-      { from: "vize_l4", to: "helper_a", alias: "vize_l1" },
-      { from: "other", to: "helper_b", alias: "vize-l1" },
+      { from: "vize_compiler_emitter", to: "helper_a", alias: "vize_ir_l1" },
+      { from: "other", to: "helper_b", alias: "vize-ir-l1" },
     ],
     (metadata) => {
       assert.throws(
@@ -204,7 +204,8 @@ test("normalized aliases cannot claim different owners across real Cargo consume
         /ambiguous level alias owner/u,
       );
       assert.throws(
-        () => inspectStageDependencies(metadata, { vize_l1: "helper_a", "vize-l1": "helper_b" }),
+        () =>
+          inspectStageDependencies(metadata, { vize_ir_l1: "helper_a", "vize-ir-l1": "helper_b" }),
         /ambiguous level alias owner/u,
       );
     },
@@ -213,14 +214,14 @@ test("normalized aliases cannot claim different owners across real Cargo consume
 
 test("different raw alias spellings can share the same reviewed physical owner", () => {
   withMetadata(
-    ["vize_l4", "other", "helper"],
+    ["vize_compiler_emitter", "other", "helper"],
     [
-      { from: "vize_l4", to: "helper", alias: "vize_l1" },
-      { from: "other", to: "helper", alias: "vize-l1" },
+      { from: "vize_compiler_emitter", to: "helper", alias: "vize_ir_l1" },
+      { from: "other", to: "helper", alias: "vize-ir-l1" },
     ],
     (metadata) => {
       const report = inspectLevelDependencies(metadata, policy);
-      assert.deepEqual(report.aliases, { vize_l1: "helper", "vize-l1": "helper" });
+      assert.deepEqual(report.aliases, { vize_ir_l1: "helper", "vize-ir-l1": "helper" });
       assert.deepEqual(report.stageViolations, []);
       assertDependencyReport(report);
     },
@@ -228,34 +229,35 @@ test("different raw alias spellings can share the same reviewed physical owner",
 });
 
 test("physical hyphen stages use their registered roles while retaining raw package names", () => {
-  withMetadata(["vize-l1", "vize-l0"], [{ from: "vize-l1", to: "vize-l0" }], (metadata) => {
+  const [level, library] = ["vize-ir-l1", "vize-shared-lib"];
+  withMetadata([level, library], [{ from: level, to: library }], (metadata) => {
     assert.deepEqual(
       metadata.packages
         .toSorted((a, b) => a.name.localeCompare(b.name))
         .map((pkg) => [pkg.name, pkg.targets[0]?.name]),
       [
-        ["vize-l0", "vize_l0"],
-        ["vize-l1", "vize_l1"],
+        ["vize-ir-l1", "vize_ir_l1"],
+        ["vize-shared-lib", "vize_shared_lib"],
       ],
     );
     const report = inspectLevelDependencies(metadata, policy);
     assert.deepEqual(
       report.roots.map((root) => root.name),
-      ["vize-l0", "vize-l1"],
+      ["vize-ir-l1", "vize-shared-lib"],
     );
-    assert.deepEqual(report.aliases, { "vize-l0": "vize-l0" });
+    assert.deepEqual(report.aliases, { "vize-shared-lib": "vize-shared-lib" });
     assert.deepEqual(report.stageViolations, []);
     assertDependencyReport(report);
   });
 });
 
 test("an unknown physical hyphen stage requires an explicit role", () => {
-  withMetadata(["vize-l5"], [], (metadata) => {
+  withMetadata(["vize-ir-l5"], [], (metadata) => {
     const report = inspectLevelDependencies(metadata, policy);
     assert.deepEqual(report.stageViolations, [
       {
-        root: "vize-l5",
-        path: ["vize-l5"],
+        root: "vize-ir-l5",
+        path: ["vize-ir-l5"],
         kind: null,
         target: null,
         reason: "unregistered-stage",
@@ -266,7 +268,7 @@ test("an unknown physical hyphen stage requires an explicit role", () => {
 });
 
 test("different physical Cargo packages cannot own the same normalized stage identifier", () => {
-  withMetadata(["vize_l0", "vize-l0"], [], (metadata) => {
+  withMetadata(["vize_shared_lib", "vize-shared-lib"], [], (metadata) => {
     assert.throws(
       () => inspectLevelDependencies(metadata, policy),
       /ambiguous physical stage owner/u,
@@ -276,12 +278,13 @@ test("different physical Cargo packages cannot own the same normalized stage ide
 });
 
 test("reverse-edge diagnostics retain raw Cargo stage names", () => {
-  withMetadata(["vize-l0", "vize-l4"], [{ from: "vize-l0", to: "vize-l4" }], (metadata) => {
+  const [library, emitter] = ["vize-shared-lib", "vize-compiler-emitter"];
+  withMetadata([library, emitter], [{ from: library, to: emitter }], (metadata) => {
     const report = inspectLevelDependencies(metadata, policy);
     assert.deepEqual(report.stageViolations, [
       {
-        root: "vize-l0",
-        path: ["vize-l0", "vize-l4"],
+        root: "vize-shared-lib",
+        path: ["vize-shared-lib", "vize-compiler-emitter"],
         kind: null,
         target: null,
         reason: "forbidden-stage-edge",
@@ -293,8 +296,8 @@ test("reverse-edge diagnostics retain raw Cargo stage names", () => {
 
 test("a real dev-only hyphen alias remains an excluded differential oracle", () => {
   withMetadata(
-    ["vize_l0", "helper"],
-    [{ from: "vize_l0", to: "helper", alias: "vize-l5", kind: "dev" }],
+    ["vize_shared_lib", "helper"],
+    [{ from: "vize_shared_lib", to: "helper", alias: "vize-ir-l5", kind: "dev" }],
     (metadata) => {
       const report = inspectLevelDependencies(metadata, policy);
       assert.deepEqual(report.aliases, {});
@@ -306,8 +309,8 @@ test("a real dev-only hyphen alias remains an excluded differential oracle", () 
 
 test("an unregistered library target retains its actual Cargo package owner", () => {
   withMetadata(
-    ["vize_l0", "helper"],
-    [{ from: "vize_l0", to: "helper" }],
+    ["vize_shared_lib", "helper"],
+    [{ from: "vize_shared_lib", to: "helper" }],
     (metadata) => {
       const report = inspectLevelDependencies(metadata, policy);
       assert.deepEqual(report.aliases, {});
@@ -322,8 +325,8 @@ test("an unregistered library target retains its actual Cargo package owner", ()
             reason: "unregistered-stage",
           },
           {
-            root: "vize_l0",
-            path: ["vize_l0", "helper"],
+            root: "vize_shared_lib",
+            path: ["vize_shared_lib", "helper"],
             kind: null,
             target: null,
             reason: "forbidden-stage-edge",
@@ -332,21 +335,21 @@ test("an unregistered library target retains its actual Cargo package owner", ()
       );
       assert.throws(() => assertDependencyReport(report), /forbidden level dependency direction/u);
     },
-    { helper: { kind: "lib", name: "vize_l5" } },
+    { helper: { kind: "lib", name: "vize_ir_l5" } },
   );
 });
 
-for (const alias of [undefined, "vize-l0"]) {
+for (const alias of [undefined, "vize-shared-lib"]) {
   test(`a registered library target keeps its actual owner with alias ${alias ?? "absent"}`, () => {
     withMetadata(
-      ["vize_l1", "helper"],
-      [{ from: "vize_l1", to: "helper", alias }],
+      ["vize_ir_l1", "helper"],
+      [{ from: "vize_ir_l1", to: "helper", alias }],
       (metadata) => {
         const report = inspectLevelDependencies(metadata, policy);
         assert.deepEqual(report.aliases, alias ? { [alias]: "helper" } : {});
         assert.deepEqual(
           report.roots.map((root) => root.name),
-          ["helper", "vize_l1"],
+          ["helper", "vize_ir_l1"],
         );
         assert.deepEqual(report.stageViolations, []);
         assertDependencyReport(report);
@@ -355,14 +358,14 @@ for (const alias of [undefined, "vize-l0"]) {
           /level root cannot be repeated as a product root/u,
         );
       },
-      { helper: { kind: "lib", name: "vize_l0" } },
+      { helper: { kind: "lib", name: "vize_shared_lib" } },
     );
   });
 }
 
 test("a library target cannot replace another physical stage owner", () => {
   withMetadata(
-    ["vize_l0", "helper"],
+    ["vize_shared_lib", "helper"],
     [],
     (metadata) => {
       assert.throws(
@@ -370,13 +373,13 @@ test("a library target cannot replace another physical stage owner", () => {
         /ambiguous physical stage owner/u,
       );
     },
-    { helper: { kind: "lib", name: "vize_l0" } },
+    { helper: { kind: "lib", name: "vize_shared_lib" } },
   );
 });
 
 test("a physical package and its library cannot claim different stage roles", () => {
   withMetadata(
-    ["vize_l1"],
+    ["vize_ir_l1"],
     [],
     (metadata) => {
       assert.throws(
@@ -384,65 +387,65 @@ test("a physical package and its library cannot claim different stage roles", ()
         /conflicting physical stage identities/u,
       );
     },
-    { vize_l1: { kind: "lib", name: "vize_l2" } },
+    { vize_ir_l1: { kind: "lib", name: "vize_ir_l2" } },
   );
 });
 
 test("a renamed dependency cannot hide the actual library-target owner", () => {
   withMetadata(
-    ["vize_l1", "owner", "helper"],
-    [{ from: "vize_l1", to: "helper", alias: "vize_l0" }],
+    ["vize_ir_l1", "owner", "helper"],
+    [{ from: "vize_ir_l1", to: "helper", alias: "vize_shared_lib" }],
     (metadata) => {
       assert.throws(() => inspectLevelDependencies(metadata, policy), /physical stage owner/u);
     },
-    { owner: { kind: "lib", name: "vize_l0" } },
+    { owner: { kind: "lib", name: "vize_shared_lib" } },
   );
 });
 
 test("a library target and a renamed dependency cannot assign one owner two roles", () => {
   withMetadata(
-    ["vize_l2", "helper"],
-    [{ from: "vize_l2", to: "helper", alias: "vize_l1" }],
+    ["vize_ir_l2", "helper"],
+    [{ from: "vize_ir_l2", to: "helper", alias: "vize_ir_l1" }],
     (metadata) => {
       assert.throws(
         () => inspectLevelDependencies(metadata, policy),
         /ambiguous level alias owner/u,
       );
     },
-    { helper: { kind: "lib", name: "vize_l0" } },
+    { helper: { kind: "lib", name: "vize_shared_lib" } },
   );
 });
 
 for (const kind of ["bin", "test", "example", "bench"] as const) {
   test(`a Cargo ${kind} target cannot invent a shipping library stage`, () => {
     withMetadata(
-      ["vize_l0", "helper"],
+      ["vize_shared_lib", "helper"],
       [],
       (metadata) => {
         const report = inspectLevelDependencies(metadata, policy);
         assert.deepEqual(report.stageViolations, []);
         assert.deepEqual(
           report.roots.map((root) => root.name),
-          ["vize_l0"],
+          ["vize_shared_lib"],
         );
         assertDependencyReport(report);
       },
-      { helper: { kind, name: "vize_l5" } },
+      { helper: { kind, name: "vize_ir_l5" } },
     );
   });
 }
 
-for (const name of ["vize_l0_derive", "vize_l5_derive"]) {
+for (const name of ["vize_shared_lib_derive", "vize_ir_l5_derive"]) {
   test(`real proc-macro target ${name} retains its declared role boundary`, () => {
     withMetadata(
-      ["vize_l0", "helper"],
-      [{ from: "vize_l0", to: "helper" }],
+      ["vize_shared_lib", "helper"],
+      [{ from: "vize_shared_lib", to: "helper" }],
       (metadata) => {
         assert.deepEqual(metadata.packages.find((pkg) => pkg.name === "helper")?.targets[0]?.kind, [
           "proc-macro",
         ]);
         const report = inspectLevelDependencies(metadata, policy);
-        if (name === "vize_l0_derive") {
+        if (name === "vize_shared_lib_derive") {
           assert.deepEqual(report.stageViolations, []);
           assertDependencyReport(report);
         } else {
@@ -457,8 +460,8 @@ for (const name of ["vize_l0_derive", "vize_l5_derive"]) {
                 reason: "unregistered-stage",
               },
               {
-                root: "vize_l0",
-                path: ["vize_l0", "helper"],
+                root: "vize_shared_lib",
+                path: ["vize_shared_lib", "helper"],
                 kind: null,
                 target: null,
                 reason: "forbidden-stage-edge",
@@ -478,7 +481,7 @@ for (const name of ["vize_l0_derive", "vize_l5_derive"]) {
 
 for (const missing of ["targets", "kind", "empty-kind"]) {
   test(`missing real Cargo ${missing} evidence fails closed`, () => {
-    withMetadata(["vize_l0", "helper"], [], (metadata) => {
+    withMetadata(["vize_shared_lib", "helper"], [], (metadata) => {
       const incomplete = structuredClone(metadata);
       const owner = incomplete.packages.find((pkg) => pkg.name === "helper");
       assert.ok(owner);

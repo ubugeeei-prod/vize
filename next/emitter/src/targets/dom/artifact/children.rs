@@ -6,11 +6,11 @@ mod slot_text;
 use crate::targets::dom::artifact::buf::DomLinks;
 pub(super) use slot_compound::emit_slot_compound_parts;
 pub(super) use slot_text::{emit_slot_text_child, emit_slot_text_run};
-use vize_l0::Span;
-use vize_l0::id::NodeId;
-use vize_l2::analysis::text_facts::TextPart;
-use vize_l2::expr::{ExprRef, JsExpr, OpaqueReason};
-use vize_l2::op::{CommentOp, InterpolationOp, Op, Region};
+use vize_ir_l2::analysis::text_facts::TextPart;
+use vize_ir_l2::expr::{ExprRef, JsExpr, OpaqueReason};
+use vize_ir_l2::op::{CommentOp, InterpolationOp, Op, Region};
+use vize_shared_lib::Span;
+use vize_shared_lib::id::NodeId;
 
 use super::EmitCx;
 use super::EmitError;
@@ -235,7 +235,7 @@ pub(super) fn emit_dynamic_part<L: DomLinks>(
     Ok(())
 }
 
-pub(super) fn is_empty_interpolation(expr: &vize_l2::expr::OpaqueExpr<'_>) -> bool {
+pub(super) fn is_empty_interpolation(expr: &vize_ir_l2::expr::OpaqueExpr<'_>) -> bool {
     expr.reason == OpaqueReason::ParseRejected && expr.source.is_empty()
 }
 

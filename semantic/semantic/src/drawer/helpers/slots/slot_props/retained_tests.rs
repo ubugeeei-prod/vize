@@ -1,8 +1,8 @@
 use super::extract_retained_slot_prop_bindings;
 use crate::drawer::{Drawer, DrawerOptions};
 use crate::scope::ScopeKind;
+use vize_ast::{ExpressionNode, PropNode, RootNode, SimpleExpressionNode, TemplateChildNode};
 use vize_carton::{Allocator, CompactString};
-use vize_relief::{ExpressionNode, PropNode, RootNode, SimpleExpressionNode, TemplateChildNode};
 
 fn slot_expression<'n, 'a>(root: &'n RootNode<'a>) -> &'n SimpleExpressionNode<'a> {
     let TemplateChildNode::Element(element) = &root.children[0] else {
@@ -32,7 +32,7 @@ fn retained_slot_declarations_keep_nested_defaults_rest_types_and_authored_byte_
     ] {
         let allocator = Allocator::new();
         let template = format!("<Panel v-slot=\"{pattern}\" />");
-        let (root, errors) = vize_armature::parse(&allocator, &template);
+        let (root, errors) = vize_parser::parse(&allocator, &template);
         assert!(errors.is_empty(), "{pattern}: {errors:?}");
         let expression = slot_expression(&root);
         let retained = expression.js_ast.expect("slot parameters must be retained");
@@ -56,7 +56,7 @@ fn retained_slot_errors_and_guard_refusals_never_reparse_the_header() {
     for pattern in ["value + other", "{ value: }", "value, ...rest, next"] {
         let allocator = Allocator::new();
         let template = format!("<Panel v-slot=\"{pattern}\" />");
-        let (root, _) = vize_armature::parse(&allocator, &template);
+        let (root, _) = vize_parser::parse(&allocator, &template);
         let expression = slot_expression(&root);
         let parameters = expression
             .js_ast
@@ -73,7 +73,7 @@ fn retained_slot_errors_and_guard_refusals_never_reparse_the_header() {
     let allocator = Allocator::new();
     let pattern = format!("{}value{}", "[".repeat(512), "]".repeat(512));
     let template = format!("<Panel v-slot=\"{pattern}\" />");
-    let (root, _) = vize_armature::parse(&allocator, &template);
+    let (root, _) = vize_parser::parse(&allocator, &template);
     let expression = slot_expression(&root);
     let retained = expression
         .js_ast
@@ -92,7 +92,7 @@ fn retained_slot_errors_and_guard_refusals_never_reparse_the_header() {
 #[test]
 fn retained_slot_binding_reads_refuse_stale_missing_and_expression_role_payloads() {
     let allocator = Allocator::new();
-    let (root, errors) = vize_armature::parse(&allocator, "<Panel v-slot=\"{ value }\" />");
+    let (root, errors) = vize_parser::parse(&allocator, "<Panel v-slot=\"{ value }\" />");
     assert!(errors.is_empty());
     let original = slot_expression(&root);
     let mut stale = SimpleExpressionNode::from_node(original);
@@ -102,7 +102,7 @@ fn retained_slot_binding_reads_refuse_stale_missing_and_expression_role_payloads
     missing.js_ast = None;
     assert!(extract_retained_slot_prop_bindings(&missing).is_none());
 
-    let (ordinary, errors) = vize_armature::parse(&allocator, "<Panel :value=\"props\" />");
+    let (ordinary, errors) = vize_parser::parse(&allocator, "<Panel :value=\"props\" />");
     assert!(errors.is_empty());
     let ordinary = slot_expression(&ordinary);
     assert!(ordinary.js_ast.unwrap().as_expression().is_some());
@@ -115,7 +115,7 @@ fn slot_scope_and_component_usage_share_retained_declarations_and_refuse_missing
         "<Panel v-slot=\"{ ラベル: value = defaultValue, ...rest }: Props\">{{ value }}</Panel>";
     for retained in [true, false] {
         let allocator = Allocator::new();
-        let (mut root, errors) = vize_armature::parse(&allocator, TEMPLATE);
+        let (mut root, errors) = vize_parser::parse(&allocator, TEMPLATE);
         assert!(errors.is_empty());
         if !retained {
             let TemplateChildNode::Element(element) = &mut root.children[0] else {

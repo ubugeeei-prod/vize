@@ -16,14 +16,14 @@ mod support;
 
 use davinci_harness::fixtures::{LADDER, template_block};
 use vize_atelier_core::options::{CodegenOptions, TemplateSyntaxMode};
-use vize_atelier_dom::{
+use vize_compiler_vdom::{
     DomCompilerOptions, compile_template, compile_template_with_options,
     compile_template_with_options_and_hoisted_scope_id,
     compile_template_with_template_syntax_and_codegen_options,
 };
-use vize_l0::Allocator;
-use vize_l0::String;
-use vize_l0::profiler::{CounterSummary, global_profiler};
+use vize_shared_lib::Allocator;
+use vize_shared_lib::String;
+use vize_shared_lib::profiler::{CounterSummary, global_profiler};
 
 static PROFILER_TEST_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
 

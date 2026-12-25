@@ -1,5 +1,5 @@
 ---
-source: crates/vize_croquis/src/drawer/template/tests.rs
+source: semantic/semantic/src/drawer/template/tests.rs
 expression: expressions
 ---
 [

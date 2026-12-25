@@ -18,7 +18,7 @@ import { vize } from "./index.ts";
 const require = createRequire(import.meta.url);
 const vueRuntime = require.resolve("vue");
 const serverRenderer = require.resolve("vue/server-renderer");
-const fixtures = path.resolve(import.meta.dirname, "../../../../tests/_fixtures/tsrx");
+const fixtures = path.resolve(import.meta.dirname, "../../../tests/_fixtures/tsrx");
 const counter = fs.readFileSync(path.join(fixtures, "mount/counter.tsrx"), "utf8");
 
 async function bundle(

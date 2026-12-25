@@ -6,10 +6,10 @@ use std::io::IsTerminal;
 
 use crate::render::{Catalog, EnglishCatalog, Phrase};
 use vize_carton::i18n::{Locale, Translator, translator};
-use vize_fresco::{
+use vize_shared_lib::String;
+use vize_tui::{
     ColorSupport, TerminalCapabilities, TerminalCapabilityProbe, TerminalProfileOptions,
 };
-use vize_l0::String;
 
 /// Parse `--locale`, exiting with usage on an unknown locale.
 pub(crate) fn parse_locale(locale: &str) -> Locale {
@@ -41,7 +41,7 @@ impl LocaleCatalog {
         }
     }
 
-    pub(crate) fn messages(&self) -> impl vize_l0::diag::MessageLookup + '_ {
+    pub(crate) fn messages(&self) -> impl vize_shared_lib::diag::MessageLookup + '_ {
         self.translator.for_locale(self.locale)
     }
 

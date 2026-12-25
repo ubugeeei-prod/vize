@@ -12,8 +12,8 @@ use crate::{
     write::{NoLinks, Recorded},
 };
 use alloc::vec::Vec;
-use vize_l0::Allocator;
-use vize_l3::decision::{build_dom_decisions, dom::ContextOnly};
+use vize_ir_l3::decision::{build_dom_decisions, dom::ContextOnly};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn complete_bare_property_modules_match_pinned_vue_and_keep_named_links() {

@@ -4,14 +4,14 @@
 //! covers every op and binding kind; `tests/dump_mirror.rs` builds the same
 //! tree in a live arena, and this file pins all opaque-reason spellings.
 
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l0::{Span, String};
-use vize_l2::dump::{
+use vize_ir_l2::dump::{
     Attribute, Bind, Binding, Branch, Comment, Component, Contract, Element, Expr, For, ForBinding,
     If, Interpolation, Model, Name, On, Op, Page, Slot, Text, VueDirective,
 };
-use vize_l2::expr::OpaqueReason;
-use vize_l2::op::Namespace;
+use vize_ir_l2::expr::OpaqueReason;
+use vize_ir_l2::op::Namespace;
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
+use vize_shared_lib::{Span, String};
 
 /// Canonical text of the reference tree.
 const CANONICAL: &str = include_str!("fixtures/reference.folio");

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { historicalDemandedSfcSource } from "../../tools/support/compat/github/language-project-demanded-sfc-20261105.ts";
-import { historicalDiagnosticPacketsSource } from "../../tools/support/compat/github/language-project-diagnostic-packets-20261110.ts";
-import { historicalSnapshotWalkSource } from "../../tools/support/compat/github/language-project-snapshot-walk-20261109.ts";
+import { historicalDemandedSfcSource } from "../../.x/support/compat/github/language-project-demanded-sfc-20261105.ts";
+import { historicalDiagnosticPacketsSource } from "../../.x/support/compat/github/language-project-diagnostic-packets-20261110.ts";
+import { historicalSnapshotWalkSource } from "../../.x/support/compat/github/language-project-snapshot-walk-20261109.ts";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -10,7 +10,8 @@ import { test } from "node:test";
 import {
   LANGUAGE_PROJECT_CASE_ID,
   newLanguageProjectCases,
-} from "../../tools/support/compat/github/language-project-fixtures.ts";
+} from "../../.x/support/compat/github/language-project-fixtures.ts";
+import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const pairs: Array<{ source: string; before: string | null; head: string }> = JSON.parse(
@@ -42,7 +43,7 @@ const read = (side: "base" | "head", file: string) => {
   if (side === "base") return null;
   const source = frozenProducers.has(file)
     ? path.join(root, "tests/_fixtures/byte-custody", file)
-    : path.join(root, file);
+    : recordedSource(file);
   return fs.existsSync(source) ? fs.readFileSync(source) : null;
 };
 const copy = () => structuredClone(manifest.languageProjectCases);

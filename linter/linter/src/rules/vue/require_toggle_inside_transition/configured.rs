@@ -1,6 +1,6 @@
 //! The `additionalDirectives` option of the rule.
 
-use vize_l0::CompactString;
+use vize_shared_lib::CompactString;
 
 /// `vue/require-toggle-inside-transition` with project directives that also
 /// toggle the wrapped element.

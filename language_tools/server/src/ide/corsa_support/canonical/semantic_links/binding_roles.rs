@@ -7,7 +7,7 @@ use oxc_span::SourceType;
 
 use crate::ast_hooks::{self, Next, Node};
 use tower_lsp::lsp_types::{Location, Url};
-use vize_l0::FxHashMap;
+use vize_shared_lib::FxHashMap;
 
 use super::CanonicalVirtualDocument;
 use crate::ide::IdeContext;

@@ -1,7 +1,7 @@
 use super::{block_on, new_project, occurrence, uri};
 use crate::source_project::{SnapshotRefusal, SourceSnapshotCache};
-use vize_l0::config::{VueDialect, VueVersion};
-use vize_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
+use vize_ir_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
+use vize_shared_lib::config::{VueDialect, VueVersion};
 
 fn options(version: VueVersion) -> DescriptorOptions {
     DescriptorOptions {
@@ -35,7 +35,10 @@ fn snapshot_original_owner_resolves_the_authored_binding_used_by_the_host() {
         },
     );
     assert_eq!(answer.0, "café");
-    assert_eq!(answer.1, vize_l0::Span::new(declaration, declaration + 5));
+    assert_eq!(
+        answer.1,
+        vize_shared_lib::Span::new(declaration, declaration + 5)
+    );
     let (reference, _) = occurrence(source, "café", 1);
     let (_, expected) = occurrence(source, "café", 0);
     assert_eq!(

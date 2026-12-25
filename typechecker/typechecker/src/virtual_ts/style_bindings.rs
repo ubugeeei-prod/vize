@@ -1,15 +1,15 @@
 //! CSS expressions that the checker considers used outside the template.
+use vize_ast::JsExpression;
 use vize_carton::{FxHashSet, String};
-use vize_l0::{Allocator, SmallVec, SourceRoot};
-use vize_l1::container::vue::AdmittedDescriptor;
-use vize_l1_to_l2::lower::OriginalStyleBindings;
-use vize_l2::expr::ExprRef;
-use vize_relief::JsExpression;
+use vize_ir_l1::container::vue::AdmittedDescriptor;
+use vize_ir_l1_to_l2::lower::OriginalStyleBindings;
+use vize_ir_l2::expr::ExprRef;
+use vize_shared_lib::{Allocator, SmallVec, SourceRoot};
 
 /// The shipped file parser's refusal, or incompatible authored style selection.
 #[derive(Debug)]
 pub enum StyleBindingInputError {
-    Descriptor(vize_croquis::sfc::SfcError),
+    Descriptor(vize_semantic::sfc::SfcError),
     StyleSelection,
 }
 
@@ -28,18 +28,18 @@ impl<'a> StyleBindingReferences<'a> {
     pub fn prepare(
         allocator: &'a Allocator,
         source: &'a str,
-        options: vize_croquis::sfc::SfcParseOptions,
+        options: vize_semantic::sfc::SfcParseOptions,
         mut visit: impl FnMut(OriginalStyleBindings<'a>),
-    ) -> Result<(vize_croquis::sfc::SfcDescriptor<'a>, Self), StyleBindingInputError> {
+    ) -> Result<(vize_semantic::sfc::SfcDescriptor<'a>, Self), StyleBindingInputError> {
         // The compiler already has a validated fast parser for a lone template.
         // A nested SVG style or an import containing "<style" is part of that
         // template. Check the outer spelling without scanning the file body.
         let possible_lone_template = source.trim_ascii_start().starts_with("<template")
             && source.trim_ascii_end().ends_with("</template>");
         let mut descriptor = if possible_lone_template {
-            vize_atelier_sfc::parse_sfc(source, options)
+            vize_compiler_sfc::parse_sfc(source, options)
         } else {
-            vize_croquis::sfc::parse_sfc_without_css_vars(source, options)
+            vize_semantic::sfc::parse_sfc_without_css_vars(source, options)
         }
         .map_err(StyleBindingInputError::Descriptor)?;
         if descriptor.styles.is_empty() {
@@ -47,7 +47,7 @@ impl<'a> StyleBindingReferences<'a> {
         }
         let root = SourceRoot::new(source).map_err(|_| StyleBindingInputError::StyleSelection)?;
         // Check every original slice before publishing any style to another tool.
-        let original = |style: &vize_croquis::sfc::SfcStyleBlock<'_>| {
+        let original = |style: &vize_semantic::sfc::SfcStyleBlock<'_>| {
             let start = u32::try_from(style.loc.start).ok()?;
             let content = source.get(style.loc.start..style.loc.end)?;
             if !core::ptr::eq(content, style.content.as_ref()) && content != style.content {
@@ -125,7 +125,7 @@ impl<'a> StyleBindingReferences<'a> {
                 _ => None,
             };
             self.names
-                .extend(vize_croquis::drawer::extract_identifiers_retained(
+                .extend(vize_semantic::drawer::extract_identifiers_retained(
                     source,
                     retained.as_ref(),
                 ));
@@ -137,9 +137,9 @@ impl<'a> StyleBindingReferences<'a> {
     #[must_use]
     pub fn generate_setup_virtual_ts(
         &self,
-        summary: &vize_croquis::Croquis,
+        summary: &vize_semantic::Croquis,
         script: Option<&str>,
-        template: Option<&vize_relief::RootNode<'_>>,
+        template: Option<&vize_ast::RootNode<'_>>,
         script_offset: u32,
         template_offset: u32,
         options: &super::VirtualTsOptions,

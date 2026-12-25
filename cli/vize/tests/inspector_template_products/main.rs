@@ -5,12 +5,12 @@
 )]
 use davinci_harness::alloc;
 use std::{fs, hint::black_box, path::Path, time::Instant};
-use vize_croquis_cf::TemplateComplexity;
-use vize_curator::inspector::{
+use vize_inspector::inspector::{
     InspectorOptions, InspectorSourceFile, InspectorTarget, InspectorTemplateSyntax, build_payload,
     build_payload_with_complexity, serialize_payload,
 };
-use vize_l0::String;
+use vize_semantic_project::TemplateComplexity;
+use vize_shared_lib::String;
 
 #[global_allocator]
 static ALLOCATOR: alloc::CountingAllocator<std::alloc::System> = alloc::CountingAllocator::system();
@@ -84,7 +84,7 @@ fn serialized_inspector_options_and_selections_match() {
 
 #[test]
 fn playground_share_url_and_full_agent_report_accept_the_shared_payload() {
-    use vize_curator::inspector::{
+    use vize_inspector::inspector::{
         build_agent_report, build_playground_url, serialize_agent_report,
     };
     let files = [

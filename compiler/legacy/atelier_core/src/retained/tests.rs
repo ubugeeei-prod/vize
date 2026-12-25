@@ -9,7 +9,7 @@
 //! comparators actually fired — a `cfg` regression that silently disarmed
 //! the lane fails here. Counter deltas use `>=`: the counters are
 //! process-global and other unit tests run concurrently. The exact-pinned
-//! lane lives in `vize_atelier_sfc/tests/davinci_differential.rs` (own
+//! lane lives in `vize_compiler_sfc/tests/davinci_differential.rs` (own
 //! process, deterministic counts).
 
 use crate::codegen::generate_with_sections;
@@ -17,7 +17,7 @@ use crate::lane::transform;
 use crate::options::{CodegenOptions, TransformOptions};
 use crate::parser::Parser;
 use crate::retained::differential;
-use vize_l0::{Allocator, cstr};
+use vize_shared_lib::{Allocator, cstr};
 
 #[test]
 fn whole_retained_identifier_gate_keeps_dialect_and_original_byte_boundaries() {

@@ -1,6 +1,6 @@
 //! Ordered, expanded CSS declarations for an output target or an analysis pass.
 use alloc::vec::Vec;
-use vize_l0::{Span, String};
+use vize_shared_lib::{Span, String};
 
 #[derive(Debug)]
 pub struct RuleRun<'a> {

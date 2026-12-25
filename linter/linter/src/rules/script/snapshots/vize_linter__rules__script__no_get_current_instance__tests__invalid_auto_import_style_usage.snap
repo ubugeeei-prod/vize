@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/script/no_get_current_instance.rs
+source: linter/linter/src/rules/script/no_get_current_instance.rs
 expression: result.diagnostics
 ---
 [

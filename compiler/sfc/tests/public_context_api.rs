@@ -1,5 +1,5 @@
 //! External-crate compatibility for the context's original public field shape.
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     BindingMetadata, BindingType,
     script::{ScriptCompileContext, ScriptSetupMacros},
 };

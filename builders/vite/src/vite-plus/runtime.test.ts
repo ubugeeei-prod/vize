@@ -1,4 +1,4 @@
-import { readToolingProgram } from "../../../../../tests/tooling/support/program-path.ts";
+import { readToolingProgram } from "../../../../tests/tooling/support/program-path.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { randomUUID } from "node:crypto";

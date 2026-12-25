@@ -2,11 +2,11 @@
 
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use vize_atelier_jsx::{
+use vize_compiler_jsx::{
     BabelIsCustomElement, BabelJsxCustomizations, BabelJsxOptions, JsxCompatMode, JsxCompileConfig,
     JsxLang, JsxOutputMode, compile_jsx, compile_jsx_with_babel_customizations,
 };
-use vize_l0::{Allocator, FxHashSet, String};
+use vize_shared_lib::{Allocator, FxHashSet, String};
 
 static PREDICATE_CALLS: AtomicUsize = AtomicUsize::new(0);
 

@@ -5,7 +5,7 @@ use oxc_ast::ast::{Expression, PropertyKey, Statement};
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
 use vize_carton::String;
-use vize_croquis::script_parser::{ScriptParses, with_shared_parse};
+use vize_semantic::script_parser::{ScriptParses, with_shared_parse};
 
 use crate::script::ScriptCompileContext;
 use crate::types::SfcError;
@@ -199,7 +199,7 @@ fn props_destructure_default_span(
             let is_define_props = decl.init.as_ref().is_some_and(|init| matches!(
                 init.get_inner_expression(),
                 Expression::CallExpression(call)
-                    if vize_l2::framework::vue::direct_callee(call).is_some_and(|id| id.name == "defineProps")
+                    if vize_ir_l2::framework::vue::direct_callee(call).is_some_and(|id| id.name == "defineProps")
             ));
             if !is_define_props {
                 continue;

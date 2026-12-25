@@ -13,34 +13,34 @@ function readRepoFile(...parts: string[]): string {
 
 test("Davinci L1 uses the physical crate package and directory", () => {
   const workspaceManifest = readRepoFile("Cargo.toml");
-  assert.match(workspaceManifest, /^\s*"davinci\/vize_l1",$/m);
+  assert.match(workspaceManifest, /^\s*"next\/l1",$/m);
   const manifest = parseToml(workspaceManifest) as {
-    workspace?: { dependencies?: { vize_l1?: unknown }; package?: { version?: unknown } };
+    workspace?: { dependencies?: { vize_ir_l1?: unknown }; package?: { version?: unknown } };
   };
   const workspaceVersion = manifest.workspace?.package?.version;
   if (typeof workspaceVersion !== "string") {
     assert.fail("workspace package version must be declared");
   }
-  assert.deepEqual(manifest.workspace?.dependencies?.vize_l1, {
-    path: "davinci/vize_l1",
+  assert.deepEqual(manifest.workspace?.dependencies?.vize_ir_l1, {
+    path: "next/l1",
     version: `=${workspaceVersion}`,
   });
   assert.doesNotMatch(workspaceManifest, /crates\/vize_sinopia/u);
   assert.doesNotMatch(workspaceManifest, /^vize_sinopia = /m);
 
-  const surfaceManifest = readRepoFile("davinci", "vize_l1", "Cargo.toml");
-  assert.match(surfaceManifest, /^name = "vize_l1"$/m);
+  const surfaceManifest = readRepoFile("next", "l1", "Cargo.toml");
+  assert.match(surfaceManifest, /^name = "vize_ir_l1"$/m);
 
   const lockfile = readRepoFile("Cargo.lock");
-  assert.match(lockfile, /^name = "vize_l1"$/m);
+  assert.match(lockfile, /^name = "vize_ir_l1"$/m);
 });
 
 test("current lossless L1 recipes use the physical package and preserve historical proof", () => {
-  const suites = readRepoFile("docs/davinci", "plan", "test-suites.md");
-  assert.match(suites, /cargo test -p vize_l1 --test pug_fidelity/u);
-  const task = readRepoFile("docs/davinci", "plan", "phase-2-tasks.md");
+  const suites = readRepoFile("docs/next", "plan", "test-suites.md");
+  assert.match(suites, /cargo test -p vize_ir_l1 --test pug_fidelity/u);
+  const task = readRepoFile("docs/next", "plan", "phase-2-tasks.md");
   assert.match(task, /## P2-7 — L1 Vue surface tree/u);
-  const record = readRepoFile("docs/davinci", "plan", "phase-2-records", "p2-7.md");
+  const record = readRepoFile("docs/next", "plan", "phase-2-records", "p2-7.md");
   assert.match(record, /cargo test -p vize_s1 --features davinci-differential/u);
   assert.match(record, /cargo tree -i vize_s1\s+--workspace/u);
   assert.doesNotMatch(record, /cargo (?:test -p|tree -i) vize_sinopia/u);

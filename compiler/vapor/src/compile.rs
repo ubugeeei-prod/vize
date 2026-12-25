@@ -27,7 +27,7 @@ use vize_atelier_core::{
 };
 use vize_carton::cstr;
 use vize_carton::{Allocator, String};
-use vize_l0::{
+use vize_shared_lib::{
     dump::capture::{CaptureOutcome, CaptureSink, NoCapture},
     level::Level,
 };
@@ -88,7 +88,7 @@ pub struct VaporCompilerExperimentalOptions {
     /// Filename recorded in the Source Map v3 `file` and `sources` fields.
     pub source_map_filename: Option<String>,
     /// Directive contracts from the experimental `vue.plugins` API (#13074).
-    pub directive_contracts: vize_l0::config::DirectiveContracts,
+    pub directive_contracts: vize_shared_lib::config::DirectiveContracts,
     /// Separate development SFC renders receive setup state independently of
     /// the development proxy; use that state as the handler call receiver.
     #[doc(hidden)]

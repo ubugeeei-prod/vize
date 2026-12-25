@@ -27,8 +27,8 @@ use crate::context::LintContext;
 use crate::diagnostic::LintDiagnostic;
 use crate::rule::Rule;
 use oxc_ast::ast::Program;
-use vize_l0::config::RestrictedNames;
-use vize_l0::{CompactString, String};
+use vize_shared_lib::config::RestrictedNames;
+use vize_shared_lib::{CompactString, String};
 
 pub(crate) use await_call::NoRestrictedCallAfterAwait;
 pub(crate) use blocks::NoRestrictedBlock;

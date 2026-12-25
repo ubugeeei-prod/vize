@@ -2,7 +2,7 @@ use super::NoRestrictedHtmlElements;
 use crate::Linter;
 use crate::rule::RuleRegistry;
 use serde_json::json;
-use vize_l0::{CompactString, config::RestrictedHtmlElements};
+use vize_shared_lib::{CompactString, config::RestrictedHtmlElements};
 
 fn linter(options: serde_json::Value) -> Linter {
     let options: RestrictedHtmlElements = serde_json::from_value(options).unwrap();
@@ -38,7 +38,9 @@ fn configured_raw_names_match_components_and_elements_in_every_entry_shape() {
                 .iter()
                 .zip(["UDashboardNavbar", "marquee"])
             {
-                let start = input.find(vize_l0::cstr!("<{name}").as_str()).unwrap() as u32;
+                let start = input
+                    .find(vize_shared_lib::cstr!("<{name}").as_str())
+                    .unwrap() as u32;
                 assert_eq!(finding.start, start);
                 assert!(finding.end > finding.start);
             }

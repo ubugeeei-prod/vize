@@ -2,16 +2,16 @@
 
 // Vue template → render IR fuzz target.
 //
-// Drives `vize_atelier_dom::compile_template` (parse + VDOM codegen)
+// Drives `vize_compiler_vdom::compile_template` (parse + VDOM codegen)
 // with arbitrary UTF-8 input. Compile errors are returned in the
 // `Vec<CompilerError>` channel; a panic here means the template pipeline lost
 // invariants on adversarial input.
 //
 // The corpus is seeded from the `<template>` blocks of repository .vue
-// fixtures by `tools/ci/commands/fuzz/seed-corpus.ts`.
+// fixtures by `.x/ci/commands/fuzz/seed-corpus.ts`.
 use libfuzzer_sys::fuzz_target;
-use vize_atelier_dom::compile_template;
-use vize_l0::Allocator;
+use vize_compiler_vdom::compile_template;
+use vize_shared_lib::Allocator;
 
 fuzz_target!(|data: &[u8]| {
     let Ok(source) = std::str::from_utf8(data) else {

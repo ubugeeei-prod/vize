@@ -1,10 +1,10 @@
 //! Imported component surfaces consume production Croquis alpha contracts.
 
-use vize_croquis::croquis::alpha::{
+use vize_ir_l2::summary::{AlphaEntry, AlphaPages, Facet};
+use vize_semantic::croquis::alpha::{
     AlphaSchema, EmitContract, PropContract, SignatureContract, SlotContract, TypeEnvironment,
     declaration_key,
 };
-use vize_l2::summary::{AlphaEntry, AlphaPages, Facet};
 
 use super::component_meta::emit::ComponentEmit;
 use super::component_meta::{ComponentMetadata, ComponentProp, ComponentSlot};
@@ -14,7 +14,7 @@ mod tests;
 
 #[cfg(test)]
 pub(super) fn export_component_interface(
-    descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
+    descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
     filename: &str,
     options_api: bool,
     legacy_vue2: bool,
@@ -24,26 +24,26 @@ pub(super) fn export_component_interface(
         filename,
         options_api,
         legacy_vue2,
-        &vize_atelier_sfc::script::TypeSourceSnapshot::default(),
+        &vize_compiler_sfc::script::TypeSourceSnapshot::default(),
     )
 }
 
 pub(super) fn export_component_interface_with_sources(
-    descriptor: &vize_atelier_sfc::SfcDescriptor<'_>,
+    descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
     filename: &str,
     options_api: bool,
     legacy_vue2: bool,
-    sources: &vize_atelier_sfc::script::TypeSourceSnapshot,
+    sources: &vize_compiler_sfc::script::TypeSourceSnapshot,
 ) -> Option<AlphaPages> {
-    let allocator = vize_l0::Allocator::new();
+    let allocator = vize_shared_lib::Allocator::new();
     let root = descriptor
         .template
         .as_ref()
-        .map(|template| vize_armature::parse(&allocator, template.content.as_ref()).0);
-    let analysis = vize_atelier_sfc::croquis::analyze_sfc_descriptor_resolved_with_sources(
+        .map(|template| vize_parser::parse(&allocator, template.content.as_ref()).0);
+    let analysis = vize_compiler_sfc::croquis::analyze_sfc_descriptor_resolved_with_sources(
         descriptor,
         root.as_ref(),
-        vize_atelier_sfc::croquis::SfcCroquisOptions::full(),
+        vize_compiler_sfc::croquis::SfcCroquisOptions::full(),
         options_api,
         legacy_vue2,
         filename,
@@ -119,13 +119,13 @@ pub(super) fn component_metadata_from_interface(
             _ => {}
         }
     }
-    let prop_order: vize_l0::FxHashMap<_, _> = signature
+    let prop_order: vize_shared_lib::FxHashMap<_, _> = signature
         .prop_order
         .iter()
         .enumerate()
         .map(|(ordinal, name)| (name.as_str(), ordinal))
         .collect();
-    let slot_order: vize_l0::FxHashMap<_, _> = signature
+    let slot_order: vize_shared_lib::FxHashMap<_, _> = signature
         .slot_order
         .iter()
         .enumerate()

@@ -16,7 +16,7 @@ pub use text_buf::TextBuf;
 /// # Examples
 ///
 /// ```
-/// use vize_l0::appends;
+/// use vize_shared_lib::appends;
 ///
 /// let mut s = String::new();
 /// appends!(s, "Hello, ", "world", "!");
@@ -26,7 +26,7 @@ pub use text_buf::TextBuf;
 /// With numeric values (using write! internally):
 ///
 /// ```
-/// use vize_l0::appends;
+/// use vize_shared_lib::appends;
 ///
 /// let mut s = String::new();
 /// let count = 42u32;
@@ -37,7 +37,7 @@ pub use text_buf::TextBuf;
 /// With single characters:
 ///
 /// ```
-/// use vize_l0::appends;
+/// use vize_shared_lib::appends;
 ///
 /// let mut s = String::new();
 /// appends!(s, "a", #':', "b");
@@ -77,7 +77,7 @@ macro_rules! appends {
 /// # Examples
 ///
 /// ```
-/// use vize_l0::appendln;
+/// use vize_shared_lib::appendln;
 ///
 /// let mut s = String::new();
 /// appendln!(s, "Hello, world!");
@@ -99,7 +99,7 @@ macro_rules! appendln {
 /// # Examples
 ///
 /// ```
-/// use vize_l0::cstr;
+/// use vize_shared_lib::cstr;
 ///
 /// let name = "world";
 /// let s = cstr!("Hello, {name}!");
@@ -120,7 +120,7 @@ macro_rules! cstr {
 /// # Examples
 ///
 /// ```
-/// use vize_l0::append;
+/// use vize_shared_lib::append;
 ///
 /// let mut s = String::new();
 /// let name = "world";

@@ -36,6 +36,6 @@ steps = new Listing {
     env {
       PR_LABELS_JSON = "${{ github.event_name == 'pull_request' && toJSON(github.event.pull_request.labels.*.name) || '[]' }}"
     }
-    run = #"node head/tools/benchmarks/scripts/enforce-pr-budget.ts --json benchmark-results.json --labels-json "$PR_LABELS_JSON""#
+    run = #"node head/.x/benchmarks/scripts/enforce-pr-budget.ts --json benchmark-results.json --labels-json "$PR_LABELS_JSON""#
   }
 }

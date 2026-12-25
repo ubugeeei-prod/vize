@@ -27,10 +27,10 @@ pub(crate) fn contract(ctx: &IdeContext<'_>) -> Option<ComponentEventContract> {
     let descriptor = ctx
         .state
         .component_descriptor(&resolved_path, &component_content)?;
-    let summary = vize_atelier_sfc::croquis::analyze_sfc_descriptor_resolved(
+    let summary = vize_compiler_sfc::croquis::analyze_sfc_descriptor_resolved(
         &descriptor,
         None,
-        vize_atelier_sfc::croquis::SfcCroquisOptions::full(),
+        vize_compiler_sfc::croquis::SfcCroquisOptions::full(),
         ctx.state.options_api_enabled(),
         ctx.state.legacy_vue2_enabled(),
         &resolved_path.to_string_lossy(),
@@ -73,7 +73,7 @@ pub(crate) fn definition(ctx: &IdeContext<'_>) -> Option<GotoDefinitionResponse>
 }
 
 fn define_emits_event_range(
-    descriptor: &vize_atelier_sfc::SfcDescriptor,
+    descriptor: &vize_compiler_sfc::SfcDescriptor,
     component_content: &str,
     event_name: &str,
 ) -> Option<Range> {

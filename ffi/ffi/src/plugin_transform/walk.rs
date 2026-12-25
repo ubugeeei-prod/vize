@@ -1,13 +1,13 @@
 //! Page-order numbering includes attached bindings, exactly as L2 lowering.
 use super::schema::{Attribute as WireAttribute, Node};
-use vize_l2::op::{Attribute, Namespace, Op, Region};
+use vize_ir_l2::op::{Attribute, Namespace, Op, Region};
 
 pub(super) fn visit<'a>(
     region: &mut Region<'a>,
     next: &mut u32,
     visitor: &mut impl FnMut(u32, &mut Op<'a>),
 ) {
-    vize_l0::ensure_sufficient_stack(|| visit_guarded(region, next, visitor));
+    vize_shared_lib::ensure_sufficient_stack(|| visit_guarded(region, next, visitor));
 }
 
 fn visit_guarded<'a>(
@@ -72,7 +72,8 @@ fn attribute(attr: &Attribute<'_>) -> WireAttribute {
     WireAttribute {
         name: attr.name.to_owned(),
         value: attr.value.map(|value| {
-            vize_l4::targets::dom::artifact::decode_html_attribute_entities(value).to_string()
+            vize_compiler_emitter::targets::dom::artifact::decode_html_attribute_entities(value)
+                .to_string()
         }),
     }
 }
@@ -80,7 +81,7 @@ fn attribute(attr: &Attribute<'_>) -> WireAttribute {
 #[cfg(test)]
 mod tests {
     use super::nodes;
-    use vize_l0::Allocator;
+    use vize_shared_lib::Allocator;
 
     #[test]
     fn host_empty_elements_keep_their_canonical_transform_ids() {
@@ -89,8 +90,8 @@ mod tests {
             "/../../tests/_fixtures/tsrx/mount/empty-consumers.tsrx"
         ));
         let allocator = Allocator::new();
-        let module = vize_l1::markup::tsrx::parse(&allocator, source);
-        let lowered = vize_l2::lang::tsrx::lower(&allocator, &module).unwrap();
+        let module = vize_ir_l1::markup::tsrx::parse(&allocator, source);
+        let lowered = vize_ir_l2::lang::tsrx::lower(&allocator, &module).unwrap();
         let mut parts = lowered
             .into_regions()
             .remove(0)

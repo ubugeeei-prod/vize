@@ -5,9 +5,9 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { rewrite, run } from "../../tools/support/levels/rename-differential-features.ts";
-import { differentialSteps } from "../../tools/support/compat/github/rust-differential-lanes.ts";
-import { rustPackageDirectory } from "../../tools/support/repository-layout.ts";
+import { rewrite, run } from "../../.x/support/levels/rename-differential-features.ts";
+import { differentialSteps } from "../../.x/support/compat/github/rust-differential-lanes.ts";
+import { rustPackageDirectory } from "../../.x/support/repository-layout.ts";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
@@ -18,7 +18,7 @@ function read(path: string): string {
 test("differential feature rename is complete in tracked source", () => {
   const output = execFileSync(
     process.execPath,
-    ["tools/support/levels/rename-differential-features.ts", "--check"],
+    [".x/support/levels/rename-differential-features.ts", "--check"],
     { cwd: root, encoding: "utf8" },
   );
   assert.match(output, /^0 files contain old selectors$/m);
@@ -26,8 +26,8 @@ test("differential feature rename is complete in tracked source", () => {
 
 const oldName = ["davinci", "differential"].join("-");
 const oldDom = ["davinci", "dom", "differential"].join("-");
-const sfcPath = "crates/vize_atelier_sfc/Cargo.toml";
-const edges = [oldDom, `vize_atelier_ssr/${oldName}`];
+const sfcPath = "compiler/sfc/Cargo.toml";
+const edges = [oldDom, `vize_compiler_ssr/${oldName}`];
 
 test("rewriting preserves both published benchmark edges and rewrites stray selectors", () => {
   const source = read(sfcPath) + `\nprobe = ["${oldDom}", "${oldName}"]\n`;
@@ -61,13 +61,13 @@ test("missing or duplicate benchmark blocks and published members fail before re
 test("write validates all protected manifests before modifying earlier files", () => {
   const checkout = mkdtempSync(path.join(os.tmpdir(), "vize-published-feature-"));
   try {
-    mkdirSync(path.join(checkout, "crates/vize_atelier_sfc"), { recursive: true });
-    const earlier = path.join(checkout, "crates/a.rs");
+    mkdirSync(path.join(checkout, "compiler/sfc"), { recursive: true });
+    const earlier = path.join(checkout, "compiler/a.rs");
     const original = `// probe ${oldName}\n`;
     writeFileSync(earlier, original);
     writeFileSync(path.join(checkout, sfcPath), "[features]\ndefault = []\n");
     execFileSync("git", ["init", "-q"], { cwd: checkout });
-    execFileSync("git", ["add", "crates"], { cwd: checkout });
+    execFileSync("git", ["add", "compiler"], { cwd: checkout });
     assert.throws(() => run("--write", checkout), /exactly one published SFC benchmark block/);
     assert.equal(readFileSync(earlier, "utf8"), original);
   } finally {
@@ -119,7 +119,7 @@ test("rename checks the final eligible entry after a tracked inventory larger th
 test("Git inventory failure rejects write before changing any file", () => {
   const checkout = mkdtempSync(path.join(os.tmpdir(), "vize-feature-inventory-failure-"));
   try {
-    const file = path.join(checkout, "crates/probe.rs");
+    const file = path.join(checkout, "compiler/probe.rs");
     const original = `// ${oldName}\n`;
     mkdirSync(path.dirname(file), { recursive: true });
     writeFileSync(file, original);
@@ -138,15 +138,15 @@ test("locked Cargo metadata retains published and current SSR benchmark edges", 
       { cwd: root, encoding: "utf8", maxBuffer: 8 * 1024 * 1024 },
     ),
   );
-  const sfc = metadata.packages.find((pkg: any) => pkg.name === "vize_atelier_sfc");
-  const ssr = metadata.packages.find((pkg: any) => pkg.name === "vize_atelier_ssr");
+  const sfc = metadata.packages.find((pkg: any) => pkg.name === "vize_compiler_sfc");
+  const ssr = metadata.packages.find((pkg: any) => pkg.name === "vize_compiler_ssr");
   assert.ok(sfc && ssr);
   assert.deepEqual(sfc.features["davinci-production-bench"], [
     "legacy-dom-differential",
     oldDom,
-    "vize_atelier_vapor/davinci-benchmark",
-    "vize_atelier_ssr/legacy-differential",
-    `vize_atelier_ssr/${oldName}`,
+    "vize_compiler_vapor/davinci-benchmark",
+    "vize_compiler_ssr/legacy-differential",
+    `vize_compiler_ssr/${oldName}`,
   ]);
   assert.deepEqual(sfc.features[oldDom], ["legacy-dom-differential"]);
   assert.deepEqual(ssr.features[oldName], ["legacy-differential"]);
@@ -154,27 +154,27 @@ test("locked Cargo metadata retains published and current SSR benchmark edges", 
 });
 
 test("renamed features retain the same differential dependency wiring", () => {
-  const sfc = read("crates/vize_atelier_sfc/Cargo.toml");
-  const core = read("crates/vize_atelier_core/Cargo.toml");
-  const vapor = read("crates/vize_atelier_vapor/Cargo.toml");
+  const sfc = read("compiler/sfc/Cargo.toml");
+  const core = read("compiler/legacy/atelier_core/Cargo.toml");
+  const vapor = read("compiler/vapor/Cargo.toml");
   const recipe = read(".github/actions/test-rust-workspace-differential/action.yml");
 
   assert.match(sfc, /^legacy-differential = \[$/m);
-  assert.match(sfc, /^legacy-dom-differential = \["vize_atelier_dom\/legacy-differential"\]$/m);
+  assert.match(sfc, /^legacy-dom-differential = \["vize_compiler_vdom\/legacy-differential"\]$/m);
   assert.match(core, /^legacy-differential = \[\]$/m);
   assert.match(vapor, /^legacy-differential = \["vize_atelier_core\/legacy-differential"\]$/m);
   assert.match(
     recipe,
-    /run: node tools\/support\/compat\/github\/rust-differential-lanes\.ts --all/u,
+    /run: node \.x\/support\/compat\/github\/rust-differential-lanes\.ts --all/u,
   );
   assert.ok(
-    differentialSteps("lowering", ["vize_l1_to_l2"]).some(
+    differentialSteps("lowering", ["vize_ir_l1_to_l2"]).some(
       (step) =>
         step.args.includes("legacy-differential") && step.args.includes("davinci_lowering_corpus"),
     ),
   );
   assert.ok(
-    differentialSteps("sfc", ["vize_atelier_sfc"]).some(
+    differentialSteps("sfc", ["vize_compiler_sfc"]).some(
       (step) =>
         step.args.includes("legacy-dom-differential") &&
         step.args.includes("davinci_production_reach"),
@@ -191,16 +191,16 @@ test("v0.429.1 Cargo feature names remain temporary aliases", () => {
   const publishedDomAlias = ["davinci", "dom", "differential"].join("-");
   const manifests = [
     "vize_atelier_core",
-    "vize_atelier_dom",
-    "vize_atelier_jsx",
-    "vize_atelier_sfc",
-    "vize_atelier_ssr",
-    "vize_atelier_vapor",
-    "vize_canon",
-    "vize_croquis",
-    "vize_l1",
-    "vize_l1_to_l2",
-    "vize_patina",
+    "vize_compiler_vdom",
+    "vize_compiler_jsx",
+    "vize_compiler_sfc",
+    "vize_compiler_ssr",
+    "vize_compiler_vapor",
+    "vize_typechecker",
+    "vize_semantic",
+    "vize_ir_l1",
+    "vize_ir_l1_to_l2",
+    "vize_linter",
   ];
   for (const name of manifests) {
     assert.match(
@@ -210,7 +210,7 @@ test("v0.429.1 Cargo feature names remain temporary aliases", () => {
     );
   }
   assert.match(
-    read("crates/vize_atelier_sfc/Cargo.toml"),
+    read("compiler/sfc/Cargo.toml"),
     new RegExp(`^${publishedDomAlias} = \\["legacy-dom-differential"\\]$`, "m"),
   );
 });

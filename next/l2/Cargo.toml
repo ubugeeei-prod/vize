@@ -1,5 +1,5 @@
 [package]
-name = "vize_l2"
+name = "vize_ir_l2"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -10,7 +10,7 @@ metadata.vize.stability = "experimental"
 
 [features]
 # Named routes from original plain-module Programs for explicit project requests.
-router-project-queries = ["vize_l1/authored-script-queries", "dep:oxc_semantic"]
+router-project-queries = ["vize_ir_l1/authored-script-queries", "dep:oxc_semantic"]
 # Lexical scopes for direct arrow initializers, selected on an original script input.
 lexical-arrow-initializers = []
 # Original listener operations and method-reference queries for explicit tool requests.
@@ -26,11 +26,11 @@ setup-component-imports = []
 # Traverse sealed markup preorder without entering leaf regions or recursing for a tail child.
 sparse-region-walk = []
 # Prepare input-neutral modules for explicit analysis and projection.
-module-ir = ["vize_l1/module-ir"]
+module-ir = ["vize_ir_l1/module-ir"]
 expanded-css = []
-scss-rules = ["expanded-css", "vize_l0/lsp-line-break-search", "vize_l1/observed-styles"]
+scss-rules = ["expanded-css", "vize_shared_lib/lsp-line-break-search", "vize_ir_l1/observed-styles"]
 # Retain original callee and literal ranges for explicit component checks.
-component-sites = ["module-ir", "vize_l1/component-sites"]
+component-sites = ["module-ir", "vize_ir_l1/component-sites"]
 # Build position indexes on explicit demand in resident analysis tools.
 position-index = []
 # Read the sealed occurrence tables for all admitted template expressions.
@@ -40,11 +40,11 @@ template-operand-queries = ["expression-queries"]
 # Attach selected framework facts to the same original File.
 observed-queries = []
 # Read a descriptor’s retained L1 Programs when producing Vue facts.
-script-queries = ["observed-queries", "vize_l1/script-queries"]
+script-queries = ["observed-queries", "vize_ir_l1/script-queries"]
 # Compute compiler static facts and tooling complexity in a single requested traversal.
 composed-template-analysis = []
 # Direct declaration names of one original script, including destructuring.
-script-declaration-queries = ["vize_l1/authored-script-queries"]
+script-declaration-queries = ["vize_ir_l1/authored-script-queries"]
 
 [dependencies]
 oxc_ast = { workspace = true }
@@ -53,8 +53,8 @@ oxc_parser = { workspace = true }
 oxc_semantic = { workspace = true, optional = true }
 oxc_span = { workspace = true }
 oxc_syntax = { workspace = true }
-vize_l0 = { workspace = true }
-vize_l1.workspace = true
+vize_shared_lib = { workspace = true }
+vize_ir_l1.workspace = true
 
 [[test]]
 name = "router_project_queries"
@@ -71,9 +71,9 @@ davinci_test_support.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
-vize_armature.workspace = true
-vize_croquis.workspace = true
-vize_relief.workspace = true
+vize_parser.workspace = true
+vize_semantic.workspace = true
+vize_ast.workspace = true
 
 [[example]]
 name = "position_index_profile"

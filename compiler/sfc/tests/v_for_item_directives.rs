@@ -6,7 +6,7 @@
 //! server module of one component are pinned; the server module is the
 //! compiler differential input.
 
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcParseOptions, TemplateCompileOptions, compile_sfc, parse_sfc,
 };
 

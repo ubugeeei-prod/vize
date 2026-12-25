@@ -1,4 +1,4 @@
-import { windowsLauncher } from "../../../tools/support/process-launcher.ts";
+import { windowsLauncher } from "../../../.x/support/process-launcher.ts";
 import { installToolingProgram, readToolingProgram } from "../support/program-path.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
@@ -11,8 +11,8 @@ import {
   runInstalledContentMapperChecks,
   runRuntimeChecks,
   writeRuntimeSmokeProject,
-} from "../../../tools/support/release/smoke_release_install/runtime.ts";
-import { installedMapperProgram } from "../../../tools/support/release/smoke_release_install/content-mapper-launch.ts";
+} from "../../../.x/support/release/smoke_release_install/runtime.ts";
+import { installedMapperProgram } from "../../../.x/support/release/smoke_release_install/content-mapper-launch.ts";
 
 const root = fileURLToPath(new URL("../../../", import.meta.url));
 const contract = {
@@ -210,7 +210,7 @@ for (const fault of ["normal", "alternate-declaration"]) {
       assert.deepEqual(
         fs.readFileSync(path.join(f.project, "dist/verify.ts")),
         fs.readFileSync(
-          path.join(root, "crates/vize/tests/fixtures/content_mapper_project/consumer/verify.ts"),
+          path.join(root, "cli/vize/tests/fixtures/content_mapper_project/consumer/verify.ts"),
         ),
       );
     }));

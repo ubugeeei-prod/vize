@@ -3,7 +3,7 @@ use super::{
     has_scriptless_attrs_inheritance, resolved_rule,
 };
 use crate::Linter;
-use vize_atelier_sfc::SfcDescriptor;
+use vize_compiler_sfc::SfcDescriptor;
 
 pub(super) fn descriptor_needs_template_ast(
     linter: &Linter,

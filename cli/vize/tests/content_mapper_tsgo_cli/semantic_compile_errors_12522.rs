@@ -6,7 +6,7 @@
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-use vize_l0::String as CompactString;
+use vize_shared_lib::String as CompactString;
 
 use super::{TSGO_ENV, check_project, install_mapper_manifest, install_vue_package, output_text};
 use crate::support::corsa_requirement;
@@ -185,11 +185,11 @@ fn batch_lines(corsa: &Path, root: &Path) -> Vec<CompactString> {
             let (code, message) = match message.strip_prefix("[TS") {
                 Some(coded) => {
                     let (code, message) = coded.split_once("] ").unwrap();
-                    (vize_l0::cstr!("TS{code}"), message)
+                    (vize_shared_lib::cstr!("TS{code}"), message)
                 }
                 None => ("vize100002".into(), message),
             };
-            lines.push(vize_l0::cstr!(
+            lines.push(vize_shared_lib::cstr!(
                 "{}({line},{column}): error {code}: {message}",
                 file["file"].as_str().unwrap()
             ));

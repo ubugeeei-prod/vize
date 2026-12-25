@@ -1,14 +1,14 @@
 use super::support::{selected, span};
-use vize_l0::{
+use vize_linter::native::{
+    NativeSyntaxLint,
+    child_facts::{NativeDirectInterpolations, NativeTextareaMustache, TextareaMustacheDemand},
+    header_facts::NativeLintHeaders,
+};
+use vize_shared_lib::{
     Allocator, Span,
     analysis::{Analysis, AnalysisConsumer, AnalysisError, Demand, ids},
     diag::{WitnessChain, WitnessKey, WitnessLink, verify::WitnessError},
     pass::AnalysisId,
-};
-use vize_patina::native::{
-    NativeSyntaxLint,
-    child_facts::{NativeDirectInterpolations, NativeTextareaMustache, TextareaMustacheDemand},
-    header_facts::NativeLintHeaders,
 };
 
 #[test]

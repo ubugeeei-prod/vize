@@ -1,8 +1,8 @@
 //! Actual configured registry dispatch and once-parsed bare ownership.
 
 use crate::{LintResult, Linter};
-use vize_l0::{Allocator, SmallVec, SourceRoot, String};
-use vize_l1::markup::ComponentTagAnalysis;
+use vize_ir_l1::markup::ComponentTagAnalysis;
+use vize_shared_lib::{Allocator, SmallVec, SourceRoot, String};
 
 use super::super::admission;
 

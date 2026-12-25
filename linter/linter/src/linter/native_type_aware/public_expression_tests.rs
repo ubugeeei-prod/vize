@@ -6,7 +6,7 @@ mod current_type_documentation;
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-use vize_l0::ToCompactString;
+use vize_shared_lib::ToCompactString;
 
 use super::{lint_sfc_with_corsa, tests::corsa_available};
 use crate::{
@@ -194,12 +194,12 @@ fn inert_script_markers_remain_complete_in_the_checker_document() {
         .expect("frozen inert marker control");
     let source = case["source"].as_str().expect("source");
     let descriptor =
-        vize_atelier_sfc::parse_sfc(source, vize_atelier_sfc::SfcParseOptions::default())
+        vize_compiler_sfc::parse_sfc(source, vize_compiler_sfc::SfcParseOptions::default())
             .expect("full SFC");
     let template = descriptor.template.as_ref().expect("template");
     let script = descriptor.script_setup.as_ref().expect("setup");
-    let allocator = vize_l0::Allocator::new();
-    let (_, errors) = vize_armature::parse(&allocator, template.content.as_ref());
+    let allocator = vize_shared_lib::Allocator::new();
+    let (_, errors) = vize_parser::parse(&allocator, template.content.as_ref());
     let l2 = crate::markup::LintL2Template::lower(&allocator, template.content.as_ref());
     assert_eq!(
         super::slot_binding_tests::whole_parser_errors(&errors),

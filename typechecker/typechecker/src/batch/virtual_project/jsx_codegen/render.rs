@@ -11,8 +11,8 @@ use super::{
     JsxExpr, component, slot,
 };
 use crate::virtual_ts::VizeMapping;
-use vize_atelier_jsx::JsxLang;
 use vize_carton::String as CompactString;
+use vize_compiler_jsx::JsxLang;
 
 /// Build the plain-`.ts` text and its source mappings.
 ///

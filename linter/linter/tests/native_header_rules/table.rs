@@ -2,8 +2,8 @@ use super::support::{
     HeaderRule, LOCALES, NeverLookup, complete, expected, parity, registered, selected, span,
     warning,
 };
-use vize_l0::{Allocator, cstr};
-use vize_patina::native::{NativeLintRefusal, NativeSyntaxLint};
+use vize_linter::native::{NativeLintRefusal, NativeSyntaxLint};
+use vize_shared_lib::{Allocator, cstr};
 
 #[test]
 fn original_table_context_refuses_the_whole_header_before_any_lookup() {

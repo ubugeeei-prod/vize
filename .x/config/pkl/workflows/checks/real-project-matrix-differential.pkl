@@ -104,7 +104,7 @@ jobs {
           `sparse-checkout` = """
           /package.json
           /tests/differential/
-          /docs/davinci/plan/deletion-readiness-policy.json
+          /docs/next/plan/deletion-readiness-policy.json
 
           """
         }

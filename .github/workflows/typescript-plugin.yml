@@ -1,26 +1,26 @@
-# DO NOT EDIT. Generated from tools/config/pkl/workflows/editors/typescript-plugin.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/config/pkl/workflows/editors/typescript-plugin.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: TypeScript plugin packed consumer
 on:
   pull_request:
     paths:
       - .github/workflows/typescript-plugin.yml
       - .github/scripts/workflows/typescript-plugin/**
-      - npm/typescript-plugin/**
-      - npm/native/index.*
-      - npm/native/language-projection.*
-      - npm/native/package.json
-      - crates/vize_canon/**
-      - crates/vize_vitrine/src/napi/language_code.rs
-      - editors/vscode/package.json
-      - editors/vscode/.vscodeignore
+      - typechecker/adapters/typescript-plugin/**
+      - ffi/node/index.*
+      - ffi/node/language-projection.*
+      - ffi/node/package.json
+      - typechecker/typechecker/**
+      - ffi/ffi/src/napi/language_code.rs
+      - language_tools/editors/vscode/package.json
+      - language_tools/editors/vscode/.vscodeignore
       - tests/typescript-plugin/**
       - tests/_fixtures/tooling/typescript-classification-runtime-11664/**
       - tests/tooling/vscode-typescript*
       - tests/tooling/cargo-metadata-observer.test.ts
-      - tools/support/ci/cargo-metadata-observer.ts
-      - tools/commands/editors/vscode/assert-vsix-package.rs
-      - tools/commands/editors/vscode/sync-typescript-plugin.rs
+      - .x/support/ci/cargo-metadata-observer.ts
+      - .x/commands/editors/vscode/assert-vsix-package.rs
+      - .x/commands/editors/vscode/sync-typescript-plugin.rs
   # Not a required check, so a queue run gated nothing while it competed with
   # every queue entry for runners. Each main commit is still validated in full;
   # cancel-in-progress coalesces a burst of merges into one run of the newest.
@@ -47,7 +47,7 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
+            /.x/ci/lib/scripts/
             /.github/scripts/workflows/typescript-plugin/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
@@ -60,7 +60,7 @@ jobs:
       - uses: ./.github/actions/setup-js-package-tests
       - uses: ./.github/actions/setup-rust-script
       - name: Exercise plugin boundaries and canonical staging
-        run: vp node --test npm/native/test/language-projection.test.cjs tests/typescript-plugin/mapped-language-service.test.cjs tests/typescript-plugin/project-configuration.test.cjs tests/typescript-plugin/package-options.test.cjs tests/typescript-plugin/host-boundaries.test.cjs tests/tooling/vscode-typescript-vue-plugin.test.ts tests/tooling/vscode-typescript-vue-plugin-types.test.ts tests/tooling/vscode-typescript-vue-plugin-module-resolution.test.ts tests/tooling/vscode-typescript-plugin-staging.test.ts tests/tooling/vscode-vsix-policy.test.ts tests/tooling/cargo-metadata-observer.test.ts
+        run: vp node --test ffi/node/test/language-projection.test.cjs tests/typescript-plugin/mapped-language-service.test.cjs tests/typescript-plugin/project-configuration.test.cjs tests/typescript-plugin/package-options.test.cjs tests/typescript-plugin/host-boundaries.test.cjs tests/tooling/vscode-typescript-vue-plugin.test.ts tests/tooling/vscode-typescript-vue-plugin-types.test.ts tests/tooling/vscode-typescript-vue-plugin-module-resolution.test.ts tests/tooling/vscode-typescript-plugin-staging.test.ts tests/tooling/vscode-vsix-policy.test.ts tests/tooling/cargo-metadata-observer.test.ts
       - name: Build the exact-source native producer
         run: . "${{ env.VIZE_CI_FILES }}/build-the-exact-source-native-producer.sh"
       - name: Measure the installed package with real tsserver packets
@@ -83,12 +83,12 @@ jobs:
           path: |
             ${{ runner.temp }}/typescript-plugin
             ${{ runner.temp }}/typescript-plugin-5
-            editors/vscode/dist/vize.vsix
+            language_tools/editors/vscode/dist/vize.vsix
           if-no-files-found: error
           retention-days: 7
       - name: Validate complete Cargo metadata capture packets
         if: always()
-        run: vp node tools/support/ci/cargo-metadata-observer.ts --validate-dir "$RUNNER_TEMP/typescript-plugin-cargo-metadata"
+        run: vp node .x/support/ci/cargo-metadata-observer.ts --validate-dir "$RUNNER_TEMP/typescript-plugin-cargo-metadata"
       - name: Preserve actual Cargo metadata child streams and exit state
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

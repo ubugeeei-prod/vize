@@ -9,12 +9,12 @@ import {
   type CorpusChildren,
   type CorpusNodes,
   type VueFile,
-} from "../../../tools/support/compat/github/canonical-corpus-logical-walk.ts";
+} from "../../../.x/support/compat/github/canonical-corpus-logical-walk.ts";
 import {
   collectNativePhysical,
   type NativeObservation,
-} from "../../../tools/support/compat/github/canonical-corpus-native-walk.ts";
-import type { MetadataEntry } from "../../../tools/support/compat/github/canonical-corpus-types.ts";
+} from "../../../.x/support/compat/github/canonical-corpus-native-walk.ts";
+import type { MetadataEntry } from "../../../.x/support/compat/github/canonical-corpus-types.ts";
 
 // Replay every observed metadata decision, including failed stats. This oracle
 // describes the raw fixture walk; it never authorizes corpus admission.

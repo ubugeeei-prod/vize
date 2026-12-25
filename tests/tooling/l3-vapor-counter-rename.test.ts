@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { eligible, rewrite, run } from "../../tools/support/levels/rename-l3-vapor-counters.ts";
+import { eligible, rewrite, run } from "../../.x/support/levels/rename-l3-vapor-counters.ts";
 
 const oldPrefix = ["davinci", "s3_vapor", ""].join(".");
 

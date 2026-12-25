@@ -1,9 +1,9 @@
 //! Full source/descriptor/native observations/options/outcome stay in one genuine owner.
 
-use vize_glyph::native_doc::{
+use vize_formatter::native_doc::{
     LineEnding, NativeSfcObservation, NativeSfcOptions, observe_native_sfc_in,
 };
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 mod budgets;
 mod custody;
@@ -44,7 +44,7 @@ fn assert_original(owner: &NativeSfcObservation<'_>, source: &str, options: Nati
         source
     ));
     assert_eq!(
-        vize_l1::markup::check_fidelity(&selected.component().carrier().tree),
+        vize_ir_l1::markup::check_fidelity(&selected.component().carrier().tree),
         Ok(())
     );
 }

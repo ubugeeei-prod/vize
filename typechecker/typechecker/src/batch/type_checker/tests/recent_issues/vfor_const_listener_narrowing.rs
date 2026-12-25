@@ -2,7 +2,7 @@
 //! branch narrowing inside an authored listener callback (#11973).
 
 use super::super::{resolve_test_tsgo_binary, snapshot_project_diagnostics};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 fn diagnostics(with_guard: bool) -> Option<Vec<(String, Option<u32>, String)>> {
     let condition = if with_guard {

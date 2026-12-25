@@ -11,7 +11,7 @@ use std::{
     process::{Command, Stdio},
 };
 use vize_atelier_core::{CodegenOptions, TemplateSyntaxMode};
-use vize_atelier_sfc::{
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcScriptOutputMode, compile_sfc_for_adapter, parse_sfc,
 };
 
@@ -72,7 +72,7 @@ fn original_attribute_modifiers_and_reactive_sources_mount_like_vue() {
                         },
                     );
                 std::fs::create_dir_all(&evidence).expect("evidence directory");
-                std::fs::write(evidence.join(vize_l0::cstr!("vapor-attribute-modifiers-{filename}-{production}-{inline}.json")), serde_json::to_vec(&json!({"input":input,"success":result.status.success(),"stdout":result.stdout,"stderr":result.stderr,"stdinError":write.as_ref().err().map(ToString::to_string)})).expect("raw packet")).expect("retain raw result");
+                std::fs::write(evidence.join(vize_shared_lib::cstr!("vapor-attribute-modifiers-{filename}-{production}-{inline}.json")), serde_json::to_vec(&json!({"input":input,"success":result.status.success(),"stdout":result.stdout,"stderr":result.stderr,"stdinError":write.as_ref().err().map(ToString::to_string)})).expect("raw packet")).expect("retain raw result");
                 write.expect("complete input");
                 assert!(
                     result.status.success(),

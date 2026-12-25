@@ -3,8 +3,8 @@ use std::io::Write;
 use std::process::{Command, Stdio};
 
 use super::support;
-use vize_l0::Allocator;
-use vize_l4::targets::ts::{HELPERS, LinkMapping, TsDocument, project_jsx_module};
+use vize_compiler_emitter::targets::ts::{HELPERS, LinkMapping, TsDocument, project_jsx_module};
+use vize_shared_lib::Allocator;
 
 /// Names in generated text (outside verbatim links) spelled like an ambient
 /// helper: `__vize…` values and `$Upper…` types.
@@ -100,7 +100,7 @@ fn real_typescript_diagnostics_map_to_exact_authored_spans() {
                 .iter()
                 .map(|name| serde_json::json!({
                     "name": name,
-                    "declarations": ["npm/cli/virtual-ts-globals.d.ts"],
+                    "declarations": ["cli/npm/vize/virtual-ts-globals.d.ts"],
                 }))
                 .collect::<Vec<_>>()
         )

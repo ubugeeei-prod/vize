@@ -1,12 +1,15 @@
 <h1 align="center">
-  <img src="https://raw.githubusercontent.com/ubugeeei-prod/vize/main/assets/crates/vize_fresco.svg" alt="vize_fresco logo" width="120" height="120" /><br>
-  vize_fresco
+  <img src="https://raw.githubusercontent.com/ubugeeei-prod/vize/main/assets/crates/vize_fresco.svg" alt="vize_tui logo" width="120" height="120" /><br>
+  vize_tui
 </h1>
+
+> **Experimental.** This package can change in any release. See the
+> [support tiers](https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#rust-crate-support-tiers).
 
 Support and deprecation guarantees are defined in the
 [Rust crate support tiers](https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#rust-crate-support-tiers).
 
-`vize_fresco` is the terminal UI foundation used by Vize's TUI-oriented experiments.
+`vize_tui` is the terminal UI foundation used by Vize's TUI-oriented experiments.
 
 ## Highlights
 

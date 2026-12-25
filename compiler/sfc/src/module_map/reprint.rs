@@ -6,7 +6,7 @@
 //! re-printed module keeps token-level provenance.
 
 use oxc_sourcemap::SourceMap;
-use vize_l0::line_index::{LineBreaks, utf16_offset};
+use vize_shared_lib::line_index::{LineBreaks, utf16_offset};
 
 use super::runs::Runs;
 

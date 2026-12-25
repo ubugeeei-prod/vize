@@ -1,5 +1,5 @@
-# DO NOT EDIT. Generated from tools/ci/workflows/03-typecheck-scaling/workflow.pkl.
-# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+# DO NOT EDIT. Generated from .x/ci/workflows/03-typecheck-scaling/workflow.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
 name: Type-check scaling
 run-name: "Type-check scaling ${{ inputs.base_sha && format('{0} -> {1}', inputs.base_sha, inputs.sha) || inputs.sha }} (${{ inputs.sizes }}; tools ${{ inputs.tools || 'default' }}; giant ${{ inputs.giant_blocks }}; monorepo ${{ inputs.monorepo_sfcs }}; nuxt ${{ inputs.nuxt_sizes }})"
 on:
@@ -45,8 +45,8 @@ on:
   pull_request:
     paths:
       - .github/workflows/03-typecheck-scaling.yml
-      - tools/ci/workflows/03-typecheck-scaling/scripts/**
-      - tools/benchmarks/scripts/typecheck-scaling*.ts
+      - .x/ci/workflows/03-typecheck-scaling/scripts/**
+      - .x/benchmarks/scripts/typecheck-scaling*.ts
       - tests/tooling/typecheck-scaling*.test.ts
 permissions: { contents: read }
 concurrency:
@@ -80,8 +80,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/03-typecheck-scaling/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/03-typecheck-scaling/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - name: Validate inputs
@@ -148,8 +148,8 @@ jobs:
           sparse-checkout-cone-mode: false
           sparse-checkout: |-
             /.github/actions/stage-workflow-scripts/
-            /tools/ci/lib/scripts/
-            /tools/ci/workflows/03-typecheck-scaling/scripts/
+            /.x/ci/lib/scripts/
+            /.x/ci/workflows/03-typecheck-scaling/scripts/
       - name: Stage scripts outside the source checkout
         uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
       - name: Validate paired inputs
@@ -185,7 +185,7 @@ jobs:
         run: vp install --frozen-lockfile --prefer-offline
       - name: Test paired order, diagnostic identity and nonlinear controls
         working-directory: driver
-        run: node --test tests/tooling/typecheck-scaling.test.ts tools/benchmarks/scripts/pr-performance-build.test.ts
+        run: node --test tests/tooling/typecheck-scaling.test.ts .x/benchmarks/scripts/pr-performance-build.test.ts
       - name: Build source binaries in independent fresh targets
         run: . "${{ env.VIZE_CI_FILES }}/build-source-binaries-in-independent-fresh-targets.sh"
       - name: Measure five alternating paired cycles on one runner

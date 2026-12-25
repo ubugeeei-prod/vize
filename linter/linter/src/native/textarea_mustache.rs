@@ -4,7 +4,7 @@ use super::{
     child_facts::{NativeChildFacts, NativeDirectInterpolations, TextareaMustacheDemand},
     header_facts::{NativeLintAttributes, NativeLintHeaders},
 };
-use vize_l0::{
+use vize_shared_lib::{
     Span,
     analysis::{AnalysisConsumer, AnalysisError, Demand, ids},
     diag::{Diagnostic, DiagnosticPart, MessageLookup, PartKind, Stage, verify::WitnessError},

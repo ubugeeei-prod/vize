@@ -6,7 +6,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const repository = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../../..");
-const cli = path.join(repository, "npm", "cli", "bin", "vize");
+const cli = path.join(repository, "cli", "npm", "vize", "bin", "vize");
 
 function vize(...args: string[]) {
   return spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });

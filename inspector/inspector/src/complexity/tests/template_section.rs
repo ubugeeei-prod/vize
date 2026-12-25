@@ -5,10 +5,10 @@
 use std::path::Path;
 
 use vize_atelier_core::parser::parse;
-use vize_atelier_sfc::croquis::{SfcCroquisOptions, analyze_sfc_descriptor_with_context};
-use vize_atelier_sfc::{SfcParseOptions, parse_sfc};
-use vize_croquis_cf::{CrossFileAnalyzer, CrossFileOptions};
-use vize_l0::Allocator;
+use vize_compiler_sfc::croquis::{SfcCroquisOptions, analyze_sfc_descriptor_with_context};
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_semantic_project::{CrossFileAnalyzer, CrossFileOptions};
+use vize_shared_lib::Allocator;
 
 use super::render_complexity_markdown;
 

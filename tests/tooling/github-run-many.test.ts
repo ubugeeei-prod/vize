@@ -9,7 +9,7 @@ import { toolingProgram } from "./support/program-path.ts";
 import { repoRoot } from "./_helpers/tool-commands.ts";
 import { readRepoFile, workflowJobBody } from "./support/github-workflows.ts";
 
-const commandPath = "tools/support/github/run-many.ts";
+const commandPath = ".x/support/github/run-many.ts";
 
 function runMany(args: readonly string[], cwd = repoRoot) {
   return spawnSync(process.execPath, [path.join(repoRoot, commandPath), ...args], {
@@ -88,17 +88,17 @@ test("docs and release workflows run command groups with Node", () => {
     [
       "11-docs-build.yml:build-docs",
       workflowJobBody(docsWorkflow, "build-docs"),
-      "node tools/support/github/run-many.ts vp run --filter './npm/native' build:ci",
+      "node .x/support/github/run-many.ts vp run --filter ./ffi/node build:ci",
     ],
     [
       "11-docs-build.yml:build-playground",
       workflowJobBody(docsWorkflow, "build-playground"),
-      "node tools/support/github/run-many.ts vp run --filter './npm/native' build:ci",
+      "node .x/support/github/run-many.ts vp run --filter './ffi/node' build:ci",
     ],
     [
       "release.yml:build-packages",
       readRepoFile(".github", "actions", "release-build-packages", "action.yml"),
-      "node tools/support/github/run-many.ts vp run --filter './npm/cli' build",
+      "node .x/support/github/run-many.ts vp run --filter './cli/npm/vize' build",
     ],
   ] as const) {
     const setupIndex = jobBody.indexOf("uses: ./.github/actions/setup-rust-script");
@@ -107,6 +107,6 @@ test("docs and release workflows run command groups with Node", () => {
     assert.ok(commandIndex > setupIndex, `${workflowName} must run ${commandPath}`);
   }
 
-  assert.doesNotMatch(docsWorkflow, /tools\/moon\/cmd\/github\/run_many/);
-  assert.doesNotMatch(releaseWorkflow, /tools\/moon\/cmd\/github\/run_many/);
+  assert.doesNotMatch(docsWorkflow, /\.x\/moon\/cmd\/github\/run_many/);
+  assert.doesNotMatch(releaseWorkflow, /\.x\/moon\/cmd\/github\/run_many/);
 });

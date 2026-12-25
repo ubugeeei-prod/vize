@@ -2,9 +2,9 @@
 
 use oxc_ast::ast::Statement;
 use oxc_span::GetSpan;
-use vize_l0::{Allocator, Span, String, append};
-use vize_l1::embed::syntax::{ProgramGoal, ProgramOptions, parse_program_once};
-use vize_l1::embed::{EmbedSource, Lang, SourceError};
+use vize_ir_l1::embed::syntax::{ProgramGoal, ProgramOptions, parse_program_once};
+use vize_ir_l1::embed::{EmbedSource, Lang, SourceError};
+use vize_shared_lib::{Allocator, Span, String, append};
 
 pub(super) struct Inspected {
     pub printed: String,
@@ -132,8 +132,8 @@ fn statement_kind(statement: &Statement<'_>) -> &'static str {
 #[cfg(test)]
 mod tests {
     use super::inspect;
-    use vize_l1::embed::Lang;
-    use vize_l1::embed::syntax::{ProgramGoal, ProgramOptions};
+    use vize_ir_l1::embed::Lang;
+    use vize_ir_l1::embed::syntax::{ProgramGoal, ProgramOptions};
 
     const LEXED_HOLE: &str =
         "  code=OxcCode { scope: None, number: None } help=None note=None url=None\n";
@@ -191,14 +191,14 @@ mod tests {
 
     #[test]
     fn language_and_syntax_failures_remain_visible_without_losing_authored_bytes() {
-        let regex = vize_l0::cstr!(
+        let regex = vize_shared_lib::cstr!(
             "script: ts module; hole=Some(Syntax)\n\
              diagnostic Error: Unterminated regular expression\n{LEXED_HOLE}\
              \x20 label @Span {{ start: 34, end: 41 }} primary=false None\n\
              diagnostic Error: Unexpected token\n{LEXED_HOLE}\
              \x20 label @Span {{ start: 34, end: 41 }} primary=false None\n"
         );
-        let generic = vize_l0::cstr!(
+        let generic = vize_shared_lib::cstr!(
             "script: ts module; hole=Some(Syntax)\n\
              comment Line @Span {{ start: 9, end: 21 }} \"//#__PURE__0\"\n\
              diagnostic Error: Type argument list cannot be empty.\n\
@@ -262,7 +262,7 @@ mod tests {
             } else {
                 "Some(Syntax)"
             };
-            let header = vize_l0::cstr!("script: tsx script; hole={hole}");
+            let header = vize_shared_lib::cstr!("script: tsx script; hole={hole}");
             assert_eq!(
                 observed.facts.lines().next(),
                 Some(header.as_str()),

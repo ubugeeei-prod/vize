@@ -1,12 +1,12 @@
 //! The native L1→L2 provenance metrics keep one stable profile wire family.
 
 use vize_carton::profile_export::{ProfileExportBudget, ProfileExportOptions, export_report};
-use vize_l0::Allocator;
-use vize_l0::profiler::global_profiler;
-use vize_l1::markup::parse;
-use vize_l1_to_l2::lower;
-use vize_l2::provenance::ProvenanceRecord;
-use vize_l4::targets::dom::artifact::emit_dom_source;
+use vize_compiler_emitter::targets::dom::artifact::emit_dom_source;
+use vize_ir_l1::markup::parse;
+use vize_ir_l1_to_l2::lower;
+use vize_ir_l2::provenance::ProvenanceRecord;
+use vize_shared_lib::Allocator;
+use vize_shared_lib::profiler::global_profiler;
 
 const PREFIX: &str = "l1_to_l2.provenance.";
 const OLD_KEYS: [&str; 10] = [

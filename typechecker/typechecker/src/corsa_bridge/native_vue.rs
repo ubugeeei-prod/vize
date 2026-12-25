@@ -4,12 +4,12 @@ use super::{CorsaBridge, CorsaBridgeError, DiagnosingConfiguration, OriginalProg
 use lsp_types::{DocumentDiagnosticReport, DocumentDiagnosticReportResult, Range};
 use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
-use vize_l0::{Span, String, cstr, line_index::LineBreaks};
-use vize_l1_to_l2::native_file::NativeSfc;
-use vize_l4::targets::ts::{
+use vize_compiler_emitter::targets::ts::{
     MappingError,
     vue::{VueProjection, VueProjectionError, project_vue},
 };
+use vize_ir_l1_to_l2::native_file::NativeSfc;
+use vize_shared_lib::{Span, String, cstr, line_index::LineBreaks};
 
 mod identity;
 
@@ -34,8 +34,8 @@ impl std::error::Error for NativeVueError {}
 /// The original SFC owner cannot be discarded while diagnostics are retained.
 /// ```compile_fail
 /// use std::path::Path;
-/// use vize_canon::CorsaBridge;
-/// use vize_l1_to_l2::native_file::NativeSfcObservation;
+/// use vize_typechecker::CorsaBridge;
+/// use vize_ir_l1_to_l2::native_file::NativeSfcObservation;
 /// async fn discard(bridge: &CorsaBridge, original: NativeSfcObservation<'_>, path: &Path) {
 ///     let checked = bridge.check_native_vue(original.admitted().unwrap(), path).await.unwrap();
 ///     drop(original);

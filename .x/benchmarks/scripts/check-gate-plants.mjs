@@ -1,5 +1,5 @@
 /**
- * Planted-bug gates for the `vize check` benchmark (tools/benchmarks/scripts/check-gate.mjs).
+ * Planted-bug gates for the `vize check` benchmark (.x/benchmarks/scripts/check-gate.mjs).
  *
  * Plant shapes are the four classes pinned by
  * tests/snapshots/check/vue-benchmarks-correctness-plants.ts, derived from the

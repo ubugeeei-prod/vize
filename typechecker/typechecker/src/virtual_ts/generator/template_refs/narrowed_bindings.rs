@@ -15,7 +15,7 @@ use oxc_ast::ast::{
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use vize_carton::{FxHashSet, String};
-use vize_croquis::{Croquis, ScopeData, TemplateExpressionKind};
+use vize_semantic::{Croquis, ScopeData, TemplateExpressionKind};
 
 /// The subset of `candidates` some template expression narrows.
 pub(super) fn collect(summary: &Croquis, candidates: &[&str]) -> FxHashSet<String> {
@@ -37,7 +37,7 @@ pub(super) fn collect(summary: &Croquis, candidates: &[&str]) -> FxHashSet<Strin
             visit(guard.as_str(), true);
         }
     }
-    for usage in vize_croquis::facts::component_usage_slice(summary) {
+    for usage in vize_semantic::facts::component_usage_slice(summary) {
         if let Some(guard) = usage.vif_guard.as_ref() {
             visit(guard.as_str(), true);
         }

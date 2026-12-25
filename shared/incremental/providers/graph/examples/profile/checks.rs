@@ -2,7 +2,7 @@
 //! retaining the source graph's validated operation positions across requests.
 use davinci_harness::alloc;
 use std::{hint::black_box, ops::ControlFlow, time::Instant};
-use vize_l3::{
+use vize_ir_l3::{
     L3Ir,
     op::OpId,
     query::{

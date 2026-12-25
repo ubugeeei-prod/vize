@@ -71,13 +71,13 @@ test("docs build evidence is immutable per SHA and has no Pages authority", () =
   assert.deepEqual(events.push?.branches, ["main"]);
   assert.deepEqual(events.push?.paths, [
     ".github/workflows/11-docs-build.yml",
-    "tools/ci/workflows/11-docs-build/scripts/**",
+    ".x/ci/workflows/11-docs-build/scripts/**",
     "docs/**",
-    "!docs/davinci/decisions/**",
-    "npm/compose/core/examples/**",
-    "npm/ui/src/**/examples/**",
-    "npm/ui/scripts/generate-reference-docs.ts",
-    "npm/ui/scripts/reference-docs/**",
+    "!docs/next/decisions/**",
+    "ui/compose/core/examples/**",
+    "ui/ui/src/**/examples/**",
+    "ui/ui/scripts/generate-reference-docs.ts",
+    "ui/ui/scripts/reference-docs/**",
     "tests/tooling/docs-preview-readiness-browser.test.ts",
     "playground/**",
     "examples/vite-musea/**",
@@ -113,16 +113,16 @@ test("authored reader inputs publish while runtime-only and excluded inputs keep
       return matchesGlob(file, excluded ? pattern.slice(1) : pattern) ? !excluded : included;
     }, false);
   for (const [file, expected] of [
-    ["npm/compose/core/examples/virtual-list.vue", true],
-    ["npm/compose/core/examples/tsconfig.json", true],
-    ["npm/ui/src/families/actions/button/examples/button-basic.vue", true],
-    ["npm/ui/scripts/generate-reference-docs.ts", true],
-    ["npm/ui/scripts/reference-docs/composable-examples.ts", true],
+    ["ui/compose/core/examples/virtual-list.vue", true],
+    ["ui/compose/core/examples/tsconfig.json", true],
+    ["ui/ui/src/families/actions/button/examples/button-basic.vue", true],
+    ["ui/ui/scripts/generate-reference-docs.ts", true],
+    ["ui/ui/scripts/reference-docs/composable-examples.ts", true],
     ["docs/content/getting-started.md", true],
     ["tests/tooling/docs-preview-readiness-browser.test.ts", true],
-    ["npm/compose/core/src/virtual-list.ts", false],
-    ["npm/ui/scripts/check-renderers.ts", false],
-    ["docs/davinci/decisions/2026-10-16-8374-virtual-list-catalogue.md", false],
+    ["ui/compose/core/src/virtual-list.ts", false],
+    ["ui/ui/scripts/check-renderers.ts", false],
+    ["docs/next/decisions/2026-10-16-8374-virtual-list-catalogue.md", false],
     ["tests/tooling/github-workflows-docs.test.ts", false],
   ] as const) {
     assert.equal(publishes(file), expected, file);
@@ -149,10 +149,10 @@ test("full Docs checks real preview resources before building and retains the ra
   );
   assert.match(
     readiness.run!,
-    /node tools\/support\/github\/docs-preview-readiness\.ts \$log \$evidence/,
+    /node \.x\/support\/github\/docs-preview-readiness\.ts \$log \$evidence/,
   );
   assert.match(
-    readRepoFile("tools", "support", "github", "docs-preview-readiness.ts"),
+    readRepoFile(".x", "support", "github", "docs-preview-readiness.ts"),
     /"receipt\.json"/,
   );
   const reading = namedStep(job, "Verify rendered navigation and Japanese reading paths");
@@ -315,7 +315,7 @@ test("docs deployment serializes before validating actual source and publication
   // Trusted main validators run from a copy, so an older completed source cannot swap them.
   assert.match(
     compare.run ?? "",
-    /cp tools\/support\/compat\/github\/docs-deployment-\*\.ts "\$validator\/"/,
+    /cp \.x\/support\/compat\/github\/docs-deployment-\*\.ts "\$validator\/"/,
   );
   assert.match(compare.run ?? "", /vp node "\$validator\/docs-deployment-entry\.ts" prepare/);
 });

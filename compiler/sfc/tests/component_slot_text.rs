@@ -19,14 +19,16 @@ use vize_atelier_core::{
     parser::{parse_with_options, with_whitespace_strategy},
     transform,
 };
-use vize_atelier_dom::{DomCompilerOptions, compile_template_with_options};
-use vize_atelier_sfc::{
+use vize_compiler_emitter::targets::dom::artifact::{
+    DomEmitMode, DomEmitOptions, emit_dom_source_with_options,
+};
+use vize_compiler_sfc::{
     SfcCompileOptions, SfcCompileResult, SfcScriptOutputMode, TemplateCompileOptions,
     compile_sfc_for_adapter, parse_sfc,
 };
-use vize_l0::Allocator;
-use vize_l1_to_l2::LegacyCaps;
-use vize_l4::targets::dom::artifact::{DomEmitMode, DomEmitOptions, emit_dom_source_with_options};
+use vize_compiler_vdom::{DomCompilerOptions, compile_template_with_options};
+use vize_ir_l1_to_l2::LegacyCaps;
+use vize_shared_lib::Allocator;
 
 const CASES: &str = include_str!(
     "../../../tests/_fixtures/differential/compiler/component-slot-text-7970/cases.json"
@@ -55,8 +57,8 @@ fn retained(source: &str, comments: bool, map: bool) -> CodegenResult {
         &allocator,
         source,
         ParserOptions {
-            is_void_tag: vize_l0::is_void_tag,
-            is_native_tag: Some(vize_l0::is_platform_tag),
+            is_void_tag: vize_shared_lib::is_void_tag,
+            is_native_tag: Some(vize_shared_lib::is_platform_tag),
             comments,
             ..Default::default()
         },

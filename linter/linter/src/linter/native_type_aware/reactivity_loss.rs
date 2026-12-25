@@ -23,11 +23,11 @@ use oxc_ast_visit::{
 use oxc_parser::Parser as OxcParser;
 use oxc_span::SourceType;
 use oxc_syntax::scope::ScopeFlags;
-use vize_croquis::{
+use vize_semantic::{
     reactivity::{ReactivityLoss, ReactivityLossKind},
     script_parser::ScriptParseResult,
 };
-use vize_l0::{CompactString, FxHashSet, String, ToCompactString, profile};
+use vize_shared_lib::{CompactString, FxHashSet, String, ToCompactString, profile};
 
 #[derive(Clone)]
 pub(super) struct ReactivityLossQuery {

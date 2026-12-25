@@ -6,7 +6,7 @@ use super::{
 };
 use serde_json::{Value, json};
 use std::{fs, path::PathBuf};
-use vize_canon::{BatchTypeChecker, BatchTypeCheckerOptions, BatchTypeCheckerTrait};
+use vize_typechecker::{BatchTypeChecker, BatchTypeCheckerOptions, BatchTypeCheckerTrait};
 
 pub(super) struct Observation {
     pub(super) packet: Value,
@@ -68,7 +68,7 @@ pub(super) fn check(case: &Value, runtime: &Runtime) -> Observation {
     packet["wholeBatchResult"] = json!(format!("{result:#?}"));
     packet["phase"] = json!("BATCH_RETURNED_PENDING_CUSTODY_AND_ASSERTIONS");
     support::capture(id, &packet);
-    let mirror = vize_canon::project_virtual_root(&root);
+    let mirror = vize_typechecker::project_virtual_root(&root);
     let config = mirror.join("tsconfig.json");
     packet["generatedConfig"] = support::observed_custody(&config);
     let mut generated = serde_json::Map::new();

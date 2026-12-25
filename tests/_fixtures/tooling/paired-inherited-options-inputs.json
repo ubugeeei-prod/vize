@@ -2,7 +2,7 @@
   "schema": "vize.pairedInheritedOptionsInputs.v1",
   "sourceSha": "84c4fe5b8fcf5479817a9744683b00fe3841b478",
   "sourceController": {
-    "path": "crates/vize/tests/check_options_api_inherited_members_cli.rs",
+    "path": "cli/vize/tests/check_options_api_inherited_members_cli.rs",
     "bytes": 13459,
     "sha256": "a8932cab5b8de6905c6cb711cfac6aa5e4fc370924dc6ae54638b1f3a6eeb594"
   },

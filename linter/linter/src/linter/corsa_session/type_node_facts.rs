@@ -2,7 +2,7 @@
 use super::checker_memo::CheckerMemo;
 use corsa::api::{TypeHandle, TypeResponse};
 use serde_json::Value;
-use vize_l0::{FxHashMap, String as CompactString, cstr};
+use vize_shared_lib::{FxHashMap, String as CompactString, cstr};
 
 // TypeScript 7 TypeFlags / ObjectFlags, from microsoft/typescript-go
 // internal/checker/types.go.

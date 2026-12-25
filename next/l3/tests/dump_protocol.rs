@@ -1,6 +1,6 @@
-use vize_l0::dump::{Dump, Mode};
-use vize_l3::dump::Page;
-use vize_l3::op::OpKind;
+use vize_ir_l3::dump::Page;
+use vize_ir_l3::op::OpKind;
+use vize_shared_lib::dump::{Dump, Mode};
 
 const GRAPH: &str = "\
 [l3-dump-v2]

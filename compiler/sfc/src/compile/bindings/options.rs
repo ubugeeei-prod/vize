@@ -7,10 +7,12 @@
 //! its template reads them through the render context, as it does for a
 //! component that declares none.
 
-use vize_l0::{Allocator, FxHashMap, SourceRoot, Span, String, ToCompactString, camelize, profile};
-use vize_l1::embed::{EmbedSource, syntax::parse_program_once};
-use vize_l2::framework::vue::{OptionMemberKind, OptionsBindingObserver};
-use vize_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+use vize_ir_l1::embed::{EmbedSource, syntax::parse_program_once};
+use vize_ir_l2::framework::vue::{OptionMemberKind, OptionsBindingObserver};
+use vize_ir_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+use vize_shared_lib::{
+    Allocator, FxHashMap, SourceRoot, Span, String, ToCompactString, camelize, profile,
+};
 
 use crate::compile::setup_facts::program_options;
 use crate::types::{BindingMetadata, BindingType};
@@ -155,7 +157,7 @@ mod tests {
     fn original_program_reuse_requires_the_exact_source_and_default_grammar() {
         use oxc_parser::{ParseOptions, Parser};
         use oxc_span::SourceType;
-        use vize_l0::{Allocator, String};
+        use vize_shared_lib::{Allocator, String};
 
         let arena = Allocator::default();
         let source = "const state = { value: 1 }; export default { data() { return state } }";

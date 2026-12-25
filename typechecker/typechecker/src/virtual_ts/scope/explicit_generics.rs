@@ -12,7 +12,7 @@
 use super::dynamic_component::DynamicComponentAliases;
 use crate::virtual_ts::types::VizeMapping;
 use vize_carton::{FxHashMap, String, append, cstr};
-use vize_croquis::Croquis;
+use vize_semantic::Croquis;
 
 const DIRECTIVE: &str = "@vue-generic";
 
@@ -32,7 +32,7 @@ impl ExplicitGenerics {
         let Some(source) = template_source.filter(|source| source.contains(DIRECTIVE)) else {
             return Self::default();
         };
-        let by_usage_start = vize_croquis::facts::component_usage_slice(summary)
+        let by_usage_start = vize_semantic::facts::component_usage_slice(summary)
             .iter()
             .filter_map(|usage| {
                 let arguments = preceding_arguments(source, usage.start as usize)?;
@@ -65,7 +65,7 @@ impl ExplicitGenerics {
         if self.by_usage_start.is_empty() {
             return None;
         }
-        vize_croquis::facts::component_usage_slice(summary)
+        vize_semantic::facts::component_usage_slice(summary)
             .iter()
             .find(|usage| {
                 usage.start <= offset && offset < usage.end && usage.name.as_str() == component
@@ -92,7 +92,7 @@ impl ExplicitGenerics {
         ts.push_str(
             "  // Explicit `@vue-generic` arguments: the instantiated call signature.\n  const __vizeExplicitGeneric = <C,>(component: C) => component as unknown as (C extends (...args: infer __A) => infer __R ? ((...args: __A) => __R) & { readonly __vizeComponentMarker: true } : C);\n",
         );
-        for usage in vize_croquis::facts::component_usage_slice(summary) {
+        for usage in vize_semantic::facts::component_usage_slice(summary) {
             if !self.by_usage_start.contains_key(&usage.start) || scoped.is_scoped(usage.start) {
                 continue;
             }

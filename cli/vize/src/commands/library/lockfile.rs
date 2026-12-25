@@ -2,7 +2,7 @@
 //! SHA-256 of every file at pull time. The recorded digests are the merge base
 //! that lets `status`, `diff`, and `update` tell local edits from upstream ones.
 //!
-//! Schema: `npm/cli/schemas/vize-lib-lock.schema.json`.
+//! Schema: `cli/npm/vize/schemas/vize-lib-lock.schema.json`.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -10,7 +10,7 @@ use std::io::ErrorKind;
 use std::path::Path;
 
 use serde::{Deserialize, Serialize};
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
 
 use super::error::{LibError, LibResult};
 use super::fs_ops::{ensure_project_path, write_file};

@@ -5,9 +5,9 @@ use crate::linter::PendingLintResult;
 use crate::linter::config::Linter;
 use crate::rules::facts::{NoUnusedSetupBindings, v_for_source_reads};
 
-use vize_atelier_sfc::SfcDescriptor;
-use vize_croquis::{Croquis, Drawer, DrawerOptions};
-use vize_l0::Allocator;
+use vize_compiler_sfc::SfcDescriptor;
+use vize_semantic::{Croquis, Drawer, DrawerOptions};
+use vize_shared_lib::Allocator;
 
 pub(super) fn script_summary(
     linter: &Linter,
@@ -52,7 +52,7 @@ pub(super) fn script_summary(
             if block.block_type.as_ref() != "art" {
                 continue;
             }
-            let (root, _errors) = vize_armature::parse(&allocator, &block.content);
+            let (root, _errors) = vize_parser::parse(&allocator, &block.content);
             let reads = crate::markup::art::variant_play_reads(&root);
             summary.unused_bindings.retain(|name| !reads.contains(name));
         }

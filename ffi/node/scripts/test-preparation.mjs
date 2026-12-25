@@ -99,7 +99,7 @@ export function withPreparedNative(directory, ownerArgument, command, args, run 
   const runCommand = (runCommandName, runArgs) => {
     if (!process.env.VIZE_TEST_CASES) return run(runCommandName, runArgs, options);
     const helper = fileURLToPath(
-      new URL("../../../tools/support/compat/github/js-test-cases.ts", import.meta.url),
+      new URL("../../../.x/support/compat/github/js-test-cases.ts", import.meta.url),
     );
     return run(process.execPath, [helper, "capture", "--", runCommandName, ...runArgs], {
       ...options,

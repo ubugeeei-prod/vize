@@ -8,7 +8,7 @@ use crate::linter::corsa_session::{RelationReply, RelationRequest, Shape, Span, 
 use corsa::lint::LintNode;
 use oxc_ast::ast::Program;
 use serde_json::{Value, json};
-use vize_l0::{FxHashMap, String as CompactString, append, cstr};
+use vize_shared_lib::{FxHashMap, String as CompactString, append, cstr};
 
 /// A host node a reply is written back to: `(kind, start, end)` in script
 /// coordinates.

@@ -278,7 +278,7 @@ impl ScriptCompileContext {
 
                             // Also extract the inner defineProps
                             if let Some(inner_call) =
-                                vize_l2::framework::vue::with_defaults_props(call)
+                                vize_ir_l2::framework::vue::with_defaults_props(call)
                             {
                                 let type_args = extract_type_args_from_call(inner_call, source);
                                 let props_call = MacroCall::new(
@@ -462,7 +462,8 @@ impl ScriptCompileContext {
                     ));
 
                     // Also extract the inner defineProps
-                    if let Some(inner_call) = vize_l2::framework::vue::with_defaults_props(call) {
+                    if let Some(inner_call) = vize_ir_l2::framework::vue::with_defaults_props(call)
+                    {
                         let type_args = extract_type_args_from_call(inner_call, source);
                         let props_call = MacroCall::new(
                             inner_call.span.start as usize,

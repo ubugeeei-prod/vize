@@ -2,13 +2,13 @@
 
 use super::{SsrAnalysis, SsrTemplateBuildError};
 use crate::decision::{DecisionAnalysis, DecisionTables, build};
-use vize_l0::id::NodeId;
-use vize_l2::{
+use vize_ir_l2::{
     artifact::L2Template,
     file::{BindingRef, L2Ir, L2IrResolution},
     lang::js::{NativeSelectedSetup, NativeTemplateL2Ir, NativeTemplateView},
     resolution::Occurrence,
 };
+use vize_shared_lib::id::NodeId;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum SsrSetupReadKind {
@@ -78,16 +78,16 @@ impl<'owner, 'arena> SsrSetupExpression<'owner, 'arena> {
 /// Only the normally owned setup derives this same-File SSR analysis.
 /// No neutral analysis, source, binding list or runtime policy can be paired.
 /// ```compile_fail
-/// use vize_l2::lang::js::{NativeSelectedSetup, NativeTemplateView};
-/// use vize_l3::decision::{DecisionAnalysis, ssr::SelectedSetupSsrAnalysis};
+/// use vize_ir_l2::lang::js::{NativeSelectedSetup, NativeTemplateView};
+/// use vize_ir_l3::decision::{DecisionAnalysis, ssr::SelectedSetupSsrAnalysis};
 /// fn forge<'v,'o,'a>(setup: &'v NativeSelectedSetup<'o,'a>,
 ///     template: NativeTemplateView<'o,'a>, analysis: DecisionAnalysis<'o,'a>) {
 ///     let _ = SelectedSetupSsrAnalysis { setup, template, analysis };
 /// }
 /// ```
 /// ```compile_fail
-/// use vize_l2::lang::js::NativeSelectedSetup;
-/// use vize_l3::decision::ssr::build_selected_setup_ssr_decisions;
+/// use vize_ir_l2::lang::js::NativeSelectedSetup;
+/// use vize_ir_l3::decision::ssr::build_selected_setup_ssr_decisions;
 /// fn discard(setup: NativeSelectedSetup<'_, '_>) {
 ///     let result = build_selected_setup_ssr_decisions(&setup).unwrap();
 ///     drop(setup);
@@ -146,7 +146,7 @@ pub fn build_selected_setup_ssr_decisions<'view, 'owner, 'arena>(
     })?;
     if template.owner().selected().has_styles() {
         return Err(SsrTemplateBuildError::StyledSource {
-            span: vize_l0::Span::new(0, setup.l2ir().artifact().source().len() as u32),
+            span: vize_shared_lib::Span::new(0, setup.l2ir().artifact().source().len() as u32),
         });
     }
     let file = template.file().ok_or(SsrTemplateBuildError::Decision(

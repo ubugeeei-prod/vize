@@ -1,7 +1,7 @@
 //! Whole public callback vectors used only by the private consumer tests.
 
 use crate::tokenizer::{Callbacks, QuoteType};
-use vize_l0::ErrorCode;
+use vize_shared_lib::ErrorCode;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(super) enum Event {
@@ -132,7 +132,7 @@ impl Callbacks for FullRecorder {
 
     fn on_attrib_entity_value(
         &mut self,
-        value: vize_l1::markup::entity::DecodedEntity,
+        value: vize_ir_l1::markup::entity::DecodedEntity,
         start: usize,
         end: usize,
     ) {

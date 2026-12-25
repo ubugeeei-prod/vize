@@ -13,8 +13,8 @@
 use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
-use vize_l0::{String, config::ConfigLintRuleOptions};
-use vize_patina::{HelpLevel, LintPreset, LintResult, Linter, Locale, Severity};
+use vize_linter::{HelpLevel, LintPreset, LintResult, Linter, Locale, Severity};
+use vize_shared_lib::{String, config::ConfigLintRuleOptions};
 
 const ROOT: &str = "../../tests/_fixtures/differential/linter/config-history-6881";
 

@@ -60,4 +60,4 @@ const count: number = 1;
 - [ネイティブの lint 実行設定](../../guide/lint-execution.md)
 - [`parser/sfc`](./parser-sfc.md)
 - [`parser/template`](./parser-template.md)
-- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/crates/vize_patina/src/linter/engine/parse_diagnostics/script.rs)
+- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/linter/engine/parse_diagnostics/script.rs)

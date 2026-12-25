@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 use tower_lsp::lsp_types::Url;
-use vize_l0::FxHashSet;
+use vize_shared_lib::FxHashSet;
 
 use super::{ImportIndexData, ServerState, comparable_path, remove_importer};
 use crate::server::state::CorsaRequestStamp;

@@ -4,10 +4,10 @@
 //! template artifact. It is not an authentication scheme for public mutable
 //! ASTs. Direct caller-built L2 receives no fact, even for identical offsets.
 
-use vize_armature::parser::FrozenElements;
-use vize_l0::Span;
-use vize_l2::op::{ElementOp, Region};
-use vize_relief::RootNode;
+use vize_ast::RootNode;
+use vize_ir_l2::op::{ElementOp, Region};
+use vize_parser::parser::FrozenElements;
+use vize_shared_lib::Span;
 
 const FOREIGN_SOURCE: &str =
     "Frozen literal slot provenance belongs to a different template source.";
@@ -41,13 +41,13 @@ impl<'a> FrozenTemplate<'a> {
 
     pub(super) fn lower(
         self,
-        allocator: &'a vize_l0::Allocator,
-        tree: &vize_l1::markup::SurfaceTree<'a>,
-        errors: &[vize_l1::markup::SurfaceError],
-        directive_contracts: &vize_l0::config::DirectiveContracts,
-    ) -> Result<vize_l1_to_l2::Lowered<'a>, &'static str> {
-        let source = vize_l0::SourceRoot::new(self.source).map_err(|_| FOREIGN_SOURCE)?;
-        vize_l1_to_l2::lower_with_frozen_element_spans_and_directives(
+        allocator: &'a vize_shared_lib::Allocator,
+        tree: &vize_ir_l1::markup::SurfaceTree<'a>,
+        errors: &[vize_ir_l1::markup::SurfaceError],
+        directive_contracts: &vize_shared_lib::config::DirectiveContracts,
+    ) -> Result<vize_ir_l1_to_l2::Lowered<'a>, &'static str> {
+        let source = vize_shared_lib::SourceRoot::new(self.source).map_err(|_| FOREIGN_SOURCE)?;
+        vize_ir_l1_to_l2::lower_with_frozen_element_spans_and_directives(
             allocator,
             tree,
             errors,
@@ -133,11 +133,11 @@ mod tests {
     use crate::l4::{LegacyReason, SsrL4Selection, differential_tests, l2_input};
     use crate::options::SsrCompilerOptions;
     use vize_atelier_core::parser::Parser;
-    use vize_l0::{Allocator, Box, Span, Vec};
-    use vize_l2::op::{ElementOp, Namespace, Op, Region};
+    use vize_ir_l2::op::{ElementOp, Namespace, Op, Region};
+    use vize_shared_lib::{Allocator, Box, Span, Vec};
 
-    fn lower<'a>(arena: &'a Allocator, source: &'a str) -> vize_l1_to_l2::lower::Lowered<'a> {
-        let (tree, errors) = vize_l1::markup::parse(arena, source);
+    fn lower<'a>(arena: &'a Allocator, source: &'a str) -> vize_ir_l1_to_l2::lower::Lowered<'a> {
+        let (tree, errors) = vize_ir_l1::markup::parse(arena, source);
         assert!(errors.is_empty(), "{errors:?}");
         let (root, parser_errors, carrier) =
             Parser::new(arena, source).parse_with_frozen_elements();
@@ -148,7 +148,7 @@ mod tests {
                 arena,
                 &tree,
                 &errors,
-                &vize_l0::config::NO_DIRECTIVE_CONTRACTS,
+                &vize_shared_lib::config::NO_DIRECTIVE_CONTRACTS,
             )
             .expect("complete opening custody")
     }
@@ -173,12 +173,12 @@ mod tests {
             } else {
                 (&root_b, source_a.as_str())
             };
-            let before = vize_l0::cstr!("{root:?}");
+            let before = vize_shared_lib::cstr!("{root:?}");
             assert_eq!(
                 FrozenTemplate::new(root, caller, &frozen).err(),
                 Some("Frozen literal slot provenance belongs to a different template source.")
             );
-            assert_eq!(vize_l0::cstr!("{root:?}"), before, "case {case}");
+            assert_eq!(vize_shared_lib::cstr!("{root:?}"), before, "case {case}");
         }
     }
 
@@ -200,12 +200,12 @@ mod tests {
             (source.as_str(), &equivalent.artifact.root),
             (copy.as_str(), &owned.artifact.root),
         ] {
-            let before = vize_l0::cstr!("{region:?}");
+            let before = vize_shared_lib::cstr!("{region:?}");
             assert_eq!(
                 facts.validate(caller, region),
                 Err("Frozen literal slot facts belong to a different L2 artifact.")
             );
-            assert_eq!(vize_l0::cstr!("{region:?}"), before);
+            assert_eq!(vize_shared_lib::cstr!("{region:?}"), before);
         }
         assert_eq!(
             FrozenSlotFacts::new(template, &copy, &owned.artifact.root).err(),
@@ -309,19 +309,19 @@ mod tests {
             ("<button v-pre><button></button></button>", false, UNMATCHED),
         ] {
             let arena = Allocator::new();
-            let legacy = vize_relief::options::ParserOptions {
+            let legacy = vize_ast::options::ParserOptions {
                 html_tree_construction: legacy_repaired,
-                ..vize_relief::options::ParserOptions::default()
+                ..vize_ast::options::ParserOptions::default()
             };
             let (root, _parser_errors, carrier) =
                 Parser::with_options(&arena, source, legacy).parse_with_frozen_elements();
-            let before = vize_l0::cstr!("{root:#?}");
-            let native = vize_l1::markup::SurfaceParseOptions {
+            let before = vize_shared_lib::cstr!("{root:#?}");
+            let native = vize_ir_l1::markup::SurfaceParseOptions {
                 html_tree_construction: !legacy_repaired,
-                ..vize_l1::markup::SurfaceParseOptions::default()
+                ..vize_ir_l1::markup::SurfaceParseOptions::default()
             };
-            let (tree, errors) = vize_l1::markup::parse_with_options(&arena, source, native);
-            let tree_before = vize_l0::cstr!("{tree:#?}");
+            let (tree, errors) = vize_ir_l1::markup::parse_with_options(&arena, source, native);
+            let tree_before = vize_shared_lib::cstr!("{tree:#?}");
             let template =
                 FrozenTemplate::new(&root, source, &carrier).expect("actual original parser join");
             assert_eq!(
@@ -330,14 +330,14 @@ mod tests {
                         &arena,
                         &tree,
                         &errors,
-                        &vize_l0::config::NO_DIRECTIVE_CONTRACTS
+                        &vize_shared_lib::config::NO_DIRECTIVE_CONTRACTS
                     )
                     .err(),
                 Some(message),
                 "{source}: legacy repaired {legacy_repaired}"
             );
-            assert_eq!(vize_l0::cstr!("{root:#?}"), before);
-            assert_eq!(vize_l0::cstr!("{tree:#?}"), tree_before);
+            assert_eq!(vize_shared_lib::cstr!("{root:#?}"), before);
+            assert_eq!(vize_shared_lib::cstr!("{tree:#?}"), tree_before);
         }
     }
 
@@ -351,14 +351,14 @@ mod tests {
             let arena = Allocator::new();
             let (root, _parser_errors, carrier) =
                 Parser::new(&arena, source).parse_with_frozen_elements();
-            let (tree, errors) = vize_l1::markup::parse(&arena, source);
+            let (tree, errors) = vize_ir_l1::markup::parse(&arena, source);
             let template =
                 FrozenTemplate::new(&root, source, &carrier).expect("actual original parser join");
             let lowered = template.lower(
                 &arena,
                 &tree,
                 &errors,
-                &vize_l0::config::NO_DIRECTIVE_CONTRACTS,
+                &vize_shared_lib::config::NO_DIRECTIVE_CONTRACTS,
             );
             assert!(lowered.is_ok(), "{source}: {:?}", lowered.err());
         }

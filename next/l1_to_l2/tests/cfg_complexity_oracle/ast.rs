@@ -6,7 +6,7 @@ use oxc_ast::AstKind;
 use oxc_ast::ast::LogicalOperator;
 use oxc_ast_visit::Visit;
 use oxc_span::{GetSpan as _, SourceType};
-use vize_l0::Allocator;
+use vize_shared_lib::Allocator;
 
 /// One decision-bearing node of a re-parsed expression.
 pub struct ExprInfo {

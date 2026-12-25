@@ -1,5 +1,5 @@
 ---
-source: crates/vize_patina/src/rules/vue/no_deprecated_html_element_is.rs
+source: linter/linter/src/rules/vue/no_deprecated_html_element_is.rs
 expression: result.diagnostics
 ---
 [

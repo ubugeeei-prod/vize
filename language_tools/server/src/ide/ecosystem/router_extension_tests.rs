@@ -1,4 +1,4 @@
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 use super::{router::route_params_for_file, router_test_support::file_uri};
 

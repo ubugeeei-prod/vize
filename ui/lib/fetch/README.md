@@ -6,7 +6,7 @@ There is no shared authentication state, provider SDK, or import-time browser ac
 This source package is experimental and unpublished:
 
 ```sh
-node tools/commands/lib/build.ts npm/lib/fetch
+node .x/commands/lib/build.ts ui/lib/fetch
 vize lib --registry /path/to/vize/npm/lib/fetch pull fetch/create-fetch
 vize lib --registry /path/to/vize/npm/lib/fetch pull fetch/use-fetch --with-examples
 ```
@@ -54,4 +54,4 @@ outside Vue setup, call `cancel` explicitly. Explicit executions return their ow
 so callers handle rejections normally. A canceled request retains previous successful data.
 
 The optional example includes its Art and Musea `play`. Type checks and Chromium Browser Mode
-run with `pnpm --dir npm/lib/fetch check` and `pnpm --dir npm/lib/fetch test`.
+run with `pnpm --dir ui/lib/fetch check` and `pnpm --dir ui/lib/fetch test`.

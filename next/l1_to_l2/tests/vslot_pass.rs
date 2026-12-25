@@ -10,12 +10,12 @@
 
 use crate::support;
 
-use vize_l0::id::NodeId;
-use vize_l1_to_l2::pass::vslot::{
+use vize_ir_l1_to_l2::pass::vslot::{
     DUPLICATE_MESSAGE, EXTRANEOUS_MESSAGE, MISPLACED_MESSAGE, MIXED_MESSAGE, RULE_DEFAULT_NAME,
     RULE_IMPLICIT_DEFAULT, SlotAnalysis, SlotBound, SlotCarrier, SlotGroup, SlotName, SlotParams,
 };
-use vize_l2::scope::{ScopeOrigin, ScopeTag};
+use vize_ir_l2::scope::{ScopeOrigin, ScopeTag};
+use vize_shared_lib::id::NodeId;
 
 use support::{assert_transformed_sound, with_lowered, with_transformed};
 

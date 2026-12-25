@@ -14,13 +14,13 @@ export const repoRoot = path.resolve(
   "..",
   "..",
 );
-export const PATINA_SRC = path.join(repoRoot, "crates", "vize_patina", "src");
+export const PATINA_SRC = path.join(repoRoot, "linter", "linter", "src");
 export const RULES_DIR = path.join(PATINA_SRC, "rules");
 export const ARTIFACT_REL = "artifacts/davinci-ledgers/rule-parity.md";
 export const ARTIFACT = path.join(repoRoot, ARTIFACT_REL);
-export const OVERRIDES_REL = "docs/davinci/plan/rule-parity-overrides.toml";
+export const OVERRIDES_REL = "docs/next/plan/rule-parity-overrides.toml";
 export const OVERRIDES = path.join(repoRoot, OVERRIDES_REL);
-export const REGEN_COMMAND = "node tools/support/compat/davinci/rule-parity.ts --write";
+export const REGEN_COMMAND = "node .x/support/compat/next/rule-parity.ts --write";
 
 /** `static META` type -> rule family, the partition every count is grouped by. */
 export const META_KINDS = new Map<string, string>([

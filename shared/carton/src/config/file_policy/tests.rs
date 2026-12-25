@@ -67,15 +67,15 @@ fn no_entries_and_the_original_project_fixtures_match() {
     for (file, text) in [
         ("default", "{}"),
         (
-            "crates/vize/tests/fixtures/lint-config-paths/vize.config.json",
+            "cli/vize/tests/fixtures/lint-config-paths/vize.config.json",
             include_str!(
-                "../../../../../crates/vize/tests/fixtures/lint-config-paths/vize.config.json"
+                "../../../../../cli/vize/tests/fixtures/lint-config-paths/vize.config.json"
             ),
         ),
         (
-            "crates/vize/tests/fixtures/nuxt2_false_positive/vize.config.json",
+            "cli/vize/tests/fixtures/nuxt2_false_positive/vize.config.json",
             include_str!(
-                "../../../../../crates/vize/tests/fixtures/nuxt2_false_positive/vize.config.json"
+                "../../../../../cli/vize/tests/fixtures/nuxt2_false_positive/vize.config.json"
             ),
         ),
     ] {
@@ -122,7 +122,7 @@ fn original_scoped_ignore_and_lint_config_paths_keep_their_tool_specific_meaning
     );
 
     let paths: ConfigDocument = serde_json::from_str(include_str!(
-        "../../../../../crates/vize/tests/fixtures/lint-config-paths/vize.config.json"
+        "../../../../../cli/vize/tests/fixtures/lint-config-paths/vize.config.json"
     ))
     .unwrap();
     let generated = root.join("gen/Image.vue");

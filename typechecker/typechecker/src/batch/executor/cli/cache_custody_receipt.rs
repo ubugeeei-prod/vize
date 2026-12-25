@@ -7,16 +7,16 @@ use std::io::Write;
 use std::sync::OnceLock;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-fn sha256_hex(bytes: &[u8]) -> vize_l0::String {
+fn sha256_hex(bytes: &[u8]) -> vize_shared_lib::String {
     Sha256::digest(bytes)
         .iter()
-        .map(|byte| vize_l0::cstr!("{byte:02x}"))
+        .map(|byte| vize_shared_lib::cstr!("{byte:02x}"))
         .collect()
 }
 
 fn failure(errors: &mut Vec<Value>, operation: &str, path: &Path, error: impl std::fmt::Display) {
     errors.push(
-        json!({"operation": operation, "path": path.to_string_lossy(), "error": vize_l0::cstr!("{error}")}),
+        json!({"operation": operation, "path": path.to_string_lossy(), "error": vize_shared_lib::cstr!("{error}")}),
     );
 }
 
@@ -149,21 +149,22 @@ pub(super) fn requested(
 ) -> Option<(PathBuf, Value)> {
     let requested_directory =
         std::env::var_os("VIZE_CACHE_CUSTODY_CAPTURE_DIR").map(PathBuf::from)?;
-    static OWNER: OnceLock<Result<(PathBuf, PathBuf), vize_l0::String>> = OnceLock::new();
+    static OWNER: OnceLock<Result<(PathBuf, PathBuf), vize_shared_lib::String>> = OnceLock::new();
     static NEXT: AtomicUsize = AtomicUsize::new(0);
     let owner = OWNER.get_or_init(|| {
         if !requested_directory.is_absolute() {
-            return Err(vize_l0::cstr!("capture directory must be absolute"));
+            return Err(vize_shared_lib::cstr!("capture directory must be absolute"));
         }
         fs::create_dir_all(&requested_directory)
-            .map_err(|error| vize_l0::cstr!("create capture parent: {error}"))?;
+            .map_err(|error| vize_shared_lib::cstr!("create capture parent: {error}"))?;
         let base = requested_directory
             .canonicalize()
-            .map_err(|error| vize_l0::cstr!("canonicalize capture parent: {error}"))?;
-        let directory = base.join(vize_l0::cstr!("process-{}", std::process::id()).as_str());
+            .map_err(|error| vize_shared_lib::cstr!("canonicalize capture parent: {error}"))?;
+        let directory =
+            base.join(vize_shared_lib::cstr!("process-{}", std::process::id()).as_str());
         // Exclusive creation refuses a reused PID directory, including stale captures.
         fs::create_dir(&directory)
-            .map_err(|error| vize_l0::cstr!("create fresh process capture: {error}"))?;
+            .map_err(|error| vize_shared_lib::cstr!("create fresh process capture: {error}"))?;
         Ok((base, directory))
     });
     let (base, directory) = match owner {
@@ -186,7 +187,8 @@ pub(super) fn requested(
     );
     packet["receiptOwnerPid"] = json!(std::process::id());
     packet["receiptSequence"] = json!(sequence);
-    let path = directory.join(vize_l0::cstr!("cache-{sequence:03}-invoked-process").as_str());
+    let path =
+        directory.join(vize_shared_lib::cstr!("cache-{sequence:03}-invoked-process").as_str());
     if let Err(error) = write_once(&path.with_extension("requested.json"), &packet) {
         eprintln!("Vize cache custody refuses requested receipt replacement: {error}");
         return None;
@@ -202,7 +204,7 @@ pub(super) fn completed(receipt: Option<(PathBuf, Value)>, output: &std::io::Res
     match output {
         Ok(value) => {
             packet["completion"] = json!("INVOKED_PROCESS_REAPED");
-            packet["status"] = json!(vize_l0::cstr!("{}", value.status));
+            packet["status"] = json!(vize_shared_lib::cstr!("{}", value.status));
             packet["exitCode"] = json!(value.status.code());
             packet["success"] = json!(value.status.success());
             packet["rawStdoutBytes"] = json!(value.stdout);
@@ -210,7 +212,7 @@ pub(super) fn completed(receipt: Option<(PathBuf, Value)>, output: &std::io::Res
         }
         Err(error) => {
             packet["completion"] = json!("IO_ERROR");
-            packet["ioError"] = json!(vize_l0::cstr!("{error}"));
+            packet["ioError"] = json!(vize_shared_lib::cstr!("{error}"));
         }
     }
     if let Err(error) = write_once(&path.with_extension("completed.json"), &packet) {

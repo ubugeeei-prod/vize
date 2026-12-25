@@ -1,4 +1,4 @@
-//! # vize_croquis
+//! # vize_semantic
 //!
 //! Croquis - The semantic analysis layer for Vize.
 //!
@@ -6,12 +6,12 @@
 //!
 //! **Croquis** (/kʁɔ.ki/) is a French term for a quick, sketchy drawing that captures
 //! the essential features of a subject. Like how artists use croquis to rapidly
-//! capture the essence of a pose or scene, `vize_croquis` quickly analyzes Vue
+//! capture the essence of a pose or scene, `vize_semantic` quickly analyzes Vue
 //! templates to extract semantic meaning from the syntactic structure.
 //!
 //! ## Purpose
 //!
-//! This crate bridges the gap between parsing (vize_armature) and transformation
+//! This crate bridges the gap between parsing (vize_parser) and transformation
 //! (vize_atelier_core) by providing:
 //!
 //! - **Scope Analysis**: Track variable scopes across templates and scripts
@@ -22,11 +22,11 @@
 //! ## Architecture
 //!
 //! ```text
-//! vize_armature (Parse)
+//! vize_parser (Parse)
 //!        ↓
-//!   vize_relief (AST)
+//!   vize_ast (AST)
 //!        ↓
-//!  vize_croquis (Semantic Analysis)  ← This crate
+//!  vize_semantic (Semantic Analysis)  ← This crate
 //!        ↓
 //! vize_atelier_core (Transform)
 //! ```
@@ -127,6 +127,6 @@ pub use reactivity_overlay::{
 };
 
 // Re-export common types
-pub use vize_relief::BindingType;
+pub use vize_ast::BindingType;
 #[doc(hidden)]
 pub mod binding_occurrences;

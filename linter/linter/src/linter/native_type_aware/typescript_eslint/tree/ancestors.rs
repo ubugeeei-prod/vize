@@ -1,7 +1,7 @@
 //! Ancestor facts and the ancestor chain stamped on each listener node.
 use super::Slot;
 use serde_json::{Map, Value, json};
-use vize_l0::String;
+use vize_shared_lib::String;
 
 pub(super) fn ancestor_chain(ancestors: &[Value], slot: Slot<'_>) -> Value {
     let mut chain = Vec::new();

@@ -27,7 +27,7 @@
       }
     },
     {
-      "path": "tools/package.json",
+      "path": ".x/package.json",
       "before": {
         "bytes": 281,
         "sha256": "1271754ca9c16c7b46d9b611de103d858874115a82774c2e3a042de5c1b98ea0",

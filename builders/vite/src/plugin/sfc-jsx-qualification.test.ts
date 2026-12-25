@@ -6,7 +6,7 @@ import {
   lowerSfcJsxLikePlugin,
   sfcJsxFailureSite,
   type SfcJsxPacket,
-} from "../../../../../tools/support/compat/v1/compiler-five-case-sfc-jsx.ts";
+} from "../../../../.x/support/compat/v1/compiler-five-case-sfc-jsx.ts";
 import * as compiler from "../compiler.ts";
 import * as assembler from "../utils/index.ts";
 import * as product from "./sfc-jsx.ts";
@@ -50,7 +50,7 @@ void test("the release qualification finds where a JSX failure is reported", () 
     assembledModule: null,
     nativeModule: null,
   };
-  const { line } = sfcJsxFailureSite(path.resolve(import.meta.dirname, "../../../../.."));
+  const { line } = sfcJsxFailureSite(path.resolve(import.meta.dirname, "../../../.."));
   assert.throws(
     () =>
       lowerSfcJsxLikePlugin({ product, compiler, assembler }, packet, {

@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { repoRoot } from "./_helpers/tool-commands.ts";
 import { resolveSourceLengthBase as resolveBaseRef } from "./support/source-length-base.ts";
 
-const command = path.join(repoRoot, "tools/ci/commands/source-file-lengths.ts");
+const command = path.join(repoRoot, ".x/ci/commands/source-file-lengths.ts");
 
 function runGit(cwd: string, args: string[]): string {
   const result = spawnSync("git", args, { cwd, encoding: "utf8" });
@@ -84,7 +84,7 @@ test("Pkl-generated outputs are exempt while authored YAML and Pkl sources are n
   const files = {
     generated: ".github/workflows/generated.yml",
     authored: ".github/workflows/authored.yml",
-    source: "tools/config/pkl/workflows/ci/generated.pkl",
+    source: ".x/config/pkl/workflows/ci/generated.pkl",
   };
   try {
     runGit(cwd, ["init", "-q"]);
@@ -104,7 +104,7 @@ test("Pkl-generated outputs are exempt while authored YAML and Pkl sources are n
     writeLines(path.join(cwd, files.source), 501);
     assert.match(
       check().stdout,
-      /crossed limit \| `tools\/config\/pkl\/workflows\/ci\/generated\.pkl`/u,
+      /crossed limit \| `\.x\/config\/pkl\/workflows\/ci\/generated\.pkl`/u,
     );
     assert.doesNotMatch(check().stdout, /generated\.yml/u);
   } finally {
@@ -179,13 +179,13 @@ test("Rust path overrides fail even behind inactive cfgs while examples remain d
     );
     const accepted = runSourceLengthScript(["--check"], cwd);
     assert.equal(accepted.status, 0, `${accepted.stderr}\n${accepted.stdout}`);
-    const commandDir = path.join(cwd, "tools/commands/fixtures");
+    const commandDir = path.join(cwd, ".x/commands/fixtures");
     fs.mkdirSync(commandDir, { recursive: true });
     fs.writeFileSync(path.join(commandDir, "observer.rs"), '#[path = "parser.rs"]\nmod parser;\n');
     runGit(cwd, ["add", "-A"]);
     const toolOverride = runSourceLengthScript(["--check"], cwd);
     assert.equal(toolOverride.status, 1, `${toolOverride.stderr}\n${toolOverride.stdout}`);
-    assert.match(toolOverride.stdout, /tools\/commands\/fixtures\/observer\.rs:1: path attribute/);
+    assert.match(toolOverride.stdout, /\.x\/commands\/fixtures\/observer\.rs:1: path attribute/);
 
     fs.writeFileSync(source, 'const ICON: &str = "😀";\n#[path = "parser.rs"]\nmod parser;\n');
     const unicodePrefix = runSourceLengthScript(["--check"], cwd);

@@ -149,7 +149,7 @@ fn separate_event_attributes_refuse_the_whole_result_in_both_registry_orders() {
             // or numeric-first callback findings remain unpublished on Err.
             let start = source.rfind(second).unwrap() as u32;
             let expected = Refusal::UnsupportedAttribute {
-                span: vize_l0::Span::new(start, start + second.len() as u32),
+                span: vize_shared_lib::Span::new(start, start + second.len() as u32),
             };
             assert_eq!(actual.unwrap_err(), expected);
         }

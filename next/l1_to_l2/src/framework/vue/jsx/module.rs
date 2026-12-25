@@ -17,8 +17,8 @@ use oxc_ast::ast::{
 use oxc_ast_visit::{Visit, walk};
 use oxc_semantic::Scoping;
 use oxc_syntax::scope::ScopeFlags;
-use vize_l0::{Allocator, Span};
-use vize_l2::component::{ComponentDef, Exec};
+use vize_ir_l2::component::{ComponentDef, Exec};
+use vize_shared_lib::{Allocator, Span};
 
 use super::{
     BooleanBindings, JsxComponent, JsxDialect, JsxL2Ir, JsxRefusal, JsxRoot, lower_component, span,

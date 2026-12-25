@@ -2,7 +2,7 @@
 //! text blocks, and pug's `addText` splitter (`#[…]` tag interpolation,
 //! `#{…}`/`!{…}` code interpolation, `\`-escapes).
 
-use vize_l0::Vec;
+use vize_shared_lib::Vec;
 
 use super::{Lexer, Tk};
 use crate::markup::pug::chars::parse_until;
@@ -232,7 +232,7 @@ impl Lexer<'_, '_> {
             self.errors,
             true,
         );
-        vize_l0::ensure_sufficient_stack(|| child.run());
+        vize_shared_lib::ensure_sufficient_stack(|| child.run());
         child.pos
     }
 }

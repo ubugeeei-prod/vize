@@ -4,7 +4,7 @@
 use super::{Builder, L2TemplateError, Owner, RegionBuilder, check};
 use crate::artifact::OpFamily;
 use crate::expr::ExprRef;
-use vize_l0::{Span, id::NodeId};
+use vize_shared_lib::{Span, id::NodeId};
 
 impl<'a> Builder<'a> {
     pub(super) fn and(

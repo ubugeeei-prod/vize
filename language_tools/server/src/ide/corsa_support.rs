@@ -76,8 +76,8 @@ use virtual_document::{
 };
 pub(crate) use workspace_edit::map_corsa_workspace_edit;
 
-use vize_canon::LspLocation;
-use vize_l0::{String, cstr};
+use vize_shared_lib::{String, cstr};
+use vize_typechecker::LspLocation;
 
 use super::IdeContext;
 use crate::virtual_code::{ProjectionFeatures, VirtualDocument};
@@ -201,7 +201,7 @@ fn accessible_external_uri(ctx: &IdeContext<'_>, raw_uri: &str) -> Option<Url> {
 
     // A private session mirror also exists on disk, but only for the checker.
     let path = uri.to_file_path().ok()?;
-    (path.is_file() && !vize_canon::is_editor_mirror_path(&path)).then_some(uri)
+    (path.is_file() && !vize_typechecker::is_editor_mirror_path(&path)).then_some(uri)
 }
 
 /// Translate a Corsa prepare-rename payload into SFC coordinates.

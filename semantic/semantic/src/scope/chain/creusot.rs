@@ -1,6 +1,6 @@
 //! Creusot proves the law of the scope table on its shipped source
 //! (`rows.rs`): the current row always exists. This file is the library root
-//! of `tests/formal/creusot/scope-chain` and is not part of `vize_croquis`'s
+//! of `tests/formal/creusot/scope-chain` and is not part of `vize_semantic`'s
 //! module tree. The module below is the one the product compiles, found by
 //! ordinary module discovery.
 //!
@@ -12,9 +12,9 @@
 //! creusot-std gives `<[T]>::get_unchecked` and `get_unchecked_mut`
 //! (`ix.in_bounds`), so both unchecked reads are proved in bounds. No `Rows`
 //! method has a precondition, so the proof does not depend on how
-//! `ScopeChain` or the rest of `vize_croquis` calls it. The function below
+//! `ScopeChain` or the rest of `vize_semantic` calls it. The function below
 //! states the law for every table and every sequence of transitions. See
-//! docs/davinci/decisions/2026-11-24-unsafe-model-checking.md.
+//! docs/next/decisions/2026-11-24-unsafe-model-checking.md.
 
 mod rows;
 

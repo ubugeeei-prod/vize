@@ -7,7 +7,7 @@ use super::super::{
     template_queries::{TemplatePromiseQuery, TemplateQuery, TemplateQueryKind},
 };
 use crate::diagnostic::LintDiagnostic;
-use vize_l0::{FxHashSet, String, profile};
+use vize_shared_lib::{FxHashSet, String, profile};
 
 pub(super) struct ProbeBatch<'a> {
     pub content: &'a str,

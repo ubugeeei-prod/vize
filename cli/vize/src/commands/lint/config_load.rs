@@ -5,7 +5,7 @@ use crate::config::{
     LinterConfigPlanWithConfigRuleOptions, LinterFeatureFlags, LoadedConfigWithFeatures,
 };
 use std::path::PathBuf;
-use vize_relief::options::CustomElementMatcher;
+use vize_ast::options::CustomElementMatcher;
 
 mod rule_names;
 

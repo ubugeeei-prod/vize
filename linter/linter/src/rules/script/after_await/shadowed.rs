@@ -7,7 +7,7 @@ use oxc_ast::ast::{
 };
 use oxc_ast_visit::Visit;
 use oxc_syntax::scope::ScopeFlags;
-use vize_l0::{CompactString, FxHashSet};
+use vize_shared_lib::{CompactString, FxHashSet};
 
 /// Every name the parameters and body of a setup function declare, at any
 /// block depth but not inside nested functions or classes. A block-scoped

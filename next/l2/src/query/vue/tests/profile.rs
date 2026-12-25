@@ -6,7 +6,7 @@ use crate::framework::vue::{OptionsObserver, OrdinaryObserver};
 use alloc::vec::Vec;
 use core::hint::black_box;
 use std::time::Instant;
-use vize_l0::String;
+use vize_shared_lib::String;
 
 fn sample(source: &str, repetitions: u32, fused: bool) -> u128 {
     let arena = Allocator::default();

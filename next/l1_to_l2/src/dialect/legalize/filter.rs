@@ -2,16 +2,16 @@
 
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::side_table::SideTable;
-use vize_l0::{Allocator, String};
-use vize_l2::expr::{ExprRef, VueFilterApp, VueFilterExpr};
-use vize_l2::op::{BindingOp, DynamicName, Op};
+use vize_ir_l2::expr::{ExprRef, VueFilterApp, VueFilterExpr};
+use vize_ir_l2::op::{BindingOp, DynamicName, Op};
+use vize_shared_lib::side_table::SideTable;
+use vize_shared_lib::{Allocator, String};
 
 use crate::lower::TextParts;
 use crate::pass::walk::PageWalk;
-use vize_l2::op::vue::asset_identifier;
+use vize_ir_l2::op::vue::asset_identifier;
 
-use vize_l2::analysis::pass_facts::FilterAssets;
+use vize_ir_l2::analysis::pass_facts::FilterAssets;
 
 mod compound;
 

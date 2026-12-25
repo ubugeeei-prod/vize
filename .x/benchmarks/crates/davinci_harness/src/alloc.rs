@@ -4,9 +4,9 @@
 //! keeps three process-global counters: allocation-like calls, live heap
 //! bytes, and their high-water mark. The default inner allocator is mimalloc
 //! so benches run on the same allocator as the shipped `vize` binary
-//! (`crates/vize/src/main.rs`).
+//! (`cli/vize/src/main.rs`).
 //!
-//! Relation to `vize_l0::profiler::ProfilingAllocator`: carton counts
+//! Relation to `vize_shared_lib::profiler::ProfilingAllocator`: carton counts
 //! per-window allocation traffic for the profiler behind an opt-in flag and
 //! tracks no live/peak bytes. The Davinci budgets gate on peak footprint, so
 //! this harness keeps its own always-on counter set; P0-11 aligns the two

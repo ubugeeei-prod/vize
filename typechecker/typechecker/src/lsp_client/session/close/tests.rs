@@ -39,7 +39,7 @@ impl Fixture {
         }
     }
 
-    fn close(&self) -> Result<Option<FileChanges>, vize_l0::String> {
+    fn close(&self) -> Result<Option<FileChanges>, vize_shared_lib::String> {
         close_materialized_document(
             &path_to_file_uri(&self.original),
             &path_to_file_uri(&self.mirror),

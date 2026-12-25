@@ -19,7 +19,7 @@ import { test } from "node:test";
 import {
   prepareBuildEvidence,
   finishBuildEvidence,
-} from "../../tools/support/compat/github/rust-build-evidence.ts";
+} from "../../.x/support/compat/github/rust-build-evidence.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 // The source-plan job runs these commands before installing workspace dependencies.
@@ -143,14 +143,14 @@ await test("actual PR shell keeps selected arguments, captured stdout and exit0/
     try {
       const bin = join(directory, "bin");
       mkdirSync(bin);
-      const scripts = join(directory, "tools/support/compat/github");
+      const scripts = join(directory, ".x/support/compat/github");
       mkdirSync(scripts, { recursive: true });
       for (const name of [
         "run-affected-rust.ts",
         "rust-build-evidence.ts",
         "compare-unused-bindings-profiles.ts",
       ])
-        copyFileSync(join(root, "tools/support/compat/github", name), join(scripts, name));
+        copyFileSync(join(root, ".x/support/compat/github", name), join(scripts, name));
       const argsFile = join(directory, "args.txt");
       writeFileSync(
         join(bin, "cargo"),
@@ -163,8 +163,8 @@ await test("actual PR shell keeps selected arguments, captured stdout and exit0/
       const plan = {
         schemaVersion: 1,
         scope: "affected",
-        packages: ["vize_l0"],
-        cargoArgs: ["--package", "vize_l0"],
+        packages: ["vize_shared_lib"],
+        cargoArgs: ["--package", "vize_shared_lib"],
       };
       const environment = {
         ...process.env,
@@ -173,7 +173,7 @@ await test("actual PR shell keeps selected arguments, captured stdout and exit0/
         VIZE_CI_FILES: join(root, ".github/scripts/workflows/pr-rust-products"),
         RUST_PLAN_JSON: JSON.stringify(plan),
         NEXTEST_PROFILE: "pr",
-        NEXTEST_FILTER: "package(=vize_l0)",
+        NEXTEST_FILTER: "package(=vize_shared_lib)",
         COHORT: "compiler",
         ARGS_FILE: argsFile,
         VIZE_TEST_DISABLE_TSGO: "1",
@@ -191,7 +191,7 @@ await test("actual PR shell keeps selected arguments, captured stdout and exit0/
         "nextest",
         "run",
         "--package",
-        "vize_l0",
+        "vize_shared_lib",
         "--cargo-profile",
         "ci",
         "--timings",
@@ -199,7 +199,7 @@ await test("actual PR shell keeps selected arguments, captured stdout and exit0/
         "--profile",
         "pr",
         "-E",
-        "package(=vize_l0)",
+        "package(=vize_shared_lib)",
         "--no-tests=pass",
       ]);
       const packet = json(join(directory, "rust-build-evidence/cargo.jsonl"));

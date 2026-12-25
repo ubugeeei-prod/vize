@@ -1,5 +1,5 @@
 // `<template lang="pug">` through a real Rspack build renders exactly like the
-// same component written with an HTML template (npm/builder/shared/pug-twins.cjs).
+// same component written with an HTML template (builders/shared/pug-twins.cjs).
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";

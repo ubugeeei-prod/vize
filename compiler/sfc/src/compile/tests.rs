@@ -149,7 +149,7 @@ export function render(_ctx, _cache) {
 }"#;
 
     for custom_renderer in [false, true] {
-        let compiler_options = vize_atelier_dom::DomCompilerOptions {
+        let compiler_options = vize_compiler_vdom::DomCompilerOptions {
             custom_renderer,
             ..Default::default()
         };

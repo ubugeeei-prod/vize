@@ -3,16 +3,16 @@ import fs from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { rerenderData } from "../../tools/benchmarks/scripts/render-results.mjs";
+import { rerenderData } from "../../.x/benchmarks/scripts/render-results.mjs";
 import {
   diagnosticMismatch,
   mismatchCell,
-} from "../../tools/benchmarks/scripts/benchmark-comparability.ts";
-import { ENGINE_CLASSES_BY_SURFACE } from "../../tools/benchmarks/scripts/compare-tools-report.mjs";
+} from "../../.x/benchmarks/scripts/benchmark-comparability.ts";
+import { ENGINE_CLASSES_BY_SURFACE } from "../../.x/benchmarks/scripts/compare-tools-report.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const data = JSON.parse(
-  fs.readFileSync(path.join(root, "tools/benchmarks/results/tool-benchmark-latest.json"), "utf8"),
+  fs.readFileSync(path.join(root, ".x/benchmarks/results/tool-benchmark-latest.json"), "utf8"),
 );
 const labels = {
   en: ["Type check", "Large SFC type check"],

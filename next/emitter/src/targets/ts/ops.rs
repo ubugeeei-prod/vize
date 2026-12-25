@@ -13,9 +13,9 @@
 //!
 //! `ui.text` and static attributes write nothing, as today.
 
-use vize_l2::component::ComponentDef;
-use vize_l2::expr::ExprRef;
-use vize_l2::op::{BindOp, BindingOp, DynamicName, ElementOp, OnHandlerRef, OnOp, Op, Region};
+use vize_ir_l2::component::ComponentDef;
+use vize_ir_l2::expr::ExprRef;
+use vize_ir_l2::op::{BindOp, BindingOp, DynamicName, ElementOp, OnHandlerRef, OnOp, Op, Region};
 
 use super::control;
 use super::helpers::{ELEMENT_PROP, RE_RENDER_ROOT};
@@ -208,7 +208,7 @@ fn element_prop(
         PropKey::Listener(event) => {
             let mut chars = event.chars();
             let first = chars.next().ok_or(JsxModuleRefusal::Name)?;
-            let mut capitalized = vize_l0::String::default();
+            let mut capitalized = vize_shared_lib::String::default();
             capitalized.extend(first.to_uppercase());
             capitalized.push_str(chars.as_str());
             quoted(cx, "on", &capitalized)?;

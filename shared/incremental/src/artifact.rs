@@ -11,15 +11,15 @@
 
 use std::borrow::Cow;
 
-use vize_croquis::sfc::{SfcParseOptions, parse_sfc_with_script_vapor};
-use vize_l0::compiler_error::ErrorCode;
-use vize_l0::config::VueVersion;
-use vize_l0::diag::Diagnostic;
-use vize_l0::key::{ArtifactKey, source_block_key};
-use vize_l0::{Allocator, FxHashMap, String};
-use vize_l1_to_l2::key::SurfacePage;
-use vize_l1_to_l2::{LegacyCaps, lower_style_block, lower_with_caps};
-use vize_l2::dump::Page as L2Page;
+use vize_ir_l1_to_l2::key::SurfacePage;
+use vize_ir_l1_to_l2::{LegacyCaps, lower_style_block, lower_with_caps};
+use vize_ir_l2::dump::Page as L2Page;
+use vize_semantic::sfc::{SfcParseOptions, parse_sfc_with_script_vapor};
+use vize_shared_lib::compiler_error::ErrorCode;
+use vize_shared_lib::config::VueVersion;
+use vize_shared_lib::diag::Diagnostic;
+use vize_shared_lib::key::{ArtifactKey, source_block_key};
+use vize_shared_lib::{Allocator, FxHashMap, String};
 
 /// The kind of an SFC block, as its identity in the database sees it.
 #[derive(Debug, Clone, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -259,7 +259,7 @@ fn slot(
 fn is_html_template(source: &BlockSource) -> bool {
     source.kind == BlockKind::Template
         && source.attr("src").is_none()
-        && vize_l1::container::lang::is_html_template(source.attr("lang"))
+        && vize_ir_l1::container::lang::is_html_template(source.attr("lang"))
 }
 
 /// The L1 artifact of a block: `Some` for an HTML template block.
@@ -269,7 +269,7 @@ pub fn surface_artifact(source: &BlockSource) -> Option<SurfaceArtifact> {
         return None;
     }
     let allocator = Allocator::default();
-    let (tree, errors) = vize_l1::markup::parse(&allocator, source.text.as_str());
+    let (tree, errors) = vize_ir_l1::markup::parse(&allocator, source.text.as_str());
     Some(SurfaceArtifact {
         key: ArtifactKey::of(&SurfacePage(&tree), 0),
         findings: errors
@@ -300,7 +300,7 @@ pub fn page_artifact(source: &BlockSource, config: StageConfig) -> Option<PageAr
         return None;
     }
     let caps = LegacyCaps::for_version(config.vue_version);
-    let (tree, errors) = vize_l1::markup::parse(&allocator, source.text.as_str());
+    let (tree, errors) = vize_ir_l1::markup::parse(&allocator, source.text.as_str());
     let lowered = lower_with_caps(&allocator, &tree, &errors, caps);
     let folio = L2Page::of(&lowered.artifact.root.ops);
     Some(PageArtifact {

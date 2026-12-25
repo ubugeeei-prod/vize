@@ -9,13 +9,13 @@
 use std::sync::Arc;
 
 use vize_atelier_core::options::{CodegenOptions, CustomElementMatcher, TemplateSyntaxMode};
-use vize_atelier_dom::{
+use vize_compiler_vdom::{
     DomCompilerOptions,
     compile_template_with_custom_elements_and_template_syntax_and_hoisted_scope_id_with_sections_and_codegen_options,
     compile_template_with_template_syntax_and_hoisted_scope_id_with_sections_and_codegen_options,
 };
-use vize_l0::Allocator;
-use vize_l0::profiler::{CounterSummary, Profiler, ProfilerScope};
+use vize_shared_lib::Allocator;
+use vize_shared_lib::profiler::{CounterSummary, Profiler, ProfilerScope};
 
 #[test]
 fn disabled_static_hoists_use_l2_codegen() {

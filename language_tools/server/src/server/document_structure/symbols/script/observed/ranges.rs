@@ -1,7 +1,7 @@
 //! Tag positions from the descriptor and the original UTF-8 prefix.
 use super::SfcScriptBlock;
 use tower_lsp::lsp_types::{Position, Range};
-use vize_l0::line_index::utf16_len;
+use vize_shared_lib::line_index::utf16_len;
 
 pub(super) fn tag_ranges(block: &SfcScriptBlock<'_>, prefix: &str) -> Option<(Range, Range)> {
     let loc = &block.loc;

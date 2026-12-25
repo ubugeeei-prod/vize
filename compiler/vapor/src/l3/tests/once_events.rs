@@ -86,7 +86,7 @@ fn frozen_event_payload_owns_the_handler() {
         .operands
         .iter_mut()
         .find(|operand| {
-            operand.role == vize_l3::operand::OperandRole::Value && operand.value.text == "save"
+            operand.role == vize_ir_l3::operand::OperandRole::Value && operand.value.text == "save"
         })
         .unwrap();
     handler.value.text = "record";

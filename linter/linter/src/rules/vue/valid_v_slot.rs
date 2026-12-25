@@ -21,11 +21,11 @@
 use crate::context::{ElementContext, LintContext};
 use crate::diagnostic::Severity;
 use crate::rule::{Rule, RuleCategory, RuleMeta};
-use vize_croquis::drawer::{extract_identifier_refs_retained_only, parse_v_for_scope_expression};
-use vize_l0::{String, ToCompactString, is_platform_tag};
-use vize_relief::{
+use vize_ast::{
     DirectiveNode, ElementNode, ElementType, ExpressionNode, PropNode, TemplateChildNode,
 };
+use vize_semantic::drawer::{extract_identifier_refs_retained_only, parse_v_for_scope_expression};
+use vize_shared_lib::{String, ToCompactString, is_platform_tag};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/valid-v-slot",
@@ -399,7 +399,7 @@ fn static_slot_name(directive: &DirectiveNode) -> Option<String> {
             }
             Some(name)
         }
-        Some(ExpressionNode::Simple(arg)) => Some(vize_l0::cstr!("[{}]", arg.content)),
+        Some(ExpressionNode::Simple(arg)) => Some(vize_shared_lib::cstr!("[{}]", arg.content)),
         Some(ExpressionNode::Compound(_)) => None,
     }
 }

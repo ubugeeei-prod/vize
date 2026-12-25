@@ -20,8 +20,8 @@ use alloc::vec::Vec;
 use oxc_ast::ast::{BindingPattern, Expression, IdentifierReference, PropertyKey};
 use oxc_ast_visit::Visit;
 use oxc_span::GetSpan;
-use vize_l0::Span;
-use vize_l1::markup::tsrx::TsrxModule;
+use vize_ir_l1::markup::tsrx::TsrxModule;
+use vize_shared_lib::Span;
 
 use super::EmitIssue;
 use super::component::Component;

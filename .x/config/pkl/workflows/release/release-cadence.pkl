@@ -57,7 +57,7 @@ jobs {
         name = "Decide"
         id = "cadence"
         env { GITHUB_TOKEN = "${{ github.token }}" }
-        run = "node tools/support/release/release/main.ts cadence"
+        run = "node .x/support/release/release/main.ts cadence"
       }
     }
   }

@@ -8,8 +8,8 @@ import { test } from "node:test";
 import {
   sealV1FiveCaseReceipt,
   sealV1FiveCaseReceiptBundle,
-} from "../../tools/support/compat/v1/five-case-receipts.ts";
-import { admitV1Qualification } from "../../tools/support/compat/v1/qualification-admission.ts";
+} from "../../.x/support/compat/v1/five-case-receipts.ts";
+import { admitV1Qualification } from "../../.x/support/compat/v1/qualification-admission.ts";
 import {
   candidate,
   completeBundle,
@@ -133,10 +133,7 @@ void test("the CLI preserves missing evidence before the final gate fails", () =
   try {
     const output = path.join(temporary, "manifest.json");
     const args = [
-      path.resolve(
-        import.meta.dirname,
-        "../../tools/commands/release/v1-qualification-admission.ts",
-      ),
+      path.resolve(import.meta.dirname, "../../.x/commands/release/v1-qualification-admission.ts"),
       "--candidate",
       candidate,
       "--run",

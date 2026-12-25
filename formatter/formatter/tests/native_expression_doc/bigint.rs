@@ -1,7 +1,7 @@
 //! Original BigInt atoms preserve spelling without numeric conversion.
 
-use vize_glyph::native_doc::{LineEnding, PrintOptions};
-use vize_l1::embed::Lang;
+use vize_formatter::native_doc::{LineEnding, PrintOptions};
+use vize_ir_l1::embed::Lang;
 
 use super::{format, preservation::assert_preserved as assert_semantics, retained};
 

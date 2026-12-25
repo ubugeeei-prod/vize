@@ -1,5 +1,5 @@
+use vize_ast::{ElementNode, ElementType, Namespace, TemplateChildNode};
 use vize_carton::{String, cstr, is_native_tag};
-use vize_relief::{ElementNode, ElementType, Namespace, TemplateChildNode};
 
 use crate::virtual_ts::component_reference::{
     global_component_type, resolved_component_binding_reference,

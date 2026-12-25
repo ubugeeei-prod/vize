@@ -8,7 +8,7 @@ fn test_snapshot_dependency_graph() {
         CrossFileAnalyzer::new(CrossFileOptions::default().with_provide_inject(true));
 
     // Create a complex dependency graph
-    let mut comp_a = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+    let mut comp_a = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
     comp_a.analyze_script_setup(
         r#"import { provide } from 'vue'
 provide('a', 1)"#,
@@ -20,7 +20,7 @@ provide('a', 1)"#,
         .croquis_mut()
         .note_used_component(vize_carton::CompactString::new("CompC"));
 
-    let mut comp_b = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+    let mut comp_b = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
     comp_b.analyze_script_setup(
         r#"import { inject, provide } from 'vue'
 const a = inject('a')
@@ -30,7 +30,7 @@ provide('b', 2)"#,
         .croquis_mut()
         .note_used_component(vize_carton::CompactString::new("CompD"));
 
-    let mut comp_c = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+    let mut comp_c = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
     comp_c.analyze_script_setup(
         r#"import { inject } from 'vue'
 const a = inject('a')"#,
@@ -39,7 +39,7 @@ const a = inject('a')"#,
         .croquis_mut()
         .note_used_component(vize_carton::CompactString::new("CompD"));
 
-    let mut comp_d = vize_croquis::Analyzer::with_options(AnalyzerOptions::full());
+    let mut comp_d = vize_semantic::Analyzer::with_options(AnalyzerOptions::full());
     comp_d.analyze_script_setup(
         r#"import { inject } from 'vue'
 const b = inject('b')"#,

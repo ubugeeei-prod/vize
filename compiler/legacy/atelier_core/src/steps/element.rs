@@ -2,7 +2,7 @@
 //!
 //! Transforms element nodes and their props.
 
-use vize_l0::{String, capitalize, is_platform_tag};
+use vize_shared_lib::{String, capitalize, is_platform_tag};
 
 use crate::lane::TransformContext;
 use crate::{ElementNode, ElementType, ExpressionNode, PropNode, RuntimeHelper, TemplateChildNode};
@@ -114,7 +114,8 @@ pub fn build_props<'a>(
     // Dedupe by attribute name — Vue keeps the first occurrence on a
     // duplicate attribute. The parser records both nodes so linters can
     // warn about the repeat; codegen takes the first only. (#958)
-    let mut seen_attr_names: vize_l0::FxHashSet<String> = vize_l0::FxHashSet::default();
+    let mut seen_attr_names: vize_shared_lib::FxHashSet<String> =
+        vize_shared_lib::FxHashSet::default();
 
     for prop in el.props.iter() {
         match prop {
@@ -304,7 +305,7 @@ mod tests {
     use crate::TemplateChildNode;
     use crate::lane::TransformContext;
     use crate::parser::parse;
-    use vize_l0::Allocator;
+    use vize_shared_lib::Allocator;
 
     #[test]
     fn test_resolve_element_type() {

@@ -4,9 +4,9 @@
 use davinci_harness::alloc::{CountingAllocator, mark_installed, measure};
 use serde_json::{Value, json};
 use std::{hint::black_box, time::Instant};
-use vize_croquis::setup_context::SetupContextTracker;
-use vize_croquis::{Analyzer, AnalyzerOptions, ScopeChain, ScopeKind};
-use vize_croquis_cf::{DependencyEdge, DependencyGraph, FileId, ModuleNode};
+use vize_semantic::setup_context::SetupContextTracker;
+use vize_semantic::{Analyzer, AnalyzerOptions, ScopeChain, ScopeKind};
+use vize_semantic_project::{DependencyEdge, DependencyGraph, FileId, ModuleNode};
 
 #[global_allocator]
 static ALLOCATOR: CountingAllocator = CountingAllocator::mimalloc();
@@ -52,7 +52,7 @@ fn graph(count: u32, stride: u32, offset: u32) -> DependencyGraph {
     graph
 }
 
-fn analyze(source: &str, setup: bool) -> Vec<vize_croquis::Croquis> {
+fn analyze(source: &str, setup: bool) -> Vec<vize_semantic::Croquis> {
     (0..64)
         .map(|_| {
             let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
@@ -129,7 +129,7 @@ fn main() {
     }
     let report = json!({"schema": 1, "architecture": std::env::consts::ARCH,
         "os": std::env::consts::OS, "setup_tracker_bytes": size_of::<SetupContextTracker>(),
-        "scope_id_bytes": size_of::<vize_croquis::ScopeId>(), "cases": cases,
+        "scope_id_bytes": size_of::<vize_semantic::ScopeId>(), "cases": cases,
         "cycle_fingerprints": fingerprints, "semantic_fingerprints": semantic_fingerprints});
     let path = std::env::args().nth(1).expect("output path argument");
     std::fs::write(

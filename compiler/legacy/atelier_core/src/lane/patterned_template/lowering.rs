@@ -2,8 +2,8 @@
 
 mod aggregate;
 
-use vize_armature::patterns::{MatchArm, MatchPattern, PatternKind};
-use vize_l0::{String, cstr};
+use vize_parser::patterns::{MatchArm, MatchPattern, PatternKind};
+use vize_shared_lib::{String, cstr};
 
 struct Selector<'a> {
     prefix: &'a str,

@@ -1,5 +1,5 @@
 ---
-source: crates/vize_atelier_jsx/tests/jsx_history.rs
+source: compiler/jsx/tests/jsx_history.rs
 expression: first_bytes
 ---
 Case {

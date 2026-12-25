@@ -1,8 +1,8 @@
-use vize_l0::{Allocator, Span};
-use vize_l2::expr::JsExpr;
-use vize_l2::resolution::{
+use vize_ir_l2::expr::JsExpr;
+use vize_ir_l2::resolution::{
     BindingId, BindingLookup, ResolutionErrorKind, Usage, resolve_expression,
 };
+use vize_shared_lib::{Allocator, Span};
 
 struct Bindings<'a>(&'a [&'a str]);
 
@@ -175,7 +175,7 @@ fn chains_templates_new_and_import_keep_all_runtime_uses_in_source_order() {
 #[test]
 fn traversal_limits_cover_empty_elements_and_expression_depth() {
     let arena = Allocator::default();
-    let mut source = vize_l0::String::new("[");
+    let mut source = vize_shared_lib::String::new("[");
     for _ in 0..4096 {
         source.push(',');
     }
@@ -189,7 +189,7 @@ fn traversal_limits_cover_empty_elements_and_expression_depth() {
         ResolutionErrorKind::TraversalLimit
     );
 
-    let mut source = vize_l0::String::new("");
+    let mut source = vize_shared_lib::String::new("");
     for _ in 0..66 {
         source.push('!');
     }
@@ -200,7 +200,7 @@ fn traversal_limits_cover_empty_elements_and_expression_depth() {
         .parse_expression()
         .expect("actual deeply nested AST");
     let span = Span::new(0, source.len() as u32);
-    let coordinates = vize_l2::expr::js::JsCoordinates::checked(&source, &source, span, 0, &[])
+    let coordinates = vize_ir_l2::expr::js::JsCoordinates::checked(&source, &source, span, 0, &[])
         .expect("identity retained source");
     let expression = JsExpr::from_retained_in(&arena, arena.alloc(ast), &source, span, coordinates)
         .expect("retained nested expression");

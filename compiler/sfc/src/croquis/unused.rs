@@ -1,9 +1,9 @@
 //! Style reads complete the demanded setup candidate relation.
 
 use crate::SfcDescriptor;
-use vize_croquis::Croquis;
-use vize_croquis::binding_occurrences::BindingOccurrences;
-use vize_croquis::drawer::{extract_identifier_refs_with_witness, extract_identifiers_checked};
+use vize_semantic::Croquis;
+use vize_semantic::binding_occurrences::BindingOccurrences;
+use vize_semantic::drawer::{extract_identifier_refs_with_witness, extract_identifiers_checked};
 
 #[cfg(test)]
 mod sibling_scripts;
@@ -25,7 +25,8 @@ pub(super) fn has_opaque_blocks(descriptor: &SfcDescriptor<'_>, derived: bool) -
         })
         || descriptor.template.as_ref().is_some_and(|block| {
             block.src.is_some()
-                || (!derived && !vize_l1::container::lang::is_html_template(block.lang.as_deref()))
+                || (!derived
+                    && !vize_ir_l1::container::lang::is_html_template(block.lang.as_deref()))
         })
         || descriptor.styles.iter().any(|style| style.src.is_some())
 }
@@ -43,7 +44,7 @@ pub(super) fn apply_style_reads(
     }
     for (style_index, style) in descriptor.styles.iter().enumerate() {
         let Some(ranges) =
-            vize_croquis::sfc::__internal::checked_v_bind_expression_ranges(&style.content)
+            vize_semantic::sfc::__internal::checked_v_bind_expression_ranges(&style.content)
         else {
             croquis.unused_bindings.clear();
             return false;
@@ -127,7 +128,7 @@ mod tests {
     use super::apply_style_reads;
     use crate::{SfcParseOptions, parse_sfc};
     use vize_carton::CompactString;
-    use vize_croquis::{Croquis, binding_occurrences::BindingOccurrences};
+    use vize_semantic::{Croquis, binding_occurrences::BindingOccurrences};
 
     #[test]
     fn refused_packet_still_removes_reads_in_the_same_and_later_style_blocks() {

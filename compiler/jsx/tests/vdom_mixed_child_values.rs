@@ -9,8 +9,8 @@
 
 use serde_json::{Value, json};
 use std::{path::Path, process::Command};
-use vize_atelier_jsx::{JsxCompatMode, JsxCompileConfig, JsxLang, compile_jsx};
-use vize_l0::Allocator;
+use vize_compiler_jsx::{JsxCompatMode, JsxCompileConfig, JsxLang, compile_jsx};
+use vize_shared_lib::Allocator;
 
 #[test]
 fn mixed_children_and_slot_returns_match_babel_for_every_value_and_update() {

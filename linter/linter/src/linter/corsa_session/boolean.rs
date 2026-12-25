@@ -6,7 +6,7 @@ use corsa::{
     runtime::block_on,
 };
 use serde_json::{Value, json};
-use vize_l0::{FxHashMap, String};
+use vize_shared_lib::{FxHashMap, String};
 
 mod nodes;
 

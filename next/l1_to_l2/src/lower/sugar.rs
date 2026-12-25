@@ -10,12 +10,12 @@
 
 use alloc::vec::Vec as StdVec;
 
-use vize_l0::{Box, String, cstr};
-use vize_l1::markup::Element;
+use vize_ir_l1::markup::Element;
+use vize_shared_lib::{Box, String, cstr};
 
-use vize_l2::op::{BindingOp, VueSlotScopeOp};
-use vize_l2::provenance::ProvenanceSink;
-use vize_l2::scope::{ScopeAnalysis, ScopeBinding, ScopeOrigin};
+use vize_ir_l2::op::{BindingOp, VueSlotScopeOp};
+use vize_ir_l2::provenance::ProvenanceSink;
+use vize_ir_l2::scope::{ScopeAnalysis, ScopeBinding, ScopeOrigin};
 
 use super::cx::{Cx, attr_slice, attr_span};
 use super::directive::{AttrForm, Head};
@@ -74,7 +74,7 @@ pub(crate) fn companion_slot_index(
 pub(crate) fn lower_slot_scope<'a>(
     cx: &mut Cx<'a, impl ProvenanceSink>,
     element: &Element<'a>,
-    attr: &vize_l1::markup::Attribute<'a>,
+    attr: &vize_ir_l1::markup::Attribute<'a>,
     companion_slot: Option<usize>,
 ) -> BindingOp<'a> {
     let span = attr_span(cx, attr);

@@ -2,7 +2,7 @@ use super::*;
 use crate::{runtime::block_on, source_project::SourceSnapshotCache};
 use std::sync::atomic::{AtomicBool, Ordering};
 use tower_lsp::lsp_types::{TextDocumentContentChangeEvent, Url};
-use vize_l0::config::{VueDialect, VueVersion};
+use vize_shared_lib::config::{VueDialect, VueVersion};
 
 const SOURCE: &str = "<script setup>const fj=1;const 作者=2;const unused=0;</script>\r\n<template><p :title='&fjlig;'>{{ 作者 + fj }}</p></template>";
 

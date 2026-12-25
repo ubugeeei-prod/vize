@@ -187,7 +187,7 @@ struct ComponentEmitInfo {
 /// Extract emit information from a component's analysis.
 /// Uses precise static analysis from MacroTracker - no heuristics.
 #[inline]
-fn extract_emit_info(analysis: &vize_croquis::Croquis) -> ComponentEmitInfo {
+fn extract_emit_info(analysis: &vize_semantic::Croquis) -> ComponentEmitInfo {
     let mut info = ComponentEmitInfo::default();
 
     // Get declared emits from macros (precise: from defineEmits parsing)
@@ -218,11 +218,11 @@ fn extract_emit_info(analysis: &vize_croquis::Croquis) -> ComponentEmitInfo {
 /// Returns a map from component name to (event name -> handler offset).
 /// Uses component_usages for precise static analysis.
 fn extract_event_listeners(
-    analysis: &vize_croquis::Croquis,
+    analysis: &vize_semantic::Croquis,
 ) -> FxHashMap<CompactString, FxHashMap<CompactString, u32>> {
     let mut result: FxHashMap<CompactString, FxHashMap<CompactString, u32>> = FxHashMap::default();
 
-    for usage in vize_croquis::facts::component_usage_list(analysis) {
+    for usage in vize_semantic::facts::component_usage_list(analysis) {
         let component_name = usage.name.to_compact_string();
         let events = result.entry(component_name).or_default();
 

@@ -17,7 +17,7 @@ const output = "v1-completeness-required";
 // Follow the actual planner output through the caller and the reusable workflow.
 // The old caller has no input and its v1 callee unconditionally enforces true.
 function admission(event: string, ref: string, flag?: string) {
-  const result = spawnSync(process.execPath, ["tools/support/compat/github/plan-check-inputs.ts"], {
+  const result = spawnSync(process.execPath, [".x/support/compat/github/plan-check-inputs.ts"], {
     cwd: root,
     encoding: "utf8",
     env: {
@@ -109,7 +109,7 @@ test("manifest freshness, closed contracts and strict v1 admission stay present"
   const steps = v1.jobs["inventory-contract"].steps;
   assert.equal(
     steps.find((step: { name?: string }) => step.name === "Reject a stale generated manifest").run,
-    "node tools/commands/release/v1-support-matrix.ts --check",
+    "node .x/commands/release/v1-support-matrix.ts --check",
   );
   assert.equal(
     steps.find(
@@ -144,12 +144,12 @@ test("manifest freshness, closed contracts and strict v1 admission stay present"
   );
   assert.equal(v1.jobs.admission.with.enforce_complete, "${{ inputs.enforce_complete }}");
   const hostAdmission = readFileSync(
-    path.join(root, "tools/ci/workflows/02-v1-admission/scripts/admit-every-required-host-row.sh"),
+    path.join(root, ".x/ci/workflows/02-v1-admission/scripts/admit-every-required-host-row.sh"),
     "utf8",
   );
   assert.match(
     hostAdmission,
     /if \[ "\$ENFORCE_COMPLETE" = true \]; then args\+=\(--enforce-complete\); fi/,
   );
-  assert.match(hostAdmission, /node tools\/commands\/release\/v1-qualification-admission\.ts/);
+  assert.match(hostAdmission, /node \.x\/commands\/release\/v1-qualification-admission\.ts/);
 });

@@ -1,7 +1,7 @@
 //! Supplemental known scalar checks for the selected legacy external route.
 //! Ordinary eligibility, callback emission, and callback owners stay intact.
 use vize_carton::{FxHashMap, FxHashSet, append, camelize, capitalize, cstr};
-use vize_croquis::{ScopeKind, analysis::ComponentUsage};
+use vize_semantic::{ScopeKind, analysis::ComponentUsage};
 
 use super::super::context::ComponentPropsContext;
 use super::super::inline_callback_classifier::LegacyInlineCallbacks;
@@ -36,7 +36,7 @@ pub(super) fn collect(
         callbacks: FxHashMap::default(),
     };
     script_facts::with_bindings(ctx.summary, |bindings| {
-        for (idx, usage) in vize_croquis::facts::component_usage_slice(ctx.summary)
+        for (idx, usage) in vize_semantic::facts::component_usage_slice(ctx.summary)
             .iter()
             .enumerate()
         {

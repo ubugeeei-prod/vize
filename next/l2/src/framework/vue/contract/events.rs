@@ -12,7 +12,7 @@ use super::{
 use alloc::vec::Vec;
 use oxc_ast::ast::{Argument, CallExpression, Expression};
 use oxc_span::GetSpan;
-use vize_l0::Span;
+use vize_shared_lib::Span;
 
 /// An emits declaration whose type events are listed once every same-file
 /// type is known.

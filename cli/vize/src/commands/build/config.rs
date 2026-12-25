@@ -10,9 +10,9 @@ use std::{
 };
 
 use super::ScriptExtension;
-use vize_atelier_sfc::SfcMacroArtifact;
-use vize_l0::String;
-use vize_l0::cstr;
+use vize_compiler_sfc::SfcMacroArtifact;
+use vize_shared_lib::String;
+use vize_shared_lib::cstr;
 
 /// Aggregate compile statistics shared across worker threads.
 #[derive(Debug)]

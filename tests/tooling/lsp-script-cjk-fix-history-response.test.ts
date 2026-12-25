@@ -12,7 +12,7 @@ import { LspSession } from "./support/lsp/session.ts";
 
 const fixtureDir = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
-  "../../tests/_fixtures/differential/lsp/script-cjk-navigation",
+  "../_fixtures/differential/lsp/script-cjk-navigation",
 );
 
 type FixtureCase = {

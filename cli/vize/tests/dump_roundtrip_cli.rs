@@ -9,13 +9,13 @@ use std::{
     process::{Command, Output},
 };
 
-use vize_l0::dump::{Dump, Mode as DumpMode};
-use vize_l0::{Allocator, Span, String, cstr};
-use vize_l2::dump::Page as L2Page;
-use vize_l3::dump::Page as L3Page;
-use vize_l3::op::{L3Ir, Op, OpId, OpKind, Phase, Region, RegionId};
+use vize_ir_l2::dump::Page as L2Page;
+use vize_ir_l3::dump::Page as L3Page;
+use vize_ir_l3::op::{L3Ir, Op, OpId, OpKind, Phase, Region, RegionId};
+use vize_shared_lib::dump::{Dump, Mode as DumpMode};
+use vize_shared_lib::{Allocator, Span, String, cstr};
 
-const L2_FULL: &str = include_str!("../../../davinci/vize_l2/tests/fixtures/reference.folio");
+const L2_FULL: &str = include_str!("../../../next/l2/tests/fixtures/reference.folio");
 
 // Complete bodies captured from the actual source-built CLI. The only transport
 // mapping is the one authored temporary input path; all error text stays exact.
@@ -86,7 +86,8 @@ fn l1_preserves_unicode_crlf_empty_and_recoverable_source() {
         assert_success("l1", input.as_bytes());
     }
     let allocator = Allocator::default();
-    let parsed = vize_l1::markup::parse_component(&allocator, "<div title=\"unterminated").unwrap();
+    let parsed =
+        vize_ir_l1::markup::parse_component(&allocator, "<div title=\"unterminated").unwrap();
     assert!(
         !parsed.errors.is_empty(),
         "fidelity success does not mean syntax is valid"
@@ -105,9 +106,9 @@ fn l1_roundtrip_preserves_deep_vue_argument_bytes_and_verbatim_scope() {
         .collect();
     let source = cstr!("<div v-pre:[{opens}key{closes}]>{{{{ unresolved }}}}</div>{{{{ tail }}}}");
     let allocator = Allocator::default();
-    let parsed = vize_l1::markup::parse_component(&allocator, &source).unwrap();
+    let parsed = vize_ir_l1::markup::parse_component(&allocator, &source).unwrap();
     assert!(parsed.unsupported.is_empty());
-    let vize_l1::markup::SurfaceChild::Element(div) = &parsed.tree.children[0] else {
+    let vize_ir_l1::markup::SurfaceChild::Element(div) = &parsed.tree.children[0] else {
         panic!("div")
     };
     assert!(div.open.is_verbatim());

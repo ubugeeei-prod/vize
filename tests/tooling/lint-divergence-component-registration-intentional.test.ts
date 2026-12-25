@@ -5,14 +5,14 @@ import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 
-import { compareLintFindings } from "../../tools/support/compat/fixtures/lint-divergence.ts";
+import { compareLintFindings } from "../../.x/support/compat/fixtures/lint-divergence.ts";
 import {
   componentRegistrationBaselineIntentionalReason,
   componentRegistrationPatinaIntentionalReason,
-} from "../../tools/support/fixtures/lint_divergence/component_registration_intentional.ts";
-import { compareLintFindings as compareSuccessor } from "../../tools/support/fixtures/lint_divergence/compare.ts";
-import { patinaIntentionalReason } from "../../tools/support/fixtures/lint_divergence/records.ts";
-import { get, list, type Json } from "../../tools/support/fixtures/lint_divergence/value.ts";
+} from "../../.x/support/fixtures/lint_divergence/component_registration_intentional.ts";
+import { compareLintFindings as compareSuccessor } from "../../.x/support/fixtures/lint_divergence/compare.ts";
+import { patinaIntentionalReason } from "../../.x/support/fixtures/lint_divergence/records.ts";
+import { get, list, type Json } from "../../.x/support/fixtures/lint_divergence/value.ts";
 import { currentContext, span } from "./_helpers/lint-divergence-fixture.ts";
 
 const finding = (tag: string, ruleId = "vue/no-undef-components") => ({

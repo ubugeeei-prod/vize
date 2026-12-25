@@ -1,21 +1,21 @@
 // Rust-projected JSX/TSX module documents arrive on stdin. This helper is
 // valid JS so the same source runs inside the Rust law without transpiling.
 // All documents are checked in one program with the published ambient set,
-// under npm/ui so `import("vue")` resolves to the workspace Vue.
+// under ui/ui so `import("vue")` resolves to the workspace Vue.
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 
-const fromUi = createRequire(path.join(process.cwd(), "npm/ui/package.json"));
+const fromUi = createRequire(path.join(process.cwd(), "ui/ui/package.json"));
 const ts = process.env.VIZE_TYPESCRIPT_PACKAGE
   ? createRequire(process.env.VIZE_TYPESCRIPT_PACKAGE)("./lib/typescript.js")
   : fromUi("typescript");
 assert.equal(ts.version, "6.0.3");
 const input = JSON.parse(fs.readFileSync(0, "utf8"));
-const globals = path.resolve("npm/cli/virtual-ts-globals.d.ts");
+const globals = path.resolve("cli/npm/vize/virtual-ts-globals.d.ts");
 const files = new Map(
-  input.cases.map((entry) => [path.resolve(`npm/ui/l4-jsx-module-${entry.id}.ts`), entry]),
+  input.cases.map((entry) => [path.resolve(`ui/ui/l4-jsx-module-${entry.id}.ts`), entry]),
 );
 const options = {
   noEmit: true,

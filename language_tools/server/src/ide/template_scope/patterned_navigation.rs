@@ -1,6 +1,6 @@
 //! Keep checker-only navigation local to symbols affected by pattern scopes.
 
-use vize_croquis::{
+use vize_semantic::{
     Croquis, ScopeData, ScopeKind,
     drawer::{extract_identifier_refs_oxc, extract_identifiers_oxc},
 };
@@ -137,7 +137,7 @@ fn is_identifier_reference(
                 let relative = raw
                     .filter(|raw| raw.len() != content.len())
                     .map_or(reference.offset, |raw| {
-                        vize_armature::patterns::attribute_source_offset(raw, reference.offset)
+                        vize_parser::patterns::attribute_source_offset(raw, reference.offset)
                     });
                 offset >= at + relative && offset <= at + relative + word.len() as u32
             })
@@ -290,7 +290,7 @@ const result = { rows: [1, 2] }
                 assert_eq!(RenameService::rename(&ctx, "changed"), Some(rename.clone()));
                 for bridge in [
                     None,
-                    Some(std::sync::Arc::new(vize_canon::CorsaBridge::new())),
+                    Some(std::sync::Arc::new(vize_typechecker::CorsaBridge::new())),
                 ] {
                     assert_eq!(
                         ReferencesService::references_with_corsa(&ctx, true, bridge.clone()).await,

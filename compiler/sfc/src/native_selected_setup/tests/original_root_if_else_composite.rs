@@ -1,13 +1,13 @@
 //! First genuine paired setup-text observations; complete current oracles remain pending.
 
 use super::*;
-use vize_l2::{
+use vize_ir_l2::{
     expr::ExprRef,
     file::{NativeL2IrConditionalState, NativeL2IrInterpolationState},
     op::Op,
     resolution::Usage,
 };
-use vize_l3::decision::dom::{DomChildren, control::ConditionalFallback};
+use vize_ir_l3::decision::dom::{DomChildren, control::ConditionalFallback};
 
 mod finish;
 mod refusal;
@@ -358,9 +358,9 @@ fn fourteen_whole_original_root_if_else_composite_components_and_raw_maps_are_ca
                                         && text_read.kind() == expected_kind
                                         && text_row.value()
                                             == if dynamic {
-                                                vize_l3::decision::dom::ValueKind::FileDependent
+                                                vize_ir_l3::decision::dom::ValueKind::FileDependent
                                             } else {
-                                                vize_l3::decision::dom::ValueKind::LiteralConstant
+                                                vize_ir_l3::decision::dom::ValueKind::LiteralConstant
                                             }
                                         && (text_binding.id() == binding.id())
                                             == (name == text(fixture, "conditionBinding")?)

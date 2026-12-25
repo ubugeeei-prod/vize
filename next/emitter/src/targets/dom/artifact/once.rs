@@ -1,8 +1,8 @@
 //! `vue.once` realization.
 
 use crate::targets::dom::artifact::buf::DomLinks;
-use vize_l0::id::NodeId;
-use vize_l2::op::{BindingOp, ComponentOp, ElementOp, IfOp, Op};
+use vize_ir_l2::op::{BindingOp, ComponentOp, ElementOp, IfOp, Op};
+use vize_shared_lib::id::NodeId;
 
 use super::buf::Buf;
 use super::hoist::is_hoistable;

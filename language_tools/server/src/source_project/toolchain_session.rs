@@ -5,20 +5,20 @@ use serde_json::Value;
 use tower_lsp::lsp_types::{
     GotoDefinitionResponse, OneOf, Position, Range, TextDocumentContentChangeEvent, Url,
 };
-use vize_atelier_sfc::{NativeSfcCompileOptions, compile_native_sfc};
-use vize_glyph::{FormatOptions, GlyphFormatter};
-use vize_l0::Allocator;
-use vize_l1::container::vue::{L1Ir, ScriptRole};
-use vize_l2::query::script::assignments::Verdict;
-use vize_patina::{
+use vize_compiler_sfc::{NativeSfcCompileOptions, compile_native_sfc};
+use vize_formatter::{FormatOptions, GlyphFormatter};
+use vize_ir_l1::container::vue::{L1Ir, ScriptRole};
+use vize_ir_l2::query::script::assignments::Verdict;
+use vize_linter::{
     checked_prefer_const::PreferConstRefusal,
     rules::css::{CssLinter, StyleRuleInput},
 };
+use vize_shared_lib::Allocator;
 
 const ORIGINAL: &str =
     include_str!("../../../../tests/fixtures/shared-toolchain/editor-session.vue.txt");
 const REFERENCE: &str = include_str!(
-    "../../../vize_atelier_sfc/tests/fixtures/native_sfc_ts_annotation_setup_vue_3_5_35.json"
+    "../../../../compiler/sfc/tests/fixtures/native_sfc_ts_annotation_setup_vue_3_5_35.json"
 );
 const ROLE: ScriptRole = ScriptRole::Setup;
 

@@ -6,7 +6,7 @@ use std::{
     process::Command,
 };
 
-use vize_l0::cstr;
+use vize_shared_lib::cstr;
 
 #[test]
 fn check_vue_function_prop_callbacks_and_create_app_chaining() {

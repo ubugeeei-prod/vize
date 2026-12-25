@@ -6,7 +6,7 @@ import { after, test } from "node:test";
 import {
   planToolingTests,
   toolingTestFiles,
-} from "../../tools/support/compat/github/plan-tooling-tests.mjs";
+} from "../../.x/support/compat/github/plan-tooling-tests.mjs";
 
 const corpus = [
   "tests/tooling/davinci-fact-spec-corpus.test.ts",
@@ -19,7 +19,7 @@ const heavy = [...corpus, bench];
 const scopeFixture = mkdtempSync(join(tmpdir(), "vize-heavy-scope-"));
 for (const directory of [
   "tests/tooling",
-  "tests/tooling/davinci",
+  "tests/tooling/next",
   "tests/tooling/release",
   "tests/tooling/_helpers",
 ]) {
@@ -31,7 +31,7 @@ const selected = (path: string) => new Set(planToolingTests([path], { cwd: scope
 
 void test("unrelated guide docs omit audited heavy subprocesses while full merge retains them", () => {
   const pr = selected("docs/content/guide.md");
-  const merge = planToolingTests(["tools/support/compat/github/new-helper.mjs"], {
+  const merge = planToolingTests([".x/support/compat/github/new-helper.mjs"], {
     tier: "merge",
     cwd: scopeFixture,
   });
@@ -44,8 +44,8 @@ void test("unrelated guide docs omit audited heavy subprocesses while full merge
 
 void test("Rust corpus inputs include compiler, hydrated shards, matrix, harness and threshold specs", () => {
   for (const path of [
-    "davinci/vize_l1/src/parser.rs",
-    "crates/vize_croquis/tests/fact_spec/runner.rs",
+    "next/l1/src/parser.rs",
+    "semantic/semantic/tests/fact_spec/runner.rs",
     "Cargo.toml",
     "Cargo.lock",
     ".cargo/config.toml",
@@ -55,10 +55,10 @@ void test("Rust corpus inputs include compiler, hydrated shards, matrix, harness
     "tests/_fixtures/_git/ant-design-vue",
     "tests/_fixtures/_git/layoutit-grid",
     "tests/fixtures/davinci-matrix/deleted.vue",
-    "tools/benchmarks/crates/davinci_harness/src/fixtures.rs",
-    "docs/davinci/plan/complexity-metrics.md",
-    "docs/davinci/plan/budgets.toml",
-    "npm/cli/schemas/vize.config.schema.json",
+    ".x/benchmarks/crates/davinci_harness/src/fixtures.rs",
+    "docs/next/plan/complexity-metrics.md",
+    "docs/next/plan/budgets.toml",
+    "cli/npm/vize/schemas/vize.config.schema.json",
   ]) {
     const files = selected(path);
     for (const file of corpus) assert.ok(files.has(file), `${path} -> ${file}`);
@@ -74,11 +74,11 @@ void test("differential JavaScript harness changes do not select the Rust corpus
 });
 
 void test("standalone bench comparison retains Rust script, common helper and reports without workspace source", () => {
-  assert.equal(selected("davinci/vize_l1/src/parser.rs").has(bench), false);
-  assert.equal(selected("docs/davinci/plan/phase-4.md").has(bench), false);
+  assert.equal(selected("next/l1/src/parser.rs").has(bench), false);
+  assert.equal(selected("docs/next/plan/phase-4.md").has(bench), false);
   for (const path of [
-    "tools/commands/davinci/bench-compare.rs",
-    "tools/support/common.rs",
+    ".x/commands/next/bench-compare.rs",
+    ".x/support/common.rs",
     "tests/_fixtures/davinci-bench-compare/budgets.toml",
     "tests/_fixtures/davinci-bench-compare/baseline/deleted.json",
     "tests/_fixtures/davinci-bench-compare/within-tolerance/current/new.json",
@@ -97,8 +97,8 @@ void test("real test import closures permit the five scopes while package genera
   // so the closure is incomplete; without a curated scope the package test is
   // selected by the paths it names, and an unnamed new helper is not one.
   assert.ok(!guide.has(pack));
-  assert.ok(!planToolingTests(["tools/support/compat/github/new-helper.mjs"]).tests.includes(pack));
-  const merge = planToolingTests(["tools/support/compat/github/new-helper.mjs"], { tier: "merge" });
+  assert.ok(!planToolingTests([".x/support/compat/github/new-helper.mjs"]).tests.includes(pack));
+  const merge = planToolingTests([".x/support/compat/github/new-helper.mjs"], { tier: "merge" });
   assert.deepEqual(merge.tests, toolingTestFiles());
 });
 
@@ -113,7 +113,7 @@ void test("direct changes, shared inputs and unknown paths retain every heavy sc
 void test("a scoped subprocess test with unresolved runtime imports restores broad inputs", () => {
   const cwd = mkdtempSync(join(tmpdir(), "vize-heavy-inputs-"));
   try {
-    for (const directory of ["tests/tooling", "tests/tooling/davinci", "tests/tooling/release"]) {
+    for (const directory of ["tests/tooling", "tests/tooling/next", "tests/tooling/release"]) {
       mkdirSync(join(cwd, directory), { recursive: true });
     }
     writeFileSync(join(cwd, bench), 'import "./missing-helper.mjs";\n');

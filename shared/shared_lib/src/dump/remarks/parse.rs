@@ -9,7 +9,7 @@
 
 use alloc::vec::Vec;
 
-use vize_l0::{Span, String, cstr};
+use vize_shared_lib::{Span, String, cstr};
 
 use crate::dump::Error as DumpError;
 use crate::pass::observer::{RecordedArg, RecordedRemark, RemarkArgValue, RemarkKind};

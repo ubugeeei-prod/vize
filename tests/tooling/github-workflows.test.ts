@@ -160,7 +160,7 @@ test("GitHub workflows declare the expected cross-platform runner matrix", () =>
 
   const checkWorkflow = readRepoFile(".github", "workflows", "check.yml");
   const nativeWorkflow = readRepoFile(".github", "workflows", "06-native-smoke.yml");
-  const releasePlatforms = readRepoFile("tools", "support", "github", "release-platforms.ts");
+  const releasePlatforms = readRepoFile(".x", "support", "github", "release-platforms.ts");
 
   // check.yml runs every job on the same Linux runner — we accept either the
   // GitHub-hosted label or any Blacksmith Ubuntu SKU so changing vCPU size
@@ -183,7 +183,7 @@ test("GitHub workflows declare the expected cross-platform runner matrix", () =>
   assert.match(release, /VIZE_RELEASE_MACOS_RUNNER: "\$\{\{ vars\.VIZE_RELEASE_MACOS_RUNNER \}\}"/);
   assert.match(
     workflowJobBody(release, "version"),
-    /node tools\/support\/github\/release-platforms\.ts github-output/,
+    /node \.x\/support\/github\/release-platforms\.ts github-output/,
   );
   assert.match(
     workflowJobBody(release, "build-cli"),
@@ -258,16 +258,16 @@ test("title policy workflow mutates only issue and PR metadata", () => {
   assert.match(workflow, /pull-requests:\s*write/);
   assert.match(job, /timeout-minutes:\s*5/);
   assert.match(job, /ref:\s*\$\{\{\s*github\.event\.repository\.default_branch\s*\}\}/);
-  assert.deepEqual(sparseCheckoutEntries, ["tools/ci/commands/github/issue-pr-title-policy.ts"]);
+  assert.deepEqual(sparseCheckoutEntries, [".x/ci/commands/github/issue-pr-title-policy.ts"]);
   assert.match(job, /uses:\s*actions\/setup-node@[0-9a-f]{40}/);
   assert.match(job, /node-version:\s*"24\.14\.0"/);
-  assert.match(job, /node tools\/ci\/commands\/github\/issue-pr-title-policy\.ts/);
+  assert.match(job, /node \.x\/ci\/commands\/github\/issue-pr-title-policy\.ts/);
   assert.doesNotMatch(job, /setup-rust-script|rust-script|rust-toolchain/);
   assert.doesNotMatch(job, /\.github\/actions\/setup-moonbit/);
-  assert.doesNotMatch(job, /tools\/moon\/cmd\/github\/issue_pr_title_policy/);
+  assert.doesNotMatch(job, /\.x\/moon\/cmd\/github\/issue_pr_title_policy/);
   assert.doesNotMatch(
     job,
-    /moon run --target native tools\/moon\/cmd\/github\/issue_pr_title_policy --/,
+    /moon run --target native \.x\/moon\/cmd\/github\/issue_pr_title_policy --/,
   );
   assert.doesNotMatch(job, /\.github\/scripts\/issue-pr-title-policy\.mjs/);
   assert.doesNotMatch(job, /github\.event\.pull_request\.head/);

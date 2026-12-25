@@ -5,7 +5,7 @@
 //! request, otherwise VDOM), so the refusal belongs here rather than in each
 //! host, which sees only request flags.
 
-use vize_l0::ToCompactString;
+use vize_shared_lib::ToCompactString;
 
 use crate::types::{SfcError, SfcTemplateBlock, TemplateCompileOptions};
 
