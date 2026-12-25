@@ -65,6 +65,10 @@ on {
       "Cargo.toml"
       "Cargo.lock"
       ".cargo/**"
+      // Builds the CLI and the native package, never a Rust test.
+      for (pattern in layout.rustTestOnlyExclusions) {
+        pattern
+      }
     }
   }
   // Merge candidates call this workflow through the required source report.

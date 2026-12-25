@@ -20,6 +20,10 @@ on {
       ".x/support/compat/parcel/**"
       ".github/workflows/parcel-transformer.yml"
       ".github/scripts/workflows/parcel-transformer/**"
+      // Tests only the transformer crate, so other crates' tests can't reach it.
+      for (pattern in layout.rustTestOnlyExclusions) {
+        pattern
+      }
     }
   }
   // Hosted macOS arm64 capacity is scarce, so pull requests build the per-platform

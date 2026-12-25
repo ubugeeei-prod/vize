@@ -29,6 +29,10 @@ on {
       }
       "Cargo.toml"
       "Cargo.lock"
+      // Builds the CLI and the native package, never a Rust test.
+      for (pattern in layout.rustTestOnlyExclusions) {
+        pattern
+      }
     }
   }
   workflow_dispatch = null
