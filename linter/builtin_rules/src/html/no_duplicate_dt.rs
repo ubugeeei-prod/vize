@@ -3,6 +3,9 @@
 //! Detect duplicate `<dt>` term definitions within a `<dl>` element.
 //! Based on markuplint's `no-duplicate-dt` rule.
 //!
+//! Only terms made of static text are compared, and never two branches of one
+//! `v-if` chain.
+//!
 //! ## Examples
 //!
 //! ### Invalid
@@ -24,12 +27,6 @@
 //!     <dt>Term A</dt>
 //!     <dd>Definition A</dd>
 //!     <dt>Term B</dt>
-//!     <dd>Definition B</dd>
-//!   </dl>
-//!   <dl>
-//!     <dt>Item {{ first }}</dt>
-//!     <dd>Definition A</dd>
-//!     <dt>Item {{ second }}</dt>
 //!     <dd>Definition B</dd>
 //!   </dl>
 //! </template>
