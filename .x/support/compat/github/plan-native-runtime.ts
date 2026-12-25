@@ -43,7 +43,7 @@ export function planNativeRuntime(
   const typechecker =
     rust?.packages.includes("vize_typechecker") ||
     paths.some((path) =>
-      /^(?:content_mapper\/typechecker\/|typechecker\/(?:client|config|generator|projector|session|typechecker)\/|\.github\/actions\/test-native-canon\/)/.test(
+      /^(?:content_mapper\/typechecker\/|typechecker\/(?:client|config|core|generator|projector|session)\/|\.github\/actions\/test-native-canon\/)/.test(
         path,
       ),
     );

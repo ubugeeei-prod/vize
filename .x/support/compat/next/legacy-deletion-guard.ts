@@ -3,7 +3,7 @@ import { pathToFileURL } from "node:url";
 import { rustRoots } from "../../repository-layout.ts";
 
 const legacyManifest =
-  /^(?:compiler\/(?:parser|ast|sfc|jsx|vdom|vapor|ssr|legacy\/[^/]+)|semantic\/(?:semantic|project))\/Cargo\.toml$/;
+  /^(?:compiler\/(?:template\/(?:parser|ast|vdom|vapor|ssr)|sfc|jsx|legacy\/[^/]+)|semantic\/(?:core|project))\/Cargo\.toml$/;
 const auditWorkflow = ".github/workflows/level-deletion-readiness.yml";
 const shaPattern = /^[0-9a-f]{40}$/;
 

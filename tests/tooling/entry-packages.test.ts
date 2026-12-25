@@ -93,7 +93,7 @@ const nativeTypes = read("ffi/node/index.d.ts");
 const commands = new Set(
   [
     ...read("cli/vize/src/cli.rs").matchAll(
-      /^ {4}([A-Z][A-Za-z]+)\((?:crate::commands|vize_\w+_(?:command|server))::/gm,
+      /^ {4}([A-Z][A-Za-z]+)\((?:crate::commands|vize_\w+_(?:cli|server))::/gm,
     ),
   ].map(([, variant]) => variant.replace(/(?<!^)[A-Z]/g, (c) => `-${c}`).toLowerCase()),
 );

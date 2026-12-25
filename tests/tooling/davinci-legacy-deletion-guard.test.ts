@@ -23,12 +23,12 @@ void test("crate manifest deletion or move triggers the guard", () => {
   assert.deepEqual(
     removedLegacyManifests(
       [
-        "D\tcompiler/parser/Cargo.toml",
-        "D\tcompiler/semantic_project_analyzer/Cargo.toml",
-        "R100\tcompiler/legacy/atelier_core/Cargo.toml\tcompiler/next/l2/Cargo.toml",
-        "D\tcompiler/ast/src/lib.rs",
-        "M\tcompiler/semantic/Cargo.toml",
-        "D\tcompiler/next/l1/Cargo.toml",
+        "D\tcompiler/template/parser/Cargo.toml",
+        "D\tsemantic/project/Cargo.toml",
+        "R100\tcompiler/legacy/atelier_core/Cargo.toml\tnext/l2/Cargo.toml",
+        "D\tcompiler/template/ast/src/lib.rs",
+        "M\tsemantic/core/Cargo.toml",
+        "D\tnext/l1/Cargo.toml",
       ].join("\n"),
     ),
     [

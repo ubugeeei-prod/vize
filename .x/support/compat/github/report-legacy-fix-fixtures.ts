@@ -79,7 +79,7 @@ const manifestPath = (product: Product) => `tests/_fixtures/differential/${produ
 
 /** The crates of the type checker; the records before the role folders know them as one. */
 const typecheckerCrate =
-  /^(?:content_mapper\/typechecker|typechecker\/(?:client|config|generator|projector|session|typechecker))\//;
+  /^(?:content_mapper\/typechecker|typechecker\/(?:client|config|core|generator|projector|session))\//;
 const typecheckerSource = (path: string): boolean =>
   typecheckerCrate.test(path) && path.split("/")[2] === "src";
 
