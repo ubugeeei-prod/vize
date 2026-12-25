@@ -358,12 +358,12 @@ jobs:
       - name: Publish artifact packages
         shell: bash
         env:
-          TAG: ""
+          TAG: ${{ startsWith(github.ref_name, 'v1.0.0-') && 'latest' || '' }}
         run: node "$RUNNER_TEMP/native-plugin/publish.mjs" --tag "$TAG" "$RUNNER_TEMP"/artifacts/*/*.tgz
       - name: Publish plugin packages
         shell: bash
         env:
-          TAG: ""
+          TAG: ${{ startsWith(github.ref_name, 'v1.0.0-') && 'latest' || '' }}
         run: node "$RUNNER_TEMP/native-plugin/publish.mjs" --tag "$TAG" "$RUNNER_TEMP"/main/*/*.tgz
 
   native-consumer:

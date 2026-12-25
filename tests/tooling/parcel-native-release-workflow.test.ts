@@ -124,6 +124,26 @@ test("native Parcel packages publish only from this repository's v* tags or a di
   assert.equal(publishes("push", tag, null, "someone/vize"), false);
 });
 
+test("the v1 prereleases of the Parcel plugin are published as latest", () => {
+  const publish = (
+    parse(workflow) as {
+      jobs: Record<string, { steps?: Array<{ env?: Record<string, string>; run?: string }> }>;
+    }
+  ).jobs["native-plugin-publish"]!.steps!.filter((step) => step.run?.includes("publish.mjs"));
+  assert.equal(publish.length, 2);
+  for (const step of publish) {
+    const expression = /^\$\{\{ (.+) \}\}$/.exec(step.env!.TAG!)![1]!;
+    const tag = (ref_name: string): unknown =>
+      new Script(expression).runInNewContext({
+        github: { ref_name },
+        startsWith: (value: string, prefix: string) => value.startsWith(prefix),
+      });
+    assert.equal(tag("v1.0.0-alpha.3"), "latest");
+    // An empty tag lets publish.mjs derive it from the version.
+    for (const ref of ["v1.0.0", "v1.1.0-alpha.1", "main"]) assert.equal(tag(ref), "", ref);
+  }
+});
+
 test("pull requests build per-platform packages only for native plugin changes", () => {
   const parsed = parse(workflow) as {
     on: { schedule: { cron: string }[] };

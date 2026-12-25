@@ -302,17 +302,18 @@ jobs {
       }
       // Platform packages go first: the plugin package's optionalDependencies
       // point at exact versions of its artifacts, so it must never be resolvable
-      // before they are.
+      // before they are. Until 1.0.0 is out, its prereleases are `latest`, as in
+      // `npmTagForVersion`; an empty tag lets the script choose.
       new Dynamic {
         name = "Publish artifact packages"
         shell = "bash"
-        env { TAG = "" }
+        env { TAG = "${{ startsWith(github.ref_name, 'v1.0.0-') && 'latest' || '' }}" }
         run = #"node "$RUNNER_TEMP/native-plugin/publish.mjs" --tag "$TAG" "$RUNNER_TEMP"/artifacts/*/*.tgz"#
       }
       new Dynamic {
         name = "Publish plugin packages"
         shell = "bash"
-        env { TAG = "" }
+        env { TAG = "${{ startsWith(github.ref_name, 'v1.0.0-') && 'latest' || '' }}" }
         run = #"node "$RUNNER_TEMP/native-plugin/publish.mjs" --tag "$TAG" "$RUNNER_TEMP"/main/*/*.tgz"#
       }
     }
