@@ -32,6 +32,8 @@ export function fixture() {
     "vize_language_server",
     "vize_gallery",
     "vize_linter",
+    "vize_linter_rule",
+    "vize_linter_builtin_rules",
     "helper",
   ];
   const packageFor = (name) => ({

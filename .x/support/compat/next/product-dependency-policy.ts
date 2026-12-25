@@ -66,6 +66,51 @@ export const initialPatinaProductAllowlist: ProductAllowlist = {
     ["vize_linter", "vize_compiler_sfc", "Remove Patina's direct legacy Atelier SFC dependency."],
     ["vize_linter", "vize_semantic", "Remove Patina's direct legacy Croquis dependency."],
     ["vize_linter", "vize_ast", "Remove Patina's direct legacy Relief dependency."],
+    [
+      "vize_linter_rule",
+      "vize_parser",
+      "Remove the Patina rule API's direct legacy Armature dependency.",
+    ],
+    [
+      "vize_linter_rule",
+      "vize_compiler_jsx",
+      "Remove the Patina rule API's direct legacy Atelier JSX dependency.",
+    ],
+    [
+      "vize_linter_rule",
+      "vize_compiler_sfc",
+      "Remove the Patina rule API's direct legacy Atelier SFC dependency.",
+    ],
+    [
+      "vize_linter_rule",
+      "vize_semantic",
+      "Remove the Patina rule API's direct legacy Croquis dependency.",
+    ],
+    [
+      "vize_linter_rule",
+      "vize_ast",
+      "Remove the Patina rule API's direct legacy Relief dependency.",
+    ],
+    [
+      "vize_linter_builtin_rules",
+      "vize_parser",
+      "Remove the Patina built-in rules' direct legacy Armature dependency.",
+    ],
+    [
+      "vize_linter_builtin_rules",
+      "vize_compiler_sfc",
+      "Remove the Patina built-in rules' direct legacy Atelier SFC dependency.",
+    ],
+    [
+      "vize_linter_builtin_rules",
+      "vize_semantic",
+      "Remove the Patina built-in rules' direct legacy Croquis dependency.",
+    ],
+    [
+      "vize_linter_builtin_rules",
+      "vize_ast",
+      "Remove the Patina built-in rules' direct legacy Relief dependency.",
+    ],
   ].map(([from, to, reason]) => ({
     from,
     to,
@@ -285,6 +330,47 @@ export const initialMaestroProductAllowlist: ProductAllowlist = {
     ["vize_linter", "vize_compiler_sfc", "Remove Maestro's inherited Patina-to-Atelier SFC path."],
     ["vize_linter", "vize_semantic", "Remove Maestro's inherited Patina-to-Croquis path."],
     ["vize_linter", "vize_ast", "Remove Maestro's inherited Patina-to-Relief path."],
+    [
+      "vize_linter_rule",
+      "vize_parser",
+      "Remove Maestro's inherited Patina rule API-to-Armature path.",
+    ],
+    [
+      "vize_linter_rule",
+      "vize_compiler_jsx",
+      "Remove Maestro's inherited Patina rule API-to-Atelier JSX path.",
+    ],
+    [
+      "vize_linter_rule",
+      "vize_compiler_sfc",
+      "Remove Maestro's inherited Patina rule API-to-Atelier SFC path.",
+    ],
+    [
+      "vize_linter_rule",
+      "vize_semantic",
+      "Remove Maestro's inherited Patina rule API-to-Croquis path.",
+    ],
+    ["vize_linter_rule", "vize_ast", "Remove Maestro's inherited Patina rule API-to-Relief path."],
+    [
+      "vize_linter_builtin_rules",
+      "vize_parser",
+      "Remove Maestro's inherited Patina built-in rules-to-Armature path.",
+    ],
+    [
+      "vize_linter_builtin_rules",
+      "vize_compiler_sfc",
+      "Remove Maestro's inherited Patina built-in rules-to-Atelier SFC path.",
+    ],
+    [
+      "vize_linter_builtin_rules",
+      "vize_semantic",
+      "Remove Maestro's inherited Patina built-in rules-to-Croquis path.",
+    ],
+    [
+      "vize_linter_builtin_rules",
+      "vize_ast",
+      "Remove Maestro's inherited Patina built-in rules-to-Relief path.",
+    ],
   ].map(([from, to, reason]) => ({
     from,
     to,
