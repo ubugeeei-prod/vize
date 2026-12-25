@@ -1,0 +1,17 @@
+<script setup lang="ts">
+defineProps<{ name: string }>();
+</script>
+
+<template>
+  <div>
+    <svg role="img"><title>Logo</title><path d="M0 0" /></svg>
+    <svg role="img"><title>{{ name }}</title><path d="M0 0" /></svg>
+    <svg role="img"><title v-text="name" /><path d="M0 0" /></svg>
+    <svg><g role="img"><title>Badge</title><path d="M0 0" /></g></svg>
+    <svg data-unnamed role="img"><path d="M0 0" /></svg>
+    <svg data-unnamed role="img"><title></title><path d="M0 0" /></svg>
+    <svg data-unnamed role="img"><desc>Logo</desc><path d="M0 0" /></svg>
+    <svg data-unnamed role="img"><g><title>Part</title><path d="M0 0" /></g></svg>
+    <span data-unnamed role="img"><title>Logo</title></span>
+  </div>
+</template>
