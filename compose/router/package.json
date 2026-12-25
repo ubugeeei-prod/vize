@@ -1,6 +1,6 @@
 {
   "name": "@vizejs/router",
-  "version": "0.474.0",
+  "version": "1.0.0-alpha.2",
   "description": "Strongly typed SSR router foundations for Vize applications",
   "keywords": [
     "router",

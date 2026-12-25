@@ -1,7 +1,9 @@
 {
   "name": "vize",
   "displayName": "Vize",
-  "version": "0.474.0",
+  "releaseVersion": "1.0.0-alpha.2",
+  "vsce": { "preRelease": true },
+  "version": "0.1000.2",
   "description": "Vue Language Support powered by Vize - A high-performance language server for Vue SFC",
   "categories": [
     "Formatters",
