@@ -183,9 +183,9 @@ test("patch attestation rejects missing and changed bytes", () => {
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), "braces-patch-laws-"));
   try {
     assert.throws(() => verifyBracesPatch(temporary));
-    fs.mkdirSync(path.join(temporary, "patches"));
     const file = path.join(temporary, bracesPatchPath),
       bytes = fs.readFileSync(path.join(root, bracesPatchPath));
+    fs.mkdirSync(path.dirname(file), { recursive: true });
     fs.writeFileSync(file, bytes);
     verifyBracesPatch(temporary);
     fs.appendFileSync(file, "\n");

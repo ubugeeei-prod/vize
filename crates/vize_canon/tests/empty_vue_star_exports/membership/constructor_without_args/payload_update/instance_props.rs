@@ -6,7 +6,7 @@ use std::fs;
 const RECORD: &str = "tests/_fixtures/tooling/instance-props-sharing/source-transition.json";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(
         support::hash(&bytes),
         "eb17a4c088d98104b62a183c93d1f21fbc76c6fba0ac7191b318638bf1f7a030"
@@ -75,8 +75,7 @@ mod tests {
             );
             let previous = restore(current.clone(), file);
             let frozen = if path == "npm/cli/package.json" {
-                support::repository()
-                    .join("tests/_fixtures/tooling/instance-props-sharing/package-before.json.txt")
+                support::source("tests/_fixtures/tooling/instance-props-sharing/package-before.json.txt")
             } else {
                 support::reviewed_source(path)
             };

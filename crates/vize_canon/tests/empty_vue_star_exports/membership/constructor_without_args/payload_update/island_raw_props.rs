@@ -7,7 +7,7 @@ const RECORD: &str = "tests/_fixtures/tooling/island-raw-props.json";
 const RECORD_SHA: &str = "7d22f5e45d073cd2c46b18524e8f3283be73cf7d220e8b4a4c17add55933afa6";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.islandRawPropsSource.v1");
@@ -83,7 +83,7 @@ mod tests {
                 let path = file["path"].as_str().unwrap();
                 let current = super::super::wrapper_props::source_before(
                     path,
-                    fs::read_to_string(support::repository().join(path)).unwrap(),
+                    fs::read_to_string(support::source(path)).unwrap(),
                 );
                 (file, current)
             })

@@ -7,7 +7,7 @@ const RECORD: &str = "tests/_fixtures/tooling/fallthrough-spread-values.json";
 const RECORD_SHA: &str = "40c16c09fec52d285c131f7b594dd0335860c8e4d79e4f88cb49c04ceea3c007";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.fallthroughSpreadValuesSource.v1");
@@ -83,7 +83,7 @@ mod tests {
                     entry,
                     super::super::shared_usage_contracts::source_before(
                         path,
-                        fs::read_to_string(support::repository().join(path)).unwrap(),
+                        fs::read_to_string(support::source(path)).unwrap(),
                     ),
                 )
             })

@@ -7,7 +7,7 @@ const RECORD: &str = "tests/_fixtures/tooling/component-hover-gaps-12461.json";
 const RECORD_SHA: &str = "c8ccbc39b13f6b947115e56be72bceed09592662f4fa6cb0f08751bbe51634ee";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.componentHoverGapsSource.v1");

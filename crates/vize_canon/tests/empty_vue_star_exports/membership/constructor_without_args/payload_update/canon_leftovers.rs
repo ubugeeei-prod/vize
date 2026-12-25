@@ -80,7 +80,7 @@ pub(super) fn preamble_before(current: &str) -> String {
 }
 
 fn current_source(path: &str) -> String {
-    let current = fs::read_to_string(support::repository().join(path)).unwrap();
+    let current = fs::read_to_string(support::source(path)).unwrap();
     let current = super::forwarded_slot_exports::source_before(path, current);
     let current = super::instance_input_keys::source_before(path, current);
     super::projection_text_buffer::source_before(path, current)

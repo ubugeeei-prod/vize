@@ -36,7 +36,7 @@ fn inputs() -> Inputs {
             .unwrap(),
         )
         .unwrap(),
-        manifest: fs::read(support::repository().join(eslint_vue_scorecard::MANIFEST)).unwrap(),
+        manifest: fs::read(support::source(eslint_vue_scorecard::MANIFEST)).unwrap(),
     }
 }
 

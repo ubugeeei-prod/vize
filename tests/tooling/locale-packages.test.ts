@@ -51,8 +51,9 @@ test("each catalog is one flat object of message texts", () => {
 test("each locale package publishes exactly its entry, types and catalog", () => {
   const version = workspaceVersion();
   for (const code of OPT_IN_LOCALES) {
-    const directory = path.join(root, "npm", "locale", code);
-    const manifest = JSON.parse(read(`npm/locale/${code}/package.json`)) as {
+    const packageDirectory = path.dirname(catalogPackageCopy(code));
+    const directory = path.join(root, packageDirectory);
+    const manifest = JSON.parse(read(`${packageDirectory}/package.json`)) as {
       name: string;
       version: string;
       files: string[];

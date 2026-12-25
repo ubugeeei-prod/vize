@@ -28,7 +28,7 @@ mod tests {
 
     #[test]
     fn exact_docs_gate_inverse_preserves_every_historical_manifest_byte() {
-        let current = fs::read_to_string(support::repository().join(MANIFEST)).unwrap();
+        let current = fs::read_to_string(support::source(MANIFEST)).unwrap();
         let previous = before_docs_source_contracts(MANIFEST, current.as_bytes()).unwrap();
         assert_eq!(current.len() - previous.len(), ADDED.len());
         let previous = String::from_utf8(previous).unwrap();
@@ -58,7 +58,7 @@ mod tests {
 
     #[test]
     fn missing_duplicate_foreign_and_unrelated_docs_bytes_cannot_use_the_successor() {
-        let current = fs::read_to_string(support::repository().join(MANIFEST)).unwrap();
+        let current = fs::read_to_string(support::source(MANIFEST)).unwrap();
         assert!(before_docs_source_contracts("foreign-package.json", current.as_bytes()).is_none());
         for changed in [
             current.replacen(ADDED, "", 1),

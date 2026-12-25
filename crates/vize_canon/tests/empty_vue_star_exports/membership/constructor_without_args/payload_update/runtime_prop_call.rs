@@ -114,7 +114,7 @@ mod tests {
     #[test]
     fn current_assets_and_preamble_reconstruct_only_the_runtime_prop_call_layer() {
         for file in &FILES {
-            let body = std::fs::read_to_string(support::repository().join(file.path)).unwrap();
+            let body = std::fs::read_to_string(support::source(file.path)).unwrap();
             let body = super::super::integrated_source::source_before(file.path, body);
             let body = super::super::checker_augmentations::source_before(file.path, body);
             assert_eq!(

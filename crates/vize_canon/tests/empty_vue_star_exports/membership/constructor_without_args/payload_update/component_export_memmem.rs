@@ -7,7 +7,7 @@ const RECORD: &str = "tests/_fixtures/tooling/component-export-memmem-12835.json
 const RECORD_SHA: &str = "a5de8cec59e1bb29d3220724016dfcfe8c08d84d8ab0d7b019a34d3aca14fbe7";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.componentExportMemmemSource.v1");
@@ -58,7 +58,7 @@ mod tests {
             let path = file["path"].as_str().unwrap();
             let current = super::super::shared_usage_gates::source_before(
                 path,
-                fs::read_to_string(support::repository().join(path)).unwrap(),
+                fs::read_to_string(support::source(path)).unwrap(),
             );
             assert_eq!(support::hash(current.as_bytes()), file["after"]["sha256"]);
             let previous = source_before(path, current.clone());

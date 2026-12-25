@@ -6,8 +6,10 @@ import { defaultLane, noDefaultLane, stagePackages } from "./support/davinci-por
 import {
   checkWorkflowJobSources,
   readRepoFile,
+  root,
   workflowJobBody,
 } from "./support/github-workflows.ts";
+import { rustPackageDirectory } from "../../tools/support/repository-layout.ts";
 
 // TS-24 (docs/davinci/plan/test-suites.md): the wasm32-wasip2 portability
 // lanes for L0 and the six stage libraries run beside Clippy in
@@ -63,7 +65,7 @@ test("stage library sources pin unconditional no_std and L4’s non-test no_std 
   // A library joining the claim must appear here, in both lane commands above,
   // and in no-std-boundary.md's ledger.
   for (const packageName of stagePackages.slice(1)) {
-    const lib = readRepoFile("davinci", packageName, "src", "lib.rs");
+    const lib = readRepoFile(rustPackageDirectory(root, packageName)!, "src", "lib.rs");
     const boundary =
       packageName === "vize_l4" ? /^#!\[cfg_attr\(not\(test\), no_std\)\]$/m : /^#!\[no_std\]$/m;
     assert.match(lib, boundary, `${packageName} must keep its no_std boundary`);

@@ -8,7 +8,7 @@ const RECORD: &str = "tests/_fixtures/tooling/library-kebab-listeners.json";
 const RECORD_SHA: &str = "f496542acb367cd3649ef517007fb355fa2e2039ae1d65c971796c148f5ff41c";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.libraryKebabListenersSource.v1");
@@ -67,7 +67,7 @@ mod tests {
             let path = file["path"].as_str().unwrap();
             let current = super::super::generic_constructor_bound_instance::source_before(
                 path,
-                fs::read_to_string(support::repository().join(path)).unwrap(),
+                fs::read_to_string(support::source(path)).unwrap(),
             );
             assert!(is_after(&current, file), "{path}");
             let previous = source_before(path, current.clone());

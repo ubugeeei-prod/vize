@@ -22,6 +22,7 @@ import {
   STABILITY_LOCALES,
   stabilityPagePath,
 } from "../../tools/support/release/product-channels.ts";
+import { javascriptRoots } from "../../tools/support/repository-layout.ts";
 
 const root = path.resolve(import.meta.dirname, "../..");
 
@@ -43,9 +44,9 @@ function trackedManifests(directory: string): Manifest[] {
     }));
 }
 
-const publicNpm = trackedManifests("npm").filter(
-  (manifest) => manifest.private !== true && manifest.publishConfig?.access === "public",
-);
+const publicNpm = javascriptRoots
+  .flatMap(trackedManifests)
+  .filter((manifest) => manifest.private !== true && manifest.publishConfig?.access === "public");
 
 function registered(registry: string): string[] {
   return channelArtifacts()

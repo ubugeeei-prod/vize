@@ -20,6 +20,7 @@ import {
 } from "../../tools/support/compat/github/plan-affected-js.ts";
 import { checkWorkflowJobSources, readRepoFile, root } from "./support/github-workflows.ts";
 import { requiredUiConformance } from "./support/ui-conformance-contract.ts";
+import { javascriptRoots } from "../../tools/support/repository-layout.ts";
 
 type Manifest = {
   name: string;
@@ -63,7 +64,11 @@ const command = (name: string) => {
 
 // Every workspace package, so dependency chains through untested packages count.
 const manifests = new Map<PackagePath, Manifest>(
-  execFileSync("git", ["ls-files", "--", "npm/**/package.json"], { cwd: root, encoding: "utf8" })
+  execFileSync(
+    "git",
+    ["ls-files", "--", ...javascriptRoots.map((directory) => `${directory}/**/package.json`)],
+    { cwd: root, encoding: "utf8" },
+  )
     .trim()
     .split("\n")
     .map((file) => [

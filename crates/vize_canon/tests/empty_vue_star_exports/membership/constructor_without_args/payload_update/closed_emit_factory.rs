@@ -8,7 +8,7 @@ const RECORD: &str = "tests/_fixtures/tooling/closed-emit-factory.json";
 const RECORD_SHA: &str = "2503466c5be4ebf438a0edee3812d22953e05daa89e99a12e465dc596bd1fbce";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.closedEmitFactorySource.v1");
@@ -82,7 +82,7 @@ mod tests {
             let path = file["path"].as_str().unwrap();
             let current = super::super::shared_usage_gates::source_before(
                 path,
-                fs::read_to_string(support::repository().join(path)).unwrap(),
+                fs::read_to_string(support::source(path)).unwrap(),
             );
             assert!(is_after(&current, file), "{path}");
             let previous = source_before(path, current.clone());

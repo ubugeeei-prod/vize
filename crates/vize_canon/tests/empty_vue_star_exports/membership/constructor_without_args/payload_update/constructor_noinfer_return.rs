@@ -7,7 +7,7 @@ const RECORD: &str = "tests/_fixtures/tooling/constructor-noinfer-return.json";
 const RECORD_SHA: &str = "99d6cd2156b715533872cff628b7e8ffde2bb78c1cf0c1b534d591f6b9042c1c";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.constructorNoInferReturnSource.v1");

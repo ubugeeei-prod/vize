@@ -3,6 +3,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
+import { rustRoots } from "../../tools/support/repository-layout.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
@@ -73,7 +74,7 @@ test("Phase 2 old-path flags are absent from live source roots", () => {
     new RegExp(String.raw`\bDomLaneSelection\b`, "u"),
     new RegExp(String.raw`\bskipped_legacy_flag\b`, "u"),
   ];
-  const roots = ["crates", "davinci", "tools", ".github"].map((root) => path.join(repoRoot, root));
+  const roots = [...rustRoots, "tools", ".github"].map((root) => path.join(repoRoot, root));
   const matches: string[] = [];
 
   for (const file of roots.flatMap(walkFiles)) {

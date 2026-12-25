@@ -7,7 +7,7 @@ const RECORD: &str = "tests/_fixtures/tooling/shared-usage-contracts.json";
 const RECORD_SHA: &str = "bccc0ebe6c3af9059c2fbc4864a8ee3ba37b85b95365445f826928f741f31971";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.sharedUsageContractsSource.v1");
@@ -79,7 +79,7 @@ mod tests {
                 let path = entry["path"].as_str().unwrap();
                 (
                     entry,
-                    fs::read_to_string(support::repository().join(path)).unwrap(),
+                    fs::read_to_string(support::source(path)).unwrap(),
                 )
             })
             .collect();

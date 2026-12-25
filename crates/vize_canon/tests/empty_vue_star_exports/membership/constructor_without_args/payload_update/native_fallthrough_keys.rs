@@ -7,7 +7,7 @@ const RECORD: &str = "tests/_fixtures/tooling/native-fallthrough-keys.json";
 const RECORD_SHA: &str = "ea0ef3aa6ee3a0cda7e42f3ba033859ec93361f857b0e651038ffc0a5b88f376";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.nativeFallthroughKeysSource.v1");
@@ -81,7 +81,7 @@ mod tests {
             .iter()
             .map(|file| {
                 let path = file["path"].as_str().unwrap();
-                let current = fs::read_to_string(support::repository().join(path)).unwrap();
+                let current = fs::read_to_string(support::source(path)).unwrap();
                 let current = super::super::fallthrough_key_witness::source_before(path, current);
                 (file, current)
             })

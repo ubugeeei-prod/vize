@@ -7,7 +7,7 @@ const RECORD: &str = "tests/_fixtures/tooling/unowned-owned-keys-11654.json";
 const RECORD_SHA: &str = "e33fe95745ca5a1ac4cdf0d3022d409eedc729ef77ee63b995de14f1688fa465";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.unownedOwnedKeysSource.v1");
@@ -78,7 +78,7 @@ mod tests {
             .iter()
             .map(|file| {
                 let path = file["path"].as_str().unwrap();
-                let current = fs::read_to_string(support::repository().join(path)).unwrap();
+                let current = fs::read_to_string(support::source(path)).unwrap();
                 (
                     file,
                     super::super::prop_value_or::source_before(path, current),

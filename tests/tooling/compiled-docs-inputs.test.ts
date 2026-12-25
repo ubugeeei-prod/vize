@@ -20,6 +20,7 @@ import {
 import { planAffectedRust } from "../../tools/support/compat/github/plan-affected-rust.ts";
 import { planToolingTests } from "../../tools/support/compat/github/plan-tooling-tests.mjs";
 import { planPrChecks, prCheckOutputs } from "../../tools/support/compat/github/plan-pr-checks.ts";
+import { rustRoots } from "../../tools/support/repository-layout.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const packages = ["compiler", "unrelated"].map((name) => ({
@@ -94,9 +95,7 @@ void test("the actual exempt ledger has no compiled Rust consumer and still sele
       const path = join(directory, entry.name);
       return entry.isDirectory() ? rustFiles(path) : entry.name.endsWith(".rs") ? [path] : [];
     });
-  for (const source of ["davinci", "crates"].flatMap((directory) =>
-    rustFiles(join(root, directory)),
-  )) {
+  for (const source of rustRoots.flatMap((directory) => rustFiles(join(root, directory)))) {
     const text = readFileSync(source, "utf8");
     for (const [, literal] of text.matchAll(/\binclude_(?:str|bytes)!\s*\(\s*"([^"]+)"/g)) {
       assert.notEqual(resolve(dirname(source), literal), resolve(root, ledger), source);

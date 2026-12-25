@@ -2,6 +2,7 @@ import { packageScripts } from "./support/package-task-source.ts";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 
 import {
   documentationReleaseNote,
@@ -13,6 +14,7 @@ import { uiFamilyCatalog } from "../../npm/ui/src/catalog/family-catalog.ts";
 import { documentationSourceContractTests } from "../../docs/scripts/check-source-contracts.ts";
 import { jsrPackages } from "../../tools/support/release/jsr/packages.ts";
 import { publishedCrates } from "../../tools/support/release/publish_crates/main.ts";
+import { rustPackageDirectory } from "../../tools/support/repository-layout.ts";
 
 void test("the published docs contract covers every required product surface", () => {
   const metadata = documentationContractMetadata();
@@ -88,7 +90,11 @@ void test("Rust installation claims follow the crate release inventory", () => {
     metadata.surfaces
       .filter(({ packageName }) => packageName.startsWith("vize_"))
       .map(({ packageName, installation }) => {
-        const unpublished = /^publish = false$/mu.test(read(`crates/${packageName}/Cargo.toml`));
+        const unpublished = /^publish = false$/mu.test(
+          read(
+            `${rustPackageDirectory(fileURLToPath(new URL("../../", import.meta.url)), packageName)}/Cargo.toml`,
+          ),
+        );
         assert.equal(publishedCrates.includes(packageName), !unpublished, packageName);
         return [packageName, installation];
       }),

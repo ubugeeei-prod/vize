@@ -26,6 +26,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { parseTomlLite } from "../../tools/support/compat/davinci/toml-lite.ts";
+import { rustPackages } from "../../tools/support/repository-layout.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const budgetsPath = path.join(repoRoot, "docs/davinci", "plan", "budgets.toml");
@@ -66,34 +67,28 @@ const WALK_RECORDER = "tests/davinci_walk_baseline.rs";
 
 function walkRecorders(): { backend: string; rows: Map<string, [number, number]> }[] {
   const recorders: { backend: string; rows: Map<string, [number, number]> }[] = [];
-  const crates = ["crates", "davinci"].flatMap((directory) =>
-    fs
-      .readdirSync(path.join(repoRoot, directory))
-      .sort()
-      .map((pkg) => ({ directory, pkg })),
-  );
-  for (const { directory, pkg } of crates) {
-    const file = path.join(repoRoot, directory, pkg, WALK_RECORDER);
+  for (const { directory } of rustPackages(repoRoot)) {
+    const file = path.join(repoRoot, directory, WALK_RECORDER);
     if (!fs.existsSync(file)) continue;
     const text = fs.readFileSync(file, "utf8");
     const backend = /fn ([a-z0-9_]+)_walk_baseline_holds\(/.exec(text)?.[1];
     assert.ok(
       backend,
-      `${directory}/${pkg}/${WALK_RECORDER} must name its backend via ` +
+      `${directory}/${WALK_RECORDER} must name its backend via ` +
         "`fn <backend>_walk_baseline_holds()` — the id prefix is derived from it",
     );
     const start = text.indexOf("const BASELINE");
-    assert.ok(start >= 0, `${directory}/${pkg}/${WALK_RECORDER} must declare a BASELINE table`);
+    assert.ok(start >= 0, `${directory}/${WALK_RECORDER} must declare a BASELINE table`);
     const table = text.slice(start, text.indexOf("];", start));
     const rows = new Map<string, [number, number]>();
     for (const [, fixture, walks, visits] of table.matchAll(/\("([^"]+)",\s*(\d+),\s*(\d+)\)/g)) {
       assert.ok(!rows.has(fixture), `${backend}: BASELINE lists ${fixture} twice`);
       rows.set(fixture, [Number(walks), Number(visits)]);
     }
-    assert.ok(rows.size > 0, `${directory}/${pkg}/${WALK_RECORDER}: BASELINE table is empty`);
+    assert.ok(rows.size > 0, `${directory}/${WALK_RECORDER}: BASELINE table is empty`);
     recorders.push({ backend, rows });
   }
-  assert.ok(recorders.length > 0, `no walk-probe recorders found (crates/*/${WALK_RECORDER})`);
+  assert.ok(recorders.length > 0, `no walk-probe recorders found (*/${WALK_RECORDER})`);
   return recorders;
 }
 
@@ -120,7 +115,7 @@ test("every [traversal] ceiling equals the count its recorder pins", () => {
       assert.deepEqual(
         budgets.traversal[id],
         { walks, visits },
-        `[traversal.${id}] must equal the BASELINE row crates/*/${WALK_RECORDER} pins ` +
+        `[traversal.${id}] must equal the BASELINE row */${WALK_RECORDER} pins ` +
           "— the ceiling and the Rust-side pin are the same measurement",
       );
     }

@@ -8,7 +8,7 @@ const RECORD: &str = "tests/_fixtures/tooling/lib-type-qualification-listeners-1
 const RECORD_SHA: &str = "cb1d226754a14ba1a153134c22bbe0f688a7ebf1871202569abe22c2e35c41d3";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(
@@ -59,7 +59,7 @@ pub(super) fn source_before(path: &str, current: String) -> String {
 pub(super) fn read_current(path: &str) -> String {
     source_before(
         path,
-        fs::read_to_string(support::repository().join(path)).unwrap(),
+        fs::read_to_string(support::source(path)).unwrap(),
     )
 }
 

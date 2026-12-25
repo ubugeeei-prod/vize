@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { sha256 } from "./manifest.mjs";
 import { compileProductObserver, observerBuildArgs } from "./observer-build.ts";
+import { rustRoots } from "../../tools/support/repository-layout.ts";
 
 export const OBSERVER_SOURCE = "crates/vize_glyph/examples/formatter_observe.rs";
 const observerSpec = {
@@ -30,7 +31,7 @@ export function observerSourceIdentity(repoRoot) {
     "--exclude-standard",
     "-z",
     "--",
-    "crates",
+    ...rustRoots,
   ])
     .split("\0")
     .filter((file) => file && !file.includes("/tests/") && /(?:\.rs|Cargo\.toml)$/.test(file));
@@ -47,7 +48,7 @@ export function observerSourceIdentity(repoRoot) {
     "--",
     "Cargo.lock",
     "Cargo.toml",
-    "crates",
+    ...rustRoots,
   ])
     .split("\0")
     .filter((file) => file && !file.includes("/tests/") && file !== OBSERVER_SOURCE);

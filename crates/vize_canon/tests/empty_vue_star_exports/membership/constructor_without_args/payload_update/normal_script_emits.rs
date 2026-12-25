@@ -4,7 +4,7 @@ use serde_json::{Value, json};
 use std::fs;
 fn record() -> Value {
     let bytes = fs::read(
-        support::repository().join("tests/_fixtures/tooling/normal-script-emits-14651.json"),
+        support::source("tests/_fixtures/tooling/normal-script-emits-14651.json"),
     )
     .unwrap();
     assert_eq!(

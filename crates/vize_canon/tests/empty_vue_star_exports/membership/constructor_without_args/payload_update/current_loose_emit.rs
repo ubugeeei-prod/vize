@@ -31,7 +31,7 @@ fn load_uncached() -> Value {
     assert_eq!(record["files"].as_array().unwrap().len(), PATHS.len());
     for (entry, path) in record["files"].as_array().unwrap().iter().zip(PATHS) {
         assert_eq!(entry["path"], path);
-        let current = fs::read_to_string(support::repository().join(path)).unwrap();
+        let current = fs::read_to_string(support::source(path)).unwrap();
         let current = super::integrated_source::source_before(path, current);
         authenticate(&current, &entry["after"]);
     }
@@ -90,7 +90,7 @@ mod tests {
         let record = load();
         for entry in record["files"].as_array().unwrap() {
             let path = entry["path"].as_str().unwrap();
-            let current = fs::read_to_string(support::repository().join(path)).unwrap();
+            let current = fs::read_to_string(support::source(path)).unwrap();
             let current = super::super::integrated_source::source_before(path, current);
             authenticate(&source_before(path, current.clone()), &entry["before"]);
             let before = entry["edits"][0]["before"].as_str().unwrap();

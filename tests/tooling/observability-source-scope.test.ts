@@ -21,6 +21,11 @@ import {
   localImportInputs,
   planToolingTests,
 } from "../../tools/support/compat/github/plan-tooling-tests.mjs";
+import {
+  inJavascriptRoots,
+  inRustRoots,
+  productRoots,
+} from "../../tools/support/repository-layout.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const cargoMetadata = readCargoMetadata(root);
@@ -158,24 +163,13 @@ test("report entrypoints retain a complete Node-only import closure", () => {
 test("tracked product sources do not consume the scoped reports", () => {
   const paths = execFileSync(
     "git",
-    [
-      "ls-files",
-      "-z",
-      "--",
-      "crates",
-      "davinci",
-      "npm",
-      "playground",
-      "editors",
-      "examples",
-      "docs/theme",
-    ],
+    ["ls-files", "-z", "--", ...productRoots, "playground", "editors", "examples", "docs/theme"],
     { cwd: root, encoding: "utf8", maxBuffer: 32 * 1024 * 1024 },
   )
     .split("\0")
     .filter((path) => /\.(?:rs|[cm]?[jt]sx?|vue|json|pkl|sh)$/u.test(path));
-  assert.ok(paths.some((path) => path.startsWith("crates/")));
-  assert.ok(paths.some((path) => path.startsWith("npm/")));
+  assert.ok(paths.some((path) => inRustRoots(path)));
+  assert.ok(paths.some((path) => inJavascriptRoots(path)));
   for (const path of paths)
     assert.doesNotMatch(
       readFileSync(join(root, path), "utf8"),

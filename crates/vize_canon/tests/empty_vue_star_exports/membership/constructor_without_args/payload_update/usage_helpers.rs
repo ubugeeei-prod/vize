@@ -7,7 +7,7 @@ const RECORD: &str = "tests/_fixtures/tooling/shared-usage-helpers.json";
 const RECORD_SHA: &str = "4b1c772e73ad30a9d3da814660b846df190f689e771a1e5cb371c0257bcec34e";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.sharedUsageHelpersSource.v1");
@@ -81,7 +81,7 @@ mod tests {
         let record = record();
         for file in record["files"].as_array().unwrap() {
             let path = file["path"].as_str().unwrap();
-            let current = fs::read_to_string(support::repository().join(path)).unwrap();
+            let current = fs::read_to_string(support::source(path)).unwrap();
             let current = super::super::template_ref_targets::source_before(path, current);
             let current = super::super::emit_props_block_scope::source_before(path, current);
             let current = super::super::closed_emit_factory::source_before(path, current);

@@ -7,7 +7,7 @@ const RECORD: &str = "tests/_fixtures/tooling/lib-type-shadowing-audit-12536.jso
 const RECORD_SHA: &str = "f6f7cddde3c81b920bdf595e8cb5666384731c4baabfacaedf13b4a066c1cb22";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.libTypeShadowingAuditSource.v1");

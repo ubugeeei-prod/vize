@@ -4,6 +4,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { sha256 } from "./harness.mjs";
+import { inRustRoots, rustRoots } from "../../tools/support/repository-layout.ts";
 
 export interface ObserverSpec {
   product: string;
@@ -34,14 +35,19 @@ function git(root: string, args: string[]) {
   return result.stdout.trimEnd();
 }
 
+/** The package folder: Cargo must report the same one for the built example. */
+const packageDirectory = (spec: ObserverSpec): string => spec.sourcePath.split("/examples/")[0];
+
 function validateSpec(spec: ObserverSpec) {
   assert.match(spec.product, /^[a-z][a-z0-9-]*$/);
   assert.match(spec.packageName, /^[a-z][a-z0-9_]*$/);
   assert.match(spec.exampleName, /^[a-z][a-z0-9_]*$/);
+  assert(inRustRoots(spec.sourcePath), "observers live in a product package");
+  const directory = packageDirectory(spec);
   assert(
     [
-      `crates/${spec.packageName}/examples/${spec.exampleName}.rs`,
-      `crates/${spec.packageName}/examples/${spec.exampleName}/main.rs`,
+      `${directory}/examples/${spec.exampleName}.rs`,
+      `${directory}/examples/${spec.exampleName}/main.rs`,
     ].includes(spec.sourcePath),
   );
   assert(Array.isArray(spec.probes) && spec.probes.length > 0);
@@ -77,8 +83,7 @@ export function productObserverSourceIdentity(repoRoot: string, spec: ObserverSp
     ".cargo",
     "rust-toolchain",
     "rust-toolchain.toml",
-    "crates",
-    "davinci",
+    ...rustRoots,
     "tests",
     "tools/benchmarks/crates",
   ];
@@ -105,7 +110,7 @@ export function productObserverSourceIdentity(repoRoot: string, spec: ObserverSp
   return {
     sourceRevision: git(repoRoot, ["rev-parse", "HEAD"]),
     sourceTree: git(repoRoot, ["rev-parse", "HEAD^{tree}"]),
-    productSourceTree: git(repoRoot, ["rev-parse", `HEAD:crates/${spec.packageName}/src`]),
+    productSourceTree: git(repoRoot, ["rev-parse", `HEAD:${packageDirectory(spec)}/src`]),
     cargoLockSha256: sha256(fs.readFileSync(path.join(repoRoot, "Cargo.lock"))),
     observerSourceSha256: sha256(fs.readFileSync(path.join(repoRoot, spec.sourcePath))),
   };
@@ -165,7 +170,7 @@ function validateWorkspacePackageId(packageId: string, spec: ObserverSpec, repoR
   url.hash = "";
   assert.equal(
     fs.realpathSync(fileURLToPath(url)),
-    fs.realpathSync(path.join(repoRoot, "crates", spec.packageName)),
+    fs.realpathSync(path.join(repoRoot, packageDirectory(spec))),
     "Cargo workspace package path differs",
   );
 }

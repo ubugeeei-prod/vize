@@ -7,7 +7,7 @@ const RECORD: &str = "tests/_fixtures/tooling/wrapper-props.json";
 const RECORD_SHA: &str = "1ca7a0453af686a69624b42110c8a3fe24daeec1603a418f22d37422ed73e58b";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.wrapperPropsSource.v1");
@@ -81,7 +81,7 @@ mod tests {
             .iter()
             .map(|file| {
                 let path = file["path"].as_str().unwrap();
-                let current = fs::read_to_string(support::repository().join(path)).unwrap();
+                let current = fs::read_to_string(support::source(path)).unwrap();
                 (
                     file,
                     super::super::library_generic_slots::source_before(path, current),

@@ -4,8 +4,7 @@ use serde_json::Value;
 
 fn record() -> Value {
     let bytes = std::fs::read(
-        support::repository()
-            .join("tests/_fixtures/tooling/dompurify-security-transition-20261204.json"),
+        support::source("tests/_fixtures/tooling/dompurify-security-transition-20261204.json"),
     )
     .unwrap();
     assert_eq!(
@@ -70,8 +69,7 @@ fn before_library_security(path: &str, body: &[u8]) -> Option<Vec<u8>> {
         return None;
     }
     let bytes = std::fs::read(
-        support::repository()
-            .join("tests/_fixtures/tooling/lib-security-update")
+        support::source("tests/_fixtures/tooling/lib-security-update")
             .join(format!("{path}.before.txt")),
     )
     .ok()?;
@@ -91,8 +89,7 @@ pub(super) fn before_dompurify_security(path: &str, body: &[u8]) -> Option<Vec<u
         .iter()
         .find(|entry| entry["path"] == path)?;
     let previous = std::fs::read(
-        support::repository()
-            .join("tests/_fixtures/byte-custody")
+        support::source("tests/_fixtures/byte-custody")
             .join(path),
     )
     .ok()?;

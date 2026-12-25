@@ -8,7 +8,7 @@ const RECORD: &str = "tests/_fixtures/tooling/jsx-union-spread.json";
 const RECORD_SHA: &str = "1e5d9ca8305e72e759203f260140f93cf5bc9201cf387652895ad11b33baffec";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.jsxUnionSpreadSource.v1");
@@ -82,7 +82,7 @@ mod tests {
             .iter()
             .map(|file| {
                 let path = file["path"].as_str().unwrap();
-                let current = fs::read_to_string(support::repository().join(path)).unwrap();
+                let current = fs::read_to_string(support::source(path)).unwrap();
                 (
                     file,
                     super::super::dom_property_shared_types::source_before(path, current),

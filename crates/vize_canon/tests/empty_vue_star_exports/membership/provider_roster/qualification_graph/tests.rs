@@ -257,7 +257,7 @@ mod create_fresco_successor {
             lock: fs::read(support::dependency_owner("pnpm-lock.yaml")).unwrap(),
             package: fs::read(support::dependency_owner("package.json")).unwrap(),
             workspace: fs::read(support::dependency_owner(WORKSPACE)).unwrap(),
-            manifest: fs::read(support::repository().join(CREATE_FRESCO_MANIFEST)).unwrap(),
+            manifest: fs::read(support::source(CREATE_FRESCO_MANIFEST)).unwrap(),
         }
     }
 

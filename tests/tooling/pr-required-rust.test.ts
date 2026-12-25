@@ -9,6 +9,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import type { CargoMetadata } from "../../tools/support/compat/github/plan-affected-rust.ts";
 import { planPrChecks, prCheckOutputs } from "../../tools/support/compat/github/plan-pr-checks.ts";
+import { inJavascriptRoots } from "../../tools/support/repository-layout.ts";
 
 function metadata(root = "/repo"): CargoMetadata {
   const names = ["vize_armature", "vize_curator", "vize_relief", "vize_vitrine", "vize_l4"];
@@ -112,7 +113,7 @@ test("every docs, tooling and JS-only PR gets the real Relief compiler baseline"
     );
     assert.deepEqual(selected.rust.changedPackages, []);
     assert.deepEqual(selected.native.matrix, { lane: ["none"] });
-    assert.deepEqual(selected.js.groups, path.startsWith("npm/") ? ["oxlint"] : []);
+    assert.deepEqual(selected.js.groups, inJavascriptRoots(path) ? ["oxlint"] : []);
   }
 });
 

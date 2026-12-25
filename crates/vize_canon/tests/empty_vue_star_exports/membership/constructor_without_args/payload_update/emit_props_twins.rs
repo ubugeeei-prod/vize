@@ -135,7 +135,7 @@ mod tests {
     use serde_json::json;
 
     fn current(path: &str) -> String {
-        std::fs::read_to_string(super::support::repository().join(path)).unwrap()
+        std::fs::read_to_string(super::support::source(path)).unwrap()
     }
 
     #[test]

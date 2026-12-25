@@ -7,7 +7,7 @@ const RECORD: &str = "tests/_fixtures/tooling/projection-text-buffer-12341.json"
 const RECORD_SHA: &str = "0a6f7d277e335d9815d109126e2f116598c5b10f3971ab97d66f786ee198177a";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.projectionTextBufferSource.v1");
@@ -55,7 +55,7 @@ pub(super) fn source_before(path: &str, current: String) -> String {
 pub(super) fn read_current(path: &str) -> String {
     source_before(
         path,
-        fs::read_to_string(support::repository().join(path)).unwrap(),
+        fs::read_to_string(support::source(path)).unwrap(),
     )
 }
 

@@ -219,24 +219,23 @@ export function validateHistoryReviews(root: string) {
 function fixtureReferences(root: string): Map<string, CaseReference[]> {
   const links = new Map<string, CaseReference[]>();
   const packs = [
-    "vize_atelier_sfc/tests/fixtures/fix-history/provenance.json",
-    "vize_atelier_sfc/tests/fixtures/fix-history/diagnostic-provenance.json",
-    "vize_atelier_sfc/tests/fixtures/fix-history/map-diagnostic-input-provenance.json",
-    "vize_atelier_sfc/tests/fixtures/fix-history/next-provenance.json",
-    "vize_atelier_ssr/tests/fixtures/fix-history/input-provenance.json",
-    "vize_atelier_ssr/tests/fixtures/fix-history-next/input-provenance.json",
-    "vize_atelier_vapor/tests/fixtures/fix-history/input-provenance.json",
-    "vize_atelier_vapor/tests/fixtures/fix-history-next/input-provenance.json",
+    "crates/vize_atelier_sfc/tests/fixtures/fix-history/provenance.json",
+    "crates/vize_atelier_sfc/tests/fixtures/fix-history/diagnostic-provenance.json",
+    "crates/vize_atelier_sfc/tests/fixtures/fix-history/map-diagnostic-input-provenance.json",
+    "crates/vize_atelier_sfc/tests/fixtures/fix-history/next-provenance.json",
+    "crates/vize_atelier_ssr/tests/fixtures/fix-history/input-provenance.json",
+    "crates/vize_atelier_ssr/tests/fixtures/fix-history-next/input-provenance.json",
+    "crates/vize_atelier_vapor/tests/fixtures/fix-history/input-provenance.json",
+    "crates/vize_atelier_vapor/tests/fixtures/fix-history-next/input-provenance.json",
   ];
   for (const pack of packs) {
-    const evidence = `crates/${pack}`;
-    if (!fs.existsSync(path.join(root, evidence))) continue;
-    const document = JSON.parse(fs.readFileSync(path.join(root, evidence), "utf8"));
-    assert(Array.isArray(document.cases), `missing provenance cases: ${evidence}`);
+    if (!fs.existsSync(path.join(root, pack))) continue;
+    const document = JSON.parse(fs.readFileSync(path.join(root, pack), "utf8"));
+    assert(Array.isArray(document.cases), `missing provenance cases: ${pack}`);
     for (const fixture of document.cases) {
       const fixes: string[] = fixture.fixCommits ?? [fixture.fixCommit];
       assert.equal(typeof fixture.id, "string");
-      const target = pack.match(/^vize_atelier_(sfc|ssr|vapor)\//)?.[1];
+      const target = pack.match(/^crates\/vize_atelier_(sfc|ssr|vapor)\//)?.[1];
       assert(target, `unknown compiler provenance target: ${pack}`);
       const fixtureId = fixture.id.startsWith("compiler/")
         ? fixture.id
@@ -244,7 +243,7 @@ function fixtureReferences(root: string): Map<string, CaseReference[]> {
       for (const fix of fixes) {
         assert.match(fix, /^[a-f0-9]{40}$/);
         const cases = links.get(fix) ?? [];
-        cases.push({ id: fixtureId, evidence });
+        cases.push({ id: fixtureId, evidence: pack });
         links.set(fix, cases);
       }
     }

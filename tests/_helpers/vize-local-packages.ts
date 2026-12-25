@@ -4,7 +4,6 @@ import * as path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const HELPERS_DIR = path.dirname(fileURLToPath(import.meta.url));
-const NPM_DIR = path.resolve(HELPERS_DIR, "../../npm");
 const REPO_ROOT = path.resolve(HELPERS_DIR, "../..");
 
 interface VizeLocalPackage {
@@ -26,7 +25,7 @@ export const VIZE_LOCAL_PACKAGES = [
   {
     packageName: "@vizejs/native",
     filter: "@vizejs/native",
-    dir: path.join(NPM_DIR, "native"),
+    dir: path.join(REPO_ROOT, "npm/native"),
     outputs: ["index.js"],
     buildInFixtureSetup: false,
     linkIntoFixture: true,
@@ -34,7 +33,7 @@ export const VIZE_LOCAL_PACKAGES = [
   {
     packageName: "vize",
     filter: "vize",
-    dir: path.join(NPM_DIR, "cli"),
+    dir: path.join(REPO_ROOT, "npm/cli"),
     outputs: ["dist/index.mjs", "dist/config.mjs"],
     buildInFixtureSetup: true,
     linkIntoFixture: true,
@@ -42,7 +41,7 @@ export const VIZE_LOCAL_PACKAGES = [
   {
     packageName: "@vizejs/unplugin",
     filter: "@vizejs/unplugin",
-    dir: path.join(NPM_DIR, "builder/unplugin"),
+    dir: path.join(REPO_ROOT, "npm/builder/unplugin"),
     outputs: ["dist/index.mjs", "dist/rolldown.mjs"],
     buildInFixtureSetup: true,
     linkIntoFixture: true,
@@ -50,7 +49,7 @@ export const VIZE_LOCAL_PACKAGES = [
   {
     packageName: "@vizejs/vite-plugin",
     filter: "@vizejs/vite-plugin",
-    dir: path.join(NPM_DIR, "builder/vite"),
+    dir: path.join(REPO_ROOT, "npm/builder/vite"),
     outputs: ["dist/index.mjs"],
     buildInFixtureSetup: true,
     linkIntoFixture: true,
@@ -58,7 +57,7 @@ export const VIZE_LOCAL_PACKAGES = [
   {
     packageName: "@vizejs/nuxt-lint-config",
     filter: "@vizejs/nuxt-lint-config",
-    dir: path.join(NPM_DIR, "framework/nuxt-lint-config"),
+    dir: path.join(REPO_ROOT, "npm/framework/nuxt-lint-config"),
     outputs: ["dist/index.mjs"],
     buildInFixtureSetup: true,
     linkIntoFixture: true,
@@ -66,7 +65,7 @@ export const VIZE_LOCAL_PACKAGES = [
   {
     packageName: "oxlint-plugin-vize",
     filter: "oxlint-plugin-vize",
-    dir: path.join(NPM_DIR, "linter/oxlint"),
+    dir: path.join(REPO_ROOT, "npm/linter/oxlint"),
     outputs: ["dist/index.mjs"],
     buildInFixtureSetup: true,
     linkIntoFixture: true,
@@ -74,7 +73,7 @@ export const VIZE_LOCAL_PACKAGES = [
   {
     packageName: "@vizejs/vite-plugin-musea",
     filter: "@vizejs/vite-plugin-musea",
-    dir: path.join(NPM_DIR, "builder/vite-musea"),
+    dir: path.join(REPO_ROOT, "npm/builder/vite-musea"),
     outputs: ["dist/index.mjs", "dist/cli/index.mjs"],
     buildInFixtureSetup: true,
     linkIntoFixture: true,
@@ -82,7 +81,7 @@ export const VIZE_LOCAL_PACKAGES = [
   {
     packageName: "@vizejs/nuxt",
     filter: "@vizejs/nuxt",
-    dir: path.join(NPM_DIR, "framework/nuxt"),
+    dir: path.join(REPO_ROOT, "npm/framework/nuxt"),
     outputs: ["dist/index.mjs"],
     buildInFixtureSetup: true,
     linkIntoFixture: true,
@@ -90,7 +89,7 @@ export const VIZE_LOCAL_PACKAGES = [
   {
     packageName: "@vizejs/musea-nuxt",
     filter: "@vizejs/musea-nuxt",
-    dir: path.join(NPM_DIR, "framework/musea-nuxt"),
+    dir: path.join(REPO_ROOT, "npm/framework/musea-nuxt"),
     outputs: ["dist/index.mjs"],
     buildInFixtureSetup: true,
     linkIntoFixture: true,

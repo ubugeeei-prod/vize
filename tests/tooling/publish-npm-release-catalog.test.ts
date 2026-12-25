@@ -7,14 +7,19 @@ import test from "node:test";
 
 import { npmPublicationPlan } from "../../tools/support/release/publish_npm_package_dirs/dependencies.ts";
 import { repoRoot, runReleaseCommand } from "./support/release-command.ts";
+import { javascriptRoots } from "../../tools/support/repository-layout.ts";
 
 test("the actual prepared release catalog is acyclic and retains Vite/Nuxt prerequisites", () => {
   const root = mkdtempSync(join(tmpdir(), "npm-release-catalog-"));
   try {
-    const files = execFileSync("git", ["ls-files", "-z", "npm/**/package.json"], {
-      cwd: repoRoot,
-      encoding: "utf8",
-    })
+    const files = execFileSync(
+      "git",
+      ["ls-files", "-z", ...javascriptRoots.map((directory) => `${directory}/**/package.json`)],
+      {
+        cwd: repoRoot,
+        encoding: "utf8",
+      },
+    )
       .split("\0")
       .filter(Boolean);
     for (const file of [...files, "package.json", "pnpm-workspace.yaml"]) {

@@ -5,8 +5,7 @@ use std::fs;
 
 fn record() -> Value {
     let bytes = fs::read(
-        support::repository()
-            .join("tests/_fixtures/tooling/native-content-mapper-launch-manifest.json"),
+        support::source("tests/_fixtures/tooling/native-content-mapper-launch-manifest.json"),
     )
     .unwrap();
     assert_eq!(

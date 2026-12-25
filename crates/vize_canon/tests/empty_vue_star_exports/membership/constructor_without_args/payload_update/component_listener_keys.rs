@@ -7,7 +7,7 @@ const RECORD: &str = "tests/_fixtures/tooling/component-listener-keys.json";
 const RECORD_SHA: &str = "6e4d6c66bdaa16c06a3fa135f9818060de72a272bf1e05d756e7b04ec573df04";
 
 fn record() -> Value {
-    let bytes = fs::read(support::repository().join(RECORD)).unwrap();
+    let bytes = fs::read(support::source(RECORD)).unwrap();
     assert_eq!(support::hash(&bytes), RECORD_SHA);
     let record: Value = serde_json::from_slice(&bytes).unwrap();
     assert_eq!(record["schema"], "vize.componentListenerKeysSource.v1");
@@ -79,7 +79,7 @@ mod tests {
             .iter()
             .map(|file| {
                 let path = file["path"].as_str().unwrap();
-                let current = fs::read_to_string(support::repository().join(path)).unwrap();
+                let current = fs::read_to_string(support::source(path)).unwrap();
                 (
                     file,
                     super::super::contributor_template_contracts::source_before(path, current),

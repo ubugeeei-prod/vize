@@ -58,11 +58,14 @@ pub(crate) fn before(root: &Path, path: &str, current: String) -> String {
     previous
 }
 
-/// Read `path` under `root` as the records before this edit pinned it.
+/// Read `path` under `root`, or its frozen copy, as the records before this
+/// edit pinned it.
 pub(crate) fn read_before(root: &Path, path: &str) -> String {
-    before(
-        root,
-        path,
-        std::fs::read_to_string(root.join(path)).unwrap(),
-    )
+    let frozen = root.join(format!("tests/_fixtures/byte-custody-history/{path}.txt"));
+    let source = if frozen.is_file() {
+        frozen
+    } else {
+        root.join(path)
+    };
+    before(root, path, std::fs::read_to_string(source).unwrap())
 }

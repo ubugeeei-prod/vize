@@ -13,6 +13,29 @@ pub(super) fn repository() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
 }
 
+/// A source as the history chain last reviewed it. The chain reverses edits on
+/// whole files, so files it reads live under the paths of their own time, in a
+/// frozen copy. A path without a copy is read from the repository.
+pub(super) fn source(path: impl AsRef<Path>) -> PathBuf {
+    source_in(&repository(), path)
+}
+
+/// [`source`] under another root.
+fn source_in(root: &Path, path: impl AsRef<Path>) -> PathBuf {
+    let path = path.as_ref();
+    // The suffix keeps manifests and sources of the past out of every tool's scans.
+    let mut frozen = root.join(HISTORY).join(path).into_os_string();
+    frozen.push(".txt");
+    let frozen = PathBuf::from(frozen);
+    if frozen.is_file() {
+        frozen
+    } else {
+        root.join(path)
+    }
+}
+
+const HISTORY: &str = "tests/_fixtures/byte-custody-history";
+
 /// The source a custody record reviewed, under `root`. A source that has
 /// since moved on is read from its frozen copy under `tests/_fixtures/byte-custody`.
 pub(super) fn reviewed_source_in(root: &Path, path: &str) -> PathBuf {
@@ -22,7 +45,7 @@ pub(super) fn reviewed_source_in(root: &Path, path: &str) -> PathBuf {
     if frozen.is_file() {
         frozen
     } else {
-        root.join(relative(path))
+        source_in(root, relative(path))
     }
 }
 
@@ -42,7 +65,7 @@ pub(super) fn dependency_owner(path: &str) -> PathBuf {
     } else if matches!(path, "package.json" | "npm/cli/package.json") {
         frozen.join(relative(path))
     } else {
-        repository().join(relative(path))
+        source(relative(path))
     }
 }
 

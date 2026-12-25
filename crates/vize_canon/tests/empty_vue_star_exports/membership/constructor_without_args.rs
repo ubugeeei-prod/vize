@@ -92,7 +92,7 @@ pub(super) fn read_current(path: &str, record: &Value) -> String {
     match role {
         0 | 1 => payload_update::slot_resolver_source_before(
             path,
-            fs::read_to_string(support::repository().join(path)).unwrap(),
+            fs::read_to_string(support::source(path)).unwrap(),
         ),
         2..=4 => public_layout::read(path, record),
         _ => unreachable!("the complete five-path inventory selects the read role"),
