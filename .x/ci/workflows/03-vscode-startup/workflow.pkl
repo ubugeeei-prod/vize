@@ -78,7 +78,7 @@ env {
 jobs {
   smoke {
     `if` = "github.event_name == 'pull_request'"
-    `runs-on` = ci.linux
+    `runs-on` = ci.linuxLight
     `timeout-minutes` = 10
     env {
       VIZE_CI_FILES = "${{ github.workspace }}/.x/ci/workflows/03-vscode-startup/scripts"

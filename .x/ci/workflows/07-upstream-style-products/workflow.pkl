@@ -30,7 +30,7 @@ concurrency {
 jobs {
   products {
     name = "Original upstream code maps diagnostics and version custody"
-    `runs-on` = "blacksmith-32vcpu-ubuntu-2404"
+    `runs-on` = ci.linuxLight
     `timeout-minutes` = 60
     env {
       CARGO_BUILD_JOBS = "2"

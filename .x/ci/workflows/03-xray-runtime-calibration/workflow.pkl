@@ -26,7 +26,7 @@ env {
 jobs {
   calibration {
     name = "Require known Rust call counts and runtime controls"
-    `runs-on` = ci.linux
+    `runs-on` = ci.linuxLight
     `timeout-minutes` = 15
     steps = new Listing {
       new Dynamic {

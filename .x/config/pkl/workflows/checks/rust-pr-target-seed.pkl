@@ -115,7 +115,7 @@ jobs {
 
   `wasm-check-target-seed` {
     name = "Seed WASM release check target"
-    `runs-on` = ci.linux
+    `runs-on` = ci.linuxLight
     `timeout-minutes` = 30
     env { CARGO_BUILD_JOBS = "24" }
     steps = new Listing {
@@ -182,12 +182,23 @@ jobs {
   // rebuilt all 29 workspace crates; repeat their native builds on every push.
   `js-native-target-seed` {
     name = "Seed ${{ matrix.lane }} target"
-    `runs-on` = ci.linux
+    `runs-on` = "${{ matrix.runner || '\(ci.linux)' }}"
     `timeout-minutes` = 30
     strategy {
       `fail-fast` = false
       matrix {
         lane = List("js-packages", "tooling-worker", "source-cli")
+        // Only js-packages keeps the 32 vCPU class.
+        include = new Listing {
+          new Dynamic {
+            lane = "tooling-worker"
+            runner = ci.linuxLight
+          }
+          new Dynamic {
+            lane = "source-cli"
+            runner = ci.linuxLight
+          }
+        }
       }
     }
     env {
