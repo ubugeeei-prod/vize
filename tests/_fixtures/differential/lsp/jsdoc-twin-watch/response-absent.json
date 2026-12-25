@@ -1,0 +1,46 @@
+[
+  {
+    "position": {
+      "line": 2,
+      "character": 3
+    },
+    "result": {
+      "contents": {
+        "kind": "markdown",
+        "value": "```typescript\n(alias) const format: (amount: number) => string\n```"
+      },
+      "range": {
+        "start": {
+          "line": 2,
+          "character": 0
+        },
+        "end": {
+          "line": 2,
+          "character": 6
+        }
+      }
+    }
+  },
+  {
+    "position": {
+      "line": 3,
+      "character": 3
+    },
+    "result": {
+      "contents": {
+        "kind": "markdown",
+        "value": "```typescript\n(alias) const format: (amount: number) => string\n```"
+      },
+      "range": {
+        "start": {
+          "line": 3,
+          "character": 0
+        },
+        "end": {
+          "line": 3,
+          "character": 6
+        }
+      }
+    }
+  }
+]
