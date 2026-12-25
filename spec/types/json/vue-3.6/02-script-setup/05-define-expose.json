@@ -1,0 +1,62 @@
+[
+  {
+    "id": "define-expose-101",
+    "group": "defineExpose",
+    "name": "what a parent sees",
+    "input": "<script setup lang=\"ts\">\nimport { useTemplateRef } from \"vue\"\nimport Child from \"./Child.vue\"\n\nconst child = useTemplateRef(\"child\")\nconst open = child.value?.open\n//    ^?\nconst count = child.value?.count\n//    ^?\n</script>\n\n<template>\n  <Child ref=\"child\" />\n</template>",
+    "files": {
+      "Child.vue": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\n\nconst count = ref(0)\nconst open = (id: number) => {}\ndefineExpose({ count, open })\n</script>"
+    },
+    "errors": [],
+    "types": [
+      {
+        "name": "open",
+        "type": "((id: number) => void) | undefined",
+        "start": 139,
+        "end": 143
+      },
+      {
+        "name": "count",
+        "type": "number | undefined",
+        "start": 179,
+        "end": 184
+      }
+    ]
+  },
+  {
+    "id": "define-expose-102",
+    "group": "defineExpose",
+    "name": "props are always exposed",
+    "input": "<script setup lang=\"ts\">\nimport { useTemplateRef } from \"vue\"\nimport Child from \"./Child.vue\"\n\nconst child = useTemplateRef(\"child\")\nconst size = child.value?.size\n//    ^?\n</script>\n\n<template>\n  <Child ref=\"child\" :size=\"1\" />\n</template>",
+    "files": {
+      "Child.vue": "<script setup lang=\"ts\">\ndefineProps<{ size: number }>()\n</script>"
+    },
+    "errors": [],
+    "types": [
+      {
+        "name": "size",
+        "type": "number | undefined",
+        "start": 139,
+        "end": 143
+      }
+    ]
+  },
+  {
+    "id": "define-expose-901",
+    "group": "Errors",
+    "name": "what is not exposed is private",
+    "input": "<script setup lang=\"ts\">\nimport { useTemplateRef } from \"vue\"\nimport Child from \"./Child.vue\"\n\nconst child = useTemplateRef(\"child\")\nchild.value?.count\n</script>\n\n<template>\n  <Child ref=\"child\" />\n</template>",
+    "files": {
+      "Child.vue": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\n\nconst count = ref(0)\n</script>"
+    },
+    "errors": [
+      {
+        "code": "TS2339",
+        "message": "Property 'count' does not exist on type 'CreateComponentPublicInstanceWithMixins<ToResolvedProps<{}, {}>, {}, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, PublicProps, {}, true, {}, {}, GlobalComponents, GlobalDirectives, string, {}, any, ComponentProvideOptions, OptionTypesType<{}, {}, {}, {}, {}, {}>, Readonly<{}> & Readonly<{}>, {}, {}, {}, {}, {}>'.",
+        "start": 146,
+        "end": 151
+      }
+    ],
+    "types": []
+  }
+]

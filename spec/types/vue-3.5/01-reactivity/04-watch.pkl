@@ -1,0 +1,186 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/01-reactivity/04-watch.pkl")
+
+results {
+  // a ref
+  `watch-101` {
+    types {
+      new {
+        name = "value"
+        type = "number"
+        start = 94
+        end = 99
+      }
+      new {
+        name = "before"
+        type = "number"
+        start = 101
+        end = 107
+      }
+    }
+  }
+
+  // a getter
+  `watch-102` {
+    types {
+      new {
+        name = "value"
+        type = "string"
+        start = 127
+        end = 132
+      }
+      new {
+        name = "before"
+        type = "string"
+        start = 134
+        end = 140
+      }
+    }
+  }
+
+  // several sources
+  `watch-103` {
+    types {
+      new {
+        name = "a"
+        type = "number"
+        start = 137
+        end = 138
+      }
+      new {
+        name = "b"
+        type = "string"
+        start = 140
+        end = 141
+      }
+      new {
+        name = "c"
+        type = "number"
+        start = 145
+        end = 146
+      }
+      new {
+        name = "d"
+        type = "string"
+        start = 148
+        end = 149
+      }
+    }
+  }
+
+  // a reactive object
+  `watch-104` {
+    types {
+      new {
+        name = "value"
+        type = "{ count: number; }"
+        start = 115
+        end = 120
+      }
+    }
+  }
+
+  // the first old value of an immediate watcher
+  `watch-201` {
+    types {
+      new {
+        name = "value"
+        type = "number"
+        start = 94
+        end = 99
+      }
+      new {
+        name = "before"
+        type = "number | undefined"
+        start = 101
+        end = 107
+      }
+    }
+  }
+
+  // the old values of immediate watchers of several sources
+  `watch-202` {
+    types {
+      new {
+        name = "a"
+        type = "number | undefined"
+        start = 94
+        end = 95
+      }
+      new {
+        name = "b"
+        type = "string | undefined"
+        start = 97
+        end = 98
+      }
+    }
+  }
+
+  // cleanup
+  `watch-203` {
+    types {
+      new {
+        name = "onCleanup"
+        type = "OnCleanup"
+        start = 89
+        end = 98
+      }
+    }
+  }
+
+  // the handle of a watcher
+  `watch-204` {
+    types {
+      new {
+        name = "handle"
+        type = "WatchHandle"
+        start = 65
+        end = 71
+      }
+    }
+  }
+
+  // watchEffect
+  `watch-205` {
+    types {
+      new {
+        name = "stop"
+        type = "WatchHandle"
+        start = 66
+        end = 70
+      }
+      new {
+        name = "onCleanup"
+        type = "OnCleanup"
+        start = 86
+        end = 95
+      }
+    }
+  }
+
+  // a number is not a source
+  `watch-901` {
+    errors {
+      new {
+        code = "TS2769"
+        message = "No overload matches this call."
+        start = 60
+        end = 61
+      }
+    }
+  }
+
+  // unknown flush timing
+  `watch-902` {
+    errors {
+      new {
+        code = "TS2769"
+        message = "No overload matches this call."
+        start = 85
+        end = 90
+      }
+    }
+  }
+}

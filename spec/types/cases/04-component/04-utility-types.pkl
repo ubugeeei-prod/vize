@@ -1,0 +1,78 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Props` {
+    `101 ExtractPropTypes` =
+      """
+      <script setup lang="ts">
+      import type { ExtractPropTypes } from "vue"
+
+      const options = { size: Number, name: { type: String, required: true } } as const
+      type Props = ExtractPropTypes<typeof options>
+      declare const props: Props
+      const name = props.name
+      //    ^?
+      const size = props.size
+      //    ^?
+      </script>
+      """
+
+    `102 ExtractPublicPropTypes` =
+      """
+      <script setup lang="ts">
+      import type { ExtractPublicPropTypes } from "vue"
+
+      const options = { size: { type: Number, default: 1 } }
+      declare const props: ExtractPublicPropTypes<typeof options>
+      const size = props.size
+      //    ^?
+      </script>
+      """
+
+    `103 the props of a component` {
+      input =
+        """
+        <script setup lang="ts">
+        import Child from "./Child.vue"
+
+        declare const props: InstanceType<typeof Child>["$props"]
+        const size = props.size
+        //    ^?
+        </script>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup lang="ts">
+          defineProps<{ size: number }>()
+          </script>
+          """
+      }
+    }
+  }
+
+  `2 Instances` {
+    `201 ComponentPublicInstance` =
+      """
+      <script setup lang="ts">
+      import type { ComponentPublicInstance } from "vue"
+
+      declare const instance: ComponentPublicInstance<{ size: number }>
+      const size = instance.size
+      //    ^?
+      const element = instance.$el
+      //    ^?
+      </script>
+      """
+
+    `202 FunctionalComponent` =
+      """
+      <script setup lang="ts">
+      import type { FunctionalComponent } from "vue"
+
+      const Link: FunctionalComponent<{ href: string }> = (props, { slots }) => slots.default?.()
+      //                                                   ^?       ^?
+      </script>
+      """
+  }
+}

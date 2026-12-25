@@ -1,0 +1,107 @@
+[
+  {
+    "id": "provide-and-inject-101",
+    "group": "inject",
+    "name": "inject with a typed key",
+    "input": "<script setup lang=\"ts\">\nimport { inject, type InjectionKey } from \"vue\"\n\nconst key: InjectionKey<number> = Symbol()\nconst width = inject(key)\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "width",
+        "type": "number | undefined",
+        "start": 123,
+        "end": 128
+      }
+    ]
+  },
+  {
+    "id": "provide-and-inject-102",
+    "group": "inject",
+    "name": "inject with a default",
+    "input": "<script setup lang=\"ts\">\nimport { inject, type InjectionKey } from \"vue\"\n\nconst key: InjectionKey<number> = Symbol()\nconst width = inject(key, 0)\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "width",
+        "type": "number",
+        "start": 123,
+        "end": 128
+      }
+    ]
+  },
+  {
+    "id": "provide-and-inject-103",
+    "group": "inject",
+    "name": "inject with a factory",
+    "input": "<script setup lang=\"ts\">\nimport { inject, type InjectionKey } from \"vue\"\n\nconst key: InjectionKey<{ width: number }> = Symbol()\nconst size = inject(key, () => ({ width: 0 }), true)\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "size",
+        "type": "{ width: number; }",
+        "start": 134,
+        "end": 138
+      }
+    ]
+  },
+  {
+    "id": "provide-and-inject-104",
+    "group": "inject",
+    "name": "inject with a string key",
+    "input": "<script setup lang=\"ts\">\nimport { inject } from \"vue\"\n\nconst width = inject(\"width\")\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "width",
+        "type": "unknown",
+        "start": 61,
+        "end": 66
+      }
+    ]
+  },
+  {
+    "id": "provide-and-inject-105",
+    "group": "inject",
+    "name": "inject with a string key and a type",
+    "input": "<script setup lang=\"ts\">\nimport { inject } from \"vue\"\n\nconst width = inject<number>(\"width\")\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "width",
+        "type": "number | undefined",
+        "start": 61,
+        "end": 66
+      }
+    ]
+  },
+  {
+    "id": "provide-and-inject-901",
+    "group": "Errors",
+    "name": "provide another type",
+    "input": "<script setup lang=\"ts\">\nimport { type InjectionKey, provide } from \"vue\"\n\nconst key: InjectionKey<number> = Symbol()\nprovide(key, \"wide\")\n</script>",
+    "errors": [
+      {
+        "code": "TS2345",
+        "message": "Argument of type 'string' is not assignable to parameter of type 'number'.",
+        "start": 131,
+        "end": 137
+      }
+    ],
+    "types": []
+  },
+  {
+    "id": "provide-and-inject-902",
+    "group": "Errors",
+    "name": "default of another type",
+    "input": "<script setup lang=\"ts\">\nimport { inject, type InjectionKey } from \"vue\"\n\nconst key: InjectionKey<number> = Symbol()\nconst width: number = inject(key, \"wide\")\n</script>",
+    "errors": [
+      {
+        "code": "TS2345",
+        "message": "Argument of type 'string' is not assignable to parameter of type 'number'.",
+        "start": 151,
+        "end": 157
+      }
+    ],
+    "types": []
+  }
+]

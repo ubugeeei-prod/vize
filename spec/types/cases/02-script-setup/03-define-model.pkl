@@ -1,0 +1,93 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 The model` {
+    `101 without a type` =
+      """
+      <script setup lang="ts">
+      const model = defineModel()
+      //    ^?
+      </script>
+      """
+
+    `102 with a type` =
+      """
+      <script setup lang="ts">
+      const model = defineModel<string>()
+      //    ^?
+      </script>
+      """
+
+    `103 required` =
+      """
+      <script setup lang="ts">
+      const model = defineModel<string>({ required: true })
+      //    ^?
+      </script>
+      """
+
+    `104 with a default` =
+      """
+      <script setup lang="ts">
+      const model = defineModel<string>({ default: "" })
+      //    ^?
+      </script>
+      """
+
+    `105 with a constructor` =
+      """
+      <script setup lang="ts">
+      const model = defineModel({ type: Number })
+      //    ^?
+      </script>
+      """
+
+    `106 with a name` =
+      """
+      <script setup lang="ts">
+      const title = defineModel<string>("title", { required: true })
+      //    ^?
+      </script>
+      """
+  }
+
+  `2 Modifiers and transforms` {
+    `201 modifiers` =
+      """
+      <script setup lang="ts">
+      const [model, modifiers] = defineModel<string, "trim" | "upper">()
+      //     ^?     ^?
+      </script>
+      """
+
+    `202 get and set` =
+      """
+      <script setup lang="ts">
+      const model = defineModel<string>({
+        required: true,
+        get: (value) => value.trim(),
+        //    ^?
+        set: (value) => value,
+        //    ^?
+      })
+      </script>
+      """
+  }
+
+  `9 Errors` {
+    `901 value of another type` =
+      """
+      <script setup lang="ts">
+      const model = defineModel<string>()
+      model.value = 1
+      </script>
+      """
+
+    `902 default of another type` =
+      """
+      <script setup lang="ts">
+      const model = defineModel<string>({ default: 1 })
+      </script>
+      """
+  }
+}

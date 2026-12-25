@@ -1,0 +1,98 @@
+[
+  {
+    "id": "utility-types-101",
+    "group": "Props",
+    "name": "ExtractPropTypes",
+    "input": "<script setup lang=\"ts\">\nimport type { ExtractPropTypes } from \"vue\"\n\nconst options = { size: Number, name: { type: String, required: true } } as const\ntype Props = ExtractPropTypes<typeof options>\ndeclare const props: Props\nconst name = props.name\n//    ^?\nconst size = props.size\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "name",
+        "type": "string",
+        "start": 231,
+        "end": 235
+      },
+      {
+        "name": "size",
+        "type": "number | undefined",
+        "start": 264,
+        "end": 268
+      }
+    ]
+  },
+  {
+    "id": "utility-types-102",
+    "group": "Props",
+    "name": "ExtractPublicPropTypes",
+    "input": "<script setup lang=\"ts\">\nimport type { ExtractPublicPropTypes } from \"vue\"\n\nconst options = { size: { type: Number, default: 1 } }\ndeclare const props: ExtractPublicPropTypes<typeof options>\nconst size = props.size\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "size",
+        "type": "number | undefined",
+        "start": 197,
+        "end": 201
+      }
+    ]
+  },
+  {
+    "id": "utility-types-103",
+    "group": "Props",
+    "name": "the props of a component",
+    "input": "<script setup lang=\"ts\">\nimport Child from \"./Child.vue\"\n\ndeclare const props: InstanceType<typeof Child>[\"$props\"]\nconst size = props.size\n//    ^?\n</script>",
+    "files": {
+      "Child.vue": "<script setup lang=\"ts\">\ndefineProps<{ size: number }>()\n</script>"
+    },
+    "errors": [],
+    "types": [
+      {
+        "name": "size",
+        "type": "number",
+        "start": 122,
+        "end": 126
+      }
+    ]
+  },
+  {
+    "id": "utility-types-201",
+    "group": "Instances",
+    "name": "ComponentPublicInstance",
+    "input": "<script setup lang=\"ts\">\nimport type { ComponentPublicInstance } from \"vue\"\n\ndeclare const instance: ComponentPublicInstance<{ size: number }>\nconst size = instance.size\n//    ^?\nconst element = instance.$el\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "size",
+        "type": "number",
+        "start": 149,
+        "end": 153
+      },
+      {
+        "name": "element",
+        "type": "any",
+        "start": 185,
+        "end": 192
+      }
+    ]
+  },
+  {
+    "id": "utility-types-202",
+    "group": "Instances",
+    "name": "FunctionalComponent",
+    "input": "<script setup lang=\"ts\">\nimport type { FunctionalComponent } from \"vue\"\n\nconst Link: FunctionalComponent<{ href: string }> = (props, { slots }) => slots.default?.()\n//                                                   ^?       ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "props",
+        "type": "{ href: string; } & {}",
+        "start": 126,
+        "end": 131
+      },
+      {
+        "name": "slots",
+        "type": "Readonly<InternalSlots>",
+        "start": 135,
+        "end": 140
+      }
+    ]
+  }
+]

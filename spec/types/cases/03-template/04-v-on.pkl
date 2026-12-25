@@ -1,0 +1,211 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Elements` {
+    `101 $event of a click` =
+      """
+      <script setup lang="ts">
+      const show = (value: unknown) => {}
+      </script>
+
+      <template>
+        <button @click="show($event)" />
+        <!--                 ^? -->
+      </template>
+      """
+
+    `102 parameter of a function` =
+      """
+      <template>
+        <input @keydown="(event) => event.key" />
+        <!--              ^? -->
+      </template>
+      """
+
+    `103 the target of an input event` =
+      """
+      <script setup lang="ts">
+      const show = (value: unknown) => {}
+      </script>
+
+      <template>
+        <input @input="show($event.target)" />
+        <!--                       ^? -->
+      </template>
+      """
+
+    `104 a handler from the script` =
+      """
+      <script setup lang="ts">
+      const submit = (event: SubmitEvent) => {}
+      </script>
+
+      <template>
+        <form @submit.prevent="submit" />
+        <!--                   ^? -->
+      </template>
+      """
+
+    `105 write to a ref` =
+      """
+      <script setup lang="ts">
+      import { ref } from "vue"
+
+      const count = ref(0)
+      </script>
+
+      <template>
+        <button @click="count++" />
+        <!--            ^? -->
+      </template>
+      """
+  }
+
+  `2 Components` {
+    `201 $event is the first argument` {
+      input =
+        """
+        <script setup lang="ts">
+        import Child from "./Child.vue"
+
+        const show = (value: unknown) => {}
+        </script>
+
+        <template>
+          <Child @open="show($event)" />
+          <!--               ^? -->
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup lang="ts">
+          defineEmits<{ open: [id: number, reason: string] }>()
+          </script>
+          """
+      }
+    }
+
+    `202 all arguments` {
+      input =
+        """
+        <script setup lang="ts">
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child @open="(id, reason) => {}" />
+          <!--           ^?  ^? -->
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup lang="ts">
+          defineEmits<{ open: [id: number, reason: string] }>()
+          </script>
+          """
+      }
+    }
+
+    `203 an event name in kebab case` {
+      input =
+        """
+        <script setup lang="ts">
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child @item-open="(id) => {}" />
+          <!--                ^? -->
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup lang="ts">
+          defineEmits<{ itemOpen: [id: number] }>()
+          </script>
+          """
+      }
+    }
+
+    `204 a callback prop is an event` {
+      input =
+        """
+        <script setup lang="ts">
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child @open="(id) => {}" />
+          <!--           ^? -->
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup lang="ts">
+          defineProps<{ onOpen?: (id: number) => void }>()
+          </script>
+          """
+      }
+    }
+  }
+
+  `9 Errors` {
+    `901 write another type to a ref` =
+      """
+      <script setup lang="ts">
+      import { ref } from "vue"
+
+      const count = ref(0)
+      </script>
+
+      <template>
+        <button @click="count = 'one'" />
+      </template>
+      """
+
+    `902 handler of another event` =
+      """
+      <script setup lang="ts">
+      const press = (event: KeyboardEvent) => {}
+      </script>
+
+      <template>
+        <button @click="press" />
+      </template>
+      """
+
+    `903 handler with another argument` {
+      input =
+        """
+        <script setup lang="ts">
+        import Child from "./Child.vue"
+
+        const open = (id: string) => {}
+        </script>
+
+        <template>
+          <Child @open="open" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup lang="ts">
+          defineEmits<{ open: [id: number] }>()
+          </script>
+          """
+      }
+    }
+
+    `904 a member expression is the handler itself` =
+      """
+      <template>
+        <button @click="$event.preventDefault" />
+      </template>
+      """
+  }
+}

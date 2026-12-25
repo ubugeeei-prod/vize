@@ -1,0 +1,78 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/02-script-setup/06-generic.pkl")
+
+results {
+  // inferred from a prop
+  `generic-101` {
+    types {
+      new {
+        name = "item"
+        type = "{ name: string; }"
+        start = 144
+        end = 148
+      }
+    }
+  }
+
+  // with a constraint
+  `generic-102` {
+    types {
+      new {
+        name = "value"
+        type = "1"
+        start = 121
+        end = 126
+      }
+    }
+  }
+
+  // in the props of a slot
+  `generic-103` {
+    types {
+      new {
+        name = "item"
+        type = "number"
+        start = 111
+        end = 115
+      }
+    }
+  }
+
+  // one parameter depends on another
+  `generic-104` {
+    types {
+      new {
+        name = "value"
+        type = "number"
+        start = 158
+        end = 163
+      }
+    }
+  }
+
+  // argument outside the constraint
+  `generic-901` {
+    errors {
+      new {
+        code = "TS2322"
+        message = "Type 'boolean' is not assignable to type 'string | number'."
+        start = 89
+        end = 94
+      }
+    }
+  }
+
+  // key that does not exist
+  `generic-902` {
+    errors {
+      new {
+        code = "TS2322"
+        message = #"Type '"age"' is not assignable to type '"name"'."#
+        start = 129
+        end = 134
+      }
+    }
+  }
+}

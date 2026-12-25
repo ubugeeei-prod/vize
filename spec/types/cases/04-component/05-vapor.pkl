@@ -1,0 +1,151 @@
+amends "../../Topic.pkl"
+
+since = "3.6"
+
+groups {
+  `1 Components` {
+    `101 props and emit of setup` =
+      """
+      <script lang="ts">
+      import { defineVaporComponent } from "vue"
+
+      export default defineVaporComponent({
+        props: { size: { type: Number, required: true } },
+        emits: { open: (id: number) => true },
+        setup(props, { emit }) {
+          //           ^?
+          const size = props.size
+          //    ^?
+          return []
+        },
+      })
+      </script>
+      """
+
+    `102 a component inside a Vapor parent` {
+      input =
+        """
+        <script setup lang="ts" vapor>
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child :size="1" @open="(id) => {}" />
+          <!--                     ^? -->
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup lang="ts" vapor>
+          defineProps<{ size: number }>()
+          defineEmits<{ open: [id: number] }>()
+          </script>
+          """
+      }
+    }
+
+    `103 what a Vapor child exposes` {
+      input =
+        """
+        <script setup lang="ts" vapor>
+        import { useTemplateRef } from "vue"
+        import Child from "./Child.vue"
+
+        const child = useTemplateRef("child")
+        const open = child.value?.open
+        //    ^?
+        </script>
+
+        <template>
+          <Child ref="child" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup lang="ts" vapor>
+          defineExpose({ open: (id: number) => {} })
+          </script>
+          """
+      }
+    }
+
+    `104 an element` =
+      """
+      <script setup lang="ts" vapor>
+      import { useTemplateRef } from "vue"
+
+      const input = useTemplateRef("input")
+      //    ^?
+      </script>
+
+      <template>
+        <input ref="input" />
+      </template>
+      """
+  }
+
+  `2 Apps and directives` {
+    `201 createVaporApp` {
+      input =
+        """
+        <script setup lang="ts">
+        import { createVaporApp } from "vue"
+        import Child from "./Child.vue"
+
+        const app = createVaporApp(Child)
+        //    ^?
+        </script>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup lang="ts" vapor>
+          defineProps<{ size?: number }>()
+          </script>
+          """
+      }
+    }
+
+    `202 a directive gets a getter` =
+      """
+      <script setup lang="ts" vapor>
+      import type { VaporDirective } from "vue"
+
+      const vWidth: VaporDirective<HTMLElement, number> = (element, value) => {
+        //                                                 ^?       ^?
+        const width = value?.()
+        //    ^?
+      }
+      </script>
+
+      <template>
+        <p v-width="1" />
+      </template>
+      """
+  }
+
+  `9 Errors` {
+    `901 prop of another type` {
+      input =
+        """
+        <script setup lang="ts" vapor>
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child :size="'large'" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup lang="ts" vapor>
+          defineProps<{ size: number }>()
+          </script>
+          """
+      }
+    }
+  }
+}

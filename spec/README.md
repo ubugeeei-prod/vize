@@ -8,8 +8,9 @@ editor tool, you are welcome to test it against this data.
 | Part                      | What it covers                                                          |
 | ------------------------- | ----------------------------------------------------------------------- |
 | [`compiler/`](./compiler) | Templates and `.vue` files: errors, and the code of Vapor, VDOM and SSR |
+| [`types/`](./types)       | The types in scripts and templates, and the type errors                 |
 
-Types, what a component renders and does, and styles are not written yet.
+What a component renders and does, and styles, are not written yet.
 
 Each part has `cases/`, which people write, and the answers for each line of Vue.
 Both are [Pkl](https://pkl-lang.org), because it shows code as code. `json/` has

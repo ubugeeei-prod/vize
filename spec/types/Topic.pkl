@@ -1,0 +1,20 @@
+/// The inputs of one topic of the types spec. Each input is a `.vue` file.
+///
+/// `^?` in a comment asks for the type of what is right above it, in the script and
+/// in the template:
+///
+///     const count = ref(0)
+///     //    ^?
+///
+/// An input can import the other `files` of its case.
+open module vue.spec.types.Topic
+
+extends "../Topic.pkl"
+
+/// The first line of Vue that has the topic.
+since: "3.5" | "3.6" = "3.5"
+
+fields = Set("files", "options")
+
+/// Options of the Vue language tools that are off for the other cases.
+optionNames = Set("strictTemplates")
