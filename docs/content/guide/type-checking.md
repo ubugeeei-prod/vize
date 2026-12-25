@@ -154,6 +154,10 @@ Vize checker and a native TypeScript executable installed by your project. New p
 should use the TypeScript 7.1 content mapper above. Use `vize check` for its command, including
 virtual TypeScript inspection and the check server.
 
+With TypeScript 7.1 or newer installed and no `contentMappers` in the `tsconfig`, the command ends
+with a recommendation to use the content mapper. It is not a deprecation: `vize check` stays
+supported, and `--quiet` hides the message.
+
 In a Vite+ project that uses the [Vize helper](./vite-plus.md), the generated
 task still runs this command:
 

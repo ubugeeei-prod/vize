@@ -153,6 +153,10 @@ vue-tsc の結果が食い違うときは、書かれたコードが正しいほ
 型チェックします。新しいプロジェクトは、上の TypeScript 7.1 content mapper を使ってください。
 `vize check` は、同梱コマンドで仮想 TypeScript の確認やチェックサーバーを使いたいときに使います。
 
+TypeScript 7.1 以降が入っていて `tsconfig` に `contentMappers` がない場合は、最後に Content Mapper を
+おすすめするメッセージを出します。非推奨という意味ではなく、`vize check` のサポートは続きます。
+`--quiet` を付けるとこのメッセージは出ません。
+
 [Vize のヘルパー](./vite-plus.md)を使う Vite+ プロジェクトでは、生成されたタスクが
 このコマンドを実行します。
 

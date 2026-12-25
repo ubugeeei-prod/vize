@@ -46,6 +46,7 @@ mod check_checker_give_ups_cli;
 mod check_cli;
 mod check_config_change_invalidation_cli;
 mod check_config_recovery_cli;
+mod check_content_mapper_hint_cli;
 mod check_declaration_emit_cli;
 mod check_declaration_emit_vue_floor_cli;
 mod check_declaration_fallthrough_attrs_cli;

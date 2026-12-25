@@ -71,6 +71,7 @@ pub(super) fn finish_executions(
             eprintln!("{} {error}", style.red("Error:"));
             1
         });
+    super::content_mapper_hint::recommend(args, cwd, &executions);
     if exit_code == 0 {
         drop(executions);
     } else {
