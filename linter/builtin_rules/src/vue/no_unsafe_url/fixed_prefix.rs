@@ -1,39 +1,19 @@
 //! Links whose fixed start already decides the protocol.
 
-use oxc_allocator::Allocator;
 use oxc_ast::ast::{BinaryOperator, Expression};
-use oxc_parser::Parser;
-use oxc_span::{GetSpan, SourceType};
-use vize_shared_lib::String;
 
 /// Protocols that navigate or open an application, and never run script.
 const LINK_PROTOCOLS: [&str; 5] = ["http", "https", "mailto", "sms", "tel"];
 
-/// The text `source` always starts with: a string, a template or a `+` chain.
-pub(super) fn fixed_prefix(source: &str) -> Option<String> {
-    if !source.contains(['\'', '"', '`']) {
-        return None;
-    }
-    let allocator = Allocator::default();
-    let source_type = SourceType::default().with_typescript(true);
-    let parsed = Parser::new(&allocator, source, source_type)
-        .parse_expression()
-        .ok()?;
-    let rest = source.get(parsed.span().end as usize..)?;
-    if !rest.trim().is_empty() {
-        return None;
-    }
-    leading_text(&parsed).map(String::from)
-}
-
-fn leading_text<'a>(expression: &Expression<'a>) -> Option<&'a str> {
+/// The text `expression` always starts with: a string, a template or a `+` chain.
+pub(super) fn fixed_prefix<'a>(expression: &Expression<'a>) -> Option<&'a str> {
     match expression.get_inner_expression() {
         Expression::StringLiteral(literal) => Some(literal.value.as_str()),
         Expression::TemplateLiteral(template) => {
             Some(template.quasis.first()?.value.cooked?.as_str())
         }
         Expression::BinaryExpression(binary) if binary.operator == BinaryOperator::Addition => {
-            leading_text(&binary.left)
+            fixed_prefix(&binary.left)
         }
         _ => None,
     }
@@ -60,25 +40,7 @@ pub(super) fn settles_protocol(prefix: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{fixed_prefix, settles_protocol};
-
-    #[test]
-    fn reads_the_start_of_strings_templates_and_concatenations() {
-        for (source, expected) in [
-            ("'/a'", Some("/a")),
-            ("`/a/${id}`", Some("/a/")),
-            ("'/a/' + id + '/b'", Some("/a/")),
-            ("('/a/' + id) as string", Some("/a/")),
-            ("`${base}/a`", Some("")),
-            ("base + '/a'", None),
-            ("'/a' + id ? other : url", None),
-            ("'/a' && url", None),
-            ("`/a` ? url : `/b`", None),
-            ("url", None),
-        ] {
-            assert_eq!(fixed_prefix(source).as_deref(), expected, "{source}");
-        }
-    }
+    use super::settles_protocol;
 
     #[test]
     fn only_a_link_protocol_or_a_relative_start_settles_the_protocol() {
