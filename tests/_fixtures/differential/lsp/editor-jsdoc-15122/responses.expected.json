@@ -1,0 +1,46 @@
+[
+  {
+    "position": {
+      "line": 2,
+      "character": 18
+    },
+    "result": {
+      "contents": {
+        "kind": "markdown",
+        "value": "```typescript\n(parameter) amount: number\n```"
+      },
+      "range": {
+        "start": {
+          "line": 2,
+          "character": 16
+        },
+        "end": {
+          "line": 2,
+          "character": 22
+        }
+      }
+    }
+  },
+  {
+    "position": {
+      "line": 2,
+      "character": 30
+    },
+    "result": {
+      "contents": {
+        "kind": "markdown",
+        "value": "```typescript\n(parameter) amount: number\n```"
+      },
+      "range": {
+        "start": {
+          "line": 2,
+          "character": 27
+        },
+        "end": {
+          "line": 2,
+          "character": 33
+        }
+      }
+    }
+  }
+]
