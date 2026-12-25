@@ -1,7 +1,4 @@
-<h1 align="center">
-  <img src="https://raw.githubusercontent.com/ubugeeei-prod/vize/main/assets/crates/vize_atelier_ssr.svg" alt="vize_compiler_ssr logo" width="120" height="120" /><br>
-  vize_compiler_ssr
-</h1>
+# vize_compiler_ssr
 
 Support and deprecation guarantees are defined in the
 [Rust crate support tiers](https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#rust-crate-support-tiers).

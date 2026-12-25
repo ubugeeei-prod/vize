@@ -1,7 +1,4 @@
-<h1 align="center">
-  <img src="https://raw.githubusercontent.com/ubugeeei-prod/vize/main/assets/crates/vize_curator.svg" alt="vize_inspector logo" width="120" height="120" /><br>
-  vize_inspector
-</h1>
+# vize_inspector
 
 > **Experimental.** This package can change in any release. See the
 > [support tiers](https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#rust-crate-support-tiers).

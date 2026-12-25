@@ -1,7 +1,4 @@
-<h1 align="center">
-  <img src="https://raw.githubusercontent.com/ubugeeei-prod/vize/main/assets/crates/vize_musea.svg" alt="vize_gallery logo" width="120" height="120" /><br>
-  vize_gallery
-</h1>
+# vize_gallery
 
 > **Experimental.** This package can change in any release. See the
 > [support tiers](https://github.com/ubugeeei-prod/vize/blob/main/docs/content/stability.md#rust-crate-support-tiers).
