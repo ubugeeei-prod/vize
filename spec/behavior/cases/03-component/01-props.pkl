@@ -1,0 +1,303 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Values` {
+    `101 a prop follows the parent` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+        import Child from "./Child.vue"
+
+        const count = ref(0)
+        </script>
+
+        <template>
+          <button @click="count++" />
+          <Child :count="count" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup>
+          defineProps(["count"])
+          </script>
+
+          <template>
+            <p>{{ count }}</p>
+          </template>
+          """
+      }
+      steps {
+        "click button"
+      }
+    }
+
+    `102 a default, also for undefined but not for null` {
+      input =
+        """
+        <script setup>
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child /><Child :size="undefined" /><Child :size="null" /><Child :size="2" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup>
+          defineProps({ size: { type: Number, default: 1 } })
+          </script>
+
+          <template>
+            <p>{{ size === null ? "null" : size }}</p>
+          </template>
+          """
+      }
+    }
+
+    `103 a boolean prop` {
+      input =
+        """
+        <script setup>
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child /><Child open /><Child open="" /><Child open="open" /><Child :open="false" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup>
+          defineProps({ open: Boolean })
+          </script>
+
+          <template>
+            <p>{{ open }}</p>
+          </template>
+          """
+      }
+    }
+
+    `104 a boolean or a string, in both orders` {
+      input =
+        """
+        <script setup>
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child a b />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup>
+          defineProps({ a: [Boolean, String], b: [String, Boolean] })
+          </script>
+
+          <template>
+            <p>{{ typeof a }} {{ typeof b }}</p>
+          </template>
+          """
+      }
+    }
+
+    `105 kebab case` {
+      input =
+        """
+        <script setup>
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child max-size="1" maxCount="2" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup>
+          defineProps(["maxSize", "maxCount"])
+          </script>
+
+          <template>
+            <p>{{ maxSize }} {{ maxCount }}</p>
+          </template>
+          """
+      }
+    }
+
+    `106 destructured props stay reactive` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+        import Child from "./Child.vue"
+
+        const count = ref(1)
+        </script>
+
+        <template>
+          <button @click="count++" />
+          <Child :count="count" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup>
+          import { computed } from "vue"
+
+          const { count, step = 2 } = defineProps(["count", "step"])
+          const total = computed(() => count * step)
+          </script>
+
+          <template>
+            <p>{{ total }}</p>
+          </template>
+          """
+      }
+      steps {
+        "click button"
+      }
+    }
+
+    `107 a default factory runs for each instance` {
+      input =
+        """
+        <script setup>
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child /><Child />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup>
+          const props = defineProps({ list: { type: Array, default: () => [] } })
+          props.list.push(1)
+          </script>
+
+          <template>
+            <p>{{ list.length }}</p>
+          </template>
+          """
+      }
+    }
+  }
+
+  `9 Warnings` {
+    `901 a required prop is missing` {
+      input =
+        """
+        <script setup>
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup>
+          defineProps({ size: { type: Number, required: true } })
+          </script>
+
+          <template>
+            <p>{{ size }}</p>
+          </template>
+          """
+      }
+    }
+
+    `902 another type` {
+      input =
+        """
+        <script setup>
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child size="1" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup>
+          defineProps({ size: Number })
+          </script>
+
+          <template>
+            <p>{{ size }}</p>
+          </template>
+          """
+      }
+    }
+
+    `903 a validator says no` {
+      input =
+        """
+        <script setup>
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child :size="-1" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup>
+          defineProps({ size: { type: Number, validator: (size) => size > 0 } })
+          </script>
+
+          <template>
+            <p>{{ size }}</p>
+          </template>
+          """
+      }
+    }
+
+    `904 write to a prop` {
+      input =
+        """
+        <script setup>
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child :size="1" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup>
+          const props = defineProps(["size"])
+          </script>
+
+          <template>
+            <button @click="props.size++">{{ size }}</button>
+          </template>
+          """
+      }
+      steps {
+        "click button"
+      }
+    }
+  }
+}

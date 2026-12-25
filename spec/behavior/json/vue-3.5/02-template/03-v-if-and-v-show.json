@@ -1,0 +1,192 @@
+[
+  {
+    "id": "v-if-and-v-show-101",
+    "group": "v-if",
+    "name": "true and false",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst show = ref(true)\n</script>\n\n<template>\n  <button @click=\"show = !show\" />\n  <p v-if=\"show\">yes</p>\n</template>",
+    "steps": [
+      "click button",
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><p>yes</p>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><p>yes</p>"
+      }
+    ]
+  },
+  {
+    "id": "v-if-and-v-show-102",
+    "group": "v-if",
+    "name": "v-else-if and v-else",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst count = ref(0)\n</script>\n\n<template>\n  <button @click=\"count++\" />\n  <p v-if=\"count === 0\">zero</p>\n  <p v-else-if=\"count === 1\">one</p>\n  <p v-else>many</p>\n</template>",
+    "steps": [
+      "click button",
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><p>zero</p>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><p>one</p>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><p>many</p>"
+      }
+    ]
+  },
+  {
+    "id": "v-if-and-v-show-103",
+    "group": "v-if",
+    "name": "falsy values",
+    "input": "<template>\n  <i v-if=\"0\" /><i v-if=\"''\" /><i v-if=\"null\" /><b v-if=\"[]\" /><b v-if=\"{}\" />\n</template>",
+    "moments": [
+      {
+        "html": "<b></b><b></b>"
+      }
+    ]
+  },
+  {
+    "id": "v-if-and-v-show-104",
+    "group": "v-if",
+    "name": "a template",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst show = ref(true)\n</script>\n\n<template>\n  <button @click=\"show = !show\" />\n  <template v-if=\"show\"><i />text<b /></template>\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><i></i>text<b></b>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button>"
+      }
+    ]
+  },
+  {
+    "id": "v-if-and-v-show-105",
+    "group": "v-if",
+    "name": "a component is created and removed",
+    "input": "<script setup>\nimport { ref } from \"vue\"\nimport Child from \"./Child.vue\"\n\nconst show = ref(true)\n</script>\n\n<template>\n  <button @click=\"show = !show\" />\n  <Child v-if=\"show\" />\n</template>",
+    "files": {
+      "Child.vue": "<script setup>\nimport { onMounted, onUnmounted } from \"vue\"\n\nonMounted(() => console.log(\"mounted\"))\nonUnmounted(() => console.log(\"unmounted\"))\n</script>\n\n<template>\n  <p />\n</template>"
+    },
+    "steps": [
+      "click button",
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><p></p>",
+        "log": [
+          "mounted"
+        ]
+      },
+      {
+        "after": "click button",
+        "html": "<button></button>",
+        "log": [
+          "unmounted"
+        ]
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><p></p>",
+        "log": [
+          "mounted"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "v-if-and-v-show-106",
+    "group": "v-if",
+    "name": "v-if comes before v-for",
+    "input": "<script setup>\nconst list = [1, 2]\n</script>\n\n<template>\n  <p v-if=\"list.length > 2\" v-for=\"n in list\">{{ n }}</p>\n</template>",
+    "moments": [
+      {
+        "html": ""
+      }
+    ]
+  },
+  {
+    "id": "v-if-and-v-show-201",
+    "group": "State of the element",
+    "name": "branches do not share an element",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst first = ref(true)\n</script>\n\n<template>\n  <button @click=\"first = !first\" />\n  <input v-if=\"first\" name=\"a\" />\n  <input v-else name=\"b\" />\n</template>",
+    "steps": [
+      "type input = text",
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><input name=\"a\">"
+      },
+      {
+        "after": "type input = text",
+        "html": "<button></button><input name=\"a\" value=\"text\">"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><input name=\"b\">"
+      }
+    ]
+  },
+  {
+    "id": "v-if-and-v-show-202",
+    "group": "State of the element",
+    "name": "v-show keeps the element",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst show = ref(true)\n</script>\n\n<template>\n  <button @click=\"show = !show\" />\n  <input v-show=\"show\" />\n</template>",
+    "steps": [
+      "type input = text",
+      "click button",
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><input>"
+      },
+      {
+        "after": "type input = text",
+        "html": "<button></button><input value=\"text\">"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><input style=\"display: none;\" value=\"text\">"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><input value=\"text\">"
+      }
+    ]
+  },
+  {
+    "id": "v-if-and-v-show-203",
+    "group": "State of the element",
+    "name": "v-show with a style",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst show = ref(false)\n</script>\n\n<template>\n  <button @click=\"show = !show\" />\n  <p v-show=\"show\" style=\"display: flex\" />\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><p style=\"display: none;\"></p>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><p style=\"display: flex;\"></p>"
+      }
+    ]
+  }
+]

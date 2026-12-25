@@ -1,0 +1,83 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../vue-3.5/03-component/04-lifecycle.pkl"
+
+results {
+  // parent and child
+  `lifecycle-101` = new Dynamic {
+    vapor {
+      new {
+        html = "<p></p>"
+        log {
+          "parent setup"
+          "child setup"
+          "parent beforeMount"
+          "child beforeMount"
+          "child mounted"
+          "parent mounted"
+        }
+      }
+      new {
+        after = "unmount"
+        html = ""
+        log {
+          "parent beforeUnmount"
+          "child beforeUnmount"
+          "child unmounted"
+          "parent unmounted"
+        }
+      }
+    }
+    vdom {
+      new {
+        html = "<p></p>"
+        log {
+          "parent setup"
+          "parent beforeMount"
+          "child setup"
+          "child beforeMount"
+          "child mounted"
+          "parent mounted"
+        }
+      }
+      new {
+        after = "unmount"
+        html = ""
+        log {
+          "parent beforeUnmount"
+          "child beforeUnmount"
+          "child unmounted"
+          "parent unmounted"
+        }
+      }
+    }
+  }
+
+  // a new prop of a child
+  `lifecycle-103` = new Dynamic {
+    vapor {
+      new {
+        html = "<button></button><p>0</p>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button><p>1</p>"
+        log {
+          "child updated"
+        }
+      }
+    }
+    vdom {
+      new {
+        html = "<button></button><p>0</p>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button><p>1</p>"
+        log {
+          "child updated"
+          "parent updated"
+        }
+      }
+    }
+  }
+}

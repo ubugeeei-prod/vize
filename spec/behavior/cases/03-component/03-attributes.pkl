@@ -1,0 +1,159 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Falling through` {
+    `101 to the root element` {
+      input =
+        """
+        <script setup>
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child id="a" class="b" style="top: 0" data-c="d" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <template>
+            <p class="e" style="left: 0" />
+          </template>
+          """
+      }
+    }
+
+    `102 not when it is a prop` {
+      input =
+        """
+        <script setup>
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child id="a" title="b" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup>
+          defineProps(["id"])
+          </script>
+
+          <template>
+            <p />
+          </template>
+          """
+      }
+    }
+
+    `103 inheritAttrs false and $attrs` {
+      input =
+        """
+        <script setup>
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child id="a" class="b" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup>
+          defineOptions({ inheritAttrs: false })
+          </script>
+
+          <template>
+            <div><p v-bind="$attrs" /></div>
+          </template>
+          """
+      }
+    }
+
+    `104 through a component that is the root` {
+      input =
+        """
+        <script setup>
+        import Middle from "./Middle.vue"
+        </script>
+
+        <template>
+          <Middle id="a" />
+        </template>
+        """
+      files {
+        `Middle.vue` =
+          """
+          <script setup>
+          import Child from "./Child.vue"
+          </script>
+
+          <template>
+            <Child class="b" />
+          </template>
+          """
+        `Child.vue` =
+          """
+          <template>
+            <p />
+          </template>
+          """
+      }
+    }
+
+    `105 an attribute that changes` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+        import Child from "./Child.vue"
+
+        const id = ref("a")
+        </script>
+
+        <template>
+          <button @click="id = id ? null : 'a'" />
+          <Child :id="id" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <template>
+            <p>{{ $attrs.id }}</p>
+          </template>
+          """
+      }
+      steps {
+        "click button"
+        "click button"
+      }
+    }
+  }
+
+  `9 Warnings` {
+    `901 several roots` {
+      input =
+        """
+        <script setup>
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child id="a" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <template>
+            <i /><b />
+          </template>
+          """
+      }
+    }
+  }
+}

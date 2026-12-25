@@ -1,0 +1,249 @@
+[
+  {
+    "id": "v-for-101",
+    "group": "Sources",
+    "name": "an array with an index",
+    "input": "<template>\n  <p v-for=\"(name, index) in ['a', 'b']\">{{ index }} {{ name }}</p>\n</template>",
+    "moments": [
+      {
+        "html": "<p>0 a</p><p>1 b</p>"
+      }
+    ]
+  },
+  {
+    "id": "v-for-102",
+    "group": "Sources",
+    "name": "an object",
+    "input": "<template>\n  <p v-for=\"(value, name, index) in { a: 1, b: 2 }\">{{ index }} {{ name }} {{ value }}</p>\n</template>",
+    "moments": [
+      {
+        "html": "<p>0 a 1</p><p>1 b 2</p>"
+      }
+    ]
+  },
+  {
+    "id": "v-for-103",
+    "group": "Sources",
+    "name": "a number starts at one",
+    "input": "<template>\n  <p v-for=\"n in 3\">{{ n }}</p>\n</template>",
+    "moments": [
+      {
+        "html": "<p>1</p><p>2</p><p>3</p>"
+      }
+    ]
+  },
+  {
+    "id": "v-for-104",
+    "group": "Sources",
+    "name": "a string",
+    "input": "<template>\n  <p v-for=\"letter in 'vue'\">{{ letter }}</p>\n</template>",
+    "moments": [
+      {
+        "html": "<p>v</p><p>u</p><p>e</p>"
+      }
+    ]
+  },
+  {
+    "id": "v-for-105",
+    "group": "Sources",
+    "name": "a map and a set",
+    "input": "<script setup>\nconst map = new Map([[\"a\", 1]])\nconst set = new Set([\"b\"])\n</script>\n\n<template>\n  <p v-for=\"[name, value] in map\">{{ name }} {{ value }}</p>\n  <p v-for=\"name in set\">{{ name }}</p>\n</template>",
+    "moments": [
+      {
+        "html": "<p>a 1</p><p>b</p>"
+      }
+    ]
+  },
+  {
+    "id": "v-for-106",
+    "group": "Sources",
+    "name": "null, undefined and zero",
+    "input": "<template>\n  <p v-for=\"n in null\" /><p v-for=\"n in undefined\" /><p v-for=\"n in 0\" />\n</template>",
+    "moments": [
+      {
+        "html": ""
+      }
+    ]
+  },
+  {
+    "id": "v-for-107",
+    "group": "Sources",
+    "name": "a generator",
+    "input": "<script setup>\nfunction* names() {\n  yield \"a\"\n  yield \"b\"\n}\n</script>\n\n<template>\n  <p v-for=\"name in names()\">{{ name }}</p>\n</template>",
+    "moments": [
+      {
+        "html": "<p>a</p><p>b</p>"
+      }
+    ]
+  },
+  {
+    "id": "v-for-108",
+    "group": "Sources",
+    "name": "destructuring with a default",
+    "input": "<template>\n  <p v-for=\"{ name = 'none' } in [{ name: 'a' }, {}]\">{{ name }}</p>\n</template>",
+    "moments": [
+      {
+        "html": "<p>a</p><p>none</p>"
+      }
+    ]
+  },
+  {
+    "id": "v-for-201",
+    "group": "Changes",
+    "name": "add, remove and replace",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst list = ref([\"a\", \"b\", \"c\"])\n</script>\n\n<template>\n  <button @click=\"list.push('d')\" />\n  <i @click=\"list.splice(1, 1)\" />\n  <b @click=\"list[0] = 'z'\" />\n  <p v-for=\"item in list\" :key=\"item\">{{ item }}</p>\n</template>",
+    "steps": [
+      "click button",
+      "click i",
+      "click b"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><i></i><b></b><p>a</p><p>b</p><p>c</p>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><i></i><b></b><p>a</p><p>b</p><p>c</p><p>d</p>"
+      },
+      {
+        "after": "click i",
+        "html": "<button></button><i></i><b></b><p>a</p><p>c</p><p>d</p>"
+      },
+      {
+        "after": "click b",
+        "html": "<button></button><i></i><b></b><p>z</p><p>c</p><p>d</p>"
+      }
+    ]
+  },
+  {
+    "id": "v-for-202",
+    "group": "Changes",
+    "name": "a key keeps the element of an item",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst list = ref([1, 2, 3])\n</script>\n\n<template>\n  <button @click=\"list.reverse()\" />\n  <input v-for=\"n in list\" :key=\"n\" :name=\"n\" />\n</template>",
+    "steps": [
+      "type [name=\"1\"] = one",
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><input name=\"1\"><input name=\"2\"><input name=\"3\">"
+      },
+      {
+        "after": "type [name=\"1\"] = one",
+        "html": "<button></button><input name=\"1\" value=\"one\"><input name=\"2\"><input name=\"3\">"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><input name=\"3\"><input name=\"2\"><input name=\"1\" value=\"one\">"
+      }
+    ]
+  },
+  {
+    "id": "v-for-203",
+    "group": "Changes",
+    "name": "without a key the elements stay in place",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst list = ref([1, 2, 3])\n</script>\n\n<template>\n  <button @click=\"list.reverse()\" />\n  <input v-for=\"n in list\" :name=\"n\" />\n</template>",
+    "steps": [
+      "type [name=\"1\"] = one",
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><input name=\"1\"><input name=\"2\"><input name=\"3\">"
+      },
+      {
+        "after": "type [name=\"1\"] = one",
+        "html": "<button></button><input name=\"1\" value=\"one\"><input name=\"2\"><input name=\"3\">"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><input name=\"3\" value=\"one\"><input name=\"2\"><input name=\"1\">"
+      }
+    ]
+  },
+  {
+    "id": "v-for-204",
+    "group": "Changes",
+    "name": "a new key makes a new component",
+    "input": "<script setup>\nimport { ref } from \"vue\"\nimport Child from \"./Child.vue\"\n\nconst id = ref(1)\n</script>\n\n<template>\n  <button @click=\"id++\" />\n  <Child :key=\"id\" />\n</template>",
+    "files": {
+      "Child.vue": "<script setup>\nimport { onMounted, onUnmounted } from \"vue\"\n\nonMounted(() => console.log(\"mounted\"))\nonUnmounted(() => console.log(\"unmounted\"))\n</script>\n\n<template>\n  <p />\n</template>"
+    },
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><p></p>",
+        "log": [
+          "mounted"
+        ]
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><p></p>",
+        "log": [
+          "unmounted",
+          "mounted"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "v-for-205",
+    "group": "Changes",
+    "name": "the index of an item follows it",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst list = ref([\"a\", \"b\", \"c\"])\n</script>\n\n<template>\n  <button @click=\"list.shift()\" />\n  <p v-for=\"(item, index) in list\" :key=\"item\">{{ index }} {{ item }}</p>\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><p>0 a</p><p>1 b</p><p>2 c</p>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><p>0 b</p><p>1 c</p>"
+      }
+    ]
+  },
+  {
+    "id": "v-for-206",
+    "group": "Changes",
+    "name": "a template with several elements",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst list = ref([\"a\", \"b\"])\n</script>\n\n<template>\n  <button @click=\"list.reverse()\" />\n  <template v-for=\"item in list\" :key=\"item\"><i>{{ item }}</i>, </template>\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><i>a</i>, <i>b</i>, "
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><i>b</i>, <i>a</i>, "
+      }
+    ]
+  },
+  {
+    "id": "v-for-901",
+    "group": "Warnings",
+    "name": "two items with the same key",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst list = ref([1, 2])\n</script>\n\n<template>\n  <button @click=\"list = [3, 3]\" />\n  <p v-for=\"n in list\" :key=\"n\">{{ n }}</p>\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><p>1</p><p>2</p>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><p>3</p><p>3</p>",
+        "warnings": [
+          "Duplicate keys found during update:"
+        ]
+      }
+    ]
+  }
+]

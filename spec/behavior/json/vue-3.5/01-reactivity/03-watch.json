@@ -1,0 +1,452 @@
+[
+  {
+    "id": "watch-101",
+    "group": "Sources",
+    "name": "a ref",
+    "input": "<script setup>\nimport { ref, watch } from \"vue\"\n\nconst count = ref(0)\nwatch(count, (value, before) => console.log(value, before))\n</script>\n\n<template>\n  <button @click=\"count++\" />\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button>",
+        "log": [
+          "1 0"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "watch-102",
+    "group": "Sources",
+    "name": "a getter",
+    "input": "<script setup>\nimport { reactive, watch } from \"vue\"\n\nconst state = reactive({ count: 0, name: \"a\" })\nwatch(() => state.count, (value, before) => console.log(value, before))\n</script>\n\n<template>\n  <button @click=\"state.count++\" />\n  <p @click=\"state.name += 'a'\" />\n</template>",
+    "steps": [
+      "click button",
+      "click p"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><p></p>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><p></p>",
+        "log": [
+          "1 0"
+        ]
+      },
+      {
+        "after": "click p",
+        "html": "<button></button><p></p>"
+      }
+    ]
+  },
+  {
+    "id": "watch-103",
+    "group": "Sources",
+    "name": "several sources run the callback once",
+    "input": "<script setup>\nimport { ref, watch } from \"vue\"\n\nconst a = ref(0)\nconst b = ref(0)\nwatch([a, b], (values, before) => console.log(values, before))\n</script>\n\n<template>\n  <button @click=\"a++, b++\" />\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button>",
+        "log": [
+          "1,1 0,0"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "watch-104",
+    "group": "Sources",
+    "name": "a reactive object is watched deeply",
+    "input": "<script setup>\nimport { reactive, watch } from \"vue\"\n\nconst state = reactive({ user: { name: \"a\" } })\nwatch(state, (value, before) => console.log(value === before, value.user.name))\n</script>\n\n<template>\n  <button @click=\"state.user.name = 'b'\" />\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button>",
+        "log": [
+          "true b"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "watch-105",
+    "group": "Sources",
+    "name": "a ref of an object is not",
+    "input": "<script setup>\nimport { ref, watch } from \"vue\"\n\nconst user = ref({ name: \"a\" })\nwatch(user, () => console.log(\"shallow\"))\nwatch(user, () => console.log(\"deep\"), { deep: true })\n</script>\n\n<template>\n  <button @click=\"user.name = 'b'\" />\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button>",
+        "log": [
+          "deep"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "watch-106",
+    "group": "Sources",
+    "name": "deep with a number of levels",
+    "input": "<script setup>\nimport { ref, watch } from \"vue\"\n\nconst state = ref({ a: { b: 0 } })\nwatch(state, () => console.log(\"one level\"), { deep: 1 })\nwatch(state, () => console.log(\"two levels\"), { deep: 2 })\n</script>\n\n<template>\n  <button @click=\"state.a.b++\" />\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button>",
+        "log": [
+          "two levels"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "watch-201",
+    "group": "When it runs",
+    "name": "immediate",
+    "input": "<script setup>\nimport { ref, watch } from \"vue\"\n\nconst count = ref(0)\nwatch(count, (value, before) => console.log(value, before), { immediate: true })\nconsole.log(\"after\")\n</script>\n\n<template>\n  <p />\n</template>",
+    "moments": [
+      {
+        "html": "<p></p>",
+        "log": [
+          "0 undefined",
+          "after"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "watch-202",
+    "group": "When it runs",
+    "name": "once",
+    "input": "<script setup>\nimport { ref, watch } from \"vue\"\n\nconst count = ref(0)\nwatch(count, (value) => console.log(value), { once: true })\n</script>\n\n<template>\n  <button @click=\"count++\" />\n</template>",
+    "steps": [
+      "click button",
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button>",
+        "log": [
+          "1"
+        ]
+      },
+      {
+        "after": "click button",
+        "html": "<button></button>"
+      }
+    ]
+  },
+  {
+    "id": "watch-203",
+    "group": "When it runs",
+    "name": "several changes in a row",
+    "input": "<script setup>\nimport { ref, watch } from \"vue\"\n\nconst count = ref(0)\nwatch(count, (value, before) => console.log(value, before))\n</script>\n\n<template>\n  <button @click=\"count++, count++, count++\" />\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button>",
+        "log": [
+          "3 0"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "watch-204",
+    "group": "When it runs",
+    "name": "there and back again",
+    "input": "<script setup>\nimport { ref, watch } from \"vue\"\n\nconst count = ref(0)\nwatch(count, () => console.log(\"changed\"))\n</script>\n\n<template>\n  <button @click=\"count++, count--\" />\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button>"
+      }
+    ]
+  },
+  {
+    "id": "watch-205",
+    "group": "When it runs",
+    "name": "before the DOM changes, or after",
+    "input": "<script setup>\nimport { ref, useTemplateRef, watch } from \"vue\"\n\nconst count = ref(0)\nconst text = useTemplateRef(\"text\")\nwatch(count, () => console.log(\"pre\", text.value.textContent))\nwatch(count, () => console.log(\"post\", text.value.textContent), { flush: \"post\" })\nwatch(count, () => console.log(\"sync\", text.value.textContent), { flush: \"sync\" })\n</script>\n\n<template>\n  <button @click=\"count++\" />\n  <p ref=\"text\">{{ count }}</p>\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><p>0</p>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><p>1</p>",
+        "log": [
+          "sync 0",
+          "pre 0",
+          "post 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "watch-206",
+    "group": "When it runs",
+    "name": "watchEffect runs at once and again",
+    "input": "<script setup>\nimport { ref, watchEffect } from \"vue\"\n\nconst count = ref(0)\nwatchEffect(() => console.log(\"effect\", count.value))\nconsole.log(\"after\")\n</script>\n\n<template>\n  <button @click=\"count++\" />\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button>",
+        "log": [
+          "effect 0",
+          "after"
+        ]
+      },
+      {
+        "after": "click button",
+        "html": "<button></button>",
+        "log": [
+          "effect 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "watch-301",
+    "group": "Stopping and cleanup",
+    "name": "stop",
+    "input": "<script setup>\nimport { ref, watch } from \"vue\"\n\nconst count = ref(0)\nconst stop = watch(count, (value) => console.log(value))\n</script>\n\n<template>\n  <button @click=\"count++\" />\n  <p @click=\"stop()\" />\n</template>",
+    "steps": [
+      "click button",
+      "click p",
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><p></p>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><p></p>",
+        "log": [
+          "1"
+        ]
+      },
+      {
+        "after": "click p",
+        "html": "<button></button><p></p>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><p></p>"
+      }
+    ]
+  },
+  {
+    "id": "watch-302",
+    "group": "Stopping and cleanup",
+    "name": "pause and resume",
+    "input": "<script setup>\nimport { ref, watch } from \"vue\"\n\nconst count = ref(0)\nconst { pause, resume } = watch(count, (value) => console.log(value))\n</script>\n\n<template>\n  <button @click=\"count++\" />\n  <p @click=\"pause()\" />\n  <i @click=\"resume()\" />\n</template>",
+    "steps": [
+      "click p",
+      "click button",
+      "click i"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><p></p><i></i>"
+      },
+      {
+        "after": "click p",
+        "html": "<button></button><p></p><i></i>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><p></p><i></i>"
+      },
+      {
+        "after": "click i",
+        "html": "<button></button><p></p><i></i>",
+        "log": [
+          "1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "watch-303",
+    "group": "Stopping and cleanup",
+    "name": "cleanup runs before the next run and at the end",
+    "input": "<script setup>\nimport { ref, watchEffect } from \"vue\"\n\nconst count = ref(0)\nwatchEffect((onCleanup) => {\n  const value = count.value\n  console.log(\"run\", value)\n  onCleanup(() => console.log(\"cleanup\", value))\n})\n</script>\n\n<template>\n  <button @click=\"count++\" />\n</template>",
+    "steps": [
+      "click button",
+      "unmount"
+    ],
+    "moments": [
+      {
+        "html": "<button></button>",
+        "log": [
+          "run 0"
+        ]
+      },
+      {
+        "after": "click button",
+        "html": "<button></button>",
+        "log": [
+          "cleanup 0",
+          "run 1"
+        ]
+      },
+      {
+        "after": "unmount",
+        "html": "",
+        "log": [
+          "cleanup 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "watch-304",
+    "group": "Stopping and cleanup",
+    "name": "onWatcherCleanup",
+    "input": "<script setup>\nimport { onWatcherCleanup, ref, watch } from \"vue\"\n\nconst count = ref(0)\nwatch(count, (value) => {\n  onWatcherCleanup(() => console.log(\"cleanup\", value))\n})\n</script>\n\n<template>\n  <button @click=\"count++\" />\n</template>",
+    "steps": [
+      "click button",
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button>",
+        "log": [
+          "cleanup 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "watch-305",
+    "group": "Stopping and cleanup",
+    "name": "a watcher ends with its component",
+    "input": "<script setup>\nimport { ref, watch } from \"vue\"\nimport Child from \"./Child.vue\"\n\nconst count = ref(0)\nconst show = ref(true)\n</script>\n\n<template>\n  <button @click=\"count++\" />\n  <p @click=\"show = false\" />\n  <Child v-if=\"show\" :count=\"count\" />\n</template>",
+    "files": {
+      "Child.vue": "<script setup>\nimport { watch } from \"vue\"\n\nconst props = defineProps([\"count\"])\nwatch(() => props.count, (count) => console.log(count))\n</script>\n\n<template>\n  <i />\n</template>"
+    },
+    "steps": [
+      "click button",
+      "click p",
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><p></p><i></i>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><p></p><i></i>",
+        "log": [
+          "1"
+        ]
+      },
+      {
+        "after": "click p",
+        "html": "<button></button><p></p>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><p></p>"
+      }
+    ]
+  },
+  {
+    "id": "watch-901",
+    "group": "Warnings",
+    "name": "a source that is not reactive",
+    "input": "<script setup>\nimport { watch } from \"vue\"\n\nwatch(1, () => {})\n</script>\n\n<template>\n  <p />\n</template>",
+    "moments": [
+      {
+        "html": "<p></p>",
+        "warnings": [
+          "Invalid watch source:"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "watch-902",
+    "group": "Warnings",
+    "name": "a watcher that changes its own source for ever",
+    "input": "<script setup>\nimport { ref, watch } from \"vue\"\n\nconst count = ref(0)\nwatch(count, () => count.value++)\n</script>\n\n<template>\n  <button @click=\"count++\" />\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button>",
+        "warnings": [
+          "Unhandled error during execution of app errorHandler",
+          "Maximum recursive updates exceeded in component <App>. This means you have a reactive effect that is mutating its own dependencies and thus recursively triggering itself. Possible sources include component template, render function, updated hook or watcher source function."
+        ]
+      }
+    ]
+  }
+]

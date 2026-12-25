@@ -1,0 +1,39 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/01-reactivity/04-next-tick.pkl")
+
+results {
+  // the DOM changes later
+  `next-tick-101` {
+    moments {
+      new {
+        html = "<button></button><p>0</p>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button><p>1</p>"
+        log {
+          "now 0"
+          "next tick 1"
+        }
+      }
+    }
+  }
+
+  // several changes render once
+  `next-tick-102` {
+    moments {
+      new {
+        html = "<button>0</button>"
+      }
+      new {
+        after = "click button"
+        html = "<button>2</button>"
+        log {
+          "updated"
+        }
+      }
+    }
+  }
+}

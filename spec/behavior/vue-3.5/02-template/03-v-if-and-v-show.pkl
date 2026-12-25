@@ -1,0 +1,148 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/02-template/03-v-if-and-v-show.pkl")
+
+results {
+  // true and false
+  `v-if-and-v-show-101` {
+    moments {
+      new {
+        html = "<button></button><p>yes</p>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button><p>yes</p>"
+      }
+    }
+  }
+
+  // v-else-if and v-else
+  `v-if-and-v-show-102` {
+    moments {
+      new {
+        html = "<button></button><p>zero</p>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button><p>one</p>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button><p>many</p>"
+      }
+    }
+  }
+
+  // falsy values
+  `v-if-and-v-show-103` {
+    moments {
+      new {
+        html = "<b></b><b></b>"
+      }
+    }
+  }
+
+  // a template
+  `v-if-and-v-show-104` {
+    moments {
+      new {
+        html = "<button></button><i></i>text<b></b>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button>"
+      }
+    }
+  }
+
+  // a component is created and removed
+  `v-if-and-v-show-105` {
+    moments {
+      new {
+        html = "<button></button><p></p>"
+        log {
+          "mounted"
+        }
+      }
+      new {
+        after = "click button"
+        html = "<button></button>"
+        log {
+          "unmounted"
+        }
+      }
+      new {
+        after = "click button"
+        html = "<button></button><p></p>"
+        log {
+          "mounted"
+        }
+      }
+    }
+  }
+
+  // v-if comes before v-for
+  `v-if-and-v-show-106` {
+    moments {
+      new {
+        html = ""
+      }
+    }
+  }
+
+  // branches do not share an element
+  `v-if-and-v-show-201` {
+    moments {
+      new {
+        html = #"<button></button><input name="a">"#
+      }
+      new {
+        after = "type input = text"
+        html = #"<button></button><input name="a" value="text">"#
+      }
+      new {
+        after = "click button"
+        html = #"<button></button><input name="b">"#
+      }
+    }
+  }
+
+  // v-show keeps the element
+  `v-if-and-v-show-202` {
+    moments {
+      new {
+        html = "<button></button><input>"
+      }
+      new {
+        after = "type input = text"
+        html = #"<button></button><input value="text">"#
+      }
+      new {
+        after = "click button"
+        html = #"<button></button><input style="display: none;" value="text">"#
+      }
+      new {
+        after = "click button"
+        html = #"<button></button><input value="text">"#
+      }
+    }
+  }
+
+  // v-show with a style
+  `v-if-and-v-show-203` {
+    moments {
+      new {
+        html = #"<button></button><p style="display: none;"></p>"#
+      }
+      new {
+        after = "click button"
+        html = #"<button></button><p style="display: flex;"></p>"#
+      }
+    }
+  }
+}

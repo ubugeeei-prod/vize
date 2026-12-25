@@ -1,0 +1,74 @@
+[
+  {
+    "id": "provide-and-inject-101",
+    "group": "inject",
+    "name": "through a component in between",
+    "input": "<script setup>\nimport { provide, ref } from \"vue\"\nimport Middle from \"./Middle.vue\"\n\nconst count = ref(0)\nprovide(\"count\", count)\n</script>\n\n<template>\n  <button @click=\"count++\" />\n  <Middle />\n</template>",
+    "files": {
+      "Middle.vue": "<script setup>\nimport Child from \"./Child.vue\"\n</script>\n\n<template>\n  <Child />\n</template>",
+      "Child.vue": "<script setup>\nimport { inject } from \"vue\"\n\nconst count = inject(\"count\")\n</script>\n\n<template>\n  <p>{{ count }}</p>\n</template>"
+    },
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><p>0</p>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><p>1</p>"
+      }
+    ]
+  },
+  {
+    "id": "provide-and-inject-102",
+    "group": "inject",
+    "name": "the closest one wins",
+    "input": "<script setup>\nimport { provide } from \"vue\"\nimport Middle from \"./Middle.vue\"\n\nprovide(\"name\", \"far\")\n</script>\n\n<template>\n  <Middle />\n</template>",
+    "files": {
+      "Middle.vue": "<script setup>\nimport { inject, provide } from \"vue\"\nimport Child from \"./Child.vue\"\n\nprovide(\"name\", \"near\")\nconsole.log(inject(\"name\"))\n</script>\n\n<template>\n  <Child />\n</template>",
+      "Child.vue": "<script setup>\nimport { inject } from \"vue\"\n\nconsole.log(inject(\"name\"))\n</script>\n\n<template>\n  <p />\n</template>"
+    },
+    "moments": [
+      {
+        "html": "<p></p>",
+        "log": [
+          "far",
+          "near"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "provide-and-inject-103",
+    "group": "inject",
+    "name": "a default and a factory",
+    "input": "<script setup>\nimport { inject } from \"vue\"\n\nconsole.log(inject(\"a\", 1), inject(\"b\", () => 2, true))\n</script>\n\n<template>\n  <p />\n</template>",
+    "moments": [
+      {
+        "html": "<p></p>",
+        "log": [
+          "1 2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "provide-and-inject-901",
+    "group": "Warnings",
+    "name": "nothing was provided",
+    "input": "<script setup>\nimport { inject } from \"vue\"\n\nconsole.log(inject(\"name\"))\n</script>\n\n<template>\n  <p />\n</template>",
+    "moments": [
+      {
+        "html": "<p></p>",
+        "log": [
+          "undefined"
+        ],
+        "warnings": [
+          "injection \"name\" not found."
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,129 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/03-component/01-props.pkl")
+
+results {
+  // a prop follows the parent
+  `props-101` {
+    moments {
+      new {
+        html = "<button></button><p>0</p>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button><p>1</p>"
+      }
+    }
+  }
+
+  // a default, also for undefined but not for null
+  `props-102` {
+    moments {
+      new {
+        html = "<p>1</p><p>1</p><p>null</p><p>2</p>"
+      }
+    }
+  }
+
+  // a boolean prop
+  `props-103` {
+    moments {
+      new {
+        html = "<p>false</p><p>true</p><p>true</p><p>true</p><p>false</p>"
+      }
+    }
+  }
+
+  // a boolean or a string, in both orders
+  `props-104` {
+    moments {
+      new {
+        html = "<p>boolean string</p>"
+      }
+    }
+  }
+
+  // kebab case
+  `props-105` {
+    moments {
+      new {
+        html = "<p>1 2</p>"
+      }
+    }
+  }
+
+  // destructured props stay reactive
+  `props-106` {
+    moments {
+      new {
+        html = "<button></button><p>2</p>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button><p>4</p>"
+      }
+    }
+  }
+
+  // a default factory runs for each instance
+  `props-107` {
+    moments {
+      new {
+        html = "<p>1</p><p>1</p>"
+      }
+    }
+  }
+
+  // a required prop is missing
+  `props-901` {
+    moments {
+      new {
+        html = "<p></p>"
+        warnings {
+          #"Missing required prop: "size""#
+        }
+      }
+    }
+  }
+
+  // another type
+  `props-902` {
+    moments {
+      new {
+        html = "<p>1</p>"
+        warnings {
+          #"Invalid prop: type check failed for prop "size". Expected Number with value 1, got String with value "1"."#
+        }
+      }
+    }
+  }
+
+  // a validator says no
+  `props-903` {
+    moments {
+      new {
+        html = "<p>-1</p>"
+        warnings {
+          #"Invalid prop: custom validator check failed for prop "size"."#
+        }
+      }
+    }
+  }
+
+  // write to a prop
+  `props-904` {
+    moments {
+      new {
+        html = "<button>1</button>"
+      }
+      new {
+        after = "click button"
+        html = "<button>1</button>"
+        warnings {
+          #"Set operation on key "size" failed: target is readonly."#
+        }
+      }
+    }
+  }
+}

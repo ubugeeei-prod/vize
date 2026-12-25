@@ -1,0 +1,240 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Handlers` {
+    `101 a function gets the event` {
+      input =
+        """
+        <script setup>
+        const open = (event) => console.log(event.type)
+        </script>
+
+        <template>
+          <button @click="open" />
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+
+    `102 an expression and $event` {
+      input =
+        """
+        <script setup>
+        const open = (...values) => console.log(...values)
+        </script>
+
+        <template>
+          <button @click="open(1, $event.type)" />
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+
+    `103 several statements` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const count = ref(0)
+        </script>
+
+        <template>
+          <button @click="count++; count++">{{ count }}</button>
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+
+    `104 several handlers of one event` {
+      input =
+        """
+        <template>
+          <button @click="console.log('a')" v-on="{ click: () => console.log('b') }" />
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+
+    `105 a handler that changes` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const handler = ref(() => console.log("first"))
+        </script>
+
+        <template>
+          <button @click="handler" />
+          <p @click="handler = () => console.log('second')" />
+        </template>
+        """
+      steps {
+        "click button"
+        "click p"
+        "click button"
+      }
+    }
+
+    `106 a dynamic event name` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const name = ref("click")
+        </script>
+
+        <template>
+          <input @[name]="console.log(name)" />
+          <p @click="name = 'input'" />
+        </template>
+        """
+      steps {
+        "click input"
+        "click p"
+        "click input"
+        "type input = a"
+      }
+    }
+  }
+
+  `2 Event modifiers` {
+    `201 bubbling and stop` {
+      input =
+        """
+        <template>
+          <div @click="console.log('outer')"><p @click="console.log('p')" /><b @click.stop="console.log('b')" /></div>
+        </template>
+        """
+      steps {
+        "click p"
+        "click b"
+      }
+    }
+
+    `202 prevent` {
+      input =
+        """
+        <template>
+          <p @click="console.log($event.defaultPrevented)"><b @click.prevent /></p>
+        </template>
+        """
+      steps {
+        "click b"
+      }
+    }
+
+    `203 self` {
+      input =
+        """
+        <template>
+          <div @click.self="console.log('self')"><p /></div>
+        </template>
+        """
+      steps {
+        "click p"
+        "click div"
+      }
+    }
+
+    `204 capture` {
+      input =
+        """
+        <template>
+          <div @click.capture="console.log('outer')"><p @click="console.log('inner')" /></div>
+        </template>
+        """
+      steps {
+        "click p"
+      }
+    }
+
+    `205 once` {
+      input =
+        """
+        <template>
+          <button @click.once="console.log('once')" />
+        </template>
+        """
+      steps {
+        "click button"
+        "click button"
+      }
+    }
+
+    `206 the order of modifiers matters` {
+      input =
+        """
+        <template>
+          <div @click="console.log('outer')"><p @click.self.stop="console.log('p')"><b /></p></div>
+        </template>
+        """
+      steps {
+        "click b"
+        "click p"
+      }
+    }
+  }
+
+  `3 Keys` {
+    `301 one key` {
+      input =
+        """
+        <template>
+          <input @keydown.enter="console.log('enter')" />
+        </template>
+        """
+      steps {
+        "press input = a"
+        "press input = Enter"
+      }
+    }
+
+    `302 several keys` {
+      input =
+        """
+        <template>
+          <input @keydown.enter.esc="console.log($event.key)" />
+        </template>
+        """
+      steps {
+        "press input = Enter"
+        "press input = Escape"
+      }
+    }
+
+    `303 a key by its name` {
+      input =
+        """
+        <template>
+          <input @keydown.page-down="console.log('down')" />
+        </template>
+        """
+      steps {
+        "press input = PageDown"
+      }
+    }
+
+    `304 exact` {
+      input =
+        """
+        <template>
+          <button @click.exact="console.log('exact')" @click.ctrl="console.log('ctrl')" />
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+  }
+}

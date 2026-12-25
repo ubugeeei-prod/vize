@@ -1,0 +1,93 @@
+[
+  {
+    "id": "template-ref-101",
+    "group": "When it is set",
+    "name": "after the component is mounted",
+    "input": "<script setup>\nimport { onMounted, useTemplateRef } from \"vue\"\n\nconst input = useTemplateRef(\"input\")\nconsole.log(\"setup\", input.value)\nonMounted(() => console.log(\"mounted\", input.value.localName))\n</script>\n\n<template>\n  <input ref=\"input\" />\n</template>",
+    "moments": [
+      {
+        "html": "<input>",
+        "log": [
+          "setup null",
+          "mounted input"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "template-ref-102",
+    "group": "When it is set",
+    "name": "null again when the element goes",
+    "input": "<script setup>\nimport { nextTick, ref, useTemplateRef } from \"vue\"\n\nconst show = ref(true)\nconst input = useTemplateRef(\"input\")\nasync function hide() {\n  show.value = false\n  await nextTick()\n  console.log(input.value)\n}\n</script>\n\n<template>\n  <button @click=\"hide\" />\n  <input v-if=\"show\" ref=\"input\" />\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><input>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button>",
+        "log": [
+          "null"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "template-ref-103",
+    "group": "When it is set",
+    "name": "a list in a loop",
+    "input": "<script setup>\nimport { onMounted, useTemplateRef } from \"vue\"\n\nconst items = useTemplateRef(\"items\")\nonMounted(() => console.log(items.value.map((item) => item.textContent)))\n</script>\n\n<template>\n  <li v-for=\"n in 3\" ref=\"items\">{{ n }}</li>\n</template>",
+    "moments": [
+      {
+        "html": "<li>1</li><li>2</li><li>3</li>",
+        "log": [
+          "1,2,3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "template-ref-104",
+    "group": "When it is set",
+    "name": "a function",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst show = ref(true)\n</script>\n\n<template>\n  <button @click=\"show = false\" />\n  <input v-if=\"show\" :ref=\"(element) => console.log(element?.localName ?? null)\" />\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><input>",
+        "log": [
+          "input"
+        ]
+      },
+      {
+        "after": "click button",
+        "html": "<button></button>",
+        "log": [
+          "null"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "template-ref-105",
+    "group": "When it is set",
+    "name": "what a component exposes",
+    "input": "<script setup>\nimport { onMounted, useTemplateRef } from \"vue\"\nimport Child from \"./Child.vue\"\n\nconst child = useTemplateRef(\"child\")\nonMounted(() => console.log(child.value.count, child.value.secret))\n</script>\n\n<template>\n  <Child ref=\"child\" />\n</template>",
+    "files": {
+      "Child.vue": "<script setup>\nimport { ref } from \"vue\"\n\nconst count = ref(1)\nconst secret = ref(2)\ndefineExpose({ count })\n</script>\n\n<template>\n  <p />\n</template>"
+    },
+    "moments": [
+      {
+        "html": "<p></p>",
+        "log": [
+          "1 undefined"
+        ]
+      }
+    ]
+  }
+]

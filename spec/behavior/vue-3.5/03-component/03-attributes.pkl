@@ -1,0 +1,71 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/03-component/03-attributes.pkl")
+
+results {
+  // to the root element
+  `attributes-101` {
+    moments {
+      new {
+        html = #"<p class="e b" data-c="d" id="a" style="left: 0px; top: 0px;"></p>"#
+      }
+    }
+  }
+
+  // not when it is a prop
+  `attributes-102` {
+    moments {
+      new {
+        html = #"<p title="b"></p>"#
+      }
+    }
+  }
+
+  // inheritAttrs false and $attrs
+  `attributes-103` {
+    moments {
+      new {
+        html = #"<div><p class="b" id="a"></p></div>"#
+      }
+    }
+  }
+
+  // through a component that is the root
+  `attributes-104` {
+    moments {
+      new {
+        html = #"<p class="b" id="a"></p>"#
+      }
+    }
+  }
+
+  // an attribute that changes
+  `attributes-105` {
+    moments {
+      new {
+        html = #"<button></button><p id="a">a</p>"#
+      }
+      new {
+        after = "click button"
+        html = "<button></button><p></p>"
+      }
+      new {
+        after = "click button"
+        html = #"<button></button><p id="a">a</p>"#
+      }
+    }
+  }
+
+  // several roots
+  `attributes-901` {
+    moments {
+      new {
+        html = "<i></i><b></b>"
+        warnings {
+          "Extraneous non-props attributes (id) were passed to component but could not be automatically inherited because component renders fragment or text or teleport root nodes."
+        }
+      }
+    }
+  }
+}

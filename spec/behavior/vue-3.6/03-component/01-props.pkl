@@ -1,0 +1,32 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../vue-3.5/03-component/01-props.pkl"
+
+results {
+  // write to a prop
+  `props-904` = new Dynamic {
+    vapor {
+      new {
+        html = "<button>1</button>"
+      }
+      new {
+        after = "click button"
+        html = "<button>1</button>"
+        warnings {
+          #"Attempt to mutate prop "size" failed. Props are readonly."#
+        }
+      }
+    }
+    vdom {
+      new {
+        html = "<button>1</button>"
+      }
+      new {
+        after = "click button"
+        html = "<button>1</button>"
+        warnings {
+          #"Set operation on key "size" failed: target is readonly."#
+        }
+      }
+    }
+  }
+}

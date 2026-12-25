@@ -1,0 +1,211 @@
+[
+  {
+    "id": "events-101",
+    "group": "emit",
+    "name": "arguments",
+    "input": "<script setup>\nimport Child from \"./Child.vue\"\n</script>\n\n<template>\n  <Child @open=\"(...values) => console.log(...values)\" />\n</template>",
+    "files": {
+      "Child.vue": "<script setup>\nconst emit = defineEmits([\"open\"])\n</script>\n\n<template>\n  <button @click=\"emit('open', 1, 'a')\" />\n</template>"
+    },
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button>",
+        "log": [
+          "1 a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "events-102",
+    "group": "emit",
+    "name": "camel case and kebab case",
+    "input": "<script setup>\nimport Child from \"./Child.vue\"\n</script>\n\n<template>\n  <Child @item-open=\"console.log('kebab')\" /><Child @itemOpen=\"console.log('camel')\" />\n</template>",
+    "files": {
+      "Child.vue": "<script setup>\nconst emit = defineEmits([\"itemOpen\"])\n</script>\n\n<template>\n  <button @click=\"emit('itemOpen')\" />\n</template>"
+    },
+    "steps": [
+      "click button",
+      "click button:last-child"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><button></button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><button></button>",
+        "log": [
+          "kebab"
+        ]
+      },
+      {
+        "after": "click button:last-child",
+        "html": "<button></button><button></button>",
+        "log": [
+          "camel"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "events-103",
+    "group": "emit",
+    "name": "once",
+    "input": "<script setup>\nimport Child from \"./Child.vue\"\n</script>\n\n<template>\n  <Child @open.once=\"console.log('open')\" />\n</template>",
+    "files": {
+      "Child.vue": "<script setup>\nconst emit = defineEmits([\"open\"])\n</script>\n\n<template>\n  <button @click=\"emit('open')\" />\n</template>"
+    },
+    "steps": [
+      "click button",
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button>",
+        "log": [
+          "open"
+        ]
+      },
+      {
+        "after": "click button",
+        "html": "<button></button>"
+      }
+    ]
+  },
+  {
+    "id": "events-104",
+    "group": "emit",
+    "name": "an event does not bubble to the grandparent",
+    "input": "<script setup>\nimport Middle from \"./Middle.vue\"\n</script>\n\n<template>\n  <Middle @open=\"console.log('grandparent')\" />\n</template>",
+    "files": {
+      "Middle.vue": "<script setup>\nimport Child from \"./Child.vue\"\n\ndefineEmits([\"open\"])\n</script>\n\n<template>\n  <Child @open=\"console.log('parent')\" />\n</template>",
+      "Child.vue": "<script setup>\nconst emit = defineEmits([\"open\"])\n</script>\n\n<template>\n  <button @click=\"emit('open')\" />\n</template>"
+    },
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button>",
+        "log": [
+          "parent"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "events-201",
+    "group": "Native events",
+    "name": "a click that is not declared goes to the root",
+    "input": "<script setup>\nimport Child from \"./Child.vue\"\n</script>\n\n<template>\n  <Child @click=\"console.log($event.type)\" />\n</template>",
+    "files": {
+      "Child.vue": "<template>\n  <button />\n</template>"
+    },
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button>",
+        "log": [
+          "click"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "events-202",
+    "group": "Native events",
+    "name": "a click that is declared does not",
+    "input": "<script setup>\nimport Child from \"./Child.vue\"\n</script>\n\n<template>\n  <Child @click=\"console.log($event)\" />\n</template>",
+    "files": {
+      "Child.vue": "<script setup>\nconst emit = defineEmits([\"click\"])\n</script>\n\n<template>\n  <button @click=\"emit('click', 'emitted')\" />\n</template>"
+    },
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button>",
+        "log": [
+          "emitted"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "events-901",
+    "group": "Warnings",
+    "name": "an event that is not declared",
+    "input": "<script setup>\nimport Child from \"./Child.vue\"\n</script>\n\n<template>\n  <Child />\n</template>",
+    "files": {
+      "Child.vue": "<script setup>\nconst emit = defineEmits([\"open\"])\n</script>\n\n<template>\n  <button @click=\"emit('close')\" />\n</template>"
+    },
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button>",
+        "warnings": [
+          "Component emitted event \"close\" but it is neither declared in the emits option nor as an \"onClose\" prop."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "events-902",
+    "group": "Warnings",
+    "name": "a validator says no",
+    "input": "<script setup>\nimport Child from \"./Child.vue\"\n</script>\n\n<template>\n  <Child @open=\"console.log($event)\" />\n</template>",
+    "files": {
+      "Child.vue": "<script setup>\nconst emit = defineEmits({ open: (id) => id > 0 })\n</script>\n\n<template>\n  <button @click=\"emit('open', -1)\" />\n</template>"
+    },
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button>",
+        "log": [
+          "-1"
+        ],
+        "warnings": [
+          "Invalid event arguments: event validation failed for event \"open\"."
+        ]
+      }
+    ]
+  }
+]

@@ -1,0 +1,168 @@
+[
+  {
+    "id": "v-slot-101",
+    "group": "Content",
+    "name": "the default slot",
+    "input": "<script setup>\nimport Child from \"./Child.vue\"\n</script>\n\n<template>\n  <Child>text <b>bold</b></Child>\n</template>",
+    "files": {
+      "Child.vue": "<template>\n  <p><slot /></p>\n</template>"
+    },
+    "moments": [
+      {
+        "html": "<p>text <b>bold</b></p>"
+      }
+    ]
+  },
+  {
+    "id": "v-slot-102",
+    "group": "Content",
+    "name": "named slots and the rest",
+    "input": "<script setup>\nimport Child from \"./Child.vue\"\n</script>\n\n<template>\n  <Child>\n    <template #footer>footer</template>\n    body\n    <template #header>header</template>\n  </Child>\n</template>",
+    "files": {
+      "Child.vue": "<template>\n  <header><slot name=\"header\" /></header>\n  <main><slot /></main>\n  <footer><slot name=\"footer\" /></footer>\n</template>"
+    },
+    "moments": [
+      {
+        "html": "<header>header</header><main> body </main><footer>footer</footer>"
+      }
+    ]
+  },
+  {
+    "id": "v-slot-103",
+    "group": "Content",
+    "name": "fallback content",
+    "input": "<script setup>\nimport Child from \"./Child.vue\"\n</script>\n\n<template>\n  <Child /><Child>text</Child><Child><!-- comment --></Child>\n</template>",
+    "files": {
+      "Child.vue": "<template>\n  <p><slot>fallback</slot></p>\n</template>"
+    },
+    "moments": [
+      {
+        "html": "<p>fallback</p><p>text</p><p>fallback</p>"
+      }
+    ]
+  },
+  {
+    "id": "v-slot-104",
+    "group": "Content",
+    "name": "fallback when the content is a false v-if",
+    "input": "<script setup>\nimport { ref } from \"vue\"\nimport Child from \"./Child.vue\"\n\nconst show = ref(false)\n</script>\n\n<template>\n  <button @click=\"show = !show\" />\n  <Child><b v-if=\"show\">text</b></Child>\n</template>",
+    "files": {
+      "Child.vue": "<template>\n  <p><slot>fallback</slot></p>\n</template>"
+    },
+    "steps": [
+      "click button",
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><p>fallback</p>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><p><b>text</b></p>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><p>fallback</p>"
+      }
+    ]
+  },
+  {
+    "id": "v-slot-201",
+    "group": "Slot props",
+    "name": "the slot sees the props of the outlet",
+    "input": "<script setup>\nimport Child from \"./Child.vue\"\n</script>\n\n<template>\n  <Child v-slot=\"{ count, add }\"><button @click=\"add\">{{ count }}</button></Child>\n</template>",
+    "files": {
+      "Child.vue": "<script setup>\nimport { ref } from \"vue\"\n\nconst count = ref(0)\nconst add = () => count.value++\n</script>\n\n<template>\n  <slot :count=\"count\" :add=\"add\" />\n</template>"
+    },
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button>0</button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button>1</button>"
+      }
+    ]
+  },
+  {
+    "id": "v-slot-202",
+    "group": "Slot props",
+    "name": "one slot in a loop",
+    "input": "<script setup>\nimport Child from \"./Child.vue\"\n</script>\n\n<template>\n  <Child v-slot=\"{ item, index }\"><b>{{ index }} {{ item }}</b></Child>\n</template>",
+    "files": {
+      "Child.vue": "<template>\n  <slot v-for=\"(item, index) in ['a', 'b']\" :item=\"item\" :index=\"index\" />\n</template>"
+    },
+    "moments": [
+      {
+        "html": "<b>0 a</b><b>1 b</b>"
+      }
+    ]
+  },
+  {
+    "id": "v-slot-203",
+    "group": "Slot props",
+    "name": "the slot sees the scope of the parent",
+    "input": "<script setup>\nimport { ref } from \"vue\"\nimport Child from \"./Child.vue\"\n\nconst name = ref(\"parent\")\n</script>\n\n<template>\n  <Child><button @click=\"name += '!'\">{{ name }}</button></Child>\n</template>",
+    "files": {
+      "Child.vue": "<script setup>\nconst name = \"child\"\n</script>\n\n<template>\n  <p>{{ name }}</p>\n  <slot />\n</template>"
+    },
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<p>child</p><button>parent</button>"
+      },
+      {
+        "after": "click button",
+        "html": "<p>child</p><button>parent!</button>"
+      }
+    ]
+  },
+  {
+    "id": "v-slot-301",
+    "group": "Dynamic slots",
+    "name": "a dynamic name",
+    "input": "<script setup>\nimport { ref } from \"vue\"\nimport Child from \"./Child.vue\"\n\nconst name = ref(\"a\")\n</script>\n\n<template>\n  <button @click=\"name = 'b'\" />\n  <Child><template #[name]>text</template></Child>\n</template>",
+    "files": {
+      "Child.vue": "<template>\n  <i><slot name=\"a\" /></i><b><slot name=\"b\" /></b>\n</template>"
+    },
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><i>text</i><b></b>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><i></i><b>text</b>"
+      }
+    ]
+  },
+  {
+    "id": "v-slot-302",
+    "group": "Dynamic slots",
+    "name": "a slot with v-if, and $slots",
+    "input": "<script setup>\nimport { ref } from \"vue\"\nimport Child from \"./Child.vue\"\n\nconst show = ref(true)\n</script>\n\n<template>\n  <button @click=\"show = !show\" />\n  <Child><template v-if=\"show\" #a>text</template></Child>\n</template>",
+    "files": {
+      "Child.vue": "<template>\n  <p v-if=\"$slots.a\"><slot name=\"a\" /></p>\n  <p v-else>no slot</p>\n</template>"
+    },
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><p>text</p>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><p>no slot</p>"
+      }
+    ]
+  }
+]

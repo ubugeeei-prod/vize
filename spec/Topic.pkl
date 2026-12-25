@@ -12,7 +12,7 @@
 ///
 /// Other files and projects refer to a case as `v-if-201`, so a number keeps its
 /// case. Add a case at the end of its group. Group 9 has the inputs that at least
-/// one of the official tools rejects.
+/// one of the official tools rejects or warns about.
 open module vue.spec.Topic
 
 import "pkl:reflect"
@@ -40,6 +40,12 @@ class Case {
   /// Other files that `input` imports, by name.
   files: Map<String, String>?
   options: Map<String, Boolean>?
+
+  /// What a user does with the component, in order.
+  steps: List<String>?
+
+  /// Where Vue can run it; absent when that is everywhere.
+  targets: List<"vapor" | "vdom" | "ssr">?
 }
 
 /// The cases as other files and the JSON see them.
@@ -54,6 +60,8 @@ hidden cases: List<Case>(isDistinctBy((item) -> item.id)) =
           input = given["input"]
           files = given.getOrNull("files")?.toMap()
           options = given.getOrNull("options").ifNonNull((options) -> only(options, optionNames))
+          steps = given.getOrNull("steps")?.toList()
+          targets = given.getOrNull("targets")?.toList()
         }))
 
 /// The properties of `value`, which can only have some of `names`.

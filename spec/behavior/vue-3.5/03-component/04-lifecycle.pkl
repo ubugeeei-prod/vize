@@ -1,0 +1,106 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/03-component/04-lifecycle.pkl")
+
+results {
+  // parent and child
+  `lifecycle-101` {
+    moments {
+      new {
+        html = "<p></p>"
+        log {
+          "parent setup"
+          "parent beforeMount"
+          "child setup"
+          "child beforeMount"
+          "child mounted"
+          "parent mounted"
+        }
+      }
+      new {
+        after = "unmount"
+        html = ""
+        log {
+          "parent beforeUnmount"
+          "child beforeUnmount"
+          "child unmounted"
+          "parent unmounted"
+        }
+      }
+    }
+  }
+
+  // an update of the component itself
+  `lifecycle-102` {
+    moments {
+      new {
+        html = "<button>0</button>"
+      }
+      new {
+        after = "click button"
+        html = "<button>1</button>"
+        log {
+          "beforeUpdate 0"
+          "updated 1"
+        }
+      }
+    }
+  }
+
+  // a new prop of a child
+  `lifecycle-103` {
+    moments {
+      new {
+        html = "<button></button><p>0</p>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button><p>1</p>"
+        log {
+          "child updated"
+          "parent updated"
+        }
+      }
+    }
+  }
+
+  // the same hook twice
+  `lifecycle-104` {
+    moments {
+      new {
+        html = "<p></p>"
+        log {
+          "first"
+          "second"
+        }
+      }
+    }
+  }
+
+  // onErrorCaptured
+  `lifecycle-201` {
+    moments {
+      new {
+        html = "<p>broken</p><i></i>"
+      }
+    }
+    ssr = "<p>none</p><i></i>"
+  }
+
+  // a hook outside setup
+  `lifecycle-901` {
+    moments {
+      new {
+        html = "<p></p>"
+      }
+      new {
+        after = "wait 10"
+        html = "<p></p>"
+        warnings {
+          "onMounted is called when there is no active component instance to be associated with. Lifecycle injection APIs can only be used during execution of setup(). If you are using async setup(), make sure to register lifecycle hooks before the first await statement."
+        }
+      }
+    }
+  }
+}

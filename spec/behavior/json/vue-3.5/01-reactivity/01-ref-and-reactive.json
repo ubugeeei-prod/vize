@@ -1,0 +1,307 @@
+[
+  {
+    "id": "ref-and-reactive-101",
+    "group": "Updates",
+    "name": "a ref updates the text",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst count = ref(0)\n</script>\n\n<template>\n  <button @click=\"count++\">{{ count }}</button>\n</template>",
+    "steps": [
+      "click button",
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button>0</button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button>1</button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button>2</button>"
+      }
+    ]
+  },
+  {
+    "id": "ref-and-reactive-102",
+    "group": "Updates",
+    "name": "a property of a reactive object",
+    "input": "<script setup>\nimport { reactive } from \"vue\"\n\nconst state = reactive({ count: 0 })\n</script>\n\n<template>\n  <button @click=\"state.count++\">{{ state.count }}</button>\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button>0</button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button>1</button>"
+      }
+    ]
+  },
+  {
+    "id": "ref-and-reactive-103",
+    "group": "Updates",
+    "name": "a new property of a reactive object",
+    "input": "<script setup>\nimport { reactive } from \"vue\"\n\nconst state = reactive({})\n</script>\n\n<template>\n  <button @click=\"state.name = 'Evan'\">{{ state.name }}</button>\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button>Evan</button>"
+      }
+    ]
+  },
+  {
+    "id": "ref-and-reactive-104",
+    "group": "Updates",
+    "name": "a deleted property",
+    "input": "<script setup>\nimport { reactive } from \"vue\"\n\nconst state = reactive({ name: \"Evan\" })\n</script>\n\n<template>\n  <button @click=\"delete state.name\">{{ Object.keys(state) }}</button>\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button>[\n  \"name\"\n]</button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button>[]</button>"
+      }
+    ]
+  },
+  {
+    "id": "ref-and-reactive-105",
+    "group": "Updates",
+    "name": "an array index and its length",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst list = ref([\"a\", \"b\"])\n</script>\n\n<template>\n  <button @click=\"list[2] = 'c'\">{{ list.length }} {{ list.join() }}</button>\n  <p @click=\"list.length = 1\">cut</p>\n</template>",
+    "steps": [
+      "click button",
+      "click p"
+    ],
+    "moments": [
+      {
+        "html": "<button>2 a,b</button><p>cut</p>"
+      },
+      {
+        "after": "click button",
+        "html": "<button>3 a,b,c</button><p>cut</p>"
+      },
+      {
+        "after": "click p",
+        "html": "<button>1 a</button><p>cut</p>"
+      }
+    ]
+  },
+  {
+    "id": "ref-and-reactive-106",
+    "group": "Updates",
+    "name": "a map and a set",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst map = ref(new Map())\nconst set = ref(new Set())\n</script>\n\n<template>\n  <button @click=\"map.set('a', 1), set.add('b')\">{{ map.get(\"a\") }} {{ set.has(\"b\") }}</button>\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button> false</button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button>1 true</button>"
+      }
+    ]
+  },
+  {
+    "id": "ref-and-reactive-201",
+    "group": "Not reactive",
+    "name": "a plain variable does not update the text",
+    "input": "<script setup>\nlet count = 0\n</script>\n\n<template>\n  <button @click=\"count++\">{{ count }}</button>\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button>0</button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button>0</button>"
+      }
+    ]
+  },
+  {
+    "id": "ref-and-reactive-202",
+    "group": "Not reactive",
+    "name": "a property that was destructured",
+    "input": "<script setup>\nimport { reactive } from \"vue\"\n\nconst state = reactive({ count: 0 })\nconst { count } = state\n</script>\n\n<template>\n  <button @click=\"state.count++\">{{ count }} {{ state.count }}</button>\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button>0 0</button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button>0 1</button>"
+      }
+    ]
+  },
+  {
+    "id": "ref-and-reactive-203",
+    "group": "Not reactive",
+    "name": "a nested change of a shallowRef, and triggerRef",
+    "input": "<script setup>\nimport { shallowRef, triggerRef } from \"vue\"\n\nconst user = shallowRef({ name: \"Evan\" })\nconst trigger = () => triggerRef(user)\n</script>\n\n<template>\n  <button @click=\"user.name = 'Anthony'\">{{ user.name }}</button>\n  <p @click=\"trigger\">trigger</p>\n</template>",
+    "steps": [
+      "click button",
+      "click p"
+    ],
+    "moments": [
+      {
+        "html": "<button>Evan</button><p>trigger</p>"
+      },
+      {
+        "after": "click button",
+        "html": "<button>Evan</button><p>trigger</p>"
+      },
+      {
+        "after": "click p",
+        "html": "<button>Anthony</button><p>trigger</p>"
+      }
+    ]
+  },
+  {
+    "id": "ref-and-reactive-204",
+    "group": "Not reactive",
+    "name": "the same value again does not render",
+    "input": "<script setup>\nimport { onUpdated, ref } from \"vue\"\n\nconst count = ref(0)\nonUpdated(() => console.log(\"updated\"))\n</script>\n\n<template>\n  <button @click=\"count = 0\">{{ count }}</button>\n  <p @click=\"count = 1\">one</p>\n</template>",
+    "steps": [
+      "click button",
+      "click p"
+    ],
+    "moments": [
+      {
+        "html": "<button>0</button><p>one</p>"
+      },
+      {
+        "after": "click button",
+        "html": "<button>0</button><p>one</p>"
+      },
+      {
+        "after": "click p",
+        "html": "<button>1</button><p>one</p>",
+        "log": [
+          "updated"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ref-and-reactive-301",
+    "group": "Identity",
+    "name": "the same object has one proxy",
+    "input": "<script setup>\nimport { reactive } from \"vue\"\n\nconst raw = {}\nconsole.log(reactive(raw) === reactive(raw), reactive(raw) === raw)\n</script>\n\n<template>\n  <p />\n</template>",
+    "moments": [
+      {
+        "html": "<p></p>",
+        "log": [
+          "true false"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ref-and-reactive-302",
+    "group": "Identity",
+    "name": "a ref in a reactive object is one value",
+    "input": "<script setup>\nimport { reactive, ref } from \"vue\"\n\nconst count = ref(0)\nconst state = reactive({ count })\n</script>\n\n<template>\n  <button @click=\"state.count++\">{{ count }}</button>\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button>0</button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button>1</button>"
+      }
+    ]
+  },
+  {
+    "id": "ref-and-reactive-303",
+    "group": "Identity",
+    "name": "toRef writes to its source",
+    "input": "<script setup>\nimport { reactive, toRef } from \"vue\"\n\nconst state = reactive({ count: 0 })\nconst count = toRef(state, \"count\")\n</script>\n\n<template>\n  <button @click=\"count++\">{{ state.count }}</button>\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button>0</button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button>1</button>"
+      }
+    ]
+  },
+  {
+    "id": "ref-and-reactive-304",
+    "group": "Identity",
+    "name": "includes finds the raw object",
+    "input": "<script setup>\nimport { reactive } from \"vue\"\n\nconst item = {}\nconst list = reactive([item])\nconsole.log(list.includes(item), list.indexOf(item), list[0] === item)\n</script>\n\n<template>\n  <p />\n</template>",
+    "moments": [
+      {
+        "html": "<p></p>",
+        "log": [
+          "true 0 false"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ref-and-reactive-901",
+    "group": "Warnings",
+    "name": "write to a readonly object",
+    "input": "<script setup>\nimport { readonly, reactive } from \"vue\"\n\nconst state = readonly(reactive({ count: 0 }))\n</script>\n\n<template>\n  <button @click=\"state.count++\">{{ state.count }}</button>\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button>0</button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button>0</button>",
+        "warnings": [
+          "Set operation on key \"count\" failed: target is readonly."
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ref-and-reactive-902",
+    "group": "Warnings",
+    "name": "reactive of a number",
+    "input": "<script setup>\nimport { reactive } from \"vue\"\n\nconsole.log(reactive(1))\n</script>\n\n<template>\n  <p />\n</template>",
+    "moments": [
+      {
+        "html": "<p></p>",
+        "log": [
+          "1"
+        ],
+        "warnings": [
+          "value cannot be made reactive: 1"
+        ]
+      }
+    ]
+  }
+]

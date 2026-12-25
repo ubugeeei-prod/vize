@@ -1,0 +1,44 @@
+/// What the cases of one topic show and do in one release of Vue.
+open module vue.spec.behavior.Results
+
+import "Topic.pkl"
+
+/// What there is to see at the start, or after a step.
+class Moment {
+  /// The step before it; absent at the start.
+  after: String?
+
+  /// The DOM, without comments, with sorted attributes, and with the live state of
+  /// form controls.
+  html: String
+
+  /// What the component wrote with `console.log` since the moment before.
+  log: List<String>?
+
+  /// The first line of each warning of Vue since the moment before.
+  warnings: List<String>?
+}
+
+/// The inputs these results belong to.
+hidden topic: Topic
+
+/// The result of each case, by the id of the case.
+///
+/// `moments` is the answer of Vapor and of the virtual DOM. When they do not agree,
+/// there is `vapor` and `vdom` instead. `ssr` is the HTML of the server, when that is
+/// not what the browser shows at the start.
+results: Dynamic(toMap().keys == topic.cases.map((item) -> item.id).toSet())
+
+local function toMoment(value: Dynamic): Moment = new {
+  after = value.getPropertyOrNull("after")
+  html = value.html
+  log = value.getPropertyOrNull("log")?.toList()
+  warnings = value.getPropertyOrNull("warnings")?.toList()
+}
+
+output {
+  value = topic.cases.map((item) ->
+    item.toMap() + results.getProperty(item.id).toMap().mapValues((_, value) ->
+      if (value is String) value else value.toList().map((moment) -> toMoment(moment))))
+  renderer = new JsonRenderer { omitNullProperties = true }
+}

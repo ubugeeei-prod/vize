@@ -1,0 +1,375 @@
+[
+  {
+    "id": "v-model-101",
+    "group": "Text",
+    "name": "an input",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst name = ref(\"a\")\n</script>\n\n<template>\n  <input v-model=\"name\" />\n  <p @click=\"name = 'reset'\">{{ name }}</p>\n</template>",
+    "steps": [
+      "type input = Evan",
+      "click p"
+    ],
+    "moments": [
+      {
+        "html": "<input value=\"a\"><p>a</p>"
+      },
+      {
+        "after": "type input = Evan",
+        "html": "<input value=\"Evan\"><p>Evan</p>"
+      },
+      {
+        "after": "click p",
+        "html": "<input value=\"reset\"><p>reset</p>"
+      }
+    ]
+  },
+  {
+    "id": "v-model-102",
+    "group": "Text",
+    "name": "a textarea",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst text = ref(\"a\")\n</script>\n\n<template>\n  <textarea v-model=\"text\" />\n  <p>{{ text }}</p>\n</template>",
+    "steps": [
+      "type textarea = b"
+    ],
+    "moments": [
+      {
+        "html": "<textarea value=\"a\"></textarea><p>a</p>"
+      },
+      {
+        "after": "type textarea = b",
+        "html": "<textarea value=\"b\"></textarea><p>b</p>"
+      }
+    ]
+  },
+  {
+    "id": "v-model-103",
+    "group": "Text",
+    "name": "lazy",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst name = ref(\"\")\n</script>\n\n<template>\n  <input v-model.lazy=\"name\" />\n  <p>{{ name }}</p>\n</template>",
+    "steps": [
+      "type input = a",
+      "change input = b"
+    ],
+    "moments": [
+      {
+        "html": "<input><p></p>"
+      },
+      {
+        "after": "type input = a",
+        "html": "<input value=\"a\"><p></p>"
+      },
+      {
+        "after": "change input = b",
+        "html": "<input value=\"b\"><p>b</p>"
+      }
+    ]
+  },
+  {
+    "id": "v-model-104",
+    "group": "Text",
+    "name": "number",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst size = ref(0)\n</script>\n\n<template>\n  <input v-model.number=\"size\" />\n  <p>{{ typeof size }} {{ size }}</p>\n</template>",
+    "steps": [
+      "type input = 12",
+      "type input = 12px",
+      "type input = none"
+    ],
+    "moments": [
+      {
+        "html": "<input value=\"0\"><p>number 0</p>"
+      },
+      {
+        "after": "type input = 12",
+        "html": "<input value=\"12\"><p>number 12</p>"
+      },
+      {
+        "after": "type input = 12px",
+        "html": "<input value=\"12px\"><p>number 12</p>"
+      },
+      {
+        "after": "type input = none",
+        "html": "<input value=\"none\"><p>string none</p>"
+      }
+    ]
+  },
+  {
+    "id": "v-model-105",
+    "group": "Text",
+    "name": "trim",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst name = ref(\"\")\n</script>\n\n<template>\n  <input v-model.trim=\"name\" />\n  <p>[{{ name }}]</p>\n</template>",
+    "steps": [
+      "type input =   a b  "
+    ],
+    "moments": [
+      {
+        "html": "<input><p>[]</p>"
+      },
+      {
+        "after": "type input =   a b  ",
+        "html": "<input value=\"  a b  \"><p>[a b]</p>"
+      }
+    ]
+  },
+  {
+    "id": "v-model-106",
+    "group": "Text",
+    "name": "an input of type number",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst size = ref(0)\n</script>\n\n<template>\n  <input v-model=\"size\" type=\"number\" />\n  <p>{{ typeof size }} {{ size }}</p>\n</template>",
+    "steps": [
+      "type input = 12"
+    ],
+    "moments": [
+      {
+        "html": "<input type=\"number\" value=\"0\"><p>number 0</p>"
+      },
+      {
+        "after": "type input = 12",
+        "html": "<input type=\"number\" value=\"12\"><p>number 12</p>"
+      }
+    ]
+  },
+  {
+    "id": "v-model-201",
+    "group": "Checkbox and radio",
+    "name": "a boolean",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst on = ref(false)\n</script>\n\n<template>\n  <input v-model=\"on\" type=\"checkbox\" />\n  <p>{{ on }}</p>\n</template>",
+    "steps": [
+      "click input",
+      "click input"
+    ],
+    "moments": [
+      {
+        "html": "<input type=\"checkbox\"><p>false</p>"
+      },
+      {
+        "after": "click input",
+        "html": "<input checked type=\"checkbox\"><p>true</p>"
+      },
+      {
+        "after": "click input",
+        "html": "<input type=\"checkbox\"><p>false</p>"
+      }
+    ]
+  },
+  {
+    "id": "v-model-202",
+    "group": "Checkbox and radio",
+    "name": "an array",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst picked = ref([\"b\"])\n</script>\n\n<template>\n  <input v-model=\"picked\" type=\"checkbox\" value=\"a\" />\n  <input v-model=\"picked\" type=\"checkbox\" value=\"b\" />\n  <p>{{ picked.join() }}</p>\n</template>",
+    "steps": [
+      "click [value=\"a\"]",
+      "click [value=\"b\"]"
+    ],
+    "moments": [
+      {
+        "html": "<input type=\"checkbox\" value=\"a\"><input checked type=\"checkbox\" value=\"b\"><p>b</p>"
+      },
+      {
+        "after": "click [value=\"a\"]",
+        "html": "<input checked type=\"checkbox\" value=\"a\"><input checked type=\"checkbox\" value=\"b\"><p>b,a</p>"
+      },
+      {
+        "after": "click [value=\"b\"]",
+        "html": "<input checked type=\"checkbox\" value=\"a\"><input type=\"checkbox\" value=\"b\"><p>a</p>"
+      }
+    ]
+  },
+  {
+    "id": "v-model-203",
+    "group": "Checkbox and radio",
+    "name": "true-value and false-value",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst answer = ref(\"no\")\n</script>\n\n<template>\n  <input v-model=\"answer\" type=\"checkbox\" true-value=\"yes\" false-value=\"no\" />\n  <p>{{ answer }}</p>\n</template>",
+    "steps": [
+      "click input",
+      "click input"
+    ],
+    "moments": [
+      {
+        "html": "<input false-value=\"no\" true-value=\"yes\" type=\"checkbox\"><p>no</p>"
+      },
+      {
+        "after": "click input",
+        "html": "<input checked false-value=\"no\" true-value=\"yes\" type=\"checkbox\"><p>yes</p>"
+      },
+      {
+        "after": "click input",
+        "html": "<input false-value=\"no\" true-value=\"yes\" type=\"checkbox\"><p>no</p>"
+      }
+    ],
+    "ssr": "<input type=\"checkbox\"><p>no</p>"
+  },
+  {
+    "id": "v-model-204",
+    "group": "Checkbox and radio",
+    "name": "radio",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst picked = ref(\"a\")\n</script>\n\n<template>\n  <input v-model=\"picked\" type=\"radio\" value=\"a\" />\n  <input v-model=\"picked\" type=\"radio\" value=\"b\" />\n  <p>{{ picked }}</p>\n</template>",
+    "steps": [
+      "click [value=\"b\"]"
+    ],
+    "moments": [
+      {
+        "html": "<input checked type=\"radio\" value=\"a\"><input type=\"radio\" value=\"b\"><p>a</p>"
+      },
+      {
+        "after": "click [value=\"b\"]",
+        "html": "<input type=\"radio\" value=\"a\"><input checked type=\"radio\" value=\"b\"><p>b</p>"
+      }
+    ]
+  },
+  {
+    "id": "v-model-301",
+    "group": "Select",
+    "name": "one option",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst picked = ref(\"b\")\n</script>\n\n<template>\n  <select v-model=\"picked\"><option value=\"a\">A</option><option value=\"b\">B</option></select>\n  <p>{{ picked }}</p>\n</template>",
+    "steps": [
+      "select select = a"
+    ],
+    "moments": [
+      {
+        "html": "<select><option value=\"a\">A</option><option selected value=\"b\">B</option></select><p>b</p>"
+      },
+      {
+        "after": "select select = a",
+        "html": "<select><option selected value=\"a\">A</option><option value=\"b\">B</option></select><p>a</p>"
+      }
+    ]
+  },
+  {
+    "id": "v-model-302",
+    "group": "Select",
+    "name": "options without a value attribute",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst picked = ref(\"b\")\n</script>\n\n<template>\n  <select v-model=\"picked\"><option>a</option><option>b</option></select>\n  <p>{{ picked }}</p>\n</template>",
+    "steps": [
+      "select select = a"
+    ],
+    "moments": [
+      {
+        "html": "<select><option>a</option><option selected>b</option></select><p>b</p>"
+      },
+      {
+        "after": "select select = a",
+        "html": "<select><option selected>a</option><option>b</option></select><p>a</p>"
+      }
+    ],
+    "ssr": "<select><option selected>a</option><option>b</option></select><p>b</p>"
+  },
+  {
+    "id": "v-model-303",
+    "group": "Select",
+    "name": "a value that is an object",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst users = [{ name: \"a\" }, { name: \"b\" }]\nconst picked = ref(users[1])\n</script>\n\n<template>\n  <select v-model=\"picked\"><option v-for=\"user in users\" :value=\"user\">{{ user.name }}</option></select>\n  <p>{{ picked.name }}</p>\n</template>",
+    "moments": [
+      {
+        "html": "<select><option value=\"[object Object]\">a</option><option selected value=\"[object Object]\">b</option></select><p>b</p>"
+      }
+    ],
+    "ssr": "<select><option>a</option><option selected>b</option></select><p>b</p>"
+  },
+  {
+    "id": "v-model-401",
+    "group": "On a component",
+    "name": "defineModel",
+    "input": "<script setup>\nimport { ref } from \"vue\"\nimport Field from \"./Field.vue\"\n\nconst name = ref(\"a\")\n</script>\n\n<template>\n  <Field v-model=\"name\" />\n  <p>{{ name }}</p>\n</template>",
+    "files": {
+      "Field.vue": "<script setup>\nconst model = defineModel()\n</script>\n\n<template>\n  <input v-model=\"model\" />\n</template>"
+    },
+    "steps": [
+      "type input = b"
+    ],
+    "moments": [
+      {
+        "html": "<input value=\"a\"><p>a</p>"
+      },
+      {
+        "after": "type input = b",
+        "html": "<input value=\"b\"><p>b</p>"
+      }
+    ]
+  },
+  {
+    "id": "v-model-402",
+    "group": "On a component",
+    "name": "without a parent value the model is local",
+    "input": "<script setup>\nimport Field from \"./Field.vue\"\n</script>\n\n<template>\n  <Field />\n</template>",
+    "files": {
+      "Field.vue": "<script setup>\nconst model = defineModel({ default: 1 })\n</script>\n\n<template>\n  <button @click=\"model++\">{{ model }}</button>\n</template>"
+    },
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button>1</button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button>2</button>"
+      }
+    ]
+  },
+  {
+    "id": "v-model-403",
+    "group": "On a component",
+    "name": "a name",
+    "input": "<script setup>\nimport { ref } from \"vue\"\nimport Field from \"./Field.vue\"\n\nconst title = ref(\"a\")\n</script>\n\n<template>\n  <Field v-model:title=\"title\" />\n  <p>{{ title }}</p>\n</template>",
+    "files": {
+      "Field.vue": "<script setup>\nconst title = defineModel(\"title\")\n</script>\n\n<template>\n  <button @click=\"title += 'a'\" />\n</template>"
+    },
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><p>a</p>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><p>aa</p>"
+      }
+    ]
+  },
+  {
+    "id": "v-model-404",
+    "group": "On a component",
+    "name": "modifiers and set",
+    "input": "<script setup>\nimport { ref } from \"vue\"\nimport Field from \"./Field.vue\"\n\nconst name = ref(\"a\")\n</script>\n\n<template>\n  <Field v-model.upper=\"name\" />\n  <p>{{ name }}</p>\n</template>",
+    "files": {
+      "Field.vue": "<script setup>\nconst [model, modifiers] = defineModel({\n  set: (value) => (modifiers.upper ? value.toUpperCase() : value),\n})\n</script>\n\n<template>\n  <input v-model=\"model\" />\n</template>"
+    },
+    "steps": [
+      "type input = b"
+    ],
+    "moments": [
+      {
+        "html": "<input value=\"a\"><p>a</p>"
+      },
+      {
+        "after": "type input = b",
+        "html": "<input value=\"B\"><p>B</p>"
+      }
+    ]
+  },
+  {
+    "id": "v-model-405",
+    "group": "On a component",
+    "name": "the prop and the event behind it",
+    "input": "<script setup>\nimport Field from \"./Field.vue\"\n</script>\n\n<template>\n  <Field :model-value=\"'a'\" @update:model-value=\"console.log($event)\" />\n</template>",
+    "files": {
+      "Field.vue": "<script setup>\ndefineProps([\"modelValue\"])\ndefineEmits([\"update:modelValue\"])\n</script>\n\n<template>\n  <button @click=\"$emit('update:modelValue', 'b')\">{{ modelValue }}</button>\n</template>"
+    },
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button>a</button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button>a</button>",
+        "log": [
+          "b"
+        ]
+      }
+    ]
+  }
+]

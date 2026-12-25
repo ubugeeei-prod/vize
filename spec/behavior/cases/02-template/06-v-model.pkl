@@ -1,0 +1,418 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Text` {
+    `101 an input` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const name = ref("a")
+        </script>
+
+        <template>
+          <input v-model="name" />
+          <p @click="name = 'reset'">{{ name }}</p>
+        </template>
+        """
+      steps {
+        "type input = Evan"
+        "click p"
+      }
+    }
+
+    `102 a textarea` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const text = ref("a")
+        </script>
+
+        <template>
+          <textarea v-model="text" />
+          <p>{{ text }}</p>
+        </template>
+        """
+      steps {
+        "type textarea = b"
+      }
+    }
+
+    `103 lazy` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const name = ref("")
+        </script>
+
+        <template>
+          <input v-model.lazy="name" />
+          <p>{{ name }}</p>
+        </template>
+        """
+      steps {
+        "type input = a"
+        "change input = b"
+      }
+    }
+
+    `104 number` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const size = ref(0)
+        </script>
+
+        <template>
+          <input v-model.number="size" />
+          <p>{{ typeof size }} {{ size }}</p>
+        </template>
+        """
+      steps {
+        "type input = 12"
+        "type input = 12px"
+        "type input = none"
+      }
+    }
+
+    `105 trim` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const name = ref("")
+        </script>
+
+        <template>
+          <input v-model.trim="name" />
+          <p>[{{ name }}]</p>
+        </template>
+        """
+      steps {
+        "type input =   a b  "
+      }
+    }
+
+    `106 an input of type number` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const size = ref(0)
+        </script>
+
+        <template>
+          <input v-model="size" type="number" />
+          <p>{{ typeof size }} {{ size }}</p>
+        </template>
+        """
+      steps {
+        "type input = 12"
+      }
+    }
+  }
+
+  `2 Checkbox and radio` {
+    `201 a boolean` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const on = ref(false)
+        </script>
+
+        <template>
+          <input v-model="on" type="checkbox" />
+          <p>{{ on }}</p>
+        </template>
+        """
+      steps {
+        "click input"
+        "click input"
+      }
+    }
+
+    `202 an array` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const picked = ref(["b"])
+        </script>
+
+        <template>
+          <input v-model="picked" type="checkbox" value="a" />
+          <input v-model="picked" type="checkbox" value="b" />
+          <p>{{ picked.join() }}</p>
+        </template>
+        """
+      steps {
+        #"click [value="a"]"#
+        #"click [value="b"]"#
+      }
+    }
+
+    `203 true-value and false-value` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const answer = ref("no")
+        </script>
+
+        <template>
+          <input v-model="answer" type="checkbox" true-value="yes" false-value="no" />
+          <p>{{ answer }}</p>
+        </template>
+        """
+      steps {
+        "click input"
+        "click input"
+      }
+    }
+
+    `204 radio` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const picked = ref("a")
+        </script>
+
+        <template>
+          <input v-model="picked" type="radio" value="a" />
+          <input v-model="picked" type="radio" value="b" />
+          <p>{{ picked }}</p>
+        </template>
+        """
+      steps {
+        #"click [value="b"]"#
+      }
+    }
+  }
+
+  `3 Select` {
+    `301 one option` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const picked = ref("b")
+        </script>
+
+        <template>
+          <select v-model="picked"><option value="a">A</option><option value="b">B</option></select>
+          <p>{{ picked }}</p>
+        </template>
+        """
+      steps {
+        "select select = a"
+      }
+    }
+
+    `302 options without a value attribute` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const picked = ref("b")
+        </script>
+
+        <template>
+          <select v-model="picked"><option>a</option><option>b</option></select>
+          <p>{{ picked }}</p>
+        </template>
+        """
+      steps {
+        "select select = a"
+      }
+    }
+
+    `303 a value that is an object` =
+      """
+      <script setup>
+      import { ref } from "vue"
+
+      const users = [{ name: "a" }, { name: "b" }]
+      const picked = ref(users[1])
+      </script>
+
+      <template>
+        <select v-model="picked"><option v-for="user in users" :value="user">{{ user.name }}</option></select>
+        <p>{{ picked.name }}</p>
+      </template>
+      """
+  }
+
+  `4 On a component` {
+    `401 defineModel` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+        import Field from "./Field.vue"
+
+        const name = ref("a")
+        </script>
+
+        <template>
+          <Field v-model="name" />
+          <p>{{ name }}</p>
+        </template>
+        """
+      files {
+        `Field.vue` =
+          """
+          <script setup>
+          const model = defineModel()
+          </script>
+
+          <template>
+            <input v-model="model" />
+          </template>
+          """
+      }
+      steps {
+        "type input = b"
+      }
+    }
+
+    `402 without a parent value the model is local` {
+      input =
+        """
+        <script setup>
+        import Field from "./Field.vue"
+        </script>
+
+        <template>
+          <Field />
+        </template>
+        """
+      files {
+        `Field.vue` =
+          """
+          <script setup>
+          const model = defineModel({ default: 1 })
+          </script>
+
+          <template>
+            <button @click="model++">{{ model }}</button>
+          </template>
+          """
+      }
+      steps {
+        "click button"
+      }
+    }
+
+    `403 a name` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+        import Field from "./Field.vue"
+
+        const title = ref("a")
+        </script>
+
+        <template>
+          <Field v-model:title="title" />
+          <p>{{ title }}</p>
+        </template>
+        """
+      files {
+        `Field.vue` =
+          """
+          <script setup>
+          const title = defineModel("title")
+          </script>
+
+          <template>
+            <button @click="title += 'a'" />
+          </template>
+          """
+      }
+      steps {
+        "click button"
+      }
+    }
+
+    `404 modifiers and set` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+        import Field from "./Field.vue"
+
+        const name = ref("a")
+        </script>
+
+        <template>
+          <Field v-model.upper="name" />
+          <p>{{ name }}</p>
+        </template>
+        """
+      files {
+        `Field.vue` =
+          """
+          <script setup>
+          const [model, modifiers] = defineModel({
+            set: (value) => (modifiers.upper ? value.toUpperCase() : value),
+          })
+          </script>
+
+          <template>
+            <input v-model="model" />
+          </template>
+          """
+      }
+      steps {
+        "type input = b"
+      }
+    }
+
+    `405 the prop and the event behind it` {
+      input =
+        """
+        <script setup>
+        import Field from "./Field.vue"
+        </script>
+
+        <template>
+          <Field :model-value="'a'" @update:model-value="console.log($event)" />
+        </template>
+        """
+      files {
+        `Field.vue` =
+          """
+          <script setup>
+          defineProps(["modelValue"])
+          defineEmits(["update:modelValue"])
+          </script>
+
+          <template>
+            <button @click="$emit('update:modelValue', 'b')">{{ modelValue }}</button>
+          </template>
+          """
+      }
+      steps {
+        "click button"
+      }
+    }
+  }
+}

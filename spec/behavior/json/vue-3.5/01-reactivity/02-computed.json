@@ -1,0 +1,148 @@
+[
+  {
+    "id": "computed-101",
+    "group": "Values",
+    "name": "a computed follows its source",
+    "input": "<script setup>\nimport { computed, ref } from \"vue\"\n\nconst count = ref(1)\nconst double = computed(() => count.value * 2)\n</script>\n\n<template>\n  <button @click=\"count++\">{{ double }}</button>\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button>2</button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button>4</button>"
+      }
+    ]
+  },
+  {
+    "id": "computed-102",
+    "group": "Values",
+    "name": "a writable computed",
+    "input": "<script setup>\nimport { computed, ref } from \"vue\"\n\nconst count = ref(1)\nconst double = computed({\n  get: () => count.value * 2,\n  set: (value) => (count.value = value / 2),\n})\n</script>\n\n<template>\n  <button @click=\"double = 10\">{{ count }} {{ double }}</button>\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button>1 2</button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button>5 10</button>"
+      }
+    ]
+  },
+  {
+    "id": "computed-201",
+    "group": "When it runs",
+    "name": "only when it is read, and once",
+    "input": "<script setup>\nimport { computed, ref } from \"vue\"\n\nconst count = ref(1)\nconst double = computed(() => {\n  console.log(\"run\")\n  return count.value * 2\n})\nconsole.log(\"before\")\ndouble.value\ndouble.value\n</script>\n\n<template>\n  <p />\n</template>",
+    "moments": [
+      {
+        "html": "<p></p>",
+        "log": [
+          "before",
+          "run"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "computed-202",
+    "group": "When it runs",
+    "name": "not for a source it did not read",
+    "input": "<script setup>\nimport { computed, ref } from \"vue\"\n\nconst on = ref(false)\nconst count = ref(0)\nconst text = computed(() => {\n  console.log(\"run\")\n  return on.value ? count.value : \"off\"\n})\n</script>\n\n<template>\n  <button @click=\"count++\">{{ text }}</button>\n  <p @click=\"on = true\">on</p>\n</template>",
+    "steps": [
+      "click button",
+      "click p",
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button>off</button><p>on</p>",
+        "log": [
+          "run"
+        ]
+      },
+      {
+        "after": "click button",
+        "html": "<button>off</button><p>on</p>"
+      },
+      {
+        "after": "click p",
+        "html": "<button>1</button><p>on</p>",
+        "log": [
+          "run"
+        ]
+      },
+      {
+        "after": "click button",
+        "html": "<button>2</button><p>on</p>",
+        "log": [
+          "run"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "computed-203",
+    "group": "When it runs",
+    "name": "an equal result does not render again",
+    "input": "<script setup>\nimport { computed, onUpdated, ref } from \"vue\"\n\nconst count = ref(1)\nconst positive = computed(() => count.value > 0)\nonUpdated(() => console.log(\"updated\"))\n</script>\n\n<template>\n  <button @click=\"count++\">{{ positive }}</button>\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button>true</button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button>true</button>"
+      }
+    ]
+  },
+  {
+    "id": "computed-204",
+    "group": "When it runs",
+    "name": "the getter gets the previous value",
+    "input": "<script setup>\nimport { computed, ref } from \"vue\"\n\nconst count = ref(3)\nconst highest = computed((previous) => Math.max(previous ?? 0, count.value))\n</script>\n\n<template>\n  <button @click=\"count = 1\">{{ highest }}</button>\n  <p @click=\"count = 5\">five</p>\n</template>",
+    "steps": [
+      "click button",
+      "click p"
+    ],
+    "moments": [
+      {
+        "html": "<button>3</button><p>five</p>"
+      },
+      {
+        "after": "click button",
+        "html": "<button>3</button><p>five</p>"
+      },
+      {
+        "after": "click p",
+        "html": "<button>5</button><p>five</p>"
+      }
+    ]
+  },
+  {
+    "id": "computed-901",
+    "group": "Warnings",
+    "name": "write to a computed without a setter",
+    "input": "<script setup>\nimport { computed } from \"vue\"\n\nconst one = computed(() => 1)\none.value = 2\nconsole.log(one.value)\n</script>\n\n<template>\n  <p />\n</template>",
+    "moments": [
+      {
+        "html": "<p></p>",
+        "log": [
+          "1"
+        ],
+        "warnings": [
+          "Write operation failed: computed value is readonly"
+        ]
+      }
+    ]
+  }
+]
