@@ -134,7 +134,7 @@ export function sdk4CleanupFixture(version = "2.0.0-beta.4") {
     observerDependencies: [
       { path: helper, sha256: "9bc79324540fd1b37f649f102fa2ed90a09aaf53eca1765f799cb6bc1fe88d40" },
     ],
-    testExecutable: "/mock/vize_typechecker",
+    testExecutable: "/mock/vize_typechecker_client",
     attached: f.attached,
   };
   object(source.attached).observerInputDependencies = [
@@ -187,11 +187,11 @@ export function sdk4CleanupFixture(version = "2.0.0-beta.4") {
   artifacts.push(
     {
       reason: "compiler-artifact",
-      package_id: "path+file:///mock#vize_typechecker@0.1.0",
+      package_id: "path+file:///mock#vize_typechecker_client@0.1.0",
       manifest_path: "/mock/Cargo.toml",
-      target: { name: "vize_typechecker", kind: ["lib"] },
+      target: { name: "vize_typechecker_client", kind: ["lib"] },
       profile: { test: true },
-      executable: "/mock/vize_typechecker",
+      executable: "/mock/vize_typechecker_client",
     },
     { reason: "build-finished", success: true },
   );
