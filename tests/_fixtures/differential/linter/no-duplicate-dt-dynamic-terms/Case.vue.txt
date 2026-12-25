@@ -1,0 +1,38 @@
+<script setup lang="ts">
+defineProps<{ first: string; second: string; compact: boolean; wide: boolean }>();
+</script>
+
+<template>
+  <dl>
+    <dt>Item {{ first }}</dt>
+    <dd>1</dd>
+    <dt>Item {{ second }}</dt>
+    <dd>2</dd>
+    <dt>Size <b>{{ first }}</b></dt>
+    <dd>3</dd>
+    <dt>Size <b>{{ second }}</b></dt>
+    <dd>4</dd>
+  </dl>
+  <dl>
+    <dt v-if="compact">Name</dt>
+    <!-- the same term in another layout -->
+    <dt v-else-if="wide" class="wide">Name</dt>
+    <dt v-else class="plain">Name</dt>
+    <dd>5</dd>
+    <dt data-repeated>Name</dt>
+    <dd>6</dd>
+  </dl>
+  <dl>
+    <dt v-if="compact">Color</dt>
+    <dt data-repeated v-if="wide">Color</dt>
+    <dd>7</dd>
+  </dl>
+  <dl>
+    <dt>Weight</dt>
+    <dd>8</dd>
+    <dt data-repeated>Weight</dt>
+    <dd>9</dd>
+    <dt data-repeated><!-- repeated --> Weight</dt>
+    <dd>10</dd>
+  </dl>
+</template>
