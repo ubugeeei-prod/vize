@@ -121,7 +121,7 @@ test("Node engine floors preserve lower alternatives and refuse unknown range sy
 function readNpmPackages(): Array<{ packageDir: string; packageJson: PackageJson }> {
   // `@vizejs/composable` and the unpublished UI libraries ask for Node 24.
   const packages = javascriptPackageDirectories(root).filter(
-    (packageDir) => !/^ui\/(?:compose\/core$|lib\/)/u.test(packageDir),
+    (packageDir) => !/^(?:compose\/core$|ui\/lib\/)/u.test(packageDir),
   );
   return packages.map((packageDir) => {
     const packageJson = JSON.parse(

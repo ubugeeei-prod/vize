@@ -123,7 +123,7 @@ export function planSourceChecks(
       result.rust = true;
       result.js = true;
       if (
-        /^(compiler\/(?!ast\/)|next\/|shared\/lib(_derive)?\/|Cargo\.(toml|lock)$|rust-toolchain\.toml$)/.test(
+        /^(compiler\/(?!template\/ast\/)|next\/|shared\/lib(_derive)?\/|Cargo\.(toml|lock)$|rust-toolchain\.toml$)/.test(
           path,
         )
       ) {

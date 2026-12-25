@@ -27,7 +27,7 @@ import {
 
 void test("ci capture retains original one-build arguments; substituted commands fail", () => {
   const original =
-    "napi build --platform --profile ci --manifest-path ../ffi/Cargo.toml -p vize_ffi --features napi,legacy --output-dir .";
+    "napi build --platform --profile ci --manifest-path ../core/Cargo.toml -p vize_ffi --features napi,legacy --output-dir .";
   assert.deepEqual(ciBuildCommand.slice(0, -3), original.split(" "));
   validateCiBuildCommand(ciBuildCommand);
   for (const [index, value] of [

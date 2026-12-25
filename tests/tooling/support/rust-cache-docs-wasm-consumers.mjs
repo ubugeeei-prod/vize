@@ -286,7 +286,7 @@ function verifyRecipes(root, docs, e2e) {
     "--profile",
     "ci",
     "--manifest-path",
-    "../ffi/Cargo.toml",
+    "../core/Cargo.toml",
     "-p",
     "vize_ffi",
     "--features",

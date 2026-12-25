@@ -247,7 +247,7 @@ void test("the actual default native producer executes only its unchanged NAPI a
         "--profile",
         "ci",
         "--manifest-path",
-        "../ffi/Cargo.toml",
+        "../core/Cargo.toml",
         "-p",
         "vize_ffi",
         "--features",
