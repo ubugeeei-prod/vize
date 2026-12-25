@@ -34,8 +34,8 @@ pub(super) fn collect_generated_named_bindings<'a>(
 
 /// vue-tsc checks the last authored class when a component has both
 /// `class` and `:class`. Vue normalizes the merged classes at runtime, so
-/// checking an intermediate array against a string prop is spurious (#14922).
-/// A later static style also takes precedence over a bound style (#13236).
+/// checking an intermediate array against a string prop is spurious.
+/// A later static style also takes precedence over a bound style.
 pub(crate) fn overridden_component_binding(usage: &ComponentUsage, prop: &PassedProp) -> bool {
     if prop.name_is_dynamic || !matches!(prop.name.as_str(), "class" | "style") {
         return false;
