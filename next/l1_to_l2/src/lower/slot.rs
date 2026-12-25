@@ -94,12 +94,7 @@ pub(crate) fn lower_slot<'a>(
                         }
                     }
                 }
-                Head::Bind => bindings.push(lower_bind(
-                    cx,
-                    attr,
-                    directive,
-                    matches!(directive.arg, Some(Arg::Static("name"))),
-                )),
+                Head::Bind => bindings.push(lower_bind(cx, attr, directive, "slot")),
                 Head::On => bindings.push(lower_on(cx, attr, directive)),
                 Head::Html => {
                     if let Some(op) = super::html::lower_html(cx, attr, directive) {
