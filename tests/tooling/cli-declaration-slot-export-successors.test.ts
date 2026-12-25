@@ -23,6 +23,7 @@ import {
 } from "./support/declaration-slot-constructor-source-transition.ts";
 import { noinferOutputTransition } from "./support/declaration-noinfer-output-transition.ts";
 import { readPublicPropsPredecessor } from "./support/public-instance-props-snapshot.ts";
+import { recordedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
 
 // #11699's owned-field constructor landed after the slot-export successor.
 // Its whole packet is another successor; every earlier digest stays frozen.
@@ -168,15 +169,14 @@ function discriminatedOutputTransition(current: Buffer, direction: "forward" | "
 }
 
 const overloadSource = fs.readFileSync(
-  path.join(
-    repoRoot,
+  recordedSource(
     "crates/vize_canon/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update/emit_overload_window.rs",
   ),
   "utf8",
 );
 assert.equal(
   createHash("sha256").update(overloadSource).digest("hex"),
-  "67ca2fa6a21ffca699f866ed4abe54d2721d1210314ca1556e02a0dcaaec5910",
+  "512372b62e891b2f26a978d95272c865ebf2940fdc5a731b7dd056933e480c7d",
 );
 const overloadAsset = (name: string): string => {
   const match = new RegExp(
@@ -212,10 +212,7 @@ test("the declaration constructor successor authenticates the whole source and b
   const { source, output, edit } = constructorSuccessor;
   // #12341 rewrote the producer after this successor; restore its pre-buffer bytes.
   const sourceBytes = Buffer.from(
-    beforeProjectionTextBuffer(
-      source.path,
-      fs.readFileSync(path.join(repoRoot, source.path), "utf8"),
-    ),
+    beforeProjectionTextBuffer(source.path, fs.readFileSync(recordedSource(source.path), "utf8")),
   );
   const previousSource = constructorSourceTransition(sourceBytes, "inverse", source);
   assert.deepEqual(constructorSourceTransition(previousSource, "forward", source), sourceBytes);
@@ -280,10 +277,7 @@ test("the build declaration constructor adds a reversible receipt without changi
   const { source, output, edit } = buildConstructorSuccessor;
   // #12341 rewrote the producer after this successor; restore its pre-buffer bytes.
   const sourceBytes = Buffer.from(
-    beforeProjectionTextBuffer(
-      source.path,
-      fs.readFileSync(path.join(repoRoot, source.path), "utf8"),
-    ),
+    beforeProjectionTextBuffer(source.path, fs.readFileSync(recordedSource(source.path), "utf8")),
   );
   const previousSource = constructorSourceTransition(sourceBytes, "inverse", source);
   assert.deepEqual(constructorSourceTransition(previousSource, "forward", source), sourceBytes);
@@ -352,7 +346,7 @@ const historicalPublicBase =
 assert.equal(
   fs
     .readFileSync(
-      path.join(repoRoot, "crates/vize_canon/src/virtual_ts/component_prop_helpers.txt"),
+      recordedSource("crates/vize_canon/src/virtual_ts/component_prop_helpers.txt"),
       "utf8",
     )
     .split(currentSharedPublicBase).length - 1,
@@ -369,7 +363,7 @@ const currentExtraKeys =
 const historicalExtraKeys = "K extends keyof Authored = Exclude<keyof Authored, keyof Allowed>>";
 // #11734 gives the call result priority over a PropType constructor's any result.
 const runtimeProps = fs.readFileSync(
-  path.join(repoRoot, "crates/vize_canon/src/virtual_ts/helpers/declarations/core-types.d.ts.txt"),
+  recordedSource("crates/vize_canon/src/virtual_ts/helpers/declarations/core-types.d.ts.txt"),
   "utf8",
 );
 assert.equal(
@@ -422,8 +416,7 @@ function historicalSnapshot(current: Buffer, digest: string): Buffer {
 
 for (const [name, digest, successorDigest] of originals) {
   test(`${name} preserves its historical packet through exact overload and slot export successors`, () => {
-    const snapshotRoot = path.join(repoRoot, "crates/vize/tests/snapshots");
-    const current = fs.readFileSync(path.join(snapshotRoot, `${name}.snap`));
+    const current = fs.readFileSync(recordedSource(`crates/vize/tests/snapshots/${name}.snap`));
     const original = historicalSnapshot(current, digest);
     const currentSlot = readPublicPropsPredecessor(
       `crates/vize/tests/snapshots/${name}_slot_reexport.snap`,

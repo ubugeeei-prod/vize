@@ -4,14 +4,14 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { beforeComponentDisplayNames } from "./component-display-names-transition.ts";
 import { beforeWrapperProps } from "./wrapper-props-transition.ts";
+import { recordedSource } from "./reviewed-source.ts";
 
 export const namedComponentSource =
   "crates/vize_canon/src/virtual_ts/generator/component_export.rs";
 const recordPath = "tests/_fixtures/tooling/named-component-source.json";
 const recordSha = "f631af1631b9fa17c8e55332f73c63dd39dc6e5d3af0fdbdd0b1092a5ad64048";
 const sha = (text: string) => createHash("sha256").update(text).digest("hex");
-const read = (path: string) =>
-  readFileSync(new URL(`../../../../${path}`, import.meta.url), "utf8");
+const read = (path: string) => readFileSync(recordedSource(path), "utf8");
 
 export function beforeNamedComponent(path: string, current: string): string {
   if (path !== namedComponentSource) return current;

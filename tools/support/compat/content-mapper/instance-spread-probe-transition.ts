@@ -1,5 +1,6 @@
 /** Invert the instance-only spread probe before older emitter custody. */
 import { readFileSync } from "node:fs";
+import { recordedSource } from "./reviewed-source.ts";
 
 const producer = "crates/vize_canon/src/virtual_ts/scope/component_events/generic_inference.rs";
 const frozen = `tests/_fixtures/byte-custody/${producer}`;
@@ -25,6 +26,6 @@ export function beforeInstanceSpreadProbe(path: string, current: string): string
     (text, { before, after }) => text.replace(after, () => before),
     current,
   );
-  const recorded = readFileSync(new URL(`../../../../${frozen}`, import.meta.url), "utf8");
+  const recorded = readFileSync(recordedSource(frozen), "utf8");
   return previous === recorded ? previous : current;
 }

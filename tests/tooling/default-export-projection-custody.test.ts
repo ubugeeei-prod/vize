@@ -11,10 +11,12 @@ import { beforeSharedTemplateRefTargetsSource } from "../../tools/support/compat
 import { beforeCheckModeGenerator } from "../../tools/support/compat/content-mapper/check-mode-successor.ts";
 import { beforeComponentHoverGaps } from "../../tools/support/compat/content-mapper/component-hover-gaps-transition.ts";
 import { beforeLibTypeShadowingAudit } from "../../tools/support/compat/content-mapper/lib-type-shadowing-audit-transition.ts";
-import { reviewedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
+import {
+  recordedSource,
+  reviewedSource,
+} from "../../tools/support/compat/content-mapper/reviewed-source.ts";
 
-const root = new URL("../../", import.meta.url);
-const read = (path: string) => readFileSync(new URL(path, root), "utf8");
+const read = (path: string) => readFileSync(recordedSource(path), "utf8");
 const reviewed = (path: string) => readFileSync(reviewedSource(path), "utf8");
 const identity = (text: string) => ({
   bytes: Buffer.byteLength(text),

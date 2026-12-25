@@ -1,15 +1,14 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
-import path from "node:path";
 
 import { instanceInputKeysHelperEdit } from "../../../tools/support/compat/content-mapper/instance-input-keys-transition.ts";
 import { unownedOwnedKeysHelperEdit } from "../../../tools/support/compat/content-mapper/unowned-owned-keys-transition.ts";
 import { beforePropValueOr } from "../../../tools/support/compat/content-mapper/prop-value-or-transition.ts";
 import { beforeListenerContract } from "../../../tools/support/compat/content-mapper/listener-contract-transition.ts";
-import { repoRoot } from "../_helpers/tool-commands.ts";
 import { beforeSharedTemplateRefUnwrapSource } from "../../../tools/support/compat/content-mapper/shared-template-ref-unwrap-transition.ts";
 import { beforeSharedUsageHelpersSource } from "../../../tools/support/compat/content-mapper/shared-usage-helpers-transition.ts";
+import { recordedSource } from "../../../tools/support/compat/content-mapper/reviewed-source.ts";
 
 type CanonLeftoversReceipt = {
   compiledPreamble: { edits: Array<{ before: string; after: string }> };
@@ -24,8 +23,7 @@ type SourceTransition = {
 };
 
 const receiptBytes = fs.readFileSync(
-  path.join(
-    repoRoot,
+  recordedSource(
     "crates/vize_canon/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update/canon_leftovers_11499.json",
   ),
 );

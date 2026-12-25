@@ -4,12 +4,13 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 import { beforeListenerLibTypeQualification } from "../../../tools/support/compat/content-mapper/lib-type-qualification-listeners-transition.ts";
 import { emitGateOracle } from "./emit-props-gate-oracle.ts";
+import { recordedSource } from "../../../tools/support/compat/content-mapper/reviewed-source.ts";
 
 // Shared by the emit-props gate oracles: the generator's own templates, the
 // component shapes a closed template can bind, and one TypeScript check.
 export const repo = new URL("../../../", import.meta.url);
 export const read = (path: string) =>
-  beforeListenerLibTypeQualification(path, fs.readFileSync(new URL(path, repo), "utf8"));
+  beforeListenerLibTypeQualification(path, fs.readFileSync(recordedSource(path), "utf8"));
 export const oracle = emitGateOracle(read);
 export const declarations = "crates/vize_canon/src/virtual_ts/helpers/declarations/";
 export const inference = read(`${declarations}emit-inference.d.ts.txt`);
@@ -91,7 +92,7 @@ export const SHARED_CLOSED_EMIT = ["shared-listener-args", "component-checks"]
   .flatMap((name) =>
     fs
       .readFileSync(
-        new URL(`crates/vize_canon/src/virtual_ts/helpers/declarations/${name}.d.ts.txt`, repo),
+        recordedSource(`crates/vize_canon/src/virtual_ts/helpers/declarations/${name}.d.ts.txt`),
         "utf8",
       )
       .split("\n"),
@@ -107,7 +108,7 @@ export const SHARED_EMIT_GATE = ["shared-listener-args", "component-checks"]
   .flatMap((name) =>
     fs
       .readFileSync(
-        new URL(`crates/vize_canon/src/virtual_ts/helpers/declarations/${name}.d.ts.txt`, repo),
+        recordedSource(`crates/vize_canon/src/virtual_ts/helpers/declarations/${name}.d.ts.txt`),
         "utf8",
       )
       .split("\n"),

@@ -8,9 +8,9 @@ import {
   beforeComponentListenerKeys,
   beforeComponentListenerKeysIn,
 } from "../../tools/support/compat/content-mapper/component-listener-keys-transition.ts";
+import { recordedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
 
-const root = new URL("../../", import.meta.url);
-const read = (path: string) => readFileSync(new URL(path, root), "utf8");
+const read = (path: string) => readFileSync(recordedSource(path), "utf8");
 const record = JSON.parse(read("tests/_fixtures/tooling/component-listener-keys.json")) as {
   files: { path: string; before: { sha256: string } }[];
 };

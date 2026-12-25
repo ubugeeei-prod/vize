@@ -3,6 +3,7 @@ import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import ts from "typescript";
+import { recordedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
 import { beforeListenerLibTypeQualification } from "../../tools/support/compat/content-mapper/lib-type-qualification-listeners-transition.ts";
 import {
   beforeIntegratedStaticListenerSource,
@@ -15,7 +16,7 @@ const generatorPath =
   "crates/vize_canon/src/virtual_ts/scope/component_events/generic_inference.rs";
 const generator = beforeListenerLibTypeQualification(
   generatorPath,
-  fs.readFileSync(new URL(generatorPath, root), "utf8"),
+  fs.readFileSync(recordedSource(generatorPath), "utf8"),
 );
 const emitted = generator.match(/"\{indent\}type \{inferred_args\} = ([^\n]+);\\n",/u);
 assert.ok(emitted);
@@ -77,7 +78,7 @@ void test("only static loose markers use the certified prop fallback", () => {
     /let loose_args = if dynamic_component \|\| !ctx\.contextual_listener \{\s*"__L"\s*\} else \{\s*"unknown\[\]"\s*\};/u,
   );
   const read = (path: string) =>
-    beforeListenerLibTypeQualification(path, fs.readFileSync(new URL(path, root), "utf8"));
+    beforeListenerLibTypeQualification(path, fs.readFileSync(recordedSource(path), "utf8"));
   const current = read(staticListenerSource);
   const integratedBase = beforeIntegratedStaticListenerSource(read, staticListenerSource, current);
   assert.ok(integratedBase.includes("__vizeLooseListener: {loose_marker}"));

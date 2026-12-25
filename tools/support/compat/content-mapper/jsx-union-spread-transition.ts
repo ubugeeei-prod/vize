@@ -7,6 +7,7 @@ import {
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { beforeConstructorExport } from "./component-constructor-export-transition.ts";
+import { recordedSource } from "./reviewed-source.ts";
 
 export const jsxUnionSpreadRecord = "tests/_fixtures/tooling/jsx-union-spread.json";
 export const jsxUnionSpreadRecordSha256 =
@@ -29,7 +30,7 @@ const identity = (text: string): Identity => ({
 let record: Transition | undefined;
 function load(): Transition {
   if (record) return record;
-  const raw = readFileSync(new URL(`../../../../${jsxUnionSpreadRecord}`, import.meta.url), "utf8");
+  const raw = readFileSync(recordedSource(jsxUnionSpreadRecord), "utf8");
   assert.equal(
     identity(raw).sha256,
     jsxUnionSpreadRecordSha256,

@@ -15,5 +15,16 @@ export function reviewedSource(path: string, root: URL = repository): URL {
   if (existsSync(frozen)) return frozen;
   const digest = createHash("sha256").update(path).digest("hex");
   const hashed = new URL(`tests/_fixtures/byte-custody/by-path/${digest}.txt`, root);
-  return existsSync(hashed) ? hashed : new URL(path, root);
+  return existsSync(hashed) ? hashed : recordedSource(path, root);
+}
+
+/**
+ * The source a record names, under `root`: the live file while it is there, or
+ * its frozen copy under `tests/_fixtures/byte-custody-history` once it has left.
+ */
+export function recordedSource(path: string, root: URL = repository): URL {
+  const live = new URL(path, root);
+  if (existsSync(live)) return live;
+  const frozen = new URL(`tests/_fixtures/byte-custody-history/${path}.txt`, root);
+  return existsSync(frozen) ? frozen : live;
 }

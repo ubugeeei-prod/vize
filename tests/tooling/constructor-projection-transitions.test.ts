@@ -23,6 +23,7 @@ import {
   canonLeftoversSha256,
   strictExtraKeysAfterSha256,
 } from "../../tools/support/compat/content-mapper/strict-extra-keys-transition.ts";
+import { recordedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
 
 const root = fileURLToPath(new URL("../..", import.meta.url));
 
@@ -160,7 +161,7 @@ test("only the complete reviewed JSX witness source transition can change canoni
   const record = image.file;
   assert.equal(record.path, file);
   const after = Buffer.from(
-    beforeInstanceInputKeys(file, readFileSync(path.join(root, file), "utf8")),
+    beforeInstanceInputKeys(file, readFileSync(recordedSource(file), "utf8")),
   );
   const relaxedAfter = beforeStrictExtraKeys(after.toString());
   const integratedAfter = beforeDiscriminatedJsxUnion(relaxedAfter);

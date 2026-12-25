@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { recordedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
 import fs from "node:fs";
 import { test } from "node:test";
 import {
@@ -8,8 +9,7 @@ import {
 import { beforeConstructorEmitExport } from "./support/constructor-emit-export-source.ts";
 import { emitMemberInferEditsBefore } from "./support/emit-member-infer-source.ts";
 
-const root = new URL("../../", import.meta.url);
-const read = (path: string) => fs.readFileSync(new URL(path, root), "utf8");
+const read = (path: string) => fs.readFileSync(recordedSource(path), "utf8");
 interface Entry {
   path: string;
   before: { bytes: number; sha256: string };

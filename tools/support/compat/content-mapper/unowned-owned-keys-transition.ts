@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { beforeJsxUnionSpread } from "./jsx-union-spread-transition.ts";
+import { recordedSource } from "./reviewed-source.ts";
 
 export const unownedOwnedKeysRecord = "tests/_fixtures/tooling/unowned-owned-keys-11654.json";
 export const unownedOwnedKeysRecordSha256 =
@@ -29,10 +30,7 @@ const identity = (text: string): Identity => ({
 let record: Transition | undefined;
 function load(): Transition {
   if (record) return record;
-  const raw = readFileSync(
-    new URL(`../../../../${unownedOwnedKeysRecord}`, import.meta.url),
-    "utf8",
-  );
+  const raw = readFileSync(recordedSource(unownedOwnedKeysRecord), "utf8");
   assert.equal(
     identity(raw).sha256,
     unownedOwnedKeysRecordSha256,

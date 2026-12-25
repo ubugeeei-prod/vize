@@ -13,10 +13,12 @@ import {
 } from "./support/emit-member-infer-source.ts";
 import { beforeSharedListenerRelationSource } from "./support/listener-relation-source-transition.ts";
 import { beforePropValueOr } from "../../tools/support/compat/content-mapper/prop-value-or-transition.ts";
-import { reviewedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
+import {
+  recordedSource,
+  reviewedSource,
+} from "../../tools/support/compat/content-mapper/reviewed-source.ts";
 
-const root = new URL("../../", import.meta.url);
-const read = (path: string) => fs.readFileSync(new URL(path, root), "utf8");
+const read = (path: string) => fs.readFileSync(recordedSource(path), "utf8");
 const base = "crates/vize_canon/src/virtual_ts/helpers/";
 const corpus =
   "tests/_fixtures/differential/typechecker/empty-vue-star-exports/malformed-membership/";

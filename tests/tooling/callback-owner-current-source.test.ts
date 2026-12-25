@@ -11,9 +11,9 @@ import {
   beforeStaticListenerSource,
   staticListenerSource,
 } from "./support/static-listener-prop-source.ts";
-const root = new URL("../../", import.meta.url);
+import { recordedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
 const read = (path: string) =>
-  beforeListenerLibTypeQualification(path, fs.readFileSync(new URL(path, root), "utf8"));
+  beforeListenerLibTypeQualification(path, fs.readFileSync(recordedSource(path), "utf8"));
 const emitPath = "crates/vize_canon/src/virtual_ts/helpers/declarations/emit-inference.d.ts.txt";
 const canonLeftoversEmitPaths = [
   "crates/vize_canon/src/virtual_ts/helpers/declarations/emit-overloads.d.ts.txt",

@@ -12,6 +12,7 @@ import {
   canonicalPaths,
   nativeAttributesPath,
 } from "../../tools/support/compat/content-mapper/constructor-projection-parity.ts";
+import { recordedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
 
 type ByteRange = { start: number; end: number };
 type Diagnostic = { start: number; length: number; code: number; messageText: string };
@@ -253,7 +254,7 @@ for (const file of assets) {
         ]) {
           const destination = path.join(temporary, role, asset);
           mkdirSync(path.dirname(destination), { recursive: true });
-          writeFileSync(destination, readFileSync(path.join(root, asset)));
+          writeFileSync(destination, readFileSync(recordedSource(asset)));
         }
       }
       const changed = path.join(temporary, "head", file);

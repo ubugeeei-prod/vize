@@ -4,6 +4,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { beforeListenerLibTypeQualification } from "./lib-type-qualification-listeners-transition.ts";
 import { beforeSharedUsageGates } from "./shared-usage-gates-transition.ts";
+import { recordedSource } from "./reviewed-source.ts";
 
 export const listenerContractRecord = "tests/_fixtures/tooling/listener-contract-source.json";
 const recordSha256 = "cafa40d3371b70f521b218afd628431e671625266aca9d310d02013c4b765be5";
@@ -28,10 +29,7 @@ const identity = (text: string): Identity => ({
 let record: Transition | undefined;
 function load(): Transition {
   if (record) return record;
-  const raw = readFileSync(
-    new URL(`../../../../${listenerContractRecord}`, import.meta.url),
-    "utf8",
-  );
+  const raw = readFileSync(recordedSource(listenerContractRecord), "utf8");
   assert.equal(identity(raw).sha256, recordSha256, "immutable listener contract transition");
   const parsed = JSON.parse(raw) as Transition;
   assert.equal(parsed.schema, "vize.listenerContractSource.v1");

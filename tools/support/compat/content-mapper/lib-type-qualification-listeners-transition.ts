@@ -7,6 +7,7 @@ import { beforeGuardedInferenceArrow } from "./guarded-inference-arrow-transitio
 import { beforeLibTypeShadowingAudit } from "./lib-type-shadowing-audit-transition.ts";
 import { beforeSharedUsageHelpersSource } from "./shared-usage-helpers-transition.ts";
 import { beforeSharedUsageGates } from "./shared-usage-gates-transition.ts";
+import { recordedSource } from "./reviewed-source.ts";
 
 export const libTypeListenerRecord =
   "tests/_fixtures/tooling/lib-type-qualification-listeners-12536.json";
@@ -37,10 +38,7 @@ const identity = (text: string): Identity => ({
 let record: Transition | undefined;
 function load(): Transition {
   if (record) return record;
-  const raw = readFileSync(
-    new URL(`../../../../${libTypeListenerRecord}`, import.meta.url),
-    "utf8",
-  );
+  const raw = readFileSync(recordedSource(libTypeListenerRecord), "utf8");
   assert.equal(
     identity(raw).sha256,
     recordSha256,

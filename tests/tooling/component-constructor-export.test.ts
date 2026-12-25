@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { recordedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -16,7 +17,7 @@ const root = new URL("../../", import.meta.url);
 const sha = (text: string) => createHash("sha256").update(text).digest("hex");
 
 test("the complete named-component source and helper restore the original export producer", () => {
-  const current = readFileSync(new URL(namedComponentSource, root), "utf8");
+  const current = readFileSync(recordedSource(namedComponentSource), "utf8");
   const frozen = readFileSync(
     new URL(`tests/_fixtures/byte-custody/${namedComponentSource}`, root),
     "utf8",
@@ -29,7 +30,7 @@ test("the complete named-component source and helper restore the original export
 });
 
 test("the mirror export preserves the entire predecessor producer without changing historical pins", () => {
-  const current = readFileSync(new URL(constructorExportSource, root), "utf8");
+  const current = readFileSync(recordedSource(constructorExportSource), "utf8");
   const previous = readHistoricalConstructorSource(`../../../../${constructorExportSource}`);
   assert.equal(sha(previous), "16a03c4ef2936ea7d6454630fa1389323b86fa1813307cc8db3170c99bae79f4");
   assert.equal(beforeConstructorExport(constructorExportSource, current), previous);

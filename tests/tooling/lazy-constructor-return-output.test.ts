@@ -1,5 +1,6 @@
 /** Authenticate complete source, snapshot, packet and diagnostic successors. */
 import assert from "node:assert/strict";
+import { recordedSource } from "../../tools/support/compat/content-mapper/reviewed-source.ts";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -17,7 +18,7 @@ import { beforeComponentDisplayNames } from "../_helpers/component-display-names
 import { readContentMapperBaselinePredecessor } from "./support/content-mapper-lazy-return-baselines.ts";
 
 const root = new URL("../../", import.meta.url);
-const read = (path: string) => readFileSync(new URL(path, root));
+const read = (path: string) => readFileSync(recordedSource(path));
 const sha = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
 const directory = "tests/_fixtures/tooling/lazy-constructor-return-output/";
 const manifest = JSON.parse(read(directory + "manifest.json").toString());
