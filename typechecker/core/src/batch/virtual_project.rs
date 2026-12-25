@@ -444,6 +444,7 @@ pub struct VirtualProject {
 struct SourceArtifacts {
     /// The registration-time `realpath` of the source.
     canonical_original: PathBuf,
+    observes_javascript_twins: bool,
     diagnostic_route: DiagnosticRoute,
     virtual_paths: Vec<PathBuf>,
     passthrough_paths: Vec<PathBuf>,

@@ -52,7 +52,7 @@ impl VirtualProject {
             .source_artifacts
             .values()
             .any(|artifacts| !artifacts.authored_vue_ts_specifiers.is_empty());
-        let mut inputs = Vec::new();
+        let mut inputs = self.javascript_twin_resolution_inputs();
         for file in self.virtual_files_sorted() {
             let Some(source) = self.pre_rewrite_code(file).or_else(|| {
                 self.original_content_for_virtual(&file.virtual_path)
@@ -81,6 +81,27 @@ impl VirtualProject {
         }
         inputs.sort();
         inputs.dedup();
+        inputs
+    }
+
+    /// A JSDoc SFC keeps both sibling probes even while an existing twin
+    /// forces TypeScript projection. Probe the registration's physical path,
+    /// exactly like the generator's collision check.
+    fn javascript_twin_resolution_inputs(&self) -> Vec<PathBuf> {
+        let mut inputs = Vec::new();
+        for artifacts in self
+            .source_artifacts
+            .values()
+            .filter(|artifacts| artifacts.observes_javascript_twins)
+        {
+            let source = &artifacts.canonical_original;
+            for twin in [
+                source.with_extension("vue.js"),
+                source.with_extension("vue.jsx"),
+            ] {
+                include_javascript_twin_probes(twin, &mut inputs);
+            }
+        }
         inputs
     }
 
@@ -280,6 +301,27 @@ impl VirtualProject {
     }
 }
 
+/// The file check follows links, while an ordinary input stamp records the
+/// link itself. Retain the resolved target too, including a missing target.
+fn include_javascript_twin_probes(twin: PathBuf, inputs: &mut Vec<PathBuf>) {
+    let mut path = twin;
+    // Use the platform's ordinary symlink-following limit; a cycle never
+    // names a file and must not turn graph collection into an unbounded walk.
+    for _ in 0..40 {
+        inputs.push(path.clone());
+        let Ok(target) = std::fs::read_link(&path) else {
+            break;
+        };
+        let Some(parent) = path.parent() else {
+            break;
+        };
+        path = parent.join(target);
+        if inputs.contains(&path) {
+            break;
+        }
+    }
+}
+
 #[cfg(test)]
 mod jsdoc_tests {
     use super::*;
@@ -302,11 +344,25 @@ mod jsdoc_tests {
         project.set_editor_document_options(Default::default());
         project.register_path(&host).unwrap();
         project.register_path(&twin).unwrap();
+        let probes = project.javascript_twin_resolution_inputs();
+        assert_eq!(probes, [twin.clone(), root.join("App.vue.jsx")]);
         let document = project.editor_vue_document(&host).unwrap();
         assert_eq!(document.1.virtual_suffix, ".ts");
         assert_eq!(
             project.find_by_original(&twin).unwrap().content,
             "export const owned = true;"
         );
+    }
+    #[cfg(unix)]
+    #[test]
+    fn missing_link_target_is_an_editor_resolution_input() {
+        let directory = tempfile::tempdir().unwrap();
+        let root = vize_carton::path::canonicalize_non_verbatim(directory.path());
+        let twin = root.join("App.vue.js");
+        let target = root.join("missing.js");
+        std::os::unix::fs::symlink("missing.js", &twin).unwrap();
+        let mut probes = Vec::new();
+        include_javascript_twin_probes(twin.clone(), &mut probes);
+        assert_eq!(probes, [twin, target]);
     }
 }
