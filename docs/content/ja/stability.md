@@ -83,7 +83,7 @@ Rust の最低対応バージョン（MSRV）は、`Cargo.toml` の `[workspace.
 
 | チャンネル | プロダクト | オーナー | 成果物 |
 | --- | --- | --- | --- |
-| v1 アルファ | コンパイラ（VDOM と Vapor） | `compiler/vize_atelier` | npm: `vize`, `@vizejs/native`, `@vizejs/native-darwin-arm64`, `@vizejs/native-darwin-x64`, `@vizejs/native-linux-arm64-gnu`, `@vizejs/native-linux-arm64-musl`, `@vizejs/native-linux-x64-gnu`, `@vizejs/native-linux-x64-musl`, `@vizejs/native-win32-arm64-msvc`, `@vizejs/native-win32-x64-msvc`, `@vizejs/wasm`, `@vizejs/compile`, `@vizejs/locale-ja`, `@vizejs/locale-zh`; crates.io: `vize_carton`, `vize_ast`, `vize_parser`, `vize_semantic`, `vize_atelier_core`, `vize_compiler_vdom`, `vize_compiler_vapor`, `vize_compiler_ssr`, `vize_compiler_sfc`; JSR: `@vizejs/vize`; GitHub Releases: `vize-<target>.tar.gz`, `vize-<target>.zip` |
+| v1 アルファ | コンパイラ（VDOM と Vapor） | `compiler/vize_atelier` | npm: `vize`, `@vizejs/native`, `@vizejs/native-darwin-arm64`, `@vizejs/native-darwin-x64`, `@vizejs/native-linux-arm64-gnu`, `@vizejs/native-linux-arm64-musl`, `@vizejs/native-linux-x64-gnu`, `@vizejs/native-linux-x64-musl`, `@vizejs/native-win32-arm64-msvc`, `@vizejs/native-win32-x64-msvc`, `@vizejs/wasm`, `@vizejs/compile`, `@vizejs/locale-ja`, `@vizejs/locale-zh`; crates.io: `vize_carton`, `vize_i18n`, `vize_ast`, `vize_parser`, `vize_semantic`, `vize_atelier_core`, `vize_compiler_vdom`, `vize_compiler_vapor`, `vize_compiler_ssr`, `vize_compiler_sfc`; JSR: `@vizejs/vize`; GitHub Releases: `vize-<target>.tar.gz`, `vize-<target>.zip` |
 | v1 アルファ | Vite 統合 | `integrations/@vizejs/vite-plugin` | npm: `@vizejs/vite-plugin`, `@vizejs/unplugin`; JSR: `@vizejs/vite-plugin`, `@vizejs/unplugin` |
 | v1 アルファ | Nuxt 統合 | `integrations/@vizejs/nuxt` | npm: `@vizejs/nuxt`, `@vizejs/nuxt-lint-config`; JSR: `@vizejs/nuxt`, `@vizejs/nuxt-lint-config` |
 | v1 アルファ | ネイティブリンター | `linter/vize_linter` | npm: `oxlint-plugin-vize`, `@vizejs/lint`; crates.io: `vize_linter`; JSR: `@vizejs/oxlint-plugin-vize` |
@@ -127,6 +127,7 @@ Rust の最低対応バージョン（MSRV）は、`Cargo.toml` の `[workspace.
 | クレート             | 区分             | 対象                                          | 公開 API                                                  | 削除・非推奨                                      |
 | -------------------- | ---------------- | --------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------- |
 | `vize_carton`        | アルファ版対応   | Vize のコンパイラ・ライブラリ開発者           | `vize_carton::{Allocator, Box, FxHashMap}`                | `#[deprecated]` を付けて 1 minor release の間保持 |
+| `vize_i18n`          | アルファ版対応   | Vize のメッセージを読者の言語で表示するツール | `vize_i18n::{Locale, Translator, install_catalog}`        | `#[deprecated]` を付けて 1 minor release の間保持 |
 | `vize_ast`        | アルファ版対応   | AST・コンパイラ統合の開発者                   | `vize_ast::{RootNode, CompilerOptions}`                | `#[deprecated]` を付けて 1 minor release の間保持 |
 | `vize_parser`      | アルファ版対応   | Vue テンプレートを解析するツール              | `vize_parser::{parse, Parser, Tokenizer}`               | `#[deprecated]` を付けて 1 minor release の間保持 |
 | `vize_semantic`       | 互換性プレビュー | 意味解析・型情報を使うツールの開発者          | `vize_semantic::{Croquis, Drawer}`                         | `#[deprecated]` を付けて 1 minor release の間保持 |

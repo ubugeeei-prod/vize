@@ -48,8 +48,8 @@
     {
       "path": "language_tools/server/src/ide/completion/native_items.rs",
       "ref": "a11f4f02d1ccad8ee7f5c03ca9c117acef9a9913",
-      "bytes": 3995,
-      "sha256": "ceaa6da87161dcf0380a0c6c69ef137129fd2cfaab0b0ee09e079f348e4bd5b2"
+      "bytes": 4003,
+      "sha256": "0d986546352cfd5999c0bc6804ae5d43c4448f0673effc5c45177c95bb14e8f8"
     },
     {
       "path": "language_tools/server/src/ide/completion/resolve.rs",

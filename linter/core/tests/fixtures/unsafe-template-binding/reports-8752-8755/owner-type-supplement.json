@@ -4,7 +4,7 @@
   "status": "Independently source-authored complete isolated-rule envelopes before any candidate execution; no native/Corsa/provider/Actions qualification. Initial 22-case proposal remains immutable.",
   "initialProposal": {
     "path": "independent-semantic-oracle-proposal.json",
-    "sha256": "db779ac67d251237ffd888086d2a7dfe8e4f7b7b7acf9ff8b4004f160ce34f40"
+    "sha256": "35c59a4c8fec4eeb71ebeef352d407c5779e761729c40f3b3318b4ebfd50a0b8"
   },
   "sourceRevision": "d73c43cfadc779093ebdb1497ef143c40dffa583",
   "sourceBasis": [

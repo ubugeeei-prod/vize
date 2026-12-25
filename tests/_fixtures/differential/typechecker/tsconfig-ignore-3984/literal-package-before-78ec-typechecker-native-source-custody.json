@@ -238,7 +238,7 @@
       "beforeMode": "000000",
       "afterMode": "100644",
       "beforeBlob": "0000000000000000000000000000000000000000",
-      "afterBlob": "c0bfb2e981ea6c56ab03a00423cefe6e5c67a837"
+      "afterBlob": "7656deaefd687c8178f14cc3a205b7d80b9d30f4"
     },
     {
       "path": "tests/_fixtures/differential/typechecker/tsconfig-bom-3984/expected-cli.json",
@@ -278,7 +278,7 @@
       "beforeMode": "000000",
       "afterMode": "100644",
       "beforeBlob": "0000000000000000000000000000000000000000",
-      "afterBlob": "b77c57eb39641370ae9cc124bc626c9c293a2078"
+      "afterBlob": "63078aa11c4c9a5c8acffd04d222fafbdaadfd8b"
     },
     {
       "path": "tests/_fixtures/differential/typechecker/tsconfig-bom-3984/parser-controls.json",
@@ -302,7 +302,7 @@
       "beforeMode": "000000",
       "afterMode": "100644",
       "beforeBlob": "0000000000000000000000000000000000000000",
-      "afterBlob": "202d35c8dc7402539349524d2902d19b4741ef16"
+      "afterBlob": "d61149f7df294d906bbde77d72fb9a590e8a16db"
     },
     {
       "path": "tests/_fixtures/differential/typechecker/tsconfig-ignore-3984/generated-before-after-helper-receipts.json",
@@ -453,8 +453,8 @@
     "root": "/home/runner/_work/vize/vize",
     "projectionExample": {
       "path": "typechecker/core/examples/native_phase_projection.rs",
-      "sourceSha256": "da081f82071c42b2b19bce5063f0ce6160407ff698eacf25e5ef8c2cbef467d2",
-      "driverSha256": "da081f82071c42b2b19bce5063f0ce6160407ff698eacf25e5ef8c2cbef467d2"
+      "sourceSha256": "6289e3631de9cd14ee5cd0887555649f962abea525fe9ba9f62dd53f305be9b0",
+      "driverSha256": "6289e3631de9cd14ee5cd0887555649f962abea525fe9ba9f62dd53f305be9b0"
     },
     "cargoProfile": "ci-opt",
     "inherits": "release",

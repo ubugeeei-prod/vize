@@ -7,7 +7,7 @@ const root = new URL("../../", import.meta.url);
 const hash = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 const path = "tests/_fixtures/differential/jsx/child-values-6890-vdom-snapshot-successors.json";
 const bytes = fs.readFileSync(new URL(path, root));
-const pinned = "bd7868e7810b5a44436972b332c075d41794863481b062ee7cc30c68a5964035";
+const pinned = "3b440e2ff4c09b3c512c408fee1c71b283d6adef8611048b090d2182136fdcda";
 const record = JSON.parse(bytes.toString()) as {
   schema: number;
   source: string;

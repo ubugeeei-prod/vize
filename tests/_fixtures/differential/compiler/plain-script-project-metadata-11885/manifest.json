@@ -32,13 +32,13 @@
     },
     {
       "file": "candidate-native-identity.json.txt",
-      "sha256": "6362f6ab44289ebf4df196c6540010709486c40e070f3373c97d016b40d5578d",
+      "sha256": "cc95f2e10124809db8ad3d66a3bd1ac0983d729bca617b81451bb25d995b408e",
       "artifactId": 13373040836,
       "entry": "native-identity.json"
     },
     {
       "file": "candidate-performance.json.txt",
-      "sha256": "2012d728d27d319c11b40a367b68629f6b23fe46f1091a8831426109ff55741e",
+      "sha256": "aafa3e0d84c04bee10626692aefc3a2dd9993bd83e3e2db5966a4c500de569fb",
       "artifactId": 13373040836,
       "entry": "performance.json"
     }

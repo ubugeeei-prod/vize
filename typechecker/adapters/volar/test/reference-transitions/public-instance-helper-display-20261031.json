@@ -4,7 +4,7 @@
   "productionRevision": "32d80c319cfb413194ac934e160451a357643e38",
   "nativeAcceptanceCredit": false,
   "scope": "Exactly the nine reviewed missing-template-name diagnostic messages rename __VizeTemplateInstance to $TemplateInstance; every other field and all archived native packets remain unchanged.",
-  "historicalCompleteFileSha256": "447e426653600d66d956a787143a3ec50df98fc8c83000a2d2e42104dd9cc701",
+  "historicalCompleteFileSha256": "ba74ca48c63bb9efc4933540e4bffd6c15503282a5874a66f77e5e4dbd4b5990",
   "historicalPartialFileSha256": "365f17924cafbe6b761288adc8a85e8f6ed257f1bcde340e1bac2d96b1b70ca8",
   "historicalReferencePacketBytes": 37178,
   "historicalReferencePacketSha256": "305f94d966ee194ad565a0d05807343fb77ce916897ff486c229622b2aed9238",

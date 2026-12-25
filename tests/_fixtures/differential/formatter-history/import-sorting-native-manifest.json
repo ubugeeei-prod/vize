@@ -14,7 +14,7 @@
     "functions": [
       {
         "name": "native_sfc_sorting_uses_the_authored_full_reference",
-        "sha256": "9b58eb082476e765c761a45a9337c9eb7a263a82e0c6d70ad5970fcdc0b0ec5d"
+        "sha256": "73bb3f89b7dafe0453f7080e3a16415c756d83f8ecadfb3453f8528f8bd0e67c"
       },
       {
         "name": "format_sfc_napi",

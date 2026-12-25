@@ -12,8 +12,8 @@
     },
     {
       "file": "before-cli-whole-observations.json",
-      "bytes": 93768,
-      "sha256": "a979e58d692b16a855ef4ae830b34adc5b9c5ae8d544add7694ec62b8a7acb66"
+      "bytes": 93732,
+      "sha256": "0c1384887978343014dacba41c3f34008b12c597a11bea4ac6fcca94c5555e44"
     },
     {
       "file": "expected-cli.json",

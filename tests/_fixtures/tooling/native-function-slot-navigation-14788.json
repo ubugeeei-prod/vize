@@ -45,8 +45,8 @@
     },
     {
       "path": "typechecker/generator/src/virtual_ts/scope/component_slots.rs",
-      "bytes": 9568,
-      "sha256": "4c19bc0467b9981998813eea2b4aa981eca49cec2a6aef5d8635585a33d3850f"
+      "bytes": 9561,
+      "sha256": "1235f65845cbf753296de039d2eb588942d77abc901434ecd5c28c048e01298c"
     }
   ],
   "modules": [

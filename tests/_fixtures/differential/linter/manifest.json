@@ -54,7 +54,7 @@
   ],
   "oracles": {
     "path": "tests/_fixtures/differential/linter/oracle-index.json",
-    "sha256": "27c65eb9f4785e2a81d1d605e1e62f5d068141d1269b9747df231c70779d7fcd"
+    "sha256": "5d7fc4dfc4f1f984cba37b35804c9a89e0c1eeecfe93165c1b6a7092980f9f66"
   },
   "cases": [
     {
@@ -22943,7 +22943,7 @@
           },
           {
             "path": "cases.json",
-            "sha256": "dd3b7adbcbd8dad7b1421127515ab1b70646cbc49302730f68d3a698de0691c8"
+            "sha256": "a36a0e3342683ffc7767cadae88405a6d715d81a27bf86321e548bf2b4f48037"
           }
         ]
       },

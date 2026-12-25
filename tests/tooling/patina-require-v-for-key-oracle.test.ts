@@ -18,7 +18,7 @@ const cases = JSON.parse(
     path.join(
       repoRoot,
       "linter",
-      "linter",
+      "core",
       "tests",
       "fixtures",
       "require-v-for-key-object-bind.json",

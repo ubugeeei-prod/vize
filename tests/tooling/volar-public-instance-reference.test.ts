@@ -43,7 +43,7 @@ test("the current helper display is a finite successor of the unchanged native a
   const sha256 = (body: Buffer | string) => createHash("sha256").update(body).digest("hex");
   assert.equal(
     sha256(certificateBytes),
-    "4d9ea3063f1ac6ba74831fddd7180179afff240eae6002b6990f2b2c804a4abb",
+    "491dac7ae3841c38bd69f84902db3aea4766a3c561cbd8d6ad7d37639425801e",
   );
   const certificate = JSON.parse(certificateBytes.toString("utf8"));
   assert.equal(certificate.kind, "source-owned-helper-display-successor");

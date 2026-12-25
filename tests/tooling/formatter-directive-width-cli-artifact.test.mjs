@@ -19,7 +19,7 @@ const mainAsset =
   "tests/_fixtures/differential/formatter-regressions/directive-print-width-7876/shared-manifest.b1b9895.main.json.txt";
 const pin = {
   path: manifest,
-  sha256: "e7599dded43e381bef1eea4a52213a8ca890a3346f728c071edef9ea75809ec2",
+  sha256: "e16efcbbfddb5676329e6f78e3ebe7f3abe5564434607e1e2242e4ed5fa89c26",
   cases: 13,
 };
 

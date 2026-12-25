@@ -69,7 +69,7 @@ await test("the actual original L3 class refusal is an additional mandatory pinn
       "--profile",
       "ci",
       "-p",
-      "vize_ir_l3",
+      "vize_l3",
       "--lib",
       "decision::vapor::tests::actual_whitespace_headers_tags_and_dynamic_ops_refuse_before_output",
       "--",

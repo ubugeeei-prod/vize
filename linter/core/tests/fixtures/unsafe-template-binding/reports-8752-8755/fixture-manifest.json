@@ -5,12 +5,12 @@
   "oracles": [
     {
       "path": "scoped-semantic-oracles.json",
-      "sha256": "db779ac67d251237ffd888086d2a7dfe8e4f7b7b7acf9ff8b4004f160ce34f40",
+      "sha256": "35c59a4c8fec4eeb71ebeef352d407c5779e761729c40f3b3318b4ebfd50a0b8",
       "cases": 22
     },
     {
       "path": "owner-type-supplement.json",
-      "sha256": "0d7093cdc2e388e376112b84259cf47cdc920b20d66e569f460edaaa10d0eb4e",
+      "sha256": "0c4b749afb5f2c7b99375afb9dca56aa6af6fcafbbcb09763ab636d9ab0a6efd",
       "cases": 3
     }
   ],
@@ -154,13 +154,13 @@
     },
     {
       "path": "initial-original-config-oracles.json",
-      "bytes": 86767,
+      "bytes": 85887,
       "sha256": "1f43653b2e4c32cf0fc96414d3fcc0ac741e153fe1f95e9eb374b7452e783700"
     },
     {
       "path": "original-config-oracles.json",
-      "bytes": 97852,
-      "sha256": "ca2ae1b21f63adcc8310e51b4f504ba58dabfc683907ad157b7a6bedfef1efe5"
+      "bytes": 96836,
+      "sha256": "c8a214c2a72d34520e708101160834886f9d4ec90e01f22fdd42710f52322059"
     },
     {
       "path": "original-reports/8752.json",
@@ -249,8 +249,8 @@
     },
     {
       "path": "owner-type-supplement.json",
-      "bytes": 9959,
-      "sha256": "0d7093cdc2e388e376112b84259cf47cdc920b20d66e569f460edaaa10d0eb4e"
+      "bytes": 10004,
+      "sha256": "0c4b749afb5f2c7b99375afb9dca56aa6af6fcafbbcb09763ab636d9ab0a6efd"
     },
     {
       "path": "package.json",
@@ -279,8 +279,8 @@
     },
     {
       "path": "scoped-semantic-oracles.json",
-      "bytes": 37728,
-      "sha256": "db779ac67d251237ffd888086d2a7dfe8e4f7b7b7acf9ff8b4004f160ce34f40"
+      "bytes": 37773,
+      "sha256": "35c59a4c8fec4eeb71ebeef352d407c5779e761729c40f3b3318b4ebfd50a0b8"
     }
   ],
   "initialPreparation": {
@@ -295,7 +295,7 @@
   },
   "originalConfigPreparation": {
     "path": "original-config-oracles.json",
-    "sha256": "ca2ae1b21f63adcc8310e51b4f504ba58dabfc683907ad157b7a6bedfef1efe5",
+    "sha256": "c8a214c2a72d34520e708101160834886f9d4ec90e01f22fdd42710f52322059",
     "cases": 4,
     "status": "Normal required-Corsa full Opinionated test before any candidate execution; all actual packets printed before final full equality. Scoped 25 oracle bodies remain unchanged."
   }

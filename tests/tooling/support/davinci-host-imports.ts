@@ -1,5 +1,4 @@
 import { withoutProfileHostImports } from "./davinci-profile-host-imports.ts";
-import { withoutI18nHostImports } from "./davinci-i18n-host-imports.ts";
 import { withoutSourceIoHostReferences } from "./davinci-source-io-host-imports.ts";
 import { withoutPathHostReferences } from "./davinci-path-host-imports.ts";
 import { withoutTimingHostImport } from "./davinci-timing-host-imports.ts";
@@ -143,5 +142,5 @@ export function withoutHostRuntimeReferences(source: string, relativePath: strin
   storage = withoutTimingHostImport(storage, file);
   storage = withoutJsRuntimeHostImport(storage, file);
   storage = withoutSourceIoHostReferences(storage, file);
-  return withoutProfileHostImports(withoutI18nHostImports(storage, file), file);
+  return withoutProfileHostImports(storage, file);
 }

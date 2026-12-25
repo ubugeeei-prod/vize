@@ -9,8 +9,8 @@ import { sha256 } from "./manifest.mjs";
 // cases are qualified separately and never become historical execution credit.
 const AUTHORITY = {
   path: "tests/_fixtures/differential/formatter/manifest.json",
-  originalSha256: "e7599dded43e381bef1eea4a52213a8ca890a3346f728c071edef9ea75809ec2",
-  mainSha256: "fe1722a057dc6996f067889863e209732f3fc1e3784d75544194533109c96f4b",
+  originalSha256: "e16efcbbfddb5676329e6f78e3ebe7f3abe5564434607e1e2242e4ed5fa89c26",
+  mainSha256: "657a5e1b5e600058cc4a73818a33675219c4b291fb7bb25e7678b68cf92a3647",
   originalAsset:
     "tests/_fixtures/differential/formatter-regressions/directive-print-width-7876/shared-manifest.eed471b.original.json.txt",
   mainAsset:

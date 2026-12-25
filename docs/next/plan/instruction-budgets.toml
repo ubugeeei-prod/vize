@@ -125,7 +125,7 @@ musea_parse_art_inline = { fixture = "fixture:gallery/core/benches/fixtures/inli
 musea_parse_art_legacy_attrs = { fixture = "synthetic:musea-legacy-attrs", fixture_sha256 = "80ee3b759288b56d2e3fda94061ead3dd9d020d0de40b3071e6c66d65ea4ab9d", instructions = 73746, window = "stage-return" }
 # Markup fixture successors only: de865d626f0745a4173bd25efd153771c61c71de, three identical samples (41178 JSX, 369756 template).
 # Evidence: https://github.com/ubugeeei-prod/vize/actions/runs/45695408381; existing numerical ceilings and windows retained.
-patina_jsx_markup_one_root = { fixture = "synthetic:jsx-one-root-gallery", fixture_sha256 = "67427f2bfebf459e9686be4779bf18bf93fa3559c7388820b07779ee82dfe092", instructions = 45385, window = "stage-return" }
+patina_jsx_markup_one_root = { fixture = "synthetic:jsx-one-root-gallery", fixture_sha256 = "efba3374593c0afe3db9074009fe1529984735dd08d369a06d2d54166ef52d2a", instructions = 45385, window = "stage-return" }
 # Whole-SFC lint under script-heavy presets: three identical samples once the CSS minifier hashes without a seed.
 # Evidence: https://github.com/ubugeeei-prod/vize/actions/runs/48759753654
 patina_lint_sfc_large_ecosystem = { fixture = "fixture:.x/benchmarks/crates/davinci_harness/fixtures/large.vue", fixture_sha256 = "de3a98116a638d0edc636b74c23d932a11361a7cda7b5aaaae2f030ba1903751", instructions = 21432381, window = "stage-return" }
@@ -136,7 +136,7 @@ patina_plugin_rule_answer_large = { fixture = "fixture:.x/benchmarks/crates/davi
 patina_plugin_rule_lower_large = { fixture = "fixture:.x/benchmarks/crates/davinci_harness/fixtures/large.vue", fixture_sha256 = "de3a98116a638d0edc636b74c23d932a11361a7cda7b5aaaae2f030ba1903751", instructions = 1488976, window = "stage-return" }
 patina_plugin_rule_lower_unvisited_large = { fixture = "fixture:.x/benchmarks/crates/davinci_harness/fixtures/large.vue", fixture_sha256 = "de3a98116a638d0edc636b74c23d932a11361a7cda7b5aaaae2f030ba1903751", instructions = 1355699, window = "stage-return" }
 patina_plugin_rule_request_large = { fixture = "fixture:.x/benchmarks/crates/davinci_harness/fixtures/large.vue", fixture_sha256 = "de3a98116a638d0edc636b74c23d932a11361a7cda7b5aaaae2f030ba1903751", instructions = 11080, window = "stage-return" }
-patina_s2_markup_one_root = { fixture = "synthetic:l2-one-root-gallery", fixture_sha256 = "e844a718d016a38632c21f545486672b6b3b9405913cf5f7c678923d65949d04", instructions = 539107, window = "stage-return" }
+patina_s2_markup_one_root = { fixture = "synthetic:l2-one-root-gallery", fixture_sha256 = "103ac07f08c2c899e443fa32810508a5e46d1466a24f99ec25df1f3b6f184dd5", instructions = 539107, window = "stage-return" }
 s1_to_s2_emit_p2_11_dom_surface = { fixture = "synthetic:p2-11-dom-surface", fixture_sha256 = "2aad3009dc2c87b70f80638c41fb3fa8e1d873970f18c64e0cb431ae397021a6", instructions = 197851, window = "stage-return" }
 s1_to_s2_emit_helper_rich_large = { fixture = "fixture:next/l1_to_l2/benches/fixtures/helper-rich-large.vue", fixture_sha256 = "58de8952218e12d99610f9eae29ef5e694562b792b3671c706e98d43d70d45a3", instructions = 16072012, window = "stage-return" }
 s1_to_s2_emit_von_two_per_bucket = { fixture = "synthetic:v-on-two-option-event-key-modifiers", fixture_sha256 = "1bd0aeb405bacd455e1afa22b68765ce30bb63d179e644631232b34e6d0e0d7c", instructions = 46119, window = "stage-return" }

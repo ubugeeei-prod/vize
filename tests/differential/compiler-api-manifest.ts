@@ -78,7 +78,7 @@ export const COMPILER_TARGET_CONTRACTS = {
     spec: COMPILER_OBSERVER_SPEC,
   },
   ssr: {
-    ids: names.ssr.map((name) => `compiler/template/ssr/${name}`),
+    ids: names.ssr.map((name) => `compiler/ssr/${name}`),
     fields: ["code", "preamble", "map", "diagnostics"],
     prefix: "compiler/template/ssr/tests/fixtures/fix-history-next",
     name: "ssr",
@@ -87,7 +87,7 @@ export const COMPILER_TARGET_CONTRACTS = {
     spec: observer("ssr"),
   },
   vapor: {
-    ids: names.vapor.map((name) => `compiler/template/vapor/${name}`),
+    ids: names.vapor.map((name) => `compiler/vapor/${name}`),
     fields: ["code", "templates", "map", "errorMessages"],
     prefix: "compiler/template/vapor/tests/fixtures/fix-history-next",
     name: "vapor",

@@ -34,6 +34,12 @@
 //! let msg = translator.format(Locale::Ja, "error.unexpected_token", &[("token", "}")]);
 //! ```
 
+#![expect(
+    clippy::disallowed_types,
+    clippy::disallowed_methods,
+    reason = "host translation parsing retains its existing std string and unknown-key contract"
+)]
+
 use once_cell::sync::Lazy;
 use rustc_hash::FxHashMap;
 use std::borrow::Cow;

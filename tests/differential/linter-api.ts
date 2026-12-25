@@ -115,7 +115,7 @@ export function currentReportReference(
   return readPinnedArtifact(oracleRoot, contract.current);
 }
 
-const V_IF_V_FOR_HELP_CATALOG = "shared/carton/src/i18n/en.json";
+const V_IF_V_FOR_HELP_CATALOG = "shared/i18n/core/locales/en.json";
 const V_IF_V_FOR_HELP_KEY = "vue/no-use-v-if-with-v-for.help";
 const CURRENT_V_IF_V_FOR_HELP_SHA256 =
   "8ef6f704d94b7d5f9d6d263588652abdaf3875ff5f1791f0729f69fa9822514a";

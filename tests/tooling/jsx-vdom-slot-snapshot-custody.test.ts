@@ -32,7 +32,7 @@ const data = JSON.parse(bytes.toString()) as {
   }[];
 };
 function verify(reader: (path: string) => Buffer) {
-  assert.equal(hash(bytes), "7db8711724a0e6de10a6519d1accb17c358043d377844d1247b5009d579a6c91");
+  assert.equal(hash(bytes), "64c242ca7a70f9bc9ea23c8d196055cdaa4d9edbceeebbb997d0fe7cce4f2c9f");
   assert.equal(data.schema, 1);
   assert.equal(data.source, "4b9b4cb797acc412052c6917ef63813b7e5b2088");
   assert.equal(data.run, 41215542556);

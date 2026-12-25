@@ -23,7 +23,7 @@ test("fresco-native publishes bundled binaries directly from the root package", 
   assert.equal(frescoNativePackage.scripts?.prepublishOnly, undefined);
   assert.equal(
     frescoNativePackage.scripts?.["build:ci"],
-    "napi build --platform --profile ci --manifest-path ../tui/Cargo.toml -p vize_tui --features napi --output-dir .",
+    "napi build --platform --profile ci --manifest-path ../core/Cargo.toml -p vize_tui --features napi --output-dir .",
   );
   assert.equal(vizeNativePackage.scripts?.["build:ci"], "node ./scripts/build-ci.mjs");
 

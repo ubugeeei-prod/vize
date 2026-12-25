@@ -29,7 +29,7 @@ test("full native workspace tests hydrate the pinned Element Plus fixture first"
   assert.equal(gitlink, `160000 commit 20298a21ae54a5417955373b80130ae7c548a6bb\t${fixture}\n`);
   const oracle = readRepoFile(
     "typechecker",
-    "typechecker",
+    "core",
     "tests",
     "native_syntax_semantics",
     "element_plus.rs",
