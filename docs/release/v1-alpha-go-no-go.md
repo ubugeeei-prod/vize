@@ -29,6 +29,14 @@ the section they operate, and the release captain owns the final go/no-go decisi
       reproducers are reviewed when parser/compiler surfaces changed. ([PT-2 evidence](./davinci-v1-evidence.md#pre-tag-gate))
 - [ ] No release-blocking draft PR, open P0/P1 fix request, or failing required workflow remains. ([PT-3 evidence](./davinci-v1-evidence.md#pre-tag-gate))
 - [ ] Version is agreed and matches the intended channel, for example `1.0.0-alpha.N`. ([PT-4 evidence](./davinci-v1-evidence.md#pre-tag-gate))
+      Always pass the version: an empty input releases the next stable 0.x minor. A release version is
+      stable or `X.0.0-alpha.N`, `-beta.N` or `-rc.N`; the workflow refuses any other label.
+- [ ] Editor versions are understood. The Marketplace takes only numeric versions, so
+      `1.0.0-alpha.N` ships as `0.1000.N`, `-beta.N` as `0.1001.N` and `-rc.N` as `0.1002.N`, on the
+      pre-release channel. The manifest keeps the real release in `releaseVersion`.
+- [ ] Every crate in `publishedCrates` exists on crates.io with this workflow as its trusted
+      publisher. While one is missing, the run defers all crates and still completes every other
+      surface. Finish the crates later with [the recovery procedure](./trusted-publishing-recovery.md).
 - [ ] Changelog or release post draft exists under `docs/content/blog/releases/`. ([PT-5 evidence](./davinci-v1-evidence.md#pre-tag-gate))
 - [ ] Local smoke commands pass from a clean checkout: ([PT-6 evidence](./davinci-v1-evidence.md#pre-tag-gate))
 

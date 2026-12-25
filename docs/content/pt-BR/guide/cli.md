@@ -342,6 +342,8 @@ Por padrão, `vize upgrade` atualiza o pacote npm via Vite+:
 vp install -D vize@latest
 ```
 
+Uma CLI alpha, beta ou rc segue a sua própria tag do npm, por exemplo `vize@alpha`.
+
 Use `--source cargo` apenas para instalações explícitas de carga locais.
 
 ## Musea
