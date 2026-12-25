@@ -1,4 +1,4 @@
-// Read-only inventory of locally fetched remote tips for #14385.
+// Read-only inventory of locally fetched remote tips.
 import { execFileSync, spawnSync } from "node:child_process";
 import { parseArgs } from "node:util";
 

@@ -1,4 +1,4 @@
-// Compare both native providers against one fresh public consumer (#14946).
+// Compare both native providers against one fresh public consumer.
 import assert from "node:assert/strict";
 import { execFile, execFileSync, spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";

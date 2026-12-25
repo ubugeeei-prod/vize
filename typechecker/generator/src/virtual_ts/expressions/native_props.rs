@@ -229,7 +229,7 @@ pub(super) fn generate_native_prop_statement(
             }
             NativePropTarget::ComponentKey { dynamic } => {
                 // Preserve optionality instead of indexing `key`, which adds
-                // undefined even under exactOptionalPropertyTypes (#14226).
+                // undefined even under exactOptionalPropertyTypes.
                 let pick = crate::virtual_ts::generated_names::lib("Pick");
                 if let Some(dynamic) = dynamic {
                     // `vue-tsc` constructs the `:is` value to find its props,
