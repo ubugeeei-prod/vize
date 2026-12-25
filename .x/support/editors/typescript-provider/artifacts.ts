@@ -10,6 +10,7 @@ import {
   LAUNCHER_NAME,
   platformOf,
 } from "../../github/native-cli.ts";
+import { extensionReleaseVersion } from "../../release/extension-version.ts";
 
 export const targets: Record<string, { platform: string; node: string }> = {
   "x86_64-apple-darwin": { platform: "darwin-x64", node: "vize-vitrine.darwin-x64.node" },
@@ -207,11 +208,15 @@ export function stageProvider(
     if (names) checkCompanionArtifacts(path.join(artifactDir, entry), names);
     else assert(knownArtifacts.has(entry), `Unexpected native artifact: ${entry}`);
   }
-  const version = readJson(path.join(root, "typechecker/adapters/typescript-plugin/package.json")).version;
+  const version = readJson(
+    path.join(root, "typechecker/adapters/typescript-plugin/package.json"),
+  ).version;
   const nativeVersion = readJson(path.join(root, "ffi/node/package.json")).version;
   assert.equal(version, nativeVersion, "Adapter and native package versions differ");
   assert.equal(
-    readJson(path.join(root, "language_tools/editors/vscode/package.json")).version,
+    extensionReleaseVersion(
+      readJson(path.join(root, "language_tools/editors/vscode/package.json")),
+    ),
     version,
     "Extension and adapter versions differ",
   );

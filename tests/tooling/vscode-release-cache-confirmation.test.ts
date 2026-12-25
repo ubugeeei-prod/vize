@@ -10,10 +10,7 @@ import { createSync, deferred } from "./support/vscode-config-sync.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const discoverySource = stripTypeScriptTypes(
-  fs.readFileSync(
-    path.join(root, "language_tools/editors/vscode/src/server-discovery.ts"),
-    "utf8",
-  ),
+  fs.readFileSync(path.join(root, "language_tools/editors/vscode/src/server-discovery.ts"), "utf8"),
   { mode: "transform" },
 )
   .replace(/^import[\s\S]*?;\n/gm, "")
@@ -87,4 +84,14 @@ await test("a cached release reporting another version restarts through the prob
   assert.ok(current.logs.some((line) => line.includes("reported 0.9.0, not 1.2.3")));
   assert.equal(current.control.getCandidate()?.versionUnconfirmed, undefined);
   assert.equal(current.control.state().hasClient, true);
+});
+
+await test("the extension names its release, not its numeric prerelease version", () => {
+  const context = vm.createContext({ promisify: () => () => {}, execFile: () => {} });
+  new vm.Script(discoverySource).runInContext(context);
+  const release = (packageJSON: object): unknown =>
+    context.getExtensionVersion({ extension: { packageJSON } });
+  assert.equal(release({ version: "0.1000.1", releaseVersion: "1.0.0-alpha.1" }), "1.0.0-alpha.1");
+  assert.equal(release({ version: "0.935.0" }), "0.935.0");
+  assert.equal(release({}), undefined);
 });

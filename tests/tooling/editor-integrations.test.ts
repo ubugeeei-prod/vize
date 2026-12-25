@@ -8,6 +8,7 @@ import {
   tokenizeLines,
   type TextMateToken,
 } from "./support/vue-textmate.ts";
+import { extensionVersion } from "../../.x/support/release/extension-version.ts";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 function readText(relativePath: string): string {
   return fs.readFileSync(path.join(root, relativePath), "utf-8");
@@ -292,7 +293,7 @@ test("vscode-art grammar stays aligned with vue-aware editor support", () => {
     version?: string;
   }>("gallery/adapters/vscode-art/package.json");
 
-  assert.equal(manifest.version, workspaceVersion());
+  assert.equal(manifest.version, extensionVersion(workspaceVersion()));
   assert.equal(manifest.license, "MIT");
   // Nothing is compiled: the extension has no code.
   assert.equal(manifest.scripts, undefined);

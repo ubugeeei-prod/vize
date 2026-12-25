@@ -92,7 +92,7 @@ try {
       VIZE_TEST_SAFE_SERVER_LOG: safeServerLog,
       VIZE_TEST_SAFE_SERVER_PATH: safeServerPath,
       VIZE_TEST_SERVER_LOG: safeServerLog,
-      VIZE_TEST_SERVER_VERSION: extensionManifest.version,
+      VIZE_TEST_SERVER_VERSION: extensionManifest.releaseVersion ?? extensionManifest.version,
     },
     hostTimeoutMs: 120_000,
     installEnvironment: process.env,
