@@ -307,3 +307,43 @@ fn vue2_slot_scope_on_a_div_is_the_dialect_op() {
     );
     assert_sound_caps(source, vue2(), "vue2-div-slot-scope");
 }
+
+#[test]
+fn historical_empty_bind_getters_are_not_modern_missing_bindings() {
+    for dialect in [
+        VueVersion::V0_10,
+        VueVersion::V0_11,
+        VueVersion::V1,
+        VueVersion::V2,
+        VueVersion::V2_7,
+        VueVersion::V3,
+        VueVersion::V4,
+    ] {
+        for (source, vue2_exception) in [
+            (r#"<div :class=""></div>"#, true),
+            (r#"<div v-bind:style="  "></div>"#, true),
+            (r#"<div :class.prop=""></div>"#, false),
+            (r#"<div :style.sync=""></div>"#, false),
+            (r#"<div :id=""></div>"#, false),
+            (r#"<div :[arg]=""></div>"#, false),
+            ("<div v-bind></div>", false),
+            ("<div :[arg]></div>", false),
+        ] {
+            let early = matches!(
+                dialect,
+                VueVersion::V0_10 | VueVersion::V0_11 | VueVersion::V1
+            );
+            let vue2 = matches!(dialect, VueVersion::V2 | VueVersion::V2_7);
+            let artifact = artifact_caps(source, LegacyCaps::for_version(dialect));
+            assert_eq!(
+                artifact
+                    .diagnostics
+                    .iter()
+                    .any(|error| error.message.as_str() == "v-bind is missing expression."),
+                !(early || vue2 && vue2_exception),
+                "{dialect:?}: {source}: {:?}",
+                artifact.diagnostics
+            );
+        }
+    }
+}

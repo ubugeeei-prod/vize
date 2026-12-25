@@ -11,7 +11,10 @@ type Fixture = {
 
 const fixture: Fixture = JSON.parse(
   fs.readFileSync(
-    new URL("../_fixtures/differential/compiler/malformed-bind-15183/vue2-class-style.json", import.meta.url),
+    new URL(
+      "../_fixtures/differential/compiler/malformed-bind-15183/vue2-class-style.json",
+      import.meta.url,
+    ),
     "utf8",
   ),
 );

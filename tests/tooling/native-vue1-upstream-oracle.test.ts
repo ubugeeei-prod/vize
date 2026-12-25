@@ -183,3 +183,105 @@ test("actual Vue1 decoded framing checks separators and the once marker before t
     { value: "' }}" },
   ]);
 });
+
+type EmptyBindingCase = {
+  name: string;
+  value: string;
+  directive: string;
+  argument: string | null;
+};
+
+test("pinned Vue1 binding directives accept empty getters without warnings", () => {
+  const fixture: { version: string; cases: EmptyBindingCase[] } = JSON.parse(
+    readFileSync(
+      new URL(
+        "../_fixtures/differential/compiler/malformed-bind-15183/vue1-empty-bind.json",
+        import.meta.url,
+      ),
+      "utf8",
+    ),
+  );
+  assert.equal(fixture.version, "1.0.28");
+  for (const entry of fixture.cases) {
+    const warnings: unknown[][] = [];
+    const module = { exports: {} };
+    vm.runInNewContext(
+      source.toString("utf8"),
+      {
+        module,
+        exports: module.exports,
+        process: { env: { NODE_ENV: "development" } },
+        console: {
+          warn: (...args: unknown[]) => warnings.push(args),
+          error: (...args: unknown[]) => warnings.push(args),
+          log: () => {},
+        },
+        setTimeout: () => 0,
+      },
+      { timeout: 1000, filename: "actual-pinned-vue-1.0.28.cjs" },
+    );
+    type Binding = { name: string; arg: string | null; expression: string };
+    const Reference = module.exports as {
+      new (options: object): { _directives: Binding[] };
+      version: string;
+      options: object;
+      compiler: {
+        compile(
+          node: object,
+          options: object,
+          partial: boolean,
+        ): (runtime: object, node: object) => unknown;
+      };
+      parsers: {
+        expression: {
+          parseExpression(input: string, needSet: boolean): { get: (scope: object) => unknown };
+        };
+      };
+    };
+    assert.equal(Reference.version, fixture.version);
+    // The compiler receives an already-decoded browser attribute. The small
+    // DOM contract exercises the actual Vue 1 linker and directive runtime.
+    const attributes = [{ name: entry.name, value: entry.value }];
+    const node = {
+      nodeType: 1,
+      tagName: "DIV",
+      attributes,
+      childNodes: [],
+      style: { cssText: "" },
+      className: "",
+      getAttribute(key: string) {
+        return attributes.find((attr) => attr.name === key)?.value ?? null;
+      },
+      hasAttribute(key: string) {
+        return attributes.some((attr) => attr.name === key);
+      },
+      hasAttributes() {
+        return attributes.length > 0;
+      },
+      hasChildNodes() {
+        return false;
+      },
+      removeAttribute(key: string) {
+        const index = attributes.findIndex((attr) => attr.name === key);
+        if (index >= 0) attributes.splice(index, 1);
+      },
+      setAttribute(key: string, value: unknown) {
+        const attr = attributes.find((attr) => attr.name === key);
+        if (attr) attr.value = String(value);
+        else attributes.push({ name: key, value: String(value) });
+      },
+    };
+    const runtime = new Reference({ data: { arg: "id" } });
+    Reference.compiler.compile(node, Reference.options, true)(runtime, node);
+    assert.equal(runtime._directives.length, 1, entry.name);
+    const binding = runtime._directives[0];
+    assert.equal(binding.name, entry.directive, entry.name);
+    assert.equal(binding.arg ?? null, entry.argument, entry.name);
+    assert.equal(binding.expression, "", entry.name);
+    assert.equal(
+      Reference.parsers.expression.parseExpression(binding.expression, false).get({}),
+      undefined,
+    );
+    assert.deepEqual(warnings, [], entry.name);
+  }
+});
