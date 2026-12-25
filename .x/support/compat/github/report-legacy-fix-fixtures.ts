@@ -83,6 +83,9 @@ const typecheckerCrate =
 const typecheckerSource = (path: string): boolean =>
   typecheckerCrate.test(path) && path.split("/")[2] === "src";
 
+/** The linter engine, its rule API and the built-in rules. */
+const linterCrate = /^linter\/(?:core|rule|builtin_rules)\/src\//;
+
 export function legacyProducts(paths: readonly string[]): Product[] {
   const products = new Set<Product>();
   for (const named of paths) {
@@ -96,7 +99,7 @@ export function legacyProducts(paths: readonly string[]): Product[] {
     if (!inRustRoots(path) || !/^[^/]+\/(?:[^/]+\/)+?src\//.test(path) || path.endsWith(".snap"))
       continue;
     if (path.startsWith("formatter/core/")) products.add("formatter");
-    else if (path.startsWith("linter/core/")) products.add("linter");
+    else if (linterCrate.test(path)) products.add("linter");
     else if (typecheckerCrate.test(path)) products.add("typechecker");
     else if (path.startsWith("language_tools/server/")) products.add("lsp");
     else if (path.startsWith("compiler/")) {
@@ -320,7 +323,7 @@ function checkProduct(
         : { ids: [] as string[], sources: new Set<string>() };
     const productPaths =
       product === "linter"
-        ? paths.filter((path) => roleFolderPath(path).startsWith("linter/core/src/"))
+        ? paths.filter((path) => linterCrate.test(roleFolderPath(path)))
         : canonPaths;
     const batchRequired =
       product === "linter" || product === "typechecker"
