@@ -104,6 +104,10 @@ fn the_recommendation_stays_away_where_it_does_not_apply() {
     ];
     for (name, version, tsconfig, args) in cases {
         let stderr = stderr(&runtime, name, version, tsconfig, args);
-        assert!(!stderr.contains("Content Mapper"), "{name}: {stderr}");
+        assert_eq!(
+            format!("\n{stderr}").split_once("\nRecommended: "),
+            None,
+            "{name}: {stderr}"
+        );
     }
 }
