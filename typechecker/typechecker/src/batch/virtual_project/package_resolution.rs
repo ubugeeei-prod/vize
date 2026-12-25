@@ -12,13 +12,13 @@ use serde_json::{Map, Value};
 use super::VirtualProject;
 
 #[derive(Clone, Default)]
-pub(crate) struct PackageResolutionSettings {
+pub struct PackageResolutionSettings {
     options: Map<String, Value>,
     config_paths: Vec<PathBuf>,
 }
 
 impl VirtualProject {
-    pub(crate) fn package_resolution_settings(&self) -> PackageResolutionSettings {
+    pub fn package_resolution_settings(&self) -> PackageResolutionSettings {
         PackageResolutionSettings {
             options: self
                 .load_compiler_options(self.resolved_tsconfig_path().as_deref())
@@ -29,7 +29,7 @@ impl VirtualProject {
 }
 
 impl PackageResolutionSettings {
-    pub(crate) fn context(
+    pub fn context(
         &self,
         resolver: &mut crate::PackageRouteResolver,
         importer: &Path,
@@ -38,12 +38,12 @@ impl PackageResolutionSettings {
         context_from_options(resolver, importer, occurrence_mode, &self.options)
     }
 
-    pub(crate) fn input_paths(&self) -> &[PathBuf] {
+    pub fn input_paths(&self) -> &[PathBuf] {
         &self.config_paths
     }
 
     /// Identity of the options a package-route scan resolves with.
-    pub(crate) fn hash_identity(&self, state: &mut impl std::hash::Hasher) {
+    pub fn hash_identity(&self, state: &mut impl std::hash::Hasher) {
         use std::hash::Hash;
         serde_json::to_string(&self.options)
             .unwrap_or_default()

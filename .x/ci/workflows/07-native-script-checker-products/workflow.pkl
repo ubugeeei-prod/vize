@@ -8,7 +8,7 @@ on {
       ".x/ci/workflows/07-native-script-checker-products/**"
       "language_tools/server/src/source_project/script_queries.rs"
       "language_tools/server/src/source_project/script_queries/**"
-      "typechecker/typechecker/src/script_parse/**"
+      "typechecker/generator/src/script_parse/**"
       "next/l1/src/embed/syntax/program.rs"
       "next/l1_to_l2/src/native_file/script.rs"
     }

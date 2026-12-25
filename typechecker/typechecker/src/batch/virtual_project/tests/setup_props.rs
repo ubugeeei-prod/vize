@@ -13,7 +13,9 @@ fn inline_null_runtime_prop_retains_any_without_expression_type_query() {
     ));
     for source in [original.to_owned(), original.replace(" lang=\"ts\"", "")] {
         let path = std::path::Path::new("Box.vue");
-        let transform = crate::generate_vue_content_mapper_transform(path, &source).unwrap();
+        let transform =
+            vize_content_mapper_typechecker::generate_vue_content_mapper_transform(path, &source)
+                .unwrap();
         super::assert_ts_parses(&transform.text);
         let props = transform.text.split_once("export type Props = ").unwrap().1;
         let props = props.split_once("\n};").unwrap().0;
@@ -36,9 +38,11 @@ defineProps({
 </script>
 <template><div /></template>
 "#;
-    let transform =
-        crate::generate_vue_content_mapper_transform(std::path::Path::new("Typed.vue"), source)
-            .unwrap();
+    let transform = vize_content_mapper_typechecker::generate_vue_content_mapper_transform(
+        std::path::Path::new("Typed.vue"),
+        source,
+    )
+    .unwrap();
     super::assert_ts_parses(&transform.text);
     let props = transform.text.split_once("export type Props = ").unwrap().1;
     let props = props.split_once("\n};").unwrap().0;

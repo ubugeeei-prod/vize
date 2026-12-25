@@ -38,7 +38,7 @@
             }
           },
           {
-            "path": "typechecker/typechecker/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
+            "path": "typechecker/generator/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
             "base": {
               "bytes": 8324,
               "sha256": "8b78a238856c7599da7d38bd9f1f354d9394481282230845c5c52ba9056cb133",

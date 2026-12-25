@@ -203,7 +203,7 @@ const diagnosticObligations = [
       "Suppression is selected by authored ownership and never widens to a generated range.",
     issues: [6258],
     evidenceCandidates: [
-      "typechecker/typechecker/src/batch/virtual_project/content_mapper/directives.rs",
+      "content_mapper/typechecker/src/transform/directives.rs",
       "cli/vize/src/commands/content_mapper/dispatch/wire.rs",
     ],
   },
@@ -297,8 +297,8 @@ export function buildContentMapperV1Qualification(root: string, requiredCases: r
         id: feature,
         issues: [13018],
         evidenceCandidates: [
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/span_features.rs",
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/tests/protocol.rs",
+          "content_mapper/typechecker/src/transform/span_features.rs",
+          "content_mapper/typechecker/src/transform/tests/protocol.rs",
         ],
       },
       requiredCases,
@@ -396,7 +396,7 @@ export function buildContentMapperV1Qualification(root: string, requiredCases: r
       diagnosticCodeSelectors: "negotiated",
       legacyPayload: "byte-identical-without-capability",
       evidenceCandidates: [
-        "typechecker/typechecker/src/batch/virtual_project/content_mapper/protocol.rs",
+        "content_mapper/typechecker/src/transform/protocol.rs",
         "cli/vize/src/commands/content_mapper/dispatch/wire.rs",
       ],
     },

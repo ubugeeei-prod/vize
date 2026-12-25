@@ -14,7 +14,7 @@ use std::{
     path::{Path, PathBuf},
     sync::atomic::{AtomicU64, Ordering},
 };
-use vize_carton::corsa_resolver::CorsaResolveRequest;
+use vize_corsa::resolver::CorsaResolveRequest;
 use vize_shared_lib::{String, ToCompactString, cstr};
 
 const SESSION_DIRECTORY_PREFIX: &str = "session-";
@@ -134,7 +134,7 @@ mod tests {
         sync::atomic::{AtomicU64, Ordering},
     };
     use vize_shared_lib::cstr;
-    use vize_typechecker::TsconfigOwnershipCache;
+    use vize_typechecker_config::TsconfigOwnershipCache;
 
     static NEXT_CASE_ID: AtomicU64 = AtomicU64::new(0);
 

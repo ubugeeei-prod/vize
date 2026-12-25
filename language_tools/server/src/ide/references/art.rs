@@ -3,7 +3,7 @@
 
 use tower_lsp::lsp_types::Location;
 use vize_shared_lib::String;
-use vize_typechecker::CorsaBridge;
+use vize_typechecker_session::CorsaBridge;
 
 use crate::ide::{IdeContext, corsa_support, offset_to_position, position_to_offset};
 use crate::virtual_code::{ArtVariantInfo, BlockType};

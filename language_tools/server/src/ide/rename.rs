@@ -37,7 +37,7 @@ use std::sync::Arc;
 use tower_lsp::lsp_types::{PrepareRenameResponse, WorkspaceEdit};
 
 #[cfg(feature = "native")]
-use vize_typechecker::CorsaBridge;
+use vize_typechecker_session::CorsaBridge;
 
 use super::IdeContext;
 #[cfg(feature = "native")]

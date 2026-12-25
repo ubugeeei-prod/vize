@@ -124,6 +124,15 @@ impl<'i, 'o> StyleSheet<'i, DefaultAtRule> {
   pub fn parse(code: &'i str, options: ParserOptions<'i>) -> Result<Self, Error<ParserError<'i>>> {
     Self::parse_with(code, options, &mut DefaultAtRuleParser)
   }
+
+  /// [`to_css`](StyleSheet::to_css) for a style sheet without custom at-rules.
+  ///
+  /// `to_css` is generic, so every crate that calls it compiles the whole printer
+  /// again. This function is compiled once, in this crate.
+  #[inline(never)]
+  pub fn print(&self, options: PrinterOptions) -> Result<ToCssResult, Error<PrinterErrorKind>> {
+    self.to_css(options)
+  }
 }
 
 impl<'i, T> StyleSheet<'i, T>

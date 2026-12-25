@@ -16,7 +16,7 @@ impl VirtualProject {
     /// The config stays beside its mirrored source directory even when imports
     /// widen the project root. TypeScript resolves `types` and implicit @types
     /// from this directory, independently of the program's common source root.
-    pub(crate) fn generated_tsconfig_path(&self) -> PathBuf {
+    pub fn generated_tsconfig_path(&self) -> PathBuf {
         let directory = self
             .resolved_tsconfig_path()
             .map(|path| vize_carton::path::canonicalize_non_verbatim(&path))
@@ -72,7 +72,7 @@ impl VirtualProject {
             if typed_router {
                 digest.update(b"typed-router-helper\0");
             }
-            let fingerprint = super::super::identity::encode_digest(digest.finalize());
+            let fingerprint = super::super::digest::encode_digest(digest.finalize());
             if let Some(stem) = name.strip_suffix(".tsbuildinfo") {
                 name = vize_carton::cstr!("{stem}.{fingerprint}.tsbuildinfo");
             }

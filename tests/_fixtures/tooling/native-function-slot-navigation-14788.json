@@ -34,17 +34,17 @@
   },
   "files": [
     {
-      "path": "typechecker/typechecker/src/virtual_ts/expressions/native_slot_names.rs",
+      "path": "typechecker/generator/src/virtual_ts/expressions/native_slot_names.rs",
       "bytes": 4167,
       "sha256": "621fe2369a79e7b80457151ad90f433aac98ba003ae3f78c61a1a3da2cdf62cf"
     },
     {
-      "path": "typechecker/typechecker/src/virtual_ts/expressions/generic_props_call.rs",
+      "path": "typechecker/generator/src/virtual_ts/expressions/generic_props_call.rs",
       "bytes": 19210,
       "sha256": "d026f1775df87a4f9cd14f9b8a6bc4b918d3178af9532247a5dd412df0526767"
     },
     {
-      "path": "typechecker/typechecker/src/virtual_ts/scope/component_slots.rs",
+      "path": "typechecker/generator/src/virtual_ts/scope/component_slots.rs",
       "bytes": 9568,
       "sha256": "4c19bc0467b9981998813eea2b4aa981eca49cec2a6aef5d8635585a33d3850f"
     }

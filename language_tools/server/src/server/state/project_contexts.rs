@@ -91,7 +91,7 @@ pub(super) struct ProjectContexts {
     /// Explicit last-close policy; absent/false retains existing warm owners.
     release_closed: AtomicBool,
     /// Weak discovery only: final shutdown still reaches detached live owners.
-    detached_bridges: Mutex<Vec<Weak<vize_typechecker::CorsaBridge>>>,
+    detached_bridges: Mutex<Vec<Weak<vize_typechecker_session::CorsaBridge>>>,
     shutting_down: AtomicBool,
     generation: AtomicU64,
     routing_changes: AtomicUsize,

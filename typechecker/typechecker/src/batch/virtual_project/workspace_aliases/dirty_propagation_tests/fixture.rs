@@ -22,7 +22,7 @@ struct Graph {
 }
 
 impl Graph {
-    fn new() -> Self {
+    pub fn new() -> Self {
         let directory = tempfile::tempdir().unwrap();
         let root = vize_carton::path::canonicalize_non_verbatim(directory.path());
         Self::at(root, Some(directory))

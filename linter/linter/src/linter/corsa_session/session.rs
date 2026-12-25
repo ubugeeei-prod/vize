@@ -13,7 +13,7 @@ use corsa::{
 };
 use std::hash::{Hash, Hasher};
 
-use vize_carton::corsa_api_mode::uses_async_json_rpc_api;
+use vize_corsa::api_mode::uses_async_json_rpc_api;
 use vize_shared_lib::{String, ToCompactString, profile};
 
 impl CorsaTypeAwareSession {
@@ -90,13 +90,13 @@ impl CorsaTypeAwareSession {
         let session = profile!(
             "patina.corsa_session.spawn",
             block_on(ProjectSession::spawn(
-                vize_typechecker::corsa_profile::with_request_profiling(
+                vize_corsa::profile::with_request_profiling(
                     configure(
                         ApiSpawnConfig::new(executable.clone())
                             .with_mode(api_mode)
                             .with_cwd(&session_root)
                     ),
-                    vize_typechecker::corsa_profile::RequestOrigin::Patina
+                    vize_corsa::profile::RequestOrigin::Patina
                 ),
                 config_path_wire.as_str(),
                 Some(virtual_file_wire.as_str().into()),

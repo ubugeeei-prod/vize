@@ -5,7 +5,7 @@ use std::collections::VecDeque;
 
 use tower_lsp::lsp_types::Url;
 use vize_shared_lib::{FxHashSet, String};
-use vize_typechecker::{CorsaBridge, CorsaBridgeError};
+use vize_typechecker_session::{CorsaBridge, CorsaBridgeError};
 
 use super::{CanonicalDependencyDocument, CanonicalVirtualDocument, location_matches_uri_cached};
 use crate::ide::IdeContext;
@@ -101,9 +101,9 @@ impl CanonicalVirtualDocument {
             })
             .map(|(index, source)| {
                 let mapping_rank = match source.mapping_kind {
-                    vize_typechecker::CorsaMaterializedMappingKind::Generated => 0,
-                    vize_typechecker::CorsaMaterializedMappingKind::AuthoredIdentity => 1,
-                    vize_typechecker::CorsaMaterializedMappingKind::Synthetic => 2,
+                    vize_typechecker_session::CorsaMaterializedMappingKind::Generated => 0,
+                    vize_typechecker_session::CorsaMaterializedMappingKind::AuthoredIdentity => 1,
+                    vize_typechecker_session::CorsaMaterializedMappingKind::Synthetic => 2,
                 };
                 (mapping_rank, source.request_uri.clone(), index)
             })

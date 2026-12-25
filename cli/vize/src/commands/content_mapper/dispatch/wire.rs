@@ -5,7 +5,7 @@ use std::io::{self, Write};
 use serde::Serialize;
 use serde::ser::{SerializeStruct, Serializer};
 use serde_json::{Value, json};
-use vize_typechecker::{
+use vize_content_mapper_typechecker::{
     ContentMapperDiagnostic, ContentMapperDiagnosticDirectives, ContentMapperSpan,
     ContentMapperTransform, ContentMapperUnusedExpectDiagnostic,
 };

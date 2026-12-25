@@ -101,7 +101,7 @@ const config = {
       "tests/_fixtures/**",
       editorScenarioFixtureIgnorePattern,
       // These authenticated inputs and captures retain their exact original bytes.
-      "typechecker/typechecker/src/batch/virtual_project/content_mapper/directive_tests/fixtures/volar-directives.vue",
+      "content_mapper/typechecker/src/transform/directive_tests/fixtures/volar-directives.vue",
       "language_tools/server/tests/davinci_ts40_projection_support/fixtures/public-instance-mixed-vue2/successor-11675/receipt.json",
       "tests/fixtures/typechecker/undeclared-instance-globals-10617/source-packets-current-beca9eaf0681-provenance.json",
       "tests/fixtures/typechecker/undeclared-instance-globals-10617/source-packets-current-beca9eaf0681.json",

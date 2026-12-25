@@ -12,7 +12,7 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_carton::corsa_resolver::{CorsaResolveRequest, resolve_corsa_executable};
+use vize_corsa::resolver::{CorsaResolveRequest, resolve_corsa_executable};
 use vize_shared_lib::cstr;
 use vize_typechecker::{BatchTypeChecker, BatchTypeCheckerTrait, project_virtual_root};
 

@@ -100,7 +100,7 @@ fn root_pattern_generates_typed_scopes_and_authored_mappings() {
     assert_eq!(
         on.virtual_ts_helpers,
         Some(include_str!(
-            "../../src/virtual_ts/helpers/pattern_matching.d.ts"
+            "../../../generator/src/virtual_ts/helpers/pattern_matching.d.ts"
         ))
     );
     for name in ["rows", "rest", "whole"] {

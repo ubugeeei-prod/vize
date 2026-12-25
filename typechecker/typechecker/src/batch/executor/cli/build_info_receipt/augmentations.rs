@@ -34,7 +34,7 @@ pub(super) struct Sources<'a> {
 
 impl<'a> Sources<'a> {
     /// `directory` holds the build info its file names are relative to.
-    pub(super) fn new(directory: &'a Path, project: &VirtualProject) -> Self {
+    pub fn new(directory: &'a Path, project: &VirtualProject) -> Self {
         let files = project.virtual_files_sorted();
         Self::from_generated(
             directory,

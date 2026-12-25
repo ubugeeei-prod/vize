@@ -4,7 +4,7 @@ use crate::ide::markup;
 use tower_lsp::lsp_types::{
     CompletionItem, CompletionItemKind, Documentation, InsertTextFormat, MarkupContent, MarkupKind,
 };
-use vize_typechecker::{LspCompletionItem, LspDocumentation};
+use vize_typechecker_session::{LspCompletionItem, LspDocumentation};
 
 impl super::CompletionService {
     /// Convert a Corsa completion item to tower-lsp CompletionItem.

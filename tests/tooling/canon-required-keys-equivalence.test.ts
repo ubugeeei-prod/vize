@@ -8,7 +8,7 @@ import ts from "typescript";
 // The all-optional short-circuit in `$EmitRequiredFields` must compute exactly
 // what the per-key scan it skips computed. The previous definition is the oracle.
 const declarations = new URL(
-  "../../typechecker/typechecker/src/virtual_ts/helpers/declarations/",
+  "../../typechecker/generator/src/virtual_ts/helpers/declarations/",
   import.meta.url,
 );
 const line = (file: URL, name: string): string => {

@@ -1,5 +1,5 @@
 use vize_shared_lib::String;
-use vize_typechecker::CorsaBridgeError;
+use vize_typechecker_session::CorsaBridgeError;
 
 use crate::ide::corsa_support::CanonicalProjectOpenError;
 
@@ -59,7 +59,7 @@ impl CanonicalFailure {
 
 #[cfg(test)]
 mod tests {
-    use vize_typechecker::CorsaBridgeError;
+    use vize_typechecker_session::CorsaBridgeError;
 
     use super::*;
 

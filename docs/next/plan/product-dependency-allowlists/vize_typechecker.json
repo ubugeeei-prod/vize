@@ -69,6 +69,116 @@
       "roots": ["vize_typechecker"],
       "issue": 6851,
       "reason": "Remove Canon's direct legacy Relief dependency."
+    },
+    {
+      "from": "vize_typechecker_generator",
+      "to": "vize_parser",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_typechecker"],
+      "issue": 6851,
+      "reason": "Remove Canon's Armature path through the document generator."
+    },
+    {
+      "from": "vize_typechecker_generator",
+      "to": "vize_atelier_core",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_typechecker"],
+      "issue": 6851,
+      "reason": "Remove Canon's Atelier Core path through the document generator."
+    },
+    {
+      "from": "vize_typechecker_generator",
+      "to": "vize_compiler_sfc",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_typechecker"],
+      "issue": 6851,
+      "reason": "Remove Canon's Atelier SFC path through the document generator."
+    },
+    {
+      "from": "vize_typechecker_generator",
+      "to": "vize_semantic",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_typechecker"],
+      "issue": 6851,
+      "reason": "Remove Canon's Croquis path through the document generator."
+    },
+    {
+      "from": "vize_typechecker_generator",
+      "to": "vize_ast",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_typechecker"],
+      "issue": 6851,
+      "reason": "Remove Canon's Relief path through the document generator."
+    },
+    {
+      "from": "vize_typechecker_projector",
+      "to": "vize_parser",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_typechecker"],
+      "issue": 6851,
+      "reason": "Remove Canon's Armature path through the per-file projection."
+    },
+    {
+      "from": "vize_typechecker_projector",
+      "to": "vize_atelier_core",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_typechecker"],
+      "issue": 6851,
+      "reason": "Remove Canon's Atelier Core path through the per-file projection."
+    },
+    {
+      "from": "vize_typechecker_projector",
+      "to": "vize_compiler_sfc",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_typechecker"],
+      "issue": 6851,
+      "reason": "Remove Canon's Atelier SFC path through the per-file projection."
+    },
+    {
+      "from": "vize_typechecker_projector",
+      "to": "vize_semantic",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_typechecker"],
+      "issue": 6851,
+      "reason": "Remove Canon's Croquis path through the per-file projection."
+    },
+    {
+      "from": "vize_typechecker_projector",
+      "to": "vize_ast",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_typechecker"],
+      "issue": 6851,
+      "reason": "Remove Canon's Relief path through the per-file projection."
     }
   ]
 }

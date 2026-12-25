@@ -5,6 +5,7 @@ use tower_lsp::lsp_types::{
     CompletionItem, CompletionItemKind, Documentation, MarkupContent, MarkupKind,
 };
 use vize_shared_lib::{SmallVec, SourceFrameError, String as CompactString};
+use vize_typechecker::ObservedStyleModules;
 use vize_typechecker::virtual_ts::VirtualTsOptions;
 
 #[derive(Debug)]

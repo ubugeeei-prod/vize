@@ -48,7 +48,7 @@ pub(super) fn project_virtual_root_with_identity(
     digest.update(PROJECT_CONTEXT_KEY_SCHEMA);
     update_path_digest(&mut digest, &project_root);
     digest.update(identity.to_le_bytes());
-    let project_key = encode_digest(digest.finalize());
+    let project_key = super::digest::encode_digest(digest.finalize());
     // TypeScript's editor project service classifies every path below a
     // `node_modules` segment as an external library. The bridge supplies a
     // session-private temp root so unsaved overlay bytes never cross native
@@ -92,7 +92,7 @@ fn project_canon_storage_root(project_root: &Path) -> PathBuf {
 /// temporary directory itself, whose names anyone can create first.
 fn user_temporary_root() -> Option<&'static Path> {
     static ROOT: std::sync::OnceLock<Option<PathBuf>> = std::sync::OnceLock::new();
-    ROOT.get_or_init(|| crate::corsa_bridge::create_user_temporary_root().ok())
+    ROOT.get_or_init(|| vize_corsa::storage_root::create_user_temporary_root().ok())
         .as_deref()
 }
 
@@ -199,18 +199,7 @@ fn project_key(project_root: &Path) -> vize_carton::String {
     let mut digest = Sha256::new();
     digest.update(PROJECT_KEY_SCHEMA);
     update_path_digest(&mut digest, project_root);
-    encode_digest(digest.finalize())
-}
-
-pub(super) fn encode_digest(digest: impl AsRef<[u8]>) -> vize_carton::String {
-    let digest = digest.as_ref();
-    let mut encoded = vize_carton::String::with_capacity(digest.len() * 2);
-    for nibble in digest.iter().flat_map(|byte| [byte >> 4, byte & 0x0f]) {
-        if let Some(digit) = char::from_digit(u32::from(nibble), 16) {
-            encoded.push(digit);
-        }
-    }
-    encoded
+    super::digest::encode_digest(digest.finalize())
 }
 
 impl super::VirtualProject {
@@ -237,7 +226,7 @@ impl super::VirtualProject {
                 &vize_carton::path::canonicalize_non_verbatim(&tsconfig),
             );
         }
-        encode_digest(digest.finalize())
+        super::digest::encode_digest(digest.finalize())
     }
 }
 

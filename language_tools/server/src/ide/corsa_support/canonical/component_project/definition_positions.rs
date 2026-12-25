@@ -44,7 +44,7 @@ pub(super) fn positions(
     for materialized in &document.materialized_sources {
         if materialized.source_uri == definition.uri
             && materialized.mapping_kind
-                == vize_typechecker::CorsaMaterializedMappingKind::Generated
+                == vize_typechecker_session::CorsaMaterializedMappingKind::Generated
         {
             collect(&materialized.request_uri, &materialized.virtual_result);
         }

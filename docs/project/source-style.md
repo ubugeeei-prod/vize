@@ -171,7 +171,7 @@ The formatter owns horizontal layout. These rules own vertical layout, which no 
    use std::path::Path;
    use std::process::Command;
 
-   use vize_carton::corsa_resolver::platform_suffix;
+   use vize_corsa::resolver::platform_suffix;
    use vize_carton::path::canonicalize_non_verbatim;
    use vize_shared_lib::cstr;
 

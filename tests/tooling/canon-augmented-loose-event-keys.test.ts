@@ -7,7 +7,7 @@ import ts from "typescript";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const read = (file: string) =>
-  fs.readFileSync(path.join(root, "typechecker/typechecker/src/virtual_ts/scope", file), "utf8");
+  fs.readFileSync(path.join(root, "typechecker/generator/src/virtual_ts/scope", file), "utf8");
 const navigation = read("component_event_navigation.rs");
 const checks = navigation.slice(
   navigation.indexOf("fn emit_event_name_checks("),

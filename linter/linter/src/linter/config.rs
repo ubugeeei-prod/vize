@@ -112,7 +112,7 @@ pub struct Linter {
     pub(crate) type_aware_project_configs: Mutex<FxHashMap<PathBuf, Option<String>>>,
     /// Parsed project-reference ownership shared by every file in this lint run.
     #[cfg(not(target_arch = "wasm32"))]
-    pub(crate) type_aware_project_ownership: Mutex<vize_typechecker::TsconfigOwnershipCache>,
+    pub(crate) type_aware_project_ownership: Mutex<vize_typechecker_config::TsconfigOwnershipCache>,
     /// Invalid project configurations whose run-level diagnostic was already emitted.
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) reported_type_aware_project_configs: Mutex<FxHashSet<PathBuf>>,
@@ -405,7 +405,7 @@ impl Linter {
                     configs.clear();
                 }
                 if let Ok(mut ownership) = linter.type_aware_project_ownership.lock() {
-                    *ownership = vize_typechecker::TsconfigOwnershipCache::default();
+                    *ownership = vize_typechecker_config::TsconfigOwnershipCache::default();
                 }
                 if let Ok(mut reported) = linter.reported_type_aware_project_configs.lock() {
                     reported.clear();

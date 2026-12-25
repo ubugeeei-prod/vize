@@ -51,7 +51,7 @@ pub fn persistent_batch_virtual_root(
     }
     persistent_batch_storage_root(owner)
         .join("canon/projects")
-        .join(super::identity::encode_digest(digest.finalize()).as_str())
+        .join(super::digest::encode_digest(digest.finalize()).as_str())
 }
 
 /// Only paths in a newly introduced private namespace may be reclaimed here.

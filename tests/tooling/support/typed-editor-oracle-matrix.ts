@@ -82,7 +82,7 @@ export const matrix: MatrixRow[] = [
     evidence: [
       {
         kind: "file",
-        path: "typechecker/typechecker/src/sfc_typecheck/tests/fallthrough_ranges.rs",
+        path: "typechecker/generator/src/sfc_typecheck/tests/fallthrough_ranges.rs",
         requiredText: [
           "fallthrough_diagnostic_range_uses_authored_template_offsets",
           "diagnostic.start > script_start",

@@ -85,7 +85,7 @@ fn configured_state(root: &Path, backend: &Path, timeout_ms: u64) -> ServerState
 #[test]
 fn deleting_vue_members_preserves_the_warm_backend_owner() {
     let state = ServerState::new();
-    let bridge = Arc::new(vize_typechecker::CorsaBridge::new());
+    let bridge = Arc::new(vize_typechecker_session::CorsaBridge::new());
     *state.corsa_bridge.write() = Some(Arc::clone(&bridge));
 
     state.forget_deleted_corsa_vue_files(&[PathBuf::from("/workspace/Retired.vue")]);

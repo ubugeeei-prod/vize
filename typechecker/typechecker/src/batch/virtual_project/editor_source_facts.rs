@@ -16,7 +16,7 @@ use crate::batch::import_rewriter::ModuleSpecifierFactsCache;
 type Occurrences = Vec<(String, PackageResolutionMode)>;
 
 #[derive(Debug, Default, PartialEq, Eq, Hash)]
-pub(crate) struct EditorSourceFacts {
+pub struct EditorSourceFacts {
     passthrough_paths: Vec<PathBuf>,
     artifacts: Vec<ArtifactFacts>,
 }
@@ -32,7 +32,7 @@ struct ArtifactFacts {
 
 impl VirtualProject {
     /// `None` when `source` is not registered.
-    pub(crate) fn editor_source_facts(
+    pub fn editor_source_facts(
         &self,
         source: &Path,
         facts: &mut ModuleSpecifierFactsCache,
@@ -71,7 +71,7 @@ impl VirtualProject {
     }
 
     /// Package-route targets are registered again from disk by every build.
-    pub(crate) fn is_package_route_source(&self, source: &Path) -> bool {
+    pub fn is_package_route_source(&self, source: &Path) -> bool {
         self.package_route_source_owners
             .get(source)
             .is_some_and(|owners| *owners > 0)

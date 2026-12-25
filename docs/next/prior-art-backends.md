@@ -163,7 +163,7 @@ and it is the least finished part. The gates say every product reads the
 same levels and "never parses on its own" (`products.lsp`). Today the
 products still parse separately: the type checker's template codegen parses
 with the legacy `vize_parser` parser
-(`typechecker/typechecker/src/batch/virtual_project/vue_codegen/template.rs`),
+(`typechecker/projector/src/vue_codegen/template.rs`),
 `vize_language_server` refers to `vize_parser` in 37 places, and the per-block
 resident queries are behind `experimental-resident-*` features that are not
 in the default set (ledger O-5, O-6).

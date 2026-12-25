@@ -19,7 +19,7 @@ use tower_lsp::lsp_types::{
     CallHierarchyIncomingCall, CallHierarchyItem, CallHierarchyOutgoingCall, Location, Range,
 };
 #[cfg(feature = "native")]
-use vize_typechecker::{CorsaBridge, LspLocation, LspPosition, LspRange};
+use vize_typechecker_session::{CorsaBridge, LspLocation, LspPosition, LspRange};
 
 #[cfg(feature = "native")]
 use super::{IdeContext, corsa_support};

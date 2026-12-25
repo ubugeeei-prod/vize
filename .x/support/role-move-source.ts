@@ -20,9 +20,13 @@ assert.equal(layout.version, 1);
 // The innermost folder decides: `editors/vscode-art` left `editors`.
 const folders = Object.entries(layout.folders).sort(([a], [b]) => b.length - a.length);
 
+/** A row names a file, a folder, or, ending in `__`, the snapshots of one module. */
+const named = (path: string, row: string): boolean =>
+  path === row || path.startsWith(row.endsWith("__") ? row : `${row}/`);
+
 /** Where the move put `path`; a path outside the moved folders is unchanged. */
 export function roleFolderPath(path: string): string {
-  const folder = folders.find(([from]) => path === from || path.startsWith(`${from}/`));
+  const folder = folders.find(([from]) => named(path, from));
   if (!folder) return path;
   const moved = `${folder[1]}${path.slice(folder[0].length)}`;
   // Insta names a snapshot after the crate that owns the test.
@@ -38,7 +42,7 @@ const recorded = Object.entries(layout.folders)
 
 /** Where `path` was before the move; a path outside the moved folders is unchanged. */
 export function recordedPath(path: string): string {
-  const folder = recorded.find(([to]) => path === to || path.startsWith(`${to}/`));
+  const folder = recorded.find(([to]) => named(path, to));
   return folder ? `${folder[1]}${path.slice(folder[0].length)}` : path;
 }
 

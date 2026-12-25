@@ -73,8 +73,10 @@ fn standard_tsgo_accepts_authored_props_setup_binding() {
         if !output.status.success() {
             let path = project.path().join("src/MyField.vue");
             let authored = std::fs::read_to_string(&path).unwrap();
-            let transform =
-                vize_typechecker::generate_vue_content_mapper_transform(&path, &authored).unwrap();
+            let transform = vize_content_mapper_typechecker::generate_vue_content_mapper_transform(
+                &path, &authored,
+            )
+            .unwrap();
             panic!(
                 "{}: {}\nvirtual TypeScript:\n{}",
                 case.id,

@@ -88,8 +88,11 @@ function onChange(_value: boolean) {}
   <Child :checked="1" @change="onChange" />
 </template>
 "#;
-    let result = crate::batch::generate_vue_content_mapper_transform(Path::new("App.vue"), source)
-        .expect("transform");
+    let result = vize_content_mapper_typechecker::generate_vue_content_mapper_transform(
+        Path::new("App.vue"),
+        source,
+    )
+    .expect("transform");
     let inference = result
         .text
         .find("const __vize_emit_props_")

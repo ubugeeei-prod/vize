@@ -8,6 +8,7 @@ import {
   digest,
   cargoArgs,
   sourcePaths,
+  mapPhases,
   originalReceiptNames,
   unobserved,
 } from "../../../.x/support/compat/github/native-lexical-dollar-metadata.mjs";
@@ -73,8 +74,11 @@ export function createPacketFixture() {
   fs.cpSync(path.join(actualRoot, corpusPath), path.join(root, "corpus"), { recursive: true });
   write(root, "source.sha", `${head}\n`);
   const cargoTarget = path.join(root, "target");
-  const testBinaryPath = path.join(cargoTarget, "ci-opt/deps/vize_typechecker-unit-fixture");
-  write(root, path.relative(root, testBinaryPath), "nonexecuted test binary fixture\n");
+  const testBinaryPaths = mapPhases(({ name }) =>
+    path.join(cargoTarget, `ci-opt/deps/${name}-unit-fixture`),
+  );
+  for (const [phase, file] of Object.entries(testBinaryPaths))
+    write(root, path.relative(root, file), `nonexecuted ${phase} test binary fixture\n`);
   const packagePath = path.join(root, "runtime/package.json");
   const packageBytes = Buffer.from(
     json({
@@ -97,22 +101,20 @@ export function createPacketFixture() {
       signal: null,
     },
   };
-  const compilerArtifact = {
+  const compilerArtifacts = mapPhases(({ name, source, features }, phase) => ({
     reason: "compiler-artifact",
-    target: {
-      name: "vize_typechecker",
-      kind: ["lib"],
-      src_path: path.join(repo, "typechecker/typechecker/src/lib.rs"),
-    },
+    target: { name, kind: ["lib"], src_path: path.join(repo, source) },
     profile: { test: true, opt_level: "3", debug_assertions: false },
-    features: ["default", "native"],
-    executable: testBinaryPath,
+    features,
+    executable: testBinaryPaths[phase],
     fresh: true,
-  };
+  }));
   write(
     root,
     "cargo.stdout",
-    `${JSON.stringify(compilerArtifact)}\n${JSON.stringify({ reason: "build-finished", success: true })}\n`,
+    [...Object.values(compilerArtifacts), { reason: "build-finished", success: true }]
+      .map((record) => `${JSON.stringify(record)}\n`)
+      .join(""),
   );
   write(root, "cargo.stderr", "");
   write(root, "cargo.status", "0\n");
@@ -151,8 +153,8 @@ export function createPacketFixture() {
     version: 1,
     source: { root: repo, head, tree, noReplaceObjects: true },
     copied,
-    testBinary: identity(testBinaryPath),
-    compilerArtifact,
+    testBinaries: mapPhases((_, phase) => identity(testBinaryPaths[phase])),
+    compilerArtifacts,
     originalReceipts,
     buildTools: ["cargo", "rustc"].map((tool) => ({
       tool,
@@ -187,7 +189,7 @@ export function createPacketFixture() {
       root,
       `${phase}.argv.nul`,
       [
-        testBinaryPath,
+        testBinaryPaths[phase],
         selector,
         ...(phase === "native" ? ["--exact"] : []),
         "--nocapture",
@@ -199,7 +201,7 @@ export function createPacketFixture() {
   const scopeBody = fs.readFileSync(
     path.join(
       repo,
-      "typechecker/typechecker/src/virtual_ts/scope/globals/instance/tests/lexical_scope.rs",
+      "typechecker/generator/src/virtual_ts/scope/globals/instance/tests/lexical_scope.rs",
     ),
     "utf8",
   );

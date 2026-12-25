@@ -4,7 +4,7 @@ use super::super::{TSGO_ENV, check_project, output_text, workspace_root};
 use std::path::PathBuf;
 
 const HELPERS: &str = include_str!(
-    "../../../../../typechecker/typechecker/src/virtual_ts/helpers/declarations/slot-resolver.d.ts.txt"
+    "../../../../../typechecker/generator/src/virtual_ts/helpers/declarations/slot-resolver.d.ts.txt"
 );
 const CONTROLS: &str = r#"export {};
 type $IsAny<T> = 0 extends (1 & T) ? true:false;

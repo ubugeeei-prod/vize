@@ -25,8 +25,8 @@ pub(crate) use corsa_support::{canonical_request_path, request_file_uri};
 #[cfg(feature = "native")]
 pub(crate) async fn prepare_canonical_virtual_document(
     ctx: &IdeContext<'_>,
-    bridge: &vize_typechecker::CorsaBridge,
-) -> Result<bool, vize_typechecker::CorsaBridgeError> {
+    bridge: &vize_typechecker_session::CorsaBridge,
+) -> Result<bool, vize_typechecker_session::CorsaBridgeError> {
     corsa_support::open_canonical_virtual_document_strict(ctx, bridge)
         .await
         .map(|document| document.is_some())

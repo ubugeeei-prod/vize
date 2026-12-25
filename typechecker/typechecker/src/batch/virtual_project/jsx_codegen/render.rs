@@ -115,7 +115,7 @@ pub(super) fn render_plain_ts(
 fn native_scope_name(path: &Path) -> CompactString {
     let mut digest = Sha256::new();
     digest.update(path.as_os_str().as_encoded_bytes());
-    let hash = super::super::identity::encode_digest(digest.finalize());
+    let hash = super::super::digest::encode_digest(digest.finalize());
     vize_carton::cstr!("__vize_jsx_native_{hash}")
 }
 

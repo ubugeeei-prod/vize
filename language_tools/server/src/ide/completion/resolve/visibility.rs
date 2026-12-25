@@ -10,7 +10,8 @@ use oxc_semantic::SemanticBuilder;
 use oxc_span::{GetSpan, SourceType};
 use tower_lsp::lsp_types::CompletionItem;
 use vize_shared_lib::{FxHashMap, FxHashSet, String};
-use vize_typechecker::{LspPosition, LspRange, virtual_ts::SHARED_PREAMBLE_DTS};
+use vize_typechecker::virtual_ts::SHARED_PREAMBLE_DTS;
+use vize_typechecker_session::{LspPosition, LspRange};
 
 use super::RESOLVE_DATA;
 

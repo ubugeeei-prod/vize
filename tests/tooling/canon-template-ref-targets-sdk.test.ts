@@ -23,7 +23,7 @@ const forwarders = () =>
     .join("\n");
 const canonical = path.join(
   root,
-  "typechecker/typechecker/src/virtual_ts/helpers/declarations/shared-template-refs.d.ts.txt",
+  "typechecker/generator/src/virtual_ts/helpers/declarations/shared-template-refs.d.ts.txt",
 );
 const names = [
   "$DomElement",

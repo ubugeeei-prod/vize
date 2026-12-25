@@ -2,7 +2,9 @@
 
 use std::sync::Arc;
 use tower_lsp::lsp_types::{Hover, Range};
-use vize_typechecker::{CorsaBridge, CorsaVueHoverDocument, LspHover, LspHoverContents, LspRange};
+use vize_typechecker_session::{
+    CorsaBridge, CorsaVueHoverDocument, LspHover, LspHoverContents, LspRange,
+};
 
 use super::{HoverService, range::authored_hover_token_range};
 use crate::ide::{IdeContext, corsa_support};
@@ -273,9 +275,9 @@ mod tests {
 
     use oxc_span::SourceType;
     use tower_lsp::lsp_types::{Position, Url};
-    use vize_typechecker::{
+    use vize_typechecker::virtual_ts::ProjectionMapping;
+    use vize_typechecker_session::{
         CorsaSourceCatalog, CorsaVueVirtualDocument, LspMarkupContent, LspPosition,
-        virtual_ts::ProjectionMapping,
     };
 
     use super::*;

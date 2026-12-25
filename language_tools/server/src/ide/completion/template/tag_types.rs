@@ -4,12 +4,12 @@ use crate::ide::{IdeContext, corsa_support, position_to_offset};
 use serde_json::json;
 use std::{collections::BTreeMap, sync::OnceLock};
 use vize_ast::BindingType;
-use vize_semantic::{Croquis, ScopeData};
 use vize_compiler_sfc::croquis::{
     SfcCroquisAnalysis, SfcCroquisOptions, script_content_for_descriptor,
 };
+use vize_semantic::{Croquis, ScopeData};
 use vize_shared_lib::{String, cstr};
-use vize_typechecker::CorsaBridge;
+use vize_typechecker_session::CorsaBridge;
 
 pub(super) fn script_analysis(
     ctx: &IdeContext<'_>,

@@ -129,7 +129,7 @@ fn alternating_hosts_and_raw_reads_keep_the_current_native_answer() {
                 .await
                 .unwrap()
         };
-        let packet = |value: &vize_typechecker::corsa_bridge::AmbientVueDiagnostics| {
+        let packet = |value: &vize_typechecker_session::corsa_bridge::AmbientVueDiagnostics| {
             value
                 .diagnostics
                 .iter()
@@ -146,7 +146,7 @@ fn alternating_hosts_and_raw_reads_keep_the_current_native_answer() {
                 from_fixture.then_some((*phase, code))
             })
             .collect();
-        use vize_typechecker::corsa_bridge::DiagnosticPhase;
+        use vize_typechecker_session::corsa_bridge::DiagnosticPhase;
         assert_eq!(
             phase_codes,
             [
@@ -161,7 +161,7 @@ fn alternating_hosts_and_raw_reads_keep_the_current_native_answer() {
             cursor = native.snapshot;
         }
         drop(cursor);
-        let request = || vize_typechecker::corsa_bridge::AmbientVueDiagnosticRequest {
+        let request = || vize_typechecker_session::corsa_bridge::AmbientVueDiagnosticRequest {
             source_path: &path,
             content: phased_source,
             options: p.state.canonical_vue_document_options(),

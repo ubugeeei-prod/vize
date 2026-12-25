@@ -9,45 +9,49 @@ description = "Canon - The standard of correctness for Vize type checking"
 metadata.vize.stability = "compatibility-preview"
 
 [features]
-verified-literal-assignments = ["native", "vize_ir_l2/literal-assignments"]
+verified-literal-assignments = [
+  "native",
+  "vize_typechecker_generator/verified-literal-assignments",
+]
 original-style-bindings = [
   "native",
-  "vize_semantic/original-style-bindings",
-  "vize_ir_l1_to_l2/original-style-bindings",
+  "vize_typechecker_generator/original-style-bindings",
+  "vize_typechecker_projector/original-style-bindings",
 ]
 # Qualify both product adapters on one original stylesheet.
 original-style-binding-tests = [
   "original-style-bindings",
   "vize_compiler_sfc/original-style-bindings",
 ]
-# Explicit editor session with authored ambient declarations in its native project.
-ambient-project-declarations = ["native"]
 # Emit original expression projections and observe the same authored operands.
 template-operand-projection = ["native", "vize_ir_l1_to_l2/template-operand-queries"]
-observed-style-modules = ["native", "vize_ir_l1/observed-styles"]
+observed-style-modules = ["native", "vize_typechecker_projector/observed-style-modules"]
 default = ["native"]
 # Read checker syntax diagnostics from an original script with the checker grammar.
-authored-script-diagnostics = ["vize_ir_l1/authored-script-queries"]
+authored-script-diagnostics = ["vize_typechecker_generator/authored-script-diagnostics"]
 authored-declarations = ["native", "vize_ir_l1/authored-declarations"]
 # Explicit untimed observer; excluded from default/shipping artifacts.
 cache-custody = ["native"]
+# What the tests of the crates above this one read from it.
+test-support = ["native", "vize_typechecker_client/test-support"]
 profiling = ["native", "vize_shared_lib/micro-profiling", "vize_carton/micro-profiling"]
 native = [
+  "vize_typechecker_config/native",
+  "vize_typechecker_generator/native",
+  "dep:vize_corsa",
+  "dep:vize_typechecker_client",
+  "dep:vize_typechecker_projector",
   "vize_ir_l1/authored-script-queries",
   "dep:oxc_sourcemap",
   "dep:walkdir",
   "dep:dirs",
   "dep:corsa",
-  "dep:corsa_lsp",
-  "dep:lsp-types",
   "dep:tempfile",
-  "dep:futures",
   "dep:vize_ir_l2",
-  "dep:vize_compiler_emitter",
 ]
 # Opt-in legacy Vue (v0.10 / v0.11 / v1 / v2) type-checking surface. Not enabled by the
 # default Vue 3 build; turns on the parser-side legacy feature too.
-legacy = ["vize_parser/legacy", "vize_compiler_jsx/legacy"]
+legacy = ["vize_typechecker_generator/legacy", "vize_parser/legacy", "vize_compiler_jsx/legacy"]
 # TS-25 lane: the L4 projection compared with the current virtual-TS generator.
 legacy-differential = []
 # Run the explicit prepared-module projection against the existing checker.
@@ -58,10 +62,19 @@ styled-projection-tests = ["native", "vize_compiler_emitter/vue-style-projection
 davinci-differential = ["legacy-differential"]
 
 # Plan plain-script export bridges over the original checker grammar.
-plain-script-bridges = ["native", "vize_ir_l1/authored-script-queries"]
+plain-script-bridges = ["native", "vize_typechecker_generator/plain-script-bridges"]
 
 [dependencies]
+# The generated TypeScript documents and their maps to the authored text.
+vize_typechecker_generator.workspace = true
+# One Vue file with its project's options applied.
+vize_typechecker_projector = { workspace = true, optional = true }
+# The project's own configuration and the packages it reaches.
+vize_typechecker_config.workspace = true
 vize_carton.workspace = true
+# One running native checker, started and closed.
+vize_typechecker_client = { workspace = true, optional = true }
+vize_corsa = { workspace = true, optional = true }
 vize_shared_lib.workspace = true
 # P5-1b ambient key manifests: the Corsa session key folds through them.
 vize_semantic.workspace = true
@@ -84,7 +97,6 @@ oxc_ast.workspace = true
 oxc_ast_visit.workspace = true
 oxc_span.workspace = true
 oxc_allocator.workspace = true
-oxc_diagnostics.workspace = true
 oxc_semantic.workspace = true
 oxc_syntax.workspace = true
 oxc_sourcemap = { workspace = true, optional = true }
@@ -95,18 +107,13 @@ walkdir = { workspace = true, optional = true }
 # Serialization
 serde.workspace = true
 serde_json.workspace = true
-lsp-types = { workspace = true, optional = true }
 
 # Utilities
-dashmap.workspace = true
 memchr.workspace = true
 rayon.workspace = true
 tracing.workspace = true
 dirs = { workspace = true, optional = true }
-thiserror.workspace = true
 corsa = { workspace = true, optional = true }
-corsa_lsp = { workspace = true, optional = true }
-futures = { workspace = true, optional = true }
 sha2.workspace = true
 xxhash-rust.workspace = true
 tempfile = { workspace = true, optional = true }
@@ -119,6 +126,10 @@ libc.workspace = true
 junction = "2"
 
 [dev-dependencies]
+vize_typechecker_client = { workspace = true, features = ["test-support"] }
+vize_typechecker_generator = { workspace = true, features = ["preparation-counts"] }
+vize_typechecker_projector = { workspace = true, features = ["test-support"] }
+vize_content_mapper_typechecker.workspace = true
 davinci_harness.workspace = true
 davinci_test_support = { workspace = true, features = [
   "canon-project",

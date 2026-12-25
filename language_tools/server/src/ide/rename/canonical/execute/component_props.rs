@@ -1,6 +1,6 @@
 use tower_lsp::lsp_types::{DocumentChangeOperation, DocumentChanges, OneOf, Range, WorkspaceEdit};
 use vize_shared_lib::{FxHashSet, String};
-use vize_typechecker::LspLocation;
+use vize_typechecker_session::LspLocation;
 
 use crate::ide::{IdeContext, corsa_support};
 

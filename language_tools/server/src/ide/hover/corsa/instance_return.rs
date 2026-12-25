@@ -1,6 +1,6 @@
 //! Hide the generated inference barrier while retaining authored hover types.
 
-use vize_typechecker::{LspHover, LspHoverContents};
+use vize_typechecker_session::{LspHover, LspHoverContents};
 mod ownership;
 pub(in crate::ide::hover) use ownership::at_context;
 
@@ -131,7 +131,7 @@ fn is_identifier_or_member(byte: u8) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use vize_typechecker::LspMarkupContent;
+    use vize_typechecker_session::LspMarkupContent;
 
     fn hover(value: &str) -> LspHover {
         LspHover {

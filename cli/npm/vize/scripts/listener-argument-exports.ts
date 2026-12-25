@@ -34,7 +34,7 @@ export async function listenerArgumentExports(
   pending: ReadonlyMap<string, string>,
 ): Promise<Map<string, string>> {
   const read = (file: string) => pending.get(file) ?? readFileSync(path.join(root, file), "utf8");
-  const base = "typechecker/typechecker/src/virtual_ts/helpers/declarations/";
+  const base = "typechecker/generator/src/virtual_ts/helpers/declarations/";
   const embedded = aliases(read(base + "listener-args.d.ts.txt"), "embedded listeners");
   const text = read(base + "shared-listener-args.d.ts.txt");
   const shared = aliases(text, "shared listeners");

@@ -17,7 +17,7 @@ impl VirtualProject {
     /// resolves to the generated module as it does in the batch checker. Other
     /// declarations already resolve from their authored path and keep it, as
     /// does an unreadable reference.
-    pub(crate) fn referenced_project_declarations(
+    pub fn referenced_project_declarations(
         &self,
         options: &VirtualTsOptions,
         overlays: &FxHashMap<PathBuf, &str>,
@@ -59,7 +59,7 @@ impl VirtualProject {
 
     /// Root references are explicit revision inputs. Every dependency uses
     /// the same absolute spelling, including Vue hosts in nested packages.
-    pub(crate) fn project_declaration_references(
+    pub fn project_declaration_references(
         &self,
         options: &mut VirtualTsOptions,
         requested: &[(PathBuf, &str)],
@@ -115,7 +115,7 @@ impl VirtualProject {
 }
 
 /// Whether a declaration names a `.vue` module in an import, export or type query.
-pub(crate) fn imports_vue_module(path: &Path, text: &str) -> bool {
+pub fn imports_vue_module(path: &Path, text: &str) -> bool {
     is_declaration_file(path)
         && text.contains(".vue")
         && crate::batch::ModuleSpecifierFactsCache::default()

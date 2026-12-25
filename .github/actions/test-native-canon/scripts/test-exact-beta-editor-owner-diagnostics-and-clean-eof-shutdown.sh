@@ -11,5 +11,5 @@ npm install --prefix "$provider" --ignore-scripts --no-audit --no-fund
 cp "$provider/package.json" "$capture/provider-package.json"
 cp "$provider/package-lock.json" "$capture/provider-package-lock.json"
 if ! command -v strace >/dev/null; then sudo apt-get update && sudo apt-get install -y strace; fi
-cargo test --locked --profile ci -p vize_typechecker --lib --no-run --message-format=json >"$capture/build.jsonl"
+cargo test --locked --profile ci -p vize_typechecker_client --lib --no-run --message-format=json >"$capture/build.jsonl"
 node tests/tooling/support/native-beta-shutdown/source.mjs

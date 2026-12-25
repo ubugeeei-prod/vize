@@ -3,10 +3,10 @@
 use std::io;
 use std::path::Path;
 
-use vize_typechecker::{
+use vize_content_mapper_typechecker::{
     ContentMapperDiagnosticDirective, ContentMapperDiagnosticDirectives, ContentMapperTransform,
-    project_declaration_as_typescript,
 };
+use vize_typechecker::project_declaration_as_typescript;
 
 /// Read the declaration shipped beside a packaged `.vue` file.
 ///

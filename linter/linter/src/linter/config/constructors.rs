@@ -49,7 +49,7 @@ impl Linter {
             type_aware_project_configs: Mutex::new(FxHashMap::default()),
             #[cfg(not(target_arch = "wasm32"))]
             type_aware_project_ownership: Mutex::new(
-                vize_typechecker::TsconfigOwnershipCache::default(),
+                vize_typechecker_config::TsconfigOwnershipCache::default(),
             ),
             #[cfg(not(target_arch = "wasm32"))]
             reported_type_aware_project_configs: Mutex::new(FxHashSet::default()),
@@ -96,7 +96,7 @@ impl Linter {
             type_aware_project_configs: Mutex::new(FxHashMap::default()),
             #[cfg(not(target_arch = "wasm32"))]
             type_aware_project_ownership: Mutex::new(
-                vize_typechecker::TsconfigOwnershipCache::default(),
+                vize_typechecker_config::TsconfigOwnershipCache::default(),
             ),
             #[cfg(not(target_arch = "wasm32"))]
             reported_type_aware_project_configs: Mutex::new(FxHashSet::default()),
@@ -150,7 +150,7 @@ impl Linter {
             type_aware_project_configs: Mutex::new(FxHashMap::default()),
             #[cfg(not(target_arch = "wasm32"))]
             type_aware_project_ownership: Mutex::new(
-                vize_typechecker::TsconfigOwnershipCache::default(),
+                vize_typechecker_config::TsconfigOwnershipCache::default(),
             ),
             #[cfg(not(target_arch = "wasm32"))]
             reported_type_aware_project_configs: Mutex::new(FxHashSet::default()),
@@ -213,7 +213,7 @@ impl Linter {
             type_aware_project_configs: Mutex::new(FxHashMap::default()),
             #[cfg(not(target_arch = "wasm32"))]
             type_aware_project_ownership: Mutex::new(
-                vize_typechecker::TsconfigOwnershipCache::default(),
+                vize_typechecker_config::TsconfigOwnershipCache::default(),
             ),
             #[cfg(not(target_arch = "wasm32"))]
             reported_type_aware_project_configs: Mutex::new(FxHashSet::default()),

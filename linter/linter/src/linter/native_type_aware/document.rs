@@ -4,13 +4,13 @@
 //! at the setup close that document writes, `// Invoke setup to verify types`.
 
 use vize_ast::RootNode;
-use vize_semantic::drawer::LintTemplate;
 use vize_compiler_sfc::SfcDescriptor;
 use vize_compiler_sfc::croquis::{
     SfcCroquisOptions, analyze_sfc_descriptor_with_lint_template_context,
 };
+use vize_semantic::drawer::LintTemplate;
 use vize_shared_lib::String;
-use vize_typechecker::virtual_ts::{
+use vize_typechecker_generator::virtual_ts::{
     ProjectionMapping, VirtualTsOptions, VirtualTsOutput, generate_virtual_ts_with_offsets,
     generate_virtual_ts_with_offsets_options_api, generate_virtual_ts_with_split_offsets,
 };

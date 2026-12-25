@@ -9,7 +9,7 @@ import { at, parseJson } from "../../json-value.ts";
 
 export const computedEventFilter =
   "virtual_ts::dynamic_component_names_tests::computed_component_event_names_never_become_static_listener_types";
-const directory = "typechecker/typechecker/src/virtual_ts/snapshots";
+const directory = "typechecker/generator/src/virtual_ts/snapshots";
 export const computedEventFiles = [
   "Child",
   "Child",
@@ -21,7 +21,7 @@ export const computedEventFiles = [
   "Transition",
 ].map(
   (target, index) =>
-    `${directory}/vize_typechecker__virtual_ts__dynamic_component_names_tests__computed_component_event_name_${index}_${target}.snap`,
+    `${directory}/vize_typechecker_generator__virtual_ts__dynamic_component_names_tests__computed_component_event_name_${index}_${target}.snap`,
 );
 const digest = (file: string) => createHash("sha256").update(fs.readFileSync(file)).digest("hex");
 
@@ -39,12 +39,12 @@ export function selectCanonTestBinary(raw: string, root: string): string {
     const packageId = at(message, "package_id");
     if (
       at(message, "reason") !== "compiler-artifact" ||
-      at(message, "target", "name") !== "vize_typechecker" ||
+      at(message, "target", "name") !== "vize_typechecker_generator" ||
       !Array.isArray(kinds) ||
       !kinds.includes("lib") ||
       at(message, "profile", "test") !== true ||
       typeof packageId !== "string" ||
-      !/(?:^|[/# ])vize_typechecker(?:[#@ ]|$)/u.test(packageId) ||
+      !/(?:^|[/# ])vize_typechecker_generator(?:[#@ ]|$)/u.test(packageId) ||
       typeof executable !== "string"
     )
       continue;
@@ -56,7 +56,7 @@ export function selectCanonTestBinary(raw: string, root: string): string {
       "foreign test binary",
     );
     assert(fs.statSync(binary).isFile(), "test binary must be a file");
-    assert.match(path.basename(binary), /^vize_typechecker-[a-zA-Z0-9]+$/u);
+    assert.match(path.basename(binary), /^vize_typechecker_generator-[a-zA-Z0-9]+$/u);
     binaries.add(binary);
   }
   assert.equal(binaries.size, 1, "require one compiled Canon library test binary");

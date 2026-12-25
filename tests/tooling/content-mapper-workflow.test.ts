@@ -172,7 +172,7 @@ test("Content Mapper conformance pins and runs the exact upstream project path",
     "cargo test -p vize --test integration -- content_mapper_lsp_shutdown:: --nocapture",
     "cargo test -p vize --test integration -- content_mapper_tsgo_declaration_lsp:: --nocapture",
     "cargo test -p vize --test integration -- content_mapper_tsgo_lsp_event_forms:: --nocapture",
-    "cargo test -p vize_typechecker --test lsp_import_resolution -- --nocapture",
+    "cargo test -p vize_typechecker_session --test lsp_import_resolution -- --nocapture",
   ];
   const editorSteps = steps.filter((step) =>
     editorCommands.every((command) => step.run?.includes(command)),

@@ -151,7 +151,7 @@ pub(crate) fn print_css_ast_internal(
         ..Default::default()
     };
 
-    match stylesheet.to_css(printer_options) {
+    match stylesheet.print(printer_options) {
         Ok(result) => {
             let exports = result.exports.map(|export_map| {
                 export_map
@@ -278,7 +278,7 @@ pub(crate) fn compile_css_internal(
         ..Default::default()
     };
 
-    match stylesheet.to_css(printer_options) {
+    match stylesheet.print(printer_options) {
         Ok(result) => {
             let exports = result.exports.map(|export_map| {
                 export_map
@@ -389,7 +389,7 @@ pub(crate) fn bundle_css_internal(
         ..Default::default()
     };
 
-    match stylesheet.to_css(printer_options) {
+    match stylesheet.print(printer_options) {
         Ok(result) => {
             let exports = result.exports.map(|export_map| {
                 export_map

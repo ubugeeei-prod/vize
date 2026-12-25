@@ -1,7 +1,7 @@
 //! The real merged class expression must retain each authored value location.
 
 use tower_lsp::lsp_types::{Location, Position, Range, TextEdit, Url, WorkspaceEdit};
-use vize_typechecker::{LspLocation, LspPosition, LspRange};
+use vize_typechecker_session::{LspLocation, LspPosition, LspRange};
 
 use super::*;
 use crate::ide::corsa_support::canonical_dependency_tests::host_document;

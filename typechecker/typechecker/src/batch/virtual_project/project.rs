@@ -87,7 +87,7 @@ impl VirtualProject {
             package_shadow_scopes: FxHashMap::default(),
             incremental_materialized_candidates: FxHashSet::default(),
             incremental_source_nodes_rebuilt: 0,
-            #[cfg(test)]
+            #[cfg(any(test, feature = "test-support"))]
             source_registration_count: 0,
             incremental_dependency_nodes_reconciled: 0,
             incremental_shadow_bindings_rebuilt: 0,
@@ -123,7 +123,7 @@ impl VirtualProject {
             module_augmentation_probe: None,
             diagnostics: Vec::new(),
             rewriter: ImportRewriter::new(),
-            #[cfg(test)]
+            #[cfg(any(test, feature = "test-support"))]
             _live: super::live_projects::LiveProject::new(),
         };
         project.refresh_tsconfig_diagnostic_options();
@@ -140,7 +140,7 @@ impl VirtualProject {
         std::mem::forget(self);
     }
 
-    pub(crate) fn configured_global_template_ref(&self) -> bool {
+    pub fn configured_global_template_ref(&self) -> bool {
         self.global_template_ref.enabled()
     }
 

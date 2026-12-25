@@ -10,7 +10,7 @@ use vize_shared_lib::{Allocator, SourceBlock, SourceRoot, Span, String};
 
 use vize_ir_l2::artifact::L2TemplateParts;
 use vize_ir_l2::op::Region;
-use vize_ir_l2::provenance::{ProvenanceRecord, ProvenanceSink};
+use vize_ir_l2::provenance::ProvenanceRecord;
 
 #[cfg(any())]
 mod caps;
@@ -230,7 +230,7 @@ pub fn lower_with_directives<'a>(
 }
 
 #[doc(hidden)]
-pub fn lower_with_caps_and_comment_policy<'a, P: ProvenanceSink + Default>(
+pub fn lower_with_caps_and_comment_policy<'a, P: LoweringSink>(
     allocator: &'a Allocator,
     tree: &SurfaceTree<'a>,
     errors: &[SurfaceError],
@@ -307,7 +307,7 @@ impl Default for LowerCustomElements<'_> {
     }
 }
 
-fn lower_source_block_with_caps_and_comment_policy<'a, P: ProvenanceSink + Default>(
+fn lower_source_block_with_caps_and_comment_policy<'a, P: LoweringSink>(
     allocator: &'a Allocator,
     tree: &SurfaceTree<'a>,
     errors: &[SurfaceError],

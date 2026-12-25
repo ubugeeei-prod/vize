@@ -269,7 +269,7 @@ impl BatchTypeChecker {
     /// The check server uses this combined entry point so its cold request does
     /// one filesystem validation and realpath pass per source instead of
     /// rediscovering both identities when it installs the diagnostic filter.
-    pub(crate) fn scan_paths_with_diagnostics(&mut self, paths: &[PathBuf]) -> CorsaResult<()> {
+    pub fn scan_paths_with_diagnostics(&mut self, paths: &[PathBuf]) -> CorsaResult<()> {
         let (valid_paths, canonical_paths) =
             collect_explicit_path_snapshot(paths, self.project.linked_sources()).into_parts();
         self.scan_explicit_snapshot(valid_paths, canonical_paths, true, &FxHashMap::default())

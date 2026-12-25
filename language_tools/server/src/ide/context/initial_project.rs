@@ -3,7 +3,7 @@
 use std::sync::{Arc, Mutex, Weak};
 
 use tower_lsp::lsp_types::Url;
-use vize_typechecker::{CorsaBridge, CorsaInitialVueDocument};
+use vize_typechecker_session::{CorsaBridge, CorsaInitialVueDocument};
 
 use super::IdeContext;
 use crate::server::CorsaRequestStamp;

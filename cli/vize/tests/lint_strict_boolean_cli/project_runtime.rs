@@ -69,7 +69,7 @@ fn project_tsrs_discovery_preserves_nullable_boolean_findings() {
     )
     .unwrap();
     std::os::unix::fs::symlink(&tsrs, project.path().join("node_modules/tsrs")).unwrap();
-    let selected = vize_carton::corsa_resolver::discover_corsa_in_ancestors(project.path())
+    let selected = vize_corsa::resolver::discover_corsa_in_ancestors(project.path())
         .expect("project tsrs native image")
         .canonicalize()
         .unwrap();
@@ -91,7 +91,7 @@ fn project_tsrs_discovery_preserves_nullable_boolean_findings() {
     command
         .current_dir(project.path())
         .args(["lint", "--format", "json", "App.vue"]);
-    for name in vize_carton::corsa_resolver::CORSA_ENV_VARS {
+    for name in vize_corsa::resolver::CORSA_ENV_VARS {
         command.env_remove(name);
     }
     let output = command.output().expect("auto-discovered tsrs lint");

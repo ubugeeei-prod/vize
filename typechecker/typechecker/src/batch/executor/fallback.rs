@@ -5,7 +5,7 @@ use vize_carton::{String, cstr};
 
 use super::super::error::{CorsaError, CorsaResult};
 use super::diagnostics::parse_diagnostic_code;
-use crate::corsa_client::LspDiagnostic;
+use vize_corsa::lsp::LspDiagnostic;
 
 /// A degradation step on the Corsa fallback ladder. Each variant names the
 /// faster/stronger path that failed and the slower/weaker path taken instead,

@@ -142,7 +142,7 @@ test("published recursive emit helper matches the canonical native declaration",
   const canonical = fs.readFileSync(
     path.join(
       root,
-      "typechecker/typechecker/src/virtual_ts/helpers/declarations/emit-overloads.d.ts.txt",
+      "typechecker/generator/src/virtual_ts/helpers/declarations/emit-overloads.d.ts.txt",
     ),
     "utf8",
   );

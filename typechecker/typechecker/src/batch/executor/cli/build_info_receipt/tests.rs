@@ -13,7 +13,7 @@ struct Case {
 }
 
 impl Case {
-    fn new() -> Self {
+    pub fn new() -> Self {
         let directory = tempfile::tempdir().unwrap();
         let root = directory.path().to_path_buf();
         std::fs::create_dir_all(root.join(".vize-buildinfo")).unwrap();

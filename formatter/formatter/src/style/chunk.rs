@@ -60,7 +60,7 @@ fn format_chunk_once(
         ..Default::default()
     };
 
-    let result = super::engine_boundary::catch(|| stylesheet.to_css(printer_options))?
+    let result = super::engine_boundary::catch(|| stylesheet.print(printer_options))?
         .map_err(|e| FormatError::StyleFormatError(e.to_compact_string()))?;
 
     // lightningcss omits leading zeroes even with minify disabled; Oxfmt keeps

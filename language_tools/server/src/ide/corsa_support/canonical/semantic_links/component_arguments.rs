@@ -11,7 +11,7 @@ use tower_lsp::lsp_types::{
     DocumentChangeOperation, DocumentChanges, Location, OneOf, WorkspaceEdit,
 };
 use vize_shared_lib::{FxHashMap, String};
-use vize_typechecker::{LspLocation, LspPosition, LspRange};
+use vize_typechecker_session::{LspLocation, LspPosition, LspRange};
 
 use super::{CanonicalVirtualDocument, ComponentPropNavigationMatches};
 use crate::ide::IdeContext;
@@ -230,7 +230,7 @@ mod tests {
 
     use tower_lsp::lsp_types::{Location, TextEdit, Url, WorkspaceEdit};
     use vize_shared_lib::FxHashMap;
-    use vize_typechecker::{LspLocation, LspPosition, LspRange};
+    use vize_typechecker_session::{LspLocation, LspPosition, LspRange};
 
     use super::value_expression_ranges;
     use crate::ide::{DiagnosticService, IdeContext, corsa_support::CanonicalVirtualDocument};

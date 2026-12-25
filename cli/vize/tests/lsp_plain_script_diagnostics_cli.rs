@@ -6,7 +6,7 @@ use crate::support::vite_config;
 
 use serde_json::{Value, json};
 use std::path::Path;
-use vize_carton::corsa_resolver::discover_corsa_in_ancestors;
+use vize_corsa::resolver::discover_corsa_in_ancestors;
 
 use crate::support::lsp_process;
 use lsp_process::{LspProcess, file_uri};

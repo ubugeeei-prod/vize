@@ -7,10 +7,10 @@
 use std::sync::Arc;
 
 use tower_lsp::lsp_types::{Diagnostic, Url};
-use vize_typechecker::corsa_bridge::{
+use vize_typechecker_session::corsa_bridge::{
     InitialApiDiagnosticsProvenanceOutcome, PendingInitialApiDiagnostics,
 };
-use vize_typechecker::{CorsaBridge, CorsaBridgeError};
+use vize_typechecker_session::{CorsaBridge, CorsaBridgeError};
 
 use super::{MaestroServer, RetainedDiagnostics};
 use crate::{

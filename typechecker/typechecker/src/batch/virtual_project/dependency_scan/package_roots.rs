@@ -8,7 +8,7 @@ pub(super) struct PackageRoots {
 }
 
 impl PackageRoots {
-    pub(super) fn new<'a>(roots: impl Iterator<Item = &'a Path>) -> Self {
+    pub fn new<'a>(roots: impl Iterator<Item = &'a Path>) -> Self {
         Self {
             roots: roots.map(Path::to_path_buf).collect(),
         }

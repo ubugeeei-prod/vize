@@ -63,7 +63,7 @@ impl VirtualProject {
 
     /// Share only immutable syntax facts across one preparation's walks.
     /// Resolution, registration and edge replacement still run on every walk.
-    pub(crate) fn register_reachable_dependencies_with_import_facts(
+    pub fn register_reachable_dependencies_with_import_facts(
         &mut self,
         overlays: &FxHashMap<PathBuf, &str>,
         workspace_package_specifiers: &[CompactString],

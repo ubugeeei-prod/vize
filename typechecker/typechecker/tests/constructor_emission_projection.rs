@@ -12,12 +12,12 @@
 use std::path::Path;
 
 use serde_json::{Value, json};
+use vize_content_mapper_typechecker::{
+    ContentMapperTransformOptions, generate_vue_content_mapper_transform_with_options,
+};
 use vize_typechecker::sfc_typecheck::{
     SfcTypeCheckOptions, SfcTypeCheckResult, type_check_sfc, type_check_sfc_with_legacy_vue2,
     type_check_sfc_with_options_api,
-};
-use vize_typechecker::{
-    ContentMapperTransformOptions, generate_vue_content_mapper_transform_with_options,
 };
 
 const GENERIC: &str = r#"<!-- 日本 🧭 'quoted' -->

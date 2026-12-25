@@ -38,6 +38,7 @@ const definitions: Record<RustTestCohortId, Definition> = {
       "vize_parser",
       "vize_ast",
       "vize_carton",
+      "vize_corsa",
       "vize_semantic",
       "vize_atelier_core",
       "vize_compiler_vdom",
@@ -61,7 +62,16 @@ const definitions: Record<RustTestCohortId, Definition> = {
   "vapor-compiler": { name: "Vapor compiler", packages: ["vize_compiler_vapor"] },
   typechecker: {
     name: "Type checker",
-    packages: ["vize_typechecker", "vize_semantic_project"],
+    packages: [
+      "vize_content_mapper_typechecker",
+      "vize_typechecker",
+      "vize_typechecker_client",
+      "vize_typechecker_config",
+      "vize_typechecker_generator",
+      "vize_typechecker_projector",
+      "vize_typechecker_session",
+      "vize_semantic_project",
+    ],
     cliPrefixes: ["check_", "typecheck_"],
   },
   "language-server": {

@@ -10,6 +10,12 @@ on:
       - ffi/node/index.*
       - ffi/node/language-projection.*
       - ffi/node/package.json
+      - content_mapper/typechecker/**
+      - typechecker/client/**
+      - typechecker/config/**
+      - typechecker/generator/**
+      - typechecker/projector/**
+      - typechecker/session/**
       - typechecker/typechecker/**
       - ffi/ffi/src/napi/language_code.rs
       - language_tools/editors/vscode/package.json

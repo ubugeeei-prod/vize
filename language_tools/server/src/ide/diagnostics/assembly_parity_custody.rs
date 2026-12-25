@@ -66,7 +66,7 @@ pub(super) fn error(
     uri: &Url,
     stage: &str,
     attempt: usize,
-    error: &vize_typechecker::CorsaBridgeError,
+    error: &vize_typechecker_session::CorsaBridgeError,
 ) {
     record(
         state,

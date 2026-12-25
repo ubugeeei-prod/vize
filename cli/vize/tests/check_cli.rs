@@ -14,7 +14,7 @@ use stubs::{write_test_vite_stub, write_test_vue_runtime_dom_stub, write_test_vu
 
 use std::io::{BufRead, Write};
 use std::{path::Path, process::Command};
-use vize_carton::corsa_resolver::platform_suffix;
+use vize_corsa::resolver::platform_suffix;
 use {vize_carton::path::canonicalize_non_verbatim, vize_shared_lib::cstr};
 
 #[test]

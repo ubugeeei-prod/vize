@@ -15,7 +15,7 @@ use super::{
 };
 
 impl AssignmentIndex {
-    pub(in super::super) fn new(source: &str, tsx: bool) -> Self {
+    pub fn new(source: &str, tsx: bool) -> Self {
         if !source.contains("keyof") {
             return Self::default();
         }

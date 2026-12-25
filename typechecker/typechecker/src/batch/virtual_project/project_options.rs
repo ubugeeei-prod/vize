@@ -10,7 +10,7 @@ pub(super) struct ProjectVirtualTsOptions {
 }
 
 impl ProjectVirtualTsOptions {
-    pub(super) fn new(project: VirtualTsOptions) -> Self {
+    pub fn new(project: VirtualTsOptions) -> Self {
         let sfc = VirtualTsOptions {
             // The stubs move to the shared ambient `.d.ts`. Their names are
             // read out of them once here, not once per SFC.

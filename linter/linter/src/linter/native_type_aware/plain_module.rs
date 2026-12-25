@@ -5,7 +5,7 @@
 
 use vize_semantic::script_parser::{self, ScriptParseResult, ScriptParserOptions};
 use vize_shared_lib::{FxHashSet, String, ToCompactString, profile};
-use vize_typechecker::virtual_ts::ProjectionMapping;
+use vize_typechecker_generator::virtual_ts::ProjectionMapping;
 
 use super::document::TypeAwareDocument;
 use super::parsing::collect_floating_candidates_from;

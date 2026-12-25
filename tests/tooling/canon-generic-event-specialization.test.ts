@@ -7,10 +7,10 @@ import { beforeGenericEventSpecialization } from "./support/generic-event-specia
 
 const repo = new URL("../../", import.meta.url);
 const read = (path: string) => fs.readFileSync(new URL(path, repo), "utf8");
-const declarations = "typechecker/typechecker/src/virtual_ts/helpers/declarations/";
+const declarations = "typechecker/generator/src/virtual_ts/helpers/declarations/";
 const ownership = ["$ComponentMetadataKeys", "$ComponentOwnKeys", "$UnownedComponentAttrs"]
   .map((name) => {
-    const line = read("typechecker/typechecker/src/virtual_ts/component_prop_helpers.txt")
+    const line = read("typechecker/generator/src/virtual_ts/component_prop_helpers.txt")
       .split("\n")
       .find((line) => line.startsWith(`type ${name}<`));
     assert.ok(line, name);
@@ -27,7 +27,7 @@ const helpers = [
   read(`${declarations}emit-inference.d.ts.txt`),
 ].join("\n");
 const gateSource = read(
-  "typechecker/typechecker/src/virtual_ts/scope/component_events/emit_props_gate.rs",
+  "typechecker/generator/src/virtual_ts/scope/component_events/emit_props_gate.rs",
 );
 const rustString = (name: string) => {
   const match = gateSource.match(new RegExp(`const ${name}: &str = "((?:[^"\\\\]|\\\\.)*)";`, "u"));

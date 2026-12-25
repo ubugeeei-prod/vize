@@ -1,23 +1,22 @@
 mod alias_rewrite_policy;
 mod base_url;
-pub(super) mod compiler_inputs;
+pub(super) use vize_typechecker_config::compiler_inputs;
 pub(super) mod compiler_options;
-mod compiler_options_snapshot;
 mod compiler_snapshot;
 pub use compiler_options::UnresolvedExtends;
 pub use compiler_snapshot::{
     CompilerConfigurationAttempt, CompilerConfigurationSnapshot, ConfigurationObservations,
 };
 mod config_anchor;
-pub use compiler_options_snapshot::{CompilerOptionsSnapshot, snapshot_tsconfig_compiler_options};
+pub use vize_typechecker_config::{CompilerOptionsSnapshot, snapshot_tsconfig_compiler_options};
 mod control_alias;
 mod native_options;
 mod path_rebase;
-pub(super) mod references;
 pub use references::{
     TsconfigOwnershipCache, TsconfigOwnershipOptions, TsconfigOwnershipSnapshot,
     TsconfigSourceKind, TsconfigWildcard, TsconfigWildcardUsage,
 };
+pub(super) use vize_typechecker_config::references;
 mod jsx_files;
 mod literal_roots;
 mod program_root_order;
@@ -25,7 +24,6 @@ pub(super) use program_root_order::AmbientOrder;
 mod remap;
 mod vue_alias;
 pub(in crate::batch::virtual_project) mod vue_compiler_options;
-pub(super) use vue_compiler_options::snapshot_vue_compiler_options;
 pub use vue_compiler_options::{
     snapshot_tsconfig_vue_compiler_options, snapshot_tsconfig_vue_target,
 };
@@ -36,8 +34,8 @@ use std::path::{Path, PathBuf};
 use serde_json::{Map, Value};
 use vize_carton::{String as CompactString, ToCompactString, cstr};
 
+use crate::batch::SourceFilePolicy;
 use crate::batch::error::CorsaResult;
-use crate::batch::source_policy::SourceFilePolicy;
 
 use super::VirtualProject;
 use native_options::normalize_native_removed_options;
@@ -72,7 +70,7 @@ const DIAGNOSTIC_ONLY_COMPILER_OPTIONS: &[(&str, bool)] = &[
 impl VirtualProject {
     /// The current member's generated package probes require arbitrary extensions.
     /// Inherited union requirements are passed separately and never become owned facts.
-    pub(crate) fn requires_arbitrary_extensions(&self) -> bool {
+    pub fn requires_arbitrary_extensions(&self) -> bool {
         self.package_routes
             .values()
             .any(|binding| binding.route.is_some())
@@ -177,10 +175,13 @@ impl VirtualProject {
         // real-tree `files`/`include` entries into the virtual program.
         let flattened = self.load_compiler_options_flattened(original_tsconfig.as_deref())?;
         let mut compiler_options = flattened.options;
-        compiler_options_snapshot::anchor_relative_types(
+        vize_typechecker_config::anchor_relative_types(
             &mut compiler_options,
             original_tsconfig.as_deref(),
-            Some(self),
+            |original| {
+                self.find_by_original(original)
+                    .map(|file| file.virtual_path.clone())
+            },
         );
 
         // Capture the original path-alias map and type roots before stripping

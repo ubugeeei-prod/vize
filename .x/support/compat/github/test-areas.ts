@@ -12,6 +12,7 @@ export const TEST_AREAS: ReadonlyArray<{
       "compiler/parser",
       "compiler/ast",
       "shared/carton",
+      "shared/corsa",
       "semantic/semantic",
       "compiler/legacy/atelier_core",
       "compiler/vdom",
@@ -30,7 +31,16 @@ export const TEST_AREAS: ReadonlyArray<{
   { area: "SSR", paths: ["compiler/ssr"] },
   {
     area: "Type checker",
-    paths: ["typechecker/typechecker", "semantic/project"],
+    paths: [
+      "content_mapper/typechecker",
+      "typechecker/client",
+      "typechecker/config",
+      "typechecker/generator",
+      "typechecker/projector",
+      "typechecker/session",
+      "typechecker/typechecker",
+      "semantic/project",
+    ],
   },
   {
     area: "Linter",

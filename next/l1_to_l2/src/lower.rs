@@ -30,6 +30,7 @@ mod binding;
 mod bindop;
 mod caps;
 mod cloak;
+mod compiled;
 mod css;
 mod cx;
 mod directive;
@@ -54,6 +55,8 @@ mod vfor;
 mod vtext;
 
 include!("dialect/vue/lower.rs");
+pub(crate) use compiled::CompiledSink;
+pub use compiled::LoweringSink;
 
 #[cfg(feature = "retained-tsrx")]
 pub mod tsrx;

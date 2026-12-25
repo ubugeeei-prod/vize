@@ -10,8 +10,8 @@
 Measured on `origin/main` (2026-09-21):
 
 1. **The request-path `parse_sfc` count is 71, not 63.** `language_tools/server/src` has 71 non-test `parse_sfc(` calls in 53 files (12 in `ide/`, 7 in `ide/hover/`, 6 in `ide/definition/`, 3 in `ide/template_scope/`, the rest spread across references, completion, diagnostics, ecosystem and server). `IdeContext::with_content` / `IdeContext::new` have 260 call sites. The exit gate's "grep ceiling: 0" applies to the measured set, and **P5-6 splits into three waves** (hover/completion/definition, diagnostics, the rest).
-2. **`VirtualTsCacheKey::only_template_changed` is real, not stubbed** — it compares whole-block content hashes (`typechecker/typechecker/src/virtual_ts/incremental.rs`) — but nothing reuses projection segments, and whole-block hashes are not the span-relative stage keys P5-1 defines. P5-7 keeps the name's intent and re-keys on P5-1a after P4-5c's single projection exists.
-3. **`CorsaSessionKey` is a cache-corruption bug waiting for a consumer.** It keys only on the canonical `tsconfig.json` path (`typechecker/typechecker/src/corsa_session_cache.rs`); the assurance rule says a key covering less than the ambient manifest is a corruption bug. P5-8 must widen it to the P5-1b manifest **before** any session is reused.
+2. **`VirtualTsCacheKey::only_template_changed` is real, not stubbed** — it compares whole-block content hashes (`typechecker/generator/src/virtual_ts/incremental.rs`) — but nothing reuses projection segments, and whole-block hashes are not the span-relative stage keys P5-1 defines. P5-7 keeps the name's intent and re-keys on P5-1a after P4-5c's single projection exists.
+3. **`CorsaSessionKey` is a cache-corruption bug waiting for a consumer.** It keys only on the canonical `tsconfig.json` path (`typechecker/client/src/session_cache.rs`); the assurance rule says a key covering less than the ambient manifest is a corruption bug. P5-8 must widen it to the P5-1b manifest **before** any session is reused.
 4. **No salsa (and no wasmtime) in the workspace.** P5-4a admits salsa under charter #39 — pinned, audited (`cargo audit --deny warnings` in `check.yml`), feature-isolated to the resident tier — so **P5-4 splits**: the database skeleton with block-key firewalls (P5-4a, startable now) and summary firewalls, durability layers and memory bounds (P5-4b, behind P5-2).
 5. **`budgets.toml [resource]` is an empty reserved section** ("Populated by P5-11"). **P5-11 splits**: baselines and methodology from today's server (P5-11a, startable now) and enforcement on the large corpus projects after the Maestro waves (P5-11b).
 6. **Multi-client coverage already exists** — `editor-real-server-{helix,zed}-e2e.test.ts`, `editor-real-server-e2e.test.ts` and the Neovim, Vim and Emacs integration tests — so TS-45 (P5-12) is built on them rather than from scratch.
@@ -45,7 +45,7 @@ Lanes own disjoint paths within this phase. Cross-phase: lane D must not edit ph
 | C    | P5-4a, P5-4b, P5-5  | `shared/incremental/`                                                                     |
 | D    | P5-6a, P5-6b, P5-6c | `language_tools/server/src/ide/`, `language_tools/server/src/server/`                   |
 | E    | P5-7                | `typechecker/typechecker/src/projection/reuse*`                                           |
-| F    | P5-8                | `typechecker/typechecker/src/corsa_session_cache*`, `cli/vize/src/commands/check_server*` |
+| F    | P5-8                | `typechecker/client/src/session_cache*`, `cli/vize/src/commands/check_server*` |
 | G    | P5-9                | `.x/commands/next/incremental-equivalence*`, `.github/workflows/07-incremental.yml`       |
 | H    | P5-10               | `next/l1_to_l2/src/partial*`, `tests/tooling/lsp-broken-file*`                   |
 | I    | P5-11a, P5-11b      | `.x/commands/next/resource-budgets*`, `tests/tooling/davinci-resource-budgets*`           |

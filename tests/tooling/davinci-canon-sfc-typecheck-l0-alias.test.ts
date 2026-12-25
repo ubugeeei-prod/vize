@@ -8,9 +8,9 @@ import { scanConsumerMigrationSurfaces } from "../../.x/support/compat/next/lib/
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const sfcTypecheckRows: [string, number][] = [
-  ["typechecker/typechecker/src/sfc_typecheck/analysis.rs", 1],
-  ["typechecker/typechecker/src/sfc_typecheck/checks.rs", 1],
-  ["typechecker/typechecker/src/sfc_typecheck/runner.rs", 2],
+  ["typechecker/generator/src/sfc_typecheck/analysis.rs", 1],
+  ["typechecker/generator/src/sfc_typecheck/checks.rs", 1],
+  ["typechecker/generator/src/sfc_typecheck/runner.rs", 2],
 ];
 
 function typechecker() {

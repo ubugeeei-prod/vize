@@ -3,11 +3,11 @@
 use std::cell::{Cell, RefCell};
 
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub(crate) struct Stats {
-    pub(crate) created: usize,
-    pub(crate) dropped: usize,
-    pub(crate) live: usize,
-    pub(crate) checkpoints: usize,
+pub struct Stats {
+    pub created: usize,
+    pub dropped: usize,
+    pub live: usize,
+    pub checkpoints: usize,
 }
 
 struct Active {
@@ -20,7 +20,7 @@ thread_local! {
     static NEXT_ID: Cell<u64> = const { Cell::new(0) };
 }
 
-pub(crate) struct Observation(u64);
+pub struct Observation(u64);
 
 pub(super) struct ObservedLifetime(u64);
 
@@ -65,7 +65,7 @@ pub(super) fn checkpoint() {
 }
 
 impl Observation {
-    pub(crate) fn stats(&self) -> Stats {
+    pub fn stats(&self) -> Stats {
         OBSERVER.with_borrow(|observer| {
             let state = observer.as_ref().expect("active lifetime observation");
             assert_eq!(state.id, self.0);

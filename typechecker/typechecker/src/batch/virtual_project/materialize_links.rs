@@ -26,10 +26,7 @@ impl VirtualProject {
     /// Retain the last completed editor union's link identities. Validation
     /// still compares every existing link to its exact recorded target before
     /// retiring it; newly discovered disk links never establish ownership.
-    pub(crate) fn restore_editor_package_links(
-        &mut self,
-        snapshot: &super::MaterializedFileSnapshot,
-    ) {
+    pub fn restore_editor_package_links(&mut self, snapshot: &super::MaterializedFileSnapshot) {
         self.materialized_package_links
             .clone_from(snapshot.package_links());
     }
@@ -132,7 +129,7 @@ impl VirtualProject {
         })
     }
 
-    pub(crate) fn desired_package_links(
+    pub fn desired_package_links(
         &self,
         workspace_alias_plan: &WorkspaceAliasPlan,
     ) -> vize_carton::FxHashMap<PathBuf, PathBuf> {

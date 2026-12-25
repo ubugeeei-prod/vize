@@ -54,7 +54,7 @@
       "tools/ci/workflows/05-native-diagnostic-dto/scripts/install-exact-official-sdk-into-an-isolated-consumer.sh",
       "tools/ci/workflows/05-native-diagnostic-dto/scripts/keep-strict-known-dto-unknown-fields-source-ownership-and-both-envelope.sh"
     ],
-    "closure": "9dc071c095e99fe7fc6c2268902f1f6580fdc4427b21583802b046b077ee6bd5"
+    "closure": "aa8f7a77191e63543bc8b338cd4599164f6750d2efab843a0866ec2cd7eddce5"
   },
   "release-contracts": {
     "before": "09b8a95b6712a565f5ce782707bf0409189aabf30127b968efcdfce76eac47c3",

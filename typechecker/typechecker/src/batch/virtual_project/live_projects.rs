@@ -21,7 +21,7 @@ thread_local! {
 pub(super) struct LiveProject(Arc<Counts>);
 
 impl LiveProject {
-    pub(super) fn new() -> Self {
+    pub fn new() -> Self {
         COUNTS.with(|counts| {
             let live = counts.live.fetch_add(1, Ordering::SeqCst) + 1;
             counts.peak.fetch_max(live, Ordering::SeqCst);
@@ -36,12 +36,12 @@ impl Drop for LiveProject {
     }
 }
 
-pub(crate) fn live_projects() -> usize {
+pub fn live_projects() -> usize {
     COUNTS.with(|counts| counts.live.load(Ordering::SeqCst))
 }
 
 /// The most projects alive at once since the last call.
-pub(crate) fn take_peak_projects() -> usize {
+pub fn take_peak_projects() -> usize {
     COUNTS.with(|counts| {
         let live = counts.live.load(Ordering::SeqCst);
         counts.peak.swap(live, Ordering::SeqCst)

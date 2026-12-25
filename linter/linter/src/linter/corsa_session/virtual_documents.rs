@@ -15,7 +15,7 @@ use super::{errors::io_error_message, paths::path_to_wire};
 pub(super) struct OpenedDocument {
     pub(super) input_hash: u64,
     pub(super) rewritten_source: Option<String>,
-    pub(super) import_source_map: vize_typechecker::ImportSourceMap,
+    pub(super) import_source_map: vize_typechecker_generator::ImportSourceMap,
 }
 
 /// Created, changed, and deleted paths sent on the last refresh.

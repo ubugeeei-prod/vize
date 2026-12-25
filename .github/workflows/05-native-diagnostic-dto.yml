@@ -4,7 +4,7 @@ name: Native beta diagnostic DTO
 on:
   pull_request:
     paths:
-      - typechecker/typechecker/src/lsp_client/**
+      - typechecker/client/src/lsp_client/**
       - tests/_fixtures/differential/typechecker/snapshot-source-text/**
       - tests/tooling/support/native-beta-dto/**
       - .github/workflows/05-native-diagnostic-dto.yml

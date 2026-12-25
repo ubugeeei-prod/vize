@@ -11,7 +11,7 @@ use crate::{
 use futures::lock::Mutex;
 use std::{io, path::PathBuf, sync::Arc};
 use tower_lsp::lsp_types::Diagnostic;
-use vize_typechecker::{
+use vize_typechecker_session::{
     CorsaBridge, CorsaBridgeConfig, CorsaBridgeError, CorsaVueWorkspaceRequest,
 };
 
@@ -26,7 +26,7 @@ pub struct AmbientComponentProject {
 }
 
 struct PublishedDiagnostics {
-    read: vize_typechecker::corsa_bridge::AmbientVueDiagnosticRead<Vec<Diagnostic>>,
+    read: vize_typechecker_session::corsa_bridge::AmbientVueDiagnosticRead<Vec<Diagnostic>>,
     revision: u64,
 }
 
@@ -153,7 +153,7 @@ impl AmbientComponentProject {
         let document = self
             .bridge
             .read_ambient_vue_diagnostic_batch(
-                vize_typechecker::corsa_bridge::AmbientVueDiagnosticRequest {
+                vize_typechecker_session::corsa_bridge::AmbientVueDiagnosticRequest {
                     source_path: &path,
                     content: snapshot.source(),
                     options: document_options,

@@ -154,10 +154,8 @@ impl CompilerConfigurationSnapshot {
         allow_existing_implicit_configs: bool,
         after_flattened: impl FnOnce(),
     ) -> CompilerConfigurationAttempt {
-        let phase = crate::corsa_bridge::preparation_trace::Phase::start(
-            "compiler_configuration_capture",
-            1,
-        );
+        let phase =
+            vize_corsa::preparation_trace::Phase::start("compiler_configuration_capture", 1);
         let inputs = super::compiler_inputs::CompilerInputs::default();
         let normalized = tsconfig_path
             .map(|path| vize_carton::path::normalize_windows_verbatim_path(path.to_path_buf()));
@@ -312,11 +310,11 @@ impl CompilerConfigurationSnapshot {
 }
 
 impl VirtualProject {
-    pub(crate) fn has_admitted_compiler_configuration(&self) -> bool {
+    pub fn has_admitted_compiler_configuration(&self) -> bool {
         self.compiler_configuration.is_some()
     }
 
-    pub(crate) fn is_admitted_compiler_input(&self, path: &Path) -> bool {
+    pub fn is_admitted_compiler_input(&self, path: &Path) -> bool {
         self.compiler_configuration
             .as_ref()
             .is_some_and(|snapshot| {
@@ -337,7 +335,7 @@ impl VirtualProject {
         clippy::disallowed_types,
         reason = "the admitted immutable owner shares compiler authority across native rebuilds"
     )]
-    pub(crate) fn set_compiler_configuration_snapshot(
+    pub fn set_compiler_configuration_snapshot(
         &mut self,
         snapshot: Arc<CompilerConfigurationSnapshot>,
     ) -> CorsaResult<()> {

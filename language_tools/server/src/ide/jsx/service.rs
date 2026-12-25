@@ -27,7 +27,7 @@ use tower_lsp::lsp_types::{
     CompletionResponse, GotoDefinitionResponse, Hover, Position, Range, SignatureHelp, Url,
 };
 use vize_shared_lib::cstr;
-use vize_typechecker::CorsaBridge;
+use vize_typechecker_session::CorsaBridge;
 
 use super::position::{
     source_cursor_to_virtual_position, source_offset_to_virtual_position, virtual_range_to_source,

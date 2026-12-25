@@ -3,9 +3,9 @@ use std::path::{Path, PathBuf};
 use serde_json::Value;
 
 use super::super::{Diagnostic, OriginalPosition, VirtualFile, VirtualProject};
-use crate::corsa_client::LspDiagnostic;
 use crate::file_uri::file_uri_to_path;
 use vize_carton::{FxHashMap, String, line_index::LineBreaks};
+use vize_corsa::lsp::LspDiagnostic;
 
 mod assembly;
 mod dedup;
@@ -59,7 +59,7 @@ pub(super) struct DiagnosticMapper<'a> {
 }
 
 impl<'a> DiagnosticMapper<'a> {
-    pub(super) fn new(project: &'a VirtualProject) -> Self {
+    pub fn new(project: &'a VirtualProject) -> Self {
         Self {
             project,
             preserve_unused_diagnostics: project.tsconfig_preserves_unused_diagnostics(),

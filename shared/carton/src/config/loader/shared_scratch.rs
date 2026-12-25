@@ -11,7 +11,7 @@ use std::path::Path;
 /// that report every directory as `0777` (a Windows drive under WSL, for
 /// example) are not shared scratch space.
 #[cfg(unix)]
-pub(crate) fn is_shared_scratch_directory(dir: &Path) -> bool {
+pub fn is_shared_scratch_directory(dir: &Path) -> bool {
     use std::os::unix::fs::PermissionsExt;
     const STICKY_AND_WORLD_WRITABLE: u32 = 0o1002;
     std::fs::metadata(dir).is_ok_and(|metadata| {
@@ -23,7 +23,7 @@ pub(crate) fn is_shared_scratch_directory(dir: &Path) -> bool {
 
 /// Windows has no sticky directories; ancestor walks keep their behaviour.
 #[cfg(not(unix))]
-pub(crate) fn is_shared_scratch_directory(_dir: &Path) -> bool {
+pub fn is_shared_scratch_directory(_dir: &Path) -> bool {
     false
 }
 

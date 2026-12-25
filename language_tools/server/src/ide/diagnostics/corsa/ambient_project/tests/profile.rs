@@ -3,7 +3,8 @@ use super::super::super::collect_virtual::finished_from_phased_lsp;
 use super::super::{CorsaDocument, assemble_corsa_diagnostics, borrowed};
 use super::*;
 use std::time::Instant;
-use vize_typechecker::{BatchTypeChecker, BatchTypeCheckerTrait, CorsaBridge};
+use vize_typechecker::{BatchTypeChecker, BatchTypeCheckerTrait};
+use vize_typechecker_session::CorsaBridge;
 
 fn batch(p: &Project, host: &Path) -> Vec<Value> {
     let config = p.config();

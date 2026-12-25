@@ -7,7 +7,7 @@ use std::path::Path;
 use std::time::{Duration, Instant};
 
 use serde_json::json;
-use vize_carton::corsa_resolver::discover_corsa_in_ancestors;
+use vize_corsa::resolver::discover_corsa_in_ancestors;
 
 pub const ORIGINAL: &str = include_str!(
     "../../../../tests/_fixtures/differential/lsp/canceled-native-hover/SlotAuthoring.vue.txt"

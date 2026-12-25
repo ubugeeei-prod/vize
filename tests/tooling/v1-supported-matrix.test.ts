@@ -353,7 +353,7 @@ void test("Content Mapper protocol features match the pinned Rust protocol contr
     matrix.contentMapper.protocolFeatures.map(({ id }) => id),
     CONTENT_MAPPER_PROTOCOL_FEATURES,
   );
-  const contentMapper = "typechecker/typechecker/src/batch/virtual_project/content_mapper";
+  const contentMapper = "content_mapper/typechecker/src/transform";
   const source = readFileSync(path.join(root, contentMapper, "span_features.rs"), "utf8");
   const enumBody = /enum ContentMapperSpanFeature \{(?<body>[\s\S]*?)\n\}/u.exec(source)?.groups
     ?.body;

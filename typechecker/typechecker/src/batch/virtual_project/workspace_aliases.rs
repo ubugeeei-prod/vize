@@ -40,7 +40,7 @@ struct PackageLinkReceiptEntry {
 /// same link identities. The revision changes only when those identities do,
 /// so a persistent materializer can invalidate an otherwise local patch.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub(crate) struct WorkspaceAliasPlan {
+pub struct WorkspaceAliasPlan {
     pub(super) links: Vec<PackageNodeModulesLink>,
     pub(super) targets: FxHashMap<PathBuf, PathBuf>,
     /// Links onto a package's own generated folder, with no file planned below.
@@ -226,7 +226,7 @@ impl VirtualProject {
         }
     }
 
-    pub(crate) fn workspace_alias_plan(&self) -> WorkspaceAliasPlan {
+    pub fn workspace_alias_plan(&self) -> WorkspaceAliasPlan {
         WorkspaceAliasPlan::next(
             self.raw_workspace_alias_candidates(),
             &self.materialized_workspace_alias_plan,

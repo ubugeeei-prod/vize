@@ -1,7 +1,7 @@
 //! Follow native declarations through the emitted bare-prop semantic edge.
 
 use vize_typechecker::virtual_ts::VizeSemanticLinkKind;
-use vize_typechecker::{CorsaBridge, LspLocation};
+use vize_typechecker_session::{CorsaBridge, LspLocation};
 
 use crate::ide::corsa_support::CanonicalVirtualDocument;
 

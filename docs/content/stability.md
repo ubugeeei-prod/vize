@@ -106,7 +106,7 @@ This table also registers artifacts awaiting their first publication. An npm or 
 | v1 alpha | Vite integration | `integrations/@vizejs/vite-plugin` | npm: `@vizejs/vite-plugin`, `@vizejs/unplugin`; JSR: `@vizejs/vite-plugin`, `@vizejs/unplugin` |
 | v1 alpha | Nuxt integration | `integrations/@vizejs/nuxt` | npm: `@vizejs/nuxt`, `@vizejs/nuxt-lint-config`; JSR: `@vizejs/nuxt`, `@vizejs/nuxt-lint-config` |
 | v1 alpha | Native linter | `linter/vize_linter` | npm: `oxlint-plugin-vize`, `@vizejs/lint`; crates.io: `vize_linter`; JSR: `@vizejs/oxlint-plugin-vize` |
-| v1 alpha | Typechecker and Content Mapper | `typechecker/vize_typechecker` | npm: `@vizejs/typecheck`, `@vizejs/content-mapper`; crates.io: `vize_typechecker` |
+| v1 alpha | Typechecker and Content Mapper | `typechecker/vize_typechecker` | npm: `@vizejs/typecheck`, `@vizejs/content-mapper`; crates.io: `vize_content_mapper_typechecker`, `vize_corsa`, `vize_typechecker`, `vize_typechecker_client`, `vize_typechecker_config`, `vize_typechecker_generator`, `vize_typechecker_projector`, `vize_typechecker_session` |
 | v1 alpha | LSP and editor extensions | `lsp/vize_language_server` | npm: `@vizejs/lsp`, `@vizejs/typescript-vue-plugin`; crates.io: `vize_language_server`, `vize_incremental`; VS Code Marketplace: `vize`; Open VSX: `vize`; GitHub Releases: `vize.vsix`, `vize-<platform>.vsix`, `zed-vize-extension.tar.gz`, `nvim-vize-extension.tar.gz`, `vim-vize-extension.tar.gz`, `helix-vize-extension.tar.gz`, `emacs-vize-extension.tar.gz` |
 | v1 alpha | Plugin SDK | `plugins/@vizejs/plugin-sdk` | npm: `@vizejs/plugin-sdk`; JSR: `@vizejs/plugin-sdk` |
 | v1 alpha | Glyph formatter | `formatter/vize_formatter` | npm: `@vizejs/fmt`; crates.io: `vize_formatter` |
@@ -174,6 +174,13 @@ details are not compatibility surfaces.
 | `vize_gallery`         | Experimental          | Musea gallery and documentation tools          | `vize_gallery::{parse_art, transform_to_csf}`               | No minimum; note breaks when practical |
 | `vize_tui`        | Incubating            | TUI experiments                                | `vize_tui::{RenderTree, LayoutEngine}`                 | No minimum                             |
 | `vize_typechecker`         | Compatibility preview | Type-checker and editor integrations           | `vize_typechecker::{type_check_sfc, TypeChecker}`               | One minor with `#[deprecated]`         |
+| `vize_typechecker_generator` | Compatibility preview | Tools that read the generated TypeScript | `vize_typechecker_generator::virtual_ts::generate_virtual_ts` | One minor with `#[deprecated]` |
+| `vize_typechecker_projector` | Compatibility preview | Tools that check one Vue file inside a project | `vize_typechecker_projector::vue_codegen::generate_vue_virtual_ts` | One minor with `#[deprecated]` |
+| `vize_typechecker_config` | Compatibility preview | TypeScript project configuration tooling | `vize_typechecker_config::{CompilerOptionsSnapshot, SourceFilePolicy}` | One minor with `#[deprecated]` |
+| `vize_typechecker_client` | Compatibility preview | Tools that talk to a running native checker | `vize_typechecker_client::lsp_client::CorsaProjectClient` | One minor with `#[deprecated]` |
+| `vize_typechecker_session` | Compatibility preview | Editor and check-server integrations | `vize_typechecker_session::CorsaBridge` | One minor with `#[deprecated]` |
+| `vize_content_mapper_typechecker` | Compatibility preview | TypeScript hosts that read Vue files through a content mapper | `vize_content_mapper_typechecker::generate_vue_content_mapper_transform` | One minor with `#[deprecated]` |
+| `vize_corsa` | Compatibility preview | Tools that start the native checker | `vize_corsa::{CorsaError, CorsaResult}` | One minor with `#[deprecated]` |
 | `vize_linter`        | Compatibility preview | Linter and Oxlint integrations                 | `vize_linter::{lint, Linter}`                             | One minor with `#[deprecated]`         |
 | `vize_incremental`   | Experimental          | Resident editor and watch-mode tooling authors | `vize_incremental::{ResidentDatabase, ResidentDocuments}` | No minimum; note breaks when practical |
 | `vize_formatter`         | Experimental          | Vue formatter integration authors              | `vize_formatter::{format_sfc, FormatOptions}`                 | No minimum; note breaks when practical |

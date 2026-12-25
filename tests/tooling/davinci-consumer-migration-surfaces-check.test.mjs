@@ -30,7 +30,13 @@ const scannedCrates = [
   "vize_compiler_vapor",
   "vize_compiler_jsx",
   "vize_linter",
+  "vize_content_mapper_typechecker",
   "vize_typechecker",
+  "vize_typechecker_client",
+  "vize_typechecker_config",
+  "vize_typechecker_generator",
+  "vize_typechecker_projector",
+  "vize_typechecker_session",
   "vize_formatter",
   "vize_language_server",
 ];

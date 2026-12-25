@@ -1,8 +1,0 @@
-#!/bin/sh
-# DO NOT EDIT. Generated from .x/config/pkl/scripts/typechecker/typechecker/tests/programs/invalidate-original-jsx.sh.in.pkl.
-# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
-if [ "$1" = "--lsp" ]; then
-  echo "$$" > {}
-  printf '\n' >> {}
-fi
-exec {} "$@"

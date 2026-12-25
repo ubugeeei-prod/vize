@@ -1,7 +1,7 @@
 use super::HoverService;
 use crate::{ide::IdeContext, server::ServerState};
 use tower_lsp::lsp_types::{Hover, Position, Range, Url};
-use vize_typechecker::{
+use vize_typechecker_session::{
     LspHover, LspHoverContents, LspMarkedString, LspMarkupContent, LspPosition, LspRange,
 };
 

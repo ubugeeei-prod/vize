@@ -1,6 +1,6 @@
 use tower_lsp::lsp_types::{Location, Range, Url};
 use vize_shared_lib::{String, cstr};
-use vize_typechecker::LspLocation;
+use vize_typechecker_session::LspLocation;
 
 use crate::ide::IdeContext;
 use crate::ide::diagnostics::VirtualTsResult;
@@ -71,7 +71,7 @@ pub(crate) struct CanonicalVirtualDocument {
     pub(crate) dependencies: Vec<CanonicalDependencyDocument>,
     pub(crate) materialized_sources: Vec<CanonicalMaterializedSource>,
     pub(crate) session_project_roots: Vec<std::path::PathBuf>,
-    pub(crate) source_catalogs: Vec<vize_typechecker::CorsaSourceCatalog>,
+    pub(crate) source_catalogs: Vec<vize_typechecker_session::CorsaSourceCatalog>,
 }
 
 pub(crate) struct CanonicalDependencyDocument {
@@ -86,7 +86,7 @@ pub(crate) struct CanonicalMaterializedSource {
     pub(crate) source: String,
     pub(crate) request_uri: String,
     pub(crate) virtual_result: VirtualTsResult,
-    pub(crate) mapping_kind: vize_typechecker::CorsaMaterializedMappingKind,
+    pub(crate) mapping_kind: vize_typechecker_session::CorsaMaterializedMappingKind,
 }
 
 impl CanonicalVirtualDocument {

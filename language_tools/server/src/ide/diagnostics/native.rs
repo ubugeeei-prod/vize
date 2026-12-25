@@ -90,7 +90,7 @@ fn without_carried_parser_duplicates(
     native
         .into_iter()
         .filter(|diagnostic| {
-            diagnostic.phase != vize_typechecker::corsa_bridge::DiagnosticPhase::Unknown
+            diagnostic.phase != vize_typechecker_session::corsa_bridge::DiagnosticPhase::Unknown
                 || !parser_ranges.contains(&diagnostic.range)
         })
         .collect()

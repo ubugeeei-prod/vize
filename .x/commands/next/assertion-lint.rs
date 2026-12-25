@@ -598,10 +598,17 @@ fn collect_targets(root: &Path, default_tree: bool) -> Result<Vec<Target>, Strin
 /// Folders that hold the product's Rust packages, as `repository-layout.ts` lists them.
 const PRODUCT_ROOTS: &[&str] = &[
     "shared/carton",
+    "shared/corsa",
     "shared/incremental",
     "shared/shared_lib",
     "shared/shared_lib_derive",
     "compiler",
+    "content_mapper/typechecker",
+    "typechecker/client",
+    "typechecker/config",
+    "typechecker/generator",
+    "typechecker/projector",
+    "typechecker/session",
     "typechecker/typechecker",
     "linter/linter",
     "formatter/formatter",

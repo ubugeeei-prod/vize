@@ -1,0 +1,51 @@
+[package]
+name = "vize_typechecker_client"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Client for one running native TypeScript checker"
+metadata.vize.stability = "compatibility-preview"
+
+[features]
+# Explicit editor session with authored ambient declarations in its native project.
+ambient-project-declarations = []
+# What the tests of the crates above this one read from it.
+test-support = []
+
+[dependencies]
+vize_carton.workspace = true
+vize_compiler_emitter.workspace = true
+vize_corsa.workspace = true
+vize_shared_lib.workspace = true
+vize_typechecker_config = { workspace = true, features = ["native"] }
+vize_typechecker_generator = { workspace = true, features = ["native"] }
+corsa.workspace = true
+corsa_lsp.workspace = true
+dirs.workspace = true
+futures.workspace = true
+lsp-types.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tempfile.workspace = true
+tracing.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+# Directory junctions as a privilege-free fallback for directory links.
+junction = "2"
+
+[dev-dependencies]
+davinci_test_support = { workspace = true, features = [
+  "canon-project",
+  "native-process",
+  "reference-path",
+] }
+walkdir.workspace = true
+# Some cases drive this client with a project the checker or the editor session generated.
+vize_typechecker = { path = "../typechecker", features = ["native"] }
+vize_typechecker_session = { path = "../session" }
+
+[lints]
+workspace = true

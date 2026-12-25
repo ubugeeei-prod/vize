@@ -43,8 +43,8 @@
   "unchangedGenerationRouting": [
     {
       "path": "language_tools/server/tests/davinci_ts40_projection_support/maestro.rs",
-      "beforeGitObject": "25d72a1b1f23d3bd976f635473b45436462c1b81",
-      "afterGitObject": "25d72a1b1f23d3bd976f635473b45436462c1b81"
+      "beforeGitObject": "ec0f059daed251086cf658fb81b3def2ea2afb55",
+      "afterGitObject": "ec0f059daed251086cf658fb81b3def2ea2afb55"
     },
     {
       "path": "language_tools/server/tests/davinci_ts40_projection_support/canon.rs",
@@ -57,12 +57,12 @@
       "afterGitObject": "8f8d1138dfcf2733270308045348f0a54e0fc6b1"
     },
     {
-      "path": "typechecker/typechecker/src/virtual_ts/generator/entry.rs",
+      "path": "typechecker/generator/src/virtual_ts/generator/entry.rs",
       "beforeGitObject": "1e5bd96355f11139e50d4f8193035a99f517c7f2",
       "afterGitObject": "1e5bd96355f11139e50d4f8193035a99f517c7f2"
     },
     {
-      "path": "typechecker/typechecker/src/virtual_ts/types.rs",
+      "path": "typechecker/generator/src/virtual_ts/types.rs",
       "beforeGitObject": "5ce292bde2dd713de9b22bf226ca061fca36ab9d",
       "afterGitObject": "5ce292bde2dd713de9b22bf226ca061fca36ab9d"
     }

@@ -7,10 +7,17 @@ import path from "node:path";
 /** Folders that hold Rust packages, at any depth. */
 export const rustRoots: readonly string[] = [
   "shared/carton",
+  "shared/corsa",
   "shared/incremental",
   "shared/shared_lib",
   "shared/shared_lib_derive",
   "compiler",
+  "content_mapper/typechecker",
+  "typechecker/client",
+  "typechecker/config",
+  "typechecker/generator",
+  "typechecker/projector",
+  "typechecker/session",
   "typechecker/typechecker",
   "linter/linter",
   "formatter/formatter",

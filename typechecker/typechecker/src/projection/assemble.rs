@@ -28,9 +28,7 @@ mod rules;
 
 pub use dedup::widen_leading_literal_type;
 pub use rules::is_generated_project_import_extension_at;
-pub(crate) use rules::{
-    is_authored_vue_import_extension, is_rewritten_ts_import_extension, sfc_template_block_range,
-};
+pub(crate) use rules::{is_authored_vue_import_extension, is_rewritten_ts_import_extension};
 pub use rules::{is_exhaustiveness_elaboration, is_reportable};
 
 /// The authored file every projected document of one assembly maps into.

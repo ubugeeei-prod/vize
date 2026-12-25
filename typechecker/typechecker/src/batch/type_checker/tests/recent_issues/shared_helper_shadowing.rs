@@ -420,17 +420,18 @@ fn assert_only_the_poison_is_unqualified(generated: &str, lane: usize) {
 fn the_content_mapper_projection_names_shadowed_lib_types_through_global_this() {
     // The installed SDK's shared module holds the helpers; inline helpers are
     // the fallback for an unqualified install.
-    let options = crate::batch::ContentMapperTransformOptions::default()
+    let options = vize_content_mapper_typechecker::ContentMapperTransformOptions::default()
         .with_external_component_attrs_module(true)
         .with_external_component_type_helpers(true)
         .with_shared_virtual_module(true);
     for poison in [LibPoison::Declared, LibPoison::Imported] {
-        let transform = crate::batch::generate_vue_content_mapper_transform_with_options(
-            Path::new("/project/src/Parent.vue"),
-            &lib_parent_source(poison),
-            options,
-        )
-        .expect("parent should project");
+        let transform =
+            vize_content_mapper_typechecker::generate_vue_content_mapper_transform_with_options(
+                Path::new("/project/src/Parent.vue"),
+                &lib_parent_source(poison),
+                options,
+            )
+            .expect("parent should project");
         // Listener closures plus the static and dynamic slot outlet tuples.
         assert_only_the_poison_is_unqualified(&transform.text, MAPPER);
     }

@@ -14,7 +14,7 @@ use std::sync::Arc;
 #[cfg(feature = "native")]
 use tower_lsp::lsp_types::{GotoDefinitionResponse, Location};
 #[cfg(feature = "native")]
-use vize_typechecker::CorsaBridge;
+use vize_typechecker_session::CorsaBridge;
 
 #[cfg(feature = "native")]
 use super::IdeContext;
@@ -162,7 +162,7 @@ mod tests {
     use std::{fs, sync::Arc};
 
     use tower_lsp::lsp_types::{GotoDefinitionResponse, Location, Url};
-    use vize_typechecker::{CorsaBridge, CorsaBridgeConfig};
+    use vize_typechecker_session::{CorsaBridge, CorsaBridgeConfig};
 
     use super::TypeDefinitionService;
     use crate::{ide::IdeContext, server::ServerState};

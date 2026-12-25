@@ -69,15 +69,15 @@ fn emit_overload_contract_source() -> std::string::String {
     let mut source = std::string::String::from("export {};\n");
     source.push_str(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/src/virtual_ts/helpers/declarations/core-types.d.ts.txt"
+        "/../generator/src/virtual_ts/helpers/declarations/core-types.d.ts.txt"
     )));
     source.push_str(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/src/virtual_ts/helpers/declarations/emit-overloads.d.ts.txt"
+        "/../generator/src/virtual_ts/helpers/declarations/emit-overloads.d.ts.txt"
     )));
     source.push_str(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/src/virtual_ts/helpers/declarations/emit-props.d.ts.txt"
+        "/../generator/src/virtual_ts/helpers/declarations/emit-props.d.ts.txt"
     )));
     source.push_str(LEGACY_OVERLOADS);
     source.push_str(
@@ -232,11 +232,11 @@ fn generic_emit_overloads_keep_earlier_signatures_and_stay_bounded() {
     let mut source = std::string::String::from("export {};\n");
     source.push_str(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/src/virtual_ts/helpers/declarations/core-types.d.ts.txt"
+        "/../generator/src/virtual_ts/helpers/declarations/core-types.d.ts.txt"
     )));
     source.push_str(include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/src/virtual_ts/helpers/declarations/emit-overloads.d.ts.txt"
+        "/../generator/src/virtual_ts/helpers/declarations/emit-overloads.d.ts.txt"
     )));
     source.push_str(
         r#"

@@ -42,7 +42,7 @@ in
           SOURCE = "${vize.src}";
           ORIGINAL_OFFICIAL_COMPILER = "${root + /cli/vize/src/commands/inspector/official_compiler.ts}";
           ORIGINAL_PATTERN_MATCHING_D = "${
-            root + /typechecker/typechecker/src/virtual_ts/helpers/pattern_matching.d.ts
+            root + /typechecker/generator/src/virtual_ts/helpers/pattern_matching.d.ts
           }";
           ORIGINAL_WHATWG = "${root + /linter/linter/src/html_content_model/whatwg.tsv}";
           ORIGINAL_MODULE_RUNTIME = "${root + /shared/carton/src/config/loader/module-runtime.mjs}";

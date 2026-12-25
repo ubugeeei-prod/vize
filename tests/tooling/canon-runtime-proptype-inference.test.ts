@@ -6,7 +6,7 @@ import ts from "typescript";
 
 const root = new URL("../../", import.meta.url);
 const assets = [
-  "typechecker/typechecker/src/virtual_ts/helpers/declarations/core-types.d.ts.txt",
+  "typechecker/generator/src/virtual_ts/helpers/declarations/core-types.d.ts.txt",
   "cli/npm/vize/virtual-ts-globals.d.ts",
   "cli/npm/vize/generated/content-mapper-types.d.ts",
 ];

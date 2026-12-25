@@ -1,0 +1,57 @@
+[package]
+name = "vize_typechecker_session"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Long-lived type checking sessions for the Vize language server and check server"
+metadata.vize.stability = "compatibility-preview"
+
+[features]
+# Explicit editor session with authored ambient declarations in its native project.
+ambient-project-declarations = ["vize_typechecker_client/ambient-project-declarations"]
+profiling = ["vize_typechecker/profiling"]
+legacy = ["vize_typechecker/legacy"]
+
+[dependencies]
+vize_atelier_core.workspace = true
+vize_carton.workspace = true
+vize_compiler_emitter.workspace = true
+vize_corsa.workspace = true
+vize_ir_l1.workspace = true
+vize_ir_l1_to_l2.workspace = true
+vize_ir_l2.workspace = true
+vize_compiler_sfc.workspace = true
+vize_shared_lib.workspace = true
+vize_typechecker = { workspace = true, features = ["native"] }
+vize_typechecker_client.workspace = true
+vize_typechecker_generator = { workspace = true, features = ["native"] }
+corsa.workspace = true
+futures.workspace = true
+lsp-types.workspace = true
+oxc_allocator.workspace = true
+oxc_ast.workspace = true
+oxc_ast_visit.workspace = true
+oxc_parser.workspace = true
+oxc_span.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tempfile.workspace = true
+tracing.workspace = true
+
+[target.'cfg(unix)'.dependencies]
+libc.workspace = true
+
+[dev-dependencies]
+vize_typechecker = { workspace = true, features = ["test-support"] }
+davinci_test_support = { workspace = true, features = [
+  "canon-project",
+  "native-process",
+  "reference-path",
+] }
+insta.workspace = true
+
+[lints]
+workspace = true

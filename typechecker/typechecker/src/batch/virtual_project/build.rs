@@ -16,17 +16,12 @@ use crate::batch::import_rewriter::{
     ImportRewriter, ModuleRewriteSyntax, ReplacedLiterals, RewriteSyntaxMode, SyntaxRewrite,
 };
 use crate::batch::source_map::{CompositeSourceMap, SfcSourceMap};
-use crate::virtual_ts::VizeMapping;
 
 mod context;
-mod css_modules;
 mod script_build;
 mod source_content;
 pub(super) use super::paths::{mirrored_source_path, source_type_for_path};
 pub(super) use context::{ScriptBuildContext, VirtualBuildContext};
-pub(super) use css_modules::{
-    css_module_block_type, style_scoped_class_names, virtual_ts_options_for_descriptor,
-};
 pub(super) use script_build::build_script_registered_file;
 pub(super) use source_content::retain_source_content;
 
@@ -40,8 +35,7 @@ pub(super) use super::javascript_sfc::{descriptor_uses_jsx_script, prepare_scrip
 use super::jsx_build::build_jsx_registered_file;
 use super::passthrough::collect_passthrough_modules;
 use super::vue_codegen::{GeneratedVueFile, VueCodegenOptions, generate_vue_virtual_ts};
-
-pub(super) const VUE_JSX_REFERENCE_DIRECTIVE: &str = "/// <reference types=\"vue/jsx\" />\n";
+use vize_typechecker_projector::jsx_reference::prepend_vue_jsx_reference;
 
 /// Result of building a virtual file for a registered path, owned and
 /// independent of any `&mut VirtualProject` so it can be produced in parallel.
@@ -346,7 +340,7 @@ pub(super) fn build_vue_registered_file(
     Ok(RegisteredFile {
         diagnostic_route,
         star_projection,
-        props_fallback: !super::vue_compiler_comments::apply(
+        props_fallback: !vize_typechecker_projector::vue_compiler_comments::apply(
             content,
             context.virtual_ts_check_options,
         )
@@ -404,33 +398,6 @@ fn authored_vue_ts_alias_specifiers(
         .iter()
         .filter_map(|specifier| alias(specifier))
         .collect()
-}
-
-pub(super) fn prepend_vue_jsx_reference(
-    code: &mut CompactString,
-    mappings: &mut [VizeMapping],
-    semantic_links: &mut [crate::virtual_ts::VizeSemanticLink],
-    prop_default_key_links: &mut [crate::virtual_ts::VizeSemanticLink],
-) {
-    if code.starts_with(VUE_JSX_REFERENCE_DIRECTIVE) {
-        return;
-    }
-    let offset = VUE_JSX_REFERENCE_DIRECTIVE.len();
-    let mut prefixed = CompactString::with_capacity(offset + code.len());
-    prefixed.push_str(VUE_JSX_REFERENCE_DIRECTIVE);
-    prefixed.push_str(code.as_str());
-    *code = prefixed;
-    for mapping in mappings {
-        mapping.gen_range.start += offset;
-        mapping.gen_range.end += offset;
-        for sub_span in &mut mapping.sub_spans {
-            sub_span.gen_range.start += offset;
-            sub_span.gen_range.end += offset;
-        }
-    }
-    for link in semantic_links.iter_mut().chain(prop_default_key_links) {
-        link.shift_generated_ranges(offset);
-    }
 }
 
 pub(super) fn mirrored_virtual_path(

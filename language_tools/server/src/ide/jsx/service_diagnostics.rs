@@ -9,7 +9,7 @@ use vize_compiler_jsx::{
     parse::{parse_module, prepare_source_for_parse},
 };
 use vize_shared_lib::{cstr, line_index::LineBreaks};
-use vize_typechecker::CorsaBridge;
+use vize_typechecker_session::CorsaBridge;
 
 impl JsxService {
     /// Type diagnostics surfaced from JSX virtual TS through Corsa. Diagnostics
@@ -103,7 +103,7 @@ impl JsxService {
 /// the whole generated props type instead.
 fn authored_message(
     projection: &JsxVirtualTs,
-    diagnostic: &vize_typechecker::corsa_bridge::LspDiagnostic,
+    diagnostic: &vize_typechecker_session::corsa_bridge::LspDiagnostic,
     authored: &str,
 ) -> String {
     if diagnostic_code(diagnostic) == Some(2345)
@@ -121,7 +121,7 @@ fn authored_message(
 /// an argument of an authored call lies inside a larger one.
 fn is_component_props_argument(
     projection: &JsxVirtualTs,
-    diagnostic: &vize_typechecker::corsa_bridge::LspDiagnostic,
+    diagnostic: &vize_typechecker_session::corsa_bridge::LspDiagnostic,
 ) -> bool {
     let Some(range) = diagnostic_byte_range(&projection.code, diagnostic) else {
         return false;
@@ -155,7 +155,7 @@ pub(in crate::ide) fn is_unparsed(source: &str, path: &str) -> bool {
 
 fn is_generated_project_import_extension(
     generated: &str,
-    diagnostic: &vize_typechecker::corsa_bridge::LspDiagnostic,
+    diagnostic: &vize_typechecker_session::corsa_bridge::LspDiagnostic,
 ) -> bool {
     let Some(range) = diagnostic_byte_range(generated, diagnostic) else {
         return false;
@@ -172,7 +172,7 @@ fn is_generated_project_import_extension(
 fn is_rewritten_project_import_extension(
     generated: &str,
     authored: &str,
-    diagnostic: &vize_typechecker::corsa_bridge::LspDiagnostic,
+    diagnostic: &vize_typechecker_session::corsa_bridge::LspDiagnostic,
     authored_range: super::position::LspRangeParts,
 ) -> bool {
     let Some(generated_range) = diagnostic_byte_range(generated, diagnostic) else {
@@ -251,7 +251,9 @@ fn has_typescript_extension(specifier: &str) -> bool {
         .any(|extension| path.ends_with(extension))
 }
 
-fn diagnostic_code(diagnostic: &vize_typechecker::corsa_bridge::LspDiagnostic) -> Option<u32> {
+fn diagnostic_code(
+    diagnostic: &vize_typechecker_session::corsa_bridge::LspDiagnostic,
+) -> Option<u32> {
     diagnostic.code.as_ref().and_then(|code| match code {
         serde_json::Value::Number(number) => {
             number.as_u64().and_then(|value| value.try_into().ok())
@@ -263,7 +265,7 @@ fn diagnostic_code(diagnostic: &vize_typechecker::corsa_bridge::LspDiagnostic) -
 
 fn diagnostic_byte_range(
     generated: &str,
-    diagnostic: &vize_typechecker::corsa_bridge::LspDiagnostic,
+    diagnostic: &vize_typechecker_session::corsa_bridge::LspDiagnostic,
 ) -> Option<ByteRange<usize>> {
     let start = LineBreaks::Lsp.position_to_offset(
         generated,
@@ -290,7 +292,7 @@ mod tests {
         position::source_offset_to_position, virtual_ts::generate_jsx_virtual_ts,
     };
     use vize_compiler_jsx::JsxLang;
-    use vize_typechecker::corsa_bridge::{LspDiagnostic, LspPosition, LspRange};
+    use vize_typechecker_session::corsa_bridge::{LspDiagnostic, LspPosition, LspRange};
 
     const MESSAGE: &str = "An import path can only end with a '.ts' extension when 'allowImportingTsExtensions' is enabled.";
 

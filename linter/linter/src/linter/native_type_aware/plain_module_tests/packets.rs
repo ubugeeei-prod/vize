@@ -51,7 +51,7 @@ fn conditional_plain_type_packets_are_complete() {
                 .join("../../node_modules/@typescript")
                 .join(format!(
                     "typescript-{}",
-                    vize_carton::corsa_resolver::platform_suffix()
+                    vize_corsa::resolver::platform_suffix()
                 ))
                 .join("lib")
                 .join(format!("tsc{}", std::env::consts::EXE_SUFFIX))

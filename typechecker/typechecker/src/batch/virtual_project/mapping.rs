@@ -11,7 +11,7 @@ use vize_carton::FxHashSet;
 use super::{Diagnostic, OriginalPosition, VirtualFile, VirtualProject};
 
 mod materialized_sources;
-pub(crate) use materialized_sources::{MaterializedSourceDocument, MaterializedSourceMappingKind};
+pub use materialized_sources::{MaterializedSourceDocument, MaterializedSourceMappingKind};
 
 #[inline]
 fn find_diagnostic_path<'a>(
@@ -29,7 +29,7 @@ fn find_diagnostic_path<'a>(
 }
 
 impl VirtualProject {
-    pub(crate) fn preferred_materialized_path_for_original(
+    pub fn preferred_materialized_path_for_original(
         &self,
         original_path: &Path,
     ) -> Option<PathBuf> {
@@ -154,13 +154,13 @@ impl VirtualProject {
     }
 
     /// Sources registered since this project was created.
-    #[cfg(test)]
-    pub(crate) fn source_registrations(&self) -> usize {
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn source_registrations(&self) -> usize {
         self.source_registration_count
     }
 
     /// Original paths registered in this project, in deterministic order.
-    pub(crate) fn registered_original_paths_sorted(&self) -> Vec<PathBuf> {
+    pub fn registered_original_paths_sorted(&self) -> Vec<PathBuf> {
         let mut paths: Vec<_> = self.original_index.keys().cloned().collect();
         paths.sort();
         paths

@@ -56,12 +56,12 @@ fn unmapped_native_leading_comments_keep_the_whole_verbatim_declaration() {
             );
             assert_ne!(expected.start, expected.end);
             let name = source.find("葉(").expect("authored name");
-            let selection_range = vize_typechecker::LspRange {
-                start: vize_typechecker::LspPosition {
+            let selection_range = vize_typechecker_session::LspRange {
+                start: vize_typechecker_session::LspPosition {
                     line: selection.start.line,
                     character: selection.start.character,
                 },
-                end: vize_typechecker::LspPosition {
+                end: vize_typechecker_session::LspPosition {
                     line: selection.end.line,
                     character: selection.end.character,
                 },

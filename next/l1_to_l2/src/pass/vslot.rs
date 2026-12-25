@@ -95,7 +95,7 @@ mod group;
 mod spell;
 
 use super::walk::{PageWalk, assert_accounting};
-use crate::lower::Lowered;
+use crate::lower::{CompiledSink, Lowered};
 use vize_ir_l2::artifact::L2TemplateParts;
 
 /// The pass name in pipeline strings and folio pages.
@@ -149,7 +149,12 @@ pub use vize_ir_l2::analysis::slot_facts::{
 /// paramless one with), a reused tag, or recorded bindings that
 /// disagree with the params surface.
 #[must_use]
-pub fn run(lowered: &mut Lowered<'_, impl ProvenanceSink>) -> SideTable<SlotAnalysis> {
+pub fn run(lowered: &mut Lowered<'_, impl CompiledSink>) -> SideTable<SlotAnalysis> {
+    CompiledSink::slot_facts(lowered)
+}
+
+/// The body of [`run`] for one sink.
+pub(crate) fn facts_of(lowered: &mut Lowered<'_, impl ProvenanceSink>) -> SideTable<SlotAnalysis> {
     let Lowered {
         artifact:
             L2TemplateParts {

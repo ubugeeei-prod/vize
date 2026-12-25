@@ -152,7 +152,9 @@ test("JS workspace edges include transitive consumers and exclude unrelated grou
   assert.deepEqual(plan.packages, ["tui/fresco", "tui/native"]);
   assert.deepEqual(plan.groups, ["ui"]);
   assert.deepEqual(plan.conformance, { fresco: true, ui: false });
-  assert.deepEqual(planAffectedJs(workspace, ["linter/adapters/oxlint/src/index.ts"]).groups, ["oxlint"]);
+  assert.deepEqual(planAffectedJs(workspace, ["linter/adapters/oxlint/src/index.ts"]).groups, [
+    "oxlint",
+  ]);
   assert.equal(planAffectedJs(workspace, ["integrations/deleted/index.ts"]).scope, "workspace");
   assert.equal(planAffectedJs(workspace, ["pnpm-lock.yaml"]).scope, "workspace");
 });
@@ -188,12 +190,8 @@ test("prose and tooling-only paths do not create affected product dependencies",
 });
 
 test("affected native captures keep source-built runtime proofs independent of tooling suites", () => {
-  assert.ok(
-    planNativeRuntime(["next/emitter/src/targets/ssr.rs"]).matrix.lane.includes("ssr"),
-  );
-  assert.ok(
-    planNativeRuntime(["next/emitter/src/targets/vapor.rs"]).matrix.lane.includes("vapor"),
-  );
+  assert.ok(planNativeRuntime(["next/emitter/src/targets/ssr.rs"]).matrix.lane.includes("ssr"));
+  assert.ok(planNativeRuntime(["next/emitter/src/targets/vapor.rs"]).matrix.lane.includes("vapor"));
   assert.equal(planNativeRuntime(["Cargo.lock"]).matrix.lane.length, 8);
   assert.equal(
     planNativeRuntime(["shared/shared_lib_derive/src/lib.rs"], {
@@ -202,18 +200,15 @@ test("affected native captures keep source-built runtime proofs independent of t
     8,
   );
   assert.ok(
-    planNativeRuntime(
-      ["next/emitter/tests/fixtures/selected-template-dom-vue-3.5.35.json"],
-      {
-        packages: ["vize_compiler_emitter"],
-      },
-    ).matrix.lane.includes("selected-template"),
+    planNativeRuntime(["next/emitter/tests/fixtures/selected-template-dom-vue-3.5.35.json"], {
+      packages: ["vize_compiler_emitter"],
+    }).matrix.lane.includes("selected-template"),
   );
 });
 
 test("native typechecker and actual LSP checks follow their source and oracle inputs", () => {
   for (const path of [
-    "typechecker/typechecker/src/lsp_client/editor_lsp/snapshot_source.rs",
+    "typechecker/client/src/lsp_client/editor_lsp/snapshot_source.rs",
     ".github/actions/test-native-canon/action.yml",
   ])
     assert.ok(planNativeRuntime([path]).matrix.lane.includes("canon"), path);

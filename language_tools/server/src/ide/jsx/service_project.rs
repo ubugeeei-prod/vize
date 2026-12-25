@@ -2,7 +2,7 @@
 
 use oxc_span::SourceType;
 use tower_lsp::lsp_types::Location;
-use vize_typechecker::{
+use vize_typechecker_session::{
     CorsaBridge, CorsaScriptVirtualDocumentRequest, CorsaVueVirtualDocumentOptions, LspLocation,
 };
 

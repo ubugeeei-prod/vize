@@ -17,7 +17,7 @@ struct CacheState {
 }
 
 impl CacheState {
-    fn new() -> Self {
+    pub fn new() -> Self {
         Self {
             paths: FxHashMap::default(),
             depth: 0,

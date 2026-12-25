@@ -118,10 +118,11 @@ impl ServerState {
         }
 
         #[cfg(feature = "native")]
-        let descriptor_phase = vize_typechecker::corsa_bridge::EditorPreparationPhase::start(
-            "foreground_sfc_descriptor",
-            1,
-        );
+        let descriptor_phase =
+            vize_typechecker_session::corsa_bridge::EditorPreparationPhase::start(
+                "foreground_sfc_descriptor",
+                1,
+            );
         let descriptor = self.sfc_descriptor(uri, content);
         #[cfg(feature = "native")]
         descriptor_phase.finish();
@@ -136,10 +137,11 @@ impl ServerState {
             && crate::virtual_code::PhysicalOccurrences::supports_sfc_descriptor(&descriptor);
         // Include the existing generator lock wait in this foreground boundary.
         #[cfg(feature = "native")]
-        let generation_phase = vize_typechecker::corsa_bridge::EditorPreparationPhase::start(
-            "foreground_sfc_virtual_generation",
-            1,
-        );
+        let generation_phase =
+            vize_typechecker_session::corsa_bridge::EditorPreparationPhase::start(
+                "foreground_sfc_virtual_generation",
+                1,
+            );
         let (mut virtual_docs, facts) =
             if revision.is_some() && authored_domain && (features.references || features.code_lens)
             {

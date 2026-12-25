@@ -105,7 +105,7 @@
           "dialects": ["jade"]
         },
         {
-          "path": "typechecker/typechecker/src/authored_sfc.rs",
+          "path": "typechecker/generator/src/authored_sfc.rs",
           "anchor": "fn jade_alias_uses_the_same_authored_mapping_as_pug()",
           "dialects": ["pug", "jade"]
         }

@@ -4,8 +4,8 @@
 use std::{path::Path, process::Command};
 
 use serde_json::{Value, json};
+use vize_content_mapper_typechecker::generate_vue_content_mapper_transform;
 use vize_shared_lib::{ToCompactString, cstr};
-use vize_typechecker::batch::generate_vue_content_mapper_transform;
 
 const CASES: &str =
     include_str!("../../../tests/_fixtures/content-mapper/with-defaults-surplus.json");

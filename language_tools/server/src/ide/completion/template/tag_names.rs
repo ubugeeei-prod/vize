@@ -180,7 +180,7 @@ pub(super) fn component_matches_prefix(name: &str, prefix: &str) -> bool {
 #[cfg(feature = "native")]
 pub(in crate::ide::completion) async fn complete_with_globals(
     ctx: &IdeContext<'_>,
-    bridge: Option<&vize_typechecker::CorsaBridge>,
+    bridge: Option<&vize_typechecker_session::CorsaBridge>,
 ) -> Option<Vec<CompletionItem>> {
     let tag = context(ctx)?;
     let globals = ctx.state.global_component_tag_names().await;

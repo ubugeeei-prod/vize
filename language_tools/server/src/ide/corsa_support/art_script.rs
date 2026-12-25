@@ -6,7 +6,7 @@
 
 use tower_lsp::lsp_types::{Position, Range};
 use vize_shared_lib::String;
-use vize_typechecker::{CorsaBridge, LspRange};
+use vize_typechecker_session::{CorsaBridge, LspRange};
 
 use crate::ide::{IdeContext, offset_to_position};
 use crate::virtual_code::{BlockType, VirtualDocument};

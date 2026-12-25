@@ -185,7 +185,7 @@ fn editor_virtual_ts_preserves_computed_map_value_types() {
 
     use crate::DiagnosticService;
     use tower_lsp::lsp_types::Url;
-    use vize_typechecker::{CorsaBridge, CorsaBridgeConfig};
+    use vize_typechecker_session::{CorsaBridge, CorsaBridgeConfig};
 
     let Some(corsa_path) = resolve_test_tsgo_binary() else {
         return;

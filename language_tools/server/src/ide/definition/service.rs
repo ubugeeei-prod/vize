@@ -13,7 +13,7 @@ use std::sync::Arc;
 use tower_lsp::lsp_types::GotoDefinitionResponse;
 
 #[cfg(feature = "native")]
-use vize_typechecker::CorsaBridge;
+use vize_typechecker_session::CorsaBridge;
 
 mod import_target;
 #[cfg(feature = "native")]
@@ -452,7 +452,7 @@ impl super::DefinitionService {
     /// Convert a Corsa location to tower-lsp Location.
     #[cfg(feature = "native")]
     fn convert_lsp_locations(
-        locations: Vec<vize_typechecker::LspLocation>,
+        locations: Vec<vize_typechecker_session::LspLocation>,
         ctx: &IdeContext<'_>,
     ) -> Option<GotoDefinitionResponse> {
         let locations = corsa_support::map_corsa_locations(ctx, locations);

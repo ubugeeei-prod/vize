@@ -13,7 +13,7 @@ const repo = fileURLToPath(new URL("../../", import.meta.url));
 const directory = fileURLToPath(new URL("./__instance_split__/", import.meta.url));
 const helperLine = (relative: string, name: string): string => {
   const found = fs
-    .readFileSync(`${repo}typechecker/typechecker/src/virtual_ts/${relative}`, "utf8")
+    .readFileSync(`${repo}typechecker/generator/src/virtual_ts/${relative}`, "utf8")
     .split("\n")
     .find((text) => text.startsWith(`type ${name}<`));
   assert.ok(found, name);
@@ -374,7 +374,7 @@ void test("the oracle rejects a replacement that drops the public base", () => {
 void test("the current generator never remaps a whole component instance", () => {
   const tracked = execFileSync(
     "git",
-    ["ls-files", "-z", "--", "typechecker/typechecker/src/virtual_ts/generator"],
+    ["ls-files", "-z", "--", "typechecker/generator/src/virtual_ts/generator"],
     { cwd: repo, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
   )
     .split("\0")
@@ -411,6 +411,6 @@ void test("the published ambient constructor helper matches the canonical ABI", 
 
   assert.equal(
     signature("cli/npm/vize/virtual-ts-globals.d.ts"),
-    signature("typechecker/typechecker/src/virtual_ts/component_prop_helpers.txt"),
+    signature("typechecker/generator/src/virtual_ts/component_prop_helpers.txt"),
   );
 });

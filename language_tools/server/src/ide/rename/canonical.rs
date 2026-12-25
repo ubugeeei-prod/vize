@@ -5,7 +5,7 @@ use tower_lsp::lsp_types::{
     WorkspaceEdit,
 };
 use vize_shared_lib::{FxHashSet, String, cstr};
-use vize_typechecker::CorsaBridge;
+use vize_typechecker_session::CorsaBridge;
 
 use crate::ide::{IdeContext, ReferencesService, corsa_support};
 

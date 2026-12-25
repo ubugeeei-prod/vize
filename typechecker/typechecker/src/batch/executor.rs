@@ -17,10 +17,9 @@ use super::type_checker::{
 };
 use super::virtual_project::VirtualProject;
 use oxc_span::SourceType;
-use vize_carton::{
-    String,
-    corsa_resolver::{CorsaResolveError, CorsaResolveRequest, resolve_batch_corsa_executable},
-    cstr, profile,
+use vize_carton::{String, cstr, profile};
+use vize_corsa::resolver::{
+    CorsaResolveError, CorsaResolveRequest, resolve_batch_corsa_executable,
 };
 
 const DECLARATION_HELPERS_FILE: &str = crate::virtual_ts::SHARED_PREAMBLE_FILE_NAME;

@@ -11,7 +11,7 @@ use std::{
     sync::Arc,
 };
 use tower_lsp::lsp_types::{TextDocumentContentChangeEvent, Url};
-use vize_typechecker::CorsaBridgeConfig;
+use vize_typechecker_session::CorsaBridgeConfig;
 
 mod cost;
 mod repeated;
@@ -101,7 +101,7 @@ impl Project {
     fn config(&self) -> CorsaBridgeConfig {
         let runtime = std::env::var_os("VIZE_TEST_TSGO_PATH")
             .map(PathBuf::from)
-            .or_else(|| vize_carton::corsa_resolver::discover_corsa_in_ancestors(&workspace()))
+            .or_else(|| vize_corsa::resolver::discover_corsa_in_ancestors(&workspace()))
             .expect("locked native TypeScript executable");
         CorsaBridgeConfig {
             corsa_path: Some(runtime),

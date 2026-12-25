@@ -125,7 +125,7 @@ fn file_path(uri: &str) -> Option<PathBuf> {
 #[cfg(all(test, unix))]
 mod tests {
     use tower_lsp::lsp_types::Url;
-    use vize_typechecker::CorsaMaterializedMappingKind;
+    use vize_typechecker_session::CorsaMaterializedMappingKind;
 
     use super::{CanonicalUriIndex, IndexedDocument, matching_document};
     use crate::ide::corsa_support::canonical::{

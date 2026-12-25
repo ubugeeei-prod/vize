@@ -77,6 +77,11 @@ import { readRecorded, recordedPath, roleFolderPath } from "../../role-move-sour
 
 const manifestPath = (product: Product) => `tests/_fixtures/differential/${product}/manifest.json`;
 
+/** The crates of the type checker; the records before the role folders know them as one. */
+const typecheckerCrate = /^(?:content_mapper\/typechecker|typechecker\/(?:client|config|generator|projector|session|typechecker))\//;
+const typecheckerSource = (path: string): boolean =>
+  typecheckerCrate.test(path) && path.split("/")[2] === "src";
+
 export function legacyProducts(paths: readonly string[]): Product[] {
   const products = new Set<Product>();
   for (const named of paths) {
@@ -91,7 +96,7 @@ export function legacyProducts(paths: readonly string[]): Product[] {
       continue;
     if (path.startsWith("formatter/formatter/")) products.add("formatter");
     else if (path.startsWith("linter/linter/")) products.add("linter");
-    else if (path.startsWith("typechecker/typechecker/")) products.add("typechecker");
+    else if (typecheckerCrate.test(path)) products.add("typechecker");
     else if (path.startsWith("language_tools/server/")) products.add("lsp");
     else if (/^compiler\/(?!next\/|semantic)/.test(path)) {
       products.add("compiler");
@@ -220,9 +225,7 @@ function checkProduct(
         }
         return id;
       });
-    const canonPaths = paths.filter((path) =>
-      roleFolderPath(path).startsWith("typechecker/typechecker/src/"),
-    );
+    const canonPaths = paths.filter((path) => typecheckerSource(roleFolderPath(path)));
     const levelConsumers = newLevelConsumerCases(
       product,
       before?.levelConsumerCases,
@@ -314,11 +317,10 @@ function checkProduct(
       product === "linter"
         ? newPatinaNativeIrApiCases(before?.rustApiCases, manifest.rustApiCases, readFile)
         : { ids: [] as string[], sources: new Set<string>() };
-    const productPaths = paths.filter((path) =>
-      roleFolderPath(path).startsWith(
-        product === "linter" ? "linter/linter/src/" : "typechecker/typechecker/src/",
-      ),
-    );
+    const productPaths =
+      product === "linter"
+        ? paths.filter((path) => roleFolderPath(path).startsWith("linter/linter/src/"))
+        : canonPaths;
     const batchRequired =
       product === "linter" || product === "typechecker"
         ? productPaths.some(

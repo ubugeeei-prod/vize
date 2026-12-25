@@ -131,8 +131,8 @@ pub(super) fn runtime() -> Option<Runtime> {
     let disabled = std::env::var_os("VIZE_TEST_DISABLE_TSGO").is_some();
     let native = (!disabled)
         .then(|| {
-            vize_carton::corsa_resolver::resolve_corsa_executable(
-                vize_carton::corsa_resolver::CorsaResolveRequest {
+            vize_corsa::resolver::resolve_corsa_executable(
+                vize_corsa::resolver::CorsaResolveRequest {
                     explicit_path: std::env::var_os("CORSA_PATH").as_deref().map(Path::new),
                     project_root: Some(&repository()),
                 },

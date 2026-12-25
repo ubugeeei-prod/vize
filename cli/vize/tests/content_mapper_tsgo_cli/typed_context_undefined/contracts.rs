@@ -63,7 +63,7 @@ pub(super) fn raw_expected(case: &Case, source: &str, file: &str) -> String {
 pub(super) fn assert_mapper_geometry(
     case: &Case,
     source: &str,
-    transform: &vize_typechecker::ContentMapperTransform,
+    transform: &vize_content_mapper_typechecker::ContentMapperTransform,
 ) {
     assert!(
         transform.diagnostics.is_empty(),

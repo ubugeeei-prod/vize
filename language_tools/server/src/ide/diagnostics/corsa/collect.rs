@@ -14,7 +14,7 @@ use super::collect_virtual::{
     CorsaDocument, assemble_corsa_diagnostics, fetch_finished_diagnostics,
 };
 use vize_shared_lib::cstr;
-use vize_typechecker::{CorsaBridgeError, CorsaVueVirtualDocumentOptions};
+use vize_typechecker_session::{CorsaBridgeError, CorsaVueVirtualDocumentOptions};
 
 /// One attempt either yields diagnostics (possibly empty for non-Corsa
 /// reasons such as unsupported documents) or fails on a bridge call.
@@ -28,7 +28,7 @@ pub(super) enum CollectFailure {
     /// The backend process/transport is gone or unusable (crashed,
     /// OOM-killed, disconnected, or timed out). The carried bridge must be
     /// retired so a fresh session can be spawned (#3240, #3975).
-    DeadBridge(Arc<vize_typechecker::CorsaBridge>, CorsaBridgeError),
+    DeadBridge(Arc<vize_typechecker_session::CorsaBridge>, CorsaBridgeError),
 }
 
 pub(in crate::ide::diagnostics) enum CorsaDiagnostics {
@@ -37,7 +37,7 @@ pub(in crate::ide::diagnostics) enum CorsaDiagnostics {
 }
 
 pub(super) fn classify(
-    bridge: &Arc<vize_typechecker::CorsaBridge>,
+    bridge: &Arc<vize_typechecker_session::CorsaBridge>,
     error: CorsaBridgeError,
 ) -> CollectFailure {
     match error {
@@ -376,7 +376,7 @@ mod tests {
     use std::sync::Arc;
 
     use vize_shared_lib::cstr;
-    use vize_typechecker::{CorsaBridge, CorsaBridgeError};
+    use vize_typechecker_session::{CorsaBridge, CorsaBridgeError};
 
     use super::{CollectFailure, classify};
 

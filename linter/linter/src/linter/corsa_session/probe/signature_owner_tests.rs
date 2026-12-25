@@ -186,7 +186,7 @@ fn observe(runtime: &Path, case: &Case, imported: bool) -> Value {
     let position = source[..source.find("probe =").unwrap()]
         .encode_utf16()
         .count() as u32;
-    let mode = if vize_carton::corsa_api_mode::uses_async_json_rpc_api(runtime) {
+    let mode = if vize_corsa::api_mode::uses_async_json_rpc_api(runtime) {
         ApiMode::AsyncJsonRpcStdio
     } else {
         ApiMode::SyncMsgpackStdio

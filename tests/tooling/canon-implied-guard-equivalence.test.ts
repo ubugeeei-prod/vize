@@ -9,7 +9,7 @@ import ts from "typescript";
 // The authored guard is the oracle: every rewrite in the shared case table must
 // narrow each reference the props can read exactly as the authored guard does.
 const read = (path: string) => fs.readFileSync(recordedSource(path), "utf8");
-const expressions = "typechecker/typechecker/src/virtual_ts/expressions/";
+const expressions = "typechecker/generator/src/virtual_ts/expressions/";
 type Case = { guard: string; simplified: string | null; naive?: string };
 const cases = JSON.parse(read(`${expressions}implied_guard/cases.json`)) as Case[];
 

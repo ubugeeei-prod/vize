@@ -2,7 +2,7 @@
 
 use serde_json::Value;
 use tower_lsp::lsp_types::{CompletionItem, CompletionResponse, CompletionTextEdit, TextEdit};
-use vize_typechecker::CorsaBridge;
+use vize_typechecker_session::CorsaBridge;
 
 use crate::ide::completion::CompletionService;
 use crate::ide::corsa_support::{self, CanonicalVirtualDocument, LiteralProjection};

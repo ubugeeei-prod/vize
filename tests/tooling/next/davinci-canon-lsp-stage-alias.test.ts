@@ -7,8 +7,8 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
-const lspClientModule = path.join(repoRoot, "typechecker", "typechecker", "src", "lsp_client.rs");
-const lspClientRoot = path.join(repoRoot, "typechecker", "typechecker", "src", "lsp_client");
+const lspClientModule = path.join(repoRoot, "typechecker", "client", "src", "lsp_client.rs");
+const lspClientRoot = path.join(repoRoot, "typechecker", "client", "src", "lsp_client");
 const require = createRequire(import.meta.url);
 const toml = require("@iarna/toml") as { parse(source: string): unknown };
 
@@ -65,7 +65,7 @@ function cargoMetadata(): CargoMetadata {
 
 test("Canon LSP client imports L0 storage through the stage alias", () => {
   const rootManifest = readToml("Cargo.toml");
-  const canonManifest = readToml("typechecker", "typechecker", "Cargo.toml");
+  const canonManifest = readToml("typechecker", "client", "Cargo.toml");
   const workspaceDependencies = asRecord(asRecord(rootManifest.workspace).dependencies);
   const canonDependencies = asRecord(canonManifest.dependencies);
   const workspaceS0 = asRecord(workspaceDependencies.vize_shared_lib);
@@ -76,13 +76,13 @@ test("Canon LSP client imports L0 storage through the stage alias", () => {
   assert.equal(canonS0.workspace, true);
   assert.equal(asRecord(canonDependencies.vize_carton).workspace, true);
   assert.doesNotMatch(
-    fs.readFileSync(path.join(repoRoot, "typechecker/typechecker/src/lib.rs"), "utf8"),
+    fs.readFileSync(path.join(repoRoot, "typechecker/client/src/lib.rs"), "utf8"),
     /extern crate vize_shared_lib as vize_carton/u,
   );
 
   const metadata = cargoMetadata();
   const cartonPackage = metadata.packages.find((pkg) => pkg.name === "vize_shared_lib");
-  const canonPackage = metadata.packages.find((pkg) => pkg.name === "vize_typechecker");
+  const canonPackage = metadata.packages.find((pkg) => pkg.name === "vize_typechecker_client");
   assert.ok(cartonPackage);
   assert.ok(canonPackage);
   const s0Dependency = canonPackage.dependencies.find(

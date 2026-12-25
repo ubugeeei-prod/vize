@@ -19,13 +19,12 @@ const CASE: &str = include_str!(
 
 #[test]
 fn both_batch_session_paths_use_the_nested_config_and_keep_exact_warm_deltas() {
-    let native = vize_carton::corsa_resolver::resolve_corsa_executable(
-        vize_carton::corsa_resolver::CorsaResolveRequest {
+    let native =
+        vize_corsa::resolver::resolve_corsa_executable(vize_corsa::resolver::CorsaResolveRequest {
             explicit_path: std::env::var_os("CORSA_PATH").as_deref().map(Path::new),
             project_root: Some(Path::new(env!("CARGO_MANIFEST_DIR"))),
-        },
-    )
-    .expect("the nested native corpus requires the actual backend");
+        })
+        .expect("the nested native corpus requires the actual backend");
     verify_originals();
     for (case_index, root_config) in [
         None,

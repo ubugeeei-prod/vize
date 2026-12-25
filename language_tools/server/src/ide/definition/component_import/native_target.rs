@@ -3,7 +3,7 @@
 use std::path::PathBuf;
 
 use tower_lsp::lsp_types::GotoDefinitionResponse;
-use vize_typechecker::CorsaBridge;
+use vize_typechecker_session::CorsaBridge;
 
 use crate::ide::IdeContext;
 

@@ -220,17 +220,18 @@ fn assert_every_generated_reference_is_owned(generated: &str) {
 
 #[test]
 fn embedded_and_per_sfc_projections_own_every_lib_type_reference() {
-    let options = crate::batch::ContentMapperTransformOptions::default()
+    let options = vize_content_mapper_typechecker::ContentMapperTransformOptions::default()
         .with_external_component_attrs_module(false)
         .with_external_component_type_helpers(false)
         .with_shared_virtual_module(false);
     for poison in [Poison::Declared, Poison::Imported] {
-        let transform = crate::batch::generate_vue_content_mapper_transform_with_options(
-            Path::new("/project/src/Parent.vue"),
-            &parent_source(poison),
-            options,
-        )
-        .expect("audit host should project");
+        let transform =
+            vize_content_mapper_typechecker::generate_vue_content_mapper_transform_with_options(
+                Path::new("/project/src/Parent.vue"),
+                &parent_source(poison),
+                options,
+            )
+            .expect("audit host should project");
         assert_every_generated_reference_is_owned(&transform.text);
     }
 }

@@ -126,7 +126,7 @@ fixtureTest(
     refuses(
       fixture,
       "metadata.json",
-      (metadata) => (metadata.compilerArtifact.features = ["default"]),
+      (metadata) => (metadata.compilerArtifacts.native.features = ["default"]),
     );
     const observationsFile = "native/normal-batch-results.json";
     const observations = fs.readFileSync(path.join(fixture.root, observationsFile));
@@ -156,7 +156,7 @@ fixtureTest(
       write(
         fixture.root,
         "cargo.stdout",
-        `${stdout.toString()}${JSON.stringify(fixture.metadata.compilerArtifact)}\n`,
+        `${stdout.toString()}${JSON.stringify(fixture.metadata.compilerArtifacts.native)}\n`,
       );
       assert.throws(() => validateLexicalDollarPackets(fixture.root));
     } finally {

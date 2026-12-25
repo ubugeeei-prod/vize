@@ -36,7 +36,7 @@ pub(super) struct CliPathResolver<'a> {
 }
 
 impl<'a> CliPathResolver<'a> {
-    pub(super) fn new(virtual_root: &'a Path) -> Self {
+    pub fn new(virtual_root: &'a Path) -> Self {
         Self {
             virtual_root,
             canonical_root: None,

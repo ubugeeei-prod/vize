@@ -11,7 +11,7 @@ use std::{
     path::{Path, PathBuf},
     process::Command,
 };
-use vize_carton::corsa_resolver::{CORSA_ENV_VARS, platform_suffix};
+use vize_corsa::resolver::{CORSA_ENV_VARS, platform_suffix};
 
 const FIXTURE: &str = "tests/_fixtures/differential/typechecker/runtime-owner-outside-include";
 

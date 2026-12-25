@@ -129,7 +129,7 @@ mod tests {
 
     const CURRENT_ASSET: &str = include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/src/virtual_ts/helpers/declarations/emit-overloads.d.ts.txt"
+        "/../generator/src/virtual_ts/helpers/declarations/emit-overloads.d.ts.txt"
     ));
     const CURRENT_PUBLIC: &str = include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),

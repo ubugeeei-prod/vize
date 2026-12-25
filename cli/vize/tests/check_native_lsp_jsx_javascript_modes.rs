@@ -14,7 +14,7 @@ use vize_language_server::ide::IdeContext;
 use vize_language_server::ide::jsx::JsxService;
 use vize_language_server::server::ServerState;
 use vize_shared_lib::cstr;
-use vize_typechecker::{CorsaBridge, CorsaBridgeConfig};
+use vize_typechecker_session::{CorsaBridge, CorsaBridgeConfig};
 
 const SOURCE: &str = "/** @param {string} name */
 export const greet = (name) => <p>{name.missing}</p>;
@@ -47,8 +47,8 @@ fn hover_reads_jsdoc_types_and_diagnostics_follow_the_options() {
     let corsa_path = std::env::var_os("VIZE_TEST_TSGO_PATH")
         .map(Into::into)
         .or_else(|| {
-            vize_carton::corsa_resolver::resolve_corsa_executable(
-                vize_carton::corsa_resolver::CorsaResolveRequest {
+            vize_corsa::resolver::resolve_corsa_executable(
+                vize_corsa::resolver::CorsaResolveRequest {
                     project_root: Some(&repository),
                     ..Default::default()
                 },

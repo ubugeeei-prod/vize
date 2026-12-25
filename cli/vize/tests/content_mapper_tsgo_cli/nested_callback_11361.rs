@@ -3,7 +3,7 @@
 use std::{fs, path::PathBuf};
 
 use serde_json::json;
-use vize_typechecker::generate_vue_content_mapper_transform;
+use vize_content_mapper_typechecker::generate_vue_content_mapper_transform;
 
 use super::{
     TSGO_ENV, check_project, install_mapper_manifest, install_vue_package, output_text,

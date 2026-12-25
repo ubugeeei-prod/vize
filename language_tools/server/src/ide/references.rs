@@ -28,7 +28,7 @@ use std::sync::Arc;
 use tower_lsp::lsp_types::Location;
 
 #[cfg(feature = "native")]
-use vize_typechecker::CorsaBridge;
+use vize_typechecker_session::CorsaBridge;
 
 use super::IdeContext;
 #[cfg(feature = "native")]

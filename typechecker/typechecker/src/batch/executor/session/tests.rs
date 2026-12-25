@@ -1,12 +1,12 @@
 use super::{MaterializedDelta, MaterializedSnapshot, VirtualProject};
-use crate::batch::source_policy::SourceFilePolicy;
+use crate::batch::SourceFilePolicy;
 use std::path::PathBuf;
 use vize_carton::FxHashMap;
 
 #[test]
 fn unsupported_explicit_editor_selection_uses_only_the_exact_internal_fallback_reason() {
     use crate::batch::error::CorsaError;
-    let reason = crate::lsp_client::EXPLICIT_CONFIG_ATTACHMENT_UNSUPPORTED;
+    let reason = vize_corsa::lsp::EXPLICIT_CONFIG_ATTACHMENT_UNSUPPORTED;
     assert!(super::explicit_config_attachment_unsupported(
         &CorsaError::CorsaExecution {
             exit_code: -1,
@@ -185,12 +185,14 @@ fn batch_waits_for_owned_shutdown_and_keeps_primary_diagnostic_failure() {
             let root = temp.path().canonicalize().unwrap();
             let script = root.join("peer.ts");
             let transcript = root.join("whole-packets.jsonl");
-            let peer = include_str!("../../../lsp_client/editor_lsp/native_shutdown/peer.ts.txt")
-                .replace("LOG_PATH", &serde_json::to_string(&transcript).unwrap())
-                .replace(
-                    "REPLY_MODE",
-                    &json!({"shutdown":shutdown_mode,"diagnostics":diagnostic_mode}).to_string(),
-                );
+            let peer = include_str!(
+                "../../../../../client/src/lsp_client/editor_lsp/native_shutdown/peer.ts.txt"
+            )
+            .replace("LOG_PATH", &serde_json::to_string(&transcript).unwrap())
+            .replace(
+                "REPLY_MODE",
+                &json!({"shutdown":shutdown_mode,"diagnostics":diagnostic_mode}).to_string(),
+            );
             fs::write(&script, peer).unwrap();
             fs::set_permissions(&script, fs::Permissions::from_mode(0o755)).unwrap();
             let source = root.join("index.ts");

@@ -16,7 +16,7 @@ use url::Url;
 use vize_language_server::ide::jsx::{JsxReferencesService, JsxService};
 use vize_language_server::ide::{IdeContext, position_to_offset};
 use vize_language_server::server::ServerState;
-use vize_typechecker::{CorsaBridge, CorsaBridgeConfig};
+use vize_typechecker_session::{CorsaBridge, CorsaBridgeConfig};
 
 const SOURCE: &str = include_str!(
     "../../../tests/_fixtures/differential/lsp/jsx-classic-map-scope-control-12477/Scope.jsx.txt"
@@ -69,12 +69,10 @@ fn corsa(workspace: &Path) -> PathBuf {
     if let Some(path) = std::env::var_os("VIZE_TEST_TSGO_PATH") {
         return path.into();
     }
-    vize_carton::corsa_resolver::resolve_corsa_executable(
-        vize_carton::corsa_resolver::CorsaResolveRequest {
-            project_root: Some(workspace),
-            ..Default::default()
-        },
-    )
+    vize_corsa::resolver::resolve_corsa_executable(vize_corsa::resolver::CorsaResolveRequest {
+        project_root: Some(workspace),
+        ..Default::default()
+    })
     .expect("the dedicated navigation control requires an installed Corsa runtime")
 }
 

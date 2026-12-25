@@ -54,7 +54,7 @@ function identity(node: ts.TypeAliasDeclaration, source: ts.SourceFile) {
   }
 }
 export async function slotPayloadExports(root: string): Promise<Map<string, string>> {
-  const base = "typechecker/typechecker/src/virtual_ts/helpers/declarations/";
+  const base = "typechecker/generator/src/virtual_ts/helpers/declarations/";
   const embedded = aliases(
     readFileSync(path.join(root, base, "slot-payload.d.ts.txt"), "utf8"),
     "embedded payload",

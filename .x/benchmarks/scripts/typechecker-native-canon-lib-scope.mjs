@@ -15,18 +15,34 @@ export const canonLibFilters = [
   "original_outside_import_preserves_types_in_native_editor",
   "native_editor_resolves_package_alias_from_monorepo_root",
 ];
-const canon = "typechecker/typechecker";
+const session = "typechecker/session";
+/** The crates whose tests either command could reach, by folder. */
+export const canonCrates = [
+  { folder: "typechecker/typechecker", name: "vize_typechecker", defaults: ["native"] },
+  { folder: session, name: "vize_typechecker_session", defaults: undefined },
+  { folder: "typechecker/client", name: "vize_typechecker_client", defaults: undefined },
+];
+/** The crates each command selects its library cases from. */
+const commandPackages = new Map([
+  [canonLibFilters[0], "-p vize_typechecker_session"],
+  [canonLibFilters[1], "-p vize_typechecker_client -p vize_typechecker_session"],
+]);
 
 export function canonSource(root) {
   const source = physicalSource(root);
   return {
     ...source,
     cargoContext: cargoConfigurations(root),
-    paths: new Set([...source.files(canon), ...source.files(".cargo"), "Cargo.toml", "Cargo.lock"]),
+    paths: new Set([
+      ...canonCrates.flatMap((crate) => source.files(crate.folder)),
+      ...source.files(".cargo"),
+      "Cargo.toml",
+      "Cargo.lock",
+    ]),
   };
 }
 
-function declarationPath(target, fallback) {
+function declarationPath(canon, target, fallback) {
   const relative = target.path ?? fallback;
   assert.ok(
     typeof relative === "string" && !path.posix.isAbsolute(relative),
@@ -37,12 +53,17 @@ function declarationPath(target, fallback) {
   return file;
 }
 
-export function outsideLibTargets(manifest, paths) {
-  assert.equal(manifest.package.name, "vize_typechecker", "wrong Canon package");
+export function outsideLibTargets(crate, manifest, paths) {
+  const canon = crate.folder;
+  assert.equal(manifest.package.name, crate.name, "wrong Canon package");
   assert.equal(manifest.package.build, undefined, "opaque Cargo build script");
   assert.ok(!paths.has(`${canon}/build.rs`), "implicit Cargo build script");
   assert.equal(manifest.lib, undefined, "unreviewed library target configuration");
-  assert.deepEqual(manifest.features.default, ["native"], "inactive original native library cases");
+  assert.deepEqual(
+    manifest.features.default,
+    crate.defaults,
+    "inactive original native library cases",
+  );
   const targets = new Map();
   const add = (kind, name, file, declaration = {}) => {
     assert.ok(
@@ -79,7 +100,7 @@ export function outsideLibTargets(manifest, paths) {
     }
   }
   if (manifest.package.autobins !== false && paths.has(`${canon}/src/main.rs`))
-    add("bin", "vize_typechecker", `${canon}/src/main.rs`);
+    add("bin", crate.name, `${canon}/src/main.rs`);
   for (const kind of ["test", "bin", "example", "bench"]) {
     for (const target of manifest[kind] ?? []) {
       assert.ok(
@@ -103,7 +124,7 @@ export function outsideLibTargets(manifest, paths) {
       const file =
         target.path === undefined && targets.has(`${kind}:${target.name}`)
           ? targets.get(`${kind}:${target.name}`).file
-          : declarationPath(target, fallback);
+          : declarationPath(canon, target, fallback);
       add(kind, target.name, file, target);
     }
   }
@@ -113,11 +134,7 @@ export function outsideLibTargets(manifest, paths) {
 function activeLibraryCase(source, rootItems, bridgeItems, leaf, name, unix) {
   const module = rootItems.filter((item) => item.kind === "mod" && item.name === "corsa_bridge");
   assert.equal(module.length, 1, "missing original native library module");
-  assert.deepEqual(
-    module[0].attrs.map(normalizeAttribute),
-    ['#[cfg(feature="native")]'],
-    "inactive native library module",
-  );
+  assert.deepEqual(module[0].attrs, [], "inactive native library module");
   assert.equal(module[0].children, null, "redirected native library module");
   const declaration = bridgeItems.filter((item) => item.kind === "mod" && item.name === leaf);
   assert.equal(declaration.length, 1, "missing original library test module");
@@ -127,7 +144,7 @@ function activeLibraryCase(source, rootItems, bridgeItems, leaf, name, unix) {
     "inactive or redirected original test module",
   );
   assert.equal(declaration[0].children, null, "redirected original test module");
-  const text = source.read(`${canon}/src/corsa_bridge/${leaf}.rs`);
+  const text = source.read(`${session}/src/corsa_bridge/${leaf}.rs`);
   assert.ok(
     !rustItems(text, { library: true }).some((item) =>
       item.attrs.some((attr) => /^#\s*!/u.test(attr)),
@@ -148,24 +165,34 @@ function activeLibraryCase(source, rootItems, bridgeItems, leaf, name, unix) {
 
 export function qualifyCanonLibScope(source) {
   const root = TOML.parse(source.read("Cargo.toml"));
-  const manifest = TOML.parse(source.read(`${canon}/Cargo.toml`));
-  const provider = qualifyDeriveProvider(source, root, manifest);
-  const targets = outsideLibTargets(manifest, source.paths);
-  // Union feature/platform branches, including presently feature-gated targets.
-  // This does not borrow binaries or cfg values from the ci workspace profile.
-  const inventory = registrations(
-    source,
-    targets.map((target) => target.file),
-    new Set(Object.keys(manifest.features)),
-  );
+  const targets = [];
+  const inventory = { files: [], edges: [], cases: [] };
+  let provider;
+  for (const crate of canonCrates) {
+    const manifest = TOML.parse(source.read(`${crate.folder}/Cargo.toml`));
+    provider = qualifyDeriveProvider(source, root, manifest);
+    const owned = outsideLibTargets(crate, manifest, source.paths);
+    targets.push(...owned);
+    // Union feature/platform branches, including presently feature-gated targets.
+    // This does not borrow binaries or cfg values from the ci workspace profile.
+    const found = registrations(
+      source,
+      crate.folder,
+      owned.map((target) => target.file),
+      new Set(Object.keys(manifest.features)),
+    );
+    inventory.files.push(...found.files);
+    inventory.edges.push(...found.edges);
+    inventory.cases.push(...found.cases);
+  }
   for (const entry of inventory.cases) {
     assert.ok(
       !canonLibFilters.some((filter) => entry.name.includes(filter)),
       `outside-library selected case: ${entry.name}`,
     );
   }
-  const rootItems = rustItems(source.read(`${canon}/src/lib.rs`), { library: true });
-  const bridgeItems = rustItems(source.read(`${canon}/src/corsa_bridge.rs`), { library: true });
+  const rootItems = rustItems(source.read(`${session}/src/lib.rs`), { library: true });
+  const bridgeItems = rustItems(source.read(`${session}/src/corsa_bridge.rs`), { library: true });
   validateScopeAuthority(rootItems, { library: true });
   validateScopeAuthority(bridgeItems, { library: true });
   assert.ok(
@@ -197,7 +224,7 @@ export function qualifyCanonLibCommands(workflow) {
   for (const filter of canonLibFilters) {
     const clauses = workflow.split(/\n|;\s*/u).filter((clause) => clause.includes(filter));
     assert.equal(clauses.length, 1, "ambiguous original native filter command");
-    const expected = `cargo test --locked --profile ci-opt -p vize_typechecker --lib ${filter} --config 'profile.ci-opt.inherits="release"' --config 'profile.ci-opt.lto="thin"' --config 'profile.ci-opt.codegen-units=16' -- --nocapture`;
+    const expected = `cargo test --locked --profile ci-opt ${commandPackages.get(filter)} --lib ${filter} --config 'profile.ci-opt.inherits="release"' --config 'profile.ci-opt.lto="thin"' --config 'profile.ci-opt.codegen-units=16' -- --nocapture`;
     assert.equal(clauses[0].trim(), expected, "changed native filter/profile/target command");
   }
 }

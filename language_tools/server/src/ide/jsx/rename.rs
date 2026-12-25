@@ -19,7 +19,7 @@
 use std::sync::Arc;
 
 use tower_lsp::lsp_types::{PrepareRenameResponse, WorkspaceEdit};
-use vize_typechecker::CorsaBridge;
+use vize_typechecker_session::CorsaBridge;
 
 use super::service::JsxService;
 use super::service_project::prepare_navigation_request;

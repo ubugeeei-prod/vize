@@ -4,7 +4,7 @@ use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
 use tower_lsp::lsp_types::Url;
-use vize_typechecker::{
+use vize_typechecker_session::{
     CorsaBridge, CorsaBridgeError, CorsaInitialVueDocument, CorsaVueVirtualDocumentOptions,
     CorsaVueWorkspaceRequest,
 };

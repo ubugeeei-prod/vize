@@ -14,7 +14,7 @@ use std::sync::Arc;
 #[cfg(feature = "native")]
 use tower_lsp::lsp_types::GotoDefinitionResponse;
 #[cfg(feature = "native")]
-use vize_typechecker::CorsaBridge;
+use vize_typechecker_session::CorsaBridge;
 
 #[cfg(feature = "native")]
 use super::{IdeContext, TypeDefinitionService, corsa_support};

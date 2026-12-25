@@ -138,8 +138,8 @@ mod tests {
 
     use tempfile::tempdir;
     use vize_shared_lib::String as VizeString;
-    use vize_typechecker::virtual_ts::ProjectionMapping;
-    use vize_typechecker::virtual_ts::VizeMapping;
+    use vize_typechecker_generator::virtual_ts::ProjectionMapping;
+    use vize_typechecker_generator::virtual_ts::VizeMapping;
 
     use super::absolutize_relative_imports;
     use crate::linter::native_type_aware::document::TypeAwareDocument;

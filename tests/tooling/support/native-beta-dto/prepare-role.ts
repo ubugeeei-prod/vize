@@ -33,10 +33,10 @@ const output = path.join(
 );
 fs.mkdirSync(output, { recursive: true });
 const observer =
-  "typechecker/typechecker/src/lsp_client/editor_lsp/snapshot_source/tests/native_beta.rs";
+  "typechecker/client/src/lsp_client/editor_lsp/snapshot_source/tests/native_beta.rs";
 const observerDependencies = [
   {
-    path: "typechecker/typechecker/src/lsp_client/editor_lsp/snapshot_source/tests/native_beta/storage_authority.rs",
+    path: "typechecker/client/src/lsp_client/editor_lsp/snapshot_source/tests/native_beta/storage_authority.rs",
     sha256: "9bc79324540fd1b37f649f102fa2ed90a09aaf53eca1765f799cb6bc1fe88d40",
   },
 ];
@@ -48,7 +48,7 @@ const observerInputDependencies = [
   },
 ];
 const copiedInputs = [...observerDependencies, ...observerInputDependencies];
-const registration = "typechecker/typechecker/src/lsp_client/editor_lsp/snapshot_source/tests.rs";
+const registration = "typechecker/client/src/lsp_client/editor_lsp/snapshot_source/tests.rs";
 const hash = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 const harness = fs.readFileSync(path.join(GITHUB_WORKSPACE, observer));
 for (const dependency of copiedInputs)
@@ -91,13 +91,13 @@ for (const dependency of copiedInputs)
   assert.equal(hash(fs.readFileSync(path.join(root, dependency.path))), dependency.sha256);
 assert.equal(fs.readFileSync(path.join(root, observerInputDependencies[0]!.path)).length, 1108);
 const production = [
-  "typechecker/typechecker/src/lsp_client/initial_diagnostics/diagnostic_response.rs",
-  "typechecker/typechecker/src/lsp_client/initial_diagnostics/native_diagnostics.rs",
-  "typechecker/typechecker/src/lsp_client/editor_lsp/snapshot_source/protocol.rs",
-  "typechecker/typechecker/src/lsp_client/editor_lsp.rs",
-  "typechecker/typechecker/src/lsp_client/session/capabilities.rs",
-  "typechecker/typechecker/src/lsp_client/editor_lsp/component_types.rs",
-  "typechecker/typechecker/src/lsp_client/diagnostics/batch.rs",
+  "typechecker/client/src/lsp_client/initial_diagnostics/diagnostic_response.rs",
+  "typechecker/client/src/lsp_client/initial_diagnostics/native_diagnostics.rs",
+  "typechecker/client/src/lsp_client/editor_lsp/snapshot_source/protocol.rs",
+  "typechecker/client/src/lsp_client/editor_lsp.rs",
+  "typechecker/client/src/lsp_client/session/capabilities.rs",
+  "typechecker/client/src/lsp_client/editor_lsp/component_types.rs",
+  "typechecker/client/src/lsp_client/diagnostics/batch.rs",
 ];
 for (const file of production) {
   assert.deepEqual(

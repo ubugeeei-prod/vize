@@ -1,9 +1,7 @@
 //! Separate opt-in source carrier; the old three-test filter stays unchanged.
 
+use super::constructor_vue_proof::{Anchor, SourceExpectation, UsageRequest, capture};
 use crate::batch::{VirtualProject, virtual_project::MaterializedSourceMappingKind};
-use crate::corsa_bridge::constructor_vue_proof::{
-    Anchor, SourceExpectation, UsageRequest, capture,
-};
 use corsa::{
     CorsaError,
     api::{ManagedSnapshot, ProjectSession},
@@ -227,8 +225,8 @@ pub(super) fn capture_if_requested(
         "generatedFile":input.generated_file.to_str(),"generatedText":input.generated_text,
         "componentAuthoredSource":input.component_text,"configName":input.config.to_str(),
         "consumerSourceSha256":hash(include_bytes!("constructor_vue_return_consumer.rs")),
-        "producerSourceSha256":hash(include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/corsa_bridge/constructor_vue_proof.rs"))),
-        "producerQueriesSha256":hash(include_bytes!(concat!(env!("CARGO_MANIFEST_DIR"), "/src/corsa_bridge/constructor_vue_proof/query.rs"))),
+        "producerSourceSha256":hash(include_bytes!("constructor_vue_proof.rs")),
+        "producerQueriesSha256":hash(include_bytes!("constructor_vue_proof/query.rs")),
         "mappingScope":"caller tag-name request anchor only; no native authored-to-generated or call-node mapping admission"});
     let prepared = if !std::ptr::eq(session.snapshot_lease().as_ref(), old_snapshot) {
         Err(Failure::Input(

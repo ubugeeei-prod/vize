@@ -62,7 +62,7 @@ impl ConfigurationObservation {
     ) -> Self {
         let mut observations = before.clone();
         observations.extend(compiler);
-        let phase = vize_typechecker::corsa_bridge::EditorPreparationPhase::start(
+        let phase = vize_typechecker_session::corsa_bridge::EditorPreparationPhase::start(
             "configuration_observation_membership",
             raw.watch_dependencies.len(),
         );

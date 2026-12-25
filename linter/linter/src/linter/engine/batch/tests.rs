@@ -8,7 +8,7 @@ fn runtime() -> Option<PathBuf> {
         .join("../../node_modules/@typescript")
         .join(&*vize_shared_lib::cstr!(
             "typescript-{}",
-            vize_carton::corsa_resolver::platform_suffix()
+            vize_corsa::resolver::platform_suffix()
         ))
         .join("lib")
         .join(&*vize_shared_lib::cstr!(

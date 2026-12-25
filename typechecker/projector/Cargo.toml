@@ -1,0 +1,48 @@
+[package]
+name = "vize_typechecker_projector"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "One Vue file as the TypeScript that Vize type checking reads"
+metadata.vize.stability = "compatibility-preview"
+
+[features]
+original-style-bindings = [
+  "vize_typechecker_generator/original-style-bindings",
+]
+observed-style-modules = ["vize_ir_l1/observed-styles"]
+# What the tests of the crates above this one read from it.
+test-support = []
+
+[dependencies]
+vize_ast.workspace = true
+vize_atelier_core.workspace = true
+vize_carton.workspace = true
+vize_corsa.workspace = true
+vize_ir_l1 = { workspace = true, features = ["authored-script-queries"] }
+vize_parser.workspace = true
+vize_semantic.workspace = true
+vize_compiler_sfc.workspace = true
+vize_shared_lib.workspace = true
+vize_typechecker_config = { workspace = true, features = ["native"] }
+vize_typechecker_generator = { workspace = true, features = ["native"] }
+memchr.workspace = true
+oxc_allocator.workspace = true
+oxc_ast.workspace = true
+oxc_ast_visit.workspace = true
+oxc_parser.workspace = true
+oxc_semantic.workspace = true
+oxc_span.workspace = true
+oxc_syntax.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+xxhash-rust.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

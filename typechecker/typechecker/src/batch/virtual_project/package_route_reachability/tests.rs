@@ -439,7 +439,7 @@ pub(super) struct Fixture {
 }
 
 impl Fixture {
-    pub(super) fn new() -> Self {
+    pub fn new() -> Self {
         let root = tempfile::tempdir().unwrap();
         let package_root = root.path().join("package");
         std::fs::create_dir_all(&package_root).unwrap();

@@ -1,6 +1,6 @@
 #![expect(clippy::string_slice, reason = "tests assert by panicking")]
 use tower_lsp::lsp_types::Url;
-use vize_typechecker::{LspLocation, LspPosition, LspRange};
+use vize_typechecker_session::{LspLocation, LspPosition, LspRange};
 
 use super::canonical::{
     CanonicalDependencyDocument, CanonicalVirtualDocument, canonical_request_path,

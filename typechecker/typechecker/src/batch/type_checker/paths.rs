@@ -7,8 +7,8 @@ use rayon::prelude::*;
 
 use vize_carton::FxHashMap;
 
+use super::super::SourceFilePolicy;
 use super::super::error::{CorsaError, CorsaResult};
-use super::super::source_policy::SourceFilePolicy;
 use super::super::virtual_project::VirtualProject;
 
 mod hidden;
@@ -34,7 +34,7 @@ struct IncrementalPathState {
 }
 
 impl IncrementalPaths {
-    pub(super) fn new() -> Self {
+    pub fn new() -> Self {
         Self {
             allow_new_paths: false,
             state: Mutex::new(IncrementalPathState::default()),
@@ -330,7 +330,7 @@ pub(super) fn refresh_paths(
 #[cfg(test)]
 mod tests {
     use super::{collect_project_path_snapshot, refresh_paths};
-    use crate::batch::source_policy::SourceFilePolicy;
+    use crate::batch::SourceFilePolicy;
     use crate::batch::virtual_project::VirtualProject;
 
     #[test]

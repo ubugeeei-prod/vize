@@ -12,11 +12,10 @@ use crate::batch::AUTHORED_VUE_TS_ALIAS_SENTINEL;
 use super::{VirtualProject, build::mirrored_canonical_virtual_path};
 
 mod external_json;
-mod probes;
 mod resolution;
 pub(in crate::batch) use external_json::rewrite_external_json_import;
-pub(super) use probes::PassthroughProbes;
 use resolution::{is_file, resolve_relative_passthrough_module};
+pub(super) use vize_typechecker_projector::passthrough_probes::PassthroughProbes;
 
 impl VirtualProject {
     /// Mirrored JavaScript the program has as a root. A declaration mirrored

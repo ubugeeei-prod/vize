@@ -1,20 +1,10 @@
-//! Producer-owned diagnostic completeness, outside the public virtual-file DTO.
+//! Which registered sources need the project session, read from their projections.
 
 use std::path::Path;
 
 use super::VirtualProject;
 
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
-pub(in crate::batch) enum DiagnosticRoute {
-    #[default]
-    NativeCliAllowed,
-    /// This projection deliberately retains known-invalid syntax. The native
-    /// CLI cannot complete its semantic phase; use the same-config session.
-    ProjectSessionRequired,
-    /// The authored JSX did not parse and Vize reported why. TypeScript reads
-    /// it as plain TypeScript, so its diagnostics only follow from that error.
-    UnparsedSource,
-}
+pub(in crate::batch) use vize_typechecker_projector::diagnostic_route::DiagnosticRoute;
 
 impl VirtualProject {
     pub(in crate::batch) fn requires_project_session(&self) -> bool {

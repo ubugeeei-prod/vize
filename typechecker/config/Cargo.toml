@@ -1,0 +1,30 @@
+[package]
+name = "vize_typechecker_config"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "TypeScript project configuration and package routes for Vize type checking"
+metadata.vize.stability = "compatibility-preview"
+
+[features]
+default = ["native"]
+# Read a whole project from disk; without it only package routes are answered.
+native = ["dep:rayon", "dep:tracing", "dep:vize_corsa", "dep:walkdir"]
+
+[dependencies]
+vize_carton.workspace = true
+vize_corsa = { workspace = true, optional = true }
+vize_shared_lib.workspace = true
+rayon = { workspace = true, optional = true }
+serde_json.workspace = true
+sha2.workspace = true
+tracing = { workspace = true, optional = true }
+walkdir = { workspace = true, optional = true }
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

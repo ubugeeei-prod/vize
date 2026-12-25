@@ -145,14 +145,14 @@ export function rustItems(source, { library = false } = {}) {
   return parse(0, tokens.length);
 }
 
-export function registrations(source, roots, features) {
+export function registrations(source, folder, roots, features) {
   const files = new Set();
   const cases = [];
   const edges = [];
   const visit = (file, prefix, defaultDirectory, pathDirectory, ancestors) => {
     assert.ok(!ancestors.includes(file), "cyclic Rust module");
     assert.ok(
-      file.startsWith("typechecker/typechecker/") && file.endsWith(".rs"),
+      file.startsWith(`${folder}/`) && file.endsWith(".rs"),
       "external registration module",
     );
     const text = source.read(file);

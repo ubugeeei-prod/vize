@@ -50,7 +50,8 @@ const HOST_VARIABLE = "VIZE_TEST_CONTENT_MAPPER_TSGO";
 /** Rust cohorts set no Content Mapper host. */
 const HOSTLESS_ARTIFACT = /^test-cases-rust-/u;
 
-const PROTOCOL_TEST = "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::";
+/** The names and commands of the bound commit, which its reports and logs hold. */
+const PROTOCOL_TEST = "vize_canon batch::virtual_project::content_mapper::tests::protocol::";
 const MAPPER_TEST = "vize commands::content_mapper::";
 const CLI = "content_mapper_tsgo_cli::";
 
@@ -368,7 +369,7 @@ export const CONTENT_MAPPER_V1_BINDINGS: readonly ContentMapperV1Binding[] = [
         digest: "sha256:ad387f4767c75900dbb9ea03a4583f8e59a6385a74099dcf2a12d0c9f2c4646d",
         cases: [],
         log: {
-          command: "bun test cli/npm/vize/tests/content-mapper-bun.test.ts",
+          command: "bun test npm/cli/tests/content-mapper-bun.test.ts",
           environment: {},
           cases: ["Bun preserves negotiated content mapper capability arguments"],
         },

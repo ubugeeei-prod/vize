@@ -4,7 +4,7 @@
 use std::{fs, sync::Arc};
 
 use tower_lsp::lsp_types::{GotoDefinitionResponse, Hover, HoverContents, Url};
-use vize_typechecker::CorsaBridge;
+use vize_typechecker_session::CorsaBridge;
 
 use crate::{
     ide::{DefinitionService, HoverService, IdeContext},

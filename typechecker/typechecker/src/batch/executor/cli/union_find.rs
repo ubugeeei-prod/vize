@@ -5,7 +5,7 @@ pub(super) struct UnionFind {
 }
 
 impl UnionFind {
-    pub(super) fn new(size: usize) -> Self {
+    pub fn new(size: usize) -> Self {
         Self {
             parent: (0..size).collect(),
         }

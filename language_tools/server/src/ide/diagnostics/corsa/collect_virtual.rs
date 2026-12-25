@@ -8,12 +8,12 @@
 use tower_lsp::lsp_types::{Diagnostic, DiagnosticSeverity, NumberOrString, Position, Range};
 use vize_shared_lib::line_index::LineBreaks;
 use vize_typechecker::ImportSourceMap;
-use vize_typechecker::corsa_bridge::{DiagnosticPhase, PhasedLspDiagnostic};
 use vize_typechecker::projection::{
     AssembledOrigin, AssemblyPolicy, AuthoredSource, FinishedDiagnostic, ProjectedDocument,
     assemble_diagnostics,
 };
 use vize_typechecker::virtual_ts::{ProjectionFeatures, ProjectionMapping, ProjectionMeta};
+use vize_typechecker_session::corsa_bridge::{DiagnosticPhase, PhasedLspDiagnostic};
 
 use super::super::{NativeDiagnostic, VirtualTsResult, sources};
 use super::message::present_corsa_message;
@@ -56,11 +56,11 @@ pub(super) struct CorsaPayload {
 
 /// Ask Corsa for one synced document's diagnostics, in generated coordinates.
 pub(super) async fn fetch_finished_diagnostics(
-    bridge: &std::sync::Arc<vize_typechecker::CorsaBridge>,
+    bridge: &std::sync::Arc<vize_typechecker_session::CorsaBridge>,
     virtual_uri: &str,
     document: &CorsaDocument,
     index: usize,
-) -> Result<Vec<CorsaFinished>, vize_typechecker::CorsaBridgeError> {
+) -> Result<Vec<CorsaFinished>, vize_typechecker_session::CorsaBridgeError> {
     tracing::info!(
         "generated virtual ts ({} bytes), mappings_count={}",
         document.code.len(),
@@ -105,7 +105,7 @@ pub(super) async fn fetch_finished_diagnostics(
 #[cfg(test)]
 fn finished_from_lsp(
     code: &str,
-    diagnostic: vize_typechecker::corsa_bridge::LspDiagnostic,
+    diagnostic: vize_typechecker_session::corsa_bridge::LspDiagnostic,
     document: usize,
 ) -> Option<CorsaFinished> {
     finished_from_phased_lsp(
@@ -284,8 +284,8 @@ mod tests {
     };
     use tower_lsp::lsp_types::{Diagnostic, DiagnosticSeverity, NumberOrString, Position, Range};
     use vize_typechecker::ImportSourceMap;
-    use vize_typechecker::corsa_bridge::{LspDiagnostic, LspPosition, LspRange};
     use vize_typechecker::virtual_ts::{ProjectionMapping, VizeMapping};
+    use vize_typechecker_session::corsa_bridge::{LspDiagnostic, LspPosition, LspRange};
 
     const CONTENT: &str = "<script setup lang=\"ts\">\nimport Child from './Child.vue'\nconst count: string = 1\n</script>\n";
     const GENERATED: &str = "import Child from './Child.vue.ts';\nconst count: string = 1\n";

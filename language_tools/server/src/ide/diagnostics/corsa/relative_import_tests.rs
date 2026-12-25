@@ -3,7 +3,7 @@ use super::collect_virtual::{
 };
 use crate::DiagnosticService;
 use tower_lsp::lsp_types::Url;
-use vize_typechecker::{CorsaBridge, CorsaBridgeConfig, CorsaVueVirtualDocumentOptions};
+use vize_typechecker_session::{CorsaBridge, CorsaBridgeConfig, CorsaVueVirtualDocumentOptions};
 
 #[test]
 fn editor_relative_vue_imports_resolve_existing_siblings() {

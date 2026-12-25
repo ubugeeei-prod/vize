@@ -28,7 +28,7 @@ export function isProjectionSourcePath(file) {
     file.endsWith(".rs") ||
     file.endsWith(".d.ts.txt") ||
     // A base from before the role folders names the same file under crates/.
-    /^(?:typechecker\/typechecker|crates\/vize_canon)\/src\/virtual_ts\/component_prop_helpers\.txt$/.test(
+    /^(?:typechecker\/generator|crates\/vize_canon)\/src\/virtual_ts\/component_prop_helpers\.txt$/.test(
       file,
     ) ||
     /(^|\/)Cargo\.toml$/.test(file) ||

@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const packet = JSON.parse(readFileSync(process.argv[2], "utf8")) as {
-  testBinary: { path: string };
+  testBinaries: Record<string, { path: string } | undefined>;
 };
-assert.ok(typeof packet.testBinary.path === "string" && packet.testBinary.path);
-console.log(packet.testBinary.path);
+const binary = packet.testBinaries[process.argv[3] ?? ""]?.path;
+assert.ok(typeof binary === "string" && binary, "name the phase whose tests run");
+console.log(binary);

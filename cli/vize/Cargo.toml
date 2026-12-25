@@ -41,6 +41,7 @@ profiling = [
   "vize_shared_lib/micro-profiling",
   "vize_carton/micro-profiling",
   "vize_typechecker/profiling",
+  "vize_typechecker_session/profiling",
 ]
 # Opt-in legacy Vue (v0 / v1 / v2) support. Off by default so the Vue 3 binary
 # never activates or compiles it; turns on the legacy feature across the stack.
@@ -60,6 +61,8 @@ vize_compiler_sfc = { workspace = true, features = ["native"] }
 vize_formatter = { workspace = true, optional = true }
 vize_linter = { workspace = true }
 vize_typechecker = { workspace = true, features = ["native"] }
+vize_content_mapper_typechecker.workspace = true
+vize_typechecker_session.workspace = true
 vize_semantic = { workspace = true }
 vize_semantic_project = { workspace = true }
 # Davinci ICE machinery (P2-13): repro folio + pass-manager driver. Both
@@ -132,6 +135,7 @@ similar.workspace = true
 davinci_harness.workspace = true
 # Tests assert Japanese and Chinese output; shipped builds load those catalogs at runtime.
 vize_carton = { workspace = true, features = ["embedded-locales"] }
+vize_corsa.workspace = true
 corsa.workspace = true
 corsa_lsp.workspace = true
 davinci_test_support = { workspace = true, features = [

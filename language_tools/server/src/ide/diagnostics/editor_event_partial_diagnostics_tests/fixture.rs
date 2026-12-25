@@ -9,7 +9,7 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
 use tower_lsp::lsp_types::{Position, TextDocumentContentChangeEvent, Url};
-use vize_carton::corsa_resolver::discover_corsa_in_ancestors;
+use vize_corsa::resolver::discover_corsa_in_ancestors;
 
 use super::super::{DiagnosticService, assembly_parity_custody};
 use crate::server::ServerState;

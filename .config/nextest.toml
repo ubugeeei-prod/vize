@@ -14,7 +14,8 @@ junit.store-success-output = true
 
 # Retain complete #11373 mapper and policy observations; no selection changes.
 [[profile.default.overrides]]
-filter = 'package(=vize_typechecker) & test(~global_components::tests::kebab_listener_11373::)'
+filter = """(package(=vize_typechecker) & test(~tests::documents::global_component_listeners::)) |
+(package(=vize_typechecker_generator) & test(~global_components::tests::kebab_listener_11373::))"""
 junit.store-success-output = true
 
 # Retain complete direct-condition API and original CLI packets.

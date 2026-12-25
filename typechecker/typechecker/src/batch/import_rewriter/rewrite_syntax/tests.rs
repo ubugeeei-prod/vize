@@ -4,7 +4,7 @@
 use oxc_span::SourceType;
 use vize_carton::{String, cstr};
 
-use super::super::collect::collect_specifier_spans;
+use super::super::collect_specifier_spans;
 use super::super::{ImportRewriter, RewriteSyntaxMode, SyntaxRewrite};
 use crate::PackageResolutionMode;
 

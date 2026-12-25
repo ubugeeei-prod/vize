@@ -10,7 +10,7 @@ use super::canonical::{CanonicalVirtualDocument, map_lsp_range_to_source};
 
 pub(super) fn map_location(
     ctx: &IdeContext<'_>,
-    location: &vize_typechecker::LspLocation,
+    location: &vize_typechecker_session::LspLocation,
 ) -> Option<Location> {
     let parsed = Url::parse(&location.uri).ok()?;
     let path = parsed.to_file_path().ok()?;
@@ -55,7 +55,7 @@ pub(super) fn map_location(
 fn map_range(
     ctx: &IdeContext<'_>,
     source_uri: &Url,
-    range: &vize_typechecker::LspRange,
+    range: &vize_typechecker_session::LspRange,
 ) -> Option<Range> {
     let source_path = source_uri.to_file_path().ok()?;
     let source = std::fs::read_to_string(&source_path).ok()?;
@@ -133,14 +133,14 @@ mod tests {
             "vue".to_owned(),
         );
         let context = IdeContext::new(&state, &host_uri, 0).unwrap();
-        let location = vize_typechecker::LspLocation {
+        let location = vize_typechecker_session::LspLocation {
             uri: Url::from_file_path(mirror).unwrap().to_string(),
-            range: vize_typechecker::LspRange {
-                start: vize_typechecker::LspPosition {
+            range: vize_typechecker_session::LspRange {
+                start: vize_typechecker_session::LspPosition {
                     line: 0,
                     character: 0,
                 },
-                end: vize_typechecker::LspPosition {
+                end: vize_typechecker_session::LspPosition {
                     line: 0,
                     character: 0,
                 },

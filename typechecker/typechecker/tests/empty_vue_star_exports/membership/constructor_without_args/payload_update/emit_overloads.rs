@@ -126,7 +126,7 @@ mod tests {
 
     const CURRENT_STALL_ASSET: &str = include_str!(concat!(
         env!("CARGO_MANIFEST_DIR"),
-        "/src/virtual_ts/helpers/declarations/emit-overloads.d.ts.txt"
+        "/../generator/src/virtual_ts/helpers/declarations/emit-overloads.d.ts.txt"
     ));
 
     fn tail_layer(path: &str, current: &str) -> String {

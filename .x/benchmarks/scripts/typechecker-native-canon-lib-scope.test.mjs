@@ -361,10 +361,10 @@ await test("removed, ignored and conditionally disabled original library cases r
 });
 
 for (const file of [
-  "typechecker/typechecker/src/lib.rs",
-  "typechecker/typechecker/src/corsa_bridge.rs",
+  "typechecker/session/src/lib.rs",
+  "typechecker/session/src/corsa_bridge.rs",
   library,
-  "typechecker/typechecker/src/corsa_bridge/vue_document_package_config_tests.rs",
+  "typechecker/session/src/corsa_bridge/vue_document_package_config_tests.rs",
 ]) {
   await test(`original builtin test authority is retained through ${file}`, () => {
     for (const text of [

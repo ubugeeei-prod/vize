@@ -20,6 +20,7 @@ fn assert_observed_once(dependencies: &[std::path::PathBuf], expected: &std::pat
     );
 }
 
+mod inherited_files;
 mod packages;
 
 #[test]

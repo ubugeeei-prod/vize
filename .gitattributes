@@ -9,8 +9,8 @@ cli/vize/tests/programs/*.cmd text eol=lf
 # Dependency patch filenames must retain LF when Windows checks out the repository.
 .x/upstream/patches/*.patch text eol=lf whitespace=-blank-at-eol,-space-before-tab
 # Strict extra-key transition custody authenticates these exact LF bytes.
-typechecker/typechecker/src/virtual_ts/helpers/** text eol=lf
-typechecker/typechecker/src/virtual_ts/component_prop_helpers.txt text eol=lf
+typechecker/generator/src/virtual_ts/helpers/** text eol=lf
+typechecker/generator/src/virtual_ts/component_prop_helpers.txt text eol=lf
 typechecker/typechecker/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update/strict_extra_keys.rs text eol=lf
 tests/_fixtures/differential/typechecker/tsconfig-reference-defaults-3984/input.json text eol=lf
 # Setup-local public macro type inputs are consumed by Content Mapper tests.

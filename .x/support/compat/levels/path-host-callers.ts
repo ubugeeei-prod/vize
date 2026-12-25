@@ -51,20 +51,20 @@ export const pathHostCallers: Record<string, readonly [number, number, number, n
   "cli/vize/tests/check_default_imports_cli.rs": [0, 1, 0, 0],
   "cli/vize/tests/check_default_run_project_root_cli/default_run_root.rs": [0, 2, 0, 0],
   "cli/vize/tests/support/lsp_process.rs": [0, 1, 0, 0],
-  "typechecker/typechecker/src/batch/virtual_project/content_mapper_config.rs": [0, 1, 0, 0],
-  "typechecker/typechecker/src/batch/virtual_project/content_mapper_config/typed_router_tests.rs": [
+  "content_mapper/typechecker/src/config.rs": [0, 1, 0, 0],
+  "content_mapper/typechecker/src/config/typed_router_tests.rs": [
     0, 3, 0, 0,
   ],
-  "typechecker/typechecker/src/batch/virtual_project/content_mapper_config/typed_router_tests/provider.rs":
+  "content_mapper/typechecker/src/config/typed_router_tests/provider.rs":
     [0, 1, 0, 0],
-  "typechecker/typechecker/src/batch/virtual_project/content_mapper/typed_router_profile_tests.rs":
+  "content_mapper/typechecker/src/transform/typed_router_profile_tests.rs":
     [0, 1, 0, 0],
   "typechecker/typechecker/src/batch/type_checker/tests/recent_issues/constructor_vue_return_consumer.rs":
     [0, 1, 0, 0],
   "typechecker/typechecker/src/batch/type_checker/tests/recent_issues/css_side_effect_import.rs": [
     0, 1, 0, 0,
   ],
-  "typechecker/typechecker/src/corsa_bridge/vue_document/build/tests/native_union.rs": [0, 1, 0, 0],
+  "typechecker/session/src/corsa_bridge/vue_document/build/tests/native_union.rs": [0, 1, 0, 0],
   "language_tools/server/src/ide/corsa_support/canonical.rs": [0, 4, 0, 0],
   "language_tools/server/src/ide/corsa_support/canonical/open.rs": [0, 3, 0, 0],
   "language_tools/server/src/ide/corsa_support/canonical/project.rs": [0, 2, 0, 0],

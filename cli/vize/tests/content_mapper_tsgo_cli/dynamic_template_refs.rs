@@ -88,8 +88,10 @@ fn standard_tsgo_accepts_refs_on_component_typed_dynamic_targets() {
                 let path = project.path().join(source);
                 let authored = std::fs::read_to_string(&path).unwrap();
                 let transform =
-                    vize_typechecker::generate_vue_content_mapper_transform(&path, &authored)
-                        .unwrap();
+                    vize_content_mapper_typechecker::generate_vue_content_mapper_transform(
+                        &path, &authored,
+                    )
+                    .unwrap();
                 transforms.push_str(source);
                 transforms.push_str(":\n");
                 transforms.push_str(&transform.text);
@@ -145,8 +147,10 @@ fn standard_tsgo_accepts_component_and_native_dynamic_ref_union() {
         if !output.status.success() {
             let path = project.path().join("src/App.vue");
             let authored = std::fs::read_to_string(&path).unwrap();
-            let transform =
-                vize_typechecker::generate_vue_content_mapper_transform(&path, &authored).unwrap();
+            let transform = vize_content_mapper_typechecker::generate_vue_content_mapper_transform(
+                &path, &authored,
+            )
+            .unwrap();
             panic!(
                 "{}: {}\nvirtual TypeScript:\n{}",
                 case.id,
@@ -228,13 +232,14 @@ fn standard_tsgo_static_template_refs_read_runtime_bindings_and_keep_true_unused
     let mut outputs = Vec::new();
     for (id, source, expected) in cases {
         std::fs::write(project.path().join("src/StaticRef.vue"), source).unwrap();
-        let transform = vize_typechecker::generate_vue_content_mapper_transform_with_options(
-            &project.path().join("src/StaticRef.vue"),
-            source,
-            vize_typechecker::ContentMapperTransformOptions::default()
-                .with_preserve_unused_diagnostics(true),
-        )
-        .map_err(|error| error.to_string());
+        let transform =
+            vize_content_mapper_typechecker::generate_vue_content_mapper_transform_with_options(
+                &project.path().join("src/StaticRef.vue"),
+                source,
+                vize_content_mapper_typechecker::ContentMapperTransformOptions::default()
+                    .with_preserve_unused_diagnostics(true),
+            )
+            .map_err(|error| error.to_string());
         let output = check_project(&tsgo, project.path(), "tsconfig.json");
         println!(
             "static template ref CLI: {}",

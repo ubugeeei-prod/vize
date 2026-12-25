@@ -89,7 +89,7 @@ impl<'a> RenameScope<'a> {
                     true,
                     matches!(
                         source.mapping_kind,
-                        vize_typechecker::CorsaMaterializedMappingKind::Generated
+                        vize_typechecker_session::CorsaMaterializedMappingKind::Generated
                     ) && sfc_projection(&source.source_uri, &source.virtual_result),
                 )
             } else if let Some(source) = document
@@ -102,7 +102,7 @@ impl<'a> RenameScope<'a> {
                     true,
                     matches!(
                         source.mapping_kind,
-                        vize_typechecker::CorsaMaterializedMappingKind::Generated
+                        vize_typechecker_session::CorsaMaterializedMappingKind::Generated
                     ) && projection_node(&source.materialized_path)
                         && physical_sfc_path(&source.source_path)
                         && !source.mapping.is_empty(),

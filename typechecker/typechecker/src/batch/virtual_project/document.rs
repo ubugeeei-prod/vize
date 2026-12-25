@@ -6,12 +6,13 @@ use oxc_span::SourceType;
 use vize_atelier_core::TemplateSyntaxMode;
 use vize_carton::{String as CompactString, ToCompactString};
 use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_typechecker_projector::jsx_reference::prepend_vue_jsx_reference;
 
 use crate::batch::error::{CorsaError, CorsaResult};
 use crate::batch::import_rewriter::{ImportRewriter, ImportSourceMap};
 use crate::virtual_ts::{ProjectionMapping, VirtualTsCheckOptions, VirtualTsOptions};
 
-use super::build::{descriptor_uses_jsx_script, prepend_vue_jsx_reference};
+use super::build::descriptor_uses_jsx_script;
 use super::vue_codegen::{GeneratedVueFile, VueCodegenOptions, generate_vue_virtual_ts};
 
 /// Rewritten virtual TypeScript for a single in-memory `.vue` document.
@@ -97,7 +98,7 @@ pub fn generate_vue_document_virtual_ts_with_options(
     )
 }
 
-pub(crate) fn generate_vue_document_virtual_ts_with_options_and_alias_resolver(
+pub fn generate_vue_document_virtual_ts_with_options_and_alias_resolver(
     path: &Path,
     content: &str,
     options: &VirtualTsOptions,

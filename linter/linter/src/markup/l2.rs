@@ -13,16 +13,15 @@
 //! the view is built, so a walk does not scan that table per interpolation.
 
 use crate::context::TemplateDocumentKind;
+use vize_compiler_jsx::SyntaxRoot;
 use vize_ir_l1::markup::{SurfaceChild, SurfaceError, SurfaceTree};
 use vize_ir_l1_to_l2::Lowered;
 use vize_ir_l1_to_l2::lower::{
-    LegacyCaps, LowerPolicy, TextParts, lower_with_caps_and_comment_policy,
+    LegacyCaps, LowerPolicy, LoweringSink, TextParts, lower_with_caps_and_comment_policy,
 };
 use vize_ir_l2::expr::{ExprRef, OpaqueReason};
 use vize_ir_l2::op::{Op, Region};
-use vize_ir_l2::provenance::ProvenanceSink;
 use vize_ir_l2::walk::{PageWalk, visit_nodes};
-use vize_compiler_jsx::SyntaxRoot;
 use vize_semantic::drawer::{CompatibilityView, LintTemplate};
 use vize_shared_lib::Allocator;
 use vize_shared_lib::side_table::SideTable;
@@ -242,7 +241,7 @@ pub struct LintL2Template<'a, P> {
     view: Option<CompatibilityView<'a>>,
 }
 
-impl<'a, P: ProvenanceSink + Default> LintL2Template<'a, P> {
+impl<'a, P: LoweringSink> LintL2Template<'a, P> {
     /// Parse `source` into L1 and lower it into L2, keeping authored comments
     /// as `ui.comment` ops (the child list the lint parser sees).
     pub fn lower(allocator: &'a Allocator, source: &'a str) -> Self {

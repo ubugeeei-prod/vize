@@ -59,8 +59,8 @@ void Widget
             .open(uri.clone(), source.to_string(), 1, "vue".to_string());
         state.update_virtual_docs(&uri, source);
 
-        let bridge = std::sync::Arc::new(vize_typechecker::CorsaBridge::with_config(
-            vize_typechecker::CorsaBridgeConfig {
+        let bridge = std::sync::Arc::new(vize_typechecker_session::CorsaBridge::with_config(
+            vize_typechecker_session::CorsaBridgeConfig {
                 corsa_path: Some(corsa_path),
                 working_dir: Some(root.path().to_path_buf()),
                 timeout_ms: 30_000,
@@ -148,8 +148,8 @@ void Component
             .open(uri.clone(), source.to_string(), 1, "vue".to_string());
         state.update_virtual_docs(&uri, source);
 
-        let bridge = std::sync::Arc::new(vize_typechecker::CorsaBridge::with_config(
-            vize_typechecker::CorsaBridgeConfig {
+        let bridge = std::sync::Arc::new(vize_typechecker_session::CorsaBridge::with_config(
+            vize_typechecker_session::CorsaBridgeConfig {
                 corsa_path: Some(corsa_path),
                 working_dir: Some(root.path().to_path_buf()),
                 timeout_ms: 30_000,
@@ -221,8 +221,8 @@ void value
             .open(uri.clone(), source.to_string(), 1, "vue".to_string());
         state.update_virtual_docs(&uri, source);
 
-        let bridge = std::sync::Arc::new(vize_typechecker::CorsaBridge::with_config(
-            vize_typechecker::CorsaBridgeConfig {
+        let bridge = std::sync::Arc::new(vize_typechecker_session::CorsaBridge::with_config(
+            vize_typechecker_session::CorsaBridgeConfig {
                 corsa_path: Some(corsa_path),
                 working_dir: Some(root.path().to_path_buf()),
                 timeout_ms: 30_000,
