@@ -353,6 +353,8 @@ vize upgrade --dry-run
 vp install -D vize@latest
 ```
 
+alpha、beta 或 rc 版 CLI 会跟随自己的 npm 标签，例如 `vize@alpha`。
+
 只用`--source cargo`来做明确的本地货运安装。
 
 ## 博物馆

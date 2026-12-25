@@ -63,6 +63,29 @@ Read the configuration back and compare every identity field. Leave existing
 unrelated configurations intact. Management credentials stay on the operator's
 machine; the release job continues to request its short-lived OIDC token.
 
+### Crates that do not exist yet
+
+Trusted Publishing cannot create a crate, so an owner publishes the first version of a new name by
+hand. While any crate in `publishedCrates` is missing, `Admit the immutable release publication`
+reports `crates=defer`: `Publish crates` is skipped, and npm, the editors, JSR and the GitHub
+Release still complete. The release notes state the deferral.
+
+1. Publish a small placeholder version of each missing name, below every real release, with a
+   one-shot token that may create new crates. crates.io accepts five new names at once and then one
+   every ten minutes.
+2. Register `release.yml` as the trusted publisher of each name with the API above, then revoke the
+   token.
+3. Release as usual. To add the crates of a version that was already released without them, resume
+   that release. A rerun of its failed jobs does not start the skipped crates job:
+
+```bash
+gh workflow run release.yml --repo ubugeeei-prod/vize --ref main \
+  -f version=VERSION -f npm_resume_run=RELEASE_RUN_ID
+```
+
+Do not publish the real version of a crate by hand. The release job accepts an existing version
+only when its own run published it, so a manual one keeps the crates of that version deferred.
+
 ## Rerun and verify
 
 ```bash
