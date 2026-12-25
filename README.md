@@ -346,6 +346,11 @@ This project draws inspiration from [Volar.js](https://github.com/volarjs/volar.
   Bringing Vize into their projects and reporting what they found, including `useTemplateRef`
   imported from `#imports` being typed `{}`.
 
+- **[nglmercer](https://github.com/nglmercer)**<br />
+  Sustained code contributions across the toolchain, with more than 40 merged pull requests for the
+  type checker, JSX and TSRX, the linter, the Vite and Nuxt integrations, and CI. Also precise
+  reports on the content mapper and `oxlint-vize`.
+
 Thank you also to everyone who has mentioned, shared, tested, or amplified Vize across the community.
 
 Vize is a personal project by ubugeeei, licensed under the MIT License and maintained as a

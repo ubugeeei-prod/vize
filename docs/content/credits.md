@@ -32,6 +32,7 @@ In particular, thank you to:
 - [miyaoka](https://github.com/miyaoka) for bringing Vize into their projects and sending precise reports on type checking and the content mapper — Options API components, runtime props, pnpm workspace imports, and narrowing in nested `v-if` — and on linter rules.
 - [Hal](https://github.com/Hal-Spidernight) for trialling Vize on a production Nuxt app and reporting gaps across `vize check`, the content mapper, `vize fmt`, linter rules, and `nuxt generate`.
 - [naokihaba](https://github.com/naokihaba) for bringing Vize into their projects and reporting what they found, including `useTemplateRef` imported from `#imports` being typed `{}`.
+- [nglmercer](https://github.com/nglmercer) for sustained code contributions across the toolchain — more than 40 merged pull requests for the type checker, JSX and TSRX, the linter, the Vite and Nuxt integrations, and CI — and for precise reports on the content mapper and `oxlint-vize`.
 
 Thanks also to everyone who has mentioned, shared, tested, or amplified Vize in the community, and
 to everyone connected to that work. Those signals make it easier to see where the toolchain is

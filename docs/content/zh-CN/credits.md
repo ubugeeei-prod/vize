@@ -31,6 +31,7 @@ Vize是基于实际应用者的实际反馈而形成的
 - [miyaoka](https://github.com/miyaoka) 在自己的项目中推进引入 Vize，并就类型检查与 content mapper（Options API 组件、运行时 props、pnpm 工作区导入、嵌套 `v-if` 中的类型收窄）以及 linter 规则提交了精确的报告。
 - [Hal](https://github.com/Hal-Spidernight) 在生产环境的 Nuxt 应用上试用 Vize，并报告了 `vize check`、content mapper、`vize fmt`、linter 规则和 `nuxt generate` 中的不足。
 - [naokihaba](https://github.com/naokihaba) 在自己的项目中推进引入 Vize，并报告了发现的问题，包括从 `#imports` 导入的 `useTemplateRef` 被推断为 `{}`。
+- [nglmercer](https://github.com/nglmercer) 持续为整个工具链贡献代码，已有 40 多个 PR 合并，涵盖类型检查器、JSX 与 TSRX、linter、Vite 与 Nuxt 集成以及 CI，并就 content mapper 和 `oxlint-vize` 提交了精确的报告。
 
 也感谢所有在社区中提及、分享、测试或推广Vize的人，以及
 对所有与这项工作相关的人。这些信号让我们更容易看到工具链的位置
