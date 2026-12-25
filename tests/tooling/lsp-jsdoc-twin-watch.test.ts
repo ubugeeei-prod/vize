@@ -38,10 +38,15 @@ async function scenario(extension: string, initiallyPresent: boolean): Promise<v
     { repoRoot: root },
   );
   assert.ok(command);
-  const wire = new LspWire(command, args, workspace, sourceLspRuntimeEnvironment(root, {
-    ...process.env,
-    CORSA_PATH: process.env.CORSA_PATH ?? CORSA_BIN,
-  }));
+  const wire = new LspWire(
+    command,
+    args,
+    workspace,
+    sourceLspRuntimeEnvironment(root, {
+      ...process.env,
+      CORSA_PATH: process.env.CORSA_PATH ?? CORSA_BIN,
+    }),
+  );
   try {
     const workspaceUri = pathToFileURL(workspace).href;
     await wire.request("initialize", {
@@ -68,7 +73,10 @@ async function scenario(extension: string, initiallyPresent: boolean): Promise<v
       });
       const type = present ? "(amount: any) => any" : "(amount: number) => string";
       assert.deepEqual(hover.result, {
-        contents: { kind: "markdown", value: `\`\`\`typescript\n(alias) const format: ${type}\n\`\`\`` },
+        contents: {
+          kind: "markdown",
+          value: `\`\`\`typescript\n(alias) const format: ${type}\n\`\`\``,
+        },
         range: { start: { line: 2, character: 0 }, end: { line: 2, character: 6 } },
       });
     };
