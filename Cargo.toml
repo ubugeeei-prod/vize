@@ -72,7 +72,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.474.0"
+version = "1.0.0-alpha.1"
 edition = "2024"
 rust-version = "1.100.0"
 license = "MIT"
@@ -80,43 +80,43 @@ repository = "https://github.com/ubugeeei-prod/vize"
 
 [workspace.dependencies]
 # Publishable internal crates (path for local dev, version fallback for crates.io)
-vize_carton = { path = "shared/carton", version = "=0.474.0" }
-vize_i18n = { path = "shared/i18n/core", version = "=0.474.0" }
-vize_corsa = { path = "shared/corsa", version = "=0.474.0" }
-vize_ast = { path = "compiler/template/ast", version = "=0.474.0" }
-vize_parser = { path = "compiler/template/parser", version = "=0.474.0" }
-vize_semantic = { path = "semantic/core", version = "=0.474.0" }
-vize_semantic_project = { path = "semantic/project", version = "=0.474.0" }
-vize_atelier_core = { path = "compiler/legacy/atelier_core", version = "=0.474.0" }
-vize_compiler_vdom = { path = "compiler/template/vdom", version = "=0.474.0" }
-vize_compiler_vapor = { path = "compiler/template/vapor", version = "=0.474.0" }
-vize_compiler_ssr = { path = "compiler/template/ssr", version = "=0.474.0" }
-vize_compiler_sfc = { path = "compiler/sfc", version = "=0.474.0", default-features = false }
-vize_compiler_jsx = { path = "compiler/jsx", version = "=0.474.0" }
-vize_gallery = { path = "gallery/core", version = "=0.474.0" }
-vize_linter = { path = "linter/core", version = "=0.474.0" }
-vize_typechecker_client = { path = "typechecker/client", version = "=0.474.0" }
-vize_content_mapper_typechecker = { path = "content_mapper/typechecker", version = "=0.474.0" }
-vize_typechecker_config = { path = "typechecker/config", version = "=0.474.0", default-features = false }
-vize_typechecker_generator = { path = "typechecker/generator", version = "=0.474.0", default-features = false }
-vize_typechecker_projector = { path = "typechecker/projector", version = "=0.474.0" }
-vize_typechecker_session = { path = "typechecker/session", version = "=0.474.0" }
-vize_typechecker = { path = "typechecker/core", version = "=0.474.0", default-features = false }
-vize_tui = { path = "tui/core", version = "=0.474.0", default-features = false }
-vize_doctor = { path = "inspector/doctor", version = "=0.474.0" }
-vize_incremental = { path = "shared/incremental", version = "=0.474.0" }
-vize_cli_shared = { path = "cli/shared", version = "=0.474.0" }
-vize_typechecker_input = { path = "typechecker/input", version = "=0.474.0" }
-vize_typechecker_resolver = { path = "typechecker/resolver", version = "=0.474.0" }
-vize_typechecker_cli = { path = "typechecker/entry/cli", version = "=0.474.0" }
-vize_linter_builtin_rules = { path = "linter/builtin_rules", version = "=0.474.0" }
-vize_linter_cli = { path = "linter/entry/cli", version = "=0.474.0" }
-vize_linter_rule = { path = "linter/rule", version = "=0.474.0" }
-vize_formatter_cli = { path = "formatter/entry/cli", version = "=0.474.0" }
-vize_compiler_cli = { path = "compiler/entry/cli", version = "=0.474.0" }
-vize_content_mapper_server = { path = "content_mapper/server", version = "=0.474.0" }
-vize_formatter = { path = "formatter/core", version = "=0.474.0" }
-vize_language_server = { path = "language_tools/server", version = "=0.474.0" }
+vize_carton = { path = "shared/carton", version = "=1.0.0-alpha.1" }
+vize_i18n = { path = "shared/i18n/core", version = "=1.0.0-alpha.1" }
+vize_corsa = { path = "shared/corsa", version = "=1.0.0-alpha.1" }
+vize_ast = { path = "compiler/template/ast", version = "=1.0.0-alpha.1" }
+vize_parser = { path = "compiler/template/parser", version = "=1.0.0-alpha.1" }
+vize_semantic = { path = "semantic/core", version = "=1.0.0-alpha.1" }
+vize_semantic_project = { path = "semantic/project", version = "=1.0.0-alpha.1" }
+vize_atelier_core = { path = "compiler/legacy/atelier_core", version = "=1.0.0-alpha.1" }
+vize_compiler_vdom = { path = "compiler/template/vdom", version = "=1.0.0-alpha.1" }
+vize_compiler_vapor = { path = "compiler/template/vapor", version = "=1.0.0-alpha.1" }
+vize_compiler_ssr = { path = "compiler/template/ssr", version = "=1.0.0-alpha.1" }
+vize_compiler_sfc = { path = "compiler/sfc", version = "=1.0.0-alpha.1", default-features = false }
+vize_compiler_jsx = { path = "compiler/jsx", version = "=1.0.0-alpha.1" }
+vize_gallery = { path = "gallery/core", version = "=1.0.0-alpha.1" }
+vize_linter = { path = "linter/core", version = "=1.0.0-alpha.1" }
+vize_typechecker_client = { path = "typechecker/client", version = "=1.0.0-alpha.1" }
+vize_content_mapper_typechecker = { path = "content_mapper/typechecker", version = "=1.0.0-alpha.1" }
+vize_typechecker_config = { path = "typechecker/config", version = "=1.0.0-alpha.1", default-features = false }
+vize_typechecker_generator = { path = "typechecker/generator", version = "=1.0.0-alpha.1", default-features = false }
+vize_typechecker_projector = { path = "typechecker/projector", version = "=1.0.0-alpha.1" }
+vize_typechecker_session = { path = "typechecker/session", version = "=1.0.0-alpha.1" }
+vize_typechecker = { path = "typechecker/core", version = "=1.0.0-alpha.1", default-features = false }
+vize_tui = { path = "tui/core", version = "=1.0.0-alpha.1", default-features = false }
+vize_doctor = { path = "inspector/doctor", version = "=1.0.0-alpha.1" }
+vize_incremental = { path = "shared/incremental", version = "=1.0.0-alpha.1" }
+vize_cli_shared = { path = "cli/shared", version = "=1.0.0-alpha.1" }
+vize_typechecker_input = { path = "typechecker/input", version = "=1.0.0-alpha.1" }
+vize_typechecker_resolver = { path = "typechecker/resolver", version = "=1.0.0-alpha.1" }
+vize_typechecker_cli = { path = "typechecker/entry/cli", version = "=1.0.0-alpha.1" }
+vize_linter_builtin_rules = { path = "linter/builtin_rules", version = "=1.0.0-alpha.1" }
+vize_linter_cli = { path = "linter/entry/cli", version = "=1.0.0-alpha.1" }
+vize_linter_rule = { path = "linter/rule", version = "=1.0.0-alpha.1" }
+vize_formatter_cli = { path = "formatter/entry/cli", version = "=1.0.0-alpha.1" }
+vize_compiler_cli = { path = "compiler/entry/cli", version = "=1.0.0-alpha.1" }
+vize_content_mapper_server = { path = "content_mapper/server", version = "=1.0.0-alpha.1" }
+vize_formatter = { path = "formatter/core", version = "=1.0.0-alpha.1" }
+vize_language_server = { path = "language_tools/server", version = "=1.0.0-alpha.1" }
 
 # Workspace-only internal crates (always use the local path)
 davinci_harness = { path = ".x/benchmarks/crates/davinci_harness" }
@@ -127,20 +127,20 @@ vize_inspector = { path = "inspector/core" }
 # Publishable Davinci stage infrastructure. Stage crates keep their physical
 # names and version fallbacks so a publishable consumer can resolve the same
 # dependency graph from crates.io.
-vize_shared_lib_derive = { path = "shared/lib_derive", version = "=0.474.0" }
+vize_shared_lib_derive = { path = "shared/lib_derive", version = "=1.0.0-alpha.1" }
 
 # Level dependencies use physical package identities. L0 owns the shared
 # foundation; the legacy Carton package re-exports it.
-vize_shared_lib = { path = "shared/lib", version = "=0.474.0" }
-vize_ir_l1 = { path = "next/l1", version = "=0.474.0" }
-vize_ir_l2 = { path = "next/l2", version = "=0.474.0" }
-vize_ir_l3 = { path = "next/l3", version = "=0.474.0" }
-vize_ir_l1_to_l2 = { path = "next/l1_to_l2", version = "=0.474.0" }
-vize_ir_l2_to_l3 = { path = "next/l2_to_l3", version = "=0.474.0" }
-vize_ir_l4 = { path = "next/l4", version = "=0.474.0" }
+vize_shared_lib = { path = "shared/lib", version = "=1.0.0-alpha.1" }
+vize_ir_l1 = { path = "next/l1", version = "=1.0.0-alpha.1" }
+vize_ir_l2 = { path = "next/l2", version = "=1.0.0-alpha.1" }
+vize_ir_l3 = { path = "next/l3", version = "=1.0.0-alpha.1" }
+vize_ir_l1_to_l2 = { path = "next/l1_to_l2", version = "=1.0.0-alpha.1" }
+vize_ir_l2_to_l3 = { path = "next/l2_to_l3", version = "=1.0.0-alpha.1" }
+vize_ir_l4 = { path = "next/l4", version = "=1.0.0-alpha.1" }
 
 # OXC dependencies (pinned to a specific upstream revision for reproducibility)
-oxc_parser = { package = "vize_oxc_parser", version = "=0.474.0", path = ".x/upstream/forks/oxc_parser" }
+oxc_parser = { package = "vize_oxc_parser", version = "=1.0.0-alpha.1", path = ".x/upstream/forks/oxc_parser" }
 oxc_ast = { version = "0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f" }
 oxc_ast_visit = { version = "0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f" }
 oxc_estree = { version = "0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f" }
@@ -160,8 +160,8 @@ oxc_codegen = { version = "0.142.0", git = "https://github.com/oxc-project/oxc",
 # `oxc_formatter_core` carries the language-agnostic option types (`IndentStyle`,
 # `IndentWidth`, `LineEnding`, `LineWidth`) that `oxc_formatter` takes but does not
 # re-export.
-oxc_formatter = { package = "vize_oxc_formatter", version = "=0.474.0", path = ".x/upstream/forks/oxc_formatter" }
-oxc_formatter_core = { package = "vize_oxc_formatter_core", version = "=0.474.0", path = ".x/upstream/forks/oxc_formatter_core" }
+oxc_formatter = { package = "vize_oxc_formatter", version = "=1.0.0-alpha.1", path = ".x/upstream/forks/oxc_formatter" }
+oxc_formatter_core = { package = "vize_oxc_formatter_core", version = "=1.0.0-alpha.1", path = ".x/upstream/forks/oxc_formatter_core" }
 
 # Serialization and schema formats
 serde = { version = "1.0.229", features = ["derive"] }
@@ -257,8 +257,8 @@ mimalloc = "0.1.52"
 
 # CSS
 cssparser = "0.37.0"
-lightningcss = { package = "vize_lightningcss", version = "=0.474.0", path = ".x/upstream/forks/lightningcss" }
-parcel_sourcemap = { package = "vize_parcel_sourcemap", version = "=0.474.0", path = ".x/upstream/forks/parcel_sourcemap" }
+lightningcss = { package = "vize_lightningcss", version = "=1.0.0-alpha.1", path = ".x/upstream/forks/lightningcss" }
+parcel_sourcemap = { package = "vize_parcel_sourcemap", version = "=1.0.0-alpha.1", path = ".x/upstream/forks/parcel_sourcemap" }
 parcel_selectors = "0.28.3"
 
 # Terminal / layout

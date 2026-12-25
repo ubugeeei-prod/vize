@@ -1,6 +1,6 @@
 {
   "name": "@vizejs/lib-button",
-  "version": "0.474.0",
+  "version": "1.0.0-alpha.1",
   "description": "A native Vue button with locally editable behavior and styles",
   "license": "MIT",
   "repository": {
