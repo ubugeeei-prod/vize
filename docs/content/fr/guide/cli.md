@@ -9,7 +9,7 @@ title: CLI
 > **⚠️ Travaux en cours :** Vize est en développement actif et la surface du CLI est encore en évolution.
 
 La plupart des flux de travail applicatifs devraient installer le paquet `vize` npm et le faire passer à travers `package.json`
-scripts. Cette page décrit le `vize` binaire Rust-native de bas niveau pour LSP, gestion IDE,
+scripts. Cette page décrit le `vize` binaire natif de bas niveau pour LSP, gestion IDE,
 `check-server`, profilage et autres flux de travail directs de CLI. Le package npm expose des assistants de configuration
 partagés ainsi que des commandes `build`, `fmt`, `lint`, `check`, `clean`, `ready`et `upgrade` soutenues par NAPI.
 

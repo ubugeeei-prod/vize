@@ -1,11 +1,11 @@
 ---
 layout: entry
 title: Vize
-description: Cadeia de ferramentas Vue.js de alto desempenho em ferrugem. Compile, lint, formate, verifique os tipos e explore os componentes do Vue.
+description: Cadeia de ferramentas Vue.js de alto desempenho. Compile, lint, formate, verifique os tipos e explore os componentes do Vue.
 hero:
   name: Vize
-  text: Cadeia de Ferramentas Vue.js de Alto Desempenho na Ferrugem
-  tagline: /viːz/ — Uma ferramenta sábia que enxerga através do seu código. Compile, faça fia, formate, cheque de tipos e explore componentes do Vue — tudo alimentado por Rust. ⚠️ Ainda não está pronto para produção.
+  text: Cadeia de Ferramentas Vue.js de Alto Desempenho
+  tagline: /viːz/ — Uma ferramenta sábia que enxerga através do seu código. Compile, faça fia, formate, cheque de tipos e explore componentes do Vue. ⚠️ Ainda não está pronto para produção.
   image:
     src: logo.svg
     alt: Vize Logo
@@ -32,7 +32,7 @@ features:
     details: "Comece pela integração recomendada para aplicações Vue: compilação nativa de SFC dentro do Vite com configuração compartilhada do Vize."
     link: pt-BR/guide/vite-plugin.md
   - title: Pipeline de Análise Estática
-    details: Parser, análise semântica, regras de lint, TypeScript virtual, verificações entre arquivos e diagnósticos de editores compartilham as mesmas camadas de análise nativa do Rust.
+    details: Parser, análise semântica, regras de lint, TypeScript virtual, verificações entre arquivos e diagnósticos de editores compartilham as mesmas camadas de análise nativa.
     link: pt-BR/guide/static-analysis.md
   - title: Documentação das regras
     details: Navegue por Vue, HTML, SSR, Vapor, Musea, type-aware e faça diagnósticos cruzados com exemplos bons e ruins.
@@ -45,7 +45,7 @@ features:
       `vize:check` scripts de pacote são executados por sessões de projeto `vize_typechecker` e Corsa apoiadas por `corsa-bind`, mantendo diagnósticos conscientes do Vue em um caminho nativo.
     link: pt-BR/guide/static-analysis.md
   - title: Pacotes de Scripts e Referência de CLI
-    details: Use o pacote npm dos scripts de projeto para fluxos de trabalho de aplicativos, com a CLI Rust documentada para LSP, perfil e uso direto binário.
+    details: Use o pacote npm dos scripts de projeto para fluxos de trabalho de aplicativos, com a CLI documentada para LSP, perfil e uso direto binário.
     link: pt-BR/guide/cli.md
   - title: Inspetor de Compiladores
     details: Inspecionar a saída do Vue, saída do Vize, Virtual TS, VIR e gráficos de arquivos cruzados, depois compartilhe repros permalinked ou relatórios de agentes.

@@ -14,7 +14,7 @@ Vize é mais do que um compilador — é uma declaração de design sobre como V
 
 O ecossistema JavaScript há muito tempo depende de ferramentas baseadas em JavaScript para compilar, lint, formatar e verificar tipos de código JavaScript. Isso cria um gargalo fundamental: as ferramentas que processam seu código estão sujeitas às mesmas limitações de tempo de execução que o código que processam — pausas na coleta de lixo, execução em thread única e overhead dinâmico de despacho.
 
-Vize adota uma abordagem diferente. Ao reescrever toda a Vue.js cadeia de ferramentas no Rust, eliminamos essas restrições no nível da arquitetura. O resultado não é uma melhoria incremental — é uma mudança categórica no que é possível.
+Vize adota uma abordagem diferente. Ao reescrever toda a cadeia de ferramentas do Vue.js em código nativo, eliminamos essas restrições no nível da arquitetura. O resultado não é uma melhoria incremental — é uma mudança categórica no que é possível.
 
 ## Princípios de Design
 
@@ -41,7 +41,7 @@ O Vize foi projetado para que toda ferramenta rode rápido o suficiente para ser
 - **Linting**: Feedback em tempo real através do LSP
 - **Verificação de tipo**: Análise incremental sem sobrecarga V8
 
-Isso é alcançado por meio das abstrações de custo zero, alocação de arenas e multithreading nativo com Rayon do Rust.
+Isso é alcançado por meio das abstrações de custo zero, alocação de arenas e multithreading nativo com Rayon.
 
 ### 3. Compatibilidade Drop-in
 

@@ -1,11 +1,11 @@
 ---
 layout: entry
 title: 维泽
-description: Rust中的高性能Vue.js工具链。编译、去除、格式化、类型检查并探索Vue组件。
+description: 高性能 Vue.js 工具链。编译、去除、格式化、类型检查并探索Vue组件。
 hero:
   name: Vize
-  text: Rust 中的高性能Vue.js工具链
-  tagline: /viːz/ —— 一个能看穿你代码的智慧工具。编译、剥离、格式化、类型检查和探索Vue组件——所有这些都由Rust驱动。⚠️ 还没准备好量产。
+  text: 高性能 Vue.js 工具链
+  tagline: /viːz/ —— 一个能看穿你代码的智慧工具。编译、剥离、格式化、类型检查和探索Vue组件。⚠️ 还没准备好量产。
   image:
     src: logo.svg
     alt: Vize标志
@@ -32,7 +32,7 @@ features:
     details: 从推荐的 Vue 应用集成开始：在 Vite 内部原生编译 SFC 并共享 Vize 配置。
     link: zh-CN/guide/vite-plugin.md
   - title: 静态分析流水线
-    details: 解析器、语义分析、lint 规则、虚拟 TypeScript、跨文件检查和编辑器诊断共享相同的 Rust 原生分析层。
+    details: 解析器、语义分析、lint 规则、虚拟 TypeScript、跨文件检查和编辑器诊断共享相同的原生分析层。
     link: zh-CN/guide/static-analysis.md
   - title: 规则文档
     details: 浏览concrete Vue、HTML、SSR、Vapor、Musea、类型感知和跨文件诊断，包含好坏的和好的例子。
@@ -44,7 +44,7 @@ features:
     details: "`vize:check`包脚本通过`vize_typechecker`和 Corsa 项目会话运行，由 `corsa-bind` 支持，使 Vue 识别的诊断保持在本地路径上。"
     link: zh-CN/guide/static-analysis.md
   - title: 包脚本和CLI引用
-    details: 应用工作流程使用项目脚本中的 npm 包，Rust CLI 文档用于 LSP、配置文件和直接二进制使用。
+    details: 应用工作流程使用项目脚本中的 npm 包，CLI 文档用于 LSP、配置文件和直接二进制使用。
     link: zh-CN/guide/cli.md
   - title: 编译器检查器
     details: 检查Vue输出、Vice输出、虚拟TS、VIR和跨文件图表，然后分享永久链接的复制品或代理报告。

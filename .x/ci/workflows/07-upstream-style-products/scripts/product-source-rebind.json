@@ -25,7 +25,7 @@
     {
       "path": "cli/vize/Cargo.toml",
       "beforeSha256": "c1117904f12e6a298f7c6632de3f733c6667b42c5da20b8cc145f82fdda78c2f",
-      "afterSha256": "0e48abdc819c7707d1f46fb11005c98cefe0b410fa94350030bc4d3f449d79b6",
+      "afterSha256": "4de94b541063455c489417492ced5c23e9879ca775754a6b1af76887d4d195b1",
       "exactInsertion": "default-run = \"vize\"\n",
       "purpose": "Keep cargo run -p vize selecting the existing full CLI after adding a dedicated content mapper binary."
     }

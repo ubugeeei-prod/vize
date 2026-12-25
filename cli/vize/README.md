@@ -1,6 +1,6 @@
 # vize
 
-`vize` is the Rust-native entry point for the Vize workspace.
+`vize` is the native entry point for the Vize workspace.
 
 It provides:
 

@@ -58,7 +58,7 @@ import { defineConfig } from "@vizejs/vite-plugin/vite-plus";
 export default defineConfig({}).withVue({});
 ```
 
-`@vitejs/plugin-vue` を `@vizejs/vite-plugin` に置き換えると、Rust でコンパイルします。
+`@vitejs/plugin-vue` を `@vizejs/vite-plugin` に置き換えると、Vize でコンパイルします。
 Vite+ の型チェック、lint、フォーマット、ビルドをまとめる場合は、[Vite+ の `defineConfig()`](./vite-plus.md) を使ってください。
 
 <span id="typescript-vue-インポート"></span>
@@ -201,7 +201,7 @@ vize({ templateSourceMap: true });
 
 ## 仕組み
 
-プラグインは `.vue` ファイルへのリクエストを受け取り、Node.js の NAPI バインディングを介して Vize の Rust パイプラインでコンパイルします。
+プラグインは `.vue` ファイルへのリクエストを受け取り、Node.js の NAPI バインディングを介して Vize のネイティブパイプラインでコンパイルします。
 
 1. **モジュールグラフに沿ったバッチコンパイル:** 各環境は、モジュールグラフが import した `.vue` ファイルだけをコンパイルします。バンドラーはモジュールの import をまとめて解決してから読み込むため、最初に要求されたコンポーネントを、同じモジュールが import するほかのコンポーネントと一緒に、1 回の `compileBatch` でコンパイルします。Rust 側では Rayon による並列処理が動きます。コンポーネントを import しない環境（ワーカーや Nuxt の Nitro のビルド）は何もコンパイルせず、開発サーバーはコンパイルを待たずに起動します。
 2. **起動時のプリコンパイル（任意）:** `scanPatterns` を指定すると、要求を待たずに、一致するすべてのファイルを `buildStart` でまとめてコンパイルします。
@@ -228,7 +228,7 @@ vize({ templateSourceMap: true });
 
 | 機能                     | @vitejs/plugin-vue | @vizejs/vite-plugin                                                                                                  |
 | ------------------------ | ------------------ | -------------------------------------------------------------------------------------------------------------------- |
-| 実装言語                 | JavaScript         | Rust（NAPI）                                                                                                         |
+| 実装言語                 | JavaScript         | ネイティブコード（NAPI）                                                                                                         |
 | SFC のコンパイル         | 対応               | 対応                                                                                                                 |
 | テンプレートのコンパイル | 対応               | 対応                                                                                                                 |
 | script setup             | 対応               | 対応                                                                                                                 |

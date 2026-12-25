@@ -32,7 +32,7 @@ import { defineConfig } from "@vizejs/vite-plugin/vite-plus";
 export default defineConfig({}).withVue({});
 ```
 
-就这样。用 `@vizejs/vite-plugin` 替换`@vitejs/plugin-vue`，你的项目通过 Rust 编译。
+就这样。用 `@vizejs/vite-plugin` 替换`@vitejs/plugin-vue`，你的项目由 Vize 编译。
 
 ## TypeScript Vue 导入
 
@@ -135,7 +135,7 @@ vize({ vueVersion: 2 });
 
 ## 工作原理
 
-该插件拦截`.vue`文件请求，并通过Vize的Rust原生流水线通过Node.js NAPI绑定进行编译：
+该插件拦截`.vue`文件请求，并通过Vize的原生流水线通过Node.js NAPI绑定进行编译：
 
 1.**按模块图批量编译**— 每个环境只编译其模块图导入的 `.vue` 文件。打包器会先解析一个模块的全部导入，再加载它们，因此第一个被请求的组件会与同一模块导入的其他组件一起，在一次 `compileBatch` 调用中编译，由 Rust 端的 Rayon 并行处理。不导入任何组件的环境不会编译任何文件，开发服务器无需等待编译即可启动。
 

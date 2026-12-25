@@ -31,7 +31,7 @@ import { defineConfig } from "@vizejs/vite-plugin/vite-plus";
 export default defineConfig({}).withVue({});
 ```
 
-C’est tout. Remplacez `@vitejs/plugin-vue` par `@vizejs/vite-plugin` et votre projet sera compilé via Rust.
+C’est tout. Remplacez `@vitejs/plugin-vue` par `@vizejs/vite-plugin` et votre projet sera compilé par Vize.
 
 ## Importations TypeScript Vue
 
@@ -134,7 +134,7 @@ propre compilateur de Nuxt 2 configurés normalement.
 
 ## Comment ça fonctionne
 
-Le plugin intercepte `.vue` requêtes de fichiers et les compile en utilisant le pipeline Rust-native de Vize via Node.js liaisons NAPI :
+Le plugin intercepte `.vue` requêtes de fichiers et les compile en utilisant le pipeline natif de Vize via Node.js liaisons NAPI :
 
 1. **Lots guidés par le graphe de modules** — Chaque environnement compile les fichiers `.vue` que son graphe de modules importe, et aucun autre. Un bundler résout les imports d’un module avant de les charger : le premier composant demandé est donc compilé avec ceux que le même module importe, en un seul appel `compileBatch`, parallélisé par Rayon côté Rust. Un environnement qui n’importe aucun composant ne compile rien, et le serveur de développement démarre sans compiler.
 

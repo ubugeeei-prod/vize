@@ -5,7 +5,7 @@ import { useShare } from "@vizejs/composable/use-share";
 const mounted = useMounted();
 const { supported, share } = useShare({
   title: "Vize",
-  text: "A Vue toolchain in Rust",
+  text: "A fast Vue toolchain",
   url: "https://vizejs.dev",
 });
 </script>

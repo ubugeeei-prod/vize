@@ -1,11 +1,11 @@
 ---
 layout: entry
 title: Vize
-description: Rust 製の高速な Vue.js ツールチェーン。Vue コンポーネントのコンパイル、lint、フォーマット、型チェック、プレビューをまとめて扱えます。
+description: 高速な Vue.js ツールチェーン。Vue コンポーネントのコンパイル、lint、フォーマット、型チェック、プレビューをまとめて扱えます。
 hero:
   name: Vize
-  text: Rust 製の高速な Vue.js ツールチェーン
-  tagline: /viːz/（ヴィーズ）— コードを見通す、賢いツール。Rust を基盤に、Vue コンポーネントのコンパイル、lint、フォーマット、型チェック、プレビューをまとめて扱えます。⚠️ まだ本番利用できる段階ではありません。
+  text: 高速な Vue.js ツールチェーン
+  tagline: /viːz/（ヴィーズ）— コードを見通す、賢いツール。Vue コンポーネントのコンパイル、lint、フォーマット、型チェック、プレビューをまとめて扱えます。⚠️ まだ本番利用できる段階ではありません。
   image:
     src: /logo.svg
     alt: Vize のロゴ
@@ -32,7 +32,7 @@ features:
     details: 既存のアプリに Vue コンパイラと検査タスクを追加します。ツールの設定は vite.config.ts で共有し、TypeScript の設定には tsconfig.json を使います。
     link: ja/getting-started.md
   - title: Vue をネイティブに型チェックする
-    details: tsrs または TypeScript 7.1 と Vize の Rust 製 Content Mapper で、script・template・props・slots・events を 1 つのプロジェクトとして検査します。
+    details: tsrs または TypeScript 7.1 と Vize の Content Mapper で、script・template・props・slots・events を 1 つのプロジェクトとして検査します。
     link: ja/guide/content-mapper.md
   - title: 既存ツールから移行する
     details: 何が変わるかを確認し、対応するオプションを移して、変更前後の差分をそのままコピーできます。
@@ -53,7 +53,7 @@ features:
 
 ## ツールチェーンの構成
 
-コンパイル・lint・format・editor tooling は共通の Rust 基盤で動作します。1 つずつ導入できます。
+コンパイル・lint・format・editor tooling は共通の基盤で動作します。1 つずつ導入できます。
 
 | ツール                   | 置き換え・併用の対象   | コマンド                                                | ガイド                                      |
 | ------------------------ | ---------------------- | ------------------------------------------------------- | ------------------------------------------- |

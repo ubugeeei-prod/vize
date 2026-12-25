@@ -11,7 +11,7 @@ High-performance Rspack plugin for Vue SFC compilation powered by [Vize](https:/
 
 ## Features
 
-- ⚡ **Blazing Fast** - Powered by Rust-based `@vizejs/native` compiler
+- ⚡ **Blazing Fast** - Powered by the native `@vizejs/native` compiler
 - 🔄 **SFC HMR** - State-preserving style/template updates for compatible Vue 3 VDOM components; script updates reload the component
 - 🎨 **CSS Processing** - Support for both Rspack native CSS (`experiments.css` in Rspack 1.x, default capability in Rspack 2.x) and CssExtractRspackPlugin
 - 📦 **CSS Modules** - First-class CSS Modules support with per-module HMR

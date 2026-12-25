@@ -55,7 +55,7 @@ analyse syntaxique, analyse sémantique, génération de code, linting, formatag
 | Caisse     | Rôle                                                             |
 | ---------- | ---------------------------------------------------------------- |
 | `vize_ffi` | Liaisons NAPI et WASM partagées pour les consommateurs JS        |
-| `vize`     | CLI Rust-native plus réexportations en caisse pour les documents |
+| `vize`     | CLI native plus réexportations en caisse pour les documents |
 
 ## Notes
 

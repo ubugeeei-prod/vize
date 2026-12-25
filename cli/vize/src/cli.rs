@@ -18,7 +18,7 @@ fn parse_from(args: impl IntoIterator<Item = std::ffi::OsString>) -> Cli {
 
 #[derive(Parser)]
 #[command(name = "vize")]
-#[command(about = "High-performance Vue.js toolchain in Rust", long_about = None)]
+#[command(about = "High-performance Vue.js toolchain", long_about = None)]
 #[command(version = vize_carton::VERSION, disable_version_flag = true)]
 struct Cli {
     /// Print version

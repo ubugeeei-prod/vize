@@ -4,7 +4,7 @@ High-performance native Vite plugin for Vue SFC compilation powered by [Vize](ht
 
 ## Features
 
-- **Native Performance**: Uses Rust-based compiler via Node.js native bindings (NAPI)
+- **Native Performance**: Compiles with native code through Node.js bindings (NAPI)
 - **Pre-compilation**: All `.vue` files are compiled at server startup for instant module resolution
 - **Virtual Modules**: Compiled code is served from memory as virtual modules
 - **HMR Support**: Hot Module Replacement with automatic re-compilation on file changes

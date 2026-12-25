@@ -26,7 +26,7 @@
   <text x="480" y="335" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="120" font-weight="500" fill="#121212" letter-spacing="6">Vize</text>
 
   <!-- Tagline -->
-  <text x="485" y="410" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#121212" letter-spacing="2">Vue.js Toolchain in Rust</text>
+  <text x="485" y="410" font-family="'Helvetica Neue', Helvetica, Arial, sans-serif" font-size="24" font-weight="400" fill="#121212" letter-spacing="2">High-Performance Vue.js Toolchain</text>
 
   <!-- Accent line -->
   <rect x="485" y="435" width="200" height="1" fill="#121212"/>

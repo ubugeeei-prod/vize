@@ -5,7 +5,7 @@ description: Add Vize to a Nuxt project as one module for compiling, linting and
 
 # Nuxt
 
-`@vizejs/nuxt` adds Vize to a Nuxt project as a single module. It compiles `.vue` files with Vize's Rust compiler instead of Nuxt's default Vue compiler, generates a Nuxt-aware lint configuration, and can serve the [Musea](../guide/musea.md) component gallery. Auto-imports, components, middleware and SSR keep working through Nuxt.
+`@vizejs/nuxt` adds Vize to a Nuxt project as a single module. It compiles `.vue` files with Vize's compiler instead of Nuxt's default Vue compiler, generates a Nuxt-aware lint configuration, and can serve the [Musea](../guide/musea.md) component gallery. Auto-imports, components, middleware and SSR keep working through Nuxt.
 
 > [!WARNING]
 > Vize is under active development and is not ready for production. Compare build output and diagnostics on your own project before you adopt it, and check the [support status](../stability.md).

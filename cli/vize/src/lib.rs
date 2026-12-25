@@ -1,6 +1,6 @@
 //! # Vize
 //!
-//! High-performance Vue.js toolchain written in Rust.
+//! High-performance Vue.js toolchain.
 //!
 //! This crate re-exports all Vize sub-crates for unified documentation.
 //!
