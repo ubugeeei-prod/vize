@@ -14,7 +14,7 @@ import {
   restoreInstanceGlobalPacket,
   selectPacketGoldens as selectCurrentPacketGoldens,
 } from "./support/content-mapper-instance-globals-successor-10617.ts";
-import { withSharedNamespaceImport } from "./support/content-mapper-instance-globals-shared-namespace-10617.ts";
+import { withSharedNamespaceImport } from "./support/content-mapper-instance-globals-shared-namespace.ts";
 import { withSharedVueTypeGuard } from "./support/content-mapper-instance-globals-shared-types-10617.ts";
 
 const { authority, files, cases } = readGlobalsFixture();
