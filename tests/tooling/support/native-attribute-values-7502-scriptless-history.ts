@@ -12,10 +12,14 @@ const archiveSha = "42d07bc4f7c6d19c67d83e4f3d13221e68700aa8c01a8cf7ccad4847088b
 export function scriptlessHistory7502(history: string, worktree: string) {
   const original = readFileSync(archive);
   assert.equal(hash7502(original), archiveSha);
+  // The worktree holds the pinned baseline, which predates the role-folder move.
   assert(
     original.equals(
       readFileSync(
-        path.join(worktree, "compiler/sfc/tests/fixtures/native-scriptless-ssr-output.json"),
+        path.join(
+          worktree,
+          "crates/vize_atelier_sfc/tests/fixtures/native-scriptless-ssr-output.json",
+        ),
       ),
     ),
   );

@@ -397,24 +397,9 @@ void test("unused root reachability must shrink without adding derived exception
 for (const [name, change] of [
   ["entry", (policy) => policy.entries.push({ ...policy.entries[0], from: "vize_ir_l2" })],
   ["root", (policy) => policy.entries[0].roots.push("vize_ir_l2")],
-  [
-    "target",
-    (policy) => {
-      policy.entries[0].target = "cfg(windows)";
-    },
-  ],
-  [
-    "optional",
-    (policy) => {
-      policy.entries[0].optional = true;
-    },
-  ],
-  [
-    "rename",
-    (policy) => {
-      policy.entries[0].rename = "lexer";
-    },
-  ],
+  ["target", (policy) => Object.assign(policy.entries[0], { target: "cfg(windows)" })],
+  ["optional", (policy) => Object.assign(policy.entries[0], { optional: true })],
+  ["rename", (policy) => Object.assign(policy.entries[0], { rename: "lexer" })],
 ]) {
   void test("ratchet rejects an added or changed " + name, () => {
     const value = fixture(),

@@ -81,7 +81,7 @@ pub(super) fn prove_named_after(
     let historical_errors = cstr!("{errors:#?}");
     let option_fields = cstr!("{options:?}");
     let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../target/differential/attribute-entity-consumer-8142");
+        .join("../../../target/differential/attribute-entity-consumer-8142");
     std::fs::create_dir_all(&directory).expect("whole named consumer packets");
     let mut raw = Vec::new();
     for field in [

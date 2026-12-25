@@ -1,13 +1,12 @@
 #![expect(clippy::disallowed_macros, reason = "fixtures use std strings")]
-use std::path::{Path, PathBuf};
-
 use super::{
     ReachabilityBudget, ReachabilityOutcome, package_route_reaches_vue_with_budget,
     scan_package_route_reachability_with_budget,
 };
+use std::path::{Path, PathBuf};
+use vize_typechecker_config::{PackageRoute, PackageRouteResolver, PackageSourceOptions};
 
-const SOURCE_OPTIONS: vize_typechecker_config::PackageSourceOptions =
-    vize_typechecker_config::PackageSourceOptions::new(true);
+const SOURCE_OPTIONS: PackageSourceOptions = PackageSourceOptions::new(true);
 
 #[test]
 fn cycles_and_duplicate_edges_have_exact_unique_work() {
@@ -49,7 +48,7 @@ fn scans_sharing_source_facts_match_fresh_scans_and_read_each_file_once() {
             &route,
             &[],
             &super::super::package_resolution::PackageResolutionSettings::default(),
-            &mut vize_typechecker_config::PackageRouteResolver::default(),
+            &mut PackageRouteResolver::default(),
             SOURCE_OPTIONS,
             sources,
             budget,
@@ -400,7 +399,7 @@ fn resolver_metrics_expose_the_exact_last_budgeted_work() {
         max_total_bytes: 128,
         ..generous_budget()
     };
-    let mut resolver = vize_typechecker_config::PackageRouteResolver::default();
+    let mut resolver = PackageRouteResolver::default();
     let result = package_route_reaches_vue_with_budget(
         &route,
         &[],
@@ -474,14 +473,14 @@ impl Fixture {
 
     fn reachability_for_route(
         &self,
-        route: &vize_typechecker_config::PackageRoute,
+        route: &PackageRoute,
         budget: ReachabilityBudget,
     ) -> super::PackageRouteReachability {
         package_route_reaches_vue_with_budget(
             route,
             &[],
             &super::super::package_resolution::PackageResolutionSettings::default(),
-            &mut vize_typechecker_config::PackageRouteResolver::default(),
+            &mut PackageRouteResolver::default(),
             SOURCE_OPTIONS,
             &mut Default::default(),
             budget,
@@ -489,15 +488,12 @@ impl Fixture {
     }
 }
 
-pub(super) fn route(package_root: &Path, entry: &Path) -> vize_typechecker_config::PackageRoute {
+pub(super) fn route(package_root: &Path, entry: &Path) -> PackageRoute {
     route_with_entries(package_root, &[entry.to_path_buf()])
 }
 
-fn route_with_entries(
-    package_root: &Path,
-    entries: &[PathBuf],
-) -> vize_typechecker_config::PackageRoute {
-    vize_typechecker_config::PackageRoute {
+fn route_with_entries(package_root: &Path, entries: &[PathBuf]) -> PackageRoute {
+    PackageRoute {
         source_paths: entries.to_vec(),
         dependency_paths: Vec::new(),
         source_targets: Vec::new(),

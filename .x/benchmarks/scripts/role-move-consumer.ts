@@ -28,9 +28,11 @@ export const sourceDependency = (source: string, crate: string, path: string): s
 };
 
 /**
- * The package identities of a consumer lock, with crates named as before the
- * move, so locks from both sides of the move compare equal when only the names
- * changed.
+ * The registry package identities of a consumer lock. Across the role-folder
+ * move the workspace crates were renamed and split (the message catalogs moved
+ * into the new `vize_i18n`), so only the third-party packages can be
+ * required to match; each side's workspace crates are already checked against
+ * that side's own source lock.
  */
 export const recordedLockIdentity = (
   packages: Array<Record<string, string>>,
@@ -38,8 +40,8 @@ export const recordedLockIdentity = (
 ): string =>
   JSON.stringify(
     packages
-      .filter((p) => p.name !== consumer)
-      .map((p) => [recordedCrate(p.name!), p.version, p.source ?? null, p.checksum ?? null])
+      .filter((p) => p.name !== consumer && p.source !== undefined)
+      .map((p) => [p.name, p.version, p.source, p.checksum ?? null])
       .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b))),
   );
 

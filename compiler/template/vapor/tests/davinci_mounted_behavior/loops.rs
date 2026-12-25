@@ -46,7 +46,7 @@ fn mounted_loops_match_reference_trees_identities_and_fresh_events() {
 #[test]
 fn native_loop_function_handlers_execute_once_and_keep_current_alias_values() {
     let fixture = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../tests/fixtures/l3-reference/rust-lowered-loop-keyed");
+        .join("../../../tests/fixtures/l3-reference/rust-lowered-loop-keyed");
     let source = std::fs::read_to_string(fixture.with_extension("template.txt")).unwrap();
     let scenario: Scenario = serde_json::from_str(
         &std::fs::read_to_string(fixture.with_extension("scenario.json")).unwrap(),

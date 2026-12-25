@@ -163,9 +163,8 @@ fn phase_2_dom_walk_target() -> u64 {
 
 fn budgets() -> toml::Value {
     let repo = Path::new(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .expect("crate directory")
-        .parent()
+        .ancestors()
+        .nth(3)
         .expect("repo root");
     let text = std::fs::read_to_string(repo.join("docs/next/plan/budgets.toml"))
         .expect("budgets.toml reads");
