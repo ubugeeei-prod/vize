@@ -416,7 +416,6 @@ typechecker/typechecker/src/batch/virtual_project/materialize_delta/tests.rs	2
 typechecker/typechecker/src/batch/virtual_project/package_node_modules/tests.rs	3
 typechecker/resolver/src/reachability/tests.rs	8
 typechecker/typechecker/src/batch/virtual_project/package_shadow_scope/fan_out_tests/identity_scopes.rs	1
-typechecker/typechecker/src/batch/virtual_project/preparation_import_facts_test_snapshot.rs	10
 typechecker/typechecker/src/batch/virtual_project/tests/alias_rewrite.rs	13
 typechecker/typechecker/src/batch/virtual_project/tests/declaration_graph_identity.rs	1
 typechecker/typechecker/src/batch/virtual_project/tests/graphql_generated.rs	1

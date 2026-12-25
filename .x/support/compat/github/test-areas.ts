@@ -49,7 +49,12 @@ export const TEST_AREAS: ReadonlyArray<{
   },
   {
     area: "Linter",
-    paths: ["linter/command", "linter/linter", ".x/upstream/forks/oxlint_html_renderer186", "linter/adapters/oxlint"],
+    paths: [
+      "linter/command",
+      "linter/linter",
+      ".x/upstream/forks/oxlint_html_renderer186",
+      "linter/adapters/oxlint",
+    ],
   },
   {
     area: "Formatter",
@@ -61,10 +66,13 @@ export const TEST_AREAS: ReadonlyArray<{
     ],
   },
   { area: "LSP", paths: ["language_tools/server", "language_tools/editors"] },
-  { area: "CLI", paths: ["cli/shared", "cli/vize", "inspector/doctor", "inspector/inspector", "cli/npm/vize"] },
+  {
+    area: "CLI",
+    paths: ["cli/shared", "cli/vize", "inspector/doctor", "inspector/inspector", "cli/npm/vize"],
+  },
   {
     area: "Builders and plugins",
-    paths: ["ffi/ffi", "integrations", "ffi/node", "ffi/wasm"],
+    paths: ["ffi/ffi", "builders", "ffi/node", "ffi/wasm"],
   },
   {
     area: "Musea",

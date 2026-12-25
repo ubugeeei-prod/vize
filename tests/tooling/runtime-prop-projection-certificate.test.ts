@@ -2,7 +2,6 @@ import assert from "node:assert/strict";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
 import { test, type TestContext } from "node:test";
 import {
   canonicalPaths,
@@ -13,7 +12,6 @@ import {
 } from "../../.x/support/compat/content-mapper/constructor-projection-parity.ts";
 import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
-const root = fileURLToPath(new URL("../..", import.meta.url));
 const previous =
   "type __RuntimePropValue<T> = T extends abstract new (...args: any[]) => infer V ? V : T extends (...args: any[]) => infer V ? V : never;";
 const current =

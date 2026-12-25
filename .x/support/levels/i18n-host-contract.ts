@@ -92,7 +92,11 @@ export const changes: [string, string, string][] = directConsumers.map((path) =>
   "vize_carton::i18n",
 ]);
 changes.push(
-  ["cli/shared/src/render/catalog.rs", "`vize_shared_lib::i18n::Translator`", "the host translator"],
+  [
+    "cli/shared/src/render/catalog.rs",
+    "`vize_shared_lib::i18n::Translator`",
+    "the host translator",
+  ],
   ["linter/linter/src/context.rs", "    i18n::{Locale, t, t_fmt},\n", ""],
   [
     "linter/linter/src/context.rs",

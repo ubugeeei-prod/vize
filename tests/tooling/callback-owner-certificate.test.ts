@@ -4,9 +4,7 @@ import {
 } from "../../.x/support/compat/content-mapper/callback-owner-projects.ts";
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import path from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 import { beforeNativeAttributeNames } from "../../.x/support/compat/content-mapper/native-attribute-names-transition.ts";
 import { assertDynamicEventArgumentReference } from "../../.x/support/compat/content-mapper/callback-owner-reference.ts";
@@ -21,8 +19,6 @@ import {
   previousSlotsExport,
   nativeAttributesPath,
 } from "../../.x/support/compat/content-mapper/constructor-projection-parity.ts";
-
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 
 test("native callback aliases retain the complete source asset and exact UTF-8 geometry", () => {
   const current = beforeNativeAttributeNames(

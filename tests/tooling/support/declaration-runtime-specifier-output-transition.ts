@@ -2,8 +2,6 @@ import { recordedSource } from "../../../.x/support/compat/content-mapper/review
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
-import path from "node:path";
-import { repoRoot } from "../_helpers/tool-commands.ts";
 
 const receiptPath = "tests/_fixtures/tooling/declaration-runtime-specifier-14169.json";
 const bytes = fs.readFileSync(recordedSource(receiptPath));

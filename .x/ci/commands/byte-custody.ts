@@ -27,7 +27,7 @@ import { recordedBytes, recordedPath } from "../../support/role-move-source.ts";
 
 export const registryPath = ".x/config/byte-custody.tsv";
 // The record of the role folders names every source it rewrote; that pins none of them.
-const roleMovePath = "tests/_fixtures/byte-custody-history/role-move.json";
+const roleMovePath = ".x/support/role-moves.json";
 // Digests per `git grep` call, which keeps the argument list well under the OS limit.
 const patternsPerGrep = 500;
 

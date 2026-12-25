@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
+import { recordedBytes, recordedPath } from "../../../../.x/support/role-move-source.ts";
 
 const { ROLE, BASE_SHA, HEAD_SHA, SDK_VERSION, RUNNER_TEMP, GITHUB_WORKSPACE, GITHUB_ENV } =
   process.env as NodeJS.ProcessEnv &
@@ -49,36 +50,43 @@ const observerInputDependencies = [
 ];
 const copiedInputs = [...observerDependencies, ...observerInputDependencies];
 const registration = "typechecker/client/src/lsp_client/editor_lsp/snapshot_source/tests.rs";
+// The before role is a commit from before the role folders: there the observer
+// lies at its earlier path and names the crates as they were called then.
+const placed = ROLE === "before" ? recordedPath : (file: string): string => file;
+const observed = (file: string): Buffer => {
+  const bytes = fs.readFileSync(path.join(GITHUB_WORKSPACE, file));
+  return ROLE === "before" ? recordedBytes(file, bytes) : bytes;
+};
 const hash = (bytes: Uint8Array) => createHash("sha256").update(bytes).digest("hex");
-const harness = fs.readFileSync(path.join(GITHUB_WORKSPACE, observer));
+const harness = observed(observer);
 for (const dependency of copiedInputs)
-  assert.equal(
-    hash(fs.readFileSync(path.join(GITHUB_WORKSPACE, dependency.path))),
-    dependency.sha256,
-  );
+  assert.equal(hash(observed(dependency.path)), dependency.sha256);
 if (ROLE === "before") {
   assert(!fs.existsSync(root));
   execFileSync("git", ["worktree", "add", "--detach", root, source], { cwd: GITHUB_WORKSPACE });
-  const original = fs.readFileSync(path.join(root, registration), "utf8");
+  const original = fs.readFileSync(path.join(root, placed(registration)), "utf8");
   assert(!original.includes("mod native_beta;"));
-  fs.writeFileSync(path.join(root, registration), `${original}\n#[cfg(unix)]\nmod native_beta;\n`);
-  fs.copyFileSync(path.join(GITHUB_WORKSPACE, observer), path.join(root, observer));
+  fs.writeFileSync(
+    path.join(root, placed(registration)),
+    `${original}\n#[cfg(unix)]\nmod native_beta;\n`,
+  );
+  fs.writeFileSync(path.join(root, placed(observer)), harness);
   for (const dependency of copiedInputs) {
-    const target = path.join(root, dependency.path);
+    const target = path.join(root, placed(dependency.path));
     assert(
       !fs.existsSync(target),
       "before source must not already contain the exact current observer dependency",
     );
     fs.mkdirSync(path.dirname(target), { recursive: true });
-    fs.copyFileSync(path.join(GITHUB_WORKSPACE, dependency.path), target);
+    fs.writeFileSync(target, observed(dependency.path));
   }
   // The sole tracked delta only registers the separately hashed public-API test.
-  assert.equal(git(["diff", "--name-only"], root), registration);
+  assert.equal(git(["diff", "--name-only"], root), placed(registration));
   assert.deepEqual(
     git(["ls-files", "--others", "--exclude-standard"], root).split("\n").sort(),
-    [observer, ...copiedInputs.map((dependency) => dependency.path)].sort(),
+    [observer, ...copiedInputs.map((dependency) => dependency.path)].map(placed).sort(),
   );
-  execFileSync("git", ["diff", "--exit-code", "--", ".", `:(exclude)${registration}`], {
+  execFileSync("git", ["diff", "--exit-code", "--", ".", `:(exclude)${placed(registration)}`], {
     cwd: root,
   });
   fs.writeFileSync(
@@ -86,9 +94,9 @@ if (ROLE === "before") {
     execFileSync("git", ["diff"], { cwd: root }),
   );
 }
-assert.equal(hash(fs.readFileSync(path.join(root, observer))), hash(harness));
+assert.equal(hash(fs.readFileSync(path.join(root, placed(observer)))), hash(harness));
 for (const dependency of copiedInputs)
-  assert.equal(hash(fs.readFileSync(path.join(root, dependency.path))), dependency.sha256);
+  assert.equal(hash(fs.readFileSync(path.join(root, placed(dependency.path)))), dependency.sha256);
 assert.equal(fs.readFileSync(path.join(root, observerInputDependencies[0]!.path)).length, 1108);
 const production = [
   "typechecker/client/src/lsp_client/initial_diagnostics/diagnostic_response.rs",
@@ -98,7 +106,7 @@ const production = [
   "typechecker/client/src/lsp_client/session/capabilities.rs",
   "typechecker/client/src/lsp_client/editor_lsp/component_types.rs",
   "typechecker/client/src/lsp_client/diagnostics/batch.rs",
-];
+].map(placed);
 for (const file of production) {
   assert.deepEqual(
     fs.readFileSync(path.join(root, file)),
@@ -110,8 +118,11 @@ const manifest = {
   role: ROLE,
   sdkVersion: SDK_VERSION,
   head: HEAD_SHA,
-  harness: { path: observer, sha256: hash(harness) },
-  harnessDependencies: observerDependencies,
+  harness: { path: placed(observer), sha256: hash(harness) },
+  harnessDependencies: observerDependencies.map((dependency) => ({
+    ...dependency,
+    path: placed(dependency.path),
+  })),
   observerInputDependencies,
   production: Object.fromEntries(
     production.map((file) => [file, hash(fs.readFileSync(path.join(root, file)))]),
@@ -126,6 +137,7 @@ for (const [name, value] of Object.entries({
   VIZE_NATIVE_DTO_SOURCE_SHA: source,
   VIZE_NATIVE_DTO_SOURCE_ROOT: root,
   VIZE_NATIVE_DTO_ROLE: ROLE,
+  VIZE_NATIVE_DTO_PACKAGE: ROLE === "before" ? "vize_canon" : "vize_typechecker_client",
   VIZE_NATIVE_DTO_CAPTURE: output,
   CARGO_TARGET_DIR: target,
 }))

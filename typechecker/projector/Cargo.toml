@@ -11,9 +11,7 @@ metadata.vize.stability = "compatibility-preview"
 [features]
 # Declaration products read from an authored declaration program.
 authored-declarations = ["vize_ir_l1/authored-declarations"]
-original-style-bindings = [
-  "vize_typechecker_generator/original-style-bindings",
-]
+original-style-bindings = ["vize_typechecker_generator/original-style-bindings"]
 observed-style-modules = ["vize_ir_l1/observed-styles"]
 # What the tests of the crates above this one read from it.
 test-support = []

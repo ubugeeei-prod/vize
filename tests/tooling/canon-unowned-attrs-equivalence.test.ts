@@ -9,10 +9,7 @@ import ts from "typescript";
 // Generated exports forward only concrete roots and non-generic props, so a
 // deferred instantiation (which would print the defaulted key set) never occurs.
 const helpers = fs.readFileSync(
-  new URL(
-    "../../typechecker/generator/src/virtual_ts/component_prop_helpers.txt",
-    import.meta.url,
-  ),
+  new URL("../../typechecker/generator/src/virtual_ts/component_prop_helpers.txt", import.meta.url),
   "utf8",
 );
 const line = (name: string): string => {

@@ -95,10 +95,7 @@ export function captureMetadata(output) {
   const compilerArtifacts = mapPhases((crate) => {
     const executables = testArtifacts(compilerLines, crate);
     assert.equal(executables.length, 1);
-    assert.equal(
-      fs.realpathSync(executables[0].target.src_path),
-      path.join(root, crate.source),
-    );
+    assert.equal(fs.realpathSync(executables[0].target.src_path), path.join(root, crate.source));
     return executables[0];
   });
   assert.equal(fs.readFileSync(path.join(output, "cargo.status"), "utf8").trim(), "0");

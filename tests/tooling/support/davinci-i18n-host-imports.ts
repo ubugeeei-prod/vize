@@ -12,9 +12,7 @@ export const i18nHostImports: Record<string, readonly string[]> = {
     "use vize_carton::i18n::{Locale, Translator, translator};",
     "use vize_carton::i18n::Locale;",
   ],
-  "linter/command/src/cross_file/component.rs": [
-    "use vize_carton::i18n::{Locale, t, t_fmt};",
-  ],
+  "linter/command/src/cross_file/component.rs": ["use vize_carton::i18n::{Locale, t, t_fmt};"],
   "cli/vize/tests/diagnostic_render.rs": ["use vize_carton::i18n::{Locale, translator};"],
   "cli/vize/tests/diagnostic_render/cases/markup.rs": ["use vize_carton::i18n::Locale;"],
   "cli/vize/tests/diagnostic_render/cases.rs": ["use vize_carton::i18n::Locale;"],

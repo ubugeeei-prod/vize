@@ -34,7 +34,11 @@ serde_json.workspace = true
 
 [dev-dependencies]
 vize_carton = { workspace = true, features = ["embedded-locales"] }
-davinci_test_support = { workspace = true, features = ["vue-fixtures", "formatter", "reference-path"] }
+davinci_test_support = { workspace = true, features = [
+  "vue-fixtures",
+  "formatter",
+  "reference-path",
+] }
 insta.workspace = true
 serde.workspace = true
 tempfile.workspace = true

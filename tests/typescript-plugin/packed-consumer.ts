@@ -117,7 +117,7 @@ const loadedImage = {
 assert.match(loadedImage.nativeBuildToken, /^[0-9a-f]{32}$/);
 assert.equal(
   loadedImage.sha256,
-  digest(fs.readFileSync(path.join(root, "npm/native", loadedImage.file))),
+  digest(fs.readFileSync(path.join(root, "ffi/node", loadedImage.file))),
 );
 fs.writeFileSync(path.join(output, "native-image.json"), JSON.stringify(loadedImage, null, 2));
 checkProjectMetadata(nativeApi, consumer, output);
@@ -470,7 +470,7 @@ try {
           .filter((name) => name.endsWith(".node"))
           .map((name) => ({
             name,
-            sha256: digest(fs.readFileSync(path.join(root, "npm/native", name))),
+            sha256: digest(fs.readFileSync(path.join(root, "ffi/node", name))),
           })),
         pluginFiles: pluginFiles.map((name) => ({
           name,

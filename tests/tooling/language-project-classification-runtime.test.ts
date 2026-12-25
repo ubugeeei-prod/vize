@@ -16,7 +16,6 @@ import {
 } from "../../.x/support/compat/github/language-project-classification-runtime.ts";
 import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 
-const root = path.resolve(import.meta.dirname, "../..");
 const digest = (body: Buffer) => createHash("sha256").update(body).digest("hex");
 const read = (_side: "base" | "head", file: string) => {
   const source = recordedSource(file);

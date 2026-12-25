@@ -9,13 +9,14 @@ import { readFileSync } from "node:fs";
 import { rustRoots } from "./repository-layout.ts";
 
 const fixtures = new URL("../../tests/_fixtures/", import.meta.url);
-const readJson = (path: string) => JSON.parse(readFileSync(new URL(path, fixtures), "utf8"));
+// Beside this module, because a sparse checkout of the tools has no fixtures.
+const readJson = (name: string) => JSON.parse(readFileSync(new URL(name, import.meta.url), "utf8"));
 
 const layout: {
   version: number;
   folders: Record<string, string>;
   crates: Record<string, string>;
-} = readJson("source-layout/role-folders.json");
+} = readJson("./role-folders.json");
 assert.equal(layout.version, 1);
 // The innermost folder decides: `editors/vscode-art` left `editors`.
 const folders = Object.entries(layout.folders).sort(([a], [b]) => b.length - a.length);
@@ -81,9 +82,7 @@ interface Move {
  * in a record. The originals lie under `byte-custody-history`, at the paths of
  * their time.
  */
-const ledger: { version: number; moves: Record<string, Move> } = readJson(
-  "byte-custody-history/role-move.json",
-);
+const ledger: { version: number; moves: Record<string, Move> } = readJson("./role-moves.json");
 assert.equal(ledger.version, 1);
 
 /** A snapshot drops the module that Insta put before its name: the full path is too long for Windows. */
@@ -130,7 +129,7 @@ const recordedFolders = new Map(Object.entries(layout.folders).map(([from, to]) 
 const recordedCrates = new Map(Object.entries(layout.crates).map(([from, to]) => [to, from]));
 // A folder name counts at the start of a path only: `ui/ui`, `./ui/ui`,
 // `$ROOT/ui/ui`. The tools folder has no other meaning, so it counts anywhere,
-// and a single plain word (`integrations`) counts only before a slash.
+// and a single plain word (`builders`) counts only before a slash.
 const [toolFolders, longFolders, plainFolders] = [
   (name: string) => name.startsWith(".x"),
   (name: string) => !name.startsWith(".x") && name.includes("/"),

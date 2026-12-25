@@ -188,13 +188,20 @@ export const PHASE_RULES: PhaseRule[] = [
   },
   {
     phase: "vize: script parse (oxc)",
-    all: [/\boxc_parser::|\bvize_semantic::script_parser|\bvize_typechecker(?:_generator)?::script_parse/u],
+    all: [
+      /\boxc_parser::|\bvize_semantic::script_parser|\bvize_typechecker(?:_generator)?::script_parse/u,
+    ],
   },
   {
     phase: "vize: SFC parse/analysis",
-    all: [/\bvize_(?:parser|ast|sfc_compiler|semantic)\w*::/u],
+    all: [/\bvize_(?:parser|ast|compiler_sfc|semantic)\w*::/u],
   },
-  { phase: "vize: import rewrite", all: [/\bvize_typechecker(?:::batch::import_rewriter|_generator::import_source_map|_projector::import_syntax)/u] },
+  {
+    phase: "vize: import rewrite",
+    all: [
+      /\bvize_typechecker(?:::batch::import_rewriter|_generator::import_source_map|_projector::import_syntax)/u,
+    ],
+  },
   {
     phase: "vize: virtual TS generation",
     all: [

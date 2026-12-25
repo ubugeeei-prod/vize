@@ -7,7 +7,8 @@ publish = false
 [workspace]
 
 [dependencies]
-vize_parser = "=0.429.1"
+# The published API carries the name the crate had until 0.935.0.
+vize_parser = { package = "vize_armature", version = "=0.429.1" }
 
 [features]
 default = ["published"]

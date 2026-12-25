@@ -4,6 +4,7 @@ import { createHash, randomUUID } from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
+import { recordedPath } from "../../../.x/support/role-move-source.ts";
 import {
   root,
   command,
@@ -16,6 +17,8 @@ import {
 } from "./lint-report-schema.ts";
 export * from "./lint-report-schema.ts";
 const sources = { original: referenceFixtures.original, updated: referenceFixtures.updated };
+/** The Rust command, where the frozen commits keep it. */
+const frozenCommand = recordedPath(`${command}.rs`);
 const hash = (bytes: string | Buffer) => createHash("sha256").update(bytes).digest("hex");
 interface ProcessCapture {
   argv: string[];
@@ -93,10 +96,23 @@ export function writeSeamReceipt() {
     JSON.stringify(referenceFixtures.seams, null, 2) + "\n",
   );
 }
+/** The repository as the frozen commands expect it: the same files, with the tools also in `tools/`. */
+let frozenRoot = root;
+/** The same path below the root that the commands are given. */
+export const inFrozenRoot = (argument: string) =>
+  argument.startsWith(root + path.sep) ? frozenRoot + argument.slice(root.length) : argument;
+function linkFrozenRoot(directory: string) {
+  fs.mkdirSync(directory);
+  for (const entry of fs.readdirSync(root))
+    fs.symlinkSync(path.join(root, entry), path.join(directory, entry));
+  fs.symlinkSync(path.join(root, ".x"), path.join(directory, "tools"));
+  return directory;
+}
 export function materializeFrozenReporters() {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vize-frozen-lint-report-"));
   const paths = {} as Record<Oracle, string>;
   try {
+    frozenRoot = linkFrozenRoot(path.join(directory, "root"));
     for (const [name, source] of Object.entries(sources)) {
       for (const [file, expectedHash, expectedBytes] of source.files) {
         const result = spawnSync("git", ["show", `${source.ref}:${file}`], { cwd: root });
@@ -107,7 +123,7 @@ export function materializeFrozenReporters() {
         );
         assert.equal(result.stdout.length, expectedBytes, file);
         assert.equal(hash(result.stdout), expectedHash, `${source.ref}:${file}`);
-        if (file === `${command}.rs`) {
+        if (file === frozenCommand) {
           assert.equal(
             result.stdout.toString().trimEnd().split("\n").length,
             name === "original" ? 1958 : 2072,
@@ -117,7 +133,7 @@ export function materializeFrozenReporters() {
         fs.mkdirSync(path.dirname(target), { recursive: true });
         fs.writeFileSync(target, result.stdout);
       }
-      paths[name as Oracle] = path.join(directory, name, `${command}.rs`);
+      paths[name as Oracle] = path.join(directory, name, frozenCommand);
     }
     fs.writeFileSync(
       path.join(evidenceDirectory(), "frozen-source-custody.json"),
@@ -150,12 +166,12 @@ export function runReporter(
   const rust = sourceVersion !== "typescript";
   fs.rmSync(input.output, { recursive: true, force: true });
   fs.rmSync(input.transcript, { force: true });
-  const result = spawnSync(rust ? "rust-script" : process.execPath, [source, ...args], {
+  const result = spawnSync(rust ? "rust-script" : process.execPath, [source, ...args.map(inFrozenRoot)], {
     cwd: root,
     encoding: "utf8",
     timeout: 240_000,
     maxBuffer: 8 * 1024 * 1024,
-    env: { ...process.env, VIZE_REPO_ROOT: root, LANG: "C", LC_ALL: "C" },
+    env: { ...process.env, VIZE_REPO_ROOT: frozenRoot, LANG: "C", LC_ALL: "C" },
   });
   const retainedFiles = Object.fromEntries(
     fs.existsSync(input.output)

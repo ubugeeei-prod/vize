@@ -33,16 +33,9 @@ plugin-project-facts = [
   "vize_semantic_project/observed-template-complexity",
 ]
 # Untimed source custody only; never enabled by default or in shipping builds.
-cache-custody = [
-  "vize_typechecker/cache-custody",
-  "vize_typechecker_command/cache-custody",
-]
+cache-custody = ["vize_typechecker/cache-custody", "vize_typechecker_command/cache-custody"]
 default = ["glyph", "maestro"]
-glyph = [
-  "dep:vize_formatter",
-  "dep:vize_formatter_command",
-  "vize_language_server?/glyph",
-]
+glyph = ["dep:vize_formatter", "dep:vize_formatter_command", "vize_language_server?/glyph"]
 maestro = ["dep:vize_language_server"]
 profiling = [
   "vize_shared_lib/micro-profiling",

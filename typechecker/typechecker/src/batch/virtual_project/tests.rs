@@ -3,7 +3,6 @@ use super::{AUTO_IMPORT_STUBS_FILE, SHARED_HELPERS_FILE, VUE_MODULE_STUBS_FILE, 
 use crate::{batch::Diagnostic, batch::SfcBlockType, virtual_ts::VirtualTsOptions};
 use std::{fs, path::Path};
 use vize_atelier_core::TemplateSyntaxMode;
-use vize_carton::typescript_project::strip_json_comments;
 mod alias_rewrite;
 mod base_url;
 mod case_dir;
@@ -1048,8 +1047,8 @@ fn test_parse_jsonc_value_handles_comments_and_trailing_commas() {
 
 #[test]
 fn test_strip_json_comments_preserves_strings() {
-    let stripped = strip_json_comments(r#"{ "url": "https://example.com" }"#);
-    insta::assert_snapshot!(stripped.as_str());
+    use vize_carton::typescript_project::strip_json_comments;
+    insta::assert_snapshot!(strip_json_comments(r#"{ "url": "https://example.com" }"#).as_str());
 }
 
 #[test]

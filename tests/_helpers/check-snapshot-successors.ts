@@ -233,7 +233,7 @@ export function validateSnapshotBook(book: SnapshotBook, read: (file: string) =>
   assert.equal(book.vue2Profile.independentVue2DeclarationTypeOracleCredit, false);
 }
 
-export function readSnapshotBook(repoRoot: string): SnapshotBook {
+export function readSnapshotBook(): SnapshotBook {
   const bytes = fs.readFileSync(recordedSource(SNAPSHOT_BOOK));
   return loadSnapshotBook(bytes, (file) => fs.readFileSync(recordedSource(file)));
 }
@@ -251,7 +251,7 @@ export function readSnapshotSuccessor<T extends Record<string, unknown> | null>(
   id: string,
   previousReceipt: T,
 ): { snapshotName: string; receipt: T } {
-  const book = readSnapshotBook(repoRoot);
+  const book = readSnapshotBook();
   const row = book.rows.find((row) => row.id === id);
   assert.ok(row, `unknown snapshot role: ${id}`);
   assert.deepEqual(previousReceipt, row.previous.receipt, "historical receipt must remain intact");
