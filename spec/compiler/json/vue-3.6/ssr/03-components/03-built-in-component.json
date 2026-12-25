@@ -1,0 +1,151 @@
+[
+  {
+    "id": "built-in-component-101",
+    "group": "Teleport",
+    "name": "Teleport",
+    "input": "<Teleport to=\"body\"><div>content</div></Teleport>",
+    "errors": [],
+    "code": "import { ssrRenderTeleport as _ssrRenderTeleport } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _ssrRenderTeleport(_push, (_push) => {\n    _push(`<div>content</div>`)\n  }, \"body\", false, _parent)\n}"
+  },
+  {
+    "id": "built-in-component-102",
+    "group": "Teleport",
+    "name": "Teleport with dynamic target and deferred transition",
+    "input": "<Teleport :to=\"target\" :defer=\"defer\"><Transition><div v-if=\"open\" v-bind=\"attrs\"><slot name=\"content\">tip</slot></div></Transition></Teleport>",
+    "errors": [],
+    "code": "import { ssrRenderSlot as _ssrRenderSlot, ssrRenderAttrs as _ssrRenderAttrs, ssrRenderTeleport as _ssrRenderTeleport } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _ssrRenderTeleport(_push, (_push) => {\n    if (_ctx.open) {\n      _push(`<div${_ssrRenderAttrs(_ctx.attrs)}>`)\n      _ssrRenderSlot(_ctx.$slots, \"content\", {}, () => {\n        _push(`tip`)\n      }, _push, _parent)\n      _push(`</div>`)\n    } else {\n      _push(`<!---->`)\n    }\n  }, _ctx.target, false, _parent)\n}"
+  },
+  {
+    "id": "built-in-component-103",
+    "group": "Teleport",
+    "name": "teleport kebab-case",
+    "input": "<teleport to=\"body\"><div>content</div></teleport>",
+    "errors": [],
+    "code": "import { ssrRenderTeleport as _ssrRenderTeleport } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _ssrRenderTeleport(_push, (_push) => {\n    _push(`<div>content</div>`)\n  }, \"body\", false, _parent)\n}"
+  },
+  {
+    "id": "built-in-component-104",
+    "group": "Teleport",
+    "name": "Teleport with span",
+    "input": "<Teleport to=\"body\"><span /></Teleport>",
+    "errors": [],
+    "code": "import { ssrRenderTeleport as _ssrRenderTeleport } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _ssrRenderTeleport(_push, (_push) => {\n    _push(`<span></span>`)\n  }, \"body\", false, _parent)\n}"
+  },
+  {
+    "id": "built-in-component-105",
+    "group": "Teleport",
+    "name": "Teleport component",
+    "input": "<Teleport to=\"#modal\"></Teleport>",
+    "errors": [],
+    "code": "import { ssrRenderTeleport as _ssrRenderTeleport } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _ssrRenderTeleport(_push, (_push) => {\n    \n  }, \"#modal\", false, _parent)\n}"
+  },
+  {
+    "id": "built-in-component-201",
+    "group": "KeepAlive",
+    "name": "KeepAlive",
+    "input": "<KeepAlive><Component /></KeepAlive>",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_Component = _resolveComponent(\"Component\")\n\n  _push(_ssrRenderComponent(_component_Component, _attrs, null, _parent))\n}"
+  },
+  {
+    "id": "built-in-component-202",
+    "group": "KeepAlive",
+    "name": "keep-alive kebab-case",
+    "input": "<keep-alive><Component /></keep-alive>",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_Component = _resolveComponent(\"Component\")\n\n  _push(_ssrRenderComponent(_component_Component, _attrs, null, _parent))\n}"
+  },
+  {
+    "id": "built-in-component-203",
+    "group": "KeepAlive",
+    "name": "KeepAlive with dynamic component",
+    "input": "<KeepAlive><component :is=\"current\" /></KeepAlive>",
+    "errors": [],
+    "code": "import { resolveDynamicComponent as _resolveDynamicComponent, createVNode as _createVNode } from \"vue\"\nimport { ssrRenderVNode as _ssrRenderVNode } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _ssrRenderVNode(_push, _createVNode(_resolveDynamicComponent(_ctx.current), _attrs, null), _parent)\n}"
+  },
+  {
+    "id": "built-in-component-301",
+    "group": "Transition",
+    "name": "Transition",
+    "input": "<Transition name=\"fade\"><div v-if=\"show\">content</div></Transition>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  if (_ctx.show) {\n    _push(`<div${_ssrRenderAttrs(_attrs)}>content</div>`)\n  } else {\n    _push(`<!---->`)\n  }\n}"
+  },
+  {
+    "id": "built-in-component-302",
+    "group": "Transition",
+    "name": "TransitionGroup",
+    "input": "<TransitionGroup tag=\"ul\"><li v-for=\"item in items\" :key=\"item\">{{ item }}</li></TransitionGroup>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate, ssrRenderList as _ssrRenderList } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<ul${_ssrRenderAttrs(_attrs)}>`)\n  _ssrRenderList(_ctx.items, (item) => {\n    _push(`<li>${_ssrInterpolate(item)}</li>`)\n  })\n  _push(`</ul>`)\n}"
+  },
+  {
+    "id": "built-in-component-303",
+    "group": "Transition",
+    "name": "transition kebab-case",
+    "input": "<transition name=\"fade\"><div v-if=\"show\">content</div></transition>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  if (_ctx.show) {\n    _push(`<div${_ssrRenderAttrs(_attrs)}>content</div>`)\n  } else {\n    _push(`<!---->`)\n  }\n}"
+  },
+  {
+    "id": "built-in-component-304",
+    "group": "Transition",
+    "name": "transition-group kebab-case",
+    "input": "<transition-group tag=\"ul\"><li v-for=\"item in items\" :key=\"item\">{{ item }}</li></transition-group>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate, ssrRenderList as _ssrRenderList } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<ul${_ssrRenderAttrs(_attrs)}>`)\n  _ssrRenderList(_ctx.items, (item) => {\n    _push(`<li>${_ssrInterpolate(item)}</li>`)\n  })\n  _push(`</ul>`)\n}"
+  },
+  {
+    "id": "built-in-component-401",
+    "group": "Suspense",
+    "name": "Suspense",
+    "input": "<Suspense><Component /></Suspense>",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, withCtx as _withCtx } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent, ssrRenderSuspense as _ssrRenderSuspense } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_Component = _resolveComponent(\"Component\")\n\n  _ssrRenderSuspense(_push, {\n    default: () => {\n      _push(_ssrRenderComponent(_component_Component, null, null, _parent))\n    },\n    _: 1 /* STABLE */\n  })\n}"
+  },
+  {
+    "id": "built-in-component-402",
+    "group": "Suspense",
+    "name": "suspense kebab-case",
+    "input": "<suspense><Component /></suspense>",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, withCtx as _withCtx } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent, ssrRenderSuspense as _ssrRenderSuspense } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_Component = _resolveComponent(\"Component\")\n\n  _ssrRenderSuspense(_push, {\n    default: () => {\n      _push(_ssrRenderComponent(_component_Component, null, null, _parent))\n    },\n    _: 1 /* STABLE */\n  })\n}"
+  },
+  {
+    "id": "built-in-component-403",
+    "group": "Suspense",
+    "name": "Suspense with async component",
+    "input": "<Suspense><AsyncComponent /></Suspense>",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, withCtx as _withCtx } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent, ssrRenderSuspense as _ssrRenderSuspense } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_AsyncComponent = _resolveComponent(\"AsyncComponent\")\n\n  _ssrRenderSuspense(_push, {\n    default: () => {\n      _push(_ssrRenderComponent(_component_AsyncComponent, null, null, _parent))\n    },\n    _: 1 /* STABLE */\n  })\n}"
+  },
+  {
+    "id": "built-in-component-901",
+    "group": "Errors",
+    "name": "Teleport without to",
+    "input": "<Teleport><div></div></Teleport>",
+    "errors": [
+      {
+        "message": "Missing the 'to' prop on teleport element.",
+        "start": 0,
+        "end": 32
+      }
+    ]
+  },
+  {
+    "id": "built-in-component-902",
+    "group": "Errors",
+    "name": "KeepAlive with multiple children",
+    "input": "<KeepAlive><div></div><span></span></KeepAlive>",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div></div><span></span>`)\n}"
+  },
+  {
+    "id": "built-in-component-903",
+    "group": "Errors",
+    "name": "Transition with multiple children",
+    "input": "<Transition><div></div><span></span></Transition>",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div></div><span></span>`)\n}"
+  }
+]

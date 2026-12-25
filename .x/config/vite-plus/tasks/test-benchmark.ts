@@ -244,6 +244,7 @@ export const testAndBenchmarkTasks = defineTasks({
       "linter/core/src/preset/snapshots/vize_linter__preset__tests__lint_preset_rule_membership.snap",
     ],
   }),
+  "generate:vue-spec": noCacheTask(nodeCommand("generate/vue-spec")),
   "expected:generate": task(nodeTool("tasks/generate-expected")),
   "expected:generate:sfc": task(nodeTool("tasks/generate-expected", "--mode", "sfc")),
   "expected:generate:vdom": task(nodeTool("tasks/generate-expected", "--mode", "vdom")),

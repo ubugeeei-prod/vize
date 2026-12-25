@@ -1,0 +1,46 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Values` {
+    `101 attribute with no value` = "<div id></div>"
+    `102 attribute with empty value, double quote` = #"<div id=""></div>"#
+    `103 attribute with empty value, single quote` = "<div id=''></div>"
+    `104 attribute with value, double quote` = #"<div id="foo"></div>"#
+    `105 attribute with value, single quote` = "<div id='foo'></div>"
+    `106 attribute with value, unquoted` = "<div id=foo></div>"
+    `107 attribute with spaces` = #"<div id = "foo" ></div>"#
+    `108 attribute with equals in value` = #"<div id="a=b"></div>"#
+    `109 attribute with special characters` = #"<div data-value="test"></div>"#
+    `110 attribute with newline in value` =
+      #"""
+      <div title="line1
+      line2"></div>
+      """#
+  }
+  `2 Several attributes` {
+    `201 multiple attributes` = #"<div id="a" class="b"></div>"#
+    `202 multiple static attributes` = #"<div id="app" class="container"></div>"#
+    `203 element with multiple attributes` = #"<div id="app" class="container" data-value="test"></div>"#
+  }
+  `3 Common attributes` {
+    `301 class attribute` = #"<div class="foo bar"></div>"#
+    `302 style attribute` = #"<div style="color: red;"></div>"#
+    `303 boolean attribute readonly` = "<input readonly>"
+    `304 boolean attribute checked` = "<input checked>"
+    `305 static id` = #"<div id="app"></div>"#
+    `306 static class` = #"<div class="container"></div>"#
+    `307 static title attribute` = #"<div title="hello world"></div>"#
+    `308 data attribute` = #"<div data-id="123"></div>"#
+    `309 boolean attribute` = "<input disabled>"
+    `310 aria attribute` = #"<div aria-label="test"></div>"#
+  }
+  `4 Unusual syntax` {
+    `401 missing whitespace between attributes` = #"<div id="a"class="b"></div>"#
+  }
+  `9 Errors` {
+    `901 missing attribute value` = "<div id=></div>"
+    `902 unexpected equals in attribute` = #"<div id==""></div>"#
+    `903 duplicate attribute` = #"<div id="a" id="b"></div>"#
+    `904 unexpected character in attribute name` = #"<div id"foo"></div>"#
+  }
+}

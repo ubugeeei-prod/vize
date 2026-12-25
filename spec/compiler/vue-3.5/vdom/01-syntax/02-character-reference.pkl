@@ -1,0 +1,267 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/01-syntax/02-character-reference.pkl")
+
+results {
+  // named entity amp
+  // <div>&amp;</div>
+  `character-reference-101` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, "&"))
+      }
+      """#
+  }
+
+  // named entities lt gt
+  // <div>&lt;tag&gt;</div>
+  `character-reference-102` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, "<tag>"))
+      }
+      """#
+  }
+
+  // named entity nbsp
+  // <div>a&nbsp;b</div>
+  `character-reference-103` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, "a\#u{a0}b"))
+      }
+      """#
+  }
+
+  // named entity copy
+  // <div>&copy; 2026</div>
+  `character-reference-104` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, "© 2026"))
+      }
+      """#
+  }
+
+  // text with entities
+  // &lt;hello&gt;
+  `character-reference-105` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "<hello>"
+      }
+      """#
+  }
+
+  // text with nbsp
+  // hello&nbsp;world
+  `character-reference-106` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "hello\#u{a0}world"
+      }
+      """#
+  }
+
+  // text with amp
+  // Tom &amp; Jerry
+  `character-reference-107` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "Tom & Jerry"
+      }
+      """#
+  }
+
+  // text with quot
+  // He said &quot;hello&quot;
+  `character-reference-108` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "He said \"hello\""
+      }
+      """#
+  }
+
+  // text with apos
+  // It&apos;s working
+  `character-reference-109` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "It's working"
+      }
+      """#
+  }
+
+  // text with copyright symbol
+  // &copy; 2024
+  `character-reference-110` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "© 2024"
+      }
+      """#
+  }
+
+  // text with registered symbol
+  // Vue&reg;
+  `character-reference-111` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "Vue®"
+      }
+      """#
+  }
+
+  // text with euro symbol
+  // &euro;100
+  `character-reference-112` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "€100"
+      }
+      """#
+  }
+
+  // decimal numeric entity
+  // <div>&#65;&#66;&#67;</div>
+  `character-reference-201` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, "ABC"))
+      }
+      """#
+  }
+
+  // hex numeric entity
+  // <div>&#x41;&#x42;</div>
+  `character-reference-202` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, "AB"))
+      }
+      """#
+  }
+
+  // text with numeric entity
+  // &#65;&#66;&#67;
+  `character-reference-203` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "ABC"
+      }
+      """#
+  }
+
+  // text with hex entity
+  // &#x41;&#x42;&#x43;
+  `character-reference-204` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "ABC"
+      }
+      """#
+  }
+
+  // entities mixed with text
+  // <div>Tom &amp; Jerry &lt;3</div>
+  `character-reference-301` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, "Tom & Jerry <3"))
+      }
+      """#
+  }
+
+  // entity in attribute value
+  // <div title="a &amp; b &quot;q&quot;"></div>
+  `character-reference-302` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { title: "a & b \"q\"" }))
+      }
+      """#
+  }
+
+  // entity adjacent to interpolation
+  // <div>&amp;{{ x }}&amp;</div>
+  `character-reference-303` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, "&" + _toDisplayString(_ctx.x) + "&", 1 /* TEXT */))
+      }
+      """#
+  }
+
+  // text with multiple entities
+  // &lt;div&gt;&amp;&lt;/div&gt;
+  `character-reference-304` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "<div>&</div>"
+      }
+      """#
+  }
+
+  // text with mixed entities and text
+  // Price: &euro;100 &amp; &pound;80
+  `character-reference-305` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "Price: €100 & £80"
+      }
+      """#
+  }
+}

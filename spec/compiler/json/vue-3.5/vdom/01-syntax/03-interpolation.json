@@ -1,0 +1,720 @@
+[
+  {
+    "id": "interpolation-101",
+    "group": "Whitespace",
+    "name": "simple interpolation",
+    "input": "{{message}}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.message)\n}"
+  },
+  {
+    "id": "interpolation-102",
+    "group": "Whitespace",
+    "name": "simple interpolation with spaces",
+    "input": "{{ message }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.message)\n}"
+  },
+  {
+    "id": "interpolation-103",
+    "group": "Whitespace",
+    "name": "interpolation with extra whitespace",
+    "input": "{{   message   }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.message)\n}"
+  },
+  {
+    "id": "interpolation-104",
+    "group": "Whitespace",
+    "name": "interpolation with newlines",
+    "input": "{{\n  message\n}}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.message)\n}"
+  },
+  {
+    "id": "interpolation-105",
+    "group": "Whitespace",
+    "name": "interpolation with tabs",
+    "input": "{{\tmessage\t}}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.message)\n}"
+  },
+  {
+    "id": "interpolation-201",
+    "group": "Operators",
+    "name": "interpolation with expression",
+    "input": "{{ foo + bar }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.foo + _ctx.bar)\n}"
+  },
+  {
+    "id": "interpolation-202",
+    "group": "Operators",
+    "name": "interpolation with subtraction",
+    "input": "{{ a - b }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.a - _ctx.b)\n}"
+  },
+  {
+    "id": "interpolation-203",
+    "group": "Operators",
+    "name": "interpolation with multiplication",
+    "input": "{{ a * b }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.a * _ctx.b)\n}"
+  },
+  {
+    "id": "interpolation-204",
+    "group": "Operators",
+    "name": "interpolation with division",
+    "input": "{{ a / b }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.a / _ctx.b)\n}"
+  },
+  {
+    "id": "interpolation-205",
+    "group": "Operators",
+    "name": "interpolation with modulo",
+    "input": "{{ a % b }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.a % _ctx.b)\n}"
+  },
+  {
+    "id": "interpolation-206",
+    "group": "Operators",
+    "name": "interpolation with ternary",
+    "input": "{{ show ? 'yes' : 'no' }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.show ? 'yes' : 'no')\n}"
+  },
+  {
+    "id": "interpolation-207",
+    "group": "Operators",
+    "name": "interpolation with nested ternary",
+    "input": "{{ a ? b : c ? d : e }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.a ? _ctx.b : _ctx.c ? _ctx.d : _ctx.e)\n}"
+  },
+  {
+    "id": "interpolation-208",
+    "group": "Operators",
+    "name": "interpolation with logical and",
+    "input": "{{ a && b }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.a && _ctx.b)\n}"
+  },
+  {
+    "id": "interpolation-209",
+    "group": "Operators",
+    "name": "interpolation with logical or",
+    "input": "{{ a || b }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.a || _ctx.b)\n}"
+  },
+  {
+    "id": "interpolation-210",
+    "group": "Operators",
+    "name": "interpolation with nullish coalescing",
+    "input": "{{ a ?? b }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.a ?? _ctx.b)\n}"
+  },
+  {
+    "id": "interpolation-211",
+    "group": "Operators",
+    "name": "interpolation with comparison",
+    "input": "{{ a > b }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.a > _ctx.b)\n}"
+  },
+  {
+    "id": "interpolation-212",
+    "group": "Operators",
+    "name": "interpolation with less than (tag-like)",
+    "input": "{{ a < b }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.a < _ctx.b)\n}"
+  },
+  {
+    "id": "interpolation-213",
+    "group": "Operators",
+    "name": "interpolation with equality",
+    "input": "{{ a === b }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.a === _ctx.b)\n}"
+  },
+  {
+    "id": "interpolation-214",
+    "group": "Operators",
+    "name": "interpolation with inequality",
+    "input": "{{ a !== b }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.a !== _ctx.b)\n}"
+  },
+  {
+    "id": "interpolation-215",
+    "group": "Operators",
+    "name": "interpolation with negation",
+    "input": "{{ !show }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(!_ctx.show)\n}"
+  },
+  {
+    "id": "interpolation-216",
+    "group": "Operators",
+    "name": "interpolation with double negation",
+    "input": "{{ !!value }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(!!_ctx.value)\n}"
+  },
+  {
+    "id": "interpolation-217",
+    "group": "Operators",
+    "name": "interpolation with typeof",
+    "input": "{{ typeof value }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(typeof _ctx.value)\n}"
+  },
+  {
+    "id": "interpolation-301",
+    "group": "Members and calls",
+    "name": "interpolation with method call",
+    "input": "{{ format(value) }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.format(_ctx.value))\n}"
+  },
+  {
+    "id": "interpolation-302",
+    "group": "Members and calls",
+    "name": "interpolation with chained method calls",
+    "input": "{{ str.trim().toLowerCase() }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.str.trim().toLowerCase())\n}"
+  },
+  {
+    "id": "interpolation-303",
+    "group": "Members and calls",
+    "name": "interpolation with method call multiple args",
+    "input": "{{ formatDate(date, 'YYYY-MM-DD', locale) }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.formatDate(_ctx.date, 'YYYY-MM-DD', _ctx.locale))\n}"
+  },
+  {
+    "id": "interpolation-304",
+    "group": "Members and calls",
+    "name": "interpolation with optional chaining",
+    "input": "{{ obj?.prop }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.obj?.prop)\n}"
+  },
+  {
+    "id": "interpolation-305",
+    "group": "Members and calls",
+    "name": "interpolation with optional method call",
+    "input": "{{ obj?.method?.() }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.obj?.method?.())\n}"
+  },
+  {
+    "id": "interpolation-306",
+    "group": "Members and calls",
+    "name": "interpolation with dot notation",
+    "input": "{{ obj.prop }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.obj.prop)\n}"
+  },
+  {
+    "id": "interpolation-307",
+    "group": "Members and calls",
+    "name": "interpolation with deep dot notation",
+    "input": "{{ obj.a.b.c }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.obj.a.b.c)\n}"
+  },
+  {
+    "id": "interpolation-308",
+    "group": "Members and calls",
+    "name": "interpolation with bracket notation",
+    "input": "{{ obj[key] }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.obj[_ctx.key])\n}"
+  },
+  {
+    "id": "interpolation-309",
+    "group": "Members and calls",
+    "name": "interpolation with bracket string literal",
+    "input": "{{ obj['prop'] }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.obj['prop'])\n}"
+  },
+  {
+    "id": "interpolation-310",
+    "group": "Members and calls",
+    "name": "interpolation with mixed notation",
+    "input": "{{ obj.a[b].c }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.obj.a[_ctx.b].c)\n}"
+  },
+  {
+    "id": "interpolation-311",
+    "group": "Members and calls",
+    "name": "interpolation with array index",
+    "input": "{{ items[0] }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.items[0])\n}"
+  },
+  {
+    "id": "interpolation-312",
+    "group": "Members and calls",
+    "name": "interpolation with array slice",
+    "input": "{{ items.slice(0, 5) }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.items.slice(0, 5))\n}"
+  },
+  {
+    "id": "interpolation-401",
+    "group": "Objects, arrays and templates",
+    "name": "interpolation with object literal",
+    "input": "{{ { foo: bar } }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString({ foo: _ctx.bar })\n}"
+  },
+  {
+    "id": "interpolation-402",
+    "group": "Objects, arrays and templates",
+    "name": "interpolation with nested object",
+    "input": "{{ { a: { b: c } } }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString({ a: { b: _ctx.c } })\n}"
+  },
+  {
+    "id": "interpolation-403",
+    "group": "Objects, arrays and templates",
+    "name": "interpolation with object shorthand",
+    "input": "{{ { foo, bar } }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString({ foo: _ctx.foo, bar: _ctx.bar })\n}"
+  },
+  {
+    "id": "interpolation-404",
+    "group": "Objects, arrays and templates",
+    "name": "interpolation with computed property",
+    "input": "{{ { [key]: value } }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString({ [_ctx.key]: _ctx.value })\n}"
+  },
+  {
+    "id": "interpolation-405",
+    "group": "Objects, arrays and templates",
+    "name": "interpolation with array literal",
+    "input": "{{ [a, b, c] }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString([_ctx.a, _ctx.b, _ctx.c])\n}"
+  },
+  {
+    "id": "interpolation-406",
+    "group": "Objects, arrays and templates",
+    "name": "interpolation with nested array",
+    "input": "{{ [[1, 2], [3, 4]] }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString([[1, 2], [3, 4]])\n}"
+  },
+  {
+    "id": "interpolation-407",
+    "group": "Objects, arrays and templates",
+    "name": "interpolation with spread operator",
+    "input": "{{ [...items] }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString([..._ctx.items])\n}"
+  },
+  {
+    "id": "interpolation-408",
+    "group": "Objects, arrays and templates",
+    "name": "interpolation with object spread",
+    "input": "{{ { ...obj } }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString({ ..._ctx.obj })\n}"
+  },
+  {
+    "id": "interpolation-409",
+    "group": "Objects, arrays and templates",
+    "name": "interpolation with template literal",
+    "input": "{{ `Hello ${name}` }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(`Hello ${_ctx.name}`)\n}"
+  },
+  {
+    "id": "interpolation-410",
+    "group": "Objects, arrays and templates",
+    "name": "interpolation with tagged template",
+    "input": "{{ tag`string` }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.tag`string`)\n}"
+  },
+  {
+    "id": "interpolation-501",
+    "group": "Strings, numbers and constants",
+    "name": "interpolation with regex",
+    "input": "{{ /test/.test(str) }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(/test/.test(_ctx.str))\n}"
+  },
+  {
+    "id": "interpolation-502",
+    "group": "Strings, numbers and constants",
+    "name": "interpolation with string quotes",
+    "input": "{{ 'single' + \"double\" }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString('single' + \"double\")\n}"
+  },
+  {
+    "id": "interpolation-503",
+    "group": "Strings, numbers and constants",
+    "name": "interpolation with escape",
+    "input": "{{ '\\n' }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString('\\n')\n}"
+  },
+  {
+    "id": "interpolation-504",
+    "group": "Strings, numbers and constants",
+    "name": "interpolation with unicode",
+    "input": "{{ '\\u0041' }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString('\\u0041')\n}"
+  },
+  {
+    "id": "interpolation-505",
+    "group": "Strings, numbers and constants",
+    "name": "interpolation with integer",
+    "input": "{{ 42 }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(42)\n}"
+  },
+  {
+    "id": "interpolation-506",
+    "group": "Strings, numbers and constants",
+    "name": "interpolation with float",
+    "input": "{{ 3.14 }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(3.14)\n}"
+  },
+  {
+    "id": "interpolation-507",
+    "group": "Strings, numbers and constants",
+    "name": "interpolation with negative number",
+    "input": "{{ -42 }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(-42)\n}"
+  },
+  {
+    "id": "interpolation-508",
+    "group": "Strings, numbers and constants",
+    "name": "interpolation with scientific notation",
+    "input": "{{ 1e10 }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(1e10)\n}"
+  },
+  {
+    "id": "interpolation-509",
+    "group": "Strings, numbers and constants",
+    "name": "interpolation with hex",
+    "input": "{{ 0xFF }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(0xFF)\n}"
+  },
+  {
+    "id": "interpolation-510",
+    "group": "Strings, numbers and constants",
+    "name": "interpolation with binary",
+    "input": "{{ 0b1010 }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(0b1010)\n}"
+  },
+  {
+    "id": "interpolation-511",
+    "group": "Strings, numbers and constants",
+    "name": "interpolation with octal",
+    "input": "{{ 0o777 }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(0o777)\n}"
+  },
+  {
+    "id": "interpolation-512",
+    "group": "Strings, numbers and constants",
+    "name": "interpolation with bigint",
+    "input": "{{ 9007199254740991n }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(9007199254740991n)\n}"
+  },
+  {
+    "id": "interpolation-513",
+    "group": "Strings, numbers and constants",
+    "name": "interpolation with true",
+    "input": "{{ true }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(true)\n}"
+  },
+  {
+    "id": "interpolation-514",
+    "group": "Strings, numbers and constants",
+    "name": "interpolation with false",
+    "input": "{{ false }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(false)\n}"
+  },
+  {
+    "id": "interpolation-515",
+    "group": "Strings, numbers and constants",
+    "name": "interpolation with null",
+    "input": "{{ null }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(null)\n}"
+  },
+  {
+    "id": "interpolation-516",
+    "group": "Strings, numbers and constants",
+    "name": "interpolation with undefined",
+    "input": "{{ undefined }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(undefined)\n}"
+  },
+  {
+    "id": "interpolation-517",
+    "group": "Strings, numbers and constants",
+    "name": "interpolation with NaN",
+    "input": "{{ NaN }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(NaN)\n}"
+  },
+  {
+    "id": "interpolation-518",
+    "group": "Strings, numbers and constants",
+    "name": "interpolation with Infinity",
+    "input": "{{ Infinity }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(Infinity)\n}"
+  },
+  {
+    "id": "interpolation-601",
+    "group": "Several interpolations",
+    "name": "multiple interpolations",
+    "input": "{{ a }} and {{ b }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.a) + \" and \" + _toDisplayString(_ctx.b)\n}"
+  },
+  {
+    "id": "interpolation-602",
+    "group": "Several interpolations",
+    "name": "three interpolations",
+    "input": "{{ a }} {{ b }} {{ c }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.a) + \" \" + _toDisplayString(_ctx.b) + \" \" + _toDisplayString(_ctx.c)\n}"
+  },
+  {
+    "id": "interpolation-603",
+    "group": "Several interpolations",
+    "name": "adjacent interpolations",
+    "input": "{{ a }}{{ b }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.a) + _toDisplayString(_ctx.b)\n}"
+  },
+  {
+    "id": "interpolation-604",
+    "group": "Several interpolations",
+    "name": "interpolations with same variable",
+    "input": "{{ msg }} is {{ msg }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.msg) + \" is \" + _toDisplayString(_ctx.msg)\n}"
+  },
+  {
+    "id": "interpolation-605",
+    "group": "Several interpolations",
+    "name": "interpolation with text before",
+    "input": "text {{ message }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return \"text \" + _toDisplayString(_ctx.message)\n}"
+  },
+  {
+    "id": "interpolation-606",
+    "group": "Several interpolations",
+    "name": "interpolation with text after",
+    "input": "{{ message }} text",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.message) + \" text\"\n}"
+  },
+  {
+    "id": "interpolation-607",
+    "group": "Several interpolations",
+    "name": "interpolation with text around",
+    "input": "before {{ message }} after",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return \"before \" + _toDisplayString(_ctx.message) + \" after\"\n}"
+  },
+  {
+    "id": "interpolation-608",
+    "group": "Several interpolations",
+    "name": "interpolation in nested element",
+    "input": "<div><span>{{ message }}</span></div>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _createElementVNode(\"span\", null, _toDisplayString(_ctx.message), 1 /* TEXT */)\n  ]))\n}"
+  },
+  {
+    "id": "interpolation-609",
+    "group": "Several interpolations",
+    "name": "interpolation with sibling text",
+    "input": "<div>Hello, {{ name }}! Welcome.</div>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, \"Hello, \" + _toDisplayString(_ctx.name) + \"! Welcome.\", 1 /* TEXT */))\n}"
+  },
+  {
+    "id": "interpolation-610",
+    "group": "Several interpolations",
+    "name": "interpolation in multiple elements",
+    "input": "<div>{{ a }}</div><span>{{ b }}</span>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(_Fragment, null, [\n    _createElementVNode(\"div\", null, _toDisplayString(_ctx.a), 1 /* TEXT */),\n    _createElementVNode(\"span\", null, _toDisplayString(_ctx.b), 1 /* TEXT */)\n  ], 64 /* STABLE_FRAGMENT */))\n}"
+  },
+  {
+    "id": "interpolation-611",
+    "group": "Several interpolations",
+    "name": "interpolation with element between",
+    "input": "{{ a }}<br>{{ b }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, createTextVNode as _createTextVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(_Fragment, null, [\n    _createTextVNode(_toDisplayString(_ctx.a), 1 /* TEXT */),\n    _createElementVNode(\"br\"),\n    _createTextVNode(_toDisplayString(_ctx.b), 1 /* TEXT */)\n  ], 64 /* STABLE_FRAGMENT */))\n}"
+  },
+  {
+    "id": "interpolation-701",
+    "group": "Longer expressions",
+    "name": "interpolation with closing tag like content",
+    "input": "<div>{{ \"</div>\" }}</div>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, _toDisplayString(\"</div>\")))\n}"
+  },
+  {
+    "id": "interpolation-702",
+    "group": "Longer expressions",
+    "name": "interpolation with less than and greater than",
+    "input": "{{ a<b && c>d }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.a<_ctx.b && _ctx.c>_ctx.d)\n}"
+  },
+  {
+    "id": "interpolation-703",
+    "group": "Longer expressions",
+    "name": "interpolation with arrow function",
+    "input": "{{ items.map(x => x * 2) }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.items.map(x => x * 2))\n}"
+  },
+  {
+    "id": "interpolation-704",
+    "group": "Longer expressions",
+    "name": "interpolation with object destructuring",
+    "input": "{{ ({ a, b }) => a + b }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(({ a, b }) => a + b)\n}"
+  },
+  {
+    "id": "interpolation-705",
+    "group": "Longer expressions",
+    "name": "interpolation with complex expression",
+    "input": "{{ items.filter(x => x.active).map(x => x.name).join(', ') }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.items.filter(x => x.active).map(x => x.name).join(', '))\n}"
+  },
+  {
+    "id": "interpolation-706",
+    "group": "Longer expressions",
+    "name": "interpolation with conditional chain",
+    "input": "{{ a && b && c || d }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.a && _ctx.b && _ctx.c || _ctx.d)\n}"
+  },
+  {
+    "id": "interpolation-707",
+    "group": "Longer expressions",
+    "name": "interpolation with parentheses",
+    "input": "{{ (a + b) * c }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString((_ctx.a + _ctx.b) * _ctx.c)\n}"
+  },
+  {
+    "id": "interpolation-708",
+    "group": "Longer expressions",
+    "name": "interpolation with nested parentheses",
+    "input": "{{ ((a + b) * (c - d)) / e }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(((_ctx.a + _ctx.b) * (_ctx.c - _ctx.d)) / _ctx.e)\n}"
+  },
+  {
+    "id": "interpolation-709",
+    "group": "Longer expressions",
+    "name": "interpolation with function in expression",
+    "input": "{{ Math.max(a, b, c) }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(Math.max(_ctx.a, _ctx.b, _ctx.c))\n}"
+  },
+  {
+    "id": "interpolation-710",
+    "group": "Longer expressions",
+    "name": "interpolation with Date",
+    "input": "{{ new Date().getFullYear() }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(new Date().getFullYear())\n}"
+  },
+  {
+    "id": "interpolation-711",
+    "group": "Longer expressions",
+    "name": "interpolation with JSON",
+    "input": "{{ JSON.stringify(obj) }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(JSON.stringify(_ctx.obj))\n}"
+  },
+  {
+    "id": "interpolation-801",
+    "group": "Names and empty content",
+    "name": "reference to undefined variable",
+    "input": "<div>{{ undefinedVar }}</div>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, _toDisplayString(_ctx.undefinedVar), 1 /* TEXT */))\n}"
+  },
+  {
+    "id": "interpolation-802",
+    "group": "Names and empty content",
+    "name": "reference to private property",
+    "input": "<div>{{ _privateVar }}</div>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, _toDisplayString(_ctx._privateVar), 1 /* TEXT */))\n}"
+  },
+  {
+    "id": "interpolation-803",
+    "group": "Names and empty content",
+    "name": "reference to $data directly",
+    "input": "<div>{{ $data }}</div>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, _toDisplayString(_ctx.$data), 1 /* TEXT */))\n}"
+  },
+  {
+    "id": "interpolation-804",
+    "group": "Names and empty content",
+    "name": "empty interpolation",
+    "input": "{{ }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString()\n}"
+  },
+  {
+    "id": "interpolation-901",
+    "group": "Errors",
+    "name": "eof in interpolation",
+    "input": "{{ unfinished",
+    "errors": [
+      {
+        "code": "X_MISSING_INTERPOLATION_END",
+        "message": "Interpolation end sign was not found.",
+        "start": 0,
+        "end": 0
+      }
+    ]
+  }
+]

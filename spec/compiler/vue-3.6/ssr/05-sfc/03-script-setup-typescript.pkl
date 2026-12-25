@@ -1,0 +1,121 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../vue-3.5/ssr/05-sfc/03-script-setup-typescript.pkl"
+
+results {
+  // generic component with complex constraint
+  `script-setup-typescript-104` = new Dynamic {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { ssrRenderSlot as _ssrRenderSlot, ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      import { ref } from 'vue'
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          initialState: { type: null, required: true },
+          onSubmit: { type: Function, required: true }
+        },
+        setup(__props: any) {
+
+
+
+      const formData = ref<FormShape | null>(null)
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<form${_ssrRenderAttrs(_attrs)}>`)
+        _ssrRenderSlot(_ctx.$slots, "default", { data: formData.value }, null, _push, _parent)
+        _push(`</form>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      initialState = "props"
+      onSubmit = "props"
+      ref = "setup-const"
+      formData = "setup-ref"
+    }
+  }
+
+  // interface with callback function type
+  `script-setup-typescript-201` = new Dynamic {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      interface Props {
+        refreshMethod: (loaded: Function) => Promise<void> | void;
+      }
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          refreshMethod: { type: Function, required: true }
+        },
+        setup(__props: any) {
+
+      const props = __props;
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<div${_ssrRenderAttrs(_attrs)}>Refresh</div>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      refreshMethod = "props"
+      props = "setup-reactive-const"
+    }
+  }
+
+  // type keyword in conditional
+  `script-setup-typescript-207` = new Dynamic {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      interface Item {
+        type: string;
+        value: number;
+      }
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          item: { type: Object, required: true }
+        },
+        setup(__props: any) {
+
+      const props = __props
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        if (__props.item.type === 'special') {
+          _push(`<div${
+            _ssrRenderAttrs(_attrs)
+          }>${
+            _ssrInterpolate(__props.item.value)
+          }</div>`)
+        } else {
+          _push(`<!---->`)
+        }
+      }
+      }
+
+      })
+      """#
+    bindings {
+      item = "props"
+      props = "setup-reactive-const"
+    }
+  }
+}

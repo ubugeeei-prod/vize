@@ -1,0 +1,218 @@
+[
+  {
+    "id": "patch-flag-101",
+    "group": "Text",
+    "name": "text in span",
+    "input": "<span>{{ text }}</span>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"span\", null, _toDisplayString(_ctx.text), 1 /* TEXT */))\n}"
+  },
+  {
+    "id": "patch-flag-102",
+    "group": "Text",
+    "name": "multiple interpolations",
+    "input": "<div>{{ a }} {{ b }}</div>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, _toDisplayString(_ctx.a) + \" \" + _toDisplayString(_ctx.b), 1 /* TEXT */))\n}"
+  },
+  {
+    "id": "patch-flag-103",
+    "group": "Text",
+    "name": "text and class",
+    "input": "<div :class=\"cls\">{{ msg }}</div>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, normalizeClass as _normalizeClass, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    class: _normalizeClass(_ctx.cls)\n  }, _toDisplayString(_ctx.msg), 3 /* TEXT, CLASS */))\n}"
+  },
+  {
+    "id": "patch-flag-104",
+    "group": "Text",
+    "name": "text and props",
+    "input": "<div :id=\"id\">{{ msg }}</div>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", { id: _ctx.id }, _toDisplayString(_ctx.msg), 9 /* TEXT, PROPS */, [\"id\"]))\n}"
+  },
+  {
+    "id": "patch-flag-201",
+    "group": "Class and style",
+    "name": "class patch flag",
+    "input": "<div :class=\"cls\"></div>",
+    "errors": [],
+    "code": "import { normalizeClass as _normalizeClass, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    class: _normalizeClass(_ctx.cls)\n  }, null, 2 /* CLASS */))\n}"
+  },
+  {
+    "id": "patch-flag-202",
+    "group": "Class and style",
+    "name": "class object",
+    "input": "<div :class=\"{ active: isActive }\"></div>",
+    "errors": [],
+    "code": "import { normalizeClass as _normalizeClass, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    class: _normalizeClass({ active: _ctx.isActive })\n  }, null, 2 /* CLASS */))\n}"
+  },
+  {
+    "id": "patch-flag-203",
+    "group": "Class and style",
+    "name": "class array",
+    "input": "<div :class=\"[a, b]\"></div>",
+    "errors": [],
+    "code": "import { normalizeClass as _normalizeClass, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    class: _normalizeClass([_ctx.a, _ctx.b])\n  }, null, 2 /* CLASS */))\n}"
+  },
+  {
+    "id": "patch-flag-204",
+    "group": "Class and style",
+    "name": "style patch flag",
+    "input": "<div :style=\"styles\"></div>",
+    "errors": [],
+    "code": "import { normalizeStyle as _normalizeStyle, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    style: _normalizeStyle(_ctx.styles)\n  }, null, 4 /* STYLE */))\n}"
+  },
+  {
+    "id": "patch-flag-205",
+    "group": "Class and style",
+    "name": "style object",
+    "input": "<div :style=\"{ color: textColor }\"></div>",
+    "errors": [],
+    "code": "import { normalizeStyle as _normalizeStyle, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    style: _normalizeStyle({ color: _ctx.textColor })\n  }, null, 4 /* STYLE */))\n}"
+  },
+  {
+    "id": "patch-flag-206",
+    "group": "Class and style",
+    "name": "style array",
+    "input": "<div :style=\"[a, b]\"></div>",
+    "errors": [],
+    "code": "import { normalizeStyle as _normalizeStyle, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    style: _normalizeStyle([_ctx.a, _ctx.b])\n  }, null, 4 /* STYLE */))\n}"
+  },
+  {
+    "id": "patch-flag-207",
+    "group": "Class and style",
+    "name": "class and style",
+    "input": "<div :class=\"cls\" :style=\"style\"></div>",
+    "errors": [],
+    "code": "import { normalizeClass as _normalizeClass, normalizeStyle as _normalizeStyle, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    class: _normalizeClass(_ctx.cls),\n    style: _normalizeStyle(_ctx.style)\n  }, null, 6 /* CLASS, STYLE */))\n}"
+  },
+  {
+    "id": "patch-flag-301",
+    "group": "Props",
+    "name": "props patch flag",
+    "input": "<div :id=\"id\"></div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", { id: _ctx.id }, null, 8 /* PROPS */, [\"id\"]))\n}"
+  },
+  {
+    "id": "patch-flag-302",
+    "group": "Props",
+    "name": "multiple dynamic props",
+    "input": "<div :id=\"id\" :title=\"title\"></div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    id: _ctx.id,\n    title: _ctx.title\n  }, null, 8 /* PROPS */, [\"id\", \"title\"]))\n}"
+  },
+  {
+    "id": "patch-flag-303",
+    "group": "Props",
+    "name": "v-bind object",
+    "input": "<div v-bind=\"props\"></div>",
+    "errors": [],
+    "code": "import { normalizeProps as _normalizeProps, guardReactiveProps as _guardReactiveProps, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", _normalizeProps(_guardReactiveProps(_ctx.props)), null, 16 /* FULL_PROPS */))\n}"
+  },
+  {
+    "id": "patch-flag-304",
+    "group": "Props",
+    "name": "dynamic key",
+    "input": "<div :[key]=\"value\"></div>",
+    "errors": [],
+    "code": "import { normalizeProps as _normalizeProps, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", _normalizeProps({ [_ctx.key || \"\"]: _ctx.value }), null, 16 /* FULL_PROPS */))\n}"
+  },
+  {
+    "id": "patch-flag-305",
+    "group": "Props",
+    "name": "all dynamic",
+    "input": "<div :id=\"id\" :class=\"cls\" :style=\"style\">{{ msg }}</div>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, normalizeClass as _normalizeClass, normalizeStyle as _normalizeStyle, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    id: _ctx.id,\n    class: _normalizeClass(_ctx.cls),\n    style: _normalizeStyle(_ctx.style)\n  }, _toDisplayString(_ctx.msg), 15 /* TEXT, CLASS, STYLE, PROPS */, [\"id\"]))\n}"
+  },
+  {
+    "id": "patch-flag-306",
+    "group": "Props",
+    "name": "component mixed props",
+    "input": "<MyComponent static=\"value\" :dynamic=\"value\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, {\n    static: \"value\",\n    dynamic: _ctx.value\n  }, null, 8 /* PROPS */, [\"dynamic\"]))\n}"
+  },
+  {
+    "id": "patch-flag-401",
+    "group": "Events",
+    "name": "event handler with dynamic text",
+    "input": "<button @click=\"handler\">{{ label }}</button>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: _ctx.handler }, _toDisplayString(_ctx.label), 9 /* TEXT, PROPS */, [\"onClick\"]))\n}"
+  },
+  {
+    "id": "patch-flag-402",
+    "group": "Events",
+    "name": "event handler with dynamic class",
+    "input": "<button :class=\"cls\" @click=\"handler\">click</button>",
+    "errors": [],
+    "code": "import { normalizeClass as _normalizeClass, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"button\", {\n    class: _normalizeClass(_ctx.cls),\n    onClick: _ctx.handler\n  }, \"click\", 10 /* CLASS, PROPS */, [\"onClick\"]))\n}"
+  },
+  {
+    "id": "patch-flag-501",
+    "group": "Refs and directives",
+    "name": "ref",
+    "input": "<div ref=\"el\"></div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", { ref: \"el\" }, null, 512 /* NEED_PATCH */))\n}"
+  },
+  {
+    "id": "patch-flag-502",
+    "group": "Refs and directives",
+    "name": "ref on element",
+    "input": "<div ref=\"el\">content</div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", { ref: \"el\" }, \"content\", 512 /* NEED_PATCH */))\n}"
+  },
+  {
+    "id": "patch-flag-503",
+    "group": "Refs and directives",
+    "name": "directive on static",
+    "input": "<div v-focus>content</div>",
+    "errors": [],
+    "code": "import { createTextVNode as _createTextVNode, resolveDirective as _resolveDirective, openBlock as _openBlock, createElementBlock as _createElementBlock, withDirectives as _withDirectives } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _directive_focus = _resolveDirective(\"focus\")\n\n  return _withDirectives((_openBlock(), _createElementBlock(\"div\", null, [\n    _createTextVNode(\"content\")\n  ])), [\n    [_directive_focus]\n  ])\n}"
+  },
+  {
+    "id": "patch-flag-601",
+    "group": "v-for and slots",
+    "name": "v-for with key",
+    "input": "<div v-for=\"item in items\" :key=\"item.id\">{{ item }}</div>",
+    "errors": [],
+    "code": "import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item) => {\n    return (_openBlock(), _createElementBlock(\"div\", {\n      key: item.id\n    }, _toDisplayString(item), 1 /* TEXT */))\n  }), 128 /* KEYED_FRAGMENT */))\n}"
+  },
+  {
+    "id": "patch-flag-602",
+    "group": "v-for and slots",
+    "name": "v-for without key",
+    "input": "<div v-for=\"item in items\">{{ item }}</div>",
+    "errors": [],
+    "code": "import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item) => {\n    return (_openBlock(), _createElementBlock(\"div\", null, _toDisplayString(item), 1 /* TEXT */))\n  }), 256 /* UNKEYED_FRAGMENT */))\n}"
+  },
+  {
+    "id": "patch-flag-603",
+    "group": "v-for and slots",
+    "name": "dynamic slot name",
+    "input": "<MyComponent><template #[name]>content</template></MyComponent>",
+    "errors": [],
+    "code": "import { createTextVNode as _createTextVNode, resolveComponent as _resolveComponent, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, null, {\n    [_ctx.name]: _withCtx(() => [\n      _createTextVNode(\"content\")\n    ]),\n    _: 2 /* DYNAMIC */\n  }, 1024 /* DYNAMIC_SLOTS */))\n}"
+  },
+  {
+    "id": "patch-flag-604",
+    "group": "v-for and slots",
+    "name": "slot with v-if",
+    "input": "<MyComponent><template #header v-if=\"show\">Header</template></MyComponent>",
+    "errors": [],
+    "code": "import { createTextVNode as _createTextVNode, resolveComponent as _resolveComponent, withCtx as _withCtx, createSlots as _createSlots, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, null, _createSlots({ _: 2 /* DYNAMIC */ }, [\n    (_ctx.show)\n      ? {\n          name: \"header\",\n          fn: _withCtx(() => [\n            _createTextVNode(\"Header\")\n          ]),\n          key: \"0\"\n        }\n      : undefined\n  ]), 1024 /* DYNAMIC_SLOTS */))\n}"
+  },
+  {
+    "id": "patch-flag-605",
+    "group": "v-for and slots",
+    "name": "slot with v-for",
+    "input": "<MyComponent><template #item v-for=\"item in items\" :key=\"item\">{{ item }}</template></MyComponent>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, resolveComponent as _resolveComponent, withCtx as _withCtx, renderList as _renderList, createSlots as _createSlots, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, null, _createSlots({ _: 2 /* DYNAMIC */ }, [\n    _renderList(_ctx.items, (item) => {\n      return {\n        name: \"item\",\n        fn: _withCtx(() => [\n          _createTextVNode(_toDisplayString(item), 1 /* TEXT */)\n        ])\n      }\n    })\n  ]), 1024 /* DYNAMIC_SLOTS */))\n}"
+  }
+]

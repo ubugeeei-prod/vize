@@ -1,0 +1,14 @@
+/// The inputs of one topic of the compiler spec.
+open module vue.spec.compiler.Topic
+
+extends "../Topic.pkl"
+
+/// A template on its own, or a component as a whole `.vue` file.
+kind: "template" | "component" = "template"
+
+/// What the inputs are compiled to. Most topics are about Vue itself, so they have
+/// every output. A few are about how the virtual DOM works.
+outputs: Set<"vapor" | "vdom" | "ssr"> = Set("vapor", "vdom", "ssr")
+
+/// Compiler options on top of the ones every case has.
+optionNames = Set("cacheHandlers", "prefixIdentifiers")

@@ -1,0 +1,483 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/02-directives/11-custom-directive.pkl")
+
+results {
+  // custom directive
+  // <div v-focus></div>
+  `custom-directive-101` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withVaporDirectives as _withVaporDirectives, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const _directive_focus = _resolveDirective("focus")
+        const n0 = t0()
+        _withVaporDirectives(n0, [[_directive_focus]])
+        return n0
+      }
+      """#
+  }
+
+  // custom directive with value
+  // <div v-highlight="color"></div>
+  `custom-directive-102` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withVaporDirectives as _withVaporDirectives, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const _directive_highlight = _resolveDirective("highlight")
+        const n0 = t0()
+        _withVaporDirectives(n0, [[_directive_highlight, () => (_ctx.color)]])
+        return n0
+      }
+      """#
+  }
+
+  // custom directive with literal
+  // <div v-highlight="'yellow'"></div>
+  `custom-directive-103` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withVaporDirectives as _withVaporDirectives, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const _directive_highlight = _resolveDirective("highlight")
+        const n0 = t0()
+        _withVaporDirectives(n0, [[_directive_highlight, () => ('yellow')]])
+        return n0
+      }
+      """#
+  }
+
+  // custom directive with object
+  // <div v-pin="{ top: 10, left: 20 }"></div>
+  `custom-directive-104` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withVaporDirectives as _withVaporDirectives, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const _directive_pin = _resolveDirective("pin")
+        const n0 = t0()
+        _withVaporDirectives(n0, [[_directive_pin, () => ({ top: 10, left: 20 })]])
+        return n0
+      }
+      """#
+  }
+
+  // custom directive with array
+  // <div v-list="[one, two]"></div>
+  `custom-directive-105` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withVaporDirectives as _withVaporDirectives, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const _directive_list = _resolveDirective("list")
+        const n0 = t0()
+        _withVaporDirectives(n0, [[_directive_list, () => ([_ctx.one, _ctx.two])]])
+        return n0
+      }
+      """#
+  }
+
+  // custom directive with function call
+  // <div v-observe="createObserver(item)"></div>
+  `custom-directive-106` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withVaporDirectives as _withVaporDirectives, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const _directive_observe = _resolveDirective("observe")
+        const n0 = t0()
+        _withVaporDirectives(n0, [[_directive_observe, () => (_ctx.createObserver(_ctx.item))]])
+        return n0
+      }
+      """#
+  }
+
+  // custom directive named custom
+  // <div v-custom="value"></div>
+  `custom-directive-107` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withVaporDirectives as _withVaporDirectives, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const _directive_custom = _resolveDirective("custom")
+        const n0 = t0()
+        _withVaporDirectives(n0, [[_directive_custom, () => (_ctx.value)]])
+        return n0
+      }
+      """#
+  }
+
+  // custom directive without value
+  // <input v-focus>
+  `custom-directive-108` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withVaporDirectives as _withVaporDirectives, template as _template } from 'vue';
+      const t0 = _template("<input>", 1)
+
+      export function render(_ctx) {
+        const _directive_focus = _resolveDirective("focus")
+        const n0 = t0()
+        _withVaporDirectives(n0, [[_directive_focus]])
+        return n0
+      }
+      """#
+  }
+
+  // custom directive with object value
+  // <div v-tooltip="{ text: msg, position: pos }"></div>
+  `custom-directive-109` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withVaporDirectives as _withVaporDirectives, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const _directive_tooltip = _resolveDirective("tooltip")
+        const n0 = t0()
+        _withVaporDirectives(n0, [[_directive_tooltip, () => ({ text: _ctx.msg, position: _ctx.pos })]])
+        return n0
+      }
+      """#
+  }
+
+  // custom directive with array value
+  // <div v-custom="[a, b]"></div>
+  `custom-directive-110` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withVaporDirectives as _withVaporDirectives, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const _directive_custom = _resolveDirective("custom")
+        const n0 = t0()
+        _withVaporDirectives(n0, [[_directive_custom, () => ([_ctx.a, _ctx.b])]])
+        return n0
+      }
+      """#
+  }
+
+  // directive with argument
+  // <div v-scroll:top="value"></div>
+  `custom-directive-201` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withVaporDirectives as _withVaporDirectives, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const _directive_scroll = _resolveDirective("scroll")
+        const n0 = t0()
+        _withVaporDirectives(n0, [[_directive_scroll, () => (_ctx.value), () => ("top")]])
+        return n0
+      }
+      """#
+  }
+
+  // directive with dynamic argument
+  // <div v-scroll:[direction]="value"></div>
+  `custom-directive-202` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withVaporDirectives as _withVaporDirectives, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const _directive_scroll = _resolveDirective("scroll")
+        const n0 = t0()
+        _withVaporDirectives(n0, [[_directive_scroll, () => (_ctx.value), () => (_ctx.direction)]])
+        return n0
+      }
+      """#
+  }
+
+  // custom directive with arg
+  // <div v-custom:arg="value"></div>
+  `custom-directive-203` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withVaporDirectives as _withVaporDirectives, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const _directive_custom = _resolveDirective("custom")
+        const n0 = t0()
+        _withVaporDirectives(n0, [[_directive_custom, () => (_ctx.value), () => ("arg")]])
+        return n0
+      }
+      """#
+  }
+
+  // custom directive with dynamic arg
+  // <div v-custom:[arg]="value"></div>
+  `custom-directive-204` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withVaporDirectives as _withVaporDirectives, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const _directive_custom = _resolveDirective("custom")
+        const n0 = t0()
+        _withVaporDirectives(n0, [[_directive_custom, () => (_ctx.value), () => (_ctx.arg)]])
+        return n0
+      }
+      """#
+  }
+
+  // directive with modifier
+  // <div v-focus.lazy></div>
+  `custom-directive-301` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withVaporDirectives as _withVaporDirectives, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const _directive_focus = _resolveDirective("focus")
+        const n0 = t0()
+        _withVaporDirectives(n0, [[_directive_focus, void 0, void 0, { lazy: true }]])
+        return n0
+      }
+      """#
+  }
+
+  // directive with multiple modifiers
+  // <div v-custom.a.b.c></div>
+  `custom-directive-302` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withVaporDirectives as _withVaporDirectives, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const _directive_custom = _resolveDirective("custom")
+        const n0 = t0()
+        _withVaporDirectives(n0, [[_directive_custom, void 0, void 0, { a: true, b: true, c: true }]])
+        return n0
+      }
+      """#
+  }
+
+  // directive with arg and modifiers
+  // <div v-dir:arg.mod1.mod2="value"></div>
+  `custom-directive-303` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withVaporDirectives as _withVaporDirectives, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const _directive_dir = _resolveDirective("dir")
+        const n0 = t0()
+        _withVaporDirectives(n0, [[_directive_dir, () => (_ctx.value), () => ("arg"), { mod1: true, mod2: true }]])
+        return n0
+      }
+      """#
+  }
+
+  // custom directive with arg and modifiers
+  // <div v-focus:top.lazy="value" />
+  `custom-directive-304` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withVaporDirectives as _withVaporDirectives, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const _directive_focus = _resolveDirective("focus")
+        const n0 = t0()
+        _withVaporDirectives(n0, [[_directive_focus, () => (_ctx.value), () => ("top"), { lazy: true }]])
+        return n0
+      }
+      """#
+  }
+
+  // custom directive with modifiers
+  // <div v-custom.mod1.mod2="value"></div>
+  `custom-directive-305` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withVaporDirectives as _withVaporDirectives, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const _directive_custom = _resolveDirective("custom")
+        const n0 = t0()
+        _withVaporDirectives(n0, [[_directive_custom, () => (_ctx.value), void 0, { mod1: true, mod2: true }]])
+        return n0
+      }
+      """#
+  }
+
+  // custom directive with arg and two modifiers
+  // <div v-custom:arg.mod1.mod2="value"></div>
+  `custom-directive-306` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withVaporDirectives as _withVaporDirectives, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const _directive_custom = _resolveDirective("custom")
+        const n0 = t0()
+        _withVaporDirectives(n0, [[_directive_custom, () => (_ctx.value), () => ("arg"), { mod1: true, mod2: true }]])
+        return n0
+      }
+      """#
+  }
+
+  // custom directive with dynamic arg and modifiers
+  // <div v-custom:[arg].mod="value"></div>
+  `custom-directive-307` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withVaporDirectives as _withVaporDirectives, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const _directive_custom = _resolveDirective("custom")
+        const n0 = t0()
+        _withVaporDirectives(n0, [[_directive_custom, () => (_ctx.value), () => (_ctx.arg), { mod: true }]])
+        return n0
+      }
+      """#
+  }
+
+  // multiple custom directives
+  // <div v-focus v-highlight></div>
+  `custom-directive-401` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withVaporDirectives as _withVaporDirectives, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const _directive_focus = _resolveDirective("focus")
+        const _directive_highlight = _resolveDirective("highlight")
+        const n0 = t0()
+        _withVaporDirectives(n0, [[_directive_focus], [_directive_highlight]])
+        return n0
+      }
+      """#
+  }
+
+  // custom with built-in
+  // <div v-focus v-show="visible"></div>
+  `custom-directive-402` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, applyVShow as _applyVShow, withVaporDirectives as _withVaporDirectives, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const _directive_focus = _resolveDirective("focus")
+        const n0 = t0()
+        _applyVShow(n0, () => (_ctx.visible))
+        _withVaporDirectives(n0, [[_directive_focus]])
+        return n0
+      }
+      """#
+  }
+
+  // multiple custom directives with values
+  // <div v-tooltip="tip" v-click-outside="close"></div>
+  `custom-directive-403` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withVaporDirectives as _withVaporDirectives, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const _directive_tooltip = _resolveDirective("tooltip")
+        const _directive_click_outside = _resolveDirective("click-outside")
+        const n0 = t0()
+        _withVaporDirectives(n0, [[_directive_tooltip, () => (_ctx.tip)], [_directive_click_outside, () => (_ctx.close)]])
+        return n0
+      }
+      """#
+  }
+
+  // all directive types
+  // <input v-model="text" v-focus :id="inputId" @input="onInput" v-show="visible">
+  `custom-directive-404` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, applyVShow as _applyVShow, setProp as _setProp, renderEffect as _renderEffect, applyTextModel as _applyTextModel, on as _on, withVaporDirectives as _withVaporDirectives, template as _template } from 'vue';
+      const t0 = _template("<input>", 1)
+
+      export function render(_ctx) {
+        const _directive_focus = _resolveDirective("focus")
+        const n0 = t0()
+        _applyVShow(n0, () => (_ctx.visible))
+        _renderEffect(() => _setProp(n0, "id", _ctx.inputId))
+        _applyTextModel(n0, () => (_ctx.text), _value => (_ctx.text = _value))
+        _on(n0, "input", e => _ctx.onInput(e))
+        _withVaporDirectives(n0, [[_directive_focus]])
+        return n0
+      }
+      """#
+  }
+
+  // directive on component with props
+  // <MyComponent v-focus :prop="value" />
+  `custom-directive-501` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, createAssetComponent as _createAssetComponent, withVaporDirectives as _withVaporDirectives } from 'vue';
+
+      export function render(_ctx) {
+        const _directive_focus = _resolveDirective("focus")
+        const n0 = _createAssetComponent("MyComponent", { prop: () => (_ctx.value) }, null, true)
+        _withVaporDirectives(n0, [[_directive_focus]])
+        return n0
+      }
+      """#
+  }
+
+  // custom directive on component
+  // <MyComp v-focus:top.lazy="value" />
+  `custom-directive-502` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, createAssetComponent as _createAssetComponent, withVaporDirectives as _withVaporDirectives } from 'vue';
+
+      export function render(_ctx) {
+        const _directive_focus = _resolveDirective("focus")
+        const n0 = _createAssetComponent("MyComp", null, null, true)
+        _withVaporDirectives(n0, [[_directive_focus, () => (_ctx.value), () => ("top"), { lazy: true }]])
+        return n0
+      }
+      """#
+  }
+
+  // element with invalid directive syntax
+  // <div v-></div>
+  `custom-directive-901` {
+    errors {
+      new {
+        code = "X_MISSING_DIRECTIVE_NAME"
+        message = "Legal directive name was expected."
+        start = 5
+        end = 5
+      }
+    }
+  }
+}

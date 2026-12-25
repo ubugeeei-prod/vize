@@ -1,0 +1,59 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 One branch` {
+    `101 simple v-if` = #"<div v-if="show"></div>"#
+    `102 v-if with content` = #"<div v-if="show">content</div>"#
+    `103 v-if with interpolation` = #"<div v-if="show">{{ msg }}</div>"#
+    `104 v-if on template` = #"<template v-if="show"><div>A</div><div>B</div></template>"#
+    `105 v-if on template with multiple children` = #"<template v-if="show"><span>1</span><span>2</span><span>3</span></template>"#
+  }
+  `2 Chains` {
+    `201 v-if with v-else` = #"<div v-if="show">yes</div><div v-else>no</div>"#
+    `202 v-if/v-else on components` = #"<Foo v-if="show" /><Bar v-else />"#
+    `203 v-if/v-else-if on components` = #"<Foo v-if="a" /><Bar v-else-if="b" /><Baz v-else />"#
+    `204 v-if/v-else same element` = #"<div v-if="show">A</div><div v-else>B</div>"#
+    `205 v-if/v-else-if/v-else` = #"<div v-if="a">A</div><div v-else-if="b">B</div><div v-else>C</div>"#
+    `206 multiple v-else-if` = #"<div v-if="a">A</div><div v-else-if="b">B</div><div v-else-if="c">C</div><div v-else>D</div>"#
+    `207 v-else-if without v-else` = #"<div v-if="a">A</div><div v-else-if="b">B</div>"#
+    `208 v-if/v-else on template` = #"<template v-if="show"><div>yes</div></template><template v-else><div>no</div></template>"#
+  }
+  `3 Conditions` {
+    `301 v-if with logical expression` = #"<div v-if="a && b">both</div>"#
+    `302 v-if with comparison` = #"<div v-if="count > 0">positive</div>"#
+    `303 v-if with ternary in content` = #"<div v-if="show">{{ ok ? "yes" : "no" }}</div>"#
+    `304 v-if with method call` = #"<div v-if="isValid()">valid</div>"#
+    `305 v-if with negation` = #"<div v-if="!hidden">visible</div>"#
+    `306 v-if with optional chaining` = #"<div v-if="user?.profile">{{ user.profile.name }}</div>"#
+    `307 v-if with logical and, or` = #"<div v-if="a && b || c"></div>"#
+    `308 v-if with method call, empty element` = #"<div v-if="shouldShow()"></div>"#
+    `309 v-if with negation, empty element` = #"<div v-if="!hidden"></div>"#
+    `310 v-if with comparison, empty element` = #"<div v-if="count > 0"></div>"#
+    `311 v-if with ternary` = #"<div v-if="ok ? yes : no"></div>"#
+    `312 v-if with member expression` = #"<div v-if="item.visible"></div>"#
+  }
+  `4 Nesting and v-for` {
+    `401 nested v-if` = #"<div v-if="a"><span v-if="b">nested</span></div>"#
+    `402 nested v-if with else` = #"<div v-if="a"><span v-if="b">B</span><span v-else>C</span></div>"#
+    `403 v-if inside v-for` = #"<div v-for="item in items" :key="item.id"><span v-if="item.show">{{ item.name }}</span></div>"#
+    `404 v-if with v-for warning case` = #"<div v-if="show" v-for="item in items"></div>"#
+    `405 v-if on root with v-for` = #"<div v-if="a" v-for="i in list"></div>"#
+  }
+  `5 Keys` {
+    `501 v-if with key` = #"<div v-if="show" key="a">A</div><div v-else key="b">B</div>"#
+    `502 v-if with dynamic key` = #"<div v-if="show" :key="keyA">A</div><div v-else :key="keyB">B</div>"#
+  }
+  `9 Errors` {
+    `901 v-if with no value` = "<div v-if/>"
+    `902 prefix if without expression` = "<div v-if></div>"
+    `903 v-else directive` = "<div v-else></div>"
+    `904 v-else-if directive` = #"<div v-else-if="condition"></div>"#
+    `905 v-else-if with complex condition` = #"<div v-else-if="type === 2 && enabled"></div>"#
+    `906 v-else-if without adjacent v-if` = #"<div v-else-if="a"></div>"#
+    `907 v-else with text between` = #"<div v-if="a"></div>text<div v-else></div>"#
+    `908 v-else-if without v-if` = #"<div v-else-if="b"></div>"#
+    `909 v-else after v-else` = #"<div v-if="a"></div><div v-else></div><div v-else></div>"#
+    `910 v-else-if after v-else` = #"<div v-if="a"></div><div v-else></div><div v-else-if="b"></div>"#
+    `911 v-if with key on different branches` = #"<div v-if="a" :key="a + 1"></div><div v-else :key="a + 1"></div>"#
+  }
+}

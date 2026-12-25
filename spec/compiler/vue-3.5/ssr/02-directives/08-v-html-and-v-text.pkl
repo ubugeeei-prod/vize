@@ -1,0 +1,126 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/02-directives/08-v-html-and-v-text.pkl")
+
+results {
+  // v-html
+  // <div v-html="rawHtml"></div>
+  `v-html-and-v-text-101` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          (_ctx.rawHtml) ?? ''
+        }</div>`)
+      }
+      """#
+  }
+
+  // v-html with static
+  // <div class="content" v-html="html"></div>
+  `v-html-and-v-text-102` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_mergeProps({ class: "content" }, _attrs))
+        }>${
+          (_ctx.html) ?? ''
+        }</div>`)
+      }
+      """#
+  }
+
+  // v-html directive
+  // <div v-html="html"></div>
+  `v-html-and-v-text-103` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          (_ctx.html) ?? ''
+        }</div>`)
+      }
+      """#
+  }
+
+  // v-html with expression
+  // <div v-html="sanitize(content)"></div>
+  `v-html-and-v-text-104` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          (_ctx.sanitize(_ctx.content)) ?? ''
+        }</div>`)
+      }
+      """#
+  }
+
+  // v-text
+  // <div v-text="msg"></div>
+  `v-html-and-v-text-201` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(_ctx.msg)
+        }</div>`)
+      }
+      """#
+  }
+
+  // v-text directive
+  // <div v-text="text"></div>
+  `v-html-and-v-text-202` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(_ctx.text)
+        }</div>`)
+      }
+      """#
+  }
+
+  // v-text with expression
+  // <div v-text="message.toUpperCase()"></div>
+  `v-html-and-v-text-203` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(_ctx.message.toUpperCase())
+        }</div>`)
+      }
+      """#
+  }
+}

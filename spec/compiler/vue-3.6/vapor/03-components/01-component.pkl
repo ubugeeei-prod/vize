@@ -1,0 +1,485 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/03-components/01-component.pkl")
+
+results {
+  // simple component
+  // <MyComponent />
+  `component-101` {
+    code =
+      #"""
+      import { createAssetComponent as _createAssetComponent } from 'vue';
+
+      export function render(_ctx) {
+        const n0 = _createAssetComponent("MyComponent", null, null, true)
+        return n0
+      }
+      """#
+  }
+
+  // component with closing tag
+  // <MyComponent></MyComponent>
+  `component-102` {
+    code =
+      #"""
+      import { createAssetComponent as _createAssetComponent } from 'vue';
+
+      export function render(_ctx) {
+        const n0 = _createAssetComponent("MyComponent", null, null, true)
+        return n0
+      }
+      """#
+  }
+
+  // kebab-case component
+  // <my-component />
+  `component-103` {
+    code =
+      #"""
+      import { createAssetComponent as _createAssetComponent } from 'vue';
+
+      export function render(_ctx) {
+        const n0 = _createAssetComponent("my-component", null, null, true)
+        return n0
+      }
+      """#
+  }
+
+  // component name with colon
+  // <global:head title="Page Title" />
+  `component-104` {
+    code =
+      #"""
+      import { createAssetComponent as _createAssetComponent } from 'vue';
+
+      export function render(_ctx) {
+        const n0 = _createAssetComponent("global:head", { title: "Page Title" }, null, true)
+        return n0
+      }
+      """#
+  }
+
+  // static prop
+  // <MyComponent msg="hello" />
+  `component-201` {
+    code =
+      #"""
+      import { createAssetComponent as _createAssetComponent } from 'vue';
+
+      export function render(_ctx) {
+        const n0 = _createAssetComponent("MyComponent", { msg: "hello" }, null, true)
+        return n0
+      }
+      """#
+  }
+
+  // dynamic prop
+  // <MyComponent :msg="message" />
+  `component-202` {
+    code =
+      #"""
+      import { createAssetComponent as _createAssetComponent } from 'vue';
+
+      export function render(_ctx) {
+        const n0 = _createAssetComponent("MyComponent", { msg: () => (_ctx.message) }, null, true)
+        return n0
+      }
+      """#
+  }
+
+  // boolean prop
+  // <MyComponent disabled />
+  `component-203` {
+    code =
+      #"""
+      import { createAssetComponent as _createAssetComponent } from 'vue';
+
+      export function render(_ctx) {
+        const n0 = _createAssetComponent("MyComponent", { disabled: "" }, null, true)
+        return n0
+      }
+      """#
+  }
+
+  // multiple props
+  // <MyComponent :count="n" title="Test" />
+  `component-204` {
+    code =
+      #"""
+      import { createAssetComponent as _createAssetComponent } from 'vue';
+
+      export function render(_ctx) {
+        const n0 = _createAssetComponent("MyComponent", {
+          count: () => (_ctx.n),
+          title: "Test"
+        }, null, true)
+        return n0
+      }
+      """#
+  }
+
+  // dynamic prop name
+  // <MyComponent :[prop]="value" />
+  `component-205` {
+    code =
+      #"""
+      import { createAssetComponent as _createAssetComponent } from 'vue';
+
+      export function render(_ctx) {
+        const n0 = _createAssetComponent("MyComponent", { $: [
+          () => ({ [_ctx.prop || ""]: _ctx.value })
+        ] }, null, true)
+        return n0
+      }
+      """#
+  }
+
+  // component merges static and dynamic class
+  // <MyComponent class="a" :class="cls" />
+  `component-206` {
+    code =
+      #"""
+      import { createAssetComponent as _createAssetComponent } from 'vue';
+
+      export function render(_ctx) {
+        const n0 = _createAssetComponent("MyComponent", { class: () => (["a", _ctx.cls]) }, null, true)
+        return n0
+      }
+      """#
+  }
+
+  // v-bind object
+  // <MyComponent v-bind="props" />
+  `component-301` {
+    code =
+      #"""
+      import { createAssetComponent as _createAssetComponent } from 'vue';
+
+      export function render(_ctx) {
+        const n0 = _createAssetComponent("MyComponent", { $: [
+          () => (_ctx.props)
+        ] }, null, true)
+        return n0
+      }
+      """#
+  }
+
+  // v-bind object with extra props
+  // <MyComponent v-bind="props" :extra="value" />
+  `component-302` {
+    code =
+      #"""
+      import { createAssetComponent as _createAssetComponent } from 'vue';
+
+      export function render(_ctx) {
+        const n0 = _createAssetComponent("MyComponent", { $: [
+          () => (_ctx.props),
+          { extra: () => (_ctx.value) }
+        ] }, null, true)
+        return n0
+      }
+      """#
+  }
+
+  // v-bind object with event
+  // <MyComponent v-bind="props" @update="onUpdate" />
+  `component-303` {
+    code =
+      #"""
+      import { createAssetComponent as _createAssetComponent } from 'vue';
+
+      export function render(_ctx) {
+        const n0 = _createAssetComponent("MyComponent", { $: [
+          () => (_ctx.props),
+          { onUpdate: () => _ctx.onUpdate }
+        ] }, null, true)
+        return n0
+      }
+      """#
+  }
+
+  // component static class before v-bind spread
+  // <Foo class="a" v-bind="obj" />
+  `component-304` {
+    code =
+      #"""
+      import { createAssetComponent as _createAssetComponent } from 'vue';
+
+      export function render(_ctx) {
+        const n0 = _createAssetComponent("Foo", {
+          class: "a",
+          $: [
+            () => (_ctx.obj)
+          ]
+        }, null, true)
+        return n0
+      }
+      """#
+  }
+
+  // component static and dynamic around v-bind spread
+  // <Foo id="x" v-bind="a" :title="t" />
+  `component-305` {
+    code =
+      #"""
+      import { createAssetComponent as _createAssetComponent } from 'vue';
+
+      export function render(_ctx) {
+        const n0 = _createAssetComponent("Foo", {
+          id: "x",
+          $: [
+            () => (_ctx.a),
+            { title: () => (_ctx.t) }
+          ]
+        }, null, true)
+        return n0
+      }
+      """#
+  }
+
+  // component handler before v-bind spread
+  // <Foo @click="fn" v-bind="props" />
+  `component-306` {
+    code =
+      #"""
+      import { createAssetComponent as _createAssetComponent } from 'vue';
+
+      export function render(_ctx) {
+        const n0 = _createAssetComponent("Foo", {
+          onClick: () => _ctx.fn,
+          $: [
+            () => (_ctx.props)
+          ]
+        }, null, true)
+        return n0
+      }
+      """#
+  }
+
+  // component spread props keep override order
+  // <MyComponent v-bind="props" class="a" :class="cls" :to="to" />
+  `component-307` {
+    code =
+      #"""
+      import { createAssetComponent as _createAssetComponent } from 'vue';
+
+      export function render(_ctx) {
+        const n0 = _createAssetComponent("MyComponent", { $: [
+          () => (_ctx.props),
+          {
+            class: () => (["a", _ctx.cls]),
+            to: () => (_ctx.to)
+          }
+        ] }, null, true)
+        return n0
+      }
+      """#
+  }
+
+  // component event handler
+  // <MyComponent @update="onUpdate" />
+  `component-401` {
+    code =
+      #"""
+      import { createAssetComponent as _createAssetComponent } from 'vue';
+
+      export function render(_ctx) {
+        const n0 = _createAssetComponent("MyComponent", { onUpdate: () => _ctx.onUpdate }, null, true)
+        return n0
+      }
+      """#
+  }
+
+  // component event with argument
+  // <MyComponent @update="onUpdate($event)" />
+  `component-402` {
+    code =
+      #"""
+      import { createAssetComponent as _createAssetComponent } from 'vue';
+
+      export function render(_ctx) {
+        const _on_update = $event => (_ctx.onUpdate($event))
+        const n0 = _createAssetComponent("MyComponent", { onUpdate: () => _on_update }, null, true)
+        return n0
+      }
+      """#
+  }
+
+  // component dynamic event name
+  // <MyComponent @[event]="handler" />
+  `component-403` {
+    code =
+      #"""
+      import { toHandlerKey as _toHandlerKey, createAssetComponent as _createAssetComponent } from 'vue';
+
+      export function render(_ctx) {
+        const n0 = _createAssetComponent("MyComponent", { $: [
+          () => ({ [_toHandlerKey(_ctx.event)]: _ctx.handler })
+        ] }, null, true)
+        return n0
+      }
+      """#
+  }
+
+  // component multiple events
+  // <MyComponent @update="onUpdate" @change="onChange" />
+  `component-404` {
+    code =
+      #"""
+      import { createAssetComponent as _createAssetComponent } from 'vue';
+
+      export function render(_ctx) {
+        const n0 = _createAssetComponent("MyComponent", {
+          onUpdate: () => _ctx.onUpdate,
+          onChange: () => _ctx.onChange
+        }, null, true)
+        return n0
+      }
+      """#
+  }
+
+  // component event modifiers
+  // <MyComponent @update.once="onUpdate" />
+  `component-405` {
+    code =
+      #"""
+      import { createAssetComponent as _createAssetComponent } from 'vue';
+
+      export function render(_ctx) {
+        const n0 = _createAssetComponent("MyComponent", { onUpdateOnce: () => _ctx.onUpdate }, null, true)
+        return n0
+      }
+      """#
+  }
+
+  // component with multi-line event handler
+  // <MyComponent
+  //   @click.stop="
+  //     hoge();
+  //     hoge();
+  //   "
+  // />
+  `component-406` {
+    code =
+      #"""
+      import { withModifiers as _withModifiers, createAssetComponent as _createAssetComponent } from 'vue';
+
+      export function render(_ctx) {
+        const _on_click = () => {
+          _ctx.hoge();
+          _ctx.hoge();
+        }
+        const n0 = _createAssetComponent("MyComponent", { onClick: () => _withModifiers(_on_click, ["stop"]) }, null, true)
+        return n0
+      }
+      """#
+  }
+
+  // component with text content
+  // <MyComponent>content</MyComponent>
+  `component-501` {
+    code =
+      #"""
+      import { createAssetComponent as _createAssetComponent, template as _template } from 'vue';
+      const t0 = _template("content", 2)
+
+      export function render(_ctx) {
+        const n1 = _createAssetComponent("MyComponent", null, () => {
+          const n0 = t0()
+          return n0
+        }, true)
+        return n1
+      }
+      """#
+  }
+
+  // component with v-if
+  // <MyComponent v-if="show" />
+  `component-601` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, createComponentWithFallback as _createComponentWithFallback, createIf as _createIf } from 'vue';
+
+      export function render(_ctx) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+        const n0 = _createIf(() => (_ctx.show), () => {
+          const n2 = _createComponentWithFallback(_component_MyComponent, null, null, true)
+          return n2
+        })
+        return n0
+      }
+      """#
+  }
+
+  // component with v-else
+  // <MyComponent v-if="a" /><OtherComponent v-else />
+  `component-602` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, createComponentWithFallback as _createComponentWithFallback, createIf as _createIf } from 'vue';
+
+      export function render(_ctx) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+        const _component_OtherComponent = _resolveComponent("OtherComponent")
+        const n0 = _createIf(() => (_ctx.a), () => {
+          const n2 = _createComponentWithFallback(_component_MyComponent, null, null, true)
+          return n2
+        }, () => {
+          const n4 = _createComponentWithFallback(_component_OtherComponent, null, null, true)
+          return n4
+        }, 261 /* TRUE_SINGLE_ROOT, FALSE_SINGLE_ROOT, KEYED_INDEX_0 */)
+        return n0
+      }
+      """#
+  }
+
+  // component with v-for
+  // <MyComponent v-for="item in items" :key="item.id" />
+  `component-603` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, createComponentWithFallback as _createComponentWithFallback, createFor as _createFor } from 'vue';
+
+      export function render(_ctx) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+        const n0 = _createFor(() => (_ctx.items), (_for_item0) => {
+          const n2 = _createComponentWithFallback(_component_MyComponent)
+          return n2
+        }, (item) => (item.id), 2 /* IS_COMPONENT */)
+        return n0
+      }
+      """#
+  }
+
+  // component with v-show
+  // <MyComponent v-show="visible" />
+  `component-604` {
+    code =
+      #"""
+      import { createAssetComponent as _createAssetComponent, applyVShow as _applyVShow } from 'vue';
+
+      export function render(_ctx) {
+        const n0 = _createAssetComponent("MyComponent", null, null, true)
+        _applyVShow(n0, () => (_ctx.visible))
+        return n0
+      }
+      """#
+  }
+
+  // component with custom directive
+  // <MyComponent v-focus />
+  `component-605` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, createAssetComponent as _createAssetComponent, withVaporDirectives as _withVaporDirectives } from 'vue';
+
+      export function render(_ctx) {
+        const _directive_focus = _resolveDirective("focus")
+        const n0 = _createAssetComponent("MyComponent", null, null, true)
+        _withVaporDirectives(n0, [[_directive_focus]])
+        return n0
+      }
+      """#
+  }
+}

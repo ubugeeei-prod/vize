@@ -1,0 +1,525 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/05-sfc/10-options-api-composition.pkl")
+
+results {
+  // local component registration
+  `options-api-composition-101` {
+    code =
+      """
+
+      import ChildComp from './Child.vue'
+
+      export default {
+        components: { ChildComp }
+      }
+
+      """
+    bindings {
+    }
+    render =
+      #"""
+      import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _component_ChildComp = _resolveComponent("ChildComp")
+
+        return (_openBlock(), _createBlock(_component_ChildComp))
+      }
+      """#
+  }
+
+  // local custom directive
+  `options-api-composition-102` {
+    code =
+      """
+
+      export default {
+        directives: {
+          focus: {
+            mounted(el) {
+              el.focus()
+            }
+          }
+        }
+      }
+
+      """
+    bindings {
+    }
+    render =
+      #"""
+      import { resolveDirective as _resolveDirective, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _directive_focus = _resolveDirective("focus")
+
+        return _withDirectives((_openBlock(), _createElementBlock("input", null, null, 512 /* NEED_PATCH */)), [
+          [_directive_focus]
+        ])
+      }
+      """#
+  }
+
+  // named and scoped slots in child
+  `options-api-composition-103` {
+    code =
+      """
+
+      import Layout from './Layout.vue'
+
+      export default {
+        components: { Layout },
+        data() {
+          return { items: ['a', 'b'] }
+        }
+      }
+
+      """
+    bindings {
+      items = "data"
+    }
+    render =
+      #"""
+      import { createElementVNode as _createElementVNode, toDisplayString as _toDisplayString, resolveComponent as _resolveComponent, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _component_Layout = _resolveComponent("Layout")
+
+        return (_openBlock(), _createBlock(_component_Layout, null, {
+          header: _withCtx(() => [...(_cache[0] || (_cache[0] = [
+            _createElementVNode("h1", null, "Title", -1 /* CACHED */)
+          ]))]),
+          default: _withCtx(({ item }) => [
+            _createElementVNode("span", null, _toDisplayString(item), 1 /* TEXT */)
+          ]),
+          _: 1 /* STABLE */
+        }))
+      }
+      """#
+  }
+
+  // dynamic component is binding
+  `options-api-composition-104` {
+    code =
+      """
+
+      import Foo from './Foo.vue'
+      import Bar from './Bar.vue'
+
+      export default {
+        components: { Foo, Bar },
+        data() {
+          return { current: 'Foo' }
+        }
+      }
+
+      """
+    bindings {
+      current = "data"
+    }
+    render =
+      #"""
+      import { resolveDynamicComponent as _resolveDynamicComponent, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createBlock(_resolveDynamicComponent(_ctx.current)))
+      }
+      """#
+  }
+
+  // keep alive wrapping dynamic component
+  `options-api-composition-105` {
+    code =
+      """
+
+      export default {
+        data() {
+          return { view: 'home' }
+        }
+      }
+
+      """
+    bindings {
+      view = "data"
+    }
+    render =
+      #"""
+      import { resolveDynamicComponent as _resolveDynamicComponent, openBlock as _openBlock, createBlock as _createBlock, KeepAlive as _KeepAlive } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createBlock(_KeepAlive, null, [
+          (_openBlock(), _createBlock(_resolveDynamicComponent(_ctx.view)))
+        ], 1024 /* DYNAMIC_SLOTS */))
+      }
+      """#
+  }
+
+  // v-model on component
+  `options-api-composition-106` {
+    code =
+      """
+
+      import TextField from './TextField.vue'
+
+      export default {
+        components: { TextField },
+        data() {
+          return { name: '' }
+        }
+      }
+
+      """
+    bindings {
+      name = "data"
+    }
+    render =
+      #"""
+      import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _component_TextField = _resolveComponent("TextField")
+
+        return (_openBlock(), _createBlock(_component_TextField, {
+          modelValue: _ctx.name,
+          "onUpdate:modelValue": _cache[0] || (_cache[0] = $event => ((_ctx.name) = $event))
+        }, null, 8 /* PROPS */, ["modelValue"]))
+      }
+      """#
+  }
+
+  // recursive self component
+  `options-api-composition-107` {
+    code =
+      """
+
+      export default {
+        name: 'TreeNode',
+        props: ['node']
+      }
+
+      """
+    bindings {
+      node = "props"
+    }
+    render =
+      #"""
+      import { toDisplayString as _toDisplayString, renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, resolveComponent as _resolveComponent, createBlock as _createBlock, createCommentVNode as _createCommentVNode, createTextVNode as _createTextVNode } from "vue"
+
+      const _hoisted_1 = { key: 0 }
+
+      export function render(_ctx, _cache) {
+        const _component_TreeNode = _resolveComponent("TreeNode")
+
+        return (_openBlock(), _createElementBlock("li", null, [
+          _createTextVNode(_toDisplayString(_ctx.node.label) + " ", 1 /* TEXT */),
+          (_ctx.node.children)
+            ? (_openBlock(), _createElementBlock("ul", _hoisted_1, [
+                (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.node.children, (child) => {
+                  return (_openBlock(), _createBlock(_component_TreeNode, {
+                    key: child.id,
+                    node: child
+                  }, null, 8 /* PROPS */, ["node"]))
+                }), 128 /* KEYED_FRAGMENT */))
+              ]))
+            : _createCommentVNode("v-if", true)
+        ]))
+      }
+      """#
+  }
+
+  // directive with full hooks
+  `options-api-composition-108` {
+    code =
+      """
+
+      export default {
+        directives: {
+          color: {
+            mounted(el, binding) {
+              el.style.color = binding.value
+            },
+            updated(el, binding) {
+              el.style.color = binding.value
+            }
+          }
+        },
+        data() {
+          return { tint: 'red' }
+        }
+      }
+
+      """
+    bindings {
+      tint = "data"
+    }
+    render =
+      #"""
+      import { createTextVNode as _createTextVNode, resolveDirective as _resolveDirective, openBlock as _openBlock, createElementBlock as _createElementBlock, withDirectives as _withDirectives } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _directive_color = _resolveDirective("color")
+
+        return _withDirectives((_openBlock(), _createElementBlock("p", null, [...(_cache[0] || (_cache[0] = [
+          _createTextVNode("text", -1 /* CACHED */)
+        ]))])), [
+          [_directive_color, _ctx.tint]
+        ])
+      }
+      """#
+  }
+
+  // mixins
+  `options-api-composition-201` {
+    code =
+      """
+
+      import { loggerMixin } from './mixins.js'
+
+      export default {
+        mixins: [loggerMixin],
+        data() {
+          return { local: 1 }
+        }
+      }
+
+      """
+    bindings {
+      `local` = "data"
+    }
+    render =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(_ctx.local) + " " + _toDisplayString(_ctx.sharedValue), 1 /* TEXT */))
+      }
+      """#
+  }
+
+  // extends base component
+  `options-api-composition-202` {
+    code =
+      """
+
+      import Base from './Base.vue'
+
+      export default {
+        extends: Base,
+        data() {
+          return { extra: true }
+        }
+      }
+
+      """
+    bindings {
+      extra = "data"
+    }
+    render =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(_ctx.extra), 1 /* TEXT */))
+      }
+      """#
+  }
+
+  // provide and inject
+  `options-api-composition-203` {
+    code =
+      """
+
+      export default {
+        provide() {
+          return { theme: this.theme }
+        },
+        inject: {
+          parentTheme: { from: 'theme', default: 'light' }
+        },
+        data() {
+          return { theme: 'dark' }
+        }
+      }
+
+      """
+    bindings {
+      parentTheme = "options"
+      theme = "data"
+    }
+    render =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(_ctx.parentTheme), 1 /* TEXT */))
+      }
+      """#
+  }
+
+  // inject array form
+  `options-api-composition-204` {
+    code =
+      """
+
+      export default {
+        inject: ['theme', 'locale']
+      }
+
+      """
+    bindings {
+      theme = "options"
+      locale = "options"
+    }
+    render =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(_ctx.theme) + " " + _toDisplayString(_ctx.locale), 1 /* TEXT */))
+      }
+      """#
+  }
+
+  // mixins and extends combined
+  `options-api-composition-205` {
+    code =
+      """
+
+      import Base from './Base.vue'
+      import { sharedMixin } from './mixins.js'
+
+      export default {
+        extends: Base,
+        mixins: [sharedMixin],
+        data() {
+          return { own: true }
+        }
+      }
+
+      """
+    bindings {
+      own = "data"
+    }
+    render =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(_ctx.own), 1 /* TEXT */))
+      }
+      """#
+  }
+
+  // setup function with options api
+  `options-api-composition-301` {
+    code =
+      """
+
+      import { ref } from 'vue'
+
+      export default {
+        data() {
+          return { fromData: 'data' }
+        },
+        setup() {
+          const fromSetup = ref('setup')
+          return { fromSetup }
+        }
+      }
+
+      """
+    bindings {
+      fromData = "data"
+      fromSetup = "setup-maybe-ref"
+    }
+    render =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(_ctx.fromSetup) + " " + _toDisplayString(_ctx.fromData), 1 /* TEXT */))
+      }
+      """#
+  }
+
+  // render function no template
+  `options-api-composition-302` {
+    code =
+      """
+
+      import { h } from 'vue'
+
+      export default {
+        data() {
+          return { msg: 'hello' }
+        },
+        render() {
+          return h('div', this.msg)
+        }
+      }
+
+      """
+    bindings {
+      msg = "data"
+    }
+  }
+
+  // define component options api ts
+  `options-api-composition-303` {
+    code =
+      """
+
+      import { defineComponent } from 'vue'
+
+      export default defineComponent({
+        data() {
+          return { count: 0 as number }
+        },
+        computed: {
+          doubled(): number {
+            return this.count * 2
+          }
+        }
+      })
+
+      """
+    bindings {
+    }
+    render =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(_ctx.doubled), 1 /* TEXT */))
+      }
+      """#
+  }
+
+  // async setup in options api
+  `options-api-composition-304` {
+    code =
+      """
+
+      export default {
+        async setup() {
+          const data = await Promise.resolve({ title: 'Hello' })
+          return { data }
+        }
+      }
+
+      """
+    bindings {
+      data = "setup-maybe-ref"
+    }
+    render =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(_ctx.data.title), 1 /* TEXT */))
+      }
+      """#
+  }
+}

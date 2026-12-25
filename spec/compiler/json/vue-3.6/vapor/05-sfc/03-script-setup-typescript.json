@@ -1,0 +1,218 @@
+[
+  {
+    "id": "script-setup-typescript-101",
+    "group": "Generic components",
+    "name": "generic component basic",
+    "input": "<script setup lang=\"ts\" generic=\"T\">\ndefineProps<{\n  items: T[]\n  selected: T\n}>()\n</script>\n\n<template>\n  <div v-for=\"item in items\" :key=\"String(item)\">{{ item }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';\nconst t0 = _template(\"<div> \")\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  props: {\n    items: { type: Array, required: true },\n    selected: { type: null, required: true }\n  },\n  setup(__props: any) {\n\n\n\n\n  const n0 = _createFor(() => (__props.items), (_for_item0) => {\n    const n2 = t0()\n    const x2 = _txt(n2)\n    _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value)))\n    return n2\n  }, (item) => (String(item)), 8 /* IS_SINGLE_NODE */)\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "items": "props",
+      "selected": "props"
+    }
+  },
+  {
+    "id": "script-setup-typescript-102",
+    "group": "Generic components",
+    "name": "generic component with extends",
+    "input": "<script setup lang=\"ts\" generic=\"T extends string | number\">\ndefineProps<{\n  value: T\n  options: T[]\n}>()\n</script>\n\n<template>\n  <select>\n    <option v-for=\"opt in options\" :key=\"opt\" :value=\"opt\">{{ opt }}</option>\n  </select>\n</template>\n",
+    "errors": [],
+    "code": "import { defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { setInsertionState as _setInsertionState, txt as _txt, setValue as _setValue, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';\nconst t0 = _template(\"<option> \")\nconst t1 = _template(\"<select>\", 1)\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  props: {\n    value: { type: null, required: true },\n    options: { type: Array, required: true }\n  },\n  setup(__props: any) {\n\n\n\n\n  const n3 = t1()\n  _setInsertionState(n3)\n  const n0 = _createFor(() => (__props.options), (_for_item0) => {\n    const n2 = t0()\n    const x2 = _txt(n2)\n    _renderEffect(() => {\n      const _opt = _for_item0.value\n      _setValue(n2, _opt)\n      _setText(x2, _toDisplayString(_opt))\n    })\n    return n2\n  }, (opt) => (opt), 9 /* FAST_REMOVE, IS_SINGLE_NODE */)\n  return n3\n\n}\n\n})",
+    "bindings": {
+      "value": "props",
+      "options": "props"
+    }
+  },
+  {
+    "id": "script-setup-typescript-103",
+    "group": "Generic components",
+    "name": "generic component with multiple type params",
+    "input": "<script setup lang=\"ts\" generic=\"T extends object, K extends keyof T\">\ndefineProps<{\n  items: T[]\n  keyField: K\n}>()\n</script>\n\n<template>\n  <div v-for=\"item in items\" :key=\"String(item[keyField])\">{{ item }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';\nconst t0 = _template(\"<div> \")\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  props: {\n    items: { type: Array, required: true },\n    keyField: { type: null, required: true }\n  },\n  setup(__props: any) {\n\n\n\n\n  const n0 = _createFor(() => (__props.items), (_for_item0) => {\n    const n2 = t0()\n    const x2 = _txt(n2)\n    _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value)))\n    return n2\n  }, (item) => (String(item[__props.keyField])), 8 /* IS_SINGLE_NODE */)\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "items": "props",
+      "keyField": "props"
+    }
+  },
+  {
+    "id": "script-setup-typescript-104",
+    "group": "Generic components",
+    "name": "generic component with complex constraint",
+    "input": "<script setup lang=\"ts\" generic=\"FormShape extends object\">\nimport { ref } from 'vue'\n\ndefineProps<{\n  initialState: FormShape\n  onSubmit: (data: FormShape) => void\n}>()\n\nconst formData = ref<FormShape | null>(null)\n</script>\n\n<template>\n  <form @submit.prevent>\n    <slot :data=\"formData\" />\n  </form>\n</template>\n",
+    "errors": [],
+    "code": "import { defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { setInsertionState as _setInsertionState, createSlot as _createSlot, on as _on, withModifiers as _withModifiers, template as _template } from 'vue';\nconst t0 = _template(\"<form>\", 1)\nimport { ref } from 'vue'\n\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  props: {\n    initialState: { type: null, required: true },\n    onSubmit: { type: Function, required: true }\n  },\n  setup(__props: any) {\n\n\n\nconst formData = ref<FormShape | null>(null)\n\n\n  const n1 = t0()\n  _setInsertionState(n1)\n  const n0 = _createSlot(\"default\", { data: () => (formData.value) })\n  _on(n1, \"submit\", _withModifiers(() => {}, [\"prevent\"]))\n  return n1\n\n}\n\n})",
+    "bindings": {
+      "initialState": "props",
+      "onSubmit": "props",
+      "ref": "setup-const",
+      "formData": "setup-ref"
+    }
+  },
+  {
+    "id": "script-setup-typescript-105",
+    "group": "Generic components",
+    "name": "generic component with default type",
+    "input": "<script setup lang=\"ts\" generic=\"T = string\">\ndefineProps<{\n  value: T\n}>()\n</script>\n\n<template>\n  <div>{{ value }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  props: {\n    value: { type: null, required: true }\n  },\n  setup(__props: any) {\n\n\n\n\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _renderEffect(() => _setText(x0, _toDisplayString(__props.value)))\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "value": "props"
+    }
+  },
+  {
+    "id": "script-setup-typescript-106",
+    "group": "Generic components",
+    "name": "script setup generic",
+    "input": "<script setup lang=\"ts\" generic=\"T extends string | number\">\ndefineProps<{ value: T; list: T[] }>()\n</script>\n\n<template>\n  <div>{{ value }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  props: {\n    value: { type: null, required: true },\n    list: { type: Array, required: true }\n  },\n  setup(__props: any) {\n\n\n\n\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _renderEffect(() => _setText(x0, _toDisplayString(__props.value)))\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "value": "props",
+      "list": "props"
+    }
+  },
+  {
+    "id": "script-setup-typescript-107",
+    "group": "Generic components",
+    "name": "script setup generic multiple params",
+    "input": "<script setup lang=\"ts\" generic=\"T, U extends keyof T\">\ndefineProps<{ obj: T; key: U }>()\n</script>\n\n<template>\n  <div>{{ key }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  props: {\n    obj: { type: null, required: true },\n    key: { type: null, required: true }\n  },\n  setup(__props: any) {\n\n\n\n\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _renderEffect(() => _setText(x0, _toDisplayString(__props.key)))\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "obj": "props",
+      "key": "props"
+    }
+  },
+  {
+    "id": "script-setup-typescript-201",
+    "group": "Types in the script",
+    "name": "interface with callback function type",
+    "input": "<script setup lang=\"ts\">\ninterface Props {\n  refreshMethod: (loaded: Function) => Promise<void> | void;\n}\nconst props = defineProps<Props>();\n</script>\n\n<template>\n  <div @click=\"props.refreshMethod(() => {})\">Refresh</div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<div>Refresh\", 1)\ninterface Props {\n  refreshMethod: (loaded: Function) => Promise<void> | void;\n}\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  props: {\n    refreshMethod: { type: Function, required: true }\n  },\n  setup(__props: any) {\n\nconst props = __props;\n\n\n  const n0 = t0()\n  _on(n0, \"click\", () => (props.refreshMethod(() => {})))\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "refreshMethod": "props",
+      "props": "setup-reactive-const"
+    }
+  },
+  {
+    "id": "script-setup-typescript-202",
+    "group": "Types in the script",
+    "name": "interface with async callback",
+    "input": "<script setup lang=\"ts\">\ninterface Props {\n  onSubmit: (data: FormData) => Promise<void>;\n  onError?: (error: Error) => void;\n}\ndefineProps<Props>();\n</script>\n\n<template>\n  <form>Submit</form>\n</template>\n",
+    "errors": [],
+    "code": "import { defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { template as _template } from 'vue';\nconst t0 = _template(\"<form>Submit\", 3)\ninterface Props {\n  onSubmit: (data: FormData) => Promise<void>;\n  onError?: (error: Error) => void;\n}\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  props: {\n    onSubmit: { type: Function, required: true },\n    onError: { type: Function, required: false }\n  },\n  setup(__props: any) {\n\n\n\n\n  const n0 = t0()\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "onSubmit": "props",
+      "onError": "props"
+    }
+  },
+  {
+    "id": "script-setup-typescript-203",
+    "group": "Types in the script",
+    "name": "multiline union type definition",
+    "input": "<script setup lang=\"ts\">\ntype ButtonVariant =\n  | { type: 'link'; href: string }\n  | { type: 'button'; onClick: () => void };\n\nconst variant: ButtonVariant = { type: 'link', href: '/home' };\n</script>\n\n<template>\n  <div>{{ variant.type }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\ntype ButtonVariant =\n  | { type: 'link'; href: string }\n  | { type: 'button'; onClick: () => void };\n\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  setup(__props) {\n\nconst variant: ButtonVariant = { type: 'link', href: '/home' };\n\n\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _renderEffect(() => _setText(x0, _toDisplayString(variant.type)))\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "variant": "setup-const"
+    }
+  },
+  {
+    "id": "script-setup-typescript-204",
+    "group": "Types in the script",
+    "name": "multiline intersection type definition",
+    "input": "<script setup lang=\"ts\">\ntype Combined =\n  & { name: string }\n  & { age: number };\n\nconst data: Combined = { name: 'test', age: 10 };\n</script>\n\n<template>\n  <div>{{ data.name }} - {{ data.age }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\ntype Combined =\n  & { name: string }\n  & { age: number };\n\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  setup(__props) {\n\nconst data: Combined = { name: 'test', age: 10 };\n\n\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _renderEffect(() => {\n    const _data = data\n    _setText(x0, _toDisplayString(_data.name) + \" - \" + _toDisplayString(_data.age))\n  })\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "data": "setup-const"
+    }
+  },
+  {
+    "id": "script-setup-typescript-205",
+    "group": "Types in the script",
+    "name": "multiline string union type definition",
+    "input": "<script setup lang=\"ts\">\ntype Status =\n  | 'loading'\n  | 'success'\n  | 'error';\n\nconst status: Status = 'loading';\n</script>\n\n<template>\n  <div>{{ status }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\ntype Status =\n  | 'loading'\n  | 'success'\n  | 'error';\n\nconst status: Status = 'loading';\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  setup(__props) {\n\n\n\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _setText(x0, _toDisplayString(status))\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "status": "literal-const"
+    }
+  },
+  {
+    "id": "script-setup-typescript-206",
+    "group": "Types in the script",
+    "name": "type comparison should not be stripped",
+    "input": "<script setup>\nconst props = defineProps(['type'])\nconst isButton = props.type === 'button'\nconst isLink = props.type !== 'link'\n</script>\n\n<template>\n  <button v-if=\"isButton\">Button</button>\n  <a v-else-if=\"!isLink\" href=\"#\">Link</a>\n</template>\n",
+    "errors": [],
+    "code": "import { createIf as _createIf, template as _template } from 'vue';\nconst t0 = _template(\"<button>Button\", 3)\nconst t1 = _template(\"<a href=#>Link\", 3)\n\nexport default {\n  __name: 'test',\n  props: ['type'],\n  __vapor: true,\n  setup(__props) {\n\nconst props = __props\nconst isButton = props.type === 'button'\nconst isLink = props.type !== 'link'\n\n\n  const n0 = _createIf(() => (isButton), () => {\n    const n2 = t0()\n    return n2\n  }, () => _createIf(() => (!isLink), () => {\n    const n4 = t1()\n    return n4\n  }, null, 33 /* TRUE_SINGLE_ROOT, TRUE_NO_SCOPE */), 301 /* TRUE_SINGLE_ROOT, FALSE_ELSE_IF, TRUE_NO_SCOPE, KEYED_INDEX_0 */)\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "type": "props",
+      "props": "setup-reactive-const",
+      "isButton": "setup-const",
+      "isLink": "setup-const"
+    }
+  },
+  {
+    "id": "script-setup-typescript-207",
+    "group": "Types in the script",
+    "name": "type keyword in conditional",
+    "input": "<script setup lang=\"ts\">\ninterface Item {\n  type: string;\n  value: number;\n}\nconst props = defineProps<{ item: Item }>()\n</script>\n\n<template>\n  <div v-if=\"item.type === 'special'\">{{ item.value }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createIf as _createIf, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\ninterface Item {\n  type: string;\n  value: number;\n}\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  props: {\n    item: { type: Object, required: true }\n  },\n  setup(__props: any) {\n\nconst props = __props\n\n\n  const n0 = _createIf(() => (__props.item.type === 'special'), () => {\n    const n2 = t0()\n    const x2 = _txt(n2)\n    _renderEffect(() => _setText(x2, _toDisplayString(__props.item.value)))\n    return n2\n  })\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "item": "props",
+      "props": "setup-reactive-const"
+    }
+  },
+  {
+    "id": "script-setup-typescript-208",
+    "group": "Types in the script",
+    "name": "generic function call should be stripped",
+    "input": "<script setup lang=\"ts\">\nimport { useStore } from 'vuex'\n\ninterface RootState {\n  count: number\n}\n\nconst store = useStore<RootState>()\n</script>\n\n<template>\n  <div>{{ store.state.count }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { txt as _txt, unref as _unref, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\nimport { useStore } from 'vuex'\n\ninterface RootState {\n  count: number\n}\n\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  setup(__props) {\n\nconst store = useStore<RootState>()\n\n\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _renderEffect(() => _setText(x0, _toDisplayString(_unref(store).state.count)))\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "useStore": "setup-maybe-ref",
+      "store": "setup-maybe-ref"
+    }
+  },
+  {
+    "id": "script-setup-typescript-209",
+    "group": "Types in the script",
+    "name": "ref with generic type should be stripped",
+    "input": "<script setup lang=\"ts\">\nimport { ref } from 'vue'\n\ninterface User {\n  name: string\n  age: number\n}\n\nconst user = ref<User | null>(null)\nconst users = ref<User[]>([])\n</script>\n\n<template>\n  <div v-if=\"user\">{{ user.name }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createIf as _createIf, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\nimport { ref } from 'vue'\n\ninterface User {\n  name: string\n  age: number\n}\n\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  setup(__props) {\n\nconst user = ref<User | null>(null)\nconst users = ref<User[]>([])\n\n\n  const n0 = _createIf(() => (user.value), () => {\n    const n2 = t0()\n    const x2 = _txt(n2)\n    _renderEffect(() => _setText(x2, _toDisplayString(user.value.name)))\n    return n2\n  })\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "ref": "setup-const",
+      "user": "setup-ref",
+      "users": "setup-ref"
+    }
+  },
+  {
+    "id": "script-setup-typescript-301",
+    "group": "Types in the template",
+    "name": "arrow function with typed parameters in template",
+    "input": "<script setup lang=\"ts\">\nimport { ref } from 'vue'\nconst items = ref([1, 2, 3])\n</script>\n\n<template>\n  <div>\n    {{ items.filter((x: number) => x > 1) }}\n  </div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\nimport { ref } from 'vue'\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  setup(__props) {\n\nconst items = ref([1, 2, 3])\n\n\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _renderEffect(() => _setText(x0, _toDisplayString(items.value.filter((x: number) => x > 1))))\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "ref": "setup-const",
+      "items": "setup-ref"
+    }
+  },
+  {
+    "id": "script-setup-typescript-302",
+    "group": "Types in the template",
+    "name": "callback with typed parameters",
+    "input": "<script setup lang=\"ts\">\ninterface Item {\n  id: number\n  name: string\n}\nconst items: Item[] = []\n</script>\n\n<template>\n  <div>\n    {{ items.map((item: Item) => item.name).join(', ') }}\n  </div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\ninterface Item {\n  id: number\n  name: string\n}\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  setup(__props) {\n\nconst items: Item[] = []\n\n\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _renderEffect(() => _setText(x0, _toDisplayString(items.map((item: Item) => item.name).join(', '))))\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "items": "setup-const"
+    }
+  }
+]

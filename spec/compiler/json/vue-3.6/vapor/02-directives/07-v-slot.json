@@ -1,0 +1,518 @@
+[
+  {
+    "id": "v-slot-101",
+    "group": "Default slot",
+    "name": "default slot with element",
+    "input": "<MyComponent><div>content</div></MyComponent>",
+    "errors": [],
+    "code": "import { createAssetComponent as _createAssetComponent, template as _template } from 'vue';\nconst t0 = _template(\"<div>content\", 2)\n\nexport function render(_ctx) {\n  const n1 = _createAssetComponent(\"MyComponent\", null, () => {\n    const n0 = t0()\n    return n0\n  }, true)\n  return n1\n}"
+  },
+  {
+    "id": "v-slot-102",
+    "group": "Default slot",
+    "name": "default slot with interpolation",
+    "input": "<MyComponent>{{ msg }}</MyComponent>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createAssetComponent as _createAssetComponent, template as _template } from 'vue';\nconst t0 = _template(\" \")\n\nexport function render(_ctx) {\n  const n1 = _createAssetComponent(\"MyComponent\", null, () => {\n    const n0 = t0()\n    _renderEffect(() => _setText(n0, _toDisplayString(_ctx.msg)))\n    return n0\n  }, true)\n  return n1\n}"
+  },
+  {
+    "id": "v-slot-103",
+    "group": "Default slot",
+    "name": "default slot multiple children",
+    "input": "<MyComponent><div>A</div><div>B</div></MyComponent>",
+    "errors": [],
+    "code": "import { createAssetComponent as _createAssetComponent, template as _template } from 'vue';\nconst t0 = _template(\"<div>A</div>\", 2)\nconst t1 = _template(\"<div>B\", 2)\n\nexport function render(_ctx) {\n  const n2 = _createAssetComponent(\"MyComponent\", null, () => {\n    const n0 = t0()\n    const n1 = t1()\n    return [n0, n1]\n  }, true)\n  return n2\n}"
+  },
+  {
+    "id": "v-slot-104",
+    "group": "Default slot",
+    "name": "default slot explicit",
+    "input": "<MyComponent><template #default>Default</template></MyComponent>",
+    "errors": [],
+    "code": "import { createAssetComponent as _createAssetComponent, template as _template } from 'vue';\nconst t0 = _template(\"Default\", 2)\n\nexport function render(_ctx) {\n  const n2 = _createAssetComponent(\"MyComponent\", null, () => {\n    const n0 = t0()\n    return n0\n  }, true)\n  return n2\n}"
+  },
+  {
+    "id": "v-slot-201",
+    "group": "Named slots",
+    "name": "named slot",
+    "input": "<MyComponent><template #header>Header</template></MyComponent>",
+    "errors": [],
+    "code": "import { createAssetComponent as _createAssetComponent, template as _template } from 'vue';\nconst t0 = _template(\"Header\", 2)\n\nexport function render(_ctx) {\n  const n2 = _createAssetComponent(\"MyComponent\", null, {\n    \"header\": () => {\n      const n0 = t0()\n      return n0\n    }\n  }, true)\n  return n2\n}"
+  },
+  {
+    "id": "v-slot-202",
+    "group": "Named slots",
+    "name": "named slot v-slot syntax",
+    "input": "<MyComponent><template v-slot:header>Header</template></MyComponent>",
+    "errors": [],
+    "code": "import { createAssetComponent as _createAssetComponent, template as _template } from 'vue';\nconst t0 = _template(\"Header\", 2)\n\nexport function render(_ctx) {\n  const n2 = _createAssetComponent(\"MyComponent\", null, {\n    \"header\": () => {\n      const n0 = t0()\n      return n0\n    }\n  }, true)\n  return n2\n}"
+  },
+  {
+    "id": "v-slot-203",
+    "group": "Named slots",
+    "name": "multiple named slots",
+    "input": "<MyComponent><template #header>H</template><template #footer>F</template></MyComponent>",
+    "errors": [],
+    "code": "import { createAssetComponent as _createAssetComponent, template as _template } from 'vue';\nconst t0 = _template(\"H\", 2)\nconst t1 = _template(\"F\", 2)\n\nexport function render(_ctx) {\n  const n4 = _createAssetComponent(\"MyComponent\", null, {\n    \"header\": () => {\n      const n0 = t0()\n      return n0\n    },\n    \"footer\": () => {\n      const n2 = t1()\n      return n2\n    }\n  }, true)\n  return n4\n}"
+  },
+  {
+    "id": "v-slot-204",
+    "group": "Named slots",
+    "name": "dotted named slots",
+    "input": "<MyComponent><template #item.alpha=\"{ value }\">{{ value }}</template><template #item.beta=\"{ value }\">{{ value }}</template><template #item.gamma=\"{ item }\">{{ item }}</template></MyComponent>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createAssetComponent as _createAssetComponent, template as _template } from 'vue';\nconst t0 = _template(\" \")\n\nexport function render(_ctx) {\n  const n6 = _createAssetComponent(\"MyComponent\", null, {\n    \"item.alpha\": (_slotProps0) => {\n      const n0 = t0()\n      _renderEffect(() => _setText(n0, _toDisplayString(_slotProps0.value)))\n      return n0\n    },\n    \"item.beta\": (_slotProps0) => {\n      const n2 = t0()\n      _renderEffect(() => _setText(n2, _toDisplayString(_slotProps0.value)))\n      return n2\n    },\n    \"item.gamma\": (_slotProps0) => {\n      const n4 = t0()\n      _renderEffect(() => _setText(n4, _toDisplayString(_slotProps0.item)))\n      return n4\n    }\n  }, true)\n  return n6\n}"
+  },
+  {
+    "id": "v-slot-205",
+    "group": "Named slots",
+    "name": "named slot with default",
+    "input": "<MyComponent><template #header>Header</template>Default content</MyComponent>",
+    "errors": [],
+    "code": "import { createAssetComponent as _createAssetComponent, template as _template } from 'vue';\nconst t0 = _template(\"Header\", 2)\nconst t1 = _template(\"Default content\", 2)\n\nexport function render(_ctx) {\n  const n3 = _createAssetComponent(\"MyComponent\", null, {\n    \"header\": () => {\n      const n0 = t0()\n      return n0\n    },\n    \"default\": () => {\n      const n2 = t1()\n      return n2\n    }\n  }, true)\n  return n3\n}"
+  },
+  {
+    "id": "v-slot-206",
+    "group": "Named slots",
+    "name": "multiple slots",
+    "input": "<MyComponent>\n  <template #header>Header</template>\n  <template #footer>Footer</template>\n</MyComponent>",
+    "errors": [],
+    "code": "import { createAssetComponent as _createAssetComponent, template as _template } from 'vue';\nconst t0 = _template(\"Header\", 2)\nconst t1 = _template(\"Footer\", 2)\n\nexport function render(_ctx) {\n  const n4 = _createAssetComponent(\"MyComponent\", null, {\n    \"header\": () => {\n      const n0 = t0()\n      return n0\n    },\n    \"footer\": () => {\n      const n2 = t1()\n      return n2\n    }\n  }, true)\n  return n4\n}"
+  },
+  {
+    "id": "v-slot-301",
+    "group": "Scoped slots",
+    "name": "scoped slot",
+    "input": "<MyComponent v-slot=\"{ item }\">{{ item }}</MyComponent>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createAssetComponent as _createAssetComponent, template as _template } from 'vue';\nconst t0 = _template(\" \")\n\nexport function render(_ctx) {\n  const n1 = _createAssetComponent(\"MyComponent\", null, (_slotProps0) => {\n    const n0 = t0()\n    _renderEffect(() => _setText(n0, _toDisplayString(_slotProps0.item)))\n    return n0\n  }, true)\n  return n1\n}"
+  },
+  {
+    "id": "v-slot-302",
+    "group": "Scoped slots",
+    "name": "scoped slot with props",
+    "input": "<MyComponent v-slot=\"slotProps\">{{ slotProps.item }}</MyComponent>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createAssetComponent as _createAssetComponent, template as _template } from 'vue';\nconst t0 = _template(\" \")\n\nexport function render(_ctx) {\n  const n1 = _createAssetComponent(\"MyComponent\", null, (slotProps) => {\n    const n0 = t0()\n    _renderEffect(() => _setText(n0, _toDisplayString(slotProps.item)))\n    return n0\n  }, true)\n  return n1\n}"
+  },
+  {
+    "id": "v-slot-303",
+    "group": "Scoped slots",
+    "name": "named scoped slot",
+    "input": "<MyComponent><template #item=\"{ data }\">{{ data }}</template></MyComponent>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createAssetComponent as _createAssetComponent, template as _template } from 'vue';\nconst t0 = _template(\" \")\n\nexport function render(_ctx) {\n  const n2 = _createAssetComponent(\"MyComponent\", null, {\n    \"item\": (_slotProps0) => {\n      const n0 = t0()\n      _renderEffect(() => _setText(n0, _toDisplayString(_slotProps0.data)))\n      return n0\n    }\n  }, true)\n  return n2\n}"
+  },
+  {
+    "id": "v-slot-304",
+    "group": "Scoped slots",
+    "name": "scoped slot destructure",
+    "input": "<MyComponent v-slot=\"{ item, index }\">{{ index }}: {{ item }}</MyComponent>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createAssetComponent as _createAssetComponent, template as _template } from 'vue';\nconst t0 = _template(\" \")\n\nexport function render(_ctx) {\n  const n3 = _createAssetComponent(\"MyComponent\", null, (_slotProps0) => {\n    const n0 = t0()\n    _renderEffect(() => _setText(n0, _toDisplayString(_slotProps0.index) + \": \" + _toDisplayString(_slotProps0.item)))\n    return n0\n  }, true)\n  return n3\n}"
+  },
+  {
+    "id": "v-slot-305",
+    "group": "Scoped slots",
+    "name": "scoped slot default value",
+    "input": "<MyComponent v-slot=\"{ item = defaultItem }\">{{ item }}</MyComponent>",
+    "errors": [],
+    "code": "import { getDefaultValue as _getDefaultValue, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createAssetComponent as _createAssetComponent, template as _template } from 'vue';\nconst t0 = _template(\" \")\n\nexport function render(_ctx) {\n  const n1 = _createAssetComponent(\"MyComponent\", null, (_slotProps0) => {\n    const n0 = t0()\n    _renderEffect(() => _setText(n0, _toDisplayString(_getDefaultValue(_slotProps0.item, () => (_ctx.defaultItem)))))\n    return n0\n  }, true)\n  return n1\n}"
+  },
+  {
+    "id": "v-slot-306",
+    "group": "Scoped slots",
+    "name": "scoped slot nested destructure",
+    "input": "<MyComponent v-slot=\"{ user: { name } }\">{{ name }}</MyComponent>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createAssetComponent as _createAssetComponent, template as _template } from 'vue';\nconst t0 = _template(\" \")\n\nexport function render(_ctx) {\n  const n1 = _createAssetComponent(\"MyComponent\", null, (_slotProps0) => {\n    const n0 = t0()\n    _renderEffect(() => _setText(n0, _toDisplayString(_slotProps0.user.name)))\n    return n0\n  }, true)\n  return n1\n}"
+  },
+  {
+    "id": "v-slot-307",
+    "group": "Scoped slots",
+    "name": "v-slot on component",
+    "input": "<MyComponent v-slot>Default</MyComponent>",
+    "errors": [],
+    "code": "import { createAssetComponent as _createAssetComponent, template as _template } from 'vue';\nconst t0 = _template(\"Default\", 2)\n\nexport function render(_ctx) {\n  const n1 = _createAssetComponent(\"MyComponent\", null, () => {\n    const n0 = t0()\n    return n0\n  }, true)\n  return n1\n}"
+  },
+  {
+    "id": "v-slot-308",
+    "group": "Scoped slots",
+    "name": "v-slot named on component",
+    "input": "<MyComponent v-slot:header=\"{ title }\">{{ title }}</MyComponent>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createAssetComponent as _createAssetComponent, template as _template } from 'vue';\nconst t0 = _template(\" \")\n\nexport function render(_ctx) {\n  const n1 = _createAssetComponent(\"MyComponent\", null, {\n    \"header\": (_slotProps0) => {\n      const n0 = t0()\n      _renderEffect(() => _setText(n0, _toDisplayString(_slotProps0.title)))\n      return n0\n    }\n  }, true)\n  return n1\n}"
+  },
+  {
+    "id": "v-slot-401",
+    "group": "Dynamic slots",
+    "name": "dynamic slot name",
+    "input": "<MyComponent><template #[slotName]>content</template></MyComponent>",
+    "errors": [],
+    "code": "import { createAssetComponent as _createAssetComponent, template as _template } from 'vue';\nconst t0 = _template(\"content\", 2)\n\nexport function render(_ctx) {\n  let s\n  const n2 = _createAssetComponent(\"MyComponent\", null, {\n    $: [\n      () => ({\n        name: _ctx.slotName,\n        fn: s || (s = () => {\n          const n0 = t0()\n          return n0\n        })\n      })\n    ]\n  }, true)\n  return n2\n}"
+  },
+  {
+    "id": "v-slot-402",
+    "group": "Dynamic slots",
+    "name": "dynamic slot name with scoped",
+    "input": "<MyComponent><template #[slotName]=\"props\">{{ props }}</template></MyComponent>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createAssetComponent as _createAssetComponent, template as _template } from 'vue';\nconst t0 = _template(\" \")\n\nexport function render(_ctx) {\n  let s\n  const n2 = _createAssetComponent(\"MyComponent\", null, {\n    $: [\n      () => ({\n        name: _ctx.slotName,\n        fn: s || (s = (props) => {\n          const n0 = t0()\n          _renderEffect(() => _setText(n0, _toDisplayString(props)))\n          return n0\n        })\n      })\n    ]\n  }, true)\n  return n2\n}"
+  },
+  {
+    "id": "v-slot-403",
+    "group": "Dynamic slots",
+    "name": "conditional named slot with default",
+    "input": "<MyComponent>Default content<template #header v-if=\"show\">Header</template></MyComponent>",
+    "errors": [],
+    "code": "import { createAssetComponent as _createAssetComponent, template as _template } from 'vue';\nconst t0 = _template(\"Default content\", 2)\nconst t1 = _template(\"Header\", 2)\n\nexport function render(_ctx) {\n  let s\n  const n3 = _createAssetComponent(\"MyComponent\", null, {\n    \"default\": () => {\n      const n0 = t0()\n      return n0\n    },\n    $: [\n      () => (_ctx.show\n        ? {\n          name: \"header\",\n          fn: s || (s = () => {\n            const n1 = t1()\n            return n1\n          })\n        }\n        : void 0)\n    ]\n  }, true)\n  return n3\n}"
+  },
+  {
+    "id": "v-slot-404",
+    "group": "Dynamic slots",
+    "name": "slot with v-for",
+    "input": "<MyComponent><template #item v-for=\"item in items\" :key=\"item.id\">{{ item }}</template></MyComponent>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createForSlots as _createForSlots, createAssetComponent as _createAssetComponent, template as _template } from 'vue';\nconst t0 = _template(\" \")\n\nexport function render(_ctx) {\n  const n2 = _createAssetComponent(\"MyComponent\", null, {\n    $: [\n      _createForSlots(() => (_ctx.items), (_for_item0) => () => {\n        const n0 = t0()\n        _renderEffect(() => _setText(n0, _toDisplayString(_for_item0.value)))\n        return n0\n      }, (item) => (\"item\"), (item) => (item.id))\n    ]\n  }, true)\n  return n2\n}"
+  },
+  {
+    "id": "v-slot-501",
+    "group": "Nested and built-in components",
+    "name": "nested components with slots",
+    "input": "<Outer><template #default><Inner><template #content>Nested</template></Inner></template></Outer>",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, createComponentWithFallback as _createComponentWithFallback, createAssetComponent as _createAssetComponent, template as _template } from 'vue';\nconst t0 = _template(\"Nested\", 2)\n\nexport function render(_ctx) {\n  const _component_Inner = _resolveComponent(\"Inner\")\n  const n4 = _createAssetComponent(\"Outer\", null, () => {\n    const n2 = _createComponentWithFallback(_component_Inner, null, {\n      \"content\": () => {\n        const n0 = t0()\n        return n0\n      }\n    }, 2 /* SLOT */)\n    return n2\n  }, true)\n  return n4\n}"
+  },
+  {
+    "id": "v-slot-502",
+    "group": "Nested and built-in components",
+    "name": "Transition slot",
+    "input": "<Transition><div v-if=\"show\">Content</div></Transition>",
+    "errors": [],
+    "code": "import { VaporTransition as _VaporTransition, createIf as _createIf, extend as _extend, createComponent as _createComponent, template as _template } from 'vue';\nconst t0 = _template(\"<div>Content\", 3)\n\nexport function render(_ctx) {\n  const n3 = _createComponent(_VaporTransition, null, _extend(() => {\n    const n0 = _createIf(() => (_ctx.show), () => {\n      const n2 = t0()\n      return n2\n    }, null, 129 /* TRUE_SINGLE_ROOT, SLOT_ROOT */)\n    return n0\n  }, { _: 1 /* NON_STABLE */ }), true)\n  return n3\n}"
+  },
+  {
+    "id": "v-slot-503",
+    "group": "Nested and built-in components",
+    "name": "KeepAlive in a slot",
+    "input": "<div><KeepAlive><component :is=\"current\" /></KeepAlive></div>",
+    "errors": [],
+    "code": "import { setInsertionState as _setInsertionState, VaporKeepAlive as _VaporKeepAlive, createDynamicComponent as _createDynamicComponent, extend as _extend, createComponent as _createComponent, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n2 = t0()\n  _setInsertionState(n2)\n  const n1 = _createComponent(_VaporKeepAlive, null, _extend(() => {\n    const n0 = _createDynamicComponent(() => (_ctx.current), null, null, 5 /* SINGLE_ROOT, SLOT_ROOT */)\n    return n0\n  }, { _: 1 /* NON_STABLE */ }))\n  return n2\n}"
+  },
+  {
+    "id": "v-slot-504",
+    "group": "Nested and built-in components",
+    "name": "Teleport in a slot",
+    "input": "<div><Teleport to=\"body\"><span /></Teleport></div>",
+    "errors": [],
+    "code": "import { setInsertionState as _setInsertionState, VaporTeleport as _VaporTeleport, createComponent as _createComponent, template as _template } from 'vue';\nconst t0 = _template(\"<span>\", 2)\nconst t1 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n2 = t1()\n  _setInsertionState(n2)\n  const n1 = _createComponent(_VaporTeleport, { to: \"body\" }, () => {\n    const n0 = t0()\n    return n0\n  })\n  return n2\n}"
+  },
+  {
+    "id": "v-slot-505",
+    "group": "Nested and built-in components",
+    "name": "Suspense in a slot",
+    "input": "<div><Suspense><AsyncComponent /></Suspense></div>",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, setInsertionState as _setInsertionState, Suspense as _Suspense, createComponentWithFallback as _createComponentWithFallback, createComponent as _createComponent, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const _component_AsyncComponent = _resolveComponent(\"AsyncComponent\")\n  const n2 = t0()\n  _setInsertionState(n2)\n  const n1 = _createComponent(_Suspense, null, () => {\n    const n0 = _createComponentWithFallback(_component_AsyncComponent)\n    return n0\n  })\n  return n2\n}"
+  },
+  {
+    "id": "v-slot-506",
+    "group": "Nested and built-in components",
+    "name": "Suspense slots",
+    "input": "<Suspense><template #default><AsyncComponent /></template><template #fallback>Loading...</template></Suspense>",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, Suspense as _Suspense, createComponentWithFallback as _createComponentWithFallback, createComponent as _createComponent, template as _template } from 'vue';\nconst t0 = _template(\"Loading...\", 2)\n\nexport function render(_ctx) {\n  const _component_AsyncComponent = _resolveComponent(\"AsyncComponent\")\n  const n4 = _createComponent(_Suspense, null, {\n    \"default\": () => {\n      const n0 = _createComponentWithFallback(_component_AsyncComponent, null, null, 2 /* SLOT */)\n      return n0\n    },\n    \"fallback\": () => {\n      const n2 = t0()\n      return n2\n    }\n  }, true)\n  return n4\n}"
+  },
+  {
+    "id": "v-slot-601",
+    "group": "Slot outlets",
+    "name": "nested slot outlet",
+    "input": "<div><slot :row=\"item\" :index=\"i\"></slot></div>",
+    "errors": [],
+    "code": "import { setInsertionState as _setInsertionState, createSlot as _createSlot, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n1 = t0()\n  _setInsertionState(n1)\n  const n0 = _createSlot(\"default\", {\n    row: () => (_ctx.item),\n    index: () => (_ctx.i)\n  })\n  return n1\n}"
+  },
+  {
+    "id": "v-slot-602",
+    "group": "Slot outlets",
+    "name": "slot element",
+    "input": "<slot></slot>",
+    "errors": [],
+    "code": "import { createSlot as _createSlot } from 'vue';\n\nexport function render(_ctx) {\n  const n0 = _createSlot()\n  return n0\n}"
+  },
+  {
+    "id": "v-slot-603",
+    "group": "Slot outlets",
+    "name": "slot with name",
+    "input": "<slot name=\"header\"></slot>",
+    "errors": [],
+    "code": "import { createSlot as _createSlot } from 'vue';\n\nexport function render(_ctx) {\n  const n0 = _createSlot(\"header\")\n  return n0\n}"
+  },
+  {
+    "id": "v-slot-604",
+    "group": "Slot outlets",
+    "name": "slot with fallback",
+    "input": "<slot>fallback content</slot>",
+    "errors": [],
+    "code": "import { createSlot as _createSlot, template as _template } from 'vue';\nconst t0 = _template(\"fallback content\", 2)\n\nexport function render(_ctx) {\n  const n0 = _createSlot(\"default\", null, () => {\n    const n2 = t0()\n    return n2\n  })\n  return n0\n}"
+  },
+  {
+    "id": "v-slot-605",
+    "group": "Slot outlets",
+    "name": "slot with camelized prop",
+    "input": "<slot :slot-key=\"slotValue\"></slot>",
+    "errors": [],
+    "code": "import { createSlot as _createSlot } from 'vue';\n\nexport function render(_ctx) {\n  const n0 = _createSlot(\"default\", { slotKey: () => (_ctx.slotValue) })\n  return n0\n}"
+  },
+  {
+    "id": "v-slot-901",
+    "group": "Errors",
+    "name": "v-slot on component with children",
+    "input": "<Comp v-slot:header><template #default></template></Comp>",
+    "errors": [
+      {
+        "code": "X_V_SLOT_MIXED_SLOT_USAGE",
+        "message": "Mixed v-slot usage on both the component and nested <template>. When there are multiple named slots, all slots should use <template> syntax to avoid scope ambiguity.",
+        "start": 6,
+        "end": 19
+      }
+    ]
+  },
+  {
+    "id": "v-slot-902",
+    "group": "Errors",
+    "name": "v-slot extraneous default slot children",
+    "input": "<Comp v-slot>text<template #header></template></Comp>",
+    "errors": [
+      {
+        "code": "X_V_SLOT_MIXED_SLOT_USAGE",
+        "message": "Mixed v-slot usage on both the component and nested <template>. When there are multiple named slots, all slots should use <template> syntax to avoid scope ambiguity.",
+        "start": 6,
+        "end": 12
+      }
+    ]
+  },
+  {
+    "id": "v-slot-903",
+    "group": "Errors",
+    "name": "v-slot duplicate slot names",
+    "input": "<Comp><template #header></template><template #header></template></Comp>",
+    "errors": [
+      {
+        "code": "X_V_SLOT_DUPLICATE_SLOT_NAMES",
+        "message": "Duplicate slot names found. ",
+        "start": 45,
+        "end": 52
+      }
+    ]
+  },
+  {
+    "id": "v-slot-904",
+    "group": "Errors",
+    "name": "v-slot named default in shorthand",
+    "input": "<Comp v-slot:default=\"{ item }\"><template #default></template></Comp>",
+    "errors": [
+      {
+        "code": "X_V_SLOT_MIXED_SLOT_USAGE",
+        "message": "Mixed v-slot usage on both the component and nested <template>. When there are multiple named slots, all slots should use <template> syntax to avoid scope ambiguity.",
+        "start": 6,
+        "end": 31
+      }
+    ]
+  },
+  {
+    "id": "v-slot-905",
+    "group": "Errors",
+    "name": "v-slot directive",
+    "input": "<template v-slot:header></template>",
+    "errors": [
+      {
+        "code": "X_V_SLOT_MISPLACED",
+        "message": "v-slot can only be used on components or <template> tags.",
+        "start": 10,
+        "end": 23
+      }
+    ]
+  },
+  {
+    "id": "v-slot-906",
+    "group": "Errors",
+    "name": "v-slot shorthand",
+    "input": "<template #header></template>",
+    "errors": [
+      {
+        "code": "X_V_SLOT_MISPLACED",
+        "message": "v-slot can only be used on components or <template> tags.",
+        "start": 10,
+        "end": 17
+      }
+    ]
+  },
+  {
+    "id": "v-slot-907",
+    "group": "Errors",
+    "name": "v-slot default",
+    "input": "<template v-slot></template>",
+    "errors": [
+      {
+        "code": "X_V_SLOT_MISPLACED",
+        "message": "v-slot can only be used on components or <template> tags.",
+        "start": 10,
+        "end": 16
+      }
+    ]
+  },
+  {
+    "id": "v-slot-908",
+    "group": "Errors",
+    "name": "v-slot default shorthand",
+    "input": "<template #default></template>",
+    "errors": [
+      {
+        "code": "X_V_SLOT_MISPLACED",
+        "message": "v-slot can only be used on components or <template> tags.",
+        "start": 10,
+        "end": 18
+      }
+    ]
+  },
+  {
+    "id": "v-slot-909",
+    "group": "Errors",
+    "name": "v-slot with scope",
+    "input": "<template v-slot:default=\"slotProps\"></template>",
+    "errors": [
+      {
+        "code": "X_V_SLOT_MISPLACED",
+        "message": "v-slot can only be used on components or <template> tags.",
+        "start": 10,
+        "end": 36
+      }
+    ]
+  },
+  {
+    "id": "v-slot-910",
+    "group": "Errors",
+    "name": "v-slot shorthand with scope",
+    "input": "<template #default=\"{ item }\"></template>",
+    "errors": [
+      {
+        "code": "X_V_SLOT_MISPLACED",
+        "message": "v-slot can only be used on components or <template> tags.",
+        "start": 10,
+        "end": 29
+      }
+    ]
+  },
+  {
+    "id": "v-slot-911",
+    "group": "Errors",
+    "name": "v-slot with destructuring",
+    "input": "<template #default=\"{ item, index }\"></template>",
+    "errors": [
+      {
+        "code": "X_V_SLOT_MISPLACED",
+        "message": "v-slot can only be used on components or <template> tags.",
+        "start": 10,
+        "end": 36
+      }
+    ]
+  },
+  {
+    "id": "v-slot-912",
+    "group": "Errors",
+    "name": "v-slot with nested destructuring",
+    "input": "<template #default=\"{ user: { name } }\"></template>",
+    "errors": [
+      {
+        "code": "X_V_SLOT_MISPLACED",
+        "message": "v-slot can only be used on components or <template> tags.",
+        "start": 10,
+        "end": 39
+      }
+    ]
+  },
+  {
+    "id": "v-slot-913",
+    "group": "Errors",
+    "name": "v-slot with default value",
+    "input": "<template #default=\"{ item = {} }\"></template>",
+    "errors": [
+      {
+        "code": "X_V_SLOT_MISPLACED",
+        "message": "v-slot can only be used on components or <template> tags.",
+        "start": 10,
+        "end": 34
+      }
+    ]
+  },
+  {
+    "id": "v-slot-914",
+    "group": "Errors",
+    "name": "v-slot with rest",
+    "input": "<template #default=\"{ item, ...rest }\"></template>",
+    "errors": [
+      {
+        "code": "X_V_SLOT_MISPLACED",
+        "message": "v-slot can only be used on components or <template> tags.",
+        "start": 10,
+        "end": 38
+      }
+    ]
+  },
+  {
+    "id": "v-slot-915",
+    "group": "Errors",
+    "name": "v-slot with dynamic name",
+    "input": "<template v-slot:[slotName]=\"props\"></template>",
+    "errors": [
+      {
+        "code": "X_V_SLOT_MISPLACED",
+        "message": "v-slot can only be used on components or <template> tags.",
+        "start": 10,
+        "end": 35
+      }
+    ]
+  },
+  {
+    "id": "v-slot-916",
+    "group": "Errors",
+    "name": "v-slot shorthand with dynamic name",
+    "input": "<template #[slotName]=\"props\"></template>",
+    "errors": [
+      {
+        "code": "X_V_SLOT_MISPLACED",
+        "message": "v-slot can only be used on components or <template> tags.",
+        "start": 10,
+        "end": 29
+      }
+    ]
+  },
+  {
+    "id": "v-slot-917",
+    "group": "Errors",
+    "name": "v-slot wrong placement",
+    "input": "<div v-slot:header></div>",
+    "errors": [
+      {
+        "code": "X_V_SLOT_MISPLACED",
+        "message": "v-slot can only be used on components or <template> tags.",
+        "start": 5,
+        "end": 18
+      }
+    ]
+  },
+  {
+    "id": "v-slot-918",
+    "group": "Errors",
+    "name": "v-slot on native element",
+    "input": "<div #header></div>",
+    "errors": [
+      {
+        "code": "X_V_SLOT_MISPLACED",
+        "message": "v-slot can only be used on components or <template> tags.",
+        "start": 5,
+        "end": 12
+      }
+    ]
+  }
+]

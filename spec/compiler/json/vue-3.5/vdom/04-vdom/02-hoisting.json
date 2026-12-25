@@ -1,0 +1,146 @@
+[
+  {
+    "id": "hoisting-101",
+    "group": "Static elements",
+    "name": "static element",
+    "input": "<div>static</div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, \"static\"))\n}"
+  },
+  {
+    "id": "hoisting-102",
+    "group": "Static elements",
+    "name": "static with class",
+    "input": "<div class=\"container\">static</div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", { class: \"container\" }, \"static\"))\n}"
+  },
+  {
+    "id": "hoisting-103",
+    "group": "Static elements",
+    "name": "static with multiple attrs",
+    "input": "<div id=\"app\" class=\"container\">static</div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    id: \"app\",\n    class: \"container\"\n  }, \"static\"))\n}"
+  },
+  {
+    "id": "hoisting-104",
+    "group": "Static elements",
+    "name": "static nested",
+    "input": "<div><span>static</span></div>",
+    "errors": [],
+    "code": "import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _createElementVNode(\"span\", null, \"static\")\n  ]))\n}"
+  },
+  {
+    "id": "hoisting-105",
+    "group": "Static elements",
+    "name": "single static child optimization",
+    "input": "<div><span>only child</span></div>",
+    "errors": [],
+    "code": "import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _createElementVNode(\"span\", null, \"only child\")\n  ]))\n}"
+  },
+  {
+    "id": "hoisting-106",
+    "group": "Static elements",
+    "name": "multiple static children",
+    "input": "<div><span>a</span><span>b</span><span>c</span></div>",
+    "errors": [],
+    "code": "import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _createElementVNode(\"span\", null, \"a\"),\n    _createElementVNode(\"span\", null, \"b\"),\n    _createElementVNode(\"span\", null, \"c\")\n  ]))\n}"
+  },
+  {
+    "id": "hoisting-201",
+    "group": "Next to dynamic content",
+    "name": "static sibling of dynamic",
+    "input": "<div><span>static</span><span>{{ dynamic }}</span></div>",
+    "errors": [],
+    "code": "import { createElementVNode as _createElementVNode, toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _createElementVNode(\"span\", null, \"static\"),\n    _createElementVNode(\"span\", null, _toDisplayString(_ctx.dynamic), 1 /* TEXT */)\n  ]))\n}"
+  },
+  {
+    "id": "hoisting-202",
+    "group": "Next to dynamic content",
+    "name": "static parent dynamic child",
+    "input": "<div class=\"container\"><span>{{ msg }}</span></div>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", { class: \"container\" }, [\n    _createElementVNode(\"span\", null, _toDisplayString(_ctx.msg), 1 /* TEXT */)\n  ]))\n}"
+  },
+  {
+    "id": "hoisting-203",
+    "group": "Next to dynamic content",
+    "name": "dynamic parent static children",
+    "input": "<div :class=\"cls\"><span>a</span><span>b</span></div>",
+    "errors": [],
+    "code": "import { createElementVNode as _createElementVNode, normalizeClass as _normalizeClass, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    class: _normalizeClass(_ctx.cls)\n  }, [\n    _createElementVNode(\"span\", null, \"a\"),\n    _createElementVNode(\"span\", null, \"b\")\n  ], 2 /* CLASS */))\n}"
+  },
+  {
+    "id": "hoisting-204",
+    "group": "Next to dynamic content",
+    "name": "dynamic attribute",
+    "input": "<div :id=\"dynamicId\">content</div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", { id: _ctx.dynamicId }, \"content\", 8 /* PROPS */, [\"id\"]))\n}"
+  },
+  {
+    "id": "hoisting-205",
+    "group": "Next to dynamic content",
+    "name": "event handler",
+    "input": "<button @click=\"handler\">click</button>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"button\", { onClick: _ctx.handler }, \"click\", 8 /* PROPS */, [\"onClick\"]))\n}"
+  },
+  {
+    "id": "hoisting-301",
+    "group": "Static props",
+    "name": "static object props",
+    "input": "<div :style=\"{ color: 'red' }\">content</div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", { style: { color: 'red' } }, \"content\"))\n}"
+  },
+  {
+    "id": "hoisting-302",
+    "group": "Static props",
+    "name": "static array props",
+    "input": "<div :class=\"['a', 'b']\">content</div>",
+    "errors": [],
+    "code": "import { normalizeClass as _normalizeClass, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    class: _normalizeClass(['a', 'b'])\n  }, \"content\"))\n}"
+  },
+  {
+    "id": "hoisting-401",
+    "group": "Inside v-if and v-for",
+    "name": "static inside v-for",
+    "input": "<div v-for=\"item in items\" :key=\"item.id\"><span class=\"static\">label:</span>{{ item.name }}</div>",
+    "errors": [],
+    "code": "import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, createElementVNode as _createElementVNode, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item) => {\n    return (_openBlock(), _createElementBlock(\"div\", {\n      key: item.id\n    }, [\n      _createElementVNode(\"span\", { class: \"static\" }, \"label:\"),\n      _createTextVNode(_toDisplayString(item.name), 1 /* TEXT */)\n    ]))\n  }), 128 /* KEYED_FRAGMENT */))\n}"
+  },
+  {
+    "id": "hoisting-402",
+    "group": "Inside v-if and v-for",
+    "name": "static sibling in v-for",
+    "input": "<ul><li v-for=\"item in items\" :key=\"item.id\"><span>•</span> {{ item }}</li></ul>",
+    "errors": [],
+    "code": "import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, createElementVNode as _createElementVNode, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"ul\", null, [\n    (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item) => {\n      return (_openBlock(), _createElementBlock(\"li\", {\n        key: item.id\n      }, [\n        _createElementVNode(\"span\", null, \"•\"),\n        _createTextVNode(\" \" + _toDisplayString(item), 1 /* TEXT */)\n      ]))\n    }), 128 /* KEYED_FRAGMENT */))\n  ]))\n}"
+  },
+  {
+    "id": "hoisting-403",
+    "group": "Inside v-if and v-for",
+    "name": "v-if",
+    "input": "<div v-if=\"show\">conditional</div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_ctx.show)\n    ? (_openBlock(), _createElementBlock(\"div\", { key: 0 }, \"conditional\"))\n    : _createCommentVNode(\"v-if\", true)\n}"
+  },
+  {
+    "id": "hoisting-501",
+    "group": "Comments and whitespace",
+    "name": "static with comment",
+    "input": "<div><!-- comment -->static</div>",
+    "errors": [],
+    "code": "import { createCommentVNode as _createCommentVNode, createTextVNode as _createTextVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _createCommentVNode(\" comment \"),\n    _createTextVNode(\"static\")\n  ]))\n}"
+  },
+  {
+    "id": "hoisting-502",
+    "group": "Comments and whitespace",
+    "name": "whitespace handling",
+    "input": "<div>  <span>a</span>  <span>b</span></div>",
+    "errors": [],
+    "code": "import { createElementVNode as _createElementVNode, createTextVNode as _createTextVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _createElementVNode(\"span\", null, \"a\"),\n    _createTextVNode(),\n    _createElementVNode(\"span\", null, \"b\")\n  ]))\n}"
+  }
+]

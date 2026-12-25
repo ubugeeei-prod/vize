@@ -1,0 +1,15 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 v-html` {
+    `101 v-html` = #"<div v-html="rawHtml"></div>"#
+    `102 v-html with static` = #"<div class="content" v-html="html"></div>"#
+    `103 v-html directive` = #"<div v-html="html"></div>"#
+    `104 v-html with expression` = #"<div v-html="sanitize(content)"></div>"#
+  }
+  `2 v-text` {
+    `201 v-text` = #"<div v-text="msg"></div>"#
+    `202 v-text directive` = #"<div v-text="text"></div>"#
+    `203 v-text with expression` = #"<div v-text="message.toUpperCase()"></div>"#
+  }
+}

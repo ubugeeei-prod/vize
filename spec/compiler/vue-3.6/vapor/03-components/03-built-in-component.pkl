@@ -1,0 +1,347 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/03-components/03-built-in-component.pkl")
+
+results {
+  // Teleport
+  // <Teleport to="body"><div>content</div></Teleport>
+  `built-in-component-101` {
+    code =
+      #"""
+      import { VaporTeleport as _VaporTeleport, createComponent as _createComponent, template as _template } from 'vue';
+      const t0 = _template("<div>content", 2)
+
+      export function render(_ctx) {
+        const n1 = _createComponent(_VaporTeleport, { to: "body" }, () => {
+          const n0 = t0()
+          return n0
+        }, true)
+        return n1
+      }
+      """#
+  }
+
+  // Teleport with dynamic target and deferred transition
+  // <Teleport :to="target" :defer="defer"><Transition><div v-if="open" v-bind="attrs"><slot name="content">tip</slot></div></Transition></Teleport>
+  `built-in-component-102` {
+    code =
+      #"""
+      import { VaporTeleport as _VaporTeleport, VaporTransition as _VaporTransition, setDynamicProps as _setDynamicProps, renderEffect as _renderEffect, setInsertionState as _setInsertionState, createSlot as _createSlot, createIf as _createIf, extend as _extend, createComponent as _createComponent, template as _template } from 'vue';
+      const t0 = _template("tip", 2)
+      const t1 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n7 = _createComponent(_VaporTeleport, {
+          to: () => (_ctx.target),
+          defer: () => (_ctx.defer)
+        }, () => {
+          const n6 = _createComponent(_VaporTransition, null, _extend(() => {
+            const n0 = _createIf(() => (_ctx.open), () => {
+              const n5 = t1()
+              _renderEffect(() => _setDynamicProps(n5, [_ctx.attrs]))
+              _setInsertionState(n5)
+              const n2 = _createSlot("content", null, () => {
+                const n4 = t0()
+                return n4
+              })
+              return n5
+            }, null, 129 /* TRUE_SINGLE_ROOT, SLOT_ROOT */)
+            return n0
+          }, { _: 1 /* NON_STABLE */ }))
+          return n6
+        }, true)
+        return n7
+      }
+      """#
+  }
+
+  // teleport kebab-case
+  // <teleport to="body"><div>content</div></teleport>
+  `built-in-component-103` {
+    code =
+      #"""
+      import { VaporTeleport as _VaporTeleport, createComponent as _createComponent, template as _template } from 'vue';
+      const t0 = _template("<div>content", 2)
+
+      export function render(_ctx) {
+        const n1 = _createComponent(_VaporTeleport, { to: "body" }, () => {
+          const n0 = t0()
+          return n0
+        }, true)
+        return n1
+      }
+      """#
+  }
+
+  // Teleport with span
+  // <Teleport to="body"><span /></Teleport>
+  `built-in-component-104` {
+    code =
+      #"""
+      import { VaporTeleport as _VaporTeleport, createComponent as _createComponent, template as _template } from 'vue';
+      const t0 = _template("<span>", 2)
+
+      export function render(_ctx) {
+        const n1 = _createComponent(_VaporTeleport, { to: "body" }, () => {
+          const n0 = t0()
+          return n0
+        }, true)
+        return n1
+      }
+      """#
+  }
+
+  // Teleport component
+  // <Teleport to="#modal"></Teleport>
+  `built-in-component-105` {
+    code =
+      ##"""
+      import { VaporTeleport as _VaporTeleport, createComponent as _createComponent } from 'vue';
+
+      export function render(_ctx) {
+        const n0 = _createComponent(_VaporTeleport, { to: "#modal" }, null, true)
+        return n0
+      }
+      """##
+  }
+
+  // KeepAlive
+  // <KeepAlive><Component /></KeepAlive>
+  `built-in-component-201` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, VaporKeepAlive as _VaporKeepAlive, createComponentWithFallback as _createComponentWithFallback, createComponent as _createComponent } from 'vue';
+
+      export function render(_ctx) {
+        const _component_Component = _resolveComponent("Component")
+        const n1 = _createComponent(_VaporKeepAlive, null, () => {
+          const n0 = _createComponentWithFallback(_component_Component, null, null, true)
+          return n0
+        }, true)
+        return n1
+      }
+      """#
+  }
+
+  // keep-alive kebab-case
+  // <keep-alive><Component /></keep-alive>
+  `built-in-component-202` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, VaporKeepAlive as _VaporKeepAlive, createComponentWithFallback as _createComponentWithFallback, createComponent as _createComponent } from 'vue';
+
+      export function render(_ctx) {
+        const _component_Component = _resolveComponent("Component")
+        const n1 = _createComponent(_VaporKeepAlive, null, () => {
+          const n0 = _createComponentWithFallback(_component_Component, null, null, true)
+          return n0
+        }, true)
+        return n1
+      }
+      """#
+  }
+
+  // KeepAlive with dynamic component
+  // <KeepAlive><component :is="current" /></KeepAlive>
+  `built-in-component-203` {
+    code =
+      """
+      import { VaporKeepAlive as _VaporKeepAlive, createDynamicComponent as _createDynamicComponent, extend as _extend, createComponent as _createComponent } from 'vue';
+
+      export function render(_ctx) {
+        const n1 = _createComponent(_VaporKeepAlive, null, _extend(() => {
+          const n0 = _createDynamicComponent(() => (_ctx.current), null, null, 5 /* SINGLE_ROOT, SLOT_ROOT */)
+          return n0
+        }, { _: 1 /* NON_STABLE */ }), true)
+        return n1
+      }
+      """
+  }
+
+  // Transition
+  // <Transition name="fade"><div v-if="show">content</div></Transition>
+  `built-in-component-301` {
+    code =
+      #"""
+      import { VaporTransition as _VaporTransition, createIf as _createIf, extend as _extend, createComponent as _createComponent, template as _template } from 'vue';
+      const t0 = _template("<div>content", 3)
+
+      export function render(_ctx) {
+        const n3 = _createComponent(_VaporTransition, { name: "fade" }, _extend(() => {
+          const n0 = _createIf(() => (_ctx.show), () => {
+            const n2 = t0()
+            return n2
+          }, null, 129 /* TRUE_SINGLE_ROOT, SLOT_ROOT */)
+          return n0
+        }, { _: 1 /* NON_STABLE */ }), true)
+        return n3
+      }
+      """#
+  }
+
+  // TransitionGroup
+  // <TransitionGroup tag="ul"><li v-for="item in items" :key="item">{{ item }}</li></TransitionGroup>
+  `built-in-component-302` {
+    code =
+      #"""
+      import { VaporTransitionGroup as _VaporTransitionGroup, txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, extend as _extend, createComponent as _createComponent, template as _template } from 'vue';
+      const t0 = _template("<li> ")
+
+      export function render(_ctx) {
+        const n3 = _createComponent(_VaporTransitionGroup, { tag: "ul" }, _extend(() => {
+          const n0 = _createFor(() => (_ctx.items), (_for_item0) => {
+            const n2 = t0()
+            const x2 = _txt(n2)
+            _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value)))
+            return n2
+          }, (item) => (item), 40 /* IS_SINGLE_NODE, SLOT_ROOT */)
+          return n0
+        }, { _: 1 /* NON_STABLE */ }), true)
+        return n3
+      }
+      """#
+  }
+
+  // transition kebab-case
+  // <transition name="fade"><div v-if="show">content</div></transition>
+  `built-in-component-303` {
+    code =
+      #"""
+      import { VaporTransition as _VaporTransition, createIf as _createIf, extend as _extend, createComponent as _createComponent, template as _template } from 'vue';
+      const t0 = _template("<div>content", 3)
+
+      export function render(_ctx) {
+        const n3 = _createComponent(_VaporTransition, { name: "fade" }, _extend(() => {
+          const n0 = _createIf(() => (_ctx.show), () => {
+            const n2 = t0()
+            return n2
+          }, null, 129 /* TRUE_SINGLE_ROOT, SLOT_ROOT */)
+          return n0
+        }, { _: 1 /* NON_STABLE */ }), true)
+        return n3
+      }
+      """#
+  }
+
+  // transition-group kebab-case
+  // <transition-group tag="ul"><li v-for="item in items" :key="item">{{ item }}</li></transition-group>
+  `built-in-component-304` {
+    code =
+      #"""
+      import { VaporTransitionGroup as _VaporTransitionGroup, txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, extend as _extend, createComponent as _createComponent, template as _template } from 'vue';
+      const t0 = _template("<li> ")
+
+      export function render(_ctx) {
+        const n3 = _createComponent(_VaporTransitionGroup, { tag: "ul" }, _extend(() => {
+          const n0 = _createFor(() => (_ctx.items), (_for_item0) => {
+            const n2 = t0()
+            const x2 = _txt(n2)
+            _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value)))
+            return n2
+          }, (item) => (item), 40 /* IS_SINGLE_NODE, SLOT_ROOT */)
+          return n0
+        }, { _: 1 /* NON_STABLE */ }), true)
+        return n3
+      }
+      """#
+  }
+
+  // Suspense
+  // <Suspense><Component /></Suspense>
+  `built-in-component-401` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, Suspense as _Suspense, createComponentWithFallback as _createComponentWithFallback, createComponent as _createComponent } from 'vue';
+
+      export function render(_ctx) {
+        const _component_Component = _resolveComponent("Component")
+        const n1 = _createComponent(_Suspense, null, () => {
+          const n0 = _createComponentWithFallback(_component_Component)
+          return n0
+        }, true)
+        return n1
+      }
+      """#
+  }
+
+  // suspense kebab-case
+  // <suspense><Component /></suspense>
+  `built-in-component-402` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, Suspense as _Suspense, createComponentWithFallback as _createComponentWithFallback, createComponent as _createComponent } from 'vue';
+
+      export function render(_ctx) {
+        const _component_Component = _resolveComponent("Component")
+        const n1 = _createComponent(_Suspense, null, () => {
+          const n0 = _createComponentWithFallback(_component_Component)
+          return n0
+        }, true)
+        return n1
+      }
+      """#
+  }
+
+  // Suspense with async component
+  // <Suspense><AsyncComponent /></Suspense>
+  `built-in-component-403` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, Suspense as _Suspense, createComponentWithFallback as _createComponentWithFallback, createComponent as _createComponent } from 'vue';
+
+      export function render(_ctx) {
+        const _component_AsyncComponent = _resolveComponent("AsyncComponent")
+        const n1 = _createComponent(_Suspense, null, () => {
+          const n0 = _createComponentWithFallback(_component_AsyncComponent)
+          return n0
+        }, true)
+        return n1
+      }
+      """#
+  }
+
+  // Teleport without to
+  // <Teleport><div></div></Teleport>
+  `built-in-component-901` {
+    code =
+      #"""
+      import { VaporTeleport as _VaporTeleport, createComponent as _createComponent, template as _template } from 'vue';
+      const t0 = _template("<div>", 2)
+
+      export function render(_ctx) {
+        const n1 = _createComponent(_VaporTeleport, null, () => {
+          const n0 = t0()
+          return n0
+        }, true)
+        return n1
+      }
+      """#
+  }
+
+  // KeepAlive with multiple children
+  // <KeepAlive><div></div><span></span></KeepAlive>
+  `built-in-component-902` {
+    errors {
+      new {
+        code = "X_KEEP_ALIVE_INVALID_CHILDREN"
+        message = "<KeepAlive> expects exactly one child component."
+        start = 11
+        end = 35
+      }
+    }
+  }
+
+  // Transition with multiple children
+  // <Transition><div></div><span></span></Transition>
+  `built-in-component-903` {
+    errors {
+      new {
+        code = "X_TRANSITION_INVALID_CHILDREN"
+        message = "<Transition> expects exactly one child element or component."
+        start = 12
+        end = 36
+      }
+    }
+  }
+}

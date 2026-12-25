@@ -1,0 +1,520 @@
+[
+  {
+    "id": "comment-101",
+    "group": "Plain comments",
+    "name": "empty comment",
+    "input": "<!---->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!---->`)\n}"
+  },
+  {
+    "id": "comment-102",
+    "group": "Plain comments",
+    "name": "simple comment",
+    "input": "<!--abc-->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!--abc-->`)\n}"
+  },
+  {
+    "id": "comment-103",
+    "group": "Plain comments",
+    "name": "comment with single word",
+    "input": "<!-- comment -->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!-- comment -->`)\n}"
+  },
+  {
+    "id": "comment-104",
+    "group": "Plain comments",
+    "name": "comment with whitespace",
+    "input": "<!--  hello world  -->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!--  hello world  -->`)\n}"
+  },
+  {
+    "id": "comment-105",
+    "group": "Plain comments",
+    "name": "comment with leading whitespace",
+    "input": "<!--  comment-->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!--  comment-->`)\n}"
+  },
+  {
+    "id": "comment-106",
+    "group": "Plain comments",
+    "name": "comment with trailing whitespace",
+    "input": "<!--comment  -->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!--comment  -->`)\n}"
+  },
+  {
+    "id": "comment-107",
+    "group": "Plain comments",
+    "name": "comment with no spaces",
+    "input": "<!--no spaces-->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!--no spaces-->`)\n}"
+  },
+  {
+    "id": "comment-108",
+    "group": "Plain comments",
+    "name": "todo comment",
+    "input": "<!-- TODO: fix this -->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!-- TODO: fix this -->`)\n}"
+  },
+  {
+    "id": "comment-109",
+    "group": "Plain comments",
+    "name": "fixme comment",
+    "input": "<!-- FIXME: broken -->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!-- FIXME: broken -->`)\n}"
+  },
+  {
+    "id": "comment-110",
+    "group": "Plain comments",
+    "name": "note comment",
+    "input": "<!-- NOTE: important -->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!-- NOTE: important -->`)\n}"
+  },
+  {
+    "id": "comment-111",
+    "group": "Plain comments",
+    "name": "very long comment",
+    "input": "<!-- This is a very long comment that contains a lot of text to test how the parser handles longer comment content in the template -->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!-- This is a very long comment that contains a lot of text to test how the parser handles longer comment content in the template -->`)\n}"
+  },
+  {
+    "id": "comment-112",
+    "group": "Plain comments",
+    "name": "comment only template",
+    "input": "<!-- only comment -->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!-- only comment -->`)\n}"
+  },
+  {
+    "id": "comment-113",
+    "group": "Plain comments",
+    "name": "html comment",
+    "input": "<div><!-- comment --></div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}><!-- comment --></div>`)\n}"
+  },
+  {
+    "id": "comment-201",
+    "group": "Position",
+    "name": "two comments",
+    "input": "<!--abc--><!--def-->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!--[--><!--abc--><!--def--><!--]-->`)\n}"
+  },
+  {
+    "id": "comment-202",
+    "group": "Position",
+    "name": "three comments",
+    "input": "<!--a--><!--b--><!--c-->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!--[--><!--a--><!--b--><!--c--><!--]-->`)\n}"
+  },
+  {
+    "id": "comment-203",
+    "group": "Position",
+    "name": "comments with space between",
+    "input": "<!--a--> <!--b-->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!--[--><!--a--><!--b--><!--]-->`)\n}"
+  },
+  {
+    "id": "comment-204",
+    "group": "Position",
+    "name": "comments with text between",
+    "input": "<!--a-->text<!--b-->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!--[--><!--a-->text<!--b--><!--]-->`)\n}"
+  },
+  {
+    "id": "comment-205",
+    "group": "Position",
+    "name": "comments with newline between",
+    "input": "<!--a-->\n<!--b-->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!--[--><!--a--><!--b--><!--]-->`)\n}"
+  },
+  {
+    "id": "comment-206",
+    "group": "Position",
+    "name": "comment at start of element",
+    "input": "<div><!-- comment -->text</div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}><!-- comment -->text</div>`)\n}"
+  },
+  {
+    "id": "comment-207",
+    "group": "Position",
+    "name": "comment at end of element",
+    "input": "<div>text<!-- comment --></div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}>text<!-- comment --></div>`)\n}"
+  },
+  {
+    "id": "comment-208",
+    "group": "Position",
+    "name": "comment between elements",
+    "input": "<div></div><!-- comment --><span></span>",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!--[--><div></div><!-- comment --><span></span><!--]-->`)\n}"
+  },
+  {
+    "id": "comment-209",
+    "group": "Position",
+    "name": "comment before element",
+    "input": "<!-- comment --><div></div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!--[--><!-- comment --><div${_ssrRenderAttrs(_attrs)}></div><!--]-->`)\n}"
+  },
+  {
+    "id": "comment-210",
+    "group": "Position",
+    "name": "comment after element",
+    "input": "<div></div><!-- comment -->",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!--[--><div${_ssrRenderAttrs(_attrs)}></div><!-- comment --><!--]-->`)\n}"
+  },
+  {
+    "id": "comment-211",
+    "group": "Position",
+    "name": "comment between text",
+    "input": "before<!-- comment -->after",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!--[-->before<!-- comment -->after<!--]-->`)\n}"
+  },
+  {
+    "id": "comment-212",
+    "group": "Position",
+    "name": "comment in nested element",
+    "input": "<div><span><!-- comment --></span></div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}><span><!-- comment --></span></div>`)\n}"
+  },
+  {
+    "id": "comment-213",
+    "group": "Position",
+    "name": "comment between v-if branches",
+    "input": "<div v-if=\"ok\"/><!-- comment --><div v-else/>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  if (_ctx.ok) {\n    _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)\n  } else {\n    _push(`<!--[--><!-- comment --><div></div><!--]-->`)\n  }\n}"
+  },
+  {
+    "id": "comment-214",
+    "group": "Position",
+    "name": "comment in sibling elements",
+    "input": "<ul><li>1</li><!-- comment --><li>2</li></ul>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<ul${_ssrRenderAttrs(_attrs)}><li>1</li><!-- comment --><li>2</li></ul>`)\n}"
+  },
+  {
+    "id": "comment-215",
+    "group": "Position",
+    "name": "comment between v-if and v-else",
+    "input": "<div v-if=\"a\"/>\n<!--comment-->\n<div v-else/>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  if (_ctx.a) {\n    _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)\n  } else {\n    _push(`<!--[--><!--comment--><div></div><!--]-->`)\n  }\n}"
+  },
+  {
+    "id": "comment-216",
+    "group": "Position",
+    "name": "comment between v-else-if branches",
+    "input": "<div v-if=\"a\">A</div>\n<!--comment-->\n<div v-else-if=\"b\">B</div>\n<!--another-->\n<div v-else>C</div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  if (_ctx.a) {\n    _push(`<div${_ssrRenderAttrs(_attrs)}>A</div>`)\n  } else if (_ctx.b) {\n    _push(`<!--[--><!--comment--><div>B</div><!--]-->`)\n  } else {\n    _push(`<!--[--><!--another--><div>C</div><!--]-->`)\n  }\n}"
+  },
+  {
+    "id": "comment-217",
+    "group": "Position",
+    "name": "comment between nested elements",
+    "input": "<div><span></span><!-- between --><p></p></div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}><span></span><!-- between --><p></p></div>`)\n}"
+  },
+  {
+    "id": "comment-218",
+    "group": "Position",
+    "name": "root comment between elements",
+    "input": "<span>one</span><!-- between --><span>two</span>",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!--[--><span>one</span><!-- between --><span>two</span><!--]-->`)\n}"
+  },
+  {
+    "id": "comment-219",
+    "group": "Position",
+    "name": "single element with trailing root comment",
+    "input": "<div></div><!-- trailing -->",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!--[--><div${_ssrRenderAttrs(_attrs)}></div><!-- trailing --><!--]-->`)\n}"
+  },
+  {
+    "id": "comment-220",
+    "group": "Position",
+    "name": "single element with leading and trailing root comments",
+    "input": "<!-- lead --><div>x</div><!-- trail -->",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!--[--><!-- lead --><div${_ssrRenderAttrs(_attrs)}>x</div><!-- trail --><!--]-->`)\n}"
+  },
+  {
+    "id": "comment-221",
+    "group": "Position",
+    "name": "two elements with root comment is stable fragment",
+    "input": "<div>a</div><!-- c --><div>b</div>",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!--[--><div>a</div><!-- c --><div>b</div><!--]-->`)\n}"
+  },
+  {
+    "id": "comment-301",
+    "group": "Special content",
+    "name": "comment with special characters",
+    "input": "<!-- <div> test & stuff -->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!-- <div> test & stuff -->`)\n}"
+  },
+  {
+    "id": "comment-302",
+    "group": "Special content",
+    "name": "comment with HTML-like content",
+    "input": "<!-- <div class='foo'>bar</div> -->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!-- <div class='foo'>bar</div> -->`)\n}"
+  },
+  {
+    "id": "comment-303",
+    "group": "Special content",
+    "name": "comment with interpolation-like content",
+    "input": "<!-- {{ message }} -->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!-- {{ message }} -->`)\n}"
+  },
+  {
+    "id": "comment-304",
+    "group": "Special content",
+    "name": "comment with directive-like content",
+    "input": "<!-- v-if='show' -->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!-- v-if='show' -->`)\n}"
+  },
+  {
+    "id": "comment-305",
+    "group": "Special content",
+    "name": "comment with angle brackets",
+    "input": "<!-- < and > -->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!-- < and > -->`)\n}"
+  },
+  {
+    "id": "comment-306",
+    "group": "Special content",
+    "name": "comment with ampersand",
+    "input": "<!-- & and &amp; -->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!-- & and &amp; -->`)\n}"
+  },
+  {
+    "id": "comment-307",
+    "group": "Special content",
+    "name": "comment with quotes",
+    "input": "<!-- quoted and single -->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!-- quoted and single -->`)\n}"
+  },
+  {
+    "id": "comment-308",
+    "group": "Special content",
+    "name": "comment with equals",
+    "input": "<!-- foo=bar -->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!-- foo=bar -->`)\n}"
+  },
+  {
+    "id": "comment-309",
+    "group": "Special content",
+    "name": "comment with dashes",
+    "input": "<!-- hello - world -->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!-- hello - world -->`)\n}"
+  },
+  {
+    "id": "comment-310",
+    "group": "Special content",
+    "name": "comment with url",
+    "input": "<!-- See: https://vuejs.org -->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!-- See: https://vuejs.org -->`)\n}"
+  },
+  {
+    "id": "comment-311",
+    "group": "Special content",
+    "name": "comment with code",
+    "input": "<!-- const x = 1; -->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!-- const x = 1; -->`)\n}"
+  },
+  {
+    "id": "comment-312",
+    "group": "Special content",
+    "name": "comment with emoji",
+    "input": "<!-- TODO: fix bug 🐛 -->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!-- TODO: fix bug 🐛 -->`)\n}"
+  },
+  {
+    "id": "comment-313",
+    "group": "Special content",
+    "name": "comment with unicode",
+    "input": "<!-- 日本語コメント -->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!-- 日本語コメント -->`)\n}"
+  },
+  {
+    "id": "comment-314",
+    "group": "Special content",
+    "name": "comment that looks like closing",
+    "input": "<!-- -- -->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!-- -- -->`)\n}"
+  },
+  {
+    "id": "comment-315",
+    "group": "Special content",
+    "name": "comment with multiple dashes",
+    "input": "<!-- ---- -->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!-- ---- -->`)\n}"
+  },
+  {
+    "id": "comment-316",
+    "group": "Special content",
+    "name": "comment with brackets",
+    "input": "<!-- [condition] -->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!-- [condition] -->`)\n}"
+  },
+  {
+    "id": "comment-401",
+    "group": "Line breaks",
+    "name": "comment with newlines",
+    "input": "<!--\nmulti\nline\n-->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!--\nmulti\nline\n-->`)\n}"
+  },
+  {
+    "id": "comment-402",
+    "group": "Line breaks",
+    "name": "comment with newline at start",
+    "input": "<!--\ncomment-->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!--\ncomment-->`)\n}"
+  },
+  {
+    "id": "comment-403",
+    "group": "Line breaks",
+    "name": "comment with newline at end",
+    "input": "<!--comment\n-->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!--comment\n-->`)\n}"
+  },
+  {
+    "id": "comment-404",
+    "group": "Line breaks",
+    "name": "comment with indentation",
+    "input": "<!--\n  indented\n    content\n-->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!--\n  indented\n    content\n-->`)\n}"
+  },
+  {
+    "id": "comment-405",
+    "group": "Line breaks",
+    "name": "comment with many lines",
+    "input": "<!--\nline 1\nline 2\nline 3\nline 4\nline 5\n-->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!--\nline 1\nline 2\nline 3\nline 4\nline 5\n-->`)\n}"
+  },
+  {
+    "id": "comment-406",
+    "group": "Line breaks",
+    "name": "jsdoc-like comment",
+    "input": "<!-- @param {string} name -->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!-- @param {string} name -->`)\n}"
+  },
+  {
+    "id": "comment-501",
+    "group": "Pure annotations",
+    "name": "pure comment rewind keeps later ordinary comment",
+    "input": "<div>{{ (/*#__PURE__*/ /* ordinary */ value) }}</div>",
+    "options": {
+      "prefixIdentifiers": true
+    },
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate((/*#__PURE__*/ /* ordinary */ _ctx.value))\n  }</div>`)\n}"
+  },
+  {
+    "id": "comment-502",
+    "group": "Pure annotations",
+    "name": "pure call rewind keeps authored comment ownership",
+    "input": "<div>{{ (/*@__PURE__*/ invoke(/* ordinary */)) }}</div>",
+    "options": {
+      "prefixIdentifiers": true
+    },
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate((/*@__PURE__*/ _ctx.invoke(/* ordinary */)))\n  }</div>`)\n}"
+  },
+  {
+    "id": "comment-601",
+    "group": "Declarations and other containers",
+    "name": "nested comment markers",
+    "input": "<!-- outer <!-- inner --> outer -->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!--[--><!-- outer <!-- inner --> outer --&gt;<!--]-->`)\n}"
+  },
+  {
+    "id": "comment-602",
+    "group": "Declarations and other containers",
+    "name": "IE conditional comment start",
+    "input": "<!--[if IE]><p>IE only</p><![endif]-->",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!--[if IE]><p>IE only</p><![endif]-->`)\n}"
+  },
+  {
+    "id": "comment-603",
+    "group": "Declarations and other containers",
+    "name": "incorrectly opened comment",
+    "input": "<! comment >",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  \n}"
+  },
+  {
+    "id": "comment-604",
+    "group": "Declarations and other containers",
+    "name": "DOCTYPE in component",
+    "input": "<!DOCTYPE html><div></div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)\n}"
+  },
+  {
+    "id": "comment-901",
+    "group": "Errors",
+    "name": "comment in script-like context",
+    "input": "<script><!-- not parsed --></script>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<script${_ssrRenderAttrs(_attrs)}>&lt;!-- not parsed --&gt;</script>`)\n}"
+  },
+  {
+    "id": "comment-902",
+    "group": "Errors",
+    "name": "comment in style-like context",
+    "input": "<style><!-- not parsed --></style>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<style${_ssrRenderAttrs(_attrs)}>&lt;!-- not parsed --&gt;</style>`)\n}"
+  }
+]

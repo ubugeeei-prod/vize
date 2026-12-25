@@ -1,0 +1,216 @@
+[
+  {
+    "id": "v-show-101",
+    "group": "Conditions",
+    "name": "simple v-show",
+    "input": "<div v-show=\"visible\"></div>",
+    "errors": [],
+    "code": "import { applyVShow as _applyVShow, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyVShow(n0, () => (_ctx.visible))\n  return n0\n}"
+  },
+  {
+    "id": "v-show-102",
+    "group": "Conditions",
+    "name": "v-show with content",
+    "input": "<div v-show=\"visible\">content</div>",
+    "errors": [],
+    "code": "import { applyVShow as _applyVShow, template as _template } from 'vue';\nconst t0 = _template(\"<div>content\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyVShow(n0, () => (_ctx.visible))\n  return n0\n}"
+  },
+  {
+    "id": "v-show-103",
+    "group": "Conditions",
+    "name": "v-show false",
+    "input": "<div v-show=\"false\">hidden</div>",
+    "errors": [],
+    "code": "import { applyVShow as _applyVShow, template as _template } from 'vue';\nconst t0 = _template(\"<div>hidden\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyVShow(n0, () => (false))\n  return n0\n}"
+  },
+  {
+    "id": "v-show-104",
+    "group": "Conditions",
+    "name": "v-show true",
+    "input": "<div v-show=\"true\">visible</div>",
+    "errors": [],
+    "code": "import { applyVShow as _applyVShow, template as _template } from 'vue';\nconst t0 = _template(\"<div>visible\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyVShow(n0, () => (true))\n  return n0\n}"
+  },
+  {
+    "id": "v-show-105",
+    "group": "Conditions",
+    "name": "v-show with comparison",
+    "input": "<div v-show=\"count > 0\">positive</div>",
+    "errors": [],
+    "code": "import { applyVShow as _applyVShow, template as _template } from 'vue';\nconst t0 = _template(\"<div>positive\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyVShow(n0, () => (_ctx.count > 0))\n  return n0\n}"
+  },
+  {
+    "id": "v-show-106",
+    "group": "Conditions",
+    "name": "v-show with logical and",
+    "input": "<div v-show=\"a && b\">both</div>",
+    "errors": [],
+    "code": "import { applyVShow as _applyVShow, template as _template } from 'vue';\nconst t0 = _template(\"<div>both\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyVShow(n0, () => (_ctx.a && _ctx.b))\n  return n0\n}"
+  },
+  {
+    "id": "v-show-107",
+    "group": "Conditions",
+    "name": "v-show with logical or",
+    "input": "<div v-show=\"a || b\">either</div>",
+    "errors": [],
+    "code": "import { applyVShow as _applyVShow, template as _template } from 'vue';\nconst t0 = _template(\"<div>either\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyVShow(n0, () => (_ctx.a || _ctx.b))\n  return n0\n}"
+  },
+  {
+    "id": "v-show-108",
+    "group": "Conditions",
+    "name": "v-show with negation",
+    "input": "<div v-show=\"!hidden\">visible</div>",
+    "errors": [],
+    "code": "import { applyVShow as _applyVShow, template as _template } from 'vue';\nconst t0 = _template(\"<div>visible\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyVShow(n0, () => (!_ctx.hidden))\n  return n0\n}"
+  },
+  {
+    "id": "v-show-109",
+    "group": "Conditions",
+    "name": "v-show with method call",
+    "input": "<div v-show=\"isVisible()\">content</div>",
+    "errors": [],
+    "code": "import { applyVShow as _applyVShow, template as _template } from 'vue';\nconst t0 = _template(\"<div>content\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyVShow(n0, () => (_ctx.isVisible()))\n  return n0\n}"
+  },
+  {
+    "id": "v-show-110",
+    "group": "Conditions",
+    "name": "v-show with optional chaining",
+    "input": "<div v-show=\"user?.active\">active</div>",
+    "errors": [],
+    "code": "import { applyVShow as _applyVShow, template as _template } from 'vue';\nconst t0 = _template(\"<div>active\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyVShow(n0, () => (_ctx.user?.active))\n  return n0\n}"
+  },
+  {
+    "id": "v-show-111",
+    "group": "Conditions",
+    "name": "v-show with expression",
+    "input": "<div v-show=\"count > 0\"></div>",
+    "errors": [],
+    "code": "import { applyVShow as _applyVShow, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyVShow(n0, () => (_ctx.count > 0))\n  return n0\n}"
+  },
+  {
+    "id": "v-show-112",
+    "group": "Conditions",
+    "name": "v-show with method",
+    "input": "<div v-show=\"isVisible()\"></div>",
+    "errors": [],
+    "code": "import { applyVShow as _applyVShow, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyVShow(n0, () => (_ctx.isVisible()))\n  return n0\n}"
+  },
+  {
+    "id": "v-show-113",
+    "group": "Conditions",
+    "name": "v-show with negation, empty element",
+    "input": "<div v-show=\"!hidden\"></div>",
+    "errors": [],
+    "code": "import { applyVShow as _applyVShow, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyVShow(n0, () => (!_ctx.hidden))\n  return n0\n}"
+  },
+  {
+    "id": "v-show-114",
+    "group": "Conditions",
+    "name": "v-show with empty value",
+    "input": "<div v-show=\"\"></div>",
+    "errors": [],
+    "code": "import { applyVShow as _applyVShow, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyVShow(n0, () => (void 0))\n  return n0\n}"
+  },
+  {
+    "id": "v-show-201",
+    "group": "Elements",
+    "name": "v-show on span",
+    "input": "<span v-show=\"visible\">text</span>",
+    "errors": [],
+    "code": "import { applyVShow as _applyVShow, template as _template } from 'vue';\nconst t0 = _template(\"<span>text\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyVShow(n0, () => (_ctx.visible))\n  return n0\n}"
+  },
+  {
+    "id": "v-show-202",
+    "group": "Elements",
+    "name": "v-show on input",
+    "input": "<input v-show=\"visible\">",
+    "errors": [],
+    "code": "import { applyVShow as _applyVShow, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyVShow(n0, () => (_ctx.visible))\n  return n0\n}"
+  },
+  {
+    "id": "v-show-203",
+    "group": "Elements",
+    "name": "nested v-show",
+    "input": "<div v-show=\"outer\"><span v-show=\"inner\">nested</span></div>",
+    "errors": [],
+    "code": "import { child as _child, applyVShow as _applyVShow, template as _template } from 'vue';\nconst t0 = _template(\"<div><span>nested\", 1)\n\nexport function render(_ctx) {\n  const n1 = t0()\n  const n0 = _child(n1)\n  _applyVShow(n0, () => (_ctx.inner))\n  _applyVShow(n1, () => (_ctx.outer))\n  return n1\n}"
+  },
+  {
+    "id": "v-show-204",
+    "group": "Elements",
+    "name": "v-show on template",
+    "input": "<template v-show=\"a\"><div></div></template>",
+    "errors": [],
+    "code": "import { createPlainElement as _createPlainElement, setInsertionState as _setInsertionState, insert as _insert, applyVShow as _applyVShow, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 2)\n\nexport function render(_ctx) {\n  const n1 = _createPlainElement(\"template\", null, null, true)\n  _setInsertionState(n1)\n  const n0 = t0()\n  _insert(n0, n1)\n  _applyVShow(n1, () => (_ctx.a))\n  return n1\n}"
+  },
+  {
+    "id": "v-show-301",
+    "group": "With other directives",
+    "name": "v-show with v-for",
+    "input": "<div v-for=\"item in items\" :key=\"item.id\" v-show=\"item.visible\">{{ item.name }}</div>",
+    "errors": [],
+    "code": "import { txt as _txt, applyVShow as _applyVShow, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';\nconst t0 = _template(\"<div> \")\n\nexport function render(_ctx) {\n  const n0 = _createFor(() => (_ctx.items), (_for_item0) => {\n    const n2 = t0()\n    const x2 = _txt(n2)\n    _applyVShow(n2, () => (_for_item0.value.visible))\n    _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value.name)))\n    return n2\n  }, (item) => (item.id), 8 /* IS_SINGLE_NODE */)\n  return n0\n}"
+  },
+  {
+    "id": "v-show-302",
+    "group": "With other directives",
+    "name": "v-show with v-bind",
+    "input": "<div v-show=\"visible\" :class=\"cls\">content</div>",
+    "errors": [],
+    "code": "import { applyVShow as _applyVShow, setClass as _setClass, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<div>content\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyVShow(n0, () => (_ctx.visible))\n  _renderEffect(() => _setClass(n0, _ctx.cls))\n  return n0\n}"
+  },
+  {
+    "id": "v-show-303",
+    "group": "With other directives",
+    "name": "v-show with v-on",
+    "input": "<button v-show=\"visible\" @click=\"handler\">Click</button>",
+    "errors": [],
+    "code": "import { applyVShow as _applyVShow, on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<button>Click\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyVShow(n0, () => (_ctx.visible))\n  _on(n0, \"click\", e => _ctx.handler(e))\n  return n0\n}"
+  },
+  {
+    "id": "v-show-304",
+    "group": "With other directives",
+    "name": "v-show with v-if sibling",
+    "input": "<div v-show=\"a\">A</div><div v-if=\"b\">B</div>",
+    "errors": [],
+    "code": "import { applyVShow as _applyVShow, createIf as _createIf, template as _template } from 'vue';\nconst t0 = _template(\"<div>A\")\nconst t1 = _template(\"<div>B\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyVShow(n0, () => (_ctx.a))\n  const n1 = _createIf(() => (_ctx.b), () => {\n    const n3 = t1()\n    return n3\n  }, null, 33 /* TRUE_SINGLE_ROOT, TRUE_NO_SCOPE */)\n  return [n0, n1]\n}"
+  },
+  {
+    "id": "v-show-305",
+    "group": "With other directives",
+    "name": "v-show nested under v-if",
+    "input": "<section v-if=\"ready\"><div v-show=\"visible\">content</div></section>",
+    "errors": [],
+    "code": "import { child as _child, applyVShow as _applyVShow, createIf as _createIf, template as _template } from 'vue';\nconst t0 = _template(\"<section><div>content\", 1)\n\nexport function render(_ctx) {\n  const n0 = _createIf(() => (_ctx.ready), () => {\n    const n3 = t0()\n    const n2 = _child(n3)\n    _applyVShow(n2, () => (_ctx.visible))\n    return n3\n  })\n  return n0\n}"
+  },
+  {
+    "id": "v-show-306",
+    "group": "With other directives",
+    "name": "v-show with v-for and the item as text",
+    "input": "<div v-for=\"item in items\" :key=\"item.id\" v-show=\"item.visible\">{{ item }}</div>",
+    "errors": [],
+    "code": "import { txt as _txt, applyVShow as _applyVShow, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';\nconst t0 = _template(\"<div> \")\n\nexport function render(_ctx) {\n  const n0 = _createFor(() => (_ctx.items), (_for_item0) => {\n    const n2 = t0()\n    const x2 = _txt(n2)\n    _applyVShow(n2, () => (_for_item0.value.visible))\n    _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value)))\n    return n2\n  }, (item) => (item.id), 8 /* IS_SINGLE_NODE */)\n  return n0\n}"
+  },
+  {
+    "id": "v-show-307",
+    "group": "With other directives",
+    "name": "v-show with class binding",
+    "input": "<div v-show=\"visible\" :class=\"{ active: isActive }\"></div>",
+    "errors": [],
+    "code": "import { applyVShow as _applyVShow, setClassName as _setClassName, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyVShow(n0, () => (_ctx.visible))\n  _renderEffect(() => _setClassName(n0, ((_ctx.isActive) ? 1 : 0), \"active\"))\n  return n0\n}"
+  },
+  {
+    "id": "v-show-901",
+    "group": "Errors",
+    "name": "v-show no expression",
+    "input": "<div v-show></div>",
+    "errors": [
+      {
+        "code": "X_V_SHOW_NO_EXPRESSION",
+        "message": "v-show is missing expression.",
+        "start": 5,
+        "end": 11
+      }
+    ]
+  }
+]

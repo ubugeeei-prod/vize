@@ -1,0 +1,406 @@
+[
+  {
+    "id": "v-if-101",
+    "group": "One branch",
+    "name": "simple v-if",
+    "input": "<div v-if=\"show\"></div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_ctx.show)\n    ? (_openBlock(), _createElementBlock(\"div\", { key: 0 }))\n    : _createCommentVNode(\"v-if\", true)\n}"
+  },
+  {
+    "id": "v-if-102",
+    "group": "One branch",
+    "name": "v-if with content",
+    "input": "<div v-if=\"show\">content</div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_ctx.show)\n    ? (_openBlock(), _createElementBlock(\"div\", { key: 0 }, \"content\"))\n    : _createCommentVNode(\"v-if\", true)\n}"
+  },
+  {
+    "id": "v-if-103",
+    "group": "One branch",
+    "name": "v-if with interpolation",
+    "input": "<div v-if=\"show\">{{ msg }}</div>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_ctx.show)\n    ? (_openBlock(), _createElementBlock(\"div\", { key: 0 }, _toDisplayString(_ctx.msg), 1 /* TEXT */))\n    : _createCommentVNode(\"v-if\", true)\n}"
+  },
+  {
+    "id": "v-if-104",
+    "group": "One branch",
+    "name": "v-if on template",
+    "input": "<template v-if=\"show\"><div>A</div><div>B</div></template>",
+    "errors": [],
+    "code": "import { createElementVNode as _createElementVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_ctx.show)\n    ? (_openBlock(), _createElementBlock(_Fragment, { key: 0 }, [\n        _createElementVNode(\"div\", null, \"A\"),\n        _createElementVNode(\"div\", null, \"B\")\n      ], 64 /* STABLE_FRAGMENT */))\n    : _createCommentVNode(\"v-if\", true)\n}"
+  },
+  {
+    "id": "v-if-105",
+    "group": "One branch",
+    "name": "v-if on template with multiple children",
+    "input": "<template v-if=\"show\"><span>1</span><span>2</span><span>3</span></template>",
+    "errors": [],
+    "code": "import { createElementVNode as _createElementVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_ctx.show)\n    ? (_openBlock(), _createElementBlock(_Fragment, { key: 0 }, [\n        _createElementVNode(\"span\", null, \"1\"),\n        _createElementVNode(\"span\", null, \"2\"),\n        _createElementVNode(\"span\", null, \"3\")\n      ], 64 /* STABLE_FRAGMENT */))\n    : _createCommentVNode(\"v-if\", true)\n}"
+  },
+  {
+    "id": "v-if-201",
+    "group": "Chains",
+    "name": "v-if with v-else",
+    "input": "<div v-if=\"show\">yes</div><div v-else>no</div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_ctx.show)\n    ? (_openBlock(), _createElementBlock(\"div\", { key: 0 }, \"yes\"))\n    : (_openBlock(), _createElementBlock(\"div\", { key: 1 }, \"no\"))\n}"
+  },
+  {
+    "id": "v-if-202",
+    "group": "Chains",
+    "name": "v-if/v-else on components",
+    "input": "<Foo v-if=\"show\" /><Bar v-else />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_Foo = _resolveComponent(\"Foo\")\n  const _component_Bar = _resolveComponent(\"Bar\")\n\n  return (_ctx.show)\n    ? (_openBlock(), _createBlock(_component_Foo, { key: 0 }))\n    : (_openBlock(), _createBlock(_component_Bar, { key: 1 }))\n}"
+  },
+  {
+    "id": "v-if-203",
+    "group": "Chains",
+    "name": "v-if/v-else-if on components",
+    "input": "<Foo v-if=\"a\" /><Bar v-else-if=\"b\" /><Baz v-else />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_Foo = _resolveComponent(\"Foo\")\n  const _component_Bar = _resolveComponent(\"Bar\")\n  const _component_Baz = _resolveComponent(\"Baz\")\n\n  return (_ctx.a)\n    ? (_openBlock(), _createBlock(_component_Foo, { key: 0 }))\n    : (_ctx.b)\n      ? (_openBlock(), _createBlock(_component_Bar, { key: 1 }))\n      : (_openBlock(), _createBlock(_component_Baz, { key: 2 }))\n}"
+  },
+  {
+    "id": "v-if-204",
+    "group": "Chains",
+    "name": "v-if/v-else same element",
+    "input": "<div v-if=\"show\">A</div><div v-else>B</div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_ctx.show)\n    ? (_openBlock(), _createElementBlock(\"div\", { key: 0 }, \"A\"))\n    : (_openBlock(), _createElementBlock(\"div\", { key: 1 }, \"B\"))\n}"
+  },
+  {
+    "id": "v-if-205",
+    "group": "Chains",
+    "name": "v-if/v-else-if/v-else",
+    "input": "<div v-if=\"a\">A</div><div v-else-if=\"b\">B</div><div v-else>C</div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_ctx.a)\n    ? (_openBlock(), _createElementBlock(\"div\", { key: 0 }, \"A\"))\n    : (_ctx.b)\n      ? (_openBlock(), _createElementBlock(\"div\", { key: 1 }, \"B\"))\n      : (_openBlock(), _createElementBlock(\"div\", { key: 2 }, \"C\"))\n}"
+  },
+  {
+    "id": "v-if-206",
+    "group": "Chains",
+    "name": "multiple v-else-if",
+    "input": "<div v-if=\"a\">A</div><div v-else-if=\"b\">B</div><div v-else-if=\"c\">C</div><div v-else>D</div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_ctx.a)\n    ? (_openBlock(), _createElementBlock(\"div\", { key: 0 }, \"A\"))\n    : (_ctx.b)\n      ? (_openBlock(), _createElementBlock(\"div\", { key: 1 }, \"B\"))\n      : (_ctx.c)\n        ? (_openBlock(), _createElementBlock(\"div\", { key: 2 }, \"C\"))\n        : (_openBlock(), _createElementBlock(\"div\", { key: 3 }, \"D\"))\n}"
+  },
+  {
+    "id": "v-if-207",
+    "group": "Chains",
+    "name": "v-else-if without v-else",
+    "input": "<div v-if=\"a\">A</div><div v-else-if=\"b\">B</div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_ctx.a)\n    ? (_openBlock(), _createElementBlock(\"div\", { key: 0 }, \"A\"))\n    : (_ctx.b)\n      ? (_openBlock(), _createElementBlock(\"div\", { key: 1 }, \"B\"))\n      : _createCommentVNode(\"v-if\", true)\n}"
+  },
+  {
+    "id": "v-if-208",
+    "group": "Chains",
+    "name": "v-if/v-else on template",
+    "input": "<template v-if=\"show\"><div>yes</div></template><template v-else><div>no</div></template>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_ctx.show)\n    ? (_openBlock(), _createElementBlock(\"div\", { key: 0 }, \"yes\"))\n    : (_openBlock(), _createElementBlock(\"div\", { key: 1 }, \"no\"))\n}"
+  },
+  {
+    "id": "v-if-301",
+    "group": "Conditions",
+    "name": "v-if with logical expression",
+    "input": "<div v-if=\"a && b\">both</div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_ctx.a && _ctx.b)\n    ? (_openBlock(), _createElementBlock(\"div\", { key: 0 }, \"both\"))\n    : _createCommentVNode(\"v-if\", true)\n}"
+  },
+  {
+    "id": "v-if-302",
+    "group": "Conditions",
+    "name": "v-if with comparison",
+    "input": "<div v-if=\"count > 0\">positive</div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_ctx.count > 0)\n    ? (_openBlock(), _createElementBlock(\"div\", { key: 0 }, \"positive\"))\n    : _createCommentVNode(\"v-if\", true)\n}"
+  },
+  {
+    "id": "v-if-303",
+    "group": "Conditions",
+    "name": "v-if with ternary in content",
+    "input": "<div v-if=\"show\">{{ ok ? \"yes\" : \"no\" }}</div>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_ctx.show)\n    ? (_openBlock(), _createElementBlock(\"div\", { key: 0 }, _toDisplayString(_ctx.ok ? \"yes\" : \"no\"), 1 /* TEXT */))\n    : _createCommentVNode(\"v-if\", true)\n}"
+  },
+  {
+    "id": "v-if-304",
+    "group": "Conditions",
+    "name": "v-if with method call",
+    "input": "<div v-if=\"isValid()\">valid</div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_ctx.isValid())\n    ? (_openBlock(), _createElementBlock(\"div\", { key: 0 }, \"valid\"))\n    : _createCommentVNode(\"v-if\", true)\n}"
+  },
+  {
+    "id": "v-if-305",
+    "group": "Conditions",
+    "name": "v-if with negation",
+    "input": "<div v-if=\"!hidden\">visible</div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (!_ctx.hidden)\n    ? (_openBlock(), _createElementBlock(\"div\", { key: 0 }, \"visible\"))\n    : _createCommentVNode(\"v-if\", true)\n}"
+  },
+  {
+    "id": "v-if-306",
+    "group": "Conditions",
+    "name": "v-if with optional chaining",
+    "input": "<div v-if=\"user?.profile\">{{ user.profile.name }}</div>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_ctx.user?.profile)\n    ? (_openBlock(), _createElementBlock(\"div\", { key: 0 }, _toDisplayString(_ctx.user.profile.name), 1 /* TEXT */))\n    : _createCommentVNode(\"v-if\", true)\n}"
+  },
+  {
+    "id": "v-if-307",
+    "group": "Conditions",
+    "name": "v-if with logical and, or",
+    "input": "<div v-if=\"a && b || c\"></div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_ctx.a && _ctx.b || _ctx.c)\n    ? (_openBlock(), _createElementBlock(\"div\", { key: 0 }))\n    : _createCommentVNode(\"v-if\", true)\n}"
+  },
+  {
+    "id": "v-if-308",
+    "group": "Conditions",
+    "name": "v-if with method call, empty element",
+    "input": "<div v-if=\"shouldShow()\"></div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_ctx.shouldShow())\n    ? (_openBlock(), _createElementBlock(\"div\", { key: 0 }))\n    : _createCommentVNode(\"v-if\", true)\n}"
+  },
+  {
+    "id": "v-if-309",
+    "group": "Conditions",
+    "name": "v-if with negation, empty element",
+    "input": "<div v-if=\"!hidden\"></div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (!_ctx.hidden)\n    ? (_openBlock(), _createElementBlock(\"div\", { key: 0 }))\n    : _createCommentVNode(\"v-if\", true)\n}"
+  },
+  {
+    "id": "v-if-310",
+    "group": "Conditions",
+    "name": "v-if with comparison, empty element",
+    "input": "<div v-if=\"count > 0\"></div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_ctx.count > 0)\n    ? (_openBlock(), _createElementBlock(\"div\", { key: 0 }))\n    : _createCommentVNode(\"v-if\", true)\n}"
+  },
+  {
+    "id": "v-if-311",
+    "group": "Conditions",
+    "name": "v-if with ternary",
+    "input": "<div v-if=\"ok ? yes : no\"></div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_ctx.ok ? _ctx.yes : _ctx.no)\n    ? (_openBlock(), _createElementBlock(\"div\", { key: 0 }))\n    : _createCommentVNode(\"v-if\", true)\n}"
+  },
+  {
+    "id": "v-if-312",
+    "group": "Conditions",
+    "name": "v-if with member expression",
+    "input": "<div v-if=\"item.visible\"></div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_ctx.item.visible)\n    ? (_openBlock(), _createElementBlock(\"div\", { key: 0 }))\n    : _createCommentVNode(\"v-if\", true)\n}"
+  },
+  {
+    "id": "v-if-401",
+    "group": "Nesting and v-for",
+    "name": "nested v-if",
+    "input": "<div v-if=\"a\"><span v-if=\"b\">nested</span></div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_ctx.a)\n    ? (_openBlock(), _createElementBlock(\"div\", { key: 0 }, [\n        (_ctx.b)\n          ? (_openBlock(), _createElementBlock(\"span\", { key: 0 }, \"nested\"))\n          : _createCommentVNode(\"v-if\", true)\n      ]))\n    : _createCommentVNode(\"v-if\", true)\n}"
+  },
+  {
+    "id": "v-if-402",
+    "group": "Nesting and v-for",
+    "name": "nested v-if with else",
+    "input": "<div v-if=\"a\"><span v-if=\"b\">B</span><span v-else>C</span></div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_ctx.a)\n    ? (_openBlock(), _createElementBlock(\"div\", { key: 0 }, [\n        (_ctx.b)\n          ? (_openBlock(), _createElementBlock(\"span\", { key: 0 }, \"B\"))\n          : (_openBlock(), _createElementBlock(\"span\", { key: 1 }, \"C\"))\n      ]))\n    : _createCommentVNode(\"v-if\", true)\n}"
+  },
+  {
+    "id": "v-if-403",
+    "group": "Nesting and v-for",
+    "name": "v-if inside v-for",
+    "input": "<div v-for=\"item in items\" :key=\"item.id\"><span v-if=\"item.show\">{{ item.name }}</span></div>",
+    "errors": [],
+    "code": "import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item) => {\n    return (_openBlock(), _createElementBlock(\"div\", {\n      key: item.id\n    }, [\n      (item.show)\n        ? (_openBlock(), _createElementBlock(\"span\", { key: 0 }, _toDisplayString(item.name), 1 /* TEXT */))\n        : _createCommentVNode(\"v-if\", true)\n    ]))\n  }), 128 /* KEYED_FRAGMENT */))\n}"
+  },
+  {
+    "id": "v-if-404",
+    "group": "Nesting and v-for",
+    "name": "v-if with v-for warning case",
+    "input": "<div v-if=\"show\" v-for=\"item in items\"></div>",
+    "errors": [],
+    "code": "import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_ctx.show)\n    ? (_openBlock(true), _createElementBlock(_Fragment, { key: 0 }, _renderList(_ctx.items, (item) => {\n        return (_openBlock(), _createElementBlock(\"div\"))\n      }), 256 /* UNKEYED_FRAGMENT */))\n    : _createCommentVNode(\"v-if\", true)\n}"
+  },
+  {
+    "id": "v-if-405",
+    "group": "Nesting and v-for",
+    "name": "v-if on root with v-for",
+    "input": "<div v-if=\"a\" v-for=\"i in list\"></div>",
+    "errors": [],
+    "code": "import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_ctx.a)\n    ? (_openBlock(true), _createElementBlock(_Fragment, { key: 0 }, _renderList(_ctx.list, (i) => {\n        return (_openBlock(), _createElementBlock(\"div\"))\n      }), 256 /* UNKEYED_FRAGMENT */))\n    : _createCommentVNode(\"v-if\", true)\n}"
+  },
+  {
+    "id": "v-if-501",
+    "group": "Keys",
+    "name": "v-if with key",
+    "input": "<div v-if=\"show\" key=\"a\">A</div><div v-else key=\"b\">B</div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_ctx.show)\n    ? (_openBlock(), _createElementBlock(\"div\", { key: \"a\" }, \"A\"))\n    : (_openBlock(), _createElementBlock(\"div\", { key: \"b\" }, \"B\"))\n}"
+  },
+  {
+    "id": "v-if-502",
+    "group": "Keys",
+    "name": "v-if with dynamic key",
+    "input": "<div v-if=\"show\" :key=\"keyA\">A</div><div v-else :key=\"keyB\">B</div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_ctx.show)\n    ? (_openBlock(), _createElementBlock(\"div\", { key: _ctx.keyA }, \"A\"))\n    : (_openBlock(), _createElementBlock(\"div\", { key: _ctx.keyB }, \"B\"))\n}"
+  },
+  {
+    "id": "v-if-901",
+    "group": "Errors",
+    "name": "v-if with no value",
+    "input": "<div v-if/>",
+    "errors": [
+      {
+        "code": "X_V_IF_NO_EXPRESSION",
+        "message": "v-if/v-else-if is missing expression.",
+        "start": 5,
+        "end": 9
+      }
+    ]
+  },
+  {
+    "id": "v-if-902",
+    "group": "Errors",
+    "name": "prefix if without expression",
+    "input": "<div v-if></div>",
+    "errors": [
+      {
+        "code": "X_V_IF_NO_EXPRESSION",
+        "message": "v-if/v-else-if is missing expression.",
+        "start": 5,
+        "end": 9
+      }
+    ]
+  },
+  {
+    "id": "v-if-903",
+    "group": "Errors",
+    "name": "v-else directive",
+    "input": "<div v-else></div>",
+    "errors": [
+      {
+        "code": "X_V_ELSE_NO_ADJACENT_IF",
+        "message": "v-else/v-else-if has no adjacent v-if or v-else-if.",
+        "start": 0,
+        "end": 18
+      }
+    ]
+  },
+  {
+    "id": "v-if-904",
+    "group": "Errors",
+    "name": "v-else-if directive",
+    "input": "<div v-else-if=\"condition\"></div>",
+    "errors": [
+      {
+        "code": "X_V_ELSE_NO_ADJACENT_IF",
+        "message": "v-else/v-else-if has no adjacent v-if or v-else-if.",
+        "start": 0,
+        "end": 33
+      }
+    ]
+  },
+  {
+    "id": "v-if-905",
+    "group": "Errors",
+    "name": "v-else-if with complex condition",
+    "input": "<div v-else-if=\"type === 2 && enabled\"></div>",
+    "errors": [
+      {
+        "code": "X_V_ELSE_NO_ADJACENT_IF",
+        "message": "v-else/v-else-if has no adjacent v-if or v-else-if.",
+        "start": 0,
+        "end": 45
+      }
+    ]
+  },
+  {
+    "id": "v-if-906",
+    "group": "Errors",
+    "name": "v-else-if without adjacent v-if",
+    "input": "<div v-else-if=\"a\"></div>",
+    "errors": [
+      {
+        "code": "X_V_ELSE_NO_ADJACENT_IF",
+        "message": "v-else/v-else-if has no adjacent v-if or v-else-if.",
+        "start": 0,
+        "end": 25
+      }
+    ]
+  },
+  {
+    "id": "v-if-907",
+    "group": "Errors",
+    "name": "v-else with text between",
+    "input": "<div v-if=\"a\"></div>text<div v-else></div>",
+    "errors": [
+      {
+        "code": "X_V_ELSE_NO_ADJACENT_IF",
+        "message": "v-else/v-else-if has no adjacent v-if or v-else-if.",
+        "start": 24,
+        "end": 42
+      }
+    ]
+  },
+  {
+    "id": "v-if-908",
+    "group": "Errors",
+    "name": "v-else-if without v-if",
+    "input": "<div v-else-if=\"b\"></div>",
+    "errors": [
+      {
+        "code": "X_V_ELSE_NO_ADJACENT_IF",
+        "message": "v-else/v-else-if has no adjacent v-if or v-else-if.",
+        "start": 0,
+        "end": 25
+      }
+    ]
+  },
+  {
+    "id": "v-if-909",
+    "group": "Errors",
+    "name": "v-else after v-else",
+    "input": "<div v-if=\"a\"></div><div v-else></div><div v-else></div>",
+    "errors": [
+      {
+        "code": "X_V_ELSE_NO_ADJACENT_IF",
+        "message": "v-else/v-else-if has no adjacent v-if or v-else-if.",
+        "start": 38,
+        "end": 56
+      }
+    ]
+  },
+  {
+    "id": "v-if-910",
+    "group": "Errors",
+    "name": "v-else-if after v-else",
+    "input": "<div v-if=\"a\"></div><div v-else></div><div v-else-if=\"b\"></div>",
+    "errors": [
+      {
+        "code": "X_V_ELSE_NO_ADJACENT_IF",
+        "message": "v-else/v-else-if has no adjacent v-if or v-else-if.",
+        "start": 38,
+        "end": 63
+      }
+    ]
+  },
+  {
+    "id": "v-if-911",
+    "group": "Errors",
+    "name": "v-if with key on different branches",
+    "input": "<div v-if=\"a\" :key=\"a + 1\"></div><div v-else :key=\"a + 1\"></div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_ctx.a)\n    ? (_openBlock(), _createElementBlock(\"div\", {\n        key: _ctx.a + 1\n      }))\n    : (_openBlock(), _createElementBlock(\"div\", {\n        key: _ctx.a + 1\n      }))\n}"
+  }
+]

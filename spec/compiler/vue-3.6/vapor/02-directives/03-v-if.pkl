@@ -1,0 +1,831 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/02-directives/03-v-if.pkl")
+
+results {
+  // simple v-if
+  // <div v-if="show"></div>
+  `v-if-101` {
+    code =
+      #"""
+      import { createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<div>", 3)
+
+      export function render(_ctx) {
+        const n0 = _createIf(() => (_ctx.show), () => {
+          const n2 = t0()
+          return n2
+        }, null, 33 /* TRUE_SINGLE_ROOT, TRUE_NO_SCOPE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-if with content
+  // <div v-if="show">content</div>
+  `v-if-102` {
+    code =
+      #"""
+      import { createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<div>content", 3)
+
+      export function render(_ctx) {
+        const n0 = _createIf(() => (_ctx.show), () => {
+          const n2 = t0()
+          return n2
+        }, null, 33 /* TRUE_SINGLE_ROOT, TRUE_NO_SCOPE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-if with interpolation
+  // <div v-if="show">{{ msg }}</div>
+  `v-if-103` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<div> ", 1)
+
+      export function render(_ctx) {
+        const n0 = _createIf(() => (_ctx.show), () => {
+          const n2 = t0()
+          const x2 = _txt(n2)
+          _renderEffect(() => _setText(x2, _toDisplayString(_ctx.msg)))
+          return n2
+        })
+        return n0
+      }
+      """#
+  }
+
+  // v-if on template
+  // <template v-if="show"><div>A</div><div>B</div></template>
+  `v-if-104` {
+    code =
+      #"""
+      import { createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<div>A", 2)
+      const t1 = _template("<div>B", 2)
+
+      export function render(_ctx) {
+        const n0 = _createIf(() => (_ctx.show), () => {
+          const n2 = t0()
+          const n3 = t1()
+          return [n2, n3]
+        }, null, 34 /* TRUE_MULTI_ROOT, TRUE_NO_SCOPE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-if on template with multiple children
+  // <template v-if="show"><span>1</span><span>2</span><span>3</span></template>
+  `v-if-105` {
+    code =
+      #"""
+      import { createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<span>1", 2)
+      const t1 = _template("<span>2", 2)
+      const t2 = _template("<span>3", 2)
+
+      export function render(_ctx) {
+        const n0 = _createIf(() => (_ctx.show), () => {
+          const n2 = t0()
+          const n3 = t1()
+          const n4 = t2()
+          return [n2, n3, n4]
+        }, null, 34 /* TRUE_MULTI_ROOT, TRUE_NO_SCOPE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-if with v-else
+  // <div v-if="show">yes</div><div v-else>no</div>
+  `v-if-201` {
+    code =
+      #"""
+      import { createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<div>yes", 3)
+      const t1 = _template("<div>no", 3)
+
+      export function render(_ctx) {
+        const n0 = _createIf(() => (_ctx.show), () => {
+          const n2 = t0()
+          return n2
+        }, () => {
+          const n4 = t1()
+          return n4
+        }, 357 /* TRUE_SINGLE_ROOT, FALSE_SINGLE_ROOT, TRUE_NO_SCOPE, FALSE_NO_SCOPE, KEYED_INDEX_0 */)
+        return n0
+      }
+      """#
+  }
+
+  // v-if/v-else on components
+  // <Foo v-if="show" /><Bar v-else />
+  `v-if-202` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, createComponentWithFallback as _createComponentWithFallback, createIf as _createIf } from 'vue';
+
+      export function render(_ctx) {
+        const _component_Foo = _resolveComponent("Foo")
+        const _component_Bar = _resolveComponent("Bar")
+        const n0 = _createIf(() => (_ctx.show), () => {
+          const n2 = _createComponentWithFallback(_component_Foo, null, null, true)
+          return n2
+        }, () => {
+          const n4 = _createComponentWithFallback(_component_Bar, null, null, true)
+          return n4
+        }, 261 /* TRUE_SINGLE_ROOT, FALSE_SINGLE_ROOT, KEYED_INDEX_0 */)
+        return n0
+      }
+      """#
+  }
+
+  // v-if/v-else-if on components
+  // <Foo v-if="a" /><Bar v-else-if="b" /><Baz v-else />
+  `v-if-203` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, createComponentWithFallback as _createComponentWithFallback, createIf as _createIf } from 'vue';
+
+      export function render(_ctx) {
+        const _component_Foo = _resolveComponent("Foo")
+        const _component_Bar = _resolveComponent("Bar")
+        const _component_Baz = _resolveComponent("Baz")
+        const n0 = _createIf(() => (_ctx.a), () => {
+          const n2 = _createComponentWithFallback(_component_Foo, null, null, true)
+          return n2
+        }, () => _createIf(() => (_ctx.b), () => {
+          const n4 = _createComponentWithFallback(_component_Bar, null, null, true)
+          return n4
+        }, () => {
+          const n7 = _createComponentWithFallback(_component_Baz, null, null, true)
+          return n7
+        }, 517 /* TRUE_SINGLE_ROOT, FALSE_SINGLE_ROOT, KEYED_INDEX_1 */), 269 /* TRUE_SINGLE_ROOT, FALSE_ELSE_IF, KEYED_INDEX_0 */)
+        return n0
+      }
+      """#
+  }
+
+  // v-if/v-else same element
+  // <div v-if="show">A</div><div v-else>B</div>
+  `v-if-204` {
+    code =
+      #"""
+      import { createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<div>A", 3)
+      const t1 = _template("<div>B", 3)
+
+      export function render(_ctx) {
+        const n0 = _createIf(() => (_ctx.show), () => {
+          const n2 = t0()
+          return n2
+        }, () => {
+          const n4 = t1()
+          return n4
+        }, 357 /* TRUE_SINGLE_ROOT, FALSE_SINGLE_ROOT, TRUE_NO_SCOPE, FALSE_NO_SCOPE, KEYED_INDEX_0 */)
+        return n0
+      }
+      """#
+  }
+
+  // v-if/v-else-if/v-else
+  // <div v-if="a">A</div><div v-else-if="b">B</div><div v-else>C</div>
+  `v-if-205` {
+    code =
+      #"""
+      import { createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<div>A", 3)
+      const t1 = _template("<div>B", 3)
+      const t2 = _template("<div>C", 3)
+
+      export function render(_ctx) {
+        const n0 = _createIf(() => (_ctx.a), () => {
+          const n2 = t0()
+          return n2
+        }, () => _createIf(() => (_ctx.b), () => {
+          const n4 = t1()
+          return n4
+        }, () => {
+          const n7 = t2()
+          return n7
+        }, 613 /* TRUE_SINGLE_ROOT, FALSE_SINGLE_ROOT, TRUE_NO_SCOPE, FALSE_NO_SCOPE, KEYED_INDEX_1 */), 301 /* TRUE_SINGLE_ROOT, FALSE_ELSE_IF, TRUE_NO_SCOPE, KEYED_INDEX_0 */)
+        return n0
+      }
+      """#
+  }
+
+  // multiple v-else-if
+  // <div v-if="a">A</div><div v-else-if="b">B</div><div v-else-if="c">C</div><div v-else>D</div>
+  `v-if-206` {
+    code =
+      #"""
+      import { createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<div>A", 3)
+      const t1 = _template("<div>B", 3)
+      const t2 = _template("<div>C", 3)
+      const t3 = _template("<div>D", 3)
+
+      export function render(_ctx) {
+        const n0 = _createIf(() => (_ctx.a), () => {
+          const n2 = t0()
+          return n2
+        }, () => _createIf(() => (_ctx.b), () => {
+          const n4 = t1()
+          return n4
+        }, () => _createIf(() => (_ctx.c), () => {
+          const n7 = t2()
+          return n7
+        }, () => {
+          const n10 = t3()
+          return n10
+        }, 869 /* TRUE_SINGLE_ROOT, FALSE_SINGLE_ROOT, TRUE_NO_SCOPE, FALSE_NO_SCOPE, KEYED_INDEX_2 */), 557 /* TRUE_SINGLE_ROOT, FALSE_ELSE_IF, TRUE_NO_SCOPE, KEYED_INDEX_1 */), 301 /* TRUE_SINGLE_ROOT, FALSE_ELSE_IF, TRUE_NO_SCOPE, KEYED_INDEX_0 */)
+        return n0
+      }
+      """#
+  }
+
+  // v-else-if without v-else
+  // <div v-if="a">A</div><div v-else-if="b">B</div>
+  `v-if-207` {
+    code =
+      #"""
+      import { createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<div>A", 3)
+      const t1 = _template("<div>B", 3)
+
+      export function render(_ctx) {
+        const n0 = _createIf(() => (_ctx.a), () => {
+          const n2 = t0()
+          return n2
+        }, () => _createIf(() => (_ctx.b), () => {
+          const n4 = t1()
+          return n4
+        }, null, 33 /* TRUE_SINGLE_ROOT, TRUE_NO_SCOPE */), 301 /* TRUE_SINGLE_ROOT, FALSE_ELSE_IF, TRUE_NO_SCOPE, KEYED_INDEX_0 */)
+        return n0
+      }
+      """#
+  }
+
+  // v-if/v-else on template
+  // <template v-if="show"><div>yes</div></template><template v-else><div>no</div></template>
+  `v-if-208` {
+    code =
+      #"""
+      import { createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<div>yes", 3)
+      const t1 = _template("<div>no", 3)
+
+      export function render(_ctx) {
+        const n0 = _createIf(() => (_ctx.show), () => {
+          const n2 = t0()
+          return n2
+        }, () => {
+          const n4 = t1()
+          return n4
+        }, 357 /* TRUE_SINGLE_ROOT, FALSE_SINGLE_ROOT, TRUE_NO_SCOPE, FALSE_NO_SCOPE, KEYED_INDEX_0 */)
+        return n0
+      }
+      """#
+  }
+
+  // v-if with logical expression
+  // <div v-if="a && b">both</div>
+  `v-if-301` {
+    code =
+      #"""
+      import { createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<div>both", 3)
+
+      export function render(_ctx) {
+        const n0 = _createIf(() => (_ctx.a && _ctx.b), () => {
+          const n2 = t0()
+          return n2
+        }, null, 33 /* TRUE_SINGLE_ROOT, TRUE_NO_SCOPE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-if with comparison
+  // <div v-if="count > 0">positive</div>
+  `v-if-302` {
+    code =
+      #"""
+      import { createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<div>positive", 3)
+
+      export function render(_ctx) {
+        const n0 = _createIf(() => (_ctx.count > 0), () => {
+          const n2 = t0()
+          return n2
+        }, null, 33 /* TRUE_SINGLE_ROOT, TRUE_NO_SCOPE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-if with ternary in content
+  // <div v-if="show">{{ ok ? "yes" : "no" }}</div>
+  `v-if-303` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<div> ", 1)
+
+      export function render(_ctx) {
+        const n0 = _createIf(() => (_ctx.show), () => {
+          const n2 = t0()
+          const x2 = _txt(n2)
+          _renderEffect(() => _setText(x2, _toDisplayString(_ctx.ok ? "yes" : "no")))
+          return n2
+        })
+        return n0
+      }
+      """#
+  }
+
+  // v-if with method call
+  // <div v-if="isValid()">valid</div>
+  `v-if-304` {
+    code =
+      #"""
+      import { createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<div>valid", 3)
+
+      export function render(_ctx) {
+        const n0 = _createIf(() => (_ctx.isValid()), () => {
+          const n2 = t0()
+          return n2
+        }, null, 33 /* TRUE_SINGLE_ROOT, TRUE_NO_SCOPE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-if with negation
+  // <div v-if="!hidden">visible</div>
+  `v-if-305` {
+    code =
+      #"""
+      import { createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<div>visible", 3)
+
+      export function render(_ctx) {
+        const n0 = _createIf(() => (!_ctx.hidden), () => {
+          const n2 = t0()
+          return n2
+        }, null, 33 /* TRUE_SINGLE_ROOT, TRUE_NO_SCOPE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-if with optional chaining
+  // <div v-if="user?.profile">{{ user.profile.name }}</div>
+  `v-if-306` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<div> ", 1)
+
+      export function render(_ctx) {
+        const n0 = _createIf(() => (_ctx.user?.profile), () => {
+          const n2 = t0()
+          const x2 = _txt(n2)
+          _renderEffect(() => _setText(x2, _toDisplayString(_ctx.user.profile.name)))
+          return n2
+        })
+        return n0
+      }
+      """#
+  }
+
+  // v-if with logical and, or
+  // <div v-if="a && b || c"></div>
+  `v-if-307` {
+    code =
+      #"""
+      import { createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<div>", 3)
+
+      export function render(_ctx) {
+        const n0 = _createIf(() => (_ctx.a && _ctx.b || _ctx.c), () => {
+          const n2 = t0()
+          return n2
+        }, null, 33 /* TRUE_SINGLE_ROOT, TRUE_NO_SCOPE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-if with method call, empty element
+  // <div v-if="shouldShow()"></div>
+  `v-if-308` {
+    code =
+      #"""
+      import { createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<div>", 3)
+
+      export function render(_ctx) {
+        const n0 = _createIf(() => (_ctx.shouldShow()), () => {
+          const n2 = t0()
+          return n2
+        }, null, 33 /* TRUE_SINGLE_ROOT, TRUE_NO_SCOPE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-if with negation, empty element
+  // <div v-if="!hidden"></div>
+  `v-if-309` {
+    code =
+      #"""
+      import { createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<div>", 3)
+
+      export function render(_ctx) {
+        const n0 = _createIf(() => (!_ctx.hidden), () => {
+          const n2 = t0()
+          return n2
+        }, null, 33 /* TRUE_SINGLE_ROOT, TRUE_NO_SCOPE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-if with comparison, empty element
+  // <div v-if="count > 0"></div>
+  `v-if-310` {
+    code =
+      #"""
+      import { createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<div>", 3)
+
+      export function render(_ctx) {
+        const n0 = _createIf(() => (_ctx.count > 0), () => {
+          const n2 = t0()
+          return n2
+        }, null, 33 /* TRUE_SINGLE_ROOT, TRUE_NO_SCOPE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-if with ternary
+  // <div v-if="ok ? yes : no"></div>
+  `v-if-311` {
+    code =
+      #"""
+      import { createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<div>", 3)
+
+      export function render(_ctx) {
+        const n0 = _createIf(() => (_ctx.ok ? _ctx.yes : _ctx.no), () => {
+          const n2 = t0()
+          return n2
+        }, null, 33 /* TRUE_SINGLE_ROOT, TRUE_NO_SCOPE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-if with member expression
+  // <div v-if="item.visible"></div>
+  `v-if-312` {
+    code =
+      #"""
+      import { createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<div>", 3)
+
+      export function render(_ctx) {
+        const n0 = _createIf(() => (_ctx.item.visible), () => {
+          const n2 = t0()
+          return n2
+        }, null, 33 /* TRUE_SINGLE_ROOT, TRUE_NO_SCOPE */)
+        return n0
+      }
+      """#
+  }
+
+  // nested v-if
+  // <div v-if="a"><span v-if="b">nested</span></div>
+  `v-if-401` {
+    code =
+      #"""
+      import { setInsertionState as _setInsertionState, createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<span>nested", 2)
+      const t1 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = _createIf(() => (_ctx.a), () => {
+          const n5 = t1()
+          _setInsertionState(n5)
+          const n2 = _createIf(() => (_ctx.b), () => {
+            const n4 = t0()
+            return n4
+          })
+          return n5
+        })
+        return n0
+      }
+      """#
+  }
+
+  // nested v-if with else
+  // <div v-if="a"><span v-if="b">B</span><span v-else>C</span></div>
+  `v-if-402` {
+    code =
+      #"""
+      import { setInsertionState as _setInsertionState, createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<span>B", 2)
+      const t1 = _template("<span>C", 2)
+      const t2 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = _createIf(() => (_ctx.a), () => {
+          const n7 = t2()
+          _setInsertionState(n7)
+          const n2 = _createIf(() => (_ctx.b), () => {
+            const n4 = t0()
+            return n4
+          }, () => {
+            const n6 = t1()
+            return n6
+          }, 261 /* TRUE_SINGLE_ROOT, FALSE_SINGLE_ROOT, KEYED_INDEX_0 */)
+          return n7
+        })
+        return n0
+      }
+      """#
+  }
+
+  // v-if inside v-for
+  // <div v-for="item in items" :key="item.id"><span v-if="item.show">{{ item.name }}</span></div>
+  `v-if-403` {
+    code =
+      #"""
+      import { setInsertionState as _setInsertionState, txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createIf as _createIf, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<span> ")
+      const t1 = _template("<div>")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.items), (_for_item0) => {
+          const n5 = t1()
+          _setInsertionState(n5)
+          const n2 = _createIf(() => (_for_item0.value.show), () => {
+            const n4 = t0()
+            const x4 = _txt(n4)
+            _renderEffect(() => _setText(x4, _toDisplayString(_for_item0.value.name)))
+            return n4
+          })
+          return n5
+        }, (item) => (item.id), 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-if with v-for warning case
+  // <div v-if="show" v-for="item in items"></div>
+  `v-if-404` {
+    code =
+      #"""
+      import { createFor as _createFor, createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<div>")
+
+      export function render(_ctx) {
+        const n0 = _createIf(() => (_ctx.show), () => {
+          const n2 = _createFor(() => (_ctx.items), (_for_item0) => {
+            const n4 = t0()
+            return n4
+          }, undefined, 8 /* IS_SINGLE_NODE */)
+          return n2
+        })
+        return n0
+      }
+      """#
+  }
+
+  // v-if on root with v-for
+  // <div v-if="a" v-for="i in list"></div>
+  `v-if-405` {
+    code =
+      #"""
+      import { createFor as _createFor, createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<div>")
+
+      export function render(_ctx) {
+        const n0 = _createIf(() => (_ctx.a), () => {
+          const n2 = _createFor(() => (_ctx.list), (_for_item0) => {
+            const n4 = t0()
+            return n4
+          }, undefined, 8 /* IS_SINGLE_NODE */)
+          return n2
+        })
+        return n0
+      }
+      """#
+  }
+
+  // v-if with key
+  // <div v-if="show" key="a">A</div><div v-else key="b">B</div>
+  `v-if-501` {
+    code =
+      #"""
+      import { setBlockKey as _setBlockKey, createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<div>A", 1)
+      const t1 = _template("<div>B", 1)
+
+      export function render(_ctx) {
+        const n0 = _createIf(() => (_ctx.show), () => {
+          const n2 = t0()
+          _setBlockKey(n2, "a")
+          return n2
+        }, () => {
+          const n4 = t1()
+          _setBlockKey(n4, "b")
+          return n4
+        }, 261 /* TRUE_SINGLE_ROOT, FALSE_SINGLE_ROOT, KEYED_INDEX_0 */)
+        return n0
+      }
+      """#
+  }
+
+  // v-if with dynamic key
+  // <div v-if="show" :key="keyA">A</div><div v-else :key="keyB">B</div>
+  `v-if-502` {
+    code =
+      #"""
+      import { createKeyedFragment as _createKeyedFragment, createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<div>A", 3)
+      const t1 = _template("<div>B", 3)
+
+      export function render(_ctx) {
+        const n0 = _createIf(() => (_ctx.show), () => {
+          const n2 = _createKeyedFragment(() => (_ctx.keyA), () => {
+            const n3 = t0()
+            return n3
+          })
+          return n2
+        }, () => {
+          const n5 = _createKeyedFragment(() => (_ctx.keyB), () => {
+            const n6 = t1()
+            return n6
+          })
+          return n5
+        }, 261 /* TRUE_SINGLE_ROOT, FALSE_SINGLE_ROOT, KEYED_INDEX_0 */)
+        return n0
+      }
+      """#
+  }
+
+  // v-if with no value
+  // <div v-if/>
+  `v-if-901` {
+    errors {
+      new {
+        code = "X_V_IF_NO_EXPRESSION"
+        message = "v-if/v-else-if is missing expression."
+        start = 5
+        end = 9
+      }
+    }
+  }
+
+  // prefix if without expression
+  // <div v-if></div>
+  `v-if-902` {
+    errors {
+      new {
+        code = "X_V_IF_NO_EXPRESSION"
+        message = "v-if/v-else-if is missing expression."
+        start = 5
+        end = 9
+      }
+    }
+  }
+
+  // v-else directive
+  // <div v-else></div>
+  `v-if-903` {
+    errors {
+      new {
+        code = "X_V_ELSE_NO_ADJACENT_IF"
+        message = "v-else/v-else-if has no adjacent v-if or v-else-if."
+        start = 0
+        end = 18
+      }
+    }
+  }
+
+  // v-else-if directive
+  // <div v-else-if="condition"></div>
+  `v-if-904` {
+    errors {
+      new {
+        code = "X_V_ELSE_NO_ADJACENT_IF"
+        message = "v-else/v-else-if has no adjacent v-if or v-else-if."
+        start = 0
+        end = 33
+      }
+    }
+  }
+
+  // v-else-if with complex condition
+  // <div v-else-if="type === 2 && enabled"></div>
+  `v-if-905` {
+    errors {
+      new {
+        code = "X_V_ELSE_NO_ADJACENT_IF"
+        message = "v-else/v-else-if has no adjacent v-if or v-else-if."
+        start = 0
+        end = 45
+      }
+    }
+  }
+
+  // v-else-if without adjacent v-if
+  // <div v-else-if="a"></div>
+  `v-if-906` {
+    errors {
+      new {
+        code = "X_V_ELSE_NO_ADJACENT_IF"
+        message = "v-else/v-else-if has no adjacent v-if or v-else-if."
+        start = 0
+        end = 25
+      }
+    }
+  }
+
+  // v-else with text between
+  // <div v-if="a"></div>text<div v-else></div>
+  `v-if-907` {
+    errors {
+      new {
+        code = "X_V_ELSE_NO_ADJACENT_IF"
+        message = "v-else/v-else-if has no adjacent v-if or v-else-if."
+        start = 24
+        end = 42
+      }
+    }
+  }
+
+  // v-else-if without v-if
+  // <div v-else-if="b"></div>
+  `v-if-908` {
+    errors {
+      new {
+        code = "X_V_ELSE_NO_ADJACENT_IF"
+        message = "v-else/v-else-if has no adjacent v-if or v-else-if."
+        start = 0
+        end = 25
+      }
+    }
+  }
+
+  // v-else after v-else
+  // <div v-if="a"></div><div v-else></div><div v-else></div>
+  `v-if-909` {
+    errors {
+      new {
+        code = "X_V_ELSE_NO_ADJACENT_IF"
+        message = "v-else/v-else-if has no adjacent v-if or v-else-if."
+        start = 38
+        end = 56
+      }
+    }
+  }
+
+  // v-else-if after v-else
+  // <div v-if="a"></div><div v-else></div><div v-else-if="b"></div>
+  `v-if-910` {
+    errors {
+      new {
+        code = "X_V_ELSE_NO_ADJACENT_IF"
+        message = "v-else/v-else-if has no adjacent v-if or v-else-if."
+        start = 38
+        end = 63
+      }
+    }
+  }
+
+  // v-if with key on different branches
+  // <div v-if="a" :key="a + 1"></div><div v-else :key="a + 1"></div>
+  `v-if-911` {
+    errors {
+      new {
+        code = "X_V_IF_SAME_KEY"
+        message = "v-if/else branches must use unique keys."
+        start = 45
+        end = 57
+      }
+    }
+  }
+}

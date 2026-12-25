@@ -1,0 +1,64 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../vue-3.5/ssr/05-sfc/05-define-emits.pkl"
+
+results {
+  // defineEmits without assignment
+  `define-emits-103` = new Dynamic {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+
+      export default {
+        __name: 'test',
+        __ssrInlineRender: true,
+        emits: ['update'],
+        setup(__props, { emit: $emit }) {
+
+
+
+      return (_ctx, _push, _parent, _attrs) => {
+        _push(`<button${_ssrRenderAttrs(_attrs)}>Click</button>`)
+      }
+      }
+
+      }
+      """#
+    bindings {
+      $emit = "setup-const"
+    }
+  }
+
+  // defineEmits with dollar emit usage keeps emit param
+  `define-emits-105` = new Dynamic {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      const count = 1
+
+      export default {
+        __name: 'test',
+        __ssrInlineRender: true,
+        emits: ['change'],
+        setup(__props, { emit: $emit }) {
+
+
+
+      return (_ctx, _push, _parent, _attrs) => {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(count)
+        }</div>`)
+      }
+      }
+
+      }
+      """#
+    bindings {
+      count = "literal-const"
+      $emit = "setup-const"
+    }
+  }
+}

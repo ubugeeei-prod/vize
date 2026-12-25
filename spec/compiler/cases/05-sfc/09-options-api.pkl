@@ -1,0 +1,450 @@
+amends "../../Topic.pkl"
+
+kind = "component"
+
+groups {
+  `1 State` {
+    `101 data with multiple properties` =
+      #"""
+      <script>
+      export default {
+        data() {
+          return { firstName: 'Ada', lastName: 'Lovelace', count: 0 }
+        }
+      }
+      </script>
+
+      <template>
+        <div>{{ firstName }} {{ lastName }} ({{ count }})</div>
+      </template>
+
+      """#
+    `102 computed object form` =
+      #"""
+      <script>
+      export default {
+        data() {
+          return { first: 'Ada', last: 'Lovelace' }
+        },
+        computed: {
+          fullName() {
+            return this.first + ' ' + this.last
+          }
+        }
+      }
+      </script>
+
+      <template>
+        <div>{{ fullName }}</div>
+      </template>
+
+      """#
+    `103 computed get set with v-model` =
+      #"""
+      <script>
+      export default {
+        data() {
+          return { firstName: 'Ada', lastName: 'Lovelace' }
+        },
+        computed: {
+          fullName: {
+            get() {
+              return this.firstName + ' ' + this.lastName
+            },
+            set(value) {
+              const parts = value.split(' ')
+              this.firstName = parts[0]
+              this.lastName = parts[1]
+            }
+          }
+        }
+      }
+      </script>
+
+      <template>
+        <input v-model="fullName" />
+      </template>
+
+      """#
+    `104 watch handlers object and deep` =
+      #"""
+      <script>
+      export default {
+        data() {
+          return { question: '', answer: '', list: [] }
+        },
+        watch: {
+          question(newValue, oldValue) {
+            this.answer = newValue
+          },
+          list: {
+            handler(value) {
+              this.answer = String(value.length)
+            },
+            deep: true,
+            immediate: true
+          }
+        }
+      }
+      </script>
+
+      <template>
+        <input v-model="question" />
+      </template>
+
+      """#
+    `105 dynamic class and style from data` =
+      #"""
+      <script>
+      export default {
+        data() {
+          return { active: true, color: 'red' }
+        }
+      }
+      </script>
+
+      <template>
+        <div :class="{ active: active }" :style="{ color: color }">content</div>
+      </template>
+
+      """#
+    `106 v-for over data array` =
+      #"""
+      <script>
+      export default {
+        data() {
+          return { items: ['a', 'b', 'c'] }
+        }
+      }
+      </script>
+
+      <template>
+        <ul>
+          <li v-for="(item, index) in items" :key="index">{{ item }}</li>
+        </ul>
+      </template>
+
+      """#
+    `107 v-if with computed condition` =
+      #"""
+      <script>
+      export default {
+        data() {
+          return { count: 0 }
+        },
+        computed: {
+          isEmpty() {
+            return this.count === 0
+          }
+        }
+      }
+      </script>
+
+      <template>
+        <div>
+          <p v-if="isEmpty">empty</p>
+          <p v-else>{{ count }}</p>
+        </div>
+      </template>
+
+      """#
+    `108 watch nested path string key` =
+      #"""
+      <script>
+      export default {
+        emits: ['changed'],
+        data() {
+          return { form: { name: '' } }
+        },
+        watch: {
+          'form.name'(value) {
+            this.$emit('changed', value)
+          }
+        }
+      }
+      </script>
+
+      <template>
+        <input v-model="form.name" />
+      </template>
+
+      """#
+    `109 computed used in class binding` =
+      #"""
+      <script>
+      export default {
+        data() {
+          return { active: true }
+        },
+        computed: {
+          classes() {
+            return { 'is-active': this.active }
+          }
+        }
+      }
+      </script>
+
+      <template>
+        <div :class="classes">content</div>
+      </template>
+
+      """#
+    `110 options api dynamic style and class keep patch flags` =
+      #"""
+      <script>
+      export default {
+        computed: {
+          knobStyle() {
+            return { transform: 'translate(10px, 20px)' }
+          },
+        },
+      }
+      </script>
+
+      <template>
+        <div class="map">
+          <div :style="knobStyle" :class="{ dragging }"></div>
+        </div>
+      </template>
+
+      """#
+  }
+  `2 Methods and events` {
+    `201 methods with event handler` =
+      #"""
+      <script>
+      export default {
+        data() {
+          return { count: 0 }
+        },
+        methods: {
+          increment() {
+            this.count++
+          }
+        }
+      }
+      </script>
+
+      <template>
+        <button @click="increment">{{ count }}</button>
+      </template>
+
+      """#
+    `202 method called in interpolation` =
+      #"""
+      <script>
+      export default {
+        data() {
+          return { name: 'world' }
+        },
+        methods: {
+          greet(who) {
+            return 'Hello, ' + who
+          }
+        }
+      }
+      </script>
+
+      <template>
+        <div>{{ greet(name) }}</div>
+      </template>
+
+      """#
+    `203 emits with template emit` =
+      #"""
+      <script>
+      export default {
+        emits: ['submit', 'cancel'],
+        data() {
+          return { value: '' }
+        }
+      }
+      </script>
+
+      <template>
+        <form @submit.prevent="$emit('submit', value)">
+          <button type="button" @click="$emit('cancel')">Cancel</button>
+        </form>
+      </template>
+
+      """#
+    `204 emits object form with validator` =
+      #"""
+      <script>
+      export default {
+        emits: {
+          submit: (payload) => typeof payload === 'string',
+          cancel: null
+        },
+        data() {
+          return { value: '' }
+        }
+      }
+      </script>
+
+      <template>
+        <button @click="$emit('submit', value)">go</button>
+      </template>
+
+      """#
+  }
+  `3 Props` {
+    `301 props array form` =
+      #"""
+      <script>
+      export default {
+        props: ['title', 'count']
+      }
+      </script>
+
+      <template>
+        <div>{{ title }}: {{ count }}</div>
+      </template>
+
+      """#
+    `302 props object form with defaults` =
+      #"""
+      <script>
+      export default {
+        props: {
+          title: String,
+          count: {
+            type: Number,
+            default: 0,
+            required: false
+          },
+          items: {
+            type: Array,
+            default() {
+              return []
+            }
+          }
+        }
+      }
+      </script>
+
+      <template>
+        <div>{{ title }}: {{ count }} ({{ items.length }})</div>
+      </template>
+
+      """#
+    `303 props with prop type typescript` =
+      #"""
+      <script lang="ts">
+      import { defineComponent, PropType } from 'vue'
+
+      interface Item {
+        id: number
+        label: string
+      }
+
+      export default defineComponent({
+        props: {
+          items: {
+            type: Array as PropType<Item[]>,
+            default: () => []
+          }
+        }
+      })
+      </script>
+
+      <template>
+        <div>{{ items.length }}</div>
+      </template>
+
+      """#
+  }
+  `4 Other options` {
+    `401 lifecycle hooks` =
+      #"""
+      <script>
+      export default {
+        data() {
+          return { ready: false }
+        },
+        created() {
+          this.ready = false
+        },
+        mounted() {
+          this.ready = true
+        },
+        beforeUnmount() {
+          this.ready = false
+        }
+      }
+      </script>
+
+      <template>
+        <div>{{ ready }}</div>
+      </template>
+
+      """#
+    `402 name and inherit attrs` =
+      #"""
+      <script>
+      export default {
+        name: 'MyWidget',
+        inheritAttrs: false,
+        props: ['label']
+      }
+      </script>
+
+      <template>
+        <div v-bind="$attrs">{{ label }}</div>
+      </template>
+
+      """#
+    `403 expose option` =
+      #"""
+      <script>
+      export default {
+        data() {
+          return { count: 0 }
+        },
+        expose: ['count'],
+        methods: {
+          reset() {
+            this.count = 0
+          }
+        }
+      }
+      </script>
+
+      <template>
+        <div>{{ count }}</div>
+      </template>
+
+      """#
+    `404 fragment multiple root nodes` =
+      #"""
+      <script>
+      export default {
+        data() {
+          return { a: 1, b: 2 }
+        }
+      }
+      </script>
+
+      <template>
+        <header>{{ a }}</header>
+        <main>{{ b }}</main>
+      </template>
+
+      """#
+    `405 template ref usage` =
+      #"""
+      <script>
+      export default {
+        mounted() {
+          this.$refs.input.focus()
+        }
+      }
+      </script>
+
+      <template>
+        <input ref="input" />
+      </template>
+
+      """#
+  }
+}

@@ -1,0 +1,756 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/01-syntax/01-text.pkl")
+
+results {
+  // simple text
+  // some text
+  `text-101` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`some text`)
+      }
+      """
+  }
+
+  // single word
+  // hello
+  `text-102` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`hello`)
+      }
+      """
+  }
+
+  // single character
+  // a
+  `text-103` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`a`)
+      }
+      """
+  }
+
+  // very long text
+  // Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.
+  `text-104` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.`)
+      }
+      """
+  }
+
+  // text with url
+  // Visit https://vuejs.org for more info
+  `text-105` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`Visit https://vuejs.org for more info`)
+      }
+      """
+  }
+
+  // text with email
+  // Contact us at support@example.com
+  `text-106` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`Contact us at support@example.com`)
+      }
+      """
+  }
+
+  // text with code-like content
+  // Use const x = 1; to declare
+  `text-107` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`Use const x = 1; to declare`)
+      }
+      """
+  }
+
+  // text with quotes
+  // <div>He said "hello"</div>
+  `text-108` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}>He said &quot;hello&quot;</div>`)
+      }
+      """#
+  }
+
+  // text with single quotes
+  // <div>It's fine</div>
+  `text-109` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}>It&#39;s fine</div>`)
+      }
+      """#
+  }
+
+  // text with leading whitespace
+  // hello
+  `text-201` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(` hello`)
+      }
+      """
+  }
+
+  // text with trailing whitespace
+  // hello
+  `text-202` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`hello `)
+      }
+      """
+  }
+
+  // text with whitespace
+  // hello world
+  `text-203` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(` hello world `)
+      }
+      """
+  }
+
+  // text with multiple spaces
+  // hello    world
+  `text-204` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`hello world`)
+      }
+      """
+  }
+
+  // text with newlines
+  // line1
+  // line2
+  `text-205` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`line1 line2`)
+      }
+      """
+  }
+
+  // text with multiple newlines
+  // line1
+  //
+  // line2
+  `text-206` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`line1 line2`)
+      }
+      """
+  }
+
+  // text with tabs
+  // hello\tworld
+  `text-207` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`hello world`)
+      }
+      """
+  }
+
+  // text with mixed whitespace
+  // hello
+  // \t world
+  `text-208` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(` hello world `)
+      }
+      """
+  }
+
+  // only whitespace
+  `text-209` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+       \u{20}
+      }
+      """
+  }
+
+  // only newline
+  `text-210` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+       \u{20}
+      }
+      """
+  }
+
+  // only tabs
+  `text-211` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+       \u{20}
+      }
+      """
+  }
+
+  // whitespace between elements
+  // <span>Foo</span> <span>Bar</span>
+  `text-212` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--[--><span>Foo</span> <span>Bar</span><!--]-->`)
+      }
+      """
+  }
+
+  // newline between elements
+  // <span>Foo</span>
+  // <span>Bar</span>
+  `text-213` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--[--><span>Foo</span><span>Bar</span><!--]-->`)
+      }
+      """
+  }
+
+  // text with interpolation
+  // some {{ foo }} text
+  `text-301` {
+    code =
+      #"""
+      import { ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`some ${_ssrInterpolate(_ctx.foo)} text`)
+      }
+      """#
+  }
+
+  // text before interpolation
+  // prefix {{ value }}
+  `text-302` {
+    code =
+      #"""
+      import { ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`prefix ${_ssrInterpolate(_ctx.value)}`)
+      }
+      """#
+  }
+
+  // text after interpolation
+  // {{ value }} suffix
+  `text-303` {
+    code =
+      #"""
+      import { ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`${_ssrInterpolate(_ctx.value)} suffix`)
+      }
+      """#
+  }
+
+  // text between interpolations
+  // {{ a }} middle {{ b }}
+  `text-304` {
+    code =
+      #"""
+      import { ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`${_ssrInterpolate(_ctx.a)} middle ${_ssrInterpolate(_ctx.b)}`)
+      }
+      """#
+  }
+
+  // text with multiple interpolations
+  // Hello {{ firstName }} {{ lastName }}!
+  `text-305` {
+    code =
+      #"""
+      import { ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`Hello ${
+          _ssrInterpolate(_ctx.firstName)
+        } ${
+          _ssrInterpolate(_ctx.lastName)
+        }!`)
+      }
+      """#
+  }
+
+  // mixed text and interpolation complex
+  // The {{ item }} costs ${{ price }} ({{ quantity }} available)
+  `text-306` {
+    code =
+      #"""
+      import { ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`The ${
+          _ssrInterpolate(_ctx.item)
+        } costs \$${
+          _ssrInterpolate(_ctx.price)
+        } (${
+          _ssrInterpolate(_ctx.quantity)
+        } available)`)
+      }
+      """#
+  }
+
+  // text in nested element
+  // <div><span>hello</span></div>
+  `text-401` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}><span>hello</span></div>`)
+      }
+      """#
+  }
+
+  // text in deeply nested element
+  // <div><p><span>hello</span></p></div>
+  `text-402` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}><p><span>hello</span></p></div>`)
+      }
+      """#
+  }
+
+  // text in sibling elements
+  // <div>a</div><span>b</span>
+  `text-403` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--[--><div>a</div><span>b</span><!--]-->`)
+      }
+      """
+  }
+
+  // text with sibling element
+  // <div>hello<span>world</span></div>
+  `text-404` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}>hello<span>world</span></div>`)
+      }
+      """#
+  }
+
+  // text between sibling elements
+  // <div><span>a</span> and <span>b</span></div>
+  `text-405` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}><span>a</span> and <span>b</span></div>`)
+      }
+      """#
+  }
+
+  // multiple text nodes
+  // text1<div></div>text2
+  `text-406` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--[-->text1<div></div>text2<!--]-->`)
+      }
+      """
+  }
+
+  // text nodes around void element
+  // before<br>after
+  `text-407` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--[-->before<br>after<!--]-->`)
+      }
+      """
+  }
+
+  // text nodes around multiple elements
+  // a<div></div>b<span></span>c
+  `text-408` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--[-->a<div></div>b<span></span>c<!--]-->`)
+      }
+      """
+  }
+
+  // text around self-closing
+  // before<input/>after
+  `text-409` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--[-->before<input>after<!--]-->`)
+      }
+      """
+  }
+
+  // text with special characters
+  // hello!@#$%^*()_+-=[]{}|;':,./
+  `text-501` {
+    code =
+      #"""
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`hello!@#\$%^*()_+-=[]{}|;&#39;:,./`)
+      }
+      """#
+  }
+
+  // text with unicode
+  // Hello 世界
+  `text-502` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`Hello 世界`)
+      }
+      """
+  }
+
+  // text with emoji
+  // Hello 👋 World 🌍
+  `text-503` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`Hello 👋 World 🌍`)
+      }
+      """
+  }
+
+  // text with accented characters
+  // café résumé naïve
+  `text-504` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`café résumé naïve`)
+      }
+      """
+  }
+
+  // text with cyrillic
+  // Привет мир
+  `text-505` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`Привет мир`)
+      }
+      """
+  }
+
+  // text with arabic
+  // مرحبا بالعالم
+  `text-506` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`مرحبا بالعالم`)
+      }
+      """
+  }
+
+  // text with japanese
+  // こんにちは世界
+  `text-507` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`こんにちは世界`)
+      }
+      """
+  }
+
+  // text with korean
+  // 안녕하세요
+  `text-508` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`안녕하세요`)
+      }
+      """
+  }
+
+  // text with angle bracket followed by space
+  // a < b and c > d
+  `text-601` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`a &lt; b and c &gt; d`)
+      }
+      """
+  }
+
+  // text with lonely less than
+  // a < b
+  `text-602` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`a &lt; b`)
+      }
+      """
+  }
+
+  // text that looks like tag
+  // < not a tag
+  `text-603` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`&lt; not a tag`)
+      }
+      """
+  }
+
+  // text with curly braces not interpolation
+  // { not interpolation }
+  `text-604` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`{ not interpolation }`)
+      }
+      """
+  }
+
+  // text with single curly
+  // a { b } c
+  `text-605` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`a { b } c`)
+      }
+      """
+  }
+
+  // text with html-like but invalid
+  // <123>invalid</123>
+  `text-606` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--[-->&lt;123&gt;invalid<!--123--><!--]-->`)
+      }
+      """
+  }
+
+  // text in pre element
+  // <pre>  preserved  </pre>
+  `text-701` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<pre${_ssrRenderAttrs(_attrs)}>  preserved  </pre>`)
+      }
+      """#
+  }
+
+  // multiline text in pre
+  // <pre>line 1
+  //   line 2
+  //     line 3</pre>
+  `text-702` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<pre${_ssrRenderAttrs(_attrs)}>line 1
+        line 2
+          line 3</pre>`)
+      }
+      """#
+  }
+
+  // text with code in pre
+  // <pre><code>function() { return 1; }</code></pre>
+  `text-703` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<pre${_ssrRenderAttrs(_attrs)}><code>function() { return 1; }</code></pre>`)
+      }
+      """#
+  }
+
+  // text in textarea
+  // <textarea>content here</textarea>
+  `text-704` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<textarea${
+          _ssrRenderAttrs(_temp0 = _attrs, "textarea")
+        }>${
+          _ssrInterpolate(("value" in _temp0) ? _temp0.value : "content here")
+        }</textarea>`)
+      }
+      """#
+  }
+
+  // multiline text in textarea
+  // <textarea>line 1
+  // line 2</textarea>
+  `text-705` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<textarea${
+          _ssrRenderAttrs(_temp0 = _attrs, "textarea")
+        }>${
+          _ssrInterpolate(("value" in _temp0) ? _temp0.value : "line 1\nline 2")
+        }</textarea>`)
+      }
+      """#
+  }
+
+  // html-like text in textarea
+  // <textarea><div>not an element</div></textarea>
+  `text-706` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<textarea${
+          _ssrRenderAttrs(_temp0 = _attrs, "textarea")
+        }>${
+          _ssrInterpolate(("value" in _temp0) ? _temp0.value : "<div>not an element</div>")
+        }</textarea>`)
+      }
+      """#
+  }
+
+  // text with triple curly
+  // {{{ not interpolation }}}
+  `text-901` {
+    errors {
+      new {
+        code = "X_INVALID_EXPRESSION"
+        message = #"Error parsing JavaScript expression: Unexpected token, expected "," (1:7)"#
+        start = 2
+        end = 2
+      }
+    }
+  }
+}

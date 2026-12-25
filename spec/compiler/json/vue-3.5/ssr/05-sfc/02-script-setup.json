@@ -1,0 +1,348 @@
+[
+  {
+    "id": "script-setup-101",
+    "group": "Declarations",
+    "name": "basic script setup",
+    "input": "<script setup>\nconst msg = 'hello'\n</script>\n\n<template>\n  <div>{{ msg }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nconst msg = 'hello'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(msg)\n  }</div>`)\n}\n}\n\n}",
+    "bindings": {
+      "msg": "literal-const"
+    }
+  },
+  {
+    "id": "script-setup-102",
+    "group": "Declarations",
+    "name": "multiple variable declarations",
+    "input": "<script setup>\nconst a = 1\nlet b = 2\nvar c = 3\n</script>\n\n<template>\n  <div>{{ a }} {{ b }} {{ c }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { unref as _unref } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nconst a = 1\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nlet b = 2\nvar c = 3\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(a)\n  } ${\n    _ssrInterpolate(_unref(b))\n  } ${\n    _ssrInterpolate(_unref(c))\n  }</div>`)\n}\n}\n\n}",
+    "bindings": {
+      "a": "literal-const",
+      "b": "setup-let",
+      "c": "setup-let"
+    }
+  },
+  {
+    "id": "script-setup-103",
+    "group": "Declarations",
+    "name": "function declarations",
+    "input": "<script setup>\nfunction increment() {\n  count++\n}\nconst handler = () => {}\n</script>\n\n<template>\n  <button @click=\"increment\">Click</button>\n</template>\n",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nfunction increment() {\n  count++\n}\nconst handler = () => {}\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<button${_ssrRenderAttrs(_attrs)}>Click</button>`)\n}\n}\n\n}",
+    "bindings": {
+      "increment": "setup-const",
+      "handler": "setup-const"
+    }
+  },
+  {
+    "id": "script-setup-104",
+    "group": "Declarations",
+    "name": "class declarations",
+    "input": "<script setup>\nclass Foo {\n  bar = 1\n}\n</script>\n\n<template>\n  <div>{{ Foo }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nclass Foo {\n  bar = 1\n}\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(Foo)\n  }</div>`)\n}\n}\n\n}",
+    "bindings": {
+      "Foo": "setup-const"
+    }
+  },
+  {
+    "id": "script-setup-105",
+    "group": "Declarations",
+    "name": "multiline const with type annotation",
+    "input": "<script setup lang=\"ts\">\ninterface LayoutConfig {\n  name: string;\n  columns: number;\n}\n\nconst defaultLayout: LayoutConfig = {\n  name: \"default\",\n  columns: 12,\n};\n\nconst secondLayout: LayoutConfig = {\n  name: \"secondary\",\n  columns: 6,\n};\n</script>\n\n<template>\n  <div>{{ defaultLayout.name }} {{ secondLayout.columns }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineComponent as _defineComponent } from 'vue'\nimport { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\ninterface LayoutConfig {\n  name: string;\n  columns: number;\n}\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst defaultLayout: LayoutConfig = {\n  name: \"default\",\n  columns: 12,\n};\n\nconst secondLayout: LayoutConfig = {\n  name: \"secondary\",\n  columns: 6,\n};\n\nreturn (_ctx: any,_push: any,_parent: any,_attrs: any) => {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(defaultLayout.name)\n  } ${\n    _ssrInterpolate(secondLayout.columns)\n  }</div>`)\n}\n}\n\n})",
+    "bindings": {
+      "defaultLayout": "setup-const",
+      "secondLayout": "setup-const"
+    }
+  },
+  {
+    "id": "script-setup-106",
+    "group": "Declarations",
+    "name": "array with as const",
+    "input": "<script setup lang=\"ts\">\nconst SORT_TYPES = [\n  { text: 'Latest', value: 'DESC' },\n  { text: 'Oldest', value: 'ASC' }\n] as const;\n\ntype SortType = typeof SORT_TYPES[number]['value'];\nconst sortType = ref<SortType>('DESC');\n</script>\n\n<template>\n  <div>{{ sortType }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineComponent as _defineComponent } from 'vue'\nimport { unref as _unref } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\ntype SortType = typeof SORT_TYPES[number]['value'];\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst SORT_TYPES = [\n  { text: 'Latest', value: 'DESC' },\n  { text: 'Oldest', value: 'ASC' }\n] as const;\n\nconst sortType = ref<SortType>('DESC');\n\nreturn (_ctx: any,_push: any,_parent: any,_attrs: any) => {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(_unref(sortType))\n  }</div>`)\n}\n}\n\n})",
+    "bindings": {
+      "SORT_TYPES": "setup-const",
+      "sortType": "setup-maybe-ref"
+    }
+  },
+  {
+    "id": "script-setup-201",
+    "group": "Reactivity",
+    "name": "reactive binding",
+    "input": "<script setup>\nimport { reactive } from 'vue'\nconst state = reactive({ count: 0 })\n</script>\n\n<template>\n  <div>{{ state.count }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nimport { reactive } from 'vue'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst state = reactive({ count: 0 })\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(state.count)\n  }</div>`)\n}\n}\n\n}",
+    "bindings": {
+      "reactive": "setup-const",
+      "state": "setup-reactive-const"
+    }
+  },
+  {
+    "id": "script-setup-202",
+    "group": "Reactivity",
+    "name": "computed binding",
+    "input": "<script setup>\nimport { ref, computed } from 'vue'\nconst count = ref(0)\nconst double = computed(() => count.value * 2)\n</script>\n\n<template>\n  <div>{{ double }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nimport { ref, computed } from 'vue'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst count = ref(0)\nconst double = computed(() => count.value * 2)\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(double.value)\n  }</div>`)\n}\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "computed": "setup-const",
+      "count": "setup-ref",
+      "double": "setup-ref"
+    }
+  },
+  {
+    "id": "script-setup-203",
+    "group": "Reactivity",
+    "name": "watch and watchEffect",
+    "input": "<script setup>\nimport { ref, watch, watchEffect } from 'vue'\nconst count = ref(0)\nwatch(count, (n) => console.log(n))\nwatchEffect(() => console.log(count.value))\n</script>\n\n<template>\n  <div>{{ count }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nimport { ref, watch, watchEffect } from 'vue'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst count = ref(0)\nwatch(count, (n) => console.log(n))\nwatchEffect(() => console.log(count.value))\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(count.value)\n  }</div>`)\n}\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "watch": "setup-const",
+      "watchEffect": "setup-const",
+      "count": "setup-ref"
+    }
+  },
+  {
+    "id": "script-setup-204",
+    "group": "Reactivity",
+    "name": "computed with route params",
+    "input": "<script setup lang=\"ts\">\nimport { computed } from 'vue';\nimport { useRoute } from 'vue-router';\n\nconst route = useRoute();\n\nconst studentId = computed(() =>\n  route.params.studentId ? parseInt(route.params.studentId) : null\n);\n</script>\n\n<template>\n  <div>{{ studentId }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineComponent as _defineComponent } from 'vue'\nimport { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nimport { computed } from 'vue';\nimport { useRoute } from 'vue-router';\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst route = useRoute();\n\nconst studentId = computed(() =>\n  route.params.studentId ? parseInt(route.params.studentId) : null\n);\n\nreturn (_ctx: any,_push: any,_parent: any,_attrs: any) => {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(studentId.value)\n  }</div>`)\n}\n}\n\n})",
+    "bindings": {
+      "computed": "setup-const",
+      "useRoute": "setup-maybe-ref",
+      "route": "setup-maybe-ref",
+      "studentId": "setup-ref"
+    }
+  },
+  {
+    "id": "script-setup-205",
+    "group": "Reactivity",
+    "name": "computed and watch",
+    "input": "<script setup>\nimport { ref, computed, watch } from 'vue'\nconst count = ref(0)\nconst double = computed(() => count.value * 2)\nwatch(count, (n) => console.log(n))\n</script>\n\n<template>\n  <div>{{ double }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nimport { ref, computed, watch } from 'vue'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst count = ref(0)\nconst double = computed(() => count.value * 2)\nwatch(count, (n) => console.log(n))\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(double.value)\n  }</div>`)\n}\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "computed": "setup-const",
+      "watch": "setup-const",
+      "count": "setup-ref",
+      "double": "setup-ref"
+    }
+  },
+  {
+    "id": "script-setup-206",
+    "group": "Reactivity",
+    "name": "script setup function handler",
+    "input": "<script setup>\nconst count = 0\nfunction onClick() {\n  console.log(count)\n}\n</script>\n\n<template>\n  <button @click=\"onClick\">Click</button>\n</template>\n",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nconst count = 0\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nfunction onClick() {\n  console.log(count)\n}\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<button${_ssrRenderAttrs(_attrs)}>Click</button>`)\n}\n}\n\n}",
+    "bindings": {
+      "count": "literal-const",
+      "onClick": "setup-const"
+    }
+  },
+  {
+    "id": "script-setup-207",
+    "group": "Reactivity",
+    "name": "useTemplateRef binding is a setup ref",
+    "input": "<script setup>\nimport { useTemplateRef, onMounted } from 'vue'\nconst el = useTemplateRef('myEl')\nonMounted(() => {\n  console.log(el.value)\n})\n</script>\n\n<template>\n  <div>{{ el }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nimport { useTemplateRef, onMounted } from 'vue'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst el = useTemplateRef('myEl')\nonMounted(() => {\n  console.log(el.value)\n})\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(el.value)\n  }</div>`)\n}\n}\n\n}",
+    "bindings": {
+      "useTemplateRef": "setup-const",
+      "onMounted": "setup-const",
+      "el": "setup-ref"
+    }
+  },
+  {
+    "id": "script-setup-301",
+    "group": "Top-level await",
+    "name": "async script setup",
+    "input": "<script setup>\nconst data = await fetch('/api').then(r => r.json())\n</script>\n\n<template>\n  <div>{{ data }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { withAsyncContext as _withAsyncContext } from 'vue'\nimport { unref as _unref } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  async setup(__props) {\n\nlet __temp, __restore\n\nconst data = (\n  ([__temp,__restore] = _withAsyncContext(() => fetch('/api').then(r => r.json()))),\n  __temp = await __temp,\n  __restore(),\n  __temp\n)\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(_unref(data))\n  }</div>`)\n}\n}\n\n}",
+    "bindings": {
+      "data": "setup-maybe-ref"
+    }
+  },
+  {
+    "id": "script-setup-302",
+    "group": "Top-level await",
+    "name": "top-level await",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst count = ref(0)\nawait new Promise(r => setTimeout(r, 100))\ncount.value = 1\n</script>\n\n<template>\n  <div>{{ count }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { withAsyncContext as _withAsyncContext } from 'vue'\nimport { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  async setup(__props) {\n\nlet __temp, __restore\n\nconst count = ref(0)\n;(\n  ([__temp,__restore] = _withAsyncContext(() => new Promise(r => setTimeout(r, 100)))),\n  await __temp,\n  __restore()\n)\ncount.value = 1\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(count.value)\n  }</div>`)\n}\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "count": "setup-ref"
+    }
+  },
+  {
+    "id": "script-setup-303",
+    "group": "Top-level await",
+    "name": "multiple top-level await calls",
+    "input": "<script setup lang=\"ts\">\nconst user = await fetchUser()\nconst posts = await fetchPosts(user.id)\n</script>\n\n<template>\n  <div>{{ user.name }} has {{ posts.length }} posts</div>\n</template>\n",
+    "errors": [],
+    "code": "import { withAsyncContext as _withAsyncContext, defineComponent as _defineComponent } from 'vue'\nimport { unref as _unref } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'test',\n  __ssrInlineRender: true,\n  async setup(__props) {\n\nlet __temp: any, __restore: any\n\nconst user = (\n  ([__temp,__restore] = _withAsyncContext(() => fetchUser())),\n  __temp = await __temp,\n  __restore(),\n  __temp\n)\nconst posts = (\n  ([__temp,__restore] = _withAsyncContext(() => fetchPosts(user.id))),\n  __temp = await __temp,\n  __restore(),\n  __temp\n)\n\nreturn (_ctx: any,_push: any,_parent: any,_attrs: any) => {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(_unref(user).name)\n  } has ${\n    _ssrInterpolate(_unref(posts).length)\n  } posts</div>`)\n}\n}\n\n})",
+    "bindings": {
+      "user": "setup-maybe-ref",
+      "posts": "setup-maybe-ref"
+    }
+  },
+  {
+    "id": "script-setup-304",
+    "group": "Top-level await",
+    "name": "top-level await with destructuring",
+    "input": "<script setup lang=\"ts\">\nconst { data, error } = await useFetch('/api/data')\n</script>\n\n<template>\n  <div v-if=\"error\">Error: {{ error }}</div>\n  <div v-else>{{ data }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { withAsyncContext as _withAsyncContext, defineComponent as _defineComponent } from 'vue'\nimport { unref as _unref } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'test',\n  __ssrInlineRender: true,\n  async setup(__props) {\n\nlet __temp: any, __restore: any\n\nconst { data, error } = (\n  ([__temp,__restore] = _withAsyncContext(() => useFetch('/api/data'))),\n  __temp = await __temp,\n  __restore(),\n  __temp\n)\n\nreturn (_ctx: any,_push: any,_parent: any,_attrs: any) => {\n  if (_unref(error)) {\n    _push(`<div${\n      _ssrRenderAttrs(_attrs)\n    }>Error: ${\n      _ssrInterpolate(_unref(error))\n    }</div>`)\n  } else {\n    _push(`<div${\n      _ssrRenderAttrs(_attrs)\n    }>${\n      _ssrInterpolate(_unref(data))\n    }</div>`)\n  }\n}\n}\n\n})",
+    "bindings": {
+      "data": "setup-maybe-ref",
+      "error": "setup-maybe-ref"
+    }
+  },
+  {
+    "id": "script-setup-305",
+    "group": "Top-level await",
+    "name": "top-level await in initialization",
+    "input": "<script setup lang=\"ts\">\nimport { ref } from 'vue'\n\nawait initializeApp()\nconst store = useStore()\nawait store.loadData()\n\nconst count = ref(0)\n</script>\n\n<template>\n  <div>{{ count }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { withAsyncContext as _withAsyncContext, defineComponent as _defineComponent } from 'vue'\nimport { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nimport { ref } from 'vue'\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'test',\n  __ssrInlineRender: true,\n  async setup(__props) {\n\nlet __temp: any, __restore: any\n\n;(\n  ([__temp,__restore] = _withAsyncContext(() => initializeApp())),\n  await __temp,\n  __restore()\n)\nconst store = useStore()\n;(\n  ([__temp,__restore] = _withAsyncContext(() => store.loadData())),\n  await __temp,\n  __restore()\n)\n\nconst count = ref(0)\n\nreturn (_ctx: any,_push: any,_parent: any,_attrs: any) => {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(count.value)\n  }</div>`)\n}\n}\n\n})",
+    "bindings": {
+      "ref": "setup-const",
+      "store": "setup-maybe-ref",
+      "count": "setup-ref"
+    }
+  },
+  {
+    "id": "script-setup-306",
+    "group": "Top-level await",
+    "name": "top level await",
+    "input": "<script setup lang=\"ts\">\nconst data = await fetch('/api').then((r) => r.json())\n</script>\n\n<template>\n  <div>{{ data }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { withAsyncContext as _withAsyncContext, defineComponent as _defineComponent } from 'vue'\nimport { unref as _unref } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'test',\n  __ssrInlineRender: true,\n  async setup(__props) {\n\nlet __temp: any, __restore: any\n\nconst data = (\n  ([__temp,__restore] = _withAsyncContext(() => fetch('/api').then((r) => r.json()))),\n  __temp = await __temp,\n  __restore(),\n  __temp\n)\n\nreturn (_ctx: any,_push: any,_parent: any,_attrs: any) => {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(_unref(data))\n  }</div>`)\n}\n}\n\n})",
+    "bindings": {
+      "data": "setup-maybe-ref"
+    }
+  },
+  {
+    "id": "script-setup-307",
+    "group": "Top-level await",
+    "name": "top-level await generates async setup",
+    "input": "<script setup>\nconst response = await fetch('/api/data')\nconst data = await response.json()\n</script>\n\n<template>\n  <div>{{ data }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { withAsyncContext as _withAsyncContext } from 'vue'\nimport { unref as _unref } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  async setup(__props) {\n\nlet __temp, __restore\n\nconst response = (\n  ([__temp,__restore] = _withAsyncContext(() => fetch('/api/data'))),\n  __temp = await __temp,\n  __restore(),\n  __temp\n)\nconst data = (\n  ([__temp,__restore] = _withAsyncContext(() => response.json())),\n  __temp = await __temp,\n  __restore(),\n  __temp\n)\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(_unref(data))\n  }</div>`)\n}\n}\n\n}",
+    "bindings": {
+      "response": "setup-maybe-ref",
+      "data": "setup-maybe-ref"
+    }
+  },
+  {
+    "id": "script-setup-308",
+    "group": "Top-level await",
+    "name": "await in string literal should not trigger async",
+    "input": "<script setup>\nconst message = \"please await for response\"\nconst code = 'await is a keyword'\n</script>\n\n<template>\n  <div>{{ message }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nconst message = \"please await for response\"\nconst code = 'await is a keyword'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(message)\n  }</div>`)\n}\n}\n\n}",
+    "bindings": {
+      "message": "literal-const",
+      "code": "literal-const"
+    }
+  },
+  {
+    "id": "script-setup-401",
+    "group": "defineExpose, defineOptions and defineSlots",
+    "name": "defineExpose",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst count = ref(0)\nconst increment = () => count.value++\ndefineExpose({ count, increment })\n</script>\n\n<template>\n  <div>{{ count }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props, { expose: __expose }) {\n\nconst count = ref(0)\nconst increment = () => count.value++\n__expose({ count, increment })\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(count.value)\n  }</div>`)\n}\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "count": "setup-ref",
+      "increment": "setup-const"
+    }
+  },
+  {
+    "id": "script-setup-402",
+    "group": "defineExpose, defineOptions and defineSlots",
+    "name": "defineOptions",
+    "input": "<script setup>\ndefineOptions({\n  name: 'MyComponent',\n  inheritAttrs: false\n})\n</script>\n\n<template>\n  <div>Component</div>\n</template>\n",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\n\nexport default /*@__PURE__*/Object.assign({\n  name: 'MyComponent',\n  inheritAttrs: false\n}, {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\n\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<div${_ssrRenderAttrs(_attrs)}>Component</div>`)\n}\n}\n\n})",
+    "bindings": {}
+  },
+  {
+    "id": "script-setup-403",
+    "group": "defineExpose, defineOptions and defineSlots",
+    "name": "defineSlots",
+    "input": "<script setup>\nconst slots = defineSlots()\n</script>\n\n<template>\n  <slot></slot>\n</template>\n",
+    "errors": [],
+    "code": "import { useSlots as _useSlots } from 'vue'\nimport { ssrRenderSlot as _ssrRenderSlot } from \"vue/server-renderer\"\n\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst slots = _useSlots()\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _ssrRenderSlot(_ctx.$slots, \"default\", {}, null, _push, _parent)\n}\n}\n\n}",
+    "bindings": {
+      "slots": "setup-const"
+    }
+  },
+  {
+    "id": "script-setup-404",
+    "group": "defineExpose, defineOptions and defineSlots",
+    "name": "defineOptions inheritAttrs",
+    "input": "<script setup lang=\"ts\">\ndefineOptions({ inheritAttrs: false })\nconst x = 1\n</script>\n\n<template>\n  <div>{{ x }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineComponent as _defineComponent } from 'vue'\nimport { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nconst x = 1\n\nexport default /*@__PURE__*/_defineComponent({\n  ...{ inheritAttrs: false },\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\n\n\nreturn (_ctx: any,_push: any,_parent: any,_attrs: any) => {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(x)\n  }</div>`)\n}\n}\n\n})",
+    "bindings": {
+      "x": "literal-const"
+    }
+  },
+  {
+    "id": "script-setup-405",
+    "group": "defineExpose, defineOptions and defineSlots",
+    "name": "defineOptions name and custom option",
+    "input": "<script setup>\ndefineOptions({ name: 'MyWidget', customOption: true })\n</script>\n\n<template>\n  <div>widget</div>\n</template>\n",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\n\nexport default /*@__PURE__*/Object.assign({ name: 'MyWidget', customOption: true }, {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\n\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<div${_ssrRenderAttrs(_attrs)}>widget</div>`)\n}\n}\n\n})",
+    "bindings": {}
+  },
+  {
+    "id": "script-setup-406",
+    "group": "defineExpose, defineOptions and defineSlots",
+    "name": "defineExpose",
+    "input": "<script setup lang=\"ts\">\nconst count = 0\ndefineExpose({ count })\n</script>\n\n<template>\n  <div>{{ count }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineComponent as _defineComponent } from 'vue'\nimport { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nconst count = 0\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props, { expose: __expose }) {\n\n__expose({ count })\n\nreturn (_ctx: any,_push: any,_parent: any,_attrs: any) => {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(count)\n  }</div>`)\n}\n}\n\n})",
+    "bindings": {
+      "count": "literal-const"
+    }
+  },
+  {
+    "id": "script-setup-901",
+    "group": "Errors",
+    "name": "duplicate imports should be filtered",
+    "input": "<script setup lang=\"ts\">\nimport { ref } from 'vue'\nimport { ref } from 'vue'\nimport { computed } from 'vue'\nconst count = ref(0)\nconst double = computed(() => count.value * 2)\n</script>\n\n<template>\n  <div>{{ count }} {{ double }}</div>\n</template>\n",
+    "errors": [
+      {
+        "message": "[vue/compiler-sfc] Identifier 'ref' has already been declared. (3:9)"
+      }
+    ]
+  },
+  {
+    "id": "script-setup-902",
+    "group": "Errors",
+    "name": "duplicate named imports should be filtered",
+    "input": "<script setup lang=\"ts\">\nimport { cloneDeep } from 'lodash-es'\nimport { cloneDeep } from 'lodash-es'\nimport { merge } from 'lodash-es'\nconst data = cloneDeep({ value: 1 })\n</script>\n\n<template>\n  <div>{{ data.value }}</div>\n</template>\n",
+    "errors": [
+      {
+        "message": "[vue/compiler-sfc] Identifier 'cloneDeep' has already been declared. (3:9)"
+      }
+    ]
+  }
+]

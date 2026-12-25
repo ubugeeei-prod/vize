@@ -1,0 +1,2 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../vue-3.5/vdom/02-directives/08-v-html-and-v-text.pkl"

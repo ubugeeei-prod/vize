@@ -1,0 +1,137 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Plain comments` {
+    `101 empty comment` = "<!---->"
+    `102 simple comment` = "<!--abc-->"
+    `103 comment with single word` = "<!-- comment -->"
+    `104 comment with whitespace` = "<!--  hello world  -->"
+    `105 comment with leading whitespace` = "<!--  comment-->"
+    `106 comment with trailing whitespace` = "<!--comment  -->"
+    `107 comment with no spaces` = "<!--no spaces-->"
+    `108 todo comment` = "<!-- TODO: fix this -->"
+    `109 fixme comment` = "<!-- FIXME: broken -->"
+    `110 note comment` = "<!-- NOTE: important -->"
+    `111 very long comment` = "<!-- This is a very long comment that contains a lot of text to test how the parser handles longer comment content in the template -->"
+    `112 comment only template` = "<!-- only comment -->"
+    `113 html comment` = "<div><!-- comment --></div>"
+  }
+  `2 Position` {
+    `201 two comments` = "<!--abc--><!--def-->"
+    `202 three comments` = "<!--a--><!--b--><!--c-->"
+    `203 comments with space between` = "<!--a--> <!--b-->"
+    `204 comments with text between` = "<!--a-->text<!--b-->"
+    `205 comments with newline between` =
+      #"""
+      <!--a-->
+      <!--b-->
+      """#
+    `206 comment at start of element` = "<div><!-- comment -->text</div>"
+    `207 comment at end of element` = "<div>text<!-- comment --></div>"
+    `208 comment between elements` = "<div></div><!-- comment --><span></span>"
+    `209 comment before element` = "<!-- comment --><div></div>"
+    `210 comment after element` = "<div></div><!-- comment -->"
+    `211 comment between text` = "before<!-- comment -->after"
+    `212 comment in nested element` = "<div><span><!-- comment --></span></div>"
+    `213 comment between v-if branches` = #"<div v-if="ok"/><!-- comment --><div v-else/>"#
+    `214 comment in sibling elements` = "<ul><li>1</li><!-- comment --><li>2</li></ul>"
+    `215 comment between v-if and v-else` =
+      #"""
+      <div v-if="a"/>
+      <!--comment-->
+      <div v-else/>
+      """#
+    `216 comment between v-else-if branches` =
+      #"""
+      <div v-if="a">A</div>
+      <!--comment-->
+      <div v-else-if="b">B</div>
+      <!--another-->
+      <div v-else>C</div>
+      """#
+    `217 comment between nested elements` = "<div><span></span><!-- between --><p></p></div>"
+    `218 root comment between elements` = "<span>one</span><!-- between --><span>two</span>"
+    `219 single element with trailing root comment` = "<div></div><!-- trailing -->"
+    `220 single element with leading and trailing root comments` = "<!-- lead --><div>x</div><!-- trail -->"
+    `221 two elements with root comment is stable fragment` = "<div>a</div><!-- c --><div>b</div>"
+  }
+  `3 Special content` {
+    `301 comment with special characters` = "<!-- <div> test & stuff -->"
+    `302 comment with HTML-like content` = "<!-- <div class='foo'>bar</div> -->"
+    `303 comment with interpolation-like content` = "<!-- {{ message }} -->"
+    `304 comment with directive-like content` = "<!-- v-if='show' -->"
+    `305 comment with angle brackets` = "<!-- < and > -->"
+    `306 comment with ampersand` = "<!-- & and &amp; -->"
+    `307 comment with quotes` = "<!-- quoted and single -->"
+    `308 comment with equals` = "<!-- foo=bar -->"
+    `309 comment with dashes` = "<!-- hello - world -->"
+    `310 comment with url` = "<!-- See: https://vuejs.org -->"
+    `311 comment with code` = "<!-- const x = 1; -->"
+    `312 comment with emoji` = "<!-- TODO: fix bug 🐛 -->"
+    `313 comment with unicode` = "<!-- 日本語コメント -->"
+    `314 comment that looks like closing` = "<!-- -- -->"
+    `315 comment with multiple dashes` = "<!-- ---- -->"
+    `316 comment with brackets` = "<!-- [condition] -->"
+  }
+  `4 Line breaks` {
+    `401 comment with newlines` =
+      #"""
+      <!--
+      multi
+      line
+      -->
+      """#
+    `402 comment with newline at start` =
+      #"""
+      <!--
+      comment-->
+      """#
+    `403 comment with newline at end` =
+      #"""
+      <!--comment
+      -->
+      """#
+    `404 comment with indentation` =
+      #"""
+      <!--
+        indented
+          content
+      -->
+      """#
+    `405 comment with many lines` =
+      #"""
+      <!--
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      -->
+      """#
+    `406 jsdoc-like comment` = "<!-- @param {string} name -->"
+  }
+  `5 Pure annotations` {
+    `501 pure comment rewind keeps later ordinary comment` {
+      input = "<div>{{ (/*#__PURE__*/ /* ordinary */ value) }}</div>"
+      options {
+        prefixIdentifiers = true
+      }
+    }
+    `502 pure call rewind keeps authored comment ownership` {
+      input = "<div>{{ (/*@__PURE__*/ invoke(/* ordinary */)) }}</div>"
+      options {
+        prefixIdentifiers = true
+      }
+    }
+  }
+  `6 Declarations and other containers` {
+    `601 nested comment markers` = "<!-- outer <!-- inner --> outer -->"
+    `602 IE conditional comment start` = "<!--[if IE]><p>IE only</p><![endif]-->"
+    `603 incorrectly opened comment` = "<! comment >"
+    `604 DOCTYPE in component` = "<!DOCTYPE html><div></div>"
+  }
+  `9 Errors` {
+    `901 comment in script-like context` = "<script><!-- not parsed --></script>"
+    `902 comment in style-like context` = "<style><!-- not parsed --></style>"
+  }
+}

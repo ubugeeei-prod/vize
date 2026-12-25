@@ -1,0 +1,619 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/05-sfc/03-script-setup-typescript.pkl")
+
+results {
+  // generic component basic
+  `script-setup-typescript-101` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString } from "vue"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        props: {
+          items: { type: Array, required: true },
+          selected: { type: null, required: true }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(__props.items, (item) => {
+          return (_openBlock(), _createElementBlock("div", {
+            key: String(item)
+          }, _toDisplayString(item), 1 /* TEXT */))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      items = "props"
+      selected = "props"
+    }
+  }
+
+  // generic component with extends
+  `script-setup-typescript-102` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString } from "vue"
+
+      const _hoisted_1 = ["value"]
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        props: {
+          value: { type: null, required: true },
+          options: { type: Array, required: true }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createElementBlock("select", null, [
+          (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(__props.options, (opt) => {
+            return (_openBlock(), _createElementBlock("option", {
+              key: opt,
+              value: opt
+            }, _toDisplayString(opt), 9 /* TEXT, PROPS */, _hoisted_1))
+          }), 128 /* KEYED_FRAGMENT */))
+        ]))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      value = "props"
+      options = "props"
+    }
+  }
+
+  // generic component with multiple type params
+  `script-setup-typescript-103` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString } from "vue"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        props: {
+          items: { type: Array, required: true },
+          keyField: { type: null, required: true }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(__props.items, (item) => {
+          return (_openBlock(), _createElementBlock("div", {
+            key: String(item[__props.keyField])
+          }, _toDisplayString(item), 1 /* TEXT */))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      items = "props"
+      keyField = "props"
+    }
+  }
+
+  // generic component with complex constraint
+  `script-setup-typescript-104` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { renderSlot as _renderSlot, withModifiers as _withModifiers, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      import { ref } from 'vue'
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        props: {
+          initialState: { type: null, required: true },
+          onSubmit: { type: Function, required: true }
+        },
+        setup(__props: any) {
+
+
+
+      const formData = ref<FormShape | null>(null)
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createElementBlock("form", {
+          onSubmit: _cache[0] || (_cache[0] = _withModifiers(() => {}, ["prevent"]))
+        }, [
+          _renderSlot(_ctx.$slots, "default", { data: formData.value })
+        ], 32 /* NEED_HYDRATION */))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      ref = "setup-const"
+      formData = "setup-ref"
+      initialState = "props"
+      onSubmit = "props"
+    }
+  }
+
+  // generic component with default type
+  `script-setup-typescript-105` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        props: {
+          value: { type: null, required: true }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(__props.value), 1 /* TEXT */))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      value = "props"
+    }
+  }
+
+  // script setup generic
+  `script-setup-typescript-106` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        props: {
+          value: { type: null, required: true },
+          list: { type: Array, required: true }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(__props.value), 1 /* TEXT */))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      value = "props"
+      list = "props"
+    }
+  }
+
+  // script setup generic multiple params
+  `script-setup-typescript-107` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        props: {
+          obj: { type: null, required: true },
+          key: { type: null, required: true }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(__props.key), 1 /* TEXT */))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      obj = "props"
+      key = "props"
+    }
+  }
+
+  // interface with callback function type
+  `script-setup-typescript-201` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      interface Props {
+        refreshMethod: (loaded: Function) => Promise<void> | void;
+      }
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        props: {
+          refreshMethod: { type: Function, required: true }
+        },
+        setup(__props: any) {
+
+      const props = __props;
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createElementBlock("div", {
+          onClick: _cache[0] || (_cache[0] = ($event: any) => (props.refreshMethod(() => {})))
+        }, "Refresh"))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      props = "setup-reactive-const"
+      refreshMethod = "props"
+    }
+  }
+
+  // interface with async callback
+  `script-setup-typescript-202` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      interface Props {
+        onSubmit: (data: FormData) => Promise<void>;
+        onError?: (error: Error) => void;
+      }
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        props: {
+          onSubmit: { type: Function, required: true },
+          onError: { type: Function, required: false }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createElementBlock("form", null, "Submit"))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      onSubmit = "props"
+      onError = "props"
+    }
+  }
+
+  // multiline union type definition
+  `script-setup-typescript-203` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      type ButtonVariant =
+        | { type: 'link'; href: string }
+        | { type: 'button'; onClick: () => void };
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        setup(__props) {
+
+      const variant: ButtonVariant = { type: 'link', href: '/home' };
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(variant.type), 1 /* TEXT */))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      variant = "setup-const"
+    }
+  }
+
+  // multiline intersection type definition
+  `script-setup-typescript-204` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      type Combined =
+        & { name: string }
+        & { age: number };
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        setup(__props) {
+
+      const data: Combined = { name: 'test', age: 10 };
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(data.name) + " - " + _toDisplayString(data.age), 1 /* TEXT */))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      data = "setup-const"
+    }
+  }
+
+  // multiline string union type definition
+  `script-setup-typescript-205` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      type Status =
+        | 'loading'
+        | 'success'
+        | 'error';
+
+      const status: Status = 'loading';
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        setup(__props) {
+
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(status)))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      status = "literal-const"
+    }
+  }
+
+  // type comparison should not be stripped
+  `script-setup-typescript-206` {
+    code =
+      ##"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      const _hoisted_1 = { key: 0 }
+      const _hoisted_2 = {
+        key: 1,
+        href: "#"
+      }
+
+
+      export default {
+        __name: 'test',
+        props: ['type'],
+        setup(__props) {
+
+      const props = __props
+      const isButton = props.type === 'button'
+      const isLink = props.type !== 'link'
+
+      return (_ctx, _cache) => {
+        return isButton
+          ? (_openBlock(), _createElementBlock("button", _hoisted_1, "Button"))
+          : (!isLink)
+            ? (_openBlock(), _createElementBlock("a", _hoisted_2, "Link"))
+            : _createCommentVNode("v-if", true)
+      }
+      }
+
+      }
+      """##
+    bindings {
+      type = "props"
+      props = "setup-reactive-const"
+      isButton = "setup-const"
+      isLink = "setup-const"
+    }
+  }
+
+  // type keyword in conditional
+  `script-setup-typescript-207` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      const _hoisted_1 = { key: 0 }
+
+      interface Item {
+        type: string;
+        value: number;
+      }
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        props: {
+          item: { type: Object, required: true }
+        },
+        setup(__props: any) {
+
+      const props = __props
+
+      return (_ctx: any,_cache: any) => {
+        return (__props.item.type === 'special')
+          ? (_openBlock(), _createElementBlock("div", _hoisted_1, _toDisplayString(__props.item.value), 1 /* TEXT */))
+          : _createCommentVNode("v-if", true)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      props = "setup-reactive-const"
+      item = "props"
+    }
+  }
+
+  // generic function call should be stripped
+  `script-setup-typescript-208` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { unref as _unref, toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      import { useStore } from 'vuex'
+
+      interface RootState {
+        count: number
+      }
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        setup(__props) {
+
+      const store = useStore<RootState>()
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(_unref(store).state.count), 1 /* TEXT */))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      useStore = "setup-maybe-ref"
+      store = "setup-maybe-ref"
+    }
+  }
+
+  // ref with generic type should be stripped
+  `script-setup-typescript-209` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      const _hoisted_1 = { key: 0 }
+
+      import { ref } from 'vue'
+
+      interface User {
+        name: string
+        age: number
+      }
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        setup(__props) {
+
+      const user = ref<User | null>(null)
+      const users = ref<User[]>([])
+
+      return (_ctx: any,_cache: any) => {
+        return (user.value)
+          ? (_openBlock(), _createElementBlock("div", _hoisted_1, _toDisplayString(user.value.name), 1 /* TEXT */))
+          : _createCommentVNode("v-if", true)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      ref = "setup-const"
+      user = "setup-ref"
+      users = "setup-ref"
+    }
+  }
+
+  // arrow function with typed parameters in template
+  `script-setup-typescript-301` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      import { ref } from 'vue'
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        setup(__props) {
+
+      const items = ref([1, 2, 3])
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(items.value.filter((x) => x > 1)), 1 /* TEXT */))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      ref = "setup-const"
+      items = "setup-ref"
+    }
+  }
+
+  // callback with typed parameters
+  `script-setup-typescript-302` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      interface Item {
+        id: number
+        name: string
+      }
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        setup(__props) {
+
+      const items: Item[] = []
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(items.map((item) => item.name).join(', ')), 1 /* TEXT */))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      items = "setup-const"
+    }
+  }
+}

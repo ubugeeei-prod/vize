@@ -1,0 +1,755 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/05-sfc/09-options-api.pkl")
+
+results {
+  // data with multiple properties
+  `options-api-101` {
+    code =
+      """
+
+      export default {
+        data() {
+          return { firstName: 'Ada', lastName: 'Lovelace', count: 0 }
+        }
+      }
+
+      """
+    bindings {
+      firstName = "data"
+      lastName = "data"
+      count = "data"
+    }
+    render =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(_ctx.firstName)
+        } ${
+          _ssrInterpolate(_ctx.lastName)
+        } (${
+          _ssrInterpolate(_ctx.count)
+        })</div>`)
+      }
+      """#
+  }
+
+  // computed object form
+  `options-api-102` {
+    code =
+      """
+
+      export default {
+        data() {
+          return { first: 'Ada', last: 'Lovelace' }
+        },
+        computed: {
+          fullName() {
+            return this.first + ' ' + this.last
+          }
+        }
+      }
+
+      """
+    bindings {
+      first = "data"
+      last = "data"
+      fullName = "options"
+    }
+    render =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(_ctx.fullName)
+        }</div>`)
+      }
+      """#
+  }
+
+  // computed get set with v-model
+  `options-api-103` {
+    code =
+      """
+
+      export default {
+        data() {
+          return { firstName: 'Ada', lastName: 'Lovelace' }
+        },
+        computed: {
+          fullName: {
+            get() {
+              return this.firstName + ' ' + this.lastName
+            },
+            set(value) {
+              const parts = value.split(' ')
+              this.firstName = parts[0]
+              this.lastName = parts[1]
+            }
+          }
+        }
+      }
+
+      """
+    bindings {
+      firstName = "data"
+      lastName = "data"
+      fullName = "options"
+    }
+    render =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, _ctx.fullName))))}>`)
+      }
+      """#
+  }
+
+  // watch handlers object and deep
+  `options-api-104` {
+    code =
+      """
+
+      export default {
+        data() {
+          return { question: '', answer: '', list: [] }
+        },
+        watch: {
+          question(newValue, oldValue) {
+            this.answer = newValue
+          },
+          list: {
+            handler(value) {
+              this.answer = String(value.length)
+            },
+            deep: true,
+            immediate: true
+          }
+        }
+      }
+
+      """
+    bindings {
+      question = "data"
+      answer = "data"
+      list = "data"
+    }
+    render =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, _ctx.question))))}>`)
+      }
+      """#
+  }
+
+  // dynamic class and style from data
+  `options-api-105` {
+    code =
+      """
+
+      export default {
+        data() {
+          return { active: true, color: 'red' }
+        }
+      }
+
+      """
+    bindings {
+      active = "data"
+      color = "data"
+    }
+    render =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({
+          class: { active: _ctx.active },
+          style: { color: _ctx.color }
+        }, _attrs))}>content</div>`)
+      }
+      """#
+  }
+
+  // v-for over data array
+  `options-api-106` {
+    code =
+      """
+
+      export default {
+        data() {
+          return { items: ['a', 'b', 'c'] }
+        }
+      }
+
+      """
+    bindings {
+      items = "data"
+    }
+    render =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate, ssrRenderList as _ssrRenderList } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<ul${_ssrRenderAttrs(_attrs)}><!--[-->`)
+        _ssrRenderList(_ctx.items, (item, index) => {
+          _push(`<li>${_ssrInterpolate(item)}</li>`)
+        })
+        _push(`<!--]--></ul>`)
+      }
+      """#
+  }
+
+  // v-if with computed condition
+  `options-api-107` {
+    code =
+      """
+
+      export default {
+        data() {
+          return { count: 0 }
+        },
+        computed: {
+          isEmpty() {
+            return this.count === 0
+          }
+        }
+      }
+
+      """
+    bindings {
+      count = "data"
+      isEmpty = "options"
+    }
+    render =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}>`)
+        if (_ctx.isEmpty) {
+          _push(`<p>empty</p>`)
+        } else {
+          _push(`<p>${_ssrInterpolate(_ctx.count)}</p>`)
+        }
+        _push(`</div>`)
+      }
+      """#
+  }
+
+  // watch nested path string key
+  `options-api-108` {
+    code =
+      """
+
+      export default {
+        emits: ['changed'],
+        data() {
+          return { form: { name: '' } }
+        },
+        watch: {
+          'form.name'(value) {
+            this.$emit('changed', value)
+          }
+        }
+      }
+
+      """
+    bindings {
+      form = "data"
+    }
+    render =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, _ctx.form.name))))}>`)
+      }
+      """#
+  }
+
+  // computed used in class binding
+  `options-api-109` {
+    code =
+      """
+
+      export default {
+        data() {
+          return { active: true }
+        },
+        computed: {
+          classes() {
+            return { 'is-active': this.active }
+          }
+        }
+      }
+
+      """
+    bindings {
+      active = "data"
+      classes = "options"
+    }
+    render =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({ class: _ctx.classes }, _attrs))}>content</div>`)
+      }
+      """#
+  }
+
+  // options api dynamic style and class keep patch flags
+  `options-api-110` {
+    code =
+      """
+
+      export default {
+        computed: {
+          knobStyle() {
+            return { transform: 'translate(10px, 20px)' }
+          },
+        },
+      }
+
+      """
+    bindings {
+      knobStyle = "options"
+    }
+    render =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderStyle as _ssrRenderStyle, ssrRenderClass as _ssrRenderClass, ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_mergeProps({ class: "map" }, _attrs))
+        }><div style="${
+          _ssrRenderStyle(_ctx.knobStyle)
+        }" class="${
+          _ssrRenderClass({ dragging: _ctx.dragging })
+        }"></div></div>`)
+      }
+      """#
+  }
+
+  // methods with event handler
+  `options-api-201` {
+    code =
+      """
+
+      export default {
+        data() {
+          return { count: 0 }
+        },
+        methods: {
+          increment() {
+            this.count++
+          }
+        }
+      }
+
+      """
+    bindings {
+      count = "data"
+      increment = "options"
+    }
+    render =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(_ctx.count)
+        }</button>`)
+      }
+      """#
+  }
+
+  // method called in interpolation
+  `options-api-202` {
+    code =
+      """
+
+      export default {
+        data() {
+          return { name: 'world' }
+        },
+        methods: {
+          greet(who) {
+            return 'Hello, ' + who
+          }
+        }
+      }
+
+      """
+    bindings {
+      name = "data"
+      greet = "options"
+    }
+    render =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(_ctx.greet(_ctx.name))
+        }</div>`)
+      }
+      """#
+  }
+
+  // emits with template emit
+  `options-api-203` {
+    code =
+      """
+
+      export default {
+        emits: ['submit', 'cancel'],
+        data() {
+          return { value: '' }
+        }
+      }
+
+      """
+    bindings {
+      value = "data"
+    }
+    render =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<form${_ssrRenderAttrs(_attrs)}><button type="button">Cancel</button></form>`)
+      }
+      """#
+  }
+
+  // emits object form with validator
+  `options-api-204` {
+    code =
+      """
+
+      export default {
+        emits: {
+          submit: (payload) => typeof payload === 'string',
+          cancel: null
+        },
+        data() {
+          return { value: '' }
+        }
+      }
+
+      """
+    bindings {
+      value = "data"
+    }
+    render =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_attrs)}>go</button>`)
+      }
+      """#
+  }
+
+  // props array form
+  `options-api-301` {
+    code =
+      """
+
+      export default {
+        props: ['title', 'count']
+      }
+
+      """
+    bindings {
+      title = "props"
+      count = "props"
+    }
+    render =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(_ctx.title)
+        }: ${
+          _ssrInterpolate(_ctx.count)
+        }</div>`)
+      }
+      """#
+  }
+
+  // props object form with defaults
+  `options-api-302` {
+    code =
+      """
+
+      export default {
+        props: {
+          title: String,
+          count: {
+            type: Number,
+            default: 0,
+            required: false
+          },
+          items: {
+            type: Array,
+            default() {
+              return []
+            }
+          }
+        }
+      }
+
+      """
+    bindings {
+      title = "props"
+      count = "props"
+      items = "props"
+    }
+    render =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(_ctx.title)
+        }: ${
+          _ssrInterpolate(_ctx.count)
+        } (${
+          _ssrInterpolate(_ctx.items.length)
+        })</div>`)
+      }
+      """#
+  }
+
+  // props with prop type typescript
+  `options-api-303` {
+    code =
+      """
+
+      import { defineComponent, PropType } from 'vue'
+
+      interface Item {
+        id: number
+        label: string
+      }
+
+      export default defineComponent({
+        props: {
+          items: {
+            type: Array as PropType<Item[]>,
+            default: () => []
+          }
+        }
+      })
+
+      """
+    bindings {
+    }
+    render =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(_ctx.items.length)
+        }</div>`)
+      }
+      """#
+  }
+
+  // lifecycle hooks
+  `options-api-401` {
+    code =
+      """
+
+      export default {
+        data() {
+          return { ready: false }
+        },
+        created() {
+          this.ready = false
+        },
+        mounted() {
+          this.ready = true
+        },
+        beforeUnmount() {
+          this.ready = false
+        }
+      }
+
+      """
+    bindings {
+      ready = "data"
+    }
+    render =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(_ctx.ready)
+        }</div>`)
+      }
+      """#
+  }
+
+  // name and inherit attrs
+  `options-api-402` {
+    code =
+      """
+
+      export default {
+        name: 'MyWidget',
+        inheritAttrs: false,
+        props: ['label']
+      }
+
+      """
+    bindings {
+      label = "props"
+    }
+    render =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_mergeProps(_ctx.$attrs, _attrs))
+        }>${
+          _ssrInterpolate(_ctx.label)
+        }</div>`)
+      }
+      """#
+  }
+
+  // expose option
+  `options-api-403` {
+    code =
+      """
+
+      export default {
+        data() {
+          return { count: 0 }
+        },
+        expose: ['count'],
+        methods: {
+          reset() {
+            this.count = 0
+          }
+        }
+      }
+
+      """
+    bindings {
+      count = "data"
+      reset = "options"
+    }
+    render =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(_ctx.count)
+        }</div>`)
+      }
+      """#
+  }
+
+  // fragment multiple root nodes
+  `options-api-404` {
+    code =
+      """
+
+      export default {
+        data() {
+          return { a: 1, b: 2 }
+        }
+      }
+
+      """
+    bindings {
+      a = "data"
+      b = "data"
+    }
+    render =
+      #"""
+      import { ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--[--><header>${
+          _ssrInterpolate(_ctx.a)
+        }</header><main>${
+          _ssrInterpolate(_ctx.b)
+        }</main><!--]-->`)
+      }
+      """#
+  }
+
+  // template ref usage
+  `options-api-405` {
+    code =
+      """
+
+      export default {
+        mounted() {
+          this.$refs.input.focus()
+        }
+      }
+
+      """
+    bindings {
+    }
+    render =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<input${_ssrRenderAttrs(_mergeProps({ ref: "input" }, _attrs))}>`)
+      }
+      """#
+  }
+}

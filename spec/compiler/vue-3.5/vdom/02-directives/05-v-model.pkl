@@ -1,0 +1,1006 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/02-directives/05-v-model.pkl")
+
+results {
+  // input text
+  // <input v-model="msg">
+  `v-model-101` {
+    code =
+      #"""
+      import { vModelText as _vModelText, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withDirectives((_openBlock(), _createElementBlock("input", {
+          "onUpdate:modelValue": $event => ((_ctx.msg) = $event)
+        }, null, 8 /* PROPS */, ["onUpdate:modelValue"])), [
+          [_vModelText, _ctx.msg]
+        ])
+      }
+      """#
+  }
+
+  // input number
+  // <input type="number" v-model="count">
+  `v-model-102` {
+    code =
+      #"""
+      import { vModelText as _vModelText, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withDirectives((_openBlock(), _createElementBlock("input", {
+          type: "number",
+          "onUpdate:modelValue": $event => ((_ctx.count) = $event)
+        }, null, 8 /* PROPS */, ["onUpdate:modelValue"])), [
+          [_vModelText, _ctx.count]
+        ])
+      }
+      """#
+  }
+
+  // input with id
+  // <input id="name" v-model="name">
+  `v-model-103` {
+    code =
+      #"""
+      import { vModelText as _vModelText, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withDirectives((_openBlock(), _createElementBlock("input", {
+          id: "name",
+          "onUpdate:modelValue": $event => ((_ctx.name) = $event)
+        }, null, 8 /* PROPS */, ["onUpdate:modelValue"])), [
+          [_vModelText, _ctx.name]
+        ])
+      }
+      """#
+  }
+
+  // textarea
+  // <textarea v-model="content"></textarea>
+  `v-model-104` {
+    code =
+      #"""
+      import { vModelText as _vModelText, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withDirectives((_openBlock(), _createElementBlock("textarea", {
+          "onUpdate:modelValue": $event => ((_ctx.content) = $event)
+        }, null, 8 /* PROPS */, ["onUpdate:modelValue"])), [
+          [_vModelText, _ctx.content]
+        ])
+      }
+      """#
+  }
+
+  // textarea with placeholder
+  // <textarea v-model="content" placeholder="Enter text"></textarea>
+  `v-model-105` {
+    code =
+      #"""
+      import { vModelText as _vModelText, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withDirectives((_openBlock(), _createElementBlock("textarea", {
+          "onUpdate:modelValue": $event => ((_ctx.content) = $event),
+          placeholder: "Enter text"
+        }, null, 8 /* PROPS */, ["onUpdate:modelValue"])), [
+          [_vModelText, _ctx.content]
+        ])
+      }
+      """#
+  }
+
+  // v-model directive
+  // <input v-model="text">
+  `v-model-106` {
+    code =
+      #"""
+      import { vModelText as _vModelText, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withDirectives((_openBlock(), _createElementBlock("input", {
+          "onUpdate:modelValue": $event => ((_ctx.text) = $event)
+        }, null, 8 /* PROPS */, ["onUpdate:modelValue"])), [
+          [_vModelText, _ctx.text]
+        ])
+      }
+      """#
+  }
+
+  // v-model with v-bind
+  // <input v-model="text" :placeholder="placeholder">
+  `v-model-107` {
+    code =
+      #"""
+      import { vModelText as _vModelText, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withDirectives((_openBlock(), _createElementBlock("input", {
+          "onUpdate:modelValue": $event => ((_ctx.text) = $event),
+          placeholder: _ctx.placeholder
+        }, null, 8 /* PROPS */, ["onUpdate:modelValue", "placeholder"])), [
+          [_vModelText, _ctx.text]
+        ])
+      }
+      """#
+  }
+
+  // input checkbox
+  // <input type="checkbox" v-model="checked">
+  `v-model-201` {
+    code =
+      #"""
+      import { vModelCheckbox as _vModelCheckbox, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withDirectives((_openBlock(), _createElementBlock("input", {
+          type: "checkbox",
+          "onUpdate:modelValue": $event => ((_ctx.checked) = $event)
+        }, null, 8 /* PROPS */, ["onUpdate:modelValue"])), [
+          [_vModelCheckbox, _ctx.checked]
+        ])
+      }
+      """#
+  }
+
+  // input radio
+  // <input type="radio" v-model="picked" value="a">
+  `v-model-202` {
+    code =
+      #"""
+      import { vModelRadio as _vModelRadio, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withDirectives((_openBlock(), _createElementBlock("input", {
+          type: "radio",
+          "onUpdate:modelValue": $event => ((_ctx.picked) = $event),
+          value: "a"
+        }, null, 8 /* PROPS */, ["onUpdate:modelValue"])), [
+          [_vModelRadio, _ctx.picked]
+        ])
+      }
+      """#
+  }
+
+  // checkbox array
+  // <input type="checkbox" v-model="checkedNames" value="Jack"><input type="checkbox" v-model="checkedNames" value="John">
+  `v-model-203` {
+    code =
+      #"""
+      import { vModelCheckbox as _vModelCheckbox, createElementVNode as _createElementVNode, withDirectives as _withDirectives, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, [
+          _withDirectives(_createElementVNode("input", {
+            type: "checkbox",
+            "onUpdate:modelValue": $event => ((_ctx.checkedNames) = $event),
+            value: "Jack"
+          }, null, 8 /* PROPS */, ["onUpdate:modelValue"]), [
+            [_vModelCheckbox, _ctx.checkedNames]
+          ]),
+          _withDirectives(_createElementVNode("input", {
+            type: "checkbox",
+            "onUpdate:modelValue": $event => ((_ctx.checkedNames) = $event),
+            value: "John"
+          }, null, 8 /* PROPS */, ["onUpdate:modelValue"]), [
+            [_vModelCheckbox, _ctx.checkedNames]
+          ])
+        ], 64 /* STABLE_FRAGMENT */))
+      }
+      """#
+  }
+
+  // checkbox with true/false value
+  // <input type="checkbox" v-model="toggle" true-value="yes" false-value="no">
+  `v-model-204` {
+    code =
+      #"""
+      import { vModelCheckbox as _vModelCheckbox, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withDirectives((_openBlock(), _createElementBlock("input", {
+          type: "checkbox",
+          "onUpdate:modelValue": $event => ((_ctx.toggle) = $event),
+          "true-value": "yes",
+          "false-value": "no"
+        }, null, 8 /* PROPS */, ["onUpdate:modelValue"])), [
+          [_vModelCheckbox, _ctx.toggle]
+        ])
+      }
+      """#
+  }
+
+  // radio group
+  // <input type="radio" v-model="picked" value="one"><input type="radio" v-model="picked" value="two">
+  `v-model-205` {
+    code =
+      #"""
+      import { vModelRadio as _vModelRadio, createElementVNode as _createElementVNode, withDirectives as _withDirectives, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, [
+          _withDirectives(_createElementVNode("input", {
+            type: "radio",
+            "onUpdate:modelValue": $event => ((_ctx.picked) = $event),
+            value: "one"
+          }, null, 8 /* PROPS */, ["onUpdate:modelValue"]), [
+            [_vModelRadio, _ctx.picked]
+          ]),
+          _withDirectives(_createElementVNode("input", {
+            type: "radio",
+            "onUpdate:modelValue": $event => ((_ctx.picked) = $event),
+            value: "two"
+          }, null, 8 /* PROPS */, ["onUpdate:modelValue"]), [
+            [_vModelRadio, _ctx.picked]
+          ])
+        ], 64 /* STABLE_FRAGMENT */))
+      }
+      """#
+  }
+
+  // radio with dynamic value
+  // <input type="radio" v-model="picked" :value="optionValue">
+  `v-model-206` {
+    code =
+      #"""
+      import { vModelRadio as _vModelRadio, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withDirectives((_openBlock(), _createElementBlock("input", {
+          type: "radio",
+          "onUpdate:modelValue": $event => ((_ctx.picked) = $event),
+          value: _ctx.optionValue
+        }, null, 8 /* PROPS */, ["onUpdate:modelValue", "value"])), [
+          [_vModelRadio, _ctx.picked]
+        ])
+      }
+      """#
+  }
+
+  // v-model on radio
+  // <input type="radio" v-model="picked">
+  `v-model-207` {
+    code =
+      #"""
+      import { vModelRadio as _vModelRadio, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withDirectives((_openBlock(), _createElementBlock("input", {
+          type: "radio",
+          "onUpdate:modelValue": $event => ((_ctx.picked) = $event)
+        }, null, 8 /* PROPS */, ["onUpdate:modelValue"])), [
+          [_vModelRadio, _ctx.picked]
+        ])
+      }
+      """#
+  }
+
+  // select
+  // <select v-model="selected"><option>A</option><option>B</option></select>
+  `v-model-301` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, vModelSelect as _vModelSelect, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withDirectives((_openBlock(), _createElementBlock("select", {
+          "onUpdate:modelValue": $event => ((_ctx.selected) = $event)
+        }, [
+          _createElementVNode("option", null, "A"),
+          _createElementVNode("option", null, "B")
+        ], 8 /* PROPS */, ["onUpdate:modelValue"])), [
+          [_vModelSelect, _ctx.selected]
+        ])
+      }
+      """#
+  }
+
+  // select multiple
+  // <select v-model="selected" multiple><option>A</option><option>B</option></select>
+  `v-model-302` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, vModelSelect as _vModelSelect, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withDirectives((_openBlock(), _createElementBlock("select", {
+          "onUpdate:modelValue": $event => ((_ctx.selected) = $event),
+          multiple: ""
+        }, [
+          _createElementVNode("option", null, "A"),
+          _createElementVNode("option", null, "B")
+        ], 8 /* PROPS */, ["onUpdate:modelValue"])), [
+          [_vModelSelect, _ctx.selected]
+        ])
+      }
+      """#
+  }
+
+  // select with dynamic options
+  // <select v-model="selected"><option v-for="opt in options" :value="opt.value">{{ opt.label }}</option></select>
+  `v-model-303` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString, vModelSelect as _vModelSelect, withDirectives as _withDirectives } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withDirectives((_openBlock(), _createElementBlock("select", {
+          "onUpdate:modelValue": $event => ((_ctx.selected) = $event)
+        }, [
+          (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.options, (opt) => {
+            return (_openBlock(), _createElementBlock("option", {
+              value: opt.value
+            }, _toDisplayString(opt.label), 9 /* TEXT, PROPS */, ["value"]))
+          }), 256 /* UNKEYED_FRAGMENT */))
+        ], 8 /* PROPS */, ["onUpdate:modelValue"])), [
+          [_vModelSelect, _ctx.selected]
+        ])
+      }
+      """#
+  }
+
+  // v-model on select
+  // <select v-model="selected"></select>
+  `v-model-304` {
+    code =
+      #"""
+      import { vModelSelect as _vModelSelect, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withDirectives((_openBlock(), _createElementBlock("select", {
+          "onUpdate:modelValue": $event => ((_ctx.selected) = $event)
+        }, null, 8 /* PROPS */, ["onUpdate:modelValue"])), [
+          [_vModelSelect, _ctx.selected]
+        ])
+      }
+      """#
+  }
+
+  // v-model.lazy
+  // <input v-model.lazy="msg">
+  `v-model-401` {
+    code =
+      #"""
+      import { vModelText as _vModelText, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withDirectives((_openBlock(), _createElementBlock("input", {
+          "onUpdate:modelValue": $event => ((_ctx.msg) = $event)
+        }, null, 8 /* PROPS */, ["onUpdate:modelValue"])), [
+          [
+            _vModelText,
+            _ctx.msg,
+            void 0,
+            { lazy: true }
+          ]
+        ])
+      }
+      """#
+  }
+
+  // v-model.number
+  // <input v-model.number="age">
+  `v-model-402` {
+    code =
+      #"""
+      import { vModelText as _vModelText, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withDirectives((_openBlock(), _createElementBlock("input", {
+          "onUpdate:modelValue": $event => ((_ctx.age) = $event)
+        }, null, 8 /* PROPS */, ["onUpdate:modelValue"])), [
+          [
+            _vModelText,
+            _ctx.age,
+            void 0,
+            { number: true }
+          ]
+        ])
+      }
+      """#
+  }
+
+  // v-model.trim
+  // <input v-model.trim="msg">
+  `v-model-403` {
+    code =
+      #"""
+      import { vModelText as _vModelText, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withDirectives((_openBlock(), _createElementBlock("input", {
+          "onUpdate:modelValue": $event => ((_ctx.msg) = $event)
+        }, null, 8 /* PROPS */, ["onUpdate:modelValue"])), [
+          [
+            _vModelText,
+            _ctx.msg,
+            void 0,
+            { trim: true }
+          ]
+        ])
+      }
+      """#
+  }
+
+  // v-model multiple modifiers
+  // <input v-model.trim.lazy="msg">
+  `v-model-404` {
+    code =
+      #"""
+      import { vModelText as _vModelText, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withDirectives((_openBlock(), _createElementBlock("input", {
+          "onUpdate:modelValue": $event => ((_ctx.msg) = $event)
+        }, null, 8 /* PROPS */, ["onUpdate:modelValue"])), [
+          [
+            _vModelText,
+            _ctx.msg,
+            void 0,
+            {
+              trim: true,
+              lazy: true
+            }
+          ]
+        ])
+      }
+      """#
+  }
+
+  // v-model.number.lazy
+  // <input v-model.number.lazy="count">
+  `v-model-405` {
+    code =
+      #"""
+      import { vModelText as _vModelText, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withDirectives((_openBlock(), _createElementBlock("input", {
+          "onUpdate:modelValue": $event => ((_ctx.count) = $event)
+        }, null, 8 /* PROPS */, ["onUpdate:modelValue"])), [
+          [
+            _vModelText,
+            _ctx.count,
+            void 0,
+            {
+              number: true,
+              lazy: true
+            }
+          ]
+        ])
+      }
+      """#
+  }
+
+  // v-model with modifiers
+  // <input v-model.lazy.trim="text">
+  `v-model-406` {
+    code =
+      #"""
+      import { vModelText as _vModelText, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withDirectives((_openBlock(), _createElementBlock("input", {
+          "onUpdate:modelValue": $event => ((_ctx.text) = $event)
+        }, null, 8 /* PROPS */, ["onUpdate:modelValue"])), [
+          [
+            _vModelText,
+            _ctx.text,
+            void 0,
+            {
+              lazy: true,
+              trim: true
+            }
+          ]
+        ])
+      }
+      """#
+  }
+
+  // v-model with .lazy modifier
+  // <input v-model.lazy="text">
+  `v-model-407` {
+    code =
+      #"""
+      import { vModelText as _vModelText, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withDirectives((_openBlock(), _createElementBlock("input", {
+          "onUpdate:modelValue": $event => ((_ctx.text) = $event)
+        }, null, 8 /* PROPS */, ["onUpdate:modelValue"])), [
+          [
+            _vModelText,
+            _ctx.text,
+            void 0,
+            { lazy: true }
+          ]
+        ])
+      }
+      """#
+  }
+
+  // v-model with .trim modifier
+  // <input v-model.trim="text">
+  `v-model-408` {
+    code =
+      #"""
+      import { vModelText as _vModelText, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withDirectives((_openBlock(), _createElementBlock("input", {
+          "onUpdate:modelValue": $event => ((_ctx.text) = $event)
+        }, null, 8 /* PROPS */, ["onUpdate:modelValue"])), [
+          [
+            _vModelText,
+            _ctx.text,
+            void 0,
+            { trim: true }
+          ]
+        ])
+      }
+      """#
+  }
+
+  // v-model with .sync modifier
+  // <input v-model.sync="text" />
+  `v-model-409` {
+    code =
+      #"""
+      import { vModelText as _vModelText, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withDirectives((_openBlock(), _createElementBlock("input", {
+          "onUpdate:modelValue": $event => ((_ctx.text) = $event)
+        }, null, 8 /* PROPS */, ["onUpdate:modelValue"])), [
+          [
+            _vModelText,
+            _ctx.text,
+            void 0,
+            { sync: true }
+          ]
+        ])
+      }
+      """#
+  }
+
+  // v-model nested property
+  // <input v-model="form.user.name">
+  `v-model-501` {
+    code =
+      #"""
+      import { vModelText as _vModelText, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withDirectives((_openBlock(), _createElementBlock("input", {
+          "onUpdate:modelValue": $event => ((_ctx.form.user.name) = $event)
+        }, null, 8 /* PROPS */, ["onUpdate:modelValue"])), [
+          [_vModelText, _ctx.form.user.name]
+        ])
+      }
+      """#
+  }
+
+  // v-model computed
+  // <input v-model="computedValue">
+  `v-model-502` {
+    code =
+      #"""
+      import { vModelText as _vModelText, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withDirectives((_openBlock(), _createElementBlock("input", {
+          "onUpdate:modelValue": $event => ((_ctx.computedValue) = $event)
+        }, null, 8 /* PROPS */, ["onUpdate:modelValue"])), [
+          [_vModelText, _ctx.computedValue]
+        ])
+      }
+      """#
+  }
+
+  // v-model with array index
+  // <input v-model="items[index]">
+  `v-model-503` {
+    code =
+      #"""
+      import { vModelText as _vModelText, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withDirectives((_openBlock(), _createElementBlock("input", {
+          "onUpdate:modelValue": $event => ((_ctx.items[_ctx.index]) = $event)
+        }, null, 8 /* PROPS */, ["onUpdate:modelValue"])), [
+          [_vModelText, _ctx.items[_ctx.index]]
+        ])
+      }
+      """#
+  }
+
+  // v-model with bracket notation
+  // <input v-model="obj[key]">
+  `v-model-504` {
+    code =
+      #"""
+      import { vModelText as _vModelText, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withDirectives((_openBlock(), _createElementBlock("input", {
+          "onUpdate:modelValue": $event => ((_ctx.obj[_ctx.key]) = $event)
+        }, null, 8 /* PROPS */, ["onUpdate:modelValue"])), [
+          [_vModelText, _ctx.obj[_ctx.key]]
+        ])
+      }
+      """#
+  }
+
+  // v-model with expression
+  // <input v-model="form.name">
+  `v-model-505` {
+    code =
+      #"""
+      import { vModelText as _vModelText, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withDirectives((_openBlock(), _createElementBlock("input", {
+          "onUpdate:modelValue": $event => ((_ctx.form.name) = $event)
+        }, null, 8 /* PROPS */, ["onUpdate:modelValue"])), [
+          [_vModelText, _ctx.form.name]
+        ])
+      }
+      """#
+  }
+
+  // v-model with multiline
+  // <input v-model="
+  //   model.foo
+  // ">
+  `v-model-506` {
+    code =
+      #"""
+      import { vModelText as _vModelText, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withDirectives((_openBlock(), _createElementBlock("input", {
+          "onUpdate:modelValue": $event => ((
+        _ctx.model.foo
+      ) = $event)
+        }, null, 8 /* PROPS */, ["onUpdate:modelValue"])), [
+          [_vModelText,\#u{20}
+        _ctx.model.foo
+      ]
+        ])
+      }
+      """#
+  }
+
+  // component named v-model with modifier
+  // <MyComponent v-model:title.capitalize="pageTitle" />
+  `v-model-601` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        return (_openBlock(), _createBlock(_component_MyComponent, {
+          title: _ctx.pageTitle,
+          "onUpdate:title": $event => ((_ctx.pageTitle) = $event),
+          titleModifiers: { capitalize: true }
+        }, null, 8 /* PROPS */, ["title", "onUpdate:title"]))
+      }
+      """#
+  }
+
+  // component custom modifier
+  // <MyComponent v-model.custom="value" />
+  `v-model-602` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        return (_openBlock(), _createBlock(_component_MyComponent, {
+          modelValue: _ctx.value,
+          "onUpdate:modelValue": $event => ((_ctx.value) = $event),
+          modelModifiers: { custom: true }
+        }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue"]))
+      }
+      """#
+  }
+
+  // dynamic v-model name
+  // <MyComponent v-model:[prop]="value" />
+  `v-model-603` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, normalizeProps as _normalizeProps, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        return (_openBlock(), _createBlock(_component_MyComponent, _normalizeProps({
+          [_ctx.prop]: _ctx.value,
+          ["onUpdate:" + _ctx.prop]: $event => ((_ctx.value) = $event)
+        }), null, 16 /* FULL_PROPS */))
+      }
+      """#
+  }
+
+  // dynamic v-model with modifier
+  // <MyComponent v-model:[prop].trim="value" />
+  `v-model-604` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, normalizeProps as _normalizeProps, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        return (_openBlock(), _createBlock(_component_MyComponent, _normalizeProps({
+          [_ctx.prop]: _ctx.value,
+          ["onUpdate:" + _ctx.prop]: $event => ((_ctx.value) = $event),
+          [_ctx.prop + "Modifiers"]: { trim: true }
+        }), null, 16 /* FULL_PROPS */))
+      }
+      """#
+  }
+
+  // v-model with custom arg and modifiers
+  // <MyComponent v-model:title.trim="pageTitle" />
+  `v-model-605` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        return (_openBlock(), _createBlock(_component_MyComponent, {
+          title: _ctx.pageTitle,
+          "onUpdate:title": $event => ((_ctx.pageTitle) = $event),
+          titleModifiers: { trim: true }
+        }, null, 8 /* PROPS */, ["title", "onUpdate:title"]))
+      }
+      """#
+  }
+
+  // multiple v-model
+  // <MyComponent v-model:first="firstName" v-model:last="lastName" />
+  `v-model-606` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        return (_openBlock(), _createBlock(_component_MyComponent, {
+          first: _ctx.firstName,
+          "onUpdate:first": $event => ((_ctx.firstName) = $event),
+          last: _ctx.lastName,
+          "onUpdate:last": $event => ((_ctx.lastName) = $event)
+        }, null, 8 /* PROPS */, ["first", "onUpdate:first", "last", "onUpdate:last"]))
+      }
+      """#
+  }
+
+  // v-model on component
+  // <MyComponent v-model="value" />
+  `v-model-607` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        return (_openBlock(), _createBlock(_component_MyComponent, {
+          modelValue: _ctx.value,
+          "onUpdate:modelValue": $event => ((_ctx.value) = $event)
+        }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue"]))
+      }
+      """#
+  }
+
+  // named v-model
+  // <MyComponent v-model:title="pageTitle" />
+  `v-model-608` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        return (_openBlock(), _createBlock(_component_MyComponent, {
+          title: _ctx.pageTitle,
+          "onUpdate:title": $event => ((_ctx.pageTitle) = $event)
+        }, null, 8 /* PROPS */, ["title", "onUpdate:title"]))
+      }
+      """#
+  }
+
+  // two v-model
+  // <MyComponent v-model:first="a" v-model:second="b" />
+  `v-model-609` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        return (_openBlock(), _createBlock(_component_MyComponent, {
+          first: _ctx.a,
+          "onUpdate:first": $event => ((_ctx.a) = $event),
+          second: _ctx.b,
+          "onUpdate:second": $event => ((_ctx.b) = $event)
+        }, null, 8 /* PROPS */, ["first", "onUpdate:first", "second", "onUpdate:second"]))
+      }
+      """#
+  }
+
+  // v-model with modifier
+  // <MyComponent v-model.trim="value" />
+  `v-model-610` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        return (_openBlock(), _createBlock(_component_MyComponent, {
+          modelValue: _ctx.value,
+          "onUpdate:modelValue": $event => ((_ctx.value) = $event),
+          modelModifiers: { trim: true }
+        }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue"]))
+      }
+      """#
+  }
+
+  // v-model with multiple modifiers
+  // <MyComponent v-model.trim.lazy="value" />
+  `v-model-611` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        return (_openBlock(), _createBlock(_component_MyComponent, {
+          modelValue: _ctx.value,
+          "onUpdate:modelValue": $event => ((_ctx.value) = $event),
+          modelModifiers: { trim: true, lazy: true }
+        }, null, 8 /* PROPS */, ["modelValue", "onUpdate:modelValue"]))
+      }
+      """#
+  }
+
+  // v-model no expression
+  // <input v-model />
+  `v-model-901` {
+    errors {
+      new {
+        code = "X_V_MODEL_NO_EXPRESSION"
+        message = "v-model is missing expression."
+        start = 7
+        end = 14
+      }
+    }
+  }
+
+  // v-model malformed expression
+  // <input v-model="a + b" />
+  `v-model-902` {
+    errors {
+      new {
+        code = "X_V_MODEL_MALFORMED_EXPRESSION"
+        message = "v-model value must be a valid JavaScript member expression."
+        start = 16
+        end = 21
+      }
+    }
+  }
+
+  // v-model empty expression
+  // <input v-model="" />
+  `v-model-903` {
+    errors {
+      new {
+        code = "X_V_MODEL_MALFORMED_EXPRESSION"
+        message = "v-model value must be a valid JavaScript member expression."
+        start = 16
+        end = 16
+      }
+    }
+  }
+
+  // v-model invalid expression: function call
+  // <input v-model="foo()" />
+  `v-model-904` {
+    errors {
+      new {
+        code = "X_V_MODEL_MALFORMED_EXPRESSION"
+        message = "v-model value must be a valid JavaScript member expression."
+        start = 16
+        end = 21
+      }
+    }
+  }
+
+  // v-model invalid expression: unary
+  // <input v-model="!a" />
+  `v-model-905` {
+    errors {
+      new {
+        code = "X_V_MODEL_MALFORMED_EXPRESSION"
+        message = "v-model value must be a valid JavaScript member expression."
+        start = 16
+        end = 18
+      }
+    }
+  }
+
+  // v-model on v-for scope variable
+  // <div v-for="item in items"><input v-model="item" /></div>
+  `v-model-906` {
+    errors {
+      new {
+        code = "X_V_MODEL_ON_SCOPE_VARIABLE"
+        message = "v-model cannot be used on v-for or v-slot scope variables because they are not writable."
+        start = 43
+        end = 47
+      }
+    }
+  }
+
+  // v-model on props element
+  // <div v-model:foo="bar"></div>
+  `v-model-907` {
+    errors {
+      new {
+        code = "X_V_MODEL_ARG_ON_ELEMENT"
+        message = "v-model argument is not supported on plain elements."
+        start = 13
+        end = 16
+      }
+      new {
+        code = "X_V_MODEL_ON_INVALID_ELEMENT"
+        message = "v-model can only be used on <input>, <textarea> and <select> elements."
+        start = 5
+        end = 22
+      }
+    }
+  }
+
+  // v-model argument on native element
+  // <input v-model:value="bar" />
+  `v-model-908` {
+    errors {
+      new {
+        code = "X_V_MODEL_ARG_ON_ELEMENT"
+        message = "v-model argument is not supported on plain elements."
+        start = 15
+        end = 20
+      }
+    }
+  }
+
+  // v-model on file input
+  // <input type="file" v-model="file" />
+  `v-model-909` {
+    errors {
+      new {
+        code = "X_V_MODEL_ON_FILE_INPUT_ELEMENT"
+        message = "v-model cannot be used on file inputs since they are read-only. Use a v-on:change listener instead."
+        start = 19
+        end = 33
+      }
+    }
+  }
+}

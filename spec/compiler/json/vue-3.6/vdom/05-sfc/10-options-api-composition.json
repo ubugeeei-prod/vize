@@ -1,0 +1,202 @@
+[
+  {
+    "id": "options-api-composition-101",
+    "group": "Components and directives",
+    "name": "local component registration",
+    "input": "<script>\nimport ChildComp from './Child.vue'\n\nexport default {\n  components: { ChildComp }\n}\n</script>\n\n<template>\n  <ChildComp />\n</template>\n",
+    "errors": [],
+    "code": "\nimport ChildComp from './Child.vue'\n\nexport default {\n  components: { ChildComp }\n}\n",
+    "bindings": {},
+    "render": "import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_ChildComp = _resolveComponent(\"ChildComp\")\n\n  return (_openBlock(), _createBlock(_component_ChildComp))\n}"
+  },
+  {
+    "id": "options-api-composition-102",
+    "group": "Components and directives",
+    "name": "local custom directive",
+    "input": "<script>\nexport default {\n  directives: {\n    focus: {\n      mounted(el) {\n        el.focus()\n      }\n    }\n  }\n}\n</script>\n\n<template>\n  <input v-focus />\n</template>\n",
+    "errors": [],
+    "code": "\nexport default {\n  directives: {\n    focus: {\n      mounted(el) {\n        el.focus()\n      }\n    }\n  }\n}\n",
+    "bindings": {},
+    "render": "import { resolveDirective as _resolveDirective, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _directive_focus = _resolveDirective(\"focus\")\n\n  return _withDirectives((_openBlock(), _createElementBlock(\"input\", null, null, 512 /* NEED_PATCH */)), [\n    [_directive_focus]\n  ])\n}"
+  },
+  {
+    "id": "options-api-composition-103",
+    "group": "Components and directives",
+    "name": "named and scoped slots in child",
+    "input": "<script>\nimport Layout from './Layout.vue'\n\nexport default {\n  components: { Layout },\n  data() {\n    return { items: ['a', 'b'] }\n  }\n}\n</script>\n\n<template>\n  <Layout>\n    <template #header>\n      <h1>Title</h1>\n    </template>\n    <template #default=\"{ item }\">\n      <span>{{ item }}</span>\n    </template>\n  </Layout>\n</template>\n",
+    "errors": [],
+    "code": "\nimport Layout from './Layout.vue'\n\nexport default {\n  components: { Layout },\n  data() {\n    return { items: ['a', 'b'] }\n  }\n}\n",
+    "bindings": {
+      "items": "data"
+    },
+    "render": "import { createElementVNode as _createElementVNode, toDisplayString as _toDisplayString, resolveComponent as _resolveComponent, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_Layout = _resolveComponent(\"Layout\")\n\n  return (_openBlock(), _createBlock(_component_Layout, null, {\n    header: _withCtx(() => [...(_cache[0] || (_cache[0] = [\n      _createElementVNode(\"h1\", null, \"Title\", -1 /* CACHED */)\n    ]))]),\n    default: _withCtx(({ item }) => [\n      _createElementVNode(\"span\", null, _toDisplayString(item), 1 /* TEXT */)\n    ]),\n    _: 1 /* STABLE */\n  }))\n}"
+  },
+  {
+    "id": "options-api-composition-104",
+    "group": "Components and directives",
+    "name": "dynamic component is binding",
+    "input": "<script>\nimport Foo from './Foo.vue'\nimport Bar from './Bar.vue'\n\nexport default {\n  components: { Foo, Bar },\n  data() {\n    return { current: 'Foo' }\n  }\n}\n</script>\n\n<template>\n  <component :is=\"current\" />\n</template>\n",
+    "errors": [],
+    "code": "\nimport Foo from './Foo.vue'\nimport Bar from './Bar.vue'\n\nexport default {\n  components: { Foo, Bar },\n  data() {\n    return { current: 'Foo' }\n  }\n}\n",
+    "bindings": {
+      "current": "data"
+    },
+    "render": "import { resolveDynamicComponent as _resolveDynamicComponent, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createBlock(_resolveDynamicComponent(_ctx.current)))\n}"
+  },
+  {
+    "id": "options-api-composition-105",
+    "group": "Components and directives",
+    "name": "keep alive wrapping dynamic component",
+    "input": "<script>\nexport default {\n  data() {\n    return { view: 'home' }\n  }\n}\n</script>\n\n<template>\n  <KeepAlive>\n    <component :is=\"view\" />\n  </KeepAlive>\n</template>\n",
+    "errors": [],
+    "code": "\nexport default {\n  data() {\n    return { view: 'home' }\n  }\n}\n",
+    "bindings": {
+      "view": "data"
+    },
+    "render": "import { resolveDynamicComponent as _resolveDynamicComponent, openBlock as _openBlock, createBlock as _createBlock, KeepAlive as _KeepAlive } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createBlock(_KeepAlive, null, [\n    (_openBlock(), _createBlock(_resolveDynamicComponent(_ctx.view)))\n  ], 1024 /* DYNAMIC_SLOTS */))\n}"
+  },
+  {
+    "id": "options-api-composition-106",
+    "group": "Components and directives",
+    "name": "v-model on component",
+    "input": "<script>\nimport TextField from './TextField.vue'\n\nexport default {\n  components: { TextField },\n  data() {\n    return { name: '' }\n  }\n}\n</script>\n\n<template>\n  <TextField v-model=\"name\" />\n</template>\n",
+    "errors": [],
+    "code": "\nimport TextField from './TextField.vue'\n\nexport default {\n  components: { TextField },\n  data() {\n    return { name: '' }\n  }\n}\n",
+    "bindings": {
+      "name": "data"
+    },
+    "render": "import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_TextField = _resolveComponent(\"TextField\")\n\n  return (_openBlock(), _createBlock(_component_TextField, {\n    modelValue: _ctx.name,\n    \"onUpdate:modelValue\": _cache[0] || (_cache[0] = $event => ((_ctx.name) = $event))\n  }, null, 8 /* PROPS */, [\"modelValue\"]))\n}"
+  },
+  {
+    "id": "options-api-composition-107",
+    "group": "Components and directives",
+    "name": "recursive self component",
+    "input": "<script>\nexport default {\n  name: 'TreeNode',\n  props: ['node']\n}\n</script>\n\n<template>\n  <li>\n    {{ node.label }}\n    <ul v-if=\"node.children\">\n      <TreeNode v-for=\"child in node.children\" :key=\"child.id\" :node=\"child\" />\n    </ul>\n  </li>\n</template>\n",
+    "errors": [],
+    "code": "\nexport default {\n  name: 'TreeNode',\n  props: ['node']\n}\n",
+    "bindings": {
+      "node": "props"
+    },
+    "render": "import { toDisplayString as _toDisplayString, renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, resolveComponent as _resolveComponent, createBlock as _createBlock, createCommentVNode as _createCommentVNode, createTextVNode as _createTextVNode } from \"vue\"\n\nconst _hoisted_1 = { key: 0 }\n\nexport function render(_ctx, _cache) {\n  const _component_TreeNode = _resolveComponent(\"TreeNode\")\n\n  return (_openBlock(), _createElementBlock(\"li\", null, [\n    _createTextVNode(_toDisplayString(_ctx.node.label) + \" \", 1 /* TEXT */),\n    (_ctx.node.children)\n      ? (_openBlock(), _createElementBlock(\"ul\", _hoisted_1, [\n          (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.node.children, (child) => {\n            return (_openBlock(), _createBlock(_component_TreeNode, {\n              key: child.id,\n              node: child\n            }, null, 8 /* PROPS */, [\"node\"]))\n          }), 128 /* KEYED_FRAGMENT */))\n        ]))\n      : _createCommentVNode(\"v-if\", true)\n  ]))\n}"
+  },
+  {
+    "id": "options-api-composition-108",
+    "group": "Components and directives",
+    "name": "directive with full hooks",
+    "input": "<script>\nexport default {\n  directives: {\n    color: {\n      mounted(el, binding) {\n        el.style.color = binding.value\n      },\n      updated(el, binding) {\n        el.style.color = binding.value\n      }\n    }\n  },\n  data() {\n    return { tint: 'red' }\n  }\n}\n</script>\n\n<template>\n  <p v-color=\"tint\">text</p>\n</template>\n",
+    "errors": [],
+    "code": "\nexport default {\n  directives: {\n    color: {\n      mounted(el, binding) {\n        el.style.color = binding.value\n      },\n      updated(el, binding) {\n        el.style.color = binding.value\n      }\n    }\n  },\n  data() {\n    return { tint: 'red' }\n  }\n}\n",
+    "bindings": {
+      "tint": "data"
+    },
+    "render": "import { createTextVNode as _createTextVNode, resolveDirective as _resolveDirective, openBlock as _openBlock, createElementBlock as _createElementBlock, withDirectives as _withDirectives } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _directive_color = _resolveDirective(\"color\")\n\n  return _withDirectives((_openBlock(), _createElementBlock(\"p\", null, [...(_cache[0] || (_cache[0] = [\n    _createTextVNode(\"text\", -1 /* CACHED */)\n  ]))])), [\n    [_directive_color, _ctx.tint]\n  ])\n}"
+  },
+  {
+    "id": "options-api-composition-201",
+    "group": "Mixins, extends and inject",
+    "name": "mixins",
+    "input": "<script>\nimport { loggerMixin } from './mixins.js'\n\nexport default {\n  mixins: [loggerMixin],\n  data() {\n    return { local: 1 }\n  }\n}\n</script>\n\n<template>\n  <div>{{ local }} {{ sharedValue }}</div>\n</template>\n",
+    "errors": [],
+    "code": "\nimport { loggerMixin } from './mixins.js'\n\nexport default {\n  mixins: [loggerMixin],\n  data() {\n    return { local: 1 }\n  }\n}\n",
+    "bindings": {
+      "local": "data"
+    },
+    "render": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, _toDisplayString(_ctx.local) + \" \" + _toDisplayString(_ctx.sharedValue), 1 /* TEXT */))\n}"
+  },
+  {
+    "id": "options-api-composition-202",
+    "group": "Mixins, extends and inject",
+    "name": "extends base component",
+    "input": "<script>\nimport Base from './Base.vue'\n\nexport default {\n  extends: Base,\n  data() {\n    return { extra: true }\n  }\n}\n</script>\n\n<template>\n  <div>{{ extra }}</div>\n</template>\n",
+    "errors": [],
+    "code": "\nimport Base from './Base.vue'\n\nexport default {\n  extends: Base,\n  data() {\n    return { extra: true }\n  }\n}\n",
+    "bindings": {
+      "extra": "data"
+    },
+    "render": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, _toDisplayString(_ctx.extra), 1 /* TEXT */))\n}"
+  },
+  {
+    "id": "options-api-composition-203",
+    "group": "Mixins, extends and inject",
+    "name": "provide and inject",
+    "input": "<script>\nexport default {\n  provide() {\n    return { theme: this.theme }\n  },\n  inject: {\n    parentTheme: { from: 'theme', default: 'light' }\n  },\n  data() {\n    return { theme: 'dark' }\n  }\n}\n</script>\n\n<template>\n  <div>{{ parentTheme }}</div>\n</template>\n",
+    "errors": [],
+    "code": "\nexport default {\n  provide() {\n    return { theme: this.theme }\n  },\n  inject: {\n    parentTheme: { from: 'theme', default: 'light' }\n  },\n  data() {\n    return { theme: 'dark' }\n  }\n}\n",
+    "bindings": {
+      "parentTheme": "options",
+      "theme": "data"
+    },
+    "render": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, _toDisplayString(_ctx.parentTheme), 1 /* TEXT */))\n}"
+  },
+  {
+    "id": "options-api-composition-204",
+    "group": "Mixins, extends and inject",
+    "name": "inject array form",
+    "input": "<script>\nexport default {\n  inject: ['theme', 'locale']\n}\n</script>\n\n<template>\n  <div>{{ theme }} {{ locale }}</div>\n</template>\n",
+    "errors": [],
+    "code": "\nexport default {\n  inject: ['theme', 'locale']\n}\n",
+    "bindings": {
+      "theme": "options",
+      "locale": "options"
+    },
+    "render": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, _toDisplayString(_ctx.theme) + \" \" + _toDisplayString(_ctx.locale), 1 /* TEXT */))\n}"
+  },
+  {
+    "id": "options-api-composition-205",
+    "group": "Mixins, extends and inject",
+    "name": "mixins and extends combined",
+    "input": "<script>\nimport Base from './Base.vue'\nimport { sharedMixin } from './mixins.js'\n\nexport default {\n  extends: Base,\n  mixins: [sharedMixin],\n  data() {\n    return { own: true }\n  }\n}\n</script>\n\n<template>\n  <div>{{ own }}</div>\n</template>\n",
+    "errors": [],
+    "code": "\nimport Base from './Base.vue'\nimport { sharedMixin } from './mixins.js'\n\nexport default {\n  extends: Base,\n  mixins: [sharedMixin],\n  data() {\n    return { own: true }\n  }\n}\n",
+    "bindings": {
+      "own": "data"
+    },
+    "render": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, _toDisplayString(_ctx.own), 1 /* TEXT */))\n}"
+  },
+  {
+    "id": "options-api-composition-301",
+    "group": "setup and render",
+    "name": "setup function with options api",
+    "input": "<script>\nimport { ref } from 'vue'\n\nexport default {\n  data() {\n    return { fromData: 'data' }\n  },\n  setup() {\n    const fromSetup = ref('setup')\n    return { fromSetup }\n  }\n}\n</script>\n\n<template>\n  <div>{{ fromSetup }} {{ fromData }}</div>\n</template>\n",
+    "errors": [],
+    "code": "\nimport { ref } from 'vue'\n\nexport default {\n  data() {\n    return { fromData: 'data' }\n  },\n  setup() {\n    const fromSetup = ref('setup')\n    return { fromSetup }\n  }\n}\n",
+    "bindings": {
+      "fromData": "data",
+      "fromSetup": "setup-maybe-ref"
+    },
+    "render": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, _toDisplayString(_ctx.fromSetup) + \" \" + _toDisplayString(_ctx.fromData), 1 /* TEXT */))\n}"
+  },
+  {
+    "id": "options-api-composition-302",
+    "group": "setup and render",
+    "name": "render function no template",
+    "input": "<script>\nimport { h } from 'vue'\n\nexport default {\n  data() {\n    return { msg: 'hello' }\n  },\n  render() {\n    return h('div', this.msg)\n  }\n}\n</script>\n",
+    "errors": [],
+    "code": "\nimport { h } from 'vue'\n\nexport default {\n  data() {\n    return { msg: 'hello' }\n  },\n  render() {\n    return h('div', this.msg)\n  }\n}\n",
+    "bindings": {
+      "msg": "data"
+    }
+  },
+  {
+    "id": "options-api-composition-303",
+    "group": "setup and render",
+    "name": "define component options api ts",
+    "input": "<script lang=\"ts\">\nimport { defineComponent } from 'vue'\n\nexport default defineComponent({\n  data() {\n    return { count: 0 as number }\n  },\n  computed: {\n    doubled(): number {\n      return this.count * 2\n    }\n  }\n})\n</script>\n\n<template>\n  <div>{{ doubled }}</div>\n</template>\n",
+    "errors": [],
+    "code": "\nimport { defineComponent } from 'vue'\n\nexport default defineComponent({\n  data() {\n    return { count: 0 as number }\n  },\n  computed: {\n    doubled(): number {\n      return this.count * 2\n    }\n  }\n})\n",
+    "bindings": {},
+    "render": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, _toDisplayString(_ctx.doubled), 1 /* TEXT */))\n}"
+  },
+  {
+    "id": "options-api-composition-304",
+    "group": "setup and render",
+    "name": "async setup in options api",
+    "input": "<script>\nexport default {\n  async setup() {\n    const data = await Promise.resolve({ title: 'Hello' })\n    return { data }\n  }\n}\n</script>\n\n<template>\n  <div>{{ data.title }}</div>\n</template>\n",
+    "errors": [],
+    "code": "\nexport default {\n  async setup() {\n    const data = await Promise.resolve({ title: 'Hello' })\n    return { data }\n  }\n}\n",
+    "bindings": {
+      "data": "setup-maybe-ref"
+    },
+    "render": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, _toDisplayString(_ctx.data.title), 1 /* TEXT */))\n}"
+  }
+]

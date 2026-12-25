@@ -1,0 +1,472 @@
+[
+  {
+    "id": "text-101",
+    "group": "Plain text",
+    "name": "simple text",
+    "input": "some text",
+    "errors": [],
+    "code": "\nexport function render(_ctx, _cache) {\n  return \"some text\"\n}"
+  },
+  {
+    "id": "text-102",
+    "group": "Plain text",
+    "name": "single word",
+    "input": "hello",
+    "errors": [],
+    "code": "\nexport function render(_ctx, _cache) {\n  return \"hello\"\n}"
+  },
+  {
+    "id": "text-103",
+    "group": "Plain text",
+    "name": "single character",
+    "input": "a",
+    "errors": [],
+    "code": "\nexport function render(_ctx, _cache) {\n  return \"a\"\n}"
+  },
+  {
+    "id": "text-104",
+    "group": "Plain text",
+    "name": "very long text",
+    "input": "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.",
+    "errors": [],
+    "code": "\nexport function render(_ctx, _cache) {\n  return \"Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.\"\n}"
+  },
+  {
+    "id": "text-105",
+    "group": "Plain text",
+    "name": "text with url",
+    "input": "Visit https://vuejs.org for more info",
+    "errors": [],
+    "code": "\nexport function render(_ctx, _cache) {\n  return \"Visit https://vuejs.org for more info\"\n}"
+  },
+  {
+    "id": "text-106",
+    "group": "Plain text",
+    "name": "text with email",
+    "input": "Contact us at support@example.com",
+    "errors": [],
+    "code": "\nexport function render(_ctx, _cache) {\n  return \"Contact us at support@example.com\"\n}"
+  },
+  {
+    "id": "text-107",
+    "group": "Plain text",
+    "name": "text with code-like content",
+    "input": "Use const x = 1; to declare",
+    "errors": [],
+    "code": "\nexport function render(_ctx, _cache) {\n  return \"Use const x = 1; to declare\"\n}"
+  },
+  {
+    "id": "text-108",
+    "group": "Plain text",
+    "name": "text with quotes",
+    "input": "<div>He said \"hello\"</div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, \"He said \\\"hello\\\"\"))\n}"
+  },
+  {
+    "id": "text-109",
+    "group": "Plain text",
+    "name": "text with single quotes",
+    "input": "<div>It's fine</div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, \"It's fine\"))\n}"
+  },
+  {
+    "id": "text-201",
+    "group": "Whitespace",
+    "name": "text with leading whitespace",
+    "input": "  hello",
+    "errors": [],
+    "code": "\nexport function render(_ctx, _cache) {\n  return \" hello\"\n}"
+  },
+  {
+    "id": "text-202",
+    "group": "Whitespace",
+    "name": "text with trailing whitespace",
+    "input": "hello  ",
+    "errors": [],
+    "code": "\nexport function render(_ctx, _cache) {\n  return \"hello \"\n}"
+  },
+  {
+    "id": "text-203",
+    "group": "Whitespace",
+    "name": "text with whitespace",
+    "input": "  hello world  ",
+    "errors": [],
+    "code": "\nexport function render(_ctx, _cache) {\n  return \" hello world \"\n}"
+  },
+  {
+    "id": "text-204",
+    "group": "Whitespace",
+    "name": "text with multiple spaces",
+    "input": "hello    world",
+    "errors": [],
+    "code": "\nexport function render(_ctx, _cache) {\n  return \"hello world\"\n}"
+  },
+  {
+    "id": "text-205",
+    "group": "Whitespace",
+    "name": "text with newlines",
+    "input": "line1\nline2",
+    "errors": [],
+    "code": "\nexport function render(_ctx, _cache) {\n  return \"line1 line2\"\n}"
+  },
+  {
+    "id": "text-206",
+    "group": "Whitespace",
+    "name": "text with multiple newlines",
+    "input": "line1\n\nline2",
+    "errors": [],
+    "code": "\nexport function render(_ctx, _cache) {\n  return \"line1 line2\"\n}"
+  },
+  {
+    "id": "text-207",
+    "group": "Whitespace",
+    "name": "text with tabs",
+    "input": "hello\tworld",
+    "errors": [],
+    "code": "\nexport function render(_ctx, _cache) {\n  return \"hello world\"\n}"
+  },
+  {
+    "id": "text-208",
+    "group": "Whitespace",
+    "name": "text with mixed whitespace",
+    "input": "  hello \n\t world  ",
+    "errors": [],
+    "code": "\nexport function render(_ctx, _cache) {\n  return \" hello world \"\n}"
+  },
+  {
+    "id": "text-209",
+    "group": "Whitespace",
+    "name": "only whitespace",
+    "input": "   ",
+    "errors": [],
+    "code": "\nexport function render(_ctx, _cache) {\n  return null\n}"
+  },
+  {
+    "id": "text-210",
+    "group": "Whitespace",
+    "name": "only newline",
+    "input": "\n",
+    "errors": [],
+    "code": "\nexport function render(_ctx, _cache) {\n  return null\n}"
+  },
+  {
+    "id": "text-211",
+    "group": "Whitespace",
+    "name": "only tabs",
+    "input": "\t\t",
+    "errors": [],
+    "code": "\nexport function render(_ctx, _cache) {\n  return null\n}"
+  },
+  {
+    "id": "text-212",
+    "group": "Whitespace",
+    "name": "whitespace between elements",
+    "input": "<span>Foo</span> <span>Bar</span>",
+    "errors": [],
+    "code": "import { createElementVNode as _createElementVNode, createTextVNode as _createTextVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(_Fragment, null, [\n    _createElementVNode(\"span\", null, \"Foo\"),\n    _createTextVNode(),\n    _createElementVNode(\"span\", null, \"Bar\")\n  ], 64 /* STABLE_FRAGMENT */))\n}"
+  },
+  {
+    "id": "text-213",
+    "group": "Whitespace",
+    "name": "newline between elements",
+    "input": "<span>Foo</span>\n<span>Bar</span>",
+    "errors": [],
+    "code": "import { createElementVNode as _createElementVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(_Fragment, null, [\n    _createElementVNode(\"span\", null, \"Foo\"),\n    _createElementVNode(\"span\", null, \"Bar\")\n  ], 64 /* STABLE_FRAGMENT */))\n}"
+  },
+  {
+    "id": "text-301",
+    "group": "Next to interpolations",
+    "name": "text with interpolation",
+    "input": "some {{ foo }} text",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return \"some \" + _toDisplayString(_ctx.foo) + \" text\"\n}"
+  },
+  {
+    "id": "text-302",
+    "group": "Next to interpolations",
+    "name": "text before interpolation",
+    "input": "prefix {{ value }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return \"prefix \" + _toDisplayString(_ctx.value)\n}"
+  },
+  {
+    "id": "text-303",
+    "group": "Next to interpolations",
+    "name": "text after interpolation",
+    "input": "{{ value }} suffix",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.value) + \" suffix\"\n}"
+  },
+  {
+    "id": "text-304",
+    "group": "Next to interpolations",
+    "name": "text between interpolations",
+    "input": "{{ a }} middle {{ b }}",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _toDisplayString(_ctx.a) + \" middle \" + _toDisplayString(_ctx.b)\n}"
+  },
+  {
+    "id": "text-305",
+    "group": "Next to interpolations",
+    "name": "text with multiple interpolations",
+    "input": "Hello {{ firstName }} {{ lastName }}!",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return \"Hello \" + _toDisplayString(_ctx.firstName) + \" \" + _toDisplayString(_ctx.lastName) + \"!\"\n}"
+  },
+  {
+    "id": "text-306",
+    "group": "Next to interpolations",
+    "name": "mixed text and interpolation complex",
+    "input": "The {{ item }} costs ${{ price }} ({{ quantity }} available)",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return \"The \" + _toDisplayString(_ctx.item) + \" costs $\" + _toDisplayString(_ctx.price) + \" (\" + _toDisplayString(_ctx.quantity) + \" available)\"\n}"
+  },
+  {
+    "id": "text-401",
+    "group": "Next to elements",
+    "name": "text in nested element",
+    "input": "<div><span>hello</span></div>",
+    "errors": [],
+    "code": "import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _createElementVNode(\"span\", null, \"hello\")\n  ]))\n}"
+  },
+  {
+    "id": "text-402",
+    "group": "Next to elements",
+    "name": "text in deeply nested element",
+    "input": "<div><p><span>hello</span></p></div>",
+    "errors": [],
+    "code": "import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _createElementVNode(\"p\", null, [\n      _createElementVNode(\"span\", null, \"hello\")\n    ])\n  ]))\n}"
+  },
+  {
+    "id": "text-403",
+    "group": "Next to elements",
+    "name": "text in sibling elements",
+    "input": "<div>a</div><span>b</span>",
+    "errors": [],
+    "code": "import { createElementVNode as _createElementVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(_Fragment, null, [\n    _createElementVNode(\"div\", null, \"a\"),\n    _createElementVNode(\"span\", null, \"b\")\n  ], 64 /* STABLE_FRAGMENT */))\n}"
+  },
+  {
+    "id": "text-404",
+    "group": "Next to elements",
+    "name": "text with sibling element",
+    "input": "<div>hello<span>world</span></div>",
+    "errors": [],
+    "code": "import { createElementVNode as _createElementVNode, createTextVNode as _createTextVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _createTextVNode(\"hello\"),\n    _createElementVNode(\"span\", null, \"world\")\n  ]))\n}"
+  },
+  {
+    "id": "text-405",
+    "group": "Next to elements",
+    "name": "text between sibling elements",
+    "input": "<div><span>a</span> and <span>b</span></div>",
+    "errors": [],
+    "code": "import { createElementVNode as _createElementVNode, createTextVNode as _createTextVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _createElementVNode(\"span\", null, \"a\"),\n    _createTextVNode(\" and \"),\n    _createElementVNode(\"span\", null, \"b\")\n  ]))\n}"
+  },
+  {
+    "id": "text-406",
+    "group": "Next to elements",
+    "name": "multiple text nodes",
+    "input": "text1<div></div>text2",
+    "errors": [],
+    "code": "import { createElementVNode as _createElementVNode, createTextVNode as _createTextVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(_Fragment, null, [\n    _createTextVNode(\"text1\"),\n    _createElementVNode(\"div\"),\n    _createTextVNode(\"text2\")\n  ], 64 /* STABLE_FRAGMENT */))\n}"
+  },
+  {
+    "id": "text-407",
+    "group": "Next to elements",
+    "name": "text nodes around void element",
+    "input": "before<br>after",
+    "errors": [],
+    "code": "import { createElementVNode as _createElementVNode, createTextVNode as _createTextVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(_Fragment, null, [\n    _createTextVNode(\"before\"),\n    _createElementVNode(\"br\"),\n    _createTextVNode(\"after\")\n  ], 64 /* STABLE_FRAGMENT */))\n}"
+  },
+  {
+    "id": "text-408",
+    "group": "Next to elements",
+    "name": "text nodes around multiple elements",
+    "input": "a<div></div>b<span></span>c",
+    "errors": [],
+    "code": "import { createElementVNode as _createElementVNode, createTextVNode as _createTextVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(_Fragment, null, [\n    _createTextVNode(\"a\"),\n    _createElementVNode(\"div\"),\n    _createTextVNode(\"b\"),\n    _createElementVNode(\"span\"),\n    _createTextVNode(\"c\")\n  ], 64 /* STABLE_FRAGMENT */))\n}"
+  },
+  {
+    "id": "text-409",
+    "group": "Next to elements",
+    "name": "text around self-closing",
+    "input": "before<input/>after",
+    "errors": [],
+    "code": "import { createElementVNode as _createElementVNode, createTextVNode as _createTextVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(_Fragment, null, [\n    _createTextVNode(\"before\"),\n    _createElementVNode(\"input\"),\n    _createTextVNode(\"after\")\n  ], 64 /* STABLE_FRAGMENT */))\n}"
+  },
+  {
+    "id": "text-501",
+    "group": "Languages and symbols",
+    "name": "text with special characters",
+    "input": "hello!@#$%^*()_+-=[]{}|;':,./",
+    "errors": [],
+    "code": "\nexport function render(_ctx, _cache) {\n  return \"hello!@#$%^*()_+-=[]{}|;':,./\"\n}"
+  },
+  {
+    "id": "text-502",
+    "group": "Languages and symbols",
+    "name": "text with unicode",
+    "input": "Hello 世界",
+    "errors": [],
+    "code": "\nexport function render(_ctx, _cache) {\n  return \"Hello 世界\"\n}"
+  },
+  {
+    "id": "text-503",
+    "group": "Languages and symbols",
+    "name": "text with emoji",
+    "input": "Hello 👋 World 🌍",
+    "errors": [],
+    "code": "\nexport function render(_ctx, _cache) {\n  return \"Hello 👋 World 🌍\"\n}"
+  },
+  {
+    "id": "text-504",
+    "group": "Languages and symbols",
+    "name": "text with accented characters",
+    "input": "café résumé naïve",
+    "errors": [],
+    "code": "\nexport function render(_ctx, _cache) {\n  return \"café résumé naïve\"\n}"
+  },
+  {
+    "id": "text-505",
+    "group": "Languages and symbols",
+    "name": "text with cyrillic",
+    "input": "Привет мир",
+    "errors": [],
+    "code": "\nexport function render(_ctx, _cache) {\n  return \"Привет мир\"\n}"
+  },
+  {
+    "id": "text-506",
+    "group": "Languages and symbols",
+    "name": "text with arabic",
+    "input": "مرحبا بالعالم",
+    "errors": [],
+    "code": "\nexport function render(_ctx, _cache) {\n  return \"مرحبا بالعالم\"\n}"
+  },
+  {
+    "id": "text-507",
+    "group": "Languages and symbols",
+    "name": "text with japanese",
+    "input": "こんにちは世界",
+    "errors": [],
+    "code": "\nexport function render(_ctx, _cache) {\n  return \"こんにちは世界\"\n}"
+  },
+  {
+    "id": "text-508",
+    "group": "Languages and symbols",
+    "name": "text with korean",
+    "input": "안녕하세요",
+    "errors": [],
+    "code": "\nexport function render(_ctx, _cache) {\n  return \"안녕하세요\"\n}"
+  },
+  {
+    "id": "text-601",
+    "group": "Angle brackets and braces",
+    "name": "text with angle bracket followed by space",
+    "input": "a < b and c > d",
+    "errors": [],
+    "code": "\nexport function render(_ctx, _cache) {\n  return \"a < b and c > d\"\n}"
+  },
+  {
+    "id": "text-602",
+    "group": "Angle brackets and braces",
+    "name": "text with lonely less than",
+    "input": "a < b",
+    "errors": [],
+    "code": "\nexport function render(_ctx, _cache) {\n  return \"a < b\"\n}"
+  },
+  {
+    "id": "text-603",
+    "group": "Angle brackets and braces",
+    "name": "text that looks like tag",
+    "input": "< not a tag",
+    "errors": [],
+    "code": "\nexport function render(_ctx, _cache) {\n  return \"< not a tag\"\n}"
+  },
+  {
+    "id": "text-604",
+    "group": "Angle brackets and braces",
+    "name": "text with curly braces not interpolation",
+    "input": "{ not interpolation }",
+    "errors": [],
+    "code": "\nexport function render(_ctx, _cache) {\n  return \"{ not interpolation }\"\n}"
+  },
+  {
+    "id": "text-605",
+    "group": "Angle brackets and braces",
+    "name": "text with single curly",
+    "input": "a { b } c",
+    "errors": [],
+    "code": "\nexport function render(_ctx, _cache) {\n  return \"a { b } c\"\n}"
+  },
+  {
+    "id": "text-606",
+    "group": "Angle brackets and braces",
+    "name": "text with html-like but invalid",
+    "input": "<123>invalid</123>",
+    "errors": [],
+    "code": "import { createCommentVNode as _createCommentVNode, createTextVNode as _createTextVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(_Fragment, null, [\n    _createTextVNode(\"<123>invalid\"),\n    _createCommentVNode(\"123\")\n  ], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */))\n}"
+  },
+  {
+    "id": "text-701",
+    "group": "pre and textarea",
+    "name": "text in pre element",
+    "input": "<pre>  preserved  </pre>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"pre\", null, \"  preserved  \"))\n}"
+  },
+  {
+    "id": "text-702",
+    "group": "pre and textarea",
+    "name": "multiline text in pre",
+    "input": "<pre>line 1\n  line 2\n    line 3</pre>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"pre\", null, \"line 1\\n  line 2\\n    line 3\"))\n}"
+  },
+  {
+    "id": "text-703",
+    "group": "pre and textarea",
+    "name": "text with code in pre",
+    "input": "<pre><code>function() { return 1; }</code></pre>",
+    "errors": [],
+    "code": "import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"pre\", null, [\n    _createElementVNode(\"code\", null, \"function() { return 1; }\")\n  ]))\n}"
+  },
+  {
+    "id": "text-704",
+    "group": "pre and textarea",
+    "name": "text in textarea",
+    "input": "<textarea>content here</textarea>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"textarea\", null, \"content here\"))\n}"
+  },
+  {
+    "id": "text-705",
+    "group": "pre and textarea",
+    "name": "multiline text in textarea",
+    "input": "<textarea>line 1\nline 2</textarea>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"textarea\", null, \"line 1\\nline 2\"))\n}"
+  },
+  {
+    "id": "text-706",
+    "group": "pre and textarea",
+    "name": "html-like text in textarea",
+    "input": "<textarea><div>not an element</div></textarea>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"textarea\", null, \"<div>not an element</div>\"))\n}"
+  },
+  {
+    "id": "text-901",
+    "group": "Errors",
+    "name": "text with triple curly",
+    "input": "{{{ not interpolation }}}",
+    "errors": [
+      {
+        "code": "X_INVALID_EXPRESSION",
+        "message": "Error parsing JavaScript expression: Unexpected token, expected \",\" (1:7)",
+        "start": 2,
+        "end": 2
+      }
+    ]
+  }
+]

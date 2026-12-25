@@ -1,0 +1,201 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/03-components/02-dynamic-component.pkl")
+
+results {
+  // dynamic component
+  // <component :is="currentComponent" />
+  `dynamic-component-101` {
+    code =
+      #"""
+      import { resolveDynamicComponent as _resolveDynamicComponent, createVNode as _createVNode } from "vue"
+      import { ssrRenderVNode as _ssrRenderVNode } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _ssrRenderVNode(_push, _createVNode(_resolveDynamicComponent(_ctx.currentComponent), _attrs, null), _parent)
+      }
+      """#
+  }
+
+  // dynamic component with static is
+  // <component is="MyComponent" />
+  `dynamic-component-102` {
+    code =
+      #"""
+      import { resolveDynamicComponent as _resolveDynamicComponent, createVNode as _createVNode } from "vue"
+      import { ssrRenderVNode as _ssrRenderVNode } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _ssrRenderVNode(_push, _createVNode(_resolveDynamicComponent("MyComponent"), _attrs, null), _parent)
+      }
+      """#
+  }
+
+  // dynamic component with binding
+  // <component :is="foo" />
+  `dynamic-component-103` {
+    code =
+      #"""
+      import { resolveDynamicComponent as _resolveDynamicComponent, createVNode as _createVNode } from "vue"
+      import { ssrRenderVNode as _ssrRenderVNode } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _ssrRenderVNode(_push, _createVNode(_resolveDynamicComponent(_ctx.foo), _attrs, null), _parent)
+      }
+      """#
+  }
+
+  // dynamic component with string literal
+  // <component :is="'div'" />
+  `dynamic-component-104` {
+    code =
+      #"""
+      import { resolveDynamicComponent as _resolveDynamicComponent, createVNode as _createVNode } from "vue"
+      import { ssrRenderVNode as _ssrRenderVNode } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _ssrRenderVNode(_push, _createVNode(_resolveDynamicComponent('div'), _attrs, null), _parent)
+      }
+      """#
+  }
+
+  // dynamic component with ternary
+  // <component :is="ok ? A : B" />
+  `dynamic-component-105` {
+    code =
+      #"""
+      import { resolveDynamicComponent as _resolveDynamicComponent, createVNode as _createVNode } from "vue"
+      import { ssrRenderVNode as _ssrRenderVNode } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _ssrRenderVNode(_push, _createVNode(_resolveDynamicComponent(_ctx.ok ? _ctx.A : _ctx.B), _attrs, null), _parent)
+      }
+      """#
+  }
+
+  // dynamic component is shorthand kebab
+  // <component :is="my-comp" />
+  `dynamic-component-106` {
+    code =
+      #"""
+      import { resolveDynamicComponent as _resolveDynamicComponent, createVNode as _createVNode } from "vue"
+      import { ssrRenderVNode as _ssrRenderVNode } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _ssrRenderVNode(_push, _createVNode(_resolveDynamicComponent(_ctx.my-_ctx.comp), _attrs, null), _parent)
+      }
+      """#
+  }
+
+  // dynamic component with props
+  // <component :is="current" :msg="message" />
+  `dynamic-component-201` {
+    code =
+      #"""
+      import { resolveDynamicComponent as _resolveDynamicComponent, mergeProps as _mergeProps, createVNode as _createVNode } from "vue"
+      import { ssrRenderVNode as _ssrRenderVNode } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _ssrRenderVNode(_push, _createVNode(_resolveDynamicComponent(_ctx.current), _mergeProps({ msg: _ctx.message }, _attrs), null), _parent)
+      }
+      """#
+  }
+
+  // dynamic component with class and id
+  // <component :is="foo" class="x" :id="id" />
+  `dynamic-component-202` {
+    code =
+      #"""
+      import { resolveDynamicComponent as _resolveDynamicComponent, mergeProps as _mergeProps, createVNode as _createVNode } from "vue"
+      import { ssrRenderVNode as _ssrRenderVNode } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _ssrRenderVNode(_push, _createVNode(_resolveDynamicComponent(_ctx.foo), _mergeProps({
+          class: "x",
+          id: _ctx.id
+        }, _attrs), null), _parent)
+      }
+      """#
+  }
+
+  // dynamic component with children
+  // <component :is="foo"><span>hi</span></component>
+  `dynamic-component-203` {
+    code =
+      #"""
+      import { resolveDynamicComponent as _resolveDynamicComponent, withCtx as _withCtx, createVNode as _createVNode } from "vue"
+      import { ssrRenderVNode as _ssrRenderVNode } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _ssrRenderVNode(_push, _createVNode(_resolveDynamicComponent(_ctx.foo), _attrs, {
+          default: _withCtx((_, _push, _parent, _scopeId) => {
+            if (_push) {
+              _push(`<span${_scopeId}>hi</span>`)
+            } else {
+              return [
+                _createVNode("span", null, "hi")
+              ]
+            }
+          }),
+          _: 1 /* STABLE */
+        }), _parent)
+      }
+      """#
+  }
+
+  // nested dynamic component
+  // <div><component :is="foo" /></div>
+  `dynamic-component-204` {
+    code =
+      #"""
+      import { resolveDynamicComponent as _resolveDynamicComponent, createVNode as _createVNode } from "vue"
+      import { ssrRenderVNode as _ssrRenderVNode, ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}>`)
+        _ssrRenderVNode(_push, _createVNode(_resolveDynamicComponent(_ctx.foo), null, null), _parent)
+        _push(`</div>`)
+      }
+      """#
+  }
+
+  // dynamic component with slot content
+  // <component :is="tab"><template #header>H</template></component>
+  `dynamic-component-205` {
+    code =
+      #"""
+      import { resolveDynamicComponent as _resolveDynamicComponent, withCtx as _withCtx, createTextVNode as _createTextVNode, createVNode as _createVNode } from "vue"
+      import { ssrRenderVNode as _ssrRenderVNode } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _ssrRenderVNode(_push, _createVNode(_resolveDynamicComponent(_ctx.tab), _attrs, {
+          header: _withCtx((_, _push, _parent, _scopeId) => {
+            if (_push) {
+              _push(`H`)
+            } else {
+              return [
+                _createTextVNode("H")
+              ]
+            }
+          }),
+          _: 1 /* STABLE */
+        }), _parent)
+      }
+      """#
+  }
+
+  // dynamic component with v-bind object
+  // <component :is="foo" v-bind="attrs" />
+  `dynamic-component-206` {
+    code =
+      #"""
+      import { resolveDynamicComponent as _resolveDynamicComponent, mergeProps as _mergeProps, createVNode as _createVNode } from "vue"
+      import { ssrRenderVNode as _ssrRenderVNode } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _ssrRenderVNode(_push, _createVNode(_resolveDynamicComponent(_ctx.foo), _mergeProps(_ctx.attrs, _attrs), null), _parent)
+      }
+      """#
+  }
+}

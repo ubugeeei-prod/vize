@@ -1,0 +1,108 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/02-directives/08-v-html-and-v-text.pkl")
+
+results {
+  // v-html
+  // <div v-html="rawHtml"></div>
+  `v-html-and-v-text-101` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { innerHTML: _ctx.rawHtml }, null, 8 /* PROPS */, ["innerHTML"]))
+      }
+      """#
+  }
+
+  // v-html with static
+  // <div class="content" v-html="html"></div>
+  `v-html-and-v-text-102` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", {
+          class: "content",
+          innerHTML: _ctx.html
+        }, null, 8 /* PROPS */, ["innerHTML"]))
+      }
+      """#
+  }
+
+  // v-html directive
+  // <div v-html="html"></div>
+  `v-html-and-v-text-103` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { innerHTML: _ctx.html }, null, 8 /* PROPS */, ["innerHTML"]))
+      }
+      """#
+  }
+
+  // v-html with expression
+  // <div v-html="sanitize(content)"></div>
+  `v-html-and-v-text-104` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", {
+          innerHTML: _ctx.sanitize(_ctx.content)
+        }, null, 8 /* PROPS */, ["innerHTML"]))
+      }
+      """#
+  }
+
+  // v-text
+  // <div v-text="msg"></div>
+  `v-html-and-v-text-201` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", {
+          textContent: _toDisplayString(_ctx.msg)
+        }, null, 8 /* PROPS */, ["textContent"]))
+      }
+      """#
+  }
+
+  // v-text directive
+  // <div v-text="text"></div>
+  `v-html-and-v-text-202` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", {
+          textContent: _toDisplayString(_ctx.text)
+        }, null, 8 /* PROPS */, ["textContent"]))
+      }
+      """#
+  }
+
+  // v-text with expression
+  // <div v-text="message.toUpperCase()"></div>
+  `v-html-and-v-text-203` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", {
+          textContent: _toDisplayString(_ctx.message.toUpperCase())
+        }, null, 8 /* PROPS */, ["textContent"]))
+      }
+      """#
+  }
+}

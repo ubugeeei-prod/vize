@@ -1,0 +1,272 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/01-syntax/02-character-reference.pkl")
+
+results {
+  // named entity amp
+  // <div>&amp;</div>
+  `character-reference-101` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}>&amp;</div>`)
+      }
+      """#
+  }
+
+  // named entities lt gt
+  // <div>&lt;tag&gt;</div>
+  `character-reference-102` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}>&lt;tag&gt;</div>`)
+      }
+      """#
+  }
+
+  // named entity nbsp
+  // <div>a&nbsp;b</div>
+  `character-reference-103` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}>a\#u{a0}b</div>`)
+      }
+      """#
+  }
+
+  // named entity copy
+  // <div>&copy; 2026</div>
+  `character-reference-104` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}>© 2026</div>`)
+      }
+      """#
+  }
+
+  // text with entities
+  // &lt;hello&gt;
+  `character-reference-105` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`&lt;hello&gt;`)
+      }
+      """
+  }
+
+  // text with nbsp
+  // hello&nbsp;world
+  `character-reference-106` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`hello\u{a0}world`)
+      }
+      """
+  }
+
+  // text with amp
+  // Tom &amp; Jerry
+  `character-reference-107` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`Tom &amp; Jerry`)
+      }
+      """
+  }
+
+  // text with quot
+  // He said &quot;hello&quot;
+  `character-reference-108` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`He said &quot;hello&quot;`)
+      }
+      """
+  }
+
+  // text with apos
+  // It&apos;s working
+  `character-reference-109` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`It&#39;s working`)
+      }
+      """
+  }
+
+  // text with copyright symbol
+  // &copy; 2024
+  `character-reference-110` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`© 2024`)
+      }
+      """
+  }
+
+  // text with registered symbol
+  // Vue&reg;
+  `character-reference-111` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`Vue®`)
+      }
+      """
+  }
+
+  // text with euro symbol
+  // &euro;100
+  `character-reference-112` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`€100`)
+      }
+      """
+  }
+
+  // decimal numeric entity
+  // <div>&#65;&#66;&#67;</div>
+  `character-reference-201` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}>ABC</div>`)
+      }
+      """#
+  }
+
+  // hex numeric entity
+  // <div>&#x41;&#x42;</div>
+  `character-reference-202` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}>AB</div>`)
+      }
+      """#
+  }
+
+  // text with numeric entity
+  // &#65;&#66;&#67;
+  `character-reference-203` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`ABC`)
+      }
+      """
+  }
+
+  // text with hex entity
+  // &#x41;&#x42;&#x43;
+  `character-reference-204` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`ABC`)
+      }
+      """
+  }
+
+  // entities mixed with text
+  // <div>Tom &amp; Jerry &lt;3</div>
+  `character-reference-301` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}>Tom &amp; Jerry &lt;3</div>`)
+      }
+      """#
+  }
+
+  // entity in attribute value
+  // <div title="a &amp; b &quot;q&quot;"></div>
+  `character-reference-302` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({ title: "a & b \"q\"" }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // entity adjacent to interpolation
+  // <div>&amp;{{ x }}&amp;</div>
+  `character-reference-303` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>&amp;${
+          _ssrInterpolate(_ctx.x)
+        }&amp;</div>`)
+      }
+      """#
+  }
+
+  // text with multiple entities
+  // &lt;div&gt;&amp;&lt;/div&gt;
+  `character-reference-304` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`&lt;div&gt;&amp;&lt;/div&gt;`)
+      }
+      """
+  }
+
+  // text with mixed entities and text
+  // Price: &euro;100 &amp; &pound;80
+  `character-reference-305` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`Price: €100 &amp; £80`)
+      }
+      """
+  }
+}

@@ -1,0 +1,849 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/01-syntax/04-comment.pkl")
+
+results {
+  // empty comment
+  // <!---->
+  `comment-101` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!---->`)
+      }
+      """
+  }
+
+  // simple comment
+  // <!--abc-->
+  `comment-102` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--abc-->`)
+      }
+      """
+  }
+
+  // comment with single word
+  // <!-- comment -->
+  `comment-103` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!-- comment -->`)
+      }
+      """
+  }
+
+  // comment with whitespace
+  // <!--  hello world  -->
+  `comment-104` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--  hello world  -->`)
+      }
+      """
+  }
+
+  // comment with leading whitespace
+  // <!--  comment-->
+  `comment-105` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--  comment-->`)
+      }
+      """
+  }
+
+  // comment with trailing whitespace
+  // <!--comment  -->
+  `comment-106` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--comment  -->`)
+      }
+      """
+  }
+
+  // comment with no spaces
+  // <!--no spaces-->
+  `comment-107` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--no spaces-->`)
+      }
+      """
+  }
+
+  // todo comment
+  // <!-- TODO: fix this -->
+  `comment-108` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!-- TODO: fix this -->`)
+      }
+      """
+  }
+
+  // fixme comment
+  // <!-- FIXME: broken -->
+  `comment-109` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!-- FIXME: broken -->`)
+      }
+      """
+  }
+
+  // note comment
+  // <!-- NOTE: important -->
+  `comment-110` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!-- NOTE: important -->`)
+      }
+      """
+  }
+
+  // very long comment
+  // <!-- This is a very long comment that contains a lot of text to test how the parser handles longer comment content in the template -->
+  `comment-111` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!-- This is a very long comment that contains a lot of text to test how the parser handles longer comment content in the template -->`)
+      }
+      """
+  }
+
+  // comment only template
+  // <!-- only comment -->
+  `comment-112` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!-- only comment -->`)
+      }
+      """
+  }
+
+  // html comment
+  // <div><!-- comment --></div>
+  `comment-113` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}><!-- comment --></div>`)
+      }
+      """#
+  }
+
+  // two comments
+  // <!--abc--><!--def-->
+  `comment-201` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--[--><!--abc--><!--def--><!--]-->`)
+      }
+      """
+  }
+
+  // three comments
+  // <!--a--><!--b--><!--c-->
+  `comment-202` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--[--><!--a--><!--b--><!--c--><!--]-->`)
+      }
+      """
+  }
+
+  // comments with space between
+  // <!--a--> <!--b-->
+  `comment-203` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--[--><!--a--><!--b--><!--]-->`)
+      }
+      """
+  }
+
+  // comments with text between
+  // <!--a-->text<!--b-->
+  `comment-204` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--[--><!--a-->text<!--b--><!--]-->`)
+      }
+      """
+  }
+
+  // comments with newline between
+  // <!--a-->
+  // <!--b-->
+  `comment-205` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--[--><!--a--><!--b--><!--]-->`)
+      }
+      """
+  }
+
+  // comment at start of element
+  // <div><!-- comment -->text</div>
+  `comment-206` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}><!-- comment -->text</div>`)
+      }
+      """#
+  }
+
+  // comment at end of element
+  // <div>text<!-- comment --></div>
+  `comment-207` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}>text<!-- comment --></div>`)
+      }
+      """#
+  }
+
+  // comment between elements
+  // <div></div><!-- comment --><span></span>
+  `comment-208` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--[--><div></div><!-- comment --><span></span><!--]-->`)
+      }
+      """
+  }
+
+  // comment before element
+  // <!-- comment --><div></div>
+  `comment-209` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--[--><!-- comment --><div${_ssrRenderAttrs(_attrs)}></div><!--]-->`)
+      }
+      """#
+  }
+
+  // comment after element
+  // <div></div><!-- comment -->
+  `comment-210` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--[--><div${_ssrRenderAttrs(_attrs)}></div><!-- comment --><!--]-->`)
+      }
+      """#
+  }
+
+  // comment between text
+  // before<!-- comment -->after
+  `comment-211` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--[-->before<!-- comment -->after<!--]-->`)
+      }
+      """
+  }
+
+  // comment in nested element
+  // <div><span><!-- comment --></span></div>
+  `comment-212` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}><span><!-- comment --></span></div>`)
+      }
+      """#
+  }
+
+  // comment between v-if branches
+  // <div v-if="ok"/><!-- comment --><div v-else/>
+  `comment-213` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (_ctx.ok) {
+          _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+        } else {
+          _push(`<!--[--><!-- comment --><div></div><!--]-->`)
+        }
+      }
+      """#
+  }
+
+  // comment in sibling elements
+  // <ul><li>1</li><!-- comment --><li>2</li></ul>
+  `comment-214` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<ul${_ssrRenderAttrs(_attrs)}><li>1</li><!-- comment --><li>2</li></ul>`)
+      }
+      """#
+  }
+
+  // comment between v-if and v-else
+  // <div v-if="a"/>
+  // <!--comment-->
+  // <div v-else/>
+  `comment-215` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (_ctx.a) {
+          _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+        } else {
+          _push(`<!--[--><!--comment--><div></div><!--]-->`)
+        }
+      }
+      """#
+  }
+
+  // comment between v-else-if branches
+  // <div v-if="a">A</div>
+  // <!--comment-->
+  // <div v-else-if="b">B</div>
+  // <!--another-->
+  // <div v-else>C</div>
+  `comment-216` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (_ctx.a) {
+          _push(`<div${_ssrRenderAttrs(_attrs)}>A</div>`)
+        } else if (_ctx.b) {
+          _push(`<!--[--><!--comment--><div>B</div><!--]-->`)
+        } else {
+          _push(`<!--[--><!--another--><div>C</div><!--]-->`)
+        }
+      }
+      """#
+  }
+
+  // comment between nested elements
+  // <div><span></span><!-- between --><p></p></div>
+  `comment-217` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}><span></span><!-- between --><p></p></div>`)
+      }
+      """#
+  }
+
+  // root comment between elements
+  // <span>one</span><!-- between --><span>two</span>
+  `comment-218` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--[--><span>one</span><!-- between --><span>two</span><!--]-->`)
+      }
+      """
+  }
+
+  // single element with trailing root comment
+  // <div></div><!-- trailing -->
+  `comment-219` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--[--><div${_ssrRenderAttrs(_attrs)}></div><!-- trailing --><!--]-->`)
+      }
+      """#
+  }
+
+  // single element with leading and trailing root comments
+  // <!-- lead --><div>x</div><!-- trail -->
+  `comment-220` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--[--><!-- lead --><div${_ssrRenderAttrs(_attrs)}>x</div><!-- trail --><!--]-->`)
+      }
+      """#
+  }
+
+  // two elements with root comment is stable fragment
+  // <div>a</div><!-- c --><div>b</div>
+  `comment-221` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--[--><div>a</div><!-- c --><div>b</div><!--]-->`)
+      }
+      """
+  }
+
+  // comment with special characters
+  // <!-- <div> test & stuff -->
+  `comment-301` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!-- <div> test & stuff -->`)
+      }
+      """
+  }
+
+  // comment with HTML-like content
+  // <!-- <div class='foo'>bar</div> -->
+  `comment-302` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!-- <div class='foo'>bar</div> -->`)
+      }
+      """
+  }
+
+  // comment with interpolation-like content
+  // <!-- {{ message }} -->
+  `comment-303` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!-- {{ message }} -->`)
+      }
+      """
+  }
+
+  // comment with directive-like content
+  // <!-- v-if='show' -->
+  `comment-304` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!-- v-if='show' -->`)
+      }
+      """
+  }
+
+  // comment with angle brackets
+  // <!-- < and > -->
+  `comment-305` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!-- < and > -->`)
+      }
+      """
+  }
+
+  // comment with ampersand
+  // <!-- & and &amp; -->
+  `comment-306` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!-- & and &amp; -->`)
+      }
+      """
+  }
+
+  // comment with quotes
+  // <!-- quoted and single -->
+  `comment-307` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!-- quoted and single -->`)
+      }
+      """
+  }
+
+  // comment with equals
+  // <!-- foo=bar -->
+  `comment-308` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!-- foo=bar -->`)
+      }
+      """
+  }
+
+  // comment with dashes
+  // <!-- hello - world -->
+  `comment-309` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!-- hello - world -->`)
+      }
+      """
+  }
+
+  // comment with url
+  // <!-- See: https://vuejs.org -->
+  `comment-310` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!-- See: https://vuejs.org -->`)
+      }
+      """
+  }
+
+  // comment with code
+  // <!-- const x = 1; -->
+  `comment-311` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!-- const x = 1; -->`)
+      }
+      """
+  }
+
+  // comment with emoji
+  // <!-- TODO: fix bug 🐛 -->
+  `comment-312` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!-- TODO: fix bug 🐛 -->`)
+      }
+      """
+  }
+
+  // comment with unicode
+  // <!-- 日本語コメント -->
+  `comment-313` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!-- 日本語コメント -->`)
+      }
+      """
+  }
+
+  // comment that looks like closing
+  // <!-- -- -->
+  `comment-314` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!-- -- -->`)
+      }
+      """
+  }
+
+  // comment with multiple dashes
+  // <!-- ---- -->
+  `comment-315` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!-- ---- -->`)
+      }
+      """
+  }
+
+  // comment with brackets
+  // <!-- [condition] -->
+  `comment-316` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!-- [condition] -->`)
+      }
+      """
+  }
+
+  // comment with newlines
+  // <!--
+  // multi
+  // line
+  // -->
+  `comment-401` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--
+      multi
+      line
+      -->`)
+      }
+      """
+  }
+
+  // comment with newline at start
+  // <!--
+  // comment-->
+  `comment-402` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--
+      comment-->`)
+      }
+      """
+  }
+
+  // comment with newline at end
+  // <!--comment
+  // -->
+  `comment-403` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--comment
+      -->`)
+      }
+      """
+  }
+
+  // comment with indentation
+  // <!--
+  //   indented
+  //     content
+  // -->
+  `comment-404` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--
+        indented
+          content
+      -->`)
+      }
+      """
+  }
+
+  // comment with many lines
+  // <!--
+  // line 1
+  // line 2
+  // line 3
+  // line 4
+  // line 5
+  // -->
+  `comment-405` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--
+      line 1
+      line 2
+      line 3
+      line 4
+      line 5
+      -->`)
+      }
+      """
+  }
+
+  // jsdoc-like comment
+  // <!-- @param {string} name -->
+  `comment-406` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!-- @param {string} name -->`)
+      }
+      """
+  }
+
+  // pure comment rewind keeps later ordinary comment
+  // <div>{{ (/*#__PURE__*/ /* ordinary */ value) }}</div>
+  `comment-501` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate((/*#__PURE__*/ /* ordinary */ _ctx.value))
+        }</div>`)
+      }
+      """#
+  }
+
+  // pure call rewind keeps authored comment ownership
+  // <div>{{ (/*@__PURE__*/ invoke(/* ordinary */)) }}</div>
+  `comment-502` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate((/*@__PURE__*/ _ctx.invoke(/* ordinary */)))
+        }</div>`)
+      }
+      """#
+  }
+
+  // nested comment markers
+  // <!-- outer <!-- inner --> outer -->
+  `comment-601` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--[--><!-- outer <!-- inner --> outer --&gt;<!--]-->`)
+      }
+      """
+  }
+
+  // IE conditional comment start
+  // <!--[if IE]><p>IE only</p><![endif]-->
+  `comment-602` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--[if IE]><p>IE only</p><![endif]-->`)
+      }
+      """
+  }
+
+  // incorrectly opened comment
+  // <! comment >
+  `comment-603` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+       \u{20}
+      }
+      """
+  }
+
+  // DOCTYPE in component
+  // <!DOCTYPE html><div></div>
+  `comment-604` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+
+  // comment in script-like context
+  // <script><!-- not parsed --></script>
+  `comment-901` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<script${_ssrRenderAttrs(_attrs)}>&lt;!-- not parsed --&gt;</script>`)
+      }
+      """#
+  }
+
+  // comment in style-like context
+  // <style><!-- not parsed --></style>
+  `comment-902` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<style${_ssrRenderAttrs(_attrs)}>&lt;!-- not parsed --&gt;</style>`)
+      }
+      """#
+  }
+}

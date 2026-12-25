@@ -1,0 +1,45 @@
+amends "../../Topic.pkl"
+
+outputs = Set("vdom")
+
+groups {
+  `1 Text` {
+    `101 text in span` = "<span>{{ text }}</span>"
+    `102 multiple interpolations` = "<div>{{ a }} {{ b }}</div>"
+    `103 text and class` = #"<div :class="cls">{{ msg }}</div>"#
+    `104 text and props` = #"<div :id="id">{{ msg }}</div>"#
+  }
+  `2 Class and style` {
+    `201 class patch flag` = #"<div :class="cls"></div>"#
+    `202 class object` = #"<div :class="{ active: isActive }"></div>"#
+    `203 class array` = #"<div :class="[a, b]"></div>"#
+    `204 style patch flag` = #"<div :style="styles"></div>"#
+    `205 style object` = #"<div :style="{ color: textColor }"></div>"#
+    `206 style array` = #"<div :style="[a, b]"></div>"#
+    `207 class and style` = #"<div :class="cls" :style="style"></div>"#
+  }
+  `3 Props` {
+    `301 props patch flag` = #"<div :id="id"></div>"#
+    `302 multiple dynamic props` = #"<div :id="id" :title="title"></div>"#
+    `303 v-bind object` = #"<div v-bind="props"></div>"#
+    `304 dynamic key` = #"<div :[key]="value"></div>"#
+    `305 all dynamic` = #"<div :id="id" :class="cls" :style="style">{{ msg }}</div>"#
+    `306 component mixed props` = #"<MyComponent static="value" :dynamic="value" />"#
+  }
+  `4 Events` {
+    `401 event handler with dynamic text` = #"<button @click="handler">{{ label }}</button>"#
+    `402 event handler with dynamic class` = #"<button :class="cls" @click="handler">click</button>"#
+  }
+  `5 Refs and directives` {
+    `501 ref` = #"<div ref="el"></div>"#
+    `502 ref on element` = #"<div ref="el">content</div>"#
+    `503 directive on static` = "<div v-focus>content</div>"
+  }
+  `6 v-for and slots` {
+    `601 v-for with key` = #"<div v-for="item in items" :key="item.id">{{ item }}</div>"#
+    `602 v-for without key` = #"<div v-for="item in items">{{ item }}</div>"#
+    `603 dynamic slot name` = "<MyComponent><template #[name]>content</template></MyComponent>"
+    `604 slot with v-if` = #"<MyComponent><template #header v-if="show">Header</template></MyComponent>"#
+    `605 slot with v-for` = #"<MyComponent><template #item v-for="item in items" :key="item">{{ item }}</template></MyComponent>"#
+  }
+}

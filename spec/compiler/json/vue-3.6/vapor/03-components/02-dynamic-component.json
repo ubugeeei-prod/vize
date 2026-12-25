@@ -1,0 +1,98 @@
+[
+  {
+    "id": "dynamic-component-101",
+    "group": "The is prop",
+    "name": "dynamic component",
+    "input": "<component :is=\"currentComponent\" />",
+    "errors": [],
+    "code": "import { createDynamicComponent as _createDynamicComponent } from 'vue';\n\nexport function render(_ctx) {\n  const n0 = _createDynamicComponent(() => (_ctx.currentComponent), null, null, 1 /* SINGLE_ROOT */)\n  return n0\n}"
+  },
+  {
+    "id": "dynamic-component-102",
+    "group": "The is prop",
+    "name": "dynamic component with static is",
+    "input": "<component is=\"MyComponent\" />",
+    "errors": [],
+    "code": "import { resolveOwnerComponent as _resolveOwnerComponent, createComponentWithFallback as _createComponentWithFallback } from 'vue';\n\nexport function render(_ctx) {\n  const n0 = _createComponentWithFallback(_resolveOwnerComponent(\"MyComponent\"), null, null, true)\n  return n0\n}"
+  },
+  {
+    "id": "dynamic-component-103",
+    "group": "The is prop",
+    "name": "dynamic component with binding",
+    "input": "<component :is=\"foo\" />",
+    "errors": [],
+    "code": "import { createDynamicComponent as _createDynamicComponent } from 'vue';\n\nexport function render(_ctx) {\n  const n0 = _createDynamicComponent(() => (_ctx.foo), null, null, 1 /* SINGLE_ROOT */)\n  return n0\n}"
+  },
+  {
+    "id": "dynamic-component-104",
+    "group": "The is prop",
+    "name": "dynamic component with string literal",
+    "input": "<component :is=\"'div'\" />",
+    "errors": [],
+    "code": "import { createDynamicComponent as _createDynamicComponent } from 'vue';\n\nexport function render(_ctx) {\n  const n0 = _createDynamicComponent(() => ('div'), null, null, 1 /* SINGLE_ROOT */)\n  return n0\n}"
+  },
+  {
+    "id": "dynamic-component-105",
+    "group": "The is prop",
+    "name": "dynamic component with ternary",
+    "input": "<component :is=\"ok ? A : B\" />",
+    "errors": [],
+    "code": "import { createDynamicComponent as _createDynamicComponent } from 'vue';\n\nexport function render(_ctx) {\n  const n0 = _createDynamicComponent(() => (_ctx.ok ? _ctx.A : _ctx.B), null, null, 1 /* SINGLE_ROOT */)\n  return n0\n}"
+  },
+  {
+    "id": "dynamic-component-106",
+    "group": "The is prop",
+    "name": "dynamic component is shorthand kebab",
+    "input": "<component :is=\"my-comp\" />",
+    "errors": [],
+    "code": "import { createDynamicComponent as _createDynamicComponent } from 'vue';\n\nexport function render(_ctx) {\n  const n0 = _createDynamicComponent(() => (_ctx.my-_ctx.comp), null, null, 1 /* SINGLE_ROOT */)\n  return n0\n}"
+  },
+  {
+    "id": "dynamic-component-201",
+    "group": "Props and children",
+    "name": "dynamic component with props",
+    "input": "<component :is=\"current\" :msg=\"message\" />",
+    "errors": [],
+    "code": "import { createDynamicComponent as _createDynamicComponent } from 'vue';\n\nexport function render(_ctx) {\n  const n0 = _createDynamicComponent(() => (_ctx.current), { msg: () => (_ctx.message) }, null, 1 /* SINGLE_ROOT */)\n  return n0\n}"
+  },
+  {
+    "id": "dynamic-component-202",
+    "group": "Props and children",
+    "name": "dynamic component with class and id",
+    "input": "<component :is=\"foo\" class=\"x\" :id=\"id\" />",
+    "errors": [],
+    "code": "import { createDynamicComponent as _createDynamicComponent } from 'vue';\n\nexport function render(_ctx) {\n  const n0 = _createDynamicComponent(() => (_ctx.foo), {\n    class: \"x\",\n    id: () => (_ctx.id)\n  }, null, 1 /* SINGLE_ROOT */)\n  return n0\n}"
+  },
+  {
+    "id": "dynamic-component-203",
+    "group": "Props and children",
+    "name": "dynamic component with children",
+    "input": "<component :is=\"foo\"><span>hi</span></component>",
+    "errors": [],
+    "code": "import { createDynamicComponent as _createDynamicComponent, template as _template } from 'vue';\nconst t0 = _template(\"<span>hi\", 2)\n\nexport function render(_ctx) {\n  const n1 = _createDynamicComponent(() => (_ctx.foo), null, () => {\n    const n0 = t0()\n    return n0\n  }, 1 /* SINGLE_ROOT */)\n  return n1\n}"
+  },
+  {
+    "id": "dynamic-component-204",
+    "group": "Props and children",
+    "name": "nested dynamic component",
+    "input": "<div><component :is=\"foo\" /></div>",
+    "errors": [],
+    "code": "import { setInsertionState as _setInsertionState, createDynamicComponent as _createDynamicComponent, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n1 = t0()\n  _setInsertionState(n1)\n  const n0 = _createDynamicComponent(() => (_ctx.foo))\n  return n1\n}"
+  },
+  {
+    "id": "dynamic-component-205",
+    "group": "Props and children",
+    "name": "dynamic component with slot content",
+    "input": "<component :is=\"tab\"><template #header>H</template></component>",
+    "errors": [],
+    "code": "import { createDynamicComponent as _createDynamicComponent, template as _template } from 'vue';\nconst t0 = _template(\"H\", 2)\n\nexport function render(_ctx) {\n  const n2 = _createDynamicComponent(() => (_ctx.tab), null, {\n    \"header\": () => {\n      const n0 = t0()\n      return n0\n    }\n  }, 1 /* SINGLE_ROOT */)\n  return n2\n}"
+  },
+  {
+    "id": "dynamic-component-206",
+    "group": "Props and children",
+    "name": "dynamic component with v-bind object",
+    "input": "<component :is=\"foo\" v-bind=\"attrs\" />",
+    "errors": [],
+    "code": "import { createDynamicComponent as _createDynamicComponent } from 'vue';\n\nexport function render(_ctx) {\n  const n0 = _createDynamicComponent(() => (_ctx.foo), { $: [\n    () => (_ctx.attrs)\n  ] }, null, 1 /* SINGLE_ROOT */)\n  return n0\n}"
+  }
+]

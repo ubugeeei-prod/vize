@@ -1,0 +1,677 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/05-sfc/06-define-model.pkl")
+
+results {
+  // defineModel basic
+  `define-model-101` {
+    code =
+      #"""
+      import { useModel as _useModel } from 'vue'
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+
+      export default {
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          "modelValue": {},
+          "modelModifiers": {},
+        },
+        emits: ["update:modelValue"],
+        setup(__props) {
+
+      const model = _useModel(__props, "modelValue")
+
+      return (_ctx, _push, _parent, _attrs) => {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, model.value))))}>`)
+      }
+      }
+
+      }
+      """#
+    bindings {
+      modelValue = "props"
+      model = "setup-ref"
+    }
+  }
+
+  // defineModel with name
+  `define-model-102` {
+    code =
+      #"""
+      import { useModel as _useModel } from 'vue'
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+
+      export default {
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          "title": {},
+          "titleModifiers": {},
+        },
+        emits: ["update:title"],
+        setup(__props) {
+
+      const title = _useModel(__props, 'title')
+
+      return (_ctx, _push, _parent, _attrs) => {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, title.value))))}>`)
+      }
+      }
+
+      }
+      """#
+    bindings {
+      title = "setup-ref"
+    }
+  }
+
+  // defineModel with options
+  `define-model-103` {
+    code =
+      #"""
+      import { useModel as _useModel } from 'vue'
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+
+      export default {
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          "modelValue": { type: Number, default: 0 },
+          "modelModifiers": {},
+        },
+        emits: ["update:modelValue"],
+        setup(__props) {
+
+      const count = _useModel(__props, "modelValue")
+
+      return (_ctx, _push, _parent, _attrs) => {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _mergeProps({
+          value: count.value,
+          type: "number"
+        }, _attrs), _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, count.value))))}>`)
+      }
+      }
+
+      }
+      """#
+    bindings {
+      modelValue = "props"
+      count = "setup-ref"
+    }
+  }
+
+  // defineModel multiple models
+  `define-model-104` {
+    code =
+      #"""
+      import { useModel as _useModel } from 'vue'
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+
+      export default {
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          "modelValue": { required: true },
+          "modelModifiers": {},
+          "count": {},
+          "countModifiers": {},
+          "toString": { type: Function },
+          "toStringModifiers": {},
+        },
+        emits: ["update:modelValue", "update:count", "update:toString"],
+        setup(__props) {
+
+      const modelValue = _useModel(__props, "modelValue")
+      const c = _useModel(__props, 'count')
+      const toString = _useModel(__props, 'toString')
+
+      return (_ctx, _push, _parent, _attrs) => {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(modelValue.value)
+        } ${
+          _ssrInterpolate(c.value)
+        } ${
+          _ssrInterpolate(toString.value)
+        }</div>`)
+      }
+      }
+
+      }
+      """#
+    bindings {
+      modelValue = "setup-ref"
+      count = "props"
+      toString = "setup-ref"
+      c = "setup-ref"
+    }
+  }
+
+  // defineModel with defineProps and defineEmits merges models
+  `define-model-105` {
+    code =
+      #"""
+      import { useModel as _useModel, mergeModels as _mergeModels } from 'vue'
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+
+      export default {
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: /*@__PURE__*/_mergeModels({ foo: String }, {
+          "modelValue": { default: 0 },
+          "modelModifiers": {},
+        }),
+        emits: /*@__PURE__*/_mergeModels(['change'], ["update:modelValue"]),
+        setup(__props) {
+
+
+
+      const count = _useModel(__props, "modelValue")
+
+      return (_ctx, _push, _parent, _attrs) => {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(count.value)
+        }</div>`)
+      }
+      }
+
+      }
+      """#
+    bindings {
+      foo = "props"
+      modelValue = "props"
+      count = "setup-ref"
+    }
+  }
+
+  // defineModel with array props merges
+  `define-model-106` {
+    code =
+      #"""
+      import { useModel as _useModel, mergeModels as _mergeModels } from 'vue'
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+
+      export default {
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: /*@__PURE__*/_mergeModels(['foo', 'bar'], {
+          "count": {},
+          "countModifiers": {},
+        }),
+        emits: ["update:count"],
+        setup(__props) {
+
+
+      const count = _useModel(__props, 'count')
+
+      return (_ctx, _push, _parent, _attrs) => {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(count.value)
+        }</div>`)
+      }
+      }
+
+      }
+      """#
+    bindings {
+      foo = "props"
+      bar = "props"
+      count = "setup-ref"
+    }
+  }
+
+  // defineModel typed string
+  `define-model-201` {
+    code =
+      #"""
+      import { useModel as _useModel, defineComponent as _defineComponent } from 'vue'
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          "modelValue": { type: String },
+          "modelModifiers": {},
+        },
+        emits: ["update:modelValue"],
+        setup(__props) {
+
+      const modelValue = _useModel<string>(__props, "modelValue")
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, modelValue.value))))}>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      modelValue = "setup-ref"
+    }
+  }
+
+  // defineModel typed number
+  `define-model-202` {
+    code =
+      #"""
+      import { useModel as _useModel, defineComponent as _defineComponent } from 'vue'
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          "modelValue": { type: Number },
+          "modelModifiers": {},
+        },
+        emits: ["update:modelValue"],
+        setup(__props) {
+
+      const count = _useModel<number>(__props, "modelValue")
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, count.value))))}>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      modelValue = "props"
+      count = "setup-ref"
+    }
+  }
+
+  // defineModel typed boolean
+  `define-model-203` {
+    code =
+      #"""
+      import { useModel as _useModel, defineComponent as _defineComponent } from 'vue'
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          "modelValue": { type: Boolean },
+          "modelModifiers": {},
+        },
+        emits: ["update:modelValue"],
+        setup(__props) {
+
+      const checked = _useModel<boolean>(__props, "modelValue")
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, checked.value))))}>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      modelValue = "props"
+      checked = "setup-ref"
+    }
+  }
+
+  // defineModel typed union
+  `define-model-204` {
+    code =
+      #"""
+      import { useModel as _useModel, defineComponent as _defineComponent } from 'vue'
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          "modelValue": { type: [String, Number] },
+          "modelModifiers": {},
+        },
+        emits: ["update:modelValue"],
+        setup(__props) {
+
+      const value = _useModel<string | number>(__props, "modelValue")
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, value.value))))}>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      modelValue = "props"
+      value = "setup-ref"
+    }
+  }
+
+  // defineModel typed array
+  `define-model-205` {
+    code =
+      #"""
+      import { useModel as _useModel, defineComponent as _defineComponent } from 'vue'
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          "modelValue": { type: Array },
+          "modelModifiers": {},
+        },
+        emits: ["update:modelValue"],
+        setup(__props) {
+
+      const items = _useModel<string[]>(__props, "modelValue")
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, items.value))))}>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      modelValue = "props"
+      items = "setup-ref"
+    }
+  }
+
+  // defineModel typed with options
+  `define-model-206` {
+    code =
+      #"""
+      import { useModel as _useModel, defineComponent as _defineComponent } from 'vue'
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          "modelValue": { type: Number, ...{ default: 0 } },
+          "modelModifiers": {},
+        },
+        emits: ["update:modelValue"],
+        setup(__props) {
+
+      const count = _useModel<number>(__props, "modelValue")
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, count.value))))}>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      modelValue = "props"
+      count = "setup-ref"
+    }
+  }
+
+  // defineModel named typed with options
+  `define-model-207` {
+    code =
+      #"""
+      import { useModel as _useModel, defineComponent as _defineComponent } from 'vue'
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          "title": { type: String, ...{ required: true } },
+          "titleModifiers": {},
+        },
+        emits: ["update:title"],
+        setup(__props) {
+
+      const title = _useModel<string>(__props, 'title')
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, title.value))))}>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      title = "setup-ref"
+    }
+  }
+
+  // defineModel multiple typed
+  `define-model-208` {
+    code =
+      #"""
+      import { useModel as _useModel, defineComponent as _defineComponent } from 'vue'
+      import { ssrRenderAttr as _ssrRenderAttr } from "vue/server-renderer"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          "first": { type: String },
+          "firstModifiers": {},
+          "last": { type: Number },
+          "lastModifiers": {},
+        },
+        emits: ["update:first", "update:last"],
+        setup(__props) {
+
+      const first = _useModel<string>(__props, 'first')
+      const last = _useModel<number>(__props, 'last')
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<!--[--><input${
+          _ssrRenderAttr("value", first.value)
+        }><input${
+          _ssrRenderAttr("value", last.value)
+        }><!--]-->`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      first = "setup-ref"
+      last = "setup-ref"
+    }
+  }
+
+  // defineModel named typed
+  `define-model-209` {
+    code =
+      #"""
+      import { useModel as _useModel, defineComponent as _defineComponent } from 'vue'
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          "search": { type: String },
+          "searchModifiers": {},
+        },
+        emits: ["update:search"],
+        setup(__props) {
+
+      const search = _useModel<string>(__props, 'search')
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, search.value))))}>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      search = "setup-ref"
+    }
+  }
+
+  // defineModel interface type
+  `define-model-210` {
+    code =
+      #"""
+      import { useModel as _useModel, defineComponent as _defineComponent } from 'vue'
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      interface Layer { fxId: string }
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          "layer": { type: Object, ...{ required: true } },
+          "layerModifiers": {},
+        },
+        emits: ["update:layer"],
+        setup(__props) {
+
+      const layer = _useModel<Layer>(__props, 'layer')
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(layer.value)
+        }</div>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      layer = "setup-ref"
+    }
+  }
+
+  // defineModel type alias
+  `define-model-211` {
+    code =
+      #"""
+      import { useModel as _useModel, defineComponent as _defineComponent } from 'vue'
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      type Foo = { a: number }
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          "modelValue": { type: Object },
+          "modelModifiers": {},
+        },
+        emits: ["update:modelValue"],
+        setup(__props) {
+
+      const foo = _useModel<Foo>(__props, "modelValue")
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(foo.value)
+        }</div>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      modelValue = "props"
+      foo = "setup-ref"
+    }
+  }
+
+  // defineModel function type
+  `define-model-212` {
+    code =
+      #"""
+      import { useModel as _useModel, defineComponent as _defineComponent } from 'vue'
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          "modelValue": { type: Function },
+          "modelModifiers": {},
+        },
+        emits: ["update:modelValue"],
+        setup(__props) {
+
+      const cb = _useModel<() => void>(__props, "modelValue")
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      modelValue = "props"
+      cb = "setup-ref"
+    }
+  }
+}

@@ -1,0 +1,381 @@
+[
+  {
+    "id": "template-binding-101",
+    "group": "Refs",
+    "name": "template with v-model on ref",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst msg = ref('')\n</script>\n\n<template>\n  <input v-model=\"msg\">\n</template>\n",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from \"vue/server-renderer\"\n\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst msg = ref('')\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  let _temp0\n\n  _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, msg.value))))}>`)\n}\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "msg": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-102",
+    "group": "Refs",
+    "name": "template with event handler",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst count = ref(0)\nconst increment = () => count.value++\n</script>\n\n<template>\n  <button @click=\"increment\">{{ count }}</button>\n</template>\n",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst count = ref(0)\nconst increment = () => count.value++\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<button${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(count.value)\n  }</button>`)\n}\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "count": "setup-ref",
+      "increment": "setup-const"
+    }
+  },
+  {
+    "id": "template-binding-103",
+    "group": "Refs",
+    "name": "nested v-if with ref should not duplicate .value",
+    "input": "<script setup lang=\"ts\">\nimport { ref } from 'vue';\nconst mode = ref<'a' | 'b'>('a');\n</script>\n\n<template>\n  <div>\n    <template v-if=\"true\">\n      <div v-if=\"true\">\n        <button :class=\"{ active: mode === 'a' }\" @click=\"mode = 'b'\">Test</button>\n      </div>\n      <div v-else-if=\"false\">\n        <span>Alt</span>\n      </div>\n    </template>\n  </div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineComponent as _defineComponent } from 'vue'\nimport { ssrRenderClass as _ssrRenderClass, ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nimport { ref } from 'vue';\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst mode = ref<'a' | 'b'>('a');\n\nreturn (_ctx: any,_push: any,_parent: any,_attrs: any) => {\n  _push(`<div${_ssrRenderAttrs(_attrs)}>`)\n  if (true) {\n    _push(`<!--[-->`)\n    if (true) {\n      _push(`<div><button class=\"${_ssrRenderClass({ active: mode.value === 'a' })}\">Test</button></div>`)\n    } else if (false) {\n      _push(`<div><span>Alt</span></div>`)\n    } else {\n      _push(`<!---->`)\n    }\n    _push(`<!--]-->`)\n  } else {\n    _push(`<!---->`)\n  }\n  _push(`</div>`)\n}\n}\n\n})",
+    "bindings": {
+      "ref": "setup-const",
+      "mode": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-104",
+    "group": "Refs",
+    "name": "v-else-if chain with ref bindings",
+    "input": "<script setup lang=\"ts\">\nimport { ref, computed } from 'vue';\nconst output = ref<{ code: string } | null>({ code: 'test' });\nconst activeTab = ref<'code' | 'ast' | 'helpers' | 'sfc'>('code');\nconst isTypeScript = computed(() => true);\nconst codeViewMode = ref<'ts' | 'js'>('ts');\n</script>\n\n<template>\n  <div>\n    <template v-if=\"output\">\n      <div v-if=\"activeTab === 'code'\" class=\"code-output\">\n        <div v-if=\"isTypeScript\" class=\"code-mode-toggle\">\n          <button :class=\"['btn', { active: codeViewMode === 'ts' }]\" @click=\"codeViewMode = 'ts'\">TS</button>\n          <button :class=\"['btn', { active: codeViewMode === 'js' }]\" @click=\"codeViewMode = 'js'\">JS</button>\n        </div>\n      </div>\n      <div v-else-if=\"activeTab === 'ast'\" class=\"ast-output\">\n        <h4>AST</h4>\n      </div>\n      <div v-else-if=\"activeTab === 'helpers'\" class=\"helpers-output\">\n        <h4>Helpers</h4>\n      </div>\n      <div v-else-if=\"activeTab === 'sfc'\" class=\"sfc-output\">\n        <h4>SFC</h4>\n      </div>\n    </template>\n  </div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineComponent as _defineComponent } from 'vue'\nimport { ssrRenderClass as _ssrRenderClass, ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nimport { ref, computed } from 'vue';\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst output = ref<{ code: string } | null>({ code: 'test' });\nconst activeTab = ref<'code' | 'ast' | 'helpers' | 'sfc'>('code');\nconst isTypeScript = computed(() => true);\nconst codeViewMode = ref<'ts' | 'js'>('ts');\n\nreturn (_ctx: any,_push: any,_parent: any,_attrs: any) => {\n  _push(`<div${_ssrRenderAttrs(_attrs)}>`)\n  if (output.value) {\n    _push(`<!--[-->`)\n    if (activeTab.value === 'code') {\n      _push(`<div class=\"code-output\">`)\n      if (isTypeScript.value) {\n        _push(`<div class=\"code-mode-toggle\"><button class=\"${\n          _ssrRenderClass(['btn', { active: codeViewMode.value === 'ts' }])\n        }\">TS</button><button class=\"${\n          _ssrRenderClass(['btn', { active: codeViewMode.value === 'js' }])\n        }\">JS</button></div>`)\n      } else {\n        _push(`<!---->`)\n      }\n      _push(`</div>`)\n    } else if (activeTab.value === 'ast') {\n      _push(`<div class=\"ast-output\"><h4>AST</h4></div>`)\n    } else if (activeTab.value === 'helpers') {\n      _push(`<div class=\"helpers-output\"><h4>Helpers</h4></div>`)\n    } else if (activeTab.value === 'sfc') {\n      _push(`<div class=\"sfc-output\"><h4>SFC</h4></div>`)\n    } else {\n      _push(`<!---->`)\n    }\n    _push(`<!--]-->`)\n  } else {\n    _push(`<!---->`)\n  }\n  _push(`</div>`)\n}\n}\n\n})",
+    "bindings": {
+      "ref": "setup-const",
+      "computed": "setup-const",
+      "output": "setup-ref",
+      "activeTab": "setup-ref",
+      "isTypeScript": "setup-ref",
+      "codeViewMode": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-105",
+    "group": "Refs",
+    "name": "v-model on component with ref binding should not duplicate .value",
+    "input": "<script setup lang=\"ts\">\nimport { ref } from 'vue';\nimport MyInput from './MyInput.vue';\nconst message = ref('hello');\n</script>\n\n<template>\n  <MyInput v-model=\"message\" />\n</template>\n",
+    "errors": [],
+    "code": "import { defineComponent as _defineComponent } from 'vue'\nimport { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nimport { ref } from 'vue';\nimport MyInput from './MyInput.vue';\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst message = ref('hello');\n\nreturn (_ctx: any,_push: any,_parent: any,_attrs: any) => {\n  _push(_ssrRenderComponent(MyInput, _mergeProps({\n    modelValue: message.value,\n    \"onUpdate:modelValue\": ($event: any) => ((message).value = $event)\n  }, _attrs), null, _parent))\n}\n}\n\n})",
+    "bindings": {
+      "ref": "setup-const",
+      "MyInput": "setup-const",
+      "message": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-106",
+    "group": "Refs",
+    "name": "v-model with named prop on component with ref binding",
+    "input": "<script setup lang=\"ts\">\nimport { ref } from 'vue';\nimport MyEditor from './MyEditor.vue';\nconst content = ref('');\nconst title = ref('Untitled');\n</script>\n\n<template>\n  <MyEditor v-model=\"content\" v-model:title=\"title\" />\n</template>\n",
+    "errors": [],
+    "code": "import { defineComponent as _defineComponent } from 'vue'\nimport { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nimport { ref } from 'vue';\nimport MyEditor from './MyEditor.vue';\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst content = ref('');\nconst title = ref('Untitled');\n\nreturn (_ctx: any,_push: any,_parent: any,_attrs: any) => {\n  _push(_ssrRenderComponent(MyEditor, _mergeProps({\n    modelValue: content.value,\n    \"onUpdate:modelValue\": ($event: any) => ((content).value = $event),\n    title: title.value,\n    \"onUpdate:title\": ($event: any) => ((title).value = $event)\n  }, _attrs), null, _parent))\n}\n}\n\n})",
+    "bindings": {
+      "ref": "setup-const",
+      "MyEditor": "setup-const",
+      "content": "setup-ref",
+      "title": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-107",
+    "group": "Refs",
+    "name": "multiple v-model bindings on component with refs",
+    "input": "<script setup lang=\"ts\">\nimport { ref } from 'vue';\nimport Dialog from './Dialog.vue';\nconst isOpen = ref(false);\nconst formValue = ref('');\n</script>\n\n<template>\n  <Dialog v-model=\"isOpen\" v-model:value=\"formValue\" />\n</template>\n",
+    "errors": [],
+    "code": "import { defineComponent as _defineComponent } from 'vue'\nimport { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nimport { ref } from 'vue';\nimport Dialog from './Dialog.vue';\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst isOpen = ref(false);\nconst formValue = ref('');\n\nreturn (_ctx: any,_push: any,_parent: any,_attrs: any) => {\n  _push(_ssrRenderComponent(Dialog, _mergeProps({\n    modelValue: isOpen.value,\n    \"onUpdate:modelValue\": ($event: any) => ((isOpen).value = $event),\n    value: formValue.value,\n    \"onUpdate:value\": ($event: any) => ((formValue).value = $event)\n  }, _attrs), null, _parent))\n}\n}\n\n})",
+    "bindings": {
+      "ref": "setup-const",
+      "Dialog": "setup-const",
+      "isOpen": "setup-ref",
+      "formValue": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-108",
+    "group": "Refs",
+    "name": "v-if with v-model on input",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst show = ref(true)\nconst text = ref('')\n</script>\n\n<template>\n  <input v-if=\"show\" v-model=\"text\" />\n</template>\n",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from \"vue/server-renderer\"\n\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst show = ref(true)\nconst text = ref('')\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  let _temp0\n\n  if (show.value) {\n    _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, text.value))))}>`)\n  } else {\n    _push(`<!---->`)\n  }\n}\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "show": "setup-ref",
+      "text": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-109",
+    "group": "Refs",
+    "name": "v-if with v-model on component",
+    "input": "<script setup>\nimport { ref } from 'vue'\nimport MyInput from './MyInput.vue'\nconst visible = ref(true)\nconst value = ref('')\n</script>\n\n<template>\n  <MyInput v-if=\"visible\" v-model=\"value\" />\n</template>\n",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nimport { ref } from 'vue'\nimport MyInput from './MyInput.vue'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst visible = ref(true)\nconst value = ref('')\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  if (visible.value) {\n    _push(_ssrRenderComponent(MyInput, _mergeProps({\n      modelValue: value.value,\n      \"onUpdate:modelValue\": $event => ((value).value = $event)\n    }, _attrs), null, _parent))\n  } else {\n    _push(`<!---->`)\n  }\n}\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "MyInput": "setup-const",
+      "visible": "setup-ref",
+      "value": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-110",
+    "group": "Refs",
+    "name": "v-model on native input with ref",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst inputValue = ref('')\n</script>\n\n<template>\n  <input v-model=\"inputValue\" />\n</template>\n",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from \"vue/server-renderer\"\n\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst inputValue = ref('')\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  let _temp0\n\n  _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, inputValue.value))))}>`)\n}\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "inputValue": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-111",
+    "group": "Refs",
+    "name": "v-model on select with ref",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst selected = ref('option1')\n</script>\n\n<template>\n  <select v-model=\"selected\">\n    <option value=\"option1\">Option 1</option>\n    <option value=\"option2\">Option 2</option>\n  </select>\n</template>\n",
+    "errors": [],
+    "code": "import { ssrIncludeBooleanAttr as _ssrIncludeBooleanAttr, ssrLooseContain as _ssrLooseContain, ssrLooseEqual as _ssrLooseEqual, ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst selected = ref('option1')\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<select${\n    _ssrRenderAttrs(_attrs)\n  }><option value=\"option1\"${\n    (_ssrIncludeBooleanAttr((Array.isArray(selected.value))\n      ? _ssrLooseContain(selected.value, \"option1\")\n      : _ssrLooseEqual(selected.value, \"option1\"))) ? \" selected\" : \"\"\n  }>Option 1</option><option value=\"option2\"${\n    (_ssrIncludeBooleanAttr((Array.isArray(selected.value))\n      ? _ssrLooseContain(selected.value, \"option2\")\n      : _ssrLooseEqual(selected.value, \"option2\"))) ? \" selected\" : \"\"\n  }>Option 2</option></select>`)\n}\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "selected": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-201",
+    "group": "Handlers",
+    "name": "template with inline handler",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst count = ref(0)\n</script>\n\n<template>\n  <button @click=\"count++\">{{ count }}</button>\n</template>\n",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst count = ref(0)\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<button${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(count.value)\n  }</button>`)\n}\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "count": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-202",
+    "group": "Handlers",
+    "name": "ES6 shorthand in event handler object",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst foo = ref('value')\nconst bar = ref(123)\n</script>\n\n<template>\n  <div @click=\"handleEvent({ foo, bar })\">Test</div>\n</template>\n",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst foo = ref('value')\nconst bar = ref(123)\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<div${_ssrRenderAttrs(_attrs)}>Test</div>`)\n}\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "foo": "setup-ref",
+      "bar": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-203",
+    "group": "Handlers",
+    "name": "SetupLet assignment in click handler",
+    "input": "<script setup>\nlet count = $ref(0)\n</script>\n\n<template>\n  <button @click=\"count = count + 1\">{{ count }}</button>\n</template>\n",
+    "errors": [],
+    "code": "import { unref as _unref } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nlet count = $ref(0)\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<button${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(_unref(count))\n  }</button>`)\n}\n}\n\n}",
+    "bindings": {
+      "count": "setup-let"
+    }
+  },
+  {
+    "id": "template-binding-204",
+    "group": "Handlers",
+    "name": "let variable increment in handler",
+    "input": "<script setup>\nlet value = $ref(10)\n</script>\n\n<template>\n  <button @click=\"value++\">{{ value }}</button>\n</template>\n",
+    "errors": [],
+    "code": "import { unref as _unref } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nlet value = $ref(10)\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<button${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(_unref(value))\n  }</button>`)\n}\n}\n\n}",
+    "bindings": {
+      "value": "setup-let"
+    }
+  },
+  {
+    "id": "template-binding-205",
+    "group": "Handlers",
+    "name": "component event member expression handler is invoked",
+    "input": "<script setup>\nconst actionHandler = useActionHandler()\n</script>\n\n<template>\n  <ActionPanel @selectItem=\"actionHandler.selectItem\" />\n</template>\n",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, unref as _unref, mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst actionHandler = useActionHandler()\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  const _component_ActionPanel = _resolveComponent(\"ActionPanel\")\n\n  _push(_ssrRenderComponent(_component_ActionPanel, _mergeProps({\n    onSelectItem: _unref(actionHandler).selectItem\n  }, _attrs), null, _parent))\n}\n}\n\n}",
+    "bindings": {
+      "actionHandler": "setup-maybe-ref"
+    }
+  },
+  {
+    "id": "template-binding-206",
+    "group": "Handlers",
+    "name": "component event rest params stay local",
+    "input": "<script setup>\nconst emit = defineEmits(['update'])\n</script>\n\n<template>\n  <Child\n    @update=\"(...$args) => emit('update', ...$args)\"\n    @change=\"(...args) => emit('update', ...args)\"\n  />\n</template>\n",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  emits: ['update'],\n  setup(__props, { emit: __emit }) {\n\nconst emit = __emit\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  const _component_Child = _resolveComponent(\"Child\")\n\n  _push(_ssrRenderComponent(_component_Child, _mergeProps({\n    onUpdate: (...$args) => emit('update', ...$args),\n    onChange: (...args) => emit('update', ...args)\n  }, _attrs), null, _parent))\n}\n}\n\n}",
+    "bindings": {
+      "emit": "setup-const"
+    }
+  },
+  {
+    "id": "template-binding-207",
+    "group": "Handlers",
+    "name": "multiline arrow function in event handler",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst count = ref(0)\n</script>\n\n<template>\n  <button @click=\"() => {\n    const newValue = count.value + 1;\n    count.value = newValue;\n    console.log('incremented');\n  }\">Increment</button>\n</template>\n",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst count = ref(0)\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<button${_ssrRenderAttrs(_attrs)}>Increment</button>`)\n}\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "count": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-208",
+    "group": "Handlers",
+    "name": "arrow function with multiple statements in v-for",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst items = ref([{ id: 1, value: 0 }])\n</script>\n\n<template>\n  <div v-for=\"item in items\" :key=\"item.id\">\n    <button @click=\"() => {\n      item.value++;\n      console.log(item.id);\n    }\">{{ item.value }}</button>\n  </div>\n</template>\n",
+    "errors": [],
+    "code": "import { ssrInterpolate as _ssrInterpolate, ssrRenderList as _ssrRenderList } from \"vue/server-renderer\"\n\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst items = ref([{ id: 1, value: 0 }])\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<!--[-->`)\n  _ssrRenderList(items.value, (item) => {\n    _push(`<div><button>${_ssrInterpolate(item.value)}</button></div>`)\n  })\n  _push(`<!--]-->`)\n}\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "items": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-301",
+    "group": "Props, class and style",
+    "name": "ES6 shorthand in computed style",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst width = ref(100)\nconst height = ref(50)\n</script>\n\n<template>\n  <div :style=\"{ width, height }\">Styled</div>\n</template>\n",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst width = ref(100)\nconst height = ref(50)\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<div${_ssrRenderAttrs(_mergeProps({\n    style: { width: width.value, height: height.value }\n  }, _attrs))}>Styled</div>`)\n}\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "width": "setup-ref",
+      "height": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-302",
+    "group": "Props, class and style",
+    "name": "ES6 shorthand in v-bind object",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst disabled = ref(false)\nconst type = ref('button')\n</script>\n\n<template>\n  <button v-bind=\"{ disabled, type }\">Click</button>\n</template>\n",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst disabled = ref(false)\nconst type = ref('button')\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<button${_ssrRenderAttrs(_mergeProps({ disabled: disabled.value, type: type.value }, _attrs))}>Click</button>`)\n}\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "disabled": "setup-ref",
+      "type": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-303",
+    "group": "Props, class and style",
+    "name": "ES6 shorthand mixed with regular properties",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst name = ref('test')\n</script>\n\n<template>\n  <MyComponent :options=\"{ name, extra: 'value' }\" />\n</template>\n",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst name = ref('test')\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({\n    options: { name: name.value, extra: 'value' }\n  }, _attrs), null, _parent))\n}\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "name": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-304",
+    "group": "Props, class and style",
+    "name": "dynamic asset URL with import meta url",
+    "input": "<script setup>\nconst getBrandLogoUrl = (type, theme) => {\n  return new URL(`../../assets/logos/brand_${type}_${theme}.svg`, import.meta.url).href\n}\n</script>\n\n<template>\n  <img :src=\"getBrandLogoUrl('alpha', 'light')\" alt=\"brand logo\" />\n</template>\n",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst getBrandLogoUrl = (type, theme) => {\n  return new URL(`../../assets/logos/brand_${type}_${theme}.svg`, import.meta.url).href\n}\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<img${_ssrRenderAttrs(_mergeProps({\n    src: getBrandLogoUrl('alpha', 'light'),\n    alt: \"brand logo\"\n  }, _attrs))}>`)\n}\n}\n\n}",
+    "bindings": {
+      "getBrandLogoUrl": "setup-const"
+    }
+  },
+  {
+    "id": "template-binding-305",
+    "group": "Props, class and style",
+    "name": "v if branch keeps maybe ref style patch flag",
+    "input": "<script setup lang=\"ts\">\nimport { ref } from 'vue'\n\nconst show = ref(true)\nconst floatingStyles = ref({ left: '10px', top: '20px' })\n</script>\n\n<template>\n  <div v-if=\"show\" :style=\"floatingStyles\"></div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineComponent as _defineComponent } from 'vue'\nimport { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nimport { ref } from 'vue'\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst show = ref(true)\nconst floatingStyles = ref({ left: '10px', top: '20px' })\n\nreturn (_ctx: any,_push: any,_parent: any,_attrs: any) => {\n  if (show.value) {\n    _push(`<div${_ssrRenderAttrs(_mergeProps({ style: floatingStyles.value }, _attrs))}></div>`)\n  } else {\n    _push(`<!---->`)\n  }\n}\n}\n\n})",
+    "bindings": {
+      "ref": "setup-const",
+      "show": "setup-ref",
+      "floatingStyles": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-306",
+    "group": "Props, class and style",
+    "name": "template ref with dynamic props in v if branch",
+    "input": "<script setup lang=\"ts\">\nimport { computed, ref } from 'vue'\nconst reference = ref<HTMLElement>()\nconst floating = ref<HTMLElement>()\nconst isOpen = ref(true)\nconst klass = computed(() => 'x')\nconst styles = computed(() => ({ left: '0px', top: '0px' }))\nfunction toggle() {}\n</script>\n\n<template>\n  <button\n    v-if=\"isOpen\"\n    ref=\"reference\"\n    :id=\"isOpen ? 'open' : undefined\"\n    class=\"base\"\n    :class=\"klass\"\n    @click=\"toggle\"\n  >\n    open\n  </button>\n  <div\n    v-if=\"isOpen\"\n    ref=\"floating\"\n    :style=\"styles\"\n  >\n    panel\n  </div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineComponent as _defineComponent } from 'vue'\nimport { ssrRenderAttr as _ssrRenderAttr, ssrRenderClass as _ssrRenderClass, ssrRenderStyle as _ssrRenderStyle } from \"vue/server-renderer\"\n\nimport { computed, ref } from 'vue'\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst reference = ref<HTMLElement>()\nconst floating = ref<HTMLElement>()\nconst isOpen = ref(true)\nconst klass = computed(() => 'x')\nconst styles = computed(() => ({ left: '0px', top: '0px' }))\nfunction toggle() {}\n\nreturn (_ctx: any,_push: any,_parent: any,_attrs: any) => {\n  _push(`<!--[-->`)\n  if (isOpen.value) {\n    _push(`<button${\n      _ssrRenderAttr(\"id\", isOpen.value ? 'open' : undefined)\n    } class=\"${\n      _ssrRenderClass([klass.value, \"base\"])\n    }\"> open </button>`)\n  } else {\n    _push(`<!---->`)\n  }\n  if (isOpen.value) {\n    _push(`<div style=\"${_ssrRenderStyle(styles.value)}\"> panel </div>`)\n  } else {\n    _push(`<!---->`)\n  }\n  _push(`<!--]-->`)\n}\n}\n\n})",
+    "bindings": {
+      "computed": "setup-const",
+      "ref": "setup-const",
+      "reference": "setup-ref",
+      "floating": "setup-ref",
+      "isOpen": "setup-ref",
+      "klass": "setup-ref",
+      "styles": "setup-ref",
+      "toggle": "setup-const"
+    }
+  },
+  {
+    "id": "template-binding-307",
+    "group": "Props, class and style",
+    "name": "v-if with component props",
+    "input": "<script setup>\nimport PatinaPlayground from './PatinaPlayground.vue'\nconst show = true\nconst compiler = {}\n</script>\n\n<template>\n  <template v-if=\"show\">\n    <PatinaPlayground :compiler=\"compiler\" />\n  </template>\n</template>\n",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nimport PatinaPlayground from './PatinaPlayground.vue'\nconst show = true\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst compiler = {}\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  if (show) {\n    _push(_ssrRenderComponent(PatinaPlayground, _mergeProps({ compiler: compiler }, _attrs), null, _parent))\n  } else {\n    _push(`<!---->`)\n  }\n}\n}\n\n}",
+    "bindings": {
+      "PatinaPlayground": "setup-const",
+      "show": "literal-const",
+      "compiler": "setup-const"
+    }
+  },
+  {
+    "id": "template-binding-308",
+    "group": "Props, class and style",
+    "name": "v-if with v-bind object spread",
+    "input": "<script setup>\nimport { ref, computed } from 'vue'\nimport Button from './Button.vue'\nconst isActive = ref(true)\nconst buttonProps = computed(() => ({ disabled: false, type: 'primary' }))\n</script>\n\n<template>\n  <Button v-if=\"isActive\" v-bind=\"buttonProps\" @click=\"handleClick\">\n    Click me\n  </Button>\n</template>\n",
+    "errors": [],
+    "code": "import { withCtx as _withCtx, createTextVNode as _createTextVNode, mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nimport { ref, computed } from 'vue'\nimport Button from './Button.vue'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst isActive = ref(true)\nconst buttonProps = computed(() => ({ disabled: false, type: 'primary' }))\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  if (isActive.value) {\n    _push(_ssrRenderComponent(Button, _mergeProps(buttonProps.value, { onClick: _ctx.handleClick }, _attrs), {\n      default: _withCtx((_, _push, _parent, _scopeId) => {\n        if (_push) {\n          _push(` Click me `)\n        } else {\n          return [\n            _createTextVNode(\" Click me \")\n          ]\n        }\n      }),\n      _: 1 /* STABLE */\n    }, _parent))\n  } else {\n    _push(`<!---->`)\n  }\n}\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "computed": "setup-const",
+      "Button": "setup-const",
+      "isActive": "setup-ref",
+      "buttonProps": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-309",
+    "group": "Props, class and style",
+    "name": "v-else-if with v-bind object spread",
+    "input": "<script setup>\nimport { ref } from 'vue'\nimport Icon from './Icon.vue'\nconst mode = ref('edit')\nconst iconProps = { size: 24, color: 'blue' }\n</script>\n\n<template>\n  <Icon v-if=\"mode === 'view'\" name=\"eye\" />\n  <Icon v-else-if=\"mode === 'edit'\" v-bind=\"iconProps\" name=\"pencil\" />\n  <Icon v-else name=\"default\" />\n</template>\n",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nimport { ref } from 'vue'\nimport Icon from './Icon.vue'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst mode = ref('edit')\nconst iconProps = { size: 24, color: 'blue' }\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  if (mode.value === 'view') {\n    _push(_ssrRenderComponent(Icon, _mergeProps({ name: \"eye\" }, _attrs), null, _parent))\n  } else if (mode.value === 'edit') {\n    _push(_ssrRenderComponent(Icon, _mergeProps(iconProps, { name: \"pencil\" }, _attrs), null, _parent))\n  } else {\n    _push(_ssrRenderComponent(Icon, _mergeProps({ name: \"default\" }, _attrs), null, _parent))\n  }\n}\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "Icon": "setup-const",
+      "mode": "setup-ref",
+      "iconProps": "setup-const"
+    }
+  },
+  {
+    "id": "template-binding-310",
+    "group": "Props, class and style",
+    "name": "static string with newline",
+    "input": "<script setup>\nconst multiline = `Line 1\nLine 2\nLine 3`\n</script>\n\n<template>\n  <pre>{{ multiline }}</pre>\n</template>\n",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nconst multiline = `Line 1\nLine 2\nLine 3`\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<pre${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(multiline)\n  }</pre>`)\n}\n}\n\n}",
+    "bindings": {
+      "multiline": "literal-const"
+    }
+  },
+  {
+    "id": "template-binding-311",
+    "group": "Props, class and style",
+    "name": "attribute with special characters",
+    "input": "<script setup>\n</script>\n\n<template>\n  <div title=\"Hello &quot;World&quot;\">Content</div>\n</template>\n",
+    "errors": [],
+    "render": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps({ title: \"Hello \\\"World\\\"\" }, _attrs))}>Content</div>`)\n}"
+  }
+]

@@ -1,0 +1,754 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/01-syntax/05-element.pkl")
+
+results {
+  // empty div
+  // <div></div>
+  `element-101` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<div>", 3)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // self-closing div
+  // <div />
+  `element-102` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<div>", 3)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // self closing
+  // <div/>after
+  `element-103` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<div>", 2)
+      const t1 = _template("after", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        const n1 = t1()
+        return [n0, n1]
+      }
+      """#
+  }
+
+  // semantic elements
+  // <article><header></header><main></main><footer></footer></article>
+  `element-104` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<article><header></header><main></main><footer>", 3)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // heading elements h1-h6
+  // <h1></h1><h2></h2><h3></h3><h4></h4><h5></h5><h6></h6>
+  `element-105` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<h1>", 2)
+      const t1 = _template("<h2>", 2)
+      const t2 = _template("<h3>", 2)
+      const t3 = _template("<h4>", 2)
+      const t4 = _template("<h5>", 2)
+      const t5 = _template("<h6>", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        const n1 = t1()
+        const n2 = t2()
+        const n3 = t3()
+        const n4 = t4()
+        const n5 = t5()
+        return [n0, n1, n2, n3, n4, n5]
+      }
+      """#
+  }
+
+  // input element
+  // <input>
+  `element-201` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<input>", 3)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // br element
+  // <br>
+  `element-202` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<br>", 3)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // img element
+  // <img src="test.png">
+  `element-203` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<img src=test.png>", 3)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // hr element
+  // <hr>
+  `element-204` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<hr>", 3)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // void element - img
+  // <img>
+  `element-205` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<img>", 3)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // nested elements
+  // <div><span>text</span></div>
+  `element-301` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<div><span>text", 3)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // deeply nested
+  // <div><p><span>deep</span></p></div>
+  `element-302` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<div><p><span>deep", 3)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // multiple children
+  // <div><span></span><p></p></div>
+  `element-303` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<div><span></span><p>", 3)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // mixed children types
+  // <div>text<span>element</span>{{ interp }}</div>
+  `element-304` {
+    code =
+      #"""
+      import { nthChild as _nthChild, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>text<span>element</span> ", 1)
+
+      export function render(_ctx) {
+        const n1 = t0()
+        const n0 = _nthChild(n1, 2, true)
+        _renderEffect(() => _setText(n0, _toDisplayString(_ctx.interp)))
+        return n1
+      }
+      """#
+  }
+
+  // nested elements without text
+  // <div><span></span></div>
+  `element-305` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<div><span>", 3)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // deeply nested elements
+  // <div><p><span><a></a></span></p></div>
+  `element-306` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<div><p><span><a>", 3)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // sibling elements
+  // <div></div><span></span>
+  `element-307` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<div>", 2)
+      const t1 = _template("<span>", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        const n1 = t1()
+        return [n0, n1]
+      }
+      """#
+  }
+
+  // table elements
+  // <table><thead><tr><th></th></tr></thead><tbody><tr><td></td></tr></tbody></table>
+  `element-308` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<table><thead><tr><th></thead><tbody><tr><td>", 3)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // list elements
+  // <ul><li>item</li></ul>
+  `element-309` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<ul><li>item", 3)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // element with text
+  // <div>hello</div>
+  `element-401` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<div>hello", 3)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // element with interpolation
+  // <div>{{ msg }}</div>
+  `element-402` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div> ", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        const x0 = _txt(n0)
+        _renderEffect(() => _setText(x0, _toDisplayString(_ctx.msg)))
+        return n0
+      }
+      """#
+  }
+
+  // element with mixed content
+  // <div>Hello {{ name }}!</div>
+  `element-403` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div> ", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        const x0 = _txt(n0)
+        _renderEffect(() => _setText(x0, "Hello " + _toDisplayString(_ctx.name) + "!"))
+        return n0
+      }
+      """#
+  }
+
+  // multiple interpolations
+  // <div>{{ a }} and {{ b }}</div>
+  `element-404` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div> ", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        const x0 = _txt(n0)
+        _renderEffect(() => _setText(x0, _toDisplayString(_ctx.a) + " and " + _toDisplayString(_ctx.b)))
+        return n0
+      }
+      """#
+  }
+
+  // text around interpolation
+  // <div>Hello {{ name }}, count is {{ count }}</div>
+  `element-405` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div> ", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        const x0 = _txt(n0)
+        _renderEffect(() => _setText(x0, "Hello " + _toDisplayString(_ctx.name) + ", count is " + _toDisplayString(_ctx.count)))
+        return n0
+      }
+      """#
+  }
+
+  // textarea with text
+  // <textarea>hello</textarea>
+  `element-406` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<textarea>hello", 3)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // element with dynamic children
+  // <div><span>{{ a }}</span><span>{{ b }}</span></div>
+  `element-407` {
+    code =
+      #"""
+      import { child as _child, next as _next, txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div><span> </span><span> ", 1)
+
+      export function render(_ctx) {
+        const n2 = t0()
+        const n0 = _child(n2)
+        const n1 = _next(n0)
+        const x0 = _txt(n0)
+        const x1 = _txt(n1)
+        _renderEffect(() => {
+          _setText(x0, _toDisplayString(_ctx.a))
+          _setText(x1, _toDisplayString(_ctx.b))
+        })
+        return n2
+      }
+      """#
+  }
+
+  // element with interpolation child
+  // <div>{{ message }}</div>
+  `element-408` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div> ", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        const x0 = _txt(n0)
+        _renderEffect(() => _setText(x0, _toDisplayString(_ctx.message)))
+        return n0
+      }
+      """#
+  }
+
+  // element with mixed children
+  // <div>text {{ message }} more text</div>
+  `element-409` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div> ", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        const x0 = _txt(n0)
+        _renderEffect(() => _setText(x0, "text " + _toDisplayString(_ctx.message) + " more text"))
+        return n0
+      }
+      """#
+  }
+
+  // pre element
+  // <pre>  preserved  whitespace  </pre>
+  `element-410` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<pre>  preserved  whitespace  ", 3)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // textarea element
+  // <textarea>text content</textarea>
+  `element-411` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<textarea>text content", 3)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // svg element
+  // <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40"/></svg>
+  `element-501` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<svg viewBox=\"0 0 100 100\"><circle cx=50 cy=50 r=40>", 3, 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // svg with namespace
+  // <svg xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100"/></svg>
+  `element-502` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<svg xmlns=http://www.w3.org/2000/svg><rect width=100 height=100>", 3, 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // svg path element
+  // <svg viewBox="0 0 10 10"><path d="M0 0h10v10z"></path></svg>
+  `element-503` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<svg viewBox=\"0 0 10 10\"><path d=\"M0 0h10v10z\">", 3, 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // math element
+  // <math><mi>x</mi></math>
+  `element-504` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<math><mi>x", 3, 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // SVG element without attributes
+  // <svg><circle></circle></svg>
+  `element-505` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<svg><circle>", 3, 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // SVG with attributes
+  // <svg width="100" height="100"><circle cx="50" cy="50" r="40"></circle></svg>
+  `element-506` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<svg width=100 height=100><circle cx=50 cy=50 r=40>", 3, 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // template with text and element
+  // <template>hello<span>world</span></template>
+  `element-601` {
+    code =
+      #"""
+      import { createPlainElement as _createPlainElement, setInsertionState as _setInsertionState, insert as _insert, template as _template } from 'vue';
+      const t0 = _template("hello", 2)
+      const t1 = _template("<span>world", 2)
+
+      export function render(_ctx) {
+        const n2 = _createPlainElement("template", null, null, true)
+        _setInsertionState(n2)
+        const n0 = t0()
+        _insert(n0, n2)
+        _setInsertionState(n2, 1)
+        const n1 = t1()
+        _insert(n1, n2)
+        return n2
+      }
+      """#
+  }
+
+  // template element
+  // <template><div>content</div></template>
+  `element-602` {
+    code =
+      #"""
+      import { createPlainElement as _createPlainElement, setInsertionState as _setInsertionState, insert as _insert, template as _template } from 'vue';
+      const t0 = _template("<div>content", 2)
+
+      export function render(_ctx) {
+        const n1 = _createPlainElement("template", null, null, true)
+        _setInsertionState(n1)
+        const n0 = t0()
+        _insert(n0, n1)
+        return n1
+      }
+      """#
+  }
+
+  // template element with v-if
+  // <template v-if="show"></template>
+  `element-603` {
+    code =
+      """
+      import { createIf as _createIf } from 'vue';
+
+      export function render(_ctx) {
+        const n0 = _createIf(() => (_ctx.show), () => {
+          return []
+        }, null, 2 /* TRUE_MULTI_ROOT */)
+        return n0
+      }
+      """
+  }
+
+  // invalid tag name starting with digit
+  // <1div></1div>
+  `element-701` {
+    code =
+      #"""
+      import { setText as _setText, template as _template } from 'vue';
+      const t0 = _template("")
+      const t1 = _template("<!--1div-->", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        const n1 = t1()
+        _setText(n0, "<1div>")
+        return [n0, n1]
+      }
+      """#
+  }
+
+  // unexpected end tag void element
+  // <input></input>
+  `element-702` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<input>", 3)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // missing end tag
+  // <div>
+  `element-901` {
+    errors {
+      new {
+        code = "X_MISSING_END_TAG"
+        message = "Element is missing end tag."
+        start = 0
+        end = 0
+      }
+    }
+  }
+
+  // missing nested end tag
+  // <div><span></div>
+  `element-902` {
+    errors {
+      new {
+        code = "X_MISSING_END_TAG"
+        message = "Element is missing end tag."
+        start = 5
+        end = 5
+      }
+    }
+  }
+
+  // missing multiple end tags
+  // <div><span><p>
+  `element-903` {
+    errors {
+      new {
+        code = "X_MISSING_END_TAG"
+        message = "Element is missing end tag."
+        start = 11
+        end = 11
+      }
+      new {
+        code = "X_MISSING_END_TAG"
+        message = "Element is missing end tag."
+        start = 5
+        end = 5
+      }
+      new {
+        code = "X_MISSING_END_TAG"
+        message = "Element is missing end tag."
+        start = 0
+        end = 0
+      }
+    }
+  }
+
+  // wrong end tag
+  // <div></span>
+  `element-904` {
+    errors {
+      new {
+        code = "X_INVALID_END_TAG"
+        message = "Invalid end tag."
+        start = 5
+        end = 5
+      }
+      new {
+        code = "X_MISSING_END_TAG"
+        message = "Element is missing end tag."
+        start = 0
+        end = 0
+      }
+    }
+  }
+
+  // invalid tag name starting with slash
+  // </>
+  `element-905` {
+    errors {
+      new {
+        code = "MISSING_END_TAG_NAME"
+        message = "End tag name was expected."
+        start = 2
+        end = 2
+      }
+    }
+  }
+}

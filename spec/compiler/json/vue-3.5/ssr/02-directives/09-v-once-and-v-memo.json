@@ -1,0 +1,218 @@
+[
+  {
+    "id": "v-once-and-v-memo-101",
+    "group": "v-once",
+    "name": "simple v-once",
+    "input": "<div v-once>static</div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}>static</div>`)\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-102",
+    "group": "v-once",
+    "name": "v-once with binding",
+    "input": "<div v-once :class=\"cls\">content</div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps({ class: _ctx.cls }, _attrs))}>content</div>`)\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-103",
+    "group": "v-once",
+    "name": "v-once on component",
+    "input": "<MyComponent v-once />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  _push(_ssrRenderComponent(_component_MyComponent, _attrs, null, _parent))\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-104",
+    "group": "v-once",
+    "name": "v-once on template",
+    "input": "<template v-once><div>A</div><div>B</div></template>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<template${_ssrRenderAttrs(_attrs)}><div>A</div><div>B</div></template>`)\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-105",
+    "group": "v-once",
+    "name": "v-once with nested dynamic",
+    "input": "<div v-once><span :class=\"cls\">{{ msg }}</span></div>",
+    "errors": [],
+    "code": "import { ssrRenderClass as _ssrRenderClass, ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }><span class=\"${\n    _ssrRenderClass(_ctx.cls)\n  }\">${\n    _ssrInterpolate(_ctx.msg)\n  }</span></div>`)\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-106",
+    "group": "v-once",
+    "name": "v-once inside v-for",
+    "input": "<div v-for=\"item in items\" :key=\"item.id\"><span v-once>{{ item.static }}</span></div>",
+    "errors": [],
+    "code": "import { ssrInterpolate as _ssrInterpolate, ssrRenderList as _ssrRenderList } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!--[-->`)\n  _ssrRenderList(_ctx.items, (item) => {\n    _push(`<div><span>${_ssrInterpolate(item.static)}</span></div>`)\n  })\n  _push(`<!--]-->`)\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-107",
+    "group": "v-once",
+    "name": "v-once",
+    "input": "<div v-once>{{ msg }}</div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(_ctx.msg)\n  }</div>`)\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-108",
+    "group": "v-once",
+    "name": "v-once directive",
+    "input": "<div v-once></div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-109",
+    "group": "v-once",
+    "name": "v-once with content",
+    "input": "<div v-once>{{ staticContent }}</div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(_ctx.staticContent)\n  }</div>`)\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-110",
+    "group": "v-once",
+    "name": "v-once with children",
+    "input": "<div v-once><span>{{ value }}</span></div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }><span>${\n    _ssrInterpolate(_ctx.value)\n  }</span></div>`)\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-111",
+    "group": "v-once",
+    "name": "v-once with v-show",
+    "input": "<div v-once v-show=\"visible\">static</div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps(_attrs, {\n    style: (_ctx.visible) ? null : { display: \"none\" }\n  }))}>static</div>`)\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-201",
+    "group": "v-memo",
+    "name": "basic v-memo",
+    "input": "<div v-memo=\"[value]\">{{ computed }}</div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(_ctx.computed)\n  }</div>`)\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-202",
+    "group": "v-memo",
+    "name": "v-memo multiple deps",
+    "input": "<div v-memo=\"[a, b, c]\">{{ result }}</div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(_ctx.result)\n  }</div>`)\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-203",
+    "group": "v-memo",
+    "name": "v-memo empty array",
+    "input": "<div v-memo=\"[]\">static</div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}>static</div>`)\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-204",
+    "group": "v-memo",
+    "name": "v-memo on component",
+    "input": "<MyComponent v-memo=\"[prop]\" :prop=\"prop\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({ prop: _ctx.prop }, _attrs), null, _parent))\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-205",
+    "group": "v-memo",
+    "name": "v-memo in v-for",
+    "input": "<div v-for=\"item in items\" :key=\"item.id\" v-memo=\"[item.selected]\">{{ item.name }}</div>",
+    "errors": [],
+    "code": "import { ssrInterpolate as _ssrInterpolate, ssrRenderList as _ssrRenderList } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!--[-->`)\n  _ssrRenderList(_ctx.items, (item) => {\n    _push(`<div>${_ssrInterpolate(item.name)}</div>`)\n  })\n  _push(`<!--]-->`)\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-206",
+    "group": "v-memo",
+    "name": "v-memo with complex expression",
+    "input": "<div v-for=\"item in items\" :key=\"item.id\" v-memo=\"[item.id === selected]\">{{ item.name }}</div>",
+    "errors": [],
+    "code": "import { ssrInterpolate as _ssrInterpolate, ssrRenderList as _ssrRenderList } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!--[-->`)\n  _ssrRenderList(_ctx.items, (item) => {\n    _push(`<div>${_ssrInterpolate(item.name)}</div>`)\n  })\n  _push(`<!--]-->`)\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-207",
+    "group": "v-memo",
+    "name": "v-memo with optional chaining",
+    "input": "<div v-memo=\"[item?.id]\">{{ item?.name }}</div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(_ctx.item?.name)\n  }</div>`)\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-208",
+    "group": "v-memo",
+    "name": "v-memo on template",
+    "input": "<template v-memo=\"[value]\"><div>A</div><div>B</div></template>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<template${_ssrRenderAttrs(_attrs)}><div>A</div><div>B</div></template>`)\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-209",
+    "group": "v-memo",
+    "name": "v-memo in v-for without key",
+    "input": "<li v-for=\"item in items\" v-memo=\"[item.id]\">{{ item }}</li>",
+    "errors": [],
+    "code": "import { ssrInterpolate as _ssrInterpolate, ssrRenderList as _ssrRenderList } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!--[-->`)\n  _ssrRenderList(_ctx.items, (item) => {\n    _push(`<li>${_ssrInterpolate(item)}</li>`)\n  })\n  _push(`<!--]-->`)\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-210",
+    "group": "v-memo",
+    "name": "v-memo",
+    "input": "<div v-memo=\"[id]\">{{ msg }}</div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(_ctx.msg)\n  }</div>`)\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-211",
+    "group": "v-memo",
+    "name": "v-memo directive",
+    "input": "<div v-memo=\"[value]\"></div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-212",
+    "group": "v-memo",
+    "name": "v-memo with multiple dependencies",
+    "input": "<div v-memo=\"[a, b, c]\"></div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-213",
+    "group": "v-memo",
+    "name": "v-memo empty array, empty element",
+    "input": "<div v-memo=\"[]\"></div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-214",
+    "group": "v-memo",
+    "name": "v-memo with v-for",
+    "input": "<div v-for=\"item in items\" :key=\"item.id\" v-memo=\"[item.selected]\"></div>",
+    "errors": [],
+    "code": "import { ssrRenderList as _ssrRenderList } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!--[-->`)\n  _ssrRenderList(_ctx.items, (item) => {\n    _push(`<div></div>`)\n  })\n  _push(`<!--]-->`)\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-215",
+    "group": "v-memo",
+    "name": "v-memo without array",
+    "input": "<div v-memo=\"foo\"></div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-216",
+    "group": "v-memo",
+    "name": "v-memo on v-for without key",
+    "input": "<div v-for=\"item in items\" v-memo=\"[item]\"></div>",
+    "errors": [],
+    "code": "import { ssrRenderList as _ssrRenderList } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!--[-->`)\n  _ssrRenderList(_ctx.items, (item) => {\n    _push(`<div></div>`)\n  })\n  _push(`<!--]-->`)\n}"
+  }
+]

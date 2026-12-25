@@ -1,0 +1,1116 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/02-directives/02-v-on.pkl")
+
+results {
+  // v-on handler
+  // <button v-on:click="handler"></button>
+  `v-on-101` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", { onClick: _ctx.handler }, null, 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // v-on shorthand
+  // <button @click="handler"></button>
+  `v-on-102` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", { onClick: _ctx.handler }, null, 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // inline handler
+  // <button @click="count++"></button>
+  `v-on-103` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", {
+          onClick: $event => (_ctx.count++)
+        }, null, 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // inline with statement
+  // <button @click="count = count + 1"></button>
+  `v-on-104` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", {
+          onClick: $event => (_ctx.count = _ctx.count + 1)
+        }, null, 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // method call
+  // <button @click="handler()"></button>
+  `v-on-105` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", {
+          onClick: $event => (_ctx.handler())
+        }, null, 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // method with args
+  // <button @click="handler(1, 2)"></button>
+  `v-on-106` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", {
+          onClick: $event => (_ctx.handler(1, 2))
+        }, null, 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // sequence expression handler
+  // <button @click="foo(), bar()"></button>
+  `v-on-107` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", {
+          onClick: $event => (_ctx.foo(), _ctx.bar())
+        }, null, 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // inline with $event
+  // <button @click="handler($event)"></button>
+  `v-on-108` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", {
+          onClick: $event => (_ctx.handler($event))
+        }, null, 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // inline $event property
+  // <button @click="handler($event.target.value)"></button>
+  `v-on-109` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", {
+          onClick: $event => (_ctx.handler($event.target.value))
+        }, null, 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // arrow function with event
+  // <button @click="e => handler(e)"></button>
+  `v-on-110` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", {
+          onClick: e => _ctx.handler(e)
+        }, null, 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // arrow function with multiple params
+  // <div @custom="(a, b) => handler(a, b)"></div>
+  `v-on-111` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", {
+          onCustom: (a, b) => _ctx.handler(a, b)
+        }, null, 40 /* PROPS, NEED_HYDRATION */, ["onCustom"]))
+      }
+      """#
+  }
+
+  // optional chaining call
+  // <button @click="props.onClick?.($event)"></button>
+  `v-on-112` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", {
+          onClick: $event => (_ctx.props.onClick?.($event))
+        }, null, 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // inline multi-statement handler
+  // <a @click="foo();bar()"></a>
+  `v-on-113` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("a", {
+          onClick: $event => {_ctx.foo();_ctx.bar()}
+        }, null, 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // inline single-statement handler
+  // <a @click="foo()"></a>
+  `v-on-114` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("a", {
+          onClick: $event => (_ctx.foo())
+        }, null, 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // multi-line inline handler
+  // <button @click="hoge();
+  // fuga();
+  // ">Hoge</button>
+  `v-on-115` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", {
+          onClick: $event => {_ctx.hoge();
+      _ctx.fuga();
+      }
+        }, "Hoge", 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // v-on directive
+  // <div v-on:click="handler"></div>
+  `v-on-116` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { onClick: _ctx.handler }, null, 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // v-on shorthand on div
+  // <div @click="handler"></div>
+  `v-on-117` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { onClick: _ctx.handler }, null, 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // v-on multiple statements
+  // <button @click="foo(); bar()"></button>
+  `v-on-118` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", {
+          onClick: $event => {_ctx.foo(); _ctx.bar()}
+        }, null, 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // v-on arrow function with event
+  // <button @click="(e) => handler(e)"></button>
+  `v-on-119` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", {
+          onClick: (e) => _ctx.handler(e)
+        }, null, 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // inline handler with text
+  // <button @click="count++">click</button>
+  `v-on-120` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", {
+          onClick: $event => (_ctx.count++)
+        }, "click", 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // handler with event
+  // <button @click="handler($event)">click</button>
+  `v-on-121` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", {
+          onClick: $event => (_ctx.handler($event))
+        }, "click", 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // v-on no expression
+  // <div v-on:click=""></div>
+  `v-on-122` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { onClick: () => {} }, null, 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // stop modifier
+  // <button @click.stop="handler"></button>
+  `v-on-201` {
+    code =
+      #"""
+      import { withModifiers as _withModifiers, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", {
+          onClick: _withModifiers(_ctx.handler, ["stop"])
+        }, null, 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // prevent modifier
+  // <form @submit.prevent="onSubmit"></form>
+  `v-on-202` {
+    code =
+      #"""
+      import { withModifiers as _withModifiers, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("form", {
+          onSubmit: _withModifiers(_ctx.onSubmit, ["prevent"])
+        }, null, 40 /* PROPS, NEED_HYDRATION */, ["onSubmit"]))
+      }
+      """#
+  }
+
+  // stop and prevent
+  // <button @click.stop.prevent="handler"></button>
+  `v-on-203` {
+    code =
+      #"""
+      import { withModifiers as _withModifiers, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", {
+          onClick: _withModifiers(_ctx.handler, ["stop","prevent"])
+        }, null, 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // capture modifier
+  // <div @click.capture="handler"></div>
+  `v-on-204` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { onClickCapture: _ctx.handler }, null, 40 /* PROPS, NEED_HYDRATION */, ["onClickCapture"]))
+      }
+      """#
+  }
+
+  // once modifier
+  // <button @click.once="handler"></button>
+  `v-on-205` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", { onClickOnce: _ctx.handler }, null, 40 /* PROPS, NEED_HYDRATION */, ["onClickOnce"]))
+      }
+      """#
+  }
+
+  // passive modifier
+  // <div @scroll.passive="onScroll"></div>
+  `v-on-206` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { onScrollPassive: _ctx.onScroll }, null, 40 /* PROPS, NEED_HYDRATION */, ["onScrollPassive"]))
+      }
+      """#
+  }
+
+  // self modifier
+  // <div @click.self="handler"></div>
+  `v-on-207` {
+    code =
+      #"""
+      import { withModifiers as _withModifiers, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", {
+          onClick: _withModifiers(_ctx.handler, ["self"])
+        }, null, 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // v-on with modifiers
+  // <div @click.stop.prevent="handler"></div>
+  `v-on-208` {
+    code =
+      #"""
+      import { withModifiers as _withModifiers, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", {
+          onClick: _withModifiers(_ctx.handler, ["stop","prevent"])
+        }, null, 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // v-on with multiple modifiers
+  // <div @click.stop.prevent.capture="handler"></div>
+  `v-on-209` {
+    code =
+      #"""
+      import { withModifiers as _withModifiers, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", {
+          onClickCapture: _withModifiers(_ctx.handler, ["stop","prevent"])
+        }, null, 40 /* PROPS, NEED_HYDRATION */, ["onClickCapture"]))
+      }
+      """#
+  }
+
+  // v-on with .once modifier
+  // <div @click.once="handler"></div>
+  `v-on-210` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { onClickOnce: _ctx.handler }, null, 40 /* PROPS, NEED_HYDRATION */, ["onClickOnce"]))
+      }
+      """#
+  }
+
+  // v-on with .passive modifier
+  // <div @scroll.passive="handler"></div>
+  `v-on-211` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { onScrollPassive: _ctx.handler }, null, 40 /* PROPS, NEED_HYDRATION */, ["onScrollPassive"]))
+      }
+      """#
+  }
+
+  // enter key
+  // <input @keyup.enter="submit">
+  `v-on-301` {
+    code =
+      #"""
+      import { withKeys as _withKeys, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("input", {
+          onKeyup: _withKeys(_ctx.submit, ["enter"])
+        }, null, 40 /* PROPS, NEED_HYDRATION */, ["onKeyup"]))
+      }
+      """#
+  }
+
+  // escape key
+  // <input @keyup.esc="cancel">
+  `v-on-302` {
+    code =
+      #"""
+      import { withKeys as _withKeys, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("input", {
+          onKeyup: _withKeys(_ctx.cancel, ["esc"])
+        }, null, 40 /* PROPS, NEED_HYDRATION */, ["onKeyup"]))
+      }
+      """#
+  }
+
+  // page down key
+  // <input @keyup.page-down="next">
+  `v-on-303` {
+    code =
+      #"""
+      import { withKeys as _withKeys, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("input", {
+          onKeyup: _withKeys(_ctx.next, ["page-down"])
+        }, null, 40 /* PROPS, NEED_HYDRATION */, ["onKeyup"]))
+      }
+      """#
+  }
+
+  // tab key
+  // <input @keyup.tab="next">
+  `v-on-304` {
+    code =
+      #"""
+      import { withKeys as _withKeys, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("input", {
+          onKeyup: _withKeys(_ctx.next, ["tab"])
+        }, null, 40 /* PROPS, NEED_HYDRATION */, ["onKeyup"]))
+      }
+      """#
+  }
+
+  // delete key
+  // <input @keyup.delete="remove">
+  `v-on-305` {
+    code =
+      #"""
+      import { withKeys as _withKeys, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("input", {
+          onKeyup: _withKeys(_ctx.remove, ["delete"])
+        }, null, 40 /* PROPS, NEED_HYDRATION */, ["onKeyup"]))
+      }
+      """#
+  }
+
+  // arrow keys
+  // <input @keyup.up="up" @keyup.down="down" @keyup.left="left" @keyup.right="right">
+  `v-on-306` {
+    code =
+      #"""
+      import { withKeys as _withKeys, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("input", {
+          onKeyup: [
+            _withKeys(_ctx.up, ["up"]),
+            _withKeys(_ctx.down, ["down"]),
+            _withKeys(_ctx.left, ["left"]),
+            _withKeys(_ctx.right, ["right"])
+          ]
+        }, null, 40 /* PROPS, NEED_HYDRATION */, ["onKeyup"]))
+      }
+      """#
+  }
+
+  // key code
+  // <input @keyup.13="submit">
+  `v-on-307` {
+    code =
+      #"""
+      import { withKeys as _withKeys, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("input", {
+          onKeyup: _withKeys(_ctx.submit, ["13"])
+        }, null, 40 /* PROPS, NEED_HYDRATION */, ["onKeyup"]))
+      }
+      """#
+  }
+
+  // ctrl modifier
+  // <input @keyup.ctrl.enter="submit">
+  `v-on-308` {
+    code =
+      #"""
+      import { withModifiers as _withModifiers, withKeys as _withKeys, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("input", {
+          onKeyup: _withKeys(_withModifiers(_ctx.submit, ["ctrl"]), ["enter"])
+        }, null, 40 /* PROPS, NEED_HYDRATION */, ["onKeyup"]))
+      }
+      """#
+  }
+
+  // alt modifier
+  // <button @click.alt="handler"></button>
+  `v-on-309` {
+    code =
+      #"""
+      import { withModifiers as _withModifiers, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", {
+          onClick: _withModifiers(_ctx.handler, ["alt"])
+        }, null, 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // shift modifier
+  // <button @click.shift="handler"></button>
+  `v-on-310` {
+    code =
+      #"""
+      import { withModifiers as _withModifiers, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", {
+          onClick: _withModifiers(_ctx.handler, ["shift"])
+        }, null, 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // meta modifier
+  // <button @click.meta="handler"></button>
+  `v-on-311` {
+    code =
+      #"""
+      import { withModifiers as _withModifiers, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", {
+          onClick: _withModifiers(_ctx.handler, ["meta"])
+        }, null, 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // exact modifier
+  // <button @click.ctrl.exact="handler"></button>
+  `v-on-312` {
+    code =
+      #"""
+      import { withModifiers as _withModifiers, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", {
+          onClick: _withModifiers(_ctx.handler, ["ctrl","exact"])
+        }, null, 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // v-on with .exact modifier
+  // <button @click.exact="onClick"></button>
+  `v-on-313` {
+    code =
+      #"""
+      import { withModifiers as _withModifiers, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", {
+          onClick: _withModifiers(_ctx.onClick, ["exact"])
+        }, null, 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // left click
+  // <button @click.left="handler"></button>
+  `v-on-401` {
+    code =
+      #"""
+      import { withModifiers as _withModifiers, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", {
+          onClick: _withModifiers(_ctx.handler, ["left"])
+        }, null, 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // right click
+  // <button @click.right="handler"></button>
+  `v-on-402` {
+    code =
+      #"""
+      import { withModifiers as _withModifiers, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", {
+          onContextmenu: _withModifiers(_ctx.handler, ["right"])
+        }, null, 40 /* PROPS, NEED_HYDRATION */, ["onContextmenu"]))
+      }
+      """#
+  }
+
+  // middle click
+  // <button @click.middle="handler"></button>
+  `v-on-403` {
+    code =
+      #"""
+      import { withModifiers as _withModifiers, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", {
+          onMouseup: _withModifiers(_ctx.handler, ["middle"])
+        }, null, 40 /* PROPS, NEED_HYDRATION */, ["onMouseup"]))
+      }
+      """#
+  }
+
+  // v-on with mouse button modifier
+  // <div @click.left="handler"></div>
+  `v-on-404` {
+    code =
+      #"""
+      import { withModifiers as _withModifiers, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", {
+          onClick: _withModifiers(_ctx.handler, ["left"])
+        }, null, 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // multiple events
+  // <input @focus="onFocus" @blur="onBlur">
+  `v-on-501` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("input", {
+          onFocus: _ctx.onFocus,
+          onBlur: _ctx.onBlur
+        }, null, 40 /* PROPS, NEED_HYDRATION */, ["onFocus", "onBlur"]))
+      }
+      """#
+  }
+
+  // same event different modifiers
+  // <button @click="a" @click.ctrl="b"></button>
+  `v-on-502` {
+    code =
+      #"""
+      import { withModifiers as _withModifiers, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", {
+          onClick: [
+            _ctx.a,
+            _withModifiers(_ctx.b, ["ctrl"])
+          ]
+        }, null, 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // multiple v-on directives
+  // <div @click="onClick" @mouseover="onHover" @mouseleave="onLeave"></div>
+  `v-on-503` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", {
+          onClick: _ctx.onClick,
+          onMouseover: _ctx.onHover,
+          onMouseleave: _ctx.onLeave
+        }, null, 40 /* PROPS, NEED_HYDRATION */, ["onClick", "onMouseover", "onMouseleave"]))
+      }
+      """#
+  }
+
+  // dynamic event name
+  // <button @[event]="handler"></button>
+  `v-on-601` {
+    code =
+      #"""
+      import { toHandlerKey as _toHandlerKey, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", { [_toHandlerKey(_ctx.event)]: _ctx.handler }, null, 16 /* FULL_PROPS */))
+      }
+      """#
+  }
+
+  // dynamic event with modifier
+  // <button @[event].stop="handler"></button>
+  `v-on-602` {
+    code =
+      #"""
+      import { toHandlerKey as _toHandlerKey, withModifiers as _withModifiers, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", {
+          [_toHandlerKey(_ctx.event)]: _withModifiers(_ctx.handler, ["stop"])
+        }, null, 16 /* FULL_PROPS */))
+      }
+      """#
+  }
+
+  // v-on object
+  // <button v-on="handlers"></button>
+  `v-on-603` {
+    code =
+      #"""
+      import { toHandlers as _toHandlers, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", _toHandlers(_ctx.handlers, true), null, 16 /* FULL_PROPS */))
+      }
+      """#
+  }
+
+  // v-on object with other events
+  // <button v-on="handlers" @click="extra"></button>
+  `v-on-604` {
+    code =
+      #"""
+      import { toHandlers as _toHandlers, mergeProps as _mergeProps, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", _mergeProps(_toHandlers(_ctx.handlers, true), { onClick: _ctx.extra }), null, 16 /* FULL_PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // v-on with dynamic arg
+  // <div v-on:[event]="handler"></div>
+  `v-on-605` {
+    code =
+      #"""
+      import { toHandlerKey as _toHandlerKey, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { [_toHandlerKey(_ctx.event)]: _ctx.handler }, null, 16 /* FULL_PROPS */))
+      }
+      """#
+  }
+
+  // v-on shorthand with dynamic arg
+  // <div @[event]="handler"></div>
+  `v-on-606` {
+    code =
+      #"""
+      import { toHandlerKey as _toHandlerKey, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { [_toHandlerKey(_ctx.event)]: _ctx.handler }, null, 16 /* FULL_PROPS */))
+      }
+      """#
+  }
+
+  // v-on with complex dynamic arg
+  // <div @[getEvent()]="handler"></div>
+  `v-on-607` {
+    code =
+      #"""
+      import { toHandlerKey as _toHandlerKey, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { [_toHandlerKey(_ctx.getEvent())]: _ctx.handler }, null, 16 /* FULL_PROPS */))
+      }
+      """#
+  }
+
+  // v-on object on div
+  // <div v-on="handlers"></div>
+  `v-on-608` {
+    code =
+      #"""
+      import { toHandlers as _toHandlers, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", _toHandlers(_ctx.handlers, true), null, 16 /* FULL_PROPS */))
+      }
+      """#
+  }
+
+  // component native event
+  // <MyComponent @click.native="onClick" />
+  `v-on-701` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        return (_openBlock(), _createBlock(_component_MyComponent, { onClick: _ctx.onClick }, null, 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // vue: vnode lifecycle hook
+  // <div @vue:mounted="fn"></div>
+  `v-on-702` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { onVnodeMounted: _ctx.fn }, null, 8 /* PROPS */, ["onVnodeMounted"]))
+      }
+      """#
+  }
+
+  // vue: vnode hook kebab
+  // <div @vue:before-update="fn"></div>
+  `v-on-703` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { onVnodeBeforeUpdate: _ctx.fn }, null, 8 /* PROPS */, ["onVnodeBeforeUpdate"]))
+      }
+      """#
+  }
+
+  // vue: vnode hook on component
+  // <MyComp @vue:updated="fn" />
+  `v-on-704` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _component_MyComp = _resolveComponent("MyComp")
+
+        return (_openBlock(), _createBlock(_component_MyComp, { onVnodeUpdated: _ctx.fn }, null, 8 /* PROPS */, ["onVnodeUpdated"]))
+      }
+      """#
+  }
+
+  // camelCase event on plain element preserves case
+  // <div @fooBar="fn"></div>
+  `v-on-705` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { "on:fooBar": _ctx.fn }, null, 40 /* PROPS, NEED_HYDRATION */, ["on:fooBar"]))
+      }
+      """#
+  }
+
+  // PascalCase event on plain element preserves case
+  // <div @FooBar="fn"></div>
+  `v-on-706` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { "on:FooBar": _ctx.fn }, null, 40 /* PROPS, NEED_HYDRATION */, ["on:FooBar"]))
+      }
+      """#
+  }
+
+  // kebab event on plain element camelizes
+  // <div @foo-bar="fn"></div>
+  `v-on-707` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { onFooBar: _ctx.fn }, null, 40 /* PROPS, NEED_HYDRATION */, ["onFooBar"]))
+      }
+      """#
+  }
+
+  // camelCase event on component camelizes
+  // <MyComp @fooBar="fn" />
+  `v-on-708` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _component_MyComp = _resolveComponent("MyComp")
+
+        return (_openBlock(), _createBlock(_component_MyComp, { onFooBar: _ctx.fn }, null, 8 /* PROPS */, ["onFooBar"]))
+      }
+      """#
+  }
+
+  // colon event with uppercase on element
+  // <div @update:modelValue="fn"></div>
+  `v-on-709` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { "on:update:modelValue": _ctx.fn }, null, 40 /* PROPS, NEED_HYDRATION */, ["on:update:modelValue"]))
+      }
+      """#
+  }
+
+  // colon event lowercase on element
+  // <div @update:foo="fn"></div>
+  `v-on-710` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { "onUpdate:foo": _ctx.fn }, null, 40 /* PROPS, NEED_HYDRATION */, ["onUpdate:foo"]))
+      }
+      """#
+  }
+
+  // camelCase event with option modifier
+  // <div @fooBar.once="fn"></div>
+  `v-on-711` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { "on:fooBarOnce": _ctx.fn }, null, 40 /* PROPS, NEED_HYDRATION */, ["on:fooBarOnce"]))
+      }
+      """#
+  }
+
+  // dblclick needs hydration
+  // <div @dblclick="fn"></div>
+  `v-on-712` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { onDblclick: _ctx.fn }, null, 40 /* PROPS, NEED_HYDRATION */, ["onDblclick"]))
+      }
+      """#
+  }
+
+  // click no hydration
+  // <div @click="fn"></div>
+  `v-on-713` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { onClick: _ctx.fn }, null, 8 /* PROPS */, ["onClick"]))
+      }
+      """#
+  }
+
+  // mouseover needs hydration
+  // <div @mouseover="fn"></div>
+  `v-on-714` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { onMouseover: _ctx.fn }, null, 40 /* PROPS, NEED_HYDRATION */, ["onMouseover"]))
+      }
+      """#
+  }
+
+  // v-on with no handler
+  // <button @click></button>
+  `v-on-901` {
+    errors {
+      new {
+        code = "X_V_ON_NO_EXPRESSION"
+        message = "v-on is missing expression."
+        start = 8
+        end = 14
+      }
+    }
+  }
+
+  // v-on without argument or expression
+  // <div v-on></div>
+  `v-on-902` {
+    errors {
+      new {
+        code = "X_V_ON_NO_EXPRESSION"
+        message = "v-on is missing expression."
+        start = 5
+        end = 9
+      }
+    }
+  }
+}

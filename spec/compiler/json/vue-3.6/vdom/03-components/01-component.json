@@ -1,0 +1,234 @@
+[
+  {
+    "id": "component-101",
+    "group": "Names",
+    "name": "simple component",
+    "input": "<MyComponent />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent))\n}"
+  },
+  {
+    "id": "component-102",
+    "group": "Names",
+    "name": "component with closing tag",
+    "input": "<MyComponent></MyComponent>",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent))\n}"
+  },
+  {
+    "id": "component-103",
+    "group": "Names",
+    "name": "kebab-case component",
+    "input": "<my-component />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_my_component = _resolveComponent(\"my-component\")\n\n  return (_openBlock(), _createBlock(_component_my_component))\n}"
+  },
+  {
+    "id": "component-104",
+    "group": "Names",
+    "name": "component name with colon",
+    "input": "<global:head title=\"Page Title\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_global58head = _resolveComponent(\"global:head\")\n\n  return (_openBlock(), _createBlock(_component_global58head, { title: \"Page Title\" }))\n}"
+  },
+  {
+    "id": "component-201",
+    "group": "Props",
+    "name": "static prop",
+    "input": "<MyComponent msg=\"hello\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, { msg: \"hello\" }))\n}"
+  },
+  {
+    "id": "component-202",
+    "group": "Props",
+    "name": "dynamic prop",
+    "input": "<MyComponent :msg=\"message\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, { msg: _ctx.message }, null, 8 /* PROPS */, [\"msg\"]))\n}"
+  },
+  {
+    "id": "component-203",
+    "group": "Props",
+    "name": "boolean prop",
+    "input": "<MyComponent disabled />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, { disabled: \"\" }))\n}"
+  },
+  {
+    "id": "component-204",
+    "group": "Props",
+    "name": "multiple props",
+    "input": "<MyComponent :count=\"n\" title=\"Test\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, {\n    count: _ctx.n,\n    title: \"Test\"\n  }, null, 8 /* PROPS */, [\"count\"]))\n}"
+  },
+  {
+    "id": "component-205",
+    "group": "Props",
+    "name": "dynamic prop name",
+    "input": "<MyComponent :[prop]=\"value\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, normalizeProps as _normalizeProps, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, _normalizeProps({ [_ctx.prop || \"\"]: _ctx.value }), null, 16 /* FULL_PROPS */))\n}"
+  },
+  {
+    "id": "component-206",
+    "group": "Props",
+    "name": "component merges static and dynamic class",
+    "input": "<MyComponent class=\"a\" :class=\"cls\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, normalizeClass as _normalizeClass, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, {\n    class: _normalizeClass([\"a\", _ctx.cls])\n  }, null, 8 /* PROPS */, [\"class\"]))\n}"
+  },
+  {
+    "id": "component-301",
+    "group": "Props from an object",
+    "name": "v-bind object",
+    "input": "<MyComponent v-bind=\"props\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, normalizeProps as _normalizeProps, guardReactiveProps as _guardReactiveProps, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, _normalizeProps(_guardReactiveProps(_ctx.props)), null, 16 /* FULL_PROPS */))\n}"
+  },
+  {
+    "id": "component-302",
+    "group": "Props from an object",
+    "name": "v-bind object with extra props",
+    "input": "<MyComponent v-bind=\"props\" :extra=\"value\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, mergeProps as _mergeProps, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, _mergeProps(_ctx.props, { extra: _ctx.value }), null, 16 /* FULL_PROPS */, [\"extra\"]))\n}"
+  },
+  {
+    "id": "component-303",
+    "group": "Props from an object",
+    "name": "v-bind object with event",
+    "input": "<MyComponent v-bind=\"props\" @update=\"onUpdate\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, mergeProps as _mergeProps, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, _mergeProps(_ctx.props, { onUpdate: _ctx.onUpdate }), null, 16 /* FULL_PROPS */, [\"onUpdate\"]))\n}"
+  },
+  {
+    "id": "component-304",
+    "group": "Props from an object",
+    "name": "component static class before v-bind spread",
+    "input": "<Foo class=\"a\" v-bind=\"obj\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, mergeProps as _mergeProps, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_Foo = _resolveComponent(\"Foo\")\n\n  return (_openBlock(), _createBlock(_component_Foo, _mergeProps({ class: \"a\" }, _ctx.obj), null, 16 /* FULL_PROPS */))\n}"
+  },
+  {
+    "id": "component-305",
+    "group": "Props from an object",
+    "name": "component static and dynamic around v-bind spread",
+    "input": "<Foo id=\"x\" v-bind=\"a\" :title=\"t\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, mergeProps as _mergeProps, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_Foo = _resolveComponent(\"Foo\")\n\n  return (_openBlock(), _createBlock(_component_Foo, _mergeProps({ id: \"x\" }, _ctx.a, { title: _ctx.t }), null, 16 /* FULL_PROPS */, [\"title\"]))\n}"
+  },
+  {
+    "id": "component-306",
+    "group": "Props from an object",
+    "name": "component handler before v-bind spread",
+    "input": "<Foo @click=\"fn\" v-bind=\"props\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, mergeProps as _mergeProps, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_Foo = _resolveComponent(\"Foo\")\n\n  return (_openBlock(), _createBlock(_component_Foo, _mergeProps({ onClick: _ctx.fn }, _ctx.props), null, 16 /* FULL_PROPS */, [\"onClick\"]))\n}"
+  },
+  {
+    "id": "component-307",
+    "group": "Props from an object",
+    "name": "component spread props keep override order",
+    "input": "<MyComponent v-bind=\"props\" class=\"a\" :class=\"cls\" :to=\"to\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, mergeProps as _mergeProps, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, _mergeProps(_ctx.props, {\n    class: [\"a\", _ctx.cls],\n    to: _ctx.to\n  }), null, 16 /* FULL_PROPS */, [\"class\", \"to\"]))\n}"
+  },
+  {
+    "id": "component-401",
+    "group": "Events",
+    "name": "component event handler",
+    "input": "<MyComponent @update=\"onUpdate\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, { onUpdate: _ctx.onUpdate }, null, 8 /* PROPS */, [\"onUpdate\"]))\n}"
+  },
+  {
+    "id": "component-402",
+    "group": "Events",
+    "name": "component event with argument",
+    "input": "<MyComponent @update=\"onUpdate($event)\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, {\n    onUpdate: $event => (_ctx.onUpdate($event))\n  }, null, 8 /* PROPS */, [\"onUpdate\"]))\n}"
+  },
+  {
+    "id": "component-403",
+    "group": "Events",
+    "name": "component dynamic event name",
+    "input": "<MyComponent @[event]=\"handler\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, toHandlerKey as _toHandlerKey, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, { [_toHandlerKey(_ctx.event)]: _ctx.handler }, null, 16 /* FULL_PROPS */))\n}"
+  },
+  {
+    "id": "component-404",
+    "group": "Events",
+    "name": "component multiple events",
+    "input": "<MyComponent @update=\"onUpdate\" @change=\"onChange\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, {\n    onUpdate: _ctx.onUpdate,\n    onChange: _ctx.onChange\n  }, null, 8 /* PROPS */, [\"onUpdate\", \"onChange\"]))\n}"
+  },
+  {
+    "id": "component-405",
+    "group": "Events",
+    "name": "component event modifiers",
+    "input": "<MyComponent @update.once=\"onUpdate\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, { onUpdateOnce: _ctx.onUpdate }, null, 8 /* PROPS */, [\"onUpdateOnce\"]))\n}"
+  },
+  {
+    "id": "component-406",
+    "group": "Events",
+    "name": "component with multi-line event handler",
+    "input": "<MyComponent\n  @click.stop=\"\n    hoge();\n    hoge();\n  \"\n/>",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, withModifiers as _withModifiers, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, {\n    onClick: _withModifiers($event => {\n    _ctx.hoge();\n    _ctx.hoge();\n  }, [\"stop\"])\n  }, null, 8 /* PROPS */, [\"onClick\"]))\n}"
+  },
+  {
+    "id": "component-501",
+    "group": "Children",
+    "name": "component with text content",
+    "input": "<MyComponent>content</MyComponent>",
+    "errors": [],
+    "code": "import { createTextVNode as _createTextVNode, resolveComponent as _resolveComponent, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, null, {\n    default: _withCtx(() => [\n      _createTextVNode(\"content\")\n    ]),\n    _: 1 /* STABLE */\n  }))\n}"
+  },
+  {
+    "id": "component-601",
+    "group": "With directives",
+    "name": "component with v-if",
+    "input": "<MyComponent v-if=\"show\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_ctx.show)\n    ? (_openBlock(), _createBlock(_component_MyComponent, { key: 0 }))\n    : _createCommentVNode(\"v-if\", true)\n}"
+  },
+  {
+    "id": "component-602",
+    "group": "With directives",
+    "name": "component with v-else",
+    "input": "<MyComponent v-if=\"a\" /><OtherComponent v-else />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n  const _component_OtherComponent = _resolveComponent(\"OtherComponent\")\n\n  return (_ctx.a)\n    ? (_openBlock(), _createBlock(_component_MyComponent, { key: 0 }))\n    : (_openBlock(), _createBlock(_component_OtherComponent, { key: 1 }))\n}"
+  },
+  {
+    "id": "component-603",
+    "group": "With directives",
+    "name": "component with v-for",
+    "input": "<MyComponent v-for=\"item in items\" :key=\"item.id\" />",
+    "errors": [],
+    "code": "import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, resolveComponent as _resolveComponent, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item) => {\n    return (_openBlock(), _createBlock(_component_MyComponent, {\n      key: item.id\n    }))\n  }), 128 /* KEYED_FRAGMENT */))\n}"
+  },
+  {
+    "id": "component-604",
+    "group": "With directives",
+    "name": "component with v-show",
+    "input": "<MyComponent v-show=\"visible\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, vShow as _vShow, withDirectives as _withDirectives, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return _withDirectives((_openBlock(), _createBlock(_component_MyComponent, null, null, 512 /* NEED_PATCH */)), [\n    [_vShow, _ctx.visible]\n  ])\n}"
+  },
+  {
+    "id": "component-605",
+    "group": "With directives",
+    "name": "component with custom directive",
+    "input": "<MyComponent v-focus />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, resolveDirective as _resolveDirective, withDirectives as _withDirectives, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n  const _directive_focus = _resolveDirective(\"focus\")\n\n  return _withDirectives((_openBlock(), _createBlock(_component_MyComponent, null, null, 512 /* NEED_PATCH */)), [\n    [_directive_focus]\n  ])\n}"
+  }
+]

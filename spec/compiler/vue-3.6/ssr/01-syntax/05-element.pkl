@@ -1,0 +1,42 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../vue-3.5/ssr/01-syntax/05-element.pkl"
+
+results {
+  // textarea with text
+  // <textarea>hello</textarea>
+  `element-406` = new Dynamic {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<textarea${
+          _ssrRenderAttrs(_temp0 = _attrs, "textarea")
+        }>${
+          _ssrInterpolate((_temp0 && "value" in _temp0) ? _temp0.value : "hello")
+        }</textarea>`)
+      }
+      """#
+  }
+
+  // textarea element
+  // <textarea>text content</textarea>
+  `element-411` = new Dynamic {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<textarea${
+          _ssrRenderAttrs(_temp0 = _attrs, "textarea")
+        }>${
+          _ssrInterpolate((_temp0 && "value" in _temp0) ? _temp0.value : "text content")
+        }</textarea>`)
+      }
+      """#
+  }
+}

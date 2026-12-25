@@ -1,0 +1,102 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Handlers` {
+    `101 v-on handler` = #"<button v-on:click="handler"></button>"#
+    `102 v-on shorthand` = #"<button @click="handler"></button>"#
+    `103 inline handler` = #"<button @click="count++"></button>"#
+    `104 inline with statement` = #"<button @click="count = count + 1"></button>"#
+    `105 method call` = #"<button @click="handler()"></button>"#
+    `106 method with args` = #"<button @click="handler(1, 2)"></button>"#
+    `107 sequence expression handler` = #"<button @click="foo(), bar()"></button>"#
+    `108 inline with $event` = #"<button @click="handler($event)"></button>"#
+    `109 inline $event property` = #"<button @click="handler($event.target.value)"></button>"#
+    `110 arrow function with event` = #"<button @click="e => handler(e)"></button>"#
+    `111 arrow function with multiple params` = #"<div @custom="(a, b) => handler(a, b)"></div>"#
+    `112 optional chaining call` = #"<button @click="props.onClick?.($event)"></button>"#
+    `113 inline multi-statement handler` = #"<a @click="foo();bar()"></a>"#
+    `114 inline single-statement handler` = #"<a @click="foo()"></a>"#
+    `115 multi-line inline handler` =
+      #"""
+      <button @click="hoge();
+      fuga();
+      ">Hoge</button>
+      """#
+    `116 v-on directive` = #"<div v-on:click="handler"></div>"#
+    `117 v-on shorthand on div` = #"<div @click="handler"></div>"#
+    `118 v-on multiple statements` = #"<button @click="foo(); bar()"></button>"#
+    `119 v-on arrow function with event` = #"<button @click="(e) => handler(e)"></button>"#
+    `120 inline handler with text` = #"<button @click="count++">click</button>"#
+    `121 handler with event` = #"<button @click="handler($event)">click</button>"#
+    `122 v-on no expression` = #"<div v-on:click=""></div>"#
+  }
+  `2 Event modifiers` {
+    `201 stop modifier` = #"<button @click.stop="handler"></button>"#
+    `202 prevent modifier` = #"<form @submit.prevent="onSubmit"></form>"#
+    `203 stop and prevent` = #"<button @click.stop.prevent="handler"></button>"#
+    `204 capture modifier` = #"<div @click.capture="handler"></div>"#
+    `205 once modifier` = #"<button @click.once="handler"></button>"#
+    `206 passive modifier` = #"<div @scroll.passive="onScroll"></div>"#
+    `207 self modifier` = #"<div @click.self="handler"></div>"#
+    `208 v-on with modifiers` = #"<div @click.stop.prevent="handler"></div>"#
+    `209 v-on with multiple modifiers` = #"<div @click.stop.prevent.capture="handler"></div>"#
+    `210 v-on with .once modifier` = #"<div @click.once="handler"></div>"#
+    `211 v-on with .passive modifier` = #"<div @scroll.passive="handler"></div>"#
+  }
+  `3 Key modifiers` {
+    `301 enter key` = #"<input @keyup.enter="submit">"#
+    `302 escape key` = #"<input @keyup.esc="cancel">"#
+    `303 page down key` = #"<input @keyup.page-down="next">"#
+    `304 tab key` = #"<input @keyup.tab="next">"#
+    `305 delete key` = #"<input @keyup.delete="remove">"#
+    `306 arrow keys` = #"<input @keyup.up="up" @keyup.down="down" @keyup.left="left" @keyup.right="right">"#
+    `307 key code` = #"<input @keyup.13="submit">"#
+    `308 ctrl modifier` = #"<input @keyup.ctrl.enter="submit">"#
+    `309 alt modifier` = #"<button @click.alt="handler"></button>"#
+    `310 shift modifier` = #"<button @click.shift="handler"></button>"#
+    `311 meta modifier` = #"<button @click.meta="handler"></button>"#
+    `312 exact modifier` = #"<button @click.ctrl.exact="handler"></button>"#
+    `313 v-on with .exact modifier` = #"<button @click.exact="onClick"></button>"#
+  }
+  `4 Mouse buttons` {
+    `401 left click` = #"<button @click.left="handler"></button>"#
+    `402 right click` = #"<button @click.right="handler"></button>"#
+    `403 middle click` = #"<button @click.middle="handler"></button>"#
+    `404 v-on with mouse button modifier` = #"<div @click.left="handler"></div>"#
+  }
+  `5 Several events` {
+    `501 multiple events` = #"<input @focus="onFocus" @blur="onBlur">"#
+    `502 same event different modifiers` = #"<button @click="a" @click.ctrl="b"></button>"#
+    `503 multiple v-on directives` = #"<div @click="onClick" @mouseover="onHover" @mouseleave="onLeave"></div>"#
+  }
+  `6 Dynamic events and objects` {
+    `601 dynamic event name` = #"<button @[event]="handler"></button>"#
+    `602 dynamic event with modifier` = #"<button @[event].stop="handler"></button>"#
+    `603 v-on object` = #"<button v-on="handlers"></button>"#
+    `604 v-on object with other events` = #"<button v-on="handlers" @click="extra"></button>"#
+    `605 v-on with dynamic arg` = #"<div v-on:[event]="handler"></div>"#
+    `606 v-on shorthand with dynamic arg` = #"<div @[event]="handler"></div>"#
+    `607 v-on with complex dynamic arg` = #"<div @[getEvent()]="handler"></div>"#
+    `608 v-on object on div` = #"<div v-on="handlers"></div>"#
+  }
+  `7 Event names` {
+    `701 component native event` = #"<MyComponent @click.native="onClick" />"#
+    `702 vue: vnode lifecycle hook` = #"<div @vue:mounted="fn"></div>"#
+    `703 vue: vnode hook kebab` = #"<div @vue:before-update="fn"></div>"#
+    `704 vue: vnode hook on component` = #"<MyComp @vue:updated="fn" />"#
+    `705 camelCase event on plain element preserves case` = #"<div @fooBar="fn"></div>"#
+    `706 PascalCase event on plain element preserves case` = #"<div @FooBar="fn"></div>"#
+    `707 kebab event on plain element camelizes` = #"<div @foo-bar="fn"></div>"#
+    `708 camelCase event on component camelizes` = #"<MyComp @fooBar="fn" />"#
+    `709 colon event with uppercase on element` = #"<div @update:modelValue="fn"></div>"#
+    `710 colon event lowercase on element` = #"<div @update:foo="fn"></div>"#
+    `711 camelCase event with option modifier` = #"<div @fooBar.once="fn"></div>"#
+    `712 dblclick needs hydration` = #"<div @dblclick="fn"></div>"#
+    `713 click no hydration` = #"<div @click="fn"></div>"#
+    `714 mouseover needs hydration` = #"<div @mouseover="fn"></div>"#
+  }
+  `9 Errors` {
+    `901 v-on with no handler` = "<button @click></button>"
+    `902 v-on without argument or expression` = "<div v-on></div>"
+  }
+}

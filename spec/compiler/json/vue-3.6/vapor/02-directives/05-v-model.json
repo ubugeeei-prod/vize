@@ -1,0 +1,486 @@
+[
+  {
+    "id": "v-model-101",
+    "group": "Text inputs",
+    "name": "input text",
+    "input": "<input v-model=\"msg\">",
+    "errors": [],
+    "code": "import { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyTextModel(n0, () => (_ctx.msg), _value => (_ctx.msg = _value))\n  return n0\n}"
+  },
+  {
+    "id": "v-model-102",
+    "group": "Text inputs",
+    "name": "input number",
+    "input": "<input type=\"number\" v-model=\"count\">",
+    "errors": [],
+    "code": "import { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<input type=number>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyTextModel(n0, () => (_ctx.count), _value => (_ctx.count = _value))\n  return n0\n}"
+  },
+  {
+    "id": "v-model-103",
+    "group": "Text inputs",
+    "name": "input with id",
+    "input": "<input id=\"name\" v-model=\"name\">",
+    "errors": [],
+    "code": "import { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<input id=name>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyTextModel(n0, () => (_ctx.name), _value => (_ctx.name = _value))\n  return n0\n}"
+  },
+  {
+    "id": "v-model-104",
+    "group": "Text inputs",
+    "name": "textarea",
+    "input": "<textarea v-model=\"content\"></textarea>",
+    "errors": [],
+    "code": "import { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<textarea>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyTextModel(n0, () => (_ctx.content), _value => (_ctx.content = _value))\n  return n0\n}"
+  },
+  {
+    "id": "v-model-105",
+    "group": "Text inputs",
+    "name": "textarea with placeholder",
+    "input": "<textarea v-model=\"content\" placeholder=\"Enter text\"></textarea>",
+    "errors": [],
+    "code": "import { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<textarea placeholder=\\\"Enter text\\\">\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyTextModel(n0, () => (_ctx.content), _value => (_ctx.content = _value))\n  return n0\n}"
+  },
+  {
+    "id": "v-model-106",
+    "group": "Text inputs",
+    "name": "v-model directive",
+    "input": "<input v-model=\"text\">",
+    "errors": [],
+    "code": "import { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyTextModel(n0, () => (_ctx.text), _value => (_ctx.text = _value))\n  return n0\n}"
+  },
+  {
+    "id": "v-model-107",
+    "group": "Text inputs",
+    "name": "v-model with v-bind",
+    "input": "<input v-model=\"text\" :placeholder=\"placeholder\">",
+    "errors": [],
+    "code": "import { setProp as _setProp, renderEffect as _renderEffect, applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _renderEffect(() => _setProp(n0, \"placeholder\", _ctx.placeholder))\n  _applyTextModel(n0, () => (_ctx.text), _value => (_ctx.text = _value))\n  return n0\n}"
+  },
+  {
+    "id": "v-model-201",
+    "group": "Checkbox and radio",
+    "name": "input checkbox",
+    "input": "<input type=\"checkbox\" v-model=\"checked\">",
+    "errors": [],
+    "code": "import { applyCheckboxModel as _applyCheckboxModel, template as _template } from 'vue';\nconst t0 = _template(\"<input type=checkbox>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyCheckboxModel(n0, () => (_ctx.checked), _value => (_ctx.checked = _value))\n  return n0\n}"
+  },
+  {
+    "id": "v-model-202",
+    "group": "Checkbox and radio",
+    "name": "input radio",
+    "input": "<input type=\"radio\" v-model=\"picked\" value=\"a\">",
+    "errors": [],
+    "code": "import { applyRadioModel as _applyRadioModel, template as _template } from 'vue';\nconst t0 = _template(\"<input type=radio value=a>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyRadioModel(n0, () => (_ctx.picked), _value => (_ctx.picked = _value))\n  return n0\n}"
+  },
+  {
+    "id": "v-model-203",
+    "group": "Checkbox and radio",
+    "name": "checkbox array",
+    "input": "<input type=\"checkbox\" v-model=\"checkedNames\" value=\"Jack\"><input type=\"checkbox\" v-model=\"checkedNames\" value=\"John\">",
+    "errors": [],
+    "code": "import { applyCheckboxModel as _applyCheckboxModel, template as _template } from 'vue';\nconst t0 = _template(\"<input type=checkbox value=Jack>\")\nconst t1 = _template(\"<input type=checkbox value=John>\")\n\nexport function render(_ctx) {\n  const n0 = t0()\n  const n1 = t1()\n  _applyCheckboxModel(n0, () => (_ctx.checkedNames), _value => (_ctx.checkedNames = _value))\n  _applyCheckboxModel(n1, () => (_ctx.checkedNames), _value => (_ctx.checkedNames = _value))\n  return [n0, n1]\n}"
+  },
+  {
+    "id": "v-model-204",
+    "group": "Checkbox and radio",
+    "name": "checkbox with true/false value",
+    "input": "<input type=\"checkbox\" v-model=\"toggle\" true-value=\"yes\" false-value=\"no\">",
+    "errors": [],
+    "code": "import { setAttr as _setAttr, applyCheckboxModel as _applyCheckboxModel, template as _template } from 'vue';\nconst t0 = _template(\"<input type=checkbox>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _setAttr(n0, \"true-value\", \"yes\")\n  _setAttr(n0, \"false-value\", \"no\")\n  _applyCheckboxModel(n0, () => (_ctx.toggle), _value => (_ctx.toggle = _value))\n  return n0\n}"
+  },
+  {
+    "id": "v-model-205",
+    "group": "Checkbox and radio",
+    "name": "radio group",
+    "input": "<input type=\"radio\" v-model=\"picked\" value=\"one\"><input type=\"radio\" v-model=\"picked\" value=\"two\">",
+    "errors": [],
+    "code": "import { applyRadioModel as _applyRadioModel, template as _template } from 'vue';\nconst t0 = _template(\"<input type=radio value=one>\")\nconst t1 = _template(\"<input type=radio value=two>\")\n\nexport function render(_ctx) {\n  const n0 = t0()\n  const n1 = t1()\n  _applyRadioModel(n0, () => (_ctx.picked), _value => (_ctx.picked = _value))\n  _applyRadioModel(n1, () => (_ctx.picked), _value => (_ctx.picked = _value))\n  return [n0, n1]\n}"
+  },
+  {
+    "id": "v-model-206",
+    "group": "Checkbox and radio",
+    "name": "radio with dynamic value",
+    "input": "<input type=\"radio\" v-model=\"picked\" :value=\"optionValue\">",
+    "errors": [],
+    "code": "import { setValue as _setValue, renderEffect as _renderEffect, applyRadioModel as _applyRadioModel, template as _template } from 'vue';\nconst t0 = _template(\"<input type=radio>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _renderEffect(() => _setValue(n0, _ctx.optionValue))\n  _applyRadioModel(n0, () => (_ctx.picked), _value => (_ctx.picked = _value))\n  return n0\n}"
+  },
+  {
+    "id": "v-model-207",
+    "group": "Checkbox and radio",
+    "name": "v-model on radio",
+    "input": "<input type=\"radio\" v-model=\"picked\">",
+    "errors": [],
+    "code": "import { applyRadioModel as _applyRadioModel, template as _template } from 'vue';\nconst t0 = _template(\"<input type=radio>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyRadioModel(n0, () => (_ctx.picked), _value => (_ctx.picked = _value))\n  return n0\n}"
+  },
+  {
+    "id": "v-model-301",
+    "group": "Select",
+    "name": "select",
+    "input": "<select v-model=\"selected\"><option>A</option><option>B</option></select>",
+    "errors": [],
+    "code": "import { applySelectModel as _applySelectModel, template as _template } from 'vue';\nconst t0 = _template(\"<select><option>A</option><option>B\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applySelectModel(n0, () => (_ctx.selected), _value => (_ctx.selected = _value))\n  return n0\n}"
+  },
+  {
+    "id": "v-model-302",
+    "group": "Select",
+    "name": "select multiple",
+    "input": "<select v-model=\"selected\" multiple><option>A</option><option>B</option></select>",
+    "errors": [],
+    "code": "import { applySelectModel as _applySelectModel, template as _template } from 'vue';\nconst t0 = _template(\"<select multiple><option>A</option><option>B\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applySelectModel(n0, () => (_ctx.selected), _value => (_ctx.selected = _value))\n  return n0\n}"
+  },
+  {
+    "id": "v-model-303",
+    "group": "Select",
+    "name": "select with dynamic options",
+    "input": "<select v-model=\"selected\"><option v-for=\"opt in options\" :value=\"opt.value\">{{ opt.label }}</option></select>",
+    "errors": [],
+    "code": "import { setInsertionState as _setInsertionState, txt as _txt, setValue as _setValue, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, applySelectModel as _applySelectModel, template as _template } from 'vue';\nconst t0 = _template(\"<option> \")\nconst t1 = _template(\"<select>\", 1)\n\nexport function render(_ctx) {\n  const n3 = t1()\n  _setInsertionState(n3)\n  const n0 = _createFor(() => (_ctx.options), (_for_item0) => {\n    const n2 = t0()\n    const x2 = _txt(n2)\n    _renderEffect(() => {\n      const _opt = _for_item0.value\n      _setValue(n2, _opt.value)\n      _setText(x2, _toDisplayString(_opt.label))\n    })\n    return n2\n  }, undefined, 9 /* FAST_REMOVE, IS_SINGLE_NODE */)\n  _applySelectModel(n3, () => (_ctx.selected), _value => (_ctx.selected = _value))\n  return n3\n}"
+  },
+  {
+    "id": "v-model-304",
+    "group": "Select",
+    "name": "v-model on select",
+    "input": "<select v-model=\"selected\"></select>",
+    "errors": [],
+    "code": "import { applySelectModel as _applySelectModel, template as _template } from 'vue';\nconst t0 = _template(\"<select>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applySelectModel(n0, () => (_ctx.selected), _value => (_ctx.selected = _value))\n  return n0\n}"
+  },
+  {
+    "id": "v-model-401",
+    "group": "Modifiers",
+    "name": "v-model.lazy",
+    "input": "<input v-model.lazy=\"msg\">",
+    "errors": [],
+    "code": "import { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyTextModel(n0, () => (_ctx.msg), _value => (_ctx.msg = _value), { lazy: true })\n  return n0\n}"
+  },
+  {
+    "id": "v-model-402",
+    "group": "Modifiers",
+    "name": "v-model.number",
+    "input": "<input v-model.number=\"age\">",
+    "errors": [],
+    "code": "import { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyTextModel(n0, () => (_ctx.age), _value => (_ctx.age = _value), { number: true })\n  return n0\n}"
+  },
+  {
+    "id": "v-model-403",
+    "group": "Modifiers",
+    "name": "v-model.trim",
+    "input": "<input v-model.trim=\"msg\">",
+    "errors": [],
+    "code": "import { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyTextModel(n0, () => (_ctx.msg), _value => (_ctx.msg = _value), { trim: true })\n  return n0\n}"
+  },
+  {
+    "id": "v-model-404",
+    "group": "Modifiers",
+    "name": "v-model multiple modifiers",
+    "input": "<input v-model.trim.lazy=\"msg\">",
+    "errors": [],
+    "code": "import { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyTextModel(n0, () => (_ctx.msg), _value => (_ctx.msg = _value), { trim: true, lazy: true })\n  return n0\n}"
+  },
+  {
+    "id": "v-model-405",
+    "group": "Modifiers",
+    "name": "v-model.number.lazy",
+    "input": "<input v-model.number.lazy=\"count\">",
+    "errors": [],
+    "code": "import { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyTextModel(n0, () => (_ctx.count), _value => (_ctx.count = _value), { number: true, lazy: true })\n  return n0\n}"
+  },
+  {
+    "id": "v-model-406",
+    "group": "Modifiers",
+    "name": "v-model with modifiers",
+    "input": "<input v-model.lazy.trim=\"text\">",
+    "errors": [],
+    "code": "import { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyTextModel(n0, () => (_ctx.text), _value => (_ctx.text = _value), { lazy: true, trim: true })\n  return n0\n}"
+  },
+  {
+    "id": "v-model-407",
+    "group": "Modifiers",
+    "name": "v-model with .lazy modifier",
+    "input": "<input v-model.lazy=\"text\">",
+    "errors": [],
+    "code": "import { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyTextModel(n0, () => (_ctx.text), _value => (_ctx.text = _value), { lazy: true })\n  return n0\n}"
+  },
+  {
+    "id": "v-model-408",
+    "group": "Modifiers",
+    "name": "v-model with .trim modifier",
+    "input": "<input v-model.trim=\"text\">",
+    "errors": [],
+    "code": "import { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyTextModel(n0, () => (_ctx.text), _value => (_ctx.text = _value), { trim: true })\n  return n0\n}"
+  },
+  {
+    "id": "v-model-409",
+    "group": "Modifiers",
+    "name": "v-model with .sync modifier",
+    "input": "<input v-model.sync=\"text\" />",
+    "errors": [],
+    "code": "import { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyTextModel(n0, () => (_ctx.text), _value => (_ctx.text = _value), { sync: true })\n  return n0\n}"
+  },
+  {
+    "id": "v-model-501",
+    "group": "Expressions",
+    "name": "v-model nested property",
+    "input": "<input v-model=\"form.user.name\">",
+    "errors": [],
+    "code": "import { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyTextModel(n0, () => (_ctx.form.user.name), _value => (_ctx.form.user.name = _value))\n  return n0\n}"
+  },
+  {
+    "id": "v-model-502",
+    "group": "Expressions",
+    "name": "v-model computed",
+    "input": "<input v-model=\"computedValue\">",
+    "errors": [],
+    "code": "import { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyTextModel(n0, () => (_ctx.computedValue), _value => (_ctx.computedValue = _value))\n  return n0\n}"
+  },
+  {
+    "id": "v-model-503",
+    "group": "Expressions",
+    "name": "v-model with array index",
+    "input": "<input v-model=\"items[index]\">",
+    "errors": [],
+    "code": "import { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyTextModel(n0, () => (_ctx.items[_ctx.index]), _value => (_ctx.items[_ctx.index] = _value))\n  return n0\n}"
+  },
+  {
+    "id": "v-model-504",
+    "group": "Expressions",
+    "name": "v-model with bracket notation",
+    "input": "<input v-model=\"obj[key]\">",
+    "errors": [],
+    "code": "import { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyTextModel(n0, () => (_ctx.obj[_ctx.key]), _value => (_ctx.obj[_ctx.key] = _value))\n  return n0\n}"
+  },
+  {
+    "id": "v-model-505",
+    "group": "Expressions",
+    "name": "v-model with expression",
+    "input": "<input v-model=\"form.name\">",
+    "errors": [],
+    "code": "import { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyTextModel(n0, () => (_ctx.form.name), _value => (_ctx.form.name = _value))\n  return n0\n}"
+  },
+  {
+    "id": "v-model-506",
+    "group": "Expressions",
+    "name": "v-model with multiline",
+    "input": "<input v-model=\"\n  model.foo\n\">",
+    "errors": [],
+    "code": "import { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _applyTextModel(n0, () => (\n  _ctx.model.foo\n), _value => (\n  _ctx.model.foo\n = _value))\n  return n0\n}"
+  },
+  {
+    "id": "v-model-601",
+    "group": "On components",
+    "name": "component named v-model with modifier",
+    "input": "<MyComponent v-model:title.capitalize=\"pageTitle\" />",
+    "errors": [],
+    "code": "import { createAssetComponent as _createAssetComponent } from 'vue';\n\nexport function render(_ctx) {\n  const _on_update_title = _value => (_ctx.pageTitle = _value)\n  const n0 = _createAssetComponent(\"MyComponent\", {\n    title: () => (_ctx.pageTitle),\n    \"onUpdate:title\": () => _on_update_title,\n    titleModifiers: { capitalize: true }\n  }, null, true)\n  return n0\n}"
+  },
+  {
+    "id": "v-model-602",
+    "group": "On components",
+    "name": "component custom modifier",
+    "input": "<MyComponent v-model.custom=\"value\" />",
+    "errors": [],
+    "code": "import { createAssetComponent as _createAssetComponent } from 'vue';\n\nexport function render(_ctx) {\n  const _on_update_modelValue = _value => (_ctx.value = _value)\n  const n0 = _createAssetComponent(\"MyComponent\", {\n    modelValue: () => (_ctx.value),\n    \"onUpdate:modelValue\": () => _on_update_modelValue,\n    modelModifiers: { custom: true }\n  }, null, true)\n  return n0\n}"
+  },
+  {
+    "id": "v-model-603",
+    "group": "On components",
+    "name": "dynamic v-model name",
+    "input": "<MyComponent v-model:[prop]=\"value\" />",
+    "errors": [],
+    "code": "import { createAssetComponent as _createAssetComponent } from 'vue';\n\nexport function render(_ctx) {\n  const n0 = _createAssetComponent(\"MyComponent\", { $: [\n    () => ({\n      [_ctx.prop]: _ctx.value,\n      [\"onUpdate:\" + _ctx.prop]: _value => (_ctx.value = _value)\n    })\n  ] }, null, true)\n  return n0\n}"
+  },
+  {
+    "id": "v-model-604",
+    "group": "On components",
+    "name": "dynamic v-model with modifier",
+    "input": "<MyComponent v-model:[prop].trim=\"value\" />",
+    "errors": [],
+    "code": "import { createAssetComponent as _createAssetComponent } from 'vue';\n\nexport function render(_ctx) {\n  const n0 = _createAssetComponent(\"MyComponent\", { $: [\n    () => ({\n      [_ctx.prop]: _ctx.value,\n      [\"onUpdate:\" + _ctx.prop]: _value => (_ctx.value = _value),\n      [_ctx.prop + \"Modifiers\"]: { trim: true }\n    })\n  ] }, null, true)\n  return n0\n}"
+  },
+  {
+    "id": "v-model-605",
+    "group": "On components",
+    "name": "v-model with custom arg and modifiers",
+    "input": "<MyComponent v-model:title.trim=\"pageTitle\" />",
+    "errors": [],
+    "code": "import { createAssetComponent as _createAssetComponent } from 'vue';\n\nexport function render(_ctx) {\n  const _on_update_title = _value => (_ctx.pageTitle = _value)\n  const n0 = _createAssetComponent(\"MyComponent\", {\n    title: () => (_ctx.pageTitle),\n    \"onUpdate:title\": () => _on_update_title,\n    titleModifiers: { trim: true }\n  }, null, true)\n  return n0\n}"
+  },
+  {
+    "id": "v-model-606",
+    "group": "On components",
+    "name": "multiple v-model",
+    "input": "<MyComponent v-model:first=\"firstName\" v-model:last=\"lastName\" />",
+    "errors": [],
+    "code": "import { createAssetComponent as _createAssetComponent } from 'vue';\n\nexport function render(_ctx) {\n  const _on_update_first = _value => (_ctx.firstName = _value)\n  const _on_update_last = _value => (_ctx.lastName = _value)\n  const n0 = _createAssetComponent(\"MyComponent\", {\n    first: () => (_ctx.firstName),\n    \"onUpdate:first\": () => _on_update_first,\n    last: () => (_ctx.lastName),\n    \"onUpdate:last\": () => _on_update_last\n  }, null, true)\n  return n0\n}"
+  },
+  {
+    "id": "v-model-607",
+    "group": "On components",
+    "name": "v-model on component",
+    "input": "<MyComponent v-model=\"value\" />",
+    "errors": [],
+    "code": "import { createAssetComponent as _createAssetComponent } from 'vue';\n\nexport function render(_ctx) {\n  const _on_update_modelValue = _value => (_ctx.value = _value)\n  const n0 = _createAssetComponent(\"MyComponent\", {\n    modelValue: () => (_ctx.value),\n    \"onUpdate:modelValue\": () => _on_update_modelValue\n  }, null, true)\n  return n0\n}"
+  },
+  {
+    "id": "v-model-608",
+    "group": "On components",
+    "name": "named v-model",
+    "input": "<MyComponent v-model:title=\"pageTitle\" />",
+    "errors": [],
+    "code": "import { createAssetComponent as _createAssetComponent } from 'vue';\n\nexport function render(_ctx) {\n  const _on_update_title = _value => (_ctx.pageTitle = _value)\n  const n0 = _createAssetComponent(\"MyComponent\", {\n    title: () => (_ctx.pageTitle),\n    \"onUpdate:title\": () => _on_update_title\n  }, null, true)\n  return n0\n}"
+  },
+  {
+    "id": "v-model-609",
+    "group": "On components",
+    "name": "two v-model",
+    "input": "<MyComponent v-model:first=\"a\" v-model:second=\"b\" />",
+    "errors": [],
+    "code": "import { createAssetComponent as _createAssetComponent } from 'vue';\n\nexport function render(_ctx) {\n  const _on_update_first = _value => (_ctx.a = _value)\n  const _on_update_second = _value => (_ctx.b = _value)\n  const n0 = _createAssetComponent(\"MyComponent\", {\n    first: () => (_ctx.a),\n    \"onUpdate:first\": () => _on_update_first,\n    second: () => (_ctx.b),\n    \"onUpdate:second\": () => _on_update_second\n  }, null, true)\n  return n0\n}"
+  },
+  {
+    "id": "v-model-610",
+    "group": "On components",
+    "name": "v-model with modifier",
+    "input": "<MyComponent v-model.trim=\"value\" />",
+    "errors": [],
+    "code": "import { createAssetComponent as _createAssetComponent } from 'vue';\n\nexport function render(_ctx) {\n  const _on_update_modelValue = _value => (_ctx.value = _value)\n  const n0 = _createAssetComponent(\"MyComponent\", {\n    modelValue: () => (_ctx.value),\n    \"onUpdate:modelValue\": () => _on_update_modelValue,\n    modelModifiers: { trim: true }\n  }, null, true)\n  return n0\n}"
+  },
+  {
+    "id": "v-model-611",
+    "group": "On components",
+    "name": "v-model with multiple modifiers",
+    "input": "<MyComponent v-model.trim.lazy=\"value\" />",
+    "errors": [],
+    "code": "import { createAssetComponent as _createAssetComponent } from 'vue';\n\nexport function render(_ctx) {\n  const _on_update_modelValue = _value => (_ctx.value = _value)\n  const n0 = _createAssetComponent(\"MyComponent\", {\n    modelValue: () => (_ctx.value),\n    \"onUpdate:modelValue\": () => _on_update_modelValue,\n    modelModifiers: { trim: true, lazy: true }\n  }, null, true)\n  return n0\n}"
+  },
+  {
+    "id": "v-model-901",
+    "group": "Errors",
+    "name": "v-model no expression",
+    "input": "<input v-model />",
+    "errors": [
+      {
+        "code": "X_V_MODEL_NO_EXPRESSION",
+        "message": "v-model is missing expression.",
+        "start": 7,
+        "end": 14
+      }
+    ]
+  },
+  {
+    "id": "v-model-902",
+    "group": "Errors",
+    "name": "v-model malformed expression",
+    "input": "<input v-model=\"a + b\" />",
+    "errors": [
+      {
+        "code": "X_V_MODEL_MALFORMED_EXPRESSION",
+        "message": "v-model value must be a valid JavaScript member expression.",
+        "start": 16,
+        "end": 21
+      }
+    ]
+  },
+  {
+    "id": "v-model-903",
+    "group": "Errors",
+    "name": "v-model empty expression",
+    "input": "<input v-model=\"\" />",
+    "errors": [
+      {
+        "code": "X_V_MODEL_MALFORMED_EXPRESSION",
+        "message": "v-model value must be a valid JavaScript member expression.",
+        "start": 16,
+        "end": 16
+      }
+    ]
+  },
+  {
+    "id": "v-model-904",
+    "group": "Errors",
+    "name": "v-model invalid expression: function call",
+    "input": "<input v-model=\"foo()\" />",
+    "errors": [
+      {
+        "code": "X_V_MODEL_MALFORMED_EXPRESSION",
+        "message": "v-model value must be a valid JavaScript member expression.",
+        "start": 16,
+        "end": 21
+      }
+    ]
+  },
+  {
+    "id": "v-model-905",
+    "group": "Errors",
+    "name": "v-model invalid expression: unary",
+    "input": "<input v-model=\"!a\" />",
+    "errors": [
+      {
+        "code": "X_V_MODEL_MALFORMED_EXPRESSION",
+        "message": "v-model value must be a valid JavaScript member expression.",
+        "start": 16,
+        "end": 18
+      }
+    ]
+  },
+  {
+    "id": "v-model-906",
+    "group": "Errors",
+    "name": "v-model on v-for scope variable",
+    "input": "<div v-for=\"item in items\"><input v-model=\"item\" /></div>",
+    "errors": [
+      {
+        "code": "X_V_MODEL_ON_SCOPE_VARIABLE",
+        "message": "v-model cannot be used on v-for or v-slot scope variables because they are not writable.",
+        "start": 43,
+        "end": 47
+      }
+    ]
+  },
+  {
+    "id": "v-model-907",
+    "group": "Errors",
+    "name": "v-model on props element",
+    "input": "<div v-model:foo=\"bar\"></div>",
+    "errors": [
+      {
+        "code": "X_V_MODEL_ARG_ON_ELEMENT",
+        "message": "v-model argument is not supported on plain elements.",
+        "start": 13,
+        "end": 16
+      },
+      {
+        "code": "X_V_MODEL_ON_INVALID_ELEMENT",
+        "message": "v-model can only be used on <input>, <textarea> and <select> elements.",
+        "start": 5,
+        "end": 22
+      }
+    ]
+  },
+  {
+    "id": "v-model-908",
+    "group": "Errors",
+    "name": "v-model argument on native element",
+    "input": "<input v-model:value=\"bar\" />",
+    "errors": [
+      {
+        "code": "X_V_MODEL_ARG_ON_ELEMENT",
+        "message": "v-model argument is not supported on plain elements.",
+        "start": 15,
+        "end": 20
+      }
+    ]
+  },
+  {
+    "id": "v-model-909",
+    "group": "Errors",
+    "name": "v-model on file input",
+    "input": "<input type=\"file\" v-model=\"file\" />",
+    "errors": [
+      {
+        "code": "X_V_MODEL_ON_FILE_INPUT_ELEMENT",
+        "message": "v-model cannot be used on file inputs since they are read-only. Use a v-on:change listener instead.",
+        "start": 19,
+        "end": 33
+      }
+    ]
+  }
+]

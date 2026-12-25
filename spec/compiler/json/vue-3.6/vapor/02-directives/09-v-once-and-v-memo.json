@@ -1,0 +1,218 @@
+[
+  {
+    "id": "v-once-and-v-memo-101",
+    "group": "v-once",
+    "name": "simple v-once",
+    "input": "<div v-once>static</div>",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<div>static\", 3)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-102",
+    "group": "v-once",
+    "name": "v-once with binding",
+    "input": "<div v-once :class=\"cls\">content</div>",
+    "errors": [],
+    "code": "import { setClass as _setClass, template as _template } from 'vue';\nconst t0 = _template(\"<div>content\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _setClass(n0, _ctx.cls)\n  return n0\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-103",
+    "group": "v-once",
+    "name": "v-once on component",
+    "input": "<MyComponent v-once />",
+    "errors": [],
+    "code": "import { createAssetComponent as _createAssetComponent } from 'vue';\n\nexport function render(_ctx) {\n  const n0 = _createAssetComponent(\"MyComponent\", null, null, true, true)\n  return n0\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-104",
+    "group": "v-once",
+    "name": "v-once on template",
+    "input": "<template v-once><div>A</div><div>B</div></template>",
+    "errors": [],
+    "code": "import { createPlainElement as _createPlainElement, setInsertionState as _setInsertionState, insert as _insert, template as _template } from 'vue';\nconst t0 = _template(\"<div>A</div>\", 2)\nconst t1 = _template(\"<div>B\", 2)\n\nexport function render(_ctx) {\n  const n2 = _createPlainElement(\"template\", null, null, true, true)\n  _setInsertionState(n2)\n  const n0 = t0()\n  _insert(n0, n2)\n  _setInsertionState(n2, 1)\n  const n1 = t1()\n  _insert(n1, n2)\n  return n2\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-105",
+    "group": "v-once",
+    "name": "v-once with nested dynamic",
+    "input": "<div v-once><span :class=\"cls\">{{ msg }}</span></div>",
+    "errors": [],
+    "code": "import { child as _child, txt as _txt, toDisplayString as _toDisplayString, setText as _setText, setClass as _setClass, template as _template } from 'vue';\nconst t0 = _template(\"<div><span> \", 1)\n\nexport function render(_ctx) {\n  const n1 = t0()\n  const n0 = _child(n1)\n  const x0 = _txt(n0)\n  _setText(x0, _toDisplayString(_ctx.msg))\n  _setClass(n0, _ctx.cls)\n  return n1\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-106",
+    "group": "v-once",
+    "name": "v-once inside v-for",
+    "input": "<div v-for=\"item in items\" :key=\"item.id\"><span v-once>{{ item.static }}</span></div>",
+    "errors": [],
+    "code": "import { child as _child, txt as _txt, toDisplayString as _toDisplayString, setText as _setText, createFor as _createFor, template as _template } from 'vue';\nconst t0 = _template(\"<div><span> \")\n\nexport function render(_ctx) {\n  const n0 = _createFor(() => (_ctx.items), (_for_item0) => {\n    const n3 = t0()\n    const n2 = _child(n3)\n    const x2 = _txt(n2)\n    _setText(x2, _toDisplayString(_for_item0.value.static))\n    return n3\n  }, (item) => (item.id), 8 /* IS_SINGLE_NODE */)\n  return n0\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-107",
+    "group": "v-once",
+    "name": "v-once",
+    "input": "<div v-once>{{ msg }}</div>",
+    "errors": [],
+    "code": "import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _setText(x0, _toDisplayString(_ctx.msg))\n  return n0\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-108",
+    "group": "v-once",
+    "name": "v-once directive",
+    "input": "<div v-once></div>",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 3)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-109",
+    "group": "v-once",
+    "name": "v-once with content",
+    "input": "<div v-once>{{ staticContent }}</div>",
+    "errors": [],
+    "code": "import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _setText(x0, _toDisplayString(_ctx.staticContent))\n  return n0\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-110",
+    "group": "v-once",
+    "name": "v-once with children",
+    "input": "<div v-once><span>{{ value }}</span></div>",
+    "errors": [],
+    "code": "import { child as _child, txt as _txt, toDisplayString as _toDisplayString, setText as _setText, template as _template } from 'vue';\nconst t0 = _template(\"<div><span> \", 1)\n\nexport function render(_ctx) {\n  const n1 = t0()\n  const n0 = _child(n1)\n  const x0 = _txt(n0)\n  _setText(x0, _toDisplayString(_ctx.value))\n  return n1\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-111",
+    "group": "v-once",
+    "name": "v-once with v-show",
+    "input": "<div v-once v-show=\"visible\">static</div>",
+    "errors": [],
+    "code": "import { applyVShow as _applyVShow, withOnce as _withOnce, template as _template } from 'vue';\nconst t0 = _template(\"<div>static\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _withOnce(() => _applyVShow(n0, () => (_ctx.visible)))\n  return n0\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-201",
+    "group": "v-memo",
+    "name": "basic v-memo",
+    "input": "<div v-memo=\"[value]\">{{ computed }}</div>",
+    "errors": [],
+    "code": "import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _renderEffect(() => _setText(x0, _toDisplayString(_ctx.computed)))\n  return n0\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-202",
+    "group": "v-memo",
+    "name": "v-memo multiple deps",
+    "input": "<div v-memo=\"[a, b, c]\">{{ result }}</div>",
+    "errors": [],
+    "code": "import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _renderEffect(() => _setText(x0, _toDisplayString(_ctx.result)))\n  return n0\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-203",
+    "group": "v-memo",
+    "name": "v-memo empty array",
+    "input": "<div v-memo=\"[]\">static</div>",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<div>static\", 3)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-204",
+    "group": "v-memo",
+    "name": "v-memo on component",
+    "input": "<MyComponent v-memo=\"[prop]\" :prop=\"prop\" />",
+    "errors": [],
+    "code": "import { createAssetComponent as _createAssetComponent } from 'vue';\n\nexport function render(_ctx) {\n  const n0 = _createAssetComponent(\"MyComponent\", { prop: () => (_ctx.prop) }, null, true)\n  return n0\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-205",
+    "group": "v-memo",
+    "name": "v-memo in v-for",
+    "input": "<div v-for=\"item in items\" :key=\"item.id\" v-memo=\"[item.selected]\">{{ item.name }}</div>",
+    "errors": [],
+    "code": "import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';\nconst t0 = _template(\"<div> \")\n\nexport function render(_ctx) {\n  const n0 = _createFor(() => (_ctx.items), (_for_item0) => {\n    const n2 = t0()\n    const x2 = _txt(n2)\n    _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value.name)))\n    return n2\n  }, (item) => (item.id), 8 /* IS_SINGLE_NODE */)\n  return n0\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-206",
+    "group": "v-memo",
+    "name": "v-memo with complex expression",
+    "input": "<div v-for=\"item in items\" :key=\"item.id\" v-memo=\"[item.id === selected]\">{{ item.name }}</div>",
+    "errors": [],
+    "code": "import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';\nconst t0 = _template(\"<div> \")\n\nexport function render(_ctx) {\n  const n0 = _createFor(() => (_ctx.items), (_for_item0) => {\n    const n2 = t0()\n    const x2 = _txt(n2)\n    _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value.name)))\n    return n2\n  }, (item) => (item.id), 8 /* IS_SINGLE_NODE */)\n  return n0\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-207",
+    "group": "v-memo",
+    "name": "v-memo with optional chaining",
+    "input": "<div v-memo=\"[item?.id]\">{{ item?.name }}</div>",
+    "errors": [],
+    "code": "import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _renderEffect(() => _setText(x0, _toDisplayString(_ctx.item?.name)))\n  return n0\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-208",
+    "group": "v-memo",
+    "name": "v-memo on template",
+    "input": "<template v-memo=\"[value]\"><div>A</div><div>B</div></template>",
+    "errors": [],
+    "code": "import { createPlainElement as _createPlainElement, setInsertionState as _setInsertionState, insert as _insert, template as _template } from 'vue';\nconst t0 = _template(\"<div>A</div>\", 2)\nconst t1 = _template(\"<div>B\", 2)\n\nexport function render(_ctx) {\n  const n2 = _createPlainElement(\"template\", null, null, true)\n  _setInsertionState(n2)\n  const n0 = t0()\n  _insert(n0, n2)\n  _setInsertionState(n2, 1)\n  const n1 = t1()\n  _insert(n1, n2)\n  return n2\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-209",
+    "group": "v-memo",
+    "name": "v-memo in v-for without key",
+    "input": "<li v-for=\"item in items\" v-memo=\"[item.id]\">{{ item }}</li>",
+    "errors": [],
+    "code": "import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';\nconst t0 = _template(\"<li> \")\n\nexport function render(_ctx) {\n  const n0 = _createFor(() => (_ctx.items), (_for_item0) => {\n    const n2 = t0()\n    const x2 = _txt(n2)\n    _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value)))\n    return n2\n  }, undefined, 8 /* IS_SINGLE_NODE */)\n  return n0\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-210",
+    "group": "v-memo",
+    "name": "v-memo",
+    "input": "<div v-memo=\"[id]\">{{ msg }}</div>",
+    "errors": [],
+    "code": "import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _renderEffect(() => _setText(x0, _toDisplayString(_ctx.msg)))\n  return n0\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-211",
+    "group": "v-memo",
+    "name": "v-memo directive",
+    "input": "<div v-memo=\"[value]\"></div>",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 3)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-212",
+    "group": "v-memo",
+    "name": "v-memo with multiple dependencies",
+    "input": "<div v-memo=\"[a, b, c]\"></div>",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 3)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-213",
+    "group": "v-memo",
+    "name": "v-memo empty array, empty element",
+    "input": "<div v-memo=\"[]\"></div>",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 3)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-214",
+    "group": "v-memo",
+    "name": "v-memo with v-for",
+    "input": "<div v-for=\"item in items\" :key=\"item.id\" v-memo=\"[item.selected]\"></div>",
+    "errors": [],
+    "code": "import { createFor as _createFor, template as _template } from 'vue';\nconst t0 = _template(\"<div>\")\n\nexport function render(_ctx) {\n  const n0 = _createFor(() => (_ctx.items), (_for_item0) => {\n    const n2 = t0()\n    return n2\n  }, (item) => (item.id), 8 /* IS_SINGLE_NODE */)\n  return n0\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-215",
+    "group": "v-memo",
+    "name": "v-memo without array",
+    "input": "<div v-memo=\"foo\"></div>",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 3)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "v-once-and-v-memo-216",
+    "group": "v-memo",
+    "name": "v-memo on v-for without key",
+    "input": "<div v-for=\"item in items\" v-memo=\"[item]\"></div>",
+    "errors": [],
+    "code": "import { createFor as _createFor, template as _template } from 'vue';\nconst t0 = _template(\"<div>\")\n\nexport function render(_ctx) {\n  const n0 = _createFor(() => (_ctx.items), (_for_item0) => {\n    const n2 = t0()\n    return n2\n  }, undefined, 8 /* IS_SINGLE_NODE */)\n  return n0\n}"
+  }
+]

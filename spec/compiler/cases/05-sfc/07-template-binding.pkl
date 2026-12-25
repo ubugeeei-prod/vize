@@ -1,0 +1,459 @@
+amends "../../Topic.pkl"
+
+kind = "component"
+
+groups {
+  `1 Refs` {
+    `101 template with v-model on ref` =
+      #"""
+      <script setup>
+      import { ref } from 'vue'
+      const msg = ref('')
+      </script>
+
+      <template>
+        <input v-model="msg">
+      </template>
+
+      """#
+    `102 template with event handler` =
+      #"""
+      <script setup>
+      import { ref } from 'vue'
+      const count = ref(0)
+      const increment = () => count.value++
+      </script>
+
+      <template>
+        <button @click="increment">{{ count }}</button>
+      </template>
+
+      """#
+    `103 nested v-if with ref should not duplicate .value` =
+      #"""
+      <script setup lang="ts">
+      import { ref } from 'vue';
+      const mode = ref<'a' | 'b'>('a');
+      </script>
+
+      <template>
+        <div>
+          <template v-if="true">
+            <div v-if="true">
+              <button :class="{ active: mode === 'a' }" @click="mode = 'b'">Test</button>
+            </div>
+            <div v-else-if="false">
+              <span>Alt</span>
+            </div>
+          </template>
+        </div>
+      </template>
+
+      """#
+    `104 v-else-if chain with ref bindings` =
+      #"""
+      <script setup lang="ts">
+      import { ref, computed } from 'vue';
+      const output = ref<{ code: string } | null>({ code: 'test' });
+      const activeTab = ref<'code' | 'ast' | 'helpers' | 'sfc'>('code');
+      const isTypeScript = computed(() => true);
+      const codeViewMode = ref<'ts' | 'js'>('ts');
+      </script>
+
+      <template>
+        <div>
+          <template v-if="output">
+            <div v-if="activeTab === 'code'" class="code-output">
+              <div v-if="isTypeScript" class="code-mode-toggle">
+                <button :class="['btn', { active: codeViewMode === 'ts' }]" @click="codeViewMode = 'ts'">TS</button>
+                <button :class="['btn', { active: codeViewMode === 'js' }]" @click="codeViewMode = 'js'">JS</button>
+              </div>
+            </div>
+            <div v-else-if="activeTab === 'ast'" class="ast-output">
+              <h4>AST</h4>
+            </div>
+            <div v-else-if="activeTab === 'helpers'" class="helpers-output">
+              <h4>Helpers</h4>
+            </div>
+            <div v-else-if="activeTab === 'sfc'" class="sfc-output">
+              <h4>SFC</h4>
+            </div>
+          </template>
+        </div>
+      </template>
+
+      """#
+    `105 v-model on component with ref binding should not duplicate .value` =
+      #"""
+      <script setup lang="ts">
+      import { ref } from 'vue';
+      import MyInput from './MyInput.vue';
+      const message = ref('hello');
+      </script>
+
+      <template>
+        <MyInput v-model="message" />
+      </template>
+
+      """#
+    `106 v-model with named prop on component with ref binding` =
+      #"""
+      <script setup lang="ts">
+      import { ref } from 'vue';
+      import MyEditor from './MyEditor.vue';
+      const content = ref('');
+      const title = ref('Untitled');
+      </script>
+
+      <template>
+        <MyEditor v-model="content" v-model:title="title" />
+      </template>
+
+      """#
+    `107 multiple v-model bindings on component with refs` =
+      #"""
+      <script setup lang="ts">
+      import { ref } from 'vue';
+      import Dialog from './Dialog.vue';
+      const isOpen = ref(false);
+      const formValue = ref('');
+      </script>
+
+      <template>
+        <Dialog v-model="isOpen" v-model:value="formValue" />
+      </template>
+
+      """#
+    `108 v-if with v-model on input` =
+      #"""
+      <script setup>
+      import { ref } from 'vue'
+      const show = ref(true)
+      const text = ref('')
+      </script>
+
+      <template>
+        <input v-if="show" v-model="text" />
+      </template>
+
+      """#
+    `109 v-if with v-model on component` =
+      #"""
+      <script setup>
+      import { ref } from 'vue'
+      import MyInput from './MyInput.vue'
+      const visible = ref(true)
+      const value = ref('')
+      </script>
+
+      <template>
+        <MyInput v-if="visible" v-model="value" />
+      </template>
+
+      """#
+    `110 v-model on native input with ref` =
+      #"""
+      <script setup>
+      import { ref } from 'vue'
+      const inputValue = ref('')
+      </script>
+
+      <template>
+        <input v-model="inputValue" />
+      </template>
+
+      """#
+    `111 v-model on select with ref` =
+      #"""
+      <script setup>
+      import { ref } from 'vue'
+      const selected = ref('option1')
+      </script>
+
+      <template>
+        <select v-model="selected">
+          <option value="option1">Option 1</option>
+          <option value="option2">Option 2</option>
+        </select>
+      </template>
+
+      """#
+  }
+  `2 Handlers` {
+    `201 template with inline handler` =
+      #"""
+      <script setup>
+      import { ref } from 'vue'
+      const count = ref(0)
+      </script>
+
+      <template>
+        <button @click="count++">{{ count }}</button>
+      </template>
+
+      """#
+    `202 ES6 shorthand in event handler object` =
+      #"""
+      <script setup>
+      import { ref } from 'vue'
+      const foo = ref('value')
+      const bar = ref(123)
+      </script>
+
+      <template>
+        <div @click="handleEvent({ foo, bar })">Test</div>
+      </template>
+
+      """#
+    `203 SetupLet assignment in click handler` =
+      #"""
+      <script setup>
+      let count = $ref(0)
+      </script>
+
+      <template>
+        <button @click="count = count + 1">{{ count }}</button>
+      </template>
+
+      """#
+    `204 let variable increment in handler` =
+      #"""
+      <script setup>
+      let value = $ref(10)
+      </script>
+
+      <template>
+        <button @click="value++">{{ value }}</button>
+      </template>
+
+      """#
+    `205 component event member expression handler is invoked` =
+      #"""
+      <script setup>
+      const actionHandler = useActionHandler()
+      </script>
+
+      <template>
+        <ActionPanel @selectItem="actionHandler.selectItem" />
+      </template>
+
+      """#
+    `206 component event rest params stay local` =
+      #"""
+      <script setup>
+      const emit = defineEmits(['update'])
+      </script>
+
+      <template>
+        <Child
+          @update="(...$args) => emit('update', ...$args)"
+          @change="(...args) => emit('update', ...args)"
+        />
+      </template>
+
+      """#
+    `207 multiline arrow function in event handler` =
+      #"""
+      <script setup>
+      import { ref } from 'vue'
+      const count = ref(0)
+      </script>
+
+      <template>
+        <button @click="() => {
+          const newValue = count.value + 1;
+          count.value = newValue;
+          console.log('incremented');
+        }">Increment</button>
+      </template>
+
+      """#
+    `208 arrow function with multiple statements in v-for` =
+      #"""
+      <script setup>
+      import { ref } from 'vue'
+      const items = ref([{ id: 1, value: 0 }])
+      </script>
+
+      <template>
+        <div v-for="item in items" :key="item.id">
+          <button @click="() => {
+            item.value++;
+            console.log(item.id);
+          }">{{ item.value }}</button>
+        </div>
+      </template>
+
+      """#
+  }
+  `3 Props, class and style` {
+    `301 ES6 shorthand in computed style` =
+      #"""
+      <script setup>
+      import { ref } from 'vue'
+      const width = ref(100)
+      const height = ref(50)
+      </script>
+
+      <template>
+        <div :style="{ width, height }">Styled</div>
+      </template>
+
+      """#
+    `302 ES6 shorthand in v-bind object` =
+      #"""
+      <script setup>
+      import { ref } from 'vue'
+      const disabled = ref(false)
+      const type = ref('button')
+      </script>
+
+      <template>
+        <button v-bind="{ disabled, type }">Click</button>
+      </template>
+
+      """#
+    `303 ES6 shorthand mixed with regular properties` =
+      #"""
+      <script setup>
+      import { ref } from 'vue'
+      const name = ref('test')
+      </script>
+
+      <template>
+        <MyComponent :options="{ name, extra: 'value' }" />
+      </template>
+
+      """#
+    `304 dynamic asset URL with import meta url` =
+      #"""
+      <script setup>
+      const getBrandLogoUrl = (type, theme) => {
+        return new URL(`../../assets/logos/brand_${type}_${theme}.svg`, import.meta.url).href
+      }
+      </script>
+
+      <template>
+        <img :src="getBrandLogoUrl('alpha', 'light')" alt="brand logo" />
+      </template>
+
+      """#
+    `305 v if branch keeps maybe ref style patch flag` =
+      #"""
+      <script setup lang="ts">
+      import { ref } from 'vue'
+
+      const show = ref(true)
+      const floatingStyles = ref({ left: '10px', top: '20px' })
+      </script>
+
+      <template>
+        <div v-if="show" :style="floatingStyles"></div>
+      </template>
+
+      """#
+    `306 template ref with dynamic props in v if branch` =
+      #"""
+      <script setup lang="ts">
+      import { computed, ref } from 'vue'
+      const reference = ref<HTMLElement>()
+      const floating = ref<HTMLElement>()
+      const isOpen = ref(true)
+      const klass = computed(() => 'x')
+      const styles = computed(() => ({ left: '0px', top: '0px' }))
+      function toggle() {}
+      </script>
+
+      <template>
+        <button
+          v-if="isOpen"
+          ref="reference"
+          :id="isOpen ? 'open' : undefined"
+          class="base"
+          :class="klass"
+          @click="toggle"
+        >
+          open
+        </button>
+        <div
+          v-if="isOpen"
+          ref="floating"
+          :style="styles"
+        >
+          panel
+        </div>
+      </template>
+
+      """#
+    `307 v-if with component props` =
+      #"""
+      <script setup>
+      import PatinaPlayground from './PatinaPlayground.vue'
+      const show = true
+      const compiler = {}
+      </script>
+
+      <template>
+        <template v-if="show">
+          <PatinaPlayground :compiler="compiler" />
+        </template>
+      </template>
+
+      """#
+    `308 v-if with v-bind object spread` =
+      #"""
+      <script setup>
+      import { ref, computed } from 'vue'
+      import Button from './Button.vue'
+      const isActive = ref(true)
+      const buttonProps = computed(() => ({ disabled: false, type: 'primary' }))
+      </script>
+
+      <template>
+        <Button v-if="isActive" v-bind="buttonProps" @click="handleClick">
+          Click me
+        </Button>
+      </template>
+
+      """#
+    `309 v-else-if with v-bind object spread` =
+      #"""
+      <script setup>
+      import { ref } from 'vue'
+      import Icon from './Icon.vue'
+      const mode = ref('edit')
+      const iconProps = { size: 24, color: 'blue' }
+      </script>
+
+      <template>
+        <Icon v-if="mode === 'view'" name="eye" />
+        <Icon v-else-if="mode === 'edit'" v-bind="iconProps" name="pencil" />
+        <Icon v-else name="default" />
+      </template>
+
+      """#
+    `310 static string with newline` =
+      #"""
+      <script setup>
+      const multiline = `Line 1
+      Line 2
+      Line 3`
+      </script>
+
+      <template>
+        <pre>{{ multiline }}</pre>
+      </template>
+
+      """#
+    `311 attribute with special characters` =
+      #"""
+      <script setup>
+      </script>
+
+      <template>
+        <div title="Hello &quot;World&quot;">Content</div>
+      </template>
+
+      """#
+  }
+}

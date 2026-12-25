@@ -1,0 +1,759 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/02-directives/03-v-if.pkl")
+
+results {
+  // simple v-if
+  // <div v-if="show"></div>
+  `v-if-101` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (_ctx.show) {
+          _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+        } else {
+          _push(`<!---->`)
+        }
+      }
+      """#
+  }
+
+  // v-if with content
+  // <div v-if="show">content</div>
+  `v-if-102` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (_ctx.show) {
+          _push(`<div${_ssrRenderAttrs(_attrs)}>content</div>`)
+        } else {
+          _push(`<!---->`)
+        }
+      }
+      """#
+  }
+
+  // v-if with interpolation
+  // <div v-if="show">{{ msg }}</div>
+  `v-if-103` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (_ctx.show) {
+          _push(`<div${
+            _ssrRenderAttrs(_attrs)
+          }>${
+            _ssrInterpolate(_ctx.msg)
+          }</div>`)
+        } else {
+          _push(`<!---->`)
+        }
+      }
+      """#
+  }
+
+  // v-if on template
+  // <template v-if="show"><div>A</div><div>B</div></template>
+  `v-if-104` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (_ctx.show) {
+          _push(`<!--[--><div>A</div><div>B</div><!--]-->`)
+        } else {
+          _push(`<!---->`)
+        }
+      }
+      """
+  }
+
+  // v-if on template with multiple children
+  // <template v-if="show"><span>1</span><span>2</span><span>3</span></template>
+  `v-if-105` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (_ctx.show) {
+          _push(`<!--[--><span>1</span><span>2</span><span>3</span><!--]-->`)
+        } else {
+          _push(`<!---->`)
+        }
+      }
+      """
+  }
+
+  // v-if with v-else
+  // <div v-if="show">yes</div><div v-else>no</div>
+  `v-if-201` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (_ctx.show) {
+          _push(`<div${_ssrRenderAttrs(_attrs)}>yes</div>`)
+        } else {
+          _push(`<div${_ssrRenderAttrs(_attrs)}>no</div>`)
+        }
+      }
+      """#
+  }
+
+  // v-if/v-else on components
+  // <Foo v-if="show" /><Bar v-else />
+  `v-if-202` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_Foo = _resolveComponent("Foo")
+        const _component_Bar = _resolveComponent("Bar")
+
+        if (_ctx.show) {
+          _push(_ssrRenderComponent(_component_Foo, _attrs, null, _parent))
+        } else {
+          _push(_ssrRenderComponent(_component_Bar, _attrs, null, _parent))
+        }
+      }
+      """#
+  }
+
+  // v-if/v-else-if on components
+  // <Foo v-if="a" /><Bar v-else-if="b" /><Baz v-else />
+  `v-if-203` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_Foo = _resolveComponent("Foo")
+        const _component_Bar = _resolveComponent("Bar")
+        const _component_Baz = _resolveComponent("Baz")
+
+        if (_ctx.a) {
+          _push(_ssrRenderComponent(_component_Foo, _attrs, null, _parent))
+        } else if (_ctx.b) {
+          _push(_ssrRenderComponent(_component_Bar, _attrs, null, _parent))
+        } else {
+          _push(_ssrRenderComponent(_component_Baz, _attrs, null, _parent))
+        }
+      }
+      """#
+  }
+
+  // v-if/v-else same element
+  // <div v-if="show">A</div><div v-else>B</div>
+  `v-if-204` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (_ctx.show) {
+          _push(`<div${_ssrRenderAttrs(_attrs)}>A</div>`)
+        } else {
+          _push(`<div${_ssrRenderAttrs(_attrs)}>B</div>`)
+        }
+      }
+      """#
+  }
+
+  // v-if/v-else-if/v-else
+  // <div v-if="a">A</div><div v-else-if="b">B</div><div v-else>C</div>
+  `v-if-205` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (_ctx.a) {
+          _push(`<div${_ssrRenderAttrs(_attrs)}>A</div>`)
+        } else if (_ctx.b) {
+          _push(`<div${_ssrRenderAttrs(_attrs)}>B</div>`)
+        } else {
+          _push(`<div${_ssrRenderAttrs(_attrs)}>C</div>`)
+        }
+      }
+      """#
+  }
+
+  // multiple v-else-if
+  // <div v-if="a">A</div><div v-else-if="b">B</div><div v-else-if="c">C</div><div v-else>D</div>
+  `v-if-206` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (_ctx.a) {
+          _push(`<div${_ssrRenderAttrs(_attrs)}>A</div>`)
+        } else if (_ctx.b) {
+          _push(`<div${_ssrRenderAttrs(_attrs)}>B</div>`)
+        } else if (_ctx.c) {
+          _push(`<div${_ssrRenderAttrs(_attrs)}>C</div>`)
+        } else {
+          _push(`<div${_ssrRenderAttrs(_attrs)}>D</div>`)
+        }
+      }
+      """#
+  }
+
+  // v-else-if without v-else
+  // <div v-if="a">A</div><div v-else-if="b">B</div>
+  `v-if-207` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (_ctx.a) {
+          _push(`<div${_ssrRenderAttrs(_attrs)}>A</div>`)
+        } else if (_ctx.b) {
+          _push(`<div${_ssrRenderAttrs(_attrs)}>B</div>`)
+        } else {
+          _push(`<!---->`)
+        }
+      }
+      """#
+  }
+
+  // v-if/v-else on template
+  // <template v-if="show"><div>yes</div></template><template v-else><div>no</div></template>
+  `v-if-208` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (_ctx.show) {
+          _push(`<div${_ssrRenderAttrs(_attrs)}>yes</div>`)
+        } else {
+          _push(`<div${_ssrRenderAttrs(_attrs)}>no</div>`)
+        }
+      }
+      """#
+  }
+
+  // v-if with logical expression
+  // <div v-if="a && b">both</div>
+  `v-if-301` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (_ctx.a && _ctx.b) {
+          _push(`<div${_ssrRenderAttrs(_attrs)}>both</div>`)
+        } else {
+          _push(`<!---->`)
+        }
+      }
+      """#
+  }
+
+  // v-if with comparison
+  // <div v-if="count > 0">positive</div>
+  `v-if-302` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (_ctx.count > 0) {
+          _push(`<div${_ssrRenderAttrs(_attrs)}>positive</div>`)
+        } else {
+          _push(`<!---->`)
+        }
+      }
+      """#
+  }
+
+  // v-if with ternary in content
+  // <div v-if="show">{{ ok ? "yes" : "no" }}</div>
+  `v-if-303` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (_ctx.show) {
+          _push(`<div${
+            _ssrRenderAttrs(_attrs)
+          }>${
+            _ssrInterpolate(_ctx.ok ? "yes" : "no")
+          }</div>`)
+        } else {
+          _push(`<!---->`)
+        }
+      }
+      """#
+  }
+
+  // v-if with method call
+  // <div v-if="isValid()">valid</div>
+  `v-if-304` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (_ctx.isValid()) {
+          _push(`<div${_ssrRenderAttrs(_attrs)}>valid</div>`)
+        } else {
+          _push(`<!---->`)
+        }
+      }
+      """#
+  }
+
+  // v-if with negation
+  // <div v-if="!hidden">visible</div>
+  `v-if-305` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (!_ctx.hidden) {
+          _push(`<div${_ssrRenderAttrs(_attrs)}>visible</div>`)
+        } else {
+          _push(`<!---->`)
+        }
+      }
+      """#
+  }
+
+  // v-if with optional chaining
+  // <div v-if="user?.profile">{{ user.profile.name }}</div>
+  `v-if-306` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (_ctx.user?.profile) {
+          _push(`<div${
+            _ssrRenderAttrs(_attrs)
+          }>${
+            _ssrInterpolate(_ctx.user.profile.name)
+          }</div>`)
+        } else {
+          _push(`<!---->`)
+        }
+      }
+      """#
+  }
+
+  // v-if with logical and, or
+  // <div v-if="a && b || c"></div>
+  `v-if-307` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (_ctx.a && _ctx.b || _ctx.c) {
+          _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+        } else {
+          _push(`<!---->`)
+        }
+      }
+      """#
+  }
+
+  // v-if with method call, empty element
+  // <div v-if="shouldShow()"></div>
+  `v-if-308` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (_ctx.shouldShow()) {
+          _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+        } else {
+          _push(`<!---->`)
+        }
+      }
+      """#
+  }
+
+  // v-if with negation, empty element
+  // <div v-if="!hidden"></div>
+  `v-if-309` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (!_ctx.hidden) {
+          _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+        } else {
+          _push(`<!---->`)
+        }
+      }
+      """#
+  }
+
+  // v-if with comparison, empty element
+  // <div v-if="count > 0"></div>
+  `v-if-310` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (_ctx.count > 0) {
+          _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+        } else {
+          _push(`<!---->`)
+        }
+      }
+      """#
+  }
+
+  // v-if with ternary
+  // <div v-if="ok ? yes : no"></div>
+  `v-if-311` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (_ctx.ok ? _ctx.yes : _ctx.no) {
+          _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+        } else {
+          _push(`<!---->`)
+        }
+      }
+      """#
+  }
+
+  // v-if with member expression
+  // <div v-if="item.visible"></div>
+  `v-if-312` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (_ctx.item.visible) {
+          _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+        } else {
+          _push(`<!---->`)
+        }
+      }
+      """#
+  }
+
+  // nested v-if
+  // <div v-if="a"><span v-if="b">nested</span></div>
+  `v-if-401` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (_ctx.a) {
+          _push(`<div${_ssrRenderAttrs(_attrs)}>`)
+          if (_ctx.b) {
+            _push(`<span>nested</span>`)
+          } else {
+            _push(`<!---->`)
+          }
+          _push(`</div>`)
+        } else {
+          _push(`<!---->`)
+        }
+      }
+      """#
+  }
+
+  // nested v-if with else
+  // <div v-if="a"><span v-if="b">B</span><span v-else>C</span></div>
+  `v-if-402` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (_ctx.a) {
+          _push(`<div${_ssrRenderAttrs(_attrs)}>`)
+          if (_ctx.b) {
+            _push(`<span>B</span>`)
+          } else {
+            _push(`<span>C</span>`)
+          }
+          _push(`</div>`)
+        } else {
+          _push(`<!---->`)
+        }
+      }
+      """#
+  }
+
+  // v-if inside v-for
+  // <div v-for="item in items" :key="item.id"><span v-if="item.show">{{ item.name }}</span></div>
+  `v-if-403` {
+    code =
+      #"""
+      import { ssrInterpolate as _ssrInterpolate, ssrRenderList as _ssrRenderList } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--[-->`)
+        _ssrRenderList(_ctx.items, (item) => {
+          _push(`<div>`)
+          if (item.show) {
+            _push(`<span>${_ssrInterpolate(item.name)}</span>`)
+          } else {
+            _push(`<!---->`)
+          }
+          _push(`</div>`)
+        })
+        _push(`<!--]-->`)
+      }
+      """#
+  }
+
+  // v-if with v-for warning case
+  // <div v-if="show" v-for="item in items"></div>
+  `v-if-404` {
+    code =
+      #"""
+      import { ssrRenderList as _ssrRenderList } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (_ctx.show) {
+          _push(`<!--[-->`)
+          _ssrRenderList(_ctx.items, (item) => {
+            _push(`<div></div>`)
+          })
+          _push(`<!--]-->`)
+        } else {
+          _push(`<!---->`)
+        }
+      }
+      """#
+  }
+
+  // v-if on root with v-for
+  // <div v-if="a" v-for="i in list"></div>
+  `v-if-405` {
+    code =
+      #"""
+      import { ssrRenderList as _ssrRenderList } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (_ctx.a) {
+          _push(`<!--[-->`)
+          _ssrRenderList(_ctx.list, (i) => {
+            _push(`<div></div>`)
+          })
+          _push(`<!--]-->`)
+        } else {
+          _push(`<!---->`)
+        }
+      }
+      """#
+  }
+
+  // v-if with key
+  // <div v-if="show" key="a">A</div><div v-else key="b">B</div>
+  `v-if-501` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (_ctx.show) {
+          _push(`<div${_ssrRenderAttrs(_mergeProps({ key: "a" }, _attrs))}>A</div>`)
+        } else {
+          _push(`<div${_ssrRenderAttrs(_mergeProps({ key: "b" }, _attrs))}>B</div>`)
+        }
+      }
+      """#
+  }
+
+  // v-if with dynamic key
+  // <div v-if="show" :key="keyA">A</div><div v-else :key="keyB">B</div>
+  `v-if-502` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (_ctx.show) {
+          _push(`<div${_ssrRenderAttrs(_mergeProps({ key: _ctx.keyA }, _attrs))}>A</div>`)
+        } else {
+          _push(`<div${_ssrRenderAttrs(_mergeProps({ key: _ctx.keyB }, _attrs))}>B</div>`)
+        }
+      }
+      """#
+  }
+
+  // v-if with no value
+  // <div v-if/>
+  `v-if-901` {
+    errors {
+      new {
+        code = "X_V_IF_NO_EXPRESSION"
+        message = "v-if/v-else-if is missing expression."
+        start = 5
+        end = 9
+      }
+    }
+  }
+
+  // prefix if without expression
+  // <div v-if></div>
+  `v-if-902` {
+    errors {
+      new {
+        code = "X_V_IF_NO_EXPRESSION"
+        message = "v-if/v-else-if is missing expression."
+        start = 5
+        end = 9
+      }
+    }
+  }
+
+  // v-else directive
+  // <div v-else></div>
+  `v-if-903` {
+    errors {
+      new {
+        code = "X_V_ELSE_NO_ADJACENT_IF"
+        message = "v-else/v-else-if has no adjacent v-if or v-else-if."
+        start = 0
+        end = 18
+      }
+    }
+  }
+
+  // v-else-if directive
+  // <div v-else-if="condition"></div>
+  `v-if-904` {
+    errors {
+      new {
+        code = "X_V_ELSE_NO_ADJACENT_IF"
+        message = "v-else/v-else-if has no adjacent v-if or v-else-if."
+        start = 0
+        end = 33
+      }
+    }
+  }
+
+  // v-else-if with complex condition
+  // <div v-else-if="type === 2 && enabled"></div>
+  `v-if-905` {
+    errors {
+      new {
+        code = "X_V_ELSE_NO_ADJACENT_IF"
+        message = "v-else/v-else-if has no adjacent v-if or v-else-if."
+        start = 0
+        end = 45
+      }
+    }
+  }
+
+  // v-else-if without adjacent v-if
+  // <div v-else-if="a"></div>
+  `v-if-906` {
+    errors {
+      new {
+        code = "X_V_ELSE_NO_ADJACENT_IF"
+        message = "v-else/v-else-if has no adjacent v-if or v-else-if."
+        start = 0
+        end = 25
+      }
+    }
+  }
+
+  // v-else with text between
+  // <div v-if="a"></div>text<div v-else></div>
+  `v-if-907` {
+    errors {
+      new {
+        code = "X_V_ELSE_NO_ADJACENT_IF"
+        message = "v-else/v-else-if has no adjacent v-if or v-else-if."
+        start = 24
+        end = 42
+      }
+    }
+  }
+
+  // v-else-if without v-if
+  // <div v-else-if="b"></div>
+  `v-if-908` {
+    errors {
+      new {
+        code = "X_V_ELSE_NO_ADJACENT_IF"
+        message = "v-else/v-else-if has no adjacent v-if or v-else-if."
+        start = 0
+        end = 25
+      }
+    }
+  }
+
+  // v-else after v-else
+  // <div v-if="a"></div><div v-else></div><div v-else></div>
+  `v-if-909` {
+    errors {
+      new {
+        code = "X_V_ELSE_NO_ADJACENT_IF"
+        message = "v-else/v-else-if has no adjacent v-if or v-else-if."
+        start = 38
+        end = 56
+      }
+    }
+  }
+
+  // v-else-if after v-else
+  // <div v-if="a"></div><div v-else></div><div v-else-if="b"></div>
+  `v-if-910` {
+    errors {
+      new {
+        code = "X_V_ELSE_NO_ADJACENT_IF"
+        message = "v-else/v-else-if has no adjacent v-if or v-else-if."
+        start = 38
+        end = 63
+      }
+    }
+  }
+
+  // v-if with key on different branches
+  // <div v-if="a" :key="a + 1"></div><div v-else :key="a + 1"></div>
+  `v-if-911` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (_ctx.a) {
+          _push(`<div${_ssrRenderAttrs(_mergeProps({
+            key: _ctx.a + 1
+          }, _attrs))}></div>`)
+        } else {
+          _push(`<div${_ssrRenderAttrs(_mergeProps({
+            key: _ctx.a + 1
+          }, _attrs))}></div>`)
+        }
+      }
+      """#
+  }
+}

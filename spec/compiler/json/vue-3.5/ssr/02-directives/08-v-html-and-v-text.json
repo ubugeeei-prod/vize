@@ -1,0 +1,58 @@
+[
+  {
+    "id": "v-html-and-v-text-101",
+    "group": "v-html",
+    "name": "v-html",
+    "input": "<div v-html=\"rawHtml\"></div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    (_ctx.rawHtml) ?? ''\n  }</div>`)\n}"
+  },
+  {
+    "id": "v-html-and-v-text-102",
+    "group": "v-html",
+    "name": "v-html with static",
+    "input": "<div class=\"content\" v-html=\"html\"></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${\n    _ssrRenderAttrs(_mergeProps({ class: \"content\" }, _attrs))\n  }>${\n    (_ctx.html) ?? ''\n  }</div>`)\n}"
+  },
+  {
+    "id": "v-html-and-v-text-103",
+    "group": "v-html",
+    "name": "v-html directive",
+    "input": "<div v-html=\"html\"></div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    (_ctx.html) ?? ''\n  }</div>`)\n}"
+  },
+  {
+    "id": "v-html-and-v-text-104",
+    "group": "v-html",
+    "name": "v-html with expression",
+    "input": "<div v-html=\"sanitize(content)\"></div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    (_ctx.sanitize(_ctx.content)) ?? ''\n  }</div>`)\n}"
+  },
+  {
+    "id": "v-html-and-v-text-201",
+    "group": "v-text",
+    "name": "v-text",
+    "input": "<div v-text=\"msg\"></div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(_ctx.msg)\n  }</div>`)\n}"
+  },
+  {
+    "id": "v-html-and-v-text-202",
+    "group": "v-text",
+    "name": "v-text directive",
+    "input": "<div v-text=\"text\"></div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(_ctx.text)\n  }</div>`)\n}"
+  },
+  {
+    "id": "v-html-and-v-text-203",
+    "group": "v-text",
+    "name": "v-text with expression",
+    "input": "<div v-text=\"message.toUpperCase()\"></div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(_ctx.message.toUpperCase())\n  }</div>`)\n}"
+  }
+]

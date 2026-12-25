@@ -1,0 +1,116 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Whitespace` {
+    `101 simple interpolation` = "{{message}}"
+    `102 simple interpolation with spaces` = "{{ message }}"
+    `103 interpolation with extra whitespace` = "{{   message   }}"
+    `104 interpolation with newlines` =
+      #"""
+      {{
+        message
+      }}
+      """#
+    `105 interpolation with tabs` = #"{{\#tmessage\#t}}"#
+  }
+  `2 Operators` {
+    `201 interpolation with expression` = "{{ foo + bar }}"
+    `202 interpolation with subtraction` = "{{ a - b }}"
+    `203 interpolation with multiplication` = "{{ a * b }}"
+    `204 interpolation with division` = "{{ a / b }}"
+    `205 interpolation with modulo` = "{{ a % b }}"
+    `206 interpolation with ternary` = "{{ show ? 'yes' : 'no' }}"
+    `207 interpolation with nested ternary` = "{{ a ? b : c ? d : e }}"
+    `208 interpolation with logical and` = "{{ a && b }}"
+    `209 interpolation with logical or` = "{{ a || b }}"
+    `210 interpolation with nullish coalescing` = "{{ a ?? b }}"
+    `211 interpolation with comparison` = "{{ a > b }}"
+    `212 interpolation with less than (tag-like)` = "{{ a < b }}"
+    `213 interpolation with equality` = "{{ a === b }}"
+    `214 interpolation with inequality` = "{{ a !== b }}"
+    `215 interpolation with negation` = "{{ !show }}"
+    `216 interpolation with double negation` = "{{ !!value }}"
+    `217 interpolation with typeof` = "{{ typeof value }}"
+  }
+  `3 Members and calls` {
+    `301 interpolation with method call` = "{{ format(value) }}"
+    `302 interpolation with chained method calls` = "{{ str.trim().toLowerCase() }}"
+    `303 interpolation with method call multiple args` = "{{ formatDate(date, 'YYYY-MM-DD', locale) }}"
+    `304 interpolation with optional chaining` = "{{ obj?.prop }}"
+    `305 interpolation with optional method call` = "{{ obj?.method?.() }}"
+    `306 interpolation with dot notation` = "{{ obj.prop }}"
+    `307 interpolation with deep dot notation` = "{{ obj.a.b.c }}"
+    `308 interpolation with bracket notation` = "{{ obj[key] }}"
+    `309 interpolation with bracket string literal` = "{{ obj['prop'] }}"
+    `310 interpolation with mixed notation` = "{{ obj.a[b].c }}"
+    `311 interpolation with array index` = "{{ items[0] }}"
+    `312 interpolation with array slice` = "{{ items.slice(0, 5) }}"
+  }
+  `4 Objects, arrays and templates` {
+    `401 interpolation with object literal` = "{{ { foo: bar } }}"
+    `402 interpolation with nested object` = "{{ { a: { b: c } } }}"
+    `403 interpolation with object shorthand` = "{{ { foo, bar } }}"
+    `404 interpolation with computed property` = "{{ { [key]: value } }}"
+    `405 interpolation with array literal` = "{{ [a, b, c] }}"
+    `406 interpolation with nested array` = "{{ [[1, 2], [3, 4]] }}"
+    `407 interpolation with spread operator` = "{{ [...items] }}"
+    `408 interpolation with object spread` = "{{ { ...obj } }}"
+    `409 interpolation with template literal` = "{{ `Hello ${name}` }}"
+    `410 interpolation with tagged template` = "{{ tag`string` }}"
+  }
+  `5 Strings, numbers and constants` {
+    `501 interpolation with regex` = "{{ /test/.test(str) }}"
+    `502 interpolation with string quotes` = #"{{ 'single' + "double" }}"#
+    `503 interpolation with escape` = #"{{ '\n' }}"#
+    `504 interpolation with unicode` = #"{{ '\u0041' }}"#
+    `505 interpolation with integer` = "{{ 42 }}"
+    `506 interpolation with float` = "{{ 3.14 }}"
+    `507 interpolation with negative number` = "{{ -42 }}"
+    `508 interpolation with scientific notation` = "{{ 1e10 }}"
+    `509 interpolation with hex` = "{{ 0xFF }}"
+    `510 interpolation with binary` = "{{ 0b1010 }}"
+    `511 interpolation with octal` = "{{ 0o777 }}"
+    `512 interpolation with bigint` = "{{ 9007199254740991n }}"
+    `513 interpolation with true` = "{{ true }}"
+    `514 interpolation with false` = "{{ false }}"
+    `515 interpolation with null` = "{{ null }}"
+    `516 interpolation with undefined` = "{{ undefined }}"
+    `517 interpolation with NaN` = "{{ NaN }}"
+    `518 interpolation with Infinity` = "{{ Infinity }}"
+  }
+  `6 Several interpolations` {
+    `601 multiple interpolations` = "{{ a }} and {{ b }}"
+    `602 three interpolations` = "{{ a }} {{ b }} {{ c }}"
+    `603 adjacent interpolations` = "{{ a }}{{ b }}"
+    `604 interpolations with same variable` = "{{ msg }} is {{ msg }}"
+    `605 interpolation with text before` = "text {{ message }}"
+    `606 interpolation with text after` = "{{ message }} text"
+    `607 interpolation with text around` = "before {{ message }} after"
+    `608 interpolation in nested element` = "<div><span>{{ message }}</span></div>"
+    `609 interpolation with sibling text` = "<div>Hello, {{ name }}! Welcome.</div>"
+    `610 interpolation in multiple elements` = "<div>{{ a }}</div><span>{{ b }}</span>"
+    `611 interpolation with element between` = "{{ a }}<br>{{ b }}"
+  }
+  `7 Longer expressions` {
+    `701 interpolation with closing tag like content` = #"<div>{{ "</div>" }}</div>"#
+    `702 interpolation with less than and greater than` = "{{ a<b && c>d }}"
+    `703 interpolation with arrow function` = "{{ items.map(x => x * 2) }}"
+    `704 interpolation with object destructuring` = "{{ ({ a, b }) => a + b }}"
+    `705 interpolation with complex expression` = "{{ items.filter(x => x.active).map(x => x.name).join(', ') }}"
+    `706 interpolation with conditional chain` = "{{ a && b && c || d }}"
+    `707 interpolation with parentheses` = "{{ (a + b) * c }}"
+    `708 interpolation with nested parentheses` = "{{ ((a + b) * (c - d)) / e }}"
+    `709 interpolation with function in expression` = "{{ Math.max(a, b, c) }}"
+    `710 interpolation with Date` = "{{ new Date().getFullYear() }}"
+    `711 interpolation with JSON` = "{{ JSON.stringify(obj) }}"
+  }
+  `8 Names and empty content` {
+    `801 reference to undefined variable` = "<div>{{ undefinedVar }}</div>"
+    `802 reference to private property` = "<div>{{ _privateVar }}</div>"
+    `803 reference to $data directly` = "<div>{{ $data }}</div>"
+    `804 empty interpolation` = "{{ }}"
+  }
+  `9 Errors` {
+    `901 eof in interpolation` = "{{ unfinished"
+  }
+}

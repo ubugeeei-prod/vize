@@ -1,7 +1,10 @@
 # Tests
 
-This directory contains several kinds of evidence. Start with the area that
-owns the behavior, then use the corresponding fixture and expected output.
+These tests check Vize itself. What Vue does is in [`spec/`](../spec/), as data that
+other projects can use too.
+
+Start with the area that owns the behavior, then use the corresponding fixture and
+expected output.
 
 | Path                                                      | Purpose                                                                                                                                                                                                                  |
 | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

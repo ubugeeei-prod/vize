@@ -1,0 +1,35 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 v-once` {
+    `101 simple v-once` = "<div v-once>static</div>"
+    `102 v-once with binding` = #"<div v-once :class="cls">content</div>"#
+    `103 v-once on component` = "<MyComponent v-once />"
+    `104 v-once on template` = "<template v-once><div>A</div><div>B</div></template>"
+    `105 v-once with nested dynamic` = #"<div v-once><span :class="cls">{{ msg }}</span></div>"#
+    `106 v-once inside v-for` = #"<div v-for="item in items" :key="item.id"><span v-once>{{ item.static }}</span></div>"#
+    `107 v-once` = "<div v-once>{{ msg }}</div>"
+    `108 v-once directive` = "<div v-once></div>"
+    `109 v-once with content` = "<div v-once>{{ staticContent }}</div>"
+    `110 v-once with children` = "<div v-once><span>{{ value }}</span></div>"
+    `111 v-once with v-show` = #"<div v-once v-show="visible">static</div>"#
+  }
+  `2 v-memo` {
+    `201 basic v-memo` = #"<div v-memo="[value]">{{ computed }}</div>"#
+    `202 v-memo multiple deps` = #"<div v-memo="[a, b, c]">{{ result }}</div>"#
+    `203 v-memo empty array` = #"<div v-memo="[]">static</div>"#
+    `204 v-memo on component` = #"<MyComponent v-memo="[prop]" :prop="prop" />"#
+    `205 v-memo in v-for` = #"<div v-for="item in items" :key="item.id" v-memo="[item.selected]">{{ item.name }}</div>"#
+    `206 v-memo with complex expression` = #"<div v-for="item in items" :key="item.id" v-memo="[item.id === selected]">{{ item.name }}</div>"#
+    `207 v-memo with optional chaining` = #"<div v-memo="[item?.id]">{{ item?.name }}</div>"#
+    `208 v-memo on template` = #"<template v-memo="[value]"><div>A</div><div>B</div></template>"#
+    `209 v-memo in v-for without key` = #"<li v-for="item in items" v-memo="[item.id]">{{ item }}</li>"#
+    `210 v-memo` = #"<div v-memo="[id]">{{ msg }}</div>"#
+    `211 v-memo directive` = #"<div v-memo="[value]"></div>"#
+    `212 v-memo with multiple dependencies` = #"<div v-memo="[a, b, c]"></div>"#
+    `213 v-memo empty array, empty element` = #"<div v-memo="[]"></div>"#
+    `214 v-memo with v-for` = #"<div v-for="item in items" :key="item.id" v-memo="[item.selected]"></div>"#
+    `215 v-memo without array` = #"<div v-memo="foo"></div>"#
+    `216 v-memo on v-for without key` = #"<div v-for="item in items" v-memo="[item]"></div>"#
+  }
+}

@@ -1,0 +1,38 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Conditions` {
+    `101 simple v-show` = #"<div v-show="visible"></div>"#
+    `102 v-show with content` = #"<div v-show="visible">content</div>"#
+    `103 v-show false` = #"<div v-show="false">hidden</div>"#
+    `104 v-show true` = #"<div v-show="true">visible</div>"#
+    `105 v-show with comparison` = #"<div v-show="count > 0">positive</div>"#
+    `106 v-show with logical and` = #"<div v-show="a && b">both</div>"#
+    `107 v-show with logical or` = #"<div v-show="a || b">either</div>"#
+    `108 v-show with negation` = #"<div v-show="!hidden">visible</div>"#
+    `109 v-show with method call` = #"<div v-show="isVisible()">content</div>"#
+    `110 v-show with optional chaining` = #"<div v-show="user?.active">active</div>"#
+    `111 v-show with expression` = #"<div v-show="count > 0"></div>"#
+    `112 v-show with method` = #"<div v-show="isVisible()"></div>"#
+    `113 v-show with negation, empty element` = #"<div v-show="!hidden"></div>"#
+    `114 v-show with empty value` = #"<div v-show=""></div>"#
+  }
+  `2 Elements` {
+    `201 v-show on span` = #"<span v-show="visible">text</span>"#
+    `202 v-show on input` = #"<input v-show="visible">"#
+    `203 nested v-show` = #"<div v-show="outer"><span v-show="inner">nested</span></div>"#
+    `204 v-show on template` = #"<template v-show="a"><div></div></template>"#
+  }
+  `3 With other directives` {
+    `301 v-show with v-for` = #"<div v-for="item in items" :key="item.id" v-show="item.visible">{{ item.name }}</div>"#
+    `302 v-show with v-bind` = #"<div v-show="visible" :class="cls">content</div>"#
+    `303 v-show with v-on` = #"<button v-show="visible" @click="handler">Click</button>"#
+    `304 v-show with v-if sibling` = #"<div v-show="a">A</div><div v-if="b">B</div>"#
+    `305 v-show nested under v-if` = #"<section v-if="ready"><div v-show="visible">content</div></section>"#
+    `306 v-show with v-for and the item as text` = #"<div v-for="item in items" :key="item.id" v-show="item.visible">{{ item }}</div>"#
+    `307 v-show with class binding` = #"<div v-show="visible" :class="{ active: isActive }"></div>"#
+  }
+  `9 Errors` {
+    `901 v-show no expression` = "<div v-show></div>"
+  }
+}

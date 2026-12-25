@@ -1,0 +1,712 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/01-syntax/05-element.pkl")
+
+results {
+  // empty div
+  // <div></div>
+  `element-101` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div"))
+      }
+      """#
+  }
+
+  // self-closing div
+  // <div />
+  `element-102` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div"))
+      }
+      """#
+  }
+
+  // self closing
+  // <div/>after
+  `element-103` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, createTextVNode as _createTextVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, [
+          _createElementVNode("div"),
+          _createTextVNode("after")
+        ], 64 /* STABLE_FRAGMENT */))
+      }
+      """#
+  }
+
+  // semantic elements
+  // <article><header></header><main></main><footer></footer></article>
+  `element-104` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("article", null, [
+          _createElementVNode("header"),
+          _createElementVNode("main"),
+          _createElementVNode("footer")
+        ]))
+      }
+      """#
+  }
+
+  // heading elements h1-h6
+  // <h1></h1><h2></h2><h3></h3><h4></h4><h5></h5><h6></h6>
+  `element-105` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, [
+          _createElementVNode("h1"),
+          _createElementVNode("h2"),
+          _createElementVNode("h3"),
+          _createElementVNode("h4"),
+          _createElementVNode("h5"),
+          _createElementVNode("h6")
+        ], 64 /* STABLE_FRAGMENT */))
+      }
+      """#
+  }
+
+  // input element
+  // <input>
+  `element-201` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("input"))
+      }
+      """#
+  }
+
+  // br element
+  // <br>
+  `element-202` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("br"))
+      }
+      """#
+  }
+
+  // img element
+  // <img src="test.png">
+  `element-203` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("img", { src: "test.png" }))
+      }
+      """#
+  }
+
+  // hr element
+  // <hr>
+  `element-204` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("hr"))
+      }
+      """#
+  }
+
+  // void element - img
+  // <img>
+  `element-205` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("img"))
+      }
+      """#
+  }
+
+  // nested elements
+  // <div><span>text</span></div>
+  `element-301` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, [
+          _createElementVNode("span", null, "text")
+        ]))
+      }
+      """#
+  }
+
+  // deeply nested
+  // <div><p><span>deep</span></p></div>
+  `element-302` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, [
+          _createElementVNode("p", null, [
+            _createElementVNode("span", null, "deep")
+          ])
+        ]))
+      }
+      """#
+  }
+
+  // multiple children
+  // <div><span></span><p></p></div>
+  `element-303` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, [
+          _createElementVNode("span"),
+          _createElementVNode("p")
+        ]))
+      }
+      """#
+  }
+
+  // mixed children types
+  // <div>text<span>element</span>{{ interp }}</div>
+  `element-304` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, [
+          _createTextVNode("text"),
+          _createElementVNode("span", null, "element"),
+          _createTextVNode(_toDisplayString(_ctx.interp), 1 /* TEXT */)
+        ]))
+      }
+      """#
+  }
+
+  // nested elements without text
+  // <div><span></span></div>
+  `element-305` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, [
+          _createElementVNode("span")
+        ]))
+      }
+      """#
+  }
+
+  // deeply nested elements
+  // <div><p><span><a></a></span></p></div>
+  `element-306` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, [
+          _createElementVNode("p", null, [
+            _createElementVNode("span", null, [
+              _createElementVNode("a")
+            ])
+          ])
+        ]))
+      }
+      """#
+  }
+
+  // sibling elements
+  // <div></div><span></span>
+  `element-307` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, [
+          _createElementVNode("div"),
+          _createElementVNode("span")
+        ], 64 /* STABLE_FRAGMENT */))
+      }
+      """#
+  }
+
+  // table elements
+  // <table><thead><tr><th></th></tr></thead><tbody><tr><td></td></tr></tbody></table>
+  `element-308` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("table", null, [
+          _createElementVNode("thead", null, [
+            _createElementVNode("tr", null, [
+              _createElementVNode("th")
+            ])
+          ]),
+          _createElementVNode("tbody", null, [
+            _createElementVNode("tr", null, [
+              _createElementVNode("td")
+            ])
+          ])
+        ]))
+      }
+      """#
+  }
+
+  // list elements
+  // <ul><li>item</li></ul>
+  `element-309` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("ul", null, [
+          _createElementVNode("li", null, "item")
+        ]))
+      }
+      """#
+  }
+
+  // element with text
+  // <div>hello</div>
+  `element-401` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, "hello"))
+      }
+      """#
+  }
+
+  // element with interpolation
+  // <div>{{ msg }}</div>
+  `element-402` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(_ctx.msg), 1 /* TEXT */))
+      }
+      """#
+  }
+
+  // element with mixed content
+  // <div>Hello {{ name }}!</div>
+  `element-403` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, "Hello " + _toDisplayString(_ctx.name) + "!", 1 /* TEXT */))
+      }
+      """#
+  }
+
+  // multiple interpolations
+  // <div>{{ a }} and {{ b }}</div>
+  `element-404` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(_ctx.a) + " and " + _toDisplayString(_ctx.b), 1 /* TEXT */))
+      }
+      """#
+  }
+
+  // text around interpolation
+  // <div>Hello {{ name }}, count is {{ count }}</div>
+  `element-405` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, "Hello " + _toDisplayString(_ctx.name) + ", count is " + _toDisplayString(_ctx.count), 1 /* TEXT */))
+      }
+      """#
+  }
+
+  // textarea with text
+  // <textarea>hello</textarea>
+  `element-406` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("textarea", null, "hello"))
+      }
+      """#
+  }
+
+  // element with dynamic children
+  // <div><span>{{ a }}</span><span>{{ b }}</span></div>
+  `element-407` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, [
+          _createElementVNode("span", null, _toDisplayString(_ctx.a), 1 /* TEXT */),
+          _createElementVNode("span", null, _toDisplayString(_ctx.b), 1 /* TEXT */)
+        ]))
+      }
+      """#
+  }
+
+  // element with interpolation child
+  // <div>{{ message }}</div>
+  `element-408` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(_ctx.message), 1 /* TEXT */))
+      }
+      """#
+  }
+
+  // element with mixed children
+  // <div>text {{ message }} more text</div>
+  `element-409` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, "text " + _toDisplayString(_ctx.message) + " more text", 1 /* TEXT */))
+      }
+      """#
+  }
+
+  // pre element
+  // <pre>  preserved  whitespace  </pre>
+  `element-410` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("pre", null, "  preserved  whitespace  "))
+      }
+      """#
+  }
+
+  // textarea element
+  // <textarea>text content</textarea>
+  `element-411` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("textarea", null, "text content"))
+      }
+      """#
+  }
+
+  // svg element
+  // <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40"/></svg>
+  `element-501` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("svg", { viewBox: "0 0 100 100" }, [
+          _createElementVNode("circle", {
+            cx: "50",
+            cy: "50",
+            r: "40"
+          })
+        ]))
+      }
+      """#
+  }
+
+  // svg with namespace
+  // <svg xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100"/></svg>
+  `element-502` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("svg", { xmlns: "http://www.w3.org/2000/svg" }, [
+          _createElementVNode("rect", {
+            width: "100",
+            height: "100"
+          })
+        ]))
+      }
+      """#
+  }
+
+  // svg path element
+  // <svg viewBox="0 0 10 10"><path d="M0 0h10v10z"></path></svg>
+  `element-503` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("svg", { viewBox: "0 0 10 10" }, [
+          _createElementVNode("path", { d: "M0 0h10v10z" })
+        ]))
+      }
+      """#
+  }
+
+  // math element
+  // <math><mi>x</mi></math>
+  `element-504` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("math", null, [
+          _createElementVNode("mi", null, "x")
+        ]))
+      }
+      """#
+  }
+
+  // SVG element without attributes
+  // <svg><circle></circle></svg>
+  `element-505` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("svg", null, [
+          _createElementVNode("circle")
+        ]))
+      }
+      """#
+  }
+
+  // SVG with attributes
+  // <svg width="100" height="100"><circle cx="50" cy="50" r="40"></circle></svg>
+  `element-506` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("svg", {
+          width: "100",
+          height: "100"
+        }, [
+          _createElementVNode("circle", {
+            cx: "50",
+            cy: "50",
+            r: "40"
+          })
+        ]))
+      }
+      """#
+  }
+
+  // template with text and element
+  // <template>hello<span>world</span></template>
+  `element-601` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, createTextVNode as _createTextVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("template", null, [
+          _createTextVNode("hello"),
+          _createElementVNode("span", null, "world")
+        ]))
+      }
+      """#
+  }
+
+  // template element
+  // <template><div>content</div></template>
+  `element-602` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("template", null, [
+          _createElementVNode("div", null, "content")
+        ]))
+      }
+      """#
+  }
+
+  // template element with v-if
+  // <template v-if="show"></template>
+  `element-603` {
+    code =
+      #"""
+      import { Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_ctx.show)
+          ? (_openBlock(), _createElementBlock(_Fragment, { key: 0 }, [], 64 /* STABLE_FRAGMENT */))
+          : _createCommentVNode("v-if", true)
+      }
+      """#
+  }
+
+  // invalid tag name starting with digit
+  // <1div></1div>
+  `element-701` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode, createTextVNode as _createTextVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, [
+          _createTextVNode("<1div>"),
+          _createCommentVNode("1div")
+        ], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */))
+      }
+      """#
+  }
+
+  // unexpected end tag void element
+  // <input></input>
+  `element-702` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("input"))
+      }
+      """#
+  }
+
+  // missing end tag
+  // <div>
+  `element-901` {
+    errors {
+      new {
+        code = "X_MISSING_END_TAG"
+        message = "Element is missing end tag."
+        start = 0
+        end = 0
+      }
+    }
+  }
+
+  // missing nested end tag
+  // <div><span></div>
+  `element-902` {
+    errors {
+      new {
+        code = "X_MISSING_END_TAG"
+        message = "Element is missing end tag."
+        start = 5
+        end = 5
+      }
+    }
+  }
+
+  // missing multiple end tags
+  // <div><span><p>
+  `element-903` {
+    errors {
+      new {
+        code = "X_MISSING_END_TAG"
+        message = "Element is missing end tag."
+        start = 11
+        end = 11
+      }
+      new {
+        code = "X_MISSING_END_TAG"
+        message = "Element is missing end tag."
+        start = 5
+        end = 5
+      }
+      new {
+        code = "X_MISSING_END_TAG"
+        message = "Element is missing end tag."
+        start = 0
+        end = 0
+      }
+    }
+  }
+
+  // wrong end tag
+  // <div></span>
+  `element-904` {
+    errors {
+      new {
+        code = "X_INVALID_END_TAG"
+        message = "Invalid end tag."
+        start = 5
+        end = 5
+      }
+      new {
+        code = "X_MISSING_END_TAG"
+        message = "Element is missing end tag."
+        start = 0
+        end = 0
+      }
+    }
+  }
+
+  // invalid tag name starting with slash
+  // </>
+  `element-905` {
+    errors {
+      new {
+        code = "MISSING_END_TAG_NAME"
+        message = "End tag name was expected."
+        start = 2
+        end = 2
+      }
+    }
+  }
+}

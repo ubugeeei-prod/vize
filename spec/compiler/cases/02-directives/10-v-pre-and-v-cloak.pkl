@@ -1,0 +1,20 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 v-pre` {
+    `101 v-pre` = "<div v-pre>{{ this will not compile }}</div>"
+    `102 v-pre with children` = "<div v-pre><span>{{ raw }}</span></div>"
+    `103 v-pre with on-prefixed attribute` = "<div v-pre test on-test is-on-test>content</div>"
+    `104 v-pre should not process shorthand directives` = #"<div v-pre :id="dynamic" @click="handler">{{ raw }}</div>"#
+    `105 v-pre nested elements preserve attributes` = #"<div v-pre><span :class="cls" @click="fn">{{ raw }}</span></div>"#
+    `106 v-pre keeps directives as attributes` = #"<div v-pre :id="raw" @click="raw">{{ raw }}</div>"#
+    `107 v-pre directive` = "<div v-pre>{{ raw }}</div>"
+    `108 v-pre with nested elements` = "<div v-pre><span>{{ not interpolated }}</span></div>"
+    `109 v-pre with directives` = #"<div v-pre v-if="ignored">content</div>"#
+  }
+  `2 v-cloak` {
+    `201 v-cloak` = "<div v-cloak>{{ msg }}</div>"
+    `202 v-cloak directive` = "<div v-cloak></div>"
+    `203 v-cloak with content` = "<div v-cloak>{{ message }}</div>"
+  }
+}

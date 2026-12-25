@@ -1,0 +1,170 @@
+[
+  {
+    "id": "character-reference-101",
+    "group": "Named",
+    "name": "named entity amp",
+    "input": "<div>&amp;</div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}>&amp;</div>`)\n}"
+  },
+  {
+    "id": "character-reference-102",
+    "group": "Named",
+    "name": "named entities lt gt",
+    "input": "<div>&lt;tag&gt;</div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}>&lt;tag&gt;</div>`)\n}"
+  },
+  {
+    "id": "character-reference-103",
+    "group": "Named",
+    "name": "named entity nbsp",
+    "input": "<div>a&nbsp;b</div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}>a b</div>`)\n}"
+  },
+  {
+    "id": "character-reference-104",
+    "group": "Named",
+    "name": "named entity copy",
+    "input": "<div>&copy; 2026</div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}>© 2026</div>`)\n}"
+  },
+  {
+    "id": "character-reference-105",
+    "group": "Named",
+    "name": "text with entities",
+    "input": "&lt;hello&gt;",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`&lt;hello&gt;`)\n}"
+  },
+  {
+    "id": "character-reference-106",
+    "group": "Named",
+    "name": "text with nbsp",
+    "input": "hello&nbsp;world",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`hello world`)\n}"
+  },
+  {
+    "id": "character-reference-107",
+    "group": "Named",
+    "name": "text with amp",
+    "input": "Tom &amp; Jerry",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`Tom &amp; Jerry`)\n}"
+  },
+  {
+    "id": "character-reference-108",
+    "group": "Named",
+    "name": "text with quot",
+    "input": "He said &quot;hello&quot;",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`He said &quot;hello&quot;`)\n}"
+  },
+  {
+    "id": "character-reference-109",
+    "group": "Named",
+    "name": "text with apos",
+    "input": "It&apos;s working",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`It&#39;s working`)\n}"
+  },
+  {
+    "id": "character-reference-110",
+    "group": "Named",
+    "name": "text with copyright symbol",
+    "input": "&copy; 2024",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`© 2024`)\n}"
+  },
+  {
+    "id": "character-reference-111",
+    "group": "Named",
+    "name": "text with registered symbol",
+    "input": "Vue&reg;",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`Vue®`)\n}"
+  },
+  {
+    "id": "character-reference-112",
+    "group": "Named",
+    "name": "text with euro symbol",
+    "input": "&euro;100",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`€100`)\n}"
+  },
+  {
+    "id": "character-reference-201",
+    "group": "Numeric",
+    "name": "decimal numeric entity",
+    "input": "<div>&#65;&#66;&#67;</div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}>ABC</div>`)\n}"
+  },
+  {
+    "id": "character-reference-202",
+    "group": "Numeric",
+    "name": "hex numeric entity",
+    "input": "<div>&#x41;&#x42;</div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}>AB</div>`)\n}"
+  },
+  {
+    "id": "character-reference-203",
+    "group": "Numeric",
+    "name": "text with numeric entity",
+    "input": "&#65;&#66;&#67;",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`ABC`)\n}"
+  },
+  {
+    "id": "character-reference-204",
+    "group": "Numeric",
+    "name": "text with hex entity",
+    "input": "&#x41;&#x42;&#x43;",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`ABC`)\n}"
+  },
+  {
+    "id": "character-reference-301",
+    "group": "Mixed with other content",
+    "name": "entities mixed with text",
+    "input": "<div>Tom &amp; Jerry &lt;3</div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}>Tom &amp; Jerry &lt;3</div>`)\n}"
+  },
+  {
+    "id": "character-reference-302",
+    "group": "Mixed with other content",
+    "name": "entity in attribute value",
+    "input": "<div title=\"a &amp; b &quot;q&quot;\"></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps({ title: \"a & b \\\"q\\\"\" }, _attrs))}></div>`)\n}"
+  },
+  {
+    "id": "character-reference-303",
+    "group": "Mixed with other content",
+    "name": "entity adjacent to interpolation",
+    "input": "<div>&amp;{{ x }}&amp;</div>",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>&amp;${\n    _ssrInterpolate(_ctx.x)\n  }&amp;</div>`)\n}"
+  },
+  {
+    "id": "character-reference-304",
+    "group": "Mixed with other content",
+    "name": "text with multiple entities",
+    "input": "&lt;div&gt;&amp;&lt;/div&gt;",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`&lt;div&gt;&amp;&lt;/div&gt;`)\n}"
+  },
+  {
+    "id": "character-reference-305",
+    "group": "Mixed with other content",
+    "name": "text with mixed entities and text",
+    "input": "Price: &euro;100 &amp; &pound;80",
+    "errors": [],
+    "code": "\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`Price: €100 &amp; £80`)\n}"
+  }
+]

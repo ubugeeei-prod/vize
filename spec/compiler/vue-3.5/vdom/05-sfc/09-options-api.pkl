@@ -1,0 +1,719 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/05-sfc/09-options-api.pkl")
+
+results {
+  // data with multiple properties
+  `options-api-101` {
+    code =
+      """
+
+      export default {
+        data() {
+          return { firstName: 'Ada', lastName: 'Lovelace', count: 0 }
+        }
+      }
+
+      """
+    bindings {
+      firstName = "data"
+      lastName = "data"
+      count = "data"
+    }
+    render =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(_ctx.firstName) + " " + _toDisplayString(_ctx.lastName) + " (" + _toDisplayString(_ctx.count) + ")", 1 /* TEXT */))
+      }
+      """#
+  }
+
+  // computed object form
+  `options-api-102` {
+    code =
+      """
+
+      export default {
+        data() {
+          return { first: 'Ada', last: 'Lovelace' }
+        },
+        computed: {
+          fullName() {
+            return this.first + ' ' + this.last
+          }
+        }
+      }
+
+      """
+    bindings {
+      first = "data"
+      last = "data"
+      fullName = "options"
+    }
+    render =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(_ctx.fullName), 1 /* TEXT */))
+      }
+      """#
+  }
+
+  // computed get set with v-model
+  `options-api-103` {
+    code =
+      """
+
+      export default {
+        data() {
+          return { firstName: 'Ada', lastName: 'Lovelace' }
+        },
+        computed: {
+          fullName: {
+            get() {
+              return this.firstName + ' ' + this.lastName
+            },
+            set(value) {
+              const parts = value.split(' ')
+              this.firstName = parts[0]
+              this.lastName = parts[1]
+            }
+          }
+        }
+      }
+
+      """
+    bindings {
+      firstName = "data"
+      lastName = "data"
+      fullName = "options"
+    }
+    render =
+      #"""
+      import { vModelText as _vModelText, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withDirectives((_openBlock(), _createElementBlock("input", {
+          "onUpdate:modelValue": _cache[0] || (_cache[0] = $event => ((_ctx.fullName) = $event))
+        }, null, 512 /* NEED_PATCH */)), [
+          [_vModelText, _ctx.fullName]
+        ])
+      }
+      """#
+  }
+
+  // watch handlers object and deep
+  `options-api-104` {
+    code =
+      """
+
+      export default {
+        data() {
+          return { question: '', answer: '', list: [] }
+        },
+        watch: {
+          question(newValue, oldValue) {
+            this.answer = newValue
+          },
+          list: {
+            handler(value) {
+              this.answer = String(value.length)
+            },
+            deep: true,
+            immediate: true
+          }
+        }
+      }
+
+      """
+    bindings {
+      question = "data"
+      answer = "data"
+      list = "data"
+    }
+    render =
+      #"""
+      import { vModelText as _vModelText, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withDirectives((_openBlock(), _createElementBlock("input", {
+          "onUpdate:modelValue": _cache[0] || (_cache[0] = $event => ((_ctx.question) = $event))
+        }, null, 512 /* NEED_PATCH */)), [
+          [_vModelText, _ctx.question]
+        ])
+      }
+      """#
+  }
+
+  // dynamic class and style from data
+  `options-api-105` {
+    code =
+      """
+
+      export default {
+        data() {
+          return { active: true, color: 'red' }
+        }
+      }
+
+      """
+    bindings {
+      active = "data"
+      color = "data"
+    }
+    render =
+      #"""
+      import { normalizeClass as _normalizeClass, normalizeStyle as _normalizeStyle, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", {
+          class: _normalizeClass({ active: _ctx.active }),
+          style: _normalizeStyle({ color: _ctx.color })
+        }, "content", 6 /* CLASS, STYLE */))
+      }
+      """#
+  }
+
+  // v-for over data array
+  `options-api-106` {
+    code =
+      """
+
+      export default {
+        data() {
+          return { items: ['a', 'b', 'c'] }
+        }
+      }
+
+      """
+    bindings {
+      items = "data"
+    }
+    render =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("ul", null, [
+          (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item, index) => {
+            return (_openBlock(), _createElementBlock("li", { key: index }, _toDisplayString(item), 1 /* TEXT */))
+          }), 128 /* KEYED_FRAGMENT */))
+        ]))
+      }
+      """#
+  }
+
+  // v-if with computed condition
+  `options-api-107` {
+    code =
+      """
+
+      export default {
+        data() {
+          return { count: 0 }
+        },
+        computed: {
+          isEmpty() {
+            return this.count === 0
+          }
+        }
+      }
+
+      """
+    bindings {
+      count = "data"
+      isEmpty = "options"
+    }
+    render =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode, toDisplayString as _toDisplayString } from "vue"
+
+      const _hoisted_1 = { key: 0 }
+      const _hoisted_2 = { key: 1 }
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, [
+          (_ctx.isEmpty)
+            ? (_openBlock(), _createElementBlock("p", _hoisted_1, "empty"))
+            : (_openBlock(), _createElementBlock("p", _hoisted_2, _toDisplayString(_ctx.count), 1 /* TEXT */))
+        ]))
+      }
+      """#
+  }
+
+  // watch nested path string key
+  `options-api-108` {
+    code =
+      """
+
+      export default {
+        emits: ['changed'],
+        data() {
+          return { form: { name: '' } }
+        },
+        watch: {
+          'form.name'(value) {
+            this.$emit('changed', value)
+          }
+        }
+      }
+
+      """
+    bindings {
+      form = "data"
+    }
+    render =
+      #"""
+      import { vModelText as _vModelText, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withDirectives((_openBlock(), _createElementBlock("input", {
+          "onUpdate:modelValue": _cache[0] || (_cache[0] = $event => ((_ctx.form.name) = $event))
+        }, null, 512 /* NEED_PATCH */)), [
+          [_vModelText, _ctx.form.name]
+        ])
+      }
+      """#
+  }
+
+  // computed used in class binding
+  `options-api-109` {
+    code =
+      """
+
+      export default {
+        data() {
+          return { active: true }
+        },
+        computed: {
+          classes() {
+            return { 'is-active': this.active }
+          }
+        }
+      }
+
+      """
+    bindings {
+      active = "data"
+      classes = "options"
+    }
+    render =
+      #"""
+      import { normalizeClass as _normalizeClass, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", {
+          class: _normalizeClass(_ctx.classes)
+        }, "content", 2 /* CLASS */))
+      }
+      """#
+  }
+
+  // options api dynamic style and class keep patch flags
+  `options-api-110` {
+    code =
+      """
+
+      export default {
+        computed: {
+          knobStyle() {
+            return { transform: 'translate(10px, 20px)' }
+          },
+        },
+      }
+
+      """
+    bindings {
+      knobStyle = "options"
+    }
+    render =
+      #"""
+      import { normalizeClass as _normalizeClass, normalizeStyle as _normalizeStyle, createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      const _hoisted_1 = { class: "map" }
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", _hoisted_1, [
+          _createElementVNode("div", {
+            style: _normalizeStyle(_ctx.knobStyle),
+            class: _normalizeClass({ dragging: _ctx.dragging })
+          }, null, 6 /* CLASS, STYLE */)
+        ]))
+      }
+      """#
+  }
+
+  // methods with event handler
+  `options-api-201` {
+    code =
+      """
+
+      export default {
+        data() {
+          return { count: 0 }
+        },
+        methods: {
+          increment() {
+            this.count++
+          }
+        }
+      }
+
+      """
+    bindings {
+      count = "data"
+      increment = "options"
+    }
+    render =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", {
+          onClick: _cache[0] || (_cache[0] = (...args) => (_ctx.increment && _ctx.increment(...args)))
+        }, _toDisplayString(_ctx.count), 1 /* TEXT */))
+      }
+      """#
+  }
+
+  // method called in interpolation
+  `options-api-202` {
+    code =
+      """
+
+      export default {
+        data() {
+          return { name: 'world' }
+        },
+        methods: {
+          greet(who) {
+            return 'Hello, ' + who
+          }
+        }
+      }
+
+      """
+    bindings {
+      name = "data"
+      greet = "options"
+    }
+    render =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(_ctx.greet(_ctx.name)), 1 /* TEXT */))
+      }
+      """#
+  }
+
+  // emits with template emit
+  `options-api-203` {
+    code =
+      """
+
+      export default {
+        emits: ['submit', 'cancel'],
+        data() {
+          return { value: '' }
+        }
+      }
+
+      """
+    bindings {
+      value = "data"
+    }
+    render =
+      #"""
+      import { createElementVNode as _createElementVNode, withModifiers as _withModifiers, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("form", {
+          onSubmit: _cache[1] || (_cache[1] = _withModifiers($event => (_ctx.$emit('submit', _ctx.value)), ["prevent"]))
+        }, [
+          _createElementVNode("button", {
+            type: "button",
+            onClick: _cache[0] || (_cache[0] = $event => (_ctx.$emit('cancel')))
+          }, "Cancel")
+        ], 32 /* NEED_HYDRATION */))
+      }
+      """#
+  }
+
+  // emits object form with validator
+  `options-api-204` {
+    code =
+      """
+
+      export default {
+        emits: {
+          submit: (payload) => typeof payload === 'string',
+          cancel: null
+        },
+        data() {
+          return { value: '' }
+        }
+      }
+
+      """
+    bindings {
+      value = "data"
+    }
+    render =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", {
+          onClick: _cache[0] || (_cache[0] = $event => (_ctx.$emit('submit', _ctx.value)))
+        }, "go"))
+      }
+      """#
+  }
+
+  // props array form
+  `options-api-301` {
+    code =
+      """
+
+      export default {
+        props: ['title', 'count']
+      }
+
+      """
+    bindings {
+      title = "props"
+      count = "props"
+    }
+    render =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(_ctx.title) + ": " + _toDisplayString(_ctx.count), 1 /* TEXT */))
+      }
+      """#
+  }
+
+  // props object form with defaults
+  `options-api-302` {
+    code =
+      """
+
+      export default {
+        props: {
+          title: String,
+          count: {
+            type: Number,
+            default: 0,
+            required: false
+          },
+          items: {
+            type: Array,
+            default() {
+              return []
+            }
+          }
+        }
+      }
+
+      """
+    bindings {
+      title = "props"
+      count = "props"
+      items = "props"
+    }
+    render =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(_ctx.title) + ": " + _toDisplayString(_ctx.count) + " (" + _toDisplayString(_ctx.items.length) + ")", 1 /* TEXT */))
+      }
+      """#
+  }
+
+  // props with prop type typescript
+  `options-api-303` {
+    code =
+      """
+
+      import { defineComponent, PropType } from 'vue'
+
+      interface Item {
+        id: number
+        label: string
+      }
+
+      export default defineComponent({
+        props: {
+          items: {
+            type: Array as PropType<Item[]>,
+            default: () => []
+          }
+        }
+      })
+
+      """
+    bindings {
+    }
+    render =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(_ctx.items.length), 1 /* TEXT */))
+      }
+      """#
+  }
+
+  // lifecycle hooks
+  `options-api-401` {
+    code =
+      """
+
+      export default {
+        data() {
+          return { ready: false }
+        },
+        created() {
+          this.ready = false
+        },
+        mounted() {
+          this.ready = true
+        },
+        beforeUnmount() {
+          this.ready = false
+        }
+      }
+
+      """
+    bindings {
+      ready = "data"
+    }
+    render =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(_ctx.ready), 1 /* TEXT */))
+      }
+      """#
+  }
+
+  // name and inherit attrs
+  `options-api-402` {
+    code =
+      """
+
+      export default {
+        name: 'MyWidget',
+        inheritAttrs: false,
+        props: ['label']
+      }
+
+      """
+    bindings {
+      label = "props"
+    }
+    render =
+      #"""
+      import { toDisplayString as _toDisplayString, normalizeProps as _normalizeProps, guardReactiveProps as _guardReactiveProps, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", _normalizeProps(_guardReactiveProps(_ctx.$attrs)), _toDisplayString(_ctx.label), 17 /* TEXT, FULL_PROPS */))
+      }
+      """#
+  }
+
+  // expose option
+  `options-api-403` {
+    code =
+      """
+
+      export default {
+        data() {
+          return { count: 0 }
+        },
+        expose: ['count'],
+        methods: {
+          reset() {
+            this.count = 0
+          }
+        }
+      }
+
+      """
+    bindings {
+      count = "data"
+      reset = "options"
+    }
+    render =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(_ctx.count), 1 /* TEXT */))
+      }
+      """#
+  }
+
+  // fragment multiple root nodes
+  `options-api-404` {
+    code =
+      """
+
+      export default {
+        data() {
+          return { a: 1, b: 2 }
+        }
+      }
+
+      """
+    bindings {
+      a = "data"
+      b = "data"
+    }
+    render =
+      #"""
+      import { toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, [
+          _createElementVNode("header", null, _toDisplayString(_ctx.a), 1 /* TEXT */),
+          _createElementVNode("main", null, _toDisplayString(_ctx.b), 1 /* TEXT */)
+        ], 64 /* STABLE_FRAGMENT */))
+      }
+      """#
+  }
+
+  // template ref usage
+  `options-api-405` {
+    code =
+      """
+
+      export default {
+        mounted() {
+          this.$refs.input.focus()
+        }
+      }
+
+      """
+    bindings {
+    }
+    render =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      const _hoisted_1 = { ref: "input" }
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("input", _hoisted_1, null, 512 /* NEED_PATCH */))
+      }
+      """#
+  }
+}

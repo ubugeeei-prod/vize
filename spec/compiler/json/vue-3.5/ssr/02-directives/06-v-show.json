@@ -1,0 +1,214 @@
+[
+  {
+    "id": "v-show-101",
+    "group": "Conditions",
+    "name": "simple v-show",
+    "input": "<div v-show=\"visible\"></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps(_attrs, {\n    style: (_ctx.visible) ? null : { display: \"none\" }\n  }))}></div>`)\n}"
+  },
+  {
+    "id": "v-show-102",
+    "group": "Conditions",
+    "name": "v-show with content",
+    "input": "<div v-show=\"visible\">content</div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps(_attrs, {\n    style: (_ctx.visible) ? null : { display: \"none\" }\n  }))}>content</div>`)\n}"
+  },
+  {
+    "id": "v-show-103",
+    "group": "Conditions",
+    "name": "v-show false",
+    "input": "<div v-show=\"false\">hidden</div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps(_attrs, {\n    style: false ? null : { display: \"none\" }\n  }))}>hidden</div>`)\n}"
+  },
+  {
+    "id": "v-show-104",
+    "group": "Conditions",
+    "name": "v-show true",
+    "input": "<div v-show=\"true\">visible</div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps(_attrs, {\n    style: true ? null : { display: \"none\" }\n  }))}>visible</div>`)\n}"
+  },
+  {
+    "id": "v-show-105",
+    "group": "Conditions",
+    "name": "v-show with comparison",
+    "input": "<div v-show=\"count > 0\">positive</div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps(_attrs, {\n    style: (_ctx.count > 0) ? null : { display: \"none\" }\n  }))}>positive</div>`)\n}"
+  },
+  {
+    "id": "v-show-106",
+    "group": "Conditions",
+    "name": "v-show with logical and",
+    "input": "<div v-show=\"a && b\">both</div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps(_attrs, {\n    style: (_ctx.a && _ctx.b) ? null : { display: \"none\" }\n  }))}>both</div>`)\n}"
+  },
+  {
+    "id": "v-show-107",
+    "group": "Conditions",
+    "name": "v-show with logical or",
+    "input": "<div v-show=\"a || b\">either</div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps(_attrs, {\n    style: (_ctx.a || _ctx.b) ? null : { display: \"none\" }\n  }))}>either</div>`)\n}"
+  },
+  {
+    "id": "v-show-108",
+    "group": "Conditions",
+    "name": "v-show with negation",
+    "input": "<div v-show=\"!hidden\">visible</div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps(_attrs, {\n    style: (!_ctx.hidden) ? null : { display: \"none\" }\n  }))}>visible</div>`)\n}"
+  },
+  {
+    "id": "v-show-109",
+    "group": "Conditions",
+    "name": "v-show with method call",
+    "input": "<div v-show=\"isVisible()\">content</div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps(_attrs, {\n    style: (_ctx.isVisible()) ? null : { display: \"none\" }\n  }))}>content</div>`)\n}"
+  },
+  {
+    "id": "v-show-110",
+    "group": "Conditions",
+    "name": "v-show with optional chaining",
+    "input": "<div v-show=\"user?.active\">active</div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps(_attrs, {\n    style: (_ctx.user?.active) ? null : { display: \"none\" }\n  }))}>active</div>`)\n}"
+  },
+  {
+    "id": "v-show-111",
+    "group": "Conditions",
+    "name": "v-show with expression",
+    "input": "<div v-show=\"count > 0\"></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps(_attrs, {\n    style: (_ctx.count > 0) ? null : { display: \"none\" }\n  }))}></div>`)\n}"
+  },
+  {
+    "id": "v-show-112",
+    "group": "Conditions",
+    "name": "v-show with method",
+    "input": "<div v-show=\"isVisible()\"></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps(_attrs, {\n    style: (_ctx.isVisible()) ? null : { display: \"none\" }\n  }))}></div>`)\n}"
+  },
+  {
+    "id": "v-show-113",
+    "group": "Conditions",
+    "name": "v-show with negation, empty element",
+    "input": "<div v-show=\"!hidden\"></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps(_attrs, {\n    style: (!_ctx.hidden) ? null : { display: \"none\" }\n  }))}></div>`)\n}"
+  },
+  {
+    "id": "v-show-114",
+    "group": "Conditions",
+    "name": "v-show with empty value",
+    "input": "<div v-show=\"\"></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps(_attrs, {\n    style: () ? null : { display: \"none\" }\n  }))}></div>`)\n}"
+  },
+  {
+    "id": "v-show-201",
+    "group": "Elements",
+    "name": "v-show on span",
+    "input": "<span v-show=\"visible\">text</span>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<span${_ssrRenderAttrs(_mergeProps(_attrs, {\n    style: (_ctx.visible) ? null : { display: \"none\" }\n  }))}>text</span>`)\n}"
+  },
+  {
+    "id": "v-show-202",
+    "group": "Elements",
+    "name": "v-show on input",
+    "input": "<input v-show=\"visible\">",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<input${_ssrRenderAttrs(_mergeProps(_attrs, {\n    style: (_ctx.visible) ? null : { display: \"none\" }\n  }))}>`)\n}"
+  },
+  {
+    "id": "v-show-203",
+    "group": "Elements",
+    "name": "nested v-show",
+    "input": "<div v-show=\"outer\"><span v-show=\"inner\">nested</span></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderStyle as _ssrRenderStyle, ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${\n    _ssrRenderAttrs(_mergeProps(_attrs, {\n      style: (_ctx.outer) ? null : { display: \"none\" }\n    }))\n  }><span style=\"${\n    _ssrRenderStyle((_ctx.inner) ? null : { display: \"none\" })\n  }\">nested</span></div>`)\n}"
+  },
+  {
+    "id": "v-show-204",
+    "group": "Elements",
+    "name": "v-show on template",
+    "input": "<template v-show=\"a\"><div></div></template>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<template${_ssrRenderAttrs(_mergeProps(_attrs, {\n    style: (_ctx.a) ? null : { display: \"none\" }\n  }))}><div></div></template>`)\n}"
+  },
+  {
+    "id": "v-show-301",
+    "group": "With other directives",
+    "name": "v-show with v-for",
+    "input": "<div v-for=\"item in items\" :key=\"item.id\" v-show=\"item.visible\">{{ item.name }}</div>",
+    "errors": [],
+    "code": "import { ssrRenderStyle as _ssrRenderStyle, ssrInterpolate as _ssrInterpolate, ssrRenderList as _ssrRenderList } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!--[-->`)\n  _ssrRenderList(_ctx.items, (item) => {\n    _push(`<div style=\"${\n      _ssrRenderStyle((item.visible) ? null : { display: \"none\" })\n    }\">${\n      _ssrInterpolate(item.name)\n    }</div>`)\n  })\n  _push(`<!--]-->`)\n}"
+  },
+  {
+    "id": "v-show-302",
+    "group": "With other directives",
+    "name": "v-show with v-bind",
+    "input": "<div v-show=\"visible\" :class=\"cls\">content</div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps({ class: _ctx.cls }, _attrs, {\n    style: (_ctx.visible) ? null : { display: \"none\" }\n  }))}>content</div>`)\n}"
+  },
+  {
+    "id": "v-show-303",
+    "group": "With other directives",
+    "name": "v-show with v-on",
+    "input": "<button v-show=\"visible\" @click=\"handler\">Click</button>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<button${_ssrRenderAttrs(_mergeProps(_attrs, {\n    style: (_ctx.visible) ? null : { display: \"none\" }\n  }))}>Click</button>`)\n}"
+  },
+  {
+    "id": "v-show-304",
+    "group": "With other directives",
+    "name": "v-show with v-if sibling",
+    "input": "<div v-show=\"a\">A</div><div v-if=\"b\">B</div>",
+    "errors": [],
+    "code": "import { ssrRenderStyle as _ssrRenderStyle } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!--[--><div style=\"${_ssrRenderStyle((_ctx.a) ? null : { display: \"none\" })}\">A</div>`)\n  if (_ctx.b) {\n    _push(`<div>B</div>`)\n  } else {\n    _push(`<!---->`)\n  }\n  _push(`<!--]-->`)\n}"
+  },
+  {
+    "id": "v-show-305",
+    "group": "With other directives",
+    "name": "v-show nested under v-if",
+    "input": "<section v-if=\"ready\"><div v-show=\"visible\">content</div></section>",
+    "errors": [],
+    "code": "import { ssrRenderStyle as _ssrRenderStyle, ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  if (_ctx.ready) {\n    _push(`<section${\n      _ssrRenderAttrs(_attrs)\n    }><div style=\"${\n      _ssrRenderStyle((_ctx.visible) ? null : { display: \"none\" })\n    }\">content</div></section>`)\n  } else {\n    _push(`<!---->`)\n  }\n}"
+  },
+  {
+    "id": "v-show-306",
+    "group": "With other directives",
+    "name": "v-show with v-for and the item as text",
+    "input": "<div v-for=\"item in items\" :key=\"item.id\" v-show=\"item.visible\">{{ item }}</div>",
+    "errors": [],
+    "code": "import { ssrRenderStyle as _ssrRenderStyle, ssrInterpolate as _ssrInterpolate, ssrRenderList as _ssrRenderList } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<!--[-->`)\n  _ssrRenderList(_ctx.items, (item) => {\n    _push(`<div style=\"${\n      _ssrRenderStyle((item.visible) ? null : { display: \"none\" })\n    }\">${\n      _ssrInterpolate(item)\n    }</div>`)\n  })\n  _push(`<!--]-->`)\n}"
+  },
+  {
+    "id": "v-show-307",
+    "group": "With other directives",
+    "name": "v-show with class binding",
+    "input": "<div v-show=\"visible\" :class=\"{ active: isActive }\"></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps({\n    class: { active: _ctx.isActive }\n  }, _attrs, {\n    style: (_ctx.visible) ? null : { display: \"none\" }\n  }))}></div>`)\n}"
+  },
+  {
+    "id": "v-show-901",
+    "group": "Errors",
+    "name": "v-show no expression",
+    "input": "<div v-show></div>",
+    "errors": [
+      {
+        "code": "X_V_SHOW_NO_EXPRESSION",
+        "message": "v-show is missing expression."
+      }
+    ]
+  }
+]

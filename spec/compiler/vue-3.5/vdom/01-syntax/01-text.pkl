@@ -1,0 +1,780 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/01-syntax/01-text.pkl")
+
+results {
+  // simple text
+  // some text
+  `text-101` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "some text"
+      }
+      """#
+  }
+
+  // single word
+  // hello
+  `text-102` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "hello"
+      }
+      """#
+  }
+
+  // single character
+  // a
+  `text-103` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "a"
+      }
+      """#
+  }
+
+  // very long text
+  // Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.
+  `text-104` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris."
+      }
+      """#
+  }
+
+  // text with url
+  // Visit https://vuejs.org for more info
+  `text-105` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "Visit https://vuejs.org for more info"
+      }
+      """#
+  }
+
+  // text with email
+  // Contact us at support@example.com
+  `text-106` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "Contact us at support@example.com"
+      }
+      """#
+  }
+
+  // text with code-like content
+  // Use const x = 1; to declare
+  `text-107` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "Use const x = 1; to declare"
+      }
+      """#
+  }
+
+  // text with quotes
+  // <div>He said "hello"</div>
+  `text-108` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, "He said \"hello\""))
+      }
+      """#
+  }
+
+  // text with single quotes
+  // <div>It's fine</div>
+  `text-109` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, "It's fine"))
+      }
+      """#
+  }
+
+  // text with leading whitespace
+  // hello
+  `text-201` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return " hello"
+      }
+      """#
+  }
+
+  // text with trailing whitespace
+  // hello
+  `text-202` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "hello "
+      }
+      """#
+  }
+
+  // text with whitespace
+  // hello world
+  `text-203` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return " hello world "
+      }
+      """#
+  }
+
+  // text with multiple spaces
+  // hello    world
+  `text-204` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "hello world"
+      }
+      """#
+  }
+
+  // text with newlines
+  // line1
+  // line2
+  `text-205` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "line1 line2"
+      }
+      """#
+  }
+
+  // text with multiple newlines
+  // line1
+  //
+  // line2
+  `text-206` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "line1 line2"
+      }
+      """#
+  }
+
+  // text with tabs
+  // hello\tworld
+  `text-207` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "hello world"
+      }
+      """#
+  }
+
+  // text with mixed whitespace
+  // hello
+  // \t world
+  `text-208` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return " hello world "
+      }
+      """#
+  }
+
+  // only whitespace
+  `text-209` {
+    code =
+      """
+
+      export function render(_ctx, _cache) {
+        return null
+      }
+      """
+  }
+
+  // only newline
+  `text-210` {
+    code =
+      """
+
+      export function render(_ctx, _cache) {
+        return null
+      }
+      """
+  }
+
+  // only tabs
+  `text-211` {
+    code =
+      """
+
+      export function render(_ctx, _cache) {
+        return null
+      }
+      """
+  }
+
+  // whitespace between elements
+  // <span>Foo</span> <span>Bar</span>
+  `text-212` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, createTextVNode as _createTextVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, [
+          _createElementVNode("span", null, "Foo"),
+          _createTextVNode(),
+          _createElementVNode("span", null, "Bar")
+        ], 64 /* STABLE_FRAGMENT */))
+      }
+      """#
+  }
+
+  // newline between elements
+  // <span>Foo</span>
+  // <span>Bar</span>
+  `text-213` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, [
+          _createElementVNode("span", null, "Foo"),
+          _createElementVNode("span", null, "Bar")
+        ], 64 /* STABLE_FRAGMENT */))
+      }
+      """#
+  }
+
+  // text with interpolation
+  // some {{ foo }} text
+  `text-301` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return "some " + _toDisplayString(_ctx.foo) + " text"
+      }
+      """#
+  }
+
+  // text before interpolation
+  // prefix {{ value }}
+  `text-302` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return "prefix " + _toDisplayString(_ctx.value)
+      }
+      """#
+  }
+
+  // text after interpolation
+  // {{ value }} suffix
+  `text-303` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.value) + " suffix"
+      }
+      """#
+  }
+
+  // text between interpolations
+  // {{ a }} middle {{ b }}
+  `text-304` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.a) + " middle " + _toDisplayString(_ctx.b)
+      }
+      """#
+  }
+
+  // text with multiple interpolations
+  // Hello {{ firstName }} {{ lastName }}!
+  `text-305` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return "Hello " + _toDisplayString(_ctx.firstName) + " " + _toDisplayString(_ctx.lastName) + "!"
+      }
+      """#
+  }
+
+  // mixed text and interpolation complex
+  // The {{ item }} costs ${{ price }} ({{ quantity }} available)
+  `text-306` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return "The " + _toDisplayString(_ctx.item) + " costs $" + _toDisplayString(_ctx.price) + " (" + _toDisplayString(_ctx.quantity) + " available)"
+      }
+      """#
+  }
+
+  // text in nested element
+  // <div><span>hello</span></div>
+  `text-401` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, [
+          _createElementVNode("span", null, "hello")
+        ]))
+      }
+      """#
+  }
+
+  // text in deeply nested element
+  // <div><p><span>hello</span></p></div>
+  `text-402` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, [
+          _createElementVNode("p", null, [
+            _createElementVNode("span", null, "hello")
+          ])
+        ]))
+      }
+      """#
+  }
+
+  // text in sibling elements
+  // <div>a</div><span>b</span>
+  `text-403` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, [
+          _createElementVNode("div", null, "a"),
+          _createElementVNode("span", null, "b")
+        ], 64 /* STABLE_FRAGMENT */))
+      }
+      """#
+  }
+
+  // text with sibling element
+  // <div>hello<span>world</span></div>
+  `text-404` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, createTextVNode as _createTextVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, [
+          _createTextVNode("hello"),
+          _createElementVNode("span", null, "world")
+        ]))
+      }
+      """#
+  }
+
+  // text between sibling elements
+  // <div><span>a</span> and <span>b</span></div>
+  `text-405` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, createTextVNode as _createTextVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, [
+          _createElementVNode("span", null, "a"),
+          _createTextVNode(" and "),
+          _createElementVNode("span", null, "b")
+        ]))
+      }
+      """#
+  }
+
+  // multiple text nodes
+  // text1<div></div>text2
+  `text-406` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, createTextVNode as _createTextVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, [
+          _createTextVNode("text1"),
+          _createElementVNode("div"),
+          _createTextVNode("text2")
+        ], 64 /* STABLE_FRAGMENT */))
+      }
+      """#
+  }
+
+  // text nodes around void element
+  // before<br>after
+  `text-407` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, createTextVNode as _createTextVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, [
+          _createTextVNode("before"),
+          _createElementVNode("br"),
+          _createTextVNode("after")
+        ], 64 /* STABLE_FRAGMENT */))
+      }
+      """#
+  }
+
+  // text nodes around multiple elements
+  // a<div></div>b<span></span>c
+  `text-408` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, createTextVNode as _createTextVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, [
+          _createTextVNode("a"),
+          _createElementVNode("div"),
+          _createTextVNode("b"),
+          _createElementVNode("span"),
+          _createTextVNode("c")
+        ], 64 /* STABLE_FRAGMENT */))
+      }
+      """#
+  }
+
+  // text around self-closing
+  // before<input/>after
+  `text-409` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, createTextVNode as _createTextVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, [
+          _createTextVNode("before"),
+          _createElementVNode("input"),
+          _createTextVNode("after")
+        ], 64 /* STABLE_FRAGMENT */))
+      }
+      """#
+  }
+
+  // text with special characters
+  // hello!@#$%^*()_+-=[]{}|;':,./
+  `text-501` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "hello!@#$%^*()_+-=[]{}|;':,./"
+      }
+      """#
+  }
+
+  // text with unicode
+  // Hello 世界
+  `text-502` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "Hello 世界"
+      }
+      """#
+  }
+
+  // text with emoji
+  // Hello 👋 World 🌍
+  `text-503` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "Hello 👋 World 🌍"
+      }
+      """#
+  }
+
+  // text with accented characters
+  // café résumé naïve
+  `text-504` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "café résumé naïve"
+      }
+      """#
+  }
+
+  // text with cyrillic
+  // Привет мир
+  `text-505` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "Привет мир"
+      }
+      """#
+  }
+
+  // text with arabic
+  // مرحبا بالعالم
+  `text-506` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "مرحبا بالعالم"
+      }
+      """#
+  }
+
+  // text with japanese
+  // こんにちは世界
+  `text-507` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "こんにちは世界"
+      }
+      """#
+  }
+
+  // text with korean
+  // 안녕하세요
+  `text-508` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "안녕하세요"
+      }
+      """#
+  }
+
+  // text with angle bracket followed by space
+  // a < b and c > d
+  `text-601` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "a < b and c > d"
+      }
+      """#
+  }
+
+  // text with lonely less than
+  // a < b
+  `text-602` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "a < b"
+      }
+      """#
+  }
+
+  // text that looks like tag
+  // < not a tag
+  `text-603` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "< not a tag"
+      }
+      """#
+  }
+
+  // text with curly braces not interpolation
+  // { not interpolation }
+  `text-604` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "{ not interpolation }"
+      }
+      """#
+  }
+
+  // text with single curly
+  // a { b } c
+  `text-605` {
+    code =
+      #"""
+
+      export function render(_ctx, _cache) {
+        return "a { b } c"
+      }
+      """#
+  }
+
+  // text with html-like but invalid
+  // <123>invalid</123>
+  `text-606` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode, createTextVNode as _createTextVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, [
+          _createTextVNode("<123>invalid"),
+          _createCommentVNode("123")
+        ], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */))
+      }
+      """#
+  }
+
+  // text in pre element
+  // <pre>  preserved  </pre>
+  `text-701` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("pre", null, "  preserved  "))
+      }
+      """#
+  }
+
+  // multiline text in pre
+  // <pre>line 1
+  //   line 2
+  //     line 3</pre>
+  `text-702` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("pre", null, "line 1\n  line 2\n    line 3"))
+      }
+      """#
+  }
+
+  // text with code in pre
+  // <pre><code>function() { return 1; }</code></pre>
+  `text-703` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("pre", null, [
+          _createElementVNode("code", null, "function() { return 1; }")
+        ]))
+      }
+      """#
+  }
+
+  // text in textarea
+  // <textarea>content here</textarea>
+  `text-704` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("textarea", null, "content here"))
+      }
+      """#
+  }
+
+  // multiline text in textarea
+  // <textarea>line 1
+  // line 2</textarea>
+  `text-705` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("textarea", null, "line 1\nline 2"))
+      }
+      """#
+  }
+
+  // html-like text in textarea
+  // <textarea><div>not an element</div></textarea>
+  `text-706` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("textarea", null, "<div>not an element</div>"))
+      }
+      """#
+  }
+
+  // text with triple curly
+  // {{{ not interpolation }}}
+  `text-901` {
+    errors {
+      new {
+        code = "X_INVALID_EXPRESSION"
+        message = #"Error parsing JavaScript expression: Unexpected token, expected "," (1:7)"#
+        start = 2
+        end = 2
+      }
+    }
+  }
+}

@@ -1,0 +1,216 @@
+[
+  {
+    "id": "v-show-101",
+    "group": "Conditions",
+    "name": "simple v-show",
+    "input": "<div v-show=\"visible\"></div>",
+    "errors": [],
+    "code": "import { vShow as _vShow, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _withDirectives((_openBlock(), _createElementBlock(\"div\", null, null, 512 /* NEED_PATCH */)), [\n    [_vShow, _ctx.visible]\n  ])\n}"
+  },
+  {
+    "id": "v-show-102",
+    "group": "Conditions",
+    "name": "v-show with content",
+    "input": "<div v-show=\"visible\">content</div>",
+    "errors": [],
+    "code": "import { vShow as _vShow, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _withDirectives((_openBlock(), _createElementBlock(\"div\", null, \"content\", 512 /* NEED_PATCH */)), [\n    [_vShow, _ctx.visible]\n  ])\n}"
+  },
+  {
+    "id": "v-show-103",
+    "group": "Conditions",
+    "name": "v-show false",
+    "input": "<div v-show=\"false\">hidden</div>",
+    "errors": [],
+    "code": "import { vShow as _vShow, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _withDirectives((_openBlock(), _createElementBlock(\"div\", null, \"hidden\", 512 /* NEED_PATCH */)), [\n    [_vShow, false]\n  ])\n}"
+  },
+  {
+    "id": "v-show-104",
+    "group": "Conditions",
+    "name": "v-show true",
+    "input": "<div v-show=\"true\">visible</div>",
+    "errors": [],
+    "code": "import { vShow as _vShow, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _withDirectives((_openBlock(), _createElementBlock(\"div\", null, \"visible\", 512 /* NEED_PATCH */)), [\n    [_vShow, true]\n  ])\n}"
+  },
+  {
+    "id": "v-show-105",
+    "group": "Conditions",
+    "name": "v-show with comparison",
+    "input": "<div v-show=\"count > 0\">positive</div>",
+    "errors": [],
+    "code": "import { vShow as _vShow, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _withDirectives((_openBlock(), _createElementBlock(\"div\", null, \"positive\", 512 /* NEED_PATCH */)), [\n    [_vShow, _ctx.count > 0]\n  ])\n}"
+  },
+  {
+    "id": "v-show-106",
+    "group": "Conditions",
+    "name": "v-show with logical and",
+    "input": "<div v-show=\"a && b\">both</div>",
+    "errors": [],
+    "code": "import { vShow as _vShow, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _withDirectives((_openBlock(), _createElementBlock(\"div\", null, \"both\", 512 /* NEED_PATCH */)), [\n    [_vShow, _ctx.a && _ctx.b]\n  ])\n}"
+  },
+  {
+    "id": "v-show-107",
+    "group": "Conditions",
+    "name": "v-show with logical or",
+    "input": "<div v-show=\"a || b\">either</div>",
+    "errors": [],
+    "code": "import { vShow as _vShow, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _withDirectives((_openBlock(), _createElementBlock(\"div\", null, \"either\", 512 /* NEED_PATCH */)), [\n    [_vShow, _ctx.a || _ctx.b]\n  ])\n}"
+  },
+  {
+    "id": "v-show-108",
+    "group": "Conditions",
+    "name": "v-show with negation",
+    "input": "<div v-show=\"!hidden\">visible</div>",
+    "errors": [],
+    "code": "import { vShow as _vShow, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _withDirectives((_openBlock(), _createElementBlock(\"div\", null, \"visible\", 512 /* NEED_PATCH */)), [\n    [_vShow, !_ctx.hidden]\n  ])\n}"
+  },
+  {
+    "id": "v-show-109",
+    "group": "Conditions",
+    "name": "v-show with method call",
+    "input": "<div v-show=\"isVisible()\">content</div>",
+    "errors": [],
+    "code": "import { vShow as _vShow, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _withDirectives((_openBlock(), _createElementBlock(\"div\", null, \"content\", 512 /* NEED_PATCH */)), [\n    [_vShow, _ctx.isVisible()]\n  ])\n}"
+  },
+  {
+    "id": "v-show-110",
+    "group": "Conditions",
+    "name": "v-show with optional chaining",
+    "input": "<div v-show=\"user?.active\">active</div>",
+    "errors": [],
+    "code": "import { vShow as _vShow, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _withDirectives((_openBlock(), _createElementBlock(\"div\", null, \"active\", 512 /* NEED_PATCH */)), [\n    [_vShow, _ctx.user?.active]\n  ])\n}"
+  },
+  {
+    "id": "v-show-111",
+    "group": "Conditions",
+    "name": "v-show with expression",
+    "input": "<div v-show=\"count > 0\"></div>",
+    "errors": [],
+    "code": "import { vShow as _vShow, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _withDirectives((_openBlock(), _createElementBlock(\"div\", null, null, 512 /* NEED_PATCH */)), [\n    [_vShow, _ctx.count > 0]\n  ])\n}"
+  },
+  {
+    "id": "v-show-112",
+    "group": "Conditions",
+    "name": "v-show with method",
+    "input": "<div v-show=\"isVisible()\"></div>",
+    "errors": [],
+    "code": "import { vShow as _vShow, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _withDirectives((_openBlock(), _createElementBlock(\"div\", null, null, 512 /* NEED_PATCH */)), [\n    [_vShow, _ctx.isVisible()]\n  ])\n}"
+  },
+  {
+    "id": "v-show-113",
+    "group": "Conditions",
+    "name": "v-show with negation, empty element",
+    "input": "<div v-show=\"!hidden\"></div>",
+    "errors": [],
+    "code": "import { vShow as _vShow, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _withDirectives((_openBlock(), _createElementBlock(\"div\", null, null, 512 /* NEED_PATCH */)), [\n    [_vShow, !_ctx.hidden]\n  ])\n}"
+  },
+  {
+    "id": "v-show-114",
+    "group": "Conditions",
+    "name": "v-show with empty value",
+    "input": "<div v-show=\"\"></div>",
+    "errors": [],
+    "code": "import { vShow as _vShow, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _withDirectives((_openBlock(), _createElementBlock(\"div\", null, null, 512 /* NEED_PATCH */)), [\n    [_vShow, ]\n  ])\n}"
+  },
+  {
+    "id": "v-show-201",
+    "group": "Elements",
+    "name": "v-show on span",
+    "input": "<span v-show=\"visible\">text</span>",
+    "errors": [],
+    "code": "import { vShow as _vShow, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _withDirectives((_openBlock(), _createElementBlock(\"span\", null, \"text\", 512 /* NEED_PATCH */)), [\n    [_vShow, _ctx.visible]\n  ])\n}"
+  },
+  {
+    "id": "v-show-202",
+    "group": "Elements",
+    "name": "v-show on input",
+    "input": "<input v-show=\"visible\">",
+    "errors": [],
+    "code": "import { vShow as _vShow, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _withDirectives((_openBlock(), _createElementBlock(\"input\", null, null, 512 /* NEED_PATCH */)), [\n    [_vShow, _ctx.visible]\n  ])\n}"
+  },
+  {
+    "id": "v-show-203",
+    "group": "Elements",
+    "name": "nested v-show",
+    "input": "<div v-show=\"outer\"><span v-show=\"inner\">nested</span></div>",
+    "errors": [],
+    "code": "import { vShow as _vShow, createElementVNode as _createElementVNode, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _withDirectives((_openBlock(), _createElementBlock(\"div\", null, [\n    _withDirectives(_createElementVNode(\"span\", null, \"nested\", 512 /* NEED_PATCH */), [\n      [_vShow, _ctx.inner]\n    ])\n  ], 512 /* NEED_PATCH */)), [\n    [_vShow, _ctx.outer]\n  ])\n}"
+  },
+  {
+    "id": "v-show-204",
+    "group": "Elements",
+    "name": "v-show on template",
+    "input": "<template v-show=\"a\"><div></div></template>",
+    "errors": [],
+    "code": "import { createElementVNode as _createElementVNode, vShow as _vShow, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _withDirectives((_openBlock(), _createElementBlock(\"template\", null, [\n    _createElementVNode(\"div\")\n  ], 512 /* NEED_PATCH */)), [\n    [_vShow, _ctx.a]\n  ])\n}"
+  },
+  {
+    "id": "v-show-301",
+    "group": "With other directives",
+    "name": "v-show with v-for",
+    "input": "<div v-for=\"item in items\" :key=\"item.id\" v-show=\"item.visible\">{{ item.name }}</div>",
+    "errors": [],
+    "code": "import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString, vShow as _vShow, withDirectives as _withDirectives } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item) => {\n    return _withDirectives((_openBlock(), _createElementBlock(\"div\", {\n      key: item.id\n    }, _toDisplayString(item.name), 1 /* TEXT */)), [\n      [_vShow, item.visible]\n    ])\n  }), 128 /* KEYED_FRAGMENT */))\n}"
+  },
+  {
+    "id": "v-show-302",
+    "group": "With other directives",
+    "name": "v-show with v-bind",
+    "input": "<div v-show=\"visible\" :class=\"cls\">content</div>",
+    "errors": [],
+    "code": "import { vShow as _vShow, normalizeClass as _normalizeClass, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _withDirectives((_openBlock(), _createElementBlock(\"div\", {\n    class: _normalizeClass(_ctx.cls)\n  }, \"content\", 2 /* CLASS */)), [\n    [_vShow, _ctx.visible]\n  ])\n}"
+  },
+  {
+    "id": "v-show-303",
+    "group": "With other directives",
+    "name": "v-show with v-on",
+    "input": "<button v-show=\"visible\" @click=\"handler\">Click</button>",
+    "errors": [],
+    "code": "import { vShow as _vShow, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _withDirectives((_openBlock(), _createElementBlock(\"button\", { onClick: _ctx.handler }, \"Click\", 8 /* PROPS */, [\"onClick\"])), [\n    [_vShow, _ctx.visible]\n  ])\n}"
+  },
+  {
+    "id": "v-show-304",
+    "group": "With other directives",
+    "name": "v-show with v-if sibling",
+    "input": "<div v-show=\"a\">A</div><div v-if=\"b\">B</div>",
+    "errors": [],
+    "code": "import { vShow as _vShow, createElementVNode as _createElementVNode, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode, Fragment as _Fragment } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(_Fragment, null, [\n    _withDirectives(_createElementVNode(\"div\", null, \"A\", 512 /* NEED_PATCH */), [\n      [_vShow, _ctx.a]\n    ]),\n    (_ctx.b)\n      ? (_openBlock(), _createElementBlock(\"div\", { key: 0 }, \"B\"))\n      : _createCommentVNode(\"v-if\", true)\n  ], 64 /* STABLE_FRAGMENT */))\n}"
+  },
+  {
+    "id": "v-show-305",
+    "group": "With other directives",
+    "name": "v-show nested under v-if",
+    "input": "<section v-if=\"ready\"><div v-show=\"visible\">content</div></section>",
+    "errors": [],
+    "code": "import { vShow as _vShow, createElementVNode as _createElementVNode, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_ctx.ready)\n    ? (_openBlock(), _createElementBlock(\"section\", { key: 0 }, [\n        _withDirectives(_createElementVNode(\"div\", null, \"content\", 512 /* NEED_PATCH */), [\n          [_vShow, _ctx.visible]\n        ])\n      ]))\n    : _createCommentVNode(\"v-if\", true)\n}"
+  },
+  {
+    "id": "v-show-306",
+    "group": "With other directives",
+    "name": "v-show with v-for and the item as text",
+    "input": "<div v-for=\"item in items\" :key=\"item.id\" v-show=\"item.visible\">{{ item }}</div>",
+    "errors": [],
+    "code": "import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString, vShow as _vShow, withDirectives as _withDirectives } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item) => {\n    return _withDirectives((_openBlock(), _createElementBlock(\"div\", {\n      key: item.id\n    }, _toDisplayString(item), 1 /* TEXT */)), [\n      [_vShow, item.visible]\n    ])\n  }), 128 /* KEYED_FRAGMENT */))\n}"
+  },
+  {
+    "id": "v-show-307",
+    "group": "With other directives",
+    "name": "v-show with class binding",
+    "input": "<div v-show=\"visible\" :class=\"{ active: isActive }\"></div>",
+    "errors": [],
+    "code": "import { vShow as _vShow, normalizeClass as _normalizeClass, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _withDirectives((_openBlock(), _createElementBlock(\"div\", {\n    class: _normalizeClass({ active: _ctx.isActive })\n  }, null, 2 /* CLASS */)), [\n    [_vShow, _ctx.visible]\n  ])\n}"
+  },
+  {
+    "id": "v-show-901",
+    "group": "Errors",
+    "name": "v-show no expression",
+    "input": "<div v-show></div>",
+    "errors": [
+      {
+        "code": "X_V_SHOW_NO_EXPRESSION",
+        "message": "v-show is missing expression.",
+        "start": 5,
+        "end": 11
+      }
+    ]
+  }
+]

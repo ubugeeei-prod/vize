@@ -1,0 +1,334 @@
+amends "../../Topic.pkl"
+
+kind = "component"
+
+groups {
+  `1 Components and directives` {
+    `101 local component registration` =
+      #"""
+      <script>
+      import ChildComp from './Child.vue'
+
+      export default {
+        components: { ChildComp }
+      }
+      </script>
+
+      <template>
+        <ChildComp />
+      </template>
+
+      """#
+    `102 local custom directive` =
+      #"""
+      <script>
+      export default {
+        directives: {
+          focus: {
+            mounted(el) {
+              el.focus()
+            }
+          }
+        }
+      }
+      </script>
+
+      <template>
+        <input v-focus />
+      </template>
+
+      """#
+    `103 named and scoped slots in child` =
+      #"""
+      <script>
+      import Layout from './Layout.vue'
+
+      export default {
+        components: { Layout },
+        data() {
+          return { items: ['a', 'b'] }
+        }
+      }
+      </script>
+
+      <template>
+        <Layout>
+          <template #header>
+            <h1>Title</h1>
+          </template>
+          <template #default="{ item }">
+            <span>{{ item }}</span>
+          </template>
+        </Layout>
+      </template>
+
+      """#
+    `104 dynamic component is binding` =
+      #"""
+      <script>
+      import Foo from './Foo.vue'
+      import Bar from './Bar.vue'
+
+      export default {
+        components: { Foo, Bar },
+        data() {
+          return { current: 'Foo' }
+        }
+      }
+      </script>
+
+      <template>
+        <component :is="current" />
+      </template>
+
+      """#
+    `105 keep alive wrapping dynamic component` =
+      #"""
+      <script>
+      export default {
+        data() {
+          return { view: 'home' }
+        }
+      }
+      </script>
+
+      <template>
+        <KeepAlive>
+          <component :is="view" />
+        </KeepAlive>
+      </template>
+
+      """#
+    `106 v-model on component` =
+      #"""
+      <script>
+      import TextField from './TextField.vue'
+
+      export default {
+        components: { TextField },
+        data() {
+          return { name: '' }
+        }
+      }
+      </script>
+
+      <template>
+        <TextField v-model="name" />
+      </template>
+
+      """#
+    `107 recursive self component` =
+      #"""
+      <script>
+      export default {
+        name: 'TreeNode',
+        props: ['node']
+      }
+      </script>
+
+      <template>
+        <li>
+          {{ node.label }}
+          <ul v-if="node.children">
+            <TreeNode v-for="child in node.children" :key="child.id" :node="child" />
+          </ul>
+        </li>
+      </template>
+
+      """#
+    `108 directive with full hooks` =
+      #"""
+      <script>
+      export default {
+        directives: {
+          color: {
+            mounted(el, binding) {
+              el.style.color = binding.value
+            },
+            updated(el, binding) {
+              el.style.color = binding.value
+            }
+          }
+        },
+        data() {
+          return { tint: 'red' }
+        }
+      }
+      </script>
+
+      <template>
+        <p v-color="tint">text</p>
+      </template>
+
+      """#
+  }
+  `2 Mixins, extends and inject` {
+    `201 mixins` =
+      #"""
+      <script>
+      import { loggerMixin } from './mixins.js'
+
+      export default {
+        mixins: [loggerMixin],
+        data() {
+          return { local: 1 }
+        }
+      }
+      </script>
+
+      <template>
+        <div>{{ local }} {{ sharedValue }}</div>
+      </template>
+
+      """#
+    `202 extends base component` =
+      #"""
+      <script>
+      import Base from './Base.vue'
+
+      export default {
+        extends: Base,
+        data() {
+          return { extra: true }
+        }
+      }
+      </script>
+
+      <template>
+        <div>{{ extra }}</div>
+      </template>
+
+      """#
+    `203 provide and inject` =
+      #"""
+      <script>
+      export default {
+        provide() {
+          return { theme: this.theme }
+        },
+        inject: {
+          parentTheme: { from: 'theme', default: 'light' }
+        },
+        data() {
+          return { theme: 'dark' }
+        }
+      }
+      </script>
+
+      <template>
+        <div>{{ parentTheme }}</div>
+      </template>
+
+      """#
+    `204 inject array form` =
+      #"""
+      <script>
+      export default {
+        inject: ['theme', 'locale']
+      }
+      </script>
+
+      <template>
+        <div>{{ theme }} {{ locale }}</div>
+      </template>
+
+      """#
+    `205 mixins and extends combined` =
+      #"""
+      <script>
+      import Base from './Base.vue'
+      import { sharedMixin } from './mixins.js'
+
+      export default {
+        extends: Base,
+        mixins: [sharedMixin],
+        data() {
+          return { own: true }
+        }
+      }
+      </script>
+
+      <template>
+        <div>{{ own }}</div>
+      </template>
+
+      """#
+  }
+  `3 setup and render` {
+    `301 setup function with options api` =
+      #"""
+      <script>
+      import { ref } from 'vue'
+
+      export default {
+        data() {
+          return { fromData: 'data' }
+        },
+        setup() {
+          const fromSetup = ref('setup')
+          return { fromSetup }
+        }
+      }
+      </script>
+
+      <template>
+        <div>{{ fromSetup }} {{ fromData }}</div>
+      </template>
+
+      """#
+    `302 render function no template` =
+      #"""
+      <script>
+      import { h } from 'vue'
+
+      export default {
+        data() {
+          return { msg: 'hello' }
+        },
+        render() {
+          return h('div', this.msg)
+        }
+      }
+      </script>
+
+      """#
+    `303 define component options api ts` =
+      #"""
+      <script lang="ts">
+      import { defineComponent } from 'vue'
+
+      export default defineComponent({
+        data() {
+          return { count: 0 as number }
+        },
+        computed: {
+          doubled(): number {
+            return this.count * 2
+          }
+        }
+      })
+      </script>
+
+      <template>
+        <div>{{ doubled }}</div>
+      </template>
+
+      """#
+    `304 async setup in options api` =
+      #"""
+      <script>
+      export default {
+        async setup() {
+          const data = await Promise.resolve({ title: 'Hello' })
+          return { data }
+        }
+      }
+      </script>
+
+      <template>
+        <div>{{ data.title }}</div>
+      </template>
+
+      """#
+  }
+}

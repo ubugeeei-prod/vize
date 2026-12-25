@@ -1,0 +1,234 @@
+[
+  {
+    "id": "component-101",
+    "group": "Names",
+    "name": "simple component",
+    "input": "<MyComponent />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  _push(_ssrRenderComponent(_component_MyComponent, _attrs, null, _parent))\n}"
+  },
+  {
+    "id": "component-102",
+    "group": "Names",
+    "name": "component with closing tag",
+    "input": "<MyComponent></MyComponent>",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  _push(_ssrRenderComponent(_component_MyComponent, _attrs, null, _parent))\n}"
+  },
+  {
+    "id": "component-103",
+    "group": "Names",
+    "name": "kebab-case component",
+    "input": "<my-component />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_my_component = _resolveComponent(\"my-component\")\n\n  _push(_ssrRenderComponent(_component_my_component, _attrs, null, _parent))\n}"
+  },
+  {
+    "id": "component-104",
+    "group": "Names",
+    "name": "component name with colon",
+    "input": "<global:head title=\"Page Title\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_global58head = _resolveComponent(\"global:head\")\n\n  _push(_ssrRenderComponent(_component_global58head, _mergeProps({ title: \"Page Title\" }, _attrs), null, _parent))\n}"
+  },
+  {
+    "id": "component-201",
+    "group": "Props",
+    "name": "static prop",
+    "input": "<MyComponent msg=\"hello\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({ msg: \"hello\" }, _attrs), null, _parent))\n}"
+  },
+  {
+    "id": "component-202",
+    "group": "Props",
+    "name": "dynamic prop",
+    "input": "<MyComponent :msg=\"message\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({ msg: _ctx.message }, _attrs), null, _parent))\n}"
+  },
+  {
+    "id": "component-203",
+    "group": "Props",
+    "name": "boolean prop",
+    "input": "<MyComponent disabled />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({ disabled: \"\" }, _attrs), null, _parent))\n}"
+  },
+  {
+    "id": "component-204",
+    "group": "Props",
+    "name": "multiple props",
+    "input": "<MyComponent :count=\"n\" title=\"Test\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({\n    count: _ctx.n,\n    title: \"Test\"\n  }, _attrs), null, _parent))\n}"
+  },
+  {
+    "id": "component-205",
+    "group": "Props",
+    "name": "dynamic prop name",
+    "input": "<MyComponent :[prop]=\"value\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({ [_ctx.prop || \"\"]: _ctx.value }, _attrs), null, _parent))\n}"
+  },
+  {
+    "id": "component-206",
+    "group": "Props",
+    "name": "component merges static and dynamic class",
+    "input": "<MyComponent class=\"a\" :class=\"cls\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({\n    class: [\"a\", _ctx.cls]\n  }, _attrs), null, _parent))\n}"
+  },
+  {
+    "id": "component-301",
+    "group": "Props from an object",
+    "name": "v-bind object",
+    "input": "<MyComponent v-bind=\"props\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  _push(_ssrRenderComponent(_component_MyComponent, _mergeProps(_ctx.props, _attrs), null, _parent))\n}"
+  },
+  {
+    "id": "component-302",
+    "group": "Props from an object",
+    "name": "v-bind object with extra props",
+    "input": "<MyComponent v-bind=\"props\" :extra=\"value\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  _push(_ssrRenderComponent(_component_MyComponent, _mergeProps(_ctx.props, { extra: _ctx.value }, _attrs), null, _parent))\n}"
+  },
+  {
+    "id": "component-303",
+    "group": "Props from an object",
+    "name": "v-bind object with event",
+    "input": "<MyComponent v-bind=\"props\" @update=\"onUpdate\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  _push(_ssrRenderComponent(_component_MyComponent, _mergeProps(_ctx.props, { onUpdate: _ctx.onUpdate }, _attrs), null, _parent))\n}"
+  },
+  {
+    "id": "component-304",
+    "group": "Props from an object",
+    "name": "component static class before v-bind spread",
+    "input": "<Foo class=\"a\" v-bind=\"obj\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_Foo = _resolveComponent(\"Foo\")\n\n  _push(_ssrRenderComponent(_component_Foo, _mergeProps({ class: \"a\" }, _ctx.obj, _attrs), null, _parent))\n}"
+  },
+  {
+    "id": "component-305",
+    "group": "Props from an object",
+    "name": "component static and dynamic around v-bind spread",
+    "input": "<Foo id=\"x\" v-bind=\"a\" :title=\"t\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_Foo = _resolveComponent(\"Foo\")\n\n  _push(_ssrRenderComponent(_component_Foo, _mergeProps({ id: \"x\" }, _ctx.a, { title: _ctx.t }, _attrs), null, _parent))\n}"
+  },
+  {
+    "id": "component-306",
+    "group": "Props from an object",
+    "name": "component handler before v-bind spread",
+    "input": "<Foo @click=\"fn\" v-bind=\"props\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_Foo = _resolveComponent(\"Foo\")\n\n  _push(_ssrRenderComponent(_component_Foo, _mergeProps({ onClick: _ctx.fn }, _ctx.props, _attrs), null, _parent))\n}"
+  },
+  {
+    "id": "component-307",
+    "group": "Props from an object",
+    "name": "component spread props keep override order",
+    "input": "<MyComponent v-bind=\"props\" class=\"a\" :class=\"cls\" :to=\"to\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  _push(_ssrRenderComponent(_component_MyComponent, _mergeProps(_ctx.props, {\n    class: [\"a\", _ctx.cls],\n    to: _ctx.to\n  }, _attrs), null, _parent))\n}"
+  },
+  {
+    "id": "component-401",
+    "group": "Events",
+    "name": "component event handler",
+    "input": "<MyComponent @update=\"onUpdate\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({ onUpdate: _ctx.onUpdate }, _attrs), null, _parent))\n}"
+  },
+  {
+    "id": "component-402",
+    "group": "Events",
+    "name": "component event with argument",
+    "input": "<MyComponent @update=\"onUpdate($event)\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({\n    onUpdate: $event => (_ctx.onUpdate($event))\n  }, _attrs), null, _parent))\n}"
+  },
+  {
+    "id": "component-403",
+    "group": "Events",
+    "name": "component dynamic event name",
+    "input": "<MyComponent @[event]=\"handler\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, toHandlerKey as _toHandlerKey, mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({ [_toHandlerKey(_ctx.event)]: _ctx.handler }, _attrs), null, _parent))\n}"
+  },
+  {
+    "id": "component-404",
+    "group": "Events",
+    "name": "component multiple events",
+    "input": "<MyComponent @update=\"onUpdate\" @change=\"onChange\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({\n    onUpdate: _ctx.onUpdate,\n    onChange: _ctx.onChange\n  }, _attrs), null, _parent))\n}"
+  },
+  {
+    "id": "component-405",
+    "group": "Events",
+    "name": "component event modifiers",
+    "input": "<MyComponent @update.once=\"onUpdate\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({ onUpdate: _ctx.onUpdate }, _attrs), null, _parent))\n}"
+  },
+  {
+    "id": "component-406",
+    "group": "Events",
+    "name": "component with multi-line event handler",
+    "input": "<MyComponent\n  @click.stop=\"\n    hoge();\n    hoge();\n  \"\n/>",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({\n    onClick: $event => {\n    _ctx.hoge();\n    _ctx.hoge();\n  }\n  }, _attrs), null, _parent))\n}"
+  },
+  {
+    "id": "component-501",
+    "group": "Children",
+    "name": "component with text content",
+    "input": "<MyComponent>content</MyComponent>",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, withCtx as _withCtx, createTextVNode as _createTextVNode } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  _push(_ssrRenderComponent(_component_MyComponent, _attrs, {\n    default: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`content`)\n      } else {\n        return [\n          _createTextVNode(\"content\")\n        ]\n      }\n    }),\n    _: 1 /* STABLE */\n  }, _parent))\n}"
+  },
+  {
+    "id": "component-601",
+    "group": "With directives",
+    "name": "component with v-if",
+    "input": "<MyComponent v-if=\"show\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  if (_ctx.show) {\n    _push(_ssrRenderComponent(_component_MyComponent, _attrs, null, _parent))\n  } else {\n    _push(`<!---->`)\n  }\n}"
+  },
+  {
+    "id": "component-602",
+    "group": "With directives",
+    "name": "component with v-else",
+    "input": "<MyComponent v-if=\"a\" /><OtherComponent v-else />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n  const _component_OtherComponent = _resolveComponent(\"OtherComponent\")\n\n  if (_ctx.a) {\n    _push(_ssrRenderComponent(_component_MyComponent, _attrs, null, _parent))\n  } else {\n    _push(_ssrRenderComponent(_component_OtherComponent, _attrs, null, _parent))\n  }\n}"
+  },
+  {
+    "id": "component-603",
+    "group": "With directives",
+    "name": "component with v-for",
+    "input": "<MyComponent v-for=\"item in items\" :key=\"item.id\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent, ssrRenderList as _ssrRenderList } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  _push(`<!--[-->`)\n  _ssrRenderList(_ctx.items, (item) => {\n    _push(_ssrRenderComponent(_component_MyComponent, {\n      key: item.id\n    }, null, _parent))\n  })\n  _push(`<!--]-->`)\n}"
+  },
+  {
+    "id": "component-604",
+    "group": "With directives",
+    "name": "component with v-show",
+    "input": "<MyComponent v-show=\"visible\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({\n    style: (_ctx.visible) ? null : { display: \"none\" }\n  }, _attrs), null, _parent))\n}"
+  },
+  {
+    "id": "component-605",
+    "group": "With directives",
+    "name": "component with custom directive",
+    "input": "<MyComponent v-focus />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, resolveDirective as _resolveDirective, mergeProps as _mergeProps } from \"vue\"\nimport { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n  const _directive_focus = _resolveDirective(\"focus\")\n\n  _push(_ssrRenderComponent(_component_MyComponent, _mergeProps(_attrs, _ssrGetDirectiveProps(_ctx, _directive_focus)), null, _parent))\n}"
+  }
+]

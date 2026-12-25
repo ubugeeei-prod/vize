@@ -1,0 +1,947 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/02-directives/05-v-model.pkl")
+
+results {
+  // input text
+  // <input v-model="msg">
+  `v-model-101` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, _ctx.msg))))}>`)
+      }
+      """#
+  }
+
+  // input number
+  // <input type="number" v-model="count">
+  `v-model-102` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _mergeProps({
+          type: "number",
+          value: _ctx.count
+        }, _attrs), _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, _ctx.count))))}>`)
+      }
+      """#
+  }
+
+  // input with id
+  // <input id="name" v-model="name">
+  `v-model-103` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _mergeProps({ id: "name" }, _attrs), _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, _ctx.name))))}>`)
+      }
+      """#
+  }
+
+  // textarea
+  // <textarea v-model="content"></textarea>
+  `v-model-104` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<textarea${
+          _ssrRenderAttrs(_attrs, "textarea")
+        }>${
+          _ssrInterpolate(_ctx.content)
+        }</textarea>`)
+      }
+      """#
+  }
+
+  // textarea with placeholder
+  // <textarea v-model="content" placeholder="Enter text"></textarea>
+  `v-model-105` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<textarea${
+          _ssrRenderAttrs(_mergeProps({ placeholder: "Enter text" }, _attrs), "textarea")
+        }>${
+          _ssrInterpolate(_ctx.content)
+        }</textarea>`)
+      }
+      """#
+  }
+
+  // v-model directive
+  // <input v-model="text">
+  `v-model-106` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, _ctx.text))))}>`)
+      }
+      """#
+  }
+
+  // v-model with v-bind
+  // <input v-model="text" :placeholder="placeholder">
+  `v-model-107` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _mergeProps({ placeholder: _ctx.placeholder }, _attrs), _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, _ctx.text))))}>`)
+      }
+      """#
+  }
+
+  // input checkbox
+  // <input type="checkbox" v-model="checked">
+  `v-model-201` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrLooseContain as _ssrLooseContain, ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _mergeProps({
+          type: "checkbox",
+          checked: (Array.isArray(_ctx.checked))
+            ? _ssrLooseContain(_ctx.checked, null)
+            : _ctx.checked
+        }, _attrs), _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, _ctx.checked))))}>`)
+      }
+      """#
+  }
+
+  // input radio
+  // <input type="radio" v-model="picked" value="a">
+  `v-model-202` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrLooseEqual as _ssrLooseEqual, ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _mergeProps({
+          type: "radio",
+          checked: _ssrLooseEqual(_ctx.picked, "a"),
+          value: "a"
+        }, _attrs), _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, _ctx.picked))))}>`)
+      }
+      """#
+  }
+
+  // checkbox array
+  // <input type="checkbox" v-model="checkedNames" value="Jack"><input type="checkbox" v-model="checkedNames" value="John">
+  `v-model-203` {
+    code =
+      #"""
+      import { ssrLooseContain as _ssrLooseContain, ssrIncludeBooleanAttr as _ssrIncludeBooleanAttr } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--[--><input type="checkbox"${
+          (_ssrIncludeBooleanAttr((Array.isArray(_ctx.checkedNames))
+            ? _ssrLooseContain(_ctx.checkedNames, "Jack")
+            : _ctx.checkedNames)) ? " checked" : ""
+        } value="Jack"><input type="checkbox"${
+          (_ssrIncludeBooleanAttr((Array.isArray(_ctx.checkedNames))
+            ? _ssrLooseContain(_ctx.checkedNames, "John")
+            : _ctx.checkedNames)) ? " checked" : ""
+        } value="John"><!--]-->`)
+      }
+      """#
+  }
+
+  // checkbox with true/false value
+  // <input type="checkbox" v-model="toggle" true-value="yes" false-value="no">
+  `v-model-204` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrLooseEqual as _ssrLooseEqual, ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _mergeProps({
+          type: "checkbox",
+          checked: _ssrLooseEqual(_ctx.toggle, "yes"),
+          "true-value": "yes",
+          "false-value": "no"
+        }, _attrs), _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, _ctx.toggle))))}>`)
+      }
+      """#
+  }
+
+  // radio group
+  // <input type="radio" v-model="picked" value="one"><input type="radio" v-model="picked" value="two">
+  `v-model-205` {
+    code =
+      #"""
+      import { ssrLooseEqual as _ssrLooseEqual, ssrIncludeBooleanAttr as _ssrIncludeBooleanAttr } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--[--><input type="radio"${
+          (_ssrIncludeBooleanAttr(_ssrLooseEqual(_ctx.picked, "one"))) ? " checked" : ""
+        } value="one"><input type="radio"${
+          (_ssrIncludeBooleanAttr(_ssrLooseEqual(_ctx.picked, "two"))) ? " checked" : ""
+        } value="two"><!--]-->`)
+      }
+      """#
+  }
+
+  // radio with dynamic value
+  // <input type="radio" v-model="picked" :value="optionValue">
+  `v-model-206` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrLooseEqual as _ssrLooseEqual, ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _mergeProps({
+          type: "radio",
+          checked: _ssrLooseEqual(_ctx.picked, _ctx.optionValue),
+          value: _ctx.optionValue
+        }, _attrs), _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, _ctx.picked))))}>`)
+      }
+      """#
+  }
+
+  // v-model on radio
+  // <input type="radio" v-model="picked">
+  `v-model-207` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrLooseEqual as _ssrLooseEqual, ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _mergeProps({
+          type: "radio",
+          checked: _ssrLooseEqual(_ctx.picked, null)
+        }, _attrs), _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, _ctx.picked))))}>`)
+      }
+      """#
+  }
+
+  // select
+  // <select v-model="selected"><option>A</option><option>B</option></select>
+  `v-model-301` {
+    code =
+      #"""
+      import { ssrIncludeBooleanAttr as _ssrIncludeBooleanAttr, ssrLooseContain as _ssrLooseContain, ssrLooseEqual as _ssrLooseEqual, ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<select${
+          _ssrRenderAttrs(_attrs)
+        }><option${
+          (_ssrIncludeBooleanAttr((Array.isArray(_ctx.selected))
+            ? _ssrLooseContain(_ctx.selected, null)
+            : _ssrLooseEqual(_ctx.selected, null))) ? " selected" : ""
+        }>A</option><option${
+          (_ssrIncludeBooleanAttr((Array.isArray(_ctx.selected))
+            ? _ssrLooseContain(_ctx.selected, null)
+            : _ssrLooseEqual(_ctx.selected, null))) ? " selected" : ""
+        }>B</option></select>`)
+      }
+      """#
+  }
+
+  // select multiple
+  // <select v-model="selected" multiple><option>A</option><option>B</option></select>
+  `v-model-302` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrIncludeBooleanAttr as _ssrIncludeBooleanAttr, ssrLooseContain as _ssrLooseContain, ssrLooseEqual as _ssrLooseEqual, ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<select${
+          _ssrRenderAttrs(_mergeProps({ multiple: "" }, _attrs))
+        }><option${
+          (_ssrIncludeBooleanAttr((Array.isArray(_ctx.selected))
+            ? _ssrLooseContain(_ctx.selected, null)
+            : _ssrLooseEqual(_ctx.selected, null))) ? " selected" : ""
+        }>A</option><option${
+          (_ssrIncludeBooleanAttr((Array.isArray(_ctx.selected))
+            ? _ssrLooseContain(_ctx.selected, null)
+            : _ssrLooseEqual(_ctx.selected, null))) ? " selected" : ""
+        }>B</option></select>`)
+      }
+      """#
+  }
+
+  // select with dynamic options
+  // <select v-model="selected"><option v-for="opt in options" :value="opt.value">{{ opt.label }}</option></select>
+  `v-model-303` {
+    code =
+      #"""
+      import { ssrRenderAttr as _ssrRenderAttr, ssrIncludeBooleanAttr as _ssrIncludeBooleanAttr, ssrLooseContain as _ssrLooseContain, ssrLooseEqual as _ssrLooseEqual, ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate, ssrRenderList as _ssrRenderList } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<select${_ssrRenderAttrs(_attrs)}><!--[-->`)
+        _ssrRenderList(_ctx.options, (opt) => {
+          _push(`<option${
+            _ssrRenderAttr("value", opt.value)
+          }${
+            (_ssrIncludeBooleanAttr((Array.isArray(_ctx.selected))
+              ? _ssrLooseContain(_ctx.selected, opt.value)
+              : _ssrLooseEqual(_ctx.selected, opt.value))) ? " selected" : ""
+          }>${
+            _ssrInterpolate(opt.label)
+          }</option>`)
+        })
+        _push(`<!--]--></select>`)
+      }
+      """#
+  }
+
+  // v-model on select
+  // <select v-model="selected"></select>
+  `v-model-304` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<select${_ssrRenderAttrs(_attrs)}></select>`)
+      }
+      """#
+  }
+
+  // v-model.lazy
+  // <input v-model.lazy="msg">
+  `v-model-401` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, _ctx.msg))))}>`)
+      }
+      """#
+  }
+
+  // v-model.number
+  // <input v-model.number="age">
+  `v-model-402` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, _ctx.age))))}>`)
+      }
+      """#
+  }
+
+  // v-model.trim
+  // <input v-model.trim="msg">
+  `v-model-403` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, _ctx.msg))))}>`)
+      }
+      """#
+  }
+
+  // v-model multiple modifiers
+  // <input v-model.trim.lazy="msg">
+  `v-model-404` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, _ctx.msg))))}>`)
+      }
+      """#
+  }
+
+  // v-model.number.lazy
+  // <input v-model.number.lazy="count">
+  `v-model-405` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, _ctx.count))))}>`)
+      }
+      """#
+  }
+
+  // v-model with modifiers
+  // <input v-model.lazy.trim="text">
+  `v-model-406` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, _ctx.text))))}>`)
+      }
+      """#
+  }
+
+  // v-model with .lazy modifier
+  // <input v-model.lazy="text">
+  `v-model-407` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, _ctx.text))))}>`)
+      }
+      """#
+  }
+
+  // v-model with .trim modifier
+  // <input v-model.trim="text">
+  `v-model-408` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, _ctx.text))))}>`)
+      }
+      """#
+  }
+
+  // v-model with .sync modifier
+  // <input v-model.sync="text" />
+  `v-model-409` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, _ctx.text))))}>`)
+      }
+      """#
+  }
+
+  // v-model nested property
+  // <input v-model="form.user.name">
+  `v-model-501` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, _ctx.form.user.name))))}>`)
+      }
+      """#
+  }
+
+  // v-model computed
+  // <input v-model="computedValue">
+  `v-model-502` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, _ctx.computedValue))))}>`)
+      }
+      """#
+  }
+
+  // v-model with array index
+  // <input v-model="items[index]">
+  `v-model-503` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, _ctx.items[_ctx.index]))))}>`)
+      }
+      """#
+  }
+
+  // v-model with bracket notation
+  // <input v-model="obj[key]">
+  `v-model-504` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, _ctx.obj[_ctx.key]))))}>`)
+      }
+      """#
+  }
+
+  // v-model with expression
+  // <input v-model="form.name">
+  `v-model-505` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, _ctx.form.name))))}>`)
+      }
+      """#
+  }
+
+  // v-model with multiline
+  // <input v-model="
+  //   model.foo
+  // ">
+  `v-model-506` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0,\#u{20}
+        _ctx.model.foo
+      ))))}>`)
+      }
+      """#
+  }
+
+  // component named v-model with modifier
+  // <MyComponent v-model:title.capitalize="pageTitle" />
+  `v-model-601` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({
+          title: _ctx.pageTitle,
+          "onUpdate:title": $event => ((_ctx.pageTitle) = $event),
+          titleModifiers: { capitalize: true }
+        }, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // component custom modifier
+  // <MyComponent v-model.custom="value" />
+  `v-model-602` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({
+          modelValue: _ctx.value,
+          "onUpdate:modelValue": $event => ((_ctx.value) = $event),
+          modelModifiers: { custom: true }
+        }, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // dynamic v-model name
+  // <MyComponent v-model:[prop]="value" />
+  `v-model-603` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({
+          [_ctx.prop]: _ctx.value,
+          ["onUpdate:" + _ctx.prop]: $event => ((_ctx.value) = $event)
+        }, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // dynamic v-model with modifier
+  // <MyComponent v-model:[prop].trim="value" />
+  `v-model-604` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({
+          [_ctx.prop]: _ctx.value,
+          ["onUpdate:" + _ctx.prop]: $event => ((_ctx.value) = $event),
+          [_ctx.prop + "Modifiers"]: { trim: true }
+        }, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // v-model with custom arg and modifiers
+  // <MyComponent v-model:title.trim="pageTitle" />
+  `v-model-605` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({
+          title: _ctx.pageTitle,
+          "onUpdate:title": $event => ((_ctx.pageTitle) = $event),
+          titleModifiers: { trim: true }
+        }, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // multiple v-model
+  // <MyComponent v-model:first="firstName" v-model:last="lastName" />
+  `v-model-606` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({
+          first: _ctx.firstName,
+          "onUpdate:first": $event => ((_ctx.firstName) = $event),
+          last: _ctx.lastName,
+          "onUpdate:last": $event => ((_ctx.lastName) = $event)
+        }, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // v-model on component
+  // <MyComponent v-model="value" />
+  `v-model-607` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({
+          modelValue: _ctx.value,
+          "onUpdate:modelValue": $event => ((_ctx.value) = $event)
+        }, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // named v-model
+  // <MyComponent v-model:title="pageTitle" />
+  `v-model-608` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({
+          title: _ctx.pageTitle,
+          "onUpdate:title": $event => ((_ctx.pageTitle) = $event)
+        }, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // two v-model
+  // <MyComponent v-model:first="a" v-model:second="b" />
+  `v-model-609` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({
+          first: _ctx.a,
+          "onUpdate:first": $event => ((_ctx.a) = $event),
+          second: _ctx.b,
+          "onUpdate:second": $event => ((_ctx.b) = $event)
+        }, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // v-model with modifier
+  // <MyComponent v-model.trim="value" />
+  `v-model-610` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({
+          modelValue: _ctx.value,
+          "onUpdate:modelValue": $event => ((_ctx.value) = $event),
+          modelModifiers: { trim: true }
+        }, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // v-model with multiple modifiers
+  // <MyComponent v-model.trim.lazy="value" />
+  `v-model-611` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({
+          modelValue: _ctx.value,
+          "onUpdate:modelValue": $event => ((_ctx.value) = $event),
+          modelModifiers: { trim: true, lazy: true }
+        }, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // v-model no expression
+  // <input v-model />
+  `v-model-901` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<input${_ssrRenderAttrs(_attrs)}>`)
+      }
+      """#
+  }
+
+  // v-model malformed expression
+  // <input v-model="a + b" />
+  `v-model-902` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, _ctx.a + _ctx.b))))}>`)
+      }
+      """#
+  }
+
+  // v-model empty expression
+  // <input v-model="" />
+  `v-model-903` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, ))))}>`)
+      }
+      """#
+  }
+
+  // v-model invalid expression: function call
+  // <input v-model="foo()" />
+  `v-model-904` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, _ctx.foo()))))}>`)
+      }
+      """#
+  }
+
+  // v-model invalid expression: unary
+  // <input v-model="!a" />
+  `v-model-905` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, !_ctx.a))))}>`)
+      }
+      """#
+  }
+
+  // v-model on v-for scope variable
+  // <div v-for="item in items"><input v-model="item" /></div>
+  `v-model-906` {
+    code =
+      #"""
+      import { ssrRenderAttr as _ssrRenderAttr, ssrRenderList as _ssrRenderList } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--[-->`)
+        _ssrRenderList(_ctx.items, (item) => {
+          _push(`<div><input${_ssrRenderAttr("value", item)}></div>`)
+        })
+        _push(`<!--]-->`)
+      }
+      """#
+  }
+
+  // v-model on props element
+  // <div v-model:foo="bar"></div>
+  `v-model-907` {
+    errors {
+      new {
+        code = "X_V_MODEL_ON_INVALID_ELEMENT"
+        message = "v-model can only be used on <input>, <textarea> and <select> elements."
+        start = 5
+        end = 22
+      }
+    }
+  }
+
+  // v-model argument on native element
+  // <input v-model:value="bar" />
+  `v-model-908` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _attrs, _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, _ctx.bar))))}>`)
+      }
+      """#
+  }
+
+  // v-model on file input
+  // <input type="file" v-model="file" />
+  `v-model-909` {
+    errors {
+      new {
+        code = "X_V_MODEL_ON_FILE_INPUT_ELEMENT"
+        message = "v-model cannot be used on file inputs since they are read-only. Use a v-on:change listener instead."
+        start = 19
+        end = 33
+      }
+    }
+  }
+}

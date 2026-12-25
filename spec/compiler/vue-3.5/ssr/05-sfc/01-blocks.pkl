@@ -1,0 +1,546 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/05-sfc/01-blocks.pkl")
+
+results {
+  // script setup with template
+  `blocks-101` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        __ssrInlineRender: true,
+        setup(__props) {
+
+      const count = ref(0)
+
+      return (_ctx, _push, _parent, _attrs) => {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(count.value)
+        }</div>`)
+      }
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      count = "setup-ref"
+    }
+  }
+
+  // options API component
+  `blocks-102` {
+    code =
+      """
+
+      export default {
+        data() {
+          return { msg: 'hello' }
+        }
+      }
+
+      """
+    bindings {
+      msg = "data"
+    }
+    render =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(_ctx.msg)
+        }</div>`)
+      }
+      """#
+  }
+
+  // template only
+  `blocks-103` {
+    render =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}>Hello World</div>`)
+      }
+      """#
+  }
+
+  // script and template
+  `blocks-104` {
+    code =
+      """
+
+      export default { name: 'MyComponent' }
+
+      """
+    bindings {
+    }
+    render =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}>Component</div>`)
+      }
+      """#
+  }
+
+  // non-script-setup component with export default
+  `blocks-105` {
+    code =
+      """
+
+      export default {
+        name: 'MyComponent',
+        props: {
+          msg: String
+        },
+        data() {
+          return {
+            count: 0
+          }
+        }
+      }
+
+      """
+    bindings {
+      msg = "props"
+      count = "data"
+    }
+    render =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(_ctx.msg)
+        } - ${
+          _ssrInterpolate(_ctx.count)
+        }</div>`)
+      }
+      """#
+  }
+
+  // script with setup function
+  `blocks-106` {
+    code =
+      """
+
+      import { ref } from 'vue'
+
+      export default {
+        name: 'SetupFunctionComponent',
+        setup() {
+          const count = ref(0)
+          return { count }
+        }
+      }
+
+      """
+    bindings {
+      count = "setup-maybe-ref"
+    }
+    render =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(_ctx.count)
+        }</div>`)
+      }
+      """#
+  }
+
+  // script setup with style
+  `blocks-201` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      const msg = 'hello'
+
+      export default {
+        __name: 'test',
+        __ssrInlineRender: true,
+        setup(__props) {
+
+
+      return (_ctx, _push, _parent, _attrs) => {
+        _push(`<div${
+          _ssrRenderAttrs(_mergeProps({ class: "text" }, _attrs))
+        }>${
+          _ssrInterpolate(msg)
+        }</div>`)
+      }
+      }
+
+      }
+      """#
+    bindings {
+      msg = "literal-const"
+    }
+  }
+
+  // script setup with scoped style
+  `blocks-202` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      const msg = 'hello'
+
+      export default {
+        __name: 'test',
+        __ssrInlineRender: true,
+        setup(__props) {
+
+
+      return (_ctx, _push, _parent, _attrs) => {
+        _push(`<div${
+          _ssrRenderAttrs(_mergeProps({ class: "text" }, _attrs))
+        } data-v-test>${
+          _ssrInterpolate(msg)
+        }</div>`)
+      }
+      }
+
+      }
+      """#
+    bindings {
+      msg = "literal-const"
+    }
+  }
+
+  // multiple style blocks
+  `blocks-203` {
+    render =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({ class: "a b" }, _attrs))}>Test</div>`)
+      }
+      """#
+  }
+
+  // component should not receive scope_id in props
+  `blocks-204` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent, ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      import MyComponent from './MyComponent.vue'
+
+      export default {
+        __name: 'test',
+        __ssrInlineRender: true,
+        setup(__props) {
+
+
+      return (_ctx, _push, _parent, _attrs) => {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({ class: "wrapper" }, _attrs))}>`)
+        _push(_ssrRenderComponent(MyComponent, { class: "child" }, null, _parent))
+        _push(`</div>`)
+      }
+      }
+
+      }
+      """#
+    bindings {
+      MyComponent = "setup-const"
+    }
+  }
+
+  // scoped style does not bake scope attrs into render props
+  `blocks-205` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent } from "vue"
+      import { ssrRenderClass as _ssrRenderClass, ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      const marker = true
+
+      export default {
+        __name: 'test',
+        __ssrInlineRender: true,
+        setup(__props) {
+
+
+      return (_ctx, _push, _parent, _attrs) => {
+        const _component_Test = _resolveComponent("Test", true)
+
+        _push(`<!--[--><div class="${_ssrRenderClass([])}" data-v-test>Hoge</div>`)
+        _push(_ssrRenderComponent(_component_Test, { x: 1 }, null, _parent))
+        _push(`<!--]-->`)
+      }
+      }
+
+      }
+      """#
+    bindings {
+      marker = "literal-const"
+    }
+  }
+
+  // lang attributes
+  `blocks-301` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      const count: number = 0
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        setup(__props) {
+
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(count)
+        }</div>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      count = "literal-const"
+    }
+  }
+
+  // custom blocks
+  `blocks-302` {
+    render =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}>Test</div>`)
+      }
+      """#
+  }
+
+  // script before script setup
+  `blocks-401` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      import { ref } from 'vue'
+
+      export const n = 1
+      const __default__ = {}
+
+      export default /*@__PURE__*/Object.assign(__default__, {
+        __name: 'test',
+        __ssrInlineRender: true,
+        setup(__props) {
+
+      const count = ref(0)
+
+      return (_ctx, _push, _parent, _attrs) => {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(count.value)
+        } ${
+          _ssrInterpolate(n)
+        }</div>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      ref = "setup-const"
+      n = "literal-const"
+      count = "setup-ref"
+    }
+  }
+
+  // script setup before script
+  `blocks-402` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      import { ref } from 'vue'
+
+      export const n = 1
+      const __default__ = {}
+
+
+      export default /*@__PURE__*/Object.assign(__default__, {
+        __name: 'test',
+        __ssrInlineRender: true,
+        setup(__props) {
+
+      const count = ref(0)
+
+      return (_ctx, _push, _parent, _attrs) => {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(count.value)
+        } ${
+          _ssrInterpolate(n)
+        }</div>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      ref = "setup-const"
+      n = "literal-const"
+      count = "setup-ref"
+    }
+  }
+
+  // script with type definitions and script setup
+  `blocks-403` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { ssrInterpolate as _ssrInterpolate, ssrRenderList as _ssrRenderList } from "vue/server-renderer"
+
+
+      import type { RouteLocation } from "vue-router";
+
+      interface TabItem {
+        name: string;
+        label: string;
+      }
+
+      export type { TabItem };
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          items: { type: Array, required: true }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<!--[-->`)
+        _ssrRenderList(__props.items, (item) => {
+          _push(`<div>${_ssrInterpolate(item.label)}</div>`)
+        })
+        _push(`<!--]-->`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      items = "props"
+    }
+  }
+
+  // script with interfaces before script setup
+  `blocks-404` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      import { ref } from 'vue'
+
+      export interface User {
+        id: number;
+        name: string;
+      }
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        setup(__props) {
+
+      const user = ref<User | null>(null)
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        if (user.value) {
+          _push(`<div${
+            _ssrRenderAttrs(_attrs)
+          }>${
+            _ssrInterpolate(user.value.name)
+          }</div>`)
+        } else {
+          _push(`<!---->`)
+        }
+      }
+      }
+
+      })
+      """#
+    bindings {
+      ref = "setup-const"
+      user = "setup-ref"
+    }
+  }
+
+  // script and script setup combined
+  `blocks-405` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      import { ref } from 'vue'
+
+      const __default__ = {
+        inheritAttrs: false,
+        name: 'Combined'
+      }
+
+      export default /*@__PURE__*/Object.assign(__default__, {
+        __ssrInlineRender: true,
+        setup(__props) {
+
+      const count = ref(0)
+
+      return (_ctx, _push, _parent, _attrs) => {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(count.value)
+        }</div>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      ref = "setup-const"
+      count = "setup-ref"
+    }
+  }
+}

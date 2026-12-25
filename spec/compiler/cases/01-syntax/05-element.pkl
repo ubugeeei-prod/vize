@@ -1,0 +1,66 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 One element` {
+    `101 empty div` = "<div></div>"
+    `102 self-closing div` = "<div />"
+    `103 self closing` = "<div/>after"
+    `104 semantic elements` = "<article><header></header><main></main><footer></footer></article>"
+    `105 heading elements h1-h6` = "<h1></h1><h2></h2><h3></h3><h4></h4><h5></h5><h6></h6>"
+  }
+  `2 Void elements` {
+    `201 input element` = "<input>"
+    `202 br element` = "<br>"
+    `203 img element` = #"<img src="test.png">"#
+    `204 hr element` = "<hr>"
+    `205 void element - img` = "<img>"
+  }
+  `3 Nesting` {
+    `301 nested elements` = "<div><span>text</span></div>"
+    `302 deeply nested` = "<div><p><span>deep</span></p></div>"
+    `303 multiple children` = "<div><span></span><p></p></div>"
+    `304 mixed children types` = "<div>text<span>element</span>{{ interp }}</div>"
+    `305 nested elements without text` = "<div><span></span></div>"
+    `306 deeply nested elements` = "<div><p><span><a></a></span></p></div>"
+    `307 sibling elements` = "<div></div><span></span>"
+    `308 table elements` = "<table><thead><tr><th></th></tr></thead><tbody><tr><td></td></tr></tbody></table>"
+    `309 list elements` = "<ul><li>item</li></ul>"
+  }
+  `4 Text inside` {
+    `401 element with text` = "<div>hello</div>"
+    `402 element with interpolation` = "<div>{{ msg }}</div>"
+    `403 element with mixed content` = "<div>Hello {{ name }}!</div>"
+    `404 multiple interpolations` = "<div>{{ a }} and {{ b }}</div>"
+    `405 text around interpolation` = "<div>Hello {{ name }}, count is {{ count }}</div>"
+    `406 textarea with text` = "<textarea>hello</textarea>"
+    `407 element with dynamic children` = "<div><span>{{ a }}</span><span>{{ b }}</span></div>"
+    `408 element with interpolation child` = "<div>{{ message }}</div>"
+    `409 element with mixed children` = "<div>text {{ message }} more text</div>"
+    `410 pre element` = "<pre>  preserved  whitespace  </pre>"
+    `411 textarea element` = "<textarea>text content</textarea>"
+  }
+  `5 SVG and MathML` {
+    `501 svg element` = #"<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40"/></svg>"#
+    `502 svg with namespace` = #"<svg xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100"/></svg>"#
+    `503 svg path element` = #"<svg viewBox="0 0 10 10"><path d="M0 0h10v10z"></path></svg>"#
+    `504 math element` = "<math><mi>x</mi></math>"
+    `505 SVG element without attributes` = "<svg><circle></circle></svg>"
+    `506 SVG with attributes` = #"<svg width="100" height="100"><circle cx="50" cy="50" r="40"></circle></svg>"#
+  }
+  `6 template` {
+    `601 template with text and element` = "<template>hello<span>world</span></template>"
+    `602 template element` = "<template><div>content</div></template>"
+    `603 template element with v-if` = #"<template v-if="show"></template>"#
+  }
+  `7 Unusual tags` {
+    `701 invalid tag name starting with digit` = "<1div></1div>"
+    `702 unexpected end tag void element` = "<input></input>"
+  }
+  `9 Errors` {
+    `901 missing end tag` = "<div>"
+    `902 missing nested end tag` = "<div><span></div>"
+    `903 missing multiple end tags` = "<div><span><p>"
+    `904 wrong end tag` = "<div></span>"
+    `905 invalid tag name starting with slash` = "</>"
+  }
+}
