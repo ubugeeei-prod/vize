@@ -148,9 +148,9 @@ function installPackedPackages(
 }
 export function smokeReleaseInstall(argv: readonly string[]): number {
   const options = parseArgs(argv),
-    temporary = fs.realpathSync.native(
-      fs.mkdtempSync(path.join(os.tmpdir(), "vize-release-smoke-")),
-    );
+    // Bun names a package folder after the full path of its tarball, so this name
+    // counts twice against the 260 characters Windows allows for an executable.
+    temporary = fs.realpathSync.native(fs.mkdtempSync(path.join(os.tmpdir(), "vz-")));
   const packs = path.join(temporary, "packs");
   fs.mkdirSync(packs, { recursive: true });
   try {
