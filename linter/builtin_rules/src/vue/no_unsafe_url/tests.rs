@@ -177,6 +177,25 @@ fn only_links_with_an_open_protocol_are_reported() {
 }
 
 #[test]
+fn the_fixed_start_is_read_from_the_whole_expression() {
+    let linter = create_linter();
+    for (expression, expected) in [
+        ("'/a'", 0),
+        ("('/a/' + id) as string", 0),
+        ("'/a/' + id + '/b'", 0),
+        ("base + '/a'", 1),
+        ("'/a' && url", 1),
+        ("`/a` ? url : `/b`", 1),
+        ("'#' + id ? url : id", 1),
+        ("'java' + 'script:' + id", 1),
+    ] {
+        let sfc = format!(r#"<template><a :href="{expression}">Link</a></template>"#);
+        let result = linter.lint_sfc(&sfc, "test.vue");
+        assert_eq!(result.warning_count, expected, "{expression}");
+    }
+}
+
+#[test]
 fn a_base_href_only_accepts_a_fixed_fragment() {
     let linter = create_linter();
     for (source, expected) in [
