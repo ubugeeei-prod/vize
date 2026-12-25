@@ -26,6 +26,12 @@
 //!     <dt>Term B</dt>
 //!     <dd>Definition B</dd>
 //!   </dl>
+//!   <dl>
+//!     <dt>Item {{ first }}</dt>
+//!     <dd>Definition A</dd>
+//!     <dt>Item {{ second }}</dt>
+//!     <dd>Definition B</dd>
+//!   </dl>
 //! </template>
 //! ```
 
@@ -56,33 +62,73 @@ impl NoDuplicateDt {
             return;
         }
 
-        let mut seen: FxHashMap<String, u32> = FxHashMap::default();
+        let mut seen: FxHashMap<String, Vec<Option<u32>>> = FxHashMap::default();
+        let mut chain = None;
+        let mut chains = 0;
 
         element.walk_children(&mut |child| {
-            if let MarkupNode::Element(el) = child
-                && el.is_unqualified_tag_exact("dt")
-            {
-                let text = el.direct_text_content();
-                let normalized = text.trim().to_compact_string();
-                if normalized.is_empty() {
-                    return;
+            let MarkupNode::Element(el) = child else {
+                return;
+            };
+            match branch_position(&el) {
+                BranchPosition::First => {
+                    chains += 1;
+                    chain = Some(chains);
                 }
-
-                if let std::collections::hash_map::Entry::Vacant(entry) =
-                    seen.entry(normalized.clone())
-                {
-                    entry.insert(el.range().start);
-                } else {
-                    let message = ctx.t_fmt(
-                        "html/no-duplicate-dt.message",
-                        &[("term", normalized.as_str())],
-                    );
-                    let help = ctx.t("html/no-duplicate-dt.help");
-                    ctx.warn_at_with_help(message, el.range(), help);
-                }
+                BranchPosition::Later => {}
+                BranchPosition::None => chain = None,
             }
+
+            if !el.is_unqualified_tag_exact("dt") {
+                return;
+            }
+            let Some(term) = static_term(&el) else {
+                return;
+            };
+            let earlier = seen.entry(term.clone()).or_default();
+            // Two branches of one `v-if` chain never render together.
+            if earlier
+                .iter()
+                .any(|other| other.is_none() || *other != chain)
+            {
+                let message = ctx.t_fmt("html/no-duplicate-dt.message", &[("term", term.as_str())]);
+                let help = ctx.t("html/no-duplicate-dt.help");
+                ctx.warn_at_with_help(message, el.range(), help);
+            }
+            earlier.push(chain);
         });
     }
+}
+
+/// Where an element sits in a `v-if` / `v-else-if` / `v-else` chain.
+enum BranchPosition {
+    None,
+    First,
+    Later,
+}
+
+fn branch_position(element: &MarkupElement<'_>) -> BranchPosition {
+    let mut position = BranchPosition::None;
+    element.walk_structural_bindings(&mut |binding| match binding.arg_name() {
+        Some("if") => position = BranchPosition::First,
+        Some("else-if" | "else") => position = BranchPosition::Later,
+        _ => {}
+    });
+    position
+}
+
+/// The trimmed term, or `None` when it is empty or not only static text.
+fn static_term(element: &MarkupElement<'_>) -> Option<String> {
+    let mut is_static = true;
+    element.walk_children(&mut |child| {
+        is_static &= matches!(child, MarkupNode::Text(_) | MarkupNode::Comment(_));
+    });
+    if !is_static {
+        return None;
+    }
+    let text = element.direct_text_content();
+    let term = text.trim();
+    (!term.is_empty()).then(|| term.to_compact_string())
 }
 
 impl MarkupRule for NoDuplicateDt {
@@ -171,5 +217,24 @@ mod tests {
             "test.vue",
         );
         assert_eq!(result.warning_count, 2);
+    }
+
+    #[test]
+    fn only_static_terms_that_render_together_are_reported() {
+        let source = include_str!(
+            "../../../../tests/_fixtures/differential/linter/no-duplicate-dt-dynamic-terms/Case.vue.txt"
+        );
+        let result = create_linter().lint_sfc(source, "Case.vue");
+        let expected: Vec<u32> = source
+            .match_indices("<dt data-repeated")
+            .map(|(offset, _)| offset as u32)
+            .collect();
+        let actual: Vec<u32> = result
+            .diagnostics
+            .iter()
+            .map(|diagnostic| diagnostic.start)
+            .collect();
+        assert_eq!(expected.len(), 4);
+        assert_eq!(actual, expected);
     }
 }
