@@ -1,0 +1,128 @@
+[
+  {
+    "id": "computed-101",
+    "group": "computed",
+    "name": "computed from a getter",
+    "input": "<script setup lang=\"ts\">\nimport { computed, ref } from \"vue\"\n\nconst count = ref(1)\nconst double = computed(() => count.value * 2)\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "double",
+        "type": "ComputedRef<number>",
+        "start": 89,
+        "end": 95
+      }
+    ]
+  },
+  {
+    "id": "computed-102",
+    "group": "computed",
+    "name": "writable computed",
+    "input": "<script setup lang=\"ts\">\nimport { computed, ref } from \"vue\"\n\nconst count = ref(1)\nconst text = computed({\n//    ^?\n  get: () => String(count.value),\n  set: (value) => (count.value = Number(value)),\n  //    ^?\n})\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "text",
+        "type": "WritableComputedRef<string, string>",
+        "start": 89,
+        "end": 93
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "start": 158,
+        "end": 163
+      }
+    ]
+  },
+  {
+    "id": "computed-103",
+    "group": "computed",
+    "name": "computed with a type argument",
+    "input": "<script setup lang=\"ts\">\nimport { computed } from \"vue\"\n\nconst id = computed<string | number>(() => 1)\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "id",
+        "type": "ComputedRef<string | number>",
+        "start": 63,
+        "end": 65
+      }
+    ]
+  },
+  {
+    "id": "computed-104",
+    "group": "computed",
+    "name": "getter with the previous value",
+    "input": "<script setup lang=\"ts\">\nimport { computed, ref } from \"vue\"\n\nconst count = ref(1)\nconst highest = computed<number>((previous) => Math.max(previous ?? 0, count.value))\n//                                ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "previous",
+        "type": "number | undefined",
+        "start": 117,
+        "end": 125
+      }
+    ]
+  },
+  {
+    "id": "computed-105",
+    "group": "computed",
+    "name": "computed value",
+    "input": "<script setup lang=\"ts\">\nimport { computed } from \"vue\"\n\nconst value = computed(() => [\"a\", \"b\"]).value\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "value",
+        "type": "string[]",
+        "start": 63,
+        "end": 68
+      }
+    ]
+  },
+  {
+    "id": "computed-106",
+    "group": "computed",
+    "name": "getter and setter of different types",
+    "input": "<script setup lang=\"ts\">\nimport { computed, ref } from \"vue\"\n\nconst count = ref(1)\nconst text = computed({\n//    ^?\n  get: () => count.value,\n  set: (value: string) => (count.value = Number(value)),\n})\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "text",
+        "type": "WritableComputedRef<number, string>",
+        "start": 89,
+        "end": 93
+      }
+    ]
+  },
+  {
+    "id": "computed-901",
+    "group": "Errors",
+    "name": "write to a computed",
+    "input": "<script setup lang=\"ts\">\nimport { computed } from \"vue\"\n\nconst one = computed(() => 1)\none.value = 2\n</script>",
+    "errors": [
+      {
+        "code": "TS2540",
+        "message": "Cannot assign to 'value' because it is a read-only property.",
+        "start": 91,
+        "end": 96
+      }
+    ],
+    "types": []
+  },
+  {
+    "id": "computed-902",
+    "group": "Errors",
+    "name": "getter that returns another type",
+    "input": "<script setup lang=\"ts\">\nimport { computed } from \"vue\"\n\nconst one = computed<number>(() => \"1\")\n</script>",
+    "errors": [
+      {
+        "code": "TS2769",
+        "message": "No overload matches this call.",
+        "start": 69,
+        "end": 77
+      }
+    ],
+    "types": []
+  }
+]

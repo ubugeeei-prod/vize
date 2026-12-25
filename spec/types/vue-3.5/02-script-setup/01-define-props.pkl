@@ -1,0 +1,258 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/02-script-setup/01-define-props.pkl")
+
+results {
+  // names only
+  `define-props-101` {
+    types {
+      new {
+        name = "size"
+        type = "any"
+        start = 67
+        end = 71
+      }
+    }
+  }
+
+  // constructors
+  `define-props-102` {
+    types {
+      new {
+        name = "size"
+        type = "number | undefined"
+        start = 115
+        end = 119
+      }
+      new {
+        name = "name"
+        type = "string"
+        start = 148
+        end = 152
+      }
+    }
+  }
+
+  // several constructors
+  `define-props-103` {
+    types {
+      new {
+        name = "size"
+        type = "string | number | undefined"
+        start = 85
+        end = 89
+      }
+    }
+  }
+
+  // PropType
+  `define-props-104` {
+    types {
+      new {
+        name = "size"
+        type = #""l" | "s""#
+        start = 161
+        end = 165
+      }
+    }
+  }
+
+  // default makes a prop present
+  `define-props-105` {
+    types {
+      new {
+        name = "size"
+        type = "number"
+        start = 97
+        end = 101
+      }
+    }
+  }
+
+  // a boolean prop is never undefined
+  `define-props-106` {
+    types {
+      new {
+        name = "open"
+        type = "boolean"
+        start = 76
+        end = 80
+      }
+    }
+  }
+
+  // null accepts anything
+  `define-props-107` {
+    types {
+      new {
+        name = "size"
+        type = "any"
+        start = 73
+        end = 77
+      }
+    }
+  }
+
+  // type literal
+  `define-props-201` {
+    types {
+      new {
+        name = "size"
+        type = "number"
+        start = 92
+        end = 96
+      }
+      new {
+        name = "name"
+        type = "string | undefined"
+        start = 125
+        end = 129
+      }
+    }
+  }
+
+  // interface
+  `define-props-202` {
+    types {
+      new {
+        name = "tags"
+        type = "string[]"
+        start = 103
+        end = 107
+      }
+    }
+  }
+
+  // an optional boolean is never undefined
+  `define-props-203` {
+    types {
+      new {
+        name = "open"
+        type = "boolean"
+        start = 79
+        end = 83
+      }
+    }
+  }
+
+  // union of props
+  `define-props-204` {
+    types {
+      new {
+        name = "href"
+        type = "string"
+        start = 143
+        end = 147
+      }
+    }
+  }
+
+  // withDefaults
+  `define-props-301` {
+    types {
+      new {
+        name = "size"
+        type = "number"
+        start = 120
+        end = 124
+      }
+      new {
+        name = "name"
+        type = "string | undefined"
+        start = 153
+        end = 157
+      }
+    }
+  }
+
+  // withDefaults with a factory
+  `define-props-302` {
+    types {
+      new {
+        name = "tags"
+        type = "string[]"
+        start = 114
+        end = 118
+      }
+    }
+  }
+
+  // destructuring
+  `define-props-303` {
+    types {
+      new {
+        name = "size"
+        type = "number"
+        start = 33
+        end = 37
+      }
+      new {
+        name = "name"
+        type = "string | undefined"
+        start = 39
+        end = 43
+      }
+    }
+  }
+
+  // destructuring with a default
+  `define-props-304` {
+    types {
+      new {
+        name = "size"
+        type = "number"
+        start = 33
+        end = 37
+      }
+    }
+  }
+
+  // the rest of the props
+  `define-props-305` {
+    types {
+      new {
+        name = "name"
+        type = "string"
+        start = 103
+        end = 107
+      }
+    }
+  }
+
+  // write to a prop
+  `define-props-901` {
+    errors {
+      new {
+        code = "TS2540"
+        message = "Cannot assign to 'size' because it is a read-only property."
+        start = 77
+        end = 81
+      }
+    }
+  }
+
+  // default of another type
+  `define-props-902` {
+    errors {
+      new {
+        code = "TS2322"
+        message = "Type 'string' is not assignable to type 'InferDefault<LooseRequired<__VLS_Props>, number | undefined>'."
+        start = 74
+        end = 78
+      }
+    }
+  }
+
+  // prop that is not declared
+  `define-props-903` {
+    errors {
+      new {
+        code = "TS2339"
+        message = "Property 'name' does not exist on type 'DefineProps<LooseRequired<__VLS_Props>, never>'."
+        start = 77
+        end = 81
+      }
+    }
+  }
+}

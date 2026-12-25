@@ -1,0 +1,125 @@
+[
+  {
+    "id": "v-model-101",
+    "group": "Elements",
+    "name": "a text input",
+    "input": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\n\nconst name = ref(\"\")\n</script>\n\n<template>\n  <input v-model=\"name\" />\n  <!--            ^? -->\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "name",
+        "type": "string",
+        "start": 113,
+        "end": 117
+      }
+    ]
+  },
+  {
+    "id": "v-model-102",
+    "group": "Elements",
+    "name": "a checkbox with an array",
+    "input": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\n\nconst picked = ref<string[]>([])\n</script>\n\n<template>\n  <input v-model=\"picked\" type=\"checkbox\" value=\"a\" />\n  <!--            ^? -->\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "picked",
+        "type": "string[]",
+        "start": 125,
+        "end": 131
+      }
+    ]
+  },
+  {
+    "id": "v-model-201",
+    "group": "Components",
+    "name": "a model of the same type",
+    "input": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\nimport Field from \"./Field.vue\"\n\nconst name = ref(\"\")\n</script>\n\n<template>\n  <Field v-model=\"name\" />\n  <!--            ^? -->\n</template>",
+    "files": {
+      "Field.vue": "<script setup lang=\"ts\">\nconst model = defineModel<string>()\n</script>"
+    },
+    "errors": [],
+    "types": [
+      {
+        "name": "name",
+        "type": "string",
+        "start": 145,
+        "end": 149
+      }
+    ]
+  },
+  {
+    "id": "v-model-202",
+    "group": "Components",
+    "name": "a named model",
+    "input": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\nimport Field from \"./Field.vue\"\n\nconst title = ref(\"\")\n</script>\n\n<template>\n  <Field v-model:title=\"title\" />\n  <!--                  ^? -->\n</template>",
+    "files": {
+      "Field.vue": "<script setup lang=\"ts\">\nconst title = defineModel<string>(\"title\")\n</script>"
+    },
+    "errors": [],
+    "types": [
+      {
+        "name": "title",
+        "type": "string",
+        "start": 152,
+        "end": 157
+      }
+    ]
+  },
+  {
+    "id": "v-model-901",
+    "group": "Errors",
+    "name": "a model of another type",
+    "input": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\nimport Field from \"./Field.vue\"\n\nconst count = ref(0)\n</script>\n\n<template>\n  <Field v-model=\"count\" />\n</template>",
+    "files": {
+      "Field.vue": "<script setup lang=\"ts\">\nconst model = defineModel<string>()\n</script>"
+    },
+    "errors": [
+      {
+        "code": "TS2322",
+        "message": "Type 'number' is not assignable to type 'string'.",
+        "start": 136,
+        "end": 143
+      }
+    ],
+    "types": []
+  },
+  {
+    "id": "v-model-902",
+    "group": "Errors",
+    "name": "a component without that model",
+    "input": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\nimport Field from \"./Field.vue\"\n\nconst title = ref(\"\")\n</script>\n\n<template>\n  <Field v-model:title=\"title\" />\n</template>",
+    "files": {
+      "Field.vue": "<script setup lang=\"ts\">\nconst model = defineModel<string>()\n</script>"
+    },
+    "options": {
+      "strictTemplates": true
+    },
+    "errors": [
+      {
+        "code": "TS2353",
+        "message": "Object literal may only specify known properties, and 'title' does not exist in type '{ readonly modelValue?: string | undefined; readonly \"onUpdate:modelValue\"?: ((value: string | undefined) => any) | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps'.",
+        "start": 145,
+        "end": 150
+      }
+    ],
+    "types": []
+  },
+  {
+    "id": "v-model-903",
+    "group": "Errors",
+    "name": "a missing required model",
+    "input": "<script setup lang=\"ts\">\nimport Field from \"./Field.vue\"\n</script>\n\n<template>\n  <Field />\n</template>",
+    "files": {
+      "Field.vue": "<script setup lang=\"ts\">\nconst model = defineModel<string>({ required: true })\n</script>"
+    },
+    "errors": [
+      {
+        "code": "TS2345",
+        "message": "Argument of type '{}' is not assignable to parameter of type '{ readonly modelValue: string; readonly \"onUpdate:modelValue\"?: ((value: string) => any) | undefined; } & VNodeProps & AllowedComponentProps & ComponentCustomProps & Record<string, unknown>'.",
+        "start": 82,
+        "end": 87
+      }
+    ],
+    "types": []
+  }
+]

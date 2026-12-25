@@ -1,0 +1,48 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/02-script-setup/05-define-expose.pkl")
+
+results {
+  // what a parent sees
+  `define-expose-101` {
+    types {
+      new {
+        name = "open"
+        type = "((id: number) => void) | undefined"
+        start = 139
+        end = 143
+      }
+      new {
+        name = "count"
+        type = "number | undefined"
+        start = 179
+        end = 184
+      }
+    }
+  }
+
+  // props are always exposed
+  `define-expose-102` {
+    types {
+      new {
+        name = "size"
+        type = "number | undefined"
+        start = 139
+        end = 143
+      }
+    }
+  }
+
+  // what is not exposed is private
+  `define-expose-901` {
+    errors {
+      new {
+        code = "TS2339"
+        message = "Property 'count' does not exist on type 'CreateComponentPublicInstanceWithMixins<ToResolvedProps<{}, {}>, {}, {}, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, PublicProps, {}, true, {}, {}, GlobalComponents, GlobalDirectives, string, {}, any, ComponentProvideOptions, OptionTypesType<{}, {}, {}, {}, {}, {}>, Readonly<{}> & Readonly<{}>, {}, {}, {}, {}, {}>'."
+        start = 146
+        end = 151
+      }
+    }
+  }
+}

@@ -1,0 +1,138 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/03-template/02-v-if.pkl")
+
+results {
+  // v-if removes undefined
+  `v-if-101` {
+    types {
+      new {
+        name = "user"
+        type = "{ name: string; }"
+        start = 110
+        end = 114
+      }
+    }
+  }
+
+  // v-else has the rest
+  `v-if-102` {
+    types {
+      new {
+        name = "value"
+        type = "string"
+        start = 130
+        end = 135
+      }
+      new {
+        name = "value"
+        type = "number"
+        start = 206
+        end = 211
+      }
+    }
+  }
+
+  // v-else-if
+  `v-if-103` {
+    types {
+      new {
+        name = "state"
+        type = #""done""#
+        start = 182
+        end = 187
+      }
+    }
+  }
+
+  // union of objects
+  `v-if-104` {
+    types {
+      new {
+        name = "radius"
+        type = "number"
+        start = 207
+        end = 213
+      }
+      new {
+        name = "side"
+        type = "number"
+        start = 294
+        end = 298
+      }
+    }
+  }
+
+  // on a template
+  `v-if-105` {
+    types {
+      new {
+        name = "name"
+        type = "string"
+        start = 122
+        end = 126
+      }
+    }
+  }
+
+  // in an attribute of the same element
+  `v-if-106` {
+    types {
+      new {
+        name = "name"
+        type = "string"
+        start = 105
+        end = 109
+      }
+    }
+  }
+
+  // in an event handler
+  `v-if-107` {
+    types {
+      new {
+        name = "name"
+        type = "string"
+        start = 151
+        end = 155
+      }
+    }
+  }
+
+  // a ref
+  `v-if-108` {
+    types {
+      new {
+        name = "user"
+        type = "{ name: string; }"
+        start = 142
+        end = 146
+      }
+    }
+  }
+
+  // comparison that is never true
+  `v-if-901` {
+    errors {
+      new {
+        code = "TS2367"
+        message = #"This comparison appears to be unintentional because the types '"busy"' and '"idle"' have no overlap."#
+        start = 137
+        end = 153
+      }
+    }
+  }
+
+  // the value outside its branch
+  `v-if-902` {
+    errors {
+      new {
+        code = "TS18048"
+        message = "'__VLS_ctx.user' is possibly 'undefined'."
+        start = 118
+        end = 122
+      }
+    }
+  }
+}

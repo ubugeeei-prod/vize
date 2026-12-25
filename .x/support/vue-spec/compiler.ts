@@ -3,12 +3,7 @@ import path from "node:path";
 
 import { pklComment, pklName, pklString } from "../pkl-text.ts";
 import { SOURCE_NOTE } from "./files.ts";
-
-/** One official release per line of Vue, and the package that installs it. */
-const RELEASES = [
-  { line: "3.5", from: "tests/package.json", name: "vue-bind-style-oracle", vapor: false },
-  { line: "3.6", from: "ui/core/package.json", name: "vue-vapor-runtime-supported", vapor: true },
-] as const;
+import { RELEASES } from "./releases.ts";
 
 /** What a template is compiled to. */
 type OutputName = "vapor" | "vdom" | "ssr";

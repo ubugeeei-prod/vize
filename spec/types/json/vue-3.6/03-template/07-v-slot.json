@@ -1,0 +1,112 @@
+[
+  {
+    "id": "v-slot-101",
+    "group": "Slot props",
+    "name": "the default slot",
+    "input": "<script setup lang=\"ts\">\nimport List from \"./List.vue\"\n</script>\n\n<template>\n  <List v-slot=\"props\">{{ props.item }}</List>\n  <!--                          ^? -->\n</template>",
+    "files": {
+      "List.vue": "<script setup lang=\"ts\">\ndefineSlots<{ default(props: { item: string }): any }>()\n</script>"
+    },
+    "errors": [],
+    "types": [
+      {
+        "name": "item",
+        "type": "string",
+        "start": 109,
+        "end": 113
+      }
+    ]
+  },
+  {
+    "id": "v-slot-102",
+    "group": "Slot props",
+    "name": "a named slot",
+    "input": "<script setup lang=\"ts\">\nimport List from \"./List.vue\"\n</script>\n\n<template>\n  <List>\n    <template #footer=\"{ year }\">{{ year }}</template>\n    <!--                 ^? -->\n  </List>\n</template>",
+    "files": {
+      "List.vue": "<script setup lang=\"ts\">\ndefineSlots<{ footer(props: { year: number }): any }>()\n</script>"
+    },
+    "errors": [],
+    "types": [
+      {
+        "name": "year",
+        "type": "number",
+        "start": 111,
+        "end": 115
+      }
+    ]
+  },
+  {
+    "id": "v-slot-103",
+    "group": "Slot props",
+    "name": "a default value",
+    "input": "<script setup lang=\"ts\">\nimport List from \"./List.vue\"\n</script>\n\n<template>\n  <List v-slot=\"{ item = 'none' }\">{{ item }}</List>\n  <!--                                ^? -->\n</template>",
+    "files": {
+      "List.vue": "<script setup lang=\"ts\">\ndefineSlots<{ default(props: { item?: string }): any }>()\n</script>"
+    },
+    "errors": [],
+    "types": [
+      {
+        "name": "item",
+        "type": "string",
+        "start": 115,
+        "end": 119
+      }
+    ]
+  },
+  {
+    "id": "v-slot-104",
+    "group": "Slot props",
+    "name": "inferred from the slot outlet",
+    "input": "<script setup lang=\"ts\">\nimport List from \"./List.vue\"\n</script>\n\n<template>\n  <List v-slot=\"{ item, index }\">{{ item }}{{ index }}</List>\n  <!--            ^?    ^? -->\n</template>",
+    "files": {
+      "List.vue": "<script setup lang=\"ts\">\nconst items = [\"a\", \"b\"]\n</script>\n\n<template>\n  <slot v-for=\"(item, index) in items\" :item=\"item\" :index=\"index\" />\n</template>"
+    },
+    "errors": [],
+    "types": [
+      {
+        "name": "item",
+        "type": "string",
+        "start": 95,
+        "end": 99
+      },
+      {
+        "name": "index",
+        "type": "number",
+        "start": 101,
+        "end": 106
+      }
+    ]
+  },
+  {
+    "id": "v-slot-105",
+    "group": "Slot props",
+    "name": "a slot that does not exist is allowed",
+    "input": "<script setup lang=\"ts\">\nimport List from \"./List.vue\"\n</script>\n\n<template>\n  <List>\n    <template #header>Names</template>\n  </List>\n</template>",
+    "files": {
+      "List.vue": "<script setup lang=\"ts\">\ndefineSlots<{ footer(props: {}): any }>()\n</script>"
+    },
+    "options": {
+      "strictTemplates": true
+    },
+    "errors": [],
+    "types": []
+  },
+  {
+    "id": "v-slot-901",
+    "group": "Errors",
+    "name": "slot prop that does not exist",
+    "input": "<script setup lang=\"ts\">\nimport List from \"./List.vue\"\n</script>\n\n<template>\n  <List v-slot=\"{ index }\">{{ index }}</List>\n</template>",
+    "files": {
+      "List.vue": "<script setup lang=\"ts\">\ndefineSlots<{ default(props: { item: string }): any }>()\n</script>"
+    },
+    "errors": [
+      {
+        "code": "TS2339",
+        "message": "Property 'index' does not exist on type '{ item: string; }'.",
+        "start": 95,
+        "end": 100
+      }
+    ],
+    "types": []
+  }
+]

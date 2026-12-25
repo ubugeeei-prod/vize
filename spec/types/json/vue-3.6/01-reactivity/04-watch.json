@@ -1,0 +1,215 @@
+[
+  {
+    "id": "watch-101",
+    "group": "Sources",
+    "name": "a ref",
+    "input": "<script setup lang=\"ts\">\nimport { ref, watch } from \"vue\"\n\nconst count = ref(0)\nwatch(count, (value, before) => {})\n//            ^?     ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "value",
+        "type": "number",
+        "start": 94,
+        "end": 99
+      },
+      {
+        "name": "before",
+        "type": "number",
+        "start": 101,
+        "end": 107
+      }
+    ]
+  },
+  {
+    "id": "watch-102",
+    "group": "Sources",
+    "name": "a getter",
+    "input": "<script setup lang=\"ts\">\nimport { reactive, watch } from \"vue\"\n\nconst state = reactive({ name: \"a\" })\nwatch(() => state.name, (value, before) => {})\n//                       ^?     ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "value",
+        "type": "string",
+        "start": 127,
+        "end": 132
+      },
+      {
+        "name": "before",
+        "type": "string",
+        "start": 134,
+        "end": 140
+      }
+    ]
+  },
+  {
+    "id": "watch-103",
+    "group": "Sources",
+    "name": "several sources",
+    "input": "<script setup lang=\"ts\">\nimport { ref, watch } from \"vue\"\n\nconst count = ref(0)\nconst name = ref(\"a\")\nwatch([count, () => name.value], ([a, b], [c, d]) => {})\n//                                 ^? ^?   ^? ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "a",
+        "type": "number",
+        "start": 137,
+        "end": 138
+      },
+      {
+        "name": "b",
+        "type": "string",
+        "start": 140,
+        "end": 141
+      },
+      {
+        "name": "c",
+        "type": "number",
+        "start": 145,
+        "end": 146
+      },
+      {
+        "name": "d",
+        "type": "string",
+        "start": 148,
+        "end": 149
+      }
+    ]
+  },
+  {
+    "id": "watch-104",
+    "group": "Sources",
+    "name": "a reactive object",
+    "input": "<script setup lang=\"ts\">\nimport { reactive, watch } from \"vue\"\n\nconst state = reactive({ count: 0 })\nwatch(state, (value) => {})\n//            ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "value",
+        "type": "{ count: number; }",
+        "start": 115,
+        "end": 120
+      }
+    ]
+  },
+  {
+    "id": "watch-201",
+    "group": "Options and callbacks",
+    "name": "the first old value of an immediate watcher",
+    "input": "<script setup lang=\"ts\">\nimport { ref, watch } from \"vue\"\n\nconst count = ref(0)\nwatch(count, (value, before) => {}, { immediate: true })\n//            ^?     ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "value",
+        "type": "number",
+        "start": 94,
+        "end": 99
+      },
+      {
+        "name": "before",
+        "type": "number | undefined",
+        "start": 101,
+        "end": 107
+      }
+    ]
+  },
+  {
+    "id": "watch-202",
+    "group": "Options and callbacks",
+    "name": "the old values of immediate watchers of several sources",
+    "input": "<script setup lang=\"ts\">\nimport { ref, watch } from \"vue\"\n\nwatch([ref(0), ref(\"a\")], (value, [a, b]) => {}, { immediate: true })\n//                                 ^? ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "a",
+        "type": "number | undefined",
+        "start": 94,
+        "end": 95
+      },
+      {
+        "name": "b",
+        "type": "string | undefined",
+        "start": 97,
+        "end": 98
+      }
+    ]
+  },
+  {
+    "id": "watch-203",
+    "group": "Options and callbacks",
+    "name": "cleanup",
+    "input": "<script setup lang=\"ts\">\nimport { ref, watch } from \"vue\"\n\nwatch(ref(0), (value, before, onCleanup) => {\n//                            ^?\n  onCleanup(() => {})\n})\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "onCleanup",
+        "type": "OnCleanup",
+        "start": 89,
+        "end": 98
+      }
+    ]
+  },
+  {
+    "id": "watch-204",
+    "group": "Options and callbacks",
+    "name": "the handle of a watcher",
+    "input": "<script setup lang=\"ts\">\nimport { ref, watch } from \"vue\"\n\nconst handle = watch(ref(0), () => {})\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "handle",
+        "type": "WatchHandle",
+        "start": 65,
+        "end": 71
+      }
+    ]
+  },
+  {
+    "id": "watch-205",
+    "group": "Options and callbacks",
+    "name": "watchEffect",
+    "input": "<script setup lang=\"ts\">\nimport { watchEffect } from \"vue\"\n\nconst stop = watchEffect((onCleanup) => {})\n//    ^?                  ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "stop",
+        "type": "WatchHandle",
+        "start": 66,
+        "end": 70
+      },
+      {
+        "name": "onCleanup",
+        "type": "OnCleanup",
+        "start": 86,
+        "end": 95
+      }
+    ]
+  },
+  {
+    "id": "watch-901",
+    "group": "Errors",
+    "name": "a number is not a source",
+    "input": "<script setup lang=\"ts\">\nimport { watch } from \"vue\"\n\nwatch(1, () => {})\n</script>",
+    "errors": [
+      {
+        "code": "TS2769",
+        "message": "No overload matches this call.",
+        "start": 60,
+        "end": 61
+      }
+    ],
+    "types": []
+  },
+  {
+    "id": "watch-902",
+    "group": "Errors",
+    "name": "unknown flush timing",
+    "input": "<script setup lang=\"ts\">\nimport { ref, watch } from \"vue\"\n\nwatch(ref(0), () => {}, { flush: \"later\" })\n</script>",
+    "errors": [
+      {
+        "code": "TS2769",
+        "message": "No overload matches this call.",
+        "start": 85,
+        "end": 90
+      }
+    ],
+    "types": []
+  }
+]

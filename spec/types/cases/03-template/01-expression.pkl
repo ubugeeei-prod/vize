@@ -1,0 +1,150 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Unwrapping` {
+    `101 a top-level ref is unwrapped` =
+      """
+      <script setup lang="ts">
+      import { ref } from "vue"
+
+      const count = ref(0)
+      </script>
+
+      <template>
+        <p>{{ count }}</p>
+        <!--  ^? -->
+      </template>
+      """
+
+    `102 a ref in a plain object is not` =
+      """
+      <script setup lang="ts">
+      import { ref } from "vue"
+
+      const state = { count: ref(0) }
+      </script>
+
+      <template>
+        <p>{{ state.count }}</p>
+        <!--        ^? -->
+      </template>
+      """
+
+    `103 a computed is unwrapped` =
+      """
+      <script setup lang="ts">
+      import { computed } from "vue"
+
+      const name = computed(() => "a")
+      </script>
+
+      <template>
+        <p>{{ name }}</p>
+        <!--  ^? -->
+      </template>
+      """
+
+    `104 a shallowRef is unwrapped` =
+      """
+      <script setup lang="ts">
+      import { shallowRef } from "vue"
+
+      const user = shallowRef<{ name: string }>()
+      </script>
+
+      <template>
+        <p>{{ user?.name }}</p>
+        <!--  ^?    ^? -->
+      </template>
+      """
+  }
+
+  `2 What a template can see` {
+    `201 props by name` =
+      """
+      <script setup lang="ts">
+      defineProps<{ size?: number }>()
+      </script>
+
+      <template>
+        <p>{{ size }}</p>
+        <!--  ^? -->
+      </template>
+      """
+
+    `202 $props` =
+      """
+      <script setup lang="ts">
+      defineProps<{ size?: number }>()
+      </script>
+
+      <template>
+        <p>{{ $props.size }}</p>
+        <!--         ^? -->
+      </template>
+      """
+
+    `203 $attrs` =
+      """
+      <template>
+        <p>{{ $attrs.id }}</p>
+        <!--         ^? -->
+      </template>
+      """
+
+    `204 $emit` =
+      """
+      <script setup lang="ts">
+      defineEmits<{ open: [id: number] }>()
+      </script>
+
+      <template>
+        <button @click="$emit('open', 1)">Open</button>
+        <!--            ^? -->
+      </template>
+      """
+
+    `205 a type assertion` =
+      """
+      <script setup lang="ts">
+      const value: unknown = "a"
+      </script>
+
+      <template>
+        <p :title="(value as string)">{{ (value as string).length }}</p>
+        <!--                                               ^? -->
+      </template>
+      """
+  }
+
+  `9 Errors` {
+    `901 name that does not exist` =
+      """
+      <template>
+        <p>{{ missing }}</p>
+      </template>
+      """
+
+    `902 property that does not exist` =
+      """
+      <script setup lang="ts">
+      const user = { name: "Evan" }
+      </script>
+
+      <template>
+        <p>{{ user.nmae }}</p>
+      </template>
+      """
+
+    `903 value that can be undefined` =
+      """
+      <script setup lang="ts">
+      defineProps<{ user?: { name: string } }>()
+      </script>
+
+      <template>
+        <p>{{ user.name }}</p>
+      </template>
+      """
+  }
+}

@@ -1,0 +1,97 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 computed` {
+    `101 computed from a getter` =
+      """
+      <script setup lang="ts">
+      import { computed, ref } from "vue"
+
+      const count = ref(1)
+      const double = computed(() => count.value * 2)
+      //    ^?
+      </script>
+      """
+
+    `102 writable computed` =
+      """
+      <script setup lang="ts">
+      import { computed, ref } from "vue"
+
+      const count = ref(1)
+      const text = computed({
+      //    ^?
+        get: () => String(count.value),
+        set: (value) => (count.value = Number(value)),
+        //    ^?
+      })
+      </script>
+      """
+
+    `103 computed with a type argument` =
+      """
+      <script setup lang="ts">
+      import { computed } from "vue"
+
+      const id = computed<string | number>(() => 1)
+      //    ^?
+      </script>
+      """
+
+    `104 getter with the previous value` =
+      """
+      <script setup lang="ts">
+      import { computed, ref } from "vue"
+
+      const count = ref(1)
+      const highest = computed<number>((previous) => Math.max(previous ?? 0, count.value))
+      //                                ^?
+      </script>
+      """
+
+    `105 computed value` =
+      """
+      <script setup lang="ts">
+      import { computed } from "vue"
+
+      const value = computed(() => ["a", "b"]).value
+      //    ^?
+      </script>
+      """
+
+    `106 getter and setter of different types` =
+      """
+      <script setup lang="ts">
+      import { computed, ref } from "vue"
+
+      const count = ref(1)
+      const text = computed({
+      //    ^?
+        get: () => count.value,
+        set: (value: string) => (count.value = Number(value)),
+      })
+      </script>
+      """
+  }
+
+  `9 Errors` {
+    `901 write to a computed` =
+      """
+      <script setup lang="ts">
+      import { computed } from "vue"
+
+      const one = computed(() => 1)
+      one.value = 2
+      </script>
+      """
+
+    `902 getter that returns another type` =
+      """
+      <script setup lang="ts">
+      import { computed } from "vue"
+
+      const one = computed<number>(() => "1")
+      </script>
+      """
+  }
+}

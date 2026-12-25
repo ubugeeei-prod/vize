@@ -1,0 +1,72 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/03-template/07-v-slot.pkl")
+
+results {
+  // the default slot
+  `v-slot-101` {
+    types {
+      new {
+        name = "item"
+        type = "string"
+        start = 109
+        end = 113
+      }
+    }
+  }
+
+  // a named slot
+  `v-slot-102` {
+    types {
+      new {
+        name = "year"
+        type = "number"
+        start = 111
+        end = 115
+      }
+    }
+  }
+
+  // a default value
+  `v-slot-103` {
+    types {
+      new {
+        name = "item"
+        type = "string"
+        start = 115
+        end = 119
+      }
+    }
+  }
+
+  // inferred from the slot outlet
+  `v-slot-104` {
+    types {
+      new {
+        name = "item"
+        type = "string"
+        start = 95
+        end = 99
+      }
+      new {
+        name = "index"
+        type = "number"
+        start = 101
+        end = 106
+      }
+    }
+  }
+
+  // slot prop that does not exist
+  `v-slot-901` {
+    errors {
+      new {
+        code = "TS2339"
+        message = "Property 'index' does not exist on type '{ item: string; }'."
+        start = 95
+        end = 100
+      }
+    }
+  }
+}

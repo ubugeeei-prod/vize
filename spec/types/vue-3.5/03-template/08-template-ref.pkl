@@ -1,0 +1,66 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/03-template/08-template-ref.pkl")
+
+results {
+  // useTemplateRef
+  `template-ref-101` {
+    types {
+      new {
+        name = "input"
+        type = "Readonly<ShallowRef<HTMLInputElement | null, HTMLInputElement | null>>"
+        start = 69
+        end = 74
+      }
+    }
+  }
+
+  // a ref with the name
+  `template-ref-102` {
+    types {
+      new {
+        name = "canvas"
+        type = "Ref<HTMLCanvasElement | undefined, HTMLCanvasElement | undefined>"
+        start = 58
+        end = 64
+      }
+    }
+  }
+
+  // in a loop
+  `template-ref-103` {
+    types {
+      new {
+        name = "items"
+        type = "Readonly<ShallowRef<HTMLLIElement[] | null, HTMLLIElement[] | null>>"
+        start = 69
+        end = 74
+      }
+    }
+  }
+
+  // $refs
+  `template-ref-104` {
+    types {
+      new {
+        name = "field"
+        type = "unknown"
+        start = 49
+        end = 54
+      }
+    }
+  }
+
+  // name that is not in the template
+  `template-ref-901` {
+    errors {
+      new {
+        code = "TS2339"
+        message = "Property 'filed' does not exist on type '{ field: HTMLInputElement; }'."
+        start = 92
+        end = 99
+      }
+    }
+  }
+}

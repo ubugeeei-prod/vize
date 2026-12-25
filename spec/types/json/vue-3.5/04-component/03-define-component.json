@@ -1,0 +1,184 @@
+[
+  {
+    "id": "define-component-101",
+    "group": "this",
+    "name": "props",
+    "input": "<script lang=\"ts\">\nimport { defineComponent } from \"vue\"\n\nexport default defineComponent({\n  props: { size: Number, name: { type: String, required: true } },\n  created() {\n    const { size, name } = this\n    //      ^?    ^?\n  },\n})\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "size",
+        "type": "number | undefined",
+        "start": 184,
+        "end": 188
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "start": 190,
+        "end": 194
+      }
+    ]
+  },
+  {
+    "id": "define-component-102",
+    "group": "this",
+    "name": "data, computed and methods",
+    "input": "<script lang=\"ts\">\nimport { defineComponent } from \"vue\"\n\nexport default defineComponent({\n  data: () => ({ count: 0 }),\n  computed: {\n    double(): number {\n      return this.count * 2\n    },\n  },\n  methods: {\n    add(step: number) {\n      this.count += step\n    },\n  },\n  mounted() {\n    const { count, double, add } = this\n    //      ^?     ^?      ^?\n  },\n})\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "count",
+        "type": "number",
+        "start": 298,
+        "end": 303
+      },
+      {
+        "name": "double",
+        "type": "number",
+        "start": 305,
+        "end": 311
+      },
+      {
+        "name": "add",
+        "type": "(step: number) => void",
+        "start": 313,
+        "end": 316
+      }
+    ]
+  },
+  {
+    "id": "define-component-103",
+    "group": "this",
+    "name": "what setup returns is unwrapped",
+    "input": "<script lang=\"ts\">\nimport { defineComponent, ref } from \"vue\"\n\nexport default defineComponent({\n  setup: () => ({ count: ref(0) }),\n  mounted() {\n    const count = this.count\n    //    ^?\n  },\n})\n</script>\n\n<template>\n  <p>{{ count }}</p>\n  <!--  ^? -->\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "count",
+        "type": "number",
+        "start": 156,
+        "end": 161
+      },
+      {
+        "name": "count",
+        "type": "number",
+        "start": 226,
+        "end": 231
+      }
+    ]
+  },
+  {
+    "id": "define-component-104",
+    "group": "this",
+    "name": "writable computed",
+    "input": "<script lang=\"ts\">\nimport { defineComponent } from \"vue\"\n\nexport default defineComponent({\n  computed: {\n    name: {\n      get: (): string => \"a\",\n      set: (value: string) => {},\n    },\n  },\n  mounted() {\n    const name = this.name\n    //    ^?\n  },\n})\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "name",
+        "type": "string",
+        "start": 217,
+        "end": 221
+      }
+    ]
+  },
+  {
+    "id": "define-component-105",
+    "group": "this",
+    "name": "a mixin",
+    "input": "<script lang=\"ts\">\nimport { defineComponent } from \"vue\"\n\nconst counter = defineComponent({ data: () => ({ count: 0 }) })\nexport default defineComponent({\n  mixins: [counter],\n  mounted() {\n    const count = this.count\n    //    ^?\n  },\n})\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "count",
+        "type": "number",
+        "start": 200,
+        "end": 205
+      }
+    ]
+  },
+  {
+    "id": "define-component-106",
+    "group": "this",
+    "name": "a computed without a setter is not read-only",
+    "input": "<script lang=\"ts\">\nimport { defineComponent } from \"vue\"\n\nexport default defineComponent({\n  computed: {\n    one(): number {\n      return 1\n    },\n  },\n  mounted() {\n    this.one = 2\n  },\n})\n</script>",
+    "errors": [],
+    "types": []
+  },
+  {
+    "id": "define-component-201",
+    "group": "setup",
+    "name": "props of setup",
+    "input": "<script lang=\"ts\">\nimport { defineComponent } from \"vue\"\n\nexport default defineComponent({\n  props: { size: { type: Number, default: 1 } },\n  setup(props) {\n    const size = props.size\n    //    ^?\n  },\n})\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "size",
+        "type": "number",
+        "start": 167,
+        "end": 171
+      }
+    ]
+  },
+  {
+    "id": "define-component-202",
+    "group": "setup",
+    "name": "emit of setup",
+    "input": "<script lang=\"ts\">\nimport { defineComponent } from \"vue\"\n\nexport default defineComponent({\n  emits: { open: (id: number) => true },\n  setup(props, { emit }) {\n    //           ^?\n  },\n})\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "emit",
+        "type": "(event: \"open\", id: number) => void",
+        "start": 149,
+        "end": 153
+      }
+    ]
+  },
+  {
+    "id": "define-component-203",
+    "group": "setup",
+    "name": "a setup function with typed props",
+    "input": "<script lang=\"ts\">\nimport { defineComponent } from \"vue\"\n\nexport default defineComponent((props: { size: number }) => {\n  const size = props.size\n  //    ^?\n  return () => size\n})\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "size",
+        "type": "number",
+        "start": 128,
+        "end": 132
+      }
+    ]
+  },
+  {
+    "id": "define-component-901",
+    "group": "Errors",
+    "name": "name that this does not have",
+    "input": "<script lang=\"ts\">\nimport { defineComponent } from \"vue\"\n\nexport default defineComponent({\n  data: () => ({ count: 0 }),\n  mounted() {\n    this.cuont\n  },\n})\n</script>",
+    "errors": [
+      {
+        "code": "TS2551",
+        "message": "Property 'cuont' does not exist on type 'CreateComponentPublicInstanceWithMixins<ToResolvedProps<{}, {}>, {}, { count: number; }, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, {}, {}, false, {}, {}, {}, {}, string, {}, any, ComponentProvideOptions, OptionTypesType<{}, {}, {}, {}, {}, {}>, Readonly<{}> & Readonly<{}>, {}, { count: number; }, {}, {}, {}>'. Did you mean 'count'?",
+        "start": 144,
+        "end": 149
+      }
+    ],
+    "types": []
+  },
+  {
+    "id": "define-component-902",
+    "group": "Errors",
+    "name": "event that is not declared",
+    "input": "<script lang=\"ts\">\nimport { defineComponent } from \"vue\"\n\nexport default defineComponent({\n  emits: [\"open\"],\n  mounted() {\n    this.$emit(\"close\")\n  },\n})\n</script>",
+    "errors": [
+      {
+        "code": "TS2345",
+        "message": "Argument of type '\"close\"' is not assignable to parameter of type '\"open\"'.",
+        "start": 139,
+        "end": 146
+      }
+    ],
+    "types": []
+  }
+]

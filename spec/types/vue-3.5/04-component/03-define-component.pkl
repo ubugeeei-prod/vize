@@ -1,0 +1,150 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/04-component/03-define-component.pkl")
+
+results {
+  // props
+  `define-component-101` {
+    types {
+      new {
+        name = "size"
+        type = "number | undefined"
+        start = 184
+        end = 188
+      }
+      new {
+        name = "name"
+        type = "string"
+        start = 190
+        end = 194
+      }
+    }
+  }
+
+  // data, computed and methods
+  `define-component-102` {
+    types {
+      new {
+        name = "count"
+        type = "number"
+        start = 298
+        end = 303
+      }
+      new {
+        name = "double"
+        type = "number"
+        start = 305
+        end = 311
+      }
+      new {
+        name = "add"
+        type = "(step: number) => void"
+        start = 313
+        end = 316
+      }
+    }
+  }
+
+  // what setup returns is unwrapped
+  `define-component-103` {
+    types {
+      new {
+        name = "count"
+        type = "number"
+        start = 156
+        end = 161
+      }
+      new {
+        name = "count"
+        type = "number"
+        start = 226
+        end = 231
+      }
+    }
+  }
+
+  // writable computed
+  `define-component-104` {
+    types {
+      new {
+        name = "name"
+        type = "string"
+        start = 217
+        end = 221
+      }
+    }
+  }
+
+  // a mixin
+  `define-component-105` {
+    types {
+      new {
+        name = "count"
+        type = "number"
+        start = 200
+        end = 205
+      }
+    }
+  }
+
+  // props of setup
+  `define-component-201` {
+    types {
+      new {
+        name = "size"
+        type = "number"
+        start = 167
+        end = 171
+      }
+    }
+  }
+
+  // emit of setup
+  `define-component-202` {
+    types {
+      new {
+        name = "emit"
+        type = #"(event: "open", id: number) => void"#
+        start = 149
+        end = 153
+      }
+    }
+  }
+
+  // a setup function with typed props
+  `define-component-203` {
+    types {
+      new {
+        name = "size"
+        type = "number"
+        start = 128
+        end = 132
+      }
+    }
+  }
+
+  // name that this does not have
+  `define-component-901` {
+    errors {
+      new {
+        code = "TS2551"
+        message = "Property 'cuont' does not exist on type 'CreateComponentPublicInstanceWithMixins<ToResolvedProps<{}, {}>, {}, { count: number; }, {}, {}, ComponentOptionsMixin, ComponentOptionsMixin, {}, {}, {}, false, {}, {}, {}, {}, string, {}, any, ComponentProvideOptions, OptionTypesType<{}, {}, {}, {}, {}, {}>, Readonly<{}> & Readonly<{}>, {}, { count: number; }, {}, {}, {}>'. Did you mean 'count'?"
+        start = 144
+        end = 149
+      }
+    }
+  }
+
+  // event that is not declared
+  `define-component-902` {
+    errors {
+      new {
+        code = "TS2345"
+        message = #"Argument of type '"close"' is not assignable to parameter of type '"open"'."#
+        start = 139
+        end = 146
+      }
+    }
+  }
+}

@@ -1,0 +1,90 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/02-script-setup/02-define-emits.pkl")
+
+results {
+  // names only
+  `define-emits-101` {
+    types {
+      new {
+        name = "emit"
+        type = #"(event: "close" | "open", ...args: any[]) => void"#
+        start = 31
+        end = 35
+      }
+    }
+  }
+
+  // validators
+  `define-emits-102` {
+    types {
+      new {
+        name = "emit"
+        type = #"(event: "open", id: number) => void"#
+        start = 31
+        end = 35
+      }
+    }
+  }
+
+  // call signatures
+  `define-emits-103` {
+    types {
+      new {
+        name = "emit"
+        type = #"{ (event: "open", id: number): void; (event: "close"): void; }"#
+        start = 31
+        end = 35
+      }
+    }
+  }
+
+  // tuples
+  `define-emits-104` {
+    types {
+      new {
+        name = "emit"
+        type = #"((evt: "close") => void) & ((evt: "open", id: number) => void)"#
+        start = 31
+        end = 35
+      }
+    }
+  }
+
+  // event that is not declared
+  `define-emits-901` {
+    errors {
+      new {
+        code = "TS2769"
+        message = "No overload matches this call."
+        start = 81
+        end = 88
+      }
+    }
+  }
+
+  // argument of another type
+  `define-emits-902` {
+    errors {
+      new {
+        code = "TS2345"
+        message = "Argument of type 'string' is not assignable to parameter of type 'number'."
+        start = 89
+        end = 94
+      }
+    }
+  }
+
+  // missing argument
+  `define-emits-903` {
+    errors {
+      new {
+        code = "TS2554"
+        message = "Expected 2 arguments, but got 1."
+        start = 76
+        end = 80
+      }
+    }
+  }
+}

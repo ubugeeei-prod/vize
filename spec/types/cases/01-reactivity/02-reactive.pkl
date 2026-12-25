@@ -1,0 +1,152 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 reactive` {
+    `101 reactive object` =
+      """
+      <script setup lang="ts">
+      import { reactive } from "vue"
+
+      const state = reactive({ count: 0, tags: ["a"] })
+      //    ^?
+      </script>
+      """
+
+    `102 reactive unwraps refs` =
+      """
+      <script setup lang="ts">
+      import { reactive, ref } from "vue"
+
+      const state = reactive({ count: ref(0), nested: { ok: ref(true) } })
+      const count = state.count
+      //    ^?
+      const ok = state.nested.ok
+      //    ^?
+      </script>
+      """
+
+    `103 reactive does not unwrap the items of an array` =
+      """
+      <script setup lang="ts">
+      import { reactive, ref } from "vue"
+
+      const list = reactive([ref(1)])
+      const first = list[0]
+      //    ^?
+      </script>
+      """
+
+    `104 reactive does not unwrap the values of a map` =
+      """
+      <script setup lang="ts">
+      import { reactive, ref } from "vue"
+
+      const map = reactive(new Map([["a", ref(1)]]))
+      const a = map.get("a")
+      //    ^?
+      </script>
+      """
+
+    `105 reactive with an interface` =
+      """
+      <script setup lang="ts">
+      import { reactive } from "vue"
+
+      interface State {
+        user: { name: string } | null
+      }
+      const state = reactive<State>({ user: null })
+      const user = state.user
+      //    ^?
+      </script>
+      """
+  }
+
+  `2 Shallow and readonly` {
+    `201 shallowReactive does not unwrap` =
+      """
+      <script setup lang="ts">
+      import { ref, shallowReactive } from "vue"
+
+      const state = shallowReactive({ nested: { count: ref(0) } })
+      const count = state.nested.count
+      //    ^?
+      </script>
+      """
+
+    `202 readonly is deep` =
+      """
+      <script setup lang="ts">
+      import { reactive, readonly } from "vue"
+
+      const state = readonly(reactive({ nested: { tags: ["a"] } }))
+      const tags = state.nested.tags
+      //    ^?
+      </script>
+      """
+
+    `203 shallowReadonly keeps nested values writable` =
+      """
+      <script setup lang="ts">
+      import { shallowReadonly } from "vue"
+
+      const state = shallowReadonly({ nested: { tags: ["a"] } })
+      const tags = state.nested.tags
+      //    ^?
+      </script>
+      """
+
+    `204 toRaw` =
+      """
+      <script setup lang="ts">
+      import { reactive, toRaw } from "vue"
+
+      const raw = toRaw(reactive({ count: 0 }))
+      //    ^?
+      </script>
+      """
+
+    `205 markRaw keeps refs` =
+      """
+      <script setup lang="ts">
+      import { markRaw, reactive, ref } from "vue"
+
+      const state = reactive({ raw: markRaw({ count: ref(0) }) })
+      const count = state.raw.count
+      //    ^?
+      </script>
+      """
+  }
+
+  `9 Errors` {
+    `901 reactive of a number` =
+      """
+      <script setup lang="ts">
+      import { reactive } from "vue"
+
+      const count = reactive(0)
+      </script>
+      """
+
+    `902 write to a readonly property` =
+      """
+      <script setup lang="ts">
+      import { readonly } from "vue"
+
+      const state = readonly({ nested: { count: 0 } })
+      state.nested.count = 1
+      </script>
+      """
+
+    `903 write to a shallowReadonly property` =
+      """
+      <script setup lang="ts">
+      import { shallowReadonly } from "vue"
+
+      const state = shallowReadonly({ count: 0, nested: { count: 0 } })
+      state.nested.count = 1
+      state.count = 1
+      </script>
+      """
+  }
+}

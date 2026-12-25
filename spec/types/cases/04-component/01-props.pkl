@@ -1,0 +1,241 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Passing props` {
+    `101 static, bound and shorthand` {
+      input =
+        """
+        <script setup lang="ts">
+        import Child from "./Child.vue"
+
+        const size = 1
+        </script>
+
+        <template>
+          <Child name="a" :size />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup lang="ts">
+          defineProps<{ name: string; size: number }>()
+          </script>
+          """
+      }
+    }
+
+    `102 kebab case` {
+      input =
+        """
+        <script setup lang="ts">
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child :max-size="1" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup lang="ts">
+          defineProps<{ maxSize: number }>()
+          </script>
+          """
+      }
+    }
+
+    `103 a boolean without a value` {
+      input =
+        """
+        <script setup lang="ts">
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child open />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup lang="ts">
+          defineProps<{ open: boolean }>()
+          </script>
+          """
+      }
+    }
+
+    `104 an object` {
+      input =
+        """
+        <script setup lang="ts">
+        import Child from "./Child.vue"
+
+        const props = { name: "a", size: 1 }
+        </script>
+
+        <template>
+          <Child v-bind="props" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup lang="ts">
+          defineProps<{ name: string; size: number }>()
+          </script>
+          """
+      }
+    }
+
+    `105 class, style, key and ref are always allowed` {
+      input =
+        """
+        <script setup lang="ts">
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child key="a" ref="child" class="b" :style="{ top: 0 }" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup lang="ts">
+          defineProps<{ size?: number }>()
+          </script>
+          """
+      }
+      options {
+        strictTemplates = true
+      }
+    }
+  }
+
+  `9 Errors` {
+    `901 missing prop` {
+      input =
+        """
+        <script setup lang="ts">
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup lang="ts">
+          defineProps<{ size: number }>()
+          </script>
+          """
+      }
+    }
+
+    `902 prop of another type` {
+      input =
+        """
+        <script setup lang="ts">
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child :size="'large'" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup lang="ts">
+          defineProps<{ size: number }>()
+          </script>
+          """
+      }
+    }
+
+    `903 static prop for a number` {
+      input =
+        """
+        <script setup lang="ts">
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child size="1" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup lang="ts">
+          defineProps<{ size: number }>()
+          </script>
+          """
+      }
+    }
+
+    `904 prop that does not exist` {
+      input =
+        """
+        <script setup lang="ts">
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child :colour="'red'" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup lang="ts">
+          defineProps<{ size?: number }>()
+          </script>
+          """
+      }
+      options {
+        strictTemplates = true
+      }
+    }
+
+    `905 object with a property of another type` {
+      input =
+        """
+        <script setup lang="ts">
+        import Child from "./Child.vue"
+
+        const props = { size: "large" }
+        </script>
+
+        <template>
+          <Child v-bind="props" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup lang="ts">
+          defineProps<{ size: number }>()
+          </script>
+          """
+      }
+    }
+
+    `906 component that does not exist` {
+      input =
+        """
+        <template>
+          <Missing />
+        </template>
+        """
+      options {
+        strictTemplates = true
+      }
+    }
+  }
+}

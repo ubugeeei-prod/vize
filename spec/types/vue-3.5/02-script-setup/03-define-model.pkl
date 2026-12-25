@@ -1,0 +1,138 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/02-script-setup/03-define-model.pkl")
+
+results {
+  // without a type
+  `define-model-101` {
+    types {
+      new {
+        name = "model"
+        type = "ModelRef<unknown, string, unknown, unknown>"
+        start = 31
+        end = 36
+      }
+    }
+  }
+
+  // with a type
+  `define-model-102` {
+    types {
+      new {
+        name = "model"
+        type = "ModelRef<string | undefined, string, string | undefined, string | undefined>"
+        start = 31
+        end = 36
+      }
+    }
+  }
+
+  // required
+  `define-model-103` {
+    types {
+      new {
+        name = "model"
+        type = "ModelRef<string, string, string, string>"
+        start = 31
+        end = 36
+      }
+    }
+  }
+
+  // with a default
+  `define-model-104` {
+    types {
+      new {
+        name = "model"
+        type = "ModelRef<string, string, string, string>"
+        start = 31
+        end = 36
+      }
+    }
+  }
+
+  // with a constructor
+  `define-model-105` {
+    types {
+      new {
+        name = "model"
+        type = "ModelRef<number | undefined, string, number | undefined, number | undefined>"
+        start = 31
+        end = 36
+      }
+    }
+  }
+
+  // with a name
+  `define-model-106` {
+    types {
+      new {
+        name = "title"
+        type = "ModelRef<string, string, string, string>"
+        start = 31
+        end = 36
+      }
+    }
+  }
+
+  // modifiers
+  `define-model-201` {
+    types {
+      new {
+        name = "model"
+        type = #"ModelRef<string | undefined, "trim" | "upper", string | undefined, string | undefined>"#
+        start = 32
+        end = 37
+      }
+      new {
+        name = "modifiers"
+        type = #"Record<"trim" | "upper", true | undefined>"#
+        start = 39
+        end = 48
+      }
+    }
+  }
+
+  // get and set
+  `define-model-202` {
+    types {
+      new {
+        name = "value"
+        type = "string"
+        start = 87
+        end = 92
+      }
+      new {
+        name = "value"
+        type = "string"
+        start = 130
+        end = 135
+      }
+    }
+  }
+
+  // value of another type
+  `define-model-901` {
+    errors {
+      new {
+        code = "TS2322"
+        message = "Type 'number' is not assignable to type 'string'."
+        start = 61
+        end = 72
+      }
+    }
+  }
+
+  // default of another type
+  `define-model-902` {
+    errors {
+      new {
+        code = "TS2769"
+        message = "No overload matches this call."
+        start = 39
+        end = 50
+      }
+    }
+  }
+}

@@ -1,0 +1,107 @@
+[
+  {
+    "id": "define-emits-101",
+    "group": "emit",
+    "name": "names only",
+    "input": "<script setup lang=\"ts\">\nconst emit = defineEmits([\"open\", \"close\"])\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "emit",
+        "type": "(event: \"close\" | \"open\", ...args: any[]) => void",
+        "start": 31,
+        "end": 35
+      }
+    ]
+  },
+  {
+    "id": "define-emits-102",
+    "group": "emit",
+    "name": "validators",
+    "input": "<script setup lang=\"ts\">\nconst emit = defineEmits({ open: (id: number) => id > 0 })\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "emit",
+        "type": "(event: \"open\", id: number) => void",
+        "start": 31,
+        "end": 35
+      }
+    ]
+  },
+  {
+    "id": "define-emits-103",
+    "group": "emit",
+    "name": "call signatures",
+    "input": "<script setup lang=\"ts\">\nconst emit = defineEmits<{ (event: \"open\", id: number): void; (event: \"close\"): void }>()\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "emit",
+        "type": "{ (event: \"open\", id: number): void; (event: \"close\"): void; }",
+        "start": 31,
+        "end": 35
+      }
+    ]
+  },
+  {
+    "id": "define-emits-104",
+    "group": "emit",
+    "name": "tuples",
+    "input": "<script setup lang=\"ts\">\nconst emit = defineEmits<{ open: [id: number]; close: [] }>()\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "emit",
+        "type": "((evt: \"close\") => void) & ((evt: \"open\", id: number) => void)",
+        "start": 31,
+        "end": 35
+      }
+    ]
+  },
+  {
+    "id": "define-emits-901",
+    "group": "Errors",
+    "name": "event that is not declared",
+    "input": "<script setup lang=\"ts\">\nconst emit = defineEmits<{ open: []; save: [] }>()\nemit(\"close\")\n</script>",
+    "errors": [
+      {
+        "code": "TS2769",
+        "message": "No overload matches this call.",
+        "start": 81,
+        "end": 88
+      }
+    ],
+    "types": []
+  },
+  {
+    "id": "define-emits-902",
+    "group": "Errors",
+    "name": "argument of another type",
+    "input": "<script setup lang=\"ts\">\nconst emit = defineEmits<{ open: [id: number] }>()\nemit(\"open\", \"one\")\n</script>",
+    "errors": [
+      {
+        "code": "TS2345",
+        "message": "Argument of type 'string' is not assignable to parameter of type 'number'.",
+        "start": 89,
+        "end": 94
+      }
+    ],
+    "types": []
+  },
+  {
+    "id": "define-emits-903",
+    "group": "Errors",
+    "name": "missing argument",
+    "input": "<script setup lang=\"ts\">\nconst emit = defineEmits<{ open: [id: number] }>()\nemit(\"open\")\n</script>",
+    "errors": [
+      {
+        "code": "TS2554",
+        "message": "Expected 2 arguments, but got 1.",
+        "start": 76,
+        "end": 80
+      }
+    ],
+    "types": []
+  }
+]
