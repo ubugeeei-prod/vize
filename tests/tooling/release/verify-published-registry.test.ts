@@ -86,6 +86,9 @@ test("verification follows prerelease dist-tags without moving latest", async ()
 
 test("verification finds the v1 prereleases under latest", async () => {
   assert.deepEqual(await missing("1.0.0-alpha.2", "1.0.0-alpha.2", "latest", "1.0.0-alpha.2"), []);
+  assert.deepEqual(await missing("1.0.0-alpha.2", "1.0.0-alpha.2", "latest", "1.0.0-beta.0"), []);
+  assert.deepEqual(await missing("1.0.0-rc.1", "1.0.0-rc.1", "latest", "1.0.0"), []);
+  assert.deepEqual(await missing("0.936.0", "0.936.0", "latest", "1.0.0-alpha.2"), []);
   assert.deepEqual(await missing("1.0.0-alpha.2", "1.0.0-alpha.2", "latest", "0.935.0"), [
     "vize",
     "@vizejs/native",

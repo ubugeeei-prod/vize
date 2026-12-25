@@ -222,6 +222,17 @@ test("publish_npm_package computes the tag and forwards provenance to vp", () =>
 });
 
 test("an older missing release publishes under a backfill tag without moving latest", () => {
+  checkBackfill("1.2.3", "1.3.0", {
+    NPM_PUBLISH_TAG: "backfill-1-2-3",
+    NPM_ALLOW_NEWER_TAG: "true",
+  });
+});
+
+test("a normal 0.x publish preserves the recommended v1 prerelease", () => {
+  checkBackfill("0.936.0", "1.0.0-alpha.2", {});
+});
+
+function checkBackfill(version: string, latest: string, overrides: Record<string, string>) {
   const tempDir = mkdtempSync(path.join(tmpdir(), "release-publish-backfill-"));
   const packageDir = path.join(tempDir, "pkg");
   const binDir = path.join(tempDir, "bin");
@@ -233,7 +244,7 @@ test("an older missing release publishes under a backfill tag without moving lat
     fs.mkdirSync(binDir, { recursive: true });
     writeFileSync(
       path.join(packageDir, "package.json"),
-      `${JSON.stringify({ name: "@vizejs/example", version: "1.2.3" }, null, 2)}\n`,
+      `${JSON.stringify({ name: "@vizejs/example", version }, null, 2)}\n`,
     );
     writeFakeCommand(
       binDir,
@@ -256,8 +267,9 @@ test("an older missing release publishes under a backfill tag without moving lat
         PATH: `${binDir}${path.delimiter}${process.env.PATH ?? ""}`,
         VP_ARGS_LOG: argsLogPath,
         NPM_FAKE_STATE_PATH: statePath,
-        NPM_PUBLISH_TAG: "backfill-1-2-3",
-        NPM_ALLOW_NEWER_TAG: "true",
+        NPM_FAKE_VERSION: version,
+        NPM_FAKE_LATEST: latest,
+        ...overrides,
         GITHUB_RUN_ID: "backfill-test",
         GITHUB_RUN_ATTEMPT: "1",
         PUBLISH_RESOLUTION_RETRY_LIMIT: "1",
@@ -272,10 +284,10 @@ test("an older missing release publishes under a backfill tag without moving lat
       "public",
       "--no-git-checks",
       "--tag",
-      "backfill-1-2-3",
+      `backfill-${version.replaceAll(".", "-")}`,
     ]);
     assert.match(result.stdout, /dist-tag latest has advanced/);
   } finally {
     rmSync(tempDir, { recursive: true, force: true });
   }
-});
+}

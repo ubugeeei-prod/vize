@@ -445,7 +445,7 @@ vize upgrade --dry-run
 vp install -D vize@latest
 ```
 
-v1 が出るまでは、v1 の alpha が `latest` になります。
+`1.0.0-*` のプレリリース版は `latest` を参照します。それ以外のプレリリース版は対応するタグを参照します。たとえば、`1.1.0-alpha.1` は `vize@alpha` をインストールします。
 
 `--source cargo` は、ローカルで明示的に Cargo を使ってインストールした場合にだけ指定してください。
 

@@ -127,7 +127,7 @@ for (const row of cases) {
       };
       assert.equal(state.publishCalls, row.generic ? 3 : 1);
       assert.equal(state.versionChecks, boundedFailure ? 5 : row.generic ? 4 : 3);
-      assert.equal(state.tagChecks, boundedFailure ? 3 : 1);
+      assert.equal(state.tagChecks, boundedFailure ? 4 : 2);
       assert.deepEqual(
         state.invocations,
         Array.from({ length: state.publishCalls }, () => ({

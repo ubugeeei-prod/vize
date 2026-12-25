@@ -353,7 +353,7 @@ vize upgrade --dry-run
 vp install -D vize@latest
 ```
 
-在 v1 正式发布之前，v1 的 alpha 版本就是 `latest`。
+`1.0.0-*` 预发布版跟随 `latest` 标签更新。其他预发布版跟随各自的标签更新。例如，`1.1.0-alpha.1` 会安装 `vize@alpha`。
 
 只用`--source cargo`来做明确的本地货运安装。
 
