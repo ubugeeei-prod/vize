@@ -67,20 +67,28 @@ fn stderr(runtime: &str, name: &str, version: &str, tsconfig: &str, args: &[&str
     String::from_utf8(output.stderr).unwrap()
 }
 
+/// Progress lines come first; the recommendation closes the run.
+fn recommendation(stderr: &str) -> Option<&str> {
+    stderr
+        .split_once("\nRecommended: ")
+        .map(|(_, recommendation)| recommendation)
+}
+
 #[test]
 fn typescript_7_1_projects_are_pointed_to_the_content_mapper() {
     let Some(runtime) = runtime() else {
         return;
     };
     let stderr = stderr(&runtime, "new", "7.1.2", TSCONFIG, &[]);
-    // Progress lines come first; the recommendation closes the run.
-    let (_, hint) = stderr.split_once("\nRecommended: ").expect(&stderr);
     assert_eq!(
-        hint,
-        "TypeScript 7.1.2 can check .vue files itself with the Vize Content Mapper.\n  \
-         Add \"contentMappers\" to tsconfig.json, then run:\n    \
-         npx tsc --runExternalCode --noEmit -p tsconfig.json\n  \
-         Setup: https://vizejs.dev/guide/content-mapper\n"
+        recommendation(&stderr),
+        Some(
+            "TypeScript 7.1.2 can check .vue files itself with the Vize Content Mapper.\n  \
+             Add \"contentMappers\" to tsconfig.json, then run:\n    \
+             npx tsc --runExternalCode --noEmit -p tsconfig.json\n  \
+             Setup: https://vizejs.dev/guide/content-mapper\n"
+        ),
+        "{stderr}"
     );
 }
 
@@ -104,10 +112,6 @@ fn the_recommendation_stays_away_where_it_does_not_apply() {
     ];
     for (name, version, tsconfig, args) in cases {
         let stderr = stderr(&runtime, name, version, tsconfig, args);
-        assert_eq!(
-            format!("\n{stderr}").split_once("\nRecommended: "),
-            None,
-            "{name}: {stderr}"
-        );
+        assert_eq!(recommendation(&stderr), None, "{name}: {stderr}");
     }
 }
