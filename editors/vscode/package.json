@@ -281,7 +281,7 @@
         "vize.inlayHints.enable": {
           "type": "boolean",
           "default": true,
-          "description": "Enable Vize inlay hints."
+          "description": "Provide Vize inlay hints. In Vue files they show while you hold Ctrl+Alt (Ctrl+Option on macOS); set editor.inlayHints.enabled in the [vue] block to change that."
         },
         "vize.fileRename.enable": {
           "type": "boolean",
@@ -394,9 +394,11 @@
       }
     ],
     "configurationDefaults": {
-      "workbench.colorCustomizations": {
-        "editorInlayHint.typeForeground": "#6b6b6b",
-        "editorInlayHint.typeBackground": "#2a2a2a40"
+      "[art-vue]": {
+        "editor.inlayHints.enabled": "offUnlessPressed"
+      },
+      "[vue]": {
+        "editor.inlayHints.enabled": "offUnlessPressed"
       }
     },
     "semanticTokenTypes": [

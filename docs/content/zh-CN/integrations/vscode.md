@@ -69,6 +69,15 @@ Vize状态栏条项会`Vize: Show Status`打开，显示配置文件切换器和
 | `vize.semanticTokens.enable` | 启用语义标记               |
 | `vize.trace.server`          | 跟踪 LSP 通信              |
 
+### 内嵌提示
+
+内嵌提示会显示推断出的类型，以及解构 props 的 `props.` 前缀。在 Vue 文件中，它们平时隐藏，
+按住 `Ctrl+Alt`（macOS 上为 `Ctrl+Option`）时才显示。如需始终显示：
+
+```json
+{ "[vue]": { "editor.inlayHints.enabled": "on" } }
+```
+
 ### 有用的指令
 
 | 指挥                                      | 目的                                |

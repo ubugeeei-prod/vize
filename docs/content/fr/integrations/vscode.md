@@ -69,6 +69,16 @@ existants.
 | `vize.semanticTokens.enable` | Activer les jetons sémantiques                                           |
 | `vize.trace.server`          | Communication LSP de trace                                               |
 
+### Indications intégrées
+
+Les indications intégrées montrent les types déduits et le préfixe `props.` des props déstructurées. Dans les
+fichiers Vue, elles restent masquées tant que vous ne maintenez pas `Ctrl+Alt` (`Ctrl+Option` sur macOS). Pour
+toujours les afficher :
+
+```json
+{ "[vue]": { "editor.inlayHints.enabled": "on" } }
+```
+
 ### Commandes utiles
 
 | Commandement                              | Objectif                                                                     |

@@ -33,6 +33,7 @@ type Manifest = {
     configurationDefaults?: Record<string, unknown>;
     colors?: Array<{ id?: string; defaults?: Record<string, string> }>;
     grammars?: Array<{ path?: string; scopeName?: string }>;
+    languages?: Array<{ id: string }>;
     semanticTokenTypes?: Array<{ id?: string; superType?: string; description?: string }>;
     semanticTokenModifiers?: Array<{ id?: string; description?: string }>;
   };
@@ -304,6 +305,19 @@ test("semantic token contributions and inlay-hint colors stay registered", () =>
     assert.ok(color.defaults?.dark, `${color.id} should declare a dark default`);
     assert.ok(color.defaults?.light, `${color.id} should declare a light default`);
   }
+});
+
+test("inlay hints of Vue files wait for the shortcut and leave the theme alone", () => {
+  const manifest = readManifest();
+  const languages = (manifest.contributes?.languages ?? []).map((language) => language.id).sort();
+
+  assert.deepEqual(languages, ["art-vue", "vue"]);
+  assert.deepEqual(
+    manifest.contributes?.configurationDefaults,
+    Object.fromEntries(
+      languages.map((id) => [`[${id}]`, { "editor.inlayHints.enabled": "offUnlessPressed" }]),
+    ),
+  );
 });
 
 test("extension entry point, engine, and trust contract are present", () => {

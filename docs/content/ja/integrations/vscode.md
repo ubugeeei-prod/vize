@@ -71,6 +71,15 @@ Vize 拡張機能は `vize lsp` を起動します。lint、型チェック、�
 | `vize.semanticTokens.enable` | セマンティック トークンを有効にする                  |
 | `vize.trace.server`          | LSP 通信をトレースする                               |
 
+### インレイヒント
+
+インレイヒントは、推論された型と、分割代入した props の `props.` を表示します。Vue ファイルでは普段は隠れていて、
+`Ctrl+Alt`（macOS では `Ctrl+Option`）を押している間だけ表示されます。常に表示する場合は次のように設定します。
+
+```json
+{ "[vue]": { "editor.inlayHints.enabled": "on" } }
+```
+
 ### 便利なコマンド
 
 | コマンド                                  | 目的                                               |

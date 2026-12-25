@@ -176,7 +176,7 @@ setup without changing the whole profile:
 | `vize.semanticTokens.enable`   | `true`  | Semantic token provider; may overlap with theme or Vue-token providers.     |
 | `vize.documentLinks.enable`    | `true`  | Document link provider.                                                     |
 | `vize.foldingRanges.enable`    | `true`  | Folding range provider.                                                     |
-| `vize.inlayHints.enable`       | `true`  | Inlay hints provider.                                                       |
+| `vize.inlayHints.enable`       | `true`  | Inlay hints, shown while you hold `Ctrl+Alt` (`Ctrl+Option` on macOS).      |
 | `vize.fileRename.enable`       | `true`  | File rename edits for Vue imports.                                          |
 | `vize.autoInsert.enable`       | `false` | Experimental automatic insertion for refs, interpolation, tags, and quotes. |
 
@@ -184,6 +184,15 @@ The table shows VS Code setting defaults. Unset settings defer to the project pr
 Vite/TypeScript projects, formatting is enabled unless a project setting or explicit
 `vize.formatting.enable: false` disables it. Choose `ubugeeei.vize` as your Vue default formatter
 to use Vize for format-on-save.
+
+Inlay hints stay out of the way in Vue files: they show only while you hold `Ctrl+Alt`
+(`Ctrl+Option` on macOS). To always show them, set this in your settings:
+
+```json
+{
+  "[vue]": { "editor.inlayHints.enabled": "on" }
+}
+```
 
 `vize.ecosystem.enable` adds Vue Router route-name and file-route param completions, route-param
 diagnostics for `useRoute()`, Vue I18n key completions, workspace key validation, inlay previews,
