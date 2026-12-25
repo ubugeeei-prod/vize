@@ -55,7 +55,7 @@ pub(super) fn export_component_interface_with_sources(
         .and_then(|script| script.attrs.get("generic"))
         .map(|value| value.as_ref());
     let mut pages = analysis.croquis.alpha_pages(filename, generic).ok()?;
-    let mut signature: SignatureContract = serde_json::from_str(&pages.signature.params).ok()?;
+    let mut signature = SignatureContract::from_json(&pages.signature.params).ok()?;
     if let Some(root) = root.as_ref() {
         for name in super::slot_outlets::extract_slot_names_from_root(root) {
             let key = declaration_key(&name);
@@ -86,15 +86,14 @@ pub(super) fn export_component_interface_with_sources(
 pub(super) fn component_metadata_from_interface(
     summary: &vize_incremental::ComponentSurface,
 ) -> Option<ComponentMetadata> {
-    let signature: SignatureContract =
-        serde_json::from_str(&summary.signature.as_ref()?.contract).ok()?;
+    let signature = SignatureContract::from_json(&summary.signature.as_ref()?.contract).ok()?;
     let mut props = Vec::new();
     let mut slots = Vec::new();
     let mut emits = Vec::new();
     for (facet, _, contract) in summary.iter() {
         match facet {
             Facet::Prop => {
-                let prop: PropContract = serde_json::from_str(contract).ok()?;
+                let prop = PropContract::from_json(contract).ok()?;
                 props.push(ComponentProp {
                     name: prop.name.into(),
                     type_detail: prop.prop_type.map(Into::into),
@@ -103,14 +102,14 @@ pub(super) fn component_metadata_from_interface(
                 });
             }
             Facet::Slot => {
-                let slot: SlotContract = serde_json::from_str(contract).ok()?;
+                let slot = SlotContract::from_json(contract).ok()?;
                 slots.push(ComponentSlot {
                     name: slot.name.into(),
                     props_type: slot.props.map(Into::into),
                 });
             }
             Facet::Emit => {
-                let event: EmitContract = serde_json::from_str(contract).ok()?;
+                let event = EmitContract::from_json(contract).ok()?;
                 emits.push(ComponentEmit {
                     name: event.name.into(),
                     payload: event.payload.map(Into::into),

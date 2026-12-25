@@ -18,7 +18,7 @@ impl Linter {
     pub fn with_no_boolean_default(mut self, policy: BooleanDefaultPolicy) -> Self {
         self.script_rule_overrides.insert(
             "script/no-boolean-default",
-            Box::new(crate::rules::script::NoBooleanDefault::configured(policy)),
+            crate::rules::script::registry::configured::no_boolean_default(policy),
         );
         self
     }
@@ -131,9 +131,7 @@ pub(super) fn apply(mut linter: Linter, options: &ConfiguredVueRuleOptions) -> L
     if let Some(value) = &options.consistent_type_imports {
         linter.script_rule_overrides.insert(
             "script/consistent-type-imports",
-            Box::new(crate::rules::script::ConsistentTypeImports::from_options(
-                value,
-            )),
+            crate::rules::script::registry::configured::consistent_type_imports(value),
         );
     }
     linter

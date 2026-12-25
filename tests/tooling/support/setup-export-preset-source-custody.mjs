@@ -8,7 +8,7 @@ import {
   deepPropsFamilyPaths,
 } from "./props-deep-source-custody.mjs";
 
-export const setupExportRegistry = "linter/core/src/linter/script_rules/registry/rules.rs";
+export const setupExportRegistry = "linter/builtin_rules/src/script/registry/rules.rs";
 export const setupExportMembership =
   "linter/core/src/preset/snapshots/vize_linter__preset__tests__lint_preset_rule_membership.snap";
 const directory = "tests/_fixtures/differential/lint/setup-export-default-8090/source-custody";

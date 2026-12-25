@@ -10,11 +10,11 @@ use super::{
     virtual_documents::{OpenedDocument, sync_stable_virtual_file},
     vue_dependencies,
 };
-use corsa::{
-    api::{DocumentIdentifier, FileChangeSummary, FileChanges, OverlayChanges, OverlayUpdate},
-    runtime::block_on,
+use corsa::api::{
+    DocumentIdentifier, FileChangeSummary, FileChanges, OverlayChanges, OverlayUpdate,
 };
 use vize_shared_lib::{FxHashSet, String, ToCompactString, profile};
+use vize_typechecker_client::project_session;
 
 impl CorsaTypeAwareSession {
     /// `(generated text, authored filename)` pairs in deterministic source order.
@@ -120,18 +120,19 @@ impl CorsaTypeAwareSession {
                 self.overlay_version = self.overlay_version.saturating_add(1);
                 profile!(
                     "patina.corsa_session.batch.refresh_overlay",
-                    block_on(self.session.refresh_with_overlay_changes(
+                    project_session::refresh(
+                        &mut self.session,
                         summary,
                         Some(OverlayChanges {
                             upsert: overlays,
                             delete: Vec::new(),
                         })
-                    ))
+                    )
                 )
             } else {
                 profile!(
                     "patina.corsa_session.batch.refresh_files",
-                    block_on(self.session.refresh(summary))
+                    project_session::refresh(&mut self.session, summary, None)
                 )
             };
             refreshed.map_err(|error| {

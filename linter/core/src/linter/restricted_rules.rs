@@ -13,8 +13,7 @@ use crate::rules::opinionated::vue::{
     HtmlButtonHasType, HtmlSelfClosing, HtmlSelfClosingNuxt, HtmlSelfClosingOptions,
     SlotNameCasing, VOnEventHyphenation, VOnEventHyphenationStyle,
 };
-use crate::rules::script::{CustomEventNameCasing, EventNameCasing};
-use crate::rules::script::{DefineMacrosOrder, NoRestrictedMembers, RestrictedGlobals};
+use crate::rules::script::{EventNameCasing, registry::configured};
 use crate::rules::vue::{
     AttributeHyphenation, HtmlQuotes, HyphenationStyle, MultiWordComponentNames,
     MustacheInterpolationSpacing, MustacheInterpolationSpacingStyle, NoMutatingProps,
@@ -103,7 +102,7 @@ impl Linter {
     ) -> Self {
         self.script_rule_overrides.insert(
             "script/define-macros-order",
-            Box::new(DefineMacrosOrder::configured(options)),
+            configured::define_macros_order(options),
         );
         self
     }
@@ -141,9 +140,7 @@ impl Linter {
     ) -> Self {
         self.script_rule_overrides.insert(
             "script/define-props-destructuring",
-            Box::new(crate::rules::script::DefinePropsDestructuring::configured(
-                mode,
-            )),
+            configured::define_props_destructuring(mode),
         );
         self
     }
@@ -195,7 +192,7 @@ impl Linter {
         }
         self.script_rule_overrides.insert(
             "script/no-restricted-globals",
-            Box::new(RestrictedGlobals::configured(globals)),
+            configured::no_restricted_globals(globals),
         );
         self
     }
@@ -214,7 +211,7 @@ impl Linter {
         }
         self.script_rule_overrides.insert(
             "script/no-restricted-members",
-            Box::new(NoRestrictedMembers::configured(members)),
+            configured::no_restricted_members(members),
         );
         self
     }
@@ -492,7 +489,7 @@ impl Linter {
     pub fn with_custom_event_name_casing(mut self, casing: EventNameCasing) -> Self {
         self.script_rule_overrides.insert(
             "script/custom-event-name-casing",
-            Box::new(CustomEventNameCasing::new(casing)),
+            configured::custom_event_name_casing(casing),
         );
         self
     }

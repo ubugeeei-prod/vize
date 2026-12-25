@@ -1,12 +1,14 @@
 use super::super::super::origin::Origin;
 use super::{node, span};
 use oxc_ast::ast::Expression;
-use oxc_estree::{CompactSerializer, ESTree};
 use oxc_span::Span as OxcSpan;
 use serde_json::{Value, json};
 use vize_ast::ExpressionNode;
 use vize_ir_l1::markup::entity::EntityContext;
-use vize_linter_rule::context::LintContext;
+use vize_linter_rule::{
+    context::LintContext,
+    estree::{self, Node},
+};
 
 pub(super) fn expression_span(expression: &ExpressionNode<'_>) -> (usize, usize) {
     span(expression.loc().span)
@@ -31,7 +33,7 @@ pub(super) fn expression_value<'a>(
         .js_ast
         .filter(|retained| retained.raw == simple.content);
     if let Some(expression) = retained.and_then(|retained| retained.as_expression()) {
-        let value = estree(expression.ast, &origin, 0);
+        let value = authored(&Node::Expression(expression.ast), &origin, 0);
         // A v-on value that is not a function or a member path is a statement list.
         return if directive == Some("on") && !is_handler_path(expression.ast) {
             node(
@@ -53,7 +55,10 @@ pub(super) fn expression_value<'a>(
             "VSlotScopeExpression",
             start,
             end,
-            [("params", estree(parameters, &origin, 0))],
+            [(
+                "params",
+                authored(&Node::Parameters(parameters), &origin, 0),
+            )],
         );
     }
     match directive {
@@ -67,11 +72,19 @@ pub(super) fn expression_value<'a>(
                     [
                         (
                             "left",
-                            estree(retained.parameters, &origin, retained.parameters_offset),
+                            authored(
+                                &Node::Parameters(retained.parameters),
+                                &origin,
+                                retained.parameters_offset,
+                            ),
                         ),
                         (
                             "right",
-                            estree(retained.source, &origin, retained.source_offset),
+                            authored(
+                                &Node::Expression(retained.source),
+                                &origin,
+                                retained.source_offset,
+                            ),
                         ),
                     ],
                 )
@@ -82,7 +95,7 @@ pub(super) fn expression_value<'a>(
                 let body = program
                     .body
                     .iter()
-                    .map(|statement| estree(statement, &origin, 0))
+                    .map(|statement| authored(&Node::Statement(statement), &origin, 0))
                     .collect();
                 node("VOnExpression", start, end, [("body", Value::Array(body))])
             }),
@@ -102,10 +115,8 @@ fn is_handler_path(expression: &Expression<'_>) -> bool {
 }
 
 /// OXC's TS-ESTree JSON of `node`, with authored offsets and no parentheses.
-fn estree(node: &impl ESTree, origin: &Origin, offset: u32) -> Value {
-    let mut serializer = CompactSerializer::new(true, false);
-    node.serialize(&mut serializer);
-    let mut value = serde_json::from_str(&serializer.into_string()).unwrap_or(Value::Null);
+fn authored(node: &Node<'_, '_>, origin: &Origin, offset: u32) -> Value {
+    let mut value = estree::json(node);
     normalize(&mut value, origin, offset);
     value
 }

@@ -45,7 +45,7 @@ use super::{
     HAPPY_PATH_SCRIPT_PRESETS, NUXT_SCRIPT_PRESETS, OPINIONATED_AND_NUXT_SCRIPT_PRESETS,
     OPINIONATED_ONLY_SCRIPT_PRESETS, OPINIONATED_SCRIPT_PRESETS, OPT_IN_SCRIPT_PRESETS,
 };
-use crate::rules::script::{
+use crate::script::{
     ComponentOptionsNameCasing, ConsistentPropsEmitsKeyQuotes, ConsistentTypeImports,
     CustomEventNameCasing, DefineEmitsDeclaration, DefineMacrosOrder, DefinePropsDeclaration,
     DefinePropsDestructuring, JsxUsesVars, NoArrowFunctionsInWatch, NoAsyncInComputed,
@@ -83,13 +83,13 @@ static NO_RESTRICTED_GLOBALS_RULE: NoRestrictedGlobals = NoRestrictedGlobals::ne
 static NO_RESTRICTED_MEMBERS_RULE: NoRestrictedMembers = NoRestrictedMembers::new();
 static CONSISTENT_TYPE_IMPORTS_RULE: ConsistentTypeImports = ConsistentTypeImports::new();
 static CUSTOM_EVENT_NAME_CASING_RULE: CustomEventNameCasing =
-    CustomEventNameCasing::new(crate::rules::script::EventNameCasing::CamelCase);
+    CustomEventNameCasing::new(crate::script::EventNameCasing::CamelCase);
 
 /// The full ordered set of built-in script rules. The first 8 engine-reachable
 /// rules stay first to preserve default diagnostic ordering; the rest are
 /// grouped by preset membership.
 #[rustfmt::skip]
-pub(in crate::linter::script_rules) static BUILTIN_SCRIPT_RULES: &[BuiltinScriptRuleEntry] = &[
+pub static BUILTIN_SCRIPT_RULES: &[BuiltinScriptRuleEntry] = &[
     BuiltinScriptRuleEntry { rule_name: RULE_NO_OPTIONS_API, profile_name: "patina.script_rule.no_options_api", category: "Vapor", fixable: false, presets: OPINIONATED_ONLY_SCRIPT_PRESETS, rule: &NoOptionsApi },
     BuiltinScriptRuleEntry { rule_name: RULE_NO_GET_CURRENT_INSTANCE, profile_name: "patina.script_rule.no_get_current_instance", category: "Vapor", fixable: false, presets: OPINIONATED_SCRIPT_PRESETS, rule: &NoGetCurrentInstance },
     BuiltinScriptRuleEntry { rule_name: RULE_NO_NEXT_TICK, profile_name: "patina.script_rule.no_next_tick", category: "Vapor", fixable: false, presets: OPT_IN_SCRIPT_PRESETS, rule: &NoNextTick },

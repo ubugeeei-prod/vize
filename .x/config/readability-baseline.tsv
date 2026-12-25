@@ -4086,7 +4086,7 @@ linter/core/src/linter/script_rules.rs	0	0	0	0	0	1	0
 linter/core/src/linter/script_rules/deep_props_dispatch_tests.rs	0	0	0	0	0	1	0
 linter/core/src/linter/script_rules/dupe_keys_dispatch_tests.rs	0	0	0	0	0	1	0
 linter/core/src/linter/script_rules/prefilter.rs	0	1	0	0	0	0	0
-linter/core/src/linter/script_rules/registry/rules.rs	0	0	1	0	0	0	0
+linter/builtin_rules/src/script/registry/rules.rs	0	0	1	0	0	0	0
 linter/core/src/linter/script_rules/runtime_props_dispatch_tests.rs	0	0	0	0	0	1	0
 linter/core/src/linter/script_rules/setup_emits_dispatch_tests.rs	0	0	0	0	0	1	0
 linter/core/src/linter/script_rules/sfc.rs	0	1	0	0	0	1	0

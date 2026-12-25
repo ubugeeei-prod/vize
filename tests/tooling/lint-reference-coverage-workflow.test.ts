@@ -48,8 +48,8 @@ const sources = [
   "linter/builtin_rules/src/opinionated/html.rs",
   "linter/core/src/preset.rs",
   "linter/core/src/preset/snapshots/vize_linter__preset__tests__lint_preset_rule_membership.snap",
-  "linter/core/src/linter/script_rules/registry.rs",
-  "linter/core/src/linter/script_rules/registry/rules.rs",
+  "linter/builtin_rules/src/script/registry.rs",
+  "linter/builtin_rules/src/script/registry/rules.rs",
   "tests/_fixtures/lint-preset-default-warnings/source-retention-successors.json",
 ];
 function requireSourceTriggers(paths: string[]) {

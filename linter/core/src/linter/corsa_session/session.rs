@@ -7,14 +7,12 @@ use super::{
         session_tsconfig_contents, virtual_file_path,
     },
 };
-use corsa::{
-    api::{ApiMode, ApiSpawnConfig, FileChangeSummary, ProjectSession},
-    runtime::block_on,
-};
+use corsa::api::{ApiMode, ApiSpawnConfig, FileChangeSummary};
 use std::hash::{Hash, Hasher};
 
 use vize_corsa::api_mode::uses_async_json_rpc_api;
 use vize_shared_lib::{String, ToCompactString, profile};
+use vize_typechecker_client::project_session;
 
 impl CorsaTypeAwareSession {
     pub(in crate::linter) fn new_with_corsa_path(
@@ -89,7 +87,7 @@ impl CorsaTypeAwareSession {
         let api_mode = api_mode_for_executable(&executable);
         let session = profile!(
             "patina.corsa_session.spawn",
-            block_on(ProjectSession::spawn(
+            project_session::start(
                 vize_corsa::profile::with_request_profiling(
                     configure(
                         ApiSpawnConfig::new(executable.clone())
@@ -100,15 +98,13 @@ impl CorsaTypeAwareSession {
                 ),
                 config_path_wire.as_str(),
                 Some(virtual_file_wire.as_str().into()),
-            ))
+            )
         )
         .map_err(|error| initialization_error(&executable, error.to_compact_string().as_str()))?;
         let supports_overlay_updates = profile!(
             "patina.corsa_session.describe_capabilities",
-            block_on(session.describe_capabilities())
-        )
-        .map(|capabilities| capabilities.overlay.update_snapshot_overlay_changes)
-        .unwrap_or(false);
+            project_session::supports_overlay_updates(&session)
+        );
 
         cleanup_guard.disarm();
         let published = super::virtual_documents::PublishedDocuments::primed(virtual_file_wire);
@@ -225,7 +221,7 @@ impl CorsaTypeAwareSession {
         // lint used to return while this process's session was still live, so
         // stale-pid cleanup left `.vize/patina/session-*` on disk.
         let _cleanup = SessionRootCleanup::new(self.session_root.clone());
-        let _ = block_on(self.session.close());
+        let _ = project_session::close(&self.session);
     }
 }
 

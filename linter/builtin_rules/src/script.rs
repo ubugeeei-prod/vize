@@ -78,6 +78,8 @@ mod prefer_use_id;
 mod prefer_use_slots;
 mod prefer_use_template_ref;
 pub(crate) mod props_emits;
+#[doc(hidden)]
+pub mod registry;
 mod require_define_component;
 mod require_explicit_slots;
 mod require_expose;
