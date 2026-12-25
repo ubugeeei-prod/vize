@@ -115,8 +115,9 @@ impl<'a> RenameScope<'a> {
                     || !(path.is_file()
                         || self.state.documents.contains(uri)
                         || (new_resource
-                            && !uri.path().ends_with(".vue.ts")
-                            && !uri.path().ends_with(".vue.tsx")))
+                            && ![".vue.ts", ".vue.tsx", ".vue.js", ".vue.jsx"]
+                                .iter()
+                                .any(|suffix| uri.path().ends_with(suffix))))
                 {
                     return false;
                 }

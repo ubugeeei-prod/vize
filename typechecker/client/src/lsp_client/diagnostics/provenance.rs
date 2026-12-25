@@ -103,7 +103,10 @@ impl CorsaProjectClient {
 /// a name derived from it, as art files and their variants have.
 fn is_component_document(uri: &str) -> bool {
     uri.rsplit('/').next().is_some_and(|name| {
-        name.contains(".vue.ts") || (name.contains(".vue.art_variant_") && name.ends_with(".ts"))
+        name.contains(".vue.ts")
+            || name.ends_with(".vue.js")
+            || name.ends_with(".vue.jsx")
+            || (name.contains(".vue.art_variant_") && name.ends_with(".ts"))
     })
 }
 
@@ -153,6 +156,8 @@ fn phase_evidence_requires_the_complete_unchanged_editor_packet() {
 fn every_generated_component_document_asks_for_phases() {
     for (name, expected) in [
         ("App.vue.ts", true),
+        ("App.vue.js", true),
+        ("App.vue.jsx", true),
         ("Leaf.art.vue.ts.__vize_authored_vue_ts_alias__.ts", true),
         ("Leaf.art.vue.art_variant_1.ts", true),
         ("App.vue", false),

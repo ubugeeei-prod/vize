@@ -70,10 +70,7 @@ fn authored_specifier(reported: &str) -> Option<&str> {
             return Some(authored);
         }
     }
-    reported
-        .strip_suffix(".ts")
-        .or_else(|| reported.strip_suffix(".tsx"))
-        .filter(|authored| authored.ends_with(".vue"))
+    mirror_module_specifier_source(reported)
 }
 
 /// Every distinct specifier-shaped run quoted in `message`.
@@ -113,6 +110,8 @@ pub(crate) fn mirror_module_specifier_source(specifier: &str) -> Option<&str> {
     specifier
         .strip_suffix(".ts")
         .or_else(|| specifier.strip_suffix(".tsx"))
+        .or_else(|| specifier.strip_suffix(".js"))
+        .or_else(|| specifier.strip_suffix(".jsx"))
         .filter(|source| source.ends_with(".vue"))
 }
 
@@ -163,6 +162,18 @@ mod tests {
         let message = format!("Cannot find module '{reported}'. Also './Authored.vue.ts'.");
         let source = format!("import '{reported}'; import './Authored.vue.ts';");
         assert_eq!(restore_virtual_vue_specifiers(&message, &source), message);
+    }
+
+    #[test]
+    fn distinguishes_javascript_mirrors_from_authored_modules() {
+        let message = "Cannot find './Panel.vue.js' or './Child.vue.jsx'.";
+        assert_eq!(
+            restore_virtual_vue_specifiers(
+                message,
+                "import './Panel.vue'; import './Child.vue.jsx';"
+            ),
+            "Cannot find './Panel.vue' or './Child.vue.jsx'."
+        );
     }
 
     #[test]

@@ -183,14 +183,14 @@ pub(super) fn package_specifiers_from_frontier(
         .into_iter()
         .filter(|file| scanned.insert(file.original_path.clone()))
         .flat_map(|file| {
-            let source_type = if file
+            let source_type = match file
                 .virtual_path
                 .extension()
-                .is_some_and(|extension| extension == "tsx")
+                .and_then(|extension| extension.to_str())
             {
-                oxc_span::SourceType::tsx()
-            } else {
-                oxc_span::SourceType::ts()
+                Some("tsx") => oxc_span::SourceType::tsx(),
+                Some("js" | "jsx") => oxc_span::SourceType::jsx(),
+                _ => oxc_span::SourceType::ts(),
             };
             facts.collect_all_specifiers(&file.content, source_type)
         })

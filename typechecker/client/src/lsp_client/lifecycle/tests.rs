@@ -31,7 +31,7 @@ fn merges_materialized_file_change_summaries() {
 
 #[cfg(unix)]
 #[test]
-fn deleted_vue_sources_expand_to_deduplicated_ts_and_tsx_overlay_uris() {
+fn deleted_vue_sources_expand_to_deduplicated_overlay_uris() {
     let source = PathBuf::from("/workspace/Panel #1.vue");
     assert_eq!(
         vue_virtual_document_uris(&[
@@ -40,8 +40,22 @@ fn deleted_vue_sources_expand_to_deduplicated_ts_and_tsx_overlay_uris() {
             PathBuf::from("/workspace/ordinary.ts"),
         ]),
         vec![
+            cstr!("file:///workspace/Panel%20%231.vue.js"),
+            cstr!("file:///workspace/Panel%20%231.vue.jsx"),
             cstr!("file:///workspace/Panel%20%231.vue.ts"),
             cstr!("file:///workspace/Panel%20%231.vue.tsx"),
         ]
     );
+}
+
+#[test]
+fn deleted_vue_source_does_not_close_authored_js_twin() {
+    let directory = tempfile::tempdir().unwrap();
+    let source = directory.path().join("Panel.vue");
+    let authored = directory.path().join("Panel.vue.js");
+    std::fs::write(&authored, "export const real = true;").unwrap();
+    let uris = vue_virtual_document_uris(&[source]);
+    let expected = ["Panel.vue.jsx", "Panel.vue.ts", "Panel.vue.tsx"]
+        .map(|name| crate::file_uri::path_to_file_uri(&directory.path().join(name)));
+    assert_eq!(uris, expected);
 }

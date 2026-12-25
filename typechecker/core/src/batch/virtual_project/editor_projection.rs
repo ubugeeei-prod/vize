@@ -259,10 +259,13 @@ impl VirtualProject {
         let path = self.preferred_materialized_path_for_original(&source)?;
         self.find_by_diagnostic_virtual(&path)?;
         let map = file.source_map.sfc_map.as_ref()?;
-        let tsx = file
-            .virtual_path
-            .extension()
-            .is_some_and(|extension| extension == "tsx");
+        let (source_type, virtual_suffix) = match file.virtual_path.extension()?.to_str()? {
+            "tsx" => (oxc_span::SourceType::tsx(), ".tsx"),
+            "ts" => (oxc_span::SourceType::ts(), ".ts"),
+            "jsx" => (oxc_span::SourceType::jsx(), ".jsx"),
+            "js" => (oxc_span::SourceType::jsx(), ".js"),
+            _ => return None,
+        };
         Some((
             path,
             VueDocumentVirtualTs {
@@ -270,13 +273,40 @@ impl VirtualProject {
                 pre_rewrite_code,
                 mapping: map.projection().clone(),
                 import_source_map: file.source_map.import_map.clone(),
-                source_type: if tsx {
-                    oxc_span::SourceType::tsx()
-                } else {
-                    oxc_span::SourceType::ts()
-                },
-                virtual_suffix: if tsx { ".tsx" } else { ".ts" },
+                source_type,
+                virtual_suffix,
             },
         ))
+    }
+}
+
+#[cfg(test)]
+mod jsdoc_tests {
+    use super::*;
+
+    #[test]
+    fn editor_projection_keeps_an_authored_javascript_twin() {
+        let directory = tempfile::tempdir().unwrap();
+        let root = vize_carton::path::canonicalize_non_verbatim(directory.path());
+        std::fs::write(
+            root.join("tsconfig.json"),
+            r#"{"compilerOptions":{"allowJs":true,"checkJs":true}}"#,
+        )
+        .unwrap();
+        let host = root.join("App.vue");
+        let twin = root.join("App.vue.js");
+        let source = "<script setup>/** @type {number} */ const index = 1;</script>";
+        std::fs::write(&host, source).unwrap();
+        std::fs::write(&twin, "export const owned = true;").unwrap();
+        let mut project = VirtualProject::new(&root).unwrap();
+        project.set_editor_document_options(Default::default());
+        project.register_path(&host).unwrap();
+        project.register_path(&twin).unwrap();
+        let document = project.editor_vue_document(&host).unwrap();
+        assert_eq!(document.1.virtual_suffix, ".ts");
+        assert_eq!(
+            project.find_by_original(&twin).unwrap().content,
+            "export const owned = true;"
+        );
     }
 }
