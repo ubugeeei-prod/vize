@@ -339,3 +339,120 @@ export default defineComponent({
         output.code
     );
 }
+
+#[test]
+fn options_api_unreferenced_setup_return_keys_have_no_lexical_anchor() {
+    let fixture = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/typechecker/options-setup-anchor-15125/Clean.vue.txt"
+    ));
+    let descriptor = vize_compiler_sfc::parse_sfc(fixture, Default::default()).unwrap();
+    let script = descriptor.script.as_ref().unwrap().content.as_ref();
+    let template = descriptor.template.as_ref().unwrap().content.as_ref();
+    let allocator = vize_carton::Allocator::new();
+    let (root, errors) = vize_parser::parse(&allocator, template);
+    assert_eq!(errors.len(), 0);
+    let mut analyzer =
+        vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full())
+            .with_options_api();
+    analyzer.analyze_script_plain(script);
+    analyzer.analyze_template(&root);
+    let summary = analyzer.finish();
+    let output = generate_virtual_ts_with_offsets_options_api(
+        &summary,
+        Some(script),
+        Some(&root),
+        0,
+        0,
+        &Default::default(),
+    );
+    let anchor = output
+        .code
+        .lines()
+        .skip_while(|line| *line != "  // Reference setup bindings (used in template/CSS v-bind)")
+        .nth(1);
+    assert_eq!(
+        anchor,
+        Some(
+            "  void classes; void (null as unknown as keyof typeof computed); void (null as unknown as keyof typeof defineComponent); void (null as unknown as keyof typeof ref);"
+        )
+    );
+}
+
+#[test]
+fn options_api_type_only_template_name_anchors_only_its_emitted_shadow() {
+    use crate::virtual_ts::{
+        VirtualTsCheckOptions, VirtualTsGenerationOptions,
+        generate_virtual_ts_with_offsets_and_checks,
+    };
+
+    let fixture = include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../tests/_fixtures/differential/typechecker/options-setup-anchor-type-only/Broken.vue.txt"
+    ));
+    let descriptor = vize_compiler_sfc::parse_sfc(fixture, Default::default()).unwrap();
+    let script = descriptor.script.as_ref().unwrap().content.as_ref();
+    let template = descriptor.template.as_ref().unwrap().content.as_ref();
+    let allocator = vize_carton::Allocator::new();
+    let (root, errors) = vize_parser::parse(&allocator, template);
+    assert_eq!(errors.len(), 0);
+    let mut analyzer =
+        vize_semantic::Analyzer::with_options(vize_semantic::AnalyzerOptions::full())
+            .with_options_api();
+    analyzer.analyze_script_plain(script);
+    analyzer.analyze_template(&root);
+    let summary = analyzer.finish();
+    for check_template_bindings in [true, false] {
+        let output = generate_virtual_ts_with_offsets_and_checks(
+            &summary,
+            Some(script),
+            Some(&root),
+            0,
+            0,
+            &Default::default(),
+            VirtualTsGenerationOptions {
+                options_api: true,
+                preserve_authored_component: true,
+                preserve_unused_diagnostics: true,
+                check_options: VirtualTsCheckOptions {
+                    check_template_bindings,
+                    ..Default::default()
+                },
+                ..Default::default()
+            },
+        );
+        let anchors: Vec<_> = output
+            .code
+            .lines()
+            .filter(|line| line.trim_start().starts_with("void Size;"))
+            .collect();
+        assert_eq!(
+            anchors,
+            if check_template_bindings {
+                vec!["  void Size;"]
+            } else {
+                vec![]
+            }
+        );
+        let shadows: Vec<_> = output
+            .code
+            .lines()
+            .filter(|line| line.trim_start().starts_with("var Size:"))
+            .collect();
+        assert_eq!(
+            shadows,
+            if check_template_bindings {
+                vec!["    var Size: __U<__R_Size> = (void 0) as any;"]
+            } else {
+                vec![]
+            }
+        );
+        let unused_anchors: Vec<_> = output
+            .code
+            .lines()
+            .flat_map(|line| line.trim().split_inclusive(';'))
+            .filter(|statement| statement.trim() == "void unused;")
+            .collect();
+        assert_eq!(unused_anchors, Vec::<&str>::new());
+    }
+}
