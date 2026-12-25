@@ -71033,6 +71033,45 @@
       }
     },
     {
+      "id": "typechecker/regression/options-setup-anchor-15125",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "options-setup-anchor-15125/Clean.vue.txt",
+          "sha256": "626822a31bd1bae0eed7bc43e0149b1269cb4a2708baa879cded46eefe41dd93",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "options-setup-anchor-15125/Broken.vue.txt",
+          "sha256": "acc18d956f2ec6a49303cf71531c205a566029d37d7d8b1dc701e38dc801579b",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "options-setup-anchor-15125/tsconfig.json.txt",
+          "sha256": "cdf085d034e3851aa01d371c69cd5094baf8d4d8abfeab34c06a8462511b6e88",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "options_api_unreferenced_setup_return_keys_have_no_lexical_anchor uses the minimized Options API setup return fixture; the broken control preserves an authored property error."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/editor-jsdoc-15122",
       "state": "active",
       "targets": [

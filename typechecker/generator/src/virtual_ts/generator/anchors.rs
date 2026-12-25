@@ -5,7 +5,8 @@ use super::imports::{IdentifierUsage, ValueImportNames, collect_setup_binding_an
 use crate::virtual_ts::types::VirtualTsOptions;
 use std::ops::Range;
 use vize_carton::{CompactString, FxHashSet, String, append, profile};
-use vize_semantic::{BindingType, Croquis};
+use vize_semantic::croquis::normalize_options_template_binding_name;
+use vize_semantic::{BindingType, Croquis, OptionGroup};
 
 /// Header comment for the anchor list; the wording differs when unused-local
 /// diagnostics are preserved because the list is then narrowed to
@@ -159,10 +160,29 @@ fn emit_setup_binding_anchors(
     // One immutable fact table serves every anchor; preparing it per name
     // rebuilds the full binding union and makes emission quadratic.
     crate::virtual_ts::script_facts::with_bindings(summary, |bindings| {
+        // The Options API setup return keys are instance members, not lexical
+        // variables. Only members read by the template have a generated local
+        // shadow there; an anchor for another returned member invents TS2304.
+        // Match the recorded binding span as well as the key so a same-named
+        // authored lexical variable is never discarded.
+        let unreferenced_options_setup = summary
+            .options_descriptor
+            .iter()
+            .flat_map(|descriptor| descriptor.members_in(OptionGroup::Setup))
+            .filter_map(|member| {
+                let name = normalize_options_template_binding_name(member.name.as_str())?;
+                (!template_value_names.contains(name.as_str())
+                    && bindings.span(name.as_str()) == Some((member.start, member.end)))
+                .then_some(name)
+            })
+            .collect::<FxHashSet<_>>();
         let mut first = true;
         for name in binding_names {
             let value_import = imports.bindings.contains(name.as_str());
             let kind = bindings.binding_type(name.as_str());
+            if unreferenced_options_setup.contains(name.as_str()) {
+                continue;
+            }
             let name = crate::virtual_ts::props::setup_anchor_identifier(summary, name, kind);
             // The exact same lexical scope already read these component values.
             // Namespace members do not establish a read of a different anchor.
