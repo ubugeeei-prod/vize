@@ -26,7 +26,11 @@ pub(super) fn validate_bind_values(ctx: &mut TransformContext<'_>, el: &ElementN
         let missing = match &dir.exp {
             None => true,
             Some(ExpressionNode::Simple(exp)) => {
-                dir.arg.is_some() && exp.content.chars().all(is_ecmascript_whitespace)
+                // JSX can synthesize a static string literal for textContent;
+                // an empty literal is a value, unlike a missing expression.
+                !exp.is_static
+                    && dir.arg.is_some()
+                    && exp.content.chars().all(is_ecmascript_whitespace)
             }
             Some(ExpressionNode::Compound(_)) => false,
         };
