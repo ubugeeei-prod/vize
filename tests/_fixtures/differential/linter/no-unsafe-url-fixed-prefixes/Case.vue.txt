@@ -1,0 +1,17 @@
+<script setup lang="ts">
+defineProps<{ id: string; phone: string; url: string }>();
+</script>
+
+<template>
+  <a :href="`/users/${id}`">User</a>
+  <a :href="'/users/' + id">User</a>
+  <a :href="`https://example.com/${id}`">Site</a>
+  <a :href="`tel:${phone}`">Call</a>
+  <a :href="'mailto:' + id">Mail</a>
+  <a :href="url">Unknown</a>
+  <a :href="`${url}/users`">Unknown start</a>
+  <a :href="`java${url}`">Open protocol</a>
+  <a :href="`javascript:${url}`">Script</a>
+  <a :href="'/users/' + id ? url : id">Condition</a>
+  <iframe :src="`https://example.com/${id}`" title="Site"></iframe>
+</template>
