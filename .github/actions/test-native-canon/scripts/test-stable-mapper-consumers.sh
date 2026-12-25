@@ -15,7 +15,7 @@ for checker in "$VIZE_TEST_CONTENT_MAPPER_TSGO" "$GITHUB_WORKSPACE/tests/node_mo
     linter::native_type_aware::plain_module_tests::packets::conditional_plain_type_packets_are_complete \
     linter::corsa_session::session::tests:: \
     --nocapture --color never 2>&1 | tee "$log"
-  grep -Fq 'test result: ok. 19 passed; 0 failed; 0 ignored;' "$log"
+  grep -Fq 'test result: ok. 20 passed; 0 failed; 0 ignored;' "$log"
   VIZE_TEST_REQUIRE_TSGO=1 CORSA_PATH="$runtime" \
     cargo test --locked --profile ci -p vize --test integration -- \
     lint_rpc_profile_cli::real_lint_rpc_phases_preserve_complete_diagnostics \
