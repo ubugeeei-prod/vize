@@ -10,8 +10,8 @@
 
 use std::path::{Path, PathBuf};
 
-use vize_carton::i18n::{Locale, t, t_fmt};
 use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_i18n::{Locale, t, t_fmt};
 use vize_linter::html_content_model::witness::{
     self, CrossComponentNesting, NestingEvidence, witnessed,
 };

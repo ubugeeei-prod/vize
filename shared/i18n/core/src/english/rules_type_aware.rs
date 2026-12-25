@@ -1,5 +1,5 @@
 //! `<rule>.description` for the typescript-eslint type-aware checks.
-//! Registered by [`crate::i18n_rules_markup`]. The English text is the
+//! Registered by [`super::rules_markup`]. The English text is the
 //! rule's own `RuleMeta` description.
 
 /// `(key, en)`.

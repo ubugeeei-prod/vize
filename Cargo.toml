@@ -10,6 +10,7 @@ members = [
   ".x/upstream/forks/oxlint_html_renderer186",
   "shared/carton",
   "shared/corsa",
+  "shared/i18n/core",
   "compiler/entry/cli",
   "compiler/template/ast",
   "compiler/template/parser",
@@ -78,6 +79,7 @@ repository = "https://github.com/ubugeeei-prod/vize"
 [workspace.dependencies]
 # Publishable internal crates (path for local dev, version fallback for crates.io)
 vize_carton = { path = "shared/carton", version = "=0.474.0" }
+vize_i18n = { path = "shared/i18n/core", version = "=0.474.0" }
 vize_corsa = { path = "shared/corsa", version = "=0.474.0" }
 vize_ast = { path = "compiler/template/ast", version = "=0.474.0" }
 vize_parser = { path = "compiler/template/parser", version = "=0.474.0" }

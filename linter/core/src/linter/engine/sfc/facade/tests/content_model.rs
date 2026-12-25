@@ -5,7 +5,7 @@ use crate::linter::Linter;
 use crate::markup::{MarkupContext, MarkupDocument, MarkupRule};
 use crate::rule::{Rule, RuleRegistry};
 use crate::rules::vue::PermittedContents;
-use vize_carton::i18n::Locale;
+use vize_i18n::Locale;
 use vize_shared_lib::cstr;
 
 #[test]

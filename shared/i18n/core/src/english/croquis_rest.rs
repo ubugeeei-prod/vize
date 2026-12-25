@@ -1,5 +1,5 @@
 //! Catalog of cross-file diagnostic codes, part 3.
-//! See [`crate::i18n_croquis`].
+//! See [`super::croquis`].
 
 /// `(key, en)`.
 pub(crate) static ENTRIES: &[(&str, &str)] = &[

@@ -5,7 +5,7 @@ pub mod support;
 mod tabindex_no_positive;
 
 use self::support::{native, owner, parity};
-use vize_carton::i18n::{Locale, translator};
+use vize_i18n::{Locale, translator};
 use vize_linter::native::{NativeLintRefusal, NativeSyntaxLint};
 use vize_shared_lib::{Allocator, Span};
 

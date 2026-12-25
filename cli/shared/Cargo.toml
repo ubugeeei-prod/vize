@@ -20,6 +20,7 @@ profiling = [
 [dependencies]
 vize_atelier_core.workspace = true
 vize_carton = { workspace = true, features = ["lint-glob"] }
+vize_i18n.workspace = true
 vize_inspector.workspace = true
 vize_ir_l1 = { workspace = true, features = ["diagnostic-edit-selection"] }
 vize_semantic_project.workspace = true
@@ -36,7 +37,7 @@ tempfile.workspace = true
 unicode-width.workspace = true
 
 [dev-dependencies]
-vize_carton = { workspace = true, features = ["embedded-locales"] }
+vize_i18n = { workspace = true, features = ["embedded-locales"] }
 libc.workspace = true
 
 [lints]

@@ -14,7 +14,7 @@ pub(crate) fn register(messages: &mut MessageMap) {
     for &(key, en) in ENTRIES {
         messages.insert(key, en);
     }
-    crate::i18n_supplemental_extra2::register(messages);
+    super::supplemental_extra2::register(messages);
 }
 
 /// Extra supplemental translation entries: `(key, en)`.

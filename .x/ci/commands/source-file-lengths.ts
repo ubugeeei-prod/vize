@@ -68,7 +68,7 @@ function isExcluded(file: string, generated: ReadonlySet<string>): boolean {
     file === "cli/npm/vize/schemas/vize.config.schema.json" ||
     file === "cli/npm/vize/src/types/generated.ts" ||
     file === "docs/release/v1-supported-matrix.json" ||
-    // Byte copies of shared/carton/src/i18n/<code>.json (.x/commands/generate/locale-packages.ts).
+    // Byte copies of shared/i18n/core/locales/<code>.json (.x/commands/generate/locale-packages.ts).
     /^shared\/i18n\/locale-[a-z]+\/messages\.json$/u.test(file) ||
     file === "docs/next/plan/croquis-consumption.md" ||
     file === "docs/next/plan/corpus-coverage.md" ||

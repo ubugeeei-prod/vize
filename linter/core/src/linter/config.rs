@@ -16,7 +16,7 @@ use std::path::PathBuf;
 #[cfg(not(target_arch = "wasm32"))]
 use std::sync::Mutex;
 use vize_ast::options::CustomElementMatcher;
-use vize_carton::i18n::Locale;
+use vize_i18n::Locale;
 use vize_shared_lib::{FxHashMap, FxHashSet, String};
 
 mod constructors;

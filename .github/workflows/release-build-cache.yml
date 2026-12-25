@@ -15,6 +15,7 @@ on:
       - ".cargo/**"
       - shared/carton/**
       - shared/corsa/**
+      - shared/i18n/core/**
       - shared/incremental/**
       - shared/lib/**
       - shared/lib_derive/**
@@ -56,6 +57,7 @@ on:
       - ".x/support/github/clean-node-binaries.ts"
       - "!shared/carton/**/tests/**"
       - "!shared/corsa/**/tests/**"
+      - "!shared/i18n/core/**/tests/**"
       - "!shared/incremental/**/tests/**"
       - "!shared/lib/**/tests/**"
       - "!shared/lib_derive/**/tests/**"
@@ -87,6 +89,7 @@ on:
       - "!cli/vize/**/tests/**"
       - "!shared/carton/**/src/**/tests.rs"
       - "!shared/corsa/**/src/**/tests.rs"
+      - "!shared/i18n/core/**/src/**/tests.rs"
       - "!shared/incremental/**/src/**/tests.rs"
       - "!shared/lib/**/src/**/tests.rs"
       - "!shared/lib_derive/**/src/**/tests.rs"
@@ -118,6 +121,7 @@ on:
       - "!cli/vize/**/src/**/tests.rs"
       - "!shared/carton/**/src/**/tests/**"
       - "!shared/corsa/**/src/**/tests/**"
+      - "!shared/i18n/core/**/src/**/tests/**"
       - "!shared/incremental/**/src/**/tests/**"
       - "!shared/lib/**/src/**/tests/**"
       - "!shared/lib_derive/**/src/**/tests/**"
@@ -149,6 +153,7 @@ on:
       - "!cli/vize/**/src/**/tests/**"
       - "!shared/carton/**/src/**/snapshots/**"
       - "!shared/corsa/**/src/**/snapshots/**"
+      - "!shared/i18n/core/**/src/**/snapshots/**"
       - "!shared/incremental/**/src/**/snapshots/**"
       - "!shared/lib/**/src/**/snapshots/**"
       - "!shared/lib_derive/**/src/**/snapshots/**"
@@ -180,6 +185,7 @@ on:
       - "!cli/vize/**/src/**/snapshots/**"
       - shared/carton/**/tests/_fixtures/**
       - shared/corsa/**/tests/_fixtures/**
+      - shared/i18n/core/**/tests/_fixtures/**
       - shared/incremental/**/tests/_fixtures/**
       - shared/lib/**/tests/_fixtures/**
       - shared/lib_derive/**/tests/_fixtures/**
@@ -211,6 +217,7 @@ on:
       - cli/vize/**/tests/_fixtures/**
       - shared/carton/**/tests/fixtures/**
       - shared/corsa/**/tests/fixtures/**
+      - shared/i18n/core/**/tests/fixtures/**
       - shared/incremental/**/tests/fixtures/**
       - shared/lib/**/tests/fixtures/**
       - shared/lib_derive/**/tests/fixtures/**
@@ -242,6 +249,7 @@ on:
       - cli/vize/**/tests/fixtures/**
       - shared/carton/**/tests/programs/**
       - shared/corsa/**/tests/programs/**
+      - shared/i18n/core/**/tests/programs/**
       - shared/incremental/**/tests/programs/**
       - shared/lib/**/tests/programs/**
       - shared/lib_derive/**/tests/programs/**
@@ -273,6 +281,7 @@ on:
       - cli/vize/**/tests/programs/**
       - shared/carton/**/tests/snapshots/**
       - shared/corsa/**/tests/snapshots/**
+      - shared/i18n/core/**/tests/snapshots/**
       - shared/incremental/**/tests/snapshots/**
       - shared/lib/**/tests/snapshots/**
       - shared/lib_derive/**/tests/snapshots/**

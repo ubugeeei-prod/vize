@@ -19,7 +19,8 @@ continue to the [Source Guide](./source-guide.md).
 
 | Crate                   | Role                                                                                      |
 | ----------------------- | ----------------------------------------------------------------------------------------- |
-| `vize_carton`           | Shared allocator, strings, hash collections, flags, profiler, i18n, and DOM/tag utilities |
+| `vize_carton`           | Shared allocator, strings, hash collections, flags, profiler, and DOM/tag utilities       |
+| `vize_i18n`             | Message catalogs of the tools and the lookup of the user's locale                         |
 | `vize_ast`              | Shared Vue template AST, compiler errors, and compiler options                            |
 | `vize_parser`           | Vue template tokenizer and parser                                                         |
 | `vize_semantic`         | Semantic analysis, scope tracking, binding metadata, reactivity, and virtual TS helpers   |

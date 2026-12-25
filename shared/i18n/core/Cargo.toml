@@ -1,0 +1,28 @@
+[package]
+name = "vize_i18n"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Message catalogs and locale lookup for the Vize tools"
+metadata.vize.stability = "alpha-supported"
+
+[dependencies]
+once_cell.workspace = true
+rustc-hash.workspace = true
+vize_shared_lib.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[features]
+default = []
+# Embed the Japanese and Chinese catalogs instead of installing them at
+# runtime from @vizejs/locale-ja / @vizejs/locale-zh. Tests that assert
+# localized output enable it through dev-dependencies; shipped binaries
+# (CLI, NAPI, WASM) never do, so only English is built in.
+embedded-locales = []
+
+[lints]
+workspace = true

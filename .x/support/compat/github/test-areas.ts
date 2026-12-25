@@ -13,6 +13,7 @@ export const TEST_AREAS: ReadonlyArray<{
       "compiler/template/ast",
       "shared/carton",
       "shared/corsa",
+      "shared/i18n/core",
       "semantic/core",
       "compiler/legacy/atelier_core",
       "compiler/template/vdom",

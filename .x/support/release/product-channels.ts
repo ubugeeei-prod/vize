@@ -107,6 +107,7 @@ export const PRODUCT_CHANNELS = {
     ],
     crates: [
       "vize_carton",
+      "vize_i18n",
       "vize_ast",
       "vize_parser",
       "vize_semantic",

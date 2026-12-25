@@ -18,7 +18,8 @@ analyse syntaxique, analyse sémantique, génération de code, linting, formatag
 
 | Caisse                  | Rôle                                                                                                 |
 | ----------------------- | ---------------------------------------------------------------------------------------------------- |
-| `vize_carton`           | Alloquateur partagé, chaînes, collections de hachages, flags, profiler, i18n et utilitaires DOM/tags |
+| `vize_carton`           | Alloquateur partagé, chaînes, collections de hachages, flags, profiler et utilitaires DOM/tags       |
+| `vize_i18n`             | Catalogues de messages des outils et choix de la langue                                              |
 | `vize_ast`              | AST du modèle Vue partagé, erreurs du compilateur et options du compilateur                          |
 | `vize_parser`           | Tokenizer et parseur de modèles Vue                                                                  |
 | `vize_semantic`         | Analyse sémantique, suivi de la portée, métadonnées de liaison, réactivité et assistants TS virtuels |

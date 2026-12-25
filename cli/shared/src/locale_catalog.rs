@@ -6,7 +6,7 @@
 
 use std::path::Path;
 
-use vize_carton::i18n::{CatalogStatus, Locale, ensure_catalog, take_missing_warning};
+use vize_i18n::{CatalogStatus, Locale, ensure_catalog, take_missing_warning};
 
 /// Make `locale`'s messages available for this run, looking for its catalog
 /// package above each of `roots`. A missing package prints one warning and

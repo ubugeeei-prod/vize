@@ -1,6 +1,6 @@
 //! `<rule>.description` for the ecosystem (Nuxt, Vue Router, Pinia, vue-i18n,
 //! Void, Vue Test Utils, Tailwind CSS) and Nuxt config rules. Registered by
-//! [`crate::i18n_rules_markup`], whose module docs state the contract.
+//! [`super::rules_markup`], whose module docs state the contract.
 
 /// `(key, en)`.
 pub(crate) static ENTRIES: &[(&str, &str)] = &[

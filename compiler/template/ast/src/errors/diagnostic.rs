@@ -13,7 +13,7 @@
 //! enum's own text either way, so no English output moves.
 
 use super::{CompilerError, ErrorCode};
-use vize_carton::i18n::{Locale, translator};
+use vize_i18n::{Locale, translator};
 use vize_shared_lib::diag::{Advisory, Diagnostic, DiagnosticPart, Exemption, PartKind};
 use vize_shared_lib::{CompactString, Span};
 
@@ -62,7 +62,7 @@ impl CompilerError {
 mod tests {
     use super::{COMPILER_ERROR, CompilerError, ErrorCode};
     use crate::SourceLocation;
-    use vize_carton::i18n::{Locale, install_catalog, translator};
+    use vize_i18n::{Locale, install_catalog, translator};
     use vize_shared_lib::Span;
     use vize_shared_lib::diag::{Advisory, Diagnostic, DiagnosticPart, PartKind, Stage};
 
@@ -73,14 +73,14 @@ mod tests {
             Locale::Ja,
             include_str!(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../../../shared/carton/src/i18n/ja.json"
+                "/../../../shared/i18n/core/locales/ja.json"
             )),
         );
         install_catalog(
             Locale::Zh,
             include_str!(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../../../shared/carton/src/i18n/zh.json"
+                "/../../../shared/i18n/core/locales/zh.json"
             )),
         );
     }

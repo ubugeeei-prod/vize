@@ -1,10 +1,10 @@
 //! Supplemental English i18n entries that live in Rust source rather than
-//! `i18n/en.json`.
+//! `locales/en.json`.
 //!
 //! Every table here holds `(key, en)`. The Japanese and Chinese text for the
-//! same keys lives in the complete `i18n/ja.json` and `i18n/zh.json`
+//! same keys lives in the complete `locales/ja.json` and `locales/zh.json`
 //! catalogs, which ship as the opt-in `@vizejs/locale-ja` and
-//! `@vizejs/locale-zh` packages. The `i18n` module merges these English
+//! `@vizejs/locale-zh` packages. The crate merges these English
 //! entries into the global translator at startup.
 
 use rustc_hash::FxHashMap;
@@ -16,7 +16,7 @@ pub(crate) fn register(messages: &mut MessageMap) {
     for &(key, en) in ENTRIES {
         messages.insert(key, en);
     }
-    crate::i18n_supplemental_extra::register(messages);
+    super::supplemental_extra::register(messages);
 }
 
 /// Supplemental translation entries: `(key, en)`.

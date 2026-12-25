@@ -76,8 +76,8 @@ fn the_missing_catalog_notice_names_the_package_to_install() {
 fn every_shipped_catalog_parses_and_only_names_english_keys() {
     let english = &super::translator().english;
     for (locale, json) in [
-        (Locale::Ja, include_str!("ja.json")),
-        (Locale::Zh, include_str!("zh.json")),
+        (Locale::Ja, include_str!("../locales/ja.json")),
+        (Locale::Zh, include_str!("../locales/zh.json")),
     ] {
         let translator = english_only(english.clone());
         assert!(translator.install(locale, json));

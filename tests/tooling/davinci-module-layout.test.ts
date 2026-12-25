@@ -11,6 +11,7 @@ const ordinaryModuleRoots = [
   "compiler/template/vapor",
   "shared/carton",
   "shared/corsa",
+  "shared/i18n/core",
   "shared/lib",
   "semantic/core",
   "next/l3",

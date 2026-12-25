@@ -7,7 +7,7 @@
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::Path;
-use vize_carton::i18n::{Locale, install_catalog};
+use vize_i18n::{Locale, install_catalog};
 
 use serde::Deserialize;
 use serde_json::Value;
@@ -71,14 +71,14 @@ fn ledger() -> Corpus {
             Locale::Ja,
             include_str!(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../../shared/carton/src/i18n/ja.json"
+                "/../../shared/i18n/core/locales/ja.json"
             )),
         ),
         (
             Locale::Zh,
             include_str!(concat!(
                 env!("CARGO_MANIFEST_DIR"),
-                "/../../shared/carton/src/i18n/zh.json"
+                "/../../shared/i18n/core/locales/zh.json"
             )),
         ),
     ] {

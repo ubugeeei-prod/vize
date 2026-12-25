@@ -2,7 +2,7 @@
 
 // Vize ships English only. This package carries the Chinese (Simplified)
 // catalog: one flat `{ "key": "text" }` object in messages.json, generated from
-// shared/carton/src/i18n/zh.json. The vize CLI and @vizejs/native find
+// shared/i18n/core/locales/zh.json. The vize CLI and @vizejs/native find
 // it on their own; browser hosts import messages.json and pass it to
 // `registerLocale("zh", text)` of @vizejs/wasm.
 

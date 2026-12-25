@@ -1,5 +1,5 @@
 use super::support::{iframe_parity as parity, native, owner};
-use vize_carton::i18n::{Locale, translator};
+use vize_i18n::{Locale, translator};
 use vize_linter::native::{NativeLintRefusal, NativeSyntaxLint};
 use vize_shared_lib::{Allocator, Span};
 

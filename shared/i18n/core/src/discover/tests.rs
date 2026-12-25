@@ -1,7 +1,7 @@
 use std::path::{Path, PathBuf};
 
 use super::{CatalogStatus, candidates, ensure_in};
-use crate::i18n::{Locale, Translator, translator};
+use crate::{Locale, Translator, translator};
 
 /// A translator with the built-in English and no installed catalog.
 fn english_only() -> Translator {

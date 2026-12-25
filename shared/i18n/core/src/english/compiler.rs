@@ -8,8 +8,8 @@
 //! either entry in any locale or when an `en` message drifts from the enum.
 //!
 //! The table is split by the enum's own sections: HTML tokenizer errors here,
-//! Vue template syntax in [`crate::i18n_compiler_template`], directive and
-//! mode errors in [`crate::i18n_compiler_directive`].
+//! Vue template syntax in [`super::compiler_template`], directive and
+//! mode errors in [`super::compiler_directive`].
 
 use rustc_hash::FxHashMap;
 
@@ -19,8 +19,8 @@ type MessageMap = FxHashMap<&'static str, &'static str>;
 pub(crate) fn register(messages: &mut MessageMap) {
     let tables = [
         ENTRIES,
-        crate::i18n_compiler_template::ENTRIES,
-        crate::i18n_compiler_directive::ENTRIES,
+        super::compiler_template::ENTRIES,
+        super::compiler_directive::ENTRIES,
     ];
     for &(key, en) in tables.into_iter().flatten() {
         messages.insert(key, en);

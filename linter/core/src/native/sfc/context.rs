@@ -2,7 +2,7 @@
 
 use super::{NativeSfcLintOwner, NativeSfcLintRefusal, NativeSfcSetup};
 use crate::{HelpLevel, LintDiagnostic, LintResult, Linter, Severity};
-use vize_carton::i18n::{Locale, t, t_fmt};
+use vize_i18n::{Locale, t, t_fmt};
 use vize_shared_lib::{String, config::VueVersion};
 
 /// Reporting context sealed to one authenticated native SFC owner.

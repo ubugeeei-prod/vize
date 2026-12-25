@@ -1740,7 +1740,7 @@ dependencies = [
  "oxc_syntax",
  "serde",
  "thiserror",
- "vize_carton",
+ "vize_i18n",
  "vize_shared_lib",
 ]
 
@@ -1776,6 +1776,15 @@ dependencies = [
  "vize_carton",
  "vize_shared_lib",
  "walkdir",
+]
+
+[[package]]
+name = "vize_i18n"
+version = "0.474.0"
+dependencies = [
+ "once_cell",
+ "rustc-hash",
+ "vize_shared_lib",
 ]
 
 [[package]]

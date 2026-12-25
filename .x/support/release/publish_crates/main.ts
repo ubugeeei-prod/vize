@@ -31,6 +31,7 @@ export const publishedCrates: readonly string[] = [
   "vize_shared_lib_derive",
   "vize_shared_lib",
   "vize_carton",
+  "vize_i18n",
   "vize_ast",
   "vize_ir_l1",
   "vize_parser",

@@ -1,5 +1,5 @@
 use serde_json::{Value, json};
-use vize_carton::i18n::{Locale, translator};
+use vize_i18n::{Locale, translator};
 use vize_ir_l1::{
     container::{Vue, vue::DescriptorOptions},
     markup::{ChildrenView, SelectedTemplateComponent, SurfaceParseOptions},

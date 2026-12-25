@@ -23,6 +23,7 @@ on:
       - ffi/node/**
       - shared/carton/**
       - shared/corsa/**
+      - shared/i18n/core/**
       - shared/incremental/**
       - shared/lib/**
       - shared/lib_derive/**
