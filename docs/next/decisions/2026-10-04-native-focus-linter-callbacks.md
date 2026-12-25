@@ -50,10 +50,10 @@ suppression semantics remain explicit refusals, not whole-body absence credit.
 
 The separate eight-input pack retains exact original authored source, filename,
 rule identity and nullable locale/Vue/Vapor/help/severity options. Its SHA256 is
-`bdb26c918a7deab2d335dcdb500b390b6e52daf84d111737c8150c641f793e4e`.
+`5ab754f0a882fc9c7f8eb843edf454af7909793debe985c0096daa6b132708ba`.
 The only full current-output baseline remains the independently reviewed original
 packet SHA256
-`e78a9ab7334159a940f293a74bd5d71c3063715f66d2c26fa5d8853284155cb3`.
+`736810bac683e88f986dd1c10f6cd0920a161ec47d868b837ef9a0477003c9e4`.
 All sixteen old complete legacy streams and sixteen original native refusal
 streams remain immutable, with their original source/build qualification and
 unreviewed capture status. Those refusal observations are historical evidence;

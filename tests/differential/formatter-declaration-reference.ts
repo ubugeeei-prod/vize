@@ -65,7 +65,7 @@ export function declarationCurrentReference(
 export function validateDeclarationSnapshotAuthority(root: string) {
   const authorityPath = "tests/_fixtures/differential/formatter-history/current-snapshot-7866.json";
   const bytes = fs.readFileSync(path.join(root, authorityPath));
-  assert.equal(sha256(bytes), "c5771c2b20de3a6224c674f01b8b655c46271f4688eb873de34fa99db8dbec67");
+  assert.equal(sha256(bytes), "60f93a7ab229c000a8b98719213295994e189c727a709f8a87bc5b4184f23764");
   const authority = JSON.parse(bytes.toString());
   assert.equal(authority.schema, "vize.formatter-current-snapshot-refinement");
   assert.equal(authority.version, 1);

@@ -18,7 +18,7 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../
 
 void test("Vue 3 directive help selects only exact current-source history successors", () => {
   const producer = fs.mkdtempSync(path.join(os.tmpdir(), "vize-directive-help-owner-"));
-  const catalog = "shared/carton/src/i18n/en.json";
+  const catalog = "shared/i18n/core/locales/en.json";
   const catalogPath = path.join(producer, catalog);
   const fixtureRoot = "linter/core/tests";
   fs.mkdirSync(path.dirname(catalogPath), { recursive: true });

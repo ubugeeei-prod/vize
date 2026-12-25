@@ -20,7 +20,7 @@
       },
       "options": {
         "path": "compiler/sfc/tests/fixtures/fix-history/imported-component-before-prop.options.json",
-        "sha256": "0fd2676278af924b1241aef881ca6769e82e3557665d710dfaec13503b9068a6"
+        "sha256": "a4e7b4256a3aea6a29eaec96badd7a076a07f96e77aa33e9d8d9932ff0611279"
       },
       "reference": {
         "path": "compiler/sfc/tests/fixtures/fix-history/imported-component-before-prop.expected.json",
@@ -162,7 +162,7 @@
       },
       "options": {
         "path": "compiler/sfc/tests/fixtures/fix-history/dynamic-loop-ref-for.options.json",
-        "sha256": "1fcb529d0dd3ed7825676f882bdc97959799b11b0f1a0a24fae48ea3461c1815"
+        "sha256": "33e510365824f0068723bef5055bd38cb120751360cbab2e7c1851a2775d3ff1"
       },
       "reference": {
         "path": "compiler/sfc/tests/fixtures/fix-history/dynamic-loop-ref-for.expected.json",
@@ -240,7 +240,7 @@
       },
       "options": {
         "path": "compiler/sfc/tests/fixtures/fix-history/computed-component-unref.options.json",
-        "sha256": "90d422b09eee31a0cf946825f9e8c552395fb3fc0965ffbc0823574ea51ba80d"
+        "sha256": "8b518e8467d00bb43aa1e95e0881e1f487df10f972fc09ce3ba9be5d0dcf83c6"
       },
       "reference": {
         "path": "compiler/sfc/tests/fixtures/fix-history/computed-component-unref.expected.json",
@@ -310,7 +310,7 @@
       },
       "options": {
         "path": "compiler/sfc/tests/fixtures/fix-history/custom-directive-child-patch.options.json",
-        "sha256": "ff63ce9d88a2d89fb1cc1cacbefacf1bc5f1a7671b1284da3fb9b10fb2a4ea0e"
+        "sha256": "a77da8cb0bfaf22e8bb2265bc0a38f6a955ef35358b4bb544f7a15ab9660830c"
       },
       "reference": {
         "path": "compiler/sfc/tests/fixtures/fix-history/custom-directive-child-patch.expected.json",

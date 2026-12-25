@@ -62,7 +62,7 @@
     },
     {
       "path": "linter/core/tests/fixtures/issue-7976/source.json",
-      "bytes": 3117,
+      "bytes": 3113,
       "sha256": "b06ce9901ebe359f7aa29aba4a4a8851fe093ceb27552219ed82e352ef50820f"
     }
   ],

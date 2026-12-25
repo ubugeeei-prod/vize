@@ -13,7 +13,7 @@ export const historicalInstaller = Object.freeze({
   path: installerPath,
   gitBlob: "224483cefff6fb306656709b156f418cd9e0b048",
   sha256: "ccf6d3a6e7854a567e364d509a45aa9b61af416d9e4bb2328bc08fd9bd3edd69",
-  bytes: 1616,
+  bytes: 1614,
 });
 const historicalFile = new URL(
   "../../../../tests/fixtures/ci/js-install-closure/install-js-checks.fc745.ts.txt",

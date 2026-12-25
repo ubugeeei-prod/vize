@@ -159,7 +159,7 @@ test("the test report counts cases by product area and lists each failed case", 
   const rustJob = (id: number) => `${server}/actions/runs/200/job/${id}`;
   assert.ok(
     report.includes(
-      `- Compiler: vize\\_sfc\\_compiler compile::x\\_y · [${rustCompiler}](${rustJob(2)})\n` +
+      `- Compiler: vize\\_compiler\\_sfc compile::x\\_y · [${rustCompiler}](${rustJob(2)})\n` +
         `- Type checker: vize\\_typechecker::integration check::y · [${rustTypes}](${rustJob(3)})`,
     ),
   );

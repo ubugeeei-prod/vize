@@ -648,7 +648,7 @@
       {
         "path": "npm/builder/vite-musea/src/variant-navigation-browser.mutant.ts",
         "entry": "100644 blob 9cfcc7eab0be2f892ed961fc5cbaa7e510d1c841\tnpm/builder/vite-musea/src/variant-navigation-browser.mutant.ts",
-        "bytes": 5625,
+        "bytes": 5634,
         "sha256": "6237c5a9785d8e3553593d665f90a29256b27a17b7150c1c1ff1600ab00e8b20"
       },
       {
@@ -666,7 +666,7 @@
       {
         "path": "npm/builder/vite-musea/src/variant-navigation-owner.browser.test.ts",
         "entry": "100644 blob e09cd0d12e12bb1832ec8525568b426b2a967e6c\tnpm/builder/vite-musea/src/variant-navigation-owner.browser.test.ts",
-        "bytes": 13471,
+        "bytes": 13553,
         "sha256": "59525a061786430e7432f2105678ddb6cdd20ab7fec6c5f07439030fb410d729"
       },
       {
@@ -690,7 +690,7 @@
       {
         "path": "tests/_fixtures/differential/musea/variant-navigation/manifest.json",
         "entry": "100644 blob 2f8df04cbc05950b8d106d49c281dd6154767866\ttests/_fixtures/differential/musea/variant-navigation/manifest.json",
-        "bytes": 1221,
+        "bytes": 1230,
         "sha256": "3634f27c4b8dd734bd15c1c11ec02cc9940186d97f56f92c8c0f946f9e6bf2e3"
       },
       {

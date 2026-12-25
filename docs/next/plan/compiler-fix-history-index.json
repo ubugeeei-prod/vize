@@ -56,11 +56,11 @@
     "differentialManifests": [
       {
         "path": "tests/_fixtures/differential/compiler/sfc-fix-history.manifest.json",
-        "sha256": "2d5a6aea114a7890575217ca62431b19e0cb9885451facd0cecd650963602037"
+        "sha256": "36b62d25bd111849f13482a0ace17f6488e671b693b6cd6757d8e10114bf4aa9"
       },
       {
         "path": "tests/_fixtures/differential/compiler/ssr-fix-history.manifest.json",
-        "sha256": "50da5f40a6a9c9a10be959c0ff464dec49e26bdaea3a9bf2b1df4bf141f50d61"
+        "sha256": "0e81831ce26ae9a5c4b94f34721e177788049915d5ceec3e82050735d7f1138f"
       },
       {
         "path": "tests/_fixtures/differential/compiler/vapor-fix-history.manifest.json",

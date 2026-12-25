@@ -61,7 +61,7 @@ void test("the pinned package manager selects private transitive dependencies fo
     write(".", { name: "fixture-root", private: true, packageManager: manager });
     writeFileSync(
       join(fixture, "pnpm-workspace.yaml"),
-      "packages:\n  - 'cli/npm/*'\n  - 'ffi/*'\n  - 'formatter/*'\n  - 'gallery/*'\n  - 'inspector/*'\n  - 'builders/*'\n  - 'builders/unplugin/example'\n  - 'builders/vite/example'\n  - 'linter/*'\n  - 'tui/*'\n  - 'typechecker/*'\n  - 'ui/*'\n  - 'compose/*'\n  - 'ui/lib/*'\n  - 'packages/*'\n  - '.x'\n",
+      "packages:\n  - 'cli/npm/*'\n  - 'cli/npm/entry/*'\n  - 'ffi/*'\n  - 'formatter/adapters/*'\n  - 'gallery/*'\n  - 'gallery/adapters/*'\n  - 'inspector/*'\n  - 'builders/*'\n  - 'builders/unplugin/example'\n  - 'builders/vite/example'\n  - 'linter/*'\n  - 'linter/adapters/*'\n  - 'tui/*'\n  - 'typechecker/adapters/*'\n  - 'ui/*'\n  - 'compose/*'\n  - 'ui/lib/*'\n  - 'packages/*'\n  - '.x'\n",
     );
     for (const [path, name] of names) {
       write(path, { name, devDependencies: { "fixture-shared": "workspace:*" } });

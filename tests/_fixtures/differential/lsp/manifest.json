@@ -6190,7 +6190,7 @@
       },
       "case": {
         "path": "reported-model-binding-rename-11383/case.json",
-        "sha256": "7813e558154e51d62e17bb76b82d0d53e39f23d4fb46806584e006aa4ee79dbd"
+        "sha256": "7cfd77635eda167c34d56a2bc4edc572356b15e979106de4f56c2cce82fcdca7"
       },
       "requestCount": 0,
       "initializationOptions": {

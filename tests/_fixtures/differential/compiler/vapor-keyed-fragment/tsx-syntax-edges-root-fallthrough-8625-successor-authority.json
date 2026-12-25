@@ -1,7 +1,7 @@
 {
   "issue": "https://github.com/ubugeeei-prod/vize/issues/8625",
   "previousAuthority": "tsx-syntax-edges-reference-authority.json",
-  "previousAuthoritySha256": "cd6ec152f92b15252b1684f3aac12349ca6a1b581532226ddbffee26946a931d",
+  "previousAuthoritySha256": "7089c3d7c1e46a75f2f9519f34c71a53f5c91adccff4ee307c9eef8b83cbc6d7",
   "previousProducerPath": "tsx-syntax-edges-root-fallthrough-8625.previous-producer.rs.txt",
   "currentProducerPath": "compiler/jsx/tests/adversarial_snapshots.rs",
   "currentProducerSha256": "6445a8c4d74b699721cdf88214bb6c8f2d9215d5c4960fb89547a153a856c941",

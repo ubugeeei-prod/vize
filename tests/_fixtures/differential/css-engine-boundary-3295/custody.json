@@ -80,8 +80,8 @@
     },
     {
       "path": "source-baseline/source-affinity.json",
-      "bytes": 5299,
-      "sha256": "736bca71c3416cc80c669f0baae0816aa7727c3bb2a0050388757157c9cceff4"
+      "bytes": 5274,
+      "sha256": "f548cbd72619123ec895e3b076134c2333fff34cafccaa31abe0371e50973dd1"
     }
   ],
   "observers": [

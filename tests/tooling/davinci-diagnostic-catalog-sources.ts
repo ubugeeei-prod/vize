@@ -25,11 +25,11 @@ export function rustString(literal: string): string {
   });
 }
 
-/** The opt-in Japanese and Chinese catalogs (`i18n/<code>.json`, shipped as
+/** The opt-in Japanese and Chinese catalogs (`locales/<code>.json`, shipped as
  * `@vizejs/locale-<code>`): the text of every key in those locales. */
 export function localizedCatalogs(): Record<"ja" | "zh", Record<string, string>> {
   const catalog = (code: string): Record<string, string> =>
-    JSON.parse(read("shared", "carton", "src", "i18n", `${code}.json`));
+    JSON.parse(read("shared", "i18n", "core", "locales", `${code}.json`));
   return { ja: catalog("ja"), zh: catalog("zh") };
 }
 
@@ -56,32 +56,32 @@ export function parseEntries(
 export function catalogEntries(): Array<[string, Entry]> {
   const catalogs = localizedCatalogs();
   return [
-    "i18n_render.rs",
-    "i18n_explain.rs",
-    "i18n_compiler.rs",
-    "i18n_compiler_template.rs",
-    "i18n_compiler_directive.rs",
-    "i18n_rules_markup.rs",
-    "i18n_rules_markup_compatibility.rs",
-    "i18n_rules_script.rs",
-    "i18n_rules_script_more.rs",
-    "i18n_rules_type_aware.rs",
-    "i18n_rules_ecosystem.rs",
-    "i18n_l3.rs",
-    "i18n_croquis.rs",
-    "i18n_croquis_more.rs",
-    "i18n_croquis_rest.rs",
-    "i18n_croquis_last.rs",
-  ].flatMap((file) => parseEntries(read("shared", "carton", "src", file), catalogs));
+    "render.rs",
+    "explain.rs",
+    "compiler.rs",
+    "compiler_template.rs",
+    "compiler_directive.rs",
+    "rules_markup.rs",
+    "rules_markup_compatibility.rs",
+    "rules_script.rs",
+    "rules_script_more.rs",
+    "rules_type_aware.rs",
+    "rules_ecosystem.rs",
+    "l3.rs",
+    "croquis.rs",
+    "croquis_more.rs",
+    "croquis_rest.rs",
+    "croquis_last.rs",
+  ].flatMap((file) => parseEntries(read("shared", "i18n", "core", "src", "english", file), catalogs));
 }
 
-/** Every translation shipped by the older sources: `i18n/en.json` and the
- * `i18n_supplemental*.rs` tables, with their ja and zh text from the opt-in
+/** Every translation shipped by the older sources: `locales/en.json` and the
+ * `supplemental*.rs` tables, with their ja and zh text from the opt-in
  * catalogs, as `key → partial entry`. */
 export function legacyTranslations(): Map<string, Partial<Entry>> {
   const catalogs = localizedCatalogs();
   const merged = new Map<string, Partial<Entry>>();
-  const english = JSON.parse(read("shared", "carton", "src", "i18n", "en.json"));
+  const english = JSON.parse(read("shared", "i18n", "core", "locales", "en.json"));
   for (const [key, en] of Object.entries(english as Record<string, string>)) {
     const entry: Partial<Entry> = { en };
     if (key in catalogs.ja) entry.ja = catalogs.ja[key];
@@ -89,11 +89,11 @@ export function legacyTranslations(): Map<string, Partial<Entry>> {
     merged.set(key, entry);
   }
   for (const file of [
-    "i18n_supplemental.rs",
-    "i18n_supplemental_extra.rs",
-    "i18n_supplemental_extra2.rs",
+    "supplemental.rs",
+    "supplemental_extra.rs",
+    "supplemental_extra2.rs",
   ]) {
-    for (const [key, entry] of parseEntries(read("shared", "carton", "src", file), catalogs)) {
+    for (const [key, entry] of parseEntries(read("shared", "i18n", "core", "src", "english", file), catalogs)) {
       merged.set(key, entry);
     }
   }

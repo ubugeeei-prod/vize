@@ -762,9 +762,9 @@
       ],
       "evidence": [
         ".github/workflows/10-musea-browser.yml",
-        "gallery/mcp/src/musea.test.ts",
         "gallery/adapters/nuxt/src/packed-runtime.test.ts",
         "gallery/adapters/vite-plugin/src/art-module.test.ts",
+        "gallery/mcp/src/musea.test.ts",
         "tests/tooling/editor-integrations-vscode-art.test.ts"
       ],
       "condition": null,
@@ -1778,8 +1778,8 @@
       ],
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers"],
       "evidence": [
-        "docs/content/guide/vapor.md",
         "builders/vite/src/plugin/load.ts",
+        "docs/content/guide/vapor.md",
         "tests/tooling/native-vapor-reference.test.mjs"
       ],
       "condition": "Explicit include is required and module-level Vapor parity remains incomplete.",
@@ -1807,8 +1807,8 @@
       ],
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers"],
       "evidence": [
-        "docs/content/guide/vapor.md",
         "builders/vite/src/plugin/load.ts",
+        "docs/content/guide/vapor.md",
         "tests/tooling/native-vapor-reference.test.mjs"
       ],
       "condition": "Explicit include is required and module-level Vapor parity remains incomplete.",
@@ -2010,9 +2010,9 @@
       ],
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers"],
       "evidence": [
-        "docs/content/guide/jsx.md",
         "builders/vite/src/plugin/load-jsx-passthrough.test.ts",
-        "builders/vite/src/plugin/load.ts"
+        "builders/vite/src/plugin/load.ts",
+        "docs/content/guide/jsx.md"
       ],
       "condition": "Standalone JSX and TSX compilation requires an explicit include match.",
       "currentTier": "alpha-supported",
@@ -2039,9 +2039,9 @@
       ],
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers"],
       "evidence": [
-        "docs/content/guide/jsx.md",
         "builders/vite/src/plugin/load-jsx-passthrough.test.ts",
-        "builders/vite/src/plugin/load.ts"
+        "builders/vite/src/plugin/load.ts",
+        "docs/content/guide/jsx.md"
       ],
       "condition": "Standalone JSX and TSX compilation requires an explicit include match.",
       "currentTier": "alpha-supported",
@@ -2714,7 +2714,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "94346f13176f9ed6e3e70c82be7b0b5e2a36efaf4194aa132252292b227e7267",
+      "selectorSha256": "81c44fcdad45b675e6a20222b6280a271cd54f9b6f978db40346a04624c014d5",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -2743,7 +2743,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "42bee21d453a2066d95acade1fbe7010624dcd5ef7f0d4de7b97f546fa85790c",
+      "selectorSha256": "a2148f852f3629ce97395a151107d0bd4cc12bf4138dc8abf73f763917939037",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -2772,7 +2772,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "711f9d92cac66f3103a5cde5a0432ac54c1df4c24d2001a98f96dad5621638c1",
+      "selectorSha256": "a2047c66d79d6ee3547cff44e4c10b8e4a34b25e7d4abd1a4d0dff3e2a455cc1",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -2801,7 +2801,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "2fa568ad863d5adb82aa9e76f90a7974c7c8ed8031128823c781c543ef02bed5",
+      "selectorSha256": "e0077d07ca6ffa4c776e5ddf298d3938cf02920164dcf63fecc7575f0520f347",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -2830,7 +2830,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "5a3bf149043943c2f2cbb488ef0d4e20dbad6aa401193b36ef5073019a250ea9",
+      "selectorSha256": "8a6fb601b00c121bfbcc1686eb8b59db84d4d4137730e25b4c80870f94f29f27",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -2859,7 +2859,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "af4547512e6eb7bb79db23f4bd712ca1d9fa935745692a2183814b68d0cd05c2",
+      "selectorSha256": "2ea419b55798256ff7ed5cf6864ccce8f73fce76ac0f4a04ee2714bfc65277f0",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -2888,7 +2888,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "4b60071a0562eed3c7d6a7a274b6ef958b2dfc4a79c376c76ec6f4348809065a",
+      "selectorSha256": "3d3a2cf379ce3be75d0e93ad31ef13cc93e31d289758729e80cd7b0953167933",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -2917,7 +2917,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "0f3ee89f71f59e8e0311be20c4aaee166faab370b446f863cc5c2f2814346e74",
+      "selectorSha256": "f04c5c42f8f9fdf5066af5088af8c0120bddfe29292c73ef680946cfb3a58674",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -2946,7 +2946,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "8684b62f301047c58203394e6ffd534bc1e6f445b8d40b5c19d42450b6d3b704",
+      "selectorSha256": "f6b8f0a3b0c3daa6618c40f66e801d948e99bb7eee724831b90b17b5357b09fd",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -2975,7 +2975,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "a55e7e72681fe6f98ab8d0feda512791381f4da27ba96220428eb081cdbb5826",
+      "selectorSha256": "313313ff0a80507f0176ddd2061b76ac6fb80b37e978185f428269d1edbd1790",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -3004,7 +3004,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "7b36c4a414b0114391a122c96fbeaab511910d93eff46adefd232c228a7b8fe5",
+      "selectorSha256": "4f0cc05ca2ff8c429fd1d8da3d476bb2fe2b043537838454a258083f11edf057",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -3033,7 +3033,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "39e5877231cd1f0eeeb980c32daad7db7c161d9c677786198541b1433b2b82b9",
+      "selectorSha256": "781c77add650da7e9432b706bb0eb00c98697f037f2950d0150d77bfb3adaf6f",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -3062,7 +3062,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "b73b05d858ed50a504500bacf59c97a4ad5b1db9f8b95b12c23115de2b6ab060",
+      "selectorSha256": "fd41a5824ef2481afbf5fcf81a9b66bbc44acf793e24e6396a7e1af2f78e6c82",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -3091,7 +3091,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "97633af4849917bef097e76c8635c120bed78388c97947f65839e9c8fc7e1f94",
+      "selectorSha256": "ff16e749d20edcbe5901ae249ee013d9817a0625e6e6c3883344ed08c04d6830",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -3120,7 +3120,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "af493f4ab3f30960bd0633a47b09c3b6732c3ca2afc4753020d2fb592fe19d39",
+      "selectorSha256": "c03e4fd1c2e58ed62f5afb7f1d6541d4a116272347f5b5cd3b065020acd13b4a",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -3149,7 +3149,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "f87bd7a0b4ee009bf62c82d1fc82c31506a6e3a377b4f7e8c0096573e790e7bb",
+      "selectorSha256": "7f01692258c34eb18af1aaf4dfd2447126d7fe85009f93e9be074b67c5b3aa7f",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -3178,7 +3178,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "fdc67598f7c361a2aba99a13b1255b6b9123437f14d49e16aa96fc6a97fa21b3",
+      "selectorSha256": "1902c9fb34b9ff7c1edacf21abc9850a9c637f17d86aebcc531b5c7e2a816706",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -3207,7 +3207,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "ff393b76a884ab0268df764b9c61098a8c6b0ef9247a027552cf79e389b0e730",
+      "selectorSha256": "a529c582539fb13dd76582c42a91267ae68df91ddaeb5895dfe9f196ad95098a",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -3236,7 +3236,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "a0aa61946acd61dfbf5ee0eca4b376ca17b68aea5cc79322d94ec4575e95dab7",
+      "selectorSha256": "2f2bf0cd4cc156a6fbfdb85035d0809343e2df4161f4f6fefacbc393ebd85208",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -3265,7 +3265,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "971288e7154e45c5def021449f41a7276302fda3e78ac845df18c12125f24ba2",
+      "selectorSha256": "d8416b8379a2ff27e0c893174df5d4f009712bf96accd065be541431539f139f",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -6503,7 +6503,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "f2e9a5fdfa9dcbfce79aaa2081fe3e365f87ea13439246994f2974302f9ee1c9",
+      "selectorSha256": "2ecb9aa7c108ace64a8953df912ce2e5ddeababccf653c0c5cdf8bd3e0de6219",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -6531,7 +6531,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "5696fa2a5b304d608dff56a57e7ff777a9b5c73ff26c987e45f81031bf70e48d",
+      "selectorSha256": "c34cfe4af6454b1eed6e49d8bde7eafb4a7fc512f461fcc5eb972e26d4b184ca",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -6559,7 +6559,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "fb8c2df11e99178fb34d4d02ee27481543d27e275c3fd1ad4989e5a21c03f66c",
+      "selectorSha256": "d788e8e70c9059f4a68b5838cd4d21b3dc16527f41008e48b46adf8ca7ef657d",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -6587,7 +6587,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "51d375929327e4058449b1271ebba3ba0f140d1d1a037cc38f31f2f8d9308706",
+      "selectorSha256": "55359dfda8ab8505baed6b5ea0c06a988b8b029ca86c7a556ddee2493227a3a7",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -6615,7 +6615,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "a4217769e04402a26a5592a7819a172c9ae452dd6baa93ae22d506e6fb3ec207",
+      "selectorSha256": "5ad5a317c3ed337a996f3b4c9a23d34aca4dff22f9fbc17bf84d1f66d0327bfa",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -6637,9 +6637,9 @@
       ],
       "evidenceCandidates": [
         ".github/workflows/10-musea-browser.yml",
-        "gallery/mcp/src/musea.test.ts",
         "gallery/adapters/nuxt/src/packed-runtime.test.ts",
         "gallery/adapters/vite-plugin/src/art-module.test.ts",
+        "gallery/mcp/src/musea.test.ts",
         "tests/tooling/editor-integrations-vscode-art.test.ts"
       ],
       "packetHashFields": [
@@ -6650,7 +6650,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "6243a7b90ce434f9ff818ea02396eed5324a2204a2822cf9d2d6ddfbf9c8a5ea",
+      "selectorSha256": "56e25af65af9f904d629adc9cd1fe7627fa064771ce79a8e039d9548763d98af",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -6672,9 +6672,9 @@
       ],
       "evidenceCandidates": [
         ".github/workflows/10-musea-browser.yml",
-        "gallery/mcp/src/musea.test.ts",
         "gallery/adapters/nuxt/src/packed-runtime.test.ts",
         "gallery/adapters/vite-plugin/src/art-module.test.ts",
+        "gallery/mcp/src/musea.test.ts",
         "tests/tooling/editor-integrations-vscode-art.test.ts"
       ],
       "packetHashFields": [
@@ -6685,7 +6685,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "338ca00c309b30f2b5b78dffbb9bba1109507cc6a589f20bdb83f5296bb06950",
+      "selectorSha256": "f878438ae72d1c44c7fa6f31b7b297c589ea0db9adcb81584c2b2d1ef0441650",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -6707,9 +6707,9 @@
       ],
       "evidenceCandidates": [
         ".github/workflows/10-musea-browser.yml",
-        "gallery/mcp/src/musea.test.ts",
         "gallery/adapters/nuxt/src/packed-runtime.test.ts",
         "gallery/adapters/vite-plugin/src/art-module.test.ts",
+        "gallery/mcp/src/musea.test.ts",
         "tests/tooling/editor-integrations-vscode-art.test.ts"
       ],
       "packetHashFields": [
@@ -6720,7 +6720,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "d111086480f1c004b1250a3d3aaeebe0488f769604f6dbc08399274e11245afc",
+      "selectorSha256": "e48ee697a33c34e76eb6eb037ba369027d53eee4a731706eb460d42c6a927d95",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -6742,9 +6742,9 @@
       ],
       "evidenceCandidates": [
         ".github/workflows/10-musea-browser.yml",
-        "gallery/mcp/src/musea.test.ts",
         "gallery/adapters/nuxt/src/packed-runtime.test.ts",
         "gallery/adapters/vite-plugin/src/art-module.test.ts",
+        "gallery/mcp/src/musea.test.ts",
         "tests/tooling/editor-integrations-vscode-art.test.ts"
       ],
       "packetHashFields": [
@@ -6755,7 +6755,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "1179adb279ae1e9bf6d8a04bdeea0e477ec3413503bd28c7f78f33402950377a",
+      "selectorSha256": "61a712044545332465665340335fa0d6634c339b2e5a6b7d0820560b36b7b498",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -6777,9 +6777,9 @@
       ],
       "evidenceCandidates": [
         ".github/workflows/10-musea-browser.yml",
-        "gallery/mcp/src/musea.test.ts",
         "gallery/adapters/nuxt/src/packed-runtime.test.ts",
         "gallery/adapters/vite-plugin/src/art-module.test.ts",
+        "gallery/mcp/src/musea.test.ts",
         "tests/tooling/editor-integrations-vscode-art.test.ts"
       ],
       "packetHashFields": [
@@ -6790,7 +6790,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "586acdd31b62eb60de849762dd4ce7e24315859959d3f48ac01d4e861dc7bf85",
+      "selectorSha256": "64ac4c4594068a3999b8ae544d3a0d67aafb66239b5d15a27b15ab39786fd4ea",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -10009,7 +10009,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "497df028571d5bc8355008e4c6354a4508744f2543be2a48421cbb10116692c5",
+      "selectorSha256": "9965233ec941c7431969b7414f5034c893f427133c54ca159a0fe6374ba76bdc",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -10038,7 +10038,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "93d78040cb54f656b17ec457083677cda55d84cfd055832e70f4844503162480",
+      "selectorSha256": "ded1e9eaf5d9efbe4d52906a381cf81b55e15e8c2249b39c2ddcc651302e5455",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -10067,7 +10067,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "40f26e3cb937b3187616f327d70da24d48c8ca4c2484d2150a3536a62441bf90",
+      "selectorSha256": "5723362491869675aade6484aab4a8d6312a1bfa3d4a50633126d87f6807bc2b",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -10096,7 +10096,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "6732448452557a413501795cc79556261ef128bf57c61151fa28e341addb446a",
+      "selectorSha256": "70981bdca936f7f904b91a5790d3136f5655d3ad028d001d33aa9b1d8388c5a7",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -10125,7 +10125,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "bf1e1d1094712296d0c2d36a1953db6d78806d4c756e6fc935214f70eca2a49b",
+      "selectorSha256": "340f8fa9e4308cd30160348fa9de6b447d695e77e8dfa51934007666c972cb51",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -10154,7 +10154,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "af223c7b94f814f565175b04ff2cc6c76cbade91a671b85a0d3521f54aad0e6e",
+      "selectorSha256": "d442366fdd4729521e7d150237cf8a0a966b69a2d7a5abc51c6d8f7b57cbe887",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -10183,7 +10183,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "532f53e8244174c4797f5d4b4aec9020b72b269ef3cc5456ddc67aace4b0a5e7",
+      "selectorSha256": "6e4c6c4cb552176db1d14f92b2d8cdb7f9353d13909f1a694ad8d112bd2e9dd7",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -10212,7 +10212,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "3fae26a5a760e765f328e4fbfe5bc7f46dd1253cef448ea82f2849181563c73b",
+      "selectorSha256": "5ae144ca9230bbec419586b7b9af7b6f7448f7de2551a2ca94e460c471333cfd",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -10241,7 +10241,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "42beb445a655fee6c4817a9dd454e4f937b5afae89c44453ff92293e7160a3fb",
+      "selectorSha256": "72eb7cfe12300bcf5b43c5e99dabc285bcdbc05e68fc1d3b4c305957245136eb",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -10270,7 +10270,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "a0f9ac0b814803e4eb86598e13f1c4564de6332bcf2b98cbf29aa86f4f1553c3",
+      "selectorSha256": "c00072d776bd6f1d8d718c8f8ecd837bbdbab76478f02cf4eeb3785dfb1b0f6e",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -10299,7 +10299,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "2950235b36ac8fb373984ed23fef33963b4a653a41afd1aeb9de42da396351a9",
+      "selectorSha256": "e93e28ce5b3c0b0814a4af0ba2699ae9e6f46917bfeab3c233e5e34ecb928146",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -10328,7 +10328,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "9028a86a603064033410649c43a844d25385c0e383bc034c46900611da7408a7",
+      "selectorSha256": "5fc9b280c92b0012ef8c850b26a04ef782d450504bf05ca0f795b767072c7bce",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -10357,7 +10357,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "6c64d8ac2357d52e84953a0f711042e2fd13d5764c313d17660a227a39586f65",
+      "selectorSha256": "1854863aaf04f18ea3dcfbeaa07ae6b44441dc82ad7330ab5efc15cf38d10506",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -10386,7 +10386,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "7120318092d7bf89dd900daf596d53a0feea6216d1f1cc1a2c8f4e6675538c5f",
+      "selectorSha256": "9bc1102e0b349d785ce84a3c0f71ac06f0656c05b853b587e165df32e264477c",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -10415,7 +10415,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "fb7c88e802ffddc067973ceafe3d8308c328b6af46f9adad79684a92a2d82622",
+      "selectorSha256": "97d481cef2938d238d2d757dff1f47cecf1a969ddd26af1c8ed33d2a6beffb53",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -10444,7 +10444,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "54ae98bc0948fc1d1ab43b9745abf801ab2c7369a9632cb1053808098a8e21b9",
+      "selectorSha256": "aca6592b72d2e7ec9a237f1adf1c2e69c1b657bab6271e0bd34378977555f745",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -10473,7 +10473,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "7cc3a209677384a589ef15f4859bfa5ab1c2ba914da53861b76bcc8d3fab53a7",
+      "selectorSha256": "14a45b6e7119de937fb3d70789c9c03e16479be3d2e6864a505fc27148f08bcf",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -10502,7 +10502,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "d7b9eebf8657a200b6a1c7ebb71c0b2ef47194d2874f2d3bfb9559c41c1ca576",
+      "selectorSha256": "d5e615a33bd683db099dd5928ecb1a24accda25edb2bd2b681f666d1150dcc4a",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -10531,7 +10531,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "fefac0bdb46f1f0ef61c9de223ce4299dcf1a46f139a99d74df8288ded403579",
+      "selectorSha256": "9d8546b91a317e2bc0aaa2b4ca594482d6f3c2bae829c76a130f3cd3d341cd1b",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -10560,7 +10560,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "e26031d3bf246435be7f8c6f10f5ff3a46c839ace266f60e7ec9dbeeab5447b4",
+      "selectorSha256": "d620a11f22abff1e86f3b74c03979fddb590142526786fc80096fbc4654d2cc2",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -11459,7 +11459,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "79800503a1eeb6440f7a8f33fc418f8a12b8b3c53bff96429e6efc7fa49d6b21",
+      "selectorSha256": "3465101a7a5b1b8812b154b3e7f6143b7db9d7a0469493f043b3cac95383cee8",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -11488,7 +11488,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "47cdd26c8a2e120d0292db57cf185d0a8a7555f28a24f0926bf6db433c28d516",
+      "selectorSha256": "7c8c7e2482de4399f3e7459a296827a2ebdfd07552f1e895f55ff463c77bc872",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -11517,7 +11517,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "dd036298a518f6415c3524fadbdc633c2669c7c746d49ffa1cf16988a31e1b2d",
+      "selectorSha256": "1b101bcc2db2e49906d1ab53b4b0dc744dff0fc3c94d8d42aa014d4ba6163c44",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -11546,7 +11546,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "8a7caf6107fb749c57ddca2714046dfcb86a47bb502d144f62f576b3258af8d2",
+      "selectorSha256": "f7ec0480ec23500a876caff699600633513f3fbdbe193f152d90e11411154a66",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -11575,7 +11575,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "24d28ed0dced57cdd8f5e87ceff7cb8b23f4bcc775667d9a6a4059ae59a11c2f",
+      "selectorSha256": "e0ea706c6280737b6a684f71aade5c8081cd47f5255fff9cd18578cbdc77b233",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -11604,7 +11604,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "e3341510fc488c48448a4f33fc095ea84db2b0ea7ccea3c0316b2ce3f7fce06e",
+      "selectorSha256": "6a428dd6a6e44da8f6cc46d317fdae6896140671ba4b8c5ee275854b789878bf",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -11633,7 +11633,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "a276346fb69c7e49b247cba65934e2d154b3211fb768c41391d8b542a4359eac",
+      "selectorSha256": "6535ce09a6c3ed1e64bf67893a69f9f3982b1c226ea987f33075b8d9441af2e4",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -11662,7 +11662,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "46d7926abb509167e4f496c3228b36387ae88c3b6b1c530cfbb8ef245b1177d3",
+      "selectorSha256": "31ca315ee714f40acfc61ed931041a57923fee30332199814ac1af647db38bc5",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -11691,7 +11691,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "066709816e4bc5056122cfd1c127a4ad89620c6064fb174152a643fef5354201",
+      "selectorSha256": "74d8b5d0105700c5241b30a0a2202c035c2ab32c2ae9ee1c4f7047c46de5c2ef",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -11720,7 +11720,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "47dc1a1c98ff3477d5516ff43adedecb21e3c7eca44881a6b7ec506e1d2406ba",
+      "selectorSha256": "0bb30bcb6d89ca64d9d55b04dab81c795b67dfff4b7f1cf92568f5e12ad63c6e",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -11737,8 +11737,8 @@
       "sourceKind": "jsx-explicit-include",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers"],
       "evidenceCandidates": [
-        "docs/content/guide/vapor.md",
         "builders/vite/src/plugin/load.ts",
+        "docs/content/guide/vapor.md",
         "tests/tooling/native-vapor-reference.test.mjs"
       ],
       "packetHashFields": [
@@ -11749,7 +11749,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "7eca2d871cb06f16b3b8880b2e7f2770e190737f9e61022f91544c7774c147f3",
+      "selectorSha256": "35c660c99cb32e7ba53faebfed1a392fd4b2bd8a23038480e7d9cb1fc2ceaf9b",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -11766,8 +11766,8 @@
       "sourceKind": "jsx-explicit-include",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers"],
       "evidenceCandidates": [
-        "docs/content/guide/vapor.md",
         "builders/vite/src/plugin/load.ts",
+        "docs/content/guide/vapor.md",
         "tests/tooling/native-vapor-reference.test.mjs"
       ],
       "packetHashFields": [
@@ -11778,7 +11778,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "9dfdadd4862abab32d21e3037bfb5d4e6b4fc921736e0ed872f8798f869ed128",
+      "selectorSha256": "0c3dce914de6e7d3e6de9596f8ebdf8b1863a58d00036526d75831d649b7aba4",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -11795,8 +11795,8 @@
       "sourceKind": "jsx-explicit-include",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers"],
       "evidenceCandidates": [
-        "docs/content/guide/vapor.md",
         "builders/vite/src/plugin/load.ts",
+        "docs/content/guide/vapor.md",
         "tests/tooling/native-vapor-reference.test.mjs"
       ],
       "packetHashFields": [
@@ -11807,7 +11807,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "78a1439ea85534626333d96c5569829c33813e1f6b479a184b557dc93feba1b8",
+      "selectorSha256": "ea67a088db0e31860b4d234d2dedeb588c0c77d04e1ce2ee06b51bafa40c9556",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -11824,8 +11824,8 @@
       "sourceKind": "jsx-explicit-include",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers"],
       "evidenceCandidates": [
-        "docs/content/guide/vapor.md",
         "builders/vite/src/plugin/load.ts",
+        "docs/content/guide/vapor.md",
         "tests/tooling/native-vapor-reference.test.mjs"
       ],
       "packetHashFields": [
@@ -11836,7 +11836,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "5e56c30f609ddfee51a4d12d187f1fd001c43b917f70689dbcbe58fd7ef21fcd",
+      "selectorSha256": "b1af636b63d7c869ec54b4ace7c35fc00098e737420f1236a2cfd977b7cde26a",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -11853,8 +11853,8 @@
       "sourceKind": "jsx-explicit-include",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers"],
       "evidenceCandidates": [
-        "docs/content/guide/vapor.md",
         "builders/vite/src/plugin/load.ts",
+        "docs/content/guide/vapor.md",
         "tests/tooling/native-vapor-reference.test.mjs"
       ],
       "packetHashFields": [
@@ -11865,7 +11865,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "3ae7684c737a5c4bee88131fab056dd85f3c00abf5a3c2d1d74010e8112b4c3f",
+      "selectorSha256": "ba6c72a9f7b82406c29d791b9799e667371aeab8b1fcb47e5ee79dd23191d4d9",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -11882,8 +11882,8 @@
       "sourceKind": "tsx-explicit-include",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers"],
       "evidenceCandidates": [
-        "docs/content/guide/vapor.md",
         "builders/vite/src/plugin/load.ts",
+        "docs/content/guide/vapor.md",
         "tests/tooling/native-vapor-reference.test.mjs"
       ],
       "packetHashFields": [
@@ -11894,7 +11894,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "42cd1bb31cf1e71c0118dc5581aa20be336a7f821e080856149e0a0275c248a0",
+      "selectorSha256": "4ffdf16a027a4957a7ad6e62033b7711bf37ad2ff4ff6f7f14430364a9a74e7e",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -11911,8 +11911,8 @@
       "sourceKind": "tsx-explicit-include",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers"],
       "evidenceCandidates": [
-        "docs/content/guide/vapor.md",
         "builders/vite/src/plugin/load.ts",
+        "docs/content/guide/vapor.md",
         "tests/tooling/native-vapor-reference.test.mjs"
       ],
       "packetHashFields": [
@@ -11923,7 +11923,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "6ca1dc4e554c713afd75306ca43df8e4e5329e61525fa46b5e02770f8df28082",
+      "selectorSha256": "51f154e97bbdc2fb27f13db9af1019aa36c3b161894263ed725e5f8e6d8ac32b",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -11940,8 +11940,8 @@
       "sourceKind": "tsx-explicit-include",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers"],
       "evidenceCandidates": [
-        "docs/content/guide/vapor.md",
         "builders/vite/src/plugin/load.ts",
+        "docs/content/guide/vapor.md",
         "tests/tooling/native-vapor-reference.test.mjs"
       ],
       "packetHashFields": [
@@ -11952,7 +11952,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "8beca14e8e7dffad04ec841e2352389817c13a34336268f02fb116dc3d237f73",
+      "selectorSha256": "37333a646030d6b53f890ee156e08d405f4eedc3b821759077d04ac281a723db",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -11969,8 +11969,8 @@
       "sourceKind": "tsx-explicit-include",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers"],
       "evidenceCandidates": [
-        "docs/content/guide/vapor.md",
         "builders/vite/src/plugin/load.ts",
+        "docs/content/guide/vapor.md",
         "tests/tooling/native-vapor-reference.test.mjs"
       ],
       "packetHashFields": [
@@ -11981,7 +11981,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "1076808366d3d6fc834e4fd8d6bb76de431e9d63ef794099ec0ff6fa5a5a137e",
+      "selectorSha256": "5309c5252359e2ec947b0035df3ab97d2f49b46aaecb557f4d3e066af0dd5abc",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -11998,8 +11998,8 @@
       "sourceKind": "tsx-explicit-include",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers"],
       "evidenceCandidates": [
-        "docs/content/guide/vapor.md",
         "builders/vite/src/plugin/load.ts",
+        "docs/content/guide/vapor.md",
         "tests/tooling/native-vapor-reference.test.mjs"
       ],
       "packetHashFields": [
@@ -12010,7 +12010,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "d51d6cc5aa1a46461014fa8e3cb1c9ab00ed2a90eeeb366f622ec14fef544d65",
+      "selectorSha256": "a97564f457c4ade3a710ee9153f4a172cad27e3260fb52b439e7588471a03c22",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -12039,7 +12039,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "9c8e9da88c73920fbf953d7c1ebe9828e4b8d1732c51b29b6b87f6c7d9643ebc",
+      "selectorSha256": "358cec4257a58acd4215a77f052900721cf5d505d7441e61babb571549ae2ef9",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -12068,7 +12068,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "01c04d1ca09b317854ebc544cd675347832e2c841f2bb14c631a9b8585855e36",
+      "selectorSha256": "f4240b34c2f3e2648a1846a287389ff04f2b665d52c959f53a6392d00a72a7d4",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -12097,7 +12097,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "4bc63d81c62fc9b10d96111018e1093e4126731790e3e9e0e093dd63aaa3fd60",
+      "selectorSha256": "a647ce44704f92c676952558e695e7a7506c7b52a30525d47f6b43c059936690",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -12126,7 +12126,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "df0456a10e695f88566cb8af6233e1f9f24cff00b332ab7667b33cd253aafd05",
+      "selectorSha256": "e900b1ce559a4d31d0dddf541bccf2f46243939a9d65c3d067bb9b5544698d09",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -12155,7 +12155,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "22a0e8c17a775c990dbefb8f0414bafcb91d2b818072ba276c84e263a11e3bdc",
+      "selectorSha256": "6d9f28ce70662f0849b31a42a4e8b3339149418605b5ac1e17e56090d35dd03e",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -12184,7 +12184,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "6a3817af4c734b976695819b96f90b8086d9cce14342b5f74b6dd06db2d557e1",
+      "selectorSha256": "dbaa89bddcfc0a1fe9f58da651e2b5a33b61bceb2c32c50274cedfd23d5c89a1",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -12213,7 +12213,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "860e270175964a8a60ad251f9836cef33be35e367527a5c89bcb1901d94fdfd6",
+      "selectorSha256": "7d5bd839b3e7bf28b9c03c82f8fe2d75ff95e1182c5e43a8c308d5b489aa0223",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -12242,7 +12242,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "8d39c20eccb40121e327e72e9f328f006a96a3fda58357a2ee38bf1c388234c3",
+      "selectorSha256": "0f539012b8bc5a3f4ab6a483ebde774af0f5fbaaa638487dc017b25dbcbe1080",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -12271,7 +12271,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "4fd8fe8e9b08cb0bfd21a978e825b37633eb16c10598c52dafdb95aff9c2e4a7",
+      "selectorSha256": "4e625f47d7eefac7706d8f7aa427aa2f758ce8dbf961ab1a5c449125a405e920",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -12300,7 +12300,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "125e0d33f9197204f676ca19eefe15089f9d49295f96790468f5df464263fd66",
+      "selectorSha256": "9e6e5f9057ed46362e18f20cae44d2b7a5bfa1631746cd37edecf39febfcb549",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -12329,7 +12329,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "0696a6471244ff2d64212aacb4fb1b0c84d900400647b11545de134f2e70b850",
+      "selectorSha256": "21f604e3cfa3bbb320549cc38d479cc942d831c57f64024083d08bd6feaa5a26",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -12358,7 +12358,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "72a8c3c0aba372718534ac003c4443a4c9e22381e0110222a4d110c92b925c29",
+      "selectorSha256": "a65b6864366cc607c90dd15b3e999cc172969a67e275c78449caac3688a9d266",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -12387,7 +12387,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "05420ac12b76f821a4f7fffc86b48d2b675e35ee3a9f0d4b255bfc13d569b854",
+      "selectorSha256": "3755b884df9f4946222406b770489c2a261062f11818df45f44a00f29560716a",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -12416,7 +12416,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "12356598a4ef629f7d466b4649c58793f731b954710e76cf623ddc5f6368aa89",
+      "selectorSha256": "4da56e0cbd71677e2a5f6c9902cba26f867b4f882ed1a19946ba8acc3b8f264f",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -12445,7 +12445,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "478e267611c389ee66ac31f5012c24d14c9a64f8fa0eff8223ef08d886e7305f",
+      "selectorSha256": "b88cf8ea1354720e09d3c48969350c6eb0e860cb07cc91d082e6f99c976ad707",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -12474,7 +12474,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "8f94c6d542bb7a12939782a7704a6fac5e623c0573aaa14d5e86c3e1103546f7",
+      "selectorSha256": "fe9983751f0309dd8c412d961ce82e4ac0a26f06f3ce91b6067f0174aa454497",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -12503,7 +12503,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "af735992a5f4a47ce79e0c2274583bbf5898c4cfa3c36cd5fd0dd202a8416912",
+      "selectorSha256": "c6da61717552c3c2608acebb275c2f981af0104d561277f0e218c526f316b398",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -12532,7 +12532,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "9d12df7b9b300e9fc85cad0a3cd852b48f4ec80b1ea0dde16c9571cb1fc6e9bb",
+      "selectorSha256": "b0cfe15e14d19fa09bea9fae77a1a756e424e4bff4e6a20b4e6d38f7d17fdda6",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -12561,7 +12561,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "73029623a0abf5106279b517b02717b2b34c0e8091d2f6b3023e84f0478f3556",
+      "selectorSha256": "b1bfa41d817700e3c652a24cf006cf2ffefebf25dd045801bb203e11274f442d",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -12590,7 +12590,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "c1e8931f5b6c039dc0eb85cc9ac84d5736a49744f30c2b327fa75ef3b6c67085",
+      "selectorSha256": "08bd363e11bb179daf224dc3bb7e2d53c1755c2fef11e5f12dcab47f8ec5a553",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -12619,7 +12619,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "57cc876100100520b7eae0841568d13d0baf848665e9108e21fb3334aade4e3a",
+      "selectorSha256": "3ab2102b4349e4d43b586428bb49f8b882bc45610ebce7c6274a5f1da67ad83d",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -12648,7 +12648,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "dd899199c42fcd51cbe10f72f0acffd5fc7cd233c5b502de57fc60f8ecf023d1",
+      "selectorSha256": "7d2e5b0f7410cb694ee43a714d6f91e78b51144bd4534099728c861f8dfce3e1",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -12677,7 +12677,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "d0e9024422bc6599a8492ca2fbc4bfcb3f0fdfcaeb5ea20a1ef5fde2689e84fd",
+      "selectorSha256": "f2a9e0dbe2298b6a1a410be4ad2a2f8ec811269dd8d052dcf412e4c3b65e1860",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -12706,7 +12706,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "cb2f4e04c6ea0208d7e56c5f5ded7fdbb56fa21ec7194ca7a91debdec68d5737",
+      "selectorSha256": "5a27eb7c0b2ea763ea1542fb8bdcc698833ca780cf35e364183b56dea8b31561",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -12735,7 +12735,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "609bc12fe7be62f031f90adce5e218d1b070f88d1eafd51daca6720d74efab0a",
+      "selectorSha256": "4a3f17e4594eed113de92626ae5772b475d96c8f5e809e15350314304b3a138e",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -12764,7 +12764,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "4cc13fbeada78b4d37800a950475ca8e8ecce100fe36839829463850a35cfba0",
+      "selectorSha256": "117bbffc3a8b18496ac9db004141558b38c51d2e2925140e6d7b64189e530a19",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -12793,7 +12793,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "0b0fd3ac74f170a543b2542b38a1e03c43e40aad6bc6209359b111eebe2f3ff7",
+      "selectorSha256": "443e9c3c73932dc4241e743f440615dfdd30efe79e20b41e7c6379d82cc8cabe",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -12822,7 +12822,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "0bbab5b82ed98a0be1ca314eabff1d7656693ad19986becbfbe9ed6195048ffa",
+      "selectorSha256": "2c5db3b913de579b733e9d8365288500d57327625cc439d1d3689aeb94ce6537",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -12851,7 +12851,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "b1a0bc9ab59aa2a53c9fa70c76d50904f6e66b135b9142f3b9cc90495f3f62d9",
+      "selectorSha256": "0ff0a5d8ea0a8cff3028b141c64c6ade33fc2ef4b05876642c952a9c5b9a74c1",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -12880,7 +12880,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "b8ab9ea17b26a12c47f14c5b5b000131568487cc1bb66e0b8f6b43af99c3eccc",
+      "selectorSha256": "187fb69f339afbec8fe704b55f5bb0a309b13a5cc259aea989991cb0f65ebd81",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -12897,9 +12897,9 @@
       "sourceKind": "jsx-explicit-include",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers"],
       "evidenceCandidates": [
-        "docs/content/guide/jsx.md",
         "builders/vite/src/plugin/load-jsx-passthrough.test.ts",
-        "builders/vite/src/plugin/load.ts"
+        "builders/vite/src/plugin/load.ts",
+        "docs/content/guide/jsx.md"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -12909,7 +12909,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "44af73fc43bc4c9b6ef46f9af8e38f5e8d81ec73710fe3c0d45b7708095e1a83",
+      "selectorSha256": "d4268a92b859d1e57e779f8dfb67bce650adfce49aa4b20085f200ea7b4fa55a",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -12926,9 +12926,9 @@
       "sourceKind": "jsx-explicit-include",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers"],
       "evidenceCandidates": [
-        "docs/content/guide/jsx.md",
         "builders/vite/src/plugin/load-jsx-passthrough.test.ts",
-        "builders/vite/src/plugin/load.ts"
+        "builders/vite/src/plugin/load.ts",
+        "docs/content/guide/jsx.md"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -12938,7 +12938,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "45c515f265a1aa21f66056b631a7020350769ee8f25e76dccb13c8ba8535d40d",
+      "selectorSha256": "26f7a01070a7a1f0c05e871ed324c03fdb96ad13999daf916016d1ee3307e035",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -12955,9 +12955,9 @@
       "sourceKind": "jsx-explicit-include",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers"],
       "evidenceCandidates": [
-        "docs/content/guide/jsx.md",
         "builders/vite/src/plugin/load-jsx-passthrough.test.ts",
-        "builders/vite/src/plugin/load.ts"
+        "builders/vite/src/plugin/load.ts",
+        "docs/content/guide/jsx.md"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -12967,7 +12967,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "6eb0b62a8fd3fa99d1b3f2b60f76e370a6d77c11c074ef38634ba59070eadcd0",
+      "selectorSha256": "53e48f30374a099a8bdf7ad6e29cc26b6fce2184f0d6227af79d1d7a28996502",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -12984,9 +12984,9 @@
       "sourceKind": "jsx-explicit-include",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers"],
       "evidenceCandidates": [
-        "docs/content/guide/jsx.md",
         "builders/vite/src/plugin/load-jsx-passthrough.test.ts",
-        "builders/vite/src/plugin/load.ts"
+        "builders/vite/src/plugin/load.ts",
+        "docs/content/guide/jsx.md"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -12996,7 +12996,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "cb77c209c8be8f653833ee27f18246283dcd378d4cd423f8cb26a525e2814ca2",
+      "selectorSha256": "b4c65eb54ec16f5dccfa218cfbfa3ef296a163f2adeeafb47d3d3d6f56659723",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -13013,9 +13013,9 @@
       "sourceKind": "jsx-explicit-include",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers"],
       "evidenceCandidates": [
-        "docs/content/guide/jsx.md",
         "builders/vite/src/plugin/load-jsx-passthrough.test.ts",
-        "builders/vite/src/plugin/load.ts"
+        "builders/vite/src/plugin/load.ts",
+        "docs/content/guide/jsx.md"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -13025,7 +13025,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "593dc0ee1d4c62412ddbb67fbdf96b524b17c2429975039559875d8cbae5f086",
+      "selectorSha256": "25dd46d8fd8a32308bb59fe70fcf7c5e13b3d22b1ab52a7dd97270d375ecf02f",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -13042,9 +13042,9 @@
       "sourceKind": "tsx-explicit-include",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers"],
       "evidenceCandidates": [
-        "docs/content/guide/jsx.md",
         "builders/vite/src/plugin/load-jsx-passthrough.test.ts",
-        "builders/vite/src/plugin/load.ts"
+        "builders/vite/src/plugin/load.ts",
+        "docs/content/guide/jsx.md"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -13054,7 +13054,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "65ae3acfbff5671cf60c15f50c1cf692a853cf716cd272ba67d82a1c2bbfe613",
+      "selectorSha256": "70cf7190803ecb7d9f05a6fb821e154ecc1f6f343f4ce55316d065f72ebf0f58",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -13071,9 +13071,9 @@
       "sourceKind": "tsx-explicit-include",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers"],
       "evidenceCandidates": [
-        "docs/content/guide/jsx.md",
         "builders/vite/src/plugin/load-jsx-passthrough.test.ts",
-        "builders/vite/src/plugin/load.ts"
+        "builders/vite/src/plugin/load.ts",
+        "docs/content/guide/jsx.md"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -13083,7 +13083,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "da0914ecbec680748420f3664ca6e2d4225cd115c0da2e0e73660eea70621451",
+      "selectorSha256": "89fa90971d429491d7a498ae4c9ce594b3ba7e71b6a4859aab080c5e4e2a28b2",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -13100,9 +13100,9 @@
       "sourceKind": "tsx-explicit-include",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers"],
       "evidenceCandidates": [
-        "docs/content/guide/jsx.md",
         "builders/vite/src/plugin/load-jsx-passthrough.test.ts",
-        "builders/vite/src/plugin/load.ts"
+        "builders/vite/src/plugin/load.ts",
+        "docs/content/guide/jsx.md"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -13112,7 +13112,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "fc4fa7ee5bf7df6e4bdfdf99349086263bfd11afd066ceda7d49fe98770f8bed",
+      "selectorSha256": "4ba1ccc6ca0a668f4d9dc1eef456e80f8d489b196d857d2739b0ec18328085bd",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -13129,9 +13129,9 @@
       "sourceKind": "tsx-explicit-include",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers"],
       "evidenceCandidates": [
-        "docs/content/guide/jsx.md",
         "builders/vite/src/plugin/load-jsx-passthrough.test.ts",
-        "builders/vite/src/plugin/load.ts"
+        "builders/vite/src/plugin/load.ts",
+        "docs/content/guide/jsx.md"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -13141,7 +13141,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "2eb953efdd993330eaa8a24283e573f12816d7f7565acdc3511e40969af4b7a8",
+      "selectorSha256": "1c6e6fd8b150445f5e930d609fd322abf4c1a7346d945744ebc7e213cba91395",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -13158,9 +13158,9 @@
       "sourceKind": "tsx-explicit-include",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers"],
       "evidenceCandidates": [
-        "docs/content/guide/jsx.md",
         "builders/vite/src/plugin/load-jsx-passthrough.test.ts",
-        "builders/vite/src/plugin/load.ts"
+        "builders/vite/src/plugin/load.ts",
+        "docs/content/guide/jsx.md"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -13170,7 +13170,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "aaef085761dbdf4945a2f42e5b9a5429f567f528bb0f89bf91eb0f3ae1a5529a",
+      "selectorSha256": "4b29e5f46c94d032bcfb4bd3a524fd68a401b46f44cc421c7a10b64823ca0162",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14069,7 +14069,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "9e6d2d39a8694b9af1a5d96112c6b347cf6e5b737ceecb4e08f39b7197e7e562",
+      "selectorSha256": "76ba2962292e139d15e71d8862bbfc28ac32d7778750e07e072e99dbd7b5ce24",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14098,7 +14098,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "3c4dd1ba88937ee8941f021959e2a007a31c3ae4f9ad2fbf41d93bce4e69952e",
+      "selectorSha256": "f462bfe02569075a16f3afa7c7faa058e8d405435a920a96aa04fa1a0e997e1b",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14127,7 +14127,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "fef9766ef32eaad252a05e64f4fddb56a86cad92bb52bd03fad1b91e725f4c58",
+      "selectorSha256": "0efc2e12e27b70526cf4a0bd1da21b31d981c8ea8d1ffdfbbe5ea0242bc0e511",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14156,7 +14156,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "d2f58cfa5b6d38f2ba0e5b1faa13288396ee1ad8fa3ba2306e71e2088fdb1a9f",
+      "selectorSha256": "daefaf166291f533cb57fce825bed8fd22d02bb441d565f5feb5a567f0d4f37d",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14185,7 +14185,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "0e8112993dfb724d6c0ca001de1d1b5a7c25b287fe16697f5626ba73cfd3d668",
+      "selectorSha256": "8f3a909bc1c80d41ddf8d487a681449b0bde14b07ab49e170add0a80fc33bd6e",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14214,7 +14214,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "d9536e6ba91c7d60aada14d0c03204d2d7fcc92d716b36d51b439b6a30f3f592",
+      "selectorSha256": "ae4df4cce9bf7216d489bebd184156b2970a9cd353492b1cf3c23ba34ffc5ebc",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14243,7 +14243,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "0bb70532e310c3712706c6d14f3439186629e1510407a4b0822b92105b913458",
+      "selectorSha256": "ff7b85897a63573614f0619ec59aa319a53a1c0f7ed6c772013a849b515567ce",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14272,7 +14272,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "d7acc1c0f95dd8b77880ff89c08aeac17158a6beee2e2ab127b3032e925f6b54",
+      "selectorSha256": "e7e529a2acd9465da833f3c313f0f43d5e32d83e13625653a195bce646037730",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14301,7 +14301,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "2c893958b16819eb5c5f78190cbe4bfbc9b03440acf587b9170cc821426b0d31",
+      "selectorSha256": "3a55f79f67d5293801469fa2c4796741e611ede19950b65e8c02d118b126b1f3",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14330,7 +14330,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "c57ea9e8c6f7049c5ca0411a1a1fe391301ce1a793c71fa1659762821c879eab",
+      "selectorSha256": "16f98168e581159b02c0c05299323bd6fce8c97f1aa8347e348fccfc8f262316",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14359,7 +14359,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "65378bcbf29a18b9d01a21c4bafcc298294e43c9332a19943baaea1c6d5e003e",
+      "selectorSha256": "cb5ca6df1d3e014c31e23d6e91684c4a0493235aed71c16aae3d14a07f467eca",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14388,7 +14388,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "be95b2a84e69012acbfe9f413f73c8440f91d0b7f1dfe0be71c02855d643718b",
+      "selectorSha256": "ad88298d9dc89d9210970838c3d0d6386a60f522da88a4ccca7fb6ca3a691b77",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14417,7 +14417,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "cbcb7ec04e535f6246ac4b3a63fad0f9ccf630bbeba26f75c5cb5175032792b3",
+      "selectorSha256": "c94433f5e67570511e4f02205f808525d4b5969cbe30119c71f0f8c14ff20323",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14446,7 +14446,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "cba377ccf38eedf25917d83e38cc2868d0b9a6d7445b062b13112eba1c20fa4d",
+      "selectorSha256": "6ade5abd55037fb65dda9f88a0bdf943c35eaae2c90bf027bd14dbb07ef3aec1",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14475,7 +14475,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "2cd04e3a9d5160ea7415c6344e9a6f77438f369bb9f706c9debecf0f612937b5",
+      "selectorSha256": "f6c5730e409d095f7773a7133fd63ed15c55e2f51d0e6b3d07a517e2a08d0c96",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14504,7 +14504,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "a163068bc260bc6d5b423b9e8ffc8f994e4199bffec19377c48263d13f638f29",
+      "selectorSha256": "74aaaa81402ac15b93169ad47e32af61c5a821d16b7035b97c54cc4d32a5aaf5",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14533,7 +14533,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "b69208b7f7d4ca5c98f850577032db26dc9f5adc9436da314ac12ca9ddee6682",
+      "selectorSha256": "2521a8558887752ed7b525e085492a32d3d188031f10d6521515b3332b2efcf7",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14562,7 +14562,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "c08676973a8591b1572620f442fe63dff1f1095a5cd0a627a6d0cfeb67b5819b",
+      "selectorSha256": "2ab489bea7e60c014678f5f647b13fc60b5e6506a030f399ff80d82a0b5524fb",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14591,7 +14591,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "e31b9a8f2ef2611318a6f24ee98a178df60755fd7248d88d39ce0302b908a597",
+      "selectorSha256": "65167763d749f9b8458d31d494ed8c4dcbdfa2f6a32226199a391985fa5d4339",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14620,7 +14620,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "5128e20a1afa38afe83afa801feafb04879d05ffeb75b0407c061d2b56d3f33f",
+      "selectorSha256": "ef803656e1cb91f4646267097fa2e7ca99b82d31dd15de8fcd30974d23c18297",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -15809,7 +15809,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "1f0865fee1b7d6c8c6d84a05366f89f99f2dbe9a010d44aa286ff39290a38051",
+      "selectorSha256": "50d067fe3b2625819f01cb93dcfe3b038f117689d6057e33c60244e6203b36a9",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -15838,7 +15838,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "ca303654f93775777225a507257b8c1456d9e0d629a36e5eabf24f60238b13d7",
+      "selectorSha256": "512e91f1d4fd93dd43dba27e32556b6608afa05ce3f880674f71200196649718",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -15867,7 +15867,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "74b80e818695741dac5ac4bed4c9a4d8688ddb5e153154221c0f44625bee037f",
+      "selectorSha256": "a223a15f447568de321f9c7a7fc7c97f1e65d51e3f77dc7f047ce5f0d8458a1f",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -15896,7 +15896,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "f538cf52e7932bde69c753435ddfa462a6262747197d3ec0d119454e3b033751",
+      "selectorSha256": "afa4c3bce15af2cdd322820cabdf5da943190cc19c4d03368d14da8835bf10fa",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -15925,7 +15925,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "bf53a62e6dcfc75a3871209f01f95af3ce7efb6e1adbf09de232fd9fb8efdd0e",
+      "selectorSha256": "e1864f269e878eea9f625e24b11c7899df8b3cc710bbaf7cda2a2d6d3234977a",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -15954,7 +15954,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "3a9e68fe41ebcce0191f487bf1c4e6ae5f59bf676b497351bd739d30f866e24e",
+      "selectorSha256": "e324b58a8ee01b51165050c1cbdb7790b3985012d812d340a7a4dddd70059fe3",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -15983,7 +15983,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "dcffa322d031b2c67809804eca3b1896fe4d34fe49b3bcfbd94c1f0891c59ddf",
+      "selectorSha256": "2bd80d51799297fd19d33a252f03658c24f0d30c523b49d0f1c7ef6d9efd834f",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -16012,7 +16012,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "4ba7968dbfb68010bebb04a1c499d29336d17669c79a167421891bfedd57c1c7",
+      "selectorSha256": "e4418f88fe6cfcbce40d1ffecd734022983bd4579035d94fbad519706479d2a8",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -16041,7 +16041,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "195e6e51b6b5bb888eb5e646f20e57b0b5f176d49680ea4075037ced8a4d6bcf",
+      "selectorSha256": "54adb07114472ff7295f00ec2fa970b98a61ca0afe828aa00a71f652129a277d",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -16070,7 +16070,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "34e234e447999a3a256d3473baeb9ff795ec07fde4f0f17186d300799803078e",
+      "selectorSha256": "eb491f11f063d6bd5066952c8529fa7a34d5312ae556a7a6d76442d4681b46e4",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -16099,7 +16099,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "2a96161cd2fc1544d56bb0f32574258cecd75eaedc451be5e39d13909c75ae24",
+      "selectorSha256": "e0406e097b1ad32801704313ac08ef85e62a574af18571ab9471a07914b2cab4",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -16128,7 +16128,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "b2229f47500f4471a5dc49e0c9341b8613d36774a599e1deaeb3c1634b86bd46",
+      "selectorSha256": "7e227e21a9e0d3250063e3f66bb66a855262482db4d48540f6c5f088fe12cda2",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -16157,7 +16157,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "247cda1c0083b91ed67a4c39a481b8dfea955db7d64f4f8ae9c6fc88fe089154",
+      "selectorSha256": "157f17db6ef8010ed897bf0ad903d62e32eab4cb07d55b939d43544773dd8047",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -16186,7 +16186,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "70986d3cb54a9f44f6aecccd719a72c0715c21268fee1fe91581d5615090c65a",
+      "selectorSha256": "3c5a096eb862a6365d86cd23c3899d80fac7cb88e9ae3ecc3ca5d648fe695485",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -16215,7 +16215,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "21717465ef41bb9002d3264c0cc983e0e9f226c456e63eb8b1bddbd4117f2c0d",
+      "selectorSha256": "8653c2cb25eacc117a890048ab800fa74d9a7b61b60de25147597ee1be146e38",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -16244,7 +16244,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "5ca9737a2b1516cb2f58eef66d790fd86267fc9b24e9a90d80e68894c2b5b2c1",
+      "selectorSha256": "6155643daed038fb791e2e23bbc5283e7638708c1c10d8e75b240f935ba91b5d",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -16273,7 +16273,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "898a073b867b70bcda45313a1a2d7e3999a526b6ffb2a0033a92f0ad06306c65",
+      "selectorSha256": "8576524fbbab8f44d174e86a50f868cb2460b35bb498b615d875a65463a67e68",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -16302,7 +16302,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "c9137998e71327292904a0c691d640dd2420d165cbf4ad45cef15d78445b0843",
+      "selectorSha256": "54a49d6390d2ce4548826571ac68d73321b1bf73e9391f378154ef7788430ad3",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -16331,7 +16331,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "8d6f498c433b8987618d46d3c6e43b357bff079affa27441daed16ac8e5accd5",
+      "selectorSha256": "d2bfbf0cee8e4453e8259fa40da87a3d9fed9221e5e0dc0df1875fd3d0104dd8",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -16360,7 +16360,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "5f39502d69d709972fb90fd56e96ba31813bf09bc23ed7be6cc6c371b0628206",
+      "selectorSha256": "2b23147c177dac99db3e31d6e5e5470c949d065d3217296479645435db6bcd54",
       "qualification": "unbound",
       "receiptIds": []
     }

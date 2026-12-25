@@ -24,24 +24,24 @@ const beforeSource = "a93e78147b0990c813e965a7868b32dda341eb77";
 const helperPairs = [
   [
     "tests/performance/support/warm-type-backed-empty-vue-star-host.ts",
-    "a22b7867e7a854cb387b637c8b1959e17577e8631a4579d3fbd3ecc8cc2af99d",
+    "4668a48d816279308c341ff3a7c839dc39ea129a2901b0484b65f4905e00386b",
   ],
   [
     "tests/tooling/warm-type-backed-empty-vue-star-host.test.ts",
-    "452a525549cc1842c741825beb877ee9d8dc25a3b036ca306a81fd9af005d270",
+    "3dc6a16c6e9869302858df257d21e2e2b03acdc13606460bd7849d9d9ce28fc2",
   ],
   [
     "tests/performance/support/warm-type-backed-empty-vue-star-listing.ts",
-    "34bf489a6a259ae137adcddfc9f3af2e934a0c2c6cbd057e7546ca064e09481d",
+    "6e7941072788c2fad4e678d5edd6d4abb5b8e3b87ad53b85c198a6e78d8af801",
   ],
   [
     "tests/performance/support/warm-type-backed-empty-vue-star-listing-singleton.ts",
-    "3eb1ac8d51fcc18bdcf955060329859f01cade0a8c71f3d6a87c142355d554c5",
+    "ec0fc623eb66eab0df4015d6bfe70cf106d53d427f395c0c1e7d39d060f899f6",
   ],
 ] as const;
 const clauses = [
   'import { qualifyEmptyVueStarHost } from "./warm-type-backed-empty-vue-star-host.ts";\n\n',
-  '  const emptyVueStarHost =\n    enabled &&\n    digest("before", "tests/performance/support/warm-type-backed-empty-vue-star-host.ts") ===\n      null &&\n    digest("after", "tests/performance/support/warm-type-backed-empty-vue-star-host.ts") ===\n      "a22b7867e7a854cb387b637c8b1959e17577e8631a4579d3fbd3ecc8cc2af99d" &&\n    digest("before", "tests/tooling/warm-type-backed-empty-vue-star-host.test.ts") === null &&\n    digest("after", "tests/tooling/warm-type-backed-empty-vue-star-host.test.ts") ===\n      "452a525549cc1842c741825beb877ee9d8dc25a3b036ca306a81fd9af005d270"\n      ? qualifyEmptyVueStarHost(production, alreadyQualified, digest)\n      : null;\n',
+  '  const emptyVueStarHost =\n    enabled &&\n    digest("before", "tests/performance/support/warm-type-backed-empty-vue-star-host.ts") ===\n      null &&\n    digest("after", "tests/performance/support/warm-type-backed-empty-vue-star-host.ts") ===\n      "4668a48d816279308c341ff3a7c839dc39ea129a2901b0484b65f4905e00386b" &&\n    digest("before", "tests/tooling/warm-type-backed-empty-vue-star-host.test.ts") === null &&\n    digest("after", "tests/tooling/warm-type-backed-empty-vue-star-host.test.ts") ===\n      "3dc6a16c6e9869302858df257d21e2e2b03acdc13606460bd7849d9d9ce28fc2"\n      ? qualifyEmptyVueStarHost(production, alreadyQualified, digest)\n      : null;\n',
   "    ...(emptyVueStarHost ? { emptyVueStarHost } : {}),\n",
 ];
 const sha = (body: Buffer) => createHash("sha256").update(body).digest("hex");
@@ -141,7 +141,7 @@ export function retainedHostBeforeEmptyVueStars(read: Read): Buffer {
   assert.deepEqual(Buffer.from(inverse), actual);
   const singletonClauses = [
     'import { qualifyEmptyVueStarListingSingleton } from "./warm-type-backed-empty-vue-star-listing-singleton.ts";\n\n',
-    '  const emptyVueStarListingSingleton =\n    enabled &&\n    digest(\n      "before",\n      "tests/performance/support/warm-type-backed-empty-vue-star-listing-singleton.ts",\n    ) === null &&\n    digest(\n      "after",\n      "tests/performance/support/warm-type-backed-empty-vue-star-listing-singleton.ts",\n    ) === "3eb1ac8d51fcc18bdcf955060329859f01cade0a8c71f3d6a87c142355d554c5"\n      ? qualifyEmptyVueStarListingSingleton(production, alreadyQualified, digest)\n      : null;\n',
+    '  const emptyVueStarListingSingleton =\n    enabled &&\n    digest(\n      "before",\n      "tests/performance/support/warm-type-backed-empty-vue-star-listing-singleton.ts",\n    ) === null &&\n    digest(\n      "after",\n      "tests/performance/support/warm-type-backed-empty-vue-star-listing-singleton.ts",\n    ) === "ec0fc623eb66eab0df4015d6bfe70cf106d53d427f395c0c1e7d39d060f899f6"\n      ? qualifyEmptyVueStarListingSingleton(production, alreadyQualified, digest)\n      : null;\n',
     "    ...(emptyVueStarListingSingleton ? { emptyVueStarListingSingleton } : {}),\n",
   ];
   for (const clause of singletonClauses) {
@@ -156,7 +156,7 @@ export function retainedHostBeforeEmptyVueStars(read: Read): Buffer {
   const listingImport =
     'import { qualifyEmptyVueStarListingHost } from "./warm-type-backed-empty-vue-star-listing.ts";\n\n';
   const listingGuard =
-    ' &&\n    digest("before", "tests/performance/support/warm-type-backed-empty-vue-star-listing.ts") ===\n      null &&\n    digest("after", "tests/performance/support/warm-type-backed-empty-vue-star-listing.ts") ===\n      "34bf489a6a259ae137adcddfc9f3af2e934a0c2c6cbd057e7546ca064e09481d"';
+    ' &&\n    digest("before", "tests/performance/support/warm-type-backed-empty-vue-star-listing.ts") ===\n      null &&\n    digest("after", "tests/performance/support/warm-type-backed-empty-vue-star-listing.ts") ===\n      "6e7941072788c2fad4e678d5edd6d4abb5b8e3b87ad53b85c198a6e78d8af801"';
   const listingCall =
     "qualifyEmptyVueStarListingHost(\n          production,\n          alreadyQualified,\n          digest,\n          qualifyEmptyVueStarHost,\n        )";
   for (const [after, before] of [

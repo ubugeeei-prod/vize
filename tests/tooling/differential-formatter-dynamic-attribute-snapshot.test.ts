@@ -33,7 +33,7 @@ void test("original historical input and Git golden remain exact beside the exte
   assert.equal(snapshots.current.length, 203);
   assert.equal(
     sha256(fs.readFileSync(path.join(root, directory, "prepared-manifest.json"))),
-    "580ed02946a3e1a9ade2f7b968a0894f7a1ddf28ae93cc7e73c11fc89669665d",
+    "412c60fa7e337f67f8e7f44111a1bc79ac962d33134ff8865aacadd69c75a249",
   );
   const prepared = loadFormatterApiManifest(
     path.join(root, directory, "prepared-manifest.json"),

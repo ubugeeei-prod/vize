@@ -72,8 +72,8 @@
     "fixtureSource": "01775187e97a99382367b7c833b825749185eaae",
     "packet": {
       "path": "compiler/sfc/tests/fixtures/fix-history/dual-script-import-bindings-10903.official.json.txt",
-      "sha256": "7a2afded73368d29420f319e5fd4035b35c049a8b37dce9ad67de088bcd4b6d1",
-      "bytes": 49320
+      "sha256": "84f7f29867e0b28fa095079838b7c89d2fad3c06e14d4dc4237d41267f0ba44e",
+      "bytes": 49325
     },
     "dependencyLockArtifact": {
       "id": 12773925777,

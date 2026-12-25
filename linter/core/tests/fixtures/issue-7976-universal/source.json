@@ -66,7 +66,7 @@
     },
     {
       "path": "linter/core/tests/fixtures/issue-7976/source.json",
-      "bytes": 3117,
+      "bytes": 3113,
       "sha256": "b06ce9901ebe359f7aa29aba4a4a8851fe093ceb27552219ed82e352ef50820f"
     },
     {
@@ -76,8 +76,8 @@
     },
     {
       "path": "linter/core/tests/fixtures/issue-7976-global/source.json",
-      "bytes": 2783,
-      "sha256": "fc9ad3f22e990518704f0f58122f80b8e8f0600b74be7b7d37f25061999ecf85"
+      "bytes": 2761,
+      "sha256": "3ca3d7f01851c91377d236fbff418382bb1824c757776d327c40c84d0a430d26"
     },
     {
       "path": "linter/core/tests/fixtures/issue-7976-compound/cases.json",
@@ -86,8 +86,8 @@
     },
     {
       "path": "linter/core/tests/fixtures/issue-7976-compound/source.json",
-      "bytes": 3372,
-      "sha256": "000ac17f47ac29adf3d7556e3151d809e22c3bbb34c9f2b774425a275eb70d62"
+      "bytes": 3346,
+      "sha256": "19d4603b8fd212f31c36e421f4e4b5fe0f4f9f3f6f335fe08196373bf39d458d"
     },
     {
       "path": "linter/core/tests/fixtures/issue-7976-compound/semantic-transitions.json",
@@ -101,7 +101,7 @@
     },
     {
       "path": "linter/core/tests/fixtures/issue-7976-type-aware/source.json",
-      "bytes": 720,
+      "bytes": 714,
       "sha256": "71cca1d2dd04b52ece2dbf719cb5d18cca22259aad6b142290d42bd8fa5c6cad"
     }
   ],

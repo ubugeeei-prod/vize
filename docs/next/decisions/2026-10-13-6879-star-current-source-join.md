@@ -11,7 +11,7 @@ when the old component guard received the new NoMutating props-deep wrapper.
 These were source-contract failures, with no new native semantic attribution.
 
 Restore the shared helper to the complete raw main body (11,091 bytes, SHA256
-`400849982d8f0a9f459286013dcba6f9ccce85b7dbd0d4a65dd1a718fb9d8fb2`).
+`064d74924f88c7dcfc09cb20e9812abb7996e88b3ba949da348e09967de01048`).
 NoMutating's complete323 rows, helpers, callers and original capsules remain
 unchanged. The dedicated Star source law first authenticates its complete290
 current bodies and actual323 physical and committed NoMutating bodies. Only

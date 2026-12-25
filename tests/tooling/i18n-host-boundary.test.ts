@@ -3,59 +3,13 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
-import { withoutHostRuntimeReferences } from "./support/davinci-host-imports.ts";
-import { i18nHostImports } from "./support/davinci-i18n-host-imports.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const source = (file: string) => readFileSync(new URL(`../../${file}`, import.meta.url), "utf8");
-const forbiddenStorage = /\bvize_carton::|use vize_carton\b/u;
 
-test("every real i18n host import matches the reviewed scoped declarations", () => {
-  for (const [file, permitted] of Object.entries(i18nHostImports)) {
-    const imports = source(file).match(/^\s*(?:pub use|use) vize_carton::i18n::[^;]+;$/gmu) ?? [];
-    assert.ok(imports.length > 0, file);
-    assert.deepEqual(
-      [...new Set(imports.map((line) => line.trim()))].sort(),
-      [...permitted].sort(),
-      file,
-    );
-    for (const declaration of imports) {
-      for (const path of [file, file.replaceAll("/", "\\")]) {
-        assert.doesNotMatch(
-          withoutHostRuntimeReferences(declaration, path),
-          forbiddenStorage,
-          file,
-        );
-      }
-    }
-  }
-});
-
-test("i18n host allowance rejects storage, unreviewed catalog types and grouped escapes", () => {
-  for (const file of Object.keys(i18nHostImports)) {
-    for (const unreviewed of [
-      "use vize_carton::String;",
-      "use vize_carton::{String, i18n::Locale};",
-      "use vize_carton::i18n::{Locale, String};",
-      "use vize_carton::i18n::Message;",
-      "use vize_carton::i18n::*;",
-      "use vize_carton::i18n::translator_storage;",
-    ])
-      assert.match(withoutHostRuntimeReferences(unreviewed, file), forbiddenStorage, file);
-  }
-});
-
-test("each i18n import remains forbidden outside its reviewed source host", () => {
-  for (const declarations of Object.values(i18nHostImports)) {
-    for (const declaration of declarations) {
-      for (const file of [
-        "next/l2/src/lint.rs",
-        "language_tools/server/src/server/state/config.rs",
-      ]) {
-        assert.match(withoutHostRuntimeReferences(declaration, file), forbiddenStorage);
-      }
-    }
-  }
+test("the message catalogs build on the shared library alone", () => {
+  const manifest = source("shared/i18n/core/Cargo.toml");
+  assert.deepEqual(manifest.match(/\bvize_(?!i18n\b)\w+/gu), ["vize_shared_lib"]);
 });
 
 test("all Rust sources retire the L0 locale/global catalog while retaining its portable provider", () => {

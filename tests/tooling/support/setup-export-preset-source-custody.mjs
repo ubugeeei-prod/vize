@@ -12,7 +12,7 @@ export const setupExportRegistry = "linter/core/src/linter/script_rules/registry
 export const setupExportMembership =
   "linter/core/src/preset/snapshots/vize_linter__preset__tests__lint_preset_rule_membership.snap";
 const directory = "tests/_fixtures/differential/lint/setup-export-default-8090/source-custody";
-const manifestHash = "31a8687c56da33ff4ea46765dbe2069e132fd680ae07b8a556ff237c52b14cf7";
+const manifestHash = "7a612fc13dfe59fd50cfa31300980eacfa645e84a410cf6e04ea5777bc8d2e4b";
 const reader = (root) => (name) => fs.readFileSync(path.join(root, name));
 const matches = (bytes, identity) =>
   bytes.length === identity.bytes && sha256(bytes) === identity.sha256;
@@ -30,7 +30,7 @@ export function authenticateSetupExportPresetSourceFamily(root, incoming, read =
   assert(matches(original, manifest.incomingFamily));
   assert.equal(
     manifest.incomingFamily.sha256,
-    "6c36f18d30695c53aef1975cc2c1c3d1e852c38a81053bc47d047d882d2c6174",
+    "ea908f5de1c09c19ad59bf9f64bbbabccab676940f584fe754bb8e10f79828cb",
   );
   assert.deepEqual(JSON.parse(original), incoming, "incoming runtime family identity changed");
   assert.equal(manifest.sources.length, 12);
@@ -100,7 +100,7 @@ export function authenticateSetupExportMembership(root, incoming, read = reader(
   const bytes = read(`${directory}/membership-law.json`);
   assert.equal(
     sha256(bytes),
-    "dbd3a6af57463af536fc5d01b356b6789c0ebb3fc96d3c476c8eb10f44b808e4",
+    "07f1abf28be1e0583a25f9c822beaaf546cec8c863603162ad04688833237dea",
     "finite default membership law changed",
   );
   const law = JSON.parse(bytes);

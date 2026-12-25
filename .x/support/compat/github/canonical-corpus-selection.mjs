@@ -17,8 +17,8 @@ const inputs = [
   /^package\.json$/,
   /^(?:Cargo\.(?:toml|lock)|rust-toolchain\.toml)$/,
   /^\.cargo\//,
-  /^compiler\//,
-  /^(?:shared\/(?:carton|corsa|lib|lib_derive)|content_mapper\/typechecker|typechecker\/(?:client|config|core|generator|projector|resolver|session)|inspector\/core)\//,
+  /^(?:compiler|next|semantic)\//,
+  /^(?:shared\/(?:carton|corsa|i18n\/core|lib|lib_derive)|content_mapper\/typechecker|typechecker\/(?:client|config|core|generator|projector|resolver|session)|inspector\/core)\//,
   /^\.x\/upstream\/forks\//,
   // Pinned gitlinks, the committed fixture SFCs swept by production reach,
   // and the fixture folders the observer binaries and recorder read.

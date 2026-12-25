@@ -13,7 +13,7 @@ import {
 } from "./props-deep-source-custody.mjs";
 
 const directory = "tests/_fixtures/differential/lint/runtime-prop-defaults-8564/source-custody";
-const manifestHash = "6c36f18d30695c53aef1975cc2c1c3d1e852c38a81053bc47d047d882d2c6174";
+const manifestHash = "ea908f5de1c09c19ad59bf9f64bbbabccab676940f584fe754bb8e10f79828cb";
 const carriers = [
   "linter/core/src/linter/script_rules.rs",
   "linter/core/src/linter/script_rules/sfc.rs",

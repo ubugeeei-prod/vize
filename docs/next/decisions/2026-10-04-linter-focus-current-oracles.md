@@ -10,7 +10,7 @@ oracles. Full source Actions, protected capture and literal delivery remain pend
 ## Immutable historical authority
 
 The original input pack remains SHA256
-`bdb26c918a7deab2d335dcdb500b390b6e52daf84d111737c8150c641f793e4e`.
+`5ab754f0a882fc9c7f8eb843edf454af7909793debe985c0096daa6b132708ba`.
 Its exact fixes, parents, witness revisions/blobs, test names, source bytes,
 `test.vue`, one concrete rule and bare `lint_template` entry stay unchanged.
 All original Vue/Vapor/locale/help/severity fields remain explicit null/None.
@@ -34,7 +34,7 @@ actual executable and raw Cargo streams/probe were independently verified.
 Executable SHA256 is `ed20f95725dc9c807f781cb19e8307fa3e9b791c0159b292456bd7f9d937e2f0`.
 Receipt SHA256 is `ab4e3d96aacafcb604ca4536970151be6c5e1aac98abe1839e317ffbf3e85416`.
 The complete packet SHA256 is
-`e78a9ab7334159a940f293a74bd5d71c3063715f66d2c26fa5d8853284155cb3`.
+`736810bac683e88f986dd1c10f6cd0920a161ec47d868b837ef9a0477003c9e4`.
 It is retained as original JSON bytes in
 `crates/vize_patina/tests/fixtures/focus-history/reviewed-current-capture.capture`.
 The `.capture` carrier preserves authenticated bytes without JSON reformatting.

@@ -7,7 +7,7 @@ import { sha256 } from "./manifest.mjs";
 
 const AUTHORITY =
   "tests/_fixtures/differential/formatter-history/dynamic-attribute-snapshot-authority.json";
-const AUTHORITY_SHA256 = "f8f68bf7052a555f02ac80f3447e6f996b9ac4a1ca5dbb850f9a940abbeab6c9";
+const AUTHORITY_SHA256 = "f33295963b55ed4869204aa1fe8377e705021e9c991ab2167a4e90cb22bce37a";
 const SNAPSHOT =
   "formatter/core/tests/snapshots/history_template_dynamic_attribute_barriers.snap.txt";
 const ORIGINAL = "8ac484028f3a4bb232181ba779333777aa2cadcf6d533c327d8186bb3cc99966";
