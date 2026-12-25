@@ -66,7 +66,7 @@ test("comments and string literals are not sites", () => {
     'const label = "mkdtempSync(";',
     'const dir = fs.mkdtempSync(path.join(os.tmpdir(), "x-"));',
   ].join("\n");
-  assert.equal(countSites("integrations/a/src/index.ts", script), 1);
+  assert.equal(countSites("builders/a/src/index.ts", script), 1);
 });
 
 test("only product sources are in scope", () => {

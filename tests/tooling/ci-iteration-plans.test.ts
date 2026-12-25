@@ -155,7 +155,7 @@ test("JS workspace edges include transitive consumers and exclude unrelated grou
   assert.deepEqual(planAffectedJs(workspace, ["linter/adapters/oxlint/src/index.ts"]).groups, [
     "oxlint",
   ]);
-  assert.equal(planAffectedJs(workspace, ["integrations/deleted/index.ts"]).scope, "workspace");
+  assert.equal(planAffectedJs(workspace, ["builders/deleted/index.ts"]).scope, "workspace");
   assert.equal(planAffectedJs(workspace, ["pnpm-lock.yaml"]).scope, "workspace");
 });
 

@@ -103,6 +103,7 @@ export const inFrozenRoot = (argument: string) =>
   argument.startsWith(root + path.sep) ? frozenRoot + argument.slice(root.length) : argument;
 function linkFrozenRoot(directory: string) {
   fs.mkdirSync(directory);
+  fs.mkdirSync(path.join(root, "target"), { recursive: true });
   for (const entry of fs.readdirSync(root))
     fs.symlinkSync(path.join(root, entry), path.join(directory, entry));
   fs.symlinkSync(path.join(root, ".x"), path.join(directory, "tools"));
@@ -166,13 +167,17 @@ export function runReporter(
   const rust = sourceVersion !== "typescript";
   fs.rmSync(input.output, { recursive: true, force: true });
   fs.rmSync(input.transcript, { force: true });
-  const result = spawnSync(rust ? "rust-script" : process.execPath, [source, ...args.map(inFrozenRoot)], {
-    cwd: root,
-    encoding: "utf8",
-    timeout: 240_000,
-    maxBuffer: 8 * 1024 * 1024,
-    env: { ...process.env, VIZE_REPO_ROOT: frozenRoot, LANG: "C", LC_ALL: "C" },
-  });
+  const result = spawnSync(
+    rust ? "rust-script" : process.execPath,
+    [source, ...args.map(inFrozenRoot)],
+    {
+      cwd: root,
+      encoding: "utf8",
+      timeout: 240_000,
+      maxBuffer: 8 * 1024 * 1024,
+      env: { ...process.env, VIZE_REPO_ROOT: frozenRoot, LANG: "C", LC_ALL: "C" },
+    },
+  );
   const retainedFiles = Object.fromEntries(
     fs.existsSync(input.output)
       ? fs

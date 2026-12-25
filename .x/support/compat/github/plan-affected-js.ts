@@ -29,7 +29,8 @@ export function readJsWorkspace(cwd = process.cwd()): JsPackage[] {
     .split("\n")
     .filter((line) => line.trim() && !line.trim().startsWith("#"))
     .map((line) => {
-      const pattern = /^\s+-\s+"([^"\\]+)"\s*(?:#.*)?$/.exec(line)?.[1];
+      const item = /^\s+-\s+(?:"([^"\\]+)"|([^\s"'#]+))\s*(?:#.*)?$/.exec(line);
+      const pattern = item?.[1] ?? item?.[2];
       if (!pattern) throw new Error("unsupported pnpm package pattern; update the planner");
       return pattern;
     });
