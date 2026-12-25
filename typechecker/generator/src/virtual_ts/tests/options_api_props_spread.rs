@@ -434,7 +434,25 @@ fn options_api_type_only_template_name_anchors_only_its_emitted_shadow() {
                 vec![]
             }
         );
-        assert_eq!(output.code.contains("var Size:"), check_template_bindings);
-        assert!(!output.code.contains("void unused;"));
+        let shadows: Vec<_> = output
+            .code
+            .lines()
+            .filter(|line| line.trim_start().starts_with("var Size:"))
+            .collect();
+        assert_eq!(
+            shadows,
+            if check_template_bindings {
+                vec!["    var Size: __U<__R_Size> = (void 0) as any;"]
+            } else {
+                vec![]
+            }
+        );
+        let unused_anchors: Vec<_> = output
+            .code
+            .lines()
+            .flat_map(|line| line.trim().split_inclusive(';'))
+            .filter(|statement| statement.trim() == "void unused;")
+            .collect();
+        assert_eq!(unused_anchors, Vec::<&str>::new());
     }
 }
