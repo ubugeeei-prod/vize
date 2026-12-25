@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { CRATE_INVENTORY_PATH, releaseCrateInventory } from "./quota/inventory.ts";
 import type { ProducerCandidateRecord } from "./quota/types.ts";
+import { isPublishableVersion } from "./versions.ts";
 
 const validSha = (value: string) => /^[a-f0-9]{40}$/.test(value);
 export function producerCandidateRecord(
@@ -17,7 +18,7 @@ export function producerCandidateRecord(
     !/^[1-9]\d*$/.test(facts.runId) ||
     !Number.isSafeInteger(facts.runAttempt) ||
     facts.runAttempt < 1 ||
-    !/^\d+\.\d+\.\d+$/.test(facts.version) ||
+    !isPublishableVersion(facts.version) ||
     ![
       facts.candidateSha,
       facts.producerSource,
@@ -57,8 +58,8 @@ export function captureProducerCandidate(version: string, candidate: string, out
     throw new Error(
       "producer attestation is emitted only by actual main Release candidate creation",
     );
-  if (!validSha(candidate) || !/^\d+\.\d+\.\d+$/.test(version))
-    throw new Error("stable produced version and full candidate required");
+  if (!validSha(candidate) || !isPublishableVersion(version))
+    throw new Error("produced release version and full candidate required");
   const temp = process.env.RUNNER_TEMP;
   if (
     !temp ||

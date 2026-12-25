@@ -3,6 +3,7 @@ import { gunzipSync } from "node:zlib";
 import { readTar } from "../../../archive/tar.ts";
 import { boundedBytes } from "./http.ts";
 import type { OwnedCrateSourceProof } from "./types.ts";
+import { isPublishableVersion } from "../versions.ts";
 
 function requireValue(value: unknown, message: string): asserts value {
   if (!value) throw new Error(message);
@@ -16,7 +17,7 @@ export async function readOwnedCrateSource(
   fetchImpl: typeof fetch = globalThis.fetch,
 ): Promise<OwnedCrateSourceProof> {
   requireValue(
-    /^[a-zA-Z0-9_-]+$/.test(crate) && /^\d+\.\d+\.\d+$/.test(version),
+    /^[a-zA-Z0-9_-]+$/.test(crate) && isPublishableVersion(version),
     "crate archive identity required",
   );
   requireValue(

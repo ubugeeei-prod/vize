@@ -24,7 +24,7 @@ void test(
     fs.writeFileSync(path.join(root, "package.json"), '{"private":true}\n');
     const packages = ["oxlint@1.92.0"];
     if (publicVersion != null) {
-      assert.match(publicVersion, /^\d+\.\d+\.\d+$/u);
+      assert.match(publicVersion, /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/u);
       packages.push(`oxlint-plugin-vize@${publicVersion}`);
     }
     const installCommand = [

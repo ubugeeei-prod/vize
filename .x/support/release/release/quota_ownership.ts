@@ -4,6 +4,7 @@ import { beforeRoleFolders } from "../../repository-layout.ts";
 import type { ReleaseOwnership, ProducedCandidateProof } from "./quota/types.ts";
 import { readProducedCandidate } from "./quota/producer.ts";
 import { CRATE_INVENTORY_PATH, decodeCrateInventoryFile } from "./quota/inventory.ts";
+import { isPublishableVersion } from "./versions.ts";
 
 type GithubRead = (path: string) => Promise<unknown>;
 function requireValue(value: unknown, message: string): asserts value {
@@ -46,7 +47,7 @@ export async function readReleaseIdentity(
   originalRun: string,
   github: GithubRead,
 ): Promise<ReleaseOwnership> {
-  requireValue(/^\d+\.\d+\.\d+$/.test(version), "stable release version required");
+  requireValue(isPublishableVersion(version), "release version required");
   sha(candidate);
   requireValue(/^[1-9]\d*$/.test(originalRun), "original Release run ID required");
   const [runValue, refValue, commitValue, manifestValue] = await Promise.all([

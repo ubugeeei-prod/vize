@@ -7,7 +7,7 @@ if [[ -z "$version" ]]; then
   version=$(npm view --registry=https://registry.npmjs.org vize dist-tags.latest --json |
     node "$VIZE_CI_FILES/select-an-exact-version-and-verifier-source.cjs")
 fi
-[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+[[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z-]+(\.[0-9A-Za-z-]+)*)?$ ]]
 source_ref="$REQUESTED_SOURCE"
 if [[ -z "$source_ref" ]]; then
   source_ref="${PULL_REQUEST_HEAD:-$EVENT_SHA}"

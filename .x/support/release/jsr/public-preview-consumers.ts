@@ -2,9 +2,9 @@ import { spawnSync } from "node:child_process";
 import { copyFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { isPublishableVersion } from "../release/versions.ts";
 
 const repository = fileURLToPath(new URL("../../../../", import.meta.url));
-const versionPattern = /^0\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
 
 export interface PreviewCommand {
   readonly executable: string;
@@ -13,7 +13,7 @@ export interface PreviewCommand {
 }
 
 function assertVersion(version: string): void {
-  if (!versionPattern.test(version)) throw new Error(`Invalid JSR preview version ${version}`);
+  if (!isPublishableVersion(version)) throw new Error(`Invalid JSR preview version ${version}`);
 }
 
 /** Commands used to install and execute one immutable public release with Bun. */

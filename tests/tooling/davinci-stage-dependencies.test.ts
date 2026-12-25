@@ -126,7 +126,7 @@ test("Davinci stage crates are publishable with registry-resolvable dependencies
       if (dependency.kind === "dev" || !publishedDavinciStages.has(dependency.name)) continue;
       assert.match(
         dependency.req,
-        /^=\d+\.\d+\.\d+$/u,
+        /^=\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/u,
         `${packageName} must give ${dependency.name} an exact registry fallback`,
       );
       assert.equal(
@@ -141,15 +141,9 @@ test("Davinci stage crates are publishable with registry-resolvable dependencies
 test("Davinci fuzz harness imports stage packages through aliases", () => {
   const manifest = readRepoFile("tests", "fuzz", "Cargo.toml");
   assert.match(manifest, /^vize_shared_lib = \{ path = "\.\.\/\.\.\/shared\/shared_lib" \}$/m);
-  assert.match(
-    manifest,
-    /^vize_ir_l1_to_l2 = \{ path = "\.\.\/\.\.\/next\/l1_to_l2" \}$/m,
-  );
+  assert.match(manifest, /^vize_ir_l1_to_l2 = \{ path = "\.\.\/\.\.\/next\/l1_to_l2" \}$/m);
   assert.match(manifest, /^vize_ir_l2 = \{ path = "\.\.\/\.\.\/next\/l2" \}$/m);
-  assert.match(
-    manifest,
-    /^vize_ir_l2_to_l3 = \{ path = "\.\.\/\.\.\/next\/l2_to_l3" \}$/m,
-  );
+  assert.match(manifest, /^vize_ir_l2_to_l3 = \{ path = "\.\.\/\.\.\/next\/l2_to_l3" \}$/m);
   assert.match(manifest, /^vize_ir_l3 = \{ path = "\.\.\/\.\.\/next\/l3" \}$/m);
   assert.doesNotMatch(manifest, /^vize_(?:carton|disegno|ricalco) = /m);
 

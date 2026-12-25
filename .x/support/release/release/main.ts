@@ -15,8 +15,10 @@ import {
 } from "./crate_publication.ts";
 import {
   highestReleaseVersion,
+  isPublishableVersion,
   isUnclaimedVersion,
   nextReleaseVersion,
+  priorReleaseVersion,
   workspaceVersionFromContent,
 } from "./versions.ts";
 
@@ -106,13 +108,14 @@ export async function laggingPriorReleaseCrates(
   return lagging;
 }
 
-/** Public-registry state for the newest release tag. */
+/** Public-registry state for the release tag before `requested`. */
 export async function priorReleaseCompleteness(
   tags: readonly string[],
   npmPublished: readonly string[],
   query: CrateVersionQuery = queryCrateVersion,
+  requested?: string,
 ): Promise<PriorReleaseCompleteness> {
-  const version = highestReleaseVersion(tags);
+  const version = priorReleaseVersion(tags, requested);
   if (version === null) return { version, incomplete: [], lagging: [] };
   return {
     version,
@@ -141,8 +144,14 @@ export function cadenceRegistryDecision(completeness: PriorReleaseCompleteness |
 async function priorReleaseIsComplete(
   tags: readonly string[],
   npmPublished: readonly string[],
+  requested: string | undefined,
 ): Promise<boolean> {
-  const completeness = await priorReleaseCompleteness(tags, npmPublished);
+  const completeness = await priorReleaseCompleteness(
+    tags,
+    npmPublished,
+    queryCrateVersion,
+    requested,
+  );
   reportLagging(completeness);
   const { version, incomplete } = completeness;
   if (incomplete.length === 0) return true;
@@ -175,11 +184,15 @@ async function resolveVersion(
     writeStderr("Failed to read release tags or npm versions\n");
     return null;
   }
-  if (!(await priorReleaseIsComplete(tags, published))) return null;
+  if (!(await priorReleaseIsComplete(tags, published, requested))) return null;
   const claimed = [current, ...tags, ...published];
   if (requested === undefined) return nextReleaseVersion(claimed);
   if (isUnclaimedVersion(requested, claimed)) return requested;
-  writeStderr(`${requested} is not above every existing tag and npm version\n`);
+  writeStderr(
+    isPublishableVersion(requested)
+      ? `${requested} is not above every existing tag and npm version\n`
+      : `${requested} is neither a stable version nor a numbered alpha, beta or rc\n`,
+  );
   return null;
 }
 
@@ -302,7 +315,7 @@ export async function release(args: readonly string[]): Promise<number> {
       if (nonEmptyEnv("GITHUB_ACTIONS") !== "true") return fail("cut runs only in CI\n");
       return cut(current, value);
     case "dispatch": {
-      if (value !== undefined && !/^\d+\.\d+\.\d+$/.test(value)) return fail(USAGE);
+      if (value !== undefined && !isPublishableVersion(value)) return fail(USAGE);
       const inputs = value === undefined ? [] : ["-f", `version=${value}`];
       return run("gh", ["workflow", "run", "release.yml", "--ref", "main", ...inputs]);
     }

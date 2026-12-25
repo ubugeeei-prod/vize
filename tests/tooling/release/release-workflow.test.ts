@@ -54,6 +54,7 @@ test("the next release bumps the minor above every claimed version", () => {
   assert.ok(!isUnclaimedVersion("0.475.0", ["0.474.0", "v0.475.0"]));
   assert.ok(!isUnclaimedVersion("v0.476.0", ["0.474.0"]));
   assert.ok(!isUnclaimedVersion("0.476.0-rc", ["0.474.0"]));
+  assert.ok(isUnclaimedVersion("1.0.0-alpha.1", ["0.474.0", "v0.475.0"]));
 });
 
 test("the stamp rewrites only owned Cargo.lock packages", () => {
