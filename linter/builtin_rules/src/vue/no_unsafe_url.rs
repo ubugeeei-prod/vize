@@ -112,8 +112,19 @@ fn is_slot_tag(tag: &str) -> bool {
     tag == "slot"
 }
 
-fn expression_is_sanitizer_call(source: &str) -> bool {
-    if !source.contains('(') {
+/// Run `check` on the bound expression, parsing it only when no AST was retained.
+fn check_expression(
+    binding: &MarkupBinding<'_>,
+    source: &str,
+    check: impl Fn(&Expression<'_>) -> bool,
+) -> bool {
+    if let Some(retained) = binding.retained_expression() {
+        return check(retained.ast);
+    }
+    let Some(source) = binding.source_expression(source).map(str::trim) else {
+        return false;
+    };
+    if !source.contains(['(', '\'', '"', '`']) {
         return false;
     }
 
@@ -122,14 +133,14 @@ fn expression_is_sanitizer_call(source: &str) -> bool {
     let Ok(parsed) = Parser::new(&allocator, source, source_type).parse_expression() else {
         return false;
     };
-    let Some(rest) = source.get(parsed.span().end as usize..) else {
-        return false;
-    };
-    if !rest.trim().is_empty() {
-        return false;
-    }
+    source
+        .get(parsed.span().end as usize..)
+        .is_some_and(|rest| rest.trim().is_empty())
+        && check(&parsed)
+}
 
-    let Expression::CallExpression(call) = parsed.get_inner_expression() else {
+fn is_sanitizer_call(expression: &Expression<'_>) -> bool {
+    let Expression::CallExpression(call) = expression.get_inner_expression() else {
         return false;
     };
 
@@ -162,9 +173,9 @@ fn is_sanitizer_callee_name(name: &str) -> bool {
 ///
 /// A `<base>` also decides where relative scripts load from, so only a fragment
 /// is exempt there.
-fn has_safe_link_prefix(tag: &str, expression: &str) -> bool {
+fn has_safe_link_prefix(tag: &str, expression: &Expression<'_>) -> bool {
     fixed_prefix(expression).is_some_and(|prefix| {
-        prefix.starts_with('#') || (tag != "base" && settles_protocol(&prefix))
+        prefix.starts_with('#') || (tag != "base" && settles_protocol(prefix))
     })
 }
 
@@ -232,11 +243,10 @@ impl NoUnsafeUrl {
             return;
         }
 
-        let expression = binding.source_expression(ctx.source);
-        if expression.map(str::trim).is_some_and(|expression| {
-            (attr_name.eq_ignore_ascii_case("href")
-                && has_safe_link_prefix(element.tag(), expression))
-                || expression_is_sanitizer_call(expression)
+        let is_link = attr_name.eq_ignore_ascii_case("href");
+        if check_expression(binding, ctx.source, |expression| {
+            (is_link && has_safe_link_prefix(element.tag(), expression))
+                || is_sanitizer_call(expression)
         }) {
             return;
         }
