@@ -72,8 +72,28 @@ fn no_duplicate_dt_template_direct_child_terms() {
         ),
         (
             r#"<dl><dt>A{{ suffix }}</dt><dt>A</dt></dl>"#,
+            0,
+            "a term with an interpolation is unknown",
+        ),
+        (
+            r#"<dl><dt>A <b>x</b></dt><dt>A <b>y</b></dt></dl>"#,
+            0,
+            "a term with a child element is not compared",
+        ),
+        (
+            r#"<dl><dt v-if="a">A</dt><dt v-else-if="b">A</dt><dt v-else>A</dt></dl>"#,
+            0,
+            "branches of one chain never render together",
+        ),
+        (
+            r#"<dl><dt v-if="a">A</dt><dt v-if="b">A</dt></dl>"#,
             1,
-            "only direct text nodes form the term",
+            "separate chains can render together",
+        ),
+        (
+            r#"<dl><dt v-if="a">A</dt><dt v-else>B</dt><dt>A</dt></dl>"#,
+            1,
+            "a term after the chain can repeat one of its branches",
         ),
         (
             r#"<dl><dt><span>A</span></dt><dt>A</dt><dt>A</dt></dl>"#,
