@@ -74,7 +74,7 @@ test("DOM compiler keeps the published L2 renderer available for profiling", () 
     .filter((dependency) => dependency.kind === null && domStageDeps.has(dependency.name))
     .map((dependency) => dependency.name)
     .sort();
-  assert.deepEqual(productionStageDeps, ["vize_ir_l4", "vize_ir_l1_to_l2", "vize_shared_lib"]);
+  assert.deepEqual(productionStageDeps, ["vize_ir_l1_to_l2", "vize_ir_l4", "vize_shared_lib"]);
 
   const witnessDeps = dependencies
     .filter((dependency) => dependency.kind === "dev" && domStageDeps.has(dependency.name))

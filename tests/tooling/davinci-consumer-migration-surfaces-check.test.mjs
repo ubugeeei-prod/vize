@@ -32,6 +32,8 @@ const scannedCrates = [
   "vize_compiler_jsx",
   "vize_linter_cli",
   "vize_linter",
+  "vize_linter_builtin_rules",
+  "vize_linter_rule",
   "vize_content_mapper_server",
   "vize_content_mapper_typechecker",
   "vize_typechecker",

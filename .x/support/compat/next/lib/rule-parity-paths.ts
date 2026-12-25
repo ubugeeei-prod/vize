@@ -15,7 +15,9 @@ export const repoRoot = path.resolve(
   "..",
 );
 export const PATINA_SRC = path.join(repoRoot, "linter", "core", "src");
-export const RULES_DIR = path.join(PATINA_SRC, "rules");
+/** The traits a rule implements and the shapes it reports. */
+export const RULE_API_SRC = path.join(repoRoot, "linter", "rule", "src");
+export const RULES_DIR = path.join(repoRoot, "linter", "builtin_rules", "src");
 export const ARTIFACT_REL = "artifacts/davinci-ledgers/rule-parity.md";
 export const ARTIFACT = path.join(repoRoot, ARTIFACT_REL);
 export const OVERRIDES_REL = "docs/next/plan/rule-parity-overrides.toml";

@@ -15,7 +15,7 @@ export const strictExtraKeysAfterSha256 =
 const recordUrl = recordedSource(
   "crates/vize_canon/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update/strict_extra_keys.rs",
 );
-const recordSha256 = "13ed99a2f14200c54c79b22d0e5c73d2f632fc9a8df3f70b6d0cb7330ee20975";
+const recordSha256 = "5373e11ee65fbb9c8b4332f759a1f6c53c79d65f47ef7d302dbd619f5b2a836c";
 const canonLeftoversUrl = recordedSource(
   "crates/vize_canon/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update/canon_leftovers_11499.json",
 );

@@ -24,7 +24,7 @@ const baseline: unknown = JSON.parse(
 );
 assert.equal(
   createHash("sha256").update(JSON.stringify(baseline)).digest("hex"),
-  "c45b05e194e58367350ef71cddf518a133623326b71886e158bdcf47868a58cd",
+  "9ebcfec47c924317918ae62963a29c6d47bda9cef25abd8b72cca1aa1e77c1dd",
   "frozen original workflow differs",
 );
 const originalWorkflow = record(baseline);

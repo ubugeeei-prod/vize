@@ -1,6 +1,5 @@
 use super::*;
-use vize_linter::Linter;
-use vize_linter::RuleRegistry;
+use vize_linter::{Linter, RuleRegistry};
 use vize_linter_rule::lint_result::LintResult;
 use vize_linter_rule::rule::Rule;
 

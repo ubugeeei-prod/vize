@@ -14,7 +14,7 @@ export function nativeSetupCaptureRequired(paths) {
   const selectedSetupInput =
     /^(?:compiler\/sfc\/src\/native_selected_setup(?:\.rs$|\/)|compiler\/sfc\/tests\/fixtures\/(?:native_selected_setup_sfc|native_original_for_key_inputs|native_original_for(?:_(?:value|key|constant(?:_inherited)?))?_sfc)_vue_3_5_35\.json$|tests\/tooling\/native-(?:selected-setup|original-for(?:-(?:value|key|constant))?)-sfc-dom-(?:reference|capture-workflow)\.test\.ts$|tests\/tooling\/support\/(?:native-selected-setup-sfc-dom-runtime|native-original-for-(?:constant-sfc-dom-(?:runtime|processes|observation)|key-sfc-dom-runtime))\.ts$|next\/l3\/src\/decision\/template\/setup(?:\.rs$|\/))/;
   const nativeDomInput =
-    /^next\/(?:l2\/src\/resolution(?:\.rs$|\/)|l3\/src\/decision\/dom(?:\.rs$|\/)|emitter\/src\/(?:targets\/dom(?:\.rs$|\/)|expr(?:\.rs$|\/)))/;
+    /^next\/(?:l2\/src\/resolution(?:\.rs$|\/)|l3\/src\/decision\/dom(?:\.rs$|\/)|l4\/src\/(?:targets\/dom(?:\.rs$|\/)|expr(?:\.rs$|\/)))/;
   return paths.some(
     (path) =>
       selectedSfcInput.test(path) ||

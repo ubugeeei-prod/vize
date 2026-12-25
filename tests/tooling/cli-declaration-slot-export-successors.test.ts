@@ -176,7 +176,7 @@ const overloadSource = fs.readFileSync(
 );
 assert.equal(
   createHash("sha256").update(overloadSource).digest("hex"),
-  "b20e24fc87540bfc1c9c04d156817b76cd373675ce895bcc4aa8db03dc3fd0d7",
+  "512372b62e891b2f26a978d95272c865ebf2940fdc5a731b7dd056933e480c7d",
 );
 const overloadAsset = (name: string): string => {
   const match = new RegExp(

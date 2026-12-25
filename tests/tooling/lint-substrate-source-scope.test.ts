@@ -33,7 +33,9 @@ const productReader = /lint[-_]substrate|substrate[-_]ledger/u;
 function metadata(): CargoMetadata {
   const dependencies: Record<string, CargoMetadata["packages"][number]["dependencies"]> = {
     vize_ast: [],
-    vize_linter: [{ path: `${root}compiler/template/ast`, kind: null }],
+    vize_linter_rule: [{ path: `${root}compiler/template/ast`, kind: null }],
+    vize_linter_builtin_rules: [{ path: `${root}linter/rule`, kind: null }],
+    vize_linter: [{ path: `${root}linter/builtin_rules`, kind: null }],
     vize_ffi: [{ path: `${root}linter/core`, kind: null }],
     vize_language_server: [{ path: `${root}linter/core`, kind: "build" }],
     vize: [{ path: `${root}language_tools/server`, kind: "dev" }],
@@ -134,6 +136,7 @@ void test("mixed Patina source preserves every actual Rust, JS, native and featu
     "vize_ffi",
     "vize_language_server",
     "vize_linter",
+    "vize_linter_builtin_rules",
   ]);
   assert.equal(before.js.native, true);
   assert.equal(before.native.run, true);

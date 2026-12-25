@@ -18,7 +18,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
                 let mut cases = Vec::new();
                 for &(id, source) in fixtures::CASES {
                     cases.push(json!({
-                        "id": format!("compiler/template/ssr/{id}"), "source": source,
+                        "id": format!("compiler/ssr/{id}"), "source": source,
                         "entrypoint": "compile_ssr", "options": options,
                         "result": fixtures::observe(source)?,
                     }));
