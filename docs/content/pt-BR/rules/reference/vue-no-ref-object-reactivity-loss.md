@@ -60,4 +60,4 @@ Depois, execute `vp run lint`.
 
 - [Regras Vue](../vue.md)
 - [Todas as regras](../all.md)
-- [Código-fonte](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/script/no_ref_object_reactivity_loss.rs)
+- [Código-fonte](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/script/no_ref_object_reactivity_loss.rs)

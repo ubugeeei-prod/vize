@@ -54,4 +54,4 @@ Lancez ensuite `vp run lint`.
 
 - [Règles d’accessibilité](../accessibility.md)
 - [Toutes les règles](../all.md)
-- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/a11y/role_has_required_aria_props.rs)
+- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/a11y/role_has_required_aria_props.rs)

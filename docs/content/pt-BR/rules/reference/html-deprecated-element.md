@@ -54,4 +54,4 @@ Depois, execute `vp run lint`.
 
 - [Regras HTML](../html.md)
 - [Todas as regras](../all.md)
-- [Código-fonte](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/html/deprecated_element.rs)
+- [Código-fonte](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/html/deprecated_element.rs)

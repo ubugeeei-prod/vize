@@ -4,7 +4,12 @@ use crate::{
     NativeSfcCompileError, NativeSsrSfcCompileOptions,
     native::{scope, styles},
 };
-use vize_compiler_emitter::{
+use vize_ir_l1::container::vue::DescriptorOptions;
+use vize_ir_l1_to_l2::native_file::{
+    NativeSelectedScopedSfcObservation, NativeSelectedSfcIssue, lower_selected_scoped_sfc_native,
+};
+use vize_ir_l3::decision::ssr::{SsrTemplateBuildError, build_scoped_template_ssr_decisions};
+use vize_ir_l4::{
     module::{
         AssemblyError, ModuleParts, RenderFunctionName, ScopeId, assemble, setup::COMPONENT_BINDING,
     },
@@ -12,11 +17,6 @@ use vize_compiler_emitter::{
     targets::ssr::{SsrError, emit_scoped_template},
     write::{EmitDocument, LinkSink, NoLinks, Recorded},
 };
-use vize_ir_l1::container::vue::DescriptorOptions;
-use vize_ir_l1_to_l2::native_file::{
-    NativeSelectedScopedSfcObservation, NativeSelectedSfcIssue, lower_selected_scoped_sfc_native,
-};
-use vize_ir_l3::decision::ssr::{SsrTemplateBuildError, build_scoped_template_ssr_decisions};
 use vize_shared_lib::{Allocator, String};
 
 /// Scope identity is a checked compiler option, never a lower source fact.

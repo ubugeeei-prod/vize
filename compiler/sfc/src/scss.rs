@@ -74,8 +74,7 @@ impl<'a> ScssProducts<'a> {
     }
 
     pub fn css(&self) -> Result<String, ScssRefusal> {
-        self.program()
-            .map(vize_compiler_emitter::targets::css_rules::emit)
+        self.program().map(vize_ir_l4::targets::css_rules::emit)
     }
 
     pub fn classes(&self) -> Option<&AuthoredClasses> {

@@ -27,7 +27,7 @@ fn actual_configuration_membership_inherited_options_and_source_guards_are_autho
     assert_eq!(full.full_document_diagnostic_report.items, []);
     assert_eq!(
         result.authored_spans(),
-        Vec::<Result<Span, vize_compiler_emitter::targets::ts::MappingError>>::new()
+        Vec::<Result<Span, vize_ir_l4::targets::ts::MappingError>>::new()
     );
     drop(result);
     std::fs::write(root.path().join("base.json"), serde_json::to_vec(&serde_json::json!({"compilerOptions":{"strict":true,"types":[],"allowJs":true,"checkJs":true,"module":"ESNext","target":"ESNext","moduleResolution":"Bundler"}})).unwrap()).unwrap();
@@ -156,7 +156,7 @@ fn authored_absolute_original_source_and_original_refusals_cannot_be_bypassed() 
     assert!(matches!(
         block_on(bridge.check_native_vue(unsupported.admitted().unwrap(), &path)),
         Err(NativeVueError::Projection(
-            vize_compiler_emitter::targets::ts::vue::VueProjectionError::UnsupportedTemplate
+            vize_ir_l4::targets::ts::vue::VueProjectionError::UnsupportedTemplate
         ))
     ));
     assert!(std::ptr::eq(

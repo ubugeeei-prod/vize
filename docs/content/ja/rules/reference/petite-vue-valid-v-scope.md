@@ -64,4 +64,4 @@ export default defineConfig({}).withVue({
 
 - [petite-vue ルール](../petite-vue.md)
 - [全ルール](../all.md)
-- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/petite_vue/valid_v_scope.rs)
+- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/petite_vue/valid_v_scope.rs)

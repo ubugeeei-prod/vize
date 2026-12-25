@@ -9,10 +9,7 @@ import {
 } from "../../.x/support/compat/next/jsx-js-module-reference.ts";
 
 const pack = readPack(
-  new URL(
-    "../../next/emitter/tests/fixtures/jsx-scalar-attributes-vue-3.5.35.json",
-    import.meta.url,
-  ),
+  new URL("../../next/l4/tests/fixtures/jsx-scalar-attributes-vue-3.5.35.json", import.meta.url),
 );
 const fromTests = createRequire(new URL("../package.json", import.meta.url));
 const babel = fromTests("@babel/core");

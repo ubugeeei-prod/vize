@@ -1,9 +1,9 @@
 //! Source ranges and element kinds retain independent original rule packets.
 
 use super::linter;
-use crate::rule::Rule;
 use crate::rules::vue::configured::{MaxTemplateDepth, NoRestrictedHtmlElements};
 use vize_compiler_jsx::JsxLang;
+use vize_linter_rule::rule::Rule;
 use vize_shared_lib::config::ConfigLintRuleOptions;
 
 mod custody;

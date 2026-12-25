@@ -17,7 +17,7 @@ function fileAccountingSection(matrix: Matrix, stats: RuleStats): string[] {
   const lines: string[] = [];
   lines.push("## File accounting");
   lines.push("");
-  lines.push(`- \`.rs\` files under \`linter/core/src/rules/**\`: **${files.length}**`);
+  lines.push(`- \`.rs\` files under \`linter/builtin_rules/src/**\`: **${files.length}**`);
   lines.push(
     `- rule-defining files (exactly one \`static META\` each): **${ruleFiles.length}**` +
       ` → **${rows.length} rules**`,

@@ -40,7 +40,7 @@ observational guard for planning only. It does not change rollout state.
 | L1->L2                    | stage | preferred: `vize_ir_l1_to_l2`<br>compat/code-name: `vize_ricalco`                                                                                  |
 | L2->L3                    | stage | preferred: `vize_ir_l2_to_l3`                                                                                                                      |
 | L3                        | stage | preferred: `vize_ir_l3`<br>compat/code-name: `vize_impeto`                                                                                         |
-| L4                        | stage | preferred: `vize_compiler_emitter`<br>compat/code-name: `vize_stesura`                                                                             |
+| L4                        | stage | preferred: `vize_ir_l4`<br>compat/code-name: `vize_stesura`                                                                                        |
 | old AST/parser            | old   | legacy: `vize_ast`, `vize_parser`                                                                                                                  |
 | Croquis analysis          | old   | legacy: `vize_semantic`, `vize_semantic_project`                                                                                                   |
 | raw OXC                   | raw   | raw: `oxc_allocator`, `oxc_ast`, `oxc_ast_visit`, `oxc_codegen`, `oxc_formatter`, `oxc_formatter_core`, `oxc_parser`, `oxc_semantic`, `oxc_syntax` |

@@ -62,4 +62,4 @@ Then run `vp run lint`.
 
 - [Ecosystem and Nuxt rules](../ecosystem.md)
 - [All rules](../all.md)
-- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/ecosystem/void_link_require_href.rs)
+- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/ecosystem/void_link_require_href.rs)

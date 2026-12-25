@@ -2,10 +2,10 @@
 //! into one compound op; the SSR lane renders each recorded part in place.
 
 use vize_atelier_core::RuntimeHelper;
-use vize_compiler_emitter::targets::dom::artifact::{TransformContent, decode_ssr_static_text};
 use vize_ir_l2::analysis::text_facts::{TextPart, TextParts, rebuild_source};
 use vize_ir_l2::expr::{ExprRef, OpaqueReason};
 use vize_ir_l2::op as l2;
+use vize_ir_l4::targets::dom::artifact::{TransformContent, decode_ssr_static_text};
 use vize_shared_lib::Span;
 use vize_shared_lib::id::NodeId;
 use vize_shared_lib::side_table::SideTable;
@@ -87,7 +87,7 @@ pub(super) fn emit_interpolation(
 /// character the legacy parser stored.
 pub(super) fn decode_interpolation_js(text: vize_shared_lib::String) -> vize_shared_lib::String {
     if text.contains('&') {
-        vize_compiler_emitter::targets::dom::artifact::decode_template_entities(&text)
+        vize_ir_l4::targets::dom::artifact::decode_template_entities(&text)
     } else {
         text
     }

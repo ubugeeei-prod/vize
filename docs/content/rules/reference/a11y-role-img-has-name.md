@@ -58,4 +58,4 @@ This rule reports an element whose explicit role is `img` when that element has 
 
 - [Accessibility rules](../accessibility.md)
 - [All rules](../all.md)
-- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/a11y/role_img_has_name.rs)
+- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/a11y/role_img_has_name.rs)

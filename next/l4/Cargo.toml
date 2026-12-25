@@ -1,0 +1,75 @@
+# L4 — emission (codename Stesura).
+#
+# One crate for every emission target: the append-only writer, expression
+# rewriting from the L2 resolution table, the runtime helper vocabulary,
+# SFC module assembly and the DOM / SSR / Vapor / type-check targets.
+# Design: https://github.com/ubugeeei-prod/vize/issues/6840#issuecomment-5847908963
+#
+# Level crates never depend on legacy crates. The L4 writer and targets are
+# independent of the production compiler until its fix history is pinned.
+[package]
+name = "vize_ir_l4"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "L4 - the Davinci emission level (codename Stesura): writer, expression rewriting, module assembly and targets"
+metadata.vize.stability = "experimental"
+readme = "README.md"
+
+[features]
+expanded-css = ["vize_ir_l2/expanded-css"]
+scoped-expanded-css = ["expanded-css"]
+scoped-scss = ["scss-rules", "scoped-expanded-css"]
+indexed-source-maps = []
+scss-rules = ["expanded-css", "vize_ir_l2/scss-rules"]
+original-style-bindings = ["vize_ir_l1_to_l2/original-style-bindings"]
+# Explicit consumers of the same parsed TSRX module and sealed regions.
+retained-tsrx = ["vize_ir_l1_to_l2/retained-tsrx"]
+# Emit the server render fragment from a paired L3 client/server query.
+client-server-decisions = ["vize_ir_l3/client-server-decisions"]
+# Reuse global UTF-16 positions across diagnostic requests.
+diagnostic-positions = ["vize_shared_lib/diagnostic-positions"]
+# Project inline Vue CSS whose original descriptor contributes no checker binding.
+vue-style-projection = ["vize_ir_l1/style-bindings"]
+# Prepare input-neutral modules for explicit analysis and projection.
+module-ir = ["vize_ir_l1_to_l2/module-ir"]
+# Check lexical component calls in an explicitly requested prepared module.
+component-projection = ["module-ir", "vize_ir_l1_to_l2/component-sites"]
+# The DOM emitter's `is_ts` lane erases types with oxc's transformer, whose
+# `Transformer::new` takes a `&std::path::Path`. Off by default so portability
+# builds link no `std`; with it off an `is_ts` emit refuses
+# (`TypeScriptLaneUnavailable`) instead of emitting un-erased TypeScript.
+typescript = ["dep:oxc_codegen", "dep:oxc_transformer"]
+# Arms the DOM emitter's patch-fact observation API for the differential lanes.
+legacy-differential = ["typescript"]
+
+[dependencies]
+htmlize = { workspace = true }
+oxc_ast = { workspace = true }
+oxc_ast_visit = { workspace = true }
+oxc_codegen = { workspace = true, optional = true }
+oxc_diagnostics = { workspace = true }
+oxc_parser = { workspace = true }
+oxc_semantic = { workspace = true }
+oxc_span = { workspace = true }
+oxc_syntax = { workspace = true, features = ["to_js_string"] }
+oxc_transformer = { workspace = true, optional = true }
+vize_shared_lib = { workspace = true }
+vize_ir_l1 = { workspace = true }
+vize_ir_l1_to_l2 = { workspace = true }
+vize_ir_l2 = { workspace = true }
+vize_ir_l3 = { workspace = true }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+davinci_test_support = { workspace = true, features = ["native-dom"] }
+
+[lints]
+workspace = true
+
+[[test]]
+name = "expanded_css"
+path = "tests/expanded_css.rs"
+required-features = ["expanded-css"]

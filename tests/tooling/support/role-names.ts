@@ -16,7 +16,7 @@ export const renamedCrates: ReadonlyArray<readonly [recorded: string, current: s
   ["vize_l3", "vize_ir_l3"],
   ["vize_l1_to_l2", "vize_ir_l1_to_l2"],
   ["vize_l2_to_l3", "vize_ir_l2_to_l3"],
-  ["vize_l4", "vize_compiler_emitter"],
+  ["vize_l4", "vize_ir_l4"],
   ["vize_canon", "vize_typechecker"],
   ["vize_patina", "vize_linter"],
   ["vize_glyph", "vize_formatter"],

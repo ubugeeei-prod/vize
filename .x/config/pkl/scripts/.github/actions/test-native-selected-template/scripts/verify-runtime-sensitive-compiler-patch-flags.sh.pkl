@@ -13,11 +13,11 @@ commands {
     compiler/legacy/atelier_core/src/codegen/slots/detect.rs \
     compiler/legacy/atelier_core/src/codegen/slots/generate.rs \
     compiler/template/vdom/tests/runtime_patch_flags.rs \
-    next/emitter/src/targets/dom/artifact/fragment.rs \
-    next/emitter/src/targets/dom/artifact/vnode.rs \
-    next/emitter/src/targets/dom/artifact/component.rs \
-    next/emitter/src/targets/dom/artifact/component/children_arg.rs \
-    next/emitter/src/targets/dom/artifact/slots.rs
+    next/l4/src/targets/dom/artifact/fragment.rs \
+    next/l4/src/targets/dom/artifact/vnode.rs \
+    next/l4/src/targets/dom/artifact/component.rs \
+    next/l4/src/targets/dom/artifact/component/children_arg.rs \
+    next/l4/src/targets/dom/artifact/slots.rs
   cargo test -p vize_compiler_vdom --profile ci --test integration runtime_patch_flags::
   NODE_ENV=development vp node --test tests/tooling/runtime-patch-flags.test.ts
   """#

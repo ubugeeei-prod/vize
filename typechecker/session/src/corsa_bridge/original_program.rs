@@ -4,10 +4,10 @@ use std::path::{Path, PathBuf};
 
 use lsp_types::{DocumentDiagnosticReport, DocumentDiagnosticReportResult, Range};
 use sha2::{Digest, Sha256};
-use vize_compiler_emitter::targets::ts::{
+use vize_ir_l2::{file::L2Ir, lang::js::JsxL2Ir};
+use vize_ir_l4::targets::ts::{
     MappingError, ProgramProjection, SourceKind, project_jsx_program, project_program,
 };
-use vize_ir_l2::{file::L2Ir, lang::js::JsxL2Ir};
 use vize_shared_lib::{Span, String, cstr, line_index::LineBreaks};
 
 use super::{CorsaBridge, DiagnosingConfiguration, OriginalProgramError};

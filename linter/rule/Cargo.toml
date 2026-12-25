@@ -1,0 +1,51 @@
+[package]
+name = "vize_linter_rule"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "The rule traits, contexts and diagnostics that Vize lint rules share"
+metadata.vize.stability = "compatibility-preview"
+
+[features]
+# Evaluate canonical markup accessibility rules in one explicit L2 traversal.
+canonical-rule-group = ["vize_ir_l2/sparse-region-walk"]
+# Ask a script rule for the spelling every one of its diagnostics requires.
+authored-script-rules = []
+# Lets the tests of the linter build a native context without its driver.
+test-support = []
+
+[dependencies]
+cssparser.workspace = true
+lightningcss.workspace = true
+memchr.workspace = true
+oxc_allocator.workspace = true
+oxc_ast = { workspace = true, features = ["serialize"] }
+oxc_diagnostics.workspace = true
+oxc_parser.workspace = true
+oxc_semantic.workspace = true
+oxc_span.workspace = true
+oxc_syntax.workspace = true
+regex.workspace = true
+serde.workspace = true
+vize_ast.workspace = true
+vize_i18n.workspace = true
+vize_ir_l1.workspace = true
+vize_ir_l1_to_l2.workspace = true
+vize_ir_l2.workspace = true
+vize_ir_l4.workspace = true
+vize_compiler_jsx.workspace = true
+vize_parser.workspace = true
+vize_semantic.workspace = true
+vize_compiler_sfc.workspace = true
+vize_shared_lib.workspace = true
+
+[dev-dependencies]
+insta.workspace = true
+serde_json.workspace = true
+# Rule tests run the whole linter. A path without a version is left out when publishing.
+vize_linter = { path = "../core", features = ["test-support"] }
+
+[lints]
+workspace = true

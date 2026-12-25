@@ -70,7 +70,7 @@
     "source": "1186440435be636300d7fc1c87272cd8afffade0",
     "node": "v24.14.0",
     "realDocsRun": 46887775172,
-    "fixtureSha256": "5f193f302b6944cb5e152b4975e0fb60bc61d6f09b94d6575b4b67ed30e465eb",
+    "fixtureSha256": "f7516a626f125bdf5a36cc1dfd5f5d03e9598c4926cbcf8b340930234c54d5a0",
     "providerSha256": {
       "require-rust-tier.ts": "596f847f199e394e0874e112ccfc8382fcda46cbf82a4afafcd4e326d4b2594b",
       "require-needs-success.ts": "c5110ed7af3c8dbc6db306eb10eb6e14016682bcdfe951ce996310bd80e3501b",

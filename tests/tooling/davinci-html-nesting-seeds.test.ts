@@ -33,7 +33,7 @@ function seed(env: NodeJS.ProcessEnv = process.env) {
 /// Every class id `ViolationClass::id` can return.
 function checkerClasses(): string[] {
   const source = fs.readFileSync(
-    path.join(root, "linter/core/src/html_content_model/class.rs"),
+    path.join(root, "linter/rule/src/html_content_model/class.rs"),
     "utf8",
   );
   const body = source.slice(source.indexOf("pub const fn id(self)"));

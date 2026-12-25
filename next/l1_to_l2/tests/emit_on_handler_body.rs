@@ -15,7 +15,7 @@
 use crate::support;
 
 use support::with_transformed;
-use vize_compiler_emitter::targets::dom::artifact::{
+use vize_ir_l4::targets::dom::artifact::{
     DomEmitOptions, UnsupportedReason as Reason, emit_dom_source, emit_dom_with_options,
 };
 use vize_shared_lib::Allocator;

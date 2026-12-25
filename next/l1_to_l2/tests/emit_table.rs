@@ -11,9 +11,9 @@
 use crate::support;
 
 use support::{assert_transformed_sound, with_transformed};
-use vize_compiler_emitter::targets::dom::artifact::emit_dom;
 use vize_ir_l1_to_l2::lower::{LegacyCaps, LowerPolicy, lower_with_caps_and_comment_policy};
 use vize_ir_l2::op::Op;
+use vize_ir_l4::targets::dom::artifact::emit_dom;
 use vize_shared_lib::Allocator;
 
 fn shipped(source: &str) -> String {

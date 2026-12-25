@@ -1,6 +1,6 @@
 //! Whole authored packets for default warning policies and explicit adoption.
 
-use crate::{LintPreset, LintResult, Linter, rule::RuleRegistry};
+use crate::{LintPreset, LintResult, Linter, registry::RuleRegistry};
 use serde_json::{Value, json};
 use std::collections::BTreeSet;
 

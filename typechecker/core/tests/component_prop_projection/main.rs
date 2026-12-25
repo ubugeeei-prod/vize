@@ -20,14 +20,14 @@ use oxc_parser::Parser;
 use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
 use std::path::Path;
-use vize_compiler_emitter::targets::ts::{
-    ModuleProjectionError, project_module, project_module_with_component_checks,
-};
 use vize_compiler_jsx::JsxLang;
 use vize_ir_l1_to_l2::framework::vue::jsx::{
     ModuleOptions, VIZE, lower_module_with_component_sites,
 };
 use vize_ir_l2::component::Exec;
+use vize_ir_l4::targets::ts::{
+    ModuleProjectionError, project_module, project_module_with_component_checks,
+};
 use vize_shared_lib::Allocator;
 use vize_typechecker::batch::generate_jsx_document_virtual_ts;
 

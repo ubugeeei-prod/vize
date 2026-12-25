@@ -60,4 +60,4 @@ Then run `vp run lint`.
 - [Vue rules](../vue.md)
 - [Rule options](../options.md)
 - [All rules](../all.md)
-- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/vue/compatibility_sfc/enforce_style_attribute.rs)
+- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/vue/compatibility_sfc/enforce_style_attribute.rs)

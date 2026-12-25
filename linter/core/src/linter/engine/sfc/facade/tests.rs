@@ -1,8 +1,8 @@
 //! The migrated rules preserve full diagnostics on the real SFC entry point.
 
-use crate::diagnostic::Severity;
 use crate::linter::Linter;
 use crate::linter::engine::offset_result;
+use vize_linter_rule::diagnostic::Severity;
 use vize_shared_lib::ToCompactString;
 
 fn linter() -> Linter {
@@ -234,32 +234,32 @@ mod rule_ranks;
 mod stylesheet;
 mod text_order;
 
-struct FacadeOnly(&'static crate::rule::RuleMeta);
+struct FacadeOnly(&'static vize_linter_rule::rule::RuleMeta);
 
-impl crate::markup::MarkupRule for FacadeOnly {
+impl vize_linter_rule::markup::MarkupRule for FacadeOnly {
     fn name(&self) -> &'static str {
         self.0.name
     }
     fn enter_element<'a>(
         &self,
-        ctx: &mut crate::markup::MarkupContext<'_, 'a>,
-        _: &crate::markup::MarkupElement<'a>,
+        ctx: &mut vize_linter_rule::markup::MarkupContext<'_, 'a>,
+        _: &vize_linter_rule::markup::MarkupElement<'a>,
     ) {
         ctx.lint()
-            .error_at("facade", crate::ir::ByteRange::new(0, 1));
+            .error_at("facade", vize_linter_rule::ir::ByteRange::new(0, 1));
     }
 }
 
-impl crate::rule::Rule for FacadeOnly {
-    fn meta(&self) -> &'static crate::rule::RuleMeta {
+impl vize_linter_rule::rule::Rule for FacadeOnly {
+    fn meta(&self) -> &'static vize_linter_rule::rule::RuleMeta {
         self.0
     }
-    fn as_markup_rule(&self) -> Option<&dyn crate::markup::MarkupRule> {
+    fn as_markup_rule(&self) -> Option<&dyn vize_linter_rule::markup::MarkupRule> {
         Some(self)
     }
     fn enter_element<'a>(
         &self,
-        _: &mut crate::context::LintContext<'a>,
+        _: &mut vize_linter_rule::context::LintContext<'a>,
         _: &vize_ast::ElementNode<'a>,
     ) {
         panic!("an admitted SFC rule reached the legacy element visitor");
@@ -268,7 +268,7 @@ impl crate::rule::Rule for FacadeOnly {
 
 #[test]
 fn every_admitted_rule_reaches_only_the_l2_facade() {
-    let mut all = crate::rule::RuleRegistry::with_all();
+    let mut all = crate::registry::RuleRegistry::with_all();
     all.register_opt_in_rules();
     for name in super::RULES {
         let meta = all
@@ -277,7 +277,7 @@ fn every_admitted_rule_reaches_only_the_l2_facade() {
             .find(|rule| rule.meta().name == *name)
             .unwrap()
             .meta();
-        let mut registry = crate::rule::RuleRegistry::new();
+        let mut registry = crate::registry::RuleRegistry::new();
         registry.register(Box::new(FacadeOnly(meta)));
         let result =
             Linter::with_registry(registry).lint_sfc("<template><div/></template>", "test.vue");

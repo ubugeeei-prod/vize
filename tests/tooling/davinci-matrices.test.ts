@@ -50,7 +50,7 @@ const matrices = [
   {
     name: "HTML content-model fact table (P4-11a, pinned WHATWG snapshot)",
     generator: ".x/commands/next/html-content-model.rs",
-    artifact: "linter/core/src/html_content_model/whatwg.tsv",
+    artifact: "linter/rule/src/html_content_model/whatwg.tsv",
   },
 ];
 

@@ -53,7 +53,7 @@ void test("known legacy product source paths are mapped without counting tests o
       "compiler/sfc/src/style.rs",
       "compiler/template/parser/src/parser.rs",
       "formatter/core/src/formatter.rs",
-      "linter/core/src/rules.rs",
+      "linter/builtin_rules/src/lib.rs",
       "typechecker/core/src/check.rs",
       "language_tools/server/src/server.rs",
       "next/l1/src/lib.rs",

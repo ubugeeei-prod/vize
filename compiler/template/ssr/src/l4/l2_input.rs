@@ -3,8 +3,8 @@
 //! emitter as the template path, with the transform's `prefix_identifiers`
 //! off because JSX render functions close over their setup scope.
 
-use vize_compiler_emitter::targets::dom::artifact::TransformExpressions;
 use vize_ir_l2::op::Region;
+use vize_ir_l4::targets::dom::artifact::TransformExpressions;
 use vize_shared_lib::side_table::SideTable;
 use vize_shared_lib::{Allocator, Span};
 

@@ -4,12 +4,12 @@ use super::{
     calls::collect_template_call_ranges, generated_offset_for_expression,
     generated_offset_for_text, slot_spread_callee_offset, v_for_source_binding_offset,
 };
-use crate::markup::surface_source::{
-    DecodedSource, DirectiveArgument, directive, element_verbatim,
-};
 use oxc_allocator::Allocator as OxcAllocator;
 use oxc_span::{SourceType, Span as OxcSpan};
 use vize_ir_l1::markup::{Attribute, SurfaceChild, SurfaceTree};
+use vize_linter_rule::markup::surface_source::{
+    DecodedSource, DirectiveArgument, directive, element_verbatim,
+};
 use vize_shared_lib::{CompactString, profile};
 
 pub(super) fn collect_template_query_sets(

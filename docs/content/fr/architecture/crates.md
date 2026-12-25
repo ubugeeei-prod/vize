@@ -41,6 +41,8 @@ analyse syntaxique, analyse sémantique, génération de code, linting, formatag
 | Caisse                 | Rôle                                                                                                 |
 | ---------------------- | ---------------------------------------------------------------------------------------------------- |
 | `vize_linter`          | Mise en forme du linter et diagnostic du SFC Vue                                                     |
+| `vize_linter_builtin_rules` | Les règles livrées avec le linter |
+| `vize_linter_rule` | Ce qu’une règle de lint implémente et lit |
 | `vize_formatter`       | Formateur SFC Vue                                                                                    |
 | `vize_typechecker`     | Vérification de type consciente de Vue et génération virtuelle de TypeScript                         |
 | `vize_language_server` | Implémentation du protocole Language Server                                                          |

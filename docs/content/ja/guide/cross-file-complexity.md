@@ -322,6 +322,6 @@ WASM のファイル間解析結果では、`complexityReport`、`complexityHots
 
 - [指標の仕様と当時のコーパス](https://github.com/ubugeeei-prod/vize/blob/main/docs/next/plan/complexity-metrics.md?plain=1)
 - [L2 の領域と式の計算](https://github.com/ubugeeei-prod/vize/tree/main/next/l1_to_l2/src/pass/cfg)
-- [Lint の完全な例と診断ラベル](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/facts/max_template_complexity/tests.rs)
+- [Lint の完全な例と診断ラベル](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/facts/max_template_complexity/tests.rs)
 - [ファイル間の重み、カウンター、到達性](https://github.com/ubugeeei-prod/vize/tree/main/semantic/project/src/rules/complexity)
 - [重み付きスコアの検証](https://github.com/ubugeeei-prod/vize/blob/main/semantic/project/src/rules/complexity_tests.rs)

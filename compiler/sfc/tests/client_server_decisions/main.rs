@@ -3,10 +3,6 @@
     clippy::unwrap_used,
     reason = "fixture owners and oracle comparisons fail on unexpected admission"
 )]
-use vize_compiler_emitter::{
-    targets::{dom, ssr},
-    write::{EmitDocument, NoLinks, Recorded},
-};
 use vize_ir_l1::{
     container::{
         Vue,
@@ -23,6 +19,10 @@ use vize_ir_l3::decision::{
     build_client_server_decisions,
     ssr::{TemplateSsrAnalysis, build_template_ssr_decisions},
     template::{TemplateDomAnalysis, build_template_dom_decisions},
+};
+use vize_ir_l4::{
+    targets::{dom, ssr},
+    write::{EmitDocument, NoLinks, Recorded},
 };
 use vize_shared_lib::{
     Allocator,

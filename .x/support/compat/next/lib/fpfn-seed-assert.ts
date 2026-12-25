@@ -162,7 +162,7 @@ function expectedClassARows(
       ruleId: injection.expectedRule,
       // vue/no-undefined-refs default severity is Warning (=1 in the JSON
       // format) per its RuleMeta in
-      // linter/core/src/rules/vue/no_undefined_refs.rs.
+      // linter/builtin_rules/src/vue/no_undefined_refs.rs.
       severity: 1,
       line: injection.expected.line,
       column: injection.expected.column,

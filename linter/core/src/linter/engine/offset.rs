@@ -1,8 +1,8 @@
 //! Diagnostic offset adjustment for extracted template lint results.
 
-use super::super::config::LintResult;
 use super::super::pending::PendingLintResult;
-use crate::context::offset_diagnostic;
+use vize_linter_rule::context::offset_diagnostic;
+use vize_linter_rule::lint_result::LintResult;
 
 pub(crate) fn offset_result(result: &mut LintResult, byte_offset: u32) {
     if byte_offset == 0 {

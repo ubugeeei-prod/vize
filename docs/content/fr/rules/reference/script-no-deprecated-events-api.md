@@ -68,4 +68,4 @@ Lancez ensuite `vp run lint`.
 
 - [Règles de type et de script](../type-and-script.md)
 - [Toutes les règles](../all.md)
-- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/script/no_deprecated_events_api.rs)
+- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/script/no_deprecated_events_api.rs)

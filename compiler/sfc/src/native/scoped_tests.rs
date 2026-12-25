@@ -1,7 +1,7 @@
 use super::css_tests::{decode_map, position};
 use super::{NativeSfcCompileError, NativeSfcCompileOptions, compile_native_sfc};
 use crate::{SfcCompileOptions, SfcParseOptions, compile_sfc, parse_sfc};
-use vize_compiler_emitter::module::AssemblyError;
+use vize_ir_l4::module::AssemblyError;
 use vize_shared_lib::Allocator;
 
 #[test]

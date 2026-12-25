@@ -56,4 +56,4 @@ Lancez ensuite `vp run lint`.
 
 - [Règles Vue](../vue.md)
 - [Toutes les règles](../all.md)
-- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/vue/valid_v_show.rs)
+- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/vue/valid_v_show.rs)

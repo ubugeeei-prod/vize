@@ -19,15 +19,15 @@ use vize_atelier_core::{
     parser::{parse_with_options, with_whitespace_strategy},
     transform,
 };
-use vize_compiler_emitter::targets::dom::artifact::{
-    DomEmitMode, DomEmitOptions, emit_dom_source_with_options,
-};
 use vize_compiler_sfc::{
     SfcCompileOptions, SfcCompileResult, SfcScriptOutputMode, TemplateCompileOptions,
     compile_sfc_for_adapter, parse_sfc,
 };
 use vize_compiler_vdom::{DomCompilerOptions, compile_template_with_options};
 use vize_ir_l1_to_l2::LegacyCaps;
+use vize_ir_l4::targets::dom::artifact::{
+    DomEmitMode, DomEmitOptions, emit_dom_source_with_options,
+};
 use vize_shared_lib::Allocator;
 
 const CASES: &str = include_str!(

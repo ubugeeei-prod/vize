@@ -67,9 +67,7 @@ test("stage library sources pin unconditional no_std and L4’s non-test no_std 
   for (const packageName of stagePackages.slice(1)) {
     const lib = readRepoFile(rustPackageDirectory(root, packageName)!, "src", "lib.rs");
     const boundary =
-      packageName === "vize_compiler_emitter"
-        ? /^#!\[cfg_attr\(not\(test\), no_std\)\]$/m
-        : /^#!\[no_std\]$/m;
+      packageName === "vize_ir_l4" ? /^#!\[cfg_attr\(not\(test\), no_std\)\]$/m : /^#!\[no_std\]$/m;
     assert.match(lib, boundary, `${packageName} must keep its no_std boundary`);
     assert.match(lib, /^extern crate alloc;$/m, `${packageName} must keep extern crate alloc`);
   }

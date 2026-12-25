@@ -8,8 +8,8 @@ import { fileURLToPath } from "node:url";
 import ts from "typescript";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const targetDir = "next/emitter/src/targets/ts";
-const helpersFile = "next/emitter/src/targets/ts/helpers.rs";
+const targetDir = "next/l4/src/targets/ts";
+const helpersFile = "next/l4/src/targets/ts/helpers.rs";
 const globalsFile = "cli/npm/vize/virtual-ts-globals.d.ts";
 
 function rustFiles(dir: string): string[] {

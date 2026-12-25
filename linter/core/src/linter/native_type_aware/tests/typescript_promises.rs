@@ -1,8 +1,8 @@
 //! Promise rules decide on checker facts (`__promiseFacts` and friends), so
 //! they agree with typescript-eslint where rendered type names cannot tell.
 use super::{corsa_available, lint_sfc_with_corsa};
-use crate::diagnostic::Severity;
 use crate::{LintPreset, Linter};
+use vize_linter_rule::diagnostic::Severity;
 
 const SOURCE: &str = r#"<script setup lang="ts">
 declare const anyValue: any;

@@ -7,7 +7,7 @@ type SourceRule = Omit<RuleMetadata, "presets" | "category"> & { category: strin
 type ScriptRegistry = Pick<RuleMetadata, "category" | "fixable" | "presets">;
 
 const workspaceRoot = resolve(import.meta.dirname, "../..");
-const rulesRoot = resolve(workspaceRoot, "linter/core/src/rules");
+const rulesRoot = resolve(workspaceRoot, "linter/builtin_rules/src");
 const categoryOrder =
   "Essential StronglyRecommended Recommended Accessibility HtmlConformance TypeAware Vapor Ecosystem CSS Musea Script".split(
     " ",

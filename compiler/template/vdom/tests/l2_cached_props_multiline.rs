@@ -21,10 +21,8 @@
 use crate::support;
 
 use vize_atelier_core::options::{BindingMetadata, BindingType, CodegenMode, CodegenOptions};
-use vize_compiler_emitter::targets::dom::artifact::{
-    BindingKind, BindingTable, DomEmitMode, DomEmitOptions,
-};
 use vize_compiler_vdom::DomCompilerOptions;
+use vize_ir_l4::targets::dom::artifact::{BindingKind, BindingTable, DomEmitMode, DomEmitOptions};
 use vize_shared_lib::FxHashMap;
 
 /// Each case pairs a dynamic sibling — which keeps the tree from being
@@ -190,15 +188,14 @@ fn a_lone_style_property_breaks_the_cached_object() {
     let table = table(&metadata);
     let allocator = vize_shared_lib::Allocator::new();
     let span_block = |src: &str, take: usize| {
-        let assembled =
-            vize_compiler_emitter::targets::dom::artifact::emit_dom_source_with_options(
-                &allocator,
-                src,
-                vize_ir_l1_to_l2::LegacyCaps::VUE3,
-                &emit_options(&table, true),
-            )
-            .expect("cached props witness must emit")
-            .assembled();
+        let assembled = vize_ir_l4::targets::dom::artifact::emit_dom_source_with_options(
+            &allocator,
+            src,
+            vize_ir_l1_to_l2::LegacyCaps::VUE3,
+            &emit_options(&table, true),
+        )
+        .expect("cached props witness must emit")
+        .assembled();
         let lines = assembled
             .lines()
             .map(|line| line.trim().to_string())

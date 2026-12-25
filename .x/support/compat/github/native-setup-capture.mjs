@@ -6,7 +6,7 @@ export function nativeSetupCaptureRequired(paths) {
   const rootIfInput =
     /^(?:next\/l1\/src\/markup\/htmlish\/view\/operand\/else_head(?:\.rs$|\/)|next\/l1_to_l2\/src\/native_file\/selected\/walk\.rs$|next\/l2\/src\/(?:lang\/js\/conditional(?:\.rs$|\/)|artifact\/builder(?:\.rs$|\/(?:close|native_if)\.rs$))|compiler\/sfc\/tests\/fixtures\/native_original_root_if_(?:(?:text|else(?:_(?:text|composite))?)_)?(?:inputs|sfc)_vue_3_5_35\.json$|tests\/tooling\/native-original-root-if(?:-(?:text|else(?:-(?:text|composite))?))?-sfc-dom-reference\.test\.ts$|tests\/tooling\/support\/native-original-root-if(?:-(?:text|else(?:-(?:text|composite))?))?-sfc-dom-runtime\.ts$|tests\/tooling\/support\/native-original-root-if-else-(?:text|composite)-sfc-dom-primary\.ts$)/;
   const staticClassInput =
-    /^(?:next\/emitter\/(?:src\/targets(?:\.rs$|\/static_class\.rs$)|tests\/(?:native_dom_static_class\.rs$|fixtures\/native-dom-static-class-))|compiler\/sfc\/tests\/(?:native_selected_static_class\.rs$|fixtures\/native-selected-static-class-)|tests\/tooling\/native-(?:dom|selected)-static-class-reference\.test\.ts$)/;
+    /^(?:next\/l4\/(?:src\/targets(?:\.rs$|\/static_class\.rs$)|tests\/(?:native_dom_static_class\.rs$|fixtures\/native-dom-static-class-))|compiler\/sfc\/tests\/(?:native_selected_static_class\.rs$|fixtures\/native-selected-static-class-)|tests\/tooling\/native-(?:dom|selected)-static-class-reference\.test\.ts$)/;
   const selectedSfcInput =
     /^(?:compiler\/sfc\/src\/native_selected(?:\.rs$|\/)|compiler\/sfc\/tests\/fixtures\/native_selected_sfc_click_vue_3_5_35\.json$|tests\/tooling\/native-selected-sfc-dom-(?:reference|capture-workflow)\.test\.ts$|tests\/tooling\/support\/native-selected-sfc-dom-runtime\.ts$|\.github\/actions\/test-native-selected-sfc-dom\/action\.yml$)/;
   const localHandlerInput =
@@ -26,7 +26,7 @@ export function nativeSetupCaptureRequired(paths) {
       selectedSetupInput.test(path) ||
       nativeDomInput.test(path) ||
       localHandlerInput.test(path) ||
-      /^(?:next\/l2\/src\/(?:file(?:\.rs|\/)|lang\/js\/file(?:\.rs|\/))|next\/l3\/src\/decision\/dom\/(?:vue(?:\.rs|\/)|build(?:\.rs|\/)|dependencies\.rs$)|next\/emitter\/src\/(?:module(?:\.rs|\/)|targets\/dom(?:\.rs$|\/(?:vue(?:\.rs|\/)|(?:for_head|expression|write)\.rs$))|expr\.rs$)|compiler\/sfc\/src\/native(?:\.rs|\/)|compiler\/sfc\/tests\/fixtures\/native_sfc_(?:(?:js|const|ts[^/]*)_setup_|ordinary_empty_)|tests\/tooling\/native-sfc-(?:(?:js|primitive|strict|annotation)-setup|ordinary-empty-reference\.test\.ts$)|tests\/tooling\/support\/native-sfc-(?:setup|ordinary)-reference\.ts$|\.x\/upstream\/forks\/oxc_parser\/src\/|\.github\/actions\/test-native-js-setup\/|\.x\/support\/compat\/github\/native-setup-capture\.mjs$)/.test(
+      /^(?:next\/l2\/src\/(?:file(?:\.rs|\/)|lang\/js\/file(?:\.rs|\/))|next\/l3\/src\/decision\/dom\/(?:vue(?:\.rs|\/)|build(?:\.rs|\/)|dependencies\.rs$)|next\/l4\/src\/(?:module(?:\.rs|\/)|targets\/dom(?:\.rs$|\/(?:vue(?:\.rs|\/)|(?:for_head|expression|write)\.rs$))|expr\.rs$)|compiler\/sfc\/src\/native(?:\.rs|\/)|compiler\/sfc\/tests\/fixtures\/native_sfc_(?:(?:js|const|ts[^/]*)_setup_|ordinary_empty_)|tests\/tooling\/native-sfc-(?:(?:js|primitive|strict|annotation)-setup|ordinary-empty-reference\.test\.ts$)|tests\/tooling\/support\/native-sfc-(?:setup|ordinary)-reference\.ts$|\.x\/upstream\/forks\/oxc_parser\/src\/|\.github\/actions\/test-native-js-setup\/|\.x\/support\/compat\/github\/native-setup-capture\.mjs$)/.test(
         path,
       ),
   );

@@ -61,4 +61,4 @@ export default defineConfig({}).withVue({
 
 - [Vue 规则](../vue.md)
 - [全部规则](../all.md)
-- [源代码](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/opinionated/vue/no_negated_v_if_condition.rs)
+- [源代码](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/opinionated/vue/no_negated_v_if_condition.rs)

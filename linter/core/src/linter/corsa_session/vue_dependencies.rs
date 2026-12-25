@@ -240,7 +240,7 @@ fn generate(path: &Path, source: &str) -> Option<CachedDocument> {
         .any(|block| matches!(block.lang.as_deref(), Some("tsx" | "jsx")));
     let allocator = vize_shared_lib::Allocator::new();
     let template = if let Some(template) = &descriptor.template {
-        let l2 = crate::markup::LintInput::lower(&allocator, &template.content);
+        let l2 = vize_linter_rule::markup::LintInput::lower(&allocator, &template.content);
         if crate::Linter::has_fatal_l1_template_parse_errors(&l2) {
             return None;
         }

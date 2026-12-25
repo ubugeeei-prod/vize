@@ -126,7 +126,7 @@ void test("actual Rust and npm product sources retain no ledger read consumer", 
 });
 
 void test("mixed Patina source preserves every actual Rust, JS, native and feature selection", () => {
-  const path = "linter/core/src/rules/security/no_unsafe_url.rs";
+  const path = "linter/builtin_rules/src/security/no_unsafe_url.rs";
   const before = request([path]);
   const mixed = request([path, ledger]);
   assert.deepEqual(before.rust.packages, [

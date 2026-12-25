@@ -3,12 +3,12 @@ nextest-version = "0.9.146"
 
 # Retain complete immediate conditional-arm API packets.
 [[profile.default.overrides]]
-filter = "package(=vize_linter) & test(~require_slots_as_functions::conditional_tests::)"
+filter = "package(=vize_linter_builtin_rules) & test(~require_slots_as_functions::conditional_tests::)"
 junit.store-success-output = true
 
 # Retain complete direct-Typeof and explicit semantic-successor packets.
 [[profile.default.overrides]]
-filter = """(package(=vize_linter) & test(~require_slots_as_functions::typeof_tests::)) |
+filter = """(package(=vize_linter_builtin_rules) & test(~require_slots_as_functions::typeof_tests::)) |
 (package(=vize) & binary(=integration) & test(=lint_slot_typeof_presence_cli::original_and_boundaries_keep_complete_cli_json))"""
 junit.store-success-output = true
 
@@ -20,13 +20,13 @@ junit.store-success-output = true
 
 # Retain complete direct-condition API and original CLI packets.
 [[profile.default.overrides]]
-filter = """(package(=vize_linter) & test(~require_slots_as_functions::condition_tests::)) |
+filter = """(package(=vize_linter_builtin_rules) & test(~require_slots_as_functions::condition_tests::)) |
 (package(=vize) & binary(=integration) & test(=lint_slot_condition_tests_cli::original_and_boundaries_keep_complete_cli_json))"""
 junit.store-success-output = true
 
 # Retain complete slot-existence API and original CLI packets; execution is unchanged.
 [[profile.default.overrides]]
-filter = '''(package(=vize_linter) & test(~require_slots_as_functions::presence_tests::)) |
+filter = '''(package(=vize_linter_builtin_rules) & test(~require_slots_as_functions::presence_tests::)) |
 (package(=vize) & binary(=integration) & test(=lint_slot_presence_negation_cli::original_and_boundaries_keep_complete_cli_json))'''
 junit.store-success-output = true
 
@@ -47,17 +47,17 @@ junit.store-success-output = true
 
 # Retain whole valid-v-on legacy/native Case, fix requery and refusal records.
 [[profile.default.overrides]]
-filter = 'package(=vize_linter) & test(~valid_v_on::native::tests::)'
+filter = 'package(=vize_linter_builtin_rules) & test(~valid_v_on::native::tests::)'
 junit.store-success-output = true
 
 # Retain complete deprecated-native Case/Observation and refusal packets only.
 [[profile.default.overrides]]
-filter = 'package(=vize_linter) & (test(~no_deprecated_v_on_native_modifier::native::tests::) | test(~native::template::context::event::tests::native_modifier::))'
+filter = '(package(=vize_linter_builtin_rules) & test(~no_deprecated_v_on_native_modifier::native::tests::)) | (package(=vize_linter) & test(~rule_tests::native_event::native_modifier::))'
 junit.store-success-output = true
 
 # Retain whole numeric modifier Case/fix/requery packets; execution is unchanged.
 [[profile.default.overrides]]
-filter = 'package(=vize_linter) & test(~no_deprecated_v_on_number_modifiers::native::tests::)'
+filter = 'package(=vize_linter_builtin_rules) & test(~no_deprecated_v_on_number_modifiers::native::tests::)'
 junit.store-success-output = true
 
 # Retain the complete ordinal/API and canonical-config CLI observations for
@@ -79,7 +79,7 @@ junit.store-success-output = true
 
 # Retain complete new native/legacy Case+Observation packets without changing execution.
 [[profile.default.overrides]]
-filter = 'package(=vize_linter) & test(~no_deprecated_html_element_is::native::tests::)'
+filter = 'package(=vize_linter_builtin_rules) & test(~no_deprecated_html_element_is::native::tests::)'
 junit.store-success-output = true
 
 # Preserve complete original SFC validation errors, valid modules and CLI

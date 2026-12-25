@@ -63,4 +63,4 @@ Template `$emit` calls are reported. A call through a `setup()` parameter or `th
 
 - [Vue rules](../vue.md)
 - [All rules](../all.md)
-- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/vue/configured/restricted_custom_event.rs)
+- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/vue/configured/restricted_custom_event.rs)

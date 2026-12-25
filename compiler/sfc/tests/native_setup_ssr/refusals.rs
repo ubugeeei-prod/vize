@@ -1,7 +1,3 @@
-use vize_compiler_emitter::{
-    module::{AssemblyError, setup::SetupEmitErrorKind},
-    targets::ssr::SsrErrorKind,
-};
 use vize_compiler_sfc::{
     NativeSetupSsrSfcCompileError as Error, NativeSsrSfcCompileOptions,
     compile_native_setup_ssr_sfc,
@@ -14,6 +10,10 @@ use vize_ir_l2::{
     op::Op,
 };
 use vize_ir_l3::decision::ssr::SsrUnsupported;
+use vize_ir_l4::{
+    module::{AssemblyError, setup::SetupEmitErrorKind},
+    targets::ssr::SsrErrorKind,
+};
 use vize_shared_lib::{Allocator, config::VueVersion};
 
 enum Expected {

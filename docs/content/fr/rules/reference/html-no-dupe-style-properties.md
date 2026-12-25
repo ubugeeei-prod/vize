@@ -56,4 +56,4 @@ Lancez ensuite `vp run lint`.
 
 - [Règles HTML](../html.md)
 - [Toutes les règles](../all.md)
-- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/opinionated/html/no_dupe_style_properties.rs)
+- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/opinionated/html/no_dupe_style_properties.rs)

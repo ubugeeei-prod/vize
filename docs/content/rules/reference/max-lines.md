@@ -83,4 +83,4 @@ The count covers the whole file Vize lints, including `<template>` and `<style>`
 
 - [Vue rules](../vue.md)
 - [All rules](../all.md)
-- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/vue/max_lines.rs)
+- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/vue/max_lines.rs)

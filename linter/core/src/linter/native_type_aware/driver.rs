@@ -70,10 +70,10 @@ pub(in crate::linter) fn prepare_with_descriptor<'a>(
     let allocator =
         vize_shared_lib::Allocator::with_capacity((source.len() * 4).max(linter.initial_capacity));
     let script_allocator = oxc_allocator::Allocator::default();
-    let parses = crate::linter::sfc_scripts::lint_scripts(&script_allocator, descriptor);
-    let scripts = crate::linter::sfc_scripts::ScriptSemantics::new(&parses);
+    let parses = vize_linter_rule::script_parses::lint_scripts(&script_allocator, descriptor);
+    let scripts = vize_linter_rule::script_parses::ScriptSemantics::new(&parses);
     let template_ast = descriptor.template.as_ref().map(|template| {
-        let mut l2 = crate::markup::LintInput::lower(&allocator, &template.content);
+        let mut l2 = vize_linter_rule::markup::LintInput::lower(&allocator, &template.content);
         l2.build_compatibility_view();
         let has_fatal_parse_errors = linter.has_fatal_template_parse_errors(&l2);
         (l2, template.loc.start as u32, has_fatal_parse_errors)
@@ -103,7 +103,7 @@ pub(in crate::linter) fn prepare_with_descriptor<'a>(
         )
     };
     let analysis = profile!("patina.type_aware.croquis", {
-        super::super::engine::analyze_descriptor_for_lint_with_template(
+        vize_linter_rule::descriptor_analysis::analyze_descriptor_for_lint_with_template(
             &parses,
             template_ast
                 .as_ref()

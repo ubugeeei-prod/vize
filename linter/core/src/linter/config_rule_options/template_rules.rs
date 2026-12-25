@@ -3,12 +3,12 @@
 //! Options never enable a rule: a rule the preset did not register stays absent.
 
 use super::super::config::Linter;
-use crate::rule::Rule;
 use crate::rules::vue::{
     AttributeGroup, ConfiguredAttributeOrder, ConfiguredNoChildContent, ConfiguredNoUnusedVars,
     ConfiguredRequireToggleInsideTransition, NoDuplicateAttributes, NoLoneTemplate,
     NoMultipleTemplateRoot, NoStaticInlineStyles, NoUnusedComponents, NoUnusedVars, NoVHtml,
 };
+use vize_linter_rule::rule::Rule;
 use vize_shared_lib::config::{AttributeOrderGroup, TemplateRuleOptions};
 
 pub(super) fn apply(mut linter: Linter, options: &TemplateRuleOptions) -> Linter {

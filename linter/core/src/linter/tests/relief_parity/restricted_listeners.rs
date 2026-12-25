@@ -1,13 +1,13 @@
 //! Original listener policy remains exact through every supported markup owner.
 
 use super::linter;
-use crate::context::{LintContext, TemplateDocumentKind};
-use crate::ir::TemplateSyntax;
 use crate::linter::{LintResult, Linter};
-use crate::markup::{MarkupContext, MarkupDocument};
-use crate::rule::Rule;
 use crate::rules::vue::configured::NoRestrictedVOn;
 use vize_compiler_jsx::JsxLang;
+use vize_linter_rule::context::{LintContext, TemplateDocumentKind};
+use vize_linter_rule::ir::TemplateSyntax;
+use vize_linter_rule::markup::{MarkupContext, MarkupDocument};
+use vize_linter_rule::rule::Rule;
 use vize_shared_lib::{Allocator, config::ConfigLintRuleOptions};
 
 mod custody;
@@ -158,7 +158,7 @@ fn normal_in_dom_listener_headers_keep_ignored_starts_frozen_scopes_and_repaired
         r#"<svg><Comp @input.capture.passive="a"/><foreignObject><MyInput @focus="b"/></foreignObject></svg><math><mtext><MyInput @focus="c"/></mtext></math>"#,
     ] {
         let arena = Allocator::new();
-        let lowered = crate::markup::LintInput::lower_for(
+        let lowered = vize_linter_rule::markup::LintInput::lower_for(
             &arena,
             source,
             TemplateDocumentKind::StandaloneHtml,

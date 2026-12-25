@@ -1,6 +1,7 @@
 use super::tests::assertion::{assert_absent_note, failure_context};
 use super::{RULE_NO_UNSAFE_TEMPLATE_BINDING, lint_sfc_with_corsa, tests::corsa_available};
-use crate::{Linter, rules::opinionated::type_aware::NoUnsafeTemplateBinding};
+use crate::Linter;
+use crate::rules::opinionated::type_aware::NoUnsafeTemplateBinding;
 
 fn runtime_available() -> bool {
     if std::env::var_os("VIZE_TEST_DISABLE_TSGO").is_some() {

@@ -7,10 +7,10 @@
     reason = "test fixtures and insta snapshots use std strings and format"
 )]
 
-use vize_compiler_emitter::targets::dom::artifact::{
+use vize_ir_l1_to_l2::LegacyCaps;
+use vize_ir_l4::targets::dom::artifact::{
     DomEmitOptions, emit_dom_source, emit_dom_source_with_options,
 };
-use vize_ir_l1_to_l2::LegacyCaps;
 use vize_shared_lib::Allocator;
 
 fn assembled_with_comments(source: &str, comments: bool) -> String {

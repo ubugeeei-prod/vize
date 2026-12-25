@@ -2,13 +2,13 @@
 //! bodies. Its result can be published while a script or template is incomplete.
 use super::{NativeScssSession, NativeSfcCompileError, NativeSfcCompileOptions, scope, styles};
 use crate::scss::ScssProducts;
-use vize_compiler_emitter::{
-    module::ScopeId,
-    write::{EmitDocument, NoLinks, Recorded},
-};
 use vize_ir_l1::{
     container::vue::{DescriptorIssueCode, L1Ir},
     css::StyleSyntax,
+};
+use vize_ir_l4::{
+    module::ScopeId,
+    write::{EmitDocument, NoLinks, Recorded},
 };
 use vize_shared_lib::String;
 

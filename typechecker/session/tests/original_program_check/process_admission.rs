@@ -1,7 +1,7 @@
 //! Admission is independent of native process availability and runtime credit.
 
 use super::{Allocator, Lang, OriginalProgramError, ProjectionError, block_on, file};
-use vize_compiler_emitter::targets::ts::project_program;
+use vize_ir_l4::targets::ts::project_program;
 use vize_typechecker_session::{CorsaBridge, CorsaBridgeConfig};
 
 fn fixture() -> serde_json::Value {

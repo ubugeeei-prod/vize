@@ -18,8 +18,8 @@ on:
       - next/l2/src/style.rs
       - next/l2/src/lang/scss.rs
       - next/l2/src/lang/scss/**
-      - next/emitter/src/targets/css_rules.rs
-      - next/emitter/src/targets/scss.rs
+      - next/l4/src/targets/css_rules.rs
+      - next/l4/src/targets/scss.rs
       - compiler/sfc/src/native.rs
       - compiler/sfc/src/native/scope.rs
       - compiler/sfc/src/native/styles.rs
@@ -34,8 +34,8 @@ on:
       - shared/incremental/providers/graph/tests/incremental/**
       - tests/fixtures/shared-toolchain/**
       - builders/parcel/package.json
-      - next/emitter/src/write/source_map/indexed.rs
-      - next/emitter/src/write/source_map/indexed/**
+      - next/l4/src/write/source_map/indexed.rs
+      - next/l4/src/write/source_map/indexed/**
       - language_tools/server/src/source_project/style_format.rs
       - language_tools/server/src/source_project/style_format/**
       - tests/formal/source-map/**
@@ -72,7 +72,7 @@ jobs:
         with:
           kani-version: 0.68.0
           command: kani
-          args: next/emitter/src/write/source_map/indexed/kani.rs --output-format=terse
+          args: next/l4/src/write/source_map/indexed/kani.rs --output-format=terse
       - name: Verify source positions and style attributes for arbitrary finite input
         run: . "${{ env.VIZE_CI_FILES }}/verify-source-coordinates-and-style-headers.sh"
   nearest-line-starts:

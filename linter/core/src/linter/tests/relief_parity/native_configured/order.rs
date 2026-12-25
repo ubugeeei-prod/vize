@@ -1,11 +1,6 @@
 //! Freeze the real configured reporting capability before root callbacks run.
 
 use super::{ComponentFileNameCasing, NoInlineStyle, combined};
-use crate::context::LintContext;
-use crate::native::template::{
-    NativeTemplateAttributeKind as Kind, NativeTemplateElement, NativeTemplateLintContext,
-    NativeTemplateLintRefusal as Refusal, NativeTemplateRule,
-};
 use crate::{Rule, RuleCategory, RuleMeta, Severity};
 use std::sync::{
     Arc,
@@ -13,6 +8,11 @@ use std::sync::{
 };
 use vize_ast::{PropNode, RootNode, TemplateChildNode};
 use vize_ir_l1::markup::ComponentTagAnalysis;
+use vize_linter_rule::context::LintContext;
+use vize_linter_rule::native::template::{
+    NativeTemplateAttributeKind as Kind, NativeTemplateElement, NativeTemplateLintContext,
+    NativeTemplateLintRefusal as Refusal, NativeTemplateRule,
+};
 
 static META: RuleMeta = RuleMeta {
     name: "test/document-order",

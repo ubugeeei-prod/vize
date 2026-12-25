@@ -9,8 +9,8 @@
 use crate::support;
 
 use vize_atelier_core::options::CodegenOptions;
-use vize_compiler_emitter::targets::dom::artifact::DomEmitOptions;
 use vize_compiler_vdom::DomCompilerOptions;
+use vize_ir_l4::targets::dom::artifact::DomEmitOptions;
 
 const SCOPE_ID: &str = "data-v-abc123";
 

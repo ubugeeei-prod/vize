@@ -186,13 +186,13 @@ test("reverse dependency impact selects every suite that consumes a changed pack
 
 function levelMetadata() {
   const result = metadata({
-    vize_compiler_sfc: ["vize_compiler_emitter"],
-    vize_compiler_vapor: ["vize_compiler_emitter"],
+    vize_compiler_sfc: ["vize_ir_l4"],
+    vize_compiler_vapor: ["vize_ir_l4"],
   });
   const level = {
-    id: "vize_compiler_emitter@0.1.0",
-    name: "vize_compiler_emitter",
-    manifest_path: `${repoDir}/next/emitter/Cargo.toml`,
+    id: "vize_ir_l4@0.1.0",
+    name: "vize_ir_l4",
+    manifest_path: `${repoDir}/next/l4/Cargo.toml`,
   };
   result.packages.push(level);
   result.workspace_members.push(level.id);
@@ -202,19 +202,19 @@ function levelMetadata() {
 
 test("relocated level changes select every dependent compiler suite", () => {
   const result = selectCriterionSuites({
-    changedPaths: ["next/emitter/src/targets/dom/artifact/buf/preamble.rs"],
+    changedPaths: ["next/l4/src/targets/dom/artifact/buf/preamble.rs"],
     metadata: levelMetadata(),
     repoDir,
   });
   assert.equal(result.mode, "scoped");
   assert.deepEqual(result.selected, ["vize_compiler_sfc", "vize_compiler_vapor"]);
-  assert.match(result.reason, /vize_compiler_emitter/);
+  assert.match(result.reason, /vize_ir_l4/);
 });
 
 test("hosted infrastructure fallback retains full coverage for level benchmark subjects", () => {
   for (const subject of ["Cargo.toml", "build.rs", "src/lib.rs", "benches/storage.rs"]) {
     const result = selectCriterionSuites({
-      changedPaths: [".x/benchmarks/scripts/criterion-impact.ts", `next/emitter/${subject}`],
+      changedPaths: [".x/benchmarks/scripts/criterion-impact.ts", `next/l4/${subject}`],
       metadata: levelMetadata(),
       repoDir,
       hostedFallback: true,

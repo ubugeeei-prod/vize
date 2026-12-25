@@ -12,8 +12,8 @@
 use crate::support;
 
 use vize_atelier_core::options::{CodegenMode, CodegenOptions};
-use vize_compiler_emitter::targets::dom::artifact::{DomEmitMode, DomEmitOptions};
 use vize_compiler_vdom::DomCompilerOptions;
+use vize_ir_l4::targets::dom::artifact::{DomEmitMode, DomEmitOptions};
 
 const BATTERY: &[(&str, &str)] = &[
     ("exact", "<div><Foo /></div>"),
@@ -93,7 +93,7 @@ fn an_unrelated_component_name_changes_nothing() {
 fn the_self_reference_flag_is_pinned() {
     let allocator = vize_shared_lib::Allocator::new();
     let emit = |src: &str, own: Option<&str>| {
-        vize_compiler_emitter::targets::dom::artifact::emit_dom_source_with_options(
+        vize_ir_l4::targets::dom::artifact::emit_dom_source_with_options(
             &allocator,
             src,
             vize_ir_l1_to_l2::LegacyCaps::VUE3,

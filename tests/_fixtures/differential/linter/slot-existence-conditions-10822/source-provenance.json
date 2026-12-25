@@ -160,7 +160,7 @@
   ],
   "currentBeforeRule": {
     "revision": "335271ab1e53432adfc7e820ad36ed8e6f8376c8",
-    "path": "linter/core/src/rules/script/require_slots_as_functions.rs",
+    "path": "linter/builtin_rules/src/script/require_slots_as_functions.rs",
     "bytes": 10843,
     "sha256": "92339ea9fa57a62caa0705e98a4f9786c35a7f700c0db701415e6ae2cf3449b9"
   },

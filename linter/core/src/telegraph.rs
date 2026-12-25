@@ -23,9 +23,9 @@
 //!                              +-- OxlintBridge --> oxlint (future)
 //! ```
 
-use crate::diagnostic::{HelpRenderTarget, Severity, render_help};
 use crate::linter::LintResult;
 use crate::output::{OutputFormat, format_results};
+use vize_linter_rule::diagnostic::{HelpRenderTarget, Severity, render_help};
 use vize_shared_lib::String;
 use vize_shared_lib::ToCompactString;
 use vize_shared_lib::cstr;

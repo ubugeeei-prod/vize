@@ -8,8 +8,8 @@
 
 use crate::support;
 
-use vize_compiler_emitter::targets::dom::artifact::emit_dom_source_with_caps;
 use vize_ir_l1_to_l2::LegacyCaps;
+use vize_ir_l4::targets::dom::artifact::emit_dom_source_with_caps;
 use vize_shared_lib::Allocator;
 use vize_shared_lib::config::VueVersion;
 

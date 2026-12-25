@@ -18,7 +18,7 @@ use oxc_ast::ast::{
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
 use poc_support::{Error, View, js_string};
-use vize_compiler_emitter::write::{NoLinks, Writer};
+use vize_ir_l4::write::{NoLinks, Writer};
 use vize_shared_lib::{Allocator, Span, String, append, cstr};
 
 /// What the `@Component` decorator of one class says.

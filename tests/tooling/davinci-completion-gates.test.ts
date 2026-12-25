@@ -86,7 +86,7 @@ void test("measured gates fail on a legacy edge and pass once it is gone", () =>
       "vize_ir_l2",
       "vize_ir_l2_to_l3",
       "vize_ir_l3",
-      "vize_compiler_emitter",
+      "vize_ir_l4",
     ].map((name) => `${dir}/${name}`);
   assert.equal(levels(home("levels"))?.pass, true);
   const extra = levels([...home("levels"), "levels/vize_substrate", "semantic/core"]);

@@ -34,12 +34,12 @@ still required before replacing that historical number.
 
 **Historical witness (the former registration gap, verified against the
 sources and the CLI):** the rule was implemented
-(`linter/core/src/rules/vue/no_undefined_refs.rs`), exported, and
+(`linter/builtin_rules/src/vue/no_undefined_refs.rs`), exported, and
 listed in `SEMANTIC_TEMPLATE_RULES`
 (`linter/core/src/linter/engine/rule_sets.rs`), but no former
-`RuleRegistry` preset constructor (`linter/core/src/rule.rs`) and no
+`RuleRegistry` preset constructor (`linter/core/src/registry.rs`) and no
 opt-in registration path (`register_opt_in` in
-`linter/core/src/rules/vue.rs`) instantiated it. Config-enabling
+`linter/builtin_rules/src/vue.rs`) instantiated it. Config-enabling
 `"vue/no-undefined-refs": "warn"` was therefore a no-op: `with_additional_rules`
 only added rule _names_ to the enabled set and could not summon an
 unregistered rule instance.

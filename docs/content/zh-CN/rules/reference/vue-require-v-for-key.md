@@ -54,4 +54,4 @@ export default defineConfig({}).withVue({
 
 - [Vue 规则](../vue.md)
 - [全部规则](../all.md)
-- [源代码](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/vue/require_v_for_key.rs)
+- [源代码](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/vue/require_v_for_key.rs)

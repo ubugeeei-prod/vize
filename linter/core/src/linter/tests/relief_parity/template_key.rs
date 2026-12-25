@@ -1,13 +1,13 @@
 //! Retained local `v-for` evidence and the independent original element hook.
 
 use super::linter;
-use crate::context::LintContext;
-use crate::markup::MarkupRule;
-use crate::rule::{Rule, RuleHooks, RuleMeta};
 use crate::rules::vue::{NoTemplateKey, ValidVIf};
 use crate::{HelpLevel, Linter, Locale, Severity};
 use vize_ast::{ElementNode, ExpressionNode, PropNode};
 use vize_compiler_jsx::JsxLang;
+use vize_linter_rule::context::LintContext;
+use vize_linter_rule::markup::MarkupRule;
+use vize_linter_rule::rule::{Rule, RuleHooks, RuleMeta};
 use vize_shared_lib::config::VueVersion;
 
 const NAME: &str = "vue/no-template-key";
@@ -176,7 +176,7 @@ fn configured_packets_and_suppressions_match_without_changing_the_oracle() {
 fn mixed_legacy_callbacks_and_duplicate_instances_keep_the_complete_stream() {
     for reversed in [false, true] {
         let configured = |native| {
-            let mut registry = crate::rule::RuleRegistry::new();
+            let mut registry = crate::registry::RuleRegistry::new();
             let key = || -> Box<dyn Rule> {
                 if native {
                     Box::new(NoTemplateKey)
@@ -232,7 +232,7 @@ fn grouped_key_reports_keep_default_and_mixed_fix_packets() {
                     }
                     return checker;
                 }
-                let mut registry = crate::rule::RuleRegistry::new();
+                let mut registry = crate::registry::RuleRegistry::new();
                 if reversed {
                     registry.register(Box::new(crate::rules::vue::NoMultiSpaces::default()));
                 }
@@ -344,7 +344,7 @@ fn repaired_unicode_and_malformed_packets_match_the_original_hook() {
                     }
                     return checker;
                 }
-                let mut registry = crate::rule::RuleRegistry::new();
+                let mut registry = crate::registry::RuleRegistry::new();
                 if reversed {
                     registry.register(Box::new(ValidVIf));
                 }

@@ -2,9 +2,10 @@
 
 use super::{RULE, policies};
 use crate::linter::{LintResult, Linter};
-use crate::rule::{Rule, RuleRegistry};
+use crate::registry::RuleRegistry;
 use crate::rules::vue::ValidVOn;
 use vize_compiler_jsx::JsxLang;
+use vize_linter_rule::rule::Rule;
 
 fn configured(original: bool, listener_first: bool) -> Linter {
     let (actual, frozen) =

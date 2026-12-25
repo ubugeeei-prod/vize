@@ -13,7 +13,7 @@ import { inJavascriptRoots, rustPackageDirectory } from "../../.x/support/reposi
 
 const checkout = fileURLToPath(new URL("../..", import.meta.url));
 function metadata(root = "/repo"): CargoMetadata {
-  const names = ["vize_parser", "vize_inspector", "vize_ast", "vize_ffi", "vize_compiler_emitter"];
+  const names = ["vize_parser", "vize_inspector", "vize_ast", "vize_ffi", "vize_ir_l4"];
   return {
     workspace_root: root,
     workspace_members: names,
@@ -21,7 +21,7 @@ function metadata(root = "/repo"): CargoMetadata {
       id: name,
       name,
       manifest_path: `${root}/${rustPackageDirectory(checkout, name)}/Cargo.toml`,
-      dependencies: ["vize_ffi", "vize_compiler_emitter"].includes(name)
+      dependencies: ["vize_ffi", "vize_ir_l4"].includes(name)
         ? [{ path: `${root}/compiler/template/parser` }]
         : [],
     })),
@@ -125,7 +125,7 @@ test("every docs, tooling and JS-only PR gets the real Relief compiler baseline"
 test("Rust PRs validate their actual reverse dependency closure without replacing it with baseline", () => {
   assert.deepEqual(plan(["inspector/core/src/lib.rs"]).rust.packages, ["vize_inspector"]);
   const compiler = plan(["compiler/template/parser/src/lib.rs"]);
-  assert.deepEqual(compiler.rust.packages, ["vize_compiler_emitter", "vize_ffi", "vize_parser"]);
+  assert.deepEqual(compiler.rust.packages, ["vize_ir_l4", "vize_ffi", "vize_parser"]);
   assert.deepEqual(
     compiler.rust.testMatrix.include.map((entry) => entry.cohort),
     ["compiler", "cli-and-integrations"],

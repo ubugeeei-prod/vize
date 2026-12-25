@@ -1,14 +1,14 @@
 //! Explicit scriptless component output with whole original selected custody.
 
-use vize_compiler_emitter::{
+use vize_ir_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
+use vize_ir_l1_to_l2::native_file::{NativeSelectedSfcObservation, lower_selected_sfc_native};
+use vize_ir_l3::decision::{DecisionBuildError, template::build_template_dom_decisions};
+use vize_ir_l4::{
     module::{AssemblyError, ModuleParts, RenderFunctionName, assemble, setup::COMPONENT_BINDING},
     runtime::Runtime,
     targets::dom::{DomError, emit_template},
     write::{EmitDocument, LinkSink, NoLinks, Recorded},
 };
-use vize_ir_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
-use vize_ir_l1_to_l2::native_file::{NativeSelectedSfcObservation, lower_selected_sfc_native};
-use vize_ir_l3::decision::{DecisionBuildError, template::build_template_dom_decisions};
 use vize_shared_lib::{Allocator, String};
 
 #[derive(Debug, Clone, Copy)]

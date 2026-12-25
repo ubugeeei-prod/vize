@@ -45,11 +45,9 @@ impl PluginDocument {
                 let value = if part.dynamic || !part.text.contains('&') {
                     part.text.as_str().to_owned()
                 } else {
-                    vize_compiler_emitter::targets::dom::artifact::decode_html_entities(
-                        part.text.as_str(),
-                    )
-                    .as_str()
-                    .to_owned()
+                    vize_ir_l4::targets::dom::artifact::decode_html_entities(part.text.as_str())
+                        .as_str()
+                        .to_owned()
                 };
                 InterpolationPart {
                     value,

@@ -9,13 +9,7 @@ export const stageDependencies: Readonly<Record<string, readonly string[]>> = {
   vize_ir_l3: ["vize_ir_l2", "vize_shared_lib"],
   vize_ir_l1_to_l2: ["vize_ir_l1", "vize_ir_l2", "vize_shared_lib"],
   vize_ir_l2_to_l3: ["vize_ir_l2", "vize_ir_l3", "vize_shared_lib"],
-  vize_compiler_emitter: [
-    "vize_ir_l1",
-    "vize_ir_l1_to_l2",
-    "vize_ir_l2",
-    "vize_ir_l3",
-    "vize_shared_lib",
-  ],
+  vize_ir_l4: ["vize_ir_l1", "vize_ir_l1_to_l2", "vize_ir_l2", "vize_ir_l3", "vize_shared_lib"],
   vize_carton: ["vize_shared_lib"],
 };
 

@@ -8,8 +8,8 @@
 //! the `.vue` file. Nothing here re-derives a position; it only relocates the
 //! links the backend recorded.
 
-use vize_compiler_emitter::module::OutputModule;
 use vize_ir_l1_to_l2::lower::pug::PugSourceMap;
+use vize_ir_l4::module::OutputModule;
 
 use crate::module_map::{Runs, source_map_points};
 use crate::types::SfcTemplateBlock;

@@ -11,7 +11,7 @@ use vize_atelier_core::{
         CodegenExperimentalOptions, CodegenOptions, CustomElementMatcher, TemplateSyntaxMode,
     },
 };
-use vize_compiler_emitter::targets::dom::artifact::SurfacePreflight;
+use vize_ir_l4::targets::dom::artifact::SurfacePreflight;
 use vize_shared_lib::dump::capture::{CaptureOutcome, CaptureSink, NoCapture};
 use vize_shared_lib::{Allocator, String, profile};
 

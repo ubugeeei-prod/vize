@@ -5,7 +5,7 @@
 //! given rule belongs to a category, combining the rule's [`RuleCategory`] with
 //! explicit per-rule name lists where the category does not line up 1:1.
 
-use crate::rule::RuleCategory;
+use vize_linter_rule::rule::RuleCategory;
 
 /// Match categories that are defined by an explicit rule-name classification.
 ///

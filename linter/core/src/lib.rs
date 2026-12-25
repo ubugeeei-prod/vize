@@ -105,67 +105,26 @@
     )
 )]
 
-/// Skip TypeScript type syntax in an oxc `Visit` impl that only inspects
-/// runtime syntax (calls, functions, objects, assignments, statements).
-///
-/// Type annotations, type arguments and parameters, type aliases, interfaces,
-/// `implements` clauses and index signatures hold no runtime code, so these
-/// visitors see the same nodes while each walk stays shorter and the type
-/// walkers are not instantiated once per visitor.
-macro_rules! skip_type_syntax {
-    ($a:lifetime) => {
-        fn visit_ts_type(&mut self, _: &oxc_ast::ast::TSType<$a>) {}
-        fn visit_ts_type_annotation(&mut self, _: &oxc_ast::ast::TSTypeAnnotation<$a>) {}
-        fn visit_ts_type_parameter_declaration(
-            &mut self,
-            _: &oxc_ast::ast::TSTypeParameterDeclaration<$a>,
-        ) {
-        }
-        fn visit_ts_type_parameter_instantiation(
-            &mut self,
-            _: &oxc_ast::ast::TSTypeParameterInstantiation<$a>,
-        ) {
-        }
-        fn visit_ts_type_alias_declaration(
-            &mut self,
-            _: &oxc_ast::ast::TSTypeAliasDeclaration<$a>,
-        ) {
-        }
-        fn visit_ts_interface_declaration(&mut self, _: &oxc_ast::ast::TSInterfaceDeclaration<$a>) {
-        }
-        fn visit_ts_class_implements(&mut self, _: &oxc_ast::ast::TSClassImplements<$a>) {}
-        fn visit_ts_index_signature(&mut self, _: &oxc_ast::ast::TSIndexSignature<$a>) {}
-    };
-}
+#[macro_use]
+extern crate vize_linter_rule;
 
-mod attribute_policy;
-mod component_name;
-mod context;
-mod diagnostic;
-pub mod html_content_model;
-pub mod ir;
 mod linter;
 pub mod markup;
-pub mod native;
+#[cfg(any(test, feature = "legacy-differential"))]
+#[doc(hidden)]
+pub mod markup_differential;
 pub mod output;
 pub mod plugin_batch;
 mod preset;
-mod rule;
+mod registry;
 pub mod rule_contracts;
-pub mod rules;
+#[cfg(test)]
+mod rule_tests;
 pub mod style;
-mod tag_policy;
 pub mod telegraph;
-mod visitor;
-mod visitor_scope;
+#[doc(hidden)]
+pub mod visitor;
 
-pub use context::{LintContext, ProjectLintDirectives};
-pub use diagnostic::{
-    Fix, HelpLevel, HelpRenderTarget, LintDiagnostic, LintSummary, Severity, TextEdit, render_help,
-};
-pub use ir::{
-    ByteRange, LintDocument, LintDocumentKind, ScriptBlock, ScriptLanguage, TemplateBlock,
-};
 /// CSS AST provider used by [`ParsedStyleSheet`] and [`rules::css::CssRule`].
 pub use lightningcss as css_ast;
 #[cfg(not(target_arch = "wasm32"))]
@@ -178,6 +137,15 @@ pub use markup::{
     MarkupContext, MarkupDirective, MarkupDocument, MarkupDocumentVisitor, MarkupElement,
     MarkupElementKind, MarkupList, MarkupNode, MarkupRule, MarkupText,
 };
+/// The rules that ship with the linter.
+pub use vize_linter_builtin_rules as rules;
+pub use vize_linter_rule::context::{LintContext, ProjectLintDirectives};
+pub use vize_linter_rule::diagnostic::{
+    Fix, HelpLevel, HelpRenderTarget, LintDiagnostic, LintSummary, Severity, TextEdit, render_help,
+};
+pub use vize_linter_rule::ir::{
+    ByteRange, LintDocument, LintDocumentKind, ScriptBlock, ScriptLanguage, TemplateBlock,
+};
 /// Compatibility name retained for one minor release; use [`LintL2Template`].
 #[deprecated(note = "use LintL2Template; retained for one minor release (#13707)")]
 pub type L2Template<'a> = markup::LintL2Template<'a>;
@@ -186,7 +154,7 @@ pub use output::{
     use_public_rule_docs,
 };
 pub use preset::LintPreset;
-pub use rule::{Rule, RuleCategory, RuleHooks, RuleMeta, RuleRegistry};
+pub use registry::RuleRegistry;
 pub use rules::musea::builtin_musea_rules;
 pub use rules::opinionated::vue::{NUXT_BUILTIN_COMPONENTS, VUE_ROUTER_COMPONENTS};
 pub use style::{ParsedStyleSheet, StyleDocument, StyleSyntax};
@@ -196,6 +164,8 @@ pub use telegraph::{
 };
 pub use vize_compiler_jsx::JsxLang;
 pub use vize_i18n::Locale;
+pub use vize_linter_rule::rule::{Rule, RuleCategory, RuleHooks, RuleMeta};
+pub use vize_linter_rule::{html_content_model, ir, native};
 
 /// Lint a Vue template source with default rules
 ///

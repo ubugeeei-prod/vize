@@ -6,7 +6,7 @@
 //
 // Reference: `@tsrx/vue` → the `vue-jsx-vapor` Vite transforms with the options
 // the reference Vite plugin passes (`macros: true`, runtime module
-// `vue-jsx-vapor`) → Vapor. Vize: `vize_compiler_emitter::lang::tsrx::compile` (DOM) → VDOM.
+// `vue-jsx-vapor`) → Vapor. Vize: `vize_ir_l4::lang::tsrx::compile` (DOM) → VDOM.
 //
 // It lives beside the vue-jsx-vapor oracle, whose packages it shares; the
 // pinned `@tsrx/vue` comes through `tests/tooling/tsrx-oracle`.

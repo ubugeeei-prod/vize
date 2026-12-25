@@ -100,7 +100,7 @@ A tabela também inclui artefatos que aguardam a primeira publicação. Uma entr
 | Prévia v2 | Fresco | `fresco/vize_tui` | npm: `@vizejs/fresco`, `@vizejs/fresco-native`, `@vizejs/create-fresco`, `@vizejs/tui`; crates.io: `vize_tui`; JSR: `@vizejs/fresco` |
 | Prévia v2 | Dialetos JSX e TSRX | `compiler/vize_compiler_jsx` | npm: `@vizejs/compile-jsx`, `@vizejs/compile-tsrx`; crates.io: `vize_compiler_jsx` |
 | Prévia v2 | Adaptadores de builders, ESLint, Prettier e Volar | `integrations/adapters` | npm: `@vizejs/babel-plugin`, `@vizejs/rspack-plugin`, `@vizejs/turbopack-plugin`, `@vizejs/parcel-transformer`, `@vizejs/parcel-transformer-native`, `eslint-plugin-vize`, `prettier-plugin-vize`, `@vizejs/volar-plugin`; JSR: `@vizejs/babel-plugin`, `@vizejs/rspack-plugin` |
-| Prévia v2 | Níveis Davinci | `davinci/levels` | crates.io: `vize_shared_lib`, `vize_shared_lib_derive`, `vize_ir_l1`, `vize_ir_l1_to_l2`, `vize_ir_l2`, `vize_ir_l2_to_l3`, `vize_ir_l3`, `vize_compiler_emitter` |
+| Prévia v2 | Níveis Davinci | `davinci/levels` | crates.io: `vize_shared_lib`, `vize_shared_lib_derive`, `vize_ir_l1`, `vize_ir_l1_to_l2`, `vize_ir_l2`, `vize_ir_l2_to_l3`, `vize_ir_l3`, `vize_ir_l4` |
 
 <!-- product-channels:end -->
 

@@ -250,7 +250,7 @@ mod tests {
                 .expect("sfc");
         let template = descriptor.template.as_ref().expect("template");
         let allocator = vize_shared_lib::Allocator::new();
-        let l2 = crate::markup::LintInput::lower(&allocator, template.content.as_ref());
+        let l2 = vize_linter_rule::markup::LintInput::lower(&allocator, template.content.as_ref());
         let script = descriptor.script_setup.as_ref().expect("script");
         let document = project_type_aware(
             &descriptor,
@@ -273,7 +273,7 @@ mod tests {
                 .expect("sfc");
         let template = descriptor.template.as_ref().expect("template");
         let allocator = vize_shared_lib::Allocator::new();
-        let l2 = crate::markup::LintInput::lower(&allocator, template.content.as_ref());
+        let l2 = vize_linter_rule::markup::LintInput::lower(&allocator, template.content.as_ref());
         let script = descriptor.script_setup.as_ref().expect("script");
         let document = project_type_aware(
             &descriptor,
@@ -328,7 +328,7 @@ mod tests {
                 .expect("sfc");
         let template = descriptor.template.as_ref().expect("template");
         let allocator = vize_shared_lib::Allocator::new();
-        let l2 = crate::markup::LintInput::lower(&allocator, template.content.as_ref());
+        let l2 = vize_linter_rule::markup::LintInput::lower(&allocator, template.content.as_ref());
         let script = descriptor.script_setup.as_ref().expect("script setup");
         let document = project_type_aware(
             &descriptor,

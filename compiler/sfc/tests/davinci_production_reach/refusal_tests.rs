@@ -1,6 +1,6 @@
-use vize_compiler_emitter::targets::dom::artifact::{EmitError, UnsupportedReason};
 use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
 use vize_compiler_vdom::differential::take_emit_refusal;
+use vize_ir_l4::targets::dom::artifact::{EmitError, UnsupportedReason};
 use vize_shared_lib::Span;
 
 use super::refusal::{DIAGNOSTICS, RefusalCensus, SELECTOR, bucket};

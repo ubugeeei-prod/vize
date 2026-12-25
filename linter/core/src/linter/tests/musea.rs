@@ -99,7 +99,7 @@ function onClick() {}
     assert_eq!(art_rules, plain_rules, "art={art_rules:?}");
     assert!(art_rules.contains(&"a11y/click-events-have-key-events"));
 
-    let mut registry = crate::rule::RuleRegistry::new();
+    let mut registry = crate::registry::RuleRegistry::new();
     registry.register(Box::new(crate::rules::vue::HtmlSelfClosing::default()));
     let style = Linter::with_registry(registry);
     let art_style_result = style.lint_sfc(art, "MyButton.art.vue");

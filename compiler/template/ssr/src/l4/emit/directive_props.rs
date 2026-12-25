@@ -2,8 +2,8 @@
 //! custom directive on a merged element (`buildDirectiveArgs` padding).
 
 use vize_atelier_core::RuntimeHelper;
-use vize_compiler_emitter::targets::dom::artifact::TransformContent;
 use vize_ir_l2::op::{self as l2, DynamicName};
+use vize_ir_l4::targets::dom::artifact::TransformContent;
 use vize_shared_lib::{String, ToCompactString, cstr};
 
 use super::{Emitter, Result};
@@ -67,12 +67,12 @@ impl Emitter<'_, '_, '_, '_, '_, '_> {
     fn directive_value(&mut self, value: &vize_ir_l2::expr::ExprRef<'_>) -> Result<String> {
         match self.exprs.expr(value, TransformContent::Decoded) {
             Ok(rewritten) => self.consume(rewritten),
-            Err(
-                vize_compiler_emitter::targets::dom::artifact::TransformRefusal::InvalidExpression,
-            ) => Ok(value.source().to_compact_string()),
-            Err(
-                vize_compiler_emitter::targets::dom::artifact::TransformRefusal::ExpressionKind,
-            ) => Err(crate::l4::LegacyReason::ExpressionOrEncoding.into()),
+            Err(vize_ir_l4::targets::dom::artifact::TransformRefusal::InvalidExpression) => {
+                Ok(value.source().to_compact_string())
+            }
+            Err(vize_ir_l4::targets::dom::artifact::TransformRefusal::ExpressionKind) => {
+                Err(crate::l4::LegacyReason::ExpressionOrEncoding.into())
+            }
         }
     }
 }

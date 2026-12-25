@@ -64,4 +64,4 @@ Lancez ensuite `vp run lint`.
 - [Règles d’accessibilité](../accessibility.md)
 - [Options des règles](/rules/options.md)
 - [Toutes les règles](../all.md)
-- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/a11y/anchor_has_content.rs)
+- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/a11y/anchor_has_content.rs)

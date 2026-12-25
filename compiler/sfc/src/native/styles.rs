@@ -1,8 +1,8 @@
 //! Emit a genuine source-owned plain CSS family; no legacy compiler helper.
 
-use vize_compiler_emitter::module::ScopeId;
-use vize_compiler_emitter::write::{EmitDocument, LinkSink};
 use vize_ir_l1::{container::vue::StyleView, css::StyleSyntax};
+use vize_ir_l4::module::ScopeId;
+use vize_ir_l4::write::{EmitDocument, LinkSink};
 use vize_shared_lib::Span;
 
 use super::NativeSfcCompileError;
@@ -127,15 +127,10 @@ pub(crate) fn emit<'o, 'a: 'o, L: LinkSink>(
             }
             #[cfg(feature = "native-scoped-scss")]
             if let Some(id) = scoped {
-                vize_compiler_emitter::targets::css_rules::append_scoped(
-                    &mut output,
-                    program,
-                    id,
-                    trim,
-                );
+                vize_ir_l4::targets::css_rules::append_scoped(&mut output, program, id, trim);
                 continue;
             }
-            vize_compiler_emitter::targets::css_rules::append(&mut output, program);
+            vize_ir_l4::targets::css_rules::append(&mut output, program);
             continue;
         }
         if original.attrs().iter().any(|attr| attr.name == "scoped") {

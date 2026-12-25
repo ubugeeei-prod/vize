@@ -1,7 +1,8 @@
 use crate::linter::{LintResult, Linter};
-use crate::rule::{Rule, RuleRegistry};
+use crate::registry::RuleRegistry;
 use crate::rules::a11y::MediaHasCaption;
 use vize_compiler_jsx::JsxLang;
+use vize_linter_rule::rule::Rule;
 
 fn linter_with(rule: Box<dyn Rule>) -> Linter {
     let mut registry = RuleRegistry::new();

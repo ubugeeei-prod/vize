@@ -1,6 +1,6 @@
 //! A strict wrong-language refusal control, separate from admitted TS evidence.
 use super::{compile, contract, errors_wire};
-use vize_compiler_emitter::targets::dom::artifact::{EmitError, UnsupportedReason};
+use vize_ir_l4::targets::dom::artifact::{EmitError, UnsupportedReason};
 use vize_shared_lib::Span;
 
 pub fn assert_original_js_refusal(name: &str, source: &str) {

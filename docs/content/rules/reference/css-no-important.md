@@ -58,4 +58,4 @@ Then run `vp run lint`.
 
 - [CSS rules](../css.md)
 - [All rules](../all.md)
-- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/css/no_important.rs)
+- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/css/no_important.rs)

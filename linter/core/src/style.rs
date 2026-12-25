@@ -3,11 +3,11 @@
 //! This abstracts CSS lint input away from SFC-specific style blocks and
 //! centralizes traversal over nested CSS rules.
 
-use crate::ir::ByteRange;
 use lightningcss::{
     rules::{CssRule as LightningCssRule, font_face::FontFaceRule, style::StyleRule},
     stylesheet::StyleSheet,
 };
+use vize_linter_rule::ir::ByteRange;
 
 /// Style syntax used for a lint document.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

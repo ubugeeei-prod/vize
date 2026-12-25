@@ -309,7 +309,7 @@ await test("historical raw observers are parser controls and all full counters r
   const capture = JSON.parse(readFileSync(join(root, "capture.json"), "utf8"));
   assert.equal(
     sha256(readFileSync(join(root, "capture.json"))),
-    "8e276e95758abab56cd8bb0793f410437beeddf6dde1e02db4e9a247063d9344",
+    "85267a53610e949298bce4b45a8b179dfe0a7335a122ba00d1563681b0b5d9e5",
   );
   assert.equal(capture.runId, 37612234749);
   assert.equal(capture.sha, "538370a5db8f4443538145c8ae891e5e84008328");
@@ -334,7 +334,7 @@ await test("historical raw observers are parser controls and all full counters r
   const incomplete = JSON.parse(readFileSync(join(root, "incomplete-capture.json"), "utf8"));
   assert.equal(
     sha256(readFileSync(join(root, "incomplete-capture.json"))),
-    "5f61a73be610aa7594988b87596bfe2d963706064326f0bcb29b6b1d062c61fd",
+    "b5ce279aca2db2ce46e12bcb415887ac9679a5adee1038996ff96fb805194a96",
   );
   const incompleteLog = readFileSync(join(root, "incomplete-dom.log"));
   assert.equal(incomplete.runId, 37617991549);

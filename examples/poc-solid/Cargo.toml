@@ -17,7 +17,7 @@ poc-support = { path = "../poc-support" }
 vize_shared_lib = { workspace = true }
 vize_ir_l2 = { workspace = true }
 vize_ir_l3 = { workspace = true }
-vize_compiler_emitter = { workspace = true }
+vize_ir_l4 = { workspace = true }
 
 [lints]
 workspace = true

@@ -7,7 +7,7 @@ use crate::{
 };
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use vize_compiler_emitter::targets::dom::DomMode;
+use vize_ir_l4::targets::dom::DomMode;
 use vize_shared_lib::Allocator;
 
 mod custody;

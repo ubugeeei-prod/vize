@@ -33,7 +33,7 @@ test("the Patina scorecard exhaustively maps the pinned eslint-plugin-vue rule s
       reason:
         'Patina\'s default policy reports every inline function and statement; eslint-plugin-vue\'s default ["method", "inline-function"] accepts one that a method reference cannot express, such as a handler that reads a v-for or slot variable.',
       documentation: {
-        path: "linter/core/src/rules/opinionated/vue/v_on_handler_style.rs",
+        path: "linter/builtin_rules/src/opinionated/vue/v_on_handler_style.rs",
         line: 6,
         text: "and inline statements are reported by the default method-handler policy.",
         upstreamOptions: '["method", "inline-function"]',

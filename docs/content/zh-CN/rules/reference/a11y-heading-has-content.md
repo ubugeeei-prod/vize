@@ -55,4 +55,4 @@ export default defineConfig({}).withVue({
 - [无障碍规则](../accessibility.md)
 - [规则选项](/rules/options.md)
 - [全部规则](../all.md)
-- [源代码](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/a11y/heading_has_content.rs)
+- [源代码](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/a11y/heading_has_content.rs)

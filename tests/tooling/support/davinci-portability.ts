@@ -4,7 +4,7 @@ export const stagePackages = [
   "vize_ir_l1",
   "vize_ir_l2",
   "vize_ir_l3",
-  "vize_compiler_emitter",
+  "vize_ir_l4",
   "vize_ir_l1_to_l2",
   "vize_ir_l2_to_l3",
 ] as const;

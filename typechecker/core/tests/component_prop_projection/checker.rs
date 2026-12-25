@@ -5,7 +5,7 @@ use std::{
     io::Write,
     process::{Command, Stdio},
 };
-use vize_compiler_emitter::targets::ts::{COMPONENT_HELPERS, TsDocument};
+use vize_ir_l4::targets::ts::{COMPONENT_HELPERS, TsDocument};
 use vize_shared_lib::{Span, line_index::utf16_offset};
 use vize_typechecker::{batch::JsxDocumentVirtualTs, virtual_ts::ProjectionMapping};
 

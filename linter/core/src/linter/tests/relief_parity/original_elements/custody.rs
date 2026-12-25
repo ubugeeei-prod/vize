@@ -1,11 +1,11 @@
 use super::family;
-use crate::diagnostic::LintDiagnostic;
 use crate::linter::{LintResult, Linter};
-use crate::markup::L2Markup;
-use crate::rule::RuleRegistry;
+use crate::registry::RuleRegistry;
 use vize_compiler_jsx::{
     JsxLang, lower_source_with_lint_syntax, lower_source_with_lint_syntax_for_vdom,
 };
+use vize_linter_rule::diagnostic::LintDiagnostic;
+use vize_linter_rule::markup::L2Markup;
 use vize_shared_lib::Allocator;
 
 fn combined(original: bool) -> Linter {

@@ -1,6 +1,7 @@
+use super::engine::BrokenScripts;
 use super::{LintResult, Linter, severity::append_with_rule_overrides};
 use crate::rules::script::{
-    EmitsModuleScript, NoDupeKeysModuleScript, ScriptLintResult, ScriptRule, SfcScriptContext,
+    EmitsModuleScript, NoDupeKeysModuleScript, ScriptLintResult, SfcScriptContext,
     script_source_type,
 };
 use oxc_allocator::Allocator;

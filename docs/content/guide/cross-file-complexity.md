@@ -327,6 +327,6 @@ facts remain coverage limits, not evidence that a component is easy to understan
 
 - [Metric specification and historical corpus](https://github.com/ubugeeei-prod/vize/blob/main/docs/next/plan/complexity-metrics.md?plain=1)
 - [L2 region and expression calculation](https://github.com/ubugeeei-prod/vize/tree/main/next/l1_to_l2/src/pass/cfg)
-- [Whole lint example and diagnostic labels](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/facts/max_template_complexity/tests.rs)
+- [Whole lint example and diagnostic labels](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/facts/max_template_complexity/tests.rs)
 - [Cross-file weights, counters, and reachability](https://github.com/ubugeeei-prod/vize/tree/main/semantic/project/src/rules/complexity)
 - [Weighted score controls](https://github.com/ubugeeei-prod/vize/blob/main/semantic/project/src/rules/complexity_tests.rs)

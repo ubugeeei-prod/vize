@@ -6,7 +6,7 @@ use super::super::{
     should_warn_for_emit_validator, should_warn_for_prop_access, should_warn_for_reactivity_loss,
     template_queries::{TemplatePromiseQuery, TemplateQuery, TemplateQueryKind},
 };
-use crate::diagnostic::LintDiagnostic;
+use vize_linter_rule::diagnostic::LintDiagnostic;
 use vize_shared_lib::{FxHashSet, String, profile};
 
 pub(super) struct ProbeBatch<'a> {

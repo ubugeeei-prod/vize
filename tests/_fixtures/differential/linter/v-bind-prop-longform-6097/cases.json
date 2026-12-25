@@ -14,7 +14,7 @@
   },
   "originalUnit": {
     "source": "a2eae573558c19b1279d80db6f17fd77b1a1e633",
-    "path": "linter/core/src/rules/opinionated/vue/v_bind_style.rs",
+    "path": "linter/builtin_rules/src/opinionated/vue/v_bind_style.rs",
     "test": "prop_shorthand_matches_neither_style",
     "ruleFileSha256": "85db45bbc079f5ac80031d38f73bf6bbb74dfaaa53a4c34797f3db3707bf859e",
     "tailSha256": "1ee5d3876d49ce8e0a278f3bf0673686f53095ffc912d6e529def35cc217152d",

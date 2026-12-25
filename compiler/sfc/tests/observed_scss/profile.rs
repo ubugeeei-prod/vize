@@ -52,11 +52,7 @@ fn one_structure_serves_css_classes_and_definition_queries() {
                 .iter()
                 .map(|r| program.definition_at(r.span.start).unwrap().span)
                 .collect();
-            (
-                vize_compiler_emitter::targets::scss::emit(&program),
-                classes,
-                refs,
-            )
+            (vize_ir_l4::targets::scss::emit(&program), classes, refs)
         };
         assert_eq!(run(false), run(true));
         let a = measure(|| drop(black_box(run(false)))).unwrap();

@@ -1,12 +1,12 @@
 //! Run the same configured rule with every traversal hook enabled.
 
-use crate::context::LintContext;
-use crate::ir::ByteRange;
-use crate::markup::{
+use vize_linter_rule::context::LintContext;
+use vize_linter_rule::ir::ByteRange;
+use vize_linter_rule::markup::{
     MarkupBinding, MarkupConditional, MarkupContext, MarkupDirective, MarkupDocument,
     MarkupElement, MarkupLevel, MarkupList, MarkupRule, MarkupText,
 };
-use crate::rule::{Rule, RuleMeta};
+use vize_linter_rule::rule::{Rule, RuleMeta};
 
 pub(super) struct AllHooks(pub(super) Box<dyn Rule>);
 
@@ -25,13 +25,15 @@ impl Rule for AllHooks {
         Some(self)
     }
 
-    fn as_native_template_rule(&self) -> Option<&dyn crate::native::template::NativeTemplateRule> {
+    fn as_native_template_rule(
+        &self,
+    ) -> Option<&dyn vize_linter_rule::native::template::NativeTemplateRule> {
         self.0.as_native_template_rule()
     }
 
     fn as_native_sfc_template_rule(
         &self,
-    ) -> Option<&dyn crate::native::sfc::NativeSfcTemplateRule> {
+    ) -> Option<&dyn vize_linter_rule::native::sfc::NativeSfcTemplateRule> {
         self.0.as_native_sfc_template_rule()
     }
 

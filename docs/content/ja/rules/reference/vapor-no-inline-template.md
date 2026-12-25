@@ -60,4 +60,4 @@ export default defineConfig({}).withVue({
 
 - [Vapor ルール](../vapor.md)
 - [全ルール](../all.md)
-- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/opinionated/vapor/no_inline_template.rs)
+- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/opinionated/vapor/no_inline_template.rs)

@@ -5,7 +5,6 @@ use std::path::{Path, PathBuf};
 
 use corsa::runtime::block_on;
 use lsp_types::{DocumentDiagnosticReport, DocumentDiagnosticReportResult};
-use vize_compiler_emitter::targets::ts::ProjectionError;
 use vize_ir_l1::embed::{
     EmbedSource, Lang,
     syntax::{ProgramOptions, parse_program_once},
@@ -14,6 +13,7 @@ use vize_ir_l2::{
     file::L2Ir,
     lang::js::{L2IrProducer, ProgramInput, ProgramScope},
 };
+use vize_ir_l4::targets::ts::ProjectionError;
 use vize_shared_lib::{Allocator, SourceRoot, line_index::LineBreaks};
 use vize_typechecker_session::corsa_bridge::{
     CorsaBridge, CorsaBridgeConfig, OriginalProgramError,
@@ -87,7 +87,7 @@ fn real_bridge(root: &Path) -> CorsaBridge {
 #[test]
 fn real_configured_original_programs_preserve_complete_diagnostics_and_source() {
     let fixtures: serde_json::Value = serde_json::from_str(include_str!(
-        "../../../../next/emitter/tests/fixtures/program-checker.json"
+        "../../../../next/l4/tests/fixtures/program-checker.json"
     ))
     .unwrap();
     for case in fixtures["cases"].as_array().unwrap() {

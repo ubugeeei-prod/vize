@@ -1,10 +1,10 @@
 //! Whole packets retain the URL rule's authored ranges and parser admission.
 
 use super::{ReliefOnly, linter};
-use crate::diagnostic::LintDiagnostic;
 use crate::linter::LintResult;
 use crate::rules::vue::NoUnsafeUrl;
 use vize_compiler_jsx::JsxLang;
+use vize_linter_rule::diagnostic::LintDiagnostic;
 
 const TEMPLATES: &[&str] = &[
     r#"<a href="javascript:alert(1)" :href="url" HREF="vbscript:run()" v-bind:HREF="url">日本語😀</a>"#,

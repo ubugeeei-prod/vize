@@ -1,8 +1,9 @@
 //! Attribute and child-text warnings retain the legacy element-hook order.
 
 use crate::linter::Linter;
-use crate::rule::RuleRegistry;
-use crate::rules::{html::DeprecatedAttr, vue::NoBareStringsInTemplate};
+use crate::registry::RuleRegistry;
+use crate::rules::html::DeprecatedAttr;
+use crate::rules::vue::NoBareStringsInTemplate;
 
 #[test]
 fn text_and_attribute_rules_preserve_both_registry_orders() {

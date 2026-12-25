@@ -1,0 +1,5 @@
+---
+source: linter/builtin_rules/src/ssr/no_browser_globals_in_ssr/tests.rs
+expression: result
+---
+[]

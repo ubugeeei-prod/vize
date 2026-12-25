@@ -16,13 +16,13 @@ pub use refusal::assert_original_js_refusal;
 use crate::davinci_dom_corpus_support::Report;
 use serde_json::{Value, json};
 use vize_atelier_core::{CodegenResult, CompilerError};
-use vize_compiler_emitter::targets::dom::artifact::{
-    DomEmitOptions, EmitError, ObservedPatchAnalysisEmit,
-    emit_dom_source_patch_facts_observed_with_options,
-};
 use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
 use vize_compiler_vdom::{DomCompilerOptions, compile_template_legacy_with_options};
 use vize_ir_l1_to_l2::LegacyCaps;
+use vize_ir_l4::targets::dom::artifact::{
+    DomEmitOptions, EmitError, ObservedPatchAnalysisEmit,
+    emit_dom_source_patch_facts_observed_with_options,
+};
 use vize_shared_lib::Allocator;
 
 const CONTRACT: &str = include_str!(

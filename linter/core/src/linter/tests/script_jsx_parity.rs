@@ -33,7 +33,10 @@ fn collect(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
-fn reports(diagnostics: &[crate::diagnostic::LintDiagnostic], rule: &str) -> Vec<String> {
+fn reports(
+    diagnostics: &[vize_linter_rule::diagnostic::LintDiagnostic],
+    rule: &str,
+) -> Vec<String> {
     let mut messages = diagnostics
         .iter()
         .filter(|diagnostic| diagnostic.rule_name == rule)

@@ -58,7 +58,7 @@ adicionar apenas o comportamento que possui.
 | Saída de vapor                            | `compiler/template/vapor/src/lib.rs` | Regras específicas de vapor e saída de jogos do mundo real                    |
 | Saída SSR                                 | `compiler/template/ssr/src/lib.rs`   | Snapshots SSR, fuga e comportamento de hidratação                             |
 | Orquestração SFC                          | `compiler/sfc/src/lib.rs`   | script, template, style, HMR e caminhos de source-map                         |
-| Regras de fiapos                          | `linter/core/src/lib.rs`        | Snapshots de regras e diagnósticos localizados                                |
+| Regras de fiapos                          | `linter/builtin_rules/src/lib.rs` | Snapshots de regras e diagnósticos localizados                                |
 | Verificação de tipos                      | `typechecker/core/src/lib.rs`         | gerou TS virtual e diagnósticos `corsa-bind`                                  |
 | Comportamento dos LSP                     | `language_tools/server/src/lib.rs`       | Manipuladores de servidores, documentos virtuais e testes de fumaça do editor |
 | Formatação                                | `formatter/core/src/lib.rs`         | Instantâneos dourados de formatação                                           |

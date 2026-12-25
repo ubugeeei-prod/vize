@@ -81,7 +81,7 @@ mod tests {
             .with_enabled_rules(Some(vec![String::from("vue/html-quotes")]))
             .with_config_rule_options(&options);
         assert!(messages(linter).is_empty());
-        let linter = Linter::with_registry(crate::rule::RuleRegistry::new())
+        let linter = Linter::with_registry(crate::registry::RuleRegistry::new())
             .with_config_rule_options(&options);
         assert!(!linter.registry.has_rule(RULE));
         assert!(messages(linter).is_empty());

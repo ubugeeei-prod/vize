@@ -1,8 +1,8 @@
 //! The fixed-shape directive rules moved off the Relief visitor.
 
-use crate::rule::Rule;
 use crate::rules::opinionated::vue::NoVText;
 use crate::rules::vue::{ValidVCloak, ValidVHtml, ValidVOnce, ValidVShow, ValidVText};
+use vize_linter_rule::rule::Rule;
 
 fn family() -> Vec<Box<dyn Rule>> {
     vec![

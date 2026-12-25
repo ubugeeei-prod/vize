@@ -1,16 +1,16 @@
 //! Template rules for Musea `<variant>` markup inside `<art>`.
 
-use crate::markup::LintInput;
 use vize_compiler_sfc::SfcDescriptor;
+use vize_linter_rule::markup::LintInput;
 use vize_semantic::Croquis;
 use vize_shared_lib::{Allocator, SourceRoot};
 
 use super::super::{TemplateAnalysis, TemplateRuleEnv, offset_result};
 use super::empty_lint_result;
-use crate::diagnostic::LintDiagnostic;
 use crate::linter::PendingLintResult;
 use crate::linter::config::Linter;
 use crate::linter::engine::tag_scan::{find_closing_tag, find_start_tag_end};
+use vize_linter_rule::diagnostic::LintDiagnostic;
 
 mod analysis;
 
@@ -21,7 +21,7 @@ impl Linter {
         filename: &str,
         result: &mut PendingLintResult,
         shared_descriptor: Option<&SfcDescriptor<'_>>,
-        shared_scripts: Option<&crate::linter::sfc_scripts::SfcScripts<'_>>,
+        shared_scripts: Option<&vize_linter_rule::script_parses::SfcScripts<'_>>,
     ) {
         if !filename.ends_with(".art.vue") || !source_has_block(source, b"<art") {
             return;
@@ -40,7 +40,7 @@ impl Linter {
             self.append_art_variants(filename, result, descriptor, scripts);
         } else {
             let allocator = oxc_allocator::Allocator::default();
-            let scripts = crate::linter::sfc_scripts::lint_scripts(&allocator, descriptor);
+            let scripts = vize_linter_rule::script_parses::lint_scripts(&allocator, descriptor);
             self.append_art_variants(filename, result, descriptor, &scripts);
         }
     }
@@ -50,7 +50,7 @@ impl Linter {
         filename: &str,
         result: &mut PendingLintResult,
         descriptor: &SfcDescriptor<'_>,
-        scripts: &crate::linter::sfc_scripts::SfcScripts<'_>,
+        scripts: &vize_linter_rule::script_parses::SfcScripts<'_>,
     ) {
         let source = descriptor.source.as_ref();
         let mut summary = self
@@ -83,7 +83,7 @@ impl Linter {
         source: &str,
         filename: &str,
         descriptor: &SfcDescriptor<'_>,
-        scripts: &crate::linter::sfc_scripts::SfcScripts<'_>,
+        scripts: &vize_linter_rule::script_parses::SfcScripts<'_>,
         summary: Option<&mut Croquis>,
     ) -> PendingLintResult {
         let offset = SourceRoot::new(descriptor.source.as_ref())
@@ -126,7 +126,7 @@ impl Linter {
                         petite_document: None,
                         defer_exact_suppressions: false,
                         dialect: vize_shared_lib::dialect::VueDialect::Vue,
-                        document_kind: crate::context::TemplateDocumentKind::VueTemplate,
+                        document_kind: vize_linter_rule::context::TemplateDocumentKind::VueTemplate,
                         facade_rules: super::facade::RULES,
                     },
                 },
@@ -259,7 +259,7 @@ mod tests {
         let descriptor =
             crate::linter::script_rules::parse_sfc_for_lint(source, "Gallery.art.vue").unwrap();
         let allocator = oxc_allocator::Allocator::default();
-        let scripts = crate::linter::sfc_scripts::lint_scripts(&allocator, &descriptor);
+        let scripts = vize_linter_rule::script_parses::lint_scripts(&allocator, &descriptor);
         let original = descriptor.source.as_ref();
         let start = original.find("<div/>").unwrap();
         let fragment = &original[start..start + "<div/>".len()];

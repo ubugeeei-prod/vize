@@ -58,4 +58,4 @@ export default defineConfig({}).withVue({
 
 - [SSR ルール](../ssr.md)
 - [全ルール](../all.md)
-- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/ssr/no_hydration_mismatch.rs)
+- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/ssr/no_hydration_mismatch.rs)

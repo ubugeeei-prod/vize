@@ -1,7 +1,7 @@
 use super::super::Linter;
-use crate::diagnostic::{LintDiagnostic, Severity};
 use crate::rules::script::{ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext};
 use oxc_ast::ast::Program;
+use vize_linter_rule::diagnostic::{LintDiagnostic, Severity};
 
 struct Namesake;
 

@@ -4,7 +4,7 @@ use crate::module_map::{Runs, apply_edits};
 use crate::types::{CssModuleMapping, SfcCompileOptions, SfcError, css_modules_object_literal};
 use vize_atelier_core::CodegenOptions;
 use vize_carton::{String, ToCompactString, cstr};
-use vize_compiler_emitter::module::RenderFunctionName;
+use vize_ir_l4::module::RenderFunctionName;
 
 fn create_standalone_import_warning() -> SfcError {
     SfcError {

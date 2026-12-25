@@ -21,18 +21,18 @@ mod engine;
 mod formatter_policy;
 mod musea_config;
 pub(crate) mod musea_rules;
+mod native_lint;
 #[cfg(not(target_arch = "wasm32"))]
-mod native_type_aware;
+pub mod native_type_aware;
 mod pending;
 pub(crate) use pending::PendingLintResult;
 mod restricted_rules;
 mod rule_selection;
-pub(crate) mod run_type_sources;
 pub(crate) mod script_rules;
 mod severity;
-pub(crate) mod sfc_scripts;
 
-pub use config::{LintResult, Linter, SharedTypeSources};
+pub use config::{Linter, SharedTypeSources};
+pub use vize_linter_rule::lint_result::LintResult;
 
 /// Whether `rule_name` can report on a plain `.js` or `.ts` module, which
 /// [`Linter::lint_script`] lints with the builtin script rules and, when type
@@ -48,8 +48,11 @@ pub fn rule_runs_on_plain_scripts(rule_name: &str) -> bool {
 }
 #[cfg(not(target_arch = "wasm32"))]
 pub use engine::PreparedLint;
-pub(crate) use engine::{MacroTypeResolution, ReadDemand, analyze_descriptor_for_lint};
 
+#[cfg(test)]
+mod script_parses_tests;
 #[cfg(test)]
 #[expect(clippy::string_slice, reason = "tests assert by panicking")]
 mod tests;
+#[cfg(test)]
+mod type_sources_tests;

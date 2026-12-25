@@ -39,7 +39,7 @@ use vize_ir_l1_to_l2::lower::pug::PugSourceMap;
 use crate::module_map::Runs;
 use crate::types::{BindingMetadata, SfcError, SfcTemplateBlock, TemplateCompileOptions};
 use vize_atelier_core::options::CustomElementMatcher;
-use vize_compiler_emitter::module::OutputModule;
+use vize_ir_l4::module::OutputModule;
 
 pub(crate) struct TemplateBlockCompileResult {
     pub(crate) code: String,
@@ -344,9 +344,8 @@ pub(crate) fn compile_template_block_with_capture(
         !options.dialect.is_legacy(),
         compiler_options.is_some_and(|options| options.experimental_in_tag_comments),
     );
-    let preflight_hook = Some(
-        &mut preflight as &mut dyn vize_compiler_emitter::targets::dom::artifact::SurfacePreflight,
-    );
+    let preflight_hook =
+        Some(&mut preflight as &mut dyn vize_ir_l4::targets::dom::artifact::SurfacePreflight);
     #[cfg(all(test, feature = "legacy-dom-differential"))]
     let preflight_hook = if duplicates::original_preflight_requested() {
         None

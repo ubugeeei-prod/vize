@@ -1,8 +1,8 @@
 //! Component slot functions render the push form and VNode fallback.
 
 use vize_atelier_core::RuntimeHelper;
-use vize_compiler_emitter::targets::dom::artifact::TransformExpressions;
 use vize_ir_l2::op::{self as l2, DynamicName};
+use vize_ir_l4::targets::dom::artifact::TransformExpressions;
 use vize_shared_lib::{FxHashSet, String, ToCompactString};
 
 use super::{Emitter, PLAIN, Result};
@@ -120,7 +120,7 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
             .find_map(|binding| match binding {
                 l2::BindingOp::SlotsObject(object) => Some(self.expr(
                     &object.value,
-                    vize_compiler_emitter::targets::dom::artifact::TransformContent::Decoded,
+                    vize_ir_l4::targets::dom::artifact::TransformContent::Decoded,
                 )),
                 _ => None,
             })

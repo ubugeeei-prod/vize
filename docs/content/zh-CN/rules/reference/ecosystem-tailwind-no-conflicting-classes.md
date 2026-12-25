@@ -59,4 +59,4 @@ export default defineConfig({}).withVue({
 
 - [生态系统与 Nuxt 规则](../ecosystem.md)
 - [全部规则](../all.md)
-- [源代码](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/ecosystem/tailwind/no_conflicting_classes.rs)
+- [源代码](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/ecosystem/tailwind/no_conflicting_classes.rs)

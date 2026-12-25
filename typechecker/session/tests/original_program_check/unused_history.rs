@@ -1,8 +1,8 @@
 //! The authored Batch control gains neutral custody, without a native oracle.
 
 use super::*;
-use vize_compiler_emitter::targets::ts::project_program;
 use vize_ir_l2::file::{DeclarationKind, Namespace};
+use vize_ir_l4::targets::ts::project_program;
 
 #[test]
 fn historical_unused_typed_parameter_keeps_neutral_custody_and_changed_source_refusal() {

@@ -58,4 +58,4 @@ export default defineConfig({}).withVue({
 
 - [Musea ルール](../musea.md)
 - [全ルール](../all.md)
-- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/musea/require_component.rs)
+- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/musea/require_component.rs)

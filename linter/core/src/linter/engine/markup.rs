@@ -1,12 +1,13 @@
 //! The input-neutral markup entry: an L2 artifact, every markup rule in one
 //! [`MarkupRules`] walk. JSX/TSX render roots and TSRX components share it.
 
-use crate::context::LintContext;
-use crate::ir::TemplateSyntax;
 use crate::linter::PendingLintResult;
-use crate::linter::config::{LintResult, Linter};
-use crate::markup::{L2Markup, MarkupContext, MarkupDocument, MarkupRules};
+use crate::linter::config::Linter;
 use vize_ast::RootNode;
+use vize_linter_rule::context::LintContext;
+use vize_linter_rule::ir::TemplateSyntax;
+use vize_linter_rule::lint_result::LintResult;
+use vize_linter_rule::markup::{L2Markup, MarkupContext, MarkupDocument, MarkupRules};
 use vize_semantic::Croquis;
 use vize_shared_lib::{Allocator, ToCompactString, profile};
 

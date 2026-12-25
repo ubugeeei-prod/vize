@@ -12,10 +12,7 @@ const vue = createRequire(ui.resolve("vue-vapor-runtime/package.json"));
 const { SourceMapGenerator } = createRequire(vue.resolve("@vue/compiler-sfc"))("source-map-js");
 const standalone = JSON.parse(
   readFileSync(
-    new URL(
-      "../../../next/emitter/tests/fixtures/native-vapor-vue-3.6.0-rc.9.json",
-      import.meta.url,
-    ),
+    new URL("../../../next/l4/tests/fixtures/native-vapor-vue-3.6.0-rc.9.json", import.meta.url),
     "utf8",
   ),
 );

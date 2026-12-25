@@ -2,13 +2,16 @@
 //!
 //! High-performance visitor with minimal allocations.
 
-use crate::context::{CallbackSite, ElementContext, LintContext, TemplateCommentDirectives};
-use crate::rule::{IndexedRulePlans, Rule, RuleHooks};
+use crate::registry::IndexedRulePlans;
 use std::borrow::Cow;
 use vize_ast::{ElementNode, PropNode, TemplateChildNode};
+use vize_linter_rule::context::{
+    CallbackSite, ElementContext, LintContext, TemplateCommentDirectives,
+};
+use vize_linter_rule::rule::{Rule, RuleHooks};
 use vize_shared_lib::{CompactString, profile};
 
-pub use crate::visitor_scope::{
+pub use vize_linter_rule::visitor_scope::{
     has_free_reference, has_free_reference_retained, parse_slot_scope_variables,
     parse_v_for_variables,
 };
@@ -281,11 +284,11 @@ impl<'a, 'ctx, 'rules> LintVisitor<'a, 'ctx, 'rules> {
         }
         let previous_inert = self.ctx.aria_hidden_inert;
         if self.track_aria_hidden_inert {
-            let element = crate::markup::MarkupElement::new(el);
-            let static_inert = crate::rules::a11y::markup_helpers::has_static_inert(&element);
+            let element = vize_linter_rule::markup::MarkupElement::new(el);
+            let static_inert = vize_linter_rule::a11y_markup::has_static_inert(&element);
             self.ctx.aria_hidden_inert = static_inert
                 || (previous_inert
-                    && !crate::rules::a11y::markup_helpers::blocks_inert_inheritance(&element));
+                    && !vize_linter_rule::a11y_markup::blocks_inert_inheritance(&element));
         }
 
         // Enter element - run rules. Element/directive/exit/branch callbacks

@@ -1,10 +1,10 @@
 //! Source-owned binder facts shared with the native expression transformer.
 
 use vize_atelier_core::steps::erase_typescript_params;
-use vize_compiler_emitter::targets::dom::artifact::{
+use vize_ir_l2::op::ForOp;
+use vize_ir_l4::targets::dom::artifact::{
     TransformScopeMark, exceptional_for_binding_names, rewrite_for_alias_expressions,
 };
-use vize_ir_l2::op::ForOp;
 use vize_shared_lib::{FxHashSet, String, id::NodeId};
 
 use super::{Emitter, Result};

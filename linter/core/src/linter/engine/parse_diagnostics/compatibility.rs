@@ -1,14 +1,14 @@
 //! Compatibility diagnostics recovered from the L1 template and style IR.
 
 use super::{LintResult, Linter, TEMPLATE_PARSE_RULE};
-use crate::diagnostic::LintDiagnostic;
 use crate::linter::PendingLintResult;
-use crate::markup::LintInput;
 use vize_compiler_sfc::SfcStyleBlock;
 use vize_ir_l1::markup::entity::{EntityContext, decode_one};
 use vize_ir_l1_to_l2::lower_style_block;
 use vize_ir_l2::expr::{ExprRef, JsExpr, OpaqueReason};
 use vize_ir_l2::op::{BindingOp, Op};
+use vize_linter_rule::diagnostic::LintDiagnostic;
+use vize_linter_rule::markup::LintInput;
 use vize_shared_lib::{Allocator, ErrorCode, FxHashSet, Span};
 
 mod expressions;

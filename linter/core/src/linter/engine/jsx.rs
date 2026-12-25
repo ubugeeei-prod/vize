@@ -5,11 +5,12 @@
 //! point still walk the lowered Relief root.
 
 use super::markup::finish_markup;
-use crate::diagnostic::LintDiagnostic;
-use crate::linter::config::{LintResult, Linter};
+use crate::linter::config::Linter;
 use crate::linter::pending::PendingLintResult;
 use crate::visitor::LintVisitor;
 use vize_ast::RootNode;
+use vize_linter_rule::diagnostic::LintDiagnostic;
+use vize_linter_rule::lint_result::LintResult;
 use vize_shared_lib::dialect::VueDialect;
 use vize_shared_lib::{Allocator, ToCompactString, profile};
 
@@ -43,7 +44,8 @@ impl Linter {
         }
         let mut script: PendingLintResult = script.into();
         if !self.no_inline_config
-            && let Some(suppression) = crate::context::ScriptSuppression::scan(source, filename)
+            && let Some(suppression) =
+                vize_linter_rule::context::ScriptSuppression::scan(source, filename)
         {
             suppression.apply(&mut script.diagnostics, false, |_| true);
             script.recount();
@@ -98,7 +100,12 @@ impl Linter {
         result.error_count = result
             .diagnostics
             .iter()
-            .filter(|diagnostic| matches!(diagnostic.severity, crate::diagnostic::Severity::Error))
+            .filter(|diagnostic| {
+                matches!(
+                    diagnostic.severity,
+                    vize_linter_rule::diagnostic::Severity::Error
+                )
+            })
             .count();
         result.warning_count = result.diagnostics.len() - result.error_count;
     }

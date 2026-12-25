@@ -1,9 +1,9 @@
 //! Frozen pre-migration rule body, used as an independent packet oracle.
 
-use crate::context::LintContext;
-use crate::diagnostic::{LintDiagnostic, Severity};
-use crate::rule::{Rule, RuleCategory, RuleMeta};
 use vize_ast::{ElementNode, PropNode, RootNode, SourceLocation, TemplateChildNode};
+use vize_linter_rule::context::LintContext;
+use vize_linter_rule::diagnostic::{LintDiagnostic, Severity};
+use vize_linter_rule::rule::{Rule, RuleCategory, RuleMeta};
 use vize_shared_lib::FxHashMap;
 use vize_shared_lib::String;
 use vize_shared_lib::ToCompactString;
@@ -43,8 +43,8 @@ impl Rule for IdDuplication {
         &META
     }
 
-    fn template_hooks(&self) -> crate::rule::RuleHooks {
-        crate::rule::RuleHooks::TEMPLATE
+    fn template_hooks(&self) -> vize_linter_rule::rule::RuleHooks {
+        vize_linter_rule::rule::RuleHooks::TEMPLATE
     }
 
     fn run_on_template<'a>(&self, ctx: &mut LintContext<'a>, root: &RootNode<'a>) {

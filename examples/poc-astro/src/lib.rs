@@ -16,8 +16,8 @@ use oxc_ast::ast::Statement;
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
 use poc_support::{Error, View, dedent, indent};
-use vize_compiler_emitter::write::{NoLinks, Writer};
 use vize_ir_l1::container::ContainerFormat;
+use vize_ir_l4::write::{NoLinks, Writer};
 use vize_shared_lib::{Allocator, Span, String, cstr};
 
 const RUNTIME: &str = "import { createAstro as $$createAstro, createComponent as $$createComponent, render as $$render, addAttribute as $$addAttribute } from \"astro/runtime/server/index.js\";\n";

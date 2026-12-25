@@ -10,10 +10,10 @@
 use crate::support;
 
 use support::with_transformed_caps;
-use vize_compiler_emitter::targets::dom::artifact::{
+use vize_ir_l1_to_l2::LegacyCaps;
+use vize_ir_l4::targets::dom::artifact::{
     DomEmitOptions, emit_dom, emit_dom_source_with_caps, emit_dom_source_with_options,
 };
-use vize_ir_l1_to_l2::LegacyCaps;
 use vize_shared_lib::Allocator;
 use vize_shared_lib::config::VueVersion;
 

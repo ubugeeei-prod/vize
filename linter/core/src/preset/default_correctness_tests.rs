@@ -112,7 +112,7 @@ fn ecosystem_inherits_every_default_script_rule_and_presets_register_once() {
     }
     let data = corpus();
     for preset in LintPreset::ALL {
-        let mut registry = crate::rule::RuleRegistry::with_preset(preset);
+        let mut registry = crate::registry::RuleRegistry::with_preset(preset);
         for name in data["promotedRules"].as_array().unwrap() {
             assert_eq!(
                 registry.has_rule(name.as_str().unwrap()),

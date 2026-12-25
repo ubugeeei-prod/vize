@@ -4,8 +4,8 @@
   "sha": "538370a5db8f4443538145c8ae891e5e84008328",
   "purpose": "Historical raw parser controls only; never current-source or merge acceptance",
   "logs": {
-    "dom": "0bf6212e0214ce9f7f5ac489485a173f294f3a1aa3f990b63844aae24d6cf68c",
-    "ssr-pug": "63cdfe3ec03b0b85184bd04d750c1e0ceb1a25896a9873a8676bee0e145b3957",
-    "reach": "c8b88dab57a6865aebbb1c6de92c3d40186af25521b0a029cf84a5716352756d"
+    "dom": "d7e5567bf604eb57bdfc6945a33f6872d5c29d64f746150c72565eff00174d48",
+    "ssr-pug": "c3eb2e6423d19e68e0d70a294b5528a246fb1909029a1f07bd06a9dd5243269b",
+    "reach": "7b44536c17bd06aea5f3b3615974541fde693fe45170f604bc34ed693a6007e7"
   }
 }

@@ -171,8 +171,8 @@ void test("the first real source-built capture is retained only in full T1; pure
     "tests/differential/focus-history-current-oracle.ts",
     "linter/core/tests/fixtures/focus-history/reviewed-current-capture.capture",
     "linter/core/src/linter/config/constructors.rs",
-    "linter/core/src/rules/a11y/no_autofocus.rs",
-    "linter/core/src/rules/a11y/no_access_key.rs",
+    "linter/builtin_rules/src/a11y/no_autofocus.rs",
+    "linter/builtin_rules/src/a11y/no_access_key.rs",
   ]) {
     const pr = planToolingTests([input], { cwd: root }).tests;
     const full = planToolingTests([input], { tier: "merge", cwd: root }).tests;

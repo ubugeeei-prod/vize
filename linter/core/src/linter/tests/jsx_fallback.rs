@@ -1,15 +1,16 @@
 //! Cross-application coverage for unmigrated rules that fire on JSX/TSX via
 //! the lowering fallback path in [`Linter::lint_jsx`].
 //!
-//! Each rule here lacks a [`MarkupRule`](crate::markup::MarkupRule) projection
+//! Each rule here lacks a [`MarkupRule`](vize_linter_rule::markup::MarkupRule) projection
 //! today, so the JSX path must still drive them over the relief AST produced
 //! by `vize_compiler_jsx::lower_source`. The IR-pass tests live in the sibling
 //! `jsx` module.
 
 use crate::linter::{LintResult, Linter};
-use crate::rule::{Rule, RuleRegistry};
+use crate::registry::RuleRegistry;
 use crate::rules::vue::{HtmlSelfClosing, NoDuplicateAttributes, NoUnsafeUrl};
 use vize_compiler_jsx::JsxLang;
+use vize_linter_rule::rule::Rule;
 
 fn linter_with(rule: Box<dyn Rule>) -> Linter {
     let mut registry = RuleRegistry::new();

@@ -20,7 +20,7 @@
 2026-10-07T11:13:10.3890628Z [1m[92m   Compiling[0m dashmap v6.2.1
 2026-10-07T11:13:10.3890867Z [1m[92m   Compiling[0m lasso v0.7.3
 2026-10-07T11:13:10.4936548Z [1m[92m   Compiling[0m vize_semantic v0.435.0 (/home/runner/_work/vize/vize/crates/vize_semantic)
-2026-10-07T11:13:11.6499177Z [1m[92m   Compiling[0m vize_compiler_emitter v0.435.0 (/home/runner/_work/vize/vize/davinci/vize_compiler_emitter)
+2026-10-07T11:13:11.6499177Z [1m[92m   Compiling[0m vize_ir_l4 v0.435.0 (/home/runner/_work/vize/vize/davinci/vize_ir_l4)
 2026-10-07T11:13:12.6356409Z [1m[92m   Compiling[0m vize_atelier_core v0.435.0 (/home/runner/_work/vize/vize/crates/vize_atelier_core)
 2026-10-07T11:13:12.6356818Z [1m[92m   Compiling[0m vize_semantic_project v0.435.0 (/home/runner/_work/vize/vize/crates/vize_semantic_project)
 2026-10-07T11:13:13.4778705Z [1m[92m   Compiling[0m vize_compiler_ssr v0.435.0 (/home/runner/_work/vize/vize/crates/vize_compiler_ssr)

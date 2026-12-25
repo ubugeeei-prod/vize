@@ -12,10 +12,10 @@ use vize_typechecker::{
     ImportRewriter, batch::generate_vue_document_virtual_ts, virtual_ts::VirtualTsOptions,
 };
 
-use vize_compiler_emitter::targets::ts::vue::{
+use vize_ir_l1_to_l2::native_file::{NativeSfcObservation, lower_sfc_native};
+use vize_ir_l4::targets::ts::vue::{
     StyledVueInput, VueProjection, VueProjectionError, project_vue, project_vue_no_links,
 };
-use vize_ir_l1_to_l2::native_file::{NativeSfcObservation, lower_sfc_native};
 use vize_shared_lib::{Allocator, Span, line_index::utf16_len};
 
 mod checker;

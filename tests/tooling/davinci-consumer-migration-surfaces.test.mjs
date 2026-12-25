@@ -127,7 +127,7 @@ void test("consumer migration TSV serializes retained compatibility stage names"
     { id: "l2", label: "L2", preferred: "vize_ir_l2", compat: "vize_disegno" },
     { id: "l1_to_l2", label: "L1->L2", preferred: "vize_ir_l1_to_l2", compat: "vize_ricalco" },
     { id: "l3", label: "L3", preferred: "vize_ir_l3", compat: "vize_impeto" },
-    { id: "l4", label: "L4", preferred: "vize_compiler_emitter", compat: "vize_stesura" },
+    { id: "l4", label: "L4", preferred: "vize_ir_l4", compat: "vize_stesura" },
   ];
   const surfaceNameCounts = Object.fromEntries(SURFACES.map((surface) => [surface.id, {}]));
   for (const stage of stages) {

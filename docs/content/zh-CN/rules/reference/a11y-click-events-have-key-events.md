@@ -56,4 +56,4 @@ export default defineConfig({}).withVue({
 
 - [无障碍规则](../accessibility.md)
 - [全部规则](../all.md)
-- [源代码](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/a11y/click_events_have_key_events.rs)
+- [源代码](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/a11y/click_events_have_key_events.rs)

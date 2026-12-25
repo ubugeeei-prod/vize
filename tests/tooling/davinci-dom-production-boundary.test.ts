@@ -11,12 +11,7 @@ import {
   workspacePackage,
 } from "./support/davinci-stage-dependencies.ts";
 
-const domStageDeps = new Set([
-  "vize_shared_lib",
-  "vize_ir_l1_to_l2",
-  "vize_ir_l2",
-  "vize_compiler_emitter",
-]);
+const domStageDeps = new Set(["vize_shared_lib", "vize_ir_l1_to_l2", "vize_ir_l2", "vize_ir_l4"]);
 const compilerOptionsProjectedToS2 = [
   "mode",
   "prefix_identifiers",
@@ -79,11 +74,7 @@ test("DOM compiler keeps the published L2 renderer available for profiling", () 
     .filter((dependency) => dependency.kind === null && domStageDeps.has(dependency.name))
     .map((dependency) => dependency.name)
     .sort();
-  assert.deepEqual(productionStageDeps, [
-    "vize_compiler_emitter",
-    "vize_ir_l1_to_l2",
-    "vize_shared_lib",
-  ]);
+  assert.deepEqual(productionStageDeps, ["vize_ir_l4", "vize_ir_l1_to_l2", "vize_shared_lib"]);
 
   const witnessDeps = dependencies
     .filter((dependency) => dependency.kind === "dev" && domStageDeps.has(dependency.name))
@@ -164,7 +155,7 @@ test("DOM L2 emit options stay scoped to the supported switch surface", () => {
   assert.deepEqual(
     [
       ...publicStructFieldNames(
-        readRepoFile("next", "emitter", "src", "targets", "dom", "artifact", "options.rs"),
+        readRepoFile("next", "l4", "src", "targets", "dom", "artifact", "options.rs"),
         "DomEmitOptions",
       ),
     ].sort(),
@@ -198,7 +189,7 @@ test("DOM production selector has no live env lane override", () => {
     ["compiler", "template", "vdom", "src", "compile.rs"],
     ["compiler", "template", "vdom", "src", "compile", "sfc.rs"],
     ["compiler", "template", "vdom", "src", "compile", "stage_options.rs"],
-    ["next", "emitter", "src", "targets", "dom", "artifact.rs"],
+    ["next", "l4", "src", "targets", "dom", "artifact.rs"],
     ["next", "l1_to_l2", "src", "lib.rs"],
   ] as const;
 

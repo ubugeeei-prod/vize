@@ -1,10 +1,8 @@
 //! Read retained canonical regions before another consumer takes them.
 use super::{sort_and_dedupe_regions, syntax, unsupported};
-use crate::{
-    diagnostic::{DiagnosticBatch, Severity},
-    linter::{LintResult, Linter, pending::PendingLintResult},
-};
+use crate::linter::{LintResult, Linter, pending::PendingLintResult};
 use vize_ir_l1_to_l2::lower::tsrx::{PreparedTsrx, RegionLowering};
+use vize_linter_rule::diagnostic::{DiagnosticBatch, Severity};
 use vize_shared_lib::ToCompactString;
 
 impl Linter {

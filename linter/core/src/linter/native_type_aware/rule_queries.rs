@@ -5,7 +5,7 @@ use super::{
     parsing::is_runtime_array_macro,
     push_script_warning, push_warning,
 };
-use crate::diagnostic::LintDiagnostic;
+use vize_linter_rule::diagnostic::LintDiagnostic;
 use vize_semantic::Croquis;
 
 pub(super) struct MacroWarning<'a> {

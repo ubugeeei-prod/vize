@@ -23,17 +23,17 @@ use vize_atelier_core::options::{
     BindingMetadata, BindingType, CodegenMode, CodegenOptions, CustomElementMatcher,
     TemplateSyntaxMode,
 };
-use vize_compiler_emitter::targets::dom::artifact::{
-    BindingTable, DomEmitMode, DomEmitOptions,
-    emit_dom_source_recorded_with_options_slot_scope_environment_and_syntax,
-    emit_dom_source_with_options_captured_slot_scope_environment_and_syntax,
-};
-use vize_compiler_emitter::write::EmitDocument;
 use vize_compiler_vdom::{
     DomCompilerOptions,
     compile_template_with_custom_elements_and_template_syntax_and_hoisted_scope_id_with_sections_and_codegen_options,
 };
 use vize_ir_l1_to_l2::LegacyCaps;
+use vize_ir_l4::targets::dom::artifact::{
+    BindingTable, DomEmitMode, DomEmitOptions,
+    emit_dom_source_recorded_with_options_slot_scope_environment_and_syntax,
+    emit_dom_source_with_options_captured_slot_scope_environment_and_syntax,
+};
+use vize_ir_l4::write::EmitDocument;
 use vize_shared_lib::dump::capture::NoCapture;
 use vize_shared_lib::{Allocator, String};
 

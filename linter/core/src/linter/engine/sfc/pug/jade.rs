@@ -11,8 +11,8 @@ use vize_ir_l1::markup::pug::PugProfile;
 use vize_shared_lib::cstr;
 use vize_shared_lib::diag::{Diagnostic, PartKind, Severity};
 
-use crate::diagnostic::{Fix, LintDiagnostic, TextEdit};
 use crate::linter::config::Linter;
+use vize_linter_rule::diagnostic::{Fix, LintDiagnostic, TextEdit};
 
 const RULE: &str = crate::rules::vue::prefer_pug_lang::META.name;
 

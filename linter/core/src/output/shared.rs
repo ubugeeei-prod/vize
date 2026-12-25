@@ -1,7 +1,7 @@
 //! Shared helpers used across the report-style output formatters.
 
-use crate::diagnostic::{HelpRenderTarget, render_help};
 use crate::linter::LintResult;
+use vize_linter_rule::diagnostic::{HelpRenderTarget, render_help};
 use vize_shared_lib::cstr;
 use vize_shared_lib::{FxHashMap, FxHashSet, SmallVec, String};
 
@@ -83,7 +83,7 @@ fn rule_docs_reference(rule_name: &str) -> String {
 mod documentation_authority_tests {
     #[test]
     fn operational_diagnostics_use_existing_pages_outside_the_rule_catalogue() {
-        let registry = crate::rule::RuleRegistry::with_all();
+        let registry = crate::registry::RuleRegistry::with_all();
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         for (rule, page) in [
             ("cross-file", "docs/content/rules/cross-file.md"),
@@ -151,7 +151,7 @@ pub(super) struct DiagnosticView<'a> {
     pub file: &'a str,
     pub rule_id: &'static str,
     pub rule_docs_path: String,
-    pub severity: crate::diagnostic::Severity,
+    pub severity: vize_linter_rule::diagnostic::Severity,
     pub message: &'a str,
     pub line: u32,
     pub column: u32,
@@ -164,8 +164,8 @@ pub(super) struct DiagnosticView<'a> {
 impl DiagnosticView<'_> {
     pub(super) const fn severity_name(&self) -> &'static str {
         match self.severity {
-            crate::diagnostic::Severity::Error => "error",
-            crate::diagnostic::Severity::Warning => "warning",
+            vize_linter_rule::diagnostic::Severity::Error => "error",
+            vize_linter_rule::diagnostic::Severity::Warning => "warning",
         }
     }
 }

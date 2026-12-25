@@ -58,4 +58,4 @@ Then run `vp run lint`.
 - [Type and script rules](../type-and-script.md)
 - [Rule options](../options.md)
 - [All rules](../all.md)
-- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/opinionated/type_aware/prefer_promise_reject_errors.rs)
+- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/opinionated/type_aware/prefer_promise_reject_errors.rs)

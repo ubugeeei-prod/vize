@@ -10,7 +10,7 @@
 use vize_atelier_core::codegen::document::{self, EmitDocument, SpanLink};
 use vize_atelier_core::codegen::{CodegenResult, CodegenResultWithSections};
 use vize_atelier_core::options::TemplateSyntaxMode;
-use vize_compiler_emitter::targets::dom::artifact::{
+use vize_ir_l4::targets::dom::artifact::{
     DomEmitOptions, EmitError, SurfacePreflight,
     emit_dom_source_recorded_with_options_slot_scope_environment_and_syntax,
 };
@@ -191,7 +191,7 @@ fn note_recorded_map() {
     });
 }
 
-fn core_link(link: vize_compiler_emitter::write::SpanLink) -> SpanLink {
+fn core_link(link: vize_ir_l4::write::SpanLink) -> SpanLink {
     SpanLink {
         generated: link.generated,
         authored: link.authored,

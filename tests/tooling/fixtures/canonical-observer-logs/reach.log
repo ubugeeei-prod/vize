@@ -69,7 +69,7 @@
 2026-10-07T11:19:54.4199487Z [1m[92m   Compiling[0m vize_semantic v0.435.0 (/home/runner/_work/vize/vize/crates/vize_semantic)
 2026-10-07T11:19:54.4200006Z [1m[92m   Compiling[0m vize_ir_l1_to_l2 v0.435.0 (/home/runner/_work/vize/vize/davinci/vize_ir_l1_to_l2)
 2026-10-07T11:19:54.4200399Z [1m[92m   Compiling[0m vize_ir_l2_to_l3 v0.435.0 (/home/runner/_work/vize/vize/davinci/vize_ir_l2_to_l3)
-2026-10-07T11:19:56.5222184Z [1m[92m   Compiling[0m vize_compiler_emitter v0.435.0 (/home/runner/_work/vize/vize/davinci/vize_compiler_emitter)
+2026-10-07T11:19:56.5222184Z [1m[92m   Compiling[0m vize_ir_l4 v0.435.0 (/home/runner/_work/vize/vize/davinci/vize_ir_l4)
 2026-10-07T11:19:57.3095679Z [1m[92m   Compiling[0m vize_atelier_core v0.435.0 (/home/runner/_work/vize/vize/crates/vize_atelier_core)
 2026-10-07T11:19:58.5023947Z [1m[92m   Compiling[0m vize_compiler_ssr v0.435.0 (/home/runner/_work/vize/vize/crates/vize_compiler_ssr)
 2026-10-07T11:19:58.5024395Z [1m[92m   Compiling[0m vize_compiler_vapor v0.435.0 (/home/runner/_work/vize/vize/crates/vize_compiler_vapor)

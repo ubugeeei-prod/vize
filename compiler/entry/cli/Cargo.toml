@@ -12,7 +12,7 @@ publish = false
 vize_atelier_core.workspace = true
 vize_carton = { workspace = true, features = ["lint-glob"] }
 vize_cli_shared.workspace = true
-vize_compiler_emitter = { workspace = true, features = ["legacy-differential"] }
+vize_ir_l4 = { workspace = true, features = ["legacy-differential"] }
 vize_compiler_vdom = { workspace = true, features = ["legacy-differential"] }
 vize_inspector.workspace = true
 vize_ir_l1 = { workspace = true, features = ["diagnostic-edit-selection"] }

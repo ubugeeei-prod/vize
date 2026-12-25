@@ -206,7 +206,7 @@ void test("every canonical level and conversion crate retains browser validation
     "next/l1",
     "next/l2",
     "next/l3",
-    "next/emitter",
+    "next/l4",
     "next/l1_to_l2",
     "next/l2_to_l3",
     "next/l4_ssr",

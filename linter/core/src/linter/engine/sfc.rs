@@ -7,9 +7,10 @@ use super::{
     offset_pending_result, offset_result,
 };
 use crate::linter::PendingLintResult;
-use crate::linter::config::{LintResult, Linter};
-use crate::linter::sfc_scripts::{ScriptParses, ScriptSemantics, lint_scripts};
-use crate::markup::LintInput;
+use crate::linter::config::Linter;
+use vize_linter_rule::lint_result::LintResult;
+use vize_linter_rule::markup::LintInput;
+use vize_linter_rule::script_parses::{ScriptParses, ScriptSemantics, lint_scripts};
 use vize_shared_lib::dialect::VueDialect;
 use vize_shared_lib::{Allocator, ToCompactString, profile};
 
@@ -36,7 +37,7 @@ impl Linter {
                             petite_document: None,
                             defer_exact_suppressions: true,
                             dialect: VueDialect::Vue,
-                            document_kind: crate::context::TemplateDocumentKind::VueTemplate,
+                            document_kind: vize_linter_rule::context::TemplateDocumentKind::VueTemplate,
                             facade_rules: facade::RULES,
                         },
                     },
@@ -115,7 +116,7 @@ impl Linter {
                         script.content.contains(".vue")
                     })
                 {
-                    super::rule_sets::analyze_descriptor_for_component_reads(
+                    vize_linter_rule::descriptor_analysis::analyze_descriptor_for_component_reads(
                         scripts.parses(),
                         Some(&l2),
                         self.sfc_macro_type_resolution(descriptor, filename),
@@ -123,7 +124,7 @@ impl Linter {
                         derived,
                     )
                 } else {
-                    super::rule_sets::analyze_descriptor_for_lint_with_template(
+                    vize_linter_rule::descriptor_analysis::analyze_descriptor_for_lint_with_template(
                         scripts.parses(),
                         Some(&l2),
                         self.sfc_macro_type_resolution(descriptor, filename),
@@ -332,7 +333,7 @@ impl Linter {
                 petite_document: None,
                 defer_exact_suppressions: true,
                 dialect: VueDialect::Vue,
-                document_kind: crate::context::TemplateDocumentKind::VueTemplate,
+                document_kind: vize_linter_rule::context::TemplateDocumentKind::VueTemplate,
                 facade_rules: facade::RULES,
             },
         )
@@ -358,7 +359,7 @@ impl Linter {
         filename: &str,
         mut result: PendingLintResult,
         descriptor: Option<&vize_compiler_sfc::SfcDescriptor<'_>>,
-        scripts: Option<&crate::linter::sfc_scripts::SfcScripts<'_>>,
+        scripts: Option<&vize_linter_rule::script_parses::SfcScripts<'_>>,
     ) -> PendingLintResult {
         super::super::musea_rules::append_builtin_musea_diagnostics(
             self,
@@ -390,7 +391,9 @@ impl Linter {
                 .then(|| super::super::script_rules::parse_sfc_for_lint(source, filename));
             let descriptor =
                 descriptor.or_else(|| parsed.as_ref().and_then(|result| result.as_ref().ok()));
-            if let Some(suppressions) = descriptor.and_then(crate::context::SfcSuppression::new) {
+            if let Some(suppressions) =
+                descriptor.and_then(vize_linter_rule::context::SfcSuppression::new)
+            {
                 let changed = suppressions.retain(&mut result.diagnostics);
                 let reported = self.can_report_unused_directives()
                     && suppressions.append_unused(&mut result.diagnostics, |rule| {

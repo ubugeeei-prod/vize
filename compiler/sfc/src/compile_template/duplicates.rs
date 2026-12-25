@@ -203,7 +203,7 @@ impl<'t, 'a> Preflight<'t, 'a> {
         }
     }
 }
-impl vize_compiler_emitter::targets::dom::artifact::SurfacePreflight for Preflight<'_, '_> {
+impl vize_ir_l4::targets::dom::artifact::SurfacePreflight for Preflight<'_, '_> {
     fn check(
         &mut self,
         surface: Option<(

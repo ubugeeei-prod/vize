@@ -8,7 +8,7 @@
 //!
 //! ## Adding a script rule
 //!
-//! 1. Implement the rule in `crate::rules::script`.
+//! 1. Implement the rule in `crate::rules::script::`.
 //! 2. In `names.rs`, add `pub(crate) const RULE_<NAME>: &str = "<cat>/<kebab>";`
 //!    and append the name to `ALL_BUILTIN_SCRIPT_RULE_NAMES` (and, unless it is
 //!    one of the first two opinionated rules, to the test-only

@@ -143,7 +143,7 @@ test(
 
 test("source changes and runtime witnesses require the executable native carrier", () => {
   for (const path of [
-    "next/emitter/src/targets/dom/artifact/fragment.rs",
+    "next/l4/src/targets/dom/artifact/fragment.rs",
     "compiler/template/parser/src/parser/whitespace.rs",
     "compiler/template/parser/src/parser/whitespace/tests.rs",
     "compiler/template/vdom/tests/dev_root_fragment.rs",

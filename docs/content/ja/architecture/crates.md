@@ -44,6 +44,8 @@ v1 より前のクレート名からは、[v1 より前の名前](#v1-より前�
 | クレート               | 役割                                                                             |
 | ---------------------- | -------------------------------------------------------------------------------- |
 | `vize_linter`          | Vue SFC のリンターと診断の整形                                                   |
+| `vize_linter_builtin_rules` | リンターに付属するルール |
+| `vize_linter_rule` | リントルールが実装し、読み取るもの |
 | `vize_formatter`       | Vue SFC のフォーマッタ                                                           |
 | `vize_typechecker`     | Vue のファイルとプロジェクト全体の型チェック                                     |
 | `vize_language_server` | Language Server Protocol の実装                                                  |
@@ -130,6 +132,6 @@ v1 より前のクレート名からは、[v1 より前の名前](#v1-より前�
 | `vize_l1`            | `vize_ir_l1`             |
 | `vize_l2`            | `vize_ir_l2`             |
 | `vize_l3`            | `vize_ir_l3`             |
-| `vize_l4`            | `vize_compiler_emitter`  |
+| `vize_l4`            | `vize_ir_l4`  |
 | `vize_l1_to_l2`      | `vize_ir_l1_to_l2`       |
 | `vize_l2_to_l3`      | `vize_ir_l2_to_l3`       |

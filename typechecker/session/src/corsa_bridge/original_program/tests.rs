@@ -2,12 +2,12 @@
 
 use super::{MappingError, map_range};
 use lsp_types::{Position, Range};
-use vize_compiler_emitter::targets::ts::project_program;
 use vize_ir_l1::embed::{
     EmbedSource, Lang,
     syntax::{ProgramOptions, parse_program_once},
 };
 use vize_ir_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+use vize_ir_l4::targets::ts::project_program;
 use vize_shared_lib::{Allocator, SourceRoot, Span};
 
 #[test]

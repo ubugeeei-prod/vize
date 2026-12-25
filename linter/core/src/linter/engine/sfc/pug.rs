@@ -13,11 +13,11 @@
 use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
 use vize_ir_l1_to_l2::lower::pug::PugBlockView;
 
-use crate::diagnostic::LintDiagnostic;
 use crate::linter::PendingLintResult;
-#[cfg(not(target_arch = "wasm32"))]
-use crate::linter::config::LintResult;
 use crate::linter::config::Linter;
+use vize_linter_rule::diagnostic::LintDiagnostic;
+#[cfg(not(target_arch = "wasm32"))]
+use vize_linter_rule::lint_result::LintResult;
 
 mod jade;
 
@@ -122,8 +122,8 @@ impl Linter {
         template_errors: &[vize_shared_lib::diag::Diagnostic],
     ) -> PendingLintResult {
         let script_allocator = oxc_allocator::Allocator::default();
-        let parses = crate::linter::sfc_scripts::lint_scripts(&script_allocator, descriptor);
-        let scripts = crate::linter::sfc_scripts::ScriptSemantics::new(&parses);
+        let parses = vize_linter_rule::script_parses::lint_scripts(&script_allocator, descriptor);
+        let scripts = vize_linter_rule::script_parses::ScriptSemantics::new(&parses);
         let mut result = self.lint_sfc_level(source, filename, Some((descriptor, &scripts)));
         #[cfg(not(target_arch = "wasm32"))]
         let type_aware = super::super::super::native_type_aware::has_active_type_aware_rules(self);

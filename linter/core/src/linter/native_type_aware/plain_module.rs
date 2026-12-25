@@ -14,8 +14,8 @@ use super::{
     LintResult, Linter, RULE_NO_FLOATING_PROMISES, RULE_NO_REACTIVITY_LOSS, TypeProbe,
     has_promise_like_return, push_warning, should_warn_for_reactivity_loss, with_corsa_session,
 };
-use crate::diagnostic::LintDiagnostic;
 use crate::linter::PendingLintResult;
+use vize_linter_rule::diagnostic::LintDiagnostic;
 
 mod prepared;
 mod syntax;

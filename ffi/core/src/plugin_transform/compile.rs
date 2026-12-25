@@ -9,7 +9,7 @@ use vize_atelier_core::{
     codegen::{CodegenResult, generate},
     options::{CodegenMode, CodegenOptions, TransformOptions},
 };
-use vize_compiler_emitter::targets::dom::artifact::{DomEmitMode, DomEmitOptions};
+use vize_ir_l4::targets::dom::artifact::{DomEmitMode, DomEmitOptions};
 use vize_shared_lib::Allocator;
 use vize_shared_lib::pass::NoObserver;
 
@@ -149,7 +149,7 @@ pub(crate) fn compile(
         &mut NoObserver,
         profile,
     );
-    let emitted = vize_compiler_emitter::targets::dom::artifact::emit_dom_with_options(
+    let emitted = vize_ir_l4::targets::dom::artifact::emit_dom_with_options(
         &lowered,
         &facts,
         &DomEmitOptions {

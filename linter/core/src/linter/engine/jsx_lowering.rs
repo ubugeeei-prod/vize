@@ -1,8 +1,8 @@
 //! Select the original source factory only when an active rule needs it.
 
-use crate::markup::L2Markup;
 use std::ops::Deref;
 use vize_compiler_jsx::{JsxLang, LowerOutput, LoweredRoot, SyntaxLowerOutput, SyntaxRoot};
+use vize_linter_rule::markup::L2Markup;
 use vize_semantic::Croquis;
 use vize_shared_lib::Allocator;
 

@@ -154,13 +154,13 @@
     },
     {
       "path": "initial-original-config-oracles.json",
-      "bytes": 85887,
-      "sha256": "1f43653b2e4c32cf0fc96414d3fcc0ac741e153fe1f95e9eb374b7452e783700"
+      "bytes": 87258,
+      "sha256": "efcdc9c054f12b16450d27721a09dfc0a863b7a6fac063cbefd78724a29e2b33"
     },
     {
       "path": "original-config-oracles.json",
-      "bytes": 96836,
-      "sha256": "c8a214c2a72d34520e708101160834886f9d4ec90e01f22fdd42710f52322059"
+      "bytes": 98411,
+      "sha256": "ced65df238733e6dc4e194d0e73c9a4fe78323a8c8c0bb73030c76c57d4d7fb4"
     },
     {
       "path": "original-reports/8752.json",
@@ -295,7 +295,7 @@
   },
   "originalConfigPreparation": {
     "path": "original-config-oracles.json",
-    "sha256": "c8a214c2a72d34520e708101160834886f9d4ec90e01f22fdd42710f52322059",
+    "sha256": "ced65df238733e6dc4e194d0e73c9a4fe78323a8c8c0bb73030c76c57d4d7fb4",
     "cases": 4,
     "status": "Normal required-Corsa full Opinionated test before any candidate execution; all actual packets printed before final full equality. Scoped 25 oracle bodies remain unchanged."
   }

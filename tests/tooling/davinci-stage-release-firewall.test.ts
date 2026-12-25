@@ -116,14 +116,14 @@ test("DOM production keeps the published L2 renderer available for profiling", (
     },
   ]);
 
-  // The profiled DOM renderer lives in `vize_compiler_emitter`. TypeScript templates are part
+  // The profiled DOM renderer lives in `vize_ir_l4`. TypeScript templates are part
   // of the public DOM compiler contract, so it enables the opt-in erasure.
   const renderer = dom.dependencies.find(
-    (dependency) => dependency.kind === null && dependency.name === "vize_compiler_emitter",
+    (dependency) => dependency.kind === null && dependency.name === "vize_ir_l4",
   );
   assert.deepEqual(
     renderer && { req: renderer.req, optional: renderer.optional, features: renderer.features },
-    { req: versionRequirement("vize_compiler_emitter"), optional: false, features: ["typescript"] },
+    { req: versionRequirement("vize_ir_l4"), optional: false, features: ["typescript"] },
   );
 });
 
@@ -204,7 +204,7 @@ test("SSR production selects only published stages for the L4 bridge", () => {
 
   // P3-8 emits from the L4 plan: L2 side tables are keyed by `vize_shared_lib`
   // node ids. The transform expression rewrite, which erases TypeScript like
-  // the L2 DOM lane, now comes from `vize_compiler_emitter` with its `typescript` feature.
+  // the L2 DOM lane, now comes from `vize_ir_l4` with its `typescript` feature.
   assert.deepEqual(stageEdges, [
     {
       name: "vize_ir_l1",

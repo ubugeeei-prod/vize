@@ -150,7 +150,7 @@ export function baselineConfig(runtime, rules) {
         },
       },
       // Inline `eslint-disable` comments stay in force: patina honors them too
-      // (`linter/core/src/context/eslint_directive.rs`), so switching them
+      // (`linter/rule/src/context/eslint_directive.rs`), so switching them
       // off on one side alone would report every suppressed finding as a
       // divergence. Unused-directive reporting is off because it is a lint on the
       // configuration, not a finding about the code.

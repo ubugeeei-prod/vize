@@ -10,7 +10,7 @@
 use super::Linter;
 use vize_shared_lib::ToCompactString;
 
-fn rule_names(result: &crate::linter::config::LintResult) -> Vec<&'static str> {
+fn rule_names(result: &vize_linter_rule::lint_result::LintResult) -> Vec<&'static str> {
     result
         .diagnostics
         .iter()

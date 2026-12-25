@@ -58,7 +58,7 @@
 
 - [x] Table keys == registered rule names, asserted by a test; `tools/davinci/rule-parity.ts` gains a `tier` column and fails on a rule without one
 - [x] Error-default rules (99 today) without witnesses enter `witness-exemptions.tsv`; that list is the P4-8 waves' drain queue (98 rows: `script/no-potential-component-option-typo` is heuristic, so its contract declares warning — the one `DEMOTED` rule)
-- [x] Offsets canonicalized through the L0 frame — in `linter/core/src/output/frame.rs` (`ScriptFrame`) rather than `output/shared.rs`, because the formatters only ever see file-absolute offsets: the frame is applied where a range's frame is known (the rule path and the native type-aware warnings). FP-1 [fixed](./ledger-fp.md), 17 → 0 baseline-shift pairs
+- [x] Offsets canonicalized through the L0 frame — in `linter/rule/src/script_frame.rs` (`ScriptFrame`) rather than `output/shared.rs`, because the formatters only ever see file-absolute offsets: the frame is applied where a range's frame is known (the rule path and the native type-aware warnings). FP-1 [fixed](./ledger-fp.md), 17 → 0 baseline-shift pairs
 
 **Acceptance:** [ledger-fp.md](./ledger-fp.md) FP-1 flipped to `fixed` with the layoutit-grid pairs re-measured at 0 of 17; `node .x/support/compat/next/rule-parity.ts --check` green with the tier column (TS-12); TS-9 snapshots unchanged except the FP-1 spans, each changed line listed in the PR; exemption inventory ≤ 99 rule entries; TS-13.
 
@@ -80,8 +80,8 @@
 
 **Steps:**
 
-- [x] `linter/core/src/markup/l2.rs`; Patina gains `vize_ir_l1`, `vize_ir_l2`, `vize_ir_l1_to_l2` dependencies (publishable per the release firewall)
-- [x] `linter/core/src/markup/differential.rs` behind `davinci-differential`: the full `MarkupRule` hook trace (hook, spans, names, values, modifiers) compared exactly between the Relief/OXC and L2 projections
+- [x] `linter/rule/src/markup/l2.rs`; Patina gains `vize_ir_l1`, `vize_ir_l2`, `vize_ir_l1_to_l2` dependencies (publishable per the release firewall)
+- [x] `linter/core/src/markup_differential.rs` behind `davinci-differential`: the full `MarkupRule` hook trace (hook, spans, names, values, modifiers) compared exactly between the Relief/OXC and L2 projections
 - [x] Corpus-runnable entry and a plain-suite witness pinning the comparison count
 
 **Acceptance:** `cargo test -p vize_linter --features davinci-differential --test davinci_markup_differential` zero divergence over the rule fixtures and a corpus shard with scope proof; `cargo bench -p vize_linter --bench davinci_markup` L2 variant `allocs` recorded in `budgets.toml` (TS-10); TS-9 unchanged (no lane switched); TS-13.
@@ -203,7 +203,7 @@
 
 **Steps:**
 
-- [x] Rule in lane G's own file `linter/core/src/rules/facts/max_template_complexity.rs`, registered by one line; Doctor and `inspector/core/src/complexity.rs` render facts
+- [x] Rule in lane G's own file `linter/builtin_rules/src/facts/max_template_complexity.rs`, registered by one line; Doctor and `inspector/core/src/complexity.rs` render facts
 - [x] Fixtures: a recursive component, a child shared by two parents, an aliased import
 
 **Acceptance:** TS-9 rule fixtures exact; Doctor snapshot churn documented in the PR (analysis surface, charter #23); `grep -rn "logical_operator_count" crates` empty; TS-35; TS-12.

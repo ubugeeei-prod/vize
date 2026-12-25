@@ -20,7 +20,7 @@ import { maskRustSource } from "./davinci-storage-rust-syntax.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const owedFile = "docs/next/plan/input-placement-owed.json";
-const neutralCrates = ["vize_ir_l2_to_l3", "vize_ir_l3", "vize_compiler_emitter"];
+const neutralCrates = ["vize_ir_l2_to_l3", "vize_ir_l3", "vize_ir_l4"];
 const inputWords = new Set(["jsx", "tsx", "tsrx", "sfc", "pug"]);
 
 // L1's target layout. A top-level entry is a `name.rs` file or a `name/` directory.
@@ -147,7 +147,7 @@ const levelCrates = [
   "vize_ir_l2",
   "vize_ir_l2_to_l3",
   "vize_ir_l3",
-  "vize_compiler_emitter",
+  "vize_ir_l4",
 ];
 const statusSegment = /^native(?:_|$)|_native$/u;
 

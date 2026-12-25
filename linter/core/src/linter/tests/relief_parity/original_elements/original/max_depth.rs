@@ -2,10 +2,10 @@
 
 //! `vue/max-template-depth`.
 
-use crate::context::LintContext;
-use crate::diagnostic::Severity;
-use crate::rule::{Rule, RuleCategory, RuleMeta};
 use vize_ast::RootNode;
+use vize_linter_rule::context::LintContext;
+use vize_linter_rule::diagnostic::Severity;
+use vize_linter_rule::rule::{Rule, RuleCategory, RuleMeta};
 use vize_shared_lib::config::MaxTemplateDepthOptions;
 use vize_shared_lib::cstr;
 

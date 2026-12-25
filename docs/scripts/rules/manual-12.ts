@@ -18,10 +18,10 @@ function example(
   };
 }
 
-const props = "linter/core/src/rules/vue/configured/props.rs";
-const template = "linter/core/src/rules/vue/configured/template.rs";
-const events = "linter/core/src/rules/vue/configured/template_events.rs";
-const names = "linter/core/src/rules/vue/configured/names.rs";
+const props = "linter/builtin_rules/src/vue/configured/props.rs";
+const template = "linter/builtin_rules/src/vue/configured/template.rs";
+const events = "linter/builtin_rules/src/vue/configured/template_events.rs";
+const names = "linter/builtin_rules/src/vue/configured/names.rs";
 
 export const manual12: Record<string, RuleExample> = {
   "vue/max-props": example(
@@ -39,13 +39,13 @@ export const manual12: Record<string, RuleExample> = {
   "vue/no-restricted-block": example(
     '<template>\n  <p>ok</p>\n</template>\n<i18n lang="json">{}</i18n>',
     "<template>\n  <p>ok</p>\n</template>",
-    "linter/core/src/rules/vue/configured/blocks.rs",
+    "linter/builtin_rules/src/vue/configured/blocks.rs",
     ["i18n"],
   ),
   "vue/no-restricted-call-after-await": example(
     '<script lang="ts">\nimport { defineComponent, onMounted } from "vue";\nexport default defineComponent({\n  async setup() {\n    await Promise.resolve();\n    onMounted(() => {});\n  },\n});\n</script>\n<template>\n  <p>ok</p>\n</template>',
     '<script lang="ts">\nimport { defineComponent, onMounted } from "vue";\nexport default defineComponent({\n  setup() {\n    onMounted(() => {});\n  },\n});\n</script>\n<template>\n  <p>ok</p>\n</template>',
-    "linter/core/src/rules/vue/configured/await_call.rs",
+    "linter/builtin_rules/src/vue/configured/await_call.rs",
     [{ module: "vue", path: "onMounted" }],
   ),
   "vue/no-restricted-class": example(

@@ -45,7 +45,7 @@ function observedPacket(): Needs {
 test("real docs-only Check packets preserve mandatory successes and legitimate optional skips", () => {
   assert.equal(
     createHash("sha256").update(bytes).digest("hex"),
-    "5f193f302b6944cb5e152b4975e0fb60bc61d6f09b94d6575b4b67ed30e465eb",
+    "f7516a626f125bdf5a36cc1dfd5f5d03e9598c4926cbcf8b340930234c54d5a0",
   );
   assert.equal(fixture.run, 46887775172);
   const { rustSource, rustProducts, source, outer } = fixture.contexts;
@@ -91,7 +91,7 @@ test("real docs-only Check packets preserve mandatory successes and legitimate o
 });
 
 test("a healthy docs plan cannot turn all-skipped or disabled mandatory Rust into success", () => {
-  const names = ["vize_ast", "vize_parser", "vize_ffi", "vize_compiler_emitter", "vize_inspector"];
+  const names = ["vize_ast", "vize_parser", "vize_ffi", "vize_ir_l4", "vize_inspector"];
   const root = "/repo";
   const plan = planPrChecks({
     paths: ["docs/guide.md"],

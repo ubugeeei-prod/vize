@@ -1,13 +1,13 @@
 //! Duplicate IDs retain the pre-migration full packets and branch precedence.
 
 use super::linter;
-use crate::context::{LintContext, TemplateDocumentKind};
-use crate::diagnostic::LintDiagnostic;
-use crate::ir::TemplateSyntax;
 use crate::linter::LintResult;
-use crate::markup::{MarkupContext, MarkupDocument};
 use crate::rules::html::IdDuplication;
 use vize_compiler_jsx::JsxLang;
+use vize_linter_rule::context::{LintContext, TemplateDocumentKind};
+use vize_linter_rule::diagnostic::LintDiagnostic;
+use vize_linter_rule::ir::TemplateSyntax;
+use vize_linter_rule::markup::{MarkupContext, MarkupDocument};
 use vize_shared_lib::{Allocator, ToCompactString};
 
 mod original;
@@ -88,7 +88,7 @@ fn normal_html_surface_keeps_ignored_headers_and_branch_successors() {
         r#"<div v-pre><span v-if="ok" id="x"></span><b v-else id="x"></b></div>"#,
     ] {
         let allocator = Allocator::new();
-        let input = crate::markup::LintInput::lower_for(
+        let input = vize_linter_rule::markup::LintInput::lower_for(
             &allocator,
             source,
             TemplateDocumentKind::StandaloneHtml,

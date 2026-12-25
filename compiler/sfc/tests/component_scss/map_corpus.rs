@@ -1,5 +1,5 @@
 use super::*;
-use vize_compiler_emitter::write::source_map::SourceMapIndex;
+use vize_ir_l4::write::source_map::SourceMapIndex;
 use vize_shared_lib::Span;
 
 mod history;

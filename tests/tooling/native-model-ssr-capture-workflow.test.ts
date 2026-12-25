@@ -13,7 +13,7 @@ test("shared genuine Model identity always qualifies both actual target consumer
     "next/l3/src/decision/ssr/model.rs",
     "next/l3/src/decision/ssr/build/model.rs",
     "next/l3/tests/native_model_ssr.rs",
-    "next/emitter/src/targets/ssr/model.rs",
+    "next/l4/src/targets/ssr/model.rs",
     "compiler/sfc/src/native_ssr_setup/tests/original_input_model.rs",
     "compiler/sfc/src/native_ssr_setup/tests/original_input_model/custody.rs",
     "compiler/sfc/tests/fixtures/native_original_input_model_inputs_vue_3_5_35.json",

@@ -23,8 +23,7 @@ export function planNativeRuntime(
   // Source and test changes in either native producer (including transitive
   // Cargo dependencies such as L0 derive) qualify all of its runtime outputs.
   const nativeProducer =
-    rust?.packages.some((pkg) => pkg === "vize_compiler_emitter" || pkg === "vize_compiler_sfc") ??
-    false;
+    rust?.packages.some((pkg) => pkg === "vize_ir_l4" || pkg === "vize_compiler_sfc") ?? false;
   const broad =
     paths.length === 0 ||
     nativeProducer ||

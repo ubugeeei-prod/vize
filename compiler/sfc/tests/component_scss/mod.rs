@@ -1,9 +1,9 @@
 use super::*;
 use davinci_harness::alloc::{CountingAllocator, mark_installed, measure};
 use std::{alloc::System, hint::black_box, time::Instant};
-use vize_compiler_emitter::{targets::scss, write::EmitDocument};
 use vize_ir_l1::{container::vue::Vue, css::lang::StyleLanguage};
 use vize_ir_l2::lang::scss::ScssProgram;
+use vize_ir_l4::{targets::scss, write::EmitDocument};
 
 mod map_corpus;
 mod prepared;
@@ -111,8 +111,7 @@ fn composed_css_documents_and_full_component_cost() {
                 let js = output.document();
                 let maps = |indexed| {
                     if indexed {
-                        let index =
-                            vize_compiler_emitter::write::source_map::SourceMapIndex::new(&source);
+                        let index = vize_ir_l4::write::source_map::SourceMapIndex::new(&source);
                         (
                             index.source_map(js, FILENAME),
                             index.source_map(css, FILENAME),

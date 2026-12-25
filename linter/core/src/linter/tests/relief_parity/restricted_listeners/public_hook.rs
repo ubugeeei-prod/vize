@@ -1,6 +1,6 @@
 use super::{finish, policies};
-use crate::context::LintContext;
 use vize_ast::{ExpressionNode, PropNode, TemplateChildNode};
+use vize_linter_rule::context::LintContext;
 use vize_shared_lib::Allocator;
 
 #[test]

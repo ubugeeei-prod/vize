@@ -1,8 +1,5 @@
 //! JSX VDOM bridge for the P2-16 L2 re-targeting slice.
 
-use vize_compiler_emitter::targets::dom::artifact::{
-    DomEmitMode, DomEmitOptions, emit_dom_with_options,
-};
 use vize_ir_l1_to_l2::pass::{TransformProfile, run_transform_with_profile};
 use vize_ir_l1_to_l2::{LegacyCaps, Lowered as L2Lowered};
 use vize_ir_l2::artifact::L2TemplateParts;
@@ -10,6 +7,7 @@ use vize_ir_l2::expr::ExprRef;
 use vize_ir_l2::op::{
     BindingOp, ComponentOp, DynamicName, ElementOp, ModelOp, Op, Region, VueDirectiveOp,
 };
+use vize_ir_l4::targets::dom::artifact::{DomEmitMode, DomEmitOptions, emit_dom_with_options};
 use vize_shared_lib::pass::NoObserver;
 use vize_shared_lib::{Allocator, String};
 

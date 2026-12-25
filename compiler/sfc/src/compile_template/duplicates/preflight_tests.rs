@@ -1,5 +1,5 @@
 use super::*;
-use vize_compiler_emitter::targets::dom::artifact::SurfacePreflight;
+use vize_ir_l4::targets::dom::artifact::SurfacePreflight;
 
 fn template(source: &str) -> SfcTemplateBlock<'_> {
     SfcTemplateBlock {

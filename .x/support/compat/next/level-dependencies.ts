@@ -360,7 +360,7 @@ export function inspectLevelDependencies(
       .map(({ destination: _destination, ...edge }) => edge),
     unknown: [
       "external resolved transitive closure is not enumerated by --no-deps",
-      ...(!byName.has("vize_compiler_emitter")
+      ...(!byName.has("vize_ir_l4")
         ? ["physical L4 is absent; embedded Atelier L4 code is outside this level gate"]
         : []),
     ],

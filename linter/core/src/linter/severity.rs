@@ -1,10 +1,10 @@
 use super::LintResult;
-use crate::diagnostic::Severity;
+use vize_linter_rule::diagnostic::Severity;
 use vize_shared_lib::{FxHashMap, String};
 
 pub(crate) fn append_with_rule_overrides(
     result: &mut LintResult,
-    mut diagnostics: Vec<crate::diagnostic::LintDiagnostic>,
+    mut diagnostics: Vec<vize_linter_rule::diagnostic::LintDiagnostic>,
     overrides: &FxHashMap<String, Severity>,
 ) {
     if diagnostics.is_empty() {

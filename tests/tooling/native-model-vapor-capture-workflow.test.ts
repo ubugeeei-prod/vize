@@ -9,7 +9,7 @@ test("original Model and all Vapor consumers select the actual native lane", () 
     "next/l3/src/decision/vapor/model.rs",
     "next/l3/src/decision/vapor/build/model.rs",
     "next/l3/tests/native_model_vapor.rs",
-    "next/emitter/src/targets/vapor/model.rs",
+    "next/l4/src/targets/vapor/model.rs",
     "compiler/sfc/src/native_vapor_setup/tests/original_input_model.rs",
     "compiler/sfc/src/native_vapor_setup/tests/original_input_model/custody.rs",
     "compiler/sfc/tests/fixtures/native_original_input_model_inputs_vue_3_5_35.json",

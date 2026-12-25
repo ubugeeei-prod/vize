@@ -56,4 +56,4 @@ export default defineConfig({}).withVue({
 
 - [Musea 规则](../musea.md)
 - [全部规则](../all.md)
-- [源代码](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/musea/no_empty_variant.rs)
+- [源代码](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/musea/no_empty_variant.rs)

@@ -3,11 +3,11 @@ use super::{
     corsa_session::{CorsaTypeAwareSession, DocumentQuery, TypeProbe},
     corsa_session_pool::CorsaSessionKey,
 };
-use crate::diagnostic::LintDiagnostic;
 use corsa::utils::{
     is_any_like_type_texts, is_promise_like_type_texts, is_unknown_like_type_texts,
 };
 use vize_compiler_sfc::SfcDescriptor;
+use vize_linter_rule::diagnostic::LintDiagnostic;
 use vize_shared_lib::{String, ToCompactString, profile};
 
 pub(in crate::linter) enum TypeAwareFailure {
@@ -116,7 +116,7 @@ pub(crate) fn lint_sfc_with_corsa_descriptor<'a>(
                 );
                 // Preserve the historical bare-template help pass without
                 // erasing origin before the containing SFC's final filter.
-                if linter.help_level != crate::diagnostic::HelpLevel::Full {
+                if linter.help_level != vize_linter_rule::diagnostic::HelpLevel::Full {
                     fallback.diagnostics.map_payloads(|diagnostic| {
                         diagnostic.help = diagnostic
                             .help
@@ -158,7 +158,7 @@ pub(super) fn push_warning(result: &mut LintResult, diagnostic: LintDiagnostic) 
 }
 
 /// Push a warning whose ranges are in croquis' script-analysis frame, moved
-/// into the file through [`ScriptFrame`](crate::output::frame::ScriptFrame)
+/// into the file through [`ScriptFrame`](vize_linter_rule::script_frame::ScriptFrame)
 /// (FP-1). A range the frame cannot locate is not reported; a debug build
 /// treats it as a caller bug.
 pub(super) fn push_script_warning(
@@ -166,7 +166,7 @@ pub(super) fn push_script_warning(
     descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
     diagnostic: LintDiagnostic,
 ) {
-    let reframed = crate::output::frame::ScriptFrame::for_lint(descriptor)
+    let reframed = vize_linter_rule::script_frame::ScriptFrame::for_lint(descriptor)
         .and_then(|frame| frame.reframe(&diagnostic));
     match reframed {
         Some(reframed) => push_warning(result, reframed),

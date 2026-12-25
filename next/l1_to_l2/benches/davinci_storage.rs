@@ -14,9 +14,9 @@
 
 use criterion::{Criterion, criterion_group};
 use davinci_harness::stage::bench_stage_with_metrics;
-use vize_compiler_emitter::targets::dom::artifact::emit_dom;
 use vize_ir_l1::markup::parse;
 use vize_ir_l1_to_l2::lower;
+use vize_ir_l4::targets::dom::artifact::emit_dom;
 use vize_shared_lib::pass::NoObserver;
 use vize_shared_lib::{Allocator, cstr};
 

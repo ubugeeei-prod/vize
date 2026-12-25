@@ -7,8 +7,8 @@ use corsa::runtime::block_on;
 use lsp_types::{DocumentDiagnosticReport, DocumentDiagnosticReportResult};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_compiler_emitter::targets::ts::{ProjectionError, SourceKind};
 use vize_ir_l2::lang::js::{JsxL2Ir, JsxL2IrProducer};
+use vize_ir_l4::targets::ts::{ProjectionError, SourceKind};
 use vize_shared_lib::{Allocator, SourceRoot, Span, cstr, line_index::LineBreaks};
 use vize_typechecker_session::{CorsaBridge, CorsaBridgeConfig, OriginalProgramError};
 

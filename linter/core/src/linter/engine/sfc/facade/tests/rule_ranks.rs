@@ -74,7 +74,7 @@ fn memoized_legacy_plan_matches_fresh_indices_and_hooks() {
             let indices = (0..bounded)
                 .filter(|rank| facade.binary_search(rank).is_err())
                 .collect::<Vec<_>>();
-            let hooks = crate::rule::IndexedRulePlans::new(rules, &indices);
+            let hooks = crate::registry::IndexedRulePlans::new(rules, &indices);
             let plan = linter.registry.legacy_template_plan_named(count, RULES);
             assert_eq!(plan.indices, indices, "count {count}");
             assert_eq!(plan.hooks, hooks, "count {count}");

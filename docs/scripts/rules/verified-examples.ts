@@ -5,7 +5,7 @@ const script = (source: string) => vue(`<script setup lang="ts">\n${source}\n</s
 const pair = (bad: CodeExample, good: CodeExample, name: string): RuleExample => ({
   bad,
   good,
-  evidence: `linter/core/src/rules/${name}`,
+  evidence: `linter/builtin_rules/src/${name}`,
 });
 
 export const verifiedOverrides: Record<string, RuleExample> = {
@@ -99,7 +99,7 @@ export const verifiedOverrides: Record<string, RuleExample> = {
     good: vue(
       '<script setup lang="ts" vapor>\nimport { inject } from "vue";\nconst appConfig = inject("app-config");\n</script>',
     ),
-    evidence: "linter/core/src/rules/script/no_get_current_instance.rs",
+    evidence: "linter/builtin_rules/src/script/no_get_current_instance.rs",
   },
   "script/no-next-tick": {
     bad: vue(
@@ -108,7 +108,7 @@ export const verifiedOverrides: Record<string, RuleExample> = {
     good: vue(
       '<script setup lang="ts" vapor>\nimport { onMounted, useTemplateRef } from "vue";\nconst input = useTemplateRef<HTMLInputElement>("input");\nonMounted(() => { input.value?.focus(); });\n</script>\n<template><input ref="input"></template>',
     ),
-    evidence: "linter/core/src/rules/script/no_next_tick.rs",
+    evidence: "linter/builtin_rules/src/script/no_next_tick.rs",
   },
   "script/valid-define-props": pair(
     script("defineProps<{ title: string }>({ title: String });"),

@@ -19,7 +19,7 @@ use vize_compiler_sfc::{
 use vize_compiler_vdom::{DomCompilerOptions, compile_template_legacy_with_options};
 mod native;
 
-use vize_compiler_emitter::targets::dom::artifact::{DomEmitMode, DomEmitOptions};
+use vize_ir_l4::targets::dom::artifact::{DomEmitMode, DomEmitOptions};
 use vize_shared_lib::Allocator;
 
 fn main() -> Result<(), Box<dyn Error>> {

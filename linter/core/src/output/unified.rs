@@ -24,8 +24,8 @@ use vize_shared_lib::diag::{
 };
 use vize_shared_lib::{SourceRoot, Span};
 
-use crate::diagnostic::LintDiagnostic;
 use crate::rule_contracts::contract_for;
+use vize_linter_rule::diagnostic::LintDiagnostic;
 
 /// Template parse errors, reported by the lint engine without a witness.
 static PARSER_TEMPLATE: Exemption = Exemption::new("vize_patina", "parser/template");
@@ -111,8 +111,8 @@ pub fn to_unified(
 
 fn unified(diagnostic: &LintDiagnostic) -> Severity {
     match diagnostic.severity {
-        crate::diagnostic::Severity::Error => Severity::Error,
-        crate::diagnostic::Severity::Warning => Severity::Warning,
+        vize_linter_rule::diagnostic::Severity::Error => Severity::Error,
+        vize_linter_rule::diagnostic::Severity::Warning => Severity::Warning,
     }
 }
 

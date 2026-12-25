@@ -43,6 +43,8 @@ continue to the [Source Guide](./source-guide.md).
 | Crate                  | Role                                                               |
 | ---------------------- | ------------------------------------------------------------------ |
 | `vize_linter`          | Vue SFC linter and diagnostic formatting                           |
+| `vize_linter_builtin_rules` | The rules that ship with the linter |
+| `vize_linter_rule` | What a lint rule implements and reads |
 | `vize_formatter`       | Vue SFC formatter                                                  |
 | `vize_typechecker`     | Vue-aware type checking of files and whole projects                |
 | `vize_language_server` | Language Server Protocol implementation                            |
@@ -134,6 +136,6 @@ versions are published only under the new names.
 | `vize_l1`            | `vize_ir_l1`             |
 | `vize_l2`            | `vize_ir_l2`             |
 | `vize_l3`            | `vize_ir_l3`             |
-| `vize_l4`            | `vize_compiler_emitter`  |
+| `vize_l4`            | `vize_ir_l4`  |
 | `vize_l1_to_l2`      | `vize_ir_l1_to_l2`       |
 | `vize_l2_to_l3`      | `vize_ir_l2_to_l3`       |

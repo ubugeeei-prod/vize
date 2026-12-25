@@ -11,8 +11,8 @@
 use crate::support;
 
 use vize_atelier_core::options::CodegenOptions;
-use vize_compiler_emitter::targets::dom::artifact::DomEmitOptions;
 use vize_compiler_vdom::DomCompilerOptions;
+use vize_ir_l4::targets::dom::artifact::DomEmitOptions;
 
 const SCOPE_ID: &str = "data-v-abc123";
 
@@ -89,7 +89,7 @@ fn scope_id_matches_the_shipped_dom_lane() {
 fn the_option_is_what_produces_the_scope_attribute() {
     let allocator = vize_shared_lib::Allocator::new();
     let body = |src: &str, scope_id: Option<&str>| {
-        vize_compiler_emitter::targets::dom::artifact::emit_dom_source_with_options(
+        vize_ir_l4::targets::dom::artifact::emit_dom_source_with_options(
             &allocator,
             src,
             vize_ir_l1_to_l2::LegacyCaps::VUE3,

@@ -1,8 +1,8 @@
 //! Original branch callbacks and child traversal.
 
 use super::{LintVisitor, parse_slot_scope_variables, parse_v_for_variables};
-use crate::context::{CallbackSite, TemplateScope};
 use vize_ast::{ElementNode, PropNode};
+use vize_linter_rule::context::{CallbackSite, TemplateScope};
 use vize_shared_lib::{CompactString, profile};
 
 impl<'a, 'ctx, 'rules> LintVisitor<'a, 'ctx, 'rules> {

@@ -14,10 +14,8 @@
 use crate::support;
 
 use vize_atelier_core::options::{BindingMetadata, BindingType, CodegenMode, CodegenOptions};
-use vize_compiler_emitter::targets::dom::artifact::{
-    BindingKind, BindingTable, DomEmitMode, DomEmitOptions,
-};
 use vize_compiler_vdom::DomCompilerOptions;
+use vize_ir_l4::targets::dom::artifact::{BindingKind, BindingTable, DomEmitMode, DomEmitOptions};
 use vize_shared_lib::FxHashMap;
 
 const BATTERY: &[(&str, &str)] = &[
@@ -275,7 +273,7 @@ fn is_ts_in_the_production_shape_matches_the_shipped_dom_lane() {
 fn erased_spellings_are_pinned() {
     let allocator = vize_shared_lib::Allocator::new();
     let emit = |src: &str| {
-        vize_compiler_emitter::targets::dom::artifact::emit_dom_source_with_options(
+        vize_ir_l4::targets::dom::artifact::emit_dom_source_with_options(
             &allocator,
             src,
             vize_ir_l1_to_l2::LegacyCaps::VUE3,

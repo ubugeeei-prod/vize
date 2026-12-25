@@ -1027,7 +1027,7 @@
       "rules": {
         "vue/use-v-on-exact": "warn"
       },
-      "baselineHelperSha256": "0a10fd99a22be779ec4219c823550b2aa6b0339f71a983ec435b99966df9dc3b"
+      "baselineHelperSha256": "7f10801d07b83bdb310dda1069c9a15ecc13392b88afbee750aeeb4e08eab80f"
     },
     "captures": [
       {

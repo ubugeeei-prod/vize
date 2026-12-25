@@ -13,9 +13,9 @@ use std::{
     io::Write,
     process::{Command, Stdio},
 };
-use vize_compiler_emitter::targets::dom::artifact::{DomEmitOptions, emit_dom_source_with_options};
 use vize_compiler_vdom::{DomCompilerOptions, compile_template_legacy_with_options};
 use vize_ir_l1_to_l2::LegacyCaps;
+use vize_ir_l4::targets::dom::artifact::{DomEmitOptions, emit_dom_source_with_options};
 use vize_shared_lib::Allocator;
 
 const ORIGINAL: &str = include_str!(

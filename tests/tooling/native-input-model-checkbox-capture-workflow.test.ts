@@ -6,7 +6,7 @@ import { nativeVaporCaptureRequired } from "../../.x/support/compat/github/nativ
 test("checkbox producer, inputs and all three consumers select genuine hosted capture", () => {
   for (const path of [
     "next/l3/tests/native_model_checkbox/mod.rs",
-    ...["dom", "ssr", "vapor"].map((target) => `next/emitter/src/targets/${target}/model.rs`),
+    ...["dom", "ssr", "vapor"].map((target) => `next/l4/src/targets/${target}/model.rs`),
     "compiler/sfc/src/native_selected_setup/tests.rs",
     "compiler/sfc/src/native_selected_setup/tests/original_input_model_checkbox.rs",
     ...["custody", "output", "refusal", "finish"].map(
@@ -18,9 +18,9 @@ test("checkbox producer, inputs and all three consumers select genuine hosted ca
     ),
     "tests/tooling/native-input-model-checkbox-reference.test.ts",
     "tests/tooling/native-input-model-checkbox-capture-workflow.test.ts",
-    "next/emitter/src/targets/ssr.rs",
-    "next/emitter/src/targets/dom/write.rs",
-    "next/emitter/src/targets/dom/element.rs",
+    "next/l4/src/targets/ssr.rs",
+    "next/l4/src/targets/dom/write.rs",
+    "next/l4/src/targets/dom/element.rs",
     "tests/tooling/support/native-original-input-model-vapor-primary.ts",
     ...["boundary", "dom-runtime", "vapor-runtime", "modules", "vapor-environment"].map(
       (name) => `tests/tooling/support/native-input-model-checkbox-${name}.ts`,

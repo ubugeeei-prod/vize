@@ -95,7 +95,7 @@ Verified-present surfaces:
 - **`v-scope` binding modeling** — `semantic/core/src/drawer/helpers/v_scope.rs`
   (`extract_v_scope_bindings`) extracts the top-level keys of a `v-scope="{ ... }"` object literal
   and models them in the scope chain (as `v-slot`-kind scopes).
-- **Lint rules** — `linter/core/src/rules/petite_vue/`:
+- **Lint rules** — `linter/builtin_rules/src/petite_vue/`:
   `no_unsupported_directive` flags Vue-3-only directives petite-vue does not support (its built-in
   set includes `v-scope`, `v-effect`, `v-if`/`v-else`/`v-else-if`, `v-for`, `v-show`, `v-html`,
   `v-text`, `v-model`, `v-bind`, `v-on`); `valid_v_scope` requires `v-scope` to bind a

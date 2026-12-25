@@ -1,16 +1,16 @@
 //! Explicit scriptless SSR compilation retaining the once-observed whole SFC.
 
-use vize_compiler_emitter::{
-    module::{AssemblyError, ModuleParts, RenderFunctionName, assemble, setup::COMPONENT_BINDING},
-    runtime::Runtime,
-    targets::ssr::{SsrError, emit_template},
-    write::{EmitDocument, LinkSink, NoLinks, Recorded},
-};
 use vize_ir_l1::{container::vue::DescriptorOptions, markup::SurfaceParseOptions};
 use vize_ir_l1_to_l2::native_file::{
     NativeSelectedSfcIssue, NativeSelectedSfcObservation, lower_selected_sfc_native,
 };
 use vize_ir_l3::decision::ssr::{SsrTemplateBuildError, build_template_ssr_decisions};
+use vize_ir_l4::{
+    module::{AssemblyError, ModuleParts, RenderFunctionName, assemble, setup::COMPONENT_BINDING},
+    runtime::Runtime,
+    targets::ssr::{SsrError, emit_template},
+    write::{EmitDocument, LinkSink, NoLinks, Recorded},
+};
 use vize_shared_lib::{
     Allocator, String,
     config::{VueDialect, VueVersion},

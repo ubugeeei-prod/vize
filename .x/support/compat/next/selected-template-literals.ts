@@ -54,7 +54,7 @@ interface NativeCapture extends NativeOutput {
 }
 
 const fixturePath = new URL(
-  "../../../../next/emitter/tests/fixtures/selected-template-literal-vue-3.5.35.json",
+  "../../../../next/l4/tests/fixtures/selected-template-literal-vue-3.5.35.json",
   import.meta.url,
 );
 const fromUi = createRequire(new URL("../../../../ui/core/package.json", import.meta.url));

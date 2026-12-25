@@ -11,7 +11,7 @@
 use crate::support;
 
 use support::with_transformed;
-use vize_compiler_emitter::targets::dom::artifact::emit_dom;
+use vize_ir_l4::targets::dom::artifact::emit_dom;
 use vize_shared_lib::Allocator;
 
 fn assembled(source: &str) -> String {

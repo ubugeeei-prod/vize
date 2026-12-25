@@ -14,14 +14,14 @@ decisions about the output. A tool works on the level that fits its task: a
 formatter stays close to the text, a compiler goes down to the output. No tool has
 to parse the file again.
 
-| Folder      | Crate                   | What it holds                                          |
-| ----------- | ----------------------- | ------------------------------------------------------ |
-| `l1/`       | `vize_ir_l1`            | The template as the author wrote it, with nothing lost |
-| `l1_to_l2/` | `vize_ir_l1_to_l2`      | The step from L1 to L2                                 |
-| `l2/`       | `vize_ir_l2`            | The meaning of the template, the same for every syntax |
-| `l2_to_l3/` | `vize_ir_l2_to_l3`      | The step from L2 to L3                                 |
-| `l3/`       | `vize_ir_l3`            | What depends on what, and when it runs                 |
-| `emitter/`  | `vize_compiler_emitter` | Writes the output text                                 |
+| Folder      | Crate              | What it holds                                          |
+| ----------- | ------------------ | ------------------------------------------------------ |
+| `l1/`       | `vize_ir_l1`       | The template as the author wrote it, with nothing lost |
+| `l1_to_l2/` | `vize_ir_l1_to_l2` | The step from L1 to L2                                 |
+| `l2/`       | `vize_ir_l2`       | The meaning of the template, the same for every syntax |
+| `l2_to_l3/` | `vize_ir_l2_to_l3` | The step from L2 to L3                                 |
+| `l3/`       | `vize_ir_l3`       | What depends on what, and when it runs                 |
+| `emitter/`  | `vize_ir_l4`       | Writes the output text                                 |
 
 The shared storage and source types below L1 live in
 [`shared/lib`](../shared/lib).

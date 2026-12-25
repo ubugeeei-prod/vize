@@ -1,6 +1,6 @@
 use super::*;
-use vize_compiler_emitter::targets::dom::DomErrorKind;
 use vize_ir_l3::decision::dom::DomUnsupported;
+use vize_ir_l4::targets::dom::DomErrorKind;
 
 #[test]
 fn only_current_value_singleton_admits_while_outer_literal_mixed_and_compound_bodies_refuse() {

@@ -54,4 +54,4 @@ Then run `vp run lint`.
 
 - [Vue rules](../vue.md)
 - [All rules](../all.md)
-- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/vue/compatibility_template/template_rules/prefer_v_model.rs)
+- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/vue/compatibility_template/template_rules/prefer_v_model.rs)

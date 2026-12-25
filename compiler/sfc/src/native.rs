@@ -3,16 +3,6 @@
 //! Original descriptor, syntax, diagnostics and partial File owners are always
 //! retained. Admission and target refusals never select a legacy compiler.
 
-use vize_compiler_emitter::{
-    module::{
-        AssemblyError, ModuleParts, RenderFunctionName, assemble,
-        ordinary::OrdinaryEmitError,
-        setup::{COMPONENT_BINDING, SetupEmitError},
-    },
-    runtime::Runtime,
-    targets::dom::{DomError, emit_file},
-    write::{EmitDocument, LinkSink, NoLinks, Recorded},
-};
 use vize_ir_l1::{
     container::vue::{DescriptorOptions, ScriptRole},
     css::StyleIssue,
@@ -22,6 +12,16 @@ use vize_ir_l1::{
 use vize_ir_l1_to_l2::native_file::{NativeSfcObservation, lower_sfc_native};
 use vize_ir_l2::lang::js::{OrdinaryIssue, SetupIssue};
 use vize_ir_l3::decision::{DecisionBuildError, build_dom_file_decisions};
+use vize_ir_l4::{
+    module::{
+        AssemblyError, ModuleParts, RenderFunctionName, assemble,
+        ordinary::OrdinaryEmitError,
+        setup::{COMPONENT_BINDING, SetupEmitError},
+    },
+    runtime::Runtime,
+    targets::dom::{DomError, emit_file},
+    write::{EmitDocument, LinkSink, NoLinks, Recorded},
+};
 use vize_shared_lib::{
     Allocator, Span, String,
     config::{VueDialect, VueVersion},
@@ -250,7 +250,7 @@ fn emit<L: LinkSink>(
     let scope_id = scope::for_component(descriptor, options.scope_id, options.filename)?;
     let scope = scope_id
         .as_deref()
-        .map(vize_compiler_emitter::module::ScopeId::new)
+        .map(vize_ir_l4::module::ScopeId::new)
         .transpose()
         .map_err(NativeSfcCompileError::Assembly)?;
     #[cfg(feature = "native-sfc-scss")]
@@ -311,9 +311,7 @@ fn emit<L: LinkSink>(
         .into_document();
     #[cfg(feature = "native-sfc-scss")]
     if use_shared_positions {
-        let index = vize_compiler_emitter::write::source_map::SourceMapIndex::new(
-            observation.l1ir().source(),
-        );
+        let index = vize_ir_l4::write::source_map::SourceMapIndex::new(observation.l1ir().source());
         let source_map = Some(index.source_map(&document, options.filename));
         let css_source_map = css
             .as_ref()

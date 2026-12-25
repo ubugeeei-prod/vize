@@ -36,12 +36,12 @@ test("genuine value producers, consumers, writers and capture dependencies quali
     "next/l3/src/decision/dom/build/file/refusal.rs",
     "next/l3/src/decision/ssr/build/read.rs",
     "next/l3/src/decision/vapor/build.rs",
-    "next/emitter/src/targets/dom/write.rs",
-    "next/emitter/src/targets/ssr/write.rs",
-    "next/emitter/src/targets/vapor/literal.rs",
-    "next/emitter/src/write/source_map/vlq.rs",
-    "next/emitter/src/module.rs",
-    "next/emitter/src/runtime.rs",
+    "next/l4/src/targets/dom/write.rs",
+    "next/l4/src/targets/ssr/write.rs",
+    "next/l4/src/targets/vapor/literal.rs",
+    "next/l4/src/write/source_map/vlq.rs",
+    "next/l4/src/module.rs",
+    "next/l4/src/runtime.rs",
     "compiler/sfc/src/native_selected.rs",
     "compiler/sfc/src/native_ssr.rs",
     "compiler/sfc/src/native_vapor.rs",
@@ -102,9 +102,9 @@ test("prose, other fixtures and extension near misses do not admit native captur
     "next/l1/src/markup/htmlish/view/operand/value/README.md",
     "next/l2/src/file/attribute_value.rs.bak",
     "next/l3/src/decision/attribute_values.rs.txt",
-    "next/emitter/src/targets/vapor/literal.md",
-    "next/emitter/src/targets/vapors/literal.rs",
-    "next/emitter/src/targets/ts/mapping.rs",
+    "next/l4/src/targets/vapor/literal.md",
+    "next/l4/src/targets/vapors/literal.rs",
+    "next/l4/src/targets/ts/mapping.rs",
     "next/l2/tests/file_attribute_value.rs",
     "compiler/sfc/tests/native_attribute_values_75020.rs",
     "compiler/sfc/tests/fixtures/native_attribute_values_7502/README.md",
@@ -270,10 +270,7 @@ test("the historical Vapor receipt rejects changed source, complete code, maps a
   const directory = mkdtempSync(path.join(tmpdir(), "native-vapor-history-law-"));
   try {
     const bytes = readFileSync(
-      new URL(
-        "../../next/emitter/tests/fixtures/native-vapor-vue-3.6.0-rc.9.json",
-        import.meta.url,
-      ),
+      new URL("../../next/l4/tests/fixtures/native-vapor-vue-3.6.0-rc.9.json", import.meta.url),
     );
     const fixture = JSON.parse(bytes.toString("utf8"));
     const rows = fixture.fixtures.map((row: any) => ({

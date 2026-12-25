@@ -1,7 +1,8 @@
 //! Specialize editor bookkeeping outside the ordinary per-rule hot loop.
 
-use crate::context::{CallbackSite, LintContext};
-use crate::rule::{IndexedHookMask, Rule};
+use crate::registry::IndexedHookMask;
+use vize_linter_rule::context::{CallbackSite, LintContext};
+use vize_linter_rule::rule::Rule;
 
 use super::{LintVisitor, RuleSelection};
 

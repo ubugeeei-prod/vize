@@ -3,7 +3,7 @@
 //! [`Linter::lint_jsx`] runs two layers:
 //!
 //! 1. the **shared L2 pass** — rules with a
-//!    [`MarkupRule`](crate::markup::MarkupRule) projection run over the same
+//!    [`MarkupRule`](vize_linter_rule::markup::MarkupRule) projection run over the same
 //!    semantic view as the other lint products; and
 //! 2. a **lowering fallback** — rules without a markup entry point run over the
 //!    relief AST produced by `vize_compiler_jsx::lower_source`.
@@ -14,13 +14,14 @@
 //! JSX analogue is silently skipped.
 
 use crate::linter::{LintResult, Linter};
-use crate::rule::{Rule, RuleRegistry};
+use crate::registry::RuleRegistry;
 use crate::rules::a11y::{
     ImgAlt, NoAccessKey, NoAutofocus, NoDistractingElements, TabindexNoPositive,
 };
 use crate::rules::html::DeprecatedElement;
 use crate::rules::vue::{A11yImgAlt, NoVHtml, RequireVForKey};
 use vize_compiler_jsx::JsxLang;
+use vize_linter_rule::rule::Rule;
 
 fn linter_with(rule: Box<dyn Rule>) -> Linter {
     let mut registry = RuleRegistry::new();
@@ -328,12 +329,12 @@ fn migrated_rule_reports_once_not_per_backend() {
 // relief AST.
 // ===========================================================================
 
-static LEGACY_IMG_META: crate::rule::RuleMeta = crate::rule::RuleMeta {
+static LEGACY_IMG_META: vize_linter_rule::rule::RuleMeta = vize_linter_rule::rule::RuleMeta {
     name: "test/legacy-img",
     description: "Report every <img> through the template visitor only",
-    category: crate::rule::RuleCategory::Recommended,
+    category: vize_linter_rule::rule::RuleCategory::Recommended,
     fixable: false,
-    default_severity: crate::diagnostic::Severity::Warning,
+    default_severity: vize_linter_rule::diagnostic::Severity::Warning,
 };
 
 /// A template-visitor-only rule, so the fallback lane keeps a witness when
@@ -341,13 +342,13 @@ static LEGACY_IMG_META: crate::rule::RuleMeta = crate::rule::RuleMeta {
 struct LegacyImg;
 
 impl Rule for LegacyImg {
-    fn meta(&self) -> &'static crate::rule::RuleMeta {
+    fn meta(&self) -> &'static vize_linter_rule::rule::RuleMeta {
         &LEGACY_IMG_META
     }
 
     fn enter_element<'a>(
         &self,
-        ctx: &mut crate::context::LintContext<'a>,
+        ctx: &mut vize_linter_rule::context::LintContext<'a>,
         element: &vize_ast::ElementNode<'a>,
     ) {
         if element.tag == "img" {

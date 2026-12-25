@@ -15,7 +15,7 @@
 use crate::support;
 
 use support::with_transformed;
-use vize_compiler_emitter::targets::dom::artifact::{EmitError, emit_dom};
+use vize_ir_l4::targets::dom::artifact::{EmitError, emit_dom};
 
 fn assembled(source: &str) -> String {
     with_transformed(source, |lowered, _folio, facts, _budget| {

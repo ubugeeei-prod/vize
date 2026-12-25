@@ -1,7 +1,7 @@
 //! Every committed rule fixture and construct is replayed through lint_sfc.
 
 use super::compare_template;
-use crate::markup::differential::{TEMPLATES, scan_rule_fixtures};
+use crate::markup_differential::{TEMPLATES, scan_rule_fixtures};
 
 #[test]
 fn sfc_facade_matches_relief_on_the_committed_template_battery() {

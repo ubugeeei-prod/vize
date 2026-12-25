@@ -65,7 +65,7 @@ test("all physical levels, conversions and the derive leaf have one acyclic role
   assert.deepEqual(value.report(), []);
   assertDependencyReport(inspectLevelDependencies(value.metadata, policy));
   assert.deepEqual([...stageDependencyClosure("vize_shared_lib")], ["vize_shared_lib_derive"]);
-  assert.ok(stageDependencyClosure("vize_compiler_emitter").has("vize_ir_l1_to_l2"));
+  assert.ok(stageDependencyClosure("vize_ir_l4").has("vize_ir_l1_to_l2"));
 });
 
 for (const extra of [
@@ -77,10 +77,10 @@ for (const extra of [
 ]) {
   test(`L0 cannot consume L4 through a declaration: ${JSON.stringify(extra)}`, () => {
     const value = fixture();
-    value.add("vize_shared_lib", "vize_compiler_emitter", extra);
+    value.add("vize_shared_lib", "vize_ir_l4", extra);
     assert.deepEqual(
       value.report().map((entry) => entry.path),
-      [["vize_shared_lib", "vize_compiler_emitter"]],
+      [["vize_shared_lib", "vize_ir_l4"]],
     );
   });
 }
@@ -106,16 +106,16 @@ test("helpers cannot hide a reverse normal/build edge or loop forever", () => {
   const value = fixture();
   value.add("vize_shared_lib", "helper");
   value.add("helper", "helper");
-  value.add("helper", "vize_compiler_emitter", { kind: "build", target: "cfg(windows)" });
+  value.add("helper", "vize_ir_l4", { kind: "build", target: "cfg(windows)" });
   assert.deepEqual(
     value.report().map((entry) => entry.path),
-    [["vize_shared_lib", "helper", "vize_compiler_emitter"]],
+    [["vize_shared_lib", "helper", "vize_ir_l4"]],
   );
 });
 
 test("dev-only differential oracles and downward helper paths remain permitted", () => {
   const value = fixture();
-  value.add("vize_shared_lib", "vize_compiler_emitter", { kind: "dev" });
+  value.add("vize_shared_lib", "vize_ir_l4", { kind: "dev" });
   value.add("vize_ir_l3", "helper", { kind: "build" });
   value.add("helper", "vize_ir_l1");
   assert.deepEqual(value.report(), []);
@@ -138,11 +138,11 @@ test("a new physical stage requires a declared dependency role", () => {
 test("an alias cannot replace an existing physical stage owner", () => {
   const value = fixture();
   assert.throws(
-    () => inspectStageDependencies(value.metadata, { vize_compiler_emitter: "helper" }),
+    () => inspectStageDependencies(value.metadata, { vize_ir_l4: "helper" }),
     /physical stage owner/u,
   );
   assert.throws(
-    () => inspectStageDependencies(value.metadata, { vize_compiler_emitter: "vize_shared_lib" }),
+    () => inspectStageDependencies(value.metadata, { vize_ir_l4: "vize_shared_lib" }),
     /physical stage owner/u,
   );
 });

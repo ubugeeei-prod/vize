@@ -1,9 +1,9 @@
 //! Whole original direct-child modules and refusal packets; never a substring oracle.
-use vize_compiler_emitter::targets::ssr::SsrErrorKind;
 use vize_compiler_sfc::{
     NativeSetupSsrSfcCompileError, NativeSsrSfcCompileOptions, compile_native_setup_ssr_sfc,
 };
 use vize_ir_l3::decision::ssr::build_selected_setup_ssr_decisions;
+use vize_ir_l4::targets::ssr::SsrErrorKind;
 use vize_shared_lib::Allocator;
 
 fn inputs() -> serde_json::Value {

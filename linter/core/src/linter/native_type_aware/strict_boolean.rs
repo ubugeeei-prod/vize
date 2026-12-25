@@ -2,7 +2,6 @@
 use super::{
     DocumentQuery, LintResult, RULE_STRICT_BOOLEAN, document::TypeAwareDocument, push_warning,
 };
-use crate::diagnostic::LintDiagnostic;
 use corsa::lint::{LintNode, TextRange, run_default_type_aware_rule_owned};
 use oxc_allocator::Allocator;
 use oxc_ast_visit::Visit;
@@ -11,6 +10,7 @@ use oxc_span::SourceType;
 use serde_json::json;
 use vize_compiler_sfc::SfcDescriptor;
 use vize_ir_l1::markup::SurfaceTree;
+use vize_linter_rule::diagnostic::LintDiagnostic;
 use vize_shared_lib::{String, config::StrictBooleanExpressionsOptions};
 
 mod queries;

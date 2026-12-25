@@ -62,4 +62,4 @@ Then run `vp run lint`.
 
 - [Vapor rules](../vapor.md)
 - [All rules](../all.md)
-- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/vapor/no_vue_lifecycle_events.rs)
+- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/vapor/no_vue_lifecycle_events.rs)
