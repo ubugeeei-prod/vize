@@ -1,0 +1,83 @@
+//! Diagnose malformed authored directive values before expression rewriting.
+use vize_shared_lib::config::VueVersion;
+use vize_shared_lib::expression_guard::scan::is_ecmascript_whitespace;
+
+use super::TransformContext;
+use crate::{
+    ElementNode, ElementType, ExpressionNode, PropNode, SourceLocation, errors::ErrorCode,
+};
+
+pub(super) fn validate_bind_values(ctx: &mut TransformContext<'_>, el: &ElementNode<'_>) {
+    // Vue 1 accepts empty directive getters. This modern missing-binding
+    // diagnostic was not part of the older dialects' binding contract.
+    if matches!(
+        ctx.options.dialect,
+        VueVersion::V0_10 | VueVersion::V0_11 | VueVersion::V1
+    ) {
+        return;
+    }
+    for prop in &el.props {
+        let PropNode::Directive(dir) = prop else {
+            continue;
+        };
+        if dir.name != "bind" || dir.raw_name.is_none() || el.tag_type == ElementType::Template {
+            continue;
+        }
+        // These selectors are consumed by Vue's special outlet and dynamic
+        // component transforms rather than the general binding transform.
+        if let Some(ExpressionNode::Simple(arg)) = &dir.arg
+            && arg.is_static
+            && ((el.tag_type == ElementType::Slot && arg.content == "name")
+                || (matches!(el.tag, "component" | "Component") && arg.content == "is"))
+        {
+            continue;
+        }
+        let missing = match &dir.exp {
+            None => true,
+            Some(ExpressionNode::Simple(exp)) => {
+                // JSX can synthesize a static string literal for textContent;
+                // an empty literal is a value, unlike a missing expression.
+                !exp.is_static
+                    && dir.arg.is_some()
+                    && exp.content.chars().all(is_ecmascript_whitespace)
+            }
+            Some(ExpressionNode::Compound(_)) => false,
+        };
+        if !missing {
+            continue;
+        }
+        // Vue 2's special-attribute transforms consume these unmodified
+        // names and omit empty values before generic v-bind checking.
+        if matches!(ctx.options.dialect, VueVersion::V2 | VueVersion::V2_7)
+            && matches!(dir.raw_name, Some(":" | "v-bind" | ":class" | "v-bind:class" | ":style" | "v-bind:style" | ":key" | "v-bind:key" | ":ref" | "v-bind:ref" | ":slot" | "v-bind:slot" | ":is" | "v-bind:is"))
+            && dir.modifiers.is_empty()
+            && matches!(&dir.arg, Some(ExpressionNode::Simple(arg)) if arg.is_static && matches!(arg.content, "class" | "style" | "key" | "ref" | "slot" | "is"))
+            && dir.exp.as_ref().is_some_and(|exp| {
+                matches!(exp, ExpressionNode::Simple(value) if value.loc.span.slice(ctx.source).chars().all(is_ecmascript_whitespace))
+            })
+        {
+            continue;
+        }
+        // A static no-value argument already acquired its shorthand
+        // expression in the parser. A dynamic argument never can.
+        if dir.exp.is_none()
+            && let Some(ExpressionNode::Simple(arg)) = &dir.arg
+            && !arg.is_static
+        {
+            let span = arg.loc.span;
+            ctx.on_error_with_message(
+                ErrorCode::VBindSameNameShorthand,
+                "v-bind with same-name shorthand only allows static argument.",
+                Some(SourceLocation::new(
+                    span.start.saturating_sub(1),
+                    if ctx.source.as_bytes().get(span.end as usize) == Some(&b']') {
+                        span.end.saturating_add(1)
+                    } else {
+                        span.end
+                    },
+                )),
+            );
+        }
+        ctx.on_error(ErrorCode::VBindNoExpression, Some(dir.loc.clone()));
+    }
+}

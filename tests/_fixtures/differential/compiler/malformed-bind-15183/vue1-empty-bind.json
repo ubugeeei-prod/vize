@@ -1,0 +1,61 @@
+{
+  "version": "1.0.28",
+  "cases": [
+    {
+      "name": ":class",
+      "value": "",
+      "directive": "class",
+      "argument": null
+    },
+    {
+      "name": "v-bind:style",
+      "value": "  ",
+      "directive": "style",
+      "argument": null
+    },
+    {
+      "name": ":class.prop",
+      "value": "",
+      "directive": "class",
+      "argument": null
+    },
+    {
+      "name": ":style.sync",
+      "value": "",
+      "directive": "style",
+      "argument": null
+    },
+    {
+      "name": ":id",
+      "value": "",
+      "directive": "bind",
+      "argument": "id"
+    },
+    {
+      "name": ":[arg]",
+      "value": "",
+      "directive": "bind",
+      "argument": "[arg]"
+    },
+    {
+      "name": ":class",
+      "value": "﻿",
+      "directive": "class",
+      "argument": null
+    },
+    {
+      "name": "v-bind",
+      "value": "",
+      "directive": "bind",
+      "argument": null,
+      "authoredValue": false
+    },
+    {
+      "name": ":[arg]",
+      "value": "",
+      "directive": "bind",
+      "argument": "[arg]",
+      "authoredValue": false
+    }
+  ]
+}

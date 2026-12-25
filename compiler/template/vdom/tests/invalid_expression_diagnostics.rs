@@ -128,3 +128,177 @@ fn success_path_output_is_unchanged() {
     assert!(errors.is_empty(), "unexpected diagnostics: {errors:?}");
     insta::assert_snapshot!(result.code.as_str());
 }
+
+#[test]
+fn malformed_bindings_match_official_messages_and_spans() {
+    let fixtures: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../../tests/_fixtures/differential/compiler/malformed-bind-15183/cases.json"
+    ))
+    .expect("pinned Vue fixture");
+    for fixture in fixtures["cases"].as_array().expect("cases") {
+        let source = fixture["source"].as_str().expect("source");
+        let (errors, _) = compile(source);
+        let allocator = Allocator::new();
+        use vize_atelier_core::options::{
+            CodegenOptions, CustomElementMatcher, TemplateSyntaxMode,
+        };
+        let (sfc_errors, _) = vize_compiler_vdom::compile_sfc_template_with_custom_elements_and_template_syntax_and_hoisted_scope_id_with_sections_and_codegen_options(
+            &allocator,
+            source,
+            analyzed_options(),
+            TemplateSyntaxMode::Standard,
+            None,
+            CustomElementMatcher::default(),
+            CodegenOptions::default(),
+        );
+        for errors in [&errors, &sfc_errors] {
+            if fixture["knownVizeExpressionError"].is_object() {
+                // This independently reproduced baseline parser error is
+                // outside missing-bind validation. Preserve the exact
+                // diagnostic, not just an absence of the new error.
+                assert_eq!(errors.len(), 1, "{source}: {errors:?}");
+                let error = &errors[0];
+                assert_eq!(error.code, ErrorCode::InvalidExpression);
+                let loc = error.loc.as_ref().expect("diagnostic span");
+                assert_eq!(
+                    serde_json::json!({
+                        "start": loc.span.start,
+                        "end": loc.span.end,
+                        "message": error.message.as_str(),
+                    }),
+                    fixture["knownVizeExpressionError"],
+                    "{source}",
+                );
+                continue;
+            }
+            let actual: Vec<_> = errors
+                .iter()
+                .map(|error| {
+                    let loc = error.loc.as_ref().expect("diagnostic span");
+                    // Vize's established numeric codes differ from Vue's, but
+                    // these are the corresponding public diagnostic kinds.
+                    let code = match error.code {
+                        ErrorCode::VBindNoExpression => 34,
+                        ErrorCode::VBindSameNameShorthand => 53,
+                        other => panic!("unexpected error {other:?} for {source}: {error:?}"),
+                    };
+                    serde_json::json!({
+                        "code": code,
+                        "start": loc.span.start,
+                        "end": loc.span.end,
+                        "message": error.message.as_str(),
+                    })
+                })
+                .collect();
+            assert_eq!(serde_json::json!(actual), fixture["dom"], "{source}");
+        }
+    }
+}
+
+#[cfg(feature = "legacy")]
+#[test]
+fn vue2_empty_special_attribute_compatibility_is_dialect_specific() {
+    use vize_shared_lib::config::VueVersion;
+    let fixture: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../../tests/_fixtures/differential/compiler/malformed-bind-15183/vue2-class-style.json"
+    ))
+    .expect("pinned Vue 2 fixture");
+    for dialect in [VueVersion::V2, VueVersion::V2_7, VueVersion::V3] {
+        let legacy = matches!(dialect, VueVersion::V2 | VueVersion::V2_7);
+        for case in fixture["cases"].as_array().expect("cases") {
+            let source = case["source"].as_str().expect("source");
+            let legacy_valid = case["errors"].as_array().expect("errors").is_empty();
+            let allocator = Allocator::new();
+            let opts = DomCompilerOptions {
+                dialect,
+                ..analyzed_options()
+            };
+            let (_, errors, result) =
+                compile_template_with_options(&allocator, source, opts.clone());
+            if legacy && legacy_valid {
+                assert!(!result.code.is_empty(), "{source}");
+            }
+            #[cfg(feature = "legacy-differential")]
+            {
+                let (_, retained_errors, retained_result) =
+                    vize_compiler_vdom::compile_template_legacy_with_options(
+                        &allocator, source, opts,
+                    );
+                assert_eq!(
+                    format!("{errors:?}"),
+                    format!("{retained_errors:?}"),
+                    "{source}"
+                );
+                if legacy && legacy_valid {
+                    assert_eq!(result.code, retained_result.code, "{source}");
+                }
+            }
+            assert_eq!(
+                errors.is_empty(),
+                legacy && legacy_valid,
+                "{dialect:?}: {source}: {errors:?}"
+            );
+            if !(legacy && legacy_valid) {
+                // Vue 2 sync rewrite reports the existing invalid-expression
+                // diagnostic before generic binding validation.
+                let expected = if legacy && source.contains(".sync") {
+                    ErrorCode::InvalidExpression
+                } else {
+                    ErrorCode::VBindNoExpression
+                };
+                assert!(
+                    errors.iter().any(|error| error.code == expected),
+                    "{dialect:?}: {source}: {errors:?}"
+                );
+            }
+        }
+    }
+}
+
+#[cfg(feature = "legacy")]
+#[test]
+fn vue1_empty_bind_getters_do_not_acquire_modern_missing_value_diagnostics() {
+    use vize_shared_lib::config::VueVersion;
+    let fixture: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../../tests/_fixtures/differential/compiler/malformed-bind-15183/vue1-empty-bind.json"
+    ))
+    .expect("pinned Vue 1 fixture");
+    for dialect in [VueVersion::V1, VueVersion::V0_10, VueVersion::V0_11] {
+        for case in fixture["cases"].as_array().expect("cases") {
+            let name = case["name"].as_str().expect("name");
+            let value = case["value"].as_str().expect("value");
+            let source = if case["authoredValue"].as_bool() == Some(false) {
+                format!("<div {name}></div>")
+            } else {
+                format!("<div {name}=\"{value}\"></div>")
+            };
+            let allocator = Allocator::new();
+            let opts = DomCompilerOptions {
+                dialect,
+                ..analyzed_options()
+            };
+            let (_, errors, result) =
+                compile_template_with_options(&allocator, &source, opts.clone());
+            assert!(
+                !errors
+                    .iter()
+                    .any(|error| error.code == ErrorCode::VBindNoExpression),
+                "{dialect:?}: {source}: {errors:?}"
+            );
+            assert!(!result.code.is_empty(), "{dialect:?}: {source}");
+            #[cfg(feature = "legacy-differential")]
+            {
+                let (_, retained_errors, retained_result) =
+                    vize_compiler_vdom::compile_template_legacy_with_options(
+                        &allocator, &source, opts,
+                    );
+                assert_eq!(
+                    format!("{errors:?}"),
+                    format!("{retained_errors:?}"),
+                    "{dialect:?}: {source}"
+                );
+                assert_eq!(result.code, retained_result.code, "{dialect:?}: {source}");
+            }
+        }
+    }
+}

@@ -53,7 +53,7 @@ pub(crate) fn lower_attr<'a>(
     bindings: &mut Vec<'a, BindingOp<'a>>,
 ) {
     match directive.head {
-        Head::Bind => bindings.push(super::bindop::lower_bind(cx, attr, directive)),
+        Head::Bind => bindings.push(super::bindop::lower_bind(cx, attr, directive, owner.tag)),
         Head::On => bindings.push(super::bindop::lower_on(cx, attr, directive)),
         Head::Model => {
             if let Some(op) = lower_model(cx, attr, directive, owner) {

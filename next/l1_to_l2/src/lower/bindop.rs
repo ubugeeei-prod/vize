@@ -12,16 +12,14 @@
 //! - **the `.` dot shorthand** synthesizes a leading `prop` modifier
 //!   when the authored modifiers do not already carry one.
 //!
-//! The legacy lane emits **no** grammar diagnostic for a valueless
-//! `v-bind`/`v-on` (relief's `VBindNoExpression`/`VOnNoExpression` have
-//! zero live call sites - measured for this installment), so the
-//! lowering emits none either: a bare `@click` is a bare listener, a
-//! bare `v-bind` an empty spread, both kept as authored.
+//! A missing binding value that cannot expand a static shorthand is
+//! rejected. The fallback compiler retains the authored diagnostic spans.
 
 use vize_ir_l1::markup::Attribute;
+use vize_shared_lib::expression_guard::scan::is_ecmascript_whitespace;
 use vize_shared_lib::{Allocator, Box, String, Vec, cstr};
 
-use vize_ir_l2::expr::OpaqueReason;
+use vize_ir_l2::expr::{ExprRef, OpaqueReason};
 use vize_ir_l2::op::{BindOp, BindingOp, DynamicName, OnOp, VueSyncOp};
 use vize_ir_l2::provenance::ProvenanceSink;
 
@@ -96,6 +94,7 @@ pub(crate) fn lower_bind<'a>(
     cx: &mut Cx<'a, impl ProvenanceSink>,
     attr: &Attribute<'a>,
     directive: &Directive<'a>,
+    owner_tag: &str,
 ) -> BindingOp<'a> {
     let span = attr_span(cx, attr);
     let node = cx.mint_op();
@@ -134,6 +133,13 @@ pub(crate) fn lower_bind<'a>(
             Some(expr)
         }
     };
+
+    // A retained JS/filter expression already proves a nonempty value.
+    // Only missing or opaque values need to examine the authored text;
+    // do not rescan every successful expression in the lint hot path.
+    if !matches!(value, Some(ExprRef::Js(_) | ExprRef::Filter(_))) {
+        validate_bind_value(cx, attr, directive, owner_tag, static_arg, span);
+    }
 
     // Vue 2's bounded `.sync` subset: static name, a value, the
     // `sync` modifier. Dynamic `:[foo].sync` stays `ui.bind`, matching
@@ -233,4 +239,73 @@ pub(crate) fn lower_on<'a>(
         },
         &cx.allocator,
     ))
+}
+
+/// Diagnose absence, preserving special selectors consumed by the compiler.
+#[cold]
+#[inline(never)]
+fn validate_bind_value(
+    cx: &mut Cx<'_, impl ProvenanceSink>,
+    attr: &Attribute<'_>,
+    directive: &Directive<'_>,
+    owner_tag: &str,
+    static_arg: Option<&str>,
+    span: vize_shared_lib::Span,
+) {
+    // Attribute interpolation identifies the pre-Vue-2 dialects, whose
+    // binding getters permit empty values rather than this modern error.
+    if cx.caps.attr_value_interpolation {
+        return;
+    }
+    if matches!(
+        (owner_tag, directive.arg),
+        ("component" | "Component", Some(Arg::Static("is"))) | ("slot", Some(Arg::Static("name")))
+    ) {
+        return;
+    }
+    // Explicit empty object spreads are accepted by Vue; named bindings
+    // require an expression. A bare static argument may expand shorthand.
+    let invalid = match &attr.value {
+        None => static_arg.is_none(),
+        Some(raw) if directive.arg.is_some() => {
+            raw.content.text.chars().all(is_ecmascript_whitespace)
+                || (raw.content.text.contains('&')
+                    && vize_ir_l1::embed::prepare_attribute_value(
+                        cx.allocator,
+                        cx.source,
+                        cx.token_span(&raw.content),
+                    )
+                    .is_ok_and(|value| value.text().chars().all(is_ecmascript_whitespace)))
+        }
+        _ => false,
+    };
+    if invalid {
+        // Historical special-attribute transforms consume exact unmodified names
+        // and omit authored whitespace-only values. Vue 2 does not decode
+        // arbitrary numerical references in these attributes.
+        if cx.caps.scoped_slot_attrs
+            && matches!(
+                attr.name.text,
+                ":class"
+                    | "v-bind:class"
+                    | ":style"
+                    | "v-bind:style"
+                    | ":key"
+                    | "v-bind:key"
+                    | ":ref"
+                    | "v-bind:ref"
+                    | ":slot"
+                    | "v-bind:slot"
+                    | ":is"
+                    | "v-bind:is"
+            )
+            && attr
+                .value
+                .as_ref()
+                .is_some_and(|raw| raw.content.text.chars().all(is_ecmascript_whitespace))
+        {
+            return;
+        }
+        cx.error(span, String::from("v-bind is missing expression."));
+    }
 }

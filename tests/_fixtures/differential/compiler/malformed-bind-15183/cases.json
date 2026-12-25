@@ -1,0 +1,510 @@
+{
+  "version": "3.5.35",
+  "cases": [
+    {
+      "source": "<div :id=\"\"></div>",
+      "dom": [
+        {
+          "code": 34,
+          "start": 5,
+          "end": 11,
+          "message": "v-bind is missing expression."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 34,
+          "start": 5,
+          "end": 11,
+          "message": "v-bind is missing expression."
+        }
+      ]
+    },
+    {
+      "source": "<div :id=\"  \"></div>",
+      "dom": [
+        {
+          "code": 34,
+          "start": 5,
+          "end": 13,
+          "message": "v-bind is missing expression."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 34,
+          "start": 5,
+          "end": 13,
+          "message": "v-bind is missing expression."
+        }
+      ]
+    },
+    {
+      "source": "<div :id=\"&nbsp;\"></div>",
+      "dom": [
+        {
+          "code": 34,
+          "start": 5,
+          "end": 17,
+          "message": "v-bind is missing expression."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 34,
+          "start": 5,
+          "end": 17,
+          "message": "v-bind is missing expression."
+        }
+      ]
+    },
+    {
+      "source": "<div v-bind></div>",
+      "dom": [
+        {
+          "code": 34,
+          "start": 5,
+          "end": 11,
+          "message": "v-bind is missing expression."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 34,
+          "start": 5,
+          "end": 11,
+          "message": "v-bind is missing expression."
+        }
+      ]
+    },
+    {
+      "source": "<div :[key]></div>",
+      "dom": [
+        {
+          "code": 53,
+          "start": 6,
+          "end": 11,
+          "message": "v-bind with same-name shorthand only allows static argument."
+        },
+        {
+          "code": 34,
+          "start": 5,
+          "end": 11,
+          "message": "v-bind is missing expression."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 53,
+          "start": 6,
+          "end": 11,
+          "message": "v-bind with same-name shorthand only allows static argument."
+        },
+        {
+          "code": 34,
+          "start": 5,
+          "end": 11,
+          "message": "v-bind is missing expression."
+        }
+      ]
+    },
+    {
+      "source": "<div :[key].camel></div>",
+      "dom": [
+        {
+          "code": 53,
+          "start": 6,
+          "end": 11,
+          "message": "v-bind with same-name shorthand only allows static argument."
+        },
+        {
+          "code": 34,
+          "start": 5,
+          "end": 17,
+          "message": "v-bind is missing expression."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 53,
+          "start": 6,
+          "end": 11,
+          "message": "v-bind with same-name shorthand only allows static argument."
+        },
+        {
+          "code": 34,
+          "start": 5,
+          "end": 17,
+          "message": "v-bind is missing expression."
+        }
+      ]
+    },
+    {
+      "source": "<div :[key]=\"\"></div>",
+      "dom": [
+        {
+          "code": 34,
+          "start": 5,
+          "end": 14,
+          "message": "v-bind is missing expression."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 34,
+          "start": 5,
+          "end": 14,
+          "message": "v-bind is missing expression."
+        }
+      ]
+    },
+    {
+      "source": "<div :id></div>",
+      "dom": [],
+      "ssr": []
+    },
+    {
+      "source": "<div :[key]=\"value\"></div>",
+      "dom": [],
+      "ssr": []
+    },
+    {
+      "source": "<div v-bind=\"\"></div>",
+      "dom": [],
+      "ssr": []
+    },
+    {
+      "source": "<div v-bind=\" \"></div>",
+      "dom": [],
+      "ssr": []
+    },
+    {
+      "source": "<div :id=\"\" v-pre></div>",
+      "dom": [],
+      "ssr": []
+    },
+    {
+      "source": "<div v-pre><span :id=\"\"></span></div>",
+      "dom": [],
+      "ssr": []
+    },
+    {
+      "source": "<slot :name=\"\"></slot>",
+      "dom": [],
+      "ssr": []
+    },
+    {
+      "source": "<slot :id=\"\"></slot>",
+      "dom": [
+        {
+          "code": 34,
+          "start": 6,
+          "end": 12,
+          "message": "v-bind is missing expression."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 34,
+          "start": 6,
+          "end": 12,
+          "message": "v-bind is missing expression."
+        }
+      ]
+    },
+    {
+      "source": "<component :is=\"\"></component>",
+      "dom": [],
+      "ssr": []
+    },
+    {
+      "source": "<template v-if=\"ok\" :id=\"\"><div></div></template>",
+      "dom": [],
+      "ssr": []
+    },
+    {
+      "source": "<template v-for=\"i in items\" :key=\"\"><div></div></template>",
+      "dom": [],
+      "ssr": []
+    },
+    {
+      "source": "<div v-if=\"ok\" :id=\"\"></div>",
+      "dom": [
+        {
+          "code": 34,
+          "start": 15,
+          "end": 21,
+          "message": "v-bind is missing expression."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 34,
+          "start": 15,
+          "end": 21,
+          "message": "v-bind is missing expression."
+        }
+      ]
+    },
+    {
+      "source": "<Child :title=\"\"></Child>",
+      "dom": [
+        {
+          "code": 34,
+          "start": 7,
+          "end": 16,
+          "message": "v-bind is missing expression."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 34,
+          "start": 7,
+          "end": 16,
+          "message": "v-bind is missing expression."
+        }
+      ]
+    },
+    {
+      "source": "<div :id=\"&#xfeff;\"></div>",
+      "dom": [
+        {
+          "code": 34,
+          "start": 5,
+          "end": 19,
+          "message": "v-bind is missing expression."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 34,
+          "start": 5,
+          "end": 19,
+          "message": "v-bind is missing expression."
+        }
+      ]
+    },
+    {
+      "source": "<div :id=\"&#x85;\"></div>",
+      "dom": [],
+      "ssr": [],
+      "knownVizeExpressionError": {
+        "start": 10,
+        "end": 16,
+        "message": "Error parsing JavaScript expression: Expected `)` but found `Unknown`"
+      }
+    },
+    {
+      "source": "<template :id=\"\"></template>",
+      "dom": [
+        {
+          "code": 34,
+          "start": 10,
+          "end": 16,
+          "message": "v-bind is missing expression."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 34,
+          "start": 10,
+          "end": 16,
+          "message": "v-bind is missing expression."
+        }
+      ]
+    },
+    {
+      "source": "<div :[]></div>",
+      "dom": [
+        {
+          "code": 53,
+          "start": 6,
+          "end": 8,
+          "message": "v-bind with same-name shorthand only allows static argument."
+        },
+        {
+          "code": 34,
+          "start": 5,
+          "end": 8,
+          "message": "v-bind is missing expression."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 53,
+          "start": 6,
+          "end": 8,
+          "message": "v-bind with same-name shorthand only allows static argument."
+        },
+        {
+          "code": 34,
+          "start": 5,
+          "end": 8,
+          "message": "v-bind is missing expression."
+        }
+      ]
+    },
+    {
+      "source": "<section><div :ref=\"\"></div></section>",
+      "dom": [
+        {
+          "code": 34,
+          "start": 14,
+          "end": 21,
+          "message": "v-bind is missing expression."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 34,
+          "start": 14,
+          "end": 21,
+          "message": "v-bind is missing expression."
+        }
+      ]
+    },
+    {
+      "source": "<section><div :key=\"\"></div></section>",
+      "dom": [
+        {
+          "code": 34,
+          "start": 14,
+          "end": 21,
+          "message": "v-bind is missing expression."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 34,
+          "start": 14,
+          "end": 21,
+          "message": "v-bind is missing expression."
+        }
+      ]
+    },
+    {
+      "source": "<section><div :ref_for=\"\"></div></section>",
+      "dom": [
+        {
+          "code": 34,
+          "start": 14,
+          "end": 25,
+          "message": "v-bind is missing expression."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 34,
+          "start": 14,
+          "end": 25,
+          "message": "v-bind is missing expression."
+        }
+      ]
+    },
+    {
+      "source": "<section><div :ref_key=\"\"></div></section>",
+      "dom": [
+        {
+          "code": 34,
+          "start": 14,
+          "end": 25,
+          "message": "v-bind is missing expression."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 34,
+          "start": 14,
+          "end": 25,
+          "message": "v-bind is missing expression."
+        }
+      ]
+    },
+    {
+      "source": "<section><div :onVnodeMounted=\"\"></div></section>",
+      "dom": [
+        {
+          "code": 34,
+          "start": 14,
+          "end": 32,
+          "message": "v-bind is missing expression."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 34,
+          "start": 14,
+          "end": 32,
+          "message": "v-bind is missing expression."
+        }
+      ]
+    },
+    {
+      "source": "<section><div :ref=\"  \"></div></section>",
+      "dom": [
+        {
+          "code": 34,
+          "start": 14,
+          "end": 23,
+          "message": "v-bind is missing expression."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 34,
+          "start": 14,
+          "end": 23,
+          "message": "v-bind is missing expression."
+        }
+      ]
+    },
+    {
+      "source": "<div :textContent=\"\"></div>",
+      "dom": [
+        {
+          "code": 34,
+          "start": 5,
+          "end": 20,
+          "message": "v-bind is missing expression."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 34,
+          "start": 5,
+          "end": 20,
+          "message": "v-bind is missing expression."
+        }
+      ]
+    },
+    {
+      "source": "<section><Comp :ref=\"\"/></section>",
+      "dom": [
+        {
+          "code": 34,
+          "start": 15,
+          "end": 22,
+          "message": "v-bind is missing expression."
+        }
+      ],
+      "ssr": [
+        {
+          "code": 34,
+          "start": 15,
+          "end": 22,
+          "message": "v-bind is missing expression."
+        }
+      ]
+    },
+    {
+      "source": "<section><div :ref></div></section>",
+      "dom": [],
+      "ssr": []
+    },
+    {
+      "source": "<section><div ref=\"\"></div></section>",
+      "dom": [],
+      "ssr": []
+    }
+  ]
+}
