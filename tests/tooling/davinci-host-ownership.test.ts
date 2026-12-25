@@ -27,7 +27,7 @@ test("stage catalogue names every actual level package and excludes host facades
   assert.equal(levels.size, packages.length);
   for (const pkg of packages) {
     const symbol =
-      { vize_shared_lib: "L0", vize_compiler_emitter: "L4" }[pkg.name] ??
+      { vize_shared_lib: "L0", vize_ir_l4: "L4" }[pkg.name] ??
       pkg.name.slice("vize_ir_".length).toUpperCase();
     const body = levels.get(symbol);
     assert.ok(body, `${pkg.name} is missing from the exported catalogue`);

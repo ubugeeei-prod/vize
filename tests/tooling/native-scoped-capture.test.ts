@@ -13,7 +13,7 @@ void test("every new original scoped dependency selects both source proofs even 
     "next/l1/src/css/parser.rs",
     "next/l1_to_l2/src/native_file/selected_scoped.rs",
     "next/l1_to_l2/src/dialect/vue3/native_file/selected_scoped.rs",
-    "next/emitter/src/module/scope.rs",
+    "next/l4/src/module/scope.rs",
     "compiler/sfc/src/native.rs",
     "compiler/sfc/src/native/styles/scoped.rs",
     "compiler/sfc/src/native/scope.rs",
@@ -40,7 +40,7 @@ void test("SSR input classification stays precise and affected changes select bo
     "next/l1_to_l2/src/native_file/selected.rs",
     "next/l2/src/lang/js/file/native/scoped.rs",
     "next/l3/src/decision/ssr/scoped.rs",
-    "next/emitter/src/targets/ssr.rs",
+    "next/l4/src/targets/ssr.rs",
     "compiler/sfc/src/native_ssr.rs",
   ]) {
     assert.equal(nativeSsrCaptureRequired([path]), true, path);
@@ -58,7 +58,7 @@ void test("SSR input classification stays precise and affected changes select bo
     "docs/next/plan/storage-inventory.tsv",
     "docs/next/plan/croquis-consumption/vize_compiler_sfc.md",
     "compiler/sfc/src/native_vapor.rs",
-    "next/emitter/src/targets/dom.rs",
+    "next/l4/src/targets/dom.rs",
   ]) {
     assert.equal(nativeScopedCaptureRequired([path]), false, path);
     assert.equal(nativeSsrCaptureRequired([path]), false, path);

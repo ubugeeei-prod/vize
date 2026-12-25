@@ -5,8 +5,8 @@ use super::{
 };
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_compiler_emitter::targets::ts::SourceKind;
 use vize_ir_l2::lang::js::JsxL2IrProducer;
+use vize_ir_l4::targets::ts::SourceKind;
 use vize_shared_lib::{SourceRoot, Span, String, cstr, line_index::LineBreaks};
 
 fn uri(path: &Path) -> String {
@@ -69,7 +69,7 @@ fn expected(case: &serde_json::Value, uri: &str) -> serde_json::Value {
 #[test]
 fn configured_original_array_ts_tsx_preserve_complete_reports_and_related_authored_ranges() {
     let pack: serde_json::Value = serde_json::from_str(include_str!(
-        "../../../../next/emitter/tests/fixtures/array-program-checker.json"
+        "../../../../next/l4/tests/fixtures/array-program-checker.json"
     ))
     .unwrap();
     let root = tempfile::TempDir::new().unwrap();

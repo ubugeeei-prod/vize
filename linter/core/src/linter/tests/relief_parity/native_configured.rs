@@ -1,13 +1,14 @@
 //! Actual configured native callbacks preserve the original document packets.
 
 use super::linter;
-use crate::native::template::NativeTemplateLintRefusal as Refusal;
-use crate::rule::{Rule, RuleRegistry};
+use crate::registry::RuleRegistry;
 use crate::rules::opinionated::vue::NoInlineStyle;
 use crate::rules::vapor::NoInlineTemplate;
 use crate::rules::vue::ComponentFileNameCasing;
 use crate::rules::vue::configured::{NoRestrictedHtmlElements, NoRestrictedStaticAttribute};
 use crate::{HelpLevel, LintDiagnostic, LintResult, Linter, Locale, Severity};
+use vize_linter_rule::native::template::NativeTemplateLintRefusal as Refusal;
+use vize_linter_rule::rule::Rule;
 use vize_shared_lib::{Allocator, config::ConfigLintRuleOptions};
 
 mod order;

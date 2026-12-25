@@ -13,8 +13,8 @@ mod runes;
 mod target;
 
 use poc_support::{Error, View, dedent, indent};
-use vize_compiler_emitter::write::{NoLinks, Writer};
 use vize_ir_l1::container::ContainerFormat;
+use vize_ir_l4::write::{NoLinks, Writer};
 use vize_shared_lib::{Allocator, Span, String, append, cstr};
 
 /// Compile one `.svelte` component to a JavaScript module.

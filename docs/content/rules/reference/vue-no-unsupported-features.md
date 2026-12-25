@@ -69,4 +69,4 @@ The configured minimum is compared with the script macros `defineModel` (3.4.0),
 
 - [Vue rules](../vue.md)
 - [All rules](../all.md)
-- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/vue/configured/unsupported_features.rs)
+- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/vue/configured/unsupported_features.rs)

@@ -14,9 +14,9 @@
 use crate::support;
 
 use support::{with_lowered, with_transformed};
-use vize_compiler_emitter::targets::dom::artifact::{emit_dom, emit_dom_source};
 use vize_ir_l1::markup::parse;
 use vize_ir_l1_to_l2::lower_source_block;
+use vize_ir_l4::targets::dom::artifact::{emit_dom, emit_dom_source};
 use vize_shared_lib::pass::BudgetObserver;
 use vize_shared_lib::{Allocator, SourceRoot};
 

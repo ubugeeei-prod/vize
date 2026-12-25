@@ -54,4 +54,4 @@ Lancez ensuite `vp run lint`.
 
 - [Règles Vue](../vue.md)
 - [Toutes les règles](../all.md)
-- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/vue/compatibility_template/template_rules/v_if_else_key.rs)
+- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/vue/compatibility_template/template_rules/v_if_else_key.rs)

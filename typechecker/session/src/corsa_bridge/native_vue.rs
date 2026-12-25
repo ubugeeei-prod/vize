@@ -4,11 +4,11 @@ use super::{CorsaBridge, DiagnosingConfiguration, NativeVueError, OriginalProgra
 use lsp_types::{DocumentDiagnosticReport, DocumentDiagnosticReportResult, Range};
 use sha2::{Digest, Sha256};
 use std::path::{Path, PathBuf};
-use vize_compiler_emitter::targets::ts::{
+use vize_ir_l1_to_l2::native_file::NativeSfc;
+use vize_ir_l4::targets::ts::{
     MappingError,
     vue::{VueProjection, project_vue},
 };
-use vize_ir_l1_to_l2::native_file::NativeSfc;
 use vize_shared_lib::{Span, String, cstr, line_index::LineBreaks};
 
 mod identity;

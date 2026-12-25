@@ -66,4 +66,4 @@ Depois, execute `vp run lint`.
 
 - [Regras de tipo e script](../type-and-script.md)
 - [Todas as regras](../all.md)
-- [Código-fonte](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/script/require_symbol_provide.rs)
+- [Código-fonte](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/script/require_symbol_provide.rs)

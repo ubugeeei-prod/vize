@@ -3,7 +3,7 @@
 //! it, from one `(name, kind)` list.
 
 use vize_atelier_core::options::{BindingMetadata, BindingType};
-use vize_compiler_emitter::targets::dom::artifact::{BindingKind, BindingTable};
+use vize_ir_l4::targets::dom::artifact::{BindingKind, BindingTable};
 use vize_shared_lib::FxHashMap;
 
 /// A `<script setup>` metadata block over `entries`.

@@ -56,4 +56,4 @@ Then run `vp run lint`.
 
 - [Musea rules](../musea.md)
 - [All rules](../all.md)
-- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/musea/no_empty_variant.rs)
+- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/musea/no_empty_variant.rs)

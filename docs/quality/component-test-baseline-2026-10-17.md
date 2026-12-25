@@ -58,7 +58,7 @@ The existing `report-test-inventory` Actions action runs this same tool, so its 
 | next/l2                                   |        165 |                 578 | 11474/12243 (93.72%) | 16785/18713 (89.70%) |
 | next/l2_to_l3                             |         24 |                  79 |     613/647 (94.74%) |   1004/1072 (93.66%) |
 | next/l3                                   |         49 |                 192 |   5367/5827 (92.11%) |   7682/8530 (90.06%) |
-| next/emitter                              |         57 |                 152 |   3593/4037 (89.00%) |   5918/6798 (87.06%) |
+| next/l4                                   |         57 |                 152 |   3593/4037 (89.00%) |   5918/6798 (87.06%) |
 | docs/theme                                |          3 |                  22 |           unmeasured |           unmeasured |
 | examples/vite-musea                       |          1 |                   4 |           unmeasured |           unmeasured |
 | builders                                  |        188 |                 723 |           unmeasured |           unmeasured |

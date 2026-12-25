@@ -55,4 +55,4 @@ export default defineConfig({}).withVue({
 
 - [型と script のルール](../type-and-script.md)
 - [全ルール](../all.md)
-- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/script/prefer_use_attrs.rs)
+- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/script/prefer_use_attrs.rs)

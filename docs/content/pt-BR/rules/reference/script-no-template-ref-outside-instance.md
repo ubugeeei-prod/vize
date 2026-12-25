@@ -71,4 +71,4 @@ Depois, execute `vp run lint`.
 
 - [Regras de tipo e script](../type-and-script.md)
 - [Todas as regras](../all.md)
-- [Código-fonte](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/script/no_template_ref_outside_instance.rs)
+- [Código-fonte](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/script/no_template_ref_outside_instance.rs)

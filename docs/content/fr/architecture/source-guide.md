@@ -58,7 +58,7 @@ n’ajouter que le comportement qu’elle possède.
 | Sortie de vapeur                    | `compiler/template/vapor/src/lib.rs`               | Règles spécifiques à la vapeur et sortie réelle des matchs                   |
 | Sortie SSR                          | `compiler/template/ssr/src/lib.rs`                 | Instantanés SSR, évasion et comportement d’hydratation                       |
 | Orchestration SFC                   | `compiler/sfc/src/lib.rs`                 | script, modèle, style, HMR et chemins de la source-map                       |
-| Règles de peluches                  | `linter/core/src/lib.rs`                | Instantanés de règles et diagnostics localisés                               |
+| Règles de peluches                  | `linter/builtin_rules/src/lib.rs`      | Instantanés de règles et diagnostics localisés                               |
 | Vérification de type                | `typechecker/core/src/lib.rs`      | TS et diagnostics `corsa-bind` virtuels générés                              |
 | Comportement des LSP                | `language_tools/server/src/lib.rs`        | Gestionnaires de serveurs, documents virtuels et tests de fumée de l’éditeur |
 | Mise en forme                       | `formatter/core/src/lib.rs`          | Instantanés dorés de mise en forme                                           |

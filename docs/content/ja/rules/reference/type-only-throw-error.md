@@ -62,4 +62,4 @@ export default defineConfig({}).withVue({
 - [型と script のルール](../type-and-script.md)
 - [ルールのオプション](../options.md)
 - [全ルール](../all.md)
-- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/opinionated/type_aware/only_throw_error.rs)
+- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/opinionated/type_aware/only_throw_error.rs)

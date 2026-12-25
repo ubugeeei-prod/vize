@@ -98,7 +98,7 @@ Rust の最低対応バージョン（MSRV）は、`Cargo.toml` の `[workspace.
 | v2 プレビュー | Fresco | `fresco/vize_tui` | npm: `@vizejs/fresco`, `@vizejs/fresco-native`, `@vizejs/create-fresco`, `@vizejs/tui`; crates.io: `vize_tui`; JSR: `@vizejs/fresco` |
 | v2 プレビュー | JSX と TSRX の方言 | `compiler/vize_compiler_jsx` | npm: `@vizejs/compile-jsx`, `@vizejs/compile-tsrx`; crates.io: `vize_compiler_jsx` |
 | v2 プレビュー | ビルダー・ESLint・Prettier・Volar アダプタ | `integrations/adapters` | npm: `@vizejs/babel-plugin`, `@vizejs/rspack-plugin`, `@vizejs/turbopack-plugin`, `@vizejs/parcel-transformer`, `@vizejs/parcel-transformer-native`, `eslint-plugin-vize`, `prettier-plugin-vize`, `@vizejs/volar-plugin`; JSR: `@vizejs/babel-plugin`, `@vizejs/rspack-plugin` |
-| v2 プレビュー | Davinci レベル | `davinci/levels` | crates.io: `vize_shared_lib`, `vize_shared_lib_derive`, `vize_ir_l1`, `vize_ir_l1_to_l2`, `vize_ir_l2`, `vize_ir_l2_to_l3`, `vize_ir_l3`, `vize_compiler_emitter` |
+| v2 プレビュー | Davinci レベル | `davinci/levels` | crates.io: `vize_shared_lib`, `vize_shared_lib_derive`, `vize_ir_l1`, `vize_ir_l1_to_l2`, `vize_ir_l2`, `vize_ir_l2_to_l3`, `vize_ir_l3`, `vize_ir_l4` |
 
 <!-- product-channels:end -->
 
@@ -135,7 +135,7 @@ Rust の最低対応バージョン（MSRV）は、`Cargo.toml` の `[workspace.
 | `vize_shared_lib_derive`     | 実験的           | Davinci のダンプ形式の開発者                  | `vize_shared_lib_derive::Dump`                                    | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
 | `vize_doctor`        | 実験的           | アプリの状態を解析するツールの開発者          | `vize_doctor::{DoctorFinding, FindingEvidence}`           | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
 | `vize_ir_l3`            | 実験的           | Davinci のバックエンド実行計画の開発者        | `vize_ir_l3::{dump::Page, op, verify}`                       | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
-| `vize_compiler_emitter`            | 実験的           | ネイティブコード生成を評価する開発者          | `vize_compiler_emitter::{targets::dom::emit_file, module::assemble}`    | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
+| `vize_ir_l4`            | 実験的           | ネイティブコード生成を評価する開発者          | `vize_ir_l4::{targets::dom::emit_file, module::assemble}`    | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
 | `vize_atelier_core`  | アルファ版対応   | Vue コンパイラのバックエンド開発者            | `vize_atelier_core::{transform, generate}`                | `#[deprecated]` を付けて 1 minor release の間保持 |
 | `vize_compiler_vdom`   | アルファ版対応   | VDOM コンパイラ・バンドラー統合               | `vize_compiler_vdom::compile_template`                      | `#[deprecated]` を付けて 1 minor release の間保持 |
 | `vize_compiler_vapor` | 実験的           | Vapor コンパイラ統合の評価                    | `vize_compiler_vapor::compile_vapor`                       | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
@@ -154,6 +154,8 @@ Rust の最低対応バージョン（MSRV）は、`Cargo.toml` の `[workspace.
 | `vize_content_mapper_typechecker` | 互換性プレビュー | content mapper 経由で Vue ファイルを読む TypeScript ホスト | `vize_content_mapper_typechecker::generate_vue_content_mapper_transform` | `#[deprecated]` を付けて 1 minor release の間保持 |
 | `vize_corsa` | 互換性プレビュー | ネイティブ型チェッカーを起動するツール | `vize_corsa::{CorsaError, CorsaResult}` | `#[deprecated]` を付けて 1 minor release の間保持 |
 | `vize_linter`        | 互換性プレビュー | リンター・Oxlint 統合                         | `vize_linter::{lint, Linter}`                             | `#[deprecated]` を付けて 1 minor release の間保持 |
+| `vize_linter_builtin_rules` | 互換性プレビュー | エンジンを使わずに Vize のルールを動かすツール | `vize_linter_builtin_rules::{vue, script, a11y, css}` | `#[deprecated]` を付けて 1 minor release の間保持 |
+| `vize_linter_rule` | 互換性プレビュー | Rust でリントルールを書く人 | `vize_linter_rule::{rule, context, diagnostic, markup}` | `#[deprecated]` を付けて 1 minor release の間保持 |
 | `vize_incremental`   | 実験的           | 常駐エディタ・ウォッチモードのツール          | `vize_incremental::{ResidentDatabase, ResidentDocuments}` | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
 | `vize_formatter`         | 実験的           | Vue フォーマッタ統合                          | `vize_formatter::{format_sfc, FormatOptions}`                 | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |
 | `vize_language_server`       | 実験的           | 言語サーバー・エディタ統合                    | `vize_language_server::{serve, MaestroServer}`                    | 最低期間の保証なし。可能な範囲で破壊的変更を告知  |

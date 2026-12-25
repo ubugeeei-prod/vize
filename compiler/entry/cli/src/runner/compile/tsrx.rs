@@ -3,7 +3,7 @@
 
 use std::{path::Path, time::Instant};
 
-use vize_compiler_emitter::lang::tsrx::{Code, CompileOptions, Diagnostic, Target, compile};
+use vize_ir_l4::lang::tsrx::{Code, CompileOptions, Diagnostic, Target, compile};
 use vize_shared_lib::{String, cstr, line_index::offset_to_line_col, profile};
 
 use crate::ScriptExtension;

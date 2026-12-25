@@ -1,8 +1,8 @@
 //! Root callbacks in registry order.
 
 use super::LintVisitor;
-use crate::context::CallbackSite;
 use vize_ast::RootNode;
+use vize_linter_rule::context::CallbackSite;
 use vize_shared_lib::profile;
 
 impl<'a, 'ctx, 'rules> LintVisitor<'a, 'ctx, 'rules> {

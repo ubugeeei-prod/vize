@@ -14,10 +14,10 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use support::with_transformed_caps;
-use vize_compiler_emitter::targets::dom::artifact::{
+use vize_ir_l1_to_l2::LegacyCaps;
+use vize_ir_l4::targets::dom::artifact::{
     EmitError, UnsupportedReason as Reason, UnsupportedRefusal, emit_dom, emit_dom_source,
 };
-use vize_ir_l1_to_l2::LegacyCaps;
 use vize_shared_lib::Allocator;
 
 struct Case {

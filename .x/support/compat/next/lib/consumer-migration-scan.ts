@@ -41,7 +41,7 @@ export const SURFACES: Scan.Surface[] = [
   stageSurface("l1_to_l2", "L1->L2", "vize_ir_l1_to_l2", ["vize_ricalco"]),
   stageSurface("l2_to_l3", "L2->L3", "vize_ir_l2_to_l3"),
   stageSurface("l3", "L3", "vize_ir_l3", ["vize_impeto"]),
-  stageSurface("l4", "L4", "vize_compiler_emitter", ["vize_stesura"]),
+  stageSurface("l4", "L4", "vize_ir_l4", ["vize_stesura"]),
   {
     id: "old_ast",
     label: "old AST/parser",
@@ -91,7 +91,12 @@ export const CONSUMERS: Scan.Consumer[] = [
     id: "linter",
     label: "Linter",
     scope: "lint command plus Patina rule engine",
-    entries: [{ crate: "vize_linter_cli" }, { crate: "vize_linter" }],
+    entries: [
+      { crate: "vize_linter_cli" },
+      { crate: "vize_linter" },
+      { crate: "vize_linter_builtin_rules" },
+      { crate: "vize_linter_rule" },
+    ],
   },
   {
     id: "typechecker",

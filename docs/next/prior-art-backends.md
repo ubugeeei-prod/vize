@@ -296,7 +296,7 @@ the [no-regression rule](./charter.md).
 
 - **O-1 (open): Make the DOM walk budget measure real walks.** `DomEmitBudget`
   reports `emit_walks: 1` as a constant
-  (`next/emitter/src/framework/vue/dom/budget.rs`), and the three fact passes
+  (`next/l4/src/framework/vue/dom/budget.rs`), and the three fact passes
   run outside the observer (`pass/dom.rs`). The emitter also walks for
   static-cache admission, helper order and, until O-2, asset names. Count every
   `PageWalk` and gate the count. _Source:_ LLVM compile-time tracker.
@@ -340,7 +340,7 @@ the [no-regression rule](./charter.md).
   move features onto them one at a time. Overlaps #13539 and #13516; coordinate
   before starting. _Source:_ clangd preamble, GCC "no library".
 - **O-6 (open): One virtual-TypeScript projection.** Canon, Maestro and the
-  type-aware lint rules each generate virtual TS. The `vize_compiler_emitter` projection is
+  type-aware lint rules each generate virtual TS. The `vize_ir_l4` projection is
   the intended single source (`products.typechecker`). _Source:_ Clang tooling.
 - **O-7 (open): Summaries decide project questions.** Audit cross-file lint
   and type checking for reads of another file's body instead of its `SfcSummary`

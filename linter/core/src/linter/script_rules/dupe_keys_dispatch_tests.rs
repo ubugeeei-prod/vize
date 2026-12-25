@@ -1,11 +1,11 @@
 use super::super::{LintResult, Linter};
-use crate::diagnostic::{LintDiagnostic, Severity};
 use crate::preset::LintPreset;
 use crate::rules::script::{
-    NoDupeKeys, ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext,
+    NoDupeKeys, ScriptLintResult, ScriptRule, ScriptRuleMeta, SetupDupeKeys, SfcScriptContext,
 };
 use oxc_ast::ast::Program;
 use serde_json::{Value, json};
+use vize_linter_rule::diagnostic::{LintDiagnostic, Severity};
 
 struct Namesake;
 static META: ScriptRuleMeta = ScriptRuleMeta {
@@ -100,7 +100,7 @@ impl ScriptRule for ForeignCapability {
     fn uses_ast(&self) -> bool {
         true
     }
-    fn as_setup_dupe_keys(&self) -> Option<&NoDupeKeys> {
+    fn as_setup_dupe_keys(&self) -> Option<&dyn SetupDupeKeys> {
         Some(&self.0)
     }
     fn check_program_with_sfc<'a>(

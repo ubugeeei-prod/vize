@@ -32,15 +32,15 @@ function laneComparison(lane: any, comparisons: any[], admitted: string) {
   };
 }
 
-/** The reviewed packet names each rule's Rust type while its crate was called
- * `vize_patina`. Only that one crate name is read as the recorded one; every
- * other byte is compared as observed. */
+/** The reviewed packet names each rule's Rust type while the rules were a module
+ * of `vize_patina`. Only that one path is read as the recorded one; every other
+ * byte is compared as observed. */
 function withReviewedCrateName(bytes: Buffer) {
   return Buffer.from(
     bytes
       .toString("latin1")
       .replace(
-        '\n    concrete_type: "vize_linter::rules::',
+        '\n    concrete_type: "vize_linter_builtin_rules::',
         '\n    concrete_type: "vize_patina::rules::',
       ),
     "latin1",

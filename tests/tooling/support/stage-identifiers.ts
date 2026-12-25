@@ -193,9 +193,9 @@ for (const owner of ["vize_ir_l2", "vize-ir-l2"]) {
 
 test("normalized aliases cannot claim different owners across real Cargo consumers", () => {
   withMetadata(
-    ["vize_compiler_emitter", "other", "helper_a", "helper_b"],
+    ["vize_ir_l4", "other", "helper_a", "helper_b"],
     [
-      { from: "vize_compiler_emitter", to: "helper_a", alias: "vize_ir_l1" },
+      { from: "vize_ir_l4", to: "helper_a", alias: "vize_ir_l1" },
       { from: "other", to: "helper_b", alias: "vize-ir-l1" },
     ],
     (metadata) => {
@@ -214,9 +214,9 @@ test("normalized aliases cannot claim different owners across real Cargo consume
 
 test("different raw alias spellings can share the same reviewed physical owner", () => {
   withMetadata(
-    ["vize_compiler_emitter", "other", "helper"],
+    ["vize_ir_l4", "other", "helper"],
     [
-      { from: "vize_compiler_emitter", to: "helper", alias: "vize_ir_l1" },
+      { from: "vize_ir_l4", to: "helper", alias: "vize_ir_l1" },
       { from: "other", to: "helper", alias: "vize-ir-l1" },
     ],
     (metadata) => {
@@ -278,13 +278,13 @@ test("different physical Cargo packages cannot own the same normalized stage ide
 });
 
 test("reverse-edge diagnostics retain raw Cargo stage names", () => {
-  const [library, emitter] = ["vize-shared-lib", "vize-compiler-emitter"];
+  const [library, emitter] = ["vize-shared-lib", "vize-ir-l4"];
   withMetadata([library, emitter], [{ from: library, to: emitter }], (metadata) => {
     const report = inspectLevelDependencies(metadata, policy);
     assert.deepEqual(report.stageViolations, [
       {
         root: "vize-shared-lib",
-        path: ["vize-shared-lib", "vize-compiler-emitter"],
+        path: ["vize-shared-lib", "vize-ir-l4"],
         kind: null,
         target: null,
         reason: "forbidden-stage-edge",

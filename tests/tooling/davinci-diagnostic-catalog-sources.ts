@@ -72,7 +72,9 @@ export function catalogEntries(): Array<[string, Entry]> {
     "croquis_more.rs",
     "croquis_rest.rs",
     "croquis_last.rs",
-  ].flatMap((file) => parseEntries(read("shared", "i18n", "core", "src", "english", file), catalogs));
+  ].flatMap((file) =>
+    parseEntries(read("shared", "i18n", "core", "src", "english", file), catalogs),
+  );
 }
 
 /** Every translation shipped by the older sources: `locales/en.json` and the
@@ -88,12 +90,11 @@ export function legacyTranslations(): Map<string, Partial<Entry>> {
     if (key in catalogs.zh) entry.zh = catalogs.zh[key];
     merged.set(key, entry);
   }
-  for (const file of [
-    "supplemental.rs",
-    "supplemental_extra.rs",
-    "supplemental_extra2.rs",
-  ]) {
-    for (const [key, entry] of parseEntries(read("shared", "i18n", "core", "src", "english", file), catalogs)) {
+  for (const file of ["supplemental.rs", "supplemental_extra.rs", "supplemental_extra2.rs"]) {
+    for (const [key, entry] of parseEntries(
+      read("shared", "i18n", "core", "src", "english", file),
+      catalogs,
+    )) {
       merged.set(key, entry);
     }
   }

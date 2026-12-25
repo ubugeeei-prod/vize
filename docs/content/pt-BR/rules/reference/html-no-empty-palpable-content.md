@@ -59,4 +59,4 @@ Depois, execute `vp run lint`.
 - [Regras HTML](../html.md)
 - [Opções das regras](/rules/options.md)
 - [Todas as regras](../all.md)
-- [Código-fonte](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/html/no_empty_palpable_content.rs)
+- [Código-fonte](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/html/no_empty_palpable_content.rs)

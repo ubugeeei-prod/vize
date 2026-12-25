@@ -56,4 +56,4 @@ export default defineConfig({}).withVue({
 
 - [Musea ルール](../musea.md)
 - [全ルール](../all.md)
-- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/musea/unique_variant_names.rs)
+- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/musea/unique_variant_names.rs)

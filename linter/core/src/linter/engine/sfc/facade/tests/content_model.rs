@@ -1,11 +1,12 @@
 //! The final SFC route preserves authored nesting and complete diagnostics.
 
-use crate::diagnostic::{HelpLevel, Severity};
 use crate::linter::Linter;
-use crate::markup::{MarkupContext, MarkupDocument, MarkupRule};
-use crate::rule::{Rule, RuleRegistry};
+use crate::registry::RuleRegistry;
 use crate::rules::vue::PermittedContents;
 use vize_i18n::Locale;
+use vize_linter_rule::diagnostic::{HelpLevel, Severity};
+use vize_linter_rule::markup::{MarkupContext, MarkupDocument, MarkupRule};
+use vize_linter_rule::rule::Rule;
 use vize_shared_lib::cstr;
 
 #[test]
@@ -59,7 +60,7 @@ impl MarkupRule for DocumentOnly {
     }
 }
 impl Rule for DocumentOnly {
-    fn meta(&self) -> &'static crate::rule::RuleMeta {
+    fn meta(&self) -> &'static vize_linter_rule::rule::RuleMeta {
         PermittedContents.meta()
     }
     fn as_markup_rule(&self) -> Option<&dyn MarkupRule> {
@@ -67,7 +68,7 @@ impl Rule for DocumentOnly {
     }
     fn run_on_template<'a>(
         &self,
-        _: &mut crate::context::LintContext<'a>,
+        _: &mut vize_linter_rule::context::LintContext<'a>,
         _: &vize_ast::RootNode<'a>,
     ) {
         panic!("permitted-contents reached the legacy template hook");
@@ -93,12 +94,12 @@ fn permitted_contents_runs_only_from_the_l2_document_hook() {
 
 struct LegacyDocument;
 impl Rule for LegacyDocument {
-    fn meta(&self) -> &'static crate::rule::RuleMeta {
+    fn meta(&self) -> &'static vize_linter_rule::rule::RuleMeta {
         PermittedContents.meta()
     }
     fn run_on_template<'a>(
         &self,
-        ctx: &mut crate::context::LintContext<'a>,
+        ctx: &mut vize_linter_rule::context::LintContext<'a>,
         root: &vize_ast::RootNode<'a>,
     ) {
         Rule::run_on_template(&PermittedContents, ctx, root);

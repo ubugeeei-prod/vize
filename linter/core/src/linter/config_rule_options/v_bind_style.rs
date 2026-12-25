@@ -1,8 +1,8 @@
 //! Apply `linter.ruleOptions["vue/v-bind-style"]`.
 
 use super::super::config::Linter;
-use crate::markup::SameNameSpelling;
 use crate::rules::vue::{PreferPropsShorthand, VBindStyle, VBindStyleOption};
+use vize_linter_rule::markup::SameNameSpelling;
 use vize_shared_lib::config::{
     VBindSameNameShorthand, VBindStyle as ConfigVBindStyle, VBindStyleConfig,
 };

@@ -1,6 +1,6 @@
 use super::*;
-use vize_compiler_emitter::targets::dom::DomErrorKind;
 use vize_ir_l3::decision::dom::DomUnsupported;
+use vize_ir_l4::targets::dom::DomErrorKind;
 
 #[test]
 fn constant_same_owner_generic_and_neutral_policies_still_refuse_operation() {

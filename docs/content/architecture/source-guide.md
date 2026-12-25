@@ -72,7 +72,7 @@ add only the behavior it owns.
 | Vapor output                   | `compiler/template/vapor/src/lib.rs`               | Vapor-specific rules and real-world fixture output                 |
 | SSR output                     | `compiler/template/ssr/src/lib.rs`                 | SSR snapshots, escaping, and hydration behavior                    |
 | SFC orchestration              | `compiler/sfc/src/lib.rs`                 | script, template, style, HMR, and source-map paths                 |
-| Lint rules                     | `linter/core/src/lib.rs`                | rule snapshots and localized diagnostics                           |
+| Lint rules                     | `linter/builtin_rules/src/lib.rs`      | rule snapshots and localized diagnostics                           |
 | Type checking                  | `typechecker/core/src/lib.rs`      | generated virtual TS and `corsa-bind` diagnostics                  |
 | LSP behavior                   | `language_tools/server/src/lib.rs`        | server handlers, virtual documents, and editor smoke tests         |
 | Formatting                     | `formatter/core/src/lib.rs`          | golden formatting snapshots                                        |

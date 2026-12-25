@@ -31,7 +31,7 @@ vize_atelier_core = { workspace = true }
 # keep the stage library's opt-in implementation available in the production
 # graph.
 vize_ir_l1_to_l2 = { workspace = true }
-vize_compiler_emitter = { workspace = true, features = ["typescript"] }
+vize_ir_l4 = { workspace = true, features = ["typescript"] }
 
 phf = { workspace = true }
 serde = { workspace = true }

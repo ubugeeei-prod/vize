@@ -77,13 +77,13 @@ void test("renaming an existing legacy import does not reuse its exception", () 
 
 void test("renaming a legacy package to a level alias cannot hide its identity", () => {
   const value = fixture();
-  value.add("helper", "vize_parser", { rename: "vize_compiler_emitter" });
+  value.add("helper", "vize_parser", { rename: "vize_ir_l4" });
   assert.throws(value.report, /level alias hides a legacy/u);
 });
 
 void test("a build dependency cannot hide a legacy package behind a stage alias", () => {
   const value = fixture();
-  value.add("vize_ir_l2", "vize_ast", { kind: "build", rename: "vize_compiler_emitter" });
+  value.add("vize_ir_l2", "vize_ast", { kind: "build", rename: "vize_ir_l4" });
   assert.throws(value.report, /level alias hides a legacy/u);
 });
 
@@ -124,14 +124,14 @@ void test("inactive optional normal dependencies remain prohibited", () => {
 
 void test("a newly introduced level root cannot inherit a known legacy exception", () => {
   const value = fixture();
-  value.addPackage("vize_compiler_emitter");
-  value.add("vize_compiler_emitter", "vize_ir_l1");
+  value.addPackage("vize_ir_l4");
+  value.add("vize_ir_l4", "vize_ir_l1");
   const report = value.report();
   assert.deepEqual(
     report.unlisted.map(({ root, edge }) => [root, edge.to]),
     [
-      ["vize_compiler_emitter", "vize_ast"],
-      ["vize_compiler_emitter", "vize_parser"],
+      ["vize_ir_l4", "vize_ast"],
+      ["vize_ir_l4", "vize_parser"],
     ],
   );
   assert.throws(() => assertDependencyReport(report), /new protected-root-to-legacy/u);

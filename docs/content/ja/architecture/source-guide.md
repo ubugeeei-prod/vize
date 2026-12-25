@@ -70,7 +70,7 @@ graph LR
 | Vapor の出力                       | `compiler/template/vapor/src/lib.rs`               | Vapor 固有のルールと、実際のプロジェクトのフィクスチャの出力            |
 | SSR の出力                         | `compiler/template/ssr/src/lib.rs`                 | SSR のスナップショット、エスケープ、ハイドレーションの動作              |
 | SFC 全体の処理                     | `compiler/sfc/src/lib.rs`                 | スクリプト・テンプレート・スタイル・HMR・ソースマップの処理経路         |
-| lint ルール                        | `linter/core/src/lib.rs`                | ルールのスナップショットと、各言語の診断                                |
+| lint ルール                        | `linter/builtin_rules/src/lib.rs`      | ルールのスナップショットと、各言語の診断                                |
 | 型チェック                         | `typechecker/core/src/lib.rs`      | 生成する仮想 TS と `corsa-bind` の診断                                  |
 | LSP の動作                         | `language_tools/server/src/lib.rs`        | サーバーのハンドラー、仮想ドキュメント、エディターの基本動作のテスト    |
 | 整形                               | `formatter/core/src/lib.rs`          | 整形後の文字列を照合するスナップショット                                |

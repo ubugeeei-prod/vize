@@ -11,8 +11,8 @@ const runtimeDirectory =
 const presetDirectory =
   "tests/_fixtures/differential/lint/setup-export-default-8090/source-custody";
 export const deepPropsFamilyPaths = [
-  "linter/core/src/rules/script/props_emits.rs",
-  "linter/core/src/rules/script.rs",
+  "linter/builtin_rules/src/script/props_emits.rs",
+  "linter/rule/src/script_rule.rs",
   "linter/core/src/linter/script_rules.rs",
 ];
 const reader = (root) => (name) => fs.readFileSync(path.join(root, name));

@@ -1,11 +1,11 @@
 use super::super::Linter;
 use crate::LintPreset;
-use crate::diagnostic::{LintDiagnostic, Severity};
 use crate::rules::script::{
     NoRequiredPropWithDefault, ScriptLintResult, ScriptLinter, ScriptRule, ScriptRuleMeta,
     SfcScriptContext,
 };
 use oxc_ast::ast::Program;
+use vize_linter_rule::diagnostic::{LintDiagnostic, Severity};
 
 struct Namesake;
 

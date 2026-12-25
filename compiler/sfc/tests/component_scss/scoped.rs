@@ -120,8 +120,8 @@ fn condensed_text_keeps_each_authored_span_and_existing_svg_refusal() {
     let session = NativeScssSession::new_scoped(&arena, source, Default::default());
     assert!(matches!(
         session.emit([]),
-        Err(NativeSfcCompileError::Dom(vize_compiler_emitter::targets::dom::DomError {
-            kind: vize_compiler_emitter::targets::dom::DomErrorKind::Unsupported(vize_ir_l3::decision::dom::DomUnsupported::Namespace),
+        Err(NativeSfcCompileError::Dom(vize_ir_l4::targets::dom::DomError {
+            kind: vize_ir_l4::targets::dom::DomErrorKind::Unsupported(vize_ir_l3::decision::dom::DomUnsupported::Namespace),
             span, ..
         })) if &source[span.start as usize..span.end as usize] == "<svg><title> a  b </title></svg>"
     ));

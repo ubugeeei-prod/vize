@@ -4,7 +4,7 @@ use super::super::parsing::is_runtime_array_macro;
 use super::super::{
     LintResult, Linter, RULE_REQUIRE_TYPED_EMITS, RULE_REQUIRE_TYPED_PROPS, push_script_warning,
 };
-use crate::diagnostic::LintDiagnostic;
+use vize_linter_rule::diagnostic::LintDiagnostic;
 use vize_semantic::Croquis;
 
 #[inline]

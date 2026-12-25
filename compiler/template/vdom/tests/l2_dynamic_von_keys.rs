@@ -4,7 +4,7 @@
 
 use crate::support;
 
-use vize_compiler_emitter::targets::dom::artifact::UnsupportedReason as Reason;
+use vize_ir_l4::targets::dom::artifact::UnsupportedReason as Reason;
 
 const BATTERY: &[(&str, &str)] = &[
     ("native_dynamic", r#"<button @[event]="handler"></button>"#),

@@ -3,13 +3,13 @@
 //! The admitted rules share one L2 lowering and one traversal. All other
 //! template rules stay on the Relief visitor until their parity is proven.
 
-use crate::context::{LintContext, TemplateCommentDirectives};
-use crate::ir::TemplateSyntax;
 use crate::linter::config::Linter;
-use crate::markup::{MarkupContext, MarkupDocument, MarkupRules};
-use crate::rule::RuleHooks;
 use crate::visitor::LintVisitor;
 use vize_ast::RootNode;
+use vize_linter_rule::context::{LintContext, TemplateCommentDirectives};
+use vize_linter_rule::ir::TemplateSyntax;
+use vize_linter_rule::markup::{MarkupContext, MarkupDocument, MarkupRules};
+use vize_linter_rule::rule::RuleHooks;
 use vize_semantic::Croquis;
 use vize_shared_lib::{SmallVec, profile};
 
@@ -111,11 +111,11 @@ pub(in crate::linter::engine) const RULES: &[&str] = &[
 
 pub(in crate::linter::engine) struct Dispatch<'a> {
     pub root: &'a RootNode<'a>,
-    pub l2: &'a crate::markup::LintInput<'a>,
+    pub l2: &'a vize_linter_rule::markup::LintInput<'a>,
     /// Where the facade keeps the L2 header it builds. The caller owns the
     /// slot, so the header lives as long as the lint context and the document
     /// can borrow it for `'a`. It stays empty when no facade rule runs.
-    pub header: &'a mut Option<crate::markup::L2Markup<'a>>,
+    pub header: &'a mut Option<vize_linter_rule::markup::L2Markup<'a>>,
     pub analysis: Option<&'a Croquis>,
     pub rules: &'static [&'static str],
     pub rule_count: usize,

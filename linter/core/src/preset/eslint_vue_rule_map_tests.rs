@@ -2,7 +2,7 @@
 
 use super::LintPreset;
 use crate::Severity;
-use crate::rule::RuleRegistry;
+use crate::registry::RuleRegistry;
 use std::collections::{BTreeMap, BTreeSet};
 
 #[test]

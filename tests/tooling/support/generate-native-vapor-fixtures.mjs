@@ -141,6 +141,6 @@ const fixtures = samples.map(([id, template, prefix = ""]) => {
   };
 });
 writeFileSync(
-  new URL("../../../next/emitter/tests/fixtures/native-vapor-vue-3.6.0-rc.9.json", import.meta.url),
+  new URL("../../../next/l4/tests/fixtures/native-vapor-vue-3.6.0-rc.9.json", import.meta.url),
   JSON.stringify({ version: vueVaporVersion, fixtures }, null, 2) + "\n",
 );

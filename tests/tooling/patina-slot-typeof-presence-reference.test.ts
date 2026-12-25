@@ -146,7 +146,10 @@ test("named Typeof-v1 successors preserve exact two old rows, SHA pins and whole
     }
   }
   const current = beforeRoleNames(
-    readFileSync(join(root, "linter/core/src/rules/script/require_slots_as_functions.rs"), "utf8"),
+    readFileSync(
+      join(root, "linter/builtin_rules/src/script/require_slots_as_functions.rs"),
+      "utf8",
+    ),
   );
   const publicApiDoc = "/// Implements the `script/require-slots-as-functions` lint rule.\n";
   assert.equal(current.split(publicApiDoc).length, 2);
@@ -292,7 +295,7 @@ test("the pinned Vue rule retains complete immediate presence originals and boun
     inlineConfig:
       "disabled for this isolated-rule host; original non-target directives remain literal input",
     currentRuleSha256: hash(
-      readFileSync(join(root, "linter/core/src/rules/script/require_slots_as_functions.rs")),
+      readFileSync(join(root, "linter/builtin_rules/src/script/require_slots_as_functions.rs")),
     ),
     scope:
       "Historical matrix ESLint10.4.1 is distinct from current explicit-rule ESLint10.14.0. Current semantics include immediate Typeof and conditional arms only. Typeof provenance remains historical; nested/other-operator and existing native value-use differences remain explicit.",

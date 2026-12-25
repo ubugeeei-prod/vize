@@ -265,11 +265,11 @@ fn actual_post_parse_refusal_preserves_complete_results_and_checks_only_once() {
     use super::Preflight;
     use crate::SfcTemplateBlock;
     use vize_atelier_core::{CodegenExperimentalOptions, options::CodegenMode};
-    use vize_compiler_emitter::targets::dom::artifact::{EmitError, UnsupportedReason};
     use vize_compiler_vdom::{
         DomCompilerOptions,
         differential::{take_emit_refusal, with_legacy_lane},
     };
+    use vize_ir_l4::targets::dom::artifact::{EmitError, UnsupportedReason};
     use vize_shared_lib::dump::capture::{CaptureOutcome, StageCapture};
     let source = LATE_REFUSAL_SFC
         .strip_prefix("<template>")

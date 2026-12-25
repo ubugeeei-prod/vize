@@ -154,7 +154,7 @@ export const PRODUCT_CHANNELS = {
       "zh-CN": "原生 Linter",
     },
     npm: ["oxlint-plugin-vize", "@vizejs/lint"],
-    crates: ["vize_linter"],
+    crates: ["vize_linter", "vize_linter_builtin_rules", "vize_linter_rule"],
   },
   typechecker: {
     channel: "v1-alpha",
@@ -338,7 +338,7 @@ export const PRODUCT_CHANNELS = {
       "vize_ir_l2",
       "vize_ir_l2_to_l3",
       "vize_ir_l3",
-      "vize_compiler_emitter",
+      "vize_ir_l4",
     ],
   },
 } as const satisfies Readonly<Record<string, ProductChannel>>;

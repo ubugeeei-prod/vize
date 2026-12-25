@@ -303,8 +303,8 @@ export const steps: Readonly<Record<string, Step>> = {
   // style-block carriers, the component render binding and the strict-slot
   // DOM entries.
   "l4-concepts": {
-    crate: "next/emitter",
-    name: "vize_compiler_emitter",
+    crate: "next/l4",
+    name: "vize_ir_l4",
     moves: [move("targets::dom::artifact::sfc_style", "targets::dom::artifact::style_carrier")],
     items: [],
     parents: {},

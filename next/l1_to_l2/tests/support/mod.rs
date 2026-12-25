@@ -105,7 +105,7 @@ pub fn with_transformed<R>(
 /// The assembled DOM render module for `source` after the L2 transform.
 pub fn assembled_dom(source: &str) -> String {
     with_transformed(source, |lowered, _folio, facts, _budget| {
-        match vize_compiler_emitter::targets::dom::artifact::emit_dom(lowered, facts) {
+        match vize_ir_l4::targets::dom::artifact::emit_dom(lowered, facts) {
             Ok(emitted) => emitted.assembled(),
             Err(error) => panic!("emit refused {source:?}: {error:?}"),
         }

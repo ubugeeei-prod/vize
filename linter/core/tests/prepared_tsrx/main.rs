@@ -4,10 +4,10 @@
 )]
 
 use std::{fs, path::Path};
-use vize_compiler_emitter::lang::tsrx::{
+use vize_ir_l1_to_l2::lower::tsrx::{RegionLowering, with_prepared};
+use vize_ir_l4::lang::tsrx::{
     CompileOptions, Compiled, Failure, Target, compile, compile_prepared,
 };
-use vize_ir_l1_to_l2::lower::tsrx::{RegionLowering, with_prepared};
 use vize_linter::{HelpLevel, LintPreset, LintResult, Linter, Locale};
 
 mod profile;

@@ -4,18 +4,18 @@ Davinci uses **L0–L4** for its numbered layers. The previous S0–S4 spellings
 remain in historical implementation and measurement records, and in specific
 versioned wire identities described below.
 
-| Layer | Role                                                  | Workspace package       |
-| ----- | ----------------------------------------------------- | ----------------------- |
-| L0    | Source text, spans, arena and storage                 | `vize_shared_lib`       |
-| L1    | Lossless syntax, container segments and recovery      | `vize_ir_l1`            |
-| L2    | File-local bindings, references and component regions | `vize_ir_l2`            |
-| L3    | Scheduled operations and directed dependency edges    | `vize_ir_l3`            |
-| L4    | Target writers, emission documents and source maps    | `vize_compiler_emitter` |
+| Layer | Role                                                  | Workspace package |
+| ----- | ----------------------------------------------------- | ----------------- |
+| L0    | Source text, spans, arena and storage                 | `vize_shared_lib` |
+| L1    | Lossless syntax, container segments and recovery      | `vize_ir_l1`      |
+| L2    | File-local bindings, references and component regions | `vize_ir_l2`      |
+| L3    | Scheduled operations and directed dependency edges    | `vize_ir_l3`      |
+| L4    | Target writers, emission documents and source maps    | `vize_ir_l4`      |
 
 The conversion packages are `vize_ir_l1_to_l2` and `vize_ir_l2_to_l3`. The compatibility
 crate `vize_carton` depends on `vize_shared_lib`. L4 has writers for DOM, SSR, Vapor and
 virtual TypeScript. Each target has its own admission and parity requirements.
-[Workspace dependencies](../../Cargo.toml) · [L4 targets](../../next/emitter/src/targets.rs)
+[Workspace dependencies](../../Cargo.toml) · [L4 targets](../../next/l4/src/targets.rs)
 
 ## Rust views of an original Vue file
 

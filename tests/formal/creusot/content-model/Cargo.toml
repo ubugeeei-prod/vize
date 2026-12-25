@@ -5,7 +5,7 @@ edition = "2024"
 publish = false
 
 [lib]
-path = "../../../../linter/core/src/html_content_model/creusot.rs"
+path = "../../../../linter/rule/src/html_content_model/creusot.rs"
 
 [dependencies]
 creusot-std = { workspace = true }

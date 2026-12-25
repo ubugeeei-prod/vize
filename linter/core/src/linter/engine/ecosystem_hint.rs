@@ -64,11 +64,12 @@ mod tests {
     )]
 
     use super::source_may_contain_ecosystem_template_rule;
-    use crate::context::LintContext;
-    use crate::diagnostic::{Fix, LintDiagnostic, Severity, TextEdit};
-    use crate::rule::{Rule, RuleCategory, RuleMeta, RuleRegistry};
+    use crate::registry::RuleRegistry;
     use crate::{LintPreset, Linter};
     use vize_ast::ElementNode;
+    use vize_linter_rule::context::LintContext;
+    use vize_linter_rule::diagnostic::{Fix, LintDiagnostic, Severity, TextEdit};
+    use vize_linter_rule::rule::{Rule, RuleCategory, RuleMeta};
 
     #[test]
     fn ecosystem_template_hint_ignores_plain_internal_anchor() {

@@ -3,7 +3,7 @@
 //! object. A separate pass checks complete TypeScript diagnostic packets.
 use super::*;
 use std::fs;
-use vize_compiler_emitter::targets::ts::{LinkMapping, LinkRole};
+use vize_ir_l4::targets::ts::{LinkMapping, LinkRole};
 
 #[test]
 #[ignore = "requires a NUL-separated JSX/TSX corpus manifest"]

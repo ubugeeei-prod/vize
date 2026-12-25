@@ -1,8 +1,8 @@
 use super::{
     Emitter, FormatEmitter, LintResult, LintTransmission, LspEmitter, Telegraph, offset_to_line_col,
 };
-use crate::diagnostic::LintDiagnostic;
 use crate::output::OutputFormat;
+use vize_linter_rule::diagnostic::LintDiagnostic;
 use vize_shared_lib::ToCompactString;
 
 #[test]

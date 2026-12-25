@@ -1,12 +1,12 @@
 use super::{OPTIONS, RULE, finish, pair, policies};
-use crate::context::LintContext;
-use crate::diagnostic::LintDiagnostic;
-use crate::ir::TemplateSyntax;
 use crate::linter::LintResult;
-use crate::markup::{L2Markup, MarkupContext, MarkupDocument};
 use vize_compiler_jsx::{
     JsxLang, lower_source_with_lint_syntax, lower_source_with_lint_syntax_for_vdom,
 };
+use vize_linter_rule::context::LintContext;
+use vize_linter_rule::diagnostic::LintDiagnostic;
+use vize_linter_rule::ir::TemplateSyntax;
+use vize_linter_rule::markup::{L2Markup, MarkupContext, MarkupDocument};
 use vize_shared_lib::Allocator;
 
 fn refusal(filename: &str) -> LintResult {
@@ -130,8 +130,8 @@ fn disabled_and_empty_listener_policies_keep_raw_views_as_noops_without_minting_
         );
     }
     let empty = crate::rules::vue::configured::NoRestrictedVOn::default();
-    assert!(crate::rule::Rule::as_markup_rule(&empty).is_none());
-    assert!(!crate::markup::MarkupRule::requires_original_listener_syntax(&empty));
+    assert!(vize_linter_rule::rule::Rule::as_markup_rule(&empty).is_none());
+    assert!(!vize_linter_rule::markup::MarkupRule::requires_original_listener_syntax(&empty));
 }
 
 #[test]
@@ -152,7 +152,7 @@ fn a_generic_actual_tsrx_artifact_cannot_claim_the_private_listener_owner() {
 fn normal_surface_custody_refuses_foreign_source_before_visiting_any_listener() {
     let source = "<button @click.capture='handler'/>";
     let arena = Allocator::new();
-    let lowered = crate::markup::LintInput::lower(&arena, source);
+    let lowered = vize_linter_rule::markup::LintInput::lower(&arena, source);
     let qualified = lowered.markup();
     let (actual, original) = pair();
     assert_eq!(
@@ -191,11 +191,11 @@ fn normal_surface_custody_refuses_foreign_source_before_visiting_any_listener() 
 fn a_foreign_surface_cannot_supply_listener_facts_for_an_original_artifact() {
     let source = "<button @click.capture='handler'/>";
     let arena = Allocator::new();
-    let original = crate::markup::LintInput::lower(&arena, source);
+    let original = vize_linter_rule::markup::LintInput::lower(&arena, source);
     let (rule, _) = policies(OPTIONS);
     let rule = rule.as_markup_rule().unwrap();
     for foreign in [source.to_owned(), source.replace("handler", "different")] {
-        let foreign = crate::markup::LintInput::lower(&arena, &foreign);
+        let foreign = vize_linter_rule::markup::LintInput::lower(&arena, &foreign);
         assert!(!core::ptr::eq(
             original.surface().source,
             foreign.surface().source
@@ -230,8 +230,9 @@ fn a_shared_listener_policy_does_not_claim_an_unprovided_native_callback() {
     let source = "<button @click.capture='handler'/>";
     let arena = Allocator::new();
     let (actual, _) = pair();
-    let expected =
-        crate::native::template::NativeTemplateLintRefusal::UnprovidedRule { rule: RULE.into() };
+    let expected = vize_linter_rule::native::template::NativeTemplateLintRefusal::UnprovidedRule {
+        rule: RULE.into(),
+    };
     for result in [
         actual.lint_native_template(source, "Listeners.vue"),
         actual.lint_native_template_with_allocator(&arena, source, "Listeners.vue"),

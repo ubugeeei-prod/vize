@@ -5,7 +5,7 @@ edition = "2024"
 publish = false
 
 [lib]
-path = "../../../../next/emitter/src/write/creusot.rs"
+path = "../../../../next/l4/src/write/creusot.rs"
 
 [dependencies]
 creusot-std = { workspace = true }

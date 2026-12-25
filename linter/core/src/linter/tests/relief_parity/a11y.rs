@@ -1,6 +1,5 @@
 //! The accessibility rules moved off the Relief visitor.
 
-use crate::rule::Rule;
 use crate::rules::a11y::{
     AltText, AnchorHasContent, AnchorIsValid, AriaProps, AriaRole, AriaUnsupportedElements,
     ClickEventsHaveKeyEvents, FormControlHasLabel, HeadingHasContent, IframeHasTitle, ImgAlt,
@@ -21,6 +20,7 @@ use crate::rules::vue::{
     NoTemplateTargetBlank, NoTextareaMustache, NoUnsandboxedIframe, PermittedContents,
     RequireVForKey,
 };
+use vize_linter_rule::rule::Rule;
 
 fn family() -> Vec<Box<dyn Rule>> {
     vec![
@@ -275,7 +275,7 @@ fn recovered_v_pre_openers_follow_vue() {
         "a11y/click-events-have-key-events",
         "a11y/no-static-element-interactions",
     ];
-    let mut registry = crate::rule::RuleRegistry::new();
+    let mut registry = crate::registry::RuleRegistry::new();
     registry.register(Box::new(AriaUnsupportedElements));
     registry.register(Box::new(ClickEventsHaveKeyEvents));
     registry.register(Box::new(NoStaticElementInteractions));

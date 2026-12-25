@@ -7,9 +7,9 @@ use lsp_types::{DocumentDiagnosticReport, DocumentDiagnosticReportResult, Range}
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use sha2::{Digest, Sha256};
-use vize_compiler_emitter::targets::ts::{ProgramProjection, SourceKind};
 use vize_ir_l2::query::Model;
 use vize_ir_l2::{file::DeclarationKind, lang::js::JsxL2IrProducer};
+use vize_ir_l4::targets::ts::{ProgramProjection, SourceKind};
 use vize_shared_lib::{SourceRoot, Span, String, cstr, line_index::LineBreaks};
 
 fn uri(path: &Path) -> String {
@@ -85,7 +85,7 @@ fn mapped(projection: &ProgramProjection<'_, '_>, range: Range) -> Span {
 #[test]
 fn configured_original_typed_parameter_ts_tsx_preserve_whole_raw_reports_and_related_ranges() {
     let pack: serde_json::Value = serde_json::from_str(include_str!(
-        "../../../../next/emitter/tests/fixtures/typed-parameter-program-checker.json"
+        "../../../../next/l4/tests/fixtures/typed-parameter-program-checker.json"
     ))
     .unwrap();
     let root = tempfile::TempDir::new().unwrap();

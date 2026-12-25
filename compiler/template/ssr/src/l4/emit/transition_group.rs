@@ -1,8 +1,8 @@
 //! The original group tag and attachments on the selected string-plan path.
 
 use vize_atelier_core::codegen::document::EmitDocument;
-use vize_compiler_emitter::targets::dom::artifact::{TransformContent, decode_template_entities};
 use vize_ir_l2::op::{self as l2, DynamicName};
+use vize_ir_l4::targets::dom::artifact::{TransformContent, decode_template_entities};
 
 use super::attrs::Attached;
 use super::spans::attribute_value_start;

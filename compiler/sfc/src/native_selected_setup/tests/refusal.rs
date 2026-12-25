@@ -1,6 +1,6 @@
 use super::*;
-use vize_compiler_emitter::{module::setup::SetupEmitErrorKind, targets::dom::DomErrorKind};
 use vize_ir_l3::decision::dom::DomUnsupported;
+use vize_ir_l4::{module::setup::SetupEmitErrorKind, targets::dom::DomErrorKind};
 
 #[test]
 fn unsupported_original_programs_and_whole_envelopes_remain_owned_refusals() {

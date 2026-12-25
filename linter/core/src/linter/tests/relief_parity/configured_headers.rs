@@ -1,16 +1,17 @@
 //! Static-attribute sharing keeps normal L1 spellings and callback phase.
 
 use super::{ReliefOnly, linter};
-use crate::context::{LintContext, TemplateDocumentKind};
-use crate::diagnostic::LintDiagnostic;
-use crate::ir::TemplateSyntax;
 use crate::linter::{LintResult, Linter};
-use crate::markup::{MarkupContext, MarkupDocument};
-use crate::rule::{Rule, RuleRegistry};
+use crate::registry::RuleRegistry;
 use crate::rules::vue::configured::{
     MaxTemplateDepth, NoRestrictedHtmlElements, NoRestrictedStaticAttribute,
 };
 use vize_compiler_jsx::JsxLang;
+use vize_linter_rule::context::{LintContext, TemplateDocumentKind};
+use vize_linter_rule::diagnostic::LintDiagnostic;
+use vize_linter_rule::ir::TemplateSyntax;
+use vize_linter_rule::markup::{MarkupContext, MarkupDocument};
+use vize_linter_rule::rule::Rule;
 use vize_shared_lib::{Allocator, config::ConfigLintRuleOptions};
 
 mod original;
@@ -100,7 +101,7 @@ fn normal_in_dom_headers_keep_repaired_ancestry_and_ignored_start_tags() {
             r#"<div v-pre><span v-pre :legacy="x"/></div>"#,
         ] {
             let allocator = Allocator::new();
-            let lowered = crate::markup::LintInput::lower_for(
+            let lowered = vize_linter_rule::markup::LintInput::lower_for(
                 &allocator,
                 source,
                 TemplateDocumentKind::StandaloneHtml,

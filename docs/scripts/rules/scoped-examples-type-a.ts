@@ -5,7 +5,7 @@ const script = (source: string) => vue(`<script setup lang="ts">\n${source}\n</s
 const pair = (bad: string, good: string, file: string): RuleExample => ({
   bad: script(bad),
   good: script(good),
-  evidence: `linter/core/src/rules/opinionated/type_aware/${file}`,
+  evidence: `linter/builtin_rules/src/opinionated/type_aware/${file}`,
   typeAware: true,
 });
 

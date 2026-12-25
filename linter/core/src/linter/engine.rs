@@ -28,20 +28,20 @@ mod standalone;
 mod tag_scan;
 mod template;
 mod template_extract;
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 mod test_lanes;
 mod tsrx;
 mod unused_directives;
 
 pub(crate) use template_extract::extract_template_fast;
 
-use crate::markup::{MarkupRules, RankedMarkupRule};
-use crate::{
+use crate::preset::LintPreset;
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_linter_rule::markup::{MarkupRules, RankedMarkupRule};
+use vize_linter_rule::{
     context::{LintContext, TemplateDocumentKind},
     diagnostic::LintSummary,
-    preset::LintPreset,
 };
-use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
 use vize_semantic::Croquis;
 use vize_shared_lib::Allocator;
 use vize_shared_lib::String;
@@ -50,7 +50,8 @@ use vize_shared_lib::dialect::VueDialect;
 use vize_shared_lib::profile;
 
 use super::PendingLintResult;
-use super::config::{LintResult, Linter};
+use super::config::Linter;
+use vize_linter_rule::lint_result::LintResult;
 
 use ecosystem_hint::source_may_contain_ecosystem_template_rule;
 pub(crate) use offset::offset_pending_result;
@@ -67,7 +68,7 @@ pub(crate) struct SfcTemplateLintInput<'a> {
     pub filename: &'a str,
     pub template: &'a vize_compiler_sfc::SfcTemplateBlock<'a>,
     pub allocator: &'a Allocator,
-    pub l2: &'a crate::markup::LintInput<'a>,
+    pub l2: &'a vize_linter_rule::markup::LintInput<'a>,
     pub descriptor: &'a vize_compiler_sfc::SfcDescriptor<'a>,
     pub analysis: TemplateAnalysis<'a>,
 }
@@ -95,10 +96,8 @@ impl<'a> TemplateRuleEnv<'a> {
     }
 }
 
-pub(crate) use rule_sets::{
-    MacroTypeResolution, ReadDemand, TemplateRuleEnv, analyze_descriptor_for_lint,
-    analyze_descriptor_for_lint_with_template,
-};
+pub(in crate::linter) use parse_diagnostics::BrokenScripts;
+pub(crate) use rule_sets::TemplateRuleEnv;
 
 impl Linter {
     fn template_rule_count_for_source(
@@ -126,7 +125,7 @@ impl Linter {
         filename: &str,
         shared: Option<(
             &'a vize_compiler_sfc::SfcDescriptor<'a>,
-            &'a dyn crate::linter::sfc_scripts::ScriptParses,
+            &'a dyn vize_linter_rule::script_parses::ScriptParses,
         )>,
     ) -> PendingLintResult {
         let capacity = (source.len() * 2).max(self.initial_capacity);
@@ -151,12 +150,12 @@ impl Linter {
                 .ok()
             );
             owned_scripts = owned_descriptor.as_ref().map(|descriptor| {
-                crate::linter::sfc_scripts::lint_scripts(&script_allocator, descriptor)
+                vize_linter_rule::script_parses::lint_scripts(&script_allocator, descriptor)
             });
             owned_descriptor.as_ref().zip(
                 owned_scripts
                     .as_ref()
-                    .map(|scripts| scripts as &dyn crate::linter::sfc_scripts::ScriptParses),
+                    .map(|scripts| scripts as &dyn vize_linter_rule::script_parses::ScriptParses),
             )
         };
         let mut ctx = LintContext::with_locale(&allocator, source, filename, self.locale);
@@ -260,9 +259,9 @@ impl Linter {
 
     /// Lint JSX/TSX source.
     ///
-    /// Markup rules ([`Rule::as_markup_rule`](crate::rule::Rule::as_markup_rule))
+    /// Markup rules ([`Rule::as_markup_rule`](vize_linter_rule::rule::Rule::as_markup_rule))
     /// run over the L2 facade, the P2-16 projection of each render root.
-    /// [`Rule::jsx_needs_lowering`](crate::rule::Rule::jsx_needs_lowering) only
+    /// [`Rule::jsx_needs_lowering`](vize_linter_rule::rule::Rule::jsx_needs_lowering) only
     /// partitions that walk so each rule runs once. A root the projection
     /// refuses keeps the lowered Relief document. Rules with no markup entry
     /// point use that lowering as the legacy fallback.
@@ -443,7 +442,7 @@ impl Linter {
     ) -> PendingLintResult {
         let mut l2 = profile!(
             "patina.template.l1_parse_lower",
-            crate::markup::LintInput::lower_for(allocator, source, env.document_kind)
+            vize_linter_rule::markup::LintInput::lower_for(allocator, source, env.document_kind)
         );
         l2.build_compatibility_view();
         let has_fatal_parse_errors = self.has_fatal_template_parse_errors(&l2);

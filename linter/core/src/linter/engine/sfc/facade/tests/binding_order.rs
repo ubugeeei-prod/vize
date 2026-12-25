@@ -1,9 +1,10 @@
 //! The batch walks bindings once per element and keeps each rule's order.
 
-use crate::ir::ByteRange;
 use crate::linter::Linter;
-use crate::markup::{MarkupBinding, MarkupContext, MarkupElement, MarkupRule};
-use crate::rule::{Rule, RuleMeta, RuleRegistry};
+use crate::registry::RuleRegistry;
+use vize_linter_rule::ir::ByteRange;
+use vize_linter_rule::markup::{MarkupBinding, MarkupContext, MarkupElement, MarkupRule};
+use vize_linter_rule::rule::{Rule, RuleMeta};
 use vize_shared_lib::cstr;
 
 struct OrderProbe(&'static RuleMeta);

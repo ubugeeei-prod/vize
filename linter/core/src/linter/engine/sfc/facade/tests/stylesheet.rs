@@ -1,10 +1,11 @@
 //! The SFC stylesheet exception has the same result on both dispatch paths.
 
-use crate::context::LintContext;
 use crate::linter::Linter;
-use crate::rule::{Rule, RuleMeta, RuleRegistry};
+use crate::registry::RuleRegistry;
 use crate::rules::a11y::NoRedundantRoles;
 use vize_ast::ElementNode;
+use vize_linter_rule::context::LintContext;
+use vize_linter_rule::rule::{Rule, RuleMeta};
 
 struct Legacy;
 

@@ -1,12 +1,12 @@
 #![cfg(test)]
 #![expect(clippy::disallowed_macros, reason = "fixtures use std strings")]
 #![expect(clippy::disallowed_types, reason = "fixtures use std strings")]
-//! `vize build` routes `.tsrx` modules through `vize_compiler_emitter::lang::tsrx::compile`:
+//! `vize build` routes `.tsrx` modules through `vize_ir_l4::lang::tsrx::compile`:
 //! the written module is the entry's output byte for byte, and a refused
 //! module is a compile error that never gets compiled code.
 
 use std::{fs, path::Path, process::Command};
-use vize_compiler_emitter::lang::tsrx::{CompileOptions, Target, compile};
+use vize_ir_l4::lang::tsrx::{CompileOptions, Target, compile};
 
 const BADGE: &str = "export function Badge({ text }: { text: string }) @{\n  <span class=\"badge\">{text}</span>\n}\n";
 const ARROW: &str = "export const arrow = () => <span>hi</span>;\n";

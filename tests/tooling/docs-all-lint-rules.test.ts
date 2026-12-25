@@ -42,7 +42,7 @@ import { rustMetadataString } from "../../docs/scripts/rules/rust-metadata.ts";
 const root = resolve(import.meta.dirname, "../..");
 const read = (path: string) => readFileSync(resolve(root, path), "utf8");
 
-function implementations(directory = "linter/core/src/rules") {
+function implementations(directory = "linter/builtin_rules/src") {
   const found = new Set<string>();
   for (const entry of readdirSync(resolve(root, directory), { withFileTypes: true })) {
     const path = `${directory}/${entry.name}`;

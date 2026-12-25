@@ -11,7 +11,7 @@ name = "Level HTML content model"
 //   Charter #36: the checker's walk and verdict rule are sound for every context
 //   a truncated chain describes. Creusot proves the shipped kernel for chains of
 //   every length in the Davinci Creusot workflow
-//   (linter/core/src/html_content_model/creusot.rs).
+//   (linter/rule/src/html_content_model/creusot.rs).
 // - special-text: L1 document packets against Chromium, native and legacy Rust.
 // - first-newline: leading newlines in pre/textarea at runtime.
 // - scoped-cascade: scoped CSS nesting specificity, cascade and pixels.
@@ -21,7 +21,7 @@ on {
   push {
     branches = List("main", "davinci")
     paths = new Listing {
-      "linter/core/src/html_content_model/**"
+      "linter/rule/src/html_content_model/**"
       "linter/core/tests/html_content_model/**"
       ".x/support/compat/next/html-content-model-oracle.ts"
       ".github/workflows/06-browser-oracles.yml"

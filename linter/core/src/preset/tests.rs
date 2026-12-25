@@ -2,7 +2,7 @@
 
 use super::LintPreset;
 use crate::Linter;
-use crate::rule::RuleRegistry;
+use crate::registry::RuleRegistry;
 use std::collections::BTreeSet;
 use vize_compiler_jsx::JsxLang;
 

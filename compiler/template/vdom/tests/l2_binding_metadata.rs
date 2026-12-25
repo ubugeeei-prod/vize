@@ -18,10 +18,8 @@
 use crate::support;
 
 use vize_atelier_core::options::{BindingMetadata, BindingType, CodegenMode, CodegenOptions};
-use vize_compiler_emitter::targets::dom::artifact::{
-    BindingKind, BindingTable, DomEmitMode, DomEmitOptions,
-};
 use vize_compiler_vdom::DomCompilerOptions;
+use vize_ir_l4::targets::dom::artifact::{BindingKind, BindingTable, DomEmitMode, DomEmitOptions};
 use vize_shared_lib::FxHashMap;
 
 const BATTERY: &[(&str, &str)] = &[
@@ -302,7 +300,7 @@ fn binding_metadata_spellings_are_pinned() {
         ..DomEmitOptions::DEFAULT
     };
     let emit = |src: &str| {
-        vize_compiler_emitter::targets::dom::artifact::emit_dom_source_with_options(
+        vize_ir_l4::targets::dom::artifact::emit_dom_source_with_options(
             &allocator,
             src,
             vize_ir_l1_to_l2::LegacyCaps::VUE3,
@@ -360,7 +358,7 @@ fn literal_const_patch_facts_preserve_independent_dynamic_sources() {
         ),
     ] {
         let observed =
-            vize_compiler_emitter::targets::dom::artifact::emit_dom_source_strict_slots_observed_with_options(
+            vize_ir_l4::targets::dom::artifact::emit_dom_source_strict_slots_observed_with_options(
                 &allocator,
                 source,
                 vize_ir_l1_to_l2::LegacyCaps::VUE3,
@@ -380,7 +378,7 @@ fn literal_const_patch_facts_preserve_independent_dynamic_sources() {
         ..options
     };
     let observed =
-        vize_compiler_emitter::targets::dom::artifact::emit_dom_source_strict_slots_observed_with_options(
+        vize_ir_l4::targets::dom::artifact::emit_dom_source_strict_slots_observed_with_options(
             &allocator,
             r#"<input v-model="msg" :id="LIMIT">"#,
             vize_ir_l1_to_l2::LegacyCaps::VUE3,

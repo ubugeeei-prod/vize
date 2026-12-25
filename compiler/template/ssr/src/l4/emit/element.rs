@@ -3,8 +3,8 @@
 //! `<select v-model>`), and the end tag.
 
 use vize_atelier_core::RuntimeHelper;
-use vize_compiler_emitter::targets::dom::artifact::TransformContent;
 use vize_ir_l2::op as l2;
+use vize_ir_l4::targets::dom::artifact::TransformContent;
 use vize_shared_lib::cstr;
 
 use super::{Emitter, Flags, Result, attrs, merged, model, plan_source};

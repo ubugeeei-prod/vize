@@ -1,14 +1,14 @@
 //! Genuine whole-SFC source custody, complete modules/maps and target refusals.
-use vize_compiler_emitter::{
-    module::AssemblyError,
-    targets::vapor::{VaporErrorKind, emit_component},
-    write::{NoLinks, Recorded},
-};
 use vize_compiler_sfc::{
     NativeVaporSfcCompileError, NativeVaporSfcCompileOptions, compile_native_vapor_sfc,
 };
 use vize_ir_l1_to_l2::native_file::NativeSelectedSfcIssueKind;
 use vize_ir_l3::decision::vapor::build_template_vapor_decisions;
+use vize_ir_l4::{
+    module::AssemblyError,
+    targets::vapor::{VaporErrorKind, emit_component},
+    write::{NoLinks, Recorded},
+};
 use vize_shared_lib::{
     Allocator,
     config::{VueDialect, VueVersion},
@@ -300,8 +300,6 @@ fn original_fragment_roots_refuse_whole_component_lifecycle_before_output() {
             emit_component::<Recorded>(&analysis, "3.6.0-rc.9").unwrap_err(),
             emit_component::<NoLinks>(&analysis, "3.6.0-rc.9").unwrap_err()
         );
-        assert!(
-            vize_compiler_emitter::targets::vapor::emit_template::<Recorded>(&analysis).is_ok()
-        );
+        assert!(vize_ir_l4::targets::vapor::emit_template::<Recorded>(&analysis).is_ok());
     }
 }

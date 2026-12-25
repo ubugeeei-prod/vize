@@ -8,8 +8,8 @@ on:
       - .x/ci/workflows/07-proofs/scripts/**
       - shared/lib/src/source_range.rs
       - shared/lib/src/source_range/proofs.rs
-      - next/emitter/src/write/source_map/kani.rs
-      - next/emitter/src/write/source_map/vlq.rs
+      - next/l4/src/write/source_map/kani.rs
+      - next/l4/src/write/source_map/vlq.rs
       - next/l2/src/query/position/index/intervals.rs
       - next/l2/src/query/position/index/intervals/tests.rs
       - tests/formal/position-index/Intervals.lean
@@ -61,7 +61,7 @@ jobs:
         with:
           kani-version: 0.68.0
           command: kani
-          args: next/emitter/src/write/source_map/kani.rs --output-format=terse
+          args: next/l4/src/write/source_map/kani.rs --output-format=terse
       - name: Verify the source map lookup
         run: "cargo kani --manifest-path shared/lib/Cargo.toml --lib --harness source_range::proofs:: --output-format=terse --jobs 2"
   utf8-well-formedness:

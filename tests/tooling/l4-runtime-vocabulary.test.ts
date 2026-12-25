@@ -7,7 +7,7 @@ import { pathToFileURL } from "node:url";
 import { vueVaporBrowserRuntime, vueVaporVersion } from "./support/vue-vapor-release.mjs";
 
 const source = fs.readFileSync(
-  new URL("../../next/emitter/src/runtime/vue.rs", import.meta.url),
+  new URL("../../next/l4/src/runtime/vue.rs", import.meta.url),
   "utf8",
 );
 const fromUi = createRequire(new URL("../../ui/core/package.json", import.meta.url));

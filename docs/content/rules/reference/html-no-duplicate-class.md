@@ -54,4 +54,4 @@ Then run `vp run lint`.
 
 - [HTML rules](../html.md)
 - [All rules](../all.md)
-- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/opinionated/html/no_duplicate_class.rs)
+- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/opinionated/html/no_duplicate_class.rs)

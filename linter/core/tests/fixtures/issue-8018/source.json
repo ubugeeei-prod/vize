@@ -49,7 +49,7 @@
       "sha256": "5b7d605284f31f48283acd01f880d7f5680ba514717346d0267c0e264b9a35f0"
     },
     "reason": "The unchanged armature opening-tag creation preserves element.loc through close_stack_element_at; the unchanged rule reports that location. Authored paired empty p/v-if expected spans incorrectly included closing tags. Only complete CLI/LSP end fields and Rust paired-tag expected ends are corrected from that source contract; original inputs and all other expected fields remain unchanged.",
-    "authority": "compiler/template/parser/src/parser/element/tags.rs opening-tag construction and close lifecycle; linter/core/src/rules/html/no_empty_palpable_content.rs original callback; independently peer reviewed before correction",
+    "authority": "compiler/template/parser/src/parser/element/tags.rs opening-tag construction and close lifecycle; linter/builtin_rules/src/html/no_empty_palpable_content.rs original callback; independently peer reviewed before correction",
     "historicalSource": "6909818ab8d798645dd7f6d11397ae6b58c54fcf",
     "historicalRun": 37312394804
   }

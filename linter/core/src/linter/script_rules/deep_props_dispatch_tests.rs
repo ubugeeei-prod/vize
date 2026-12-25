@@ -1,11 +1,12 @@
 use super::super::Linter;
-use crate::diagnostic::{LintDiagnostic, Severity};
 use crate::preset::LintPreset;
 use crate::rules::script::{
-    NoDeepDestructureInProps, ScriptLintResult, ScriptRule, ScriptRuleMeta, SfcScriptContext,
+    NoDeepDestructureInProps, ScriptLintResult, ScriptRule, ScriptRuleMeta, SetupPropsDestructure,
+    SfcScriptContext,
 };
 use oxc_ast::ast::Program;
 use serde_json::{Value, json};
+use vize_linter_rule::diagnostic::{LintDiagnostic, Severity};
 
 struct Namesake {
     is_setup: bool,
@@ -126,7 +127,7 @@ impl ScriptRule for ForeignCapability {
         true
     }
 
-    fn as_setup_props_destructure(&self) -> Option<&NoDeepDestructureInProps> {
+    fn as_setup_props_destructure(&self) -> Option<&dyn SetupPropsDestructure> {
         Some(&self.0)
     }
 

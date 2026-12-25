@@ -1,6 +1,6 @@
 use super::*;
-use vize_compiler_emitter::targets::dom::artifact::{DomEmitOptions, emit_dom_source_with_options};
 use vize_ir_l1_to_l2::LegacyCaps;
+use vize_ir_l4::targets::dom::artifact::{DomEmitOptions, emit_dom_source_with_options};
 
 #[test]
 fn a_root_component_matches_the_shipped_snapshot() {

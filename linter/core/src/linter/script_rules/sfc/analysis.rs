@@ -4,11 +4,14 @@
 //! script-only SFC has no template pass, so the facts a script rule demands
 //! are drawn here once, from the same shared script parses.
 
+use crate::linter::Linter;
 use crate::linter::config::descriptor_may_have_typed_macros;
-use crate::linter::sfc_scripts::ScriptSemantics;
-use crate::linter::{Linter, MacroTypeResolution, ReadDemand, analyze_descriptor_for_lint};
 use crate::rules::script::TemplateSideReads;
 use vize_compiler_sfc::SfcDescriptor;
+use vize_linter_rule::descriptor_analysis::{
+    MacroTypeResolution, ReadDemand, analyze_descriptor_for_lint,
+};
+use vize_linter_rule::script_parses::ScriptSemantics;
 use vize_semantic::Croquis;
 
 /// Musea `<variant>` markup reads script names in templates of its own.
@@ -68,7 +71,7 @@ pub(super) fn template_side<'a>(
         return TemplateSideReads::Analyzed {
             reads,
             bindings: &analysis.bindings,
-            bindings_complete: !crate::rules::props_shape::has_unresolved_props(analysis),
+            bindings_complete: !vize_linter_rule::props_shape::has_unresolved_props(analysis),
             undefined_refs_reported: linter.registry.has_rule(UNDEFINED_REFS)
                 && linter.is_rule_enabled(UNDEFINED_REFS),
         };

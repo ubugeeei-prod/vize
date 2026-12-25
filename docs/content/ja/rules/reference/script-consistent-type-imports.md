@@ -91,4 +91,4 @@ typescript-eslint がテンプレートでの使用を認識するには `vue-es
 - [型と script のルール](../type-and-script.md)
 - [ルールのオプション](../options.md)
 - [全ルール](../all.md)
-- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/script/consistent_type_imports.rs)
+- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/script/consistent_type_imports.rs)

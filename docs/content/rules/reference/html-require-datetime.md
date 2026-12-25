@@ -54,4 +54,4 @@ Then run `vp run lint`.
 
 - [HTML rules](../html.md)
 - [All rules](../all.md)
-- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/html/require_datetime.rs)
+- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/html/require_datetime.rs)

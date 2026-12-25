@@ -39,7 +39,7 @@ export const levelCrates = [
   "vize_ir_l2",
   "vize_ir_l2_to_l3",
   "vize_ir_l3",
-  "vize_compiler_emitter",
+  "vize_ir_l4",
 ] as const;
 
 export const legacyCrates = [

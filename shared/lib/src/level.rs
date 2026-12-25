@@ -43,7 +43,7 @@ impl Level {
             Level::L1 => "vize_ir_l1",
             Level::L2 => "vize_ir_l2",
             Level::L3 => "vize_ir_l3",
-            Level::L4 => "vize_compiler_emitter",
+            Level::L4 => "vize_ir_l4",
         }
     }
 
@@ -90,7 +90,7 @@ mod tests {
             (Level::L1, "l1", "vize_ir_l1"),
             (Level::L2, "l2", "vize_ir_l2"),
             (Level::L3, "l3", "vize_ir_l3"),
-            (Level::L4, "l4", "vize_compiler_emitter"),
+            (Level::L4, "l4", "vize_ir_l4"),
         ];
         for (level, id, crate_name) in expected {
             assert_eq!(level.id(), id);

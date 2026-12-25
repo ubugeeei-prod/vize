@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # DO NOT EDIT. Generated from .x/config/pkl/scripts/.github/actions/test-native-vapor/scripts/test-original-vapor-modules-maps-and-refusals.sh.pkl.
 # Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
-cargo test --locked --profile ci -p vize_compiler_emitter --test native_vapor
+cargo test --locked --profile ci -p vize_ir_l4 --test native_vapor
 test -s "$VIZE_NATIVE_VAPOR_CAPTURE"
 vp node --test tests/tooling/native-vapor-reference.test.mjs
 test -s "$VIZE_NATIVE_VAPOR_RUNTIME_CAPTURE"

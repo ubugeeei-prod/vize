@@ -1,14 +1,14 @@
 //! Independent pre-sharing packets, including the public Relief hook contract.
 
 use super::{JSX, TEMPLATES, original};
-use crate::context::LintContext;
-use crate::diagnostic::LintDiagnostic;
-use crate::ir::TemplateSyntax;
 use crate::linter::LintResult;
-use crate::markup::{MarkupContext, MarkupDocument};
-use crate::rule::Rule;
 use crate::rules::vue::configured::NoRestrictedStaticAttribute;
 use vize_ast::{PropNode, TemplateChildNode};
+use vize_linter_rule::context::LintContext;
+use vize_linter_rule::diagnostic::LintDiagnostic;
+use vize_linter_rule::ir::TemplateSyntax;
+use vize_linter_rule::markup::{MarkupContext, MarkupDocument};
+use vize_linter_rule::rule::Rule;
 use vize_shared_lib::{Allocator, config::ConfigLintRuleOptions};
 
 const RULE: &str = "vue/no-restricted-static-attribute";
@@ -150,7 +150,9 @@ fn projected_namespace_names_keep_their_complete_original_spelling() {
         vize_compiler_jsx::JsxLang::Tsx,
     );
     assert!(output.diagnostics().is_empty());
-    let markup = crate::markup::L2Markup::from_syntax_root(output.roots().next().unwrap()).unwrap();
+    let markup =
+        vize_linter_rule::markup::L2Markup::from_syntax_root(output.roots().next().unwrap())
+            .unwrap();
     let document = MarkupDocument::from_l2(&markup, TemplateSyntax::Vue);
     let (actual, baseline) = policies(&["other:legacy"]);
     let mut context = LintContext::new(&arena, source, "Namespace.tsx");

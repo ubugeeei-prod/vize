@@ -1,11 +1,11 @@
 //! Conditions use their own template AST spans and the checker projection.
 use super::queries::{Collector, Condition};
-use crate::markup::surface_source::{DecodedSource, directive, element_verbatim};
 use oxc_allocator::Allocator;
 use oxc_ast_visit::Visit;
 use oxc_parser::Parser;
 use oxc_span::{SourceType, Span};
 use vize_ir_l1::markup::{SurfaceChild, SurfaceTree};
+use vize_linter_rule::markup::surface_source::{DecodedSource, directive, element_verbatim};
 
 pub(super) fn collect(root: &SurfaceTree<'_>, offset: u32, out: &mut Vec<Condition>) {
     children(root, &root.children, offset, false, out);

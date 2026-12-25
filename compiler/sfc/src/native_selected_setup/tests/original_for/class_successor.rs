@@ -1,14 +1,14 @@
 //! Named class+For source completes original custody, then refuses its body.
 use super::*;
 use serde_json::{Value, json};
-use vize_compiler_emitter::{
-    targets::dom::{DomError, DomErrorKind, emit_selected_setup_template},
-    write::{NoLinks, Recorded},
-};
 use vize_ir_l1::markup::AttributeValueOperand;
 use vize_ir_l2::file::L2Ir;
 use vize_ir_l2::file::NativeL2IrAttributeValueState;
 use vize_ir_l3::decision::dom::{DomRejection, DomUnsupported};
+use vize_ir_l4::{
+    targets::dom::{DomError, DomErrorKind, emit_selected_setup_template},
+    write::{NoLinks, Recorded},
+};
 use vize_shared_lib::Span;
 
 pub(super) fn assert_current(class: &crate::NativeSelectedSetupSfcDomCompilation<'_>) {

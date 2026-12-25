@@ -2,7 +2,7 @@
 
 use super::NativeSfcCompileError;
 use std::hash::{Hash, Hasher};
-use vize_compiler_emitter::module::ScopeId;
+use vize_ir_l4::module::ScopeId;
 use vize_shared_lib::String;
 
 pub(crate) fn for_styles(

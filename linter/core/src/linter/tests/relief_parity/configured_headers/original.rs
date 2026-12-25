@@ -1,7 +1,7 @@
 //! Exact pre-sharing policy and walk from 65a280aca968; no shared adapter calls.
 
-use crate::context::LintContext;
-use crate::diagnostic::LintDiagnostic;
+use vize_linter_rule::context::LintContext;
+use vize_linter_rule::diagnostic::LintDiagnostic;
 use vize_shared_lib::{String, config::RestrictedNames};
 
 mod rule;

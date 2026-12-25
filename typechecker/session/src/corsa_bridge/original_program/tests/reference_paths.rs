@@ -6,12 +6,12 @@ use crate::{BatchTypeChecker, BatchTypeCheckerTrait};
 use corsa::runtime::block_on;
 use lsp_types::{DocumentDiagnosticReport, DocumentDiagnosticReportResult};
 use std::path::Path;
-use vize_compiler_emitter::targets::ts::{ProjectionError, project_program};
 use vize_ir_l1::embed::{
     EmbedSource, Lang,
     syntax::{ProgramOptions, parse_program_once},
 };
 use vize_ir_l2::lang::js::{L2IrProducer, ProgramInput, ProgramScope};
+use vize_ir_l4::targets::ts::{ProjectionError, project_program};
 use vize_shared_lib::{Allocator, SourceRoot};
 
 use davinci_test_support::reference_path_project as project;

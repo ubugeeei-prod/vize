@@ -1,7 +1,7 @@
 //! Standalone HTML execution with an optional Davinci petite-vue view.
 
 use super::{Allocator, LintResult, Linter, TemplateRuleEnv};
-use crate::context::TemplateDocumentKind;
+use vize_linter_rule::context::TemplateDocumentKind;
 use vize_shared_lib::dialect::standalone_html_dialect;
 
 impl Linter {
@@ -11,12 +11,10 @@ impl Linter {
         self.lint_standalone_html_with_davinci(source, filename, true)
     }
 
-    #[cfg(test)]
-    pub(crate) fn lint_standalone_html_relief_for_test(
-        &self,
-        source: &str,
-        filename: &str,
-    ) -> LintResult {
+    /// [`Self::lint_standalone_html`] with every rule on the Relief visitor.
+    #[cfg(any(test, feature = "test-support"))]
+    #[doc(hidden)]
+    pub fn lint_standalone_html_relief_for_test(&self, source: &str, filename: &str) -> LintResult {
         self.lint_standalone_html_with_davinci(source, filename, false)
     }
 

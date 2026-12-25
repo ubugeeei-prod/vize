@@ -63,4 +63,4 @@ export default defineConfig({}).withVue({
 
 - [HTML ルール](../html.md)
 - [全ルール](../all.md)
-- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/html/no_duplicate_dt.rs)
+- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/html/no_duplicate_dt.rs)

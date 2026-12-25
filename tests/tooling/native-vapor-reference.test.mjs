@@ -8,7 +8,7 @@ import { officialCompilerVapor, vueVaporVersion } from "./support/vue-vapor-rele
 
 const pack = JSON.parse(
   readFileSync(
-    new URL("../../next/emitter/tests/fixtures/native-vapor-vue-3.6.0-rc.9.json", import.meta.url),
+    new URL("../../next/l4/tests/fixtures/native-vapor-vue-3.6.0-rc.9.json", import.meta.url),
     "utf8",
   ),
 );

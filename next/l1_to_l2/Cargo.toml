@@ -92,7 +92,7 @@ vize_atelier_core = { workspace = true }
 vize_compiler_sfc = { workspace = true }
 vize_compiler_vdom = { workspace = true, features = ["legacy-differential"] }
 vize_semantic = { workspace = true }
-vize_compiler_emitter = { workspace = true, features = ["legacy-differential"] }
+vize_ir_l4 = { workspace = true, features = ["legacy-differential"] }
 
 [[bench]]
 name = "davinci_storage"

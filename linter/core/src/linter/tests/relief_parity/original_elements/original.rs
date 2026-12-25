@@ -1,7 +1,7 @@
 //! Independent original configured rules and their original depth walk.
 
-use crate::context::LintContext;
-use crate::diagnostic::LintDiagnostic;
+use vize_linter_rule::context::LintContext;
+use vize_linter_rule::diagnostic::LintDiagnostic;
 use vize_shared_lib::String;
 
 mod max_depth;

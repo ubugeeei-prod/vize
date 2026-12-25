@@ -131,11 +131,11 @@ fn dom_diverges(source: &str) -> bool {
 
     let new_allocator = Allocator::new();
     let Ok(new_output) =
-        vize_compiler_emitter::targets::dom::artifact::emit_dom_source_patch_facts_observed_with_options(
+        vize_ir_l4::targets::dom::artifact::emit_dom_source_patch_facts_observed_with_options(
             &new_allocator,
             &template.content,
             vize_ir_l1_to_l2::LegacyCaps::VUE3,
-            &vize_compiler_emitter::targets::dom::artifact::DomEmitOptions::DEFAULT,
+            &vize_ir_l4::targets::dom::artifact::DomEmitOptions::DEFAULT,
         )
     else {
         return false;

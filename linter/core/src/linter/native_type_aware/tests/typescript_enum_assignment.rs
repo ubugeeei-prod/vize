@@ -2,9 +2,9 @@
 mod receivers;
 
 use super::{corsa_available, lint_sfc_with_corsa};
-use crate::diagnostic::Severity;
 use crate::{LintPreset, Linter};
 use std::path::Path;
+use vize_linter_rule::diagnostic::Severity;
 
 const RULE: &str = "type/no-unsafe-enum-assignment";
 const SOURCE: &str = include_str!(

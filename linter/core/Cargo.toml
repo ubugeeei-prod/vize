@@ -12,30 +12,45 @@ autotests = false
 [features]
 verified-prefer-const = ["vize_ir_l2/literal-assignments"]
 # Share the original style structure with checker and editor consumers.
-observed-style-rules = ["vize_ir_l1/observed-styles"]
+observed-style-rules = [
+  "vize_ir_l1/observed-styles",
+  "vize_linter_builtin_rules/observed-style-rules",
+]
 # Read template diagnostics from a requested lossless compiler/lint session.
-original-template-lint = ["vize_ir_l1_to_l2/original-template-queries"]
+original-template-lint = [
+  "vize_ir_l1_to_l2/original-template-queries",
+  "vize_linter_builtin_rules/original-template-lint",
+]
 plugin-template-facts = []
 # Read configured standalone script rules from a physically matched L1 Program.
-authored-script-rules = ["vize_ir_l1/authored-script-queries"]
+authored-script-rules = [
+  "vize_ir_l1/authored-script-queries",
+  "vize_linter_rule/authored-script-rules",
+  "vize_linter_builtin_rules/authored-script-rules",
+]
 # Explicit consumers of the same parsed TSRX module and sealed regions.
 retained-tsrx = ["vize_ir_l1_to_l2/retained-tsrx"]
 # Evaluate canonical markup accessibility rules in one explicit L2 traversal.
-canonical-rule-group = ["vize_ir_l2/sparse-region-walk"]
+canonical-rule-group = ["vize_ir_l2/sparse-region-walk", "vize_linter_rule/canonical-rule-group"]
 # Arms the TS-25 markup lane (`tests/davinci_markup_differential.rs`): the
 # facade's full hook trace over Relief vs over L2, exact, on the committed
 # battery plus `VIZE_DAVINCI_DIFFERENTIAL_CORPUS=<dir>` widening.
 legacy-differential = []
+# Lets the tests of the rules run one lane of the engine.
+test-support = []
 # Deprecated published feature spelling; keep as a compatibility alias.
 davinci-differential = ["legacy-differential"]
 
 [dependencies]
-vize_compiler_emitter = { workspace = true }
+vize_ir_l4 = { workspace = true }
 vize_carton.workspace = true
-vize_i18n.workspace = true
 vize_corsa.workspace = true
+# What rules are written against, and the rules that ship with the linter.
+vize_linter_builtin_rules.workspace = true
+vize_linter_rule.workspace = true
 # Internal crates
 vize_ast.workspace = true
+vize_i18n.workspace = true
 vize_parser.workspace = true
 vize_shared_lib.workspace = true
 vize_semantic.workspace = true
@@ -63,7 +78,6 @@ oxc_diagnostics.workspace = true
 # The miette that `oxc_diagnostics` renders with; its `Diagnostic` trait lets
 # the text report render a sourced diagnostic without building a `Report`.
 miette = { package = "oxc-miette", version = "3.0.1" }
-oxc_ecmascript.workspace = true
 oxc_span.workspace = true
 oxc_syntax.workspace = true
 
@@ -103,7 +117,8 @@ rustix = { workspace = true, features = ["process"] }
 insta.workspace = true
 # Tests assert Japanese and Chinese output; shipped builds load those catalogs at runtime.
 vize_i18n = { workspace = true, features = ["embedded-locales"] }
-vize_formatter.workspace = true
+# Tests build native contexts without a driver.
+vize_linter_rule = { workspace = true, features = ["test-support"] }
 
 [target.'cfg(not(target_arch = "wasm32"))'.dev-dependencies]
 criterion.workspace = true
@@ -151,7 +166,7 @@ path = "tests/main.rs"
 [[test]]
 name = "prepared_tsrx"
 path = "tests/prepared_tsrx/main.rs"
-required-features = ["retained-tsrx", "vize_compiler_emitter/retained-tsrx"]
+required-features = ["retained-tsrx", "vize_ir_l4/retained-tsrx"]
 
 [lints]
 workspace = true

@@ -61,4 +61,4 @@ export default defineConfig({}).withVue({
 - [エコシステムと Nuxt のルール](../ecosystem.md)
 - [ルールのオプション](../options.md)
 - [全ルール](../all.md)
-- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/ecosystem/tailwind/enforce_consistent_line_wrapping.rs)
+- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/ecosystem/tailwind/enforce_consistent_line_wrapping.rs)

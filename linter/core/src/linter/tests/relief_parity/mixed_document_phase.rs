@@ -3,9 +3,10 @@
 //! authored registry order or discard its complete warning/error packet.
 
 use crate::linter::Linter;
-use crate::rule::{Rule, RuleRegistry};
+use crate::registry::RuleRegistry;
 use crate::rules::vue::ValidVOn;
 use vize_compiler_jsx::JsxLang;
+use vize_linter_rule::rule::Rule;
 
 fn configured(original: bool, order: &[usize]) -> Linter {
     let (shared, frozen) = super::configured_headers::mixed_order_policies();
@@ -72,7 +73,7 @@ fn mixed_document_phase_keeps_full_original_warning_and_error_order_in_both_regi
                     "original_warning_count": expected.warning_count,
                     "original_error_count": expected.error_count,
                     "original_error_rules": expected.diagnostics.iter()
-                        .filter(|diagnostic| diagnostic.severity == crate::diagnostic::Severity::Error)
+                        .filter(|diagnostic| diagnostic.severity == vize_linter_rule::diagnostic::Severity::Error)
                         .map(|diagnostic| diagnostic.rule_name).collect::<Vec<_>>(),
                     "original_parser_rules": expected.diagnostics.iter()
                         .filter(|diagnostic| diagnostic.rule_name.starts_with("parser/"))
@@ -104,7 +105,9 @@ fn mixed_document_phase_keeps_full_original_warning_and_error_order_in_both_regi
         let error_rules: Vec<_> = expected
             .diagnostics
             .iter()
-            .filter(|diagnostic| diagnostic.severity == crate::diagnostic::Severity::Error)
+            .filter(|diagnostic| {
+                diagnostic.severity == vize_linter_rule::diagnostic::Severity::Error
+            })
             .map(|diagnostic| diagnostic.rule_name)
             .collect();
         assert_eq!(

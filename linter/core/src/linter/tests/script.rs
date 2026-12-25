@@ -156,7 +156,9 @@ export const B = defineComponent({});\n";
         suppressed
             .diagnostics
             .iter()
-            .filter(|diagnostic| diagnostic.severity == crate::diagnostic::Severity::Warning)
+            .filter(
+                |diagnostic| diagnostic.severity == vize_linter_rule::diagnostic::Severity::Warning
+            )
             .count(),
         suppressed.warning_count
     );

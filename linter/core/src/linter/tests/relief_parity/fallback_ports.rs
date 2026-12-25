@@ -1,9 +1,9 @@
 //! Rules moved off the JSX lowering fallback (#6848) report identically
 //! through the markup facade and their Relief hooks.
 
-use crate::rule::Rule;
 use crate::rules::a11y::{LandmarkRoles, RoleImgHasName};
 use crate::rules::vue::A11yImgAlt;
+use vize_linter_rule::rule::Rule;
 
 fn a11y_family() -> Vec<Box<dyn Rule>> {
     vec![Box::new(RoleImgHasName), Box::new(A11yImgAlt)]

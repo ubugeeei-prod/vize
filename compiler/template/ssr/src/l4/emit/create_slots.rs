@@ -7,8 +7,8 @@
 //! object. The VNode expression form lives in `vnode_create_slots`.
 
 use vize_atelier_core::RuntimeHelper;
-use vize_compiler_emitter::targets::dom::artifact::TransformContent;
 use vize_ir_l2::op::{self as l2, DynamicName};
+use vize_ir_l4::targets::dom::artifact::TransformContent;
 use vize_shared_lib::{String, ToCompactString, cstr};
 
 use super::control::alias;
@@ -144,7 +144,7 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
     ) -> Result<(
         String,
         String,
-        vize_compiler_emitter::targets::dom::artifact::TransformScopeMark,
+        vize_ir_l4::targets::dom::artifact::TransformScopeMark,
     )> {
         let Source::For(for_op) = self.segment(at)?.source else {
             return Err(AdmissionFailure::Invalid("createSlots loop is not a v-for"));
@@ -174,7 +174,7 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
 
     pub(super) fn leave_loop(
         &mut self,
-        mark: vize_compiler_emitter::targets::dom::artifact::TransformScopeMark,
+        mark: vize_ir_l4::targets::dom::artifact::TransformScopeMark,
     ) {
         self.scoped_params.pop();
         self.exprs.leave(mark);

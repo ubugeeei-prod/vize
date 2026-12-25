@@ -1,11 +1,12 @@
 //! Each migrated rule reports identically through its Relief hooks and its
 //! markup facade, on bare templates, SFCs and JSX/TSX.
 
-use crate::context::LintContext;
 use crate::linter::{LintResult, Linter};
-use crate::rule::{Rule, RuleMeta, RuleRegistry};
+use crate::registry::RuleRegistry;
 use vize_ast::{DirectiveNode, ElementNode, ForNode, IfNode, InterpolationNode, RootNode};
 use vize_compiler_jsx::JsxLang;
+use vize_linter_rule::context::LintContext;
+use vize_linter_rule::rule::{Rule, RuleMeta};
 
 mod a11y;
 mod all_hooks;

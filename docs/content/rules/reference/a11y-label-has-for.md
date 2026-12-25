@@ -64,4 +64,4 @@ Then run `vp run lint`.
 - [Accessibility rules](../accessibility.md)
 - [Rule options](../options.md)
 - [All rules](../all.md)
-- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/a11y/label_has_for.rs)
+- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/a11y/label_has_for.rs)

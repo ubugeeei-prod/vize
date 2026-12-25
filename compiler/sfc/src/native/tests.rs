@@ -1,6 +1,6 @@
 use super::{NativeSfcCompileError, NativeSfcCompileOptions, compile_native_sfc};
-use vize_compiler_emitter::module::AssemblyError;
 use vize_ir_l1::{container::vue::DescriptorIssueCode, embed::Lang};
+use vize_ir_l4::module::AssemblyError;
 use vize_shared_lib::{
     Allocator,
     config::{VueDialect, VueVersion},

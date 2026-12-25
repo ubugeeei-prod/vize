@@ -18,13 +18,13 @@ await test("original native Vapor source qualifies a fresh affected-PR capture w
     "next/l2/src/lang/js/file/native.rs",
     "next/l1_to_l2/src/native_file/selected.rs",
     "next/l3/src/decision/vapor/build.rs",
-    "next/emitter/src/targets/vapor/component.rs",
-    "next/emitter/src/module.rs",
-    "next/emitter/src/expr.rs",
-    "next/emitter/src/expr/resolved.rs",
-    "next/emitter/src/expr/vue.rs",
-    "next/emitter/src/write/source_map.rs",
-    "next/emitter/tests/native_vapor.rs",
+    "next/l4/src/targets/vapor/component.rs",
+    "next/l4/src/module.rs",
+    "next/l4/src/expr.rs",
+    "next/l4/src/expr/resolved.rs",
+    "next/l4/src/expr/vue.rs",
+    "next/l4/src/write/source_map.rs",
+    "next/l4/tests/native_vapor.rs",
     "compiler/jsx/src/vapor.rs",
     "compiler/jsx/tests/v_slots_forwarding.rs",
     "compiler/template/vapor/src/generate/operations/component.rs",
@@ -56,9 +56,9 @@ await test("original native Vapor source qualifies a fresh affected-PR capture w
     "compiler/sfc/src/native_ssr.rs",
     "compiler/sfc/tests/vapor_setup_refusals_unrelated/mod.rs",
     "ui/core/src/main.ts",
-    "next/emitter/src/targets/ts.rs",
-    "next/emitter/src/expr.rs.unrelated",
-    "next/emitter/src/expr_unrelated/resolved.rs",
+    "next/l4/src/targets/ts.rs",
+    "next/l4/src/expr.rs.unrelated",
+    "next/l4/src/expr_unrelated/resolved.rs",
   ])
     assert.equal(nativeVaporCaptureRequired([path]), false, path);
   assert.equal(nativeVaporCaptureRequired([]), false);
@@ -80,10 +80,7 @@ await test("the required Vapor lane preserves mandatory whole-source payloads", 
     "jsx-runtime-slots-vapor.json.runtime.json",
   ])
     assert.ok(action.includes(path), path);
-  assert.match(
-    action,
-    /cargo test --locked --profile ci -p vize_compiler_emitter --test native_vapor/,
-  );
+  assert.match(action, /cargo test --locked --profile ci -p vize_ir_l4 --test native_vapor/);
   assert.match(
     action,
     /cargo test --locked --profile ci -p vize_compiler_sfc --test native_vapor_sfc/,

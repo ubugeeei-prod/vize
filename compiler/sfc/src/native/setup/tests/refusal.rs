@@ -1,6 +1,6 @@
 use crate::{NativeSfcCompileError, NativeSfcCompileOptions, compile_native_sfc};
-use vize_compiler_emitter::{module::setup::SetupEmitErrorKind, targets::dom::DomErrorKind};
 use vize_ir_l2::lang::js::SetupIssueKind;
+use vize_ir_l4::{module::setup::SetupEmitErrorKind, targets::dom::DomErrorKind};
 use vize_shared_lib::{Allocator, String, cstr};
 
 #[test]

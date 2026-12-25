@@ -56,4 +56,4 @@ export default defineConfig({}).withVue({
 
 - [CSS 规则](../css.md)
 - [全部规则](../all.md)
-- [源代码](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/css/no_utility_classes.rs)
+- [源代码](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/css/no_utility_classes.rs)

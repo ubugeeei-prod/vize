@@ -58,4 +58,4 @@ Lancez ensuite `vp run lint`.
 
 - [Règles HTML](../html.md)
 - [Toutes les règles](../all.md)
-- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/html/id_duplication.rs)
+- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/html/id_duplication.rs)

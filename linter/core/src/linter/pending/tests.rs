@@ -1,6 +1,6 @@
 use super::PendingLintResult;
-use crate::diagnostic::{DiagnosticBatch, LintDiagnostic, Severity};
 use crate::linter::LintResult;
+use vize_linter_rule::diagnostic::{DiagnosticBatch, LintDiagnostic, Severity};
 use vize_shared_lib::cstr;
 
 fn empty(filename: &str) -> PendingLintResult {

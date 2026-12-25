@@ -32,7 +32,7 @@ type Fixture = {
 const pack = JSON.parse(
   readFileSync(
     new URL(
-      "../../next/emitter/tests/fixtures/native-selected-root-text-vue-3.5.35.json",
+      "../../next/l4/tests/fixtures/native-selected-root-text-vue-3.5.35.json",
       import.meta.url,
     ),
     "utf8",

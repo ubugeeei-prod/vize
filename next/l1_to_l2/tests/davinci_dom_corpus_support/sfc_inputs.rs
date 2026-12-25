@@ -3,8 +3,8 @@
 //! neutral `BindingTable` the L2 emitter takes.
 
 use vize_atelier_core::options::{BindingMetadata, BindingType};
-use vize_compiler_emitter::targets::dom::artifact::{BindingKind, BindingTable};
 use vize_compiler_sfc::{SfcCompileOptions, SfcDescriptor, compile_sfc};
+use vize_ir_l4::targets::dom::artifact::{BindingKind, BindingTable};
 
 /// `compile_sfc`'s `template_is_ts`: either script block's `lang` is
 /// TypeScript.

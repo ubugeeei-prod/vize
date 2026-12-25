@@ -6,7 +6,7 @@ import { nativeVaporCaptureRequired } from "../../.x/support/compat/github/nativ
 test("number producer, inputs and all three consumers select genuine hosted capture", () => {
   for (const path of [
     "next/l3/tests/native_model_number/mod.rs",
-    ...["dom", "ssr", "vapor"].map((target) => `next/emitter/src/targets/${target}/model.rs`),
+    ...["dom", "ssr", "vapor"].map((target) => `next/l4/src/targets/${target}/model.rs`),
     "compiler/sfc/src/native_selected_setup/tests.rs",
     "compiler/sfc/src/native_selected_setup/tests/original_input_model_number.rs",
     ...["custody", "output", "refusal", "finish"].map(

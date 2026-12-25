@@ -3,8 +3,8 @@
 //! trees built from the same plan ranges as the push form.
 
 use vize_atelier_core::RuntimeHelper;
-use vize_compiler_emitter::targets::dom::artifact::{TransformContent, decode_ssr_static_text};
 use vize_ir_l2::op as l2;
+use vize_ir_l4::targets::dom::artifact::{TransformContent, decode_ssr_static_text};
 use vize_shared_lib::{String, ToCompactString, cstr};
 
 use super::slots::Ranges;

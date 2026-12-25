@@ -61,4 +61,4 @@ export default defineConfig({}).withVue({
 
 - [petite-vue 规则](../petite-vue.md)
 - [全部规则](../all.md)
-- [源代码](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/petite_vue/no_unsupported_directive.rs)
+- [源代码](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/petite_vue/no_unsupported_directive.rs)

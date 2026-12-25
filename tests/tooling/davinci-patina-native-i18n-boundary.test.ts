@@ -6,8 +6,8 @@ const catalog = "use vize_i18n::{Locale, translator};";
 const reporter = "use vize_i18n::{Locale, t, t_fmt};";
 const hosts: Record<string, string> = {
   "linter/core/examples/image_alt_measurement/mod.rs": catalog,
-  "linter/core/src/native/sfc/context.rs": reporter,
-  "linter/core/src/native/sfc/template/context.rs": reporter,
+  "linter/rule/src/native/sfc/context.rs": reporter,
+  "linter/rule/src/native/sfc/template/context.rs": reporter,
   "linter/core/tests/native_canonical_img_alt/refusals.rs": catalog,
   "linter/core/tests/native_canonical_img_alt/support.rs": catalog,
   "linter/core/tests/native_canonical_tabindex/refusals.rs": catalog,

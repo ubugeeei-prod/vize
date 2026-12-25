@@ -37,7 +37,7 @@ fn current_module() -> String {
     );
     assert!(lowered.diagnostics.is_empty(), "{:?}", lowered.diagnostics);
     let facts = vize_ir_l1_to_l2::pass::run_transform(&mut lowered, &mut BudgetObserver::new());
-    vize_compiler_emitter::targets::dom::artifact::emit_dom(&lowered, &facts)
+    vize_ir_l4::targets::dom::artifact::emit_dom(&lowered, &facts)
         .expect("complete native module")
         .assembled()
         .to_string()

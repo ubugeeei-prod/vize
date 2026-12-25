@@ -12,14 +12,15 @@
 //! This is the one TSRX lint entry: `vize lint`, the Node API and the language
 //! server all call [`Linter::lint_tsrx`].
 
-use crate::diagnostic::{DiagnosticBatch, LintDiagnostic, Severity};
-use crate::linter::config::{LintResult, Linter};
+use crate::linter::config::Linter;
 use crate::linter::pending::PendingLintResult;
-use crate::markup::{L2Markup, MarkupRules, RankedMarkupRule};
 use crate::rules::vue::TsrxNoMultiSpaces;
 use oxc_diagnostics::{OxcDiagnostic, Severity as OxcSeverity};
 use vize_ir_l1::markup::tsrx;
 use vize_ir_l2::lang::tsrx::{TsrxIssue, TsrxL2Templates, lower};
+use vize_linter_rule::diagnostic::{DiagnosticBatch, LintDiagnostic, Severity};
+use vize_linter_rule::lint_result::LintResult;
+use vize_linter_rule::markup::{L2Markup, MarkupRules, RankedMarkupRule};
 use vize_shared_lib::{Allocator, SmallVec, ToCompactString, cstr, profile};
 
 /// The operational rule of TSRX parse and lowering diagnostics.
@@ -92,7 +93,7 @@ impl Linter {
             .filter_map(|(rank, (rule, _))| {
                 let rule = spacing
                     .next_if(|(spacing_rank, _)| *spacing_rank == rank)
-                    .map(|(_, rule)| rule as &dyn crate::markup::MarkupRule)
+                    .map(|(_, rule)| rule as &dyn vize_linter_rule::markup::MarkupRule)
                     .or_else(|| rule.as_markup_rule())?;
                 Some(RankedMarkupRule::new(rank, rule))
             })

@@ -7,10 +7,7 @@ import { pathToFileURL } from "node:url";
 
 const pack = JSON.parse(
   fs.readFileSync(
-    new URL(
-      "../../next/emitter/tests/fixtures/native-selected-ssr-vue-3.5.35.json",
-      import.meta.url,
-    ),
+    new URL("../../next/l4/tests/fixtures/native-selected-ssr-vue-3.5.35.json", import.meta.url),
     "utf8",
   ),
 );

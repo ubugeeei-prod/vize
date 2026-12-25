@@ -31,10 +31,10 @@ pub fn transform_original_style_bindings(
     style: &vize_ir_l1_to_l2::lower::OriginalStyleBindings<'_>,
     scope_id: &str,
     production_filename: Option<&str>,
-    record: impl FnMut(vize_compiler_emitter::targets::css::StyleBindingEdit),
+    record: impl FnMut(vize_ir_l4::targets::css::StyleBindingEdit),
 ) -> String {
     let stable_id = scope_id.strip_prefix("data-v-").unwrap_or(scope_id);
-    vize_compiler_emitter::targets::css::emit_style_bindings(
+    vize_ir_l4::targets::css::emit_style_bindings(
         style,
         |expression| {
             if production_filename.is_some() {

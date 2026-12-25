@@ -18,8 +18,8 @@ pub use l2_input::{
 };
 
 use vize_atelier_core::TemplateSyntaxMode;
-use vize_compiler_emitter::targets::dom::artifact::TransformExpressions;
 use vize_ir_l1::markup::SurfaceParseOptions;
+use vize_ir_l4::targets::dom::artifact::TransformExpressions;
 use vize_shared_lib::dump::{Dump, Mode as DumpMode};
 use vize_shared_lib::{Allocator, String, profile, profiler::global_profiler};
 use vize_shared_lib::{dump::capture::CaptureSink, level::Level};

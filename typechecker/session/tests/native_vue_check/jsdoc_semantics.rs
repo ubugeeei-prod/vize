@@ -1,7 +1,7 @@
 //! Preserve unmasked original fixtures and independently prove admitted JSDoc copies.
 
 use super::*;
-use vize_compiler_emitter::targets::ts::vue::VueProjectionError;
+use vize_ir_l4::targets::ts::vue::VueProjectionError;
 use vize_typechecker_session::NativeVueError;
 
 #[test]

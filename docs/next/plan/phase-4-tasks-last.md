@@ -54,7 +54,7 @@
 
 **Steps:**
 
-- [x] `linter/core/src/html_content_model/` (table + total checker); the generator and its `--check` wired into `tests/tooling/davinci-matrices.test.ts` (TS-12)
+- [x] `linter/rule/src/html_content_model/` (table + total checker); the generator and its `--check` wired into `tests/tooling/davinci-matrices.test.ts` (TS-12)
 - [x] Seeded-defect classes for nesting violations added to `.x/commands/next/seed-defects.rs`
 
 **Acceptance:** `--check` proven to fail on an injected table edit; TS-37 nesting classes at 100% recall, count-exact by identity; TS-38 zero untriaged candidates for the upgraded rules on the corpus shard; TS-9 changes listed line by line in the PR.
@@ -75,7 +75,7 @@
 
 **Steps:**
 
-- [x] `linter/core/src/html_content_model/composed.rs` over P4-3b's render-tree identities
+- [x] `linter/rule/src/html_content_model/composed.rs` over P4-3b's render-tree identities
 - [x] A seeded cross-component defect class; fixtures for aliased imports, same-basename components, `v-if` multi-root, fragment roots, slot pass-through
 
 **Acceptance:** TS-37 cross-component class at 100% recall; TS-36 every witness verifies; TS-38 zero untriaged on the corpus; fixture snapshots exact (TS-9).

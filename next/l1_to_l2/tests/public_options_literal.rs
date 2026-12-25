@@ -1,6 +1,6 @@
 //! A downstream-style literal from v0.429.1 must remain constructible.
 
-use vize_compiler_emitter::targets::dom::artifact::{DomEmitMode, DomEmitOptions};
+use vize_ir_l4::targets::dom::artifact::{DomEmitMode, DomEmitOptions};
 
 #[test]
 fn published_dom_emit_options_literal_still_compiles() {

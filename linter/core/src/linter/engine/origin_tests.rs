@@ -1,9 +1,10 @@
 //! Real engine exits preserve explicit origin across synchronous and owned work.
 
 use super::*;
-use crate::rule::{Rule, RuleCategory, RuleMeta, RuleRegistry};
+use crate::registry::RuleRegistry;
 use crate::{LintDiagnostic, Severity};
 use vize_ast::RootNode;
+use vize_linter_rule::rule::{Rule, RuleCategory, RuleMeta};
 
 static META: RuleMeta = RuleMeta {
     name: "test/operational-origin",
@@ -142,7 +143,8 @@ fn prepared_plain_storage_keeps_origin_through_severity_and_script_suppression()
     assert!(plan.virtual_content().is_none());
     let collected = plan.finish(&linter, None);
     assert_eq!((collected.error_count, collected.warning_count), (1, 1));
-    let suppression = crate::context::ScriptSuppression::scan(source, "Owned.ts").unwrap();
+    let suppression =
+        vize_linter_rule::context::ScriptSuppression::scan(source, "Owned.ts").unwrap();
     let public = linter.finish_script_result(Some(&suppression), collected);
     assert_eq!((public.error_count, public.warning_count), (1, 0));
     assert_eq!(

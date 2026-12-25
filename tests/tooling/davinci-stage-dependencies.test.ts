@@ -52,7 +52,7 @@ const publishedDavinciStages = new Set([
   "vize_ir_l3",
   "vize_ir_l1_to_l2",
   "vize_ir_l2_to_l3",
-  "vize_compiler_emitter",
+  "vize_ir_l4",
 ]);
 
 test("host executable lookup does not enter normal or build level dependencies", () => {
@@ -94,7 +94,7 @@ test("Davinci stage dependencies are one-way and acyclic", () => {
     ["vize_ir_l3", 3],
     ["vize_ir_l1_to_l2", 4],
     ["vize_ir_l2_to_l3", 4],
-    ["vize_compiler_emitter", 5],
+    ["vize_ir_l4", 5],
   ]);
 
   for (const [packageName, packageTier] of tiers) {

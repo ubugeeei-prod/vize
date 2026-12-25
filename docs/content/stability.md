@@ -117,7 +117,7 @@ This table also registers artifacts awaiting their first publication. An npm or 
 | v2 preview | Fresco | `fresco/vize_tui` | npm: `@vizejs/fresco`, `@vizejs/fresco-native`, `@vizejs/create-fresco`, `@vizejs/tui`; crates.io: `vize_tui`; JSR: `@vizejs/fresco` |
 | v2 preview | JSX and TSRX dialects | `compiler/vize_compiler_jsx` | npm: `@vizejs/compile-jsx`, `@vizejs/compile-tsrx`; crates.io: `vize_compiler_jsx` |
 | v2 preview | Builder, ESLint, Prettier and Volar adapters | `integrations/adapters` | npm: `@vizejs/babel-plugin`, `@vizejs/rspack-plugin`, `@vizejs/turbopack-plugin`, `@vizejs/parcel-transformer`, `@vizejs/parcel-transformer-native`, `eslint-plugin-vize`, `prettier-plugin-vize`, `@vizejs/volar-plugin`; JSR: `@vizejs/babel-plugin`, `@vizejs/rspack-plugin` |
-| v2 preview | Davinci levels | `davinci/levels` | crates.io: `vize_shared_lib`, `vize_shared_lib_derive`, `vize_ir_l1`, `vize_ir_l1_to_l2`, `vize_ir_l2`, `vize_ir_l2_to_l3`, `vize_ir_l3`, `vize_compiler_emitter` |
+| v2 preview | Davinci levels | `davinci/levels` | crates.io: `vize_shared_lib`, `vize_shared_lib_derive`, `vize_ir_l1`, `vize_ir_l1_to_l2`, `vize_ir_l2`, `vize_ir_l2_to_l3`, `vize_ir_l3`, `vize_ir_l4` |
 
 <!-- product-channels:end -->
 
@@ -165,7 +165,7 @@ details are not compatibility surfaces.
 | `vize_shared_lib_derive`          | Experimental          | Davinci dump-format authors                                   | `vize_shared_lib_derive::Dump`                                           | No minimum; note breaks when practical |
 | `vize_doctor`                     | Experimental          | Application health analyzer authors                           | `vize_doctor::{DoctorFinding, FindingEvidence}`                          | No minimum; note breaks when practical |
 | `vize_ir_l3`                      | Experimental          | Davinci backend-scheduling authors                            | `vize_ir_l3::{dump::Page, op, verify}`                                   | No minimum; note breaks when practical |
-| `vize_compiler_emitter`           | Experimental          | Opt-in native emission backend authors                        | `vize_compiler_emitter::{targets::dom::emit_file, module::assemble}`     | No minimum; note breaks when practical |
+| `vize_ir_l4`           | Experimental          | Opt-in native emission backend authors                        | `vize_ir_l4::{targets::dom::emit_file, module::assemble}`     | No minimum; note breaks when practical |
 | `vize_atelier_core`               | Alpha-supported       | Custom Vue compiler backend authors                           | `vize_atelier_core::{transform, generate}`                               | One minor with `#[deprecated]`         |
 | `vize_compiler_vdom`              | Alpha-supported       | VDOM compiler and bundler integrations                        | `vize_compiler_vdom::compile_template`                                   | One minor with `#[deprecated]`         |
 | `vize_compiler_vapor`             | Experimental          | Opt-in Vapor compiler integrations                            | `vize_compiler_vapor::compile_vapor`                                     | No minimum; note breaks when practical |
@@ -184,6 +184,8 @@ details are not compatibility surfaces.
 | `vize_content_mapper_typechecker` | Compatibility preview | TypeScript hosts that read Vue files through a content mapper | `vize_content_mapper_typechecker::generate_vue_content_mapper_transform` | One minor with `#[deprecated]`         |
 | `vize_corsa`                      | Compatibility preview | Tools that start the native checker                           | `vize_corsa::{CorsaError, CorsaResult}`                                  | One minor with `#[deprecated]`         |
 | `vize_linter`                     | Compatibility preview | Linter and Oxlint integrations                                | `vize_linter::{lint, Linter}`                                            | One minor with `#[deprecated]`         |
+| `vize_linter_builtin_rules` | Compatibility preview | Tools that run a rule of Vize without the engine | `vize_linter_builtin_rules::{vue, script, a11y, css}` | One minor with `#[deprecated]` |
+| `vize_linter_rule` | Compatibility preview | Authors of lint rules in Rust | `vize_linter_rule::{rule, context, diagnostic, markup}` | One minor with `#[deprecated]` |
 | `vize_incremental`                | Experimental          | Resident editor and watch-mode tooling authors                | `vize_incremental::{ResidentDatabase, ResidentDocuments}`                | No minimum; note breaks when practical |
 | `vize_formatter`                  | Experimental          | Vue formatter integration authors                             | `vize_formatter::{format_sfc, FormatOptions}`                            | No minimum; note breaks when practical |
 | `vize_language_server`            | Experimental          | Language server and editor integration authors                | `vize_language_server::{serve, MaestroServer}`                           | No minimum; note breaks when practical |

@@ -1,7 +1,11 @@
 //! Explicit whole original primitive setup SFC output, with retained custody.
 
 use crate::{NativeSelectedSfcDomOptions, NativeSelectedSfcDomOutput};
-use vize_compiler_emitter::{
+use vize_ir_l1_to_l2::native_file::{
+    NativeSelectedSetupSfcObservation, lower_selected_setup_sfc_native,
+};
+use vize_ir_l3::decision::{DecisionBuildError, template::build_selected_setup_dom_decisions};
+use vize_ir_l4::{
     module::{
         AssemblyError, ModuleParts, RenderFunctionName, ScriptPart, assemble,
         setup::{COMPONENT_BINDING, SetupEmitError, emit_selected_setup},
@@ -10,10 +14,6 @@ use vize_compiler_emitter::{
     targets::dom::{DomError, DomMode, emit_selected_setup_template_with_mode},
     write::{LinkSink, NoLinks, Recorded},
 };
-use vize_ir_l1_to_l2::native_file::{
-    NativeSelectedSetupSfcObservation, lower_selected_setup_sfc_native,
-};
-use vize_ir_l3::decision::{DecisionBuildError, template::build_selected_setup_dom_decisions};
 use vize_shared_lib::Allocator;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

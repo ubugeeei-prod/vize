@@ -4,9 +4,9 @@
 use vize_shared_lib::cstr;
 
 use crate::Linter;
-use crate::context::LintContext;
-use crate::context::SuppressionSource;
-use crate::diagnostic::LintDiagnostic;
+use vize_linter_rule::context::LintContext;
+use vize_linter_rule::context::SuppressionSource;
+use vize_linter_rule::diagnostic::LintDiagnostic;
 
 const RULE: &str = "vue/comment-directive";
 

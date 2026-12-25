@@ -8,8 +8,8 @@ export const independentGraphTheory = "tests/formal/ir-graph/Reach.lean";
 // UTF-16 source map coordinate conversion.
 export const sourceMapCoordinates = {
   theorem: "tests/formal/source-map/Coordinates.lean",
-  kernel: "next/emitter/src/write/source_map/indexed/geometry.rs",
-  harness: "next/emitter/src/write/source_map/indexed/kani.rs",
+  kernel: "next/l4/src/write/source_map/indexed/geometry.rs",
+  harness: "next/l4/src/write/source_map/indexed/kani.rs",
 } as const;
 const nearestLineStarts = {
   theorem: "tests/formal/source-map/LineBreaks.lean",
@@ -33,8 +33,8 @@ const positionIndex = {
 } as const;
 export const templateLabelRanking = {
   theorem: "tests/formal/template-lint/Selection.lean",
-  kernel: "linter/core/src/rules/facts/max_template_complexity/original/window.rs",
-  harness: "linter/core/src/rules/facts/max_template_complexity/original/creusot.rs",
+  kernel: "linter/builtin_rules/src/facts/max_template_complexity/original/window.rs",
+  harness: "linter/builtin_rules/src/facts/max_template_complexity/original/creusot.rs",
 } as const;
 export const templateSpanProjection = {
   theorem: "tests/formal/ir-graph/TemplateProjection.lean",

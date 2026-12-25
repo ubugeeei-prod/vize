@@ -13,7 +13,7 @@ leaf used by L0; `vize_carton` is a host and compatibility consumer of L0.
 | `vize_ir_l3`             | L0, L2                    |
 | `vize_ir_l1_to_l2`       | L0, L1, L2                |
 | `vize_ir_l2_to_l3`       | L0, L2, L3                |
-| `vize_compiler_emitter`  | L0, L1, L1→L2, L2, L3     |
+| `vize_ir_l4`             | L0, L1, L1→L2, L2, L3     |
 | `vize_carton`            | L0                        |
 
 The authoritative role map is

@@ -18,7 +18,7 @@ export const scopedOverrides: Record<string, RuleExample> = {
     vue(
       '<template>\n<div v-if="ok">B</div>\n<div v-else>A</div>\n\n<div v-if="!ok">A</div>\n\n<div v-if="a === b">A</div>\n<div v-else>B</div>\n</template>',
     ),
-    "linter/core/src/rules/opinionated/vue/no_negated_v_if_condition.rs",
+    "linter/builtin_rules/src/opinionated/vue/no_negated_v_if_condition.rs",
   ),
   "vue/component-definition-name-casing": pair(
     vue(
@@ -27,7 +27,7 @@ export const scopedOverrides: Record<string, RuleExample> = {
     vue(
       '<script setup lang="ts">\ndefineOptions({ name: "MyComponent" });\n</script>\n<template><p>Content</p></template>',
     ),
-    "linter/core/src/rules/vue/component_definition_name_casing.rs",
+    "linter/builtin_rules/src/vue/component_definition_name_casing.rs",
     {
       ruleOptions: "PascalCase",
       note: "Checks the static name of a component definition: the name option, defineOptions({ name }) and the first argument of app.component(). The file name is vue/component-file-name-casing.",
@@ -38,7 +38,7 @@ export const scopedOverrides: Record<string, RuleExample> = {
   "vue/component-file-name-casing": pair(
     vue("<template><p>Content</p></template>"),
     vue("<template><p>Content</p></template>"),
-    "linter/core/src/rules/vue/component_file_name_casing.rs",
+    "linter/builtin_rules/src/vue/component_file_name_casing.rs",
     {
       badFilename: "myComponent.vue",
       goodFilename: "MyComponent.vue",
@@ -50,7 +50,7 @@ export const scopedOverrides: Record<string, RuleExample> = {
   "vue/multi-word-component-names": pair(
     vue("<template><p>Item</p></template>"),
     vue("<template><p>Item</p></template>"),
-    "linter/core/src/rules/opinionated/vue/multi_word_component_names.rs",
+    "linter/builtin_rules/src/opinionated/vue/multi_word_component_names.rs",
     {
       badFilename: "Thing.vue",
       goodFilename: "Item.vue",
@@ -157,7 +157,7 @@ export const scopedOverrides: Record<string, RuleExample> = {
       `<script setup lang="ts">\ndefineProps<{ rows: Row[] }>();\n</script>\n<template>\n  <section>\n    <h1>{{ user ? user.name : 'Guest' }}</h1>\n    <DataTable :rows="rows">\n      <template #cell="{ row, column }">\n        <span v-if="column.key === 'status'" :class="row.active ? 'on' : 'off'">{{ row.status ?? 'unknown' }}</span>\n        <a v-else-if="column.key === 'link' && row.url" :href="row.url">{{ row.label }}</a>\n        <template v-else>\n          <em v-for="tag in row.tags" :key="tag">\n            <b v-if="tag.pinned || tag.starred">{{ tag.hot ? '!' : '' }}</b>\n          </em>\n        </template>\n      </template>\n    </DataTable>\n    <p v-if="!rows.length && !loading">No data</p>\n  </section>\n</template>`,
     ),
     vue('<template>\n  <RowList v-if="ready" :rows="rows" />\n</template>'),
-    "linter/core/src/rules/facts/max_template_complexity/tests.rs",
+    "linter/builtin_rules/src/facts/max_template_complexity/tests.rs",
     {
       note: "Bad has cyclomatic complexity 13 and cognitive complexity 25 (limits: 11 and 16). Each component is measured separately; only inline HTML templates are supported.",
       noteJa:

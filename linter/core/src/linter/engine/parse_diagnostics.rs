@@ -1,17 +1,20 @@
 //! Translation of parser errors (template and SFC) into lint diagnostics.
 
-use crate::diagnostic::LintDiagnostic;
-use crate::markup::LintInput;
 use vize_compiler_sfc::SfcError;
+use vize_linter_rule::diagnostic::LintDiagnostic;
+use vize_linter_rule::markup::LintInput;
 use vize_shared_lib::ToCompactString;
 
-use super::super::config::{LintResult, Linter};
+use super::super::config::Linter;
+use vize_linter_rule::lint_result::LintResult;
 
 const TEMPLATE_PARSE_RULE: &str = "parser/template";
 const SFC_PARSE_RULE: &str = "parser/sfc";
 
 mod compatibility;
 mod script;
+
+pub(in crate::linter) use script::BrokenScripts;
 
 fn sfc_parse_span(parse_error: &SfcError, source_len: usize) -> (u32, u32) {
     if source_len == 0 {

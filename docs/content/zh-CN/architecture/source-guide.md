@@ -58,7 +58,7 @@ graph LR
 | 蒸汽输出             | `compiler/template/vapor/src/lib.rs` | 特定于蒸汽的规则和现实世界的夹具输出     |
 | 固态继电器输出       | `compiler/template/ssr/src/lib.rs`   | SSR 快照、逃逸和水合行为                 |
 | 证监会编排           | `compiler/sfc/src/lib.rs`   | 脚本、模板、样式、HMR 和源映射路径       |
-| 皮棉规则             | `linter/core/src/lib.rs`        | 规则快照和本地化诊断                     |
+| 皮棉规则             | `linter/builtin_rules/src/lib.rs` | 规则快照和本地化诊断                     |
 | 类型检查             | `typechecker/core/src/lib.rs`         | 生成虚拟TS和`corsa-bind`诊断             |
 | LSP 行为             | `language_tools/server/src/lib.rs`       | 服务器处理程序、虚拟文档和编辑器冒烟测试 |
 | 格式化               | `formatter/core/src/lib.rs`         | 黄金格式快照                             |

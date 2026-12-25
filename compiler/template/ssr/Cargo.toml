@@ -23,7 +23,7 @@ vize_parser = { workspace = true }
 vize_atelier_core = { workspace = true }
 vize_ir_l1 = { workspace = true }
 vize_ir_l1_to_l2 = { workspace = true }
-vize_compiler_emitter = { workspace = true, features = ["typescript"] }
+vize_ir_l4 = { workspace = true, features = ["typescript"] }
 vize_ir_l2 = { workspace = true }
 vize_ir_l2_to_l3 = { workspace = true }
 vize_ir_l3 = { workspace = true }

@@ -127,7 +127,7 @@
 
 **Steps:**
 
-- [x] Group + TS-34 spec; the rule lives in lane B's own directory `linter/core/src/rules/facts/` and is registered through the opt-in fact rule registry. Descriptor demand plumbing supplies the authoritative relation.
+- [x] Group + TS-34 spec; the rule lives in lane B's own directory `linter/builtin_rules/src/facts/` and is registered through the opt-in fact rule registry. Descriptor demand plumbing supplies the authoritative relation.
 - [x] Revisit the `__davinci_seeded_unused` seed name per the ledger caveat: `davinciSeededUnused` exercises the rule while underscore prefixes retain their convention.
 
 **Acceptance:** `rust-script .x/commands/next/seed-defects.rs --assert` reports class (b) recall 130/130 on the shard, 90/90 on the matrix stubs and 4/4 on the miniature set; `tests/_fixtures/davinci-fpfn/expected/assert-report.json` updated in the same PR; [ledger-fn.md](./ledger-fn.md) FN-2 flipped to `fixed`; TS-38 no new FP candidate on the shard; TS-35.

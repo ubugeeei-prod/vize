@@ -1,6 +1,5 @@
 //! Rich terminal output using oxc_diagnostics.
 
-use crate::diagnostic::{HelpRenderTarget, LintDiagnostic, Severity, render_help};
 use crate::linter::LintResult;
 use crate::output::rule_docs_path;
 use crate::output::shared::terminal_rule_docs_reference;
@@ -8,6 +7,7 @@ use miette::{Diagnostic, SourceCode};
 use oxc_diagnostics::{GraphicalReportHandler, GraphicalTheme, NamedSource, OxcDiagnostic};
 use oxc_span::Span;
 use std::borrow::Cow;
+use vize_linter_rule::diagnostic::{HelpRenderTarget, LintDiagnostic, Severity, render_help};
 use vize_shared_lib::FxHashMap;
 use vize_shared_lib::String;
 use vize_shared_lib::ToCompactString;

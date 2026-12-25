@@ -1,7 +1,7 @@
 //! Test-only complete code beside retained diagnostics, without product admission.
 use serde_json::{Value, json};
-use vize_compiler_emitter::targets::dom::artifact::{DomEmitOptions, emit_dom_with_options};
 use vize_ir_l1_to_l2::{LegacyCaps, lower_with_caps};
+use vize_ir_l4::targets::dom::artifact::{DomEmitOptions, emit_dom_with_options};
 use vize_shared_lib::{
     Allocator, Span,
     diag::{Diagnostic, Stage},

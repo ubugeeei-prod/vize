@@ -8,12 +8,12 @@ use super::{
     LintResult, Linter, active_builtin_script_rule_entries, entry_may_match,
     has_active_builtin_script_rules, merge_script_result, resolved_rule, run_builtin_script_rule,
 };
-use crate::linter::sfc_scripts::ScriptSemantics;
 use crate::rules::script::{
     EmitsModuleScript, NoDupeKeys, NoDupeKeysModuleScript, NoDuplicateAttrInheritance,
     ReturnInEmitsValidator, ScriptLintResult, SfcScriptContext,
 };
 use vize_compiler_sfc::SfcDescriptor;
+use vize_linter_rule::script_parses::ScriptSemantics;
 use vize_shared_lib::profile;
 
 mod analysis;
@@ -25,7 +25,7 @@ pub(crate) fn append_builtin_script_diagnostics<'a>(
     descriptor: &SfcDescriptor<'a>,
     scripts: &ScriptSemantics<'_, '_>,
     result: &mut LintResult,
-    template_ast: Option<(&crate::markup::LintInput<'_>, u32)>,
+    template_ast: Option<(&vize_linter_rule::markup::LintInput<'_>, u32)>,
 ) {
     append_builtin_script_diagnostics_with_template_context(
         linter,
@@ -42,8 +42,8 @@ pub(crate) fn append_builtin_script_diagnostics_with_template_context<'a>(
     descriptor: &SfcDescriptor<'a>,
     scripts: &ScriptSemantics<'_, '_>,
     result: &mut LintResult,
-    template_ast: Option<(&crate::markup::LintInput<'_>, u32)>,
-    mut template_context: Option<&mut crate::context::LintContext<'_>>,
+    template_ast: Option<(&vize_linter_rule::markup::LintInput<'_>, u32)>,
+    mut template_context: Option<&mut vize_linter_rule::context::LintContext<'_>>,
 ) {
     let registered_scripts = registered_sfc::has_active(linter);
     if (linter.script_rules.is_empty() || !has_active_builtin_script_rules(linter))
@@ -262,14 +262,14 @@ pub(crate) fn append_builtin_script_diagnostics_with_template_context<'a>(
     // macro types do not depend on an unrelated template rule being enabled.
     let has_context_analysis = template_context
         .as_deref()
-        .and_then(crate::context::LintContext::analysis)
+        .and_then(vize_linter_rule::context::LintContext::analysis)
         .is_some();
     let owned_type_analysis = (!has_context_analysis)
         .then(|| analysis::owned(linter, descriptor, scripts, result.filename.as_str()))
         .flatten();
     let resolved_type_world = template_context
         .as_deref()
-        .and_then(crate::context::LintContext::analysis)
+        .and_then(vize_linter_rule::context::LintContext::analysis)
         .or(owned_type_analysis.as_ref())
         .and_then(|analysis| analysis.types.resolved_world());
     // The pass's own analysis, whichever rule the template pass ran last.

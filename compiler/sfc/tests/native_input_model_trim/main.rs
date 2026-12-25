@@ -2,12 +2,12 @@
 
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
-use vize_compiler_emitter::targets::dom::DomMode;
 use vize_compiler_sfc::{
     NativeSelectedSfcDomOptions, NativeSsrSfcCompileOptions, NativeVaporSfcCompileOptions,
     compile_native_selected_setup_sfc_dom, compile_native_selected_setup_sfc_dom_with_mode,
     compile_native_setup_ssr_sfc, compile_native_vapor_setup_sfc,
 };
+use vize_ir_l4::targets::dom::DomMode;
 use vize_shared_lib::Allocator;
 
 mod custody;

@@ -16,10 +16,8 @@
 use crate::support;
 
 use vize_atelier_core::options::{BindingMetadata, BindingType, CodegenMode, CodegenOptions};
-use vize_compiler_emitter::targets::dom::artifact::{
-    BindingKind, BindingTable, DomEmitMode, DomEmitOptions,
-};
 use vize_compiler_vdom::DomCompilerOptions;
+use vize_ir_l4::targets::dom::artifact::{BindingKind, BindingTable, DomEmitMode, DomEmitOptions};
 use vize_shared_lib::FxHashMap;
 
 const BATTERY: &[(&str, &str)] = &[
@@ -268,7 +266,7 @@ fn the_slot_the_guard_and_the_dropped_patch_flag_are_option_only() {
     let table = table(&metadata);
     let allocator = vize_shared_lib::Allocator::new();
     let render = |src: &str, cache: bool| {
-        vize_compiler_emitter::targets::dom::artifact::emit_dom_source_with_options(
+        vize_ir_l4::targets::dom::artifact::emit_dom_source_with_options(
             &allocator,
             src,
             vize_ir_l1_to_l2::LegacyCaps::VUE3,
@@ -317,7 +315,7 @@ fn a_cached_handler_leaves_the_dynamic_props_array() {
     let table = table(&metadata);
     let allocator = vize_shared_lib::Allocator::new();
     let flag_line = |src: &str, cache: bool| {
-        vize_compiler_emitter::targets::dom::artifact::emit_dom_source_with_options(
+        vize_ir_l4::targets::dom::artifact::emit_dom_source_with_options(
             &allocator,
             src,
             vize_ir_l1_to_l2::LegacyCaps::VUE3,

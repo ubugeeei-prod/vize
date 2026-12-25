@@ -52,7 +52,9 @@ export const TEST_AREAS: ReadonlyArray<{
     area: "Linter",
     paths: [
       "linter/entry/cli",
+      "linter/builtin_rules",
       "linter/core",
+      "linter/rule",
       ".x/upstream/forks/oxlint_html_renderer186",
       "linter/adapters/oxlint",
     ],

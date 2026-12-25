@@ -16,7 +16,6 @@ use vize_shared_lib::{FxHashSet, String as CompactString};
 use vize_typechecker_generator::virtual_ts::{ProjectionMapping, VizeMapping};
 
 use super::{DocumentQuery, LintResult, Linter, RULE_NO_FLOATING_PROMISES, push_warning};
-use crate::diagnostic::LintDiagnostic;
 use crate::linter::corsa_session::{
     ComputedMemberQuery, ExpressionFact, ExpressionQuery, PredicateRequest as ShapeCall,
 };
@@ -24,6 +23,7 @@ use corsa::lint::LintNode;
 use facts::{Wants, changes_in_place, queries};
 use names::{RULES, corsa_name, static_rule};
 use serde_json::Value;
+use vize_linter_rule::diagnostic::LintDiagnostic;
 
 pub(super) struct Script {
     content: CompactString,

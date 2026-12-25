@@ -165,8 +165,8 @@ pub const L3: LayerCrate = LayerCrate {
 /// L4: output emission and source-map writing.
 pub const L4: LayerCrate = LayerCrate {
     id: "l4",
-    crate_alias: "vize_compiler_emitter",
-    package: "vize_compiler_emitter",
+    crate_alias: "vize_ir_l4",
+    package: "vize_ir_l4",
     role: "output emission and source-map writing",
 };
 

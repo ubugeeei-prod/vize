@@ -1,8 +1,8 @@
 //! Owned private results before the final suppression/publication boundary.
 
-use super::config::LintResult;
-use crate::diagnostic::{DiagnosticBatch, Severity};
+use super::LintResult;
 use core::fmt;
+use vize_linter_rule::diagnostic::{DiagnosticBatch, Severity};
 use vize_shared_lib::String;
 
 #[derive(Clone)]

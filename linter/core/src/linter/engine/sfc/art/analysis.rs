@@ -1,9 +1,9 @@
 //! Script binding seeds and one all-variant unused conclusion.
 
-use crate::context::LintContext;
 use crate::linter::PendingLintResult;
 use crate::linter::config::Linter;
 use crate::rules::facts::{NoUnusedSetupBindings, v_for_source_reads};
+use vize_linter_rule::context::LintContext;
 
 use vize_compiler_sfc::SfcDescriptor;
 use vize_semantic::{Croquis, Drawer, DrawerOptions};
@@ -13,7 +13,7 @@ pub(super) fn script_summary(
     linter: &Linter,
     filename: &str,
     descriptor: &SfcDescriptor<'_>,
-    scripts: &crate::linter::sfc_scripts::SfcScripts<'_>,
+    scripts: &vize_linter_rule::script_parses::SfcScripts<'_>,
 ) -> Croquis {
     let unused = linter.has_unused_bindings_demand();
     let allocator = Allocator::default();
@@ -24,18 +24,18 @@ pub(super) fn script_summary(
         .as_ref()
         .filter(|_| unused)
         .map(|template| {
-            let mut l2 = crate::markup::LintInput::lower(&allocator, &template.content);
+            let mut l2 = vize_linter_rule::markup::LintInput::lower(&allocator, &template.content);
             l2.build_compatibility_view();
             l2
         });
     let admitted = parsed
         .as_ref()
         .filter(|l2| !Linter::has_fatal_l1_template_parse_errors(l2));
-    let mut summary = super::super::super::analyze_descriptor_for_lint(
+    let mut summary = vize_linter_rule::descriptor_analysis::analyze_descriptor_for_lint(
         scripts,
         admitted,
         linter.macro_type_resolution(filename),
-        crate::linter::ReadDemand {
+        vize_linter_rule::descriptor_analysis::ReadDemand {
             unused,
             template_reads: false,
         },
@@ -53,7 +53,7 @@ pub(super) fn script_summary(
                 continue;
             }
             let (root, _errors) = vize_parser::parse(&allocator, &block.content);
-            let reads = crate::markup::art::variant_play_reads(&root);
+            let reads = vize_linter_rule::markup::art::variant_play_reads(&root);
             summary.unused_bindings.retain(|name| !reads.contains(name));
         }
     }
@@ -61,7 +61,7 @@ pub(super) fn script_summary(
 }
 
 pub(super) fn variant(
-    l2: &crate::markup::LintInput<'_>,
+    l2: &vize_linter_rule::markup::LintInput<'_>,
     script: &Croquis,
     unused: bool,
 ) -> Croquis {

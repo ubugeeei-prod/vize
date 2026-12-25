@@ -8,10 +8,7 @@ import {
 } from "../../.x/support/compat/next/jsx-js-module-reference.ts";
 
 const pack = readPack(
-  new URL(
-    "../../next/emitter/tests/fixtures/jsx-original-expression-vue-3.5.35.json",
-    import.meta.url,
-  ),
+  new URL("../../next/l4/tests/fixtures/jsx-original-expression-vue-3.5.35.json", import.meta.url),
 );
 
 test("original-expression modules retain a fixed independent parser/plugin/runtime denominator", () => {

@@ -5,15 +5,15 @@ pub mod bindings;
 pub mod profile;
 
 use vize_atelier_core::options::{CodegenOptions, TemplateSyntaxMode};
-use vize_compiler_emitter::targets::dom::artifact::{
-    DomEmitOptions, EmitError, UnsupportedReason, emit_dom_source, emit_dom_source_with_caps,
-    emit_dom_source_with_options,
-};
 use vize_compiler_vdom::{
     DomCompilerOptions, compile_template, compile_template_with_options,
     compile_template_with_template_syntax_and_codegen_options,
 };
 use vize_ir_l1_to_l2::LegacyCaps;
+use vize_ir_l4::targets::dom::artifact::{
+    DomEmitOptions, EmitError, UnsupportedReason, emit_dom_source, emit_dom_source_with_caps,
+    emit_dom_source_with_options,
+};
 use vize_shared_lib::Allocator;
 use vize_shared_lib::config::VueVersion;
 

@@ -20,7 +20,7 @@ const registryCrates = [
   "vize_ir_l2",
   "vize_ir_l2_to_l3",
   "vize_ir_l3",
-  "vize_compiler_emitter",
+  "vize_ir_l4",
 ];
 const dialectModules = new Set(["dialect", "markup", "lang", "framework", "registry"]);
 // #6829: L4 keeps one target per framework runtime.
@@ -142,7 +142,7 @@ test("one L0 file descriptor owns every input axis and legacy types only re-expo
   );
   assert.match(document, /FileDialect::document\(configured, root\.source\(\), syntax, lang\)/u);
 
-  const target = fs.readFileSync(path.join(repoRoot, "next/emitter/src/framework/vue.rs"), "utf8");
+  const target = fs.readFileSync(path.join(repoRoot, "next/l4/src/framework/vue.rs"), "utf8");
   assert.match(target, /registry::TargetOptions::for_file\(/u);
   assert.match(target, /\.l1ir\(\)\.dialect\(\)/u);
   assert.doesNotMatch(target, /options\.(?:version|dialect)/u);
@@ -165,7 +165,7 @@ test("each level has one registry and policy consumers do not rematch variants",
     "next/l1/src/container/vue/descriptor/vue2/view.rs",
     "next/l1_to_l2/src/dialect/vue3/native_file/selected_scoped.rs",
     "next/l2/src/lang/js/file/native/scoped.rs",
-    "next/emitter/src/framework/vue.rs",
+    "next/l4/src/framework/vue.rs",
   ];
   for (const relative of consumers) {
     const source = maskRustSource(fs.readFileSync(path.join(repoRoot, relative), "utf8"));
@@ -213,7 +213,7 @@ test("each level has one registry and policy consumers do not rematch variants",
 const proofOfConceptInputs =
   /\b(?:solid|svelte|astro|angular|coffee(?:script)?|moonbit|python|poc_support)\b/iu;
 const publicLevelDependency =
-  /^(?:vize_shared_lib|vize_ir_l[1-3](?:_to_l[1-3])?|vize_compiler_emitter|oxc_\w+|ruff_python_(?:ast|parser)|ruff_text_size|poc-support)$/u;
+  /^(?:vize_shared_lib|vize_ir_l[1-3](?:_to_l[1-3])?|vize_ir_l4|oxc_\w+|ruff_python_(?:ast|parser)|ruff_text_size|poc-support)$/u;
 
 function workspaceMembers(): string[] {
   const workspace = fs.readFileSync(path.join(repoRoot, "Cargo.toml"), "utf8");

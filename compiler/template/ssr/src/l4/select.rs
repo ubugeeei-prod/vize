@@ -1,9 +1,9 @@
 //! The L2 -> L3 -> string plan -> emission half of the SSR L4 lane, shared by
 //! the template compile path and callers that build L2 themselves (JSX).
 
-use vize_compiler_emitter::targets::dom::artifact::TransformExpressions;
 use vize_ir_l2::op::Region;
 use vize_ir_l3::verify::verify;
+use vize_ir_l4::targets::dom::artifact::TransformExpressions;
 use vize_shared_lib::dump::{Dump, Mode as DumpMode};
 use vize_shared_lib::{Allocator, String, cstr};
 use vize_shared_lib::{dump::capture::CaptureSink, level::Level};

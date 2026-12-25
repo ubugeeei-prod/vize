@@ -70,7 +70,7 @@ migrated sites:
   expression text can differ from the original span after a transform
 - `semantic/core/src/drawer/template/components.rs:48` — croquis captures component/expression text into
   analysis products
-- `linter/core/src/rules/script/template_scan.rs:124` — lint rule matches against raw expression text
+- `linter/builtin_rules/src/script/template_scan.rs:124` — lint rule matches against raw expression text
 - `compiler/template/vapor/src/steps/v_on.rs:47` — vapor transform re-wraps an expression from the covered
   text (the owned copy the pre-span node stored is gone; see also group 3)
 

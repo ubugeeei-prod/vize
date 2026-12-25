@@ -1,7 +1,7 @@
 //! Script binding metadata projected onto the shared expression rewriter.
 
 use vize_atelier_core::options::{BindingMetadata, BindingType};
-use vize_compiler_emitter::targets::dom::artifact::{BindingKind, BindingTable};
+use vize_ir_l4::targets::dom::artifact::{BindingKind, BindingTable};
 
 pub(crate) fn binding_table(metadata: &BindingMetadata) -> BindingTable {
     BindingTable::new(

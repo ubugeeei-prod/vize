@@ -1,6 +1,6 @@
 //! Why the native checker did not answer for an original source.
 
-use vize_compiler_emitter::targets::ts::{ProjectionError, vue::VueProjectionError};
+use vize_ir_l4::targets::ts::{ProjectionError, vue::VueProjectionError};
 
 use crate::protocol::CorsaBridgeError;
 

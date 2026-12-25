@@ -58,4 +58,4 @@ Lancez ensuite `vp run lint`.
 
 - [Règles SSR](../ssr.md)
 - [Toutes les règles](../all.md)
-- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/ssr/no_hydration_mismatch.rs)
+- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/ssr/no_hydration_mismatch.rs)

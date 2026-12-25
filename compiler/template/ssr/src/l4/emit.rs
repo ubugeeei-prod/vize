@@ -30,12 +30,12 @@ mod vnode_control;
 mod vnode_create_slots;
 mod vnode_props;
 
-use vize_compiler_emitter::targets::dom::artifact::{TransformContent, TransformExpressions};
 use vize_ir_l2::analysis::fragment_facts::{BranchFragments, LoopFragment};
 use vize_ir_l2::analysis::if_facts::IfAnalysis;
 use vize_ir_l2::analysis::text_facts::TextParts;
 use vize_ir_l2::expr::ExprRef;
 use vize_ir_l2_to_l3::PartitionKind;
+use vize_ir_l4::targets::dom::artifact::{TransformContent, TransformExpressions};
 use vize_shared_lib::side_table::SideTable;
 use vize_shared_lib::{FxHashSet, String};
 
@@ -274,7 +274,7 @@ impl<'r, 'a> Emitter<'_, 'r, 'a, '_, '_, '_> {
 
     fn consume(
         &self,
-        rewritten: vize_compiler_emitter::targets::dom::artifact::TransformedExpr,
+        rewritten: vize_ir_l4::targets::dom::artifact::TransformedExpr,
     ) -> Result<String> {
         // `_unref` only arises for inline render closures, which this lane
         // refuses up front; reaching it anyway is a broken option gate.

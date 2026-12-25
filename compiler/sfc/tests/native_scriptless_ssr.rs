@@ -4,8 +4,6 @@ mod native_scriptless_ssr {
 
 use native_scriptless_ssr::class_successor;
 
-use vize_compiler_emitter::module::AssemblyError;
-use vize_compiler_emitter::targets::ssr::SsrErrorKind;
 use vize_compiler_sfc::{
     NativeSsrSfcCompileError, NativeSsrSfcCompileOptions, compile_native_ssr_sfc,
 };
@@ -18,6 +16,8 @@ use vize_ir_l2::{
     resolution::ResolutionErrorKind,
 };
 use vize_ir_l3::decision::ssr::SsrUnsupported;
+use vize_ir_l4::module::AssemblyError;
+use vize_ir_l4::targets::ssr::SsrErrorKind;
 use vize_shared_lib::{Allocator, config::VueVersion};
 
 fn pack() -> serde_json::Value {

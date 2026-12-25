@@ -8,8 +8,8 @@
 mod input;
 use davinci_harness::alloc::{CountingAllocator, mark_installed, measure};
 use std::{alloc::System, hint::black_box, path::Path};
-use vize_compiler_emitter::targets::ts::project_module_with_component_checks;
 use vize_compiler_jsx::JsxLang;
+use vize_ir_l4::targets::ts::project_module_with_component_checks;
 use vize_shared_lib::Allocator;
 use vize_typechecker::batch::generate_jsx_document_virtual_ts;
 

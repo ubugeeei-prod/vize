@@ -69,4 +69,4 @@ Vize のほうが多く報告します。`<script setup>` やコンポーネン�
 - [Vue ルール](../vue.md)
 - [ルールのオプション](../options.md)
 - [全ルール](../all.md)
-- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/vue/compatibility_sfc/next_tick_style.rs)
+- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/vue/compatibility_sfc/next_tick_style.rs)

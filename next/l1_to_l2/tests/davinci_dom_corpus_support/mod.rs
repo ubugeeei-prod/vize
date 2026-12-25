@@ -20,13 +20,13 @@ use std::{collections::BTreeMap, fs};
 use davinci_test_support::corpus::CorpusSweep;
 use sfc_inputs::{binding_table, sfc_bindings, sfc_is_ts};
 use vize_atelier_core::options::CodegenMode;
-use vize_compiler_emitter::targets::dom::artifact::{
-    DomEmitMode, DomEmitOptions, EmitError, emit_dom_source_patch_facts_observed_with_options,
-};
 use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
 use vize_compiler_vdom::errors::ErrorCode;
 use vize_compiler_vdom::{DomCompilerOptions, compile_template_legacy_with_options};
 use vize_ir_l1_to_l2::LegacyCaps;
+use vize_ir_l4::targets::dom::artifact::{
+    DomEmitMode, DomEmitOptions, EmitError, emit_dom_source_patch_facts_observed_with_options,
+};
 use vize_shared_lib::Allocator;
 
 /// Which shipped-lane option surface the comparison runs under.

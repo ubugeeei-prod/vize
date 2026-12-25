@@ -19,10 +19,8 @@
 use crate::support;
 
 use vize_atelier_core::options::{BindingMetadata, BindingType, CodegenMode, CodegenOptions};
-use vize_compiler_emitter::targets::dom::artifact::{
-    BindingKind, BindingTable, DomEmitMode, DomEmitOptions,
-};
 use vize_compiler_vdom::DomCompilerOptions;
+use vize_ir_l4::targets::dom::artifact::{BindingKind, BindingTable, DomEmitMode, DomEmitOptions};
 use vize_shared_lib::FxHashMap;
 
 const BATTERY: &[(&str, &str)] = &[
@@ -243,15 +241,14 @@ fn a_named_slot_printed_first_takes_the_first_slot() {
     let table = table(&metadata);
     let allocator = vize_shared_lib::Allocator::new();
     let slots = |src: &str| {
-        let assembled =
-            vize_compiler_emitter::targets::dom::artifact::emit_dom_source_with_options(
-                &allocator,
-                src,
-                vize_ir_l1_to_l2::LegacyCaps::VUE3,
-                &emit_options(&table, true),
-            )
-            .expect("cache slot order witness must emit")
-            .assembled();
+        let assembled = vize_ir_l4::targets::dom::artifact::emit_dom_source_with_options(
+            &allocator,
+            src,
+            vize_ir_l1_to_l2::LegacyCaps::VUE3,
+            &emit_options(&table, true),
+        )
+        .expect("cache slot order witness must emit")
+        .assembled();
         assembled
             .lines()
             .filter(|line| line.contains("_cache["))
@@ -259,7 +256,7 @@ fn a_named_slot_printed_first_takes_the_first_slot() {
             .collect::<Vec<_>>()
     };
     let memo_tail = |src: &str| {
-        vize_compiler_emitter::targets::dom::artifact::emit_dom_source_with_options(
+        vize_ir_l4::targets::dom::artifact::emit_dom_source_with_options(
             &allocator,
             src,
             vize_ir_l1_to_l2::LegacyCaps::VUE3,

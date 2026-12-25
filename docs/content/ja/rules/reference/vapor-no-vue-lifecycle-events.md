@@ -62,4 +62,4 @@ export default defineConfig({}).withVue({
 
 - [Vapor ルール](../vapor.md)
 - [全ルール](../all.md)
-- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/vapor/no_vue_lifecycle_events.rs)
+- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/vapor/no_vue_lifecycle_events.rs)

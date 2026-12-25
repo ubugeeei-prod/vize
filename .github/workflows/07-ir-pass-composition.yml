@@ -6,8 +6,8 @@ on:
     paths:
       - ".github/workflows/07-ir-pass-composition.yml"
       - .x/ci/workflows/07-ir-pass-composition/scripts/**
-      - linter/core/src/rules/facts/max_template_complexity.rs
-      - linter/core/src/rules/facts/max_template_complexity/**
+      - linter/builtin_rules/src/facts/max_template_complexity.rs
+      - linter/builtin_rules/src/facts/max_template_complexity/**
       - shared/incremental/src/template.rs
       - shared/incremental/src/template/**
       - "shared/lib/src/pass.rs"

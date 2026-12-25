@@ -107,7 +107,7 @@ function generate(scan: WorkspaceScan): string {
     /span\.slice\(&self\.template_source\)/,
   );
   const g1Patina = citeAnchor(
-    "linter/core/src/rules/script/template_scan.rs",
+    "linter/builtin_rules/src/script/template_scan.rs",
     /DecodedSource::interpolation\(self\.root\.source, &interpolation\.content\)/,
   );
   const g1Vapor = citeAnchor("compiler/template/vapor/src/steps/v_on.rs", /span\.slice\(source\)/);

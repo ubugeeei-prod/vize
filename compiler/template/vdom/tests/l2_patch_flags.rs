@@ -7,7 +7,7 @@
 
 use crate::support;
 
-use vize_compiler_emitter::targets::dom::artifact::emit_dom_source;
+use vize_ir_l4::targets::dom::artifact::emit_dom_source;
 use vize_shared_lib::Allocator;
 
 struct Case {

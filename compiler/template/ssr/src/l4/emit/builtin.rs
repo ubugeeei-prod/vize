@@ -1,8 +1,8 @@
 //! Builtin writers over the original SSR string-plan regions.
 
 use vize_atelier_core::RuntimeHelper;
-use vize_compiler_emitter::targets::dom::artifact::TransformContent;
 use vize_ir_l2::op::{self as l2, DynamicName};
+use vize_ir_l4::targets::dom::artifact::TransformContent;
 
 use crate::codegen::element::props::{is_simple_identifier, quoted_js_string};
 use crate::l4::string_plan::{SsrStringPayloadKind, SsrStringSegmentKind as Kind};

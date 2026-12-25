@@ -1,14 +1,14 @@
 //! The actual sole ordinary descriptor joins its original complete File receipt.
 
 use super::NativeSfcCompileError;
-use vize_compiler_emitter::{
+use vize_ir_l1_to_l2::native_file::NativeSfc;
+use vize_ir_l2::lang::js::VueOrdinaryEmpty;
+use vize_ir_l3::decision::build_dom_file_decisions;
+use vize_ir_l4::{
     module::{ModuleParts, ScriptPart, ordinary::emit_ordinary_empty},
     targets::dom::emit_file,
     write::LinkSink,
 };
-use vize_ir_l1_to_l2::native_file::NativeSfc;
-use vize_ir_l2::lang::js::VueOrdinaryEmpty;
-use vize_ir_l3::decision::build_dom_file_decisions;
 
 pub(super) fn emit<L: LinkSink>(
     admitted: &NativeSfc<'_, '_>,

@@ -137,8 +137,8 @@ fn an_unkeyed_host_loop_needs_a_key_on_its_items() {
     assert_eq!((start, end), (67, 123));
 }
 
-fn linter_with(rules: Vec<Box<dyn crate::rule::Rule>>) -> Linter {
-    let mut registry = crate::rule::RuleRegistry::new();
+fn linter_with(rules: Vec<Box<dyn vize_linter_rule::rule::Rule>>) -> Linter {
+    let mut registry = crate::registry::RuleRegistry::new();
     for rule in rules {
         registry.register(rule);
     }

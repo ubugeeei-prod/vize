@@ -64,8 +64,8 @@ test("inventory changes select the guard without treating other data as carriers
 
 test("the actual Patina event sources select the existing guard in the PR plan", () => {
   for (const file of [
-    "linter/core/src/native/template/context/event/tests.rs",
-    "linter/core/src/rules/vue/no_deprecated_v_on_number_modifiers/native/tests.rs",
+    "linter/core/src/rule_tests/native_event.rs",
+    "linter/builtin_rules/src/vue/no_deprecated_v_on_number_modifiers/native/tests.rs",
   ]) {
     const plan = planToolingTests([file]);
     assert.equal(plan.reason, "import closures and named repository paths");

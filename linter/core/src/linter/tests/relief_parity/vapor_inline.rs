@@ -1,9 +1,9 @@
 //! The Vapor error keeps all packets while the shared rule gains TSRX support.
 
 use super::{ReliefOnly, linter};
-use crate::native::template::NativeTemplateLintRefusal;
 use crate::rules::vapor::NoInlineTemplate;
 use vize_compiler_jsx::JsxLang;
+use vize_linter_rule::native::template::NativeTemplateLintRefusal;
 
 #[test]
 fn vapor_inline_template_preserves_whole_template_sfc_jsx_and_tsx_results() {

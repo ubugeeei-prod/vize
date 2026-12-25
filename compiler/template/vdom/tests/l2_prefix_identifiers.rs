@@ -8,8 +8,8 @@
 use crate::support;
 
 use vize_atelier_core::options::{CodegenMode, CodegenOptions};
-use vize_compiler_emitter::targets::dom::artifact::{DomEmitMode, DomEmitOptions};
 use vize_compiler_vdom::DomCompilerOptions;
+use vize_ir_l4::targets::dom::artifact::{DomEmitMode, DomEmitOptions};
 
 const BATTERY: &[(&str, &str)] = &[
     ("interpolation", "<div>{{ msg }}</div>"),

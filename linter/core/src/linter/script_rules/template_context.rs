@@ -49,7 +49,7 @@ fn block_has_active_template_ast_rule(
 /// decodes to a character of these names.
 pub(super) fn template_may_reference(
     linter: &Linter,
-    template: &crate::markup::LintInput<'_>,
+    template: &vize_linter_rule::markup::LintInput<'_>,
 ) -> bool {
     let source = template.surface().source.as_bytes();
     let spells = |text: &str| memchr::memmem::find(source, text.as_bytes()).is_some();

@@ -1,7 +1,7 @@
 use super::document::TypeAwareDocument;
 use super::{RULE_NO_FLOATING_PROMISES, RULE_NO_UNSAFE_TEMPLATE_BINDING};
-use crate::diagnostic::LintDiagnostic;
 use vize_ir_l1::markup::SurfaceTree;
+use vize_linter_rule::diagnostic::LintDiagnostic;
 
 mod calls;
 mod collector;

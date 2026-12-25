@@ -1,15 +1,16 @@
 //! Full packets from real legacy and facade callbacks with identical spans.
 
-use crate::context::LintContext;
-use crate::diagnostic::LintDiagnostic;
 use crate::linter::{LintResult, Linter};
-use crate::markup::{MarkupContext, MarkupDirective, MarkupDocument, MarkupElement, MarkupRule};
-use crate::rule::{Rule, RuleMeta, RuleRegistry};
-use crate::rules::{
-    a11y::AltText,
-    opinionated::vue::{HtmlSelfClosing, VBindStyle},
-};
+use crate::registry::RuleRegistry;
+use crate::rules::a11y::AltText;
+use crate::rules::opinionated::vue::{HtmlSelfClosing, VBindStyle};
 use vize_ast::{DirectiveNode, ElementNode, RootNode};
+use vize_linter_rule::context::LintContext;
+use vize_linter_rule::diagnostic::LintDiagnostic;
+use vize_linter_rule::markup::{
+    MarkupContext, MarkupDirective, MarkupDocument, MarkupElement, MarkupRule,
+};
+use vize_linter_rule::rule::{Rule, RuleMeta};
 
 const SOURCE: &str = r#"<template><button v-bind:title="title"><span v-bind:title="title"></span></button></template>"#;
 

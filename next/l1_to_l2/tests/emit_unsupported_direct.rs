@@ -8,9 +8,6 @@
 
 use std::vec::Vec as StdVec;
 
-use vize_compiler_emitter::targets::dom::artifact::{
-    EmitError, UnsupportedReason as Reason, emit_dom,
-};
 use vize_ir_l1_to_l2::pass::{SlotAnalysis, SlotCarrier, SlotGroup, SlotName, SlotParams};
 use vize_ir_l1_to_l2::{LegacyCaps, Lowered};
 use vize_ir_l2::analysis::fragment_facts::{FragmentKey, LoopFragment};
@@ -23,6 +20,7 @@ use vize_ir_l2::op::{
     IfBranch, IfOp, InterpolationOp, ModelOp, Namespace, Op, Region, TextOp,
 };
 use vize_ir_l2::scope::ScopeOrigin;
+use vize_ir_l4::targets::dom::artifact::{EmitError, UnsupportedReason as Reason, emit_dom};
 use vize_shared_lib::id::NodeId;
 use vize_shared_lib::{Allocator, Box as ArenaBox, Span, String as VString, Vec as ArenaVec};
 

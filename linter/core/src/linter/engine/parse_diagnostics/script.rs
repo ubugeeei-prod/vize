@@ -11,12 +11,13 @@ use oxc_span::SourceType;
 use vize_compiler_sfc::SfcScriptBlock;
 use vize_shared_lib::ToCompactString;
 
-use crate::diagnostic::LintDiagnostic;
 use crate::linter::PendingLintResult;
-use crate::linter::config::{LintResult, Linter};
+use crate::linter::config::Linter;
 use crate::linter::script_rules::parse_module;
-use crate::linter::sfc_scripts::SfcScripts;
 use crate::rules::script::script_source_type;
+use vize_linter_rule::diagnostic::LintDiagnostic;
+use vize_linter_rule::lint_result::LintResult;
+use vize_linter_rule::script_parses::SfcScripts;
 
 const SCRIPT_PARSE_RULE: &str = "parser/script";
 
@@ -75,15 +76,17 @@ fn block_language(lang: Option<&str>) -> SourceType {
     .with_module(true)
 }
 
-impl LintResult {
+/// The syntax errors of the scripts of one linted file.
+pub(in crate::linter) trait BrokenScripts {
     /// Report the syntax error of a parsed module, if it has one.
+    fn append_broken_module(&mut self, parsed: &ParserReturn<'_>, source: &str, offset: usize);
+    /// Report the script if it is also broken in each of its own `languages`.
+    fn confirm_broken_script(&mut self, source: &str, offset: usize, languages: &[SourceType]);
+}
+
+impl BrokenScripts for LintResult {
     #[inline]
-    pub(in crate::linter) fn append_broken_module(
-        &mut self,
-        parsed: &ParserReturn<'_>,
-        source: &str,
-        offset: usize,
-    ) {
+    fn append_broken_module(&mut self, parsed: &ParserReturn<'_>, source: &str, offset: usize) {
         if is_broken(parsed)
             && let Ok(language) = SourceType::from_path(self.filename.as_str())
         {

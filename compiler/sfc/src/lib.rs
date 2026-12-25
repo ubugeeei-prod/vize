@@ -159,7 +159,7 @@ pub use types::{
     SfcDescriptor, SfcError, SfcMacroArtifact, SfcParseOptions, SfcScriptBlock, SfcStyleBlock,
     SfcTemplateBlock, StyleCompileOptions, TemplateCompileOptions,
 };
-pub use vize_compiler_emitter::targets::dom::DomMode as NativeDomMode;
+pub use vize_ir_l4::targets::dom::DomMode as NativeDomMode;
 
 // Re-export key types from dependencies
 pub use vize_atelier_core::CompilerError;

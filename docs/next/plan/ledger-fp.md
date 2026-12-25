@@ -60,7 +60,7 @@ untyped); the defect is location integrity — under the witness discipline a
 diagnostic pointing at unrelated source is triaged here, because users see
 squiggles on innocent code. Root: `call.start`/`call.end` from croquis
 macro analysis are script-block offsets
-(`linter/core/src/rules/type_aware/require_typed_emits.rs`), while
+(`linter/builtin_rules/src/type_aware/require_typed_emits.rs`), while
 the output layer converts them against the full-SFC line index
 (`linter/core/src/output/shared.rs`).
 
@@ -90,7 +90,7 @@ each re-derived from the pinned fixture source.
 ## FP-2 — `vue/permitted-contents` flagged conforming label and select content
 
 Surfaced by the P4-11a upgrade, which re-derived the rule from the pinned
-WHATWG snapshot (`linter/core/src/html_content_model/whatwg.tsv`).
+WHATWG snapshot (`linter/rule/src/html_content_model/whatwg.tsv`).
 The hand-written rule treated `label`, `select` and `textarea` as containers
 that forbid interactive descendants, and restricted `select`/`optgroup`
 children to `option`.

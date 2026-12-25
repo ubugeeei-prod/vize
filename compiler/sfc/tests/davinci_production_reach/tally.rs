@@ -11,9 +11,9 @@ use vize_shared_lib::profiler::CounterSummary;
 
 use super::refusal::RefusalCensus;
 use super::vapor_surface;
-use vize_compiler_emitter::targets::dom::artifact::EmitError;
 use vize_compiler_sfc::dom_differential::shapes::Shape;
 use vize_compiler_sfc::{SfcDescriptor, SfcError};
+use vize_ir_l4::targets::dom::artifact::EmitError;
 
 /// The selection reason of a template the L2 DOM emitter attempted and refused.
 pub const EMIT_REFUSED: &str = "emit_refused";

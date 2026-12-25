@@ -3,9 +3,9 @@
 use super::{
     Allocator, Linter, PendingLintResult, TemplateAnalysis, TemplateRuleEnv, sfc, unused_directives,
 };
-use crate::context::LintContext;
-use crate::markup::LintInput;
 use vize_ast::RootNode;
+use vize_linter_rule::context::LintContext;
+use vize_linter_rule::markup::LintInput;
 use vize_semantic::{Croquis, Drawer};
 use vize_shared_lib::{ToCompactString, profile};
 

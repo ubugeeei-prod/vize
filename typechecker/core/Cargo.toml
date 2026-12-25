@@ -57,9 +57,9 @@ legacy = ["vize_typechecker_generator/legacy", "vize_parser/legacy", "vize_compi
 # TS-25 lane: the L4 projection compared with the current virtual-TS generator.
 legacy-differential = []
 # Run the explicit prepared-module projection against the existing checker.
-component-projection-tests = ["native", "vize_compiler_emitter/component-projection"]
+component-projection-tests = ["native", "vize_ir_l4/component-projection"]
 # Run original Canon documents beside styled native projections.
-styled-projection-tests = ["native", "vize_compiler_emitter/vue-style-projection"]
+styled-projection-tests = ["native", "vize_ir_l4/vue-style-projection"]
 # Deprecated published feature spelling; keep as a compatibility alias.
 davinci-differential = ["legacy-differential"]
 
@@ -94,7 +94,7 @@ vize_ir_l1.workspace = true
 vize_ir_l2 = { workspace = true, optional = true }
 # The same Pug/Jade frontend is used by native and portable checking.
 vize_ir_l1_to_l2.workspace = true
-vize_compiler_emitter = { workspace = true, optional = true }
+vize_ir_l4 = { workspace = true, optional = true }
 
 # OXC for parsing and AST manipulation (import rewriting)
 oxc_parser.workspace = true

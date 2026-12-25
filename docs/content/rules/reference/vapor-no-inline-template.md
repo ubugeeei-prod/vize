@@ -60,4 +60,4 @@ Then run `vp run lint`.
 
 - [Vapor rules](../vapor.md)
 - [All rules](../all.md)
-- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/opinionated/vapor/no_inline_template.rs)
+- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/opinionated/vapor/no_inline_template.rs)

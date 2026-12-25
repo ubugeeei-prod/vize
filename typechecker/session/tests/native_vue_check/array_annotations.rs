@@ -1,6 +1,6 @@
 //! Complete script diagnostics remain callable without array template exposure.
 use super::{Allocator, Span, block_on, configured, cstr, lower_sfc_native, options};
-use vize_compiler_emitter::targets::ts::vue::VueProjectionError;
+use vize_ir_l4::targets::ts::vue::VueProjectionError;
 use vize_shared_lib::line_index::LineBreaks;
 use vize_typechecker_session::NativeVueError;
 
@@ -8,7 +8,7 @@ use vize_typechecker_session::NativeVueError;
 fn original_array_vue_keeps_script_and_literal_checks_but_refuses_bound_templates() {
     let script = "/*😀*/ const items:{id:number}[]=[{id:\"bad\"}];items[0].id;";
     let primary: serde_json::Value = serde_json::from_str(include_str!(
-        "../../../../next/emitter/tests/fixtures/array-program-checker.json"
+        "../../../../next/l4/tests/fixtures/array-program-checker.json"
     ))
     .unwrap();
     let primary = &primary["cases"][3]["diagnostics"][0];

@@ -1,9 +1,9 @@
 //! JSON output for tooling integration.
 
-use crate::diagnostic::{HelpRenderTarget, render_help};
 use crate::linter::LintResult;
 use crate::output::shared::{SourceLineIndex, locate, rule_docs_path};
 use serde::Serialize;
+use vize_linter_rule::diagnostic::{HelpRenderTarget, render_help};
 use vize_shared_lib::{FxHashMap, String};
 
 /// JSON output structure for a single file
@@ -108,8 +108,8 @@ fn file_result(result: &LintResult, source_map: &FxHashMap<&str, &str>) -> JsonF
                     rule_id: d.rule_name,
                     rule_docs_path: rule_docs_path(d.rule_name),
                     severity: match d.severity {
-                        crate::diagnostic::Severity::Error => 2,
-                        crate::diagnostic::Severity::Warning => 1,
+                        vize_linter_rule::diagnostic::Severity::Error => 2,
+                        vize_linter_rule::diagnostic::Severity::Warning => 1,
                     },
                     // Use formatted message with [vize:RULE] prefix
                     message: d.formatted_message(),

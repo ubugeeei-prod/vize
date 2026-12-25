@@ -1,7 +1,7 @@
 //! Exact b9e07b64 listener policy/walk, independent of every shared adapter.
 
-use crate::context::LintContext;
-use crate::diagnostic::LintDiagnostic;
+use vize_linter_rule::context::LintContext;
+use vize_linter_rule::diagnostic::LintDiagnostic;
 use vize_shared_lib::String;
 
 mod rule;

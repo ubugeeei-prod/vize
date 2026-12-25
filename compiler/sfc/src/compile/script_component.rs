@@ -3,7 +3,7 @@
 //! any, is compiled beside it.
 
 use vize_carton::{String, profile};
-use vize_compiler_emitter::module::RenderFunctionName;
+use vize_ir_l4::module::RenderFunctionName;
 use vize_shared_lib::dump::capture::StageCapture;
 
 use crate::compile_template::{compile_template_block_vapor, compile_template_block_with_capture};

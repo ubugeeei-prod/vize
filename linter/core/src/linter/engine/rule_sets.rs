@@ -10,6 +10,7 @@
 //!   instead of letting each rule re-parse the file.
 
 use crate::linter::config::Linter;
+use vize_linter_rule::descriptor_analysis::ReadDemand;
 
 impl Linter {
     pub(super) fn has_active_semantic_template_rules(&self) -> bool {
@@ -106,7 +107,7 @@ mod tests {
     use std::collections::BTreeSet;
 
     use super::{SEMANTIC_TEMPLATE_RULES, SHARED_SFC_DESCRIPTOR_RULES};
-    use crate::rule::RuleRegistry;
+    use crate::registry::RuleRegistry;
 
     #[test]
     fn engine_rule_name_sets_only_name_dispatchable_rules() {
@@ -150,40 +151,7 @@ impl crate::linter::config::Linter {
     }
 }
 
-/// Relations the binding analysis populates only for a rule that reads them.
-#[derive(Clone, Copy, Default)]
-pub(crate) struct ReadDemand {
-    /// Setup bindings nothing reads (`vue/no-unused-setup-bindings`).
-    pub unused: bool,
-    /// Script names the template and `<style>` `v-bind()` read.
-    pub template_reads: bool,
-}
-
-impl ReadDemand {
-    fn options(self, derived: bool) -> SfcCroquisOptions {
-        let options = SfcCroquisOptions::lint_demand();
-        let options = if self.unused {
-            options.with_unused_bindings()
-        } else {
-            options
-        };
-        let options = if self.template_reads {
-            options.with_template_binding_reads()
-        } else {
-            options
-        };
-        if derived {
-            options.with_derived_template()
-        } else {
-            options
-        }
-    }
-}
-
-use crate::context::TemplateDocumentKind;
-use crate::linter::sfc_scripts::SfcScripts;
-use crate::markup::LintInput;
-use vize_compiler_sfc::croquis::SfcCroquisOptions;
+use vize_linter_rule::context::TemplateDocumentKind;
 use vize_semantic::Croquis;
 use vize_shared_lib::dialect::VueDialect;
 
@@ -195,7 +163,7 @@ use vize_shared_lib::dialect::VueDialect;
 #[derive(Clone, Copy)]
 pub(crate) struct TemplateRuleEnv<'a> {
     pub sfc_descriptor: Option<&'a vize_compiler_sfc::SfcDescriptor<'a>>,
-    pub sfc_scripts: Option<&'a dyn crate::linter::sfc_scripts::ScriptParses>,
+    pub sfc_scripts: Option<&'a dyn vize_linter_rule::script_parses::ScriptParses>,
     pub art_script_analysis: Option<&'a Croquis>,
     /// Completed Davinci petite-vue meaning for standalone HTML, when admitted.
     pub petite_document: Option<&'a vize_ir_l2::dialect::petite::PetiteDocument<'a, 'a>>,
@@ -207,114 +175,4 @@ pub(crate) struct TemplateRuleEnv<'a> {
     /// Markup rules `lint_sfc` runs on the L2 facade instead of the visitor.
     /// Empty on the raw-template and standalone-HTML lanes.
     pub facade_rules: &'static [&'static str],
-}
-
-/// Where an SFC's imported macro types resolve: its path, and the disk view a
-/// run shares across files (`None` reads a fresh view for this SFC).
-#[derive(Clone)]
-pub(crate) struct MacroTypeResolution<'a> {
-    pub filename: std::borrow::Cow<'a, str>,
-    pub sources: Option<&'a vize_compiler_sfc::script::TypeSourceSnapshot>,
-}
-
-impl<'a> MacroTypeResolution<'a> {
-    /// `filename`'s resolution through the run's view, if the linter has one.
-    pub(crate) fn new(
-        sources: Option<&'a crate::linter::run_type_sources::RunTypeSources>,
-        filename: &'a str,
-    ) -> Self {
-        Self {
-            filename: sources.map_or(std::borrow::Cow::Borrowed(filename), |sources| {
-                sources.importer(filename)
-            }),
-            sources: sources.map(|sources| &sources.snapshot),
-        }
-    }
-}
-
-pub(crate) fn analyze_descriptor_for_lint(
-    scripts: &SfcScripts<'_>,
-    template: Option<&LintInput<'_>>,
-    resolve: Option<MacroTypeResolution<'_>>,
-    demand: ReadDemand,
-    derived: bool,
-) -> Croquis {
-    analyze_descriptor_for_lint_with_template(scripts, template, resolve, demand, derived)
-}
-
-pub(crate) fn analyze_descriptor_for_lint_with_template(
-    scripts: &SfcScripts<'_>,
-    template: Option<&LintInput<'_>>,
-    resolve: Option<MacroTypeResolution<'_>>,
-    demand: ReadDemand,
-    derived: bool,
-) -> Croquis {
-    let options = demand.options(derived);
-    let template = template.map(crate::markup::LintInput::lint_template);
-    match resolve {
-        Some(resolve) => {
-            vize_compiler_sfc::croquis::analyze_sfc_descriptor_with_lint_template_resolved(
-                scripts,
-                template,
-                options,
-                &resolve.filename,
-                resolve.sources,
-            )
-        }
-        None => vize_compiler_sfc::croquis::analyze_sfc_descriptor_with_lint_template(
-            scripts, template, options,
-        ),
-    }
-}
-
-/// Request positive authored reads within the existing single descriptor draw.
-pub(super) fn analyze_descriptor_for_component_reads(
-    scripts: &SfcScripts<'_>,
-    template: Option<&LintInput<'_>>,
-    resolve: Option<MacroTypeResolution<'_>>,
-    demand: ReadDemand,
-    derived: bool,
-) -> Croquis {
-    if scripts
-        .descriptor()
-        .script_setup
-        .as_ref()
-        .is_none_or(|script| {
-            script.src.is_some()
-                || script
-                    .lang
-                    .as_deref()
-                    .is_some_and(|lang| !matches!(lang, "js" | "ts" | "jsx" | "tsx"))
-        })
-    {
-        return analyze_descriptor_for_lint_with_template(
-            scripts, template, resolve, demand, derived,
-        );
-    }
-    let options = demand.options(derived);
-    let template = template.map(crate::markup::LintInput::lint_template);
-    let (mut analysis, packet) = match resolve {
-        Some(resolve) => {
-            vize_compiler_sfc::croquis::analyze_sfc_descriptor_with_lint_template_and_occurrences_resolved(
-                scripts,
-                template,
-                options,
-                &resolve.filename,
-                resolve.sources,
-            )
-        }
-        None => {
-            vize_compiler_sfc::croquis::analyze_sfc_descriptor_with_lint_template_and_occurrences(
-                scripts, template, options,
-            )
-        }
-    };
-    let component_reads = analysis.croquis.authored_component_reads_are_qualified();
-    // Preserve the complete editor refusal separately from independently
-    // source-witnessed positive reads admitted by the original SFC wrapper.
-    analysis.croquis.retain_authored_binding_reads(packet);
-    analysis
-        .croquis
-        .qualify_authored_component_reads(component_reads);
-    analysis.croquis
 }

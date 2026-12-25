@@ -34,7 +34,9 @@ on:
       - typechecker/session/**
       - typechecker/core/**
       - linter/entry/cli/**
+      - linter/builtin_rules/**
       - linter/core/**
+      - linter/rule/**
       - formatter/entry/cli/**
       - formatter/core/**
       - language_tools/server/**
@@ -76,7 +78,9 @@ on:
       - "!typechecker/session/**/tests/**"
       - "!typechecker/core/**/tests/**"
       - "!linter/entry/cli/**/tests/**"
+      - "!linter/builtin_rules/**/tests/**"
       - "!linter/core/**/tests/**"
+      - "!linter/rule/**/tests/**"
       - "!formatter/entry/cli/**/tests/**"
       - "!formatter/core/**/tests/**"
       - "!language_tools/server/**/tests/**"
@@ -108,7 +112,9 @@ on:
       - "!typechecker/session/**/src/**/tests.rs"
       - "!typechecker/core/**/src/**/tests.rs"
       - "!linter/entry/cli/**/src/**/tests.rs"
+      - "!linter/builtin_rules/**/src/**/tests.rs"
       - "!linter/core/**/src/**/tests.rs"
+      - "!linter/rule/**/src/**/tests.rs"
       - "!formatter/entry/cli/**/src/**/tests.rs"
       - "!formatter/core/**/src/**/tests.rs"
       - "!language_tools/server/**/src/**/tests.rs"
@@ -140,7 +146,9 @@ on:
       - "!typechecker/session/**/src/**/tests/**"
       - "!typechecker/core/**/src/**/tests/**"
       - "!linter/entry/cli/**/src/**/tests/**"
+      - "!linter/builtin_rules/**/src/**/tests/**"
       - "!linter/core/**/src/**/tests/**"
+      - "!linter/rule/**/src/**/tests/**"
       - "!formatter/entry/cli/**/src/**/tests/**"
       - "!formatter/core/**/src/**/tests/**"
       - "!language_tools/server/**/src/**/tests/**"
@@ -172,7 +180,9 @@ on:
       - "!typechecker/session/**/src/**/snapshots/**"
       - "!typechecker/core/**/src/**/snapshots/**"
       - "!linter/entry/cli/**/src/**/snapshots/**"
+      - "!linter/builtin_rules/**/src/**/snapshots/**"
       - "!linter/core/**/src/**/snapshots/**"
+      - "!linter/rule/**/src/**/snapshots/**"
       - "!formatter/entry/cli/**/src/**/snapshots/**"
       - "!formatter/core/**/src/**/snapshots/**"
       - "!language_tools/server/**/src/**/snapshots/**"
@@ -204,7 +214,9 @@ on:
       - typechecker/session/**/tests/_fixtures/**
       - typechecker/core/**/tests/_fixtures/**
       - linter/entry/cli/**/tests/_fixtures/**
+      - linter/builtin_rules/**/tests/_fixtures/**
       - linter/core/**/tests/_fixtures/**
+      - linter/rule/**/tests/_fixtures/**
       - formatter/entry/cli/**/tests/_fixtures/**
       - formatter/core/**/tests/_fixtures/**
       - language_tools/server/**/tests/_fixtures/**
@@ -236,7 +248,9 @@ on:
       - typechecker/session/**/tests/fixtures/**
       - typechecker/core/**/tests/fixtures/**
       - linter/entry/cli/**/tests/fixtures/**
+      - linter/builtin_rules/**/tests/fixtures/**
       - linter/core/**/tests/fixtures/**
+      - linter/rule/**/tests/fixtures/**
       - formatter/entry/cli/**/tests/fixtures/**
       - formatter/core/**/tests/fixtures/**
       - language_tools/server/**/tests/fixtures/**
@@ -268,7 +282,9 @@ on:
       - typechecker/session/**/tests/programs/**
       - typechecker/core/**/tests/programs/**
       - linter/entry/cli/**/tests/programs/**
+      - linter/builtin_rules/**/tests/programs/**
       - linter/core/**/tests/programs/**
+      - linter/rule/**/tests/programs/**
       - formatter/entry/cli/**/tests/programs/**
       - formatter/core/**/tests/programs/**
       - language_tools/server/**/tests/programs/**
@@ -300,7 +316,9 @@ on:
       - typechecker/session/**/tests/snapshots/**
       - typechecker/core/**/tests/snapshots/**
       - linter/entry/cli/**/tests/snapshots/**
+      - linter/builtin_rules/**/tests/snapshots/**
       - linter/core/**/tests/snapshots/**
+      - linter/rule/**/tests/snapshots/**
       - formatter/entry/cli/**/tests/snapshots/**
       - formatter/core/**/tests/snapshots/**
       - language_tools/server/**/tests/snapshots/**

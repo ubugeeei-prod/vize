@@ -190,18 +190,18 @@ test("prose and tooling-only paths do not create affected product dependencies",
 });
 
 test("affected native captures keep source-built runtime proofs independent of tooling suites", () => {
-  assert.ok(planNativeRuntime(["next/emitter/src/targets/ssr.rs"]).matrix.lane.includes("ssr"));
-  assert.ok(planNativeRuntime(["next/emitter/src/targets/vapor.rs"]).matrix.lane.includes("vapor"));
+  assert.ok(planNativeRuntime(["next/l4/src/targets/ssr.rs"]).matrix.lane.includes("ssr"));
+  assert.ok(planNativeRuntime(["next/l4/src/targets/vapor.rs"]).matrix.lane.includes("vapor"));
   assert.equal(planNativeRuntime(["Cargo.lock"]).matrix.lane.length, 8);
   assert.equal(
     planNativeRuntime(["shared/lib_derive/src/lib.rs"], {
-      packages: ["vize_compiler_emitter"],
+      packages: ["vize_ir_l4"],
     }).matrix.lane.length,
     8,
   );
   assert.ok(
-    planNativeRuntime(["next/emitter/tests/fixtures/selected-template-dom-vue-3.5.35.json"], {
-      packages: ["vize_compiler_emitter"],
+    planNativeRuntime(["next/l4/tests/fixtures/selected-template-dom-vue-3.5.35.json"], {
+      packages: ["vize_ir_l4"],
     }).matrix.lane.includes("selected-template"),
   );
 });

@@ -6,47 +6,19 @@
 #[cfg(not(target_arch = "wasm32"))]
 use super::corsa_session_pool::CorsaSessionPool;
 use super::script_rules::ActiveScriptRules;
-use crate::{
-    diagnostic::{HelpLevel, LintDiagnostic, Severity},
-    preset::LintPreset,
-    rule::RuleRegistry,
-    rules::musea::PreferDesignTokensConfig,
-};
+use crate::{preset::LintPreset, registry::RuleRegistry, rules::musea::PreferDesignTokensConfig};
 use std::path::PathBuf;
 #[cfg(not(target_arch = "wasm32"))]
 use std::sync::Mutex;
 use vize_ast::options::CustomElementMatcher;
 use vize_i18n::Locale;
+use vize_linter_rule::{
+    diagnostic::{HelpLevel, Severity},
+    lint_result::LintResult,
+};
 use vize_shared_lib::{FxHashMap, FxHashSet, String};
 
 mod constructors;
-
-/// Lint result for a single file.
-#[derive(Debug, Clone)]
-pub struct LintResult {
-    /// Filename that was linted.
-    pub filename: String,
-    /// Collected diagnostics.
-    pub diagnostics: Vec<LintDiagnostic>,
-    /// Number of errors.
-    pub error_count: usize,
-    /// Number of warnings.
-    pub warning_count: usize,
-}
-
-impl LintResult {
-    /// Check if there are any errors.
-    #[inline]
-    pub fn has_errors(&self) -> bool {
-        self.error_count > 0
-    }
-
-    /// Check if there are any diagnostics.
-    #[inline]
-    pub fn has_diagnostics(&self) -> bool {
-        !self.diagnostics.is_empty()
-    }
-}
 
 /// Main linter struct.
 ///
@@ -179,7 +151,7 @@ impl Linter {
 
     /// Register an extra rule if the active preset did not already include it.
     #[inline]
-    pub fn with_rule(mut self, rule: Box<dyn crate::rule::Rule>) -> Self {
+    pub fn with_rule(mut self, rule: Box<dyn vize_linter_rule::rule::Rule>) -> Self {
         let rule_name = rule.meta().name;
         if is_type_rule(rule_name) {
             self.type_aware_enabled = true;
@@ -247,7 +219,7 @@ impl Linter {
     #[inline]
     pub fn with_run_scoped_type_sources(mut self) -> Self {
         self.type_sources = Some(TypeSources::Owned(Box::new(
-            super::run_type_sources::RunTypeSources::for_current_dir(),
+            vize_linter_rule::type_sources::RunTypeSources::for_current_dir(),
         )));
         self
     }
@@ -262,7 +234,9 @@ impl Linter {
 
     /// The disk view imported macro types resolve against, when shared.
     #[inline]
-    pub(crate) fn run_type_sources(&self) -> Option<&super::run_type_sources::RunTypeSources> {
+    pub(crate) fn run_type_sources(
+        &self,
+    ) -> Option<&vize_linter_rule::type_sources::RunTypeSources> {
         self.type_sources.as_ref().map(TypeSources::get)
     }
 
@@ -271,9 +245,13 @@ impl Linter {
     pub(crate) fn macro_type_resolution<'a>(
         &'a self,
         filename: &'a str,
-    ) -> Option<super::engine::MacroTypeResolution<'a>> {
-        self.has_resolved_macro_type_demand()
-            .then(|| super::engine::MacroTypeResolution::new(self.run_type_sources(), filename))
+    ) -> Option<vize_linter_rule::descriptor_analysis::MacroTypeResolution<'a>> {
+        self.has_resolved_macro_type_demand().then(|| {
+            vize_linter_rule::descriptor_analysis::MacroTypeResolution::new(
+                self.run_type_sources(),
+                filename,
+            )
+        })
     }
 
     /// [`Self::macro_type_resolution`] for an SFC whose script setup may declare
@@ -285,7 +263,7 @@ impl Linter {
         &'a self,
         descriptor: &vize_compiler_sfc::SfcDescriptor<'_>,
         filename: &'a str,
-    ) -> Option<super::engine::MacroTypeResolution<'a>> {
+    ) -> Option<vize_linter_rule::descriptor_analysis::MacroTypeResolution<'a>> {
         self.macro_type_resolution(filename)
             .filter(|_| descriptor_may_have_typed_macros(descriptor))
     }
@@ -330,9 +308,21 @@ impl Linter {
         &self.registry
     }
 
+    /// Run `rule` in the place of the script rule called `name`.
+    #[cfg(any(test, feature = "test-support"))]
+    #[doc(hidden)]
+    pub fn with_script_rule_override(
+        mut self,
+        name: &'static str,
+        rule: Box<dyn crate::rules::script::ScriptRule>,
+    ) -> Self {
+        self.script_rule_overrides.insert(name, rule);
+        self
+    }
+
     /// Get all registered rules.
     #[inline]
-    pub fn rules(&self) -> &[Box<dyn crate::rule::Rule>] {
+    pub fn rules(&self) -> &[Box<dyn vize_linter_rule::rule::Rule>] {
         self.registry.rules()
     }
 
@@ -345,12 +335,12 @@ impl Linter {
     /// The enabled markup rules among the first `count` registry rules that
     /// `keep` admits, at their registry ranks: one [`MarkupRules`] walk's input.
     ///
-    /// [`MarkupRules`]: crate::markup::MarkupRules
+    /// [`MarkupRules`]: vize_linter_rule::markup::MarkupRules
     pub(crate) fn markup_rules(
         &self,
         count: usize,
-        keep: impl Fn(&'static str, &dyn crate::rule::Rule) -> bool,
-    ) -> vize_shared_lib::SmallVec<[crate::markup::RankedMarkupRule<'_>; 96]> {
+        keep: impl Fn(&'static str, &dyn vize_linter_rule::rule::Rule) -> bool,
+    ) -> vize_shared_lib::SmallVec<[vize_linter_rule::markup::RankedMarkupRule<'_>; 96]> {
         self.registry
             .rules()
             .iter()
@@ -360,7 +350,7 @@ impl Linter {
             .filter(|(_, (rule, name))| self.is_rule_enabled(name) && keep(name, rule.as_ref()))
             .filter_map(|(rank, (rule, _))| {
                 rule.as_markup_rule()
-                    .map(|rule| crate::markup::RankedMarkupRule::new(rank, rule))
+                    .map(|rule| vize_linter_rule::markup::RankedMarkupRule::new(rank, rule))
             })
             .collect()
     }
@@ -371,7 +361,7 @@ impl Linter {
         &self,
         count: usize,
         names: &'static [&'static str],
-    ) -> vize_shared_lib::SmallVec<[crate::markup::RankedMarkupRule<'_>; 96]> {
+    ) -> vize_shared_lib::SmallVec<[vize_linter_rule::markup::RankedMarkupRule<'_>; 96]> {
         let rules = self.registry.rules();
         let rule_names = self.rule_names();
         self.registry
@@ -386,7 +376,7 @@ impl Linter {
             })
             .filter_map(|rank| {
                 let rule = rules.get(rank)?.as_markup_rule()?;
-                Some(crate::markup::RankedMarkupRule::new(rank, rule))
+                Some(vize_linter_rule::markup::RankedMarkupRule::new(rank, rule))
             })
             .collect()
     }
@@ -446,12 +436,12 @@ pub(crate) fn descriptor_may_have_typed_macros(
 
 /// A linter's disk view for imported macro types: its own, or one its run shares.
 pub(crate) enum TypeSources {
-    Owned(Box<super::run_type_sources::RunTypeSources>),
-    Shared(&'static super::run_type_sources::RunTypeSources),
+    Owned(Box<vize_linter_rule::type_sources::RunTypeSources>),
+    Shared(&'static vize_linter_rule::type_sources::RunTypeSources),
 }
 
 impl TypeSources {
-    fn get(&self) -> &super::run_type_sources::RunTypeSources {
+    fn get(&self) -> &vize_linter_rule::type_sources::RunTypeSources {
         match self {
             Self::Owned(sources) => sources,
             Self::Shared(sources) => sources,
@@ -463,12 +453,12 @@ impl TypeSources {
 /// to share. While it lives it holds the process-wide type-resolution batch
 /// open, so it is only for hosts whose sources do not change while it lives:
 /// one kept in a `static` needs a process that ends with its run.
-pub struct SharedTypeSources(super::run_type_sources::RunTypeSources);
+pub struct SharedTypeSources(vize_linter_rule::type_sources::RunTypeSources);
 
 impl SharedTypeSources {
     /// A view whose relative filenames name files under the current working
     /// directory.
     pub fn for_current_dir() -> Self {
-        Self(super::run_type_sources::RunTypeSources::for_current_dir())
+        Self(vize_linter_rule::type_sources::RunTypeSources::for_current_dir())
     }
 }

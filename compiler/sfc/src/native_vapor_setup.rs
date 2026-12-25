@@ -1,14 +1,14 @@
 //! Explicit primitive setup Vue-source SFC compilation to the pinned Vapor runtime.
 //! The once-selected original SFC/File observation survives every target refusal.
 
-use vize_compiler_emitter::{
-    targets::vapor::{VaporError, emit_selected_setup_component},
-    write::{EmitDocument, LinkSink, NoLinks, Recorded},
-};
 use vize_ir_l1_to_l2::native_file::{
     NativeSelectedSetupSfcObservation, NativeSelectedSfcIssue, lower_selected_setup_sfc_native,
 };
 use vize_ir_l3::decision::{DecisionBuildError, vapor::build_selected_setup_vapor_decisions};
+use vize_ir_l4::{
+    targets::vapor::{VaporError, emit_selected_setup_component},
+    write::{EmitDocument, LinkSink, NoLinks, Recorded},
+};
 use vize_shared_lib::{Allocator, String};
 
 use crate::native_vapor::NativeVaporSfcCompileOptions;

@@ -165,7 +165,7 @@ export const canonCheckCrates = [
   "compiler/template/vapor",
   "compiler/template/vdom",
   "inspector/core",
-  "next/emitter",
+  "next/l4",
   "next/l1",
   "next/l1_to_l2",
   "next/l2",

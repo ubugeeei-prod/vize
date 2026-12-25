@@ -6,7 +6,7 @@ use oxc_ast_visit::{Visit, walk};
 use oxc_span::GetSpan;
 use vize_semantic::sfc::SfcDescriptor;
 
-use crate::linter::sfc_scripts::lint_scripts;
+use vize_linter_rule::script_parses::lint_scripts;
 
 #[derive(Clone, Copy, Default)]
 pub(crate) struct Projections {

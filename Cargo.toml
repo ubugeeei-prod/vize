@@ -37,7 +37,9 @@ members = [
   "typechecker/session",
   "typechecker/core",
   "linter/entry/cli",
+  "linter/builtin_rules",
   "linter/core",
+  "linter/rule",
   "formatter/entry/cli",
   "formatter/core",
   "gallery/core",
@@ -49,7 +51,7 @@ members = [
   "next/l1_to_l2",
   "next/l2_to_l3",
   "next/l1",
-  "next/emitter",
+  "next/l4",
   "shared/lib",
   "tui/core",
   "inspector/doctor",
@@ -107,7 +109,9 @@ vize_cli_shared = { path = "cli/shared", version = "=0.474.0" }
 vize_typechecker_input = { path = "typechecker/input", version = "=0.474.0" }
 vize_typechecker_resolver = { path = "typechecker/resolver", version = "=0.474.0" }
 vize_typechecker_cli = { path = "typechecker/entry/cli", version = "=0.474.0" }
+vize_linter_builtin_rules = { path = "linter/builtin_rules", version = "=0.474.0" }
 vize_linter_cli = { path = "linter/entry/cli", version = "=0.474.0" }
+vize_linter_rule = { path = "linter/rule", version = "=0.474.0" }
 vize_formatter_cli = { path = "formatter/entry/cli", version = "=0.474.0" }
 vize_compiler_cli = { path = "compiler/entry/cli", version = "=0.474.0" }
 vize_content_mapper_server = { path = "content_mapper/server", version = "=0.474.0" }
@@ -133,7 +137,7 @@ vize_ir_l2 = { path = "next/l2", version = "=0.474.0" }
 vize_ir_l3 = { path = "next/l3", version = "=0.474.0" }
 vize_ir_l1_to_l2 = { path = "next/l1_to_l2", version = "=0.474.0" }
 vize_ir_l2_to_l3 = { path = "next/l2_to_l3", version = "=0.474.0" }
-vize_compiler_emitter = { path = "next/emitter", version = "=0.474.0" }
+vize_ir_l4 = { path = "next/l4", version = "=0.474.0" }
 
 # OXC dependencies (pinned to a specific upstream revision for reproducibility)
 oxc_parser = { package = "vize_oxc_parser", version = "=0.474.0", path = ".x/upstream/forks/oxc_parser" }

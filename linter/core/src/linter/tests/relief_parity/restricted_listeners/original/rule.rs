@@ -1,9 +1,9 @@
 //! `vue/no-restricted-v-on`.
 
-use crate::context::LintContext;
-use crate::diagnostic::Severity;
-use crate::rule::{Rule, RuleCategory, RuleMeta};
 use vize_ast::{DirectiveNode, ElementNode, ExpressionNode, PropNode, RootNode};
+use vize_linter_rule::context::LintContext;
+use vize_linter_rule::diagnostic::Severity;
+use vize_linter_rule::rule::{Rule, RuleCategory, RuleMeta};
 use vize_shared_lib::config::{RestrictedVOn, RestrictedVOnSpec};
 use vize_shared_lib::{String, cstr};
 

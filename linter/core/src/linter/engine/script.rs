@@ -1,8 +1,9 @@
 use vize_shared_lib::ToCompactString;
 
-use crate::diagnostic::Severity;
 use crate::linter::PendingLintResult;
-use crate::linter::config::{LintResult, Linter};
+use crate::linter::config::Linter;
+use vize_linter_rule::diagnostic::Severity;
+use vize_linter_rule::lint_result::LintResult;
 
 impl Linter {
     /// Lint a plain JavaScript/TypeScript module with script-level rules.
@@ -29,14 +30,14 @@ impl Linter {
             &mut result,
         );
         let suppression = (!self.no_inline_config)
-            .then(|| crate::context::ScriptSuppression::scan(source, filename))
+            .then(|| vize_linter_rule::context::ScriptSuppression::scan(source, filename))
             .flatten();
         self.finish_script_result(suppression.as_ref(), result)
     }
 
     pub(super) fn finish_script_result(
         &self,
-        suppression: Option<&crate::context::ScriptSuppression>,
+        suppression: Option<&vize_linter_rule::context::ScriptSuppression>,
         mut result: PendingLintResult,
     ) -> LintResult {
         if !self.no_inline_config

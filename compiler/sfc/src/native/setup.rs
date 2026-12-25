@@ -1,14 +1,14 @@
 //! Same original SFC custody supplies script and render fragments together.
 
 use super::NativeSfcCompileError;
-use vize_compiler_emitter::{
+use vize_ir_l1_to_l2::native_file::NativeSfc;
+use vize_ir_l2::lang::js::VueSetup;
+use vize_ir_l3::decision::dom::vue::build_vue_render_decisions;
+use vize_ir_l4::{
     module::{ModuleParts, ScriptPart, setup::emit_setup},
     targets::dom::emit_vue,
     write::LinkSink,
 };
-use vize_ir_l1_to_l2::native_file::NativeSfc;
-use vize_ir_l2::lang::js::VueSetup;
-use vize_ir_l3::decision::dom::vue::build_vue_render_decisions;
 
 pub(super) fn emit<L: LinkSink>(
     admitted: &NativeSfc<'_, '_>,

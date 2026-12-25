@@ -1,6 +1,6 @@
 use super::*;
-use vize_compiler_emitter::targets::dom::DomErrorKind;
 use vize_ir_l3::decision::dom::DomUnsupported;
+use vize_ir_l4::targets::dom::DomErrorKind;
 
 #[test]
 fn generated_alias_prefixes_keep_the_earliest_owned_resolution_refusal() {

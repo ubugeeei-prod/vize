@@ -1,0 +1,8 @@
+---
+source: linter/builtin_rules/src/css.rs
+expression: stripped.as_str()
+---
+.foo { color: red; } 
+.bar { color: blue !important; }
+/* regular comment */
+        .baz { color: green; }

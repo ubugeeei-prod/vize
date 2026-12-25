@@ -6,11 +6,12 @@ mod sfc;
 mod tests;
 
 use super::super::{
-    config::{LintResult, Linter},
+    config::Linter,
     corsa_session::CorsaTypeAwareSession,
     native_type_aware::{self, PreparedSfc, TypeAwareFailure, plain_module::PreparedPlainModule},
 };
-use crate::context::ScriptSuppression;
+use vize_linter_rule::context::ScriptSuppression;
+use vize_linter_rule::lint_result::LintResult;
 use vize_shared_lib::{String, ToCompactString};
 
 /// Owned lint work; parsing arenas are released before checker publication.

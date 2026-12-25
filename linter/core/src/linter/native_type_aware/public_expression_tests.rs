@@ -9,10 +9,10 @@ use serde_json::{Value, json};
 use vize_shared_lib::ToCompactString;
 
 use super::{lint_sfc_with_corsa, tests::corsa_available};
+use crate::rules::opinionated::type_aware::NoUnsafeTemplateBinding;
 use crate::{
     LintPreset, LintResult, Linter,
     output::{OutputFormat, format_results},
-    rules::opinionated::type_aware::NoUnsafeTemplateBinding,
 };
 
 const INITIAL: &str = include_str!(
@@ -200,7 +200,7 @@ fn inert_script_markers_remain_complete_in_the_checker_document() {
     let script = descriptor.script_setup.as_ref().expect("setup");
     let allocator = vize_shared_lib::Allocator::new();
     let (_, errors) = vize_parser::parse(&allocator, template.content.as_ref());
-    let l2 = crate::markup::LintL2Template::lower(&allocator, template.content.as_ref());
+    let l2 = vize_linter_rule::markup::LintL2Template::lower(&allocator, template.content.as_ref());
     assert_eq!(
         super::slot_binding_tests::whole_parser_errors(&errors),
         super::slot_binding_tests::expected_parser_notices(

@@ -29,7 +29,7 @@
       "vize_ir_l1": ["diagnostic-edit-selection", "ir-views", "program-snapshot"],
       "vize_ir_l2": ["composed-template-analysis", "ir-views"],
       "vize_ir_l3": [],
-      "vize_compiler_emitter": ["legacy-differential", "typescript"],
+      "vize_ir_l4": ["legacy-differential", "typescript"],
       "vize_ir_l1_to_l2": ["ir-views"],
       "vize_ir_l2_to_l3": [],
       "vize_parser": [],
@@ -93,7 +93,7 @@
       "profiles": [7045743194603342234],
       "rustflags": [["-Clink-arg=--ld-path=/home/runner/work/_temp/wild-install/wild"]]
     },
-    "vize_compiler_emitter": {
+    "vize_ir_l4": {
       "features": ["legacy-differential", "typescript"],
       "fingerprints": 1,
       "profiles": [7045743194603342234],

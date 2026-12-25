@@ -58,4 +58,4 @@ Then run `vp run lint`.
 - [Ecosystem and Nuxt rules](../ecosystem.md)
 - [Rule options](../options.md)
 - [All rules](../all.md)
-- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/ecosystem/tailwind/no_unknown_classes.rs)
+- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/builtin_rules/src/ecosystem/tailwind/no_unknown_classes.rs)

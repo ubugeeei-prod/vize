@@ -7,10 +7,10 @@ use vize_atelier_core::options::{
     TemplateSyntaxMode, TransformOptions, WhitespaceStrategy,
 };
 use vize_atelier_core::walk_probe::WalkCounts;
-use vize_compiler_emitter::targets::dom::artifact::{
+use vize_ir_l1_to_l2::LegacyCaps;
+use vize_ir_l4::targets::dom::artifact::{
     BindingKind, BindingTable, DomEmitMode, DomEmitOptions, DomEmitSections, EmitError,
 };
-use vize_ir_l1_to_l2::LegacyCaps;
 use vize_shared_lib::dump::capture::NoCapture;
 use vize_shared_lib::profiler::{active_profiler_is_enabled, with_active_profiler};
 use vize_shared_lib::{Allocator, profile};
@@ -280,7 +280,7 @@ pub(super) fn emit_l2(
 ) -> Result<CodegenResultWithSections, EmitError> {
     let caps = dom_compat_caps(dialect, options.prefix_identifiers);
     let emit = if active_profiler_is_enabled() {
-        let observed = vize_compiler_emitter::targets::dom::artifact::emit_dom_source_observed_with_options_captured_slot_scope_environment_and_syntax(
+        let observed = vize_ir_l4::targets::dom::artifact::emit_dom_source_observed_with_options_captured_slot_scope_environment_and_syntax(
             allocator,
             source,
             caps,
@@ -294,7 +294,7 @@ pub(super) fn emit_l2(
         record_l2_budget(observed.budget, pre_s2_walks);
         observed.emit
     } else {
-        vize_compiler_emitter::targets::dom::artifact::emit_dom_source_with_options_captured_slot_scope_environment_and_syntax(
+        vize_ir_l4::targets::dom::artifact::emit_dom_source_with_options_captured_slot_scope_environment_and_syntax(
             allocator,
             source,
             caps,
@@ -367,7 +367,7 @@ const fn l2_binding_kind(kind: BindingType) -> BindingKind {
 }
 
 pub(super) fn record_l2_budget(
-    budget: vize_compiler_emitter::targets::dom::artifact::DomEmitBudget,
+    budget: vize_ir_l4::targets::dom::artifact::DomEmitBudget,
     pre_s2_walks: Option<WalkCounts>,
 ) {
     with_active_profiler(|profiler| {

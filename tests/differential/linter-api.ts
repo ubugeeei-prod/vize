@@ -55,7 +55,7 @@ function snapshotBody(bytes: Buffer) {
 }
 
 const CURRENT_REPORT_SOURCES = new Set([
-  "00c6dc52fb455740ec661324f37363e668ca26baf44b165cd19368f0319904ae",
+  "f84184ceff464b157672cc383be9a6d37814e99af33cd5a24faf604653093364",
   // CLI terminal reports opt into public URLs; structured and library reports retain paths.
   "a1af296dfa8821fe2a3382c47fdfeb7daf721ab6452074d060a8d7679821dd7e",
   "a7ce0e286f170bc397974ac2900a5bbdf4ec7e15feb614132d6c633e36b9e85f",

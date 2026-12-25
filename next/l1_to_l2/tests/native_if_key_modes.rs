@@ -16,10 +16,10 @@ use std::fmt::Write;
 
 use sha2::{Digest, Sha256};
 use toml::Value;
-use vize_compiler_emitter::targets::dom::artifact::{
+use vize_ir_l1_to_l2::exemptions;
+use vize_ir_l4::targets::dom::artifact::{
     DomEmitMode, DomEmitOptions, EmitError, emit_dom_with_options,
 };
-use vize_ir_l1_to_l2::exemptions;
 use vize_shared_lib::Span;
 use vize_shared_lib::diag::{Diagnostic, Stage};
 

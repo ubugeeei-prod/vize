@@ -45,13 +45,13 @@
       "byteIdentical": true
     },
     {
-      "path": "linter/core/src/rules/css.rs",
+      "path": "linter/builtin_rules/src/css.rs",
       "sourceArtifactSHA256": "2ef4a1692fac24e0f9cbe0b0f7757173e65e19c142741c4d2111b5d3aaaaab6a",
       "actualMainSHA256": "2ef4a1692fac24e0f9cbe0b0f7757173e65e19c142741c4d2111b5d3aaaaab6a",
       "byteIdentical": true
     },
     {
-      "path": "linter/core/src/rules/a11y/no_redundant_roles.rs",
+      "path": "linter/builtin_rules/src/a11y/no_redundant_roles.rs",
       "sourceArtifactSHA256": "6124fbcee66c0e4800248132de36e8da163ef0066739fa5ce2117a7afe08090c",
       "actualMainSHA256": "6124fbcee66c0e4800248132de36e8da163ef0066739fa5ce2117a7afe08090c",
       "byteIdentical": true

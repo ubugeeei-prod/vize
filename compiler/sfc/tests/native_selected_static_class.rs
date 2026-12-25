@@ -3,11 +3,11 @@ mod native_selected_static_class {
     mod history_successor;
 }
 
-use vize_compiler_emitter::write::EmitDocument;
 use vize_compiler_sfc::{
     NativeScopedSsrSfcCompileOptions, NativeSelectedSfcDomOptions, NativeSsrSfcCompileOptions,
     compile_native_scoped_ssr_sfc, compile_native_selected_sfc_dom, compile_native_ssr_sfc,
 };
+use vize_ir_l4::write::EmitDocument;
 use vize_shared_lib::Allocator;
 
 fn prepared(code: &str, target: &str) -> String {

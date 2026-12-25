@@ -1,10 +1,11 @@
 //! `Linter::lint_markup`: one entry for every L2 markup artifact.
 
 use crate::linter::{LintResult, Linter};
-use crate::markup::L2Markup;
-use crate::rule::RuleRegistry;
-use crate::rules::{a11y::ImgAlt, vue::NoMultiSpaces};
+use crate::registry::RuleRegistry;
+use crate::rules::a11y::ImgAlt;
+use crate::rules::vue::NoMultiSpaces;
 use vize_compiler_jsx::JsxLang;
+use vize_linter_rule::markup::L2Markup;
 use vize_shared_lib::Allocator;
 
 fn linter() -> Linter {

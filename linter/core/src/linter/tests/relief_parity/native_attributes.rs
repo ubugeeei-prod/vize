@@ -1,12 +1,13 @@
 //! Actual native attribute callbacks keep complete configured output packets.
 
 use super::linter;
-use crate::native::template::NativeTemplateLintRefusal as Refusal;
-use crate::rule::{Rule, RuleRegistry};
+use crate::registry::RuleRegistry;
 use crate::rules::html::DeprecatedAttr;
 use crate::rules::opinionated::vue::NoInlineStyle;
 use crate::rules::vapor::NoInlineTemplate;
 use crate::{HelpLevel, Linter, Locale, Severity};
+use vize_linter_rule::native::template::NativeTemplateLintRefusal as Refusal;
+use vize_linter_rule::rule::Rule;
 
 fn family() -> Vec<Box<dyn Rule>> {
     vec![Box::new(NoInlineStyle), Box::new(DeprecatedAttr)]

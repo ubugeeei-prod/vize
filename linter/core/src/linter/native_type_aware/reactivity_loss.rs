@@ -5,7 +5,6 @@ use super::document::TypeAwareDocument;
 use super::{
     LintResult, Linter, RULE_NO_REACTIVITY_LOSS, markers::marker_insert_offset, push_warning,
 };
-use crate::diagnostic::LintDiagnostic;
 use oxc_allocator::Allocator as OxcAllocator;
 use oxc_ast::ast::{
     Argument, ArrowFunctionExpression, BindingPattern, CallExpression, ChainElement, Expression,
@@ -23,6 +22,7 @@ use oxc_ast_visit::{
 use oxc_parser::Parser as OxcParser;
 use oxc_span::SourceType;
 use oxc_syntax::scope::ScopeFlags;
+use vize_linter_rule::diagnostic::LintDiagnostic;
 use vize_semantic::{
     reactivity::{ReactivityLoss, ReactivityLossKind},
     script_parser::ScriptParseResult,
