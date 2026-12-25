@@ -974,7 +974,7 @@
     "tests/tooling/support/native-beta-dto/beta-attached-route.ts": {
       "from": "tests/tooling/support/native-beta-dto/beta-attached-route.ts",
       "before": "7d33887fc9781e8cbb0df4b8006a5917be91e4d6d92713ecd10c21109672c563",
-      "after": "870a82b87529497b68d3fd94ce0a2d27767a0ac56d19e88cc0d7c021f000d5e0"
+      "after": "7ec4247dd48b41e91883ff84f006614386c789bde12ce86eaab35f70a2a074d7"
     },
     "tests/tooling/support/native-beta-dto/prepare-role.ts": {
       "from": "tests/tooling/support/native-beta-dto/prepare-role.ts",
