@@ -111,6 +111,7 @@ fn assert_registered_equal(left: &RegisteredFile, right: &RegisteredFile) {
         passthrough_files,
         diagnostics,
         unchecked_javascript,
+        observes_javascript_twins,
         typed_router_import,
         empty_module_exports,
         module_exports,
@@ -131,6 +132,7 @@ fn assert_registered_equal(left: &RegisteredFile, right: &RegisteredFile) {
     assert_eq!(passthrough_files, &right.passthrough_files);
     assert_debug_equal(diagnostics, &right.diagnostics);
     assert_eq!(unchecked_javascript, &right.unchecked_javascript);
+    assert_eq!(observes_javascript_twins, &right.observes_javascript_twins);
     assert_eq!(typed_router_import, &right.typed_router_import);
     assert_eq!(empty_module_exports, &right.empty_module_exports);
     assert_eq!(module_exports, &right.module_exports);
