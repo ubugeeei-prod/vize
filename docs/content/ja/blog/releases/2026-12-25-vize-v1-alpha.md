@@ -87,7 +87,8 @@ bun check --no-script --runExternalCode
 ```
 
 create-vue のようにルートの `tsconfig.json` が `references` だけを持つ構成では，ルートはファイルを 1 つもチェックせず，
-参照先のプロジェクトはルートの mapper を引き継ぎません．`contentMappers` は `tsconfig.app.json` に書き，
+参照先のプロジェクトはルートの設定を引き継ぎません．`contentMappers` と，Vue 2.7 なら `vueCompilerOptions.target` も，
+`tsconfig.app.json` かそれが `extends` するベースの設定に書き，
 `tsc -b --runExternalCode` か `tsc --runExternalCode --noEmit -p tsconfig.app.json` で実行してください．
 詳しくは [content mapper のガイド](../../guide/content-mapper.md)にあります．
 
