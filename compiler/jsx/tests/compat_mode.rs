@@ -342,3 +342,32 @@ fn native_under_vapor_is_not_diagnosed() {
         Vec::<String>::new()
     );
 }
+
+#[test]
+fn babel_v_text_keeps_empty_and_whitespace_literals() {
+    let allocator = vize_shared_lib::Allocator::new();
+    let config = JsxCompileConfig {
+        compat: JsxCompatMode::Babel,
+        default_mode: JsxOutputMode::Vdom,
+        ..Default::default()
+    };
+    for (value, expected) in [
+        ("\"\"", "textContent: \"\""),
+        ("\"  \"", "textContent: \"  \""),
+        ("{\"\"}", "textContent: \"\""),
+        ("{\"  \"}", "textContent: \"  \""),
+    ] {
+        let source = format!("const A = () => <div v-text={value}/>;");
+        let out = compile_jsx(&allocator, &source, JsxLang::Jsx, &config);
+        assert!(
+            out.diagnostics.is_empty(),
+            "{source}: {:?}",
+            out.diagnostics
+        );
+        assert!(
+            out.module_code().contains(expected),
+            "{}",
+            out.module_code()
+        );
+    }
+}
