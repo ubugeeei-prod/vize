@@ -7,6 +7,7 @@ import { compilerMacrosApp, requireVizeAndCorsaBins } from "../../_helpers/apps.
 import { assertSnapshot } from "../../_helpers/snapshot.ts";
 import { retainSnapshotObservation } from "../../_helpers/check-snapshot-successors.ts";
 import { readPublicSlotSnapshotSuccessor } from "../../_helpers/check-snapshot-public-slots.ts";
+import { readSharedNamespaceSnapshotSuccessor } from "../../_helpers/check-snapshot-shared-namespace.ts";
 import {
   runVizeCheckJsonWithReceipt,
   stringifyDiagnosticSnapshot,
@@ -17,7 +18,7 @@ const SNAPSHOT_DIR = path.join(__dirname, "__snapshots__");
 const app = compilerMacrosApp;
 const qualifiedEmitProps = 'import("vize:virtual-ts").__EmitProps<';
 // Ref shadows name the shared unwrap alias directly (#12431).
-const qualifiedTemplateRefUnwrap = 'import("vize:virtual-ts").$TemplateRefUnwrap';
+const qualifiedTemplateRefUnwrap = "__vize_shared.$TemplateRefUnwrap";
 const previousReceipt = {
   emitHelperFiles: [
     "src/DefineEmitsMethodInterface.vue",
@@ -38,10 +39,10 @@ const previousReceipt = {
   ],
 } as const;
 const snapshotRepoRoot = path.resolve(__dirname, "../../..");
-const currentSnapshot = readPublicSlotSnapshotSuccessor(
+const currentSnapshot = readSharedNamespaceSnapshotSuccessor(
   snapshotRepoRoot,
   "compiler-macros",
-  previousReceipt,
+  readPublicSlotSnapshotSuccessor(snapshotRepoRoot, "compiler-macros", previousReceipt),
 );
 const currentReceipt = currentSnapshot.receipt;
 

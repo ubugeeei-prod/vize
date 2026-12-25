@@ -7,6 +7,7 @@ import { stylePreprocessorsApp, requireVizeAndCorsaBins } from "../../_helpers/a
 import { assertSnapshot } from "../../_helpers/snapshot.ts";
 import { retainSnapshotObservation } from "../../_helpers/check-snapshot-successors.ts";
 import { readDisplayNameSnapshotSuccessor } from "../../_helpers/check-snapshot-display-names.ts";
+import { readSharedNamespaceSnapshotSuccessor } from "../../_helpers/check-snapshot-shared-namespace.ts";
 import {
   runVizeCheckJsonWithReceipt,
   stringifyDiagnosticSnapshot,
@@ -16,7 +17,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SNAPSHOT_DIR = path.join(__dirname, "__snapshots__");
 const app = stylePreprocessorsApp;
 // Ref shadows name the shared unwrap alias directly (#12431).
-const qualifiedTemplateRefUnwrap = 'import("vize:virtual-ts").$TemplateRefUnwrap';
+const qualifiedTemplateRefUnwrap = "__vize_shared.$TemplateRefUnwrap";
 const previousReceipt = {
   helperHoistProvenance: "#11049 / ac442c78c8dda5dd05ee3c30049fa2d970bd9bc1",
   // Regenerated at the shared-unwrap head: every diagnostic field is unchanged; only
@@ -31,10 +32,10 @@ const previousReceipt = {
   ],
 } as const;
 const snapshotRepoRoot = path.resolve(__dirname, "../../..");
-const currentSnapshot = readDisplayNameSnapshotSuccessor(
+const currentSnapshot = readSharedNamespaceSnapshotSuccessor(
   snapshotRepoRoot,
   "style-preprocessors",
-  previousReceipt,
+  readDisplayNameSnapshotSuccessor(snapshotRepoRoot, "style-preprocessors", previousReceipt),
 );
 const currentReceipt = currentSnapshot.receipt;
 

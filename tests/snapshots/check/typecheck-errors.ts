@@ -8,6 +8,7 @@ import { typecheckErrorsApp, requireVizeAndCorsaBins } from "../../_helpers/apps
 import { assertSnapshot } from "../../_helpers/snapshot.ts";
 import { retainSnapshotObservation } from "../../_helpers/check-snapshot-successors.ts";
 import { readPublicSlotSnapshotSuccessor } from "../../_helpers/check-snapshot-public-slots.ts";
+import { readSharedNamespaceSnapshotSuccessor } from "../../_helpers/check-snapshot-shared-namespace.ts";
 import {
   runVizeCheckJsonWithReceipt,
   stringifyDiagnosticSnapshot,
@@ -19,7 +20,7 @@ const SNAPSHOT_DIR = path.join(__dirname, "__snapshots__");
 const app = typecheckErrorsApp;
 const qualifiedEmitProps = 'import("vize:virtual-ts").__EmitProps<';
 // Ref shadows name the shared unwrap alias directly (#12431).
-const qualifiedTemplateRefUnwrap = 'import("vize:virtual-ts").$TemplateRefUnwrap';
+const qualifiedTemplateRefUnwrap = "__vize_shared.$TemplateRefUnwrap";
 const previousReceipt = {
   diagnosticSha256: "6b8cd236559e23b4795f404049af0ed5d6b3b9748b28fdd5867b74ebc3d43eef",
   emitHelperFiles: ["src/DefineEmitsMethodInterfaceError.vue", "src/EmitArgsMismatch.vue"],
@@ -71,10 +72,10 @@ const previousReceipt = {
   ],
 } as const;
 const snapshotRepoRoot = path.resolve(__dirname, "../../..");
-const currentSnapshot = readPublicSlotSnapshotSuccessor(
+const currentSnapshot = readSharedNamespaceSnapshotSuccessor(
   snapshotRepoRoot,
   "typecheck-errors",
-  previousReceipt,
+  readPublicSlotSnapshotSuccessor(snapshotRepoRoot, "typecheck-errors", previousReceipt),
 );
 const currentReceipt = currentSnapshot.receipt;
 

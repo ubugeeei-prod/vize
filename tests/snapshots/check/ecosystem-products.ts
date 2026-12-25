@@ -22,9 +22,9 @@ import {
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const SNAPSHOT_DIR = path.join(__dirname, "__snapshots__");
 const app = ecosystemProductsApp;
-const qualifiedEmitProps = 'import("vize:virtual-ts").__EmitProps<';
+const qualifiedEmitProps = "__vize_shared.__EmitProps<";
 // Ref shadows name the shared unwrap alias directly (#12431).
-const qualifiedTemplateRefUnwrap = 'import("vize:virtual-ts").$TemplateRefUnwrap';
+const qualifiedTemplateRefUnwrap = "__vize_shared.$TemplateRefUnwrap";
 const previousReceipt = {
   diagnosticSha256: "a9f9ae0f2bbee8294ebd92d300895cf772c49b7f62c20d9018a3d3435d2125dc",
   emitHelperFiles: [],
