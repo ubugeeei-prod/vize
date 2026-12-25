@@ -776,6 +776,16 @@
       "before": "c28114f6926486fd6beb846592bc48f1fb448423a61157803e91fc3f0a49be4f",
       "after": "3bfa946c26d4e9e8f939ebdd0a91954731c5d505d66c2d2479bd64e72e7283b9"
     },
+    "linter/builtin_rules/src/script/registry/names.rs": {
+      "from": "crates/vize_patina/src/linter/script_rules/registry/names.rs",
+      "before": "8bfa733dd013aaa45096f60338cb2598c1b8ad1716e4a58c4aad0504736f742b",
+      "after": "0fcd2f0a3be25f848395d300704c0766a3267af3238caa0d37979b90fbb75cd2"
+    },
+    "linter/builtin_rules/src/script/registry/rules.rs": {
+      "from": "crates/vize_patina/src/linter/script_rules/registry/rules.rs",
+      "before": "18921f24c06286d36633f29593a157b62041ae826cc2c9f6b3270f7f4bd82fb1",
+      "after": "b5eb01017725d78990996980270e65e322b8f3f922d75aae794f8590795f5f00"
+    },
     "linter/builtin_rules/src/script/return_in_computed_property/snapshots/vize_linter_builtin_rules__script__return_in_computed_property__tests__invalid_block_arrow_without_return.snap": {
       "from": "crates/vize_patina/src/rules/script/return_in_computed_property/snapshots/vize_patina__rules__script__return_in_computed_property__tests__invalid_block_arrow_without_return.snap",
       "before": "8366bca389c1a7dac092c74fdfdacccce8c1a4732ac0e7dc28bdbba942f906b6",

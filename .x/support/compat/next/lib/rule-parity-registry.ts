@@ -1,5 +1,5 @@
 // Registration surfaces: which rules the dispatch paths can actually reach.
-// Every `register…(Box::new(…))` site under vize_linter/src is collected
+// Every `register…(Box::new(…))` site in the linter crates is collected
 // mechanically, and the script/css block registries are read from their own
 // name tables, so an unregistered rule surfaces instead of being assumed live.
 
@@ -7,11 +7,11 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { walkRustFiles } from "./crates.ts";
-import { PATINA_SRC } from "./rule-parity-paths.ts";
+import { PATINA_SRC, RULE_API_SRC, RULES_DIR } from "./rule-parity-paths.ts";
 import { stripRustComments } from "./rule-parity-rust-text.ts";
 import { stripRust } from "./rust-source.ts";
 
-/** Type names registered into a RuleRegistry anywhere in vize_linter/src. */
+/** Type names registered into a RuleRegistry anywhere in the linter crates. */
 export function collectRegisteredRuleTypes(): Set<string> {
   const types = new Set<string>();
   const patterns = [
@@ -20,7 +20,7 @@ export function collectRegisteredRuleTypes(): Set<string> {
     // register_if_missing(registry, Box::new(Type…))
     /register_if_missing\s*\(\s*registry\s*,\s*Box::new\s*\(\s*((?:[A-Za-z_][A-Za-z0-9_]*::)*)([A-Z][A-Za-z0-9_]*)/g,
   ];
-  for (const abs of walkRustFiles(PATINA_SRC)) {
+  for (const abs of [PATINA_SRC, RULE_API_SRC, RULES_DIR].flatMap(walkRustFiles)) {
     const stripped = stripRust(readFileSync(abs, "utf8"));
     for (const re of patterns) {
       re.lastIndex = 0;
@@ -34,14 +34,14 @@ export function collectRegisteredRuleTypes(): Set<string> {
 /** Rule names in the built-in script registry the SFC path dispatches. */
 export function collectScriptRegistryNames(): { registered: Set<string>; allCount: number } {
   const namesRs = stripRustComments(
-    readFileSync(path.join(PATINA_SRC, "linter", "script_rules", "registry", "names.rs"), "utf8"),
+    readFileSync(path.join(RULES_DIR, "script", "registry", "names.rs"), "utf8"),
   );
   const consts = new Map<string, string>();
   for (const m of namesRs.matchAll(/const\s+([A-Z_0-9]+)\s*:\s*&str\s*=\s*"([^"]+)"/g)) {
     consts.set(m[1], m[2]);
   }
   const rulesRs = stripRustComments(
-    readFileSync(path.join(PATINA_SRC, "linter", "script_rules", "registry", "rules.rs"), "utf8"),
+    readFileSync(path.join(RULES_DIR, "script", "registry", "rules.rs"), "utf8"),
   );
   const registered = new Set<string>();
   for (const m of rulesRs.matchAll(/rule_name:\s*([A-Z_0-9]+)/g)) {

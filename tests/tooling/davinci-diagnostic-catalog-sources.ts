@@ -155,7 +155,7 @@ export function parseRuleDescriptions(source: string): Array<[string, string]> {
 /** Every lint rule's name and `RuleMeta`-family English description. */
 export function parseRules(): Map<string, string> {
   const rules = new Map<string, string>();
-  for (const file of rustFiles(path.join("linter", "core", "src", "rules")).sort()) {
+  for (const file of rustFiles(path.join("linter", "builtin_rules", "src")).sort()) {
     for (const [name, description] of parseRuleDescriptions(read(file)))
       rules.set(name, description);
   }

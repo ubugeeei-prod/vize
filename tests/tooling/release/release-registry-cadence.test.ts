@@ -32,7 +32,7 @@ test("crates.io gaps of the prior tag are reported for every published crate", a
     if (crate === "vize_linter") return { kind: "query-failed", message: "HTTP 429" };
     return { kind: "published" };
   });
-  assert.equal(calls, 41);
+  assert.equal(calls, 43);
   assert.deepEqual(lagging, ["crates:vize_oxc_parser@0.510.0", "crates:vize_linter@0.510.0"]);
 });
 

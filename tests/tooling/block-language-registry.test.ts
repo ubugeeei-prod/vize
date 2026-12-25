@@ -84,7 +84,10 @@ function isTestPath(relative: string): boolean {
   const parts = relative.split("/");
   const file = parts.at(-1) ?? "";
   return (
-    parts.some((part) => part === "tests" || part === "benches" || part === "examples") ||
+    parts.some(
+      (part) =>
+        part === "tests" || part === "rule_tests" || part === "benches" || part === "examples",
+    ) ||
     file === "tests.rs" ||
     file === "test.rs" ||
     /_tests?\.rs$/.test(file) ||

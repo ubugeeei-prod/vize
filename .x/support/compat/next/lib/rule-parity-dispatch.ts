@@ -7,7 +7,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 
 import { byKey } from "./ordering.ts";
-import { PATINA_SRC } from "./rule-parity-paths.ts";
+import { PATINA_SRC, RULE_API_SRC } from "./rule-parity-paths.ts";
 import { loadPlainTypeDispatch } from "./rule-parity-plain-types.ts";
 import type { PlainTypeDispatch } from "./rule-parity-plain-types.ts";
 import { matchBraceBlock, stripRustComments } from "./rule-parity-rust-text.ts";
@@ -127,8 +127,8 @@ export function validateJsxDispatch(source: string): void {
 }
 
 export function loadDispatchModel(): DispatchModel {
-  const ruleRs = stripRust(readFileSync(path.join(PATINA_SRC, "rule.rs"), "utf8"));
-  const markupRs = stripRust(readFileSync(path.join(PATINA_SRC, "markup", "rule.rs"), "utf8"));
+  const ruleRs = stripRust(readFileSync(path.join(RULE_API_SRC, "rule.rs"), "utf8"));
+  const markupRs = stripRust(readFileSync(path.join(RULE_API_SRC, "markup", "rule.rs"), "utf8"));
   const engineRs = readFileSync(path.join(PATINA_SRC, "linter", "engine.rs"), "utf8");
   const engineStripped = stripRust(engineRs);
 

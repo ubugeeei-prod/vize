@@ -92,7 +92,9 @@ export default {
 "#;
     let result = create_linter().lint(source, 0);
     assert_eq!(result.error_count, 1);
-    insta::assert_debug_snapshot!(result.diagnostics);
+    insta::with_settings!({ prepend_module_to_snapshot => false }, {
+        insta::assert_debug_snapshot!("invalid_object_literal_data", result.diagnostics);
+    });
 }
 
 #[test]

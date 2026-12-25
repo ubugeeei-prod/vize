@@ -12,7 +12,7 @@ import { maskRustSource } from "./davinci-storage-rust-syntax.ts";
 import { rustPackageDirectory } from "../../.x/support/repository-layout.ts";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const crates = ["l1_to_l2", "l2", "l2_to_l3", "l3", "emitter"];
+const crates = ["l1_to_l2", "l2", "l2_to_l3", "l3", "l4"];
 const registryCrates = [
   "vize_shared_lib",
   "vize_ir_l1",
@@ -24,7 +24,7 @@ const registryCrates = [
 ];
 const dialectModules = new Set(["dialect", "markup", "lang", "framework", "registry"]);
 // #6829: L4 keeps one target per framework runtime.
-const frameworkTargets = new Set(["emitter/src/targets/vue2.rs", "emitter/src/targets/vue2"]);
+const frameworkTargets = new Set(["l4/src/targets/vue2.rs", "l4/src/targets/vue2"]);
 const policy =
   /\b(?:dialect|vue[0-3]|petite|quirks|LegacyCaps|LegacyDialectCapabilities|LegacyVueVersion|VueVersion|VueDialect)\b/u;
 const moduleDeclaration = /^\s*(?:pub(?:\([^)]*\))?\s+)?mod\s+\w+\s*;/gmu;
@@ -89,12 +89,12 @@ test("dialect modules, test code and module declarations are exempt; code is not
   assert.equal(isCoreFile("vize_ir_l2/src/lang/js.rs"), false);
   assert.equal(isCoreFile("vize_ir_l2/src/registry.rs"), false);
   assert.equal(isCoreFile("vize_ir_l3/src/dialect/vue2.rs"), false);
-  assert.equal(isCoreFile("emitter/src/targets/vue2/emit.rs"), false);
+  assert.equal(isCoreFile("l4/src/targets/vue2/emit.rs"), false);
   assert.equal(isCoreFile("vize_ir_l3/src/decision/tests.rs"), false);
   assert.equal(isCoreFile("vize_ir_l2/src/file/region/native/for_tests.rs"), false);
   assert.equal(isCoreFile("vize_ir_l2/src/file/tests/scope.rs"), false);
   assert.equal(isCoreFile("vize_ir_l3/src/decision.rs"), true);
-  assert.equal(isCoreFile("emitter/src/targets/ts/vue.rs"), true);
+  assert.equal(isCoreFile("l4/src/targets/ts/vue.rs"), true);
   assert.equal(referencesDialect("pub mod dialect;\nmod lang;\n"), false);
   assert.equal(referencesDialect('// vue2\nconst NAME: &str = "quirks";\n'), false);
   assert.equal(referencesDialect("#[cfg(test)]\nmod tests { use crate::dialect::vue2; }\n"), false);
