@@ -1,3 +1,3 @@
 exports[`raw hooks expose a dedicated CSS module path 1`] = `
-"{\\n  \\"requestId\\": \\"<WORKSPACE>/npm/builder/unplugin/src/test/fixtures/css-module/App.vue?vue&type=style&index=0&module&lang.module.css\\",\\n  \\"resolvedId\\": \\"<WORKSPACE>/npm/builder/unplugin/src/test/fixtures/css-module/App.vue?vue&type=style&index=0&module&lang.module.css\\",\\n  \\"loadedCss\\": \\"/n.root {/n  color: seagreen;/n}/n\\"\\n}"
+"{\\n  \\"requestId\\": \\"<WORKSPACE>/builders/unplugin/src/test/fixtures/css-module/App.vue?vue&type=style&index=0&module&lang.module.css\\",\\n  \\"resolvedId\\": \\"<WORKSPACE>/builders/unplugin/src/test/fixtures/css-module/App.vue?vue&type=style&index=0&module&lang.module.css\\",\\n  \\"loadedCss\\": \\"/n.root {/n  color: seagreen;/n}/n\\"\\n}"
 `;

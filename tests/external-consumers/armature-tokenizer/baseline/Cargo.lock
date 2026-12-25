@@ -21,7 +21,7 @@ dependencies = [
 name = "armature-tokenizer-baseline-consumer"
 version = "0.0.0"
 dependencies = [
- "vize_parser",
+ "vize_armature",
 ]
 
 [[package]]
@@ -959,7 +959,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "b6c140620e7ffbb22c2dee59cafe6084a59b5ffc27a8859a5f0d494b5d52b6be"
 
 [[package]]
-name = "vize_parser"
+name = "vize_armature"
 version = "0.429.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "02d15d4b3a3d1bd8c8ed4d15679955327e00c2cc2072a93e83fe6f5854d613a5"
@@ -974,7 +974,7 @@ dependencies = [
  "serde",
  "thiserror",
  "vize_carton",
- "vize_ast",
+ "vize_relief",
 ]
 
 [[package]]
@@ -1024,7 +1024,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "vize_ast"
+name = "vize_relief"
 version = "0.429.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "117af1d4984727e6b0d8a0a4b641f5c1b80c476e3d46253060854aa1946113d3"

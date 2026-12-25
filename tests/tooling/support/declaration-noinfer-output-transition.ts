@@ -2,9 +2,7 @@ import { recordedSource } from "../../../.x/support/compat/content-mapper/review
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
-import path from "node:path";
 
-import { repoRoot } from "../_helpers/tool-commands.ts";
 import {
   currentDefaultNativeType,
   previousDefaultNativeType,

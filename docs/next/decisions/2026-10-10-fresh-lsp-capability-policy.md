@@ -90,5 +90,5 @@ export default {
 
 Vize does not infer framework ownership from JSX syntax. If one project mixes React and Vue JSX,
 disable Vize JSX checking and use each framework's checker for those files. Vue SFC checking remains
-available. See the [fresh default qualification record](https://github.com/ubugeeei-prod/vize/blob/main/docs/davinci/decisions/2026-10-10-fresh-lsp-capability-policy.md)
+available. See the [fresh default qualification record](https://github.com/ubugeeei-prod/vize/blob/main/docs/next/decisions/2026-10-10-fresh-lsp-capability-policy.md)
 for the unchanged historical controls and remaining native gates.

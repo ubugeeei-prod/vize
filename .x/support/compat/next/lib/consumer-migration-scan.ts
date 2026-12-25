@@ -91,10 +91,7 @@ export const CONSUMERS: Scan.Consumer[] = [
     id: "linter",
     label: "Linter",
     scope: "lint command plus Patina rule engine",
-    entries: [
-      { crate: "vize_linter_command" },
-      { crate: "vize_linter" },
-    ],
+    entries: [{ crate: "vize_linter_command" }, { crate: "vize_linter" }],
   },
   {
     id: "typechecker",

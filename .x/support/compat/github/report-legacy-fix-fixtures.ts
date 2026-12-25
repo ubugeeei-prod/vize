@@ -78,7 +78,8 @@ import { readRecorded, recordedPath, roleFolderPath } from "../../role-move-sour
 const manifestPath = (product: Product) => `tests/_fixtures/differential/${product}/manifest.json`;
 
 /** The crates of the type checker; the records before the role folders know them as one. */
-const typecheckerCrate = /^(?:content_mapper\/typechecker|typechecker\/(?:client|config|generator|projector|session|typechecker))\//;
+const typecheckerCrate =
+  /^(?:content_mapper\/typechecker|typechecker\/(?:client|config|generator|projector|session|typechecker))\//;
 const typecheckerSource = (path: string): boolean =>
   typecheckerCrate.test(path) && path.split("/")[2] === "src";
 
@@ -98,7 +99,7 @@ export function legacyProducts(paths: readonly string[]): Product[] {
     else if (path.startsWith("linter/linter/")) products.add("linter");
     else if (typecheckerCrate.test(path)) products.add("typechecker");
     else if (path.startsWith("language_tools/server/")) products.add("lsp");
-    else if (/^compiler\/(?!next\/|semantic)/.test(path)) {
+    else if (path.startsWith("compiler/")) {
       products.add("compiler");
     }
   }

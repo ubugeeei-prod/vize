@@ -107,7 +107,13 @@ export const rustFeatureRows: readonly RustFeatureRow[] = [
   },
   {
     id: "declaration-products",
-    packages: ["vize_ir_l1", "vize_typechecker", "vize_typechecker_client", "vize_typechecker_session", "vize_language_server"],
+    packages: [
+      "vize_ir_l1",
+      "vize_typechecker",
+      "vize_typechecker_client",
+      "vize_typechecker_session",
+      "vize_language_server",
+    ],
     env: tsgo,
     commands: [
       "clippy -p vize_typechecker_client -p vize_typechecker_session --features vize_typechecker_session/ambient-project-declarations --lib --no-deps",
@@ -348,12 +354,7 @@ export const rustFeatureRows: readonly RustFeatureRow[] = [
   },
   {
     id: "router-projects",
-    packages: [
-      "vize_ir_l1",
-      "vize_ir_l2",
-      "vize_language_server",
-      "vize_semantic_project",
-    ],
+    packages: ["vize_ir_l1", "vize_ir_l2", "vize_language_server", "vize_semantic_project"],
     env: largeStack,
     commands: [
       "clippy -p vize_ir_l2 --features router-project-queries --lib --test router_project_queries --no-deps",
@@ -438,7 +439,13 @@ export const rustFeatureRows: readonly RustFeatureRow[] = [
   },
   {
     id: "style-modules",
-    packages: ["vize_ir_l1", "vize_typechecker", "vize_content_mapper_typechecker", "vize_linter", "vize_language_server"],
+    packages: [
+      "vize_ir_l1",
+      "vize_typechecker",
+      "vize_content_mapper_typechecker",
+      "vize_linter",
+      "vize_language_server",
+    ],
     env: largeStack,
     commands: [
       "clippy -p vize_linter --features observed-style-rules --lib --no-deps",

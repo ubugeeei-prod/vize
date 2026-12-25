@@ -28,11 +28,7 @@ const typecheckerTestRows: [string, string, number][] = [
     "test",
     3,
   ],
-  [
-    "typechecker/generator/src/virtual_ts/expressions/callback_prop_resolution_tests.rs",
-    "test",
-    3,
-  ],
+  ["typechecker/generator/src/virtual_ts/expressions/callback_prop_resolution_tests.rs", "test", 3],
 ];
 
 function typechecker() {

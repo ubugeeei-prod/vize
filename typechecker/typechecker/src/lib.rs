@@ -164,4 +164,4 @@ impl CheckResult {
 }
 
 #[cfg(feature = "authored-script-diagnostics")]
-pub use script_parse::observed::{ScriptDiagnosticProfile, ScriptDiagnosticRefusal};
+pub use vize_typechecker_generator::{ScriptDiagnosticProfile, ScriptDiagnosticRefusal};

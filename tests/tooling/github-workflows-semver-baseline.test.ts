@@ -71,7 +71,10 @@ test("every checked package that changed its name has the baseline of its last o
     recordedCrate(name),
   ]).filter(([name, before]) => name !== before);
   assert.ok(renamed.length > 0);
-  assert.deepEqual(renamedPackages.map(([name, before]) => [name, before]).sort(), renamed.sort());
+  assert.deepEqual(
+    Object.fromEntries(renamedPackages.map(([name, before]) => [name, before])),
+    Object.fromEntries(renamed),
+  );
 });
 
 test("registry failures cannot turn the first-publish baseline into a skipped check", () => {

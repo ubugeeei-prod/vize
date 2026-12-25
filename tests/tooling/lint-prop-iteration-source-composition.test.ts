@@ -2,7 +2,6 @@ import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
-import path from "node:path";
 import { test } from "node:test";
 
 interface Cell {
@@ -41,7 +40,6 @@ interface Proof {
   own?: unknown;
 }
 
-const root = path.resolve(import.meta.dirname, "../..");
 const fixture = "tests/_fixtures/ci/lint-prop-iteration-source-composition/proof.json";
 const digest = "94f8cdc93f2525a01af35976f52009599ae5491f3198fa56aea6615a7d15208e";
 const sha = (body: Buffer) => createHash("sha256").update(body).digest("hex");

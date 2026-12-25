@@ -9,10 +9,7 @@ description = "Canon - The standard of correctness for Vize type checking"
 metadata.vize.stability = "compatibility-preview"
 
 [features]
-verified-literal-assignments = [
-  "native",
-  "vize_typechecker_generator/verified-literal-assignments",
-]
+verified-literal-assignments = ["native", "vize_typechecker_generator/verified-literal-assignments"]
 original-style-bindings = [
   "native",
   "vize_typechecker_generator/original-style-bindings",

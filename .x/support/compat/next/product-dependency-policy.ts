@@ -60,11 +60,7 @@ export const initialPatinaProductAllowlist: ProductAllowlist = {
       "vize_semantic",
       "Remove Patina's inherited Canon-to-Croquis path.",
     ],
-    [
-      "vize_typechecker_generator",
-      "vize_ast",
-      "Remove Patina's inherited Canon-to-Relief path.",
-    ],
+    ["vize_typechecker_generator", "vize_ast", "Remove Patina's inherited Canon-to-Relief path."],
     ["vize_linter", "vize_parser", "Remove Patina's direct legacy Armature dependency."],
     ["vize_linter", "vize_compiler_jsx", "Remove Patina's direct legacy Atelier JSX dependency."],
     ["vize_linter", "vize_compiler_sfc", "Remove Patina's direct legacy Atelier SFC dependency."],

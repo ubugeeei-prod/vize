@@ -21,10 +21,7 @@ const declarations = ["component-checks.d.ts.txt", "shared-listener-args.d.ts.tx
   )
   .join("\n");
 const propHelpers = fs.readFileSync(
-  new URL(
-    "../../typechecker/generator/src/virtual_ts/component_prop_helpers.txt",
-    import.meta.url,
-  ),
+  new URL("../../typechecker/generator/src/virtual_ts/component_prop_helpers.txt", import.meta.url),
   "utf8",
 );
 const line = (source: string, name: string): string => {

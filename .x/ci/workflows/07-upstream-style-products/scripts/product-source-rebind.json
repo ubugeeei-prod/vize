@@ -25,7 +25,7 @@
     {
       "path": "cli/vize/Cargo.toml",
       "beforeSha256": "c1117904f12e6a298f7c6632de3f733c6667b42c5da20b8cc145f82fdda78c2f",
-      "afterSha256": "08173d50294f1a3215f912b3a8d78121f5a8e44438ef4ffb2b78d4e1c9b609b3",
+      "afterSha256": "3955b3c0b884de2472a623eba70c2c24fe31aa4db52760431dbe54ab82ba9470",
       "exactInsertion": "default-run = \"vize\"\n",
       "purpose": "Keep cargo run -p vize selecting the existing full CLI after adding a dedicated content mapper binary."
     }
@@ -40,6 +40,6 @@
     "next/l1_to_l2/src/style.rs",
     "next/l1_to_l2/src/style"
   ],
-  "preservedHelperOriginSha256": "1c5754dd76cdcc863744dc4f71acb276007a2644c48d24e44c1f82175c19b9b9",
+  "preservedHelperOriginSha256": "1e554197d24134ac2e4fc690543b03f9c00dbeaa636d40301800d1e4dc0391be",
   "qualification": "Requires a fresh hosted frozen-observer replay; this record is not a passing receipt."
 }

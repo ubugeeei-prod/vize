@@ -110,9 +110,7 @@ function combinations(matrix: ReturnType<typeof planNativeRuntime>["matrix"]) {
 // module renames. Every filter must still appear once in the current script.
 function originalMapperSelectors(file: string): Buffer {
   // Splitting the checker into crates changed the commands of some scripts.
-  const bytes = Buffer.from(
-    beforeRoleNames(recordedBytes(file, read(file)).toString("utf8")),
-  );
+  const bytes = Buffer.from(beforeRoleNames(recordedBytes(file, read(file)).toString("utf8")));
   if (
     file !==
     ".github/actions/test-native-canon/scripts/test-guarded-listeners-and-generic-component-casts-with-the-authenticate.sh"

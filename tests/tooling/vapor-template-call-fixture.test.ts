@@ -1,15 +1,12 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import path from "node:path";
 import { test } from "node:test";
-import { fileURLToPath } from "node:url";
 import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
 import {
   newVaporTemplateCallCases,
   VAPOR_TEMPLATE_CALL_CASE,
 } from "../../.x/support/compat/github/vapor-template-call-fixture.ts";
 
-const root = fileURLToPath(new URL("../../", import.meta.url));
 const approved = [VAPOR_TEMPLATE_CALL_CASE];
 const sources = VAPOR_TEMPLATE_CALL_CASE.sources.map((source) => source.path);
 // Admitted producers that changed later; their admitted bytes are frozen under

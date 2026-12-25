@@ -18,7 +18,7 @@ import {
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const read = (file: string): Buffer => fs.readFileSync(path.join(root, file));
-const book = readSnapshotBook(root);
+const book = readSnapshotBook();
 
 test("four complete snapshot successors retain all historical fields and exact deltas", () => {
   assert.deepEqual(

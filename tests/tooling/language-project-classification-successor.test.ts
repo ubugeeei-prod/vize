@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFileSync, existsSync } from "node:fs";
 import { createRequire } from "node:module";
-import path from "node:path";
 import { test } from "node:test";
 import { gzipSync } from "node:zlib";
 import {
@@ -13,7 +12,6 @@ import {
   historicalClassificationProducer as authenticateProducer,
 } from "../../.x/support/compat/github/language-project-classification-successor.ts";
 
-const root = path.resolve(import.meta.dirname, "../..");
 const digest = (body: Buffer) => createHash("sha256").update(body).digest("hex");
 const beforeHash = "108028b9cb18a19510ac5b379885adab9e469e9c2b939842762c88a4548c8d57";
 const read = (_side: "base" | "head", file: string) => {

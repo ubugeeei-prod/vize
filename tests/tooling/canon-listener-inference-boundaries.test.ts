@@ -16,10 +16,7 @@ assert.ok(declaration);
 assert.equal(declaration[1], "../../helpers/declarations/emit-inference.d.ts.txt");
 const helper = fs.readFileSync(new URL(declaration[1], implementationUrl), "utf8");
 const shared = fs.readFileSync(
-  new URL(
-    "../../typechecker/generator/src/virtual_ts/component_prop_helpers.txt",
-    import.meta.url,
-  ),
+  new URL("../../typechecker/generator/src/virtual_ts/component_prop_helpers.txt", import.meta.url),
   "utf8",
 );
 const ownership = ["$ComponentMetadataKeys", "$ComponentOwnKeys", "$UnownedComponentAttrs"]

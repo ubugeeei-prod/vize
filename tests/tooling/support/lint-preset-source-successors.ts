@@ -5,7 +5,6 @@ import { beforeRoleNames } from "../../../.x/support/role-move-source.ts";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
-import path from "node:path";
 
 interface Identity {
   bytes: number;
@@ -151,7 +150,6 @@ export function loadCurrentSourceSuccessors(
 
 export function createSourceReader(options: ReaderOptions): (name: string) => Buffer {
   const {
-    root,
     liveNextest,
     reviewedNextest,
     currentSources,

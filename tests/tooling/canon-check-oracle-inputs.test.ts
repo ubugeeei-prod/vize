@@ -66,7 +66,10 @@ test("the declared crates are exactly the workspace closure of the check command
     for (const [name] of readRepoFile(file).matchAll(/\bvize_\w+/gu))
       if (workspacePath(name)) used.add(name);
   assert.ok(used.has("vize_typechecker"), "the check command no longer names vize_typechecker");
-  const pending = ["typechecker/command", ...[...used].map((name) => workspacePath(name) as string)];
+  const pending = [
+    "typechecker/command",
+    ...[...used].map((name) => workspacePath(name) as string),
+  ];
   const seen = new Set<string>();
   for (let directory = pending.pop(); directory; directory = pending.pop()) {
     if (seen.has(directory)) continue;

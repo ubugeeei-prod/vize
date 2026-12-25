@@ -8,8 +8,8 @@ companions, and the issue-specific records in this directory. Start with:
 - [Order of work](./2026-09-27-level-restructure-order.md)
 - [Detailed designs](./2026-09-27-level-restructure-designs.md)
 
-Browse [all records on GitHub](https://github.com/ubugeeei-prod/vize/tree/main/docs/davinci/decisions),
-or list them locally with `rg --files docs/davinci/decisions -g '*.md'`.
+Browse [all records on GitHub](https://github.com/ubugeeei-prod/vize/tree/main/docs/next/decisions),
+or list them locally with `rg --files docs/next/decisions -g '*.md'`.
 The directory is the browsable index, including older filenames.
 Local file search recursively enumerates the complete collection.
 Adding a record requires no entry in this README or the shared foundation.

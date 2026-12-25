@@ -2,7 +2,6 @@ import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import fs from "node:fs";
-import path from "node:path";
 import { test } from "node:test";
 import { gzipSync } from "node:zlib";
 import {
@@ -17,7 +16,6 @@ import {
 } from "../../.x/support/compat/github/language-project-classification-runtime.ts";
 
 type ReadFile = (side: "base" | "head", file: string) => Buffer | null;
-const root = path.resolve(import.meta.dirname, "../..");
 const read: ReadFile = (_side, file) => {
   const source = recordedSource(file);
   return fs.existsSync(source) ? fs.readFileSync(source) : null;

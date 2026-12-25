@@ -10,7 +10,7 @@ import { root7502 } from "./native-attribute-values-7502-source.ts";
 export const classBaseline7502 = {
   revision: "77ed369860b19a44f2716dfad9d537d968fba018",
   tree: "6e8e3874a828782f445510cbb3eea1f3d588064e",
-  testPath: "next/l3/src/decision/attribute_value/tests/refusal.rs",
+  testPath: "davinci/vize_l3/src/decision/attribute_value/tests/refusal.rs",
   testSourceSha256: "a1555407b8e2c5ae1e926048b249e3ca80d1a0b91def83db39f7019fa5beeb38",
 } as const;
 export const classLaw7502 =
@@ -28,7 +28,7 @@ export function classHistoryCommands7502(worktree: string) {
         "--profile",
         "ci",
         "-p",
-        "vize_ir_l3",
+        "vize_l3",
         "--lib",
         classLaw7502,
         "--",

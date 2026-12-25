@@ -122,7 +122,7 @@ function shouldPreferWorkspaceBinding(resolvedPath: string | null): boolean {
     return false;
   }
 
-  return resolvedPath.includes(`${path.sep}npm${path.sep}native${path.sep}`);
+  return resolvedPath.includes(`${path.sep}ffi${path.sep}node${path.sep}`);
 }
 
 if (import.meta.vitest) {
@@ -132,7 +132,7 @@ if (import.meta.vitest) {
     it("detects the local workspace native package", () => {
       expect(
         shouldPreferWorkspaceBinding(
-          `${path.sep}Users${path.sep}example${path.sep}repo${path.sep}npm${path.sep}native${path.sep}index.js`,
+          `${path.sep}Users${path.sep}example${path.sep}repo${path.sep}ffi${path.sep}node${path.sep}index.js`,
         ),
       ).toBe(true);
     });

@@ -220,7 +220,7 @@ fn retain_complete_result(
         // Later source-capture errors cannot erase the raw result above.
         let (materialized, config) = checker.native_project_paths_for_test();
         let workspace = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-            .join("../node_modules/vue/package.json");
+            .join("../../tests/node_modules/vue/package.json");
         let generated = checker
             .project
             .virtual_files_sorted()

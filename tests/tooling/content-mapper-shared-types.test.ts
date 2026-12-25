@@ -64,8 +64,7 @@ const publicFiles = ["ts", "mts", "cts"].map(
   (extension) => `cli/npm/vize/virtual-ts.d.${extension}`,
 );
 const slotFile = "cli/npm/vize/virtual-ts-slots.d.ts";
-const embedded =
-  "typechecker/generator/src/virtual_ts/helpers/declarations/slot-resolver.d.ts.txt";
+const embedded = "typechecker/generator/src/virtual_ts/helpers/declarations/slot-resolver.d.ts.txt";
 const shared =
   "typechecker/generator/src/virtual_ts/helpers/declarations/shared-slot-resolver.d.ts.txt";
 

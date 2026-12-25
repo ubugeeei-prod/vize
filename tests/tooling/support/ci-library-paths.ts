@@ -17,12 +17,14 @@ export function restoreWorkflowNames(text: string): string {
 
 /** Map the tools/ci layout back to the paths frozen workflow records name. */
 export function restoreCiLibraryPaths(text: string): string {
-  return restoreWorkflowNames(beforeRoleNames(text))
-    // The built packages keep their folders inside the shared artifact.
-    .replace(/(?<=\.artifacts\/shared-js-build\/)[\w./]*\w/g, (folder) => recordedPath(folder))
-    .replaceAll("../../../../tools/ci/lib/scripts/", "../shared/")
-    .replaceAll("tools/ci/commands/", "tools/commands/ci/")
-    .replaceAll("tools/ci/lib/scripts/", ".github/scripts/workflows/shared/");
+  return (
+    restoreWorkflowNames(beforeRoleNames(text))
+      // The built packages keep their folders inside the shared artifact.
+      .replace(/(?<=\.artifacts\/shared-js-build\/)[\w./]*\w/g, (folder) => recordedPath(folder))
+      .replaceAll("../../../../tools/ci/lib/scripts/", "../shared/")
+      .replaceAll("tools/ci/commands/", "tools/commands/ci/")
+      .replaceAll("tools/ci/lib/scripts/", ".github/scripts/workflows/shared/")
+  );
 }
 
 /** Apply restoreCiLibraryPaths to every string inside a parsed workflow value. */

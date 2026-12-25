@@ -56,11 +56,7 @@ experimental-verified-style-format = [
 experimental-scss-definitions = ["vize_compiler_sfc/original-scss-products"]
 default = ["native", "glyph"]
 glyph = ["dep:vize_formatter"]
-native = [
-  "vize_typechecker/native",
-  "dep:vize_typechecker_session",
-  "retained-program",
-]
+native = ["vize_typechecker/native", "dep:vize_typechecker_session", "retained-program"]
 # Original Program/File providers; this does not select navigation endpoints.
 retained-program = []
 # Explicit native Program projection; existing LSP routing stays independent.
@@ -185,6 +181,8 @@ insta.workspace = true
 vize_content_mapper_typechecker.workspace = true
 sha2.workspace = true
 tempfile.workspace = true
+# The tests read the native checker's types also where the server is built without it.
+vize_typechecker = { workspace = true, features = ["native"] }
 
 [lints]
 workspace = true
