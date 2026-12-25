@@ -6,7 +6,7 @@ import { fileURLToPath } from "node:url";
 import { beforeComponentDisplayNames } from "../../_fixtures/byte-custody/tests/_helpers/component-display-names-transition.ts";
 import type { PacketGoldens, Transform } from "./content-mapper-instance-globals-10617.ts";
 import { selectPacketGoldens as selectPredecessor } from "./content-mapper-instance-globals-packets-10617.ts";
-import { withSharedNamespaceImport } from "./content-mapper-instance-globals-shared-namespace-10617.ts";
+import { withSharedNamespaceImport } from "./content-mapper-instance-globals-shared-namespace.ts";
 import { withSharedVueTypeGuard } from "./content-mapper-instance-globals-shared-types-10617.ts";
 export {
   hasCompleteHostMatrix,
