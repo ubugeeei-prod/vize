@@ -7,6 +7,7 @@ runs:
   steps:
     - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
       with: { node-version-file: "package.json", package-manager-cache: false }
+    - uses: ./.github/actions/cache-rust-toolchain
     - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0 # master
       with:
         toolchain: "1.100.0"

@@ -20,6 +20,7 @@ runs {
   using = "composite"
   steps = new Listing {
     ci.workspaceVp()
+    ci.use("./.github/actions/cache-rust-toolchain")
     ci.rust("1.100.0")
     ci.wild()
     new Dynamic {

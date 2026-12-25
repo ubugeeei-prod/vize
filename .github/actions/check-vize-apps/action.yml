@@ -11,6 +11,7 @@ runs:
         node-version-file: "package.json"
         cache: true
         run-install: false
+    - uses: ./.github/actions/cache-rust-toolchain
     - uses: dtolnay/rust-toolchain@d1031067263f94b142dd6c0ce24c5eb9d02d52a0 # stable
       with: { toolchain: 1.100.0 }
     - uses: ./.github/actions/setup-wild-http-recovery

@@ -32,6 +32,7 @@ export const rightsizedJobs: Readonly<Record<string, Readonly<Record<string, str
   "deploy-docs.yml": { deploy: lightRunner },
   "rust-pr-target-seed.yml": {
     "js-native-target-seed": lightRunner,
+    "seed-rust-toolchain": lightRunner,
     "seed-vp-bootstrap": lightRunner,
     "wasm-check-target-seed": lightRunner,
   },
