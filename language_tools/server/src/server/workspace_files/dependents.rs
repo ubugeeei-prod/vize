@@ -12,7 +12,18 @@ pub(super) fn versioned_open_typecheck_dependents<'a>(
 ) -> Vec<(Url, i32)> {
     let mut dependents = uris
         .filter_map(|uri| Url::parse(uri).ok())
-        .flat_map(|uri| importers::open_typecheck_dependents(state, &uri))
+        .flat_map(|uri| {
+            let mut affected = importers::open_typecheck_dependents(state, &uri);
+            // A physical JS twin changes which virtual module owns the Vue
+            // source without changing its bytes or its authored import edges.
+            if let Some(source) = javascript_twin_source(&uri) {
+                affected.extend(importers::open_typecheck_dependents(state, &source));
+                if state.documents.version(&source).is_some() {
+                    affected.push(source);
+                }
+            }
+            affected
+        })
         .collect::<Vec<_>>();
     dependents.sort();
     dependents.dedup();
@@ -120,6 +131,18 @@ pub(super) fn forget_corsa_vue_files(state: &ServerState, deleted: &[PathBuf]) {
     // materialized deletion delta without respawning the backend or dropping
     // still-open sibling overlays.
     state.forget_deleted_corsa_vue_files(deleted);
+}
+
+fn javascript_twin_source(uri: &Url) -> Option<Url> {
+    let path = uri.to_file_path().ok()?;
+    let extension = path.extension()?;
+    if extension != "js" && extension != "jsx" {
+        return None;
+    }
+    let source = path.with_extension("");
+    is_vue_file(&source)
+        .then(|| Url::from_file_path(source).ok())
+        .flatten()
 }
 
 fn file_path(uri: &str) -> Option<PathBuf> {

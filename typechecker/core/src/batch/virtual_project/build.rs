@@ -61,6 +61,8 @@ pub(super) struct RegisteredFile {
     /// SFC whose script block is JavaScript: TypeScript diagnostics on it are
     /// reportable only under `checkJs` (see `javascript_sfc`, #3322).
     pub(super) unchecked_javascript: bool,
+    /// This editor SFC may switch between JS and TS when an authored twin changes.
+    pub(super) observes_javascript_twins: bool,
     pub(super) typed_router_import: bool,
     pub(super) empty_module_exports: bool,
     pub(super) module_exports: Option<Box<[vize_semantic::script_parser::AuthoredModuleExport]>>,
@@ -164,9 +166,10 @@ pub(super) fn build_vue_registered_file(
         && descriptor_is_javascript(&descriptor)
         && (context.source_policy.explicitly_denies_javascript()
             || descriptor_is_unchecked_javascript(&descriptor));
-    let javascript_module = context.source_policy.allows_javascript()
-        && is_jsdoc_javascript(context.canonical_path.unwrap_or(path), &descriptor)
-        && !has_authored_javascript_twin(path, context.canonical_path);
+    let javascript_candidate = context.source_policy.allows_javascript()
+        && is_jsdoc_javascript(context.canonical_path.unwrap_or(path), &descriptor);
+    let javascript_module =
+        javascript_candidate && !has_authored_javascript_twin(path, context.canonical_path);
     let generated = profile!(
         "canon.vue.virtual_ts",
         generate_vue_virtual_ts(
@@ -363,6 +366,8 @@ pub(super) fn build_vue_registered_file(
         ),
         diagnostics,
         unchecked_javascript: denied_javascript || descriptor_is_unchecked_javascript(&descriptor),
+        observes_javascript_twins: javascript_candidate
+            && context.editor_document_options.is_some(),
         typed_router_import,
         empty_module_exports: empty_module_exports && module_sources_known,
         module_exports: module_exports.filter(|_| module_sources_known),

@@ -52,7 +52,7 @@ impl VirtualProject {
             .source_artifacts
             .values()
             .any(|artifacts| !artifacts.authored_vue_ts_specifiers.is_empty());
-        let mut inputs = Vec::new();
+        let mut inputs = self.javascript_twin_resolution_inputs();
         for file in self.virtual_files_sorted() {
             let Some(source) = self.pre_rewrite_code(file).or_else(|| {
                 self.original_content_for_virtual(&file.virtual_path)
@@ -81,6 +81,27 @@ impl VirtualProject {
         }
         inputs.sort();
         inputs.dedup();
+        inputs
+    }
+
+    /// A JSDoc SFC keeps both sibling probes even while an existing twin
+    /// forces TypeScript projection. Probe the registration's physical path,
+    /// exactly like the generator's collision check.
+    fn javascript_twin_resolution_inputs(&self) -> Vec<PathBuf> {
+        let mut inputs = Vec::new();
+        for artifacts in self
+            .source_artifacts
+            .values()
+            .filter(|artifacts| artifacts.observes_javascript_twins)
+        {
+            let source = &artifacts.canonical_original;
+            for twin in [
+                source.with_extension("vue.js"),
+                source.with_extension("vue.jsx"),
+            ] {
+                include_javascript_twin_probes(twin, &mut inputs);
+            }
+        }
         inputs
     }
 
@@ -277,6 +298,27 @@ impl VirtualProject {
                 virtual_suffix,
             },
         ))
+    }
+}
+
+/// The file check follows links, while an ordinary input stamp records the
+/// link itself. Retain the resolved target too, including a missing target.
+fn include_javascript_twin_probes(twin: PathBuf, inputs: &mut Vec<PathBuf>) {
+    let mut path = twin;
+    // Use the platform's ordinary symlink-following limit; a cycle never
+    // names a file and must not turn graph collection into an unbounded walk.
+    for _ in 0..40 {
+        inputs.push(path.clone());
+        let Ok(target) = std::fs::read_link(&path) else {
+            break;
+        };
+        let Some(parent) = path.parent() else {
+            break;
+        };
+        path = parent.join(target);
+        if inputs.contains(&path) {
+            break;
+        }
     }
 }
 

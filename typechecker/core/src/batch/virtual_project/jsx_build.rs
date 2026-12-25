@@ -111,6 +111,7 @@ pub(super) fn build_jsx_registered_file(
         // TypeScript reads a lowered `.jsx` as JavaScript and applies `checkJs`
         // itself, unlike a JavaScript `.vue` script block.
         unchecked_javascript: false,
+        observes_javascript_twins: false,
         typed_router_import: false,
         empty_module_exports: false,
         module_exports: None,
