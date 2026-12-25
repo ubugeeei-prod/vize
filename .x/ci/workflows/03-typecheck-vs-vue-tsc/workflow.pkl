@@ -29,7 +29,7 @@ env {
 jobs {
   contracts {
     name = "comparative-source-contracts"
-    `runs-on` = ci.linux
+    `runs-on` = ci.linuxLight
     steps = new Listing {
       new Dynamic {
         uses = ci.checkout

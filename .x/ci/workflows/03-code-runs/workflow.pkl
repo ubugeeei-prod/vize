@@ -24,7 +24,7 @@ jobs {
       `fail-fast` = false
       matrix {
         include = List(
-          new Dynamic { runner = ci.linux },
+          new Dynamic { runner = ci.linuxLight },
           new Dynamic { runner = ci.macos }
         )
       }

@@ -39,7 +39,7 @@ env:
 jobs:
   position-index:
     name: L2 position queries on original byte intervals
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    runs-on: blacksmith-8vcpu-ubuntu-2404
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
@@ -51,7 +51,7 @@ jobs:
           args: --manifest-path next/l2/Cargo.toml --features position-index --tests --lib --harness position_queries_ --output-format=terse
   source-coordinates:
     name: Source map lookup and VLQ laws
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    runs-on: blacksmith-8vcpu-ubuntu-2404
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
@@ -66,7 +66,7 @@ jobs:
         run: "cargo kani --manifest-path shared/lib/Cargo.toml --lib --harness source_range::proofs:: --output-format=terse --jobs 2"
   utf8-well-formedness:
     name: UTF-8 well-formedness against the standard decoder
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    runs-on: blacksmith-8vcpu-ubuntu-2404
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
@@ -79,7 +79,7 @@ jobs:
           args: shared/lib/src/source_io/kani.rs --output-format=terse
   l3-reference:
     name: L3 reference incremental update laws
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    runs-on: blacksmith-8vcpu-ubuntu-2404
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
@@ -132,7 +132,7 @@ jobs:
           args: shared/lib/src/js_string_kani.rs --harness compiler_emits_original_ascii --output-format=terse
   css-string-bodies:
     name: Scoped CSS strings end at their unescaped quote
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    runs-on: blacksmith-8vcpu-ubuntu-2404
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd

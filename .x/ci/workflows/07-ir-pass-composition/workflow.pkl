@@ -24,7 +24,7 @@ concurrency {
 jobs {
   `lint-ranking` {
     name = "Prove stable complexity label selection for unbounded inputs"
-    `runs-on` = ci.linux
+    `runs-on` = ci.linuxLight
     `timeout-minutes` = 10
     steps = new Listing {
       ...ci.stageWorkflow("07-ir-pass-composition")

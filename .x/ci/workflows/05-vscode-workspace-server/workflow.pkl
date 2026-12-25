@@ -28,7 +28,7 @@ env {
 jobs {
   linux {
     name = "Build production VSIX and verify Linux workspace engine"
-    `runs-on` = ci.linux
+    `runs-on` = ci.linuxLight
     `timeout-minutes` = 25
     steps = new Listing {
       ...ci.stageWorkflow("05-vscode-workspace-server")

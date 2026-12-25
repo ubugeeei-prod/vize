@@ -115,7 +115,7 @@ jobs:
 
   contracts:
     name: Release smoke contracts (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
+    runs-on: ${{ matrix.runner || matrix.os }}
     timeout-minutes: 15
     strategy:
       fail-fast: false
@@ -126,6 +126,9 @@ jobs:
             "${{ vars.VIZE_RELEASE_MACOS_RUNNER || 'blacksmith-12vcpu-macos-15' }}",
             blacksmith-32vcpu-windows-2025,
           ]
+        include:
+          - os: blacksmith-32vcpu-ubuntu-2404
+            runner: blacksmith-8vcpu-ubuntu-2404
     env:
       VIZE_CI_FILES: "${{ github.workspace }}/.github/scripts/workflows/release-smoke-contracts"
     steps:

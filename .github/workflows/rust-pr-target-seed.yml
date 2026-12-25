@@ -110,7 +110,7 @@ jobs:
 
   wasm-check-target-seed:
     name: Seed WASM release check target
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    runs-on: blacksmith-8vcpu-ubuntu-2404
     timeout-minutes: 30
     env: { CARGO_BUILD_JOBS: "24" }
     steps:
@@ -162,12 +162,17 @@ jobs:
   # rebuilt all 29 workspace crates; repeat their native builds on every push.
   js-native-target-seed:
     name: Seed ${{ matrix.lane }} target
-    runs-on: blacksmith-32vcpu-ubuntu-2404
+    runs-on: ${{ matrix.runner || 'blacksmith-32vcpu-ubuntu-2404' }}
     timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
         lane: [js-packages, tooling-worker, source-cli]
+        include:
+          - lane: tooling-worker
+            runner: blacksmith-8vcpu-ubuntu-2404
+          - lane: source-cli
+            runner: blacksmith-8vcpu-ubuntu-2404
     env:
       VIZE_CI_FILES: "${{ github.workspace }}/.github/scripts/workflows/rust-pr-target-seed"
       NODE_OPTIONS: "--disable-warning=DEP0040 --disable-warning=DEP0169"

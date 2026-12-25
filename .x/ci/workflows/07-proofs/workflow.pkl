@@ -46,7 +46,7 @@ env { FORCE_JAVASCRIPT_ACTIONS_TO_NODE24 = true }
 jobs {
   `position-index` {
     name = "L2 position queries on original byte intervals"
-    `runs-on` = ci.linux
+    `runs-on` = ci.linuxLight
     `timeout-minutes` = 10
     steps = new Listing {
       new Dynamic {
@@ -64,7 +64,7 @@ jobs {
   }
   `source-coordinates` {
     name = "Source map lookup and VLQ laws"
-    `runs-on` = ci.linux
+    `runs-on` = ci.linuxLight
     `timeout-minutes` = 10
     steps = new Listing {
       new Dynamic {
@@ -88,7 +88,7 @@ jobs {
   // job compiles one file (37 to 76 s of CBMC time locally, 0.5 GB).
   `utf8-well-formedness` {
     name = "UTF-8 well-formedness against the standard decoder"
-    `runs-on` = ci.linux
+    `runs-on` = ci.linuxLight
     `timeout-minutes` = 10
     steps = new Listing {
       new Dynamic {
@@ -109,7 +109,7 @@ jobs {
 
   `l3-reference` {
     name = "L3 reference incremental update laws"
-    `runs-on` = ci.linux
+    `runs-on` = ci.linuxLight
     `timeout-minutes` = 10
     steps = new Listing {
       new Dynamic {
@@ -161,7 +161,7 @@ jobs {
 
   `css-string-bodies` {
     name = "Scoped CSS strings end at their unescaped quote"
-    `runs-on` = ci.linux
+    `runs-on` = ci.linuxLight
     `timeout-minutes` = 10
     steps = new Listing {
       new Dynamic {
