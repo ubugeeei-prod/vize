@@ -31,6 +31,7 @@ adjacentes e experimentos em ecossistemas. Em particular, obrigado a:
 - [miyaoka](https://github.com/miyaoka) por levar o Vize aos seus projetos e enviar relatórios precisos sobre a verificação de tipos e o content mapper — componentes Options API, props de runtime, imports de um workspace pnpm e estreitamento de tipos em `v-if` aninhados — e sobre regras do linter.
 - [Hal](https://github.com/Hal-Spidernight) por testar o Vize em uma aplicação Nuxt em produção e relatar lacunas em `vize check`, no content mapper, em `vize fmt`, em regras do linter e em `nuxt generate`.
 - [naokihaba](https://github.com/naokihaba) por levar o Vize aos seus projetos e relatar o que encontrou, incluindo `useTemplateRef` importado de `#imports` tipado como `{}`.
+- [nglmercer](https://github.com/nglmercer) pelas contribuições contínuas de código em toda a toolchain — mais de 40 pull requests mesclados para o verificador de tipos, JSX e TSRX, o linter, as integrações com Vite e Nuxt e a CI — e por relatórios precisos sobre o content mapper e o `oxlint-vize`.
 
 Obrigado também a todos que mencionaram, compartilharam, testaram ou ampliaram o Vize na comunidade, e
 a todos conectados a esse trabalho. Esses sinais facilitam ver onde a cadeia de ferramentas é

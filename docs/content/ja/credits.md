@@ -33,6 +33,7 @@ Vize の改善は、実際のアプリケーションや関連ツールで使い
 - [miyaoka](https://github.com/miyaoka): プロジェクトへの Vize 導入を進め、型チェックと content mapper（Options API コンポーネント、実行時 props、pnpm ワークスペースからのインポート、入れ子の `v-if` での型の絞り込み）やリンタールールについて、精度の高い報告。
 - [Hal](https://github.com/Hal-Spidernight): 本番の Nuxt アプリで Vize を試し、`vize check`、content mapper、`vize fmt`、リンタールール、`nuxt generate` にわたる不足を報告。
 - [naokihaba](https://github.com/naokihaba): プロジェクトへの Vize 導入を進め、`#imports` からインポートした `useTemplateRef` が `{}` と型付けされる問題などを報告。
+- [nglmercer](https://github.com/nglmercer): 型チェッカー、JSX と TSRX、リンター、Vite と Nuxt の連携、CI と、ツールチェーンの幅広い範囲にわたる継続的なコードの貢献。マージ済みの PR は 40 件を超えます。content mapper と `oxlint-vize` の不具合も的確に報告してくださいました。
 
 Vize を紹介し、情報を共有し、試してくださった皆様と、その活動に関わった方々にも感謝します。
 こうした声が、ツールチェーンの役立つ場面や問題点を知り、次に改善する機能を考える助けになっています。
