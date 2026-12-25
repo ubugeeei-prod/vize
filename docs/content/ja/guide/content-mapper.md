@@ -6,7 +6,7 @@ title: TypeScript Content Mapper
 
 # TypeScript Content Mapper
 
-**Vue のソースを、そのままネイティブ型チェックへ。** Vize の Rust 製 Content Mapper と
+**Vue のソースを、そのままネイティブ型チェックへ。** Vize の Content Mapper と
 [tsrs](https://github.com/oxc-project/tsrs)、または TypeScript 7.1 を組み合わせ、script と
 template を 1 つのプロジェクトとして検査します。既存の `tsconfig`、import、`.vue` を使えます。
 

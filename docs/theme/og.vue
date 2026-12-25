@@ -35,14 +35,14 @@ const props = defineProps<{
           {{ props.title }}
         </h1>
         <p class="desc">
-          {{ props.description || "High-Performance Vue.js Toolchain in Rust" }}
+          {{ props.description || "High-Performance Vue.js Toolchain" }}
         </p>
       </div>
       <span class="url">{{ props.isHome ? "vizejs.dev" : `vizejs.dev${props.route}` }}</span>
     </div>
     <div class="right">
       <img alt="" class="logo" src="/logo.svg" />
-      <span class="tagline"> High-Performance Vue.js Toolchain in Rust </span>
+      <span class="tagline"> High-Performance Vue.js Toolchain </span>
     </div>
   </div>
 </template>

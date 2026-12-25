@@ -1,11 +1,11 @@
 ---
 layout: entry
 title: Vize
-description: High-Performance Vue.js Toolchain in Rust. Compile, lint, format, type-check, and explore Vue components.
+description: High-Performance Vue.js Toolchain. Compile, lint, format, type-check, and explore Vue components.
 hero:
   name: Vize
-  text: High-Performance Vue.js Toolchain in Rust
-  tagline: "/viːz/ — A wise tool that sees through your code. Compile, lint, format, type-check, and explore Vue components — all powered by Rust. ⚠️ Not yet production-ready."
+  text: High-Performance Vue.js Toolchain
+  tagline: "/viːz/ — A wise tool that sees through your code. Compile, lint, format, type-check, and explore Vue components. ⚠️ Not yet production-ready."
   image:
     src: /logo.svg
     alt: Vize Logo
@@ -32,7 +32,7 @@ features:
     details: Add the Vue compiler and native check tasks to your existing app, with one vite.config.ts.
     link: getting-started.md
   - title: Native type checking for Vue
-    details: Run tsrs or TypeScript 7.1 with Vize's Rust Content Mapper. Check scripts, templates, props, slots, and events in one project.
+    details: Run tsrs or TypeScript 7.1 with Vize's Content Mapper. Check scripts, templates, props, slots, and events in one project.
     link: guide/content-mapper.md
   - title: Migrate existing tools
     details: Compare what changes, move supported options, and copy the exact before/after diffs.
@@ -53,7 +53,7 @@ features:
 
 ## What's in the toolchain
 
-Compilation, linting, formatting, and editor tooling build on the same Rust foundation.
+Compilation, linting, formatting, and editor tooling build on the same foundation.
 Adopt them one at a time.
 
 | Tool              | Alternative to       | Command                                             | Guide                                         |

@@ -185,7 +185,7 @@ cli/npm/vize/virtual-ts-slots.d.ts	sha256:93594dcdb529c11e8aa1926e9bf809aea7f235
 cli/npm/vize/virtual-ts.d.cts	sha256:e5f46e4452c258ec4b2f17bd83ba6477e1e3af035f066f821fca7797d0ff4f85	enforced	content_mapper/server/src/helper-abi.json tests/_fixtures/tooling/shared-usage-contracts.json
 cli/npm/vize/virtual-ts.d.mts	sha256:e5f46e4452c258ec4b2f17bd83ba6477e1e3af035f066f821fca7797d0ff4f85	enforced	content_mapper/server/src/helper-abi.json tests/_fixtures/tooling/shared-usage-contracts.json
 cli/npm/vize/virtual-ts.d.ts	sha256:e5f46e4452c258ec4b2f17bd83ba6477e1e3af035f066f821fca7797d0ff4f85	enforced	content_mapper/server/src/helper-abi.json tests/_fixtures/tooling/shared-usage-contracts.json
-cli/vize/Cargo.toml	sha256:0e48abdc819c7707d1f46fb11005c98cefe0b410fa94350030bc4d3f449d79b6	enforced	.x/ci/workflows/07-upstream-style-products/scripts/product-source-rebind.json
+cli/vize/Cargo.toml	sha256:4de94b541063455c489417492ced5c23e9879ca775754a6b1af76887d4d195b1	enforced	.x/ci/workflows/07-upstream-style-products/scripts/product-source-rebind.json
 cli/vize/src/commands/doctor/discovery.rs	sha256:545b06b2938319547c3dd57e107ab148a41f41dc013961b429546af3f7577ec7	enforced	tests/performance/support/warm-type-backed-path-host-manifest.json
 cli/vize/src/commands/inspector/input_files.rs	sha256:7c66da30011ad42c110ea07feff1fd9cd171c7582fdb802e13df4b2c50d39428	enforced	tests/performance/support/warm-type-backed-path-host-manifest.json
 cli/vize/tests/build_profile_cli.rs	blob:cf6e1072fa184c7342917a050dba442846acde5f	enforced	language_tools/editors/vscode/test/css-hover-source-custody.json

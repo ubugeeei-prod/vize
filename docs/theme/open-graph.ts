@@ -36,15 +36,15 @@ export const docsSiteUrl = "https://vizejs.dev";
 export const ogWidth = 1200;
 export const ogHeight = 630;
 const localeSettings = {
-  en: { name: "English", og: "en_US", fallback: "High-Performance Vue.js Toolchain in Rust" },
-  ja: { name: "日本語", og: "ja_JP", fallback: "Rust の高性能 Vue.js ツールチェーン" },
-  "zh-CN": { name: "简体中文", og: "zh_CN", fallback: "Rust 驱动的高性能 Vue.js 工具链" },
+  en: { name: "English", og: "en_US", fallback: "High-Performance Vue.js Toolchain" },
+  ja: { name: "日本語", og: "ja_JP", fallback: "高速な Vue.js ツールチェーン" },
+  "zh-CN": { name: "简体中文", og: "zh_CN", fallback: "高性能 Vue.js 工具链" },
   "pt-BR": {
     name: "Português",
     og: "pt_BR",
-    fallback: "Ferramentas Vue.js de alto desempenho em Rust",
+    fallback: "Ferramentas Vue.js de alto desempenho",
   },
-  fr: { name: "Français", og: "fr_FR", fallback: "Outils Vue.js haute performance en Rust" },
+  fr: { name: "Français", og: "fr_FR", fallback: "Outils Vue.js haute performance" },
 };
 type Locale = keyof typeof localeSettings;
 function isLocale(value: string | undefined): value is Locale {

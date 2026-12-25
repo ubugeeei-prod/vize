@@ -63,7 +63,7 @@ import { defineConfig } from "@vizejs/vite-plugin/vite-plus";
 export default defineConfig({}).withVue({});
 ```
 
-Replace `@vitejs/plugin-vue` with `@vizejs/vite-plugin` to compile through Rust. For combined Vite+ check, lint, format, and build tasks, [use the Vite+ `defineConfig()`](./vite-plus.md).
+Replace `@vitejs/plugin-vue` with `@vizejs/vite-plugin` to compile with Vize. For combined Vite+ check, lint, format, and build tasks, [use the Vite+ `defineConfig()`](./vite-plus.md).
 
 ## TypeScript Vue Imports
 
@@ -210,7 +210,7 @@ client render function beside `setup`, the server one inline):
 
 ## How It Works
 
-The plugin intercepts `.vue` file requests and compiles them using Vize's Rust-native pipeline through Node.js NAPI bindings:
+The plugin intercepts `.vue` file requests and compiles them using Vize's native pipeline through Node.js NAPI bindings:
 
 1. **Graph-driven batches** — Each environment compiles the `.vue` files its module graph imports, and no others. A bundler resolves a module's imports before it loads them, so the first component a module requests is compiled together with its siblings in one `compileBatch` call. That call runs Rayon-based parallel compilation on the Rust side. An environment that imports no component (a worker, Nuxt's Nitro pass) compiles nothing, and the dev server starts without compiling.
 
@@ -238,7 +238,7 @@ The same semantic analysis layer is reused by linting and type checking. See
 
 | Feature               | @vitejs/plugin-vue      | @vizejs/vite-plugin                                                                                    |
 | --------------------- | ----------------------- | ------------------------------------------------------------------------------------------------------ |
-| Language              | JavaScript              | Rust (NAPI)                                                                                            |
+| Language              | JavaScript              | Native code (NAPI)                                                                                            |
 | SFC Compilation       | Yes                     | Yes                                                                                                    |
 | Template Compilation  | Yes                     | Yes                                                                                                    |
 | Script Setup          | Yes                     | Yes                                                                                                    |

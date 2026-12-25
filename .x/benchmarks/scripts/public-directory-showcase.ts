@@ -138,7 +138,7 @@ for (const language of ["en", "ja"] as const) {
 }
 const readmePath = resolve(root, "README.md"),
   readme = readFileSync(readmePath, "utf8");
-const summary = `<!-- benchmark:public-directory-readme:start -->\n\n**Published Rust lint, ${record.versions.head}:** one SFC with eight type imports among 10,000 padding siblings uses **${savings}% less CPU** than ${record.versions.base} on Blacksmith. Full diagnostics and emitted JavaScript match; small-directory, inline and build controls retain increases. [CPU/wall/RSS, all twelve cases and raw evidence](https://vizejs.dev/guide/standalone-cli-directory-performance).\n\n<!-- benchmark:public-directory-readme:end -->`;
+const summary = `<!-- benchmark:public-directory-readme:start -->\n\n**Published CLI lint, ${record.versions.head}:** one SFC with eight type imports among 10,000 padding siblings uses **${savings}% less CPU** than ${record.versions.base} on Blacksmith. Full diagnostics and emitted JavaScript match; small-directory, inline and build controls retain increases. [CPU/wall/RSS, all twelve cases and raw evidence](https://vizejs.dev/guide/standalone-cli-directory-performance).\n\n<!-- benchmark:public-directory-readme:end -->`;
 const marker =
   /<!-- benchmark:public-directory-readme:start -->[\s\S]*?<!-- benchmark:public-directory-readme:end -->/u;
 const updated = marker.test(readme)

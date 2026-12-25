@@ -4,7 +4,7 @@ title: TypeScript Content Mapper
 
 # TypeScript Content Mapper
 
-**Vue source. Native type checking.** Pair Vize's Rust Content Mapper with
+**Vue source. Native type checking.** Pair Vize's Content Mapper with
 [tsrs](https://github.com/oxc-project/tsrs) or TypeScript 7.1 to check scripts and templates
 as one project. Keep your `tsconfig`, imports, and authored `.vue` files.
 

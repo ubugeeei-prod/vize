@@ -16,7 +16,7 @@ Canon, la peluche Patina et le serveur de langage Maestro. Il n’y a pas de pip
 runtime : un composant JSX est directement rétrogradé vers une fonction de rendu Vue (ou un modèle Vapor
 ) par le compilateur natif.
 
-Cela signifie qu’un composant Vue `.tsx` bénéficie de la même compilation Rust-native, du même contrôle de type et
+Cela signifie qu’un composant Vue `.tsx` bénéficie de la même compilation native, du même contrôle de type et
 la même expérience d’éditeur qu’un SFC — mais créé comme une fonction typée au lieu d’une `<template>`.
 
 ## Activation de JSX/TSX
