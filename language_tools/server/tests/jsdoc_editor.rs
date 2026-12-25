@@ -1,8 +1,9 @@
-//! #15122: the editor must retain JavaScript JSDoc semantics in its native projection.
+//! The editor must retain JavaScript JSDoc semantics in its native projection.
 #![cfg(feature = "native")]
 #![expect(
     clippy::panic,
     clippy::expect_used,
+    clippy::unwrap_used,
     reason = "tests assert by panicking"
 )]
 
