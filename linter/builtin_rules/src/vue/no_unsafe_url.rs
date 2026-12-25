@@ -28,6 +28,10 @@
 //! <!-- Computed URLs with validation/sanitization -->
 //! <a :href="safeUrl(userProvidedUrl)">Link</a>
 //!
+//! <!-- A fixed start that cannot become `javascript:` -->
+//! <a :href="`/users/${id}`">User</a>
+//! <a :href="'tel:' + phone">Call</a>
+//!
 //! <!-- Using router-link instead of href -->
 //! <router-link :to="{ name: 'profile', params: { id } }">Profile</router-link>
 //!
@@ -54,7 +58,11 @@ use vize_linter_rule::markup::{
 };
 use vize_linter_rule::rule::{Rule, RuleCategory, RuleMeta};
 use vize_linter_rule::url::is_unsafe_url;
-use vize_shared_lib::is_platform_tag;
+use vize_shared_lib::{String, is_platform_tag};
+
+mod fixed_prefix;
+
+use fixed_prefix::{fixed_prefix, settles_protocol};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-unsafe-url",
@@ -104,24 +112,41 @@ fn is_slot_tag(tag: &str) -> bool {
     tag == "slot"
 }
 
-fn expression_is_sanitizer_call(source: &str) -> bool {
-    if !source.contains('(') {
+/// Run `check` on the bound expression, parsing it only when no AST was retained.
+fn check_expression(
+    binding: &MarkupBinding<'_>,
+    source: &str,
+    check: impl Fn(&Expression<'_>) -> bool,
+) -> bool {
+    if let Some(retained) = binding.retained_expression() {
+        return check(retained.ast);
+    }
+    let Some(source) = binding.source_expression(source).map(str::trim) else {
+        return false;
+    };
+    if !source.contains(['(', '\'', '"', '`']) {
         return false;
     }
+
+    // Inside parentheses a trailing comment belongs to the expression.
+    let mut wrapped = String::with_capacity(source.len() + 3);
+    wrapped.push('(');
+    wrapped.push_str(source);
+    wrapped.push_str("\n)");
 
     let allocator = Allocator::default();
     let source_type = SourceType::default().with_typescript(true);
-    let Ok(parsed) = Parser::new(&allocator, source, source_type).parse_expression() else {
+    let Ok(parsed) = Parser::new(&allocator, &wrapped, source_type).parse_expression() else {
         return false;
     };
-    let Some(rest) = source.get(parsed.span().end as usize..) else {
-        return false;
-    };
-    if !rest.trim().is_empty() {
-        return false;
-    }
+    // Anything else than one pair around it all means the source closed ours.
+    matches!(parsed, Expression::ParenthesizedExpression(_))
+        && parsed.span().end as usize == wrapped.len()
+        && check(&parsed)
+}
 
-    let Expression::CallExpression(call) = parsed.get_inner_expression() else {
+fn is_sanitizer_call(expression: &Expression<'_>) -> bool {
+    let Expression::CallExpression(call) = expression.get_inner_expression() else {
         return false;
     };
 
@@ -150,45 +175,14 @@ fn is_sanitizer_callee_name(name: &str) -> bool {
     )
 }
 
-fn is_hash_prefixed_expression(value: &str) -> bool {
-    if value.starts_with("`#") && value.ends_with('`') {
-        return true;
-    }
-
-    let Some((literal, rest)) = static_string_literal_prefix(value) else {
-        return false;
-    };
-    if !literal.starts_with('#') {
-        return false;
-    }
-
-    let rest = rest.trim_start();
-    rest.is_empty() || rest.starts_with('+')
-}
-
-fn static_string_literal_prefix(value: &str) -> Option<(&str, &str)> {
-    let bytes = value.as_bytes();
-    let quote = *bytes.first()?;
-    if !matches!(quote, b'\'' | b'"') {
-        return None;
-    }
-
-    let mut escaped = false;
-    for (index, &byte) in bytes.iter().enumerate().skip(1) {
-        if escaped {
-            escaped = false;
-            continue;
-        }
-        if byte == b'\\' {
-            escaped = true;
-            continue;
-        }
-        if byte == quote {
-            return Some((value.get(1..index)?, value.get(index + 1..)?));
-        }
-    }
-
-    None
+/// Whether the fixed start of a bound link rules out `javascript:`.
+///
+/// A `<base>` also decides where relative scripts load from, so only a fragment
+/// is exempt there.
+fn has_safe_link_prefix(tag: &str, expression: &Expression<'_>) -> bool {
+    fixed_prefix(expression).is_some_and(|prefix| {
+        prefix.starts_with('#') || (tag != "base" && settles_protocol(prefix))
+    })
 }
 
 impl NoUnsafeUrl {
@@ -255,10 +249,10 @@ impl NoUnsafeUrl {
             return;
         }
 
-        let expression = binding.source_expression(ctx.source);
-        if expression.map(str::trim).is_some_and(|expression| {
-            (attr_name.eq_ignore_ascii_case("href") && is_hash_prefixed_expression(expression))
-                || expression_is_sanitizer_call(expression)
+        let is_link = attr_name.eq_ignore_ascii_case("href");
+        if check_expression(binding, ctx.source, |expression| {
+            (is_link && has_safe_link_prefix(element.tag(), expression))
+                || is_sanitizer_call(expression)
         }) {
             return;
         }
