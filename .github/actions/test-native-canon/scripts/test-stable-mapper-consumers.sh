@@ -59,7 +59,7 @@ VIZE_TEST_TSGO_PATH="$editor_runtime" CORSA_PATH="$editor_runtime" VIZE_TEST_REQ
     --nocapture --color never --test-threads=1 2>&1 | tee "$capture/unparsed-editor.log"
 grep -Fq 'test result: ok. 9 passed; 0 failed; 0 ignored;' "$capture/unparsed-editor.log"
 test -f "$VIZE_TEST_TANSTACK_TABLE_CORE/package.json"
-node .x/support/github/check-recorded-sha256.ts tests/_fixtures/differential/typechecker/snapshot-source-text/protocol10-712.sha256
+sha256sum --check tests/_fixtures/differential/typechecker/snapshot-source-text/protocol10-712.sha256
 test "$("$VIZE_TEST_CONTENT_MAPPER_TSGO" --version)" = "Version 7.1.2"
 # Both macro oracles resolve the locked Vue 3.5 package from cli/npm/vize.
 node .x/support/github/vp-install.ts --filter './cli/npm/vize'

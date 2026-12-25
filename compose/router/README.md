@@ -1,10 +1,13 @@
 # `@vizejs/router`
 
-> Experimental: the route table, SSR handoff shape, and generated metadata contract may change
-> during the Vize alpha line.
+Typed routes for Vue applications, on the server and in the browser.
 
-The package is released on npm as `@vizejs/router`; the route and navigation contracts remain
-experimental throughout the Vize alpha line.
+> [!CAUTION]
+> **Please do not use this in an application yet.** The route table, the data that
+> the server hands over and the generated metadata change without notice, in any release.
+> The Vize v1 stability promise does not cover it.
+
+For an application today, please use [Vue Router](https://router.vuejs.org/).
 
 `@vizejs/router` provides the first typed route-table kernel for Vize applications. It is
 intentionally SSR-safe: matching and serialization do not touch browser globals, timers, or reactive

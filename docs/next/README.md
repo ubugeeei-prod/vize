@@ -1,4 +1,4 @@
-# Davinci — Next-Generation Compiler Infrastructure
+# Davinci — The Infrastructure of the Vize Toolchain
 
 > [!NOTE]
 > Davinci is being implemented incrementally. The [phase plan](./plan/README.md)
@@ -14,7 +14,7 @@
 > is rewritten.
 
 Davinci is the project name — and the name of the resulting infrastructure — for
-rearchitecting Vize's compiler core around a **multi-stage IR**, in the spirit of
+rebuilding the core that all Vize tools share around a **multi-stage IR**, in the spirit of
 MLIR: many inputs, many outputs, one shared, progressively-lowered representation
 in the middle, with no performance regression at any step.
 
