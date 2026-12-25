@@ -194,3 +194,63 @@ fn malformed_bindings_match_official_messages_and_spans() {
         }
     }
 }
+
+#[cfg(feature = "legacy")]
+#[test]
+fn vue2_empty_class_and_style_compatibility_is_dialect_specific() {
+    use vize_shared_lib::config::VueVersion;
+    let fixture: serde_json::Value = serde_json::from_str(include_str!(
+        "../../../../tests/_fixtures/differential/compiler/malformed-bind-15183/vue2-class-style.json"
+    ))
+    .expect("pinned Vue 2 fixture");
+    for dialect in [VueVersion::V2, VueVersion::V2_7, VueVersion::V3] {
+        let legacy = matches!(dialect, VueVersion::V2 | VueVersion::V2_7);
+        for case in fixture["cases"].as_array().expect("cases") {
+            let source = case["source"].as_str().expect("source");
+            let legacy_valid = case["errors"].as_array().expect("errors").is_empty();
+            let allocator = Allocator::new();
+            let opts = DomCompilerOptions {
+                dialect,
+                ..analyzed_options()
+            };
+            let (_, errors, result) =
+                compile_template_with_options(&allocator, source, opts.clone());
+            if legacy && legacy_valid {
+                assert!(!result.code.is_empty(), "{source}");
+            }
+            #[cfg(feature = "legacy-differential")]
+            {
+                let (_, retained_errors, retained_result) =
+                    vize_compiler_vdom::compile_template_legacy_with_options(
+                        &allocator, source, opts,
+                    );
+                assert_eq!(
+                    format!("{errors:?}"),
+                    format!("{retained_errors:?}"),
+                    "{source}"
+                );
+                if legacy && legacy_valid {
+                    assert_eq!(result.code, retained_result.code, "{source}");
+                }
+            }
+            assert_eq!(
+                errors.is_empty(),
+                legacy && legacy_valid,
+                "{dialect:?}: {source}: {errors:?}"
+            );
+            if !(legacy && legacy_valid) {
+                // Vue 2 sync rewrite reports the existing invalid-expression
+                // diagnostic before generic binding validation.
+                let expected = if legacy && source.contains(".sync") {
+                    ErrorCode::InvalidExpression
+                } else {
+                    ErrorCode::VBindNoExpression
+                };
+                assert!(
+                    errors.iter().any(|error| error.code == expected),
+                    "{dialect:?}: {source}: {errors:?}"
+                );
+            }
+        }
+    }
+}

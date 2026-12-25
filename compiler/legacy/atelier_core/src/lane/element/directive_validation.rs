@@ -1,4 +1,5 @@
 //! Diagnose malformed authored directive values before expression rewriting.
+use vize_shared_lib::config::VueVersion;
 use vize_shared_lib::expression_guard::scan::is_ecmascript_whitespace;
 
 use super::TransformContext;
@@ -35,6 +36,18 @@ pub(super) fn validate_bind_values(ctx: &mut TransformContext<'_>, el: &ElementN
             Some(ExpressionNode::Compound(_)) => false,
         };
         if !missing {
+            continue;
+        }
+        // Vue 2's class/style modules consume the unmodified attributes
+        // themselves and omit empty values before generic v-bind checking.
+        if matches!(ctx.options.dialect, VueVersion::V2 | VueVersion::V2_7)
+            && matches!(dir.raw_name, Some(":" | "v-bind" | ":class" | "v-bind:class" | ":style" | "v-bind:style"))
+            && dir.modifiers.is_empty()
+            && matches!(&dir.arg, Some(ExpressionNode::Simple(arg)) if arg.is_static && matches!(arg.content, "class" | "style"))
+            && dir.exp.as_ref().is_some_and(|exp| {
+                matches!(exp, ExpressionNode::Simple(value) if value.loc.span.slice(ctx.source).chars().all(is_ecmascript_whitespace))
+            })
+        {
             continue;
         }
         // A static no-value argument already acquired its shorthand

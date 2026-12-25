@@ -275,6 +275,21 @@ fn validate_bind_value(
         _ => false,
     };
     if invalid {
+        // Historical class/style transforms consume exact unmodified names
+        // and omit authored whitespace-only values. Vue 2 does not decode
+        // arbitrary numerical references in these attributes.
+        if cx.caps.scoped_slot_attrs
+            && matches!(
+                attr.name.text,
+                ":class" | "v-bind:class" | ":style" | "v-bind:style"
+            )
+            && attr
+                .value
+                .as_ref()
+                .is_some_and(|raw| raw.content.text.chars().all(is_ecmascript_whitespace))
+        {
+            return;
+        }
         cx.error(span, String::from("v-bind is missing expression."));
     }
 }
