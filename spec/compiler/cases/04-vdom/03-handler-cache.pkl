@@ -1,0 +1,38 @@
+amends "../../Topic.pkl"
+
+outputs = Set("vdom")
+
+groups {
+  `1 Handlers` {
+    `101 inline handler` {
+      input = #"<button @click="count++"></button>"#
+      options {
+        cacheHandlers = true
+      }
+    }
+    `102 inline statement` {
+      input = #"<button @click="count = count + 1"></button>"#
+      options {
+        cacheHandlers = true
+      }
+    }
+    `103 method call` {
+      input = #"<button @click="handler()"></button>"#
+      options {
+        cacheHandlers = true
+      }
+    }
+    `104 handler reference` {
+      input = #"<button @click="handler"></button>"#
+      options {
+        cacheHandlers = true
+      }
+    }
+    `105 multiple cached handlers` {
+      input = #"<button @click="count++" @mouseenter="hover = true"></button>"#
+      options {
+        cacheHandlers = true
+      }
+    }
+  }
+}

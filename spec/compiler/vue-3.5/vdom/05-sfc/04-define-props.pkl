@@ -1,0 +1,791 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/05-sfc/04-define-props.pkl")
+
+results {
+  // defineProps
+  `define-props-101` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+
+      export default {
+        __name: 'test',
+        props: ['msg'],
+        setup(__props) {
+
+      const props = __props
+
+      return (_ctx, _cache) => {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(props.msg), 1 /* TEXT */))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      msg = "props"
+      props = "setup-reactive-const"
+    }
+  }
+
+  // defineProps array syntax
+  `define-props-102` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+
+      export default {
+        __name: 'test',
+        props: ['msg', 'count'],
+        setup(__props) {
+
+      const props = __props
+
+      return (_ctx, _cache) => {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(props.msg), 1 /* TEXT */))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      msg = "props"
+      count = "props"
+      props = "setup-reactive-const"
+    }
+  }
+
+  // defineProps object syntax
+  `define-props-103` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+
+      export default {
+        __name: 'test',
+        props: {
+        msg: String,
+        count: { type: Number, default: 0 }
+      },
+        setup(__props) {
+
+      const props = __props
+
+      return (_ctx, _cache) => {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(props.msg), 1 /* TEXT */))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      msg = "props"
+      count = "props"
+      props = "setup-reactive-const"
+    }
+  }
+
+  // defineProps without assignment
+  `define-props-104` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+
+      export default {
+        __name: 'test',
+        props: ['msg'],
+        setup(__props) {
+
+
+
+      return (_ctx, _cache) => {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(__props.msg), 1 /* TEXT */))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      msg = "props"
+    }
+  }
+
+  // nullable runtime prop types keep null
+  `define-props-105` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        props: {
+          activeKey: { type: [String, null], required: true },
+          items: { type: [Array, null], required: true },
+          groupName: { type: [String, null], required: true }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createElementBlock("div"))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      activeKey = "props"
+      items = "props"
+      groupName = "props"
+    }
+  }
+
+  // default as prop name should not use shorthand
+  `define-props-106` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      import DefaultComponent from './Default.vue'
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+
+      return (_ctx, _cache) => {
+        return (_openBlock(), _createBlock(DefaultComponent))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      DefaultComponent = "setup-const"
+    }
+  }
+
+  // props with nested object types
+  `define-props-201` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        props: {
+          config: { type: Object, required: true }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(__props.config.state), 1 /* TEXT */))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      config = "props"
+    }
+  }
+
+  // props with arrow function types
+  `define-props-202` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        props: {
+          onSuccess: { type: Function, required: true },
+          onError: { type: Function, required: true },
+          transform: { type: Function, required: true }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createElementBlock("div", null, "Component"))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      onSuccess = "props"
+      onError = "props"
+      transform = "props"
+    }
+  }
+
+  // props with union types
+  `define-props-203` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      type ButtonVariant =
+        | { type: "link"; href: string }
+        | { type: "button"; onClick: () => void }
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        props: {
+          variant: { type: Object, required: true }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(__props.variant.type), 1 /* TEXT */))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      variant = "props"
+    }
+  }
+
+  // props with intersection types
+  `define-props-204` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      interface BaseProps {
+        id: string
+        name: string
+      }
+
+      interface ExtendedProps {
+        extra: boolean
+      }
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        props: {
+          id: { type: String, required: true },
+          name: { type: String, required: true },
+          extra: { type: Boolean, required: true }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(__props.id) + " " + _toDisplayString(__props.name), 1 /* TEXT */))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      id = "props"
+      name = "props"
+      extra = "props"
+    }
+  }
+
+  // props with readonly arrays
+  `define-props-205` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString } from "vue"
+
+      const _hoisted_1 = ["value"]
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        props: {
+          options: { type: Array, required: true }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createElementBlock("select", null, [
+          (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(__props.options, (opt) => {
+            return (_openBlock(), _createElementBlock("option", {
+              key: opt.value,
+              value: opt.value
+            }, _toDisplayString(opt.label), 9 /* TEXT, PROPS */, _hoisted_1))
+          }), 128 /* KEYED_FRAGMENT */))
+        ]))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      options = "props"
+    }
+  }
+
+  // props with method signatures in object
+  `define-props-206` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      const _hoisted_1 = { key: 0 }
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        props: {
+          context: { type: Object, required: true }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_cache: any) => {
+        return (__props.context.isOpened)
+          ? (_openBlock(), _createElementBlock("div", _hoisted_1, "Open"))
+          : _createCommentVNode("v-if", true)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      context = "props"
+    }
+  }
+
+  // function typed prop param does not shadow local t
+  `define-props-207` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { unref as _unref, toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, normalizeClass as _normalizeClass, resolveComponent as _resolveComponent, withCtx as _withCtx, createVNode as _createVNode, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      const _hoisted_1 = ["onClick"]
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        props: {
+          renderLabel: { type: Function, required: true }
+        },
+        setup(__props: any) {
+
+      const { format } = useFormatter(catalog)
+      const props = __props
+
+      return (_ctx: any,_cache: any) => {
+        const _component_OptionRow = _resolveComponent("OptionRow")!
+        const _component_PopupMenu = _resolveComponent("PopupMenu")!
+
+        return (_openBlock(), _createBlock(_component_PopupMenu, null, {
+          items: _withCtx(({ close }) => [
+            _createVNode(_component_OptionRow, null, {
+              default: _withCtx(({ active }) => [
+                _createElementVNode("li", {
+                  class: _normalizeClass({ active }),
+                  onClick: ($event: any) => (close())
+                }, [
+                  _createElementVNode("span", null, _toDisplayString(_unref(format)('hello')), 1 /* TEXT */),
+                  _createElementVNode("span", null, _toDisplayString(__props.renderLabel('x', _unref(format))), 1 /* TEXT */)
+                ], 10 /* CLASS, PROPS */, _hoisted_1)
+              ]),
+              _: 2 /* DYNAMIC */
+            }, 1024 /* DYNAMIC_SLOTS */)
+          ]),
+          _: 1 /* STABLE */
+        }))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      format = "setup-maybe-ref"
+      props = "setup-reactive-const"
+      renderLabel = "props"
+    }
+  }
+
+  // withDefaults with optional props
+  `define-props-301` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      interface Props {
+        msg: string
+        count?: number
+        disabled?: boolean
+      }
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        props: {
+          msg: { type: String, required: true },
+          count: { type: Number, required: false, default: 0 },
+          disabled: { type: Boolean, required: false, default: false }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(__props.msg), 1 /* TEXT */))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      msg = "props"
+      count = "props"
+      disabled = "props"
+    }
+  }
+
+  // withDefaults with function default
+  `define-props-302` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString } from "vue"
+
+      interface Props {
+        items?: string[]
+      }
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        props: {
+          items: { type: Array, required: false, default: () => [] }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(__props.items, (item) => {
+          return (_openBlock(), _createElementBlock("div", { key: item }, _toDisplayString(item), 1 /* TEXT */))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      items = "props"
+    }
+  }
+
+  // withDefaults with Object type
+  `define-props-303` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      const _hoisted_1 = ["disabled"]
+
+      interface Props {
+        outlined?: boolean;
+        disabled?: boolean;
+        on?: Object;
+        height?: number | string;
+        color?: string;
+      }
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        props: {
+          outlined: { type: Boolean, required: false, default: false },
+          disabled: { type: Boolean, required: false, default: false },
+          on: { type: Object, required: false, default: undefined },
+          height: { type: [Number, String], required: false, default: '2rem' },
+          color: { type: String, required: false, default: 'primary' }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createElementBlock("button", { disabled: __props.disabled }, "Click", 8 /* PROPS */, _hoisted_1))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      outlined = "props"
+      disabled = "props"
+      on = "props"
+      height = "props"
+      color = "props"
+    }
+  }
+
+  // defineProps with destructure
+  `define-props-401` {
+    code =
+      #"""
+      import { mergeDefaults as _mergeDefaults } from 'vue'
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+
+      export default {
+        __name: 'test',
+        props: /*@__PURE__*/_mergeDefaults(['msg', 'count'], {
+        count: 0
+      }),
+        setup(__props) {
+
+
+
+      return (_ctx, _cache) => {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(__props.msg) + " " + _toDisplayString(__props.count), 1 /* TEXT */))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      msg = "props"
+      count = "props"
+    }
+  }
+
+  // defineProps type-only with destructure defaults
+  `define-props-402` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { renderSlot as _renderSlot, normalizeClass as _normalizeClass, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        props: {
+          color: { type: String, required: false, default: "primary" },
+          appearance: { type: String, required: false, default: "filled" }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createElementBlock("span", {
+          class: _normalizeClass([__props.color, __props.appearance])
+        }, [
+          _renderSlot(_ctx.$slots, "default")
+        ], 2 /* CLASS */))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      color = "props"
+      appearance = "props"
+    }
+  }
+
+  // defineProps array syntax with destructure defaults
+  `define-props-403` {
+    code =
+      #"""
+      import { mergeDefaults as _mergeDefaults } from 'vue'
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+
+      export default {
+        __name: 'test',
+        props: /*@__PURE__*/_mergeDefaults(['msg', 'count'], {
+        msg: 'hello',
+        count: 0
+      }),
+        setup(__props) {
+
+
+
+      return (_ctx, _cache) => {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(__props.msg) + " " + _toDisplayString(__props.count), 1 /* TEXT */))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      msg = "props"
+      count = "props"
+    }
+  }
+
+  // destructure defaults in source order
+  `define-props-404` {
+    code =
+      #"""
+      import { mergeDefaults as _mergeDefaults } from 'vue'
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+
+      export default {
+        __name: 'test',
+        props: /*@__PURE__*/_mergeDefaults(['count', 'label'], {
+        count: 1,
+        label: 'x'
+      }),
+        setup(__props) {
+
+
+
+      return (_ctx, _cache) => {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(__props.count) + " " + _toDisplayString(__props.label), 1 /* TEXT */))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      count = "props"
+      label = "props"
+    }
+  }
+
+  // destructure default kinds factory and skip
+  `define-props-405` {
+    code =
+      #"""
+      import { mergeDefaults as _mergeDefaults } from 'vue'
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+
+      export default {
+        __name: 'test',
+        props: /*@__PURE__*/_mergeDefaults(['a', 'b', 'c', 'd'], {
+        a: 1,
+        b: () => ([1, 2]),
+        c: () => {}, __skip_c: true,
+        d: obj, __skip_d: true
+      }),
+        setup(__props) {
+
+
+
+      return (_ctx, _cache) => {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(__props.a) + " " + _toDisplayString(__props.b) + " " + _toDisplayString(__props.c) + " " + _toDisplayString(__props.d), 1 /* TEXT */))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      a = "props"
+      b = "props"
+      c = "props"
+      d = "props"
+    }
+  }
+
+  // destructure object default is factory wrapped
+  `define-props-406` {
+    code =
+      #"""
+      import { mergeDefaults as _mergeDefaults } from 'vue'
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+
+      export default {
+        __name: 'test',
+        props: /*@__PURE__*/_mergeDefaults(['config'], {
+        config: () => ({ open: true })
+      }),
+        setup(__props) {
+
+
+
+      return (_ctx, _cache) => {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(__props.config), 1 /* TEXT */))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      config = "props"
+    }
+  }
+
+  // props destructure with type-based defineProps and defaults
+  `define-props-407` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { normalizeClass as _normalizeClass, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        props: {
+          color: { type: String, required: false, default: "primary" },
+          size: { type: String, required: false, default: "medium" }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createElementBlock("div", {
+          class: _normalizeClass([__props.color, __props.size])
+        }, "Styled", 2 /* CLASS */))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      color = "props"
+      size = "props"
+    }
+  }
+
+  // complex type-based props destructure with defaults
+  `define-props-901` {
+    errors {
+      new {
+        message = #"[@vue/compiler-sfc] Default value of prop "items" does not match declared type."#
+      }
+    }
+  }
+}

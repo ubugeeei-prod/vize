@@ -1,0 +1,847 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/05-sfc/04-define-props.pkl")
+
+results {
+  // defineProps
+  `define-props-101` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div> ", 1)
+
+      export default {
+        __name: 'test',
+        props: ['msg'],
+        __vapor: true,
+        setup(__props) {
+
+      const props = __props
+
+
+        const n0 = t0()
+        const x0 = _txt(n0)
+        _renderEffect(() => _setText(x0, _toDisplayString(props.msg)))
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      msg = "props"
+      props = "setup-reactive-const"
+    }
+  }
+
+  // defineProps array syntax
+  `define-props-102` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div> ", 1)
+
+      export default {
+        __name: 'test',
+        props: ['msg', 'count'],
+        __vapor: true,
+        setup(__props) {
+
+      const props = __props
+
+
+        const n0 = t0()
+        const x0 = _txt(n0)
+        _renderEffect(() => _setText(x0, _toDisplayString(props.msg)))
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      msg = "props"
+      count = "props"
+      props = "setup-reactive-const"
+    }
+  }
+
+  // defineProps object syntax
+  `define-props-103` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div> ", 1)
+
+      export default {
+        __name: 'test',
+        props: {
+        msg: String,
+        count: { type: Number, default: 0 }
+      },
+        __vapor: true,
+        setup(__props) {
+
+      const props = __props
+
+
+        const n0 = t0()
+        const x0 = _txt(n0)
+        _renderEffect(() => _setText(x0, _toDisplayString(props.msg)))
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      msg = "props"
+      count = "props"
+      props = "setup-reactive-const"
+    }
+  }
+
+  // defineProps without assignment
+  `define-props-104` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div> ", 1)
+
+      export default {
+        __name: 'test',
+        props: ['msg'],
+        __vapor: true,
+        setup(__props) {
+
+
+
+
+        const n0 = t0()
+        const x0 = _txt(n0)
+        _renderEffect(() => _setText(x0, _toDisplayString(__props.msg)))
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      msg = "props"
+    }
+  }
+
+  // nullable runtime prop types keep null
+  `define-props-105` {
+    code =
+      #"""
+      import { defineVaporComponent as _defineVaporComponent } from 'vue'
+      import { template as _template } from 'vue';
+      const t0 = _template("<div>", 3)
+
+      export default /*@__PURE__*/_defineVaporComponent({
+        __name: 'test',
+        props: {
+          activeKey: { type: [String, null], required: true },
+          items: { type: [Array, null], required: true },
+          groupName: { type: [String, null], required: true }
+        },
+        setup(__props: any) {
+
+
+
+
+        const n0 = t0()
+        return n0
+
+      }
+
+      })
+      """#
+    bindings {
+      activeKey = "props"
+      items = "props"
+      groupName = "props"
+    }
+  }
+
+  // default as prop name should not use shorthand
+  `define-props-106` {
+    code =
+      """
+      import { createComponent as _createComponent } from 'vue';
+      import DefaultComponent from './Default.vue'
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+
+
+        const n0 = _createComponent(DefaultComponent, null, null, true)
+        return n0
+
+      }
+
+      }
+      """
+    bindings {
+      DefaultComponent = "setup-const"
+    }
+  }
+
+  // props with nested object types
+  `define-props-201` {
+    code =
+      #"""
+      import { defineVaporComponent as _defineVaporComponent } from 'vue'
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div> ", 1)
+
+      export default /*@__PURE__*/_defineVaporComponent({
+        __name: 'test',
+        props: {
+          config: { type: Object, required: true }
+        },
+        setup(__props: any) {
+
+
+
+
+        const n0 = t0()
+        const x0 = _txt(n0)
+        _renderEffect(() => _setText(x0, _toDisplayString(__props.config.state)))
+        return n0
+
+      }
+
+      })
+      """#
+    bindings {
+      config = "props"
+    }
+  }
+
+  // props with arrow function types
+  `define-props-202` {
+    code =
+      #"""
+      import { defineVaporComponent as _defineVaporComponent } from 'vue'
+      import { template as _template } from 'vue';
+      const t0 = _template("<div>Component", 3)
+
+      export default /*@__PURE__*/_defineVaporComponent({
+        __name: 'test',
+        props: {
+          onSuccess: { type: Function, required: true },
+          onError: { type: Function, required: true },
+          transform: { type: Function, required: true }
+        },
+        setup(__props: any) {
+
+
+
+
+        const n0 = t0()
+        return n0
+
+      }
+
+      })
+      """#
+    bindings {
+      onSuccess = "props"
+      onError = "props"
+      transform = "props"
+    }
+  }
+
+  // props with union types
+  `define-props-203` {
+    code =
+      #"""
+      import { defineVaporComponent as _defineVaporComponent } from 'vue'
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div> ", 1)
+      type ButtonVariant =
+        | { type: "link"; href: string }
+        | { type: "button"; onClick: () => void }
+
+
+      export default /*@__PURE__*/_defineVaporComponent({
+        __name: 'test',
+        props: {
+          variant: { type: Object, required: true }
+        },
+        setup(__props: any) {
+
+
+
+
+        const n0 = t0()
+        const x0 = _txt(n0)
+        _renderEffect(() => _setText(x0, _toDisplayString(__props.variant.type)))
+        return n0
+
+      }
+
+      })
+      """#
+    bindings {
+      variant = "props"
+    }
+  }
+
+  // props with intersection types
+  `define-props-204` {
+    code =
+      #"""
+      import { defineVaporComponent as _defineVaporComponent } from 'vue'
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div> ", 1)
+      interface BaseProps {
+        id: string
+        name: string
+      }
+
+      interface ExtendedProps {
+        extra: boolean
+      }
+
+
+      export default /*@__PURE__*/_defineVaporComponent({
+        __name: 'test',
+        props: {
+          id: { type: String, required: true },
+          name: { type: String, required: true },
+          extra: { type: Boolean, required: true }
+        },
+        setup(__props: any) {
+
+
+
+
+        const n0 = t0()
+        const x0 = _txt(n0)
+        _renderEffect(() => _setText(x0, _toDisplayString(__props.id) + " " + _toDisplayString(__props.name)))
+        return n0
+
+      }
+
+      })
+      """#
+    bindings {
+      id = "props"
+      name = "props"
+      extra = "props"
+    }
+  }
+
+  // props with readonly arrays
+  `define-props-205` {
+    code =
+      #"""
+      import { defineVaporComponent as _defineVaporComponent } from 'vue'
+      import { setInsertionState as _setInsertionState, txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, setValue as _setValue, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<option> ")
+      const t1 = _template("<select>", 1)
+
+      export default /*@__PURE__*/_defineVaporComponent({
+        __name: 'test',
+        props: {
+          options: { type: Array, required: true }
+        },
+        setup(__props: any) {
+
+
+
+
+        const n3 = t1()
+        _setInsertionState(n3)
+        const n0 = _createFor(() => (__props.options), (_for_item0) => {
+          const n2 = t0()
+          const x2 = _txt(n2)
+          _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value.label)))
+          _setValue(n2, _for_item0.value.value)
+          return n2
+        }, (opt) => (opt.value), 9 /* FAST_REMOVE, IS_SINGLE_NODE */)
+        return n3
+
+      }
+
+      })
+      """#
+    bindings {
+      options = "props"
+    }
+  }
+
+  // props with method signatures in object
+  `define-props-206` {
+    code =
+      #"""
+      import { defineVaporComponent as _defineVaporComponent } from 'vue'
+      import { createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<div>Open", 3)
+
+      export default /*@__PURE__*/_defineVaporComponent({
+        __name: 'test',
+        props: {
+          context: { type: Object, required: true }
+        },
+        setup(__props: any) {
+
+
+
+
+        const n0 = _createIf(() => (__props.context.isOpened), () => {
+          const n2 = t0()
+          return n2
+        }, null, 33 /* TRUE_SINGLE_ROOT, TRUE_NO_SCOPE */)
+        return n0
+
+      }
+
+      })
+      """#
+    bindings {
+      context = "props"
+    }
+  }
+
+  // function typed prop param does not shadow local t
+  `define-props-207` {
+    code =
+      #"""
+      import { defineVaporComponent as _defineVaporComponent } from 'vue'
+      import { resolveComponent as _resolveComponent, child as _child, next as _next, txt as _txt, on as _on, unref as _unref, setClassName as _setClassName, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createComponentWithFallback as _createComponentWithFallback, createAssetComponent as _createAssetComponent, template as _template } from 'vue';
+      const t0 = _template("<li><span> </span><span> ")
+
+      export default /*@__PURE__*/_defineVaporComponent({
+        __name: 'test',
+        props: {
+          renderLabel: { type: Function, required: true }
+        },
+        setup(__props: any) {
+
+      const { format } = useFormatter(catalog)
+      const props = __props
+
+
+        const _component_OptionRow = _resolveComponent("OptionRow")
+        const n5 = _createAssetComponent("PopupMenu", null, {
+          "items": (_slotProps0) => {
+            const n3 = _createComponentWithFallback(_component_OptionRow, null, (_slotProps1) => {
+              const n2 = t0()
+              const n0 = _child(n2)
+              const n1 = _next(n0)
+              const x0 = _txt(n0)
+              const x1 = _txt(n1)
+              _on(n2, "click", () => (_slotProps0.close()))
+              _renderEffect(() => {
+                const _format = _unref(format)
+                _setClassName(n2, ((_slotProps1.active) ? 1 : 0), "active")
+                _setText(x0, _toDisplayString(_format('hello')))
+                _setText(x1, _toDisplayString(__props.renderLabel('x', _format)))
+              })
+              return n2
+            }, 2 /* SLOT */)
+            return n3
+          }
+        }, true)
+        return n5
+
+      }
+
+      })
+      """#
+    bindings {
+      renderLabel = "props"
+      format = "setup-maybe-ref"
+      props = "setup-reactive-const"
+    }
+  }
+
+  // withDefaults with optional props
+  `define-props-301` {
+    code =
+      #"""
+      import { defineVaporComponent as _defineVaporComponent } from 'vue'
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div> ", 1)
+      interface Props {
+        msg: string
+        count?: number
+        disabled?: boolean
+      }
+
+
+      export default /*@__PURE__*/_defineVaporComponent({
+        __name: 'test',
+        props: {
+          msg: { type: String, required: true },
+          count: { type: Number, required: false, default: 0 },
+          disabled: { type: Boolean, required: false, default: false }
+        },
+        setup(__props: any) {
+
+
+
+
+        const n0 = t0()
+        const x0 = _txt(n0)
+        _renderEffect(() => _setText(x0, _toDisplayString(__props.msg)))
+        return n0
+
+      }
+
+      })
+      """#
+    bindings {
+      msg = "props"
+      count = "props"
+      disabled = "props"
+    }
+  }
+
+  // withDefaults with function default
+  `define-props-302` {
+    code =
+      #"""
+      import { defineVaporComponent as _defineVaporComponent } from 'vue'
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div> ")
+      interface Props {
+        items?: string[]
+      }
+
+
+      export default /*@__PURE__*/_defineVaporComponent({
+        __name: 'test',
+        props: {
+          items: { type: Array, required: false, default: () => [] }
+        },
+        setup(__props: any) {
+
+
+
+
+        const n0 = _createFor(() => (__props.items), (_for_item0) => {
+          const n2 = t0()
+          const x2 = _txt(n2)
+          _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value)))
+          return n2
+        }, (item) => (item), 8 /* IS_SINGLE_NODE */)
+        return n0
+
+      }
+
+      })
+      """#
+    bindings {
+      items = "props"
+    }
+  }
+
+  // withDefaults with Object type
+  `define-props-303` {
+    code =
+      #"""
+      import { defineVaporComponent as _defineVaporComponent } from 'vue'
+      import { setProp as _setProp, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<button>Click", 1)
+      interface Props {
+        outlined?: boolean;
+        disabled?: boolean;
+        on?: Object;
+        height?: number | string;
+        color?: string;
+      }
+
+
+      export default /*@__PURE__*/_defineVaporComponent({
+        __name: 'test',
+        props: {
+          outlined: { type: Boolean, required: false, default: false },
+          disabled: { type: Boolean, required: false, default: false },
+          on: { type: Object, required: false, default: undefined },
+          height: { type: [Number, String], required: false, default: '2rem' },
+          color: { type: String, required: false, default: 'primary' }
+        },
+        setup(__props: any) {
+
+
+
+
+        const n0 = t0()
+        _renderEffect(() => _setProp(n0, "disabled", __props.disabled))
+        return n0
+
+      }
+
+      })
+      """#
+    bindings {
+      outlined = "props"
+      disabled = "props"
+      on = "props"
+      height = "props"
+      color = "props"
+    }
+  }
+
+  // defineProps with destructure
+  `define-props-401` {
+    code =
+      #"""
+      import { mergeDefaults as _mergeDefaults } from 'vue'
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div> ", 1)
+
+      export default {
+        __name: 'test',
+        props: /*@__PURE__*/_mergeDefaults(['msg', 'count'], {
+        count: 0
+      }),
+        __vapor: true,
+        setup(__props) {
+
+
+
+
+        const n0 = t0()
+        const x0 = _txt(n0)
+        _renderEffect(() => _setText(x0, _toDisplayString(__props.msg) + " " + _toDisplayString(__props.count)))
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      msg = "props"
+      count = "props"
+    }
+  }
+
+  // defineProps type-only with destructure defaults
+  `define-props-402` {
+    code =
+      #"""
+      import { defineVaporComponent as _defineVaporComponent } from 'vue'
+      import { setClass as _setClass, renderEffect as _renderEffect, setInsertionState as _setInsertionState, createSlot as _createSlot, template as _template } from 'vue';
+      const t0 = _template("<span>", 1)
+
+      export default /*@__PURE__*/_defineVaporComponent({
+        __name: 'test',
+        props: {
+          color: { type: String, required: false, default: "primary" },
+          appearance: { type: String, required: false, default: "filled" }
+        },
+        setup(__props: any) {
+
+
+
+
+        const n1 = t0()
+        _renderEffect(() => _setClass(n1, [__props.color, __props.appearance]))
+        _setInsertionState(n1)
+        const n0 = _createSlot()
+        return n1
+
+      }
+
+      })
+      """#
+    bindings {
+      color = "props"
+      appearance = "props"
+    }
+  }
+
+  // defineProps array syntax with destructure defaults
+  `define-props-403` {
+    code =
+      #"""
+      import { mergeDefaults as _mergeDefaults } from 'vue'
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div> ", 1)
+
+      export default {
+        __name: 'test',
+        props: /*@__PURE__*/_mergeDefaults(['msg', 'count'], {
+        msg: 'hello',
+        count: 0
+      }),
+        __vapor: true,
+        setup(__props) {
+
+
+
+
+        const n0 = t0()
+        const x0 = _txt(n0)
+        _renderEffect(() => _setText(x0, _toDisplayString(__props.msg) + " " + _toDisplayString(__props.count)))
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      msg = "props"
+      count = "props"
+    }
+  }
+
+  // destructure defaults in source order
+  `define-props-404` {
+    code =
+      #"""
+      import { mergeDefaults as _mergeDefaults } from 'vue'
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div> ", 1)
+
+      export default {
+        __name: 'test',
+        props: /*@__PURE__*/_mergeDefaults(['count', 'label'], {
+        count: 1,
+        label: 'x'
+      }),
+        __vapor: true,
+        setup(__props) {
+
+
+
+
+        const n0 = t0()
+        const x0 = _txt(n0)
+        _renderEffect(() => _setText(x0, _toDisplayString(__props.count) + " " + _toDisplayString(__props.label)))
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      count = "props"
+      label = "props"
+    }
+  }
+
+  // destructure default kinds factory and skip
+  `define-props-405` {
+    code =
+      #"""
+      import { mergeDefaults as _mergeDefaults } from 'vue'
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div> ", 1)
+
+      export default {
+        __name: 'test',
+        props: /*@__PURE__*/_mergeDefaults(['a', 'b', 'c', 'd'], {
+        a: 1,
+        b: () => ([1, 2]),
+        c: () => {}, __skip_c: true,
+        d: obj, __skip_d: true
+      }),
+        __vapor: true,
+        setup(__props) {
+
+
+
+
+        const n0 = t0()
+        const x0 = _txt(n0)
+        _renderEffect(() => _setText(x0, _toDisplayString(__props.a) + " " + _toDisplayString(__props.b) + " " + _toDisplayString(__props.c) + " " + _toDisplayString(__props.d)))
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      a = "props"
+      b = "props"
+      c = "props"
+      d = "props"
+    }
+  }
+
+  // destructure object default is factory wrapped
+  `define-props-406` {
+    code =
+      #"""
+      import { mergeDefaults as _mergeDefaults } from 'vue'
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div> ", 1)
+
+      export default {
+        __name: 'test',
+        props: /*@__PURE__*/_mergeDefaults(['config'], {
+        config: () => ({ open: true })
+      }),
+        __vapor: true,
+        setup(__props) {
+
+
+
+
+        const n0 = t0()
+        const x0 = _txt(n0)
+        _renderEffect(() => _setText(x0, _toDisplayString(__props.config)))
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      config = "props"
+    }
+  }
+
+  // props destructure with type-based defineProps and defaults
+  `define-props-407` {
+    code =
+      #"""
+      import { defineVaporComponent as _defineVaporComponent } from 'vue'
+      import { setClass as _setClass, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>Styled", 1)
+
+      export default /*@__PURE__*/_defineVaporComponent({
+        __name: 'test',
+        props: {
+          color: { type: String, required: false, default: "primary" },
+          size: { type: String, required: false, default: "medium" }
+        },
+        setup(__props: any) {
+
+
+
+
+        const n0 = t0()
+        _renderEffect(() => _setClass(n0, [__props.color, __props.size]))
+        return n0
+
+      }
+
+      })
+      """#
+    bindings {
+      color = "props"
+      size = "props"
+    }
+  }
+
+  // complex type-based props destructure with defaults
+  `define-props-901` {
+    errors {
+      new {
+        message = #"[@vue/compiler-sfc] Default value of prop "items" does not match declared type."#
+      }
+    }
+  }
+}

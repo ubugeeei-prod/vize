@@ -1,0 +1,34 @@
+amends "../../Topic.pkl"
+
+outputs = Set("vdom")
+
+groups {
+  `1 Static elements` {
+    `101 static element` = "<div>static</div>"
+    `102 static with class` = #"<div class="container">static</div>"#
+    `103 static with multiple attrs` = #"<div id="app" class="container">static</div>"#
+    `104 static nested` = "<div><span>static</span></div>"
+    `105 single static child optimization` = "<div><span>only child</span></div>"
+    `106 multiple static children` = "<div><span>a</span><span>b</span><span>c</span></div>"
+  }
+  `2 Next to dynamic content` {
+    `201 static sibling of dynamic` = "<div><span>static</span><span>{{ dynamic }}</span></div>"
+    `202 static parent dynamic child` = #"<div class="container"><span>{{ msg }}</span></div>"#
+    `203 dynamic parent static children` = #"<div :class="cls"><span>a</span><span>b</span></div>"#
+    `204 dynamic attribute` = #"<div :id="dynamicId">content</div>"#
+    `205 event handler` = #"<button @click="handler">click</button>"#
+  }
+  `3 Static props` {
+    `301 static object props` = #"<div :style="{ color: 'red' }">content</div>"#
+    `302 static array props` = #"<div :class="['a', 'b']">content</div>"#
+  }
+  `4 Inside v-if and v-for` {
+    `401 static inside v-for` = #"<div v-for="item in items" :key="item.id"><span class="static">label:</span>{{ item.name }}</div>"#
+    `402 static sibling in v-for` = #"<ul><li v-for="item in items" :key="item.id"><span>•</span> {{ item }}</li></ul>"#
+    `403 v-if` = #"<div v-if="show">conditional</div>"#
+  }
+  `5 Comments and whitespace` {
+    `501 static with comment` = "<div><!-- comment -->static</div>"
+    `502 whitespace handling` = "<div>  <span>a</span>  <span>b</span></div>"
+  }
+}

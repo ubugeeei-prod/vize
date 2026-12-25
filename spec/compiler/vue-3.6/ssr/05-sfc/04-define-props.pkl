@@ -1,0 +1,92 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../vue-3.5/ssr/05-sfc/04-define-props.pkl"
+
+results {
+  // function typed prop param does not shadow local t
+  `define-props-207` = new Dynamic {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { resolveComponent as _resolveComponent, unref as _unref, withCtx as _withCtx, toDisplayString as _toDisplayString, createVNode as _createVNode } from "vue"
+      import { ssrRenderClass as _ssrRenderClass, ssrRenderComponent as _ssrRenderComponent, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          renderLabel: { type: Function, required: true }
+        },
+        setup(__props: any) {
+
+      const { format } = useFormatter(catalog)
+      const props = __props
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        const _component_PopupMenu = _resolveComponent("PopupMenu")!
+        const _component_OptionRow = _resolveComponent("OptionRow")!
+
+        _push(_ssrRenderComponent(_component_PopupMenu, _attrs, {
+          items: _withCtx(({ close }, _push, _parent, _scopeId) => {
+            if (_push) {
+              _push(_ssrRenderComponent(_component_OptionRow, null, {
+                default: _withCtx(({ active }, _push, _parent, _scopeId) => {
+                  if (_push) {
+                    _push(`<li class="${
+                      _ssrRenderClass({ active })
+                    }"${
+                      _scopeId
+                    }><span${
+                      _scopeId
+                    }>${
+                      _ssrInterpolate(_unref(format)('hello'))
+                    }</span><span${
+                      _scopeId
+                    }>${
+                      _ssrInterpolate(__props.renderLabel('x', _unref(format)))
+                    }</span></li>`)
+                  } else {
+                    return [
+                      _createVNode("li", {
+                        class: { active },
+                        onClick: ($event: any) => (close())
+                      }, [
+                        _createVNode("span", null, _toDisplayString(_unref(format)('hello')), 1 /* TEXT */),
+                        _createVNode("span", null, _toDisplayString(__props.renderLabel('x', _unref(format))), 1 /* TEXT */)
+                      ], 10 /* CLASS, PROPS */, ["onClick"])
+                    ]
+                  }
+                }),
+                _: 2 /* DYNAMIC */
+              }, _parent, _scopeId))
+            } else {
+              return [
+                _createVNode(_component_OptionRow, null, {
+                  default: _withCtx(({ active }) => [
+                    _createVNode("li", {
+                      class: { active },
+                      onClick: ($event: any) => (close())
+                    }, [
+                      _createVNode("span", null, _toDisplayString(_unref(format)('hello')), 1 /* TEXT */),
+                      _createVNode("span", null, _toDisplayString(__props.renderLabel('x', _unref(format))), 1 /* TEXT */)
+                    ], 10 /* CLASS, PROPS */, ["onClick"])
+                  ]),
+                  _: 2 /* DYNAMIC */
+                }, 1024 /* DYNAMIC_SLOTS */)
+              ]
+            }
+          }),
+          _: 1 /* STABLE */
+        }, _parent))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      renderLabel = "props"
+      format = "setup-maybe-ref"
+      props = "setup-reactive-const"
+    }
+  }
+}

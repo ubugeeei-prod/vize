@@ -1,0 +1,1278 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/02-directives/01-v-bind.pkl")
+
+results {
+  // v-bind attribute
+  // <div v-bind:id="id"></div>
+  `v-bind-101` {
+    code =
+      #"""
+      import { setProp as _setProp, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setProp(n0, "id", _ctx.id))
+        return n0
+      }
+      """#
+  }
+
+  // aria attribute binding
+  // <button :aria-expanded="isOpen"></button>
+  `v-bind-102` {
+    code =
+      #"""
+      import { setAttr as _setAttr, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<button>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setAttr(n0, "aria-expanded", _ctx.isOpen))
+        return n0
+      }
+      """#
+  }
+
+  // data attribute expression
+  // <div :data-count="items.length"></div>
+  `v-bind-103` {
+    code =
+      #"""
+      import { setAttr as _setAttr, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setAttr(n0, "data-count", _ctx.items.length))
+        return n0
+      }
+      """#
+  }
+
+  // optional chaining binding
+  // <div :title="user?.name"></div>
+  `v-bind-104` {
+    code =
+      #"""
+      import { setProp as _setProp, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setProp(n0, "title", _ctx.user?.name))
+        return n0
+      }
+      """#
+  }
+
+  // dynamic id
+  // <div :id="dynamicId"></div>
+  `v-bind-105` {
+    code =
+      #"""
+      import { setProp as _setProp, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setProp(n0, "id", _ctx.dynamicId))
+        return n0
+      }
+      """#
+  }
+
+  // dynamic attribute
+  // <div :data-id="id"></div>
+  `v-bind-106` {
+    code =
+      #"""
+      import { setAttr as _setAttr, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setAttr(n0, "data-id", _ctx.id))
+        return n0
+      }
+      """#
+  }
+
+  // mixed static and dynamic
+  // <div class="static" :class="dynamic"></div>
+  `v-bind-107` {
+    code =
+      #"""
+      import { setClass as _setClass, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setClass(n0, ["static", _ctx.dynamic]))
+        return n0
+      }
+      """#
+  }
+
+  // static and dynamic
+  // <div class="static" :id="dynamic">content</div>
+  `v-bind-108` {
+    code =
+      #"""
+      import { setProp as _setProp, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div class=static>content", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setProp(n0, "id", _ctx.dynamic))
+        return n0
+      }
+      """#
+  }
+
+  // v-bind with no expression
+  // <div v-bind:id />
+  `v-bind-109` {
+    code =
+      #"""
+      import { setProp as _setProp, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setProp(n0, "id", _ctx.id))
+        return n0
+      }
+      """#
+  }
+
+  // v-bind shorthand with no expression
+  // <div :id />
+  `v-bind-110` {
+    code =
+      #"""
+      import { setProp as _setProp, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setProp(n0, "id", _ctx.id))
+        return n0
+      }
+      """#
+  }
+
+  // v-bind with expression
+  // <div :id="a + b"></div>
+  `v-bind-111` {
+    code =
+      #"""
+      import { setProp as _setProp, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setProp(n0, "id", _ctx.a + _ctx.b))
+        return n0
+      }
+      """#
+  }
+
+  // v-bind with ternary
+  // <div :class="isActive ? activeClass : inactiveClass"></div>
+  `v-bind-112` {
+    code =
+      #"""
+      import { setClass as _setClass, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setClass(n0, _ctx.isActive ? _ctx.activeClass : _ctx.inactiveClass))
+        return n0
+      }
+      """#
+  }
+
+  // v-bind with v-on
+  // <button :disabled="loading" @click="submit"></button>
+  `v-bind-113` {
+    code =
+      #"""
+      import { on as _on, setProp as _setProp, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<button>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _on(n0, "click", e => _ctx.submit(e))
+        _renderEffect(() => _setProp(n0, "disabled", _ctx.loading))
+        return n0
+      }
+      """#
+  }
+
+  // assignment in expression
+  // <div :id="x = 1"></div>
+  `v-bind-114` {
+    code =
+      #"""
+      import { setProp as _setProp, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setProp(n0, "id", _ctx.x = 1))
+        return n0
+      }
+      """#
+  }
+
+  // increment in v-bind
+  // <div :id="x++"></div>
+  `v-bind-115` {
+    code =
+      #"""
+      import { setProp as _setProp, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setProp(n0, "id", _ctx.x++))
+        return n0
+      }
+      """#
+  }
+
+  // class multiple objects
+  // <div :class="{ active: isActive, error: hasError }"></div>
+  `v-bind-201` {
+    code =
+      #"""
+      import { setClassName as _setClassName, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setClassName(n0, ((_ctx.isActive) ? 1 : 0) | ((_ctx.hasError) ? 2 : 0), [" active", " error"]))
+        return n0
+      }
+      """#
+  }
+
+  // class array syntax
+  // <div :class="[activeClass, errorClass]"></div>
+  `v-bind-202` {
+    code =
+      #"""
+      import { setClass as _setClass, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setClass(n0, [_ctx.activeClass, _ctx.errorClass]))
+        return n0
+      }
+      """#
+  }
+
+  // class array with object
+  // <div :class="[{ active: isActive }, errorClass]"></div>
+  `v-bind-203` {
+    code =
+      #"""
+      import { setClass as _setClass, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setClass(n0, [{ active: _ctx.isActive }, _ctx.errorClass]))
+        return n0
+      }
+      """#
+  }
+
+  // class ternary
+  // <div :class="isActive ? 'active' : 'inactive'"></div>
+  `v-bind-204` {
+    code =
+      #"""
+      import { setClass as _setClass, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setClass(n0, _ctx.isActive ? 'active' : 'inactive'))
+        return n0
+      }
+      """#
+  }
+
+  // class array with conditional
+  // <div :class="[base, isActive && active]"></div>
+  `v-bind-205` {
+    code =
+      #"""
+      import { setClass as _setClass, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setClass(n0, [_ctx.base, _ctx.isActive && _ctx.active]))
+        return n0
+      }
+      """#
+  }
+
+  // dynamic class
+  // <div :class="dynamicClass"></div>
+  `v-bind-206` {
+    code =
+      #"""
+      import { setClass as _setClass, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setClass(n0, _ctx.dynamicClass))
+        return n0
+      }
+      """#
+  }
+
+  // style multiple properties
+  // <div :style="{ color: textColor, fontSize: size + 'px' }"></div>
+  `v-bind-301` {
+    code =
+      #"""
+      import { setStyle as _setStyle, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setStyle(n0, { color: _ctx.textColor, fontSize: _ctx.size + 'px' }))
+        return n0
+      }
+      """#
+  }
+
+  // style array syntax
+  // <div :style="[baseStyles, overrideStyles]"></div>
+  `v-bind-302` {
+    code =
+      #"""
+      import { setStyle as _setStyle, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setStyle(n0, [_ctx.baseStyles, _ctx.overrideStyles]))
+        return n0
+      }
+      """#
+  }
+
+  // style with static
+  // <div style="color: red" :style="{ fontSize: size }"></div>
+  `v-bind-303` {
+    code =
+      #"""
+      import { setStyle as _setStyle, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setStyle(n0, ["color: red", { fontSize: _ctx.size }]))
+        return n0
+      }
+      """#
+  }
+
+  // style camelCase
+  // <div :style="{ backgroundColor: bg }"></div>
+  `v-bind-304` {
+    code =
+      #"""
+      import { setStyle as _setStyle, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setStyle(n0, { backgroundColor: _ctx.bg }))
+        return n0
+      }
+      """#
+  }
+
+  // style kebab-case
+  // <div :style="{ 'background-color': bg }"></div>
+  `v-bind-305` {
+    code =
+      #"""
+      import { setStyle as _setStyle, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setStyle(n0, { 'background-color': _ctx.bg }))
+        return n0
+      }
+      """#
+  }
+
+  // dynamic style
+  // <div :style="dynamicStyle"></div>
+  `v-bind-306` {
+    code =
+      #"""
+      import { setStyle as _setStyle, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setStyle(n0, _ctx.dynamicStyle))
+        return n0
+      }
+      """#
+  }
+
+  // v-bind style object
+  // <div :style="{ color: activeColor }"></div>
+  `v-bind-307` {
+    code =
+      #"""
+      import { setStyle as _setStyle, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setStyle(n0, { color: _ctx.activeColor }))
+        return n0
+      }
+      """#
+  }
+
+  // v-bind style array
+  // <div :style="[baseStyles, overridingStyles]"></div>
+  `v-bind-308` {
+    code =
+      #"""
+      import { setStyle as _setStyle, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setStyle(n0, [_ctx.baseStyles, _ctx.overridingStyles]))
+        return n0
+      }
+      """#
+  }
+
+  // dynamic class before static class
+  // <div :class="a" class="b"></div>
+  `v-bind-401` {
+    code =
+      #"""
+      import { setClass as _setClass, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setClass(n0, [_ctx.a, "b"]))
+        return n0
+      }
+      """#
+  }
+
+  // static class before dynamic class
+  // <div class="b" :class="a"></div>
+  `v-bind-402` {
+    code =
+      #"""
+      import { setClass as _setClass, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setClass(n0, ["b", _ctx.a]))
+        return n0
+      }
+      """#
+  }
+
+  // dynamic style before static style
+  // <div :style="s" style="color:red"></div>
+  `v-bind-403` {
+    code =
+      #"""
+      import { setStyle as _setStyle, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setStyle(n0, [_ctx.s, "color:red"]))
+        return n0
+      }
+      """#
+  }
+
+  // static style before dynamic style
+  // <div style="color:red" :style="s"></div>
+  `v-bind-404` {
+    code =
+      #"""
+      import { setStyle as _setStyle, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setStyle(n0, ["color:red", _ctx.s]))
+        return n0
+      }
+      """#
+  }
+
+  // mixed class and style merge order
+  // <div class="b" :class="a" :style="s" style="x:1"></div>
+  `v-bind-405` {
+    code =
+      #"""
+      import { setClass as _setClass, setStyle as _setStyle, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => {
+          _setClass(n0, ["b", _ctx.a])
+          _setStyle(n0, [_ctx.s, "x:1"])
+        })
+        return n0
+      }
+      """#
+  }
+
+  // static class after v-bind spread
+  // <div v-bind="obj" class="a"></div>
+  `v-bind-406` {
+    code =
+      #"""
+      import { setDynamicProps as _setDynamicProps, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setDynamicProps(n0, [_ctx.obj, { class: "a" }]))
+        return n0
+      }
+      """#
+  }
+
+  // static class before v-bind spread
+  // <div class="a" v-bind="obj"></div>
+  `v-bind-407` {
+    code =
+      #"""
+      import { setDynamicProps as _setDynamicProps, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setDynamicProps(n0, [{ class: "a" }, _ctx.obj]))
+        return n0
+      }
+      """#
+  }
+
+  // static and dynamic props around v-bind spread
+  // <div id="x" v-bind="obj" :title="t"></div>
+  `v-bind-408` {
+    code =
+      #"""
+      import { setDynamicProps as _setDynamicProps, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+      const k0 = ["title"]
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setDynamicProps(n0, [{ id: "x" }, _ctx.obj, { title: _ctx.t }], k0))
+        return n0
+      }
+      """#
+  }
+
+  // static props before and after v-bind spread
+  // <div id="x" :title="t" v-bind="obj"></div>
+  `v-bind-409` {
+    code =
+      #"""
+      import { setDynamicProps as _setDynamicProps, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+      const k0 = ["title"]
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setDynamicProps(n0, [{ id: "x", title: _ctx.t }, _ctx.obj], k0))
+        return n0
+      }
+      """#
+  }
+
+  // v-on spread before handler
+  // <div v-on="handlers" @click="fn"></div>
+  `v-bind-410` {
+    code =
+      #"""
+      import { toHandlers as _toHandlers, setDynamicProps as _setDynamicProps, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        const _on_click = e => _ctx.fn(e)
+        _renderEffect(() => _setDynamicProps(n0, [_toHandlers(_ctx.handlers, true), { onClick: _on_click }]))
+        return n0
+      }
+      """#
+  }
+
+  // handler before v-on spread
+  // <div @click="fn" v-on="handlers"></div>
+  `v-bind-411` {
+    code =
+      #"""
+      import { toHandlers as _toHandlers, setDynamicProps as _setDynamicProps, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        const _on_click = e => _ctx.fn(e)
+        _renderEffect(() => _setDynamicProps(n0, [{ onClick: _on_click }, _toHandlers(_ctx.handlers, true)]))
+        return n0
+      }
+      """#
+  }
+
+  // v-bind object
+  // <div v-bind="attrs"></div>
+  `v-bind-501` {
+    code =
+      #"""
+      import { setDynamicProps as _setDynamicProps, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setDynamicProps(n0, [_ctx.attrs]))
+        return n0
+      }
+      """#
+  }
+
+  // v-bind object with other attrs
+  // <div v-bind="attrs" id="static"></div>
+  `v-bind-502` {
+    code =
+      #"""
+      import { setDynamicProps as _setDynamicProps, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setDynamicProps(n0, [_ctx.attrs, { id: "static" }]))
+        return n0
+      }
+      """#
+  }
+
+  // v-bind object with dynamic
+  // <div v-bind="attrs" :class="cls"></div>
+  `v-bind-503` {
+    code =
+      #"""
+      import { setDynamicProps as _setDynamicProps, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setDynamicProps(n0, [_ctx.attrs, { class: _ctx.cls }]))
+        return n0
+      }
+      """#
+  }
+
+  // v-bind $attrs
+  // <div v-bind="$attrs"></div>
+  `v-bind-504` {
+    code =
+      #"""
+      import { setDynamicProps as _setDynamicProps, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setDynamicProps(n0, [$attrs]))
+        return n0
+      }
+      """#
+  }
+
+  // v-bind $props
+  // <MyComponent v-bind="$props" />
+  `v-bind-505` {
+    code =
+      #"""
+      import { createAssetComponent as _createAssetComponent } from 'vue';
+
+      export function render(_ctx) {
+        const n0 = _createAssetComponent("MyComponent", { $: [
+          () => ($props)
+        ] }, null, true)
+        return n0
+      }
+      """#
+  }
+
+  // v-bind object with other props
+  // <div v-bind="attrs" :id="id"></div>
+  `v-bind-506` {
+    code =
+      #"""
+      import { setDynamicProps as _setDynamicProps, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+      const k0 = ["id"]
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setDynamicProps(n0, [_ctx.attrs, { id: _ctx.id }], k0))
+        return n0
+      }
+      """#
+  }
+
+  // dynamic attribute name
+  // <div :[attr]="value"></div>
+  `v-bind-601` {
+    code =
+      #"""
+      import { setDynamicProps as _setDynamicProps, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setDynamicProps(n0, [{ [_ctx.attr || ""]: _ctx.value }]))
+        return n0
+      }
+      """#
+  }
+
+  // dynamic attribute with prefix
+  // <div :[`data-${key}`]="value"></div>
+  `v-bind-602` {
+    code =
+      #"""
+      import { setDynamicProps as _setDynamicProps, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setDynamicProps(n0, [{ [(`data-${_ctx.key}`) || ""]: _ctx.value }]))
+        return n0
+      }
+      """#
+  }
+
+  // v-bind dynamic arg with .prop
+  // <div :[key].prop="val"></div>
+  `v-bind-603` {
+    code =
+      #"""
+      import { setDynamicProps as _setDynamicProps, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setDynamicProps(n0, [{ ["." + (_ctx.key || "")]: _ctx.val }]))
+        return n0
+      }
+      """#
+  }
+
+  // v-bind dynamic arg with .camel
+  // <div :[key].camel="val"></div>
+  `v-bind-604` {
+    code =
+      #"""
+      import { camelize as _camelize, setDynamicProps as _setDynamicProps, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setDynamicProps(n0, [{ [_camelize(_ctx.key || "")]: _ctx.val }]))
+        return n0
+      }
+      """#
+  }
+
+  // v-bind dynamic arg with .attr
+  // <div :[key].attr="val"></div>
+  `v-bind-605` {
+    code =
+      #"""
+      import { setDynamicProps as _setDynamicProps, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setDynamicProps(n0, [{ ["^" + (_ctx.key || "")]: _ctx.val }]))
+        return n0
+      }
+      """#
+  }
+
+  // v-bind dynamic arg plain
+  // <div :[key]="val"></div>
+  `v-bind-606` {
+    code =
+      #"""
+      import { setDynamicProps as _setDynamicProps, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setDynamicProps(n0, [{ [_ctx.key || ""]: _ctx.val }]))
+        return n0
+      }
+      """#
+  }
+
+  // v-bind with dynamic arg
+  // <div v-bind:[key]="value"></div>
+  `v-bind-607` {
+    code =
+      #"""
+      import { setDynamicProps as _setDynamicProps, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setDynamicProps(n0, [{ [_ctx.key || ""]: _ctx.value }]))
+        return n0
+      }
+      """#
+  }
+
+  // v-bind.camel
+  // <svg :view-box.camel="viewBox"></svg>
+  `v-bind-701` {
+    code =
+      #"""
+      import { setAttr as _setAttr, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<svg>", 1, 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setAttr(n0, "viewBox", _ctx.viewBox, true))
+        return n0
+      }
+      """#
+  }
+
+  // v-bind.prop
+  // <div :text-content.prop="text"></div>
+  `v-bind-702` {
+    code =
+      #"""
+      import { setDOMProp as _setDOMProp, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setDOMProp(n0, "text-content", _ctx.text))
+        return n0
+      }
+      """#
+  }
+
+  // v-bind.attr
+  // <div :foo.attr="bar"></div>
+  `v-bind-703` {
+    code =
+      #"""
+      import { setAttr as _setAttr, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setAttr(n0, "foo", _ctx.bar))
+        return n0
+      }
+      """#
+  }
+
+  // dot-prop shorthand
+  // <div .foo="val"></div>
+  `v-bind-704` {
+    code =
+      #"""
+      import { setDOMProp as _setDOMProp, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setDOMProp(n0, "foo", _ctx.val))
+        return n0
+      }
+      """#
+  }
+
+  // dot-prop shorthand with valid identifier key
+  // <div .fooBar="val"></div>
+  `v-bind-705` {
+    code =
+      #"""
+      import { setDOMProp as _setDOMProp, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setDOMProp(n0, "fooBar", _ctx.val))
+        return n0
+      }
+      """#
+  }
+
+  // v-bind with modifiers
+  // <div :id.camel="id"></div>
+  `v-bind-706` {
+    code =
+      #"""
+      import { setProp as _setProp, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setProp(n0, "id", _ctx.id))
+        return n0
+      }
+      """#
+  }
+
+  // v-bind with .prop modifier
+  // <div :inner-html.prop="html"></div>
+  `v-bind-707` {
+    code =
+      #"""
+      import { setDOMProp as _setDOMProp, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setDOMProp(n0, "inner-html", _ctx.html))
+        return n0
+      }
+      """#
+  }
+
+  // v-bind with .attr modifier
+  // <div :id.attr="id"></div>
+  `v-bind-708` {
+    code =
+      #"""
+      import { setAttr as _setAttr, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setAttr(n0, "id", _ctx.id))
+        return n0
+      }
+      """#
+  }
+
+  // v-bind with .sync modifier (v2 compat)
+  // <div :value.sync="val"></div>
+  `v-bind-709` {
+    code =
+      #"""
+      import { setValue as _setValue, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setValue(n0, _ctx.val))
+        return n0
+      }
+      """#
+  }
+
+  // v-bind with multiple modifiers
+  // <div :foo-bar.camel.prop="value"></div>
+  `v-bind-710` {
+    code =
+      #"""
+      import { setDOMProp as _setDOMProp, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setDOMProp(n0, "fooBar", _ctx.value))
+        return n0
+      }
+      """#
+  }
+
+  // svg child constant binding
+  // <svg xmlns="http://www.w3.org/2000/svg"><rect :x="1" /><rect x="1" /></svg>
+  `v-bind-801` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<svg xmlns=http://www.w3.org/2000/svg><rect x=1></rect><rect x=1>", 3, 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // v-bind key
+  // <div :key="id"></div>
+  `v-bind-802` {
+    code =
+      #"""
+      import { createKeyedFragment as _createKeyedFragment, template as _template } from 'vue';
+      const t0 = _template("<div>", 3)
+
+      export function render(_ctx) {
+        const n0 = _createKeyedFragment(() => (_ctx.id), () => {
+          const n1 = t0()
+          return n1
+        })
+        return n0
+      }
+      """#
+  }
+
+  // nested v-bind key
+  // <section><div :key="id">content</div></section>
+  `v-bind-803` {
+    code =
+      #"""
+      import { setInsertionState as _setInsertionState, createKeyedFragment as _createKeyedFragment, template as _template } from 'vue';
+      const t0 = _template("<div>content", 2)
+      const t1 = _template("<section>", 1)
+
+      export function render(_ctx) {
+        const n2 = t1()
+        _setInsertionState(n2)
+        const n0 = _createKeyedFragment(() => (_ctx.id), () => {
+          const n1 = t0()
+          return n1
+        })
+        return n2
+      }
+      """#
+  }
+
+  // nested component v-bind key
+  // <section><MyComponent :key="id" /></section>
+  `v-bind-804` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, setInsertionState as _setInsertionState, createComponentWithFallback as _createComponentWithFallback, createKeyedFragment as _createKeyedFragment, template as _template } from 'vue';
+      const t0 = _template("<section>", 1)
+
+      export function render(_ctx) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+        const n2 = t0()
+        _setInsertionState(n2)
+        const n0 = _createKeyedFragment(() => (_ctx.id), () => {
+          const n1 = _createComponentWithFallback(_component_MyComponent)
+          return n1
+        })
+        return n2
+      }
+      """#
+  }
+
+  // v-bind ref
+  // <div :ref="refName"></div>
+  `v-bind-805` {
+    code =
+      #"""
+      import { setTemplateRefBinding as _setTemplateRefBinding, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _setTemplateRefBinding(n0, () => _ctx.refName)
+        return n0
+      }
+      """#
+  }
+
+  // v-bind is
+  // <component :is="comp"></component>
+  `v-bind-806` {
+    code =
+      """
+      import { createDynamicComponent as _createDynamicComponent } from 'vue';
+
+      export function render(_ctx) {
+        const n0 = _createDynamicComponent(() => (_ctx.comp), null, null, 1 /* SINGLE_ROOT */)
+        return n0
+      }
+      """
+  }
+
+  // boolean attribute binding
+  // <input :disabled="isDisabled">
+  `v-bind-807` {
+    code =
+      #"""
+      import { setProp as _setProp, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<input>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setProp(n0, "disabled", _ctx.isDisabled))
+        return n0
+      }
+      """#
+  }
+
+  // boolean attribute expression
+  // <input :disabled="count > 0">
+  `v-bind-808` {
+    code =
+      #"""
+      import { setProp as _setProp, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<input>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setProp(n0, "disabled", _ctx.count > 0))
+        return n0
+      }
+      """#
+  }
+
+  // boolean readonly
+  // <input :readonly="isReadonly">
+  `v-bind-809` {
+    code =
+      #"""
+      import { setProp as _setProp, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<input>", 1)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setProp(n0, "readonly", _ctx.isReadonly))
+        return n0
+      }
+      """#
+  }
+
+  // invalid JavaScript expression
+  // <div :id="{ invalid syntax }"></div>
+  `v-bind-901` {
+    errors {
+      new {
+        code = "X_INVALID_EXPRESSION"
+        message = #"Error parsing JavaScript expression: Unexpected token, expected "," (1:11)"#
+        start = 10
+        end = 10
+      }
+    }
+  }
+
+  // unexpected token in expression
+  // <div :id="const x = 1"></div>
+  `v-bind-902` {
+    errors {
+      new {
+        code = "X_INVALID_EXPRESSION"
+        message = "Error parsing JavaScript expression: Unexpected token (1:1)"
+        start = 10
+        end = 10
+      }
+    }
+  }
+
+  // v-bind no expression
+  // <div v-bind:id=""></div>
+  `v-bind-903` {
+    errors {
+      new {
+        code = "X_V_BIND_NO_EXPRESSION"
+        message = "v-bind is missing expression."
+        start = 5
+        end = 17
+      }
+    }
+  }
+
+  // v-bind with complex dynamic arg
+  // <div :[foo + bar]="value"></div>
+  `v-bind-904` {
+    errors {
+      new {
+        code = "X_MISSING_DYNAMIC_DIRECTIVE_ARGUMENT_END"
+        message = "End bracket for dynamic directive argument was not found. Note that dynamic directive argument cannot contain spaces."
+        start = 10
+        end = 10
+      }
+      new {
+        code = "X_V_BIND_INVALID_SAME_NAME_ARGUMENT"
+        message = "v-bind with same-name shorthand only allows static argument."
+        start = 6
+        end = 11
+      }
+      new {
+        code = "X_V_BIND_NO_EXPRESSION"
+        message = "v-bind is missing expression."
+        start = 5
+        end = 10
+      }
+    }
+  }
+
+  // v-bind invalid same-name shorthand
+  // <div v-bind:[arg]></div>
+  `v-bind-905` {
+    errors {
+      new {
+        code = "X_V_BIND_INVALID_SAME_NAME_ARGUMENT"
+        message = "v-bind with same-name shorthand only allows static argument."
+        start = 12
+        end = 17
+      }
+      new {
+        code = "X_V_BIND_NO_EXPRESSION"
+        message = "v-bind is missing expression."
+        start = 5
+        end = 17
+      }
+    }
+  }
+
+  // v-bind shorthand with dynamic arg and no expression
+  // <div :[dynamicKey]></div>
+  `v-bind-906` {
+    errors {
+      new {
+        code = "X_V_BIND_INVALID_SAME_NAME_ARGUMENT"
+        message = "v-bind with same-name shorthand only allows static argument."
+        start = 6
+        end = 18
+      }
+      new {
+        code = "X_V_BIND_NO_EXPRESSION"
+        message = "v-bind is missing expression."
+        start = 5
+        end = 18
+      }
+    }
+  }
+}

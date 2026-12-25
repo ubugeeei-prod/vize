@@ -1,0 +1,482 @@
+[
+  {
+    "id": "v-slot-101",
+    "group": "Default slot",
+    "name": "default slot with element",
+    "input": "<MyComponent><div>content</div></MyComponent>",
+    "errors": [],
+    "code": "import { createElementVNode as _createElementVNode, resolveComponent as _resolveComponent, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, null, {\n    default: _withCtx(() => [\n      _createElementVNode(\"div\", null, \"content\")\n    ]),\n    _: 1 /* STABLE */\n  }))\n}"
+  },
+  {
+    "id": "v-slot-102",
+    "group": "Default slot",
+    "name": "default slot with interpolation",
+    "input": "<MyComponent>{{ msg }}</MyComponent>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, resolveComponent as _resolveComponent, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, null, {\n    default: _withCtx(() => [\n      _createTextVNode(_toDisplayString(_ctx.msg), 1 /* TEXT */)\n    ]),\n    _: 1 /* STABLE */\n  }))\n}"
+  },
+  {
+    "id": "v-slot-103",
+    "group": "Default slot",
+    "name": "default slot multiple children",
+    "input": "<MyComponent><div>A</div><div>B</div></MyComponent>",
+    "errors": [],
+    "code": "import { createElementVNode as _createElementVNode, resolveComponent as _resolveComponent, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, null, {\n    default: _withCtx(() => [\n      _createElementVNode(\"div\", null, \"A\"),\n      _createElementVNode(\"div\", null, \"B\")\n    ]),\n    _: 1 /* STABLE */\n  }))\n}"
+  },
+  {
+    "id": "v-slot-104",
+    "group": "Default slot",
+    "name": "default slot explicit",
+    "input": "<MyComponent><template #default>Default</template></MyComponent>",
+    "errors": [],
+    "code": "import { createTextVNode as _createTextVNode, resolveComponent as _resolveComponent, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, null, {\n    default: _withCtx(() => [\n      _createTextVNode(\"Default\")\n    ]),\n    _: 1 /* STABLE */\n  }))\n}"
+  },
+  {
+    "id": "v-slot-201",
+    "group": "Named slots",
+    "name": "named slot",
+    "input": "<MyComponent><template #header>Header</template></MyComponent>",
+    "errors": [],
+    "code": "import { createTextVNode as _createTextVNode, resolveComponent as _resolveComponent, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, null, {\n    header: _withCtx(() => [\n      _createTextVNode(\"Header\")\n    ]),\n    _: 1 /* STABLE */\n  }))\n}"
+  },
+  {
+    "id": "v-slot-202",
+    "group": "Named slots",
+    "name": "named slot v-slot syntax",
+    "input": "<MyComponent><template v-slot:header>Header</template></MyComponent>",
+    "errors": [],
+    "code": "import { createTextVNode as _createTextVNode, resolveComponent as _resolveComponent, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, null, {\n    header: _withCtx(() => [\n      _createTextVNode(\"Header\")\n    ]),\n    _: 1 /* STABLE */\n  }))\n}"
+  },
+  {
+    "id": "v-slot-203",
+    "group": "Named slots",
+    "name": "multiple named slots",
+    "input": "<MyComponent><template #header>H</template><template #footer>F</template></MyComponent>",
+    "errors": [],
+    "code": "import { createTextVNode as _createTextVNode, resolveComponent as _resolveComponent, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, null, {\n    header: _withCtx(() => [\n      _createTextVNode(\"H\")\n    ]),\n    footer: _withCtx(() => [\n      _createTextVNode(\"F\")\n    ]),\n    _: 1 /* STABLE */\n  }))\n}"
+  },
+  {
+    "id": "v-slot-204",
+    "group": "Named slots",
+    "name": "dotted named slots",
+    "input": "<MyComponent><template #item.alpha=\"{ value }\">{{ value }}</template><template #item.beta=\"{ value }\">{{ value }}</template><template #item.gamma=\"{ item }\">{{ item }}</template></MyComponent>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, resolveComponent as _resolveComponent, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, null, {\n    \"item.alpha\": _withCtx(({ value }) => [\n      _createTextVNode(_toDisplayString(value), 1 /* TEXT */)\n    ]),\n    \"item.beta\": _withCtx(({ value }) => [\n      _createTextVNode(_toDisplayString(value), 1 /* TEXT */)\n    ]),\n    \"item.gamma\": _withCtx(({ item }) => [\n      _createTextVNode(_toDisplayString(item), 1 /* TEXT */)\n    ]),\n    _: 1 /* STABLE */\n  }))\n}"
+  },
+  {
+    "id": "v-slot-205",
+    "group": "Named slots",
+    "name": "named slot with default",
+    "input": "<MyComponent><template #header>Header</template>Default content</MyComponent>",
+    "errors": [],
+    "code": "import { createTextVNode as _createTextVNode, resolveComponent as _resolveComponent, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, null, {\n    header: _withCtx(() => [\n      _createTextVNode(\"Header\")\n    ]),\n    default: _withCtx(() => [\n      _createTextVNode(\"Default content\")\n    ]),\n    _: 1 /* STABLE */\n  }))\n}"
+  },
+  {
+    "id": "v-slot-206",
+    "group": "Named slots",
+    "name": "multiple slots",
+    "input": "<MyComponent>\n  <template #header>Header</template>\n  <template #footer>Footer</template>\n</MyComponent>",
+    "errors": [],
+    "code": "import { createTextVNode as _createTextVNode, resolveComponent as _resolveComponent, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, null, {\n    header: _withCtx(() => [\n      _createTextVNode(\"Header\")\n    ]),\n    footer: _withCtx(() => [\n      _createTextVNode(\"Footer\")\n    ]),\n    _: 1 /* STABLE */\n  }))\n}"
+  },
+  {
+    "id": "v-slot-301",
+    "group": "Scoped slots",
+    "name": "scoped slot",
+    "input": "<MyComponent v-slot=\"{ item }\">{{ item }}</MyComponent>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, resolveComponent as _resolveComponent, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, null, {\n    default: _withCtx(({ item }) => [\n      _createTextVNode(_toDisplayString(item), 1 /* TEXT */)\n    ]),\n    _: 1 /* STABLE */\n  }))\n}"
+  },
+  {
+    "id": "v-slot-302",
+    "group": "Scoped slots",
+    "name": "scoped slot with props",
+    "input": "<MyComponent v-slot=\"slotProps\">{{ slotProps.item }}</MyComponent>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, resolveComponent as _resolveComponent, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, null, {\n    default: _withCtx((slotProps) => [\n      _createTextVNode(_toDisplayString(slotProps.item), 1 /* TEXT */)\n    ]),\n    _: 1 /* STABLE */\n  }))\n}"
+  },
+  {
+    "id": "v-slot-303",
+    "group": "Scoped slots",
+    "name": "named scoped slot",
+    "input": "<MyComponent><template #item=\"{ data }\">{{ data }}</template></MyComponent>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, resolveComponent as _resolveComponent, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, null, {\n    item: _withCtx(({ data }) => [\n      _createTextVNode(_toDisplayString(data), 1 /* TEXT */)\n    ]),\n    _: 1 /* STABLE */\n  }))\n}"
+  },
+  {
+    "id": "v-slot-304",
+    "group": "Scoped slots",
+    "name": "scoped slot destructure",
+    "input": "<MyComponent v-slot=\"{ item, index }\">{{ index }}: {{ item }}</MyComponent>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, resolveComponent as _resolveComponent, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, null, {\n    default: _withCtx(({ item, index }) => [\n      _createTextVNode(_toDisplayString(index) + \": \" + _toDisplayString(item), 1 /* TEXT */)\n    ]),\n    _: 1 /* STABLE */\n  }))\n}"
+  },
+  {
+    "id": "v-slot-305",
+    "group": "Scoped slots",
+    "name": "scoped slot default value",
+    "input": "<MyComponent v-slot=\"{ item = defaultItem }\">{{ item }}</MyComponent>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, resolveComponent as _resolveComponent, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, null, {\n    default: _withCtx(({ item = _ctx.defaultItem }) => [\n      _createTextVNode(_toDisplayString(item), 1 /* TEXT */)\n    ]),\n    _: 1 /* STABLE */\n  }))\n}"
+  },
+  {
+    "id": "v-slot-306",
+    "group": "Scoped slots",
+    "name": "scoped slot nested destructure",
+    "input": "<MyComponent v-slot=\"{ user: { name } }\">{{ name }}</MyComponent>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, resolveComponent as _resolveComponent, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, null, {\n    default: _withCtx(({ user: { name } }) => [\n      _createTextVNode(_toDisplayString(name), 1 /* TEXT */)\n    ]),\n    _: 1 /* STABLE */\n  }))\n}"
+  },
+  {
+    "id": "v-slot-307",
+    "group": "Scoped slots",
+    "name": "v-slot on component",
+    "input": "<MyComponent v-slot>Default</MyComponent>",
+    "errors": [],
+    "code": "import { createTextVNode as _createTextVNode, resolveComponent as _resolveComponent, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, null, {\n    default: _withCtx(() => [\n      _createTextVNode(\"Default\")\n    ]),\n    _: 1 /* STABLE */\n  }))\n}"
+  },
+  {
+    "id": "v-slot-308",
+    "group": "Scoped slots",
+    "name": "v-slot named on component",
+    "input": "<MyComponent v-slot:header=\"{ title }\">{{ title }}</MyComponent>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, resolveComponent as _resolveComponent, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, null, {\n    header: _withCtx(({ title }) => [\n      _createTextVNode(_toDisplayString(title), 1 /* TEXT */)\n    ]),\n    _: 1 /* STABLE */\n  }))\n}"
+  },
+  {
+    "id": "v-slot-401",
+    "group": "Dynamic slots",
+    "name": "dynamic slot name",
+    "input": "<MyComponent><template #[slotName]>content</template></MyComponent>",
+    "errors": [],
+    "code": "import { createTextVNode as _createTextVNode, resolveComponent as _resolveComponent, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, null, {\n    [_ctx.slotName]: _withCtx(() => [\n      _createTextVNode(\"content\")\n    ]),\n    _: 2 /* DYNAMIC */\n  }, 1024 /* DYNAMIC_SLOTS */))\n}"
+  },
+  {
+    "id": "v-slot-402",
+    "group": "Dynamic slots",
+    "name": "dynamic slot name with scoped",
+    "input": "<MyComponent><template #[slotName]=\"props\">{{ props }}</template></MyComponent>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, resolveComponent as _resolveComponent, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, null, {\n    [_ctx.slotName]: _withCtx((props) => [\n      _createTextVNode(_toDisplayString(props), 1 /* TEXT */)\n    ]),\n    _: 2 /* DYNAMIC */\n  }, 1024 /* DYNAMIC_SLOTS */))\n}"
+  },
+  {
+    "id": "v-slot-403",
+    "group": "Dynamic slots",
+    "name": "conditional named slot with default",
+    "input": "<MyComponent>Default content<template #header v-if=\"show\">Header</template></MyComponent>",
+    "errors": [],
+    "code": "import { createTextVNode as _createTextVNode, resolveComponent as _resolveComponent, withCtx as _withCtx, createSlots as _createSlots, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, null, _createSlots({\n    default: _withCtx(() => [\n      _createTextVNode(\"Default content\")\n    ]),\n    _: 2 /* DYNAMIC */\n  }, [\n    (_ctx.show)\n      ? {\n          name: \"header\",\n          fn: _withCtx(() => [\n            _createTextVNode(\"Header\")\n          ]),\n          key: \"0\"\n        }\n      : undefined\n  ]), 1024 /* DYNAMIC_SLOTS */))\n}"
+  },
+  {
+    "id": "v-slot-404",
+    "group": "Dynamic slots",
+    "name": "slot with v-for",
+    "input": "<MyComponent><template #item v-for=\"item in items\" :key=\"item.id\">{{ item }}</template></MyComponent>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, resolveComponent as _resolveComponent, withCtx as _withCtx, renderList as _renderList, createSlots as _createSlots, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, null, _createSlots({ _: 2 /* DYNAMIC */ }, [\n    _renderList(_ctx.items, (item) => {\n      return {\n        name: \"item\",\n        fn: _withCtx(() => [\n          _createTextVNode(_toDisplayString(item), 1 /* TEXT */)\n        ])\n      }\n    })\n  ]), 1024 /* DYNAMIC_SLOTS */))\n}"
+  },
+  {
+    "id": "v-slot-501",
+    "group": "Nested and built-in components",
+    "name": "nested components with slots",
+    "input": "<Outer><template #default><Inner><template #content>Nested</template></Inner></template></Outer>",
+    "errors": [],
+    "code": "import { createTextVNode as _createTextVNode, resolveComponent as _resolveComponent, withCtx as _withCtx, createVNode as _createVNode, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_Inner = _resolveComponent(\"Inner\")\n  const _component_Outer = _resolveComponent(\"Outer\")\n\n  return (_openBlock(), _createBlock(_component_Outer, null, {\n    default: _withCtx(() => [\n      _createVNode(_component_Inner, null, {\n        content: _withCtx(() => [\n          _createTextVNode(\"Nested\")\n        ]),\n        _: 1 /* STABLE */\n      })\n    ]),\n    _: 1 /* STABLE */\n  }))\n}"
+  },
+  {
+    "id": "v-slot-502",
+    "group": "Nested and built-in components",
+    "name": "Transition slot",
+    "input": "<Transition><div v-if=\"show\">Content</div></Transition>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode, Transition as _Transition, withCtx as _withCtx, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createBlock(_Transition, null, {\n    default: _withCtx(() => [\n      (_ctx.show)\n        ? (_openBlock(), _createElementBlock(\"div\", { key: 0 }, \"Content\"))\n        : _createCommentVNode(\"v-if\", true)\n    ]),\n    _: 1 /* STABLE */\n  }))\n}"
+  },
+  {
+    "id": "v-slot-503",
+    "group": "Nested and built-in components",
+    "name": "KeepAlive in a slot",
+    "input": "<div><KeepAlive><component :is=\"current\" /></KeepAlive></div>",
+    "errors": [],
+    "code": "import { resolveDynamicComponent as _resolveDynamicComponent, openBlock as _openBlock, createBlock as _createBlock, KeepAlive as _KeepAlive, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    (_openBlock(), _createBlock(_KeepAlive, null, [\n      (_openBlock(), _createBlock(_resolveDynamicComponent(_ctx.current)))\n    ], 1024 /* DYNAMIC_SLOTS */))\n  ]))\n}"
+  },
+  {
+    "id": "v-slot-504",
+    "group": "Nested and built-in components",
+    "name": "Teleport in a slot",
+    "input": "<div><Teleport to=\"body\"><span /></Teleport></div>",
+    "errors": [],
+    "code": "import { createElementVNode as _createElementVNode, Teleport as _Teleport, openBlock as _openBlock, createBlock as _createBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    (_openBlock(), _createBlock(_Teleport, { to: \"body\" }, [\n      _createElementVNode(\"span\")\n    ]))\n  ]))\n}"
+  },
+  {
+    "id": "v-slot-505",
+    "group": "Nested and built-in components",
+    "name": "Suspense in a slot",
+    "input": "<div><Suspense><AsyncComponent /></Suspense></div>",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, createVNode as _createVNode, Suspense as _Suspense, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_AsyncComponent = _resolveComponent(\"AsyncComponent\")\n\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    (_openBlock(), _createBlock(_Suspense, null, {\n      default: _withCtx(() => [\n        _createVNode(_component_AsyncComponent)\n      ]),\n      _: 1 /* STABLE */\n    }))\n  ]))\n}"
+  },
+  {
+    "id": "v-slot-506",
+    "group": "Nested and built-in components",
+    "name": "Suspense slots",
+    "input": "<Suspense><template #default><AsyncComponent /></template><template #fallback>Loading...</template></Suspense>",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, createVNode as _createVNode, createTextVNode as _createTextVNode, Suspense as _Suspense, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_AsyncComponent = _resolveComponent(\"AsyncComponent\")\n\n  return (_openBlock(), _createBlock(_Suspense, null, {\n    default: _withCtx(() => [\n      _createVNode(_component_AsyncComponent)\n    ]),\n    fallback: _withCtx(() => [\n      _createTextVNode(\"Loading...\")\n    ]),\n    _: 1 /* STABLE */\n  }))\n}"
+  },
+  {
+    "id": "v-slot-601",
+    "group": "Slot outlets",
+    "name": "nested slot outlet",
+    "input": "<div><slot :row=\"item\" :index=\"i\"></slot></div>",
+    "errors": [],
+    "code": "import { renderSlot as _renderSlot, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _renderSlot(_ctx.$slots, \"default\", {\n      row: _ctx.item,\n      index: _ctx.i\n    })\n  ]))\n}"
+  },
+  {
+    "id": "v-slot-602",
+    "group": "Slot outlets",
+    "name": "slot element",
+    "input": "<slot></slot>",
+    "errors": [],
+    "code": "import { renderSlot as _renderSlot } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _renderSlot(_ctx.$slots, \"default\")\n}"
+  },
+  {
+    "id": "v-slot-603",
+    "group": "Slot outlets",
+    "name": "slot with name",
+    "input": "<slot name=\"header\"></slot>",
+    "errors": [],
+    "code": "import { renderSlot as _renderSlot } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _renderSlot(_ctx.$slots, \"header\")\n}"
+  },
+  {
+    "id": "v-slot-604",
+    "group": "Slot outlets",
+    "name": "slot with fallback",
+    "input": "<slot>fallback content</slot>",
+    "errors": [],
+    "code": "import { renderSlot as _renderSlot, createTextVNode as _createTextVNode } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _renderSlot(_ctx.$slots, \"default\", {}, () => [\n    _createTextVNode(\"fallback content\")\n  ])\n}"
+  },
+  {
+    "id": "v-slot-605",
+    "group": "Slot outlets",
+    "name": "slot with camelized prop",
+    "input": "<slot :slot-key=\"slotValue\"></slot>",
+    "errors": [],
+    "code": "import { renderSlot as _renderSlot } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return _renderSlot(_ctx.$slots, \"default\", { slotKey: _ctx.slotValue })\n}"
+  },
+  {
+    "id": "v-slot-901",
+    "group": "Errors",
+    "name": "v-slot on component with children",
+    "input": "<Comp v-slot:header><template #default></template></Comp>",
+    "errors": [
+      {
+        "code": "X_V_SLOT_MIXED_SLOT_USAGE",
+        "message": "Mixed v-slot usage on both the component and nested <template>. When there are multiple named slots, all slots should use <template> syntax to avoid scope ambiguity.",
+        "start": 30,
+        "end": 38
+      }
+    ]
+  },
+  {
+    "id": "v-slot-902",
+    "group": "Errors",
+    "name": "v-slot extraneous default slot children",
+    "input": "<Comp v-slot>text<template #header></template></Comp>",
+    "errors": [
+      {
+        "code": "X_V_SLOT_MIXED_SLOT_USAGE",
+        "message": "Mixed v-slot usage on both the component and nested <template>. When there are multiple named slots, all slots should use <template> syntax to avoid scope ambiguity.",
+        "start": 27,
+        "end": 34
+      }
+    ]
+  },
+  {
+    "id": "v-slot-903",
+    "group": "Errors",
+    "name": "v-slot duplicate slot names",
+    "input": "<Comp><template #header></template><template #header></template></Comp>",
+    "errors": [
+      {
+        "code": "X_V_SLOT_DUPLICATE_SLOT_NAMES",
+        "message": "Duplicate slot names found. ",
+        "start": 45,
+        "end": 52
+      }
+    ]
+  },
+  {
+    "id": "v-slot-904",
+    "group": "Errors",
+    "name": "v-slot named default in shorthand",
+    "input": "<Comp v-slot:default=\"{ item }\"><template #default></template></Comp>",
+    "errors": [
+      {
+        "code": "X_V_SLOT_MIXED_SLOT_USAGE",
+        "message": "Mixed v-slot usage on both the component and nested <template>. When there are multiple named slots, all slots should use <template> syntax to avoid scope ambiguity.",
+        "start": 42,
+        "end": 50
+      }
+    ]
+  },
+  {
+    "id": "v-slot-905",
+    "group": "Errors",
+    "name": "v-slot directive",
+    "input": "<template v-slot:header></template>",
+    "errors": [
+      {
+        "message": "Codegen node is missing for element/if/for node. Apply appropriate transforms first."
+      }
+    ]
+  },
+  {
+    "id": "v-slot-906",
+    "group": "Errors",
+    "name": "v-slot shorthand",
+    "input": "<template #header></template>",
+    "errors": [
+      {
+        "message": "Codegen node is missing for element/if/for node. Apply appropriate transforms first."
+      }
+    ]
+  },
+  {
+    "id": "v-slot-907",
+    "group": "Errors",
+    "name": "v-slot default",
+    "input": "<template v-slot></template>",
+    "errors": [
+      {
+        "message": "Codegen node is missing for element/if/for node. Apply appropriate transforms first."
+      }
+    ]
+  },
+  {
+    "id": "v-slot-908",
+    "group": "Errors",
+    "name": "v-slot default shorthand",
+    "input": "<template #default></template>",
+    "errors": [
+      {
+        "message": "Codegen node is missing for element/if/for node. Apply appropriate transforms first."
+      }
+    ]
+  },
+  {
+    "id": "v-slot-909",
+    "group": "Errors",
+    "name": "v-slot with scope",
+    "input": "<template v-slot:default=\"slotProps\"></template>",
+    "errors": [
+      {
+        "message": "Codegen node is missing for element/if/for node. Apply appropriate transforms first."
+      }
+    ]
+  },
+  {
+    "id": "v-slot-910",
+    "group": "Errors",
+    "name": "v-slot shorthand with scope",
+    "input": "<template #default=\"{ item }\"></template>",
+    "errors": [
+      {
+        "message": "Codegen node is missing for element/if/for node. Apply appropriate transforms first."
+      }
+    ]
+  },
+  {
+    "id": "v-slot-911",
+    "group": "Errors",
+    "name": "v-slot with destructuring",
+    "input": "<template #default=\"{ item, index }\"></template>",
+    "errors": [
+      {
+        "message": "Codegen node is missing for element/if/for node. Apply appropriate transforms first."
+      }
+    ]
+  },
+  {
+    "id": "v-slot-912",
+    "group": "Errors",
+    "name": "v-slot with nested destructuring",
+    "input": "<template #default=\"{ user: { name } }\"></template>",
+    "errors": [
+      {
+        "message": "Codegen node is missing for element/if/for node. Apply appropriate transforms first."
+      }
+    ]
+  },
+  {
+    "id": "v-slot-913",
+    "group": "Errors",
+    "name": "v-slot with default value",
+    "input": "<template #default=\"{ item = {} }\"></template>",
+    "errors": [
+      {
+        "message": "Codegen node is missing for element/if/for node. Apply appropriate transforms first."
+      }
+    ]
+  },
+  {
+    "id": "v-slot-914",
+    "group": "Errors",
+    "name": "v-slot with rest",
+    "input": "<template #default=\"{ item, ...rest }\"></template>",
+    "errors": [
+      {
+        "message": "Codegen node is missing for element/if/for node. Apply appropriate transforms first."
+      }
+    ]
+  },
+  {
+    "id": "v-slot-915",
+    "group": "Errors",
+    "name": "v-slot with dynamic name",
+    "input": "<template v-slot:[slotName]=\"props\"></template>",
+    "errors": [
+      {
+        "message": "Codegen node is missing for element/if/for node. Apply appropriate transforms first."
+      }
+    ]
+  },
+  {
+    "id": "v-slot-916",
+    "group": "Errors",
+    "name": "v-slot shorthand with dynamic name",
+    "input": "<template #[slotName]=\"props\"></template>",
+    "errors": [
+      {
+        "message": "Codegen node is missing for element/if/for node. Apply appropriate transforms first."
+      }
+    ]
+  },
+  {
+    "id": "v-slot-917",
+    "group": "Errors",
+    "name": "v-slot wrong placement",
+    "input": "<div v-slot:header></div>",
+    "errors": [
+      {
+        "code": "X_V_SLOT_MISPLACED",
+        "message": "v-slot can only be used on components or <template> tags.",
+        "start": 5,
+        "end": 18
+      }
+    ]
+  },
+  {
+    "id": "v-slot-918",
+    "group": "Errors",
+    "name": "v-slot on native element",
+    "input": "<div #header></div>",
+    "errors": [
+      {
+        "code": "X_V_SLOT_MISPLACED",
+        "message": "v-slot can only be used on components or <template> tags.",
+        "start": 5,
+        "end": 12
+      }
+    ]
+  }
+]

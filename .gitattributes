@@ -331,3 +331,6 @@ tests/fixtures/qualification/v1-vapor-five-case*/** -text
 
 # This TSRX fixture intentionally contains a literal CRLF inside an attribute.
 tests/_fixtures/tsrx/mount/attributes.tsrx -text whitespace=cr-at-eol
+# The Vue spec is compared byte for byte with what the official compilers return.
+spec/** text eol=lf
+spec/*/json/** linguist-generated=true

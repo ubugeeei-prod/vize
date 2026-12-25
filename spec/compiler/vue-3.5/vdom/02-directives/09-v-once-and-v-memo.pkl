@@ -1,0 +1,502 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/02-directives/09-v-once-and-v-memo.pkl")
+
+results {
+  // simple v-once
+  // <div v-once>static</div>
+  `v-once-and-v-memo-101` {
+    code =
+      #"""
+      import { setBlockTracking as _setBlockTracking, createTextVNode as _createTextVNode, createElementVNode as _createElementVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _cache[0] || (
+          _setBlockTracking(-1, true),
+          (_cache[0] = _createElementVNode("div", null, [
+            _createTextVNode("static")
+          ])).cacheIndex = 0,
+          _setBlockTracking(1),
+          _cache[0]
+        )
+      }
+      """#
+  }
+
+  // v-once with binding
+  // <div v-once :class="cls">content</div>
+  `v-once-and-v-memo-102` {
+    code =
+      #"""
+      import { setBlockTracking as _setBlockTracking, createTextVNode as _createTextVNode, normalizeClass as _normalizeClass, createElementVNode as _createElementVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _cache[0] || (
+          _setBlockTracking(-1, true),
+          (_cache[0] = _createElementVNode("div", {
+            class: _normalizeClass(_ctx.cls)
+          }, [
+            _createTextVNode("content")
+          ], 2 /* CLASS */)).cacheIndex = 0,
+          _setBlockTracking(1),
+          _cache[0]
+        )
+      }
+      """#
+  }
+
+  // v-once on component
+  // <MyComponent v-once />
+  `v-once-and-v-memo-103` {
+    code =
+      #"""
+      import { setBlockTracking as _setBlockTracking, resolveComponent as _resolveComponent, createVNode as _createVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        return _cache[0] || (
+          _setBlockTracking(-1, true),
+          (_cache[0] = _createVNode(_component_MyComponent)).cacheIndex = 0,
+          _setBlockTracking(1),
+          _cache[0]
+        )
+      }
+      """#
+  }
+
+  // v-once on template
+  // <template v-once><div>A</div><div>B</div></template>
+  `v-once-and-v-memo-104` {
+    code =
+      #"""
+      import { setBlockTracking as _setBlockTracking, createElementVNode as _createElementVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _cache[0] || (
+          _setBlockTracking(-1, true),
+          (_cache[0] = _createElementVNode("template", null, [
+            _createElementVNode("div", null, "A"),
+            _createElementVNode("div", null, "B")
+          ])).cacheIndex = 0,
+          _setBlockTracking(1),
+          _cache[0]
+        )
+      }
+      """#
+  }
+
+  // v-once with nested dynamic
+  // <div v-once><span :class="cls">{{ msg }}</span></div>
+  `v-once-and-v-memo-105` {
+    code =
+      #"""
+      import { setBlockTracking as _setBlockTracking, toDisplayString as _toDisplayString, normalizeClass as _normalizeClass, createElementVNode as _createElementVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _cache[0] || (
+          _setBlockTracking(-1, true),
+          (_cache[0] = _createElementVNode("div", null, [
+            _createElementVNode("span", {
+              class: _normalizeClass(_ctx.cls)
+            }, _toDisplayString(_ctx.msg), 3 /* TEXT, CLASS */)
+          ])).cacheIndex = 0,
+          _setBlockTracking(1),
+          _cache[0]
+        )
+      }
+      """#
+  }
+
+  // v-once inside v-for
+  // <div v-for="item in items" :key="item.id"><span v-once>{{ item.static }}</span></div>
+  `v-once-and-v-memo-106` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, setBlockTracking as _setBlockTracking, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, createElementVNode as _createElementVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item) => {
+          return (_openBlock(), _createElementBlock("div", {
+            key: item.id
+          }, [
+            _cache[0] || (
+              _setBlockTracking(-1, true),
+              (_cache[0] = _createElementVNode("span", null, [
+                _createTextVNode(_toDisplayString(item.static), 1 /* TEXT */)
+              ])).cacheIndex = 0,
+              _setBlockTracking(1),
+              _cache[0]
+            )
+          ]))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-once
+  // <div v-once>{{ msg }}</div>
+  `v-once-and-v-memo-107` {
+    code =
+      #"""
+      import { setBlockTracking as _setBlockTracking, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, createElementVNode as _createElementVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _cache[0] || (
+          _setBlockTracking(-1, true),
+          (_cache[0] = _createElementVNode("div", null, [
+            _createTextVNode(_toDisplayString(_ctx.msg), 1 /* TEXT */)
+          ])).cacheIndex = 0,
+          _setBlockTracking(1),
+          _cache[0]
+        )
+      }
+      """#
+  }
+
+  // v-once directive
+  // <div v-once></div>
+  `v-once-and-v-memo-108` {
+    code =
+      #"""
+      import { setBlockTracking as _setBlockTracking, createElementVNode as _createElementVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _cache[0] || (
+          _setBlockTracking(-1, true),
+          (_cache[0] = _createElementVNode("div")).cacheIndex = 0,
+          _setBlockTracking(1),
+          _cache[0]
+        )
+      }
+      """#
+  }
+
+  // v-once with content
+  // <div v-once>{{ staticContent }}</div>
+  `v-once-and-v-memo-109` {
+    code =
+      #"""
+      import { setBlockTracking as _setBlockTracking, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, createElementVNode as _createElementVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _cache[0] || (
+          _setBlockTracking(-1, true),
+          (_cache[0] = _createElementVNode("div", null, [
+            _createTextVNode(_toDisplayString(_ctx.staticContent), 1 /* TEXT */)
+          ])).cacheIndex = 0,
+          _setBlockTracking(1),
+          _cache[0]
+        )
+      }
+      """#
+  }
+
+  // v-once with children
+  // <div v-once><span>{{ value }}</span></div>
+  `v-once-and-v-memo-110` {
+    code =
+      #"""
+      import { setBlockTracking as _setBlockTracking, toDisplayString as _toDisplayString, createElementVNode as _createElementVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _cache[0] || (
+          _setBlockTracking(-1, true),
+          (_cache[0] = _createElementVNode("div", null, [
+            _createElementVNode("span", null, _toDisplayString(_ctx.value), 1 /* TEXT */)
+          ])).cacheIndex = 0,
+          _setBlockTracking(1),
+          _cache[0]
+        )
+      }
+      """#
+  }
+
+  // v-once with v-show
+  // <div v-once v-show="visible">static</div>
+  `v-once-and-v-memo-111` {
+    code =
+      #"""
+      import { setBlockTracking as _setBlockTracking, createTextVNode as _createTextVNode, vShow as _vShow, createElementVNode as _createElementVNode, withDirectives as _withDirectives } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _cache[0] || (
+          _setBlockTracking(-1, true),
+          (_cache[0] = _withDirectives(_createElementVNode("div", null, [
+            _createTextVNode("static")
+          ], 512 /* NEED_PATCH */), [
+            [_vShow, _ctx.visible]
+          ])).cacheIndex = 0,
+          _setBlockTracking(1),
+          _cache[0]
+        )
+      }
+      """#
+  }
+
+  // basic v-memo
+  // <div v-memo="[value]">{{ computed }}</div>
+  `v-once-and-v-memo-201` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, withMemo as _withMemo } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withMemo([_ctx.value], () => (_openBlock(), _createElementBlock("div", null, [
+          _createTextVNode(_toDisplayString(_ctx.computed), 1 /* TEXT */)
+        ])), _cache, 0)
+      }
+      """#
+  }
+
+  // v-memo multiple deps
+  // <div v-memo="[a, b, c]">{{ result }}</div>
+  `v-once-and-v-memo-202` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, withMemo as _withMemo } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withMemo([_ctx.a, _ctx.b, _ctx.c], () => (_openBlock(), _createElementBlock("div", null, [
+          _createTextVNode(_toDisplayString(_ctx.result), 1 /* TEXT */)
+        ])), _cache, 0)
+      }
+      """#
+  }
+
+  // v-memo empty array
+  // <div v-memo="[]">static</div>
+  `v-once-and-v-memo-203` {
+    code =
+      #"""
+      import { createTextVNode as _createTextVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, withMemo as _withMemo } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withMemo([], () => (_openBlock(), _createElementBlock("div", null, [
+          _createTextVNode("static")
+        ])), _cache, 0)
+      }
+      """#
+  }
+
+  // v-memo on component
+  // <MyComponent v-memo="[prop]" :prop="prop" />
+  `v-once-and-v-memo-204` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, createVNode as _createVNode, withMemo as _withMemo } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        return _withMemo([_ctx.prop], () => _createVNode(_component_MyComponent, { prop: _ctx.prop }, null, 8 /* PROPS */, ["prop"]), _cache, 0)
+      }
+      """#
+  }
+
+  // v-memo in v-for
+  // <div v-for="item in items" :key="item.id" v-memo="[item.selected]">{{ item.name }}</div>
+  `v-once-and-v-memo-205` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, isMemoSame as _isMemoSame, withMemo as _withMemo } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item, __, ___, _cached) => {
+          const _memo = ([item.selected])
+          if (_cached && _cached.el && _cached.key === item.id && _isMemoSame(_cached, _memo)) return _cached
+          const _item = (_openBlock(), _createElementBlock("div", {
+            key: item.id
+          }, [
+            _createTextVNode(_toDisplayString(item.name), 1 /* TEXT */)
+          ]))
+          _item.memo = _memo
+          return _item
+        }, _cache, 0), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-memo with complex expression
+  // <div v-for="item in items" :key="item.id" v-memo="[item.id === selected]">{{ item.name }}</div>
+  `v-once-and-v-memo-206` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, isMemoSame as _isMemoSame, withMemo as _withMemo } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item, __, ___, _cached) => {
+          const _memo = ([item.id === _ctx.selected])
+          if (_cached && _cached.el && _cached.key === item.id && _isMemoSame(_cached, _memo)) return _cached
+          const _item = (_openBlock(), _createElementBlock("div", {
+            key: item.id
+          }, [
+            _createTextVNode(_toDisplayString(item.name), 1 /* TEXT */)
+          ]))
+          _item.memo = _memo
+          return _item
+        }, _cache, 0), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-memo with optional chaining
+  // <div v-memo="[item?.id]">{{ item?.name }}</div>
+  `v-once-and-v-memo-207` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, withMemo as _withMemo } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withMemo([_ctx.item?.id], () => (_openBlock(), _createElementBlock("div", null, [
+          _createTextVNode(_toDisplayString(_ctx.item?.name), 1 /* TEXT */)
+        ])), _cache, 0)
+      }
+      """#
+  }
+
+  // v-memo on template
+  // <template v-memo="[value]"><div>A</div><div>B</div></template>
+  `v-once-and-v-memo-208` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, withMemo as _withMemo } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withMemo([_ctx.value], () => (_openBlock(), _createElementBlock("template", null, [
+          _createElementVNode("div", null, "A"),
+          _createElementVNode("div", null, "B")
+        ])), _cache, 0)
+      }
+      """#
+  }
+
+  // v-memo in v-for without key
+  // <li v-for="item in items" v-memo="[item.id]">{{ item }}</li>
+  `v-once-and-v-memo-209` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, isMemoSame as _isMemoSame, withMemo as _withMemo } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item, __, ___, _cached) => {
+          const _memo = ([item.id])
+          if (_cached && _cached.el && _isMemoSame(_cached, _memo)) return _cached
+          const _item = (_openBlock(), _createElementBlock("li", null, [
+            _createTextVNode(_toDisplayString(item), 1 /* TEXT */)
+          ]))
+          _item.memo = _memo
+          return _item
+        }, _cache, 0), 256 /* UNKEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-memo
+  // <div v-memo="[id]">{{ msg }}</div>
+  `v-once-and-v-memo-210` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, withMemo as _withMemo } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withMemo([_ctx.id], () => (_openBlock(), _createElementBlock("div", null, [
+          _createTextVNode(_toDisplayString(_ctx.msg), 1 /* TEXT */)
+        ])), _cache, 0)
+      }
+      """#
+  }
+
+  // v-memo directive
+  // <div v-memo="[value]"></div>
+  `v-once-and-v-memo-211` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock, withMemo as _withMemo } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withMemo([_ctx.value], () => (_openBlock(), _createElementBlock("div")), _cache, 0)
+      }
+      """#
+  }
+
+  // v-memo with multiple dependencies
+  // <div v-memo="[a, b, c]"></div>
+  `v-once-and-v-memo-212` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock, withMemo as _withMemo } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withMemo([_ctx.a, _ctx.b, _ctx.c], () => (_openBlock(), _createElementBlock("div")), _cache, 0)
+      }
+      """#
+  }
+
+  // v-memo empty array, empty element
+  // <div v-memo="[]"></div>
+  `v-once-and-v-memo-213` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock, withMemo as _withMemo } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withMemo([], () => (_openBlock(), _createElementBlock("div")), _cache, 0)
+      }
+      """#
+  }
+
+  // v-memo with v-for
+  // <div v-for="item in items" :key="item.id" v-memo="[item.selected]"></div>
+  `v-once-and-v-memo-214` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, isMemoSame as _isMemoSame, withMemo as _withMemo } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item, __, ___, _cached) => {
+          const _memo = ([item.selected])
+          if (_cached && _cached.el && _cached.key === item.id && _isMemoSame(_cached, _memo)) return _cached
+          const _item = (_openBlock(), _createElementBlock("div", {
+            key: item.id
+          }))
+          _item.memo = _memo
+          return _item
+        }, _cache, 0), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-memo without array
+  // <div v-memo="foo"></div>
+  `v-once-and-v-memo-215` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock, withMemo as _withMemo } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _withMemo(_ctx.foo, () => (_openBlock(), _createElementBlock("div")), _cache, 0)
+      }
+      """#
+  }
+
+  // v-memo on v-for without key
+  // <div v-for="item in items" v-memo="[item]"></div>
+  `v-once-and-v-memo-216` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, isMemoSame as _isMemoSame, withMemo as _withMemo } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item, __, ___, _cached) => {
+          const _memo = ([item])
+          if (_cached && _cached.el && _isMemoSame(_cached, _memo)) return _cached
+          const _item = (_openBlock(), _createElementBlock("div"))
+          _item.memo = _memo
+          return _item
+        }, _cache, 0), 256 /* UNKEYED_FRAGMENT */))
+      }
+      """#
+  }
+}

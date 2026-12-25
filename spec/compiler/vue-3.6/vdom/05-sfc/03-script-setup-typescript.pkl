@@ -1,0 +1,118 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../vue-3.5/vdom/05-sfc/03-script-setup-typescript.pkl"
+
+results {
+  // generic component with complex constraint
+  `script-setup-typescript-104` = new Dynamic {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { renderSlot as _renderSlot, withModifiers as _withModifiers, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      import { ref } from 'vue'
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        props: {
+          initialState: { type: null, required: true },
+          onSubmit: { type: Function, required: true }
+        },
+        setup(__props: any) {
+
+
+
+      const formData = ref<FormShape | null>(null)
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createElementBlock("form", {
+          onSubmit: _cache[0] || (_cache[0] = _withModifiers(() => {}, ["prevent"]))
+        }, [
+          _renderSlot(_ctx.$slots, "default", { data: formData.value })
+        ], 32 /* NEED_HYDRATION */))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      initialState = "props"
+      onSubmit = "props"
+      ref = "setup-const"
+      formData = "setup-ref"
+    }
+  }
+
+  // interface with callback function type
+  `script-setup-typescript-201` = new Dynamic {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      interface Props {
+        refreshMethod: (loaded: Function) => Promise<void> | void;
+      }
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        props: {
+          refreshMethod: { type: Function, required: true }
+        },
+        setup(__props: any) {
+
+      const props = __props;
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createElementBlock("div", {
+          onClick: _cache[0] || (_cache[0] = ($event: any) => (props.refreshMethod(() => {})))
+        }, "Refresh"))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      refreshMethod = "props"
+      props = "setup-reactive-const"
+    }
+  }
+
+  // type keyword in conditional
+  `script-setup-typescript-207` = new Dynamic {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      const _hoisted_1 = { key: 0 }
+
+      interface Item {
+        type: string;
+        value: number;
+      }
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        props: {
+          item: { type: Object, required: true }
+        },
+        setup(__props: any) {
+
+      const props = __props
+
+      return (_ctx: any,_cache: any) => {
+        return (__props.item.type === 'special')
+          ? (_openBlock(), _createElementBlock("div", _hoisted_1, _toDisplayString(__props.item.value), 1 /* TEXT */))
+          : _createCommentVNode("v-if", true)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      item = "props"
+      props = "setup-reactive-const"
+    }
+  }
+}

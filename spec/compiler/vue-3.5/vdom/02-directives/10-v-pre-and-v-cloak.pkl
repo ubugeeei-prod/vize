@@ -1,0 +1,181 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/02-directives/10-v-pre-and-v-cloak.pkl")
+
+results {
+  // v-pre
+  // <div v-pre>{{ this will not compile }}</div>
+  `v-pre-and-v-cloak-101` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, "{{ this will not compile }}"))
+      }
+      """#
+  }
+
+  // v-pre with children
+  // <div v-pre><span>{{ raw }}</span></div>
+  `v-pre-and-v-cloak-102` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, [
+          _createElementVNode("span", null, "{{ raw }}")
+        ]))
+      }
+      """#
+  }
+
+  // v-pre with on-prefixed attribute
+  // <div v-pre test on-test is-on-test>content</div>
+  `v-pre-and-v-cloak-103` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", {
+          test: "",
+          "on-test": "",
+          "is-on-test": ""
+        }, "content"))
+      }
+      """#
+  }
+
+  // v-pre should not process shorthand directives
+  // <div v-pre :id="dynamic" @click="handler">{{ raw }}</div>
+  `v-pre-and-v-cloak-104` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", {
+          ":id": "dynamic",
+          "@click": "handler"
+        }, "{{ raw }}"))
+      }
+      """#
+  }
+
+  // v-pre nested elements preserve attributes
+  // <div v-pre><span :class="cls" @click="fn">{{ raw }}</span></div>
+  `v-pre-and-v-cloak-105` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, [
+          _createElementVNode("span", {
+            ":class": "cls",
+            "@click": "fn"
+          }, "{{ raw }}")
+        ]))
+      }
+      """#
+  }
+
+  // v-pre keeps directives as attributes
+  // <div v-pre :id="raw" @click="raw">{{ raw }}</div>
+  `v-pre-and-v-cloak-106` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", {
+          ":id": "raw",
+          "@click": "raw"
+        }, "{{ raw }}"))
+      }
+      """#
+  }
+
+  // v-pre directive
+  // <div v-pre>{{ raw }}</div>
+  `v-pre-and-v-cloak-107` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, "{{ raw }}"))
+      }
+      """#
+  }
+
+  // v-pre with nested elements
+  // <div v-pre><span>{{ not interpolated }}</span></div>
+  `v-pre-and-v-cloak-108` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, [
+          _createElementVNode("span", null, "{{ not interpolated }}")
+        ]))
+      }
+      """#
+  }
+
+  // v-pre with directives
+  // <div v-pre v-if="ignored">content</div>
+  `v-pre-and-v-cloak-109` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { "v-if": "ignored" }, "content"))
+      }
+      """#
+  }
+
+  // v-cloak
+  // <div v-cloak>{{ msg }}</div>
+  `v-pre-and-v-cloak-201` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(_ctx.msg), 1 /* TEXT */))
+      }
+      """#
+  }
+
+  // v-cloak directive
+  // <div v-cloak></div>
+  `v-pre-and-v-cloak-202` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div"))
+      }
+      """#
+  }
+
+  // v-cloak with content
+  // <div v-cloak>{{ message }}</div>
+  `v-pre-and-v-cloak-203` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(_ctx.message), 1 /* TEXT */))
+      }
+      """#
+  }
+}

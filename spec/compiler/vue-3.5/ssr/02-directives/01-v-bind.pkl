@@ -1,0 +1,1180 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/02-directives/01-v-bind.pkl")
+
+results {
+  // v-bind attribute
+  // <div v-bind:id="id"></div>
+  `v-bind-101` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({ id: _ctx.id }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // aria attribute binding
+  // <button :aria-expanded="isOpen"></button>
+  `v-bind-102` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_mergeProps({ "aria-expanded": _ctx.isOpen }, _attrs))}></button>`)
+      }
+      """#
+  }
+
+  // data attribute expression
+  // <div :data-count="items.length"></div>
+  `v-bind-103` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({
+          "data-count": _ctx.items.length
+        }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // optional chaining binding
+  // <div :title="user?.name"></div>
+  `v-bind-104` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({
+          title: _ctx.user?.name
+        }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // dynamic id
+  // <div :id="dynamicId"></div>
+  `v-bind-105` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({ id: _ctx.dynamicId }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // dynamic attribute
+  // <div :data-id="id"></div>
+  `v-bind-106` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({ "data-id": _ctx.id }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // mixed static and dynamic
+  // <div class="static" :class="dynamic"></div>
+  `v-bind-107` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({
+          class: ["static", _ctx.dynamic]
+        }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // static and dynamic
+  // <div class="static" :id="dynamic">content</div>
+  `v-bind-108` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({
+          class: "static",
+          id: _ctx.dynamic
+        }, _attrs))}>content</div>`)
+      }
+      """#
+  }
+
+  // v-bind with no expression
+  // <div v-bind:id />
+  `v-bind-109` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({ id: _ctx.id }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // v-bind shorthand with no expression
+  // <div :id />
+  `v-bind-110` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({ id: _ctx.id }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // v-bind with expression
+  // <div :id="a + b"></div>
+  `v-bind-111` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({
+          id: _ctx.a + _ctx.b
+        }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // v-bind with ternary
+  // <div :class="isActive ? activeClass : inactiveClass"></div>
+  `v-bind-112` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({
+          class: _ctx.isActive ? _ctx.activeClass : _ctx.inactiveClass
+        }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // v-bind with v-on
+  // <button :disabled="loading" @click="submit"></button>
+  `v-bind-113` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_mergeProps({ disabled: _ctx.loading }, _attrs))}></button>`)
+      }
+      """#
+  }
+
+  // assignment in expression
+  // <div :id="x = 1"></div>
+  `v-bind-114` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({
+          id: _ctx.x = 1
+        }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // increment in v-bind
+  // <div :id="x++"></div>
+  `v-bind-115` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({
+          id: _ctx.x++
+        }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // class multiple objects
+  // <div :class="{ active: isActive, error: hasError }"></div>
+  `v-bind-201` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({
+          class: { active: _ctx.isActive, error: _ctx.hasError }
+        }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // class array syntax
+  // <div :class="[activeClass, errorClass]"></div>
+  `v-bind-202` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({
+          class: [_ctx.activeClass, _ctx.errorClass]
+        }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // class array with object
+  // <div :class="[{ active: isActive }, errorClass]"></div>
+  `v-bind-203` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({
+          class: [{ active: _ctx.isActive }, _ctx.errorClass]
+        }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // class ternary
+  // <div :class="isActive ? 'active' : 'inactive'"></div>
+  `v-bind-204` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({
+          class: _ctx.isActive ? 'active' : 'inactive'
+        }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // class array with conditional
+  // <div :class="[base, isActive && active]"></div>
+  `v-bind-205` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({
+          class: [_ctx.base, _ctx.isActive && _ctx.active]
+        }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // dynamic class
+  // <div :class="dynamicClass"></div>
+  `v-bind-206` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({ class: _ctx.dynamicClass }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // style multiple properties
+  // <div :style="{ color: textColor, fontSize: size + 'px' }"></div>
+  `v-bind-301` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({
+          style: { color: _ctx.textColor, fontSize: _ctx.size + 'px' }
+        }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // style array syntax
+  // <div :style="[baseStyles, overrideStyles]"></div>
+  `v-bind-302` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({
+          style: [_ctx.baseStyles, _ctx.overrideStyles]
+        }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // style with static
+  // <div style="color: red" :style="{ fontSize: size }"></div>
+  `v-bind-303` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({
+          style: [{"color":"red"}, { fontSize: _ctx.size }]
+        }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // style camelCase
+  // <div :style="{ backgroundColor: bg }"></div>
+  `v-bind-304` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({
+          style: { backgroundColor: _ctx.bg }
+        }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // style kebab-case
+  // <div :style="{ 'background-color': bg }"></div>
+  `v-bind-305` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({
+          style: { 'background-color': _ctx.bg }
+        }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // dynamic style
+  // <div :style="dynamicStyle"></div>
+  `v-bind-306` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({ style: _ctx.dynamicStyle }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // v-bind style object
+  // <div :style="{ color: activeColor }"></div>
+  `v-bind-307` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({
+          style: { color: _ctx.activeColor }
+        }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // v-bind style array
+  // <div :style="[baseStyles, overridingStyles]"></div>
+  `v-bind-308` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({
+          style: [_ctx.baseStyles, _ctx.overridingStyles]
+        }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // dynamic class before static class
+  // <div :class="a" class="b"></div>
+  `v-bind-401` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({
+          class: [_ctx.a, "b"]
+        }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // static class before dynamic class
+  // <div class="b" :class="a"></div>
+  `v-bind-402` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({
+          class: ["b", _ctx.a]
+        }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // dynamic style before static style
+  // <div :style="s" style="color:red"></div>
+  `v-bind-403` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({
+          style: [_ctx.s, {"color":"red"}]
+        }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // static style before dynamic style
+  // <div style="color:red" :style="s"></div>
+  `v-bind-404` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({
+          style: [{"color":"red"}, _ctx.s]
+        }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // mixed class and style merge order
+  // <div class="b" :class="a" :style="s" style="x:1"></div>
+  `v-bind-405` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({
+          class: ["b", _ctx.a],
+          style: [_ctx.s, {"x":"1"}]
+        }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // static class after v-bind spread
+  // <div v-bind="obj" class="a"></div>
+  `v-bind-406` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps(_ctx.obj, { class: "a" }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // static class before v-bind spread
+  // <div class="a" v-bind="obj"></div>
+  `v-bind-407` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({ class: "a" }, _ctx.obj, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // static and dynamic props around v-bind spread
+  // <div id="x" v-bind="obj" :title="t"></div>
+  `v-bind-408` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({ id: "x" }, _ctx.obj, { title: _ctx.t }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // static props before and after v-bind spread
+  // <div id="x" :title="t" v-bind="obj"></div>
+  `v-bind-409` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({
+          id: "x",
+          title: _ctx.t
+        }, _ctx.obj, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // v-on spread before handler
+  // <div v-on="handlers" @click="fn"></div>
+  `v-bind-410` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+
+  // handler before v-on spread
+  // <div @click="fn" v-on="handlers"></div>
+  `v-bind-411` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+
+  // v-bind object
+  // <div v-bind="attrs"></div>
+  `v-bind-501` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps(_ctx.attrs, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // v-bind object with other attrs
+  // <div v-bind="attrs" id="static"></div>
+  `v-bind-502` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps(_ctx.attrs, { id: "static" }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // v-bind object with dynamic
+  // <div v-bind="attrs" :class="cls"></div>
+  `v-bind-503` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps(_ctx.attrs, { class: _ctx.cls }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // v-bind $attrs
+  // <div v-bind="$attrs"></div>
+  `v-bind-504` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps(_ctx.$attrs, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // v-bind $props
+  // <MyComponent v-bind="$props" />
+  `v-bind-505` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _mergeProps(_ctx.$props, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // v-bind object with other props
+  // <div v-bind="attrs" :id="id"></div>
+  `v-bind-506` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps(_ctx.attrs, { id: _ctx.id }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // dynamic attribute name
+  // <div :[attr]="value"></div>
+  `v-bind-601` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({ [_ctx.attr || ""]: _ctx.value }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // dynamic attribute with prefix
+  // <div :[`data-${key}`]="value"></div>
+  `v-bind-602` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({ [(`data-${_ctx.key}`) || ""]: _ctx.value }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // v-bind dynamic arg with .prop
+  // <div :[key].prop="val"></div>
+  `v-bind-603` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({ [_ctx.key || ""]: _ctx.val }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // v-bind dynamic arg with .camel
+  // <div :[key].camel="val"></div>
+  `v-bind-604` {
+    code =
+      #"""
+      import { camelize as _camelize, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({ [_camelize(_ctx.key || "")]: _ctx.val }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // v-bind dynamic arg with .attr
+  // <div :[key].attr="val"></div>
+  `v-bind-605` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({ [_ctx.key || ""]: _ctx.val }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // v-bind dynamic arg plain
+  // <div :[key]="val"></div>
+  `v-bind-606` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({ [_ctx.key || ""]: _ctx.val }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // v-bind with dynamic arg
+  // <div v-bind:[key]="value"></div>
+  `v-bind-607` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({ [_ctx.key || ""]: _ctx.value }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // v-bind.camel
+  // <svg :view-box.camel="viewBox"></svg>
+  `v-bind-701` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<svg${_ssrRenderAttrs(_mergeProps({ viewBox: _ctx.viewBox }, _attrs))}></svg>`)
+      }
+      """#
+  }
+
+  // v-bind.prop
+  // <div :text-content.prop="text"></div>
+  `v-bind-702` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({ "text-content": _ctx.text }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // v-bind.attr
+  // <div :foo.attr="bar"></div>
+  `v-bind-703` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({ foo: _ctx.bar }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // dot-prop shorthand
+  // <div .foo="val"></div>
+  `v-bind-704` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({ foo: _ctx.val }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // dot-prop shorthand with valid identifier key
+  // <div .fooBar="val"></div>
+  `v-bind-705` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({ fooBar: _ctx.val }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // v-bind with modifiers
+  // <div :id.camel="id"></div>
+  `v-bind-706` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({ id: _ctx.id }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // v-bind with .prop modifier
+  // <div :inner-html.prop="html"></div>
+  `v-bind-707` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({ "inner-html": _ctx.html }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // v-bind with .attr modifier
+  // <div :id.attr="id"></div>
+  `v-bind-708` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({ id: _ctx.id }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // v-bind with .sync modifier (v2 compat)
+  // <div :value.sync="val"></div>
+  `v-bind-709` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({ value: _ctx.val }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // v-bind with multiple modifiers
+  // <div :foo-bar.camel.prop="value"></div>
+  `v-bind-710` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({ fooBar: _ctx.value }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // svg child constant binding
+  // <svg xmlns="http://www.w3.org/2000/svg"><rect :x="1" /><rect x="1" /></svg>
+  `v-bind-801` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttr as _ssrRenderAttr, ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<svg${
+          _ssrRenderAttrs(_mergeProps({ xmlns: "http://www.w3.org/2000/svg" }, _attrs))
+        }><rect${
+          _ssrRenderAttr("x", 1)
+        }></rect><rect x="1"></rect></svg>`)
+      }
+      """#
+  }
+
+  // v-bind key
+  // <div :key="id"></div>
+  `v-bind-802` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({ key: _ctx.id }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // nested v-bind key
+  // <section><div :key="id">content</div></section>
+  `v-bind-803` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<section${_ssrRenderAttrs(_attrs)}><div>content</div></section>`)
+      }
+      """#
+  }
+
+  // nested component v-bind key
+  // <section><MyComponent :key="id" /></section>
+  `v-bind-804` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent, ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(`<section${_ssrRenderAttrs(_attrs)}>`)
+        _push(_ssrRenderComponent(_component_MyComponent, { key: _ctx.id }, null, _parent))
+        _push(`</section>`)
+      }
+      """#
+  }
+
+  // v-bind ref
+  // <div :ref="refName"></div>
+  `v-bind-805` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({ ref: _ctx.refName }, _attrs))}></div>`)
+      }
+      """#
+  }
+
+  // v-bind is
+  // <component :is="comp"></component>
+  `v-bind-806` {
+    code =
+      #"""
+      import { resolveDynamicComponent as _resolveDynamicComponent, createVNode as _createVNode } from "vue"
+      import { ssrRenderVNode as _ssrRenderVNode } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _ssrRenderVNode(_push, _createVNode(_resolveDynamicComponent(_ctx.comp), _attrs, null), _parent)
+      }
+      """#
+  }
+
+  // boolean attribute binding
+  // <input :disabled="isDisabled">
+  `v-bind-807` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<input${_ssrRenderAttrs(_mergeProps({ disabled: _ctx.isDisabled }, _attrs))}>`)
+      }
+      """#
+  }
+
+  // boolean attribute expression
+  // <input :disabled="count > 0">
+  `v-bind-808` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<input${_ssrRenderAttrs(_mergeProps({
+          disabled: _ctx.count > 0
+        }, _attrs))}>`)
+      }
+      """#
+  }
+
+  // boolean readonly
+  // <input :readonly="isReadonly">
+  `v-bind-809` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<input${_ssrRenderAttrs(_mergeProps({ readonly: _ctx.isReadonly }, _attrs))}>`)
+      }
+      """#
+  }
+
+  // invalid JavaScript expression
+  // <div :id="{ invalid syntax }"></div>
+  `v-bind-901` {
+    errors {
+      new {
+        code = "X_INVALID_EXPRESSION"
+        message = #"Error parsing JavaScript expression: Unexpected token, expected "," (1:11)"#
+        start = 10
+        end = 10
+      }
+    }
+  }
+
+  // unexpected token in expression
+  // <div :id="const x = 1"></div>
+  `v-bind-902` {
+    errors {
+      new {
+        code = "X_INVALID_EXPRESSION"
+        message = "Error parsing JavaScript expression: Unexpected token (1:1)"
+        start = 10
+        end = 10
+      }
+    }
+  }
+
+  // v-bind no expression
+  // <div v-bind:id=""></div>
+  `v-bind-903` {
+    errors {
+      new {
+        code = "X_V_BIND_NO_EXPRESSION"
+        message = "v-bind is missing expression."
+        start = 5
+        end = 17
+      }
+    }
+  }
+
+  // v-bind with complex dynamic arg
+  // <div :[foo + bar]="value"></div>
+  `v-bind-904` {
+    errors {
+      new {
+        code = "X_MISSING_DYNAMIC_DIRECTIVE_ARGUMENT_END"
+        message = "End bracket for dynamic directive argument was not found. Note that dynamic directive argument cannot contain spaces."
+        start = 10
+        end = 10
+      }
+      new {
+        code = "X_V_BIND_INVALID_SAME_NAME_ARGUMENT"
+        message = "v-bind with same-name shorthand only allows static argument."
+        start = 6
+        end = 11
+      }
+      new {
+        code = "X_V_BIND_NO_EXPRESSION"
+        message = "v-bind is missing expression."
+        start = 5
+        end = 10
+      }
+    }
+  }
+
+  // v-bind invalid same-name shorthand
+  // <div v-bind:[arg]></div>
+  `v-bind-905` {
+    errors {
+      new {
+        code = "X_V_BIND_INVALID_SAME_NAME_ARGUMENT"
+        message = "v-bind with same-name shorthand only allows static argument."
+        start = 12
+        end = 17
+      }
+      new {
+        code = "X_V_BIND_NO_EXPRESSION"
+        message = "v-bind is missing expression."
+        start = 5
+        end = 17
+      }
+    }
+  }
+
+  // v-bind shorthand with dynamic arg and no expression
+  // <div :[dynamicKey]></div>
+  `v-bind-906` {
+    errors {
+      new {
+        code = "X_V_BIND_INVALID_SAME_NAME_ARGUMENT"
+        message = "v-bind with same-name shorthand only allows static argument."
+        start = 6
+        end = 18
+      }
+      new {
+        code = "X_V_BIND_NO_EXPRESSION"
+        message = "v-bind is missing expression."
+        start = 5
+        end = 18
+      }
+    }
+  }
+}

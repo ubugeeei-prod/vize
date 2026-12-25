@@ -1,0 +1,82 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/04-vdom/03-handler-cache.pkl")
+
+results {
+  // inline handler
+  // <button @click="count++"></button>
+  `handler-cache-101` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", {
+          onClick: _cache[0] || (_cache[0] = $event => (_ctx.count++))
+        }))
+      }
+      """#
+  }
+
+  // inline statement
+  // <button @click="count = count + 1"></button>
+  `handler-cache-102` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", {
+          onClick: _cache[0] || (_cache[0] = $event => (_ctx.count = _ctx.count + 1))
+        }))
+      }
+      """#
+  }
+
+  // method call
+  // <button @click="handler()"></button>
+  `handler-cache-103` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", {
+          onClick: _cache[0] || (_cache[0] = $event => (_ctx.handler()))
+        }))
+      }
+      """#
+  }
+
+  // handler reference
+  // <button @click="handler"></button>
+  `handler-cache-104` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", {
+          onClick: _cache[0] || (_cache[0] = (...args) => (_ctx.handler && _ctx.handler(...args)))
+        }))
+      }
+      """#
+  }
+
+  // multiple cached handlers
+  // <button @click="count++" @mouseenter="hover = true"></button>
+  `handler-cache-105` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("button", {
+          onClick: _cache[0] || (_cache[0] = $event => (_ctx.count++)),
+          onMouseenter: _cache[1] || (_cache[1] = $event => (_ctx.hover = true))
+        }, null, 32 /* NEED_HYDRATION */))
+      }
+      """#
+  }
+}

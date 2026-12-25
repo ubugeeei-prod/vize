@@ -1,0 +1,676 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/05-sfc/03-script-setup-typescript.pkl")
+
+results {
+  // generic component basic
+  `script-setup-typescript-101` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { ssrInterpolate as _ssrInterpolate, ssrRenderList as _ssrRenderList } from "vue/server-renderer"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          items: { type: Array, required: true },
+          selected: { type: null, required: true }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<!--[-->`)
+        _ssrRenderList(__props.items, (item) => {
+          _push(`<div>${_ssrInterpolate(item)}</div>`)
+        })
+        _push(`<!--]-->`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      items = "props"
+      selected = "props"
+    }
+  }
+
+  // generic component with extends
+  `script-setup-typescript-102` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { ssrRenderAttr as _ssrRenderAttr, ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate, ssrRenderList as _ssrRenderList } from "vue/server-renderer"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          value: { type: null, required: true },
+          options: { type: Array, required: true }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<select${_ssrRenderAttrs(_attrs)}><!--[-->`)
+        _ssrRenderList(__props.options, (opt) => {
+          _push(`<option${
+            _ssrRenderAttr("value", opt)
+          }>${
+            _ssrInterpolate(opt)
+          }</option>`)
+        })
+        _push(`<!--]--></select>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      value = "props"
+      options = "props"
+    }
+  }
+
+  // generic component with multiple type params
+  `script-setup-typescript-103` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { ssrInterpolate as _ssrInterpolate, ssrRenderList as _ssrRenderList } from "vue/server-renderer"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          items: { type: Array, required: true },
+          keyField: { type: null, required: true }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<!--[-->`)
+        _ssrRenderList(__props.items, (item) => {
+          _push(`<div>${_ssrInterpolate(item)}</div>`)
+        })
+        _push(`<!--]-->`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      items = "props"
+      keyField = "props"
+    }
+  }
+
+  // generic component with complex constraint
+  `script-setup-typescript-104` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { ssrRenderSlot as _ssrRenderSlot, ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      import { ref } from 'vue'
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          initialState: { type: null, required: true },
+          onSubmit: { type: Function, required: true }
+        },
+        setup(__props: any) {
+
+
+
+      const formData = ref<FormShape | null>(null)
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<form${_ssrRenderAttrs(_attrs)}>`)
+        _ssrRenderSlot(_ctx.$slots, "default", { data: formData.value }, null, _push, _parent)
+        _push(`</form>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      ref = "setup-const"
+      formData = "setup-ref"
+      initialState = "props"
+      onSubmit = "props"
+    }
+  }
+
+  // generic component with default type
+  `script-setup-typescript-105` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          value: { type: null, required: true }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(__props.value)
+        }</div>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      value = "props"
+    }
+  }
+
+  // script setup generic
+  `script-setup-typescript-106` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          value: { type: null, required: true },
+          list: { type: Array, required: true }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(__props.value)
+        }</div>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      value = "props"
+      list = "props"
+    }
+  }
+
+  // script setup generic multiple params
+  `script-setup-typescript-107` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          obj: { type: null, required: true },
+          key: { type: null, required: true }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(__props.key)
+        }</div>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      obj = "props"
+      key = "props"
+    }
+  }
+
+  // interface with callback function type
+  `script-setup-typescript-201` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      interface Props {
+        refreshMethod: (loaded: Function) => Promise<void> | void;
+      }
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          refreshMethod: { type: Function, required: true }
+        },
+        setup(__props: any) {
+
+      const props = __props;
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<div${_ssrRenderAttrs(_attrs)}>Refresh</div>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      props = "setup-reactive-const"
+      refreshMethod = "props"
+    }
+  }
+
+  // interface with async callback
+  `script-setup-typescript-202` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      interface Props {
+        onSubmit: (data: FormData) => Promise<void>;
+        onError?: (error: Error) => void;
+      }
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          onSubmit: { type: Function, required: true },
+          onError: { type: Function, required: false }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<form${_ssrRenderAttrs(_attrs)}>Submit</form>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      onSubmit = "props"
+      onError = "props"
+    }
+  }
+
+  // multiline union type definition
+  `script-setup-typescript-203` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      type ButtonVariant =
+        | { type: 'link'; href: string }
+        | { type: 'button'; onClick: () => void };
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        setup(__props) {
+
+      const variant: ButtonVariant = { type: 'link', href: '/home' };
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(variant.type)
+        }</div>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      variant = "setup-const"
+    }
+  }
+
+  // multiline intersection type definition
+  `script-setup-typescript-204` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      type Combined =
+        & { name: string }
+        & { age: number };
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        setup(__props) {
+
+      const data: Combined = { name: 'test', age: 10 };
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(data.name)
+        } - ${
+          _ssrInterpolate(data.age)
+        }</div>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      data = "setup-const"
+    }
+  }
+
+  // multiline string union type definition
+  `script-setup-typescript-205` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      type Status =
+        | 'loading'
+        | 'success'
+        | 'error';
+
+      const status: Status = 'loading';
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        setup(__props) {
+
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(status)
+        }</div>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      status = "literal-const"
+    }
+  }
+
+  // type comparison should not be stripped
+  `script-setup-typescript-206` {
+    code =
+      ##"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+
+      export default {
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: ['type'],
+        setup(__props) {
+
+      const props = __props
+      const isButton = props.type === 'button'
+      const isLink = props.type !== 'link'
+
+      return (_ctx, _push, _parent, _attrs) => {
+        if (isButton) {
+          _push(`<button${_ssrRenderAttrs(_attrs)}>Button</button>`)
+        } else if (!isLink) {
+          _push(`<a${_ssrRenderAttrs(_mergeProps({ href: "#" }, _attrs))}>Link</a>`)
+        } else {
+          _push(`<!---->`)
+        }
+      }
+      }
+
+      }
+      """##
+    bindings {
+      type = "props"
+      props = "setup-reactive-const"
+      isButton = "setup-const"
+      isLink = "setup-const"
+    }
+  }
+
+  // type keyword in conditional
+  `script-setup-typescript-207` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      interface Item {
+        type: string;
+        value: number;
+      }
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          item: { type: Object, required: true }
+        },
+        setup(__props: any) {
+
+      const props = __props
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        if (__props.item.type === 'special') {
+          _push(`<div${
+            _ssrRenderAttrs(_attrs)
+          }>${
+            _ssrInterpolate(__props.item.value)
+          }</div>`)
+        } else {
+          _push(`<!---->`)
+        }
+      }
+      }
+
+      })
+      """#
+    bindings {
+      props = "setup-reactive-const"
+      item = "props"
+    }
+  }
+
+  // generic function call should be stripped
+  `script-setup-typescript-208` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { unref as _unref } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      import { useStore } from 'vuex'
+
+      interface RootState {
+        count: number
+      }
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        setup(__props) {
+
+      const store = useStore<RootState>()
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(_unref(store).state.count)
+        }</div>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      useStore = "setup-maybe-ref"
+      store = "setup-maybe-ref"
+    }
+  }
+
+  // ref with generic type should be stripped
+  `script-setup-typescript-209` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      import { ref } from 'vue'
+
+      interface User {
+        name: string
+        age: number
+      }
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        setup(__props) {
+
+      const user = ref<User | null>(null)
+      const users = ref<User[]>([])
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        if (user.value) {
+          _push(`<div${
+            _ssrRenderAttrs(_attrs)
+          }>${
+            _ssrInterpolate(user.value.name)
+          }</div>`)
+        } else {
+          _push(`<!---->`)
+        }
+      }
+      }
+
+      })
+      """#
+    bindings {
+      ref = "setup-const"
+      user = "setup-ref"
+      users = "setup-ref"
+    }
+  }
+
+  // arrow function with typed parameters in template
+  `script-setup-typescript-301` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      import { ref } from 'vue'
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        setup(__props) {
+
+      const items = ref([1, 2, 3])
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(items.value.filter((x) => x > 1))
+        }</div>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      ref = "setup-const"
+      items = "setup-ref"
+    }
+  }
+
+  // callback with typed parameters
+  `script-setup-typescript-302` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      interface Item {
+        id: number
+        name: string
+      }
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        setup(__props) {
+
+      const items: Item[] = []
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(items.map((item) => item.name).join(', '))
+        }</div>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      items = "setup-const"
+    }
+  }
+}

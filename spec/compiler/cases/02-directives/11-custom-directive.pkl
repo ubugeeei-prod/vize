@@ -1,0 +1,44 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Value` {
+    `101 custom directive` = "<div v-focus></div>"
+    `102 custom directive with value` = #"<div v-highlight="color"></div>"#
+    `103 custom directive with literal` = #"<div v-highlight="'yellow'"></div>"#
+    `104 custom directive with object` = #"<div v-pin="{ top: 10, left: 20 }"></div>"#
+    `105 custom directive with array` = #"<div v-list="[one, two]"></div>"#
+    `106 custom directive with function call` = #"<div v-observe="createObserver(item)"></div>"#
+    `107 custom directive named custom` = #"<div v-custom="value"></div>"#
+    `108 custom directive without value` = "<input v-focus>"
+    `109 custom directive with object value` = #"<div v-tooltip="{ text: msg, position: pos }"></div>"#
+    `110 custom directive with array value` = #"<div v-custom="[a, b]"></div>"#
+  }
+  `2 Argument` {
+    `201 directive with argument` = #"<div v-scroll:top="value"></div>"#
+    `202 directive with dynamic argument` = #"<div v-scroll:[direction]="value"></div>"#
+    `203 custom directive with arg` = #"<div v-custom:arg="value"></div>"#
+    `204 custom directive with dynamic arg` = #"<div v-custom:[arg]="value"></div>"#
+  }
+  `3 Modifiers` {
+    `301 directive with modifier` = "<div v-focus.lazy></div>"
+    `302 directive with multiple modifiers` = "<div v-custom.a.b.c></div>"
+    `303 directive with arg and modifiers` = #"<div v-dir:arg.mod1.mod2="value"></div>"#
+    `304 custom directive with arg and modifiers` = #"<div v-focus:top.lazy="value" />"#
+    `305 custom directive with modifiers` = #"<div v-custom.mod1.mod2="value"></div>"#
+    `306 custom directive with arg and two modifiers` = #"<div v-custom:arg.mod1.mod2="value"></div>"#
+    `307 custom directive with dynamic arg and modifiers` = #"<div v-custom:[arg].mod="value"></div>"#
+  }
+  `4 With other directives` {
+    `401 multiple custom directives` = "<div v-focus v-highlight></div>"
+    `402 custom with built-in` = #"<div v-focus v-show="visible"></div>"#
+    `403 multiple custom directives with values` = #"<div v-tooltip="tip" v-click-outside="close"></div>"#
+    `404 all directive types` = #"<input v-model="text" v-focus :id="inputId" @input="onInput" v-show="visible">"#
+  }
+  `5 On components` {
+    `501 directive on component with props` = #"<MyComponent v-focus :prop="value" />"#
+    `502 custom directive on component` = #"<MyComp v-focus:top.lazy="value" />"#
+  }
+  `9 Errors` {
+    `901 element with invalid directive syntax` = "<div v-></div>"
+  }
+}

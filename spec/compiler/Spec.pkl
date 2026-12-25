@@ -1,0 +1,24 @@
+/// Writes the compiler spec as JSON:
+///
+///     pkl eval -m spec/compiler/json spec/compiler/Spec.pkl
+module vue.spec.compiler.Spec
+
+local topics = import*("cases/*/*.pkl")
+local results = import*("vue-*/*/*/*.pkl")
+local releases = import*("vue-*/release.pkl")
+
+/// The cases by file, for the command that writes the results.
+hidden topicsJson: String = new JsonRenderer {}
+  .renderDocument(topics.toMap().map((path, topic) ->
+    Pair(path.replaceFirst("cases/", ""), new Dynamic { kind = topic.kind; outputs = topic.outputs; cases = topic.cases })))
+
+output {
+  files {
+    for (path, release in releases) {
+      [path.replaceLast(".pkl", ".json")] = (release.output) { renderer = new JsonRenderer {} }
+    }
+    for (path, result in results) {
+      [path.replaceLast(".pkl", ".json")] = result.output
+    }
+  }
+}

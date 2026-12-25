@@ -1,0 +1,76 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Text inputs` {
+    `101 input text` = #"<input v-model="msg">"#
+    `102 input number` = #"<input type="number" v-model="count">"#
+    `103 input with id` = #"<input id="name" v-model="name">"#
+    `104 textarea` = #"<textarea v-model="content"></textarea>"#
+    `105 textarea with placeholder` = #"<textarea v-model="content" placeholder="Enter text"></textarea>"#
+    `106 v-model directive` = #"<input v-model="text">"#
+    `107 v-model with v-bind` = #"<input v-model="text" :placeholder="placeholder">"#
+  }
+  `2 Checkbox and radio` {
+    `201 input checkbox` = #"<input type="checkbox" v-model="checked">"#
+    `202 input radio` = #"<input type="radio" v-model="picked" value="a">"#
+    `203 checkbox array` = #"<input type="checkbox" v-model="checkedNames" value="Jack"><input type="checkbox" v-model="checkedNames" value="John">"#
+    `204 checkbox with true/false value` = #"<input type="checkbox" v-model="toggle" true-value="yes" false-value="no">"#
+    `205 radio group` = #"<input type="radio" v-model="picked" value="one"><input type="radio" v-model="picked" value="two">"#
+    `206 radio with dynamic value` = #"<input type="radio" v-model="picked" :value="optionValue">"#
+    `207 v-model on radio` = #"<input type="radio" v-model="picked">"#
+  }
+  `3 Select` {
+    `301 select` = #"<select v-model="selected"><option>A</option><option>B</option></select>"#
+    `302 select multiple` = #"<select v-model="selected" multiple><option>A</option><option>B</option></select>"#
+    `303 select with dynamic options` = #"<select v-model="selected"><option v-for="opt in options" :value="opt.value">{{ opt.label }}</option></select>"#
+    `304 v-model on select` = #"<select v-model="selected"></select>"#
+  }
+  `4 Modifiers` {
+    `401 v-model.lazy` = #"<input v-model.lazy="msg">"#
+    `402 v-model.number` = #"<input v-model.number="age">"#
+    `403 v-model.trim` = #"<input v-model.trim="msg">"#
+    `404 v-model multiple modifiers` = #"<input v-model.trim.lazy="msg">"#
+    `405 v-model.number.lazy` = #"<input v-model.number.lazy="count">"#
+    `406 v-model with modifiers` = #"<input v-model.lazy.trim="text">"#
+    `407 v-model with .lazy modifier` = #"<input v-model.lazy="text">"#
+    `408 v-model with .trim modifier` = #"<input v-model.trim="text">"#
+    `409 v-model with .sync modifier` = #"<input v-model.sync="text" />"#
+  }
+  `5 Expressions` {
+    `501 v-model nested property` = #"<input v-model="form.user.name">"#
+    `502 v-model computed` = #"<input v-model="computedValue">"#
+    `503 v-model with array index` = #"<input v-model="items[index]">"#
+    `504 v-model with bracket notation` = #"<input v-model="obj[key]">"#
+    `505 v-model with expression` = #"<input v-model="form.name">"#
+    `506 v-model with multiline` =
+      #"""
+      <input v-model="
+        model.foo
+      ">
+      """#
+  }
+  `6 On components` {
+    `601 component named v-model with modifier` = #"<MyComponent v-model:title.capitalize="pageTitle" />"#
+    `602 component custom modifier` = #"<MyComponent v-model.custom="value" />"#
+    `603 dynamic v-model name` = #"<MyComponent v-model:[prop]="value" />"#
+    `604 dynamic v-model with modifier` = #"<MyComponent v-model:[prop].trim="value" />"#
+    `605 v-model with custom arg and modifiers` = #"<MyComponent v-model:title.trim="pageTitle" />"#
+    `606 multiple v-model` = #"<MyComponent v-model:first="firstName" v-model:last="lastName" />"#
+    `607 v-model on component` = #"<MyComponent v-model="value" />"#
+    `608 named v-model` = #"<MyComponent v-model:title="pageTitle" />"#
+    `609 two v-model` = #"<MyComponent v-model:first="a" v-model:second="b" />"#
+    `610 v-model with modifier` = #"<MyComponent v-model.trim="value" />"#
+    `611 v-model with multiple modifiers` = #"<MyComponent v-model.trim.lazy="value" />"#
+  }
+  `9 Errors` {
+    `901 v-model no expression` = "<input v-model />"
+    `902 v-model malformed expression` = #"<input v-model="a + b" />"#
+    `903 v-model empty expression` = #"<input v-model="" />"#
+    `904 v-model invalid expression: function call` = #"<input v-model="foo()" />"#
+    `905 v-model invalid expression: unary` = #"<input v-model="!a" />"#
+    `906 v-model on v-for scope variable` = #"<div v-for="item in items"><input v-model="item" /></div>"#
+    `907 v-model on props element` = #"<div v-model:foo="bar"></div>"#
+    `908 v-model argument on native element` = #"<input v-model:value="bar" />"#
+    `909 v-model on file input` = #"<input type="file" v-model="file" />"#
+  }
+}

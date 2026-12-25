@@ -1,0 +1,381 @@
+[
+  {
+    "id": "template-binding-101",
+    "group": "Refs",
+    "name": "template with v-model on ref",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst msg = ref('')\n</script>\n\n<template>\n  <input v-model=\"msg\">\n</template>\n",
+    "errors": [],
+    "code": "import { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __vapor: true,\n  setup(__props) {\n\nconst msg = ref('')\n\n\n  const n0 = t0()\n  _applyTextModel(n0, () => (msg.value), _value => (msg.value = _value))\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "msg": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-102",
+    "group": "Refs",
+    "name": "template with event handler",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst count = ref(0)\nconst increment = () => count.value++\n</script>\n\n<template>\n  <button @click=\"increment\">{{ count }}</button>\n</template>\n",
+    "errors": [],
+    "code": "import { txt as _txt, on as _on, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<button> \", 1)\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __vapor: true,\n  setup(__props) {\n\nconst count = ref(0)\nconst increment = () => count.value++\n\n\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _on(n0, \"click\", increment)\n  _renderEffect(() => _setText(x0, _toDisplayString(count.value)))\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "count": "setup-ref",
+      "increment": "setup-const"
+    }
+  },
+  {
+    "id": "template-binding-103",
+    "group": "Refs",
+    "name": "nested v-if with ref should not duplicate .value",
+    "input": "<script setup lang=\"ts\">\nimport { ref } from 'vue';\nconst mode = ref<'a' | 'b'>('a');\n</script>\n\n<template>\n  <div>\n    <template v-if=\"true\">\n      <div v-if=\"true\">\n        <button :class=\"{ active: mode === 'a' }\" @click=\"mode = 'b'\">Test</button>\n      </div>\n      <div v-else-if=\"false\">\n        <span>Alt</span>\n      </div>\n    </template>\n  </div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { setInsertionState as _setInsertionState, child as _child, on as _on, setClassName as _setClassName, renderEffect as _renderEffect, createIf as _createIf, template as _template } from 'vue';\nconst t0 = _template(\"<div><button>Test</button>\")\nconst t1 = _template(\"<div><span>Alt\", 2)\nconst t2 = _template(\"<div>\", 1)\nimport { ref } from 'vue';\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  setup(__props) {\n\nconst mode = ref<'a' | 'b'>('a');\n\n\n  const n9 = t2()\n  _setInsertionState(n9)\n  const n0 = _createIf(() => (true), () => {\n    const n2 = _createIf(() => (true), () => {\n      const n5 = t0()\n      const n4 = _child(n5)\n      _on(n4, \"click\", () => (mode.value = 'b'))\n      _renderEffect(() => _setClassName(n4, ((mode.value === 'a') ? 1 : 0), \"active\"))\n      return n5\n    }, () => _createIf(() => (false), () => {\n      const n7 = t1()\n      return n7\n    }, null, 17 /* TRUE_SINGLE_ROOT, ONCE */), 29 /* TRUE_SINGLE_ROOT, FALSE_ELSE_IF, ONCE */)\n    return n2\n  }, null, 18 /* TRUE_MULTI_ROOT, ONCE */)\n  return n9\n\n}\n\n})",
+    "bindings": {
+      "ref": "setup-const",
+      "mode": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-104",
+    "group": "Refs",
+    "name": "v-else-if chain with ref bindings",
+    "input": "<script setup lang=\"ts\">\nimport { ref, computed } from 'vue';\nconst output = ref<{ code: string } | null>({ code: 'test' });\nconst activeTab = ref<'code' | 'ast' | 'helpers' | 'sfc'>('code');\nconst isTypeScript = computed(() => true);\nconst codeViewMode = ref<'ts' | 'js'>('ts');\n</script>\n\n<template>\n  <div>\n    <template v-if=\"output\">\n      <div v-if=\"activeTab === 'code'\" class=\"code-output\">\n        <div v-if=\"isTypeScript\" class=\"code-mode-toggle\">\n          <button :class=\"['btn', { active: codeViewMode === 'ts' }]\" @click=\"codeViewMode = 'ts'\">TS</button>\n          <button :class=\"['btn', { active: codeViewMode === 'js' }]\" @click=\"codeViewMode = 'js'\">JS</button>\n        </div>\n      </div>\n      <div v-else-if=\"activeTab === 'ast'\" class=\"ast-output\">\n        <h4>AST</h4>\n      </div>\n      <div v-else-if=\"activeTab === 'helpers'\" class=\"helpers-output\">\n        <h4>Helpers</h4>\n      </div>\n      <div v-else-if=\"activeTab === 'sfc'\" class=\"sfc-output\">\n        <h4>SFC</h4>\n      </div>\n    </template>\n  </div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { setInsertionState as _setInsertionState, child as _child, next as _next, on as _on, setClass as _setClass, renderEffect as _renderEffect, createIf as _createIf, template as _template } from 'vue';\nconst t0 = _template(\"<div class=code-mode-toggle><button>TS</button><button>JS</button>\")\nconst t1 = _template(\"<div class=code-output>\")\nconst t2 = _template(\"<div class=ast-output><h4>AST\", 2)\nconst t3 = _template(\"<div class=helpers-output><h4>Helpers\", 2)\nconst t4 = _template(\"<div class=sfc-output><h4>SFC\", 2)\nconst t5 = _template(\"<div>\", 1)\nimport { ref, computed } from 'vue';\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  setup(__props) {\n\nconst output = ref<{ code: string } | null>({ code: 'test' });\nconst activeTab = ref<'code' | 'ast' | 'helpers' | 'sfc'>('code');\nconst isTypeScript = computed(() => true);\nconst codeViewMode = ref<'ts' | 'js'>('ts');\n\n\n  const n19 = t5()\n  _setInsertionState(n19)\n  const n0 = _createIf(() => (output.value), () => {\n    const n2 = _createIf(() => (activeTab.value === 'code'), () => {\n      const n9 = t1()\n      _setInsertionState(n9)\n      const n4 = _createIf(() => (isTypeScript.value), () => {\n        const n8 = t0()\n        const n6 = _child(n8)\n        const n7 = _next(n6)\n        _on(n6, \"click\", () => (codeViewMode.value = 'ts'))\n        _on(n7, \"click\", () => (codeViewMode.value = 'js'))\n        _renderEffect(() => {\n          const _codeViewMode = codeViewMode.value\n          _setClass(n6, ['btn', { active: _codeViewMode === 'ts' }])\n          _setClass(n7, ['btn', { active: _codeViewMode === 'js' }])\n        })\n        return n8\n      })\n      return n9\n    }, () => _createIf(() => (activeTab.value === 'ast'), () => {\n      const n11 = t2()\n      return n11\n    }, () => _createIf(() => (activeTab.value === 'helpers'), () => {\n      const n14 = t3()\n      return n14\n    }, () => _createIf(() => (activeTab.value === 'sfc'), () => {\n      const n17 = t4()\n      return n17\n    }), 1037 /* TRUE_SINGLE_ROOT, FALSE_ELSE_IF, KEYED_INDEX_3 */), 781 /* TRUE_SINGLE_ROOT, FALSE_ELSE_IF, KEYED_INDEX_2 */), 525 /* TRUE_SINGLE_ROOT, FALSE_ELSE_IF, KEYED_INDEX_1 */)\n    return n2\n  }, null, 2 /* TRUE_MULTI_ROOT */)\n  return n19\n\n}\n\n})",
+    "bindings": {
+      "ref": "setup-const",
+      "computed": "setup-const",
+      "output": "setup-ref",
+      "activeTab": "setup-ref",
+      "isTypeScript": "setup-ref",
+      "codeViewMode": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-105",
+    "group": "Refs",
+    "name": "v-model on component with ref binding should not duplicate .value",
+    "input": "<script setup lang=\"ts\">\nimport { ref } from 'vue';\nimport MyInput from './MyInput.vue';\nconst message = ref('hello');\n</script>\n\n<template>\n  <MyInput v-model=\"message\" />\n</template>\n",
+    "errors": [],
+    "code": "import { defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { createComponent as _createComponent } from 'vue';\nimport { ref } from 'vue';\nimport MyInput from './MyInput.vue';\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  setup(__props) {\n\nconst message = ref('hello');\n\n\n  const _on_update_modelValue = (_value: any) => (message.value = _value)\n  const n0 = _createComponent(MyInput, {\n    modelValue: () => (message.value),\n    \"onUpdate:modelValue\": () => _on_update_modelValue\n  }, null, true)\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "ref": "setup-const",
+      "MyInput": "setup-const",
+      "message": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-106",
+    "group": "Refs",
+    "name": "v-model with named prop on component with ref binding",
+    "input": "<script setup lang=\"ts\">\nimport { ref } from 'vue';\nimport MyEditor from './MyEditor.vue';\nconst content = ref('');\nconst title = ref('Untitled');\n</script>\n\n<template>\n  <MyEditor v-model=\"content\" v-model:title=\"title\" />\n</template>\n",
+    "errors": [],
+    "code": "import { defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { createComponent as _createComponent } from 'vue';\nimport { ref } from 'vue';\nimport MyEditor from './MyEditor.vue';\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  setup(__props) {\n\nconst content = ref('');\nconst title = ref('Untitled');\n\n\n  const _on_update_modelValue = (_value: any) => (content.value = _value)\n  const _on_update_title = (_value: any) => (title.value = _value)\n  const n0 = _createComponent(MyEditor, {\n    modelValue: () => (content.value),\n    \"onUpdate:modelValue\": () => _on_update_modelValue,\n    title: () => (title.value),\n    \"onUpdate:title\": () => _on_update_title\n  }, null, true)\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "ref": "setup-const",
+      "MyEditor": "setup-const",
+      "content": "setup-ref",
+      "title": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-107",
+    "group": "Refs",
+    "name": "multiple v-model bindings on component with refs",
+    "input": "<script setup lang=\"ts\">\nimport { ref } from 'vue';\nimport Dialog from './Dialog.vue';\nconst isOpen = ref(false);\nconst formValue = ref('');\n</script>\n\n<template>\n  <Dialog v-model=\"isOpen\" v-model:value=\"formValue\" />\n</template>\n",
+    "errors": [],
+    "code": "import { defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { createComponent as _createComponent } from 'vue';\nimport { ref } from 'vue';\nimport Dialog from './Dialog.vue';\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  setup(__props) {\n\nconst isOpen = ref(false);\nconst formValue = ref('');\n\n\n  const _on_update_modelValue = (_value: any) => (isOpen.value = _value)\n  const _on_update_value = (_value: any) => (formValue.value = _value)\n  const n0 = _createComponent(Dialog, {\n    modelValue: () => (isOpen.value),\n    \"onUpdate:modelValue\": () => _on_update_modelValue,\n    value: () => (formValue.value),\n    \"onUpdate:value\": () => _on_update_value\n  }, null, true)\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "ref": "setup-const",
+      "Dialog": "setup-const",
+      "isOpen": "setup-ref",
+      "formValue": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-108",
+    "group": "Refs",
+    "name": "v-if with v-model on input",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst show = ref(true)\nconst text = ref('')\n</script>\n\n<template>\n  <input v-if=\"show\" v-model=\"text\" />\n</template>\n",
+    "errors": [],
+    "code": "import { applyTextModel as _applyTextModel, createIf as _createIf, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __vapor: true,\n  setup(__props) {\n\nconst show = ref(true)\nconst text = ref('')\n\n\n  const n0 = _createIf(() => (show.value), () => {\n    const n2 = t0()\n    _applyTextModel(n2, () => (text.value), _value => (text.value = _value))\n    return n2\n  })\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "show": "setup-ref",
+      "text": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-109",
+    "group": "Refs",
+    "name": "v-if with v-model on component",
+    "input": "<script setup>\nimport { ref } from 'vue'\nimport MyInput from './MyInput.vue'\nconst visible = ref(true)\nconst value = ref('')\n</script>\n\n<template>\n  <MyInput v-if=\"visible\" v-model=\"value\" />\n</template>\n",
+    "errors": [],
+    "code": "import { createComponent as _createComponent, createIf as _createIf } from 'vue';\nimport { ref } from 'vue'\nimport MyInput from './MyInput.vue'\n\nexport default {\n  __name: 'test',\n  __vapor: true,\n  setup(__props) {\n\nconst visible = ref(true)\nconst value = ref('')\n\n\n  const n0 = _createIf(() => (visible.value), () => {\n    const _on_update_modelValue = _value => (value.value = _value)\n    const n2 = _createComponent(MyInput, {\n      modelValue: () => (value.value),\n      \"onUpdate:modelValue\": () => _on_update_modelValue\n    }, null, true)\n    return n2\n  })\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "MyInput": "setup-const",
+      "visible": "setup-ref",
+      "value": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-110",
+    "group": "Refs",
+    "name": "v-model on native input with ref",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst inputValue = ref('')\n</script>\n\n<template>\n  <input v-model=\"inputValue\" />\n</template>\n",
+    "errors": [],
+    "code": "import { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __vapor: true,\n  setup(__props) {\n\nconst inputValue = ref('')\n\n\n  const n0 = t0()\n  _applyTextModel(n0, () => (inputValue.value), _value => (inputValue.value = _value))\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "inputValue": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-111",
+    "group": "Refs",
+    "name": "v-model on select with ref",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst selected = ref('option1')\n</script>\n\n<template>\n  <select v-model=\"selected\">\n    <option value=\"option1\">Option 1</option>\n    <option value=\"option2\">Option 2</option>\n  </select>\n</template>\n",
+    "errors": [],
+    "code": "import { applySelectModel as _applySelectModel, template as _template } from 'vue';\nconst t0 = _template(\"<select><option value=option1>Option 1</option><option value=option2>Option 2\", 1)\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __vapor: true,\n  setup(__props) {\n\nconst selected = ref('option1')\n\n\n  const n0 = t0()\n  _applySelectModel(n0, () => (selected.value), _value => (selected.value = _value))\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "selected": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-201",
+    "group": "Handlers",
+    "name": "template with inline handler",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst count = ref(0)\n</script>\n\n<template>\n  <button @click=\"count++\">{{ count }}</button>\n</template>\n",
+    "errors": [],
+    "code": "import { txt as _txt, on as _on, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<button> \", 1)\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __vapor: true,\n  setup(__props) {\n\nconst count = ref(0)\n\n\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _on(n0, \"click\", () => (count.value++))\n  _renderEffect(() => _setText(x0, _toDisplayString(count.value)))\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "count": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-202",
+    "group": "Handlers",
+    "name": "ES6 shorthand in event handler object",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst foo = ref('value')\nconst bar = ref(123)\n</script>\n\n<template>\n  <div @click=\"handleEvent({ foo, bar })\">Test</div>\n</template>\n",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<div>Test\", 1)\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __vapor: true,\n  setup(__props) {\n\nconst foo = ref('value')\nconst bar = ref(123)\n\n\n  const n0 = t0()\n  _on(n0, \"click\", () => (__props.handleEvent({ foo: foo.value, bar: bar.value })))\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "foo": "setup-ref",
+      "bar": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-203",
+    "group": "Handlers",
+    "name": "SetupLet assignment in click handler",
+    "input": "<script setup>\nlet count = $ref(0)\n</script>\n\n<template>\n  <button @click=\"count = count + 1\">{{ count }}</button>\n</template>\n",
+    "errors": [],
+    "code": "import { txt as _txt, on as _on, isRef as _isRef, unref as _unref, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<button> \", 1)\n\nexport default {\n  __name: 'test',\n  __vapor: true,\n  setup(__props) {\n\nlet count = $ref(0)\n\n\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _on(n0, \"click\", () => (_isRef(count) ? count.value = _unref(count) + 1 : count = _unref(count) + 1))\n  _renderEffect(() => _setText(x0, _toDisplayString(_unref(count))))\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "count": "setup-let"
+    }
+  },
+  {
+    "id": "template-binding-204",
+    "group": "Handlers",
+    "name": "let variable increment in handler",
+    "input": "<script setup>\nlet value = $ref(10)\n</script>\n\n<template>\n  <button @click=\"value++\">{{ value }}</button>\n</template>\n",
+    "errors": [],
+    "code": "import { txt as _txt, on as _on, isRef as _isRef, unref as _unref, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<button> \", 1)\n\nexport default {\n  __name: 'test',\n  __vapor: true,\n  setup(__props) {\n\nlet value = $ref(10)\n\n\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _on(n0, \"click\", () => (_isRef(value) ? value.value++ : value++))\n  _renderEffect(() => _setText(x0, _toDisplayString(_unref(value))))\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "value": "setup-let"
+    }
+  },
+  {
+    "id": "template-binding-205",
+    "group": "Handlers",
+    "name": "component event member expression handler is invoked",
+    "input": "<script setup>\nconst actionHandler = useActionHandler()\n</script>\n\n<template>\n  <ActionPanel @selectItem=\"actionHandler.selectItem\" />\n</template>\n",
+    "errors": [],
+    "code": "import { unref as _unref, createAssetComponent as _createAssetComponent } from 'vue';\n\nexport default {\n  __name: 'test',\n  __vapor: true,\n  setup(__props) {\n\nconst actionHandler = useActionHandler()\n\n\n  const n0 = _createAssetComponent(\"ActionPanel\", { onSelectItem: () => _unref(actionHandler).selectItem }, null, true)\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "actionHandler": "setup-maybe-ref"
+    }
+  },
+  {
+    "id": "template-binding-206",
+    "group": "Handlers",
+    "name": "component event rest params stay local",
+    "input": "<script setup>\nconst emit = defineEmits(['update'])\n</script>\n\n<template>\n  <Child\n    @update=\"(...$args) => emit('update', ...$args)\"\n    @change=\"(...args) => emit('update', ...args)\"\n  />\n</template>\n",
+    "errors": [],
+    "code": "import { createAssetComponent as _createAssetComponent } from 'vue';\n\nexport default {\n  __name: 'test',\n  emits: ['update'],\n  __vapor: true,\n  setup(__props, { emit: __emit }) {\n\nconst emit = __emit\n\n\n  const _on_update = (...$args) => emit('update', ...$args)\n  const _on_change = (...args) => emit('update', ...args)\n  const n0 = _createAssetComponent(\"Child\", {\n    onUpdate: () => _on_update,\n    onChange: () => _on_change\n  }, null, true)\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "emit": "setup-const"
+    }
+  },
+  {
+    "id": "template-binding-207",
+    "group": "Handlers",
+    "name": "multiline arrow function in event handler",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst count = ref(0)\n</script>\n\n<template>\n  <button @click=\"() => {\n    const newValue = count.value + 1;\n    count.value = newValue;\n    console.log('incremented');\n  }\">Increment</button>\n</template>\n",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<button>Increment\", 1)\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __vapor: true,\n  setup(__props) {\n\nconst count = ref(0)\n\n\n  const n0 = t0()\n  _on(n0, \"click\", () => {\n    const newValue = count.value.value + 1;\n    count.value.value = newValue;\n    console.log('incremented');\n  })\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "count": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-208",
+    "group": "Handlers",
+    "name": "arrow function with multiple statements in v-for",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst items = ref([{ id: 1, value: 0 }])\n</script>\n\n<template>\n  <div v-for=\"item in items\" :key=\"item.id\">\n    <button @click=\"() => {\n      item.value++;\n      console.log(item.id);\n    }\">{{ item.value }}</button>\n  </div>\n</template>\n",
+    "errors": [],
+    "code": "import { child as _child, txt as _txt, on as _on, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';\nconst t0 = _template(\"<div><button> \")\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __vapor: true,\n  setup(__props) {\n\nconst items = ref([{ id: 1, value: 0 }])\n\n\n  const n0 = _createFor(() => (items.value), (_for_item0) => {\n    const n3 = t0()\n    const n2 = _child(n3)\n    const x2 = _txt(n2)\n    _on(n2, \"click\", () => {\n      _for_item0.value.value++;\n      console.log(_for_item0.value.id);\n    })\n    _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value.value)))\n    return n3\n  }, (item) => (item.id), 8 /* IS_SINGLE_NODE */)\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "items": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-301",
+    "group": "Props, class and style",
+    "name": "ES6 shorthand in computed style",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst width = ref(100)\nconst height = ref(50)\n</script>\n\n<template>\n  <div :style=\"{ width, height }\">Styled</div>\n</template>\n",
+    "errors": [],
+    "code": "import { setStyle as _setStyle, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<div>Styled\", 1)\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __vapor: true,\n  setup(__props) {\n\nconst width = ref(100)\nconst height = ref(50)\n\n\n  const n0 = t0()\n  _renderEffect(() => _setStyle(n0, { width: width.value, height: height.value }))\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "width": "setup-ref",
+      "height": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-302",
+    "group": "Props, class and style",
+    "name": "ES6 shorthand in v-bind object",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst disabled = ref(false)\nconst type = ref('button')\n</script>\n\n<template>\n  <button v-bind=\"{ disabled, type }\">Click</button>\n</template>\n",
+    "errors": [],
+    "code": "import { setProp as _setProp, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<button>Click\", 1)\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __vapor: true,\n  setup(__props) {\n\nconst disabled = ref(false)\nconst type = ref('button')\n\n\n  const n0 = t0()\n  _renderEffect(() => {\n    _setProp(n0, \"disabled\", disabled.value)\n    _setProp(n0, \"type\", type.value)\n  })\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "disabled": "setup-ref",
+      "type": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-303",
+    "group": "Props, class and style",
+    "name": "ES6 shorthand mixed with regular properties",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst name = ref('test')\n</script>\n\n<template>\n  <MyComponent :options=\"{ name, extra: 'value' }\" />\n</template>\n",
+    "errors": [],
+    "code": "import { createAssetComponent as _createAssetComponent } from 'vue';\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __vapor: true,\n  setup(__props) {\n\nconst name = ref('test')\n\n\n  const n0 = _createAssetComponent(\"MyComponent\", { options: () => ({ name: name.value, extra: 'value' }) }, null, true)\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "name": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-304",
+    "group": "Props, class and style",
+    "name": "dynamic asset URL with import meta url",
+    "input": "<script setup>\nconst getBrandLogoUrl = (type, theme) => {\n  return new URL(`../../assets/logos/brand_${type}_${theme}.svg`, import.meta.url).href\n}\n</script>\n\n<template>\n  <img :src=\"getBrandLogoUrl('alpha', 'light')\" alt=\"brand logo\" />\n</template>\n",
+    "errors": [],
+    "code": "import { setProp as _setProp, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<img alt=\\\"brand logo\\\">\", 1)\n\nexport default {\n  __name: 'test',\n  __vapor: true,\n  setup(__props) {\n\nconst getBrandLogoUrl = (type, theme) => {\n  return new URL(`../../assets/logos/brand_${type}_${theme}.svg`, import.meta.url).href\n}\n\n\n  const n0 = t0()\n  _renderEffect(() => _setProp(n0, \"src\", getBrandLogoUrl('alpha', 'light')))\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "getBrandLogoUrl": "setup-const"
+    }
+  },
+  {
+    "id": "template-binding-305",
+    "group": "Props, class and style",
+    "name": "v if branch keeps maybe ref style patch flag",
+    "input": "<script setup lang=\"ts\">\nimport { ref } from 'vue'\n\nconst show = ref(true)\nconst floatingStyles = ref({ left: '10px', top: '20px' })\n</script>\n\n<template>\n  <div v-if=\"show\" :style=\"floatingStyles\"></div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { setStyle as _setStyle, renderEffect as _renderEffect, createIf as _createIf, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\nimport { ref } from 'vue'\n\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  setup(__props) {\n\nconst show = ref(true)\nconst floatingStyles = ref({ left: '10px', top: '20px' })\n\n\n  const n0 = _createIf(() => (show.value), () => {\n    const n2 = t0()\n    _renderEffect(() => _setStyle(n2, floatingStyles.value))\n    return n2\n  })\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "ref": "setup-const",
+      "show": "setup-ref",
+      "floatingStyles": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-306",
+    "group": "Props, class and style",
+    "name": "template ref with dynamic props in v if branch",
+    "input": "<script setup lang=\"ts\">\nimport { computed, ref } from 'vue'\nconst reference = ref<HTMLElement>()\nconst floating = ref<HTMLElement>()\nconst isOpen = ref(true)\nconst klass = computed(() => 'x')\nconst styles = computed(() => ({ left: '0px', top: '0px' }))\nfunction toggle() {}\n</script>\n\n<template>\n  <button\n    v-if=\"isOpen\"\n    ref=\"reference\"\n    :id=\"isOpen ? 'open' : undefined\"\n    class=\"base\"\n    :class=\"klass\"\n    @click=\"toggle\"\n  >\n    open\n  </button>\n  <div\n    v-if=\"isOpen\"\n    ref=\"floating\"\n    :style=\"styles\"\n  >\n    panel\n  </div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { on as _on, setStaticTemplateRef as _setStaticTemplateRef, setProp as _setProp, setClass as _setClass, renderEffect as _renderEffect, createIf as _createIf, setStyle as _setStyle, template as _template } from 'vue';\nconst t0 = _template(\"<button> open \")\nconst t1 = _template(\"<div> panel \")\nimport { computed, ref } from 'vue'\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  setup(__props) {\n\nconst reference = ref<HTMLElement>()\nconst floating = ref<HTMLElement>()\nconst isOpen = ref(true)\nconst klass = computed(() => 'x')\nconst styles = computed(() => ({ left: '0px', top: '0px' }))\nfunction toggle() {}\n\n\n  const n0 = _createIf(() => (isOpen.value), () => {\n    const n2 = t0()\n    _on(n2, \"click\", toggle)\n    _setStaticTemplateRef(n2, reference, null, \"reference\")\n    _renderEffect(() => {\n      _setProp(n2, \"id\", isOpen.value ? 'open' : undefined)\n      _setClass(n2, [\"base\", klass.value])\n    })\n    return n2\n  })\n  const n3 = _createIf(() => (isOpen.value), () => {\n    const n5 = t1()\n    _setStaticTemplateRef(n5, floating, null, \"floating\")\n    _renderEffect(() => _setStyle(n5, styles.value))\n    return n5\n  })\n  return [n0, n3]\n\n}\n\n})",
+    "bindings": {
+      "computed": "setup-const",
+      "ref": "setup-const",
+      "reference": "setup-ref",
+      "floating": "setup-ref",
+      "isOpen": "setup-ref",
+      "klass": "setup-ref",
+      "styles": "setup-ref",
+      "toggle": "setup-const"
+    }
+  },
+  {
+    "id": "template-binding-307",
+    "group": "Props, class and style",
+    "name": "v-if with component props",
+    "input": "<script setup>\nimport PatinaPlayground from './PatinaPlayground.vue'\nconst show = true\nconst compiler = {}\n</script>\n\n<template>\n  <template v-if=\"show\">\n    <PatinaPlayground :compiler=\"compiler\" />\n  </template>\n</template>\n",
+    "errors": [],
+    "code": "import { createComponent as _createComponent, createIf as _createIf } from 'vue';\nimport PatinaPlayground from './PatinaPlayground.vue'\nconst show = true\n\nexport default {\n  __name: 'test',\n  __vapor: true,\n  setup(__props) {\n\nconst compiler = {}\n\n\n  const n0 = _createIf(() => (show), () => {\n    const n2 = _createComponent(PatinaPlayground, { compiler: () => (compiler) }, null, true)\n    return n2\n  }, null, 17 /* TRUE_SINGLE_ROOT, ONCE */)\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "PatinaPlayground": "setup-const",
+      "show": "literal-const",
+      "compiler": "setup-const"
+    }
+  },
+  {
+    "id": "template-binding-308",
+    "group": "Props, class and style",
+    "name": "v-if with v-bind object spread",
+    "input": "<script setup>\nimport { ref, computed } from 'vue'\nimport Button from './Button.vue'\nconst isActive = ref(true)\nconst buttonProps = computed(() => ({ disabled: false, type: 'primary' }))\n</script>\n\n<template>\n  <Button v-if=\"isActive\" v-bind=\"buttonProps\" @click=\"handleClick\">\n    Click me\n  </Button>\n</template>\n",
+    "errors": [],
+    "code": "import { createComponent as _createComponent, createIf as _createIf, template as _template } from 'vue';\nconst t0 = _template(\" Click me \", 2)\nimport { ref, computed } from 'vue'\nimport Button from './Button.vue'\n\nexport default {\n  __name: 'test',\n  __vapor: true,\n  setup(__props) {\n\nconst isActive = ref(true)\nconst buttonProps = computed(() => ({ disabled: false, type: 'primary' }))\n\n\n  const n0 = _createIf(() => (isActive.value), () => {\n    const n3 = _createComponent(Button, { $: [\n      () => (buttonProps.value),\n      { onClick: () => __props.handleClick }\n    ] }, () => {\n      const n2 = t0()\n      return n2\n    }, true)\n    return n3\n  })\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "computed": "setup-const",
+      "Button": "setup-const",
+      "isActive": "setup-ref",
+      "buttonProps": "setup-ref"
+    }
+  },
+  {
+    "id": "template-binding-309",
+    "group": "Props, class and style",
+    "name": "v-else-if with v-bind object spread",
+    "input": "<script setup>\nimport { ref } from 'vue'\nimport Icon from './Icon.vue'\nconst mode = ref('edit')\nconst iconProps = { size: 24, color: 'blue' }\n</script>\n\n<template>\n  <Icon v-if=\"mode === 'view'\" name=\"eye\" />\n  <Icon v-else-if=\"mode === 'edit'\" v-bind=\"iconProps\" name=\"pencil\" />\n  <Icon v-else name=\"default\" />\n</template>\n",
+    "errors": [],
+    "code": "import { createComponent as _createComponent, createIf as _createIf } from 'vue';\nimport { ref } from 'vue'\nimport Icon from './Icon.vue'\n\nexport default {\n  __name: 'test',\n  __vapor: true,\n  setup(__props) {\n\nconst mode = ref('edit')\nconst iconProps = { size: 24, color: 'blue' }\n\n\n  const n0 = _createIf(() => (mode.value === 'view'), () => {\n    const n2 = _createComponent(Icon, { name: \"eye\" }, null, true)\n    return n2\n  }, () => _createIf(() => (mode.value === 'edit'), () => {\n    const n4 = _createComponent(Icon, { $: [\n      () => (iconProps),\n      { name: \"pencil\" }\n    ] }, null, true)\n    return n4\n  }, () => {\n    const n7 = _createComponent(Icon, { name: \"default\" }, null, true)\n    return n7\n  }, 517 /* TRUE_SINGLE_ROOT, FALSE_SINGLE_ROOT, KEYED_INDEX_1 */), 269 /* TRUE_SINGLE_ROOT, FALSE_ELSE_IF, KEYED_INDEX_0 */)\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "Icon": "setup-const",
+      "mode": "setup-ref",
+      "iconProps": "setup-const"
+    }
+  },
+  {
+    "id": "template-binding-310",
+    "group": "Props, class and style",
+    "name": "static string with newline",
+    "input": "<script setup>\nconst multiline = `Line 1\nLine 2\nLine 3`\n</script>\n\n<template>\n  <pre>{{ multiline }}</pre>\n</template>\n",
+    "errors": [],
+    "code": "import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, template as _template } from 'vue';\nconst t0 = _template(\"<pre> \", 1)\nconst multiline = `Line 1\nLine 2\nLine 3`\n\nexport default {\n  __name: 'test',\n  __vapor: true,\n  setup(__props) {\n\n\n\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _setText(x0, _toDisplayString(multiline))\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "multiline": "literal-const"
+    }
+  },
+  {
+    "id": "template-binding-311",
+    "group": "Props, class and style",
+    "name": "attribute with special characters",
+    "input": "<script setup>\n</script>\n\n<template>\n  <div title=\"Hello &quot;World&quot;\">Content</div>\n</template>\n",
+    "errors": [],
+    "render": "import { template as _template } from 'vue';\nconst t0 = _template(\"<div title=\\\"Hello &quot;World&quot;\\\">Content\", 3)\n\nexport function render(_ctx, $props, $emit, $attrs, $slots) {\n  const n0 = t0()\n  return n0\n}"
+  }
+]

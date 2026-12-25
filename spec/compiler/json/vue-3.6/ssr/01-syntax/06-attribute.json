@@ -1,0 +1,268 @@
+[
+  {
+    "id": "attribute-101",
+    "group": "Values",
+    "name": "attribute with no value",
+    "input": "<div id></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps({ id: \"\" }, _attrs))}></div>`)\n}"
+  },
+  {
+    "id": "attribute-102",
+    "group": "Values",
+    "name": "attribute with empty value, double quote",
+    "input": "<div id=\"\"></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps({ id: \"\" }, _attrs))}></div>`)\n}"
+  },
+  {
+    "id": "attribute-103",
+    "group": "Values",
+    "name": "attribute with empty value, single quote",
+    "input": "<div id=''></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps({ id: \"\" }, _attrs))}></div>`)\n}"
+  },
+  {
+    "id": "attribute-104",
+    "group": "Values",
+    "name": "attribute with value, double quote",
+    "input": "<div id=\"foo\"></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps({ id: \"foo\" }, _attrs))}></div>`)\n}"
+  },
+  {
+    "id": "attribute-105",
+    "group": "Values",
+    "name": "attribute with value, single quote",
+    "input": "<div id='foo'></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps({ id: \"foo\" }, _attrs))}></div>`)\n}"
+  },
+  {
+    "id": "attribute-106",
+    "group": "Values",
+    "name": "attribute with value, unquoted",
+    "input": "<div id=foo></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps({ id: \"foo\" }, _attrs))}></div>`)\n}"
+  },
+  {
+    "id": "attribute-107",
+    "group": "Values",
+    "name": "attribute with spaces",
+    "input": "<div id = \"foo\" ></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps({ id: \"foo\" }, _attrs))}></div>`)\n}"
+  },
+  {
+    "id": "attribute-108",
+    "group": "Values",
+    "name": "attribute with equals in value",
+    "input": "<div id=\"a=b\"></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps({ id: \"a=b\" }, _attrs))}></div>`)\n}"
+  },
+  {
+    "id": "attribute-109",
+    "group": "Values",
+    "name": "attribute with special characters",
+    "input": "<div data-value=\"test\"></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps({ \"data-value\": \"test\" }, _attrs))}></div>`)\n}"
+  },
+  {
+    "id": "attribute-110",
+    "group": "Values",
+    "name": "attribute with newline in value",
+    "input": "<div title=\"line1\nline2\"></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps({ title: \"line1\\nline2\" }, _attrs))}></div>`)\n}"
+  },
+  {
+    "id": "attribute-201",
+    "group": "Several attributes",
+    "name": "multiple attributes",
+    "input": "<div id=\"a\" class=\"b\"></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps({\n    id: \"a\",\n    class: \"b\"\n  }, _attrs))}></div>`)\n}"
+  },
+  {
+    "id": "attribute-202",
+    "group": "Several attributes",
+    "name": "multiple static attributes",
+    "input": "<div id=\"app\" class=\"container\"></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps({\n    id: \"app\",\n    class: \"container\"\n  }, _attrs))}></div>`)\n}"
+  },
+  {
+    "id": "attribute-203",
+    "group": "Several attributes",
+    "name": "element with multiple attributes",
+    "input": "<div id=\"app\" class=\"container\" data-value=\"test\"></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps({\n    id: \"app\",\n    class: \"container\",\n    \"data-value\": \"test\"\n  }, _attrs))}></div>`)\n}"
+  },
+  {
+    "id": "attribute-301",
+    "group": "Common attributes",
+    "name": "class attribute",
+    "input": "<div class=\"foo bar\"></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps({ class: \"foo bar\" }, _attrs))}></div>`)\n}"
+  },
+  {
+    "id": "attribute-302",
+    "group": "Common attributes",
+    "name": "style attribute",
+    "input": "<div style=\"color: red;\"></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps({ style: {\"color\":\"red\"} }, _attrs))}></div>`)\n}"
+  },
+  {
+    "id": "attribute-303",
+    "group": "Common attributes",
+    "name": "boolean attribute readonly",
+    "input": "<input readonly>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<input${_ssrRenderAttrs(_mergeProps({ readonly: \"\" }, _attrs))}>`)\n}"
+  },
+  {
+    "id": "attribute-304",
+    "group": "Common attributes",
+    "name": "boolean attribute checked",
+    "input": "<input checked>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<input${_ssrRenderAttrs(_mergeProps({ checked: \"\" }, _attrs))}>`)\n}"
+  },
+  {
+    "id": "attribute-305",
+    "group": "Common attributes",
+    "name": "static id",
+    "input": "<div id=\"app\"></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps({ id: \"app\" }, _attrs))}></div>`)\n}"
+  },
+  {
+    "id": "attribute-306",
+    "group": "Common attributes",
+    "name": "static class",
+    "input": "<div class=\"container\"></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps({ class: \"container\" }, _attrs))}></div>`)\n}"
+  },
+  {
+    "id": "attribute-307",
+    "group": "Common attributes",
+    "name": "static title attribute",
+    "input": "<div title=\"hello world\"></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps({ title: \"hello world\" }, _attrs))}></div>`)\n}"
+  },
+  {
+    "id": "attribute-308",
+    "group": "Common attributes",
+    "name": "data attribute",
+    "input": "<div data-id=\"123\"></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps({ \"data-id\": \"123\" }, _attrs))}></div>`)\n}"
+  },
+  {
+    "id": "attribute-309",
+    "group": "Common attributes",
+    "name": "boolean attribute",
+    "input": "<input disabled>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<input${_ssrRenderAttrs(_mergeProps({ disabled: \"\" }, _attrs))}>`)\n}"
+  },
+  {
+    "id": "attribute-310",
+    "group": "Common attributes",
+    "name": "aria attribute",
+    "input": "<div aria-label=\"test\"></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps({ \"aria-label\": \"test\" }, _attrs))}></div>`)\n}"
+  },
+  {
+    "id": "attribute-401",
+    "group": "Unusual syntax",
+    "name": "missing whitespace between attributes",
+    "input": "<div id=\"a\"class=\"b\"></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps({\n    id: \"a\",\n    class: \"b\"\n  }, _attrs))}></div>`)\n}"
+  },
+  {
+    "id": "attribute-901",
+    "group": "Errors",
+    "name": "missing attribute value",
+    "input": "<div id=></div>",
+    "errors": [
+      {
+        "code": "MISSING_ATTRIBUTE_VALUE",
+        "message": "Attribute value was expected.",
+        "start": 8,
+        "end": 8
+      }
+    ]
+  },
+  {
+    "id": "attribute-902",
+    "group": "Errors",
+    "name": "unexpected equals in attribute",
+    "input": "<div id==\"\"></div>",
+    "errors": [
+      {
+        "code": "UNEXPECTED_CHARACTER_IN_UNQUOTED_ATTRIBUTE_VALUE",
+        "message": "Unquoted attribute value cannot contain U+0022 (\"), U+0027 ('), U+003C (<), U+003D (=), and U+0060 (`).",
+        "start": 8,
+        "end": 8
+      },
+      {
+        "code": "UNEXPECTED_CHARACTER_IN_UNQUOTED_ATTRIBUTE_VALUE",
+        "message": "Unquoted attribute value cannot contain U+0022 (\"), U+0027 ('), U+003C (<), U+003D (=), and U+0060 (`).",
+        "start": 9,
+        "end": 9
+      },
+      {
+        "code": "UNEXPECTED_CHARACTER_IN_UNQUOTED_ATTRIBUTE_VALUE",
+        "message": "Unquoted attribute value cannot contain U+0022 (\"), U+0027 ('), U+003C (<), U+003D (=), and U+0060 (`).",
+        "start": 10,
+        "end": 10
+      }
+    ]
+  },
+  {
+    "id": "attribute-903",
+    "group": "Errors",
+    "name": "duplicate attribute",
+    "input": "<div id=\"a\" id=\"b\"></div>",
+    "errors": [
+      {
+        "code": "DUPLICATE_ATTRIBUTE",
+        "message": "Duplicate attribute.",
+        "start": 12,
+        "end": 12
+      }
+    ]
+  },
+  {
+    "id": "attribute-904",
+    "group": "Errors",
+    "name": "unexpected character in attribute name",
+    "input": "<div id\"foo\"></div>",
+    "errors": [
+      {
+        "code": "UNEXPECTED_CHARACTER_IN_ATTRIBUTE_NAME",
+        "message": "Attribute name cannot contain U+0022 (\"), U+0027 ('), and U+003C (<).",
+        "start": 7,
+        "end": 7
+      },
+      {
+        "code": "UNEXPECTED_CHARACTER_IN_ATTRIBUTE_NAME",
+        "message": "Attribute name cannot contain U+0022 (\"), U+0027 ('), and U+003C (<).",
+        "start": 11,
+        "end": 11
+      }
+    ]
+  }
+]

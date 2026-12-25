@@ -1,0 +1,344 @@
+amends "../../Topic.pkl"
+
+kind = "component"
+
+groups {
+  `1 v-for` {
+    `101 v-for with imported values should use _unref` =
+      #"""
+      <script setup lang="ts">
+      import { PRESETS } from './constants'
+      </script>
+
+      <template>
+        <div v-for="preset in PRESETS" :key="preset.name">
+          {{ preset.label }}
+        </div>
+      </template>
+
+      """#
+    `102 v-for with multiple imported values` =
+      #"""
+      <script setup lang="ts">
+      import { ITEMS, CATEGORIES } from './data'
+      </script>
+
+      <template>
+        <div>
+          <section v-for="category in CATEGORIES" :key="category.id">
+            <h2>{{ category.name }}</h2>
+            <ul>
+              <li v-for="item in ITEMS" :key="item.id">{{ item.name }}</li>
+            </ul>
+          </section>
+        </div>
+      </template>
+
+      """#
+    `103 v-for with imported and local values` =
+      #"""
+      <script setup lang="ts">
+      import { ref } from 'vue'
+      import { OPTIONS } from './options'
+      const localItems = ref(['a', 'b', 'c'])
+      </script>
+
+      <template>
+        <div>
+          <select>
+            <option v-for="opt in OPTIONS" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
+          </select>
+          <ul>
+            <li v-for="item in localItems" :key="item">{{ item }}</li>
+          </ul>
+        </div>
+      </template>
+
+      """#
+    `104 dynamic slot outlet name in loop` =
+      #"""
+      <script setup>
+      const tabs = [
+        { key: 'basic', label: 'Basic' },
+        { key: 'parts', label: 'Parts' },
+      ]
+      </script>
+
+      <template>
+        <div>
+          <template v-for="tab in tabs" :key="tab.key">
+            <slot :name="tab.key" :tab="tab" />
+          </template>
+        </div>
+      </template>
+
+      """#
+    `105 v for template else interpolation wraps text vnode` =
+      #"""
+      <script setup>
+      function splitByQuery(name) {
+        return [{ text: name, match: false }]
+      }
+      const name = 'paper'
+      </script>
+
+      <template>
+        <p>
+          <template v-for="(seg, i) in splitByQuery(name)" :key="i">
+            <mark v-if="seg.match">{{ seg.text }}</mark>
+            <template v-else>{{ seg.text }}</template>
+          </template>
+        </p>
+      </template>
+
+      """#
+    `106 v-for with v-click-outside` =
+      #"""
+      <script setup>
+      import { ref } from 'vue'
+      const items = ref([{ id: 1, name: 'Item 1' }])
+      function closeItem(id) {
+        console.log('close', id)
+      }
+      </script>
+
+      <template>
+        <div v-for="item in items" :key="item.id" v-click-outside="() => closeItem(item.id)">
+          {{ item.name }}
+        </div>
+      </template>
+
+      """#
+    `107 v-for with custom directive on element` =
+      #"""
+      <script setup>
+      const list = [1, 2, 3]
+      </script>
+
+      <template>
+        <span v-for="n in list" :key="n" v-focus>{{ n }}</span>
+      </template>
+
+      """#
+  }
+  `2 Slots` {
+    `201 v-slot with hyphenated name` =
+      #"""
+      <script setup>
+      import DataTable from './DataTable.vue'
+      </script>
+
+      <template>
+        <DataTable>
+          <template #item-header="{ item }">
+            <span>{{ item.title }}</span>
+          </template>
+        </DataTable>
+      </template>
+
+      """#
+    `202 v-slot with multiple hyphenated names` =
+      #"""
+      <script setup>
+      import Card from './Card.vue'
+      </script>
+
+      <template>
+        <Card>
+          <template #card-header>Header</template>
+          <template #card-body>Body</template>
+          <template #card-footer>Footer</template>
+        </Card>
+      </template>
+
+      """#
+    `203 v-slot mixed hyphenated and regular names` =
+      #"""
+      <script setup>
+      import Layout from './Layout.vue'
+      </script>
+
+      <template>
+        <Layout>
+          <template #header>Regular</template>
+          <template #main-content>Hyphenated</template>
+          <template #footer>Regular Again</template>
+        </Layout>
+      </template>
+
+      """#
+    `204 v-if slot outlet with v-else` =
+      #"""
+      <template>
+        <div>
+          <slot v-if="showing" />
+          <slot v-else name="fallback" />
+        </div>
+      </template>
+
+      <script setup>
+      import { ref } from 'vue'
+      const showing = ref(false)
+      </script>
+
+      """#
+    `205 dynamic component with v-slot destructure` =
+      #"""
+      <script setup>
+      import { RouterView } from 'vue-router'
+      </script>
+
+      <template>
+        <RouterView v-slot="{ Component }">
+          <component :is="Component" />
+        </RouterView>
+      </template>
+
+      """#
+  }
+  `3 Components and directives` {
+    `301 button component with many typed props` =
+      #"""
+      <script setup lang="ts">
+      interface Props {
+        outlined?: boolean;
+        isWide?: boolean;
+        mini?: boolean;
+        disabled?: boolean;
+        on?: Object;
+        height?: number | string;
+        color?: string;
+      }
+
+      withDefaults(defineProps<Props>(), {
+        outlined: false,
+        isWide: false,
+        isMini: false,
+        disabled: false,
+        on: undefined,
+        height: '2rem',
+        color: 'primary'
+      });
+      </script>
+
+      <template>
+        <button :disabled="disabled">
+          <slot />
+        </button>
+      </template>
+
+      """#
+    `302 button component with a typed handler` =
+      #"""
+      <script setup lang="ts">
+      import { computed } from 'vue';
+
+      interface GuidanceProgressFormInput {
+        progressLap: number;
+        originalProgressLap: number;
+        progressUnit: { value: string };
+      }
+
+      interface Props {
+        guidanceProgress: GuidanceProgressFormInput;
+        disabled?: boolean;
+        readonly?: boolean;
+      }
+      const props = defineProps<Props>();
+
+      const lapClass = computed(() => `lap-${props.guidanceProgress.progressLap}`);
+      const isChangedProgressLap = computed(
+        () => props.guidanceProgress.progressLap !== props.guidanceProgress.originalProgressLap
+      );
+      </script>
+
+      <template>
+        <button
+          :class="[{ disabled }, lapClass]"
+          :disabled="disabled"
+          @click.prevent
+        >
+          {{ guidanceProgress.progressUnit.value }}
+        </button>
+      </template>
+
+      """#
+    `303 imported custom directive binding in script setup` =
+      #"""
+      <script setup lang="ts">
+      import { vElementHover } from '@vueuse/components'
+      </script>
+
+      <template>
+        <div v-element-hover="() => {}"></div>
+      </template>
+
+      """#
+    `304 v-if with custom directive on element` =
+      #"""
+      <script setup>
+      import { ref } from 'vue'
+      const showHelp = ref(true)
+      const helpText = ref('Help')
+      </script>
+
+      <template>
+        <button v-if="showHelp" v-tooltip.noDelay="helpText">Help</button>
+      </template>
+
+      """#
+    `305 transition inside v-if should use builtin` =
+      #"""
+      <script setup>
+      import { ref } from 'vue'
+      const show = ref(true)
+      </script>
+
+      <template>
+        <transition v-if="show" name="fade">
+          <div>content</div>
+        </transition>
+      </template>
+
+      """#
+    `306 keep-alive inside v-for should use builtin` =
+      #"""
+      <script setup>
+      import { ref } from 'vue'
+      const tabs = ref([{ id: 1, component: 'TabA' }])
+      </script>
+
+      <template>
+        <keep-alive v-for="tab in tabs" :key="tab.id">
+          <component :is="tab.component" />
+        </keep-alive>
+      </template>
+
+      """#
+    `307 hyphenated component name in v-if` =
+      #"""
+      <script setup>
+      import { ref } from 'vue'
+      const show = ref(true)
+      </script>
+
+      <template>
+        <router-link v-if="show" to="/">Home</router-link>
+      </template>
+
+      """#
+    `308 hyphenated component in v-if v-else chain` =
+      #"""
+      <script setup>
+      import { ref } from 'vue'
+      const mode = ref('link')
+      </script>
+
+      <template>
+        <router-link v-if="mode === 'link'" to="/">Link</router-link>
+        <router-view v-else />
+      </template>
+
+      """#
+  }
+}

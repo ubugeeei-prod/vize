@@ -1,0 +1,916 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/05-sfc/04-define-props.pkl")
+
+results {
+  // defineProps
+  `define-props-101` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+
+      export default {
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: ['msg'],
+        setup(__props) {
+
+      const props = __props
+
+      return (_ctx, _push, _parent, _attrs) => {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(props.msg)
+        }</div>`)
+      }
+      }
+
+      }
+      """#
+    bindings {
+      msg = "props"
+      props = "setup-reactive-const"
+    }
+  }
+
+  // defineProps array syntax
+  `define-props-102` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+
+      export default {
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: ['msg', 'count'],
+        setup(__props) {
+
+      const props = __props
+
+      return (_ctx, _push, _parent, _attrs) => {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(props.msg)
+        }</div>`)
+      }
+      }
+
+      }
+      """#
+    bindings {
+      msg = "props"
+      count = "props"
+      props = "setup-reactive-const"
+    }
+  }
+
+  // defineProps object syntax
+  `define-props-103` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+
+      export default {
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+        msg: String,
+        count: { type: Number, default: 0 }
+      },
+        setup(__props) {
+
+      const props = __props
+
+      return (_ctx, _push, _parent, _attrs) => {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(props.msg)
+        }</div>`)
+      }
+      }
+
+      }
+      """#
+    bindings {
+      msg = "props"
+      count = "props"
+      props = "setup-reactive-const"
+    }
+  }
+
+  // defineProps without assignment
+  `define-props-104` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+
+      export default {
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: ['msg'],
+        setup(__props) {
+
+
+
+      return (_ctx, _push, _parent, _attrs) => {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(__props.msg)
+        }</div>`)
+      }
+      }
+
+      }
+      """#
+    bindings {
+      msg = "props"
+    }
+  }
+
+  // nullable runtime prop types keep null
+  `define-props-105` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          activeKey: { type: [String, null], required: true },
+          items: { type: [Array, null], required: true },
+          groupName: { type: [String, null], required: true }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      activeKey = "props"
+      items = "props"
+      groupName = "props"
+    }
+  }
+
+  // default as prop name should not use shorthand
+  `define-props-106` {
+    code =
+      #"""
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      import DefaultComponent from './Default.vue'
+
+      export default {
+        __name: 'test',
+        __ssrInlineRender: true,
+        setup(__props) {
+
+
+      return (_ctx, _push, _parent, _attrs) => {
+        _push(_ssrRenderComponent(DefaultComponent, _attrs, null, _parent))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      DefaultComponent = "setup-const"
+    }
+  }
+
+  // props with nested object types
+  `define-props-201` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          config: { type: Object, required: true }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(__props.config.state)
+        }</div>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      config = "props"
+    }
+  }
+
+  // props with arrow function types
+  `define-props-202` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          onSuccess: { type: Function, required: true },
+          onError: { type: Function, required: true },
+          transform: { type: Function, required: true }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<div${_ssrRenderAttrs(_attrs)}>Component</div>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      onSuccess = "props"
+      onError = "props"
+      transform = "props"
+    }
+  }
+
+  // props with union types
+  `define-props-203` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      type ButtonVariant =
+        | { type: "link"; href: string }
+        | { type: "button"; onClick: () => void }
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          variant: { type: Object, required: true }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(__props.variant.type)
+        }</div>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      variant = "props"
+    }
+  }
+
+  // props with intersection types
+  `define-props-204` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      interface BaseProps {
+        id: string
+        name: string
+      }
+
+      interface ExtendedProps {
+        extra: boolean
+      }
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          id: { type: String, required: true },
+          name: { type: String, required: true },
+          extra: { type: Boolean, required: true }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(__props.id)
+        } ${
+          _ssrInterpolate(__props.name)
+        }</div>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      id = "props"
+      name = "props"
+      extra = "props"
+    }
+  }
+
+  // props with readonly arrays
+  `define-props-205` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { ssrRenderAttr as _ssrRenderAttr, ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate, ssrRenderList as _ssrRenderList } from "vue/server-renderer"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          options: { type: Array, required: true }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<select${_ssrRenderAttrs(_attrs)}><!--[-->`)
+        _ssrRenderList(__props.options, (opt) => {
+          _push(`<option${
+            _ssrRenderAttr("value", opt.value)
+          }>${
+            _ssrInterpolate(opt.label)
+          }</option>`)
+        })
+        _push(`<!--]--></select>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      options = "props"
+    }
+  }
+
+  // props with method signatures in object
+  `define-props-206` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          context: { type: Object, required: true }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        if (__props.context.isOpened) {
+          _push(`<div${_ssrRenderAttrs(_attrs)}>Open</div>`)
+        } else {
+          _push(`<!---->`)
+        }
+      }
+      }
+
+      })
+      """#
+    bindings {
+      context = "props"
+    }
+  }
+
+  // function typed prop param does not shadow local t
+  `define-props-207` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { resolveComponent as _resolveComponent, unref as _unref, withCtx as _withCtx, toDisplayString as _toDisplayString, createVNode as _createVNode } from "vue"
+      import { ssrRenderClass as _ssrRenderClass, ssrRenderComponent as _ssrRenderComponent, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          renderLabel: { type: Function, required: true }
+        },
+        setup(__props: any) {
+
+      const { format } = useFormatter(catalog)
+      const props = __props
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        const _component_PopupMenu = _resolveComponent("PopupMenu")!
+        const _component_OptionRow = _resolveComponent("OptionRow")!
+
+        _push(_ssrRenderComponent(_component_PopupMenu, _attrs, {
+          items: _withCtx(({ close }, _push, _parent, _scopeId) => {
+            if (_push) {
+              _push(_ssrRenderComponent(_component_OptionRow, null, {
+                default: _withCtx(({ active }, _push, _parent, _scopeId) => {
+                  if (_push) {
+                    _push(`<li class="${
+                      _ssrRenderClass({ active })
+                    }"${
+                      _scopeId
+                    }><span${
+                      _scopeId
+                    }>${
+                      _ssrInterpolate(_unref(format)('hello'))
+                    }</span><span${
+                      _scopeId
+                    }>${
+                      _ssrInterpolate(__props.renderLabel('x', _unref(format)))
+                    }</span></li>`)
+                  } else {
+                    return [
+                      _createVNode("li", {
+                        class: { active },
+                        onClick: ($event: any) => (close())
+                      }, [
+                        _createVNode("span", null, _toDisplayString(_unref(format)('hello')), 1 /* TEXT */),
+                        _createVNode("span", null, _toDisplayString(__props.renderLabel('x', _unref(format))), 1 /* TEXT */)
+                      ], 10 /* CLASS, PROPS */, ["onClick"])
+                    ]
+                  }
+                }),
+                _: 2 /* DYNAMIC */
+              }, _parent, _scopeId))
+            } else {
+              return [
+                _createVNode(_component_OptionRow, null, {
+                  default: _withCtx(({ active }) => [
+                    _createVNode("li", {
+                      class: { active },
+                      onClick: ($event: any) => (close())
+                    }, [
+                      _createVNode("span", null, _toDisplayString(_unref(format)('hello')), 1 /* TEXT */),
+                      _createVNode("span", null, _toDisplayString(__props.renderLabel('x', _unref(format))), 1 /* TEXT */)
+                    ], 10 /* CLASS, PROPS */, ["onClick"])
+                  ]),
+                  _: 2 /* DYNAMIC */
+                }, 1024 /* DYNAMIC_SLOTS */)
+              ]
+            }
+          }),
+          _: 1 /* STABLE */
+        }, _parent))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      format = "setup-maybe-ref"
+      props = "setup-reactive-const"
+      renderLabel = "props"
+    }
+  }
+
+  // withDefaults with optional props
+  `define-props-301` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      interface Props {
+        msg: string
+        count?: number
+        disabled?: boolean
+      }
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          msg: { type: String, required: true },
+          count: { type: Number, required: false, default: 0 },
+          disabled: { type: Boolean, required: false, default: false }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(__props.msg)
+        }</div>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      msg = "props"
+      count = "props"
+      disabled = "props"
+    }
+  }
+
+  // withDefaults with function default
+  `define-props-302` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { ssrInterpolate as _ssrInterpolate, ssrRenderList as _ssrRenderList } from "vue/server-renderer"
+
+      interface Props {
+        items?: string[]
+      }
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          items: { type: Array, required: false, default: () => [] }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<!--[-->`)
+        _ssrRenderList(__props.items, (item) => {
+          _push(`<div>${_ssrInterpolate(item)}</div>`)
+        })
+        _push(`<!--]-->`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      items = "props"
+    }
+  }
+
+  // withDefaults with Object type
+  `define-props-303` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      interface Props {
+        outlined?: boolean;
+        disabled?: boolean;
+        on?: Object;
+        height?: number | string;
+        color?: string;
+      }
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          outlined: { type: Boolean, required: false, default: false },
+          disabled: { type: Boolean, required: false, default: false },
+          on: { type: Object, required: false, default: undefined },
+          height: { type: [Number, String], required: false, default: '2rem' },
+          color: { type: String, required: false, default: 'primary' }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<button${_ssrRenderAttrs(_mergeProps({ disabled: __props.disabled }, _attrs))}>Click</button>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      outlined = "props"
+      disabled = "props"
+      on = "props"
+      height = "props"
+      color = "props"
+    }
+  }
+
+  // defineProps with destructure
+  `define-props-401` {
+    code =
+      #"""
+      import { mergeDefaults as _mergeDefaults } from 'vue'
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+
+      export default {
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: /*@__PURE__*/_mergeDefaults(['msg', 'count'], {
+        count: 0
+      }),
+        setup(__props) {
+
+
+
+      return (_ctx, _push, _parent, _attrs) => {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(__props.msg)
+        } ${
+          _ssrInterpolate(__props.count)
+        }</div>`)
+      }
+      }
+
+      }
+      """#
+    bindings {
+      msg = "props"
+      count = "props"
+    }
+  }
+
+  // defineProps type-only with destructure defaults
+  `define-props-402` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderSlot as _ssrRenderSlot, ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          color: { type: String, required: false, default: "primary" },
+          appearance: { type: String, required: false, default: "filled" }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<span${_ssrRenderAttrs(_mergeProps({
+          class: [__props.color, __props.appearance]
+        }, _attrs))}>`)
+        _ssrRenderSlot(_ctx.$slots, "default", {}, null, _push, _parent)
+        _push(`</span>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      color = "props"
+      appearance = "props"
+    }
+  }
+
+  // defineProps array syntax with destructure defaults
+  `define-props-403` {
+    code =
+      #"""
+      import { mergeDefaults as _mergeDefaults } from 'vue'
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+
+      export default {
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: /*@__PURE__*/_mergeDefaults(['msg', 'count'], {
+        msg: 'hello',
+        count: 0
+      }),
+        setup(__props) {
+
+
+
+      return (_ctx, _push, _parent, _attrs) => {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(__props.msg)
+        } ${
+          _ssrInterpolate(__props.count)
+        }</div>`)
+      }
+      }
+
+      }
+      """#
+    bindings {
+      msg = "props"
+      count = "props"
+    }
+  }
+
+  // destructure defaults in source order
+  `define-props-404` {
+    code =
+      #"""
+      import { mergeDefaults as _mergeDefaults } from 'vue'
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+
+      export default {
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: /*@__PURE__*/_mergeDefaults(['count', 'label'], {
+        count: 1,
+        label: 'x'
+      }),
+        setup(__props) {
+
+
+
+      return (_ctx, _push, _parent, _attrs) => {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(__props.count)
+        } ${
+          _ssrInterpolate(__props.label)
+        }</div>`)
+      }
+      }
+
+      }
+      """#
+    bindings {
+      count = "props"
+      label = "props"
+    }
+  }
+
+  // destructure default kinds factory and skip
+  `define-props-405` {
+    code =
+      #"""
+      import { mergeDefaults as _mergeDefaults } from 'vue'
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+
+      export default {
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: /*@__PURE__*/_mergeDefaults(['a', 'b', 'c', 'd'], {
+        a: 1,
+        b: () => ([1, 2]),
+        c: () => {}, __skip_c: true,
+        d: obj, __skip_d: true
+      }),
+        setup(__props) {
+
+
+
+      return (_ctx, _push, _parent, _attrs) => {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(__props.a)
+        } ${
+          _ssrInterpolate(__props.b)
+        } ${
+          _ssrInterpolate(__props.c)
+        } ${
+          _ssrInterpolate(__props.d)
+        }</div>`)
+      }
+      }
+
+      }
+      """#
+    bindings {
+      a = "props"
+      b = "props"
+      c = "props"
+      d = "props"
+    }
+  }
+
+  // destructure object default is factory wrapped
+  `define-props-406` {
+    code =
+      #"""
+      import { mergeDefaults as _mergeDefaults } from 'vue'
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+
+      export default {
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: /*@__PURE__*/_mergeDefaults(['config'], {
+        config: () => ({ open: true })
+      }),
+        setup(__props) {
+
+
+
+      return (_ctx, _push, _parent, _attrs) => {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(__props.config)
+        }</div>`)
+      }
+      }
+
+      }
+      """#
+    bindings {
+      config = "props"
+    }
+  }
+
+  // props destructure with type-based defineProps and defaults
+  `define-props-407` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          color: { type: String, required: false, default: "primary" },
+          size: { type: String, required: false, default: "medium" }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({
+          class: [__props.color, __props.size]
+        }, _attrs))}>Styled</div>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      color = "props"
+      size = "props"
+    }
+  }
+
+  // complex type-based props destructure with defaults
+  `define-props-901` {
+    errors {
+      new {
+        message = #"[@vue/compiler-sfc] Default value of prop "items" does not match declared type."#
+      }
+    }
+  }
+}

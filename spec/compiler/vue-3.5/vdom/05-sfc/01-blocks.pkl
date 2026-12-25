@@ -1,0 +1,491 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/05-sfc/01-blocks.pkl")
+
+results {
+  // script setup with template
+  `blocks-101` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+      const count = ref(0)
+
+      return (_ctx, _cache) => {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(count.value), 1 /* TEXT */))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      count = "setup-ref"
+    }
+  }
+
+  // options API component
+  `blocks-102` {
+    code =
+      """
+
+      export default {
+        data() {
+          return { msg: 'hello' }
+        }
+      }
+
+      """
+    bindings {
+      msg = "data"
+    }
+    render =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(_ctx.msg), 1 /* TEXT */))
+      }
+      """#
+  }
+
+  // template only
+  `blocks-103` {
+    render =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, "Hello World"))
+      }
+      """#
+  }
+
+  // script and template
+  `blocks-104` {
+    code =
+      """
+
+      export default { name: 'MyComponent' }
+
+      """
+    bindings {
+    }
+    render =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, "Component"))
+      }
+      """#
+  }
+
+  // non-script-setup component with export default
+  `blocks-105` {
+    code =
+      """
+
+      export default {
+        name: 'MyComponent',
+        props: {
+          msg: String
+        },
+        data() {
+          return {
+            count: 0
+          }
+        }
+      }
+
+      """
+    bindings {
+      msg = "props"
+      count = "data"
+    }
+    render =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(_ctx.msg) + " - " + _toDisplayString(_ctx.count), 1 /* TEXT */))
+      }
+      """#
+  }
+
+  // script with setup function
+  `blocks-106` {
+    code =
+      """
+
+      import { ref } from 'vue'
+
+      export default {
+        name: 'SetupFunctionComponent',
+        setup() {
+          const count = ref(0)
+          return { count }
+        }
+      }
+
+      """
+    bindings {
+      count = "setup-maybe-ref"
+    }
+    render =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(_ctx.count), 1 /* TEXT */))
+      }
+      """#
+  }
+
+  // script setup with style
+  `blocks-201` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      const _hoisted_1 = { class: "text" }
+
+      const msg = 'hello'
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+
+      return (_ctx, _cache) => {
+        return (_openBlock(), _createElementBlock("div", _hoisted_1, _toDisplayString(msg)))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      msg = "literal-const"
+    }
+  }
+
+  // script setup with scoped style
+  `blocks-202` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      const _hoisted_1 = { class: "text" }
+
+      const msg = 'hello'
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+
+      return (_ctx, _cache) => {
+        return (_openBlock(), _createElementBlock("div", _hoisted_1, _toDisplayString(msg)))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      msg = "literal-const"
+    }
+  }
+
+  // multiple style blocks
+  `blocks-203` {
+    render =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      const _hoisted_1 = { class: "a b" }
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", _hoisted_1, "Test"))
+      }
+      """#
+  }
+
+  // component should not receive scope_id in props
+  `blocks-204` {
+    code =
+      #"""
+      import { createVNode as _createVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      const _hoisted_1 = { class: "wrapper" }
+
+      import MyComponent from './MyComponent.vue'
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+
+      return (_ctx, _cache) => {
+        return (_openBlock(), _createElementBlock("div", _hoisted_1, [
+          _createVNode(MyComponent, { class: "child" })
+        ]))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      MyComponent = "setup-const"
+    }
+  }
+
+  // scoped style does not bake scope attrs into render props
+  `blocks-205` {
+    code =
+      #"""
+      import { normalizeClass as _normalizeClass, createElementVNode as _createElementVNode, resolveComponent as _resolveComponent, createVNode as _createVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      const marker = true
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+
+      return (_ctx, _cache) => {
+        const _component_Test = _resolveComponent("Test", true)
+
+        return (_openBlock(), _createElementBlock(_Fragment, null, [
+          _cache[0] || (_cache[0] = _createElementVNode("div", {
+            class: _normalizeClass([])
+          }, "Hoge", -1 /* CACHED */)),
+          _createVNode(_component_Test, { x: 1 })
+        ], 64 /* STABLE_FRAGMENT */))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      marker = "literal-const"
+    }
+  }
+
+  // lang attributes
+  `blocks-301` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      const count: number = 0
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        setup(__props) {
+
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(count)))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      count = "literal-const"
+    }
+  }
+
+  // custom blocks
+  `blocks-302` {
+    render =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, "Test"))
+      }
+      """#
+  }
+
+  // script before script setup
+  `blocks-401` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      import { ref } from 'vue'
+
+      export const n = 1
+      const __default__ = {}
+
+      export default /*@__PURE__*/Object.assign(__default__, {
+        __name: 'test',
+        setup(__props) {
+
+      const count = ref(0)
+
+      return (_ctx, _cache) => {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(count.value) + " " + _toDisplayString(n), 1 /* TEXT */))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      ref = "setup-const"
+      n = "literal-const"
+      count = "setup-ref"
+    }
+  }
+
+  // script setup before script
+  `blocks-402` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      import { ref } from 'vue'
+
+      export const n = 1
+      const __default__ = {}
+
+
+      export default /*@__PURE__*/Object.assign(__default__, {
+        __name: 'test',
+        setup(__props) {
+
+      const count = ref(0)
+
+      return (_ctx, _cache) => {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(count.value) + " " + _toDisplayString(n), 1 /* TEXT */))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      ref = "setup-const"
+      n = "literal-const"
+      count = "setup-ref"
+    }
+  }
+
+  // script with type definitions and script setup
+  `blocks-403` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString } from "vue"
+
+
+      import type { RouteLocation } from "vue-router";
+
+      interface TabItem {
+        name: string;
+        label: string;
+      }
+
+      export type { TabItem };
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        props: {
+          items: { type: Array, required: true }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(__props.items, (item) => {
+          return (_openBlock(), _createElementBlock("div", {
+            key: item.name
+          }, _toDisplayString(item.label), 1 /* TEXT */))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      items = "props"
+    }
+  }
+
+  // script with interfaces before script setup
+  `blocks-404` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      const _hoisted_1 = { key: 0 }
+
+      import { ref } from 'vue'
+
+      export interface User {
+        id: number;
+        name: string;
+      }
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        setup(__props) {
+
+      const user = ref<User | null>(null)
+
+      return (_ctx: any,_cache: any) => {
+        return (user.value)
+          ? (_openBlock(), _createElementBlock("div", _hoisted_1, _toDisplayString(user.value.name), 1 /* TEXT */))
+          : _createCommentVNode("v-if", true)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      ref = "setup-const"
+      user = "setup-ref"
+    }
+  }
+
+  // script and script setup combined
+  `blocks-405` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      import { ref } from 'vue'
+
+      const __default__ = {
+        inheritAttrs: false,
+        name: 'Combined'
+      }
+
+      export default /*@__PURE__*/Object.assign(__default__, {
+        setup(__props) {
+
+      const count = ref(0)
+
+      return (_ctx, _cache) => {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(count.value), 1 /* TEXT */))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      ref = "setup-const"
+      count = "setup-ref"
+    }
+  }
+}

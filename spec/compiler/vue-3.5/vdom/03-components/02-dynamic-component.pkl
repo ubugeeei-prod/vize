@@ -1,0 +1,177 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/03-components/02-dynamic-component.pkl")
+
+results {
+  // dynamic component
+  // <component :is="currentComponent" />
+  `dynamic-component-101` {
+    code =
+      #"""
+      import { resolveDynamicComponent as _resolveDynamicComponent, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createBlock(_resolveDynamicComponent(_ctx.currentComponent)))
+      }
+      """#
+  }
+
+  // dynamic component with static is
+  // <component is="MyComponent" />
+  `dynamic-component-102` {
+    code =
+      #"""
+      import { resolveDynamicComponent as _resolveDynamicComponent, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createBlock(_resolveDynamicComponent("MyComponent")))
+      }
+      """#
+  }
+
+  // dynamic component with binding
+  // <component :is="foo" />
+  `dynamic-component-103` {
+    code =
+      #"""
+      import { resolveDynamicComponent as _resolveDynamicComponent, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createBlock(_resolveDynamicComponent(_ctx.foo)))
+      }
+      """#
+  }
+
+  // dynamic component with string literal
+  // <component :is="'div'" />
+  `dynamic-component-104` {
+    code =
+      #"""
+      import { resolveDynamicComponent as _resolveDynamicComponent, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createBlock(_resolveDynamicComponent('div')))
+      }
+      """#
+  }
+
+  // dynamic component with ternary
+  // <component :is="ok ? A : B" />
+  `dynamic-component-105` {
+    code =
+      #"""
+      import { resolveDynamicComponent as _resolveDynamicComponent, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createBlock(_resolveDynamicComponent(_ctx.ok ? _ctx.A : _ctx.B)))
+      }
+      """#
+  }
+
+  // dynamic component is shorthand kebab
+  // <component :is="my-comp" />
+  `dynamic-component-106` {
+    code =
+      #"""
+      import { resolveDynamicComponent as _resolveDynamicComponent, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createBlock(_resolveDynamicComponent(_ctx.my-_ctx.comp)))
+      }
+      """#
+  }
+
+  // dynamic component with props
+  // <component :is="current" :msg="message" />
+  `dynamic-component-201` {
+    code =
+      #"""
+      import { resolveDynamicComponent as _resolveDynamicComponent, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createBlock(_resolveDynamicComponent(_ctx.current), { msg: _ctx.message }, null, 8 /* PROPS */, ["msg"]))
+      }
+      """#
+  }
+
+  // dynamic component with class and id
+  // <component :is="foo" class="x" :id="id" />
+  `dynamic-component-202` {
+    code =
+      #"""
+      import { resolveDynamicComponent as _resolveDynamicComponent, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createBlock(_resolveDynamicComponent(_ctx.foo), {
+          class: "x",
+          id: _ctx.id
+        }, null, 8 /* PROPS */, ["id"]))
+      }
+      """#
+  }
+
+  // dynamic component with children
+  // <component :is="foo"><span>hi</span></component>
+  `dynamic-component-203` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, resolveDynamicComponent as _resolveDynamicComponent, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createBlock(_resolveDynamicComponent(_ctx.foo), null, {
+          default: _withCtx(() => [
+            _createElementVNode("span", null, "hi")
+          ]),
+          _: 1 /* STABLE */
+        }))
+      }
+      """#
+  }
+
+  // nested dynamic component
+  // <div><component :is="foo" /></div>
+  `dynamic-component-204` {
+    code =
+      #"""
+      import { resolveDynamicComponent as _resolveDynamicComponent, openBlock as _openBlock, createBlock as _createBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, [
+          (_openBlock(), _createBlock(_resolveDynamicComponent(_ctx.foo)))
+        ]))
+      }
+      """#
+  }
+
+  // dynamic component with slot content
+  // <component :is="tab"><template #header>H</template></component>
+  `dynamic-component-205` {
+    code =
+      #"""
+      import { createTextVNode as _createTextVNode, resolveDynamicComponent as _resolveDynamicComponent, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createBlock(_resolveDynamicComponent(_ctx.tab), null, {
+          header: _withCtx(() => [
+            _createTextVNode("H")
+          ]),
+          _: 1 /* STABLE */
+        }))
+      }
+      """#
+  }
+
+  // dynamic component with v-bind object
+  // <component :is="foo" v-bind="attrs" />
+  `dynamic-component-206` {
+    code =
+      #"""
+      import { resolveDynamicComponent as _resolveDynamicComponent, normalizeProps as _normalizeProps, guardReactiveProps as _guardReactiveProps, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createBlock(_resolveDynamicComponent(_ctx.foo), _normalizeProps(_guardReactiveProps(_ctx.attrs)), null, 16 /* FULL_PROPS */))
+      }
+      """#
+  }
+}

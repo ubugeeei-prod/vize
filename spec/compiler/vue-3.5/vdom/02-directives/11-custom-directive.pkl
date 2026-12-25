@@ -1,0 +1,544 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/02-directives/11-custom-directive.pkl")
+
+results {
+  // custom directive
+  // <div v-focus></div>
+  `custom-directive-101` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _directive_focus = _resolveDirective("focus")
+
+        return _withDirectives((_openBlock(), _createElementBlock("div", null, null, 512 /* NEED_PATCH */)), [
+          [_directive_focus]
+        ])
+      }
+      """#
+  }
+
+  // custom directive with value
+  // <div v-highlight="color"></div>
+  `custom-directive-102` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _directive_highlight = _resolveDirective("highlight")
+
+        return _withDirectives((_openBlock(), _createElementBlock("div", null, null, 512 /* NEED_PATCH */)), [
+          [_directive_highlight, _ctx.color]
+        ])
+      }
+      """#
+  }
+
+  // custom directive with literal
+  // <div v-highlight="'yellow'"></div>
+  `custom-directive-103` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _directive_highlight = _resolveDirective("highlight")
+
+        return _withDirectives((_openBlock(), _createElementBlock("div", null, null, 512 /* NEED_PATCH */)), [
+          [_directive_highlight, 'yellow']
+        ])
+      }
+      """#
+  }
+
+  // custom directive with object
+  // <div v-pin="{ top: 10, left: 20 }"></div>
+  `custom-directive-104` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _directive_pin = _resolveDirective("pin")
+
+        return _withDirectives((_openBlock(), _createElementBlock("div", null, null, 512 /* NEED_PATCH */)), [
+          [_directive_pin, { top: 10, left: 20 }]
+        ])
+      }
+      """#
+  }
+
+  // custom directive with array
+  // <div v-list="[one, two]"></div>
+  `custom-directive-105` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _directive_list = _resolveDirective("list")
+
+        return _withDirectives((_openBlock(), _createElementBlock("div", null, null, 512 /* NEED_PATCH */)), [
+          [_directive_list, [_ctx.one, _ctx.two]]
+        ])
+      }
+      """#
+  }
+
+  // custom directive with function call
+  // <div v-observe="createObserver(item)"></div>
+  `custom-directive-106` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _directive_observe = _resolveDirective("observe")
+
+        return _withDirectives((_openBlock(), _createElementBlock("div", null, null, 512 /* NEED_PATCH */)), [
+          [_directive_observe, _ctx.createObserver(_ctx.item)]
+        ])
+      }
+      """#
+  }
+
+  // custom directive named custom
+  // <div v-custom="value"></div>
+  `custom-directive-107` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _directive_custom = _resolveDirective("custom")
+
+        return _withDirectives((_openBlock(), _createElementBlock("div", null, null, 512 /* NEED_PATCH */)), [
+          [_directive_custom, _ctx.value]
+        ])
+      }
+      """#
+  }
+
+  // custom directive without value
+  // <input v-focus>
+  `custom-directive-108` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _directive_focus = _resolveDirective("focus")
+
+        return _withDirectives((_openBlock(), _createElementBlock("input", null, null, 512 /* NEED_PATCH */)), [
+          [_directive_focus]
+        ])
+      }
+      """#
+  }
+
+  // custom directive with object value
+  // <div v-tooltip="{ text: msg, position: pos }"></div>
+  `custom-directive-109` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _directive_tooltip = _resolveDirective("tooltip")
+
+        return _withDirectives((_openBlock(), _createElementBlock("div", null, null, 512 /* NEED_PATCH */)), [
+          [_directive_tooltip, { text: _ctx.msg, position: _ctx.pos }]
+        ])
+      }
+      """#
+  }
+
+  // custom directive with array value
+  // <div v-custom="[a, b]"></div>
+  `custom-directive-110` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _directive_custom = _resolveDirective("custom")
+
+        return _withDirectives((_openBlock(), _createElementBlock("div", null, null, 512 /* NEED_PATCH */)), [
+          [_directive_custom, [_ctx.a, _ctx.b]]
+        ])
+      }
+      """#
+  }
+
+  // directive with argument
+  // <div v-scroll:top="value"></div>
+  `custom-directive-201` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _directive_scroll = _resolveDirective("scroll")
+
+        return _withDirectives((_openBlock(), _createElementBlock("div", null, null, 512 /* NEED_PATCH */)), [
+          [_directive_scroll, _ctx.value, "top"]
+        ])
+      }
+      """#
+  }
+
+  // directive with dynamic argument
+  // <div v-scroll:[direction]="value"></div>
+  `custom-directive-202` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _directive_scroll = _resolveDirective("scroll")
+
+        return _withDirectives((_openBlock(), _createElementBlock("div", null, null, 512 /* NEED_PATCH */)), [
+          [_directive_scroll, _ctx.value, _ctx.direction]
+        ])
+      }
+      """#
+  }
+
+  // custom directive with arg
+  // <div v-custom:arg="value"></div>
+  `custom-directive-203` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _directive_custom = _resolveDirective("custom")
+
+        return _withDirectives((_openBlock(), _createElementBlock("div", null, null, 512 /* NEED_PATCH */)), [
+          [_directive_custom, _ctx.value, "arg"]
+        ])
+      }
+      """#
+  }
+
+  // custom directive with dynamic arg
+  // <div v-custom:[arg]="value"></div>
+  `custom-directive-204` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _directive_custom = _resolveDirective("custom")
+
+        return _withDirectives((_openBlock(), _createElementBlock("div", null, null, 512 /* NEED_PATCH */)), [
+          [_directive_custom, _ctx.value, _ctx.arg]
+        ])
+      }
+      """#
+  }
+
+  // directive with modifier
+  // <div v-focus.lazy></div>
+  `custom-directive-301` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _directive_focus = _resolveDirective("focus")
+
+        return _withDirectives((_openBlock(), _createElementBlock("div", null, null, 512 /* NEED_PATCH */)), [
+          [
+            _directive_focus,
+            void 0,
+            void 0,
+            { lazy: true }
+          ]
+        ])
+      }
+      """#
+  }
+
+  // directive with multiple modifiers
+  // <div v-custom.a.b.c></div>
+  `custom-directive-302` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _directive_custom = _resolveDirective("custom")
+
+        return _withDirectives((_openBlock(), _createElementBlock("div", null, null, 512 /* NEED_PATCH */)), [
+          [
+            _directive_custom,
+            void 0,
+            void 0,
+            {
+              a: true,
+              b: true,
+              c: true
+            }
+          ]
+        ])
+      }
+      """#
+  }
+
+  // directive with arg and modifiers
+  // <div v-dir:arg.mod1.mod2="value"></div>
+  `custom-directive-303` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _directive_dir = _resolveDirective("dir")
+
+        return _withDirectives((_openBlock(), _createElementBlock("div", null, null, 512 /* NEED_PATCH */)), [
+          [
+            _directive_dir,
+            _ctx.value,
+            "arg",
+            {
+              mod1: true,
+              mod2: true
+            }
+          ]
+        ])
+      }
+      """#
+  }
+
+  // custom directive with arg and modifiers
+  // <div v-focus:top.lazy="value" />
+  `custom-directive-304` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _directive_focus = _resolveDirective("focus")
+
+        return _withDirectives((_openBlock(), _createElementBlock("div", null, null, 512 /* NEED_PATCH */)), [
+          [
+            _directive_focus,
+            _ctx.value,
+            "top",
+            { lazy: true }
+          ]
+        ])
+      }
+      """#
+  }
+
+  // custom directive with modifiers
+  // <div v-custom.mod1.mod2="value"></div>
+  `custom-directive-305` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _directive_custom = _resolveDirective("custom")
+
+        return _withDirectives((_openBlock(), _createElementBlock("div", null, null, 512 /* NEED_PATCH */)), [
+          [
+            _directive_custom,
+            _ctx.value,
+            void 0,
+            {
+              mod1: true,
+              mod2: true
+            }
+          ]
+        ])
+      }
+      """#
+  }
+
+  // custom directive with arg and two modifiers
+  // <div v-custom:arg.mod1.mod2="value"></div>
+  `custom-directive-306` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _directive_custom = _resolveDirective("custom")
+
+        return _withDirectives((_openBlock(), _createElementBlock("div", null, null, 512 /* NEED_PATCH */)), [
+          [
+            _directive_custom,
+            _ctx.value,
+            "arg",
+            {
+              mod1: true,
+              mod2: true
+            }
+          ]
+        ])
+      }
+      """#
+  }
+
+  // custom directive with dynamic arg and modifiers
+  // <div v-custom:[arg].mod="value"></div>
+  `custom-directive-307` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _directive_custom = _resolveDirective("custom")
+
+        return _withDirectives((_openBlock(), _createElementBlock("div", null, null, 512 /* NEED_PATCH */)), [
+          [
+            _directive_custom,
+            _ctx.value,
+            _ctx.arg,
+            { mod: true }
+          ]
+        ])
+      }
+      """#
+  }
+
+  // multiple custom directives
+  // <div v-focus v-highlight></div>
+  `custom-directive-401` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _directive_focus = _resolveDirective("focus")
+        const _directive_highlight = _resolveDirective("highlight")
+
+        return _withDirectives((_openBlock(), _createElementBlock("div", null, null, 512 /* NEED_PATCH */)), [
+          [_directive_focus],
+          [_directive_highlight]
+        ])
+      }
+      """#
+  }
+
+  // custom with built-in
+  // <div v-focus v-show="visible"></div>
+  `custom-directive-402` {
+    code =
+      #"""
+      import { vShow as _vShow, resolveDirective as _resolveDirective, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _directive_focus = _resolveDirective("focus")
+
+        return _withDirectives((_openBlock(), _createElementBlock("div", null, null, 512 /* NEED_PATCH */)), [
+          [_directive_focus],
+          [_vShow, _ctx.visible]
+        ])
+      }
+      """#
+  }
+
+  // multiple custom directives with values
+  // <div v-tooltip="tip" v-click-outside="close"></div>
+  `custom-directive-403` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _directive_tooltip = _resolveDirective("tooltip")
+        const _directive_click_outside = _resolveDirective("click-outside")
+
+        return _withDirectives((_openBlock(), _createElementBlock("div", null, null, 512 /* NEED_PATCH */)), [
+          [_directive_tooltip, _ctx.tip],
+          [_directive_click_outside, _ctx.close]
+        ])
+      }
+      """#
+  }
+
+  // all directive types
+  // <input v-model="text" v-focus :id="inputId" @input="onInput" v-show="visible">
+  `custom-directive-404` {
+    code =
+      #"""
+      import { vModelText as _vModelText, vShow as _vShow, resolveDirective as _resolveDirective, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _directive_focus = _resolveDirective("focus")
+
+        return _withDirectives((_openBlock(), _createElementBlock("input", {
+          "onUpdate:modelValue": $event => ((_ctx.text) = $event),
+          id: _ctx.inputId,
+          onInput: _ctx.onInput
+        }, null, 40 /* PROPS, NEED_HYDRATION */, ["onUpdate:modelValue", "id", "onInput"])), [
+          [_vModelText, _ctx.text],
+          [_directive_focus],
+          [_vShow, _ctx.visible]
+        ])
+      }
+      """#
+  }
+
+  // directive on component with props
+  // <MyComponent v-focus :prop="value" />
+  `custom-directive-501` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, resolveDirective as _resolveDirective, withDirectives as _withDirectives, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+        const _directive_focus = _resolveDirective("focus")
+
+        return _withDirectives((_openBlock(), _createBlock(_component_MyComponent, { prop: _ctx.value }, null, 8 /* PROPS */, ["prop"])), [
+          [_directive_focus]
+        ])
+      }
+      """#
+  }
+
+  // custom directive on component
+  // <MyComp v-focus:top.lazy="value" />
+  `custom-directive-502` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, resolveDirective as _resolveDirective, withDirectives as _withDirectives, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _component_MyComp = _resolveComponent("MyComp")
+        const _directive_focus = _resolveDirective("focus")
+
+        return _withDirectives((_openBlock(), _createBlock(_component_MyComp, null, null, 512 /* NEED_PATCH */)), [
+          [
+            _directive_focus,
+            _ctx.value,
+            "top",
+            { lazy: true }
+          ]
+        ])
+      }
+      """#
+  }
+
+  // element with invalid directive syntax
+  // <div v-></div>
+  `custom-directive-901` {
+    errors {
+      new {
+        code = "X_MISSING_DIRECTIVE_NAME"
+        message = "Legal directive name was expected."
+        start = 5
+        end = 5
+      }
+    }
+  }
+}

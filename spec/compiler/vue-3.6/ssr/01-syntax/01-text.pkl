@@ -1,0 +1,62 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../vue-3.5/ssr/01-syntax/01-text.pkl"
+
+results {
+  // text in textarea
+  // <textarea>content here</textarea>
+  `text-704` = new Dynamic {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<textarea${
+          _ssrRenderAttrs(_temp0 = _attrs, "textarea")
+        }>${
+          _ssrInterpolate((_temp0 && "value" in _temp0) ? _temp0.value : "content here")
+        }</textarea>`)
+      }
+      """#
+  }
+
+  // multiline text in textarea
+  // <textarea>line 1
+  // line 2</textarea>
+  `text-705` = new Dynamic {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<textarea${
+          _ssrRenderAttrs(_temp0 = _attrs, "textarea")
+        }>${
+          _ssrInterpolate((_temp0 && "value" in _temp0) ? _temp0.value : "line 1\nline 2")
+        }</textarea>`)
+      }
+      """#
+  }
+
+  // html-like text in textarea
+  // <textarea><div>not an element</div></textarea>
+  `text-706` = new Dynamic {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<textarea${
+          _ssrRenderAttrs(_temp0 = _attrs, "textarea")
+        }>${
+          _ssrInterpolate((_temp0 && "value" in _temp0) ? _temp0.value : "<div>not an element</div>")
+        }</textarea>`)
+      }
+      """#
+  }
+}

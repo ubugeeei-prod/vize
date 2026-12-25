@@ -1,0 +1,94 @@
+[
+  {
+    "id": "define-emits-101",
+    "group": "Runtime declaration",
+    "name": "defineEmits",
+    "input": "<script setup>\nconst emit = defineEmits(['update'])\nfunction onClick() {\n  emit('update', 1)\n}\n</script>\n\n<template>\n  <button @click=\"onClick\">Click</button>\n</template>\n",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<button>Click\", 1)\n\nexport default {\n  __name: 'test',\n  emits: ['update'],\n  __vapor: true,\n  setup(__props, { emit: __emit }) {\n\nconst emit = __emit\nfunction onClick() {\n  emit('update', 1)\n}\n\n\n  const n0 = t0()\n  _on(n0, \"click\", onClick)\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "emit": "setup-const",
+      "onClick": "setup-const"
+    }
+  },
+  {
+    "id": "define-emits-102",
+    "group": "Runtime declaration",
+    "name": "defineEmits array syntax",
+    "input": "<script setup>\nconst emit = defineEmits(['update', 'change'])\nfunction onClick() {\n  emit('update', 1)\n}\n</script>\n\n<template>\n  <button @click=\"onClick\">Click</button>\n</template>\n",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<button>Click\", 1)\n\nexport default {\n  __name: 'test',\n  emits: ['update', 'change'],\n  __vapor: true,\n  setup(__props, { emit: __emit }) {\n\nconst emit = __emit\nfunction onClick() {\n  emit('update', 1)\n}\n\n\n  const n0 = t0()\n  _on(n0, \"click\", onClick)\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "emit": "setup-const",
+      "onClick": "setup-const"
+    }
+  },
+  {
+    "id": "define-emits-103",
+    "group": "Runtime declaration",
+    "name": "defineEmits without assignment",
+    "input": "<script setup>\ndefineEmits(['update'])\n</script>\n\n<template>\n  <button @click=\"$emit('update')\">Click</button>\n</template>\n",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<button>Click\", 1)\n\nexport default {\n  __name: 'test',\n  emits: ['update'],\n  __vapor: true,\n  setup(__props, { emit: $emit }) {\n\n\n\n\n  const n0 = t0()\n  _on(n0, \"click\", () => ($emit('update')))\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "$emit": "setup-const"
+    }
+  },
+  {
+    "id": "define-emits-104",
+    "group": "Runtime declaration",
+    "name": "defineEmits without emit usage drops emit param",
+    "input": "<script setup>\ndefineEmits(['change'])\nconst count = 1\n</script>\n\n<template>\n  <div>{{ count }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\nconst count = 1\n\nexport default {\n  __name: 'test',\n  emits: ['change'],\n  __vapor: true,\n  setup(__props) {\n\n\n\n\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _setText(x0, _toDisplayString(count))\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "count": "literal-const"
+    }
+  },
+  {
+    "id": "define-emits-105",
+    "group": "Runtime declaration",
+    "name": "defineEmits with dollar emit usage keeps emit param",
+    "input": "<script setup>\ndefineEmits(['change'])\nconst count = 1\n</script>\n\n<template>\n  <div @click=\"$emit('change')\">{{ count }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\nconst count = 1\n\nexport default {\n  __name: 'test',\n  emits: ['change'],\n  __vapor: true,\n  setup(__props, { emit: $emit }) {\n\n\n\n\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _setText(x0, _toDisplayString(count))\n  _on(n0, \"click\", () => ($emit('change')))\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "count": "literal-const",
+      "$emit": "setup-const"
+    }
+  },
+  {
+    "id": "define-emits-106",
+    "group": "Runtime declaration",
+    "name": "defineEmits binding preserves blank line before setup body",
+    "input": "<script setup lang=\"ts\">\nconst emit = defineEmits<{\n  change: [value: string]\n}>()\n\nfunction handleClick() {\n  emit('change', 'hello')\n}\n</script>\n\n<template>\n  <button @click=\"handleClick\">Click</button>\n</template>\n",
+    "errors": [],
+    "code": "import { defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<button>Click\", 1)\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  emits: [\"change\"],\n  setup(__props, { emit: __emit }) {\n\nconst emit = __emit\n\nfunction handleClick() {\n  emit('change', 'hello')\n}\n\n\n  const n0 = t0()\n  _on(n0, \"click\", handleClick)\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "emit": "setup-const",
+      "handleClick": "setup-const"
+    }
+  },
+  {
+    "id": "define-emits-201",
+    "group": "Types",
+    "name": "defineEmits with typed function signatures",
+    "input": "<script setup lang=\"ts\">\nconst emit = defineEmits<{\n  (e: 'update', value: string): void\n  (e: 'delete', id: number): void\n  (e: 'submit'): void\n}>()\n</script>\n\n<template>\n  <button @click=\"emit('submit')\">Submit</button>\n</template>\n",
+    "errors": [],
+    "code": "import { defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<button>Submit\", 1)\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  emits: [\"update\", \"delete\", \"submit\"],\n  setup(__props, { emit: __emit }) {\n\nconst emit = __emit\n\n\n  const n0 = t0()\n  _on(n0, \"click\", () => (emit('submit')))\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "emit": "setup-const"
+    }
+  },
+  {
+    "id": "define-emits-202",
+    "group": "Types",
+    "name": "defineEmits with Vue 3.3+ shorthand",
+    "input": "<script setup lang=\"ts\">\nconst emit = defineEmits<{\n  change: [value: string]\n  submit: []\n  update: [id: number, data: object]\n}>()\n</script>\n\n<template>\n  <button @click=\"emit('submit')\">Submit</button>\n</template>\n",
+    "errors": [],
+    "code": "import { defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<button>Submit\", 1)\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  emits: [\"change\", \"submit\", \"update\"],\n  setup(__props, { emit: __emit }) {\n\nconst emit = __emit\n\n\n  const n0 = t0()\n  _on(n0, \"click\", () => (emit('submit')))\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "emit": "setup-const"
+    }
+  }
+]

@@ -1,0 +1,32 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Teleport` {
+    `101 Teleport` = #"<Teleport to="body"><div>content</div></Teleport>"#
+    `102 Teleport with dynamic target and deferred transition` = #"<Teleport :to="target" :defer="defer"><Transition><div v-if="open" v-bind="attrs"><slot name="content">tip</slot></div></Transition></Teleport>"#
+    `103 teleport kebab-case` = #"<teleport to="body"><div>content</div></teleport>"#
+    `104 Teleport with span` = #"<Teleport to="body"><span /></Teleport>"#
+    `105 Teleport component` = ##"<Teleport to="#modal"></Teleport>"##
+  }
+  `2 KeepAlive` {
+    `201 KeepAlive` = "<KeepAlive><Component /></KeepAlive>"
+    `202 keep-alive kebab-case` = "<keep-alive><Component /></keep-alive>"
+    `203 KeepAlive with dynamic component` = #"<KeepAlive><component :is="current" /></KeepAlive>"#
+  }
+  `3 Transition` {
+    `301 Transition` = #"<Transition name="fade"><div v-if="show">content</div></Transition>"#
+    `302 TransitionGroup` = #"<TransitionGroup tag="ul"><li v-for="item in items" :key="item">{{ item }}</li></TransitionGroup>"#
+    `303 transition kebab-case` = #"<transition name="fade"><div v-if="show">content</div></transition>"#
+    `304 transition-group kebab-case` = #"<transition-group tag="ul"><li v-for="item in items" :key="item">{{ item }}</li></transition-group>"#
+  }
+  `4 Suspense` {
+    `401 Suspense` = "<Suspense><Component /></Suspense>"
+    `402 suspense kebab-case` = "<suspense><Component /></suspense>"
+    `403 Suspense with async component` = "<Suspense><AsyncComponent /></Suspense>"
+  }
+  `9 Errors` {
+    `901 Teleport without to` = "<Teleport><div></div></Teleport>"
+    `902 KeepAlive with multiple children` = "<KeepAlive><div></div><span></span></KeepAlive>"
+    `903 Transition with multiple children` = "<Transition><div></div><span></span></Transition>"
+  }
+}

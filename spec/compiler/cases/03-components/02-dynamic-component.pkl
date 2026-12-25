@@ -1,0 +1,20 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 The is prop` {
+    `101 dynamic component` = #"<component :is="currentComponent" />"#
+    `102 dynamic component with static is` = #"<component is="MyComponent" />"#
+    `103 dynamic component with binding` = #"<component :is="foo" />"#
+    `104 dynamic component with string literal` = #"<component :is="'div'" />"#
+    `105 dynamic component with ternary` = #"<component :is="ok ? A : B" />"#
+    `106 dynamic component is shorthand kebab` = #"<component :is="my-comp" />"#
+  }
+  `2 Props and children` {
+    `201 dynamic component with props` = #"<component :is="current" :msg="message" />"#
+    `202 dynamic component with class and id` = #"<component :is="foo" class="x" :id="id" />"#
+    `203 dynamic component with children` = #"<component :is="foo"><span>hi</span></component>"#
+    `204 nested dynamic component` = #"<div><component :is="foo" /></div>"#
+    `205 dynamic component with slot content` = #"<component :is="tab"><template #header>H</template></component>"#
+    `206 dynamic component with v-bind object` = #"<component :is="foo" v-bind="attrs" />"#
+  }
+}

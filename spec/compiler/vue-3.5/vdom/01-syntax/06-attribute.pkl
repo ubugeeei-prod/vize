@@ -1,0 +1,402 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/01-syntax/06-attribute.pkl")
+
+results {
+  // attribute with no value
+  // <div id></div>
+  `attribute-101` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { id: "" }))
+      }
+      """#
+  }
+
+  // attribute with empty value, double quote
+  // <div id=""></div>
+  `attribute-102` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { id: "" }))
+      }
+      """#
+  }
+
+  // attribute with empty value, single quote
+  // <div id=''></div>
+  `attribute-103` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { id: "" }))
+      }
+      """#
+  }
+
+  // attribute with value, double quote
+  // <div id="foo"></div>
+  `attribute-104` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { id: "foo" }))
+      }
+      """#
+  }
+
+  // attribute with value, single quote
+  // <div id='foo'></div>
+  `attribute-105` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { id: "foo" }))
+      }
+      """#
+  }
+
+  // attribute with value, unquoted
+  // <div id=foo></div>
+  `attribute-106` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { id: "foo" }))
+      }
+      """#
+  }
+
+  // attribute with spaces
+  // <div id = "foo" ></div>
+  `attribute-107` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { id: "foo" }))
+      }
+      """#
+  }
+
+  // attribute with equals in value
+  // <div id="a=b"></div>
+  `attribute-108` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { id: "a=b" }))
+      }
+      """#
+  }
+
+  // attribute with special characters
+  // <div data-value="test"></div>
+  `attribute-109` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { "data-value": "test" }))
+      }
+      """#
+  }
+
+  // attribute with newline in value
+  // <div title="line1
+  // line2"></div>
+  `attribute-110` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { title: "line1\nline2" }))
+      }
+      """#
+  }
+
+  // multiple attributes
+  // <div id="a" class="b"></div>
+  `attribute-201` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", {
+          id: "a",
+          class: "b"
+        }))
+      }
+      """#
+  }
+
+  // multiple static attributes
+  // <div id="app" class="container"></div>
+  `attribute-202` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", {
+          id: "app",
+          class: "container"
+        }))
+      }
+      """#
+  }
+
+  // element with multiple attributes
+  // <div id="app" class="container" data-value="test"></div>
+  `attribute-203` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", {
+          id: "app",
+          class: "container",
+          "data-value": "test"
+        }))
+      }
+      """#
+  }
+
+  // class attribute
+  // <div class="foo bar"></div>
+  `attribute-301` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { class: "foo bar" }))
+      }
+      """#
+  }
+
+  // style attribute
+  // <div style="color: red;"></div>
+  `attribute-302` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { style: {"color":"red"} }))
+      }
+      """#
+  }
+
+  // boolean attribute readonly
+  // <input readonly>
+  `attribute-303` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("input", { readonly: "" }))
+      }
+      """#
+  }
+
+  // boolean attribute checked
+  // <input checked>
+  `attribute-304` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("input", { checked: "" }))
+      }
+      """#
+  }
+
+  // static id
+  // <div id="app"></div>
+  `attribute-305` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { id: "app" }))
+      }
+      """#
+  }
+
+  // static class
+  // <div class="container"></div>
+  `attribute-306` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { class: "container" }))
+      }
+      """#
+  }
+
+  // static title attribute
+  // <div title="hello world"></div>
+  `attribute-307` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { title: "hello world" }))
+      }
+      """#
+  }
+
+  // data attribute
+  // <div data-id="123"></div>
+  `attribute-308` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { "data-id": "123" }))
+      }
+      """#
+  }
+
+  // boolean attribute
+  // <input disabled>
+  `attribute-309` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("input", { disabled: "" }))
+      }
+      """#
+  }
+
+  // aria attribute
+  // <div aria-label="test"></div>
+  `attribute-310` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", { "aria-label": "test" }))
+      }
+      """#
+  }
+
+  // missing whitespace between attributes
+  // <div id="a"class="b"></div>
+  `attribute-401` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", {
+          id: "a",
+          class: "b"
+        }))
+      }
+      """#
+  }
+
+  // missing attribute value
+  // <div id=></div>
+  `attribute-901` {
+    errors {
+      new {
+        code = "MISSING_ATTRIBUTE_VALUE"
+        message = "Attribute value was expected."
+        start = 8
+        end = 8
+      }
+    }
+  }
+
+  // unexpected equals in attribute
+  // <div id==""></div>
+  `attribute-902` {
+    errors {
+      new {
+        code = "UNEXPECTED_CHARACTER_IN_UNQUOTED_ATTRIBUTE_VALUE"
+        message = #"Unquoted attribute value cannot contain U+0022 ("), U+0027 ('), U+003C (<), U+003D (=), and U+0060 (`)."#
+        start = 8
+        end = 8
+      }
+      new {
+        code = "UNEXPECTED_CHARACTER_IN_UNQUOTED_ATTRIBUTE_VALUE"
+        message = #"Unquoted attribute value cannot contain U+0022 ("), U+0027 ('), U+003C (<), U+003D (=), and U+0060 (`)."#
+        start = 9
+        end = 9
+      }
+      new {
+        code = "UNEXPECTED_CHARACTER_IN_UNQUOTED_ATTRIBUTE_VALUE"
+        message = #"Unquoted attribute value cannot contain U+0022 ("), U+0027 ('), U+003C (<), U+003D (=), and U+0060 (`)."#
+        start = 10
+        end = 10
+      }
+    }
+  }
+
+  // duplicate attribute
+  // <div id="a" id="b"></div>
+  `attribute-903` {
+    errors {
+      new {
+        code = "DUPLICATE_ATTRIBUTE"
+        message = "Duplicate attribute."
+        start = 12
+        end = 12
+      }
+    }
+  }
+
+  // unexpected character in attribute name
+  // <div id"foo"></div>
+  `attribute-904` {
+    errors {
+      new {
+        code = "UNEXPECTED_CHARACTER_IN_ATTRIBUTE_NAME"
+        message = #"Attribute name cannot contain U+0022 ("), U+0027 ('), and U+003C (<)."#
+        start = 7
+        end = 7
+      }
+      new {
+        code = "UNEXPECTED_CHARACTER_IN_ATTRIBUTE_NAME"
+        message = #"Attribute name cannot contain U+0022 ("), U+0027 ('), and U+003C (<)."#
+        start = 11
+        end = 11
+      }
+    }
+  }
+}

@@ -1,0 +1,184 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/02-directives/10-v-pre-and-v-cloak.pkl")
+
+results {
+  // v-pre
+  // <div v-pre>{{ this will not compile }}</div>
+  `v-pre-and-v-cloak-101` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}>{{ this will not compile }}</div>`)
+      }
+      """#
+  }
+
+  // v-pre with children
+  // <div v-pre><span>{{ raw }}</span></div>
+  `v-pre-and-v-cloak-102` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}><span>{{ raw }}</span></div>`)
+      }
+      """#
+  }
+
+  // v-pre with on-prefixed attribute
+  // <div v-pre test on-test is-on-test>content</div>
+  `v-pre-and-v-cloak-103` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({
+          test: "",
+          "on-test": "",
+          "is-on-test": ""
+        }, _attrs))}>content</div>`)
+      }
+      """#
+  }
+
+  // v-pre should not process shorthand directives
+  // <div v-pre :id="dynamic" @click="handler">{{ raw }}</div>
+  `v-pre-and-v-cloak-104` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({
+          ":id": "dynamic",
+          "@click": "handler"
+        }, _attrs))}>{{ raw }}</div>`)
+      }
+      """#
+  }
+
+  // v-pre nested elements preserve attributes
+  // <div v-pre><span :class="cls" @click="fn">{{ raw }}</span></div>
+  `v-pre-and-v-cloak-105` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}><span :class="cls" @click="fn">{{ raw }}</span></div>`)
+      }
+      """#
+  }
+
+  // v-pre keeps directives as attributes
+  // <div v-pre :id="raw" @click="raw">{{ raw }}</div>
+  `v-pre-and-v-cloak-106` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({
+          ":id": "raw",
+          "@click": "raw"
+        }, _attrs))}>{{ raw }}</div>`)
+      }
+      """#
+  }
+
+  // v-pre directive
+  // <div v-pre>{{ raw }}</div>
+  `v-pre-and-v-cloak-107` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}>{{ raw }}</div>`)
+      }
+      """#
+  }
+
+  // v-pre with nested elements
+  // <div v-pre><span>{{ not interpolated }}</span></div>
+  `v-pre-and-v-cloak-108` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}><span>{{ not interpolated }}</span></div>`)
+      }
+      """#
+  }
+
+  // v-pre with directives
+  // <div v-pre v-if="ignored">content</div>
+  `v-pre-and-v-cloak-109` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_mergeProps({ "v-if": "ignored" }, _attrs))}>content</div>`)
+      }
+      """#
+  }
+
+  // v-cloak
+  // <div v-cloak>{{ msg }}</div>
+  `v-pre-and-v-cloak-201` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(_ctx.msg)
+        }</div>`)
+      }
+      """#
+  }
+
+  // v-cloak directive
+  // <div v-cloak></div>
+  `v-pre-and-v-cloak-202` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+
+  // v-cloak with content
+  // <div v-cloak>{{ message }}</div>
+  `v-pre-and-v-cloak-203` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(_ctx.message)
+        }</div>`)
+      }
+      """#
+  }
+}

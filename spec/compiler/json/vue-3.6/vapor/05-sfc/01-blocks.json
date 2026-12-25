@@ -1,0 +1,154 @@
+[
+  {
+    "id": "blocks-101",
+    "group": "Template and script",
+    "name": "script setup with template",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst count = ref(0)\n</script>\n\n<template>\n  <div>{{ count }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __vapor: true,\n  setup(__props) {\n\nconst count = ref(0)\n\n\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _renderEffect(() => _setText(x0, _toDisplayString(count.value)))\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "count": "setup-ref"
+    }
+  },
+  {
+    "id": "blocks-103",
+    "group": "Template and script",
+    "name": "template only",
+    "input": "<template>\n  <div>Hello World</div>\n</template>\n",
+    "errors": [],
+    "render": "import { template as _template } from 'vue';\nconst t0 = _template(\"<div>Hello World\", 3)\n\nexport function render(_ctx, $props, $emit, $attrs, $slots) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "blocks-201",
+    "group": "Styles",
+    "name": "script setup with style",
+    "input": "<script setup>\nconst msg = 'hello'\n</script>\n\n<template>\n  <div class=\"text\">{{ msg }}</div>\n</template>\n\n<style>\n.text { color: red; }\n</style>\n",
+    "errors": [],
+    "code": "import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, template as _template } from 'vue';\nconst t0 = _template(\"<div class=text> \", 1)\nconst msg = 'hello'\n\nexport default {\n  __name: 'test',\n  __vapor: true,\n  setup(__props) {\n\n\n\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _setText(x0, _toDisplayString(msg))\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "msg": "literal-const"
+    }
+  },
+  {
+    "id": "blocks-202",
+    "group": "Styles",
+    "name": "script setup with scoped style",
+    "input": "<script setup>\nconst msg = 'hello'\n</script>\n\n<template>\n  <div class=\"text\">{{ msg }}</div>\n</template>\n\n<style scoped>\n.text { color: red; }\n</style>\n",
+    "errors": [],
+    "code": "import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, template as _template } from 'vue';\nconst t0 = _template(\"<div data-v-test class=text> \", 1)\nconst msg = 'hello'\n\nexport default {\n  __name: 'test',\n  __vapor: true,\n  setup(__props) {\n\n\n\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _setText(x0, _toDisplayString(msg))\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "msg": "literal-const"
+    }
+  },
+  {
+    "id": "blocks-203",
+    "group": "Styles",
+    "name": "multiple style blocks",
+    "input": "<template>\n  <div class=\"a b\">Test</div>\n</template>\n\n<style>\n.a { color: red; }\n</style>\n\n<style scoped>\n.b { color: blue; }\n</style>\n",
+    "errors": [],
+    "render": "import { template as _template } from 'vue';\nconst t0 = _template(\"<div class=\\\"a b\\\">Test\", 3)\n\nexport function render(_ctx, $props, $emit, $attrs, $slots) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "blocks-204",
+    "group": "Styles",
+    "name": "component should not receive scope_id in props",
+    "input": "<script setup>\nimport MyComponent from './MyComponent.vue'\n</script>\n\n<template>\n  <div class=\"wrapper\">\n    <MyComponent class=\"child\" />\n  </div>\n</template>\n",
+    "errors": [],
+    "code": "import { setInsertionState as _setInsertionState, createComponent as _createComponent, template as _template } from 'vue';\nconst t0 = _template(\"<div class=wrapper>\", 1)\nimport MyComponent from './MyComponent.vue'\n\nexport default {\n  __name: 'test',\n  __vapor: true,\n  setup(__props) {\n\n\n\n  const n1 = t0()\n  _setInsertionState(n1)\n  const n0 = _createComponent(MyComponent, { class: \"child\" })\n  return n1\n\n}\n\n}",
+    "bindings": {
+      "MyComponent": "setup-const"
+    }
+  },
+  {
+    "id": "blocks-205",
+    "group": "Styles",
+    "name": "scoped style does not bake scope attrs into render props",
+    "input": "<template>\n  <div :class=\"[]\">Hoge</div>\n  <Test :x=\"1\" />\n</template>\n\n<script setup>\nconst marker = true\n</script>\n\n<style scoped lang=\"scss\">\ndiv {\n  color: red;\n}\n</style>\n",
+    "errors": [],
+    "code": "import { setClass as _setClass, createAssetComponent as _createAssetComponent, template as _template } from 'vue';\nconst t0 = _template(\"<div data-v-test>Hoge\")\nconst marker = true\n\nexport default {\n  __name: 'test',\n  __vapor: true,\n  setup(__props) {\n\n\n\n  const n0 = t0()\n  _setClass(n0, [])\n  const n1 = _createAssetComponent(\"Test\", { x: 1 }, null, null, null, true)\n  return [n0, n1]\n\n}\n\n}",
+    "bindings": {
+      "marker": "literal-const"
+    }
+  },
+  {
+    "id": "blocks-301",
+    "group": "Languages and custom blocks",
+    "name": "lang attributes",
+    "input": "<script setup lang=\"ts\">\nconst count: number = 0\n</script>\n\n<template>\n  <div>{{ count }}</div>\n</template>\n\n<style lang=\"scss\">\n.text { color: red; }\n</style>\n",
+    "errors": [],
+    "code": "import { defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\nconst count: number = 0\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  setup(__props) {\n\n\n\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _setText(x0, _toDisplayString(count))\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "count": "literal-const"
+    }
+  },
+  {
+    "id": "blocks-302",
+    "group": "Languages and custom blocks",
+    "name": "custom blocks",
+    "input": "<template>\n  <div>Test</div>\n</template>\n\n<i18n>\n{\n  \"en\": { \"hello\": \"Hello\" },\n  \"ja\": { \"hello\": \"こんにちは\" }\n}\n</i18n>\n",
+    "errors": [],
+    "render": "import { template as _template } from 'vue';\nconst t0 = _template(\"<div>Test\", 3)\n\nexport function render(_ctx, $props, $emit, $attrs, $slots) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "blocks-401",
+    "group": "Two scripts",
+    "name": "script before script setup",
+    "input": "<script>\nexport const n = 1\nexport default {}\n</script>\n\n<script setup>\nimport { ref } from 'vue'\nconst count = ref(0)\n</script>\n\n<template>\n  <div>{{ count }} {{ n }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\nimport { ref } from 'vue'\n\nexport const n = 1\nconst __default__ = {}\n\nexport default /*@__PURE__*/Object.assign(__default__, {\n  __name: 'test',\n  __vapor: true,\n  setup(__props) {\n\nconst count = ref(0)\n\n\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _renderEffect(() => _setText(x0, _toDisplayString(count.value) + \" \" + _toDisplayString(n)))\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "ref": "setup-const",
+      "n": "literal-const",
+      "count": "setup-ref"
+    }
+  },
+  {
+    "id": "blocks-402",
+    "group": "Two scripts",
+    "name": "script setup before script",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst count = ref(0)\n</script>\n\n<script>\nexport const n = 1\nexport default {}\n</script>\n\n<template>\n  <div>{{ count }} {{ n }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\nimport { ref } from 'vue'\n\nexport const n = 1\nconst __default__ = {}\n\n\nexport default /*@__PURE__*/Object.assign(__default__, {\n  __name: 'test',\n  __vapor: true,\n  setup(__props) {\n\nconst count = ref(0)\n\n\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _renderEffect(() => _setText(x0, _toDisplayString(count.value) + \" \" + _toDisplayString(n)))\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "ref": "setup-const",
+      "n": "literal-const",
+      "count": "setup-ref"
+    }
+  },
+  {
+    "id": "blocks-403",
+    "group": "Two scripts",
+    "name": "script with type definitions and script setup",
+    "input": "<script lang=\"ts\">\nimport type { RouteLocation } from \"vue-router\";\n\ninterface TabItem {\n  name: string;\n  label: string;\n}\n\nexport type { TabItem };\n</script>\n\n<script setup lang=\"ts\">\nconst { items } = defineProps<{\n  items: Array<TabItem>;\n}>();\n</script>\n\n<template>\n  <div v-for=\"item in items\" :key=\"item.name\">\n    {{ item.label }}\n  </div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';\nconst t0 = _template(\"<div> \")\n\nimport type { RouteLocation } from \"vue-router\";\n\ninterface TabItem {\n  name: string;\n  label: string;\n}\n\nexport type { TabItem };\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  props: {\n    items: { type: Array, required: true }\n  },\n  setup(__props: any) {\n\n\n\n\n  const n0 = _createFor(() => (__props.items), (_for_item0) => {\n    const n2 = t0()\n    const x2 = _txt(n2)\n    _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value.label)))\n    return n2\n  }, (item) => (item.name), 8 /* IS_SINGLE_NODE */)\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "items": "props"
+    }
+  },
+  {
+    "id": "blocks-404",
+    "group": "Two scripts",
+    "name": "script with interfaces before script setup",
+    "input": "<script lang=\"ts\">\nexport interface User {\n  id: number;\n  name: string;\n}\n</script>\n\n<script setup lang=\"ts\">\nimport { ref } from 'vue'\nconst user = ref<User | null>(null)\n</script>\n\n<template>\n  <div v-if=\"user\">{{ user.name }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createIf as _createIf, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\nimport { ref } from 'vue'\n\nexport interface User {\n  id: number;\n  name: string;\n}\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  setup(__props) {\n\nconst user = ref<User | null>(null)\n\n\n  const n0 = _createIf(() => (user.value), () => {\n    const n2 = t0()\n    const x2 = _txt(n2)\n    _renderEffect(() => _setText(x2, _toDisplayString(user.value.name)))\n    return n2\n  })\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "ref": "setup-const",
+      "user": "setup-ref"
+    }
+  },
+  {
+    "id": "blocks-405",
+    "group": "Two scripts",
+    "name": "script and script setup combined",
+    "input": "<script>\nexport default {\n  inheritAttrs: false,\n  name: 'Combined'\n}\n</script>\n\n<script setup>\nimport { ref } from 'vue'\nconst count = ref(0)\n</script>\n\n<template>\n  <div>{{ count }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\nimport { ref } from 'vue'\n\nconst __default__ = {\n  inheritAttrs: false,\n  name: 'Combined'\n}\n\nexport default /*@__PURE__*/Object.assign(__default__, {\n  __vapor: true,\n  setup(__props) {\n\nconst count = ref(0)\n\n\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _renderEffect(() => _setText(x0, _toDisplayString(count.value)))\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "ref": "setup-const",
+      "count": "setup-ref"
+    }
+  }
+]

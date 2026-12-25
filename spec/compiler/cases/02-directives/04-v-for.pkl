@@ -1,0 +1,75 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Aliases` {
+    `101 v-for with key` = #"<div v-for="item in items" :key="item.id">{{ item.name }}</div>"#
+    `102 v-for with index` = #"<div v-for="(item, index) in items" :key="index">{{ index }}: {{ item }}</div>"#
+    `103 v-for object` = #"<div v-for="(value, key) in obj" :key="key">{{ key }}: {{ value }}</div>"#
+    `104 v-for object with index` = #"<div v-for="(value, key, index) in obj" :key="index">{{ index }}. {{ key }}: {{ value }}</div>"#
+    `105 v-for of array` = #"<div v-for="item of items" :key="item">{{ item }}</div>"#
+    `106 v-for of with index` = #"<div v-for="(item, i) of items" :key="i">{{ item }}</div>"#
+    `107 v-for object with index in the text` = #"<div v-for="(value, key, idx) in obj" :key="idx">{{ key }}: {{ value }}: {{ idx }}</div>"#
+    `108 v-for directive` = #"<div v-for="item in items"></div>"#
+    `109 v-for with index, no key` = #"<div v-for="(item, index) in items"></div>"#
+    `110 v-for with key and index` = #"<div v-for="(value, key, index) in object"></div>"#
+    `111 v-for with of keyword` = #"<div v-for="item of items"></div>"#
+  }
+  `2 Destructuring` {
+    `201 v-for with destructure` = #"<div v-for="{ id, name } in items" :key="id">{{ name }}</div>"#
+    `202 v-for with nested destructure` = #"<div v-for="{ user: { name } } in items" :key="name">{{ name }}</div>"#
+    `203 v-for with rest` = #"<div v-for="{ id, ...rest } in items" :key="id">{{ rest }}</div>"#
+    `204 v-for with destructuring` = #"<div v-for="{ id, name } in items"></div>"#
+    `205 v-for with array destructuring` = #"<div v-for="[a, b] in items"></div>"#
+    `206 v-for with nested destructuring` = #"<div v-for="{ nested: { value } } in items"></div>"#
+    `207 v-for with default value` = #"<div v-for="{ id = 0 } in items"></div>"#
+    `208 v-for with rest operator` = #"<div v-for="{ id, ...rest } in items"></div>"#
+  }
+  `3 Sources` {
+    `301 v-for range` = #"<div v-for="n in 10" :key="n">{{ n }}</div>"#
+    `302 v-for range with dynamic prop and no children` = #"<div v-for="n in 10" :prop="val" />"#
+    `303 v-for with method call` = #"<div v-for="item in getItems()" :key="item.id">{{ item }}</div>"#
+    `304 v-for with computed` = #"<div v-for="item in filteredItems" :key="item.id">{{ item }}</div>"#
+    `305 v-for with filter` = #"<div v-for="item in items.filter(i => i.active)" :key="item.id">{{ item }}</div>"#
+    `306 v-for with nested property` = #"<div v-for="item in state.list.items" :key="item.id">{{ item }}</div>"#
+    `307 v-for over object keys` = #"<div v-for="key in Object.keys(obj)" :key="key">{{ key }}</div>"#
+    `308 v-for with optional chaining source` = #"<div v-for="item in state.items?.list" :key="item.id">{{ item.name }}</div>"#
+    `309 v-for with range` = #"<div v-for="n in 10"></div>"#
+    `310 v-for with method call, no key` = #"<div v-for="item in getItems()"></div>"#
+    `311 v-for with computed source` = #"<div v-for="item in filteredItems"></div>"#
+    `312 v-for with chained methods` = #"<div v-for="item in items.filter(x => x.active)"></div>"#
+    `313 v-for with inline array` = #"<div v-for="item in [1, 2, 3]"></div>"#
+    `314 v-for with inline object` = #"<div v-for="(value, key) in { a: 1, b: 2 }"></div>"#
+  }
+  `4 On template` {
+    `401 v-for on template` = #"<template v-for="item in items" :key="item.id"><div>{{ item.a }}</div><div>{{ item.b }}</div></template>"#
+    `402 v-for on template with nested` = #"<template v-for="item in items" :key="item.id"><span>{{ item }}</span></template>"#
+    `403 v-for on template with index` = #"<template v-for="(item, index) in items" :key="item.id"><div>{{ index }}</div><span>{{ item.name }}</span></template>"#
+    `404 v-for on template with the item as text` = #"<template v-for="item in items" :key="item.id"><div>{{ item }}</div></template>"#
+    `405 v-for on template, no key` = #"<template v-for="item in items"><div>{{ item }}</div></template>"#
+  }
+  `5 Components and nesting` {
+    `501 v-for with dynamic prop and no children` = #"<div v-for="(_, i) in ary" :prop="val" />"#
+    `502 v-for on component` = #"<MyComponent v-for="item in items" :key="item.id" :item="item" />"#
+    `503 v-for on component with content` = #"<MyComponent v-for="item in items" :key="item.id">{{ item.name }}</MyComponent>"#
+    `504 nested v-for` = #"<div v-for="row in rows" :key="row.id"><span v-for="cell in row.cells" :key="cell.id">{{ cell }}</span></div>"#
+  }
+  `6 With v-if` {
+    `601 v-for with v-if` = #"<div v-for="item in items" :key="item.id" v-if="item.active">{{ item.name }}</div>"#
+    `602 template v-for with v-if inside` = #"<template v-for="item in items" :key="item.id"><div v-if="item.show">{{ item.name }}</div></template>"#
+    `603 v-if inside v-for on template` = #"<template v-for="item in items" :key="item.id"><div v-if="item.show">{{ item }}</div></template>"#
+  }
+  `7 Keys` {
+    `701 v-for with key attribute` = #"<div v-for="item in items" :key="item.id"></div>"#
+    `702 v-for with static key` = #"<div v-for="item in items" key="static"></div>"#
+    `703 v-for template key placement` = #"<template v-for="item in items" :key="item.id"><div></div></template>"#
+  }
+  `9 Errors` {
+    `901 v-for missing expression` = "<div v-for></div>"
+    `902 v-for malformed expression` = #"<div v-for="item"></div>"#
+    `903 v-for missing in/of` = #"<div v-for="item items"></div>"#
+    `904 v-for missing alias` = #"<div v-for="in items"></div>"#
+    `905 v-for missing iterator` = #"<div v-for="item in"></div>"#
+    `906 v-for with string default value` = #"<div v-for="{ id, name = "default" } in items" :key="id">{{ name }}</div>"#
+    `907 v-for template key on child` = #"<template v-for="item in items"><div :key="item.id"></div></template>"#
+  }
+}

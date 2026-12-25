@@ -1,0 +1,62 @@
+/// The inputs of one topic, in groups.
+///
+/// The file name is a position and the topic, such as `03-v-if.pkl`. A group has
+/// a number and a title. A case has a three-digit number and a name, and the number
+/// starts with the number of the group:
+///
+///     groups {
+///       `2 Chains` {
+///         `201 v-if with v-else` = #"<p v-if="a" /><p v-else />"#
+///       }
+///     }
+///
+/// Other files and projects refer to a case as `v-if-201`, so a number keeps its
+/// case. Add a case at the end of its group. Group 9 has the inputs that at least
+/// one of the official tools rejects.
+open module vue.spec.Topic
+
+import "pkl:reflect"
+
+/// A case is a plain string, or an object with `input` and more.
+groups: Dynamic
+
+/// The properties a case can have besides `input`.
+hidden fields: Set<String> = Set("options")
+
+/// The options a case can set.
+hidden optionNames: Set<String> = Set()
+
+hidden topic: String = reflect.Module(module).name.replaceFirst(Regex(#"^\d+-"#), "")
+
+class Case {
+  hidden key: String(matches(Regex(#"[1-9]\d\d \S.*"#)))
+  hidden parent: String(matches(Regex(#"[1-9] \S.*"#)), take(1) == key.take(1))
+
+  id: String
+  group: String = parent.drop(2)
+  name: String = key.drop(4)
+  input: String
+
+  /// Other files that `input` imports, by name.
+  files: Map<String, String>?
+  options: Map<String, Boolean>?
+}
+
+/// The cases as other files and the JSON see them.
+hidden cases: List<Case>(isDistinctBy((item) -> item.id)) =
+  groups.toMap().entries.flatMap((group) ->
+    group.value.toMap().entries.map((entry) ->
+      let (given = if (entry.value is String) Map("input", entry.value) else only(entry.value, fields.add("input")))
+        new Case {
+          parent = group.key
+          key = entry.key
+          id = "\(topic)-\(entry.key.take(3))"
+          input = given["input"]
+          files = given.getOrNull("files")?.toMap()
+          options = given.getOrNull("options").ifNonNull((options) -> only(options, optionNames))
+        }))
+
+/// The properties of `value`, which can only have some of `names`.
+local function only(value: Dynamic, names: Set<String>): Map<String, Any> =
+  let (others = value.toMap().keys.difference(names))
+    if (others.isEmpty) value.toMap() else throw("Unknown property: \(others.join(", "))")

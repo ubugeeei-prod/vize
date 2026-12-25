@@ -1,0 +1,282 @@
+amends "../../Topic.pkl"
+
+kind = "component"
+
+groups {
+  `1 Generic components` {
+    `101 generic component basic` =
+      #"""
+      <script setup lang="ts" generic="T">
+      defineProps<{
+        items: T[]
+        selected: T
+      }>()
+      </script>
+
+      <template>
+        <div v-for="item in items" :key="String(item)">{{ item }}</div>
+      </template>
+
+      """#
+    `102 generic component with extends` =
+      #"""
+      <script setup lang="ts" generic="T extends string | number">
+      defineProps<{
+        value: T
+        options: T[]
+      }>()
+      </script>
+
+      <template>
+        <select>
+          <option v-for="opt in options" :key="opt" :value="opt">{{ opt }}</option>
+        </select>
+      </template>
+
+      """#
+    `103 generic component with multiple type params` =
+      #"""
+      <script setup lang="ts" generic="T extends object, K extends keyof T">
+      defineProps<{
+        items: T[]
+        keyField: K
+      }>()
+      </script>
+
+      <template>
+        <div v-for="item in items" :key="String(item[keyField])">{{ item }}</div>
+      </template>
+
+      """#
+    `104 generic component with complex constraint` =
+      #"""
+      <script setup lang="ts" generic="FormShape extends object">
+      import { ref } from 'vue'
+
+      defineProps<{
+        initialState: FormShape
+        onSubmit: (data: FormShape) => void
+      }>()
+
+      const formData = ref<FormShape | null>(null)
+      </script>
+
+      <template>
+        <form @submit.prevent>
+          <slot :data="formData" />
+        </form>
+      </template>
+
+      """#
+    `105 generic component with default type` =
+      #"""
+      <script setup lang="ts" generic="T = string">
+      defineProps<{
+        value: T
+      }>()
+      </script>
+
+      <template>
+        <div>{{ value }}</div>
+      </template>
+
+      """#
+    `106 script setup generic` =
+      #"""
+      <script setup lang="ts" generic="T extends string | number">
+      defineProps<{ value: T; list: T[] }>()
+      </script>
+
+      <template>
+        <div>{{ value }}</div>
+      </template>
+
+      """#
+    `107 script setup generic multiple params` =
+      #"""
+      <script setup lang="ts" generic="T, U extends keyof T">
+      defineProps<{ obj: T; key: U }>()
+      </script>
+
+      <template>
+        <div>{{ key }}</div>
+      </template>
+
+      """#
+  }
+  `2 Types in the script` {
+    `201 interface with callback function type` =
+      #"""
+      <script setup lang="ts">
+      interface Props {
+        refreshMethod: (loaded: Function) => Promise<void> | void;
+      }
+      const props = defineProps<Props>();
+      </script>
+
+      <template>
+        <div @click="props.refreshMethod(() => {})">Refresh</div>
+      </template>
+
+      """#
+    `202 interface with async callback` =
+      #"""
+      <script setup lang="ts">
+      interface Props {
+        onSubmit: (data: FormData) => Promise<void>;
+        onError?: (error: Error) => void;
+      }
+      defineProps<Props>();
+      </script>
+
+      <template>
+        <form>Submit</form>
+      </template>
+
+      """#
+    `203 multiline union type definition` =
+      #"""
+      <script setup lang="ts">
+      type ButtonVariant =
+        | { type: 'link'; href: string }
+        | { type: 'button'; onClick: () => void };
+
+      const variant: ButtonVariant = { type: 'link', href: '/home' };
+      </script>
+
+      <template>
+        <div>{{ variant.type }}</div>
+      </template>
+
+      """#
+    `204 multiline intersection type definition` =
+      #"""
+      <script setup lang="ts">
+      type Combined =
+        & { name: string }
+        & { age: number };
+
+      const data: Combined = { name: 'test', age: 10 };
+      </script>
+
+      <template>
+        <div>{{ data.name }} - {{ data.age }}</div>
+      </template>
+
+      """#
+    `205 multiline string union type definition` =
+      #"""
+      <script setup lang="ts">
+      type Status =
+        | 'loading'
+        | 'success'
+        | 'error';
+
+      const status: Status = 'loading';
+      </script>
+
+      <template>
+        <div>{{ status }}</div>
+      </template>
+
+      """#
+    `206 type comparison should not be stripped` =
+      ##"""
+      <script setup>
+      const props = defineProps(['type'])
+      const isButton = props.type === 'button'
+      const isLink = props.type !== 'link'
+      </script>
+
+      <template>
+        <button v-if="isButton">Button</button>
+        <a v-else-if="!isLink" href="#">Link</a>
+      </template>
+
+      """##
+    `207 type keyword in conditional` =
+      #"""
+      <script setup lang="ts">
+      interface Item {
+        type: string;
+        value: number;
+      }
+      const props = defineProps<{ item: Item }>()
+      </script>
+
+      <template>
+        <div v-if="item.type === 'special'">{{ item.value }}</div>
+      </template>
+
+      """#
+    `208 generic function call should be stripped` =
+      #"""
+      <script setup lang="ts">
+      import { useStore } from 'vuex'
+
+      interface RootState {
+        count: number
+      }
+
+      const store = useStore<RootState>()
+      </script>
+
+      <template>
+        <div>{{ store.state.count }}</div>
+      </template>
+
+      """#
+    `209 ref with generic type should be stripped` =
+      #"""
+      <script setup lang="ts">
+      import { ref } from 'vue'
+
+      interface User {
+        name: string
+        age: number
+      }
+
+      const user = ref<User | null>(null)
+      const users = ref<User[]>([])
+      </script>
+
+      <template>
+        <div v-if="user">{{ user.name }}</div>
+      </template>
+
+      """#
+  }
+  `3 Types in the template` {
+    `301 arrow function with typed parameters in template` =
+      #"""
+      <script setup lang="ts">
+      import { ref } from 'vue'
+      const items = ref([1, 2, 3])
+      </script>
+
+      <template>
+        <div>
+          {{ items.filter((x: number) => x > 1) }}
+        </div>
+      </template>
+
+      """#
+    `302 callback with typed parameters` =
+      #"""
+      <script setup lang="ts">
+      interface Item {
+        id: number
+        name: string
+      }
+      const items: Item[] = []
+      </script>
+
+      <template>
+        <div>
+          {{ items.map((item: Item) => item.name).join(', ') }}
+        </div>
+      </template>
+
+      """#
+  }
+}

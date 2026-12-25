@@ -1,0 +1,679 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/01-syntax/05-element.pkl")
+
+results {
+  // empty div
+  // <div></div>
+  `element-101` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+
+  // self-closing div
+  // <div />
+  `element-102` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+
+  // self closing
+  // <div/>after
+  `element-103` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--[--><div></div>after<!--]-->`)
+      }
+      """
+  }
+
+  // semantic elements
+  // <article><header></header><main></main><footer></footer></article>
+  `element-104` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<article${_ssrRenderAttrs(_attrs)}><header></header><main></main><footer></footer></article>`)
+      }
+      """#
+  }
+
+  // heading elements h1-h6
+  // <h1></h1><h2></h2><h3></h3><h4></h4><h5></h5><h6></h6>
+  `element-105` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--[--><h1></h1><h2></h2><h3></h3><h4></h4><h5></h5><h6></h6><!--]-->`)
+      }
+      """
+  }
+
+  // input element
+  // <input>
+  `element-201` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<input${_ssrRenderAttrs(_attrs)}>`)
+      }
+      """#
+  }
+
+  // br element
+  // <br>
+  `element-202` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<br${_ssrRenderAttrs(_attrs)}>`)
+      }
+      """#
+  }
+
+  // img element
+  // <img src="test.png">
+  `element-203` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<img${_ssrRenderAttrs(_mergeProps({ src: "test.png" }, _attrs))}>`)
+      }
+      """#
+  }
+
+  // hr element
+  // <hr>
+  `element-204` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<hr${_ssrRenderAttrs(_attrs)}>`)
+      }
+      """#
+  }
+
+  // void element - img
+  // <img>
+  `element-205` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<img${_ssrRenderAttrs(_attrs)}>`)
+      }
+      """#
+  }
+
+  // nested elements
+  // <div><span>text</span></div>
+  `element-301` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}><span>text</span></div>`)
+      }
+      """#
+  }
+
+  // deeply nested
+  // <div><p><span>deep</span></p></div>
+  `element-302` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}><p><span>deep</span></p></div>`)
+      }
+      """#
+  }
+
+  // multiple children
+  // <div><span></span><p></p></div>
+  `element-303` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}><span></span><p></p></div>`)
+      }
+      """#
+  }
+
+  // mixed children types
+  // <div>text<span>element</span>{{ interp }}</div>
+  `element-304` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>text<span>element</span>${
+          _ssrInterpolate(_ctx.interp)
+        }</div>`)
+      }
+      """#
+  }
+
+  // nested elements without text
+  // <div><span></span></div>
+  `element-305` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}><span></span></div>`)
+      }
+      """#
+  }
+
+  // deeply nested elements
+  // <div><p><span><a></a></span></p></div>
+  `element-306` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}><p><span><a></a></span></p></div>`)
+      }
+      """#
+  }
+
+  // sibling elements
+  // <div></div><span></span>
+  `element-307` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--[--><div></div><span></span><!--]-->`)
+      }
+      """
+  }
+
+  // table elements
+  // <table><thead><tr><th></th></tr></thead><tbody><tr><td></td></tr></tbody></table>
+  `element-308` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<table${_ssrRenderAttrs(_attrs)}><thead><tr><th></th></tr></thead><tbody><tr><td></td></tr></tbody></table>`)
+      }
+      """#
+  }
+
+  // list elements
+  // <ul><li>item</li></ul>
+  `element-309` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<ul${_ssrRenderAttrs(_attrs)}><li>item</li></ul>`)
+      }
+      """#
+  }
+
+  // element with text
+  // <div>hello</div>
+  `element-401` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}>hello</div>`)
+      }
+      """#
+  }
+
+  // element with interpolation
+  // <div>{{ msg }}</div>
+  `element-402` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(_ctx.msg)
+        }</div>`)
+      }
+      """#
+  }
+
+  // element with mixed content
+  // <div>Hello {{ name }}!</div>
+  `element-403` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>Hello ${
+          _ssrInterpolate(_ctx.name)
+        }!</div>`)
+      }
+      """#
+  }
+
+  // multiple interpolations
+  // <div>{{ a }} and {{ b }}</div>
+  `element-404` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(_ctx.a)
+        } and ${
+          _ssrInterpolate(_ctx.b)
+        }</div>`)
+      }
+      """#
+  }
+
+  // text around interpolation
+  // <div>Hello {{ name }}, count is {{ count }}</div>
+  `element-405` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>Hello ${
+          _ssrInterpolate(_ctx.name)
+        }, count is ${
+          _ssrInterpolate(_ctx.count)
+        }</div>`)
+      }
+      """#
+  }
+
+  // textarea with text
+  // <textarea>hello</textarea>
+  `element-406` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<textarea${
+          _ssrRenderAttrs(_temp0 = _attrs, "textarea")
+        }>${
+          _ssrInterpolate(("value" in _temp0) ? _temp0.value : "hello")
+        }</textarea>`)
+      }
+      """#
+  }
+
+  // element with dynamic children
+  // <div><span>{{ a }}</span><span>{{ b }}</span></div>
+  `element-407` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }><span>${
+          _ssrInterpolate(_ctx.a)
+        }</span><span>${
+          _ssrInterpolate(_ctx.b)
+        }</span></div>`)
+      }
+      """#
+  }
+
+  // element with interpolation child
+  // <div>{{ message }}</div>
+  `element-408` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(_ctx.message)
+        }</div>`)
+      }
+      """#
+  }
+
+  // element with mixed children
+  // <div>text {{ message }} more text</div>
+  `element-409` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>text ${
+          _ssrInterpolate(_ctx.message)
+        } more text</div>`)
+      }
+      """#
+  }
+
+  // pre element
+  // <pre>  preserved  whitespace  </pre>
+  `element-410` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<pre${_ssrRenderAttrs(_attrs)}>  preserved  whitespace  </pre>`)
+      }
+      """#
+  }
+
+  // textarea element
+  // <textarea>text content</textarea>
+  `element-411` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        let _temp0
+
+        _push(`<textarea${
+          _ssrRenderAttrs(_temp0 = _attrs, "textarea")
+        }>${
+          _ssrInterpolate(("value" in _temp0) ? _temp0.value : "text content")
+        }</textarea>`)
+      }
+      """#
+  }
+
+  // svg element
+  // <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40"/></svg>
+  `element-501` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<svg${_ssrRenderAttrs(_mergeProps({ viewBox: "0 0 100 100" }, _attrs))}><circle cx="50" cy="50" r="40"></circle></svg>`)
+      }
+      """#
+  }
+
+  // svg with namespace
+  // <svg xmlns="http://www.w3.org/2000/svg"><rect width="100" height="100"/></svg>
+  `element-502` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<svg${_ssrRenderAttrs(_mergeProps({ xmlns: "http://www.w3.org/2000/svg" }, _attrs))}><rect width="100" height="100"></rect></svg>`)
+      }
+      """#
+  }
+
+  // svg path element
+  // <svg viewBox="0 0 10 10"><path d="M0 0h10v10z"></path></svg>
+  `element-503` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<svg${_ssrRenderAttrs(_mergeProps({ viewBox: "0 0 10 10" }, _attrs))}><path d="M0 0h10v10z"></path></svg>`)
+      }
+      """#
+  }
+
+  // math element
+  // <math><mi>x</mi></math>
+  `element-504` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<math${_ssrRenderAttrs(_attrs)}><mi>x</mi></math>`)
+      }
+      """#
+  }
+
+  // SVG element without attributes
+  // <svg><circle></circle></svg>
+  `element-505` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<svg${_ssrRenderAttrs(_attrs)}><circle></circle></svg>`)
+      }
+      """#
+  }
+
+  // SVG with attributes
+  // <svg width="100" height="100"><circle cx="50" cy="50" r="40"></circle></svg>
+  `element-506` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<svg${_ssrRenderAttrs(_mergeProps({
+          width: "100",
+          height: "100"
+        }, _attrs))}><circle cx="50" cy="50" r="40"></circle></svg>`)
+      }
+      """#
+  }
+
+  // template with text and element
+  // <template>hello<span>world</span></template>
+  `element-601` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<template${_ssrRenderAttrs(_attrs)}>hello<span>world</span></template>`)
+      }
+      """#
+  }
+
+  // template element
+  // <template><div>content</div></template>
+  `element-602` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<template${_ssrRenderAttrs(_attrs)}><div>content</div></template>`)
+      }
+      """#
+  }
+
+  // template element with v-if
+  // <template v-if="show"></template>
+  `element-603` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (_ctx.show) {
+          _push(`<!--[--><!--]-->`)
+        } else {
+          _push(`<!---->`)
+        }
+      }
+      """
+  }
+
+  // invalid tag name starting with digit
+  // <1div></1div>
+  `element-701` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<!--[-->&lt;1div&gt;<!--1div--><!--]-->`)
+      }
+      """
+  }
+
+  // unexpected end tag void element
+  // <input></input>
+  `element-702` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<input${_ssrRenderAttrs(_attrs)}>`)
+      }
+      """#
+  }
+
+  // missing end tag
+  // <div>
+  `element-901` {
+    errors {
+      new {
+        code = "X_MISSING_END_TAG"
+        message = "Element is missing end tag."
+        start = 0
+        end = 0
+      }
+    }
+  }
+
+  // missing nested end tag
+  // <div><span></div>
+  `element-902` {
+    errors {
+      new {
+        code = "X_MISSING_END_TAG"
+        message = "Element is missing end tag."
+        start = 5
+        end = 5
+      }
+    }
+  }
+
+  // missing multiple end tags
+  // <div><span><p>
+  `element-903` {
+    errors {
+      new {
+        code = "X_MISSING_END_TAG"
+        message = "Element is missing end tag."
+        start = 11
+        end = 11
+      }
+      new {
+        code = "X_MISSING_END_TAG"
+        message = "Element is missing end tag."
+        start = 5
+        end = 5
+      }
+      new {
+        code = "X_MISSING_END_TAG"
+        message = "Element is missing end tag."
+        start = 0
+        end = 0
+      }
+    }
+  }
+
+  // wrong end tag
+  // <div></span>
+  `element-904` {
+    errors {
+      new {
+        code = "X_INVALID_END_TAG"
+        message = "Invalid end tag."
+        start = 5
+        end = 5
+      }
+      new {
+        code = "X_MISSING_END_TAG"
+        message = "Element is missing end tag."
+        start = 0
+        end = 0
+      }
+    }
+  }
+
+  // invalid tag name starting with slash
+  // </>
+  `element-905` {
+    errors {
+      new {
+        code = "MISSING_END_TAG_NAME"
+        message = "End tag name was expected."
+        start = 2
+        end = 2
+      }
+    }
+  }
+}

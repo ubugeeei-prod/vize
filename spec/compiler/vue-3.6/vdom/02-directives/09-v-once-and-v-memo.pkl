@@ -1,0 +1,71 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../vue-3.5/vdom/02-directives/09-v-once-and-v-memo.pkl"
+
+results {
+  // v-memo in v-for
+  // <div v-for="item in items" :key="item.id" v-memo="[item.selected]">{{ item.name }}</div>
+  `v-once-and-v-memo-205` = new Dynamic {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, isMemoSame as _isMemoSame, withMemo as _withMemo } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item, __, ___, _cached) => {
+          const _memo = ([item.selected])
+          if (_cached && _cached.el && _cached.key === (item.id) && _isMemoSame(_cached, _memo)) return _cached
+          const _item = (_openBlock(), _createElementBlock("div", {
+            key: item.id
+          }, [
+            _createTextVNode(_toDisplayString(item.name), 1 /* TEXT */)
+          ]))
+          _item.memo = _memo
+          return _item
+        }, _cache, 0), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-memo with complex expression
+  // <div v-for="item in items" :key="item.id" v-memo="[item.id === selected]">{{ item.name }}</div>
+  `v-once-and-v-memo-206` = new Dynamic {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, isMemoSame as _isMemoSame, withMemo as _withMemo } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item, __, ___, _cached) => {
+          const _memo = ([item.id === _ctx.selected])
+          if (_cached && _cached.el && _cached.key === (item.id) && _isMemoSame(_cached, _memo)) return _cached
+          const _item = (_openBlock(), _createElementBlock("div", {
+            key: item.id
+          }, [
+            _createTextVNode(_toDisplayString(item.name), 1 /* TEXT */)
+          ]))
+          _item.memo = _memo
+          return _item
+        }, _cache, 0), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-memo with v-for
+  // <div v-for="item in items" :key="item.id" v-memo="[item.selected]"></div>
+  `v-once-and-v-memo-214` = new Dynamic {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, isMemoSame as _isMemoSame, withMemo as _withMemo } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item, __, ___, _cached) => {
+          const _memo = ([item.selected])
+          if (_cached && _cached.el && _cached.key === (item.id) && _isMemoSame(_cached, _memo)) return _cached
+          const _item = (_openBlock(), _createElementBlock("div", {
+            key: item.id
+          }))
+          _item.memo = _memo
+          return _item
+        }, _cache, 0), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+}

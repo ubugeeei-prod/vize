@@ -1,0 +1,2 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../vue-3.5/vdom/05-sfc/02-script-setup.pkl"

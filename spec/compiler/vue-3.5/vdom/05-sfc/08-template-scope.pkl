@@ -1,0 +1,771 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/05-sfc/08-template-scope.pkl")
+
+results {
+  // v-for with imported values should use _unref
+  `template-scope-101` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { unref as _unref, renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString } from "vue"
+
+      import { PRESETS } from './constants'
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        setup(__props) {
+
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_unref(PRESETS), (preset) => {
+          return (_openBlock(), _createElementBlock("div", {
+            key: preset.name
+          }, _toDisplayString(preset.label), 1 /* TEXT */))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      PRESETS = "setup-maybe-ref"
+    }
+  }
+
+  // v-for with multiple imported values
+  `template-scope-102` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { unref as _unref, renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString, createElementVNode as _createElementVNode } from "vue"
+
+      import { ITEMS, CATEGORIES } from './data'
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        setup(__props) {
+
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createElementBlock("div", null, [
+          (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_unref(CATEGORIES), (category) => {
+            return (_openBlock(), _createElementBlock("section", {
+              key: category.id
+            }, [
+              _createElementVNode("h2", null, _toDisplayString(category.name), 1 /* TEXT */),
+              _createElementVNode("ul", null, [
+                (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_unref(ITEMS), (item) => {
+                  return (_openBlock(), _createElementBlock("li", {
+                    key: item.id
+                  }, _toDisplayString(item.name), 1 /* TEXT */))
+                }), 128 /* KEYED_FRAGMENT */))
+              ])
+            ]))
+          }), 128 /* KEYED_FRAGMENT */))
+        ]))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      ITEMS = "setup-maybe-ref"
+      CATEGORIES = "setup-maybe-ref"
+    }
+  }
+
+  // v-for with imported and local values
+  `template-scope-103` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { unref as _unref, renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString, createElementVNode as _createElementVNode } from "vue"
+
+      const _hoisted_1 = ["value"]
+
+      import { ref } from 'vue'
+      import { OPTIONS } from './options'
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        setup(__props) {
+
+      const localItems = ref(['a', 'b', 'c'])
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createElementBlock("div", null, [
+          _createElementVNode("select", null, [
+            (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_unref(OPTIONS), (opt) => {
+              return (_openBlock(), _createElementBlock("option", {
+                key: opt.value,
+                value: opt.value
+              }, _toDisplayString(opt.label), 9 /* TEXT, PROPS */, _hoisted_1))
+            }), 128 /* KEYED_FRAGMENT */))
+          ]),
+          _createElementVNode("ul", null, [
+            (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(localItems.value, (item) => {
+              return (_openBlock(), _createElementBlock("li", { key: item }, _toDisplayString(item), 1 /* TEXT */))
+            }), 128 /* KEYED_FRAGMENT */))
+          ])
+        ]))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      ref = "setup-const"
+      OPTIONS = "setup-maybe-ref"
+      localItems = "setup-ref"
+    }
+  }
+
+  // dynamic slot outlet name in loop
+  `template-scope-104` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, renderSlot as _renderSlot } from "vue"
+
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+      const tabs = [
+        { key: 'basic', label: 'Basic' },
+        { key: 'parts', label: 'Parts' },
+      ]
+
+      return (_ctx, _cache) => {
+        return (_openBlock(), _createElementBlock("div", null, [
+          (_openBlock(), _createElementBlock(_Fragment, null, _renderList(tabs, (tab) => {
+            return _renderSlot(_ctx.$slots, tab.key, { tab: tab }, undefined, undefined, tab.key)
+          }), 64 /* STABLE_FRAGMENT */))
+        ]))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      tabs = "setup-const"
+    }
+  }
+
+  // v for template else interpolation wraps text vnode
+  `template-scope-105` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString, createCommentVNode as _createCommentVNode, createTextVNode as _createTextVNode } from "vue"
+
+      const _hoisted_1 = { key: 0 }
+
+      const name = 'paper'
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+      function splitByQuery(name) {
+        return [{ text: name, match: false }]
+      }
+
+      return (_ctx, _cache) => {
+        return (_openBlock(), _createElementBlock("p", null, [
+          (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(splitByQuery(name), (seg, i) => {
+            return (_openBlock(), _createElementBlock(_Fragment, { key: i }, [
+              (seg.match)
+                ? (_openBlock(), _createElementBlock("mark", _hoisted_1, _toDisplayString(seg.text), 1 /* TEXT */))
+                : (_openBlock(), _createElementBlock(_Fragment, { key: 1 }, [
+                    _createTextVNode(_toDisplayString(seg.text), 1 /* TEXT */)
+                  ], 64 /* STABLE_FRAGMENT */))
+            ], 64 /* STABLE_FRAGMENT */))
+          }), 128 /* KEYED_FRAGMENT */))
+        ]))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      splitByQuery = "setup-const"
+      name = "literal-const"
+    }
+  }
+
+  // v-for with v-click-outside
+  `template-scope-106` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, resolveDirective as _resolveDirective, withDirectives as _withDirectives } from "vue"
+
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+      const items = ref([{ id: 1, name: 'Item 1' }])
+      function closeItem(id) {
+        console.log('close', id)
+      }
+
+      return (_ctx, _cache) => {
+        const _directive_click_outside = _resolveDirective("click-outside")
+
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(items.value, (item) => {
+          return _withDirectives((_openBlock(), _createElementBlock("div", {
+            key: item.id
+          }, [
+            _createTextVNode(_toDisplayString(item.name), 1 /* TEXT */)
+          ])), [
+            [_directive_click_outside, () => closeItem(item.id)]
+          ])
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      items = "setup-ref"
+      closeItem = "setup-const"
+    }
+  }
+
+  // v-for with custom directive on element
+  `template-scope-107` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, resolveDirective as _resolveDirective, withDirectives as _withDirectives } from "vue"
+
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+      const list = [1, 2, 3]
+
+      return (_ctx, _cache) => {
+        const _directive_focus = _resolveDirective("focus")
+
+        return (_openBlock(), _createElementBlock(_Fragment, null, _renderList(list, (n) => {
+          return _withDirectives((_openBlock(), _createElementBlock("span", { key: n }, [
+            _createTextVNode(_toDisplayString(n), 1 /* TEXT */)
+          ])), [
+            [_directive_focus]
+          ])
+        }), 64 /* STABLE_FRAGMENT */))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      list = "setup-const"
+    }
+  }
+
+  // v-slot with hyphenated name
+  `template-scope-201` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      import DataTable from './DataTable.vue'
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+
+      return (_ctx, _cache) => {
+        return (_openBlock(), _createBlock(DataTable, null, {
+          "item-header": _withCtx(({ item }) => [
+            _createElementVNode("span", null, _toDisplayString(item.title), 1 /* TEXT */)
+          ]),
+          _: 1 /* STABLE */
+        }))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      DataTable = "setup-const"
+    }
+  }
+
+  // v-slot with multiple hyphenated names
+  `template-scope-202` {
+    code =
+      #"""
+      import { createTextVNode as _createTextVNode, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      import Card from './Card.vue'
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+
+      return (_ctx, _cache) => {
+        return (_openBlock(), _createBlock(Card, null, {
+          "card-header": _withCtx(() => [...(_cache[0] || (_cache[0] = [
+            _createTextVNode("Header", -1 /* CACHED */)
+          ]))]),
+          "card-body": _withCtx(() => [...(_cache[1] || (_cache[1] = [
+            _createTextVNode("Body", -1 /* CACHED */)
+          ]))]),
+          "card-footer": _withCtx(() => [...(_cache[2] || (_cache[2] = [
+            _createTextVNode("Footer", -1 /* CACHED */)
+          ]))]),
+          _: 1 /* STABLE */
+        }))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      Card = "setup-const"
+    }
+  }
+
+  // v-slot mixed hyphenated and regular names
+  `template-scope-203` {
+    code =
+      #"""
+      import { createTextVNode as _createTextVNode, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      import Layout from './Layout.vue'
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+
+      return (_ctx, _cache) => {
+        return (_openBlock(), _createBlock(Layout, null, {
+          header: _withCtx(() => [...(_cache[0] || (_cache[0] = [
+            _createTextVNode("Regular", -1 /* CACHED */)
+          ]))]),
+          "main-content": _withCtx(() => [...(_cache[1] || (_cache[1] = [
+            _createTextVNode("Hyphenated", -1 /* CACHED */)
+          ]))]),
+          footer: _withCtx(() => [...(_cache[2] || (_cache[2] = [
+            _createTextVNode("Regular Again", -1 /* CACHED */)
+          ]))]),
+          _: 1 /* STABLE */
+        }))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      Layout = "setup-const"
+    }
+  }
+
+  // v-if slot outlet with v-else
+  `template-scope-204` {
+    code =
+      #"""
+      import { renderSlot as _renderSlot, createCommentVNode as _createCommentVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+      const showing = ref(false)
+
+      return (_ctx, _cache) => {
+        return (_openBlock(), _createElementBlock("div", null, [
+          (showing.value)
+            ? _renderSlot(_ctx.$slots, "default", {}, undefined, undefined, 0)
+            : _renderSlot(_ctx.$slots, "fallback", {}, undefined, undefined, 1)
+        ]))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      showing = "setup-ref"
+    }
+  }
+
+  // dynamic component with v-slot destructure
+  `template-scope-205` {
+    code =
+      #"""
+      import { resolveDynamicComponent as _resolveDynamicComponent, openBlock as _openBlock, createBlock as _createBlock, unref as _unref, withCtx as _withCtx } from "vue"
+
+      import { RouterView } from 'vue-router'
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+
+      return (_ctx, _cache) => {
+        return (_openBlock(), _createBlock(_unref(RouterView), null, {
+          default: _withCtx(({ Component }) => [
+            (_openBlock(), _createBlock(_resolveDynamicComponent(Component)))
+          ]),
+          _: 1 /* STABLE */
+        }))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      RouterView = "setup-maybe-ref"
+    }
+  }
+
+  // button component with many typed props
+  `template-scope-301` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { renderSlot as _renderSlot, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      const _hoisted_1 = ["disabled"]
+
+      interface Props {
+        outlined?: boolean;
+        isWide?: boolean;
+        mini?: boolean;
+        disabled?: boolean;
+        on?: Object;
+        height?: number | string;
+        color?: string;
+      }
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        props: {
+          outlined: { type: Boolean, required: false, default: false },
+          isWide: { type: Boolean, required: false, default: false },
+          mini: { type: Boolean, required: false },
+          disabled: { type: Boolean, required: false, default: false },
+          on: { type: Object, required: false, default: undefined },
+          height: { type: [Number, String], required: false, default: '2rem' },
+          color: { type: String, required: false, default: 'primary' }
+        },
+        setup(__props: any) {
+
+
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createElementBlock("button", { disabled: __props.disabled }, [
+          _renderSlot(_ctx.$slots, "default")
+        ], 8 /* PROPS */, _hoisted_1))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      outlined = "props"
+      isWide = "props"
+      mini = "props"
+      disabled = "props"
+      on = "props"
+      height = "props"
+      color = "props"
+    }
+  }
+
+  // button component with a typed handler
+  `template-scope-302` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { toDisplayString as _toDisplayString, withModifiers as _withModifiers, normalizeClass as _normalizeClass, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      const _hoisted_1 = ["disabled"]
+
+      import { computed } from 'vue';
+
+      interface GuidanceProgressFormInput {
+        progressLap: number;
+        originalProgressLap: number;
+        progressUnit: { value: string };
+      }
+
+      interface Props {
+        guidanceProgress: GuidanceProgressFormInput;
+        disabled?: boolean;
+        readonly?: boolean;
+      }
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        props: {
+          guidanceProgress: { type: Object, required: true },
+          disabled: { type: Boolean, required: false },
+          readonly: { type: Boolean, required: false }
+        },
+        setup(__props: any) {
+
+      const props = __props;
+
+      const lapClass = computed(() => `lap-${props.guidanceProgress.progressLap}`);
+      const isChangedProgressLap = computed(
+        () => props.guidanceProgress.progressLap !== props.guidanceProgress.originalProgressLap
+      );
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createElementBlock("button", {
+          class: _normalizeClass([{ disabled: __props.disabled }, lapClass.value]),
+          disabled: __props.disabled,
+          onClick: _cache[0] || (_cache[0] = _withModifiers(() => {}, ["prevent"]))
+        }, _toDisplayString(__props.guidanceProgress.progressUnit.value), 11 /* TEXT, CLASS, PROPS */, _hoisted_1))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      computed = "setup-const"
+      props = "setup-reactive-const"
+      lapClass = "setup-ref"
+      isChangedProgressLap = "setup-ref"
+      guidanceProgress = "props"
+      disabled = "props"
+      readonly = "props"
+    }
+  }
+
+  // imported custom directive binding in script setup
+  `template-scope-303` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { unref as _unref, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      import { vElementHover } from '@vueuse/components'
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        setup(__props) {
+
+
+      return (_ctx: any,_cache: any) => {
+        return _withDirectives((_openBlock(), _createElementBlock("div", null, null, 512 /* NEED_PATCH */)), [
+          [_unref(vElementHover), () => {}]
+        ])
+      }
+      }
+
+      })
+      """#
+    bindings {
+      vElementHover = "setup-maybe-ref"
+    }
+  }
+
+  // v-if with custom directive on element
+  `template-scope-304` {
+    code =
+      #"""
+      import { createTextVNode as _createTextVNode, resolveDirective as _resolveDirective, openBlock as _openBlock, createElementBlock as _createElementBlock, withDirectives as _withDirectives, createCommentVNode as _createCommentVNode } from "vue"
+
+      const _hoisted_1 = { key: 0 }
+
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+      const showHelp = ref(true)
+      const helpText = ref('Help')
+
+      return (_ctx, _cache) => {
+        const _directive_tooltip = _resolveDirective("tooltip")
+
+        return (showHelp.value)
+          ? _withDirectives((_openBlock(), _createElementBlock("button", _hoisted_1, [...(_cache[0] || (_cache[0] = [
+              _createTextVNode("Help", -1 /* CACHED */)
+            ]))])), [
+              [
+                _directive_tooltip,
+                helpText.value,
+                void 0,
+                { noDelay: true }
+              ]
+            ])
+          : _createCommentVNode("v-if", true)
+      }
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      showHelp = "setup-ref"
+      helpText = "setup-ref"
+    }
+  }
+
+  // transition inside v-if should use builtin
+  `template-scope-305` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, Transition as _Transition, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+      const show = ref(true)
+
+      return (_ctx, _cache) => {
+        return (show.value)
+          ? (_openBlock(), _createBlock(_Transition, {
+              key: 0,
+              name: "fade"
+            }, {
+              default: _withCtx(() => [...(_cache[0] || (_cache[0] = [
+                _createElementVNode("div", null, "content", -1 /* CACHED */)
+              ]))]),
+              _: 1 /* STABLE */
+            }))
+          : _createCommentVNode("v-if", true)
+      }
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      show = "setup-ref"
+    }
+  }
+
+  // keep-alive inside v-for should use builtin
+  `template-scope-306` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, resolveDynamicComponent as _resolveDynamicComponent, createBlock as _createBlock, KeepAlive as _KeepAlive } from "vue"
+
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+      const tabs = ref([{ id: 1, component: 'TabA' }])
+
+      return (_ctx, _cache) => {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(tabs.value, (tab) => {
+          return (_openBlock(), _createBlock(_KeepAlive, {
+            key: tab.id
+          }, [
+            (_openBlock(), _createBlock(_resolveDynamicComponent(tab.component)))
+          ], 1024 /* DYNAMIC_SLOTS */))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      tabs = "setup-ref"
+    }
+  }
+
+  // hyphenated component name in v-if
+  `template-scope-307` {
+    code =
+      #"""
+      import { createTextVNode as _createTextVNode, resolveComponent as _resolveComponent, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+      const show = ref(true)
+
+      return (_ctx, _cache) => {
+        const _component_router_link = _resolveComponent("router-link")
+
+        return (show.value)
+          ? (_openBlock(), _createBlock(_component_router_link, {
+              key: 0,
+              to: "/"
+            }, {
+              default: _withCtx(() => [...(_cache[0] || (_cache[0] = [
+                _createTextVNode("Home", -1 /* CACHED */)
+              ]))]),
+              _: 1 /* STABLE */
+            }))
+          : _createCommentVNode("v-if", true)
+      }
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      show = "setup-ref"
+    }
+  }
+
+  // hyphenated component in v-if v-else chain
+  `template-scope-308` {
+    code =
+      #"""
+      import { createTextVNode as _createTextVNode, resolveComponent as _resolveComponent, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+      const mode = ref('link')
+
+      return (_ctx, _cache) => {
+        const _component_router_link = _resolveComponent("router-link")
+        const _component_router_view = _resolveComponent("router-view")
+
+        return (mode.value === 'link')
+          ? (_openBlock(), _createBlock(_component_router_link, {
+              key: 0,
+              to: "/"
+            }, {
+              default: _withCtx(() => [...(_cache[0] || (_cache[0] = [
+                _createTextVNode("Link", -1 /* CACHED */)
+              ]))]),
+              _: 1 /* STABLE */
+            }))
+          : (_openBlock(), _createBlock(_component_router_view, { key: 1 }))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      mode = "setup-ref"
+    }
+  }
+}

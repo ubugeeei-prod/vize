@@ -1,0 +1,1018 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/02-directives/02-v-on.pkl")
+
+results {
+  // v-on handler
+  // <button v-on:click="handler"></button>
+  `v-on-101` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_attrs)}></button>`)
+      }
+      """#
+  }
+
+  // v-on shorthand
+  // <button @click="handler"></button>
+  `v-on-102` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_attrs)}></button>`)
+      }
+      """#
+  }
+
+  // inline handler
+  // <button @click="count++"></button>
+  `v-on-103` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_attrs)}></button>`)
+      }
+      """#
+  }
+
+  // inline with statement
+  // <button @click="count = count + 1"></button>
+  `v-on-104` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_attrs)}></button>`)
+      }
+      """#
+  }
+
+  // method call
+  // <button @click="handler()"></button>
+  `v-on-105` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_attrs)}></button>`)
+      }
+      """#
+  }
+
+  // method with args
+  // <button @click="handler(1, 2)"></button>
+  `v-on-106` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_attrs)}></button>`)
+      }
+      """#
+  }
+
+  // sequence expression handler
+  // <button @click="foo(), bar()"></button>
+  `v-on-107` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_attrs)}></button>`)
+      }
+      """#
+  }
+
+  // inline with $event
+  // <button @click="handler($event)"></button>
+  `v-on-108` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_attrs)}></button>`)
+      }
+      """#
+  }
+
+  // inline $event property
+  // <button @click="handler($event.target.value)"></button>
+  `v-on-109` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_attrs)}></button>`)
+      }
+      """#
+  }
+
+  // arrow function with event
+  // <button @click="e => handler(e)"></button>
+  `v-on-110` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_attrs)}></button>`)
+      }
+      """#
+  }
+
+  // arrow function with multiple params
+  // <div @custom="(a, b) => handler(a, b)"></div>
+  `v-on-111` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+
+  // optional chaining call
+  // <button @click="props.onClick?.($event)"></button>
+  `v-on-112` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_attrs)}></button>`)
+      }
+      """#
+  }
+
+  // inline multi-statement handler
+  // <a @click="foo();bar()"></a>
+  `v-on-113` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<a${_ssrRenderAttrs(_attrs)}></a>`)
+      }
+      """#
+  }
+
+  // inline single-statement handler
+  // <a @click="foo()"></a>
+  `v-on-114` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<a${_ssrRenderAttrs(_attrs)}></a>`)
+      }
+      """#
+  }
+
+  // multi-line inline handler
+  // <button @click="hoge();
+  // fuga();
+  // ">Hoge</button>
+  `v-on-115` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_attrs)}>Hoge</button>`)
+      }
+      """#
+  }
+
+  // v-on directive
+  // <div v-on:click="handler"></div>
+  `v-on-116` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+
+  // v-on shorthand on div
+  // <div @click="handler"></div>
+  `v-on-117` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+
+  // v-on multiple statements
+  // <button @click="foo(); bar()"></button>
+  `v-on-118` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_attrs)}></button>`)
+      }
+      """#
+  }
+
+  // v-on arrow function with event
+  // <button @click="(e) => handler(e)"></button>
+  `v-on-119` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_attrs)}></button>`)
+      }
+      """#
+  }
+
+  // inline handler with text
+  // <button @click="count++">click</button>
+  `v-on-120` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_attrs)}>click</button>`)
+      }
+      """#
+  }
+
+  // handler with event
+  // <button @click="handler($event)">click</button>
+  `v-on-121` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_attrs)}>click</button>`)
+      }
+      """#
+  }
+
+  // v-on no expression
+  // <div v-on:click=""></div>
+  `v-on-122` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+
+  // stop modifier
+  // <button @click.stop="handler"></button>
+  `v-on-201` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_attrs)}></button>`)
+      }
+      """#
+  }
+
+  // prevent modifier
+  // <form @submit.prevent="onSubmit"></form>
+  `v-on-202` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<form${_ssrRenderAttrs(_attrs)}></form>`)
+      }
+      """#
+  }
+
+  // stop and prevent
+  // <button @click.stop.prevent="handler"></button>
+  `v-on-203` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_attrs)}></button>`)
+      }
+      """#
+  }
+
+  // capture modifier
+  // <div @click.capture="handler"></div>
+  `v-on-204` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+
+  // once modifier
+  // <button @click.once="handler"></button>
+  `v-on-205` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_attrs)}></button>`)
+      }
+      """#
+  }
+
+  // passive modifier
+  // <div @scroll.passive="onScroll"></div>
+  `v-on-206` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+
+  // self modifier
+  // <div @click.self="handler"></div>
+  `v-on-207` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+
+  // v-on with modifiers
+  // <div @click.stop.prevent="handler"></div>
+  `v-on-208` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+
+  // v-on with multiple modifiers
+  // <div @click.stop.prevent.capture="handler"></div>
+  `v-on-209` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+
+  // v-on with .once modifier
+  // <div @click.once="handler"></div>
+  `v-on-210` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+
+  // v-on with .passive modifier
+  // <div @scroll.passive="handler"></div>
+  `v-on-211` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+
+  // enter key
+  // <input @keyup.enter="submit">
+  `v-on-301` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<input${_ssrRenderAttrs(_attrs)}>`)
+      }
+      """#
+  }
+
+  // escape key
+  // <input @keyup.esc="cancel">
+  `v-on-302` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<input${_ssrRenderAttrs(_attrs)}>`)
+      }
+      """#
+  }
+
+  // page down key
+  // <input @keyup.page-down="next">
+  `v-on-303` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<input${_ssrRenderAttrs(_attrs)}>`)
+      }
+      """#
+  }
+
+  // tab key
+  // <input @keyup.tab="next">
+  `v-on-304` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<input${_ssrRenderAttrs(_attrs)}>`)
+      }
+      """#
+  }
+
+  // delete key
+  // <input @keyup.delete="remove">
+  `v-on-305` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<input${_ssrRenderAttrs(_attrs)}>`)
+      }
+      """#
+  }
+
+  // arrow keys
+  // <input @keyup.up="up" @keyup.down="down" @keyup.left="left" @keyup.right="right">
+  `v-on-306` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<input${_ssrRenderAttrs(_attrs)}>`)
+      }
+      """#
+  }
+
+  // key code
+  // <input @keyup.13="submit">
+  `v-on-307` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<input${_ssrRenderAttrs(_attrs)}>`)
+      }
+      """#
+  }
+
+  // ctrl modifier
+  // <input @keyup.ctrl.enter="submit">
+  `v-on-308` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<input${_ssrRenderAttrs(_attrs)}>`)
+      }
+      """#
+  }
+
+  // alt modifier
+  // <button @click.alt="handler"></button>
+  `v-on-309` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_attrs)}></button>`)
+      }
+      """#
+  }
+
+  // shift modifier
+  // <button @click.shift="handler"></button>
+  `v-on-310` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_attrs)}></button>`)
+      }
+      """#
+  }
+
+  // meta modifier
+  // <button @click.meta="handler"></button>
+  `v-on-311` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_attrs)}></button>`)
+      }
+      """#
+  }
+
+  // exact modifier
+  // <button @click.ctrl.exact="handler"></button>
+  `v-on-312` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_attrs)}></button>`)
+      }
+      """#
+  }
+
+  // v-on with .exact modifier
+  // <button @click.exact="onClick"></button>
+  `v-on-313` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_attrs)}></button>`)
+      }
+      """#
+  }
+
+  // left click
+  // <button @click.left="handler"></button>
+  `v-on-401` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_attrs)}></button>`)
+      }
+      """#
+  }
+
+  // right click
+  // <button @click.right="handler"></button>
+  `v-on-402` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_attrs)}></button>`)
+      }
+      """#
+  }
+
+  // middle click
+  // <button @click.middle="handler"></button>
+  `v-on-403` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_attrs)}></button>`)
+      }
+      """#
+  }
+
+  // v-on with mouse button modifier
+  // <div @click.left="handler"></div>
+  `v-on-404` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+
+  // multiple events
+  // <input @focus="onFocus" @blur="onBlur">
+  `v-on-501` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<input${_ssrRenderAttrs(_attrs)}>`)
+      }
+      """#
+  }
+
+  // same event different modifiers
+  // <button @click="a" @click.ctrl="b"></button>
+  `v-on-502` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_attrs)}></button>`)
+      }
+      """#
+  }
+
+  // multiple v-on directives
+  // <div @click="onClick" @mouseover="onHover" @mouseleave="onLeave"></div>
+  `v-on-503` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+
+  // dynamic event name
+  // <button @[event]="handler"></button>
+  `v-on-601` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_attrs)}></button>`)
+      }
+      """#
+  }
+
+  // dynamic event with modifier
+  // <button @[event].stop="handler"></button>
+  `v-on-602` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_attrs)}></button>`)
+      }
+      """#
+  }
+
+  // v-on object
+  // <button v-on="handlers"></button>
+  `v-on-603` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_attrs)}></button>`)
+      }
+      """#
+  }
+
+  // v-on object with other events
+  // <button v-on="handlers" @click="extra"></button>
+  `v-on-604` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_attrs)}></button>`)
+      }
+      """#
+  }
+
+  // v-on with dynamic arg
+  // <div v-on:[event]="handler"></div>
+  `v-on-605` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+
+  // v-on shorthand with dynamic arg
+  // <div @[event]="handler"></div>
+  `v-on-606` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+
+  // v-on with complex dynamic arg
+  // <div @[getEvent()]="handler"></div>
+  `v-on-607` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+
+  // v-on object on div
+  // <div v-on="handlers"></div>
+  `v-on-608` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+
+  // component native event
+  // <MyComponent @click.native="onClick" />
+  `v-on-701` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({ onClick: _ctx.onClick }, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // vue: vnode lifecycle hook
+  // <div @vue:mounted="fn"></div>
+  `v-on-702` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+
+  // vue: vnode hook kebab
+  // <div @vue:before-update="fn"></div>
+  `v-on-703` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+
+  // vue: vnode hook on component
+  // <MyComp @vue:updated="fn" />
+  `v-on-704` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComp = _resolveComponent("MyComp")
+
+        _push(_ssrRenderComponent(_component_MyComp, _mergeProps({ onVnodeUpdated: _ctx.fn }, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // camelCase event on plain element preserves case
+  // <div @fooBar="fn"></div>
+  `v-on-705` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+
+  // PascalCase event on plain element preserves case
+  // <div @FooBar="fn"></div>
+  `v-on-706` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+
+  // kebab event on plain element camelizes
+  // <div @foo-bar="fn"></div>
+  `v-on-707` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+
+  // camelCase event on component camelizes
+  // <MyComp @fooBar="fn" />
+  `v-on-708` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComp = _resolveComponent("MyComp")
+
+        _push(_ssrRenderComponent(_component_MyComp, _mergeProps({ onFooBar: _ctx.fn }, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // colon event with uppercase on element
+  // <div @update:modelValue="fn"></div>
+  `v-on-709` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+
+  // colon event lowercase on element
+  // <div @update:foo="fn"></div>
+  `v-on-710` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+
+  // camelCase event with option modifier
+  // <div @fooBar.once="fn"></div>
+  `v-on-711` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+
+  // dblclick needs hydration
+  // <div @dblclick="fn"></div>
+  `v-on-712` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+
+  // click no hydration
+  // <div @click="fn"></div>
+  `v-on-713` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+
+  // mouseover needs hydration
+  // <div @mouseover="fn"></div>
+  `v-on-714` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+
+  // v-on with no handler
+  // <button @click></button>
+  `v-on-901` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<button${_ssrRenderAttrs(_attrs)}></button>`)
+      }
+      """#
+  }
+
+  // v-on without argument or expression
+  // <div v-on></div>
+  `v-on-902` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}></div>`)
+      }
+      """#
+  }
+}

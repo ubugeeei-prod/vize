@@ -1,0 +1,108 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Plain text` {
+    `101 simple text` = "some text"
+    `102 single word` = "hello"
+    `103 single character` = "a"
+    `104 very long text` = "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris."
+    `105 text with url` = "Visit https://vuejs.org for more info"
+    `106 text with email` = "Contact us at support@example.com"
+    `107 text with code-like content` = "Use const x = 1; to declare"
+    `108 text with quotes` = #"<div>He said "hello"</div>"#
+    `109 text with single quotes` = "<div>It's fine</div>"
+  }
+  `2 Whitespace` {
+    `201 text with leading whitespace` = "  hello"
+    `202 text with trailing whitespace` = "hello  "
+    `203 text with whitespace` = "  hello world  "
+    `204 text with multiple spaces` = "hello    world"
+    `205 text with newlines` =
+      #"""
+      line1
+      line2
+      """#
+    `206 text with multiple newlines` =
+      #"""
+      line1
+
+      line2
+      """#
+    `207 text with tabs` = #"hello\#tworld"#
+    `208 text with mixed whitespace` =
+      #"""
+        hello\#u{20}
+      \#t world \#u{20}
+      """#
+    `209 only whitespace` = "   "
+    `210 only newline` =
+      #"""
+
+
+      """#
+    `211 only tabs` = #"\#t\#t"#
+    `212 whitespace between elements` = "<span>Foo</span> <span>Bar</span>"
+    `213 newline between elements` =
+      #"""
+      <span>Foo</span>
+      <span>Bar</span>
+      """#
+  }
+  `3 Next to interpolations` {
+    `301 text with interpolation` = "some {{ foo }} text"
+    `302 text before interpolation` = "prefix {{ value }}"
+    `303 text after interpolation` = "{{ value }} suffix"
+    `304 text between interpolations` = "{{ a }} middle {{ b }}"
+    `305 text with multiple interpolations` = "Hello {{ firstName }} {{ lastName }}!"
+    `306 mixed text and interpolation complex` = "The {{ item }} costs ${{ price }} ({{ quantity }} available)"
+  }
+  `4 Next to elements` {
+    `401 text in nested element` = "<div><span>hello</span></div>"
+    `402 text in deeply nested element` = "<div><p><span>hello</span></p></div>"
+    `403 text in sibling elements` = "<div>a</div><span>b</span>"
+    `404 text with sibling element` = "<div>hello<span>world</span></div>"
+    `405 text between sibling elements` = "<div><span>a</span> and <span>b</span></div>"
+    `406 multiple text nodes` = "text1<div></div>text2"
+    `407 text nodes around void element` = "before<br>after"
+    `408 text nodes around multiple elements` = "a<div></div>b<span></span>c"
+    `409 text around self-closing` = "before<input/>after"
+  }
+  `5 Languages and symbols` {
+    `501 text with special characters` = "hello!@#$%^*()_+-=[]{}|;':,./"
+    `502 text with unicode` = "Hello 世界"
+    `503 text with emoji` = "Hello 👋 World 🌍"
+    `504 text with accented characters` = "café résumé naïve"
+    `505 text with cyrillic` = "Привет мир"
+    `506 text with arabic` = "مرحبا بالعالم"
+    `507 text with japanese` = "こんにちは世界"
+    `508 text with korean` = "안녕하세요"
+  }
+  `6 Angle brackets and braces` {
+    `601 text with angle bracket followed by space` = "a < b and c > d"
+    `602 text with lonely less than` = "a < b"
+    `603 text that looks like tag` = "< not a tag"
+    `604 text with curly braces not interpolation` = "{ not interpolation }"
+    `605 text with single curly` = "a { b } c"
+    `606 text with html-like but invalid` = "<123>invalid</123>"
+  }
+  `7 pre and textarea` {
+    `701 text in pre element` = "<pre>  preserved  </pre>"
+    `702 multiline text in pre` =
+      #"""
+      <pre>line 1
+        line 2
+          line 3</pre>
+      """#
+    `703 text with code in pre` = "<pre><code>function() { return 1; }</code></pre>"
+    `704 text in textarea` = "<textarea>content here</textarea>"
+    `705 multiline text in textarea` =
+      #"""
+      <textarea>line 1
+      line 2</textarea>
+      """#
+    `706 html-like text in textarea` = "<textarea><div>not an element</div></textarea>"
+  }
+  `9 Errors` {
+    `901 text with triple curly` = "{{{ not interpolation }}}"
+  }
+}

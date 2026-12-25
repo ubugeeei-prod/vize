@@ -1,0 +1,1174 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/01-syntax/03-interpolation.pkl")
+
+results {
+  // simple interpolation
+  // {{message}}
+  `interpolation-101` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.message)
+      }
+      """#
+  }
+
+  // simple interpolation with spaces
+  // {{ message }}
+  `interpolation-102` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.message)
+      }
+      """#
+  }
+
+  // interpolation with extra whitespace
+  // {{   message   }}
+  `interpolation-103` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.message)
+      }
+      """#
+  }
+
+  // interpolation with newlines
+  // {{
+  //   message
+  // }}
+  `interpolation-104` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.message)
+      }
+      """#
+  }
+
+  // interpolation with tabs
+  // {{\tmessage\t}}
+  `interpolation-105` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.message)
+      }
+      """#
+  }
+
+  // interpolation with expression
+  // {{ foo + bar }}
+  `interpolation-201` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.foo + _ctx.bar)
+      }
+      """#
+  }
+
+  // interpolation with subtraction
+  // {{ a - b }}
+  `interpolation-202` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.a - _ctx.b)
+      }
+      """#
+  }
+
+  // interpolation with multiplication
+  // {{ a * b }}
+  `interpolation-203` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.a * _ctx.b)
+      }
+      """#
+  }
+
+  // interpolation with division
+  // {{ a / b }}
+  `interpolation-204` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.a / _ctx.b)
+      }
+      """#
+  }
+
+  // interpolation with modulo
+  // {{ a % b }}
+  `interpolation-205` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.a % _ctx.b)
+      }
+      """#
+  }
+
+  // interpolation with ternary
+  // {{ show ? 'yes' : 'no' }}
+  `interpolation-206` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.show ? 'yes' : 'no')
+      }
+      """#
+  }
+
+  // interpolation with nested ternary
+  // {{ a ? b : c ? d : e }}
+  `interpolation-207` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.a ? _ctx.b : _ctx.c ? _ctx.d : _ctx.e)
+      }
+      """#
+  }
+
+  // interpolation with logical and
+  // {{ a && b }}
+  `interpolation-208` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.a && _ctx.b)
+      }
+      """#
+  }
+
+  // interpolation with logical or
+  // {{ a || b }}
+  `interpolation-209` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.a || _ctx.b)
+      }
+      """#
+  }
+
+  // interpolation with nullish coalescing
+  // {{ a ?? b }}
+  `interpolation-210` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.a ?? _ctx.b)
+      }
+      """#
+  }
+
+  // interpolation with comparison
+  // {{ a > b }}
+  `interpolation-211` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.a > _ctx.b)
+      }
+      """#
+  }
+
+  // interpolation with less than (tag-like)
+  // {{ a < b }}
+  `interpolation-212` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.a < _ctx.b)
+      }
+      """#
+  }
+
+  // interpolation with equality
+  // {{ a === b }}
+  `interpolation-213` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.a === _ctx.b)
+      }
+      """#
+  }
+
+  // interpolation with inequality
+  // {{ a !== b }}
+  `interpolation-214` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.a !== _ctx.b)
+      }
+      """#
+  }
+
+  // interpolation with negation
+  // {{ !show }}
+  `interpolation-215` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(!_ctx.show)
+      }
+      """#
+  }
+
+  // interpolation with double negation
+  // {{ !!value }}
+  `interpolation-216` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(!!_ctx.value)
+      }
+      """#
+  }
+
+  // interpolation with typeof
+  // {{ typeof value }}
+  `interpolation-217` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(typeof _ctx.value)
+      }
+      """#
+  }
+
+  // interpolation with method call
+  // {{ format(value) }}
+  `interpolation-301` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.format(_ctx.value))
+      }
+      """#
+  }
+
+  // interpolation with chained method calls
+  // {{ str.trim().toLowerCase() }}
+  `interpolation-302` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.str.trim().toLowerCase())
+      }
+      """#
+  }
+
+  // interpolation with method call multiple args
+  // {{ formatDate(date, 'YYYY-MM-DD', locale) }}
+  `interpolation-303` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.formatDate(_ctx.date, 'YYYY-MM-DD', _ctx.locale))
+      }
+      """#
+  }
+
+  // interpolation with optional chaining
+  // {{ obj?.prop }}
+  `interpolation-304` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.obj?.prop)
+      }
+      """#
+  }
+
+  // interpolation with optional method call
+  // {{ obj?.method?.() }}
+  `interpolation-305` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.obj?.method?.())
+      }
+      """#
+  }
+
+  // interpolation with dot notation
+  // {{ obj.prop }}
+  `interpolation-306` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.obj.prop)
+      }
+      """#
+  }
+
+  // interpolation with deep dot notation
+  // {{ obj.a.b.c }}
+  `interpolation-307` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.obj.a.b.c)
+      }
+      """#
+  }
+
+  // interpolation with bracket notation
+  // {{ obj[key] }}
+  `interpolation-308` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.obj[_ctx.key])
+      }
+      """#
+  }
+
+  // interpolation with bracket string literal
+  // {{ obj['prop'] }}
+  `interpolation-309` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.obj['prop'])
+      }
+      """#
+  }
+
+  // interpolation with mixed notation
+  // {{ obj.a[b].c }}
+  `interpolation-310` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.obj.a[_ctx.b].c)
+      }
+      """#
+  }
+
+  // interpolation with array index
+  // {{ items[0] }}
+  `interpolation-311` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.items[0])
+      }
+      """#
+  }
+
+  // interpolation with array slice
+  // {{ items.slice(0, 5) }}
+  `interpolation-312` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.items.slice(0, 5))
+      }
+      """#
+  }
+
+  // interpolation with object literal
+  // {{ { foo: bar } }}
+  `interpolation-401` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString({ foo: _ctx.bar })
+      }
+      """#
+  }
+
+  // interpolation with nested object
+  // {{ { a: { b: c } } }}
+  `interpolation-402` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString({ a: { b: _ctx.c } })
+      }
+      """#
+  }
+
+  // interpolation with object shorthand
+  // {{ { foo, bar } }}
+  `interpolation-403` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString({ foo: _ctx.foo, bar: _ctx.bar })
+      }
+      """#
+  }
+
+  // interpolation with computed property
+  // {{ { [key]: value } }}
+  `interpolation-404` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString({ [_ctx.key]: _ctx.value })
+      }
+      """#
+  }
+
+  // interpolation with array literal
+  // {{ [a, b, c] }}
+  `interpolation-405` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString([_ctx.a, _ctx.b, _ctx.c])
+      }
+      """#
+  }
+
+  // interpolation with nested array
+  // {{ [[1, 2], [3, 4]] }}
+  `interpolation-406` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString([[1, 2], [3, 4]])
+      }
+      """#
+  }
+
+  // interpolation with spread operator
+  // {{ [...items] }}
+  `interpolation-407` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString([..._ctx.items])
+      }
+      """#
+  }
+
+  // interpolation with object spread
+  // {{ { ...obj } }}
+  `interpolation-408` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString({ ..._ctx.obj })
+      }
+      """#
+  }
+
+  // interpolation with template literal
+  // {{ `Hello ${name}` }}
+  `interpolation-409` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(`Hello ${_ctx.name}`)
+      }
+      """#
+  }
+
+  // interpolation with tagged template
+  // {{ tag`string` }}
+  `interpolation-410` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.tag`string`)
+      }
+      """#
+  }
+
+  // interpolation with regex
+  // {{ /test/.test(str) }}
+  `interpolation-501` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(/test/.test(_ctx.str))
+      }
+      """#
+  }
+
+  // interpolation with string quotes
+  // {{ 'single' + "double" }}
+  `interpolation-502` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString('single' + "double")
+      }
+      """#
+  }
+
+  // interpolation with escape
+  // {{ '\n' }}
+  `interpolation-503` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString('\n')
+      }
+      """#
+  }
+
+  // interpolation with unicode
+  // {{ '\u0041' }}
+  `interpolation-504` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString('\u0041')
+      }
+      """#
+  }
+
+  // interpolation with integer
+  // {{ 42 }}
+  `interpolation-505` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(42)
+      }
+      """#
+  }
+
+  // interpolation with float
+  // {{ 3.14 }}
+  `interpolation-506` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(3.14)
+      }
+      """#
+  }
+
+  // interpolation with negative number
+  // {{ -42 }}
+  `interpolation-507` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(-42)
+      }
+      """#
+  }
+
+  // interpolation with scientific notation
+  // {{ 1e10 }}
+  `interpolation-508` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(1e10)
+      }
+      """#
+  }
+
+  // interpolation with hex
+  // {{ 0xFF }}
+  `interpolation-509` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(0xFF)
+      }
+      """#
+  }
+
+  // interpolation with binary
+  // {{ 0b1010 }}
+  `interpolation-510` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(0b1010)
+      }
+      """#
+  }
+
+  // interpolation with octal
+  // {{ 0o777 }}
+  `interpolation-511` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(0o777)
+      }
+      """#
+  }
+
+  // interpolation with bigint
+  // {{ 9007199254740991n }}
+  `interpolation-512` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(9007199254740991n)
+      }
+      """#
+  }
+
+  // interpolation with true
+  // {{ true }}
+  `interpolation-513` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(true)
+      }
+      """#
+  }
+
+  // interpolation with false
+  // {{ false }}
+  `interpolation-514` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(false)
+      }
+      """#
+  }
+
+  // interpolation with null
+  // {{ null }}
+  `interpolation-515` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(null)
+      }
+      """#
+  }
+
+  // interpolation with undefined
+  // {{ undefined }}
+  `interpolation-516` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(undefined)
+      }
+      """#
+  }
+
+  // interpolation with NaN
+  // {{ NaN }}
+  `interpolation-517` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(NaN)
+      }
+      """#
+  }
+
+  // interpolation with Infinity
+  // {{ Infinity }}
+  `interpolation-518` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(Infinity)
+      }
+      """#
+  }
+
+  // multiple interpolations
+  // {{ a }} and {{ b }}
+  `interpolation-601` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.a) + " and " + _toDisplayString(_ctx.b)
+      }
+      """#
+  }
+
+  // three interpolations
+  // {{ a }} {{ b }} {{ c }}
+  `interpolation-602` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.a) + " " + _toDisplayString(_ctx.b) + " " + _toDisplayString(_ctx.c)
+      }
+      """#
+  }
+
+  // adjacent interpolations
+  // {{ a }}{{ b }}
+  `interpolation-603` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.a) + _toDisplayString(_ctx.b)
+      }
+      """#
+  }
+
+  // interpolations with same variable
+  // {{ msg }} is {{ msg }}
+  `interpolation-604` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.msg) + " is " + _toDisplayString(_ctx.msg)
+      }
+      """#
+  }
+
+  // interpolation with text before
+  // text {{ message }}
+  `interpolation-605` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return "text " + _toDisplayString(_ctx.message)
+      }
+      """#
+  }
+
+  // interpolation with text after
+  // {{ message }} text
+  `interpolation-606` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.message) + " text"
+      }
+      """#
+  }
+
+  // interpolation with text around
+  // before {{ message }} after
+  `interpolation-607` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return "before " + _toDisplayString(_ctx.message) + " after"
+      }
+      """#
+  }
+
+  // interpolation in nested element
+  // <div><span>{{ message }}</span></div>
+  `interpolation-608` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, [
+          _createElementVNode("span", null, _toDisplayString(_ctx.message), 1 /* TEXT */)
+        ]))
+      }
+      """#
+  }
+
+  // interpolation with sibling text
+  // <div>Hello, {{ name }}! Welcome.</div>
+  `interpolation-609` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, "Hello, " + _toDisplayString(_ctx.name) + "! Welcome.", 1 /* TEXT */))
+      }
+      """#
+  }
+
+  // interpolation in multiple elements
+  // <div>{{ a }}</div><span>{{ b }}</span>
+  `interpolation-610` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, [
+          _createElementVNode("div", null, _toDisplayString(_ctx.a), 1 /* TEXT */),
+          _createElementVNode("span", null, _toDisplayString(_ctx.b), 1 /* TEXT */)
+        ], 64 /* STABLE_FRAGMENT */))
+      }
+      """#
+  }
+
+  // interpolation with element between
+  // {{ a }}<br>{{ b }}
+  `interpolation-611` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, createElementVNode as _createElementVNode, createTextVNode as _createTextVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, [
+          _createTextVNode(_toDisplayString(_ctx.a), 1 /* TEXT */),
+          _createElementVNode("br"),
+          _createTextVNode(_toDisplayString(_ctx.b), 1 /* TEXT */)
+        ], 64 /* STABLE_FRAGMENT */))
+      }
+      """#
+  }
+
+  // interpolation with closing tag like content
+  // <div>{{ "</div>" }}</div>
+  `interpolation-701` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString("</div>")))
+      }
+      """#
+  }
+
+  // interpolation with less than and greater than
+  // {{ a<b && c>d }}
+  `interpolation-702` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.a<_ctx.b && _ctx.c>_ctx.d)
+      }
+      """#
+  }
+
+  // interpolation with arrow function
+  // {{ items.map(x => x * 2) }}
+  `interpolation-703` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.items.map(x => x * 2))
+      }
+      """#
+  }
+
+  // interpolation with object destructuring
+  // {{ ({ a, b }) => a + b }}
+  `interpolation-704` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(({ a, b }) => a + b)
+      }
+      """#
+  }
+
+  // interpolation with complex expression
+  // {{ items.filter(x => x.active).map(x => x.name).join(', ') }}
+  `interpolation-705` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.items.filter(x => x.active).map(x => x.name).join(', '))
+      }
+      """#
+  }
+
+  // interpolation with conditional chain
+  // {{ a && b && c || d }}
+  `interpolation-706` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(_ctx.a && _ctx.b && _ctx.c || _ctx.d)
+      }
+      """#
+  }
+
+  // interpolation with parentheses
+  // {{ (a + b) * c }}
+  `interpolation-707` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString((_ctx.a + _ctx.b) * _ctx.c)
+      }
+      """#
+  }
+
+  // interpolation with nested parentheses
+  // {{ ((a + b) * (c - d)) / e }}
+  `interpolation-708` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(((_ctx.a + _ctx.b) * (_ctx.c - _ctx.d)) / _ctx.e)
+      }
+      """#
+  }
+
+  // interpolation with function in expression
+  // {{ Math.max(a, b, c) }}
+  `interpolation-709` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(Math.max(_ctx.a, _ctx.b, _ctx.c))
+      }
+      """#
+  }
+
+  // interpolation with Date
+  // {{ new Date().getFullYear() }}
+  `interpolation-710` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(new Date().getFullYear())
+      }
+      """#
+  }
+
+  // interpolation with JSON
+  // {{ JSON.stringify(obj) }}
+  `interpolation-711` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString(JSON.stringify(_ctx.obj))
+      }
+      """#
+  }
+
+  // reference to undefined variable
+  // <div>{{ undefinedVar }}</div>
+  `interpolation-801` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(_ctx.undefinedVar), 1 /* TEXT */))
+      }
+      """#
+  }
+
+  // reference to private property
+  // <div>{{ _privateVar }}</div>
+  `interpolation-802` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(_ctx._privateVar), 1 /* TEXT */))
+      }
+      """#
+  }
+
+  // reference to $data directly
+  // <div>{{ $data }}</div>
+  `interpolation-803` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString(_ctx.$data), 1 /* TEXT */))
+      }
+      """#
+  }
+
+  // empty interpolation
+  // {{ }}
+  `interpolation-804` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _toDisplayString()
+      }
+      """#
+  }
+
+  // eof in interpolation
+  // {{ unfinished
+  `interpolation-901` {
+    errors {
+      new {
+        code = "X_MISSING_INTERPOLATION_END"
+        message = "Interpolation end sign was not found."
+        start = 0
+        end = 0
+      }
+    }
+  }
+}

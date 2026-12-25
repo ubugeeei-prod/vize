@@ -1,0 +1,802 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/05-sfc/08-template-scope.pkl")
+
+results {
+  // v-for with imported values should use _unref
+  `template-scope-101` {
+    code =
+      #"""
+      import { defineVaporComponent as _defineVaporComponent } from 'vue'
+      import { unref as _unref, txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div> ")
+      import { PRESETS } from './constants'
+
+      export default /*@__PURE__*/_defineVaporComponent({
+        __name: 'test',
+        setup(__props) {
+
+
+
+        const n0 = _createFor(() => (_unref(PRESETS)), (_for_item0) => {
+          const n2 = t0()
+          const x2 = _txt(n2)
+          _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value.label)))
+          return n2
+        }, (preset) => (preset.name), 8 /* IS_SINGLE_NODE */)
+        return n0
+
+      }
+
+      })
+      """#
+    bindings {
+      PRESETS = "setup-maybe-ref"
+    }
+  }
+
+  // v-for with multiple imported values
+  `template-scope-102` {
+    code =
+      #"""
+      import { defineVaporComponent as _defineVaporComponent } from 'vue'
+      import { setInsertionState as _setInsertionState, unref as _unref, child as _child, next as _next, txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<li> ")
+      const t1 = _template("<section><h2> </h2><ul>")
+      const t2 = _template("<div>", 1)
+      import { ITEMS, CATEGORIES } from './data'
+
+      export default /*@__PURE__*/_defineVaporComponent({
+        __name: 'test',
+        setup(__props) {
+
+
+
+        const n8 = t2()
+        _setInsertionState(n8)
+        const n0 = _createFor(() => (_unref(CATEGORIES)), (_for_item0) => {
+          const n7 = t1()
+          const n2 = _child(n7)
+          const n6 = _next(n2)
+          const x2 = _txt(n2)
+          _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value.name)))
+          _setInsertionState(n6)
+          const n3 = _createFor(() => (_unref(ITEMS)), (_for_item1) => {
+            const n5 = t0()
+            const x5 = _txt(n5)
+            _renderEffect(() => _setText(x5, _toDisplayString(_for_item1.value.name)))
+            return n5
+          }, (item) => (item.id), 9 /* FAST_REMOVE, IS_SINGLE_NODE */)
+          return n7
+        }, (category) => (category.id), 9 /* FAST_REMOVE, IS_SINGLE_NODE */)
+        return n8
+
+      }
+
+      })
+      """#
+    bindings {
+      ITEMS = "setup-maybe-ref"
+      CATEGORIES = "setup-maybe-ref"
+    }
+  }
+
+  // v-for with imported and local values
+  `template-scope-103` {
+    code =
+      #"""
+      import { defineVaporComponent as _defineVaporComponent } from 'vue'
+      import { child as _child, setInsertionState as _setInsertionState, unref as _unref, txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, setValue as _setValue, createFor as _createFor, next as _next, template as _template } from 'vue';
+      const t0 = _template("<option> ")
+      const t1 = _template("<li> ")
+      const t2 = _template("<div><select></select><ul>", 1)
+      import { ref } from 'vue'
+      import { OPTIONS } from './options'
+
+      export default /*@__PURE__*/_defineVaporComponent({
+        __name: 'test',
+        setup(__props) {
+
+      const localItems = ref(['a', 'b', 'c'])
+
+
+        const n8 = t2()
+        const n3 = _child(n8)
+        const n7 = _next(n3)
+        _setInsertionState(n3)
+        const n0 = _createFor(() => (_unref(OPTIONS)), (_for_item0) => {
+          const n2 = t0()
+          const x2 = _txt(n2)
+          _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value.label)))
+          _setValue(n2, _for_item0.value.value)
+          return n2
+        }, (opt) => (opt.value), 9 /* FAST_REMOVE, IS_SINGLE_NODE */)
+        _setInsertionState(n7)
+        const n4 = _createFor(() => (localItems.value), (_for_item0) => {
+          const n6 = t1()
+          const x6 = _txt(n6)
+          _renderEffect(() => _setText(x6, _toDisplayString(_for_item0.value)))
+          return n6
+        }, (item) => (item), 9 /* FAST_REMOVE, IS_SINGLE_NODE */)
+        return n8
+
+      }
+
+      })
+      """#
+    bindings {
+      ref = "setup-const"
+      OPTIONS = "setup-maybe-ref"
+      localItems = "setup-ref"
+    }
+  }
+
+  // dynamic slot outlet name in loop
+  `template-scope-104` {
+    code =
+      #"""
+      import { setInsertionState as _setInsertionState, createSlot as _createSlot, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+      const tabs = [
+        { key: 'basic', label: 'Basic' },
+        { key: 'parts', label: 'Parts' },
+      ]
+
+
+        const n3 = t0()
+        _setInsertionState(n3)
+        const n0 = _createFor(() => (tabs), (_for_item0) => {
+          const n2 = _createSlot(() => (_for_item0.value.key), { tab: () => (_for_item0.value) })
+          return n2
+        }, (tab) => (tab.key), 17 /* FAST_REMOVE, IS_FRAGMENT */)
+        return n3
+
+      }
+
+      }
+      """#
+    bindings {
+      tabs = "setup-const"
+    }
+  }
+
+  // v for template else interpolation wraps text vnode
+  `template-scope-105` {
+    code =
+      #"""
+      import { setInsertionState as _setInsertionState, txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createIf as _createIf, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<mark> ")
+      const t1 = _template(" ")
+      const t2 = _template("<p>", 1)
+      const name = 'paper'
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+      function splitByQuery(name) {
+        return [{ text: name, match: false }]
+      }
+
+
+        const n8 = t2()
+        _setInsertionState(n8)
+        const n0 = _createFor(() => (splitByQuery(name)), (_for_item0, _for_key0) => {
+          const n2 = _createIf(() => (_for_item0.value.match), () => {
+            const n4 = t0()
+            const x4 = _txt(n4)
+            _renderEffect(() => _setText(x4, _toDisplayString(_for_item0.value.text)))
+            return n4
+          }, () => {
+            const n6 = t1()
+            _renderEffect(() => _setText(n6, _toDisplayString(_for_item0.value.text)))
+            return n6
+          }, 265 /* TRUE_SINGLE_ROOT, FALSE_MULTI_ROOT, KEYED_INDEX_0 */)
+          return n2
+        }, (seg, i) => (i), 81 /* FAST_REMOVE, IS_FRAGMENT, WRAPPED_ROWS */)
+        return n8
+
+      }
+
+      }
+      """#
+    bindings {
+      splitByQuery = "setup-const"
+      name = "literal-const"
+    }
+  }
+
+  // v-for with v-click-outside
+  `template-scope-106` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, withVaporDirectives as _withVaporDirectives, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div> ")
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+      const items = ref([{ id: 1, name: 'Item 1' }])
+      function closeItem(id) {
+        console.log('close', id)
+      }
+
+
+        const _directive_click_outside = _resolveDirective("click-outside")
+        const n0 = _createFor(() => (items.value), (_for_item0) => {
+          const n2 = t0()
+          const x2 = _txt(n2)
+          _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value.name)))
+          _withVaporDirectives(n2, [[_directive_click_outside, () => (() => closeItem(_for_item0.value.id))]])
+          return n2
+        }, (item) => (item.id), 8 /* IS_SINGLE_NODE */)
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      items = "setup-ref"
+      closeItem = "setup-const"
+    }
+  }
+
+  // v-for with custom directive on element
+  `template-scope-107` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, withVaporDirectives as _withVaporDirectives, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<span> ")
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+      const list = [1, 2, 3]
+
+
+        const _directive_focus = _resolveDirective("focus")
+        const n0 = _createFor(() => (list), (_for_item0) => {
+          const n2 = t0()
+          const x2 = _txt(n2)
+          _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value)))
+          _withVaporDirectives(n2, [[_directive_focus]])
+          return n2
+        }, (n) => (n), 8 /* IS_SINGLE_NODE */)
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      list = "setup-const"
+    }
+  }
+
+  // v-slot with hyphenated name
+  `template-scope-201` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createComponent as _createComponent, template as _template } from 'vue';
+      const t0 = _template("<span> ")
+      import DataTable from './DataTable.vue'
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+
+
+        const n2 = _createComponent(DataTable, null, {
+          "item-header": (_slotProps0) => {
+            const n0 = t0()
+            const x0 = _txt(n0)
+            _renderEffect(() => _setText(x0, _toDisplayString(_slotProps0.item.title)))
+            return n0
+          }
+        }, true)
+        return n2
+
+      }
+
+      }
+      """#
+    bindings {
+      DataTable = "setup-const"
+    }
+  }
+
+  // v-slot with multiple hyphenated names
+  `template-scope-202` {
+    code =
+      #"""
+      import { createComponent as _createComponent, template as _template } from 'vue';
+      const t0 = _template("Header", 2)
+      const t1 = _template("Body", 2)
+      const t2 = _template("Footer", 2)
+      import Card from './Card.vue'
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+
+
+        const n6 = _createComponent(Card, null, {
+          "card-header": () => {
+            const n0 = t0()
+            return n0
+          },
+          "card-body": () => {
+            const n2 = t1()
+            return n2
+          },
+          "card-footer": () => {
+            const n4 = t2()
+            return n4
+          }
+        }, true)
+        return n6
+
+      }
+
+      }
+      """#
+    bindings {
+      Card = "setup-const"
+    }
+  }
+
+  // v-slot mixed hyphenated and regular names
+  `template-scope-203` {
+    code =
+      #"""
+      import { createComponent as _createComponent, template as _template } from 'vue';
+      const t0 = _template("Regular", 2)
+      const t1 = _template("Hyphenated", 2)
+      const t2 = _template("Regular Again", 2)
+      import Layout from './Layout.vue'
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+
+
+        const n6 = _createComponent(Layout, null, {
+          "header": () => {
+            const n0 = t0()
+            return n0
+          },
+          "main-content": () => {
+            const n2 = t1()
+            return n2
+          },
+          "footer": () => {
+            const n4 = t2()
+            return n4
+          }
+        }, true)
+        return n6
+
+      }
+
+      }
+      """#
+    bindings {
+      Layout = "setup-const"
+    }
+  }
+
+  // v-if slot outlet with v-else
+  `template-scope-204` {
+    code =
+      #"""
+      import { setInsertionState as _setInsertionState, createSlot as _createSlot, createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+      const showing = ref(false)
+
+
+        const n5 = t0()
+        _setInsertionState(n5)
+        const n0 = _createIf(() => (showing.value), () => {
+          const n2 = _createSlot()
+          return n2
+        }, () => {
+          const n4 = _createSlot("fallback")
+          return n4
+        }, 261 /* TRUE_SINGLE_ROOT, FALSE_SINGLE_ROOT, KEYED_INDEX_0 */)
+        return n5
+
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      showing = "setup-ref"
+    }
+  }
+
+  // dynamic component with v-slot destructure
+  `template-scope-205` {
+    code =
+      """
+      import { unref as _unref, createDynamicComponent as _createDynamicComponent, extend as _extend, createComponent as _createComponent } from 'vue';
+      import { RouterView } from 'vue-router'
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+
+
+        const n1 = _createComponent(_unref(RouterView), null, _extend((_slotProps0) => {
+          const n0 = _createDynamicComponent(() => (_slotProps0.Component), null, null, 36 /* SLOT_SINGLE_ROOT, SLOT_ROOT */)
+          return n0
+        }, { _: 1 /* NON_STABLE */ }), true)
+        return n1
+
+      }
+
+      }
+      """
+    bindings {
+      RouterView = "setup-maybe-ref"
+    }
+  }
+
+  // button component with many typed props
+  `template-scope-301` {
+    code =
+      #"""
+      import { defineVaporComponent as _defineVaporComponent } from 'vue'
+      import { setProp as _setProp, renderEffect as _renderEffect, setInsertionState as _setInsertionState, createSlot as _createSlot, template as _template } from 'vue';
+      const t0 = _template("<button>", 1)
+      interface Props {
+        outlined?: boolean;
+        isWide?: boolean;
+        mini?: boolean;
+        disabled?: boolean;
+        on?: Object;
+        height?: number | string;
+        color?: string;
+      }
+
+
+      export default /*@__PURE__*/_defineVaporComponent({
+        __name: 'test',
+        props: {
+          outlined: { type: Boolean, required: false, default: false },
+          isWide: { type: Boolean, required: false, default: false },
+          mini: { type: Boolean, required: false },
+          disabled: { type: Boolean, required: false, default: false },
+          on: { type: Object, required: false, default: undefined },
+          height: { type: [Number, String], required: false, default: '2rem' },
+          color: { type: String, required: false, default: 'primary' }
+        },
+        setup(__props: any) {
+
+
+
+
+        const n1 = t0()
+        _renderEffect(() => _setProp(n1, "disabled", __props.disabled))
+        _setInsertionState(n1)
+        const n0 = _createSlot()
+        return n1
+
+      }
+
+      })
+      """#
+    bindings {
+      outlined = "props"
+      isWide = "props"
+      mini = "props"
+      disabled = "props"
+      on = "props"
+      height = "props"
+      color = "props"
+    }
+  }
+
+  // button component with a typed handler
+  `template-scope-302` {
+    code =
+      #"""
+      import { defineVaporComponent as _defineVaporComponent } from 'vue'
+      import { txt as _txt, on as _on, withModifiers as _withModifiers, setClass as _setClass, setProp as _setProp, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<button> ", 1)
+      import { computed } from 'vue';
+
+      interface GuidanceProgressFormInput {
+        progressLap: number;
+        originalProgressLap: number;
+        progressUnit: { value: string };
+      }
+
+      interface Props {
+        guidanceProgress: GuidanceProgressFormInput;
+        disabled?: boolean;
+        readonly?: boolean;
+      }
+
+      export default /*@__PURE__*/_defineVaporComponent({
+        __name: 'test',
+        props: {
+          guidanceProgress: { type: Object, required: true },
+          disabled: { type: Boolean, required: false },
+          readonly: { type: Boolean, required: false }
+        },
+        setup(__props: any) {
+
+      const props = __props;
+
+      const lapClass = computed(() => `lap-${props.guidanceProgress.progressLap}`);
+      const isChangedProgressLap = computed(
+        () => props.guidanceProgress.progressLap !== props.guidanceProgress.originalProgressLap
+      );
+
+
+        const n0 = t0()
+        const x0 = _txt(n0)
+        _on(n0, "click", _withModifiers(() => {}, ["prevent"]))
+        _renderEffect(() => {
+          const _disabled = __props.disabled
+          _setClass(n0, [{ disabled: _disabled }, lapClass.value])
+          _setProp(n0, "disabled", _disabled)
+          _setText(x0, _toDisplayString(__props.guidanceProgress.progressUnit.value))
+        })
+        return n0
+
+      }
+
+      })
+      """#
+    bindings {
+      guidanceProgress = "props"
+      disabled = "props"
+      readonly = "props"
+      computed = "setup-const"
+      props = "setup-reactive-const"
+      lapClass = "setup-ref"
+      isChangedProgressLap = "setup-ref"
+    }
+  }
+
+  // imported custom directive binding in script setup
+  `template-scope-303` {
+    code =
+      #"""
+      import { defineVaporComponent as _defineVaporComponent } from 'vue'
+      import { unref as _unref, withVaporDirectives as _withVaporDirectives, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+      import { vElementHover } from '@vueuse/components'
+
+      export default /*@__PURE__*/_defineVaporComponent({
+        __name: 'test',
+        setup(__props) {
+
+
+
+        const n0 = t0()
+        _withVaporDirectives(n0, [[_unref(vElementHover), () => (() => {})]])
+        return n0
+
+      }
+
+      })
+      """#
+    bindings {
+      vElementHover = "setup-maybe-ref"
+    }
+  }
+
+  // v-if with custom directive on element
+  `template-scope-304` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, withVaporDirectives as _withVaporDirectives, createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<button>Help", 1)
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+      const showHelp = ref(true)
+      const helpText = ref('Help')
+
+
+        const _directive_tooltip = _resolveDirective("tooltip")
+        const n0 = _createIf(() => (showHelp.value), () => {
+          const n2 = t0()
+          _withVaporDirectives(n2, [[_directive_tooltip, () => (helpText.value), void 0, { noDelay: true }]])
+          return n2
+        })
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      showHelp = "setup-ref"
+      helpText = "setup-ref"
+    }
+  }
+
+  // transition inside v-if should use builtin
+  `template-scope-305` {
+    code =
+      #"""
+      import { VaporTransition as _VaporTransition, createComponent as _createComponent, createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<div>content", 3)
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+      const show = ref(true)
+
+
+        const n0 = _createIf(() => (show.value), () => {
+          const n3 = _createComponent(_VaporTransition, { name: "fade" }, () => {
+            const n2 = t0()
+            return n2
+          }, true)
+          return n3
+        })
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      show = "setup-ref"
+    }
+  }
+
+  // keep-alive inside v-for should use builtin
+  `template-scope-306` {
+    code =
+      """
+      import { VaporKeepAlive as _VaporKeepAlive, createDynamicComponent as _createDynamicComponent, extend as _extend, createComponent as _createComponent, createFor as _createFor } from 'vue';
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+      const tabs = ref([{ id: 1, component: 'TabA' }])
+
+
+        const n0 = _createFor(() => (tabs.value), (_for_item0) => {
+          const n3 = _createComponent(_VaporKeepAlive, null, _extend(() => {
+            const n2 = _createDynamicComponent(() => (_for_item0.value.component), null, null, 5 /* SINGLE_ROOT, SLOT_ROOT */)
+            return n2
+          }, { _: 1 /* NON_STABLE */ }))
+          return n3
+        }, (tab) => (tab.id), 2 /* IS_COMPONENT */)
+        return n0
+
+      }
+
+      }
+      """
+    bindings {
+      ref = "setup-const"
+      tabs = "setup-ref"
+    }
+  }
+
+  // hyphenated component name in v-if
+  `template-scope-307` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, createComponentWithFallback as _createComponentWithFallback, createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("Home", 2)
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+      const show = ref(true)
+
+
+        const _component_router_link = _resolveComponent("router-link")
+        const n0 = _createIf(() => (show.value), () => {
+          const n3 = _createComponentWithFallback(_component_router_link, { to: "/" }, () => {
+            const n2 = t0()
+            return n2
+          }, true)
+          return n3
+        })
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      show = "setup-ref"
+    }
+  }
+
+  // hyphenated component in v-if v-else chain
+  `template-scope-308` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, createComponentWithFallback as _createComponentWithFallback, createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("Link", 2)
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+      const mode = ref('link')
+
+
+        const _component_router_link = _resolveComponent("router-link")
+        const _component_router_view = _resolveComponent("router-view")
+        const n0 = _createIf(() => (mode.value === 'link'), () => {
+          const n3 = _createComponentWithFallback(_component_router_link, { to: "/" }, () => {
+            const n2 = t0()
+            return n2
+          }, true)
+          return n3
+        }, () => {
+          const n5 = _createComponentWithFallback(_component_router_view, null, null, true)
+          return n5
+        }, 261 /* TRUE_SINGLE_ROOT, FALSE_SINGLE_ROOT, KEYED_INDEX_0 */)
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      mode = "setup-ref"
+    }
+  }
+}

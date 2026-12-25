@@ -1,0 +1,908 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/01-syntax/01-text.pkl")
+
+results {
+  // simple text
+  // some text
+  `text-101` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("some text", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // single word
+  // hello
+  `text-102` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("hello", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // single character
+  // a
+  `text-103` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("a", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // very long text
+  // Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.
+  `text-104` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris.", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // text with url
+  // Visit https://vuejs.org for more info
+  `text-105` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("Visit https://vuejs.org for more info", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // text with email
+  // Contact us at support@example.com
+  `text-106` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("Contact us at support@example.com", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // text with code-like content
+  // Use const x = 1; to declare
+  `text-107` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("Use const x = 1; to declare", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // text with quotes
+  // <div>He said "hello"</div>
+  `text-108` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<div>He said &quot;hello&quot;", 3)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // text with single quotes
+  // <div>It's fine</div>
+  `text-109` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<div>It&#39;s fine", 3)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // text with leading whitespace
+  // hello
+  `text-201` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template(" hello", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // text with trailing whitespace
+  // hello
+  `text-202` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("hello ", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // text with whitespace
+  // hello world
+  `text-203` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template(" hello world ", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // text with multiple spaces
+  // hello    world
+  `text-204` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("hello world", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // text with newlines
+  // line1
+  // line2
+  `text-205` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("line1 line2", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // text with multiple newlines
+  // line1
+  //
+  // line2
+  `text-206` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("line1 line2", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // text with tabs
+  // hello\tworld
+  `text-207` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("hello world", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // text with mixed whitespace
+  // hello
+  // \t world
+  `text-208` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template(" hello world ", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // only whitespace
+  `text-209` {
+    code =
+      """
+
+      export function render(_ctx) {
+        return []
+      }
+      """
+  }
+
+  // only newline
+  `text-210` {
+    code =
+      """
+
+      export function render(_ctx) {
+        return []
+      }
+      """
+  }
+
+  // only tabs
+  `text-211` {
+    code =
+      """
+
+      export function render(_ctx) {
+        return []
+      }
+      """
+  }
+
+  // whitespace between elements
+  // <span>Foo</span> <span>Bar</span>
+  `text-212` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<span>Foo", 2)
+      const t1 = _template(" ", 2)
+      const t2 = _template("<span>Bar", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        const n1 = t1()
+        const n2 = t2()
+        return [n0, n1, n2]
+      }
+      """#
+  }
+
+  // newline between elements
+  // <span>Foo</span>
+  // <span>Bar</span>
+  `text-213` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<span>Foo", 2)
+      const t1 = _template("<span>Bar", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        const n1 = t1()
+        return [n0, n1]
+      }
+      """#
+  }
+
+  // text with interpolation
+  // some {{ foo }} text
+  `text-301` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template(" ")
+
+      export function render(_ctx) {
+        const n1 = t0()
+        _renderEffect(() => _setText(n1, "some " + _toDisplayString(_ctx.foo) + " text"))
+        return n1
+      }
+      """#
+  }
+
+  // text before interpolation
+  // prefix {{ value }}
+  `text-302` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template(" ")
+
+      export function render(_ctx) {
+        const n1 = t0()
+        _renderEffect(() => _setText(n1, "prefix " + _toDisplayString(_ctx.value)))
+        return n1
+      }
+      """#
+  }
+
+  // text after interpolation
+  // {{ value }} suffix
+  `text-303` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template(" ")
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setText(n0, _toDisplayString(_ctx.value) + " suffix"))
+        return n0
+      }
+      """#
+  }
+
+  // text between interpolations
+  // {{ a }} middle {{ b }}
+  `text-304` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template(" ")
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _renderEffect(() => _setText(n0, _toDisplayString(_ctx.a) + " middle " + _toDisplayString(_ctx.b)))
+        return n0
+      }
+      """#
+  }
+
+  // text with multiple interpolations
+  // Hello {{ firstName }} {{ lastName }}!
+  `text-305` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template(" ")
+
+      export function render(_ctx) {
+        const n1 = t0()
+        _renderEffect(() => _setText(n1, "Hello " + _toDisplayString(_ctx.firstName) + " " + _toDisplayString(_ctx.lastName) + "!"))
+        return n1
+      }
+      """#
+  }
+
+  // mixed text and interpolation complex
+  // The {{ item }} costs ${{ price }} ({{ quantity }} available)
+  `text-306` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template(" ")
+
+      export function render(_ctx) {
+        const n1 = t0()
+        _renderEffect(() => _setText(n1, "The " + _toDisplayString(_ctx.item) + " costs $" + _toDisplayString(_ctx.price) + " (" + _toDisplayString(_ctx.quantity) + " available)"))
+        return n1
+      }
+      """#
+  }
+
+  // text in nested element
+  // <div><span>hello</span></div>
+  `text-401` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<div><span>hello", 3)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // text in deeply nested element
+  // <div><p><span>hello</span></p></div>
+  `text-402` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<div><p><span>hello", 3)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // text in sibling elements
+  // <div>a</div><span>b</span>
+  `text-403` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<div>a", 2)
+      const t1 = _template("<span>b", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        const n1 = t1()
+        return [n0, n1]
+      }
+      """#
+  }
+
+  // text with sibling element
+  // <div>hello<span>world</span></div>
+  `text-404` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<div>hello<span>world", 3)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // text between sibling elements
+  // <div><span>a</span> and <span>b</span></div>
+  `text-405` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<div><span>a</span> and <span>b", 3)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // multiple text nodes
+  // text1<div></div>text2
+  `text-406` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("text1", 2)
+      const t1 = _template("<div>", 2)
+      const t2 = _template("text2", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        const n1 = t1()
+        const n2 = t2()
+        return [n0, n1, n2]
+      }
+      """#
+  }
+
+  // text nodes around void element
+  // before<br>after
+  `text-407` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("before", 2)
+      const t1 = _template("<br>", 2)
+      const t2 = _template("after", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        const n1 = t1()
+        const n2 = t2()
+        return [n0, n1, n2]
+      }
+      """#
+  }
+
+  // text nodes around multiple elements
+  // a<div></div>b<span></span>c
+  `text-408` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("a", 2)
+      const t1 = _template("<div>", 2)
+      const t2 = _template("b", 2)
+      const t3 = _template("<span>", 2)
+      const t4 = _template("c", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        const n1 = t1()
+        const n2 = t2()
+        const n3 = t3()
+        const n4 = t4()
+        return [n0, n1, n2, n3, n4]
+      }
+      """#
+  }
+
+  // text around self-closing
+  // before<input/>after
+  `text-409` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("before", 2)
+      const t1 = _template("<input>", 2)
+      const t2 = _template("after", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        const n1 = t1()
+        const n2 = t2()
+        return [n0, n1, n2]
+      }
+      """#
+  }
+
+  // text with special characters
+  // hello!@#$%^*()_+-=[]{}|;':,./
+  `text-501` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("hello!@#$%^*()_+-=[]{}|;':,./", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // text with unicode
+  // Hello 世界
+  `text-502` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("Hello 世界", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // text with emoji
+  // Hello 👋 World 🌍
+  `text-503` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("Hello 👋 World 🌍", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // text with accented characters
+  // café résumé naïve
+  `text-504` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("café résumé naïve", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // text with cyrillic
+  // Привет мир
+  `text-505` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("Привет мир", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // text with arabic
+  // مرحبا بالعالم
+  `text-506` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("مرحبا بالعالم", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // text with japanese
+  // こんにちは世界
+  `text-507` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("こんにちは世界", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // text with korean
+  // 안녕하세요
+  `text-508` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("안녕하세요", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // text with angle bracket followed by space
+  // a < b and c > d
+  `text-601` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("a < b and c > d", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // text with lonely less than
+  // a < b
+  `text-602` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("a < b", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // text that looks like tag
+  // < not a tag
+  `text-603` {
+    code =
+      #"""
+      import { setText as _setText, template as _template } from 'vue';
+      const t0 = _template("")
+
+      export function render(_ctx) {
+        const n0 = t0()
+        _setText(n0, "< not a tag")
+        return n0
+      }
+      """#
+  }
+
+  // text with curly braces not interpolation
+  // { not interpolation }
+  `text-604` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("{ not interpolation }", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // text with single curly
+  // a { b } c
+  `text-605` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("a { b } c", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // text with html-like but invalid
+  // <123>invalid</123>
+  `text-606` {
+    code =
+      #"""
+      import { setText as _setText, template as _template } from 'vue';
+      const t0 = _template("")
+      const t1 = _template("<!--123-->", 2)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        const n1 = t1()
+        _setText(n0, "<123>invalid")
+        return [n0, n1]
+      }
+      """#
+  }
+
+  // text in pre element
+  // <pre>  preserved  </pre>
+  `text-701` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<pre>  preserved  ", 3)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // multiline text in pre
+  // <pre>line 1
+  //   line 2
+  //     line 3</pre>
+  `text-702` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<pre>line 1\n  line 2\n    line 3", 3)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // text with code in pre
+  // <pre><code>function() { return 1; }</code></pre>
+  `text-703` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<pre><code>function() { return 1; }", 3)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // text in textarea
+  // <textarea>content here</textarea>
+  `text-704` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<textarea>content here", 3)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // multiline text in textarea
+  // <textarea>line 1
+  // line 2</textarea>
+  `text-705` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<textarea>line 1\nline 2", 3)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // html-like text in textarea
+  // <textarea><div>not an element</div></textarea>
+  `text-706` {
+    code =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<textarea>&lt;div&gt;not an element&lt;/div&gt;", 3)
+
+      export function render(_ctx) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // text with triple curly
+  // {{{ not interpolation }}}
+  `text-901` {
+    errors {
+      new {
+        code = "X_INVALID_EXPRESSION"
+        message = #"Error parsing JavaScript expression: Unexpected token, expected "," (1:7)"#
+        start = 2
+        end = 2
+      }
+    }
+  }
+}

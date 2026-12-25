@@ -1,0 +1,170 @@
+[
+  {
+    "id": "character-reference-101",
+    "group": "Named",
+    "name": "named entity amp",
+    "input": "<div>&amp;</div>",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<div>&amp;\", 3)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "character-reference-102",
+    "group": "Named",
+    "name": "named entities lt gt",
+    "input": "<div>&lt;tag&gt;</div>",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<div>&lt;tag&gt;\", 3)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "character-reference-103",
+    "group": "Named",
+    "name": "named entity nbsp",
+    "input": "<div>a&nbsp;b</div>",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<div>a b\", 3)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "character-reference-104",
+    "group": "Named",
+    "name": "named entity copy",
+    "input": "<div>&copy; 2026</div>",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<div>© 2026\", 3)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "character-reference-105",
+    "group": "Named",
+    "name": "text with entities",
+    "input": "&lt;hello&gt;",
+    "errors": [],
+    "code": "import { setText as _setText, template as _template } from 'vue';\nconst t0 = _template(\"\")\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _setText(n0, \"<hello>\")\n  return n0\n}"
+  },
+  {
+    "id": "character-reference-106",
+    "group": "Named",
+    "name": "text with nbsp",
+    "input": "hello&nbsp;world",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"hello world\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "character-reference-107",
+    "group": "Named",
+    "name": "text with amp",
+    "input": "Tom &amp; Jerry",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"Tom & Jerry\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "character-reference-108",
+    "group": "Named",
+    "name": "text with quot",
+    "input": "He said &quot;hello&quot;",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"He said \\\"hello\\\"\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "character-reference-109",
+    "group": "Named",
+    "name": "text with apos",
+    "input": "It&apos;s working",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"It's working\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "character-reference-110",
+    "group": "Named",
+    "name": "text with copyright symbol",
+    "input": "&copy; 2024",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"© 2024\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "character-reference-111",
+    "group": "Named",
+    "name": "text with registered symbol",
+    "input": "Vue&reg;",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"Vue®\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "character-reference-112",
+    "group": "Named",
+    "name": "text with euro symbol",
+    "input": "&euro;100",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"€100\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "character-reference-201",
+    "group": "Numeric",
+    "name": "decimal numeric entity",
+    "input": "<div>&#65;&#66;&#67;</div>",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<div>ABC\", 3)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "character-reference-202",
+    "group": "Numeric",
+    "name": "hex numeric entity",
+    "input": "<div>&#x41;&#x42;</div>",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<div>AB\", 3)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "character-reference-203",
+    "group": "Numeric",
+    "name": "text with numeric entity",
+    "input": "&#65;&#66;&#67;",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"ABC\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "character-reference-204",
+    "group": "Numeric",
+    "name": "text with hex entity",
+    "input": "&#x41;&#x42;&#x43;",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"ABC\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "character-reference-301",
+    "group": "Mixed with other content",
+    "name": "entities mixed with text",
+    "input": "<div>Tom &amp; Jerry &lt;3</div>",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<div>Tom &amp; Jerry &lt;3\", 3)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "character-reference-302",
+    "group": "Mixed with other content",
+    "name": "entity in attribute value",
+    "input": "<div title=\"a &amp; b &quot;q&quot;\"></div>",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<div title=\\\"a &amp; b &quot;q&quot;\\\">\", 3)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "character-reference-303",
+    "group": "Mixed with other content",
+    "name": "entity adjacent to interpolation",
+    "input": "<div>&amp;{{ x }}&amp;</div>",
+    "errors": [],
+    "code": "import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _renderEffect(() => _setText(x0, \"&\" + _toDisplayString(_ctx.x) + \"&\"))\n  return n0\n}"
+  },
+  {
+    "id": "character-reference-304",
+    "group": "Mixed with other content",
+    "name": "text with multiple entities",
+    "input": "&lt;div&gt;&amp;&lt;/div&gt;",
+    "errors": [],
+    "code": "import { setText as _setText, template as _template } from 'vue';\nconst t0 = _template(\"\")\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _setText(n0, \"<div>&</div>\")\n  return n0\n}"
+  },
+  {
+    "id": "character-reference-305",
+    "group": "Mixed with other content",
+    "name": "text with mixed entities and text",
+    "input": "Price: &euro;100 &amp; &pound;80",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"Price: €100 & £80\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  }
+]

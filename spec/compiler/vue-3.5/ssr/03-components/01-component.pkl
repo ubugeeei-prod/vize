@@ -1,0 +1,522 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/03-components/01-component.pkl")
+
+results {
+  // simple component
+  // <MyComponent />
+  `component-101` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _attrs, null, _parent))
+      }
+      """#
+  }
+
+  // component with closing tag
+  // <MyComponent></MyComponent>
+  `component-102` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _attrs, null, _parent))
+      }
+      """#
+  }
+
+  // kebab-case component
+  // <my-component />
+  `component-103` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_my_component = _resolveComponent("my-component")
+
+        _push(_ssrRenderComponent(_component_my_component, _attrs, null, _parent))
+      }
+      """#
+  }
+
+  // component name with colon
+  // <global:head title="Page Title" />
+  `component-104` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_global58head = _resolveComponent("global:head")
+
+        _push(_ssrRenderComponent(_component_global58head, _mergeProps({ title: "Page Title" }, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // static prop
+  // <MyComponent msg="hello" />
+  `component-201` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({ msg: "hello" }, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // dynamic prop
+  // <MyComponent :msg="message" />
+  `component-202` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({ msg: _ctx.message }, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // boolean prop
+  // <MyComponent disabled />
+  `component-203` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({ disabled: "" }, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // multiple props
+  // <MyComponent :count="n" title="Test" />
+  `component-204` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({
+          count: _ctx.n,
+          title: "Test"
+        }, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // dynamic prop name
+  // <MyComponent :[prop]="value" />
+  `component-205` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({ [_ctx.prop || ""]: _ctx.value }, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // component merges static and dynamic class
+  // <MyComponent class="a" :class="cls" />
+  `component-206` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({
+          class: ["a", _ctx.cls]
+        }, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // v-bind object
+  // <MyComponent v-bind="props" />
+  `component-301` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _mergeProps(_ctx.props, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // v-bind object with extra props
+  // <MyComponent v-bind="props" :extra="value" />
+  `component-302` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _mergeProps(_ctx.props, { extra: _ctx.value }, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // v-bind object with event
+  // <MyComponent v-bind="props" @update="onUpdate" />
+  `component-303` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _mergeProps(_ctx.props, { onUpdate: _ctx.onUpdate }, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // component static class before v-bind spread
+  // <Foo class="a" v-bind="obj" />
+  `component-304` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_Foo = _resolveComponent("Foo")
+
+        _push(_ssrRenderComponent(_component_Foo, _mergeProps({ class: "a" }, _ctx.obj, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // component static and dynamic around v-bind spread
+  // <Foo id="x" v-bind="a" :title="t" />
+  `component-305` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_Foo = _resolveComponent("Foo")
+
+        _push(_ssrRenderComponent(_component_Foo, _mergeProps({ id: "x" }, _ctx.a, { title: _ctx.t }, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // component handler before v-bind spread
+  // <Foo @click="fn" v-bind="props" />
+  `component-306` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_Foo = _resolveComponent("Foo")
+
+        _push(_ssrRenderComponent(_component_Foo, _mergeProps({ onClick: _ctx.fn }, _ctx.props, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // component spread props keep override order
+  // <MyComponent v-bind="props" class="a" :class="cls" :to="to" />
+  `component-307` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _mergeProps(_ctx.props, {
+          class: ["a", _ctx.cls],
+          to: _ctx.to
+        }, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // component event handler
+  // <MyComponent @update="onUpdate" />
+  `component-401` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({ onUpdate: _ctx.onUpdate }, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // component event with argument
+  // <MyComponent @update="onUpdate($event)" />
+  `component-402` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({
+          onUpdate: $event => (_ctx.onUpdate($event))
+        }, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // component dynamic event name
+  // <MyComponent @[event]="handler" />
+  `component-403` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, toHandlerKey as _toHandlerKey, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({ [_toHandlerKey(_ctx.event)]: _ctx.handler }, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // component multiple events
+  // <MyComponent @update="onUpdate" @change="onChange" />
+  `component-404` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({
+          onUpdate: _ctx.onUpdate,
+          onChange: _ctx.onChange
+        }, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // component event modifiers
+  // <MyComponent @update.once="onUpdate" />
+  `component-405` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({ onUpdate: _ctx.onUpdate }, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // component with multi-line event handler
+  // <MyComponent
+  //   @click.stop="
+  //     hoge();
+  //     hoge();
+  //   "
+  // />
+  `component-406` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({
+          onClick: $event => {
+          _ctx.hoge();
+          _ctx.hoge();
+        }
+        }, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // component with text content
+  // <MyComponent>content</MyComponent>
+  `component-501` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, withCtx as _withCtx, createTextVNode as _createTextVNode } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _attrs, {
+          default: _withCtx((_, _push, _parent, _scopeId) => {
+            if (_push) {
+              _push(`content`)
+            } else {
+              return [
+                _createTextVNode("content")
+              ]
+            }
+          }),
+          _: 1 /* STABLE */
+        }, _parent))
+      }
+      """#
+  }
+
+  // component with v-if
+  // <MyComponent v-if="show" />
+  `component-601` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        if (_ctx.show) {
+          _push(_ssrRenderComponent(_component_MyComponent, _attrs, null, _parent))
+        } else {
+          _push(`<!---->`)
+        }
+      }
+      """#
+  }
+
+  // component with v-else
+  // <MyComponent v-if="a" /><OtherComponent v-else />
+  `component-602` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+        const _component_OtherComponent = _resolveComponent("OtherComponent")
+
+        if (_ctx.a) {
+          _push(_ssrRenderComponent(_component_MyComponent, _attrs, null, _parent))
+        } else {
+          _push(_ssrRenderComponent(_component_OtherComponent, _attrs, null, _parent))
+        }
+      }
+      """#
+  }
+
+  // component with v-for
+  // <MyComponent v-for="item in items" :key="item.id" />
+  `component-603` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent, ssrRenderList as _ssrRenderList } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(`<!--[-->`)
+        _ssrRenderList(_ctx.items, (item) => {
+          _push(_ssrRenderComponent(_component_MyComponent, {
+            key: item.id
+          }, null, _parent))
+        })
+        _push(`<!--]-->`)
+      }
+      """#
+  }
+
+  // component with v-show
+  // <MyComponent v-show="visible" />
+  `component-604` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({
+          style: (_ctx.visible) ? null : { display: "none" }
+        }, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // component with custom directive
+  // <MyComponent v-focus />
+  `component-605` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, resolveDirective as _resolveDirective, mergeProps as _mergeProps } from "vue"
+      import { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+        const _directive_focus = _resolveDirective("focus")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _mergeProps(_attrs, _ssrGetDirectiveProps(_ctx, _directive_focus)), null, _parent))
+      }
+      """#
+  }
+}

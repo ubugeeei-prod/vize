@@ -1,0 +1,630 @@
+[
+  {
+    "id": "v-on-101",
+    "group": "Handlers",
+    "name": "v-on handler",
+    "input": "<button v-on:click=\"handler\"></button>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<button>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", e => _ctx.handler(e))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-102",
+    "group": "Handlers",
+    "name": "v-on shorthand",
+    "input": "<button @click=\"handler\"></button>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<button>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", e => _ctx.handler(e))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-103",
+    "group": "Handlers",
+    "name": "inline handler",
+    "input": "<button @click=\"count++\"></button>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<button>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", () => (_ctx.count++))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-104",
+    "group": "Handlers",
+    "name": "inline with statement",
+    "input": "<button @click=\"count = count + 1\"></button>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<button>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", () => (_ctx.count = _ctx.count + 1))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-105",
+    "group": "Handlers",
+    "name": "method call",
+    "input": "<button @click=\"handler()\"></button>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<button>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", () => (_ctx.handler()))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-106",
+    "group": "Handlers",
+    "name": "method with args",
+    "input": "<button @click=\"handler(1, 2)\"></button>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<button>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", () => (_ctx.handler(1, 2)))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-107",
+    "group": "Handlers",
+    "name": "sequence expression handler",
+    "input": "<button @click=\"foo(), bar()\"></button>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<button>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", () => (_ctx.foo(), _ctx.bar()))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-108",
+    "group": "Handlers",
+    "name": "inline with $event",
+    "input": "<button @click=\"handler($event)\"></button>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<button>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", $event => (_ctx.handler($event)))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-109",
+    "group": "Handlers",
+    "name": "inline $event property",
+    "input": "<button @click=\"handler($event.target.value)\"></button>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<button>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", $event => (_ctx.handler($event.target.value)))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-110",
+    "group": "Handlers",
+    "name": "arrow function with event",
+    "input": "<button @click=\"e => handler(e)\"></button>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<button>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", e => _ctx.handler(e))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-111",
+    "group": "Handlers",
+    "name": "arrow function with multiple params",
+    "input": "<div @custom=\"(a, b) => handler(a, b)\"></div>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"custom\", (a, b) => _ctx.handler(a, b))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-112",
+    "group": "Handlers",
+    "name": "optional chaining call",
+    "input": "<button @click=\"props.onClick?.($event)\"></button>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<button>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", $event => (_ctx.props.onClick?.($event)))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-113",
+    "group": "Handlers",
+    "name": "inline multi-statement handler",
+    "input": "<a @click=\"foo();bar()\"></a>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<a>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", () => {_ctx.foo();_ctx.bar()})\n  return n0\n}"
+  },
+  {
+    "id": "v-on-114",
+    "group": "Handlers",
+    "name": "inline single-statement handler",
+    "input": "<a @click=\"foo()\"></a>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<a>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", () => (_ctx.foo()))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-115",
+    "group": "Handlers",
+    "name": "multi-line inline handler",
+    "input": "<button @click=\"hoge();\nfuga();\n\">Hoge</button>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<button>Hoge\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", () => {_ctx.hoge();\n_ctx.fuga();\n})\n  return n0\n}"
+  },
+  {
+    "id": "v-on-116",
+    "group": "Handlers",
+    "name": "v-on directive",
+    "input": "<div v-on:click=\"handler\"></div>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", e => _ctx.handler(e))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-117",
+    "group": "Handlers",
+    "name": "v-on shorthand on div",
+    "input": "<div @click=\"handler\"></div>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", e => _ctx.handler(e))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-118",
+    "group": "Handlers",
+    "name": "v-on multiple statements",
+    "input": "<button @click=\"foo(); bar()\"></button>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<button>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", () => {_ctx.foo(); _ctx.bar()})\n  return n0\n}"
+  },
+  {
+    "id": "v-on-119",
+    "group": "Handlers",
+    "name": "v-on arrow function with event",
+    "input": "<button @click=\"(e) => handler(e)\"></button>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<button>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", (e) => _ctx.handler(e))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-120",
+    "group": "Handlers",
+    "name": "inline handler with text",
+    "input": "<button @click=\"count++\">click</button>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<button>click\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", () => (_ctx.count++))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-121",
+    "group": "Handlers",
+    "name": "handler with event",
+    "input": "<button @click=\"handler($event)\">click</button>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<button>click\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", $event => (_ctx.handler($event)))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-122",
+    "group": "Handlers",
+    "name": "v-on no expression",
+    "input": "<div v-on:click=\"\"></div>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", () => {})\n  return n0\n}"
+  },
+  {
+    "id": "v-on-201",
+    "group": "Event modifiers",
+    "name": "stop modifier",
+    "input": "<button @click.stop=\"handler\"></button>",
+    "errors": [],
+    "code": "import { on as _on, withModifiers as _withModifiers, template as _template } from 'vue';\nconst t0 = _template(\"<button>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", _withModifiers(e => _ctx.handler(e), [\"stop\"]))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-202",
+    "group": "Event modifiers",
+    "name": "prevent modifier",
+    "input": "<form @submit.prevent=\"onSubmit\"></form>",
+    "errors": [],
+    "code": "import { on as _on, withModifiers as _withModifiers, template as _template } from 'vue';\nconst t0 = _template(\"<form>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"submit\", _withModifiers(e => _ctx.onSubmit(e), [\"prevent\"]))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-203",
+    "group": "Event modifiers",
+    "name": "stop and prevent",
+    "input": "<button @click.stop.prevent=\"handler\"></button>",
+    "errors": [],
+    "code": "import { on as _on, withModifiers as _withModifiers, template as _template } from 'vue';\nconst t0 = _template(\"<button>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", _withModifiers(e => _ctx.handler(e), [\"stop\",\"prevent\"]))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-204",
+    "group": "Event modifiers",
+    "name": "capture modifier",
+    "input": "<div @click.capture=\"handler\"></div>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", e => _ctx.handler(e), {\n    capture: true\n  })\n  return n0\n}"
+  },
+  {
+    "id": "v-on-205",
+    "group": "Event modifiers",
+    "name": "once modifier",
+    "input": "<button @click.once=\"handler\"></button>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<button>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", e => _ctx.handler(e), {\n    once: true\n  })\n  return n0\n}"
+  },
+  {
+    "id": "v-on-206",
+    "group": "Event modifiers",
+    "name": "passive modifier",
+    "input": "<div @scroll.passive=\"onScroll\"></div>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"scroll\", e => _ctx.onScroll(e), {\n    passive: true\n  })\n  return n0\n}"
+  },
+  {
+    "id": "v-on-207",
+    "group": "Event modifiers",
+    "name": "self modifier",
+    "input": "<div @click.self=\"handler\"></div>",
+    "errors": [],
+    "code": "import { on as _on, withModifiers as _withModifiers, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", _withModifiers(e => _ctx.handler(e), [\"self\"]))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-208",
+    "group": "Event modifiers",
+    "name": "v-on with modifiers",
+    "input": "<div @click.stop.prevent=\"handler\"></div>",
+    "errors": [],
+    "code": "import { on as _on, withModifiers as _withModifiers, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", _withModifiers(e => _ctx.handler(e), [\"stop\",\"prevent\"]))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-209",
+    "group": "Event modifiers",
+    "name": "v-on with multiple modifiers",
+    "input": "<div @click.stop.prevent.capture=\"handler\"></div>",
+    "errors": [],
+    "code": "import { on as _on, withModifiers as _withModifiers, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", _withModifiers(e => _ctx.handler(e), [\"stop\",\"prevent\"]), {\n    capture: true\n  })\n  return n0\n}"
+  },
+  {
+    "id": "v-on-210",
+    "group": "Event modifiers",
+    "name": "v-on with .once modifier",
+    "input": "<div @click.once=\"handler\"></div>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", e => _ctx.handler(e), {\n    once: true\n  })\n  return n0\n}"
+  },
+  {
+    "id": "v-on-211",
+    "group": "Event modifiers",
+    "name": "v-on with .passive modifier",
+    "input": "<div @scroll.passive=\"handler\"></div>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"scroll\", e => _ctx.handler(e), {\n    passive: true\n  })\n  return n0\n}"
+  },
+  {
+    "id": "v-on-301",
+    "group": "Key modifiers",
+    "name": "enter key",
+    "input": "<input @keyup.enter=\"submit\">",
+    "errors": [],
+    "code": "import { on as _on, withKeys as _withKeys, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"keyup\", _withKeys(e => _ctx.submit(e), [\"enter\"]))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-302",
+    "group": "Key modifiers",
+    "name": "escape key",
+    "input": "<input @keyup.esc=\"cancel\">",
+    "errors": [],
+    "code": "import { on as _on, withKeys as _withKeys, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"keyup\", _withKeys(e => _ctx.cancel(e), [\"esc\"]))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-303",
+    "group": "Key modifiers",
+    "name": "page down key",
+    "input": "<input @keyup.page-down=\"next\">",
+    "errors": [],
+    "code": "import { on as _on, withKeys as _withKeys, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"keyup\", _withKeys(e => _ctx.next(e), [\"page-down\"]))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-304",
+    "group": "Key modifiers",
+    "name": "tab key",
+    "input": "<input @keyup.tab=\"next\">",
+    "errors": [],
+    "code": "import { on as _on, withKeys as _withKeys, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"keyup\", _withKeys(e => _ctx.next(e), [\"tab\"]))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-305",
+    "group": "Key modifiers",
+    "name": "delete key",
+    "input": "<input @keyup.delete=\"remove\">",
+    "errors": [],
+    "code": "import { on as _on, withKeys as _withKeys, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"keyup\", _withKeys(e => _ctx.remove(e), [\"delete\"]))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-306",
+    "group": "Key modifiers",
+    "name": "arrow keys",
+    "input": "<input @keyup.up=\"up\" @keyup.down=\"down\" @keyup.left=\"left\" @keyup.right=\"right\">",
+    "errors": [],
+    "code": "import { on as _on, withKeys as _withKeys, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"keyup\", _withKeys(e => _ctx.up(e), [\"up\"]))\n  _on(n0, \"keyup\", _withKeys(e => _ctx.down(e), [\"down\"]))\n  _on(n0, \"keyup\", _withKeys(e => _ctx.left(e), [\"left\"]))\n  _on(n0, \"keyup\", _withKeys(e => _ctx.right(e), [\"right\"]))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-307",
+    "group": "Key modifiers",
+    "name": "key code",
+    "input": "<input @keyup.13=\"submit\">",
+    "errors": [],
+    "code": "import { on as _on, withKeys as _withKeys, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"keyup\", _withKeys(e => _ctx.submit(e), [\"13\"]))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-308",
+    "group": "Key modifiers",
+    "name": "ctrl modifier",
+    "input": "<input @keyup.ctrl.enter=\"submit\">",
+    "errors": [],
+    "code": "import { on as _on, withModifiers as _withModifiers, withKeys as _withKeys, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"keyup\", _withKeys(_withModifiers(e => _ctx.submit(e), [\"ctrl\"]), [\"enter\"]))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-309",
+    "group": "Key modifiers",
+    "name": "alt modifier",
+    "input": "<button @click.alt=\"handler\"></button>",
+    "errors": [],
+    "code": "import { on as _on, withModifiers as _withModifiers, template as _template } from 'vue';\nconst t0 = _template(\"<button>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", _withModifiers(e => _ctx.handler(e), [\"alt\"]))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-310",
+    "group": "Key modifiers",
+    "name": "shift modifier",
+    "input": "<button @click.shift=\"handler\"></button>",
+    "errors": [],
+    "code": "import { on as _on, withModifiers as _withModifiers, template as _template } from 'vue';\nconst t0 = _template(\"<button>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", _withModifiers(e => _ctx.handler(e), [\"shift\"]))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-311",
+    "group": "Key modifiers",
+    "name": "meta modifier",
+    "input": "<button @click.meta=\"handler\"></button>",
+    "errors": [],
+    "code": "import { on as _on, withModifiers as _withModifiers, template as _template } from 'vue';\nconst t0 = _template(\"<button>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", _withModifiers(e => _ctx.handler(e), [\"meta\"]))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-312",
+    "group": "Key modifiers",
+    "name": "exact modifier",
+    "input": "<button @click.ctrl.exact=\"handler\"></button>",
+    "errors": [],
+    "code": "import { on as _on, withModifiers as _withModifiers, template as _template } from 'vue';\nconst t0 = _template(\"<button>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", _withModifiers(e => _ctx.handler(e), [\"ctrl\",\"exact\"]))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-313",
+    "group": "Key modifiers",
+    "name": "v-on with .exact modifier",
+    "input": "<button @click.exact=\"onClick\"></button>",
+    "errors": [],
+    "code": "import { on as _on, withModifiers as _withModifiers, template as _template } from 'vue';\nconst t0 = _template(\"<button>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", _withModifiers(e => _ctx.onClick(e), [\"exact\"]))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-401",
+    "group": "Mouse buttons",
+    "name": "left click",
+    "input": "<button @click.left=\"handler\"></button>",
+    "errors": [],
+    "code": "import { on as _on, withModifiers as _withModifiers, template as _template } from 'vue';\nconst t0 = _template(\"<button>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", _withModifiers(e => _ctx.handler(e), [\"left\"]))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-402",
+    "group": "Mouse buttons",
+    "name": "right click",
+    "input": "<button @click.right=\"handler\"></button>",
+    "errors": [],
+    "code": "import { on as _on, withModifiers as _withModifiers, template as _template } from 'vue';\nconst t0 = _template(\"<button>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"contextmenu\", _withModifiers(e => _ctx.handler(e), [\"right\"]))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-403",
+    "group": "Mouse buttons",
+    "name": "middle click",
+    "input": "<button @click.middle=\"handler\"></button>",
+    "errors": [],
+    "code": "import { on as _on, withModifiers as _withModifiers, template as _template } from 'vue';\nconst t0 = _template(\"<button>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"mouseup\", _withModifiers(e => _ctx.handler(e), [\"middle\"]))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-404",
+    "group": "Mouse buttons",
+    "name": "v-on with mouse button modifier",
+    "input": "<div @click.left=\"handler\"></div>",
+    "errors": [],
+    "code": "import { on as _on, withModifiers as _withModifiers, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", _withModifiers(e => _ctx.handler(e), [\"left\"]))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-501",
+    "group": "Several events",
+    "name": "multiple events",
+    "input": "<input @focus=\"onFocus\" @blur=\"onBlur\">",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"focus\", e => _ctx.onFocus(e))\n  _on(n0, \"blur\", e => _ctx.onBlur(e))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-502",
+    "group": "Several events",
+    "name": "same event different modifiers",
+    "input": "<button @click=\"a\" @click.ctrl=\"b\"></button>",
+    "errors": [],
+    "code": "import { on as _on, withModifiers as _withModifiers, template as _template } from 'vue';\nconst t0 = _template(\"<button>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", e => _ctx.a(e))\n  _on(n0, \"click\", _withModifiers(e => _ctx.b(e), [\"ctrl\"]))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-503",
+    "group": "Several events",
+    "name": "multiple v-on directives",
+    "input": "<div @click=\"onClick\" @mouseover=\"onHover\" @mouseleave=\"onLeave\"></div>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", e => _ctx.onClick(e))\n  _on(n0, \"mouseover\", e => _ctx.onHover(e))\n  _on(n0, \"mouseleave\", e => _ctx.onLeave(e))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-601",
+    "group": "Dynamic events and objects",
+    "name": "dynamic event name",
+    "input": "<button @[event]=\"handler\"></button>",
+    "errors": [],
+    "code": "import { onBinding as _onBinding, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<button>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  const _on_event = e => _ctx.handler(e)\n  _renderEffect(() => _onBinding(n0, _ctx.event, _on_event))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-602",
+    "group": "Dynamic events and objects",
+    "name": "dynamic event with modifier",
+    "input": "<button @[event].stop=\"handler\"></button>",
+    "errors": [],
+    "code": "import { withModifiers as _withModifiers, onBinding as _onBinding, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<button>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  const _on_event = _withModifiers(e => _ctx.handler(e), [\"stop\"])\n  _renderEffect(() => _onBinding(n0, _ctx.event, _on_event))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-603",
+    "group": "Dynamic events and objects",
+    "name": "v-on object",
+    "input": "<button v-on=\"handlers\"></button>",
+    "errors": [],
+    "code": "import { setDynamicEvents as _setDynamicEvents, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<button>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _renderEffect(() => _setDynamicEvents(n0, _ctx.handlers))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-604",
+    "group": "Dynamic events and objects",
+    "name": "v-on object with other events",
+    "input": "<button v-on=\"handlers\" @click=\"extra\"></button>",
+    "errors": [],
+    "code": "import { toHandlers as _toHandlers, setDynamicProps as _setDynamicProps, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<button>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  const _on_click = e => _ctx.extra(e)\n  _renderEffect(() => _setDynamicProps(n0, [_toHandlers(_ctx.handlers, true), { onClick: _on_click }]))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-605",
+    "group": "Dynamic events and objects",
+    "name": "v-on with dynamic arg",
+    "input": "<div v-on:[event]=\"handler\"></div>",
+    "errors": [],
+    "code": "import { onBinding as _onBinding, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  const _on_event = e => _ctx.handler(e)\n  _renderEffect(() => _onBinding(n0, _ctx.event, _on_event))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-606",
+    "group": "Dynamic events and objects",
+    "name": "v-on shorthand with dynamic arg",
+    "input": "<div @[event]=\"handler\"></div>",
+    "errors": [],
+    "code": "import { onBinding as _onBinding, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  const _on_event = e => _ctx.handler(e)\n  _renderEffect(() => _onBinding(n0, _ctx.event, _on_event))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-607",
+    "group": "Dynamic events and objects",
+    "name": "v-on with complex dynamic arg",
+    "input": "<div @[getEvent()]=\"handler\"></div>",
+    "errors": [],
+    "code": "import { onBinding as _onBinding, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  const _on_getEvent = e => _ctx.handler(e)\n  _renderEffect(() => _onBinding(n0, _ctx.getEvent(), _on_getEvent))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-608",
+    "group": "Dynamic events and objects",
+    "name": "v-on object on div",
+    "input": "<div v-on=\"handlers\"></div>",
+    "errors": [],
+    "code": "import { setDynamicEvents as _setDynamicEvents, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _renderEffect(() => _setDynamicEvents(n0, _ctx.handlers))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-701",
+    "group": "Event names",
+    "name": "component native event",
+    "input": "<MyComponent @click.native=\"onClick\" />",
+    "errors": [],
+    "code": "import { createAssetComponent as _createAssetComponent } from 'vue';\n\nexport function render(_ctx) {\n  const n0 = _createAssetComponent(\"MyComponent\", { onClick: () => _ctx.onClick }, null, true)\n  return n0\n}"
+  },
+  {
+    "id": "v-on-702",
+    "group": "Event names",
+    "name": "vue: vnode lifecycle hook",
+    "input": "<div @vue:mounted=\"fn\"></div>",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 3)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "v-on-703",
+    "group": "Event names",
+    "name": "vue: vnode hook kebab",
+    "input": "<div @vue:before-update=\"fn\"></div>",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 3)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "v-on-704",
+    "group": "Event names",
+    "name": "vue: vnode hook on component",
+    "input": "<MyComp @vue:updated=\"fn\" />",
+    "errors": [],
+    "code": "import { createAssetComponent as _createAssetComponent } from 'vue';\n\nexport function render(_ctx) {\n  const n0 = _createAssetComponent(\"MyComp\", { onVnodeUpdated: () => _ctx.fn }, null, true)\n  return n0\n}"
+  },
+  {
+    "id": "v-on-705",
+    "group": "Event names",
+    "name": "camelCase event on plain element preserves case",
+    "input": "<div @fooBar=\"fn\"></div>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"fooBar\", e => _ctx.fn(e))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-706",
+    "group": "Event names",
+    "name": "PascalCase event on plain element preserves case",
+    "input": "<div @FooBar=\"fn\"></div>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"FooBar\", e => _ctx.fn(e))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-707",
+    "group": "Event names",
+    "name": "kebab event on plain element camelizes",
+    "input": "<div @foo-bar=\"fn\"></div>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"foo-bar\", e => _ctx.fn(e))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-708",
+    "group": "Event names",
+    "name": "camelCase event on component camelizes",
+    "input": "<MyComp @fooBar=\"fn\" />",
+    "errors": [],
+    "code": "import { createAssetComponent as _createAssetComponent } from 'vue';\n\nexport function render(_ctx) {\n  const n0 = _createAssetComponent(\"MyComp\", { onFooBar: () => _ctx.fn }, null, true)\n  return n0\n}"
+  },
+  {
+    "id": "v-on-709",
+    "group": "Event names",
+    "name": "colon event with uppercase on element",
+    "input": "<div @update:modelValue=\"fn\"></div>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"update:modelValue\", e => _ctx.fn(e))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-710",
+    "group": "Event names",
+    "name": "colon event lowercase on element",
+    "input": "<div @update:foo=\"fn\"></div>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"update:foo\", e => _ctx.fn(e))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-711",
+    "group": "Event names",
+    "name": "camelCase event with option modifier",
+    "input": "<div @fooBar.once=\"fn\"></div>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"fooBar\", e => _ctx.fn(e), {\n    once: true\n  })\n  return n0\n}"
+  },
+  {
+    "id": "v-on-712",
+    "group": "Event names",
+    "name": "dblclick needs hydration",
+    "input": "<div @dblclick=\"fn\"></div>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"dblclick\", e => _ctx.fn(e))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-713",
+    "group": "Event names",
+    "name": "click no hydration",
+    "input": "<div @click=\"fn\"></div>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"click\", e => _ctx.fn(e))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-714",
+    "group": "Event names",
+    "name": "mouseover needs hydration",
+    "input": "<div @mouseover=\"fn\"></div>",
+    "errors": [],
+    "code": "import { on as _on, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  _on(n0, \"mouseover\", e => _ctx.fn(e))\n  return n0\n}"
+  },
+  {
+    "id": "v-on-901",
+    "group": "Errors",
+    "name": "v-on with no handler",
+    "input": "<button @click></button>",
+    "errors": [
+      {
+        "code": "X_V_ON_NO_EXPRESSION",
+        "message": "v-on is missing expression.",
+        "start": 8,
+        "end": 14
+      }
+    ]
+  },
+  {
+    "id": "v-on-902",
+    "group": "Errors",
+    "name": "v-on without argument or expression",
+    "input": "<div v-on></div>",
+    "errors": [
+      {
+        "code": "X_V_ON_NO_EXPRESSION",
+        "message": "v-on is missing expression.",
+        "start": 5,
+        "end": 9
+      }
+    ]
+  }
+]

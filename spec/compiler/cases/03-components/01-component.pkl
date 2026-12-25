@@ -1,0 +1,53 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Names` {
+    `101 simple component` = "<MyComponent />"
+    `102 component with closing tag` = "<MyComponent></MyComponent>"
+    `103 kebab-case component` = "<my-component />"
+    `104 component name with colon` = #"<global:head title="Page Title" />"#
+  }
+  `2 Props` {
+    `201 static prop` = #"<MyComponent msg="hello" />"#
+    `202 dynamic prop` = #"<MyComponent :msg="message" />"#
+    `203 boolean prop` = "<MyComponent disabled />"
+    `204 multiple props` = #"<MyComponent :count="n" title="Test" />"#
+    `205 dynamic prop name` = #"<MyComponent :[prop]="value" />"#
+    `206 component merges static and dynamic class` = #"<MyComponent class="a" :class="cls" />"#
+  }
+  `3 Props from an object` {
+    `301 v-bind object` = #"<MyComponent v-bind="props" />"#
+    `302 v-bind object with extra props` = #"<MyComponent v-bind="props" :extra="value" />"#
+    `303 v-bind object with event` = #"<MyComponent v-bind="props" @update="onUpdate" />"#
+    `304 component static class before v-bind spread` = #"<Foo class="a" v-bind="obj" />"#
+    `305 component static and dynamic around v-bind spread` = #"<Foo id="x" v-bind="a" :title="t" />"#
+    `306 component handler before v-bind spread` = #"<Foo @click="fn" v-bind="props" />"#
+    `307 component spread props keep override order` = #"<MyComponent v-bind="props" class="a" :class="cls" :to="to" />"#
+  }
+  `4 Events` {
+    `401 component event handler` = #"<MyComponent @update="onUpdate" />"#
+    `402 component event with argument` = #"<MyComponent @update="onUpdate($event)" />"#
+    `403 component dynamic event name` = #"<MyComponent @[event]="handler" />"#
+    `404 component multiple events` = #"<MyComponent @update="onUpdate" @change="onChange" />"#
+    `405 component event modifiers` = #"<MyComponent @update.once="onUpdate" />"#
+    `406 component with multi-line event handler` =
+      #"""
+      <MyComponent
+        @click.stop="
+          hoge();
+          hoge();
+        "
+      />
+      """#
+  }
+  `5 Children` {
+    `501 component with text content` = "<MyComponent>content</MyComponent>"
+  }
+  `6 With directives` {
+    `601 component with v-if` = #"<MyComponent v-if="show" />"#
+    `602 component with v-else` = #"<MyComponent v-if="a" /><OtherComponent v-else />"#
+    `603 component with v-for` = #"<MyComponent v-for="item in items" :key="item.id" />"#
+    `604 component with v-show` = #"<MyComponent v-show="visible" />"#
+    `605 component with custom directive` = "<MyComponent v-focus />"
+  }
+}

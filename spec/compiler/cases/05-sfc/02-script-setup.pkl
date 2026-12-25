@@ -1,0 +1,412 @@
+amends "../../Topic.pkl"
+
+kind = "component"
+
+groups {
+  `1 Declarations` {
+    `101 basic script setup` =
+      #"""
+      <script setup>
+      const msg = 'hello'
+      </script>
+
+      <template>
+        <div>{{ msg }}</div>
+      </template>
+
+      """#
+    `102 multiple variable declarations` =
+      #"""
+      <script setup>
+      const a = 1
+      let b = 2
+      var c = 3
+      </script>
+
+      <template>
+        <div>{{ a }} {{ b }} {{ c }}</div>
+      </template>
+
+      """#
+    `103 function declarations` =
+      #"""
+      <script setup>
+      function increment() {
+        count++
+      }
+      const handler = () => {}
+      </script>
+
+      <template>
+        <button @click="increment">Click</button>
+      </template>
+
+      """#
+    `104 class declarations` =
+      #"""
+      <script setup>
+      class Foo {
+        bar = 1
+      }
+      </script>
+
+      <template>
+        <div>{{ Foo }}</div>
+      </template>
+
+      """#
+    `105 multiline const with type annotation` =
+      #"""
+      <script setup lang="ts">
+      interface LayoutConfig {
+        name: string;
+        columns: number;
+      }
+
+      const defaultLayout: LayoutConfig = {
+        name: "default",
+        columns: 12,
+      };
+
+      const secondLayout: LayoutConfig = {
+        name: "secondary",
+        columns: 6,
+      };
+      </script>
+
+      <template>
+        <div>{{ defaultLayout.name }} {{ secondLayout.columns }}</div>
+      </template>
+
+      """#
+    `106 array with as const` =
+      #"""
+      <script setup lang="ts">
+      const SORT_TYPES = [
+        { text: 'Latest', value: 'DESC' },
+        { text: 'Oldest', value: 'ASC' }
+      ] as const;
+
+      type SortType = typeof SORT_TYPES[number]['value'];
+      const sortType = ref<SortType>('DESC');
+      </script>
+
+      <template>
+        <div>{{ sortType }}</div>
+      </template>
+
+      """#
+  }
+  `2 Reactivity` {
+    `201 reactive binding` =
+      #"""
+      <script setup>
+      import { reactive } from 'vue'
+      const state = reactive({ count: 0 })
+      </script>
+
+      <template>
+        <div>{{ state.count }}</div>
+      </template>
+
+      """#
+    `202 computed binding` =
+      #"""
+      <script setup>
+      import { ref, computed } from 'vue'
+      const count = ref(0)
+      const double = computed(() => count.value * 2)
+      </script>
+
+      <template>
+        <div>{{ double }}</div>
+      </template>
+
+      """#
+    `203 watch and watchEffect` =
+      #"""
+      <script setup>
+      import { ref, watch, watchEffect } from 'vue'
+      const count = ref(0)
+      watch(count, (n) => console.log(n))
+      watchEffect(() => console.log(count.value))
+      </script>
+
+      <template>
+        <div>{{ count }}</div>
+      </template>
+
+      """#
+    `204 computed with route params` =
+      #"""
+      <script setup lang="ts">
+      import { computed } from 'vue';
+      import { useRoute } from 'vue-router';
+
+      const route = useRoute();
+
+      const studentId = computed(() =>
+        route.params.studentId ? parseInt(route.params.studentId) : null
+      );
+      </script>
+
+      <template>
+        <div>{{ studentId }}</div>
+      </template>
+
+      """#
+    `205 computed and watch` =
+      #"""
+      <script setup>
+      import { ref, computed, watch } from 'vue'
+      const count = ref(0)
+      const double = computed(() => count.value * 2)
+      watch(count, (n) => console.log(n))
+      </script>
+
+      <template>
+        <div>{{ double }}</div>
+      </template>
+
+      """#
+    `206 script setup function handler` =
+      #"""
+      <script setup>
+      const count = 0
+      function onClick() {
+        console.log(count)
+      }
+      </script>
+
+      <template>
+        <button @click="onClick">Click</button>
+      </template>
+
+      """#
+    `207 useTemplateRef binding is a setup ref` =
+      #"""
+      <script setup>
+      import { useTemplateRef, onMounted } from 'vue'
+      const el = useTemplateRef('myEl')
+      onMounted(() => {
+        console.log(el.value)
+      })
+      </script>
+
+      <template>
+        <div>{{ el }}</div>
+      </template>
+
+      """#
+  }
+  `3 Top-level await` {
+    `301 async script setup` =
+      #"""
+      <script setup>
+      const data = await fetch('/api').then(r => r.json())
+      </script>
+
+      <template>
+        <div>{{ data }}</div>
+      </template>
+
+      """#
+    `302 top-level await` =
+      #"""
+      <script setup>
+      import { ref } from 'vue'
+      const count = ref(0)
+      await new Promise(r => setTimeout(r, 100))
+      count.value = 1
+      </script>
+
+      <template>
+        <div>{{ count }}</div>
+      </template>
+
+      """#
+    `303 multiple top-level await calls` =
+      #"""
+      <script setup lang="ts">
+      const user = await fetchUser()
+      const posts = await fetchPosts(user.id)
+      </script>
+
+      <template>
+        <div>{{ user.name }} has {{ posts.length }} posts</div>
+      </template>
+
+      """#
+    `304 top-level await with destructuring` =
+      #"""
+      <script setup lang="ts">
+      const { data, error } = await useFetch('/api/data')
+      </script>
+
+      <template>
+        <div v-if="error">Error: {{ error }}</div>
+        <div v-else>{{ data }}</div>
+      </template>
+
+      """#
+    `305 top-level await in initialization` =
+      #"""
+      <script setup lang="ts">
+      import { ref } from 'vue'
+
+      await initializeApp()
+      const store = useStore()
+      await store.loadData()
+
+      const count = ref(0)
+      </script>
+
+      <template>
+        <div>{{ count }}</div>
+      </template>
+
+      """#
+    `306 top level await` =
+      #"""
+      <script setup lang="ts">
+      const data = await fetch('/api').then((r) => r.json())
+      </script>
+
+      <template>
+        <div>{{ data }}</div>
+      </template>
+
+      """#
+    `307 top-level await generates async setup` =
+      #"""
+      <script setup>
+      const response = await fetch('/api/data')
+      const data = await response.json()
+      </script>
+
+      <template>
+        <div>{{ data }}</div>
+      </template>
+
+      """#
+    `308 await in string literal should not trigger async` =
+      #"""
+      <script setup>
+      const message = "please await for response"
+      const code = 'await is a keyword'
+      </script>
+
+      <template>
+        <div>{{ message }}</div>
+      </template>
+
+      """#
+  }
+  `4 defineExpose, defineOptions and defineSlots` {
+    `401 defineExpose` =
+      #"""
+      <script setup>
+      import { ref } from 'vue'
+      const count = ref(0)
+      const increment = () => count.value++
+      defineExpose({ count, increment })
+      </script>
+
+      <template>
+        <div>{{ count }}</div>
+      </template>
+
+      """#
+    `402 defineOptions` =
+      #"""
+      <script setup>
+      defineOptions({
+        name: 'MyComponent',
+        inheritAttrs: false
+      })
+      </script>
+
+      <template>
+        <div>Component</div>
+      </template>
+
+      """#
+    `403 defineSlots` =
+      #"""
+      <script setup>
+      const slots = defineSlots()
+      </script>
+
+      <template>
+        <slot></slot>
+      </template>
+
+      """#
+    `404 defineOptions inheritAttrs` =
+      #"""
+      <script setup lang="ts">
+      defineOptions({ inheritAttrs: false })
+      const x = 1
+      </script>
+
+      <template>
+        <div>{{ x }}</div>
+      </template>
+
+      """#
+    `405 defineOptions name and custom option` =
+      #"""
+      <script setup>
+      defineOptions({ name: 'MyWidget', customOption: true })
+      </script>
+
+      <template>
+        <div>widget</div>
+      </template>
+
+      """#
+    `406 defineExpose` =
+      #"""
+      <script setup lang="ts">
+      const count = 0
+      defineExpose({ count })
+      </script>
+
+      <template>
+        <div>{{ count }}</div>
+      </template>
+
+      """#
+  }
+  `9 Errors` {
+    `901 duplicate imports should be filtered` =
+      #"""
+      <script setup lang="ts">
+      import { ref } from 'vue'
+      import { ref } from 'vue'
+      import { computed } from 'vue'
+      const count = ref(0)
+      const double = computed(() => count.value * 2)
+      </script>
+
+      <template>
+        <div>{{ count }} {{ double }}</div>
+      </template>
+
+      """#
+    `902 duplicate named imports should be filtered` =
+      #"""
+      <script setup lang="ts">
+      import { cloneDeep } from 'lodash-es'
+      import { cloneDeep } from 'lodash-es'
+      import { merge } from 'lodash-es'
+      const data = cloneDeep({ value: 1 })
+      </script>
+
+      <template>
+        <div>{{ data.value }}</div>
+      </template>
+
+      """#
+  }
+}

@@ -1,0 +1,532 @@
+[
+  {
+    "id": "comment-101",
+    "group": "Plain comments",
+    "name": "empty comment",
+    "input": "<!---->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!---->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-102",
+    "group": "Plain comments",
+    "name": "simple comment",
+    "input": "<!--abc-->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!--abc-->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-103",
+    "group": "Plain comments",
+    "name": "comment with single word",
+    "input": "<!-- comment -->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!-- comment -->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-104",
+    "group": "Plain comments",
+    "name": "comment with whitespace",
+    "input": "<!--  hello world  -->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!--  hello world  -->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-105",
+    "group": "Plain comments",
+    "name": "comment with leading whitespace",
+    "input": "<!--  comment-->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!--  comment-->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-106",
+    "group": "Plain comments",
+    "name": "comment with trailing whitespace",
+    "input": "<!--comment  -->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!--comment  -->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-107",
+    "group": "Plain comments",
+    "name": "comment with no spaces",
+    "input": "<!--no spaces-->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!--no spaces-->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-108",
+    "group": "Plain comments",
+    "name": "todo comment",
+    "input": "<!-- TODO: fix this -->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!-- TODO: fix this -->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-109",
+    "group": "Plain comments",
+    "name": "fixme comment",
+    "input": "<!-- FIXME: broken -->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!-- FIXME: broken -->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-110",
+    "group": "Plain comments",
+    "name": "note comment",
+    "input": "<!-- NOTE: important -->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!-- NOTE: important -->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-111",
+    "group": "Plain comments",
+    "name": "very long comment",
+    "input": "<!-- This is a very long comment that contains a lot of text to test how the parser handles longer comment content in the template -->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!-- This is a very long comment that contains a lot of text to test how the parser handles longer comment content in the template -->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-112",
+    "group": "Plain comments",
+    "name": "comment only template",
+    "input": "<!-- only comment -->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!-- only comment -->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-113",
+    "group": "Plain comments",
+    "name": "html comment",
+    "input": "<div><!-- comment --></div>",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<div><!-- comment -->\", 3)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-201",
+    "group": "Position",
+    "name": "two comments",
+    "input": "<!--abc--><!--def-->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!--abc-->\", 2)\nconst t1 = _template(\"<!--def-->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  const n1 = t1()\n  return [n0, n1]\n}"
+  },
+  {
+    "id": "comment-202",
+    "group": "Position",
+    "name": "three comments",
+    "input": "<!--a--><!--b--><!--c-->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!--a-->\", 2)\nconst t1 = _template(\"<!--b-->\", 2)\nconst t2 = _template(\"<!--c-->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  const n1 = t1()\n  const n2 = t2()\n  return [n0, n1, n2]\n}"
+  },
+  {
+    "id": "comment-203",
+    "group": "Position",
+    "name": "comments with space between",
+    "input": "<!--a--> <!--b-->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!--a-->\", 2)\nconst t1 = _template(\"<!--b-->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  const n1 = t1()\n  return [n0, n1]\n}"
+  },
+  {
+    "id": "comment-204",
+    "group": "Position",
+    "name": "comments with text between",
+    "input": "<!--a-->text<!--b-->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!--a-->\", 2)\nconst t1 = _template(\"text\", 2)\nconst t2 = _template(\"<!--b-->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  const n1 = t1()\n  const n2 = t2()\n  return [n0, n1, n2]\n}"
+  },
+  {
+    "id": "comment-205",
+    "group": "Position",
+    "name": "comments with newline between",
+    "input": "<!--a-->\n<!--b-->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!--a-->\", 2)\nconst t1 = _template(\"<!--b-->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  const n1 = t1()\n  return [n0, n1]\n}"
+  },
+  {
+    "id": "comment-206",
+    "group": "Position",
+    "name": "comment at start of element",
+    "input": "<div><!-- comment -->text</div>",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<div><!-- comment -->text\", 3)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-207",
+    "group": "Position",
+    "name": "comment at end of element",
+    "input": "<div>text<!-- comment --></div>",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<div>text<!-- comment -->\", 3)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-208",
+    "group": "Position",
+    "name": "comment between elements",
+    "input": "<div></div><!-- comment --><span></span>",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 2)\nconst t1 = _template(\"<!-- comment -->\", 2)\nconst t2 = _template(\"<span>\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  const n1 = t1()\n  const n2 = t2()\n  return [n0, n1, n2]\n}"
+  },
+  {
+    "id": "comment-209",
+    "group": "Position",
+    "name": "comment before element",
+    "input": "<!-- comment --><div></div>",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!-- comment -->\", 2)\nconst t1 = _template(\"<div>\", 3)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  const n1 = t1()\n  return [n0, n1]\n}"
+  },
+  {
+    "id": "comment-210",
+    "group": "Position",
+    "name": "comment after element",
+    "input": "<div></div><!-- comment -->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 3)\nconst t1 = _template(\"<!-- comment -->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  const n1 = t1()\n  return [n0, n1]\n}"
+  },
+  {
+    "id": "comment-211",
+    "group": "Position",
+    "name": "comment between text",
+    "input": "before<!-- comment -->after",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"before\", 2)\nconst t1 = _template(\"<!-- comment -->\", 2)\nconst t2 = _template(\"after\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  const n1 = t1()\n  const n2 = t2()\n  return [n0, n1, n2]\n}"
+  },
+  {
+    "id": "comment-212",
+    "group": "Position",
+    "name": "comment in nested element",
+    "input": "<div><span><!-- comment --></span></div>",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<div><span><!-- comment -->\", 3)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-213",
+    "group": "Position",
+    "name": "comment between v-if branches",
+    "input": "<div v-if=\"ok\"/><!-- comment --><div v-else/>",
+    "errors": [],
+    "code": "import { createIf as _createIf, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 3)\nconst t1 = _template(\"<!-- comment -->\", 2)\n\nexport function render(_ctx) {\n  const n0 = _createIf(() => (_ctx.ok), () => {\n    const n2 = t0()\n    return n2\n  }, () => {\n    const n5 = t1()\n    const n6 = t0()\n    return [n5, n6]\n  }, 361 /* TRUE_SINGLE_ROOT, FALSE_MULTI_ROOT, TRUE_NO_SCOPE, FALSE_NO_SCOPE, KEYED_INDEX_0 */)\n  return n0\n}"
+  },
+  {
+    "id": "comment-214",
+    "group": "Position",
+    "name": "comment in sibling elements",
+    "input": "<ul><li>1</li><!-- comment --><li>2</li></ul>",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<ul><li>1</li><!-- comment --><li>2\", 3)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-215",
+    "group": "Position",
+    "name": "comment between v-if and v-else",
+    "input": "<div v-if=\"a\"/>\n<!--comment-->\n<div v-else/>",
+    "errors": [],
+    "code": "import { createIf as _createIf, template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 3)\nconst t1 = _template(\"<!--comment-->\", 2)\n\nexport function render(_ctx) {\n  const n0 = _createIf(() => (_ctx.a), () => {\n    const n2 = t0()\n    return n2\n  }, () => {\n    const n5 = t1()\n    const n6 = t0()\n    return [n5, n6]\n  }, 361 /* TRUE_SINGLE_ROOT, FALSE_MULTI_ROOT, TRUE_NO_SCOPE, FALSE_NO_SCOPE, KEYED_INDEX_0 */)\n  return n0\n}"
+  },
+  {
+    "id": "comment-216",
+    "group": "Position",
+    "name": "comment between v-else-if branches",
+    "input": "<div v-if=\"a\">A</div>\n<!--comment-->\n<div v-else-if=\"b\">B</div>\n<!--another-->\n<div v-else>C</div>",
+    "errors": [],
+    "code": "import { createIf as _createIf, template as _template } from 'vue';\nconst t0 = _template(\"<div>A\", 3)\nconst t1 = _template(\"<!--comment-->\", 2)\nconst t2 = _template(\"<div>B\", 3)\nconst t3 = _template(\"<!--another-->\", 2)\nconst t4 = _template(\"<div>C\", 3)\n\nexport function render(_ctx) {\n  const n0 = _createIf(() => (_ctx.a), () => {\n    const n2 = t0()\n    return n2\n  }, () => _createIf(() => (_ctx.b), () => {\n    const n5 = t1()\n    const n6 = t2()\n    return [n5, n6]\n  }, () => {\n    const n10 = t3()\n    const n11 = t4()\n    return [n10, n11]\n  }, 618 /* TRUE_MULTI_ROOT, FALSE_MULTI_ROOT, TRUE_NO_SCOPE, FALSE_NO_SCOPE, KEYED_INDEX_1 */), 301 /* TRUE_SINGLE_ROOT, FALSE_ELSE_IF, TRUE_NO_SCOPE, KEYED_INDEX_0 */)\n  return n0\n}"
+  },
+  {
+    "id": "comment-217",
+    "group": "Position",
+    "name": "comment between nested elements",
+    "input": "<div><span></span><!-- between --><p></p></div>",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<div><span></span><!-- between --><p>\", 3)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-218",
+    "group": "Position",
+    "name": "root comment between elements",
+    "input": "<span>one</span><!-- between --><span>two</span>",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<span>one\", 2)\nconst t1 = _template(\"<!-- between -->\", 2)\nconst t2 = _template(\"<span>two\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  const n1 = t1()\n  const n2 = t2()\n  return [n0, n1, n2]\n}"
+  },
+  {
+    "id": "comment-219",
+    "group": "Position",
+    "name": "single element with trailing root comment",
+    "input": "<div></div><!-- trailing -->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 3)\nconst t1 = _template(\"<!-- trailing -->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  const n1 = t1()\n  return [n0, n1]\n}"
+  },
+  {
+    "id": "comment-220",
+    "group": "Position",
+    "name": "single element with leading and trailing root comments",
+    "input": "<!-- lead --><div>x</div><!-- trail -->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!-- lead -->\", 2)\nconst t1 = _template(\"<div>x\", 3)\nconst t2 = _template(\"<!-- trail -->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  const n1 = t1()\n  const n2 = t2()\n  return [n0, n1, n2]\n}"
+  },
+  {
+    "id": "comment-221",
+    "group": "Position",
+    "name": "two elements with root comment is stable fragment",
+    "input": "<div>a</div><!-- c --><div>b</div>",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<div>a\", 2)\nconst t1 = _template(\"<!-- c -->\", 2)\nconst t2 = _template(\"<div>b\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  const n1 = t1()\n  const n2 = t2()\n  return [n0, n1, n2]\n}"
+  },
+  {
+    "id": "comment-301",
+    "group": "Special content",
+    "name": "comment with special characters",
+    "input": "<!-- <div> test & stuff -->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!-- <div> test & stuff -->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-302",
+    "group": "Special content",
+    "name": "comment with HTML-like content",
+    "input": "<!-- <div class='foo'>bar</div> -->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!-- <div class='foo'>bar</div> -->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-303",
+    "group": "Special content",
+    "name": "comment with interpolation-like content",
+    "input": "<!-- {{ message }} -->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!-- {{ message }} -->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-304",
+    "group": "Special content",
+    "name": "comment with directive-like content",
+    "input": "<!-- v-if='show' -->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!-- v-if='show' -->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-305",
+    "group": "Special content",
+    "name": "comment with angle brackets",
+    "input": "<!-- < and > -->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!-- < and > -->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-306",
+    "group": "Special content",
+    "name": "comment with ampersand",
+    "input": "<!-- & and &amp; -->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!-- & and &amp; -->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-307",
+    "group": "Special content",
+    "name": "comment with quotes",
+    "input": "<!-- quoted and single -->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!-- quoted and single -->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-308",
+    "group": "Special content",
+    "name": "comment with equals",
+    "input": "<!-- foo=bar -->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!-- foo=bar -->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-309",
+    "group": "Special content",
+    "name": "comment with dashes",
+    "input": "<!-- hello - world -->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!-- hello - world -->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-310",
+    "group": "Special content",
+    "name": "comment with url",
+    "input": "<!-- See: https://vuejs.org -->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!-- See: https://vuejs.org -->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-311",
+    "group": "Special content",
+    "name": "comment with code",
+    "input": "<!-- const x = 1; -->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!-- const x = 1; -->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-312",
+    "group": "Special content",
+    "name": "comment with emoji",
+    "input": "<!-- TODO: fix bug 🐛 -->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!-- TODO: fix bug 🐛 -->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-313",
+    "group": "Special content",
+    "name": "comment with unicode",
+    "input": "<!-- 日本語コメント -->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!-- 日本語コメント -->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-314",
+    "group": "Special content",
+    "name": "comment that looks like closing",
+    "input": "<!-- -- -->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!-- -- -->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-315",
+    "group": "Special content",
+    "name": "comment with multiple dashes",
+    "input": "<!-- ---- -->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!-- ---- -->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-316",
+    "group": "Special content",
+    "name": "comment with brackets",
+    "input": "<!-- [condition] -->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!-- [condition] -->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-401",
+    "group": "Line breaks",
+    "name": "comment with newlines",
+    "input": "<!--\nmulti\nline\n-->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!--\\nmulti\\nline\\n-->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-402",
+    "group": "Line breaks",
+    "name": "comment with newline at start",
+    "input": "<!--\ncomment-->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!--\\ncomment-->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-403",
+    "group": "Line breaks",
+    "name": "comment with newline at end",
+    "input": "<!--comment\n-->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!--comment\\n-->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-404",
+    "group": "Line breaks",
+    "name": "comment with indentation",
+    "input": "<!--\n  indented\n    content\n-->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!--\\n  indented\\n    content\\n-->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-405",
+    "group": "Line breaks",
+    "name": "comment with many lines",
+    "input": "<!--\nline 1\nline 2\nline 3\nline 4\nline 5\n-->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!--\\nline 1\\nline 2\\nline 3\\nline 4\\nline 5\\n-->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-406",
+    "group": "Line breaks",
+    "name": "jsdoc-like comment",
+    "input": "<!-- @param {string} name -->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!-- @param {string} name -->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-501",
+    "group": "Pure annotations",
+    "name": "pure comment rewind keeps later ordinary comment",
+    "input": "<div>{{ (/*#__PURE__*/ /* ordinary */ value) }}</div>",
+    "options": {
+      "prefixIdentifiers": true
+    },
+    "errors": [],
+    "code": "import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _renderEffect(() => _setText(x0, _toDisplayString((/*#__PURE__*/ /* ordinary */ _ctx.value))))\n  return n0\n}"
+  },
+  {
+    "id": "comment-502",
+    "group": "Pure annotations",
+    "name": "pure call rewind keeps authored comment ownership",
+    "input": "<div>{{ (/*@__PURE__*/ invoke(/* ordinary */)) }}</div>",
+    "options": {
+      "prefixIdentifiers": true
+    },
+    "errors": [],
+    "code": "import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _renderEffect(() => _setText(x0, _toDisplayString((/*@__PURE__*/ _ctx.invoke(/* ordinary */)))))\n  return n0\n}"
+  },
+  {
+    "id": "comment-601",
+    "group": "Declarations and other containers",
+    "name": "nested comment markers",
+    "input": "<!-- outer <!-- inner --> outer -->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!-- outer <!-- inner -->\", 2)\nconst t1 = _template(\" outer -->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  const n1 = t1()\n  return [n0, n1]\n}"
+  },
+  {
+    "id": "comment-602",
+    "group": "Declarations and other containers",
+    "name": "IE conditional comment start",
+    "input": "<!--[if IE]><p>IE only</p><![endif]-->",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<!--[if IE]><p>IE only</p><![endif]-->\", 2)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-603",
+    "group": "Declarations and other containers",
+    "name": "incorrectly opened comment",
+    "input": "<! comment >",
+    "errors": [],
+    "code": "\nexport function render(_ctx) {\n  return []\n}"
+  },
+  {
+    "id": "comment-604",
+    "group": "Declarations and other containers",
+    "name": "DOCTYPE in component",
+    "input": "<!DOCTYPE html><div></div>",
+    "errors": [],
+    "code": "import { template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 3)\n\nexport function render(_ctx) {\n  const n0 = t0()\n  return n0\n}"
+  },
+  {
+    "id": "comment-901",
+    "group": "Errors",
+    "name": "comment in script-like context",
+    "input": "<script><!-- not parsed --></script>",
+    "errors": [
+      {
+        "code": "X_IGNORED_SIDE_EFFECT_TAG",
+        "message": "Tags with side effect (<script> and <style>) are ignored in client component templates.",
+        "start": 0,
+        "end": 36
+      }
+    ]
+  },
+  {
+    "id": "comment-902",
+    "group": "Errors",
+    "name": "comment in style-like context",
+    "input": "<style><!-- not parsed --></style>",
+    "errors": [
+      {
+        "code": "X_IGNORED_SIDE_EFFECT_TAG",
+        "message": "Tags with side effect (<script> and <style>) are ignored in client component templates.",
+        "start": 0,
+        "end": 34
+      }
+    ]
+  }
+]

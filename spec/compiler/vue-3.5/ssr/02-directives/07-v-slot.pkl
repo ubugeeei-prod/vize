@@ -1,0 +1,1144 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/02-directives/07-v-slot.pkl")
+
+results {
+  // default slot with element
+  // <MyComponent><div>content</div></MyComponent>
+  `v-slot-101` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, withCtx as _withCtx, createVNode as _createVNode } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _attrs, {
+          default: _withCtx((_, _push, _parent, _scopeId) => {
+            if (_push) {
+              _push(`<div${_scopeId}>content</div>`)
+            } else {
+              return [
+                _createVNode("div", null, "content")
+              ]
+            }
+          }),
+          _: 1 /* STABLE */
+        }, _parent))
+      }
+      """#
+  }
+
+  // default slot with interpolation
+  // <MyComponent>{{ msg }}</MyComponent>
+  `v-slot-102` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, withCtx as _withCtx, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _attrs, {
+          default: _withCtx((_, _push, _parent, _scopeId) => {
+            if (_push) {
+              _push(`${_ssrInterpolate(_ctx.msg)}`)
+            } else {
+              return [
+                _createTextVNode(_toDisplayString(_ctx.msg), 1 /* TEXT */)
+              ]
+            }
+          }),
+          _: 1 /* STABLE */
+        }, _parent))
+      }
+      """#
+  }
+
+  // default slot multiple children
+  // <MyComponent><div>A</div><div>B</div></MyComponent>
+  `v-slot-103` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, withCtx as _withCtx, createVNode as _createVNode } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _attrs, {
+          default: _withCtx((_, _push, _parent, _scopeId) => {
+            if (_push) {
+              _push(`<div${
+                _scopeId
+              }>A</div><div${
+                _scopeId
+              }>B</div>`)
+            } else {
+              return [
+                _createVNode("div", null, "A"),
+                _createVNode("div", null, "B")
+              ]
+            }
+          }),
+          _: 1 /* STABLE */
+        }, _parent))
+      }
+      """#
+  }
+
+  // default slot explicit
+  // <MyComponent><template #default>Default</template></MyComponent>
+  `v-slot-104` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, withCtx as _withCtx, createTextVNode as _createTextVNode } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _attrs, {
+          default: _withCtx((_, _push, _parent, _scopeId) => {
+            if (_push) {
+              _push(`Default`)
+            } else {
+              return [
+                _createTextVNode("Default")
+              ]
+            }
+          }),
+          _: 1 /* STABLE */
+        }, _parent))
+      }
+      """#
+  }
+
+  // named slot
+  // <MyComponent><template #header>Header</template></MyComponent>
+  `v-slot-201` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, withCtx as _withCtx, createTextVNode as _createTextVNode } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _attrs, {
+          header: _withCtx((_, _push, _parent, _scopeId) => {
+            if (_push) {
+              _push(`Header`)
+            } else {
+              return [
+                _createTextVNode("Header")
+              ]
+            }
+          }),
+          _: 1 /* STABLE */
+        }, _parent))
+      }
+      """#
+  }
+
+  // named slot v-slot syntax
+  // <MyComponent><template v-slot:header>Header</template></MyComponent>
+  `v-slot-202` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, withCtx as _withCtx, createTextVNode as _createTextVNode } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _attrs, {
+          header: _withCtx((_, _push, _parent, _scopeId) => {
+            if (_push) {
+              _push(`Header`)
+            } else {
+              return [
+                _createTextVNode("Header")
+              ]
+            }
+          }),
+          _: 1 /* STABLE */
+        }, _parent))
+      }
+      """#
+  }
+
+  // multiple named slots
+  // <MyComponent><template #header>H</template><template #footer>F</template></MyComponent>
+  `v-slot-203` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, withCtx as _withCtx, createTextVNode as _createTextVNode } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _attrs, {
+          header: _withCtx((_, _push, _parent, _scopeId) => {
+            if (_push) {
+              _push(`H`)
+            } else {
+              return [
+                _createTextVNode("H")
+              ]
+            }
+          }),
+          footer: _withCtx((_, _push, _parent, _scopeId) => {
+            if (_push) {
+              _push(`F`)
+            } else {
+              return [
+                _createTextVNode("F")
+              ]
+            }
+          }),
+          _: 1 /* STABLE */
+        }, _parent))
+      }
+      """#
+  }
+
+  // dotted named slots
+  // <MyComponent><template #item.alpha="{ value }">{{ value }}</template><template #item.beta="{ value }">{{ value }}</template><template #item.gamma="{ item }">{{ item }}</template></MyComponent>
+  `v-slot-204` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, withCtx as _withCtx, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _attrs, {
+          "item.alpha": _withCtx(({ value }, _push, _parent, _scopeId) => {
+            if (_push) {
+              _push(`${_ssrInterpolate(value)}`)
+            } else {
+              return [
+                _createTextVNode(_toDisplayString(value), 1 /* TEXT */)
+              ]
+            }
+          }),
+          "item.beta": _withCtx(({ value }, _push, _parent, _scopeId) => {
+            if (_push) {
+              _push(`${_ssrInterpolate(value)}`)
+            } else {
+              return [
+                _createTextVNode(_toDisplayString(value), 1 /* TEXT */)
+              ]
+            }
+          }),
+          "item.gamma": _withCtx(({ item }, _push, _parent, _scopeId) => {
+            if (_push) {
+              _push(`${_ssrInterpolate(item)}`)
+            } else {
+              return [
+                _createTextVNode(_toDisplayString(item), 1 /* TEXT */)
+              ]
+            }
+          }),
+          _: 1 /* STABLE */
+        }, _parent))
+      }
+      """#
+  }
+
+  // named slot with default
+  // <MyComponent><template #header>Header</template>Default content</MyComponent>
+  `v-slot-205` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, withCtx as _withCtx, createTextVNode as _createTextVNode } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _attrs, {
+          header: _withCtx((_, _push, _parent, _scopeId) => {
+            if (_push) {
+              _push(`Header`)
+            } else {
+              return [
+                _createTextVNode("Header")
+              ]
+            }
+          }),
+          default: _withCtx((_, _push, _parent, _scopeId) => {
+            if (_push) {
+              _push(`Default content`)
+            } else {
+              return [
+                _createTextVNode("Default content")
+              ]
+            }
+          }),
+          _: 1 /* STABLE */
+        }, _parent))
+      }
+      """#
+  }
+
+  // multiple slots
+  // <MyComponent>
+  //   <template #header>Header</template>
+  //   <template #footer>Footer</template>
+  // </MyComponent>
+  `v-slot-206` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, withCtx as _withCtx, createTextVNode as _createTextVNode } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _attrs, {
+          header: _withCtx((_, _push, _parent, _scopeId) => {
+            if (_push) {
+              _push(`Header`)
+            } else {
+              return [
+                _createTextVNode("Header")
+              ]
+            }
+          }),
+          footer: _withCtx((_, _push, _parent, _scopeId) => {
+            if (_push) {
+              _push(`Footer`)
+            } else {
+              return [
+                _createTextVNode("Footer")
+              ]
+            }
+          }),
+          _: 1 /* STABLE */
+        }, _parent))
+      }
+      """#
+  }
+
+  // scoped slot
+  // <MyComponent v-slot="{ item }">{{ item }}</MyComponent>
+  `v-slot-301` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, withCtx as _withCtx, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _attrs, {
+          default: _withCtx(({ item }, _push, _parent, _scopeId) => {
+            if (_push) {
+              _push(`${_ssrInterpolate(item)}`)
+            } else {
+              return [
+                _createTextVNode(_toDisplayString(item), 1 /* TEXT */)
+              ]
+            }
+          }),
+          _: 1 /* STABLE */
+        }, _parent))
+      }
+      """#
+  }
+
+  // scoped slot with props
+  // <MyComponent v-slot="slotProps">{{ slotProps.item }}</MyComponent>
+  `v-slot-302` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, withCtx as _withCtx, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _attrs, {
+          default: _withCtx((slotProps, _push, _parent, _scopeId) => {
+            if (_push) {
+              _push(`${_ssrInterpolate(slotProps.item)}`)
+            } else {
+              return [
+                _createTextVNode(_toDisplayString(slotProps.item), 1 /* TEXT */)
+              ]
+            }
+          }),
+          _: 1 /* STABLE */
+        }, _parent))
+      }
+      """#
+  }
+
+  // named scoped slot
+  // <MyComponent><template #item="{ data }">{{ data }}</template></MyComponent>
+  `v-slot-303` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, withCtx as _withCtx, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _attrs, {
+          item: _withCtx(({ data }, _push, _parent, _scopeId) => {
+            if (_push) {
+              _push(`${_ssrInterpolate(data)}`)
+            } else {
+              return [
+                _createTextVNode(_toDisplayString(data), 1 /* TEXT */)
+              ]
+            }
+          }),
+          _: 1 /* STABLE */
+        }, _parent))
+      }
+      """#
+  }
+
+  // scoped slot destructure
+  // <MyComponent v-slot="{ item, index }">{{ index }}: {{ item }}</MyComponent>
+  `v-slot-304` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, withCtx as _withCtx, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _attrs, {
+          default: _withCtx(({ item, index }, _push, _parent, _scopeId) => {
+            if (_push) {
+              _push(`${_ssrInterpolate(index)}: ${_ssrInterpolate(item)}`)
+            } else {
+              return [
+                _createTextVNode(_toDisplayString(index) + ": " + _toDisplayString(item), 1 /* TEXT */)
+              ]
+            }
+          }),
+          _: 1 /* STABLE */
+        }, _parent))
+      }
+      """#
+  }
+
+  // scoped slot default value
+  // <MyComponent v-slot="{ item = defaultItem }">{{ item }}</MyComponent>
+  `v-slot-305` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, withCtx as _withCtx, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _attrs, {
+          default: _withCtx(({ item = _ctx.defaultItem }, _push, _parent, _scopeId) => {
+            if (_push) {
+              _push(`${_ssrInterpolate(item)}`)
+            } else {
+              return [
+                _createTextVNode(_toDisplayString(item), 1 /* TEXT */)
+              ]
+            }
+          }),
+          _: 1 /* STABLE */
+        }, _parent))
+      }
+      """#
+  }
+
+  // scoped slot nested destructure
+  // <MyComponent v-slot="{ user: { name } }">{{ name }}</MyComponent>
+  `v-slot-306` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, withCtx as _withCtx, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _attrs, {
+          default: _withCtx(({ user: { name } }, _push, _parent, _scopeId) => {
+            if (_push) {
+              _push(`${_ssrInterpolate(name)}`)
+            } else {
+              return [
+                _createTextVNode(_toDisplayString(name), 1 /* TEXT */)
+              ]
+            }
+          }),
+          _: 1 /* STABLE */
+        }, _parent))
+      }
+      """#
+  }
+
+  // v-slot on component
+  // <MyComponent v-slot>Default</MyComponent>
+  `v-slot-307` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, withCtx as _withCtx, createTextVNode as _createTextVNode } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _attrs, {
+          default: _withCtx((_, _push, _parent, _scopeId) => {
+            if (_push) {
+              _push(`Default`)
+            } else {
+              return [
+                _createTextVNode("Default")
+              ]
+            }
+          }),
+          _: 1 /* STABLE */
+        }, _parent))
+      }
+      """#
+  }
+
+  // v-slot named on component
+  // <MyComponent v-slot:header="{ title }">{{ title }}</MyComponent>
+  `v-slot-308` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, withCtx as _withCtx, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _attrs, {
+          header: _withCtx(({ title }, _push, _parent, _scopeId) => {
+            if (_push) {
+              _push(`${_ssrInterpolate(title)}`)
+            } else {
+              return [
+                _createTextVNode(_toDisplayString(title), 1 /* TEXT */)
+              ]
+            }
+          }),
+          _: 1 /* STABLE */
+        }, _parent))
+      }
+      """#
+  }
+
+  // dynamic slot name
+  // <MyComponent><template #[slotName]>content</template></MyComponent>
+  `v-slot-401` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, withCtx as _withCtx, createTextVNode as _createTextVNode } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _attrs, {
+          [_ctx.slotName]: _withCtx((_, _push, _parent, _scopeId) => {
+            if (_push) {
+              _push(`content`)
+            } else {
+              return [
+                _createTextVNode("content")
+              ]
+            }
+          }),
+          _: 2 /* DYNAMIC */
+        }, _parent))
+      }
+      """#
+  }
+
+  // dynamic slot name with scoped
+  // <MyComponent><template #[slotName]="props">{{ props }}</template></MyComponent>
+  `v-slot-402` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, withCtx as _withCtx, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _attrs, {
+          [_ctx.slotName]: _withCtx((props, _push, _parent, _scopeId) => {
+            if (_push) {
+              _push(`${_ssrInterpolate(props)}`)
+            } else {
+              return [
+                _createTextVNode(_toDisplayString(props), 1 /* TEXT */)
+              ]
+            }
+          }),
+          _: 2 /* DYNAMIC */
+        }, _parent))
+      }
+      """#
+  }
+
+  // conditional named slot with default
+  // <MyComponent>Default content<template #header v-if="show">Header</template></MyComponent>
+  `v-slot-403` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, withCtx as _withCtx, createTextVNode as _createTextVNode, createSlots as _createSlots } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _attrs, _createSlots({
+          default: _withCtx((_, _push, _parent, _scopeId) => {
+            if (_push) {
+              _push(`Default content`)
+            } else {
+              return [
+                _createTextVNode("Default content")
+              ]
+            }
+          }),
+          _: 2 /* DYNAMIC */
+        }, [
+          (_ctx.show)
+            ? {
+                name: "header",
+                fn: _withCtx((_, _push, _parent, _scopeId) => {
+                  if (_push) {
+                    _push(`Header`)
+                  } else {
+                    return [
+                      _createTextVNode("Header")
+                    ]
+                  }
+                }),
+                key: "0"
+              }
+            : undefined
+        ]), _parent))
+      }
+      """#
+  }
+
+  // slot with v-for
+  // <MyComponent><template #item v-for="item in items" :key="item.id">{{ item }}</template></MyComponent>
+  `v-slot-404` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, withCtx as _withCtx, renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createBlock as _createBlock, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, createSlots as _createSlots } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _attrs, _createSlots({ _: 2 /* DYNAMIC */ }, [
+          _renderList(_ctx.items, (item) => {
+            return {
+              name: "item",
+              fn: _withCtx((_, _push, _parent, _scopeId) => {
+                if (_push) {
+                  _push(`${_ssrInterpolate(item)}`)
+                } else {
+                  return [
+                    _createTextVNode(_toDisplayString(item), 1 /* TEXT */)
+                  ]
+                }
+              })
+            }
+          })
+        ]), _parent))
+      }
+      """#
+  }
+
+  // nested components with slots
+  // <Outer><template #default><Inner><template #content>Nested</template></Inner></template></Outer>
+  `v-slot-501` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, withCtx as _withCtx, createTextVNode as _createTextVNode, createVNode as _createVNode } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_Outer = _resolveComponent("Outer")
+        const _component_Inner = _resolveComponent("Inner")
+
+        _push(_ssrRenderComponent(_component_Outer, _attrs, {
+          default: _withCtx((_, _push, _parent, _scopeId) => {
+            if (_push) {
+              _push(_ssrRenderComponent(_component_Inner, null, {
+                content: _withCtx((_, _push, _parent, _scopeId) => {
+                  if (_push) {
+                    _push(`Nested`)
+                  } else {
+                    return [
+                      _createTextVNode("Nested")
+                    ]
+                  }
+                }),
+                _: 1 /* STABLE */
+              }, _parent, _scopeId))
+            } else {
+              return [
+                _createVNode(_component_Inner, null, {
+                  content: _withCtx(() => [
+                    _createTextVNode("Nested")
+                  ]),
+                  _: 1 /* STABLE */
+                })
+              ]
+            }
+          }),
+          _: 1 /* STABLE */
+        }, _parent))
+      }
+      """#
+  }
+
+  // Transition slot
+  // <Transition><div v-if="show">Content</div></Transition>
+  `v-slot-502` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        if (_ctx.show) {
+          _push(`<div${_ssrRenderAttrs(_attrs)}>Content</div>`)
+        } else {
+          _push(`<!---->`)
+        }
+      }
+      """#
+  }
+
+  // KeepAlive in a slot
+  // <div><KeepAlive><component :is="current" /></KeepAlive></div>
+  `v-slot-503` {
+    code =
+      #"""
+      import { resolveDynamicComponent as _resolveDynamicComponent, createVNode as _createVNode } from "vue"
+      import { ssrRenderVNode as _ssrRenderVNode, ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}>`)
+        _ssrRenderVNode(_push, _createVNode(_resolveDynamicComponent(_ctx.current), null, null), _parent)
+        _push(`</div>`)
+      }
+      """#
+  }
+
+  // Teleport in a slot
+  // <div><Teleport to="body"><span /></Teleport></div>
+  `v-slot-504` {
+    code =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrRenderTeleport as _ssrRenderTeleport } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}>`)
+        _ssrRenderTeleport(_push, (_push) => {
+          _push(`<span></span>`)
+        }, "body", false, _parent)
+        _push(`</div>`)
+      }
+      """#
+  }
+
+  // Suspense in a slot
+  // <div><Suspense><AsyncComponent /></Suspense></div>
+  `v-slot-505` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, withCtx as _withCtx } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent, ssrRenderAttrs as _ssrRenderAttrs, ssrRenderSuspense as _ssrRenderSuspense } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_AsyncComponent = _resolveComponent("AsyncComponent")
+
+        _push(`<div${_ssrRenderAttrs(_attrs)}>`)
+        _ssrRenderSuspense(_push, {
+          default: () => {
+            _push(_ssrRenderComponent(_component_AsyncComponent, null, null, _parent))
+          },
+          _: 1 /* STABLE */
+        })
+        _push(`</div>`)
+      }
+      """#
+  }
+
+  // Suspense slots
+  // <Suspense><template #default><AsyncComponent /></template><template #fallback>Loading...</template></Suspense>
+  `v-slot-506` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, withCtx as _withCtx } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent, ssrRenderSuspense as _ssrRenderSuspense } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_AsyncComponent = _resolveComponent("AsyncComponent")
+
+        _ssrRenderSuspense(_push, {
+          default: () => {
+            _push(_ssrRenderComponent(_component_AsyncComponent, null, null, _parent))
+          },
+          fallback: () => {
+            _push(`Loading...`)
+          },
+          _: 1 /* STABLE */
+        })
+      }
+      """#
+  }
+
+  // nested slot outlet
+  // <div><slot :row="item" :index="i"></slot></div>
+  `v-slot-601` {
+    code =
+      #"""
+      import { ssrRenderSlot as _ssrRenderSlot, ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${_ssrRenderAttrs(_attrs)}>`)
+        _ssrRenderSlot(_ctx.$slots, "default", {
+          row: _ctx.item,
+          index: _ctx.i
+        }, null, _push, _parent)
+        _push(`</div>`)
+      }
+      """#
+  }
+
+  // slot element
+  // <slot></slot>
+  `v-slot-602` {
+    code =
+      #"""
+      import { ssrRenderSlot as _ssrRenderSlot } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _ssrRenderSlot(_ctx.$slots, "default", {}, null, _push, _parent)
+      }
+      """#
+  }
+
+  // slot with name
+  // <slot name="header"></slot>
+  `v-slot-603` {
+    code =
+      #"""
+      import { ssrRenderSlot as _ssrRenderSlot } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _ssrRenderSlot(_ctx.$slots, "header", {}, null, _push, _parent)
+      }
+      """#
+  }
+
+  // slot with fallback
+  // <slot>fallback content</slot>
+  `v-slot-604` {
+    code =
+      #"""
+      import { ssrRenderSlot as _ssrRenderSlot } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _ssrRenderSlot(_ctx.$slots, "default", {}, () => {
+          _push(`fallback content`)
+        }, _push, _parent)
+      }
+      """#
+  }
+
+  // slot with camelized prop
+  // <slot :slot-key="slotValue"></slot>
+  `v-slot-605` {
+    code =
+      #"""
+      import { ssrRenderSlot as _ssrRenderSlot } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _ssrRenderSlot(_ctx.$slots, "default", { slotKey: _ctx.slotValue }, null, _push, _parent)
+      }
+      """#
+  }
+
+  // v-slot on component with children
+  // <Comp v-slot:header><template #default></template></Comp>
+  `v-slot-901` {
+    errors {
+      new {
+        code = "X_V_SLOT_MIXED_SLOT_USAGE"
+        message = "Mixed v-slot usage on both the component and nested <template>. When there are multiple named slots, all slots should use <template> syntax to avoid scope ambiguity."
+        start = 30
+        end = 38
+      }
+      new {
+        code = "X_V_SLOT_MIXED_SLOT_USAGE"
+        message = "Mixed v-slot usage on both the component and nested <template>. When there are multiple named slots, all slots should use <template> syntax to avoid scope ambiguity."
+        start = 30
+        end = 38
+      }
+    }
+  }
+
+  // v-slot extraneous default slot children
+  // <Comp v-slot>text<template #header></template></Comp>
+  `v-slot-902` {
+    errors {
+      new {
+        code = "X_V_SLOT_MIXED_SLOT_USAGE"
+        message = "Mixed v-slot usage on both the component and nested <template>. When there are multiple named slots, all slots should use <template> syntax to avoid scope ambiguity."
+        start = 27
+        end = 34
+      }
+      new {
+        code = "X_V_SLOT_MIXED_SLOT_USAGE"
+        message = "Mixed v-slot usage on both the component and nested <template>. When there are multiple named slots, all slots should use <template> syntax to avoid scope ambiguity."
+        start = 27
+        end = 34
+      }
+    }
+  }
+
+  // v-slot duplicate slot names
+  // <Comp><template #header></template><template #header></template></Comp>
+  `v-slot-903` {
+    errors {
+      new {
+        code = "X_V_SLOT_DUPLICATE_SLOT_NAMES"
+        message = "Duplicate slot names found. "
+        start = 45
+        end = 52
+      }
+      new {
+        code = "X_V_SLOT_DUPLICATE_SLOT_NAMES"
+        message = "Duplicate slot names found. "
+        start = 45
+        end = 52
+      }
+    }
+  }
+
+  // v-slot named default in shorthand
+  // <Comp v-slot:default="{ item }"><template #default></template></Comp>
+  `v-slot-904` {
+    errors {
+      new {
+        code = "X_V_SLOT_MIXED_SLOT_USAGE"
+        message = "Mixed v-slot usage on both the component and nested <template>. When there are multiple named slots, all slots should use <template> syntax to avoid scope ambiguity."
+        start = 42
+        end = 50
+      }
+      new {
+        code = "X_V_SLOT_MIXED_SLOT_USAGE"
+        message = "Mixed v-slot usage on both the component and nested <template>. When there are multiple named slots, all slots should use <template> syntax to avoid scope ambiguity."
+        start = 42
+        end = 50
+      }
+    }
+  }
+
+  // v-slot directive
+  // <template v-slot:header></template>
+  `v-slot-905` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+       \u{20}
+      }
+      """
+  }
+
+  // v-slot shorthand
+  // <template #header></template>
+  `v-slot-906` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+       \u{20}
+      }
+      """
+  }
+
+  // v-slot default
+  // <template v-slot></template>
+  `v-slot-907` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+       \u{20}
+      }
+      """
+  }
+
+  // v-slot default shorthand
+  // <template #default></template>
+  `v-slot-908` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+       \u{20}
+      }
+      """
+  }
+
+  // v-slot with scope
+  // <template v-slot:default="slotProps"></template>
+  `v-slot-909` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+       \u{20}
+      }
+      """
+  }
+
+  // v-slot shorthand with scope
+  // <template #default="{ item }"></template>
+  `v-slot-910` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+       \u{20}
+      }
+      """
+  }
+
+  // v-slot with destructuring
+  // <template #default="{ item, index }"></template>
+  `v-slot-911` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+       \u{20}
+      }
+      """
+  }
+
+  // v-slot with nested destructuring
+  // <template #default="{ user: { name } }"></template>
+  `v-slot-912` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+       \u{20}
+      }
+      """
+  }
+
+  // v-slot with default value
+  // <template #default="{ item = {} }"></template>
+  `v-slot-913` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+       \u{20}
+      }
+      """
+  }
+
+  // v-slot with rest
+  // <template #default="{ item, ...rest }"></template>
+  `v-slot-914` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+       \u{20}
+      }
+      """
+  }
+
+  // v-slot with dynamic name
+  // <template v-slot:[slotName]="props"></template>
+  `v-slot-915` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+       \u{20}
+      }
+      """
+  }
+
+  // v-slot shorthand with dynamic name
+  // <template #[slotName]="props"></template>
+  `v-slot-916` {
+    code =
+      """
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+       \u{20}
+      }
+      """
+  }
+
+  // v-slot wrong placement
+  // <div v-slot:header></div>
+  `v-slot-917` {
+    errors {
+      new {
+        code = "X_V_SLOT_MISPLACED"
+        message = "v-slot can only be used on components or <template> tags."
+        start = 5
+        end = 18
+      }
+      new {
+        code = "X_V_SLOT_MISPLACED"
+        message = "v-slot can only be used on components or <template> tags."
+        start = 5
+        end = 18
+      }
+    }
+  }
+
+  // v-slot on native element
+  // <div #header></div>
+  `v-slot-918` {
+    errors {
+      new {
+        code = "X_V_SLOT_MISPLACED"
+        message = "v-slot can only be used on components or <template> tags."
+        start = 5
+        end = 12
+      }
+      new {
+        code = "X_V_SLOT_MISPLACED"
+        message = "v-slot can only be used on components or <template> tags."
+        start = 5
+        end = 12
+      }
+    }
+  }
+}

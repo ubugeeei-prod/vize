@@ -1,0 +1,31 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Named` {
+    `101 named entity amp` = "<div>&amp;</div>"
+    `102 named entities lt gt` = "<div>&lt;tag&gt;</div>"
+    `103 named entity nbsp` = "<div>a&nbsp;b</div>"
+    `104 named entity copy` = "<div>&copy; 2026</div>"
+    `105 text with entities` = "&lt;hello&gt;"
+    `106 text with nbsp` = "hello&nbsp;world"
+    `107 text with amp` = "Tom &amp; Jerry"
+    `108 text with quot` = "He said &quot;hello&quot;"
+    `109 text with apos` = "It&apos;s working"
+    `110 text with copyright symbol` = "&copy; 2024"
+    `111 text with registered symbol` = "Vue&reg;"
+    `112 text with euro symbol` = "&euro;100"
+  }
+  `2 Numeric` {
+    `201 decimal numeric entity` = "<div>&#65;&#66;&#67;</div>"
+    `202 hex numeric entity` = "<div>&#x41;&#x42;</div>"
+    `203 text with numeric entity` = "&#65;&#66;&#67;"
+    `204 text with hex entity` = "&#x41;&#x42;&#x43;"
+  }
+  `3 Mixed with other content` {
+    `301 entities mixed with text` = "<div>Tom &amp; Jerry &lt;3</div>"
+    `302 entity in attribute value` = #"<div title="a &amp; b &quot;q&quot;"></div>"#
+    `303 entity adjacent to interpolation` = "<div>&amp;{{ x }}&amp;</div>"
+    `304 text with multiple entities` = "&lt;div&gt;&amp;&lt;/div&gt;"
+    `305 text with mixed entities and text` = "Price: &euro;100 &amp; &pound;80"
+  }
+}

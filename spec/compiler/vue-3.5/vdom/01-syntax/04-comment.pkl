@@ -1,0 +1,947 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/01-syntax/04-comment.pkl")
+
+results {
+  // empty comment
+  // <!---->
+  `comment-101` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode("")
+      }
+      """#
+  }
+
+  // simple comment
+  // <!--abc-->
+  `comment-102` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode("abc")
+      }
+      """#
+  }
+
+  // comment with single word
+  // <!-- comment -->
+  `comment-103` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode(" comment ")
+      }
+      """#
+  }
+
+  // comment with whitespace
+  // <!--  hello world  -->
+  `comment-104` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode("  hello world  ")
+      }
+      """#
+  }
+
+  // comment with leading whitespace
+  // <!--  comment-->
+  `comment-105` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode("  comment")
+      }
+      """#
+  }
+
+  // comment with trailing whitespace
+  // <!--comment  -->
+  `comment-106` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode("comment  ")
+      }
+      """#
+  }
+
+  // comment with no spaces
+  // <!--no spaces-->
+  `comment-107` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode("no spaces")
+      }
+      """#
+  }
+
+  // todo comment
+  // <!-- TODO: fix this -->
+  `comment-108` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode(" TODO: fix this ")
+      }
+      """#
+  }
+
+  // fixme comment
+  // <!-- FIXME: broken -->
+  `comment-109` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode(" FIXME: broken ")
+      }
+      """#
+  }
+
+  // note comment
+  // <!-- NOTE: important -->
+  `comment-110` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode(" NOTE: important ")
+      }
+      """#
+  }
+
+  // very long comment
+  // <!-- This is a very long comment that contains a lot of text to test how the parser handles longer comment content in the template -->
+  `comment-111` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode(" This is a very long comment that contains a lot of text to test how the parser handles longer comment content in the template ")
+      }
+      """#
+  }
+
+  // comment only template
+  // <!-- only comment -->
+  `comment-112` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode(" only comment ")
+      }
+      """#
+  }
+
+  // html comment
+  // <div><!-- comment --></div>
+  `comment-113` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, [
+          _createCommentVNode(" comment ")
+        ]))
+      }
+      """#
+  }
+
+  // two comments
+  // <!--abc--><!--def-->
+  `comment-201` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, [
+          _createCommentVNode("abc"),
+          _createCommentVNode("def")
+        ], 64 /* STABLE_FRAGMENT */))
+      }
+      """#
+  }
+
+  // three comments
+  // <!--a--><!--b--><!--c-->
+  `comment-202` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, [
+          _createCommentVNode("a"),
+          _createCommentVNode("b"),
+          _createCommentVNode("c")
+        ], 64 /* STABLE_FRAGMENT */))
+      }
+      """#
+  }
+
+  // comments with space between
+  // <!--a--> <!--b-->
+  `comment-203` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, [
+          _createCommentVNode("a"),
+          _createCommentVNode("b")
+        ], 64 /* STABLE_FRAGMENT */))
+      }
+      """#
+  }
+
+  // comments with text between
+  // <!--a-->text<!--b-->
+  `comment-204` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode, createTextVNode as _createTextVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, [
+          _createCommentVNode("a"),
+          _createTextVNode("text"),
+          _createCommentVNode("b")
+        ], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */))
+      }
+      """#
+  }
+
+  // comments with newline between
+  // <!--a-->
+  // <!--b-->
+  `comment-205` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, [
+          _createCommentVNode("a"),
+          _createCommentVNode("b")
+        ], 64 /* STABLE_FRAGMENT */))
+      }
+      """#
+  }
+
+  // comment at start of element
+  // <div><!-- comment -->text</div>
+  `comment-206` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode, createTextVNode as _createTextVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, [
+          _createCommentVNode(" comment "),
+          _createTextVNode("text")
+        ]))
+      }
+      """#
+  }
+
+  // comment at end of element
+  // <div>text<!-- comment --></div>
+  `comment-207` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode, createTextVNode as _createTextVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, [
+          _createTextVNode("text"),
+          _createCommentVNode(" comment ")
+        ]))
+      }
+      """#
+  }
+
+  // comment between elements
+  // <div></div><!-- comment --><span></span>
+  `comment-208` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, createCommentVNode as _createCommentVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, [
+          _createElementVNode("div"),
+          _createCommentVNode(" comment "),
+          _createElementVNode("span")
+        ], 64 /* STABLE_FRAGMENT */))
+      }
+      """#
+  }
+
+  // comment before element
+  // <!-- comment --><div></div>
+  `comment-209` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode, createElementVNode as _createElementVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, [
+          _createCommentVNode(" comment "),
+          _createElementVNode("div")
+        ], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */))
+      }
+      """#
+  }
+
+  // comment after element
+  // <div></div><!-- comment -->
+  `comment-210` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, createCommentVNode as _createCommentVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, [
+          _createElementVNode("div"),
+          _createCommentVNode(" comment ")
+        ], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */))
+      }
+      """#
+  }
+
+  // comment between text
+  // before<!-- comment -->after
+  `comment-211` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode, createTextVNode as _createTextVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, [
+          _createTextVNode("before"),
+          _createCommentVNode(" comment "),
+          _createTextVNode("after")
+        ], 64 /* STABLE_FRAGMENT */))
+      }
+      """#
+  }
+
+  // comment in nested element
+  // <div><span><!-- comment --></span></div>
+  `comment-212` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode, createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, [
+          _createElementVNode("span", null, [
+            _createCommentVNode(" comment ")
+          ])
+        ]))
+      }
+      """#
+  }
+
+  // comment between v-if branches
+  // <div v-if="ok"/><!-- comment --><div v-else/>
+  `comment-213` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode, createElementVNode as _createElementVNode, Fragment as _Fragment } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_ctx.ok)
+          ? (_openBlock(), _createElementBlock("div", { key: 0 }))
+          : (_openBlock(), _createElementBlock(_Fragment, { key: 1 }, [
+              _createCommentVNode(" comment "),
+              _createElementVNode("div")
+            ], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */))
+      }
+      """#
+  }
+
+  // comment in sibling elements
+  // <ul><li>1</li><!-- comment --><li>2</li></ul>
+  `comment-214` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, createCommentVNode as _createCommentVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("ul", null, [
+          _createElementVNode("li", null, "1"),
+          _createCommentVNode(" comment "),
+          _createElementVNode("li", null, "2")
+        ]))
+      }
+      """#
+  }
+
+  // comment between v-if and v-else
+  // <div v-if="a"/>
+  // <!--comment-->
+  // <div v-else/>
+  `comment-215` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode, createElementVNode as _createElementVNode, Fragment as _Fragment } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_ctx.a)
+          ? (_openBlock(), _createElementBlock("div", { key: 0 }))
+          : (_openBlock(), _createElementBlock(_Fragment, { key: 1 }, [
+              _createCommentVNode("comment"),
+              _createElementVNode("div")
+            ], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */))
+      }
+      """#
+  }
+
+  // comment between v-else-if branches
+  // <div v-if="a">A</div>
+  // <!--comment-->
+  // <div v-else-if="b">B</div>
+  // <!--another-->
+  // <div v-else>C</div>
+  `comment-216` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode, createElementVNode as _createElementVNode, Fragment as _Fragment } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_ctx.a)
+          ? (_openBlock(), _createElementBlock("div", { key: 0 }, "A"))
+          : (_ctx.b)
+            ? (_openBlock(), _createElementBlock(_Fragment, { key: 1 }, [
+                _createCommentVNode("comment"),
+                _createElementVNode("div", null, "B")
+              ], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */))
+            : (_openBlock(), _createElementBlock(_Fragment, { key: 2 }, [
+                _createCommentVNode("another"),
+                _createElementVNode("div", null, "C")
+              ], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */))
+      }
+      """#
+  }
+
+  // comment between nested elements
+  // <div><span></span><!-- between --><p></p></div>
+  `comment-217` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, createCommentVNode as _createCommentVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, [
+          _createElementVNode("span"),
+          _createCommentVNode(" between "),
+          _createElementVNode("p")
+        ]))
+      }
+      """#
+  }
+
+  // root comment between elements
+  // <span>one</span><!-- between --><span>two</span>
+  `comment-218` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, createCommentVNode as _createCommentVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, [
+          _createElementVNode("span", null, "one"),
+          _createCommentVNode(" between "),
+          _createElementVNode("span", null, "two")
+        ], 64 /* STABLE_FRAGMENT */))
+      }
+      """#
+  }
+
+  // single element with trailing root comment
+  // <div></div><!-- trailing -->
+  `comment-219` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, createCommentVNode as _createCommentVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, [
+          _createElementVNode("div"),
+          _createCommentVNode(" trailing ")
+        ], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */))
+      }
+      """#
+  }
+
+  // single element with leading and trailing root comments
+  // <!-- lead --><div>x</div><!-- trail -->
+  `comment-220` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode, createElementVNode as _createElementVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, [
+          _createCommentVNode(" lead "),
+          _createElementVNode("div", null, "x"),
+          _createCommentVNode(" trail ")
+        ], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */))
+      }
+      """#
+  }
+
+  // two elements with root comment is stable fragment
+  // <div>a</div><!-- c --><div>b</div>
+  `comment-221` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, createCommentVNode as _createCommentVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, [
+          _createElementVNode("div", null, "a"),
+          _createCommentVNode(" c "),
+          _createElementVNode("div", null, "b")
+        ], 64 /* STABLE_FRAGMENT */))
+      }
+      """#
+  }
+
+  // comment with special characters
+  // <!-- <div> test & stuff -->
+  `comment-301` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode(" <div> test & stuff ")
+      }
+      """#
+  }
+
+  // comment with HTML-like content
+  // <!-- <div class='foo'>bar</div> -->
+  `comment-302` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode(" <div class='foo'>bar</div> ")
+      }
+      """#
+  }
+
+  // comment with interpolation-like content
+  // <!-- {{ message }} -->
+  `comment-303` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode(" {{ message }} ")
+      }
+      """#
+  }
+
+  // comment with directive-like content
+  // <!-- v-if='show' -->
+  `comment-304` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode(" v-if='show' ")
+      }
+      """#
+  }
+
+  // comment with angle brackets
+  // <!-- < and > -->
+  `comment-305` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode(" < and > ")
+      }
+      """#
+  }
+
+  // comment with ampersand
+  // <!-- & and &amp; -->
+  `comment-306` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode(" & and &amp; ")
+      }
+      """#
+  }
+
+  // comment with quotes
+  // <!-- quoted and single -->
+  `comment-307` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode(" quoted and single ")
+      }
+      """#
+  }
+
+  // comment with equals
+  // <!-- foo=bar -->
+  `comment-308` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode(" foo=bar ")
+      }
+      """#
+  }
+
+  // comment with dashes
+  // <!-- hello - world -->
+  `comment-309` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode(" hello - world ")
+      }
+      """#
+  }
+
+  // comment with url
+  // <!-- See: https://vuejs.org -->
+  `comment-310` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode(" See: https://vuejs.org ")
+      }
+      """#
+  }
+
+  // comment with code
+  // <!-- const x = 1; -->
+  `comment-311` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode(" const x = 1; ")
+      }
+      """#
+  }
+
+  // comment with emoji
+  // <!-- TODO: fix bug 🐛 -->
+  `comment-312` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode(" TODO: fix bug 🐛 ")
+      }
+      """#
+  }
+
+  // comment with unicode
+  // <!-- 日本語コメント -->
+  `comment-313` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode(" 日本語コメント ")
+      }
+      """#
+  }
+
+  // comment that looks like closing
+  // <!-- -- -->
+  `comment-314` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode(" -- ")
+      }
+      """#
+  }
+
+  // comment with multiple dashes
+  // <!-- ---- -->
+  `comment-315` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode(" ---- ")
+      }
+      """#
+  }
+
+  // comment with brackets
+  // <!-- [condition] -->
+  `comment-316` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode(" [condition] ")
+      }
+      """#
+  }
+
+  // comment with newlines
+  // <!--
+  // multi
+  // line
+  // -->
+  `comment-401` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode("\nmulti\nline\n")
+      }
+      """#
+  }
+
+  // comment with newline at start
+  // <!--
+  // comment-->
+  `comment-402` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode("\ncomment")
+      }
+      """#
+  }
+
+  // comment with newline at end
+  // <!--comment
+  // -->
+  `comment-403` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode("comment\n")
+      }
+      """#
+  }
+
+  // comment with indentation
+  // <!--
+  //   indented
+  //     content
+  // -->
+  `comment-404` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode("\n  indented\n    content\n")
+      }
+      """#
+  }
+
+  // comment with many lines
+  // <!--
+  // line 1
+  // line 2
+  // line 3
+  // line 4
+  // line 5
+  // -->
+  `comment-405` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode("\nline 1\nline 2\nline 3\nline 4\nline 5\n")
+      }
+      """#
+  }
+
+  // jsdoc-like comment
+  // <!-- @param {string} name -->
+  `comment-406` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode(" @param {string} name ")
+      }
+      """#
+  }
+
+  // pure comment rewind keeps later ordinary comment
+  // <div>{{ (/*#__PURE__*/ /* ordinary */ value) }}</div>
+  `comment-501` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString((/*#__PURE__*/ /* ordinary */ _ctx.value)), 1 /* TEXT */))
+      }
+      """#
+  }
+
+  // pure call rewind keeps authored comment ownership
+  // <div>{{ (/*@__PURE__*/ invoke(/* ordinary */)) }}</div>
+  `comment-502` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", null, _toDisplayString((/*@__PURE__*/ _ctx.invoke(/* ordinary */))), 1 /* TEXT */))
+      }
+      """#
+  }
+
+  // nested comment markers
+  // <!-- outer <!-- inner --> outer -->
+  `comment-601` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode, createTextVNode as _createTextVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, [
+          _createCommentVNode(" outer <!-- inner "),
+          _createTextVNode(" outer -->")
+        ], 2112 /* STABLE_FRAGMENT, DEV_ROOT_FRAGMENT */))
+      }
+      """#
+  }
+
+  // IE conditional comment start
+  // <!--[if IE]><p>IE only</p><![endif]-->
+  `comment-602` {
+    code =
+      #"""
+      import { createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return _createCommentVNode("[if IE]><p>IE only</p><![endif]")
+      }
+      """#
+  }
+
+  // incorrectly opened comment
+  // <! comment >
+  `comment-603` {
+    code =
+      """
+
+      export function render(_ctx, _cache) {
+        return null
+      }
+      """
+  }
+
+  // DOCTYPE in component
+  // <!DOCTYPE html><div></div>
+  `comment-604` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div"))
+      }
+      """#
+  }
+
+  // comment in script-like context
+  // <script><!-- not parsed --></script>
+  `comment-901` {
+    errors {
+      new {
+        code = "X_IGNORED_SIDE_EFFECT_TAG"
+        message = "Tags with side effect (<script> and <style>) are ignored in client component templates."
+        start = 0
+        end = 36
+      }
+    }
+  }
+
+  // comment in style-like context
+  // <style><!-- not parsed --></style>
+  `comment-902` {
+    errors {
+      new {
+        code = "X_IGNORED_SIDE_EFFECT_TAG"
+        message = "Tags with side effect (<script> and <style>) are ignored in client component templates."
+        start = 0
+        end = 34
+      }
+    }
+  }
+}

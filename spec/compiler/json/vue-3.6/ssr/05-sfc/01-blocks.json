@@ -1,0 +1,201 @@
+[
+  {
+    "id": "blocks-101",
+    "group": "Template and script",
+    "name": "script setup with template",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst count = ref(0)\n</script>\n\n<template>\n  <div>{{ count }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst count = ref(0)\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(count.value)\n  }</div>`)\n}\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "count": "setup-ref"
+    }
+  },
+  {
+    "id": "blocks-102",
+    "group": "Template and script",
+    "name": "options API component",
+    "input": "<script>\nexport default {\n  data() {\n    return { msg: 'hello' }\n  }\n}\n</script>\n\n<template>\n  <div>{{ msg }}</div>\n</template>\n",
+    "errors": [],
+    "code": "\nexport default {\n  data() {\n    return { msg: 'hello' }\n  }\n}\n",
+    "bindings": {
+      "msg": "data"
+    },
+    "render": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(_ctx.msg)\n  }</div>`)\n}"
+  },
+  {
+    "id": "blocks-103",
+    "group": "Template and script",
+    "name": "template only",
+    "input": "<template>\n  <div>Hello World</div>\n</template>\n",
+    "errors": [],
+    "render": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}>Hello World</div>`)\n}"
+  },
+  {
+    "id": "blocks-104",
+    "group": "Template and script",
+    "name": "script and template",
+    "input": "<script>\nexport default { name: 'MyComponent' }\n</script>\n\n<template>\n  <div>Component</div>\n</template>\n",
+    "errors": [],
+    "code": "\nexport default { name: 'MyComponent' }\n",
+    "bindings": {},
+    "render": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}>Component</div>`)\n}"
+  },
+  {
+    "id": "blocks-105",
+    "group": "Template and script",
+    "name": "non-script-setup component with export default",
+    "input": "<script>\nexport default {\n  name: 'MyComponent',\n  props: {\n    msg: String\n  },\n  data() {\n    return {\n      count: 0\n    }\n  }\n}\n</script>\n\n<template>\n  <div>{{ msg }} - {{ count }}</div>\n</template>\n",
+    "errors": [],
+    "code": "\nexport default {\n  name: 'MyComponent',\n  props: {\n    msg: String\n  },\n  data() {\n    return {\n      count: 0\n    }\n  }\n}\n",
+    "bindings": {
+      "msg": "props",
+      "count": "data"
+    },
+    "render": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(_ctx.msg)\n  } - ${\n    _ssrInterpolate(_ctx.count)\n  }</div>`)\n}"
+  },
+  {
+    "id": "blocks-106",
+    "group": "Template and script",
+    "name": "script with setup function",
+    "input": "<script>\nimport { ref } from 'vue'\n\nexport default {\n  name: 'SetupFunctionComponent',\n  setup() {\n    const count = ref(0)\n    return { count }\n  }\n}\n</script>\n\n<template>\n  <div>{{ count }}</div>\n</template>\n",
+    "errors": [],
+    "code": "\nimport { ref } from 'vue'\n\nexport default {\n  name: 'SetupFunctionComponent',\n  setup() {\n    const count = ref(0)\n    return { count }\n  }\n}\n",
+    "bindings": {
+      "count": "setup-maybe-ref"
+    },
+    "render": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(_ctx.count)\n  }</div>`)\n}"
+  },
+  {
+    "id": "blocks-201",
+    "group": "Styles",
+    "name": "script setup with style",
+    "input": "<script setup>\nconst msg = 'hello'\n</script>\n\n<template>\n  <div class=\"text\">{{ msg }}</div>\n</template>\n\n<style>\n.text { color: red; }\n</style>\n",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nconst msg = 'hello'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<div${\n    _ssrRenderAttrs(_mergeProps({ class: \"text\" }, _attrs))\n  }>${\n    _ssrInterpolate(msg)\n  }</div>`)\n}\n}\n\n}",
+    "bindings": {
+      "msg": "literal-const"
+    }
+  },
+  {
+    "id": "blocks-202",
+    "group": "Styles",
+    "name": "script setup with scoped style",
+    "input": "<script setup>\nconst msg = 'hello'\n</script>\n\n<template>\n  <div class=\"text\">{{ msg }}</div>\n</template>\n\n<style scoped>\n.text { color: red; }\n</style>\n",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nconst msg = 'hello'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<div${\n    _ssrRenderAttrs(_mergeProps({ class: \"text\" }, _attrs))\n  } data-v-test>${\n    _ssrInterpolate(msg)\n  }</div>`)\n}\n}\n\n}",
+    "bindings": {
+      "msg": "literal-const"
+    }
+  },
+  {
+    "id": "blocks-203",
+    "group": "Styles",
+    "name": "multiple style blocks",
+    "input": "<template>\n  <div class=\"a b\">Test</div>\n</template>\n\n<style>\n.a { color: red; }\n</style>\n\n<style scoped>\n.b { color: blue; }\n</style>\n",
+    "errors": [],
+    "render": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_mergeProps({ class: \"a b\" }, _attrs))}>Test</div>`)\n}"
+  },
+  {
+    "id": "blocks-204",
+    "group": "Styles",
+    "name": "component should not receive scope_id in props",
+    "input": "<script setup>\nimport MyComponent from './MyComponent.vue'\n</script>\n\n<template>\n  <div class=\"wrapper\">\n    <MyComponent class=\"child\" />\n  </div>\n</template>\n",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent, ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nimport MyComponent from './MyComponent.vue'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<div${_ssrRenderAttrs(_mergeProps({ class: \"wrapper\" }, _attrs))}>`)\n  _push(_ssrRenderComponent(MyComponent, { class: \"child\" }, null, _parent))\n  _push(`</div>`)\n}\n}\n\n}",
+    "bindings": {
+      "MyComponent": "setup-const"
+    }
+  },
+  {
+    "id": "blocks-205",
+    "group": "Styles",
+    "name": "scoped style does not bake scope attrs into render props",
+    "input": "<template>\n  <div :class=\"[]\">Hoge</div>\n  <Test :x=\"1\" />\n</template>\n\n<script setup>\nconst marker = true\n</script>\n\n<style scoped lang=\"scss\">\ndiv {\n  color: red;\n}\n</style>\n",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent } from \"vue\"\nimport { ssrRenderClass as _ssrRenderClass, ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nconst marker = true\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  const _component_Test = _resolveComponent(\"Test\", true)\n\n  _push(`<!--[--><div class=\"${_ssrRenderClass([])}\" data-v-test>Hoge</div>`)\n  _push(_ssrRenderComponent(_component_Test, { x: 1 }, null, _parent))\n  _push(`<!--]-->`)\n}\n}\n\n}",
+    "bindings": {
+      "marker": "literal-const"
+    }
+  },
+  {
+    "id": "blocks-301",
+    "group": "Languages and custom blocks",
+    "name": "lang attributes",
+    "input": "<script setup lang=\"ts\">\nconst count: number = 0\n</script>\n\n<template>\n  <div>{{ count }}</div>\n</template>\n\n<style lang=\"scss\">\n.text { color: red; }\n</style>\n",
+    "errors": [],
+    "code": "import { defineComponent as _defineComponent } from 'vue'\nimport { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nconst count: number = 0\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\n\nreturn (_ctx: any,_push: any,_parent: any,_attrs: any) => {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(count)\n  }</div>`)\n}\n}\n\n})",
+    "bindings": {
+      "count": "literal-const"
+    }
+  },
+  {
+    "id": "blocks-302",
+    "group": "Languages and custom blocks",
+    "name": "custom blocks",
+    "input": "<template>\n  <div>Test</div>\n</template>\n\n<i18n>\n{\n  \"en\": { \"hello\": \"Hello\" },\n  \"ja\": { \"hello\": \"こんにちは\" }\n}\n</i18n>\n",
+    "errors": [],
+    "render": "import { ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nexport function ssrRender(_ctx, _push, _parent, _attrs) {\n  _push(`<div${_ssrRenderAttrs(_attrs)}>Test</div>`)\n}"
+  },
+  {
+    "id": "blocks-401",
+    "group": "Two scripts",
+    "name": "script before script setup",
+    "input": "<script>\nexport const n = 1\nexport default {}\n</script>\n\n<script setup>\nimport { ref } from 'vue'\nconst count = ref(0)\n</script>\n\n<template>\n  <div>{{ count }} {{ n }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nimport { ref } from 'vue'\n\nexport const n = 1\nconst __default__ = {}\n\nexport default /*@__PURE__*/Object.assign(__default__, {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst count = ref(0)\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(count.value)\n  } ${\n    _ssrInterpolate(n)\n  }</div>`)\n}\n}\n\n})",
+    "bindings": {
+      "ref": "setup-const",
+      "n": "literal-const",
+      "count": "setup-ref"
+    }
+  },
+  {
+    "id": "blocks-402",
+    "group": "Two scripts",
+    "name": "script setup before script",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst count = ref(0)\n</script>\n\n<script>\nexport const n = 1\nexport default {}\n</script>\n\n<template>\n  <div>{{ count }} {{ n }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nimport { ref } from 'vue'\n\nexport const n = 1\nconst __default__ = {}\n\n\nexport default /*@__PURE__*/Object.assign(__default__, {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst count = ref(0)\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(count.value)\n  } ${\n    _ssrInterpolate(n)\n  }</div>`)\n}\n}\n\n})",
+    "bindings": {
+      "ref": "setup-const",
+      "n": "literal-const",
+      "count": "setup-ref"
+    }
+  },
+  {
+    "id": "blocks-403",
+    "group": "Two scripts",
+    "name": "script with type definitions and script setup",
+    "input": "<script lang=\"ts\">\nimport type { RouteLocation } from \"vue-router\";\n\ninterface TabItem {\n  name: string;\n  label: string;\n}\n\nexport type { TabItem };\n</script>\n\n<script setup lang=\"ts\">\nconst { items } = defineProps<{\n  items: Array<TabItem>;\n}>();\n</script>\n\n<template>\n  <div v-for=\"item in items\" :key=\"item.name\">\n    {{ item.label }}\n  </div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineComponent as _defineComponent } from 'vue'\nimport { ssrInterpolate as _ssrInterpolate, ssrRenderList as _ssrRenderList } from \"vue/server-renderer\"\n\n\nimport type { RouteLocation } from \"vue-router\";\n\ninterface TabItem {\n  name: string;\n  label: string;\n}\n\nexport type { TabItem };\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'test',\n  __ssrInlineRender: true,\n  props: {\n    items: { type: Array, required: true }\n  },\n  setup(__props: any) {\n\n\n\nreturn (_ctx: any,_push: any,_parent: any,_attrs: any) => {\n  _push(`<!--[-->`)\n  _ssrRenderList(__props.items, (item) => {\n    _push(`<div>${_ssrInterpolate(item.label)}</div>`)\n  })\n  _push(`<!--]-->`)\n}\n}\n\n})",
+    "bindings": {
+      "items": "props"
+    }
+  },
+  {
+    "id": "blocks-404",
+    "group": "Two scripts",
+    "name": "script with interfaces before script setup",
+    "input": "<script lang=\"ts\">\nexport interface User {\n  id: number;\n  name: string;\n}\n</script>\n\n<script setup lang=\"ts\">\nimport { ref } from 'vue'\nconst user = ref<User | null>(null)\n</script>\n\n<template>\n  <div v-if=\"user\">{{ user.name }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineComponent as _defineComponent } from 'vue'\nimport { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nimport { ref } from 'vue'\n\nexport interface User {\n  id: number;\n  name: string;\n}\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst user = ref<User | null>(null)\n\nreturn (_ctx: any,_push: any,_parent: any,_attrs: any) => {\n  if (user.value) {\n    _push(`<div${\n      _ssrRenderAttrs(_attrs)\n    }>${\n      _ssrInterpolate(user.value.name)\n    }</div>`)\n  } else {\n    _push(`<!---->`)\n  }\n}\n}\n\n})",
+    "bindings": {
+      "ref": "setup-const",
+      "user": "setup-ref"
+    }
+  },
+  {
+    "id": "blocks-405",
+    "group": "Two scripts",
+    "name": "script and script setup combined",
+    "input": "<script>\nexport default {\n  inheritAttrs: false,\n  name: 'Combined'\n}\n</script>\n\n<script setup>\nimport { ref } from 'vue'\nconst count = ref(0)\n</script>\n\n<template>\n  <div>{{ count }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nimport { ref } from 'vue'\n\nconst __default__ = {\n  inheritAttrs: false,\n  name: 'Combined'\n}\n\nexport default /*@__PURE__*/Object.assign(__default__, {\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst count = ref(0)\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<div${\n    _ssrRenderAttrs(_attrs)\n  }>${\n    _ssrInterpolate(count.value)\n  }</div>`)\n}\n}\n\n})",
+    "bindings": {
+      "ref": "setup-const",
+      "count": "setup-ref"
+    }
+  }
+]

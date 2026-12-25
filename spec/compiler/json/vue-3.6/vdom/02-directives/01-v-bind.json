@@ -1,0 +1,686 @@
+[
+  {
+    "id": "v-bind-101",
+    "group": "One attribute",
+    "name": "v-bind attribute",
+    "input": "<div v-bind:id=\"id\"></div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", { id: _ctx.id }, null, 8 /* PROPS */, [\"id\"]))\n}"
+  },
+  {
+    "id": "v-bind-102",
+    "group": "One attribute",
+    "name": "aria attribute binding",
+    "input": "<button :aria-expanded=\"isOpen\"></button>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"button\", { \"aria-expanded\": _ctx.isOpen }, null, 8 /* PROPS */, [\"aria-expanded\"]))\n}"
+  },
+  {
+    "id": "v-bind-103",
+    "group": "One attribute",
+    "name": "data attribute expression",
+    "input": "<div :data-count=\"items.length\"></div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    \"data-count\": _ctx.items.length\n  }, null, 8 /* PROPS */, [\"data-count\"]))\n}"
+  },
+  {
+    "id": "v-bind-104",
+    "group": "One attribute",
+    "name": "optional chaining binding",
+    "input": "<div :title=\"user?.name\"></div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    title: _ctx.user?.name\n  }, null, 8 /* PROPS */, [\"title\"]))\n}"
+  },
+  {
+    "id": "v-bind-105",
+    "group": "One attribute",
+    "name": "dynamic id",
+    "input": "<div :id=\"dynamicId\"></div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", { id: _ctx.dynamicId }, null, 8 /* PROPS */, [\"id\"]))\n}"
+  },
+  {
+    "id": "v-bind-106",
+    "group": "One attribute",
+    "name": "dynamic attribute",
+    "input": "<div :data-id=\"id\"></div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", { \"data-id\": _ctx.id }, null, 8 /* PROPS */, [\"data-id\"]))\n}"
+  },
+  {
+    "id": "v-bind-107",
+    "group": "One attribute",
+    "name": "mixed static and dynamic",
+    "input": "<div class=\"static\" :class=\"dynamic\"></div>",
+    "errors": [],
+    "code": "import { normalizeClass as _normalizeClass, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    class: _normalizeClass([\"static\", _ctx.dynamic])\n  }, null, 2 /* CLASS */))\n}"
+  },
+  {
+    "id": "v-bind-108",
+    "group": "One attribute",
+    "name": "static and dynamic",
+    "input": "<div class=\"static\" :id=\"dynamic\">content</div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    class: \"static\",\n    id: _ctx.dynamic\n  }, \"content\", 8 /* PROPS */, [\"id\"]))\n}"
+  },
+  {
+    "id": "v-bind-109",
+    "group": "One attribute",
+    "name": "v-bind with no expression",
+    "input": "<div v-bind:id />",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", { id: _ctx.id }, null, 8 /* PROPS */, [\"id\"]))\n}"
+  },
+  {
+    "id": "v-bind-110",
+    "group": "One attribute",
+    "name": "v-bind shorthand with no expression",
+    "input": "<div :id />",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", { id: _ctx.id }, null, 8 /* PROPS */, [\"id\"]))\n}"
+  },
+  {
+    "id": "v-bind-111",
+    "group": "One attribute",
+    "name": "v-bind with expression",
+    "input": "<div :id=\"a + b\"></div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    id: _ctx.a + _ctx.b\n  }, null, 8 /* PROPS */, [\"id\"]))\n}"
+  },
+  {
+    "id": "v-bind-112",
+    "group": "One attribute",
+    "name": "v-bind with ternary",
+    "input": "<div :class=\"isActive ? activeClass : inactiveClass\"></div>",
+    "errors": [],
+    "code": "import { normalizeClass as _normalizeClass, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    class: _normalizeClass(_ctx.isActive ? _ctx.activeClass : _ctx.inactiveClass)\n  }, null, 2 /* CLASS */))\n}"
+  },
+  {
+    "id": "v-bind-113",
+    "group": "One attribute",
+    "name": "v-bind with v-on",
+    "input": "<button :disabled=\"loading\" @click=\"submit\"></button>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"button\", {\n    disabled: _ctx.loading,\n    onClick: _ctx.submit\n  }, null, 8 /* PROPS */, [\"disabled\", \"onClick\"]))\n}"
+  },
+  {
+    "id": "v-bind-114",
+    "group": "One attribute",
+    "name": "assignment in expression",
+    "input": "<div :id=\"x = 1\"></div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    id: _ctx.x = 1\n  }, null, 8 /* PROPS */, [\"id\"]))\n}"
+  },
+  {
+    "id": "v-bind-115",
+    "group": "One attribute",
+    "name": "increment in v-bind",
+    "input": "<div :id=\"x++\"></div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    id: _ctx.x++\n  }, null, 8 /* PROPS */, [\"id\"]))\n}"
+  },
+  {
+    "id": "v-bind-201",
+    "group": "Class",
+    "name": "class multiple objects",
+    "input": "<div :class=\"{ active: isActive, error: hasError }\"></div>",
+    "errors": [],
+    "code": "import { normalizeClass as _normalizeClass, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    class: _normalizeClass({ active: _ctx.isActive, error: _ctx.hasError })\n  }, null, 2 /* CLASS */))\n}"
+  },
+  {
+    "id": "v-bind-202",
+    "group": "Class",
+    "name": "class array syntax",
+    "input": "<div :class=\"[activeClass, errorClass]\"></div>",
+    "errors": [],
+    "code": "import { normalizeClass as _normalizeClass, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    class: _normalizeClass([_ctx.activeClass, _ctx.errorClass])\n  }, null, 2 /* CLASS */))\n}"
+  },
+  {
+    "id": "v-bind-203",
+    "group": "Class",
+    "name": "class array with object",
+    "input": "<div :class=\"[{ active: isActive }, errorClass]\"></div>",
+    "errors": [],
+    "code": "import { normalizeClass as _normalizeClass, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    class: _normalizeClass([{ active: _ctx.isActive }, _ctx.errorClass])\n  }, null, 2 /* CLASS */))\n}"
+  },
+  {
+    "id": "v-bind-204",
+    "group": "Class",
+    "name": "class ternary",
+    "input": "<div :class=\"isActive ? 'active' : 'inactive'\"></div>",
+    "errors": [],
+    "code": "import { normalizeClass as _normalizeClass, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    class: _normalizeClass(_ctx.isActive ? 'active' : 'inactive')\n  }, null, 2 /* CLASS */))\n}"
+  },
+  {
+    "id": "v-bind-205",
+    "group": "Class",
+    "name": "class array with conditional",
+    "input": "<div :class=\"[base, isActive && active]\"></div>",
+    "errors": [],
+    "code": "import { normalizeClass as _normalizeClass, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    class: _normalizeClass([_ctx.base, _ctx.isActive && _ctx.active])\n  }, null, 2 /* CLASS */))\n}"
+  },
+  {
+    "id": "v-bind-206",
+    "group": "Class",
+    "name": "dynamic class",
+    "input": "<div :class=\"dynamicClass\"></div>",
+    "errors": [],
+    "code": "import { normalizeClass as _normalizeClass, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    class: _normalizeClass(_ctx.dynamicClass)\n  }, null, 2 /* CLASS */))\n}"
+  },
+  {
+    "id": "v-bind-301",
+    "group": "Style",
+    "name": "style multiple properties",
+    "input": "<div :style=\"{ color: textColor, fontSize: size + 'px' }\"></div>",
+    "errors": [],
+    "code": "import { normalizeStyle as _normalizeStyle, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    style: _normalizeStyle({ color: _ctx.textColor, fontSize: _ctx.size + 'px' })\n  }, null, 4 /* STYLE */))\n}"
+  },
+  {
+    "id": "v-bind-302",
+    "group": "Style",
+    "name": "style array syntax",
+    "input": "<div :style=\"[baseStyles, overrideStyles]\"></div>",
+    "errors": [],
+    "code": "import { normalizeStyle as _normalizeStyle, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    style: _normalizeStyle([_ctx.baseStyles, _ctx.overrideStyles])\n  }, null, 4 /* STYLE */))\n}"
+  },
+  {
+    "id": "v-bind-303",
+    "group": "Style",
+    "name": "style with static",
+    "input": "<div style=\"color: red\" :style=\"{ fontSize: size }\"></div>",
+    "errors": [],
+    "code": "import { normalizeStyle as _normalizeStyle, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    style: _normalizeStyle([{\"color\":\"red\"}, { fontSize: _ctx.size }])\n  }, null, 4 /* STYLE */))\n}"
+  },
+  {
+    "id": "v-bind-304",
+    "group": "Style",
+    "name": "style camelCase",
+    "input": "<div :style=\"{ backgroundColor: bg }\"></div>",
+    "errors": [],
+    "code": "import { normalizeStyle as _normalizeStyle, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    style: _normalizeStyle({ backgroundColor: _ctx.bg })\n  }, null, 4 /* STYLE */))\n}"
+  },
+  {
+    "id": "v-bind-305",
+    "group": "Style",
+    "name": "style kebab-case",
+    "input": "<div :style=\"{ 'background-color': bg }\"></div>",
+    "errors": [],
+    "code": "import { normalizeStyle as _normalizeStyle, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    style: _normalizeStyle({ 'background-color': _ctx.bg })\n  }, null, 4 /* STYLE */))\n}"
+  },
+  {
+    "id": "v-bind-306",
+    "group": "Style",
+    "name": "dynamic style",
+    "input": "<div :style=\"dynamicStyle\"></div>",
+    "errors": [],
+    "code": "import { normalizeStyle as _normalizeStyle, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    style: _normalizeStyle(_ctx.dynamicStyle)\n  }, null, 4 /* STYLE */))\n}"
+  },
+  {
+    "id": "v-bind-307",
+    "group": "Style",
+    "name": "v-bind style object",
+    "input": "<div :style=\"{ color: activeColor }\"></div>",
+    "errors": [],
+    "code": "import { normalizeStyle as _normalizeStyle, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    style: _normalizeStyle({ color: _ctx.activeColor })\n  }, null, 4 /* STYLE */))\n}"
+  },
+  {
+    "id": "v-bind-308",
+    "group": "Style",
+    "name": "v-bind style array",
+    "input": "<div :style=\"[baseStyles, overridingStyles]\"></div>",
+    "errors": [],
+    "code": "import { normalizeStyle as _normalizeStyle, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    style: _normalizeStyle([_ctx.baseStyles, _ctx.overridingStyles])\n  }, null, 4 /* STYLE */))\n}"
+  },
+  {
+    "id": "v-bind-401",
+    "group": "Merge order",
+    "name": "dynamic class before static class",
+    "input": "<div :class=\"a\" class=\"b\"></div>",
+    "errors": [],
+    "code": "import { normalizeClass as _normalizeClass, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    class: _normalizeClass([_ctx.a, \"b\"])\n  }, null, 2 /* CLASS */))\n}"
+  },
+  {
+    "id": "v-bind-402",
+    "group": "Merge order",
+    "name": "static class before dynamic class",
+    "input": "<div class=\"b\" :class=\"a\"></div>",
+    "errors": [],
+    "code": "import { normalizeClass as _normalizeClass, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    class: _normalizeClass([\"b\", _ctx.a])\n  }, null, 2 /* CLASS */))\n}"
+  },
+  {
+    "id": "v-bind-403",
+    "group": "Merge order",
+    "name": "dynamic style before static style",
+    "input": "<div :style=\"s\" style=\"color:red\"></div>",
+    "errors": [],
+    "code": "import { normalizeStyle as _normalizeStyle, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    style: _normalizeStyle([_ctx.s, {\"color\":\"red\"}])\n  }, null, 4 /* STYLE */))\n}"
+  },
+  {
+    "id": "v-bind-404",
+    "group": "Merge order",
+    "name": "static style before dynamic style",
+    "input": "<div style=\"color:red\" :style=\"s\"></div>",
+    "errors": [],
+    "code": "import { normalizeStyle as _normalizeStyle, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    style: _normalizeStyle([{\"color\":\"red\"}, _ctx.s])\n  }, null, 4 /* STYLE */))\n}"
+  },
+  {
+    "id": "v-bind-405",
+    "group": "Merge order",
+    "name": "mixed class and style merge order",
+    "input": "<div class=\"b\" :class=\"a\" :style=\"s\" style=\"x:1\"></div>",
+    "errors": [],
+    "code": "import { normalizeClass as _normalizeClass, normalizeStyle as _normalizeStyle, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    class: _normalizeClass([\"b\", _ctx.a]),\n    style: _normalizeStyle([_ctx.s, {\"x\":\"1\"}])\n  }, null, 6 /* CLASS, STYLE */))\n}"
+  },
+  {
+    "id": "v-bind-406",
+    "group": "Merge order",
+    "name": "static class after v-bind spread",
+    "input": "<div v-bind=\"obj\" class=\"a\"></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", _mergeProps(_ctx.obj, { class: \"a\" }), null, 16 /* FULL_PROPS */))\n}"
+  },
+  {
+    "id": "v-bind-407",
+    "group": "Merge order",
+    "name": "static class before v-bind spread",
+    "input": "<div class=\"a\" v-bind=\"obj\"></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", _mergeProps({ class: \"a\" }, _ctx.obj), null, 16 /* FULL_PROPS */))\n}"
+  },
+  {
+    "id": "v-bind-408",
+    "group": "Merge order",
+    "name": "static and dynamic props around v-bind spread",
+    "input": "<div id=\"x\" v-bind=\"obj\" :title=\"t\"></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", _mergeProps({ id: \"x\" }, _ctx.obj, { title: _ctx.t }), null, 16 /* FULL_PROPS */, [\"title\"]))\n}"
+  },
+  {
+    "id": "v-bind-409",
+    "group": "Merge order",
+    "name": "static props before and after v-bind spread",
+    "input": "<div id=\"x\" :title=\"t\" v-bind=\"obj\"></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", _mergeProps({\n    id: \"x\",\n    title: _ctx.t\n  }, _ctx.obj), null, 16 /* FULL_PROPS */, [\"title\"]))\n}"
+  },
+  {
+    "id": "v-bind-410",
+    "group": "Merge order",
+    "name": "v-on spread before handler",
+    "input": "<div v-on=\"handlers\" @click=\"fn\"></div>",
+    "errors": [],
+    "code": "import { toHandlers as _toHandlers, mergeProps as _mergeProps, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", _mergeProps(_toHandlers(_ctx.handlers, true), { onClick: _ctx.fn }), null, 16 /* FULL_PROPS */, [\"onClick\"]))\n}"
+  },
+  {
+    "id": "v-bind-411",
+    "group": "Merge order",
+    "name": "handler before v-on spread",
+    "input": "<div @click=\"fn\" v-on=\"handlers\"></div>",
+    "errors": [],
+    "code": "import { toHandlers as _toHandlers, mergeProps as _mergeProps, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", _mergeProps({ onClick: _ctx.fn }, _toHandlers(_ctx.handlers, true)), null, 16 /* FULL_PROPS */, [\"onClick\"]))\n}"
+  },
+  {
+    "id": "v-bind-501",
+    "group": "Object without an argument",
+    "name": "v-bind object",
+    "input": "<div v-bind=\"attrs\"></div>",
+    "errors": [],
+    "code": "import { normalizeProps as _normalizeProps, guardReactiveProps as _guardReactiveProps, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", _normalizeProps(_guardReactiveProps(_ctx.attrs)), null, 16 /* FULL_PROPS */))\n}"
+  },
+  {
+    "id": "v-bind-502",
+    "group": "Object without an argument",
+    "name": "v-bind object with other attrs",
+    "input": "<div v-bind=\"attrs\" id=\"static\"></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", _mergeProps(_ctx.attrs, { id: \"static\" }), null, 16 /* FULL_PROPS */))\n}"
+  },
+  {
+    "id": "v-bind-503",
+    "group": "Object without an argument",
+    "name": "v-bind object with dynamic",
+    "input": "<div v-bind=\"attrs\" :class=\"cls\"></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", _mergeProps(_ctx.attrs, { class: _ctx.cls }), null, 16 /* FULL_PROPS */))\n}"
+  },
+  {
+    "id": "v-bind-504",
+    "group": "Object without an argument",
+    "name": "v-bind $attrs",
+    "input": "<div v-bind=\"$attrs\"></div>",
+    "errors": [],
+    "code": "import { normalizeProps as _normalizeProps, guardReactiveProps as _guardReactiveProps, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", _normalizeProps(_guardReactiveProps(_ctx.$attrs)), null, 16 /* FULL_PROPS */))\n}"
+  },
+  {
+    "id": "v-bind-505",
+    "group": "Object without an argument",
+    "name": "v-bind $props",
+    "input": "<MyComponent v-bind=\"$props\" />",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, normalizeProps as _normalizeProps, guardReactiveProps as _guardReactiveProps, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createBlock(_component_MyComponent, _normalizeProps(_guardReactiveProps(_ctx.$props)), null, 16 /* FULL_PROPS */))\n}"
+  },
+  {
+    "id": "v-bind-506",
+    "group": "Object without an argument",
+    "name": "v-bind object with other props",
+    "input": "<div v-bind=\"attrs\" :id=\"id\"></div>",
+    "errors": [],
+    "code": "import { mergeProps as _mergeProps, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", _mergeProps(_ctx.attrs, { id: _ctx.id }), null, 16 /* FULL_PROPS */, [\"id\"]))\n}"
+  },
+  {
+    "id": "v-bind-601",
+    "group": "Dynamic argument",
+    "name": "dynamic attribute name",
+    "input": "<div :[attr]=\"value\"></div>",
+    "errors": [],
+    "code": "import { normalizeProps as _normalizeProps, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", _normalizeProps({ [_ctx.attr || \"\"]: _ctx.value }), null, 16 /* FULL_PROPS */))\n}"
+  },
+  {
+    "id": "v-bind-602",
+    "group": "Dynamic argument",
+    "name": "dynamic attribute with prefix",
+    "input": "<div :[`data-${key}`]=\"value\"></div>",
+    "errors": [],
+    "code": "import { normalizeProps as _normalizeProps, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", _normalizeProps({ [(`data-${_ctx.key}`) || \"\"]: _ctx.value }), null, 16 /* FULL_PROPS */))\n}"
+  },
+  {
+    "id": "v-bind-603",
+    "group": "Dynamic argument",
+    "name": "v-bind dynamic arg with .prop",
+    "input": "<div :[key].prop=\"val\"></div>",
+    "errors": [],
+    "code": "import { normalizeProps as _normalizeProps, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", _normalizeProps({ [`.${_ctx.key || \"\"}`]: _ctx.val }), null, 48 /* FULL_PROPS, NEED_HYDRATION */))\n}"
+  },
+  {
+    "id": "v-bind-604",
+    "group": "Dynamic argument",
+    "name": "v-bind dynamic arg with .camel",
+    "input": "<div :[key].camel=\"val\"></div>",
+    "errors": [],
+    "code": "import { camelize as _camelize, normalizeProps as _normalizeProps, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", _normalizeProps({ [_camelize(_ctx.key || \"\")]: _ctx.val }), null, 16 /* FULL_PROPS */))\n}"
+  },
+  {
+    "id": "v-bind-605",
+    "group": "Dynamic argument",
+    "name": "v-bind dynamic arg with .attr",
+    "input": "<div :[key].attr=\"val\"></div>",
+    "errors": [],
+    "code": "import { normalizeProps as _normalizeProps, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", _normalizeProps({ [`^${_ctx.key || \"\"}`]: _ctx.val }), null, 16 /* FULL_PROPS */))\n}"
+  },
+  {
+    "id": "v-bind-606",
+    "group": "Dynamic argument",
+    "name": "v-bind dynamic arg plain",
+    "input": "<div :[key]=\"val\"></div>",
+    "errors": [],
+    "code": "import { normalizeProps as _normalizeProps, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", _normalizeProps({ [_ctx.key || \"\"]: _ctx.val }), null, 16 /* FULL_PROPS */))\n}"
+  },
+  {
+    "id": "v-bind-607",
+    "group": "Dynamic argument",
+    "name": "v-bind with dynamic arg",
+    "input": "<div v-bind:[key]=\"value\"></div>",
+    "errors": [],
+    "code": "import { normalizeProps as _normalizeProps, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", _normalizeProps({ [_ctx.key || \"\"]: _ctx.value }), null, 16 /* FULL_PROPS */))\n}"
+  },
+  {
+    "id": "v-bind-701",
+    "group": "Modifiers",
+    "name": "v-bind.camel",
+    "input": "<svg :view-box.camel=\"viewBox\"></svg>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"svg\", { viewBox: _ctx.viewBox }, null, 8 /* PROPS */, [\"viewBox\"]))\n}"
+  },
+  {
+    "id": "v-bind-702",
+    "group": "Modifiers",
+    "name": "v-bind.prop",
+    "input": "<div :text-content.prop=\"text\"></div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", { \".text-content\": _ctx.text }, null, 40 /* PROPS, NEED_HYDRATION */, [\".text-content\"]))\n}"
+  },
+  {
+    "id": "v-bind-703",
+    "group": "Modifiers",
+    "name": "v-bind.attr",
+    "input": "<div :foo.attr=\"bar\"></div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", { \"^foo\": _ctx.bar }, null, 8 /* PROPS */, [\"^foo\"]))\n}"
+  },
+  {
+    "id": "v-bind-704",
+    "group": "Modifiers",
+    "name": "dot-prop shorthand",
+    "input": "<div .foo=\"val\"></div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", { \".foo\": _ctx.val }, null, 40 /* PROPS, NEED_HYDRATION */, [\".foo\"]))\n}"
+  },
+  {
+    "id": "v-bind-705",
+    "group": "Modifiers",
+    "name": "dot-prop shorthand with valid identifier key",
+    "input": "<div .fooBar=\"val\"></div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", { \".fooBar\": _ctx.val }, null, 40 /* PROPS, NEED_HYDRATION */, [\".fooBar\"]))\n}"
+  },
+  {
+    "id": "v-bind-706",
+    "group": "Modifiers",
+    "name": "v-bind with modifiers",
+    "input": "<div :id.camel=\"id\"></div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", { id: _ctx.id }, null, 8 /* PROPS */, [\"id\"]))\n}"
+  },
+  {
+    "id": "v-bind-707",
+    "group": "Modifiers",
+    "name": "v-bind with .prop modifier",
+    "input": "<div :inner-html.prop=\"html\"></div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", { \".inner-html\": _ctx.html }, null, 40 /* PROPS, NEED_HYDRATION */, [\".inner-html\"]))\n}"
+  },
+  {
+    "id": "v-bind-708",
+    "group": "Modifiers",
+    "name": "v-bind with .attr modifier",
+    "input": "<div :id.attr=\"id\"></div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", { \"^id\": _ctx.id }, null, 8 /* PROPS */, [\"^id\"]))\n}"
+  },
+  {
+    "id": "v-bind-709",
+    "group": "Modifiers",
+    "name": "v-bind with .sync modifier (v2 compat)",
+    "input": "<div :value.sync=\"val\"></div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", { value: _ctx.val }, null, 8 /* PROPS */, [\"value\"]))\n}"
+  },
+  {
+    "id": "v-bind-710",
+    "group": "Modifiers",
+    "name": "v-bind with multiple modifiers",
+    "input": "<div :foo-bar.camel.prop=\"value\"></div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", { \".fooBar\": _ctx.value }, null, 40 /* PROPS, NEED_HYDRATION */, [\".fooBar\"]))\n}"
+  },
+  {
+    "id": "v-bind-801",
+    "group": "Special and boolean attributes",
+    "name": "svg child constant binding",
+    "input": "<svg xmlns=\"http://www.w3.org/2000/svg\"><rect :x=\"1\" /><rect x=\"1\" /></svg>",
+    "errors": [],
+    "code": "import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"svg\", { xmlns: \"http://www.w3.org/2000/svg\" }, [\n    _createElementVNode(\"rect\", { x: 1 }),\n    _createElementVNode(\"rect\", { x: \"1\" })\n  ]))\n}"
+  },
+  {
+    "id": "v-bind-802",
+    "group": "Special and boolean attributes",
+    "name": "v-bind key",
+    "input": "<div :key=\"id\"></div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", { key: _ctx.id }))\n}"
+  },
+  {
+    "id": "v-bind-803",
+    "group": "Special and boolean attributes",
+    "name": "nested v-bind key",
+    "input": "<section><div :key=\"id\">content</div></section>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"section\", null, [\n    (_openBlock(), _createElementBlock(\"div\", { key: _ctx.id }, \"content\"))\n  ]))\n}"
+  },
+  {
+    "id": "v-bind-804",
+    "group": "Special and boolean attributes",
+    "name": "nested component v-bind key",
+    "input": "<section><MyComponent :key=\"id\" /></section>",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  const _component_MyComponent = _resolveComponent(\"MyComponent\")\n\n  return (_openBlock(), _createElementBlock(\"section\", null, [\n    (_openBlock(), _createBlock(_component_MyComponent, { key: _ctx.id }))\n  ]))\n}"
+  },
+  {
+    "id": "v-bind-805",
+    "group": "Special and boolean attributes",
+    "name": "v-bind ref",
+    "input": "<div :ref=\"refName\"></div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", { ref: _ctx.refName }, null, 512 /* NEED_PATCH */))\n}"
+  },
+  {
+    "id": "v-bind-806",
+    "group": "Special and boolean attributes",
+    "name": "v-bind is",
+    "input": "<component :is=\"comp\"></component>",
+    "errors": [],
+    "code": "import { resolveDynamicComponent as _resolveDynamicComponent, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createBlock(_resolveDynamicComponent(_ctx.comp)))\n}"
+  },
+  {
+    "id": "v-bind-807",
+    "group": "Special and boolean attributes",
+    "name": "boolean attribute binding",
+    "input": "<input :disabled=\"isDisabled\">",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"input\", { disabled: _ctx.isDisabled }, null, 8 /* PROPS */, [\"disabled\"]))\n}"
+  },
+  {
+    "id": "v-bind-808",
+    "group": "Special and boolean attributes",
+    "name": "boolean attribute expression",
+    "input": "<input :disabled=\"count > 0\">",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"input\", {\n    disabled: _ctx.count > 0\n  }, null, 8 /* PROPS */, [\"disabled\"]))\n}"
+  },
+  {
+    "id": "v-bind-809",
+    "group": "Special and boolean attributes",
+    "name": "boolean readonly",
+    "input": "<input :readonly=\"isReadonly\">",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"input\", { readonly: _ctx.isReadonly }, null, 8 /* PROPS */, [\"readonly\"]))\n}"
+  },
+  {
+    "id": "v-bind-901",
+    "group": "Errors",
+    "name": "invalid JavaScript expression",
+    "input": "<div :id=\"{ invalid syntax }\"></div>",
+    "errors": [
+      {
+        "code": "X_INVALID_EXPRESSION",
+        "message": "Error parsing JavaScript expression: Unexpected token, expected \",\" (1:11)",
+        "start": 10,
+        "end": 10
+      }
+    ]
+  },
+  {
+    "id": "v-bind-902",
+    "group": "Errors",
+    "name": "unexpected token in expression",
+    "input": "<div :id=\"const x = 1\"></div>",
+    "errors": [
+      {
+        "code": "X_INVALID_EXPRESSION",
+        "message": "Error parsing JavaScript expression: Unexpected token (1:1)",
+        "start": 10,
+        "end": 10
+      }
+    ]
+  },
+  {
+    "id": "v-bind-903",
+    "group": "Errors",
+    "name": "v-bind no expression",
+    "input": "<div v-bind:id=\"\"></div>",
+    "errors": [
+      {
+        "code": "X_V_BIND_NO_EXPRESSION",
+        "message": "v-bind is missing expression.",
+        "start": 5,
+        "end": 17
+      }
+    ]
+  },
+  {
+    "id": "v-bind-904",
+    "group": "Errors",
+    "name": "v-bind with complex dynamic arg",
+    "input": "<div :[foo + bar]=\"value\"></div>",
+    "errors": [
+      {
+        "code": "X_MISSING_DYNAMIC_DIRECTIVE_ARGUMENT_END",
+        "message": "End bracket for dynamic directive argument was not found. Note that dynamic directive argument cannot contain spaces.",
+        "start": 10,
+        "end": 10
+      },
+      {
+        "code": "X_V_BIND_INVALID_SAME_NAME_ARGUMENT",
+        "message": "v-bind with same-name shorthand only allows static argument.",
+        "start": 6,
+        "end": 11
+      },
+      {
+        "code": "X_V_BIND_NO_EXPRESSION",
+        "message": "v-bind is missing expression.",
+        "start": 5,
+        "end": 10
+      }
+    ]
+  },
+  {
+    "id": "v-bind-905",
+    "group": "Errors",
+    "name": "v-bind invalid same-name shorthand",
+    "input": "<div v-bind:[arg]></div>",
+    "errors": [
+      {
+        "code": "X_V_BIND_INVALID_SAME_NAME_ARGUMENT",
+        "message": "v-bind with same-name shorthand only allows static argument.",
+        "start": 12,
+        "end": 17
+      },
+      {
+        "code": "X_V_BIND_NO_EXPRESSION",
+        "message": "v-bind is missing expression.",
+        "start": 5,
+        "end": 17
+      }
+    ]
+  },
+  {
+    "id": "v-bind-906",
+    "group": "Errors",
+    "name": "v-bind shorthand with dynamic arg and no expression",
+    "input": "<div :[dynamicKey]></div>",
+    "errors": [
+      {
+        "code": "X_V_BIND_INVALID_SAME_NAME_ARGUMENT",
+        "message": "v-bind with same-name shorthand only allows static argument.",
+        "start": 6,
+        "end": 18
+      },
+      {
+        "code": "X_V_BIND_NO_EXPRESSION",
+        "message": "v-bind is missing expression.",
+        "start": 5,
+        "end": 18
+      }
+    ]
+  }
+]

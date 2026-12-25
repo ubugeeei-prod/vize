@@ -1,0 +1,217 @@
+[
+  {
+    "id": "define-model-101",
+    "group": "Runtime declaration",
+    "name": "defineModel basic",
+    "input": "<script setup>\nconst model = defineModel()\n</script>\n\n<template>\n  <input v-model=\"model\">\n</template>\n",
+    "errors": [],
+    "code": "import { useModel as _useModel } from 'vue'\nimport { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport default {\n  __name: 'test',\n  props: {\n    \"modelValue\": {},\n    \"modelModifiers\": {},\n  },\n  emits: [\"update:modelValue\"],\n  __vapor: true,\n  setup(__props) {\n\nconst model = _useModel(__props, \"modelValue\")\n\n\n  const n0 = t0()\n  _applyTextModel(n0, () => (model.value), _value => (model.value = _value))\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "modelValue": "props",
+      "model": "setup-ref"
+    }
+  },
+  {
+    "id": "define-model-102",
+    "group": "Runtime declaration",
+    "name": "defineModel with name",
+    "input": "<script setup>\nconst title = defineModel('title')\n</script>\n\n<template>\n  <input v-model=\"title\">\n</template>\n",
+    "errors": [],
+    "code": "import { useModel as _useModel } from 'vue'\nimport { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport default {\n  __name: 'test',\n  props: {\n    \"title\": {},\n    \"titleModifiers\": {},\n  },\n  emits: [\"update:title\"],\n  __vapor: true,\n  setup(__props) {\n\nconst title = _useModel(__props, 'title')\n\n\n  const n0 = t0()\n  _applyTextModel(n0, () => (title.value), _value => (title.value = _value))\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "title": "setup-ref"
+    }
+  },
+  {
+    "id": "define-model-103",
+    "group": "Runtime declaration",
+    "name": "defineModel with options",
+    "input": "<script setup>\nconst count = defineModel({ type: Number, default: 0 })\n</script>\n\n<template>\n  <input v-model=\"count\" type=\"number\">\n</template>\n",
+    "errors": [],
+    "code": "import { useModel as _useModel } from 'vue'\nimport { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<input type=number>\", 1)\n\nexport default {\n  __name: 'test',\n  props: {\n    \"modelValue\": { type: Number, default: 0 },\n    \"modelModifiers\": {},\n  },\n  emits: [\"update:modelValue\"],\n  __vapor: true,\n  setup(__props) {\n\nconst count = _useModel(__props, \"modelValue\")\n\n\n  const n0 = t0()\n  _applyTextModel(n0, () => (count.value), _value => (count.value = _value))\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "modelValue": "props",
+      "count": "setup-ref"
+    }
+  },
+  {
+    "id": "define-model-104",
+    "group": "Runtime declaration",
+    "name": "defineModel multiple models",
+    "input": "<script setup>\nconst modelValue = defineModel({ required: true })\nconst c = defineModel('count')\nconst toString = defineModel('toString', { type: Function })\n</script>\n\n<template>\n  <div>{{ modelValue }} {{ c }} {{ toString }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { useModel as _useModel } from 'vue'\nimport { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\n\nexport default {\n  __name: 'test',\n  props: {\n    \"modelValue\": { required: true },\n    \"modelModifiers\": {},\n    \"count\": {},\n    \"countModifiers\": {},\n    \"toString\": { type: Function },\n    \"toStringModifiers\": {},\n  },\n  emits: [\"update:modelValue\", \"update:count\", \"update:toString\"],\n  __vapor: true,\n  setup(__props) {\n\nconst modelValue = _useModel(__props, \"modelValue\")\nconst c = _useModel(__props, 'count')\nconst toString = _useModel(__props, 'toString')\n\n\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _renderEffect(() => _setText(x0, _toDisplayString(modelValue.value) + \" \" + _toDisplayString(c.value) + \" \" + _toDisplayString(toString.value)))\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "modelValue": "setup-ref",
+      "count": "props",
+      "toString": "setup-ref",
+      "c": "setup-ref"
+    }
+  },
+  {
+    "id": "define-model-105",
+    "group": "Runtime declaration",
+    "name": "defineModel with defineProps and defineEmits merges models",
+    "input": "<script setup>\ndefineProps({ foo: String })\ndefineEmits(['change'])\nconst count = defineModel({ default: 0 })\n</script>\n\n<template>\n  <div>{{ count }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { useModel as _useModel, mergeModels as _mergeModels } from 'vue'\nimport { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\n\nexport default {\n  __name: 'test',\n  props: /*@__PURE__*/_mergeModels({ foo: String }, {\n    \"modelValue\": { default: 0 },\n    \"modelModifiers\": {},\n  }),\n  emits: /*@__PURE__*/_mergeModels(['change'], [\"update:modelValue\"]),\n  __vapor: true,\n  setup(__props) {\n\n\n\nconst count = _useModel(__props, \"modelValue\")\n\n\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _renderEffect(() => _setText(x0, _toDisplayString(count.value)))\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "foo": "props",
+      "modelValue": "props",
+      "count": "setup-ref"
+    }
+  },
+  {
+    "id": "define-model-106",
+    "group": "Runtime declaration",
+    "name": "defineModel with array props merges",
+    "input": "<script setup>\ndefineProps(['foo', 'bar'])\nconst count = defineModel('count')\n</script>\n\n<template>\n  <div>{{ count }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { useModel as _useModel, mergeModels as _mergeModels } from 'vue'\nimport { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\n\nexport default {\n  __name: 'test',\n  props: /*@__PURE__*/_mergeModels(['foo', 'bar'], {\n    \"count\": {},\n    \"countModifiers\": {},\n  }),\n  emits: [\"update:count\"],\n  __vapor: true,\n  setup(__props) {\n\n\nconst count = _useModel(__props, 'count')\n\n\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _renderEffect(() => _setText(x0, _toDisplayString(count.value)))\n  return n0\n\n}\n\n}",
+    "bindings": {
+      "foo": "props",
+      "bar": "props",
+      "count": "setup-ref"
+    }
+  },
+  {
+    "id": "define-model-201",
+    "group": "Types",
+    "name": "defineModel typed string",
+    "input": "<script setup lang=\"ts\">\nconst modelValue = defineModel<string>()\n</script>\n\n<template>\n  <input v-model=\"modelValue\" />\n</template>\n",
+    "errors": [],
+    "code": "import { useModel as _useModel, defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  props: {\n    \"modelValue\": { type: String },\n    \"modelModifiers\": {},\n  },\n  emits: [\"update:modelValue\"],\n  setup(__props) {\n\nconst modelValue = _useModel<string>(__props, \"modelValue\")\n\n\n  const n0 = t0()\n  _applyTextModel(n0, () => (modelValue.value), (_value: any) => (modelValue.value = _value))\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "modelValue": "setup-ref"
+    }
+  },
+  {
+    "id": "define-model-202",
+    "group": "Types",
+    "name": "defineModel typed number",
+    "input": "<script setup lang=\"ts\">\nconst count = defineModel<number>()\n</script>\n\n<template>\n  <input v-model=\"count\" />\n</template>\n",
+    "errors": [],
+    "code": "import { useModel as _useModel, defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  props: {\n    \"modelValue\": { type: Number },\n    \"modelModifiers\": {},\n  },\n  emits: [\"update:modelValue\"],\n  setup(__props) {\n\nconst count = _useModel<number>(__props, \"modelValue\")\n\n\n  const n0 = t0()\n  _applyTextModel(n0, () => (count.value), (_value: any) => (count.value = _value))\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "modelValue": "props",
+      "count": "setup-ref"
+    }
+  },
+  {
+    "id": "define-model-203",
+    "group": "Types",
+    "name": "defineModel typed boolean",
+    "input": "<script setup lang=\"ts\">\nconst checked = defineModel<boolean>()\n</script>\n\n<template>\n  <input v-model=\"checked\" />\n</template>\n",
+    "errors": [],
+    "code": "import { useModel as _useModel, defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  props: {\n    \"modelValue\": { type: Boolean },\n    \"modelModifiers\": {},\n  },\n  emits: [\"update:modelValue\"],\n  setup(__props) {\n\nconst checked = _useModel<boolean>(__props, \"modelValue\")\n\n\n  const n0 = t0()\n  _applyTextModel(n0, () => (checked.value), (_value: any) => (checked.value = _value))\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "modelValue": "props",
+      "checked": "setup-ref"
+    }
+  },
+  {
+    "id": "define-model-204",
+    "group": "Types",
+    "name": "defineModel typed union",
+    "input": "<script setup lang=\"ts\">\nconst value = defineModel<string | number>()\n</script>\n\n<template>\n  <input v-model=\"value\" />\n</template>\n",
+    "errors": [],
+    "code": "import { useModel as _useModel, defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  props: {\n    \"modelValue\": { type: [String, Number] },\n    \"modelModifiers\": {},\n  },\n  emits: [\"update:modelValue\"],\n  setup(__props) {\n\nconst value = _useModel<string | number>(__props, \"modelValue\")\n\n\n  const n0 = t0()\n  _applyTextModel(n0, () => (value.value), (_value: any) => (value.value = _value))\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "modelValue": "props",
+      "value": "setup-ref"
+    }
+  },
+  {
+    "id": "define-model-205",
+    "group": "Types",
+    "name": "defineModel typed array",
+    "input": "<script setup lang=\"ts\">\nconst items = defineModel<string[]>()\n</script>\n\n<template>\n  <input v-model=\"items\" />\n</template>\n",
+    "errors": [],
+    "code": "import { useModel as _useModel, defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  props: {\n    \"modelValue\": { type: Array },\n    \"modelModifiers\": {},\n  },\n  emits: [\"update:modelValue\"],\n  setup(__props) {\n\nconst items = _useModel<string[]>(__props, \"modelValue\")\n\n\n  const n0 = t0()\n  _applyTextModel(n0, () => (items.value), (_value: any) => (items.value = _value))\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "modelValue": "props",
+      "items": "setup-ref"
+    }
+  },
+  {
+    "id": "define-model-206",
+    "group": "Types",
+    "name": "defineModel typed with options",
+    "input": "<script setup lang=\"ts\">\nconst count = defineModel<number>({ default: 0 })\n</script>\n\n<template>\n  <input v-model=\"count\" />\n</template>\n",
+    "errors": [],
+    "code": "import { useModel as _useModel, defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  props: {\n    \"modelValue\": { type: Number, ...{ default: 0 } },\n    \"modelModifiers\": {},\n  },\n  emits: [\"update:modelValue\"],\n  setup(__props) {\n\nconst count = _useModel<number>(__props, \"modelValue\")\n\n\n  const n0 = t0()\n  _applyTextModel(n0, () => (count.value), (_value: any) => (count.value = _value))\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "modelValue": "props",
+      "count": "setup-ref"
+    }
+  },
+  {
+    "id": "define-model-207",
+    "group": "Types",
+    "name": "defineModel named typed with options",
+    "input": "<script setup lang=\"ts\">\nconst title = defineModel<string>('title', { required: true })\n</script>\n\n<template>\n  <input v-model=\"title\" />\n</template>\n",
+    "errors": [],
+    "code": "import { useModel as _useModel, defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  props: {\n    \"title\": { type: String, ...{ required: true } },\n    \"titleModifiers\": {},\n  },\n  emits: [\"update:title\"],\n  setup(__props) {\n\nconst title = _useModel<string>(__props, 'title')\n\n\n  const n0 = t0()\n  _applyTextModel(n0, () => (title.value), (_value: any) => (title.value = _value))\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "title": "setup-ref"
+    }
+  },
+  {
+    "id": "define-model-208",
+    "group": "Types",
+    "name": "defineModel multiple typed",
+    "input": "<script setup lang=\"ts\">\nconst first = defineModel<string>('first')\nconst last = defineModel<number>('last')\n</script>\n\n<template>\n  <input v-model=\"first\" />\n  <input v-model=\"last\" />\n</template>\n",
+    "errors": [],
+    "code": "import { useModel as _useModel, defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<input>\")\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  props: {\n    \"first\": { type: String },\n    \"firstModifiers\": {},\n    \"last\": { type: Number },\n    \"lastModifiers\": {},\n  },\n  emits: [\"update:first\", \"update:last\"],\n  setup(__props) {\n\nconst first = _useModel<string>(__props, 'first')\nconst last = _useModel<number>(__props, 'last')\n\n\n  const n0 = t0()\n  const n1 = t0()\n  _applyTextModel(n0, () => (first.value), (_value: any) => (first.value = _value))\n  _applyTextModel(n1, () => (last.value), (_value: any) => (last.value = _value))\n  return [n0, n1]\n\n}\n\n})",
+    "bindings": {
+      "first": "setup-ref",
+      "last": "setup-ref"
+    }
+  },
+  {
+    "id": "define-model-209",
+    "group": "Types",
+    "name": "defineModel named typed",
+    "input": "<script setup lang=\"ts\">\nconst search = defineModel<string>('search')\n</script>\n\n<template>\n  <input v-model=\"search\" />\n</template>\n",
+    "errors": [],
+    "code": "import { useModel as _useModel, defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { applyTextModel as _applyTextModel, template as _template } from 'vue';\nconst t0 = _template(\"<input>\", 1)\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  props: {\n    \"search\": { type: String },\n    \"searchModifiers\": {},\n  },\n  emits: [\"update:search\"],\n  setup(__props) {\n\nconst search = _useModel<string>(__props, 'search')\n\n\n  const n0 = t0()\n  _applyTextModel(n0, () => (search.value), (_value: any) => (search.value = _value))\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "search": "setup-ref"
+    }
+  },
+  {
+    "id": "define-model-210",
+    "group": "Types",
+    "name": "defineModel interface type",
+    "input": "<script setup lang=\"ts\">\ninterface Layer { fxId: string }\nconst layer = defineModel<Layer>('layer', { required: true })\n</script>\n\n<template>\n  <div>{{ layer }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { useModel as _useModel, defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\ninterface Layer { fxId: string }\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  props: {\n    \"layer\": { type: Object, ...{ required: true } },\n    \"layerModifiers\": {},\n  },\n  emits: [\"update:layer\"],\n  setup(__props) {\n\nconst layer = _useModel<Layer>(__props, 'layer')\n\n\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _renderEffect(() => _setText(x0, _toDisplayString(layer.value)))\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "layer": "setup-ref"
+    }
+  },
+  {
+    "id": "define-model-211",
+    "group": "Types",
+    "name": "defineModel type alias",
+    "input": "<script setup lang=\"ts\">\ntype Foo = { a: number }\nconst foo = defineModel<Foo>()\n</script>\n\n<template>\n  <div>{{ foo }}</div>\n</template>\n",
+    "errors": [],
+    "code": "import { useModel as _useModel, defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';\nconst t0 = _template(\"<div> \", 1)\ntype Foo = { a: number }\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  props: {\n    \"modelValue\": { type: Object },\n    \"modelModifiers\": {},\n  },\n  emits: [\"update:modelValue\"],\n  setup(__props) {\n\nconst foo = _useModel<Foo>(__props, \"modelValue\")\n\n\n  const n0 = t0()\n  const x0 = _txt(n0)\n  _renderEffect(() => _setText(x0, _toDisplayString(foo.value)))\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "modelValue": "props",
+      "foo": "setup-ref"
+    }
+  },
+  {
+    "id": "define-model-212",
+    "group": "Types",
+    "name": "defineModel function type",
+    "input": "<script setup lang=\"ts\">\nconst cb = defineModel<() => void>()\n</script>\n\n<template>\n  <div></div>\n</template>\n",
+    "errors": [],
+    "code": "import { useModel as _useModel, defineVaporComponent as _defineVaporComponent } from 'vue'\nimport { template as _template } from 'vue';\nconst t0 = _template(\"<div>\", 3)\n\nexport default /*@__PURE__*/_defineVaporComponent({\n  __name: 'test',\n  props: {\n    \"modelValue\": { type: Function },\n    \"modelModifiers\": {},\n  },\n  emits: [\"update:modelValue\"],\n  setup(__props) {\n\nconst cb = _useModel<() => void>(__props, \"modelValue\")\n\n\n  const n0 = t0()\n  return n0\n\n}\n\n})",
+    "bindings": {
+      "modelValue": "props",
+      "cb": "setup-ref"
+    }
+  }
+]

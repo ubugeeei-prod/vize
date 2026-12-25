@@ -1,0 +1,257 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/05-sfc/05-define-emits.pkl")
+
+results {
+  // defineEmits
+  `define-emits-101` {
+    code =
+      #"""
+      import { on as _on, template as _template } from 'vue';
+      const t0 = _template("<button>Click", 1)
+
+      export default {
+        __name: 'test',
+        emits: ['update'],
+        __vapor: true,
+        setup(__props, { emit: __emit }) {
+
+      const emit = __emit
+      function onClick() {
+        emit('update', 1)
+      }
+
+
+        const n0 = t0()
+        _on(n0, "click", onClick)
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      emit = "setup-const"
+      onClick = "setup-const"
+    }
+  }
+
+  // defineEmits array syntax
+  `define-emits-102` {
+    code =
+      #"""
+      import { on as _on, template as _template } from 'vue';
+      const t0 = _template("<button>Click", 1)
+
+      export default {
+        __name: 'test',
+        emits: ['update', 'change'],
+        __vapor: true,
+        setup(__props, { emit: __emit }) {
+
+      const emit = __emit
+      function onClick() {
+        emit('update', 1)
+      }
+
+
+        const n0 = t0()
+        _on(n0, "click", onClick)
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      emit = "setup-const"
+      onClick = "setup-const"
+    }
+  }
+
+  // defineEmits without assignment
+  `define-emits-103` {
+    code =
+      #"""
+      import { on as _on, template as _template } from 'vue';
+      const t0 = _template("<button>Click", 1)
+
+      export default {
+        __name: 'test',
+        emits: ['update'],
+        __vapor: true,
+        setup(__props, { emit: $emit }) {
+
+
+
+
+        const n0 = t0()
+        _on(n0, "click", () => ($emit('update')))
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      $emit = "setup-const"
+    }
+  }
+
+  // defineEmits without emit usage drops emit param
+  `define-emits-104` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, template as _template } from 'vue';
+      const t0 = _template("<div> ", 1)
+      const count = 1
+
+      export default {
+        __name: 'test',
+        emits: ['change'],
+        __vapor: true,
+        setup(__props) {
+
+
+
+
+        const n0 = t0()
+        const x0 = _txt(n0)
+        _setText(x0, _toDisplayString(count))
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      count = "literal-const"
+    }
+  }
+
+  // defineEmits with dollar emit usage keeps emit param
+  `define-emits-105` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, on as _on, template as _template } from 'vue';
+      const t0 = _template("<div> ", 1)
+      const count = 1
+
+      export default {
+        __name: 'test',
+        emits: ['change'],
+        __vapor: true,
+        setup(__props, { emit: $emit }) {
+
+
+
+
+        const n0 = t0()
+        const x0 = _txt(n0)
+        _setText(x0, _toDisplayString(count))
+        _on(n0, "click", () => ($emit('change')))
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      count = "literal-const"
+      $emit = "setup-const"
+    }
+  }
+
+  // defineEmits binding preserves blank line before setup body
+  `define-emits-106` {
+    code =
+      #"""
+      import { defineVaporComponent as _defineVaporComponent } from 'vue'
+      import { on as _on, template as _template } from 'vue';
+      const t0 = _template("<button>Click", 1)
+
+      export default /*@__PURE__*/_defineVaporComponent({
+        __name: 'test',
+        emits: ["change"],
+        setup(__props, { emit: __emit }) {
+
+      const emit = __emit
+
+      function handleClick() {
+        emit('change', 'hello')
+      }
+
+
+        const n0 = t0()
+        _on(n0, "click", handleClick)
+        return n0
+
+      }
+
+      })
+      """#
+    bindings {
+      emit = "setup-const"
+      handleClick = "setup-const"
+    }
+  }
+
+  // defineEmits with typed function signatures
+  `define-emits-201` {
+    code =
+      #"""
+      import { defineVaporComponent as _defineVaporComponent } from 'vue'
+      import { on as _on, template as _template } from 'vue';
+      const t0 = _template("<button>Submit", 1)
+
+      export default /*@__PURE__*/_defineVaporComponent({
+        __name: 'test',
+        emits: ["update", "delete", "submit"],
+        setup(__props, { emit: __emit }) {
+
+      const emit = __emit
+
+
+        const n0 = t0()
+        _on(n0, "click", () => (emit('submit')))
+        return n0
+
+      }
+
+      })
+      """#
+    bindings {
+      emit = "setup-const"
+    }
+  }
+
+  // defineEmits with Vue 3.3+ shorthand
+  `define-emits-202` {
+    code =
+      #"""
+      import { defineVaporComponent as _defineVaporComponent } from 'vue'
+      import { on as _on, template as _template } from 'vue';
+      const t0 = _template("<button>Submit", 1)
+
+      export default /*@__PURE__*/_defineVaporComponent({
+        __name: 'test',
+        emits: ["change", "submit", "update"],
+        setup(__props, { emit: __emit }) {
+
+      const emit = __emit
+
+
+        const n0 = t0()
+        _on(n0, "click", () => (emit('submit')))
+        return n0
+
+      }
+
+      })
+      """#
+    bindings {
+      emit = "setup-const"
+    }
+  }
+}

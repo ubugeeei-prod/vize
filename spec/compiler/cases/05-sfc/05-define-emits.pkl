@@ -1,0 +1,120 @@
+amends "../../Topic.pkl"
+
+kind = "component"
+
+groups {
+  `1 Runtime declaration` {
+    `101 defineEmits` =
+      #"""
+      <script setup>
+      const emit = defineEmits(['update'])
+      function onClick() {
+        emit('update', 1)
+      }
+      </script>
+
+      <template>
+        <button @click="onClick">Click</button>
+      </template>
+
+      """#
+    `102 defineEmits array syntax` =
+      #"""
+      <script setup>
+      const emit = defineEmits(['update', 'change'])
+      function onClick() {
+        emit('update', 1)
+      }
+      </script>
+
+      <template>
+        <button @click="onClick">Click</button>
+      </template>
+
+      """#
+    `103 defineEmits without assignment` =
+      #"""
+      <script setup>
+      defineEmits(['update'])
+      </script>
+
+      <template>
+        <button @click="$emit('update')">Click</button>
+      </template>
+
+      """#
+    `104 defineEmits without emit usage drops emit param` =
+      #"""
+      <script setup>
+      defineEmits(['change'])
+      const count = 1
+      </script>
+
+      <template>
+        <div>{{ count }}</div>
+      </template>
+
+      """#
+    `105 defineEmits with dollar emit usage keeps emit param` =
+      #"""
+      <script setup>
+      defineEmits(['change'])
+      const count = 1
+      </script>
+
+      <template>
+        <div @click="$emit('change')">{{ count }}</div>
+      </template>
+
+      """#
+    `106 defineEmits binding preserves blank line before setup body` =
+      #"""
+      <script setup lang="ts">
+      const emit = defineEmits<{
+        change: [value: string]
+      }>()
+
+      function handleClick() {
+        emit('change', 'hello')
+      }
+      </script>
+
+      <template>
+        <button @click="handleClick">Click</button>
+      </template>
+
+      """#
+  }
+  `2 Types` {
+    `201 defineEmits with typed function signatures` =
+      #"""
+      <script setup lang="ts">
+      const emit = defineEmits<{
+        (e: 'update', value: string): void
+        (e: 'delete', id: number): void
+        (e: 'submit'): void
+      }>()
+      </script>
+
+      <template>
+        <button @click="emit('submit')">Submit</button>
+      </template>
+
+      """#
+    `202 defineEmits with Vue 3.3+ shorthand` =
+      #"""
+      <script setup lang="ts">
+      const emit = defineEmits<{
+        change: [value: string]
+        submit: []
+        update: [id: number, data: object]
+      }>()
+      </script>
+
+      <template>
+        <button @click="emit('submit')">Submit</button>
+      </template>
+
+      """#
+  }
+}

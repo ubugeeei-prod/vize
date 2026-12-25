@@ -1,0 +1,100 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 One attribute` {
+    `101 v-bind attribute` = #"<div v-bind:id="id"></div>"#
+    `102 aria attribute binding` = #"<button :aria-expanded="isOpen"></button>"#
+    `103 data attribute expression` = #"<div :data-count="items.length"></div>"#
+    `104 optional chaining binding` = #"<div :title="user?.name"></div>"#
+    `105 dynamic id` = #"<div :id="dynamicId"></div>"#
+    `106 dynamic attribute` = #"<div :data-id="id"></div>"#
+    `107 mixed static and dynamic` = #"<div class="static" :class="dynamic"></div>"#
+    `108 static and dynamic` = #"<div class="static" :id="dynamic">content</div>"#
+    `109 v-bind with no expression` = "<div v-bind:id />"
+    `110 v-bind shorthand with no expression` = "<div :id />"
+    `111 v-bind with expression` = #"<div :id="a + b"></div>"#
+    `112 v-bind with ternary` = #"<div :class="isActive ? activeClass : inactiveClass"></div>"#
+    `113 v-bind with v-on` = #"<button :disabled="loading" @click="submit"></button>"#
+    `114 assignment in expression` = #"<div :id="x = 1"></div>"#
+    `115 increment in v-bind` = #"<div :id="x++"></div>"#
+  }
+  `2 Class` {
+    `201 class multiple objects` = #"<div :class="{ active: isActive, error: hasError }"></div>"#
+    `202 class array syntax` = #"<div :class="[activeClass, errorClass]"></div>"#
+    `203 class array with object` = #"<div :class="[{ active: isActive }, errorClass]"></div>"#
+    `204 class ternary` = #"<div :class="isActive ? 'active' : 'inactive'"></div>"#
+    `205 class array with conditional` = #"<div :class="[base, isActive && active]"></div>"#
+    `206 dynamic class` = #"<div :class="dynamicClass"></div>"#
+  }
+  `3 Style` {
+    `301 style multiple properties` = #"<div :style="{ color: textColor, fontSize: size + 'px' }"></div>"#
+    `302 style array syntax` = #"<div :style="[baseStyles, overrideStyles]"></div>"#
+    `303 style with static` = #"<div style="color: red" :style="{ fontSize: size }"></div>"#
+    `304 style camelCase` = #"<div :style="{ backgroundColor: bg }"></div>"#
+    `305 style kebab-case` = #"<div :style="{ 'background-color': bg }"></div>"#
+    `306 dynamic style` = #"<div :style="dynamicStyle"></div>"#
+    `307 v-bind style object` = #"<div :style="{ color: activeColor }"></div>"#
+    `308 v-bind style array` = #"<div :style="[baseStyles, overridingStyles]"></div>"#
+  }
+  `4 Merge order` {
+    `401 dynamic class before static class` = #"<div :class="a" class="b"></div>"#
+    `402 static class before dynamic class` = #"<div class="b" :class="a"></div>"#
+    `403 dynamic style before static style` = #"<div :style="s" style="color:red"></div>"#
+    `404 static style before dynamic style` = #"<div style="color:red" :style="s"></div>"#
+    `405 mixed class and style merge order` = #"<div class="b" :class="a" :style="s" style="x:1"></div>"#
+    `406 static class after v-bind spread` = #"<div v-bind="obj" class="a"></div>"#
+    `407 static class before v-bind spread` = #"<div class="a" v-bind="obj"></div>"#
+    `408 static and dynamic props around v-bind spread` = #"<div id="x" v-bind="obj" :title="t"></div>"#
+    `409 static props before and after v-bind spread` = #"<div id="x" :title="t" v-bind="obj"></div>"#
+    `410 v-on spread before handler` = #"<div v-on="handlers" @click="fn"></div>"#
+    `411 handler before v-on spread` = #"<div @click="fn" v-on="handlers"></div>"#
+  }
+  `5 Object without an argument` {
+    `501 v-bind object` = #"<div v-bind="attrs"></div>"#
+    `502 v-bind object with other attrs` = #"<div v-bind="attrs" id="static"></div>"#
+    `503 v-bind object with dynamic` = #"<div v-bind="attrs" :class="cls"></div>"#
+    `504 v-bind $attrs` = #"<div v-bind="$attrs"></div>"#
+    `505 v-bind $props` = #"<MyComponent v-bind="$props" />"#
+    `506 v-bind object with other props` = #"<div v-bind="attrs" :id="id"></div>"#
+  }
+  `6 Dynamic argument` {
+    `601 dynamic attribute name` = #"<div :[attr]="value"></div>"#
+    `602 dynamic attribute with prefix` = #"<div :[`data-${key}`]="value"></div>"#
+    `603 v-bind dynamic arg with .prop` = #"<div :[key].prop="val"></div>"#
+    `604 v-bind dynamic arg with .camel` = #"<div :[key].camel="val"></div>"#
+    `605 v-bind dynamic arg with .attr` = #"<div :[key].attr="val"></div>"#
+    `606 v-bind dynamic arg plain` = #"<div :[key]="val"></div>"#
+    `607 v-bind with dynamic arg` = #"<div v-bind:[key]="value"></div>"#
+  }
+  `7 Modifiers` {
+    `701 v-bind.camel` = #"<svg :view-box.camel="viewBox"></svg>"#
+    `702 v-bind.prop` = #"<div :text-content.prop="text"></div>"#
+    `703 v-bind.attr` = #"<div :foo.attr="bar"></div>"#
+    `704 dot-prop shorthand` = #"<div .foo="val"></div>"#
+    `705 dot-prop shorthand with valid identifier key` = #"<div .fooBar="val"></div>"#
+    `706 v-bind with modifiers` = #"<div :id.camel="id"></div>"#
+    `707 v-bind with .prop modifier` = #"<div :inner-html.prop="html"></div>"#
+    `708 v-bind with .attr modifier` = #"<div :id.attr="id"></div>"#
+    `709 v-bind with .sync modifier (v2 compat)` = #"<div :value.sync="val"></div>"#
+    `710 v-bind with multiple modifiers` = #"<div :foo-bar.camel.prop="value"></div>"#
+  }
+  `8 Special and boolean attributes` {
+    `801 svg child constant binding` = #"<svg xmlns="http://www.w3.org/2000/svg"><rect :x="1" /><rect x="1" /></svg>"#
+    `802 v-bind key` = #"<div :key="id"></div>"#
+    `803 nested v-bind key` = #"<section><div :key="id">content</div></section>"#
+    `804 nested component v-bind key` = #"<section><MyComponent :key="id" /></section>"#
+    `805 v-bind ref` = #"<div :ref="refName"></div>"#
+    `806 v-bind is` = #"<component :is="comp"></component>"#
+    `807 boolean attribute binding` = #"<input :disabled="isDisabled">"#
+    `808 boolean attribute expression` = #"<input :disabled="count > 0">"#
+    `809 boolean readonly` = #"<input :readonly="isReadonly">"#
+  }
+  `9 Errors` {
+    `901 invalid JavaScript expression` = #"<div :id="{ invalid syntax }"></div>"#
+    `902 unexpected token in expression` = #"<div :id="const x = 1"></div>"#
+    `903 v-bind no expression` = #"<div v-bind:id=""></div>"#
+    `904 v-bind with complex dynamic arg` = #"<div :[foo + bar]="value"></div>"#
+    `905 v-bind invalid same-name shorthand` = "<div v-bind:[arg]></div>"
+    `906 v-bind shorthand with dynamic arg and no expression` = "<div :[dynamicKey]></div>"
+  }
+}

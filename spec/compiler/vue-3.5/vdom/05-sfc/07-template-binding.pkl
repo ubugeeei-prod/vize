@@ -1,0 +1,1069 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/05-sfc/07-template-binding.pkl")
+
+results {
+  // template with v-model on ref
+  `template-binding-101` {
+    code =
+      #"""
+      import { vModelText as _vModelText, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+      const msg = ref('')
+
+      return (_ctx, _cache) => {
+        return _withDirectives((_openBlock(), _createElementBlock("input", {
+          "onUpdate:modelValue": _cache[0] || (_cache[0] = $event => ((msg).value = $event))
+        }, null, 512 /* NEED_PATCH */)), [
+          [_vModelText, msg.value]
+        ])
+      }
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      msg = "setup-ref"
+    }
+  }
+
+  // template with event handler
+  `template-binding-102` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+      const count = ref(0)
+      const increment = () => count.value++
+
+      return (_ctx, _cache) => {
+        return (_openBlock(), _createElementBlock("button", { onClick: increment }, _toDisplayString(count.value), 1 /* TEXT */))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      count = "setup-ref"
+      increment = "setup-const"
+    }
+  }
+
+  // nested v-if with ref should not duplicate .value
+  `template-binding-103` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { normalizeClass as _normalizeClass, createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode, Fragment as _Fragment } from "vue"
+
+      const _hoisted_1 = { key: 0 }
+      const _hoisted_2 = { key: 1 }
+
+      import { ref } from 'vue';
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        setup(__props) {
+
+      const mode = ref<'a' | 'b'>('a');
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createElementBlock("div", null, [
+          true
+            ? (_openBlock(), _createElementBlock(_Fragment, { key: 0 }, [
+                true
+                  ? (_openBlock(), _createElementBlock("div", _hoisted_1, [
+                      _createElementVNode("button", {
+                        class: _normalizeClass({ active: mode.value === 'a' }),
+                        onClick: _cache[0] || (_cache[0] = ($event: any) => (mode.value = 'b'))
+                      }, "Test", 2 /* CLASS */)
+                    ]))
+                  : false
+                    ? (_openBlock(), _createElementBlock("div", _hoisted_2, [...(_cache[1] || (_cache[1] = [
+                        _createElementVNode("span", null, "Alt", -1 /* CACHED */)
+                      ]))]))
+                    : _createCommentVNode("v-if", true)
+              ], 64 /* STABLE_FRAGMENT */))
+            : _createCommentVNode("v-if", true)
+        ]))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      ref = "setup-const"
+      mode = "setup-ref"
+    }
+  }
+
+  // v-else-if chain with ref bindings
+  `template-binding-104` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { normalizeClass as _normalizeClass, createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode, Fragment as _Fragment } from "vue"
+
+      const _hoisted_1 = {
+        key: 0,
+        class: "code-output"
+      }
+      const _hoisted_2 = {
+        key: 0,
+        class: "code-mode-toggle"
+      }
+      const _hoisted_3 = {
+        key: 1,
+        class: "ast-output"
+      }
+      const _hoisted_4 = {
+        key: 2,
+        class: "helpers-output"
+      }
+      const _hoisted_5 = {
+        key: 3,
+        class: "sfc-output"
+      }
+
+      import { ref, computed } from 'vue';
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        setup(__props) {
+
+      const output = ref<{ code: string } | null>({ code: 'test' });
+      const activeTab = ref<'code' | 'ast' | 'helpers' | 'sfc'>('code');
+      const isTypeScript = computed(() => true);
+      const codeViewMode = ref<'ts' | 'js'>('ts');
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createElementBlock("div", null, [
+          (output.value)
+            ? (_openBlock(), _createElementBlock(_Fragment, { key: 0 }, [
+                (activeTab.value === 'code')
+                  ? (_openBlock(), _createElementBlock("div", _hoisted_1, [
+                      (isTypeScript.value)
+                        ? (_openBlock(), _createElementBlock("div", _hoisted_2, [
+                            _createElementVNode("button", {
+                              class: _normalizeClass(['btn', { active: codeViewMode.value === 'ts' }]),
+                              onClick: _cache[0] || (_cache[0] = ($event: any) => (codeViewMode.value = 'ts'))
+                            }, "TS", 2 /* CLASS */),
+                            _createElementVNode("button", {
+                              class: _normalizeClass(['btn', { active: codeViewMode.value === 'js' }]),
+                              onClick: _cache[1] || (_cache[1] = ($event: any) => (codeViewMode.value = 'js'))
+                            }, "JS", 2 /* CLASS */)
+                          ]))
+                        : _createCommentVNode("v-if", true)
+                    ]))
+                  : (activeTab.value === 'ast')
+                    ? (_openBlock(), _createElementBlock("div", _hoisted_3, [...(_cache[2] || (_cache[2] = [
+                        _createElementVNode("h4", null, "AST", -1 /* CACHED */)
+                      ]))]))
+                    : (activeTab.value === 'helpers')
+                      ? (_openBlock(), _createElementBlock("div", _hoisted_4, [...(_cache[3] || (_cache[3] = [
+                          _createElementVNode("h4", null, "Helpers", -1 /* CACHED */)
+                        ]))]))
+                      : (activeTab.value === 'sfc')
+                        ? (_openBlock(), _createElementBlock("div", _hoisted_5, [...(_cache[4] || (_cache[4] = [
+                            _createElementVNode("h4", null, "SFC", -1 /* CACHED */)
+                          ]))]))
+                        : _createCommentVNode("v-if", true)
+              ], 64 /* STABLE_FRAGMENT */))
+            : _createCommentVNode("v-if", true)
+        ]))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      ref = "setup-const"
+      computed = "setup-const"
+      output = "setup-ref"
+      activeTab = "setup-ref"
+      isTypeScript = "setup-ref"
+      codeViewMode = "setup-ref"
+    }
+  }
+
+  // v-model on component with ref binding should not duplicate .value
+  `template-binding-105` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      import { ref } from 'vue';
+      import MyInput from './MyInput.vue';
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        setup(__props) {
+
+      const message = ref('hello');
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createBlock(MyInput, {
+          modelValue: message.value,
+          "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event: any) => ((message).value = $event))
+        }, null, 8 /* PROPS */, ["modelValue"]))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      ref = "setup-const"
+      MyInput = "setup-const"
+      message = "setup-ref"
+    }
+  }
+
+  // v-model with named prop on component with ref binding
+  `template-binding-106` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      import { ref } from 'vue';
+      import MyEditor from './MyEditor.vue';
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        setup(__props) {
+
+      const content = ref('');
+      const title = ref('Untitled');
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createBlock(MyEditor, {
+          modelValue: content.value,
+          "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event: any) => ((content).value = $event)),
+          title: title.value,
+          "onUpdate:title": _cache[1] || (_cache[1] = ($event: any) => ((title).value = $event))
+        }, null, 8 /* PROPS */, ["modelValue", "title"]))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      ref = "setup-const"
+      MyEditor = "setup-const"
+      content = "setup-ref"
+      title = "setup-ref"
+    }
+  }
+
+  // multiple v-model bindings on component with refs
+  `template-binding-107` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      import { ref } from 'vue';
+      import Dialog from './Dialog.vue';
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        setup(__props) {
+
+      const isOpen = ref(false);
+      const formValue = ref('');
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createBlock(Dialog, {
+          modelValue: isOpen.value,
+          "onUpdate:modelValue": _cache[0] || (_cache[0] = ($event: any) => ((isOpen).value = $event)),
+          value: formValue.value,
+          "onUpdate:value": _cache[1] || (_cache[1] = ($event: any) => ((formValue).value = $event))
+        }, null, 8 /* PROPS */, ["modelValue", "value"]))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      ref = "setup-const"
+      Dialog = "setup-const"
+      isOpen = "setup-ref"
+      formValue = "setup-ref"
+    }
+  }
+
+  // v-if with v-model on input
+  `template-binding-108` {
+    code =
+      #"""
+      import { vModelText as _vModelText, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+      const show = ref(true)
+      const text = ref('')
+
+      return (_ctx, _cache) => {
+        return (show.value)
+          ? _withDirectives((_openBlock(), _createElementBlock("input", {
+              key: 0,
+              "onUpdate:modelValue": _cache[0] || (_cache[0] = $event => ((text).value = $event))
+            }, null, 512 /* NEED_PATCH */)), [
+              [_vModelText, text.value]
+            ])
+          : _createCommentVNode("v-if", true)
+      }
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      show = "setup-ref"
+      text = "setup-ref"
+    }
+  }
+
+  // v-if with v-model on component
+  `template-binding-109` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createBlock as _createBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      import { ref } from 'vue'
+      import MyInput from './MyInput.vue'
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+      const visible = ref(true)
+      const value = ref('')
+
+      return (_ctx, _cache) => {
+        return (visible.value)
+          ? (_openBlock(), _createBlock(MyInput, {
+              key: 0,
+              modelValue: value.value,
+              "onUpdate:modelValue": _cache[0] || (_cache[0] = $event => ((value).value = $event))
+            }, null, 8 /* PROPS */, ["modelValue"]))
+          : _createCommentVNode("v-if", true)
+      }
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      MyInput = "setup-const"
+      visible = "setup-ref"
+      value = "setup-ref"
+    }
+  }
+
+  // v-model on native input with ref
+  `template-binding-110` {
+    code =
+      #"""
+      import { vModelText as _vModelText, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+      const inputValue = ref('')
+
+      return (_ctx, _cache) => {
+        return _withDirectives((_openBlock(), _createElementBlock("input", {
+          "onUpdate:modelValue": _cache[0] || (_cache[0] = $event => ((inputValue).value = $event))
+        }, null, 512 /* NEED_PATCH */)), [
+          [_vModelText, inputValue.value]
+        ])
+      }
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      inputValue = "setup-ref"
+    }
+  }
+
+  // v-model on select with ref
+  `template-binding-111` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, vModelSelect as _vModelSelect, withDirectives as _withDirectives, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+      const selected = ref('option1')
+
+      return (_ctx, _cache) => {
+        return _withDirectives((_openBlock(), _createElementBlock("select", {
+          "onUpdate:modelValue": _cache[0] || (_cache[0] = $event => ((selected).value = $event))
+        }, [...(_cache[1] || (_cache[1] = [
+          _createElementVNode("option", { value: "option1" }, "Option 1", -1 /* CACHED */),
+          _createElementVNode("option", { value: "option2" }, "Option 2", -1 /* CACHED */)
+        ]))], 512 /* NEED_PATCH */)), [
+          [_vModelSelect, selected.value]
+        ])
+      }
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      selected = "setup-ref"
+    }
+  }
+
+  // template with inline handler
+  `template-binding-201` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+      const count = ref(0)
+
+      return (_ctx, _cache) => {
+        return (_openBlock(), _createElementBlock("button", {
+          onClick: _cache[0] || (_cache[0] = $event => (count.value++))
+        }, _toDisplayString(count.value), 1 /* TEXT */))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      count = "setup-ref"
+    }
+  }
+
+  // ES6 shorthand in event handler object
+  `template-binding-202` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+      const foo = ref('value')
+      const bar = ref(123)
+
+      return (_ctx, _cache) => {
+        return (_openBlock(), _createElementBlock("div", {
+          onClick: _cache[0] || (_cache[0] = $event => (_ctx.handleEvent({ foo: foo.value, bar: bar.value })))
+        }, "Test"))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      foo = "setup-ref"
+      bar = "setup-ref"
+    }
+  }
+
+  // SetupLet assignment in click handler
+  `template-binding-203` {
+    code =
+      #"""
+      import { unref as _unref, toDisplayString as _toDisplayString, isRef as _isRef, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+      let count = $ref(0)
+
+      return (_ctx, _cache) => {
+        return (_openBlock(), _createElementBlock("button", {
+          onClick: _cache[0] || (_cache[0] = $event => (_isRef(count) ? count.value = _unref(count) + 1 : count = _unref(count) + 1))
+        }, _toDisplayString(_unref(count)), 1 /* TEXT */))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      count = "setup-let"
+    }
+  }
+
+  // let variable increment in handler
+  `template-binding-204` {
+    code =
+      #"""
+      import { unref as _unref, toDisplayString as _toDisplayString, isRef as _isRef, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+      let value = $ref(10)
+
+      return (_ctx, _cache) => {
+        return (_openBlock(), _createElementBlock("button", {
+          onClick: _cache[0] || (_cache[0] = $event => (_isRef(value) ? value.value++ : value++))
+        }, _toDisplayString(_unref(value)), 1 /* TEXT */))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      value = "setup-let"
+    }
+  }
+
+  // component event member expression handler is invoked
+  `template-binding-205` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, unref as _unref, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+      const actionHandler = useActionHandler()
+
+      return (_ctx, _cache) => {
+        const _component_ActionPanel = _resolveComponent("ActionPanel")
+
+        return (_openBlock(), _createBlock(_component_ActionPanel, {
+          onSelectItem: _unref(actionHandler).selectItem
+        }, null, 8 /* PROPS */, ["onSelectItem"]))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      actionHandler = "setup-maybe-ref"
+    }
+  }
+
+  // component event rest params stay local
+  `template-binding-206` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+
+      export default {
+        __name: 'test',
+        emits: ['update'],
+        setup(__props, { emit: __emit }) {
+
+      const emit = __emit
+
+      return (_ctx, _cache) => {
+        const _component_Child = _resolveComponent("Child")
+
+        return (_openBlock(), _createBlock(_component_Child, {
+          onUpdate: _cache[0] || (_cache[0] = (...$args) => emit('update', ...$args)),
+          onChange: _cache[1] || (_cache[1] = (...args) => emit('update', ...args))
+        }))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      emit = "setup-const"
+    }
+  }
+
+  // multiline arrow function in event handler
+  `template-binding-207` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+      const count = ref(0)
+
+      return (_ctx, _cache) => {
+        return (_openBlock(), _createElementBlock("button", {
+          onClick: _cache[0] || (_cache[0] = () => {
+          const newValue = count.value.value + 1;
+          count.value.value = newValue;
+          console.log('incremented');
+        })
+        }, "Increment"))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      count = "setup-ref"
+    }
+  }
+
+  // arrow function with multiple statements in v-for
+  `template-binding-208` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString, createElementVNode as _createElementVNode } from "vue"
+
+      const _hoisted_1 = ["onClick"]
+
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+      const items = ref([{ id: 1, value: 0 }])
+
+      return (_ctx, _cache) => {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(items.value, (item) => {
+          return (_openBlock(), _createElementBlock("div", {
+            key: item.id
+          }, [
+            _createElementVNode("button", {
+              onClick: () => {
+            item.value++;
+            console.log(item.id);
+          }
+            }, _toDisplayString(item.value), 9 /* TEXT, PROPS */, _hoisted_1)
+          ]))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      items = "setup-ref"
+    }
+  }
+
+  // ES6 shorthand in computed style
+  `template-binding-301` {
+    code =
+      #"""
+      import { normalizeStyle as _normalizeStyle, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+      const width = ref(100)
+      const height = ref(50)
+
+      return (_ctx, _cache) => {
+        return (_openBlock(), _createElementBlock("div", {
+          style: _normalizeStyle({ width: width.value, height: height.value })
+        }, "Styled", 4 /* STYLE */))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      width = "setup-ref"
+      height = "setup-ref"
+    }
+  }
+
+  // ES6 shorthand in v-bind object
+  `template-binding-302` {
+    code =
+      #"""
+      import { normalizeProps as _normalizeProps, guardReactiveProps as _guardReactiveProps, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+      const disabled = ref(false)
+      const type = ref('button')
+
+      return (_ctx, _cache) => {
+        return (_openBlock(), _createElementBlock("button", _normalizeProps(_guardReactiveProps({ disabled: disabled.value, type: type.value })), "Click", 16 /* FULL_PROPS */))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      disabled = "setup-ref"
+      type = "setup-ref"
+    }
+  }
+
+  // ES6 shorthand mixed with regular properties
+  `template-binding-303` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock } from "vue"
+
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+      const name = ref('test')
+
+      return (_ctx, _cache) => {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        return (_openBlock(), _createBlock(_component_MyComponent, {
+          options: { name: name.value, extra: 'value' }
+        }, null, 8 /* PROPS */, ["options"]))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      name = "setup-ref"
+    }
+  }
+
+  // dynamic asset URL with import meta url
+  `template-binding-304` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      const _hoisted_1 = ["src"]
+
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+      const getBrandLogoUrl = (type, theme) => {
+        return new URL(`../../assets/logos/brand_${type}_${theme}.svg`, import.meta.url).href
+      }
+
+      return (_ctx, _cache) => {
+        return (_openBlock(), _createElementBlock("img", {
+          src: getBrandLogoUrl('alpha', 'light'),
+          alt: "brand logo"
+        }, null, 8 /* PROPS */, _hoisted_1))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      getBrandLogoUrl = "setup-const"
+    }
+  }
+
+  // v if branch keeps maybe ref style patch flag
+  `template-binding-305` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { normalizeStyle as _normalizeStyle, openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      import { ref } from 'vue'
+
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        setup(__props) {
+
+      const show = ref(true)
+      const floatingStyles = ref({ left: '10px', top: '20px' })
+
+      return (_ctx: any,_cache: any) => {
+        return (show.value)
+          ? (_openBlock(), _createElementBlock("div", {
+              key: 0,
+              style: _normalizeStyle(floatingStyles.value)
+            }, null, 4 /* STYLE */))
+          : _createCommentVNode("v-if", true)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      ref = "setup-const"
+      show = "setup-ref"
+      floatingStyles = "setup-ref"
+    }
+  }
+
+  // template ref with dynamic props in v if branch
+  `template-binding-306` {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { normalizeClass as _normalizeClass, openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode, normalizeStyle as _normalizeStyle, Fragment as _Fragment } from "vue"
+
+      const _hoisted_1 = ["id"]
+
+      import { computed, ref } from 'vue'
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        setup(__props) {
+
+      const reference = ref<HTMLElement>()
+      const floating = ref<HTMLElement>()
+      const isOpen = ref(true)
+      const klass = computed(() => 'x')
+      const styles = computed(() => ({ left: '0px', top: '0px' }))
+      function toggle() {}
+
+      return (_ctx: any,_cache: any) => {
+        return (_openBlock(), _createElementBlock(_Fragment, null, [
+          (isOpen.value)
+            ? (_openBlock(), _createElementBlock("button", {
+                key: 0,
+                ref_key: "reference",
+                ref: reference,
+                id: isOpen.value ? 'open' : undefined,
+                class: _normalizeClass(["base", klass.value]),
+                onClick: toggle
+              }, " open ", 10 /* CLASS, PROPS */, _hoisted_1))
+            : _createCommentVNode("v-if", true),
+          (isOpen.value)
+            ? (_openBlock(), _createElementBlock("div", {
+                key: 1,
+                ref_key: "floating",
+                ref: floating,
+                style: _normalizeStyle(styles.value)
+              }, " panel ", 4 /* STYLE */))
+            : _createCommentVNode("v-if", true)
+        ], 64 /* STABLE_FRAGMENT */))
+      }
+      }
+
+      })
+      """#
+    bindings {
+      computed = "setup-const"
+      ref = "setup-const"
+      reference = "setup-ref"
+      floating = "setup-ref"
+      isOpen = "setup-ref"
+      klass = "setup-ref"
+      styles = "setup-ref"
+      toggle = "setup-const"
+    }
+  }
+
+  // v-if with component props
+  `template-binding-307` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createBlock as _createBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      import PatinaPlayground from './PatinaPlayground.vue'
+      const show = true
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+      const compiler = {}
+
+      return (_ctx, _cache) => {
+        return show
+          ? (_openBlock(), _createBlock(PatinaPlayground, {
+              key: 0,
+              compiler: compiler
+            }))
+          : _createCommentVNode("v-if", true)
+      }
+      }
+
+      }
+      """#
+    bindings {
+      PatinaPlayground = "setup-const"
+      show = "literal-const"
+      compiler = "setup-const"
+    }
+  }
+
+  // v-if with v-bind object spread
+  `template-binding-308` {
+    code =
+      #"""
+      import { createTextVNode as _createTextVNode, mergeProps as _mergeProps, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      import { ref, computed } from 'vue'
+      import Button from './Button.vue'
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+      const isActive = ref(true)
+      const buttonProps = computed(() => ({ disabled: false, type: 'primary' }))
+
+      return (_ctx, _cache) => {
+        return (isActive.value)
+          ? (_openBlock(), _createBlock(Button, _mergeProps({ key: 0 }, buttonProps.value, { onClick: _ctx.handleClick }), {
+              default: _withCtx(() => [...(_cache[0] || (_cache[0] = [
+                _createTextVNode(" Click me ", -1 /* CACHED */)
+              ]))]),
+              _: 1 /* STABLE */
+            }, 16 /* FULL_PROPS */, ["onClick"]))
+          : _createCommentVNode("v-if", true)
+      }
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      computed = "setup-const"
+      Button = "setup-const"
+      isActive = "setup-ref"
+      buttonProps = "setup-ref"
+    }
+  }
+
+  // v-else-if with v-bind object spread
+  `template-binding-309` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createBlock as _createBlock, createCommentVNode as _createCommentVNode, mergeProps as _mergeProps } from "vue"
+
+      import { ref } from 'vue'
+      import Icon from './Icon.vue'
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+      const mode = ref('edit')
+      const iconProps = { size: 24, color: 'blue' }
+
+      return (_ctx, _cache) => {
+        return (mode.value === 'view')
+          ? (_openBlock(), _createBlock(Icon, {
+              key: 0,
+              name: "eye"
+            }))
+          : (mode.value === 'edit')
+            ? (_openBlock(), _createBlock(Icon, _mergeProps({ key: 1 }, iconProps, { name: "pencil" }), null, 16 /* FULL_PROPS */))
+            : (_openBlock(), _createBlock(Icon, {
+                key: 2,
+                name: "default"
+              }))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      Icon = "setup-const"
+      mode = "setup-ref"
+      iconProps = "setup-const"
+    }
+  }
+
+  // static string with newline
+  `template-binding-310` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      const multiline = `Line 1
+      Line 2
+      Line 3`
+
+      export default {
+        __name: 'test',
+        setup(__props) {
+
+
+      return (_ctx, _cache) => {
+        return (_openBlock(), _createElementBlock("pre", null, _toDisplayString(multiline)))
+      }
+      }
+
+      }
+      """#
+    bindings {
+      multiline = "literal-const"
+    }
+  }
+
+  // attribute with special characters
+  `template-binding-311` {
+    render =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      const _hoisted_1 = { title: "Hello \"World\"" }
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock("div", _hoisted_1, "Content"))
+      }
+      """#
+  }
+}

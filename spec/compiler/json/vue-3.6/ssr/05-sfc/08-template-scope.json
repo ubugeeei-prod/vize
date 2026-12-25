@@ -1,0 +1,247 @@
+[
+  {
+    "id": "template-scope-101",
+    "group": "v-for",
+    "name": "v-for with imported values should use _unref",
+    "input": "<script setup lang=\"ts\">\nimport { PRESETS } from './constants'\n</script>\n\n<template>\n  <div v-for=\"preset in PRESETS\" :key=\"preset.name\">\n    {{ preset.label }}\n  </div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineComponent as _defineComponent } from 'vue'\nimport { unref as _unref } from \"vue\"\nimport { ssrInterpolate as _ssrInterpolate, ssrRenderList as _ssrRenderList } from \"vue/server-renderer\"\n\nimport { PRESETS } from './constants'\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\n\nreturn (_ctx: any,_push: any,_parent: any,_attrs: any) => {\n  _push(`<!--[-->`)\n  _ssrRenderList(_unref(PRESETS), (preset) => {\n    _push(`<div>${_ssrInterpolate(preset.label)}</div>`)\n  })\n  _push(`<!--]-->`)\n}\n}\n\n})",
+    "bindings": {
+      "PRESETS": "setup-maybe-ref"
+    }
+  },
+  {
+    "id": "template-scope-102",
+    "group": "v-for",
+    "name": "v-for with multiple imported values",
+    "input": "<script setup lang=\"ts\">\nimport { ITEMS, CATEGORIES } from './data'\n</script>\n\n<template>\n  <div>\n    <section v-for=\"category in CATEGORIES\" :key=\"category.id\">\n      <h2>{{ category.name }}</h2>\n      <ul>\n        <li v-for=\"item in ITEMS\" :key=\"item.id\">{{ item.name }}</li>\n      </ul>\n    </section>\n  </div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineComponent as _defineComponent } from 'vue'\nimport { unref as _unref } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate, ssrRenderList as _ssrRenderList } from \"vue/server-renderer\"\n\nimport { ITEMS, CATEGORIES } from './data'\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\n\nreturn (_ctx: any,_push: any,_parent: any,_attrs: any) => {\n  _push(`<div${_ssrRenderAttrs(_attrs)}><!--[-->`)\n  _ssrRenderList(_unref(CATEGORIES), (category) => {\n    _push(`<section><h2>${_ssrInterpolate(category.name)}</h2><ul><!--[-->`)\n    _ssrRenderList(_unref(ITEMS), (item) => {\n      _push(`<li>${_ssrInterpolate(item.name)}</li>`)\n    })\n    _push(`<!--]--></ul></section>`)\n  })\n  _push(`<!--]--></div>`)\n}\n}\n\n})",
+    "bindings": {
+      "ITEMS": "setup-maybe-ref",
+      "CATEGORIES": "setup-maybe-ref"
+    }
+  },
+  {
+    "id": "template-scope-103",
+    "group": "v-for",
+    "name": "v-for with imported and local values",
+    "input": "<script setup lang=\"ts\">\nimport { ref } from 'vue'\nimport { OPTIONS } from './options'\nconst localItems = ref(['a', 'b', 'c'])\n</script>\n\n<template>\n  <div>\n    <select>\n      <option v-for=\"opt in OPTIONS\" :key=\"opt.value\" :value=\"opt.value\">{{ opt.label }}</option>\n    </select>\n    <ul>\n      <li v-for=\"item in localItems\" :key=\"item\">{{ item }}</li>\n    </ul>\n  </div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineComponent as _defineComponent } from 'vue'\nimport { unref as _unref } from \"vue\"\nimport { ssrRenderAttr as _ssrRenderAttr, ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate, ssrRenderList as _ssrRenderList } from \"vue/server-renderer\"\n\nimport { ref } from 'vue'\nimport { OPTIONS } from './options'\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst localItems = ref(['a', 'b', 'c'])\n\nreturn (_ctx: any,_push: any,_parent: any,_attrs: any) => {\n  _push(`<div${_ssrRenderAttrs(_attrs)}><select><!--[-->`)\n  _ssrRenderList(_unref(OPTIONS), (opt) => {\n    _push(`<option${\n      _ssrRenderAttr(\"value\", opt.value)\n    }>${\n      _ssrInterpolate(opt.label)\n    }</option>`)\n  })\n  _push(`<!--]--></select><ul><!--[-->`)\n  _ssrRenderList(localItems.value, (item) => {\n    _push(`<li>${_ssrInterpolate(item)}</li>`)\n  })\n  _push(`<!--]--></ul></div>`)\n}\n}\n\n})",
+    "bindings": {
+      "ref": "setup-const",
+      "OPTIONS": "setup-maybe-ref",
+      "localItems": "setup-ref"
+    }
+  },
+  {
+    "id": "template-scope-104",
+    "group": "v-for",
+    "name": "dynamic slot outlet name in loop",
+    "input": "<script setup>\nconst tabs = [\n  { key: 'basic', label: 'Basic' },\n  { key: 'parts', label: 'Parts' },\n]\n</script>\n\n<template>\n  <div>\n    <template v-for=\"tab in tabs\" :key=\"tab.key\">\n      <slot :name=\"tab.key\" :tab=\"tab\" />\n    </template>\n  </div>\n</template>\n",
+    "errors": [],
+    "code": "import { ssrRenderSlot as _ssrRenderSlot, ssrRenderAttrs as _ssrRenderAttrs, ssrRenderList as _ssrRenderList } from \"vue/server-renderer\"\n\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst tabs = [\n  { key: 'basic', label: 'Basic' },\n  { key: 'parts', label: 'Parts' },\n]\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<div${_ssrRenderAttrs(_attrs)}><!--[-->`)\n  _ssrRenderList(tabs, (tab) => {\n    _ssrRenderSlot(_ctx.$slots, tab.key, { tab: tab }, null, _push, _parent)\n  })\n  _push(`<!--]--></div>`)\n}\n}\n\n}",
+    "bindings": {
+      "tabs": "setup-const"
+    }
+  },
+  {
+    "id": "template-scope-105",
+    "group": "v-for",
+    "name": "v for template else interpolation wraps text vnode",
+    "input": "<script setup>\nfunction splitByQuery(name) {\n  return [{ text: name, match: false }]\n}\nconst name = 'paper'\n</script>\n\n<template>\n  <p>\n    <template v-for=\"(seg, i) in splitByQuery(name)\" :key=\"i\">\n      <mark v-if=\"seg.match\">{{ seg.text }}</mark>\n      <template v-else>{{ seg.text }}</template>\n    </template>\n  </p>\n</template>\n",
+    "errors": [],
+    "code": "import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate, ssrRenderList as _ssrRenderList } from \"vue/server-renderer\"\n\nconst name = 'paper'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nfunction splitByQuery(name) {\n  return [{ text: name, match: false }]\n}\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<p${_ssrRenderAttrs(_attrs)}><!--[-->`)\n  _ssrRenderList(splitByQuery(name), (seg, i) => {\n    _push(`<!--[-->`)\n    if (seg.match) {\n      _push(`<mark>${_ssrInterpolate(seg.text)}</mark>`)\n    } else {\n      _push(`<!--[-->${_ssrInterpolate(seg.text)}<!--]-->`)\n    }\n    _push(`<!--]-->`)\n  })\n  _push(`<!--]--></p>`)\n}\n}\n\n}",
+    "bindings": {
+      "splitByQuery": "setup-const",
+      "name": "literal-const"
+    }
+  },
+  {
+    "id": "template-scope-106",
+    "group": "v-for",
+    "name": "v-for with v-click-outside",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst items = ref([{ id: 1, name: 'Item 1' }])\nfunction closeItem(id) {\n  console.log('close', id)\n}\n</script>\n\n<template>\n  <div v-for=\"item in items\" :key=\"item.id\" v-click-outside=\"() => closeItem(item.id)\">\n    {{ item.name }}\n  </div>\n</template>\n",
+    "errors": [],
+    "code": "import { resolveDirective as _resolveDirective, mergeProps as _mergeProps } from \"vue\"\nimport { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate, ssrRenderList as _ssrRenderList } from \"vue/server-renderer\"\n\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst items = ref([{ id: 1, name: 'Item 1' }])\nfunction closeItem(id) {\n  console.log('close', id)\n}\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  const _directive_click_outside = _resolveDirective(\"click-outside\")\n\n  _push(`<!--[-->`)\n  _ssrRenderList(items.value, (item) => {\n    _push(`<div${\n      _ssrRenderAttrs(_mergeProps({\n        key: item.id\n      }, _ssrGetDirectiveProps(_ctx, _directive_click_outside, () => closeItem(item.id))))\n    }>${\n      _ssrInterpolate(item.name)\n    }</div>`)\n  })\n  _push(`<!--]-->`)\n}\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "items": "setup-ref",
+      "closeItem": "setup-const"
+    }
+  },
+  {
+    "id": "template-scope-107",
+    "group": "v-for",
+    "name": "v-for with custom directive on element",
+    "input": "<script setup>\nconst list = [1, 2, 3]\n</script>\n\n<template>\n  <span v-for=\"n in list\" :key=\"n\" v-focus>{{ n }}</span>\n</template>\n",
+    "errors": [],
+    "code": "import { resolveDirective as _resolveDirective, mergeProps as _mergeProps } from \"vue\"\nimport { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate, ssrRenderList as _ssrRenderList } from \"vue/server-renderer\"\n\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst list = [1, 2, 3]\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  const _directive_focus = _resolveDirective(\"focus\")\n\n  _push(`<!--[-->`)\n  _ssrRenderList(list, (n) => {\n    _push(`<span${\n      _ssrRenderAttrs(_mergeProps({ key: n }, _ssrGetDirectiveProps(_ctx, _directive_focus)))\n    }>${\n      _ssrInterpolate(n)\n    }</span>`)\n  })\n  _push(`<!--]-->`)\n}\n}\n\n}",
+    "bindings": {
+      "list": "setup-const"
+    }
+  },
+  {
+    "id": "template-scope-201",
+    "group": "Slots",
+    "name": "v-slot with hyphenated name",
+    "input": "<script setup>\nimport DataTable from './DataTable.vue'\n</script>\n\n<template>\n  <DataTable>\n    <template #item-header=\"{ item }\">\n      <span>{{ item.title }}</span>\n    </template>\n  </DataTable>\n</template>\n",
+    "errors": [],
+    "code": "import { withCtx as _withCtx, toDisplayString as _toDisplayString, createVNode as _createVNode } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nimport DataTable from './DataTable.vue'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(_ssrRenderComponent(DataTable, _attrs, {\n    \"item-header\": _withCtx(({ item }, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`<span${\n          _scopeId\n        }>${\n          _ssrInterpolate(item.title)\n        }</span>`)\n      } else {\n        return [\n          _createVNode(\"span\", null, _toDisplayString(item.title), 1 /* TEXT */)\n        ]\n      }\n    }),\n    _: 1 /* STABLE */\n  }, _parent))\n}\n}\n\n}",
+    "bindings": {
+      "DataTable": "setup-const"
+    }
+  },
+  {
+    "id": "template-scope-202",
+    "group": "Slots",
+    "name": "v-slot with multiple hyphenated names",
+    "input": "<script setup>\nimport Card from './Card.vue'\n</script>\n\n<template>\n  <Card>\n    <template #card-header>Header</template>\n    <template #card-body>Body</template>\n    <template #card-footer>Footer</template>\n  </Card>\n</template>\n",
+    "errors": [],
+    "code": "import { withCtx as _withCtx, createTextVNode as _createTextVNode } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nimport Card from './Card.vue'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(_ssrRenderComponent(Card, _attrs, {\n    \"card-header\": _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`Header`)\n      } else {\n        return [\n          _createTextVNode(\"Header\")\n        ]\n      }\n    }),\n    \"card-body\": _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`Body`)\n      } else {\n        return [\n          _createTextVNode(\"Body\")\n        ]\n      }\n    }),\n    \"card-footer\": _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`Footer`)\n      } else {\n        return [\n          _createTextVNode(\"Footer\")\n        ]\n      }\n    }),\n    _: 1 /* STABLE */\n  }, _parent))\n}\n}\n\n}",
+    "bindings": {
+      "Card": "setup-const"
+    }
+  },
+  {
+    "id": "template-scope-203",
+    "group": "Slots",
+    "name": "v-slot mixed hyphenated and regular names",
+    "input": "<script setup>\nimport Layout from './Layout.vue'\n</script>\n\n<template>\n  <Layout>\n    <template #header>Regular</template>\n    <template #main-content>Hyphenated</template>\n    <template #footer>Regular Again</template>\n  </Layout>\n</template>\n",
+    "errors": [],
+    "code": "import { withCtx as _withCtx, createTextVNode as _createTextVNode } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nimport Layout from './Layout.vue'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(_ssrRenderComponent(Layout, _attrs, {\n    header: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`Regular`)\n      } else {\n        return [\n          _createTextVNode(\"Regular\")\n        ]\n      }\n    }),\n    \"main-content\": _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`Hyphenated`)\n      } else {\n        return [\n          _createTextVNode(\"Hyphenated\")\n        ]\n      }\n    }),\n    footer: _withCtx((_, _push, _parent, _scopeId) => {\n      if (_push) {\n        _push(`Regular Again`)\n      } else {\n        return [\n          _createTextVNode(\"Regular Again\")\n        ]\n      }\n    }),\n    _: 1 /* STABLE */\n  }, _parent))\n}\n}\n\n}",
+    "bindings": {
+      "Layout": "setup-const"
+    }
+  },
+  {
+    "id": "template-scope-204",
+    "group": "Slots",
+    "name": "v-if slot outlet with v-else",
+    "input": "<template>\n  <div>\n    <slot v-if=\"showing\" />\n    <slot v-else name=\"fallback\" />\n  </div>\n</template>\n\n<script setup>\nimport { ref } from 'vue'\nconst showing = ref(false)\n</script>\n",
+    "errors": [],
+    "code": "import { ssrRenderSlot as _ssrRenderSlot, ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst showing = ref(false)\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<div${_ssrRenderAttrs(_attrs)}>`)\n  if (showing.value) {\n    _ssrRenderSlot(_ctx.$slots, \"default\", {}, null, _push, _parent)\n  } else {\n    _ssrRenderSlot(_ctx.$slots, \"fallback\", {}, null, _push, _parent)\n  }\n  _push(`</div>`)\n}\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "showing": "setup-ref"
+    }
+  },
+  {
+    "id": "template-scope-205",
+    "group": "Slots",
+    "name": "dynamic component with v-slot destructure",
+    "input": "<script setup>\nimport { RouterView } from 'vue-router'\n</script>\n\n<template>\n  <RouterView v-slot=\"{ Component }\">\n    <component :is=\"Component\" />\n  </RouterView>\n</template>\n",
+    "errors": [],
+    "code": "import { unref as _unref, resolveDynamicComponent as _resolveDynamicComponent, createVNode as _createVNode, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\nimport { ssrRenderVNode as _ssrRenderVNode, ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nimport { RouterView } from 'vue-router'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(_ssrRenderComponent(_unref(RouterView), _attrs, {\n    default: _withCtx(({ Component }, _push, _parent, _scopeId) => {\n      if (_push) {\n        _ssrRenderVNode(_push, _createVNode(_resolveDynamicComponent(Component), null, null), _parent, _scopeId)\n      } else {\n        return [\n          (_openBlock(), _createBlock(_resolveDynamicComponent(Component)))\n        ]\n      }\n    }),\n    _: 1 /* STABLE */\n  }, _parent))\n}\n}\n\n}",
+    "bindings": {
+      "RouterView": "setup-maybe-ref"
+    }
+  },
+  {
+    "id": "template-scope-301",
+    "group": "Components and directives",
+    "name": "button component with many typed props",
+    "input": "<script setup lang=\"ts\">\ninterface Props {\n  outlined?: boolean;\n  isWide?: boolean;\n  mini?: boolean;\n  disabled?: boolean;\n  on?: Object;\n  height?: number | string;\n  color?: string;\n}\n\nwithDefaults(defineProps<Props>(), {\n  outlined: false,\n  isWide: false,\n  isMini: false,\n  disabled: false,\n  on: undefined,\n  height: '2rem',\n  color: 'primary'\n});\n</script>\n\n<template>\n  <button :disabled=\"disabled\">\n    <slot />\n  </button>\n</template>\n",
+    "errors": [],
+    "code": "import { defineComponent as _defineComponent } from 'vue'\nimport { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderSlot as _ssrRenderSlot, ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\ninterface Props {\n  outlined?: boolean;\n  isWide?: boolean;\n  mini?: boolean;\n  disabled?: boolean;\n  on?: Object;\n  height?: number | string;\n  color?: string;\n}\n\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'test',\n  __ssrInlineRender: true,\n  props: {\n    outlined: { type: Boolean, required: false, default: false },\n    isWide: { type: Boolean, required: false, default: false },\n    mini: { type: Boolean, required: false },\n    disabled: { type: Boolean, required: false, default: false },\n    on: { type: Object, required: false, default: undefined },\n    height: { type: [Number, String], required: false, default: '2rem' },\n    color: { type: String, required: false, default: 'primary' }\n  },\n  setup(__props: any) {\n\n\n\nreturn (_ctx: any,_push: any,_parent: any,_attrs: any) => {\n  _push(`<button${_ssrRenderAttrs(_mergeProps({ disabled: __props.disabled }, _attrs))}>`)\n  _ssrRenderSlot(_ctx.$slots, \"default\", {}, null, _push, _parent)\n  _push(`</button>`)\n}\n}\n\n})",
+    "bindings": {
+      "outlined": "props",
+      "isWide": "props",
+      "mini": "props",
+      "disabled": "props",
+      "on": "props",
+      "height": "props",
+      "color": "props"
+    }
+  },
+  {
+    "id": "template-scope-302",
+    "group": "Components and directives",
+    "name": "button component with a typed handler",
+    "input": "<script setup lang=\"ts\">\nimport { computed } from 'vue';\n\ninterface GuidanceProgressFormInput {\n  progressLap: number;\n  originalProgressLap: number;\n  progressUnit: { value: string };\n}\n\ninterface Props {\n  guidanceProgress: GuidanceProgressFormInput;\n  disabled?: boolean;\n  readonly?: boolean;\n}\nconst props = defineProps<Props>();\n\nconst lapClass = computed(() => `lap-${props.guidanceProgress.progressLap}`);\nconst isChangedProgressLap = computed(\n  () => props.guidanceProgress.progressLap !== props.guidanceProgress.originalProgressLap\n);\n</script>\n\n<template>\n  <button\n    :class=\"[{ disabled }, lapClass]\"\n    :disabled=\"disabled\"\n    @click.prevent\n  >\n    {{ guidanceProgress.progressUnit.value }}\n  </button>\n</template>\n",
+    "errors": [],
+    "code": "import { defineComponent as _defineComponent } from 'vue'\nimport { mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nimport { computed } from 'vue';\n\ninterface GuidanceProgressFormInput {\n  progressLap: number;\n  originalProgressLap: number;\n  progressUnit: { value: string };\n}\n\ninterface Props {\n  guidanceProgress: GuidanceProgressFormInput;\n  disabled?: boolean;\n  readonly?: boolean;\n}\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'test',\n  __ssrInlineRender: true,\n  props: {\n    guidanceProgress: { type: Object, required: true },\n    disabled: { type: Boolean, required: false },\n    readonly: { type: Boolean, required: false }\n  },\n  setup(__props: any) {\n\nconst props = __props;\n\nconst lapClass = computed(() => `lap-${props.guidanceProgress.progressLap}`);\nconst isChangedProgressLap = computed(\n  () => props.guidanceProgress.progressLap !== props.guidanceProgress.originalProgressLap\n);\n\nreturn (_ctx: any,_push: any,_parent: any,_attrs: any) => {\n  _push(`<button${\n    _ssrRenderAttrs(_mergeProps({\n      class: [{ disabled: __props.disabled }, lapClass.value],\n      disabled: __props.disabled\n    }, _attrs))\n  }>${\n    _ssrInterpolate(__props.guidanceProgress.progressUnit.value)\n  }</button>`)\n}\n}\n\n})",
+    "bindings": {
+      "guidanceProgress": "props",
+      "disabled": "props",
+      "readonly": "props",
+      "computed": "setup-const",
+      "props": "setup-reactive-const",
+      "lapClass": "setup-ref",
+      "isChangedProgressLap": "setup-ref"
+    }
+  },
+  {
+    "id": "template-scope-303",
+    "group": "Components and directives",
+    "name": "imported custom directive binding in script setup",
+    "input": "<script setup lang=\"ts\">\nimport { vElementHover } from '@vueuse/components'\n</script>\n\n<template>\n  <div v-element-hover=\"() => {}\"></div>\n</template>\n",
+    "errors": [],
+    "code": "import { defineComponent as _defineComponent } from 'vue'\nimport { unref as _unref, mergeProps as _mergeProps } from \"vue\"\nimport { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from \"vue/server-renderer\"\n\nimport { vElementHover } from '@vueuse/components'\n\nexport default /*@__PURE__*/_defineComponent({\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\n\nreturn (_ctx: any,_push: any,_parent: any,_attrs: any) => {\n  let _temp0\n\n  _push(`<div${\n    _ssrRenderAttrs(_temp0 = _mergeProps(_attrs, _ssrGetDirectiveProps(_ctx, _unref(vElementHover), () => {})))\n  }>${\n    (\"textContent\" in _temp0) ? _ssrInterpolate(_temp0.textContent) : _temp0.innerHTML ?? ''\n  }</div>`)\n}\n}\n\n})",
+    "bindings": {
+      "vElementHover": "setup-maybe-ref"
+    }
+  },
+  {
+    "id": "template-scope-304",
+    "group": "Components and directives",
+    "name": "v-if with custom directive on element",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst showHelp = ref(true)\nconst helpText = ref('Help')\n</script>\n\n<template>\n  <button v-if=\"showHelp\" v-tooltip.noDelay=\"helpText\">Help</button>\n</template>\n",
+    "errors": [],
+    "code": "import { resolveDirective as _resolveDirective, mergeProps as _mergeProps } from \"vue\"\nimport { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderAttrs as _ssrRenderAttrs } from \"vue/server-renderer\"\n\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst showHelp = ref(true)\nconst helpText = ref('Help')\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  const _directive_tooltip = _resolveDirective(\"tooltip\")\n\n  if (showHelp.value) {\n    _push(`<button${_ssrRenderAttrs(_mergeProps(_attrs, _ssrGetDirectiveProps(_ctx, _directive_tooltip, helpText.value, void 0, { noDelay: true })))}>Help</button>`)\n  } else {\n    _push(`<!---->`)\n  }\n}\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "showHelp": "setup-ref",
+      "helpText": "setup-ref"
+    }
+  },
+  {
+    "id": "template-scope-305",
+    "group": "Components and directives",
+    "name": "transition inside v-if should use builtin",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst show = ref(true)\n</script>\n\n<template>\n  <transition v-if=\"show\" name=\"fade\">\n    <div>content</div>\n  </transition>\n</template>\n",
+    "errors": [],
+    "code": "\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst show = ref(true)\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  if (show.value) {\n    _push(`<div>content</div>`)\n  } else {\n    _push(`<!---->`)\n  }\n}\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "show": "setup-ref"
+    }
+  },
+  {
+    "id": "template-scope-306",
+    "group": "Components and directives",
+    "name": "keep-alive inside v-for should use builtin",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst tabs = ref([{ id: 1, component: 'TabA' }])\n</script>\n\n<template>\n  <keep-alive v-for=\"tab in tabs\" :key=\"tab.id\">\n    <component :is=\"tab.component\" />\n  </keep-alive>\n</template>\n",
+    "errors": [],
+    "code": "import { resolveDynamicComponent as _resolveDynamicComponent, createVNode as _createVNode } from \"vue\"\nimport { ssrRenderVNode as _ssrRenderVNode, ssrRenderList as _ssrRenderList } from \"vue/server-renderer\"\n\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst tabs = ref([{ id: 1, component: 'TabA' }])\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  _push(`<!--[-->`)\n  _ssrRenderList(tabs.value, (tab) => {\n    _ssrRenderVNode(_push, _createVNode(_resolveDynamicComponent(tab.component), null, null), _parent)\n  })\n  _push(`<!--]-->`)\n}\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "tabs": "setup-ref"
+    }
+  },
+  {
+    "id": "template-scope-307",
+    "group": "Components and directives",
+    "name": "hyphenated component name in v-if",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst show = ref(true)\n</script>\n\n<template>\n  <router-link v-if=\"show\" to=\"/\">Home</router-link>\n</template>\n",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, withCtx as _withCtx, createTextVNode as _createTextVNode, mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst show = ref(true)\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  const _component_router_link = _resolveComponent(\"router-link\")\n\n  if (show.value) {\n    _push(_ssrRenderComponent(_component_router_link, _mergeProps({ to: \"/\" }, _attrs), {\n      default: _withCtx((_, _push, _parent, _scopeId) => {\n        if (_push) {\n          _push(`Home`)\n        } else {\n          return [\n            _createTextVNode(\"Home\")\n          ]\n        }\n      }),\n      _: 1 /* STABLE */\n    }, _parent))\n  } else {\n    _push(`<!---->`)\n  }\n}\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "show": "setup-ref"
+    }
+  },
+  {
+    "id": "template-scope-308",
+    "group": "Components and directives",
+    "name": "hyphenated component in v-if v-else chain",
+    "input": "<script setup>\nimport { ref } from 'vue'\nconst mode = ref('link')\n</script>\n\n<template>\n  <router-link v-if=\"mode === 'link'\" to=\"/\">Link</router-link>\n  <router-view v-else />\n</template>\n",
+    "errors": [],
+    "code": "import { resolveComponent as _resolveComponent, withCtx as _withCtx, createTextVNode as _createTextVNode, mergeProps as _mergeProps } from \"vue\"\nimport { ssrRenderComponent as _ssrRenderComponent } from \"vue/server-renderer\"\n\nimport { ref } from 'vue'\n\nexport default {\n  __name: 'test',\n  __ssrInlineRender: true,\n  setup(__props) {\n\nconst mode = ref('link')\n\nreturn (_ctx, _push, _parent, _attrs) => {\n  const _component_router_link = _resolveComponent(\"router-link\")\n  const _component_router_view = _resolveComponent(\"router-view\")\n\n  if (mode.value === 'link') {\n    _push(_ssrRenderComponent(_component_router_link, _mergeProps({ to: \"/\" }, _attrs), {\n      default: _withCtx((_, _push, _parent, _scopeId) => {\n        if (_push) {\n          _push(`Link`)\n        } else {\n          return [\n            _createTextVNode(\"Link\")\n          ]\n        }\n      }),\n      _: 1 /* STABLE */\n    }, _parent))\n  } else {\n    _push(_ssrRenderComponent(_component_router_view, _attrs, null, _parent))\n  }\n}\n}\n\n}",
+    "bindings": {
+      "ref": "setup-const",
+      "mode": "setup-ref"
+    }
+  }
+]

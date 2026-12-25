@@ -1,0 +1,588 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/02-directives/11-custom-directive.pkl")
+
+results {
+  // custom directive
+  // <div v-focus></div>
+  `custom-directive-101` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, mergeProps as _mergeProps } from "vue"
+      import { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _directive_focus = _resolveDirective("focus")
+        let _temp0
+
+        _push(`<div${
+          _ssrRenderAttrs(_temp0 = _mergeProps(_attrs, _ssrGetDirectiveProps(_ctx, _directive_focus)))
+        }>${
+          ("textContent" in _temp0) ? _ssrInterpolate(_temp0.textContent) : _temp0.innerHTML ?? ''
+        }</div>`)
+      }
+      """#
+  }
+
+  // custom directive with value
+  // <div v-highlight="color"></div>
+  `custom-directive-102` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, mergeProps as _mergeProps } from "vue"
+      import { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _directive_highlight = _resolveDirective("highlight")
+        let _temp0
+
+        _push(`<div${
+          _ssrRenderAttrs(_temp0 = _mergeProps(_attrs, _ssrGetDirectiveProps(_ctx, _directive_highlight, _ctx.color)))
+        }>${
+          ("textContent" in _temp0) ? _ssrInterpolate(_temp0.textContent) : _temp0.innerHTML ?? ''
+        }</div>`)
+      }
+      """#
+  }
+
+  // custom directive with literal
+  // <div v-highlight="'yellow'"></div>
+  `custom-directive-103` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, mergeProps as _mergeProps } from "vue"
+      import { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _directive_highlight = _resolveDirective("highlight")
+        let _temp0
+
+        _push(`<div${
+          _ssrRenderAttrs(_temp0 = _mergeProps(_attrs, _ssrGetDirectiveProps(_ctx, _directive_highlight, 'yellow')))
+        }>${
+          ("textContent" in _temp0) ? _ssrInterpolate(_temp0.textContent) : _temp0.innerHTML ?? ''
+        }</div>`)
+      }
+      """#
+  }
+
+  // custom directive with object
+  // <div v-pin="{ top: 10, left: 20 }"></div>
+  `custom-directive-104` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, mergeProps as _mergeProps } from "vue"
+      import { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _directive_pin = _resolveDirective("pin")
+        let _temp0
+
+        _push(`<div${
+          _ssrRenderAttrs(_temp0 = _mergeProps(_attrs, _ssrGetDirectiveProps(_ctx, _directive_pin, { top: 10, left: 20 })))
+        }>${
+          ("textContent" in _temp0) ? _ssrInterpolate(_temp0.textContent) : _temp0.innerHTML ?? ''
+        }</div>`)
+      }
+      """#
+  }
+
+  // custom directive with array
+  // <div v-list="[one, two]"></div>
+  `custom-directive-105` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, mergeProps as _mergeProps } from "vue"
+      import { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _directive_list = _resolveDirective("list")
+        let _temp0
+
+        _push(`<div${
+          _ssrRenderAttrs(_temp0 = _mergeProps(_attrs, _ssrGetDirectiveProps(_ctx, _directive_list, [_ctx.one, _ctx.two])))
+        }>${
+          ("textContent" in _temp0) ? _ssrInterpolate(_temp0.textContent) : _temp0.innerHTML ?? ''
+        }</div>`)
+      }
+      """#
+  }
+
+  // custom directive with function call
+  // <div v-observe="createObserver(item)"></div>
+  `custom-directive-106` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, mergeProps as _mergeProps } from "vue"
+      import { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _directive_observe = _resolveDirective("observe")
+        let _temp0
+
+        _push(`<div${
+          _ssrRenderAttrs(_temp0 = _mergeProps(_attrs, _ssrGetDirectiveProps(_ctx, _directive_observe, _ctx.createObserver(_ctx.item))))
+        }>${
+          ("textContent" in _temp0) ? _ssrInterpolate(_temp0.textContent) : _temp0.innerHTML ?? ''
+        }</div>`)
+      }
+      """#
+  }
+
+  // custom directive named custom
+  // <div v-custom="value"></div>
+  `custom-directive-107` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, mergeProps as _mergeProps } from "vue"
+      import { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _directive_custom = _resolveDirective("custom")
+        let _temp0
+
+        _push(`<div${
+          _ssrRenderAttrs(_temp0 = _mergeProps(_attrs, _ssrGetDirectiveProps(_ctx, _directive_custom, _ctx.value)))
+        }>${
+          ("textContent" in _temp0) ? _ssrInterpolate(_temp0.textContent) : _temp0.innerHTML ?? ''
+        }</div>`)
+      }
+      """#
+  }
+
+  // custom directive without value
+  // <input v-focus>
+  `custom-directive-108` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, mergeProps as _mergeProps } from "vue"
+      import { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _directive_focus = _resolveDirective("focus")
+
+        _push(`<input${_ssrRenderAttrs(_mergeProps(_attrs, _ssrGetDirectiveProps(_ctx, _directive_focus)))}>`)
+      }
+      """#
+  }
+
+  // custom directive with object value
+  // <div v-tooltip="{ text: msg, position: pos }"></div>
+  `custom-directive-109` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, mergeProps as _mergeProps } from "vue"
+      import { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _directive_tooltip = _resolveDirective("tooltip")
+        let _temp0
+
+        _push(`<div${
+          _ssrRenderAttrs(_temp0 = _mergeProps(_attrs, _ssrGetDirectiveProps(_ctx, _directive_tooltip, { text: _ctx.msg, position: _ctx.pos })))
+        }>${
+          ("textContent" in _temp0) ? _ssrInterpolate(_temp0.textContent) : _temp0.innerHTML ?? ''
+        }</div>`)
+      }
+      """#
+  }
+
+  // custom directive with array value
+  // <div v-custom="[a, b]"></div>
+  `custom-directive-110` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, mergeProps as _mergeProps } from "vue"
+      import { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _directive_custom = _resolveDirective("custom")
+        let _temp0
+
+        _push(`<div${
+          _ssrRenderAttrs(_temp0 = _mergeProps(_attrs, _ssrGetDirectiveProps(_ctx, _directive_custom, [_ctx.a, _ctx.b])))
+        }>${
+          ("textContent" in _temp0) ? _ssrInterpolate(_temp0.textContent) : _temp0.innerHTML ?? ''
+        }</div>`)
+      }
+      """#
+  }
+
+  // directive with argument
+  // <div v-scroll:top="value"></div>
+  `custom-directive-201` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, mergeProps as _mergeProps } from "vue"
+      import { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _directive_scroll = _resolveDirective("scroll")
+        let _temp0
+
+        _push(`<div${
+          _ssrRenderAttrs(_temp0 = _mergeProps(_attrs, _ssrGetDirectiveProps(_ctx, _directive_scroll, _ctx.value, "top")))
+        }>${
+          ("textContent" in _temp0) ? _ssrInterpolate(_temp0.textContent) : _temp0.innerHTML ?? ''
+        }</div>`)
+      }
+      """#
+  }
+
+  // directive with dynamic argument
+  // <div v-scroll:[direction]="value"></div>
+  `custom-directive-202` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, mergeProps as _mergeProps } from "vue"
+      import { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _directive_scroll = _resolveDirective("scroll")
+        let _temp0
+
+        _push(`<div${
+          _ssrRenderAttrs(_temp0 = _mergeProps(_attrs, _ssrGetDirectiveProps(_ctx, _directive_scroll, _ctx.value, _ctx.direction)))
+        }>${
+          ("textContent" in _temp0) ? _ssrInterpolate(_temp0.textContent) : _temp0.innerHTML ?? ''
+        }</div>`)
+      }
+      """#
+  }
+
+  // custom directive with arg
+  // <div v-custom:arg="value"></div>
+  `custom-directive-203` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, mergeProps as _mergeProps } from "vue"
+      import { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _directive_custom = _resolveDirective("custom")
+        let _temp0
+
+        _push(`<div${
+          _ssrRenderAttrs(_temp0 = _mergeProps(_attrs, _ssrGetDirectiveProps(_ctx, _directive_custom, _ctx.value, "arg")))
+        }>${
+          ("textContent" in _temp0) ? _ssrInterpolate(_temp0.textContent) : _temp0.innerHTML ?? ''
+        }</div>`)
+      }
+      """#
+  }
+
+  // custom directive with dynamic arg
+  // <div v-custom:[arg]="value"></div>
+  `custom-directive-204` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, mergeProps as _mergeProps } from "vue"
+      import { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _directive_custom = _resolveDirective("custom")
+        let _temp0
+
+        _push(`<div${
+          _ssrRenderAttrs(_temp0 = _mergeProps(_attrs, _ssrGetDirectiveProps(_ctx, _directive_custom, _ctx.value, _ctx.arg)))
+        }>${
+          ("textContent" in _temp0) ? _ssrInterpolate(_temp0.textContent) : _temp0.innerHTML ?? ''
+        }</div>`)
+      }
+      """#
+  }
+
+  // directive with modifier
+  // <div v-focus.lazy></div>
+  `custom-directive-301` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, mergeProps as _mergeProps } from "vue"
+      import { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _directive_focus = _resolveDirective("focus")
+        let _temp0
+
+        _push(`<div${
+          _ssrRenderAttrs(_temp0 = _mergeProps(_attrs, _ssrGetDirectiveProps(_ctx, _directive_focus, void 0, void 0, { lazy: true })))
+        }>${
+          ("textContent" in _temp0) ? _ssrInterpolate(_temp0.textContent) : _temp0.innerHTML ?? ''
+        }</div>`)
+      }
+      """#
+  }
+
+  // directive with multiple modifiers
+  // <div v-custom.a.b.c></div>
+  `custom-directive-302` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, mergeProps as _mergeProps } from "vue"
+      import { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _directive_custom = _resolveDirective("custom")
+        let _temp0
+
+        _push(`<div${
+          _ssrRenderAttrs(_temp0 = _mergeProps(_attrs, _ssrGetDirectiveProps(_ctx, _directive_custom, void 0, void 0, {
+            a: true,
+            b: true,
+            c: true
+          })))
+        }>${
+          ("textContent" in _temp0) ? _ssrInterpolate(_temp0.textContent) : _temp0.innerHTML ?? ''
+        }</div>`)
+      }
+      """#
+  }
+
+  // directive with arg and modifiers
+  // <div v-dir:arg.mod1.mod2="value"></div>
+  `custom-directive-303` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, mergeProps as _mergeProps } from "vue"
+      import { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _directive_dir = _resolveDirective("dir")
+        let _temp0
+
+        _push(`<div${
+          _ssrRenderAttrs(_temp0 = _mergeProps(_attrs, _ssrGetDirectiveProps(_ctx, _directive_dir, _ctx.value, "arg", {
+            mod1: true,
+            mod2: true
+          })))
+        }>${
+          ("textContent" in _temp0) ? _ssrInterpolate(_temp0.textContent) : _temp0.innerHTML ?? ''
+        }</div>`)
+      }
+      """#
+  }
+
+  // custom directive with arg and modifiers
+  // <div v-focus:top.lazy="value" />
+  `custom-directive-304` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, mergeProps as _mergeProps } from "vue"
+      import { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _directive_focus = _resolveDirective("focus")
+        let _temp0
+
+        _push(`<div${
+          _ssrRenderAttrs(_temp0 = _mergeProps(_attrs, _ssrGetDirectiveProps(_ctx, _directive_focus, _ctx.value, "top", { lazy: true })))
+        }>${
+          ("textContent" in _temp0) ? _ssrInterpolate(_temp0.textContent) : _temp0.innerHTML ?? ''
+        }</div>`)
+      }
+      """#
+  }
+
+  // custom directive with modifiers
+  // <div v-custom.mod1.mod2="value"></div>
+  `custom-directive-305` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, mergeProps as _mergeProps } from "vue"
+      import { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _directive_custom = _resolveDirective("custom")
+        let _temp0
+
+        _push(`<div${
+          _ssrRenderAttrs(_temp0 = _mergeProps(_attrs, _ssrGetDirectiveProps(_ctx, _directive_custom, _ctx.value, void 0, {
+            mod1: true,
+            mod2: true
+          })))
+        }>${
+          ("textContent" in _temp0) ? _ssrInterpolate(_temp0.textContent) : _temp0.innerHTML ?? ''
+        }</div>`)
+      }
+      """#
+  }
+
+  // custom directive with arg and two modifiers
+  // <div v-custom:arg.mod1.mod2="value"></div>
+  `custom-directive-306` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, mergeProps as _mergeProps } from "vue"
+      import { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _directive_custom = _resolveDirective("custom")
+        let _temp0
+
+        _push(`<div${
+          _ssrRenderAttrs(_temp0 = _mergeProps(_attrs, _ssrGetDirectiveProps(_ctx, _directive_custom, _ctx.value, "arg", {
+            mod1: true,
+            mod2: true
+          })))
+        }>${
+          ("textContent" in _temp0) ? _ssrInterpolate(_temp0.textContent) : _temp0.innerHTML ?? ''
+        }</div>`)
+      }
+      """#
+  }
+
+  // custom directive with dynamic arg and modifiers
+  // <div v-custom:[arg].mod="value"></div>
+  `custom-directive-307` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, mergeProps as _mergeProps } from "vue"
+      import { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _directive_custom = _resolveDirective("custom")
+        let _temp0
+
+        _push(`<div${
+          _ssrRenderAttrs(_temp0 = _mergeProps(_attrs, _ssrGetDirectiveProps(_ctx, _directive_custom, _ctx.value, _ctx.arg, { mod: true })))
+        }>${
+          ("textContent" in _temp0) ? _ssrInterpolate(_temp0.textContent) : _temp0.innerHTML ?? ''
+        }</div>`)
+      }
+      """#
+  }
+
+  // multiple custom directives
+  // <div v-focus v-highlight></div>
+  `custom-directive-401` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, mergeProps as _mergeProps } from "vue"
+      import { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _directive_focus = _resolveDirective("focus")
+        const _directive_highlight = _resolveDirective("highlight")
+        let _temp0
+
+        _push(`<div${
+          _ssrRenderAttrs(_temp0 = _mergeProps(_attrs, _ssrGetDirectiveProps(_ctx, _directive_focus), _ssrGetDirectiveProps(_ctx, _directive_highlight)))
+        }>${
+          ("textContent" in _temp0) ? _ssrInterpolate(_temp0.textContent) : _temp0.innerHTML ?? ''
+        }</div>`)
+      }
+      """#
+  }
+
+  // custom with built-in
+  // <div v-focus v-show="visible"></div>
+  `custom-directive-402` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps, resolveDirective as _resolveDirective } from "vue"
+      import { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _directive_focus = _resolveDirective("focus")
+        let _temp0
+
+        _push(`<div${
+          _ssrRenderAttrs(_temp0 = _mergeProps(_attrs, {
+            style: (_ctx.visible) ? null : { display: "none" }
+          }, _ssrGetDirectiveProps(_ctx, _directive_focus)))
+        }>${
+          ("textContent" in _temp0) ? _ssrInterpolate(_temp0.textContent) : _temp0.innerHTML ?? ''
+        }</div>`)
+      }
+      """#
+  }
+
+  // multiple custom directives with values
+  // <div v-tooltip="tip" v-click-outside="close"></div>
+  `custom-directive-403` {
+    code =
+      #"""
+      import { resolveDirective as _resolveDirective, mergeProps as _mergeProps } from "vue"
+      import { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _directive_tooltip = _resolveDirective("tooltip")
+        const _directive_click_outside = _resolveDirective("click-outside")
+        let _temp0
+
+        _push(`<div${
+          _ssrRenderAttrs(_temp0 = _mergeProps(_attrs, _ssrGetDirectiveProps(_ctx, _directive_tooltip, _ctx.tip), _ssrGetDirectiveProps(_ctx, _directive_click_outside, _ctx.close)))
+        }>${
+          ("textContent" in _temp0) ? _ssrInterpolate(_temp0.textContent) : _temp0.innerHTML ?? ''
+        }</div>`)
+      }
+      """#
+  }
+
+  // all directive types
+  // <input v-model="text" v-focus :id="inputId" @input="onInput" v-show="visible">
+  `custom-directive-404` {
+    code =
+      #"""
+      import { mergeProps as _mergeProps, resolveDirective as _resolveDirective } from "vue"
+      import { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderAttrs as _ssrRenderAttrs, ssrGetDynamicModelProps as _ssrGetDynamicModelProps } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _directive_focus = _resolveDirective("focus")
+        let _temp0
+
+        _push(`<input${_ssrRenderAttrs((_temp0 = _mergeProps({ id: _ctx.inputId }, _attrs, {
+          style: (_ctx.visible) ? null : { display: "none" }
+        }, _ssrGetDirectiveProps(_ctx, _directive_focus)), _mergeProps(_temp0, _ssrGetDynamicModelProps(_temp0, _ctx.text))))}>`)
+      }
+      """#
+  }
+
+  // directive on component with props
+  // <MyComponent v-focus :prop="value" />
+  `custom-directive-501` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps, resolveDirective as _resolveDirective } from "vue"
+      import { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+        const _directive_focus = _resolveDirective("focus")
+
+        _push(_ssrRenderComponent(_component_MyComponent, _mergeProps({ prop: _ctx.value }, _attrs, _ssrGetDirectiveProps(_ctx, _directive_focus)), null, _parent))
+      }
+      """#
+  }
+
+  // custom directive on component
+  // <MyComp v-focus:top.lazy="value" />
+  `custom-directive-502` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, resolveDirective as _resolveDirective, mergeProps as _mergeProps } from "vue"
+      import { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_MyComp = _resolveComponent("MyComp")
+        const _directive_focus = _resolveDirective("focus")
+
+        _push(_ssrRenderComponent(_component_MyComp, _mergeProps(_attrs, _ssrGetDirectiveProps(_ctx, _directive_focus, _ctx.value, "top", { lazy: true })), null, _parent))
+      }
+      """#
+  }
+
+  // element with invalid directive syntax
+  // <div v-></div>
+  `custom-directive-901` {
+    errors {
+      new {
+        code = "X_MISSING_DIRECTIVE_NAME"
+        message = "Legal directive name was expected."
+        start = 5
+        end = 5
+      }
+    }
+  }
+}

@@ -1,0 +1,413 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/05-sfc/01-blocks.pkl")
+
+results {
+  // script setup with template
+  `blocks-101` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div> ", 1)
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+      const count = ref(0)
+
+
+        const n0 = t0()
+        const x0 = _txt(n0)
+        _renderEffect(() => _setText(x0, _toDisplayString(count.value)))
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      count = "setup-ref"
+    }
+  }
+
+  // template only
+  `blocks-103` {
+    render =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<div>Hello World", 3)
+
+      export function render(_ctx, $props, $emit, $attrs, $slots) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // script setup with style
+  `blocks-201` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, template as _template } from 'vue';
+      const t0 = _template("<div class=text> ", 1)
+      const msg = 'hello'
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+
+
+        const n0 = t0()
+        const x0 = _txt(n0)
+        _setText(x0, _toDisplayString(msg))
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      msg = "literal-const"
+    }
+  }
+
+  // script setup with scoped style
+  `blocks-202` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, template as _template } from 'vue';
+      const t0 = _template("<div data-v-test class=text> ", 1)
+      const msg = 'hello'
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+
+
+        const n0 = t0()
+        const x0 = _txt(n0)
+        _setText(x0, _toDisplayString(msg))
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      msg = "literal-const"
+    }
+  }
+
+  // multiple style blocks
+  `blocks-203` {
+    render =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<div class=\"a b\">Test", 3)
+
+      export function render(_ctx, $props, $emit, $attrs, $slots) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // component should not receive scope_id in props
+  `blocks-204` {
+    code =
+      #"""
+      import { setInsertionState as _setInsertionState, createComponent as _createComponent, template as _template } from 'vue';
+      const t0 = _template("<div class=wrapper>", 1)
+      import MyComponent from './MyComponent.vue'
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+
+
+        const n1 = t0()
+        _setInsertionState(n1)
+        const n0 = _createComponent(MyComponent, { class: "child" })
+        return n1
+
+      }
+
+      }
+      """#
+    bindings {
+      MyComponent = "setup-const"
+    }
+  }
+
+  // scoped style does not bake scope attrs into render props
+  `blocks-205` {
+    code =
+      #"""
+      import { setClass as _setClass, createAssetComponent as _createAssetComponent, template as _template } from 'vue';
+      const t0 = _template("<div data-v-test>Hoge")
+      const marker = true
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+
+
+        const n0 = t0()
+        _setClass(n0, [])
+        const n1 = _createAssetComponent("Test", { x: 1 }, null, null, null, true)
+        return [n0, n1]
+
+      }
+
+      }
+      """#
+    bindings {
+      marker = "literal-const"
+    }
+  }
+
+  // lang attributes
+  `blocks-301` {
+    code =
+      #"""
+      import { defineVaporComponent as _defineVaporComponent } from 'vue'
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, template as _template } from 'vue';
+      const t0 = _template("<div> ", 1)
+      const count: number = 0
+
+      export default /*@__PURE__*/_defineVaporComponent({
+        __name: 'test',
+        setup(__props) {
+
+
+
+        const n0 = t0()
+        const x0 = _txt(n0)
+        _setText(x0, _toDisplayString(count))
+        return n0
+
+      }
+
+      })
+      """#
+    bindings {
+      count = "literal-const"
+    }
+  }
+
+  // custom blocks
+  `blocks-302` {
+    render =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<div>Test", 3)
+
+      export function render(_ctx, $props, $emit, $attrs, $slots) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+
+  // script before script setup
+  `blocks-401` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div> ", 1)
+      import { ref } from 'vue'
+
+      export const n = 1
+      const __default__ = {}
+
+      export default /*@__PURE__*/Object.assign(__default__, {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+      const count = ref(0)
+
+
+        const n0 = t0()
+        const x0 = _txt(n0)
+        _renderEffect(() => _setText(x0, _toDisplayString(count.value) + " " + _toDisplayString(n)))
+        return n0
+
+      }
+
+      })
+      """#
+    bindings {
+      ref = "setup-const"
+      n = "literal-const"
+      count = "setup-ref"
+    }
+  }
+
+  // script setup before script
+  `blocks-402` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div> ", 1)
+      import { ref } from 'vue'
+
+      export const n = 1
+      const __default__ = {}
+
+
+      export default /*@__PURE__*/Object.assign(__default__, {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+      const count = ref(0)
+
+
+        const n0 = t0()
+        const x0 = _txt(n0)
+        _renderEffect(() => _setText(x0, _toDisplayString(count.value) + " " + _toDisplayString(n)))
+        return n0
+
+      }
+
+      })
+      """#
+    bindings {
+      ref = "setup-const"
+      n = "literal-const"
+      count = "setup-ref"
+    }
+  }
+
+  // script with type definitions and script setup
+  `blocks-403` {
+    code =
+      #"""
+      import { defineVaporComponent as _defineVaporComponent } from 'vue'
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div> ")
+
+      import type { RouteLocation } from "vue-router";
+
+      interface TabItem {
+        name: string;
+        label: string;
+      }
+
+      export type { TabItem };
+
+      export default /*@__PURE__*/_defineVaporComponent({
+        __name: 'test',
+        props: {
+          items: { type: Array, required: true }
+        },
+        setup(__props: any) {
+
+
+
+
+        const n0 = _createFor(() => (__props.items), (_for_item0) => {
+          const n2 = t0()
+          const x2 = _txt(n2)
+          _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value.label)))
+          return n2
+        }, (item) => (item.name), 8 /* IS_SINGLE_NODE */)
+        return n0
+
+      }
+
+      })
+      """#
+    bindings {
+      items = "props"
+    }
+  }
+
+  // script with interfaces before script setup
+  `blocks-404` {
+    code =
+      #"""
+      import { defineVaporComponent as _defineVaporComponent } from 'vue'
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<div> ", 1)
+      import { ref } from 'vue'
+
+      export interface User {
+        id: number;
+        name: string;
+      }
+
+      export default /*@__PURE__*/_defineVaporComponent({
+        __name: 'test',
+        setup(__props) {
+
+      const user = ref<User | null>(null)
+
+
+        const n0 = _createIf(() => (user.value), () => {
+          const n2 = t0()
+          const x2 = _txt(n2)
+          _renderEffect(() => _setText(x2, _toDisplayString(user.value.name)))
+          return n2
+        })
+        return n0
+
+      }
+
+      })
+      """#
+    bindings {
+      ref = "setup-const"
+      user = "setup-ref"
+    }
+  }
+
+  // script and script setup combined
+  `blocks-405` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div> ", 1)
+      import { ref } from 'vue'
+
+      const __default__ = {
+        inheritAttrs: false,
+        name: 'Combined'
+      }
+
+      export default /*@__PURE__*/Object.assign(__default__, {
+        __vapor: true,
+        setup(__props) {
+
+      const count = ref(0)
+
+
+        const n0 = t0()
+        const x0 = _txt(n0)
+        _renderEffect(() => _setText(x0, _toDisplayString(count.value)))
+        return n0
+
+      }
+
+      })
+      """#
+    bindings {
+      ref = "setup-const"
+      count = "setup-ref"
+    }
+  }
+}

@@ -1,0 +1,1070 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/05-sfc/07-template-binding.pkl")
+
+results {
+  // template with v-model on ref
+  `template-binding-101` {
+    code =
+      #"""
+      import { applyTextModel as _applyTextModel, template as _template } from 'vue';
+      const t0 = _template("<input>", 1)
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+      const msg = ref('')
+
+
+        const n0 = t0()
+        _applyTextModel(n0, () => (msg.value), _value => (msg.value = _value))
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      msg = "setup-ref"
+    }
+  }
+
+  // template with event handler
+  `template-binding-102` {
+    code =
+      #"""
+      import { txt as _txt, on as _on, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<button> ", 1)
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+      const count = ref(0)
+      const increment = () => count.value++
+
+
+        const n0 = t0()
+        const x0 = _txt(n0)
+        _on(n0, "click", increment)
+        _renderEffect(() => _setText(x0, _toDisplayString(count.value)))
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      count = "setup-ref"
+      increment = "setup-const"
+    }
+  }
+
+  // nested v-if with ref should not duplicate .value
+  `template-binding-103` {
+    code =
+      #"""
+      import { defineVaporComponent as _defineVaporComponent } from 'vue'
+      import { setInsertionState as _setInsertionState, child as _child, on as _on, setClassName as _setClassName, renderEffect as _renderEffect, createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<div><button>Test</button>")
+      const t1 = _template("<div><span>Alt", 2)
+      const t2 = _template("<div>", 1)
+      import { ref } from 'vue';
+
+      export default /*@__PURE__*/_defineVaporComponent({
+        __name: 'test',
+        setup(__props) {
+
+      const mode = ref<'a' | 'b'>('a');
+
+
+        const n9 = t2()
+        _setInsertionState(n9)
+        const n0 = _createIf(() => (true), () => {
+          const n2 = _createIf(() => (true), () => {
+            const n5 = t0()
+            const n4 = _child(n5)
+            _on(n4, "click", () => (mode.value = 'b'))
+            _renderEffect(() => _setClassName(n4, ((mode.value === 'a') ? 1 : 0), "active"))
+            return n5
+          }, () => _createIf(() => (false), () => {
+            const n7 = t1()
+            return n7
+          }, null, 17 /* TRUE_SINGLE_ROOT, ONCE */), 29 /* TRUE_SINGLE_ROOT, FALSE_ELSE_IF, ONCE */)
+          return n2
+        }, null, 18 /* TRUE_MULTI_ROOT, ONCE */)
+        return n9
+
+      }
+
+      })
+      """#
+    bindings {
+      ref = "setup-const"
+      mode = "setup-ref"
+    }
+  }
+
+  // v-else-if chain with ref bindings
+  `template-binding-104` {
+    code =
+      #"""
+      import { defineVaporComponent as _defineVaporComponent } from 'vue'
+      import { setInsertionState as _setInsertionState, child as _child, next as _next, on as _on, setClass as _setClass, renderEffect as _renderEffect, createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<div class=code-mode-toggle><button>TS</button><button>JS</button>")
+      const t1 = _template("<div class=code-output>")
+      const t2 = _template("<div class=ast-output><h4>AST", 2)
+      const t3 = _template("<div class=helpers-output><h4>Helpers", 2)
+      const t4 = _template("<div class=sfc-output><h4>SFC", 2)
+      const t5 = _template("<div>", 1)
+      import { ref, computed } from 'vue';
+
+      export default /*@__PURE__*/_defineVaporComponent({
+        __name: 'test',
+        setup(__props) {
+
+      const output = ref<{ code: string } | null>({ code: 'test' });
+      const activeTab = ref<'code' | 'ast' | 'helpers' | 'sfc'>('code');
+      const isTypeScript = computed(() => true);
+      const codeViewMode = ref<'ts' | 'js'>('ts');
+
+
+        const n19 = t5()
+        _setInsertionState(n19)
+        const n0 = _createIf(() => (output.value), () => {
+          const n2 = _createIf(() => (activeTab.value === 'code'), () => {
+            const n9 = t1()
+            _setInsertionState(n9)
+            const n4 = _createIf(() => (isTypeScript.value), () => {
+              const n8 = t0()
+              const n6 = _child(n8)
+              const n7 = _next(n6)
+              _on(n6, "click", () => (codeViewMode.value = 'ts'))
+              _on(n7, "click", () => (codeViewMode.value = 'js'))
+              _renderEffect(() => {
+                const _codeViewMode = codeViewMode.value
+                _setClass(n6, ['btn', { active: _codeViewMode === 'ts' }])
+                _setClass(n7, ['btn', { active: _codeViewMode === 'js' }])
+              })
+              return n8
+            })
+            return n9
+          }, () => _createIf(() => (activeTab.value === 'ast'), () => {
+            const n11 = t2()
+            return n11
+          }, () => _createIf(() => (activeTab.value === 'helpers'), () => {
+            const n14 = t3()
+            return n14
+          }, () => _createIf(() => (activeTab.value === 'sfc'), () => {
+            const n17 = t4()
+            return n17
+          }), 1037 /* TRUE_SINGLE_ROOT, FALSE_ELSE_IF, KEYED_INDEX_3 */), 781 /* TRUE_SINGLE_ROOT, FALSE_ELSE_IF, KEYED_INDEX_2 */), 525 /* TRUE_SINGLE_ROOT, FALSE_ELSE_IF, KEYED_INDEX_1 */)
+          return n2
+        }, null, 2 /* TRUE_MULTI_ROOT */)
+        return n19
+
+      }
+
+      })
+      """#
+    bindings {
+      ref = "setup-const"
+      computed = "setup-const"
+      output = "setup-ref"
+      activeTab = "setup-ref"
+      isTypeScript = "setup-ref"
+      codeViewMode = "setup-ref"
+    }
+  }
+
+  // v-model on component with ref binding should not duplicate .value
+  `template-binding-105` {
+    code =
+      #"""
+      import { defineVaporComponent as _defineVaporComponent } from 'vue'
+      import { createComponent as _createComponent } from 'vue';
+      import { ref } from 'vue';
+      import MyInput from './MyInput.vue';
+
+      export default /*@__PURE__*/_defineVaporComponent({
+        __name: 'test',
+        setup(__props) {
+
+      const message = ref('hello');
+
+
+        const _on_update_modelValue = (_value: any) => (message.value = _value)
+        const n0 = _createComponent(MyInput, {
+          modelValue: () => (message.value),
+          "onUpdate:modelValue": () => _on_update_modelValue
+        }, null, true)
+        return n0
+
+      }
+
+      })
+      """#
+    bindings {
+      ref = "setup-const"
+      MyInput = "setup-const"
+      message = "setup-ref"
+    }
+  }
+
+  // v-model with named prop on component with ref binding
+  `template-binding-106` {
+    code =
+      #"""
+      import { defineVaporComponent as _defineVaporComponent } from 'vue'
+      import { createComponent as _createComponent } from 'vue';
+      import { ref } from 'vue';
+      import MyEditor from './MyEditor.vue';
+
+      export default /*@__PURE__*/_defineVaporComponent({
+        __name: 'test',
+        setup(__props) {
+
+      const content = ref('');
+      const title = ref('Untitled');
+
+
+        const _on_update_modelValue = (_value: any) => (content.value = _value)
+        const _on_update_title = (_value: any) => (title.value = _value)
+        const n0 = _createComponent(MyEditor, {
+          modelValue: () => (content.value),
+          "onUpdate:modelValue": () => _on_update_modelValue,
+          title: () => (title.value),
+          "onUpdate:title": () => _on_update_title
+        }, null, true)
+        return n0
+
+      }
+
+      })
+      """#
+    bindings {
+      ref = "setup-const"
+      MyEditor = "setup-const"
+      content = "setup-ref"
+      title = "setup-ref"
+    }
+  }
+
+  // multiple v-model bindings on component with refs
+  `template-binding-107` {
+    code =
+      #"""
+      import { defineVaporComponent as _defineVaporComponent } from 'vue'
+      import { createComponent as _createComponent } from 'vue';
+      import { ref } from 'vue';
+      import Dialog from './Dialog.vue';
+
+      export default /*@__PURE__*/_defineVaporComponent({
+        __name: 'test',
+        setup(__props) {
+
+      const isOpen = ref(false);
+      const formValue = ref('');
+
+
+        const _on_update_modelValue = (_value: any) => (isOpen.value = _value)
+        const _on_update_value = (_value: any) => (formValue.value = _value)
+        const n0 = _createComponent(Dialog, {
+          modelValue: () => (isOpen.value),
+          "onUpdate:modelValue": () => _on_update_modelValue,
+          value: () => (formValue.value),
+          "onUpdate:value": () => _on_update_value
+        }, null, true)
+        return n0
+
+      }
+
+      })
+      """#
+    bindings {
+      ref = "setup-const"
+      Dialog = "setup-const"
+      isOpen = "setup-ref"
+      formValue = "setup-ref"
+    }
+  }
+
+  // v-if with v-model on input
+  `template-binding-108` {
+    code =
+      #"""
+      import { applyTextModel as _applyTextModel, createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<input>", 1)
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+      const show = ref(true)
+      const text = ref('')
+
+
+        const n0 = _createIf(() => (show.value), () => {
+          const n2 = t0()
+          _applyTextModel(n2, () => (text.value), _value => (text.value = _value))
+          return n2
+        })
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      show = "setup-ref"
+      text = "setup-ref"
+    }
+  }
+
+  // v-if with v-model on component
+  `template-binding-109` {
+    code =
+      #"""
+      import { createComponent as _createComponent, createIf as _createIf } from 'vue';
+      import { ref } from 'vue'
+      import MyInput from './MyInput.vue'
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+      const visible = ref(true)
+      const value = ref('')
+
+
+        const n0 = _createIf(() => (visible.value), () => {
+          const _on_update_modelValue = _value => (value.value = _value)
+          const n2 = _createComponent(MyInput, {
+            modelValue: () => (value.value),
+            "onUpdate:modelValue": () => _on_update_modelValue
+          }, null, true)
+          return n2
+        })
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      MyInput = "setup-const"
+      visible = "setup-ref"
+      value = "setup-ref"
+    }
+  }
+
+  // v-model on native input with ref
+  `template-binding-110` {
+    code =
+      #"""
+      import { applyTextModel as _applyTextModel, template as _template } from 'vue';
+      const t0 = _template("<input>", 1)
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+      const inputValue = ref('')
+
+
+        const n0 = t0()
+        _applyTextModel(n0, () => (inputValue.value), _value => (inputValue.value = _value))
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      inputValue = "setup-ref"
+    }
+  }
+
+  // v-model on select with ref
+  `template-binding-111` {
+    code =
+      #"""
+      import { applySelectModel as _applySelectModel, template as _template } from 'vue';
+      const t0 = _template("<select><option value=option1>Option 1</option><option value=option2>Option 2", 1)
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+      const selected = ref('option1')
+
+
+        const n0 = t0()
+        _applySelectModel(n0, () => (selected.value), _value => (selected.value = _value))
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      selected = "setup-ref"
+    }
+  }
+
+  // template with inline handler
+  `template-binding-201` {
+    code =
+      #"""
+      import { txt as _txt, on as _on, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<button> ", 1)
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+      const count = ref(0)
+
+
+        const n0 = t0()
+        const x0 = _txt(n0)
+        _on(n0, "click", () => (count.value++))
+        _renderEffect(() => _setText(x0, _toDisplayString(count.value)))
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      count = "setup-ref"
+    }
+  }
+
+  // ES6 shorthand in event handler object
+  `template-binding-202` {
+    code =
+      #"""
+      import { on as _on, template as _template } from 'vue';
+      const t0 = _template("<div>Test", 1)
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+      const foo = ref('value')
+      const bar = ref(123)
+
+
+        const n0 = t0()
+        _on(n0, "click", () => (__props.handleEvent({ foo: foo.value, bar: bar.value })))
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      foo = "setup-ref"
+      bar = "setup-ref"
+    }
+  }
+
+  // SetupLet assignment in click handler
+  `template-binding-203` {
+    code =
+      #"""
+      import { txt as _txt, on as _on, isRef as _isRef, unref as _unref, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<button> ", 1)
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+      let count = $ref(0)
+
+
+        const n0 = t0()
+        const x0 = _txt(n0)
+        _on(n0, "click", () => (_isRef(count) ? count.value = _unref(count) + 1 : count = _unref(count) + 1))
+        _renderEffect(() => _setText(x0, _toDisplayString(_unref(count))))
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      count = "setup-let"
+    }
+  }
+
+  // let variable increment in handler
+  `template-binding-204` {
+    code =
+      #"""
+      import { txt as _txt, on as _on, isRef as _isRef, unref as _unref, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<button> ", 1)
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+      let value = $ref(10)
+
+
+        const n0 = t0()
+        const x0 = _txt(n0)
+        _on(n0, "click", () => (_isRef(value) ? value.value++ : value++))
+        _renderEffect(() => _setText(x0, _toDisplayString(_unref(value))))
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      value = "setup-let"
+    }
+  }
+
+  // component event member expression handler is invoked
+  `template-binding-205` {
+    code =
+      #"""
+      import { unref as _unref, createAssetComponent as _createAssetComponent } from 'vue';
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+      const actionHandler = useActionHandler()
+
+
+        const n0 = _createAssetComponent("ActionPanel", { onSelectItem: () => _unref(actionHandler).selectItem }, null, true)
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      actionHandler = "setup-maybe-ref"
+    }
+  }
+
+  // component event rest params stay local
+  `template-binding-206` {
+    code =
+      #"""
+      import { createAssetComponent as _createAssetComponent } from 'vue';
+
+      export default {
+        __name: 'test',
+        emits: ['update'],
+        __vapor: true,
+        setup(__props, { emit: __emit }) {
+
+      const emit = __emit
+
+
+        const _on_update = (...$args) => emit('update', ...$args)
+        const _on_change = (...args) => emit('update', ...args)
+        const n0 = _createAssetComponent("Child", {
+          onUpdate: () => _on_update,
+          onChange: () => _on_change
+        }, null, true)
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      emit = "setup-const"
+    }
+  }
+
+  // multiline arrow function in event handler
+  `template-binding-207` {
+    code =
+      #"""
+      import { on as _on, template as _template } from 'vue';
+      const t0 = _template("<button>Increment", 1)
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+      const count = ref(0)
+
+
+        const n0 = t0()
+        _on(n0, "click", () => {
+          const newValue = count.value.value + 1;
+          count.value.value = newValue;
+          console.log('incremented');
+        })
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      count = "setup-ref"
+    }
+  }
+
+  // arrow function with multiple statements in v-for
+  `template-binding-208` {
+    code =
+      #"""
+      import { child as _child, txt as _txt, on as _on, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div><button> ")
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+      const items = ref([{ id: 1, value: 0 }])
+
+
+        const n0 = _createFor(() => (items.value), (_for_item0) => {
+          const n3 = t0()
+          const n2 = _child(n3)
+          const x2 = _txt(n2)
+          _on(n2, "click", () => {
+            _for_item0.value.value++;
+            console.log(_for_item0.value.id);
+          })
+          _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value.value)))
+          return n3
+        }, (item) => (item.id), 8 /* IS_SINGLE_NODE */)
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      items = "setup-ref"
+    }
+  }
+
+  // ES6 shorthand in computed style
+  `template-binding-301` {
+    code =
+      #"""
+      import { setStyle as _setStyle, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<div>Styled", 1)
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+      const width = ref(100)
+      const height = ref(50)
+
+
+        const n0 = t0()
+        _renderEffect(() => _setStyle(n0, { width: width.value, height: height.value }))
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      width = "setup-ref"
+      height = "setup-ref"
+    }
+  }
+
+  // ES6 shorthand in v-bind object
+  `template-binding-302` {
+    code =
+      #"""
+      import { setProp as _setProp, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<button>Click", 1)
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+      const disabled = ref(false)
+      const type = ref('button')
+
+
+        const n0 = t0()
+        _renderEffect(() => {
+          _setProp(n0, "disabled", disabled.value)
+          _setProp(n0, "type", type.value)
+        })
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      disabled = "setup-ref"
+      type = "setup-ref"
+    }
+  }
+
+  // ES6 shorthand mixed with regular properties
+  `template-binding-303` {
+    code =
+      #"""
+      import { createAssetComponent as _createAssetComponent } from 'vue';
+      import { ref } from 'vue'
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+      const name = ref('test')
+
+
+        const n0 = _createAssetComponent("MyComponent", { options: () => ({ name: name.value, extra: 'value' }) }, null, true)
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      name = "setup-ref"
+    }
+  }
+
+  // dynamic asset URL with import meta url
+  `template-binding-304` {
+    code =
+      #"""
+      import { setProp as _setProp, renderEffect as _renderEffect, template as _template } from 'vue';
+      const t0 = _template("<img alt=\"brand logo\">", 1)
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+      const getBrandLogoUrl = (type, theme) => {
+        return new URL(`../../assets/logos/brand_${type}_${theme}.svg`, import.meta.url).href
+      }
+
+
+        const n0 = t0()
+        _renderEffect(() => _setProp(n0, "src", getBrandLogoUrl('alpha', 'light')))
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      getBrandLogoUrl = "setup-const"
+    }
+  }
+
+  // v if branch keeps maybe ref style patch flag
+  `template-binding-305` {
+    code =
+      #"""
+      import { defineVaporComponent as _defineVaporComponent } from 'vue'
+      import { setStyle as _setStyle, renderEffect as _renderEffect, createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<div>", 1)
+      import { ref } from 'vue'
+
+
+      export default /*@__PURE__*/_defineVaporComponent({
+        __name: 'test',
+        setup(__props) {
+
+      const show = ref(true)
+      const floatingStyles = ref({ left: '10px', top: '20px' })
+
+
+        const n0 = _createIf(() => (show.value), () => {
+          const n2 = t0()
+          _renderEffect(() => _setStyle(n2, floatingStyles.value))
+          return n2
+        })
+        return n0
+
+      }
+
+      })
+      """#
+    bindings {
+      ref = "setup-const"
+      show = "setup-ref"
+      floatingStyles = "setup-ref"
+    }
+  }
+
+  // template ref with dynamic props in v if branch
+  `template-binding-306` {
+    code =
+      #"""
+      import { defineVaporComponent as _defineVaporComponent } from 'vue'
+      import { on as _on, setStaticTemplateRef as _setStaticTemplateRef, setProp as _setProp, setClass as _setClass, renderEffect as _renderEffect, createIf as _createIf, setStyle as _setStyle, template as _template } from 'vue';
+      const t0 = _template("<button> open ")
+      const t1 = _template("<div> panel ")
+      import { computed, ref } from 'vue'
+
+      export default /*@__PURE__*/_defineVaporComponent({
+        __name: 'test',
+        setup(__props) {
+
+      const reference = ref<HTMLElement>()
+      const floating = ref<HTMLElement>()
+      const isOpen = ref(true)
+      const klass = computed(() => 'x')
+      const styles = computed(() => ({ left: '0px', top: '0px' }))
+      function toggle() {}
+
+
+        const n0 = _createIf(() => (isOpen.value), () => {
+          const n2 = t0()
+          _on(n2, "click", toggle)
+          _setStaticTemplateRef(n2, reference, null, "reference")
+          _renderEffect(() => {
+            _setProp(n2, "id", isOpen.value ? 'open' : undefined)
+            _setClass(n2, ["base", klass.value])
+          })
+          return n2
+        })
+        const n3 = _createIf(() => (isOpen.value), () => {
+          const n5 = t1()
+          _setStaticTemplateRef(n5, floating, null, "floating")
+          _renderEffect(() => _setStyle(n5, styles.value))
+          return n5
+        })
+        return [n0, n3]
+
+      }
+
+      })
+      """#
+    bindings {
+      computed = "setup-const"
+      ref = "setup-const"
+      reference = "setup-ref"
+      floating = "setup-ref"
+      isOpen = "setup-ref"
+      klass = "setup-ref"
+      styles = "setup-ref"
+      toggle = "setup-const"
+    }
+  }
+
+  // v-if with component props
+  `template-binding-307` {
+    code =
+      """
+      import { createComponent as _createComponent, createIf as _createIf } from 'vue';
+      import PatinaPlayground from './PatinaPlayground.vue'
+      const show = true
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+      const compiler = {}
+
+
+        const n0 = _createIf(() => (show), () => {
+          const n2 = _createComponent(PatinaPlayground, { compiler: () => (compiler) }, null, true)
+          return n2
+        }, null, 17 /* TRUE_SINGLE_ROOT, ONCE */)
+        return n0
+
+      }
+
+      }
+      """
+    bindings {
+      PatinaPlayground = "setup-const"
+      show = "literal-const"
+      compiler = "setup-const"
+    }
+  }
+
+  // v-if with v-bind object spread
+  `template-binding-308` {
+    code =
+      #"""
+      import { createComponent as _createComponent, createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template(" Click me ", 2)
+      import { ref, computed } from 'vue'
+      import Button from './Button.vue'
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+      const isActive = ref(true)
+      const buttonProps = computed(() => ({ disabled: false, type: 'primary' }))
+
+
+        const n0 = _createIf(() => (isActive.value), () => {
+          const n3 = _createComponent(Button, { $: [
+            () => (buttonProps.value),
+            { onClick: () => __props.handleClick }
+          ] }, () => {
+            const n2 = t0()
+            return n2
+          }, true)
+          return n3
+        })
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      computed = "setup-const"
+      Button = "setup-const"
+      isActive = "setup-ref"
+      buttonProps = "setup-ref"
+    }
+  }
+
+  // v-else-if with v-bind object spread
+  `template-binding-309` {
+    code =
+      #"""
+      import { createComponent as _createComponent, createIf as _createIf } from 'vue';
+      import { ref } from 'vue'
+      import Icon from './Icon.vue'
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+      const mode = ref('edit')
+      const iconProps = { size: 24, color: 'blue' }
+
+
+        const n0 = _createIf(() => (mode.value === 'view'), () => {
+          const n2 = _createComponent(Icon, { name: "eye" }, null, true)
+          return n2
+        }, () => _createIf(() => (mode.value === 'edit'), () => {
+          const n4 = _createComponent(Icon, { $: [
+            () => (iconProps),
+            { name: "pencil" }
+          ] }, null, true)
+          return n4
+        }, () => {
+          const n7 = _createComponent(Icon, { name: "default" }, null, true)
+          return n7
+        }, 517 /* TRUE_SINGLE_ROOT, FALSE_SINGLE_ROOT, KEYED_INDEX_1 */), 269 /* TRUE_SINGLE_ROOT, FALSE_ELSE_IF, KEYED_INDEX_0 */)
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      ref = "setup-const"
+      Icon = "setup-const"
+      mode = "setup-ref"
+      iconProps = "setup-const"
+    }
+  }
+
+  // static string with newline
+  `template-binding-310` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, template as _template } from 'vue';
+      const t0 = _template("<pre> ", 1)
+      const multiline = `Line 1
+      Line 2
+      Line 3`
+
+      export default {
+        __name: 'test',
+        __vapor: true,
+        setup(__props) {
+
+
+
+        const n0 = t0()
+        const x0 = _txt(n0)
+        _setText(x0, _toDisplayString(multiline))
+        return n0
+
+      }
+
+      }
+      """#
+    bindings {
+      multiline = "literal-const"
+    }
+  }
+
+  // attribute with special characters
+  `template-binding-311` {
+    render =
+      #"""
+      import { template as _template } from 'vue';
+      const t0 = _template("<div title=\"Hello &quot;World&quot;\">Content", 3)
+
+      export function render(_ctx, $props, $emit, $attrs, $slots) {
+        const n0 = t0()
+        return n0
+      }
+      """#
+  }
+}

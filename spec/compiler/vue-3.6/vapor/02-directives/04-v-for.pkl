@@ -1,0 +1,1068 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/02-directives/04-v-for.pkl")
+
+results {
+  // v-for with key
+  // <div v-for="item in items" :key="item.id">{{ item.name }}</div>
+  `v-for-101` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div> ")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.items), (_for_item0) => {
+          const n2 = t0()
+          const x2 = _txt(n2)
+          _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value.name)))
+          return n2
+        }, (item) => (item.id), 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for with index
+  // <div v-for="(item, index) in items" :key="index">{{ index }}: {{ item }}</div>
+  `v-for-102` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div> ")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.items), (_for_item0, _for_key0) => {
+          const n2 = t0()
+          const x2 = _txt(n2)
+          _renderEffect(() => _setText(x2, _toDisplayString(_for_key0.value) + ": " + _toDisplayString(_for_item0.value)))
+          return n2
+        }, (item, index) => (index), 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for object
+  // <div v-for="(value, key) in obj" :key="key">{{ key }}: {{ value }}</div>
+  `v-for-103` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div> ")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.obj), (_for_item0, _for_key0) => {
+          const n2 = t0()
+          const x2 = _txt(n2)
+          _renderEffect(() => _setText(x2, _toDisplayString(_for_key0.value) + ": " + _toDisplayString(_for_item0.value)))
+          return n2
+        }, (value, key) => (key), 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for object with index
+  // <div v-for="(value, key, index) in obj" :key="index">{{ index }}. {{ key }}: {{ value }}</div>
+  `v-for-104` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div> ")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.obj), (_for_item0, _for_key0, _for_index0) => {
+          const n2 = t0()
+          const x2 = _txt(n2)
+          _renderEffect(() => _setText(x2, _toDisplayString(_for_index0.value) + ". " + _toDisplayString(_for_key0.value) + ": " + _toDisplayString(_for_item0.value)))
+          return n2
+        }, (value, key, index) => (index), 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for of array
+  // <div v-for="item of items" :key="item">{{ item }}</div>
+  `v-for-105` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div> ")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.items), (_for_item0) => {
+          const n2 = t0()
+          const x2 = _txt(n2)
+          _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value)))
+          return n2
+        }, (item) => (item), 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for of with index
+  // <div v-for="(item, i) of items" :key="i">{{ item }}</div>
+  `v-for-106` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div> ")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.items), (_for_item0, _for_key0) => {
+          const n2 = t0()
+          const x2 = _txt(n2)
+          _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value)))
+          return n2
+        }, (item, i) => (i), 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for object with index in the text
+  // <div v-for="(value, key, idx) in obj" :key="idx">{{ key }}: {{ value }}: {{ idx }}</div>
+  `v-for-107` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div> ")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.obj), (_for_item0, _for_key0, _for_index0) => {
+          const n2 = t0()
+          const x2 = _txt(n2)
+          _renderEffect(() => _setText(x2, _toDisplayString(_for_key0.value) + ": " + _toDisplayString(_for_item0.value) + ": " + _toDisplayString(_for_index0.value)))
+          return n2
+        }, (value, key, idx) => (idx), 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for directive
+  // <div v-for="item in items"></div>
+  `v-for-108` {
+    code =
+      #"""
+      import { createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div>")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.items), (_for_item0) => {
+          const n2 = t0()
+          return n2
+        }, undefined, 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for with index, no key
+  // <div v-for="(item, index) in items"></div>
+  `v-for-109` {
+    code =
+      #"""
+      import { createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div>")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.items), (_for_item0, _for_key0) => {
+          const n2 = t0()
+          return n2
+        }, undefined, 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for with key and index
+  // <div v-for="(value, key, index) in object"></div>
+  `v-for-110` {
+    code =
+      #"""
+      import { createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div>")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.object), (_for_item0, _for_key0, _for_index0) => {
+          const n2 = t0()
+          return n2
+        }, undefined, 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for with of keyword
+  // <div v-for="item of items"></div>
+  `v-for-111` {
+    code =
+      #"""
+      import { createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div>")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.items), (_for_item0) => {
+          const n2 = t0()
+          return n2
+        }, undefined, 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for with destructure
+  // <div v-for="{ id, name } in items" :key="id">{{ name }}</div>
+  `v-for-201` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div> ")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.items), (_for_item0) => {
+          const n2 = t0()
+          const x2 = _txt(n2)
+          _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value.name)))
+          return n2
+        }, ({ id, name }) => (id), 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for with nested destructure
+  // <div v-for="{ user: { name } } in items" :key="name">{{ name }}</div>
+  `v-for-202` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div> ")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.items), (_for_item0) => {
+          const n2 = t0()
+          const x2 = _txt(n2)
+          _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value.user.name)))
+          return n2
+        }, ({ user: { name } }) => (name), 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for with rest
+  // <div v-for="{ id, ...rest } in items" :key="id">{{ rest }}</div>
+  `v-for-203` {
+    code =
+      #"""
+      import { getRestElement as _getRestElement, txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div> ")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.items), (_for_item0) => {
+          const n2 = t0()
+          const x2 = _txt(n2)
+          _renderEffect(() => _setText(x2, _toDisplayString(_getRestElement(_for_item0.value, ["id"]))))
+          return n2
+        }, ({ id, ...rest }) => (id), 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for with destructuring
+  // <div v-for="{ id, name } in items"></div>
+  `v-for-204` {
+    code =
+      #"""
+      import { createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div>")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.items), (_for_item0) => {
+          const n2 = t0()
+          return n2
+        }, undefined, 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for with array destructuring
+  // <div v-for="[a, b] in items"></div>
+  `v-for-205` {
+    code =
+      #"""
+      import { createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div>")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.items), (_for_item0) => {
+          const n2 = t0()
+          return n2
+        }, undefined, 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for with nested destructuring
+  // <div v-for="{ nested: { value } } in items"></div>
+  `v-for-206` {
+    code =
+      #"""
+      import { createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div>")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.items), (_for_item0) => {
+          const n2 = t0()
+          return n2
+        }, undefined, 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for with default value
+  // <div v-for="{ id = 0 } in items"></div>
+  `v-for-207` {
+    code =
+      #"""
+      import { getDefaultValue as _getDefaultValue, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div>")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.items), (_for_item0) => {
+          const n2 = t0()
+          return n2
+        }, undefined, 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for with rest operator
+  // <div v-for="{ id, ...rest } in items"></div>
+  `v-for-208` {
+    code =
+      #"""
+      import { getRestElement as _getRestElement, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div>")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.items), (_for_item0) => {
+          const n2 = t0()
+          return n2
+        }, undefined, 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for range
+  // <div v-for="n in 10" :key="n">{{ n }}</div>
+  `v-for-301` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div> ")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (10), (_for_item0) => {
+          const n2 = t0()
+          const x2 = _txt(n2)
+          _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value)))
+          return n2
+        }, (n) => (n), 12 /* IS_SINGLE_NODE, ONCE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for range with dynamic prop and no children
+  // <div v-for="n in 10" :prop="val" />
+  `v-for-302` {
+    code =
+      #"""
+      import { setProp as _setProp, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div>")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (10), (_for_item0) => {
+          const n2 = t0()
+          _renderEffect(() => _setProp(n2, "prop", _ctx.val))
+          return n2
+        }, undefined, 12 /* IS_SINGLE_NODE, ONCE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for with method call
+  // <div v-for="item in getItems()" :key="item.id">{{ item }}</div>
+  `v-for-303` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div> ")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.getItems()), (_for_item0) => {
+          const n2 = t0()
+          const x2 = _txt(n2)
+          _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value)))
+          return n2
+        }, (item) => (item.id), 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for with computed
+  // <div v-for="item in filteredItems" :key="item.id">{{ item }}</div>
+  `v-for-304` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div> ")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.filteredItems), (_for_item0) => {
+          const n2 = t0()
+          const x2 = _txt(n2)
+          _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value)))
+          return n2
+        }, (item) => (item.id), 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for with filter
+  // <div v-for="item in items.filter(i => i.active)" :key="item.id">{{ item }}</div>
+  `v-for-305` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div> ")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.items.filter(i => i.active)), (_for_item0) => {
+          const n2 = t0()
+          const x2 = _txt(n2)
+          _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value)))
+          return n2
+        }, (item) => (item.id), 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for with nested property
+  // <div v-for="item in state.list.items" :key="item.id">{{ item }}</div>
+  `v-for-306` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div> ")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.state.list.items), (_for_item0) => {
+          const n2 = t0()
+          const x2 = _txt(n2)
+          _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value)))
+          return n2
+        }, (item) => (item.id), 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for over object keys
+  // <div v-for="key in Object.keys(obj)" :key="key">{{ key }}</div>
+  `v-for-307` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div> ")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (Object.keys(_ctx.obj)), (_for_item0) => {
+          const n2 = t0()
+          const x2 = _txt(n2)
+          _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value)))
+          return n2
+        }, (key) => (key), 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for with optional chaining source
+  // <div v-for="item in state.items?.list" :key="item.id">{{ item.name }}</div>
+  `v-for-308` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div> ")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.state.items?.list), (_for_item0) => {
+          const n2 = t0()
+          const x2 = _txt(n2)
+          _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value.name)))
+          return n2
+        }, (item) => (item.id), 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for with range
+  // <div v-for="n in 10"></div>
+  `v-for-309` {
+    code =
+      #"""
+      import { createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div>")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (10), (_for_item0) => {
+          const n2 = t0()
+          return n2
+        }, undefined, 12 /* IS_SINGLE_NODE, ONCE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for with method call, no key
+  // <div v-for="item in getItems()"></div>
+  `v-for-310` {
+    code =
+      #"""
+      import { createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div>")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.getItems()), (_for_item0) => {
+          const n2 = t0()
+          return n2
+        }, undefined, 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for with computed source
+  // <div v-for="item in filteredItems"></div>
+  `v-for-311` {
+    code =
+      #"""
+      import { createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div>")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.filteredItems), (_for_item0) => {
+          const n2 = t0()
+          return n2
+        }, undefined, 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for with chained methods
+  // <div v-for="item in items.filter(x => x.active)"></div>
+  `v-for-312` {
+    code =
+      #"""
+      import { createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div>")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.items.filter(x => x.active)), (_for_item0) => {
+          const n2 = t0()
+          return n2
+        }, undefined, 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for with inline array
+  // <div v-for="item in [1, 2, 3]"></div>
+  `v-for-313` {
+    code =
+      #"""
+      import { createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div>")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => ([1, 2, 3]), (_for_item0) => {
+          const n2 = t0()
+          return n2
+        }, undefined, 12 /* IS_SINGLE_NODE, ONCE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for with inline object
+  // <div v-for="(value, key) in { a: 1, b: 2 }"></div>
+  `v-for-314` {
+    code =
+      #"""
+      import { createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div>")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => ({ a: 1, b: 2 }), (_for_item0, _for_key0) => {
+          const n2 = t0()
+          return n2
+        }, undefined, 12 /* IS_SINGLE_NODE, ONCE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for on template
+  // <template v-for="item in items" :key="item.id"><div>{{ item.a }}</div><div>{{ item.b }}</div></template>
+  `v-for-401` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div> ")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.items), (_for_item0) => {
+          const n2 = t0()
+          const n3 = t0()
+          const x2 = _txt(n2)
+          const x3 = _txt(n3)
+          _renderEffect(() => {
+            const _item = _for_item0.value
+            _setText(x2, _toDisplayString(_item.a))
+            _setText(x3, _toDisplayString(_item.b))
+          })
+          return [n2, n3]
+        }, (item) => (item.id), 64 /* WRAPPED_ROWS */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for on template with nested
+  // <template v-for="item in items" :key="item.id"><span>{{ item }}</span></template>
+  `v-for-402` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<span> ")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.items), (_for_item0) => {
+          const n2 = t0()
+          const x2 = _txt(n2)
+          _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value)))
+          return n2
+        }, (item) => (item.id), 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for on template with index
+  // <template v-for="(item, index) in items" :key="item.id"><div>{{ index }}</div><span>{{ item.name }}</span></template>
+  `v-for-403` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div> ")
+      const t1 = _template("<span> ")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.items), (_for_item0, _for_key0) => {
+          const n2 = t0()
+          const n3 = t1()
+          const x2 = _txt(n2)
+          const x3 = _txt(n3)
+          _renderEffect(() => {
+            _setText(x2, _toDisplayString(_for_key0.value))
+            _setText(x3, _toDisplayString(_for_item0.value.name))
+          })
+          return [n2, n3]
+        }, (item, index) => (item.id), 64 /* WRAPPED_ROWS */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for on template with the item as text
+  // <template v-for="item in items" :key="item.id"><div>{{ item }}</div></template>
+  `v-for-404` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div> ")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.items), (_for_item0) => {
+          const n2 = t0()
+          const x2 = _txt(n2)
+          _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value)))
+          return n2
+        }, (item) => (item.id), 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for on template, no key
+  // <template v-for="item in items"><div>{{ item }}</div></template>
+  `v-for-405` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div> ")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.items), (_for_item0) => {
+          const n2 = t0()
+          const x2 = _txt(n2)
+          _renderEffect(() => _setText(x2, _toDisplayString(_for_item0.value)))
+          return n2
+        }, undefined, 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for with dynamic prop and no children
+  // <div v-for="(_, i) in ary" :prop="val" />
+  `v-for-501` {
+    code =
+      #"""
+      import { setProp as _setProp, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div>")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.ary), (_for_item0, _for_key0) => {
+          const n2 = t0()
+          _renderEffect(() => _setProp(n2, "prop", _ctx.val))
+          return n2
+        }, undefined, 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for on component
+  // <MyComponent v-for="item in items" :key="item.id" :item="item" />
+  `v-for-502` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, createComponentWithFallback as _createComponentWithFallback, createFor as _createFor } from 'vue';
+
+      export function render(_ctx) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+        const n0 = _createFor(() => (_ctx.items), (_for_item0) => {
+          const n2 = _createComponentWithFallback(_component_MyComponent, { item: () => (_for_item0.value) })
+          return n2
+        }, (item) => (item.id), 2 /* IS_COMPONENT */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for on component with content
+  // <MyComponent v-for="item in items" :key="item.id">{{ item.name }}</MyComponent>
+  `v-for-503` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createComponentWithFallback as _createComponentWithFallback, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template(" ")
+
+      export function render(_ctx) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+        const n0 = _createFor(() => (_ctx.items), (_for_item0) => {
+          const n3 = _createComponentWithFallback(_component_MyComponent, null, () => {
+            const n2 = t0()
+            _renderEffect(() => _setText(n2, _toDisplayString(_for_item0.value.name)))
+            return n2
+          })
+          return n3
+        }, (item) => (item.id), 2 /* IS_COMPONENT */)
+        return n0
+      }
+      """#
+  }
+
+  // nested v-for
+  // <div v-for="row in rows" :key="row.id"><span v-for="cell in row.cells" :key="cell.id">{{ cell }}</span></div>
+  `v-for-504` {
+    code =
+      #"""
+      import { setInsertionState as _setInsertionState, txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<span> ")
+      const t1 = _template("<div>")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.rows), (_for_item0) => {
+          const n5 = t1()
+          _setInsertionState(n5)
+          const n2 = _createFor(() => (_for_item0.value.cells), (_for_item1) => {
+            const n4 = t0()
+            const x4 = _txt(n4)
+            _renderEffect(() => _setText(x4, _toDisplayString(_for_item1.value)))
+            return n4
+          }, (cell) => (cell.id), 9 /* FAST_REMOVE, IS_SINGLE_NODE */)
+          return n5
+        }, (row) => (row.id), 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for with v-if
+  // <div v-for="item in items" :key="item.id" v-if="item.active">{{ item.name }}</div>
+  `v-for-601` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createFor as _createFor, createIf as _createIf, template as _template } from 'vue';
+      const t0 = _template("<div> ")
+
+      export function render(_ctx) {
+        const n0 = _createIf(() => (_ctx.item.active), () => {
+          const n2 = _createFor(() => (_ctx.items), (_for_item0) => {
+            const n4 = t0()
+            const x4 = _txt(n4)
+            _renderEffect(() => _setText(x4, _toDisplayString(_for_item0.value.name)))
+            return n4
+          }, (item) => (item.id), 8 /* IS_SINGLE_NODE */)
+          return n2
+        })
+        return n0
+      }
+      """#
+  }
+
+  // template v-for with v-if inside
+  // <template v-for="item in items" :key="item.id"><div v-if="item.show">{{ item.name }}</div></template>
+  `v-for-602` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createIf as _createIf, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div> ")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.items), (_for_item0) => {
+          const n2 = _createIf(() => (_for_item0.value.show), () => {
+            const n4 = t0()
+            const x4 = _txt(n4)
+            _renderEffect(() => _setText(x4, _toDisplayString(_for_item0.value.name)))
+            return n4
+          })
+          return n2
+        }, (item) => (item.id), 80 /* IS_FRAGMENT, WRAPPED_ROWS */)
+        return n0
+      }
+      """#
+  }
+
+  // v-if inside v-for on template
+  // <template v-for="item in items" :key="item.id"><div v-if="item.show">{{ item }}</div></template>
+  `v-for-603` {
+    code =
+      #"""
+      import { txt as _txt, toDisplayString as _toDisplayString, setText as _setText, renderEffect as _renderEffect, createIf as _createIf, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div> ")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.items), (_for_item0) => {
+          const n2 = _createIf(() => (_for_item0.value.show), () => {
+            const n4 = t0()
+            const x4 = _txt(n4)
+            _renderEffect(() => _setText(x4, _toDisplayString(_for_item0.value)))
+            return n4
+          })
+          return n2
+        }, (item) => (item.id), 80 /* IS_FRAGMENT, WRAPPED_ROWS */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for with key attribute
+  // <div v-for="item in items" :key="item.id"></div>
+  `v-for-701` {
+    code =
+      #"""
+      import { createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div>")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.items), (_for_item0) => {
+          const n2 = t0()
+          return n2
+        }, (item) => (item.id), 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for with static key
+  // <div v-for="item in items" key="static"></div>
+  `v-for-702` {
+    code =
+      #"""
+      import { setBlockKey as _setBlockKey, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div>")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.items), (_for_item0) => {
+          const n2 = t0()
+          _setBlockKey(n2, "static")
+          return n2
+        }, (item) => ("static"), 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for template key placement
+  // <template v-for="item in items" :key="item.id"><div></div></template>
+  `v-for-703` {
+    code =
+      #"""
+      import { createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div>")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.items), (_for_item0) => {
+          const n2 = t0()
+          return n2
+        }, (item) => (item.id), 8 /* IS_SINGLE_NODE */)
+        return n0
+      }
+      """#
+  }
+
+  // v-for missing expression
+  // <div v-for></div>
+  `v-for-901` {
+    errors {
+      new {
+        code = "X_V_FOR_NO_EXPRESSION"
+        message = "v-for is missing expression."
+        start = 5
+        end = 10
+      }
+    }
+  }
+
+  // v-for malformed expression
+  // <div v-for="item"></div>
+  `v-for-902` {
+    errors {
+      new {
+        code = "X_V_FOR_MALFORMED_EXPRESSION"
+        message = "v-for has invalid expression."
+        start = 5
+        end = 17
+      }
+    }
+  }
+
+  // v-for missing in/of
+  // <div v-for="item items"></div>
+  `v-for-903` {
+    errors {
+      new {
+        code = "X_V_FOR_MALFORMED_EXPRESSION"
+        message = "v-for has invalid expression."
+        start = 5
+        end = 23
+      }
+    }
+  }
+
+  // v-for missing alias
+  // <div v-for="in items"></div>
+  `v-for-904` {
+    errors {
+      new {
+        code = "X_V_FOR_MALFORMED_EXPRESSION"
+        message = "v-for has invalid expression."
+        start = 5
+        end = 21
+      }
+    }
+  }
+
+  // v-for missing iterator
+  // <div v-for="item in"></div>
+  `v-for-905` {
+    errors {
+      new {
+        code = "X_V_FOR_MALFORMED_EXPRESSION"
+        message = "v-for has invalid expression."
+        start = 5
+        end = 20
+      }
+    }
+  }
+
+  // v-for with string default value
+  // <div v-for="{ id, name = "default" } in items" :key="id">{{ name }}</div>
+  `v-for-906` {
+    errors {
+      new {
+        code = "UNEXPECTED_CHARACTER_IN_ATTRIBUTE_NAME"
+        message = #"Attribute name cannot contain U+0022 ("), U+0027 ('), and U+003C (<)."#
+        start = 33
+        end = 33
+      }
+      new {
+        code = "UNEXPECTED_CHARACTER_IN_ATTRIBUTE_NAME"
+        message = #"Attribute name cannot contain U+0022 ("), U+0027 ('), and U+003C (<)."#
+        start = 45
+        end = 45
+      }
+      new {
+        code = "X_V_FOR_MALFORMED_EXPRESSION"
+        message = "v-for has invalid expression."
+        start = 5
+        end = 26
+      }
+    }
+  }
+
+  // v-for template key on child
+  // <template v-for="item in items"><div :key="item.id"></div></template>
+  `v-for-907` {
+    code =
+      #"""
+      import { createKeyedFragment as _createKeyedFragment, createFor as _createFor, template as _template } from 'vue';
+      const t0 = _template("<div>")
+
+      export function render(_ctx) {
+        const n0 = _createFor(() => (_ctx.items), (_for_item0) => {
+          const n2 = _createKeyedFragment(() => (_for_item0.value.id), () => {
+            const n3 = t0()
+            return n3
+          })
+          return n2
+        }, undefined, 16 /* IS_FRAGMENT */)
+        return n0
+      }
+      """#
+  }
+}

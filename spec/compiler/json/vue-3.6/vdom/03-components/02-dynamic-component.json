@@ -1,0 +1,98 @@
+[
+  {
+    "id": "dynamic-component-101",
+    "group": "The is prop",
+    "name": "dynamic component",
+    "input": "<component :is=\"currentComponent\" />",
+    "errors": [],
+    "code": "import { resolveDynamicComponent as _resolveDynamicComponent, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createBlock(_resolveDynamicComponent(_ctx.currentComponent)))\n}"
+  },
+  {
+    "id": "dynamic-component-102",
+    "group": "The is prop",
+    "name": "dynamic component with static is",
+    "input": "<component is=\"MyComponent\" />",
+    "errors": [],
+    "code": "import { resolveDynamicComponent as _resolveDynamicComponent, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createBlock(_resolveDynamicComponent(\"MyComponent\")))\n}"
+  },
+  {
+    "id": "dynamic-component-103",
+    "group": "The is prop",
+    "name": "dynamic component with binding",
+    "input": "<component :is=\"foo\" />",
+    "errors": [],
+    "code": "import { resolveDynamicComponent as _resolveDynamicComponent, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createBlock(_resolveDynamicComponent(_ctx.foo)))\n}"
+  },
+  {
+    "id": "dynamic-component-104",
+    "group": "The is prop",
+    "name": "dynamic component with string literal",
+    "input": "<component :is=\"'div'\" />",
+    "errors": [],
+    "code": "import { resolveDynamicComponent as _resolveDynamicComponent, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createBlock(_resolveDynamicComponent('div')))\n}"
+  },
+  {
+    "id": "dynamic-component-105",
+    "group": "The is prop",
+    "name": "dynamic component with ternary",
+    "input": "<component :is=\"ok ? A : B\" />",
+    "errors": [],
+    "code": "import { resolveDynamicComponent as _resolveDynamicComponent, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createBlock(_resolveDynamicComponent(_ctx.ok ? _ctx.A : _ctx.B)))\n}"
+  },
+  {
+    "id": "dynamic-component-106",
+    "group": "The is prop",
+    "name": "dynamic component is shorthand kebab",
+    "input": "<component :is=\"my-comp\" />",
+    "errors": [],
+    "code": "import { resolveDynamicComponent as _resolveDynamicComponent, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createBlock(_resolveDynamicComponent(_ctx.my-_ctx.comp)))\n}"
+  },
+  {
+    "id": "dynamic-component-201",
+    "group": "Props and children",
+    "name": "dynamic component with props",
+    "input": "<component :is=\"current\" :msg=\"message\" />",
+    "errors": [],
+    "code": "import { resolveDynamicComponent as _resolveDynamicComponent, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createBlock(_resolveDynamicComponent(_ctx.current), { msg: _ctx.message }, null, 8 /* PROPS */, [\"msg\"]))\n}"
+  },
+  {
+    "id": "dynamic-component-202",
+    "group": "Props and children",
+    "name": "dynamic component with class and id",
+    "input": "<component :is=\"foo\" class=\"x\" :id=\"id\" />",
+    "errors": [],
+    "code": "import { resolveDynamicComponent as _resolveDynamicComponent, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createBlock(_resolveDynamicComponent(_ctx.foo), {\n    class: \"x\",\n    id: _ctx.id\n  }, null, 8 /* PROPS */, [\"id\"]))\n}"
+  },
+  {
+    "id": "dynamic-component-203",
+    "group": "Props and children",
+    "name": "dynamic component with children",
+    "input": "<component :is=\"foo\"><span>hi</span></component>",
+    "errors": [],
+    "code": "import { createElementVNode as _createElementVNode, resolveDynamicComponent as _resolveDynamicComponent, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createBlock(_resolveDynamicComponent(_ctx.foo), null, {\n    default: _withCtx(() => [\n      _createElementVNode(\"span\", null, \"hi\")\n    ]),\n    _: 1 /* STABLE */\n  }))\n}"
+  },
+  {
+    "id": "dynamic-component-204",
+    "group": "Props and children",
+    "name": "nested dynamic component",
+    "input": "<div><component :is=\"foo\" /></div>",
+    "errors": [],
+    "code": "import { resolveDynamicComponent as _resolveDynamicComponent, openBlock as _openBlock, createBlock as _createBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    (_openBlock(), _createBlock(_resolveDynamicComponent(_ctx.foo)))\n  ]))\n}"
+  },
+  {
+    "id": "dynamic-component-205",
+    "group": "Props and children",
+    "name": "dynamic component with slot content",
+    "input": "<component :is=\"tab\"><template #header>H</template></component>",
+    "errors": [],
+    "code": "import { createTextVNode as _createTextVNode, resolveDynamicComponent as _resolveDynamicComponent, withCtx as _withCtx, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createBlock(_resolveDynamicComponent(_ctx.tab), null, {\n    header: _withCtx(() => [\n      _createTextVNode(\"H\")\n    ]),\n    _: 1 /* STABLE */\n  }))\n}"
+  },
+  {
+    "id": "dynamic-component-206",
+    "group": "Props and children",
+    "name": "dynamic component with v-bind object",
+    "input": "<component :is=\"foo\" v-bind=\"attrs\" />",
+    "errors": [],
+    "code": "import { resolveDynamicComponent as _resolveDynamicComponent, normalizeProps as _normalizeProps, guardReactiveProps as _guardReactiveProps, openBlock as _openBlock, createBlock as _createBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createBlock(_resolveDynamicComponent(_ctx.foo), _normalizeProps(_guardReactiveProps(_ctx.attrs)), null, 16 /* FULL_PROPS */))\n}"
+  }
+]

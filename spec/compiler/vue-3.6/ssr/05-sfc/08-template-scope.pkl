@@ -1,0 +1,68 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../vue-3.5/ssr/05-sfc/08-template-scope.pkl"
+
+results {
+  // button component with a typed handler
+  `template-scope-302` = new Dynamic {
+    code =
+      #"""
+      import { defineComponent as _defineComponent } from 'vue'
+      import { mergeProps as _mergeProps } from "vue"
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      import { computed } from 'vue';
+
+      interface GuidanceProgressFormInput {
+        progressLap: number;
+        originalProgressLap: number;
+        progressUnit: { value: string };
+      }
+
+      interface Props {
+        guidanceProgress: GuidanceProgressFormInput;
+        disabled?: boolean;
+        readonly?: boolean;
+      }
+
+      export default /*@__PURE__*/_defineComponent({
+        __name: 'test',
+        __ssrInlineRender: true,
+        props: {
+          guidanceProgress: { type: Object, required: true },
+          disabled: { type: Boolean, required: false },
+          readonly: { type: Boolean, required: false }
+        },
+        setup(__props: any) {
+
+      const props = __props;
+
+      const lapClass = computed(() => `lap-${props.guidanceProgress.progressLap}`);
+      const isChangedProgressLap = computed(
+        () => props.guidanceProgress.progressLap !== props.guidanceProgress.originalProgressLap
+      );
+
+      return (_ctx: any,_push: any,_parent: any,_attrs: any) => {
+        _push(`<button${
+          _ssrRenderAttrs(_mergeProps({
+            class: [{ disabled: __props.disabled }, lapClass.value],
+            disabled: __props.disabled
+          }, _attrs))
+        }>${
+          _ssrInterpolate(__props.guidanceProgress.progressUnit.value)
+        }</button>`)
+      }
+      }
+
+      })
+      """#
+    bindings {
+      guidanceProgress = "props"
+      disabled = "props"
+      readonly = "props"
+      computed = "setup-const"
+      props = "setup-reactive-const"
+      lapClass = "setup-ref"
+      isChangedProgressLap = "setup-ref"
+    }
+  }
+}

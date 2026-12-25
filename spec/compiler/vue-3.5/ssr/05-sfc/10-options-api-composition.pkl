@@ -1,0 +1,582 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/05-sfc/10-options-api-composition.pkl")
+
+results {
+  // local component registration
+  `options-api-composition-101` {
+    code =
+      """
+
+      import ChildComp from './Child.vue'
+
+      export default {
+        components: { ChildComp }
+      }
+
+      """
+    bindings {
+    }
+    render =
+      #"""
+      import { resolveComponent as _resolveComponent } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_ChildComp = _resolveComponent("ChildComp")
+
+        _push(_ssrRenderComponent(_component_ChildComp, _attrs, null, _parent))
+      }
+      """#
+  }
+
+  // local custom directive
+  `options-api-composition-102` {
+    code =
+      """
+
+      export default {
+        directives: {
+          focus: {
+            mounted(el) {
+              el.focus()
+            }
+          }
+        }
+      }
+
+      """
+    bindings {
+    }
+    render =
+      #"""
+      import { resolveDirective as _resolveDirective, mergeProps as _mergeProps } from "vue"
+      import { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _directive_focus = _resolveDirective("focus")
+
+        _push(`<input${_ssrRenderAttrs(_mergeProps(_attrs, _ssrGetDirectiveProps(_ctx, _directive_focus)))}>`)
+      }
+      """#
+  }
+
+  // named and scoped slots in child
+  `options-api-composition-103` {
+    code =
+      """
+
+      import Layout from './Layout.vue'
+
+      export default {
+        components: { Layout },
+        data() {
+          return { items: ['a', 'b'] }
+        }
+      }
+
+      """
+    bindings {
+      items = "data"
+    }
+    render =
+      #"""
+      import { resolveComponent as _resolveComponent, withCtx as _withCtx, createVNode as _createVNode, toDisplayString as _toDisplayString } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_Layout = _resolveComponent("Layout")
+
+        _push(_ssrRenderComponent(_component_Layout, _attrs, {
+          header: _withCtx((_, _push, _parent, _scopeId) => {
+            if (_push) {
+              _push(`<h1${_scopeId}>Title</h1>`)
+            } else {
+              return [
+                _createVNode("h1", null, "Title")
+              ]
+            }
+          }),
+          default: _withCtx(({ item }, _push, _parent, _scopeId) => {
+            if (_push) {
+              _push(`<span${
+                _scopeId
+              }>${
+                _ssrInterpolate(item)
+              }</span>`)
+            } else {
+              return [
+                _createVNode("span", null, _toDisplayString(item), 1 /* TEXT */)
+              ]
+            }
+          }),
+          _: 1 /* STABLE */
+        }, _parent))
+      }
+      """#
+  }
+
+  // dynamic component is binding
+  `options-api-composition-104` {
+    code =
+      """
+
+      import Foo from './Foo.vue'
+      import Bar from './Bar.vue'
+
+      export default {
+        components: { Foo, Bar },
+        data() {
+          return { current: 'Foo' }
+        }
+      }
+
+      """
+    bindings {
+      current = "data"
+    }
+    render =
+      #"""
+      import { resolveDynamicComponent as _resolveDynamicComponent, createVNode as _createVNode } from "vue"
+      import { ssrRenderVNode as _ssrRenderVNode } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _ssrRenderVNode(_push, _createVNode(_resolveDynamicComponent(_ctx.current), _attrs, null), _parent)
+      }
+      """#
+  }
+
+  // keep alive wrapping dynamic component
+  `options-api-composition-105` {
+    code =
+      """
+
+      export default {
+        data() {
+          return { view: 'home' }
+        }
+      }
+
+      """
+    bindings {
+      view = "data"
+    }
+    render =
+      #"""
+      import { resolveDynamicComponent as _resolveDynamicComponent, createVNode as _createVNode } from "vue"
+      import { ssrRenderVNode as _ssrRenderVNode } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _ssrRenderVNode(_push, _createVNode(_resolveDynamicComponent(_ctx.view), _attrs, null), _parent)
+      }
+      """#
+  }
+
+  // v-model on component
+  `options-api-composition-106` {
+    code =
+      """
+
+      import TextField from './TextField.vue'
+
+      export default {
+        components: { TextField },
+        data() {
+          return { name: '' }
+        }
+      }
+
+      """
+    bindings {
+      name = "data"
+    }
+    render =
+      #"""
+      import { resolveComponent as _resolveComponent, mergeProps as _mergeProps } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_TextField = _resolveComponent("TextField")
+
+        _push(_ssrRenderComponent(_component_TextField, _mergeProps({
+          modelValue: _ctx.name,
+          "onUpdate:modelValue": $event => ((_ctx.name) = $event)
+        }, _attrs), null, _parent))
+      }
+      """#
+  }
+
+  // recursive self component
+  `options-api-composition-107` {
+    code =
+      """
+
+      export default {
+        name: 'TreeNode',
+        props: ['node']
+      }
+
+      """
+    bindings {
+      node = "props"
+    }
+    render =
+      #"""
+      import { resolveComponent as _resolveComponent } from "vue"
+      import { ssrRenderComponent as _ssrRenderComponent, ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate, ssrRenderList as _ssrRenderList } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _component_TreeNode = _resolveComponent("TreeNode")
+
+        _push(`<li${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(_ctx.node.label)
+        } `)
+        if (_ctx.node.children) {
+          _push(`<ul><!--[-->`)
+          _ssrRenderList(_ctx.node.children, (child) => {
+            _push(_ssrRenderComponent(_component_TreeNode, {
+              key: child.id,
+              node: child
+            }, null, _parent))
+          })
+          _push(`<!--]--></ul>`)
+        } else {
+          _push(`<!---->`)
+        }
+        _push(`</li>`)
+      }
+      """#
+  }
+
+  // directive with full hooks
+  `options-api-composition-108` {
+    code =
+      """
+
+      export default {
+        directives: {
+          color: {
+            mounted(el, binding) {
+              el.style.color = binding.value
+            },
+            updated(el, binding) {
+              el.style.color = binding.value
+            }
+          }
+        },
+        data() {
+          return { tint: 'red' }
+        }
+      }
+
+      """
+    bindings {
+      tint = "data"
+    }
+    render =
+      #"""
+      import { resolveDirective as _resolveDirective, mergeProps as _mergeProps } from "vue"
+      import { ssrGetDirectiveProps as _ssrGetDirectiveProps, ssrRenderAttrs as _ssrRenderAttrs } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        const _directive_color = _resolveDirective("color")
+
+        _push(`<p${_ssrRenderAttrs(_mergeProps(_attrs, _ssrGetDirectiveProps(_ctx, _directive_color, _ctx.tint)))}>text</p>`)
+      }
+      """#
+  }
+
+  // mixins
+  `options-api-composition-201` {
+    code =
+      """
+
+      import { loggerMixin } from './mixins.js'
+
+      export default {
+        mixins: [loggerMixin],
+        data() {
+          return { local: 1 }
+        }
+      }
+
+      """
+    bindings {
+      `local` = "data"
+    }
+    render =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(_ctx.local)
+        } ${
+          _ssrInterpolate(_ctx.sharedValue)
+        }</div>`)
+      }
+      """#
+  }
+
+  // extends base component
+  `options-api-composition-202` {
+    code =
+      """
+
+      import Base from './Base.vue'
+
+      export default {
+        extends: Base,
+        data() {
+          return { extra: true }
+        }
+      }
+
+      """
+    bindings {
+      extra = "data"
+    }
+    render =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(_ctx.extra)
+        }</div>`)
+      }
+      """#
+  }
+
+  // provide and inject
+  `options-api-composition-203` {
+    code =
+      """
+
+      export default {
+        provide() {
+          return { theme: this.theme }
+        },
+        inject: {
+          parentTheme: { from: 'theme', default: 'light' }
+        },
+        data() {
+          return { theme: 'dark' }
+        }
+      }
+
+      """
+    bindings {
+      parentTheme = "options"
+      theme = "data"
+    }
+    render =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(_ctx.parentTheme)
+        }</div>`)
+      }
+      """#
+  }
+
+  // inject array form
+  `options-api-composition-204` {
+    code =
+      """
+
+      export default {
+        inject: ['theme', 'locale']
+      }
+
+      """
+    bindings {
+      theme = "options"
+      locale = "options"
+    }
+    render =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(_ctx.theme)
+        } ${
+          _ssrInterpolate(_ctx.locale)
+        }</div>`)
+      }
+      """#
+  }
+
+  // mixins and extends combined
+  `options-api-composition-205` {
+    code =
+      """
+
+      import Base from './Base.vue'
+      import { sharedMixin } from './mixins.js'
+
+      export default {
+        extends: Base,
+        mixins: [sharedMixin],
+        data() {
+          return { own: true }
+        }
+      }
+
+      """
+    bindings {
+      own = "data"
+    }
+    render =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(_ctx.own)
+        }</div>`)
+      }
+      """#
+  }
+
+  // setup function with options api
+  `options-api-composition-301` {
+    code =
+      """
+
+      import { ref } from 'vue'
+
+      export default {
+        data() {
+          return { fromData: 'data' }
+        },
+        setup() {
+          const fromSetup = ref('setup')
+          return { fromSetup }
+        }
+      }
+
+      """
+    bindings {
+      fromData = "data"
+      fromSetup = "setup-maybe-ref"
+    }
+    render =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(_ctx.fromSetup)
+        } ${
+          _ssrInterpolate(_ctx.fromData)
+        }</div>`)
+      }
+      """#
+  }
+
+  // render function no template
+  `options-api-composition-302` {
+    code =
+      """
+
+      import { h } from 'vue'
+
+      export default {
+        data() {
+          return { msg: 'hello' }
+        },
+        render() {
+          return h('div', this.msg)
+        }
+      }
+
+      """
+    bindings {
+      msg = "data"
+    }
+  }
+
+  // define component options api ts
+  `options-api-composition-303` {
+    code =
+      """
+
+      import { defineComponent } from 'vue'
+
+      export default defineComponent({
+        data() {
+          return { count: 0 as number }
+        },
+        computed: {
+          doubled(): number {
+            return this.count * 2
+          }
+        }
+      })
+
+      """
+    bindings {
+    }
+    render =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(_ctx.doubled)
+        }</div>`)
+      }
+      """#
+  }
+
+  // async setup in options api
+  `options-api-composition-304` {
+    code =
+      """
+
+      export default {
+        async setup() {
+          const data = await Promise.resolve({ title: 'Hello' })
+          return { data }
+        }
+      }
+
+      """
+    bindings {
+      data = "setup-maybe-ref"
+    }
+    render =
+      #"""
+      import { ssrRenderAttrs as _ssrRenderAttrs, ssrInterpolate as _ssrInterpolate } from "vue/server-renderer"
+
+      export function ssrRender(_ctx, _push, _parent, _attrs) {
+        _push(`<div${
+          _ssrRenderAttrs(_attrs)
+        }>${
+          _ssrInterpolate(_ctx.data.title)
+        }</div>`)
+      }
+      """#
+  }
+}

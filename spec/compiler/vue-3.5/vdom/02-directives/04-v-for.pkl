@@ -1,0 +1,897 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/02-directives/04-v-for.pkl")
+
+results {
+  // v-for with key
+  // <div v-for="item in items" :key="item.id">{{ item.name }}</div>
+  `v-for-101` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item) => {
+          return (_openBlock(), _createElementBlock("div", {
+            key: item.id
+          }, _toDisplayString(item.name), 1 /* TEXT */))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for with index
+  // <div v-for="(item, index) in items" :key="index">{{ index }}: {{ item }}</div>
+  `v-for-102` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item, index) => {
+          return (_openBlock(), _createElementBlock("div", { key: index }, _toDisplayString(index) + ": " + _toDisplayString(item), 1 /* TEXT */))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for object
+  // <div v-for="(value, key) in obj" :key="key">{{ key }}: {{ value }}</div>
+  `v-for-103` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.obj, (value, key) => {
+          return (_openBlock(), _createElementBlock("div", { key: key }, _toDisplayString(key) + ": " + _toDisplayString(value), 1 /* TEXT */))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for object with index
+  // <div v-for="(value, key, index) in obj" :key="index">{{ index }}. {{ key }}: {{ value }}</div>
+  `v-for-104` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.obj, (value, key, index) => {
+          return (_openBlock(), _createElementBlock("div", { key: index }, _toDisplayString(index) + ". " + _toDisplayString(key) + ": " + _toDisplayString(value), 1 /* TEXT */))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for of array
+  // <div v-for="item of items" :key="item">{{ item }}</div>
+  `v-for-105` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item) => {
+          return (_openBlock(), _createElementBlock("div", { key: item }, _toDisplayString(item), 1 /* TEXT */))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for of with index
+  // <div v-for="(item, i) of items" :key="i">{{ item }}</div>
+  `v-for-106` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item, i) => {
+          return (_openBlock(), _createElementBlock("div", { key: i }, _toDisplayString(item), 1 /* TEXT */))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for object with index in the text
+  // <div v-for="(value, key, idx) in obj" :key="idx">{{ key }}: {{ value }}: {{ idx }}</div>
+  `v-for-107` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.obj, (value, key, idx) => {
+          return (_openBlock(), _createElementBlock("div", { key: idx }, _toDisplayString(key) + ": " + _toDisplayString(value) + ": " + _toDisplayString(idx), 1 /* TEXT */))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for directive
+  // <div v-for="item in items"></div>
+  `v-for-108` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item) => {
+          return (_openBlock(), _createElementBlock("div"))
+        }), 256 /* UNKEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for with index, no key
+  // <div v-for="(item, index) in items"></div>
+  `v-for-109` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item, index) => {
+          return (_openBlock(), _createElementBlock("div"))
+        }), 256 /* UNKEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for with key and index
+  // <div v-for="(value, key, index) in object"></div>
+  `v-for-110` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.object, (value, key, index) => {
+          return (_openBlock(), _createElementBlock("div"))
+        }), 256 /* UNKEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for with of keyword
+  // <div v-for="item of items"></div>
+  `v-for-111` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item) => {
+          return (_openBlock(), _createElementBlock("div"))
+        }), 256 /* UNKEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for with destructure
+  // <div v-for="{ id, name } in items" :key="id">{{ name }}</div>
+  `v-for-201` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, ({ id, name }) => {
+          return (_openBlock(), _createElementBlock("div", { key: id }, _toDisplayString(name), 1 /* TEXT */))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for with nested destructure
+  // <div v-for="{ user: { name } } in items" :key="name">{{ name }}</div>
+  `v-for-202` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, ({ user: { name } }) => {
+          return (_openBlock(), _createElementBlock("div", { key: name }, _toDisplayString(name), 1 /* TEXT */))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for with rest
+  // <div v-for="{ id, ...rest } in items" :key="id">{{ rest }}</div>
+  `v-for-203` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, ({ id, ...rest }) => {
+          return (_openBlock(), _createElementBlock("div", { key: id }, _toDisplayString(rest), 1 /* TEXT */))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for with destructuring
+  // <div v-for="{ id, name } in items"></div>
+  `v-for-204` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, ({ id, name }) => {
+          return (_openBlock(), _createElementBlock("div"))
+        }), 256 /* UNKEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for with array destructuring
+  // <div v-for="[a, b] in items"></div>
+  `v-for-205` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, ([a, b]) => {
+          return (_openBlock(), _createElementBlock("div"))
+        }), 256 /* UNKEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for with nested destructuring
+  // <div v-for="{ nested: { value } } in items"></div>
+  `v-for-206` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, ({ nested: { value } }) => {
+          return (_openBlock(), _createElementBlock("div"))
+        }), 256 /* UNKEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for with default value
+  // <div v-for="{ id = 0 } in items"></div>
+  `v-for-207` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, ({ id = 0 }) => {
+          return (_openBlock(), _createElementBlock("div"))
+        }), 256 /* UNKEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for with rest operator
+  // <div v-for="{ id, ...rest } in items"></div>
+  `v-for-208` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, ({ id, ...rest }) => {
+          return (_openBlock(), _createElementBlock("div"))
+        }), 256 /* UNKEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for range
+  // <div v-for="n in 10" :key="n">{{ n }}</div>
+  `v-for-301` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString, createElementVNode as _createElementVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, _renderList(10, (n) => {
+          return _createElementVNode("div", { key: n }, _toDisplayString(n), 1 /* TEXT */)
+        }), 64 /* STABLE_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for range with dynamic prop and no children
+  // <div v-for="n in 10" :prop="val" />
+  `v-for-302` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, createElementVNode as _createElementVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, _renderList(10, (n) => {
+          return _createElementVNode("div", { prop: _ctx.val }, null, 8 /* PROPS */, ["prop"])
+        }), 64 /* STABLE_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for with method call
+  // <div v-for="item in getItems()" :key="item.id">{{ item }}</div>
+  `v-for-303` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.getItems(), (item) => {
+          return (_openBlock(), _createElementBlock("div", {
+            key: item.id
+          }, _toDisplayString(item), 1 /* TEXT */))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for with computed
+  // <div v-for="item in filteredItems" :key="item.id">{{ item }}</div>
+  `v-for-304` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.filteredItems, (item) => {
+          return (_openBlock(), _createElementBlock("div", {
+            key: item.id
+          }, _toDisplayString(item), 1 /* TEXT */))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for with filter
+  // <div v-for="item in items.filter(i => i.active)" :key="item.id">{{ item }}</div>
+  `v-for-305` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items.filter(i => i.active), (item) => {
+          return (_openBlock(), _createElementBlock("div", {
+            key: item.id
+          }, _toDisplayString(item), 1 /* TEXT */))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for with nested property
+  // <div v-for="item in state.list.items" :key="item.id">{{ item }}</div>
+  `v-for-306` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.state.list.items, (item) => {
+          return (_openBlock(), _createElementBlock("div", {
+            key: item.id
+          }, _toDisplayString(item), 1 /* TEXT */))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for over object keys
+  // <div v-for="key in Object.keys(obj)" :key="key">{{ key }}</div>
+  `v-for-307` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(Object.keys(_ctx.obj), (key) => {
+          return (_openBlock(), _createElementBlock("div", { key: key }, _toDisplayString(key), 1 /* TEXT */))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for with optional chaining source
+  // <div v-for="item in state.items?.list" :key="item.id">{{ item.name }}</div>
+  `v-for-308` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.state.items?.list, (item) => {
+          return (_openBlock(), _createElementBlock("div", {
+            key: item.id
+          }, _toDisplayString(item.name), 1 /* TEXT */))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for with range
+  // <div v-for="n in 10"></div>
+  `v-for-309` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, createElementVNode as _createElementVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, _renderList(10, (n) => {
+          return _createElementVNode("div")
+        }), 64 /* STABLE_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for with method call, no key
+  // <div v-for="item in getItems()"></div>
+  `v-for-310` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.getItems(), (item) => {
+          return (_openBlock(), _createElementBlock("div"))
+        }), 256 /* UNKEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for with computed source
+  // <div v-for="item in filteredItems"></div>
+  `v-for-311` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.filteredItems, (item) => {
+          return (_openBlock(), _createElementBlock("div"))
+        }), 256 /* UNKEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for with chained methods
+  // <div v-for="item in items.filter(x => x.active)"></div>
+  `v-for-312` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items.filter(x => x.active), (item) => {
+          return (_openBlock(), _createElementBlock("div"))
+        }), 256 /* UNKEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for with inline array
+  // <div v-for="item in [1, 2, 3]"></div>
+  `v-for-313` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, createElementVNode as _createElementVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, _renderList([1, 2, 3], (item) => {
+          return _createElementVNode("div")
+        }), 64 /* STABLE_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for with inline object
+  // <div v-for="(value, key) in { a: 1, b: 2 }"></div>
+  `v-for-314` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, createElementVNode as _createElementVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(), _createElementBlock(_Fragment, null, _renderList({ a: 1, b: 2 }, (value, key) => {
+          return _createElementVNode("div")
+        }), 64 /* STABLE_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for on template
+  // <template v-for="item in items" :key="item.id"><div>{{ item.a }}</div><div>{{ item.b }}</div></template>
+  `v-for-401` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString, createElementVNode as _createElementVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item) => {
+          return (_openBlock(), _createElementBlock(_Fragment, {
+            key: item.id
+          }, [
+            _createElementVNode("div", null, _toDisplayString(item.a), 1 /* TEXT */),
+            _createElementVNode("div", null, _toDisplayString(item.b), 1 /* TEXT */)
+          ], 64 /* STABLE_FRAGMENT */))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for on template with nested
+  // <template v-for="item in items" :key="item.id"><span>{{ item }}</span></template>
+  `v-for-402` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item) => {
+          return (_openBlock(), _createElementBlock("span", {
+            key: item.id
+          }, _toDisplayString(item), 1 /* TEXT */))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for on template with index
+  // <template v-for="(item, index) in items" :key="item.id"><div>{{ index }}</div><span>{{ item.name }}</span></template>
+  `v-for-403` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString, createElementVNode as _createElementVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item, index) => {
+          return (_openBlock(), _createElementBlock(_Fragment, {
+            key: item.id
+          }, [
+            _createElementVNode("div", null, _toDisplayString(index), 1 /* TEXT */),
+            _createElementVNode("span", null, _toDisplayString(item.name), 1 /* TEXT */)
+          ], 64 /* STABLE_FRAGMENT */))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for on template with the item as text
+  // <template v-for="item in items" :key="item.id"><div>{{ item }}</div></template>
+  `v-for-404` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item) => {
+          return (_openBlock(), _createElementBlock("div", {
+            key: item.id
+          }, _toDisplayString(item), 1 /* TEXT */))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for on template, no key
+  // <template v-for="item in items"><div>{{ item }}</div></template>
+  `v-for-405` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item) => {
+          return (_openBlock(), _createElementBlock("div", null, _toDisplayString(item), 1 /* TEXT */))
+        }), 256 /* UNKEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for with dynamic prop and no children
+  // <div v-for="(_, i) in ary" :prop="val" />
+  `v-for-501` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.ary, (_, i) => {
+          return (_openBlock(), _createElementBlock("div", { prop: _ctx.val }, null, 8 /* PROPS */, ["prop"]))
+        }), 256 /* UNKEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for on component
+  // <MyComponent v-for="item in items" :key="item.id" :item="item" />
+  `v-for-502` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, resolveComponent as _resolveComponent, createBlock as _createBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item) => {
+          return (_openBlock(), _createBlock(_component_MyComponent, {
+            key: item.id,
+            item: item
+          }, null, 8 /* PROPS */, ["item"]))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for on component with content
+  // <MyComponent v-for="item in items" :key="item.id">{{ item.name }}</MyComponent>
+  `v-for-503` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString, createTextVNode as _createTextVNode, resolveComponent as _resolveComponent, withCtx as _withCtx, createBlock as _createBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _component_MyComponent = _resolveComponent("MyComponent")
+
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item) => {
+          return (_openBlock(), _createBlock(_component_MyComponent, {
+            key: item.id
+          }, {
+            default: _withCtx(() => [
+              _createTextVNode(_toDisplayString(item.name), 1 /* TEXT */)
+            ]),
+            _: 2 /* DYNAMIC */
+          }, 1024 /* DYNAMIC_SLOTS */))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // nested v-for
+  // <div v-for="row in rows" :key="row.id"><span v-for="cell in row.cells" :key="cell.id">{{ cell }}</span></div>
+  `v-for-504` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.rows, (row) => {
+          return (_openBlock(), _createElementBlock("div", {
+            key: row.id
+          }, [
+            (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(row.cells, (cell) => {
+              return (_openBlock(), _createElementBlock("span", {
+                key: cell.id
+              }, _toDisplayString(cell), 1 /* TEXT */))
+            }), 128 /* KEYED_FRAGMENT */))
+          ]))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for with v-if
+  // <div v-for="item in items" :key="item.id" v-if="item.active">{{ item.name }}</div>
+  `v-for-601` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_ctx.item.active)
+          ? (_openBlock(true), _createElementBlock(_Fragment, { key: 0 }, _renderList(_ctx.items, (item) => {
+              return (_openBlock(), _createElementBlock("div", {
+                key: item.id
+              }, _toDisplayString(item.name), 1 /* TEXT */))
+            }), 128 /* KEYED_FRAGMENT */))
+          : _createCommentVNode("v-if", true)
+      }
+      """#
+  }
+
+  // template v-for with v-if inside
+  // <template v-for="item in items" :key="item.id"><div v-if="item.show">{{ item.name }}</div></template>
+  `v-for-602` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item) => {
+          return (_openBlock(), _createElementBlock(_Fragment, {
+            key: item.id
+          }, [
+            (item.show)
+              ? (_openBlock(), _createElementBlock("div", { key: 0 }, _toDisplayString(item.name), 1 /* TEXT */))
+              : _createCommentVNode("v-if", true)
+          ], 64 /* STABLE_FRAGMENT */))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-if inside v-for on template
+  // <template v-for="item in items" :key="item.id"><div v-if="item.show">{{ item }}</div></template>
+  `v-for-603` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item) => {
+          return (_openBlock(), _createElementBlock(_Fragment, {
+            key: item.id
+          }, [
+            (item.show)
+              ? (_openBlock(), _createElementBlock("div", { key: 0 }, _toDisplayString(item), 1 /* TEXT */))
+              : _createCommentVNode("v-if", true)
+          ], 64 /* STABLE_FRAGMENT */))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for with key attribute
+  // <div v-for="item in items" :key="item.id"></div>
+  `v-for-701` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item) => {
+          return (_openBlock(), _createElementBlock("div", {
+            key: item.id
+          }))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for with static key
+  // <div v-for="item in items" key="static"></div>
+  `v-for-702` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item) => {
+          return (_openBlock(), _createElementBlock("div", { key: "static" }))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for template key placement
+  // <template v-for="item in items" :key="item.id"><div></div></template>
+  `v-for-703` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item) => {
+          return (_openBlock(), _createElementBlock("div", {
+            key: item.id
+          }))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-for missing expression
+  // <div v-for></div>
+  `v-for-901` {
+    errors {
+      new {
+        code = "X_V_FOR_NO_EXPRESSION"
+        message = "v-for is missing expression."
+        start = 5
+        end = 10
+      }
+    }
+  }
+
+  // v-for malformed expression
+  // <div v-for="item"></div>
+  `v-for-902` {
+    errors {
+      new {
+        code = "X_V_FOR_MALFORMED_EXPRESSION"
+        message = "v-for has invalid expression."
+        start = 5
+        end = 17
+      }
+    }
+  }
+
+  // v-for missing in/of
+  // <div v-for="item items"></div>
+  `v-for-903` {
+    errors {
+      new {
+        code = "X_V_FOR_MALFORMED_EXPRESSION"
+        message = "v-for has invalid expression."
+        start = 5
+        end = 23
+      }
+    }
+  }
+
+  // v-for missing alias
+  // <div v-for="in items"></div>
+  `v-for-904` {
+    errors {
+      new {
+        code = "X_V_FOR_MALFORMED_EXPRESSION"
+        message = "v-for has invalid expression."
+        start = 5
+        end = 21
+      }
+    }
+  }
+
+  // v-for missing iterator
+  // <div v-for="item in"></div>
+  `v-for-905` {
+    errors {
+      new {
+        code = "X_V_FOR_MALFORMED_EXPRESSION"
+        message = "v-for has invalid expression."
+        start = 5
+        end = 20
+      }
+    }
+  }
+
+  // v-for with string default value
+  // <div v-for="{ id, name = "default" } in items" :key="id">{{ name }}</div>
+  `v-for-906` {
+    errors {
+      new {
+        code = "UNEXPECTED_CHARACTER_IN_ATTRIBUTE_NAME"
+        message = #"Attribute name cannot contain U+0022 ("), U+0027 ('), and U+003C (<)."#
+        start = 33
+        end = 33
+      }
+      new {
+        code = "UNEXPECTED_CHARACTER_IN_ATTRIBUTE_NAME"
+        message = #"Attribute name cannot contain U+0022 ("), U+0027 ('), and U+003C (<)."#
+        start = 45
+        end = 45
+      }
+      new {
+        code = "X_V_FOR_MALFORMED_EXPRESSION"
+        message = "v-for has invalid expression."
+        start = 5
+        end = 26
+      }
+    }
+  }
+
+  // v-for template key on child
+  // <template v-for="item in items"><div :key="item.id"></div></template>
+  `v-for-907` {
+    errors {
+      new {
+        code = "X_V_FOR_TEMPLATE_KEY_PLACEMENT"
+        message = "<template v-for> key should be placed on the <template> tag."
+        start = 37
+        end = 51
+      }
+    }
+  }
+}

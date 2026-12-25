@@ -1,0 +1,385 @@
+amends "../../Topic.pkl"
+
+kind = "component"
+
+groups {
+  `1 Runtime declaration` {
+    `101 defineProps` =
+      #"""
+      <script setup>
+      const props = defineProps(['msg'])
+      </script>
+
+      <template>
+        <div>{{ props.msg }}</div>
+      </template>
+
+      """#
+    `102 defineProps array syntax` =
+      #"""
+      <script setup>
+      const props = defineProps(['msg', 'count'])
+      </script>
+
+      <template>
+        <div>{{ props.msg }}</div>
+      </template>
+
+      """#
+    `103 defineProps object syntax` =
+      #"""
+      <script setup>
+      const props = defineProps({
+        msg: String,
+        count: { type: Number, default: 0 }
+      })
+      </script>
+
+      <template>
+        <div>{{ props.msg }}</div>
+      </template>
+
+      """#
+    `104 defineProps without assignment` =
+      #"""
+      <script setup>
+      defineProps(['msg'])
+      </script>
+
+      <template>
+        <div>{{ msg }}</div>
+      </template>
+
+      """#
+    `105 nullable runtime prop types keep null` =
+      #"""
+      <script setup lang="ts">
+      defineProps<{
+        activeKey: string | null
+        items: string[] | null
+        groupName: string | null
+      }>()
+      </script>
+
+      <template>
+        <div></div>
+      </template>
+
+      """#
+    `106 default as prop name should not use shorthand` =
+      #"""
+      <script setup>
+      import DefaultComponent from './Default.vue'
+      </script>
+
+      <template>
+        <DefaultComponent />
+      </template>
+
+      """#
+  }
+  `2 Types` {
+    `201 props with nested object types` =
+      #"""
+      <script setup lang="ts">
+      defineProps<{
+        config: {
+          state: string
+          disabled: boolean
+          onSuccess?: () => void
+        }
+      }>()
+      </script>
+
+      <template>
+        <div>{{ config.state }}</div>
+      </template>
+
+      """#
+    `202 props with arrow function types` =
+      #"""
+      <script setup lang="ts">
+      defineProps<{
+        onSuccess: () => void
+        onError: (error: Error) => void
+        transform: (value: string) => number
+      }>()
+      </script>
+
+      <template>
+        <div>Component</div>
+      </template>
+
+      """#
+    `203 props with union types` =
+      #"""
+      <script setup lang="ts">
+      type ButtonVariant =
+        | { type: "link"; href: string }
+        | { type: "button"; onClick: () => void }
+
+      defineProps<{
+        variant: ButtonVariant
+      }>()
+      </script>
+
+      <template>
+        <div>{{ variant.type }}</div>
+      </template>
+
+      """#
+    `204 props with intersection types` =
+      #"""
+      <script setup lang="ts">
+      interface BaseProps {
+        id: string
+        name: string
+      }
+
+      interface ExtendedProps {
+        extra: boolean
+      }
+
+      defineProps<BaseProps & ExtendedProps>()
+      </script>
+
+      <template>
+        <div>{{ id }} {{ name }}</div>
+      </template>
+
+      """#
+    `205 props with readonly arrays` =
+      #"""
+      <script setup lang="ts">
+      defineProps<{
+        options: readonly { value: string | number; label: string }[]
+      }>()
+      </script>
+
+      <template>
+        <select>
+          <option v-for="opt in options" :key="opt.value" :value="opt.value">{{ opt.label }}</option>
+        </select>
+      </template>
+
+      """#
+    `206 props with method signatures in object` =
+      #"""
+      <script setup lang="ts">
+      defineProps<{
+        context: {
+          open(): void
+          close(): void
+          isOpened: boolean
+        }
+      }>()
+      </script>
+
+      <template>
+        <div v-if="context.isOpened">Open</div>
+      </template>
+
+      """#
+    `207 function typed prop param does not shadow local t` =
+      #"""
+      <script setup lang="ts">
+      const { format } = useFormatter(catalog)
+      const props = defineProps<{
+        renderLabel: (value: string, format: any) => string
+      }>()
+      </script>
+
+      <template>
+        <PopupMenu>
+          <template #items="{ close }">
+            <OptionRow v-slot="{ active }">
+              <li :class="{ active }" @click="close()">
+                <span>{{ format('hello') }}</span>
+                <span>{{ renderLabel('x', format) }}</span>
+              </li>
+            </OptionRow>
+          </template>
+        </PopupMenu>
+      </template>
+
+      """#
+  }
+  `3 Defaults` {
+    `301 withDefaults with optional props` =
+      #"""
+      <script setup lang="ts">
+      interface Props {
+        msg: string
+        count?: number
+        disabled?: boolean
+      }
+
+      withDefaults(defineProps<Props>(), {
+        count: 0,
+        disabled: false
+      })
+      </script>
+
+      <template>
+        <div>{{ msg }}</div>
+      </template>
+
+      """#
+    `302 withDefaults with function default` =
+      #"""
+      <script setup lang="ts">
+      interface Props {
+        items?: string[]
+      }
+
+      withDefaults(defineProps<Props>(), {
+        items: () => []
+      })
+      </script>
+
+      <template>
+        <div v-for="item in items" :key="item">{{ item }}</div>
+      </template>
+
+      """#
+    `303 withDefaults with Object type` =
+      #"""
+      <script setup lang="ts">
+      interface Props {
+        outlined?: boolean;
+        disabled?: boolean;
+        on?: Object;
+        height?: number | string;
+        color?: string;
+      }
+
+      withDefaults(defineProps<Props>(), {
+        outlined: false,
+        disabled: false,
+        on: undefined,
+        height: '2rem',
+        color: 'primary'
+      });
+      </script>
+
+      <template>
+        <button :disabled="disabled">Click</button>
+      </template>
+
+      """#
+  }
+  `4 Destructuring` {
+    `401 defineProps with destructure` =
+      #"""
+      <script setup>
+      const { msg, count = 0 } = defineProps(['msg', 'count'])
+      </script>
+
+      <template>
+        <div>{{ msg }} {{ count }}</div>
+      </template>
+
+      """#
+    `402 defineProps type-only with destructure defaults` =
+      #"""
+      <script setup lang="ts">
+      const { color = "primary", appearance = "filled" } = defineProps<{
+        color?: "primary" | "success" | "inactive";
+        appearance?: "filled" | "outlined";
+      }>();
+      </script>
+
+      <template>
+        <span :class="[color, appearance]"><slot /></span>
+      </template>
+
+      """#
+    `403 defineProps array syntax with destructure defaults` =
+      #"""
+      <script setup>
+      const { msg = 'hello', count = 0 } = defineProps(['msg', 'count'])
+      </script>
+
+      <template>
+        <div>{{ msg }} {{ count }}</div>
+      </template>
+
+      """#
+    `404 destructure defaults in source order` =
+      #"""
+      <script setup>
+      const { count = 1, label = 'x' } = defineProps(['count', 'label'])
+      </script>
+
+      <template>
+        <div>{{ count }} {{ label }}</div>
+      </template>
+
+      """#
+    `405 destructure default kinds factory and skip` =
+      #"""
+      <script setup>
+      const { a = 1, b = [1, 2], c = () => {}, d = obj } = defineProps(['a', 'b', 'c', 'd'])
+      </script>
+
+      <template>
+        <div>{{ a }} {{ b }} {{ c }} {{ d }}</div>
+      </template>
+
+      """#
+    `406 destructure object default is factory wrapped` =
+      #"""
+      <script setup>
+      const { config = { open: true } } = defineProps(['config'])
+      </script>
+
+      <template>
+        <div>{{ config }}</div>
+      </template>
+
+      """#
+    `407 props destructure with type-based defineProps and defaults` =
+      #"""
+      <script setup lang="ts">
+      const { color = "primary", size = "medium" } = defineProps<{
+        color?: "primary" | "secondary";
+        size?: "small" | "medium" | "large";
+      }>();
+      </script>
+
+      <template>
+        <div :class="[color, size]">Styled</div>
+      </template>
+
+      """#
+  }
+  `9 Errors` {
+    `901 complex type-based props destructure with defaults` =
+      #"""
+      <script setup lang="ts">
+      const {
+        title,
+        count = 0,
+        disabled = false,
+        items = () => []
+      } = defineProps<{
+        title: string;
+        count?: number;
+        disabled?: boolean;
+        items?: string[];
+      }>();
+      </script>
+
+      <template>
+        <div :class="{ disabled }">
+          <h1>{{ title }}</h1>
+          <span>{{ count }}</span>
+          <ul>
+            <li v-for="item in items" :key="item">{{ item }}</li>
+          </ul>
+        </div>
+      </template>
+
+      """#
+  }
+}

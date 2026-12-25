@@ -1,0 +1,677 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../../Results.pkl"
+
+topic = import("../../../cases/02-directives/03-v-if.pkl")
+
+results {
+  // simple v-if
+  // <div v-if="show"></div>
+  `v-if-101` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_ctx.show)
+          ? (_openBlock(), _createElementBlock("div", { key: 0 }))
+          : _createCommentVNode("v-if", true)
+      }
+      """#
+  }
+
+  // v-if with content
+  // <div v-if="show">content</div>
+  `v-if-102` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_ctx.show)
+          ? (_openBlock(), _createElementBlock("div", { key: 0 }, "content"))
+          : _createCommentVNode("v-if", true)
+      }
+      """#
+  }
+
+  // v-if with interpolation
+  // <div v-if="show">{{ msg }}</div>
+  `v-if-103` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_ctx.show)
+          ? (_openBlock(), _createElementBlock("div", { key: 0 }, _toDisplayString(_ctx.msg), 1 /* TEXT */))
+          : _createCommentVNode("v-if", true)
+      }
+      """#
+  }
+
+  // v-if on template
+  // <template v-if="show"><div>A</div><div>B</div></template>
+  `v-if-104` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_ctx.show)
+          ? (_openBlock(), _createElementBlock(_Fragment, { key: 0 }, [
+              _createElementVNode("div", null, "A"),
+              _createElementVNode("div", null, "B")
+            ], 64 /* STABLE_FRAGMENT */))
+          : _createCommentVNode("v-if", true)
+      }
+      """#
+  }
+
+  // v-if on template with multiple children
+  // <template v-if="show"><span>1</span><span>2</span><span>3</span></template>
+  `v-if-105` {
+    code =
+      #"""
+      import { createElementVNode as _createElementVNode, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_ctx.show)
+          ? (_openBlock(), _createElementBlock(_Fragment, { key: 0 }, [
+              _createElementVNode("span", null, "1"),
+              _createElementVNode("span", null, "2"),
+              _createElementVNode("span", null, "3")
+            ], 64 /* STABLE_FRAGMENT */))
+          : _createCommentVNode("v-if", true)
+      }
+      """#
+  }
+
+  // v-if with v-else
+  // <div v-if="show">yes</div><div v-else>no</div>
+  `v-if-201` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_ctx.show)
+          ? (_openBlock(), _createElementBlock("div", { key: 0 }, "yes"))
+          : (_openBlock(), _createElementBlock("div", { key: 1 }, "no"))
+      }
+      """#
+  }
+
+  // v-if/v-else on components
+  // <Foo v-if="show" /><Bar v-else />
+  `v-if-202` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _component_Foo = _resolveComponent("Foo")
+        const _component_Bar = _resolveComponent("Bar")
+
+        return (_ctx.show)
+          ? (_openBlock(), _createBlock(_component_Foo, { key: 0 }))
+          : (_openBlock(), _createBlock(_component_Bar, { key: 1 }))
+      }
+      """#
+  }
+
+  // v-if/v-else-if on components
+  // <Foo v-if="a" /><Bar v-else-if="b" /><Baz v-else />
+  `v-if-203` {
+    code =
+      #"""
+      import { resolveComponent as _resolveComponent, openBlock as _openBlock, createBlock as _createBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        const _component_Foo = _resolveComponent("Foo")
+        const _component_Bar = _resolveComponent("Bar")
+        const _component_Baz = _resolveComponent("Baz")
+
+        return (_ctx.a)
+          ? (_openBlock(), _createBlock(_component_Foo, { key: 0 }))
+          : (_ctx.b)
+            ? (_openBlock(), _createBlock(_component_Bar, { key: 1 }))
+            : (_openBlock(), _createBlock(_component_Baz, { key: 2 }))
+      }
+      """#
+  }
+
+  // v-if/v-else same element
+  // <div v-if="show">A</div><div v-else>B</div>
+  `v-if-204` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_ctx.show)
+          ? (_openBlock(), _createElementBlock("div", { key: 0 }, "A"))
+          : (_openBlock(), _createElementBlock("div", { key: 1 }, "B"))
+      }
+      """#
+  }
+
+  // v-if/v-else-if/v-else
+  // <div v-if="a">A</div><div v-else-if="b">B</div><div v-else>C</div>
+  `v-if-205` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_ctx.a)
+          ? (_openBlock(), _createElementBlock("div", { key: 0 }, "A"))
+          : (_ctx.b)
+            ? (_openBlock(), _createElementBlock("div", { key: 1 }, "B"))
+            : (_openBlock(), _createElementBlock("div", { key: 2 }, "C"))
+      }
+      """#
+  }
+
+  // multiple v-else-if
+  // <div v-if="a">A</div><div v-else-if="b">B</div><div v-else-if="c">C</div><div v-else>D</div>
+  `v-if-206` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_ctx.a)
+          ? (_openBlock(), _createElementBlock("div", { key: 0 }, "A"))
+          : (_ctx.b)
+            ? (_openBlock(), _createElementBlock("div", { key: 1 }, "B"))
+            : (_ctx.c)
+              ? (_openBlock(), _createElementBlock("div", { key: 2 }, "C"))
+              : (_openBlock(), _createElementBlock("div", { key: 3 }, "D"))
+      }
+      """#
+  }
+
+  // v-else-if without v-else
+  // <div v-if="a">A</div><div v-else-if="b">B</div>
+  `v-if-207` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_ctx.a)
+          ? (_openBlock(), _createElementBlock("div", { key: 0 }, "A"))
+          : (_ctx.b)
+            ? (_openBlock(), _createElementBlock("div", { key: 1 }, "B"))
+            : _createCommentVNode("v-if", true)
+      }
+      """#
+  }
+
+  // v-if/v-else on template
+  // <template v-if="show"><div>yes</div></template><template v-else><div>no</div></template>
+  `v-if-208` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_ctx.show)
+          ? (_openBlock(), _createElementBlock("div", { key: 0 }, "yes"))
+          : (_openBlock(), _createElementBlock("div", { key: 1 }, "no"))
+      }
+      """#
+  }
+
+  // v-if with logical expression
+  // <div v-if="a && b">both</div>
+  `v-if-301` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_ctx.a && _ctx.b)
+          ? (_openBlock(), _createElementBlock("div", { key: 0 }, "both"))
+          : _createCommentVNode("v-if", true)
+      }
+      """#
+  }
+
+  // v-if with comparison
+  // <div v-if="count > 0">positive</div>
+  `v-if-302` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_ctx.count > 0)
+          ? (_openBlock(), _createElementBlock("div", { key: 0 }, "positive"))
+          : _createCommentVNode("v-if", true)
+      }
+      """#
+  }
+
+  // v-if with ternary in content
+  // <div v-if="show">{{ ok ? "yes" : "no" }}</div>
+  `v-if-303` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_ctx.show)
+          ? (_openBlock(), _createElementBlock("div", { key: 0 }, _toDisplayString(_ctx.ok ? "yes" : "no"), 1 /* TEXT */))
+          : _createCommentVNode("v-if", true)
+      }
+      """#
+  }
+
+  // v-if with method call
+  // <div v-if="isValid()">valid</div>
+  `v-if-304` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_ctx.isValid())
+          ? (_openBlock(), _createElementBlock("div", { key: 0 }, "valid"))
+          : _createCommentVNode("v-if", true)
+      }
+      """#
+  }
+
+  // v-if with negation
+  // <div v-if="!hidden">visible</div>
+  `v-if-305` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (!_ctx.hidden)
+          ? (_openBlock(), _createElementBlock("div", { key: 0 }, "visible"))
+          : _createCommentVNode("v-if", true)
+      }
+      """#
+  }
+
+  // v-if with optional chaining
+  // <div v-if="user?.profile">{{ user.profile.name }}</div>
+  `v-if-306` {
+    code =
+      #"""
+      import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_ctx.user?.profile)
+          ? (_openBlock(), _createElementBlock("div", { key: 0 }, _toDisplayString(_ctx.user.profile.name), 1 /* TEXT */))
+          : _createCommentVNode("v-if", true)
+      }
+      """#
+  }
+
+  // v-if with logical and, or
+  // <div v-if="a && b || c"></div>
+  `v-if-307` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_ctx.a && _ctx.b || _ctx.c)
+          ? (_openBlock(), _createElementBlock("div", { key: 0 }))
+          : _createCommentVNode("v-if", true)
+      }
+      """#
+  }
+
+  // v-if with method call, empty element
+  // <div v-if="shouldShow()"></div>
+  `v-if-308` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_ctx.shouldShow())
+          ? (_openBlock(), _createElementBlock("div", { key: 0 }))
+          : _createCommentVNode("v-if", true)
+      }
+      """#
+  }
+
+  // v-if with negation, empty element
+  // <div v-if="!hidden"></div>
+  `v-if-309` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (!_ctx.hidden)
+          ? (_openBlock(), _createElementBlock("div", { key: 0 }))
+          : _createCommentVNode("v-if", true)
+      }
+      """#
+  }
+
+  // v-if with comparison, empty element
+  // <div v-if="count > 0"></div>
+  `v-if-310` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_ctx.count > 0)
+          ? (_openBlock(), _createElementBlock("div", { key: 0 }))
+          : _createCommentVNode("v-if", true)
+      }
+      """#
+  }
+
+  // v-if with ternary
+  // <div v-if="ok ? yes : no"></div>
+  `v-if-311` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_ctx.ok ? _ctx.yes : _ctx.no)
+          ? (_openBlock(), _createElementBlock("div", { key: 0 }))
+          : _createCommentVNode("v-if", true)
+      }
+      """#
+  }
+
+  // v-if with member expression
+  // <div v-if="item.visible"></div>
+  `v-if-312` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_ctx.item.visible)
+          ? (_openBlock(), _createElementBlock("div", { key: 0 }))
+          : _createCommentVNode("v-if", true)
+      }
+      """#
+  }
+
+  // nested v-if
+  // <div v-if="a"><span v-if="b">nested</span></div>
+  `v-if-401` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_ctx.a)
+          ? (_openBlock(), _createElementBlock("div", { key: 0 }, [
+              (_ctx.b)
+                ? (_openBlock(), _createElementBlock("span", { key: 0 }, "nested"))
+                : _createCommentVNode("v-if", true)
+            ]))
+          : _createCommentVNode("v-if", true)
+      }
+      """#
+  }
+
+  // nested v-if with else
+  // <div v-if="a"><span v-if="b">B</span><span v-else>C</span></div>
+  `v-if-402` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_ctx.a)
+          ? (_openBlock(), _createElementBlock("div", { key: 0 }, [
+              (_ctx.b)
+                ? (_openBlock(), _createElementBlock("span", { key: 0 }, "B"))
+                : (_openBlock(), _createElementBlock("span", { key: 1 }, "C"))
+            ]))
+          : _createCommentVNode("v-if", true)
+      }
+      """#
+  }
+
+  // v-if inside v-for
+  // <div v-for="item in items" :key="item.id"><span v-if="item.show">{{ item.name }}</span></div>
+  `v-if-403` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, toDisplayString as _toDisplayString, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_openBlock(true), _createElementBlock(_Fragment, null, _renderList(_ctx.items, (item) => {
+          return (_openBlock(), _createElementBlock("div", {
+            key: item.id
+          }, [
+            (item.show)
+              ? (_openBlock(), _createElementBlock("span", { key: 0 }, _toDisplayString(item.name), 1 /* TEXT */))
+              : _createCommentVNode("v-if", true)
+          ]))
+        }), 128 /* KEYED_FRAGMENT */))
+      }
+      """#
+  }
+
+  // v-if with v-for warning case
+  // <div v-if="show" v-for="item in items"></div>
+  `v-if-404` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_ctx.show)
+          ? (_openBlock(true), _createElementBlock(_Fragment, { key: 0 }, _renderList(_ctx.items, (item) => {
+              return (_openBlock(), _createElementBlock("div"))
+            }), 256 /* UNKEYED_FRAGMENT */))
+          : _createCommentVNode("v-if", true)
+      }
+      """#
+  }
+
+  // v-if on root with v-for
+  // <div v-if="a" v-for="i in list"></div>
+  `v-if-405` {
+    code =
+      #"""
+      import { renderList as _renderList, Fragment as _Fragment, openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_ctx.a)
+          ? (_openBlock(true), _createElementBlock(_Fragment, { key: 0 }, _renderList(_ctx.list, (i) => {
+              return (_openBlock(), _createElementBlock("div"))
+            }), 256 /* UNKEYED_FRAGMENT */))
+          : _createCommentVNode("v-if", true)
+      }
+      """#
+  }
+
+  // v-if with key
+  // <div v-if="show" key="a">A</div><div v-else key="b">B</div>
+  `v-if-501` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_ctx.show)
+          ? (_openBlock(), _createElementBlock("div", { key: "a" }, "A"))
+          : (_openBlock(), _createElementBlock("div", { key: "b" }, "B"))
+      }
+      """#
+  }
+
+  // v-if with dynamic key
+  // <div v-if="show" :key="keyA">A</div><div v-else :key="keyB">B</div>
+  `v-if-502` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_ctx.show)
+          ? (_openBlock(), _createElementBlock("div", { key: _ctx.keyA }, "A"))
+          : (_openBlock(), _createElementBlock("div", { key: _ctx.keyB }, "B"))
+      }
+      """#
+  }
+
+  // v-if with no value
+  // <div v-if/>
+  `v-if-901` {
+    errors {
+      new {
+        code = "X_V_IF_NO_EXPRESSION"
+        message = "v-if/v-else-if is missing expression."
+        start = 5
+        end = 9
+      }
+    }
+  }
+
+  // prefix if without expression
+  // <div v-if></div>
+  `v-if-902` {
+    errors {
+      new {
+        code = "X_V_IF_NO_EXPRESSION"
+        message = "v-if/v-else-if is missing expression."
+        start = 5
+        end = 9
+      }
+    }
+  }
+
+  // v-else directive
+  // <div v-else></div>
+  `v-if-903` {
+    errors {
+      new {
+        code = "X_V_ELSE_NO_ADJACENT_IF"
+        message = "v-else/v-else-if has no adjacent v-if or v-else-if."
+        start = 0
+        end = 18
+      }
+    }
+  }
+
+  // v-else-if directive
+  // <div v-else-if="condition"></div>
+  `v-if-904` {
+    errors {
+      new {
+        code = "X_V_ELSE_NO_ADJACENT_IF"
+        message = "v-else/v-else-if has no adjacent v-if or v-else-if."
+        start = 0
+        end = 33
+      }
+    }
+  }
+
+  // v-else-if with complex condition
+  // <div v-else-if="type === 2 && enabled"></div>
+  `v-if-905` {
+    errors {
+      new {
+        code = "X_V_ELSE_NO_ADJACENT_IF"
+        message = "v-else/v-else-if has no adjacent v-if or v-else-if."
+        start = 0
+        end = 45
+      }
+    }
+  }
+
+  // v-else-if without adjacent v-if
+  // <div v-else-if="a"></div>
+  `v-if-906` {
+    errors {
+      new {
+        code = "X_V_ELSE_NO_ADJACENT_IF"
+        message = "v-else/v-else-if has no adjacent v-if or v-else-if."
+        start = 0
+        end = 25
+      }
+    }
+  }
+
+  // v-else with text between
+  // <div v-if="a"></div>text<div v-else></div>
+  `v-if-907` {
+    errors {
+      new {
+        code = "X_V_ELSE_NO_ADJACENT_IF"
+        message = "v-else/v-else-if has no adjacent v-if or v-else-if."
+        start = 24
+        end = 42
+      }
+    }
+  }
+
+  // v-else-if without v-if
+  // <div v-else-if="b"></div>
+  `v-if-908` {
+    errors {
+      new {
+        code = "X_V_ELSE_NO_ADJACENT_IF"
+        message = "v-else/v-else-if has no adjacent v-if or v-else-if."
+        start = 0
+        end = 25
+      }
+    }
+  }
+
+  // v-else after v-else
+  // <div v-if="a"></div><div v-else></div><div v-else></div>
+  `v-if-909` {
+    errors {
+      new {
+        code = "X_V_ELSE_NO_ADJACENT_IF"
+        message = "v-else/v-else-if has no adjacent v-if or v-else-if."
+        start = 38
+        end = 56
+      }
+    }
+  }
+
+  // v-else-if after v-else
+  // <div v-if="a"></div><div v-else></div><div v-else-if="b"></div>
+  `v-if-910` {
+    errors {
+      new {
+        code = "X_V_ELSE_NO_ADJACENT_IF"
+        message = "v-else/v-else-if has no adjacent v-if or v-else-if."
+        start = 38
+        end = 63
+      }
+    }
+  }
+
+  // v-if with key on different branches
+  // <div v-if="a" :key="a + 1"></div><div v-else :key="a + 1"></div>
+  `v-if-911` {
+    code =
+      #"""
+      import { openBlock as _openBlock, createElementBlock as _createElementBlock, createCommentVNode as _createCommentVNode } from "vue"
+
+      export function render(_ctx, _cache) {
+        return (_ctx.a)
+          ? (_openBlock(), _createElementBlock("div", {
+              key: _ctx.a + 1
+            }))
+          : (_openBlock(), _createElementBlock("div", {
+              key: _ctx.a + 1
+            }))
+      }
+      """#
+  }
+}

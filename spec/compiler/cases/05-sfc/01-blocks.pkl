@@ -1,0 +1,302 @@
+amends "../../Topic.pkl"
+
+kind = "component"
+
+groups {
+  `1 Template and script` {
+    `101 script setup with template` =
+      #"""
+      <script setup>
+      import { ref } from 'vue'
+      const count = ref(0)
+      </script>
+
+      <template>
+        <div>{{ count }}</div>
+      </template>
+
+      """#
+    `102 options API component` =
+      #"""
+      <script>
+      export default {
+        data() {
+          return { msg: 'hello' }
+        }
+      }
+      </script>
+
+      <template>
+        <div>{{ msg }}</div>
+      </template>
+
+      """#
+    `103 template only` =
+      #"""
+      <template>
+        <div>Hello World</div>
+      </template>
+
+      """#
+    `104 script and template` =
+      #"""
+      <script>
+      export default { name: 'MyComponent' }
+      </script>
+
+      <template>
+        <div>Component</div>
+      </template>
+
+      """#
+    `105 non-script-setup component with export default` =
+      #"""
+      <script>
+      export default {
+        name: 'MyComponent',
+        props: {
+          msg: String
+        },
+        data() {
+          return {
+            count: 0
+          }
+        }
+      }
+      </script>
+
+      <template>
+        <div>{{ msg }} - {{ count }}</div>
+      </template>
+
+      """#
+    `106 script with setup function` =
+      #"""
+      <script>
+      import { ref } from 'vue'
+
+      export default {
+        name: 'SetupFunctionComponent',
+        setup() {
+          const count = ref(0)
+          return { count }
+        }
+      }
+      </script>
+
+      <template>
+        <div>{{ count }}</div>
+      </template>
+
+      """#
+  }
+  `2 Styles` {
+    `201 script setup with style` =
+      #"""
+      <script setup>
+      const msg = 'hello'
+      </script>
+
+      <template>
+        <div class="text">{{ msg }}</div>
+      </template>
+
+      <style>
+      .text { color: red; }
+      </style>
+
+      """#
+    `202 script setup with scoped style` =
+      #"""
+      <script setup>
+      const msg = 'hello'
+      </script>
+
+      <template>
+        <div class="text">{{ msg }}</div>
+      </template>
+
+      <style scoped>
+      .text { color: red; }
+      </style>
+
+      """#
+    `203 multiple style blocks` =
+      #"""
+      <template>
+        <div class="a b">Test</div>
+      </template>
+
+      <style>
+      .a { color: red; }
+      </style>
+
+      <style scoped>
+      .b { color: blue; }
+      </style>
+
+      """#
+    `204 component should not receive scope_id in props` =
+      #"""
+      <script setup>
+      import MyComponent from './MyComponent.vue'
+      </script>
+
+      <template>
+        <div class="wrapper">
+          <MyComponent class="child" />
+        </div>
+      </template>
+
+      """#
+    `205 scoped style does not bake scope attrs into render props` =
+      #"""
+      <template>
+        <div :class="[]">Hoge</div>
+        <Test :x="1" />
+      </template>
+
+      <script setup>
+      const marker = true
+      </script>
+
+      <style scoped lang="scss">
+      div {
+        color: red;
+      }
+      </style>
+
+      """#
+  }
+  `3 Languages and custom blocks` {
+    `301 lang attributes` =
+      #"""
+      <script setup lang="ts">
+      const count: number = 0
+      </script>
+
+      <template>
+        <div>{{ count }}</div>
+      </template>
+
+      <style lang="scss">
+      .text { color: red; }
+      </style>
+
+      """#
+    `302 custom blocks` =
+      #"""
+      <template>
+        <div>Test</div>
+      </template>
+
+      <i18n>
+      {
+        "en": { "hello": "Hello" },
+        "ja": { "hello": "こんにちは" }
+      }
+      </i18n>
+
+      """#
+  }
+  `4 Two scripts` {
+    `401 script before script setup` =
+      #"""
+      <script>
+      export const n = 1
+      export default {}
+      </script>
+
+      <script setup>
+      import { ref } from 'vue'
+      const count = ref(0)
+      </script>
+
+      <template>
+        <div>{{ count }} {{ n }}</div>
+      </template>
+
+      """#
+    `402 script setup before script` =
+      #"""
+      <script setup>
+      import { ref } from 'vue'
+      const count = ref(0)
+      </script>
+
+      <script>
+      export const n = 1
+      export default {}
+      </script>
+
+      <template>
+        <div>{{ count }} {{ n }}</div>
+      </template>
+
+      """#
+    `403 script with type definitions and script setup` =
+      #"""
+      <script lang="ts">
+      import type { RouteLocation } from "vue-router";
+
+      interface TabItem {
+        name: string;
+        label: string;
+      }
+
+      export type { TabItem };
+      </script>
+
+      <script setup lang="ts">
+      const { items } = defineProps<{
+        items: Array<TabItem>;
+      }>();
+      </script>
+
+      <template>
+        <div v-for="item in items" :key="item.name">
+          {{ item.label }}
+        </div>
+      </template>
+
+      """#
+    `404 script with interfaces before script setup` =
+      #"""
+      <script lang="ts">
+      export interface User {
+        id: number;
+        name: string;
+      }
+      </script>
+
+      <script setup lang="ts">
+      import { ref } from 'vue'
+      const user = ref<User | null>(null)
+      </script>
+
+      <template>
+        <div v-if="user">{{ user.name }}</div>
+      </template>
+
+      """#
+    `405 script and script setup combined` =
+      #"""
+      <script>
+      export default {
+        inheritAttrs: false,
+        name: 'Combined'
+      }
+      </script>
+
+      <script setup>
+      import { ref } from 'vue'
+      const count = ref(0)
+      </script>
+
+      <template>
+        <div>{{ count }}</div>
+      </template>
+
+      """#
+  }
+}

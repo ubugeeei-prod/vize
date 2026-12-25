@@ -1,0 +1,46 @@
+/// What one compiler of one release of Vue does with the cases of one topic.
+open module vue.spec.compiler.Results
+
+import "Topic.pkl"
+
+class Error {
+  /// The name in Vue's `ErrorCodes`; absent when Vue gives the error no name.
+  code: String?
+  message: String
+
+  /// UTF-16 offsets into the input; absent when Vue gives no position.
+  start: Int?
+  end: Int?
+}
+
+/// Either errors or output, never both.
+class Result {
+  errors: List<Error>
+  code: String?
+
+  /// Where each name of a component comes from.
+  bindings: Map<String, String>?
+
+  /// The render code of a component whose template is compiled on its own.
+  render: String?
+}
+
+/// The inputs these results belong to.
+hidden topic: Topic
+
+/// The result of each case, by the id of the case.
+results: Dynamic(toMap().keys.difference(topic.cases.map((item) -> item.id).toSet()).isEmpty)
+
+local function toResult(value: Dynamic): Result = new {
+  errors = value.getPropertyOrNull("errors")?.toList()?.map((error) -> error.toTyped(Error)) ?? List()
+  code = value.getPropertyOrNull("code")
+  bindings = value.getPropertyOrNull("bindings")?.toMap()
+  render = value.getPropertyOrNull("render")
+}
+
+output {
+  value = topic.cases
+    .filter((item) -> results.hasProperty(item.id))
+    .map((item) -> item.toMap() + toResult(results.getProperty(item.id)).toMap())
+  renderer = new JsonRenderer { omitNullProperties = true }
+}

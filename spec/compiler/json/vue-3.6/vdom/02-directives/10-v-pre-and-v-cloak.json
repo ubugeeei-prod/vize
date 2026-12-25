@@ -1,0 +1,98 @@
+[
+  {
+    "id": "v-pre-and-v-cloak-101",
+    "group": "v-pre",
+    "name": "v-pre",
+    "input": "<div v-pre>{{ this will not compile }}</div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, \"{{ this will not compile }}\"))\n}"
+  },
+  {
+    "id": "v-pre-and-v-cloak-102",
+    "group": "v-pre",
+    "name": "v-pre with children",
+    "input": "<div v-pre><span>{{ raw }}</span></div>",
+    "errors": [],
+    "code": "import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _createElementVNode(\"span\", null, \"{{ raw }}\")\n  ]))\n}"
+  },
+  {
+    "id": "v-pre-and-v-cloak-103",
+    "group": "v-pre",
+    "name": "v-pre with on-prefixed attribute",
+    "input": "<div v-pre test on-test is-on-test>content</div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    test: \"\",\n    \"on-test\": \"\",\n    \"is-on-test\": \"\"\n  }, \"content\"))\n}"
+  },
+  {
+    "id": "v-pre-and-v-cloak-104",
+    "group": "v-pre",
+    "name": "v-pre should not process shorthand directives",
+    "input": "<div v-pre :id=\"dynamic\" @click=\"handler\">{{ raw }}</div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    \":id\": \"dynamic\",\n    \"@click\": \"handler\"\n  }, \"{{ raw }}\"))\n}"
+  },
+  {
+    "id": "v-pre-and-v-cloak-105",
+    "group": "v-pre",
+    "name": "v-pre nested elements preserve attributes",
+    "input": "<div v-pre><span :class=\"cls\" @click=\"fn\">{{ raw }}</span></div>",
+    "errors": [],
+    "code": "import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _createElementVNode(\"span\", {\n      \":class\": \"cls\",\n      \"@click\": \"fn\"\n    }, \"{{ raw }}\")\n  ]))\n}"
+  },
+  {
+    "id": "v-pre-and-v-cloak-106",
+    "group": "v-pre",
+    "name": "v-pre keeps directives as attributes",
+    "input": "<div v-pre :id=\"raw\" @click=\"raw\">{{ raw }}</div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", {\n    \":id\": \"raw\",\n    \"@click\": \"raw\"\n  }, \"{{ raw }}\"))\n}"
+  },
+  {
+    "id": "v-pre-and-v-cloak-107",
+    "group": "v-pre",
+    "name": "v-pre directive",
+    "input": "<div v-pre>{{ raw }}</div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, \"{{ raw }}\"))\n}"
+  },
+  {
+    "id": "v-pre-and-v-cloak-108",
+    "group": "v-pre",
+    "name": "v-pre with nested elements",
+    "input": "<div v-pre><span>{{ not interpolated }}</span></div>",
+    "errors": [],
+    "code": "import { createElementVNode as _createElementVNode, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, [\n    _createElementVNode(\"span\", null, \"{{ not interpolated }}\")\n  ]))\n}"
+  },
+  {
+    "id": "v-pre-and-v-cloak-109",
+    "group": "v-pre",
+    "name": "v-pre with directives",
+    "input": "<div v-pre v-if=\"ignored\">content</div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", { \"v-if\": \"ignored\" }, \"content\"))\n}"
+  },
+  {
+    "id": "v-pre-and-v-cloak-201",
+    "group": "v-cloak",
+    "name": "v-cloak",
+    "input": "<div v-cloak>{{ msg }}</div>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, _toDisplayString(_ctx.msg), 1 /* TEXT */))\n}"
+  },
+  {
+    "id": "v-pre-and-v-cloak-202",
+    "group": "v-cloak",
+    "name": "v-cloak directive",
+    "input": "<div v-cloak></div>",
+    "errors": [],
+    "code": "import { openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\"))\n}"
+  },
+  {
+    "id": "v-pre-and-v-cloak-203",
+    "group": "v-cloak",
+    "name": "v-cloak with content",
+    "input": "<div v-cloak>{{ message }}</div>",
+    "errors": [],
+    "code": "import { toDisplayString as _toDisplayString, openBlock as _openBlock, createElementBlock as _createElementBlock } from \"vue\"\n\nexport function render(_ctx, _cache) {\n  return (_openBlock(), _createElementBlock(\"div\", null, _toDisplayString(_ctx.message), 1 /* TEXT */))\n}"
+  }
+]
