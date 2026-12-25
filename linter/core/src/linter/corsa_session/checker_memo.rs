@@ -174,7 +174,35 @@ impl<'a> CheckerMemo<'a> {
         ty: &TypeResponse,
     ) -> corsa::Result<Vec<CompactString>> {
         self.answers
-            .texts(&ty.id, self.session.render_type_texts(ty))
+            .texts(&ty.id, async {
+                if ty.texts.iter().any(|text| !text.trim().is_empty()) {
+                    return self.session.render_type_texts(ty).await;
+                }
+                let rendered = self.default_type_text(&ty.id).await?;
+                let trimmed = rendered.trim();
+                Ok(if trimmed.is_empty() {
+                    Vec::new()
+                } else {
+                    vec![CompactString::from(trimmed)]
+                })
+            })
+            .await
+    }
+
+    /// The checker's raw rendering without an enclosing node or format flags.
+    /// Unlike the response's own texts, this is also used by literal and key
+    /// shape facts.
+    pub(in crate::linter) async fn default_type_text(
+        &self,
+        ty: &TypeHandle,
+    ) -> corsa::Result<CompactString> {
+        self.answers
+            .default_type_text(ty, async {
+                self.session
+                    .type_to_string(ty.clone(), None, None)
+                    .await
+                    .map(CompactString::from)
+            })
             .await
     }
 

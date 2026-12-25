@@ -26,18 +26,7 @@ pub(super) async fn type_name(
     if is_string_named(session, ty, cache, 0).await? {
         return Ok(vize_shared_lib::String::from("string"));
     }
-    Ok(session
-        .client()
-        .type_to_string(
-            session.snapshot().handle.clone(),
-            session.project_handle(),
-            ty.id.clone(),
-            None,
-            None,
-        )
-        .await
-        .map(vize_shared_lib::String::from)
-        .unwrap_or_default())
+    Ok(session.default_type_text(&ty.id).await.unwrap_or_default())
 }
 
 pub(super) async fn is_string_named(
