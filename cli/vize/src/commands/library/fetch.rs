@@ -9,6 +9,7 @@ use vize_shared_lib::{String, cstr};
 
 use super::error::{LibError, LibResult};
 use super::registry::{LoadedRegistry, RemoteFiles};
+use crate::commands::release_channel::cli_npm_tag;
 
 /// Environment override for the npm executable (mirrors, tests).
 pub const NPM_ENV: &str = "VIZE_LIB_NPM";
@@ -64,13 +65,26 @@ pub fn installed_manifest(root: &Path, package: &str) -> Option<PathBuf> {
         .find(|candidate| candidate.is_file())
 }
 
-/// `npm pack <package>@<version|latest>` into a temporary directory and extract it.
+/// The dist-tag `vize lib` follows. Vize's own packages share the CLI's release,
+/// so a prerelease CLI must not fall back to their older stable version.
+fn followed_tag(package: &str) -> &'static str {
+    if package.starts_with("@vizejs/") {
+        cli_npm_tag()
+    } else {
+        "latest"
+    }
+}
+
+/// `npm pack <package>@<version|dist-tag>` into a temporary directory and extract it.
 pub fn pack_registry(
     npm: &OsStr,
     package: &str,
     version: Option<&str>,
 ) -> LibResult<LoadedRegistry> {
-    let spec: String = cstr!("{package}@{}", version.unwrap_or("latest"));
+    let spec: String = cstr!(
+        "{package}@{}",
+        version.unwrap_or_else(|| followed_tag(package))
+    );
     let temporary = temporary_dir()?;
     let destination = temporary.path();
     run(Command::new(npm)
@@ -106,16 +120,21 @@ pub fn pack_registry(
     Ok(registry)
 }
 
-/// Latest published version of an npm package (`npm view <package> version`).
+/// Newest published version of an npm package on the tag `vize lib` follows.
 pub fn latest_version(npm: &OsStr, package: &str) -> LibResult<String> {
-    let output = run(Command::new(npm).arg("view").arg(package).arg("version"))
-        .map_err(|error| LibError::new(cstr!("npm view {package} version failed: {error}")))?;
+    let spec: String = match followed_tag(package) {
+        "latest" => package.into(),
+        tag => cstr!("{package}@{tag}"),
+    };
+    let output = run(Command::new(npm)
+        .arg("view")
+        .arg(spec.as_str())
+        .arg("version"))
+    .map_err(|error| LibError::new(cstr!("npm view {spec} version failed: {error}")))?;
     let version = String::from_utf8_lossy(&output.stdout);
     let version = version.trim();
     if version.is_empty() {
-        return Err(LibError::new(cstr!(
-            "npm view {package} returned no version"
-        )));
+        return Err(LibError::new(cstr!("npm view {spec} returned no version")));
     }
     Ok(version.into())
 }

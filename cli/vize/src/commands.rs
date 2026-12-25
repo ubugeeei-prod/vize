@@ -18,5 +18,6 @@ pub mod plugin;
 #[cfg(feature = "glyph")]
 pub mod ready;
 pub mod reduce;
+pub mod release_channel;
 pub mod repro;
 pub mod upgrade;

@@ -116,7 +116,10 @@ export function runWorkspacePackageCheck(
   const workspaceDetection = ["  workspace:       package in ../..", "  turborepo:       none"];
   assert.equal(
     init(["--dry-run"]),
-    expectedInitOutput(shape, project, manager, "dry", { workspaceDetection }),
+    expectedInitOutput(shape, project, manager, "dry", {
+      workspaceDetection,
+      version: context.versions.get("vize"),
+    }),
   );
   assert.equal(
     init(["--no-install"]),

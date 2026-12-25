@@ -39,6 +39,10 @@ fn vscode_status_handles_code_without_version_output() {
 #[test]
 fn vscode_install_pins_the_cli_version() {
     assert_eq!(vscode_extension_spec("0.493.0"), "ubugeeei.vize@0.493.0");
+    assert_eq!(
+        vscode_extension_spec("1.0.0-alpha.1"),
+        "ubugeeei.vize@0.1000.1"
+    );
 }
 
 #[test]

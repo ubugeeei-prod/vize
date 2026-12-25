@@ -2,7 +2,9 @@
 
 use clap::{Args, ValueEnum};
 use std::process::Command;
-use vize_shared_lib::String as CompactString;
+use vize_shared_lib::{String as CompactString, cstr};
+
+use super::release_channel::cli_npm_tag;
 
 #[derive(Debug, Clone, Copy, ValueEnum, Default)]
 pub enum UpgradeSource {
@@ -35,7 +37,7 @@ pub struct UpgradeArgs {
 }
 
 pub fn run(args: UpgradeArgs) {
-    let (program, command_args) = command_for_args(&args);
+    let (program, command_args) = command_for_args(&args, cli_npm_tag());
 
     if args.dry_run {
         eprintln!("{} {}", program, command_args.join(" "));
@@ -55,11 +57,11 @@ pub fn run(args: UpgradeArgs) {
     }
 }
 
-fn command_for_args(args: &UpgradeArgs) -> (&'static str, Vec<CompactString>) {
+fn command_for_args(args: &UpgradeArgs, npm_tag: &str) -> (&'static str, Vec<CompactString>) {
     match args.source {
         UpgradeSource::PackageManager => {
             let package: CompactString = if args.package == "vize" {
-                "vize@latest".into()
+                cstr!("vize@{npm_tag}")
             } else {
                 args.package.as_str().into()
             };
@@ -93,11 +95,16 @@ mod tests {
         };
 
         assert_eq!(
-            command_for_args(&args),
+            command_for_args(&args, "latest"),
             (
                 "vp",
                 vec!["install".into(), "-D".into(), "vize@latest".into()]
             )
+        );
+        // `latest` is the older stable release while an alpha is out.
+        assert_eq!(
+            command_for_args(&args, "alpha").1,
+            vec!["install", "-D", "vize@alpha"]
         );
     }
 
@@ -111,7 +118,7 @@ mod tests {
         };
 
         assert_eq!(
-            command_for_args(&args),
+            command_for_args(&args, "latest"),
             (
                 "cargo",
                 vec![

@@ -207,7 +207,10 @@ function runFreshProjectCell(context, cell) {
   const beforeInit = snapshotFiles(projectRoot, tracked);
   assert.equal(
     runInit(context, projectRoot, [...shape.initFlags, "--dry-run"]),
-    expectedInitOutput(shape, projectRoot, manager, "dry", { bootstrapped: true }),
+    expectedInitOutput(shape, projectRoot, manager, "dry", {
+      bootstrapped: true,
+      version: context.versions.get("vize"),
+    }),
   );
   assert.deepEqual(
     snapshotFiles(projectRoot, tracked),

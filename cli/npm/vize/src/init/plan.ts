@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { installSpec } from "../install-spec.js";
 import { isBareWorkspaceRoot, type ProjectDetection } from "./detect.js";
 import { resolveLintTarget } from "./lint-target.js";
 import { planBundler } from "./plan-bundler.js";
@@ -146,7 +147,8 @@ function planCommands(
     return [];
   }
   const command = resolveInstaller(detection, options.packageManager);
-  return [{ command, args: [...INSTALL_ARGS[command]!, ...missing], cwd: detection.root }];
+  const specs = missing.map((name) => installSpec(name));
+  return [{ command, args: [...INSTALL_ARGS[command]!, ...specs], cwd: detection.root }];
 }
 
 /**

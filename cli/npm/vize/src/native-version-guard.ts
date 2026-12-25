@@ -12,10 +12,15 @@ function readPackageVersion(filename: string): unknown {
   return parsed.version;
 }
 
+/** Read at run time: a release stamps the manifest after the source is written. */
+export function cliPackageVersion(): unknown {
+  const packageRoot = path.resolve(fileURLToPath(new URL(".", import.meta.url)), "..");
+  return readPackageVersion(path.join(packageRoot, "package.json"));
+}
+
 /** Refuse a CLI package paired with a different native package version. */
 export function assertMatchingNativeVersion(): void {
-  const packageRoot = path.resolve(fileURLToPath(new URL(".", import.meta.url)), "..");
-  const cliVersion = readPackageVersion(path.join(packageRoot, "package.json"));
+  const cliVersion = cliPackageVersion();
   // A joined specifier stays a runtime lookup. Pack must not inline the
   // build machine's @vizejs/native version over the installed package.
   const nativeSpecifier = ["@vizejs/native", "package.json"].join("/");

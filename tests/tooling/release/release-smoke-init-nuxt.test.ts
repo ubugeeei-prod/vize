@@ -192,6 +192,11 @@ test("the Nuxt init contract pins the complete dry, apply, and idempotent plans"
       "[vize init] would run: npm install -D @vizejs/nuxt vize",
     ]),
   );
+  // npm's `latest` is an older stable release while a prerelease is out.
+  assert.match(
+    expectedInitOutput(shape, projectRoot, manager, "dry", { version: "1.0.0-alpha.1" }),
+    /run: npm install -D @vizejs\/nuxt@1\.0\.0-alpha\.1 vize@1\.0\.0-alpha\.1$/mu,
+  );
   assert.equal(
     expectedInitOutput(shape, projectRoot, manager, "apply", { bootstrapped: true }),
     output([
