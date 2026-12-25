@@ -19,7 +19,7 @@ use vize_ir_l1::markup::Attribute;
 use vize_shared_lib::expression_guard::scan::is_ecmascript_whitespace;
 use vize_shared_lib::{Allocator, Box, String, Vec, cstr};
 
-use vize_ir_l2::expr::OpaqueReason;
+use vize_ir_l2::expr::{ExprRef, OpaqueReason};
 use vize_ir_l2::op::{BindOp, BindingOp, DynamicName, OnOp, VueSyncOp};
 use vize_ir_l2::provenance::ProvenanceSink;
 
@@ -94,7 +94,7 @@ pub(crate) fn lower_bind<'a>(
     cx: &mut Cx<'a, impl ProvenanceSink>,
     attr: &Attribute<'a>,
     directive: &Directive<'a>,
-    selector: bool,
+    owner_tag: &str,
 ) -> BindingOp<'a> {
     let span = attr_span(cx, attr);
     let node = cx.mint_op();
@@ -134,25 +134,11 @@ pub(crate) fn lower_bind<'a>(
         }
     };
 
-    // Object spreads with an explicitly present value (even empty) are
-    // accepted by Vue. Only a missing spread or a blank named binding
-    // is invalid. Read the same decoded value as the expression parser.
-    let invalid = match &attr.value {
-        None => static_arg.is_none(),
-        Some(raw) if directive.arg.is_some() => {
-            raw.content.text.chars().all(is_ecmascript_whitespace)
-                || (raw.content.text.contains('&')
-                    && vize_ir_l1::embed::prepare_attribute_value(
-                        cx.allocator,
-                        cx.source,
-                        cx.token_span(&raw.content),
-                    )
-                    .is_ok_and(|value| value.text().chars().all(is_ecmascript_whitespace)))
-        }
-        _ => false,
-    };
-    if invalid && !selector {
-        cx.error(span, String::from("v-bind is missing expression."));
+    // A retained JS/filter expression already proves a nonempty value.
+    // Only missing or opaque values need to examine the authored text;
+    // do not rescan every successful expression in the lint hot path.
+    if !matches!(value, Some(ExprRef::Js(_) | ExprRef::Filter(_))) {
+        validate_bind_value(cx, attr, directive, owner_tag, static_arg, span);
     }
 
     // Vue 2's bounded `.sync` subset: static name, a value, the
@@ -253,4 +239,42 @@ pub(crate) fn lower_on<'a>(
         },
         &cx.allocator,
     ))
+}
+
+/// Diagnose absence, preserving special selectors consumed by the compiler.
+#[cold]
+#[inline(never)]
+fn validate_bind_value(
+    cx: &mut Cx<'_, impl ProvenanceSink>,
+    attr: &Attribute<'_>,
+    directive: &Directive<'_>,
+    owner_tag: &str,
+    static_arg: Option<&str>,
+    span: vize_shared_lib::Span,
+) {
+    if matches!(
+        (owner_tag, directive.arg),
+        ("component" | "Component", Some(Arg::Static("is"))) | ("slot", Some(Arg::Static("name")))
+    ) {
+        return;
+    }
+    // Explicit empty object spreads are accepted by Vue; named bindings
+    // require an expression. A bare static argument may expand shorthand.
+    let invalid = match &attr.value {
+        None => static_arg.is_none(),
+        Some(raw) if directive.arg.is_some() => {
+            raw.content.text.chars().all(is_ecmascript_whitespace)
+                || (raw.content.text.contains('&')
+                    && vize_ir_l1::embed::prepare_attribute_value(
+                        cx.allocator,
+                        cx.source,
+                        cx.token_span(&raw.content),
+                    )
+                    .is_ok_and(|value| value.text().chars().all(is_ecmascript_whitespace)))
+        }
+        _ => false,
+    };
+    if invalid {
+        cx.error(span, String::from("v-bind is missing expression."));
+    }
 }
