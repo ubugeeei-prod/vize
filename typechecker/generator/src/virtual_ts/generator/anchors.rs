@@ -89,6 +89,7 @@ impl SetupBindingAnchors<'_> {
         options: &VirtualTsOptions,
         global_components: &GlobalComponentPlan<'_>,
         type_only_imports: &FxHashSet<CompactString>,
+        options_setup_shadows: &[String],
     ) {
         let value_reads = super::unresolved_components::emit_unresolved_components(
             ts,
@@ -101,11 +102,12 @@ impl SetupBindingAnchors<'_> {
             ts,
             "canon.virtual_ts.emit_setup_binding_anchors",
             &value_reads,
+            options_setup_shadows,
         );
     }
 
     pub(super) fn emit(&self, ts: &mut crate::virtual_ts::TextBuf, label: &'static str) {
-        self.emit_with_value_reads(ts, label, &[]);
+        self.emit_with_value_reads(ts, label, &[], &[]);
     }
 
     fn emit_with_value_reads(
@@ -113,6 +115,7 @@ impl SetupBindingAnchors<'_> {
         ts: &mut crate::virtual_ts::TextBuf,
         label: &'static str,
         value_reads: &[CompactString],
+        options_setup_shadows: &[String],
     ) {
         profile!(
             label,
@@ -126,7 +129,8 @@ impl SetupBindingAnchors<'_> {
                 self.template_value_usage_names,
                 (
                     setup_binding_anchor_comment(self.preserve_unused_diagnostics),
-                    value_reads
+                    value_reads,
+                    options_setup_shadows
                 ),
             )
         );
@@ -140,9 +144,9 @@ fn emit_setup_binding_anchors(
     usage: &IdentifierUsage,
     template_referenced_names: Option<&FxHashSet<String>>,
     template_value_names: &FxHashSet<String>,
-    references: (&str, &[CompactString]),
+    references: (&str, &[CompactString], &[String]),
 ) {
-    let (comment, component_value_reads) = references;
+    let (comment, component_value_reads, options_setup_shadows) = references;
     if !crate::virtual_ts::script_facts::has_typed_bindings(summary) {
         return;
     }
@@ -161,8 +165,9 @@ fn emit_setup_binding_anchors(
     // rebuilds the full binding union and makes emission quadratic.
     crate::virtual_ts::script_facts::with_bindings(summary, |bindings| {
         // The Options API setup return keys are instance members, not lexical
-        // variables. Only members read by the template have a generated local
-        // shadow there; an anchor for another returned member invents TS2304.
+        // variables. Only emitted template shadows can be anchored; broader
+        // template references include type-only names, and no-check templates
+        // have no shadows at all.
         // Match the recorded binding span as well as the key so a same-named
         // authored lexical variable is never discarded.
         let unreferenced_options_setup = summary
@@ -171,7 +176,9 @@ fn emit_setup_binding_anchors(
             .flat_map(|descriptor| descriptor.members_in(OptionGroup::Setup))
             .filter_map(|member| {
                 let name = normalize_options_template_binding_name(member.name.as_str())?;
-                (!template_value_names.contains(name.as_str())
+                (options_setup_shadows
+                    .binary_search_by(|shadow| shadow.as_str().cmp(name.as_str()))
+                    .is_err()
                     && bindings.span(name.as_str()) == Some((member.start, member.end)))
                 .then_some(name)
             })
@@ -334,6 +341,7 @@ mod tests {
             (
                 "Reference setup bindings (used in template/CSS v-bind)",
                 &[],
+                &[],
             ),
         );
         assert_eq!(
@@ -384,6 +392,7 @@ const state = ref(State.Idle);"#;
             (
                 "Reference setup bindings (used in template/CSS v-bind)",
                 &[],
+                &[],
             ),
         );
 
@@ -421,6 +430,7 @@ onMounted(() => { stop = () => {}; count++; });"#;
             &Default::default(),
             (
                 "Reference setup bindings (used in template/CSS v-bind)",
+                &[],
                 &[],
             ),
         );

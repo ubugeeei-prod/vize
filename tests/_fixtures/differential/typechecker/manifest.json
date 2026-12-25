@@ -73933,6 +73933,45 @@
       }
     },
     {
+      "id": "typechecker/regression/options-setup-anchor-type-only",
+      "state": "active",
+      "targets": [
+        "batch"
+      ],
+      "inputs": [
+        {
+          "path": "options-setup-anchor-type-only/Broken.vue.txt",
+          "sha256": "71370b1635fa7b3cb0ce9a2b423dbbab329963598a76dbd960f05ade37cf7551",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "options-setup-anchor-type-only/Clean.vue.txt",
+          "sha256": "344eb17cc341f298d2dc6ac42f7117b7e59c732c2aabac07a166046ceaecd7cb",
+          "role": "regression-reproduction"
+        },
+        {
+          "path": "options-setup-anchor-type-only/tsconfig.json.txt",
+          "sha256": "931cee5b50f78128a2702ea7a4a6fe8b18716c5bb0dc1b6bec4b4a066c21ed17",
+          "role": "regression-reproduction"
+        }
+      ],
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "Type-only template assertion shares a name with an Options API setup return; exact emitted anchor and authored unused control."
+          }
+        ]
+      }
+    },
+    {
       "id": "typechecker/regression/options-spread-argument-reads",
       "state": "active",
       "targets": [
