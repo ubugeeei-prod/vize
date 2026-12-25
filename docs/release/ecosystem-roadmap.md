@@ -18,7 +18,7 @@ top of that toolchain.
 
 Every ecosystem package is expected to follow the same principles as the toolchain:
 
-- **Rust-native engine** — hot paths in Rust, exposed through napi / wasm.
+- **Native engine** — hot paths in native code, exposed through napi / wasm.
 - **High performance** — performance budgets, no avoidable allocation or overhead.
 - **Vendor-free** — no lock-in to a single host or paid backend.
 - **Fully typesafe, strong type inference** — types flow end-to-end with minimal annotation.

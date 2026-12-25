@@ -27,6 +27,18 @@ In-scope surfaces:
 - **Patina lint rules**: rule names, default severities, and message ids.
 - **Type-checker diagnostics**: error codes listed in the docs.
 
+## Vue and TypeScript versions
+
+There is no plan to end support for any version of Vue or TypeScript.
+
+- **TypeScript below 7.1** stays supported through `vize check`. With TypeScript 7.1 or newer the
+  content mapper is the recommended way to type-check; `vize check` is not deprecated.
+- **Vue below 3** stays supported. A project selects its line with `vue.version`.
+  [Vue version modes](./vue-version-modes.md) records what each product does with each line.
+
+Support means that reports about these versions are accepted and fixed. It does not mean that every
+tool already covers every old version; the linked page names the gaps.
+
 ## SemVer mapping
 
 While Vize is in `0.x` alpha:

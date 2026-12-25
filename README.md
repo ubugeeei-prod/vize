@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <strong>High-Performance Vue.js Toolchain in Rust</strong>
+  <strong>High-Performance Vue.js Toolchain</strong>
 </p>
 
 <p align="center">
@@ -16,29 +16,17 @@
   <a href="https://github.com/sponsors/ubugeeei"><strong>Sponsor</strong></a>
 </p>
 
-<p align="center">
-  <strong>Real World Testing — Wanted</strong>
-</p>
-
-<p align="center">
-  <video src="https://raw.githubusercontent.com/ubugeeei-prod/vize/main/docs/public/blog/vize-real-world-testing.mp4" controls muted width="600"></video>
-</p>
-
-<p align="center">
-  <a href="https://raw.githubusercontent.com/ubugeeei-prod/vize/main/docs/public/blog/vize-real-world-testing.mp4"><strong>▶ Watch the Real World Testing PV</strong></a>
-</p>
-
 > [!WARNING]
-> Vize is experimental and in its **Real World Testing** phase — not a completely
-> production-ready toolchain yet. Breaking changes and behavior that diverges from Vue are
-> expected. Review the [stability guide](https://vizejs.dev/stability),
+> Vize v1 is in **alpha**. It is not completely production-ready yet: expect breaking changes
+> and some behavior that differs from Vue. Review the
+> [stability guide](https://vizejs.dev/stability),
 > [production-readiness checklist](https://github.com/ubugeeei-prod/vize/blob/main/docs/release/production-readiness.md),
 > and [support policy](https://github.com/ubugeeei-prod/vize/blob/main/docs/release/support-policy.md)
 > before adopting it.
 
 ## What Is Vize?
 
-Vize is a Rust-native toolchain for Vue. One shared parser powers compilation, linting,
+Vize is a native toolchain for Vue. One shared parser powers compilation, linting,
 type-checking, formatting, and editor tooling, so the Vue workflow runs on the same core instead of
 a patchwork of disconnected tools.
 
@@ -81,11 +69,11 @@ Slower in this run: Vite dev: server start, Vite dev: component edit, hot-update
 
 <!-- benchmark:readme:end -->
 
-**Published Rust CLI, measured again:** 0.846.0 uses **17.5–31.4% less CPU** than 0.845.0 in seven scoped-CSS single-SFC builds on Blacksmith. Three independent runs, one CPU, identical output, and fresh processes with a warm filesystem; lint/format controls and all increases remain reported. [Absolute timings, memory, conditions and raw evidence](https://vizejs.dev/guide/standalone-cli-performance).
+**Published CLI, measured again:** 0.846.0 uses **17.5–31.4% less CPU** than 0.845.0 in seven scoped-CSS single-SFC builds on Blacksmith. Three independent runs, one CPU, identical output, and fresh processes with a warm filesystem; lint/format controls and all increases remain reported. [Absolute timings, memory, conditions and raw evidence](https://vizejs.dev/guide/standalone-cli-performance).
 
 <!-- benchmark:public-directory-readme:start -->
 
-**Published Rust lint, 0.854.0:** one SFC with eight type imports among 10,000 padding siblings uses **21.5–22.6% less CPU** than 0.853.0 on Blacksmith. Full diagnostics and emitted JavaScript match; small-directory, inline and build controls retain increases. [CPU/wall/RSS, all twelve cases and raw evidence](https://vizejs.dev/guide/standalone-cli-directory-performance).
+**Published CLI lint, 0.854.0:** one SFC with eight type imports among 10,000 padding siblings uses **21.5–22.6% less CPU** than 0.853.0 on Blacksmith. Full diagnostics and emitted JavaScript match; small-directory, inline and build controls retain increases. [CPU/wall/RSS, all twelve cases and raw evidence](https://vizejs.dev/guide/standalone-cli-directory-performance).
 
 <!-- benchmark:public-directory-readme:end -->
 
@@ -127,12 +115,12 @@ Nuxt apps should use `@vizejs/nuxt` instead of wiring the Vite plugin by hand.
 
 ### Type checking
 
-Bring Vue to native type checking with [tsrs](https://github.com/oxc-project/tsrs) and Vize's
-Content Mapper. The checker handles TypeScript; Vize supplies Vue's script and template types
-and maps diagnostics back to the original `.vue` file.
+**With TypeScript 7.1 or newer, use the Content Mapper.** TypeScript checks your project itself.
+Vize supplies the types of Vue scripts and templates, and errors point at the line in your `.vue`
+file.
 
 ```bash
-npm i -D vize tsrs
+npm i -D vize typescript
 ```
 
 ```json
@@ -142,20 +130,14 @@ npm i -D vize tsrs
 ```
 
 ```bash
-npx tsrs --runExternalCode --noEmit -p tsconfig.json
+npx tsc --runExternalCode --noEmit -p tsconfig.json
 ```
 
-Imported props, generic components, typed slots, events, `v-model`, template refs, and
-Options API bindings are covered by dedicated regression suites. See the
-[coverage map](https://vizejs.dev/guide/content-mapper#coverage) for the feature boundaries
-and tests, and [beyond vue-tsc](https://vizejs.dev/guide/type-checking-beyond-vue-tsc) for
-examples of more precise diagnostics.
-
-The same config works with TypeScript 7.1 or newer:
+The same config works with [tsrs](https://github.com/oxc-project/tsrs):
 
 ```bash
-npm i -D typescript
-npx tsc --runExternalCode --noEmit -p tsconfig.json
+npm i -D tsrs
+npx tsrs --runExternalCode --noEmit -p tsconfig.json
 ```
 
 It also works with `bun check` in Bun 1.5 or newer, without installing TypeScript:
@@ -163,6 +145,18 @@ It also works with `bun check` in Bun 1.5 or newer, without installing TypeScrip
 ```bash
 bun check --no-script --runExternalCode
 ```
+
+**With TypeScript below 7.1, use `vize check`.** It stays supported:
+
+```bash
+npx vize check
+```
+
+Imported props, generic components, typed slots, events, `v-model`, template refs, and
+Options API bindings are covered by dedicated regression suites. See the
+[coverage map](https://vizejs.dev/guide/content-mapper#coverage) for the feature boundaries
+and tests, and [beyond vue-tsc](https://vizejs.dev/guide/type-checking-beyond-vue-tsc) for
+examples of more precise diagnostics.
 
 Details are in the [type checking guide](https://vizejs.dev/guide/type-checking) and the
 [Bun guide](https://vizejs.dev/guide/bun).
@@ -240,8 +234,18 @@ npx vize init --yes --lint --bundler --fmt --typecheck --editor
 If you only want the compiler, use the drop-in swap above. Custom `vue({ ... })` options and unusual
 Vite configs are not rewritten automatically. See [Project Setup](https://vizejs.dev/guide/init).
 
-Vize is in its Real World Testing phase: fix requests and PRs are very welcome, and we are looking for
-reasonably large Vue projects to use as test beds.
+Fix requests and PRs are very welcome, and we are looking for reasonably large Vue projects to use as
+test beds.
+
+### Supported versions
+
+There is no plan to end support for any version of Vue or TypeScript.
+
+- **TypeScript below 7.1** stays supported through `vize check`. From 7.1 on, we recommend the
+  Content Mapper.
+- **Vue below 3** stays supported. Set `vue.version` to the line your project uses, from `0.10` to
+  `4`. [Vue version modes](https://github.com/ubugeeei-prod/vize/blob/main/docs/release/vue-version-modes.md)
+  lists what each tool does with each line today.
 
 ## Credits
 
