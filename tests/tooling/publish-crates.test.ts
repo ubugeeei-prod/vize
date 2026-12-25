@@ -112,7 +112,8 @@ test("publish_crates native script covers publish and idempotent dry-run modes",
       "vize_carton",
       "vize_ast",
     ];
-    const somePublished = publishedCrates.slice(0, 7);
+    const somePublished = publishedCrates.slice(0, 8);
+    // vize_i18n took the message catalogs out of vize_carton; vize_ast depends on it.
     assert.deepEqual(somePublished, [
       "vize_oxc_parser",
       "vize_parcel_sourcemap",
@@ -120,11 +121,12 @@ test("publish_crates native script covers publish and idempotent dry-run modes",
       "vize_shared_lib_derive",
       "vize_shared_lib",
       "vize_carton",
+      "vize_i18n",
       "vize_ast",
     ]);
     assert.deepEqual(
       somePublished.filter(
-        (name) => !["vize_parcel_sourcemap", "vize_lightningcss"].includes(name),
+        (name) => !["vize_parcel_sourcemap", "vize_lightningcss", "vize_i18n"].includes(name),
       ),
       originalPartialPrefix,
     );

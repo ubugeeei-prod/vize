@@ -10,6 +10,7 @@ import {
   parseJson,
   type JsonRecord,
 } from "../../../../.x/support/json-value.ts";
+import { beforeRoleNames } from "../../../../.x/support/role-move-source.ts";
 
 export const componentNameSuccessorPath =
   "linter/adapters/oxlint/src/component-name-source-successor.json";
@@ -66,15 +67,15 @@ export function componentNameSource(
       kind,
     );
   }
+  // The original names its crates as before the role move, while the reviewed
+  // successor literals and the live consumer name them as they are now.
   for (const raw of asArray(successor.latestChanges)) {
     const change = asRecord(raw);
-    assert.equal(projected.split(asString(change.before)).length - 1, change.occurrences);
-    projected = projected.replace(asString(change.before), asString(change.after));
+    const before = beforeRoleNames(asString(change.before));
+    assert.equal(projected.split(before).length - 1, change.occurrences);
+    projected = projected.replace(before, beforeRoleNames(asString(change.after)));
   }
-  assert.equal(
-    latest.toString("utf8"),
-    projected,
-    "only the reviewed finite successor literals may change",
-  );
-  return { historical, current: latest, successor };
+  const recordedLatest = beforeRoleNames(latest.toString("utf8"));
+  assert.equal(recordedLatest, projected, "only the reviewed finite successor literals may change");
+  return { historical, current: Buffer.from(recordedLatest), successor };
 }

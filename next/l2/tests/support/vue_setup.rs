@@ -22,8 +22,15 @@ use vize_shared_lib::{
 const CORPUS: &[&str] = &[
     "tests/_fixtures",
     "tests/fixtures",
-    "shared",
+    // `shared/lib` came from `davinci/`, which this corpus never walked.
+    "shared/carton",
+    "shared/corsa",
+    "shared/i18n",
+    "shared/incremental",
     "compiler",
+    "semantic",
+    "content_mapper",
+    "compose",
     "typechecker",
     "linter",
     "formatter",

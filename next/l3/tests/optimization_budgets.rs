@@ -16,7 +16,7 @@ use vize_ir_l3::extract::{Metric, OptTier, OptimizationBudget, TiePolicy};
 fn budgets() -> toml::Value {
     let repo = Path::new(env!("CARGO_MANIFEST_DIR"))
         .ancestors()
-        .nth(3)
+        .nth(2)
         .expect("repo root");
     let text = std::fs::read_to_string(repo.join("docs/next/plan/budgets.toml"))
         .expect("budgets.toml reads");

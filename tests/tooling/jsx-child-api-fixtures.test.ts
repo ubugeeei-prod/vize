@@ -10,6 +10,7 @@ import {
 import { analyzeLegacyFix } from "../../.x/support/compat/github/report-legacy-fix-fixtures.ts";
 import type compilerManifest from "../_fixtures/differential/compiler/manifest.json";
 import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
+import { roleFolderPath } from "../../.x/support/role-move-source.ts";
 
 type Manifest = typeof compilerManifest;
 type Rows = Manifest["jsxChildApiCases"];
@@ -76,9 +77,14 @@ assert.deepEqual(
 );
 files.set(`base:${manifestPath}`, Buffer.from(JSON.stringify(previous)));
 files.set(`head:${manifestPath}`, Buffer.from(JSON.stringify(manifest)));
+// The report also asks for a recorded source where the role move put it; the
+// historical record answers for that side under either name, absent included.
+const recordedNames = new Map(
+  historical.files.map(({ path }) => [roleFolderPath(path), path] as const),
+);
 const read: ReadFile = (side, path) => {
-  const key = `${side}:${path}`;
-  if (files.has(key)) return files.get(key)!;
+  for (const key of [`${side}:${path}`, `${side}:${recordedNames.get(path)}`])
+    if (files.has(key)) return files.get(key)!;
   try {
     return fs.readFileSync(recordedSource(path));
   } catch (error) {

@@ -306,7 +306,8 @@ for (const [packageName, label, parts] of s0AliasConsumers) {
       packageName,
       label,
       directory: path.join(repoRoot, ...parts),
-      hostRuntime: ["vize", "vize_linter", "vize_language_server", "vize_ast", "vize_ffi"].includes(
+      // vize_ast took only the message catalogs from Carton; they are vize_i18n now.
+      hostRuntime: ["vize", "vize_linter", "vize_language_server", "vize_ffi"].includes(
         packageName,
       ),
     });

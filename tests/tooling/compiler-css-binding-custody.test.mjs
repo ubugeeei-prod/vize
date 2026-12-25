@@ -23,7 +23,7 @@ import {
   legacyProducts,
 } from "../../.x/support/compat/github/report-legacy-fix-fixtures.ts";
 import { recordedSource } from "../../.x/support/compat/content-mapper/reviewed-source.ts";
-import { beforeRoleNames, recordedPath } from "../../.x/support/role-move-source.ts";
+import { recordedPath } from "../../.x/support/role-move-source.ts";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const manifestPath = "tests/_fixtures/differential/compiler/manifest.json";
@@ -47,7 +47,13 @@ const frozenProducer = "crates/vize_croquis/src/sfc/css_transform.rs";
 const frozen = fs.readFileSync(path.join(root, "tests/_fixtures/byte-custody", frozenProducer));
 assert.deepEqual(frozen, from(fixed, frozenProducer));
 const before = JSON.parse(from(baseline, manifestPath)),
-  current = JSON.parse(beforeRoleNames(String(read(manifestPath))));
+  // Only a value naming a present file goes back to its recorded path: case IDs
+  // such as `compiler/sfc/...` read like the new folders but name no folder.
+  current = JSON.parse(String(read(manifestPath)), (_key, value) =>
+    typeof value === "string" && value && fs.existsSync(path.join(root, value))
+      ? recordedPath(value)
+      : value,
+  );
 // Keep the entire original envelope: future independent registrations cannot
 // become part of the historical CSS-only source permission.
 const cssOnly = Buffer.from(JSON.stringify({ ...before, cssApiCases: current.cssApiCases }));

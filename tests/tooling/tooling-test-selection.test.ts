@@ -241,19 +241,19 @@ function typeFixture() {
     ".x/tsconfig.json",
     JSON.stringify({
       extends: "./configuration/strict.json",
-      include: ["**/*.ts", "**/*.mts", "**/*.cts", "../integrations/external/entry.ts"],
+      include: ["**/*.ts", "**/*.mts", "**/*.cts", "../ui/external/entry.ts"],
       exclude: ["fixtures/**"],
     }),
   );
-  write(".x/entry.ts", 'import "../integrations/dependencies/emitted.js";');
-  write("integrations/dependencies/emitted.ts", 'import "./actual.mjs";');
+  write(".x/entry.ts", 'import "../ui/dependencies/emitted.js";');
+  write("ui/dependencies/emitted.ts", 'import "./actual.mjs";');
   write(
-    "integrations/dependencies/actual.mjs",
+    "ui/dependencies/actual.mjs",
     'import data from "./data.json"; export const value = data.value;',
   );
-  write("integrations/dependencies/data.json", '{"value":1}');
-  write("integrations/external/entry.ts", 'export {other} from "./nested/other.mjs";');
-  write("integrations/external/nested/other.mjs", "export const other = 1;");
+  write("ui/dependencies/data.json", '{"value":1}');
+  write("ui/external/entry.ts", 'export {other} from "./nested/other.mjs";');
+  write("ui/external/nested/other.mjs", "export const other = 1;");
   return {
     ...f,
     write,
@@ -270,11 +270,11 @@ void test("compiler subprocess selection follows actual project roots and transi
       ".x/new.cts",
       ".x/configuration/strict.json",
       ".x/tsconfig.json",
-      "integrations/dependencies/emitted.ts",
-      "integrations/dependencies/actual.mjs",
-      "integrations/dependencies/data.json",
-      "integrations/external/entry.ts",
-      "integrations/external/nested/other.mjs",
+      "ui/dependencies/emitted.ts",
+      "ui/dependencies/actual.mjs",
+      "ui/dependencies/data.json",
+      "ui/external/entry.ts",
+      "ui/external/nested/other.mjs",
     ]) {
       assert.ok(f.selected(path).includes(strictGate), path);
       assert.ok(!f.selected(path).includes("tests/tooling/lsp-smoke.test.ts"), path);
@@ -284,7 +284,7 @@ void test("compiler subprocess selection follows actual project roots and transi
       "docs/readme.md",
       "tests/tooling/unrelated.test.ts",
       ".x/fixtures/unimported.ts",
-      "integrations/external/unrelated.ts",
+      "ui/external/unrelated.ts",
     ]) {
       assert.ok(!f.selected(path).includes(strictGate), path);
     }
@@ -292,11 +292,11 @@ void test("compiler subprocess selection follows actual project roots and transi
       f.selected("unknown-project/new.ts").includes(strictGate),
       "unknown-input fallback stays broad",
     );
-    rmSync(join(f.cwd, "integrations/dependencies/actual.mjs"));
-    const afterDeletion = f.selected("integrations/dependencies/actual.mjs");
+    rmSync(join(f.cwd, "ui/dependencies/actual.mjs"));
+    const afterDeletion = f.selected("ui/dependencies/actual.mjs");
     assert.ok(afterDeletion.includes(strictGate), "deleted dependency");
     assert.ok(
-      f.selected("integrations/dependencies/actual.d.mts").includes(strictGate),
+      f.selected("ui/dependencies/actual.d.mts").includes(strictGate),
       "new declaration shadows emitted JS",
     );
     f.write(".x/entry.ts", 'import "./fixtures/imported.ts";');
@@ -317,19 +317,19 @@ void test("include and extends mutations preserve scoped or fail-closed compiler
       ".x/tsconfig.json",
       JSON.stringify({
         extends: "./configuration/strict.json",
-        include: ["../integrations/new-project/**/*.ts"],
+        include: ["../ui/new-project/**/*.ts"],
       }),
     );
-    f.write("integrations/new-project/added.ts", "export const added=1;");
-    assert.ok(f.selected("integrations/new-project/added.ts").includes(strictGate));
+    f.write("ui/new-project/added.ts", "export const added=1;");
+    assert.ok(f.selected("ui/new-project/added.ts").includes(strictGate));
     assert.ok(!f.selected(".x/unincluded.ts").includes(strictGate));
     f.write(".x/tsconfig.json", JSON.stringify({ extends: "./configuration/changed.json" }));
     f.write(
       ".x/configuration/changed.json",
-      JSON.stringify({ files: ["../../integrations/external/entry.ts"] }),
+      JSON.stringify({ files: ["../../ui/external/entry.ts"] }),
     );
     assert.ok(f.selected(".x/configuration/changed.json").includes(strictGate));
-    assert.ok(f.selected("integrations/external/nested/other.mjs").includes(strictGate));
+    assert.ok(f.selected("ui/external/nested/other.mjs").includes(strictGate));
     f.write(".x/tsconfig.json", '{"extends":"./missing.json"}');
     assert.ok(f.selected(".x/missing.json").includes(strictGate));
     f.write(".x/tsconfig.json", '{"extends":"./tsconfig.json"}');
@@ -375,37 +375,37 @@ void test("solution checking tracks the tests project and imported JS/JSON witho
         exclude: ["typed/excluded/**"],
       }),
     );
-    f.write("tests/typed/entry.ts", 'import "../../integrations/test-worker/worker.mjs";');
+    f.write("tests/typed/entry.ts", 'import "../../ui/test-worker/worker.mjs";');
     f.write(
-      "integrations/test-worker/worker.mjs",
+      "ui/test-worker/worker.mjs",
       'import data from "./data.json"; export const result=data;',
     );
-    f.write("integrations/test-worker/data.json", '{"value":1}');
+    f.write("ui/test-worker/data.json", '{"value":1}');
     for (const path of [
       "tests/typed/new.ts",
       "tests/tsconfig.json",
       ".x/configuration/strict.json",
-      "integrations/test-worker/worker.mjs",
-      "integrations/test-worker/data.json",
+      "ui/test-worker/worker.mjs",
+      "ui/test-worker/data.json",
     ]) {
       assert.ok(f.selected(path).includes(solutionGate), path);
-      if (path.startsWith("tests/typed") || path.startsWith("integrations/test-worker"))
+      if (path.startsWith("tests/typed") || path.startsWith("ui/test-worker"))
         assert.ok(!f.selected(path).includes(strictGate), path);
     }
     for (const path of [
       "tests/typed/excluded/new.ts",
       "tests/unincluded.ts",
-      "integrations/unreferenced/new.ts",
+      "ui/unreferenced/new.ts",
       "linter/core/src/lib.rs",
     ])
       assert.ok(!f.selected(path).includes(solutionGate), path);
-    rmSync(join(f.cwd, "integrations/test-worker/worker.mjs"));
+    rmSync(join(f.cwd, "ui/test-worker/worker.mjs"));
     assert.ok(
-      f.selected("integrations/test-worker/worker.mjs").includes(solutionGate),
+      f.selected("ui/test-worker/worker.mjs").includes(solutionGate),
       "deleted test dependency",
     );
     assert.ok(
-      f.selected("integrations/test-worker/worker.d.mts").includes(solutionGate),
+      f.selected("ui/test-worker/worker.d.mts").includes(solutionGate),
       "new test declaration",
     );
     const checker = fileURLToPath(

@@ -9,18 +9,47 @@ import { type Outcome, type TestCase, packet, parsePacket, workspaceCrates } fro
 import { parseJson } from "../../json-value.ts";
 
 const testLine = /^test (.+?) \.\.\. (ok|FAILED|ignored)(?:\b.*)?$/;
+const binaryStart = /^running \d+ tests?$/;
+const cargoBinary = /^(?:Running \S+(?: \S+)? \((.+)\)|Doc-tests (\S+))$/;
+
+/**
+ * The selected package of each libtest binary, in run order. Cargo writes one
+ * `Running … (<binary>)` or `Doc-tests <crate>` line to stderr before each
+ * binary prints its `running N tests` header to stdout, so the two ordered
+ * lists pair up by index even though the streams are decoded apart.
+ */
+function binaryPackages(lines: readonly string[], packages: readonly string[]): (string | null)[] {
+  const byCrate = new Map(packages.map((name) => [name.split("-").join("_"), name]));
+  const owners: (string | null)[] = [];
+  for (const line of lines) {
+    const match = cargoBinary.exec(line);
+    if (!match) continue;
+    const [, binary, doctests] = match;
+    if (doctests) {
+      owners.push(byCrate.get(doctests) ?? null);
+      continue;
+    }
+    const segments = binary.split("\\").join("/").split("/");
+    const stem = (segments.at(-1) ?? "").replace(/-[0-9a-f]{16}(?:\.exe)?$/u, "");
+    const named = [stem, ...segments.slice(0, -1).reverse()].find((part) => byCrate.has(part));
+    owners.push(named === undefined ? null : (byCrate.get(named) ?? null));
+  }
+  return owners;
+}
 
 function ownerForTest(
   name: string,
   packages: readonly string[],
   crates: ReadonlyMap<string, string>,
+  binaryPackage: string | null = null,
 ): string {
   const normalized = name.split("\\").join("/");
   const documented = [...crates.values()]
     .sort((left, right) => right.length - left.length)
     .find((member) => normalized.startsWith(`${member}/`));
   if (documented) return documented;
-  const owner = packages.length === 1 ? crates.get(packages[0]) : undefined;
+  const selected = packages.length === 1 ? packages[0] : binaryPackage;
+  const owner = selected ? crates.get(selected) : undefined;
   if (!owner) throw new Error(`Rust test ${name} does not identify one of: ${packages.join(", ")}`);
   return owner;
 }
@@ -35,12 +64,21 @@ export function rustOutputCases(
   paths: readonly string[] = [],
 ): TestCase[] {
   const cases: TestCase[] = [];
-  for (const line of stripVTControlCharacters(output).split(/\r?\n/)) {
-    const match = testLine.exec(line.trim());
+  const lines = stripVTControlCharacters(output)
+    .split(/\r?\n/)
+    .map((line) => line.trim());
+  const listed = packages.length > 1 ? binaryPackages(lines, packages) : [];
+  // Pair only when every header has its cargo line; otherwise refuse as before.
+  const headers = lines.filter((line) => binaryStart.test(line)).length;
+  const binaries = listed.length === headers ? listed : [];
+  let binary = -1;
+  for (const line of lines) {
+    if (binaryStart.test(line)) binary += 1;
+    const match = testLine.exec(line);
     if (!match) continue;
     const [, name, result] = match;
     cases.push({
-      path: ownerForTest(name, packages, crates),
+      path: ownerForTest(name, packages, crates, binaries[binary] ?? null),
       name: `${label} › ${name}`,
       outcome: result === "ok" ? "passed" : result === "ignored" ? "skipped" : "failed",
     });
@@ -77,6 +115,22 @@ function appendCases(file: string, cases: readonly TestCase[], env = process.env
     file,
     `${JSON.stringify({ ...next, cases: [...(previous?.cases ?? []), ...cases] })}\n`,
   );
+}
+
+/**
+ * The workspace crates, also under the names they had before the role-folder
+ * move: a pinned historical worktree still selects `-p vize_atelier_sfc`, whose
+ * cases belong to the crate that carries that source now.
+ */
+function withRecordedCrates(crates: Map<string, string>): Map<string, string> {
+  const layout = parseJson(
+    readFileSync(new URL("../../role-folders.json", import.meta.url), "utf8"),
+  ) as { crates?: Record<string, string> };
+  for (const [before, now] of Object.entries(layout.crates ?? {})) {
+    const member = crates.get(now);
+    if (member && !crates.has(before)) crates.set(before, member);
+  }
+  return crates;
 }
 
 export async function runRustCaseCommand(options: {
@@ -123,7 +177,7 @@ export async function runRustCaseCommand(options: {
       options.packages ?? [],
       options.label,
       status,
-      workspaceCrates(root),
+      withRecordedCrates(workspaceCrates(root)),
       options.paths,
     ),
   );
