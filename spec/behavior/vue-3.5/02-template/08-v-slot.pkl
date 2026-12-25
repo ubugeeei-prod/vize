@@ -1,0 +1,111 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/02-template/08-v-slot.pkl")
+
+results {
+  // the default slot
+  `v-slot-101` {
+    moments {
+      new {
+        html = "<p>text <b>bold</b></p>"
+      }
+    }
+  }
+
+  // named slots and the rest
+  `v-slot-102` {
+    moments {
+      new {
+        html = "<header>header</header><main> body </main><footer>footer</footer>"
+      }
+    }
+  }
+
+  // fallback content
+  `v-slot-103` {
+    moments {
+      new {
+        html = "<p>fallback</p><p>text</p><p>fallback</p>"
+      }
+    }
+  }
+
+  // fallback when the content is a false v-if
+  `v-slot-104` {
+    moments {
+      new {
+        html = "<button></button><p>fallback</p>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button><p><b>text</b></p>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button><p>fallback</p>"
+      }
+    }
+  }
+
+  // the slot sees the props of the outlet
+  `v-slot-201` {
+    moments {
+      new {
+        html = "<button>0</button>"
+      }
+      new {
+        after = "click button"
+        html = "<button>1</button>"
+      }
+    }
+  }
+
+  // one slot in a loop
+  `v-slot-202` {
+    moments {
+      new {
+        html = "<b>0 a</b><b>1 b</b>"
+      }
+    }
+  }
+
+  // the slot sees the scope of the parent
+  `v-slot-203` {
+    moments {
+      new {
+        html = "<p>child</p><button>parent</button>"
+      }
+      new {
+        after = "click button"
+        html = "<p>child</p><button>parent!</button>"
+      }
+    }
+  }
+
+  // a dynamic name
+  `v-slot-301` {
+    moments {
+      new {
+        html = "<button></button><i>text</i><b></b>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button><i></i><b>text</b>"
+      }
+    }
+  }
+
+  // a slot with v-if, and $slots
+  `v-slot-302` {
+    moments {
+      new {
+        html = "<button></button><p>text</p>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button><p>no slot</p>"
+      }
+    }
+  }
+}

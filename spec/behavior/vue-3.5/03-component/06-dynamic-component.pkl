@@ -1,0 +1,152 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/03-component/06-dynamic-component.pkl")
+
+results {
+  // another component
+  `dynamic-component-101` {
+    moments {
+      new {
+        html = "<button></button><p>a</p>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button><p>b</p>"
+        log {
+          "a unmounted"
+        }
+      }
+    }
+  }
+
+  // an element name
+  `dynamic-component-102` {
+    moments {
+      new {
+        html = #"<button></button><h1 id="a">text</h1>"#
+      }
+      new {
+        after = "click button"
+        html = #"<button></button><h2 id="a">text</h2>"#
+      }
+    }
+  }
+
+  // null
+  `dynamic-component-103` {
+    moments {
+      new {
+        html = "<div></div>"
+      }
+    }
+  }
+
+  // the state stays
+  `dynamic-component-201` {
+    moments {
+      new {
+        html = "<button></button><p>0</p>"
+        log {
+          "mounted"
+          "activated"
+        }
+      }
+      new {
+        after = "click p"
+        html = "<button></button><p>1</p>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button><i></i>"
+        log {
+          "deactivated"
+        }
+      }
+      new {
+        after = "click button"
+        html = "<button></button><p>1</p>"
+        log {
+          "activated"
+        }
+      }
+      new {
+        after = "unmount"
+        html = ""
+        log {
+          "deactivated"
+          "unmounted"
+        }
+      }
+    }
+  }
+
+  // max drops the oldest
+  `dynamic-component-202` {
+    moments {
+      new {
+        html = "<button></button><p>1</p>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button><p>2</p>"
+        log {
+          "unmounted 1"
+        }
+      }
+      new {
+        after = "click button"
+        html = "<button></button><p>3</p>"
+        log {
+          "unmounted 2"
+        }
+      }
+    }
+  }
+
+  // Teleport into another element
+  `dynamic-component-301` {
+    moments {
+      new {
+        html = #"<button></button><div id="target"><p>text</p></div><main></main>"#
+      }
+      new {
+        after = "click button"
+        html = #"<button></button><div id="target"></div><main><p>text</p></main>"#
+      }
+      new {
+        after = "click button"
+        html = #"<button></button><div id="target"><p>text</p></div><main></main>"#
+      }
+    }
+    ssr = #"<button></button><div id="target"></div><main></main>"#
+  }
+
+  // Suspense waits for async setup
+  `dynamic-component-302` {
+    moments {
+      new {
+        html = "loading"
+      }
+      new {
+        after = "wait 40"
+        html = "<p>done</p>"
+      }
+    }
+    ssr = "<p>done</p>"
+  }
+
+  // an async component
+  `dynamic-component-303` {
+    moments {
+      new {
+        html = "<div></div>"
+      }
+      new {
+        after = "wait 40"
+        html = "<div><p>done</p></div>"
+      }
+    }
+    ssr = "<div><p>done</p></div>"
+  }
+}

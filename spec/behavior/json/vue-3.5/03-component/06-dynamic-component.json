@@ -1,0 +1,215 @@
+[
+  {
+    "id": "dynamic-component-101",
+    "group": "is",
+    "name": "another component",
+    "input": "<script setup>\nimport { shallowRef } from \"vue\"\nimport A from \"./A.vue\"\nimport B from \"./B.vue\"\n\nconst view = shallowRef(A)\n</script>\n\n<template>\n  <button @click=\"view = B\" />\n  <component :is=\"view\" />\n</template>",
+    "files": {
+      "A.vue": "<script setup>\nimport { onUnmounted } from \"vue\"\n\nonUnmounted(() => console.log(\"a unmounted\"))\n</script>\n\n<template>\n  <p>a</p>\n</template>",
+      "B.vue": "<template>\n  <p>b</p>\n</template>"
+    },
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><p>a</p>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><p>b</p>",
+        "log": [
+          "a unmounted"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dynamic-component-102",
+    "group": "is",
+    "name": "an element name",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst tag = ref(\"h1\")\n</script>\n\n<template>\n  <button @click=\"tag = 'h2'\" />\n  <component :is=\"tag\" id=\"a\">text</component>\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><h1 id=\"a\">text</h1>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><h2 id=\"a\">text</h2>"
+      }
+    ]
+  },
+  {
+    "id": "dynamic-component-103",
+    "group": "is",
+    "name": "null",
+    "input": "<template>\n  <div><component :is=\"null\" /></div>\n</template>",
+    "moments": [
+      {
+        "html": "<div></div>"
+      }
+    ]
+  },
+  {
+    "id": "dynamic-component-201",
+    "group": "KeepAlive",
+    "name": "the state stays",
+    "input": "<script setup>\nimport { shallowRef } from \"vue\"\nimport A from \"./A.vue\"\nimport B from \"./B.vue\"\n\nconst view = shallowRef(A)\n</script>\n\n<template>\n  <button @click=\"view = view === A ? B : A\" />\n  <KeepAlive><component :is=\"view\" /></KeepAlive>\n</template>",
+    "files": {
+      "A.vue": "<script setup>\nimport { onActivated, onDeactivated, onMounted, onUnmounted, ref } from \"vue\"\n\nconst count = ref(0)\nonMounted(() => console.log(\"mounted\"))\nonActivated(() => console.log(\"activated\"))\nonDeactivated(() => console.log(\"deactivated\"))\nonUnmounted(() => console.log(\"unmounted\"))\n</script>\n\n<template>\n  <p @click=\"count++\">{{ count }}</p>\n</template>",
+      "B.vue": "<template>\n  <i />\n</template>"
+    },
+    "steps": [
+      "click p",
+      "click button",
+      "click button",
+      "unmount"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><p>0</p>",
+        "log": [
+          "mounted",
+          "activated"
+        ]
+      },
+      {
+        "after": "click p",
+        "html": "<button></button><p>1</p>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><i></i>",
+        "log": [
+          "deactivated"
+        ]
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><p>1</p>",
+        "log": [
+          "activated"
+        ]
+      },
+      {
+        "after": "unmount",
+        "html": "",
+        "log": [
+          "deactivated",
+          "unmounted"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dynamic-component-202",
+    "group": "KeepAlive",
+    "name": "max drops the oldest",
+    "input": "<script setup>\nimport { ref } from \"vue\"\nimport Child from \"./Child.vue\"\n\nconst id = ref(1)\n</script>\n\n<template>\n  <button @click=\"id++\" />\n  <KeepAlive :max=\"1\"><Child :key=\"id\" :id=\"id\" /></KeepAlive>\n</template>",
+    "files": {
+      "Child.vue": "<script setup>\nimport { onUnmounted } from \"vue\"\n\nconst { id } = defineProps([\"id\"])\nconst own = id\nonUnmounted(() => console.log(\"unmounted\", own))\n</script>\n\n<template>\n  <p>{{ own }}</p>\n</template>"
+    },
+    "steps": [
+      "click button",
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><p>1</p>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><p>2</p>",
+        "log": [
+          "unmounted 1"
+        ]
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><p>3</p>",
+        "log": [
+          "unmounted 2"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dynamic-component-301",
+    "group": "Teleport and Suspense",
+    "name": "Teleport into another element",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst on = ref(true)\n</script>\n\n<template>\n  <button @click=\"on = !on\" />\n  <div id=\"target\" />\n  <main><Teleport defer to=\"#target\" :disabled=\"!on\"><p>text</p></Teleport></main>\n</template>",
+    "steps": [
+      "click button",
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><div id=\"target\"><p>text</p></div><main></main>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><div id=\"target\"></div><main><p>text</p></main>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><div id=\"target\"><p>text</p></div><main></main>"
+      }
+    ],
+    "ssr": "<button></button><div id=\"target\"></div><main></main>"
+  },
+  {
+    "id": "dynamic-component-302",
+    "group": "Teleport and Suspense",
+    "name": "Suspense waits for async setup",
+    "input": "<script setup>\nimport Child from \"./Child.vue\"\n</script>\n\n<template>\n  <Suspense><Child /><template #fallback>loading</template></Suspense>\n</template>",
+    "files": {
+      "Child.vue": "<script setup>\nawait new Promise((resolve) => setTimeout(resolve, 20))\n</script>\n\n<template>\n  <p>done</p>\n</template>"
+    },
+    "steps": [
+      "wait 40"
+    ],
+    "targets": [
+      "vdom",
+      "ssr"
+    ],
+    "moments": [
+      {
+        "html": "loading"
+      },
+      {
+        "after": "wait 40",
+        "html": "<p>done</p>"
+      }
+    ],
+    "ssr": "<p>done</p>"
+  },
+  {
+    "id": "dynamic-component-303",
+    "group": "Teleport and Suspense",
+    "name": "an async component",
+    "input": "<script setup>\nimport { defineAsyncComponent } from \"vue\"\nimport Child from \"./Child.vue\"\n\nconst Later = defineAsyncComponent(\n  () => new Promise((resolve) => setTimeout(() => resolve(Child), 20)),\n)\n</script>\n\n<template>\n  <div><Later /></div>\n</template>",
+    "files": {
+      "Child.vue": "<template>\n  <p>done</p>\n</template>"
+    },
+    "steps": [
+      "wait 40"
+    ],
+    "targets": [
+      "vdom",
+      "ssr"
+    ],
+    "moments": [
+      {
+        "html": "<div></div>"
+      },
+      {
+        "after": "wait 40",
+        "html": "<div><p>done</p></div>"
+      }
+    ],
+    "ssr": "<div><p>done</p></div>"
+  }
+]

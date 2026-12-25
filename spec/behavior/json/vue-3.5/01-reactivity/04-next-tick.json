@@ -1,0 +1,45 @@
+[
+  {
+    "id": "next-tick-101",
+    "group": "nextTick",
+    "name": "the DOM changes later",
+    "input": "<script setup>\nimport { nextTick, ref, useTemplateRef } from \"vue\"\n\nconst count = ref(0)\nconst text = useTemplateRef(\"text\")\nasync function add() {\n  count.value++\n  console.log(\"now\", text.value.textContent)\n  await nextTick()\n  console.log(\"next tick\", text.value.textContent)\n}\n</script>\n\n<template>\n  <button @click=\"add\" />\n  <p ref=\"text\">{{ count }}</p>\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><p>0</p>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><p>1</p>",
+        "log": [
+          "now 0",
+          "next tick 1"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "next-tick-102",
+    "group": "nextTick",
+    "name": "several changes render once",
+    "input": "<script setup>\nimport { onUpdated, ref } from \"vue\"\n\nconst count = ref(0)\nonUpdated(() => console.log(\"updated\"))\n</script>\n\n<template>\n  <button @click=\"count++, count++\">{{ count }}</button>\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button>0</button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button>2</button>",
+        "log": [
+          "updated"
+        ]
+      }
+    ]
+  }
+]

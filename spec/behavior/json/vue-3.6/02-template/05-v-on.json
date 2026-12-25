@@ -1,0 +1,408 @@
+[
+  {
+    "id": "v-on-101",
+    "group": "Handlers",
+    "name": "a function gets the event",
+    "input": "<script setup>\nconst open = (event) => console.log(event.type)\n</script>\n\n<template>\n  <button @click=\"open\" />\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button>",
+        "log": [
+          "click"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "v-on-102",
+    "group": "Handlers",
+    "name": "an expression and $event",
+    "input": "<script setup>\nconst open = (...values) => console.log(...values)\n</script>\n\n<template>\n  <button @click=\"open(1, $event.type)\" />\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button>",
+        "log": [
+          "1 click"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "v-on-103",
+    "group": "Handlers",
+    "name": "several statements",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst count = ref(0)\n</script>\n\n<template>\n  <button @click=\"count++; count++\">{{ count }}</button>\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button>0</button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button>2</button>"
+      }
+    ]
+  },
+  {
+    "id": "v-on-104",
+    "group": "Handlers",
+    "name": "several handlers of one event",
+    "input": "<template>\n  <button @click=\"console.log('a')\" v-on=\"{ click: () => console.log('b') }\" />\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button>",
+        "log": [
+          "a",
+          "b"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "v-on-105",
+    "group": "Handlers",
+    "name": "a handler that changes",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst handler = ref(() => console.log(\"first\"))\n</script>\n\n<template>\n  <button @click=\"handler\" />\n  <p @click=\"handler = () => console.log('second')\" />\n</template>",
+    "steps": [
+      "click button",
+      "click p",
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button><p></p>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><p></p>",
+        "log": [
+          "first"
+        ]
+      },
+      {
+        "after": "click p",
+        "html": "<button></button><p></p>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button><p></p>",
+        "log": [
+          "second"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "v-on-106",
+    "group": "Handlers",
+    "name": "a dynamic event name",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst name = ref(\"click\")\n</script>\n\n<template>\n  <input @[name]=\"console.log(name)\" />\n  <p @click=\"name = 'input'\" />\n</template>",
+    "steps": [
+      "click input",
+      "click p",
+      "click input",
+      "type input = a"
+    ],
+    "moments": [
+      {
+        "html": "<input><p></p>"
+      },
+      {
+        "after": "click input",
+        "html": "<input><p></p>",
+        "log": [
+          "click"
+        ]
+      },
+      {
+        "after": "click p",
+        "html": "<input><p></p>"
+      },
+      {
+        "after": "click input",
+        "html": "<input><p></p>"
+      },
+      {
+        "after": "type input = a",
+        "html": "<input value=\"a\"><p></p>",
+        "log": [
+          "input"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "v-on-201",
+    "group": "Event modifiers",
+    "name": "bubbling and stop",
+    "input": "<template>\n  <div @click=\"console.log('outer')\"><p @click=\"console.log('p')\" /><b @click.stop=\"console.log('b')\" /></div>\n</template>",
+    "steps": [
+      "click p",
+      "click b"
+    ],
+    "moments": [
+      {
+        "html": "<div><p></p><b></b></div>"
+      },
+      {
+        "after": "click p",
+        "html": "<div><p></p><b></b></div>",
+        "log": [
+          "p",
+          "outer"
+        ]
+      },
+      {
+        "after": "click b",
+        "html": "<div><p></p><b></b></div>",
+        "log": [
+          "b"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "v-on-202",
+    "group": "Event modifiers",
+    "name": "prevent",
+    "input": "<template>\n  <p @click=\"console.log($event.defaultPrevented)\"><b @click.prevent /></p>\n</template>",
+    "steps": [
+      "click b"
+    ],
+    "moments": [
+      {
+        "html": "<p><b></b></p>"
+      },
+      {
+        "after": "click b",
+        "html": "<p><b></b></p>",
+        "log": [
+          "true"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "v-on-203",
+    "group": "Event modifiers",
+    "name": "self",
+    "input": "<template>\n  <div @click.self=\"console.log('self')\"><p /></div>\n</template>",
+    "steps": [
+      "click p",
+      "click div"
+    ],
+    "moments": [
+      {
+        "html": "<div><p></p></div>"
+      },
+      {
+        "after": "click p",
+        "html": "<div><p></p></div>"
+      },
+      {
+        "after": "click div",
+        "html": "<div><p></p></div>",
+        "log": [
+          "self"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "v-on-204",
+    "group": "Event modifiers",
+    "name": "capture",
+    "input": "<template>\n  <div @click.capture=\"console.log('outer')\"><p @click=\"console.log('inner')\" /></div>\n</template>",
+    "steps": [
+      "click p"
+    ],
+    "moments": [
+      {
+        "html": "<div><p></p></div>"
+      },
+      {
+        "after": "click p",
+        "html": "<div><p></p></div>",
+        "log": [
+          "outer",
+          "inner"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "v-on-205",
+    "group": "Event modifiers",
+    "name": "once",
+    "input": "<template>\n  <button @click.once=\"console.log('once')\" />\n</template>",
+    "steps": [
+      "click button",
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button>",
+        "log": [
+          "once"
+        ]
+      },
+      {
+        "after": "click button",
+        "html": "<button></button>"
+      }
+    ]
+  },
+  {
+    "id": "v-on-206",
+    "group": "Event modifiers",
+    "name": "the order of modifiers matters",
+    "input": "<template>\n  <div @click=\"console.log('outer')\"><p @click.self.stop=\"console.log('p')\"><b /></p></div>\n</template>",
+    "steps": [
+      "click b",
+      "click p"
+    ],
+    "moments": [
+      {
+        "html": "<div><p><b></b></p></div>"
+      },
+      {
+        "after": "click b",
+        "html": "<div><p><b></b></p></div>",
+        "log": [
+          "outer"
+        ]
+      },
+      {
+        "after": "click p",
+        "html": "<div><p><b></b></p></div>",
+        "log": [
+          "p"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "v-on-301",
+    "group": "Keys",
+    "name": "one key",
+    "input": "<template>\n  <input @keydown.enter=\"console.log('enter')\" />\n</template>",
+    "steps": [
+      "press input = a",
+      "press input = Enter"
+    ],
+    "moments": [
+      {
+        "html": "<input>"
+      },
+      {
+        "after": "press input = a",
+        "html": "<input>"
+      },
+      {
+        "after": "press input = Enter",
+        "html": "<input>",
+        "log": [
+          "enter"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "v-on-302",
+    "group": "Keys",
+    "name": "several keys",
+    "input": "<template>\n  <input @keydown.enter.esc=\"console.log($event.key)\" />\n</template>",
+    "steps": [
+      "press input = Enter",
+      "press input = Escape"
+    ],
+    "moments": [
+      {
+        "html": "<input>"
+      },
+      {
+        "after": "press input = Enter",
+        "html": "<input>",
+        "log": [
+          "Enter"
+        ]
+      },
+      {
+        "after": "press input = Escape",
+        "html": "<input>",
+        "log": [
+          "Escape"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "v-on-303",
+    "group": "Keys",
+    "name": "a key by its name",
+    "input": "<template>\n  <input @keydown.page-down=\"console.log('down')\" />\n</template>",
+    "steps": [
+      "press input = PageDown"
+    ],
+    "moments": [
+      {
+        "html": "<input>"
+      },
+      {
+        "after": "press input = PageDown",
+        "html": "<input>",
+        "log": [
+          "down"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "v-on-304",
+    "group": "Keys",
+    "name": "exact",
+    "input": "<template>\n  <button @click.exact=\"console.log('exact')\" @click.ctrl=\"console.log('ctrl')\" />\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button></button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button>",
+        "log": [
+          "exact"
+        ]
+      }
+    ]
+  }
+]

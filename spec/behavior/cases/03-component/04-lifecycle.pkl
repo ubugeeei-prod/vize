@@ -1,0 +1,176 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Order` {
+    `101 parent and child` {
+      input =
+        """
+        <script setup>
+        import { onBeforeMount, onBeforeUnmount, onMounted, onUnmounted } from "vue"
+        import Child from "./Child.vue"
+
+        console.log("parent setup")
+        onBeforeMount(() => console.log("parent beforeMount"))
+        onMounted(() => console.log("parent mounted"))
+        onBeforeUnmount(() => console.log("parent beforeUnmount"))
+        onUnmounted(() => console.log("parent unmounted"))
+        </script>
+
+        <template>
+          <Child />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup>
+          import { onBeforeMount, onBeforeUnmount, onMounted, onUnmounted } from "vue"
+
+          console.log("child setup")
+          onBeforeMount(() => console.log("child beforeMount"))
+          onMounted(() => console.log("child mounted"))
+          onBeforeUnmount(() => console.log("child beforeUnmount"))
+          onUnmounted(() => console.log("child unmounted"))
+          </script>
+
+          <template>
+            <p />
+          </template>
+          """
+      }
+      steps {
+        "unmount"
+      }
+    }
+
+    `102 an update of the component itself` {
+      input =
+        """
+        <script setup>
+        import { onBeforeUpdate, onUpdated, ref, useTemplateRef } from "vue"
+
+        const count = ref(0)
+        const button = useTemplateRef("button")
+        onBeforeUpdate(() => console.log("beforeUpdate", button.value.textContent))
+        onUpdated(() => console.log("updated", button.value.textContent))
+        </script>
+
+        <template>
+          <button ref="button" @click="count++">{{ count }}</button>
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+
+    `103 a new prop of a child` {
+      input =
+        """
+        <script setup>
+        import { onUpdated, ref } from "vue"
+        import Child from "./Child.vue"
+
+        const count = ref(0)
+        onUpdated(() => console.log("parent updated"))
+        </script>
+
+        <template>
+          <button @click="count++" />
+          <Child :count="count" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup>
+          import { onUpdated } from "vue"
+
+          defineProps(["count"])
+          onUpdated(() => console.log("child updated"))
+          </script>
+
+          <template>
+            <p>{{ count }}</p>
+          </template>
+          """
+      }
+      steps {
+        "click button"
+      }
+    }
+
+    `104 the same hook twice` =
+      """
+      <script setup>
+      import { onMounted } from "vue"
+
+      onMounted(() => console.log("first"))
+      onMounted(() => console.log("second"))
+      </script>
+
+      <template>
+        <p />
+      </template>
+      """
+  }
+
+  `2 Errors` {
+    `201 onErrorCaptured` {
+      input =
+        """
+        <script setup>
+        import { onErrorCaptured, ref } from "vue"
+        import Child from "./Child.vue"
+
+        const message = ref("none")
+        onErrorCaptured((error, instance, info) => {
+          message.value = error.message
+          return false
+        })
+        </script>
+
+        <template>
+          <p>{{ message }}</p>
+          <Child />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup>
+          import { onMounted } from "vue"
+
+          onMounted(() => {
+            throw new Error("broken")
+          })
+          </script>
+
+          <template>
+            <i />
+          </template>
+          """
+      }
+    }
+  }
+
+  `9 Warnings` {
+    `901 a hook outside setup` {
+      input =
+        """
+        <script setup>
+        import { onMounted } from "vue"
+
+        setTimeout(() => onMounted(() => console.log("never")))
+        </script>
+
+        <template>
+          <p />
+        </template>
+        """
+      steps {
+        "wait 10"
+      }
+    }
+  }
+}

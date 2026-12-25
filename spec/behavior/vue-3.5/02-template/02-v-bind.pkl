@@ -1,0 +1,165 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/02-template/02-v-bind.pkl")
+
+results {
+  // null and undefined remove an attribute, false does not
+  `v-bind-101` {
+    moments {
+      new {
+        html = #"<p lang="false"></p>"#
+      }
+    }
+  }
+
+  // an empty string and true
+  `v-bind-102` {
+    moments {
+      new {
+        html = #"<p id title="true"></p>"#
+      }
+    }
+  }
+
+  // a boolean attribute
+  `v-bind-103` {
+    moments {
+      new {
+        html = "<button disabled></button><button></button><button disabled></button><button></button>"
+      }
+    }
+  }
+
+  // aria and data attributes keep false
+  `v-bind-104` {
+    moments {
+      new {
+        html = #"<p aria-hidden="false" data-open="false"></p>"#
+      }
+    }
+  }
+
+  // an attribute comes and goes
+  `v-bind-105` {
+    moments {
+      new {
+        html = #"<button title="a"></button>"#
+      }
+      new {
+        after = "click button"
+        html = "<button></button>"
+      }
+      new {
+        after = "click button"
+        html = #"<button title="a"></button>"#
+      }
+    }
+  }
+
+  // a dynamic argument
+  `v-bind-106` {
+    moments {
+      new {
+        html = #"<button id="a"></button>"#
+      }
+      new {
+        after = "click button"
+        html = #"<button title="a"></button>"#
+      }
+    }
+  }
+
+  // an object
+  `v-bind-107` {
+    moments {
+      new {
+        html = #"<p class="b d" data-c="1" id="a"></p>"#
+      }
+    }
+  }
+
+  // the later one wins
+  `v-bind-108` {
+    moments {
+      new {
+        html = #"<p id="b"></p><p id="a"></p>"#
+      }
+    }
+  }
+
+  // string, array and object
+  `v-bind-201` {
+    moments {
+      new {
+        html = #"<p class="a"></p><p class="a b"></p><p class="a c d"></p>"#
+      }
+    }
+  }
+
+  // with a static class
+  `v-bind-202` {
+    moments {
+      new {
+        html = #"<button class="a b"></button>"#
+      }
+      new {
+        after = "click button"
+        html = #"<button class="a"></button>"#
+      }
+    }
+  }
+
+  // an empty class
+  `v-bind-203` {
+    moments {
+      new {
+        html = "<p class></p><p class></p>"
+      }
+    }
+  }
+
+  // object, array and string
+  `v-bind-301` {
+    moments {
+      new {
+        html = #"<p style="color: red; font-size: 2px;"></p><p style="color: blue;"></p><p style="color: red;"></p>"#
+      }
+    }
+  }
+
+  // with a static style
+  `v-bind-302` {
+    moments {
+      new {
+        html = #"<p style="color: red; top: 1px;"></p>"#
+      }
+    }
+  }
+
+  // a custom property
+  `v-bind-303` {
+    moments {
+      new {
+        html = #"<p style="--size: 1;"></p>"#
+      }
+    }
+  }
+
+  // a property comes and goes
+  `v-bind-304` {
+    moments {
+      new {
+        html = #"<button style="color: red; top: 0px;"></button>"#
+      }
+      new {
+        after = "click button"
+        html = #"<button style="top: 0px;"></button>"#
+      }
+      new {
+        after = "click button"
+        html = #"<button style="top: 0px; color: red;"></button>"#
+      }
+    }
+  }
+}

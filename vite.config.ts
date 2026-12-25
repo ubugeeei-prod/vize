@@ -100,6 +100,8 @@ const config = {
       "**/__ubugeeei__/**",
       "tests/_fixtures/**",
       editorScenarioFixtureIgnorePattern,
+      // Pkl writes these, and a test compares every byte.
+      "spec/*/json/**",
       // These authenticated inputs and captures retain their exact original bytes.
       "content_mapper/typechecker/src/transform/directive_tests/fixtures/volar-directives.vue",
       "language_tools/server/tests/davinci_ts40_projection_support/fixtures/public-instance-mixed-vue2/successor-11675/receipt.json",

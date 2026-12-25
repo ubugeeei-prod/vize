@@ -1,0 +1,148 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/03-component/02-events.pkl")
+
+results {
+  // arguments
+  `events-101` {
+    moments {
+      new {
+        html = "<button></button>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button>"
+        log {
+          "1 a"
+        }
+      }
+    }
+  }
+
+  // camel case and kebab case
+  `events-102` {
+    moments {
+      new {
+        html = "<button></button><button></button>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button><button></button>"
+        log {
+          "kebab"
+        }
+      }
+      new {
+        after = "click button:last-child"
+        html = "<button></button><button></button>"
+        log {
+          "camel"
+        }
+      }
+    }
+  }
+
+  // once
+  `events-103` {
+    moments {
+      new {
+        html = "<button></button>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button>"
+        log {
+          "open"
+        }
+      }
+      new {
+        after = "click button"
+        html = "<button></button>"
+      }
+    }
+  }
+
+  // an event does not bubble to the grandparent
+  `events-104` {
+    moments {
+      new {
+        html = "<button></button>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button>"
+        log {
+          "parent"
+        }
+      }
+    }
+  }
+
+  // a click that is not declared goes to the root
+  `events-201` {
+    moments {
+      new {
+        html = "<button></button>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button>"
+        log {
+          "click"
+        }
+      }
+    }
+  }
+
+  // a click that is declared does not
+  `events-202` {
+    moments {
+      new {
+        html = "<button></button>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button>"
+        log {
+          "emitted"
+        }
+      }
+    }
+  }
+
+  // an event that is not declared
+  `events-901` {
+    moments {
+      new {
+        html = "<button></button>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button>"
+        warnings {
+          #"Component emitted event "close" but it is neither declared in the emits option nor as an "onClose" prop."#
+        }
+      }
+    }
+  }
+
+  // a validator says no
+  `events-902` {
+    moments {
+      new {
+        html = "<button></button>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button>"
+        log {
+          "-1"
+        }
+        warnings {
+          #"Invalid event arguments: event validation failed for event "open"."#
+        }
+      }
+    }
+  }
+}

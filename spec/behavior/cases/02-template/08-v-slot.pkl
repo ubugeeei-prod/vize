@@ -1,0 +1,248 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Content` {
+    `101 the default slot` {
+      input =
+        """
+        <script setup>
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child>text <b>bold</b></Child>
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <template>
+            <p><slot /></p>
+          </template>
+          """
+      }
+    }
+
+    `102 named slots and the rest` {
+      input =
+        """
+        <script setup>
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child>
+            <template #footer>footer</template>
+            body
+            <template #header>header</template>
+          </Child>
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <template>
+            <header><slot name="header" /></header>
+            <main><slot /></main>
+            <footer><slot name="footer" /></footer>
+          </template>
+          """
+      }
+    }
+
+    `103 fallback content` {
+      input =
+        """
+        <script setup>
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child /><Child>text</Child><Child><!-- comment --></Child>
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <template>
+            <p><slot>fallback</slot></p>
+          </template>
+          """
+      }
+    }
+
+    `104 fallback when the content is a false v-if` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+        import Child from "./Child.vue"
+
+        const show = ref(false)
+        </script>
+
+        <template>
+          <button @click="show = !show" />
+          <Child><b v-if="show">text</b></Child>
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <template>
+            <p><slot>fallback</slot></p>
+          </template>
+          """
+      }
+      steps {
+        "click button"
+        "click button"
+      }
+    }
+  }
+
+  `2 Slot props` {
+    `201 the slot sees the props of the outlet` {
+      input =
+        """
+        <script setup>
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child v-slot="{ count, add }"><button @click="add">{{ count }}</button></Child>
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup>
+          import { ref } from "vue"
+
+          const count = ref(0)
+          const add = () => count.value++
+          </script>
+
+          <template>
+            <slot :count="count" :add="add" />
+          </template>
+          """
+      }
+      steps {
+        "click button"
+      }
+    }
+
+    `202 one slot in a loop` {
+      input =
+        """
+        <script setup>
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child v-slot="{ item, index }"><b>{{ index }} {{ item }}</b></Child>
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <template>
+            <slot v-for="(item, index) in ['a', 'b']" :item="item" :index="index" />
+          </template>
+          """
+      }
+    }
+
+    `203 the slot sees the scope of the parent` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+        import Child from "./Child.vue"
+
+        const name = ref("parent")
+        </script>
+
+        <template>
+          <Child><button @click="name += '!'">{{ name }}</button></Child>
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup>
+          const name = "child"
+          </script>
+
+          <template>
+            <p>{{ name }}</p>
+            <slot />
+          </template>
+          """
+      }
+      steps {
+        "click button"
+      }
+    }
+  }
+
+  `3 Dynamic slots` {
+    `301 a dynamic name` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+        import Child from "./Child.vue"
+
+        const name = ref("a")
+        </script>
+
+        <template>
+          <button @click="name = 'b'" />
+          <Child><template #[name]>text</template></Child>
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <template>
+            <i><slot name="a" /></i><b><slot name="b" /></b>
+          </template>
+          """
+      }
+      steps {
+        "click button"
+      }
+    }
+
+    `302 a slot with v-if, and $slots` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+        import Child from "./Child.vue"
+
+        const show = ref(true)
+        </script>
+
+        <template>
+          <button @click="show = !show" />
+          <Child><template v-if="show" #a>text</template></Child>
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <template>
+            <p v-if="$slots.a"><slot name="a" /></p>
+            <p v-else>no slot</p>
+          </template>
+          """
+      }
+      steps {
+        "click button"
+      }
+    }
+  }
+}

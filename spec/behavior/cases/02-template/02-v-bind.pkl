@@ -1,0 +1,169 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Attributes` {
+    `101 null and undefined remove an attribute, false does not` =
+      """
+      <template>
+        <p :id="null" :title="undefined" :lang="false" />
+      </template>
+      """
+
+    `102 an empty string and true` =
+      """
+      <template>
+        <p :id="''" :title="true" />
+      </template>
+      """
+
+    `103 a boolean attribute` =
+      """
+      <template>
+        <button :disabled="true" />
+        <button :disabled="false" />
+        <button :disabled="''" />
+        <button :disabled="0" />
+      </template>
+      """
+
+    `104 aria and data attributes keep false` =
+      """
+      <template>
+        <p :aria-hidden="false" :data-open="false" />
+      </template>
+      """
+
+    `105 an attribute comes and goes` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const title = ref("a")
+        </script>
+
+        <template>
+          <button :title="title" @click="title = title ? null : 'a'" />
+        </template>
+        """
+      steps {
+        "click button"
+        "click button"
+      }
+    }
+
+    `106 a dynamic argument` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const name = ref("id")
+        </script>
+
+        <template>
+          <button :[name]="'a'" @click="name = 'title'" />
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+
+    `107 an object` =
+      """
+      <template>
+        <p v-bind="{ id: 'a', class: 'b', 'data-c': 1 }" class="d" />
+      </template>
+      """
+
+    `108 the later one wins` =
+      """
+      <template>
+        <p id="a" v-bind="{ id: 'b' }" />
+        <p v-bind="{ id: 'b' }" id="a" />
+      </template>
+      """
+  }
+
+  `2 Class` {
+    `201 string, array and object` =
+      """
+      <template>
+        <p :class="'a'" />
+        <p :class="['a', ['b'], null, false]" />
+        <p :class="{ a: true, b: false, 'c d': 1 }" />
+      </template>
+      """
+
+    `202 with a static class` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const on = ref(true)
+        </script>
+
+        <template>
+          <button class="a" :class="{ b: on }" @click="on = !on" />
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+
+    `203 an empty class` =
+      """
+      <template>
+        <p :class="[]" />
+        <p :class="null" />
+      </template>
+      """
+  }
+
+  `3 Style` {
+    `301 object, array and string` =
+      """
+      <template>
+        <p :style="{ color: 'red', fontSize: '2px' }" />
+        <p :style="[{ color: 'red' }, { color: 'blue' }]" />
+        <p :style="'color: red'" />
+      </template>
+      """
+
+    `302 with a static style` =
+      """
+      <template>
+        <p style="color: red" :style="{ top: '1px' }" />
+      </template>
+      """
+
+    `303 a custom property` =
+      """
+      <template>
+        <p :style="{ '--size': 1 }" />
+      </template>
+      """
+
+    `304 a property comes and goes` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const color = ref("red")
+        </script>
+
+        <template>
+          <button :style="{ color, top: 0 }" @click="color = color ? null : 'red'" />
+        </template>
+        """
+      steps {
+        "click button"
+        "click button"
+      }
+    }
+  }
+}

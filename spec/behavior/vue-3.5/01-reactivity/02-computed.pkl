@@ -1,0 +1,120 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/01-reactivity/02-computed.pkl")
+
+results {
+  // a computed follows its source
+  `computed-101` {
+    moments {
+      new {
+        html = "<button>2</button>"
+      }
+      new {
+        after = "click button"
+        html = "<button>4</button>"
+      }
+    }
+  }
+
+  // a writable computed
+  `computed-102` {
+    moments {
+      new {
+        html = "<button>1 2</button>"
+      }
+      new {
+        after = "click button"
+        html = "<button>5 10</button>"
+      }
+    }
+  }
+
+  // only when it is read, and once
+  `computed-201` {
+    moments {
+      new {
+        html = "<p></p>"
+        log {
+          "before"
+          "run"
+        }
+      }
+    }
+  }
+
+  // not for a source it did not read
+  `computed-202` {
+    moments {
+      new {
+        html = "<button>off</button><p>on</p>"
+        log {
+          "run"
+        }
+      }
+      new {
+        after = "click button"
+        html = "<button>off</button><p>on</p>"
+      }
+      new {
+        after = "click p"
+        html = "<button>1</button><p>on</p>"
+        log {
+          "run"
+        }
+      }
+      new {
+        after = "click button"
+        html = "<button>2</button><p>on</p>"
+        log {
+          "run"
+        }
+      }
+    }
+  }
+
+  // an equal result does not render again
+  `computed-203` {
+    moments {
+      new {
+        html = "<button>true</button>"
+      }
+      new {
+        after = "click button"
+        html = "<button>true</button>"
+      }
+    }
+  }
+
+  // the getter gets the previous value
+  `computed-204` {
+    moments {
+      new {
+        html = "<button>3</button><p>five</p>"
+      }
+      new {
+        after = "click button"
+        html = "<button>3</button><p>five</p>"
+      }
+      new {
+        after = "click p"
+        html = "<button>5</button><p>five</p>"
+      }
+    }
+  }
+
+  // write to a computed without a setter
+  `computed-901` {
+    moments {
+      new {
+        html = "<p></p>"
+        log {
+          "1"
+        }
+        warnings {
+          "Write operation failed: computed value is readonly"
+        }
+      }
+    }
+  }
+}

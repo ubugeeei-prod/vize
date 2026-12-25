@@ -1,0 +1,122 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 inject` {
+    `101 through a component in between` {
+      input =
+        """
+        <script setup>
+        import { provide, ref } from "vue"
+        import Middle from "./Middle.vue"
+
+        const count = ref(0)
+        provide("count", count)
+        </script>
+
+        <template>
+          <button @click="count++" />
+          <Middle />
+        </template>
+        """
+      files {
+        `Middle.vue` =
+          """
+          <script setup>
+          import Child from "./Child.vue"
+          </script>
+
+          <template>
+            <Child />
+          </template>
+          """
+        `Child.vue` =
+          """
+          <script setup>
+          import { inject } from "vue"
+
+          const count = inject("count")
+          </script>
+
+          <template>
+            <p>{{ count }}</p>
+          </template>
+          """
+      }
+      steps {
+        "click button"
+      }
+    }
+
+    `102 the closest one wins` {
+      input =
+        """
+        <script setup>
+        import { provide } from "vue"
+        import Middle from "./Middle.vue"
+
+        provide("name", "far")
+        </script>
+
+        <template>
+          <Middle />
+        </template>
+        """
+      files {
+        `Middle.vue` =
+          """
+          <script setup>
+          import { inject, provide } from "vue"
+          import Child from "./Child.vue"
+
+          provide("name", "near")
+          console.log(inject("name"))
+          </script>
+
+          <template>
+            <Child />
+          </template>
+          """
+        `Child.vue` =
+          """
+          <script setup>
+          import { inject } from "vue"
+
+          console.log(inject("name"))
+          </script>
+
+          <template>
+            <p />
+          </template>
+          """
+      }
+    }
+
+    `103 a default and a factory` =
+      """
+      <script setup>
+      import { inject } from "vue"
+
+      console.log(inject("a", 1), inject("b", () => 2, true))
+      </script>
+
+      <template>
+        <p />
+      </template>
+      """
+  }
+
+  `9 Warnings` {
+    `901 nothing was provided` =
+      """
+      <script setup>
+      import { inject } from "vue"
+
+      console.log(inject("name"))
+      </script>
+
+      <template>
+        <p />
+      </template>
+      """
+  }
+}

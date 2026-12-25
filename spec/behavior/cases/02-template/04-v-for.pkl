@@ -1,0 +1,233 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Sources` {
+    `101 an array with an index` =
+      """
+      <template>
+        <p v-for="(name, index) in ['a', 'b']">{{ index }} {{ name }}</p>
+      </template>
+      """
+
+    `102 an object` =
+      """
+      <template>
+        <p v-for="(value, name, index) in { a: 1, b: 2 }">{{ index }} {{ name }} {{ value }}</p>
+      </template>
+      """
+
+    `103 a number starts at one` =
+      """
+      <template>
+        <p v-for="n in 3">{{ n }}</p>
+      </template>
+      """
+
+    `104 a string` =
+      """
+      <template>
+        <p v-for="letter in 'vue'">{{ letter }}</p>
+      </template>
+      """
+
+    `105 a map and a set` =
+      """
+      <script setup>
+      const map = new Map([["a", 1]])
+      const set = new Set(["b"])
+      </script>
+
+      <template>
+        <p v-for="[name, value] in map">{{ name }} {{ value }}</p>
+        <p v-for="name in set">{{ name }}</p>
+      </template>
+      """
+
+    `106 null, undefined and zero` =
+      """
+      <template>
+        <p v-for="n in null" /><p v-for="n in undefined" /><p v-for="n in 0" />
+      </template>
+      """
+
+    `107 a generator` =
+      """
+      <script setup>
+      function* names() {
+        yield "a"
+        yield "b"
+      }
+      </script>
+
+      <template>
+        <p v-for="name in names()">{{ name }}</p>
+      </template>
+      """
+
+    `108 destructuring with a default` =
+      """
+      <template>
+        <p v-for="{ name = 'none' } in [{ name: 'a' }, {}]">{{ name }}</p>
+      </template>
+      """
+  }
+
+  `2 Changes` {
+    `201 add, remove and replace` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const list = ref(["a", "b", "c"])
+        </script>
+
+        <template>
+          <button @click="list.push('d')" />
+          <i @click="list.splice(1, 1)" />
+          <b @click="list[0] = 'z'" />
+          <p v-for="item in list" :key="item">{{ item }}</p>
+        </template>
+        """
+      steps {
+        "click button"
+        "click i"
+        "click b"
+      }
+    }
+
+    `202 a key keeps the element of an item` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const list = ref([1, 2, 3])
+        </script>
+
+        <template>
+          <button @click="list.reverse()" />
+          <input v-for="n in list" :key="n" :name="n" />
+        </template>
+        """
+      steps {
+        #"type [name="1"] = one"#
+        "click button"
+      }
+    }
+
+    `203 without a key the elements stay in place` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const list = ref([1, 2, 3])
+        </script>
+
+        <template>
+          <button @click="list.reverse()" />
+          <input v-for="n in list" :name="n" />
+        </template>
+        """
+      steps {
+        #"type [name="1"] = one"#
+        "click button"
+      }
+    }
+
+    `204 a new key makes a new component` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+        import Child from "./Child.vue"
+
+        const id = ref(1)
+        </script>
+
+        <template>
+          <button @click="id++" />
+          <Child :key="id" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup>
+          import { onMounted, onUnmounted } from "vue"
+
+          onMounted(() => console.log("mounted"))
+          onUnmounted(() => console.log("unmounted"))
+          </script>
+
+          <template>
+            <p />
+          </template>
+          """
+      }
+      steps {
+        "click button"
+      }
+    }
+
+    `205 the index of an item follows it` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const list = ref(["a", "b", "c"])
+        </script>
+
+        <template>
+          <button @click="list.shift()" />
+          <p v-for="(item, index) in list" :key="item">{{ index }} {{ item }}</p>
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+
+    `206 a template with several elements` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const list = ref(["a", "b"])
+        </script>
+
+        <template>
+          <button @click="list.reverse()" />
+          <template v-for="item in list" :key="item"><i>{{ item }}</i>, </template>
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+  }
+
+  `9 Warnings` {
+    `901 two items with the same key` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const list = ref([1, 2])
+        </script>
+
+        <template>
+          <button @click="list = [3, 3]" />
+          <p v-for="n in list" :key="n">{{ n }}</p>
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+  }
+}

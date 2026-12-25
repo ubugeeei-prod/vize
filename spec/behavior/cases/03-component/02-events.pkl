@@ -1,0 +1,243 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 emit` {
+    `101 arguments` {
+      input =
+        """
+        <script setup>
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child @open="(...values) => console.log(...values)" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup>
+          const emit = defineEmits(["open"])
+          </script>
+
+          <template>
+            <button @click="emit('open', 1, 'a')" />
+          </template>
+          """
+      }
+      steps {
+        "click button"
+      }
+    }
+
+    `102 camel case and kebab case` {
+      input =
+        """
+        <script setup>
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child @item-open="console.log('kebab')" /><Child @itemOpen="console.log('camel')" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup>
+          const emit = defineEmits(["itemOpen"])
+          </script>
+
+          <template>
+            <button @click="emit('itemOpen')" />
+          </template>
+          """
+      }
+      steps {
+        "click button"
+        "click button:last-child"
+      }
+    }
+
+    `103 once` {
+      input =
+        """
+        <script setup>
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child @open.once="console.log('open')" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup>
+          const emit = defineEmits(["open"])
+          </script>
+
+          <template>
+            <button @click="emit('open')" />
+          </template>
+          """
+      }
+      steps {
+        "click button"
+        "click button"
+      }
+    }
+
+    `104 an event does not bubble to the grandparent` {
+      input =
+        """
+        <script setup>
+        import Middle from "./Middle.vue"
+        </script>
+
+        <template>
+          <Middle @open="console.log('grandparent')" />
+        </template>
+        """
+      files {
+        `Middle.vue` =
+          """
+          <script setup>
+          import Child from "./Child.vue"
+
+          defineEmits(["open"])
+          </script>
+
+          <template>
+            <Child @open="console.log('parent')" />
+          </template>
+          """
+        `Child.vue` =
+          """
+          <script setup>
+          const emit = defineEmits(["open"])
+          </script>
+
+          <template>
+            <button @click="emit('open')" />
+          </template>
+          """
+      }
+      steps {
+        "click button"
+      }
+    }
+  }
+
+  `2 Native events` {
+    `201 a click that is not declared goes to the root` {
+      input =
+        """
+        <script setup>
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child @click="console.log($event.type)" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <template>
+            <button />
+          </template>
+          """
+      }
+      steps {
+        "click button"
+      }
+    }
+
+    `202 a click that is declared does not` {
+      input =
+        """
+        <script setup>
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child @click="console.log($event)" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup>
+          const emit = defineEmits(["click"])
+          </script>
+
+          <template>
+            <button @click="emit('click', 'emitted')" />
+          </template>
+          """
+      }
+      steps {
+        "click button"
+      }
+    }
+  }
+
+  `9 Warnings` {
+    `901 an event that is not declared` {
+      input =
+        """
+        <script setup>
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup>
+          const emit = defineEmits(["open"])
+          </script>
+
+          <template>
+            <button @click="emit('close')" />
+          </template>
+          """
+      }
+      steps {
+        "click button"
+      }
+    }
+
+    `902 a validator says no` {
+      input =
+        """
+        <script setup>
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <Child @open="console.log($event)" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup>
+          const emit = defineEmits({ open: (id) => id > 0 })
+          </script>
+
+          <template>
+            <button @click="emit('open', -1)" />
+          </template>
+          """
+      }
+      steps {
+        "click button"
+      }
+    }
+  }
+}

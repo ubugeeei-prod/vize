@@ -1,0 +1,195 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/02-template/04-v-for.pkl")
+
+results {
+  // an array with an index
+  `v-for-101` {
+    moments {
+      new {
+        html = "<p>0 a</p><p>1 b</p>"
+      }
+    }
+  }
+
+  // an object
+  `v-for-102` {
+    moments {
+      new {
+        html = "<p>0 a 1</p><p>1 b 2</p>"
+      }
+    }
+  }
+
+  // a number starts at one
+  `v-for-103` {
+    moments {
+      new {
+        html = "<p>1</p><p>2</p><p>3</p>"
+      }
+    }
+  }
+
+  // a string
+  `v-for-104` {
+    moments {
+      new {
+        html = "<p>v</p><p>u</p><p>e</p>"
+      }
+    }
+  }
+
+  // a map and a set
+  `v-for-105` {
+    moments {
+      new {
+        html = "<p>a 1</p><p>b</p>"
+      }
+    }
+  }
+
+  // null, undefined and zero
+  `v-for-106` {
+    moments {
+      new {
+        html = ""
+      }
+    }
+  }
+
+  // a generator
+  `v-for-107` {
+    moments {
+      new {
+        html = "<p>a</p><p>b</p>"
+      }
+    }
+  }
+
+  // destructuring with a default
+  `v-for-108` {
+    moments {
+      new {
+        html = "<p>a</p><p>none</p>"
+      }
+    }
+  }
+
+  // add, remove and replace
+  `v-for-201` {
+    moments {
+      new {
+        html = "<button></button><i></i><b></b><p>a</p><p>b</p><p>c</p>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button><i></i><b></b><p>a</p><p>b</p><p>c</p><p>d</p>"
+      }
+      new {
+        after = "click i"
+        html = "<button></button><i></i><b></b><p>a</p><p>c</p><p>d</p>"
+      }
+      new {
+        after = "click b"
+        html = "<button></button><i></i><b></b><p>z</p><p>c</p><p>d</p>"
+      }
+    }
+  }
+
+  // a key keeps the element of an item
+  `v-for-202` {
+    moments {
+      new {
+        html = #"<button></button><input name="1"><input name="2"><input name="3">"#
+      }
+      new {
+        after = #"type [name="1"] = one"#
+        html = #"<button></button><input name="1" value="one"><input name="2"><input name="3">"#
+      }
+      new {
+        after = "click button"
+        html = #"<button></button><input name="3"><input name="2"><input name="1" value="one">"#
+      }
+    }
+  }
+
+  // without a key the elements stay in place
+  `v-for-203` {
+    moments {
+      new {
+        html = #"<button></button><input name="1"><input name="2"><input name="3">"#
+      }
+      new {
+        after = #"type [name="1"] = one"#
+        html = #"<button></button><input name="1" value="one"><input name="2"><input name="3">"#
+      }
+      new {
+        after = "click button"
+        html = #"<button></button><input name="3" value="one"><input name="2"><input name="1">"#
+      }
+    }
+  }
+
+  // a new key makes a new component
+  `v-for-204` {
+    moments {
+      new {
+        html = "<button></button><p></p>"
+        log {
+          "mounted"
+        }
+      }
+      new {
+        after = "click button"
+        html = "<button></button><p></p>"
+        log {
+          "unmounted"
+          "mounted"
+        }
+      }
+    }
+  }
+
+  // the index of an item follows it
+  `v-for-205` {
+    moments {
+      new {
+        html = "<button></button><p>0 a</p><p>1 b</p><p>2 c</p>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button><p>0 b</p><p>1 c</p>"
+      }
+    }
+  }
+
+  // a template with several elements
+  `v-for-206` {
+    moments {
+      new {
+        html = "<button></button><i>a</i>, <i>b</i>, "
+      }
+      new {
+        after = "click button"
+        html = "<button></button><i>b</i>, <i>a</i>, "
+      }
+    }
+  }
+
+  // two items with the same key
+  `v-for-901` {
+    moments {
+      new {
+        html = "<button></button><p>1</p><p>2</p>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button><p>3</p><p>3</p>"
+        warnings {
+          "Duplicate keys found during update:"
+        }
+      }
+    }
+  }
+}

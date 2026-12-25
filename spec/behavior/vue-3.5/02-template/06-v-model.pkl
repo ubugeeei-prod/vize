@@ -1,0 +1,270 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/02-template/06-v-model.pkl")
+
+results {
+  // an input
+  `v-model-101` {
+    moments {
+      new {
+        html = #"<input value="a"><p>a</p>"#
+      }
+      new {
+        after = "type input = Evan"
+        html = #"<input value="Evan"><p>Evan</p>"#
+      }
+      new {
+        after = "click p"
+        html = #"<input value="reset"><p>reset</p>"#
+      }
+    }
+  }
+
+  // a textarea
+  `v-model-102` {
+    moments {
+      new {
+        html = #"<textarea value="a"></textarea><p>a</p>"#
+      }
+      new {
+        after = "type textarea = b"
+        html = #"<textarea value="b"></textarea><p>b</p>"#
+      }
+    }
+  }
+
+  // lazy
+  `v-model-103` {
+    moments {
+      new {
+        html = "<input><p></p>"
+      }
+      new {
+        after = "type input = a"
+        html = #"<input value="a"><p></p>"#
+      }
+      new {
+        after = "change input = b"
+        html = #"<input value="b"><p>b</p>"#
+      }
+    }
+  }
+
+  // number
+  `v-model-104` {
+    moments {
+      new {
+        html = #"<input value="0"><p>number 0</p>"#
+      }
+      new {
+        after = "type input = 12"
+        html = #"<input value="12"><p>number 12</p>"#
+      }
+      new {
+        after = "type input = 12px"
+        html = #"<input value="12px"><p>number 12</p>"#
+      }
+      new {
+        after = "type input = none"
+        html = #"<input value="none"><p>string none</p>"#
+      }
+    }
+  }
+
+  // trim
+  `v-model-105` {
+    moments {
+      new {
+        html = "<input><p>[]</p>"
+      }
+      new {
+        after = "type input =   a b  "
+        html = #"<input value="  a b  "><p>[a b]</p>"#
+      }
+    }
+  }
+
+  // an input of type number
+  `v-model-106` {
+    moments {
+      new {
+        html = #"<input type="number" value="0"><p>number 0</p>"#
+      }
+      new {
+        after = "type input = 12"
+        html = #"<input type="number" value="12"><p>number 12</p>"#
+      }
+    }
+  }
+
+  // a boolean
+  `v-model-201` {
+    moments {
+      new {
+        html = #"<input type="checkbox"><p>false</p>"#
+      }
+      new {
+        after = "click input"
+        html = #"<input checked type="checkbox"><p>true</p>"#
+      }
+      new {
+        after = "click input"
+        html = #"<input type="checkbox"><p>false</p>"#
+      }
+    }
+  }
+
+  // an array
+  `v-model-202` {
+    moments {
+      new {
+        html = #"<input type="checkbox" value="a"><input checked type="checkbox" value="b"><p>b</p>"#
+      }
+      new {
+        after = #"click [value="a"]"#
+        html = #"<input checked type="checkbox" value="a"><input checked type="checkbox" value="b"><p>b,a</p>"#
+      }
+      new {
+        after = #"click [value="b"]"#
+        html = #"<input checked type="checkbox" value="a"><input type="checkbox" value="b"><p>a</p>"#
+      }
+    }
+  }
+
+  // true-value and false-value
+  `v-model-203` {
+    moments {
+      new {
+        html = #"<input false-value="no" true-value="yes" type="checkbox"><p>no</p>"#
+      }
+      new {
+        after = "click input"
+        html = #"<input checked false-value="no" true-value="yes" type="checkbox"><p>yes</p>"#
+      }
+      new {
+        after = "click input"
+        html = #"<input false-value="no" true-value="yes" type="checkbox"><p>no</p>"#
+      }
+    }
+    ssr = #"<input type="checkbox"><p>no</p>"#
+  }
+
+  // radio
+  `v-model-204` {
+    moments {
+      new {
+        html = #"<input checked type="radio" value="a"><input type="radio" value="b"><p>a</p>"#
+      }
+      new {
+        after = #"click [value="b"]"#
+        html = #"<input type="radio" value="a"><input checked type="radio" value="b"><p>b</p>"#
+      }
+    }
+  }
+
+  // one option
+  `v-model-301` {
+    moments {
+      new {
+        html = #"<select><option value="a">A</option><option selected value="b">B</option></select><p>b</p>"#
+      }
+      new {
+        after = "select select = a"
+        html = #"<select><option selected value="a">A</option><option value="b">B</option></select><p>a</p>"#
+      }
+    }
+  }
+
+  // options without a value attribute
+  `v-model-302` {
+    moments {
+      new {
+        html = "<select><option>a</option><option selected>b</option></select><p>b</p>"
+      }
+      new {
+        after = "select select = a"
+        html = "<select><option selected>a</option><option>b</option></select><p>a</p>"
+      }
+    }
+    ssr = "<select><option selected>a</option><option>b</option></select><p>b</p>"
+  }
+
+  // a value that is an object
+  `v-model-303` {
+    moments {
+      new {
+        html = #"<select><option value="[object Object]">a</option><option selected value="[object Object]">b</option></select><p>b</p>"#
+      }
+    }
+    ssr = "<select><option>a</option><option selected>b</option></select><p>b</p>"
+  }
+
+  // defineModel
+  `v-model-401` {
+    moments {
+      new {
+        html = #"<input value="a"><p>a</p>"#
+      }
+      new {
+        after = "type input = b"
+        html = #"<input value="b"><p>b</p>"#
+      }
+    }
+  }
+
+  // without a parent value the model is local
+  `v-model-402` {
+    moments {
+      new {
+        html = "<button>1</button>"
+      }
+      new {
+        after = "click button"
+        html = "<button>2</button>"
+      }
+    }
+  }
+
+  // a name
+  `v-model-403` {
+    moments {
+      new {
+        html = "<button></button><p>a</p>"
+      }
+      new {
+        after = "click button"
+        html = "<button></button><p>aa</p>"
+      }
+    }
+  }
+
+  // modifiers and set
+  `v-model-404` {
+    moments {
+      new {
+        html = #"<input value="a"><p>a</p>"#
+      }
+      new {
+        after = "type input = b"
+        html = #"<input value="B"><p>B</p>"#
+      }
+    }
+  }
+
+  // the prop and the event behind it
+  `v-model-405` {
+    moments {
+      new {
+        html = "<button>a</button>"
+      }
+      new {
+        after = "click button"
+        html = "<button>a</button>"
+        log {
+          "b"
+        }
+      }
+    }
+  }
+}

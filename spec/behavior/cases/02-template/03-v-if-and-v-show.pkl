@@ -1,0 +1,183 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 v-if` {
+    `101 true and false` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const show = ref(true)
+        </script>
+
+        <template>
+          <button @click="show = !show" />
+          <p v-if="show">yes</p>
+        </template>
+        """
+      steps {
+        "click button"
+        "click button"
+      }
+    }
+
+    `102 v-else-if and v-else` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const count = ref(0)
+        </script>
+
+        <template>
+          <button @click="count++" />
+          <p v-if="count === 0">zero</p>
+          <p v-else-if="count === 1">one</p>
+          <p v-else>many</p>
+        </template>
+        """
+      steps {
+        "click button"
+        "click button"
+      }
+    }
+
+    `103 falsy values` =
+      """
+      <template>
+        <i v-if="0" /><i v-if="''" /><i v-if="null" /><b v-if="[]" /><b v-if="{}" />
+      </template>
+      """
+
+    `104 a template` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const show = ref(true)
+        </script>
+
+        <template>
+          <button @click="show = !show" />
+          <template v-if="show"><i />text<b /></template>
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+
+    `105 a component is created and removed` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+        import Child from "./Child.vue"
+
+        const show = ref(true)
+        </script>
+
+        <template>
+          <button @click="show = !show" />
+          <Child v-if="show" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup>
+          import { onMounted, onUnmounted } from "vue"
+
+          onMounted(() => console.log("mounted"))
+          onUnmounted(() => console.log("unmounted"))
+          </script>
+
+          <template>
+            <p />
+          </template>
+          """
+      }
+      steps {
+        "click button"
+        "click button"
+      }
+    }
+
+    `106 v-if comes before v-for` =
+      """
+      <script setup>
+      const list = [1, 2]
+      </script>
+
+      <template>
+        <p v-if="list.length > 2" v-for="n in list">{{ n }}</p>
+      </template>
+      """
+  }
+
+  `2 State of the element` {
+    `201 branches do not share an element` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const first = ref(true)
+        </script>
+
+        <template>
+          <button @click="first = !first" />
+          <input v-if="first" name="a" />
+          <input v-else name="b" />
+        </template>
+        """
+      steps {
+        "type input = text"
+        "click button"
+      }
+    }
+
+    `202 v-show keeps the element` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const show = ref(true)
+        </script>
+
+        <template>
+          <button @click="show = !show" />
+          <input v-show="show" />
+        </template>
+        """
+      steps {
+        "type input = text"
+        "click button"
+        "click button"
+      }
+    }
+
+    `203 v-show with a style` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const show = ref(false)
+        </script>
+
+        <template>
+          <button @click="show = !show" />
+          <p v-show="show" style="display: flex" />
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+  }
+}

@@ -1,0 +1,111 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 When it is set` {
+    `101 after the component is mounted` =
+      """
+      <script setup>
+      import { onMounted, useTemplateRef } from "vue"
+
+      const input = useTemplateRef("input")
+      console.log("setup", input.value)
+      onMounted(() => console.log("mounted", input.value.localName))
+      </script>
+
+      <template>
+        <input ref="input" />
+      </template>
+      """
+
+    `102 null again when the element goes` {
+      input =
+        """
+        <script setup>
+        import { nextTick, ref, useTemplateRef } from "vue"
+
+        const show = ref(true)
+        const input = useTemplateRef("input")
+        async function hide() {
+          show.value = false
+          await nextTick()
+          console.log(input.value)
+        }
+        </script>
+
+        <template>
+          <button @click="hide" />
+          <input v-if="show" ref="input" />
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+
+    `103 a list in a loop` =
+      """
+      <script setup>
+      import { onMounted, useTemplateRef } from "vue"
+
+      const items = useTemplateRef("items")
+      onMounted(() => console.log(items.value.map((item) => item.textContent)))
+      </script>
+
+      <template>
+        <li v-for="n in 3" ref="items">{{ n }}</li>
+      </template>
+      """
+
+    `104 a function` {
+      input =
+        """
+        <script setup>
+        import { ref } from "vue"
+
+        const show = ref(true)
+        </script>
+
+        <template>
+          <button @click="show = false" />
+          <input v-if="show" :ref="(element) => console.log(element?.localName ?? null)" />
+        </template>
+        """
+      steps {
+        "click button"
+      }
+    }
+
+    `105 what a component exposes` {
+      input =
+        """
+        <script setup>
+        import { onMounted, useTemplateRef } from "vue"
+        import Child from "./Child.vue"
+
+        const child = useTemplateRef("child")
+        onMounted(() => console.log(child.value.count, child.value.secret))
+        </script>
+
+        <template>
+          <Child ref="child" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup>
+          import { ref } from "vue"
+
+          const count = ref(1)
+          const secret = ref(2)
+          defineExpose({ count })
+          </script>
+
+          <template>
+            <p />
+          </template>
+          """
+      }
+    }
+  }
+}

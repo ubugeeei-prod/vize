@@ -1,0 +1,205 @@
+[
+  {
+    "id": "v-bind-101",
+    "group": "Attributes",
+    "name": "null and undefined remove an attribute, false does not",
+    "input": "<template>\n  <p :id=\"null\" :title=\"undefined\" :lang=\"false\" />\n</template>",
+    "moments": [
+      {
+        "html": "<p lang=\"false\"></p>"
+      }
+    ]
+  },
+  {
+    "id": "v-bind-102",
+    "group": "Attributes",
+    "name": "an empty string and true",
+    "input": "<template>\n  <p :id=\"''\" :title=\"true\" />\n</template>",
+    "moments": [
+      {
+        "html": "<p id title=\"true\"></p>"
+      }
+    ]
+  },
+  {
+    "id": "v-bind-103",
+    "group": "Attributes",
+    "name": "a boolean attribute",
+    "input": "<template>\n  <button :disabled=\"true\" />\n  <button :disabled=\"false\" />\n  <button :disabled=\"''\" />\n  <button :disabled=\"0\" />\n</template>",
+    "moments": [
+      {
+        "html": "<button disabled></button><button></button><button disabled></button><button></button>"
+      }
+    ]
+  },
+  {
+    "id": "v-bind-104",
+    "group": "Attributes",
+    "name": "aria and data attributes keep false",
+    "input": "<template>\n  <p :aria-hidden=\"false\" :data-open=\"false\" />\n</template>",
+    "moments": [
+      {
+        "html": "<p aria-hidden=\"false\" data-open=\"false\"></p>"
+      }
+    ]
+  },
+  {
+    "id": "v-bind-105",
+    "group": "Attributes",
+    "name": "an attribute comes and goes",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst title = ref(\"a\")\n</script>\n\n<template>\n  <button :title=\"title\" @click=\"title = title ? null : 'a'\" />\n</template>",
+    "steps": [
+      "click button",
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button title=\"a\"></button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button></button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button title=\"a\"></button>"
+      }
+    ]
+  },
+  {
+    "id": "v-bind-106",
+    "group": "Attributes",
+    "name": "a dynamic argument",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst name = ref(\"id\")\n</script>\n\n<template>\n  <button :[name]=\"'a'\" @click=\"name = 'title'\" />\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button id=\"a\"></button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button title=\"a\"></button>"
+      }
+    ]
+  },
+  {
+    "id": "v-bind-107",
+    "group": "Attributes",
+    "name": "an object",
+    "input": "<template>\n  <p v-bind=\"{ id: 'a', class: 'b', 'data-c': 1 }\" class=\"d\" />\n</template>",
+    "moments": [
+      {
+        "html": "<p class=\"b d\" data-c=\"1\" id=\"a\"></p>"
+      }
+    ]
+  },
+  {
+    "id": "v-bind-108",
+    "group": "Attributes",
+    "name": "the later one wins",
+    "input": "<template>\n  <p id=\"a\" v-bind=\"{ id: 'b' }\" />\n  <p v-bind=\"{ id: 'b' }\" id=\"a\" />\n</template>",
+    "moments": [
+      {
+        "html": "<p id=\"b\"></p><p id=\"a\"></p>"
+      }
+    ]
+  },
+  {
+    "id": "v-bind-201",
+    "group": "Class",
+    "name": "string, array and object",
+    "input": "<template>\n  <p :class=\"'a'\" />\n  <p :class=\"['a', ['b'], null, false]\" />\n  <p :class=\"{ a: true, b: false, 'c d': 1 }\" />\n</template>",
+    "moments": [
+      {
+        "html": "<p class=\"a\"></p><p class=\"a b\"></p><p class=\"a c d\"></p>"
+      }
+    ]
+  },
+  {
+    "id": "v-bind-202",
+    "group": "Class",
+    "name": "with a static class",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst on = ref(true)\n</script>\n\n<template>\n  <button class=\"a\" :class=\"{ b: on }\" @click=\"on = !on\" />\n</template>",
+    "steps": [
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button class=\"a b\"></button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button class=\"a\"></button>"
+      }
+    ]
+  },
+  {
+    "id": "v-bind-203",
+    "group": "Class",
+    "name": "an empty class",
+    "input": "<template>\n  <p :class=\"[]\" />\n  <p :class=\"null\" />\n</template>",
+    "moments": [
+      {
+        "html": "<p class></p><p class></p>"
+      }
+    ]
+  },
+  {
+    "id": "v-bind-301",
+    "group": "Style",
+    "name": "object, array and string",
+    "input": "<template>\n  <p :style=\"{ color: 'red', fontSize: '2px' }\" />\n  <p :style=\"[{ color: 'red' }, { color: 'blue' }]\" />\n  <p :style=\"'color: red'\" />\n</template>",
+    "moments": [
+      {
+        "html": "<p style=\"color: red; font-size: 2px;\"></p><p style=\"color: blue;\"></p><p style=\"color: red;\"></p>"
+      }
+    ]
+  },
+  {
+    "id": "v-bind-302",
+    "group": "Style",
+    "name": "with a static style",
+    "input": "<template>\n  <p style=\"color: red\" :style=\"{ top: '1px' }\" />\n</template>",
+    "moments": [
+      {
+        "html": "<p style=\"color: red; top: 1px;\"></p>"
+      }
+    ]
+  },
+  {
+    "id": "v-bind-303",
+    "group": "Style",
+    "name": "a custom property",
+    "input": "<template>\n  <p :style=\"{ '--size': 1 }\" />\n</template>",
+    "moments": [
+      {
+        "html": "<p style=\"--size: 1;\"></p>"
+      }
+    ]
+  },
+  {
+    "id": "v-bind-304",
+    "group": "Style",
+    "name": "a property comes and goes",
+    "input": "<script setup>\nimport { ref } from \"vue\"\n\nconst color = ref(\"red\")\n</script>\n\n<template>\n  <button :style=\"{ color, top: 0 }\" @click=\"color = color ? null : 'red'\" />\n</template>",
+    "steps": [
+      "click button",
+      "click button"
+    ],
+    "moments": [
+      {
+        "html": "<button style=\"color: red; top: 0px;\"></button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button style=\"top: 0px;\"></button>"
+      },
+      {
+        "after": "click button",
+        "html": "<button style=\"top: 0px; color: red;\"></button>"
+      }
+    ]
+  }
+]
