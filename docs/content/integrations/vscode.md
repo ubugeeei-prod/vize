@@ -69,6 +69,15 @@ existing Vue tooling.
 | `vize.semanticTokens.enable` | Enable semantic tokens                             |
 | `vize.trace.server`          | Trace LSP communication                            |
 
+### Inlay Hints
+
+Inlay hints show inferred types and the `props.` prefix of destructured props. In Vue files they stay
+hidden until you hold `Ctrl+Alt` (`Ctrl+Option` on macOS). To always show them:
+
+```json
+{ "[vue]": { "editor.inlayHints.enabled": "on" } }
+```
+
 ### Useful Commands
 
 | Command                                   | Purpose                                             |

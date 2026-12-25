@@ -69,6 +69,15 @@ existentes do Vue.
 | `vize.semanticTokens.enable` | Habilitar tokens semânticos                                       |
 | `vize.trace.server`          | Comunicação por traço LSP                                         |
 
+### Dicas embutidas
+
+As dicas embutidas mostram os tipos inferidos e o prefixo `props.` das props desestruturadas. Em arquivos Vue,
+elas ficam ocultas até você segurar `Ctrl+Alt` (`Ctrl+Option` no macOS). Para sempre mostrá-las:
+
+```json
+{ "[vue]": { "editor.inlayHints.enabled": "on" } }
+```
+
 ### Comandos Úteis
 
 | Comando                                   | Propósito                                                          |
