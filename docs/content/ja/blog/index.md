@@ -38,6 +38,10 @@ Vize のドキュメントでは、二つの種類の記事を公開していま
 ## 最新の投稿
 
 <div class="blog-post-list">
+  <a class="blog-post-list-item" href="./releases/2026-12-25-vize-v1-alpha/">
+    <strong>メリークリスマス！Vize v1 alpha をリリースしました</strong>
+    <span>ubugeeei からのメッセージです．対応範囲，使ってくださっているみなさんの紹介，この 1 年の数字，v1 と v2 の話を書きました．</span>
+  </a>
   <a class="blog-post-list-item" href="./notes/2026-06-07-real-world-testing/">
     <strong>実際のプロジェクトでの検証</strong>
     <span>実際のプロジェクトをテストの中心に据える開発段階への移行と、v1.0.0 へのロードマップ。</span>

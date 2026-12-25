@@ -132,6 +132,7 @@
       "/blog/notes/2026-03-26-where-vize-fits-in-the-vue-tooling-landscape":
         "Vue ツールの中での Vize の位置づけ",
       "/blog/notes/2026-03-26-why-vize-needs-notes": "開発ノートを設ける理由",
+      "/blog/releases/2026-12-25-vize-v1-alpha": "Vize v1 alpha",
       "/blog/releases/2026-03-26-oxlint-plugin-vize-alpha": "oxlint-plugin-vize アルファ版",
       "/blog/releases/2026-03-26-docs-blog-support": "ドキュメントにブログを追加",
     },

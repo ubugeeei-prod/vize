@@ -37,6 +37,10 @@ The Vize docs now have two writing lanes:
 ## Latest Posts
 
 <div class="blog-post-list">
+  <a class="blog-post-list-item" href="./releases/2026-12-25-vize-v1-alpha/">
+    <strong>Merry Christmas! Vize v1 alpha is out</strong>
+    <span>A message from ubugeeei: what the first v1 alpha covers, who uses Vize, a year in numbers, and the plans for v1 and v2.</span>
+  </a>
   <a class="blog-post-list-item" href="./notes/2026-08-11-trying-the-polonius-borrow-checker-on-rust-nightly/">
     <strong>Polonius on Nightly</strong>
     <span>Rust's next-generation borrow checker is now on by default on nightly. We ran the whole Vize workspace through it, measured what it costs, and audited every borrow-checker workaround in the codebase.</span>
