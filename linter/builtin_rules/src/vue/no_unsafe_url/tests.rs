@@ -153,6 +153,44 @@ fn test_hash_template_only_skips_href() {
 }
 
 #[test]
+fn only_links_with_an_open_protocol_are_reported() {
+    let source = include_str!(
+        "../../../../../tests/_fixtures/differential/linter/no-unsafe-url-fixed-prefixes/Case.vue.txt"
+    );
+    let result = create_linter().lint_sfc(source, "Case.vue");
+    let reported: Vec<&str> = result
+        .diagnostics
+        .iter()
+        .filter_map(|diagnostic| source.get(diagnostic.start as usize..diagnostic.end as usize))
+        .collect();
+    assert_eq!(
+        reported,
+        [
+            r#":href="url""#,
+            r#":href="`${url}/users`""#,
+            r#":href="`java${url}`""#,
+            r#":href="`javascript:${url}`""#,
+            r#":href="'/users/' + id ? url : id""#,
+            r#":src="`https://example.com/${id}`""#,
+        ]
+    );
+}
+
+#[test]
+fn a_base_href_only_accepts_a_fixed_fragment() {
+    let linter = create_linter();
+    for (source, expected) in [
+        (r##"<base :href="`#${id}`" />"##, 0),
+        (r#"<base :href="`//${host}/`" />"#, 1),
+        (r#"<base :href="`https://${host}/`" />"#, 1),
+    ] {
+        let sfc = format!("<template>{source}</template>");
+        let result = linter.lint_sfc(&sfc, "test.vue");
+        assert_eq!(result.warning_count, expected, "{source}");
+    }
+}
+
+#[test]
 fn test_warns_dynamic_src() {
     let linter = create_linter();
     let result = linter.lint_template(r#"<iframe :src="url"></iframe>"#, "test.vue");
