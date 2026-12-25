@@ -373,7 +373,7 @@ fn intrinsic_bound_props_in_a_jsx_file_stay_javascript() {
     )
     .unwrap();
     assert!(generated.diagnostics.is_empty());
-    let hash = super::super::identity::encode_digest(sha2::Sha256::digest(b"View.jsx"));
+    let hash = super::super::digest::encode_digest(sha2::Sha256::digest(b"View.jsx"));
     let table = format!("__vize_jsx_native_{hash}");
     let check = |target: &str| {
         format!(
@@ -409,7 +409,7 @@ fn native_jsx_prop_projection_keeps_authored_suppression_line() {
         .skip_while(|line| *line != "// @ts-expect-error")
         .collect::<Vec<_>>();
     use sha2::Digest;
-    let scope_hash = super::super::identity::encode_digest(sha2::Sha256::digest(b"Comp.tsx"));
+    let scope_hash = super::super::digest::encode_digest(sha2::Sha256::digest(b"Comp.tsx"));
     let statement = format!(
         "export const view = __vize_jsx_expr__({expected}__vize_jsx_native_{scope_hash}.Table, \"p\", \"title\">(missing));"
     );

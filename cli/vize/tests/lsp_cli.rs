@@ -5,7 +5,7 @@ use crate::support::vite_config;
 use std::path::Path;
 
 use serde_json::json;
-use vize_carton::corsa_resolver::discover_corsa_in_ancestors;
+use vize_corsa::resolver::discover_corsa_in_ancestors;
 use vize_shared_lib::cstr;
 
 use crate::support::lsp_process;

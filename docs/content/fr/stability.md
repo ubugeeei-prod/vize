@@ -89,7 +89,7 @@ Ce tableau inclut aussi les artefacts en attente de leur première publication. 
 | v1 alpha | Intégration Vite | `integrations/@vizejs/vite-plugin` | npm: `@vizejs/vite-plugin`, `@vizejs/unplugin`; JSR: `@vizejs/vite-plugin`, `@vizejs/unplugin` |
 | v1 alpha | Intégration Nuxt | `integrations/@vizejs/nuxt` | npm: `@vizejs/nuxt`, `@vizejs/nuxt-lint-config`; JSR: `@vizejs/nuxt`, `@vizejs/nuxt-lint-config` |
 | v1 alpha | Linter natif | `linter/vize_linter` | npm: `oxlint-plugin-vize`, `@vizejs/lint`; crates.io: `vize_linter`; JSR: `@vizejs/oxlint-plugin-vize` |
-| v1 alpha | Vérificateur de types et Content Mapper | `typechecker/vize_typechecker` | npm: `@vizejs/typecheck`, `@vizejs/content-mapper`; crates.io: `vize_typechecker` |
+| v1 alpha | Vérificateur de types et Content Mapper | `typechecker/vize_typechecker` | npm: `@vizejs/typecheck`, `@vizejs/content-mapper`; crates.io: `vize_content_mapper_typechecker`, `vize_corsa`, `vize_typechecker`, `vize_typechecker_client`, `vize_typechecker_config`, `vize_typechecker_generator`, `vize_typechecker_projector`, `vize_typechecker_session` |
 | v1 alpha | LSP et extensions d’éditeur | `lsp/vize_language_server` | npm: `@vizejs/lsp`, `@vizejs/typescript-vue-plugin`; crates.io: `vize_language_server`, `vize_incremental`; VS Code Marketplace: `vize`; Open VSX: `vize`; GitHub Releases: `vize.vsix`, `vize-<platform>.vsix`, `zed-vize-extension.tar.gz`, `nvim-vize-extension.tar.gz`, `vim-vize-extension.tar.gz`, `helix-vize-extension.tar.gz`, `emacs-vize-extension.tar.gz` |
 | v1 alpha | SDK de plugins | `plugins/@vizejs/plugin-sdk` | npm: `@vizejs/plugin-sdk`; JSR: `@vizejs/plugin-sdk` |
 | v1 alpha | Formateur Glyph | `formatter/vize_formatter` | npm: `@vizejs/fmt`; crates.io: `vize_formatter` |

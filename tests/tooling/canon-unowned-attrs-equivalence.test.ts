@@ -10,7 +10,7 @@ import ts from "typescript";
 // deferred instantiation (which would print the defaulted key set) never occurs.
 const helpers = fs.readFileSync(
   new URL(
-    "../../typechecker/typechecker/src/virtual_ts/component_prop_helpers.txt",
+    "../../typechecker/generator/src/virtual_ts/component_prop_helpers.txt",
     import.meta.url,
   ),
   "utf8",

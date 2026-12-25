@@ -77,7 +77,9 @@ use futures::lock::Mutex as AsyncMutex;
 #[cfg(feature = "native")]
 use std::sync::OnceLock;
 #[cfg(feature = "native")]
-use vize_typechecker::{BatchTypeChecker, CorsaBridge};
+use vize_typechecker::BatchTypeChecker;
+#[cfg(feature = "native")]
+use vize_typechecker_session::CorsaBridge;
 
 use crate::document::DocumentStore;
 use crate::virtual_code::VirtualCodeGenerator;

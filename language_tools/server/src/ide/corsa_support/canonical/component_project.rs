@@ -4,7 +4,7 @@ use oxc_semantic::SemanticBuilder;
 use oxc_span::SourceType;
 use vize_ast::BindingType;
 use vize_semantic::{Drawer, DrawerOptions};
-use vize_typechecker::CorsaBridge;
+use vize_typechecker_session::CorsaBridge;
 
 use super::semantic_links::{
     CanonicalSemanticPosition, ComponentPropNavigationMatches, materialized_semantic_positions,

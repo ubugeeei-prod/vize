@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use vize_typechecker::generate_vue_content_mapper_transform;
+use vize_content_mapper_typechecker::generate_vue_content_mapper_transform;
 
 #[test]
 fn empty_generic_markers_keep_identity_separate_from_type_parameters() {

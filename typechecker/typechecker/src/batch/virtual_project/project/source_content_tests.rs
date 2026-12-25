@@ -40,7 +40,7 @@ pub(super) fn record_filesystem_read(
 struct ReadCapture(Vec<PathBuf>);
 
 impl ReadCapture {
-    fn new(paths: &[PathBuf]) -> Self {
+    pub fn new(paths: &[PathBuf]) -> Self {
         let mut allocations = READ_ALLOCATIONS
             .get_or_init(|| Mutex::new(HashMap::new()))
             .lock()

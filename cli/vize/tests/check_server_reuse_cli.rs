@@ -12,7 +12,7 @@ use std::{
 };
 
 use serde_json::{Value, json};
-use vize_carton::corsa_resolver::{CorsaResolveRequest, resolve_corsa_executable};
+use vize_corsa::resolver::{CorsaResolveRequest, resolve_corsa_executable};
 use vize_shared_lib::cstr;
 
 use crate::support::vue_stub;

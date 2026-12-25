@@ -3,7 +3,7 @@
 use std::ops::Range;
 
 use vize_carton::{String, cstr};
-use vize_compiler_sfc::{SfcDescriptor, SfcParseOptions, parse_sfc};
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
 
 use super::{
     AssembledDiagnostic, AssembledOrigin, AssemblyPolicy, AuthoredSource, FinishedDiagnostic,
@@ -386,21 +386,7 @@ fn authored_specifier_literal_offset(source: &str, authored: &str) -> Option<usi
     })
 }
 
-/// The SFC template block: the whole root `<template>` element when the block
-/// has a root match, otherwise its content. The one definition behind
-/// `SfcBlockType::Template` in `vize check` and the template range of the
-/// assembly pass.
-pub(crate) fn sfc_template_block_range(descriptor: &SfcDescriptor) -> Option<Range<usize>> {
-    let template = descriptor.template.as_ref()?;
-    let (start, end) = if template.has_root_match() {
-        (template.loc.tag_start, template.loc.tag_end)
-    } else {
-        (template.loc.start, template.loc.end)
-    };
-    (end > start).then_some(start..end)
-}
-
 pub(super) fn template_block_range(source: &str) -> Option<Range<usize>> {
     let descriptor = parse_sfc(source, SfcParseOptions::default()).ok()?;
-    sfc_template_block_range(&descriptor)
+    vize_typechecker_projector::diagnostics::sfc_template_block_range(&descriptor)
 }

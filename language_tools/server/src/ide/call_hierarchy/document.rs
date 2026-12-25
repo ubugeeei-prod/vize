@@ -2,7 +2,7 @@
 
 use serde_json::Value;
 use tower_lsp::lsp_types::CallHierarchyItem;
-use vize_typechecker::CorsaBridge;
+use vize_typechecker_session::CorsaBridge;
 
 use super::CallHierarchyService;
 use crate::ide::{IdeContext, corsa_support};

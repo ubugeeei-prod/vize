@@ -26,7 +26,7 @@ pub(crate) struct ExitStorageLease(std::sync::Arc<ConfigEvaluationSession>);
 impl Drop for ExitStorageLease {
     fn drop(&mut self) {
         self.0.retire();
-        vize_typechecker::corsa_bridge::retire_idle_editor_sessions();
+        vize_typechecker_session::corsa_bridge::retire_idle_editor_sessions();
     }
 }
 
@@ -51,7 +51,7 @@ pub(in crate::server::state) fn load_observed_lsp_config_snapshot(
     path: Option<&std::path::Path>,
     session: &ConfigEvaluationSession,
 ) -> ObservedLspConfig {
-    let phase = vize_typechecker::corsa_bridge::EditorPreparationPhase::start(
+    let phase = vize_typechecker_session::corsa_bridge::EditorPreparationPhase::start(
         "public_configuration_capture",
         1,
     );

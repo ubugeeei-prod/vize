@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::atomic::Ordering;
 
-use vize_typechecker::{CorsaBridge, CorsaBridgeConfig, CorsaBridgeError};
+use vize_typechecker_session::{CorsaBridge, CorsaBridgeConfig, CorsaBridgeError};
 
 use super::ServerState;
 
@@ -14,7 +14,7 @@ use initial_project::InitialCanonicalSource;
 
 type InitialBridge = (
     Arc<CorsaBridge>,
-    Option<vize_typechecker::CorsaInitialVueDocument>,
+    Option<vize_typechecker_session::CorsaInitialVueDocument>,
 );
 
 impl ServerState {

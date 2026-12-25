@@ -76,7 +76,7 @@ void test("unknown, partial, duplicate, foreign, and newly exported families are
     assert.equal(read(leaf), originalLeaf);
   }
   const shared =
-    "typechecker/typechecker/src/virtual_ts/helpers/declarations/shared-emit-inference.d.ts.txt";
+    "typechecker/generator/src/virtual_ts/helpers/declarations/shared-emit-inference.d.ts.txt";
   const changed = read(shared).replace(
     "readonly __vizeLooseListener: []",
     "readonly __vizeLooseListener: unknown[]",

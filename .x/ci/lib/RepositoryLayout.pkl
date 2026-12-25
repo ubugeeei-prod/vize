@@ -5,10 +5,17 @@ module vize.ci.RepositoryLayout
 /// Folders that hold Rust packages of the product.
 rustRoots: List<String> = List(
   "shared/carton",
+  "shared/corsa",
   "shared/incremental",
   "shared/shared_lib",
   "shared/shared_lib_derive",
   "compiler",
+  "content_mapper/typechecker",
+  "typechecker/client",
+  "typechecker/config",
+  "typechecker/generator",
+  "typechecker/projector",
+  "typechecker/session",
   "typechecker/typechecker",
   "linter/linter",
   "formatter/formatter",

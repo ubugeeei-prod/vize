@@ -145,8 +145,8 @@ jobs:
           name: pending-canon-snapshots-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             cli/vize/**/*.snap.new
-            typechecker/typechecker/**/*.snap.new
-            typechecker/typechecker/src/virtual_ts/snapshots/computed-event-capture.json
+            typechecker/*/**/*.snap.new
+            typechecker/generator/src/virtual_ts/snapshots/computed-event-capture.json
           if-no-files-found: ignore
           retention-days: 7
       - name: Retain genuine pending Maestro snapshot observations

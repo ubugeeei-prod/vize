@@ -3,9 +3,5 @@ typechecker/typechecker/src/batch/type_checker/tests.rs	@click.stop
 typechecker/typechecker/src/batch/type_checker/tests/generic_component_listener_payload.rs	@keydown.escape
 typechecker/typechecker/src/batch/type_checker/tests/recent_issues/vfor_const_listener_narrowing.rs	@click.stop
 typechecker/typechecker/src/batch/type_checker/tests/recent_issues/vfor_const_listener_narrowing.rs	@click.stop
-typechecker/typechecker/src/batch/virtual_project/content_mapper/tests/diagnostic_ownership.rs	@click.stop
-typechecker/typechecker/src/batch/virtual_project/content_mapper/tests/diagnostic_ownership.rs	@click.stop
 typechecker/typechecker/src/projection/expr/tests.rs	@blur.stop
-typechecker/typechecker/src/virtual_ts/tests.rs	@click.stop
-typechecker/typechecker/src/virtual_ts/tests/component_spread_prop_order.rs	@keydown.esc.prevent
 typechecker/typechecker/tests/voicevox_adoption_patterns/main.rs	@click.stop

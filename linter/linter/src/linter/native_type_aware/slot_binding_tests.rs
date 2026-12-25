@@ -2,7 +2,7 @@
 
 use serde_json::{Value, json};
 use vize_shared_lib::String;
-use vize_typechecker::virtual_ts::{ProjectionMapping, VizeMapping};
+use vize_typechecker_generator::virtual_ts::{ProjectionMapping, VizeMapping};
 
 use super::{document::TypeAwareDocument, template_queries::collect_template_query_sets};
 

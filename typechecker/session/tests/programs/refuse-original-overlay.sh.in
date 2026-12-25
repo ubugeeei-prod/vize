@@ -1,0 +1,9 @@
+#!/bin/sh
+# DO NOT EDIT. Generated from .x/config/pkl/scripts/typechecker/session/tests/programs/refuse-original-overlay.sh.in.pkl.
+# Edit the Pkl source and run `node .x/commands/generate/repository-config.ts`.
+if [ "$1" = --lsp ]; then
+  echo "$$" > {pid}
+  if [ "{pause}" = true ]; then sleep 1; fi
+  exit 23
+fi
+exec {backend} "$@"

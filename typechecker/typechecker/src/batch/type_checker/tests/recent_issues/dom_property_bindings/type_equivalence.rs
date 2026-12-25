@@ -9,10 +9,10 @@ fn shared_dom_lookup_matches_inline_and_published_helpers() {
     }
     let mut source = String::from("export {};\n");
     source.push_str(include_str!(
-        "../../../../../virtual_ts/helpers/declarations/native-elements.d.ts.txt"
+        "../../../../../../../generator/src/virtual_ts/helpers/declarations/native-elements.d.ts.txt"
     ));
     source.push_str(include_str!(
-        "../../../../../virtual_ts/scope/native_prop_names/dom-name-lookup.d.ts.txt"
+        "../../../../../../../generator/src/virtual_ts/scope/native_prop_names/dom-name-lookup.d.ts.txt"
     ));
     let sdk = include_str!("../../../../../../../../cli/npm/vize/virtual-ts-globals.d.ts");
     let public = sdk

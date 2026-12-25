@@ -7,7 +7,7 @@ use oxc_parser::Parser;
 use oxc_span::SourceType;
 use vize_carton::{FxHashMap, FxHashSet, String};
 
-use super::collect::collect_specifier_spans;
+use super::collect_specifier_spans;
 use crate::PackageResolutionMode;
 
 type SpanOccurrence = (u32, u32, String, PackageResolutionMode);
@@ -63,22 +63,22 @@ impl SourceIdentity {
 /// Complete SourceType and exact source bytes determine syntax; no paths,
 /// resolution decisions, callbacks, rewritten output, or source text are
 /// retained.
-#[cfg_attr(not(test), derive(Default))]
-pub(crate) struct ModuleSpecifierFactsCache {
+#[cfg_attr(not(any(test, feature = "test-support")), derive(Default))]
+pub struct ModuleSpecifierFactsCache {
     sources: FxHashMap<SourceType, FxHashMap<SourceIdentity, ModuleSpecifierFacts>>,
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     uncached: bool,
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     scratch: Option<ModuleSpecifierFacts>,
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     hits: usize,
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     parses: usize,
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     _observed_lifetime: Option<lifetime::ObservedLifetime>,
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 impl Default for ModuleSpecifierFactsCache {
     fn default() -> Self {
         Self {
@@ -93,7 +93,7 @@ impl Default for ModuleSpecifierFactsCache {
 }
 
 impl ModuleSpecifierFactsCache {
-    pub(crate) fn collect_occurrences(
+    pub fn collect_occurrences(
         &mut self,
         source: &str,
         source_type: SourceType,
@@ -101,11 +101,7 @@ impl ModuleSpecifierFactsCache {
         self.facts(source, source_type).occurrences.clone()
     }
 
-    pub(crate) fn collect_all_specifiers(
-        &mut self,
-        source: &str,
-        source_type: SourceType,
-    ) -> Vec<String> {
+    pub fn collect_all_specifiers(&mut self, source: &str, source_type: SourceType) -> Vec<String> {
         self.facts(source, source_type).specifiers.clone()
     }
 
@@ -118,7 +114,7 @@ impl ModuleSpecifierFactsCache {
     }
 
     fn facts(&mut self, source: &str, source_type: SourceType) -> &ModuleSpecifierFacts {
-        #[cfg(test)]
+        #[cfg(any(test, feature = "test-support"))]
         if self.uncached {
             self.parses += 1;
             return self
@@ -127,12 +123,12 @@ impl ModuleSpecifierFactsCache {
         }
         let identity = SourceIdentity::of(source);
         let sources = self.sources.entry(source_type).or_default();
-        #[cfg(test)]
+        #[cfg(any(test, feature = "test-support"))]
         let known = sources.contains_key(&identity);
         let facts = sources
             .entry(identity)
             .or_insert_with(|| ModuleSpecifierFacts::parse(source, source_type));
-        #[cfg(test)]
+        #[cfg(any(test, feature = "test-support"))]
         if known {
             self.hits += 1;
         } else {
@@ -141,26 +137,26 @@ impl ModuleSpecifierFactsCache {
         facts
     }
 
-    #[cfg(test)]
-    pub(crate) fn observe_lifetimes() -> lifetime::Observation {
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn observe_lifetimes() -> lifetime::Observation {
         lifetime::observe()
     }
 
-    #[cfg(test)]
-    pub(crate) fn assert_no_live_preparation_facts() {
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn assert_no_live_preparation_facts() {
         lifetime::checkpoint();
     }
 
-    #[cfg(test)]
-    pub(crate) fn uncached() -> Self {
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn uncached() -> Self {
         Self {
             uncached: true,
             ..Self::default()
         }
     }
 
-    #[cfg(test)]
-    pub(crate) fn stats(&self) -> ModuleSpecifierFactsCacheStats {
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn stats(&self) -> ModuleSpecifierFactsCacheStats {
         ModuleSpecifierFactsCacheStats {
             hits: self.hits,
             parses: self.parses,
@@ -169,15 +165,15 @@ impl ModuleSpecifierFactsCache {
     }
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 #[derive(Debug, PartialEq, Eq)]
-pub(crate) struct ModuleSpecifierFactsCacheStats {
-    pub(crate) hits: usize,
-    pub(crate) parses: usize,
-    pub(crate) retained_entries: usize,
+pub struct ModuleSpecifierFactsCacheStats {
+    pub hits: usize,
+    pub parses: usize,
+    pub retained_entries: usize,
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 mod lifetime;
 
 #[cfg(test)]

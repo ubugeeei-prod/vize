@@ -4,7 +4,7 @@ use super::{
 };
 use crate::linter::native_type_aware::expression_bindings;
 use vize_shared_lib::String;
-use vize_typechecker::virtual_ts::{ProjectionMapping, VizeMapping, VizeSubSpan};
+use vize_typechecker_generator::virtual_ts::{ProjectionMapping, VizeMapping, VizeSubSpan};
 
 #[test]
 fn camelized_shorthand_probes_the_value_instead_of_the_native_check() {

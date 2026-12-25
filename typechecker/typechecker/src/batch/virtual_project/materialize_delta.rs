@@ -3,6 +3,7 @@
 use std::path::{Path, PathBuf};
 
 use vize_carton::{FxHashMap, FxHashSet, hash::hash_bytes};
+pub(crate) use vize_corsa::file_delta::MaterializedFileDelta;
 
 use crate::batch::error::CorsaResult;
 use crate::batch::materialize_fs::{ensure_dir, ensure_materialize_root, write_if_changed};
@@ -12,36 +13,11 @@ use super::{
     VUE_MODULE_STUBS_FILE, VirtualProject,
 };
 
-#[derive(Clone, Debug, Default, PartialEq, Eq)]
-pub(crate) struct MaterializedFileDelta {
-    pub(crate) changed: Vec<PathBuf>,
-    pub(crate) created: Vec<PathBuf>,
-    pub(crate) deleted: Vec<PathBuf>,
-    pub(crate) topology_changed: bool,
-}
-
-impl MaterializedFileDelta {
-    pub(crate) fn is_empty(&self) -> bool {
-        self.changed.is_empty() && self.created.is_empty() && self.deleted.is_empty()
-    }
-
-    pub(crate) fn has_topology_changes(&self) -> bool {
-        self.topology_changed
-            || !self.created.is_empty()
-            || !self.deleted.is_empty()
-            || self.changed.iter().any(|path| {
-                path.file_name().is_some_and(|name| {
-                    name == "tsconfig.json" || name == "jsconfig.json" || name == "package.json"
-                })
-            })
-    }
-}
-
 #[derive(Debug, Default)]
-pub(crate) struct IncrementalMaterialization {
+pub struct IncrementalMaterialization {
     pub(crate) delta: MaterializedFileDelta,
     pub(crate) considered: usize,
-    pub(crate) source_nodes_rebuilt: usize,
+    pub source_nodes_rebuilt: usize,
     pub(crate) dependency_nodes_reconciled: usize,
     pub(crate) shadow_bindings_rebuilt: usize,
     pub(crate) full_topology_rebuild: bool,
@@ -66,7 +42,7 @@ impl VirtualProject {
         ]);
     }
 
-    pub(crate) fn discard_incremental_materialization(&mut self) {
+    pub fn discard_incremental_materialization(&mut self) {
         self.incremental_materialized_candidates.clear();
         self.retired_package_shadow_paths.clear();
         self.incremental_source_nodes_rebuilt = 0;
@@ -78,9 +54,7 @@ impl VirtualProject {
 
     /// Write and hash only artifacts owned by the persistent source/route
     /// patch. The cold path remains the full materializer and GC recovery.
-    pub(crate) fn materialize_incremental_delta(
-        &mut self,
-    ) -> CorsaResult<IncrementalMaterialization> {
+    pub fn materialize_incremental_delta(&mut self) -> CorsaResult<IncrementalMaterialization> {
         let install_roots = self.workspace_install_roots()?;
         let workspace_alias_plan = self.workspace_alias_plan();
         let full_topology_rebuild = self.incremental_link_topology_dirty
@@ -300,7 +274,7 @@ fn remove_file_if_present(path: &Path) -> std::io::Result<()> {
 }
 
 #[derive(Clone, Debug, Default)]
-pub(crate) struct MaterializedFileSnapshot {
+pub struct MaterializedFileSnapshot {
     revisions: FxHashMap<PathBuf, u64>,
     package_links: FxHashMap<PathBuf, PathBuf>,
 }
@@ -316,7 +290,7 @@ impl MaterializedFileSnapshot {
     }
 
     #[cfg(feature = "native")]
-    pub(crate) fn contains_file(&self, path: &Path) -> bool {
+    pub fn contains_file(&self, path: &Path) -> bool {
         self.revisions.contains_key(path)
     }
 
@@ -370,7 +344,7 @@ impl MaterializedFileSnapshot {
         })
     }
 
-    pub(crate) fn diff(&self, previous: &Self) -> MaterializedFileDelta {
+    pub fn diff(&self, previous: &Self) -> MaterializedFileDelta {
         let mut delta = MaterializedFileDelta::default();
         for (path, revision) in &self.revisions {
             match previous.revisions.get(path) {
@@ -412,19 +386,19 @@ fn revision(path: &Path) -> CorsaResult<u64> {
 }
 
 fn hash_materialized_file(bytes: &[u8]) -> u64 {
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     HASHED_MATERIALIZED_FILES.set(HASHED_MATERIALIZED_FILES.get() + 1);
     hash_bytes(bytes)
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 thread_local! {
     static HASHED_MATERIALIZED_FILES: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 /// Number of mirror files hashed on the calling test thread since its last sample.
-#[cfg(test)]
-pub(crate) fn take_materialized_hash_count() -> usize {
+#[cfg(any(test, feature = "test-support"))]
+pub fn take_materialized_hash_count() -> usize {
     HASHED_MATERIALIZED_FILES.replace(0)
 }
 

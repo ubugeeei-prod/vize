@@ -35,7 +35,7 @@ const compiler = execFileSync(rustc, ["--version", "--verbose"], { encoding: "ut
 const harness = readFileSync(join(scripts, "content-mapper-normalize-micro.rs.txt"));
 const allocationProbe = readFileSync(join(scripts, "content-mapper-normalize-alloc.rs.txt"));
 const hash = (bytes: Buffer) => createHash("sha256").update(bytes).digest("hex");
-const module = "typechecker/typechecker/src/batch/virtual_project/content_mapper/span_normalize";
+const module = "content_mapper/typechecker/src/transform/span_normalize";
 const sources: Record<
   string,
   {

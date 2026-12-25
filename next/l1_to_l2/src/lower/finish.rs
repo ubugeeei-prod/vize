@@ -1,13 +1,12 @@
 //! Materialize the lowering's op and fact channels from one context.
 
-use super::{Lowered, cx::Cx, structural, surface_error_span};
+use super::{Lowered, compiled::CompiledSink, cx::Cx, surface_error_span};
 use vize_ir_l1::markup::{SurfaceError, SurfaceTree};
 use vize_ir_l2::artifact::L2TemplateParts;
-use vize_ir_l2::op::{Namespace, Region};
-use vize_ir_l2::provenance::ProvenanceSink;
+use vize_ir_l2::op::Region;
 use vize_shared_lib::SourceBlock;
 
-pub(super) fn lower_in_context<'a, P: ProvenanceSink>(
+pub(super) fn lower_in_context<'a, P: CompiledSink>(
     mut cx: Cx<'a, P>,
     tree: &SurfaceTree<'a>,
     errors: &[SurfaceError],
@@ -17,7 +16,7 @@ pub(super) fn lower_in_context<'a, P: ProvenanceSink>(
     materialize(cx, block, ops)
 }
 
-pub(super) fn lower_in_frozen_context<'a, P: ProvenanceSink>(
+pub(super) fn lower_in_frozen_context<'a, P: CompiledSink>(
     mut cx: Cx<'a, P>,
     tree: &SurfaceTree<'a>,
     errors: &[SurfaceError],
@@ -29,7 +28,7 @@ pub(super) fn lower_in_frozen_context<'a, P: ProvenanceSink>(
 }
 
 fn walk<'a>(
-    cx: &mut Cx<'a, impl ProvenanceSink>,
+    cx: &mut Cx<'a, impl CompiledSink>,
     tree: &SurfaceTree<'a>,
     errors: &[SurfaceError],
     block: SourceBlock<'a>,
@@ -40,7 +39,7 @@ fn walk<'a>(
             error.code.message(),
         ));
     }
-    let ops = structural::lower_children(cx, &tree.children, Namespace::Html);
+    let ops = CompiledSink::lower_root(cx, &tree.children);
     #[cfg(feature = "davinci-benchmark-profile")]
     if let Some(records) = cx.provenance.kept() {
         super::benchmark::retained(records, records.capacity());
@@ -48,7 +47,7 @@ fn walk<'a>(
     ops
 }
 
-fn materialize<'a, P: ProvenanceSink>(
+fn materialize<'a, P: CompiledSink>(
     cx: Cx<'a, P>,
     block: SourceBlock<'a>,
     ops: vize_shared_lib::Vec<'a, vize_ir_l2::op::Op<'a>>,

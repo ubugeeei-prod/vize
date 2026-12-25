@@ -6,7 +6,7 @@
 
 use serde_json::{Value, json};
 use tower_lsp::lsp_types::{CompletionItem, Url};
-use vize_typechecker::{CorsaBridge, LspCompletionItem};
+use vize_typechecker_session::{CorsaBridge, LspCompletionItem};
 
 use super::{CompletionService, imports::RESOLVE_DATA};
 use crate::{

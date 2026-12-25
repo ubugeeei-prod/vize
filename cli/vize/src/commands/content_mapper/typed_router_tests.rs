@@ -2,7 +2,7 @@ use std::io::{BufReader, Cursor, Write};
 use std::path::Path;
 
 use serde_json::{Value, json};
-use vize_typechecker::{
+use vize_content_mapper_typechecker::{
     ContentMapperProjectConfiguration, generate_vue_content_mapper_transform_with_project_options,
 };
 

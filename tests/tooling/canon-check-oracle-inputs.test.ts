@@ -99,7 +99,7 @@ test("every canon contract that spawns the CLI is scoped with a complete closure
 });
 
 const checkPaths = [
-  "typechecker/typechecker/src/virtual_ts/scope/component_events/listener_contract.rs",
+  "typechecker/generator/src/virtual_ts/scope/component_events/listener_contract.rs",
   "cli/vize/src/commands/check/runner.rs",
   "cli/vize/src/main.rs",
   "cli/vize/Cargo.toml",

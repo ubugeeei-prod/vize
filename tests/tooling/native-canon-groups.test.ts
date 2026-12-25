@@ -1,4 +1,4 @@
-import { beforeRoleNames } from "../../.x/support/role-move-source.ts";
+import { beforeRoleNames, recordedBytes } from "../../.x/support/role-move-source.ts";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
@@ -109,7 +109,10 @@ function combinations(matrix: ReturnType<typeof planNativeRuntime>["matrix"]) {
 // Reconstruct the original command bytes by reversing exactly five Rust
 // module renames. Every filter must still appear once in the current script.
 function originalMapperSelectors(file: string): Buffer {
-  const bytes = Buffer.from(beforeRoleNames(read(file).toString("utf8")));
+  // Splitting the checker into crates changed the commands of some scripts.
+  const bytes = Buffer.from(
+    beforeRoleNames(recordedBytes(file, read(file)).toString("utf8")),
+  );
   if (
     file !==
     ".github/actions/test-native-canon/scripts/test-guarded-listeners-and-generic-component-casts-with-the-authenticate.sh"

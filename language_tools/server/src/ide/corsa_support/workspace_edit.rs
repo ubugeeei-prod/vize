@@ -157,7 +157,7 @@ mod tests {
         TextDocumentEdit, TextEdit, Url, WorkspaceEdit,
     };
     use vize_shared_lib::cstr;
-    use vize_typechecker::{LspLocation, LspPosition, LspRange};
+    use vize_typechecker_session::{LspLocation, LspPosition, LspRange};
 
     use super::map_corsa_workspace_edit;
     use crate::{

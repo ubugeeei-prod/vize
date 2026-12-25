@@ -40,13 +40,13 @@ const allPackages = metadata().workspace_members.toSorted();
 test("daily source contracts cover the real Rust/docs failures without widening package-only inputs", () => {
   const originalFailures = [
     "compiler/vdom/tests/dev_root_fragment.rs",
-    "typechecker/typechecker/src/batch/virtual_project/content_mapper_config.rs",
+    "content_mapper/typechecker/src/config.rs",
     "docs/content/ja/guide/content-mapper.md",
   ];
   for (const event of ["pull_request", "merge_group"]) {
     for (const path of [
       ...originalFailures,
-      "typechecker/typechecker/src/batch/virtual_project/content_mapper/directive_tests.rs",
+      "content_mapper/typechecker/src/transform/directive_tests.rs",
       "docs/content/guide/content-mapper.md",
       "docs/scripts/i18n/reviewed.ts",
       "docs/next/plan/assertion-allowlist.toml",
@@ -89,7 +89,11 @@ test("daily source contracts cover the real Rust/docs failures without widening 
     const unknownBase = plan([], event);
     assert.equal(unknownBase.sourceContracts, true, "an unknown predecessor cannot skip contracts");
     assert.equal(prCheckOutputs(unknownBase)["source-contracts"], "true");
-    for (const path of ["ui/ui/src/Button.ts", "linter/adapters/oxlint/src/runtime.ts", "README.md"]) {
+    for (const path of [
+      "ui/ui/src/Button.ts",
+      "linter/adapters/oxlint/src/runtime.ts",
+      "README.md",
+    ]) {
       const selected = plan([path], event);
       assert.equal(selected.sourceContracts, false, path);
       assert.equal(prCheckOutputs(selected)["source-contracts"], "false", path);

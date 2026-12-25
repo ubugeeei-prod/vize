@@ -1,8 +1,9 @@
-use super::tsconfig_paths::{self, parse_jsonc_value, strip_json_comments};
+use super::tsconfig_paths::{self, parse_jsonc_value};
 use super::{AUTO_IMPORT_STUBS_FILE, SHARED_HELPERS_FILE, VUE_MODULE_STUBS_FILE, VirtualProject};
 use crate::{batch::Diagnostic, batch::SfcBlockType, virtual_ts::VirtualTsOptions};
 use std::{fs, path::Path};
 use vize_atelier_core::TemplateSyntaxMode;
+use vize_carton::typescript_project::strip_json_comments;
 mod alias_rewrite;
 mod base_url;
 mod case_dir;

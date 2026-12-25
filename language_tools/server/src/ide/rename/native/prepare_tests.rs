@@ -2,7 +2,7 @@
 
 use std::{fs, path::Path, sync::Arc};
 use tower_lsp::lsp_types::{PrepareRenameResponse, Range, TextDocumentContentChangeEvent, Url};
-use vize_typechecker::{CorsaBridge, CorsaBridgeConfig};
+use vize_typechecker_session::{CorsaBridge, CorsaBridgeConfig};
 
 use super::{ArtCursorPosition, BlockType, IdeContext, RenameService, canonical, corsa};
 use crate::server::ServerState;

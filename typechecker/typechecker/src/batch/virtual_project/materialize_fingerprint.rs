@@ -18,7 +18,7 @@ use super::{
 impl VirtualProject {
     /// The hit touched owned files only, and a previous snapshot still names
     /// the rest of the mirror.
-    pub(crate) fn fingerprint_hit_is_file_patch(
+    pub fn fingerprint_hit_is_file_patch(
         &self,
         previous: &super::MaterializedFileSnapshot,
     ) -> bool {
@@ -31,7 +31,7 @@ impl VirtualProject {
                 .all(|path| self.candidate_is_owned_file(path))
     }
 
-    pub(crate) fn incremental_candidate_paths(&self) -> Vec<std::path::PathBuf> {
+    pub fn incremental_candidate_paths(&self) -> Vec<std::path::PathBuf> {
         self.incremental_materialized_candidates
             .iter()
             .cloned()
@@ -47,7 +47,7 @@ impl VirtualProject {
     }
 
     /// Persist the candidate files and hash those paths alone.
-    pub(crate) fn materialize_fingerprint_hit(
+    pub fn materialize_fingerprint_hit(
         &mut self,
         previous: &super::MaterializedFileSnapshot,
     ) -> CorsaResult<super::MaterializedFileSnapshot> {

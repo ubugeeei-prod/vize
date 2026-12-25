@@ -7,13 +7,13 @@ use rayon::prelude::*;
 
 use vize_atelier_core::TemplateSyntaxMode;
 
-use crate::batch::source_policy::SourceFilePolicy;
+use crate::batch::SourceFilePolicy;
 use crate::virtual_ts::{VirtualTsCheckOptions, VirtualTsOptions};
 
 use super::super::{VirtualProject, project_options::ProjectVirtualTsOptions};
 
 impl VirtualProject {
-    pub(crate) fn scope_editor_namespace(&mut self, storage_root: &Path, identity: u64) {
+    pub fn scope_editor_namespace(&mut self, storage_root: &Path, identity: u64) {
         debug_assert!(self.virtual_files.is_empty());
         debug_assert!(self.package_routes.is_empty());
         self.virtual_root = super::super::identity::project_virtual_root_with_identity(
@@ -37,7 +37,7 @@ impl VirtualProject {
         self._cache_usage_lock = super::super::cache_gc::acquire_usage_lock(&self.virtual_root);
     }
 
-    pub(crate) fn use_effective_tsconfig_for_source(&mut self, source_path: &Path) {
+    pub fn use_effective_tsconfig_for_source(&mut self, source_path: &Path) {
         let Some(shell) = self.resolved_tsconfig_path() else {
             return;
         };
@@ -48,7 +48,7 @@ impl VirtualProject {
         self.set_tsconfig_path(Some(effective));
     }
 
-    pub(crate) fn effective_tsconfig_path(&self) -> Option<PathBuf> {
+    pub fn effective_tsconfig_path(&self) -> Option<PathBuf> {
         self.resolved_tsconfig_path()
     }
 
@@ -72,7 +72,7 @@ impl VirtualProject {
         self.refresh_vue_compiler_options();
     }
 
-    pub(crate) fn source_file_policy(&self) -> SourceFilePolicy {
+    pub fn source_file_policy(&self) -> SourceFilePolicy {
         self.source_policy
     }
 
@@ -155,7 +155,7 @@ impl VirtualProject {
         self.virtual_ts_check_options.check_emits = options.check_emits;
     }
 
-    pub(crate) fn set_package_routes(
+    pub fn set_package_routes(
         &mut self,
         routes: impl IntoIterator<Item = crate::PackageRouteBinding>,
     ) {
@@ -201,11 +201,11 @@ impl VirtualProject {
     // VirtualProject and its editor/check-server owners have independent
     // lifetimes, while the resolver must retain one shared cache identity.
     #[expect(clippy::disallowed_types, reason = "shared across threads")]
-    pub(crate) fn set_package_route_resolver(&mut self, resolver: crate::PackageRouteResolver) {
+    pub fn set_package_route_resolver(&mut self, resolver: crate::PackageRouteResolver) {
         self.package_route_resolver = std::sync::Arc::new(std::sync::Mutex::new(resolver));
     }
 
-    pub(crate) fn set_declaration_roots(&mut self, paths: &[PathBuf]) {
+    pub fn set_declaration_roots(&mut self, paths: &[PathBuf]) {
         let roots = paths
             .par_iter()
             .filter(|path| path.is_file())
@@ -229,7 +229,7 @@ impl VirtualProject {
         self.declaration_roots = Some(roots);
     }
 
-    pub(crate) fn is_declaration_root(&self, original_path: &Path) -> bool {
+    pub fn is_declaration_root(&self, original_path: &Path) -> bool {
         self.declaration_roots
             .as_ref()
             .is_none_or(|roots| roots.contains(original_path))
@@ -239,16 +239,16 @@ impl VirtualProject {
         self.virtual_ts_check_options.component_declaration_names = enabled;
     }
 
-    pub(crate) fn set_options_api(&mut self, enabled: bool) {
+    pub fn set_options_api(&mut self, enabled: bool) {
         self.options_api = enabled;
     }
 
-    pub(crate) fn set_legacy_vue2(&mut self, enabled: bool) {
+    pub fn set_legacy_vue2(&mut self, enabled: bool) {
         self.legacy_vue2 = enabled;
     }
 
     /// Enable opt-in type-checking of `.jsx`/`.tsx` Vue components (#1497).
-    pub(crate) fn set_jsx_typecheck(&mut self, enabled: bool) {
+    pub fn set_jsx_typecheck(&mut self, enabled: bool) {
         self.jsx_typecheck = enabled;
     }
 
@@ -269,7 +269,7 @@ impl VirtualProject {
     ///
     /// Carried into virtual-TS generation for dialect-aware instance and helper
     /// typing while keeping default-V3 output stable.
-    pub(crate) fn set_dialect(&mut self, dialect: vize_carton::config::VueVersion) {
+    pub fn set_dialect(&mut self, dialect: vize_carton::config::VueVersion) {
         self.dialect = dialect;
     }
 
@@ -306,7 +306,7 @@ impl VirtualProject {
         self.experimental_in_tag_comments = enabled;
     }
 
-    pub(crate) fn set_experimental_patterned_template(&mut self, enabled: bool) {
+    pub fn set_experimental_patterned_template(&mut self, enabled: bool) {
         self.experimental_patterned_template = enabled;
     }
 

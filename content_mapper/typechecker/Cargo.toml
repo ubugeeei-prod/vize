@@ -1,0 +1,33 @@
+[package]
+name = "vize_content_mapper_typechecker"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Content mapper projection that a TypeScript host type-checks"
+metadata.vize.stability = "compatibility-preview"
+
+[dependencies]
+vize_atelier_core.workspace = true
+vize_carton.workspace = true
+vize_corsa.workspace = true
+vize_compiler_sfc.workspace = true
+vize_shared_lib.workspace = true
+vize_typechecker_config = { workspace = true, features = ["native"] }
+vize_typechecker_generator = { workspace = true, features = ["native"] }
+vize_typechecker_projector.workspace = true
+memchr.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+
+[dev-dependencies]
+vize_typechecker_projector = { workspace = true, features = ["test-support"] }
+oxc_allocator.workspace = true
+oxc_parser.workspace = true
+oxc_span.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

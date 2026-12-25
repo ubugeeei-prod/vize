@@ -6,7 +6,8 @@ use tower_lsp::lsp_types::Url;
 use super::super::{DiagnosticService, VirtualTsResult};
 #[cfg(test)]
 use vize_typechecker::ImportRewriter;
-use vize_typechecker::{CorsaVueVirtualDocument, ImportSourceMap};
+use vize_typechecker::ImportSourceMap;
+use vize_typechecker_session::CorsaVueVirtualDocument;
 
 impl DiagnosticService {
     pub(in crate::ide) fn virtual_ts_result_from_corsa_vue_document(

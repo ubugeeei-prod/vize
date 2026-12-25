@@ -1,0 +1,99 @@
+# DO NOT EDIT. Generated from tools/config/pkl/workflows/editors/typescript-plugin.pkl.
+# Edit the Pkl source and run `node tools/commands/generate/repository-config.ts`.
+name: TypeScript plugin packed consumer
+on:
+  pull_request:
+    paths:
+      - .github/workflows/typescript-plugin.yml
+      - .github/scripts/workflows/typescript-plugin/**
+      - npm/typescript-plugin/**
+      - npm/native/index.*
+      - npm/native/language-projection.*
+      - npm/native/package.json
+      - crates/vize_canon/**
+      - crates/vize_vitrine/src/napi/language_code.rs
+      - editors/vscode/package.json
+      - editors/vscode/.vscodeignore
+      - tests/typescript-plugin/**
+      - tests/_fixtures/tooling/typescript-classification-runtime-11664/**
+      - tests/tooling/vscode-typescript*
+      - tests/tooling/cargo-metadata-observer.test.ts
+      - tools/support/ci/cargo-metadata-observer.ts
+      - tools/commands/editors/vscode/assert-vsix-package.rs
+      - tools/commands/editors/vscode/sync-typescript-plugin.rs
+  # Not a required check, so a queue run gated nothing while it competed with
+  # every queue entry for runners. Each main commit is still validated in full;
+  # cancel-in-progress coalesces a burst of merges into one run of the newest.
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions: { contents: read }
+concurrency:
+  group: typescript-plugin-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  packed-consumer:
+    runs-on: blacksmith-32vcpu-ubuntu-2404
+    timeout-minutes: 25
+    env:
+      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+    steps:
+      - name: Check out the workflow's scripts
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: .vize-workflow-tools
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |-
+            /.github/actions/stage-workflow-scripts/
+            /tools/ci/lib/scripts/
+            /.github/scripts/workflows/typescript-plugin/
+      - name: Stage scripts outside the source checkout
+        uses: ./.vize-workflow-tools/.github/actions/stage-workflow-scripts
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6
+        with:
+          persist-credentials: false
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Retain the attempted source even if setup fails
+        run: . "${{ env.VIZE_CI_FILES }}/retain-the-attempted-source-even-if-setup-fails.sh"
+      - uses: ./.github/actions/setup-js-package-tests
+      - uses: ./.github/actions/setup-rust-script
+      - name: Exercise plugin boundaries and canonical staging
+        run: vp node --test npm/native/test/language-projection.test.cjs tests/typescript-plugin/mapped-language-service.test.cjs tests/typescript-plugin/project-configuration.test.cjs tests/typescript-plugin/package-options.test.cjs tests/typescript-plugin/host-boundaries.test.cjs tests/tooling/vscode-typescript-vue-plugin.test.ts tests/tooling/vscode-typescript-vue-plugin-types.test.ts tests/tooling/vscode-typescript-vue-plugin-module-resolution.test.ts tests/tooling/vscode-typescript-plugin-staging.test.ts tests/tooling/vscode-vsix-policy.test.ts tests/tooling/cargo-metadata-observer.test.ts
+      - name: Build the exact-source native producer
+        run: . "${{ env.VIZE_CI_FILES }}/build-the-exact-source-native-producer.sh"
+      - name: Measure the installed package with real tsserver packets
+        env:
+          VIZE_TYPESCRIPT_PLUGIN_CAPTURE: ${{ runner.temp }}/typescript-plugin
+        run: vp node tests/typescript-plugin/packed-consumer.ts
+      - name: Measure the supported TypeScript 5 server
+        env:
+          VIZE_TYPESCRIPT_PLUGIN_TYPESCRIPT: "5.7.3"
+          VIZE_TYPESCRIPT_PLUGIN_CAPTURE: ${{ runner.temp }}/typescript-plugin-5
+        run: vp node tests/typescript-plugin/packed-consumer.ts
+      - name: Package the same canonical plugin in a production VSIX
+        env:
+          VIZE_TYPESCRIPT_PLUGIN_CAPTURE: ${{ runner.temp }}/typescript-plugin
+        run: . "${{ env.VIZE_CI_FILES }}/package-the-same-canonical-plugin-in-a-production-vsix.sh"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        if: always()
+        with:
+          name: typescript-plugin-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            ${{ runner.temp }}/typescript-plugin
+            ${{ runner.temp }}/typescript-plugin-5
+            editors/vscode/dist/vize.vsix
+          if-no-files-found: error
+          retention-days: 7
+      - name: Validate complete Cargo metadata capture packets
+        if: always()
+        run: vp node tools/support/ci/cargo-metadata-observer.ts --validate-dir "$RUNNER_TEMP/typescript-plugin-cargo-metadata"
+      - name: Preserve actual Cargo metadata child streams and exit state
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: typescript-plugin-cargo-metadata-${{ github.event.pull_request.head.sha || github.sha }}
+          path: ${{ runner.temp }}/typescript-plugin-cargo-metadata
+          if-no-files-found: error
+          retention-days: 7

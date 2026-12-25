@@ -20,7 +20,7 @@ const root = path.join(repo, "tests/_fixtures/differential/typechecker");
 const loaded = loadTypecheckerManifest(path.join(root, "manifest.json"));
 const manifest = JSON.parse(fs.readFileSync(path.join(root, "manifest.json"), "utf8"));
 const recordPath = "tests/_fixtures/tooling/lazy-constructor-return-fix-history/record.json";
-const producerPath = "typechecker/typechecker/src/virtual_ts/generator/component_constructors.rs";
+const producerPath = "typechecker/generator/src/virtual_ts/generator/component_constructors.rs";
 const record = JSON.parse(fs.readFileSync(path.join(repo, recordPath), "utf8"));
 const affected = loaded.cases.filter(
   (row) => row.diagnosticAuthority?.kind === "finite-fix-history",

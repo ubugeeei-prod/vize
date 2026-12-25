@@ -10,7 +10,7 @@
 use std::sync::Arc;
 
 use tower_lsp::lsp_types::{GotoDefinitionResponse, Location};
-use vize_typechecker::{CorsaBridge, LspLocation};
+use vize_typechecker_session::{CorsaBridge, LspLocation};
 
 use super::IdeContext;
 use super::corsa_support::{

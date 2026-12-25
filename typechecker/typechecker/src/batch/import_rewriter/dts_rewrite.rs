@@ -62,7 +62,7 @@ pub(super) fn rewrite_relative_dts_specifier(
 }
 
 /// Use an extensionless .d.ts module, or the runtime spelling of .d.mts/.d.cts.
-pub(crate) fn declaration_module_path(path: &Path) -> PathBuf {
+pub fn declaration_module_path(path: &Path) -> PathBuf {
     let Some(name) = path.file_name().and_then(|name| name.to_str()) else {
         return path.to_path_buf();
     };

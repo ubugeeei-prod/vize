@@ -5,9 +5,9 @@
 use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 use oxc_span::SourceType;
-use vize_semantic::declaration_ts::generate_declaration_ts;
 use vize_compiler_sfc::croquis::{SfcCroquisOptions, analyze_sfc_descriptor};
 use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
+use vize_semantic::declaration_ts::generate_declaration_ts;
 
 fn generate_sfc(source: &str) -> vize_carton::String {
     let descriptor = parse_sfc(source, SfcParseOptions::default()).expect("fixture must parse");
@@ -101,7 +101,7 @@ defineProps({ counter: { type: Counter, required: true }, label: String });
     assert_parseable(&declaration);
     insta::assert_snapshot!("constructor_value_prop_declaration", declaration.as_str());
     let checker = include_str!(
-        "../../../typechecker/typechecker/src/virtual_ts/helpers/declarations/core-types.d.ts.txt"
+        "../../../typechecker/generator/src/virtual_ts/helpers/declarations/core-types.d.ts.txt"
     );
     // The checker's own value-inference aliases, in their declared order.
     let expected = helper_lines(checker)

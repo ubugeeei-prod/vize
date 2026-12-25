@@ -1,8 +1,8 @@
 //! Exact producer-owned binding graph traversal for the existing native batch.
 
 use vize_shared_lib::FxHashSet;
-use vize_typechecker::LspRange;
 use vize_typechecker::virtual_ts::VizeSemanticLinkKind;
+use vize_typechecker_session::LspRange;
 
 use super::{CanonicalSemanticPosition, CanonicalVirtualDocument};
 
@@ -128,8 +128,9 @@ fn is_binding_link(kind: VizeSemanticLinkKind) -> bool {
 #[cfg(test)]
 mod tests {
     use tower_lsp::lsp_types::Url;
+    use vize_typechecker::ImportSourceMap;
     use vize_typechecker::virtual_ts::{VizeSemanticLink, VizeSemanticLinkKind};
-    use vize_typechecker::{ImportSourceMap, LspPosition, LspRange};
+    use vize_typechecker_session::{LspPosition, LspRange};
 
     use super::{CanonicalVirtualDocument, linked_offsets, linked_semantic_positions};
     use crate::ide::diagnostics::VirtualTsResult;

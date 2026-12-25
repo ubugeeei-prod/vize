@@ -71,7 +71,7 @@ test("the path host move rebuilds both exact foundation owners", () => {
 test("changed Croquis macros cannot reuse the baseline analysis crate", () => {
   const dependencies = changedSourceDependencies([
     "semantic/semantic/src/macros/defaults.rs",
-    "typechecker/typechecker/src/virtual_ts/props/mappings.rs",
+    "typechecker/generator/src/virtual_ts/props/mappings.rs",
   ]);
   assert.deepEqual(dependencies, ["vize_semantic"]);
   assert.deepEqual(changedSourceDependencies(["crates/vize_croquis_other/src/macros.rs"]), []);

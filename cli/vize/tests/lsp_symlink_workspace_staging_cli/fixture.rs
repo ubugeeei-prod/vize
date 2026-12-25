@@ -10,7 +10,7 @@ use std::{
     fs,
     path::{Path, PathBuf},
 };
-use vize_carton::corsa_resolver::discover_corsa_in_ancestors;
+use vize_corsa::resolver::discover_corsa_in_ancestors;
 
 const CORPUS: &str = concat!(
     env!("CARGO_MANIFEST_DIR"),

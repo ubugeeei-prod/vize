@@ -34,8 +34,8 @@ fn compiler_kind_packets(expected_version: &str) {
         .unwrap()
         .parent()
         .unwrap();
-    let executable = vize_carton::corsa_resolver::resolve_corsa_executable(
-        vize_carton::corsa_resolver::CorsaResolveRequest {
+    let executable = vize_corsa::resolver::resolve_corsa_executable(
+        vize_corsa::resolver::CorsaResolveRequest {
             explicit_path: std::env::var_os("CORSA_PATH").as_deref().map(Path::new),
             project_root: Some(repo),
         },
@@ -236,8 +236,8 @@ fn stdlib_and_overlay(expected_version: &str) {
         .unwrap()
         .parent()
         .unwrap();
-    let executable = vize_carton::corsa_resolver::resolve_corsa_executable(
-        vize_carton::corsa_resolver::CorsaResolveRequest {
+    let executable = vize_corsa::resolver::resolve_corsa_executable(
+        vize_corsa::resolver::CorsaResolveRequest {
             explicit_path: std::env::var_os("CORSA_PATH").as_deref().map(Path::new),
             project_root: Some(repo),
         },

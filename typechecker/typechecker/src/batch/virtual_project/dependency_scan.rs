@@ -48,7 +48,7 @@ use resolution::{
     alias_may_reach_first_party, canonical_key, inside_node_modules, is_declaration_file,
     may_resolve_a_dependency,
 };
-pub(crate) use resolution::{
+pub use resolution::{
     probe_candidates, resolve_dependency, resolve_dependency_with_inputs,
     resolve_generated_dependency, resolve_generated_dependency_with_inputs,
 };
@@ -435,11 +435,11 @@ impl VirtualProject {
     /// (pattern, target) pairs. Both come from the flattened chain, so the
     /// anchors match what the generated tsconfig resolves (#3886).
     /// Opt an editor session into registering reachable in-root scripts (#3915).
-    pub(crate) fn set_session_script_registration(&mut self, enabled: bool) {
+    pub fn set_session_script_registration(&mut self, enabled: bool) {
         self.session_scripts = enabled;
     }
 
-    pub(crate) fn dependency_alias_map(&self) -> Vec<(String, String)> {
+    pub fn dependency_alias_map(&self) -> Vec<(String, String)> {
         let anchored = self.resolved_tsconfig_path();
         let aliases = self.alias_map_of(anchored.as_deref());
         if !aliases.is_empty() {

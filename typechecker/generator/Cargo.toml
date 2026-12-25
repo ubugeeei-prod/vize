@@ -1,0 +1,64 @@
+[package]
+name = "vize_typechecker_generator"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "TypeScript documents generated from Vue components for Vize type checking"
+metadata.vize.stability = "compatibility-preview"
+
+[features]
+default = ["native"]
+# Outputs that only the checker with a native TypeScript session reads.
+native = ["vize_ir_l1/authored-script-queries"]
+# Opt-in legacy Vue (v0.10 / v0.11 / v1 / v2) type-checking surface.
+legacy = ["vize_parser/legacy"]
+# Read checker syntax diagnostics from an original script with the checker grammar.
+authored-script-diagnostics = ["vize_ir_l1/authored-script-queries"]
+# Plan plain-script export bridges over the original checker grammar.
+plain-script-bridges = ["native"]
+verified-literal-assignments = ["native", "dep:vize_ir_l2", "vize_ir_l2/literal-assignments"]
+original-style-bindings = [
+  "native",
+  "dep:vize_ir_l2",
+  "vize_semantic/original-style-bindings",
+  "vize_ir_l1_to_l2/original-style-bindings",
+]
+# Lets the checker's tests count how often a document prepares its parameters.
+preparation-counts = []
+
+[dependencies]
+vize_carton.workspace = true
+vize_shared_lib.workspace = true
+vize_semantic.workspace = true
+vize_ast.workspace = true
+vize_parser.workspace = true
+vize_atelier_core.workspace = true
+vize_compiler_sfc.workspace = true
+vize_ir_l1.workspace = true
+vize_ir_l2 = { workspace = true, optional = true }
+vize_ir_l1_to_l2.workspace = true
+oxc_parser.workspace = true
+oxc_ast.workspace = true
+oxc_ast_visit.workspace = true
+oxc_span.workspace = true
+oxc_allocator.workspace = true
+oxc_diagnostics.workspace = true
+oxc_semantic.workspace = true
+oxc_syntax.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+memchr.workspace = true
+
+[dev-dependencies]
+davinci_harness.workspace = true
+davinci_test_support.workspace = true
+corsa.workspace = true
+vize_corsa.workspace = true
+insta.workspace = true
+sha2.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

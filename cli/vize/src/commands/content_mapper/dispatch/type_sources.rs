@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
 use std::time::{Duration, Instant};
 
-use vize_typechecker::ContentMapperTypeSources;
+use vize_content_mapper_typechecker::ContentMapperTypeSources;
 
 /// Oldest imported-type snapshot a starting transform may still join.
 pub(super) const TYPE_SOURCE_MAX_AGE: Duration = Duration::from_secs(1);

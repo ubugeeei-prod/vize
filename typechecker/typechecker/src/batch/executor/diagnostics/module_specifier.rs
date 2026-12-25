@@ -127,10 +127,10 @@ mod tests {
     use super::{mirror_module_specifier_source, quoted_mirror_specifiers, string_literal_at};
     use crate::batch::VirtualProject;
     use crate::batch::virtual_specifier_message::MISSING_VUE_IMPORT_SENTINEL;
-    use crate::corsa_client::{LspDiagnostic, LspPosition, LspRange};
     use serde_json::json;
     use tempfile::TempDir;
     use vize_carton::cstr;
+    use vize_corsa::lsp::{LspDiagnostic, LspPosition, LspRange};
 
     #[test]
     fn only_generated_mirror_specifiers_map_back_to_an_authored_spelling() {

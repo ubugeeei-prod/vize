@@ -73,11 +73,7 @@ pub(super) struct AliasProbe {
 }
 
 impl AliasProbe {
-    pub(super) fn new(
-        importer: &Path,
-        specifier: &str,
-        answer: &(Option<PathBuf>, Vec<PathBuf>),
-    ) -> Self {
+    pub fn new(importer: &Path, specifier: &str, answer: &(Option<PathBuf>, Vec<PathBuf>)) -> Self {
         Self {
             importer: importer.to_path_buf(),
             specifier: specifier.into(),

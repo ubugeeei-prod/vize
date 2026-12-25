@@ -59,6 +59,7 @@ let
   rustFolders = [
     "cli/vize"
     "compiler"
+    "content_mapper/typechecker"
     "ffi/ffi"
     "formatter/formatter"
     "gallery/gallery"
@@ -68,6 +69,11 @@ let
     "linter/linter"
     "shared"
     "tui/tui"
+    "typechecker/client"
+    "typechecker/config"
+    "typechecker/generator"
+    "typechecker/projector"
+    "typechecker/session"
     "typechecker/typechecker"
   ];
 

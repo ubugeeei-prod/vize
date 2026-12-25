@@ -3,7 +3,7 @@ use super::{
     ToCompactString, Value, cstr, remove_session_root,
 };
 use vize_shared_lib::profile;
-use vize_typechecker::{TsconfigOwnershipCache, TsconfigSourceKind};
+use vize_typechecker_config::{TsconfigOwnershipCache, TsconfigSourceKind};
 
 mod files;
 mod walk;
@@ -142,7 +142,7 @@ pub(in super::super) fn resolve_corsa_executable(
         project_root: Some(runtime_root),
     };
 
-    vize_carton::corsa_resolver::resolve_corsa_executable(request).map_err(|error| cstr!("{error}"))
+    vize_corsa::resolver::resolve_corsa_executable(request).map_err(|error| cstr!("{error}"))
 }
 
 fn source_directory(filename: &str) -> PathBuf {
@@ -270,21 +270,13 @@ pub(in crate::linter) fn validate_tsconfig(
     project_root: &Path,
     tsconfig: &Path,
 ) -> Result<(), String> {
-    let mut project = vize_typechecker::VirtualProject::new(project_root).map_err(|error| {
-        cstr!(
-            "Cannot load type-aware project configuration {}: {error}",
-            tsconfig.display()
-        )
-    })?;
-    project.set_tsconfig_path(Some(tsconfig.to_path_buf()));
-    project.checked_config_chain_paths().map_err(|error| {
-        cstr!(
-            "Cannot load type-aware project configuration {}: {error}",
-            tsconfig.display()
-        )
-    })?;
-
-    let unresolved = project.unresolved_tsconfig_extends();
+    let unresolved =
+        vize_typechecker_config::unresolved_extends(project_root, tsconfig).map_err(|error| {
+            cstr!(
+                "Cannot load type-aware project configuration {}: {error}",
+                tsconfig.display()
+            )
+        })?;
     if unresolved.is_empty() {
         return Ok(());
     }
@@ -301,7 +293,8 @@ pub(in crate::linter) fn validate_tsconfig(
 }
 
 fn overlay_user_compiler_options(value: &mut Value, project_root: &Path, tsconfig: &Path) {
-    let Ok(snapshot) = vize_typechecker::snapshot_tsconfig_compiler_options(project_root, tsconfig)
+    let Ok(snapshot) =
+        vize_typechecker_config::snapshot_tsconfig_compiler_options(project_root, tsconfig)
     else {
         return;
     };

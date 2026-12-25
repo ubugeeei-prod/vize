@@ -56,7 +56,11 @@ experimental-verified-style-format = [
 experimental-scss-definitions = ["vize_compiler_sfc/original-scss-products"]
 default = ["native", "glyph"]
 glyph = ["dep:vize_formatter"]
-native = ["vize_typechecker/native", "retained-program"]
+native = [
+  "vize_typechecker/native",
+  "dep:vize_typechecker_session",
+  "retained-program",
+]
 # Original Program/File providers; this does not select navigation endpoints.
 retained-program = []
 # Explicit native Program projection; existing LSP routing stays independent.
@@ -65,7 +69,7 @@ experimental-source-folding = []
 experimental-sfc-folding = []
 # Optional genuine native edit and original Program observation adapters.
 experimental-source-project = []
-experimental-ambient-project = ["native", "vize_typechecker/ambient-project-declarations"]
+experimental-ambient-project = ["native", "vize_typechecker_session/ambient-project-declarations"]
 # Publish an explicitly selected diagnostic fix batch against its original open revision.
 experimental-versioned-fixes = [
   "experimental-source-project",
@@ -111,6 +115,7 @@ micro-profiling = ["vize_shared_lib/micro-profiling"]
 
 [dependencies]
 vize_carton = { workspace = true, features = ["lint-glob"] }
+vize_corsa.workspace = true
 # LSP Framework
 tower-lsp.workspace = true
 # lsp-types is re-exported by tower-lsp, use that version
@@ -158,6 +163,8 @@ vize_compiler_jsx.workspace = true
 vize_formatter = { workspace = true, optional = true }
 vize_linter.workspace = true
 vize_typechecker = { workspace = true }
+# One checker stays open for every document an editor changes.
+vize_typechecker_session = { workspace = true, optional = true }
 vize_semantic.workspace = true
 vize_ir_l2 = { workspace = true, features = ["router-project-queries"] }
 # The resident tier (Davinci P5-6a): request paths read memoized SFC
@@ -175,6 +182,7 @@ rustix = { workspace = true, features = ["fs"] }
 davinci_harness.workspace = true
 davinci_test_support = { workspace = true, features = ["vue-fixtures"] }
 insta.workspace = true
+vize_content_mapper_typechecker.workspace = true
 sha2.workspace = true
 tempfile.workspace = true
 

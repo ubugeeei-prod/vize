@@ -29,7 +29,7 @@ export function planCheckInputs(paths: readonly string[], full = false) {
       ) ||
       // A declaration change that skips the helper ABI generator must fail PR CI.
       matches(
-        /^(?:cli\/npm\/vize\/(?:virtual-ts|content-mapper-helpers)|typechecker\/typechecker\/src\/virtual_ts\/helpers\/)|content-mapper-helper-abi|helper-abi\.json/,
+        /^(?:cli\/npm\/vize\/(?:virtual-ts|content-mapper-helpers)|typechecker\/generator\/src\/virtual_ts\/helpers\/)|content-mapper-helper-abi|helper-abi\.json/,
       ),
     apps:
       dependencies ||

@@ -38,7 +38,7 @@ impl VirtualProject {
         let shared_helpers_before = self.uses_shared_helpers();
         let props_fallback_before = self.uses_props_fallback();
         self.incremental_source_nodes_rebuilt += 1;
-        #[cfg(test)]
+        #[cfg(any(test, feature = "test-support"))]
         {
             self.source_registration_count += 1;
         }

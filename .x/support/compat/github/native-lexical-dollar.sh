@@ -11,7 +11,7 @@ packet_root="$RUNNER_TEMP/native-source-recipe-lexical-dollar"
 mkdir -p "$packet_root"
 git --no-replace-objects rev-parse HEAD > "$packet_root/source.sha"
 cp -R tests/_fixtures/differential/typechecker/lexical-dollar-slot-6879 "$packet_root/corpus"
-cargo_args=(test --locked --profile ci-opt -p vize_typechecker --lib --no-run --message-format=json
+cargo_args=(test --locked --profile ci-opt -p vize_typechecker -p vize_typechecker_generator --lib --no-run --message-format=json
   --config 'profile.ci-opt.inherits="release"'
   --config 'profile.ci-opt.lto="thin"'
   --config 'profile.ci-opt.codegen-units=16')
@@ -23,13 +23,13 @@ set -e
 printf '%s\n' "$actual_status" > "$packet_root/cargo.status"
 if [[ "$actual_status" != 0 ]]; then cat "$packet_root/cargo.stdout" "$packet_root/cargo.stderr"; exit "$actual_status"; fi
 node .x/support/compat/github/native-lexical-dollar-metadata.mjs "$packet_root"
-test_binary="$(node .x/support/compat/github/native-lexical-dollar-binary.ts "$packet_root/metadata.json")"
 phase_status=0
 for phase in producer native; do
   case "$phase" in
     producer) selector=virtual_ts::scope::globals::instance::tests::; exact_args=() ;;
     native) selector=batch::type_checker::tests::recent_issues::lexical_dollar_slots::lexical_dollar_slots_preserve_complete_native_diagnostics_and_repairs; exact_args=(--exact) ;;
   esac
+  test_binary="$(node .x/support/compat/github/native-lexical-dollar-binary.ts "$packet_root/metadata.json" "$phase")"
   export VIZE_LEXICAL_DOLLAR_CAPTURE_DIR="$packet_root/$phase"
   mkdir -p "$VIZE_LEXICAL_DOLLAR_CAPTURE_DIR"
   printf '%s\0' "$test_binary" "$selector" "${exact_args[@]}" --nocapture --test-threads=1 > "$packet_root/$phase.argv.nul"

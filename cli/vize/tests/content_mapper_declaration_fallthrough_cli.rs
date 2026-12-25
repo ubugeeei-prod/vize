@@ -8,7 +8,7 @@ use std::{
     path::{Path, PathBuf},
     process::Command,
 };
-use vize_typechecker::{
+use vize_content_mapper_typechecker::{
     ContentMapperTransformOptions, generate_vue_content_mapper_transform_with_options,
 };
 

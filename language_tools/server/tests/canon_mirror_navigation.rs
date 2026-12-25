@@ -21,7 +21,7 @@ use vize_language_server::ide::{
     HoverService, IdeContext, ImplementationService, TypeDefinitionService,
 };
 use vize_language_server::server::ServerState;
-use vize_typechecker::{CorsaBridge, CorsaBridgeConfig};
+use vize_typechecker_session::{CorsaBridge, CorsaBridgeConfig};
 
 const TSCONFIG: &str = include_str!(
     "../../../tests/_fixtures/differential/typechecker/materialized-canon-root-12533/tsconfig.json.txt"
@@ -57,12 +57,11 @@ fn tsgo() -> Option<PathBuf> {
         return Some(path.into());
     }
     let workspace = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
-    let resolved = vize_carton::corsa_resolver::resolve_corsa_executable(
-        vize_carton::corsa_resolver::CorsaResolveRequest {
+    let resolved =
+        vize_corsa::resolver::resolve_corsa_executable(vize_corsa::resolver::CorsaResolveRequest {
             project_root: Some(&workspace),
             ..Default::default()
-        },
-    );
+        });
     match resolved {
         Ok(path) => Some(path),
         Err(error) => {

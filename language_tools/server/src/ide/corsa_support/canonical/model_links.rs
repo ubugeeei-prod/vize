@@ -12,7 +12,7 @@ pub(crate) fn model_linked_semantic_positions(
     ctx: &IdeContext<'_>,
     document: &CanonicalVirtualDocument,
     uri: &str,
-    range: &vize_typechecker::LspRange,
+    range: &vize_typechecker_session::LspRange,
 ) -> Vec<CanonicalSemanticPosition> {
     let Some((request_uri, source_uri, source, result)) = virtual_source(ctx, document, uri) else {
         return Vec::new();
@@ -162,7 +162,7 @@ fn virtual_source<'a>(
                 .find(|source| {
                     uri == source.request_uri
                         && source.mapping_kind
-                            == vize_typechecker::CorsaMaterializedMappingKind::Generated
+                            == vize_typechecker_session::CorsaMaterializedMappingKind::Generated
                 })
                 .map(|source| {
                     (
@@ -338,9 +338,9 @@ mod tests {
             let (line, character) = crate::ide::offset_to_position(&result.code, prop);
             let (end_line, end_character) =
                 crate::ide::offset_to_position(&result.code, prop + name.len() + 2);
-            let range = vize_typechecker::LspRange {
-                start: vize_typechecker::LspPosition { line, character },
-                end: vize_typechecker::LspPosition {
+            let range = vize_typechecker_session::LspRange {
+                start: vize_typechecker_session::LspPosition { line, character },
+                end: vize_typechecker_session::LspPosition {
                     line: end_line,
                     character: end_character,
                 },

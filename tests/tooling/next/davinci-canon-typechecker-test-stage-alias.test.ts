@@ -19,17 +19,17 @@ const typecheckerTestRows: [string, string, number][] = [
     1,
   ],
   [
-    "typechecker/typechecker/src/virtual_ts/generator/script_module/namespace_hoist/tests.rs",
+    "typechecker/generator/src/virtual_ts/generator/script_module/namespace_hoist/tests.rs",
     "test",
     1,
   ],
   [
-    "typechecker/typechecker/src/virtual_ts/generator/setup_helpers/template_ref_registry/tests.rs",
+    "typechecker/generator/src/virtual_ts/generator/setup_helpers/template_ref_registry/tests.rs",
     "test",
     3,
   ],
   [
-    "typechecker/typechecker/src/virtual_ts/expressions/callback_prop_resolution_tests.rs",
+    "typechecker/generator/src/virtual_ts/expressions/callback_prop_resolution_tests.rs",
     "test",
     3,
   ],

@@ -4,7 +4,7 @@
 //   node .x/commands/fixtures/canon-goldens.ts --write [--capture DIR] [--base REV] [--record FILE]
 //
 // DIR holds what the real producers wrote under `VIZE_GOLDEN_CAPTURE=DIR`:
-//   cargo test -p vize_typechecker --lib loose_is_listener
+//   cargo test -p vize_typechecker_generator --lib loose_is_listener
 //   cargo test -p vize_typechecker --test empty_vue_star_exports complete_current_package
 //   cargo test -p vize_language_server --features legacy --test davinci_ts40_projection evidence
 //   cargo test -p vize_language_server --test split_script_checker
@@ -48,7 +48,7 @@ const records = "tests/_fixtures/tooling";
 const router = "tests/_fixtures/differential/lsp/experimental-router-params-10518";
 const projection = "language_tools/server/tests/davinci_ts40_projection_support";
 const helperImports =
-  "typechecker/typechecker/src/virtual_ts/helpers/declarations/content-mapper-type-imports.d.ts.txt";
+  "typechecker/generator/src/virtual_ts/helpers/declarations/content-mapper-type-imports.d.ts.txt";
 
 /** Modules that authenticate a source record by its digest. */
 const recordOwners = [
@@ -60,7 +60,7 @@ const recordOwners = [
 const included = [
   {
     capture: "loose-targets.ts",
-    owner: "typechecker/typechecker/src/virtual_ts/loose_is_listener_tests.rs",
+    owner: "typechecker/generator/src/virtual_ts/loose_is_listener_tests.rs",
     golden: /include_str!\(\s*"(loose_is_listener_tests\/current_output\/loose-targets[^"]*)"/u,
   },
   {
@@ -333,7 +333,7 @@ export function compiledSourceHunks(
   preambles: readonly string[],
 ): Hunk[] {
   const privateResolver =
-    "typechecker/typechecker/src/virtual_ts/helpers/declarations/slot-resolver.d.ts.txt";
+    "typechecker/generator/src/virtual_ts/helpers/declarations/slot-resolver.d.ts.txt";
   return files.flatMap((entry) => {
     const place = roleFolderPath(entry.path);
     // Its declaration is also a suffix of `export type ...`; applying both

@@ -26,6 +26,12 @@ Support and deprecation guarantees are defined in the
 
 ## Related Crates
 
+- `vize_typechecker_generator` writes the TypeScript document of a Vue file
+- `vize_typechecker_projector` applies the project's options to that document
+- `vize_typechecker_config` reads the project's own configuration
+- `vize_typechecker_client` talks to the native TypeScript checker
+- `vize_typechecker_session` keeps a checker running for editors
+- `vize_corsa` finds the native TypeScript checker
 - `vize_compiler_sfc` provides the SFC descriptor and binding metadata
 - `vize_language_server` uses Canon for type-aware editor features
 - `vize` exposes Canon through `vize check`

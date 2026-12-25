@@ -7,7 +7,7 @@ import ts from "typescript";
 test("pattern declarations are checked and preserve structural coverage", () => {
   const declarations = fileURLToPath(
     new URL(
-      "../../typechecker/typechecker/src/virtual_ts/helpers/pattern_matching.d.ts",
+      "../../typechecker/generator/src/virtual_ts/helpers/pattern_matching.d.ts",
       import.meta.url,
     ),
   );
@@ -41,7 +41,7 @@ test("pattern declarations are checked and preserve structural coverage", () => 
 test("every upstream helper assertion checks the Canon declaration with library checking enabled", () => {
   const declarations = fileURLToPath(
     new URL(
-      "../../typechecker/typechecker/src/virtual_ts/helpers/pattern_matching.d.ts",
+      "../../typechecker/generator/src/virtual_ts/helpers/pattern_matching.d.ts",
       import.meta.url,
     ),
   );

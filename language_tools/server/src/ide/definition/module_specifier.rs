@@ -8,7 +8,7 @@ use vize_shared_lib::cstr;
 use vize_typechecker::{PackageRouteResolver, PackageSourceOptions};
 
 #[cfg(feature = "native")]
-use vize_typechecker::{CorsaBridge, LspLocation};
+use vize_typechecker_session::{CorsaBridge, LspLocation};
 
 use super::IdeContext;
 #[cfg(feature = "native")]

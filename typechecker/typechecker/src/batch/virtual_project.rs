@@ -20,40 +20,28 @@ use std::path::PathBuf;
 use vize_atelier_core::TemplateSyntaxMode;
 use vize_carton::{FxHashMap, FxHashSet, String as CompactString};
 
+use super::SourceFilePolicy;
 use super::import_rewriter::{ImportRewriter, VirtualAliasRewritePolicy};
 use super::source_map::CompositeSourceMap;
-use super::source_policy::SourceFilePolicy;
 use super::{Diagnostic, SfcBlockType};
 use crate::virtual_ts::VirtualTsCheckOptions;
+use vize_typechecker_projector::{
+    art_usage, diagnostics, digest, javascript_sfc, setup_props, typed_router, vue_check_options,
+    vue_codegen,
+};
 
-mod art_usage;
 mod authored_vue_fallbacks;
 mod build;
-mod content_mapper;
-mod content_mapper_config;
-pub use content_mapper::{
-    CONTENT_MAPPER_GENERATED_DIAGNOSTIC_CODE, CONTENT_MAPPER_SFC_PARSE_ERROR_CODE,
-    CONTENT_MAPPER_VIRTUAL_EXTENSION, ContentMapperDiagnostic, ContentMapperDiagnosticDirective,
-    ContentMapperDiagnosticDirectives, ContentMapperSemanticLink, ContentMapperSpan,
-    ContentMapperTransform, ContentMapperTransformOptions, ContentMapperTypeSources,
-    ContentMapperUnusedExpectDiagnostic, generate_vue_content_mapper_transform,
-    generate_vue_content_mapper_transform_with_options,
-    generate_vue_content_mapper_transform_with_project_context,
-    generate_vue_content_mapper_transform_with_project_options,
-    generate_vue_content_mapper_transform_with_type_sources,
-};
-pub use content_mapper_config::{ContentMapperProjectConfiguration, ContentMapperProjectContext};
 mod cache_gc;
 mod canonical_paths;
-mod css_var_usage;
 mod declaration_emit;
-pub(crate) mod dependency_scan;
+pub mod dependency_scan;
 mod document;
 mod editor_projection;
 mod editor_source_facts;
-#[cfg(test)]
-pub(crate) mod live_projects;
-pub(crate) use editor_source_facts::EditorSourceFacts;
+#[cfg(any(test, feature = "test-support"))]
+pub mod live_projects;
+pub use editor_source_facts::EditorSourceFacts;
 mod incremental_graph;
 mod module_projection;
 mod star_exports;
@@ -63,9 +51,8 @@ pub use document::{
 };
 // Crate-scoped: the `alias_resolver` parameter names
 // `import_rewriter_alias::AliasSpecifierResolver`, which is `pub(crate)`.
-pub(crate) use document::generate_vue_document_virtual_ts_with_options_and_alias_resolver;
+pub use document::generate_vue_document_virtual_ts_with_options_and_alias_resolver;
 mod diagnostic_route;
-mod diagnostics;
 pub(in crate::batch) use diagnostic_route::DiagnosticRoute;
 mod esm_declaration_spelling;
 mod external_mirror;
@@ -78,7 +65,6 @@ pub use identity::{
     legacy_project_virtual_roots, project_virtual_access_path, project_virtual_lock_paths,
     project_virtual_root,
 };
-mod javascript_sfc;
 pub(in crate::batch) use javascript_sfc::javascript_twin_sfc;
 mod jsx_build;
 mod jsx_codegen;
@@ -89,28 +75,27 @@ pub use jsx_codegen::{
 mod foreign_declarations;
 mod mapping;
 mod retained_bytes;
-pub(crate) use mapping::{MaterializedSourceDocument, MaterializedSourceMappingKind};
+pub use mapping::{MaterializedSourceDocument, MaterializedSourceMappingKind};
 pub use retained_bytes::RetainedBytes;
 mod materialize;
 mod materialize_delta;
 mod materialize_fingerprint;
-#[cfg(test)]
-pub(crate) use materialize_delta::take_materialized_hash_count;
+#[cfg(any(test, feature = "test-support"))]
+pub use materialize_delta::take_materialized_hash_count;
 mod materialize_links;
 mod workspace_aliases;
-pub(crate) use materialize_delta::{
-    IncrementalMaterialization, MaterializedFileDelta, MaterializedFileSnapshot,
-};
+pub(crate) use materialize_delta::MaterializedFileDelta;
+pub use materialize_delta::{IncrementalMaterialization, MaterializedFileSnapshot};
 mod materialize_stubs;
 pub(crate) mod option_probe;
 mod package_link_owners;
 mod package_node_modules;
-pub(crate) mod package_resolution;
+pub mod package_resolution;
 mod package_route_discovery;
 pub use package_route_discovery::is_vue_runtime_support_specifier;
 mod package_route_reachability;
 mod package_route_reverse;
-pub(crate) use package_route_reachability::package_route_reaches_vue;
+pub use package_route_reachability::package_route_reaches_vue;
 pub use package_route_reachability::{
     PACKAGE_REACHABILITY_BUDGET_REVISION, PackageRouteReachability, ReachabilityOutcome,
     ReachabilitySources, ReachabilityWork, scan_package_route_reachability,
@@ -129,11 +114,11 @@ mod paths;
 pub(in crate::batch) use paths::script_virtual_path;
 mod project;
 mod project_options;
-mod setup_props;
 mod topology;
-mod typed_router;
 pub use topology::BatchTopologyMetrics;
 mod included_sources;
+mod typed_router_opt_in;
+
 mod tsconfig_gen;
 pub use tsconfig_gen::{
     CompilerConfigurationAttempt, CompilerConfigurationSnapshot, CompilerOptionsSnapshot,
@@ -142,17 +127,12 @@ pub use tsconfig_gen::{
     UnresolvedExtends, snapshot_tsconfig_compiler_options, snapshot_tsconfig_vue_compiler_options,
     snapshot_tsconfig_vue_target,
 };
-mod tsconfig_paths;
+use vize_typechecker_config::paths as tsconfig_paths;
 // The Corsa session key (P5-8) digests the same `extends` chain.
-pub(crate) use tsconfig_paths::{parse_jsonc_value, resolve_extended_tsconfig_path};
-mod vue_check_options;
+pub(crate) use tsconfig_paths::parse_jsonc_value;
 #[cfg(test)]
 mod vue_check_options_tests;
-mod vue_codegen;
-mod vue_compiler_comments;
 
-#[cfg(test)]
-mod content_mapper_config_tests;
 #[expect(clippy::disallowed_macros, reason = "fixtures use std strings")]
 #[expect(clippy::disallowed_types, reason = "fixtures use std strings")]
 #[cfg(test)]
@@ -174,21 +154,12 @@ mod unknown_checks_tests;
 #[cfg(test)]
 mod dependency_json_modules;
 
-pub(super) const AUTO_IMPORT_STUBS_FILE: &str = "__vize_auto_imports.d.ts";
-pub(super) const MODULE_AUGMENTATION_STUBS_FILE: &str = "__vize_module_augmentations.d.ts";
+pub(super) use vize_typechecker_generator::project_files::{
+    AUTO_IMPORT_STUBS_FILE, MODULE_AUGMENTATION_STUBS_FILE, SHARED_HELPERS_FILE,
+    VUE_MODULE_STUBS_FILE,
+};
 pub(super) const MODULE_AUGMENTATION_STUB_PREFIX: &str = "// @vize-module-augmentation\n";
 pub(super) const PACKAGE_BOUNDARY_FILE: &str = "package.json";
-pub(super) const VUE_MODULE_STUBS_FILE: &str = "__vize_vue_modules.d.ts";
-/// Shared ambient helpers materialized once per program; generated `.vue.ts`
-/// modules are emitted with their preamble hoisted into this file.
-pub(super) const SHARED_HELPERS_FILE: &str = crate::virtual_ts::SHARED_PREAMBLE_FILE_NAME;
-/// Ambient declarations a Canon root may own beside its documents.
-pub(crate) const ROOT_DECLARATION_FILES: [&str; 4] = [
-    AUTO_IMPORT_STUBS_FILE,
-    MODULE_AUGMENTATION_STUBS_FILE,
-    VUE_MODULE_STUBS_FILE,
-    SHARED_HELPERS_FILE,
-];
 /// CLI `--incremental` state; survives the materialize prune so the next run
 /// can reuse it.
 const CLI_BUILD_INFO_DIR: &str = ".vize-buildinfo";
@@ -366,7 +337,7 @@ pub struct VirtualProject {
     incremental_materialized_candidates: FxHashSet<PathBuf>,
     incremental_source_nodes_rebuilt: usize,
     /// Cumulative actual registrations, independent of per-materialization counters.
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     source_registration_count: usize,
     incremental_dependency_nodes_reconciled: usize,
     incremental_shadow_bindings_rebuilt: usize,
@@ -465,7 +436,7 @@ pub struct VirtualProject {
     /// Import rewriter for `.vue` specifiers inside TypeScript sources.
     rewriter: ImportRewriter,
 
-    #[cfg(test)]
+    #[cfg(any(test, feature = "test-support"))]
     _live: live_projects::LiveProject,
 }
 
@@ -486,8 +457,8 @@ struct SourceArtifacts {
     rewrite_syntax: Option<crate::batch::import_rewriter::ModuleRewriteSyntax>,
 }
 
-#[cfg(test)]
+#[cfg(any(test, feature = "test-support"))]
 mod preparation_import_facts_test_snapshot;
 
 mod ambient_declarations;
-pub(crate) use ambient_declarations::imports_vue_module;
+pub use ambient_declarations::imports_vue_module;

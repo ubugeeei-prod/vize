@@ -37,12 +37,10 @@ fn native() -> Option<PathBuf> {
         return None;
     }
     Some(
-        vize_carton::corsa_resolver::resolve_corsa_executable(
-            vize_carton::corsa_resolver::CorsaResolveRequest {
-                explicit_path: std::env::var_os("CORSA_PATH").as_deref().map(Path::new),
-                project_root: Some(Path::new(env!("CARGO_MANIFEST_DIR"))),
-            },
-        )
+        vize_corsa::resolver::resolve_corsa_executable(vize_corsa::resolver::CorsaResolveRequest {
+            explicit_path: std::env::var_os("CORSA_PATH").as_deref().map(Path::new),
+            project_root: Some(Path::new(env!("CARGO_MANIFEST_DIR"))),
+        })
         .expect("genuine native runtime is required")
         .canonicalize()
         .unwrap(),

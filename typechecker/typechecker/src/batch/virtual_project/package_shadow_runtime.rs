@@ -183,7 +183,7 @@ struct DependencyLinkScan<'a> {
 }
 
 impl<'a> DependencyLinkScan<'a> {
-    fn new(
+    pub fn new(
         expected_files: &'a FxHashSet<PathBuf>,
         manifests: &'a FxHashMap<PathBuf, PathBuf>,
     ) -> Self {

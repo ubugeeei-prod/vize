@@ -1,6 +1,6 @@
 use tower_lsp::lsp_types::{Location, Url};
 use vize_shared_lib::{FxHashMap, FxHashSet, String};
-use vize_typechecker::{LspPosition, LspRange};
+use vize_typechecker_session::{LspPosition, LspRange};
 
 use super::{CanonicalVirtualDocument, IndexedDocument, location_matches_uri_cached};
 use crate::ide::diagnostics::VirtualTsResult;
@@ -186,7 +186,8 @@ pub(crate) fn tower_range(range: tower_lsp::lsp_types::Range) -> LspRange {
 #[cfg(test)]
 mod semantic_position_tests {
     use tower_lsp::lsp_types::Url;
-    use vize_typechecker::{CorsaMaterializedMappingKind, ImportSourceMap};
+    use vize_typechecker::ImportSourceMap;
+    use vize_typechecker_session::CorsaMaterializedMappingKind;
 
     use super::materialized_semantic_positions;
     use crate::ide::corsa_support::canonical::{

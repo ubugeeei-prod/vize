@@ -174,9 +174,9 @@ pub(super) fn source_range_to_virtual_positions(
         let (line, character) = LineBreaks::Lsp.offset_to_position(&result.code, start as usize);
         let (end_line, end_character) =
             LineBreaks::Lsp.offset_to_position(&result.code, end as usize);
-        let range = vize_typechecker::LspRange {
-            start: vize_typechecker::LspPosition { line, character },
-            end: vize_typechecker::LspPosition {
+        let range = vize_typechecker_session::LspRange {
+            start: vize_typechecker_session::LspPosition { line, character },
+            end: vize_typechecker_session::LspPosition {
                 line: end_line,
                 character: end_character,
             },
@@ -197,14 +197,14 @@ pub(super) fn materialized_source_offset_to_generated_offset(
     source_offset: usize,
 ) -> Option<usize> {
     match source.mapping_kind {
-        vize_typechecker::CorsaMaterializedMappingKind::Generated => {
+        vize_typechecker_session::CorsaMaterializedMappingKind::Generated => {
             source_offset_to_virtual_generated_offset(&source.virtual_result, source_offset)
         }
-        vize_typechecker::CorsaMaterializedMappingKind::AuthoredIdentity => (source_offset
+        vize_typechecker_session::CorsaMaterializedMappingKind::AuthoredIdentity => (source_offset
             <= source.source.len()
             && source_offset <= source.virtual_result.code.len())
         .then_some(source_offset),
-        vize_typechecker::CorsaMaterializedMappingKind::Synthetic => None,
+        vize_typechecker_session::CorsaMaterializedMappingKind::Synthetic => None,
     }
 }
 
@@ -264,7 +264,7 @@ fn map_source_offset_to_generated(
 pub(crate) fn map_canonical_lsp_range(
     ctx: &IdeContext<'_>,
     doc: &CanonicalVirtualDocument,
-    range: &vize_typechecker::LspRange,
+    range: &vize_typechecker_session::LspRange,
 ) -> Option<Range> {
     map_lsp_range_to_source(&ctx.content, doc, range)
 }
@@ -272,7 +272,7 @@ pub(crate) fn map_canonical_lsp_range(
 pub(crate) fn map_lsp_range_to_source(
     source: &str,
     doc: &CanonicalVirtualDocument,
-    range: &vize_typechecker::LspRange,
+    range: &vize_typechecker_session::LspRange,
 ) -> Option<Range> {
     map_virtual_result_lsp_range_to_source(source, &doc.virtual_result, range)
 }
@@ -280,7 +280,7 @@ pub(crate) fn map_lsp_range_to_source(
 pub(crate) fn map_virtual_result_lsp_range_to_source(
     source: &str,
     virtual_result: &VirtualTsResult,
-    range: &vize_typechecker::LspRange,
+    range: &vize_typechecker_session::LspRange,
 ) -> Option<Range> {
     let generated_start_post = LineBreaks::Lsp.position_to_offset(
         &virtual_result.code,

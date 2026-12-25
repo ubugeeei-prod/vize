@@ -11,7 +11,7 @@ const leaf = "./virtual-ts-instance-props.js";
 export async function instancePropExports(root: string, pending: ReadonlyMap<string, string>) {
   const read = (file: string) => pending.get(file) ?? readFileSync(path.join(root, file), "utf8");
   const canonical = read(
-    "typechecker/typechecker/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
+    "typechecker/generator/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
   );
   const parsed = ts.createSourceFile("canonical.d.ts", canonical, ts.ScriptTarget.Latest, true);
   const declarations: ts.TypeAliasDeclaration[] = [];

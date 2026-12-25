@@ -1,6 +1,6 @@
 use super::fallback::{FallbackCause, classify_fallback_cause};
 use super::{CorsaError, CorsaExecutor, collect_declaration_outputs, collect_virtual_file_uris};
-use crate::batch::source_policy::SourceFilePolicy;
+use crate::batch::SourceFilePolicy;
 use crate::file_uri::path_to_file_uri;
 use std::{
     fs,

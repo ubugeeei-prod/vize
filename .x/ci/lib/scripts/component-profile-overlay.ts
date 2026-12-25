@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
 const probes = [
   [
-    "typechecker/typechecker/src/virtual_ts/script_facts.rs",
+    "typechecker/generator/src/virtual_ts/script_facts.rs",
     "pub(super) fn with_bindings<T>",
     "canon.component_binding_observer.with_bindings",
   ],

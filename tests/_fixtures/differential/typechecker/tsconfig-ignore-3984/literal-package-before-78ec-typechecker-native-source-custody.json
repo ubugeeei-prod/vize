@@ -43,8 +43,8 @@
     "cli/vize/tests/check_tsconfig_bom_cli.rs",
     "cli/vize/tests/check_tsconfig_ignore_cli.rs",
     "cli/vize/tests/check_tsconfig_ignore_cli/literal_package.rs",
-    "typechecker/typechecker/src/batch/virtual_project/tsconfig_paths.rs",
-    "typechecker/typechecker/src/batch/virtual_project/tsconfig_paths/bom_tests.rs",
+    "typechecker/config/src/paths.rs",
+    "typechecker/config/src/paths/bom_tests.rs",
     "docs/next/decisions/2026-09-27-level-restructure.md",
     "docs/next/decisions/2026-10-08-tsconfig-bom.md",
     "docs/next/decisions/2026-10-08-tsconfig-ignore-authority.md",
@@ -161,7 +161,7 @@
       "afterBlob": "957d0bc747d960069990cd2840a5eafbf06bda00"
     },
     {
-      "path": "typechecker/typechecker/src/batch/virtual_project/tsconfig_paths.rs",
+      "path": "typechecker/config/src/paths.rs",
       "status": "M",
       "beforeMode": "100644",
       "afterMode": "100644",
@@ -169,7 +169,7 @@
       "afterBlob": "e1f49bf07eabd4be5679e445308fb96a6188eaca"
     },
     {
-      "path": "typechecker/typechecker/src/batch/virtual_project/tsconfig_paths/bom_tests.rs",
+      "path": "typechecker/config/src/paths/bom_tests.rs",
       "status": "A",
       "beforeMode": "000000",
       "afterMode": "100644",

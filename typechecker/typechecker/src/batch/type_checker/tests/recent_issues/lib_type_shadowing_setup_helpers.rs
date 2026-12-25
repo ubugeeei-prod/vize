@@ -138,17 +138,18 @@ fn assert_only_the_poison_is_unqualified(generated: &str, lane: usize) {
 
 #[test]
 fn setup_helpers_name_shadowed_lib_types_through_global_this() {
-    let options = crate::batch::ContentMapperTransformOptions::default()
+    let options = vize_content_mapper_typechecker::ContentMapperTransformOptions::default()
         .with_external_component_attrs_module(true)
         .with_external_component_type_helpers(true)
         .with_shared_virtual_module(true);
     for poison in [Poison::Declared, Poison::Imported] {
-        let transform = crate::batch::generate_vue_content_mapper_transform_with_options(
-            Path::new("/project/src/SetupHost.vue"),
-            &host_source(poison),
-            options,
-        )
-        .expect("setup host should project");
+        let transform =
+            vize_content_mapper_typechecker::generate_vue_content_mapper_transform_with_options(
+                Path::new("/project/src/SetupHost.vue"),
+                &host_source(poison),
+                options,
+            )
+            .expect("setup host should project");
         assert_only_the_poison_is_unqualified(&transform.text, MAPPER);
     }
 }

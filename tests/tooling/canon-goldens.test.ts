@@ -49,7 +49,7 @@ test("line hunks are unique on both sides and replay exactly", () => {
 });
 
 test("a shared resolver capture reverses its exported source exactly once", () => {
-  const prefix = "typechecker/typechecker/src/virtual_ts/helpers/declarations/";
+  const prefix = "typechecker/generator/src/virtual_ts/helpers/declarations/";
   const shared = {
     before: "export type Resolver<T> = T;\n",
     after: "export type Resolver<T> = T | undefined;\n",

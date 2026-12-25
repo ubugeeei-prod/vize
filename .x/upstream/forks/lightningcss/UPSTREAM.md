@@ -61,6 +61,8 @@ The following changes are deliberately separate from that import:
   unmaintained `chrono`. Browser targets are passed as `Browsers` values, as the
   library API always allowed. The original sources stay recorded in the import
   record.
+- `StyleSheet::print` is `to_css` for a style sheet without custom at-rules. It is
+  not generic, so its callers share one compiled printer. `to_css` is unchanged.
 
 Repository `Cargo.toml.orig` remains the original archive manifest. Its byte-exact
 copy `UPSTREAM-Cargo.toml` ships in the package because Cargo reserves and

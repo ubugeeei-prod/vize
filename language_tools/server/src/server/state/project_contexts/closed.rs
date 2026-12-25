@@ -76,7 +76,9 @@ impl ServerState {
         removed.map_or(0, |removed| removed.len())
     }
 
-    pub(super) fn take_detached_corsa_bridges(&self) -> Vec<Arc<vize_typechecker::CorsaBridge>> {
+    pub(super) fn take_detached_corsa_bridges(
+        &self,
+    ) -> Vec<Arc<vize_typechecker_session::CorsaBridge>> {
         let detached = std::mem::take(&mut *self.project_contexts.detached_bridges.lock());
         // Upgrade outside the metadata guard; no final owner drops under it.
         detached

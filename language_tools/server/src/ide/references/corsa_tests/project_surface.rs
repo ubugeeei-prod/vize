@@ -3,7 +3,7 @@ use std::sync::Arc;
 
 use tower_lsp::lsp_types::Url;
 use vize_shared_lib::{String, cstr};
-use vize_typechecker::{CorsaBridge, CorsaBridgeConfig};
+use vize_typechecker_session::{CorsaBridge, CorsaBridgeConfig};
 
 use super::{ReferencesService, authored_text, resolve_tsgo_binary};
 use crate::ide::IdeContext;

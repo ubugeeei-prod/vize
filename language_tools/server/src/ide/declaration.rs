@@ -14,7 +14,7 @@ use std::sync::Arc;
 #[cfg(feature = "native")]
 use tower_lsp::lsp_types::GotoDefinitionResponse;
 #[cfg(feature = "native")]
-use vize_typechecker::CorsaBridge;
+use vize_typechecker_session::CorsaBridge;
 
 #[cfg(feature = "native")]
 use super::{IdeContext, TypeDefinitionService, corsa_support};
@@ -178,7 +178,7 @@ impl DeclarationService {
         uri: &str,
         line: u32,
         character: u32,
-    ) -> Option<Vec<vize_typechecker::LspLocation>> {
+    ) -> Option<Vec<vize_typechecker_session::LspLocation>> {
         match bridge.declaration(uri, line, character).await {
             Ok(locations) if !locations.is_empty() => Some(locations),
             Ok(_) | Err(_) => bridge.definition(uri, line, character).await.ok(),
@@ -197,7 +197,7 @@ mod tests {
     use std::{fs, sync::Arc};
 
     use tower_lsp::lsp_types::{GotoDefinitionResponse, Location, Url};
-    use vize_typechecker::{CorsaBridge, CorsaBridgeConfig};
+    use vize_typechecker_session::{CorsaBridge, CorsaBridgeConfig};
 
     use super::DeclarationService;
     use crate::{ide::IdeContext, server::ServerState};

@@ -30,7 +30,7 @@ impl CarriedNative {
     fn replace(&mut self, start: usize, end: usize, inserted: usize) {
         self.owns_script_syntax = false;
         self.anchored.retain_mut(|(from, to, record)| {
-            if record.phase == vize_typechecker::corsa_bridge::DiagnosticPhase::Syntactic {
+            if record.phase == vize_typechecker_session::corsa_bridge::DiagnosticPhase::Syntactic {
                 return false;
             }
             if *to <= start {

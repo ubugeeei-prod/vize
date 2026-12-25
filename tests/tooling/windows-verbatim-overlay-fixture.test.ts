@@ -120,7 +120,7 @@ test("one input-only row adds source inspection without a diagnostic pack or nat
 
 test("the genuine pinned input satisfies source registration and refuses missing or modified bytes", () => {
   const paths = [
-    "typechecker/typechecker/src/corsa_bridge/vue_document/build/tests/windows_overlays.rs",
+    "typechecker/session/src/corsa_bridge/vue_document/build/tests/windows_overlays.rs",
   ];
   const read = (side: "base" | "head", file: string): Buffer | null => {
     if (file === manifestPath)

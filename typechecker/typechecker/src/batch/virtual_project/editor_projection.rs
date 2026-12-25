@@ -11,7 +11,7 @@ use vize_carton::{String, cstr};
 impl VirtualProject {
     /// Keep reachable implementation files in one stable configured project.
     /// Declarations and package internals stay inferred through their imports.
-    pub(crate) fn editor_query_paths(&self, host: &Path) -> Vec<PathBuf> {
+    pub fn editor_query_paths(&self, host: &Path) -> Vec<PathBuf> {
         let mut paths = self
             .registered_original_paths_sorted()
             .into_iter()
@@ -31,12 +31,12 @@ impl VirtualProject {
 
     /// Include failed probes: creating a previously missing dependency, or a
     /// higher-priority TypeScript companion, changes native module identity.
-    pub(crate) fn editor_resolution_inputs(&self) -> Vec<PathBuf> {
+    pub fn editor_resolution_inputs(&self) -> Vec<PathBuf> {
         self.editor_resolution_inputs_inner(None)
     }
 
     /// Reuse syntax from this preparation, while resolving every probe again.
-    pub(crate) fn editor_resolution_inputs_with_import_facts(
+    pub fn editor_resolution_inputs_with_import_facts(
         &self,
         facts: &mut ModuleSpecifierFactsCache,
     ) -> Vec<PathBuf> {
@@ -84,7 +84,7 @@ impl VirtualProject {
         inputs
     }
 
-    pub(crate) fn editor_script_document(
+    pub fn editor_script_document(
         &self,
         source: &Path,
     ) -> Option<(PathBuf, crate::batch::RewriteResult)> {
@@ -106,7 +106,7 @@ impl VirtualProject {
         ))
     }
 
-    pub(crate) fn set_editor_document_options(&mut self, options: VueDocumentVirtualTsOptions) {
+    pub fn set_editor_document_options(&mut self, options: VueDocumentVirtualTsOptions) {
         self.editor_document_options = Some(options);
     }
 
@@ -117,7 +117,7 @@ impl VirtualProject {
         self.finalize_editor_imports_inner(None, None);
     }
 
-    pub(crate) fn finalize_editor_imports_with_import_facts(
+    pub fn finalize_editor_imports_with_import_facts(
         &mut self,
         facts: &mut ModuleSpecifierFactsCache,
     ) {
@@ -125,7 +125,7 @@ impl VirtualProject {
     }
 
     /// Finalize one source registered again into an otherwise final graph.
-    pub(crate) fn finalize_editor_imports_of(
+    pub fn finalize_editor_imports_of(
         &mut self,
         source: &Path,
         facts: &mut ModuleSpecifierFactsCache,
@@ -252,10 +252,7 @@ impl VirtualProject {
         }
     }
 
-    pub(crate) fn editor_vue_document(
-        &self,
-        source: &Path,
-    ) -> Option<(PathBuf, VueDocumentVirtualTs)> {
+    pub fn editor_vue_document(&self, source: &Path) -> Option<(PathBuf, VueDocumentVirtualTs)> {
         let source = vize_carton::path::canonicalize_non_verbatim(source);
         let file = self.find_by_original(&source)?;
         let pre_rewrite_code = vize_carton::String::from(self.pre_rewrite_code(file)?.as_ref());

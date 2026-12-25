@@ -19,7 +19,7 @@ pub(super) struct SearchObservation<'a> {
 }
 
 impl SearchObservation<'static> {
-    pub(super) fn new() -> Self {
+    pub fn new() -> Self {
         Self::for_profiler(global_profiler())
     }
 }

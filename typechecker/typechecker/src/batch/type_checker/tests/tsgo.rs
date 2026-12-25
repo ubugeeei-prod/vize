@@ -34,8 +34,7 @@ fn resolve_test_tsgo_binary_from(
         return Some(sibling_cache);
     }
 
-    let resolved =
-        workspace_root.and_then(vize_carton::corsa_resolver::discover_corsa_in_ancestors);
+    let resolved = workspace_root.and_then(vize_corsa::resolver::discover_corsa_in_ancestors);
     assert!(
         resolved.is_some() || !require_tsgo,
         "VIZE_TEST_REQUIRE_TSGO is set, but no TypeScript 7/Corsa executable was found"

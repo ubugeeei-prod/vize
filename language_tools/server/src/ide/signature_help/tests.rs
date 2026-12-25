@@ -342,7 +342,7 @@ fn assert_signature_type(help: &tower_lsp::lsp_types::SignatureHelp, expected: &
 #[test]
 fn superseded_corsa_requests_are_retried_and_other_failures_are_not() {
     use super::is_superseded_request;
-    use vize_typechecker::CorsaBridgeError;
+    use vize_typechecker_session::CorsaBridgeError;
 
     let cancelled = CorsaBridgeError::ResponseError {
         code: -32800,

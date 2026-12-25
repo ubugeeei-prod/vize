@@ -35,8 +35,8 @@ fn undefined_default_preserves_complete_editor_diagnostics_and_optional_hover() 
     assert_eq!(diagnostics, Vec::new());
     state.update_virtual_docs(&uri, ORIGINAL);
     crate::runtime::block_on(async {
-        let bridge = Arc::new(vize_typechecker::CorsaBridge::with_config(
-            vize_typechecker::CorsaBridgeConfig {
+        let bridge = Arc::new(vize_typechecker_session::CorsaBridge::with_config(
+            vize_typechecker_session::CorsaBridgeConfig {
                 corsa_path: Some(corsa.clone()),
                 working_dir: Some(project.path().to_path_buf()),
                 timeout_ms: 30_000,

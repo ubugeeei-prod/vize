@@ -2,7 +2,7 @@ use super::super::{
     create_project_case_without_node_modules, resolve_test_tsgo_binary,
     snapshot_project_diagnostics,
 };
-use crate::batch::source_policy::SourceFilePolicy;
+use crate::batch::SourceFilePolicy;
 use crate::batch::type_checker::paths::collect_project_paths;
 use crate::batch::virtual_project::VirtualProject;
 

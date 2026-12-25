@@ -40,24 +40,31 @@ export const initialPatinaProductAllowlist: ProductAllowlist = {
   baselineRevision: "b7515d2e7ccc8589eb6cd8366a21c515c0656f51",
   root: "vize_linter",
   entries: [
-    ["vize_typechecker", "vize_parser", "Remove Patina's inherited Canon-to-Armature path."],
     [
-      "vize_typechecker",
+      "vize_typechecker_generator",
+      "vize_parser",
+      "Remove Patina's inherited Canon-to-Armature path.",
+    ],
+    [
+      "vize_typechecker_generator",
       "vize_atelier_core",
       "Remove Patina's inherited Canon-to-Atelier Core path.",
     ],
     [
-      "vize_typechecker",
-      "vize_compiler_jsx",
-      "Remove Patina's inherited Canon-to-Atelier JSX path.",
-    ],
-    [
-      "vize_typechecker",
+      "vize_typechecker_generator",
       "vize_compiler_sfc",
       "Remove Patina's inherited Canon-to-Atelier SFC path.",
     ],
-    ["vize_typechecker", "vize_semantic", "Remove Patina's inherited Canon-to-Croquis path."],
-    ["vize_typechecker", "vize_ast", "Remove Patina's inherited Canon-to-Relief path."],
+    [
+      "vize_typechecker_generator",
+      "vize_semantic",
+      "Remove Patina's inherited Canon-to-Croquis path.",
+    ],
+    [
+      "vize_typechecker_generator",
+      "vize_ast",
+      "Remove Patina's inherited Canon-to-Relief path.",
+    ],
     ["vize_linter", "vize_parser", "Remove Patina's direct legacy Armature dependency."],
     ["vize_linter", "vize_compiler_jsx", "Remove Patina's direct legacy Atelier JSX dependency."],
     ["vize_linter", "vize_compiler_sfc", "Remove Patina's direct legacy Atelier SFC dependency."],
@@ -100,6 +107,56 @@ export const initialCanonProductAllowlist: ProductAllowlist = {
     ],
     ["vize_typechecker", "vize_semantic", "Remove Canon's direct legacy Croquis dependency."],
     ["vize_typechecker", "vize_ast", "Remove Canon's direct legacy Relief dependency."],
+    [
+      "vize_typechecker_generator",
+      "vize_parser",
+      "Remove Canon's Armature path through the document generator.",
+    ],
+    [
+      "vize_typechecker_generator",
+      "vize_atelier_core",
+      "Remove Canon's Atelier Core path through the document generator.",
+    ],
+    [
+      "vize_typechecker_generator",
+      "vize_compiler_sfc",
+      "Remove Canon's Atelier SFC path through the document generator.",
+    ],
+    [
+      "vize_typechecker_generator",
+      "vize_semantic",
+      "Remove Canon's Croquis path through the document generator.",
+    ],
+    [
+      "vize_typechecker_generator",
+      "vize_ast",
+      "Remove Canon's Relief path through the document generator.",
+    ],
+    [
+      "vize_typechecker_projector",
+      "vize_parser",
+      "Remove Canon's Armature path through the per-file projection.",
+    ],
+    [
+      "vize_typechecker_projector",
+      "vize_atelier_core",
+      "Remove Canon's Atelier Core path through the per-file projection.",
+    ],
+    [
+      "vize_typechecker_projector",
+      "vize_compiler_sfc",
+      "Remove Canon's Atelier SFC path through the per-file projection.",
+    ],
+    [
+      "vize_typechecker_projector",
+      "vize_semantic",
+      "Remove Canon's Croquis path through the per-file projection.",
+    ],
+    [
+      "vize_typechecker_projector",
+      "vize_ast",
+      "Remove Canon's Relief path through the per-file projection.",
+    ],
   ].map(([from, to, reason]) => ({
     from,
     to,
@@ -137,6 +194,66 @@ export const initialMaestroProductAllowlist: ProductAllowlist = {
     ],
     ["vize_typechecker", "vize_semantic", "Remove Maestro's inherited Canon-to-Croquis path."],
     ["vize_typechecker", "vize_ast", "Remove Maestro's inherited Canon-to-Relief path."],
+    [
+      "vize_typechecker_session",
+      "vize_atelier_core",
+      "Remove Maestro's Atelier Core path through the checker session.",
+    ],
+    [
+      "vize_typechecker_session",
+      "vize_compiler_sfc",
+      "Remove Maestro's Atelier SFC path through the checker session.",
+    ],
+    [
+      "vize_typechecker_generator",
+      "vize_parser",
+      "Remove Maestro's Armature path through the document generator.",
+    ],
+    [
+      "vize_typechecker_generator",
+      "vize_atelier_core",
+      "Remove Maestro's Atelier Core path through the document generator.",
+    ],
+    [
+      "vize_typechecker_generator",
+      "vize_compiler_sfc",
+      "Remove Maestro's Atelier SFC path through the document generator.",
+    ],
+    [
+      "vize_typechecker_generator",
+      "vize_semantic",
+      "Remove Maestro's Croquis path through the document generator.",
+    ],
+    [
+      "vize_typechecker_generator",
+      "vize_ast",
+      "Remove Maestro's Relief path through the document generator.",
+    ],
+    [
+      "vize_typechecker_projector",
+      "vize_parser",
+      "Remove Maestro's Armature path through the per-file projection.",
+    ],
+    [
+      "vize_typechecker_projector",
+      "vize_atelier_core",
+      "Remove Maestro's Atelier Core path through the per-file projection.",
+    ],
+    [
+      "vize_typechecker_projector",
+      "vize_compiler_sfc",
+      "Remove Maestro's Atelier SFC path through the per-file projection.",
+    ],
+    [
+      "vize_typechecker_projector",
+      "vize_semantic",
+      "Remove Maestro's Croquis path through the per-file projection.",
+    ],
+    [
+      "vize_typechecker_projector",
+      "vize_ast",
+      "Remove Maestro's Relief path through the per-file projection.",
+    ],
     [
       "vize_formatter",
       "vize_compiler_sfc",

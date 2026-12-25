@@ -3,7 +3,7 @@ use oxc_span::SourceType;
 use tower_lsp::lsp_types::Location;
 use vize_semantic::{Drawer, DrawerOptions};
 use vize_shared_lib::{Allocator, FxHashSet};
-use vize_typechecker::CorsaBridge;
+use vize_typechecker_session::CorsaBridge;
 
 use vize_ast::BindingType;
 
@@ -315,7 +315,7 @@ async fn component_prop_references(
     line: u32,
     character: u32,
     include_declaration: bool,
-) -> (Vec<vize_typechecker::LspLocation>, bool) {
+) -> (Vec<vize_typechecker_session::LspLocation>, bool) {
     let mut matches = corsa_support::matching_component_prop_navigation_positions(
         ctx,
         bridge,
@@ -438,7 +438,7 @@ fn collect_style_locations(
 fn linked_positions(
     ctx: &IdeContext<'_>,
     document: &corsa_support::CanonicalVirtualDocument,
-    locations: &[vize_typechecker::LspLocation],
+    locations: &[vize_typechecker_session::LspLocation],
 ) -> FxHashSet<corsa_support::CanonicalSemanticPosition> {
     let index = corsa_support::CanonicalUriIndex::new(ctx.state, document);
     locations

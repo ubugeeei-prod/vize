@@ -233,7 +233,7 @@ function verifyRecipes(root, docs, e2e) {
   assert.equal(restoreVpVersionPin(producer.steps), 1, "Docs WASM producer Vite+ pin");
   assert.equal(
     hash(JSON.stringify(producer)),
-    "8e441f007a3a930be53e83a30fb2e986a3dd8ea9ec2a80aa64a20d53aa603a80",
+    "af99234f4761fefe34afcddb77989ea9920940a013fd75964a6fe435458470dd",
     "reviewed whole Docs WASM producer changed",
   );
   for (const [file, expected] of Object.entries(producerHashes)) {
@@ -255,7 +255,7 @@ function verifyRecipes(root, docs, e2e) {
   );
   // Re-reviewed for the CI moves: only the .x/ci paths and the 10-app-e2e file name changed.
   for (const [job, expected] of [
-    ["app-readiness-plan", "ba82290578d5a74423a1695702ccf84f7d0f97082bfa8ebbabe16196ff2849b7"],
+    ["app-readiness-plan", "39441545398c95c50d1f04ee0d4c96ed99301a29f0b367733a00712ffd371974"],
     ["app-e2e-plan", "40363b39c9652dc32c1f5f6208cfeee24943ffd929be4363f925062a2af8527e"],
   ])
     assert.equal(

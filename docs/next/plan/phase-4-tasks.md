@@ -84,7 +84,7 @@
 
 - [x] `vize_semantic` gains a `vize_davinci` dependency; groups implement `Analysis`, keyed as written in the P4-2 schema doc (binding name / `SymbolId`; L2 `NodeId` re-keying waits for L2 to carry script scope)
 - [x] Declarative spec + naive evaluator in `semantic/semantic/src/facts/spec/` (the Polonius discipline); TS-34 compares it with production over the P2-15 matrix plane and a corpus shard (`VIZE_DAVINCI_FACT_CORPUS`, the two test-scripts submodules, skips counted)
-- [ ] Switch readers to `get::<Bindings>()` / `get::<UndefinedRefs>()` **except** `typechecker/typechecker/src/virtual_ts/**` and `language_tools/server/src/virtual_code/**` (lane C deletes those readers in P4-5c) **and the legacy compile lane** (`vize_atelier_core/src/lane/`, `vize_compiler_jsx`, the `vize_compiler_sfc` compiler), which reads the analysis it builds in the same pipeline as a fused attribute (semantic-engine.md #2): a demand there costs a table build per compile — measured 0.02–1.02 % of an SFC compile on the P0-2 ladder, a regression charter #22 refuses — and the lane retires with the legacy transform lane (charter #26); the struct fields stay as producer storage until then _(scope amended 2026-09-22, see the record)_. The DOM reader `vize_compiler_vdom/src/compile/croquis_facts.rs` demands `Bindings` (`dom/croquis-projection`). The legacy compile lane stays fused.
+- [ ] Switch readers to `get::<Bindings>()` / `get::<UndefinedRefs>()` **except** `typechecker/generator/src/virtual_ts/**` and `language_tools/server/src/virtual_code/**` (lane C deletes those readers in P4-5c) **and the legacy compile lane** (`vize_atelier_core/src/lane/`, `vize_compiler_jsx`, the `vize_compiler_sfc` compiler), which reads the analysis it builds in the same pipeline as a fused attribute (semantic-engine.md #2): a demand there costs a table build per compile — measured 0.02–1.02 % of an SFC compile on the P0-2 ladder, a regression charter #22 refuses — and the lane retires with the legacy transform lane (charter #26); the struct fields stay as producer storage until then _(scope amended 2026-09-22, see the record)_. The DOM reader `vize_compiler_vdom/src/compile/croquis_facts.rs` demands `Bindings` (`dom/croquis-projection`). The legacy compile lane stays fused.
 - [x] Regenerate [croquis-consumption.md](./croquis-consumption.md) (`node .x/support/compat/next/croquis-consumers.ts --write`)
 
 **Acceptance:** TS-34 exact agreement with scope proof (a zero-comparison run fails); TS-35 zero undeclared accesses in `cargo test --workspace` (debug); the regenerated matrix shows the two fields read only from lane-C paths, the legacy compile lane and producer-side writes, each remaining file classified in the record (amended with the step above); TS-9 lint/check fixtures, TS-40 digests and TS-11 compile/check/lint surfaces unchanged; TS-12 green.
@@ -251,7 +251,7 @@ TS-38 adds no suppression candidate. See the [P4-3c record](./phase-4-records/p4
 
 **Steps:**
 
-- [x] `typechecker/typechecker/src/virtual_ts/mapping.rs` owns `ProjectionMapping`; Maestro and Canon source-map types become thin views, then are deleted
+- [x] `typechecker/generator/src/virtual_ts/mapping.rs` owns `ProjectionMapping`; Maestro and Canon source-map types become thin views, then are deleted
 - [x] `assemble_diagnostics(finished, &ProjectionMapping)` is the single assembly point; both the CLI batch path and `language_tools/server/src/ide/diagnostics/corsa*` call it
 - [x] A regression fixture drives one SFC through both entry points and asserts identical diagnostics
 
@@ -291,7 +291,7 @@ TS-38 adds no suppression candidate. See the [P4-3c record](./phase-4-records/p4
 
 **Lane:** C
 
-**Deliverable:** Canon's CLI and editor paths, the content-mapper protocol, Maestro and Patina's type-aware lane consume the P4-5b projection, and all three generators are deleted: `typechecker/typechecker/src/virtual_ts/` (generator half), `language_tools/server/src/virtual_code/` and `semantic/semantic/src/virtual_ts/`.
+**Deliverable:** Canon's CLI and editor paths, the content-mapper protocol, Maestro and Patina's type-aware lane consume the P4-5b projection, and all three generators are deleted: `typechecker/generator/src/virtual_ts/` (generator half), `language_tools/server/src/virtual_code/` and `semantic/semantic/src/virtual_ts/`.
 
 **Steps:**
 

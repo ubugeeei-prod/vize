@@ -5,7 +5,7 @@
     "fixCommit": "b21c3eb48c85c0caa9b2b05a20867b0d1f3164c7",
     "witness": {
       "path": "language_tools/server/src/ide/corsa_support/canonical/declaration_range/tests.rs",
-      "sha256": "e41252aeac73cb5066e1e16775a50c4d9e10ea41446beaa8bce4e1356bb9e042"
+      "sha256": "9749bd07b2ba61a45874b65b27915900f0aa21c131d96c839ec928ddac664f53"
     },
     "inputOrigin": "Exact authored four-SFC fixture from lsp-call-hierarchy-vue-exports.test.ts; both unopened/open cases fail on current source 463bb in official Full 47488310702 job 145575582857.",
     "contractOrigin": "Full call hierarchy function ranges are asserted by the consuming source-built stdio test and new Rust declaration mapping tests. The differential request checks the preserved authored definition selection only; it does not claim native parity or whole call hierarchy qualification."

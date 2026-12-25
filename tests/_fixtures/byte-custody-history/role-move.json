@@ -1,6 +1,56 @@
 {
   "version": 1,
   "moves": {
+    ".github/actions/test-native-canon/scripts/test-complete-native-snapshot-text-and-owner-refusals.sh": {
+      "from": ".github/actions/test-native-canon/scripts/test-complete-native-snapshot-text-and-owner-refusals.sh",
+      "before": "5ed06041b2c7c58e884b119a3e9c91a15e46ca5a43c9ffd037eb8e0adaea9bb6",
+      "after": "bf6dc1886078a815e2bc9932be72467eb7c7b297797ab19585d53cf1a9e33a03"
+    },
+    ".github/actions/test-native-canon/scripts/test-exact-beta-editor-owner-diagnostics-and-clean-eof-shutdown.sh": {
+      "from": ".github/actions/test-native-canon/scripts/test-exact-beta-editor-owner-diagnostics-and-clean-eof-shutdown.sh",
+      "before": "5c8ac07173c66ec5b616c59c29bceb4f97956e6d68b04558234a1618f45163c7",
+      "after": "8b90e9912c7bc5ce6be5784e7e8b7e10d741c780d686535aa66ff36c593e5796"
+    },
+    ".github/actions/test-native-canon/scripts/test-inherited-options-api-template-members-keep-their-declared-types.sh": {
+      "from": ".github/actions/test-native-canon/scripts/test-inherited-options-api-template-members-keep-their-declared-types.sh",
+      "before": "33b71efa4b460d5bbf0d29c919225800b2e76dc4d0f5ed8020085b5079fb40f7",
+      "after": "87e4d99583c90a79db1bba65d3a9234254fcc2f0dc3fbf5502d4db07f3576334"
+    },
+    ".github/actions/test-native-canon/scripts/test-memberless-vue-preparation-against-its-acknowledged-same-owner-pull.sh": {
+      "from": ".github/actions/test-native-canon/scripts/test-memberless-vue-preparation-against-its-acknowledged-same-owner-pull.sh",
+      "before": "81f79041360c716d9ba5aa40842e74a0466fc2886e81424fcfc63862cb5a5267",
+      "after": "29666f80a9f307ab647736acf1f0711985bc8933df1a6d22445d3db45acaeb47"
+    },
+    ".github/actions/test-native-canon/scripts/test-mixed-script-destructured-static-refs-and-authored-ownership.sh": {
+      "from": ".github/actions/test-native-canon/scripts/test-mixed-script-destructured-static-refs-and-authored-ownership.sh",
+      "before": "a4a19eceebb7117e5c2cf314783ba5937e4781514b912fb77da1a47b79b7fb50",
+      "after": "12391499c3fcd3280b48bcf597ab1393e5ca59d915d7161fe748e82754fe6089"
+    },
+    ".github/actions/test-native-canon/scripts/test-real-compiler-kind-diagnostics-against-complete-native-pull-packets.sh": {
+      "from": ".github/actions/test-native-canon/scripts/test-real-compiler-kind-diagnostics-against-complete-native-pull-packets.sh",
+      "before": "503e5bbb10b6f5d951c58170713f220bca94bb03ebf3b7a4566d37ab4fb19880",
+      "after": "fa2b0a274498a344314fe0dddc97c18c3ac71f5daac92370f2c914427507ffc4"
+    },
+    ".github/actions/test-native-canon/scripts/test-typed-external-props-in-the-selected-legacy-dialect.sh": {
+      "from": ".github/actions/test-native-canon/scripts/test-typed-external-props-in-the-selected-legacy-dialect.sh",
+      "before": "b8e983026db092a7fa508ee4437986f5dcf1981fad3ce99506b90c968ce01696",
+      "after": "da6070f953cdcede6e86dd6a2dcd261c633b4ff16ced7a19db5254f869971b34"
+    },
+    ".github/actions/test-native-canon/scripts/test-typed-legacy-mixin-methods-without-erasing-native-findings.sh": {
+      "from": ".github/actions/test-native-canon/scripts/test-typed-legacy-mixin-methods-without-erasing-native-findings.sh",
+      "before": "e1cf21eb651a775bda4768e805aa5c452b3b92cb4e41642dcd0b8c9434a7dcf5",
+      "after": "f0f73a87f83a8593a073a0588012cb72d564475f001f63fbd38e42c1901d0ed4"
+    },
+    ".github/workflows/05-native-project-handles.yml": {
+      "from": ".github/workflows/05-native-project-handles.yml",
+      "before": "a16e996634521fb1689da7ece607b8fd69732cfd0dc6be053c455175dd0ab970",
+      "after": "7d60d51616fab0ff126725560fd1a08ef4761bfbf435d1fad616816e49c18d2f"
+    },
+    ".github/workflows/typescript-plugin.yml": {
+      "from": ".github/workflows/typescript-plugin.yml",
+      "before": "eeeb75886d787f2ca5cacb5e58f206af2f14c4083a6ab25010d85b48d1fc390b",
+      "after": "b10f7844e1dbc8e9fadeb84f9cf1e71ee37e07f64044e2db3d8045aca165a4cc"
+    },
     ".x/benchmarks/scripts/canon-slot-provider-cli.ts": {
       "from": "tools/benchmarks/scripts/canon-slot-provider-cli.ts",
       "before": "1840a2bd11a0fc4443f46a07c4a2269baba55d3498abfc46da5e878a81175f84",
@@ -24,12 +74,12 @@
     ".x/ci/workflows/05-native-project-handles/scripts/native-sdk.ts": {
       "from": "tools/ci/workflows/05-native-project-handles/scripts/native-sdk.ts",
       "before": "b50d9bdbce3560194685b809848da8d60d7ff1fd33c1f88009cb1fa275e0b589",
-      "after": "8d990c8cffed60b06ddf689f13ca5df4ddbbb43927cc9332ec95e70b19e63b21"
+      "after": "1ecc4f69370d9a2f33f1190383f793ae665607375bd1b72d3cdef0a3c49f3da1"
     },
     ".x/ci/workflows/05-native-project-handles/workflow.pkl": {
       "from": "tools/ci/workflows/05-native-project-handles/workflow.pkl",
       "before": "6fa86f7399b1c0857c5d69ffa637bb63ded9a001ac5a336e915f6037ea9d6d93",
-      "after": "e7a502eb6adb799a35d23f7651aff6e9612ba5336febf433e951c3a4316344f5"
+      "after": "9ecb43cdab8026be06fa84d702c22ebe1176f3f1afc8555f5202d4b82ee663ee"
     },
     ".x/ci/workflows/06-native-smoke/scripts/smoke-cli.sh": {
       "from": "tools/ci/workflows/06-native-smoke/scripts/smoke-cli.sh",
@@ -69,7 +119,7 @@
     ".x/support/compat/github/unicode-prop-projection-custody.mjs": {
       "from": "tools/support/compat/github/unicode-prop-projection-custody.mjs",
       "before": "afa8138a8baf5c24b90de7b87b730a88a3665fcd1a6ce71f3090d533f16aa212",
-      "after": "9c95f0176577d6fd3f2df02aa2c3125114fc59c4d3ff7f986336a5a4475b8eeb"
+      "after": "b8d608636c0d7a64b2bf464e65fcc926160c0bde8346a26b75543d8b4c6decaa"
     },
     ".x/support/compat/next/toml-lite.ts": {
       "from": "tools/support/compat/davinci/toml-lite.ts",
@@ -89,17 +139,17 @@
     "cli/npm/vize/scripts/emit-inference-exports.ts": {
       "from": "npm/cli/scripts/emit-inference-exports.ts",
       "before": "72bb500e65187c53578c12c3edb5b6266125a7c33b3d984a25b3c0af59dba651",
-      "after": "761475ab5d0b9e5ce9623932eb445bfa72d0cf60ab2723173d9a11800f061c77"
+      "after": "7b28f0e71da42739eaea988d82e1836dd35ebc224777c6c5c9fd71ab86d5d753"
     },
     "cli/npm/vize/scripts/generate-content-mapper-types.ts": {
       "from": "npm/cli/scripts/generate-content-mapper-types.ts",
       "before": "2aebf7f0f3a266ce66fae9480638a85481ccb86b5e21ca833dd84af497bd6a6d",
-      "after": "698ce319b1cfa06c1e064849da69b30ba5b4163ec24aff8129838441942b40e8"
+      "after": "94be383407dc2347c3420954d09230d768332b49e2fd2fea33fac4a3c18513da"
     },
     "cli/npm/vize/scripts/listener-argument-exports.ts": {
       "from": "npm/cli/scripts/listener-argument-exports.ts",
       "before": "8c8378feab2eadc029f33fc28c2173943a39cd0bb3fbf3a43ec0053d7a3eac3c",
-      "after": "ba12477daf7f2e41c8a3b68836a423725908a4c9aef206faef163d30e4cd2c4f"
+      "after": "b7d2a253f59678fb07ffd991513777726872dc4ae29161170dbcd467abe14212"
     },
     "cli/vize/src/commands/check/nuxt/generated_dir.rs": {
       "from": "crates/vize/src/commands/check/nuxt/generated_dir.rs",
@@ -184,12 +234,22 @@
     "cli/vize/tests/content_mapper_tsgo_cli/reported_generic_components.rs": {
       "from": "crates/vize/tests/content_mapper_tsgo_cli/reported_generic_components.rs",
       "before": "8e44f7ff78e916426f9d499c4024c1a25e6d73e73c366c550ec5a5e29f954cfa",
-      "after": "f7d34e2b3a4790d672921c802381885cc2c2911283a21a2a511fdd016de19177"
+      "after": "bfaf742eb8902d48b29556b17fb3c6588541a56d6489741b3d211ba23e63c7c0"
     },
     "cli/vize/tests/content_mapper_tsgo_cli/unicode_prop_bindings.rs": {
       "from": "crates/vize/tests/content_mapper_tsgo_cli/unicode_prop_bindings.rs",
       "before": "ea35b0fd5aaad5de021f718e01ed1a2d3af602fa2a08a7854eb151ab44aada7d",
       "after": "b2194f89fb78c3c12f576328e22e81501555e48be8cb989fdb45d4be4dda771b"
+    },
+    "cli/vize/tests/lsp_component_tag_types_cli/project.rs": {
+      "from": "crates/vize/tests/lsp_component_tag_types_cli/project.rs",
+      "before": "d07a254712b2e4066cf6dc85d71327a906d607eb5dd484e224d83fcae7df7a2b",
+      "after": "62e5cf9b8d693ee05e7d62b2579d4c62ad8dca4409ca68f1d110bb58c29af6c3"
+    },
+    "cli/vize/tests/lsp_plain_script_diagnostics_cli.rs": {
+      "from": "crates/vize/tests/lsp_plain_script_diagnostics_cli.rs",
+      "before": "7ec05e0309fc02c221ea95023dcf5c3d74de5904acd49a4aafb4a7e783ec732e",
+      "after": "0fe05b8bc8bdf1ee871723c39fac58dca644f421f584b6d5a2ab50e2c3863c88"
     },
     "cli/vize/tests/snapshots/integration__build_declaration_emit_cli__build_dts_emits_declarations_alongside_compiled_js.snap": {
       "from": "crates/vize/tests/snapshots/integration__build_declaration_emit_cli__build_dts_emits_declarations_alongside_compiled_js.snap",
@@ -401,6 +461,11 @@
       "before": "450241991b00dede03d003fb6ceb7a50560e555eafe9bd4519fbccfe47d67d74",
       "after": "99ab540c66d97ff52365fc90baa407fcf146291ba7bf9ed18459e970103038c3"
     },
+    "compiler/sfc/src/css/parser.rs": {
+      "from": "crates/vize_atelier_sfc/src/css/parser.rs",
+      "before": "89740d4562979b2041a1b86ae1c8b4cd1ccf3f3479fc9059f750e9f8b42dc426",
+      "after": "b4e82e7e34a24ae9ee39945c5948292fe446c7c5062d4fc4a7d45df9ec933ccc"
+    },
     "compiler/sfc/src/css/parser/source_map.rs": {
       "from": "crates/vize_atelier_sfc/src/css/parser/source_map.rs",
       "before": "809eab1b5ca408338c95e011d63d4143f46b82d705a59834c1c1c0a93a3995ef",
@@ -451,10 +516,20 @@
       "before": "0709b915958e4e4aaab0d3b5db92a2eee346b2b5e7cb1fb9661f06f2073194b2",
       "after": "fd827b277591270af58a7144dbc13d4d933b7171e3e2e2dbaba8f839f8e0b57b"
     },
+    "content_mapper/typechecker/src/config.rs": {
+      "from": "crates/vize_canon/src/batch/virtual_project/content_mapper_config.rs",
+      "before": "31d120a8be7d054820ba5930e1693fc8aceafd2d04415260fc669de01136a96c",
+      "after": "5381bec3545c6e92b948ed9224b5eb32204352d4aea574de6470a24146fa167a"
+    },
+    "content_mapper/typechecker/src/transform.rs": {
+      "from": "crates/vize_canon/src/batch/virtual_project/content_mapper.rs",
+      "before": "59eef86b7bc3605e7c822325932ac2ba3b8ff8c45245e42f6aff082860048aeb",
+      "after": "5a33c0f0115e69ac16561dc73699fd118645bb95461213539174c5259e9a35cd"
+    },
     "ffi/ffi/src/napi/language_code.rs": {
       "from": "crates/vize_vitrine/src/napi/language_code.rs",
       "before": "7954365cd0a7d91c5c411fb3e56883092f1185d6115f4810973318264ee42864",
-      "after": "d7c6c3390c6e4d386dc241a675fd07ac71873cada2f8aa8ea76f05918210dc46"
+      "after": "3bda18ccd3a418ec962beab3d309baad3f7477044cf66fd4c4aad9dd1d1a8dc7"
     },
     "ffi/ffi/src/napi/sfc/types/conversions.rs": {
       "from": "crates/vize_vitrine/src/napi/sfc/types/conversions.rs",
@@ -549,7 +624,7 @@
     "language_tools/server/src/document/store/edits/tests.rs": {
       "from": "crates/vize_maestro/src/document/store/edits/tests.rs",
       "before": "0de1c7447291a30bd607f0546a21ff13280549689a065efafec1ba238b3dffe9",
-      "after": "cacd15d5c2fc8cb7fb25317f43c26489735b367028da63152a60dd8eb5e18924"
+      "after": "2e9f22e3d2d7f38a35e777a95a92ef44aee5887bff98e57f906ab9a1707638c6"
     },
     "language_tools/server/src/ide/corsa_support/authored_uri.rs": {
       "from": "crates/vize_maestro/src/ide/corsa_support/authored_uri.rs",
@@ -559,12 +634,12 @@
     "language_tools/server/src/ide/diagnostics/native/script_syntax.rs": {
       "from": "crates/vize_maestro/src/ide/diagnostics/native/script_syntax.rs",
       "before": "60dde16e47b7eb2268bfb41ce59b0c2be59e4cd8969eebfce47b073b0714ea47",
-      "after": "4812ff2b824399d5891f367f911d11c2c86c3ba3d6ea2568d349b3e02ee0640f"
+      "after": "69fd01c8634e837a91cc3c26ef1b9b6e8ccc4f3ae11c5e0750d893379e42526a"
     },
     "language_tools/server/src/ide/diagnostics/native/timeout/tests.rs": {
       "from": "crates/vize_maestro/src/ide/diagnostics/native/timeout/tests.rs",
       "before": "7efa7b2577a5b674e9a5d772800ddf9b034cc1f7a25050c93a54ae2c8ef18201",
-      "after": "7fff51c760510f46126619241d2081f163dbe80c9dde1aa0a5e17d4038880816"
+      "after": "d8287e93e9630727e7f889714fed4ff61023ed5b40574b89e433bfd79f8a10e1"
     },
     "language_tools/server/src/ide/style.rs": {
       "from": "crates/vize_maestro/src/ide/style.rs",
@@ -846,6 +921,21 @@
       "before": "bc0e294183226f946b1240571db41073cf6b3f2416fd7d68b67df16192f46296",
       "after": "2f3ac1c04d20a5b7ac55e186df7e035a6d7b2e940d9e790132c240f6d76a9403"
     },
+    "shared/corsa/src/file_uri.rs": {
+      "from": "crates/vize_canon/src/file_uri.rs",
+      "before": "72de0209ab526472351cbc7231b673751fc5cf2954c35f8e976f06c9b5f7a279",
+      "after": "21ac14c22402e023b1f45099bc341077cd9b6e3bbdf013976c58282cea63e03f"
+    },
+    "shared/corsa/src/snapshots/vize_corsa__error__tests__corsa_not_found_error_message.snap": {
+      "from": "crates/vize_canon/src/batch/snapshots/vize_canon__batch__error__tests__corsa_not_found_error_message.snap",
+      "before": "6c8c77c5d558f9e75c1e7950ae72bd6445fe810899d08a4c4c67c03a180584b3",
+      "after": "a7312f88b0b33d5b5caa97912fa68b195904ea58990ee8a57c1987cfabfb6764"
+    },
+    "shared/corsa/src/snapshots/vize_corsa__error__tests__corsa_not_found_no_pm.snap": {
+      "from": "crates/vize_canon/src/batch/snapshots/vize_canon__batch__error__tests__corsa_not_found_no_pm.snap",
+      "before": "de87619592c61e08e6406c25bfcdea334befdd33dfc0b62fa266aa0391a07ed2",
+      "after": "d18673965f8bf6941858c486cddb241a2d07c3e22e6046d123f219fee94155a4"
+    },
     "shared/shared_lib/benches/pass_runtime.rs": {
       "from": "davinci/vize_l0/benches/pass_runtime.rs",
       "before": "de92f1a3da8d0ec2e85d94062bddfbcd9cdd1a8775f0b0ed12915ccf692651a1",
@@ -904,22 +994,22 @@
     "tests/tooling/support/native-beta-dto/after4-cleanup-source.ts": {
       "from": "tests/tooling/support/native-beta-dto/after4-cleanup-source.ts",
       "before": "7279a896183bc1feb1d370e1d2cd54d8ff51a9cc85a76c0db948059de733e851",
-      "after": "573d0c9d54c589faf3d519dfa0bd796859a9afc7611b2b74475abde807583382"
+      "after": "13f8524fd6501aab9fc2250d5b3a090af158569851f8fff94287f41fd72dda8f"
     },
     "tests/tooling/support/native-beta-dto/beta-attached-route.ts": {
       "from": "tests/tooling/support/native-beta-dto/beta-attached-route.ts",
       "before": "7d33887fc9781e8cbb0df4b8006a5917be91e4d6d92713ecd10c21109672c563",
-      "after": "ed4f8b2bcd8d9168af155b4156f3d4447cdf8065a8cba6633008bf62ace9f7c4"
+      "after": "870a82b87529497b68d3fd94ce0a2d27767a0ac56d19e88cc0d7c021f000d5e0"
     },
     "tests/tooling/support/native-beta-dto/prepare-role.ts": {
       "from": "tests/tooling/support/native-beta-dto/prepare-role.ts",
       "before": "6e21f14987e799d0406e2b6af84942fbb27a0f6c19a3a503d1b2abe1ddf4c86d",
-      "after": "68c514682d3dde64742571739a8b350caade91fe45f57c4efda8e8c6049c488f"
+      "after": "06ed8a0314be91e196d5a5162d19b6373d24fd1bbfbcb4f24bcbe4a8aa313036"
     },
     "tests/tooling/support/native-beta-dto/run-source.ts": {
       "from": "tests/tooling/support/native-beta-dto/run-source.ts",
       "before": "d5fba791f565f7602e7d3b9d054551ac562eb25e0a12b9a20965fcdb0286ed29",
-      "after": "ded2bcbd2c77e06573977c81ed1a99a69137dc3d9d068e037ccb18c1f2569f3d"
+      "after": "c3d9fb5d0700702d1b570709f9c216aeb8cc3e36891474ce23e6dd57b396d441"
     },
     "tests/typescript-plugin/classifications.test.cjs": {
       "from": "tests/typescript-plugin/classifications.test.cjs",
@@ -941,225 +1031,340 @@
       "before": "bf01fae671f6621318d452a5f55bfc66bbe4b119a2cae7d025ffc7baf300c5de",
       "after": "a242a62c639416bdf6b282080dd98411b56234548933309e54051afd2c6d154b"
     },
+    "typechecker/client/src/lsp_client/diagnostic_phase.rs": {
+      "from": "crates/vize_canon/src/lsp_client/diagnostic_phase.rs",
+      "before": "210125c30264da0ece70da28b882499d0e6b9de9920ebcd00a579ccb9a97d51b",
+      "after": "c138db6282d4ada58025e38694a346051129223d43f051e1d9fac54256cbe31d"
+    },
+    "typechecker/client/src/lsp_client/diagnostics/batch.rs": {
+      "from": "crates/vize_canon/src/lsp_client/diagnostics/batch.rs",
+      "before": "8fcd08f2ac4e7fa2313c4737760e5bb9f68507baa5ae0aef554d573266eb9ea8",
+      "after": "82874cc57c9c0792348bc3b4b8bdc452c4d780cf20fd5e39e2d8cd000d592ffb"
+    },
+    "typechecker/client/src/lsp_client/diagnostics/provenance/tests.rs": {
+      "from": "crates/vize_canon/src/lsp_client/diagnostics/provenance/tests.rs",
+      "before": "d15cc0a9badf6f84acb286a357fce4971b8079003320f17707408d9091bb07a7",
+      "after": "b7ffa70b9ebf5e881ed98346fdf31a837c31a33064abddce0b7c04481602b91a"
+    },
+    "typechecker/client/src/lsp_client/diagnostics_api.rs": {
+      "from": "crates/vize_canon/src/lsp_client/diagnostics_api.rs",
+      "before": "bfd126b8fdef2590d0531f63ef1c3f16cd4f0eb11b2e49b6fb233c16a0ec37b7",
+      "after": "f1872ab809ac191b0e9a886161f41efd3c19e20ea71a245b7e5dd1269e250a73"
+    },
+    "typechecker/client/src/lsp_client/editor_lsp/client.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/client.rs",
+      "before": "29dda593f23e2790e30f421aba482e86d2e0c98819d7a5c697174e23815bb4b5",
+      "after": "ac8db75dc180c78ab4e23536e64a194d12bc15fae97455ad1152c22ce2777b4f"
+    },
+    "typechecker/client/src/lsp_client/editor_lsp/code_actions.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/code_actions.rs",
+      "before": "28e3dd87498943ca5397b6014a47d8c09227811cf9751991788a2d12d8249b0c",
+      "after": "d631a9942b7e67cff8a6383ea3311ac1d0ce1da8f4099cbffb4393b55f06f46e"
+    },
+    "typechecker/client/src/lsp_client/editor_lsp/completion_resolve.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/completion_resolve.rs",
+      "before": "557ce27091e4c97993d4291d26d522cbd0b1181bd7a74dc4fc317dd1f395e8d6",
+      "after": "2289ea2366afe8d7049b12462342f7934a2a72e351ee4aab8a0119fb9f5bd8f2"
+    },
+    "typechecker/client/src/lsp_client/editor_lsp/component_types.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/component_types.rs",
+      "before": "60b23e856c14c15263383f0578b7d66e7d9369203b05d11f5a4fea9889f80c4b",
+      "after": "cbbcf03ef37eea222f4ceec7da3755daac82a8b553a417093d65d3702e4fba90"
+    },
+    "typechecker/client/src/lsp_client/editor_lsp/file_rename.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/file_rename.rs",
+      "before": "49f3fa8dac3a175b8510ed96fd1e6e9cb7a487bc0ff9a591e2eb6a13bc35a730",
+      "after": "5f3cd7a4fbb4b88ed1ef30f43a84d98715d17196aecc34e5d125a5eef5af849e"
+    },
+    "typechecker/client/src/lsp_client/editor_lsp/inlay_hint.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/inlay_hint.rs",
+      "before": "1d49bb56070fa17707ca1d91e450366fd9be4c5a5cd28f25dec5c269131a030e",
+      "after": "e239b8657bbd14776237ec02fb154d4d4e16d1d1d2660454e93fa21043e95594"
+    },
+    "typechecker/client/src/lsp_client/editor_lsp/logical_disk_control.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/logical_disk_control.rs",
+      "before": "05def62b4b305681ec3fb657c061e82dd7926fc5eb0bbab6e8249e74b2193c40",
+      "after": "ab51c3a1982c2b93a0e3e9b03959cedab2c0132045f743210adb2a404c234fb8"
+    },
+    "typechecker/client/src/lsp_client/editor_lsp/native_shutdown.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/native_shutdown.rs",
+      "before": "da746308eac6e33a8400a531278632dea01f1a9a89f6992454207bbe65cdb477",
+      "after": "f7f6d88732c2ff3242d0955bdab3b8023ea4a6ec7314afd6dbff7a6c0b88b863"
+    },
+    "typechecker/client/src/lsp_client/editor_lsp/native_shutdown/completion.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/native_shutdown/completion.rs",
+      "before": "0e80ebf594fee86b8b19fa85aea63151f97f4f09898fbf79830fe25e5af1426c",
+      "after": "bb8471dff43f8c0cf1e59129e90c66a7f0cfd4671453ec4b6a945bf8c69698dd"
+    },
+    "typechecker/client/src/lsp_client/editor_lsp/native_shutdown/tests/beta_provider.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/native_shutdown/tests/beta_provider.rs",
+      "before": "ce9bf9fd57e1b5c53f94c53ed8142bb8e75be6145d36424ee6702e0efe9b6752",
+      "after": "b57da269d2e5f654d91a5103b3acb5e1aa9defc6cfd48ce887eeffffb0109e4e"
+    },
+    "typechecker/client/src/lsp_client/editor_lsp/native_shutdown/tests/native_provider.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/native_shutdown/tests/native_provider.rs",
+      "before": "dbd0e5afeedebacf58c218fd7df3d2e4a5e608b9fe3f8353aa06e7885733c21d",
+      "after": "5e15aa0b5b26fdec45576787fdadf2cf76dc63568b8b1130741751c42e40b904"
+    },
+    "typechecker/client/src/lsp_client/editor_lsp/project_identity.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/project_identity.rs",
+      "before": "5707efe6fe415a348aa086f7821d4f7816b88cd96bc9b0786bc56c59a0d874a9",
+      "after": "cd3f585b1676e58e853601c0e205aa35e2ea0e9f904841542696be69a0c69b80"
+    },
+    "typechecker/client/src/lsp_client/editor_lsp/snapshot_source.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source.rs",
+      "before": "108812be432594b259aeab3a83571f738a66d2db7e447f086273255e28961243",
+      "after": "fc5d02fb86f1395e2e02cd84a10ecc55e6eb3415e36a7f85595df554a987f727"
+    },
+    "typechecker/client/src/lsp_client/editor_lsp/snapshot_source/protocol.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol.rs",
+      "before": "9b683d0f6575ff612545d61408eb27df7d209bf24d00a2d8602c83ce64b38004",
+      "after": "47319835c8656c6dd4c9e21c1d19dc84c6b8067387d7e9880102066e1b7624e4"
+    },
+    "typechecker/client/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol7/tests.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol7/tests.rs",
+      "before": "76397f8f97132449b357b9dee0ca929b73fabfa9a9cddc1377e813a3d1dff62a",
+      "after": "6f75626b161ca4c8ebb57b5768b0895690c3264a1df0c09310b2a487cc0a3f26"
+    },
+    "typechecker/client/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol9/tests.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol9/tests.rs",
+      "before": "7d4f62460e61a609d2d0cf3ec2caad0c5b7bade9d71feb292ae9d5ca73599eda",
+      "after": "76dbe84d6c43de08caaba2def4ac6dcc54bfce32d7dd0e48b7f37c81d6b99995"
+    },
+    "typechecker/client/src/lsp_client/editor_lsp/snapshot_source/tests.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/tests.rs",
+      "before": "7f361282a17865effeb4b497721c8b077edf8232e79ef0600cba87796267fb55",
+      "after": "3ff43ec34ffd15b15fd6772c3c04c5304e574d19904a51b7a9f6b9d7c200f2e8"
+    },
+    "typechecker/client/src/lsp_client/editor_lsp/snapshot_source/tests/native_beta.rs": {
+      "from": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/tests/native_beta.rs",
+      "before": "c75ef79c388eb5aee6c93115150196c42aecb75d638ead10dab1a1b94872ca61",
+      "after": "d9536f635416aad557eba637a33de9ddad7779612b1f20ed624beb7872dce3d6"
+    },
+    "typechecker/client/src/lsp_client/initial_diagnostics/diagnostic_response.rs": {
+      "from": "crates/vize_canon/src/lsp_client/initial_diagnostics/diagnostic_response.rs",
+      "before": "a6e466261f9df2c9b79eae3c4558615849a4b06565a4e81c01107eab973fb7f1",
+      "after": "26c570d1463ed0433de1de31deecbd6771f9974aef79ef83543ec79c376c61f7"
+    },
+    "typechecker/client/src/lsp_client/initial_diagnostics/diagnostic_response/beta_tests.rs": {
+      "from": "crates/vize_canon/src/lsp_client/initial_diagnostics/diagnostic_response/beta_tests.rs",
+      "before": "1786800440e63978507aa78e8c65a1bb16929af383b3354fd4da3c3833c96558",
+      "after": "7259c7a66acbe581e1fe8b3955e90da248f099407cb326d22823f3ba68a5d037"
+    },
+    "typechecker/client/src/lsp_client/initial_diagnostics/diagnostic_response/location.rs": {
+      "from": "crates/vize_canon/src/lsp_client/initial_diagnostics/diagnostic_response/location.rs",
+      "before": "5980489fa2841b5fd147e3f2a46418bb7f181ec5ad6a70890cba49e316bf67a5",
+      "after": "f494d8e741574cf908054c00f1d3736a9c756e24262d3cf1dd212eb20c261403"
+    },
+    "typechecker/client/src/lsp_client/initial_diagnostics/native_diagnostics.rs": {
+      "from": "crates/vize_canon/src/lsp_client/initial_diagnostics/native_diagnostics.rs",
+      "before": "aaed576342496a93c8f893b71fff6fe3e6d2ee57be570bd8596869cfeda2b103",
+      "after": "71c845636157f230f9a238edd5a4d4e4714eeb968fcc97ce18dcfff95df67778"
+    },
+    "typechecker/client/src/lsp_client/initial_diagnostics/native_diagnostics/project_handle/native_tests.rs": {
+      "from": "crates/vize_canon/src/lsp_client/initial_diagnostics/native_diagnostics/project_handle/native_tests.rs",
+      "before": "54968898ef6840375f0f964cf7b49f8b7b537127bd73678db7bbfdb9f7ad088e",
+      "after": "5222b6fb94fd83aa5ea99a831e08c89a809ce7f011af6bc442408f2c2dce1512"
+    },
+    "typechecker/client/src/lsp_client/initial_diagnostics/native_diagnostics/tests.rs": {
+      "from": "crates/vize_canon/src/lsp_client/initial_diagnostics/native_diagnostics/tests.rs",
+      "before": "d6364eebb4ff815a1240a9cc6f7d436cfd56cf13897e35fe040e8cb733c711ff",
+      "after": "94a21583e01d30d169705066421f982d001bd5476365c5d80458442dc48b4bff"
+    },
+    "typechecker/client/src/lsp_client/initial_diagnostics/read_view.rs": {
+      "from": "crates/vize_canon/src/lsp_client/initial_diagnostics/read_view.rs",
+      "before": "a99dcc4c81694007498af5c3fb3759cb12c7d567be10ef159b24d327a571c70e",
+      "after": "fd12cc804a8725393caf0dcec8faf95192c4327044ee5f3f17f536af989980ea"
+    },
+    "typechecker/client/src/lsp_client/lifecycle/workspace/initial_project_tests.rs": {
+      "from": "crates/vize_canon/src/lsp_client/lifecycle/workspace/initial_project_tests.rs",
+      "before": "cf655e3dc9a91e7c55ab6e3ecb0cf57dcec3597d280fc1f0d1a91e42edb64e32",
+      "after": "c5d4e7d3feeb8056252951e31d49a654362bb746635e18d72808685744d51bfc"
+    },
+    "typechecker/client/src/lsp_client/materialized_refresh.rs": {
+      "from": "crates/vize_canon/src/lsp_client/materialized_refresh.rs",
+      "before": "e1992a612a9540f66948316b33f4a92217a17bc691c00bd3710a26ced9fcc5b9",
+      "after": "920492f644757f987930e87acad8bf3807b56d2c342c5cf7d0144bbde0a1fdda"
+    },
+    "typechecker/client/src/lsp_client/queries.rs": {
+      "from": "crates/vize_canon/src/lsp_client/queries.rs",
+      "before": "f141a98a7a4384ee75a27b5c166b8f714d858624f183ac6f34af6156ebe4a7ab",
+      "after": "7868b33e8ec01d630eb067b1bed0bd8efa66eb32c8ed5460b6cf381ca30600b7"
+    },
+    "typechecker/client/src/lsp_client/session.rs": {
+      "from": "crates/vize_canon/src/lsp_client/session.rs",
+      "before": "c802f0411d0f61301cb2bea30a5f3ffeb044d9dbab7ce1cdc9f76aa699dcb61f",
+      "after": "a108a74582d100dd60b0e95792226e3ea2d32deffdf01e22ef488ca556b62684"
+    },
+    "typechecker/client/src/lsp_client/session/logical.rs": {
+      "from": "crates/vize_canon/src/lsp_client/session/logical.rs",
+      "before": "c20b5af5c4360b0b32b3a6a1beb860cb675b3b4d7f9612b4206d39afaec43a15",
+      "after": "f97f64c86885d313e3f3cccf0aabacdbd12951637ddb7ce56c264403247bd1bf"
+    },
+    "typechecker/client/src/lsp_client/session/tests.rs": {
+      "from": "crates/vize_canon/src/lsp_client/session/tests.rs",
+      "before": "20b6d78ff9dc6d1d669635d04b133399b19224b6f7f279bc939a78f0bfdeaf2e",
+      "after": "e3b16c39857d3f002fad1e8d0abeddd4287d2ff314d50be5fc1c93828a4632f6"
+    },
+    "typechecker/client/src/lsp_client/session_paths.rs": {
+      "from": "crates/vize_canon/src/lsp_client/session_paths.rs",
+      "before": "198615bc28eb75793775ef665a8bfdaa1f0706a51ece61fbdd73c899a165e975",
+      "after": "cdd42f9d839600dfce627a350d01fe9b1b72f4b26c9faad9426a882192763780"
+    },
+    "typechecker/client/src/lsp_client/session_storage.rs": {
+      "from": "crates/vize_canon/src/lsp_client/session_storage.rs",
+      "before": "258a461d1621f3126a0f6ac9d69c230022277737df420d79ace662d40799025e",
+      "after": "855b6b6eb47c711d97c0fb6da04effd9176c618d8cbf0750c1f7119c3ba7a6b2"
+    },
+    "typechecker/client/src/lsp_client/utils.rs": {
+      "from": "crates/vize_canon/src/lsp_client/utils.rs",
+      "before": "cac15569a072d58d40a786a76ce09ebb68902d4fb4c66dac2af6f3182e1682a8",
+      "after": "0000145e420d852d85fa80dafdd2314acda501885a25480bebe787fe8b2f5e22"
+    },
+    "typechecker/generator/src/virtual_ts/expressions/unchecked_prop_values.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/expressions/unchecked_prop_values.rs",
+      "before": "6acfd2e5ad8e4e869d0ba72052dbcbbc9290627f61bb67782c1e3e505c6e38c0",
+      "after": "ac73b55c75157a1be3616fb27fae672b14183bfc887bd7e573a4c6bfdc290419"
+    },
+    "typechecker/generator/src/virtual_ts/generator.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/generator.rs",
+      "before": "83dc01efdea28fda85efcfc9a266ac20d3b5bd4e34325eb560bcf74581badc05",
+      "after": "ebd19a56aa4913624fc985e3f737062a26192eac22aaa5e9a5f01ca99a8acf69"
+    },
+    "typechecker/generator/src/virtual_ts/generator/binding_output.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/generator/binding_output.rs",
+      "before": "ccb683178c93c39bdecfa9b19fa14cfa9314118a598051edd1cc45e6dd895ff3",
+      "after": "d64ca3d56e2c17d9068349756f706a8d3044c68b4a8a7cd9e8e5860a75023cbd"
+    },
+    "typechecker/generator/src/virtual_ts/generator/component_constructors.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/generator/component_constructors.rs",
+      "before": "5af78ba00cde6f7c501e6a0b11623d5ff860358b15b73c205303d4a0f32ad58f",
+      "after": "58606451f60003d362cb7fa3790690d3c5074d20e5a2e1aea682136d39e66016"
+    },
+    "typechecker/generator/src/virtual_ts/generator/component_constructors/emission.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/generator/component_constructors/emission.rs",
+      "before": "a1af302ef9618d480ca56966d845ede4fdf5af5d0b569616f887ef4ca14e4d0a",
+      "after": "8ec9bf5b9c8d583d74977216d346e6eccdbad41d9aa9c15b1bfb0620b7ff9dc1"
+    },
+    "typechecker/generator/src/virtual_ts/generator/component_export.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/generator/component_export.rs",
+      "before": "0c7ecda6cd31adc1ce285d6b8f300c1bddc6a15f78358bf6aa32bd707de3ae1e",
+      "after": "ab462e8ff59240ca4e58638c2ee3e6ca34cd617f01c1f6732801edc4c074ec07"
+    },
+    "typechecker/generator/src/virtual_ts/generator/component_public_types.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/generator/component_public_types.rs",
+      "before": "de5ddba4315b4348bf04963c270b9ace41d06b78de246c37813ce311c56fa8ad",
+      "after": "0c623ce5dc4abd9af5be6cd8012b737359296b196a10beea1b19d92fdcbdb6d2"
+    },
+    "typechecker/generator/src/virtual_ts/generator/emits.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/generator/emits.rs",
+      "before": "e4e3bc5de064a5b32167e47893d3c60b3e24087aa36a9eee5ae87344b24ecb79",
+      "after": "660bb614efb5d84b2300a63dc48ee18e526b0ae0cf08733cbb800b0f6109e6b4"
+    },
+    "typechecker/generator/src/virtual_ts/generator/options_api.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/generator/options_api.rs",
+      "before": "8d612181410653d92b4ca0ceda4dd1fdb9a7820f3a044e9cb063428411554665",
+      "after": "e2fb525d5567428c9fd2f6c43f558dcad588a1e5c686cd46bdd3502edb5e152c"
+    },
+    "typechecker/generator/src/virtual_ts/generator/options_api/default_export.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/generator/options_api/default_export.rs",
+      "before": "5054b22343d56d14b1480e9ad024c44a5a0b3a1ee405fcbcdf6b6d136fe36c9b",
+      "after": "b925cbcfd3ffa4d4f846aaacf1280cd49118a464330f50a4b89901c103fc67b4"
+    },
+    "typechecker/generator/src/virtual_ts/generator/options_api_bridge.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/generator/options_api_bridge.rs",
+      "before": "ed284c90fb553b2ead1a987bcfa0a530d6bc8f5efc1c87da0a96040db1343529",
+      "after": "a7e65eaef2d80d108c6a17740ec35f74700b5f7302dee8a7519cb37369ab7f35"
+    },
+    "typechecker/generator/src/virtual_ts/generator/options_api_support.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/generator/options_api_support.rs",
+      "before": "002b0baa078cd5e8f67c82fb777e29c74f6e090a207da18f3f4fc08d4bddc245",
+      "after": "41a1f85a7d2d4ab07be822546648f5658b54de9c87fac33481833ab79a8ccd3f"
+    },
+    "typechecker/generator/src/virtual_ts/generator/setup_imports.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/generator/setup_imports.rs",
+      "before": "bbcbbc8a08a7c19ad5efe7e8af8f28d10389f61adde8af97d94c4c56fe9c423c",
+      "after": "73cf47f12f385a9962c749fdde941ce0eeb06d53885b30e533a71d65d70261f9"
+    },
+    "typechecker/generator/src/virtual_ts/helpers/preamble.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/helpers/preamble.rs",
+      "before": "78b45a21bc0ba47b4a94ffd17d26b7e3aba83314f3758acefc051d4a3e26e6a4",
+      "after": "257e5e972e6e996e5183689cc538dc4abb1e97fae084e6b2ad626de8e89a0acf"
+    },
+    "typechecker/generator/src/virtual_ts/scope/component_events.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/scope/component_events.rs",
+      "before": "4642a29e51e82c95498a2485cfe8f1cebedb934a29acf5abfac7cc17bde41682",
+      "after": "e6aad18759496cfd385571109bc2309ef416d6451de7f8f85f495c72c1fcdb62"
+    },
+    "typechecker/generator/src/virtual_ts/scope/component_events/emit_props_gate.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/scope/component_events/emit_props_gate.rs",
+      "before": "9ede513db0d5b96748e3b279560a6277bcb0596f27655c356a13af1ad12b523e",
+      "after": "20d4434ac2dc583a0a5d84690906caf4735bb5c9f1b5b7f339b248e4aa441de3"
+    },
+    "typechecker/generator/src/virtual_ts/scope/component_events/generic_inference.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/scope/component_events/generic_inference.rs",
+      "before": "b941e6b62f6ee121ad4a4d3e2e1bee5a281c69a3574e7b580abf99f7d84b8b20",
+      "after": "2e525c5db5c2fa2ef1a7aebc5594c1ff140c975a9d5293da79c2f360fc705908"
+    },
+    "typechecker/generator/src/virtual_ts/scope/component_events/listener_contract.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/scope/component_events/listener_contract.rs",
+      "before": "3ee3653519baeec1d1a3e01b5eca9c3461d9505941f0adec7708a8f3bf406f14",
+      "after": "de8a06d5c52566e38a209ff8df29c02eafc3d35c20af174fe19bb9b2e73977fa"
+    },
+    "typechecker/generator/src/virtual_ts/scope/component_events/prop_array_share.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/scope/component_events/prop_array_share.rs",
+      "before": "da1e80d5b62ba63032c9e41541b9920fea433f3505fee8c717cada37e6ffcfbb",
+      "after": "404de19e25a7a40b623160ae4df9b44853d5332a70500796002d059eb6968c0c"
+    },
+    "typechecker/generator/src/virtual_ts/scope/component_prop_checker/check_helpers.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/scope/component_prop_checker/check_helpers.rs",
+      "before": "600af7fde06ff72c0d7d41dacffbd3e427bc25dd7a3d1c8ddbc56d6947d9e1ab",
+      "after": "d0c59c1ef50941ac7a9ce3869923f6c9872e05664054fad0817ba7c5dd038ed9"
+    },
+    "typechecker/generator/src/virtual_ts/scope/slot_outlet_props.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/scope/slot_outlet_props.rs",
+      "before": "5f66404bcfcf68e0abd5469c06c715fd59c13e9f6318f22758dcd986745b24ad",
+      "after": "63eb5cf9e5c382114da43ec3d4f97fa573c4bb1337beda112c6182cc02d3f5bb"
+    },
+    "typechecker/generator/src/virtual_ts/tests/template_ref_unwrap.rs": {
+      "from": "crates/vize_canon/src/virtual_ts/tests/template_ref_unwrap.rs",
+      "before": "bc979905abfb5a00c04c4a671df18567dc5a2b4dda068a35dbaaf8c3e5dd4763",
+      "after": "1764c700619058c792f6bb44116043ed439febd76399a855db86afad52c6e492"
+    },
+    "typechecker/session/src/corsa_bridge/bridge/initial_diagnostics/tests.rs": {
+      "from": "crates/vize_canon/src/corsa_bridge/bridge/initial_diagnostics/tests.rs",
+      "before": "6871d70e3796b03ad61020bb7b6e6571c713f0c3c2ef8f592b6a3acd599e3722",
+      "after": "ddc636427e91c42fa260ffeb4c4f9e555285f36ead356f3a882b1ce8216cf7a9"
+    },
     "typechecker/typechecker/Cargo.toml": {
       "from": "crates/vize_canon/Cargo.toml",
       "before": "3be692e1c8ed10b10e7679e8233b56f3877a91b4ca90669ea3c37e01a86d51ed",
-      "after": "390365e3ef9fae6c08aed41d0ca43d228e08d1c061c67747733e9e8da64112a7"
+      "after": "0c8fe1655cd943b1c1f460990169311fe85c51bdbd44515d5c08d815c72ebbad"
     },
     "typechecker/typechecker/src/batch/executor/session/lexical_dollar_receipt.rs": {
       "from": "crates/vize_canon/src/batch/executor/session/lexical_dollar_receipt.rs",
       "before": "d3ea145ac57aba517ac35a0f953e9b30a9d5f4b8ee6cd478ef216421df32bfd9",
       "after": "0f469c79b95da3ab05295b303eef7c0b313457f45062adce04e50626788222c1"
     },
-    "typechecker/typechecker/src/batch/snapshots/vize_typechecker__batch__error__tests__corsa_not_found_error_message.snap": {
-      "from": "crates/vize_canon/src/batch/snapshots/vize_canon__batch__error__tests__corsa_not_found_error_message.snap",
-      "before": "6c8c77c5d558f9e75c1e7950ae72bd6445fe810899d08a4c4c67c03a180584b3",
-      "after": "6d23b5cb18515d1d1e6ae36a8185453f6a818e82e62b234fa95a19a22aa45489"
-    },
-    "typechecker/typechecker/src/batch/snapshots/vize_typechecker__batch__error__tests__corsa_not_found_no_pm.snap": {
-      "from": "crates/vize_canon/src/batch/snapshots/vize_canon__batch__error__tests__corsa_not_found_no_pm.snap",
-      "before": "de87619592c61e08e6406c25bfcdea334befdd33dfc0b62fa266aa0391a07ed2",
-      "after": "4049f446d06d07a29987a19b01e010fdc9cce3866c24c7dc354fa7e1fdc923c7"
-    },
     "typechecker/typechecker/src/batch/type_checker/tests/recent_issues/import_meta.rs": {
       "from": "crates/vize_canon/src/batch/type_checker/tests/recent_issues/import_meta.rs",
       "before": "be6b28fe305a77abd8684fa7f421bd190214648aae6e6cb0603d5d808779b494",
       "after": "d02eee80a973c9a34e7b628881138be6d305f655198a06463639f52ff01c4c66"
     },
-    "typechecker/typechecker/src/batch/virtual_project/content_mapper.rs": {
-      "from": "crates/vize_canon/src/batch/virtual_project/content_mapper.rs",
-      "before": "59eef86b7bc3605e7c822325932ac2ba3b8ff8c45245e42f6aff082860048aeb",
-      "after": "65671877cb43677e0d3edde2bfa7bb82efb70804c02f0e5bdebacb6d3662ce58"
+    "typechecker/typechecker/src/batch/virtual_project/identity.rs": {
+      "from": "crates/vize_canon/src/batch/virtual_project/identity.rs",
+      "before": "f0766582d115c5eb9178b3074c2553d6ab5d128987190537cd758bbbdfdc5d02",
+      "after": "d82d94a6b7e96c1e98e693a125b1364556a90031254acecf31edb372a4e7a1c1"
     },
-    "typechecker/typechecker/src/batch/virtual_project/content_mapper_config.rs": {
-      "from": "crates/vize_canon/src/batch/virtual_project/content_mapper_config.rs",
-      "before": "31d120a8be7d054820ba5930e1693fc8aceafd2d04415260fc669de01136a96c",
-      "after": "6041ce044b9265fea485107fa2e05ed0420f9207ac9e92750dc9f9d796750bd7"
-    },
-    "typechecker/typechecker/src/corsa_bridge/bridge/initial_diagnostics/tests.rs": {
-      "from": "crates/vize_canon/src/corsa_bridge/bridge/initial_diagnostics/tests.rs",
-      "before": "6871d70e3796b03ad61020bb7b6e6571c713f0c3c2ef8f592b6a3acd599e3722",
-      "after": "ddc636427e91c42fa260ffeb4c4f9e555285f36ead356f3a882b1ce8216cf7a9"
+    "typechecker/typechecker/src/batch/virtual_project/tsconfig_gen/config_anchor.rs": {
+      "from": "crates/vize_canon/src/batch/virtual_project/tsconfig_gen/config_anchor.rs",
+      "before": "797a0745be4eeb820a4661d6cbd3f38e6f239540eb169315a56b93b6b1578fd9",
+      "after": "287d64a1e2bd97b7010178e2cf926dc11464949bcff95519613a19a0c2c2aa4e"
     },
     "typechecker/typechecker/src/lib.rs": {
       "from": "crates/vize_canon/src/lib.rs",
       "before": "f4b82a043691df5995400deb33682c9cf1760d830b9895f7ebaf17b4daa0c133",
-      "after": "6475da5b8a97f9ddd47c395e50e043a9a1b3c5fbc33bfd61577f4672f76a38f8"
-    },
-    "typechecker/typechecker/src/lsp_client/diagnostic_phase.rs": {
-      "from": "crates/vize_canon/src/lsp_client/diagnostic_phase.rs",
-      "before": "210125c30264da0ece70da28b882499d0e6b9de9920ebcd00a579ccb9a97d51b",
-      "after": "d6d0728bc9aec30ea23d2a2d7d9d66c2d69d6711c630e1dab44146b388560cc8"
-    },
-    "typechecker/typechecker/src/lsp_client/diagnostics_api.rs": {
-      "from": "crates/vize_canon/src/lsp_client/diagnostics_api.rs",
-      "before": "bfd126b8fdef2590d0531f63ef1c3f16cd4f0eb11b2e49b6fb233c16a0ec37b7",
-      "after": "1d1569f8e37f3d81dac859f22145db8b42e234c5505f1bf6385bf9f1680cb370"
-    },
-    "typechecker/typechecker/src/lsp_client/editor_lsp/client.rs": {
-      "from": "crates/vize_canon/src/lsp_client/editor_lsp/client.rs",
-      "before": "29dda593f23e2790e30f421aba482e86d2e0c98819d7a5c697174e23815bb4b5",
-      "after": "9324de509c34e1dcddaa0f5fb00795f2ace3034b274a07009e60fb9208f82d47"
-    },
-    "typechecker/typechecker/src/lsp_client/editor_lsp/code_actions.rs": {
-      "from": "crates/vize_canon/src/lsp_client/editor_lsp/code_actions.rs",
-      "before": "28e3dd87498943ca5397b6014a47d8c09227811cf9751991788a2d12d8249b0c",
-      "after": "5c7ede07ac07569254d449ecca1242e9f06802e6a44ffb6dceeac6f40eeaa8ce"
-    },
-    "typechecker/typechecker/src/lsp_client/editor_lsp/completion_resolve.rs": {
-      "from": "crates/vize_canon/src/lsp_client/editor_lsp/completion_resolve.rs",
-      "before": "557ce27091e4c97993d4291d26d522cbd0b1181bd7a74dc4fc317dd1f395e8d6",
-      "after": "d3ffb18383a50fc18d2f361a24cb2698bf2369f413849b4f416ea32e60e54b9f"
-    },
-    "typechecker/typechecker/src/lsp_client/editor_lsp/component_types.rs": {
-      "from": "crates/vize_canon/src/lsp_client/editor_lsp/component_types.rs",
-      "before": "60b23e856c14c15263383f0578b7d66e7d9369203b05d11f5a4fea9889f80c4b",
-      "after": "09e3bb2ed769f18b77e5b1323ed45cb88085db151b94bb2669284f02c4e1c3e0"
-    },
-    "typechecker/typechecker/src/lsp_client/editor_lsp/file_rename.rs": {
-      "from": "crates/vize_canon/src/lsp_client/editor_lsp/file_rename.rs",
-      "before": "49f3fa8dac3a175b8510ed96fd1e6e9cb7a487bc0ff9a591e2eb6a13bc35a730",
-      "after": "5f3cd7a4fbb4b88ed1ef30f43a84d98715d17196aecc34e5d125a5eef5af849e"
-    },
-    "typechecker/typechecker/src/lsp_client/editor_lsp/inlay_hint.rs": {
-      "from": "crates/vize_canon/src/lsp_client/editor_lsp/inlay_hint.rs",
-      "before": "1d49bb56070fa17707ca1d91e450366fd9be4c5a5cd28f25dec5c269131a030e",
-      "after": "83893b06ce79514b1ea959ff9f441a1fc8f4eb96d58535d1904e2199dcb5f12c"
-    },
-    "typechecker/typechecker/src/lsp_client/editor_lsp/logical_disk_control.rs": {
-      "from": "crates/vize_canon/src/lsp_client/editor_lsp/logical_disk_control.rs",
-      "before": "05def62b4b305681ec3fb657c061e82dd7926fc5eb0bbab6e8249e74b2193c40",
-      "after": "ab51c3a1982c2b93a0e3e9b03959cedab2c0132045f743210adb2a404c234fb8"
-    },
-    "typechecker/typechecker/src/lsp_client/editor_lsp/native_shutdown.rs": {
-      "from": "crates/vize_canon/src/lsp_client/editor_lsp/native_shutdown.rs",
-      "before": "da746308eac6e33a8400a531278632dea01f1a9a89f6992454207bbe65cdb477",
-      "after": "f7f6d88732c2ff3242d0955bdab3b8023ea4a6ec7314afd6dbff7a6c0b88b863"
-    },
-    "typechecker/typechecker/src/lsp_client/editor_lsp/native_shutdown/completion.rs": {
-      "from": "crates/vize_canon/src/lsp_client/editor_lsp/native_shutdown/completion.rs",
-      "before": "0e80ebf594fee86b8b19fa85aea63151f97f4f09898fbf79830fe25e5af1426c",
-      "after": "bb8471dff43f8c0cf1e59129e90c66a7f0cfd4671453ec4b6a945bf8c69698dd"
-    },
-    "typechecker/typechecker/src/lsp_client/editor_lsp/native_shutdown/tests/beta_provider.rs": {
-      "from": "crates/vize_canon/src/lsp_client/editor_lsp/native_shutdown/tests/beta_provider.rs",
-      "before": "ce9bf9fd57e1b5c53f94c53ed8142bb8e75be6145d36424ee6702e0efe9b6752",
-      "after": "b57da269d2e5f654d91a5103b3acb5e1aa9defc6cfd48ce887eeffffb0109e4e"
-    },
-    "typechecker/typechecker/src/lsp_client/editor_lsp/native_shutdown/tests/native_provider.rs": {
-      "from": "crates/vize_canon/src/lsp_client/editor_lsp/native_shutdown/tests/native_provider.rs",
-      "before": "dbd0e5afeedebacf58c218fd7df3d2e4a5e608b9fe3f8353aa06e7885733c21d",
-      "after": "d0ecbb97c72af12601d7b7a44d6a2987aec8a47ecceea4a8dedaab2e4b6a97d6"
-    },
-    "typechecker/typechecker/src/lsp_client/editor_lsp/project_identity.rs": {
-      "from": "crates/vize_canon/src/lsp_client/editor_lsp/project_identity.rs",
-      "before": "5707efe6fe415a348aa086f7821d4f7816b88cd96bc9b0786bc56c59a0d874a9",
-      "after": "cd3f585b1676e58e853601c0e205aa35e2ea0e9f904841542696be69a0c69b80"
-    },
-    "typechecker/typechecker/src/lsp_client/editor_lsp/snapshot_source.rs": {
-      "from": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source.rs",
-      "before": "108812be432594b259aeab3a83571f738a66d2db7e447f086273255e28961243",
-      "after": "ad8c3e9ea94f122c81dfa388c96ef492dcad7ec4c3d57c3abc5e76aed9f4583c"
-    },
-    "typechecker/typechecker/src/lsp_client/editor_lsp/snapshot_source/protocol.rs": {
-      "from": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol.rs",
-      "before": "9b683d0f6575ff612545d61408eb27df7d209bf24d00a2d8602c83ce64b38004",
-      "after": "47319835c8656c6dd4c9e21c1d19dc84c6b8067387d7e9880102066e1b7624e4"
-    },
-    "typechecker/typechecker/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol7/tests.rs": {
-      "from": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol7/tests.rs",
-      "before": "76397f8f97132449b357b9dee0ca929b73fabfa9a9cddc1377e813a3d1dff62a",
-      "after": "6f75626b161ca4c8ebb57b5768b0895690c3264a1df0c09310b2a487cc0a3f26"
-    },
-    "typechecker/typechecker/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol9/tests.rs": {
-      "from": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/protocol/protocol9/tests.rs",
-      "before": "7d4f62460e61a609d2d0cf3ec2caad0c5b7bade9d71feb292ae9d5ca73599eda",
-      "after": "76dbe84d6c43de08caaba2def4ac6dcc54bfce32d7dd0e48b7f37c81d6b99995"
-    },
-    "typechecker/typechecker/src/lsp_client/editor_lsp/snapshot_source/tests.rs": {
-      "from": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/tests.rs",
-      "before": "7f361282a17865effeb4b497721c8b077edf8232e79ef0600cba87796267fb55",
-      "after": "9272765d5ac6bc484f4ed4710202a124230270e0091811b6b38c16b9e3ba779c"
-    },
-    "typechecker/typechecker/src/lsp_client/editor_lsp/snapshot_source/tests/native_beta.rs": {
-      "from": "crates/vize_canon/src/lsp_client/editor_lsp/snapshot_source/tests/native_beta.rs",
-      "before": "c75ef79c388eb5aee6c93115150196c42aecb75d638ead10dab1a1b94872ca61",
-      "after": "c2a0a798588d8210e4ce47f3e0e52f71eb6b333f5bf49f36ba3a49b6f62477bc"
-    },
-    "typechecker/typechecker/src/lsp_client/initial_diagnostics/diagnostic_response.rs": {
-      "from": "crates/vize_canon/src/lsp_client/initial_diagnostics/diagnostic_response.rs",
-      "before": "a6e466261f9df2c9b79eae3c4558615849a4b06565a4e81c01107eab973fb7f1",
-      "after": "c256e3ec2c5859010ebf44cf38b94c1c4b37c14f75408c861f1844d759041f83"
-    },
-    "typechecker/typechecker/src/lsp_client/initial_diagnostics/diagnostic_response/beta_tests.rs": {
-      "from": "crates/vize_canon/src/lsp_client/initial_diagnostics/diagnostic_response/beta_tests.rs",
-      "before": "1786800440e63978507aa78e8c65a1bb16929af383b3354fd4da3c3833c96558",
-      "after": "7259c7a66acbe581e1fe8b3955e90da248f099407cb326d22823f3ba68a5d037"
-    },
-    "typechecker/typechecker/src/lsp_client/initial_diagnostics/diagnostic_response/location.rs": {
-      "from": "crates/vize_canon/src/lsp_client/initial_diagnostics/diagnostic_response/location.rs",
-      "before": "5980489fa2841b5fd147e3f2a46418bb7f181ec5ad6a70890cba49e316bf67a5",
-      "after": "458a1ffff454a0dc3922ea99e8c7beb886bd6b2900a42a04610549378e0876b2"
-    },
-    "typechecker/typechecker/src/lsp_client/initial_diagnostics/native_diagnostics.rs": {
-      "from": "crates/vize_canon/src/lsp_client/initial_diagnostics/native_diagnostics.rs",
-      "before": "aaed576342496a93c8f893b71fff6fe3e6d2ee57be570bd8596869cfeda2b103",
-      "after": "f62bb16def476034800f3c0e6aba8bbb2fde95a981c845afde9335ab06ffbce8"
-    },
-    "typechecker/typechecker/src/lsp_client/initial_diagnostics/native_diagnostics/project_handle/native_tests.rs": {
-      "from": "crates/vize_canon/src/lsp_client/initial_diagnostics/native_diagnostics/project_handle/native_tests.rs",
-      "before": "54968898ef6840375f0f964cf7b49f8b7b537127bd73678db7bbfdb9f7ad088e",
-      "after": "5222b6fb94fd83aa5ea99a831e08c89a809ce7f011af6bc442408f2c2dce1512"
-    },
-    "typechecker/typechecker/src/lsp_client/initial_diagnostics/read_view.rs": {
-      "from": "crates/vize_canon/src/lsp_client/initial_diagnostics/read_view.rs",
-      "before": "a99dcc4c81694007498af5c3fb3759cb12c7d567be10ef159b24d327a571c70e",
-      "after": "256041925374df6d97188df73111b7f7337e0da4e9e22603a9c8a18f1b3aa7e1"
-    },
-    "typechecker/typechecker/src/lsp_client/lifecycle/workspace/initial_project_tests.rs": {
-      "from": "crates/vize_canon/src/lsp_client/lifecycle/workspace/initial_project_tests.rs",
-      "before": "cf655e3dc9a91e7c55ab6e3ecb0cf57dcec3597d280fc1f0d1a91e42edb64e32",
-      "after": "48e4a0a7b6cbe926fc5ff89652680b91da9c458d4f8a2f309b27c7908b45b0f8"
-    },
-    "typechecker/typechecker/src/lsp_client/materialized_refresh.rs": {
-      "from": "crates/vize_canon/src/lsp_client/materialized_refresh.rs",
-      "before": "e1992a612a9540f66948316b33f4a92217a17bc691c00bd3710a26ced9fcc5b9",
-      "after": "920492f644757f987930e87acad8bf3807b56d2c342c5cf7d0144bbde0a1fdda"
-    },
-    "typechecker/typechecker/src/lsp_client/queries.rs": {
-      "from": "crates/vize_canon/src/lsp_client/queries.rs",
-      "before": "f141a98a7a4384ee75a27b5c166b8f714d858624f183ac6f34af6156ebe4a7ab",
-      "after": "76554cd05fb3be3140b147d7d04eafc8163626a3ec4dc601a0fd82783a869daf"
-    },
-    "typechecker/typechecker/src/lsp_client/session.rs": {
-      "from": "crates/vize_canon/src/lsp_client/session.rs",
-      "before": "c802f0411d0f61301cb2bea30a5f3ffeb044d9dbab7ce1cdc9f76aa699dcb61f",
-      "after": "a108a74582d100dd60b0e95792226e3ea2d32deffdf01e22ef488ca556b62684"
-    },
-    "typechecker/typechecker/src/lsp_client/session/logical.rs": {
-      "from": "crates/vize_canon/src/lsp_client/session/logical.rs",
-      "before": "c20b5af5c4360b0b32b3a6a1beb860cb675b3b4d7f9612b4206d39afaec43a15",
-      "after": "f97f64c86885d313e3f3cccf0aabacdbd12951637ddb7ce56c264403247bd1bf"
-    },
-    "typechecker/typechecker/src/lsp_client/session/tests.rs": {
-      "from": "crates/vize_canon/src/lsp_client/session/tests.rs",
-      "before": "20b6d78ff9dc6d1d669635d04b133399b19224b6f7f279bc939a78f0bfdeaf2e",
-      "after": "e3b16c39857d3f002fad1e8d0abeddd4287d2ff314d50be5fc1c93828a4632f6"
-    },
-    "typechecker/typechecker/src/lsp_client/session_paths.rs": {
-      "from": "crates/vize_canon/src/lsp_client/session_paths.rs",
-      "before": "198615bc28eb75793775ef665a8bfdaa1f0706a51ece61fbdd73c899a165e975",
-      "after": "bbb2d4a3e46ef892b06c80297d85ed9c03f407c056f137584b5def7d58b5a3ff"
-    },
-    "typechecker/typechecker/src/lsp_client/session_storage.rs": {
-      "from": "crates/vize_canon/src/lsp_client/session_storage.rs",
-      "before": "258a461d1621f3126a0f6ac9d69c230022277737df420d79ace662d40799025e",
-      "after": "e2a646bb3a442eba978e482fb7164d3dc9a1d9d47318f9640b26c8cf4f75e819"
-    },
-    "typechecker/typechecker/src/lsp_client/utils.rs": {
-      "from": "crates/vize_canon/src/lsp_client/utils.rs",
-      "before": "cac15569a072d58d40a786a76ce09ebb68902d4fb4c66dac2af6f3182e1682a8",
-      "after": "0000145e420d852d85fa80dafdd2314acda501885a25480bebe787fe8b2f5e22"
+      "after": "a4d187f6ecc0ab0af5ee12200b55e6d6dd0544f1b1cc48ff2989e914fe77823d"
     },
     "typechecker/typechecker/src/projection/expr.rs": {
       "from": "crates/vize_canon/src/projection/expr.rs",
@@ -1171,120 +1376,10 @@
       "before": "02579bc6adacc53f15e23634e07db54a64ae960acd0213dadb46dd242794fd4a",
       "after": "85d4079f434ea2f952c033506a4051d5d884617d1c539d465e51144df7d8f385"
     },
-    "typechecker/typechecker/src/virtual_ts/expressions/unchecked_prop_values.rs": {
-      "from": "crates/vize_canon/src/virtual_ts/expressions/unchecked_prop_values.rs",
-      "before": "6acfd2e5ad8e4e869d0ba72052dbcbbc9290627f61bb67782c1e3e505c6e38c0",
-      "after": "1232b7cc54ee4aeb0c928f03ad4dac5dd1c62a15a0834558dea3edfeae92efc6"
-    },
-    "typechecker/typechecker/src/virtual_ts/generator.rs": {
-      "from": "crates/vize_canon/src/virtual_ts/generator.rs",
-      "before": "83dc01efdea28fda85efcfc9a266ac20d3b5bd4e34325eb560bcf74581badc05",
-      "after": "ad2bd67afcb7fee8e49ca07cffa55909d1587576fa9ee51dbe21ce5a1c840261"
-    },
-    "typechecker/typechecker/src/virtual_ts/generator/binding_output.rs": {
-      "from": "crates/vize_canon/src/virtual_ts/generator/binding_output.rs",
-      "before": "ccb683178c93c39bdecfa9b19fa14cfa9314118a598051edd1cc45e6dd895ff3",
-      "after": "d64ca3d56e2c17d9068349756f706a8d3044c68b4a8a7cd9e8e5860a75023cbd"
-    },
-    "typechecker/typechecker/src/virtual_ts/generator/component_constructors.rs": {
-      "from": "crates/vize_canon/src/virtual_ts/generator/component_constructors.rs",
-      "before": "5af78ba00cde6f7c501e6a0b11623d5ff860358b15b73c205303d4a0f32ad58f",
-      "after": "58606451f60003d362cb7fa3790690d3c5074d20e5a2e1aea682136d39e66016"
-    },
-    "typechecker/typechecker/src/virtual_ts/generator/component_constructors/emission.rs": {
-      "from": "crates/vize_canon/src/virtual_ts/generator/component_constructors/emission.rs",
-      "before": "a1af302ef9618d480ca56966d845ede4fdf5af5d0b569616f887ef4ca14e4d0a",
-      "after": "8ec9bf5b9c8d583d74977216d346e6eccdbad41d9aa9c15b1bfb0620b7ff9dc1"
-    },
-    "typechecker/typechecker/src/virtual_ts/generator/component_export.rs": {
-      "from": "crates/vize_canon/src/virtual_ts/generator/component_export.rs",
-      "before": "0c7ecda6cd31adc1ce285d6b8f300c1bddc6a15f78358bf6aa32bd707de3ae1e",
-      "after": "ab462e8ff59240ca4e58638c2ee3e6ca34cd617f01c1f6732801edc4c074ec07"
-    },
-    "typechecker/typechecker/src/virtual_ts/generator/component_public_types.rs": {
-      "from": "crates/vize_canon/src/virtual_ts/generator/component_public_types.rs",
-      "before": "de5ddba4315b4348bf04963c270b9ace41d06b78de246c37813ce311c56fa8ad",
-      "after": "0c623ce5dc4abd9af5be6cd8012b737359296b196a10beea1b19d92fdcbdb6d2"
-    },
-    "typechecker/typechecker/src/virtual_ts/generator/emits.rs": {
-      "from": "crates/vize_canon/src/virtual_ts/generator/emits.rs",
-      "before": "e4e3bc5de064a5b32167e47893d3c60b3e24087aa36a9eee5ae87344b24ecb79",
-      "after": "660bb614efb5d84b2300a63dc48ee18e526b0ae0cf08733cbb800b0f6109e6b4"
-    },
-    "typechecker/typechecker/src/virtual_ts/generator/options_api.rs": {
-      "from": "crates/vize_canon/src/virtual_ts/generator/options_api.rs",
-      "before": "8d612181410653d92b4ca0ceda4dd1fdb9a7820f3a044e9cb063428411554665",
-      "after": "e2fb525d5567428c9fd2f6c43f558dcad588a1e5c686cd46bdd3502edb5e152c"
-    },
-    "typechecker/typechecker/src/virtual_ts/generator/options_api/default_export.rs": {
-      "from": "crates/vize_canon/src/virtual_ts/generator/options_api/default_export.rs",
-      "before": "5054b22343d56d14b1480e9ad024c44a5a0b3a1ee405fcbcdf6b6d136fe36c9b",
-      "after": "b925cbcfd3ffa4d4f846aaacf1280cd49118a464330f50a4b89901c103fc67b4"
-    },
-    "typechecker/typechecker/src/virtual_ts/generator/options_api_bridge.rs": {
-      "from": "crates/vize_canon/src/virtual_ts/generator/options_api_bridge.rs",
-      "before": "ed284c90fb553b2ead1a987bcfa0a530d6bc8f5efc1c87da0a96040db1343529",
-      "after": "a7e65eaef2d80d108c6a17740ec35f74700b5f7302dee8a7519cb37369ab7f35"
-    },
-    "typechecker/typechecker/src/virtual_ts/generator/options_api_support.rs": {
-      "from": "crates/vize_canon/src/virtual_ts/generator/options_api_support.rs",
-      "before": "002b0baa078cd5e8f67c82fb777e29c74f6e090a207da18f3f4fc08d4bddc245",
-      "after": "41a1f85a7d2d4ab07be822546648f5658b54de9c87fac33481833ab79a8ccd3f"
-    },
-    "typechecker/typechecker/src/virtual_ts/generator/setup_imports.rs": {
-      "from": "crates/vize_canon/src/virtual_ts/generator/setup_imports.rs",
-      "before": "bbcbbc8a08a7c19ad5efe7e8af8f28d10389f61adde8af97d94c4c56fe9c423c",
-      "after": "73cf47f12f385a9962c749fdde941ce0eeb06d53885b30e533a71d65d70261f9"
-    },
-    "typechecker/typechecker/src/virtual_ts/helpers/preamble.rs": {
-      "from": "crates/vize_canon/src/virtual_ts/helpers/preamble.rs",
-      "before": "78b45a21bc0ba47b4a94ffd17d26b7e3aba83314f3758acefc051d4a3e26e6a4",
-      "after": "257e5e972e6e996e5183689cc538dc4abb1e97fae084e6b2ad626de8e89a0acf"
-    },
-    "typechecker/typechecker/src/virtual_ts/scope/component_events.rs": {
-      "from": "crates/vize_canon/src/virtual_ts/scope/component_events.rs",
-      "before": "4642a29e51e82c95498a2485cfe8f1cebedb934a29acf5abfac7cc17bde41682",
-      "after": "e6aad18759496cfd385571109bc2309ef416d6451de7f8f85f495c72c1fcdb62"
-    },
-    "typechecker/typechecker/src/virtual_ts/scope/component_events/emit_props_gate.rs": {
-      "from": "crates/vize_canon/src/virtual_ts/scope/component_events/emit_props_gate.rs",
-      "before": "9ede513db0d5b96748e3b279560a6277bcb0596f27655c356a13af1ad12b523e",
-      "after": "20d4434ac2dc583a0a5d84690906caf4735bb5c9f1b5b7f339b248e4aa441de3"
-    },
-    "typechecker/typechecker/src/virtual_ts/scope/component_events/generic_inference.rs": {
-      "from": "crates/vize_canon/src/virtual_ts/scope/component_events/generic_inference.rs",
-      "before": "b941e6b62f6ee121ad4a4d3e2e1bee5a281c69a3574e7b580abf99f7d84b8b20",
-      "after": "2e525c5db5c2fa2ef1a7aebc5594c1ff140c975a9d5293da79c2f360fc705908"
-    },
-    "typechecker/typechecker/src/virtual_ts/scope/component_events/listener_contract.rs": {
-      "from": "crates/vize_canon/src/virtual_ts/scope/component_events/listener_contract.rs",
-      "before": "3ee3653519baeec1d1a3e01b5eca9c3461d9505941f0adec7708a8f3bf406f14",
-      "after": "de8a06d5c52566e38a209ff8df29c02eafc3d35c20af174fe19bb9b2e73977fa"
-    },
-    "typechecker/typechecker/src/virtual_ts/scope/component_events/prop_array_share.rs": {
-      "from": "crates/vize_canon/src/virtual_ts/scope/component_events/prop_array_share.rs",
-      "before": "da1e80d5b62ba63032c9e41541b9920fea433f3505fee8c717cada37e6ffcfbb",
-      "after": "7936b7e02ffac2e6cb8679e5772256e77ab602501584243c76652adf4e67e5ea"
-    },
-    "typechecker/typechecker/src/virtual_ts/scope/component_prop_checker/check_helpers.rs": {
-      "from": "crates/vize_canon/src/virtual_ts/scope/component_prop_checker/check_helpers.rs",
-      "before": "600af7fde06ff72c0d7d41dacffbd3e427bc25dd7a3d1c8ddbc56d6947d9e1ab",
-      "after": "d0c59c1ef50941ac7a9ce3869923f6c9872e05664054fad0817ba7c5dd038ed9"
-    },
-    "typechecker/typechecker/src/virtual_ts/scope/slot_outlet_props.rs": {
-      "from": "crates/vize_canon/src/virtual_ts/scope/slot_outlet_props.rs",
-      "before": "5f66404bcfcf68e0abd5469c06c715fd59c13e9f6318f22758dcd986745b24ad",
-      "after": "63eb5cf9e5c382114da43ec3d4f97fa573c4bb1337beda112c6182cc02d3f5bb"
-    },
-    "typechecker/typechecker/src/virtual_ts/tests/template_ref_unwrap.rs": {
-      "from": "crates/vize_canon/src/virtual_ts/tests/template_ref_unwrap.rs",
-      "before": "bc979905abfb5a00c04c4a671df18567dc5a2b4dda068a35dbaaf8c3e5dd4763",
-      "after": "1764c700619058c792f6bb44116043ed439febd76399a855db86afad52c6e492"
-    },
     "typechecker/typechecker/tests/constructor_emission_projection.rs": {
       "from": "crates/vize_canon/tests/constructor_emission_projection.rs",
       "before": "631c2b23b93178857a595f33d391027be961eef54300d7538d4a32493dad046d",
-      "after": "76a5c16f4c3572a7f8810538414a1063cfcc044fcf4edbd5a42663f8e375e179"
+      "after": "d5f482ab991e7c0a91bdff27818cd0c5e54901114ff55bdd27011f54ec5326c1"
     },
     "typechecker/typechecker/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update/current_loose_emit.rs": {
       "from": "crates/vize_canon/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update/current_loose_emit.rs",

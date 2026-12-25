@@ -87,7 +87,7 @@ pub(super) fn materialize_vue_support(
     Ok(())
 }
 
-pub(crate) fn write_vue_facade(node_modules_dir: &Path) -> std::io::Result<()> {
+pub fn write_vue_facade(node_modules_dir: &Path) -> std::io::Result<()> {
     let vue_dir = node_modules_dir.join("vue");
     ensure_stub_dir(&vue_dir)?;
     write_if_changed(

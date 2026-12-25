@@ -14,10 +14,12 @@ mod vue;
 
 #[cfg(test)]
 pub(crate) use resolver::{test_env_var_os, with_test_env_overrides};
+#[cfg(any(test, feature = "test-support"))]
+pub use stubs::VUE_RUNTIME_DOM_STUB_TYPES;
+#[cfg(any(test, feature = "test-support"))]
+pub use vue::write_vue_facade;
 #[cfg(test)]
-pub(crate) use stubs::VUE_RUNTIME_DOM_STUB_TYPES;
-#[cfg(test)]
-pub(crate) use vue::{write_vue_facade, write_vue_runtime_dom_stub};
+pub(crate) use vue::write_vue_runtime_dom_stub;
 
 use resolver::resolve_package;
 use stubs::{VITE_CLIENT_STUB, VITE_STUB_PACKAGE_JSON};

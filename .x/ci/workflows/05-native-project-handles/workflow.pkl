@@ -3,7 +3,7 @@ name = "Native project handles"
 on {
   pull_request {
     paths = new Listing {
-      "typechecker/typechecker/src/lsp_client/initial_diagnostics/**"
+      "typechecker/client/src/lsp_client/initial_diagnostics/**"
       ".x/ci/workflows/05-native-project-handles/**"
       ".github/workflows/05-native-project-handles.yml"
     }

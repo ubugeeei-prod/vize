@@ -19,7 +19,7 @@ const leaf = "./virtual-ts-raw-props.js";
 export async function componentRawPropExports(root: string, pending: ReadonlyMap<string, string>) {
   const read = (file: string) => pending.get(file) ?? readFileSync(path.join(root, file), "utf8");
   const canonical = read(
-    "typechecker/typechecker/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
+    "typechecker/generator/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
   );
   const parsed = ts.createSourceFile("canonical.d.ts", canonical, ts.ScriptTarget.Latest, true);
   const declarations = new Map<string, ts.TypeAliasDeclaration>();

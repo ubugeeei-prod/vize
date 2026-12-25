@@ -105,7 +105,12 @@ export const CONSUMERS: Scan.Consumer[] = [
     entries: [
       { path: "cli/vize/src/commands/check.rs" },
       { path: "cli/vize/src/commands/check" },
-      { crate: "vize_typechecker", exclude: (relPath) => isContentMapperPath(relPath) },
+      { crate: "vize_typechecker" },
+      { crate: "vize_typechecker_client" },
+      { crate: "vize_typechecker_config" },
+      { crate: "vize_typechecker_generator" },
+      { crate: "vize_typechecker_projector" },
+      { crate: "vize_typechecker_session" },
     ],
   },
   {
@@ -115,10 +120,7 @@ export const CONSUMERS: Scan.Consumer[] = [
     entries: [
       { path: "cli/vize/src/commands/content_mapper.rs" },
       { path: "cli/vize/src/commands/content_mapper" },
-      {
-        path: "typechecker/typechecker/src/batch/virtual_project",
-        include: (relPath) => isContentMapperPath(relPath),
-      },
+      { crate: "vize_content_mapper_typechecker" },
     ],
   },
   {
@@ -146,10 +148,6 @@ export const CONSUMERS: Scan.Consumer[] = [
 ];
 
 const SURFACE_BY_ID = new Map(SURFACES.map((surface) => [surface.id, surface]));
-
-function isContentMapperPath(relPath: string): boolean {
-  return relPath.includes("typechecker/typechecker/src/batch/virtual_project/content_mapper");
-}
 
 function surfaceRegex(surface: Scan.Surface): RegExp {
   const alternatives = surface.names

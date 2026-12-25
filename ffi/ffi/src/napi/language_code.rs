@@ -9,7 +9,7 @@ use std::path::Path;
 
 use napi::bindgen_prelude::*;
 use napi_derive::napi;
-use vize_typechecker::{
+use vize_content_mapper_typechecker::{
     ContentMapperProjectConfiguration, ContentMapperTransformOptions,
     generate_vue_content_mapper_transform_with_options,
 };

@@ -71,6 +71,138 @@
       "reason": "Remove Maestro's inherited Canon-to-Relief path."
     },
     {
+      "from": "vize_typechecker_session",
+      "to": "vize_atelier_core",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_language_server"],
+      "issue": 6851,
+      "reason": "Remove Maestro's Atelier Core path through the checker session."
+    },
+    {
+      "from": "vize_typechecker_session",
+      "to": "vize_compiler_sfc",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_language_server"],
+      "issue": 6851,
+      "reason": "Remove Maestro's Atelier SFC path through the checker session."
+    },
+    {
+      "from": "vize_typechecker_generator",
+      "to": "vize_parser",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_language_server"],
+      "issue": 6851,
+      "reason": "Remove Maestro's Armature path through the document generator."
+    },
+    {
+      "from": "vize_typechecker_generator",
+      "to": "vize_atelier_core",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_language_server"],
+      "issue": 6851,
+      "reason": "Remove Maestro's Atelier Core path through the document generator."
+    },
+    {
+      "from": "vize_typechecker_generator",
+      "to": "vize_compiler_sfc",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_language_server"],
+      "issue": 6851,
+      "reason": "Remove Maestro's Atelier SFC path through the document generator."
+    },
+    {
+      "from": "vize_typechecker_generator",
+      "to": "vize_semantic",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_language_server"],
+      "issue": 6851,
+      "reason": "Remove Maestro's Croquis path through the document generator."
+    },
+    {
+      "from": "vize_typechecker_generator",
+      "to": "vize_ast",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_language_server"],
+      "issue": 6851,
+      "reason": "Remove Maestro's Relief path through the document generator."
+    },
+    {
+      "from": "vize_typechecker_projector",
+      "to": "vize_parser",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_language_server"],
+      "issue": 6851,
+      "reason": "Remove Maestro's Armature path through the per-file projection."
+    },
+    {
+      "from": "vize_typechecker_projector",
+      "to": "vize_atelier_core",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_language_server"],
+      "issue": 6851,
+      "reason": "Remove Maestro's Atelier Core path through the per-file projection."
+    },
+    {
+      "from": "vize_typechecker_projector",
+      "to": "vize_compiler_sfc",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_language_server"],
+      "issue": 6851,
+      "reason": "Remove Maestro's Atelier SFC path through the per-file projection."
+    },
+    {
+      "from": "vize_typechecker_projector",
+      "to": "vize_semantic",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_language_server"],
+      "issue": 6851,
+      "reason": "Remove Maestro's Croquis path through the per-file projection."
+    },
+    {
+      "from": "vize_typechecker_projector",
+      "to": "vize_ast",
+      "rename": null,
+      "target": null,
+      "optional": false,
+      "workspace": true,
+      "roots": ["vize_language_server"],
+      "issue": 6851,
+      "reason": "Remove Maestro's Relief path through the per-file projection."
+    },
+    {
       "from": "vize_incremental",
       "to": "vize_semantic",
       "rename": null,

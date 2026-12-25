@@ -9,10 +9,10 @@ use super::{
     CorsaExecutor, FallbackStep, MaterializeLock, TypeCheckResult, VirtualProject, check_with_cli,
     map_corsa_error, should_fallback_to_cli, warn_fallback,
 };
+use crate::batch::SourceFilePolicy;
 use crate::batch::error::CorsaResult;
 use crate::batch::executor::diagnostics::map_batch_diagnostics;
 use crate::batch::executor::fallback::refuse_exhausted_session;
-use crate::batch::source_policy::SourceFilePolicy;
 use crate::batch::type_checker::IncrementalCheckMetrics;
 use crate::batch::virtual_project::IncrementalMaterialization;
 use crate::batch::virtual_project::{
@@ -171,7 +171,7 @@ impl CorsaExecutor {
 
 fn explicit_config_attachment_unsupported(error: &crate::batch::error::CorsaError) -> bool {
     matches!(error, crate::batch::error::CorsaError::CorsaExecution { message, .. }
-        if message.as_str() == crate::lsp_client::EXPLICIT_CONFIG_ATTACHMENT_UNSUPPORTED)
+        if message.as_str() == vize_corsa::lsp::EXPLICIT_CONFIG_ATTACHMENT_UNSUPPORTED)
 }
 
 impl IncrementalSessionState {

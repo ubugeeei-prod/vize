@@ -2,7 +2,7 @@ use std::borrow::Cow;
 
 use tower_lsp::lsp_types::Location;
 use vize_shared_lib::{FxHashSet, String, camelize};
-use vize_typechecker::{CorsaBridge, LspLocation};
+use vize_typechecker_session::{CorsaBridge, LspLocation};
 
 use super::{
     CanonicalSemanticPosition, ComponentPropNavigationIdentities, ComponentPropNavigationMatches,

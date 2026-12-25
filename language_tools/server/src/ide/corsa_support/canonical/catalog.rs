@@ -1,7 +1,7 @@
 //! Map other live native roots using the query-captured Canon source catalog.
 
 use tower_lsp::lsp_types::{Location, Url};
-use vize_typechecker::LspLocation;
+use vize_typechecker_session::LspLocation;
 
 use super::{CanonicalVirtualDocument, map_virtual_result_lsp_range_to_source};
 use crate::ide::{IdeContext, diagnostics::VirtualTsResult};
@@ -36,7 +36,9 @@ mod tests {
 
     use std::path::{Path, PathBuf};
     use tower_lsp::lsp_types::{DocumentChanges, Location, Range, Url, WorkspaceEdit};
-    use vize_typechecker::{CorsaBridge, CorsaBridgeConfig, CorsaScriptVirtualDocumentRequest};
+    use vize_typechecker_session::{
+        CorsaBridge, CorsaBridgeConfig, CorsaScriptVirtualDocumentRequest,
+    };
 
     use super::super::{
         CanonicalVirtualDocument, canonical_source_offset_to_position,
@@ -57,7 +59,7 @@ mod tests {
         let binary = std::env::var_os("CORSA_PATH")
             .map(PathBuf::from)
             .filter(|path| path.is_file())
-            .or_else(|| vize_carton::corsa_resolver::discover_corsa_in_ancestors(workspace));
+            .or_else(|| vize_corsa::resolver::discover_corsa_in_ancestors(workspace));
         assert!(
             binary.is_some() || std::env::var_os("VIZE_TEST_REQUIRE_TSGO").is_none(),
             "VIZE_TEST_REQUIRE_TSGO requires the native catalog provider oracle"
@@ -78,7 +80,7 @@ mod tests {
                 request_path: uri.as_str(),
                 code: source,
                 source_type: oxc_span::SourceType::from_path(path).unwrap(),
-                options: vize_typechecker::CorsaVueVirtualDocumentOptions {
+                options: vize_typechecker_session::CorsaVueVirtualDocumentOptions {
                     jsx_typecheck: true,
                     ..Default::default()
                 },

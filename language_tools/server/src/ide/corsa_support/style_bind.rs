@@ -13,7 +13,7 @@
 use std::ops::Range;
 
 use tower_lsp::lsp_types::{Location, Position};
-use vize_typechecker::{CorsaBridge, LspLocation, LspPosition, LspRange};
+use vize_typechecker_session::{CorsaBridge, LspLocation, LspPosition, LspRange};
 
 use super::{CanonicalVirtualDocument, map_canonical_corsa_location};
 use crate::ide::{IdeContext, offset_to_position, position_to_offset};

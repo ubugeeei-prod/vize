@@ -64,7 +64,7 @@
       "sha256": "6b78aab271e35301d79fcf303f7d813a36ddedf2d0863dca6e55b34cc83e7eac"
     },
     {
-      "path": "typechecker/typechecker/src/corsa_bridge/editor_session.rs",
+      "path": "typechecker/session/src/corsa_bridge/editor_session.rs",
       "ref": "a11f4f02d1ccad8ee7f5c03ca9c117acef9a9913",
       "bytes": 4130,
       "sha256": "01260bb8e6f8d06399700d9c8a67ccb4c742e2cc89afb2916b803dd23520a27d"
@@ -82,7 +82,7 @@
       "sha256": "ad8e8424876bd96fc6af14f6f1ef31129926bfda251083464df13c02cac9f832"
     },
     {
-      "path": "typechecker/typechecker/src/lsp_client/diagnostics_lsp.rs",
+      "path": "typechecker/client/src/lsp_client/diagnostics_lsp.rs",
       "ref": "a11f4f02d1ccad8ee7f5c03ca9c117acef9a9913",
       "bytes": 11270,
       "sha256": "565530e211eb58886c60757ac9ad798317955a8f5b74190eb0d5626665baa4ff"

@@ -5,7 +5,7 @@
 //! projects props, emits and slots. 7.1 keeps it. Follow the checker's own
 //! declarations so both backends show the authored documentation.
 
-use vize_typechecker::{CorsaBridge, LspHover, LspHoverContents};
+use vize_typechecker_session::{CorsaBridge, LspHover, LspHoverContents};
 
 /// Declarations tried per hover; unions and overloads rarely need more.
 const DECLARATION_LIMIT: usize = 8;
@@ -74,7 +74,7 @@ pub(in crate::ide::hover) fn documentation(hover: &LspHover) -> Option<&str> {
 
 #[cfg(test)]
 mod tests {
-    use vize_typechecker::{LspHover, LspHoverContents, LspMarkupContent};
+    use vize_typechecker_session::{LspHover, LspHoverContents, LspMarkupContent};
 
     fn markup(value: &str) -> LspHover {
         LspHover {

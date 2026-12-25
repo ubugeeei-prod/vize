@@ -89,7 +89,7 @@ use vize_shared_lib::side_table::SideTable;
 use vize_shared_lib::{String, ensure_sufficient_stack};
 
 use super::walk::{PageWalk, assert_accounting};
-use crate::lower::Lowered;
+use crate::lower::{CompiledSink, Lowered};
 use vize_ir_l2::artifact::L2TemplateParts;
 
 mod check;
@@ -127,7 +127,12 @@ pub const DESC: PassDesc = PassDesc::new(
 /// lowering's minted accounting — a compiler bug by the id law, never an
 /// input property.
 #[must_use]
-pub fn run(lowered: &mut Lowered<'_, impl ProvenanceSink>) -> SideTable<ModelAnalysis> {
+pub fn run(lowered: &mut Lowered<'_, impl CompiledSink>) -> SideTable<ModelAnalysis> {
+    CompiledSink::model_facts(lowered)
+}
+
+/// The body of [`run`] for one sink.
+pub(crate) fn facts_of(lowered: &mut Lowered<'_, impl ProvenanceSink>) -> SideTable<ModelAnalysis> {
     let Lowered {
         allocator,
         artifact: L2TemplateParts {

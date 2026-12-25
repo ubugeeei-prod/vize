@@ -22,7 +22,7 @@ pub(super) fn write_extra_sources(
 // private project. Open the real owned preamble and authored support files
 // beside the host so its raw origin controls exercise actual declarations.
 pub(super) async fn open_non_file_controls(
-    bridge: &vize_typechecker::CorsaBridge,
+    bridge: &vize_typechecker_session::CorsaBridge,
     request_path: &str,
     code: &str,
     src: &Path,

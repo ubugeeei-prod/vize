@@ -27,7 +27,7 @@ pub(crate) fn map_canonical_declaration_location(
             ),
             IndexedDocument::Materialized(source)
                 if source.mapping_kind
-                    == vize_typechecker::CorsaMaterializedMappingKind::Generated =>
+                    == vize_typechecker_session::CorsaMaterializedMappingKind::Generated =>
             {
                 (
                     &source.source_uri,
@@ -94,9 +94,9 @@ fn map_declaration_range(
     super::mapping::map_virtual_result_lsp_range_to_source(
         source,
         result,
-        &vize_typechecker::LspRange {
-            start: vize_typechecker::LspPosition { line, character },
-            end: vize_typechecker::LspPosition {
+        &vize_typechecker_session::LspRange {
+            start: vize_typechecker_session::LspPosition { line, character },
+            end: vize_typechecker_session::LspPosition {
                 line: range.end.line,
                 character: range.end.character,
             },

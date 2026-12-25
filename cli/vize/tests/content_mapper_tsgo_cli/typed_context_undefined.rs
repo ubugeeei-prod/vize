@@ -8,10 +8,10 @@ use std::{
     path::{Path, PathBuf},
     process::{Command, Output},
 };
-use vize_typechecker::{
-    ContentMapperTransformOptions, VirtualProject,
-    generate_vue_content_mapper_transform_with_options,
+use vize_content_mapper_typechecker::{
+    ContentMapperTransformOptions, generate_vue_content_mapper_transform_with_options,
 };
+use vize_typechecker::VirtualProject;
 
 mod contracts;
 use contracts::{assert_mapper_geometry, diagnostics, raw_expected};

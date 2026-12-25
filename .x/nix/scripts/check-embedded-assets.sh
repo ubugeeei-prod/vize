@@ -4,7 +4,7 @@ cmp \
   @SOURCE@/cli/vize/src/commands/inspector/official_compiler.ts \
   @ORIGINAL_OFFICIAL_COMPILER@
 cmp \
-  @SOURCE@/typechecker/typechecker/src/virtual_ts/helpers/pattern_matching.d.ts \
+  @SOURCE@/typechecker/generator/src/virtual_ts/helpers/pattern_matching.d.ts \
   @ORIGINAL_PATTERN_MATCHING_D@
 cmp \
   @SOURCE@/linter/linter/src/html_content_model/whatwg.tsv \

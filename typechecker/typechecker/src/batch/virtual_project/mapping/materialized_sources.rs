@@ -5,27 +5,27 @@ use std::path::PathBuf;
 use super::super::VirtualProject;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) enum MaterializedSourceMappingKind {
+pub enum MaterializedSourceMappingKind {
     Generated,
     AuthoredIdentity,
     Synthetic,
 }
 
-pub(crate) struct MaterializedSourceDocument {
-    pub(crate) materialized_path: PathBuf,
-    pub(crate) source_path: PathBuf,
-    pub(crate) source: vize_carton::String,
-    pub(crate) code: vize_carton::String,
-    pub(crate) mappings: Vec<crate::virtual_ts::VizeMapping>,
-    pub(crate) semantic_links: Vec<crate::virtual_ts::VizeSemanticLink>,
-    pub(crate) prop_default_key_links: Vec<crate::virtual_ts::VizeSemanticLink>,
-    pub(crate) import_source_map: crate::batch::ImportSourceMap,
-    pub(crate) mapping_kind: MaterializedSourceMappingKind,
+pub struct MaterializedSourceDocument {
+    pub materialized_path: PathBuf,
+    pub source_path: PathBuf,
+    pub source: vize_carton::String,
+    pub code: vize_carton::String,
+    pub mappings: Vec<crate::virtual_ts::VizeMapping>,
+    pub semantic_links: Vec<crate::virtual_ts::VizeSemanticLink>,
+    pub prop_default_key_links: Vec<crate::virtual_ts::VizeSemanticLink>,
+    pub import_source_map: crate::batch::ImportSourceMap,
+    pub mapping_kind: MaterializedSourceMappingKind,
 }
 
 impl VirtualProject {
     /// One authored file's mirror document, without cloning the rest of the graph.
-    pub(crate) fn materialized_source_document(
+    pub fn materialized_source_document(
         &self,
         original: &std::path::Path,
     ) -> Option<MaterializedSourceDocument> {
@@ -35,7 +35,7 @@ impl VirtualProject {
     }
 
     /// One mirror path's document. Stubs and config files have no source fact.
-    pub(crate) fn materialized_source_document_at(
+    pub fn materialized_source_document_at(
         &self,
         path: &std::path::Path,
     ) -> Option<MaterializedSourceDocument> {
@@ -60,7 +60,7 @@ impl VirtualProject {
         })
     }
 
-    pub(crate) fn materialized_source_documents(&self) -> Vec<MaterializedSourceDocument> {
+    pub fn materialized_source_documents(&self) -> Vec<MaterializedSourceDocument> {
         let mut documents = self
             .virtual_files_sorted()
             .into_iter()

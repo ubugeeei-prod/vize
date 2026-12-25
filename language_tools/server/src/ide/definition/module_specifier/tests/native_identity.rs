@@ -3,7 +3,7 @@
 use serde_json::{Value, json};
 use tempfile::{TempDir, tempdir};
 use tower_lsp::lsp_types::Url;
-use vize_typechecker::{LspLocation, LspPosition, LspRange};
+use vize_typechecker_session::{LspLocation, LspPosition, LspRange};
 
 use super::super::{ModuleLocationMapping, module_definition_from_native};
 use crate::ide::corsa_support::{CanonicalMaterializedSource, CanonicalVirtualDocument};
@@ -171,7 +171,7 @@ fn complete_module_mapping_keeps_synthetic_materialized_aliases_and_deduplicates
             source: "<template />\n".into(),
             request_uri: vize_shared_lib::cstr!("{shadow}"),
             virtual_result: empty_projection(),
-            mapping_kind: vize_typechecker::CorsaMaterializedMappingKind::Synthetic,
+            mapping_kind: vize_typechecker_session::CorsaMaterializedMappingKind::Synthetic,
         });
     let context = fixture.context();
     assert!(

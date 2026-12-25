@@ -7,8 +7,8 @@
 use std::{path::PathBuf, sync::Arc};
 
 use tower_lsp::lsp_types::{Diagnostic, Url};
-use vize_typechecker::corsa_bridge::{InitialApiDiagnostics, PendingInitialApiDiagnostics};
-use vize_typechecker::{
+use vize_typechecker_session::corsa_bridge::{InitialApiDiagnostics, PendingInitialApiDiagnostics};
+use vize_typechecker_session::{
     CorsaBridge, CorsaBridgeError, CorsaVueVirtualDocument, CorsaVueVirtualDocumentOptions,
 };
 
@@ -59,7 +59,7 @@ impl PreparedInitialApiDiagnostics {
 
     pub(crate) fn complete(
         &self,
-        diagnostics: Vec<vize_typechecker::corsa_bridge::PhasedLspDiagnostic>,
+        diagnostics: Vec<vize_typechecker_session::corsa_bridge::PhasedLspDiagnostic>,
     ) -> CombinedDiagnostics {
         let document = CorsaDocument {
             code: self.opened.code.clone(),

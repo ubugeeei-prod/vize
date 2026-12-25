@@ -4,7 +4,7 @@ use std::{fs, path::Path, sync::Arc};
 use tower_lsp::lsp_types::{
     GotoDefinitionResponse, Location, Position, Range, TextDocumentContentChangeEvent, Url,
 };
-use vize_typechecker::{CorsaBridge, CorsaBridgeConfig};
+use vize_typechecker_session::{CorsaBridge, CorsaBridgeConfig};
 
 use crate::{
     ide::{DefinitionService, IdeContext},

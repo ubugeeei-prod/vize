@@ -2,9 +2,9 @@
 
 use oxc_allocator::Allocator;
 use tower_lsp::lsp_types::{Diagnostic, Url};
-use vize_semantic::script_parser::parse_program_for_analysis;
 use vize_compiler_sfc::SfcDescriptor;
-use vize_typechecker::corsa_bridge::DiagnosticPhase;
+use vize_semantic::script_parser::parse_program_for_analysis;
+use vize_typechecker_session::corsa_bridge::DiagnosticPhase;
 
 use super::{DiagnosticService, NativeDiagnostic, NativeFamily};
 use crate::server::ServerState;

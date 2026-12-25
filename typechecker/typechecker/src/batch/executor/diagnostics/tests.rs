@@ -41,10 +41,10 @@ fn duplicated_template_diagnostic_is_reported_once() {
             let (line, character) = LineIndex::new(virtual_source)
                 .offset_to_line_col(virtual_source, offset as u32)
                 .expect("virtual offset should map to LSP position");
-            crate::corsa_client::LspDiagnostic {
-                range: crate::corsa_client::LspRange {
-                    start: crate::corsa_client::LspPosition { line, character },
-                    end: crate::corsa_client::LspPosition {
+            vize_corsa::lsp::LspDiagnostic {
+                range: vize_corsa::lsp::LspRange {
+                    start: vize_corsa::lsp::LspPosition { line, character },
+                    end: vize_corsa::lsp::LspPosition {
                         line,
                         character: character + "missingThing".len() as u32,
                     },
@@ -166,13 +166,13 @@ fn maps_unmapped_diagnostics_snapshot() {
     let diagnostics = map_batch_diagnostics(
         vec![(
             cstr!("file:///workspace/src/App.vue.ts"),
-            vec![crate::corsa_client::LspDiagnostic {
-                range: crate::corsa_client::LspRange {
-                    start: crate::corsa_client::LspPosition {
+            vec![vize_corsa::lsp::LspDiagnostic {
+                range: vize_corsa::lsp::LspRange {
+                    start: vize_corsa::lsp::LspPosition {
                         line: 3,
                         character: 5,
                     },
-                    end: crate::corsa_client::LspPosition {
+                    end: vize_corsa::lsp::LspPosition {
                         line: 3,
                         character: 12,
                     },
@@ -268,10 +268,10 @@ fn unprojected_ts5097_suppresses_rewritten_vue_but_keeps_authored_ts() {
         let diagnostics = map_batch_diagnostics(
             vec![(
                 file_uri_for(&source),
-                vec![crate::corsa_client::LspDiagnostic {
-                    range: crate::corsa_client::LspRange {
-                        start: crate::corsa_client::LspPosition { line, character },
-                        end: crate::corsa_client::LspPosition { line, character },
+                vec![vize_corsa::lsp::LspDiagnostic {
+                    range: vize_corsa::lsp::LspRange {
+                        start: vize_corsa::lsp::LspPosition { line, character },
+                        end: vize_corsa::lsp::LspPosition { line, character },
                     },
                     severity: Some(1),
                     code: Some(json!("TS5097")),
@@ -289,12 +289,12 @@ fn ts2307_diagnostic_at(
     virtual_source: &str,
     needle: &str,
     message: &str,
-) -> crate::corsa_client::LspDiagnostic {
+) -> vize_corsa::lsp::LspDiagnostic {
     let (line, character) = virtual_position_for(virtual_source, needle);
-    crate::corsa_client::LspDiagnostic {
-        range: crate::corsa_client::LspRange {
-            start: crate::corsa_client::LspPosition { line, character },
-            end: crate::corsa_client::LspPosition {
+    vize_corsa::lsp::LspDiagnostic {
+        range: vize_corsa::lsp::LspRange {
+            start: vize_corsa::lsp::LspPosition { line, character },
+            end: vize_corsa::lsp::LspPosition {
                 line,
                 character: character + 1,
             },
@@ -310,12 +310,12 @@ fn ts6133_diagnostic_at(
     virtual_source: &str,
     needle: &str,
     message: &str,
-) -> crate::corsa_client::LspDiagnostic {
+) -> vize_corsa::lsp::LspDiagnostic {
     let (line, character) = virtual_position_for(virtual_source, needle);
-    crate::corsa_client::LspDiagnostic {
-        range: crate::corsa_client::LspRange {
-            start: crate::corsa_client::LspPosition { line, character },
-            end: crate::corsa_client::LspPosition { line, character },
+    vize_corsa::lsp::LspDiagnostic {
+        range: vize_corsa::lsp::LspRange {
+            start: vize_corsa::lsp::LspPosition { line, character },
+            end: vize_corsa::lsp::LspPosition { line, character },
         },
         severity: Some(1),
         code: Some(json!("TS6133")),

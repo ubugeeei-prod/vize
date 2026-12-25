@@ -8,15 +8,15 @@ on:
       - .x/ci/workflows/07-declaration-products/scripts/**
       - next/l2/src/query/script/assignments.rs
       - next/l2/src/query/script/assignments/**
-      - typechecker/typechecker/src/corsa_bridge/vue_document.rs
-      - typechecker/typechecker/src/corsa_bridge/vue_document/ambient_diagnostics.rs
-      - typechecker/typechecker/src/corsa_bridge/bridge/initial_diagnostics.rs
-      - typechecker/typechecker/src/lsp_client/diagnostics.rs
-      - typechecker/typechecker/src/lsp_client/diagnostics/ambient.rs
-      - typechecker/typechecker/src/lsp_client/initial_diagnostics.rs
-      - typechecker/typechecker/src/lsp_client/initial_diagnostics/ambient_world.rs
-      - typechecker/typechecker/src/lsp_client/tracked_documents.rs
-      - typechecker/typechecker/src/lsp_client/tracked_documents/**
+      - typechecker/session/src/corsa_bridge/vue_document.rs
+      - typechecker/session/src/corsa_bridge/vue_document/ambient_diagnostics.rs
+      - typechecker/session/src/corsa_bridge/bridge/initial_diagnostics.rs
+      - typechecker/client/src/lsp_client/diagnostics.rs
+      - typechecker/client/src/lsp_client/diagnostics/ambient.rs
+      - typechecker/client/src/lsp_client/initial_diagnostics.rs
+      - typechecker/client/src/lsp_client/initial_diagnostics/ambient_world.rs
+      - typechecker/client/src/lsp_client/tracked_documents.rs
+      - typechecker/client/src/lsp_client/tracked_documents/**
       - language_tools/server/src/ide/diagnostics/corsa/ambient_project*
       - language_tools/server/src/ide/diagnostics/corsa/ambient_project/**
       - language_tools/server/src/server/state/global_components/editor_options/ambient.rs

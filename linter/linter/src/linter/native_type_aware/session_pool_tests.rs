@@ -122,13 +122,7 @@ fn corsa_path() -> Option<PathBuf> {
     let stable = repo
         .join("node_modules")
         .join("@typescript")
-        .join(
-            cstr!(
-                "typescript-{}",
-                vize_carton::corsa_resolver::platform_suffix()
-            )
-            .as_str(),
-        )
+        .join(cstr!("typescript-{}", vize_corsa::resolver::platform_suffix()).as_str())
         .join("lib")
         .join(cstr!("tsc{}", std::env::consts::EXE_SUFFIX).as_str());
     stable.is_file().then_some(stable)

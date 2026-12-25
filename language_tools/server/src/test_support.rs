@@ -26,8 +26,8 @@ pub(crate) fn tsgo() -> Option<std::path::PathBuf> {
             let workspace = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
                 .parent()
                 .and_then(std::path::Path::parent);
-            vize_carton::corsa_resolver::resolve_corsa_executable(
-                vize_carton::corsa_resolver::CorsaResolveRequest {
+            vize_corsa::resolver::resolve_corsa_executable(
+                vize_corsa::resolver::CorsaResolveRequest {
                     project_root: workspace,
                     ..Default::default()
                 },

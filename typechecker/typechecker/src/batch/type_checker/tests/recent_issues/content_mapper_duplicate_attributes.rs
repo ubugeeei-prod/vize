@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use crate::batch::generate_vue_content_mapper_transform;
+use vize_content_mapper_typechecker::generate_vue_content_mapper_transform;
 
 #[test]
 fn content_mapper_isolates_duplicate_class_and_style_attribute_probes() {

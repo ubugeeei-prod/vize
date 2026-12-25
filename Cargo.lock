@@ -1005,6 +1005,7 @@ dependencies = [
  "vize_atelier_core",
  "vize_carton",
  "vize_compiler_ssr",
+ "vize_corsa",
  "vize_ir_l1",
  "vize_ir_l1_to_l2",
  "vize_ir_l2",
@@ -4485,6 +4486,8 @@ dependencies = [
  "vize_compiler_emitter",
  "vize_compiler_vapor",
  "vize_compiler_vdom",
+ "vize_content_mapper_typechecker",
+ "vize_corsa",
  "vize_doctor",
  "vize_formatter",
  "vize_gallery",
@@ -4503,6 +4506,7 @@ dependencies = [
  "vize_shared_lib",
  "vize_tui",
  "vize_typechecker",
+ "vize_typechecker_session",
 ]
 
 [[package]]
@@ -4689,6 +4693,45 @@ dependencies = [
 ]
 
 [[package]]
+name = "vize_content_mapper_typechecker"
+version = "0.474.0"
+dependencies = [
+ "memchr",
+ "oxc_allocator",
+ "oxc_span",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "vize_atelier_core",
+ "vize_carton",
+ "vize_corsa",
+ "vize_oxc_parser",
+ "vize_compiler_sfc",
+ "vize_shared_lib",
+ "vize_typechecker_config",
+ "vize_typechecker_generator",
+ "vize_typechecker_projector",
+]
+
+[[package]]
+name = "vize_corsa"
+version = "0.474.0"
+dependencies = [
+ "corsa",
+ "insta",
+ "lsp-types 0.97.0",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "thiserror 2.0.21",
+ "tracing",
+ "vize_carton",
+ "vize_shared_lib",
+ "walkdir",
+]
+
+[[package]]
 name = "vize_doctor"
 version = "0.474.0"
 dependencies = [
@@ -4737,6 +4780,7 @@ dependencies = [
  "vize_compiler_ssr",
  "vize_compiler_vapor",
  "vize_compiler_vdom",
+ "vize_content_mapper_typechecker",
  "vize_formatter",
  "vize_gallery",
  "vize_inspector",
@@ -5002,6 +5046,8 @@ dependencies = [
  "tracing-subscriber",
  "vize_ast",
  "vize_carton",
+ "vize_content_mapper_typechecker",
+ "vize_corsa",
  "vize_formatter",
  "vize_gallery",
  "vize_incremental",
@@ -5016,6 +5062,7 @@ dependencies = [
  "vize_compiler_sfc",
  "vize_shared_lib",
  "vize_typechecker",
+ "vize_typechecker_session",
 ]
 
 [[package]]
@@ -5083,6 +5130,7 @@ dependencies = [
  "vize_ast",
  "vize_carton",
  "vize_compiler_emitter",
+ "vize_corsa",
  "vize_formatter",
  "vize_ir_l1",
  "vize_ir_l1_to_l2",
@@ -5095,7 +5143,8 @@ dependencies = [
  "vize_semantic",
  "vize_compiler_sfc",
  "vize_shared_lib",
- "vize_typechecker",
+ "vize_typechecker_config",
+ "vize_typechecker_generator",
  "which",
 ]
 
@@ -5412,23 +5461,18 @@ name = "vize_typechecker"
 version = "0.474.0"
 dependencies = [
  "corsa",
- "corsa_lsp",
  "criterion",
- "dashmap 6.2.1",
  "davinci_harness",
  "davinci_test_support",
  "dirs",
- "futures",
  "glob",
  "insta",
  "junction",
  "libc",
- "lsp-types 0.97.0",
  "memchr",
  "oxc_allocator",
  "oxc_ast",
  "oxc_ast_visit",
- "oxc_diagnostics",
  "oxc_semantic",
  "oxc_sourcemap",
  "oxc_span",
@@ -5438,12 +5482,13 @@ dependencies = [
  "serde_json",
  "sha2",
  "tempfile",
- "thiserror 2.0.21",
  "tracing",
  "vize_ast",
  "vize_atelier_core",
  "vize_carton",
  "vize_compiler_emitter",
+ "vize_content_mapper_typechecker",
+ "vize_corsa",
  "vize_ir_l1",
  "vize_ir_l1_to_l2",
  "vize_ir_l2",
@@ -5453,8 +5498,152 @@ dependencies = [
  "vize_semantic",
  "vize_compiler_sfc",
  "vize_shared_lib",
+ "vize_typechecker_client",
+ "vize_typechecker_config",
+ "vize_typechecker_generator",
+ "vize_typechecker_projector",
  "walkdir",
  "xxhash-rust",
+]
+
+[[package]]
+name = "vize_typechecker_client"
+version = "0.474.0"
+dependencies = [
+ "corsa",
+ "corsa_lsp",
+ "davinci_test_support",
+ "dirs",
+ "futures",
+ "junction",
+ "lsp-types 0.97.0",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "tracing",
+ "vize_carton",
+ "vize_compiler_emitter",
+ "vize_corsa",
+ "vize_shared_lib",
+ "vize_typechecker",
+ "vize_typechecker_config",
+ "vize_typechecker_generator",
+ "vize_typechecker_session",
+ "walkdir",
+]
+
+[[package]]
+name = "vize_typechecker_config"
+version = "0.474.0"
+dependencies = [
+ "rayon",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "tracing",
+ "vize_carton",
+ "vize_corsa",
+ "vize_shared_lib",
+ "walkdir",
+]
+
+[[package]]
+name = "vize_typechecker_generator"
+version = "0.474.0"
+dependencies = [
+ "corsa",
+ "davinci_harness",
+ "davinci_test_support",
+ "insta",
+ "memchr",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_visit",
+ "oxc_diagnostics",
+ "oxc_semantic",
+ "oxc_span",
+ "oxc_syntax",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "vize_ast",
+ "vize_atelier_core",
+ "vize_carton",
+ "vize_corsa",
+ "vize_ir_l1",
+ "vize_ir_l1_to_l2",
+ "vize_ir_l2",
+ "vize_oxc_parser",
+ "vize_parser",
+ "vize_semantic",
+ "vize_compiler_sfc",
+ "vize_shared_lib",
+]
+
+[[package]]
+name = "vize_typechecker_projector"
+version = "0.474.0"
+dependencies = [
+ "memchr",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_visit",
+ "oxc_semantic",
+ "oxc_span",
+ "oxc_syntax",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "vize_ast",
+ "vize_atelier_core",
+ "vize_carton",
+ "vize_corsa",
+ "vize_ir_l1",
+ "vize_oxc_parser",
+ "vize_parser",
+ "vize_semantic",
+ "vize_compiler_sfc",
+ "vize_shared_lib",
+ "vize_typechecker_config",
+ "vize_typechecker_generator",
+ "xxhash-rust",
+]
+
+[[package]]
+name = "vize_typechecker_session"
+version = "0.474.0"
+dependencies = [
+ "corsa",
+ "davinci_test_support",
+ "futures",
+ "insta",
+ "libc",
+ "lsp-types 0.97.0",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_visit",
+ "oxc_span",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "tracing",
+ "vize_atelier_core",
+ "vize_carton",
+ "vize_compiler_emitter",
+ "vize_corsa",
+ "vize_ir_l1",
+ "vize_ir_l1_to_l2",
+ "vize_ir_l2",
+ "vize_oxc_parser",
+ "vize_compiler_sfc",
+ "vize_shared_lib",
+ "vize_typechecker",
+ "vize_typechecker_client",
+ "vize_typechecker_generator",
 ]
 
 [[package]]

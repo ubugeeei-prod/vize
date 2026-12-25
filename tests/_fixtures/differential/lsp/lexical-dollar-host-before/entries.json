@@ -47,21 +47,21 @@
       "gitEntryHex": ""
     },
     {
-      "path": "typechecker/typechecker/src/virtual_ts/scope/globals/instance.rs",
+      "path": "typechecker/generator/src/virtual_ts/scope/globals/instance.rs",
       "sha256": "7dccba0abfd1d0699ac3153a667da6618d900d5d4af6d12c70980a27d748488f",
       "body": "06-instance.rs.txt",
       "byteLength": 12534,
       "gitEntryHex": "31303036343420626c6f622065303239383336346666363737356632303763333930653761323831366236316365313266353666096372617465732f76697a655f63616e6f6e2f7372632f7669727475616c5f74732f73636f70652f676c6f62616c732f696e7374616e63652e727300"
     },
     {
-      "path": "typechecker/typechecker/src/virtual_ts/scope/globals/instance/tests.rs",
+      "path": "typechecker/generator/src/virtual_ts/scope/globals/instance/tests.rs",
       "sha256": "9297db7912cd70409c8081008c025ddaa7fe03cc8943f0f9fa639882f9a64c99",
       "body": "07-tests.rs.txt",
       "byteLength": 3770,
       "gitEntryHex": "31303036343420626c6f622062313635653434383764313165643064343833336265313033663133363530366633353333343830096372617465732f76697a655f63616e6f6e2f7372632f7669727475616c5f74732f73636f70652f676c6f62616c732f696e7374616e63652f74657374732e727300"
     },
     {
-      "path": "typechecker/typechecker/src/virtual_ts/scope/globals/instance/tests/lexical_scope.rs",
+      "path": "typechecker/generator/src/virtual_ts/scope/globals/instance/tests/lexical_scope.rs",
       "sha256": null,
       "body": null,
       "byteLength": null,

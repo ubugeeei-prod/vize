@@ -156,8 +156,8 @@ impl ReverseIndex {
     }
 
     /// Every indexed path with its bindings, own and shared alike.
-    #[cfg(test)]
-    pub(crate) fn flattened(
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn flattened(
         &self,
     ) -> std::collections::BTreeMap<PathBuf, std::collections::BTreeSet<PackageRouteKey>> {
         let mut flat = std::collections::BTreeMap::<_, std::collections::BTreeSet<_>>::new();

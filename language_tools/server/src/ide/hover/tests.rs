@@ -139,8 +139,8 @@ fn test_hover_builder() {
 #[cfg(feature = "native")]
 #[test]
 fn test_corsa_hover_is_decorated_for_editor_clients() {
-    let hover = HoverService::convert_lsp_hover(vize_typechecker::LspHover {
-        contents: vize_typechecker::LspHoverContents::String(
+    let hover = HoverService::convert_lsp_hover(vize_typechecker_session::LspHover {
+        contents: vize_typechecker_session::LspHoverContents::String(
             "(property) count: number".to_string(),
         ),
         range: None,

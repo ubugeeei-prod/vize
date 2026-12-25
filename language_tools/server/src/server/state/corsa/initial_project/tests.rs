@@ -1,5 +1,5 @@
 use super::*;
-use vize_typechecker::{CorsaBridgeConfig, CorsaBridgeError};
+use vize_typechecker_session::{CorsaBridgeConfig, CorsaBridgeError};
 
 #[test]
 fn source_admission_uses_real_resident_identity_and_original_environment_generation() {

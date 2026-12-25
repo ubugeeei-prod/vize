@@ -5,7 +5,7 @@ import { test } from "node:test";
 import ts from "typescript";
 
 const implementationUrl = new URL(
-  "../../typechecker/typechecker/src/virtual_ts/scope/component_events/inference_helpers.rs",
+  "../../typechecker/generator/src/virtual_ts/scope/component_events/inference_helpers.rs",
   import.meta.url,
 );
 const implementation = fs.readFileSync(implementationUrl, "utf8");
@@ -17,7 +17,7 @@ assert.equal(declaration[1], "../../helpers/declarations/emit-inference.d.ts.txt
 const helper = fs.readFileSync(new URL(declaration[1], implementationUrl), "utf8");
 const shared = fs.readFileSync(
   new URL(
-    "../../typechecker/typechecker/src/virtual_ts/component_prop_helpers.txt",
+    "../../typechecker/generator/src/virtual_ts/component_prop_helpers.txt",
     import.meta.url,
   ),
   "utf8",

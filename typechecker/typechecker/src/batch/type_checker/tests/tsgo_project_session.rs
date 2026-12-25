@@ -102,23 +102,6 @@ pub(super) fn corsa_type_mismatch_snapshot(
     result
 }
 
-pub(super) async fn test_project_session_is_available(
-    corsa_path: &Path,
-    project_root: &Path,
-) -> bool {
-    let config_wire = project_root.join("tsconfig.json").display().to_string();
-    let Some(session) =
-        spawn_test_project_session(corsa_path, project_root, config_wire.as_str()).await
-    else {
-        return false;
-    };
-    session
-        .close()
-        .await
-        .expect("test project session should close");
-    true
-}
-
 async fn spawn_test_project_session(
     corsa_path: &Path,
     project_root: &Path,

@@ -5,8 +5,7 @@
 
 use vize_shared_lib::pass::{PassDesc, PassFailure, PassObserver, Pipeline, run_pipeline};
 
-use crate::lower::Lowered;
-use vize_ir_l2::provenance::ProvenanceSink;
+use crate::lower::{CompiledSink, Lowered};
 
 use vize_ir_l2::analysis::pass_facts::L2Analyses;
 
@@ -25,7 +24,7 @@ const DOM_LEGACY_TRANSFORM: Pipeline = Pipeline::new(L2_STAGE, DOM_LEGACY_PASSES
 /// runs through the pass manager so the observer records that compatibility
 /// walk.
 pub fn run_dom_transform_with_profile<'a, O: PassObserver>(
-    lowered: &mut Lowered<'a, impl ProvenanceSink>,
+    lowered: &mut Lowered<'a, impl CompiledSink>,
     observer: &mut O,
     profile: TransformProfile,
 ) -> L2Analyses {
@@ -49,7 +48,7 @@ pub fn run_dom_transform_with_profile<'a, O: PassObserver>(
 }
 
 fn run_dom_legacy_transform<'a, O: PassObserver>(
-    lowered: &mut Lowered<'a, impl ProvenanceSink>,
+    lowered: &mut Lowered<'a, impl CompiledSink>,
     observer: &mut O,
     facts: &mut L2Analyses,
 ) {

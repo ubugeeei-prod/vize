@@ -27605,7 +27605,7 @@
       "diagnosticCodeSelectors": "negotiated",
       "legacyPayload": "byte-identical-without-capability",
       "evidenceCandidates": [
-        "typechecker/typechecker/src/batch/virtual_project/content_mapper/protocol.rs",
+        "content_mapper/typechecker/src/transform/protocol.rs",
         "cli/vize/src/commands/content_mapper/dispatch/wire.rs"
       ]
     },
@@ -28371,8 +28371,8 @@
         "id": "Hover",
         "issues": [13018],
         "evidenceCandidates": [
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/span_features.rs",
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/tests/protocol.rs"
+          "content_mapper/typechecker/src/transform/span_features.rs",
+          "content_mapper/typechecker/src/transform/tests/protocol.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
         "candidateSource": "c6e6215128fb61301bdcd6a1cae74b2b49d71439",
@@ -28393,10 +28393,10 @@
             "artifact": "test-cases-rust-typechecker-1",
             "digest": "sha256:f83a4837d828129bbe4f3eff6bf1b54fdfe1fa3e7b3a3c6c43ffa826b40e9abb",
             "cases": [
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
             ],
             "log": null
           }
@@ -28407,8 +28407,8 @@
         "id": "SignatureHelp",
         "issues": [13018],
         "evidenceCandidates": [
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/span_features.rs",
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/tests/protocol.rs"
+          "content_mapper/typechecker/src/transform/span_features.rs",
+          "content_mapper/typechecker/src/transform/tests/protocol.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
         "candidateSource": "c6e6215128fb61301bdcd6a1cae74b2b49d71439",
@@ -28429,10 +28429,10 @@
             "artifact": "test-cases-rust-typechecker-1",
             "digest": "sha256:f83a4837d828129bbe4f3eff6bf1b54fdfe1fa3e7b3a3c6c43ffa826b40e9abb",
             "cases": [
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
             ],
             "log": null
           }
@@ -28443,8 +28443,8 @@
         "id": "Completion",
         "issues": [13018],
         "evidenceCandidates": [
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/span_features.rs",
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/tests/protocol.rs"
+          "content_mapper/typechecker/src/transform/span_features.rs",
+          "content_mapper/typechecker/src/transform/tests/protocol.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
         "candidateSource": "c6e6215128fb61301bdcd6a1cae74b2b49d71439",
@@ -28465,10 +28465,10 @@
             "artifact": "test-cases-rust-typechecker-1",
             "digest": "sha256:f83a4837d828129bbe4f3eff6bf1b54fdfe1fa3e7b3a3c6c43ffa826b40e9abb",
             "cases": [
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
             ],
             "log": null
           }
@@ -28479,8 +28479,8 @@
         "id": "Definition",
         "issues": [13018],
         "evidenceCandidates": [
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/span_features.rs",
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/tests/protocol.rs"
+          "content_mapper/typechecker/src/transform/span_features.rs",
+          "content_mapper/typechecker/src/transform/tests/protocol.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
         "candidateSource": "c6e6215128fb61301bdcd6a1cae74b2b49d71439",
@@ -28501,10 +28501,10 @@
             "artifact": "test-cases-rust-typechecker-1",
             "digest": "sha256:f83a4837d828129bbe4f3eff6bf1b54fdfe1fa3e7b3a3c6c43ffa826b40e9abb",
             "cases": [
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
             ],
             "log": null
           }
@@ -28515,8 +28515,8 @@
         "id": "TypeDefinition",
         "issues": [13018],
         "evidenceCandidates": [
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/span_features.rs",
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/tests/protocol.rs"
+          "content_mapper/typechecker/src/transform/span_features.rs",
+          "content_mapper/typechecker/src/transform/tests/protocol.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
         "candidateSource": "c6e6215128fb61301bdcd6a1cae74b2b49d71439",
@@ -28537,10 +28537,10 @@
             "artifact": "test-cases-rust-typechecker-1",
             "digest": "sha256:f83a4837d828129bbe4f3eff6bf1b54fdfe1fa3e7b3a3c6c43ffa826b40e9abb",
             "cases": [
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
             ],
             "log": null
           }
@@ -28551,8 +28551,8 @@
         "id": "Implementation",
         "issues": [13018],
         "evidenceCandidates": [
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/span_features.rs",
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/tests/protocol.rs"
+          "content_mapper/typechecker/src/transform/span_features.rs",
+          "content_mapper/typechecker/src/transform/tests/protocol.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
         "candidateSource": "c6e6215128fb61301bdcd6a1cae74b2b49d71439",
@@ -28573,10 +28573,10 @@
             "artifact": "test-cases-rust-typechecker-1",
             "digest": "sha256:f83a4837d828129bbe4f3eff6bf1b54fdfe1fa3e7b3a3c6c43ffa826b40e9abb",
             "cases": [
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
             ],
             "log": null
           }
@@ -28587,8 +28587,8 @@
         "id": "References",
         "issues": [13018],
         "evidenceCandidates": [
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/span_features.rs",
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/tests/protocol.rs"
+          "content_mapper/typechecker/src/transform/span_features.rs",
+          "content_mapper/typechecker/src/transform/tests/protocol.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
         "candidateSource": "c6e6215128fb61301bdcd6a1cae74b2b49d71439",
@@ -28609,10 +28609,10 @@
             "artifact": "test-cases-rust-typechecker-1",
             "digest": "sha256:f83a4837d828129bbe4f3eff6bf1b54fdfe1fa3e7b3a3c6c43ffa826b40e9abb",
             "cases": [
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
             ],
             "log": null
           }
@@ -28623,8 +28623,8 @@
         "id": "DocumentHighlights",
         "issues": [13018],
         "evidenceCandidates": [
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/span_features.rs",
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/tests/protocol.rs"
+          "content_mapper/typechecker/src/transform/span_features.rs",
+          "content_mapper/typechecker/src/transform/tests/protocol.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
         "candidateSource": "c6e6215128fb61301bdcd6a1cae74b2b49d71439",
@@ -28645,10 +28645,10 @@
             "artifact": "test-cases-rust-typechecker-1",
             "digest": "sha256:f83a4837d828129bbe4f3eff6bf1b54fdfe1fa3e7b3a3c6c43ffa826b40e9abb",
             "cases": [
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
             ],
             "log": null
           }
@@ -28659,8 +28659,8 @@
         "id": "Rename",
         "issues": [13018],
         "evidenceCandidates": [
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/span_features.rs",
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/tests/protocol.rs"
+          "content_mapper/typechecker/src/transform/span_features.rs",
+          "content_mapper/typechecker/src/transform/tests/protocol.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
         "candidateSource": "c6e6215128fb61301bdcd6a1cae74b2b49d71439",
@@ -28681,10 +28681,10 @@
             "artifact": "test-cases-rust-typechecker-1",
             "digest": "sha256:f83a4837d828129bbe4f3eff6bf1b54fdfe1fa3e7b3a3c6c43ffa826b40e9abb",
             "cases": [
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
             ],
             "log": null
           }
@@ -28695,8 +28695,8 @@
         "id": "CallHierarchy",
         "issues": [13018],
         "evidenceCandidates": [
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/span_features.rs",
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/tests/protocol.rs"
+          "content_mapper/typechecker/src/transform/span_features.rs",
+          "content_mapper/typechecker/src/transform/tests/protocol.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
         "candidateSource": "c6e6215128fb61301bdcd6a1cae74b2b49d71439",
@@ -28717,10 +28717,10 @@
             "artifact": "test-cases-rust-typechecker-1",
             "digest": "sha256:f83a4837d828129bbe4f3eff6bf1b54fdfe1fa3e7b3a3c6c43ffa826b40e9abb",
             "cases": [
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
             ],
             "log": null
           }
@@ -28731,8 +28731,8 @@
         "id": "CodeActions",
         "issues": [13018],
         "evidenceCandidates": [
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/span_features.rs",
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/tests/protocol.rs"
+          "content_mapper/typechecker/src/transform/span_features.rs",
+          "content_mapper/typechecker/src/transform/tests/protocol.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
         "candidateSource": "c6e6215128fb61301bdcd6a1cae74b2b49d71439",
@@ -28753,10 +28753,10 @@
             "artifact": "test-cases-rust-typechecker-1",
             "digest": "sha256:f83a4837d828129bbe4f3eff6bf1b54fdfe1fa3e7b3a3c6c43ffa826b40e9abb",
             "cases": [
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
             ],
             "log": null
           }
@@ -28767,8 +28767,8 @@
         "id": "Formatting",
         "issues": [13018],
         "evidenceCandidates": [
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/span_features.rs",
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/tests/protocol.rs"
+          "content_mapper/typechecker/src/transform/span_features.rs",
+          "content_mapper/typechecker/src/transform/tests/protocol.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
         "candidateSource": "c6e6215128fb61301bdcd6a1cae74b2b49d71439",
@@ -28789,10 +28789,10 @@
             "artifact": "test-cases-rust-typechecker-1",
             "digest": "sha256:f83a4837d828129bbe4f3eff6bf1b54fdfe1fa3e7b3a3c6c43ffa826b40e9abb",
             "cases": [
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
             ],
             "log": null
           }
@@ -28803,8 +28803,8 @@
         "id": "InlayHints",
         "issues": [13018],
         "evidenceCandidates": [
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/span_features.rs",
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/tests/protocol.rs"
+          "content_mapper/typechecker/src/transform/span_features.rs",
+          "content_mapper/typechecker/src/transform/tests/protocol.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
         "candidateSource": "c6e6215128fb61301bdcd6a1cae74b2b49d71439",
@@ -28825,10 +28825,10 @@
             "artifact": "test-cases-rust-typechecker-1",
             "digest": "sha256:f83a4837d828129bbe4f3eff6bf1b54fdfe1fa3e7b3a3c6c43ffa826b40e9abb",
             "cases": [
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
             ],
             "log": null
           }
@@ -28839,8 +28839,8 @@
         "id": "SemanticTokens",
         "issues": [13018],
         "evidenceCandidates": [
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/span_features.rs",
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/tests/protocol.rs"
+          "content_mapper/typechecker/src/transform/span_features.rs",
+          "content_mapper/typechecker/src/transform/tests/protocol.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
         "candidateSource": "c6e6215128fb61301bdcd6a1cae74b2b49d71439",
@@ -28861,10 +28861,10 @@
             "artifact": "test-cases-rust-typechecker-1",
             "digest": "sha256:f83a4837d828129bbe4f3eff6bf1b54fdfe1fa3e7b3a3c6c43ffa826b40e9abb",
             "cases": [
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
             ],
             "log": null
           }
@@ -28875,8 +28875,8 @@
         "id": "FoldingRanges",
         "issues": [13018],
         "evidenceCandidates": [
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/span_features.rs",
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/tests/protocol.rs"
+          "content_mapper/typechecker/src/transform/span_features.rs",
+          "content_mapper/typechecker/src/transform/tests/protocol.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
         "candidateSource": "c6e6215128fb61301bdcd6a1cae74b2b49d71439",
@@ -28897,10 +28897,10 @@
             "artifact": "test-cases-rust-typechecker-1",
             "digest": "sha256:f83a4837d828129bbe4f3eff6bf1b54fdfe1fa3e7b3a3c6c43ffa826b40e9abb",
             "cases": [
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
             ],
             "log": null
           }
@@ -28911,8 +28911,8 @@
         "id": "SelectionRanges",
         "issues": [13018],
         "evidenceCandidates": [
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/span_features.rs",
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/tests/protocol.rs"
+          "content_mapper/typechecker/src/transform/span_features.rs",
+          "content_mapper/typechecker/src/transform/tests/protocol.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
         "candidateSource": "c6e6215128fb61301bdcd6a1cae74b2b49d71439",
@@ -28933,10 +28933,10 @@
             "artifact": "test-cases-rust-typechecker-1",
             "digest": "sha256:f83a4837d828129bbe4f3eff6bf1b54fdfe1fa3e7b3a3c6c43ffa826b40e9abb",
             "cases": [
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
             ],
             "log": null
           }
@@ -28947,8 +28947,8 @@
         "id": "LinkedEditing",
         "issues": [13018],
         "evidenceCandidates": [
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/span_features.rs",
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/tests/protocol.rs"
+          "content_mapper/typechecker/src/transform/span_features.rs",
+          "content_mapper/typechecker/src/transform/tests/protocol.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
         "candidateSource": "c6e6215128fb61301bdcd6a1cae74b2b49d71439",
@@ -28969,10 +28969,10 @@
             "artifact": "test-cases-rust-typechecker-1",
             "digest": "sha256:f83a4837d828129bbe4f3eff6bf1b54fdfe1fa3e7b3a3c6c43ffa826b40e9abb",
             "cases": [
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
             ],
             "log": null
           }
@@ -28983,8 +28983,8 @@
         "id": "AutoInsert",
         "issues": [13018],
         "evidenceCandidates": [
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/span_features.rs",
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/tests/protocol.rs"
+          "content_mapper/typechecker/src/transform/span_features.rs",
+          "content_mapper/typechecker/src/transform/tests/protocol.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
         "candidateSource": "c6e6215128fb61301bdcd6a1cae74b2b49d71439",
@@ -29005,10 +29005,10 @@
             "artifact": "test-cases-rust-typechecker-1",
             "digest": "sha256:f83a4837d828129bbe4f3eff6bf1b54fdfe1fa3e7b3a3c6c43ffa826b40e9abb",
             "cases": [
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
             ],
             "log": null
           }
@@ -29019,8 +29019,8 @@
         "id": "DocumentSymbols",
         "issues": [13018],
         "evidenceCandidates": [
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/span_features.rs",
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/tests/protocol.rs"
+          "content_mapper/typechecker/src/transform/span_features.rs",
+          "content_mapper/typechecker/src/transform/tests/protocol.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
         "candidateSource": "c6e6215128fb61301bdcd6a1cae74b2b49d71439",
@@ -29041,10 +29041,10 @@
             "artifact": "test-cases-rust-typechecker-1",
             "digest": "sha256:f83a4837d828129bbe4f3eff6bf1b54fdfe1fa3e7b3a3c6c43ffa826b40e9abb",
             "cases": [
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
             ],
             "log": null
           }
@@ -29055,8 +29055,8 @@
         "id": "CodeLens",
         "issues": [13018],
         "evidenceCandidates": [
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/span_features.rs",
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/tests/protocol.rs"
+          "content_mapper/typechecker/src/transform/span_features.rs",
+          "content_mapper/typechecker/src/transform/tests/protocol.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
         "candidateSource": "c6e6215128fb61301bdcd6a1cae74b2b49d71439",
@@ -29077,10 +29077,10 @@
             "artifact": "test-cases-rust-typechecker-1",
             "digest": "sha256:f83a4837d828129bbe4f3eff6bf1b54fdfe1fa3e7b3a3c6c43ffa826b40e9abb",
             "cases": [
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
-              "vize_typechecker batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::protocol_v1_feature_constants_match_the_pinned_upstream_shape",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::feature_masks_have_positive_and_negative_bit_oracles",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::emits_protocol_v1_spans_with_honest_features_and_without_forbidden_overlaps",
+              "vize_canon batch::virtual_project::content_mapper::tests::protocol::transform_declares_its_virtual_extension_on_every_response"
             ],
             "log": null
           }
@@ -29180,7 +29180,7 @@
         "requirement": "Suppression is selected by authored ownership and never widens to a generated range.",
         "issues": [6258],
         "evidenceCandidates": [
-          "typechecker/typechecker/src/batch/virtual_project/content_mapper/directives.rs",
+          "content_mapper/typechecker/src/transform/directives.rs",
           "cli/vize/src/commands/content_mapper/dispatch/wire.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
@@ -29418,7 +29418,7 @@
             "digest": "sha256:ad387f4767c75900dbb9ea03a4583f8e59a6385a74099dcf2a12d0c9f2c4646d",
             "cases": [],
             "log": {
-              "command": "bun test cli/npm/vize/tests/content-mapper-bun.test.ts",
+              "command": "bun test npm/cli/tests/content-mapper-bun.test.ts",
               "environment": {},
               "cases": ["Bun preserves negotiated content mapper capability arguments"]
             }

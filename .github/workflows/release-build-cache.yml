@@ -14,10 +14,17 @@ on:
       - "rust-toolchain.toml"
       - ".cargo/**"
       - shared/carton/**
+      - shared/corsa/**
       - shared/incremental/**
       - shared/shared_lib/**
       - shared/shared_lib_derive/**
       - compiler/**
+      - content_mapper/typechecker/**
+      - typechecker/client/**
+      - typechecker/config/**
+      - typechecker/generator/**
+      - typechecker/projector/**
+      - typechecker/session/**
       - typechecker/typechecker/**
       - linter/linter/**
       - formatter/formatter/**
@@ -39,10 +46,17 @@ on:
       - ".x/support/github/build-napi-package.ts"
       - ".x/support/github/clean-node-binaries.ts"
       - "!shared/carton/**/tests/**"
+      - "!shared/corsa/**/tests/**"
       - "!shared/incremental/**/tests/**"
       - "!shared/shared_lib/**/tests/**"
       - "!shared/shared_lib_derive/**/tests/**"
       - "!compiler/**/tests/**"
+      - "!content_mapper/typechecker/**/tests/**"
+      - "!typechecker/client/**/tests/**"
+      - "!typechecker/config/**/tests/**"
+      - "!typechecker/generator/**/tests/**"
+      - "!typechecker/projector/**/tests/**"
+      - "!typechecker/session/**/tests/**"
       - "!typechecker/typechecker/**/tests/**"
       - "!linter/linter/**/tests/**"
       - "!formatter/formatter/**/tests/**"
@@ -54,10 +68,17 @@ on:
       - "!ffi/ffi/**/tests/**"
       - "!cli/vize/**/tests/**"
       - "!shared/carton/**/src/**/tests.rs"
+      - "!shared/corsa/**/src/**/tests.rs"
       - "!shared/incremental/**/src/**/tests.rs"
       - "!shared/shared_lib/**/src/**/tests.rs"
       - "!shared/shared_lib_derive/**/src/**/tests.rs"
       - "!compiler/**/src/**/tests.rs"
+      - "!content_mapper/typechecker/**/src/**/tests.rs"
+      - "!typechecker/client/**/src/**/tests.rs"
+      - "!typechecker/config/**/src/**/tests.rs"
+      - "!typechecker/generator/**/src/**/tests.rs"
+      - "!typechecker/projector/**/src/**/tests.rs"
+      - "!typechecker/session/**/src/**/tests.rs"
       - "!typechecker/typechecker/**/src/**/tests.rs"
       - "!linter/linter/**/src/**/tests.rs"
       - "!formatter/formatter/**/src/**/tests.rs"
@@ -69,10 +90,17 @@ on:
       - "!ffi/ffi/**/src/**/tests.rs"
       - "!cli/vize/**/src/**/tests.rs"
       - "!shared/carton/**/src/**/tests/**"
+      - "!shared/corsa/**/src/**/tests/**"
       - "!shared/incremental/**/src/**/tests/**"
       - "!shared/shared_lib/**/src/**/tests/**"
       - "!shared/shared_lib_derive/**/src/**/tests/**"
       - "!compiler/**/src/**/tests/**"
+      - "!content_mapper/typechecker/**/src/**/tests/**"
+      - "!typechecker/client/**/src/**/tests/**"
+      - "!typechecker/config/**/src/**/tests/**"
+      - "!typechecker/generator/**/src/**/tests/**"
+      - "!typechecker/projector/**/src/**/tests/**"
+      - "!typechecker/session/**/src/**/tests/**"
       - "!typechecker/typechecker/**/src/**/tests/**"
       - "!linter/linter/**/src/**/tests/**"
       - "!formatter/formatter/**/src/**/tests/**"
@@ -84,10 +112,17 @@ on:
       - "!ffi/ffi/**/src/**/tests/**"
       - "!cli/vize/**/src/**/tests/**"
       - "!shared/carton/**/src/**/snapshots/**"
+      - "!shared/corsa/**/src/**/snapshots/**"
       - "!shared/incremental/**/src/**/snapshots/**"
       - "!shared/shared_lib/**/src/**/snapshots/**"
       - "!shared/shared_lib_derive/**/src/**/snapshots/**"
       - "!compiler/**/src/**/snapshots/**"
+      - "!content_mapper/typechecker/**/src/**/snapshots/**"
+      - "!typechecker/client/**/src/**/snapshots/**"
+      - "!typechecker/config/**/src/**/snapshots/**"
+      - "!typechecker/generator/**/src/**/snapshots/**"
+      - "!typechecker/projector/**/src/**/snapshots/**"
+      - "!typechecker/session/**/src/**/snapshots/**"
       - "!typechecker/typechecker/**/src/**/snapshots/**"
       - "!linter/linter/**/src/**/snapshots/**"
       - "!formatter/formatter/**/src/**/snapshots/**"
@@ -99,10 +134,17 @@ on:
       - "!ffi/ffi/**/src/**/snapshots/**"
       - "!cli/vize/**/src/**/snapshots/**"
       - shared/carton/**/tests/_fixtures/**
+      - shared/corsa/**/tests/_fixtures/**
       - shared/incremental/**/tests/_fixtures/**
       - shared/shared_lib/**/tests/_fixtures/**
       - shared/shared_lib_derive/**/tests/_fixtures/**
       - compiler/**/tests/_fixtures/**
+      - content_mapper/typechecker/**/tests/_fixtures/**
+      - typechecker/client/**/tests/_fixtures/**
+      - typechecker/config/**/tests/_fixtures/**
+      - typechecker/generator/**/tests/_fixtures/**
+      - typechecker/projector/**/tests/_fixtures/**
+      - typechecker/session/**/tests/_fixtures/**
       - typechecker/typechecker/**/tests/_fixtures/**
       - linter/linter/**/tests/_fixtures/**
       - formatter/formatter/**/tests/_fixtures/**
@@ -114,10 +156,17 @@ on:
       - ffi/ffi/**/tests/_fixtures/**
       - cli/vize/**/tests/_fixtures/**
       - shared/carton/**/tests/fixtures/**
+      - shared/corsa/**/tests/fixtures/**
       - shared/incremental/**/tests/fixtures/**
       - shared/shared_lib/**/tests/fixtures/**
       - shared/shared_lib_derive/**/tests/fixtures/**
       - compiler/**/tests/fixtures/**
+      - content_mapper/typechecker/**/tests/fixtures/**
+      - typechecker/client/**/tests/fixtures/**
+      - typechecker/config/**/tests/fixtures/**
+      - typechecker/generator/**/tests/fixtures/**
+      - typechecker/projector/**/tests/fixtures/**
+      - typechecker/session/**/tests/fixtures/**
       - typechecker/typechecker/**/tests/fixtures/**
       - linter/linter/**/tests/fixtures/**
       - formatter/formatter/**/tests/fixtures/**
@@ -129,10 +178,17 @@ on:
       - ffi/ffi/**/tests/fixtures/**
       - cli/vize/**/tests/fixtures/**
       - shared/carton/**/tests/programs/**
+      - shared/corsa/**/tests/programs/**
       - shared/incremental/**/tests/programs/**
       - shared/shared_lib/**/tests/programs/**
       - shared/shared_lib_derive/**/tests/programs/**
       - compiler/**/tests/programs/**
+      - content_mapper/typechecker/**/tests/programs/**
+      - typechecker/client/**/tests/programs/**
+      - typechecker/config/**/tests/programs/**
+      - typechecker/generator/**/tests/programs/**
+      - typechecker/projector/**/tests/programs/**
+      - typechecker/session/**/tests/programs/**
       - typechecker/typechecker/**/tests/programs/**
       - linter/linter/**/tests/programs/**
       - formatter/formatter/**/tests/programs/**
@@ -144,10 +200,17 @@ on:
       - ffi/ffi/**/tests/programs/**
       - cli/vize/**/tests/programs/**
       - shared/carton/**/tests/snapshots/**
+      - shared/corsa/**/tests/snapshots/**
       - shared/incremental/**/tests/snapshots/**
       - shared/shared_lib/**/tests/snapshots/**
       - shared/shared_lib_derive/**/tests/snapshots/**
       - compiler/**/tests/snapshots/**
+      - content_mapper/typechecker/**/tests/snapshots/**
+      - typechecker/client/**/tests/snapshots/**
+      - typechecker/config/**/tests/snapshots/**
+      - typechecker/generator/**/tests/snapshots/**
+      - typechecker/projector/**/tests/snapshots/**
+      - typechecker/session/**/tests/snapshots/**
       - typechecker/typechecker/**/tests/snapshots/**
       - linter/linter/**/tests/snapshots/**
       - formatter/formatter/**/tests/snapshots/**

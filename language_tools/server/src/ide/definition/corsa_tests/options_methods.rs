@@ -39,8 +39,8 @@ fn options_method_definition_returns_one_complete_authored_target() {
             .documents
             .open(uri.clone(), source.into(), 1, "vue".into());
         state.update_virtual_docs(&uri, source);
-        let bridge = Arc::new(vize_typechecker::CorsaBridge::with_config(
-            vize_typechecker::CorsaBridgeConfig {
+        let bridge = Arc::new(vize_typechecker_session::CorsaBridge::with_config(
+            vize_typechecker_session::CorsaBridgeConfig {
                 corsa_path: Some(corsa_path),
                 working_dir: Some(dir.path().to_path_buf()),
                 timeout_ms: 30_000,

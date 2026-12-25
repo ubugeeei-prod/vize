@@ -10,7 +10,7 @@ use crate::support::vite_config;
 use super::lsp_process::{LspProcess, file_uri};
 use serde_json::{Value, json};
 use std::path::Path;
-use vize_carton::corsa_resolver::discover_corsa_in_ancestors;
+use vize_corsa::resolver::discover_corsa_in_ancestors;
 
 pub struct Fixture {
     _project: tempfile::TempDir,

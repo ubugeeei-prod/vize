@@ -173,9 +173,15 @@ export const canonCheckCrates = [
   "compiler/vdom",
   "inspector/inspector",
   "shared/carton",
+  "shared/corsa",
   "shared/shared_lib",
   "shared/shared_lib_derive",
   "tui/tui",
+  "content_mapper/typechecker",
+  "typechecker/client",
+  "typechecker/config",
+  "typechecker/generator",
+  "typechecker/projector",
   "typechecker/typechecker",
 ] as const;
 

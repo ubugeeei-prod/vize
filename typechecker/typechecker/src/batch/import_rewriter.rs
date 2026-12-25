@@ -14,19 +14,20 @@ mod authored_vue_ts;
 
 mod policy;
 
-mod collect;
-use collect::{
+use vize_typechecker_projector::import_syntax::collect::{
     ModuleSpecifierCollector, collect_specifier_occurrences, collect_specifier_spans,
     into_deduplicated_specifier_spans,
 };
 
 mod facts;
-pub(crate) use facts::ModuleSpecifierFactsCache;
+pub use facts::ModuleSpecifierFactsCache;
 
-mod empty_vue_stars;
 #[cfg(test)]
 pub(in crate::batch) use empty_vue_stars::apply_captured_empty_vue_stars;
 pub(in crate::batch) use empty_vue_stars::{EmptyVueStar, VueStarTarget, apply_captured_vue_stars};
+#[cfg(test)]
+use vize_typechecker_projector::import_syntax::collect;
+use vize_typechecker_projector::import_syntax::empty_vue_stars;
 
 mod star_capture;
 
@@ -39,26 +40,20 @@ pub(crate) use virtual_alias::VirtualAliasRewritePolicy;
 mod dts_rewrite;
 
 mod project_mirror;
-pub(crate) use dts_rewrite::declaration_module_path;
+pub use dts_rewrite::declaration_module_path;
 pub(in crate::batch) use project_mirror::VirtualProjectRewriteOptions;
 
-mod source_map;
-pub use source_map::{ImportSourceMap, OffsetAdjustment, RewriteResult};
+pub use vize_typechecker_generator::import_source_map::{
+    ImportSourceMap, OffsetAdjustment, RewriteResult,
+};
 
-mod specifier_span;
-pub(in crate::batch) use specifier_span::{ModuleSpecifierSpan, ModuleSpecifierSpans};
-
-mod jsdoc;
-pub(in crate::batch) use jsdoc::import_tag_literal;
 mod literal_rewrite;
 
-mod module_literals;
-pub(in crate::batch) use module_literals::ModuleLiterals;
-
 mod rewrite_syntax;
-use rewrite_syntax::parse_rewrite_syntax;
-pub(in crate::batch) use rewrite_syntax::{
-    ModuleRewriteSyntax, ReplacedLiterals, RewriteSyntaxMode, SyntaxRewrite,
+use vize_typechecker_projector::import_syntax::parse_rewrite_syntax;
+pub(in crate::batch) use vize_typechecker_projector::import_syntax::{
+    ModuleRewriteSyntax, ModuleSpecifierSpan, ModuleSpecifierSpans, ReplacedLiterals,
+    RewriteSyntaxMode, SyntaxRewrite,
 };
 
 #[cfg(test)]
@@ -353,7 +348,7 @@ impl ImportRewriter {
     }
 
     /// Classify an already collected module list without parsing it again.
-    pub(crate) fn relative_vue_specifiers(
+    pub fn relative_vue_specifiers(
         &self,
         module_specifiers: &[String],
         source_dir: Option<&Path>,
@@ -380,11 +375,7 @@ impl ImportRewriter {
 
     /// Every module specifier in `source`, in order, without filtering —
     /// the reachability pass (#3887) resolves them itself.
-    pub(crate) fn collect_all_specifiers(
-        &self,
-        source: &str,
-        source_type: SourceType,
-    ) -> Vec<String> {
+    pub fn collect_all_specifiers(&self, source: &str, source_type: SourceType) -> Vec<String> {
         let mut specifiers: Vec<String> = Vec::new();
         let mut seen = FxHashSet::default();
         for (_, _, path, _) in collect_specifier_spans(source, source_type) {

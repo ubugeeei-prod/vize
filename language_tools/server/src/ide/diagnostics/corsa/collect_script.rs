@@ -2,7 +2,7 @@
 
 use oxc_span::SourceType;
 use tower_lsp::lsp_types::Url;
-use vize_typechecker::{CorsaScriptVirtualDocumentRequest, CorsaVueVirtualDocumentOptions};
+use vize_typechecker_session::{CorsaScriptVirtualDocumentRequest, CorsaVueVirtualDocumentOptions};
 
 use super::super::{DiagnosticService, VirtualTsResult};
 use super::collect::{CollectFailure, classify};
@@ -125,8 +125,8 @@ mod tests {
             .parent()
             .and_then(std::path::Path::parent)
             .unwrap();
-        let Ok(corsa_path) = vize_carton::corsa_resolver::resolve_corsa_executable(
-            vize_carton::corsa_resolver::CorsaResolveRequest {
+        let Ok(corsa_path) = vize_corsa::resolver::resolve_corsa_executable(
+            vize_corsa::resolver::CorsaResolveRequest {
                 project_root: Some(workspace_root),
                 ..Default::default()
             },

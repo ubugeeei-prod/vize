@@ -22,7 +22,7 @@ use tower_lsp::lsp_types::{Position, Range};
 use vize_shared_lib::cstr;
 
 #[cfg(feature = "native")]
-use vize_typechecker::CorsaBridge;
+use vize_typechecker_session::CorsaBridge;
 
 use super::{HoverBuilder, HoverService};
 use crate::ide::{IdeContext, script_identifier};

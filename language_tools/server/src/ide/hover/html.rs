@@ -6,7 +6,7 @@
 use std::sync::Arc;
 
 use tower_lsp::lsp_types::{Hover, Position, Range, Url};
-use vize_typechecker::{CorsaBridge, LspHover};
+use vize_typechecker_session::{CorsaBridge, LspHover};
 
 use super::{HoverBuilder, HoverService};
 use crate::ide::IdeContext;

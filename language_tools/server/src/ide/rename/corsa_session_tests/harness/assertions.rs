@@ -6,7 +6,7 @@
 
 use tower_lsp::lsp_types::{PrepareRenameResponse, Range, Url, WorkspaceEdit};
 use vize_shared_lib::cstr;
-use vize_typechecker::CorsaBridge;
+use vize_typechecker_session::CorsaBridge;
 
 use super::super::super::canonical;
 use crate::ide::IdeContext;

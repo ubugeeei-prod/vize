@@ -3,10 +3,10 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-use vize_shared_lib::String as CompactString;
-use vize_typechecker::{
+use vize_content_mapper_typechecker::{
     ContentMapperProjectConfiguration, generate_vue_content_mapper_transform_with_project_context,
 };
+use vize_shared_lib::String as CompactString;
 
 use super::test_support::{
     exchange, frames, initialize_request, open_project_request, transform_request,

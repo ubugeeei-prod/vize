@@ -10,7 +10,7 @@ use super::{
 };
 use serde_json::{Value, json};
 use std::path::{Path, PathBuf};
-use vize_carton::corsa_resolver::discover_corsa_in_ancestors;
+use vize_corsa::resolver::discover_corsa_in_ancestors;
 
 const GUARD: &str = "<script setup lang=\"ts\">\nconst nativeGuard: number = 'wrong';\n</script>\n<template>{{ nativeGuard }}</template>\n";
 const TSCONFIG: &str = include_str!("../fixtures/content_mapper_project/tsconfig.json");

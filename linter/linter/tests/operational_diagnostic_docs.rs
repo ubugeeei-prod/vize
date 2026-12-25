@@ -283,8 +283,6 @@ fn documented_project_configuration_failure_precedes_runtime_and_is_reported_onc
         example(&page, "## Good\n"),
     )
     .unwrap();
-    let mut repaired = vize_typechecker::VirtualProject::new(&root).unwrap();
-    repaired.set_tsconfig_path(Some(tsconfig));
-    repaired.checked_config_chain_paths().unwrap();
-    assert!(repaired.unresolved_tsconfig_extends().is_empty());
+    let unresolved = vize_typechecker_config::unresolved_extends(&root, &tsconfig).unwrap();
+    assert!(unresolved.is_empty());
 }

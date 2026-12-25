@@ -4,7 +4,7 @@ use oxc_allocator::Allocator;
 use oxc_parser::Parser;
 use oxc_span::{GetSpan, SourceType};
 use vize_shared_lib::{String, cstr};
-use vize_typechecker::virtual_ts::{
+use vize_typechecker_generator::virtual_ts::{
     ProjectionFeatures, ProjectionMeta, ProjectionSpanKind, VizeMapping,
 };
 

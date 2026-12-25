@@ -38,7 +38,7 @@ fn lint(root: &Path, flags: &[&str]) -> (Option<i32>, Value) {
     let mut command = Command::new(env!("CARGO_BIN_EXE_vize"));
     command.current_dir(root).args(["lint", "--format", "json"]);
     command.args(flags).arg("App.vue");
-    for name in vize_carton::corsa_resolver::CORSA_ENV_VARS {
+    for name in vize_corsa::resolver::CORSA_ENV_VARS {
         command.env_remove(name);
     }
     let output = command.output().expect("real CLI process");

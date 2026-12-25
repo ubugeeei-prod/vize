@@ -37,8 +37,10 @@ fn observe(tsgo: &Path, root: &Path, input: &Value, identity: Value) -> Value {
             let source = std::fs::read_to_string(&path).unwrap();
             let producer = name.ends_with(".vue").then(|| {
                 let generated =
-                    vize_typechecker::generate_vue_content_mapper_transform(&path, &source)
-                        .unwrap();
+                    vize_content_mapper_typechecker::generate_vue_content_mapper_transform(
+                        &path, &source,
+                    )
+                    .unwrap();
                 json!({
                     "kind": "direct Rust content-mapper API observation",
                     "scope": "not claimed byte-identical to the native host packet",

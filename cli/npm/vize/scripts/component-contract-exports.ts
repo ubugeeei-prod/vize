@@ -49,12 +49,12 @@ export async function componentContractExports(root: string, pending: ReadonlyMa
   const canonical = readFileSync(
     path.join(
       root,
-      "typechecker/typechecker/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
+      "typechecker/generator/src/virtual_ts/helpers/declarations/component-checks.d.ts.txt",
     ),
     "utf8",
   );
   const emitter = readFileSync(
-    path.join(root, "typechecker/typechecker/src/virtual_ts/scope/component_slots.rs"),
+    path.join(root, "typechecker/generator/src/virtual_ts/scope/component_slots.rs"),
     "utf8",
   );
   const nav = /("  type \$NativeNavigationSlots[^\n]+"),/u.exec(emitter);

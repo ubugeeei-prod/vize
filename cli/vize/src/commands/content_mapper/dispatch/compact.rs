@@ -16,7 +16,7 @@
 //! `trivia_scan` says where trivia is; a projection it is unsure of is left
 //! as it is.
 
-use vize_typechecker::ContentMapperTransform;
+use vize_content_mapper_typechecker::ContentMapperTransform;
 
 use super::trivia_scan::{Comment, trivia};
 
@@ -52,7 +52,9 @@ const VERBATIM: usize = 0;
 /// range to the same authored range through one segment as through two, and
 /// only tells a mapped range from a synthesized one; the editor projection
 /// keeps the split, where features can differ.
-pub(super) fn join_verbatim_runs(spans: &mut Vec<vize_typechecker::ContentMapperSpan>) {
+pub(super) fn join_verbatim_runs(
+    spans: &mut Vec<vize_content_mapper_typechecker::ContentMapperSpan>,
+) {
     spans.dedup_by(|next, run| {
         let continues = run.0[4] == VERBATIM
             && next.0[4] == VERBATIM
@@ -96,7 +98,7 @@ pub(super) fn compact(transform: &mut ContentMapperTransform) {
 /// `None` when nothing changes or the text is not certainly understood.
 fn compacted(
     text: &str,
-    spans: &[vize_typechecker::ContentMapperSpan],
+    spans: &[vize_content_mapper_typechecker::ContentMapperSpan],
 ) -> Option<(vize_shared_lib::String, Vec<Kept>)> {
     let mut covered = covered_bytes(spans);
     let mut out = vize_shared_lib::String::with_capacity(text.len());
@@ -138,7 +140,7 @@ struct Covered {
     next_point: usize,
 }
 
-fn covered_bytes(spans: &[vize_typechecker::ContentMapperSpan]) -> Covered {
+fn covered_bytes(spans: &[vize_content_mapper_typechecker::ContentMapperSpan]) -> Covered {
     let mut ranges: Vec<(usize, usize)> = Vec::with_capacity(spans.len());
     let mut points = Vec::new();
     for span in spans {

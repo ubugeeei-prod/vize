@@ -74,7 +74,7 @@ export function isBareWorkspaceRoot(detection: ProjectDetection): boolean {
  * Package-manager detection.
  *
  * Deliberately mirrors `detect_package_manager` in
- * `typechecker/typechecker/src/batch/error.rs`, including the lockfile priority order
+ * `shared/corsa/src/error.rs`, including the lockfile priority order
  * and the `packageManager` prefix fallback. The Rust side suggests an install
  * command in its corsa-not-found message; if the two ever disagreed, a user
  * would be told to run `pnpm add` by one half of the toolchain and `npm install`

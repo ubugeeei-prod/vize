@@ -10,7 +10,7 @@ const subpaths = [
   "./virtual-ts-checker",
   "./virtual-ts-checker-strict",
 ];
-const nativeReferences = "typechecker/typechecker/src/virtual_ts/helpers/shared_types.rs";
+const nativeReferences = "typechecker/generator/src/virtual_ts/helpers/shared_types.rs";
 const output = "cli/vize/src/commands/content_mapper/helper-abi.json";
 
 /** Qualify the native consumer's complete SDK declaration closure at generation time. */
@@ -30,7 +30,7 @@ export function contentMapperHelperAbi(root: string, pending: ReadonlyMap<string
     read(
       path.join(
         root,
-        "typechecker/typechecker/src/virtual_ts/helpers/declarations/content-mapper-type-imports.d.ts.txt",
+        "typechecker/generator/src/virtual_ts/helpers/declarations/content-mapper-type-imports.d.ts.txt",
       ),
     ),
     ts.ScriptTarget.Latest,

@@ -32,6 +32,7 @@ davinci-differential = ["legacy-differential"]
 [dependencies]
 vize_compiler_emitter = { workspace = true }
 vize_carton.workspace = true
+vize_corsa.workspace = true
 # Internal crates
 vize_ast.workspace = true
 vize_parser.workspace = true
@@ -90,7 +91,8 @@ which.workspace = true
 rayon.workspace = true
 # Type-aware rules read the checker virtual TypeScript document (P4-5c).
 # `native` exposes the same tsconfig snapshot `vize check` uses for paths.
-vize_typechecker = { workspace = true, features = ["native"] }
+vize_typechecker_config = { workspace = true, features = ["native"] }
+vize_typechecker_generator = { workspace = true, features = ["native"] }
 
 [target.'cfg(all(not(target_arch = "wasm32"), unix))'.dependencies]
 # The session-store liveness probe (`kill(pid, 0)`); already linked through tempfile.

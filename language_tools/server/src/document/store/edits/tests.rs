@@ -7,7 +7,7 @@ use tower_lsp::lsp_types::{
 
 use super::super::DocumentStore;
 use crate::ide::diagnostics::{NativeDiagnostic, NativeFamily};
-use vize_typechecker::corsa_bridge::DiagnosticPhase;
+use vize_typechecker_session::corsa_bridge::DiagnosticPhase;
 
 fn uri() -> Url {
     Url::parse("file:///carried.vue").unwrap()

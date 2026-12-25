@@ -77,7 +77,7 @@ pub(super) const VUE_RUNTIME_CORE_STUB_PACKAGE_JSON: &str = r#"{
 pub(crate) const VUE_RUNTIME_CORE_STUB_TYPES: &str = r#"export interface ComponentCustomProps {}
 "#;
 
-pub(crate) const VUE_RUNTIME_DOM_STUB_TYPES: &str = r#"import type { ComponentCustomProps as RuntimeCoreComponentCustomProps } from "@vue/runtime-core";
+pub const VUE_RUNTIME_DOM_STUB_TYPES: &str = r#"import type { ComponentCustomProps as RuntimeCoreComponentCustomProps } from "@vue/runtime-core";
 
 export interface ComponentCustomProperties {}
 export type Slots = Readonly<Record<string, ((...args: any[]) => any) | undefined>>;

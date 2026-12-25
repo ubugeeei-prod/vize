@@ -17,7 +17,7 @@ use tower_lsp::lsp_types::CompletionItem;
 use tower_lsp::lsp_types::CompletionResponse;
 
 #[cfg(feature = "native")]
-use vize_typechecker::CorsaBridge;
+use vize_typechecker_session::CorsaBridge;
 
 #[cfg(feature = "native")]
 use super::service_corsa_template;

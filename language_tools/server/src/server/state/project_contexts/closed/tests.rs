@@ -41,7 +41,7 @@ fn every_open_document_protects_all_children_and_primary_remains_owned() {
         .contexts
         .lock()
         .insert(files.path().to_path_buf().into(), Arc::clone(&primary));
-    let primary_bridge = Arc::new(vize_typechecker::CorsaBridge::new());
+    let primary_bridge = Arc::new(vize_typechecker_session::CorsaBridge::new());
     *root.corsa_bridge.write() = Some(Arc::clone(&primary_bridge));
     open(
         &root,
@@ -82,7 +82,7 @@ fn detached_state_keeps_its_bridge_and_reopen_version_one_cannot_revive_old_stam
     open(&root, &a, "<template>before</template>");
     let old = root.document_project_state(&a).unwrap();
     let old_stamp = old.corsa_request_stamp();
-    let bridge = Arc::new(vize_typechecker::CorsaBridge::new());
+    let bridge = Arc::new(vize_typechecker_session::CorsaBridge::new());
     let weak_bridge = Arc::downgrade(&bridge);
     *old.corsa_bridge.write() = Some(bridge);
     root.documents.close(&a);

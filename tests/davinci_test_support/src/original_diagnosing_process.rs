@@ -64,12 +64,10 @@ pub fn runtime() -> PathBuf {
         "physical native laws cannot be disabled"
     );
     let explicit = std::env::var_os("CORSA_PATH");
-    vize_carton::corsa_resolver::resolve_corsa_executable(
-        vize_carton::corsa_resolver::CorsaResolveRequest {
-            explicit_path: explicit.as_deref().map(Path::new),
-            project_root: Some(Path::new(env!("CARGO_MANIFEST_DIR"))),
-        },
-    )
+    vize_corsa::resolver::resolve_corsa_executable(vize_corsa::resolver::CorsaResolveRequest {
+        explicit_path: explicit.as_deref().map(Path::new),
+        project_root: Some(Path::new(env!("CARGO_MANIFEST_DIR"))),
+    })
     .unwrap()
     .canonicalize()
     .unwrap()

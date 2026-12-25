@@ -2,7 +2,7 @@ use std::fs;
 use std::sync::Arc;
 
 use tower_lsp::lsp_types::Url;
-use vize_typechecker::{CorsaBridge, CorsaBridgeConfig};
+use vize_typechecker_session::{CorsaBridge, CorsaBridgeConfig};
 
 use super::{RenameService, authored_text, prepare_range, resolve_tsgo_binary};
 use crate::ide::IdeContext;

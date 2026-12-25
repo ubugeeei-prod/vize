@@ -54,7 +54,7 @@ export function sourceTests(
 }
 /** The existing Rust module filter also executes this explicit owned-read child. */
 export function initialReadTests(): string[] {
-  const base = "typechecker/typechecker/src/corsa_bridge/bridge/initial_diagnostics/tests";
+  const base = "typechecker/session/src/corsa_bridge/bridge/initial_diagnostics/tests";
   const prefix = "corsa_bridge::bridge::initial_diagnostics::tests::";
   return [
     ...sourceTests(base + ".rs", prefix),
@@ -65,24 +65,24 @@ function libraryExecution(capture: string, nativeSha: string): void {
   const groups = [
     [
       "storage",
-      "typechecker/typechecker/src/lsp_client/session_storage/tests.rs",
+      "typechecker/client/src/lsp_client/session_storage/tests.rs",
       "lsp_client::session_storage::tests::",
     ],
     [
       "close",
-      "typechecker/typechecker/src/lsp_client/session/close/tests.rs",
+      "typechecker/client/src/lsp_client/session/close/tests.rs",
       "lsp_client::session::close::tests::",
     ],
     [
       "logical",
-      "typechecker/typechecker/src/lsp_client/session/logical.rs",
+      "typechecker/client/src/lsp_client/session/logical.rs",
       "lsp_client::session::logical::tests::",
     ],
     ...(process.platform === "linux"
       ? [
           [
             "leases",
-            "typechecker/typechecker/src/corsa_bridge/bridge/initial_diagnostics/tests.rs",
+            "typechecker/session/src/corsa_bridge/bridge/initial_diagnostics/tests.rs",
             "corsa_bridge::bridge::initial_diagnostics::tests::",
           ],
         ]
@@ -119,7 +119,7 @@ function libraryExecution(capture: string, nativeSha: string): void {
       "corsa_bridge::vue_document::build::tests::windows_overlays::verbatim_windows_overlay_inputs_preserve_materialized_revision_bytes";
     assert.ok(
       sourceTests(
-        "typechecker/typechecker/src/corsa_bridge/vue_document/build/tests/windows_overlays.rs",
+        "typechecker/session/src/corsa_bridge/vue_document/build/tests/windows_overlays.rs",
         "corsa_bridge::vue_document::build::tests::windows_overlays::",
       ).includes(expected),
     );

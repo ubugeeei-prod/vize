@@ -8,7 +8,7 @@ const object = (value: unknown): Row => {
   return value as Row;
 };
 export const observer =
-  "typechecker/typechecker/src/lsp_client/editor_lsp/snapshot_source/tests/native_beta.rs";
+  "typechecker/client/src/lsp_client/editor_lsp/snapshot_source/tests/native_beta.rs";
 export const helper = observer.replace(/\.rs$/u, "/storage_authority.rs");
 export const input =
   "tests/_fixtures/differential/typechecker/logical-workspace-overlay-revision-11145/input.json";
@@ -130,7 +130,7 @@ export function sdk4CleanupFixture(version = "2.0.0-beta.4") {
     role: "after",
     sdkVersion: "7.1.0-beta",
     sdkSha256: f.context.sdkSha256,
-    observerSha256: "c2a0a798588d8210e4ce47f3e0e52f71eb6b333f5bf49f36ba3a49b6f62477bc",
+    observerSha256: "d9536f635416aad557eba637a33de9ddad7779612b1f20ed624beb7872dce3d6",
     observerDependencies: [
       { path: helper, sha256: "9bc79324540fd1b37f649f102fa2ed90a09aaf53eca1765f799cb6bc1fe88d40" },
     ],

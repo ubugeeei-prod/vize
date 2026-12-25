@@ -30,7 +30,7 @@ export type $ListenerArgs<
 
 const SHARED_LISTENER_CURRENT: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
-    "/src/virtual_ts/helpers/declarations/shared-listener-args.d.ts.txt"
+    "/../generator/src/virtual_ts/helpers/declarations/shared-listener-args.d.ts.txt"
 ));
 
 /// The asset as this layer recorded it, before the shared listener contract.

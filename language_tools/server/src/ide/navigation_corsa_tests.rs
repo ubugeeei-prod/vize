@@ -10,7 +10,7 @@ use std::fs;
 use std::sync::Arc;
 
 use tower_lsp::lsp_types::{GotoDefinitionResponse, Location, Url};
-use vize_typechecker::{CorsaBridge, CorsaBridgeConfig};
+use vize_typechecker_session::{CorsaBridge, CorsaBridgeConfig};
 
 use super::{DeclarationService, IdeContext, ImplementationService, TypeDefinitionService};
 use crate::server::ServerState;

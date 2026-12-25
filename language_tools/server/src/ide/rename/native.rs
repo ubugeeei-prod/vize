@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 use tower_lsp::lsp_types::{PrepareRenameResponse, WorkspaceEdit};
-use vize_typechecker::CorsaBridge;
+use vize_typechecker_session::CorsaBridge;
 
 use super::{
     ArtCursorPosition, BlockType, IdeContext, NativeRename, RenameService, canonical, corsa,

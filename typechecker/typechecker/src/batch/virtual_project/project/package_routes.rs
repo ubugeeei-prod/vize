@@ -279,7 +279,7 @@ impl VirtualProject {
     /// Reuse target discovery across the fixpoint of one immutable editor
     /// revision. A later revision starts with a fresh set so disk edits,
     /// deletions and config changes retain the normal registration semantics.
-    pub(crate) fn register_package_route_targets_with_visited(
+    pub fn register_package_route_targets_with_visited(
         &mut self,
         processed: &mut FxHashSet<PathBuf>,
     ) -> CorsaResult<()> {
@@ -388,28 +388,28 @@ impl VirtualProject {
             .unwrap_or_default()
     }
 
-    #[cfg(test)]
-    pub(crate) fn package_routes_snapshot(&self) -> Vec<crate::PackageRouteBinding> {
+    #[cfg(any(test, feature = "test-support"))]
+    pub fn package_routes_snapshot(&self) -> Vec<crate::PackageRouteBinding> {
         let mut bindings = self.package_routes.values().cloned().collect::<Vec<_>>();
         bindings.sort_by_key(crate::PackageRouteBinding::key);
         bindings
     }
 
-    pub(crate) fn finalize_package_routes(&mut self) -> CorsaResult<()> {
+    pub fn finalize_package_routes(&mut self) -> CorsaResult<()> {
         self.finalize_package_routes_with_imports(Self::finalize_module_imports)
     }
 
-    pub(crate) fn finalize_package_routes_with_imports(
+    pub fn finalize_package_routes_with_imports(
         &mut self,
         finalize_imports: impl FnOnce(&mut Self),
     ) -> CorsaResult<()> {
-        let shadow_phase = crate::corsa_bridge::preparation_trace::Phase::start(
+        let shadow_phase = vize_corsa::preparation_trace::Phase::start(
             "alias_routes_shadow_rebuild",
             self.package_routes.len(),
         );
         self.rebuild_package_shadows()?;
         shadow_phase.finish();
-        let imports_phase = crate::corsa_bridge::preparation_trace::Phase::start(
+        let imports_phase = vize_corsa::preparation_trace::Phase::start(
             "alias_routes_import_finalize",
             self.virtual_files.len(),
         );

@@ -176,7 +176,9 @@ void test("Glyph is a protected product root with one exact shrinking migration 
 void test("Patina is protected across its direct and inherited Canon legacy paths", () => {
   const value = fixture();
   for (const entry of initialGlyphProductAllowlist.entries) value.add(entry.from, entry.to);
-  value.add("vize_linter", "vize_typechecker", { target: 'cfg(not(target_arch = "wasm32"))' });
+  value.add("vize_linter", "vize_typechecker_generator", {
+    target: 'cfg(not(target_arch = "wasm32"))',
+  });
   for (const entry of initialPatinaProductAllowlist.entries) value.add(entry.from, entry.to);
   const products = combineProductAllowlists([
     initialGlyphProductAllowlist,
@@ -189,14 +191,14 @@ void test("Patina is protected across its direct and inherited Canon legacy path
   const report = inspectLevelDependencies(value.metadata, combined, products.roots);
   assertDependencyReport(report);
   assert.deepEqual(report.protectedProducts, ["vize_formatter", "vize_linter"]);
-  assert.equal(report.witnesses.filter(({ root }) => root === "vize_linter").length, 11);
+  assert.equal(report.witnesses.filter(({ root }) => root === "vize_linter").length, 10);
   assert.ok(
     report.witnesses.some(
       ({ root, edge, path: route }) =>
         root === "vize_linter" &&
-        edge.from === "vize_typechecker" &&
+        edge.from === "vize_typechecker_generator" &&
         edge.to === "vize_atelier_core" &&
-        route.join("/") === "vize_linter/vize_typechecker/vize_atelier_core",
+        route.join("/") === "vize_linter/vize_typechecker_generator/vize_atelier_core",
     ),
   );
 
@@ -217,9 +219,15 @@ void test("Patina is protected across its direct and inherited Canon legacy path
 
 void test("Canon and Maestro are protected across their direct and inherited legacy paths", () => {
   const value = fixture();
-  value.add("vize_linter", "vize_typechecker", { target: 'cfg(not(target_arch = "wasm32"))' });
+  value.add("vize_linter", "vize_typechecker_generator", {
+    target: 'cfg(not(target_arch = "wasm32"))',
+  });
+  value.add("vize_typechecker", "vize_typechecker_generator");
+  value.add("vize_typechecker", "vize_typechecker_projector");
   for (const product of [
     "vize_typechecker",
+    "vize_typechecker_generator",
+    "vize_typechecker_session",
     "vize_formatter",
     "vize_incremental",
     "vize_gallery",
@@ -245,7 +253,7 @@ void test("Canon and Maestro are protected across their direct and inherited leg
     "vize_typechecker",
   ]);
   const count = (root) => report.witnesses.filter((witness) => witness.root === root).length;
-  assert.deepEqual([count("vize_typechecker"), count("vize_language_server")], [6, 21]);
+  assert.deepEqual([count("vize_typechecker"), count("vize_language_server")], [16, 33]);
   assert.ok(
     report.witnesses.some(
       ({ root, path: route }) =>
@@ -254,15 +262,15 @@ void test("Canon and Maestro are protected across their direct and inherited leg
     ),
   );
 
-  value.add("vize_typechecker", "helper");
+  value.add("vize_typechecker_generator", "helper");
   value.add("helper", "vize_semantic_project");
   const expanded = inspectLevelDependencies(value.metadata, combined, products.roots);
   assert.deepEqual(
     expanded.unlisted.map(({ root, path: route }) => root + ":" + route.join("/")).sort(),
     [
-      "vize_language_server:vize_language_server/vize_typechecker/helper/vize_semantic_project",
-      "vize_linter:vize_linter/vize_typechecker/helper/vize_semantic_project",
-      "vize_typechecker:vize_typechecker/helper/vize_semantic_project",
+      "vize_language_server:vize_language_server/vize_typechecker_generator/helper/vize_semantic_project",
+      "vize_linter:vize_linter/vize_typechecker_generator/helper/vize_semantic_project",
+      "vize_typechecker:vize_typechecker/vize_typechecker_generator/helper/vize_semantic_project",
     ],
   );
   assert.throws(() => assertDependencyReport(expanded), /new protected-root-to-legacy/u);

@@ -71,7 +71,7 @@ export function qualifyNativeProjectRetirement({
         "--profile",
         "ci-opt",
         "-p",
-        "vize_typechecker",
+        "vize_typechecker_client",
         "--lib",
         TEST,
         "--config",

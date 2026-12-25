@@ -24,6 +24,7 @@ napi = [
   "dep:napi",
   "dep:napi-derive",
   "dep:vize",
+  "dep:vize_content_mapper_typechecker",
   "dep:vize_language_server",
   "dep:glob",
   "dep:rayon",
@@ -52,6 +53,7 @@ vize_formatter = { workspace = true, optional = true }
 vize_semantic = { workspace = true }
 vize_semantic_project = { workspace = true }
 vize_typechecker = { workspace = true }
+vize_content_mapper_typechecker = { workspace = true, optional = true }
 vize_inspector = { workspace = true }
 # P4-16 JS plugin SDK spike: the S2 page and the fact API a JS plugin reads.
 vize_ir_l3 = { workspace = true }

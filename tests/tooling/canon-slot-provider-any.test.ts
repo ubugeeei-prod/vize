@@ -26,7 +26,7 @@ function typedErrorSlots({ item }: $SlotPayload<ErrorProvider, 'default', new ()
 
 for (const variant of ["embedded", "shared", "published"] as const) {
   test(`${variant} slot payload retains declared and intrinsic error-any identities`, () => {
-    const helpers = path.join(root, "typechecker/typechecker/src/virtual_ts/helpers/declarations");
+    const helpers = path.join(root, "typechecker/generator/src/virtual_ts/helpers/declarations");
     let declarations: string;
     if (variant === "published") {
       const text = readFileSync(path.join(root, "cli/npm/vize/virtual-ts.d.ts"), "utf8");

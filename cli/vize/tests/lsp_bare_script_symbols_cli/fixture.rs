@@ -3,7 +3,7 @@ use crate::support::vite_config;
 use std::path::{Path, PathBuf};
 
 use serde_json::{Value, json};
-use vize_carton::corsa_resolver::discover_corsa_in_ancestors;
+use vize_corsa::resolver::discover_corsa_in_ancestors;
 
 use super::{TestResult, check, corsa_requirement};
 use super::{lsp_process::file_uri, reads, session::Session};

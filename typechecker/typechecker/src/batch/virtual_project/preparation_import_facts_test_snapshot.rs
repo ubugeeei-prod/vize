@@ -15,12 +15,12 @@ use std::path::PathBuf;
 use super::VirtualProject;
 
 #[derive(Debug, PartialEq, Eq)]
-pub(crate) struct PreparationImportFactsSnapshot {
+pub struct PreparationImportFactsSnapshot {
     pub(crate) files: BTreeMap<PathBuf, (PathBuf, String, String)>,
     pub(crate) original_contents: BTreeMap<PathBuf, vize_carton::String>,
     pre_rewrite_code: BTreeMap<PathBuf, vize_carton::String>,
     diagnostics: Vec<String>,
-    pub(crate) bindings: Vec<crate::PackageRouteBinding>,
+    pub bindings: Vec<crate::PackageRouteBinding>,
     pub(crate) edges: BTreeMap<PathBuf, BTreeSet<PathBuf>>,
     inbound: BTreeMap<PathBuf, usize>,
     reverse_routes: BTreeMap<PathBuf, BTreeSet<crate::package_route::PackageRouteKey>>,
@@ -35,7 +35,7 @@ pub(crate) struct PreparationImportFactsSnapshot {
 }
 
 impl VirtualProject {
-    pub(crate) fn preparation_import_facts_snapshot(&self) -> PreparationImportFactsSnapshot {
+    pub fn preparation_import_facts_snapshot(&self) -> PreparationImportFactsSnapshot {
         let mut diagnostics = self
             .diagnostics
             .iter()
@@ -261,6 +261,7 @@ fn warm_syntax_facts_do_not_freeze_missing_targets_routes_or_dependency_ownershi
     assert_eq!(reference_work.retained_entries, 0);
 }
 
+#[cfg(test)]
 fn walk_with_resolver(
     project: &mut VirtualProject,
     resolver: &mut crate::PackageRouteResolver,

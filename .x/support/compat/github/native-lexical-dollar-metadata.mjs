@@ -22,6 +22,8 @@ export const cargoArgs = [
   "ci-opt",
   "-p",
   "vize_typechecker",
+  "-p",
+  "vize_typechecker_generator",
   "--lib",
   "--no-run",
   "--message-format=json",
@@ -32,6 +34,32 @@ export const cargoArgs = [
   "--config",
   "profile.ci-opt.codegen-units=16",
 ];
+/** The crates whose library tests answer each phase. */
+export const phaseCrates = {
+  producer: {
+    name: "vize_typechecker_generator",
+    source: "typechecker/generator/src/lib.rs",
+    features: ["default", "native", "preparation-counts"],
+  },
+  native: {
+    name: "vize_typechecker",
+    source: "typechecker/typechecker/src/lib.rs",
+    features: ["default", "native"],
+  },
+};
+const testArtifacts = (records, { name }) =>
+  records.filter(
+    (record) =>
+      record.reason === "compiler-artifact" &&
+      record.target.name === name &&
+      record.target.kind.join() === "lib" &&
+      record.profile.test &&
+      record.executable,
+  );
+export const mapPhases = (body) =>
+  Object.fromEntries(
+    Object.entries(phaseCrates).map(([phase, crate]) => [phase, body(crate, phase)]),
+  );
 export const originalReceiptNames = [
   "receipts.json",
   "imported-runtime-props.runtime.json",
@@ -64,26 +92,21 @@ export function captureMetadata(output) {
     .trim()
     .split("\n")
     .map((line) => JSON.parse(line));
-  const executables = compilerLines.filter(
-    (record) =>
-      record.reason === "compiler-artifact" &&
-      record.target.name === "vize_typechecker" &&
-      record.target.kind.join() === "lib" &&
-      record.profile.test &&
-      record.executable,
-  );
-  assert.equal(executables.length, 1);
-  const artifact = executables[0];
-  assert.equal(
-    fs.realpathSync(artifact.target.src_path),
-    path.join(root, "typechecker/typechecker/src/lib.rs"),
-  );
+  const compilerArtifacts = mapPhases((crate) => {
+    const executables = testArtifacts(compilerLines, crate);
+    assert.equal(executables.length, 1);
+    assert.equal(
+      fs.realpathSync(executables[0].target.src_path),
+      path.join(root, crate.source),
+    );
+    return executables[0];
+  });
   assert.equal(fs.readFileSync(path.join(output, "cargo.status"), "utf8").trim(), "0");
   assert.deepEqual(fs.readFileSync(path.join(output, "cargo.argv.nul"), "utf8").split("\0"), [
     ...cargoArgs,
     "",
   ]);
-  const testBinary = identity(artifact.executable);
+  const testBinaries = mapPhases((_, phase) => identity(compilerArtifacts[phase].executable));
   const native = identity(process.env.CORSA_PATH);
   const packagePath = path.resolve(path.dirname(native.path), "../package.json");
   const packageBytes = fs.readFileSync(packagePath);
@@ -143,8 +166,8 @@ export function captureMetadata(output) {
     version: 1,
     source: { root, head, tree, noReplaceObjects: true },
     copied,
-    testBinary,
-    compilerArtifact: artifact,
+    testBinaries,
+    compilerArtifacts,
     originalReceipts,
     buildTools,
     vueManifest: identity("tests/node_modules/vue/package.json"),
@@ -204,7 +227,7 @@ export function validateMetadata(output) {
   validateNativeLexicalSources(output, metadata, manifest, helperPaths);
   assert.equal(manifest.files.length, 9);
   assert.equal(manifest.corpusBodies.length, 21);
-  for (const executable of [metadata.testBinary, metadata.native])
+  for (const executable of [...Object.values(metadata.testBinaries), metadata.native])
     assert.deepEqual(identity(executable.path), {
       path: executable.path,
       byteLength: executable.byteLength,
@@ -216,31 +239,24 @@ export function validateMetadata(output) {
     .trim()
     .split("\n")
     .map((line) => JSON.parse(line));
-  const artifacts = records.filter(
-    (record) =>
-      record.reason === "compiler-artifact" &&
-      record.target.name === "vize_typechecker" &&
-      record.target.kind.join() === "lib" &&
-      record.profile.test &&
-      record.executable,
-  );
-  assert.deepEqual(artifacts, [metadata.compilerArtifact]);
+  assert.deepEqual(Object.keys(metadata.compilerArtifacts), Object.keys(phaseCrates));
+  assert.deepEqual(Object.keys(metadata.testBinaries), Object.keys(phaseCrates));
   assert.deepEqual(
     records.filter((record) => record.reason === "build-finished"),
     [{ reason: "build-finished", success: true }],
   );
-  const artifact = metadata.compilerArtifact;
-  assert.equal(artifact.executable, metadata.testBinary.path);
-  assert.equal(
-    artifact.target.src_path,
-    path.join(metadata.source.root, "typechecker/typechecker/src/lib.rs"),
-  );
-  assert.equal(artifact.profile.opt_level, "3");
-  assert.equal(artifact.profile.debug_assertions, false);
-  assert.deepEqual(
-    [...artifact.features].sort((a, b) => a.localeCompare(b)),
-    ["default", "native"],
-  );
+  for (const [phase, crate] of Object.entries(phaseCrates)) {
+    const artifact = metadata.compilerArtifacts[phase];
+    assert.deepEqual(testArtifacts(records, crate), [artifact]);
+    assert.equal(artifact.executable, metadata.testBinaries[phase].path);
+    assert.equal(artifact.target.src_path, path.join(metadata.source.root, crate.source));
+    assert.equal(artifact.profile.opt_level, "3");
+    assert.equal(artifact.profile.debug_assertions, false);
+    assert.deepEqual(
+      [...artifact.features].sort((a, b) => a.localeCompare(b)),
+      crate.features,
+    );
+  }
   assert.deepEqual(
     metadata.buildTools.map((item) => item.tool),
     ["cargo", "rustc"],
@@ -258,10 +274,8 @@ export function validateMetadata(output) {
   assert.equal(environment.tsgoPath, metadata.native.path);
   assert.equal(environment.corsaPath, metadata.native.path);
   assert.equal(fs.realpathSync(environment.cargoTarget), environment.cargoTarget);
-  assert.equal(
-    path.relative(environment.cargoTarget, metadata.testBinary.path).startsWith(".."),
-    false,
-  );
+  for (const binary of Object.values(metadata.testBinaries))
+    assert.equal(path.relative(environment.cargoTarget, binary.path).startsWith(".."), false);
   const packageBytes = Buffer.from(metadata.native.packageBytes);
   assert.deepEqual([...packageBytes], metadata.native.packageBytes);
   const pkg = JSON.parse(packageBytes.toString());

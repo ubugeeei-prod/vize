@@ -166,7 +166,16 @@ export const PRODUCT_CHANNELS = {
       "zh-CN": "类型检查器与 Content Mapper",
     },
     npm: ["@vizejs/typecheck", "@vizejs/content-mapper"],
-    crates: ["vize_typechecker"],
+    crates: [
+      "vize_content_mapper_typechecker",
+      "vize_corsa",
+      "vize_typechecker",
+      "vize_typechecker_client",
+      "vize_typechecker_config",
+      "vize_typechecker_generator",
+      "vize_typechecker_projector",
+      "vize_typechecker_session",
+    ],
   },
   "lsp-editors": {
     channel: "v1-alpha",

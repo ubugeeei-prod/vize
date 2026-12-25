@@ -5,10 +5,10 @@ use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::Path;
 use std::sync::mpsc::Sender;
 
-use vize_shared_lib::cstr;
-use vize_typechecker::{
+use vize_content_mapper_typechecker::{
     ContentMapperTypeSources, generate_vue_content_mapper_transform_with_type_sources,
 };
+use vize_shared_lib::cstr;
 
 use super::type_sources::SharedTypeSources;
 use super::wire::{HostReads, encode_error, encode_transform};

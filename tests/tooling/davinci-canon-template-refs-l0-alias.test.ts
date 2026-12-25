@@ -8,11 +8,11 @@ import { scanConsumerMigrationSurfaces } from "../../.x/support/compat/next/lib/
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const templateRefRows: [string, string, number][] = [
-  ["typechecker/typechecker/src/virtual_ts/generator/template_refs.rs", "source", 2],
-  ["typechecker/typechecker/src/virtual_ts/generator/template_refs/auto_imports.rs", "source", 1],
-  ["typechecker/typechecker/src/virtual_ts/generator/template_refs/auto_imports.rs", "test", 2],
+  ["typechecker/generator/src/virtual_ts/generator/template_refs.rs", "source", 2],
+  ["typechecker/generator/src/virtual_ts/generator/template_refs/auto_imports.rs", "source", 1],
+  ["typechecker/generator/src/virtual_ts/generator/template_refs/auto_imports.rs", "test", 2],
   [
-    "typechecker/typechecker/src/virtual_ts/generator/template_refs/deferred_bindings.rs",
+    "typechecker/generator/src/virtual_ts/generator/template_refs/deferred_bindings.rs",
     "source",
     1,
   ],

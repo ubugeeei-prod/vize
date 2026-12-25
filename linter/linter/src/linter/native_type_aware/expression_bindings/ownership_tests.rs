@@ -3,7 +3,7 @@
 use std::ops::Range;
 
 use vize_shared_lib::String;
-use vize_typechecker::virtual_ts::{ProjectionMapping, VizeMapping, VizeSubSpan};
+use vize_typechecker_generator::virtual_ts::{ProjectionMapping, VizeMapping, VizeSubSpan};
 
 use super::{
     TypeAwareDocument, bind_template_expressions, bind_template_expressions_from_source,

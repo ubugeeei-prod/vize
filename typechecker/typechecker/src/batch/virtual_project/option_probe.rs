@@ -288,7 +288,7 @@ mod tests {
                 "typeRoots": ["./types"],
             })),
             &options(json!({
-                "paths": { "@/*": ["./src/*", "../../*"] },
+                "paths": { "@/*": ["./src/*", "../../../src/*"] },
                 "typeRoots": ["./types", "../../../types"],
             })),
         ));

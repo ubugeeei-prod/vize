@@ -1,7 +1,7 @@
 //! Script-host projections retain the same cross-file mappings as Vue hosts.
 
 use oxc_span::SourceType;
-use vize_typechecker::{
+use vize_typechecker_session::{
     CorsaBridge, CorsaScriptVirtualDocumentRequest, CorsaVueVirtualDocumentOptions,
 };
 

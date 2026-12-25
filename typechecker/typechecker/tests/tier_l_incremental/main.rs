@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use std::time::Instant;
 
 use serde::Deserialize;
-use vize_carton::corsa_resolver::{CorsaResolveRequest, resolve_corsa_executable};
+use vize_corsa::resolver::{CorsaResolveRequest, resolve_corsa_executable};
 use vize_shared_lib::String;
 use vize_typechecker::{
     BatchTypeChecker, BatchTypeCheckerOptions, BatchTypeCheckerTrait, CompilerConfigurationSnapshot,

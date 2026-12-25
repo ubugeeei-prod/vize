@@ -83,8 +83,10 @@ fn reference_worker(root: &Path) {
     let native = std::env::var(TSGO_ENV).unwrap();
     let root = root.canonicalize().unwrap();
     let uri = url::Url::from_file_path(root.join("probe.ts")).unwrap();
-    let client =
-        vize_typechecker::corsa_client::CorsaProjectClient::new_for_workspace(Some(&native), &root);
+    let client = vize_typechecker_session::corsa_client::CorsaProjectClient::new_for_workspace(
+        Some(&native),
+        &root,
+    );
     let startup = client.as_ref().map(|_| ()).map_err(Clone::clone);
     let (diagnostics, shutdown) = match client {
         Ok(mut client) => {

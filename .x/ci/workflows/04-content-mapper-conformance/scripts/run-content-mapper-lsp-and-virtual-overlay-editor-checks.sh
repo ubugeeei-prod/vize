@@ -5,7 +5,7 @@ cargo test -p vize --test integration -- content_mapper_tsgo_lsp:: --nocapture c
 cargo test -p vize --test integration -- content_mapper_lsp_shutdown:: --nocapture
 cargo test -p vize --test integration -- content_mapper_tsgo_declaration_lsp:: --nocapture
 cargo test -p vize --test integration -- content_mapper_tsgo_lsp_event_forms:: --nocapture
-cargo test -p vize_typechecker --test lsp_import_resolution -- --nocapture
+cargo test -p vize_typechecker_session --test lsp_import_resolution -- --nocapture
 # These package-condition and stale/cancel laws use the installed production
 # native provider, independently of the upstream Content Mapper host above.
 env -u VIZE_TEST_DISABLE_TSGO \

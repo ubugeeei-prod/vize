@@ -1,0 +1,240 @@
+//! A repaired value maps only bytes it kept, each to the same authored bytes.
+//!
+//! The repair moves the kept bytes in the generated text (its `any` grouping)
+//! and away from the authored start (trimmed whitespace, regrouped
+//! delimiters). A consumer that reads one offset for the other maps generated
+//! text onto the wrong authored bytes, so every same-length mapping inside a
+//! repaired value is compared byte for byte with the source it claims.
+
+use vize_carton::String;
+use vize_semantic::{Analyzer, AnalyzerOptions};
+
+use crate::virtual_ts::{
+    VirtualTsOptions, generate_virtual_ts_with_offsets_and_checks,
+    types::{VirtualTsCheckOptions, VirtualTsGenerationOptions},
+};
+
+const TEMPLATE_OFFSET: usize = 10_000;
+
+/// Every generated span mapped inside `value`, with the authored bytes it
+/// starts at, as the batch checker and the language server read the rows.
+fn value_rows(template: &str, value: &str, checks: VirtualTsCheckOptions) -> Vec<(String, String)> {
+    let script = "import Child from './Child.vue'; import { vFocus } from './focus'; const foo = { bar: 'a' }; let count = 1; const ready = true; function run(_value?: number): boolean { return true; }";
+    let allocator = vize_carton::Allocator::new();
+    let (root, _) = vize_parser::parse(&allocator, template);
+    let mut analyzer = Analyzer::with_options(AnalyzerOptions::full());
+    analyzer.analyze_script_setup(script);
+    analyzer.analyze_template(&root);
+    let output = generate_virtual_ts_with_offsets_and_checks(
+        &analyzer.finish(),
+        Some(script),
+        Some(&root),
+        0,
+        TEMPLATE_OFFSET as u32,
+        &VirtualTsOptions::default(),
+        VirtualTsGenerationOptions {
+            check_options: checks,
+            ..Default::default()
+        },
+    );
+    let start = TEMPLATE_OFFSET + template.find(value).expect("authored value");
+    let end = start + value.len();
+    output
+        .mapping
+        .spans()
+        .iter()
+        .flat_map(|row| {
+            std::iter::once((&row.gen_range, &row.src_range)).chain(
+                row.sub_spans
+                    .iter()
+                    .map(|span| (&span.gen_range, &span.src_range)),
+            )
+        })
+        .filter(|(_, authored)| start <= authored.start && authored.end <= end)
+        .map(|(generated, authored)| {
+            (
+                String::from(output.code.get(generated.clone()).expect("generated span")),
+                String::from(
+                    template
+                        .get(authored.start - TEMPLATE_OFFSET..authored.end - TEMPLATE_OFFSET)
+                        .expect("authored span"),
+                ),
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn every_row_pairs_the_kept_bytes_with_their_authored_offset() {
+    let defaults = VirtualTsCheckOptions::default();
+    let vapor = VirtualTsCheckOptions {
+        vapor: true,
+        ..defaults
+    };
+    let unchecked_props = VirtualTsCheckOptions {
+        check_props: false,
+        ..defaults
+    };
+    for (template, value, checks, expected) in [
+        // Generic statement.
+        (
+            "<p>{{ foo. }}</p>",
+            "foo.",
+            defaults,
+            &[("foo.", "foo.")][..],
+        ),
+        (
+            "<p>{{ /* c */ foo. }}</p>",
+            "/* c */ foo.",
+            defaults,
+            &[("foo.", "foo.")],
+        ),
+        (
+            "<p v-show=\"  ready &&\" />",
+            "  ready &&",
+            defaults,
+            &[("ready", "ready &&")],
+        ),
+        // Native prop check.
+        (
+            "<p :title=\"  foo.\" />",
+            "  foo.",
+            defaults,
+            &[("foo.", "foo.")],
+        ),
+        (
+            "<p :title=\"\trun(count\" />",
+            "\trun(count",
+            defaults,
+            &[("run", "run(count")],
+        ),
+        // Component prop check and the props literal of its inference call.
+        (
+            "<Child :label=\" foo.\" />",
+            " foo.",
+            defaults,
+            &[("foo.", "foo."), ("foo.", "foo."), ("foo.", "foo.")],
+        ),
+        (
+            "<Child :label=\" foo.\" @save=\"run\" />",
+            " foo.",
+            defaults,
+            &[
+                ("foo.", "foo."),
+                ("foo.", "foo."),
+                ("foo.", "foo."),
+                ("foo.", "foo."),
+            ],
+        ),
+        (
+            "<Child class=\"a\" :class=\" foo.\" />",
+            " foo.",
+            defaults,
+            &[("foo.", "foo."), ("foo.", "foo."), ("foo.", "foo.")],
+        ),
+        // Component `ref` value without prop checks.
+        (
+            "<Child :ref=\" (el) => foo.\" />",
+            " (el) => foo.",
+            unchecked_props,
+            &[("(el) => foo.", "(el) => foo.")],
+        ),
+        // Custom directive value, runtime and Vapor.
+        (
+            "<p v-focus=\" foo.\" />",
+            " foo.",
+            defaults,
+            &[("value", " foo."), ("foo.", "foo.")],
+        ),
+        (
+            "<p v-focus=\" foo.\" />",
+            " foo.",
+            vapor,
+            &[("foo.", "foo.")],
+        ),
+        // Dynamic argument.
+        (
+            "<p :[foo.]=\"1\" />",
+            "[foo.]",
+            defaults,
+            &[("(foo.", "[foo.]"), ("foo.", "foo."), ("", "]")],
+        ),
+        // Slot outlet prop.
+        (
+            "<slot :label=\" foo.\" />",
+            " foo.",
+            defaults,
+            &[("foo.", "foo.")],
+        ),
+        // `v-for` source.
+        (
+            "<p v-for=\"item in   foo.\" :key=\"1\" />",
+            "  foo.",
+            defaults,
+            &[("foo.", "foo.")],
+        ),
+        // Conditions.
+        (
+            "<p v-if=\" foo.\" />",
+            " foo.",
+            defaults,
+            &[("foo.", "foo.")],
+        ),
+        (
+            "<p v-if=\"ready\" /><p v-else-if=\"  foo.\" />",
+            "  foo.",
+            defaults,
+            &[("foo.", "foo.")],
+        ),
+        (
+            "<p v-if=\"  ready &&\" />",
+            "  ready &&",
+            defaults,
+            &[("ready", "ready &&")],
+        ),
+        (
+            "<p v-if=\"ready\" /><p v-else-if=\" run(foo.bar[0]\" />",
+            " run(foo.bar[0]",
+            defaults,
+            &[("run", "run")],
+        ),
+        (
+            "<button @click=\" run(foo.bar[0]\" />",
+            " run(foo.bar[0]",
+            defaults,
+            &[("run", "run")],
+        ),
+        (
+            "<p :title=\" ( foo + )\" />",
+            " ( foo + )",
+            unchecked_props,
+            &[("foo", "foo + )")],
+        ),
+        (
+            "<p v-if=\"ready\"><b v-if=\" run(count\" /></p>",
+            " run(count",
+            defaults,
+            &[],
+        ),
+        // Event handlers.
+        (
+            "<button @click=\"  foo.\" />",
+            "  foo.",
+            defaults,
+            &[("foo.", "foo.")],
+        ),
+        (
+            "<Child @save=\" run(count\" />",
+            " run(count",
+            defaults,
+            &[("run", "run")],
+        ),
+    ] {
+        let actual = value_rows(template, value, checks);
+        let actual: Vec<_> = actual
+            .iter()
+            .map(|(generated, authored)| (generated.as_str(), authored.as_str()))
+            .collect();
+        assert_eq!(actual, expected, "{template}");
+    }
+}

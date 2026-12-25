@@ -15,7 +15,7 @@ use tower_lsp::lsp_types::GotoDefinitionResponse;
 use tower_lsp::lsp_types::{Location, Position, Range};
 
 #[cfg(feature = "native")]
-use vize_typechecker::CorsaBridge;
+use vize_typechecker_session::CorsaBridge;
 
 #[cfg(feature = "native")]
 use super::helpers;
@@ -154,7 +154,7 @@ fn external_uri_response(uri: &str) -> Option<GotoDefinitionResponse> {
 
 #[cfg(feature = "native")]
 fn external_lsp_locations_response(
-    locations: Vec<vize_typechecker::LspLocation>,
+    locations: Vec<vize_typechecker_session::LspLocation>,
     synthetic_request_uri: &str,
 ) -> Option<GotoDefinitionResponse> {
     let locations = locations

@@ -16,7 +16,7 @@
   ],
   "witnesses": [
     {
-      "path": "typechecker/typechecker/tests/original_program_check/reference_paths.rs",
+      "path": "typechecker/session/tests/original_program_check/reference_paths.rs",
       "symbol": "path_references_retain_original_sources_native_reports_and_configuration",
       "executor": "source-built-configured-authored-tsgo-and-batch-checker"
     },

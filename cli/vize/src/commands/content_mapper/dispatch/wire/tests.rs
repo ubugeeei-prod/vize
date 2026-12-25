@@ -1,5 +1,5 @@
 use serde_json::json;
-use vize_typechecker::{
+use vize_content_mapper_typechecker::{
     ContentMapperDiagnostic, ContentMapperDiagnosticDirective, ContentMapperDiagnosticDirectives,
     ContentMapperSemanticLink, ContentMapperSpan, ContentMapperTransform,
     ContentMapperUnusedExpectDiagnostic,

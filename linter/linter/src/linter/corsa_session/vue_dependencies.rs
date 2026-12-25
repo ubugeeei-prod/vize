@@ -8,7 +8,7 @@ use oxc_span::SourceType;
 use std::hash::{Hash, Hasher};
 use std::path::{Path, PathBuf};
 use vize_shared_lib::{FxHashMap, FxHashSet, String};
-use vize_typechecker::{ImportSourceMap, batch::OffsetAdjustment};
+use vize_typechecker_generator::{ImportSourceMap, OffsetAdjustment};
 
 use super::{errors::io_error_message, escape_specifier, paths::virtual_file_path};
 use crate::linter::native_type_aware::document::project_component;

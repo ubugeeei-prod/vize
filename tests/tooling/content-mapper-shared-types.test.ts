@@ -65,9 +65,9 @@ const publicFiles = ["ts", "mts", "cts"].map(
 );
 const slotFile = "cli/npm/vize/virtual-ts-slots.d.ts";
 const embedded =
-  "typechecker/typechecker/src/virtual_ts/helpers/declarations/slot-resolver.d.ts.txt";
+  "typechecker/generator/src/virtual_ts/helpers/declarations/slot-resolver.d.ts.txt";
 const shared =
-  "typechecker/typechecker/src/virtual_ts/helpers/declarations/shared-slot-resolver.d.ts.txt";
+  "typechecker/generator/src/virtual_ts/helpers/declarations/shared-slot-resolver.d.ts.txt";
 
 function publicAlias(source: string, replacement: string) {
   const start = source.indexOf(`export type ${slotAlias}<`);
@@ -343,9 +343,9 @@ test("public Instance retains complete before/after consumer laws in all three m
   t.diagnostic(JSON.stringify(receipt));
 });
 
-const payload = "typechecker/typechecker/src/virtual_ts/helpers/declarations/slot-payload.d.ts.txt";
+const payload = "typechecker/generator/src/virtual_ts/helpers/declarations/slot-payload.d.ts.txt";
 const sharedPayload =
-  "typechecker/typechecker/src/virtual_ts/helpers/declarations/shared-slot-payload.d.ts.txt";
+  "typechecker/generator/src/virtual_ts/helpers/declarations/shared-slot-payload.d.ts.txt";
 // Each earlier payload family (unregistered, then intersecting) regenerates.
 const intersecting = `type $NamedSlotPayload<S, N> = { [K in keyof S & N]-?: NonNullable<S[K]> extends (props: infer P, ...args: any[]) => any ? P : never }[keyof S & N] extends infer P ? ([P] extends [never] ? any : P) : any;`;
 for (const [name, family] of Object.entries({

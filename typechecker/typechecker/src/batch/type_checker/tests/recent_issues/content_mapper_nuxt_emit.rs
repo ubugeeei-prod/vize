@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use crate::batch::generate_vue_content_mapper_transform;
+use vize_content_mapper_typechecker::generate_vue_content_mapper_transform;
 
 #[test]
 fn content_mapper_preserves_emit_with_nuxt_pattern_injections() {

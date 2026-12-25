@@ -94,7 +94,7 @@ export async function emitInferenceExports(
   pending: ReadonlyMap<string, string>,
 ): Promise<Map<string, string>> {
   const read = (file: string) => pending.get(file) ?? readFileSync(path.join(root, file), "utf8");
-  const base = "typechecker/typechecker/src/virtual_ts/helpers/declarations/";
+  const base = "typechecker/generator/src/virtual_ts/helpers/declarations/";
   const embedded = family(read(base + "emit-inference.d.ts.txt"), "embedded emit inference");
   const shared = family(read(base + "shared-emit-inference.d.ts.txt"), "shared emit inference");
   for (const current of [embedded, shared])

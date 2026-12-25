@@ -178,9 +178,9 @@ fn match_current_virtual_document<'a>(
 /// projection is spelled with a single encoding.
 fn is_request_path(path: &str, request: &str) -> bool {
     path == request
-        || vize_typechecker::decode_uri_path(path).is_some_and(|decoded| {
+        || vize_corsa::file_uri::decode_uri_path(path).is_some_and(|decoded| {
             decoded == request
-                || vize_typechecker::decode_uri_path(request).as_ref() == Some(&decoded)
+                || vize_corsa::file_uri::decode_uri_path(request).as_ref() == Some(&decoded)
         })
 }
 

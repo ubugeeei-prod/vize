@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use vize_typechecker::{CorsaBridge, CorsaBridgeConfig, CorsaScriptVirtualDocumentRequest};
+use vize_typechecker_session::{CorsaBridge, CorsaBridgeConfig, CorsaScriptVirtualDocumentRequest};
 
 const SOURCE: &str = "import { defineEmits } from 'vue';\nconst $emit = defineEmits<{ click: []; change: [value: number] }>();\n$emit('click');\n$emit('change', 1);\n$emit('clik');\n$emit('change', 'x');\n";
 const CONFIG: &str = r#"{"compilerOptions":{"strict":true,"module":"ESNext","moduleResolution":"Bundler","target":"ESNext","skipLibCheck":true,"noEmit":true,"types":[]},"files":["oracle.ts"]}"#;
@@ -141,8 +141,8 @@ pub(super) async fn qualify(corsa: &Path) -> OracleResult<()> {
     Ok(())
 }
 
-fn hover_response(hover: &vize_typechecker::LspHover) -> serde_json::Value {
-    use vize_typechecker::{LspHoverContents, LspMarkedString};
+fn hover_response(hover: &vize_typechecker_session::LspHover) -> serde_json::Value {
+    use vize_typechecker_session::{LspHoverContents, LspMarkedString};
     let contents = match &hover.contents {
         LspHoverContents::Markup(value) => {
             serde_json::json!({"kind": value.kind, "value": value.value})

@@ -2,7 +2,7 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use tower_lsp::lsp_types::Url;
-use vize_typechecker::{CorsaBridge, CorsaBridgeError, CorsaVueWorkspaceRequest};
+use vize_typechecker_session::{CorsaBridge, CorsaBridgeError, CorsaVueWorkspaceRequest};
 
 use super::super::AuthoredUriResolver;
 use super::{CanonicalDependencyDocument, CanonicalMaterializedSource, CanonicalVirtualDocument};
@@ -40,7 +40,7 @@ pub(crate) async fn open_canonical_virtual_document_strict(
 pub(crate) async fn open_canonical_hover_document_strict(
     ctx: &IdeContext<'_>,
     bridge: &CorsaBridge,
-) -> Result<Option<vize_typechecker::CorsaVueHoverDocument>, CorsaBridgeError> {
+) -> Result<Option<vize_typechecker_session::CorsaVueHoverDocument>, CorsaBridgeError> {
     if !ctx.uri.path().ends_with(".vue") || ctx.uri.path().ends_with(".art.vue") {
         return Ok(None);
     }
@@ -210,7 +210,7 @@ pub(super) fn map_materialized_sources(
     clippy::disallowed_types,
     reason = "Canon shares materialized leaves with its source catalog"
 )]
-type MaterializedLeaf = std::sync::Arc<vize_typechecker::CorsaMaterializedSource>;
+type MaterializedLeaf = std::sync::Arc<vize_typechecker_session::CorsaMaterializedSource>;
 
 fn map_materialized_sources_with_resolver(
     ctx: &IdeContext<'_>,

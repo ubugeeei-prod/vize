@@ -2,7 +2,7 @@
   "issue": 6879,
   "originalProduction": {
     "revision": "a6633fb68b110d07abd5ee5a6049bc15f20f9c7f",
-    "path": "typechecker/typechecker/src/virtual_ts/scope/globals/instance.rs",
+    "path": "typechecker/generator/src/virtual_ts/scope/globals/instance.rs",
     "byteLength": 12534,
     "sha256": "7dccba0abfd1d0699ac3153a667da6618d900d5d4af6d12c70980a27d748488f"
   },

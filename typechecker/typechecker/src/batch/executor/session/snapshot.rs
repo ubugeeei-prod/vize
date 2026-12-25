@@ -6,9 +6,9 @@ use std::path::{Path, PathBuf};
 use vize_carton::{FxHashMap, String, hash::hash_bytes};
 
 use super::{VirtualProject, is_internal_virtual_project_stub, is_under_virtual_node_modules};
+use crate::batch::SourceFilePolicy;
 use crate::batch::error::CorsaResult;
 use crate::batch::executor::session::diagnostic_paths::unmirrored_authored_diagnostic_paths;
-use crate::batch::source_policy::SourceFilePolicy;
 use crate::batch::virtual_project::MaterializedFileDelta;
 use crate::file_uri::path_to_file_uri;
 

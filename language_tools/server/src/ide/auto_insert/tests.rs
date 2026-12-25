@@ -109,7 +109,7 @@ fn dot_value_candidate_is_conservative_before_corsa_type_queries() {
 #[cfg(feature = "native")]
 #[test]
 fn corsa_ref_classification_uses_only_quick_info_code() {
-    use vize_typechecker::{LspHoverContents, LspMarkedString, LspMarkupContent};
+    use vize_typechecker_session::{LspHoverContents, LspMarkedString, LspMarkupContent};
 
     assert!(corsa::hover_is_ref(LspHoverContents::Markup(
         LspMarkupContent {

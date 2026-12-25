@@ -1,5 +1,12 @@
 //! Snapshot tests for vize_typechecker.
 
+mod documents;
+#[cfg(feature = "native")]
+mod editor_scripts;
+#[cfg(feature = "native")]
+mod generic_components;
+#[cfg(feature = "native")]
+mod malformed_setup;
 mod slot_scope;
 
 #[cfg(test)]

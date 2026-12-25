@@ -4,9 +4,10 @@
 
 use std::path::Path;
 
+use super::VirtualProject;
 use super::vue_check_options::CHECK_OPTION_KEYS;
-use super::{ContentMapperProjectConfiguration, VirtualProject};
 use crate::virtual_ts::VirtualTsCheckOptions;
+use vize_content_mapper_typechecker::ContentMapperProjectConfiguration;
 
 /// Both hosts' check options for one project configuration.
 fn resolved(vue_compiler_options: &str) -> (VirtualTsCheckOptions, VirtualTsCheckOptions) {
@@ -71,11 +72,12 @@ fn every_check_option_resolves_identically_in_both_hosts() {
 /// only listed keys. A key added to one host alone fails here.
 #[test]
 fn check_options_are_read_only_by_the_shared_resolver() {
-    let directory = Path::new(env!("CARGO_MANIFEST_DIR")).join("src/batch/virtual_project");
-    let read = |path: &str| std::fs::read_to_string(directory.join(path)).unwrap();
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let read = |path: &str| std::fs::read_to_string(root.join(path)).unwrap();
     for host in [
-        "tsconfig_gen/vue_compiler_options.rs",
-        "content_mapper_config.rs",
+        "typechecker/typechecker/src/batch/virtual_project/tsconfig_gen/vue_compiler_options.rs",
+        "typechecker/config/src/vue_compiler_options.rs",
+        "content_mapper/typechecker/src/config.rs",
     ] {
         let source = read(host);
         let leaked: Vec<&str> = CHECK_OPTION_KEYS
@@ -88,8 +90,9 @@ fn check_options_are_read_only_by_the_shared_resolver() {
             "{host} reads check keys outside vue_check_options::resolve"
         );
     }
-    let resolver = read("vue_check_options.rs");
-    let body = resolver.split_once("pub(super) fn resolve(").unwrap().1;
+    let resolver = read("typechecker/projector/src/vue_check_options.rs");
+    let body = resolver.split_once("pub fn resolve(").unwrap().1;
+    let body = body.split_once("\n}\n").unwrap().0;
     // Every quoted literal in the resolver body is a key it reads.
     let mut reads: Vec<&str> = body.split('"').skip(1).step_by(2).collect();
     reads.sort_unstable();

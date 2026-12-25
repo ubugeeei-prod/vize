@@ -1,7 +1,9 @@
 use super::HoverService;
 use crate::{ide::IdeContext, server::ServerState};
 use tower_lsp::lsp_types::{Hover, Position, Range, Url};
-use vize_typechecker::{LspHover, LspHoverContents, LspMarkupContent, LspPosition, LspRange};
+use vize_typechecker_session::{
+    LspHover, LspHoverContents, LspMarkupContent, LspPosition, LspRange,
+};
 
 const ORIGINAL: &str = include_str!(
     "../../../../../../tests/_fixtures/differential/lsp/native-attribute-hover-range-original/Field.vue.txt"

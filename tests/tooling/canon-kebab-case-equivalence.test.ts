@@ -11,7 +11,7 @@ import ts from "typescript";
 const read = (name: string) =>
   fs.readFileSync(
     new URL(
-      `../../typechecker/typechecker/src/virtual_ts/helpers/declarations/${name}`,
+      `../../typechecker/generator/src/virtual_ts/helpers/declarations/${name}`,
       import.meta.url,
     ),
     "utf8",

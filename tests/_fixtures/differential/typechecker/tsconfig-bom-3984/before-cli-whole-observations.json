@@ -592,7 +592,7 @@
           "wholeBytesExactAcrossH2ActualC6dAndSource2716": true
         },
         {
-          "path": "typechecker/typechecker/src/batch/virtual_project/tsconfig_paths.rs",
+          "path": "typechecker/config/src/paths.rs",
           "bytes": 8514,
           "sha256": "5012f4e6011601adf1719feca8af4aa930533cf4a3cb79da67328ba7b661b398",
           "wholeBytesExactAcrossH2ActualC6dAndSource2716": true

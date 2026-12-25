@@ -290,7 +290,9 @@ const result = { rows: [1, 2] }
                 assert_eq!(RenameService::rename(&ctx, "changed"), Some(rename.clone()));
                 for bridge in [
                     None,
-                    Some(std::sync::Arc::new(vize_typechecker::CorsaBridge::new())),
+                    Some(std::sync::Arc::new(
+                        vize_typechecker_session::CorsaBridge::new(),
+                    )),
                 ] {
                     assert_eq!(
                         ReferencesService::references_with_corsa(&ctx, true, bridge.clone()).await,

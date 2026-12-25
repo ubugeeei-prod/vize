@@ -5,7 +5,7 @@ use tower_lsp::lsp_types::CompletionResponse;
 #[cfg(feature = "native")]
 use std::sync::Arc;
 #[cfg(feature = "native")]
-use vize_typechecker::CorsaBridge;
+use vize_typechecker_session::CorsaBridge;
 
 use super::template;
 use crate::ide::IdeContext;

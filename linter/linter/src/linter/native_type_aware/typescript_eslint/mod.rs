@@ -13,7 +13,7 @@ mod tree;
 use corsa::lint::{default_type_aware_registry, run_default_type_aware_rule_owned};
 use vize_compiler_sfc::SfcDescriptor;
 use vize_shared_lib::{FxHashSet, String as CompactString};
-use vize_typechecker::virtual_ts::{ProjectionMapping, VizeMapping};
+use vize_typechecker_generator::virtual_ts::{ProjectionMapping, VizeMapping};
 
 use super::{DocumentQuery, LintResult, Linter, RULE_NO_FLOATING_PROMISES, push_warning};
 use crate::diagnostic::LintDiagnostic;

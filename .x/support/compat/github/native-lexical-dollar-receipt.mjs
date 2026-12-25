@@ -135,7 +135,7 @@ export function validateLexicalDollarPackets(root) {
     );
     assert.equal(text(`${phase}.stderr`), "");
     assert.deepEqual(text(`${phase}.argv.nul`).split("\0"), [
-      metadata.testBinary.path,
+      metadata.testBinaries[phase].path,
       phase === "producer" ? "virtual_ts::scope::globals::instance::tests::" : nativeLaw,
       ...(phase === "native" ? ["--exact"] : []),
       "--nocapture",
@@ -159,11 +159,11 @@ export function validateLexicalDollarPackets(root) {
     ["producer-scopes-false.json", "producer-scopes-true.json"],
   );
   const ownerSource = text(
-    "source/typechecker/typechecker/src/virtual_ts/scope/globals/instance/tests/lexical_scope.rs",
+    "source/typechecker/generator/src/virtual_ts/scope/globals/instance/tests/lexical_scope.rs",
   );
   const template = /const TEMPLATE: &str = r#"([\s\S]+?)"#;/u.exec(ownerSource)[1];
   const originalSource = text(
-    "source/typechecker/typechecker/src/virtual_ts/scope/globals/instance/tests.rs",
+    "source/typechecker/generator/src/virtual_ts/scope/globals/instance/tests.rs",
   );
   const script = JSON.parse(/const SCRIPT: &str = (".*");/u.exec(originalSource)[1]);
   for (const strict of [false, true]) {

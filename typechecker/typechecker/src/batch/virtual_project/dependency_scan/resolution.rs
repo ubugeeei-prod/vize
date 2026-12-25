@@ -66,7 +66,7 @@ pub(super) fn may_resolve_a_dependency(
 
 /// Resolve one specifier to a registrable first-party file, or `None`.
 #[expect(clippy::disallowed_types, reason = "dependency API uses std String")]
-pub(crate) fn resolve_dependency(
+pub fn resolve_dependency(
     specifier: &str,
     importer_dir: &Path,
     project_root: &Path,
@@ -79,7 +79,7 @@ pub(crate) fn resolve_dependency(
 /// the mirror for an authored `.vue` file rather than an authored TypeScript
 /// module with that literal name.
 #[expect(clippy::disallowed_types, reason = "dependency API uses std String")]
-pub(crate) fn resolve_generated_dependency(
+pub fn resolve_generated_dependency(
     specifier: &str,
     importer_dir: &Path,
     project_root: &Path,
@@ -89,7 +89,7 @@ pub(crate) fn resolve_generated_dependency(
 }
 
 #[expect(clippy::disallowed_types, reason = "dependency API uses std String")]
-pub(crate) fn resolve_dependency_with_inputs(
+pub fn resolve_dependency_with_inputs(
     specifier: &str,
     importer_dir: &Path,
     project_root: &Path,
@@ -99,7 +99,7 @@ pub(crate) fn resolve_dependency_with_inputs(
 }
 
 #[expect(clippy::disallowed_types, reason = "dependency API uses std String")]
-pub(crate) fn resolve_generated_dependency_with_inputs(
+pub fn resolve_generated_dependency_with_inputs(
     specifier: &str,
     importer_dir: &Path,
     project_root: &Path,
@@ -233,7 +233,7 @@ fn resolve_dependency_inner<const RECORD_INPUTS: bool, const GENERATED_VUE: bool
     (None, inputs)
 }
 
-pub(crate) fn probe_candidates(base: &Path) -> Option<PathBuf> {
+pub fn probe_candidates(base: &Path) -> Option<PathBuf> {
     probe_candidates_inner::<false>(base, None).0
 }
 

@@ -93,7 +93,7 @@ impl VirtualAliasRewritePolicy {
 }
 
 impl PathAliasPattern {
-    fn new(pattern: &str, targets: Vec<String>) -> Self {
+    pub fn new(pattern: &str, targets: Vec<String>) -> Self {
         let Some((prefix, suffix)) = pattern.split_once('*') else {
             return Self {
                 prefix: pattern.into(),

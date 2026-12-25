@@ -26,7 +26,7 @@ const EDITOR_UNION_ALIAS_CONFLICT: &str =
 impl VirtualProject {
     /// Another union member placed one of this revision's workspace alias
     /// leaves at a different owned target. Nothing was written.
-    pub(crate) fn is_editor_union_alias_conflict(error: &crate::CorsaError) -> bool {
+    pub fn is_editor_union_alias_conflict(error: &crate::CorsaError) -> bool {
         matches!(
             error,
             crate::CorsaError::Io(error)
@@ -111,7 +111,7 @@ impl VirtualProject {
         )
     }
 
-    pub(crate) fn materialize_editor_union_with_plan(
+    pub fn materialize_editor_union_with_plan(
         &self,
         previous: &super::MaterializedFileSnapshot,
         preserved_files: &FxHashSet<PathBuf>,
@@ -417,7 +417,7 @@ impl VirtualProject {
         Ok(config_path)
     }
 
-    pub(crate) fn expected_materialized_files(&self) -> FxHashSet<PathBuf> {
+    pub fn expected_materialized_files(&self) -> FxHashSet<PathBuf> {
         let mut files = FxHashSet::default();
         files.reserve(self.virtual_files.len() + 4);
         files.extend(self.virtual_files.keys().cloned());

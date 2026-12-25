@@ -248,7 +248,7 @@ fn run_sync_worker(
                 break;
             };
             crate::runtime::block_on(async {
-                let phase = vize_typechecker::corsa_bridge::EditorPreparationPhase::start(
+                let phase = vize_typechecker_session::corsa_bridge::EditorPreparationPhase::start(
                     "initial_sync_configuration_admission",
                     1,
                 );
