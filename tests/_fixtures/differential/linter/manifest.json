@@ -28126,6 +28126,38 @@
       }
     },
     {
+      "id": "linter/role-img-svg-title",
+      "state": "active",
+      "targets": [
+        "lint"
+      ],
+      "inputs": {
+        "root": "role-img-svg-title",
+        "files": [
+          {
+            "path": "Case.vue.txt",
+            "role": "authored-regression",
+            "sha256": "7a62344d8f7f62c17dc0558a0460cd99050c75088a38e9884564a186ee1e054c"
+          }
+        ]
+      },
+      "dialectCoverage": {
+        "state": "source-inspected",
+        "registryRef": null,
+        "evidence": [
+          {
+            "kind": "source-inspection",
+            "dialects": [
+              "vue3-sfc",
+              "html-template",
+              "ts"
+            ],
+            "selector": "linter manifest pinned authored sources"
+          }
+        ]
+      }
+    },
+    {
       "id": "linter/runtime/project-native-runtime-authority-10694",
       "state": "active",
       "targets": [
