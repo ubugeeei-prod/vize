@@ -74,10 +74,10 @@ O modelo de propriedade do Rust elimina pausas de coleta de lixo. Os nós da AST
 
 ### Multithreading nativo
 
-O Vize usa [Rayon](https://docs.rs/rayon) para compilação paralela de dados. Cada arquivo SFC é compilado de forma independente, tornando a carga de trabalho trivialmente paralela, e o driver de lote em `cli/vize/src/commands/build/runner.rs` distribui as entradas planejadas pelo pool:
+O Vize usa [Rayon](https://docs.rs/rayon) para compilação paralela de dados. Cada arquivo SFC é compilado de forma independente, tornando a carga de trabalho trivialmente paralela, e o driver de lote em `compiler/command/src/runner.rs` distribui as entradas planejadas pelo pool:
 
 ```rust
-// cli/vize/src/commands/build/runner.rs — o driver de lote
+// compiler/command/src/runner.rs — o driver de lote
 planned_inputs
     .par_iter()
     .map(|input| compile_file_with_profile(&input.source, compile_settings, &stats))

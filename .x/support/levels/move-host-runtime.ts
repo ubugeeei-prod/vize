@@ -193,7 +193,7 @@ export function hasHostImport(text: string): boolean {
 }
 
 function integrate(root: string) {
-  update(root, "shared/corsa/src/resolver/tests.rs", (s) =>
+  update(root, "shared/carton/src/corsa_resolver/tests.rs", (s) =>
     s.replaceAll("error.to_string()", 'crate::cstr!("{error}")'),
   );
   update(root, "shared/shared_lib/src/lib.rs", (s) =>

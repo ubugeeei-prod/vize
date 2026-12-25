@@ -87,7 +87,7 @@ Rust の最低対応バージョン（MSRV）は、`Cargo.toml` の `[workspace.
 | v1 アルファ | Vite 統合 | `integrations/@vizejs/vite-plugin` | npm: `@vizejs/vite-plugin`, `@vizejs/unplugin`; JSR: `@vizejs/vite-plugin`, `@vizejs/unplugin` |
 | v1 アルファ | Nuxt 統合 | `integrations/@vizejs/nuxt` | npm: `@vizejs/nuxt`, `@vizejs/nuxt-lint-config`; JSR: `@vizejs/nuxt`, `@vizejs/nuxt-lint-config` |
 | v1 アルファ | ネイティブリンター | `linter/vize_linter` | npm: `oxlint-plugin-vize`, `@vizejs/lint`; crates.io: `vize_linter`; JSR: `@vizejs/oxlint-plugin-vize` |
-| v1 アルファ | 型チェッカーと Content Mapper | `typechecker/vize_typechecker` | npm: `@vizejs/typecheck`, `@vizejs/content-mapper`; crates.io: `vize_content_mapper_typechecker`, `vize_corsa`, `vize_typechecker`, `vize_typechecker_client`, `vize_typechecker_config`, `vize_typechecker_generator`, `vize_typechecker_projector`, `vize_typechecker_session` |
+| v1 アルファ | 型チェッカーと Content Mapper | `typechecker/vize_typechecker` | npm: `@vizejs/typecheck`, `@vizejs/content-mapper`; crates.io: `vize_content_mapper_typechecker`, `vize_corsa`, `vize_typechecker`, `vize_typechecker_client`, `vize_typechecker_config`, `vize_typechecker_generator`, `vize_typechecker_projector`, `vize_typechecker_resolver`, `vize_typechecker_session` |
 | v1 アルファ | LSP とエディタ拡張 | `lsp/vize_language_server` | npm: `@vizejs/lsp`, `@vizejs/typescript-vue-plugin`; crates.io: `vize_language_server`, `vize_incremental`; VS Code Marketplace: `vize`; Open VSX: `vize`; GitHub Releases: `vize.vsix`, `vize-<platform>.vsix`, `zed-vize-extension.tar.gz`, `nvim-vize-extension.tar.gz`, `vim-vize-extension.tar.gz`, `helix-vize-extension.tar.gz`, `emacs-vize-extension.tar.gz` |
 | v1 アルファ | プラグイン SDK | `plugins/@vizejs/plugin-sdk` | npm: `@vizejs/plugin-sdk`; JSR: `@vizejs/plugin-sdk` |
 | v1 アルファ | Glyph フォーマッタ | `formatter/vize_formatter` | npm: `@vizejs/fmt`; crates.io: `vize_formatter` |
@@ -146,6 +146,7 @@ Rust の最低対応バージョン（MSRV）は、`Cargo.toml` の `[workspace.
 | `vize_typechecker`         | 互換性プレビュー | 型チェッカー・エディター統合                  | `vize_typechecker::{type_check_sfc, TypeChecker}`               | `#[deprecated]` を付けて 1 minor release の間保持 |
 | `vize_typechecker_generator` | 互換性プレビュー | 生成された TypeScript を読むツールの開発者 | `vize_typechecker_generator::virtual_ts::generate_virtual_ts` | `#[deprecated]` を付けて 1 minor release の間保持 |
 | `vize_typechecker_projector` | 互換性プレビュー | プロジェクト内の Vue ファイルを 1 つずつ検査するツール | `vize_typechecker_projector::vue_codegen::generate_vue_virtual_ts` | `#[deprecated]` を付けて 1 minor release の間保持 |
+| `vize_typechecker_resolver` | 互換性プレビュー | プロジェクトのモジュール指定子をたどるツール | `vize_typechecker_resolver::{reachability, resolution}` | `#[deprecated]` を付けて 1 minor release の間保持 |
 | `vize_typechecker_config` | 互換性プレビュー | TypeScript のプロジェクト設定を扱うツール | `vize_typechecker_config::{CompilerOptionsSnapshot, SourceFilePolicy}` | `#[deprecated]` を付けて 1 minor release の間保持 |
 | `vize_typechecker_client` | 互換性プレビュー | 起動中のネイティブ型チェッカーと通信するツール | `vize_typechecker_client::lsp_client::CorsaProjectClient` | `#[deprecated]` を付けて 1 minor release の間保持 |
 | `vize_typechecker_session` | 互換性プレビュー | エディター・チェックサーバー統合 | `vize_typechecker_session::CorsaBridge` | `#[deprecated]` を付けて 1 minor release の間保持 |

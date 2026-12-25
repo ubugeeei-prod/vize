@@ -1,4 +1,4 @@
-use super::source_may_contain_relative_specifier;
+use vize_typechecker_projector::import_syntax::source_may_contain_relative_specifier;
 
 fn legacy_source_may_contain_relative_specifier(source: &str) -> bool {
     [

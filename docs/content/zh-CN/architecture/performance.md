@@ -74,10 +74,10 @@ Rust 的所有权模型消除了垃圾回收暂停。模板 AST 节点存放在�
 
 ### 原生多线程
 
-Vize 使用 [Rayon](https://docs.rs/rayon) 进行数据并行编译。每个 SFC 文件都独立编译，使工作负载天然并行；`cli/vize/src/commands/build/runner.rs` 中的批处理驱动器将输入分发到线程池：
+Vize 使用 [Rayon](https://docs.rs/rayon) 进行数据并行编译。每个 SFC 文件都独立编译，使工作负载天然并行；`compiler/command/src/runner.rs` 中的批处理驱动器将输入分发到线程池：
 
 ```rust
-// cli/vize/src/commands/build/runner.rs — 批处理驱动器
+// compiler/command/src/runner.rs — 批处理驱动器
 planned_inputs
     .par_iter()
     .map(|input| compile_file_with_profile(&input.source, compile_settings, &stats))

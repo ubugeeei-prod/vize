@@ -19,14 +19,22 @@ on:
       - shared/shared_lib/**
       - shared/shared_lib_derive/**
       - compiler/**
+      - next/**
+      - semantic/**
+      - content_mapper/server/**
       - content_mapper/typechecker/**
       - typechecker/client/**
+      - typechecker/command/**
       - typechecker/config/**
       - typechecker/generator/**
+      - typechecker/input/**
       - typechecker/projector/**
+      - typechecker/resolver/**
       - typechecker/session/**
       - typechecker/typechecker/**
+      - linter/command/**
       - linter/linter/**
+      - formatter/command/**
       - formatter/formatter/**
       - language_tools/server/**
       - gallery/gallery/**
@@ -34,6 +42,7 @@ on:
       - inspector/inspector/**
       - inspector/doctor/**
       - ffi/ffi/**
+      - cli/shared/**
       - cli/vize/**
       - "ffi/node/**"
       - "tui/native/**"
@@ -51,14 +60,22 @@ on:
       - "!shared/shared_lib/**/tests/**"
       - "!shared/shared_lib_derive/**/tests/**"
       - "!compiler/**/tests/**"
+      - "!next/**/tests/**"
+      - "!semantic/**/tests/**"
+      - "!content_mapper/server/**/tests/**"
       - "!content_mapper/typechecker/**/tests/**"
       - "!typechecker/client/**/tests/**"
+      - "!typechecker/command/**/tests/**"
       - "!typechecker/config/**/tests/**"
       - "!typechecker/generator/**/tests/**"
+      - "!typechecker/input/**/tests/**"
       - "!typechecker/projector/**/tests/**"
+      - "!typechecker/resolver/**/tests/**"
       - "!typechecker/session/**/tests/**"
       - "!typechecker/typechecker/**/tests/**"
+      - "!linter/command/**/tests/**"
       - "!linter/linter/**/tests/**"
+      - "!formatter/command/**/tests/**"
       - "!formatter/formatter/**/tests/**"
       - "!language_tools/server/**/tests/**"
       - "!gallery/gallery/**/tests/**"
@@ -66,6 +83,7 @@ on:
       - "!inspector/inspector/**/tests/**"
       - "!inspector/doctor/**/tests/**"
       - "!ffi/ffi/**/tests/**"
+      - "!cli/shared/**/tests/**"
       - "!cli/vize/**/tests/**"
       - "!shared/carton/**/src/**/tests.rs"
       - "!shared/corsa/**/src/**/tests.rs"
@@ -73,14 +91,22 @@ on:
       - "!shared/shared_lib/**/src/**/tests.rs"
       - "!shared/shared_lib_derive/**/src/**/tests.rs"
       - "!compiler/**/src/**/tests.rs"
+      - "!next/**/src/**/tests.rs"
+      - "!semantic/**/src/**/tests.rs"
+      - "!content_mapper/server/**/src/**/tests.rs"
       - "!content_mapper/typechecker/**/src/**/tests.rs"
       - "!typechecker/client/**/src/**/tests.rs"
+      - "!typechecker/command/**/src/**/tests.rs"
       - "!typechecker/config/**/src/**/tests.rs"
       - "!typechecker/generator/**/src/**/tests.rs"
+      - "!typechecker/input/**/src/**/tests.rs"
       - "!typechecker/projector/**/src/**/tests.rs"
+      - "!typechecker/resolver/**/src/**/tests.rs"
       - "!typechecker/session/**/src/**/tests.rs"
       - "!typechecker/typechecker/**/src/**/tests.rs"
+      - "!linter/command/**/src/**/tests.rs"
       - "!linter/linter/**/src/**/tests.rs"
+      - "!formatter/command/**/src/**/tests.rs"
       - "!formatter/formatter/**/src/**/tests.rs"
       - "!language_tools/server/**/src/**/tests.rs"
       - "!gallery/gallery/**/src/**/tests.rs"
@@ -88,6 +114,7 @@ on:
       - "!inspector/inspector/**/src/**/tests.rs"
       - "!inspector/doctor/**/src/**/tests.rs"
       - "!ffi/ffi/**/src/**/tests.rs"
+      - "!cli/shared/**/src/**/tests.rs"
       - "!cli/vize/**/src/**/tests.rs"
       - "!shared/carton/**/src/**/tests/**"
       - "!shared/corsa/**/src/**/tests/**"
@@ -95,14 +122,22 @@ on:
       - "!shared/shared_lib/**/src/**/tests/**"
       - "!shared/shared_lib_derive/**/src/**/tests/**"
       - "!compiler/**/src/**/tests/**"
+      - "!next/**/src/**/tests/**"
+      - "!semantic/**/src/**/tests/**"
+      - "!content_mapper/server/**/src/**/tests/**"
       - "!content_mapper/typechecker/**/src/**/tests/**"
       - "!typechecker/client/**/src/**/tests/**"
+      - "!typechecker/command/**/src/**/tests/**"
       - "!typechecker/config/**/src/**/tests/**"
       - "!typechecker/generator/**/src/**/tests/**"
+      - "!typechecker/input/**/src/**/tests/**"
       - "!typechecker/projector/**/src/**/tests/**"
+      - "!typechecker/resolver/**/src/**/tests/**"
       - "!typechecker/session/**/src/**/tests/**"
       - "!typechecker/typechecker/**/src/**/tests/**"
+      - "!linter/command/**/src/**/tests/**"
       - "!linter/linter/**/src/**/tests/**"
+      - "!formatter/command/**/src/**/tests/**"
       - "!formatter/formatter/**/src/**/tests/**"
       - "!language_tools/server/**/src/**/tests/**"
       - "!gallery/gallery/**/src/**/tests/**"
@@ -110,6 +145,7 @@ on:
       - "!inspector/inspector/**/src/**/tests/**"
       - "!inspector/doctor/**/src/**/tests/**"
       - "!ffi/ffi/**/src/**/tests/**"
+      - "!cli/shared/**/src/**/tests/**"
       - "!cli/vize/**/src/**/tests/**"
       - "!shared/carton/**/src/**/snapshots/**"
       - "!shared/corsa/**/src/**/snapshots/**"
@@ -117,14 +153,22 @@ on:
       - "!shared/shared_lib/**/src/**/snapshots/**"
       - "!shared/shared_lib_derive/**/src/**/snapshots/**"
       - "!compiler/**/src/**/snapshots/**"
+      - "!next/**/src/**/snapshots/**"
+      - "!semantic/**/src/**/snapshots/**"
+      - "!content_mapper/server/**/src/**/snapshots/**"
       - "!content_mapper/typechecker/**/src/**/snapshots/**"
       - "!typechecker/client/**/src/**/snapshots/**"
+      - "!typechecker/command/**/src/**/snapshots/**"
       - "!typechecker/config/**/src/**/snapshots/**"
       - "!typechecker/generator/**/src/**/snapshots/**"
+      - "!typechecker/input/**/src/**/snapshots/**"
       - "!typechecker/projector/**/src/**/snapshots/**"
+      - "!typechecker/resolver/**/src/**/snapshots/**"
       - "!typechecker/session/**/src/**/snapshots/**"
       - "!typechecker/typechecker/**/src/**/snapshots/**"
+      - "!linter/command/**/src/**/snapshots/**"
       - "!linter/linter/**/src/**/snapshots/**"
+      - "!formatter/command/**/src/**/snapshots/**"
       - "!formatter/formatter/**/src/**/snapshots/**"
       - "!language_tools/server/**/src/**/snapshots/**"
       - "!gallery/gallery/**/src/**/snapshots/**"
@@ -132,6 +176,7 @@ on:
       - "!inspector/inspector/**/src/**/snapshots/**"
       - "!inspector/doctor/**/src/**/snapshots/**"
       - "!ffi/ffi/**/src/**/snapshots/**"
+      - "!cli/shared/**/src/**/snapshots/**"
       - "!cli/vize/**/src/**/snapshots/**"
       - shared/carton/**/tests/_fixtures/**
       - shared/corsa/**/tests/_fixtures/**
@@ -139,14 +184,22 @@ on:
       - shared/shared_lib/**/tests/_fixtures/**
       - shared/shared_lib_derive/**/tests/_fixtures/**
       - compiler/**/tests/_fixtures/**
+      - next/**/tests/_fixtures/**
+      - semantic/**/tests/_fixtures/**
+      - content_mapper/server/**/tests/_fixtures/**
       - content_mapper/typechecker/**/tests/_fixtures/**
       - typechecker/client/**/tests/_fixtures/**
+      - typechecker/command/**/tests/_fixtures/**
       - typechecker/config/**/tests/_fixtures/**
       - typechecker/generator/**/tests/_fixtures/**
+      - typechecker/input/**/tests/_fixtures/**
       - typechecker/projector/**/tests/_fixtures/**
+      - typechecker/resolver/**/tests/_fixtures/**
       - typechecker/session/**/tests/_fixtures/**
       - typechecker/typechecker/**/tests/_fixtures/**
+      - linter/command/**/tests/_fixtures/**
       - linter/linter/**/tests/_fixtures/**
+      - formatter/command/**/tests/_fixtures/**
       - formatter/formatter/**/tests/_fixtures/**
       - language_tools/server/**/tests/_fixtures/**
       - gallery/gallery/**/tests/_fixtures/**
@@ -154,6 +207,7 @@ on:
       - inspector/inspector/**/tests/_fixtures/**
       - inspector/doctor/**/tests/_fixtures/**
       - ffi/ffi/**/tests/_fixtures/**
+      - cli/shared/**/tests/_fixtures/**
       - cli/vize/**/tests/_fixtures/**
       - shared/carton/**/tests/fixtures/**
       - shared/corsa/**/tests/fixtures/**
@@ -161,14 +215,22 @@ on:
       - shared/shared_lib/**/tests/fixtures/**
       - shared/shared_lib_derive/**/tests/fixtures/**
       - compiler/**/tests/fixtures/**
+      - next/**/tests/fixtures/**
+      - semantic/**/tests/fixtures/**
+      - content_mapper/server/**/tests/fixtures/**
       - content_mapper/typechecker/**/tests/fixtures/**
       - typechecker/client/**/tests/fixtures/**
+      - typechecker/command/**/tests/fixtures/**
       - typechecker/config/**/tests/fixtures/**
       - typechecker/generator/**/tests/fixtures/**
+      - typechecker/input/**/tests/fixtures/**
       - typechecker/projector/**/tests/fixtures/**
+      - typechecker/resolver/**/tests/fixtures/**
       - typechecker/session/**/tests/fixtures/**
       - typechecker/typechecker/**/tests/fixtures/**
+      - linter/command/**/tests/fixtures/**
       - linter/linter/**/tests/fixtures/**
+      - formatter/command/**/tests/fixtures/**
       - formatter/formatter/**/tests/fixtures/**
       - language_tools/server/**/tests/fixtures/**
       - gallery/gallery/**/tests/fixtures/**
@@ -176,6 +238,7 @@ on:
       - inspector/inspector/**/tests/fixtures/**
       - inspector/doctor/**/tests/fixtures/**
       - ffi/ffi/**/tests/fixtures/**
+      - cli/shared/**/tests/fixtures/**
       - cli/vize/**/tests/fixtures/**
       - shared/carton/**/tests/programs/**
       - shared/corsa/**/tests/programs/**
@@ -183,14 +246,22 @@ on:
       - shared/shared_lib/**/tests/programs/**
       - shared/shared_lib_derive/**/tests/programs/**
       - compiler/**/tests/programs/**
+      - next/**/tests/programs/**
+      - semantic/**/tests/programs/**
+      - content_mapper/server/**/tests/programs/**
       - content_mapper/typechecker/**/tests/programs/**
       - typechecker/client/**/tests/programs/**
+      - typechecker/command/**/tests/programs/**
       - typechecker/config/**/tests/programs/**
       - typechecker/generator/**/tests/programs/**
+      - typechecker/input/**/tests/programs/**
       - typechecker/projector/**/tests/programs/**
+      - typechecker/resolver/**/tests/programs/**
       - typechecker/session/**/tests/programs/**
       - typechecker/typechecker/**/tests/programs/**
+      - linter/command/**/tests/programs/**
       - linter/linter/**/tests/programs/**
+      - formatter/command/**/tests/programs/**
       - formatter/formatter/**/tests/programs/**
       - language_tools/server/**/tests/programs/**
       - gallery/gallery/**/tests/programs/**
@@ -198,6 +269,7 @@ on:
       - inspector/inspector/**/tests/programs/**
       - inspector/doctor/**/tests/programs/**
       - ffi/ffi/**/tests/programs/**
+      - cli/shared/**/tests/programs/**
       - cli/vize/**/tests/programs/**
       - shared/carton/**/tests/snapshots/**
       - shared/corsa/**/tests/snapshots/**
@@ -205,14 +277,22 @@ on:
       - shared/shared_lib/**/tests/snapshots/**
       - shared/shared_lib_derive/**/tests/snapshots/**
       - compiler/**/tests/snapshots/**
+      - next/**/tests/snapshots/**
+      - semantic/**/tests/snapshots/**
+      - content_mapper/server/**/tests/snapshots/**
       - content_mapper/typechecker/**/tests/snapshots/**
       - typechecker/client/**/tests/snapshots/**
+      - typechecker/command/**/tests/snapshots/**
       - typechecker/config/**/tests/snapshots/**
       - typechecker/generator/**/tests/snapshots/**
+      - typechecker/input/**/tests/snapshots/**
       - typechecker/projector/**/tests/snapshots/**
+      - typechecker/resolver/**/tests/snapshots/**
       - typechecker/session/**/tests/snapshots/**
       - typechecker/typechecker/**/tests/snapshots/**
+      - linter/command/**/tests/snapshots/**
       - linter/linter/**/tests/snapshots/**
+      - formatter/command/**/tests/snapshots/**
       - formatter/formatter/**/tests/snapshots/**
       - language_tools/server/**/tests/snapshots/**
       - gallery/gallery/**/tests/snapshots/**
@@ -220,6 +300,7 @@ on:
       - inspector/inspector/**/tests/snapshots/**
       - inspector/doctor/**/tests/snapshots/**
       - ffi/ffi/**/tests/snapshots/**
+      - cli/shared/**/tests/snapshots/**
       - cli/vize/**/tests/snapshots/**
   schedule:
     - cron: "41 18 * * *"

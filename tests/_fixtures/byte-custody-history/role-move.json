@@ -49,7 +49,7 @@
     ".github/workflows/typescript-plugin.yml": {
       "from": ".github/workflows/typescript-plugin.yml",
       "before": "eeeb75886d787f2ca5cacb5e58f206af2f14c4083a6ab25010d85b48d1fc390b",
-      "after": "b10f7844e1dbc8e9fadeb84f9cf1e71ee37e07f64044e2db3d8045aca165a4cc"
+      "after": "b4cadd42900fe23a9e7dda377dfcd7018e0594e38a628ea68acd736d7f098aa3"
     },
     ".x/benchmarks/scripts/canon-slot-provider-cli.ts": {
       "from": "tools/benchmarks/scripts/canon-slot-provider-cli.ts",
@@ -151,36 +151,6 @@
       "before": "8c8378feab2eadc029f33fc28c2173943a39cd0bb3fbf3a43ec0053d7a3eac3c",
       "after": "b7d2a253f59678fb07ffd991513777726872dc4ae29161170dbcd467abe14212"
     },
-    "cli/vize/src/commands/check/nuxt/generated_dir.rs": {
-      "from": "crates/vize/src/commands/check/nuxt/generated_dir.rs",
-      "before": "abd8560de8a6e90dfabe21379d1a9832ee1f3bf508e60bff1361ccbfecd6821d",
-      "after": "158f520618752881985dd23dded9ae9612c7a6741c0d7c54bb92d327f8c4ed58"
-    },
-    "cli/vize/src/commands/check/nuxt/tsconfig_aliases.rs": {
-      "from": "crates/vize/src/commands/check/nuxt/tsconfig_aliases.rs",
-      "before": "087abeb4cd9b98dd57f211277eb6e8cf0311f2007a583ab91274acf2b283e79b",
-      "after": "c74c5775575e970bc3c16bd7bc2e11679bdd67fd494e8d6240284ca0058e6574"
-    },
-    "cli/vize/src/commands/check/nuxt/virtual_modules.rs": {
-      "from": "crates/vize/src/commands/check/nuxt/virtual_modules.rs",
-      "before": "736566277789ada9d2ff2132bec23c6f560a8ce78d8833ecf435cb66894e0a06",
-      "after": "12725c77b098b40cfd53e52647b3c219111b406ffd293b3bdaa7f1eb327eb24b"
-    },
-    "cli/vize/src/commands/check/runner/global_components/workspace_declarations.rs": {
-      "from": "crates/vize/src/commands/check/runner/global_components/workspace_declarations.rs",
-      "before": "fc4c7be376f5718392a0f1ee73d315bab9f7196985099410c5a1ef097395ff52",
-      "after": "2245dc51f16b9bc426fefa14c1ba1bbbc27a38c5ed791c5f2e1cc0ac48a98385"
-    },
-    "cli/vize/src/commands/check/runner/nuxt_tsconfig/cache.rs": {
-      "from": "crates/vize/src/commands/check/runner/nuxt_tsconfig/cache.rs",
-      "before": "97a56474dcc1a3ab6a3dea030e5e2e60a9f14792d700ea1be15051e4dd50d844",
-      "after": "1a24709f715aede6162a5a00f58ffb8e9274f187a9103ec3426eaf565f61e3b1"
-    },
-    "cli/vize/src/commands/content_mapper/mode.rs": {
-      "from": "crates/vize/src/commands/content_mapper/mode.rs",
-      "before": "b3eccef49da6e5e1ae8915f7678ffca652ac8acf5792a0a1dcdbd61c85dfba43",
-      "after": "9fd937a43bf4aa67cfe728a3c2313c991352849528da4c70ae35b14c92798e67"
-    },
     "cli/vize/src/commands/doctor/discovery.rs": {
       "from": "crates/vize/src/commands/doctor/discovery.rs",
       "before": "545b06b2938319547c3dd57e107ab148a41f41dc013961b429546af3f7577ec7",
@@ -190,11 +160,6 @@
       "from": "crates/vize/src/commands/inspector/input_files.rs",
       "before": "7c66da30011ad42c110ea07feff1fd9cd171c7582fdb802e13df4b2c50d39428",
       "after": "e210bf95b10d3c6d414e9597b55fcdeace2652a7a22c187a74800ad434168c15"
-    },
-    "cli/vize/src/commands/lint/cross_file/effect_summary_tests.rs": {
-      "from": "crates/vize/src/commands/lint/cross_file/effect_summary_tests.rs",
-      "before": "5d333b8871b60b05557a6a0964842f21b1a4ed216690e6bb9b504042f75d261a",
-      "after": "ec147b77048d35349508d8ca279dd8374933cba71e5520ed6eb3feed8db76a59"
     },
     "cli/vize/tests/build_profile_cli.rs": {
       "from": "crates/vize/tests/build_profile_cli.rs",
@@ -516,6 +481,11 @@
       "before": "0709b915958e4e4aaab0d3b5db92a2eee346b2b5e7cb1fb9661f06f2073194b2",
       "after": "fd827b277591270af58a7144dbc13d4d933b7171e3e2e2dbaba8f839f8e0b57b"
     },
+    "content_mapper/server/src/mode.rs": {
+      "from": "crates/vize/src/commands/content_mapper/mode.rs",
+      "before": "b3eccef49da6e5e1ae8915f7678ffca652ac8acf5792a0a1dcdbd61c85dfba43",
+      "after": "9fd937a43bf4aa67cfe728a3c2313c991352849528da4c70ae35b14c92798e67"
+    },
     "content_mapper/typechecker/src/config.rs": {
       "from": "crates/vize_canon/src/batch/virtual_project/content_mapper_config.rs",
       "before": "31d120a8be7d054820ba5930e1693fc8aceafd2d04415260fc669de01136a96c",
@@ -740,6 +710,11 @@
       "from": "crates/vize_maestro/src/server/state/config_tests.rs",
       "before": "b4fadb8a95f256db00ff192f3c598b189b9bc10a22b348bd38ec99aa8963b0fd",
       "after": "1cdf88fb74b6f5ebe8889c362cce3fa305d879eddaa669e75639cbab17cc4da3"
+    },
+    "linter/command/src/cross_file/effect_summary_tests.rs": {
+      "from": "crates/vize/src/commands/lint/cross_file/effect_summary_tests.rs",
+      "before": "5d333b8871b60b05557a6a0964842f21b1a4ed216690e6bb9b504042f75d261a",
+      "after": "ec147b77048d35349508d8ca279dd8374933cba71e5520ed6eb3feed8db76a59"
     },
     "linter/adapters/eslint/package.json": {
       "from": "npm/linter/eslint/package.json",
@@ -1221,6 +1196,31 @@
       "before": "cac15569a072d58d40a786a76ce09ebb68902d4fb4c66dac2af6f3182e1682a8",
       "after": "0000145e420d852d85fa80dafdd2314acda501885a25480bebe787fe8b2f5e22"
     },
+    "typechecker/command/src/nuxt/generated_dir.rs": {
+      "from": "crates/vize/src/commands/check/nuxt/generated_dir.rs",
+      "before": "abd8560de8a6e90dfabe21379d1a9832ee1f3bf508e60bff1361ccbfecd6821d",
+      "after": "1ce7896ef366aae08acb04ed6ee1a70b76dcf6aaadd9e8f6f8fa83c136f75d26"
+    },
+    "typechecker/command/src/nuxt/tsconfig_aliases.rs": {
+      "from": "crates/vize/src/commands/check/nuxt/tsconfig_aliases.rs",
+      "before": "087abeb4cd9b98dd57f211277eb6e8cf0311f2007a583ab91274acf2b283e79b",
+      "after": "88d9f5fe643c75df2c0df69912fb62bed166363131e98c02c828b481514af9b9"
+    },
+    "typechecker/command/src/nuxt/virtual_modules.rs": {
+      "from": "crates/vize/src/commands/check/nuxt/virtual_modules.rs",
+      "before": "736566277789ada9d2ff2132bec23c6f560a8ce78d8833ecf435cb66894e0a06",
+      "after": "3686b19834be7cc5a932809391a9a2523a286565e1616ff3617872f4cd265e38"
+    },
+    "typechecker/command/src/runner/global_components/workspace_declarations.rs": {
+      "from": "crates/vize/src/commands/check/runner/global_components/workspace_declarations.rs",
+      "before": "fc4c7be376f5718392a0f1ee73d315bab9f7196985099410c5a1ef097395ff52",
+      "after": "412d832c3378f7952fba98262be2cf5eff1c175500fb1b43f12621e9dd363c0b"
+    },
+    "typechecker/command/src/runner/nuxt_tsconfig/cache.rs": {
+      "from": "crates/vize/src/commands/check/runner/nuxt_tsconfig/cache.rs",
+      "before": "97a56474dcc1a3ab6a3dea030e5e2e60a9f14792d700ea1be15051e4dd50d844",
+      "after": "1a24709f715aede6162a5a00f58ffb8e9274f187a9103ec3426eaf565f61e3b1"
+    },
     "typechecker/generator/src/virtual_ts/expressions/unchecked_prop_values.rs": {
       "from": "crates/vize_canon/src/virtual_ts/expressions/unchecked_prop_values.rs",
       "before": "6acfd2e5ad8e4e869d0ba72052dbcbbc9290627f61bb67782c1e3e505c6e38c0",
@@ -1339,7 +1339,7 @@
     "typechecker/typechecker/Cargo.toml": {
       "from": "crates/vize_canon/Cargo.toml",
       "before": "3be692e1c8ed10b10e7679e8233b56f3877a91b4ca90669ea3c37e01a86d51ed",
-      "after": "0c8fe1655cd943b1c1f460990169311fe85c51bdbd44515d5c08d815c72ebbad"
+      "after": "024d5ff88822f4e305f0c05866dbd6bdc2ad5cf04d98afffc78a66c2982c930c"
     },
     "typechecker/typechecker/src/batch/executor/session/lexical_dollar_receipt.rs": {
       "from": "crates/vize_canon/src/batch/executor/session/lexical_dollar_receipt.rs",
@@ -1364,7 +1364,7 @@
     "typechecker/typechecker/src/lib.rs": {
       "from": "crates/vize_canon/src/lib.rs",
       "before": "f4b82a043691df5995400deb33682c9cf1760d830b9895f7ebaf17b4daa0c133",
-      "after": "a4d187f6ecc0ab0af5ee12200b55e6d6dd0544f1b1cc48ff2989e914fe77823d"
+      "after": "578ae33fed32656eeaa033f101808bc1510da1543620112dc569767717ba573f"
     },
     "typechecker/typechecker/src/projection/expr.rs": {
       "from": "crates/vize_canon/src/projection/expr.rs",

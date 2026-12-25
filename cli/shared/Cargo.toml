@@ -1,0 +1,43 @@
+[package]
+name = "vize_cli_shared"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Config, rendering and profile plumbing shared by the vize commands"
+publish = false
+
+[features]
+# Allocation counts and the source census in `--profile` exports.
+profiling = [
+  "dep:vize_typechecker",
+  "vize_typechecker/profiling",
+  "vize_carton/micro-profiling",
+  "vize_shared_lib/micro-profiling",
+]
+
+[dependencies]
+vize_atelier_core.workspace = true
+vize_carton = { workspace = true, features = ["lint-glob"] }
+vize_inspector.workspace = true
+vize_ir_l1 = { workspace = true, features = ["diagnostic-edit-selection"] }
+vize_semantic_project.workspace = true
+vize_compiler_sfc = { workspace = true, features = ["native"] }
+vize_shared_lib.workspace = true
+vize_typechecker = { workspace = true, features = ["native"], optional = true }
+vize_typechecker_generator = { workspace = true, features = ["native"] }
+clap.workspace = true
+oxc_ast.workspace = true
+rayon.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tempfile.workspace = true
+unicode-width.workspace = true
+
+[dev-dependencies]
+vize_carton = { workspace = true, features = ["embedded-locales"] }
+libc.workspace = true
+
+[lints]
+workspace = true

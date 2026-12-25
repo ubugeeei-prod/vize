@@ -25,10 +25,10 @@ use vize_carton::String;
 use super::global_scope::{global_scope_changed, program_files};
 use super::left_modules::unchanged_importer_lost_a_module;
 use crate::batch::VirtualProject;
-use crate::batch::declaration_path::is_declaration_file;
 use crate::batch::error::io_error_at;
 use augmentations::{Augmentations, Sources};
 use vize_typechecker_client::session_cache::corsa_build_identity;
+use vize_typechecker_config::paths::is_declaration_file;
 
 const RECEIPT_SCHEMA: &[u8] = b"vize-cli-build-info-receipt:v1\0";
 /// Installed-source storage keeps only `.tsbuildinfo` files of the directory.

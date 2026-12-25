@@ -24,9 +24,6 @@ sha2.workspace = true
 
 [dev-dependencies]
 vize_typechecker_projector = { workspace = true, features = ["test-support"] }
-oxc_allocator.workspace = true
-oxc_parser.workspace = true
-oxc_span.workspace = true
 tempfile.workspace = true
 
 [lints]

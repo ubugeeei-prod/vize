@@ -14,7 +14,7 @@ use vize_shared_lib::{Allocator, SourceBlock, Span, String};
 
 use super::text::{Lane, TextLane, TextSource, TextWhitespace};
 
-pub(crate) struct Cx<'a, P> {
+pub struct Cx<'a, P> {
     pub allocator: &'a Allocator,
     block: SourceBlock<'a>,
     pub(super) frozen_openings: super::frozen::FrozenOpenings<'a>,

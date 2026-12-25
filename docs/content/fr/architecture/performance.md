@@ -74,10 +74,10 @@ Le modèle de propriété de Rust élimine les pauses de ramasse-miettes. Les n�
 
 ### Multi-threading natif
 
-Vize utilise [Rayon](https://docs.rs/rayon) pour la compilation parallèle de données. Chaque fichier SFC est compilé indépendamment, ce qui rend la charge de travail trivialement parallèle, et le pilote de lot dans `cli/vize/src/commands/build/runner.rs` répartit les entrées planifiées sur le pool :
+Vize utilise [Rayon](https://docs.rs/rayon) pour la compilation parallèle de données. Chaque fichier SFC est compilé indépendamment, ce qui rend la charge de travail trivialement parallèle, et le pilote de lot dans `compiler/command/src/runner.rs` répartit les entrées planifiées sur le pool :
 
 ```rust
-// cli/vize/src/commands/build/runner.rs — le pilote de lot
+// compiler/command/src/runner.rs — le pilote de lot
 planned_inputs
     .par_iter()
     .map(|input| compile_file_with_profile(&input.source, compile_settings, &stats))

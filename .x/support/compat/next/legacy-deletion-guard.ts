@@ -3,7 +3,7 @@ import { pathToFileURL } from "node:url";
 import { rustRoots } from "../../repository-layout.ts";
 
 const legacyManifest =
-  /^compiler\/(?:parser|ast|semantic(?:_project_analyzer)?|sfc_compiler|jsx_compiler|vdom|vapor|ssr|legacy\/[^/]+)\/Cargo\.toml$/;
+  /^(?:compiler\/(?:parser|ast|sfc|jsx|vdom|vapor|ssr|legacy\/[^/]+)|semantic\/(?:semantic|project))\/Cargo\.toml$/;
 const auditWorkflow = ".github/workflows/level-deletion-readiness.yml";
 const shaPattern = /^[0-9a-f]{40}$/;
 
@@ -16,12 +16,12 @@ interface LegacyRouteWitness {
 const legacyRouteWitnesses: readonly LegacyRouteWitness[] = [
   {
     route: "CLI build compatibility compiler",
-    path: "cli/vize/src/commands/build/runner/compile.rs",
+    path: "compiler/command/src/runner/compile.rs",
     marker: "compile_sfc_with_custom_elements_template_syntax_codegen_and_experimental_options(",
   },
   {
     route: "CLI build stats compatibility compiler",
-    path: "cli/vize/src/commands/build/runner/compile_stats.rs",
+    path: "compiler/command/src/runner/compile_stats.rs",
     marker: "compile_sfc_with_custom_elements_template_syntax_codegen_and_experimental_options(",
   },
   {

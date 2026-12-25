@@ -1,0 +1,34 @@
+[package]
+name = "vize_content_mapper_server"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "TypeScript content mapper protocol server"
+publish = false
+
+[features]
+# Count the allocations of a session; see `allocation_report`.
+profiling = ["vize_shared_lib/micro-profiling"]
+
+[dependencies]
+vize_content_mapper_typechecker.workspace = true
+vize_corsa.workspace = true
+vize_shared_lib.workspace = true
+vize_typechecker_generator = { workspace = true, features = ["native"] }
+vize_typechecker_input.workspace = true
+vize_typechecker_projector.workspace = true
+clap.workspace = true
+memchr.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+
+[dev-dependencies]
+vize_carton = { workspace = true, features = ["lint-glob"] }
+vize_typechecker_input = { workspace = true, features = ["test-support"] }
+tempfile.workspace = true
+
+[lints]
+workspace = true

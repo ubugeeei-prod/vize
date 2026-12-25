@@ -31,7 +31,7 @@
 
 **Lane:** H
 
-**Deliverable:** `NuxtProvider` — the `pages/` filesystem route tree plus `definePageMeta` shape and reachability — generalizing the route and page parts of `cli/vize/src/commands/check/nuxt/` (4,916 lines with tests), and typed route params flowing into the P4-5b projection.
+**Deliverable:** `NuxtProvider` — the `pages/` filesystem route tree plus `definePageMeta` shape and reachability — generalizing the route and page parts of `typechecker/command/src/nuxt/` (4,916 lines with tests), and typed route params flowing into the P4-5b projection.
 
 **Steps:**
 

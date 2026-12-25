@@ -11,11 +11,12 @@ use super::virtual_rewrite::{
     absolute_import_needs_virtual_rewrite, is_rewritable_project_specifier,
     is_rewritable_vue_specifier, resolve_source_path,
 };
-use super::{
+use crate::batch::import_rewriter::{
     ImportRewriter, RewriteResult, RewriteSyntaxMode, SyntaxRewrite, VirtualAliasRewritePolicy,
-    authored_vue_ts, rewrite_relative_vue_specifier, source_may_contain_relative_specifier,
+    authored_vue_ts, rewrite_relative_vue_specifier,
 };
 use crate::batch::virtual_project::rewrite_external_json_import;
+use vize_typechecker_projector::import_syntax::source_may_contain_relative_specifier;
 
 #[derive(Clone, Copy)]
 pub(in crate::batch) struct VirtualProjectRewriteOptions<'a> {

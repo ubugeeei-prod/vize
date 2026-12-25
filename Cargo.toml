@@ -10,6 +10,7 @@ members = [
   ".x/upstream/forks/oxlint_html_renderer186",
   "shared/carton",
   "shared/corsa",
+  "compiler/command",
   "compiler/ast",
   "compiler/parser",
   "semantic/semantic",
@@ -20,16 +21,23 @@ members = [
   "compiler/ssr",
   "compiler/sfc",
   "compiler/jsx",
+  "content_mapper/server",
   "content_mapper/typechecker",
   "ffi/ffi",
+  "cli/shared",
   "cli/vize",
   "typechecker/client",
+  "typechecker/command",
   "typechecker/config",
   "typechecker/generator",
+  "typechecker/input",
   "typechecker/projector",
+  "typechecker/resolver",
   "typechecker/session",
   "typechecker/typechecker",
+  "linter/command",
   "linter/linter",
+  "formatter/command",
   "formatter/formatter",
   "gallery/gallery",
   "language_tools/server",
@@ -93,6 +101,14 @@ vize_typechecker = { path = "typechecker/typechecker", version = "=0.474.0", def
 vize_tui = { path = "tui/tui", version = "=0.474.0", default-features = false }
 vize_doctor = { path = "inspector/doctor", version = "=0.474.0" }
 vize_incremental = { path = "shared/incremental", version = "=0.474.0" }
+vize_cli_shared = { path = "cli/shared", version = "=0.474.0" }
+vize_typechecker_input = { path = "typechecker/input", version = "=0.474.0" }
+vize_typechecker_resolver = { path = "typechecker/resolver", version = "=0.474.0" }
+vize_typechecker_command = { path = "typechecker/command", version = "=0.474.0" }
+vize_linter_command = { path = "linter/command", version = "=0.474.0" }
+vize_formatter_command = { path = "formatter/command", version = "=0.474.0" }
+vize_compiler_command = { path = "compiler/command", version = "=0.474.0" }
+vize_content_mapper_server = { path = "content_mapper/server", version = "=0.474.0" }
 vize_formatter = { path = "formatter/formatter", version = "=0.474.0" }
 vize_language_server = { path = "language_tools/server", version = "=0.474.0" }
 

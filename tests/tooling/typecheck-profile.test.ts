@@ -102,8 +102,8 @@ const SCRIPT = [
   "",
   "node 105/107 10.025000:     3000000 cpu-clock:u: ",
   "\t    7f00000fe000 malloc (/usr/lib/x86_64-linux-gnu/libc.so.6)",
-  `\t    7f0000001000 vize::commands::content_mapper::dispatch::wire::encode_transform::h0123456789abcdef (${VIZE})`,
-  `\t    7f0000000800 vize::commands::content_mapper::dispatch::worker (${VIZE})`,
+  `\t    7f0000001000 vize_content_mapper_server::dispatch::wire::encode_transform::h0123456789abcdef (${VIZE})`,
+  `\t    7f0000000800 vize_content_mapper_server::dispatch::worker (${VIZE})`,
   "\t    7f00000ff000 start_thread (/usr/lib/x86_64-linux-gnu/libc.so.6)",
   "",
   "tsrs 200/200 PERF_RECORD_COMM exec: tsrs:200/200",
@@ -179,7 +179,7 @@ void test("the folder splits a lane tree by process, DSO, cost kind, phase and f
   });
   assert.equal(fn("internal/checker.(*Checker).checkSourceFile")?.total, 2_000_000);
   assert.equal(
-    fn("vize::commands::content_mapper::dispatch::wire::encode_transform")?.total,
+    fn("vize_content_mapper_server::dispatch::wire::encode_transform")?.total,
     3_000_000,
   );
   // PIE: 0x555557a04010 - 0x555557a00000 + 0x200000 = file 0x204010 -> vaddr 0x2604010;
@@ -197,7 +197,7 @@ void test("the folder splits a lane tree by process, DSO, cost kind, phase and f
   const folded = [...folder.folded()];
   assert.equal(
     folded[0],
-    "vize mapper (node);start_thread;vize::commands::content_mapper::dispatch::worker;vize::commands::content_mapper::dispatch::wire::encode_transform;malloc 3000000",
+    "vize mapper (node);start_thread;vize_content_mapper_server::dispatch::worker;vize_content_mapper_server::dispatch::wire::encode_transform;malloc 3000000",
   );
   assert.ok(
     folded.includes(
@@ -243,7 +243,7 @@ void test("rules name DSOs, roles, cost kinds and phases", () => {
   assert.equal(phaseOf(["internal/binder.(*Binder).bind"], "tsgo"), "host: bind");
   assert.equal(
     phaseOf(
-      ["vize_typechecker::batch::x", "vize::commands::content_mapper::dispatch::transform_frame"],
+      ["vize_typechecker::batch::x", "vize_content_mapper_server::dispatch::transform_frame"],
       "vize mapper (node)",
     ),
     "vize: virtual TS generation",

@@ -20,7 +20,7 @@ import {
 import { readRepoFile, root } from "./support/github-workflows.ts";
 
 const oracle = "tests/tooling/canon-upstream-diagnostics.test.ts";
-const checkSources = ["cli/vize/src/commands/check.rs", "cli/vize/src/commands/check"];
+const checkSources = ["typechecker/command/src"];
 
 type Spec = string | { path?: string; workspace?: boolean };
 type Manifest = Record<string, unknown>;
@@ -66,7 +66,7 @@ test("the declared crates are exactly the workspace closure of the check command
     for (const [name] of readRepoFile(file).matchAll(/\bvize_\w+/gu))
       if (workspacePath(name)) used.add(name);
   assert.ok(used.has("vize_typechecker"), "the check command no longer names vize_typechecker");
-  const pending = [...used].map((name) => workspacePath(name) as string);
+  const pending = ["typechecker/command", ...[...used].map((name) => workspacePath(name) as string)];
   const seen = new Set<string>();
   for (let directory = pending.pop(); directory; directory = pending.pop()) {
     if (seen.has(directory)) continue;
@@ -100,7 +100,7 @@ test("every canon contract that spawns the CLI is scoped with a complete closure
 
 const checkPaths = [
   "typechecker/generator/src/virtual_ts/scope/component_events/listener_contract.rs",
-  "cli/vize/src/commands/check/runner.rs",
+  "typechecker/command/src/runner.rs",
   "cli/vize/src/main.rs",
   "cli/vize/Cargo.toml",
   "Cargo.lock",

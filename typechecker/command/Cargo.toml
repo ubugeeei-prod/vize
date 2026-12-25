@@ -1,0 +1,47 @@
+[package]
+name = "vize_typechecker_command"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "The vize check command"
+publish = false
+
+[features]
+# Untimed source custody only; never enabled by default or in shipping builds.
+cache-custody = ["vize_typechecker/cache-custody"]
+# Vue 0, 1 and 2 projects; off by default like the rest of the stack.
+legacy = ["vize_atelier_core/legacy", "vize_typechecker/legacy"]
+
+[dependencies]
+vize_atelier_core.workspace = true
+vize_carton = { workspace = true, features = ["lint-glob"] }
+vize_cli_shared.workspace = true
+vize_inspector.workspace = true
+vize_parser.workspace = true
+vize_semantic.workspace = true
+vize_compiler_sfc = { workspace = true, features = ["native"] }
+vize_shared_lib.workspace = true
+vize_tui.workspace = true
+vize_typechecker = { workspace = true, features = ["native"] }
+vize_typechecker_input.workspace = true
+clap.workspace = true
+dirs.workspace = true
+glob.workspace = true
+ignore.workspace = true
+oxc_allocator.workspace = true
+oxc_ast.workspace = true
+oxc_ast_visit.workspace = true
+oxc_parser.workspace = true
+oxc_span.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+tempfile.workspace = true
+
+[dev-dependencies]
+vize_typechecker_input = { workspace = true, features = ["test-support"] }
+
+[lints]
+workspace = true

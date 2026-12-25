@@ -8,8 +8,8 @@ use oxc_parser::Parser;
 use oxc_span::SourceType;
 use vize_carton::{FxHashMap, FxHashSet, String as CompactString, cstr};
 
-use crate::batch::declaration_path::is_declaration_file;
 use crate::batch::error::CorsaResult;
+use vize_typechecker_config::paths::is_declaration_file;
 
 use super::VirtualProject;
 use super::package_node_modules::{

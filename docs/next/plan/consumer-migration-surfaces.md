@@ -42,7 +42,7 @@ observational guard for planning only. It does not change rollout state.
 | L3                        | stage | preferred: `vize_ir_l3`<br>compat/code-name: `vize_impeto`                                                                                         |
 | L4                        | stage | preferred: `vize_compiler_emitter`<br>compat/code-name: `vize_stesura`                                                                             |
 | old AST/parser            | old   | legacy: `vize_ast`, `vize_parser`                                                                                                                  |
-| Croquis analysis          | old   | legacy: `vize_semantic`, `vize_semantic_project`                                                                                          |
+| Croquis analysis          | old   | legacy: `vize_semantic`, `vize_semantic_project`                                                                                                   |
 | raw OXC                   | raw   | raw: `oxc_allocator`, `oxc_ast`, `oxc_ast_visit`, `oxc_codegen`, `oxc_formatter`, `oxc_formatter_core`, `oxc_parser`, `oxc_semantic`, `oxc_syntax` |
 
 ## Consumers
@@ -74,27 +74,29 @@ byte-compares this page and refuses shards committed under
 
 | consumer                   | shard                                                            | scanned roots                                                                                   |
 | -------------------------- | ---------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| Compiler                   | `compiler/vize.tsv`                                              | `cli/vize/src/commands/build.rs`<br>`cli/vize/src/commands/build`                               |
 | Compiler                   | `compiler/vize_atelier_core.tsv`                                 | crate `vize_atelier_core` (`Cargo.toml`, `src`, `tests`, `benches`)                             |
+| Compiler                   | `compiler/vize_compiler_command.tsv`                             | crate `vize_compiler_command` (`Cargo.toml`, `src`, `tests`, `benches`)                         |
 | Compiler                   | `compiler/vize_compiler_ssr.tsv`                                 | crate `vize_compiler_ssr` (`Cargo.toml`, `src`, `tests`, `benches`)                             |
 | Compiler                   | `compiler/vize_compiler_vapor.tsv`                               | crate `vize_compiler_vapor` (`Cargo.toml`, `src`, `tests`, `benches`)                           |
 | Compiler                   | `compiler/vize_compiler_vdom.tsv`                                | crate `vize_compiler_vdom` (`Cargo.toml`, `src`, `tests`, `benches`)                            |
 | Compiler                   | `compiler/vize_compiler_jsx.tsv`                                 | crate `vize_compiler_jsx` (`Cargo.toml`, `src`, `tests`, `benches`)                             |
 | Compiler                   | `compiler/vize_compiler_sfc.tsv`                                 | crate `vize_compiler_sfc` (`Cargo.toml`, `src`, `tests`, `benches`)                             |
-| Linter                     | `linter/vize.tsv`                                                | `cli/vize/src/commands/lint.rs`<br>`cli/vize/src/commands/lint`                                 |
 | Linter                     | `linter/vize_linter.tsv`                                         | crate `vize_linter` (`Cargo.toml`, `src`, `tests`, `benches`)                                   |
-| Typechecker                | `typechecker/vize.tsv`                                           | `cli/vize/src/commands/check.rs`<br>`cli/vize/src/commands/check`                               |
+| Linter                     | `linter/vize_linter_command.tsv`                                 | crate `vize_linter_command` (`Cargo.toml`, `src`, `tests`, `benches`)                           |
 | Typechecker                | `typechecker/vize_typechecker.tsv`                               | crate `vize_typechecker` (`Cargo.toml`, `src`, `tests`, `benches`)                              |
 | Typechecker                | `typechecker/vize_typechecker_client.tsv`                        | crate `vize_typechecker_client` (`Cargo.toml`, `src`, `tests`, `benches`)                       |
+| Typechecker                | `typechecker/vize_typechecker_command.tsv`                       | crate `vize_typechecker_command` (`Cargo.toml`, `src`, `tests`, `benches`)                      |
 | Typechecker                | `typechecker/vize_typechecker_config.tsv`                        | crate `vize_typechecker_config` (`Cargo.toml`, `src`, `tests`, `benches`)                       |
 | Typechecker                | `typechecker/vize_typechecker_generator.tsv`                     | crate `vize_typechecker_generator` (`Cargo.toml`, `src`, `tests`, `benches`)                    |
+| Typechecker                | `typechecker/vize_typechecker_input.tsv`                         | crate `vize_typechecker_input` (`Cargo.toml`, `src`, `tests`, `benches`)                        |
 | Typechecker                | `typechecker/vize_typechecker_projector.tsv`                     | crate `vize_typechecker_projector` (`Cargo.toml`, `src`, `tests`, `benches`)                    |
+| Typechecker                | `typechecker/vize_typechecker_resolver.tsv`                      | crate `vize_typechecker_resolver` (`Cargo.toml`, `src`, `tests`, `benches`)                     |
 | Typechecker                | `typechecker/vize_typechecker_session.tsv`                       | crate `vize_typechecker_session` (`Cargo.toml`, `src`, `tests`, `benches`)                      |
-| Typechecker content-mapper | `typechecker-content-mapper/vize.tsv`                            | `cli/vize/src/commands/content_mapper.rs`<br>`cli/vize/src/commands/content_mapper`             |
+| Typechecker content-mapper | `typechecker-content-mapper/vize_content_mapper_server.tsv`      | crate `vize_content_mapper_server` (`Cargo.toml`, `src`, `tests`, `benches`)                    |
 | Typechecker content-mapper | `typechecker-content-mapper/vize_content_mapper_typechecker.tsv` | crate `vize_content_mapper_typechecker` (`Cargo.toml`, `src`, `tests`, `benches`)               |
-| Formatter                  | `formatter/vize.tsv`                                             | `cli/vize/src/commands/fmt.rs`<br>`cli/vize/src/commands/fmt`                                   |
 | Formatter                  | `formatter/vize_formatter.tsv`                                   | crate `vize_formatter` (`Cargo.toml`, `src`, `tests`, `benches`)                                |
-| Formatter                  | `formatter/vize_language_server.tsv`                             | `language_tools/server/src/server/format.rs`                                                   |
+| Formatter                  | `formatter/vize_formatter_command.tsv`                           | crate `vize_formatter_command` (`Cargo.toml`, `src`, `tests`, `benches`)                        |
+| Formatter                  | `formatter/vize_language_server.tsv`                             | `language_tools/server/src/server/format.rs`                                                    |
 | LSP                        | `lsp/vize.tsv`                                                   | `cli/vize/src/commands/lsp.rs`<br>`cli/vize/src/commands/ide.rs`<br>`cli/vize/src/commands/ide` |
 | LSP                        | `lsp/vize_language_server.tsv`                                   | crate `vize_language_server` (`Cargo.toml`, `src`, `tests`, `benches`)                          |
 

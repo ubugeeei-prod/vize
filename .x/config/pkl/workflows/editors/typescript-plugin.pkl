@@ -15,6 +15,7 @@ on {
       "typechecker/config/**"
       "typechecker/generator/**"
       "typechecker/projector/**"
+      "typechecker/resolver/**"
       "typechecker/session/**"
       "typechecker/typechecker/**"
       "ffi/ffi/src/napi/language_code.rs"

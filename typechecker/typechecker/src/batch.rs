@@ -7,13 +7,10 @@
 //! Corsa's LSP instead of parsing CLI text output.
 
 mod cache_lock;
-mod declaration_path;
 use vize_corsa::error;
 mod executor;
 mod import_rewriter;
 mod internal_type_names;
-mod vue_template_ref_global;
-mod vue_template_ref_module;
 pub use import_rewriter::{ModuleSpecifierFactsCache, declaration_module_path};
 pub mod import_rewriter_alias;
 #[cfg(test)]
@@ -37,7 +34,6 @@ mod type_checker;
 pub mod virtual_project;
 pub(crate) mod virtual_specifier_message;
 
-pub use declaration_path::project_declaration_as_typescript;
 pub use error::{CorsaError, CorsaNotFoundError, CorsaResult, PackageManager};
 pub use executor::CorsaExecutor;
 pub use import_rewriter::{ImportRewriter, ImportSourceMap, OffsetAdjustment, RewriteResult};
@@ -63,8 +59,9 @@ pub use virtual_project::{
     snapshot_tsconfig_vue_compiler_options, snapshot_tsconfig_vue_target,
 };
 pub use virtual_specifier_message::{AUTHORED_VUE_TS_SENTINEL, restore_virtual_vue_specifiers};
-pub use vue_template_ref_global::declares_vue_template_ref_global;
-pub use vue_template_ref_module::reexports_vue_template_ref;
+pub use vize_typechecker_projector::declaration_path::project_declaration_as_typescript;
+pub use vize_typechecker_projector::vue_template_ref_global::declares_vue_template_ref_global;
+pub use vize_typechecker_projector::vue_template_ref_module::reexports_vue_template_ref;
 
 pub(crate) use virtual_specifier_message::AUTHORED_VUE_TS_ALIAS_SENTINEL;
 
@@ -73,4 +70,4 @@ use vize_typechecker_projector::component_literal_key;
 pub use vize_typechecker_projector::diagnostics::Diagnostic;
 
 #[cfg(feature = "authored-declarations")]
-pub mod declaration_products;
+pub use vize_typechecker_projector::declaration_products;

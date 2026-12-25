@@ -9,6 +9,8 @@ description = "One Vue file as the TypeScript that Vize type checking reads"
 metadata.vize.stability = "compatibility-preview"
 
 [features]
+# Declaration products read from an authored declaration program.
+authored-declarations = ["vize_ir_l1/authored-declarations"]
 original-style-bindings = [
   "vize_typechecker_generator/original-style-bindings",
 ]
@@ -43,6 +45,7 @@ xxhash-rust.workspace = true
 
 [dev-dependencies]
 tempfile.workspace = true
+vize_typechecker_generator = { workspace = true, features = ["preparation-counts"] }
 
 [lints]
 workspace = true

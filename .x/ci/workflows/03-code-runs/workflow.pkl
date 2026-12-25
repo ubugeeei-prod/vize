@@ -4,7 +4,7 @@ name = "SIMD code run qualification"
 on {
   workflow_dispatch = null
   pull_request {
-    paths = List("shared/shared_lib/src/code_run.rs", "cli/vize/src/commands/content_mapper/dispatch/trivia_scan.rs", ".x/ci/workflows/03-code-runs/**", ".github/workflows/03-code-runs.yml")
+    paths = List("shared/shared_lib/src/code_run.rs", "content_mapper/server/src/dispatch/trivia_scan.rs", ".x/ci/workflows/03-code-runs/**", ".github/workflows/03-code-runs.yml")
   }
 }
 permissions { contents = "read" }

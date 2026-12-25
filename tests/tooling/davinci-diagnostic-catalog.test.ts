@@ -38,7 +38,7 @@ import {
 // phrase, code or case without its translations fails here. The rendering
 // half is `cargo test -p vize --test integration diagnostic_render`.
 
-const vocabularySource = read("cli", "vize", "src", "render", "catalog.rs");
+const vocabularySource = read("cli", "shared", "src", "render", "catalog.rs");
 
 /** `entries` with `key`'s entry replaced by `edit(entry)`, or dropped. */
 function edited(

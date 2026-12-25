@@ -330,7 +330,7 @@ export const profiles: readonly Profile[] = [
       requiredQualificationSets: ["native-node-bun", "fresh-package-managers", "wsl2-node"],
       condition: "Plain JS requires allowJs/checkJs; JSX additionally requires jsxTypecheck.",
       evidence: [
-        "cli/vize/src/commands/check/tsconfig_inputs/tests/allow_js.rs",
+        "typechecker/input/src/tsconfig_inputs/tests/allow_js.rs",
         "docs/content/guide/type-checking.md",
         "tests/tooling/typecheck-baseline-outside-jsx.test.ts",
       ],

@@ -1,0 +1,5 @@
+---
+source: formatter/command/src/lib.rs
+expression: result.code.as_str()
+---
+const Component = ({ label }: { label: string }) => <button>{label}</button>;

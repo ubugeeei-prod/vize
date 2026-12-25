@@ -26,7 +26,7 @@ pub struct LspArgs {
     pub debug: bool,
 
     #[command(flatten)]
-    pub profile_export: super::profile_export::ProfileExportArgs,
+    pub profile_export: vize_cli_shared::profile_export::ProfileExportArgs,
 }
 
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]

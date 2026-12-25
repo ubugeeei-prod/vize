@@ -4,6 +4,11 @@ use oxc_allocator::Allocator as OxcAllocator;
 use oxc_parser::Parser as OxcParser;
 use oxc_span::SourceType;
 use std::{collections::BTreeMap, path::Path};
+use vize_compiler_sfc::{
+    SfcParseOptions,
+    croquis::{SfcCroquisOptions, analyze_sfc_descriptor_with_occurrences as capture_sfc},
+    parse_sfc,
+};
 use vize_doctor::{
     ContentFingerprint, DoctorFinding, DoctorReport,
     application_analysis::report_from_application_graph,
@@ -12,11 +17,6 @@ use vize_parser::Parser;
 use vize_semantic::{EffectGraphScript, build_effect_graph_from_sfc_scripts};
 use vize_semantic_project::{
     CrossFileAnalyzer, CrossFileDiagnosticKind, CrossFileOptions, DiagnosticSource, FileId,
-};
-use vize_compiler_sfc::{
-    SfcParseOptions,
-    croquis::{SfcCroquisOptions, analyze_sfc_descriptor_with_occurrences as capture_sfc},
-    parse_sfc,
 };
 use vize_shared_lib::{Allocator, FxHashMap, String, ToCompactString};
 
@@ -48,8 +48,8 @@ pub(super) fn analyze_application(
     public_sfc: bool,
 ) -> Result<DoctorReport, DoctorError> {
     let mut analyzer = CrossFileAnalyzer::with_project_root(doctor_options(), root);
-    analyzer.set_ssr_enabled(super::super::project_ssr::ssr_enabled(root));
-    analyzer.set_nuxt_render_dirs(super::super::project_nuxt::render_dirs(root));
+    analyzer.set_ssr_enabled(vize_cli_shared::project_ssr::ssr_enabled(root));
+    analyzer.set_nuxt_render_dirs(vize_cli_shared::project_nuxt::render_dirs(root));
     let mut source_maps = FxHashMap::default();
     let mut public_sfc_findings = Vec::new();
     let mut ordered_sources = sources.iter().collect::<Vec<_>>();

@@ -7,7 +7,10 @@ use vize_carton::{FxHashMap, FxHashSet, String};
 
 use super::VirtualProject;
 use super::dependency_scan::{resolve_dependency, resolve_generated_dependency};
-use super::package_route_reachability::{PackageRouteReachability, package_route_reaches_vue};
+use vize_typechecker_resolver::reachability::is_vue_runtime_support_specifier;
+use vize_typechecker_resolver::reachability::{
+    PackageRouteReachability, package_route_reaches_vue,
+};
 
 /// Reachability scans of one registration pass and the source facts they
 /// read. A route's scan resolves from the package's own files, never from the
@@ -16,7 +19,7 @@ use super::package_route_reachability::{PackageRouteReachability, package_route_
 #[derive(Default)]
 pub(crate) struct ReachabilityMemo {
     scans: FxHashMap<(PathBuf, String, crate::PackageResolutionContext), PackageRouteReachability>,
-    sources: super::package_route_reachability::ReachabilitySources,
+    sources: vize_typechecker_resolver::reachability::ReachabilitySources,
 }
 
 impl VirtualProject {
@@ -184,24 +187,10 @@ fn route_requires_invalidation_binding(has_route: bool, watchable_negative: bool
     has_route || watchable_negative
 }
 
-/// Whether a module specifier belongs to Vue's shared runtime/type support.
-///
-/// Canon supplies these types to virtual documents. They are terminal support
-/// edges rather than importer-scoped component packages, whether the edge came
-/// from generated helpers, a package declaration, or a `vue/...` subpath
-/// (Nuxt SSR's `vue/dist/vue.cjs.js`). `vue-router` is not a subpath.
-pub fn is_vue_runtime_support_specifier(specifier: &str) -> bool {
-    specifier == "vue"
-        || specifier.starts_with("vue/")
-        || specifier.starts_with("@vue/")
-        || specifier == "vite/client"
-}
-
 #[cfg(test)]
 mod runtime_support_tests {
-    use super::{
-        is_vue_runtime_support_specifier as is_support, route_requires_invalidation_binding,
-    };
+    use crate::batch::virtual_project::package_route_discovery::route_requires_invalidation_binding;
+    use vize_typechecker_resolver::reachability::is_vue_runtime_support_specifier as is_support;
 
     #[test]
     fn generated_runtime_support_filter_is_exact() {

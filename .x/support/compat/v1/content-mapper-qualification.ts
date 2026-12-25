@@ -57,7 +57,7 @@ const semanticObligations = [
     issues: [11655, 13018],
     evidenceCandidates: [
       "cli/vize/tests/content_mapper_tsgo_cli/options_api_diagnostics.rs",
-      "cli/vize/src/commands/content_mapper/tests.rs",
+      "content_mapper/server/src/tests.rs",
     ],
   },
   {
@@ -146,7 +146,7 @@ const semanticObligations = [
     issues: [12102],
     evidenceCandidates: [
       "cli/vize/tests/content_mapper_tsgo_package_references.rs",
-      "cli/vize/src/commands/check/tsconfig_inputs/tests/reference_programs.rs",
+      "typechecker/input/src/tsconfig_inputs/tests/reference_programs.rs",
     ],
   },
   {
@@ -204,7 +204,7 @@ const diagnosticObligations = [
     issues: [6258],
     evidenceCandidates: [
       "content_mapper/typechecker/src/transform/directives.rs",
-      "cli/vize/src/commands/content_mapper/dispatch/wire.rs",
+      "content_mapper/server/src/dispatch/wire.rs",
     ],
   },
   {
@@ -314,8 +314,8 @@ export function buildContentMapperV1Qualification(root: string, requiredCases: r
         requirement: "Every file and overlay transition belongs to one monotonic project revision.",
         issues: [12102, 13018],
         evidenceCandidates: [
-          "cli/vize/src/commands/content_mapper/project.rs",
-          "cli/vize/src/commands/content_mapper/project_revision_tests.rs",
+          "content_mapper/server/src/project.rs",
+          "content_mapper/server/src/project_revision_tests.rs",
           "tests/tooling/real-project-lsp-file-lifecycle.test.ts",
         ],
       },
@@ -397,7 +397,7 @@ export function buildContentMapperV1Qualification(root: string, requiredCases: r
       legacyPayload: "byte-identical-without-capability",
       evidenceCandidates: [
         "content_mapper/typechecker/src/transform/protocol.rs",
-        "cli/vize/src/commands/content_mapper/dispatch/wire.rs",
+        "content_mapper/server/src/dispatch/wire.rs",
       ],
     },
     upstreamBlockers: [

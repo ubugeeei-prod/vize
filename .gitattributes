@@ -287,7 +287,7 @@ cli/npm/vize/*.d.ts text eol=lf
 cli/npm/vize/*.d.mts text eol=lf
 cli/npm/vize/*.d.cts text eol=lf
 cli/npm/vize/generated/*.d.ts text eol=lf
-cli/vize/src/commands/content_mapper/helper-abi.json text eol=lf
+content_mapper/server/src/helper-abi.json text eol=lf
 
 # These additive stage-corpus witnesses authenticate the exact LF source bytes.
 playground/src/features/stages/all-layers.vue text eol=lf

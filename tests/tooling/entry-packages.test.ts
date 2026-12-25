@@ -91,9 +91,11 @@ const nativeTypes = read("ffi/node/index.d.ts");
 
 /** `vize` subcommands, as clap names the `Commands` variants in kebab case. */
 const commands = new Set(
-  [...read("cli/vize/src/cli.rs").matchAll(/^ {4}([A-Z][A-Za-z]+)\(crate::commands::/gm)].map(
-    ([, variant]) => variant.replace(/(?<!^)[A-Z]/g, (c) => `-${c}`).toLowerCase(),
-  ),
+  [
+    ...read("cli/vize/src/cli.rs").matchAll(
+      /^ {4}([A-Z][A-Za-z]+)\((?:crate::commands|vize_\w+_(?:command|server))::/gm,
+    ),
+  ].map(([, variant]) => variant.replace(/(?<!^)[A-Z]/g, (c) => `-${c}`).toLowerCase()),
 );
 
 test("entry re-exports compare declarations rather than formatting", () => {

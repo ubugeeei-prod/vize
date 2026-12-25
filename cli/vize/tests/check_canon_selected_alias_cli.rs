@@ -194,7 +194,7 @@ fn selected_aliases_keep_all_authored_cli_packets_and_cold_repairs() {
     std::fs::create_dir(capture.join("projects")).unwrap();
     std::fs::create_dir(capture.join("cases")).unwrap();
     let sha = source_sha(&workspace);
-    let collector = workspace.join("cli/vize/src/commands/check/imports_aliases.rs");
+    let collector = workspace.join("typechecker/input/src/imports_aliases.rs");
     let authority = json!({
         "sourceSha":sha,"sourceCli":cli,"sourceCliSha256":file_digest(&cli),
         "nativePath":native,"nativeSha256":file_digest(&native),

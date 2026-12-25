@@ -16,7 +16,7 @@ impl VirtualProject {
             .registered_original_paths_sorted()
             .into_iter()
             .filter(|source| {
-                !crate::batch::declaration_path::is_declaration_file(source)
+                !vize_typechecker_config::paths::is_declaration_file(source)
                     && !source
                         .components()
                         .any(|part| part.as_os_str() == "node_modules")
@@ -171,7 +171,7 @@ impl VirtualProject {
                     )?;
                     let target =
                         self.find_by_original(&vize_carton::path::canonicalize_non_verbatim(&path));
-                    if crate::batch::declaration_path::is_declaration_file(&path) {
+                    if vize_typechecker_config::paths::is_declaration_file(&path) {
                         let identity =
                             target.map_or(path.as_path(), |target| target.virtual_path.as_path());
                         let path = crate::batch::declaration_module_path(identity);

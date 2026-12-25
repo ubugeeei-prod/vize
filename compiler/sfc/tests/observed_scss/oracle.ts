@@ -17,7 +17,7 @@ type Sass = {
 const sass: Sass = require("sass");
 const rows: Sample[] = JSON.parse(fs.readFileSync(0, "utf8"));
 const runner = fileURLToPath(
-  new URL("../../../../cli/vize/src/commands/build/runner/preprocess.mjs", import.meta.url),
+  new URL("../../../../compiler/command/src/runner/preprocess.mjs", import.meta.url),
 );
 const jobs = rows.map(({ name, source }) => ({ file: resolve(name), lang: "scss", source }));
 const stock = spawnSync(process.execPath, [runner], {

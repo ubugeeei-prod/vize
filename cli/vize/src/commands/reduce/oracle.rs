@@ -11,15 +11,15 @@
 
 use std::process::{Command, Stdio};
 
+use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
 use vize_compiler_vdom::{DomCompilerOptions, compile_template_legacy_with_options};
 use vize_inspector::repro::Page as ReproPage;
-use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
 use vize_shared_lib::dump::{Dump, Mode as DumpMode};
 use vize_shared_lib::pass::{BudgetObserver, Pair, RemarkCollector, RemarkKind};
 use vize_shared_lib::stage::pipeline_wire_id;
 use vize_shared_lib::{Allocator, String, cstr};
 
-use crate::commands::davinci_ice::{self, IceFailure};
+use vize_cli_shared::davinci_ice::{self, IceFailure};
 
 /// One interestingness check.
 #[derive(Debug, Clone)]

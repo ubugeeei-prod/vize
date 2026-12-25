@@ -6,15 +6,13 @@ use std::path::PathBuf;
 mod progress;
 use progress::ReadyProgress;
 
-use crate::commands::{
-    build::{BuildArgs, OutputFormat, ScriptExtension},
-    check::CheckArgs,
-    lint::LintArgs,
-};
+use vize_compiler_command::{BuildArgs, OutputFormat, ScriptExtension};
+use vize_linter_command::LintArgs;
 use vize_shared_lib::ToCompactString;
+use vize_typechecker_command::CheckArgs;
 
 #[cfg(feature = "glyph")]
-use crate::commands::fmt::FmtArgs;
+use vize_formatter_command::FmtArgs;
 
 #[derive(Args)]
 #[expect(clippy::disallowed_types, reason = "dependency API uses std String")]
@@ -62,7 +60,7 @@ pub struct ReadyArgs {
 pub fn run(args: ReadyArgs) {
     if let Some(path) = args.config.as_deref()
         && !args.no_config
-        && let Err(error) = crate::config::validate_explicit_config_path(path)
+        && let Err(error) = vize_cli_shared::config::validate_explicit_config_path(path)
     {
         eprintln!("\x1b[31mError:\x1b[0m {}", error);
         std::process::exit(2);
@@ -73,7 +71,7 @@ pub fn run(args: ReadyArgs) {
 
     #[cfg(feature = "glyph")]
     progress.stage("fmt", "Format", || {
-        crate::commands::fmt::run(FmtArgs {
+        vize_formatter_command::run(FmtArgs {
             patterns: patterns.clone(),
             check: false,
             write: true,
@@ -114,7 +112,7 @@ pub fn run(args: ReadyArgs) {
     });
 
     progress.stage("lint", "Lint", || {
-        crate::commands::lint::run(LintArgs {
+        vize_linter_command::run(LintArgs {
             patterns: patterns
                 .iter()
                 .map(|pattern| pattern.to_compact_string())
@@ -144,34 +142,37 @@ pub fn run(args: ReadyArgs) {
     });
 
     progress.stage("check", "Type check", || {
-        crate::commands::check::run(check_args(&args))
+        vize_typechecker_command::run(check_args(&args))
     });
 
     progress.stage("build", "Build", || {
-        crate::commands::build::run(BuildArgs {
-            patterns,
-            output: args.output,
-            config: args.config,
-            no_config: args.no_config,
-            format: OutputFormat::Js,
-            ssr: args.ssr,
-            vapor: false,
-            custom_renderer: false,
-            custom_elements: Vec::new(),
-            template_syntax: None,
-            script_ext: args.script_ext,
-            declaration: false,
-            declaration_dir: None,
-            threads: None,
-            profile: false,
-            slow_threshold: 100,
-            continue_on_error: false,
-            verbose: false,
-            dump_dir: None,
-            dump_after_change: false,
-            davinci_inject_panic: None,
-            profile_export: Default::default(),
-        })
+        vize_compiler_command::run(
+            BuildArgs {
+                patterns,
+                output: args.output,
+                config: args.config,
+                no_config: args.no_config,
+                format: OutputFormat::Js,
+                ssr: args.ssr,
+                vapor: false,
+                custom_renderer: false,
+                custom_elements: Vec::new(),
+                template_syntax: None,
+                script_ext: args.script_ext,
+                declaration: false,
+                declaration_dir: None,
+                threads: None,
+                profile: false,
+                slow_threshold: 100,
+                continue_on_error: false,
+                verbose: false,
+                dump_dir: None,
+                dump_after_change: false,
+                davinci_inject_panic: None,
+                profile_export: Default::default(),
+            },
+            super::build_declarations::emit,
+        )
     });
     progress.finish();
 }
@@ -230,7 +231,7 @@ fn config_declares_type_checker_tsconfig(args: &ReadyArgs) -> bool {
         return false;
     }
 
-    crate::config::load_config_with_features_and_source(args.config.as_deref())
+    vize_cli_shared::config::load_config_with_features_and_source(args.config.as_deref())
         .config
         .type_checker
         .tsconfig

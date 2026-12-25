@@ -2242,9 +2242,9 @@
       ],
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers", "wsl2-node"],
       "evidence": [
-        "cli/vize/src/commands/check/tsconfig_inputs/tests/allow_js.rs",
         "docs/content/guide/type-checking.md",
-        "tests/tooling/typecheck-baseline-outside-jsx.test.ts"
+        "tests/tooling/typecheck-baseline-outside-jsx.test.ts",
+        "typechecker/input/src/tsconfig_inputs/tests/allow_js.rs"
       ],
       "condition": "Plain JS requires allowJs/checkJs; JSX additionally requires jsxTypecheck.",
       "currentTier": "alpha-supported",
@@ -2271,9 +2271,9 @@
       ],
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers", "wsl2-node"],
       "evidence": [
-        "cli/vize/src/commands/check/tsconfig_inputs/tests/allow_js.rs",
         "docs/content/guide/type-checking.md",
-        "tests/tooling/typecheck-baseline-outside-jsx.test.ts"
+        "tests/tooling/typecheck-baseline-outside-jsx.test.ts",
+        "typechecker/input/src/tsconfig_inputs/tests/allow_js.rs"
       ],
       "condition": "Plain JS requires allowJs/checkJs; JSX additionally requires jsxTypecheck.",
       "currentTier": "alpha-supported",
@@ -2300,9 +2300,9 @@
       ],
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers", "wsl2-node"],
       "evidence": [
-        "cli/vize/src/commands/check/tsconfig_inputs/tests/allow_js.rs",
         "docs/content/guide/type-checking.md",
-        "tests/tooling/typecheck-baseline-outside-jsx.test.ts"
+        "tests/tooling/typecheck-baseline-outside-jsx.test.ts",
+        "typechecker/input/src/tsconfig_inputs/tests/allow_js.rs"
       ],
       "condition": "Plain JS requires allowJs/checkJs; JSX additionally requires jsxTypecheck.",
       "currentTier": "alpha-supported",
@@ -2329,9 +2329,9 @@
       ],
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers", "wsl2-node"],
       "evidence": [
-        "cli/vize/src/commands/check/tsconfig_inputs/tests/allow_js.rs",
         "docs/content/guide/type-checking.md",
-        "tests/tooling/typecheck-baseline-outside-jsx.test.ts"
+        "tests/tooling/typecheck-baseline-outside-jsx.test.ts",
+        "typechecker/input/src/tsconfig_inputs/tests/allow_js.rs"
       ],
       "condition": "Plain JS requires allowJs/checkJs; JSX additionally requires jsxTypecheck.",
       "currentTier": "alpha-supported",
@@ -14057,9 +14057,9 @@
       "sourceKind": "js-allow-js",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers", "wsl2-node"],
       "evidenceCandidates": [
-        "cli/vize/src/commands/check/tsconfig_inputs/tests/allow_js.rs",
         "docs/content/guide/type-checking.md",
-        "tests/tooling/typecheck-baseline-outside-jsx.test.ts"
+        "tests/tooling/typecheck-baseline-outside-jsx.test.ts",
+        "typechecker/input/src/tsconfig_inputs/tests/allow_js.rs"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -14069,7 +14069,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "de823aaf85412667e4ec57a16512166293275dff4c1f628d614148e9e367fe7f",
+      "selectorSha256": "9e6d2d39a8694b9af1a5d96112c6b347cf6e5b737ceecb4e08f39b7197e7e562",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14086,9 +14086,9 @@
       "sourceKind": "js-allow-js",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers", "wsl2-node"],
       "evidenceCandidates": [
-        "cli/vize/src/commands/check/tsconfig_inputs/tests/allow_js.rs",
         "docs/content/guide/type-checking.md",
-        "tests/tooling/typecheck-baseline-outside-jsx.test.ts"
+        "tests/tooling/typecheck-baseline-outside-jsx.test.ts",
+        "typechecker/input/src/tsconfig_inputs/tests/allow_js.rs"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -14098,7 +14098,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "0a2eb4e38b84d5e601c1f9c0f22aa3cb8cd2fbc996c6e9f5646dd5f69f18c554",
+      "selectorSha256": "3c4dd1ba88937ee8941f021959e2a007a31c3ae4f9ad2fbf41d93bce4e69952e",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14115,9 +14115,9 @@
       "sourceKind": "js-allow-js",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers", "wsl2-node"],
       "evidenceCandidates": [
-        "cli/vize/src/commands/check/tsconfig_inputs/tests/allow_js.rs",
         "docs/content/guide/type-checking.md",
-        "tests/tooling/typecheck-baseline-outside-jsx.test.ts"
+        "tests/tooling/typecheck-baseline-outside-jsx.test.ts",
+        "typechecker/input/src/tsconfig_inputs/tests/allow_js.rs"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -14127,7 +14127,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "8a2bf7b72b13276dd272e2681ce82ad592bc4f13122491df99889b82ddead8ea",
+      "selectorSha256": "fef9766ef32eaad252a05e64f4fddb56a86cad92bb52bd03fad1b91e725f4c58",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14144,9 +14144,9 @@
       "sourceKind": "js-allow-js",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers", "wsl2-node"],
       "evidenceCandidates": [
-        "cli/vize/src/commands/check/tsconfig_inputs/tests/allow_js.rs",
         "docs/content/guide/type-checking.md",
-        "tests/tooling/typecheck-baseline-outside-jsx.test.ts"
+        "tests/tooling/typecheck-baseline-outside-jsx.test.ts",
+        "typechecker/input/src/tsconfig_inputs/tests/allow_js.rs"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -14156,7 +14156,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "5e6013a4602d8fa333a450adfcf7b6dfa49b9db878b7c5c40a62486040ac603c",
+      "selectorSha256": "d2f58cfa5b6d38f2ba0e5b1faa13288396ee1ad8fa3ba2306e71e2088fdb1a9f",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14173,9 +14173,9 @@
       "sourceKind": "js-allow-js",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers", "wsl2-node"],
       "evidenceCandidates": [
-        "cli/vize/src/commands/check/tsconfig_inputs/tests/allow_js.rs",
         "docs/content/guide/type-checking.md",
-        "tests/tooling/typecheck-baseline-outside-jsx.test.ts"
+        "tests/tooling/typecheck-baseline-outside-jsx.test.ts",
+        "typechecker/input/src/tsconfig_inputs/tests/allow_js.rs"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -14185,7 +14185,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "3031e777a47664ee635dccc44dd2a0d3346be540e2609ecfb1b82ecbcd6b2524",
+      "selectorSha256": "0e8112993dfb724d6c0ca001de1d1b5a7c25b287fe16697f5626ba73cfd3d668",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14202,9 +14202,9 @@
       "sourceKind": "jsx-allow-js-jsx-typecheck",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers", "wsl2-node"],
       "evidenceCandidates": [
-        "cli/vize/src/commands/check/tsconfig_inputs/tests/allow_js.rs",
         "docs/content/guide/type-checking.md",
-        "tests/tooling/typecheck-baseline-outside-jsx.test.ts"
+        "tests/tooling/typecheck-baseline-outside-jsx.test.ts",
+        "typechecker/input/src/tsconfig_inputs/tests/allow_js.rs"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -14214,7 +14214,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "1603e83533c459e397ec32b67f4e4bfbf7138eaa74df809e19acb4e62f5842b0",
+      "selectorSha256": "d9536e6ba91c7d60aada14d0c03204d2d7fcc92d716b36d51b439b6a30f3f592",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14231,9 +14231,9 @@
       "sourceKind": "jsx-allow-js-jsx-typecheck",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers", "wsl2-node"],
       "evidenceCandidates": [
-        "cli/vize/src/commands/check/tsconfig_inputs/tests/allow_js.rs",
         "docs/content/guide/type-checking.md",
-        "tests/tooling/typecheck-baseline-outside-jsx.test.ts"
+        "tests/tooling/typecheck-baseline-outside-jsx.test.ts",
+        "typechecker/input/src/tsconfig_inputs/tests/allow_js.rs"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -14243,7 +14243,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "9363aa5680dfddf342a39ca42c895258be9d7afbc61c14997e59271cc654838d",
+      "selectorSha256": "0bb70532e310c3712706c6d14f3439186629e1510407a4b0822b92105b913458",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14260,9 +14260,9 @@
       "sourceKind": "jsx-allow-js-jsx-typecheck",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers", "wsl2-node"],
       "evidenceCandidates": [
-        "cli/vize/src/commands/check/tsconfig_inputs/tests/allow_js.rs",
         "docs/content/guide/type-checking.md",
-        "tests/tooling/typecheck-baseline-outside-jsx.test.ts"
+        "tests/tooling/typecheck-baseline-outside-jsx.test.ts",
+        "typechecker/input/src/tsconfig_inputs/tests/allow_js.rs"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -14272,7 +14272,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "568878b0b57546ae626924ac4f85e2bf8b092c6f2fd045d8969795bb7e4262b7",
+      "selectorSha256": "d7acc1c0f95dd8b77880ff89c08aeac17158a6beee2e2ab127b3032e925f6b54",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14289,9 +14289,9 @@
       "sourceKind": "jsx-allow-js-jsx-typecheck",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers", "wsl2-node"],
       "evidenceCandidates": [
-        "cli/vize/src/commands/check/tsconfig_inputs/tests/allow_js.rs",
         "docs/content/guide/type-checking.md",
-        "tests/tooling/typecheck-baseline-outside-jsx.test.ts"
+        "tests/tooling/typecheck-baseline-outside-jsx.test.ts",
+        "typechecker/input/src/tsconfig_inputs/tests/allow_js.rs"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -14301,7 +14301,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "3dc5db35d63a49f9f2025d9782a762c4ca1d58c512eebce8f1d29e6d4299087a",
+      "selectorSha256": "2c893958b16819eb5c5f78190cbe4bfbc9b03440acf587b9170cc821426b0d31",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14318,9 +14318,9 @@
       "sourceKind": "jsx-allow-js-jsx-typecheck",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers", "wsl2-node"],
       "evidenceCandidates": [
-        "cli/vize/src/commands/check/tsconfig_inputs/tests/allow_js.rs",
         "docs/content/guide/type-checking.md",
-        "tests/tooling/typecheck-baseline-outside-jsx.test.ts"
+        "tests/tooling/typecheck-baseline-outside-jsx.test.ts",
+        "typechecker/input/src/tsconfig_inputs/tests/allow_js.rs"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -14330,7 +14330,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "9e23e52492aa8d66e2884ae66cd8b54fd7dbe57efc3712ce86d0bc6b597eb92b",
+      "selectorSha256": "c57ea9e8c6f7049c5ca0411a1a1fe391301ce1a793c71fa1659762821c879eab",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14347,9 +14347,9 @@
       "sourceKind": "js-allow-js",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers", "wsl2-node"],
       "evidenceCandidates": [
-        "cli/vize/src/commands/check/tsconfig_inputs/tests/allow_js.rs",
         "docs/content/guide/type-checking.md",
-        "tests/tooling/typecheck-baseline-outside-jsx.test.ts"
+        "tests/tooling/typecheck-baseline-outside-jsx.test.ts",
+        "typechecker/input/src/tsconfig_inputs/tests/allow_js.rs"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -14359,7 +14359,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "ef524b8e2bbc260c8aec0bac6d869c917567f1e2b9d813b3175b8c0c46f9a67a",
+      "selectorSha256": "65378bcbf29a18b9d01a21c4bafcc298294e43c9332a19943baaea1c6d5e003e",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14376,9 +14376,9 @@
       "sourceKind": "js-allow-js",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers", "wsl2-node"],
       "evidenceCandidates": [
-        "cli/vize/src/commands/check/tsconfig_inputs/tests/allow_js.rs",
         "docs/content/guide/type-checking.md",
-        "tests/tooling/typecheck-baseline-outside-jsx.test.ts"
+        "tests/tooling/typecheck-baseline-outside-jsx.test.ts",
+        "typechecker/input/src/tsconfig_inputs/tests/allow_js.rs"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -14388,7 +14388,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "e79817608e46cb8dd9eaf9d745af925f022702624fdb555a59090d7c1cb9ab66",
+      "selectorSha256": "be95b2a84e69012acbfe9f413f73c8440f91d0b7f1dfe0be71c02855d643718b",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14405,9 +14405,9 @@
       "sourceKind": "js-allow-js",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers", "wsl2-node"],
       "evidenceCandidates": [
-        "cli/vize/src/commands/check/tsconfig_inputs/tests/allow_js.rs",
         "docs/content/guide/type-checking.md",
-        "tests/tooling/typecheck-baseline-outside-jsx.test.ts"
+        "tests/tooling/typecheck-baseline-outside-jsx.test.ts",
+        "typechecker/input/src/tsconfig_inputs/tests/allow_js.rs"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -14417,7 +14417,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "a9739b6ed7affcc2cad08853cadbe20d144ea7da4d6d98b6a3bc17ac12d5bf4a",
+      "selectorSha256": "cbcb7ec04e535f6246ac4b3a63fad0f9ccf630bbeba26f75c5cb5175032792b3",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14434,9 +14434,9 @@
       "sourceKind": "js-allow-js",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers", "wsl2-node"],
       "evidenceCandidates": [
-        "cli/vize/src/commands/check/tsconfig_inputs/tests/allow_js.rs",
         "docs/content/guide/type-checking.md",
-        "tests/tooling/typecheck-baseline-outside-jsx.test.ts"
+        "tests/tooling/typecheck-baseline-outside-jsx.test.ts",
+        "typechecker/input/src/tsconfig_inputs/tests/allow_js.rs"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -14446,7 +14446,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "0831bdd3b1e0ccaf1704531afad878ebee3f7e67a238ebe1b32f5d846ac6925e",
+      "selectorSha256": "cba377ccf38eedf25917d83e38cc2868d0b9a6d7445b062b13112eba1c20fa4d",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14463,9 +14463,9 @@
       "sourceKind": "js-allow-js",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers", "wsl2-node"],
       "evidenceCandidates": [
-        "cli/vize/src/commands/check/tsconfig_inputs/tests/allow_js.rs",
         "docs/content/guide/type-checking.md",
-        "tests/tooling/typecheck-baseline-outside-jsx.test.ts"
+        "tests/tooling/typecheck-baseline-outside-jsx.test.ts",
+        "typechecker/input/src/tsconfig_inputs/tests/allow_js.rs"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -14475,7 +14475,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "2acb8a109e4c5f6a4abc855fe229a9a500ee2c883eb0f3486e4f72a4ca8ec632",
+      "selectorSha256": "2cd04e3a9d5160ea7415c6344e9a6f77438f369bb9f706c9debecf0f612937b5",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14492,9 +14492,9 @@
       "sourceKind": "jsx-allow-js-jsx-typecheck",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers", "wsl2-node"],
       "evidenceCandidates": [
-        "cli/vize/src/commands/check/tsconfig_inputs/tests/allow_js.rs",
         "docs/content/guide/type-checking.md",
-        "tests/tooling/typecheck-baseline-outside-jsx.test.ts"
+        "tests/tooling/typecheck-baseline-outside-jsx.test.ts",
+        "typechecker/input/src/tsconfig_inputs/tests/allow_js.rs"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -14504,7 +14504,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "1af93e85ca17ffaf038e393dcf05251eeb3016bfb754ae30b487c426ea96156e",
+      "selectorSha256": "a163068bc260bc6d5b423b9e8ffc8f994e4199bffec19377c48263d13f638f29",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14521,9 +14521,9 @@
       "sourceKind": "jsx-allow-js-jsx-typecheck",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers", "wsl2-node"],
       "evidenceCandidates": [
-        "cli/vize/src/commands/check/tsconfig_inputs/tests/allow_js.rs",
         "docs/content/guide/type-checking.md",
-        "tests/tooling/typecheck-baseline-outside-jsx.test.ts"
+        "tests/tooling/typecheck-baseline-outside-jsx.test.ts",
+        "typechecker/input/src/tsconfig_inputs/tests/allow_js.rs"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -14533,7 +14533,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "076610feeeb3c87f5899a5e4fa8c2f8d2a83fb043f069200aa3a8a100b060d30",
+      "selectorSha256": "b69208b7f7d4ca5c98f850577032db26dc9f5adc9436da314ac12ca9ddee6682",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14550,9 +14550,9 @@
       "sourceKind": "jsx-allow-js-jsx-typecheck",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers", "wsl2-node"],
       "evidenceCandidates": [
-        "cli/vize/src/commands/check/tsconfig_inputs/tests/allow_js.rs",
         "docs/content/guide/type-checking.md",
-        "tests/tooling/typecheck-baseline-outside-jsx.test.ts"
+        "tests/tooling/typecheck-baseline-outside-jsx.test.ts",
+        "typechecker/input/src/tsconfig_inputs/tests/allow_js.rs"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -14562,7 +14562,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "3e7990885c788e2746d0d5a2d5db1e419ea2c614c40e2c7a61929b76a86b424d",
+      "selectorSha256": "c08676973a8591b1572620f442fe63dff1f1095a5cd0a627a6d0cfeb67b5819b",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14579,9 +14579,9 @@
       "sourceKind": "jsx-allow-js-jsx-typecheck",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers", "wsl2-node"],
       "evidenceCandidates": [
-        "cli/vize/src/commands/check/tsconfig_inputs/tests/allow_js.rs",
         "docs/content/guide/type-checking.md",
-        "tests/tooling/typecheck-baseline-outside-jsx.test.ts"
+        "tests/tooling/typecheck-baseline-outside-jsx.test.ts",
+        "typechecker/input/src/tsconfig_inputs/tests/allow_js.rs"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -14591,7 +14591,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "2a42cae4a566c578e6fc688dd79e2ddd68f02995c161eacd82ba54cb84b173b5",
+      "selectorSha256": "e31b9a8f2ef2611318a6f24ee98a178df60755fd7248d88d39ce0302b908a597",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -14608,9 +14608,9 @@
       "sourceKind": "jsx-allow-js-jsx-typecheck",
       "requiredQualificationSets": ["native-node-bun", "fresh-package-managers", "wsl2-node"],
       "evidenceCandidates": [
-        "cli/vize/src/commands/check/tsconfig_inputs/tests/allow_js.rs",
         "docs/content/guide/type-checking.md",
-        "tests/tooling/typecheck-baseline-outside-jsx.test.ts"
+        "tests/tooling/typecheck-baseline-outside-jsx.test.ts",
+        "typechecker/input/src/tsconfig_inputs/tests/allow_js.rs"
       ],
       "packetHashFields": [
         "diagnosticsSha256",
@@ -14620,7 +14620,7 @@
         "orderingSha256",
         "exitBehaviorSha256"
       ],
-      "selectorSha256": "dfe00af9e1aaf688e3a8827c2062519be42979bdefce0fa5e7a87ac0035c3a2b",
+      "selectorSha256": "5128e20a1afa38afe83afa801feafb04879d05ffeb75b0407c061d2b56d3f33f",
       "qualification": "unbound",
       "receiptIds": []
     },
@@ -27606,7 +27606,7 @@
       "legacyPayload": "byte-identical-without-capability",
       "evidenceCandidates": [
         "content_mapper/typechecker/src/transform/protocol.rs",
-        "cli/vize/src/commands/content_mapper/dispatch/wire.rs"
+        "content_mapper/server/src/dispatch/wire.rs"
       ]
     },
     "upstreamBlockers": [
@@ -27709,7 +27709,7 @@
         "issues": [11655, 13018],
         "evidenceCandidates": [
           "cli/vize/tests/content_mapper_tsgo_cli/options_api_diagnostics.rs",
-          "cli/vize/src/commands/content_mapper/tests.rs"
+          "content_mapper/server/src/tests.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
         "candidateSource": "c6e6215128fb61301bdcd6a1cae74b2b49d71439",
@@ -28186,7 +28186,7 @@
         "issues": [12102],
         "evidenceCandidates": [
           "cli/vize/tests/content_mapper_tsgo_package_references.rs",
-          "cli/vize/src/commands/check/tsconfig_inputs/tests/reference_programs.rs"
+          "typechecker/input/src/tsconfig_inputs/tests/reference_programs.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
         "candidateSource": "c6e6215128fb61301bdcd6a1cae74b2b49d71439",
@@ -29181,7 +29181,7 @@
         "issues": [6258],
         "evidenceCandidates": [
           "content_mapper/typechecker/src/transform/directives.rs",
-          "cli/vize/src/commands/content_mapper/dispatch/wire.rs"
+          "content_mapper/server/src/dispatch/wire.rs"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
         "candidateSource": "110ef0d224cb012638ded5eeca474a655143ecab",
@@ -29272,8 +29272,8 @@
         "requirement": "Every file and overlay transition belongs to one monotonic project revision.",
         "issues": [12102, 13018],
         "evidenceCandidates": [
-          "cli/vize/src/commands/content_mapper/project.rs",
-          "cli/vize/src/commands/content_mapper/project_revision_tests.rs",
+          "content_mapper/server/src/project.rs",
+          "content_mapper/server/src/project_revision_tests.rs",
           "tests/tooling/real-project-lsp-file-lifecycle.test.ts"
         ],
         "requiredCases": ["positive", "negative", "boundary", "malformed-edit", "repair"],
@@ -31181,7 +31181,7 @@
       "id": "project-reference",
       "qualification": "unbound",
       "evidenceCandidates": [
-        "cli/vize/src/commands/check/tsconfig_inputs/tests/reference_programs.rs",
+        "typechecker/input/src/tsconfig_inputs/tests/reference_programs.rs",
         "cli/vize/tests/content_mapper_tsgo_package_references.rs"
       ]
     },

@@ -320,14 +320,14 @@ for (const [packageName, label, parts] of s0AliasConsumers) {
 }
 
 test("Canon content-mapper imports L0 storage through the stage alias", () => {
-  const manifest = readRepoFile("typechecker", "typechecker", "Cargo.toml");
+  const manifest = readRepoFile("content_mapper", "typechecker", "Cargo.toml");
   assert.match(manifest, /^vize_shared_lib\.workspace = true$/m);
   assert.match(manifest, /^vize_carton\.workspace = true$/m);
   assertL0AliasConsumer({
-    packageName: "vize_typechecker",
+    packageName: "vize_content_mapper_typechecker",
     label: "Canon content-mapper",
-    directory: path.join(repoRoot, "typechecker", "typechecker", "src", "batch", "virtual_project"),
-    filter: (fullPath) => path.basename(fullPath).startsWith("content_mapper"),
+    directory: path.join(repoRoot, "content_mapper", "typechecker", "src"),
+    filter: (fullPath) => !/(?:^|[/_])tests(?:\.rs|\/)/u.test(fullPath),
     hostRuntime: true,
   });
 });

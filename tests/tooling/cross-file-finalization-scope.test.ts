@@ -14,8 +14,8 @@ void test("only the complete historical changed-source scope selects the automat
   );
   for (const changed of [
     original.slice(0, 2),
-    [...original, "cli/vize/src/commands/lint/cross_file/tests.rs"],
-    [original[0], "cli/vize/src/commands/lint/cross_file/tests.rs"],
+    [...original, "linter/command/src/cross_file/tests.rs"],
+    [original[0], "linter/command/src/cross_file/tests.rs"],
     [...original, original[0]],
     [],
   ]) {
@@ -28,7 +28,7 @@ void test("only the complete historical changed-source scope selects the automat
 
 void test("an explicit manual request preserves the unchanged comparator prerequisites", () => {
   const plan = planFinalizationComparison(
-    ["cli/vize/src/commands/lint/cross_file.rs", "cli/vize/src/commands/lint/cross_file/tests.rs"],
+    ["linter/command/src/cross_file.rs", "linter/command/src/cross_file/tests.rs"],
     "workflow_dispatch",
   );
   assert.equal(plan.scopeMatches, false);

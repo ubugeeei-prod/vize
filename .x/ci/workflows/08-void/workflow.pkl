@@ -11,9 +11,9 @@ on {
       ".x/support/compat/nuxt/source-binding*"
       "builders/vite/**"
       "ffi/node/**"
-      "cli/vize/src/commands/check/**"
-      "cli/vize/src/commands/fmt/**"
-      "cli/vize/src/commands/lint/**"
+      "typechecker/command/src/**"
+      "formatter/command/src/**"
+      "linter/command/src/**"
     }
   }
   push {

@@ -404,6 +404,8 @@ function assertContentMapperHostPath(
   assert.deepEqual([...new Set(nonStage.map((site) => site.surfaceId))], ["carton"]);
   for (const site of nonStage) {
     assert.equal(site.matchedName, "vize_carton");
+    // The manifest declares the host runtime whose one use the sources show.
+    if (site.mode === "manifest") continue;
     const line = lexicalView(read(site.relPath)).split("\n")[site.line - 1];
     assert.match(
       line,

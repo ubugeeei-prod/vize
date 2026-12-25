@@ -191,7 +191,7 @@ pub struct RemoveArgs {
 pub struct LibContext {
     pub root: PathBuf,
     pub lock_path: PathBuf,
-    pub config: crate::config::LibConfig,
+    pub config: vize_cli_shared::config::LibConfig,
     pub resolver: Resolver,
     pub json: bool,
 }
@@ -202,8 +202,8 @@ impl LibContext {
             .root
             .canonicalize()
             .map_err(|error| LibError::io("open project root", &args.root, &error))?;
-        let loaded =
-            crate::config::try_load_project_config_from_root(&root).map_err(LibError::new)?;
+        let loaded = vize_cli_shared::config::try_load_project_config_from_root(&root)
+            .map_err(LibError::new)?;
         let config = loaded.document.into_lib_config();
         let config_dir = loaded
             .source_path

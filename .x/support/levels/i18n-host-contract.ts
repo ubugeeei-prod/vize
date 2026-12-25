@@ -74,8 +74,8 @@ const directConsumers = [
   "cli/vize/src/commands/explain/tests.rs",
   "cli/vize/src/commands/explain/catalog.rs",
   "cli/vize/src/commands/explain/page.rs",
-  "cli/vize/src/commands/lint/rich.rs",
-  "cli/vize/src/commands/lint/cross_file/component.rs",
+  "linter/command/src/rich.rs",
+  "linter/command/src/cross_file/component.rs",
   "cli/vize/tests/diagnostic_render.rs",
   "cli/vize/tests/diagnostic_render/cases/markup.rs",
   "cli/vize/tests/diagnostic_render/cases.rs",
@@ -92,7 +92,7 @@ export const changes: [string, string, string][] = directConsumers.map((path) =>
   "vize_carton::i18n",
 ]);
 changes.push(
-  ["cli/vize/src/render/catalog.rs", "`vize_shared_lib::i18n::Translator`", "the host translator"],
+  ["cli/shared/src/render/catalog.rs", "`vize_shared_lib::i18n::Translator`", "the host translator"],
   ["linter/linter/src/context.rs", "    i18n::{Locale, t, t_fmt},\n", ""],
   [
     "linter/linter/src/context.rs",

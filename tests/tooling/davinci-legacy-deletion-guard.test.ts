@@ -60,8 +60,8 @@ void test("audit lookup rejects absent, stale, or unrelated runs", () => {
 });
 
 void test("retiring a retained compiler route witness triggers the guard", () => {
-  const build = "cli/vize/src/commands/build/runner/compile.rs";
-  const buildStats = "cli/vize/src/commands/build/runner/compile_stats.rs";
+  const build = "compiler/command/src/runner/compile.rs";
+  const buildStats = "compiler/command/src/runner/compile_stats.rs";
   const dom = "compiler/vdom/src/compile/inner.rs";
   const vapor = "compiler/vapor/src/compile/inner.rs";
   const base = {
@@ -101,8 +101,8 @@ void test("retiring a retained compiler route witness triggers the guard", () =>
 void test("the checked-in compiler routes retain every guarded witness", () => {
   const files = Object.fromEntries(
     [
-      "cli/vize/src/commands/build/runner/compile.rs",
-      "cli/vize/src/commands/build/runner/compile_stats.rs",
+      "compiler/command/src/runner/compile.rs",
+      "compiler/command/src/runner/compile_stats.rs",
       "compiler/vdom/src/compile/inner.rs",
       "compiler/vdom/src/compile/sfc.rs",
       "compiler/ssr/src/compile.rs",

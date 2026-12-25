@@ -193,6 +193,7 @@ jobs {
           name = "pending-canon-snapshots-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}"
           path = """
           cli/vize/**/*.snap.new
+          content_mapper/*/**/*.snap.new
           typechecker/*/**/*.snap.new
           typechecker/generator/src/virtual_ts/snapshots/computed-event-capture.json
 
