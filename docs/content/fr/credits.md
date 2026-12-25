@@ -11,7 +11,7 @@ Vize est façonné par des retours pratiques provenant de personnes l’utilisan
 adjacents et des expériences d’écosystème. Merci en particulier à :
 
 - [Blacksmith](https://www.blacksmith.sh/) pour le parrainage de runners CI/CD haute performance et une infrastructure Testbox, offrant à Vize le calcul nécessaire pour exécuter des benchmarks fréquents et des vérifications de compatibilité sur des projets réels.
-- [Mates Inc.](https://eng.mates.education/) pour le revenu et la stabilité qui permettent à ubugeeei, qui y travaille, de vivre, et pour avoir adopté Vize dans la construction du site web d’ingénierie de l’entreprise.
+- [Mates Inc.](https://eng.mates.education/) pour le revenu et la stabilité qui permettent à ubugeeei, qui y travaille, de vivre, et pour avoir adopté Vize.
 - Anthropic, via [Claude for Open Source](https://claude.com/contact-sales/claude-for-oss), pour son soutien au développement open source continu de Vize.
 - [OpenAI Codex for Open Source](https://openai.com/form/codex-for-oss/) pour son soutien passé au développement open source de Vize. Ce soutien a pris fin en septembre 2026.
 - [dmnlk](https://github.com/dmnlk) pour ses contributions régulières au code et ses améliorations des performances, notamment du vérificateur de types de Canon. En tant que committer de Vize, dmnlk s’est vu accorder un accès en écriture au dépôt. Merci de contribuer au développement et à la maintenance de Vize.

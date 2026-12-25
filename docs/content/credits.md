@@ -12,7 +12,7 @@ tooling, and ecosystem experiments. To help with development or report a problem
 In particular, thank you to:
 
 - [Blacksmith](https://www.blacksmith.sh/) for sponsoring high-performance CI/CD runners and Testbox infrastructure, giving Vize the compute needed to run frequent benchmarks and compatibility checks across real projects.
-- [Mates Inc.](https://eng.mates.education/) for giving ubugeeei, its employee, the income and stability to live on, and for adopting Vize in the build for the company's engineering website.
+- [Mates Inc.](https://eng.mates.education/) for giving ubugeeei, its employee, the income and stability to live on, and for adopting Vize.
 - Anthropic, through [Claude for Open Source](https://claude.com/contact-sales/claude-for-oss), for supporting Vize's ongoing open-source development.
 - [OpenAI Codex for Open Source](https://openai.com/form/codex-for-oss/) for past support of Vize's open-source development. That support ended in September 2026.
 - [dmnlk](https://github.com/dmnlk) for sustained code contributions and performance improvements, especially to Canon's type checker. As a Vize committer, dmnlk is entrusted with write access to the repository. Thank you for helping develop and maintain Vize.
