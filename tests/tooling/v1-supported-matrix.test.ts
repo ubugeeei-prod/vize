@@ -393,7 +393,7 @@ void test("Vapor and legacy support remain explicit boundaries", () => {
       ["linux-musl/bun/content-mapper", "unsupported"],
       ["linux-musl/node-22", "unsupported"],
       ["wsl2/shipped-editor-hosts", "unsupported"],
-      ["vue-pre-2.7/v1", "outside-v1"],
+      ["vue-pre-2.7/v1", "supported-without-receipts"],
       ["eslint-prettier-babel", "outside-v1"],
     ],
   );

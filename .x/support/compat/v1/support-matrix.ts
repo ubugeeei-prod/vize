@@ -599,8 +599,9 @@ export function buildV1SupportMatrix(root = process.cwd()) {
       },
       {
         combination: "vue-pre-2.7/v1",
-        disposition: "outside-v1",
-        reason: "Older legacy dialect compatibility is not a v1 support claim.",
+        disposition: "supported-without-receipts",
+        reason:
+          "Vue below 2.7 stays supported through vue.version; the v1 receipts do not cover these lines yet.",
       },
       {
         combination: "eslint-prettier-babel",

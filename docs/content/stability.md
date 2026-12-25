@@ -5,7 +5,7 @@ description: Vize v1 alpha support tiers, compatibility promises, and experiment
 
 # Stability
 
-Vize is moving toward a v1 alpha. The alpha contract is intentionally narrower than a stable v1
+Vize v1 is in alpha. The alpha contract is intentionally narrower than a stable v1
 contract: it names the surfaces that should be usable by early adopters, while keeping room to
 change internals and experimental integrations quickly. The full project is not yet a completely
 production-ready toolchain; release decisions should use the
@@ -30,6 +30,17 @@ The v1 alpha line uses these rules:
 | Published Rust crate APIs            | Follow the per-crate tier and deprecation contract below                           |
 | Unexported Rust crate internals      | May change without migration support before v1 stable                              |
 | Generated code and virtual TS output | May change when needed for correctness, compatibility, performance, or diagnostics |
+
+## Vue and TypeScript versions
+
+There is no plan to end support for any version of Vue or TypeScript.
+
+| Version                 | Support                                                                                                                                                                                                                                    |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| TypeScript 7.1 or newer | Recommended: the [content mapper](./guide/content-mapper.md). `vize check` works too                                                                                                                                                        |
+| TypeScript below 7.1    | Stays supported through [`vize check`](./guide/type-checking.md#also-available-vize-check)                                                                                                                                                  |
+| Vue 3 and newer         | Supported                                                                                                                                                                                                                                  |
+| Vue below 3             | Stays supported. Select the line with `vue.version`. [Vue version modes](https://github.com/ubugeeei-prod/vize/blob/main/docs/release/vue-version-modes%2Emd) lists what each tool does with each line today, including what is still partial |
 
 ## Runtime Support
 
