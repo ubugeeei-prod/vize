@@ -15,7 +15,7 @@ on:
       - cli/vize/src/cli/process_allocator.rs
       - cli/vize/src/main.rs
       - cli/vize/src/cli.rs
-      - cli/vize/src/commands/content_mapper.rs
+      - content_mapper/server/src/lib.rs
       - cli/npm/vize/bin/vize-content-mapper
       - cli/npm/vize/launcher/**
       - .x/support/github/native-cli.ts

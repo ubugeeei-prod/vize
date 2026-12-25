@@ -10,12 +10,12 @@ use vize_carton::{FxHashSet, String as CompactString, ToCompactString, cstr, pro
 use vize_compiler_sfc::{SfcParseOptions, parse_sfc};
 
 use crate::batch::Diagnostic;
-use crate::batch::declaration_path::is_declaration_file;
 use crate::batch::error::{CorsaError, CorsaResult};
 use crate::batch::import_rewriter::{
     ImportRewriter, ModuleRewriteSyntax, ReplacedLiterals, RewriteSyntaxMode, SyntaxRewrite,
 };
 use crate::batch::source_map::{CompositeSourceMap, SfcSourceMap};
+use vize_typechecker_config::paths::is_declaration_file;
 
 mod context;
 mod script_build;

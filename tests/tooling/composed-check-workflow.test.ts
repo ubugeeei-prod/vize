@@ -56,7 +56,7 @@ function producerBefore(name: string, id: string, producer: Record<string, unkno
 test("report consolidation retains every complete producer and workflow input contract", () => {
   assert.equal(
     createHash("sha256").update(body).digest("hex"),
-    "d6b1e77b288a323d4419f4705861eeaa7dcf86c147a62a57c5143d94cc95e825",
+    "1ca7ac92332610959a5746e9ceccf9f54e5dfd1922c4589f83b8bd1f6d09eb3e",
   );
   for (const [name, snapshot] of Object.entries(ledger.workflows) as Array<
     [

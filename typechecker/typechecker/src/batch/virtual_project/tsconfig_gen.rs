@@ -369,7 +369,7 @@ impl VirtualProject {
                 || std::borrow::Cow::Owned(self.source_identity(&file.original_path)),
                 |artifacts| std::borrow::Cow::Borrowed(artifacts.canonical_original.as_path()),
             );
-        let declaration = crate::batch::declaration_path::is_declaration_file(&original);
+        let declaration = vize_typechecker_config::paths::is_declaration_file(&original);
         if !declaration && !original.starts_with(&self.project_root) {
             return false;
         }

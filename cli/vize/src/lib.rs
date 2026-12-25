@@ -20,21 +20,21 @@
 
 extern crate alloc;
 
-pub mod render;
+/// Rendering shared by every command's human-readable output.
+pub use vize_cli_shared::render;
+
+/// Ordered lint-plan resolution and provenance for inspector consumers.
+pub use vize_cli_shared::lint_plan;
+
 /// Shared project-selection sessions for native and CLI SFC compilation.
 #[doc(hidden)]
-pub mod type_projects;
+pub use vize_compiler_command::type_projects;
 
 /// Original style requests evaluated by the project's own upstream preprocessor.
 #[cfg(feature = "original-upstream-styles")]
 pub mod upstream_style;
 
 mod commands;
-mod config;
-mod profile_support;
-
-/// Ordered lint-plan resolution and provenance for inspector consumers.
-pub mod lint_plan;
 
 /// Shared native CLI entrypoint.
 pub mod cli;
@@ -42,12 +42,12 @@ pub mod cli;
 /// Format one source text with `vize fmt`'s configuration and file policies.
 #[cfg(feature = "glyph")]
 pub mod format_api {
-    pub use crate::commands::fmt::source_api::{FormatConfig, FormatSettings, format_source};
+    pub use vize_formatter_command::source_api::{FormatConfig, FormatSettings, format_source};
 }
 
 /// Failure-safe source replacement shared with the native bindings.
 pub mod source_write {
-    pub use crate::commands::atomic_write::atomic_write;
+    pub use vize_cli_shared::atomic_write::atomic_write;
 }
 
 /// Headless performance harness for the interactive Doctor workspace.

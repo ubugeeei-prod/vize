@@ -17,6 +17,7 @@ export const TEST_AREAS: ReadonlyArray<{
       "compiler/legacy/atelier_core",
       "compiler/vdom",
       "compiler/jsx",
+      "compiler/command",
       "compiler/sfc",
       "shared/incremental",
       "next",
@@ -32,11 +33,15 @@ export const TEST_AREAS: ReadonlyArray<{
   {
     area: "Type checker",
     paths: [
+      "content_mapper/server",
       "content_mapper/typechecker",
       "typechecker/client",
+      "typechecker/command",
       "typechecker/config",
       "typechecker/generator",
+      "typechecker/input",
       "typechecker/projector",
+      "typechecker/resolver",
       "typechecker/session",
       "typechecker/typechecker",
       "semantic/project",
@@ -44,18 +49,19 @@ export const TEST_AREAS: ReadonlyArray<{
   },
   {
     area: "Linter",
-    paths: ["linter/linter", ".x/upstream/forks/oxlint_html_renderer186", "linter/adapters/oxlint"],
+    paths: ["linter/command", "linter/linter", ".x/upstream/forks/oxlint_html_renderer186", "linter/adapters/oxlint"],
   },
   {
     area: "Formatter",
     paths: [
+      "formatter/command",
       "formatter/formatter",
       ".x/upstream/forks/oxc_formatter",
       ".x/upstream/forks/oxc_formatter_core",
     ],
   },
   { area: "LSP", paths: ["language_tools/server", "language_tools/editors"] },
-  { area: "CLI", paths: ["cli/vize", "inspector/doctor", "inspector/inspector", "cli/npm/vize"] },
+  { area: "CLI", paths: ["cli/shared", "cli/vize", "inspector/doctor", "inspector/inspector", "cli/npm/vize"] },
   {
     area: "Builders and plugins",
     paths: ["ffi/ffi", "integrations", "ffi/node", "ffi/wasm"],

@@ -4,9 +4,7 @@
 
 use std::path::Path;
 
-use oxc_allocator::Allocator;
-use oxc_parser::Parser;
-use oxc_span::SourceType;
+use vize_typechecker_projector::test_support::tsx_syntax_errors;
 
 use crate::{ContentMapperTransform, generate_vue_content_mapper_transform};
 
@@ -16,16 +14,7 @@ const ATOM: usize = 1;
 
 fn transform(source: &str) -> ContentMapperTransform {
     let result = generate_vue_content_mapper_transform(Path::new("App.vue"), source).unwrap();
-    let allocator = Allocator::default();
-    let parsed = Parser::new(&allocator, &result.text, SourceType::tsx()).parse();
-    assert!(!parsed.panicked, "{}", result.text);
-    assert_eq!(
-        parsed.diagnostics.len(),
-        0,
-        "{:?}\n{}",
-        parsed.diagnostics,
-        result.text
-    );
+    assert_eq!(tsx_syntax_errors(&result.text), None, "{}", result.text);
     for span in &result.mappings {
         let [generated, generated_len, original, original_len, kind, _] = span.0;
         if kind == VERBATIM {

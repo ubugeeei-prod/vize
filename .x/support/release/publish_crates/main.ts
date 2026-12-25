@@ -54,6 +54,7 @@ export const publishedCrates: readonly string[] = [
   "vize_typechecker_config",
   "vize_typechecker_generator",
   "vize_typechecker_projector",
+  "vize_typechecker_resolver",
   "vize_content_mapper_typechecker",
   "vize_typechecker_client",
   "vize_typechecker",

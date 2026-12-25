@@ -2,13 +2,13 @@ use std::path::{Path, PathBuf};
 
 use vize_carton::FxHashMap;
 
-use super::resolution::resolve_dependency_listed;
 use super::{
     resolve_dependency, resolve_dependency_with_inputs, resolve_generated_dependency,
     resolve_generated_dependency_with_inputs,
 };
 use crate::batch::virtual_project::passthrough::PassthroughProbes;
 use crate::batch::virtual_project::{VirtualFile, VirtualProject};
+use vize_typechecker_resolver::resolution::resolve_dependency_listed;
 
 #[expect(clippy::disallowed_types, reason = "dependency API uses std String")]
 impl VirtualProject {

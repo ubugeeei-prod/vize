@@ -141,7 +141,8 @@ fn create_owned(base: &Path, _levels: usize, _user: Option<u32>) -> std::io::Res
     std::fs::create_dir_all(base)
 }
 
-#[cfg(all(test, unix))]
+#[cfg(test)]
+#[cfg(unix)]
 mod tests {
     use super::{create_owned, creating_user, storage_root};
     use std::os::unix::fs::PermissionsExt;

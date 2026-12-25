@@ -12,8 +12,8 @@ on:
       - compiler/sfc/src/script/context/external_types/**
       - ffi/ffi/src/napi/sfc/**
       - ffi/ffi/src/napi/sfc.rs
-      - cli/vize/src/type_projects.rs
-      - cli/vize/src/type_projects/dependencies.rs
+      - compiler/command/src/type_projects.rs
+      - compiler/command/src/type_projects/dependencies.rs
   workflow_dispatch:
     inputs:
       base_sha:
@@ -99,7 +99,7 @@ jobs:
         run: node --test .x/benchmarks/scripts/native-target-host.test.ts .x/benchmarks/scripts/native-target-host-identity.test.ts
       - name: Test config membership against the previous normalization
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.replay_run == '' }}
-        run: cargo test --locked -p vize --lib type_projects::dependencies
+        run: cargo test --locked -p vize_compiler_command --lib type_projects::dependencies
       - name: Compare exact source images across threads and chunk sizes
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.replay_run == '' }}
         shell: bash

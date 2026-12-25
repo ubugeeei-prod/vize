@@ -182,10 +182,10 @@ This means:
 
 Vize uses [Rayon](https://docs.rs/rayon) for data-parallel compilation. Each SFC file is compiled
 independently, making the workload embarrassingly parallel, and the batch driver in
-`cli/vize/src/commands/build/runner.rs` fans the planned inputs across the pool:
+`compiler/command/src/runner.rs` fans the planned inputs across the pool:
 
 ```rust
-// cli/vize/src/commands/build/runner.rs — the batch driver
+// compiler/command/src/runner.rs — the batch driver
 planned_inputs
     .par_iter()
     .map(|input| compile_file_with_profile(&input.source, compile_settings, &stats))

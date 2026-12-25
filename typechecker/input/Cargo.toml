@@ -1,0 +1,35 @@
+[package]
+name = "vize_typechecker_input"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "Files that a TypeScript project's configuration selects and imports"
+publish = false
+
+[features]
+# What the tests of the crates above this one read from it.
+test-support = []
+
+[dependencies]
+vize_carton = { workspace = true, features = ["lint-glob"] }
+vize_shared_lib.workspace = true
+vize_typechecker_config = { workspace = true, features = ["native"] }
+vize_typechecker_generator = { workspace = true, features = ["native"] }
+vize_typechecker_projector.workspace = true
+vize_typechecker_resolver.workspace = true
+ignore.workspace = true
+memchr.workspace = true
+oxc_allocator.workspace = true
+oxc_ast.workspace = true
+oxc_parser.workspace = true
+oxc_span.workspace = true
+rayon.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[lints]
+workspace = true

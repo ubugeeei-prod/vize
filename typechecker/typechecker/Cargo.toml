@@ -29,7 +29,11 @@ observed-style-modules = ["native", "vize_typechecker_projector/observed-style-m
 default = ["native"]
 # Read checker syntax diagnostics from an original script with the checker grammar.
 authored-script-diagnostics = ["vize_typechecker_generator/authored-script-diagnostics"]
-authored-declarations = ["native", "vize_ir_l1/authored-declarations"]
+authored-declarations = [
+  "native",
+  "vize_ir_l1/authored-declarations",
+  "vize_typechecker_projector/authored-declarations",
+]
 # Explicit untimed observer; excluded from default/shipping artifacts.
 cache-custody = ["native"]
 # What the tests of the crates above this one read from it.
@@ -41,6 +45,7 @@ native = [
   "dep:vize_corsa",
   "dep:vize_typechecker_client",
   "dep:vize_typechecker_projector",
+  "dep:vize_typechecker_resolver",
   "vize_ir_l1/authored-script-queries",
   "dep:oxc_sourcemap",
   "dep:walkdir",
@@ -69,6 +74,8 @@ plain-script-bridges = ["native", "vize_typechecker_generator/plain-script-bridg
 vize_typechecker_generator.workspace = true
 # One Vue file with its project's options applied.
 vize_typechecker_projector = { workspace = true, optional = true }
+# Which file or package a module specifier reaches.
+vize_typechecker_resolver = { workspace = true, optional = true }
 # The project's own configuration and the packages it reaches.
 vize_typechecker_config.workspace = true
 vize_carton.workspace = true

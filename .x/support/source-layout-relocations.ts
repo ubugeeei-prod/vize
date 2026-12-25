@@ -20,7 +20,7 @@ for (const [before, after] of forward) {
   for (const value of [before, after]) {
     assert.match(
       value,
-      /^(?:crates|davinci|editors|tests|tools|vendor|upstream|\.x|cli|compiler|ffi|formatter|gallery|inspector|integrations|language_server|linter|shared|tui|typechecker|ui)\//,
+      /^(?:crates|davinci|editors|tests|tools|vendor|upstream|\.x|builders|cli|compiler|content_mapper|ffi|formatter|gallery|inspector|language_tools|linter|next|semantic|shared|tui|typechecker|ui)\//,
     );
     assert(!value.split("/").some((part) => part === ".." || part === "."));
     assert(!value.includes("\0"));

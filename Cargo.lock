@@ -4452,25 +4452,17 @@ dependencies = [
  "davinci_test_support",
  "dirs",
  "flate2",
- "futures",
  "glob",
- "globset",
  "ignore",
  "insta",
  "junction",
  "libc",
  "lsp-types 0.97.0",
- "memchr",
  "mimalloc",
  "oxc_allocator",
  "oxc_ast",
- "oxc_ast_visit",
- "oxc_codegen",
- "oxc_diagnostics",
- "oxc_semantic",
  "oxc_span",
  "oxc_syntax",
- "oxc_transformer",
  "rayon",
  "serde",
  "serde_json",
@@ -4478,18 +4470,22 @@ dependencies = [
  "similar",
  "tar",
  "tempfile",
- "unicode-width",
  "url",
  "vize_ast",
  "vize_atelier_core",
  "vize_carton",
+ "vize_cli_shared",
+ "vize_compiler_command",
  "vize_compiler_emitter",
+ "vize_compiler_sfc",
  "vize_compiler_vapor",
  "vize_compiler_vdom",
+ "vize_content_mapper_server",
  "vize_content_mapper_typechecker",
  "vize_corsa",
  "vize_doctor",
  "vize_formatter",
+ "vize_formatter_command",
  "vize_gallery",
  "vize_inspector",
  "vize_ir_l1",
@@ -4498,14 +4494,15 @@ dependencies = [
  "vize_ir_l3",
  "vize_language_server",
  "vize_linter",
+ "vize_linter_command",
  "vize_oxc_parser",
  "vize_parser",
  "vize_semantic",
  "vize_semantic_project",
- "vize_compiler_sfc",
  "vize_shared_lib",
  "vize_tui",
  "vize_typechecker",
+ "vize_typechecker_command",
  "vize_typechecker_session",
 ]
 
@@ -4592,6 +4589,58 @@ dependencies = [
 ]
 
 [[package]]
+name = "vize_cli_shared"
+version = "0.474.0"
+dependencies = [
+ "clap",
+ "libc",
+ "oxc_ast",
+ "rayon",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "unicode-width",
+ "vize_atelier_core",
+ "vize_carton",
+ "vize_compiler_sfc",
+ "vize_inspector",
+ "vize_ir_l1",
+ "vize_semantic_project",
+ "vize_shared_lib",
+ "vize_typechecker",
+ "vize_typechecker_generator",
+]
+
+[[package]]
+name = "vize_compiler_command"
+version = "0.474.0"
+dependencies = [
+ "clap",
+ "glob",
+ "ignore",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_visit",
+ "oxc_span",
+ "rayon",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "vize_atelier_core",
+ "vize_carton",
+ "vize_cli_shared",
+ "vize_compiler_emitter",
+ "vize_compiler_sfc",
+ "vize_compiler_vdom",
+ "vize_inspector",
+ "vize_ir_l1",
+ "vize_oxc_parser",
+ "vize_shared_lib",
+ "vize_tui",
+ "vize_typechecker_config",
+]
+
+[[package]]
 name = "vize_compiler_emitter"
 version = "0.474.0"
 dependencies = [
@@ -4615,6 +4664,86 @@ dependencies = [
 ]
 
 [[package]]
+name = "vize_compiler_jsx"
+version = "0.474.0"
+dependencies = [
+ "criterion",
+ "davinci_harness",
+ "insta",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_visit",
+ "oxc_diagnostics",
+ "oxc_semantic",
+ "oxc_sourcemap",
+ "oxc_span",
+ "oxc_syntax",
+ "serde",
+ "serde_json",
+ "sha2",
+ "vize_ast",
+ "vize_atelier_core",
+ "vize_compiler_emitter",
+ "vize_compiler_sfc",
+ "vize_compiler_ssr",
+ "vize_compiler_vapor",
+ "vize_ir_l1",
+ "vize_ir_l1_to_l2",
+ "vize_ir_l2",
+ "vize_oxc_parser",
+ "vize_semantic",
+ "vize_shared_lib",
+]
+
+[[package]]
+name = "vize_compiler_sfc"
+version = "0.474.0"
+dependencies = [
+ "criterion",
+ "davinci_harness",
+ "davinci_test_support",
+ "insta",
+ "libc",
+ "memchr",
+ "mimalloc",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_visit",
+ "oxc_codegen",
+ "oxc_semantic",
+ "oxc_sourcemap",
+ "oxc_span",
+ "oxc_syntax",
+ "oxc_transformer",
+ "parcel_selectors",
+ "pklrust",
+ "regex",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "thiserror 2.0.21",
+ "toml",
+ "vize_atelier_core",
+ "vize_carton",
+ "vize_compiler_emitter",
+ "vize_compiler_ssr",
+ "vize_compiler_vapor",
+ "vize_compiler_vdom",
+ "vize_ir_l1",
+ "vize_ir_l1_to_l2",
+ "vize_ir_l2",
+ "vize_ir_l3",
+ "vize_lightningcss",
+ "vize_oxc_parser",
+ "vize_parcel_sourcemap",
+ "vize_parser",
+ "vize_semantic",
+ "vize_shared_lib",
+ "windows-sys 0.61.2",
+]
+
+[[package]]
 name = "vize_compiler_ssr"
 version = "0.474.0"
 dependencies = [
@@ -4627,6 +4756,7 @@ dependencies = [
  "vize_ast",
  "vize_atelier_core",
  "vize_compiler_emitter",
+ "vize_compiler_sfc",
  "vize_inspector",
  "vize_ir_l1",
  "vize_ir_l1_to_l2",
@@ -4634,7 +4764,6 @@ dependencies = [
  "vize_ir_l2_to_l3",
  "vize_ir_l3",
  "vize_parser",
- "vize_compiler_sfc",
  "vize_shared_lib",
 ]
 
@@ -4693,21 +4822,37 @@ dependencies = [
 ]
 
 [[package]]
+name = "vize_content_mapper_server"
+version = "0.474.0"
+dependencies = [
+ "clap",
+ "memchr",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "vize_carton",
+ "vize_content_mapper_typechecker",
+ "vize_corsa",
+ "vize_shared_lib",
+ "vize_typechecker_generator",
+ "vize_typechecker_input",
+ "vize_typechecker_projector",
+]
+
+[[package]]
 name = "vize_content_mapper_typechecker"
 version = "0.474.0"
 dependencies = [
  "memchr",
- "oxc_allocator",
- "oxc_span",
  "serde",
  "serde_json",
  "sha2",
  "tempfile",
  "vize_atelier_core",
  "vize_carton",
- "vize_corsa",
- "vize_oxc_parser",
  "vize_compiler_sfc",
+ "vize_corsa",
  "vize_shared_lib",
  "vize_typechecker_config",
  "vize_typechecker_generator",
@@ -4777,6 +4922,8 @@ dependencies = [
  "vize_atelier_core",
  "vize_carton",
  "vize_compiler_emitter",
+ "vize_compiler_jsx",
+ "vize_compiler_sfc",
  "vize_compiler_ssr",
  "vize_compiler_vapor",
  "vize_compiler_vdom",
@@ -4788,13 +4935,11 @@ dependencies = [
  "vize_ir_l1_to_l2",
  "vize_ir_l2",
  "vize_ir_l3",
- "vize_compiler_jsx",
  "vize_language_server",
  "vize_linter",
  "vize_oxc_parser",
  "vize_semantic",
  "vize_semantic_project",
- "vize_compiler_sfc",
  "vize_shared_lib",
  "vize_typechecker",
  "wasm-bindgen",
@@ -4823,6 +4968,26 @@ dependencies = [
  "vize_lightningcss",
  "vize_oxc_formatter",
  "vize_oxc_formatter_core",
+ "vize_shared_lib",
+]
+
+[[package]]
+name = "vize_formatter_command"
+version = "0.474.0"
+dependencies = [
+ "clap",
+ "glob",
+ "ignore",
+ "insta",
+ "oxc_span",
+ "rayon",
+ "serde_json",
+ "tempfile",
+ "vize_carton",
+ "vize_cli_shared",
+ "vize_formatter",
+ "vize_inspector",
+ "vize_linter",
  "vize_shared_lib",
 ]
 
@@ -4868,12 +5033,12 @@ dependencies = [
  "serde",
  "serde_json",
  "vize_atelier_core",
+ "vize_compiler_sfc",
  "vize_ir_l1",
  "vize_ir_l1_to_l2",
  "vize_oxc_parser",
  "vize_semantic",
  "vize_semantic_project",
- "vize_compiler_sfc",
  "vize_shared_lib",
 ]
 
@@ -4917,12 +5082,12 @@ dependencies = [
  "vize_atelier_core",
  "vize_carton",
  "vize_compiler_emitter",
+ "vize_compiler_sfc",
  "vize_compiler_vdom",
  "vize_ir_l1",
  "vize_ir_l2",
  "vize_oxc_parser",
  "vize_semantic",
- "vize_compiler_sfc",
  "vize_shared_lib",
 ]
 
@@ -4954,11 +5119,11 @@ dependencies = [
  "davinci_test_support",
  "insta",
  "serde_json",
+ "vize_compiler_sfc",
  "vize_ir_l1",
  "vize_ir_l1_to_l2",
  "vize_ir_l2",
  "vize_ir_l3",
- "vize_compiler_sfc",
  "vize_shared_lib",
 ]
 
@@ -4976,38 +5141,6 @@ dependencies = [
  "vize_ir_l1_to_l2",
  "vize_ir_l2",
  "vize_oxc_parser",
- "vize_shared_lib",
-]
-
-[[package]]
-name = "vize_compiler_jsx"
-version = "0.474.0"
-dependencies = [
- "criterion",
- "davinci_harness",
- "insta",
- "oxc_allocator",
- "oxc_ast",
- "oxc_ast_visit",
- "oxc_diagnostics",
- "oxc_semantic",
- "oxc_sourcemap",
- "oxc_span",
- "oxc_syntax",
- "serde",
- "serde_json",
- "sha2",
- "vize_ast",
- "vize_atelier_core",
- "vize_compiler_emitter",
- "vize_compiler_ssr",
- "vize_compiler_vapor",
- "vize_ir_l1",
- "vize_ir_l1_to_l2",
- "vize_ir_l2",
- "vize_oxc_parser",
- "vize_semantic",
- "vize_compiler_sfc",
  "vize_shared_lib",
 ]
 
@@ -5046,6 +5179,8 @@ dependencies = [
  "tracing-subscriber",
  "vize_ast",
  "vize_carton",
+ "vize_compiler_jsx",
+ "vize_compiler_sfc",
  "vize_content_mapper_typechecker",
  "vize_corsa",
  "vize_formatter",
@@ -5054,12 +5189,10 @@ dependencies = [
  "vize_ir_l1",
  "vize_ir_l1_to_l2",
  "vize_ir_l2",
- "vize_compiler_jsx",
  "vize_linter",
  "vize_oxc_parser",
  "vize_parser",
  "vize_semantic",
- "vize_compiler_sfc",
  "vize_shared_lib",
  "vize_typechecker",
  "vize_typechecker_session",
@@ -5130,22 +5263,54 @@ dependencies = [
  "vize_ast",
  "vize_carton",
  "vize_compiler_emitter",
+ "vize_compiler_jsx",
+ "vize_compiler_sfc",
  "vize_corsa",
  "vize_formatter",
  "vize_ir_l1",
  "vize_ir_l1_to_l2",
  "vize_ir_l2",
  "vize_ir_l3",
- "vize_compiler_jsx",
  "vize_lightningcss",
  "vize_oxc_parser",
  "vize_parser",
  "vize_semantic",
- "vize_compiler_sfc",
  "vize_shared_lib",
  "vize_typechecker_config",
  "vize_typechecker_generator",
  "which",
+]
+
+[[package]]
+name = "vize_linter_command"
+version = "0.474.0"
+dependencies = [
+ "clap",
+ "davinci_test_support",
+ "glob",
+ "ignore",
+ "insta",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_visit",
+ "oxc_span",
+ "rayon",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "vize_ast",
+ "vize_carton",
+ "vize_cli_shared",
+ "vize_compiler_sfc",
+ "vize_inspector",
+ "vize_ir_l1",
+ "vize_linter",
+ "vize_oxc_parser",
+ "vize_parser",
+ "vize_semantic",
+ "vize_semantic_project",
+ "vize_shared_lib",
+ "vize_tui",
 ]
 
 [[package]]
@@ -5235,8 +5400,8 @@ dependencies = [
  "serde_json",
  "vize_atelier_core",
  "vize_carton",
- "vize_compiler_vdom",
  "vize_compiler_sfc",
+ "vize_compiler_vdom",
 ]
 
 [[package]]
@@ -5288,13 +5453,13 @@ dependencies = [
  "vize_ast",
  "vize_carton",
  "vize_compiler_emitter",
+ "vize_compiler_sfc",
  "vize_ir_l1",
  "vize_ir_l1_to_l2",
  "vize_ir_l2",
  "vize_ir_l3",
  "vize_oxc_parser",
  "vize_parser",
- "vize_compiler_sfc",
  "vize_shared_lib",
 ]
 
@@ -5326,54 +5491,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "vize_compiler_sfc"
-version = "0.474.0"
-dependencies = [
- "criterion",
- "davinci_harness",
- "davinci_test_support",
- "insta",
- "libc",
- "memchr",
- "mimalloc",
- "oxc_allocator",
- "oxc_ast",
- "oxc_ast_visit",
- "oxc_codegen",
- "oxc_semantic",
- "oxc_sourcemap",
- "oxc_span",
- "oxc_syntax",
- "oxc_transformer",
- "parcel_selectors",
- "pklrust",
- "regex",
- "serde",
- "serde_json",
- "sha2",
- "tempfile",
- "thiserror 2.0.21",
- "toml",
- "vize_atelier_core",
- "vize_carton",
- "vize_compiler_emitter",
- "vize_compiler_ssr",
- "vize_compiler_vapor",
- "vize_compiler_vdom",
- "vize_ir_l1",
- "vize_ir_l1_to_l2",
- "vize_ir_l2",
- "vize_ir_l3",
- "vize_lightningcss",
- "vize_oxc_parser",
- "vize_parcel_sourcemap",
- "vize_parser",
- "vize_semantic",
- "vize_shared_lib",
- "windows-sys 0.61.2",
-]
-
-[[package]]
 name = "vize_shared_lib"
 version = "0.474.0"
 dependencies = [
@@ -5397,11 +5514,11 @@ dependencies = [
  "str_indices",
  "tempfile",
  "vize_carton",
+ "vize_compiler_sfc",
  "vize_ir_l1",
  "vize_ir_l1_to_l2",
  "vize_ir_l2",
  "vize_semantic",
- "vize_compiler_sfc",
  "vize_shared_lib_derive",
  "xxhash-rust",
 ]
@@ -5423,8 +5540,8 @@ dependencies = [
  "serde",
  "toml",
  "vize_atelier_core",
- "vize_compiler_vapor",
  "vize_compiler_sfc",
+ "vize_compiler_vapor",
  "vize_shared_lib",
  "vize_typechecker",
 ]
@@ -5487,21 +5604,22 @@ dependencies = [
  "vize_atelier_core",
  "vize_carton",
  "vize_compiler_emitter",
+ "vize_compiler_jsx",
+ "vize_compiler_sfc",
  "vize_content_mapper_typechecker",
  "vize_corsa",
  "vize_ir_l1",
  "vize_ir_l1_to_l2",
  "vize_ir_l2",
- "vize_compiler_jsx",
  "vize_oxc_parser",
  "vize_parser",
  "vize_semantic",
- "vize_compiler_sfc",
  "vize_shared_lib",
  "vize_typechecker_client",
  "vize_typechecker_config",
  "vize_typechecker_generator",
  "vize_typechecker_projector",
+ "vize_typechecker_resolver",
  "walkdir",
  "xxhash-rust",
 ]
@@ -5531,6 +5649,36 @@ dependencies = [
  "vize_typechecker_generator",
  "vize_typechecker_session",
  "walkdir",
+]
+
+[[package]]
+name = "vize_typechecker_command"
+version = "0.474.0"
+dependencies = [
+ "clap",
+ "dirs",
+ "glob",
+ "ignore",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_ast_visit",
+ "oxc_span",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "vize_atelier_core",
+ "vize_carton",
+ "vize_cli_shared",
+ "vize_compiler_sfc",
+ "vize_inspector",
+ "vize_oxc_parser",
+ "vize_parser",
+ "vize_semantic",
+ "vize_shared_lib",
+ "vize_tui",
+ "vize_typechecker",
+ "vize_typechecker_input",
 ]
 
 [[package]]
@@ -5571,6 +5719,7 @@ dependencies = [
  "vize_ast",
  "vize_atelier_core",
  "vize_carton",
+ "vize_compiler_sfc",
  "vize_corsa",
  "vize_ir_l1",
  "vize_ir_l1_to_l2",
@@ -5578,8 +5727,28 @@ dependencies = [
  "vize_oxc_parser",
  "vize_parser",
  "vize_semantic",
- "vize_compiler_sfc",
  "vize_shared_lib",
+]
+
+[[package]]
+name = "vize_typechecker_input"
+version = "0.474.0"
+dependencies = [
+ "ignore",
+ "memchr",
+ "oxc_allocator",
+ "oxc_ast",
+ "oxc_span",
+ "rayon",
+ "serde_json",
+ "tempfile",
+ "vize_carton",
+ "vize_oxc_parser",
+ "vize_shared_lib",
+ "vize_typechecker_config",
+ "vize_typechecker_generator",
+ "vize_typechecker_projector",
+ "vize_typechecker_resolver",
 ]
 
 [[package]]
@@ -5600,16 +5769,29 @@ dependencies = [
  "vize_ast",
  "vize_atelier_core",
  "vize_carton",
+ "vize_compiler_sfc",
  "vize_corsa",
  "vize_ir_l1",
  "vize_oxc_parser",
  "vize_parser",
  "vize_semantic",
- "vize_compiler_sfc",
  "vize_shared_lib",
  "vize_typechecker_config",
  "vize_typechecker_generator",
  "xxhash-rust",
+]
+
+[[package]]
+name = "vize_typechecker_resolver"
+version = "0.474.0"
+dependencies = [
+ "oxc_span",
+ "rayon",
+ "serde_json",
+ "tempfile",
+ "vize_carton",
+ "vize_typechecker_config",
+ "vize_typechecker_projector",
 ]
 
 [[package]]
@@ -5634,12 +5816,12 @@ dependencies = [
  "vize_atelier_core",
  "vize_carton",
  "vize_compiler_emitter",
+ "vize_compiler_sfc",
  "vize_corsa",
  "vize_ir_l1",
  "vize_ir_l1_to_l2",
  "vize_ir_l2",
  "vize_oxc_parser",
- "vize_compiler_sfc",
  "vize_shared_lib",
  "vize_typechecker",
  "vize_typechecker_client",

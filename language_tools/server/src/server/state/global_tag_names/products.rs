@@ -5,7 +5,7 @@ use crate::source_project::{SnapshotRefusal, SourceSnapshot};
 use std::collections::BTreeSet;
 use vize_ir_l1::embed::declaration_program::DeclarationProgram;
 use vize_shared_lib::{Allocator, SourceFrameError, SourceRoot, String};
-use vize_typechecker::batch::declaration_products::{
+use vize_typechecker_projector::declaration_products::{
     DeclarationCheckerProducts, DeclarationProjectionConflict,
 };
 

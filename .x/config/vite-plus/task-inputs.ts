@@ -155,6 +155,7 @@ export const canonCheckCrates = [
   ".x/upstream/forks/lightningcss",
   ".x/upstream/forks/oxc_parser",
   ".x/upstream/forks/parcel_sourcemap",
+  "cli/shared",
   "compiler/ast",
   "compiler/jsx",
   "compiler/legacy/atelier_core",
@@ -177,11 +178,13 @@ export const canonCheckCrates = [
   "shared/shared_lib",
   "shared/shared_lib_derive",
   "tui/tui",
-  "content_mapper/typechecker",
   "typechecker/client",
+  "typechecker/command",
   "typechecker/config",
   "typechecker/generator",
+  "typechecker/input",
   "typechecker/projector",
+  "typechecker/resolver",
   "typechecker/typechecker",
 ] as const;
 

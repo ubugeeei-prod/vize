@@ -284,6 +284,7 @@ mod tests {
         detect_package_manager, io_error_at,
     };
     use std::path::Path;
+    use vize_carton::ToCompactString;
 
     #[test]
     fn io_errors_name_the_operation_and_path_and_keep_their_kind() {
@@ -294,7 +295,7 @@ mod tests {
         );
         assert_eq!(error.kind(), std::io::ErrorKind::NotFound);
         assert_eq!(
-            CorsaError::Io(error).to_string(),
+            CorsaError::Io(error).to_compact_string(),
             "IO error: failed to create directory /cache/vize/canon/projects/key/src: missing parent"
         );
     }
@@ -308,7 +309,7 @@ mod tests {
         );
         assert_eq!(error.kind(), std::io::ErrorKind::NotFound);
         assert_eq!(
-            CorsaError::Io(error).to_string(),
+            CorsaError::Io(error).to_compact_string(),
             "IO error: failed to start the type checker /project/node_modules/@typescript/typescript-linux-x64/lib/tsc in /cache/vize/canon/projects/key: no such file"
         );
     }

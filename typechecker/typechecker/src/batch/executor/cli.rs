@@ -4,11 +4,11 @@ use std::{
 };
 
 use super::super::{TypeCheckResult, VirtualProject};
-use crate::batch::declaration_path::is_declaration_file;
 use crate::batch::error::{CorsaError, CorsaResult, checker_start_error, io_error_at};
 use crate::batch::executor::diagnostics::DiagnosticMapper;
 use vize_carton::{FxHashMap, profile};
 use vize_carton::{String, cstr};
+use vize_typechecker_config::paths::is_declaration_file;
 
 mod build_info_receipt;
 #[cfg(feature = "cache-custody")]

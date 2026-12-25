@@ -2,9 +2,9 @@
 
 use super::DECLARATION_HELPERS_FILE;
 use super::{declaration_helpers, declaration_maps};
-use crate::batch::declaration_path::is_declaration_file;
 use crate::batch::{CorsaResult, import_rewriter::ImportRewriter};
 use oxc_span::SourceType;
+use vize_typechecker_config::paths::is_declaration_file;
 
 mod fields;
 mod named_fields;

@@ -3,7 +3,7 @@
   "permanent": [
     {
       "language": "mjs",
-      "prefix": "cli/vize/src/commands/build/runner/",
+      "prefix": "compiler/command/src/runner/",
       "reason": "embedded in the vize binary and run by Node in consumer projects"
     },
     {

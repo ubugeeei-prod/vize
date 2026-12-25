@@ -17,7 +17,7 @@ export const originalObserverSHA =
 export const originalLawSHA = "887262892647fd725260d1fa2b205aa914608049f269395399dbb5322d2fa8f7";
 export const hostImport = "use vize_carton::timing_observer::TimingObserver;";
 export const hostCallers = [
-  "cli/vize/src/commands/davinci_ice.rs",
+  "cli/shared/src/davinci_ice.rs",
   "inspector/inspector/src/inspector/stages/profile.rs",
 ] as const;
 const oldObserverImports =

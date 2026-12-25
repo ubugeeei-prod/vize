@@ -24,7 +24,7 @@ pub struct InspectArgs {
 pub fn run(args: PluginArgs) {
     match args.command {
         PluginCommand::Inspect(args) => {
-            match crate::config::inspect_config_plugins(args.config.as_deref()) {
+            match vize_cli_shared::config::inspect_config_plugins(args.config.as_deref()) {
                 Ok(inspection) => match serde_json::to_string_pretty(&inspection) {
                     Ok(json) => println!("{json}"),
                     Err(error) => fail(&vize_shared_lib::cstr!("{error}")),

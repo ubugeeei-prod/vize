@@ -183,7 +183,7 @@ export const PHASE_RULES: PhaseRule[] = [
   {
     phase: "vize: reply encode",
     all: [
-      /content_mapper::dispatch::(?:wire|encode)|::wire::(?:encode|push_|finish_frame)|encode_transform|encode_frame/u,
+      /content_mapper(?:_server)?::dispatch::(?:wire|encode)|::wire::(?:encode|push_|finish_frame)|encode_transform|encode_frame/u,
     ],
   },
   {
@@ -198,23 +198,23 @@ export const PHASE_RULES: PhaseRule[] = [
   {
     phase: "vize: virtual TS generation",
     all: [
-      /generate_vue_content_mapper_transform|content_mapper::dispatch::transform_frame|\bvize_typechecker(?:_generator)?::(?:virtual_ts|projection)::|vue_codegen|generate_vue_virtual_ts|build_vue_registered_file/u,
+      /generate_vue_content_mapper_transform|content_mapper(?:_server)?::dispatch::transform_frame|\bvize_typechecker(?:_generator)?::(?:virtual_ts|projection)::|vue_codegen|generate_vue_virtual_ts|build_vue_registered_file/u,
     ],
   },
   {
     phase: "vize: request decode",
     all: [
-      /content_mapper::(?:read_frame|dispatch::(?:read_loop|dispatch_transform))|serde_json::de::/u,
+      /content_mapper(?:_server)?::(?:read_frame|dispatch::(?:read_loop|dispatch_transform))|serde_json::de::/u,
     ],
   },
   {
     phase: "vize: reply write",
-    all: [/content_mapper::dispatch::replies|std::io::Write::write_all|BufWriter/u],
+    all: [/content_mapper(?:_server)?::dispatch::replies|std::io::Write::write_all|BufWriter/u],
   },
   {
     phase: "vize: virtual project build/resolve",
     all: [
-      /\bvize_typechecker::batch::virtual_project|\bvize_typechecker_(?:config|projector)::|\bvize_content_mapper_typechecker::|\bvize_shared_lib::path::/u,
+      /\bvize_typechecker::batch::virtual_project|\bvize_typechecker_(?:config|inputs|projector|resolver)::|\bvize_content_mapper_typechecker::|\bvize_shared_lib::path::/u,
     ],
   },
   {
@@ -223,7 +223,7 @@ export const PHASE_RULES: PhaseRule[] = [
   },
   {
     phase: "vize: Canon other",
-    all: [/\bvize_typechecker(?:_client|_generator|_session)?::/u],
+    all: [/\bvize_typechecker(?:_client|_command|_generator|_session)?::/u],
   },
   { phase: "vize: other", all: [/\bvize\w*::/u] },
   { phase: "node: addon load", all: [/^(?:dlopen|_dl_|dl_open_worker)/u] },

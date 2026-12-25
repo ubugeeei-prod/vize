@@ -15,8 +15,14 @@ export function withoutHostRuntimeReferences(source: string, relativePath: strin
   // Nuxt project facts come from the filesystem. The CLI and the editor share
   // the one Carton reader so both lint a Nuxt project the same way.
   storage = storage.replace(/\bvize_carton::nuxt\b/gu, "host_nuxt_project");
-  if (file === "cli/vize/src/config.rs") {
+  if (file === "cli/shared/src/config.rs") {
     storage = storage.replace(/^pub use vize_carton::config::\*;$/gmu, "host_config_facade");
+  }
+  if (file === "cli/shared/src/lint_plan/matcher.rs") {
+    storage = storage.replace(
+      /^pub use vize_carton::config::matcher::\{LintPlanScope, absolute_path, normalize_path\};$/gmu,
+      "host_config_matcher",
+    );
   }
   if (file === "language_tools/server/src/server/state/config/host.rs") {
     // Snapshot identity and filesystem ownership stay in Carton. Only this
@@ -112,7 +118,7 @@ export function withoutHostRuntimeReferences(source: string, relativePath: strin
       "host_config_loader",
     );
   }
-  if (file === "cli/vize/src/lint_plan/matcher.rs") {
+  if (file === "cli/shared/src/lint_plan/matcher.rs") {
     storage = storage.replace(
       /^pub\(crate\) use vize_carton::config::matcher::(?:GlobSequence|\{LintPlanScope, absolute_path, normalize_path\});$/gmu,
       "host_config_matcher",

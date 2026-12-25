@@ -1,4 +1,4 @@
-use crate::commands::node_module::{self, NodeModuleError};
+use vize_cli_shared::node_module::{self, NodeModuleError};
 
 use super::{
     InspectorArgs, InspectorTemplateSyntaxArg, String, compare_error, compile_vize_for_compare,

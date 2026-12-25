@@ -33,7 +33,7 @@ struct Cli {
 enum Commands {
     /// Compile Vue SFC files (default command)
     #[command(visible_alias = "atelier")]
-    Build(crate::commands::build::BuildArgs),
+    Build(vize_compiler_command::BuildArgs),
 
     /// Validate a level dump or export native stage pages as JSON
     Dump(crate::commands::dump::DumpArgs),
@@ -41,17 +41,17 @@ enum Commands {
     /// Format Vue, JSX, and TSX files
     #[cfg(feature = "glyph")]
     #[command(visible_alias = "glyph")]
-    Fmt(crate::commands::fmt::FmtArgs),
+    Fmt(vize_formatter_command::FmtArgs),
 
     /// Lint Vue, HTML, JSX, and TSX files
     #[command(visible_alias = "patina")]
-    Lint(crate::commands::lint::LintArgs),
+    Lint(vize_linter_command::LintArgs),
 
     /// Explain a diagnostic code
     Explain(crate::commands::explain::ExplainArgs),
 
     /// Type check Vue, JSX, and TSX files
-    Check(crate::commands::check::CheckArgs),
+    Check(vize_typechecker_command::CheckArgs),
 
     /// Create playground compiler inspector payloads and agent reports
     Inspector(crate::commands::inspector::InspectorArgs),
@@ -76,7 +76,7 @@ enum Commands {
     CheckServer(crate::commands::check_server::CheckServerArgs),
 
     /// Start the TypeScript content-mapper protocol server
-    ContentMapper(crate::commands::content_mapper::ContentMapperArgs),
+    ContentMapper(vize_content_mapper_server::ContentMapperArgs),
 
     /// Start component gallery server
     Musea(crate::commands::musea::MuseaArgs),
@@ -112,7 +112,7 @@ pub use lsp_server::run_lsp_from_env;
 /// Native Content Mapper entrypoint without the unrelated CLI command graph.
 #[doc(hidden)]
 pub fn run_content_mapper_from_env() {
-    crate::commands::content_mapper::run_from_env();
+    vize_content_mapper_server::run_from_env();
 }
 
 /// The `vize` executable: tool commands and the language server run in
@@ -223,16 +223,18 @@ fn reuses_config_evaluations(command: Option<&Commands>) -> bool {
 fn run(cli: Cli, linked: Linked) {
     let tool = linked.tool;
     if reuses_config_evaluations(cli.command.as_ref()) {
-        crate::config::enable_config_evaluation_cache();
+        vize_cli_shared::config::enable_config_evaluation_cache();
     }
     match cli.command {
-        Some(Commands::Build(args)) => crate::commands::build::run(args),
+        Some(Commands::Build(args)) => {
+            vize_compiler_command::run(args, crate::commands::build_declarations::emit);
+        }
         Some(Commands::Dump(args)) => tool(ToolCommand::Dump(args)),
         #[cfg(feature = "glyph")]
-        Some(Commands::Fmt(args)) => crate::commands::fmt::run(args),
-        Some(Commands::Lint(args)) => crate::commands::lint::run(args),
+        Some(Commands::Fmt(args)) => vize_formatter_command::run(args),
+        Some(Commands::Lint(args)) => vize_linter_command::run(args),
         Some(Commands::Explain(args)) => crate::commands::explain::run(args),
-        Some(Commands::Check(args)) => crate::commands::check::run(args),
+        Some(Commands::Check(args)) => vize_typechecker_command::run(args),
         Some(Commands::Inspector(args)) => tool(ToolCommand::Inspector(args)),
         Some(Commands::Curator(args)) => tool(ToolCommand::Curator(args)),
         Some(Commands::Doctor(args)) => tool(ToolCommand::Doctor(args)),
@@ -241,7 +243,7 @@ fn run(cli: Cli, linked: Linked) {
         Some(Commands::Plugin(args)) => tool(ToolCommand::Plugin(args)),
         #[cfg(unix)]
         Some(Commands::CheckServer(args)) => crate::commands::check_server::run(args),
-        Some(Commands::ContentMapper(args)) => crate::commands::content_mapper::run(args),
+        Some(Commands::ContentMapper(args)) => vize_content_mapper_server::run(args),
         Some(Commands::Musea(args)) => crate::commands::musea::run(args),
         #[cfg(feature = "maestro")]
         Some(Commands::Lsp(args)) => (linked.lsp)(LspCommand::Lsp(args)),
@@ -256,7 +258,10 @@ fn run(cli: Cli, linked: Linked) {
         #[cfg(feature = "glyph")]
         Some(Commands::Ready(args)) => crate::commands::ready::run(args),
         None => {
-            crate::commands::build::run(crate::commands::build::BuildArgs::default());
+            vize_compiler_command::run(
+                vize_compiler_command::BuildArgs::default(),
+                crate::commands::build_declarations::emit,
+            );
         }
     }
 }

@@ -7,7 +7,6 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::Mutex;
 
-use super::declaration_path::is_declaration_file;
 use super::error::{CorsaError, CorsaNotFoundError, CorsaResult, checker_start_error, io_error_at};
 use super::import_rewriter::ImportRewriter;
 use super::materialize_lock::MaterializeLock;
@@ -21,6 +20,7 @@ use vize_carton::{String, cstr, profile};
 use vize_corsa::resolver::{
     CorsaResolveError, CorsaResolveRequest, resolve_batch_corsa_executable,
 };
+use vize_typechecker_config::paths::is_declaration_file;
 
 const DECLARATION_HELPERS_FILE: &str = crate::virtual_ts::SHARED_PREAMBLE_FILE_NAME;
 

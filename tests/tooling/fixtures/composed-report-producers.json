@@ -64,7 +64,7 @@
       },
       "retired": "rust-product-report",
       "producers": {
-        "pr-rust-shard": "2d29069952891b60134fe2f79188b63c9012df1c7cfc567e814a5f0066fed4ec",
+        "pr-rust-shard": "f9f81c6d0a837bdcdf103a1bf3e697df0d51f21732796023260c2865ef1f9323",
         "rust-feature-tests": "bc6b1cfa9467ba1c1ed17c811d9e6f73f29658c781f7cdf3464209df8f71cf11"
       }
     },

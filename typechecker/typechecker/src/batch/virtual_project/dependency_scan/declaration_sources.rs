@@ -22,8 +22,9 @@ pub(super) fn alias_reaches_project_source(
     overlays: &FxHashMap<PathBuf, &str>,
     cache: &mut FxHashMap<PathBuf, bool>,
 ) -> bool {
-    let Some(target) = super::resolution::probe_candidates(&project.project_root.join(target))
-        .and_then(|path| canonical_key(&path, &project.linked_sources))
+    let Some(target) =
+        vize_typechecker_resolver::resolution::probe_candidates(&project.project_root.join(target))
+            .and_then(|path| canonical_key(&path, &project.linked_sources))
     else {
         return false;
     };

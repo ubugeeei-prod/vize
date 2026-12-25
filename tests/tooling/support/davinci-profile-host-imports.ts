@@ -1,6 +1,6 @@
 /** Host JSON ownership at the actual export callers only. */
 export const profileHostImports: Record<string, string> = {
-  "cli/vize/src/commands/profile_export.rs":
+  "cli/shared/src/profile_export.rs":
     "use vize_carton::profile_export::{ProfileExportBudget, ProfileExportOptions, export_report};",
   "compiler/sfc/examples/davinci_production_perf/attribution.rs":
     "use vize_carton::profile_export::{ProfileExportOptions, export_report};",

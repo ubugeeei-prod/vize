@@ -174,6 +174,7 @@ export const PRODUCT_CHANNELS = {
       "vize_typechecker_config",
       "vize_typechecker_generator",
       "vize_typechecker_projector",
+      "vize_typechecker_resolver",
       "vize_typechecker_session",
     ],
   },

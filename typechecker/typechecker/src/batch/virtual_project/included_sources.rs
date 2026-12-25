@@ -159,7 +159,7 @@ mod tests {
         let mut diagnosed = 0;
         for file in project.virtual_files_sorted() {
             let original = vize_carton::path::canonicalize_non_verbatim(&file.original_path);
-            if crate::batch::declaration_path::is_declaration_file(&original) {
+            if vize_typechecker_config::paths::is_declaration_file(&original) {
                 continue;
             }
             diagnosed += 1;

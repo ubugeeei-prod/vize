@@ -30,9 +30,9 @@ use vize_shared_lib::dump::{Dump, Mode as DumpMode};
 use vize_shared_lib::pass::RemarkKind;
 use vize_shared_lib::{String, cstr};
 
-use super::davinci_ice::{self, ARTIFACT_STAGE_SOURCE, IceFailure};
 use driver::{ReduceError, reduce};
 use oracle::Check;
+use vize_cli_shared::davinci_ice::{self, ARTIFACT_STAGE_SOURCE, IceFailure};
 
 #[expect(clippy::disallowed_types, reason = "dependency API uses std String")]
 #[derive(Args, Default)]

@@ -19,12 +19,12 @@
 justification = "pre-davinci debt, triage in P0-12 completion"
 expires = "2026-12-31"
 paths = [
-  "cli/vize/src/commands/check/nuxt/tsconfig_aliases.rs",
-  "cli/vize/src/commands/check/patterns.rs",
+  "typechecker/command/src/nuxt/tsconfig_aliases.rs",
+  "typechecker/input/src/patterns.rs",
   "cli/vize/src/commands/env_info.rs",
-  "cli/vize/src/commands/fmt/patterns.rs",
+  "formatter/command/src/patterns.rs",
   "cli/vize/src/commands/inspector/compare_error.rs",
-  "cli/vize/src/commands/lint/patterns.rs",
+  "linter/command/src/patterns.rs",
   "cli/vize/tests/build_cli.rs",
   "cli/vize/tests/build_output_paths_cli.rs",
   "cli/vize/tests/build_profile_cli.rs",

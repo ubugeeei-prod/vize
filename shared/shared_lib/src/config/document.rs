@@ -17,13 +17,21 @@ use super::model::{
 /// The raw representation stays private. Hosts supply JSON bytes after reading
 /// or evaluating their input; projections preserve the existing alias and
 /// declaration-order rules without another parse or serialization roundtrip.
-#[derive(Debug, Clone, Default, Deserialize)]
+#[derive(Debug, Default, Deserialize)]
 #[serde(transparent)]
 pub struct ConfigDocument(
     RawVizeConfig,
     #[serde(skip)] Vec<crate::String>,
     #[serde(skip)] Option<serde_json::Value>,
 );
+
+/// A derived `clone` is `#[inline]`, so every crate that copies a document
+/// would compile the copy of the whole option tree again.
+impl Clone for ConfigDocument {
+    fn clone(&self) -> Self {
+        Self(self.0.clone(), self.1.clone(), self.2.clone())
+    }
+}
 
 impl ConfigDocument {
     /// Complete evaluated canonical payload, solely for editor authority identity.

@@ -185,10 +185,10 @@ Rust の所有権モデルにより、ガベージコレクションの一時停
 
 ### ネイティブのマルチスレッド処理
 
-Vize はデータ並列コンパイルに [Rayon](https://docs.rs/rayon) を使用します。各 SFC ファイルは独立してコンパイルできるため、並列処理に適しています。`cli/vize/src/commands/build/runner.rs` のバッチドライバーが入力をスレッドプールに振り分けます。
+Vize はデータ並列コンパイルに [Rayon](https://docs.rs/rayon) を使用します。各 SFC ファイルは独立してコンパイルできるため、並列処理に適しています。`compiler/command/src/runner.rs` のバッチドライバーが入力をスレッドプールに振り分けます。
 
 ```rust
-// cli/vize/src/commands/build/runner.rs — バッチドライバー
+// compiler/command/src/runner.rs — バッチドライバー
 planned_inputs
     .par_iter()
     .map(|input| compile_file_with_profile(&input.source, compile_settings, &stats))

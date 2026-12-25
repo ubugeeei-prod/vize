@@ -603,14 +603,22 @@ const PRODUCT_ROOTS: &[&str] = &[
     "shared/shared_lib",
     "shared/shared_lib_derive",
     "compiler",
+    "next",
+    "semantic",
+    "content_mapper/server",
     "content_mapper/typechecker",
     "typechecker/client",
+    "typechecker/command",
     "typechecker/config",
     "typechecker/generator",
+    "typechecker/input",
     "typechecker/projector",
+    "typechecker/resolver",
     "typechecker/session",
     "typechecker/typechecker",
+    "linter/command",
     "linter/linter",
+    "formatter/command",
     "formatter/formatter",
     "language_tools/server",
     "gallery/gallery",
@@ -618,13 +626,14 @@ const PRODUCT_ROOTS: &[&str] = &[
     "inspector/inspector",
     "inspector/doctor",
     "ffi/ffi",
+    "cli/shared",
     "cli/vize",
 ];
 
 /// Whether `rel` is a Rust file below `folder` of a product package.
 fn is_in_crate_folder(rel: &str, folder: &str) -> bool {
     let parts = rel.split('/').collect::<Vec<_>>();
-    let nested = parts.len() > 2 && parts[0] == "compiler" && matches!(parts[1], "next" | "legacy");
+    let nested = parts.len() > 2 && parts[0] == "compiler" && parts[1] == "legacy";
     let depth = if nested { 3 } else { 2 };
     parts.len() >= depth + 2
         && PRODUCT_ROOTS

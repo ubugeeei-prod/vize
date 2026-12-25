@@ -10,9 +10,9 @@ on:
       - .x/support/compat/nuxt/source-binding*
       - builders/vite/**
       - ffi/node/**
-      - cli/vize/src/commands/check/**
-      - cli/vize/src/commands/fmt/**
-      - cli/vize/src/commands/lint/**
+      - typechecker/command/src/**
+      - formatter/command/src/**
+      - linter/command/src/**
   push:
     branches: [main]
     paths:
@@ -27,14 +27,22 @@ on:
       - shared/shared_lib/**
       - shared/shared_lib_derive/**
       - compiler/**
+      - next/**
+      - semantic/**
+      - content_mapper/server/**
       - content_mapper/typechecker/**
       - typechecker/client/**
+      - typechecker/command/**
       - typechecker/config/**
       - typechecker/generator/**
+      - typechecker/input/**
       - typechecker/projector/**
+      - typechecker/resolver/**
       - typechecker/session/**
       - typechecker/typechecker/**
+      - linter/command/**
       - linter/linter/**
+      - formatter/command/**
       - formatter/formatter/**
       - language_tools/server/**
       - gallery/gallery/**
@@ -42,6 +50,7 @@ on:
       - inspector/inspector/**
       - inspector/doctor/**
       - ffi/ffi/**
+      - cli/shared/**
       - cli/vize/**
       - Cargo.toml
       - Cargo.lock

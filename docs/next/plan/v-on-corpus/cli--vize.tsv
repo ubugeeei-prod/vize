@@ -1,6 +1,4 @@
 file	spelling
-cli/vize/src/commands/check/runner/diagnostics/tests.rs	@click.prevent
-cli/vize/src/commands/check/runner/diagnostics/tests.rs	@click.prevent
 cli/vize/tests/diagnostic_render/cases/markup.rs	v-on:submit.prevent
 cli/vize/tests/diagnostic_render/cases/markup.rs	v-on:keydown.enter
 cli/vize/tests/fmt_lint_agreement_cli.rs	v-on:keyup.space

@@ -148,7 +148,7 @@ pub fn project_relative_dir(root: &Path, dir: &Path) -> LibResult<String> {
 }
 
 /// Write `contents` to `path`, creating parent directories; existing files are
-/// replaced through [`crate::commands::atomic_write::atomic_write`] and new files
+/// replaced through [`vize_cli_shared::atomic_write::atomic_write`] and new files
 /// are persisted from an exclusive temporary sibling. Both paths protect against
 /// process interruption without fsync or a power-loss durability guarantee.
 pub fn write_file(path: &Path, contents: &[u8]) -> LibResult<()> {
@@ -158,7 +158,7 @@ pub fn write_file(path: &Path, contents: &[u8]) -> LibResult<()> {
         .unwrap_or_else(|| Path::new("."));
     fs::create_dir_all(parent).map_err(|error| LibError::io("create", parent, &error))?;
     if fs::symlink_metadata(path).is_ok() {
-        return crate::commands::atomic_write::atomic_write(path, contents)
+        return vize_cli_shared::atomic_write::atomic_write(path, contents)
             .map_err(|error| LibError::io("write", path, &error));
     }
     let mut temporary = tempfile::Builder::new()

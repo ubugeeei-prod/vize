@@ -146,7 +146,7 @@ void test("the actual exempt ledger has no compiled Rust consumer and still sele
 
 void test("mutating the compiled CLI schema selects Rust while unrelated package schemas stay narrow", () => {
   const path = "cli/npm/vize/schemas/vize.config.schema.json";
-  const source = readFileSync(resolve(root, "cli/vize/src/config.rs"), "utf8");
+  const source = readFileSync(resolve(root, "cli/shared/src/config.rs"), "utf8");
   assert.ok(source.includes(`include_str!("../../${path.slice("cli/".length)}")`));
   assert.ok(source.includes("fs::write(&schema_path, VIZE_CONFIG_SCHEMA)"));
   const cwd = mkdtempSync(join(tmpdir(), "vize-compiled-schema-"));

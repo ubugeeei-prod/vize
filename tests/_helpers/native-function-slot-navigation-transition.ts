@@ -7,7 +7,7 @@ const bytes = fs.readFileSync(
 );
 assert.equal(
   createHash("sha256").update(bytes).digest("hex"),
-  "3b8293a8973908567c5737ed56978f03784572ec6b77a675b3d04b0be89b9363",
+  "7ede731488875fea7c8809c03988572e772fe4413ed659ada37687254c10df49",
 );
 const record = JSON.parse(bytes.toString("utf8")) as {
   schema: string;

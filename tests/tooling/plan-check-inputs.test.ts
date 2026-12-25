@@ -331,7 +331,7 @@ await test("helper declaration drift selects the ABI check", () => {
     "cli/npm/vize/virtual-ts-globals.d.ts",
     "cli/npm/vize/virtual-ts-checker.d.ts",
     "cli/npm/vize/scripts/content-mapper-helper-abi.ts",
-    "cli/vize/src/commands/content_mapper/helper-abi.json",
+    "content_mapper/server/src/helper-abi.json",
     "typechecker/generator/src/virtual_ts/helpers/shared_types.rs",
   ]) {
     assert.equal(planCheckInputs([path]).engines, true, path);

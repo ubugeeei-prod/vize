@@ -1,0 +1,39 @@
+[package]
+name = "vize_compiler_command"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+description = "The vize build command"
+publish = false
+
+[dependencies]
+vize_atelier_core.workspace = true
+vize_carton = { workspace = true, features = ["lint-glob"] }
+vize_cli_shared.workspace = true
+vize_compiler_emitter = { workspace = true, features = ["legacy-differential"] }
+vize_compiler_vdom = { workspace = true, features = ["legacy-differential"] }
+vize_inspector.workspace = true
+vize_ir_l1 = { workspace = true, features = ["diagnostic-edit-selection"] }
+vize_compiler_sfc = { workspace = true, features = ["native"] }
+vize_shared_lib.workspace = true
+vize_tui.workspace = true
+vize_typechecker_config = { workspace = true, features = ["native"] }
+clap.workspace = true
+glob.workspace = true
+ignore.workspace = true
+rayon.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+oxc_allocator.workspace = true
+oxc_ast.workspace = true
+oxc_ast_visit.workspace = true
+oxc_parser.workspace = true
+oxc_span.workspace = true
+tempfile.workspace = true
+
+[lints]
+workspace = true

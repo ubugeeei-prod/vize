@@ -1,6 +1,6 @@
 /** The host callers that start project code on the Node.js or Bun found by Carton. */
 export const jsRuntimeHostCallers = [
-  "cli/vize/src/commands/build/runner/preprocess.rs",
+  "compiler/command/src/runner/preprocess.rs",
   "linter/linter/src/rules/ecosystem/tailwind/design_system/worker.rs",
 ] as const;
 

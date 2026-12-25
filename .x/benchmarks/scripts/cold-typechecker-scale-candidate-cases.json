@@ -129,7 +129,7 @@
         ],
         "protocol": [
           {
-            "file": "cli/vize/src/commands/check/runner/output.rs",
+            "file": "typechecker/command/src/runner/output.rs",
             "pin": {
               "bytes": 9574,
               "sha256": "4348cbf296120a240f593b7b2291fb2ac7824a6732452b869a992ea75d9c3fc5",
@@ -199,7 +199,7 @@
         },
         "changed": [
           {
-            "path": "cli/vize/src/commands/check/runner.rs",
+            "path": "typechecker/command/src/runner.rs",
             "base": {
               "bytes": 12525,
               "sha256": "2e24b70da2d0ea14734f2bd2250dc0d9776229d170aec53176463dc0a5da103b",
@@ -212,7 +212,7 @@
             }
           },
           {
-            "path": "cli/vize/src/commands/check/runner/execution.rs",
+            "path": "typechecker/command/src/runner/execution.rs",
             "base": {
               "bytes": 12134,
               "sha256": "7de27d42dc63ec244d677755cf38bef97b77a30fbd0fa554c373cdcff10f284d",
@@ -245,7 +245,7 @@
         ],
         "protocol": [
           {
-            "file": "cli/vize/src/commands/check/runner/output.rs",
+            "file": "typechecker/command/src/runner/output.rs",
             "pin": {
               "bytes": 9574,
               "sha256": "4348cbf296120a240f593b7b2291fb2ac7824a6732452b869a992ea75d9c3fc5",

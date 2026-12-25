@@ -72,9 +72,9 @@ test("comments and string literals are not sites", () => {
 test("only product sources are in scope", () => {
   assert.deepEqual(
     [
-      "cli/vize/src/commands/node_module.rs",
-      "cli/vize/src/commands/check/runner/tests.rs",
-      "cli/vize/src/commands/check/runner/shell_tests.rs",
+      "cli/shared/src/node_module.rs",
+      "typechecker/command/src/runner/tests.rs",
+      "typechecker/command/src/runner/shell_tests.rs",
       "cli/vize/tests/cli.rs",
       "cli/vize/build.rs",
       "cli/npm/vize/src/cli.ts",
@@ -84,7 +84,7 @@ test("only product sources are in scope", () => {
       "linter/adapters/oxlint/src/test-support/fixture-dir.ts",
       ".x/ci/commands/temp-producers.ts",
     ].filter(inScope),
-    ["cli/vize/src/commands/node_module.rs", "cli/npm/vize/src/cli.ts"],
+    ["cli/shared/src/node_module.rs", "cli/npm/vize/src/cli.ts"],
   );
 });
 

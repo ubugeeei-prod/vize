@@ -151,7 +151,7 @@ impl VirtualProject {
                         return None;
                     }
                     if let Some(path) = path.as_deref()
-                        && crate::batch::declaration_path::is_declaration_file(path)
+                        && vize_typechecker_config::paths::is_declaration_file(path)
                     {
                         let identity = target.map_or(path, |target| target.virtual_path.as_path());
                         let path = crate::batch::declaration_module_path(identity);
@@ -264,7 +264,7 @@ impl VirtualProject {
             })
             .filter_map(|file| {
                 let declaration =
-                    crate::batch::declaration_path::is_declaration_file(&file.original_path);
+                    vize_typechecker_config::paths::is_declaration_file(&file.original_path);
                 if !declaration {
                     let base = self
                         .source_artifacts
@@ -282,7 +282,7 @@ impl VirtualProject {
                     return Some((file.virtual_path.clone(), rewritten));
                 }
                 let source = self.original_content_for_virtual(&file.virtual_path)?;
-                if !crate::batch::import_rewriter::source_may_contain_relative_specifier(source) {
+                if !vize_typechecker_projector::import_syntax::source_may_contain_relative_specifier(source) {
                     return None;
                 }
                 let source_type = super::build::source_type_for_path(&file.virtual_path)?;

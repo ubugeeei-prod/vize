@@ -40,20 +40,19 @@ mod entrypoints;
 mod package_roots;
 mod references;
 pub(super) use references::path_references;
-mod resolution;
 mod source_resolution;
 mod specifier_iter;
 use package_roots::PackageRoots;
-use resolution::{
+use source_resolution::canonical_importer;
+use specifier_iter::DependencySpecifierIter;
+use vize_typechecker_resolver::resolution::{
     alias_may_reach_first_party, canonical_key, inside_node_modules, is_declaration_file,
     may_resolve_a_dependency,
 };
-pub use resolution::{
+pub use vize_typechecker_resolver::resolution::{
     probe_candidates, resolve_dependency, resolve_dependency_with_inputs,
     resolve_generated_dependency, resolve_generated_dependency_with_inputs,
 };
-use source_resolution::canonical_importer;
-use specifier_iter::DependencySpecifierIter;
 
 type PackageResolver<'a> = &'a mut dyn FnMut(&Path, &str, crate::PackageResolutionMode) -> bool;
 
@@ -344,7 +343,7 @@ impl VirtualProject {
                 // The walk's probes answer from the batch's directory listings.
                 let probes = runtime_prop_resolve_cache.passthrough_probes();
                 let native_target = if is_reference {
-                    resolution::probe_candidates_listed(
+                    vize_typechecker_resolver::resolution::probe_candidates_listed(
                         &vize_carton::typescript_ownership::join_specifier(
                             &importer_dir,
                             specifier,
@@ -487,5 +486,7 @@ impl VirtualProject {
 #[cfg(test)]
 mod tests;
 
+#[cfg(test)]
+mod directory_module_tests;
 #[cfg(test)]
 mod shared_type_sources_tests;

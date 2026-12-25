@@ -6,9 +6,9 @@
 //! `ErrorCode::message()`, so an English page says exactly what `vize lint`
 //! and the compiler say.
 
-use crate::render::{Catalog, Phrase};
 use vize_ast::CompilerError;
 use vize_carton::i18n::Locale;
+use vize_cli_shared::render::{Catalog, Phrase};
 use vize_linter::{HelpRenderTarget, render_help, rule_docs_path};
 use vize_shared_lib::diag::Severity as Claim;
 use vize_shared_lib::{String, cstr};

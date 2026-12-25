@@ -1,14 +1,12 @@
 //! Project-local references must resolve to the same native modules as rewritten Vue imports.
 use super::{VirtualProject, build::mirrored_canonical_virtual_path};
 use crate::{
-    batch::{
-        declaration_path::is_declaration_file,
-        error::{CorsaError, CorsaResult},
-    },
+    batch::error::{CorsaError, CorsaResult},
     virtual_ts::VirtualTsOptions,
 };
 use std::path::{Path, PathBuf};
 use vize_carton::{FxHashMap, FxHashSet};
+use vize_typechecker_config::paths::is_declaration_file;
 
 impl VirtualProject {
     /// Project-local declarations the editor references by absolute path that

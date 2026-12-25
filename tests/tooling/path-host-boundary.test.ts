@@ -10,7 +10,7 @@ import { withoutPathHostReferences } from "./support/davinci-path-host-imports.t
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 const read = (file: string) => fs.readFileSync(path.join(root, file), "utf8");
-const caller = "cli/vize/src/commands/check/path_cache.rs";
+const caller = "typechecker/input/src/path_cache.rs";
 const source = read(caller);
 const forbidden = /\bvize_carton::|use vize_carton\b/u;
 // The path host move is complete. These tests keep the host import boundary;

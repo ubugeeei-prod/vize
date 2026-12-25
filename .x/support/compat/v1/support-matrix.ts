@@ -527,7 +527,7 @@ export function buildV1SupportMatrix(root = process.cwd()) {
           ".x/support/compat/npm/smoke-release-init-workspace.ts",
         ],
         "project-reference": [
-          "cli/vize/src/commands/check/tsconfig_inputs/tests/reference_programs.rs",
+          "typechecker/input/src/tsconfig_inputs/tests/reference_programs.rs",
           "cli/vize/tests/content_mapper_tsgo_package_references.rs",
         ],
         "alias-package-export": [

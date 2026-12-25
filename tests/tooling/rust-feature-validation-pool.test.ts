@@ -78,7 +78,7 @@ function requireFeaturePoolSuccessor(source: string): FeatureJob {
     live.slice(0, start) + job.replace(after, before) + "\n" + priorReport.toString("utf8");
   assert.equal(
     digest(Buffer.from(original)),
-    "06c88562e7cf9fbe4d671346cf52f8494f991a4041f9e7b3255c32e94c01a9a5",
+    "30c4d26eba09ddc96ac9bb07108652cfdba43e1f0338566374e07ccdad48f7a5",
     "commands, selection, gates, profiles, environment and evidence stay unchanged",
   );
   return (parse(source) as { jobs: Record<string, FeatureJob> }).jobs["rust-feature-tests"]!;

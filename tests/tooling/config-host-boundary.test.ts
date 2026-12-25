@@ -6,12 +6,12 @@ import { test } from "node:test";
 import { withoutHostRuntimeReferences } from "./support/davinci-host-imports.ts";
 
 const hostFiles = [
-  "cli/vize/src/config.rs",
+  "cli/shared/src/config.rs",
   "language_tools/server/src/server/state/config.rs",
   "language_tools/server/src/server/state/workspace_folders.rs",
   "language_tools/server/src/server/state/batch_cache.rs",
   "language_tools/server/src/server/state/corsa.rs",
-  "cli/vize/src/lint_plan/matcher.rs",
+  "cli/shared/src/lint_plan/matcher.rs",
 ];
 const forbiddenCartonStorage = /\bvize_carton::|use vize_carton\b/u;
 const source = (path: string) =>
@@ -29,8 +29,8 @@ test("all Rust callers retire the old L0 matcher path", () => {
     assert.doesNotMatch(source(file), /\bvize_shared_lib\s*::\s*config\s*::\s*matcher\b/u, file);
   }
   assert.match(
-    source("cli/vize/src/commands/lint/collect.rs"),
-    /crate::lint_plan::matcher::absolute_path\(config_dir, &cwd\)/u,
+    source("linter/command/src/collect.rs"),
+    /vize_cli_shared::lint_plan::matcher::absolute_path\(config_dir, &cwd\)/u,
   );
 });
 
@@ -89,10 +89,7 @@ test("project selection is allowed only at the two existing host callers", () =>
   for (const file of hostFiles.slice(0, 3)) {
     assert.match(withoutHostRuntimeReferences(call, file), forbiddenCartonStorage);
   }
-  assert.match(
-    withoutHostRuntimeReferences(call, "next/l1/src/config.rs"),
-    forbiddenCartonStorage,
-  );
+  assert.match(withoutHostRuntimeReferences(call, "next/l1/src/config.rs"), forbiddenCartonStorage);
   for (const file of hostFiles.slice(3, 5)) {
     for (const unreviewed of [
       "use vize_carton::config::ProjectModel;",

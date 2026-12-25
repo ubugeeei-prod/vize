@@ -90,13 +90,13 @@ mod materialize_stubs;
 pub(crate) mod option_probe;
 mod package_link_owners;
 mod package_node_modules;
-pub mod package_resolution;
 mod package_route_discovery;
-pub use package_route_discovery::is_vue_runtime_support_specifier;
-mod package_route_reachability;
+mod package_settings;
+pub use vize_typechecker_resolver::package_resolution;
+pub use vize_typechecker_resolver::reachability::is_vue_runtime_support_specifier;
 mod package_route_reverse;
-pub use package_route_reachability::package_route_reaches_vue;
-pub use package_route_reachability::{
+pub use vize_typechecker_resolver::reachability::package_route_reaches_vue;
+pub use vize_typechecker_resolver::reachability::{
     PACKAGE_REACHABILITY_BUDGET_REVISION, PackageRouteReachability, ReachabilityOutcome,
     ReachabilitySources, ReachabilityWork, scan_package_route_reachability,
 };

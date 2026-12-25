@@ -4,8 +4,8 @@
 use std::borrow::Cow;
 use std::io::IsTerminal;
 
-use crate::render::{Catalog, EnglishCatalog, Phrase};
 use vize_carton::i18n::{Locale, Translator, translator};
+use vize_cli_shared::render::{Catalog, EnglishCatalog, Phrase};
 use vize_shared_lib::String;
 use vize_tui::{
     ColorSupport, TerminalCapabilities, TerminalCapabilityProbe, TerminalProfileOptions,
