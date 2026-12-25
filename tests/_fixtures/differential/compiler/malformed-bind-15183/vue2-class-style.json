@@ -58,6 +58,73 @@
         }
       ],
       "render": "with(this){return _c('div',{class:&#xfeff;})}"
+    },
+    {
+      "source": "<div :key=\"\" :ref=\"\" :slot=\"\" :is=\"\"></div>",
+      "errors": [],
+      "render": "with(this){return _c('div',{})}"
+    },
+    {
+      "source": "<div v-bind:key=\" \" v-bind:ref=\" \" v-bind:slot=\" \" v-bind:is=\" \"></div>",
+      "errors": [],
+      "render": "with(this){return _c('div',{})}"
+    },
+    {
+      "source": "<Comp :key=\"\" :ref=\"\" :slot=\"\" :is=\"\"></Comp>",
+      "errors": [],
+      "render": "with(this){return _c('Comp',{})}"
+    },
+    {
+      "source": "<div :key.prop=\"\"></div>",
+      "errors": [
+        {
+          "msg": "The value for a v-bind expression cannot be empty. Found in \"v-bind:key\""
+        }
+      ],
+      "render": "with(this){return _c('div',{domProps:{\"key\":}})}"
+    },
+    {
+      "source": "<div :ref.prop=\"\"></div>",
+      "errors": [
+        {
+          "msg": "The value for a v-bind expression cannot be empty. Found in \"v-bind:ref\""
+        }
+      ],
+      "render": "with(this){return _c('div',{domProps:{\"ref\":}})}"
+    },
+    {
+      "source": "<div :slot.camel=\"\"></div>",
+      "errors": [
+        {
+          "msg": "The value for a v-bind expression cannot be empty. Found in \"v-bind:slot\""
+        }
+      ],
+      "render": "with(this){return _c('div',{attrs:{\"slot\":}})}"
+    },
+    {
+      "source": "<div :is.sync=\"\"></div>",
+      "errors": [
+        {
+          "msg": "The value for a v-bind expression cannot be empty. Found in \"v-bind:is\""
+        }
+      ],
+      "render": "with(this){return _c('div',{attrs:{\"is\":},on:{\"update:is\":function($event){=$event}}})}"
+    },
+    {
+      "source": "<div :key=\"﻿\"></div>",
+      "errors": [],
+      "render": "with(this){return _c('div')}"
+    },
+    {
+      "source": "<div :ref=\"&#xfeff;\"></div>",
+      "errors": [
+        {
+          "msg": "invalid expression: Unexpected token '&' in\n\n    &#xfeff;\n\n  Raw expression: :ref=\"&#xfeff;\"\n",
+          "start": 5,
+          "end": 20
+        }
+      ],
+      "render": "with(this){return _c('div',{ref:&#xfeff;})}"
     }
   ]
 }

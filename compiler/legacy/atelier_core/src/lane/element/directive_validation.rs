@@ -20,7 +20,7 @@ pub(super) fn validate_bind_values(ctx: &mut TransformContext<'_>, el: &ElementN
         let PropNode::Directive(dir) = prop else {
             continue;
         };
-        if dir.name != "bind" || el.tag_type == ElementType::Template {
+        if dir.name != "bind" || dir.raw_name.is_none() || el.tag_type == ElementType::Template {
             continue;
         }
         // These selectors are consumed by Vue's special outlet and dynamic
@@ -46,12 +46,12 @@ pub(super) fn validate_bind_values(ctx: &mut TransformContext<'_>, el: &ElementN
         if !missing {
             continue;
         }
-        // Vue 2's class/style modules consume the unmodified attributes
-        // themselves and omit empty values before generic v-bind checking.
+        // Vue 2's special-attribute transforms consume these unmodified
+        // names and omit empty values before generic v-bind checking.
         if matches!(ctx.options.dialect, VueVersion::V2 | VueVersion::V2_7)
-            && matches!(dir.raw_name, Some(":" | "v-bind" | ":class" | "v-bind:class" | ":style" | "v-bind:style"))
+            && matches!(dir.raw_name, Some(":" | "v-bind" | ":class" | "v-bind:class" | ":style" | "v-bind:style" | ":key" | "v-bind:key" | ":ref" | "v-bind:ref" | ":slot" | "v-bind:slot" | ":is" | "v-bind:is"))
             && dir.modifiers.is_empty()
-            && matches!(&dir.arg, Some(ExpressionNode::Simple(arg)) if arg.is_static && matches!(arg.content, "class" | "style"))
+            && matches!(&dir.arg, Some(ExpressionNode::Simple(arg)) if arg.is_static && matches!(arg.content, "class" | "style" | "key" | "ref" | "slot" | "is"))
             && dir.exp.as_ref().is_some_and(|exp| {
                 matches!(exp, ExpressionNode::Simple(value) if value.loc.span.slice(ctx.source).chars().all(is_ecmascript_whitespace))
             })
