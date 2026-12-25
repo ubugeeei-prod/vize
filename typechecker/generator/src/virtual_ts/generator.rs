@@ -217,8 +217,6 @@ pub fn generate_virtual_ts_with_shared_parses(
     };
 
     namespace_hoist.emit_ambient_captures(&mut ts, &named_value_exports);
-    // Track whether a default-export rewrite declared `__default__`; generated helpers and user
-    // code can also mention the name (#3888), so grepping the output is not authoritative.
     let binding_anchors = SetupBindingAnchors {
         summary,
         imports: &imports.values,
@@ -229,6 +227,7 @@ pub fn generate_virtual_ts_with_shared_parses(
     };
     let setup_helpers =
         SetupHelperPlan::for_generation(parses, summary, script_content, generation_options);
+    // Track the declaration itself; mentions of `__default__` are not authoritative.
     let mut declared_default_alias = false;
     if let Some(script) = script_content {
         profile!("canon.virtual_ts.emit_module_statements", {
