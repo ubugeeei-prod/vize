@@ -14,14 +14,14 @@ on {
   push {
     branches = List("main", "davinci")
     paths = new Listing {
-      "shared/shared_lib/**"
+      "shared/lib/**"
       "next/l1/**"
       "next/l2/**"
       "next/l1_to_l2/**"
       "shared/incremental/**"
-      "semantic/semantic/src/sfc/**"
-      "semantic/semantic/src/croquis/alpha*"
-      "semantic/semantic/src/croquis/alpha/**"
+      "semantic/core/src/sfc/**"
+      "semantic/core/src/croquis/alpha*"
+      "semantic/core/src/croquis/alpha/**"
       "language_tools/server/src/ide/completion/template/component_*"
       "language_tools/server/src/ide/completion/template/component_interface/**"
       ".x/commands/next/incremental-equivalence*"

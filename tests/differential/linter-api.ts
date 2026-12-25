@@ -24,7 +24,7 @@ export const LINTER_OBSERVER: ObserverSpec = {
   product: "linter",
   packageName: "vize_linter",
   exampleName: "lint_history_observer",
-  sourcePath: "linter/linter/examples/lint_history_observer/main.rs",
+  sourcePath: "linter/core/examples/lint_history_observer/main.rs",
   probes: [["--contract"], ["--native-contract"]],
 };
 const OPTIONS = {
@@ -74,21 +74,21 @@ const CURRENT_REPORT_ORACLES: Record<
   { legacySha256: string; current: { path: string; sha256: string } }
 > = {
   "linter/report/original-line-columns": {
-    legacySha256: "78a04880a199a3cf2d29d4797be14e16cbaf9e4b8661f12cbf5e31de9e3a22b0",
+    legacySha256: "a4217e7cb7eb69bf1956dba903a634ac3826c3448ff54f1ed470ddaef81244c7",
     current: {
       path: "tests/_fixtures/differential/linter/diagnostic-documentation-11818/original-line-columns.report.txt",
       sha256: "35c374fb355e6f67e080b0f82f1c58fce64ccd6dd018f3f39ff1728ddd94c44c",
     },
   },
   "linter/report/unicode-crlf-columns": {
-    legacySha256: "4dcf5af776a42be0b8f9074b3d2924a4dda651e9166b7d4841dda33a8130e7a8",
+    legacySha256: "38bf3841c441aa85ac947a9879a6afdf084086a80a938417cd0888b4660bc553",
     current: {
       path: "tests/_fixtures/differential/linter/diagnostic-documentation-11818/unicode-crlf-columns.report.txt",
       sha256: "1143a16ceea5a00961894c8a962cf6a666b6c4be2f3347818410ea4e04bc238e",
     },
   },
   "linter/report/source-map-order-and-missing": {
-    legacySha256: "34642933f6520de8f54ad8b5432beec347738f66aa36d9a1df0e5a6c40ff6d7b",
+    legacySha256: "76ecaed237f9f2e0a63d99f8f31ea1aab0fcb6eea7b4e755cbf950b1be459ce7",
     current: {
       path: "tests/_fixtures/differential/linter/diagnostic-documentation-11818/source-map-order-and-missing.report.txt",
       sha256: "63f54c437cfcacda70ada192c1d07a4c3e86325556c8f3434955bd502639291c",
@@ -108,7 +108,7 @@ export function currentReportReference(
   if (!contract) return snapshotBody(legacy);
   assert.equal(api, "--report", "current documentation owns only the report selector");
   assert.equal(sha256(legacy), contract.legacySha256, "immutable historical report oracle");
-  const producer = path.join(producerRoot, "linter/linter/src/output/shared.rs");
+  const producer = path.join(producerRoot, "linter/core/src/output/shared.rs");
   // Legacy or unregistered source images retain their original reference.
   if (!existsSync(producer) || !CURRENT_REPORT_SOURCES.has(sha256(readFileSync(producer))))
     return snapshotBody(legacy);
@@ -124,16 +124,16 @@ const CURRENT_V_IF_V_FOR_HELP: Record<
   { legacySha256: string; current: { path: string; sha256: string } }
 > = {
   "linter/current-api/h11-v-if-with-v-for-real-identifier-reference-is-fla-982": {
-    legacySha256: "a37b1748937c8d96271ebfc47c5fca8ef9f8c50469826798a17a0d6babac62ea",
+    legacySha256: "cb0f1d7eb5acd99f0f3306ad8d57459ef541f788b8bd0be321be97ef8e7ac2b0",
     current: {
-      path: "linter/linter/tests/fixtures/v-if-v-for-help-12020/h11-v-if-with-v-for-real-identifier-reference-is-fla-982.txt",
+      path: "linter/core/tests/fixtures/v-if-v-for-help-12020/h11-v-if-with-v-for-real-identifier-reference-is-fla-982.txt",
       sha256: "525f2fe28c3a34bd27f7ee702cba86c8e1d514b4d2fd954abf7522988f956c93",
     },
   },
   "linter/current-api/h11-v-if-with-v-for-substring-identifier-is-not-a-re-982": {
-    legacySha256: "267eb808f7219a3e02ef3e066d3fbd169866891b947fce580a9ab0077c28758e",
+    legacySha256: "68bb34b18618c46f640f022182eae53e8b1bdf34bf5bfc9c51f4b173f379342c",
     current: {
-      path: "linter/linter/tests/fixtures/v-if-v-for-help-12020/h11-v-if-with-v-for-substring-identifier-is-not-a-re-982.txt",
+      path: "linter/core/tests/fixtures/v-if-v-for-help-12020/h11-v-if-with-v-for-substring-identifier-is-not-a-re-982.txt",
       sha256: "462161943132ffe03948ab916d6d9604f8246346e9b26dfb09f9bb7d68482273",
     },
   },
@@ -288,7 +288,7 @@ export function runLinterApiPack({
   // Run the standalone observer from the same directory as Cargo tests so
   // project-aware filenames resolve the fixture tsconfig instead of the
   // caller's checkout root.
-  const spawnOptions = { cwd: path.join(repoRoot, "linter/linter") };
+  const spawnOptions = { cwd: path.join(repoRoot, "linter/core") };
   const rows = loaded.cases.map((fixture: any) => {
     const row: any = {
       id: fixture.id,

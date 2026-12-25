@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 
-export const fromUi = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
+export const fromUi = createRequire(new URL("../../../ui/core/package.json", import.meta.url));
 export const fromVaporVue = createRequire(fromUi.resolve("vue-vapor-runtime/package.json"));
 export const hash = (value: string) => createHash("sha256").update(value).digest("hex");
 export const dataUrl = (value: string) =>

@@ -395,9 +395,9 @@ const readSurfaceSource = (relPath) =>
 function assertContentMapperHostPath(
   contentMapper,
   read = readSurfaceSource,
-  foundation = read("shared/shared_lib/src/lib.rs"),
+  foundation = read("shared/lib/src/lib.rs"),
   host = read("shared/carton/src/path.rs"),
-  lowerPathExists = existsSync(new URL("../../shared/shared_lib/src/path.rs", import.meta.url)),
+  lowerPathExists = existsSync(new URL("../../shared/lib/src/path.rs", import.meta.url)),
 ) {
   const nonStage = contentMapper.sites.filter((site) => site.group !== "stage");
   assert.ok(nonStage.length > 0, "the host adapter must remain visible in the inventory");
@@ -417,7 +417,7 @@ function assertContentMapperHostPath(
     foundation,
     host,
     lowerPathExists,
-    ...(lowerPathExists ? { lower: read("shared/shared_lib/src/path.rs") } : {}),
+    ...(lowerPathExists ? { lower: read("shared/lib/src/path.rs") } : {}),
   }));
   assert.match(lexicalView(host), /\bpub\s+fn\s+canonicalize_non_verbatim\s*\(/u);
   assert.doesNotMatch(lexicalView(foundation), /\bpub\s+mod\s+path\s*;/u);
@@ -458,7 +458,7 @@ void test("content mapper records the exact host path role without admitting leg
       }),
     { name: "AssertionError" },
   );
-  const foundation = readSurfaceSource("shared/shared_lib/src/lib.rs");
+  const foundation = readSurfaceSource("shared/lib/src/lib.rs");
   assert.throws(() =>
     assertContentMapperHostPath(mapper, readSurfaceSource, `${foundation}\npub mod path;\n`),
   );

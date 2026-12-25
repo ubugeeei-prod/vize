@@ -15,7 +15,7 @@ sites are pinned together.
 
 The durable current witnesses are:
 
-- [`davinci_s2_patch_flags.rs`](../../../../../compiler/vdom/tests/l2_patch_flags.rs)
+- [`davinci_s2_patch_flags.rs`](../../../../../compiler/template/vdom/tests/l2_patch_flags.rs)
   — S2-vs-shipped byte-for-byte coverage for Vue 2 filter patch sites.
 - [`emit_filters.rs`](../../../../../next/l1_to_l2/tests/emit_filters.rs)
   — direct S2 emission snapshots for filter assets and wrapped calls.

@@ -11,7 +11,7 @@ cli/vize/tests/programs/*.cmd text eol=lf
 # Strict extra-key transition custody authenticates these exact LF bytes.
 typechecker/generator/src/virtual_ts/helpers/** text eol=lf
 typechecker/generator/src/virtual_ts/component_prop_helpers.txt text eol=lf
-typechecker/typechecker/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update/strict_extra_keys.rs text eol=lf
+typechecker/core/tests/empty_vue_star_exports/membership/constructor_without_args/payload_update/strict_extra_keys.rs text eol=lf
 tests/_fixtures/differential/typechecker/tsconfig-reference-defaults-3984/input.json text eol=lf
 # Setup-local public macro type inputs are consumed by Content Mapper tests.
 tests/_fixtures/differential/typechecker/content-mapper-setup-local-public-types/*.txt text eol=lf
@@ -67,7 +67,7 @@ tests/tooling/fixtures/canonical-observer-logs/** -text whitespace=-blank-at-eol
 
 # Formatter history references compare exact bytes, including CR/LF and final LF.
 tests/_fixtures/differential/formatter-history/** -text whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol
-formatter/formatter/tests/snapshots/history_*.snap.txt -text whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol
+formatter/core/tests/snapshots/history_*.snap.txt -text whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol
 
 # Original generic-arrow report and controls retain their authored bytes.
 tests/_fixtures/differential/formatter-regressions/ts-generic-arrow-7965/** -text whitespace=cr-at-eol
@@ -127,7 +127,7 @@ tests/_fixtures/differential/compiler/vapor-slot-defaults-7886/original-issue.md
 tests/_fixtures/differential/formatter-regressions/css-rule-layout-7926-7966/*.vue*.txt -text whitespace=cr-at-eol
 
 # Original linter report fixtures retain authored LF/CRLF bytes on every checkout.
-linter/linter/tests/fixtures/issue-7977/** -text whitespace=cr-at-eol
+linter/core/tests/fixtures/issue-7977/** -text whitespace=cr-at-eol
 
 # Original generic setup import inputs retain authored bytes on every checkout.
 tests/_fixtures/differential/linter/generic-type-reads-7938/** -text whitespace=cr-at-eol
@@ -139,10 +139,10 @@ tests/_fixtures/differential/linter/symbol-owner-probes-11267/** -text
 tests/_fixtures/differential/lint-with-defaults/** -text whitespace=cr-at-eol
 
 # Original linter report fixtures retain authored LF/CRLF bytes on every checkout.
-linter/linter/tests/fixtures/issue-7979/** -text whitespace=cr-at-eol
+linter/core/tests/fixtures/issue-7979/** -text whitespace=cr-at-eol
 
 # Preserve whole authored LF/CRLF utility-class regression inputs.
-linter/linter/tests/fixtures/css-utility-literal-tokens/*.vue.txt -text whitespace=cr-at-eol
+linter/core/tests/fixtures/css-utility-literal-tokens/*.vue.txt -text whitespace=cr-at-eol
 
 # Oxlint position laws retain authored source bytes, including CRLF.
 tests/_fixtures/differential/lint/oxlint-original-locations-7904/*.txt -text whitespace=cr-at-eol
@@ -319,8 +319,8 @@ tests/_fixtures/differential/typechecker/nuxt-route-reexports/** -text
 tests/_fixtures/differential/jsx/fragment-whitespace-successor/** -text
 
 # Keep the qualified allocation workload and full-result reference byte-exact.
-gallery/gallery/benches/fixtures/inline-badge.vue.txt -text
-gallery/gallery/benches/fixtures/inline-badge.expected.json.txt -text
+gallery/core/benches/fixtures/inline-badge.vue.txt -text
+gallery/core/benches/fixtures/inline-badge.expected.json.txt -text
 
 # Original Router project source and whole-fact witnesses retain their literal bytes.
 tests/_fixtures/davinci-routes/** -text

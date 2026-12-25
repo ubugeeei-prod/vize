@@ -4,22 +4,22 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import { test } from "node:test";
 
-import { COMPOSABLE_CATALOG } from "../../ui/compose/core/src/catalog.ts";
+import { COMPOSABLE_CATALOG } from "../../compose/core/src/catalog.ts";
 import {
   referencedComposables,
   renderReferenceDocs,
-} from "../../ui/ui/scripts/generate-reference-docs.ts";
-import { uiFamilyCatalog } from "../../ui/ui/src/catalog/family-catalog.ts";
+} from "../../ui/core/scripts/generate-reference-docs.ts";
+import { uiFamilyCatalog } from "../../ui/core/src/catalog/family-catalog.ts";
 import {
   featuredExamples,
   publicExample,
   publicExampleFile,
-} from "../../ui/ui/scripts/reference-docs/examples.ts";
+} from "../../ui/core/scripts/reference-docs/examples.ts";
 import {
   composableExamples,
   japaneseComposableGoals,
   composableExampleSource,
-} from "../../ui/ui/scripts/reference-docs/composable-examples.ts";
+} from "../../ui/core/scripts/reference-docs/composable-examples.ts";
 import { previewComposableExamples } from "../../docs/previews/ui/build-config.ts";
 import { previewImageUrl } from "../../docs/previews/ui/screenshot-file.ts";
 import { repoRoot } from "./_helpers/tool-commands.ts";
@@ -131,7 +131,7 @@ void test("type-only composable pages show usable imports and type contracts", (
 });
 
 void test("all maintained basic examples preserve their template and use published import paths", () => {
-  const uiRoot = path.join(repoRoot, "ui/ui");
+  const uiRoot = path.join(repoRoot, "ui/core");
   const exports = JSON.parse(readFileSync(path.join(uiRoot, "package.json"), "utf8")).exports;
   let examples = 0;
   for (const entry of uiFamilyCatalog) {
@@ -216,7 +216,7 @@ void test("style guides document every visual voice and the native CSS boundary"
 });
 
 void test("practical composable examples share complete source with their live preview", () => {
-  const packageRoot = path.join(repoRoot, "ui/compose/core");
+  const packageRoot = path.join(repoRoot, "compose/core");
   const exports = JSON.parse(readFileSync(path.join(packageRoot, "package.json"), "utf8")).exports;
   assert.equal(composableExamples.length, 126);
   assert.equal(new Set(composableExamples.map((example) => example.name)).size, 126);

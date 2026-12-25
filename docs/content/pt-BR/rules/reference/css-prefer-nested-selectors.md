@@ -54,4 +54,4 @@ Depois, execute `vp run lint`.
 
 - [Regras CSS](../css.md)
 - [Todas as regras](../all.md)
-- [Código-fonte](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/css/prefer_nested_selectors.rs)
+- [Código-fonte](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/css/prefer_nested_selectors.rs)

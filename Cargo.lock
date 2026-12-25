@@ -4475,7 +4475,7 @@ dependencies = [
  "vize_atelier_core",
  "vize_carton",
  "vize_cli_shared",
- "vize_compiler_command",
+ "vize_compiler_cli",
  "vize_compiler_emitter",
  "vize_compiler_sfc",
  "vize_compiler_vapor",
@@ -4485,7 +4485,7 @@ dependencies = [
  "vize_corsa",
  "vize_doctor",
  "vize_formatter",
- "vize_formatter_command",
+ "vize_formatter_cli",
  "vize_gallery",
  "vize_inspector",
  "vize_ir_l1",
@@ -4494,7 +4494,7 @@ dependencies = [
  "vize_ir_l3",
  "vize_language_server",
  "vize_linter",
- "vize_linter_command",
+ "vize_linter_cli",
  "vize_oxc_parser",
  "vize_parser",
  "vize_semantic",
@@ -4502,7 +4502,7 @@ dependencies = [
  "vize_shared_lib",
  "vize_tui",
  "vize_typechecker",
- "vize_typechecker_command",
+ "vize_typechecker_cli",
  "vize_typechecker_session",
 ]
 
@@ -4612,7 +4612,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "vize_compiler_command"
+name = "vize_compiler_cli"
 version = "0.474.0"
 dependencies = [
  "clap",
@@ -4972,7 +4972,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "vize_formatter_command"
+name = "vize_formatter_cli"
 version = "0.474.0"
 dependencies = [
  "clap",
@@ -5282,7 +5282,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "vize_linter_command"
+name = "vize_linter_cli"
 version = "0.474.0"
 dependencies = [
  "clap",
@@ -5625,34 +5625,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "vize_typechecker_client"
-version = "0.474.0"
-dependencies = [
- "corsa",
- "corsa_lsp",
- "davinci_test_support",
- "dirs",
- "futures",
- "junction",
- "lsp-types 0.97.0",
- "serde",
- "serde_json",
- "sha2",
- "tempfile",
- "tracing",
- "vize_carton",
- "vize_compiler_emitter",
- "vize_corsa",
- "vize_shared_lib",
- "vize_typechecker",
- "vize_typechecker_config",
- "vize_typechecker_generator",
- "vize_typechecker_session",
- "walkdir",
-]
-
-[[package]]
-name = "vize_typechecker_command"
+name = "vize_typechecker_cli"
 version = "0.474.0"
 dependencies = [
  "clap",
@@ -5679,6 +5652,33 @@ dependencies = [
  "vize_tui",
  "vize_typechecker",
  "vize_typechecker_input",
+]
+
+[[package]]
+name = "vize_typechecker_client"
+version = "0.474.0"
+dependencies = [
+ "corsa",
+ "corsa_lsp",
+ "davinci_test_support",
+ "dirs",
+ "futures",
+ "junction",
+ "lsp-types 0.97.0",
+ "serde",
+ "serde_json",
+ "sha2",
+ "tempfile",
+ "tracing",
+ "vize_carton",
+ "vize_compiler_emitter",
+ "vize_corsa",
+ "vize_shared_lib",
+ "vize_typechecker",
+ "vize_typechecker_config",
+ "vize_typechecker_generator",
+ "vize_typechecker_session",
+ "walkdir",
 ]
 
 [[package]]

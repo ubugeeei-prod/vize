@@ -6,13 +6,13 @@ use std::path::PathBuf;
 mod progress;
 use progress::ReadyProgress;
 
-use vize_compiler_command::{BuildArgs, OutputFormat, ScriptExtension};
-use vize_linter_command::LintArgs;
+use vize_compiler_cli::{BuildArgs, OutputFormat, ScriptExtension};
+use vize_linter_cli::LintArgs;
 use vize_shared_lib::ToCompactString;
-use vize_typechecker_command::CheckArgs;
+use vize_typechecker_cli::CheckArgs;
 
 #[cfg(feature = "glyph")]
-use vize_formatter_command::FmtArgs;
+use vize_formatter_cli::FmtArgs;
 
 #[derive(Args)]
 #[expect(clippy::disallowed_types, reason = "dependency API uses std String")]
@@ -71,7 +71,7 @@ pub fn run(args: ReadyArgs) {
 
     #[cfg(feature = "glyph")]
     progress.stage("fmt", "Format", || {
-        vize_formatter_command::run(FmtArgs {
+        vize_formatter_cli::run(FmtArgs {
             patterns: patterns.clone(),
             check: false,
             write: true,
@@ -112,7 +112,7 @@ pub fn run(args: ReadyArgs) {
     });
 
     progress.stage("lint", "Lint", || {
-        vize_linter_command::run(LintArgs {
+        vize_linter_cli::run(LintArgs {
             patterns: patterns
                 .iter()
                 .map(|pattern| pattern.to_compact_string())
@@ -142,11 +142,11 @@ pub fn run(args: ReadyArgs) {
     });
 
     progress.stage("check", "Type check", || {
-        vize_typechecker_command::run(check_args(&args))
+        vize_typechecker_cli::run(check_args(&args))
     });
 
     progress.stage("build", "Build", || {
-        vize_compiler_command::run(
+        vize_compiler_cli::run(
             BuildArgs {
                 patterns,
                 output: args.output,

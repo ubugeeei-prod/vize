@@ -1,0 +1,183 @@
+---
+source: linter/core/src/linter/native_type_aware/tests/severity.rs
+expression: diagnostics
+---
+[
+    (
+        "script/define-emits-declaration",
+        "Prefer the type-based defineEmits<{}>() declaration over the runtime/array form",
+        72,
+        93,
+        Some(
+            "Use the type-based form: `const emit = defineEmits<{ change: [id: number] }>()`",
+        ),
+    ),
+    (
+        "script/define-props-declaration",
+        "Prefer the type-based `defineProps<{ ... }>()` declaration over the runtime form",
+        51,
+        71,
+        Some(
+            "Move the props to a type argument, e.g. `defineProps<{ count?: number }>()`, instead of passing a runtime object/array.",
+        ),
+    ),
+    (
+        "script/define-props-destructuring",
+        "Prefer destructuring the return value of defineProps().",
+        51,
+        71,
+        Some(
+            "Use `const { prop = defaultValue } = defineProps<Props>()`; Vue 3.5+ preserves reactivity.",
+        ),
+    ),
+    (
+        "script/no-unused-emit-declarations",
+        "The 'save' event is declared but never emitted.",
+        85,
+        91,
+        Some(
+            "Emit this event via the captured emit function, or remove it from the defineEmits declaration.",
+        ),
+    ),
+    (
+        "script/require-prop-types",
+        "Prop 'msg' should define a type.",
+        64,
+        69,
+        Some(
+            "Declare the prop's type, e.g. `{ type: String }` or the shorthand `status: String` instead of the array form or a typeless descriptor.",
+        ),
+    ),
+    (
+        "type/no-floating-promises",
+        "Floating Promise must be awaited, returned, or explicitly ignored with `void`",
+        281,
+        291,
+        Some(
+            "Add `await`, return the Promise, or prefix it with `void` when the fire-and-forget behavior is intentional.",
+        ),
+    ),
+    (
+        "type/no-reactivity-loss",
+        "Assigning 'countRef.value' to 'count' stores a plain snapshot",
+        206,
+        220,
+        Some(
+            "Pass the ref itself, use a getter `() => ref.value`, or wrap the derived value in `computed(...)`.",
+        ),
+    ),
+    (
+        "type/no-reactivity-loss",
+        "Passing 'count' to 'useMyComposable' cuts the reactive graph from 'countRef.value'",
+        308,
+        313,
+        Some(
+            "Pass `Ref<T>` or `ComputedRef<T>` instead, for example `toRef(source, 'key')` or `computed(() => value)`.",
+        ),
+    ),
+    (
+        "type/no-unsafe-assignment",
+        "Unsafe assignment of an `any` value.",
+        174,
+        191,
+        None,
+    ),
+    (
+        "type/no-unsafe-assignment",
+        "Unsafe assignment of an `any` value.",
+        198,
+        220,
+        None,
+    ),
+    (
+        "type/no-unsafe-call",
+        "Unsafe call of a(n) `any` typed value.",
+        185,
+        188,
+        None,
+    ),
+    (
+        "type/no-unsafe-call",
+        "Unsafe call of a(n) `any` typed value.",
+        292,
+        307,
+        None,
+    ),
+    (
+        "type/no-unsafe-member-access",
+        "Unsafe member access .value on an `any` value.",
+        215,
+        220,
+        None,
+    ),
+    (
+        "type/no-unsafe-template-binding",
+        "Template event handler calls a value with an unsafe `any` or `unknown` type",
+        388,
+        398,
+        Some(
+            "Give the value a concrete type in `<script setup>` or narrow it before using it in the template.",
+        ),
+    ),
+    (
+        "type/no-unsafe-template-binding",
+        "Template interpolation resolves to an unsafe `any` or `unknown` type",
+        347,
+        360,
+        Some(
+            "Give the value a concrete type in `<script setup>` or narrow it before using it in the template.",
+        ),
+    ),
+    (
+        "type/require-await",
+        "Async function 'loadData' has no 'await' expression.",
+        222,
+        279,
+        None,
+    ),
+    (
+        "type/require-typed-emits",
+        "Emit should have a type definition",
+        72,
+        93,
+        Some(
+            "Use `defineEmits<...>()` or a validator object with typed payload parameters.",
+        ),
+    ),
+    (
+        "type/require-typed-props",
+        "Prop should have a type definition",
+        51,
+        71,
+        Some(
+            "Use `defineProps<Props>()` or a runtime prop object with concrete constructor types.",
+        ),
+    ),
+    (
+        "vue/html-button-has-type",
+        "'<button>' is missing a 'type' attribute; add type=\"button\", \"submit\", or \"reset\"",
+        372,
+        402,
+        Some(
+            "A '<button>' defaults to type=\"submit\", which submits the enclosing form. Set an explicit type=\"button\", \"submit\", or \"reset\".",
+        ),
+    ),
+    (
+        "vue/no-unused-properties",
+        "Prop 'msg' is defined but never used",
+        64,
+        69,
+        Some(
+            "Remove unused prop or use it in your template/script",
+        ),
+    ),
+    (
+        "vue/v-on-handler-style",
+        "Prefer a method reference over an inline function or statement for this v-on handler",
+        388,
+        400,
+        Some(
+            "Write the handler as a method reference (e.g. @click=\"handler\") instead of an inline function or statement.",
+        ),
+    ),
+]

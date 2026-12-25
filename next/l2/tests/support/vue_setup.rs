@@ -28,7 +28,7 @@ const CORPUS: &[&str] = &[
     "linter",
     "formatter",
     "language_tools/server",
-    "gallery/gallery",
+    "gallery/core",
     "gallery/adapters/nuxt",
     "gallery/adapters/vite-plugin",
     "tui",
@@ -54,8 +54,8 @@ fn collect(directory: &Path, files: &mut Vec<PathBuf>) {
             // They are generated and ignored: the CLI's registry test emits the UI and
             // composable ones into this checkout when it runs before this walk.
             let source_archive = name == "registry"
-                && (directory.ends_with("ui/ui")
-                    || directory.ends_with("ui/compose/core")
+                && (directory.ends_with("ui/core")
+                    || directory.ends_with("compose/core")
                     || directory
                         .parent()
                         .is_some_and(|group| group.ends_with("ui/lib")));

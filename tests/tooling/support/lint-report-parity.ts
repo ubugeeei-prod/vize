@@ -238,7 +238,10 @@ test("actual pinned ESLint mapped diagnostics preserve full reports, breached bu
       assert.equal(report.budget.passed, false);
       assert.equal(report.budget.maxFalseNegativeCount, 0);
       assert.equal(report.raw.eslintResults.length, 1);
-      assert.equal(report.raw.eslintResults[0].filePath, inFrozenRoot(path.join(input.directory, "App.vue")));
+      assert.equal(
+        report.raw.eslintResults[0].filePath,
+        inFrozenRoot(path.join(input.directory, "App.vue")),
+      );
     }
   } finally {
     input.clean();

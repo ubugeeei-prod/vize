@@ -17,17 +17,17 @@
   "currentSource": {
     "revision": "4146c3f682bdb798d6d6b2ac94bdd85346b07706",
     "gitBlob": "5e98ba2b3aab23ebec455e066d2760d78bfd000c",
-    "path": "formatter/formatter/tests/template_runtime_semantics.rs",
+    "path": "formatter/core/tests/template_runtime_semantics.rs",
     "function": "runtime_bindings_and_custom_directives_remain_in_authored_order",
     "sha256": "4015ce2d725c7dd5548427247e221b237fb27df991f72cf56c45889c12cd550d"
   },
   "currentSnapshot": {
     "gitBlob": "7f8d0fc11b8687baf49884fec4d6a10c89ae7f7d",
-    "path": "formatter/formatter/tests/snapshots/history_template_dynamic_attribute_barriers.snap.txt",
+    "path": "formatter/core/tests/snapshots/history_template_dynamic_attribute_barriers.snap.txt",
     "sha256": "d6868cfb14bfff2055bc7f7a46cbce7e6e37ed3de30953ca67ae396f59a36a10"
   },
   "currentManifest": {
     "path": "tests/_fixtures/differential/formatter-history/current-dynamic-attribute-owner-manifest.json",
-    "sha256": "92a53470e5fc745f1f47986002d36752b659f402dd3d2d3bf3d2c6797a2c6c4c"
+    "sha256": "8da1bb84258067018397507895dc5df78af4799fdd155c1d59a77eca9f5f0bb0"
   }
 }

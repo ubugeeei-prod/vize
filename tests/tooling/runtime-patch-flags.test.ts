@@ -14,7 +14,7 @@ const capturePath = process.env.VIZE_RUNTIME_PATCH_FLAGS_CAPTURE;
 const required = process.env.VIZE_RUNTIME_PATCH_FLAGS_REQUIRE_CAPTURE === "1";
 process.env.NODE_ENV = "development";
 const environment = await environment7502("development");
-const ui = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
+const ui = createRequire(new URL("../../ui/core/package.json", import.meta.url));
 const compiler = createRequire(ui.resolve("vue/package.json"))("@vue/compiler-dom");
 
 async function execute(code: string) {

@@ -1,6 +1,6 @@
 // `@vizejs/native`'s generated NAPI surface must come from exactly one file: the
 // `index.d.ts` that `napi build` generates from the `#[napi]` items in
-// `ffi/ffi`. A hand-written second copy cannot be kept in sync --
+// `ffi/core`. A hand-written second copy cannot be kept in sync --
 // `ffi/node/types/` drifted until its `SfcCompileOptionsNapi` was missing four
 // fields and its `BatchCompileOptionsNapi` eight, while `package.json` shipped
 // the directory and no test compared it to the generated file (#3494).

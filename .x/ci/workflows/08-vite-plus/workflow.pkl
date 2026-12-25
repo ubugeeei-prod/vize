@@ -7,9 +7,9 @@ on {
   pull_request {
     paths = new Listing {
       "shared/carton/src/config/**"
-      "shared/shared_lib/src/config/**"
-      "formatter/command/src/**"
-      "formatter/command/src/lib.rs"
+      "shared/lib/src/config/**"
+      "formatter/entry/cli/src/**"
+      "formatter/entry/cli/src/lib.rs"
       "cli/npm/vize/pkl/**"
       "cli/npm/vize/schemas/vize.config.schema.json"
       "tests/tooling/viteplus-formatter-*.test.*"
@@ -20,8 +20,8 @@ on {
       ".github/actions/restore-source-cli/**"
       ".github/workflows/08-vite-plus.yml"
       ".x/ci/workflows/08-vite-plus/scripts/**"
-      "linter/command/src/**"
-      "linter/command/src/lib.rs"
+      "linter/entry/cli/src/**"
+      "linter/entry/cli/src/lib.rs"
       "tests/tooling/viteplus-lint-*.test.*"
       "builders/vite/src/**"
       "cli/npm/vize/src/config/**"

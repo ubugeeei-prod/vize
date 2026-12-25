@@ -59,4 +59,4 @@ Then run `vp run lint`.
 
 - [Vue rules](../vue.md)
 - [All rules](../all.md)
-- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/vue/permitted_contents.rs)
+- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/vue/permitted_contents.rs)

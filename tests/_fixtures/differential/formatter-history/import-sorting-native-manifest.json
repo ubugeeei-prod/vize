@@ -6,10 +6,10 @@
   "nativeHandled": 0,
   "apiManifest": {
     "path": "tests/_fixtures/differential/formatter-history/import-sorting-manifest.json",
-    "sha256": "eb5d37173c6f1baab1175d99abdbc02b74d56584be2d39f76879a3a729d5fb5a"
+    "sha256": "1c038360719dd3ad8c76b8d7b1ffbf8e6b8a621bd110d993be66ffe295b12114"
   },
   "napiWitness": {
-    "path": "ffi/ffi/src/napi/format.rs",
+    "path": "ffi/core/src/napi/format.rs",
     "sourceSha256": "a0abcb393a9b87cf0757e59f81d56483388f81b6bb86fd7a87db1f87f2b7979c",
     "functions": [
       {

@@ -33,7 +33,7 @@ test("Nuxt checks its source adapters while its native dependency remains pinned
   ]) {
     assert.equal(planProductIntegrations([file]).nuxt, true, file);
   }
-  const native = planProductIntegrations(["ffi/ffi/src/lib.rs"]);
+  const native = planProductIntegrations(["ffi/core/src/lib.rs"]);
   assert.equal(native.nuxt, false);
   assert.equal(native["musea-native"], true);
   assert.equal(native["musea-browser"], false);

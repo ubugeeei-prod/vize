@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 
-const requireUi = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
+const requireUi = createRequire(new URL("../../../ui/core/package.json", import.meta.url));
 const requireVue = createRequire(requireUi.resolve("vue-vapor-runtime/package.json"));
 const officialCompiler = requireVue("vue/compiler-sfc");
 const pluginFactory = (await import(pathToFileURL(requireUi.resolve("@vitejs/plugin-vue")).href))

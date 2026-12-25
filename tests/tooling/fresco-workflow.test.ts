@@ -130,7 +130,7 @@ test("affected Fresco conformance keeps NAPI compilation, strict lints and consu
   assert.equal(workflowUsesStep(job, "dtolnay/rust-toolchain@").with?.components, "clippy");
   const workspace = readJsWorkspace();
   assert.equal(
-    planAffectedJs(workspace, ["tui/tui/src/layout/dimensions.rs"], {
+    planAffectedJs(workspace, ["tui/core/src/layout/dimensions.rs"], {
       packages: ["vize_tui"],
       scope: "affected",
     }).conformance.fresco,

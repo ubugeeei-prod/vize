@@ -55,4 +55,4 @@ export default defineConfig({}).withVue({
 
 - [エコシステムと Nuxt のルール](../ecosystem.md)
 - [全ルール](../all.md)
-- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/script/pinia_prefer_store_to_refs.rs)
+- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/script/pinia_prefer_store_to_refs.rs)

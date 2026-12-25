@@ -1,5 +1,0 @@
----
-source: typechecker/typechecker/src/batch/virtual_project/jsx_codegen/tests.rs
-expression: generated.code.as_str()
----
-export const Plain = ({ msg }) => __vize_jsx.__vize_jsx_expr__(() => save(msg), msg);

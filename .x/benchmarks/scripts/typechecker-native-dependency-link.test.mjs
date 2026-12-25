@@ -26,7 +26,7 @@ import {
 
 const WORKFLOW = ".github/workflows/04-typechecker-native-phases.yml";
 const PATINA_REPORT_FIXTURE =
-  "linter/linter/tests/fixtures/unsafe-template-binding/reports-8752-8755";
+  "linter/core/tests/fixtures/unsafe-template-binding/reports-8752-8755";
 const REQUIRED_PACKAGE_JSONS = [
   "node_modules/oxfmt/package.json",
   "tests/node_modules/vue/package.json",
@@ -70,7 +70,7 @@ function fixture(run) {
     for (const path of [
       ...BRIDGES,
       WORKFLOW,
-      "typechecker/typechecker/examples/native_phase_projection.rs",
+      "typechecker/core/examples/native_phase_projection.rs",
     ])
       put(root, path);
     put(root, ".gitignore", "node_modules/\ntarget/\n");

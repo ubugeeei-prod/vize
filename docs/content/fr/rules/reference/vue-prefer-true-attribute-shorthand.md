@@ -56,4 +56,4 @@ Lancez ensuite `vp run lint`.
 
 - [Règles Vue](../vue.md)
 - [Toutes les règles](../all.md)
-- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/opinionated/vue/prefer_true_attribute_shorthand.rs)
+- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/opinionated/vue/prefer_true_attribute_shorthand.rs)

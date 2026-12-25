@@ -241,7 +241,7 @@ export const testAndBenchmarkTasks = defineTasks({
     input: [
       ".x/commands/generate/rule-types.ts",
       ".x/support/command-runtime.ts",
-      "linter/linter/src/preset/snapshots/vize_linter__preset__tests__lint_preset_rule_membership.snap",
+      "linter/core/src/preset/snapshots/vize_linter__preset__tests__lint_preset_rule_membership.snap",
     ],
   }),
   "expected:generate": task(nodeTool("tasks/generate-expected")),

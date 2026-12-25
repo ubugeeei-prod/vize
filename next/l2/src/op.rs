@@ -33,7 +33,7 @@
 //! violations during P1-10). The `const` assertions below restate the
 //! property directly, and the node-size assertions pin each op's 64-bit
 //! footprint (guarded on pointer width for the same reason as
-//! `compiler/ast/src/relief/elements.rs:31-36` - the wasm32 lane
+//! `compiler/template/ast/src/relief/elements.rs:31-36` - the wasm32 lane
 //! P2-14 makes required is 32-bit).
 
 use vize_shared_lib::{Box, Vec};
@@ -213,7 +213,7 @@ const _: () = assert!(!core::mem::needs_drop::<Region<'static>>());
 
 /// Node footprints are pinned per op type (64-bit only: the figures are
 /// pointer-dependent and the wasm32-wasip2 lane is 32-bit, the same guard
-/// rationale as `compiler/ast/src/relief/elements.rs:31-36`). The
+/// rationale as `compiler/template/ast/src/relief/elements.rs:31-36`). The
 /// enums stay two words because every payload is boxed. The figures
 /// include the 16-byte [`crate::expr::ExprRef`] per expression position
 /// (P2-5b replaced the zero-sized `ExprSlot`, moving every

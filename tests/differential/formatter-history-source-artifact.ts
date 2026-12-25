@@ -20,7 +20,7 @@ import {
 // The original pins remain authoritative. `currentSha256` records the owner at
 // the time it was preserved; later edits only need the preserved functions.
 export const PRESERVED_FORMATTER_SOURCE = {
-  owner: "formatter/formatter/tests/preserve_authored_content.rs",
+  owner: "formatter/core/tests/preserve_authored_content.rs",
   originalSha256: "9affca9435fc96cc470bf07840c71ed17844629c3361749484c893269855fa5d",
   currentSha256: "5620350645fbd1a031ac9eba2a77817269e85f07401eae498cf071707feab6e4",
   originalAsset:
@@ -49,37 +49,37 @@ const FUNCTIONS = [
     "retains_authored_css_color_spellings",
     "ae191cfc05fd31ed38e73a1b7762919923dadb7d4e1bb10098019974c02b55fc",
     "3a39a25742ce3dc0c9be4350deb98dfb3a8dd230a1d60e4e9798129b7a9f1066",
-    "05fb7592a7fd31b0e0f20e0c9623a0d825e473a2ae57ff3a5691d79e454ba0ac",
+    "12a01c0685762241399205375c204a99fd8a303ec76a2432b66b0bfcd20dd7ed",
   ],
   [
     "retains_color_functions_and_hex_without_touching_strings_or_urls",
     "5f25c9ba09e658927d57fae21cae1bd7a4f2a914baabe536c08417c6e2a631b8",
     "95f60ba293ee24bcb27087f13cb08d7df0906d4a2dff1f8361a0e2b2ba8e13a9",
-    "626b0aeb37b8109151dff71639fb07dc99dafad4081dbedd9fbb0815310a4e3b",
+    "d1719504eabd98e2f65ff2dc177711170806d313c5388cb2a28571a7635592e7",
   ],
   [
     "retains_authored_css_color_spellings_in_sfc",
     "cacbb449c8728b44229fe57ce9641d83cb21b519bc992f8f9d7054c6e7e02486",
     "260697cac771272786635a79cd2e666bc5de174303f13ef4cb304f9f54719939",
-    "38b4ce1771b8785718419c110bf31d7be105f9a816b8d8ed3443adf8630b195c",
+    "1c2d6aa30168354ab79b619df462d37ed7753ad27104d5fcc4c39519ffc53f0c",
   ],
   [
     "css_formatting_keeps_media_features_values_and_nested_selectors",
     "3f6a9b403d26482dd668c08f659cde0410a27e2b732015926938dde1b412a828",
     "3143dfb478b430951ae7b350ca61045b1ab7d9f0099cc12685d86909c9bc258a",
-    "d59b63ac9aaad5f9d805c65ba897e93b8513310b077216bf95ddbf935bf75668",
+    "8286bc3c03d071c2c75b3dc2fa2560be4ff0897732984b9888a8400adea7025d",
   ],
   [
     "scoped_css_keeps_implicit_nested_selectors",
     "4723f6a59d2b7f834abec08279909191159a4090f495d32f456cf10f3bdd0c4e",
     "b9b84fa951043112fa376877cee3ffe905e2c5493c5ceb5b9967fa10570958f6",
-    "59f31e1dc13682017f46fe95c31955c56838ca4a1fc7fc4dd26610e876b410f0",
+    "13639e73d4432b8eb2fdb1e6f4be214d6c28db8d80586b61309c37deac8a9841",
   ],
   [
     "css_comment_keeps_preceding_blank_line",
     "1b991a9ea3143da526eb1a82b585548ccdf641174e5afec33fe55f54c76df070",
     "7d832daebe9b908cf70ab0871b93188559c9a8c413c71287884d9640369cd588",
-    "d0c318d7b79e25db06262dff1e3d45e667fecd3ef48a038ed93657251a0a798b",
+    "0c8099cf100fda9e3376a4f6055b1d873b878902e52127ca27a51694109dd8d9",
   ],
 ] as const;
 
@@ -134,7 +134,7 @@ function preservedSource(root: string, originalSha256: string) {
     assert(after.toString().endsWith(split[1]!), "original fixed-point suffix changed");
     const snapshot = sourceBytes(
       root,
-      `formatter/formatter/tests/snapshots/preserve_authored_content__${name}.snap`,
+      `formatter/core/tests/snapshots/preserve_authored_content__${name}.snap`,
     );
     if (!validateRootCommentSnapshotTransition(root, name, snapshot, snapshotHash)) {
       assert.equal(sha256(snapshot), snapshotHash, "preserved snapshot bytes changed");

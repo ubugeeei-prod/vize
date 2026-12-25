@@ -115,14 +115,14 @@ croquis_hoist_gate_on_small = { fixture = ".x/benchmarks/crates/davinci_harness/
 # Source: 001f3eee417b1522392233bf79b00f8fe32cf3d7; Actions run 36778058361.
 # Query fixture successor only: de865d626f0745a4173bd25efd153771c61c71de, three identical samples (6079 observed, 6228 unobserved).
 # Evidence: https://github.com/ubugeeei-prod/vize/actions/runs/45695408381; existing numerical ceilings and windows retained.
-davinci_fact_query_observed = { fixture = "shared/shared_lib/benches/fact_runtime.rs", fixture_sha256 = "1cde46e3c288681800b09a0bc80aa84ada7f67934ddba8eebcc9ea01a129d7a1", instructions = 11141, window = "routine-return" }
-davinci_fact_query_unobserved = { fixture = "shared/shared_lib/benches/fact_runtime.rs", fixture_sha256 = "1cde46e3c288681800b09a0bc80aa84ada7f67934ddba8eebcc9ea01a129d7a1", instructions = 11290, window = "routine-return" }
-davinci_pipeline_no_observer = { fixture = "shared/shared_lib/benches/pass_runtime.rs", fixture_sha256 = "5c10348d3d7e803c11b95744462832d66b76d4ca87721bc76f0baac4c58c11c0", instructions = 5, window = "routine-return" }
-davinci_pipeline_unobserved = { fixture = "shared/shared_lib/benches/pass_runtime.rs", fixture_sha256 = "5c10348d3d7e803c11b95744462832d66b76d4ca87721bc76f0baac4c58c11c0", instructions = 5, window = "routine-return" }
+davinci_fact_query_observed = { fixture = "shared/lib/benches/fact_runtime.rs", fixture_sha256 = "445e045ea2b3dd33ac8bc4c59ed33b79a3ea50d3a5797b433f7dfffec0506752", instructions = 11141, window = "routine-return" }
+davinci_fact_query_unobserved = { fixture = "shared/lib/benches/fact_runtime.rs", fixture_sha256 = "445e045ea2b3dd33ac8bc4c59ed33b79a3ea50d3a5797b433f7dfffec0506752", instructions = 11290, window = "routine-return" }
+davinci_pipeline_no_observer = { fixture = "shared/lib/benches/pass_runtime.rs", fixture_sha256 = "5b75d1ecaf95183b3f2b3827cc1edb261fd06fa605c72fe7d9045ddb00a48264", instructions = 5, window = "routine-return" }
+davinci_pipeline_unobserved = { fixture = "shared/lib/benches/pass_runtime.rs", fixture_sha256 = "5b75d1ecaf95183b3f2b3827cc1edb261fd06fa605c72fe7d9045ddb00a48264", instructions = 5, window = "routine-return" }
 harness-selfcheck = { fixture = "synthetic:vec-fill-1024", fixture_sha256 = "07ce65e74062daa5f6070c278275a54b15aedfb86ad2c2fad7156748ac0186e9", instructions = 15481, window = "routine-return" }
-musea_parse_art_define_art = { fixture = "synthetic:musea-corpus-define-art", fixture_sha256 = "c2b39e695c4143d9604bb9826ee5a21499f20ee6e9db04b60aee1579dfc5b932", instructions = 153822, window = "stage-return" }
-musea_parse_art_inline = { fixture = "fixture:gallery/gallery/benches/fixtures/inline-badge.vue.txt", fixture_sha256 = "c9644c01be5e2425d2d1cef53caaa5531f303ff00451c6539676f6b3cf82af1d", instructions = 148057, window = "stage-return" }
-musea_parse_art_legacy_attrs = { fixture = "synthetic:musea-legacy-attrs", fixture_sha256 = "5edb0cd314a1abcab820ea76577ee9c7b93f1eda3fb862e6f2ad22494f7e2b7e", instructions = 73746, window = "stage-return" }
+musea_parse_art_define_art = { fixture = "synthetic:musea-corpus-define-art", fixture_sha256 = "5231504461ca44e35587261fa3dc364ceca750edec65a22e1c050d6cbb7eb248", instructions = 153822, window = "stage-return" }
+musea_parse_art_inline = { fixture = "fixture:gallery/core/benches/fixtures/inline-badge.vue.txt", fixture_sha256 = "c9644c01be5e2425d2d1cef53caaa5531f303ff00451c6539676f6b3cf82af1d", instructions = 148057, window = "stage-return" }
+musea_parse_art_legacy_attrs = { fixture = "synthetic:musea-legacy-attrs", fixture_sha256 = "80ee3b759288b56d2e3fda94061ead3dd9d020d0de40b3071e6c66d65ea4ab9d", instructions = 73746, window = "stage-return" }
 # Markup fixture successors only: de865d626f0745a4173bd25efd153771c61c71de, three identical samples (41178 JSX, 369756 template).
 # Evidence: https://github.com/ubugeeei-prod/vize/actions/runs/45695408381; existing numerical ceilings and windows retained.
 patina_jsx_markup_one_root = { fixture = "synthetic:jsx-one-root-gallery", fixture_sha256 = "67427f2bfebf459e9686be4779bf18bf93fa3559c7388820b07779ee82dfe092", instructions = 45385, window = "stage-return" }

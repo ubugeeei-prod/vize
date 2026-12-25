@@ -44,7 +44,7 @@
       }
     },
     "sourceFiles": {
-      "ffi/ffi/src/napi/language_code.rs": "d7c6c3390c6e4d386dc241a675fd07ac71873cada2f8aa8ea76f05918210dc46",
+      "ffi/core/src/napi/language_code.rs": "d7c6c3390c6e4d386dc241a675fd07ac71873cada2f8aa8ea76f05918210dc46",
       "ffi/node/language-projection.js": "9f2a8aa56033b86bbb51e25ec2f80f3d681e300ef547ef54d4731b0af90cbffe",
       "typechecker/adapters/volar/src/language-plugin.js": "0de3c7cf86aa277345e8bba9aac15af23953c4f7af8a9ef27ea8586c55a94f20",
       "typechecker/adapters/volar/src/language-service.js": "6ffb8240a7a8c25c7d627cfbb2af07f83fd99de04656ac6cbcfa3c36ce6e9982",

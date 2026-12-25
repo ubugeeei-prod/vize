@@ -91,7 +91,7 @@ test("nearby Void fixtures, new drivers and shared source gates remain conservat
 
 test("mixed changes preserve every actual product closure", () => {
   for (const path of [
-    "typechecker/typechecker/src/lib.rs",
+    "typechecker/core/src/lib.rs",
     "ffi/node/index.js",
     "builders/vite/src/index.ts",
     "tests/_fixtures/runtime.vue",

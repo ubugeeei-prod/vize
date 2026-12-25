@@ -38,7 +38,7 @@ void test(
       cases,
     );
 
-    const requireUi = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
+    const requireUi = createRequire(new URL("../../ui/core/package.json", import.meta.url));
     const { Window } = await import(requireUi.resolve("happy-dom"));
     const window = new Window({ url: "http://localhost/" });
     for (const key of [

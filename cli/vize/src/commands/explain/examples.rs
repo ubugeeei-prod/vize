@@ -27,7 +27,7 @@ fn fixtures() -> &'static FxHashMap<String, Fixtures> {
 
 fn load() -> FxHashMap<String, Fixtures> {
     let mut found = FxHashMap::default();
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../linter/linter/src/rules");
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../linter/core/src/rules");
     walk(&root, &mut found);
     found
 }

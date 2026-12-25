@@ -13,12 +13,7 @@ export const FILES = [
   "corsa_resolver/tests.rs",
   "corsa_resolver/tests/package_runtime.rs",
 ] as const;
-const CONSUMERS = [
-  "cli/vize",
-  "typechecker/typechecker",
-  "language_tools/server",
-  "linter/linter",
-] as const;
+const CONSUMERS = ["cli/vize", "typechecker/core", "language_tools/server", "linter/core"] as const;
 type Phase = "moves" | "integrate" | "check";
 
 function update(root: string, relative: string, change: (source: string) => string) {
@@ -196,7 +191,7 @@ function integrate(root: string) {
   update(root, "shared/carton/src/corsa_resolver/tests.rs", (s) =>
     s.replaceAll("error.to_string()", 'crate::cstr!("{error}")'),
   );
-  update(root, "shared/shared_lib/src/lib.rs", (s) =>
+  update(root, "shared/lib/src/lib.rs", (s) =>
     s.replace(
       /#\[cfg\(not\(target_arch = "wasm32"\)\)\]\npub mod corsa_(?:api_mode|resolver);\n/gu,
       "",
@@ -215,7 +210,7 @@ function integrate(root: string) {
         '    reason = "legacy host discovery retains its environment and path collections"\n)]\n' +
         "pub mod corsa_resolver;\n",
   );
-  update(root, "shared/shared_lib/Cargo.toml", (s) =>
+  update(root, "shared/lib/Cargo.toml", (s) =>
     s.replace(
       "[target.'cfg(not(target_arch = \"wasm32\"))'.dependencies]\nwhich = { workspace = true }\n\n",
       "",
@@ -259,7 +254,7 @@ function integrate(root: string) {
 
 export function replay(phase: Phase, root = ROOT) {
   const locations = FILES.map((relative) => [
-    path.join(root, "shared/shared_lib/src", relative),
+    path.join(root, "shared/lib/src", relative),
     path.join(root, "shared/carton/src", relative),
   ]);
   for (const [old, destination] of locations) {

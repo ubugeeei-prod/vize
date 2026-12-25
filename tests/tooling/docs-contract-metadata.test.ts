@@ -9,8 +9,8 @@ import {
   documentationContractMetadata,
   renderDocumentationContractMetadata,
 } from "../../docs/scripts/generate-contract-metadata.ts";
-import { COMPOSABLE_CATALOG } from "../../ui/compose/core/src/catalog.ts";
-import { uiFamilyCatalog } from "../../ui/ui/src/catalog/family-catalog.ts";
+import { COMPOSABLE_CATALOG } from "../../compose/core/src/catalog.ts";
+import { uiFamilyCatalog } from "../../ui/core/src/catalog/family-catalog.ts";
 import { documentationSourceContractTests } from "../../docs/scripts/check-source-contracts.ts";
 import { jsrPackages } from "../../.x/support/release/jsr/packages.ts";
 import { publishedCrates } from "../../.x/support/release/publish_crates/main.ts";

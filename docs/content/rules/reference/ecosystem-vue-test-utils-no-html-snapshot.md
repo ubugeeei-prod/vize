@@ -54,4 +54,4 @@ Then run `vp run lint`.
 
 - [Ecosystem and Nuxt rules](../ecosystem.md)
 - [All rules](../all.md)
-- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/script/vue_test_utils_no_html_snapshot.rs)
+- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/script/vue_test_utils_no_html_snapshot.rs)

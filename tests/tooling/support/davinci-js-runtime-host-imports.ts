@@ -1,7 +1,7 @@
 /** The host callers that start project code on the Node.js or Bun found by Carton. */
 export const jsRuntimeHostCallers = [
-  "compiler/command/src/runner/preprocess.rs",
-  "linter/linter/src/rules/ecosystem/tailwind/design_system/worker.rs",
+  "compiler/entry/cli/src/runner/preprocess.rs",
+  "linter/core/src/rules/ecosystem/tailwind/design_system/worker.rs",
 ] as const;
 
 /** Admit the single runtime import at its reviewed host callers. */

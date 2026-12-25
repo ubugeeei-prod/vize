@@ -17,7 +17,7 @@ native range, report zero percent, and mark the state invalid. The
 permit equal minimum and maximum values. This exception does not change the
 existing ordinary `min=2, max=2` repair to `2..3`.
 
-The owning [behavior contract](../../../ui/ui/src/families/feedback/meter/meter.behavior.md)
+The owning [behavior contract](../../../ui/core/src/families/feedback/meter/meter.behavior.md)
 documents the public result. Pure tests cover signed ranges, endpoints,
 thresholds, collapsed precision, ordinary repair, and subnormal ranges.
 Mounted prop updates, isolated SSR requests, and additive native-generated

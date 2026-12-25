@@ -48,7 +48,7 @@ fn component_selectors_preserve_readonly_public_props_and_input_errors() {
     install_inputs(&fixture, project.path());
     install_mapper_manifest(project.path());
     install_vue_package(project.path());
-    let test_utils = workspace_root().join("ui/ui/node_modules/@vue/test-utils");
+    let test_utils = workspace_root().join("ui/core/node_modules/@vue/test-utils");
     let destination = project.path().join("node_modules/@vue/test-utils");
     std::fs::create_dir_all(destination.parent().unwrap()).unwrap();
     #[cfg(unix)]

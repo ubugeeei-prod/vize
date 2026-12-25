@@ -36,12 +36,12 @@ test("nextest cases keep their final outcome, crate path and decoded name", () =
   </testsuite>
 </testsuites>`;
   assert.deepEqual(nextestCases(junit, crates), [
-    { path: "typechecker/typechecker", name: "vize_typechecker passes", outcome: "passed" },
-    { path: "typechecker/typechecker", name: "vize_typechecker fails", outcome: "failed" },
-    { path: "typechecker/typechecker", name: "vize_typechecker errors", outcome: "failed" },
-    { path: "typechecker/typechecker", name: "vize_typechecker ignored", outcome: "skipped" },
+    { path: "typechecker/core", name: "vize_typechecker passes", outcome: "passed" },
+    { path: "typechecker/core", name: "vize_typechecker fails", outcome: "failed" },
+    { path: "typechecker/core", name: "vize_typechecker errors", outcome: "failed" },
+    { path: "typechecker/core", name: "vize_typechecker ignored", outcome: "skipped" },
     // A retried pass stays passed.
-    { path: "typechecker/typechecker", name: "vize_typechecker retried<T>", outcome: "passed" },
+    { path: "typechecker/core", name: "vize_typechecker retried<T>", outcome: "passed" },
     { path: "cli/vize", name: "vize::integration lint_x::y", outcome: "passed" },
   ]);
   assert.throws(
@@ -54,7 +54,7 @@ test("nextest cases keep their final outcome, crate path and decoded name", () =
 test("node and vitest reports use the same case packet", () => {
   assert.equal(jsPackageRoot({}), root);
   assert.equal(jsPackageRoot({ VIZE_TEST_CASES_ROOT: "/tmp/cases/" }), "/tmp/cases");
-  const ui = path.join(root, "ui/ui/src/one.test.ts");
+  const ui = path.join(root, "ui/core/src/one.test.ts");
   assert.deepEqual(
     nodeTestCases(
       [
@@ -72,11 +72,11 @@ test("node and vitest reports use the same case packet", () => {
     ),
     [
       {
-        path: "ui/ui/src/one.test.ts",
-        name: "ui/ui/src/one.test.ts › passes",
+        path: "ui/core/src/one.test.ts",
+        name: "ui/core/src/one.test.ts › passes",
         outcome: "passed",
       },
-      { path: "ui/ui/src/one.test.ts", name: "ui/ui/src/one.test.ts", outcome: "failed" },
+      { path: "ui/core/src/one.test.ts", name: "ui/core/src/one.test.ts", outcome: "failed" },
     ],
   );
   assert.deepEqual(
@@ -108,19 +108,23 @@ test("node and vitest reports use the same case packet", () => {
     ),
     [
       {
-        path: "ui/ui/src/one.test.ts",
-        name: "ui/ui/src/one.test.ts › group › passes",
+        path: "ui/core/src/one.test.ts",
+        name: "ui/core/src/one.test.ts › group › passes",
         outcome: "passed",
       },
-      { path: "ui/ui/src/one.test.ts", name: "ui/ui/src/one.test.ts › fails", outcome: "failed" },
       {
-        path: "ui/ui/src/one.test.ts",
-        name: "ui/ui/src/one.test.ts › group › later",
+        path: "ui/core/src/one.test.ts",
+        name: "ui/core/src/one.test.ts › fails",
+        outcome: "failed",
+      },
+      {
+        path: "ui/core/src/one.test.ts",
+        name: "ui/core/src/one.test.ts › group › later",
         outcome: "skipped",
       },
       {
-        path: "ui/ui/src/one.test.ts",
-        name: "ui/ui/src/one.test.ts › group › holds",
+        path: "ui/core/src/one.test.ts",
+        name: "ui/core/src/one.test.ts › group › holds",
         outcome: "skipped",
       },
       {
@@ -287,7 +291,7 @@ test("every workspace crate belongs to a named product area", () => {
   for (const [crate, member] of crates)
     assert.doesNotMatch(areaFor(member, `${crate} t`), /^Other/, `${crate} at ${member}`);
   assert.equal(areaFor("tests/tooling/github-comments.test.ts", "t"), "Tooling");
-  assert.equal(areaFor("semantic/semantic", "t"), "Compiler");
+  assert.equal(areaFor("semantic/core", "t"), "Compiler");
   assert.equal(areaFor("semantic/project", "t"), "Type checker");
   assert.equal(areaFor("tests/native/css.mjs", "t"), "Other (tests/native)");
   // CLI integration modules follow the product they exercise.

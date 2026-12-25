@@ -11,11 +11,11 @@ keeping the already-pinned object spread and hoist shapes intact.
 
 The durable witnesses are:
 
-- [`davinci_s2_colon.rs`](../../../../../compiler/vdom/tests/l2_colon.rs)
-  and [`davinci_s2_model.rs`](../../../../../compiler/vdom/tests/l2_model.rs)
+- [`davinci_s2_colon.rs`](../../../../../compiler/template/vdom/tests/l2_colon.rs)
+  and [`davinci_s2_model.rs`](../../../../../compiler/template/vdom/tests/l2_model.rs)
   - keep the S2 DOM output byte-identical to the shipped lane for colon and
     model residuals.
-- [`davinci_s2_slots.rs`](../../../../../compiler/vdom/tests/l2_slots.rs)
+- [`davinci_s2_slots.rs`](../../../../../compiler/template/vdom/tests/l2_slots.rs)
   - covers the slot-body side of the same residual program.
 - [`emit_model.rs`](../../../../../next/l1_to_l2/tests/emit_model.rs) and
   [`emit_on.rs`](../../../../../next/l1_to_l2/tests/emit_on.rs)

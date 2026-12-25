@@ -1,0 +1,6 @@
+---
+source: formatter/core/tests/sfc_opaque_template_language.rs
+expression: output.as_bytes().to_vec()
+extension: txt
+snapshot_kind: binary
+---

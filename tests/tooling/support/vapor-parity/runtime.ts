@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Window } from "happy-dom";
 
-const fromUi = createRequire(new URL("../../../../ui/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../../../ui/core/package.json", import.meta.url));
 const vueEntry = fromUi.resolve("vue-vapor-runtime-supported");
 const fromVue = createRequire(vueEntry);
 const fromSfc = createRequire(fromVue.resolve("@vue/compiler-sfc"));

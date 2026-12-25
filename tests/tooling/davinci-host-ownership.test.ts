@@ -6,7 +6,7 @@ import { scanConsumerMigrationSurfaces } from "../../.x/support/compat/next/lib/
 import { isLevelName } from "../../.x/support/compat/next/stage-dependencies.ts";
 
 test("stage catalogue names every actual level package and excludes host facades", () => {
-  const source = readRepoFile("shared/shared_lib/src/stage.rs");
+  const source = readRepoFile("shared/lib/src/stage.rs");
   const levels = new Map(
     [...source.matchAll(/pub const (L\d): LayerCrate = LayerCrate \{([^}]+)\};/gu)].map(
       ([, symbol, body]) => [symbol, body],

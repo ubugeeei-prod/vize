@@ -11,7 +11,7 @@ outlet paths the old emitter used.
 
 The durable witnesses are:
 
-- [`davinci_s2_expression_residuals.rs`](../../../../../compiler/vdom/tests/l2_expression_residuals.rs)
+- [`davinci_s2_expression_residuals.rs`](../../../../../compiler/template/vdom/tests/l2_expression_residuals.rs)
   - compares the expression residuals against shipped DOM output.
 - [`props_value.rs`](../../../../../next/l1_to_l2/src/emit/props_value.rs)
   and [`children.rs`](../../../../../next/l1_to_l2/src/emit/children.rs)

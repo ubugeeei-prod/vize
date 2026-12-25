@@ -145,7 +145,7 @@ test("github/build-napi-package builds Apple targets with cargo and writes the e
 
     const result = runToolCommand(
       ".x/support/github/build-napi-package.ts",
-      [packageDir, "../../ffi/ffi/Cargo.toml", "vize_ffi", "aarch64-apple-darwin"],
+      [packageDir, "../../ffi/core/Cargo.toml", "vize_ffi", "aarch64-apple-darwin"],
       {
         cwd: tempDir,
         env: {
@@ -162,7 +162,7 @@ test("github/build-napi-package builds Apple targets with cargo and writes the e
         "--locked",
         "--release",
         "--manifest-path",
-        "../../ffi/ffi/Cargo.toml",
+        "../../ffi/core/Cargo.toml",
         "-p",
         "vize_ffi",
         "--features",
@@ -188,7 +188,7 @@ void test("github/vp-install appends caller filters to the frozen offline instal
 
   const result = runToolCommand(
     ".x/support/github/vp-install.ts",
-    ["--filter", "./playground...", "--filter", "./ui/ui..."],
+    ["--filter", "./playground...", "--filter", "./ui/core..."],
     { cwd: tempDir, env: { PATH: pathWith(path.join(tempDir, "bin")) } },
   );
 
@@ -204,7 +204,7 @@ void test("github/vp-install appends caller filters to the frozen offline instal
           "--filter",
           "./playground...",
           "--filter",
-          "./ui/ui...",
+          "./ui/core...",
         ],
         cwd: fs.realpathSync(tempDir),
       },

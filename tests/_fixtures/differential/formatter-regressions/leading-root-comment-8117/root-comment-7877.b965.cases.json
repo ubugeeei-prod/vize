@@ -142,7 +142,7 @@
         "sha256": "1f90b066deec7c75ef9964d31378cf0067881de30fcb8fe53f76ebe469b4e4c2"
       },
       "existingExpected": {
-        "path": "formatter/formatter/tests/snapshots/history_sfc_blank_lines_directive_comments.snap.txt",
+        "path": "formatter/core/tests/snapshots/history_sfc_blank_lines_directive_comments.snap.txt",
         "sha256": "1f90b066deec7c75ef9964d31378cf0067881de30fcb8fe53f76ebe469b4e4c2"
       }
     },

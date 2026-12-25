@@ -46,12 +46,12 @@ function run(
 test("the rustc wrapper adds the parallel frontend to workspace crates only", (t) => {
   const workspace = scratchWorkspace();
   t.after(() => fs.rmSync(workspace.root, { recursive: true, force: true }));
-  const member = path.join(workspace.root, "typechecker/typechecker");
+  const member = path.join(workspace.root, "typechecker/core");
   const crate = [
     "--crate-name",
     "vize_typechecker",
     "--edition=2024",
-    "typechecker/typechecker/src/lib.rs",
+    "typechecker/core/src/lib.rs",
   ];
   const frontend = { VIZE_RUSTC_FRONTEND_JOBS: "8" };
 
@@ -78,7 +78,7 @@ test("the rustc wrapper adds the parallel frontend to workspace crates only", (t
   assert.deepEqual(
     run(workspace, crate, {
       ...frontend,
-      CARGO_MANIFEST_DIR: `${workspace.root}-base/typechecker/typechecker`,
+      CARGO_MANIFEST_DIR: `${workspace.root}-base/typechecker/core`,
       CARGO_CRATE_NAME: "vize_typechecker",
     }),
     ["bootstrap=", ...crate],
@@ -116,8 +116,8 @@ test("the rustc wrapper adds the parallel frontend to workspace crates only", (t
 test("the rustc wrapper hands every call to kache when the shell provides it", (t) => {
   const workspace = scratchWorkspace();
   t.after(() => fs.rmSync(workspace.root, { recursive: true, force: true }));
-  const member = path.join(workspace.root, "typechecker/typechecker");
-  const crate = ["--crate-name", "vize_typechecker", "typechecker/typechecker/src/lib.rs"];
+  const member = path.join(workspace.root, "typechecker/core");
+  const crate = ["--crate-name", "vize_typechecker", "typechecker/core/src/lib.rs"];
 
   assert.deepEqual(
     run(workspace, crate, {

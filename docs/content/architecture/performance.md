@@ -171,7 +171,7 @@ Jobs are not pooled and ranges are not confidence intervals. This is a source co
 
 Rust's ownership model eliminates garbage collection pauses. Template AST nodes live in a
 per-compile arena (`vize_carton`) and borrow their text from the template source, so a node is
-plain data with no owned heap allocations of its own (`compiler/ast/src/relief/elements.rs`).
+plain data with no owned heap allocations of its own (`compiler/template/ast/src/relief/elements.rs`).
 This means:
 
 - **No GC pauses** — In V8-based compilers, garbage collection can cause unpredictable latency spikes. Vize has zero GC overhead.
@@ -182,10 +182,10 @@ This means:
 
 Vize uses [Rayon](https://docs.rs/rayon) for data-parallel compilation. Each SFC file is compiled
 independently, making the workload embarrassingly parallel, and the batch driver in
-`compiler/command/src/runner.rs` fans the planned inputs across the pool:
+`compiler/entry/cli/src/runner.rs` fans the planned inputs across the pool:
 
 ```rust
-// compiler/command/src/runner.rs — the batch driver
+// compiler/entry/cli/src/runner.rs — the batch driver
 planned_inputs
     .par_iter()
     .map(|input| compile_file_with_profile(&input.source, compile_settings, &stats))
@@ -207,12 +207,12 @@ The work-stealing approach means that if one file is significantly larger than o
 Rust's struct layout and enum discriminants are compact. The AST representation in `vize_ast` is cache-friendly, reducing memory bandwidth bottlenecks:
 
 - **One-byte discriminants** — `NodeType` is `#[repr(u8)]` with 27 variants
-  (`compiler/ast/src/relief/core.rs`), so a node's kind costs a byte, not a heap-allocated
+  (`compiler/template/ast/src/relief/core.rs`), so a node's kind costs a byte, not a heap-allocated
   string.
 - **Pinned node sizes** — every template node carries a `const` size assertion, so a field that
   grows a node fails the build rather than the budget. `ElementNode` is 104 bytes,
   `SimpleExpressionNode` 88, `AttributeNode` 56, `TextNode` 24, `SourceLocation` 8
-  (`compiler/ast/src/relief/{elements,expressions,control_flow,nodes}.rs`).
+  (`compiler/template/ast/src/relief/{elements,expressions,control_flow,nodes}.rs`).
 - **No object headers** — Unlike JavaScript objects (which carry prototype chains, property maps, and hidden class pointers), Rust structs are pure data with zero overhead.
 
 ### No Runtime Overhead
@@ -230,19 +230,19 @@ addon (`@vizejs/native`) rather than as a separate process.
 
 `vize_carton::Allocator` is a bump allocator for AST nodes, wrapping
 [`oxc_allocator`](https://docs.rs/oxc_allocator) so template nodes and retained JavaScript
-expressions share one arena and one lifetime (`shared/shared_lib/src/allocator.rs`). This means:
+expressions share one arena and one lifetime (`shared/lib/src/allocator.rs`). This means:
 
 - **Allocation is O(1)** — Just bump a pointer forward. No free list traversal, no fragmentation management.
 - **Reclamation is O(1) and reused** — At the end of a compile the arena is `reset()`, not dropped:
   the bump pointer returns to the start of the chunk and the arena goes back to a per-worker free
-  list (`shared/shared_lib/src/pool.rs`, capped at 4 idle arenas per worker). The next file reuses
+  list (`shared/lib/src/pool.rs`, capped at 4 idle arenas per worker). The next file reuses
   the same memory instead of asking the OS for more.
 - **Memory locality is excellent** — Nodes are packed contiguously in memory, maximizing L1/L2 cache hits during tree traversal.
 
 Arena-backed values may not outlive their compile. That contract is enforced by the compiler
 (`reset` takes `&mut self`, and the pool guard owns its arena) and, in debug builds, by a
 generation stamp that panics if a value is read after its arena was recycled
-(`shared/shared_lib/src/allocator/generation.rs`).
+(`shared/lib/src/allocator/generation.rs`).
 
 Nothing in the AST implements `Drop` — the arena container types reject payloads that need
 dropping, so this is a compile error rather than a convention.
@@ -250,7 +250,7 @@ dropping, so this is a compile error rather than a convention.
 ### Single-Pass Tokenizer
 
 `vize_parser`'s tokenizer is a byte-oriented state machine over `&[u8]`
-(`compiler/parser/src/tokenizer.rs`). It never materializes a token: there is no `Token` type
+(`compiler/template/parser/src/tokenizer.rs`). It never materializes a token: there is no `Token` type
 and no token vector anywhere in the compiler. Instead, `tokenize()` runs one pass to end of input
 and pushes events to a `Callbacks` sink, which the parser implements — so each event is handled
 synchronously as it is produced, and the intermediate array a two-phase design would need never
@@ -272,7 +272,7 @@ literals without touching the arena at all. This means:
 
 Interning is the fallback, not the common case. Most names are never copied at all: a tag name, an
 attribute name, and most expression content are `&'a str` slices borrowed directly from the
-template source, so the common path allocates nothing (`shared/shared_lib/src/interner.rs`
+template source, so the common path allocates nothing (`shared/lib/src/interner.rs`
 documents the per-field policy).
 
 Atoms are ordinary `&'a str`, so name comparisons are content comparisons, not pointer identity.

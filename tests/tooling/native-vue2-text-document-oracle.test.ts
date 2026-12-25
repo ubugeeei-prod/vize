@@ -22,7 +22,7 @@ type Case = {
 const packet = JSON.parse(
   readFileSync(
     new URL(
-      "../../formatter/formatter/tests/fixtures/native-vue2-text-doc-2.7.16.json",
+      "../../formatter/core/tests/fixtures/native-vue2-text-doc-2.7.16.json",
       import.meta.url,
     ),
     "utf8",

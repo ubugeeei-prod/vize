@@ -55,4 +55,4 @@ SFC の外側のブロックに関する問題は、[`parser/sfc`](./parser-sfc.
 
 - [ネイティブの lint 実行設定](../../guide/lint-execution.md)
 - [`parser/sfc`](./parser-sfc.md)
-- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/linter/engine/parse_diagnostics.rs)
+- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/linter/engine/parse_diagnostics.rs)

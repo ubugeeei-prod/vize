@@ -31,7 +31,7 @@
 
 **Lane:** H
 
-**Deliverable:** `NuxtProvider` — the `pages/` filesystem route tree plus `definePageMeta` shape and reachability — generalizing the route and page parts of `typechecker/command/src/nuxt/` (4,916 lines with tests), and typed route params flowing into the P4-5b projection.
+**Deliverable:** `NuxtProvider` — the `pages/` filesystem route tree plus `definePageMeta` shape and reachability — generalizing the route and page parts of `typechecker/entry/cli/src/nuxt/` (4,916 lines with tests), and typed route params flowing into the P4-5b projection.
 
 **Steps:**
 
@@ -54,7 +54,7 @@
 
 **Steps:**
 
-- [x] `linter/linter/src/html_content_model/` (table + total checker); the generator and its `--check` wired into `tests/tooling/davinci-matrices.test.ts` (TS-12)
+- [x] `linter/core/src/html_content_model/` (table + total checker); the generator and its `--check` wired into `tests/tooling/davinci-matrices.test.ts` (TS-12)
 - [x] Seeded-defect classes for nesting violations added to `.x/commands/next/seed-defects.rs`
 
 **Acceptance:** `--check` proven to fail on an injected table edit; TS-37 nesting classes at 100% recall, count-exact by identity; TS-38 zero untriaged candidates for the upgraded rules on the corpus shard; TS-9 changes listed line by line in the PR.
@@ -75,7 +75,7 @@
 
 **Steps:**
 
-- [x] `linter/linter/src/html_content_model/composed.rs` over P4-3b's render-tree identities
+- [x] `linter/core/src/html_content_model/composed.rs` over P4-3b's render-tree identities
 - [x] A seeded cross-component defect class; fixtures for aliased imports, same-basename components, `v-if` multi-root, fragment roots, slot pass-through
 
 **Acceptance:** TS-37 cross-component class at 100% recall; TS-36 every witness verifies; TS-38 zero untriaged on the corpus; fixture snapshots exact (TS-9).
@@ -92,7 +92,7 @@
 
 **Lane:** J
 
-**Deliverable:** `docs/next/plan/style-spec.md`, written from charter #41's blank-slate discussion: every decision a numbered rule with a fixture pair `formatter/formatter/tests/style_spec/<rule-id>/{input,output}.vue` (the TS-41 set).
+**Deliverable:** `docs/next/plan/style-spec.md`, written from charter #41's blank-slate discussion: every decision a numbered rule with a fixture pair `formatter/core/tests/style_spec/<rule-id>/{input,output}.vue` (the TS-41 set).
 
 **Steps:**
 
@@ -113,14 +113,14 @@
 
 **Lane:** J
 
-**Deliverable:** Glyph's template formatting reimplemented over `vize_ir_l1` trees, deleting the byte scanner `formatter/formatter/src/template/formatter.rs` (597 lines) and its `formatter/` submodules; SFC blocks through the `vize_semantic` splitter; script formatting through `oxc_formatter` unchanged.
+**Deliverable:** Glyph's template formatting reimplemented over `vize_ir_l1` trees, deleting the byte scanner `formatter/core/src/template/formatter.rs` (597 lines) and its `formatter/` submodules; SFC blocks through the `vize_semantic` splitter; script formatting through `oxc_formatter` unchanged.
 
 **Steps:**
 
-- [ ] Rewrite `formatter/formatter/src/template*` on L1; `cargo test -p vize_formatter --test style_spec` runs the TS-41 pairs
+- [ ] Rewrite `formatter/core/src/template*` on L1; `cargo test -p vize_formatter --test style_spec` runs the TS-41 pairs
 - [ ] Attach the churn-vs-old report to the PR (reported, not gated)
 
-**Acceptance:** TS-5 — idempotence, parse-preservation, lint-agreement and pug — with an empty waiver ledger; TS-41 exact; `grep -rn "memchr" formatter/formatter/src/template` empty; `davinci-glyph-stage-alias.test.ts` extended for the L1 edge.
+**Acceptance:** TS-5 — idempotence, parse-preservation, lint-agreement and pug — with an empty waiver ledger; TS-41 exact; `grep -rn "memchr" formatter/core/src/template` empty; `davinci-glyph-stage-alias.test.ts` extended for the L1 edge.
 
 **Deps:** P4-12a.
 
@@ -179,13 +179,13 @@ _Slices 2026-09-22 (surface, lowering, compile lanes; corpus compile oracle; lin
 
 **Lane:** L
 
-**Deliverable:** `gallery/gallery/src/parse.rs` and `parse/` (1,232 lines of `memchr` hand scanning) replaced by the `vize_semantic` SFC block splitter plus L1 template trees for the `<art>`/`<variant>` custom blocks, with `ArtDescriptor` unchanged.
+**Deliverable:** `gallery/core/src/parse.rs` and `parse/` (1,232 lines of `memchr` hand scanning) replaced by the `vize_semantic` SFC block splitter plus L1 template trees for the `<art>`/`<variant>` custom blocks, with `ArtDescriptor` unchanged.
 
 **Steps:**
 
 - [x] Re-implement `parse_art` over the splitter and `vize_ir_l1`; delete the scanner
 
-**Acceptance:** `cargo test -p vize_gallery` snapshots unchanged (TS-1); TS-11 art surface empty; `grep -rn "memchr" gallery/gallery/src/parse*` empty; the six Musea rules' fixtures unchanged (TS-9).
+**Acceptance:** `cargo test -p vize_gallery` snapshots unchanged (TS-1); TS-11 art surface empty; `grep -rn "memchr" gallery/core/src/parse*` empty; the six Musea rules' fixtures unchanged (TS-9).
 
 **Deps:** none (phase-2 exit).
 
@@ -298,7 +298,7 @@ _Slices 2026-09-22 (surface, lowering, compile lanes; corpus compile oracle; lin
 
 **Steps:**
 
-- [x] `ffi/ffi/src/napi/plugin*` spike and one rule; measure batch vs proxy cost
+- [x] `ffi/core/src/napi/plugin*` spike and one rule; measure batch vs proxy cost
 - [x] Record the decision; the open-questions entry becomes a stub
 
 **Acceptance:** the spike rule's output byte-identical across two runs and its time attributed per plugin in lint output, in a node test; decision recorded; the spike code kept with tests or deleted, and the PR says which (GA is P6-7).

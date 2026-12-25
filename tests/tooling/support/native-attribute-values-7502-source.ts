@@ -22,7 +22,7 @@ const scopes = [
   "tools",
   ".github",
   "package.json",
-  "ui/ui/package.json",
+  "ui/core/package.json",
   "linter/plugin-sdk",
   "pnpm-lock.yaml",
   "pnpm-workspace.yaml",
@@ -64,7 +64,7 @@ export function source7502() {
     inputPackSha256: sha(`${input}/original_inputs.json`),
     originalReviewedOutputSha256: sha(`${input}/reviewed_output.json`),
     successorReviewedOutputSha256: sha(`${input}/reviewed_output_v3.json`),
-    runtimePackageSha256: sha("ui/ui/package.json"),
+    runtimePackageSha256: sha("ui/core/package.json"),
     runtimeLockSha256: sha("pnpm-lock.yaml"),
   };
 }

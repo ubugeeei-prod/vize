@@ -61,4 +61,4 @@ Then run `vp run lint`.
 - [Ecosystem and Nuxt rules](../ecosystem.md)
 - [Rule options](../options.md)
 - [All rules](../all.md)
-- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/ecosystem/tailwind/enforce_consistent_line_wrapping.rs)
+- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/ecosystem/tailwind/enforce_consistent_line_wrapping.rs)

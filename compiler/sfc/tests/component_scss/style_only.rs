@@ -94,7 +94,7 @@ fn every_admitted_stylesheet_on_original_whole_documents_matches_the_published_c
     let manifest =
         std::fs::read_to_string(std::env::var_os("VIZE_SCSS_MANIFEST").unwrap()).unwrap();
     const ORIGINALS: [&str; 7] = [
-        "linter/linter/tests/fixtures/deprecated-diagnostic-spans/originals/src/views/profile/components/UserCard.vue",
+        "linter/core/tests/fixtures/deprecated-diagnostic-spans/originals/src/views/profile/components/UserCard.vue",
         "tests/_fixtures/_projects/style-preprocessors/src/ScopedScss.vue",
         "tests/_fixtures/differential/linter/component-positive-template-corpus/tiny-rdm--frontend--src--components--content_value--FormatSelector.vue.txt",
         "tests/_fixtures/differential/linter/component-positive-template-corpus/tiny-rdm--frontend--src--components--dialogs--ConnectionDialog.vue.txt",

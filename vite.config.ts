@@ -52,7 +52,7 @@ const formatterSensitiveContentIgnorePatterns = [
   "tests/fixtures/typechecker/pnpm-workspace-routes/**",
   "tests/fixtures/typechecker/unknown-dynamic-component/**",
   // Formatter input/output witnesses must retain their authored bytes.
-  "formatter/formatter/tests/style_spec/**",
+  "formatter/core/tests/style_spec/**",
   "docs/content/**/*.md",
   "examples/vite-musea/playwright-report/**",
   ".x/benchmarks/crates/davinci_harness/fixtures/**",

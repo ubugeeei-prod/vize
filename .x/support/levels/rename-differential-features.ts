@@ -26,16 +26,16 @@ const protectedMessages = [
 ];
 const aliasManifests = new Set([
   "compiler/legacy/atelier_core/Cargo.toml",
-  "compiler/vdom/Cargo.toml",
+  "compiler/template/vdom/Cargo.toml",
   "compiler/jsx/Cargo.toml",
   "compiler/sfc/Cargo.toml",
-  "compiler/ssr/Cargo.toml",
-  "compiler/vapor/Cargo.toml",
-  "typechecker/typechecker/Cargo.toml",
-  "semantic/semantic/Cargo.toml",
+  "compiler/template/ssr/Cargo.toml",
+  "compiler/template/vapor/Cargo.toml",
+  "typechecker/core/Cargo.toml",
+  "semantic/core/Cargo.toml",
   "next/l1/Cargo.toml",
   "next/l1_to_l2/Cargo.toml",
-  "linter/linter/Cargo.toml",
+  "linter/core/Cargo.toml",
 ]);
 const sfcManifest = "compiler/sfc/Cargo.toml";
 const escape = (literal: string): string => literal.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

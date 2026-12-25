@@ -41,7 +41,7 @@ void test("source, fixture, build and manually loaded runtime inputs retain both
     "next/l1_to_l2/src/pass/cfg/source.rs",
     "ffi/node/scripts/build-local.mts",
     "linter/adapters/oxlint/src/index.ts",
-    "ui/ui/package.json",
+    "ui/core/package.json",
     "tests/_fixtures/differential/compiler/enum-template-bindings-7893/Badge.vue.txt",
     "tests/_fixtures/differential/linter/art-public-boundaries-7900/cases.json",
     "tests/tooling/support/enum-template-runtime-7893.mjs",

@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { createRequire } from "node:module";
 import { pathToFileURL } from "node:url";
 
-const fromUi = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../../ui/core/package.json", import.meta.url));
 export const fromVue = createRequire(fromUi.resolve("vue/package.json"));
 export const compiler = fromVue("@vue/compiler-sfc");
 export const runtime = fromVue("vue");

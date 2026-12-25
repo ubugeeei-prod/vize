@@ -280,8 +280,8 @@ void test("the actual default native producer executes only its unchanged NAPI a
   assert.ok(closure.has("ffi/node/scripts/formatter-history-ci-build.mjs"));
   assert.ok(closure.has("ffi/node/scripts/native-build-environment.mjs"));
   for (const file of [
-    "ffi/ffi/build.rs",
-    "tui/tui/build.rs",
+    "ffi/core/build.rs",
+    "tui/core/build.rs",
     ".x/ci/commands/github/verify-glibc-symbols.ts",
     ".x/commands/release/npm/smoke-release-install.ts",
     ".x/support/release/smoke_release_install/main.ts",
@@ -316,7 +316,7 @@ void test("all transitive local normal and build dependencies keep Moon out of d
   const workspace = parseToml(readRepoFile("Cargo.toml")) as Manifest;
   const inherited = workspace.workspace!.dependencies;
   const visited = new Set<string>();
-  const pending = ["cli/vize/Cargo.toml", "ffi/ffi/Cargo.toml"];
+  const pending = ["cli/vize/Cargo.toml", "ffi/core/Cargo.toml"];
   // Registry and Git dependencies can enter repository source through Cargo patch overrides.
   for (const patches of Object.values(workspace.patch ?? {}))
     for (const dependency of Object.values(patches))
@@ -352,6 +352,6 @@ void test("all transitive local normal and build dependencies keep Moon out of d
           );
         }
   }
-  assert.ok(visited.has("tui/tui/Cargo.toml"));
+  assert.ok(visited.has("tui/core/Cargo.toml"));
   assert.ok(visited.has(".x/upstream/forks/oxc_parser_compat/Cargo.toml"));
 });

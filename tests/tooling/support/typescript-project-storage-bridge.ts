@@ -4,16 +4,16 @@ import { readFileSync } from "node:fs";
 import { scanStorage } from "../davinci-storage-scan.ts";
 
 export const projectStorageBridgePaths = [
-  "shared/shared_lib/src/path.rs",
-  "shared/shared_lib/src/typescript_project.rs",
-  "shared/shared_lib/src/typescript_project/rebase.rs",
+  "shared/lib/src/path.rs",
+  "shared/lib/src/typescript_project.rs",
+  "shared/lib/src/typescript_project/rebase.rs",
 ] as const;
 const bytes = readFileSync(
   new URL("../../_fixtures/tooling/typescript-project-storage-bridge-11794.json", import.meta.url),
 );
 assert.equal(
   createHash("sha256").update(bytes).digest("hex"),
-  "d37487723b005646527081bbfc5311355fcd936ec24d2e5aa76793585f08a186",
+  "a4d7511b88d15fd173c772ca764817dc5303abd1c512c97e98488676b0456a7b",
 );
 const record = JSON.parse(bytes.toString("utf8")) as {
   schema: string;
@@ -42,7 +42,7 @@ const blob = (source: string) =>
 // declarations. Pin the full successor, then recover the exact moved source
 // for the original Carton comparison. Audit storage on the live body below.
 function movedSource(file: string, current: string): string {
-  if (file !== "shared/shared_lib/src/typescript_project.rs") return current;
+  if (file !== "shared/lib/src/typescript_project.rs") return current;
   assert.equal(blob(current), "10a8d4dccef73588e6a3abd3d13d9ca349847eee");
   return current
     .replace("mod package;\n", "")

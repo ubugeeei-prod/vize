@@ -67,7 +67,7 @@ const definitions: Record<RustTestCohortId, Definition> = {
       "vize_content_mapper_typechecker",
       "vize_typechecker",
       "vize_typechecker_client",
-      "vize_typechecker_command",
+      "vize_typechecker_cli",
       "vize_typechecker_config",
       "vize_typechecker_generator",
       "vize_typechecker_input",
@@ -91,8 +91,8 @@ const definitions: Record<RustTestCohortId, Definition> = {
   "lint-and-format": {
     name: "Lint and format",
     packages: [
-      "vize_formatter_command",
-      "vize_linter_command",
+      "vize_formatter_cli",
+      "vize_linter_cli",
       "vize_linter",
       "vize_formatter",
       "vize_oxc_formatter",
@@ -106,7 +106,7 @@ const definitions: Record<RustTestCohortId, Definition> = {
     packages: [
       "vize",
       "vize_cli_shared",
-      "vize_compiler_command",
+      "vize_compiler_cli",
       "vize_ffi",
       "vize_tui",
       "vize_gallery",

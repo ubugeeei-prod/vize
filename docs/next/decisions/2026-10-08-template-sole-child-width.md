@@ -102,7 +102,7 @@ bitwise-OR is 125→131 bytes (101 becomes 48/49/8). Default print width is 100.
 Independently author only the two mustache grammar breaks; retain every
 attribute, expression, carrier, source input and old output byte. The sealed
 whole before/current packet is `current-vue-references.json`, SHA-256
-`5085c88a1b79047e5fa3c0bf2c83a8876d4401814f690474e517b809c2837657`.
+`cc88551dad27ceea3e78ee4c73c20cf84700274e4f59d34a2d1471392fcd7285`.
 Vue2.7 remains unchanged. Native default/3 follows the same Vue3 successor;
 native2/2.7, original literal constants, four selectors, three passes and
 invalid-selector laws remain. Complete original Rust/native test owners are

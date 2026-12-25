@@ -141,8 +141,8 @@ export function nativeHistorySource(nativeDir: string) {
     workingDiff: hash(workingDiff),
     cargoLock: hash(fs.readFileSync(path.join(root, "Cargo.lock"))),
     pnpmLock: hash(fs.readFileSync(path.join(root, "pnpm-lock.yaml"))),
-    vitrineSourceTree: git("rev-parse", "HEAD:ffi/ffi/src").toString().trim(),
-    glyphSourceTree: git("rev-parse", "HEAD:formatter/formatter/src").toString().trim(),
+    vitrineSourceTree: git("rev-parse", "HEAD:ffi/core/src").toString().trim(),
+    glyphSourceTree: git("rev-parse", "HEAD:formatter/core/src").toString().trim(),
   };
 }
 
@@ -241,7 +241,7 @@ export function captureNativeHistoryBuild(
   assert.equal(generated.length, 1);
   assert.equal(
     fs.realpathSync(emitted.cargo.target.src_path),
-    fs.realpathSync(path.join(nativeDir, "../ffi/src/lib.rs")),
+    fs.realpathSync(path.join(nativeDir, "../core/src/lib.rs")),
   );
   const emittedBytes = fs.readFileSync(emitted.filename);
   const generatedBytes = fs.readFileSync(path.join(nativeDir, ".artifacts/native", generated[0]));
@@ -279,7 +279,7 @@ export function validateNativeHistoryCommand(nativeDir: string, command: unknown
     "build",
     "--platform",
     "--manifest-path",
-    "../ffi/Cargo.toml",
+    "../core/Cargo.toml",
     "-p",
     "vize_ffi",
     "--features",
@@ -324,7 +324,7 @@ export function validateNativeHistoryBuild(nativeDir: string, receipt: unknown):
   assert(typeof receipt.emitted.cargo.target.src_path === "string");
   assert.equal(
     fs.realpathSync(receipt.emitted.cargo.target.src_path),
-    fs.realpathSync(path.join(nativeDir, "../ffi/src/lib.rs")),
+    fs.realpathSync(path.join(nativeDir, "../core/src/lib.rs")),
   );
   assert(typeof receipt.emitted.filename === "string");
   assertRecord(receipt.generated);

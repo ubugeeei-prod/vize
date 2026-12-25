@@ -9,7 +9,7 @@
 ## The problem, measured
 
 Croquis already computes a remarkable amount of semantics (~25 tracker products
-on `semantic/semantic/src/croquis.rs`). Almost nobody consumes it. Verified
+on `semantic/core/src/croquis.rs`). Almost nobody consumes it. Verified
 2026-08-13:
 
 | Croquis product                                  | External consumers today                                                                                                                                   |

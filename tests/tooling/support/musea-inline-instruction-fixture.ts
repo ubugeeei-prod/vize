@@ -38,7 +38,7 @@ export function assertActiveInstructionFixture(
   }
   assert.equal(
     active.fixture,
-    "fixture:gallery/gallery/benches/fixtures/inline-badge.vue.txt",
+    "fixture:gallery/core/benches/fixtures/inline-badge.vue.txt",
     `${id}: active fixture changed`,
   );
   const expected = "c9644c01be5e2425d2d1cef53caaa5531f303ff00451c6539676f6b3cf82af1d";
@@ -62,7 +62,7 @@ export function assertActiveInstructionFixture(
     `${id}: active cap raised`,
   );
   assert.equal(
-    fixtureDigest(sourceRoot, active.fixture, "gallery/gallery/benches/davinci_art.rs"),
+    fixtureDigest(sourceRoot, active.fixture, "gallery/core/benches/davinci_art.rs"),
     expected,
     `${id}: identity changed without its reviewed frozen input`,
   );

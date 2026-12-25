@@ -26,7 +26,7 @@ const committed = spawnSync(
   "git",
   [
     "show",
-    `${requiredEnv("SOURCE_SHA")}:typechecker/typechecker/src/batch/type_checker/tests/recent_issues/imported_runtime_props.rs`,
+    `${requiredEnv("SOURCE_SHA")}:typechecker/core/src/batch/type_checker/tests/recent_issues/imported_runtime_props.rs`,
   ],
   { encoding: "utf8" },
 );

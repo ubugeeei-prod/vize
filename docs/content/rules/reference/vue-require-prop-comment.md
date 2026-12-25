@@ -63,4 +63,4 @@ Then run `vp run lint`.
 
 - [Vue rules](../vue.md)
 - [All rules](../all.md)
-- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/vue/require_prop_comment.rs)
+- [Source code](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/vue/require_prop_comment.rs)

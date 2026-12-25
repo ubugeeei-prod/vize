@@ -6,8 +6,8 @@
 // faithfully by the HTML parser or it is not, and the checker must name the
 // node that diverges first — never "unknown". The checker's verdicts over the
 // differential universe are committed by the Rust test
-// `linter/linter/tests/html_content_model_differential.rs` as
-// `linter/linter/tests/html_content_model/checker-verdicts.tsv`; this
+// `linter/core/tests/html_content_model_differential.rs` as
+// `linter/core/tests/html_content_model/checker-verdicts.tsv`; this
 // script recomputes every verdict with an independent HTML parser and requires
 // exact agreement.
 //
@@ -36,7 +36,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../..");
 const verdictsPath = path.join(
   repoRoot,
-  "linter/linter/tests/html_content_model/checker-verdicts.tsv",
+  "linter/core/tests/html_content_model/checker-verdicts.tsv",
 );
 const VOID = new Set([
   "area",

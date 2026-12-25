@@ -100,7 +100,7 @@ test("feature-gated L1-to-L2 corpus lanes run in scheduled and manual Check", ()
     "the feature-gated pug corpus entry (P4-12c baseline scope) must run in full Check",
   );
   assert.match(
-    readRepoFile("compiler", "ssr", "Cargo.toml"),
+    readRepoFile("compiler", "template", "ssr", "Cargo.toml"),
     /^\[\[test\]\]\nname = "davinci_ssr_corpus"\nrequired-features = \["legacy-differential"\]$/m,
   );
   assert.ok(
@@ -113,7 +113,7 @@ test("feature-gated L1-to-L2 corpus lanes run in scheduled and manual Check", ()
     "the feature-gated JSX L2 VDOM parity entry must run explicitly after cargo test --workspace",
   );
   assert.match(
-    readRepoFile("linter", "linter", "Cargo.toml"),
+    readRepoFile("linter", "core", "Cargo.toml"),
     /^\[\[test\]\]\nname = "davinci_markup_differential"\nrequired-features = \["legacy-differential"\]$/m,
   );
   assert.ok(

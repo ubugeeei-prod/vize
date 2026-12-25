@@ -9,7 +9,7 @@ import { test } from "node:test";
 const repository = path.resolve(import.meta.dirname, "../..");
 const fixturePath = path.join(
   repository,
-  "linter/linter/tests/fixtures/slot-fallback-key/cases.json",
+  "linter/core/tests/fixtures/slot-fallback-key/cases.json",
 );
 const fixture = JSON.parse(fs.readFileSync(fixturePath, "utf8"));
 const sha256 = (bytes) => createHash("sha256").update(bytes).digest("hex");

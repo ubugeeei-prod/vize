@@ -63,4 +63,4 @@ export default defineConfig({}).withVue({
 
 - [类型与脚本规则](../type-and-script.md)
 - [全部规则](../all.md)
-- [源代码](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/opinionated/type_aware/no_unnecessary_type_arguments.rs)
+- [源代码](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/opinionated/type_aware/no_unnecessary_type_arguments.rs)

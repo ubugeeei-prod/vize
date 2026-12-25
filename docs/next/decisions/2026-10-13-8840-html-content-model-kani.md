@@ -16,7 +16,7 @@ The Lean package proved its theorems about a restatement of the checker. The
 Kani harness includes the shipped source with `#[path]` and verifies that. To
 make this possible, the stack-of-open-elements walk moves out of `chain.rs`
 into the dependency-free
-[`walk.rs`](../../../linter/linter/src/html_content_model/walk.rs).
+[`walk.rs`](../../../linter/core/src/html_content_model/walk.rs).
 `Chain::walk` passes it the frames, the verdict below them and each frame's
 role per namespace. The checker's verdicts do not change.
 

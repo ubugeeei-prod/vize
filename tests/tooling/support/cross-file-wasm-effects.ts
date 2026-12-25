@@ -51,7 +51,7 @@ function command(
 
 const source = command("source-head", "git", ["rev-parse", "HEAD"], repo).trim();
 assert.equal(source, process.env.EXPECTED_SOURCE_SHA);
-command("rust-source-clean", "git", ["diff", "--exit-code", "--", "ffi/ffi/src/wasm"], repo);
+command("rust-source-clean", "git", ["diff", "--exit-code", "--", "ffi/core/src/wasm"], repo);
 const sourceDirectory = path.join(repo, "ffi/wasm");
 const sourceImage = fs.readFileSync(path.join(sourceDirectory, "vize_vitrine_bg.wasm"));
 const sourceLoader = fs.readFileSync(path.join(sourceDirectory, "vize_vitrine.js"));

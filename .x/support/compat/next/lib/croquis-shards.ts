@@ -50,7 +50,7 @@ function renderIndex(
   lines.push("");
   lines.push(
     "Which workspace crates consume the public analysis products of" +
-      " `semantic/semantic`. Mechanizes the 2026-08-13 hand audit in" +
+      " `semantic/core`. Mechanizes the 2026-08-13 hand audit in" +
       " [semantic-engine.md](../semantic-engine.md#the-problem-measured) (Davinci P0-7).",
   );
   lines.push("");

@@ -12,10 +12,7 @@ const loaded = loadLspManifest(
 const fixture = loaded.cases.find(({ id }) => id === "lsp/regression/editor-import-sorting-6098");
 assert.ok(fixture);
 const independentReference = readFileSync(
-  new URL(
-    "../../formatter/formatter/tests/fixtures/sort-imports/UserCard.sorted.vue",
-    import.meta.url,
-  ),
+  new URL("../../formatter/core/tests/fixtures/sort-imports/UserCard.sorted.vue", import.meta.url),
   "utf8",
 );
 

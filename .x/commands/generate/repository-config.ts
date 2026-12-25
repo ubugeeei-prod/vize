@@ -79,7 +79,7 @@ function evaluate(products: Product[]): ConfigValue[] {
 
 // These snapshots are compared with the original reports and workflow revisions.
 const archivedFixtureInputs = new Set([
-  "linter/linter/tests/fixtures/issue-7905/original-command.sh",
+  "linter/core/tests/fixtures/issue-7905/original-command.sh",
   "tests/_fixtures/byte-custody/npm/builder/unplugin/package.json",
   "tests/_fixtures/byte-custody/npm/cli/package.json",
   "tests/_fixtures/byte-custody/package.json",
@@ -110,7 +110,7 @@ const custodyPinnedOutputs = new Set(["pnpm-workspace.yaml"]);
 
 const vendoredDirectories = [
   ".x/upstream/",
-  "linter/linter/tests/fixtures/unsafe-template-binding/reports-8752-8755/reference/",
+  "linter/core/tests/fixtures/unsafe-template-binding/reports-8752-8755/reference/",
   "tests/_fixtures/_projects/lint-dependencies/npmx.dev/",
   "tests/_fixtures/reference/vue2/",
   "tests/_fixtures/reka-tsconfig-provider/",

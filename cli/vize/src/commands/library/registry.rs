@@ -1,7 +1,7 @@
 //! Published source registry (`registry/registry.json`) model and queries.
 //!
 //! The shape is documented by `cli/npm/vize/schemas/vize-lib-registry.schema.json`
-//! and produced by `ui/ui/scripts/source-registry-bundle`.
+//! and produced by `ui/core/scripts/source-registry-bundle`.
 
 use std::fs;
 use std::path::{Path, PathBuf};

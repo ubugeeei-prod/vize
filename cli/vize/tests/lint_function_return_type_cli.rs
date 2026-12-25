@@ -11,9 +11,8 @@
 
 use std::{fs, process::Command};
 
-const FIXTURE: &str = include_str!(
-    "../../../linter/linter/tests/fixtures/issue-11103/ContextualCallbacks.vue.fixture"
-);
+const FIXTURE: &str =
+    include_str!("../../../linter/core/tests/fixtures/issue-11103/ContextualCallbacks.vue.fixture");
 const FILENAME: &str = "ContextualCallbacks.vue";
 
 fn output_details(output: &std::process::Output) -> String {

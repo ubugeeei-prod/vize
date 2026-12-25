@@ -22,7 +22,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..")
 const campaign = "tests/tooling/content-mapper-instance-globals-10617.test.ts";
 const nativeDeclaration = "ffi/node/index.d.ts";
 const originalSeven = [
-  "ffi/ffi/src/napi/format.rs",
+  "ffi/core/src/napi/format.rs",
   nativeDeclaration,
   "tests/tooling/glyph-line-endings-native.test.ts",
   "tests/tooling/glyph-line-endings-types.test.ts",
@@ -173,10 +173,10 @@ test("all CLI producers, copied declarations, fixtures and selector changes reta
   const f = fixture(t);
   for (const input of [
     "cli/vize/src/content_mapper.rs",
-    "typechecker/typechecker/src/lib.rs",
+    "typechecker/core/src/lib.rs",
     "typechecker/vize_corsa/src/lib.rs",
     "cli/new-cli-dependency/src/lib.rs",
-    "shared/shared_lib/src/lib.rs",
+    "shared/lib/src/lib.rs",
     "vendor/typechecker-runtime/src/lib.rs",
     ".cargo/config.toml",
     ".github/workflows/full-qualification.yml",

@@ -60,4 +60,4 @@ Lancez ensuite `vp run lint`.
 - [Règles Vue](../vue.md)
 - [Options des règles](/rules/options.md)
 - [Toutes les règles](../all.md)
-- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/vue/configured/restricted_html.rs)
+- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/vue/configured/restricted_html.rs)

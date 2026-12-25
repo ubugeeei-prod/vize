@@ -89,7 +89,7 @@ export function* walkRustFiles(directory: string): Generator<string> {
 }
 
 export function s2DomWitnessFiles(): string[] {
-  const testDir = path.join(repoRoot, "compiler", "vdom", "tests");
+  const testDir = path.join(repoRoot, "compiler", "template", "vdom", "tests");
   const witnesses = fs
     .readdirSync(testDir, { withFileTypes: true })
     .filter((entry) => entry.isFile() && /^l2_.*\.rs$/u.test(entry.name))

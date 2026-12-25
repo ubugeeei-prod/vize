@@ -1,0 +1,24 @@
+---
+source: linter/core/src/rules/vue/no_v_model_on_scope_variable/tests.rs
+expression: result.diagnostics
+---
+[
+    LintDiagnostic {
+        rule_name: "vue/no-v-model-on-scope-variable",
+        severity: Error,
+        message: "`item` is a read-only `v-for` binding, so `v-model` cannot assign it",
+        start: 47,
+        end: 51,
+        help: Some(
+            "Update the source value instead: bind an entry of the list through its index, or a property of the item.",
+        ),
+        labels: [
+            Label {
+                message: "declared here",
+                start: 15,
+                end: 19,
+            },
+        ],
+        fix: None,
+    },
+]

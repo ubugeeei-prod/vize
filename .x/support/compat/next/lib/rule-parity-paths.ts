@@ -14,7 +14,7 @@ export const repoRoot = path.resolve(
   "..",
   "..",
 );
-export const PATINA_SRC = path.join(repoRoot, "linter", "linter", "src");
+export const PATINA_SRC = path.join(repoRoot, "linter", "core", "src");
 export const RULES_DIR = path.join(PATINA_SRC, "rules");
 export const ARTIFACT_REL = "artifacts/davinci-ledgers/rule-parity.md";
 export const ARTIFACT = path.join(repoRoot, ARTIFACT_REL);

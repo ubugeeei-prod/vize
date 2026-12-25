@@ -5,7 +5,7 @@
   "sourceRevisionAtBuild": "6cc3b521cfdbf398c94b5848b6b349350a96663c",
   "formatterSourceReference": "4ec0547a8667f3a94a8e2a9a8344c70c7ae80980",
   "testSource": {
-    "path": "formatter/formatter/tests/fix_history_directive_layout.rs",
+    "path": "formatter/core/tests/fix_history_directive_layout.rs",
     "sha256": "244b95d52b2a5522e2ed196e75cc72a0adff25bb8ef2eed38f77100b3bca77d5"
   },
   "cargoLockSha256": "be4568371f14f946452111a604efb3d2b6c1ebd10632b1f227f44ae69dca6df9",

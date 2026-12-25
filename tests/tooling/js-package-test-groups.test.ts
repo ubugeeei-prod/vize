@@ -353,7 +353,7 @@ void test("PR CI runs each affected group once and keeps qualification and confo
 });
 
 await test("UI's actual production Vue consumer has its locked fixture in the filtered install only", () => {
-  const configPath = path.join(root, "ui/ui/vite.production-vue.config.ts");
+  const configPath = path.join(root, "ui/core/vite.production-vue.config.ts");
   const source = fs.readFileSync(configPath, "utf8");
   const selected = source.match(
     /const example = fileURLToPath\(\s*new URL\("([^"]+)", import\.meta\.url\),?\s*\)/u,
@@ -374,9 +374,9 @@ await test("UI's actual production Vue consumer has its locked fixture in the fi
   for (const { packages } of testedPackageGroups) {
     for (const pkg of packages) assert.ok(installerPlan.packages.includes(pkg.slice(2)), pkg);
   }
-  const ui = manifests.get("./ui/ui");
+  const ui = manifests.get("./ui/core");
   assert.ok(
-    packageScripts("ui/ui", ui?.scripts)?.test?.includes(
+    packageScripts("ui/core", ui?.scripts)?.test?.includes(
       "vp test run --config vite.production-vue.config.ts",
     ),
   );
@@ -420,7 +420,7 @@ await test("UI's actual production Vue consumer has its locked fixture in the fi
     );
   }
   for (const [group, packages] of [
-    ["ui-conformance", ["./ui/ui", "./cli/npm/vize"]],
+    ["ui-conformance", ["./ui/core", "./cli/npm/vize"]],
     ["fresco-conformance", ["./tui/native"]],
     ["original-project", ["./linter/adapters/oxlint"]],
   ] as const) {

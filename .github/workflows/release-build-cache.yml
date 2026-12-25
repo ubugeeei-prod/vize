@@ -16,32 +16,32 @@ on:
       - shared/carton/**
       - shared/corsa/**
       - shared/incremental/**
-      - shared/shared_lib/**
-      - shared/shared_lib_derive/**
+      - shared/lib/**
+      - shared/lib_derive/**
       - compiler/**
       - next/**
       - semantic/**
       - content_mapper/server/**
       - content_mapper/typechecker/**
       - typechecker/client/**
-      - typechecker/command/**
+      - typechecker/entry/cli/**
       - typechecker/config/**
       - typechecker/generator/**
       - typechecker/input/**
       - typechecker/projector/**
       - typechecker/resolver/**
       - typechecker/session/**
-      - typechecker/typechecker/**
-      - linter/command/**
-      - linter/linter/**
-      - formatter/command/**
-      - formatter/formatter/**
+      - typechecker/core/**
+      - linter/entry/cli/**
+      - linter/core/**
+      - formatter/entry/cli/**
+      - formatter/core/**
       - language_tools/server/**
-      - gallery/gallery/**
-      - tui/tui/**
-      - inspector/inspector/**
+      - gallery/core/**
+      - tui/core/**
+      - inspector/core/**
       - inspector/doctor/**
-      - ffi/ffi/**
+      - ffi/core/**
       - cli/shared/**
       - cli/vize/**
       - "ffi/node/**"
@@ -57,249 +57,249 @@ on:
       - "!shared/carton/**/tests/**"
       - "!shared/corsa/**/tests/**"
       - "!shared/incremental/**/tests/**"
-      - "!shared/shared_lib/**/tests/**"
-      - "!shared/shared_lib_derive/**/tests/**"
+      - "!shared/lib/**/tests/**"
+      - "!shared/lib_derive/**/tests/**"
       - "!compiler/**/tests/**"
       - "!next/**/tests/**"
       - "!semantic/**/tests/**"
       - "!content_mapper/server/**/tests/**"
       - "!content_mapper/typechecker/**/tests/**"
       - "!typechecker/client/**/tests/**"
-      - "!typechecker/command/**/tests/**"
+      - "!typechecker/entry/cli/**/tests/**"
       - "!typechecker/config/**/tests/**"
       - "!typechecker/generator/**/tests/**"
       - "!typechecker/input/**/tests/**"
       - "!typechecker/projector/**/tests/**"
       - "!typechecker/resolver/**/tests/**"
       - "!typechecker/session/**/tests/**"
-      - "!typechecker/typechecker/**/tests/**"
-      - "!linter/command/**/tests/**"
-      - "!linter/linter/**/tests/**"
-      - "!formatter/command/**/tests/**"
-      - "!formatter/formatter/**/tests/**"
+      - "!typechecker/core/**/tests/**"
+      - "!linter/entry/cli/**/tests/**"
+      - "!linter/core/**/tests/**"
+      - "!formatter/entry/cli/**/tests/**"
+      - "!formatter/core/**/tests/**"
       - "!language_tools/server/**/tests/**"
-      - "!gallery/gallery/**/tests/**"
-      - "!tui/tui/**/tests/**"
-      - "!inspector/inspector/**/tests/**"
+      - "!gallery/core/**/tests/**"
+      - "!tui/core/**/tests/**"
+      - "!inspector/core/**/tests/**"
       - "!inspector/doctor/**/tests/**"
-      - "!ffi/ffi/**/tests/**"
+      - "!ffi/core/**/tests/**"
       - "!cli/shared/**/tests/**"
       - "!cli/vize/**/tests/**"
       - "!shared/carton/**/src/**/tests.rs"
       - "!shared/corsa/**/src/**/tests.rs"
       - "!shared/incremental/**/src/**/tests.rs"
-      - "!shared/shared_lib/**/src/**/tests.rs"
-      - "!shared/shared_lib_derive/**/src/**/tests.rs"
+      - "!shared/lib/**/src/**/tests.rs"
+      - "!shared/lib_derive/**/src/**/tests.rs"
       - "!compiler/**/src/**/tests.rs"
       - "!next/**/src/**/tests.rs"
       - "!semantic/**/src/**/tests.rs"
       - "!content_mapper/server/**/src/**/tests.rs"
       - "!content_mapper/typechecker/**/src/**/tests.rs"
       - "!typechecker/client/**/src/**/tests.rs"
-      - "!typechecker/command/**/src/**/tests.rs"
+      - "!typechecker/entry/cli/**/src/**/tests.rs"
       - "!typechecker/config/**/src/**/tests.rs"
       - "!typechecker/generator/**/src/**/tests.rs"
       - "!typechecker/input/**/src/**/tests.rs"
       - "!typechecker/projector/**/src/**/tests.rs"
       - "!typechecker/resolver/**/src/**/tests.rs"
       - "!typechecker/session/**/src/**/tests.rs"
-      - "!typechecker/typechecker/**/src/**/tests.rs"
-      - "!linter/command/**/src/**/tests.rs"
-      - "!linter/linter/**/src/**/tests.rs"
-      - "!formatter/command/**/src/**/tests.rs"
-      - "!formatter/formatter/**/src/**/tests.rs"
+      - "!typechecker/core/**/src/**/tests.rs"
+      - "!linter/entry/cli/**/src/**/tests.rs"
+      - "!linter/core/**/src/**/tests.rs"
+      - "!formatter/entry/cli/**/src/**/tests.rs"
+      - "!formatter/core/**/src/**/tests.rs"
       - "!language_tools/server/**/src/**/tests.rs"
-      - "!gallery/gallery/**/src/**/tests.rs"
-      - "!tui/tui/**/src/**/tests.rs"
-      - "!inspector/inspector/**/src/**/tests.rs"
+      - "!gallery/core/**/src/**/tests.rs"
+      - "!tui/core/**/src/**/tests.rs"
+      - "!inspector/core/**/src/**/tests.rs"
       - "!inspector/doctor/**/src/**/tests.rs"
-      - "!ffi/ffi/**/src/**/tests.rs"
+      - "!ffi/core/**/src/**/tests.rs"
       - "!cli/shared/**/src/**/tests.rs"
       - "!cli/vize/**/src/**/tests.rs"
       - "!shared/carton/**/src/**/tests/**"
       - "!shared/corsa/**/src/**/tests/**"
       - "!shared/incremental/**/src/**/tests/**"
-      - "!shared/shared_lib/**/src/**/tests/**"
-      - "!shared/shared_lib_derive/**/src/**/tests/**"
+      - "!shared/lib/**/src/**/tests/**"
+      - "!shared/lib_derive/**/src/**/tests/**"
       - "!compiler/**/src/**/tests/**"
       - "!next/**/src/**/tests/**"
       - "!semantic/**/src/**/tests/**"
       - "!content_mapper/server/**/src/**/tests/**"
       - "!content_mapper/typechecker/**/src/**/tests/**"
       - "!typechecker/client/**/src/**/tests/**"
-      - "!typechecker/command/**/src/**/tests/**"
+      - "!typechecker/entry/cli/**/src/**/tests/**"
       - "!typechecker/config/**/src/**/tests/**"
       - "!typechecker/generator/**/src/**/tests/**"
       - "!typechecker/input/**/src/**/tests/**"
       - "!typechecker/projector/**/src/**/tests/**"
       - "!typechecker/resolver/**/src/**/tests/**"
       - "!typechecker/session/**/src/**/tests/**"
-      - "!typechecker/typechecker/**/src/**/tests/**"
-      - "!linter/command/**/src/**/tests/**"
-      - "!linter/linter/**/src/**/tests/**"
-      - "!formatter/command/**/src/**/tests/**"
-      - "!formatter/formatter/**/src/**/tests/**"
+      - "!typechecker/core/**/src/**/tests/**"
+      - "!linter/entry/cli/**/src/**/tests/**"
+      - "!linter/core/**/src/**/tests/**"
+      - "!formatter/entry/cli/**/src/**/tests/**"
+      - "!formatter/core/**/src/**/tests/**"
       - "!language_tools/server/**/src/**/tests/**"
-      - "!gallery/gallery/**/src/**/tests/**"
-      - "!tui/tui/**/src/**/tests/**"
-      - "!inspector/inspector/**/src/**/tests/**"
+      - "!gallery/core/**/src/**/tests/**"
+      - "!tui/core/**/src/**/tests/**"
+      - "!inspector/core/**/src/**/tests/**"
       - "!inspector/doctor/**/src/**/tests/**"
-      - "!ffi/ffi/**/src/**/tests/**"
+      - "!ffi/core/**/src/**/tests/**"
       - "!cli/shared/**/src/**/tests/**"
       - "!cli/vize/**/src/**/tests/**"
       - "!shared/carton/**/src/**/snapshots/**"
       - "!shared/corsa/**/src/**/snapshots/**"
       - "!shared/incremental/**/src/**/snapshots/**"
-      - "!shared/shared_lib/**/src/**/snapshots/**"
-      - "!shared/shared_lib_derive/**/src/**/snapshots/**"
+      - "!shared/lib/**/src/**/snapshots/**"
+      - "!shared/lib_derive/**/src/**/snapshots/**"
       - "!compiler/**/src/**/snapshots/**"
       - "!next/**/src/**/snapshots/**"
       - "!semantic/**/src/**/snapshots/**"
       - "!content_mapper/server/**/src/**/snapshots/**"
       - "!content_mapper/typechecker/**/src/**/snapshots/**"
       - "!typechecker/client/**/src/**/snapshots/**"
-      - "!typechecker/command/**/src/**/snapshots/**"
+      - "!typechecker/entry/cli/**/src/**/snapshots/**"
       - "!typechecker/config/**/src/**/snapshots/**"
       - "!typechecker/generator/**/src/**/snapshots/**"
       - "!typechecker/input/**/src/**/snapshots/**"
       - "!typechecker/projector/**/src/**/snapshots/**"
       - "!typechecker/resolver/**/src/**/snapshots/**"
       - "!typechecker/session/**/src/**/snapshots/**"
-      - "!typechecker/typechecker/**/src/**/snapshots/**"
-      - "!linter/command/**/src/**/snapshots/**"
-      - "!linter/linter/**/src/**/snapshots/**"
-      - "!formatter/command/**/src/**/snapshots/**"
-      - "!formatter/formatter/**/src/**/snapshots/**"
+      - "!typechecker/core/**/src/**/snapshots/**"
+      - "!linter/entry/cli/**/src/**/snapshots/**"
+      - "!linter/core/**/src/**/snapshots/**"
+      - "!formatter/entry/cli/**/src/**/snapshots/**"
+      - "!formatter/core/**/src/**/snapshots/**"
       - "!language_tools/server/**/src/**/snapshots/**"
-      - "!gallery/gallery/**/src/**/snapshots/**"
-      - "!tui/tui/**/src/**/snapshots/**"
-      - "!inspector/inspector/**/src/**/snapshots/**"
+      - "!gallery/core/**/src/**/snapshots/**"
+      - "!tui/core/**/src/**/snapshots/**"
+      - "!inspector/core/**/src/**/snapshots/**"
       - "!inspector/doctor/**/src/**/snapshots/**"
-      - "!ffi/ffi/**/src/**/snapshots/**"
+      - "!ffi/core/**/src/**/snapshots/**"
       - "!cli/shared/**/src/**/snapshots/**"
       - "!cli/vize/**/src/**/snapshots/**"
       - shared/carton/**/tests/_fixtures/**
       - shared/corsa/**/tests/_fixtures/**
       - shared/incremental/**/tests/_fixtures/**
-      - shared/shared_lib/**/tests/_fixtures/**
-      - shared/shared_lib_derive/**/tests/_fixtures/**
+      - shared/lib/**/tests/_fixtures/**
+      - shared/lib_derive/**/tests/_fixtures/**
       - compiler/**/tests/_fixtures/**
       - next/**/tests/_fixtures/**
       - semantic/**/tests/_fixtures/**
       - content_mapper/server/**/tests/_fixtures/**
       - content_mapper/typechecker/**/tests/_fixtures/**
       - typechecker/client/**/tests/_fixtures/**
-      - typechecker/command/**/tests/_fixtures/**
+      - typechecker/entry/cli/**/tests/_fixtures/**
       - typechecker/config/**/tests/_fixtures/**
       - typechecker/generator/**/tests/_fixtures/**
       - typechecker/input/**/tests/_fixtures/**
       - typechecker/projector/**/tests/_fixtures/**
       - typechecker/resolver/**/tests/_fixtures/**
       - typechecker/session/**/tests/_fixtures/**
-      - typechecker/typechecker/**/tests/_fixtures/**
-      - linter/command/**/tests/_fixtures/**
-      - linter/linter/**/tests/_fixtures/**
-      - formatter/command/**/tests/_fixtures/**
-      - formatter/formatter/**/tests/_fixtures/**
+      - typechecker/core/**/tests/_fixtures/**
+      - linter/entry/cli/**/tests/_fixtures/**
+      - linter/core/**/tests/_fixtures/**
+      - formatter/entry/cli/**/tests/_fixtures/**
+      - formatter/core/**/tests/_fixtures/**
       - language_tools/server/**/tests/_fixtures/**
-      - gallery/gallery/**/tests/_fixtures/**
-      - tui/tui/**/tests/_fixtures/**
-      - inspector/inspector/**/tests/_fixtures/**
+      - gallery/core/**/tests/_fixtures/**
+      - tui/core/**/tests/_fixtures/**
+      - inspector/core/**/tests/_fixtures/**
       - inspector/doctor/**/tests/_fixtures/**
-      - ffi/ffi/**/tests/_fixtures/**
+      - ffi/core/**/tests/_fixtures/**
       - cli/shared/**/tests/_fixtures/**
       - cli/vize/**/tests/_fixtures/**
       - shared/carton/**/tests/fixtures/**
       - shared/corsa/**/tests/fixtures/**
       - shared/incremental/**/tests/fixtures/**
-      - shared/shared_lib/**/tests/fixtures/**
-      - shared/shared_lib_derive/**/tests/fixtures/**
+      - shared/lib/**/tests/fixtures/**
+      - shared/lib_derive/**/tests/fixtures/**
       - compiler/**/tests/fixtures/**
       - next/**/tests/fixtures/**
       - semantic/**/tests/fixtures/**
       - content_mapper/server/**/tests/fixtures/**
       - content_mapper/typechecker/**/tests/fixtures/**
       - typechecker/client/**/tests/fixtures/**
-      - typechecker/command/**/tests/fixtures/**
+      - typechecker/entry/cli/**/tests/fixtures/**
       - typechecker/config/**/tests/fixtures/**
       - typechecker/generator/**/tests/fixtures/**
       - typechecker/input/**/tests/fixtures/**
       - typechecker/projector/**/tests/fixtures/**
       - typechecker/resolver/**/tests/fixtures/**
       - typechecker/session/**/tests/fixtures/**
-      - typechecker/typechecker/**/tests/fixtures/**
-      - linter/command/**/tests/fixtures/**
-      - linter/linter/**/tests/fixtures/**
-      - formatter/command/**/tests/fixtures/**
-      - formatter/formatter/**/tests/fixtures/**
+      - typechecker/core/**/tests/fixtures/**
+      - linter/entry/cli/**/tests/fixtures/**
+      - linter/core/**/tests/fixtures/**
+      - formatter/entry/cli/**/tests/fixtures/**
+      - formatter/core/**/tests/fixtures/**
       - language_tools/server/**/tests/fixtures/**
-      - gallery/gallery/**/tests/fixtures/**
-      - tui/tui/**/tests/fixtures/**
-      - inspector/inspector/**/tests/fixtures/**
+      - gallery/core/**/tests/fixtures/**
+      - tui/core/**/tests/fixtures/**
+      - inspector/core/**/tests/fixtures/**
       - inspector/doctor/**/tests/fixtures/**
-      - ffi/ffi/**/tests/fixtures/**
+      - ffi/core/**/tests/fixtures/**
       - cli/shared/**/tests/fixtures/**
       - cli/vize/**/tests/fixtures/**
       - shared/carton/**/tests/programs/**
       - shared/corsa/**/tests/programs/**
       - shared/incremental/**/tests/programs/**
-      - shared/shared_lib/**/tests/programs/**
-      - shared/shared_lib_derive/**/tests/programs/**
+      - shared/lib/**/tests/programs/**
+      - shared/lib_derive/**/tests/programs/**
       - compiler/**/tests/programs/**
       - next/**/tests/programs/**
       - semantic/**/tests/programs/**
       - content_mapper/server/**/tests/programs/**
       - content_mapper/typechecker/**/tests/programs/**
       - typechecker/client/**/tests/programs/**
-      - typechecker/command/**/tests/programs/**
+      - typechecker/entry/cli/**/tests/programs/**
       - typechecker/config/**/tests/programs/**
       - typechecker/generator/**/tests/programs/**
       - typechecker/input/**/tests/programs/**
       - typechecker/projector/**/tests/programs/**
       - typechecker/resolver/**/tests/programs/**
       - typechecker/session/**/tests/programs/**
-      - typechecker/typechecker/**/tests/programs/**
-      - linter/command/**/tests/programs/**
-      - linter/linter/**/tests/programs/**
-      - formatter/command/**/tests/programs/**
-      - formatter/formatter/**/tests/programs/**
+      - typechecker/core/**/tests/programs/**
+      - linter/entry/cli/**/tests/programs/**
+      - linter/core/**/tests/programs/**
+      - formatter/entry/cli/**/tests/programs/**
+      - formatter/core/**/tests/programs/**
       - language_tools/server/**/tests/programs/**
-      - gallery/gallery/**/tests/programs/**
-      - tui/tui/**/tests/programs/**
-      - inspector/inspector/**/tests/programs/**
+      - gallery/core/**/tests/programs/**
+      - tui/core/**/tests/programs/**
+      - inspector/core/**/tests/programs/**
       - inspector/doctor/**/tests/programs/**
-      - ffi/ffi/**/tests/programs/**
+      - ffi/core/**/tests/programs/**
       - cli/shared/**/tests/programs/**
       - cli/vize/**/tests/programs/**
       - shared/carton/**/tests/snapshots/**
       - shared/corsa/**/tests/snapshots/**
       - shared/incremental/**/tests/snapshots/**
-      - shared/shared_lib/**/tests/snapshots/**
-      - shared/shared_lib_derive/**/tests/snapshots/**
+      - shared/lib/**/tests/snapshots/**
+      - shared/lib_derive/**/tests/snapshots/**
       - compiler/**/tests/snapshots/**
       - next/**/tests/snapshots/**
       - semantic/**/tests/snapshots/**
       - content_mapper/server/**/tests/snapshots/**
       - content_mapper/typechecker/**/tests/snapshots/**
       - typechecker/client/**/tests/snapshots/**
-      - typechecker/command/**/tests/snapshots/**
+      - typechecker/entry/cli/**/tests/snapshots/**
       - typechecker/config/**/tests/snapshots/**
       - typechecker/generator/**/tests/snapshots/**
       - typechecker/input/**/tests/snapshots/**
       - typechecker/projector/**/tests/snapshots/**
       - typechecker/resolver/**/tests/snapshots/**
       - typechecker/session/**/tests/snapshots/**
-      - typechecker/typechecker/**/tests/snapshots/**
-      - linter/command/**/tests/snapshots/**
-      - linter/linter/**/tests/snapshots/**
-      - formatter/command/**/tests/snapshots/**
-      - formatter/formatter/**/tests/snapshots/**
+      - typechecker/core/**/tests/snapshots/**
+      - linter/entry/cli/**/tests/snapshots/**
+      - linter/core/**/tests/snapshots/**
+      - formatter/entry/cli/**/tests/snapshots/**
+      - formatter/core/**/tests/snapshots/**
       - language_tools/server/**/tests/snapshots/**
-      - gallery/gallery/**/tests/snapshots/**
-      - tui/tui/**/tests/snapshots/**
-      - inspector/inspector/**/tests/snapshots/**
+      - gallery/core/**/tests/snapshots/**
+      - tui/core/**/tests/snapshots/**
+      - inspector/core/**/tests/snapshots/**
       - inspector/doctor/**/tests/snapshots/**
-      - ffi/ffi/**/tests/snapshots/**
+      - ffi/core/**/tests/snapshots/**
       - cli/shared/**/tests/snapshots/**
       - cli/vize/**/tests/snapshots/**
   schedule:

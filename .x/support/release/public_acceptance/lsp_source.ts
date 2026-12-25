@@ -253,8 +253,8 @@ export function prepareLspSource(root: string, head: string, consumer: string, o
       head,
       "--",
       "shared/carton/",
-      "shared/shared_lib/",
-      "shared/shared_lib_derive/",
+      "shared/lib/",
+      "shared/lib_derive/",
     ],
     { cwd: root, encoding: "utf8", maxBuffer: 4 * 1024 * 1024 },
   )
@@ -284,7 +284,7 @@ export function prepareLspSource(root: string, head: string, consumer: string, o
     ([name, version]) => `${name} = ${quote(version)}`,
   );
   const manifest =
-    `[workspace]\n[package]\nname = "vize_public_lsp_contracts"\nversion = ${quote(p.version)}\nedition = ${quote(p.edition)}\nrust-version = ${quote(p["rust-version"])}\nautobins = false\nautolib = false\nautotests = false\n[dependencies]\n${dependencies.join("\n")}\nvize_carton = { path = ${quote(path.join(sourceTree, "shared/carton"))} }\nvize_l0 = { path = ${quote(path.join(sourceTree, "shared/shared_lib"))} }\n` +
+    `[workspace]\n[package]\nname = "vize_public_lsp_contracts"\nversion = ${quote(p.version)}\nedition = ${quote(p.edition)}\nrust-version = ${quote(p["rust-version"])}\nautobins = false\nautolib = false\nautotests = false\n[dependencies]\n${dependencies.join("\n")}\nvize_carton = { path = ${quote(path.join(sourceTree, "shared/carton"))} }\nvize_l0 = { path = ${quote(path.join(sourceTree, "shared/lib"))} }\n` +
     supportTargets
       .map(
         (name) =>

@@ -70,13 +70,13 @@
       "sha256": "01260bb8e6f8d06399700d9c8a67ccb4c742e2cc89afb2916b803dd23520a27d"
     },
     {
-      "path": "typechecker/typechecker/src/batch/virtual_project/tsconfig_gen.rs",
+      "path": "typechecker/core/src/batch/virtual_project/tsconfig_gen.rs",
       "ref": "a11f4f02d1ccad8ee7f5c03ca9c117acef9a9913",
       "bytes": 14108,
       "sha256": "78c1e854242c61a47e837cf45b4e956583f7a9f8d1f8cafeb5819cc1c897c481"
     },
     {
-      "path": "typechecker/typechecker/src/batch/virtual_project/tsconfig_gen/native_options.rs",
+      "path": "typechecker/core/src/batch/virtual_project/tsconfig_gen/native_options.rs",
       "ref": "a11f4f02d1ccad8ee7f5c03ca9c117acef9a9913",
       "bytes": 3078,
       "sha256": "ad8e8424876bd96fc6af14f6f1ef31129926bfda251083464df13c02cac9f832"

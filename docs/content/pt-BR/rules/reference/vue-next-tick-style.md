@@ -69,4 +69,4 @@ O Vize reporta mais. Ele verifica todos os blocos de script, inclusive `<script 
 - [Regras Vue](../vue.md)
 - [Opções das regras](/rules/options.md)
 - [Todas as regras](../all.md)
-- [Código-fonte](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/vue/compatibility_sfc/next_tick_style.rs)
+- [Código-fonte](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/vue/compatibility_sfc/next_tick_style.rs)

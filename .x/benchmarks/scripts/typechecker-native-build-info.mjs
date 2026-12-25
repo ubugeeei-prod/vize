@@ -15,7 +15,7 @@ import { resolveVuePackageDir } from "./check-gate-env.mjs";
 
 // The typed-router helper suffix never applies: these corpora do not opt in.
 export const BUILD_INFO_SOURCE = {
-  path: "typechecker/typechecker/src/batch/virtual_project/tsconfig_gen/config_anchor.rs",
+  path: "typechecker/core/src/batch/virtual_project/tsconfig_gen/config_anchor.rs",
   sha256: "287d64a1e2bd97b7010178e2cf926dc11464949bcff95519613a19a0c2c2aa4e",
 };
 const CORPORA = new Set(["shared-barrel500", "shared-leaf501-default", "generated500"]);

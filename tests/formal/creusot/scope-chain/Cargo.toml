@@ -5,7 +5,7 @@ edition = "2024"
 publish = false
 
 [lib]
-path = "../../../../semantic/semantic/src/scope/chain/creusot.rs"
+path = "../../../../semantic/core/src/scope/chain/creusot.rs"
 
 [dependencies]
 creusot-std = { workspace = true }

@@ -103,10 +103,8 @@ test("changes select the rows whose crates they affect", () => {
     assert.deepEqual(rows([input], []), every, `${input} runs every row`);
   assert.deepEqual(rows(["docs/guide.md"], undefined), []);
   assert.deepEqual(selectRustFeatureRows(["docs/guide.md"], undefined).include, []);
-  assert.deepEqual(rows(["gallery/gallery/src/lib.rs"], ["vize_gallery"]), ["art-sources"]);
-  assert.ok(
-    rows(["shared/shared_lib/src/lib.rs"], ["vize_shared_lib"]).includes("profile-allocations"),
-  );
+  assert.deepEqual(rows(["gallery/core/src/lib.rs"], ["vize_gallery"]), ["art-sources"]);
+  assert.ok(rows(["shared/lib/src/lib.rs"], ["vize_shared_lib"]).includes("profile-allocations"));
 });
 
 test("lane inputs name files that exist", () => {

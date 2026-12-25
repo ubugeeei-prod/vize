@@ -60,11 +60,11 @@
       },
       {
         "path": "tests/_fixtures/differential/compiler/ssr-fix-history.manifest.json",
-        "sha256": "3cf5565f48fed90037912f4fdd2e800bceee00c325a3aee23ab6d00f25b92af7"
+        "sha256": "50da5f40a6a9c9a10be959c0ff464dec49e26bdaea3a9bf2b1df4bf141f50d61"
       },
       {
         "path": "tests/_fixtures/differential/compiler/vapor-fix-history.manifest.json",
-        "sha256": "2b2ce65eb403d8966a213b11ab84321c554e88d3a26b4fb7c15aadfe597ed6fb"
+        "sha256": "b4d01075b2edde9d9bc9bf305b1edf8b9f380c625dfd5ec00b421b387ed365e3"
       }
     ]
   },

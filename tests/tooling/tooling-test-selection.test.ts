@@ -280,7 +280,7 @@ void test("compiler subprocess selection follows actual project roots and transi
       assert.ok(!f.selected(path).includes("tests/tooling/lsp-smoke.test.ts"), path);
     }
     for (const path of [
-      "linter/linter/src/lib.rs",
+      "linter/core/src/lib.rs",
       "docs/readme.md",
       "tests/tooling/unrelated.test.ts",
       ".x/fixtures/unimported.ts",
@@ -396,7 +396,7 @@ void test("solution checking tracks the tests project and imported JS/JSON witho
       "tests/typed/excluded/new.ts",
       "tests/unincluded.ts",
       "integrations/unreferenced/new.ts",
-      "linter/linter/src/lib.rs",
+      "linter/core/src/lib.rs",
     ])
       assert.ok(!f.selected(path).includes(solutionGate), path);
     rmSync(join(f.cwd, "integrations/test-worker/worker.mjs"));

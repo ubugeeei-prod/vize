@@ -6,12 +6,12 @@ on:
     paths:
       - ".github/workflows/07-style-module-products.yml"
       - ".x/ci/workflows/07-style-module-products/scripts/**"
-      - shared/shared_lib/Cargo.toml
-      - shared/shared_lib/src/line_index.rs
-      - shared/shared_lib/src/line_index/lsp_breaks.rs
-      - shared/shared_lib/src/line_index/lsp_breaks/**
-      - shared/shared_lib/src/line_index/line_breaks.rs
-      - shared/shared_lib/tests/lsp_line_breaks.rs
+      - shared/lib/Cargo.toml
+      - shared/lib/src/line_index.rs
+      - shared/lib/src/line_index/lsp_breaks.rs
+      - shared/lib/src/line_index/lsp_breaks/**
+      - shared/lib/src/line_index/line_breaks.rs
+      - shared/lib/tests/lsp_line_breaks.rs
       - next/l1/src/container/vue/descriptor/style_blocks.rs
       - next/l1_to_l2/src/lower/text/component.rs
       - next/l1_to_l2/src/native/text.rs
@@ -87,7 +87,7 @@ jobs:
       - uses: model-checking/kani-github-action@f838096619a707b0f6b2118cf435eaccfa33e51f
         with:
           kani-version: 0.68.0
-          args: --manifest-path shared/shared_lib/Cargo.toml --features lsp-line-break-search --tests --lib --harness nearest_lsp_line_starts_match_every_short_byte_slice --output-format=terse
+          args: --manifest-path shared/lib/Cargo.toml --features lsp-line-break-search --tests --lib --harness nearest_lsp_line_starts_match_every_short_byte_slice --output-format=terse
   scoped-components:
     name: Scoped compiler output and editor revisions
     runs-on: blacksmith-32vcpu-ubuntu-2404

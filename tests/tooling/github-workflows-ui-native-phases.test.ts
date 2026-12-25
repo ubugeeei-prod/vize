@@ -12,7 +12,7 @@ const helpers = path.join(root, ".github/actions/test-js-packages-with-history")
 const helper = pathToFileURL(path.join(helpers, "native-fault-evidence.ts")).href;
 const commands = [
   ["vp", "run", "--filter", "./ffi/node", "build:ci"],
-  ["vp", "run", "--filter", "./ui/ui", "check"],
+  ["vp", "run", "--filter", "./ui/core", "check"],
 ];
 
 // The executable below is a synthetic fixture. No package manager, product,

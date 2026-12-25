@@ -602,7 +602,7 @@ test("evaluated fluent output retains native policy without evaluating Vite plug
 
 test("every native language-server boolean survives canonical projection, including crossFile opt-outs", async () => {
   const model = await readFile(
-    new URL("../../shared/shared_lib/src/config/model/language_server.rs", import.meta.url),
+    new URL("../../shared/lib/src/config/model/language_server.rs", import.meta.url),
     "utf8",
   );
   const fields = [...model.matchAll(/pub ([a-z_]+): Option<bool>/gu)].map((match) =>
@@ -626,7 +626,7 @@ test("every native language-server boolean survives canonical projection, includ
 
 test("canonical lint preset names match the native parser, including accepted aliases", async () => {
   const native = await readFile(
-    new URL("../../linter/linter/src/preset.rs", import.meta.url),
+    new URL("../../linter/core/src/preset.rs", import.meta.url),
     "utf8",
   );
   const parse = /pub fn parse\(value: &str\) -> Option<Self> \{([\s\S]*?)\n    \}/u.exec(native);

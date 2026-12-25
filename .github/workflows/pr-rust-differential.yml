@@ -57,7 +57,7 @@ jobs:
       - name: Install Pkl CLI
         run: npm install --global @pkl-community/pkl@0.27.2
       - name: Install product oracle dependencies
-        run: node .x/support/github/vp-install.ts --filter vize-workspace --filter './tests...' --filter './ui/ui...'
+        run: node .x/support/github/vp-install.ts --filter vize-workspace --filter './tests...' --filter './ui/core...'
       - name: Hydrate pinned Element Plus fixture
         if: ${{ matrix.elementPlus }}
         run: node .x/support/compat/fixtures/fixture-fetch.ts fetch --jobs 1 --fixtures element-plus

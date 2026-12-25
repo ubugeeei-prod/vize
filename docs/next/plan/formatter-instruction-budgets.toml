@@ -21,7 +21,7 @@ valgrind = "valgrind-3.22.0"
 window_protocol = "callgrind-client-call-boundary-v1"
 
 [instruction]
-formatter_script_large = { fixture = "formatter/formatter/benches/fixtures/formatter/large-script.txt", fixture_sha256 = "177e6c9adeeee234d5ac1bd7c0f445230e8fbf9564632930c093fb1da3d010a2", instructions = 929044, window = "stage-return" }
-formatter_sfc_reuse = { fixture = "formatter/formatter/benches/fixtures/formatter/simple-sfc.txt", fixture_sha256 = "c1fbc42956f36eb0b97fd6bc1389f8c5d3a9c5b9518639bcb9dabb8f9920334d", instructions = 274723, window = "stage-return" }
-formatter_sfc_simple = { fixture = "formatter/formatter/benches/fixtures/formatter/simple-sfc.txt", fixture_sha256 = "c1fbc42956f36eb0b97fd6bc1389f8c5d3a9c5b9518639bcb9dabb8f9920334d", instructions = 293575, window = "stage-return" }
-formatter_template_complex = { fixture = "formatter/formatter/benches/fixtures/formatter/complex-template.txt", fixture_sha256 = "4db8b7957e2c8e6f4405eeb8705e4bc140cb88e0f6c5f11e002dae662df70f41", instructions = 244347, window = "stage-return" }
+formatter_script_large = { fixture = "formatter/core/benches/fixtures/formatter/large-script.txt", fixture_sha256 = "177e6c9adeeee234d5ac1bd7c0f445230e8fbf9564632930c093fb1da3d010a2", instructions = 929044, window = "stage-return" }
+formatter_sfc_reuse = { fixture = "formatter/core/benches/fixtures/formatter/simple-sfc.txt", fixture_sha256 = "c1fbc42956f36eb0b97fd6bc1389f8c5d3a9c5b9518639bcb9dabb8f9920334d", instructions = 274723, window = "stage-return" }
+formatter_sfc_simple = { fixture = "formatter/core/benches/fixtures/formatter/simple-sfc.txt", fixture_sha256 = "c1fbc42956f36eb0b97fd6bc1389f8c5d3a9c5b9518639bcb9dabb8f9920334d", instructions = 293575, window = "stage-return" }
+formatter_template_complex = { fixture = "formatter/core/benches/fixtures/formatter/complex-template.txt", fixture_sha256 = "4db8b7957e2c8e6f4405eeb8705e4bc140cb88e0f6c5f11e002dae662df70f41", instructions = 244347, window = "stage-return" }

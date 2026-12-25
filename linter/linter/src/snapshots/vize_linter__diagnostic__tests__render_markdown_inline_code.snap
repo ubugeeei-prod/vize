@@ -1,5 +1,0 @@
----
-source: linter/linter/src/diagnostic.rs
-expression: result.as_str()
----
-Use [36mv-model[39m directive

@@ -14,7 +14,7 @@ clean. A bare call in a block, a `void` expression arrow, and a bare call
 after a nested expression arrow must report the ignored result. The nested
 case protects restoration of the surrounding statement context.
 
-[Ten strict JSON inputs](../../../linter/linter/tests/fixtures/next-tick-history/cases.json)
+[Ten strict JSON inputs](../../../linter/core/tests/fixtures/next-tick-history/cases.json)
 pair each private source with a standalone TypeScript file and an ordinary
 `<script lang="ts">` SFC. The SFC prefix contains Unicode, emoji and CRLF;
 its script body begins at UTF-8 byte 57. The exported alias example retains

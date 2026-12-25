@@ -42,8 +42,8 @@ const absentFile =
   "tests/_fixtures/differential/linter/component-import-value-host-before/host-supplement-before.json";
 const hostCapsule =
   "tests/_fixtures/differential/linter/component-import-value-host-before/host-composition.json";
-const sfc = "linter/linter/src/linter/engine/sfc.rs";
-const ruleSets = "linter/linter/src/linter/engine/rule_sets.rs";
+const sfc = "linter/core/src/linter/engine/sfc.rs";
+const ruleSets = "linter/core/src/linter/engine/rule_sets.rs";
 const callerBodies = [
   [
     "tests/tooling/props-deep-import-source-custody.test.mjs",

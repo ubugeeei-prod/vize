@@ -24,9 +24,9 @@ for await (const chunk of fs.createReadStream(binaryPath)) hash.update(chunk);
 const source = execFileSync("git", ["rev-parse", "HEAD"], { cwd: root, encoding: "utf8" }).trim();
 assert.equal(source, process.env.GITHUB_SHA);
 const scriptPaths = [
-  "ffi/ffi/build.rs",
-  "ffi/ffi/src/napi.rs",
-  "ffi/ffi/src/napi/build_token.rs",
+  "ffi/core/build.rs",
+  "ffi/core/src/napi.rs",
+  "ffi/core/src/napi/build_token.rs",
   "ffi/node/scripts/native-build-environment.mjs",
   "ffi/node/scripts/build-ci.mjs",
   "ffi/node/scripts/build-local.mts",

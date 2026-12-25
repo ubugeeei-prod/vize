@@ -68,4 +68,4 @@ Lancez ensuite `vp run lint`.
 
 - [Règles de type et de script](../type-and-script.md)
 - [Toutes les règles](../all.md)
-- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/script/props_emits/no_reserved_props.rs)
+- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/script/props_emits/no_reserved_props.rs)

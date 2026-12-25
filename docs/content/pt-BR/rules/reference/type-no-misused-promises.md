@@ -64,4 +64,4 @@ Depois, execute `vp run lint`.
 - [Regras de tipo e script](../type-and-script.md)
 - [Opções das regras](/rules/options.md)
 - [Todas as regras](../all.md)
-- [Código-fonte](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/opinionated/type_aware/no_misused_promises.rs)
+- [Código-fonte](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/opinionated/type_aware/no_misused_promises.rs)

@@ -10,7 +10,7 @@ decisions for the covered native and component cases.
 
 The durable witnesses are:
 
-- [`davinci_s2_static_class_patch.rs`](../../../../../compiler/vdom/tests/l2_static_class_patch.rs)
+- [`davinci_s2_static_class_patch.rs`](../../../../../compiler/template/vdom/tests/l2_static_class_patch.rs)
   - records the S2-vs-shipped byte and patch-site behavior for static classes.
 - [`props.rs`](../../../../../next/l1_to_l2/src/emit/props.rs)
   - owns the prop emission path whose static-class behavior changed.

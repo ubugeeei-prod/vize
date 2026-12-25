@@ -11,19 +11,19 @@ import { parse, parseAllDocuments, stringify } from "yaml";
 import { repoRoot, runToolCommand } from "./_helpers/tool-commands.ts";
 import { checkWorkflowJobSources, readRepoFile } from "./support/github-workflows.ts";
 
-const workspacePaths = ["playground", "builders/vite", "cli/npm/vize", "ffi/node", "ui/ui"];
+const workspacePaths = ["playground", "builders/vite", "cli/npm/vize", "ffi/node", "ui/core"];
 const oldFilters = workspacePaths.slice(0, 4).map((entry) => `./${entry}...`);
 const workflow = parse(checkWorkflowJobSources());
 const steps = workflow.jobs["playground-test"].steps;
 const install = steps.find((step: { name?: string }) => step.name === "Install JS dependencies");
 const filters = [...install.run.matchAll(/--filter '([^']+)'/gu)].map((match) => match[1]);
-const manifest = JSON.parse(readRepoFile("ui", "ui", "package.json"));
+const manifest = JSON.parse(readRepoFile("ui", "core", "package.json"));
 const alias = "vue-vapor-runtime";
 const version = "3.6.0-rc.9";
 const plugin = readRepoFile("playground", "e2e", "support", "svg-namespace-corpus-plugin.ts");
 
 void test("full playground keeps its installer and browser gates while hydrating the UI provider", () => {
-  assert.deepEqual(filters, [...oldFilters, "./ui/ui..."]);
+  assert.deepEqual(filters, [...oldFilters, "./ui/core..."]);
   assert.equal(
     install.run,
     "node .x/support/github/vp-install.ts " +
@@ -56,7 +56,7 @@ function providerDeclarations(baseUrl: URL) {
   assert.ok(ui && vue, "the actual plugin's provider declarations must remain observable");
   assert.equal(
     ui,
-    'const fromUi = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));',
+    'const fromUi = createRequire(new URL("../../../ui/core/package.json", import.meta.url));',
   );
   return runInNewContext(
     `${ui}\n${vue}\n({ fromUi, fromVue, compiler, runtime });`.replaceAll(
@@ -102,7 +102,7 @@ void test("the actual filtered installer reproduces missing UI and resolves the 
       JSON.stringify({
         name: actual.name,
         private: true,
-        ...(entry === "ui/ui"
+        ...(entry === "ui/core"
           ? { devDependencies: { [alias]: manifest.devDependencies[alias] } }
           : {}),
       }),
@@ -116,10 +116,10 @@ void test("the actual filtered installer reproduces missing UI and resolves the 
   );
   assert.equal(locks.length, 2);
   importers["."] = { devDependencies: { node: locks[1].importers["."].devDependencies.node } };
-  const lockedAlias = locks[1].importers["ui/ui"].devDependencies[alias];
+  const lockedAlias = locks[1].importers["ui/core"].devDependencies[alias];
   assert.equal(lockedAlias.specifier, manifest.devDependencies[alias]);
   assert.equal(lockedAlias.version, `vue@${version}(typescript@6.0.3)`);
-  importers["ui/ui"] = { devDependencies: { [alias]: lockedAlias } };
+  importers["ui/core"] = { devDependencies: { [alias]: lockedAlias } };
   fs.writeFileSync(
     path.join(directory, "pnpm-lock.yaml"),
     "---\n" +
@@ -150,7 +150,7 @@ void test("the actual filtered installer reproduces missing UI and resolves the 
     assert.equal(result.status, 0, `${result.stdout}\n${result.stderr}`);
   };
   installWith(oldFilters);
-  assert.equal(fs.existsSync(path.join(directory, "ui/ui/node_modules", alias)), false);
+  assert.equal(fs.existsSync(path.join(directory, "ui/core/node_modules", alias)), false);
   assert.throws(() => providerDeclarations(baseUrl), { code: "MODULE_NOT_FOUND" });
   installWith(filters);
   const actual = providerDeclarations(baseUrl);

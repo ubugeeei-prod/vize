@@ -59,4 +59,4 @@ Depois, execute `vp run lint`.
 
 - [Regras do ecossistema e Nuxt](../ecosystem.md)
 - [Todas as regras](../all.md)
-- [Código-fonte](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/ecosystem/tailwind/no_conflicting_classes.rs)
+- [Código-fonte](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/ecosystem/tailwind/no_conflicting_classes.rs)

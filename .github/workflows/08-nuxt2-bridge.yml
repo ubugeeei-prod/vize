@@ -20,7 +20,7 @@ on:
       - ffi/node/**
       - linter/adapters/oxlint/**
       - shared/carton/src/config/**
-      - shared/shared_lib/src/config/**
+      - shared/lib/src/config/**
       - .x/support/compat/nuxt/fixtures/nuxt2-bridge-module-build/**
       - .x/support/compat/nuxt/nuxt2-module-build.ts
       - .x/support/compat/nuxt/nuxt2-bridge-source.ts
@@ -46,7 +46,7 @@ on:
       - ffi/node/**
       - linter/adapters/oxlint/**
       - shared/carton/src/config/**
-      - shared/shared_lib/src/config/**
+      - shared/lib/src/config/**
       - .x/support/compat/nuxt/fixtures/nuxt2-bridge-module-build/**
       - .x/support/compat/nuxt/nuxt2-module-build.ts
       - .x/support/compat/nuxt/nuxt2-bridge-source.ts

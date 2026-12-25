@@ -338,7 +338,7 @@ test("the PR planner requires the setup lane and its chained selected-SFC captur
       {
         id: "vize_ast",
         name: "vize_ast",
-        manifest_path: "/repo/compiler/ast/Cargo.toml",
+        manifest_path: "/repo/compiler/template/ast/Cargo.toml",
         dependencies: [],
       },
     ],

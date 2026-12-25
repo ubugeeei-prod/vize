@@ -37,7 +37,7 @@ export function formatterOraclePackage(moduleUrl: string) {
     }
     return manifest;
   }
-  return fileURLToPath(new URL("../../../ui/ui/package.json", moduleUrl));
+  return fileURLToPath(new URL("../../../ui/core/package.json", moduleUrl));
 }
 
 /** Reuse the existing public installation; never acquire or build another executable. */

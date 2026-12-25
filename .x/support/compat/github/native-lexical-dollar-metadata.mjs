@@ -43,7 +43,7 @@ export const phaseCrates = {
   },
   native: {
     name: "vize_typechecker",
-    source: "typechecker/typechecker/src/lib.rs",
+    source: "typechecker/core/src/lib.rs",
     features: ["default", "native"],
   },
 };

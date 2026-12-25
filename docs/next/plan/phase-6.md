@@ -41,7 +41,7 @@ Measured on `origin/main` (2026-09-21):
 
 **Startable now, 10 of 16 tasks:** P6-1a, P6-2, P6-3, P6-4a, P6-5 (behind P6-4b), P6-6 (behind P6-1c), P6-8, P6-9 (behind P6-2, P6-4b, P6-6), P6-11 (behind P6-10), P6-12. **Gated on earlier phases, 6 tasks:** P6-1b, P6-1c, P6-4b, P6-7, P6-10, P6-13.
 
-Lanes own disjoint paths within this phase; registration touchpoints (the workspace `Cargo.toml`, workspace members, `test-suites.md`) are the expected rebase conflicts. Lane A updates the released surface in `versions/` with each WIT change; lane B packages that surface without editing it. Lane F follows phase-4 lane O (`ffi/ffi/src/napi/plugin*`) sequentially — P6-7 is gated behind P4-16 through P5-13.
+Lanes own disjoint paths within this phase; registration touchpoints (the workspace `Cargo.toml`, workspace members, `test-suites.md`) are the expected rebase conflicts. Lane A updates the released surface in `versions/` with each WIT change; lane B packages that surface without editing it. Lane F follows phase-4 lane O (`ffi/core/src/napi/plugin*`) sequentially — P6-7 is gated behind P4-16 through P5-13.
 
 | Lane | Tasks               | Owns (only this lane edits)                                                                                                                      |
 | ---- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -50,7 +50,7 @@ Lanes own disjoint paths within this phase; registration touchpoints (the worksp
 | C    | P6-3                | `davinci/vize_extension_host/`                                                                                                                   |
 | D    | P6-4a, P6-4b, P6-5  | `davinci/vize_dialect_moonbit/`, `docs/next/plan/exprref-validation.md`                                                                          |
 | E    | P6-6                | `examples/volt-target/`                                                                                                                          |
-| F    | P6-7                | `linter/plugin-sdk/`, `ffi/ffi/src/napi/plugin_sdk*`                                                                                             |
+| F    | P6-7                | `linter/plugin-sdk/`, `ffi/core/src/napi/plugin_sdk*`                                                                                            |
 | G    | P6-8                | Extension contract compatibility tooling; `docs/next/contracts-compat-policy.md` records the retired implementation                              |
 | H    | P6-9                | `tests/external-consumers/`                                                                                                                      |
 | I    | P6-10, P6-11        | `docs/next/completion-metrics.md`, `docs/release/v1-alpha-go-no-go.md`                                                                           |

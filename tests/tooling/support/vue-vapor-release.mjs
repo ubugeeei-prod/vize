@@ -11,7 +11,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 
-const fromUi = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../../ui/core/package.json", import.meta.url));
 const fromVue = createRequire(fromUi.resolve("vue-vapor-runtime/package.json"));
 const fromSfc = createRequire(fromVue.resolve("@vue/compiler-sfc"));
 

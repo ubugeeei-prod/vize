@@ -56,4 +56,4 @@ Depois, execute `vp run lint`.
 
 - [Regras do ecossistema e Nuxt](../ecosystem.md)
 - [Todas as regras](../all.md)
-- [Código-fonte](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/ecosystem/router_link_require_to.rs)
+- [Código-fonte](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/ecosystem/router_link_require_to.rs)

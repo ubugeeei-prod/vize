@@ -81,7 +81,7 @@ const RETIRED_SCRIPT_TEMPLATE_INPUTS = [
 ] as const;
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
-const source = join(root, "linter/linter/src");
+const source = join(root, "linter/core/src");
 const isTest = (path: string) => /(^|\/)tests?(\/|\.rs$)|_tests?\.rs$/.test(path);
 
 /** oxc `Parser` constructions plus Croquis source-text script analyses. */

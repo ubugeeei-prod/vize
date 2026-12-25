@@ -227,8 +227,8 @@ await test("source-owned comparison retains complete protocol, dependencies and 
   const workspace = path.join(f.arms.head.root, "Cargo.toml"),
     workspaceBody = fs.readFileSync(workspace);
   for (const [index, replacement] of [
-    'vize_shared_lib = { path = "shared/shared_lib", version = "9.9.9" }',
-    'vize_shared_lib = { path = "shared/shared_lib", version = "=0.442.0", features = ["foreign"] }',
+    'vize_shared_lib = { path = "shared/lib", version = "9.9.9" }',
+    'vize_shared_lib = { path = "shared/lib", version = "=0.442.0", features = ["foreign"] }',
   ].entries()) {
     fs.writeFileSync(
       workspace,

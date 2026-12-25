@@ -1,5 +1,5 @@
 // Precision tiers (P4-6c): every rule's tier comes from its RuleContract row
-// in linter/linter/src/rule_contracts/table.rs. A rule without a row, a
+// in linter/core/src/rule_contracts/table.rs. A rule without a row, a
 // row without a rule, or a row this parser cannot read is a hard failure, so
 // the matrix's `tier` column cannot drift from the contract table.
 
@@ -8,7 +8,7 @@ import path from "node:path";
 
 import { PATINA_SRC } from "./rule-parity-paths.ts";
 
-export const TIER_TABLE_REL = "linter/linter/src/rule_contracts/table.rs";
+export const TIER_TABLE_REL = "linter/core/src/rule_contracts/table.rs";
 export const TIERS = ["exact", "sound", "complete", "heuristic"];
 
 const ROW =

@@ -1,5 +1,0 @@
----
-source: formatter/formatter/src/script.rs
-expression: expr.as_str()
----
-user?.profile?.name ?? "Guest"

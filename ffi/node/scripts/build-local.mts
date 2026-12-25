@@ -74,7 +74,7 @@ const buildArgs = [
   "build",
   "--platform",
   "--manifest-path",
-  "../ffi/Cargo.toml",
+  "../core/Cargo.toml",
   "-p",
   "vize_ffi",
   "--features",

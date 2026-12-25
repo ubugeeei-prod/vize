@@ -25,7 +25,7 @@ for (const key of [
   "ShadowRoot",
 ])
   globalThis[key] = key === "window" ? window : window[key];
-const fromUi = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../../ui/core/package.json", import.meta.url));
 const fromVue = createRequire(fromUi.resolve("vue-vapor-runtime/package.json"));
 const compiler = fromVue("vue/compiler-sfc");
 const vue = fromVue("vue");

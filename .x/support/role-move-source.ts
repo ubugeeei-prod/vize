@@ -127,8 +127,8 @@ const escaped = (names: readonly string[]) =>
     .join("|");
 const recordedFolders = new Map(Object.entries(layout.folders).map(([from, to]) => [to, from]));
 const recordedCrates = new Map(Object.entries(layout.crates).map(([from, to]) => [to, from]));
-// A folder name counts at the start of a path only: `ui/ui`, `./ui/ui`,
-// `$ROOT/ui/ui`. The tools folder has no other meaning, so it counts anywhere,
+// A folder name counts at the start of a path only: `ui/core`, `./ui/core`,
+// `$ROOT/ui/core`. The tools folder has no other meaning, so it counts anywhere,
 // and a single plain word (`builders`) counts only before a slash.
 const [toolFolders, longFolders, plainFolders] = [
   (name: string) => name.startsWith(".x"),

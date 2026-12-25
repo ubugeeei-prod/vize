@@ -389,7 +389,7 @@ test("Atelier core migrated compiler slices import L0 storage through the stage 
   const coreS0 = asRecord(coreDependencies.vize_shared_lib);
 
   assert.equal(workspaceS0.package, undefined);
-  assert.equal(workspaceS0.path, "shared/shared_lib");
+  assert.equal(workspaceS0.path, "shared/lib");
   assert.equal(coreS0.workspace, true);
   assert.ok(!Object.hasOwn(coreDependencies, "vize_carton"));
 
@@ -402,7 +402,7 @@ test("Atelier core migrated compiler slices import L0 storage through the stage 
     (dependency) => dependency.name === "vize_shared_lib" && dependency.rename === null,
   );
   assert.ok(s0Dependency);
-  assert.equal(s0Dependency.path, path.join(repoRoot, "shared", "shared_lib"));
+  assert.equal(s0Dependency.path, path.join(repoRoot, "shared", "lib"));
   assert.equal(s0Dependency.req, `=${cartonPackage.version}`);
   assert.equal(s0Dependency.kind, null);
   assert.equal(s0Dependency.optional, false);

@@ -62,19 +62,19 @@ graph LR
 
 | 変更の対象                         | 調査の入口                                | 次に確認するもの                                                        |
 | ---------------------------------- | ----------------------------------------- | ----------------------------------------------------------------------- |
-| テンプレートの構文解析             | `compiler/parser/src/lib.rs`              | パーサーのフィクスチャと、期待する AST のスナップショット               |
-| AST の構造・コンパイラのオプション | `compiler/ast/src/lib.rs`                 | 後続のコンパイラ・lint・フォーマッタからの呼び出し                      |
-| テンプレートの意味解析             | `semantic/semantic/src/lib.rs`            | スコープ、バインディング、リアクティビティ、仮想 TypeScript の補助処理  |
+| テンプレートの構文解析             | `compiler/template/parser/src/lib.rs`              | パーサーのフィクスチャと、期待する AST のスナップショット               |
+| AST の構造・コンパイラのオプション | `compiler/template/ast/src/lib.rs`                 | 後続のコンパイラ・lint・フォーマッタからの呼び出し                      |
+| テンプレートの意味解析             | `semantic/core/src/lib.rs`            | スコープ、バインディング、リアクティビティ、仮想 TypeScript の補助処理  |
 | 共通のコンパイラ処理               | `compiler/legacy/atelier_core/src/lib.rs` | 各バックエンドの atelier クレート                                       |
-| クライアント用テンプレートの出力   | `compiler/vdom/src/lib.rs`                | 生成コードのスナップショットと、実行時のフィクスチャのテスト            |
-| Vapor の出力                       | `compiler/vapor/src/lib.rs`               | Vapor 固有のルールと、実際のプロジェクトのフィクスチャの出力            |
-| SSR の出力                         | `compiler/ssr/src/lib.rs`                 | SSR のスナップショット、エスケープ、ハイドレーションの動作              |
+| クライアント用テンプレートの出力   | `compiler/template/vdom/src/lib.rs`                | 生成コードのスナップショットと、実行時のフィクスチャのテスト            |
+| Vapor の出力                       | `compiler/template/vapor/src/lib.rs`               | Vapor 固有のルールと、実際のプロジェクトのフィクスチャの出力            |
+| SSR の出力                         | `compiler/template/ssr/src/lib.rs`                 | SSR のスナップショット、エスケープ、ハイドレーションの動作              |
 | SFC 全体の処理                     | `compiler/sfc/src/lib.rs`                 | スクリプト・テンプレート・スタイル・HMR・ソースマップの処理経路         |
-| lint ルール                        | `linter/linter/src/lib.rs`                | ルールのスナップショットと、各言語の診断                                |
-| 型チェック                         | `typechecker/typechecker/src/lib.rs`      | 生成する仮想 TS と `corsa-bind` の診断                                  |
+| lint ルール                        | `linter/core/src/lib.rs`                | ルールのスナップショットと、各言語の診断                                |
+| 型チェック                         | `typechecker/core/src/lib.rs`      | 生成する仮想 TS と `corsa-bind` の診断                                  |
 | LSP の動作                         | `language_tools/server/src/lib.rs`        | サーバーのハンドラー、仮想ドキュメント、エディターの基本動作のテスト    |
-| 整形                               | `formatter/formatter/src/lib.rs`          | 整形後の文字列を照合するスナップショット                                |
-| ネイティブ・WASM バインディング    | `ffi/ffi/src/lib.rs`                      | npm パッケージのラッパーと、生成する型宣言                              |
+| 整形                               | `formatter/core/src/lib.rs`          | 整形後の文字列を照合するスナップショット                                |
+| ネイティブ・WASM バインディング    | `ffi/core/src/lib.rs`                      | npm パッケージのラッパーと、生成する型宣言                              |
 | CLI の動作                         | `cli/vize/src/main.rs`                    | コマンドのモジュール、スナップショット、build・check・lint の統合テスト |
 
 まず、各クレートの公開エントリーポイントからたどってください。多くのクレートの `lib.rs` は短く、
@@ -88,7 +88,7 @@ graph LR
 | --------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------ |
 | `@vizejs/vite-plugin`       | `builders/vite/src/index.ts`                                             | `vize_ffi` のバインディングを提供する `@vizejs/native` |
 | `@vizejs/nuxt`              | `builders/nuxt/src/index.ts`                                             | Vite プラグインのオプションとコンポーネント連携        |
-| `@vizejs/wasm`              | `vize_ffi` の WASM エクスポートから生成するパッケージ                    | `ffi/ffi/src/wasm`                                     |
+| `@vizejs/wasm`              | `vize_ffi` の WASM エクスポートから生成するパッケージ                    | `ffi/core/src/wasm`                                     |
 | `@vizejs/vite-plugin-musea` | `gallery/adapters/vite-plugin/src/index.ts` と関連するパッケージのコード | バインディングで公開する `vize_gallery` の API         |
 | `oxlint-plugin-vize`        | `linter/adapters/oxlint/src/index.ts`                                    | バインディングで取得する `vize_linter` の診断          |
 

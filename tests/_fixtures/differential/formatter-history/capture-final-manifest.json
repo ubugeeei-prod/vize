@@ -206,20 +206,20 @@
   ],
   "sources": {
     "glyph-src-style-rs-current": {
-      "path": "formatter/formatter/src/style.rs",
+      "path": "formatter/core/src/style.rs",
       "sourceSha256": "8e13635eab09e08a32282d372ef5379c22210cc4117fbccf05d164df76233a61"
     },
     "glyph-src-style-rs-2f0217ef": {
-      "path": "formatter/formatter/src/style.rs",
+      "path": "formatter/core/src/style.rs",
       "commit": "2f0217ef47c3d3c3330d7b4049e5feb2e25791b8",
       "sourceSha256": "31a2a2dd614fc3c3e4922f91c46ec235339770405c1310f9aba0d36e1834116e"
     },
     "glyph-tests-preserve-authored-content-rs-current": {
-      "path": "formatter/formatter/tests/preserve_authored_content.rs",
+      "path": "formatter/core/tests/preserve_authored_content.rs",
       "sourceSha256": "9affca9435fc96cc470bf07840c71ed17844629c3361749484c893269855fa5d"
     },
     "glyph-tests-preserve-authored-content-rs-a8cca54e": {
-      "path": "formatter/formatter/tests/preserve_authored_content.rs",
+      "path": "formatter/core/tests/preserve_authored_content.rs",
       "commit": "a8cca54e825bf4271af1512c892378bba5e47834",
       "sourceSha256": "9affca9435fc96cc470bf07840c71ed17844629c3361749484c893269855fa5d"
     }

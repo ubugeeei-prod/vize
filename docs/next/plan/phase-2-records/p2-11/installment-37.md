@@ -15,7 +15,7 @@ The durable witnesses are:
 - [`emit_merge.rs`](../../../../../next/l1_to_l2/tests/emit_merge.rs)
   - exact pins that object `v-bind` modifiers preserve the same spread
     expression and merge shape as the modifier-free source.
-- [`davinci_s2_bind_modifiers.rs`](../../../../../compiler/vdom/tests/l2_bind_modifiers.rs)
+- [`davinci_s2_bind_modifiers.rs`](../../../../../compiler/template/vdom/tests/l2_bind_modifiers.rs)
   - S2-vs-shipped byte fixtures for lone and merged object `v-bind`
     modifiers.
 - [`emit_unsupported_census.rs`](../../../../../next/l1_to_l2/tests/emit_unsupported_census.rs)

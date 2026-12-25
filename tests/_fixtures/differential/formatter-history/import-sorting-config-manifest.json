@@ -7,7 +7,7 @@
   "reference": "repository-authored complete streams/files; actual hosted execution required",
   "apiManifest": {
     "path": "tests/_fixtures/differential/formatter-history/import-sorting-manifest.json",
-    "sha256": "eb5d37173c6f1baab1175d99abdbc02b74d56584be2d39f76879a3a729d5fb5a"
+    "sha256": "1c038360719dd3ad8c76b8d7b1ffbf8e6b8a621bd110d993be66ffe295b12114"
   },
   "cases": [
     {

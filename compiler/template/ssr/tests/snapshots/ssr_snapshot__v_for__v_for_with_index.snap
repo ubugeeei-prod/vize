@@ -1,0 +1,11 @@
+---
+source: compiler/template/ssr/tests/ssr_snapshot.rs
+expression: "compile_full(r#\"<div v-for=\"(item, key, index) in list\">{{ index }}</div>\"#)"
+---
+function ssrRender(_ctx, _push, _parent, _attrs) {
+  _push(`<!--[-->`)
+  _ssrRenderList(_ctx.list, (item, key, index) => {
+    _push(`<div>${_ssrInterpolate(index)}</div>`)
+  })
+  _push(`<!--]-->`)
+}

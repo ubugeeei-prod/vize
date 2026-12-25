@@ -5,7 +5,7 @@ edition = "2024"
 publish = false
 
 [lib]
-path = "../../../../formatter/formatter/src/template/formatter/suppression/creusot.rs"
+path = "../../../../formatter/core/src/template/formatter/suppression/creusot.rs"
 
 [dependencies]
 creusot-std = { workspace = true }

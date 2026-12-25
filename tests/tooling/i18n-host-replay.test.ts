@@ -47,11 +47,11 @@ test("malformed real host calls reject before replay writes", () => {
   for (const [file, before] of [
     ["cli/vize/src/commands/explain/page.rs", "code.localized_message_with(&catalog.messages())"],
     [
-      "compiler/ast/src/errors/diagnostic.rs",
+      "compiler/template/ast/src/errors/diagnostic.rs",
       ".localized_help_with(&translator().for_locale(locale))",
     ],
     [
-      "compiler/ast/src/errors/diagnostic.rs",
+      "compiler/template/ast/src/errors/diagnostic.rs",
       "code.localized_help_with(&translator().for_locale(locale))",
     ],
   ]) {
@@ -65,12 +65,12 @@ test("malformed real host calls reject before replay writes", () => {
 });
 
 test("mixed module ownership and missing host manifest edges reject before replay writes", () => {
-  const core = "shared/shared_lib/src/lib.rs";
+  const core = "shared/lib/src/lib.rs";
   assert.throws(
     state({ [core]: readFileSync(path.join(root, core), "utf8") + "pub mod i18n;\n" }),
     /module ownership|integration state/u,
   );
-  const file = "ffi/ffi/Cargo.toml";
+  const file = "ffi/core/Cargo.toml";
   const source = readFileSync(path.join(root, file), "utf8");
   assert.throws(
     state({

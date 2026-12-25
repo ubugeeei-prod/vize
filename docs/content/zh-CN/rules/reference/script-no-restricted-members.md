@@ -67,4 +67,4 @@ export default defineConfig({}).withVue({
 - [类型与脚本规则](../type-and-script.md)
 - [规则选项](/rules/options.md)
 - [全部规则](../all.md)
-- [源代码](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/script/no_restricted_members.rs)
+- [源代码](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/script/no_restricted_members.rs)

@@ -109,10 +109,10 @@ const packets = [
     job: rustCompiler,
     attempt: 1,
     cases: [
-      testCase("compiler/parser", "vize_parser a", "passed"),
-      testCase("compiler/parser", "vize_parser b", "passed"),
+      testCase("compiler/template/parser", "vize_parser a", "passed"),
+      testCase("compiler/template/parser", "vize_parser b", "passed"),
       testCase("compiler/sfc", "vize_compiler_sfc compile::x_y", "failed"),
-      testCase("compiler/vapor", "vize_compiler_vapor v", "passed"),
+      testCase("compiler/template/vapor", "vize_compiler_vapor v", "passed"),
       testCase("cli/vize", "vize::integration lint_rules::z", "passed"),
       testCase("cli/vize", "vize::integration build_cli::w", "skipped"),
     ],
@@ -122,8 +122,8 @@ const packets = [
     job: rustTypes,
     attempt: 2,
     cases: [
-      testCase("typechecker/typechecker", "vize_typechecker t", "passed"),
-      testCase("typechecker/typechecker", "vize_typechecker::integration check::y", "failed"),
+      testCase("typechecker/core", "vize_typechecker t", "passed"),
+      testCase("typechecker/core", "vize_typechecker::integration check::y", "failed"),
     ],
   },
 ];
@@ -308,7 +308,7 @@ void test(
     const stale = {
       ...packets[1],
       attempt: 1,
-      cases: [testCase("typechecker/typechecker", "old", "failed")],
+      cases: [testCase("typechecker/core", "old", "failed")],
     };
     writePackets(directory, [packets[0], stale, packets[1]]);
     const created = fakeGitHub({
@@ -427,7 +427,7 @@ void test(
   inDirectory(async (directory) => {
     const failures = Array.from({ length: 2000 }, (_, index) =>
       testCase(
-        "typechecker/typechecker",
+        "typechecker/core",
         `vize_typechecker ${"case_".repeat(10)}${String(index).padStart(4, "0")}`,
         "failed",
       ),

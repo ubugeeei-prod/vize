@@ -1,10 +1,10 @@
 //! `vize build --declaration`, answered by the check command's declaration flow.
 
-use vize_compiler_command::DeclarationRequest;
-use vize_typechecker_command::CheckArgs;
+use vize_compiler_cli::DeclarationRequest;
+use vize_typechecker_cli::CheckArgs;
 
 pub(crate) fn emit(request: DeclarationRequest) {
-    vize_typechecker_command::runner::run_direct(&CheckArgs {
+    vize_typechecker_cli::runner::run_direct(&CheckArgs {
         patterns: request.patterns,
         config: request.config,
         no_config: request.no_config,

@@ -56,4 +56,4 @@ Lancez ensuite `vp run lint`.
 
 - [Règles Musea](../musea.md)
 - [Toutes les règles](../all.md)
-- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/musea/unique_variant_names.rs)
+- [Code source](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/musea/unique_variant_names.rs)

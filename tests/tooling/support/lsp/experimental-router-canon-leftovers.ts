@@ -18,7 +18,7 @@ export function assertCanonLeftoversGolden(
   const receiptBytes = fs.readFileSync(path.join(custody, "canon-leftovers-20261108.json"));
   assert.equal(
     createHash("sha256").update(receiptBytes).digest("hex"),
-    "aca79020c100fa4cb5d87c514a3a80a9c9501bd63825cdf068fcce33bc3c0b91",
+    "74b292da80745d5c660880b2924fc78fe46c13a4a79a566ba8e4c822c477868a",
   );
   const receipt = JSON.parse(receiptBytes.toString("utf8"));
   assert.equal(receipt.schema, "vize.experimental-router-canon-leftovers-transition.v1");

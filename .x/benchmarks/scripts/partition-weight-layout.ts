@@ -8,11 +8,11 @@ import { createHash } from "node:crypto";
 import { beforeRoleNames, recordedPath } from "../../support/role-move-source.ts";
 
 export const layoutBaseline = "09ff11b5a3440381d4f4558652885ec19520e4f1";
-export const oldBenchPath = "typechecker/typechecker/benches/partition_weight.rs";
-export const newBenchPath = "typechecker/typechecker/benches/partition_weight/main.rs";
+export const oldBenchPath = "typechecker/core/benches/partition_weight.rs";
+export const newBenchPath = "typechecker/core/benches/partition_weight/main.rs";
 export const conservedPaths = [
-  "typechecker/typechecker/benches/partition_weight/baseline.rs",
-  "typechecker/typechecker/benches/partition_weight/candidate.rs",
+  "typechecker/core/benches/partition_weight/baseline.rs",
+  "typechecker/core/benches/partition_weight/candidate.rs",
   ".x/benchmarks/scripts/partition-weight-kernel-control.ts",
 ] as const;
 type Bodies = { main: string; children: readonly string[] };
@@ -70,11 +70,7 @@ export function inspectPartitionBenchLayout() {
   assert.equal(existsSync(oldBenchPath), false, "obsolete crate root must disappear");
   const before = { main: original(oldBenchPath), children: conservedPaths.map(original) };
   const after = { main: actual(newBenchPath), children: conservedPaths.map(actual) };
-  const result = verifyPartitionBenchLayout(
-    before,
-    after,
-    actual("typechecker/typechecker/Cargo.toml"),
-  );
+  const result = verifyPartitionBenchLayout(before, after, actual("typechecker/core/Cargo.toml"));
   const sha = (body: string) => createHash("sha256").update(body).digest("hex");
   return {
     ...result,

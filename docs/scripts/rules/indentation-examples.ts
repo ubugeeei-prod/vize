@@ -5,7 +5,7 @@ import type { RuleExample, RuleMetadata } from "./types.ts";
 export const ruleIndentationExamples = [
   {
     name: "vue/no-deprecated-slot-attribute",
-    sourcePath: "linter/linter/src/rules/vue/no_deprecated_slot_attribute.rs",
+    sourcePath: "linter/core/src/rules/vue/no_deprecated_slot_attribute.rs",
     expected: {
       bad: {
         language: "vue",
@@ -17,12 +17,12 @@ export const ruleIndentationExamples = [
         source:
           "<template>\n  <Foo>\n    <template v-slot:header><h1>Title</h1></template>\n  </Foo>\n</template>",
       },
-      evidence: "linter/linter/src/rules/vue/no_deprecated_slot_attribute.rs",
+      evidence: "linter/core/src/rules/vue/no_deprecated_slot_attribute.rs",
     },
   },
   {
     name: "script/component-options-name-casing",
-    sourcePath: "linter/linter/src/rules/script/component_options_name_casing.rs",
+    sourcePath: "linter/core/src/rules/script/component_options_name_casing.rs",
     expected: {
       bad: {
         language: "vue",
@@ -32,12 +32,12 @@ export const ruleIndentationExamples = [
         language: "vue",
         source: '<script lang="ts">\nexport default {\n  components: { MyComponent }\n}\n</script>',
       },
-      evidence: "linter/linter/src/rules/script/component_options_name_casing.rs",
+      evidence: "linter/core/src/rules/script/component_options_name_casing.rs",
     },
   },
   {
     name: "petite-vue/valid-v-scope",
-    sourcePath: "linter/linter/src/rules/petite_vue/valid_v_scope.rs",
+    sourcePath: "linter/core/src/rules/petite_vue/valid_v_scope.rs",
     expected: {
       bad: {
         language: "html",
@@ -49,7 +49,7 @@ export const ruleIndentationExamples = [
         source:
           '<!doctype html>\n<html><body>\n<div v-scope></div>\n<div v-scope="{}"></div>\n<div v-scope="{ count: 0 }"></div>\n<div v-scope="({ count: 0 })"></div>\n<script src="https://unpkg.com/petite-vue" init></script>\n</body></html>',
       },
-      evidence: "linter/linter/src/rules/petite_vue/valid_v_scope.rs",
+      evidence: "linter/core/src/rules/petite_vue/valid_v_scope.rs",
     },
   },
   {

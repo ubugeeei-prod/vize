@@ -78,7 +78,7 @@ export const CONSUMERS: Scan.Consumer[] = [
     label: "Compiler",
     scope: "build command plus atelier compiler crates",
     entries: [
-      { crate: "vize_compiler_command" },
+      { crate: "vize_compiler_cli" },
       { crate: "vize_atelier_core" },
       { crate: "vize_compiler_vdom" },
       { crate: "vize_compiler_sfc" },
@@ -91,14 +91,14 @@ export const CONSUMERS: Scan.Consumer[] = [
     id: "linter",
     label: "Linter",
     scope: "lint command plus Patina rule engine",
-    entries: [{ crate: "vize_linter_command" }, { crate: "vize_linter" }],
+    entries: [{ crate: "vize_linter_cli" }, { crate: "vize_linter" }],
   },
   {
     id: "typechecker",
     label: "Typechecker",
     scope: "check command plus Canon, excluding dedicated content-mapper files",
     entries: [
-      { crate: "vize_typechecker_command" },
+      { crate: "vize_typechecker_cli" },
       { crate: "vize_typechecker" },
       { crate: "vize_typechecker_client" },
       { crate: "vize_typechecker_config" },
@@ -123,7 +123,7 @@ export const CONSUMERS: Scan.Consumer[] = [
     label: "Formatter",
     scope: "fmt command, Glyph formatter crate, and LSP format handler",
     entries: [
-      { crate: "vize_formatter_command" },
+      { crate: "vize_formatter_cli" },
       { crate: "vize_formatter" },
       { path: "language_tools/server/src/server/format.rs" },
     ],

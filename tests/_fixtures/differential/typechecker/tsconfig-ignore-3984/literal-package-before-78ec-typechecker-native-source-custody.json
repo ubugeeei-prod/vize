@@ -411,7 +411,7 @@
   "nativeProfile": "none",
   "originalInfrastructurePaths": [
     ".github/workflows/typechecker-native-phases.yml",
-    "typechecker/typechecker/examples/native_phase_projection.rs",
+    "typechecker/core/examples/native_phase_projection.rs",
     "docs/next/decisions/2026-09-27-level-restructure.md",
     "docs/next/decisions/2026-10-04-typechecker-native-phases.md",
     ".x/benchmarks/scripts/typechecker-native-phases.mjs",
@@ -425,7 +425,7 @@
   ],
   "allowedInfrastructurePaths": [
     ".github/workflows/typechecker-native-phases.yml",
-    "typechecker/typechecker/examples/native_phase_projection.rs",
+    "typechecker/core/examples/native_phase_projection.rs",
     "docs/next/decisions/2026-09-27-level-restructure.md",
     "docs/next/decisions/2026-10-04-typechecker-native-phases.md",
     ".x/benchmarks/scripts/typechecker-native-phases.mjs",
@@ -452,7 +452,7 @@
   "build": {
     "root": "/home/runner/_work/vize/vize",
     "projectionExample": {
-      "path": "typechecker/typechecker/examples/native_phase_projection.rs",
+      "path": "typechecker/core/examples/native_phase_projection.rs",
       "sourceSha256": "da081f82071c42b2b19bce5063f0ce6160407ff698eacf25e5ef8c2cbef467d2",
       "driverSha256": "da081f82071c42b2b19bce5063f0ce6160407ff698eacf25e5ef8c2cbef467d2"
     },

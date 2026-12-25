@@ -1,0 +1,13 @@
+---
+source: compiler/template/vapor/src/tests.rs
+expression: code.as_str()
+---
+import { child as _child, setClass as _setClass, on as _on, renderEffect as _renderEffect, template as _template } from 'vue';
+const t0 = _template("<div><button>x</button></div>", true)
+export function render(_ctx) {
+const n0 = t0()
+const n1 = _child(n0)
+_on(n1, "click", e => _ctx.onClick(e))
+_renderEffect(() => _setClass(n1, _ctx.cls))
+return n0
+}

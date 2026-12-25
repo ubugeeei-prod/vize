@@ -13,7 +13,7 @@ import {
 } from "../../.x/benchmarks/scripts/instruction-counts-suites.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const original = fs.readFileSync(path.join(root, "formatter/formatter/benches/formatter.rs"));
+const original = fs.readFileSync(path.join(root, "formatter/core/benches/formatter.rs"));
 const formatterIds = [
   "formatter_sfc_simple",
   "formatter_sfc_reuse",
@@ -40,7 +40,7 @@ void test("instruction inputs retain all three complete original formatter bench
   for (const [index, declaration] of declarations.entries()) {
     const expected = Buffer.from(declaration[2]);
     const actual = fs.readFileSync(
-      path.join(root, "formatter/formatter/benches/fixtures/formatter", copies[index]),
+      path.join(root, "formatter/core/benches/fixtures/formatter", copies[index]),
     );
     assert.equal(actual.length, sizes[index]);
     assert.deepEqual(actual, expected, `${declaration[1]} must retain leading/trailing bytes`);

@@ -17,10 +17,7 @@ const reference = createRequire(new URL("../../package.json", import.meta.url))(
 
 void test("native SFC sorting matches complete script output from the pinned Oxfmt", async () => {
   const fixture = fs.readFileSync(
-    new URL(
-      "../../../../formatter/formatter/tests/fixtures/sort-imports/UserCard.vue",
-      import.meta.url,
-    ),
+    new URL("../../../../formatter/core/tests/fixtures/sort-imports/UserCard.vue", import.meta.url),
     "utf8",
   );
   const controls: Array<[string, FormatOptionsNapi["sortImports"]]> = [

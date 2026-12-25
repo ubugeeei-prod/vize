@@ -3,7 +3,7 @@ import { execFile } from "node:child_process";
 import { test } from "node:test";
 import { promisify } from "node:util";
 import { toolingProgram } from "./support/program-path.ts";
-import { retainCapturedWorkerStderr } from "../../ui/ui/scripts/source-quality/lint-sfc.ts";
+import { retainCapturedWorkerStderr } from "../../ui/core/scripts/source-quality/lint-sfc.ts";
 
 test("unknown captured stderr stays whole without changing the returned object", async () => {
   const output = {

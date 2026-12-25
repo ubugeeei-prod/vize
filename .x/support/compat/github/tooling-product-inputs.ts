@@ -55,7 +55,7 @@ const readsNativeProducer = (reference: string): boolean => {
 const changesCliProducer = (file: string): boolean =>
   /^(?:Cargo\.(?:toml|lock)|rust-toolchain\.toml)$/u.test(file) ||
   /^(?:\.cargo|\.github|vendor)\//u.test(file) ||
-  (inRustRoots(file) && !/^ffi\/ffi(?:\/|$)/u.test(file)) ||
+  (inRustRoots(file) && !/^ffi\/core(?:\/|$)/u.test(file)) ||
   /^cli\/npm\/vize(?:\/|$)/u.test(file) ||
   /^tests\/fixtures\/typechecker\/undeclared-instance-globals-10617(?:\/|$)/u.test(file) ||
   /^\.x\/support\/compat\/github\/(?:source-cli[^/]*|plan-tooling-tests\.mjs|tooling-product-inputs\.ts)$/u.test(

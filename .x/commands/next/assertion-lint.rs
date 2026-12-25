@@ -600,32 +600,32 @@ const PRODUCT_ROOTS: &[&str] = &[
     "shared/carton",
     "shared/corsa",
     "shared/incremental",
-    "shared/shared_lib",
-    "shared/shared_lib_derive",
+    "shared/lib",
+    "shared/lib_derive",
     "compiler",
     "next",
     "semantic",
     "content_mapper/server",
     "content_mapper/typechecker",
     "typechecker/client",
-    "typechecker/command",
+    "typechecker/entry/cli",
     "typechecker/config",
     "typechecker/generator",
     "typechecker/input",
     "typechecker/projector",
     "typechecker/resolver",
     "typechecker/session",
-    "typechecker/typechecker",
-    "linter/command",
-    "linter/linter",
-    "formatter/command",
-    "formatter/formatter",
+    "typechecker/core",
+    "linter/entry/cli",
+    "linter/core",
+    "formatter/entry/cli",
+    "formatter/core",
     "language_tools/server",
-    "gallery/gallery",
-    "tui/tui",
-    "inspector/inspector",
+    "gallery/core",
+    "tui/core",
+    "inspector/core",
     "inspector/doctor",
-    "ffi/ffi",
+    "ffi/core",
     "cli/shared",
     "cli/vize",
 ];
@@ -633,7 +633,8 @@ const PRODUCT_ROOTS: &[&str] = &[
 /// Whether `rel` is a Rust file below `folder` of a product package.
 fn is_in_crate_folder(rel: &str, folder: &str) -> bool {
     let parts = rel.split('/').collect::<Vec<_>>();
-    let nested = parts.len() > 2 && parts[0] == "compiler" && parts[1] == "legacy";
+    // `compiler/template/parser` and `linter/entry/cli` lie one folder deeper than `linter/core`.
+    let nested = parts.len() > 2 && matches!(parts[1], "legacy" | "template" | "entry");
     let depth = if nested { 3 } else { 2 };
     parts.len() >= depth + 2
         && PRODUCT_ROOTS

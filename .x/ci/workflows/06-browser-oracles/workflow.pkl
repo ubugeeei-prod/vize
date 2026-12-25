@@ -5,13 +5,13 @@ name = "Level HTML content model"
 // Browser oracles: generated output and checker verdicts must agree with
 // Chromium.
 // - chromium-oracle (P4-11a): the checker's committed parser-family verdicts
-//   (linter/linter/tests/html_content_model/checker-verdicts.tsv, kept
+//   (linter/core/tests/html_content_model/checker-verdicts.tsv, kept
 //   current by `cargo test -p vize_linter --test integration html_content_model_differential::`
 //   in the Check workflow) must agree exactly with Chromium's HTML parser.
 //   Charter #36: the checker's walk and verdict rule are sound for every context
 //   a truncated chain describes. Creusot proves the shipped kernel for chains of
 //   every length in the Davinci Creusot workflow
-//   (linter/linter/src/html_content_model/creusot.rs).
+//   (linter/core/src/html_content_model/creusot.rs).
 // - special-text: L1 document packets against Chromium, native and legacy Rust.
 // - first-newline: leading newlines in pre/textarea at runtime.
 // - scoped-cascade: scoped CSS nesting specificity, cascade and pixels.
@@ -21,8 +21,8 @@ on {
   push {
     branches = List("main", "davinci")
     paths = new Listing {
-      "linter/linter/src/html_content_model/**"
-      "linter/linter/tests/html_content_model/**"
+      "linter/core/src/html_content_model/**"
+      "linter/core/tests/html_content_model/**"
       ".x/support/compat/next/html-content-model-oracle.ts"
       ".github/workflows/06-browser-oracles.yml"
       ".x/ci/workflows/06-browser-oracles/scripts/**"
@@ -36,18 +36,18 @@ on {
       ".github/workflows/06-browser-oracles.yml"
       "Cargo.lock"
       "Cargo.toml"
-      "compiler/parser/**"
-      "compiler/parser/src/parser/**"
-      "compiler/parser/tests/_fixtures/first_newline_parser_*"
-      "compiler/parser/tests/_fixtures/tokenizer_parser_*.bin"
+      "compiler/template/parser/**"
+      "compiler/template/parser/src/parser/**"
+      "compiler/template/parser/tests/_fixtures/first_newline_parser_*"
+      "compiler/template/parser/tests/_fixtures/tokenizer_parser_*.bin"
       "compiler/sfc/src/vite_plugin/css_scope.rs"
       "compiler/sfc/src/vite_plugin/css_scope/**"
       "compiler/sfc/tests/fixtures/scoped_nesting_specificity.json"
       "compiler/sfc/tests/scoped_nesting_specificity.rs"
-      "compiler/vapor/src/lower/element/template.rs"
-      "compiler/vapor/src/lower/element/template/**"
-      "compiler/ast/**"
-      "shared/shared_lib/**"
+      "compiler/template/vapor/src/lower/element/template.rs"
+      "compiler/template/vapor/src/lower/element/template/**"
+      "compiler/template/ast/**"
+      "shared/lib/**"
       "next/l1/**"
       "next/l1_to_l2/src/lower/**"
       "next/l1_to_l2/tests/pre_textarea_first_newline.rs"
@@ -113,10 +113,10 @@ jobs {
             - '.github/actions/install-playwright-browsers/**'
             - 'Cargo.lock'
             - 'Cargo.toml'
-            - 'shared/shared_lib/**'
+            - 'shared/lib/**'
             - 'next/l1/**'
-            - 'compiler/parser/**'
-            - 'compiler/ast/**'
+            - 'compiler/template/parser/**'
+            - 'compiler/template/ast/**'
             - 'package.json'
             - 'pnpm-lock.yaml'
             - 'tests/package.json'
@@ -131,11 +131,11 @@ jobs {
             - '.x/ci/workflows/06-browser-oracles/scripts/**'
             - '.x/ci/workflows/06-browser-oracles/jobs/**'
           first-newline:
-            - 'compiler/parser/src/parser/**'
-            - 'compiler/parser/tests/_fixtures/first_newline_parser_*'
-            - 'compiler/parser/tests/_fixtures/tokenizer_parser_*.bin'
-            - 'compiler/vapor/src/lower/element/template.rs'
-            - 'compiler/vapor/src/lower/element/template/**'
+            - 'compiler/template/parser/src/parser/**'
+            - 'compiler/template/parser/tests/_fixtures/first_newline_parser_*'
+            - 'compiler/template/parser/tests/_fixtures/tokenizer_parser_*.bin'
+            - 'compiler/template/vapor/src/lower/element/template.rs'
+            - 'compiler/template/vapor/src/lower/element/template/**'
             - 'next/l1_to_l2/src/lower/**'
             - 'next/l1_to_l2/tests/pre_textarea_first_newline.rs'
             - 'next/l1_to_l2/tests/text_pass.rs'

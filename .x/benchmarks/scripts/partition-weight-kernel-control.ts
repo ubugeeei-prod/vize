@@ -85,11 +85,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1]
   assert.equal(run.error, undefined);
   assert.equal(run.status, 0, run.stderr);
   const current = readFileSync(partitionSourcePath, "utf8"),
-    baseline = readFileSync("typechecker/typechecker/benches/partition_weight/baseline.rs", "utf8"),
-    candidate = readFileSync(
-      "typechecker/typechecker/benches/partition_weight/candidate.rs",
-      "utf8",
-    );
+    baseline = readFileSync("typechecker/core/benches/partition_weight/baseline.rs", "utf8"),
+    candidate = readFileSync("typechecker/core/benches/partition_weight/candidate.rs", "utf8");
   const receipt = verifyPartitionNormalKernels(run.stdout, current, baseline, candidate);
   assert.throws(() =>
     verifyPartitionNormalKernels(

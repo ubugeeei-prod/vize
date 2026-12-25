@@ -270,21 +270,21 @@ fn original_specs(
 ) -> Result<Vec<(String, String, String, String)>, String> {
     let pairs = [
         ("davinci_harness", ".x/benchmarks/crates/davinci_harness", "selfcheck"),
-        ("vize_parser", "compiler/parser", "davinci"),
-        ("vize_semantic", "semantic/semantic", "davinci"),
+        ("vize_parser", "compiler/template/parser", "davinci"),
+        ("vize_semantic", "semantic/core", "davinci"),
         ("vize_atelier_core", "compiler/legacy/atelier_core", "davinci"),
-        ("vize_compiler_vdom", "compiler/vdom", "davinci"),
-        ("vize_compiler_vapor", "compiler/vapor", "davinci"),
-        ("vize_compiler_ssr", "compiler/ssr", "davinci"),
+        ("vize_compiler_vdom", "compiler/template/vdom", "davinci"),
+        ("vize_compiler_vapor", "compiler/template/vapor", "davinci"),
+        ("vize_compiler_ssr", "compiler/template/ssr", "davinci"),
         ("vize_compiler_jsx", "compiler/jsx", "levels"),
-        ("vize_shared_lib", "shared/shared_lib", "pass_runtime"),
-        ("vize_shared_lib", "shared/shared_lib", "fact_runtime"),
+        ("vize_shared_lib", "shared/lib", "pass_runtime"),
+        ("vize_shared_lib", "shared/lib", "fact_runtime"),
         ("vize_ir_l1_to_l2", "next/l1_to_l2", "l1_to_l2_storage"),
-        ("vize_linter", "linter/linter", "davinci_markup"),
-        ("vize_linter", "linter/linter", "davinci_script_lint"),
-        ("vize_linter", "linter/linter", "davinci_plugin_batch"),
-        ("vize_gallery", "gallery/gallery", "davinci_art"),
-        ("vize_formatter", "formatter/formatter", "formatter_instructions"),
+        ("vize_linter", "linter/core", "davinci_markup"),
+        ("vize_linter", "linter/core", "davinci_script_lint"),
+        ("vize_linter", "linter/core", "davinci_plugin_batch"),
+        ("vize_gallery", "gallery/core", "davinci_art"),
+        ("vize_formatter", "formatter/core", "formatter_instructions"),
     ];
     let mut specs = Vec::new();
     for (pkg, folder, bench) in pairs {

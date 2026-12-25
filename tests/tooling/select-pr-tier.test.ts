@@ -8,7 +8,7 @@ const pr = (paths: string[], labels: string[] = []) =>
   selectPrTier({ eventName: "pull_request", paths, labels });
 
 test("the merge queue always runs the heavy lanes", () => {
-  for (const paths of [[], ["README.md"], ["typechecker/typechecker/src/lib.rs"]]) {
+  for (const paths of [[], ["README.md"], ["typechecker/core/src/lib.rs"]]) {
     assert.equal(selectPrTier({ eventName: "merge_group", paths, labels: [] }), "heavy");
     assert.equal(selectPrTier({ eventName: "merge_group", paths, labels: ["hotfix"] }), "heavy");
   }
@@ -17,8 +17,8 @@ test("the merge queue always runs the heavy lanes", () => {
 
 test("a PR runs affected checks and explicitly requests duplicate heavy qualification", () => {
   for (const path of [
-    "typechecker/typechecker/src/lib.rs",
-    "linter/linter/src/linter/engine/rule_sets.rs",
+    "typechecker/core/src/lib.rs",
+    "linter/core/src/linter/engine/rule_sets.rs",
     "next/l2/src/lib.rs",
     ".x/upstream/forks/lightningcss/src/lib.rs",
     "linter/adapters/oxlint/src/index.ts",
@@ -45,7 +45,7 @@ test("other PRs and hotfixes select the fast heavy-work tier", () => {
     "AGENTS.md",
     "tests/tooling/select-pr-tier.test.ts",
     ".x/support/ci/actions-cost-report.ts",
-    "ui/ui/src/button.vue",
+    "ui/core/src/button.vue",
     "language_tools/editors/vscode/package.json",
   ])
     assert.equal(pr([path]), "fast", path);

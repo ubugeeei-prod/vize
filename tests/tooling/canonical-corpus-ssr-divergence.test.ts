@@ -32,7 +32,7 @@ const context = {
   runAttempt: "2",
   runUrl: "https://github.com/ubugeeei-prod/vize/actions/runs/1234",
 };
-const root = "/home/runner/work/vize/vize/compiler/ssr/../..";
+const root = "/home/runner/work/vize/vize/compiler/template/ssr/../..";
 
 type Shard = { counter: number | null; lines?: string[] };
 
@@ -66,7 +66,7 @@ const divergent = ssrLog([
   {
     counter: 2,
     lines: [
-      "thread '<unnamed>' panicked at compiler/ssr/tests/davinci_ssr_corpus/production.rs:73:5:",
+      "thread '<unnamed>' panicked at compiler/template/ssr/tests/davinci_ssr_corpus/production.rs:73:5:",
       "production: 2 production SFC divergences:",
       `${root}/${fixtureB}/src/B.vue ["s4", "legacy.operation"]`,
       "--- selected",

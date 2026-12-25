@@ -1,7 +1,7 @@
 packages = new Listing {
   "playground"
   "cli/npm/vize"
-  "cli/npm/entries/*"
+  "cli/npm/entry/*"
   "ffi/*"
   "formatter/adapters/*"
   "gallery/*"
@@ -15,9 +15,9 @@ packages = new Listing {
   "shared/i18n/*"
   "tui/*"
   "typechecker/adapters/*"
-  "ui/compose/*"
+  "compose/*"
   "ui/lib/*"
-  "ui/ui"
+  "ui/core"
   "!gallery/adapters/vscode-art"
   "!language_tools/editors/vscode"
   "builders/vite/example"
@@ -34,7 +34,7 @@ packages = new Listing {
   "tests/tooling/tsrx-oracle"
   "tests/tooling/vue-setup-await-oracle"
   ".x/benchmarks/scripts"
-  "linter/linter/tests/fixtures/unsafe-template-binding/reports-8752-8755"
+  "linter/core/tests/fixtures/unsafe-template-binding/reports-8752-8755"
 }
 
 minimumReleaseAgeExclude = new Listing {

@@ -11,7 +11,7 @@ without reordering shipped output.
 
 The durable witnesses are:
 
-- [`davinci_s2_hoist_order.rs`](../../../../../compiler/vdom/tests/l2_hoist_order.rs)
+- [`davinci_s2_hoist_order.rs`](../../../../../compiler/template/vdom/tests/l2_hoist_order.rs)
   - pins the Ant Design row/column prop-order regression.
 - [`call_props.rs`](../../../../../next/l1_to_l2/src/emit/component/call_props.rs)
   - owns the nested component prop hoist decision.

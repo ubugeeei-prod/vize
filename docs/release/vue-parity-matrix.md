@@ -63,12 +63,12 @@ Verified-present Vue 2 pipe filters
 (`compiler/legacy/atelier_core/src/steps/legacy_filters.rs`): `{{ value \| capitalize }}` style
 filter chains are parsed (string and bracket literals are not split on `\|`) and the referenced
 filter names are surfaced on `RootNode::filters`
-(`compiler/ast/src/ast/nodes.rs`) for `_resolveFilter` asset emission. The whole module is
+(`compiler/template/ast/src/ast/nodes.rs`) for `_resolveFilter` asset emission. The whole module is
 `#[cfg(feature = "legacy")]`, so the field and code path do not exist in a default build.
 
 Verified-present script-side recognition: `Vue.extend({ ... })` (and a named `extend` import) is
 recognized as a component-options call alongside `defineComponent` / `export default {}`
-(`semantic/semantic/src/script_parser/process/options_api.rs`, `is_component_options_callee`),
+(`semantic/core/src/script_parser/process/options_api.rs`, `is_component_options_callee`),
 so Options-API template bindings resolve from a Vue 2 component object.
 
 Honest gaps:
@@ -83,19 +83,19 @@ Honest gaps:
 
 [petite-vue](https://github.com/vuejs/petite-vue) is supported as a **standalone HTML document**
 surface, not as a `.vue` SFC. A document is classified as petite-vue **structurally**
-(`shared/shared_lib/src/dialect.rs`, `detect_petite_vue_document`): a `<script src>` resolving to
+(`shared/lib/src/dialect.rs`, `detect_petite_vue_document`): a `<script src>` resolving to
 the petite-vue package, an ES import of it, or a `PetiteVue.createApp` global call. A comment merely
 mentioning "petite-vue" never flips the dialect, and lookalikes such as `petite-vuex` do not match.
 
 Verified-present surfaces:
 
-- **Document parse mode** — `compiler/parser/src/parser.rs` (`parse_document` /
+- **Document parse mode** — `compiler/template/parser/src/parser.rs` (`parse_document` /
   `Parser::new_document`) parses a whole HTML document and tolerates the leading
   `<!DOCTYPE html>` so directives (`v-scope`, `v-effect`, `@click`) on a real page are not rejected.
-- **`v-scope` binding modeling** — `semantic/semantic/src/drawer/helpers/v_scope.rs`
+- **`v-scope` binding modeling** — `semantic/core/src/drawer/helpers/v_scope.rs`
   (`extract_v_scope_bindings`) extracts the top-level keys of a `v-scope="{ ... }"` object literal
   and models them in the scope chain (as `v-slot`-kind scopes).
-- **Lint rules** — `linter/linter/src/rules/petite_vue/`:
+- **Lint rules** — `linter/core/src/rules/petite_vue/`:
   `no_unsupported_directive` flags Vue-3-only directives petite-vue does not support (its built-in
   set includes `v-scope`, `v-effect`, `v-if`/`v-else`/`v-else-if`, `v-for`, `v-show`, `v-html`,
   `v-text`, `v-model`, `v-bind`, `v-on`); `valid_v_scope` requires `v-scope` to bind a

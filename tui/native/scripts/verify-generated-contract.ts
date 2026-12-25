@@ -134,7 +134,7 @@ function buildGeneratedContract(packageDir: string, profile: string): string {
         "--profile",
         profile,
         "--manifest-path",
-        "../../tui/tui/Cargo.toml",
+        "../../tui/core/Cargo.toml",
         "-p",
         "vize_tui",
         "--features",

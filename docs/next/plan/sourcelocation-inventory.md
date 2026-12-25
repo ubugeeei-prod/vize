@@ -6,7 +6,7 @@
 # `SourceLocation` consumer inventory
 
 Every textual read of the relief `SourceLocation` members that
-`vize_carton::Span` (`shared/shared_lib/src/span.rs`) deleted —
+`vize_carton::Span` (`shared/lib/src/span.rs`) deleted —
 `source`, `start.line`, `start.column`, `end.line`, `end.column` —
 across every Rust package's `src`, plus the migration group each consumer moved to as
 relief nodes switched to two-u32 byte spans instead of owned
@@ -68,26 +68,26 @@ migrated sites:
 
 - `compiler/legacy/atelier_core/src/codegen/expression/generate.rs:72` — codegen reads `simple.content` directly; its retained
   expression text can differ from the original span after a transform
-- `semantic/semantic/src/drawer/template/components.rs:48` — croquis captures component/expression text into
+- `semantic/core/src/drawer/template/components.rs:48` — croquis captures component/expression text into
   analysis products
-- `linter/linter/src/rules/script/template_scan.rs:124` — lint rule matches against raw expression text
-- `compiler/vapor/src/steps/v_on.rs:47` — vapor transform re-wraps an expression from the covered
+- `linter/core/src/rules/script/template_scan.rs:124` — lint rule matches against raw expression text
+- `compiler/template/vapor/src/steps/v_on.rs:47` — vapor transform re-wraps an expression from the covered
   text (the owned copy the pre-span node stored is gone; see also group 3)
 
 ### Group 2 — line/column reads moved to offset-derived rendering (migrated by P1-4: 3 direct sites + 4 known-missed at P0-9, 0 remain)
 
 Line/column exist only at diagnostic- or LSP-rendering time under Davinci:
 derived from byte offsets via `vize_carton::line_index::LineIndex`
-(`shared/shared_lib/src/line_index.rs:32`) at the edge that needs them — exactly how the
+(`shared/lib/src/line_index.rs:32`) at the edge that needs them — exactly how the
 source-map `finish()` step and Patina's output layer already worked. The
 eagerly-stored `Position { line, column }` pairs deleted with the type.
 Where each read went:
 
-- `compiler/parser/src/parser/element/comment.rs:41` — the only production read seeded
+- `compiler/template/parser/src/parser/element/comment.rs:41` — the only production read seeded
   `parse_vize_directive` with the comment's start line, which that caller
   discards (only the directive kind survives); it now passes the constant
   line the retired tracking always reported
-- `compiler/ast/src/errors/render.rs:86` — the one output path that printed stored
+- `compiler/template/ast/src/errors/render.rs:86` — the one output path that printed stored
   line/column (the SFC gate / binding-boundary debug rendering) now derives
   display coordinates from the rendered source text via `LineIndex`. This
   keeps `SourceLocation` span-only while making multiline diagnostics point
@@ -97,7 +97,7 @@ Where each read went:
   / `internal_to_lsp_position` converted stored `Position`s to LSP
   positions; they had no callers and are deleted (regeneration asserts they
   stay gone)
-- `compiler/ast/src/relief/tests.rs:360` — relief tests that pinned the 1-indexed line/column
+- `compiler/template/ast/src/relief/tests.rs:360` — relief tests that pinned the 1-indexed line/column
   convention of stub locations now pin span offsets (the 1-based convention
   itself is a rendering-layer concern)
 
@@ -106,15 +106,15 @@ Where each read went:
 Structures whose entire job was carrying or converting the eager
 representation:
 
-- `compiler/ast/src/relief/core.rs` — the `Position` type itself
+- `compiler/template/ast/src/relief/core.rs` — the `Position` type itself
   is gone; `SourceLocation` is the 8-byte `{ span: Span }` (regeneration
   asserts `pub struct Position` stays gone from the module)
 - `compiler/jsx/src/span.rs:15` — `SpanMapper` no longer expands oxc byte spans into
   eager positions; `location()` is a direct offset carry-over and the
   `LineIndex` it built per module is deleted
-- `compiler/ast/src/relief/core.rs:96` — `STUB_LOCATION` / `SourceLocation::STUB` collapsed to
+- `compiler/template/ast/src/relief/core.rs:96` — `STUB_LOCATION` / `SourceLocation::STUB` collapsed to
   `Span::new(0, 0)`
-- `compiler/ast/src/relief/expressions.rs:33` — `SimpleExpressionNode` stored `content: String`
+- `compiler/template/ast/src/relief/expressions.rs:33` — `SimpleExpressionNode` stored `content: String`
   **and** `loc.source` duplicating it; since P1-3 the node keeps one span
   next to `content`, and every group-1 site that cloned `loc.source` to
-  build another node (e.g. `compiler/vapor/src/steps/v_on.rs:47`) slices on demand instead
+  build another node (e.g. `compiler/template/vapor/src/steps/v_on.rs:47`) slices on demand instead

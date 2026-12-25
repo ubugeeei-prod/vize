@@ -14,10 +14,10 @@ on {
       ".x/ci/workflows/11-docs-build/scripts/**"
       "docs/**"
       "!docs/next/decisions/**"
-      "ui/compose/core/examples/**"
-      "ui/ui/src/**/examples/**"
-      "ui/ui/scripts/generate-reference-docs.ts"
-      "ui/ui/scripts/reference-docs/**"
+      "compose/core/examples/**"
+      "ui/core/src/**/examples/**"
+      "ui/core/scripts/generate-reference-docs.ts"
+      "ui/core/scripts/reference-docs/**"
       "tests/tooling/docs-preview-readiness-browser.test.ts"
       "playground/**"
       "examples/vite-musea/**"
@@ -79,7 +79,7 @@ jobs {
       ci.use("./.github/actions/setup-rust-script")
       new Dynamic {
         name = "Install JS dependencies"
-        run = "node .x/support/github/vp-install.ts --filter './docs...' --filter './builders/vite...' --filter './cli/npm/vize...' --filter './ffi/node...' --filter './ui/ui...' --filter './ui/compose/core...'"
+        run = "node .x/support/github/vp-install.ts --filter './docs...' --filter './builders/vite...' --filter './cli/npm/vize...' --filter './ffi/node...' --filter './ui/core...' --filter './compose/core...'"
       }
       new Dynamic {
         name = "Build @vizejs/vite-plugin"

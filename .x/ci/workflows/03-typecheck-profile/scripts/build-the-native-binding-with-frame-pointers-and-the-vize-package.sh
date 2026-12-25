@@ -6,7 +6,7 @@ roles=(head)
 if [[ -n "$BASE_SHA" ]]; then roles+=(base); fi
 # Commits from before the role folders keep the packages under npm/ and crates/.
 layout() {
-  cli=cli/npm/vize binding=ffi/node manifest=ffi/ffi/Cargo.toml package=vize_ffi
+  cli=cli/npm/vize binding=ffi/node manifest=ffi/core/Cargo.toml package=vize_ffi
   if [[ -d "$RUNNER_TEMP/profile-$1/crates/vize_vitrine" ]]; then
     cli=npm/cli binding=npm/native manifest=crates/vize_vitrine/Cargo.toml package=vize_vitrine
   fi

@@ -59,7 +59,7 @@
       "authority": "Default happy-path preset, full help, complete JSON output and exit status."
     },
     {
-      "path": "linter/linter/src/output/json.rs",
+      "path": "linter/core/src/output/json.rs",
       "git_blob": "b91c9d7a73bc1bfb1618d25f4ec09344d45dd3e1",
       "sha256": "32937f0714c101c226814a2fe3c3a3ae7aadab54a289aafcbe84809b7f146fdc",
       "bytes": 2810,
@@ -67,7 +67,7 @@
       "authority": "Every serialized file and diagnostic field, severity encoding and no terminal LF."
     },
     {
-      "path": "linter/linter/src/output/shared.rs",
+      "path": "linter/core/src/output/shared.rs",
       "git_blob": "d2e6035accdb173b993e324b0f009d1defcc6538",
       "sha256": "5c41a5fb774e5acdeff210a2620abb727bdadcbcaafd0ae9ea0f35fd4b299e43",
       "bytes": 7473,
@@ -83,7 +83,7 @@
       "authority": "Both original globs enumerate all supplied Vue/TS source rows with relative paths."
     },
     {
-      "path": "linter/linter/src/rule/happy_path.rs",
+      "path": "linter/core/src/rule/happy_path.rs",
       "git_blob": "2995d91b810bcd47e04a8f13ce6e7ee7c6d845df",
       "sha256": "a067b0e7c336c273406ad4937d99068d044cb3b2256e32210039b267c68ce73c",
       "bytes": 7185,
@@ -91,7 +91,7 @@
       "authority": "Whole default lint pipeline remains enabled; no rule or output filtering."
     },
     {
-      "path": "linter/linter/src/diagnostic/types.rs",
+      "path": "linter/core/src/diagnostic/types.rs",
       "git_blob": "ee72cda3f3047fd84b22f34ac7d67e196e2d665a",
       "sha256": "a47ef156ff0078b7a4e873a68fc239550ff28ba1faa40ad0d665043cab45a040",
       "bytes": 8296,
@@ -99,7 +99,7 @@
       "authority": "Message prefix [vize:RULE]."
     },
     {
-      "path": "linter/linter/src/diagnostic/formatting.rs",
+      "path": "linter/core/src/diagnostic/formatting.rs",
       "git_blob": "24846603154c852ad326fc9848abfffa4fc7b239",
       "sha256": "42793dda2b251b2fa9048bce99280def9c3ca6c85eb60f32dd57c453a03fce82",
       "bytes": 7532,

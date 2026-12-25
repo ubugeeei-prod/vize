@@ -31205,7 +31205,7 @@
       "id": "crlf",
       "qualification": "unbound",
       "evidenceCandidates": [
-        "compiler/vapor/tests/patterned_template_recovery.rs",
+        "compiler/template/vapor/tests/patterned_template_recovery.rs",
         "cli/vize/tests/lsp_patterned_navigation_cli.rs"
       ]
     },

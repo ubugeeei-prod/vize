@@ -48,8 +48,8 @@ export interface ContractTable {
 export const contractTables: readonly ContractTable[] = [
   {
     producer: "vize_patina",
-    constructor: "linter/linter/src/rule_contracts.rs",
-    rows: "linter/linter/src/rule_contracts/table.rs",
+    constructor: "linter/core/src/rule_contracts.rs",
+    rows: "linter/core/src/rule_contracts/table.rs",
   },
 ];
 

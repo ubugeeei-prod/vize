@@ -9,8 +9,8 @@
     "scope": "Unchanged original module-doc input, executed as legacy SFC and native SFC explicit refusal; not synthetic framing or native credit."
   },
   "originalSnapshot": {
-    "path": "linter/linter/src/rules/vue/snapshots/vize_linter__rules__vue__no_deprecated_html_element_is__tests__reports_is_on_native_element.snap",
-    "sha256": "85ed6da4516aff8d6e5b0043b091c8578dabf668ea1b7d26be2dd0ac7be8d444"
+    "path": "linter/core/src/rules/vue/snapshots/vize_linter__rules__vue__no_deprecated_html_element_is__tests__reports_is_on_native_element.snap",
+    "sha256": "963850fe07da3fe25322bcf498f03e7b446be5d5f12059d866a5497c7a0b2ff0"
   },
   "rule": "vue/no-deprecated-html-element-is",
   "entry": "template",

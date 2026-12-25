@@ -33,9 +33,9 @@ plugin-project-facts = [
   "vize_semantic_project/observed-template-complexity",
 ]
 # Untimed source custody only; never enabled by default or in shipping builds.
-cache-custody = ["vize_typechecker/cache-custody", "vize_typechecker_command/cache-custody"]
+cache-custody = ["vize_typechecker/cache-custody", "vize_typechecker_cli/cache-custody"]
 default = ["glyph", "maestro"]
-glyph = ["dep:vize_formatter", "dep:vize_formatter_command", "vize_language_server?/glyph"]
+glyph = ["dep:vize_formatter", "dep:vize_formatter_cli", "vize_language_server?/glyph"]
 maestro = ["dep:vize_language_server"]
 profiling = [
   "vize_shared_lib/micro-profiling",
@@ -50,18 +50,18 @@ profiling = [
 legacy = [
   "vize_atelier_core/legacy",
   "vize_typechecker/legacy",
-  "vize_typechecker_command/legacy",
+  "vize_typechecker_cli/legacy",
   "vize_language_server?/legacy",
 ]
 
 [dependencies]
 # The commands that live with their area; this crate parses arguments and dispatches.
 vize_cli_shared.workspace = true
-vize_compiler_command.workspace = true
+vize_compiler_cli.workspace = true
 vize_content_mapper_server.workspace = true
-vize_formatter_command = { workspace = true, optional = true }
-vize_linter_command.workspace = true
-vize_typechecker_command.workspace = true
+vize_formatter_cli = { workspace = true, optional = true }
+vize_linter_cli.workspace = true
+vize_typechecker_cli.workspace = true
 vize_carton = { workspace = true, features = ["lint-glob"] }
 # Vize crates (re-exported for unified documentation)
 vize_shared_lib = { workspace = true }

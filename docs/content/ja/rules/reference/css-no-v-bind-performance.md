@@ -56,4 +56,4 @@ export default defineConfig({}).withVue({
 
 - [CSS ルール](../css.md)
 - [全ルール](../all.md)
-- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/css/no_v_bind_performance.rs)
+- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/css/no_v_bind_performance.rs)

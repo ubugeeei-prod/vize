@@ -14,7 +14,7 @@ import { installDom, vaporRuntime } from "./support/upstream/pattern-runtime.ts"
 const require = createRequire(import.meta.url);
 const { compileSfc } =
   require("../../ffi/node/index.js") as typeof import("../../ffi/node/index.js");
-const fromUi = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../ui/core/package.json", import.meta.url));
 const serverVue = pathToFileURL(fromUi.resolve("vue-vapor-runtime")).href;
 const serverRenderer = pathToFileURL(fromUi.resolve("vue-vapor-runtime/server-renderer")).href;
 

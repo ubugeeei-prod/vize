@@ -105,7 +105,7 @@
     "falsePositives": []
   },
   "historical": {
-    "path": "linter/linter/tests/fixtures/template-shadow-scopes/controls.json",
+    "path": "linter/core/tests/fixtures/template-shadow-scopes/controls.json",
     "sha256": "02dd836abcea881926df89a1ac848c05cadb4c8f9373d4a09de0dc078a7da0e1"
   },
   "originals": [

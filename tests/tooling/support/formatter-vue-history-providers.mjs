@@ -61,7 +61,7 @@ const pins = {
 // coherent Vue family. No store-path guesses, ancestor search, or installs.
 export async function createVueHistoryProviders(repositoryRoot) {
   const testsRequire = createRequire(path.join(repositoryRoot, "tests/package.json"));
-  const uiRequire = createRequire(path.join(repositoryRoot, "ui/ui/package.json"));
+  const uiRequire = createRequire(path.join(repositoryRoot, "ui/core/package.json"));
   const vueRequire = createRequire(uiRequire.resolve("vue"));
   const rendererRequire = createRequire(uiRequire.resolve("vue/server-renderer"));
   const providers = {

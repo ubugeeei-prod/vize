@@ -47,7 +47,7 @@ acceptance checks each rendered Japanese label and its destination at desktop an
 mobile widths. Device and permission examples expose host availability; their
 presence does not establish successful device access or granted-permission behavior.
 
-One hundred twenty-six complete SFCs in `ui/compose/core/examples/` demonstrate disclosure,
+One hundred twenty-six complete SFCs in `compose/core/examples/` demonstrate disclosure,
 bounded quantities, debounced local search, blur validation, undo/redo, and
 pagination, plus async results, interval/timeout controls, browser storage,
 media queries, document focus, form submission, multistep navigation, bounded

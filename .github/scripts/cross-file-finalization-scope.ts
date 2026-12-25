@@ -7,8 +7,8 @@ import { pathToFileURL } from "node:url";
 import { rustRoots } from "../../.x/support/repository-layout.ts";
 
 export const HISTORICAL_FINALIZATION_PATHS = [
-  "linter/command/src/cross_file.rs",
-  "ffi/ffi/src/wasm/cross_file.rs",
+  "linter/entry/cli/src/cross_file.rs",
+  "ffi/core/src/wasm/cross_file.rs",
   "semantic/project/benches/cross_file.rs",
 ] as const;
 

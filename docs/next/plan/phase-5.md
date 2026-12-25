@@ -44,13 +44,13 @@ Lanes own disjoint paths within this phase. Cross-phase: lane D must not edit ph
 | B    | P5-2, P5-3          | `davinci/vize_davinci/src/summary*`                                                 |
 | C    | P5-4a, P5-4b, P5-5  | `shared/incremental/`                                                               |
 | D    | P5-6a, P5-6b, P5-6c | `language_tools/server/src/ide/`, `language_tools/server/src/server/`               |
-| E    | P5-7                | `typechecker/typechecker/src/projection/reuse*`                                     |
+| E    | P5-7                | `typechecker/core/src/projection/reuse*`                                            |
 | F    | P5-8                | `typechecker/client/src/session_cache*`, `cli/vize/src/commands/check_server*`      |
 | G    | P5-9                | `.x/commands/next/incremental-equivalence*`, `.github/workflows/07-incremental.yml` |
 | H    | P5-10               | `next/l1_to_l2/src/partial*`, `tests/tooling/lsp-broken-file*`                      |
 | I    | P5-11a, P5-11b      | `.x/commands/next/resource-budgets*`, `tests/tooling/davinci-resource-budgets*`     |
 | J    | P5-12               | `tests/editor-conformance/`, `tests/tooling/editor-conformance*`                    |
-| K    | P5-13               | `ffi/ffi/src/napi/plugin_cache*`                                                    |
+| K    | P5-13               | `ffi/core/src/napi/plugin_cache*`                                                   |
 | X    | P5-14               | `docs/next/plan/phase-5-records/`                                                   |
 
 ## Critical path

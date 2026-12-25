@@ -21,20 +21,21 @@ gallery/*/dist/
 gallery/adapters/*/dist/
 inspector/*/dist/
 builders/*/dist/
+compose/*/dist/
 linter/adapters/*/dist/
 shared/i18n/*/dist/
 tui/*/dist/
 typechecker/adapters/*/dist/
 ui/*/dist/
-ui/*/*/dist/
+ui/lib/*/dist/
 # Source registries emitted into the @vizejs/ui and @vizejs/composable tarballs
-ui/ui/registry/
+ui/core/registry/
 ui/lib/*/registry/
 ui/lib/*/.registry-*/
-ui/ui/gallery/stories/
-ui/compose/core/registry/
-ui/compose/core/.conformance/
-ui/ui/.lib-pull-e2e-*/
+ui/core/gallery/stories/
+compose/core/registry/
+compose/core/.conformance/
+ui/core/.lib-pull-e2e-*/
 language_tools/editors/*/dist/
 builders/vite/wasm/
 language_tools/editors/vscode/.vscode-test/

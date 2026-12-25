@@ -75,7 +75,7 @@ jobs {
       ci.command("Install Pkl CLI", "npm install --global @pkl-community/pkl@0.27.2")
       new Dynamic {
         name = "Install product oracle dependencies"
-        run = "node .x/support/github/vp-install.ts --filter vize-workspace --filter './tests...' --filter './ui/ui...'"
+        run = "node .x/support/github/vp-install.ts --filter vize-workspace --filter './tests...' --filter './ui/core...'"
       }
       new Dynamic {
         name = "Hydrate pinned Element Plus fixture"

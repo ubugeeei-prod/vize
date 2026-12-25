@@ -11,7 +11,7 @@ import { pathToFileURL } from "node:url";
 import { installDom } from "./support/upstream/pattern-runtime.ts";
 
 const require = createRequire(import.meta.url);
-const requireFromUi = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
+const requireFromUi = createRequire(new URL("../../ui/core/package.json", import.meta.url));
 const supportedVaporRuntime = pathToFileURL(
   requireFromUi.resolve("vue-vapor-runtime-supported/dist/vue.runtime-with-vapor.esm-browser.js"),
 ).href;

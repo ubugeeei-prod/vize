@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import { test } from "node:test";
 import { targetCompilerVapor, vueVaporTargetVersion } from "./support/vue-vapor-release.mjs";
 
-const fromUi = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../ui/core/package.json", import.meta.url));
 const fromStableVue = createRequire(fromUi.resolve("vue/package.json"));
 const stableSfc = fromStableVue("@vue/compiler-sfc");
 

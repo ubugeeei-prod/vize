@@ -112,7 +112,7 @@
       "inputSha256": "06fea1388dc35732da2a2d7423593be5a47639c1efa5dc90ea96134663747dbf",
       "configurationSha256": "686f95aa6247c0d890133e2fff5787aa80cfed81ce9e858f938436003354d4cf",
       "snapshot": "crates/vize_patina/tests/snapshots/next_tick_history__valid-arrow-expression-return-script.snap",
-      "snapshotSha256": "e4b4af70a968540755ef7252ff482c2baeb3b7c985a7b8dd87ad08d18f623374"
+      "snapshotSha256": "b954720ca4485e9e9007b10b5289fa76053ffa0e05ad64b91697d862b2954c66"
     },
     {
       "id": "valid-arrow-expression-return-sfc",
@@ -120,7 +120,7 @@
       "inputSha256": "c48c484226c977c3a23bcb05c35ea3d8b8330fe792a9551a1922b70c31988082",
       "configurationSha256": "8993394f43c0740018e7d2073e1e9dc75b90a13615cb41c736644acfd7ae7ef4",
       "snapshot": "crates/vize_patina/tests/snapshots/next_tick_history__valid-arrow-expression-return-sfc.snap",
-      "snapshotSha256": "e995e89c9b6589358104f3282c15e02c98b3dc349ab1b7054d7f9385799b9766"
+      "snapshotSha256": "323745d285ed4396a1ae38681a62d5b3bff6ddaa23ae4d3c4ff47033be62d768"
     },
     {
       "id": "valid-parenthesized-arrow-expression-return-script",
@@ -128,7 +128,7 @@
       "inputSha256": "a07363337ad1e9fc9adbfe18db0ae086934f12b8e8d75850c0e63d76d971772e",
       "configurationSha256": "a2daedbd641be1c597974ff572a0474674677649ce338251f374200d9f9b4e97",
       "snapshot": "crates/vize_patina/tests/snapshots/next_tick_history__valid-parenthesized-arrow-expression-return-script.snap",
-      "snapshotSha256": "4daffb87c55487d14d3a2b670a68bec839115911e7429c645e4c835abd6ff7a3"
+      "snapshotSha256": "d2bd6b36c2d56ec1cf1c19d9475d607838ddecced2738b98be95b6614cb87c4b"
     },
     {
       "id": "valid-parenthesized-arrow-expression-return-sfc",
@@ -136,7 +136,7 @@
       "inputSha256": "a306dfe7dca6d3952602c50254fe177ae9103acf3e8627dcf537e772ddf06eb6",
       "configurationSha256": "104b65aeb71fd71e9bf2df7a608a446c0f7cf99cbc223f4cb8f11ebcf0756948",
       "snapshot": "crates/vize_patina/tests/snapshots/next_tick_history__valid-parenthesized-arrow-expression-return-sfc.snap",
-      "snapshotSha256": "18b5e9d0759d0a7d1f55f2b962b95d90ace3387184cd46a089355ebf6f7104b2"
+      "snapshotSha256": "24a8d5f83cb0a5d047d3f6a7aae057fd073ec22f0470b38d0680109eef7b3648"
     },
     {
       "id": "invalid-arrow-block-bare-call-script",

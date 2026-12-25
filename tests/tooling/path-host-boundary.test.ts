@@ -78,11 +78,11 @@ test("Maestro path and source IO compose without admitting extra source IO", () 
 
 test("regression hosts retain exact real canonicalizer boundaries", () => {
   for (const file of [
-    "typechecker/typechecker/src/batch/type_checker/tests/recent_issues/constructor_vue_return_consumer.rs",
+    "typechecker/core/src/batch/type_checker/tests/recent_issues/constructor_vue_return_consumer.rs",
     "typechecker/session/src/corsa_bridge/vue_document/build/tests/native_union.rs",
     "language_tools/server/src/server/native_requests/tests.rs",
     "language_tools/server/src/server/project_contexts/operation_admission_tests.rs",
-    "linter/linter/src/linter/corsa_session/probe/signature_owner_tests.rs",
+    "linter/core/src/linter/corsa_session/probe/signature_owner_tests.rs",
   ]) {
     const actual = read(file);
     const pathReference = /\bvize_carton::path\b/u;

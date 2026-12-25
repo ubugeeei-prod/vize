@@ -43,7 +43,7 @@ test("the incrementality workflow triggers on the resident tier and its keyers",
   const paths = workflow.on.push.paths;
   for (const required of [
     "shared/incremental/**",
-    "shared/shared_lib/**",
+    "shared/lib/**",
     "next/l2/**",
     "next/l1_to_l2/**",
     ".x/commands/next/incremental-equivalence/**",

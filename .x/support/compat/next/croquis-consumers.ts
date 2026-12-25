@@ -1,6 +1,6 @@
 // Croquis consumption matrix generator (Davinci P0-7).
 //
-// Enumerates the public analysis products of semantic/semantic
+// Enumerates the public analysis products of semantic/core
 // (the `pub` fields of the `Croquis` struct in src/croquis.rs, the
 // tracker/product types those fields reference, the types re-exported by
 // croquis.rs, and the crate-root `pub use` groups in src/lib.rs), then

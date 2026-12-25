@@ -20,7 +20,7 @@ const provenance = JSON.parse(read("provenance.json")) as {
 const fromBench = createRequire(
   new URL("../../.x/benchmarks/scripts/package.json", import.meta.url),
 );
-const fromUi = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../ui/core/package.json", import.meta.url));
 const fromVue = createRequire(fromUi.resolve("vue/package.json"));
 const vue = fromVue("vue");
 const compiler = fromVue("@vue/compiler-dom");

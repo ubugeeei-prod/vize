@@ -26,12 +26,12 @@ test("Davinci SSR compile path imports the L4 string-plan bridge", () => {
     assert.equal(dep.req, `=${workspacePackage(metadata, dependencyName).version}`);
   }
 
-  const compile = readRepoFile("compiler", "ssr", "src", "compile.rs");
-  const compileInner = readRepoFile("compiler", "ssr", "src", "compile", "inner.rs");
-  const bridge = readRepoFile("compiler", "ssr", "src", "l4.rs");
-  const source = readRepoFile("compiler", "ssr", "src", "l4", "source.rs");
-  const select = readRepoFile("compiler", "ssr", "src", "l4", "select.rs");
-  const plan = readRepoFile("compiler", "ssr", "src", "l4", "string_plan.rs");
+  const compile = readRepoFile("compiler", "template", "ssr", "src", "compile.rs");
+  const compileInner = readRepoFile("compiler", "template", "ssr", "src", "compile", "inner.rs");
+  const bridge = readRepoFile("compiler", "template", "ssr", "src", "l4.rs");
+  const source = readRepoFile("compiler", "template", "ssr", "src", "l4", "source.rs");
+  const select = readRepoFile("compiler", "template", "ssr", "src", "l4", "select.rs");
+  const plan = readRepoFile("compiler", "template", "ssr", "src", "l4", "string_plan.rs");
   assert.match(compile, /mod inner;/u);
   assert.match(compileInner, /l4::select_ssr_lane_captured\(/u);
   assert.match(compileInner, /SsrL4Selection::Emitted/u);
@@ -49,7 +49,7 @@ test("Davinci SSR compile path imports the L4 string-plan bridge", () => {
 });
 
 test("SSR L4 selection counters name every legacy reason", () => {
-  const bridge = readRepoFile("compiler", "ssr", "src", "l4.rs");
+  const bridge = readRepoFile("compiler", "template", "ssr", "src", "l4.rs");
   const reasons = /pub\(crate\) enum LegacyReason \{(?<body>[^}]*)\}/u.exec(bridge)?.groups?.body;
   assert.ok(reasons, "l4.rs must declare the LegacyReason enum");
   const variants = [...reasons.matchAll(/^\s+(?<name>[A-Z][A-Za-z]+),$/gmu)].map(
@@ -82,7 +82,7 @@ test("SSR L4 selection counters name every legacy reason", () => {
 });
 
 test("the SSR plan emitter never reads the legacy template AST", () => {
-  const emitRoot = path.join(repoRoot, "compiler", "ssr", "src", "l4");
+  const emitRoot = path.join(repoRoot, "compiler", "template", "ssr", "src", "l4");
   const files = [path.join(emitRoot, "emit.rs"), ...walkRustFiles(path.join(emitRoot, "emit"))];
   const legacyAst =
     /\b(?:TemplateChildNode|ElementNode|RootNode|PropNode|DirectiveNode|ExpressionNode|vize_ast|vize_parser)\b/u;

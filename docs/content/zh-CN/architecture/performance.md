@@ -66,7 +66,7 @@ Backend: native TypeScript engine ready at <code>/home/runner/&#95;work/vize/viz
 
 ### 零成本抽象
 
-Rust 的所有权模型消除了垃圾回收暂停。模板 AST 节点存放在每次编译一个的 arena（`vize_carton`）中，并从模板源码借用文本，因此节点是纯数据，自身不持有任何堆分配（`compiler/ast/src/relief/elements.rs`）。这意味着：
+Rust 的所有权模型消除了垃圾回收暂停。模板 AST 节点存放在每次编译一个的 arena（`vize_carton`）中，并从模板源码借用文本，因此节点是纯数据，自身不持有任何堆分配（`compiler/template/ast/src/relief/elements.rs`）。这意味着：
 
 - **无 GC 暂停** — 在基于 V8 的编译器中，垃圾回收可能导致不可预测的延迟尖峰。Vize 没有 GC 开销。
 - **无 JIT 预热** — V8 的 JIT 编译器需要时间来优化热路径。Vize 从第一条指令开始就全速运行。
@@ -74,10 +74,10 @@ Rust 的所有权模型消除了垃圾回收暂停。模板 AST 节点存放在�
 
 ### 原生多线程
 
-Vize 使用 [Rayon](https://docs.rs/rayon) 进行数据并行编译。每个 SFC 文件都独立编译，使工作负载天然并行；`compiler/command/src/runner.rs` 中的批处理驱动器将输入分发到线程池：
+Vize 使用 [Rayon](https://docs.rs/rayon) 进行数据并行编译。每个 SFC 文件都独立编译，使工作负载天然并行；`compiler/entry/cli/src/runner.rs` 中的批处理驱动器将输入分发到线程池：
 
 ```rust
-// compiler/command/src/runner.rs — 批处理驱动器
+// compiler/entry/cli/src/runner.rs — 批处理驱动器
 planned_inputs
     .par_iter()
     .map(|input| compile_file_with_profile(&input.source, compile_settings, &stats))
@@ -97,8 +97,8 @@ let allocator = vize_carton::pool::acquire();
 
 Rust 的结构体布局和枚举判别值都很紧凑。`vize_ast` 中的 AST 表示对缓存友好，减少了内存带宽瓶颈：
 
-- **单字节判别值** — `NodeType` 是带 27 个变体的 `#[repr(u8)]`（`compiler/ast/src/relief/core.rs`），因此节点的类别只占一个字节，而非堆分配的字符串。
-- **固定的节点大小** — 每个模板节点都带有 `const` 大小断言，因此让节点变大的字段会让构建失败，而不是让预算失守。`ElementNode` 为 104 字节，`SimpleExpressionNode` 为 88，`AttributeNode` 为 56，`TextNode` 为 24，`SourceLocation` 为 8（`compiler/ast/src/relief/{elements,expressions,control_flow,nodes}.rs`）。
+- **单字节判别值** — `NodeType` 是带 27 个变体的 `#[repr(u8)]`（`compiler/template/ast/src/relief/core.rs`），因此节点的类别只占一个字节，而非堆分配的字符串。
+- **固定的节点大小** — 每个模板节点都带有 `const` 大小断言，因此让节点变大的字段会让构建失败，而不是让预算失守。`ElementNode` 为 104 字节，`SimpleExpressionNode` 为 88，`AttributeNode` 为 56，`TextNode` 为 24，`SourceLocation` 为 8（`compiler/template/ast/src/relief/{elements,expressions,control_flow,nodes}.rs`）。
 - **无对象头** — 与携带原型链、属性映射和隐藏类指针的 JavaScript 对象不同，Rust 结构体是零开销的纯数据。
 
 ### 无运行时开销
@@ -109,19 +109,19 @@ Rust 的结构体布局和枚举判别值都很紧凑。`vize_ast` 中的 AST �
 
 ### Arena 分配
 
-`vize_carton::Allocator` 是用于 AST 节点的 bump 分配器，它封装了 [`oxc_allocator`](https://docs.rs/oxc_allocator)，使模板节点与保留的 JavaScript 表达式共享同一个 arena 和同一个生命周期（`shared/shared_lib/src/allocator.rs`）。这意味着：
+`vize_carton::Allocator` 是用于 AST 节点的 bump 分配器，它封装了 [`oxc_allocator`](https://docs.rs/oxc_allocator)，使模板节点与保留的 JavaScript 表达式共享同一个 arena 和同一个生命周期（`shared/lib/src/allocator.rs`）。这意味着：
 
 - **分配是 O(1)** — 只需把指针向前推进。没有空闲链表遍历，没有碎片管理。
-- **回收是 O(1) 并且被复用** — 编译结束时 arena 是被 `reset()` 而不是被丢弃：bump 指针回到块的起点，arena 回到每个工作线程各自的空闲列表（`shared/shared_lib/src/pool.rs`，每个工作线程最多保留 4 个空闲 arena）。下一个文件复用同一块内存，而不是向操作系统再要一份。
+- **回收是 O(1) 并且被复用** — 编译结束时 arena 是被 `reset()` 而不是被丢弃：bump 指针回到块的起点，arena 回到每个工作线程各自的空闲列表（`shared/lib/src/pool.rs`，每个工作线程最多保留 4 个空闲 arena）。下一个文件复用同一块内存，而不是向操作系统再要一份。
 - **内存局部性极佳** — 节点在内存中连续排布，最大化树遍历时的 L1/L2 缓存命中率。
 
-arena 中的值不得比它所属的那次编译活得更久。该契约由编译器强制（`reset` 接受 `&mut self`，池的守卫拥有自己的 arena），并且在调试构建中还有一个代际标记：若某个值在其 arena 被回收后仍被读取，就会 panic（`shared/shared_lib/src/allocator/generation.rs`）。
+arena 中的值不得比它所属的那次编译活得更久。该契约由编译器强制（`reset` 接受 `&mut self`，池的守卫拥有自己的 arena），并且在调试构建中还有一个代际标记：若某个值在其 arena 被回收后仍被读取，就会 panic（`shared/lib/src/allocator/generation.rs`）。
 
 AST 中没有任何类型实现 `Drop` —— arena 的容器类型会拒绝需要析构的载荷，因此这是编译错误，而不是一条约定。
 
 ### 单遍分词器
 
-`vize_parser` 的分词器是作用于 `&[u8]` 的面向字节的状态机（`compiler/parser/src/tokenizer.rs`）。它从不实体化 token：整个编译器里既没有 `Token` 类型，也没有 token 向量。相反，`tokenize()` 一次扫描到输入末尾，并把事件推送给由解析器实现的 `Callbacks` 接收器 —— 每个事件在产生时同步处理，两阶段设计所需的中间数组根本不存在。
+`vize_parser` 的分词器是作用于 `&[u8]` 的面向字节的状态机（`compiler/template/parser/src/tokenizer.rs`）。它从不实体化 token：整个编译器里既没有 `Token` 类型，也没有 token 向量。相反，`tokenize()` 一次扫描到输入末尾，并把事件推送给由解析器实现的 `Callbacks` 接收器 —— 每个事件在产生时同步处理，两阶段设计所需的中间数组根本不存在。
 
 请注意这是推送式的，而非惰性拉取：解析器不会请求 token，也无法中途停止该循环。
 
@@ -132,7 +132,7 @@ AST 中没有任何类型实现 `Drop` —— arena 的容器类型会拒绝需�
 - 重复出现的计算名称共享一次 arena 分配
 - 对已知名称的查找是编译期完美哈希，不涉及分配
 
-内联是回退路径，而不是常见情况。大多数名称根本不会被复制：标签名、属性名以及大部分表达式内容都是直接从模板源码借用的 `&'a str` 切片，因此常见路径不做任何分配（逐字段的策略记录在 `shared/shared_lib/src/interner.rs`）。
+内联是回退路径，而不是常见情况。大多数名称根本不会被复制：标签名、属性名以及大部分表达式内容都是直接从模板源码借用的 `&'a str` 切片，因此常见路径不做任何分配（逐字段的策略记录在 `shared/lib/src/interner.rs`）。
 
 原子就是普通的 `&'a str`，因此名称比较是内容比较，而非指针同一性比较。内联换来的是分配的节省和缓存局部性，它并不是 `==` 的快速路径。
 

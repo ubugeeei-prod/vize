@@ -1,15 +1,15 @@
 /** Exact filesystem reads at their actual host callers; no storage allowance. */
 export const sourceIoDirectReads: Record<string, number> = {
-  "compiler/command/src/runner/compile.rs": 3,
-  "compiler/command/src/runner/compile_stats.rs": 1,
-  "compiler/command/src/runner/preprocess.rs": 1,
-  "linter/command/src/cross_file.rs": 1,
-  "ffi/ffi/src/napi/sfc/batch.rs": 1,
+  "compiler/entry/cli/src/runner/compile.rs": 3,
+  "compiler/entry/cli/src/runner/compile_stats.rs": 1,
+  "compiler/entry/cli/src/runner/preprocess.rs": 1,
+  "linter/entry/cli/src/cross_file.rs": 1,
+  "ffi/core/src/napi/sfc/batch.rs": 1,
 };
 
 export const sourceIoAliasReads = [
-  "formatter/command/src/lib.rs",
-  "linter/command/src/read_source.rs",
+  "formatter/entry/cli/src/lib.rs",
+  "linter/entry/cli/src/read_source.rs",
   "language_tools/server/src/server/state/global_tag_names.rs",
 ];
 

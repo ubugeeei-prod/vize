@@ -4,7 +4,7 @@ import path from "node:path";
 import { isEntrypoint, repositoryRoot, runEntrypoint } from "../../support/command-runtime.ts";
 
 const lintRuleSnapshot =
-  "linter/linter/src/preset/snapshots/vize_linter__preset__tests__lint_preset_rule_membership.snap";
+  "linter/core/src/preset/snapshots/vize_linter__preset__tests__lint_preset_rule_membership.snap";
 const lintRuleTypes = "cli/npm/vize/src/types/rules.ts";
 
 export function snapshotJsonBody(snapshot: string): string {

@@ -9,7 +9,7 @@ touch compiler/legacy/atelier_core/src/codegen/element/block.rs \
   compiler/legacy/atelier_core/src/codegen/emit.rs \
   compiler/legacy/atelier_core/src/codegen/slots/detect.rs \
   compiler/legacy/atelier_core/src/codegen/slots/generate.rs \
-  compiler/vdom/tests/runtime_patch_flags.rs \
+  compiler/template/vdom/tests/runtime_patch_flags.rs \
   next/emitter/src/targets/dom/artifact/fragment.rs \
   next/emitter/src/targets/dom/artifact/vnode.rs \
   next/emitter/src/targets/dom/artifact/component.rs \

@@ -207,7 +207,7 @@ await test("the required report runs from its actual checkout closure without pr
       job: "Compiler",
       attempt: 1,
       cases: ["passed", "failed", "skipped"].map((outcome) => ({
-        path: "compiler/parser",
+        path: "compiler/template/parser",
         name: `${outcome} case`,
         outcome,
       })),
@@ -249,7 +249,7 @@ await test("the required report runs from its actual checkout closure without pr
               attempt: 1,
               cases: ["passed", gate === "failure" ? "failed" : "passed", "skipped"].map(
                 (outcome) => ({
-                  path: "compiler/parser",
+                  path: "compiler/template/parser",
                   name: `${outcome} case`,
                   outcome,
                 }),

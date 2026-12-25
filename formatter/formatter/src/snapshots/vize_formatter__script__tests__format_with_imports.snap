@@ -1,5 +1,0 @@
----
-source: formatter/formatter/src/script.rs
-expression: result.as_str()
----
-import { ref, computed } from "vue";

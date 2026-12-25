@@ -1,0 +1,14 @@
+---
+source: typechecker/core/src/batch/type_checker/tests.rs
+expression: relevant
+---
+[
+    (
+        "declaration",
+        "string",
+    ),
+    (
+        "initializer",
+        "any",
+    ),
+]

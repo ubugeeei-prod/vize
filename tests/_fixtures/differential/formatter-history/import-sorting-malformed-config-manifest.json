@@ -8,11 +8,11 @@
   "reference": "exact original named-law config literals; repository-authored whole streams/files; hosted execution required",
   "apiManifest": {
     "path": "tests/_fixtures/differential/formatter-history/import-sorting-manifest.json",
-    "sha256": "eb5d37173c6f1baab1175d99abdbc02b74d56584be2d39f76879a3a729d5fb5a"
+    "sha256": "1c038360719dd3ad8c76b8d7b1ffbf8e6b8a621bd110d993be66ffe295b12114"
   },
   "providerConfigManifest": {
     "path": "tests/_fixtures/differential/formatter-history/import-sorting-config-manifest.json",
-    "sha256": "48f8245e5138ebdcdacf064da2cd8d400ed4f47a29f0c5d62ff6724ed375e92a"
+    "sha256": "6ea7a011020bed858738d63aa5afeaf939a90db79c68000855cbcf314e299ae2"
   },
   "cases": [
     {

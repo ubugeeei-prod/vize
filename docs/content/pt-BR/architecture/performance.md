@@ -66,7 +66,7 @@ Backend: native TypeScript engine ready at <code>/home/runner/&#95;work/vize/viz
 
 ### Abstrações de custo zero
 
-O modelo de propriedade do Rust elimina pausas de coleta de lixo. Os nós da AST do template vivem em uma arena por compilação (`vize_carton`) e tomam emprestado seu texto do código-fonte do template, de modo que um nó é dado puro, sem alocações de heap próprias (`compiler/ast/src/relief/elements.rs`). Isso significa:
+O modelo de propriedade do Rust elimina pausas de coleta de lixo. Os nós da AST do template vivem em uma arena por compilação (`vize_carton`) e tomam emprestado seu texto do código-fonte do template, de modo que um nó é dado puro, sem alocações de heap próprias (`compiler/template/ast/src/relief/elements.rs`). Isso significa:
 
 - **Sem pausas de GC** — Em compiladores baseados em V8, a coleta de lixo pode causar picos imprevisíveis de latência. O Vize não tem overhead de GC.
 - **Sem aquecimento JIT** — O compilador JIT do V8 precisa de tempo para otimizar os caminhos quentes. O Vize roda em velocidade máxima desde a primeira instrução.
@@ -74,10 +74,10 @@ O modelo de propriedade do Rust elimina pausas de coleta de lixo. Os nós da AST
 
 ### Multithreading nativo
 
-O Vize usa [Rayon](https://docs.rs/rayon) para compilação paralela de dados. Cada arquivo SFC é compilado de forma independente, tornando a carga de trabalho trivialmente paralela, e o driver de lote em `compiler/command/src/runner.rs` distribui as entradas planejadas pelo pool:
+O Vize usa [Rayon](https://docs.rs/rayon) para compilação paralela de dados. Cada arquivo SFC é compilado de forma independente, tornando a carga de trabalho trivialmente paralela, e o driver de lote em `compiler/entry/cli/src/runner.rs` distribui as entradas planejadas pelo pool:
 
 ```rust
-// compiler/command/src/runner.rs — o driver de lote
+// compiler/entry/cli/src/runner.rs — o driver de lote
 planned_inputs
     .par_iter()
     .map(|input| compile_file_with_profile(&input.source, compile_settings, &stats))
@@ -97,8 +97,8 @@ A abordagem de roubo de trabalho significa que, se um arquivo for significativam
 
 O layout de structs e os discriminantes de enum do Rust são compactos. A representação da AST em `vize_ast` é amigável ao cache, reduzindo gargalos de largura de banda de memória:
 
-- **Discriminantes de um byte** — `NodeType` é um `#[repr(u8)]` com 27 variantes (`compiler/ast/src/relief/core.rs`), então o tipo de um nó custa um byte, não uma string alocada no heap.
-- **Tamanhos de nó fixados** — cada nó de template carrega uma asserção `const` de tamanho, de modo que um campo que faz o nó crescer quebra a build em vez do orçamento. `ElementNode` tem 104 bytes, `SimpleExpressionNode` 88, `AttributeNode` 56, `TextNode` 24 e `SourceLocation` 8 (`compiler/ast/src/relief/{elements,expressions,control_flow,nodes}.rs`).
+- **Discriminantes de um byte** — `NodeType` é um `#[repr(u8)]` com 27 variantes (`compiler/template/ast/src/relief/core.rs`), então o tipo de um nó custa um byte, não uma string alocada no heap.
+- **Tamanhos de nó fixados** — cada nó de template carrega uma asserção `const` de tamanho, de modo que um campo que faz o nó crescer quebra a build em vez do orçamento. `ElementNode` tem 104 bytes, `SimpleExpressionNode` 88, `AttributeNode` 56, `TextNode` 24 e `SourceLocation` 8 (`compiler/template/ast/src/relief/{elements,expressions,control_flow,nodes}.rs`).
 - **Sem cabeçalhos de objeto** — Ao contrário dos objetos JavaScript (que carregam cadeias de protótipos, mapas de propriedades e ponteiros de classe oculta), structs Rust são dados puros com overhead zero.
 
 ### Sem overhead de tempo de execução
@@ -109,19 +109,19 @@ Diferente dos compiladores baseados em JavaScript que rodam na V8, o Vize compil
 
 ### Alocação em Arena
 
-`vize_carton::Allocator` é um alocador de bump para nós da AST que encapsula o [`oxc_allocator`](https://docs.rs/oxc_allocator), de modo que os nós de template e as expressões JavaScript retidas compartilham uma arena e um tempo de vida (`shared/shared_lib/src/allocator.rs`). Isso significa:
+`vize_carton::Allocator` é um alocador de bump para nós da AST que encapsula o [`oxc_allocator`](https://docs.rs/oxc_allocator), de modo que os nós de template e as expressões JavaScript retidas compartilham uma arena e um tempo de vida (`shared/lib/src/allocator.rs`). Isso significa:
 
 - **A alocação é O(1)** — Basta avançar um ponteiro. Sem percorrer listas livres, sem gerenciamento de fragmentação.
-- **A recuperação é O(1) e reutilizada** — Ao fim de uma compilação a arena sofre `reset()`, não é descartada: o ponteiro de bump volta ao início do bloco e a arena retorna a uma lista livre por worker (`shared/shared_lib/src/pool.rs`, limitada a 4 arenas ociosas por worker). O arquivo seguinte reutiliza a mesma memória em vez de pedir mais ao sistema operacional.
+- **A recuperação é O(1) e reutilizada** — Ao fim de uma compilação a arena sofre `reset()`, não é descartada: o ponteiro de bump volta ao início do bloco e a arena retorna a uma lista livre por worker (`shared/lib/src/pool.rs`, limitada a 4 arenas ociosas por worker). O arquivo seguinte reutiliza a mesma memória em vez de pedir mais ao sistema operacional.
 - **A localidade de memória é excelente** — Os nós são empacotados de forma contígua na memória, maximizando os acertos de cache L1/L2 durante a travessia da árvore.
 
-Valores apoiados na arena não podem sobreviver à sua compilação. Esse contrato é imposto pelo compilador (`reset` recebe `&mut self`, e o guard do pool é dono da sua arena) e, em builds de depuração, por um carimbo de geração que causa panic se um valor for lido depois que sua arena foi reciclada (`shared/shared_lib/src/allocator/generation.rs`).
+Valores apoiados na arena não podem sobreviver à sua compilação. Esse contrato é imposto pelo compilador (`reset` recebe `&mut self`, e o guard do pool é dono da sua arena) e, em builds de depuração, por um carimbo de geração que causa panic se um valor for lido depois que sua arena foi reciclada (`shared/lib/src/allocator/generation.rs`).
 
 Nada na AST implementa `Drop` — os tipos de contêiner da arena rejeitam payloads que precisem ser destruídos, então isso é um erro de compilação, e não uma convenção.
 
 ### Tokenizador de passagem única
 
-O tokenizador do `vize_parser` é uma máquina de estados orientada a bytes sobre `&[u8]` (`compiler/parser/src/tokenizer.rs`). Ele nunca materializa um token: não existe tipo `Token` nem vetor de tokens em lugar algum do compilador. Em vez disso, `tokenize()` executa uma passagem até o fim da entrada e envia eventos a um receptor `Callbacks`, que o parser implementa — assim cada evento é tratado de forma síncrona conforme é produzido, e o array intermediário que um projeto de duas fases exigiria simplesmente nunca existe.
+O tokenizador do `vize_parser` é uma máquina de estados orientada a bytes sobre `&[u8]` (`compiler/template/parser/src/tokenizer.rs`). Ele nunca materializa um token: não existe tipo `Token` nem vetor de tokens em lugar algum do compilador. Em vez disso, `tokenize()` executa uma passagem até o fim da entrada e envia eventos a um receptor `Callbacks`, que o parser implementa — assim cada evento é tratado de forma síncrona conforme é produzido, e o array intermediário que um projeto de duas fases exigiria simplesmente nunca existe.
 
 Note que isso é baseado em push, não em uma leitura preguiçosa: o parser não pede tokens e não pode interromper o laço no meio.
 
@@ -132,7 +132,7 @@ Nomes que se repetem dentro de uma compilação — nomes de diretiva normalizad
 - Nomes computados repetidos compartilham uma única alocação na arena
 - As buscas por nomes bem conhecidos são um hash perfeito de tempo de compilação, sem alocação
 
-A internação é o caminho de fallback, não o caso comum. A maioria dos nomes nunca é copiada: um nome de tag, um nome de atributo e a maior parte do conteúdo de expressões são fatias `&'a str` emprestadas diretamente do código-fonte do template, então o caminho comum não aloca nada (`shared/shared_lib/src/interner.rs` documenta a política campo a campo).
+A internação é o caminho de fallback, não o caso comum. A maioria dos nomes nunca é copiada: um nome de tag, um nome de atributo e a maior parte do conteúdo de expressões são fatias `&'a str` emprestadas diretamente do código-fonte do template, então o caminho comum não aloca nada (`shared/lib/src/interner.rs` documenta a política campo a campo).
 
 Átomos são `&'a str` comuns, então comparações de nome são comparações de conteúdo, não de identidade de ponteiro. A internação compra economia de alocação e localidade de cache — ela não é um atalho rápido para `==`.
 

@@ -33,7 +33,7 @@
     },
     {
       "path": "scoped-css-v-bind.options.json",
-      "sha256": "42d0621316b2c90fa38db1c1aebe5c36827b8be549c391103f70680651e9c464",
+      "sha256": "70495218de18d3c829f5981f6032eb6979e134d0cfa5148e80fb12b87add7ce2",
       "sourcePath": "tests/_fixtures/differential/compiler/scoped-css-v-bind/fixture-options.json"
     },
     {

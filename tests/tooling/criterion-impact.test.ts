@@ -88,7 +88,7 @@ test("Criterion impact diff excludes base-only changes after the feature fork", 
 
 test("direct Criterion package changes select only their suite", () => {
   const result = selectCriterionSuites({
-    changedPaths: ["formatter/formatter/src/lib.rs"],
+    changedPaths: ["formatter/core/src/lib.rs"],
     metadata: metadata(),
     repoDir,
   });
@@ -126,7 +126,7 @@ test("Vapor source changes select the paired Davinci compile benchmark", () => {
     label: "Davinci Vapor native/retained pairs",
   });
   const result = selectCriterionSuites({
-    changedPaths: ["compiler/vapor/src/l3.rs"],
+    changedPaths: ["compiler/template/vapor/src/l3.rs"],
     metadata: metadata(),
     repoDir,
   });
@@ -271,7 +271,7 @@ test("hosted fallback smoke-runs Criterion infrastructure-only changes", () => {
       ".github/workflows/check.yml",
       ".github/workflows/03-criterion.yml",
       ".x/benchmarks/scripts/criterion-ab.ts",
-      "typechecker/typechecker/tests/tier_l_incremental/main.rs",
+      "typechecker/core/tests/tier_l_incremental/main.rs",
       "tests/tooling/criterion-baselines.test.ts",
     ],
     metadata: metadata(),

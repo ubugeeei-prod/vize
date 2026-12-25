@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 
 const worker = fileURLToPath(
   new URL(
-    "../../linter/linter/src/rules/ecosystem/tailwind/design_system/worker.js",
+    "../../linter/core/src/rules/ecosystem/tailwind/design_system/worker.js",
     import.meta.url,
   ),
 );

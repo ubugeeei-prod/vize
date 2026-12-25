@@ -10,7 +10,7 @@ on:
     paths:
       - .github/workflows/01-patina-document-phase.yml
       - .x/ci/workflows/01-patina-document-phase/**
-      - linter/linter/**
+      - linter/core/**
   workflow_dispatch: {}
 permissions:
   contents: read

@@ -54,7 +54,7 @@ for (const key of [
   "ShadowRoot",
 ])
   globalThis[key] = key === "window" ? window : window[key];
-const fromUi = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../../ui/core/package.json", import.meta.url));
 const fromVue = createRequire(fromUi.resolve("vue-vapor-runtime/package.json"));
 const fromPlugin = createRequire(fromUi.resolve("@vitejs/plugin-vue/package.json"));
 const { transformWithOxc } = await import(pathToFileURL(fromPlugin.resolve("vite")).href);

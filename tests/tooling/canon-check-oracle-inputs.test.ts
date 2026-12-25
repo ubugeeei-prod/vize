@@ -20,7 +20,7 @@ import {
 import { readRepoFile, root } from "./support/github-workflows.ts";
 
 const oracle = "tests/tooling/canon-upstream-diagnostics.test.ts";
-const checkSources = ["typechecker/command/src"];
+const checkSources = ["typechecker/entry/cli/src"];
 
 type Spec = string | { path?: string; workspace?: boolean };
 type Manifest = Record<string, unknown>;
@@ -67,7 +67,7 @@ test("the declared crates are exactly the workspace closure of the check command
       if (workspacePath(name)) used.add(name);
   assert.ok(used.has("vize_typechecker"), "the check command no longer names vize_typechecker");
   const pending = [
-    "typechecker/command",
+    "typechecker/entry/cli",
     ...[...used].map((name) => workspacePath(name) as string),
   ];
   const seen = new Set<string>();
@@ -103,7 +103,7 @@ test("every canon contract that spawns the CLI is scoped with a complete closure
 
 const checkPaths = [
   "typechecker/generator/src/virtual_ts/scope/component_events/listener_contract.rs",
-  "typechecker/command/src/runner.rs",
+  "typechecker/entry/cli/src/runner.rs",
   "cli/vize/src/main.rs",
   "cli/vize/Cargo.toml",
   "Cargo.lock",
@@ -115,11 +115,11 @@ const checkPaths = [
   ...canonCheckCrates.map((directory) => `${directory}/Cargo.toml`),
 ];
 const unrelatedCrates = [
-  "formatter/formatter/src/lib.rs",
-  "linter/linter/src/lib.rs",
+  "formatter/core/src/lib.rs",
+  "linter/core/src/lib.rs",
   "language_tools/server/src/lib.rs",
-  "gallery/gallery/src/lib.rs",
-  "ffi/ffi/src/lib.rs",
+  "gallery/core/src/lib.rs",
+  "ffi/core/src/lib.rs",
   "cli/vize/tests/cli.rs",
 ];
 

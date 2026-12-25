@@ -25,7 +25,7 @@
   "previousPreparedReferencePath": "tsx-syntax-edges.pre-helper-order.snap",
   "previousPreparedReferenceBytes": 2244,
   "previousPreparedReferenceSha256": "eab7233ef5b62b8d9c0686d1fd12460736850a2bc073faf0161c366cc111df3e",
-  "helperOrderSource": "compiler/vapor/src/generate/setup.rs",
+  "helperOrderSource": "compiler/template/vapor/src/generate/setup.rs",
   "helperOrderSourceSha256": "05ba25e0fed7fbe1b1f6dbcd91761c657fba6313ace101856f5a45bc0208560f",
   "helperOrderQualification": "Existing helper priority returns50 for both names and preserves the actual FxHashSet bucket order; only the independently authored two-helper literal is corrected to createKeyedFragment then setValue. Keep full old/current modules and fail every other difference.",
   "helperOrderFailure": {

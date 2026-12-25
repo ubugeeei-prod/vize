@@ -154,7 +154,7 @@ export function parseRuleDescriptions(source: string): Array<[string, string]> {
 /** Every lint rule's name and `RuleMeta`-family English description. */
 export function parseRules(): Map<string, string> {
   const rules = new Map<string, string>();
-  for (const file of rustFiles(path.join("linter", "linter", "src", "rules")).sort()) {
+  for (const file of rustFiles(path.join("linter", "core", "src", "rules")).sort()) {
     for (const [name, description] of parseRuleDescriptions(read(file)))
       rules.set(name, description);
   }
@@ -297,8 +297,8 @@ export interface CompilerCodes {
 
 /** `vize_ast::ErrorCode`: variants, `ALL`, `code()` and `message()`. */
 export function parseCompilerCodes(): CompilerCodes {
-  const errors = read("shared", "shared_lib", "src", "compiler_error.rs");
-  const codes = read("shared", "shared_lib", "src", "compiler_error", "codes.rs");
+  const errors = read("shared", "lib", "src", "compiler_error.rs");
+  const codes = read("shared", "lib", "src", "compiler_error", "codes.rs");
   const variants = [...block(errors, "pub enum ErrorCode").matchAll(/^\s*(\w+) = \d+,$/gmu)].map(
     (match) => match[1],
   );

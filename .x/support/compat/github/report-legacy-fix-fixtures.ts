@@ -95,8 +95,8 @@ export function legacyProducts(paths: readonly string[]): Product[] {
     // Insta snapshots beside unit tests are test expectations, not product source.
     if (!inRustRoots(path) || !/^[^/]+\/(?:[^/]+\/)+?src\//.test(path) || path.endsWith(".snap"))
       continue;
-    if (path.startsWith("formatter/formatter/")) products.add("formatter");
-    else if (path.startsWith("linter/linter/")) products.add("linter");
+    if (path.startsWith("formatter/core/")) products.add("formatter");
+    else if (path.startsWith("linter/core/")) products.add("linter");
     else if (typecheckerCrate.test(path)) products.add("typechecker");
     else if (path.startsWith("language_tools/server/")) products.add("lsp");
     else if (path.startsWith("compiler/")) {
@@ -320,7 +320,7 @@ function checkProduct(
         : { ids: [] as string[], sources: new Set<string>() };
     const productPaths =
       product === "linter"
-        ? paths.filter((path) => roleFolderPath(path).startsWith("linter/linter/src/"))
+        ? paths.filter((path) => roleFolderPath(path).startsWith("linter/core/src/"))
         : canonPaths;
     const batchRequired =
       product === "linter" || product === "typechecker"

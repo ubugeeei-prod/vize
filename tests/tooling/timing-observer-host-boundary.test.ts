@@ -24,9 +24,9 @@ test("only the existing normal host import is admitted", () => {
       );
   }
   for (const file of [
-    "shared/shared_lib/src/lib.rs",
-    "inspector/inspector/src/other.rs",
-    "inspector/inspector/src/inspector/stages/profile.rs",
+    "shared/lib/src/lib.rs",
+    "inspector/core/src/other.rs",
+    "inspector/core/src/inspector/stages/profile.rs",
   ])
     assert.match(withoutHostRuntimeReferences(hostImport, file), /\bvize_carton\b/u);
 });

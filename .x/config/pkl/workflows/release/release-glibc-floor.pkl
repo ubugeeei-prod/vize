@@ -14,7 +14,7 @@ on {
       "rust-toolchain.toml"
       ".cargo/**"
       "cli/vize/build.rs"
-      "ffi/ffi/build.rs"
+      "ffi/core/build.rs"
       "ffi/node/native-binding.js"
       "ffi/node/native-targets.js"
       ".github/actions/build-release-cli/**"

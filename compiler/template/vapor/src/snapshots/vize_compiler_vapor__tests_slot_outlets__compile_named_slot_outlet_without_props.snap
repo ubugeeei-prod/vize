@@ -1,0 +1,9 @@
+---
+source: compiler/template/vapor/src/tests_slot_outlets.rs
+expression: code.as_str()
+---
+import { createSlot as _createSlot } from 'vue';
+export function render(_ctx) {
+const n0 = _createSlot("head")
+return n0
+}

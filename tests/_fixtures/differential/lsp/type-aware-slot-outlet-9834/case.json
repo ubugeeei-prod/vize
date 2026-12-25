@@ -3,7 +3,7 @@
   "id": "lsp/regression/type-aware-slot-outlet-9834",
   "provenance": {
     "fixCommit": "29f4cd8b35496d766efe179572d9289abb7bde98",
-    "witnessPath": "linter/linter/src/linter/native_type_aware/unsafe_template_tests.rs",
+    "witnessPath": "linter/core/src/linter/native_type_aware/unsafe_template_tests.rs",
     "witnessTest": "slot_outlet_calls_and_object_literals_use_their_inferred_types",
     "inputOrigin": "single-line form of the issue 9834 minimal reproduction",
     "contractOrigin": "the focused Corsa regression owns lint acceptance; this row pins the same LSP input surface"

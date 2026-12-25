@@ -133,7 +133,7 @@ void test("only the two actual native build products may differ from clean sourc
   assertGeneratedNativeProducts(["ffi/node/index.js", "ffi/node/index.d.ts"]);
   for (const file of [
     "Cargo.lock",
-    "ffi/ffi/src/napi.rs",
+    "ffi/core/src/napi.rs",
     "ffi/node/scripts/build-ci.mjs",
     "ffi/node/other.js",
   ])

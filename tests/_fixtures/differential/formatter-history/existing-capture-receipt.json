@@ -51,7 +51,7 @@
       },
       "features": [],
       "testSource": {
-        "path": "formatter/formatter/tests/sfc_opaque_template_language.rs",
+        "path": "formatter/core/tests/sfc_opaque_template_language.rs",
         "sha256": "cc365353f2afedbdc7ce25d44bcc7502d3be466a4374c27209ca3051ecd73d53"
       },
       "executable": "/tmp/vize-formatter-history-target-20260927/debug/deps/sfc_opaque_template_language-833a80303d9c250d",
@@ -96,7 +96,7 @@
       },
       "features": [],
       "testSource": {
-        "path": "formatter/formatter/tests/sfc_empty_script_blocks.rs",
+        "path": "formatter/core/tests/sfc_empty_script_blocks.rs",
         "sha256": "77a2dcf8049ff8e4d4bdcd66e8f1806ce75c22c71becb07b60f5033170f6d6a8"
       },
       "executable": "/tmp/vize-formatter-history-target-20260927/debug/deps/sfc_empty_script_blocks-4ec9f67ab521f66e",
@@ -141,7 +141,7 @@
       },
       "features": [],
       "testSource": {
-        "path": "formatter/formatter/tests/sfc_style_order.rs",
+        "path": "formatter/core/tests/sfc_style_order.rs",
         "sha256": "90c0edbf5c4f2f829588b1534123e87ee6c09eef8730a03410e660165650e8c7"
       },
       "executable": "/tmp/vize-formatter-history-target-20260927/debug/deps/sfc_style_order-1485db61a7c49ef6",
@@ -186,7 +186,7 @@
       },
       "features": [],
       "testSource": {
-        "path": "formatter/formatter/tests/template_runtime_semantics.rs",
+        "path": "formatter/core/tests/template_runtime_semantics.rs",
         "sha256": "a76fe83befcecc19dad3e8d59da3e60eac811bd781c5c8309e02fd76e2e84a04"
       },
       "executable": "/tmp/vize-formatter-history-target-20260927/debug/deps/template_runtime_semantics-67c11625d74b303d",
@@ -231,7 +231,7 @@
       },
       "features": [],
       "testSource": {
-        "path": "formatter/formatter/tests/sfc_block_attributes.rs",
+        "path": "formatter/core/tests/sfc_block_attributes.rs",
         "sha256": "9653487de0dd89884bf99a7f8acbd56a2f6913df97dcc49854f809a3c38c1e4a"
       },
       "executable": "/tmp/vize-formatter-history-target-20260927/debug/deps/sfc_block_attributes-43e7b288cc43c3e5",

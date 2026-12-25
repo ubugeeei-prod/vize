@@ -106,7 +106,7 @@ test("nearby release gates, unknown helpers and shared source inputs remain cons
 
 test("mixed source changes retain every actual Rust, package and native consumer", () => {
   for (const path of [
-    "linter/linter/src/lib.rs",
+    "linter/core/src/lib.rs",
     "next/l1/src/lib.rs",
     "ffi/node/index.js",
     "tests/_fixtures/runtime.vue",

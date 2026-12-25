@@ -61,7 +61,7 @@ export function renderBaseline(files: FileCounts): string {
   return [...baselineHeader, ["path", ...counterNames].join("\t"), ...rows, ""].join("\n");
 }
 
-/** `compiler/parser/…` → `compiler/parser`; a root file is its own area. */
+/** `compiler/template/parser/…` → `compiler/template/parser`; a root file is its own area. */
 export function areaOf(path: string): string {
   const parts = path.split("/");
   return parts.length > 2 ? `${parts[0]}/${parts[1]}` : parts[0];

@@ -11,7 +11,7 @@
 //!
 //! Generate the HTML content-model fact table (Davinci P4-11a).
 //!
-//! `linter/linter/src/html_content_model/whatwg.tsv` is derived from
+//! `linter/core/src/html_content_model/whatwg.tsv` is derived from
 //! the pinned WHATWG snapshot excerpt in `…/html_content_model/whatwg/`:
 //! every row names the spec clause it projects, and every member comes out of
 //! the excerpt by a recipe below — no element list is typed by hand.
@@ -31,8 +31,8 @@ mod html_spec;
 mod recipes;
 mod sets;
 
-const TABLE: &str = "linter/linter/src/html_content_model/whatwg.tsv";
-const EXCERPT: &str = "linter/linter/src/html_content_model/whatwg";
+const TABLE: &str = "linter/core/src/html_content_model/whatwg.tsv";
+const EXCERPT: &str = "linter/core/src/html_content_model/whatwg";
 
 fn main() -> ExitCode {
     match run() {

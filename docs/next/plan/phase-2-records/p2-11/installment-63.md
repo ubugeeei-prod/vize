@@ -10,7 +10,7 @@ element, but it must not consume the surrounding authored ancestor's close.
 
 The durable witnesses are:
 
-- [`nested_interactive_recovery.rs`](../../../../../compiler/parser/tests/nested_interactive_recovery.rs)
+- [`nested_interactive_recovery.rs`](../../../../../compiler/template/parser/tests/nested_interactive_recovery.rs)
   - asserts same-named ancestors remain open until their authored end tag.
 - [`surface_fidelity.rs`](../../../../../next/l1/tests/surface_fidelity.rs)
   - pins the S1 close identity surface.

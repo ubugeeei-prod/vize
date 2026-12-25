@@ -3,7 +3,7 @@
 //! The ops keep the authored surface; the two normalizations here are
 //! the shipped **parser's**, mirrored byte-for-byte so the two lanes
 //! never differ on a spelling
-//! (`compiler/parser/src/parser/attribute.rs:267-340`):
+//! (`compiler/template/parser/src/parser/attribute.rs:267-340`):
 //!
 //! - **same-name shorthand** (Vue 3.4): a `v-bind` with a static
 //!   argument and no authored value reads as binding the camelized

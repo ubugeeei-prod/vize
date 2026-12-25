@@ -5,7 +5,7 @@ import { pathToFileURL } from "node:url";
 import { pluginVersion } from "./native-vapor-sfc-oracle.mjs";
 import { vueVaporBrowserRuntime, vueVaporVersion } from "./vue-vapor-release.mjs";
 
-const requireUi = createRequire(new URL("../../../ui/ui/package.json", import.meta.url));
+const requireUi = createRequire(new URL("../../../ui/core/package.json", import.meta.url));
 const { Window } = await import(requireUi.resolve("happy-dom"));
 const { transformSync } = requireUi("@babel/core");
 const window = new Window();

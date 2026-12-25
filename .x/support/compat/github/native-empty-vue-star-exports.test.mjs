@@ -8,7 +8,7 @@ import { lawArguments, validateArtifact, validateRun } from "./native-empty-vue-
 
 function fixture(run) {
   const root = mkdtempSync(join(os.tmpdir(), "empty-star-receipt-refusal-"));
-  const source = join(root, "typechecker/typechecker/tests/empty_vue_star_exports/main.rs");
+  const source = join(root, "typechecker/core/tests/empty_vue_star_exports/main.rs");
   mkdirSync(dirname(source), { recursive: true });
   writeFileSync(source, "// test-only receipt model; never compiled\n");
   const artifact = {
@@ -41,7 +41,7 @@ void test("receipt admission refuses missing native feature, wrong target and wr
 });
 void test("an executable from a foreign source file cannot lend source identity", () => {
   fixture((root, artifact) => {
-    const other = join(root, "typechecker/typechecker/tests/foreign.rs");
+    const other = join(root, "typechecker/core/tests/foreign.rs");
     writeFileSync(other, "// distinct source\n");
     assert.throws(() =>
       validateArtifact(root, { ...artifact, target: { ...artifact.target, src_path: other } }),

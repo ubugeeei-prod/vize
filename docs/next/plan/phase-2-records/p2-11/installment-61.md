@@ -13,7 +13,7 @@ The durable witnesses are:
 - [`davinci_dom_corpus.rs`](../../../../../next/l1_to_l2/tests/davinci_dom_corpus.rs)
   - asserts nested interactive recoveries are compared, while unrelated invalid
     end tags still block comparison and are reported.
-- [`nested_interactive_recovery.rs`](../../../../../compiler/vdom/tests/nested_interactive_recovery.rs)
+- [`nested_interactive_recovery.rs`](../../../../../compiler/template/vdom/tests/nested_interactive_recovery.rs)
   - pins the shipped DOM lane's recoverable-diagnostic behavior.
 
 This installment does not tick P2-11. The hydrated corpus evidence and

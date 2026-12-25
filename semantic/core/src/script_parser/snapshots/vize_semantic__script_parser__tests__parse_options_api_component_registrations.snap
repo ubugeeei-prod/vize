@@ -1,0 +1,9 @@
+---
+source: semantic/core/src/script_parser/tests.rs
+expression: output
+---
+=== Component Registrations ===
+FourStyle -> Style
+Basic -> Basic
+string-name -> Basic
+=== Invalid Exports ===

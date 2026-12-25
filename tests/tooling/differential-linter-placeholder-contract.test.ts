@@ -20,10 +20,7 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 void test("all four original placeholder wires remain whole; only direct explicit values are candidate native", () => {
   const originals: unknown = JSON.parse(
-    fs.readFileSync(
-      path.join(root, "linter/linter/tests/fixtures/lint-history/cases.json"),
-      "utf8",
-    ),
+    fs.readFileSync(path.join(root, "linter/core/tests/fixtures/lint-history/cases.json"), "utf8"),
   );
   assert(Array.isArray(originals));
   assert.deepEqual(

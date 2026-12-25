@@ -18,7 +18,7 @@ const corpusPath =
   "tests/_fixtures/differential/formatter-regressions/sequence-directive-indent-8023/manifest.json";
 const raw = fs.readFileSync(path.join(root, corpusPath));
 const corpus = JSON.parse(raw);
-const require = createRequire(path.join(root, "ui/ui/package.json"));
+const require = createRequire(path.join(root, "ui/core/package.json"));
 const compiler = require("vue/compiler-sfc");
 const vue = require("vue");
 

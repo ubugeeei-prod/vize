@@ -66,7 +66,7 @@ Backend: native TypeScript engine ready at <code>/home/runner/&#95;work/vize/viz
 
 ### Abstractions à coût zéro
 
-Le modèle de propriété de Rust élimine les pauses de ramasse-miettes. Les nœuds de l'AST du template vivent dans une arène propre à chaque compilation (`vize_carton`) et empruntent leur texte au code source du template : un nœud est donc de la donnée pure, sans allocation de tas qui lui appartienne (`compiler/ast/src/relief/elements.rs`). Cela signifie :
+Le modèle de propriété de Rust élimine les pauses de ramasse-miettes. Les nœuds de l'AST du template vivent dans une arène propre à chaque compilation (`vize_carton`) et empruntent leur texte au code source du template : un nœud est donc de la donnée pure, sans allocation de tas qui lui appartienne (`compiler/template/ast/src/relief/elements.rs`). Cela signifie :
 
 - **Pas de pauses GC** — Dans les compilateurs basés sur V8, le ramasse-miettes peut provoquer des pics de latence imprévisibles. Vize n'a aucun surcoût de GC.
 - **Pas de préchauffage JIT** — Le compilateur JIT de V8 a besoin de temps pour optimiser les chemins chauds. Vize fonctionne à pleine vitesse dès la première instruction.
@@ -74,10 +74,10 @@ Le modèle de propriété de Rust élimine les pauses de ramasse-miettes. Les n�
 
 ### Multi-threading natif
 
-Vize utilise [Rayon](https://docs.rs/rayon) pour la compilation parallèle de données. Chaque fichier SFC est compilé indépendamment, ce qui rend la charge de travail trivialement parallèle, et le pilote de lot dans `compiler/command/src/runner.rs` répartit les entrées planifiées sur le pool :
+Vize utilise [Rayon](https://docs.rs/rayon) pour la compilation parallèle de données. Chaque fichier SFC est compilé indépendamment, ce qui rend la charge de travail trivialement parallèle, et le pilote de lot dans `compiler/entry/cli/src/runner.rs` répartit les entrées planifiées sur le pool :
 
 ```rust
-// compiler/command/src/runner.rs — le pilote de lot
+// compiler/entry/cli/src/runner.rs — le pilote de lot
 planned_inputs
     .par_iter()
     .map(|input| compile_file_with_profile(&input.source, compile_settings, &stats))
@@ -97,8 +97,8 @@ L'approche par vol de travail signifie que si un fichier est nettement plus gros
 
 La disposition des structures et les discriminants d'énumération de Rust sont compacts. La représentation de l'AST dans `vize_ast` est favorable au cache, ce qui réduit les goulets d'étranglement de bande passante mémoire :
 
-- **Discriminants d'un octet** — `NodeType` est un `#[repr(u8)]` à 27 variantes (`compiler/ast/src/relief/core.rs`) : le type d'un nœud coûte un octet, et non une chaîne allouée sur le tas.
-- **Tailles de nœuds figées** — chaque nœud de template porte une assertion `const` sur sa taille, si bien qu'un champ qui fait grossir un nœud casse la compilation plutôt que le budget. `ElementNode` fait 104 octets, `SimpleExpressionNode` 88, `AttributeNode` 56, `TextNode` 24 et `SourceLocation` 8 (`compiler/ast/src/relief/{elements,expressions,control_flow,nodes}.rs`).
+- **Discriminants d'un octet** — `NodeType` est un `#[repr(u8)]` à 27 variantes (`compiler/template/ast/src/relief/core.rs`) : le type d'un nœud coûte un octet, et non une chaîne allouée sur le tas.
+- **Tailles de nœuds figées** — chaque nœud de template porte une assertion `const` sur sa taille, si bien qu'un champ qui fait grossir un nœud casse la compilation plutôt que le budget. `ElementNode` fait 104 octets, `SimpleExpressionNode` 88, `AttributeNode` 56, `TextNode` 24 et `SourceLocation` 8 (`compiler/template/ast/src/relief/{elements,expressions,control_flow,nodes}.rs`).
 - **Pas d'en-têtes d'objet** — Contrairement aux objets JavaScript (qui transportent des chaînes de prototypes, des tables de propriétés et des pointeurs de classe cachée), les structures Rust sont de la donnée pure, sans surcoût.
 
 ### Pas de surcoût d'exécution
@@ -109,19 +109,19 @@ Contrairement aux compilateurs basés sur JavaScript qui s'exécutent dans V8, V
 
 ### Allocation par arène
 
-`vize_carton::Allocator` est un allocateur à pointeur glissant pour les nœuds de l'AST : il enveloppe [`oxc_allocator`](https://docs.rs/oxc_allocator) afin que les nœuds de template et les expressions JavaScript retenues partagent une seule arène et une seule durée de vie (`shared/shared_lib/src/allocator.rs`). Cela signifie :
+`vize_carton::Allocator` est un allocateur à pointeur glissant pour les nœuds de l'AST : il enveloppe [`oxc_allocator`](https://docs.rs/oxc_allocator) afin que les nœuds de template et les expressions JavaScript retenues partagent une seule arène et une seule durée de vie (`shared/lib/src/allocator.rs`). Cela signifie :
 
 - **L'allocation est en O(1)** — Il suffit d'avancer un pointeur. Pas de parcours de liste libre, pas de gestion de fragmentation.
-- **La récupération est en O(1) et réutilisée** — À la fin d'une compilation, l'arène est remise à zéro par `reset()` et non détruite : le pointeur revient au début du bloc et l'arène retourne dans une liste libre propre au worker (`shared/shared_lib/src/pool.rs`, plafonnée à 4 arènes inactives par worker). Le fichier suivant réutilise la même mémoire au lieu d'en redemander au système.
+- **La récupération est en O(1) et réutilisée** — À la fin d'une compilation, l'arène est remise à zéro par `reset()` et non détruite : le pointeur revient au début du bloc et l'arène retourne dans une liste libre propre au worker (`shared/lib/src/pool.rs`, plafonnée à 4 arènes inactives par worker). Le fichier suivant réutilise la même mémoire au lieu d'en redemander au système.
 - **La localité mémoire est excellente** — Les nœuds sont tassés de façon contiguë en mémoire, ce qui maximise les succès de cache L1/L2 lors du parcours de l'arbre.
 
-Les valeurs adossées à l'arène ne peuvent pas survivre à leur compilation. Ce contrat est imposé par le compilateur (`reset` prend `&mut self`, et le garde du pool possède son arène) et, dans les builds de débogage, par un marqueur de génération qui panique si une valeur est lue après le recyclage de son arène (`shared/shared_lib/src/allocator/generation.rs`).
+Les valeurs adossées à l'arène ne peuvent pas survivre à leur compilation. Ce contrat est imposé par le compilateur (`reset` prend `&mut self`, et le garde du pool possède son arène) et, dans les builds de débogage, par un marqueur de génération qui panique si une valeur est lue après le recyclage de son arène (`shared/lib/src/allocator/generation.rs`).
 
 Rien dans l'AST n'implémente `Drop` — les types conteneurs de l'arène refusent les charges utiles nécessitant une destruction, ce qui en fait une erreur de compilation et non une convention.
 
 ### Tokeniseur en une passe
 
-Le tokeniseur de `vize_parser` est une machine à états orientée octets sur `&[u8]` (`compiler/parser/src/tokenizer.rs`). Il ne matérialise jamais de jeton : il n'existe ni type `Token` ni vecteur de jetons nulle part dans le compilateur. À la place, `tokenize()` effectue une passe jusqu'à la fin de l'entrée et pousse des événements vers un collecteur `Callbacks` que le parseur implémente — chaque événement est donc traité de façon synchrone au moment où il est produit, et le tableau intermédiaire qu'exigerait une conception en deux phases n'existe tout simplement pas.
+Le tokeniseur de `vize_parser` est une machine à états orientée octets sur `&[u8]` (`compiler/template/parser/src/tokenizer.rs`). Il ne matérialise jamais de jeton : il n'existe ni type `Token` ni vecteur de jetons nulle part dans le compilateur. À la place, `tokenize()` effectue une passe jusqu'à la fin de l'entrée et pousse des événements vers un collecteur `Callbacks` que le parseur implémente — chaque événement est donc traité de façon synchrone au moment où il est produit, et le tableau intermédiaire qu'exigerait une conception en deux phases n'existe tout simplement pas.
 
 Notez qu'il s'agit d'un fonctionnement par poussée, et non d'une lecture paresseuse : le parseur ne demande pas de jetons et ne peut pas interrompre la boucle en cours de route.
 
@@ -132,7 +132,7 @@ Les noms qui reviennent au sein d'une compilation — noms de directives normali
 - Les noms calculés répétés partagent une seule allocation dans l'arène
 - Les recherches de noms bien connus utilisent un hachage parfait calculé à la compilation, sans allocation
 
-L'internement est la solution de repli, pas le cas courant. La plupart des noms ne sont jamais copiés : un nom de balise, un nom d'attribut et l'essentiel du contenu des expressions sont des tranches `&'a str` empruntées directement au code source du template, si bien que le chemin courant n'alloue rien (`shared/shared_lib/src/interner.rs` documente la politique champ par champ).
+L'internement est la solution de repli, pas le cas courant. La plupart des noms ne sont jamais copiés : un nom de balise, un nom d'attribut et l'essentiel du contenu des expressions sont des tranches `&'a str` empruntées directement au code source du template, si bien que le chemin courant n'alloue rien (`shared/lib/src/interner.rs` documente la politique champ par champ).
 
 Les atomes sont de simples `&'a str` : les comparaisons de noms sont donc des comparaisons de contenu, et non d'identité de pointeur. L'internement apporte des économies d'allocation et de la localité de cache — ce n'est pas un raccourci pour `==`.
 

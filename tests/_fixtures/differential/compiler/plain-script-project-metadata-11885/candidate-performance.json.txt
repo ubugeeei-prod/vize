@@ -138,12 +138,12 @@
         "sha256": "826f690e9db1ed403de788439de7c67bc0663429b7b605c5b8eb146f3080696e"
       },
       "sourceFiles": {
-        "ffi/ffi/build.rs": "bcd576f81ae0b33db6ef1ac654aad3caef73cc5e43719f018c2f7135e169652a",
-        "ffi/ffi/src/napi.rs": "81f27cd23400dc313d44a5c43a6846856dd2b8c4f8264cbfdf55e2b150906ba5",
-        "ffi/ffi/src/napi/build_token.rs": "0cdaf04e89d33276e5be642fa3c5c55ccf714164aa525772690daa9b3b8e9d5e",
+        "ffi/core/build.rs": "bcd576f81ae0b33db6ef1ac654aad3caef73cc5e43719f018c2f7135e169652a",
+        "ffi/core/src/napi.rs": "81f27cd23400dc313d44a5c43a6846856dd2b8c4f8264cbfdf55e2b150906ba5",
+        "ffi/core/src/napi/build_token.rs": "0cdaf04e89d33276e5be642fa3c5c55ccf714164aa525772690daa9b3b8e9d5e",
         "ffi/node/scripts/native-build-environment.mjs": "1ad61fc2384fdc7151f258508d284ab5d678f7eb50e0c5856a1d9c0b8bb99fb6",
         "ffi/node/scripts/build-ci.mjs": "5e9bf50544adbd1e225f7864bb76ebf73f477eeae19000c74de15edcf3e0ada4",
-        "ffi/node/scripts/build-local.mts": "541ad1b028764ff924299dceff340063bc0e58eab5c6fa721644fed148cdb77f",
+        "ffi/node/scripts/build-local.mts": "522b3b51779a561ab1dcd67cd68cd0e9dbfd3fdade8231a39346c0215f254f48",
         "ffi/node/scripts/native-build-receipt.mjs": "fc85959d3608839982f31b5d5beb56e02ad147a3f60516193101980ca51915fa",
         "ffi/node/native-binding.js": "88a86f7d253bc4d08afb96d198feda5c8e0f4c1b5310ab1a3190ecc7a0eb46ba",
         "ffi/node/native-binding-identity.js": "77174fd3b02313bd0cdd9ba781e4a87f74b4e22c1d386cfef775aa3fd81e7039",

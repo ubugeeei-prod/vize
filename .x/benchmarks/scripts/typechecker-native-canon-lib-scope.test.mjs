@@ -49,8 +49,8 @@ for (const filter of canonLibFilters) {
   });
   await test(`new Cargo file and directory targets matching ${filter} are discovered`, () => {
     for (const file of [
-      "typechecker/typechecker/tests/new_case.rs",
-      "typechecker/typechecker/tests/new_case/main.rs",
+      "typechecker/core/tests/new_case.rs",
+      "typechecker/core/tests/new_case/main.rs",
     ]) {
       assert.throws(
         () => qualifyCanonLibScope(source({ [file]: `#[test] fn ${filter}() {}` })),
@@ -74,7 +74,7 @@ for (const filter of canonLibFilters) {
 }
 
 await test("literal external and inline module paths cannot hide matching registrations", () => {
-  const file = "typechecker/typechecker/tests/selected_child.rs";
+  const file = "typechecker/core/tests/selected_child.rs";
   const children = `#[test] fn ${canonLibFilters[0]}() {}`;
   assert.throws(
     () =>
@@ -91,7 +91,7 @@ await test("literal external and inline module paths cannot hide matching regist
       qualifyCanonLibScope(
         source({
           ...append(integration, "mod child;"),
-          "typechecker/typechecker/tests/child.rs": children,
+          "typechecker/core/tests/child.rs": children,
         }),
       ),
     /outside-library selected/u,
@@ -109,7 +109,7 @@ await test("platform branch union refuses a matching case even in an inactive wi
 });
 
 await test("Cargo-declared literal feature cfg retains ordinary integration targets", () => {
-  const file = "typechecker/typechecker/tests/declared_feature.rs";
+  const file = "typechecker/core/tests/declared_feature.rs";
   for (const feature of ["native", "future-registration"]) {
     const changes = {
       ...manifestChange(canonManifest, (m) => {
@@ -163,7 +163,7 @@ await test("feature and platform predicates union every registration without eva
 });
 
 await test("feature-gated external modules remain in the outside-library closure", () => {
-  const file = "typechecker/typechecker/tests/feature_child.rs";
+  const file = "typechecker/core/tests/feature_child.rs";
   assert.throws(
     () =>
       qualifyCanonLibScope(
@@ -257,8 +257,8 @@ await test("escaping, ambiguous and cyclic modules refuse the proof", () => {
     append(integration, '#[path = "../../vize/src/main.rs"] mod escaped;'),
     {
       ...append(integration, "mod ambiguous;"),
-      "typechecker/typechecker/tests/ambiguous.rs": "",
-      "typechecker/typechecker/tests/ambiguous/mod.rs": "",
+      "typechecker/core/tests/ambiguous.rs": "",
+      "typechecker/core/tests/ambiguous/mod.rs": "",
     },
     append(integration, '#[path = "ambient_declarations.rs"] mod cycle;'),
   ])
@@ -268,10 +268,9 @@ await test("escaping, ambiguous and cyclic modules refuse the proof", () => {
 await test("default non-mod files retain their owned directory for inline literal paths", () => {
   const changes = {
     ...append(integration, "mod carrier;"),
-    "typechecker/typechecker/tests/carrier.rs":
-      'mod inline { #[path = "selected.rs"] mod nested; }',
-    "typechecker/typechecker/tests/carrier/inline/selected.rs": `#[test] fn ${canonLibFilters[0]}() {}`,
-    "typechecker/typechecker/tests/inline/selected.rs": "",
+    "typechecker/core/tests/carrier.rs": 'mod inline { #[path = "selected.rs"] mod nested; }',
+    "typechecker/core/tests/carrier/inline/selected.rs": `#[test] fn ${canonLibFilters[0]}() {}`,
+    "typechecker/core/tests/inline/selected.rs": "",
   };
   assert.throws(() => qualifyCanonLibScope(source(changes)), /outside-library selected/u);
 });
@@ -279,15 +278,15 @@ await test("default non-mod files retain their owned directory for inline litera
 await test("path-included files use mod-rs sibling semantics rather than a decoy stem directory", () => {
   const changes = {
     ...append(integration, '#[path = "peer/child.rs"] mod carrier;'),
-    "typechecker/typechecker/tests/peer/child.rs": "mod selected;",
-    "typechecker/typechecker/tests/peer/selected.rs": `#[test] fn ${canonLibFilters[1]}() {}`,
-    "typechecker/typechecker/tests/peer/child/selected.rs": "",
+    "typechecker/core/tests/peer/child.rs": "mod selected;",
+    "typechecker/core/tests/peer/selected.rs": `#[test] fn ${canonLibFilters[1]}() {}`,
+    "typechecker/core/tests/peer/child/selected.rs": "",
   };
   assert.throws(() => qualifyCanonLibScope(source(changes)), /outside-library selected/u);
 });
 
 await test("explicit targets, custom harnesses, build generators and library redirects remain closed", () => {
-  const matching = "typechecker/typechecker/tests/explicit/case.rs";
+  const matching = "typechecker/core/tests/explicit/case.rs";
   assert.throws(
     () =>
       qualifyCanonLibScope(
@@ -316,15 +315,15 @@ await test("explicit targets, custom harnesses, build generators and library red
   ])
     assert.throws(() => qualifyCanonLibScope(source(manifestChange(canonManifest, mutate))));
   assert.throws(
-    () => qualifyCanonLibScope(source({ "typechecker/typechecker/build.rs": "fn main() {}" })),
+    () => qualifyCanonLibScope(source({ "typechecker/core/build.rs": "fn main() {}" })),
     /build script/u,
   );
-  const binary = "typechecker/typechecker/src/bin/future/main.rs";
+  const binary = "typechecker/core/src/bin/future/main.rs";
   assert.throws(
     () => qualifyCanonLibScope(source({ [binary]: `#[test] fn ${canonLibFilters[0]}() {}` })),
     /outside-library selected/u,
   );
-  const example = "typechecker/typechecker/examples/future.rs";
+  const example = "typechecker/core/examples/future.rs";
   assert.throws(
     () =>
       qualifyCanonLibScope(

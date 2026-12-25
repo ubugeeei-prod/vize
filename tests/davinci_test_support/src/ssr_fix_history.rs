@@ -10,52 +10,56 @@ use vize_shared_lib::Allocator;
 pub const CASES: &[(&str, &str)] = &[
     (
         "select-model",
-        include_str!("../../../compiler/ssr/tests/fixtures/fix-history/select-model.input.txt"),
+        include_str!(
+            "../../../compiler/template/ssr/tests/fixtures/fix-history/select-model.input.txt"
+        ),
     ),
     (
         "model-before-listener",
         include_str!(
-            "../../../compiler/ssr/tests/fixtures/fix-history/model-before-listener.input.txt"
+            "../../../compiler/template/ssr/tests/fixtures/fix-history/model-before-listener.input.txt"
         ),
     ),
     (
         "listener-before-model",
         include_str!(
-            "../../../compiler/ssr/tests/fixtures/fix-history/listener-before-model.input.txt"
+            "../../../compiler/template/ssr/tests/fixtures/fix-history/listener-before-model.input.txt"
         ),
     ),
     (
         "event-modifiers",
-        include_str!("../../../compiler/ssr/tests/fixtures/fix-history/event-modifiers.input.txt"),
+        include_str!(
+            "../../../compiler/template/ssr/tests/fixtures/fix-history/event-modifiers.input.txt"
+        ),
     ),
     (
         "event-spread-boundary",
         include_str!(
-            "../../../compiler/ssr/tests/fixtures/fix-history/event-spread-boundary.input.txt"
+            "../../../compiler/template/ssr/tests/fixtures/fix-history/event-spread-boundary.input.txt"
         ),
     ),
     (
         "event-dynamic-key-boundary",
         include_str!(
-            "../../../compiler/ssr/tests/fixtures/fix-history/event-dynamic-key-boundary.input.txt"
+            "../../../compiler/template/ssr/tests/fixtures/fix-history/event-dynamic-key-boundary.input.txt"
         ),
     ),
     (
         "keyed-slot-conditional",
         include_str!(
-            "../../../compiler/ssr/tests/fixtures/fix-history/keyed-slot-conditional.input.txt"
+            "../../../compiler/template/ssr/tests/fixtures/fix-history/keyed-slot-conditional.input.txt"
         ),
     ),
     (
         "keyed-slot-single-element",
         include_str!(
-            "../../../compiler/ssr/tests/fixtures/fix-history/keyed-slot-single-element.input.txt"
+            "../../../compiler/template/ssr/tests/fixtures/fix-history/keyed-slot-single-element.input.txt"
         ),
     ),
     (
         "keyed-slot-fallback",
         include_str!(
-            "../../../compiler/ssr/tests/fixtures/fix-history/keyed-slot-fallback.input.txt"
+            "../../../compiler/template/ssr/tests/fixtures/fix-history/keyed-slot-fallback.input.txt"
         ),
     ),
 ];

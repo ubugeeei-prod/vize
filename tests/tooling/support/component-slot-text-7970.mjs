@@ -45,7 +45,7 @@ for (const name of [
   "SVGElement",
 ])
   globalThis[name] = name === "window" ? window : window[name];
-const fromUi = createRequire(new URL("ui/ui/package.json", root));
+const fromUi = createRequire(new URL("ui/core/package.json", root));
 const compiler = fromUi("vue/compiler-sfc");
 const fromSfc = createRequire(fromUi.resolve("@vue/compiler-sfc/package.json"));
 const codec = createRequire(fromSfc.resolve("magic-string/package.json"))(

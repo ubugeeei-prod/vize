@@ -3,7 +3,7 @@
   "actualMain": "b41811e3b33676f68a0843a693c9ed4898f2e86a",
   "paths": [
     {
-      "path": "formatter/formatter/src/style.rs",
+      "path": "formatter/core/src/style.rs",
       "sourceArtifactSHA256": "42f4d9b0e90359faeab4f3e26fa3c3370f44681e191966e0d447f411478fb335",
       "actualMainSHA256": "42f4d9b0e90359faeab4f3e26fa3c3370f44681e191966e0d447f411478fb335",
       "byteIdentical": true
@@ -15,43 +15,43 @@
       "byteIdentical": true
     },
     {
-      "path": "formatter/formatter/src/style/color.rs",
+      "path": "formatter/core/src/style/color.rs",
       "sourceArtifactSHA256": "3a6b44de5b572937f9d1140cfb04b6dd31f6c458dae19ea2d3f12190a5dbd31b",
       "actualMainSHA256": "3a6b44de5b572937f9d1140cfb04b6dd31f6c458dae19ea2d3f12190a5dbd31b",
       "byteIdentical": true
     },
     {
-      "path": "formatter/formatter/src/formatter/style_block.rs",
+      "path": "formatter/core/src/formatter/style_block.rs",
       "sourceArtifactSHA256": "4e91e8d57e5e183ae5f9befe0b0d512810a9f1ec1c5e3b9331ec2bb6b19c4477",
       "actualMainSHA256": "4e91e8d57e5e183ae5f9befe0b0d512810a9f1ec1c5e3b9331ec2bb6b19c4477",
       "byteIdentical": true
     },
     {
-      "path": "ffi/ffi/src/napi/format.rs",
+      "path": "ffi/core/src/napi/format.rs",
       "sourceArtifactSHA256": "0c21ebeab3cf20a3245b37e548699c23de53798fa3ea198588a8970cb2d7fc69",
       "actualMainSHA256": "0c21ebeab3cf20a3245b37e548699c23de53798fa3ea198588a8970cb2d7fc69",
       "byteIdentical": true
     },
     {
-      "path": "ffi/ffi/src/napi/sfc/css.rs",
+      "path": "ffi/core/src/napi/sfc/css.rs",
       "sourceArtifactSHA256": "803bd72da2142bd81a51f791e591ca24b28767e8ab38780185dc3c3de6557093",
       "actualMainSHA256": "803bd72da2142bd81a51f791e591ca24b28767e8ab38780185dc3c3de6557093",
       "byteIdentical": true
     },
     {
-      "path": "ffi/ffi/src/napi/lint.rs",
+      "path": "ffi/core/src/napi/lint.rs",
       "sourceArtifactSHA256": "ac9fad1e967b1c6b58cece4a51341cee1559cd5c0cb72f144b3d1fb577408a8f",
       "actualMainSHA256": "ac9fad1e967b1c6b58cece4a51341cee1559cd5c0cb72f144b3d1fb577408a8f",
       "byteIdentical": true
     },
     {
-      "path": "linter/linter/src/rules/css.rs",
+      "path": "linter/core/src/rules/css.rs",
       "sourceArtifactSHA256": "2ef4a1692fac24e0f9cbe0b0f7757173e65e19c142741c4d2111b5d3aaaaab6a",
       "actualMainSHA256": "2ef4a1692fac24e0f9cbe0b0f7757173e65e19c142741c4d2111b5d3aaaaab6a",
       "byteIdentical": true
     },
     {
-      "path": "linter/linter/src/rules/a11y/no_redundant_roles.rs",
+      "path": "linter/core/src/rules/a11y/no_redundant_roles.rs",
       "sourceArtifactSHA256": "6124fbcee66c0e4800248132de36e8da163ef0066739fa5ce2117a7afe08090c",
       "actualMainSHA256": "6124fbcee66c0e4800248132de36e8da163ef0066739fa5ce2117a7afe08090c",
       "byteIdentical": true

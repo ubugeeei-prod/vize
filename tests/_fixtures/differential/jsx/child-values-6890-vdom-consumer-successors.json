@@ -30,9 +30,9 @@
       "headRelevantSourceEquality": [
         "compiler/jsx",
         "compiler/legacy/atelier_core",
-        "compiler/ast",
+        "compiler/template/ast",
         "davinci",
-        "ffi/ffi",
+        "ffi/core",
         "builders/rspack",
         "npm/native/src",
         ".x/config/vite-plus/tested-package-groups.ts"
@@ -165,13 +165,13 @@
   ],
   "historicalLiterals": [
     {
-      "path": "ffi/ffi/src/napi/jsx/tests.rs",
+      "path": "ffi/core/src/napi/jsx/tests.rs",
       "function": "jsx_compile_result_includes_runtime_helper_preamble",
       "binding": "historical_text_child_module",
       "literalSha256": "ab536465955004389d06ed757ea1e4ae09bf9cddf1cc44f8ddf27fd2cc945336"
     },
     {
-      "path": "ffi/ffi/src/napi/jsx/tests.rs",
+      "path": "ffi/core/src/napi/jsx/tests.rs",
       "function": "jsx_compile_result_wraps_block_body_setup_state",
       "binding": "historical_text_child_module",
       "literalSha256": "79a4acc4f011cea3bfcd6e80d4e2a1add8def919e7a3c1e0ba35534a794ba73c"

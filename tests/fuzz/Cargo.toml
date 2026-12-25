@@ -22,13 +22,13 @@ libfuzzer-sys = "0.4"
 oxc_allocator = { version = "=0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f" }
 oxc_parser = { version = "=0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f" }
 oxc_span = { version = "=0.142.0", git = "https://github.com/oxc-project/oxc", rev = "fc702c1fa9f0412d06ec6908b58cd395b826cf7f" }
-vize_parser = { path = "../../compiler/parser" }
+vize_parser = { path = "../../compiler/template/parser" }
 vize_atelier_core = { path = "../../compiler/legacy/atelier_core" }
 vize_compiler_sfc = { path = "../../compiler/sfc", default-features = false, features = ["native"] }
-vize_compiler_vdom = { path = "../../compiler/vdom" }
-vize_semantic = { path = "../../semantic/semantic" }
-vize_inspector = { path = "../../inspector/inspector" }
-vize_shared_lib = { path = "../../shared/shared_lib" }
+vize_compiler_vdom = { path = "../../compiler/template/vdom" }
+vize_semantic = { path = "../../semantic/core" }
+vize_inspector = { path = "../../inspector/core" }
+vize_shared_lib = { path = "../../shared/lib" }
 vize_ir_l1 = { path = "../../next/l1" }
 vize_ir_l1_to_l2 = { path = "../../next/l1_to_l2" }
 vize_ir_l2 = { path = "../../next/l2" }

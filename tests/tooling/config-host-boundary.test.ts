@@ -29,7 +29,7 @@ test("all Rust callers retire the old L0 matcher path", () => {
     assert.doesNotMatch(source(file), /\bvize_shared_lib\s*::\s*config\s*::\s*matcher\b/u, file);
   }
   assert.match(
-    source("linter/command/src/collect.rs"),
+    source("linter/entry/cli/src/collect.rs"),
     /vize_cli_shared::lint_plan::matcher::absolute_path\(config_dir, &cwd\)/u,
   );
 });
@@ -226,7 +226,7 @@ test("one private snapshot facade exposes only the seven reviewed Carton host AP
     "language_tools/server/src/server/state/project_contexts.rs",
     "language_tools/server/src/server/state/project_contexts/registry.rs",
     "language_tools/server/src/server/state/project_contexts/references.rs",
-    "shared/shared_lib/src/config.rs",
+    "shared/lib/src/config.rs",
     "next/l1/src/config.rs",
     `${file}.other`,
   ];

@@ -143,13 +143,11 @@ fn original_cli_and_binding_fix_history_publishes_identical_editor_packets_and_b
     for (rule, fixture) in [
         (
             "vue/no-boolean-attr-value",
-            include_str!("../../../../linter/linter/tests/fixtures/issue-7905/cases.json"),
+            include_str!("../../../../linter/core/tests/fixtures/issue-7905/cases.json"),
         ),
         (
             "vue/v-slot-style",
-            include_str!(
-                "../../../../linter/linter/tests/fixtures/issue-7905-slot-style/cases.json"
-            ),
+            include_str!("../../../../linter/core/tests/fixtures/issue-7905-slot-style/cases.json"),
         ),
     ] {
         let linter = Linter::with_preset(LintPreset::Incremental)

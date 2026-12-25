@@ -10,7 +10,7 @@ const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../
 const lintRuleSnapshotPath = path.join(
   repoRoot,
   "linter",
-  "linter",
+  "core",
   "src",
   "preset",
   "snapshots",

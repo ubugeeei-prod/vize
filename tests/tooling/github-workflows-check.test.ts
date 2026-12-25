@@ -210,12 +210,12 @@ test("check workflow builds local native bindings before JS checks", () => {
   assert.match(checkJsJob, /setup-js-check-runtime/);
   assert.doesNotMatch(checkJsJob, /build:packages/);
   assert.match(buildJob, /vp run --filter '\.\/ffi\/node' build:ci/);
-  assert.match(buildJob, /vp run --filter '\.\/ui\/ui' check/);
+  assert.match(buildJob, /vp run --filter '\.\/ui\/core' check/);
   assert.ok(
     buildJob.indexOf("build:ci") < buildJob.indexOf("check:conformance"),
     "composable renderer conformance needs the locally built native binding",
   );
-  assert.match(buildJob, /vp run --filter '\.\/ui\/compose\/core' check:conformance/);
+  assert.match(buildJob, /vp run --filter '\.\/compose\/core' check:conformance/);
   assert.ok(
     buildJob.indexOf("uses: ./.github/actions/setup-rust-script") <
       buildJob.indexOf("run: vp run --workspace-root build:packages"),

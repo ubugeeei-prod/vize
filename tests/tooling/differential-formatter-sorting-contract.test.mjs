@@ -124,7 +124,7 @@ void test("sorting history rejects altered API, options, complete probes and sou
 void test("sorting options reuse the real merge execution and keep pure contracts in PR selection", () => {
   const execution = "tests/tooling/differential-formatter-api-execution.test.mjs";
   const contract = "tests/tooling/differential-formatter-sorting-contract.test.mjs";
-  const changed = ["formatter/formatter/examples/formatter_observe.rs"];
+  const changed = ["formatter/core/examples/formatter_observe.rs"];
   const ordinary = planToolingTests(changed, { cwd: root });
   assert(ordinary.tests.includes(contract));
   assert(!ordinary.tests.includes(execution));

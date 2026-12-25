@@ -1,5 +1,0 @@
----
-source: formatter/formatter/src/template.rs
-expression: result.as_str()
----
-{{ count }}

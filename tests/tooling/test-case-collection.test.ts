@@ -417,7 +417,7 @@ void test(
     writeFileSync(
       vpCli,
       readToolingProgram("commands/test-case-collection/report-vitest.js.in", {
-        TEST_FILE: JSON.stringify(path.join(directory, "ui/ui/src/one.test.ts")),
+        TEST_FILE: JSON.stringify(path.join(directory, "ui/core/src/one.test.ts")),
       }),
     );
     writeFileSync(
@@ -481,7 +481,7 @@ void test(
         ["a.test.ts", "a.test.ts › fails", "failed"],
         ["a.test.ts", "a.test.ts › passes", "passed"],
         ["b.test.ts", "b.test.ts › passes", "passed"],
-        ["ui/ui/src/one.test.ts", "ui/ui/src/one.test.ts › renders", "passed"],
+        ["ui/core/src/one.test.ts", "ui/core/src/one.test.ts › renders", "passed"],
       ],
     );
   }),

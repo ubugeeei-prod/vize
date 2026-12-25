@@ -6,7 +6,7 @@
 
 ## Oracle
 
-Each decision is a heading `### Snn — Title` (`S` and two digits). Its fixture pair is `formatter/formatter/tests/style_spec/Snn/{input,output}.vue`. `output.vue` is the whole file under **default options**, already obeying every rule, not a partial diff of the rule it illustrates. `input.vue` is legal Vue and differs only by the decision that rule names, as far as that can be done in one document.
+Each decision is a heading `### Snn — Title` (`S` and two digits). Its fixture pair is `formatter/core/tests/style_spec/Snn/{input,output}.vue`. `output.vue` is the whole file under **default options**, already obeying every rule, not a partial diff of the rule it illustrates. `input.vue` is legal Vue and differs only by the decision that rule names, as far as that can be done in one document.
 
 `node --test tests/tooling/davinci-style-spec.test.ts` is the bijection: every heading has both files, every pair has one heading, and an injected orphan pair fails. It does not run the formatter. P4-12b's `cargo test -p vize_formatter --test style_spec` will require `format(input) == output` and `format(output) == output`, and TS-5 (idempotence, parse-preservation, lint-agreement, pug) stays in force. Lint-agreement allows a finding's count to shrink and forbids it to grow.
 

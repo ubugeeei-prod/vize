@@ -15,7 +15,7 @@ The durable witnesses are:
 
 - [`dynamic_bind_on_argument.rs`](../../../../../compiler/legacy/atelier_core/tests/dynamic_bind_on_argument.rs)
   - pins shipped DOM codegen against Vue-compatible dynamic argument prefixing.
-- [`davinci_s2_dynamic_bind_keys.rs`](../../../../../compiler/vdom/tests/l2_dynamic_bind_keys.rs)
+- [`davinci_s2_dynamic_bind_keys.rs`](../../../../../compiler/template/vdom/tests/l2_dynamic_bind_keys.rs)
   - keeps S2 dynamic bind keys byte-identical to the shipped DOM lane.
 - [`emit_dynamic_on_keys.rs`](../../../../../next/l1_to_l2/tests/emit_dynamic_on_keys.rs)
   - keeps S2 dynamic `v-on` keys on the shipped helper shape, including

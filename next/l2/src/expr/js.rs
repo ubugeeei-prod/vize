@@ -5,7 +5,7 @@
 //! A `JsExpr` exists iff its `source` parses as **one complete
 //! TS-dialect expression covering the whole text** (only trailing
 //! whitespace and closed block comments may remain). The rule is the same one
-//! `compiler/parser/src/parser/expression.rs` applies at template
+//! `compiler/template/parser/src/parser/expression.rs` applies at template
 //! parse - a retained AST that does not cover its text would lie to every
 //! consumer - and [`JsExpr::parse_in`] is its second and last home,
 //! with two callers: the **folio load path**, where the owned page's

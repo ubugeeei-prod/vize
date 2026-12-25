@@ -20,10 +20,14 @@ triggerPaths:
   - "/.x/benchmarks/scripts/package.json"
   - "/docs/package.json"
   - "/docs/pnpm-lock.yaml"
+  - /builders/**/package.json
+  - /builders/**/Cargo.toml
   - /cli/**/package.json
   - /cli/**/Cargo.toml
   - /compiler/**/package.json
   - /compiler/**/Cargo.toml
+  - /compose/**/package.json
+  - /compose/**/Cargo.toml
   - /ffi/**/package.json
   - /ffi/**/Cargo.toml
   - /formatter/**/package.json
@@ -32,8 +36,6 @@ triggerPaths:
   - /gallery/**/Cargo.toml
   - /inspector/**/package.json
   - /inspector/**/Cargo.toml
-  - /builders/**/package.json
-  - /builders/**/Cargo.toml
   - /language_tools/**/package.json
   - /language_tools/**/Cargo.toml
   - /linter/**/package.json

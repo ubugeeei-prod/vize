@@ -17,7 +17,7 @@ retained. These five rules still have bounded witnesses, not exhaustive semantic
 [no-unused-vars oracle](../../../tests/tooling/patina-no-unused-vars-oracle.test.ts);
 it filters findings and keeps message/range projections, not whole envelopes.
 **T2** is the offline provider-attributed tuple corpus in
-[multiple-root tests](../../../linter/linter/src/rules/vue/no_multiple_template_root/tests.rs).
+[multiple-root tests](../../../linter/core/src/rules/vue/no_multiple_template_root/tests.rs).
 **U** locates only native unit/snapshot evidence in the rule modules.
 No complete independent pair was located for the 46 T/U rows.
 

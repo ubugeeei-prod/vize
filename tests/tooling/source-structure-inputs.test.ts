@@ -23,9 +23,9 @@ function fixture() {
 }
 
 for (const [name, changed] of [
-  ["benchmark", "typechecker/typechecker/benches/partition_weight.rs"],
+  ["benchmark", "typechecker/core/benches/partition_weight.rs"],
   ["nested Rust test module", "language_tools/server/src/server/initial_diagnostics/tests.rs"],
-  ["ordinary Rust source", "typechecker/typechecker/src/lib.rs"],
+  ["ordinary Rust source", "typechecker/core/src/lib.rs"],
   ["frontend source", "builders/vite/src/index.ts"],
 ] as const) {
   test(`the whole-tree structure guard is selected for ${name} changes`, () => {
@@ -54,7 +54,7 @@ test("unknown and empty inputs retain the broad PR fallback without deferred sce
 test("the merge tier retains the entire existing suite", () => {
   const f = fixture();
   try {
-    const plan = planToolingTests(["typechecker/typechecker/benches/partition_weight.rs"], {
+    const plan = planToolingTests(["typechecker/core/benches/partition_weight.rs"], {
       cwd: f.cwd,
       tier: "merge",
     });

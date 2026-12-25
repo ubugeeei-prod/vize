@@ -108,7 +108,7 @@ await checkEditor(cli, file, path.join(root, "absent"), false, (packet) =>
 );
 if (process.platform === "linux") {
   for (const name of ["src", "scripts", "tsconfig.json"])
-    cpSync(path.join("ui/ui", name), path.join(root, name), { recursive: true });
+    cpSync(path.join("ui/core", name), path.join(root, name), { recursive: true });
 }
 for (const [role, expected] of Object.entries(packages)) {
   const pkg = path.join(root, "node_modules", role);

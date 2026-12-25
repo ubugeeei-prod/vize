@@ -29,7 +29,7 @@ export interface DirectoryViolation {
 
 /** The packages of the next compiler: they must not depend on any other product package. */
 const isNextLevel = (manifest: string): boolean =>
-  /^(?:next|shared\/shared_lib(?:_derive)?)\//u.test(manifest);
+  /^(?:next|shared\/lib(?:_derive)?)\//u.test(manifest);
 
 export function inspectDirectoryDependencies(metadata: CargoMetadata): DirectoryViolation[] {
   const relative = (manifest: string): string =>

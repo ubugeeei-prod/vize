@@ -13,7 +13,7 @@
 
 **Steps:**
 
-- [ ] `typechecker/typechecker/src/projection/reuse.rs`; retire `VirtualTsCacheKey`'s whole-block hashes in favor of block keys
+- [ ] `typechecker/core/src/projection/reuse.rs`; retire `VirtualTsCacheKey`'s whole-block hashes in favor of block keys
 
 **Acceptance:** a template-only edit reuses every script segment (cache-hit assert, the TS-46 pattern) and the projection's diagnostics equal a from-scratch run (TS-42); TS-40 unchanged.
 
@@ -156,7 +156,7 @@
 
 **Steps:**
 
-- [x] `ffi/ffi/src/napi/plugin_sdk/plugin_cache.rs` keyed by P5-1b manifests
+- [x] `ffi/core/src/napi/plugin_sdk/plugin_cache.rs` keyed by P5-1b manifests
 
 **Acceptance:** TS-51 pre-check — deterministic across runs and content-key cached, with the plugin version and declared demands in the key.
 

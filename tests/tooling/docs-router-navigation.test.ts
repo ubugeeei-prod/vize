@@ -5,8 +5,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
 
-const routeSource = new URL("../../ui/compose/router/src/index.ts", import.meta.url);
-const readme = readFileSync(new URL("../../ui/compose/router/README.md", import.meta.url), "utf8");
+const routeSource = new URL("../../compose/router/src/index.ts", import.meta.url);
+const readme = readFileSync(new URL("../../compose/router/README.md", import.meta.url), "utf8");
 
 void test("the published router navigation example runs as shown without browser globals", (t) => {
   const section = readme.split(/^## Navigation lifecycle$/mu)[1]?.split(/^## /mu)[0];

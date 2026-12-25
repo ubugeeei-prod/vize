@@ -83,7 +83,7 @@ test("a new JSX entry case registers a fix to the JSX compiler only", () => {
     { product: "compiler", state: "new-inputs-registered", cases: [row().id] },
   ]);
   assert.equal(report([], jsx)[0]!.state, "new-input-missing");
-  const shared = [...jsx, "compiler/vapor/src/generate.rs"];
+  const shared = [...jsx, "compiler/template/vapor/src/generate.rs"];
   assert.equal(report([row()], shared)[0]!.state, "new-input-missing");
 });
 

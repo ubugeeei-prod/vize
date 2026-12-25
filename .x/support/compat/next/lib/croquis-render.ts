@@ -78,13 +78,13 @@ export function methodLines(products: Products, analysis: Analysis): string[] {
   lines.push("**Product enumeration** — parsed from source, not hardcoded:");
   lines.push("");
   lines.push(
-    "- `pub` fields of the `Croquis` struct in `semantic/semantic/src/croquis.rs`" +
+    "- `pub` fields of the `Croquis` struct in `semantic/core/src/croquis.rs`" +
       " (rows named `Croquis.<field>`), plus the tracker/product types those fields" +
       " reference, resolved through croquis.rs's own `use crate::…` declarations.",
   );
   lines.push(
     "- Types re-exported by croquis.rs (`pub use bindings::…`, `snapshot::…`, …) and" +
-      " the crate-root `pub use` groups in `semantic/semantic/src/lib.rs` whose" +
+      " the crate-root `pub use` groups in `semantic/core/src/lib.rs` whose" +
       " source is a local module (this is what brings in the `effect_graph`," +
       " `scope`, `symbol`, `analyzer`, `drawer`, and `reactivity_overlay` families).",
   );

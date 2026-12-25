@@ -192,7 +192,7 @@ test("retired experimental dialect runtimes and bootstrap have no active filesys
     "davinci/vize_extension_host",
     "davinci/vize_guest",
     "davinci/vize_dialect_moonbit",
-    "shared/shared_lib/src/extension",
+    "shared/lib/src/extension",
     "next/l1/src/lang.rs",
     "next/l2/src/lang/moonbit",
     "npm/extension-sdk",

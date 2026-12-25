@@ -21,7 +21,7 @@ const captures = process.env.VIZE_NATIVE_VAPOR_CAPTURE
   ? JSON.parse(readFileSync(process.env.VIZE_NATIVE_VAPOR_CAPTURE, "utf8"))
   : null;
 if (required) assert.equal(captures?.length, 12, "mandatory original Rust module denominator");
-const ui = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
+const ui = createRequire(new URL("../../ui/core/package.json", import.meta.url));
 const vue = createRequire(ui.resolve("vue-vapor-runtime/package.json"));
 const { SourceMapConsumer } = createRequire(vue.resolve("@vue/compiler-sfc"))("source-map-js");
 

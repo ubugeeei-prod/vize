@@ -75,17 +75,17 @@ export const jsrPackages = [
     hasDefault: true,
   },
   {
-    directory: "ui/compose/core",
+    directory: "compose/core",
     jsrName: "@vizejs/composable",
     npmName: "@vizejs/composable",
   },
   {
-    directory: "ui/compose/router",
+    directory: "compose/router",
     jsrName: "@vizejs/router",
     npmName: "@vizejs/router",
   },
-  { directory: "ui/compose/data", jsrName: "@vizejs/data", npmName: "@vizejs/data" },
-  { directory: "ui/ui", jsrName: "@vizejs/ui", npmName: "@vizejs/ui" },
+  { directory: "compose/data", jsrName: "@vizejs/data", npmName: "@vizejs/data" },
+  { directory: "ui/core", jsrName: "@vizejs/ui", npmName: "@vizejs/ui" },
   {
     directory: "linter/plugin-sdk",
     jsrName: "@vizejs/plugin-sdk",

@@ -5,7 +5,7 @@ public/component-previews/app/
 public/component-previews/browser-evidence.json
 public/component-previews/composables/
 public/vize-docs-metadata.json
-# Reference pages generated at build time by ui/ui/scripts/generate-reference-docs.ts
+# Reference pages generated at build time by ui/core/scripts/generate-reference-docs.ts
 content/guide/ui/
 content/guide/composables/
 content/*/guide/ui/

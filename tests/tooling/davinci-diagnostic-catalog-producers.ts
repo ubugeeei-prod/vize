@@ -20,7 +20,7 @@ export interface CanonCodes {
 
 /** `vize_typechecker::TypeErrorCode`: variants, discriminants and `help_key()` arms. */
 export function parseCanonCodes(): CanonCodes {
-  const source = read("typechecker", "typechecker", "src", "diagnostic.rs");
+  const source = read("typechecker", "core", "src", "diagnostic.rs");
   const variants: string[] = [];
   const numbers = new Map<string, number>();
   for (const match of block(source, "pub enum TypeErrorCode").matchAll(/^\s*(\w+) = (\d+),$/gmu)) {

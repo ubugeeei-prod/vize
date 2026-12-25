@@ -356,7 +356,7 @@ test("existing source CLI producer qualifies every formatter semantic case with 
   const buildRun =
     "cargo build --locked --profile ci -p vize\nnode tests/differential/build-receipt.ts\n";
   const dependenciesRun =
-    "node .x/support/github/vp-install.ts --filter vize-workspace --filter './ffi/node...' --filter './ui/ui...' --filter './tests...'";
+    "node .x/support/github/vp-install.ts --filter vize-workspace --filter './ffi/node...' --filter './ui/core...' --filter './tests...'";
   const lspName = "Test actual source LSP feature and project responses";
   const replayName = "Replay complete formatter CLI stock semantics with the source CLI";
   const uploadName = "Preserve complete source formatter semantic observations";

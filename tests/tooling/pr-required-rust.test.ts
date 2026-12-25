@@ -22,7 +22,7 @@ function metadata(root = "/repo"): CargoMetadata {
       name,
       manifest_path: `${root}/${rustPackageDirectory(checkout, name)}/Cargo.toml`,
       dependencies: ["vize_ffi", "vize_compiler_emitter"].includes(name)
-        ? [{ path: `${root}/compiler/parser` }]
+        ? [{ path: `${root}/compiler/template/parser` }]
         : [],
     })),
   };
@@ -30,7 +30,7 @@ function metadata(root = "/repo"): CargoMetadata {
 const workspace = [
   { name: "@vizejs/native", path: "ffi/node", dependencies: [] },
   { name: "@vizejs/cli", path: "cli/npm/vize", dependencies: ["@vizejs/native"] },
-  { name: "@vizejs/ui", path: "ui/ui", dependencies: ["@vizejs/native"] },
+  { name: "@vizejs/ui", path: "ui/core", dependencies: ["@vizejs/native"] },
   { name: "@vizejs/oxlint", path: "linter/adapters/oxlint", dependencies: ["@vizejs/native"] },
 ];
 const plan = (paths: string[], eventName = "pull_request") =>
@@ -39,7 +39,7 @@ const allPackages = metadata().workspace_members.toSorted();
 
 test("daily source contracts cover the real Rust/docs failures without widening package-only inputs", () => {
   const originalFailures = [
-    "compiler/vdom/tests/dev_root_fragment.rs",
+    "compiler/template/vdom/tests/dev_root_fragment.rs",
     "content_mapper/typechecker/src/config.rs",
     "docs/content/ja/guide/content-mapper.md",
   ];
@@ -90,7 +90,7 @@ test("daily source contracts cover the real Rust/docs failures without widening 
     assert.equal(unknownBase.sourceContracts, true, "an unknown predecessor cannot skip contracts");
     assert.equal(prCheckOutputs(unknownBase)["source-contracts"], "true");
     for (const path of [
-      "ui/ui/src/Button.ts",
+      "ui/core/src/Button.ts",
       "linter/adapters/oxlint/src/runtime.ts",
       "README.md",
     ]) {
@@ -123,8 +123,8 @@ test("every docs, tooling and JS-only PR gets the real Relief compiler baseline"
 });
 
 test("Rust PRs validate their actual reverse dependency closure without replacing it with baseline", () => {
-  assert.deepEqual(plan(["inspector/inspector/src/lib.rs"]).rust.packages, ["vize_inspector"]);
-  const compiler = plan(["compiler/parser/src/lib.rs"]);
+  assert.deepEqual(plan(["inspector/core/src/lib.rs"]).rust.packages, ["vize_inspector"]);
+  const compiler = plan(["compiler/template/parser/src/lib.rs"]);
   assert.deepEqual(compiler.rust.packages, ["vize_compiler_emitter", "vize_ffi", "vize_parser"]);
   assert.deepEqual(
     compiler.rust.testMatrix.include.map((entry) => entry.cohort),
@@ -133,9 +133,12 @@ test("Rust PRs validate their actual reverse dependency closure without replacin
   assert.deepEqual(compiler.js.groups, ["builders", "ui", "oxlint"]);
   // Ordinary PRs execute the affected native observations before merging.
   assert.equal(compiler.native.matrix.lane.length, 8);
-  assert.equal(plan(["compiler/parser/src/lib.rs"], "merge_group").native.matrix.lane.length, 8);
+  assert.equal(
+    plan(["compiler/template/parser/src/lib.rs"], "merge_group").native.matrix.lane.length,
+    8,
+  );
   const fullCi = planPrChecks({
-    paths: ["compiler/parser/src/lib.rs"],
+    paths: ["compiler/template/parser/src/lib.rs"],
     eventName: "pull_request",
     labels: ["full-ci"],
     workspace,
@@ -157,8 +160,8 @@ test("every merge candidate checks all Rust packages without widening actual JS/
   for (const path of [
     "docs/guide.md",
     "linter/adapters/oxlint/src/index.ts",
-    "inspector/inspector/src/lib.rs",
-    "compiler/parser/src/lib.rs",
+    "inspector/core/src/lib.rs",
+    "compiler/template/parser/src/lib.rs",
   ]) {
     const pr = plan([path]);
     const merge = plan([path], "merge_group");

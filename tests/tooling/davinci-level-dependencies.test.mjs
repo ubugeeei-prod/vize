@@ -467,7 +467,7 @@ void test("missing and ambiguous metadata identity fail instead of passing", () 
       delete pkg("vize_ir_l1").dependencies[0].target;
     },
     ({ pkg }) => {
-      pkg("vize_ir_l1").dependencies[0].path = "/fixtures/compiler/ast";
+      pkg("vize_ir_l1").dependencies[0].path = "/fixtures/compiler/template/ast";
     },
     ({ metadata }) => {
       metadata.packages[1].manifest_path = metadata.packages[0].manifest_path;

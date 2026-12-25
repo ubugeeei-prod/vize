@@ -1,0 +1,5 @@
+---
+source: typechecker/core/src/batch/executor/diagnostics/tests.rs
+expression: diagnostics
+---
+[]

@@ -1,0 +1,10 @@
+---
+source: semantic/core/src/script_parser/tests.rs
+expression: output
+---
+=== Component Registrations ===
+SharedBadge -> SharedBadge
+PrimaryButton -> LocalButton
+LocalButton -> LocalButton
+late-card -> LateCard
+=== Invalid Exports ===

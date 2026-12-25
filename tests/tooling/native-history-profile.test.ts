@@ -67,8 +67,8 @@ function fixture(context: TestContext) {
   write("Cargo.lock", "# synthetic source identity\n");
   write("pnpm-lock.yaml", "# synthetic source identity\n");
   write("ffi/node/package.json", '{"name":"synthetic-native-fixture"}\n');
-  write("ffi/ffi/src/lib.rs", "// synthetic source identity; never compiled\n");
-  write("formatter/formatter/src/lib.rs", "// synthetic source identity; never compiled\n");
+  write("ffi/core/src/lib.rs", "// synthetic source identity; never compiled\n");
+  write("formatter/core/src/lib.rs", "// synthetic source identity; never compiled\n");
   write(
     "ffi/node/node_modules/@napi-rs/cli/package.json",
     '{"name":"@napi-rs/cli","version":"0.0.0-fixture","main":"dist/cli.js"}\n',
@@ -142,7 +142,7 @@ function fixture(context: TestContext) {
           target: {
             name: "vize_ffi",
             kind: ["cdylib", "rlib"],
-            src_path: path.join(root, "ffi/ffi/src/lib.rs"),
+            src_path: path.join(root, "ffi/core/src/lib.rs"),
           },
           profile: actualProfile,
           features: ["napi", "legacy"],

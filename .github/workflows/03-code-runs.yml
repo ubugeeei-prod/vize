@@ -5,7 +5,7 @@ on:
   workflow_dispatch: null
   pull_request:
     paths:
-      - shared/shared_lib/src/code_run.rs
+      - shared/lib/src/code_run.rs
       - content_mapper/server/src/dispatch/trivia_scan.rs
       - .x/ci/workflows/03-code-runs/**
       - .github/workflows/03-code-runs.yml
@@ -34,7 +34,7 @@ jobs:
           toolchain: 1.100.0
       - name: Compile the actual SIMD implementation and exhaustive differential tests
         shell: bash
-        run: rustc --test --edition 2024 -C opt-level=3 shared/shared_lib/src/code_run.rs -o "$RUNNER_TEMP/code-run-tests"
+        run: rustc --test --edition 2024 -C opt-level=3 shared/lib/src/code_run.rs -o "$RUNNER_TEMP/code-run-tests"
       - name: Check every byte pair, alignment, short tail and Linux guard page
         shell: bash
         run: . "${{ env.VIZE_CI_FILES }}/run-native-tests.sh"

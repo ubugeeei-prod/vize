@@ -24,7 +24,7 @@
       "target": "script",
       "input": "tests/_fixtures/differential/formatter-history/script-signature/input.ts",
       "inputSha256": "e223bcede2e2113819b359c582ccbfea7dc376dd7072ba50ed3fdea42bfa0712",
-      "defaultExpected": "formatter/formatter/tests/snapshots/history_script_signature.snap.txt",
+      "defaultExpected": "formatter/core/tests/snapshots/history_script_signature.snap.txt",
       "defaultExpectedSha256": "f38bca15eb8b102053a9e0319b024ae2d3b902d0b581e44ce5ec38a413009638"
     },
     {
@@ -32,7 +32,7 @@
       "target": "script",
       "input": "tests/_fixtures/differential/formatter-history/script-zod/input.ts",
       "inputSha256": "8c1ac450fb05ad7306c1792d1d450fb5513a72c120b289f2af232acb352ce88b",
-      "defaultExpected": "formatter/formatter/tests/snapshots/history_script_zod.snap.txt",
+      "defaultExpected": "formatter/core/tests/snapshots/history_script_zod.snap.txt",
       "defaultExpectedSha256": "b3dcb9b4cdb68a3a32508165a775fcf4a603074f1d7d08ee0e15c8cea52c23fc"
     },
     {
@@ -40,7 +40,7 @@
       "target": "sfc",
       "input": "tests/_fixtures/differential/formatter/sfc-large-print-width-fallback-6098/App.vue.txt",
       "inputSha256": "b89cb12c7b688a7ceb2afd35ddc177a5187118dcb681a8ec550d4bd666cb4636",
-      "defaultExpected": "formatter/formatter/tests/snapshots/history_sfc_signature.snap.txt",
+      "defaultExpected": "formatter/core/tests/snapshots/history_sfc_signature.snap.txt",
       "defaultExpectedSha256": "4e619c2f9c1df9eb87d71d1b0ee3ad033b97a99fc5c62d5ee3a572375b6bd162",
       "copiedFrom": "tests/_fixtures/differential/formatter-history/sfc-signature/input.vue.txt"
     },

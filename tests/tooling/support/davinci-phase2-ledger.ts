@@ -284,7 +284,7 @@ function assertP2_17MechanicalWitnesses(): void {
   assert.match(spanWitness, /assert_folio_spans_resolve/);
 
   const schemaWitness = fs.readFileSync(
-    new URL("../../../inspector/inspector/tests/stage_feed.rs", import.meta.url),
+    new URL("../../../inspector/core/tests/stage_feed.rs", import.meta.url),
     "utf8",
   );
   assert.match(schemaWitness, /consumers_negotiate_schema_version_before_reading_pages/);
@@ -292,14 +292,14 @@ function assertP2_17MechanicalWitnesses(): void {
   assert.match(schemaWitness, /SchemaGateError::VersionMismatch/);
 
   const profileWitness = fs.readFileSync(
-    new URL("../../../shared/shared_lib/tests/dump_collector.rs", import.meta.url),
+    new URL("../../../shared/lib/tests/dump_collector.rs", import.meta.url),
     "utf8",
   );
   assert.match(profileWitness, /timing_json_satisfies_the_p0_11_schema/);
   assert.match(profileWitness, /json\["schema_version"\]/);
 
   const inspectorWitness = fs.readFileSync(
-    new URL("../../../inspector/inspector/tests/stage_feed_payload.rs", import.meta.url),
+    new URL("../../../inspector/core/tests/stage_feed_payload.rs", import.meta.url),
     "utf8",
   );
   assert.match(inspectorWitness, /schema_version/);

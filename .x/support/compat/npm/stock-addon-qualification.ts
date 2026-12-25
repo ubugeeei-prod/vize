@@ -14,7 +14,7 @@ interface Change {
 
 const gated = new Set([
   "compiler/sfc/src/bundler/blocks/products.rs",
-  "ffi/ffi/src/napi/sfc/bundler/products.rs",
+  "ffi/core/src/napi/sfc/bundler/products.rs",
 ]);
 const tests = new Set([
   "compiler/sfc/tests/bundler_block_products.rs",

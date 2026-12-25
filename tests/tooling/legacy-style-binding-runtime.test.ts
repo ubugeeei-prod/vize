@@ -7,7 +7,7 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const source = readFileSync(
   new URL(
-    "../../compiler/vapor/tests/fixtures/static-style-merged-binding.input.txt",
+    "../../compiler/template/vapor/tests/fixtures/static-style-merged-binding.input.txt",
     import.meta.url,
   ),
   "utf8",

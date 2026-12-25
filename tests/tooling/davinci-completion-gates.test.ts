@@ -55,7 +55,7 @@ void test("codename scan counts paths and lines but not aliases, history or the 
   const report = scanCodenames(
     memory({
       "levels/vize_ir_l3/src/lib.rs": `//! L3 - reactivity IR (codename: ${title(l3)})\npub struct ${title(dump)};\n`,
-      [`inspector/inspector/tests/${stages}_payload.rs`]: "fn main() {}\n",
+      [`inspector/core/tests/${stages}_payload.rs`]: "fn main() {}\n",
       "levels/vize_ir_l2/src/lib.rs": `//! L2 - the ${title(program)} IR (codename: ${title(l3)})\n`,
       "cli/vize/src/profile.rs": `record("${program}.expr.parses");\n`,
       [`docs/next/plan/${dump}-format.md`]: `${title(dump)} and ${title(program)}\n`,
@@ -89,7 +89,7 @@ void test("measured gates fail on a legacy edge and pass once it is gone", () =>
       "vize_compiler_emitter",
     ].map((name) => `${dir}/${name}`);
   assert.equal(levels(home("levels"))?.pass, true);
-  const extra = levels([...home("levels"), "levels/vize_substrate", "semantic/semantic"]);
+  const extra = levels([...home("levels"), "levels/vize_substrate", "semantic/core"]);
   assert.equal(extra?.pass, false);
   assert.match(extra?.detail ?? "", /extra \[vize_substrate\]/);
 
@@ -150,7 +150,7 @@ void test("issue gates are unknown offline and fail while an issue is open", () 
 
 void test("workspace members are read from the real Cargo.toml", () => {
   const members = workspaceMembers(fs.readFileSync(path.join(root, "Cargo.toml"), "utf8"));
-  assert.ok(members.includes("shared/shared_lib"));
+  assert.ok(members.includes("shared/lib"));
 });
 
 void test("every supplemental theorem requires its own Rust implementation and Kani harness", () => {

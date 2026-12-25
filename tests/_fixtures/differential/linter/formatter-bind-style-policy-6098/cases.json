@@ -5,7 +5,7 @@
     "originalPath": "tests/_fixtures/differential/linter/v-bind-prop-longform-6097/Original.vue.txt",
     "originalSha256": "75c8e6b56baba055c15f17153083627217eea010bc90081f6289afc1ca99e0cf",
     "referencePath": "tests/_fixtures/differential/linter/v-bind-prop-longform-6097/cases.json",
-    "referenceSha256": "7054db1e5737f9be0cd1ab3758d4ce2bacd869fe1ca72126a002325eb90ae631",
+    "referenceSha256": "cb901e25bf98db8eb3a3d8f3ed0e652c527c6453d8495562c62bf37a2bd0ccd7",
     "case": "original-longform"
   },
   "config": {

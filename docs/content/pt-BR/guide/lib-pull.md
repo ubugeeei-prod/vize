@@ -171,7 +171,7 @@ caminhos relativos e são registrados em `vize-lib.lock.json` como qualquer outr
 
 Os mesmos exemplos alimentam uma galeria [Musea](./musea.md) com uma história por família e uma variante por
 exemplo. No repositório, rode `pnpm gallery:ui` em `examples/vite-musea`: ele regenera as histórias
-(`ui/ui/scripts/generate-gallery.ts`) e inicia a galeria.
+(`ui/core/scripts/generate-gallery.ts`) e inicia a galeria.
 
 ## Versionamento e atualizações seguras
 

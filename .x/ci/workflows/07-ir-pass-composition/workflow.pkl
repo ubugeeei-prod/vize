@@ -6,12 +6,12 @@ on {
     paths = new Listing {
       ".github/workflows/07-ir-pass-composition.yml"
       ".x/ci/workflows/07-ir-pass-composition/scripts/**"
-      "linter/linter/src/rules/facts/max_template_complexity.rs"
-      "linter/linter/src/rules/facts/max_template_complexity/**"
+      "linter/core/src/rules/facts/max_template_complexity.rs"
+      "linter/core/src/rules/facts/max_template_complexity/**"
       "shared/incremental/src/template.rs"
       "shared/incremental/src/template/**"
-      "shared/shared_lib/src/pass.rs"
-      "shared/shared_lib/src/pass/**"
+      "shared/lib/src/pass.rs"
+      "shared/lib/src/pass/**"
       "tests/formal/template-lint/**"
     }
   }

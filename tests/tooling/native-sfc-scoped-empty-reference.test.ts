@@ -12,7 +12,7 @@ const pack = JSON.parse(
     "utf8",
   ),
 );
-const fromUi = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../ui/core/package.json", import.meta.url));
 const fromVue = createRequire(fromUi.resolve("vue/package.json"));
 const compiler = fromVue("@vue/compiler-sfc");
 const { parse } = fromVue("@babel/parser");

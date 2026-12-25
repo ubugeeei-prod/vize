@@ -211,7 +211,7 @@ function observe(
   assert.equal(path.basename(receipt.binary.filename), receipt.binary.filename);
   const binary = realpathSync(path.join(nativeDirectory, receipt.binary.filename));
   assert.equal(fileSha256(binary), receipt.binary.sha256);
-  assert.ok(Object.hasOwn(receipt.sourceFiles, "ffi/ffi/build.rs"));
+  assert.ok(Object.hasOwn(receipt.sourceFiles, "ffi/core/build.rs"));
   assert.ok(Object.hasOwn(receipt.sourceFiles, "ffi/node/scripts/native-build-receipt.mjs"));
   for (const [file, sha] of Object.entries(receipt.sourceFiles))
     assert.equal(fileSha256(path.join(root, file)), sha, file);

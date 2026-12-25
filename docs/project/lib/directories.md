@@ -290,8 +290,8 @@ import { useFocusTrap } from "../../composables/focus/use-focus-trap.ts";
 
 | 現在の配置                            | 新しい配置                                                                |
 | ------------------------------------- | ------------------------------------------------------------------------- |
-| `ui/ui/` にまとまった UI              | `ui/lib/button/`、`ui/lib/dialog/` などの機能別パッケージ                 |
-| `ui/compose/` 以下に分かれた処理      | `ui/lib/events/`、`ui/lib/focus/`、`ui/lib/fetch/` などの機能別パッケージ |
+| `ui/core/` にまとまった UI            | `ui/lib/button/`、`ui/lib/dialog/` などの機能別パッケージ                 |
+| `compose/` 以下に分かれた処理         | `ui/lib/events/`、`ui/lib/focus/`、`ui/lib/fetch/` などの機能別パッケージ |
 | UI パッケージに置かれた共通の配布処理 | `.x/commands/lib/` と `.x/support/lib/`                                   |
 | 配布元の深い分類を利用者にもコピー    | 指定した配置先に、パッケージ名のディレクトリから追加                      |
 

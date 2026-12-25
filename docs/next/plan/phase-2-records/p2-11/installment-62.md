@@ -10,7 +10,7 @@ end-tag fallout now emit the same DOM source as the shipped lane.
 
 The durable witnesses are:
 
-- [`nested_interactive_recovery.rs`](../../../../../compiler/parser/tests/nested_interactive_recovery.rs)
+- [`nested_interactive_recovery.rs`](../../../../../compiler/template/parser/tests/nested_interactive_recovery.rs)
   - keeps redundant recovery end tags recoverable while unrelated hard end tags
     remain hard.
 - [`surface_fidelity.rs`](../../../../../next/l1/tests/surface_fidelity.rs)

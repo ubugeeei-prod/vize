@@ -32,11 +32,11 @@ export const checkedPackages = [
   "./gallery/adapters/nuxt",
   "./gallery/mcp",
   "./tui/fresco",
-  "./ui/compose/core",
-  "./ui/compose/data",
-  "./ui/compose/router",
-  "./ui/compose/state",
-  "./ui/ui",
+  "./compose/core",
+  "./compose/data",
+  "./compose/router",
+  "./compose/state",
+  "./ui/core",
   "./builders/vite/example",
   "./builders/rspack/example",
   "./builders/unplugin/example",
@@ -55,7 +55,7 @@ export const directCheckPackages = [
   "./playground",
 ] satisfies PackagePath[];
 
-export const nativeBuiltCheckPackages = ["./ui/ui"] satisfies PackagePath[];
+export const nativeBuiltCheckPackages = ["./ui/core"] satisfies PackagePath[];
 
 const directCheckPackageSet = new Set<PackagePath>(directCheckPackages);
 const nativeBuiltCheckPackageSet = new Set<PackagePath>(nativeBuiltCheckPackages);
@@ -82,11 +82,11 @@ export const packedPackages = [
   "./gallery/adapters/nuxt",
   "./gallery/mcp",
   "./tui/fresco",
-  "./ui/compose/core",
-  "./ui/compose/data",
-  "./ui/compose/router",
-  "./ui/compose/state",
-  "./ui/ui",
+  "./compose/core",
+  "./compose/data",
+  "./compose/router",
+  "./compose/state",
+  "./ui/core",
 ] satisfies PackagePath[];
 
 export const testedPackages = [
@@ -104,11 +104,11 @@ export const testedPackages = [
   "./gallery/adapters/nuxt",
   "./gallery/mcp",
   "./tui/fresco",
-  "./ui/compose/core",
-  "./ui/compose/data",
-  "./ui/compose/router",
-  "./ui/compose/state",
-  "./ui/ui",
+  "./compose/core",
+  "./compose/data",
+  "./compose/router",
+  "./compose/state",
+  "./ui/core",
 ] satisfies PackagePath[];
 
 export const floatingPromiseTestPatterns = ["tests/**/*.ts"];
@@ -156,7 +156,7 @@ export const canonCheckCrates = [
   ".x/upstream/forks/oxc_parser",
   ".x/upstream/forks/parcel_sourcemap",
   "cli/shared",
-  "compiler/ast",
+  "compiler/template/ast",
   "compiler/jsx",
   "compiler/legacy/atelier_core",
   "next/emitter",
@@ -165,27 +165,27 @@ export const canonCheckCrates = [
   "next/l2",
   "next/l2_to_l3",
   "next/l3",
-  "compiler/parser",
-  "semantic/semantic",
+  "compiler/template/parser",
+  "semantic/core",
   "semantic/project",
   "compiler/sfc",
-  "compiler/ssr",
-  "compiler/vapor",
-  "compiler/vdom",
-  "inspector/inspector",
+  "compiler/template/ssr",
+  "compiler/template/vapor",
+  "compiler/template/vdom",
+  "inspector/core",
   "shared/carton",
   "shared/corsa",
-  "shared/shared_lib",
-  "shared/shared_lib_derive",
-  "tui/tui",
+  "shared/lib",
+  "shared/lib_derive",
+  "tui/core",
   "typechecker/client",
-  "typechecker/command",
+  "typechecker/entry/cli",
   "typechecker/config",
   "typechecker/generator",
   "typechecker/input",
   "typechecker/projector",
   "typechecker/resolver",
-  "typechecker/typechecker",
+  "typechecker/core",
 ] as const;
 
 // What a source-built `vize check` run depends on: the CLI crate, every crate

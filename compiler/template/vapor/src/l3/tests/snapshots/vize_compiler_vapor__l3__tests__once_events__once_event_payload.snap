@@ -1,0 +1,12 @@
+---
+source: compiler/template/vapor/src/l3/tests/once_events.rs
+expression: code
+---
+import { on as _on, template as _template } from 'vue';
+const t0 = _template("<button>frozen</button>", true)
+
+export function render(_ctx) {
+  const n0 = t0()
+  _on(n0, "click", e => _ctx.record(e))
+  return n0
+}

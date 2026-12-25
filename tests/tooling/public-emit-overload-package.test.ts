@@ -10,7 +10,7 @@ import { repoRoot } from "./_helpers/tool-commands.ts";
 import { findNpmCli } from "../../.x/support/release/computed_event_names.ts";
 
 const sourcePackage = path.join(repoRoot, "cli/npm/vize");
-const ui = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
+const ui = createRequire(new URL("../../ui/core/package.json", import.meta.url));
 const moduleName = "virtual-ts-emit-overloads.d.ts";
 const valid = [
   "import type { __EmitProps } from 'vize/virtual-ts';",

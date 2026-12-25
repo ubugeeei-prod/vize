@@ -35,7 +35,7 @@ interface Evidence {
 }
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
-const fixture = path.join(root, "linter/linter/tests/fixtures/issue-8018");
+const fixture = path.join(root, "linter/core/tests/fixtures/issue-8018");
 const sha256 = (bytes: string | Uint8Array) => createHash("sha256").update(bytes).digest("hex");
 
 await test("source-built lint matches complete original and configured content-directive reports", () => {

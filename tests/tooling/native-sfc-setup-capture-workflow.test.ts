@@ -30,9 +30,9 @@ test("actual native setup inputs qualify affected source capture while prose sta
     "docs/next/plan/completion-2026-10-03.md",
     "docs/next/decisions/2026-09-27-level-restructure.md",
     "README.md",
-    "typechecker/typechecker/src/native.rs",
+    "typechecker/core/src/native.rs",
     "next/l2/tests/file_vue_setup.rs",
-    "ui/ui/src/index.ts",
+    "ui/core/src/index.ts",
   ])
     assert.equal(nativeSetupCaptureRequired([path]), false, path);
   assert.equal(nativeSetupCaptureRequired([]), false);

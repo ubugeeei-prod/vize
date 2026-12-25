@@ -85,7 +85,7 @@ await test(
   async () => {
     const fromUi = createRequire(
       process.env.VIZE_SCOPE_ATTR_VUE_PACKAGE ??
-        new URL("../../ui/ui/package.json", import.meta.url),
+        new URL("../../ui/core/package.json", import.meta.url),
     );
     const fromVue = createRequire(fromUi.resolve("vue/package.json"));
     const vue = fromUi("vue") as VueRuntime;

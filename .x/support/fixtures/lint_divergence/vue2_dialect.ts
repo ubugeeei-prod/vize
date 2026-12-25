@@ -15,7 +15,7 @@ export const vue2DialectReason =
 
 /** The Patina rules `with_vue_version` disables for a legacy Vue version. */
 export function vue2DialectDisabledRules(root: string): Set<string> {
-  const file = path.join(root, "linter/linter/src/linter/compatibility.rs");
+  const file = path.join(root, "linter/core/src/linter/compatibility.rs");
   const source = fs.readFileSync(file, "utf8");
   const open = source.indexOf("{", source.indexOf("if version.is_some_and(VueVersion::is_legacy)"));
   if (open < 0 || !source.includes("if version.is_some_and(VueVersion::is_legacy)"))

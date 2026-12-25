@@ -17,7 +17,7 @@ const originalFamily = {
     bytes: 9327,
     sha256: "82570d354aa7cfb9300bca05be49e7bd451694beea019b635cac1ccb7c8056a4",
   },
-  "formatter/formatter/tests/fixtures/sort-imports/UserCard.vue": {
+  "formatter/core/tests/fixtures/sort-imports/UserCard.vue": {
     archive: archive + "original-sort-imports-user-card.vue.fixture",
     bytes: 363,
     sha256: "ae86278aa0a0b247d9e027b703699f02cf370ea37da9dd96368adf3ff334b106",

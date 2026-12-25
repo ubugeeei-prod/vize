@@ -70,9 +70,9 @@ void test("merge groups use the same product input selection on their merge cand
     [".changeset/example.md"],
     ["README.md"],
     ["AGENTS.md", "docs/content/ja/index.md"],
-    ["docs/guide/example.md", "ui/ui/src/index.ts"],
+    ["docs/guide/example.md", "ui/core/src/index.ts"],
     ["cli/vize/README.md"],
-    ["ui/ui/src/index.ts"],
+    ["ui/core/src/index.ts"],
     ["next/l1/src/lib.rs"],
   ]) {
     assert.deepEqual(
@@ -191,7 +191,7 @@ void test("corpus test-support manifests, sources and laws require Rust validati
 
 void test("compiler, Vite, and playground changes run browser snapshots", () => {
   for (const path of [
-    "compiler/vapor/src/generate.rs",
+    "compiler/template/vapor/src/generate.rs",
     "builders/vite/src/index.ts",
     "playground/e2e/sfc-compile.test.ts",
   ]) {
@@ -201,8 +201,8 @@ void test("compiler, Vite, and playground changes run browser snapshots", () => 
 
 void test("every canonical level and conversion crate retains browser validation after renames", () => {
   for (const crate of [
-    "shared/shared_lib",
-    "shared/shared_lib_derive",
+    "shared/lib",
+    "shared/lib_derive",
     "next/l1",
     "next/l2",
     "next/l3",
@@ -236,16 +236,16 @@ void test("deleted and moved source files still select both gates", () => {
     git("init", "-q");
     git("config", "user.name", "CI Test");
     git("config", "user.email", "ci@example.invalid");
-    mkdirSync(join(cwd, "typechecker/typechecker"), { recursive: true });
-    writeFileSync(join(cwd, "typechecker/typechecker/lib.rs"), "pub fn example() {}\n");
+    mkdirSync(join(cwd, "typechecker/core"), { recursive: true });
+    writeFileSync(join(cwd, "typechecker/core/lib.rs"), "pub fn example() {}\n");
     git("add", ".");
     git("commit", "-qm", "add source");
     const base = git("rev-parse", "HEAD");
-    unlinkSync(join(cwd, "typechecker/typechecker/lib.rs"));
+    unlinkSync(join(cwd, "typechecker/core/lib.rs"));
     git("add", "-u");
     git("commit", "-qm", "remove source");
     const paths = changedPaths(base, git("rev-parse", "HEAD"), cwd);
-    assert.deepEqual(paths, ["typechecker/typechecker/lib.rs"]);
+    assert.deepEqual(paths, ["typechecker/core/lib.rs"]);
     assert.deepEqual(planSourceChecks(paths), {
       rust: true,
       js: true,
@@ -253,16 +253,16 @@ void test("deleted and moved source files still select both gates", () => {
       playground: false,
     });
 
-    writeFileSync(join(cwd, "typechecker/typechecker/lib.rs"), "pub fn example() {}\n");
+    writeFileSync(join(cwd, "typechecker/core/lib.rs"), "pub fn example() {}\n");
     git("add", ".");
     git("commit", "-qm", "restore source");
     const beforeMove = git("rev-parse", "HEAD");
     mkdirSync(join(cwd, "docs"));
-    renameSync(join(cwd, "typechecker/typechecker/lib.rs"), join(cwd, "docs", "lib.rs"));
+    renameSync(join(cwd, "typechecker/core/lib.rs"), join(cwd, "docs", "lib.rs"));
     git("add", "-A");
     git("commit", "-qm", "move source");
     const movedPaths = changedPaths(beforeMove, git("rev-parse", "HEAD"), cwd);
-    assert.deepEqual(movedPaths, ["docs/lib.rs", "typechecker/typechecker/lib.rs"]);
+    assert.deepEqual(movedPaths, ["docs/lib.rs", "typechecker/core/lib.rs"]);
     assert.deepEqual(planSourceChecks(movedPaths), {
       rust: true,
       js: true,

@@ -64,4 +64,4 @@ export default defineConfig({}).withVue({
 - [アクセシビリティのルール](../accessibility.md)
 - [ルールのオプション](../options.md)
 - [全ルール](../all.md)
-- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/a11y/label_has_for.rs)
+- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/a11y/label_has_for.rs)

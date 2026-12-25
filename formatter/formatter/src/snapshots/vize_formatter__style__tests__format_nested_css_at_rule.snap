@@ -1,9 +1,0 @@
----
-source: formatter/formatter/src/style.rs
-expression: result.as_str()
----
-@media (min-width: 640px) {
-  .container {
-    color: red;
-  }
-}

@@ -6,7 +6,7 @@ import { sha256 } from "./manifest.mjs";
 
 const IDS = ["prepared/sfc-layout-wrapped-interpolation", "prepared/template-wrapped"];
 const AUTHORITY = "tests/_fixtures/differential/formatter-history/current-references-7969.json";
-const HASH = "6335ba4182fbe6d623baae44196fb4a57b80cc7ef01389c2ecd2d5fe540bcae3";
+const HASH = "7ebce4e30c9345580b711a6485b0abe201053bb67c95454a15242ffa03255115";
 
 function authority(root: string) {
   const bytes = fs.readFileSync(path.join(root, AUTHORITY));
@@ -61,8 +61,8 @@ export function preservedHuggedInterpolationSnapshot(
   artifact: { path: string; sha256: string },
 ) {
   const paths = [
-    "formatter/formatter/tests/snapshots/history_sfc_layout_wrapped_interpolation.snap.txt",
-    "formatter/formatter/tests/snapshots/history_template_wrapped.snap.txt",
+    "formatter/core/tests/snapshots/history_sfc_layout_wrapped_interpolation.snap.txt",
+    "formatter/core/tests/snapshots/history_template_wrapped.snap.txt",
   ];
   if (!paths.includes(artifact.path)) return null;
   const row = authority(root).cases[paths.indexOf(artifact.path)];

@@ -36,7 +36,7 @@ The durable witnesses are:
 - [`lowering_elements.rs`](../../../../../next/l1_to_l2/tests/lowering_elements.rs)
   - `v-pre` remains the unmapped-directive witness outside the dedicated
     directive-realization files.
-- [`davinci_s2_cloak.rs`](../../../../../compiler/vdom/tests/l2_cloak.rs)
+- [`davinci_s2_cloak.rs`](../../../../../compiler/template/vdom/tests/l2_cloak.rs)
   - S2-vs-shipped byte fixtures plus per-node patch-flag extraction across the
     realized cases above.
 - [`op_family.rs`](../../../../../next/l2/tests/op_family.rs)

@@ -52,7 +52,7 @@ const provider = JSON.parse(
     "utf8",
   ),
 ) as { cases: Array<Fixture & { nativeEligible: boolean }> };
-const fromUi = createRequire(new URL("../../ui/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../ui/core/package.json", import.meta.url));
 const fromVue = createRequire(fromUi.resolve("vue/package.json"));
 const compiler = fromVue("@vue/compiler-dom") as {
   compile(source: string, options: Record<string, unknown>): { code: string; map: MapValue };

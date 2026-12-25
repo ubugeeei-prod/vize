@@ -239,7 +239,7 @@ await test("every script, import and literal fixture read of the canonical jobs 
 
 const observerTests = [
   "compiler/sfc/tests/davinci_production_reach",
-  "compiler/ssr/tests/davinci_ssr_corpus",
+  "compiler/template/ssr/tests/davinci_ssr_corpus",
   "next/l1_to_l2/tests/davinci_dom_corpus",
   "next/l1_to_l2/tests/davinci_pug_corpus",
 ];
@@ -318,7 +318,7 @@ await test("every Cargo path dependency of the observer binaries selects the cor
         if (path) pending.push({ directory: path, root: false });
       }
   }
-  assert(seen.has("shared/shared_lib") && seen.has("semantic/semantic"), "Missing core crates");
+  assert(seen.has("shared/lib") && seen.has("semantic/core"), "Missing core crates");
   for (const directory of seen) assertSelected(`${directory}/Cargo.toml`, "observer Cargo crate");
 });
 

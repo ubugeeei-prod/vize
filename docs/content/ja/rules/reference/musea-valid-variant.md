@@ -54,4 +54,4 @@ export default defineConfig({}).withVue({
 
 - [Musea ルール](../musea.md)
 - [全ルール](../all.md)
-- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/linter/src/rules/musea/valid_variant.rs)
+- [ソースコード](https://github.com/ubugeeei-prod/vize/blob/main/linter/core/src/rules/musea/valid_variant.rs)

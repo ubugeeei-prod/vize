@@ -21,10 +21,10 @@ const accepted =
 /** One diagnostic line in the shape cargo-semver-checks 0.47.0 prints. */
 function diagnostic(lint: string, entry: string): string {
   if (lint === "pub_module_level_const_missing") {
-    return `  ${entry} in file /work/compiler/parser/src/tokenizer/char_codes.rs:12`;
+    return `  ${entry} in file /work/compiler/template/parser/src/tokenizer/char_codes.rs:12`;
   }
   const file = lint === "module_missing" ? "tokenizer/char_codes.rs" : "tokenizer/types.rs";
-  return `  ${entry}, previously in file /work/compiler/parser/src/${file}:7`;
+  return `  ${entry}, previously in file /work/compiler/template/parser/src/${file}:7`;
 }
 
 type Sections = ReadonlyMap<string, readonly string[]>;

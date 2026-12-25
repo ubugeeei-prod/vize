@@ -44,7 +44,7 @@ interface Eslint {
 }
 
 const root = path.resolve(import.meta.dirname, "../..");
-const directory = path.join(root, "linter/linter/tests/fixtures/deprecated-diagnostic-spans");
+const directory = path.join(root, "linter/core/tests/fixtures/deprecated-diagnostic-spans");
 const manifest = JSON.parse(
   fs.readFileSync(path.join(directory, "source.json"), "utf8"),
 ) as SpanManifest;

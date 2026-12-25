@@ -70,7 +70,7 @@ fn repository_style_blocks_match_structure_and_class_readers() {
         "linter",
         "formatter",
         "language_tools/server",
-        "gallery/gallery",
+        "gallery/core",
         "gallery/adapters/nuxt",
         "gallery/adapters/vite-plugin",
         "tui",

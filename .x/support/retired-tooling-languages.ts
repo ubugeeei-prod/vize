@@ -13,8 +13,8 @@ export const sourceMapCoordinates = {
 } as const;
 const nearestLineStarts = {
   theorem: "tests/formal/source-map/LineBreaks.lean",
-  kernel: "shared/shared_lib/src/line_index/lsp_breaks.rs",
-  harness: "shared/shared_lib/src/line_index/lsp_breaks/kani.rs",
+  kernel: "shared/lib/src/line_index/lsp_breaks.rs",
+  harness: "shared/lib/src/line_index/lsp_breaks/kani.rs",
 } as const;
 export const styleHeaderValidation = {
   theorem: "tests/formal/style-format/Header.lean",
@@ -23,8 +23,8 @@ export const styleHeaderValidation = {
 } as const;
 const compilerStringLiterals = {
   theorem: "tests/formal/string-literal/Emission.lean",
-  kernel: "shared/shared_lib/src/js_string.rs",
-  harness: "shared/shared_lib/src/js_string_kani.rs",
+  kernel: "shared/lib/src/js_string.rs",
+  harness: "shared/lib/src/js_string_kani.rs",
 } as const;
 const positionIndex = {
   theorem: "tests/formal/position-index/Intervals.lean",
@@ -33,8 +33,8 @@ const positionIndex = {
 } as const;
 export const templateLabelRanking = {
   theorem: "tests/formal/template-lint/Selection.lean",
-  kernel: "linter/linter/src/rules/facts/max_template_complexity/original/window.rs",
-  harness: "linter/linter/src/rules/facts/max_template_complexity/original/creusot.rs",
+  kernel: "linter/core/src/rules/facts/max_template_complexity/original/window.rs",
+  harness: "linter/core/src/rules/facts/max_template_complexity/original/creusot.rs",
 } as const;
 export const templateSpanProjection = {
   theorem: "tests/formal/ir-graph/TemplateProjection.lean",

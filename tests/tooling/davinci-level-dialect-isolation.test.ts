@@ -118,14 +118,14 @@ test("dialect variant rematches include direct, glob and selected imports", () =
 });
 
 test("one L0 file descriptor owns every input axis and legacy types only re-export it", () => {
-  const owner = fs.readFileSync(
-    path.join(repoRoot, "shared/shared_lib/src/dialect/file.rs"),
-    "utf8",
-  );
+  const owner = fs.readFileSync(path.join(repoRoot, "shared/lib/src/dialect/file.rs"), "utf8");
   for (const field of ["version", "framework", "syntax", "profile", "lang"])
     assert.match(owner, new RegExp(`\\b${field}:`, "u"), `missing FileDialect.${field}`);
 
-  const relief = fs.readFileSync(path.join(repoRoot, "compiler/ast/src/options.rs"), "utf8");
+  const relief = fs.readFileSync(
+    path.join(repoRoot, "compiler/template/ast/src/options.rs"),
+    "utf8",
+  );
   assert.match(relief, /pub use vize_shared_lib::dialect::TemplateSyntaxMode;/u);
   assert.doesNotMatch(relief, /pub enum TemplateSyntaxMode/u);
 
@@ -236,7 +236,7 @@ test("proof-of-concept inputs stay in examples on public level APIs", () => {
     );
   }
   const levels = workspaceMembers().filter((member) =>
-    /^(?:next|shared\/shared_lib(?:_derive)?)(?:\/|$)/u.test(member),
+    /^(?:next|shared\/lib(?:_derive)?)(?:\/|$)/u.test(member),
   );
   assert.ok(levels.length >= 8, "the workspace lists the level crates");
   const named = levels

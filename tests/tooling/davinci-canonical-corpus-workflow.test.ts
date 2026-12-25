@@ -54,7 +54,7 @@ await test("selection covers pinned inputs, drivers and real producers in both c
     "docs/next/plan/reach-budgets.toml",
     "package.json",
     ".x/upstream/forks/lightningcss/src/lib.rs",
-    "inspector/inspector/src/lib.rs",
+    "inspector/core/src/lib.rs",
     "tests/davinci_test_support/Cargo.toml",
     "tests/davinci_test_support/src/corpus.rs",
     "tests/davinci_test_support/src/corpus/io_tests.rs",
@@ -92,8 +92,8 @@ await test("selection covers pinned inputs, drivers and real producers in both c
     ".github/actions/setup-rust-script/action.yml",
     ".github/actions/setup-rust-sticky-cache/cache-policy.ts",
     "next/l1/src/lib.rs",
-    "compiler/ssr/src/lib.rs",
-    "compiler/parser/src/lib.rs",
+    "compiler/template/ssr/src/lib.rs",
+    "compiler/template/parser/src/lib.rs",
     "Cargo.lock",
   ];
   for (const event of ["pull_request", "merge_group"]) {

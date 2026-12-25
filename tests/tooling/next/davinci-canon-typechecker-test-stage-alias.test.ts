@@ -9,12 +9,12 @@ import { scanConsumerMigrationSurfaces } from "../../../.x/support/compat/next/l
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const typecheckerTestRows: [string, string, number][] = [
   [
-    "typechecker/typechecker/src/batch/type_checker/tests/generic_props/inline_callback_union_props.rs",
+    "typechecker/core/src/batch/type_checker/tests/generic_props/inline_callback_union_props.rs",
     "test",
     1,
   ],
   [
-    "typechecker/typechecker/src/batch/type_checker/tests/generic_props/inline_callback_guarded_props.rs",
+    "typechecker/core/src/batch/type_checker/tests/generic_props/inline_callback_guarded_props.rs",
     "test",
     1,
   ],

@@ -1,0 +1,5 @@
+---
+source: compiler/template/vdom/src/steps/v_text.rs
+expression: result.as_str()
+---
+_toDisplayString(msg)

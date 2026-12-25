@@ -75,11 +75,8 @@ test("stage library sources pin unconditional no_std and L4’s non-test no_std 
   }
 
   const workspace = readRepoFile("Cargo.toml");
-  assert.match(
-    workspace,
-    /^vize_shared_lib = \{ path = "shared\/shared_lib", version = "=[^"]+" \}$/m,
-  );
-  const carton = readRepoFile("shared", "shared_lib", "src", "lib.rs");
+  assert.match(workspace, /^vize_shared_lib = \{ path = "shared\/lib", version = "=[^"]+" \}$/m);
+  const carton = readRepoFile("shared", "lib", "src", "lib.rs");
   assert.doesNotMatch(carton, /^#!\[no_std\]$/m, "L0 is the accepted std host foundation");
 
   const resolved = JSON.parse(

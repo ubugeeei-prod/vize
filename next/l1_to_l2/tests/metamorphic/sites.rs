@@ -25,7 +25,7 @@
 //!   `noscript`/`xmp`/`listing`/`plaintext`: the content is not
 //!   template text, every mutator skips.
 //! - `pre` — inside `<pre>`: whitespace is significant
-//!   (`compiler/parser/src/parser/whitespace.rs:155-161` stops
+//!   (`compiler/template/parser/src/parser/whitespace.rs:155-161` stops
 //!   condensing there), the whitespace mutator skips; byte-preserving
 //!   mutators still apply.
 //! - `v_pre` — inside a `v-pre` subtree: directives are inert text in
@@ -81,7 +81,7 @@ pub enum Detail {
 }
 
 /// Vue's whitespace alphabet for the condense strategy — exactly
-/// `[ \t\n\f\r]` (`compiler/parser/src/parser/whitespace.rs:12-16`).
+/// `[ \t\n\f\r]` (`compiler/template/parser/src/parser/whitespace.rs:12-16`).
 pub fn is_vue_ws(c: char) -> bool {
     matches!(c, ' ' | '\t' | '\n' | '\u{000C}' | '\r')
 }

@@ -66,7 +66,7 @@ const fixturePath = new URL(
   "../../../../next/emitter/tests/fixtures/selected-template-dom-vue-3.5.35.json",
   import.meta.url,
 );
-const fromUi = createRequire(new URL("../../../../ui/ui/package.json", import.meta.url));
+const fromUi = createRequire(new URL("../../../../ui/core/package.json", import.meta.url));
 const fromVue = createRequire(fromUi.resolve("vue/package.json"));
 const compiler = fromVue("@vue/compiler-dom") as CompilerDom;
 const runtime = fromVue("vue") as VueRuntime;
@@ -89,7 +89,7 @@ const options = {
 // Audit the actual neutral table rather than copying a compiler tag table.
 // The selected structural provider already refuses these special modes.
 const tagSource = fs.readFileSync(
-  new URL("../../../../shared/shared_lib/src/dom_tag_config.rs", import.meta.url),
+  new URL("../../../../shared/lib/src/dom_tag_config.rs", import.meta.url),
   "utf8",
 );
 const htmlTable = tagSource.match(/pub static HTML_TAGS:[\s\S]*?phf_set!\s*\{([\s\S]*?)\};/);

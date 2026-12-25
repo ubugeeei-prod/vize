@@ -156,7 +156,7 @@ test("locked Cargo metadata retains published and current SSR benchmark edges", 
 test("renamed features retain the same differential dependency wiring", () => {
   const sfc = read("compiler/sfc/Cargo.toml");
   const core = read("compiler/legacy/atelier_core/Cargo.toml");
-  const vapor = read("compiler/vapor/Cargo.toml");
+  const vapor = read("compiler/template/vapor/Cargo.toml");
   const recipe = read(".github/actions/test-rust-workspace-differential/action.yml");
 
   assert.match(sfc, /^legacy-differential = \[$/m);

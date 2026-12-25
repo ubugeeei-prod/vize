@@ -55,7 +55,7 @@ function build(side: string, source: string, sourceSha: string) {
   copyFileSync(sourceFile, join(consumer, "main.rs"));
   writeFileSync(
     join(consumer, "Cargo.toml"),
-    `[package]\nname="vize_name_bench"\nversion="0.0.0"\nedition="2024"\n[workspace]\n[dependencies]\nvize_l0={path=${JSON.stringify(join(source, "shared/shared_lib"))}}\n[features]\nallocation-probe=[]\n[[bin]]\nname="name-transforms"\npath="main.rs"\n[profile.release]\nopt-level=3\nlto="fat"\ncodegen-units=1\ndebug=1\npanic="unwind"\n`,
+    `[package]\nname="vize_name_bench"\nversion="0.0.0"\nedition="2024"\n[workspace]\n[dependencies]\nvize_l0={path=${JSON.stringify(join(source, "shared/lib"))}}\n[features]\nallocation-probe=[]\n[[bin]]\nname="name-transforms"\npath="main.rs"\n[profile.release]\nopt-level=3\nlto="fat"\ncodegen-units=1\ndebug=1\npanic="unwind"\n`,
   );
   copyFileSync(
     side === "base" ? join(source, "Cargo.lock") : join(out, "base/Cargo.lock"),
@@ -124,7 +124,7 @@ function build(side: string, source: string, sourceSha: string) {
     ]),
   );
   const foundation = metadata.packages.find((p: { name: string }) => p.name === "vize_shared_lib");
-  assert.equal(foundation.manifest_path, join(source, "shared/shared_lib/Cargo.toml"));
+  assert.equal(foundation.manifest_path, join(source, "shared/lib/Cargo.toml"));
   json(join(consumer, "metadata.json"), metadata);
   return {
     source,
@@ -133,7 +133,7 @@ function build(side: string, source: string, sourceSha: string) {
     binaries,
     carrierSha256: hash(readFileSync(sourceFile)),
     lockSha256: hash(readFileSync(join(consumer, "Cargo.lock"))),
-    generalSha256: hash(readFileSync(join(source, "shared/shared_lib/src/general.rs"))),
+    generalSha256: hash(readFileSync(join(source, "shared/lib/src/general.rs"))),
   };
 }
 
