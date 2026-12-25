@@ -130,6 +130,7 @@
       "/blog/notes/2026-03-26-why-ai-needs-deterministic-fast-static-analysis": "Static Analysis",
       "/blog/notes/2026-03-26-where-vize-fits-in-the-vue-tooling-landscape": "Vue Tooling",
       "/blog/notes/2026-03-26-why-vize-needs-notes": "Notes Lane",
+      "/blog/releases/2026-12-25-vize-v1-alpha": "Vize v1 Alpha",
       "/blog/releases/2026-03-26-oxlint-plugin-vize-alpha": "Oxlint Alpha",
       "/blog/releases/2026-03-26-docs-blog-support": "Docs Blog",
     },

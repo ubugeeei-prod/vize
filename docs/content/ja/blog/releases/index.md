@@ -19,6 +19,10 @@ description: 新しいバージョンのお知らせ、変更点、移行の手�
 ## 記事
 
 <div class="blog-post-list">
+  <a class="blog-post-list-item" href="./2026-12-25-vize-v1-alpha/">
+    <strong>メリークリスマス！Vize v1 alpha をリリースしました</strong>
+    <span>ubugeeei からのメッセージです．対応範囲，使ってくださっているみなさんの紹介，この 1 年の数字，v1 と v2 の話を書きました．</span>
+  </a>
   <a class="blog-post-list-item" href="./2026-03-26-oxlint-plugin-vize-alpha/">
     <strong><code>oxlint-plugin-vize</code> アルファ版</strong>
     <span>Oxlint の JS プラグインとして Vize の lint を組み込み、Vue SFC の診断を 1 回の Oxlint 実行で確認できるようにします。</span>
