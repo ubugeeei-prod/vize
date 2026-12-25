@@ -19,6 +19,7 @@ use std::{
 
 use vize_tool_support::common;
 use vize_tool_support::editors::archive as editor_archive;
+use vize_tool_support::editors::extension_version::assert_packaged_release;
 use vize_tool_support::editors::vsix_configuration::assert_configuration_defaults;
 
 fn main() -> ExitCode {
@@ -79,11 +80,9 @@ fn run() -> Result<(), String> {
     assert_forbidden_entries(&entries)?;
 
     let package_json = editor_archive::read_zip_json(&vsix, "extension/package.json")?;
-    let workspace_version = editor_archive::workspace_version(&root)?;
     assert_json_string(&package_json, &["name"], "vize")?;
     assert_json_string(&package_json, &["displayName"], "Vize")?;
     assert_json_string(&package_json, &["publisher"], "ubugeeei")?;
-    assert_json_string(&package_json, &["version"], &workspace_version)?;
     assert_json_string(&package_json, &["main"], "./dist/extension.cjs")?;
     assert_json_string(&package_json, &["engines", "vscode"], "^1.75.0")?;
     assert_json_string(
@@ -155,7 +154,6 @@ fn run() -> Result<(), String> {
     let vsix_manifest = editor_archive::read_zip_text(&vsix, "extension.vsixmanifest")?;
     for needle in [
         r#"Id="vize""#,
-        &format!(r#"Version="{workspace_version}""#),
         r#"Publisher="ubugeeei""#,
         "Microsoft.VisualStudio.Code",
     ] {
@@ -165,6 +163,8 @@ fn run() -> Result<(), String> {
             &format!("VSIX manifest missing {needle}"),
         )?;
     }
+    let workspace_version = editor_archive::workspace_version(&root)?;
+    assert_packaged_release(&package_json, &vsix_manifest, &workspace_version)?;
 
     println!(
         "VSIX smoke passed: {} ({} files)",

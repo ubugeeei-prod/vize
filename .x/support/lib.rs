@@ -6,6 +6,7 @@ pub mod fixtures {
 pub mod editors {
     pub mod archive;
     pub mod e2e;
+    pub mod extension_version;
     pub mod lsp_smoke;
     pub mod vsix_configuration;
 }

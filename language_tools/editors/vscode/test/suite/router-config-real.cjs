@@ -114,7 +114,8 @@ exports.run = async function run() {
   const selected = await vscode.commands.executeCommand("vize.test.getServerInfo");
   retain("selected-server", selected);
   assert.equal(selected.path, manifest.launcher);
-  assert.equal(selected.extensionVersion, extension.packageJSON.version);
+  const { releaseVersion, version } = extension.packageJSON;
+  assert.equal(selected.extensionVersion, releaseVersion ?? version);
   const [enabled, disabled] = manifest.projects;
   for (const document of documents.values()) assert.equal(document.isClosed, false);
 

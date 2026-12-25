@@ -1,9 +1,12 @@
 // Stamps one release version into every versioned manifest of a checkout.
 // The Release workflow commits the result only onto its tag, never onto main.
 import { println, writeStderr } from "../command_io.ts";
+import { extensionVersion } from "../extension-version.ts";
 import { pathExists, readFileToString, tryWriteStringToFile } from "../command_runtime.ts";
 import {
+  extensionManifestPaths,
   releasePackageJsonPaths,
+  replaceExtensionManifestVersion,
   replaceFirstVersionLine,
   replacePackageJsonVersion,
 } from "./preparation.ts";
@@ -52,7 +55,11 @@ async function stampTargets(): Promise<Array<[string, Rewrite, boolean]>> {
     ["language_tools/editors/zed/Cargo.lock", stampCargoLock, false],
   ];
   for (const packageJson of await releasePackageJsonPaths()) {
-    if (pathExists(packageJson)) targets.push([packageJson, replacePackageJsonVersion, false]);
+    if (!pathExists(packageJson)) continue;
+    const rewrite = extensionManifestPaths.includes(packageJson)
+      ? replaceExtensionManifestVersion
+      : replacePackageJsonVersion;
+    targets.push([packageJson, rewrite, false]);
   }
   for (const readme of await releaseReadmePaths()) {
     targets.push([readme, replaceReadmeVersionReferences, false]);
@@ -67,6 +74,12 @@ async function stampTargets(): Promise<Array<[string, Rewrite, boolean]>> {
 export async function stampVersion(current: string, next: string): Promise<boolean> {
   if (!isReleaseVersion(next)) {
     writeStderr(`Invalid release target version: ${JSON.stringify(next)}\n`);
+    return false;
+  }
+  try {
+    extensionVersion(next);
+  } catch (error) {
+    writeStderr(`${String(error)}\n`);
     return false;
   }
   for (const [path, rewrite, required] of await stampTargets()) {

@@ -361,6 +361,16 @@ void test("authenticated VSIX layout never executes a workspace nativePath overr
     // user-supplied module merely because the authenticated layout is broken.
     assert.match(loadNative(temporary, override).error, /versions differ/);
     assert.equal(fs.existsSync(marker), false);
+    // A prerelease extension has a numeric version and names its release apart.
+    const installed = (versions: object): string => {
+      fs.writeFileSync(
+        path.join(extension, "package.json"),
+        JSON.stringify({ ...manifest, ...versions }),
+      );
+      return loadNative(temporary, override).error;
+    };
+    assert.match(installed({ version: "0.1000.1", releaseVersion: version }), /universal VSIX/);
+    assert.match(installed({ version, releaseVersion: "1.0.0-alpha.1" }), /versions differ/);
   } finally {
     fs.rmSync(temporary, { recursive: true, force: true });
   }

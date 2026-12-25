@@ -62,7 +62,7 @@ export async function runExtensionHost(extensionDevelopmentPath, runTests) {
         VIZE_TEST_ENABLE_HOST_COMMANDS: "1",
         VIZE_TEST_SERVER_LOG: fakeServerLogPath,
         VIZE_TEST_SERVER_PATH: fakeServerPath,
-        VIZE_TEST_SERVER_VERSION: packageJson.version,
+        VIZE_TEST_SERVER_VERSION: packageJson.releaseVersion ?? packageJson.version,
       },
       launchArgs: [
         "--log",

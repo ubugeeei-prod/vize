@@ -22,7 +22,11 @@ interface Discovery {
  * Runs the extension's server discovery on a Linux host where every candidate
  * exists, and returns the commands it runs to inspect them, in order.
  */
-async function inspected(pathEnv: string): Promise<string[]> {
+async function inspected(
+  pathEnv: string,
+  packageJSON: object = { version: "1.2.3" },
+  serverVersion = "1.2.3",
+): Promise<string[]> {
   const executed: string[] = [];
   const context = vm.createContext({
     path: path.posix,
@@ -30,7 +34,7 @@ async function inspected(pathEnv: string): Promise<string[]> {
     promisify: (run: unknown) => run,
     execFile: async (command: string, args: string[]) => {
       executed.push([command, ...args].join(" "));
-      return { stdout: "vize 1.2.3\n" };
+      return { stdout: `vize ${serverVersion}\n` };
     },
     workspace: { workspaceFolders: [], isTrusted: true },
     parseVizeVersion,
@@ -48,7 +52,7 @@ async function inspected(pathEnv: string): Promise<string[]> {
     async () => {},
   );
   const selected = await discovery.findServerPath(
-    { extensionPath: "/extension", extension: { packageJSON: { version: "1.2.3" } } },
+    { extensionPath: "/extension", extension: { packageJSON } },
     { get: () => false, inspect: () => undefined },
     1,
   );
@@ -69,4 +73,10 @@ void test("only absolute PATH entries are searched for the server", async () => 
     await inspected(":.:./node_modules/.bin:node_modules/.bin:/opt/tools/bin:bin:"),
     absolute,
   );
+});
+
+void test("a prerelease extension accepts the server of the release it belongs to", async () => {
+  const manifest = { version: "0.1000.1", releaseVersion: "1.0.0-alpha.1" };
+  assert.deepEqual(await inspected("", manifest, "1.0.0-alpha.1"), await inspected(""));
+  await assert.rejects(inspected("", { version: "0.1000.1" }, "1.0.0-alpha.1"));
 });

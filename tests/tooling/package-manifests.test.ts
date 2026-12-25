@@ -7,6 +7,10 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { parse, parseAllDocuments } from "yaml";
 import { javascriptPackageDirectories } from "../../.x/support/repository-layout.ts";
+import {
+  extensionReleaseVersion,
+  extensionVersion,
+} from "../../.x/support/release/extension-version.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../..");
 function escapeRegExp(value: string): string {
@@ -304,7 +308,8 @@ test("editor extension manifests keep expected defaults and version alignment", 
     version?: string;
   };
 
-  assert.equal(vscodePackage.version, workspaceVersion);
+  assert.equal(vscodePackage.version, extensionVersion(workspaceVersion));
+  assert.equal(extensionReleaseVersion(vscodePackage), workspaceVersion);
   assert.equal(
     vscodePackage.contributes?.configuration?.properties?.["vize.enable"]?.default,
     true,
@@ -356,7 +361,10 @@ test("workspace package builds do not nest pnpm run commands", () => {
     packageScripts("gallery/adapters/vite-plugin", museaPackage.scripts)?.build,
     "vp pack && node scripts/assert-root-import-graph.ts && vp build --config gallery-vite.config.ts",
   );
-  assert.equal(packageScripts("gallery/adapters/vite-plugin", museaPackage.scripts)?.dev, "vp pack --watch");
+  assert.equal(
+    packageScripts("gallery/adapters/vite-plugin", museaPackage.scripts)?.dev,
+    "vp pack --watch",
+  );
   assert.doesNotMatch(
     packageScripts("gallery/adapters/vite-plugin", museaPackage.scripts)?.build ?? "",
     /\bpnpm run\b/,

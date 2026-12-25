@@ -242,7 +242,7 @@ async function readSelectedServerInfo(extension, serverPath) {
     execFileSync(serverPath, ["--version"], { encoding: "utf8" }),
   );
   return assertRealHostServerInfo(actual, {
-    extensionVersion: extension.packageJSON.version,
+    extensionVersion: extension.packageJSON.releaseVersion ?? extension.packageJSON.version,
     serverPath,
     serverVersion,
   });

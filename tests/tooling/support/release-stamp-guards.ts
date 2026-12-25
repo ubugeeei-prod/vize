@@ -118,13 +118,30 @@ export function registerStampGuards(): void {
     assert.deepEqual(JSON.parse(result.stdout), { cases: invalid.length, targetIoCalls: 0 });
   });
 
+  test("prereleases no editor extension can carry leave the checkout unchanged", () => {
+    const directory = fixture();
+    try {
+      const original = snapshot(directory);
+      for (const version of ["1.0.0-alpha", "0.2.0-beta.1", "1.1.0-rc.1", "1.0.0-canary.1"]) {
+        const result = spawnSync(process.execPath, [command, "stamp", version], {
+          cwd: directory,
+          encoding: "utf8",
+        });
+        assert.equal(result.status, 1, version);
+        assert.match(result.stderr, /has no editor extension version/);
+        assert.deepEqual(snapshot(directory), original, version);
+      }
+    } finally {
+      fs.rmSync(directory, { recursive: true, force: true });
+    }
+  });
+
   test("valid stable and prerelease targets still stamp manifests while retaining unrelated pins and measurements", () => {
-    for (const version of [
-      "0.2.0",
-      "0.2.0-alpha",
-      "0.2.0-beta.1",
-      "0.2.0-rc.0",
-      "0.2.0-preview-2026.1+build.7",
+    for (const [version, extension] of [
+      ["0.2.0", "0.2.0"],
+      ["1.0.0-alpha.1", "0.1000.1"],
+      ["1.0.0-beta.0", "0.1001.0"],
+      ["1.0.0-rc.12", "0.1002.12"],
     ]) {
       const directory = fixture();
       try {
@@ -137,12 +154,26 @@ export function registerStampGuards(): void {
           "Cargo.toml",
           "cli/npm/vize/package.json",
           "builders/vite/package.json",
-          "language_tools/editors/vscode/package.json",
         ])
           assert.ok(
             fs.readFileSync(path.join(directory, file), "utf8").includes(version),
             `${version}: ${file}`,
           );
+        assert.deepEqual(
+          JSON.parse(
+            fs.readFileSync(
+              path.join(directory, "language_tools/editors/vscode/package.json"),
+              "utf8",
+            ),
+          ),
+          {
+            name: "vize-fixture",
+            version: extension,
+            ...(extension === version
+              ? {}
+              : { releaseVersion: version, vsce: { preRelease: true } }),
+          },
+        );
         const lock = fs.readFileSync(path.join(directory, "Cargo.lock"), "utf8");
         assert.ok(lock.includes(`name = "vize"\nversion = "${version}"`));
         assert.ok(lock.includes('name = "serde"\nversion = "0.1.0"'));

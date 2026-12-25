@@ -26,9 +26,11 @@ import type {
 
 const execFileAsync = promisify(execFile);
 
+/** The Vize release of this build; a prerelease names it beside its numeric `version`. */
 export function getExtensionVersion(context: ExtensionContext): string | undefined {
-  const packageJson = context.extension.packageJSON as { version?: unknown };
-  return typeof packageJson.version === "string" ? packageJson.version : undefined;
+  const manifest = context.extension.packageJSON as { releaseVersion?: unknown; version?: unknown };
+  const version = manifest.releaseVersion ?? manifest.version;
+  return typeof version === "string" ? version : undefined;
 }
 
 /** Candidate inspection and verified release installation retain generation admission. */
@@ -204,9 +206,7 @@ export function createServerDiscovery(
 
     for (const candidate of candidates) {
       const key = path.resolve(candidate.path);
-      if (seen.has(key)) {
-        continue;
-      }
+      if (seen.has(key)) continue;
 
       seen.add(key);
       deduped.push(candidate);

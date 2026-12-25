@@ -77,7 +77,11 @@ fs.writeFileSync(
 const extensionManifest = JSON.parse(
   fs.readFileSync(path.join(extensionPath, "package.json"), "utf8"),
 );
-assert.notEqual(extensionManifest.version, version, "acceptance must exercise release skew");
+assert.notEqual(
+  extensionManifest.releaseVersion ?? extensionManifest.version,
+  version,
+  "acceptance must exercise release skew",
+);
 const resultPath = path.join(evidence, "host-result.json");
 const vsixPath = path.join(extensionPath, "dist", "vize.vsix");
 const bundlePath = path.join(extensionPath, "dist", "extension.cjs");

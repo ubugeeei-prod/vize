@@ -59,7 +59,9 @@ function checkCapabilities(native, helper) {
     throw new Error("Native projection capabilities are unavailable");
 }
 function bundledProvider(root) {
-  if (JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).version !== ownVersion)
+  const extension = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+  // A prerelease extension has a numeric `version` and names its release apart.
+  if ((extension.releaseVersion ?? extension.version) !== ownVersion)
     throw new Error("Extension and adapter release versions differ");
   const directory = path.join(root, "native/typescript-projection");
   // The universal VSIX has no provider, so the plugin leaves tsserver untouched.
