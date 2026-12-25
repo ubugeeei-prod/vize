@@ -7,6 +7,7 @@ import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
 import { preparePublishManifest } from "../../../.x/support/compat/npm/prepare-publish-manifest.ts";
+import { preparePublishManifest as prepareSmokeManifest } from "../../../.x/support/release/smoke_release_install/prepare.ts";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 const smokeCommand = path.join(root, ".x/commands/release/npm/smoke-release-install.ts");
@@ -233,6 +234,33 @@ test("prepare publish manifest rewrites workspace and catalog dependencies witho
     });
   } finally {
     fs.rmSync(tempDir, { force: true, recursive: true });
+  }
+});
+
+test("prepare publish manifest lets a prerelease peer install with its own release", () => {
+  for (const prepare of [preparePublishManifest, prepareSmokeManifest]) {
+    const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "vize-release-smoke-test-"));
+    const repoDir = path.join(tempDir, "repo");
+    try {
+      fs.mkdirSync(repoDir, { recursive: true });
+      fs.writeFileSync(path.join(repoDir, "pnpm-workspace.yaml"), "packages:\n  - builders/*\n");
+      writePackage(repoDir, "linter/adapters/oxlint", {
+        name: "oxlint-plugin-vize",
+        version: "1.0.0-alpha.1",
+      });
+      const nuxtDir = writePackage(repoDir, "builders/nuxt", {
+        name: "@vizejs/nuxt",
+        peerDependencies: { oxlint: "^1.64.0", "oxlint-plugin-vize": ">=0.474.0" },
+        version: "1.0.0-alpha.1",
+      });
+      prepare(nuxtDir);
+      assert.deepEqual(readPackage(nuxtDir).peerDependencies, {
+        oxlint: "^1.64.0",
+        "oxlint-plugin-vize": ">=0.474.0 || >=1.0.0-alpha.1",
+      });
+    } finally {
+      fs.rmSync(tempDir, { force: true, recursive: true });
+    }
   }
 });
 

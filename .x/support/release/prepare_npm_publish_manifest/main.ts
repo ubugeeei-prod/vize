@@ -31,6 +31,7 @@ import {
   type JsonValue,
 } from "../ordered_json.ts";
 import { isRepositoryRoot, javascriptRoots } from "../../repository-layout.ts";
+import { admitPrereleasePeer } from "../prerelease-peer.ts";
 
 const DEPENDENCY_SECTIONS = [
   "dependencies",
@@ -149,6 +150,10 @@ export function normalizeDependencySections(
           dependencies.set(dependencyName, normalizeWorkspaceSpec(versionSpec, version));
         }
         continue;
+      }
+      if (section === "peerDependencies") {
+        const range = admitPrereleasePeer(versionSpec, workspaceVersions.get(dependencyName));
+        if (range !== versionSpec) dependencies.set(dependencyName, range);
       }
       if (!versionSpec.startsWith("catalog:")) continue;
       const catalogName = replaceFirst(versionSpec, "catalog:", "");
