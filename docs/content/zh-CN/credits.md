@@ -11,7 +11,7 @@ Vize是基于实际应用者的实际反馈而形成的
 工具和生态系统实验。特别感谢：
 
 - [Blacksmith](https://www.blacksmith.sh/)赞助高性能CI/CD运行器和测试盒基础设施，为Vize提供频繁运行基准测试和兼容性检查所需的计算能力。
-- [Mates Inc.](https://eng.mates.education/) 在公司工程网站的构建中采用了 Vize。
+- [Mates Inc.](https://eng.mates.education/) 为其员工 ubugeeei 提供了足以维持生活的收入与稳定，并在公司工程网站的构建中采用了 Vize。
 - 感谢 Anthropic 通过 [Claude for Open Source](https://claude.com/contact-sales/claude-for-oss) 支持 Vize 持续的开源开发。
 - 也感谢 [OpenAI Codex for Open Source](https://openai.com/form/codex-for-oss/) 过去对 Vize 开源开发的支持。该支持已于 2026 年 9 月结束。
 - 感谢 [dmnlk](https://github.com/dmnlk) 持续贡献代码和改进性能，尤其是在 Canon 类型检查器方面，并与我们一起开发和维护 Vize。作为 Vize 的提交者（committer），dmnlk 已获授仓库写入权限。
