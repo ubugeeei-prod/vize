@@ -7,6 +7,8 @@
 mod diagnosing_configuration;
 #[doc(hidden)]
 pub mod lsp_client;
+#[doc(hidden)]
+pub mod project_session;
 pub mod protocol;
 mod refusal;
 #[doc(hidden)]

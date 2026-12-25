@@ -23,12 +23,14 @@ memchr.workspace = true
 oxc_allocator.workspace = true
 oxc_ast = { workspace = true, features = ["serialize"] }
 oxc_diagnostics.workspace = true
+oxc_estree.workspace = true
 oxc_parser.workspace = true
 oxc_semantic.workspace = true
 oxc_span.workspace = true
 oxc_syntax.workspace = true
 regex.workspace = true
 serde.workspace = true
+serde_json.workspace = true
 vize_ast.workspace = true
 vize_i18n.workspace = true
 vize_ir_l1.workspace = true
@@ -43,7 +45,6 @@ vize_shared_lib.workspace = true
 
 [dev-dependencies]
 insta.workspace = true
-serde_json.workspace = true
 # Rule tests run the whole linter. A path without a version is left out when publishing.
 vize_linter = { path = "../core", features = ["test-support"] }
 

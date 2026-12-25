@@ -15,7 +15,6 @@ mod html_scripts;
 pub(crate) mod native;
 mod prefilter;
 mod registered_modules;
-mod registry;
 mod sfc;
 pub(crate) use sfc::{
     append_builtin_script_diagnostics, append_builtin_script_diagnostics_with_template_context,
@@ -33,6 +32,7 @@ mod runtime_props_dispatch_tests;
 #[cfg(test)]
 mod setup_emits_dispatch_tests;
 
+pub(crate) use crate::rules::script::registry;
 pub(crate) use active::ActiveScriptRules;
 use active::active_builtin_script_rule_entries;
 use html_scripts::extract_inline_scripts;

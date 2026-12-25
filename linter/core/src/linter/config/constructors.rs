@@ -7,7 +7,7 @@ use super::{FxHashMap, FxHashSet, HelpLevel, LintPreset, Linter, Locale, RuleReg
 use crate::preset::{
     builtin_css_rule_names, builtin_script_rule_names, ecosystem_builtin_script_rule_names,
 };
-use crate::rules::script::{CustomEventNameCasing, EventNameCasing};
+use crate::rules::script::{EventNameCasing, registry::configured};
 
 impl Linter {
     /// Default initial capacity for the arena (64KB).
@@ -109,7 +109,7 @@ impl Linter {
         if matches!(preset, LintPreset::Opinionated) {
             linter.script_rule_overrides.insert(
                 "script/custom-event-name-casing",
-                Box::new(CustomEventNameCasing::new(EventNameCasing::KebabCase)),
+                configured::custom_event_name_casing(EventNameCasing::KebabCase),
             );
         }
         linter

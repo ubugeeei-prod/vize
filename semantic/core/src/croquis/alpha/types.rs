@@ -97,3 +97,25 @@ pub struct ComponentContract {
     pub module: Option<CompactString>,
     pub export: CompactString,
 }
+
+/// Reading a contract is compiled here once, not again by every crate that
+/// asks for it.
+macro_rules! read_from_json {
+    ($($contract:ty),+ $(,)?) => {$(
+        impl $contract {
+            /// Read the contract back from the JSON an interface page keeps.
+            pub fn from_json(text: &str) -> serde_json::Result<Self> {
+                serde_json::from_str(text)
+            }
+        }
+    )+};
+}
+
+read_from_json!(
+    SignatureContract,
+    PropContract,
+    EmitContract,
+    SlotContract,
+    ReactivityContract,
+    ComponentContract,
+);

@@ -107,15 +107,15 @@ function readPatinaSourceRules() {
 
 function readScriptRegistry() {
   const namesSource = readFileSync(
-    resolve(workspaceRoot, "linter/core/src/linter/script_rules/registry/names.rs"),
+    resolve(workspaceRoot, "linter/builtin_rules/src/script/registry/names.rs"),
     "utf8",
   );
   const registrySource = readFileSync(
-    resolve(workspaceRoot, "linter/core/src/linter/script_rules/registry.rs"),
+    resolve(workspaceRoot, "linter/builtin_rules/src/script/registry.rs"),
     "utf8",
   );
   const rulesSource = readFileSync(
-    resolve(workspaceRoot, "linter/core/src/linter/script_rules/registry/rules.rs"),
+    resolve(workspaceRoot, "linter/builtin_rules/src/script/registry/rules.rs"),
     "utf8",
   );
   const presetSource = `${registrySource}\n${rulesSource}`;

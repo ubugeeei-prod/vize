@@ -133,6 +133,18 @@ impl<'i, 'o> StyleSheet<'i, DefaultAtRule> {
   pub fn print(&self, options: PrinterOptions) -> Result<ToCssResult, Error<PrinterErrorKind>> {
     self.to_css(options)
   }
+
+  /// [`print`](StyleSheet::print) without a source map: `options.source_map` is
+  /// ignored. A program that only calls this function leaves out the code that
+  /// reads an embedded source map.
+  #[inline(never)]
+  pub fn print_without_source_map(
+    &self,
+    mut options: PrinterOptions,
+  ) -> Result<ToCssResult, Error<PrinterErrorKind>> {
+    options.source_map = None;
+    self.to_css(options)
+  }
 }
 
 impl<'i, T> StyleSheet<'i, T>

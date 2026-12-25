@@ -29,7 +29,7 @@ const sources = [
   "linter/builtin_rules/src/script/props_emits/no_required_prop_with_default/typed.rs",
   "linter/core/src/linter/engine/sfc.rs",
   "linter/core/src/linter/engine.rs",
-  "linter/core/src/linter/script_rules/registry/rules.rs",
+  "linter/builtin_rules/src/script/registry/rules.rs",
 ];
 const reader = (root) => (name) => fs.readFileSync(path.join(root, name));
 const matches = (bytes, identity) =>

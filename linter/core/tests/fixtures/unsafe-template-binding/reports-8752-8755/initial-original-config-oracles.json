@@ -1062,12 +1062,12 @@
       "sha256": "30dc180bdc09230e79cbabb20de37757bbe0072dbb541c9f2593505d553770cf"
     },
     {
-      "path": "linter/core/src/linter/script_rules/registry/names.rs",
+      "path": "linter/builtin_rules/src/script/registry/names.rs",
       "bytes": 11731,
       "sha256": "c739b180772c8052c6ed8efc09568f1e441a88c0dc29a4bed994869c46a2794f"
     },
     {
-      "path": "linter/core/src/linter/script_rules/registry/rules.rs",
+      "path": "linter/builtin_rules/src/script/registry/rules.rs",
       "bytes": 21922,
       "sha256": "e0ac436d8735f69bab0fe42465a328047dc24dc58248a22ae2315a828468f7a1"
     },

@@ -2,14 +2,17 @@
 //!
 //! All per-rule data lives in this module so a new script rule, including an
 //! ecosystem or framework-specific rule, can be added by editing only small,
-//! data-only files here, leaving the larger dispatch logic in `script_rules.rs`
+//! data-only files here, leaving the larger dispatch logic in `vize_linter`
 //! untouched. Each file is kept well under the repository source-length guard
 //! so it has room to grow.
 //!
+//! The tables stay in the crate of the rules: a table in another crate would
+//! compile every rule a second time there.
+//!
 //! ## Adding a script rule
 //!
-//! 1. Implement the rule in `crate::rules::script::`.
-//! 2. In `names.rs`, add `pub(crate) const RULE_<NAME>: &str = "<cat>/<kebab>";`
+//! 1. Implement the rule in `crate::script::`.
+//! 2. In `names.rs`, add `pub const RULE_<NAME>: &str = "<cat>/<kebab>";`
 //!    and append the name to `ALL_BUILTIN_SCRIPT_RULE_NAMES` (and, unless it is
 //!    one of the first two opinionated rules, to the test-only
 //!    `OPT_IN_SCRIPT_RULE_NAMES`).
@@ -20,13 +23,13 @@
 //! `BUILTIN_SCRIPT_RULES` is a `&'static [_]` slice, so no count constant has to
 //! be bumped when a rule is added.
 
+pub mod configured;
 mod names;
 mod rules;
 
-pub(in crate::linter::script_rules) use names::ALL_BUILTIN_SCRIPT_RULE_NAMES;
-#[cfg(test)]
-pub(in crate::linter::script_rules) use names::OPT_IN_SCRIPT_RULE_NAMES;
-pub(crate) use names::{
+pub use names::ALL_BUILTIN_SCRIPT_RULE_NAMES;
+pub use names::OPT_IN_SCRIPT_RULE_NAMES;
+pub use names::{
     RULE_DEFINE_EMITS_DECLARATION, RULE_DEFINE_PROPS_DECLARATION, RULE_NO_ARROW_FUNCTIONS_IN_WATCH,
     RULE_NO_ASYNC_IN_COMPUTED, RULE_NO_COMPUTED_PROPERTIES_IN_DATA,
     RULE_NO_DEPRECATED_DATA_OBJECT_DECLARATION, RULE_NO_DEPRECATED_DESTROYED_LIFECYCLE,
@@ -51,26 +54,26 @@ pub(crate) use names::{
     RULE_VALID_DEFINE_PROPS, RULE_VALID_NEXT_TICK, RULE_VUE_ROUTER_PREFER_NAMED_PUSH,
     RULE_VUE_TEST_UTILS_NO_HTML_SNAPSHOT,
 };
-pub(in crate::linter::script_rules) use rules::BUILTIN_SCRIPT_RULES;
+pub use rules::BUILTIN_SCRIPT_RULES;
 
-use crate::rules::script::ScriptRule;
+use vize_linter_rule::{diagnostic::Severity, script_rule::ScriptRule};
 
 /// A built-in script rule paired with its registry name and profiling label.
 ///
 /// AST-based rules share a single oxc parse per script block. Byte-based rules
 /// run directly against the source via [`ScriptRule::check`].
-pub(in crate::linter::script_rules) struct BuiltinScriptRuleEntry {
-    pub(in crate::linter::script_rules) rule_name: &'static str,
-    pub(in crate::linter::script_rules) profile_name: &'static str,
-    pub(in crate::linter::script_rules) category: &'static str,
-    pub(in crate::linter::script_rules) fixable: bool,
-    pub(in crate::linter::script_rules) presets: &'static [&'static str],
-    pub(in crate::linter::script_rules) rule: &'static (dyn ScriptRule + 'static),
+pub struct BuiltinScriptRuleEntry {
+    pub rule_name: &'static str,
+    pub profile_name: &'static str,
+    pub category: &'static str,
+    pub fixable: bool,
+    pub presets: &'static [&'static str],
+    pub rule: &'static (dyn ScriptRule + 'static),
 }
 
 impl BuiltinScriptRuleEntry {
     #[inline]
-    pub(in crate::linter::script_rules) fn meta(&self) -> BuiltinScriptRuleMeta {
+    pub fn meta(&self) -> BuiltinScriptRuleMeta {
         let meta = self.rule.meta();
         BuiltinScriptRuleMeta {
             name: meta.name,
@@ -94,7 +97,7 @@ pub struct BuiltinScriptRuleMeta {
     /// Whether the rule can provide an automatic source edit.
     pub fixable: bool,
     /// Severity used when a preset enables the rule without an override.
-    pub default_severity: crate::Severity,
+    pub default_severity: Severity,
     /// Named presets that enable the rule.
     pub presets: &'static [&'static str],
 }

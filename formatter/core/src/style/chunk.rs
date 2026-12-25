@@ -60,8 +60,9 @@ fn format_chunk_once(
         ..Default::default()
     };
 
-    let result = super::engine_boundary::catch(|| stylesheet.print(printer_options))?
-        .map_err(|e| FormatError::StyleFormatError(e.to_compact_string()))?;
+    let result =
+        super::engine_boundary::catch(|| stylesheet.print_without_source_map(printer_options))?
+            .map_err(|e| FormatError::StyleFormatError(e.to_compact_string()))?;
 
     // lightningcss omits leading zeroes even with minify disabled; Oxfmt keeps
     // them in standalone CSS, so align the style block's printed number tokens.

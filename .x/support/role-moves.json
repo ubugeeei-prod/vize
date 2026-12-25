@@ -379,7 +379,7 @@
     "compiler/sfc/src/css/parser.rs": {
       "from": "crates/vize_atelier_sfc/src/css/parser.rs",
       "before": "89740d4562979b2041a1b86ae1c8b4cd1ccf3f3479fc9059f750e9f8b42dc426",
-      "after": "b4e82e7e34a24ae9ee39945c5948292fe446c7c5062d4fc4a7d45df9ec933ccc"
+      "after": "93cbb05977bf815b9f084d6cb6beb8f80abd166ae83c89929bcab81c4e194327"
     },
     "compiler/sfc/src/css/parser/source_map.rs": {
       "from": "crates/vize_atelier_sfc/src/css/parser/source_map.rs",
@@ -771,6 +771,11 @@
       "before": "ea9405b33d369c2d11daf8d7c552a3bb7395e7a56c0d411297ad986c3887a234",
       "after": "b39c54ad1691e6cbd6ffb3c20fb653816a0e5c2060ba38957ce178476e43fe21"
     },
+    "linter/builtin_rules/src/script/registry.rs": {
+      "from": "crates/vize_patina/src/linter/script_rules/registry.rs",
+      "before": "c28114f6926486fd6beb846592bc48f1fb448423a61157803e91fc3f0a49be4f",
+      "after": "3bfa946c26d4e9e8f939ebdd0a91954731c5d505d66c2d2479bd64e72e7283b9"
+    },
     "linter/builtin_rules/src/script/return_in_computed_property/snapshots/vize_linter_builtin_rules__script__return_in_computed_property__tests__invalid_block_arrow_without_return.snap": {
       "from": "crates/vize_patina/src/rules/script/return_in_computed_property/snapshots/vize_patina__rules__script__return_in_computed_property__tests__invalid_block_arrow_without_return.snap",
       "before": "8366bca389c1a7dac092c74fdfdacccce8c1a4732ac0e7dc28bdbba942f906b6",
@@ -811,11 +816,6 @@
       "before": "53109ca0f066fa90aca7a716c0324b0b2c8edeb2cfc15a135369e365d994f283",
       "after": "5360840f794a024389f3307cb81ddea5d15d78406f856b3eeab14090c459b8c2"
     },
-    "linter/core/src/linter/script_rules/registry.rs": {
-      "from": "crates/vize_patina/src/linter/script_rules/registry.rs",
-      "before": "c28114f6926486fd6beb846592bc48f1fb448423a61157803e91fc3f0a49be4f",
-      "after": "df5d893b243272dac3c6c4d748223cb33841c58d79afd876f5bc2d63c018aba0"
-    },
     "linter/core/src/plugin_batch/document/host_empty_tests.rs": {
       "from": "crates/vize_patina/src/plugin_batch/document/host_empty_tests.rs",
       "before": "c9a1db015890fcae10a3a5b9def532dfd9d4fc46fe045b2e6d152d89470a47e8",
@@ -849,7 +849,7 @@
     "linter/core/tests/fixtures/unsafe-template-binding/reports-8752-8755/initial-original-config-oracles.json": {
       "from": "crates/vize_patina/tests/fixtures/unsafe-template-binding/reports-8752-8755/initial-original-config-oracles.json",
       "before": "7731725c7283547557e100a2c35fce16463b746ce9ec1db93c369693d7159d29",
-      "after": "efcdc9c054f12b16450d27721a09dfc0a863b7a6fac063cbefd78724a29e2b33"
+      "after": "860c2f27257629c2dca6e1cc42ecf6c574e082fb953763b4b3808e33da8468a1"
     },
     "linter/core/tests/fixtures/unsafe-template-binding/reports-8752-8755/preparation/existing-slot-promise-calls.rs.fixture": {
       "from": "crates/vize_patina/tests/fixtures/unsafe-template-binding/reports-8752-8755/preparation/existing-slot-promise-calls.rs.fixture",

@@ -71,6 +71,8 @@ pub mod css_value_tokens;
 #[doc(hidden)]
 pub mod descriptor_analysis;
 pub mod diagnostic;
+#[doc(hidden)]
+pub mod estree;
 pub mod html_content_model;
 #[doc(hidden)]
 pub mod html_helpers;

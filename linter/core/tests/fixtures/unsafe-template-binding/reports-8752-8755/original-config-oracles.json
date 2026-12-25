@@ -1091,12 +1091,12 @@
       "sha256": "30dc180bdc09230e79cbabb20de37757bbe0072dbb541c9f2593505d553770cf"
     },
     {
-      "path": "linter/core/src/linter/script_rules/registry/names.rs",
+      "path": "linter/builtin_rules/src/script/registry/names.rs",
       "bytes": 11731,
       "sha256": "c739b180772c8052c6ed8efc09568f1e441a88c0dc29a4bed994869c46a2794f"
     },
     {
-      "path": "linter/core/src/linter/script_rules/registry/rules.rs",
+      "path": "linter/builtin_rules/src/script/registry/rules.rs",
       "bytes": 21922,
       "sha256": "e0ac436d8735f69bab0fe42465a328047dc24dc58248a22ae2315a828468f7a1"
     },
@@ -2418,7 +2418,7 @@
   ],
   "initialPreparation": {
     "path": "initial-original-config-oracles.json",
-    "sha256": "efcdc9c054f12b16450d27721a09dfc0a863b7a6fac063cbefd78724a29e2b33",
+    "sha256": "860c2f27257629c2dca6e1cc42ecf6c574e082fb953763b4b3808e33da8468a1",
     "reason": "Before any observation, add the complete 29 active ScriptRule and 10 CSS producer-body hashes to the existing template/membership source proof. All four source/config/expected packets unchanged."
   }
 }

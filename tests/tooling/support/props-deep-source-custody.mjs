@@ -78,7 +78,7 @@ export function authenticateDeepPropsSourceFamily(root, read = reader(root)) {
     assert(matches(historical, previous.before));
     assert(matches(incoming, previous.after));
     if (previous.changed) {
-      assert.equal(previous.path, "linter/core/src/linter/script_rules/registry/rules.rs");
+      assert.equal(previous.path, "linter/builtin_rules/src/script/registry/rules.rs");
       assert.equal(historical.toString().split(preset.change.before).length, 2);
       assert.equal(
         preset.change.after,

@@ -4,11 +4,11 @@ use ancestors::{ancestor_chain, ancestor_fact};
 use corsa::lint::{LintNode, TextRange};
 use oxc_allocator::Allocator;
 use oxc_ast::ast::Program;
-use oxc_estree::{CompactSerializer, ESTree};
 use oxc_parser::Parser;
 use oxc_span::SourceType;
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
+use vize_linter_rule::estree::{self, Node};
 
 const DEPTH: u32 = 24;
 
@@ -73,9 +73,7 @@ pub(super) fn collect_with<R: Default>(
         };
         return (empty, R::default());
     }
-    let mut serializer = CompactSerializer::new(true, false);
-    parsed.program.serialize(&mut serializer);
-    let mut program = serde_json::from_str(&serializer.into_string()).unwrap_or(Value::Null);
+    let mut program = estree::json(&Node::Program(&parsed.program));
     normalize(&mut program);
     let mut nodes = Vec::new();
     walk(

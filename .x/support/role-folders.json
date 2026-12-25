@@ -253,6 +253,8 @@
     "crates/vize_patina/src/ir.rs": "linter/rule/src/ir.rs",
     "crates/vize_patina/src/linter/run_type_sources.rs": "linter/rule/src/type_sources.rs",
     "crates/vize_patina/src/linter/run_type_sources/tests.rs": "linter/core/src/linter/type_sources_tests.rs",
+    "crates/vize_patina/src/linter/script_rules/registry": "linter/builtin_rules/src/script/registry",
+    "crates/vize_patina/src/linter/script_rules/registry.rs": "linter/builtin_rules/src/script/registry.rs",
     "crates/vize_patina/src/linter/sfc_scripts.rs": "linter/rule/src/script_parses.rs",
     "crates/vize_patina/src/linter/sfc_scripts/tests.rs": "linter/core/src/linter/script_parses_tests.rs",
     "crates/vize_patina/src/markup": "linter/rule/src/markup",
