@@ -275,3 +275,30 @@ fn check_slot_outlet_props_follow_the_vue_compiler_option() {
         let _ = std::fs::remove_dir_all(&project_root);
     }
 }
+
+/// nuxt/ui's AuthForm declares a named slot alongside two mapped slot
+/// families, including a broad optional-empty overload. Vue's defineSlots
+/// result preserves the applicable overload; a raw generic slot type does not.
+#[test]
+fn check_generic_slot_outlet_preserves_applicable_overloads() {
+    let Some(corsa_path) = corsa_requirement::required_or_skip(resolve_test_corsa_path()) else {
+        return;
+    };
+    let project = tempfile::tempdir().unwrap();
+    let fixture = workspace_root()
+        .join("tests/_fixtures/differential/typechecker/generic-slot-outlet-overloads-14920");
+    for name in ["AuthLike.vue", "Strict.vue", "tsconfig.json"] {
+        let input = cstr!("{name}.txt");
+        std::fs::copy(fixture.join(input.as_str()), project.path().join(name)).unwrap();
+    }
+    link_workspace_vue(project.path()).unwrap();
+    let (rows, stdout) = check_diagnostic_rows(project.path(), &corsa_path);
+    assert_eq!(
+        rows,
+        [
+            "error:7:24 [TS2322] Type 'boolean | undefined' is not assignable to type 'boolean'.\nType 'undefined' is not assignable to type 'boolean'. (source: <slot name=\"submit\" :loading=\"loading\" />; binding: 'loading')",
+            "error:8:22 [TS2322] Type 'number' is not assignable to type 'T'.\n'T' could be instantiated with an arbitrary type which could be unrelated to 'number'. (source: <slot name=\"data\" :value=\"42\" />; binding: 'value')",
+        ],
+        "{stdout}"
+    );
+}

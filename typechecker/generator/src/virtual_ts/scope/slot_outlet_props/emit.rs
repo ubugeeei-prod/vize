@@ -19,6 +19,7 @@ struct SlotOutletCheckContext<'a> {
     slot_name_type: Option<&'a str>,
     indent: &'a str,
     infer: bool,
+    generic: bool,
 }
 
 struct PayloadType {
@@ -169,6 +170,7 @@ pub(in crate::virtual_ts::scope) fn generate_scope_slot_outlet_checks(
             slot_name_type: ctx.slot_outlets.name_type.as_deref(),
             indent,
             infer: ctx.slot_outlets.infer,
+            generic: ctx.generic_component,
         },
     );
 }
@@ -190,6 +192,7 @@ fn generate_slot_outlet_checks(
         slot_name_type,
         indent,
         infer,
+        generic,
     } = ctx;
     let Some(outlets) = slot_outlets_by_scope.get(&scope_id) else {
         return;
@@ -238,26 +241,7 @@ fn generate_slot_outlet_checks(
         let name_check_mapping = slot_name_type.and_then(|slots| {
             append_static_slot_name_check(ts, outlet, source_context, slots, &expr_indent)
         });
-        // Select once in value position so TypeScript preserves the name's
-        // template-literal type, even when the expression uses a v-for local.
-        // Both the call and its spread fallback must use that same target.
-        let dynamic_spread = outlet.name_is_dynamic && !outlet.spread_props.is_empty();
-        if dynamic_spread {
-            append!(
-                *ts,
-                "{expr_indent}const __vize_slot_target_{} = ",
-                outlet.start
-            );
-        } else {
-            append!(*ts, "{expr_indent}__vizeSlotOutlet(");
-        }
-        append!(*ts, "(undefined as unknown as {slots_type_ref}");
-        if !outlet.name_is_dynamic {
-            // Name validation owns missing keys. Keep existing slot functions
-            // exact while avoiding a second numeric-index error at this read.
-            push_lib_text(ts, " & Record<string, unknown>");
-        }
-        ts.push_str(")[");
+        let dynamic_spread = begin_outlet_target(ts, outlet, &expr_indent, slots_type_ref, generic);
         let payload_type = outlet_payload_type(outlet, slots_type_ref);
         let payload_type_gen_start = ts.len();
         if outlet.name_is_dynamic {
@@ -311,6 +295,54 @@ fn generate_slot_outlet_checks(
             append!(*ts, "{indent}}}\n");
         }
     }
+}
+
+/// Capture dynamic spread targets once so the call and its fallback share
+/// the same resolved slot name's template-literal type.
+fn begin_outlet_target(
+    ts: &mut crate::virtual_ts::TextBuf,
+    outlet: &SlotOutlet,
+    expr_indent: &str,
+    slots_type_ref: &str,
+    generic: bool,
+) -> bool {
+    let dynamic_spread = outlet.name_is_dynamic && !outlet.spread_props.is_empty();
+    if dynamic_spread {
+        append!(
+            *ts,
+            "{expr_indent}const __vize_slot_target_{} = ",
+            outlet.start
+        );
+    } else {
+        append!(*ts, "{expr_indent}__vizeSlotOutlet(");
+    }
+    append_outlet_target_type(ts, slots_type_ref, generic, outlet.name_is_dynamic);
+    dynamic_spread
+}
+
+/// The exact checked slot record, before indexing the selected outlet name.
+fn append_outlet_target_type(
+    ts: &mut crate::virtual_ts::TextBuf,
+    slots_type_ref: &str,
+    generic: bool,
+    name_is_dynamic: bool,
+) {
+    // Vue's defineSlots return is Readonly<S> & S. Keep that surface for
+    // deferred generic contracts: a raw intersection can collapse its
+    // overloads to the first named slot instead of the applicable one.
+    if generic {
+        ts.push_str("(undefined as unknown as ");
+        push_lib_text(ts, "Readonly<");
+        append!(*ts, "{slots_type_ref}> & {slots_type_ref}");
+    } else {
+        append!(*ts, "(undefined as unknown as {slots_type_ref}");
+    }
+    if !name_is_dynamic {
+        // Name validation owns missing keys. Keep existing slot functions
+        // exact while avoiding a second numeric-index error at this read.
+        push_lib_text(ts, " & Record<string, unknown>");
+    }
+    ts.push_str(")[");
 }
 
 /// The declared payload type an outlet literal is checked against.
