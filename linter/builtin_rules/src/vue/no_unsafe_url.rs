@@ -28,6 +28,10 @@
 //! <!-- Computed URLs with validation/sanitization -->
 //! <a :href="safeUrl(userProvidedUrl)">Link</a>
 //!
+//! <!-- A fixed start that cannot become `javascript:` -->
+//! <a :href="`/users/${id}`">User</a>
+//! <a :href="'tel:' + phone">Call</a>
+//!
 //! <!-- Using router-link instead of href -->
 //! <router-link :to="{ name: 'profile', params: { id } }">Profile</router-link>
 //!
@@ -55,6 +59,10 @@ use vize_linter_rule::markup::{
 use vize_linter_rule::rule::{Rule, RuleCategory, RuleMeta};
 use vize_linter_rule::url::is_unsafe_url;
 use vize_shared_lib::is_platform_tag;
+
+mod fixed_prefix;
+
+use fixed_prefix::{fixed_prefix, settles_protocol};
 
 static META: RuleMeta = RuleMeta {
     name: "vue/no-unsafe-url",
@@ -150,45 +158,14 @@ fn is_sanitizer_callee_name(name: &str) -> bool {
     )
 }
 
-fn is_hash_prefixed_expression(value: &str) -> bool {
-    if value.starts_with("`#") && value.ends_with('`') {
-        return true;
-    }
-
-    let Some((literal, rest)) = static_string_literal_prefix(value) else {
-        return false;
-    };
-    if !literal.starts_with('#') {
-        return false;
-    }
-
-    let rest = rest.trim_start();
-    rest.is_empty() || rest.starts_with('+')
-}
-
-fn static_string_literal_prefix(value: &str) -> Option<(&str, &str)> {
-    let bytes = value.as_bytes();
-    let quote = *bytes.first()?;
-    if !matches!(quote, b'\'' | b'"') {
-        return None;
-    }
-
-    let mut escaped = false;
-    for (index, &byte) in bytes.iter().enumerate().skip(1) {
-        if escaped {
-            escaped = false;
-            continue;
-        }
-        if byte == b'\\' {
-            escaped = true;
-            continue;
-        }
-        if byte == quote {
-            return Some((value.get(1..index)?, value.get(index + 1..)?));
-        }
-    }
-
-    None
+/// Whether the fixed start of a bound link rules out `javascript:`.
+///
+/// A `<base>` also decides where relative scripts load from, so only a fragment
+/// is exempt there.
+fn has_safe_link_prefix(tag: &str, expression: &str) -> bool {
+    fixed_prefix(expression).is_some_and(|prefix| {
+        prefix.starts_with('#') || (tag != "base" && settles_protocol(&prefix))
+    })
 }
 
 impl NoUnsafeUrl {
@@ -257,7 +234,8 @@ impl NoUnsafeUrl {
 
         let expression = binding.source_expression(ctx.source);
         if expression.map(str::trim).is_some_and(|expression| {
-            (attr_name.eq_ignore_ascii_case("href") && is_hash_prefixed_expression(expression))
+            (attr_name.eq_ignore_ascii_case("href")
+                && has_safe_link_prefix(element.tag(), expression))
                 || expression_is_sanitizer_call(expression)
         }) {
             return;
