@@ -18,10 +18,12 @@ mod zed_installation;
 use zed_installation::{get_zed_extensions_dir, zed_dev_extension_dir, zed_status, zed_uninstall};
 
 mod editor_files;
+mod marketplace_version;
 
 use crate::cli::LanguageServer;
 use crate::commands::lsp::{LspTransport, transport_from_port};
 use editor_files::{copy_dir_all, find_vscode_vsix, find_zed_extension_source, vscode_source_dir};
+use marketplace_version::marketplace_version;
 
 const VSCODE_EXTENSION_ID: &str = "ubugeeei.vize";
 const LEGACY_VSCODE_EXTENSION_ID: &str = "vize.vize";
@@ -163,7 +165,7 @@ fn vscode_install() {
             } else {
                 println!(
                     "Installing published extension version {}...",
-                    env!("CARGO_PKG_VERSION")
+                    marketplace_version(env!("CARGO_PKG_VERSION"))
                 );
                 install_published_vscode_extension();
             }
@@ -205,10 +207,11 @@ fn vscode_status() {
             match vscode_extension_version(&extensions) {
                 Some(Some(version)) => {
                     println!("✓ Vize extension {version} is installed in VSCode");
-                    if version != env!("CARGO_PKG_VERSION") {
+                    let cli = env!("CARGO_PKG_VERSION");
+                    let expected = marketplace_version(cli);
+                    if expected != version {
                         println!(
-                            "⚠ Installed extension {version} does not match Vize CLI {}",
-                            env!("CARGO_PKG_VERSION")
+                            "⚠ Installed extension {version} does not match Vize CLI {cli} (extension {expected})"
                         );
                     }
                 }
@@ -312,7 +315,7 @@ fn install_published_vscode_extension() {
 }
 
 fn vscode_extension_spec(version: &str) -> String {
-    cstr!("{VSCODE_EXTENSION_ID}@{version}")
+    cstr!("{VSCODE_EXTENSION_ID}@{}", marketplace_version(version))
 }
 
 // =============================================================================

@@ -4,6 +4,7 @@ import path from "node:path";
 
 import { detectProject } from "./init/detect.js";
 import { renderTypecheckTsconfig } from "./init/templates.js";
+import { installSpec } from "./install-spec.js";
 import {
   addDefaultScripts,
   atomicWriteFile,
@@ -137,7 +138,7 @@ export function setupProject(options: SetupOptions): SetupResult {
   if (options.install !== false && missingDependencies.length > 0) {
     installCommand = {
       command: "vp",
-      args: ["add", "-D", ...missingDependencies],
+      args: ["add", "-D", ...missingDependencies.map((name) => installSpec(name))],
       cwd: root,
     };
     runCommand(installCommand);
@@ -249,7 +250,7 @@ function printSetupResult(result: SetupResult, install: boolean): void {
     if (missing.length > 0) {
       dependenciesMissing = true;
       process.stdout.write(
-        `[vize setup] install dependencies with: vp add -D ${missing.join(" ")}\n`,
+        `[vize setup] install dependencies with: vp add -D ${missing.map((name) => installSpec(name)).join(" ")}\n`,
       );
     }
   }

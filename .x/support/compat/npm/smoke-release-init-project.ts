@@ -252,9 +252,12 @@ export function expectedInitOutput(
   options: {
     readonly bootstrapped?: boolean;
     readonly workspaceDetection?: readonly string[];
+    /** The packed release. A prerelease names itself, because npm's `latest` is older. */
+    readonly version?: string;
   } = {},
 ): string {
-  const dependencies = shape.plannedDependencies.join(" ");
+  const suffix = options.version?.includes("-") ? `@${options.version}` : "";
+  const dependencies = shape.plannedDependencies.map((name) => `${name}${suffix}`).join(" ");
   const installer = shape.id === "vite-plus-vue-ts" ? "vp" : manager.detectedPackageManager;
   const installCommand = `${installer} ${manager.installArgs.join(" ")} ${dependencies}`;
   const detectionField =

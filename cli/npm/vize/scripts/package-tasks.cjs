@@ -175,7 +175,8 @@ const tasks = {
         "tests/init-config-free.test.ts",
         "tests/init-workspace.test.ts",
         "tests/init-turbo.test.ts",
-        "tests/init-turbo-e2e.test.ts"
+        "tests/init-turbo-e2e.test.ts",
+        "tests/install-spec.test.ts"
       ]
     }
   ]
