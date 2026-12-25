@@ -1,0 +1,233 @@
+[
+  {
+    "id": "v-for-101",
+    "group": "Sources",
+    "name": "an array",
+    "input": "<script setup lang=\"ts\">\nconst names = [\"a\", \"b\"]\n</script>\n\n<template>\n  <p v-for=\"(name, index) in names\">{{ name }}{{ index }}</p>\n  <!--       ^?    ^? -->\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "name",
+        "type": "string",
+        "start": 85,
+        "end": 89
+      },
+      {
+        "name": "index",
+        "type": "number",
+        "start": 91,
+        "end": 96
+      }
+    ]
+  },
+  {
+    "id": "v-for-102",
+    "group": "Sources",
+    "name": "an object",
+    "input": "<script setup lang=\"ts\">\nconst ages = { evan: 20, anthony: 30 }\n</script>\n\n<template>\n  <p v-for=\"(age, name, index) in ages\">{{ age }}{{ name }}{{ index }}</p>\n  <!--       ^?   ^?    ^? -->\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "age",
+        "type": "number",
+        "start": 99,
+        "end": 102
+      },
+      {
+        "name": "name",
+        "type": "\"anthony\" | \"evan\"",
+        "start": 104,
+        "end": 108
+      },
+      {
+        "name": "index",
+        "type": "number",
+        "start": 110,
+        "end": 115
+      }
+    ]
+  },
+  {
+    "id": "v-for-103",
+    "group": "Sources",
+    "name": "a number",
+    "input": "<template>\n  <p v-for=\"n in 3\">{{ n }}</p>\n  <!--      ^? -->\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "n",
+        "type": "number",
+        "start": 23,
+        "end": 24
+      }
+    ]
+  },
+  {
+    "id": "v-for-104",
+    "group": "Sources",
+    "name": "a string",
+    "input": "<template>\n  <p v-for=\"letter in 'vue'\">{{ letter }}</p>\n  <!--      ^? -->\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "letter",
+        "type": "string",
+        "start": 23,
+        "end": 29
+      }
+    ]
+  },
+  {
+    "id": "v-for-105",
+    "group": "Sources",
+    "name": "a map",
+    "input": "<script setup lang=\"ts\">\nconst ages = new Map([[\"evan\", 20]])\n</script>\n\n<template>\n  <p v-for=\"[name, age] in ages\">{{ name }}{{ age }}</p>\n  <!--       ^?    ^? -->\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "name",
+        "type": "string",
+        "start": 97,
+        "end": 101
+      },
+      {
+        "name": "age",
+        "type": "number",
+        "start": 103,
+        "end": 106
+      }
+    ]
+  },
+  {
+    "id": "v-for-106",
+    "group": "Sources",
+    "name": "a ref",
+    "input": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\n\nconst names = ref<string[]>([])\n</script>\n\n<template>\n  <p v-for=\"name in names\">{{ name }}</p>\n  <!--      ^? -->\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "name",
+        "type": "string",
+        "start": 118,
+        "end": 122
+      }
+    ]
+  },
+  {
+    "id": "v-for-107",
+    "group": "Sources",
+    "name": "an array that can be undefined",
+    "input": "<script setup lang=\"ts\">\ndefineProps<{ names?: string[] }>()\n</script>\n\n<template>\n  <p v-for=\"name in names\">{{ name }}</p>\n  <!--      ^? -->\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "name",
+        "type": "string",
+        "start": 95,
+        "end": 99
+      }
+    ]
+  },
+  {
+    "id": "v-for-108",
+    "group": "Sources",
+    "name": "a tuple",
+    "input": "<script setup lang=\"ts\">\nconst pair = [\"a\", 1] as const\n</script>\n\n<template>\n  <p v-for=\"item in pair\">{{ item }}</p>\n  <!--      ^? -->\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "item",
+        "type": "\"a\" | 1",
+        "start": 90,
+        "end": 94
+      }
+    ]
+  },
+  {
+    "id": "v-for-201",
+    "group": "Scope",
+    "name": "destructuring",
+    "input": "<script setup lang=\"ts\">\nconst users = [{ name: \"Evan\", tags: [\"a\"] }]\n</script>\n\n<template>\n  <p v-for=\"{ name, tags: [first] } in users\">{{ name }}{{ first }}</p>\n  <!--        ^?           ^? -->\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "name",
+        "type": "string",
+        "start": 107,
+        "end": 111
+      },
+      {
+        "name": "first",
+        "type": "string",
+        "start": 120,
+        "end": 125
+      }
+    ]
+  },
+  {
+    "id": "v-for-202",
+    "group": "Scope",
+    "name": "nested loops",
+    "input": "<script setup lang=\"ts\">\nconst rows = [[1, 2], [3]]\n</script>\n\n<template>\n  <template v-for=\"row in rows\">\n    <p v-for=\"cell in row\">{{ cell }}</p>\n    <!--      ^? -->\n  </template>\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "cell",
+        "type": "number",
+        "start": 121,
+        "end": 125
+      }
+    ]
+  },
+  {
+    "id": "v-for-203",
+    "group": "Scope",
+    "name": "the item hides a name of the script",
+    "input": "<script setup lang=\"ts\">\nconst item = \"a\"\nconst items = [1, 2]\n</script>\n\n<template>\n  <p v-for=\"item in items\">{{ item }}</p>\n  <!--                        ^? -->\n  <p>{{ item }}</p>\n  <!--  ^? -->\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "item",
+        "type": "number",
+        "start": 115,
+        "end": 119
+      },
+      {
+        "name": "item",
+        "type": "\"a\"",
+        "start": 172,
+        "end": 176
+      }
+    ]
+  },
+  {
+    "id": "v-for-901",
+    "group": "Errors",
+    "name": "property that the item does not have",
+    "input": "<script setup lang=\"ts\">\nconst users = [{ name: \"Evan\" }]\n</script>\n\n<template>\n  <p v-for=\"user in users\">{{ user.age }}</p>\n</template>",
+    "errors": [
+      {
+        "code": "TS2339",
+        "message": "Property 'age' does not exist on type '{ name: string; }'.",
+        "start": 115,
+        "end": 118
+      }
+    ],
+    "types": []
+  },
+  {
+    "id": "v-for-902",
+    "group": "Errors",
+    "name": "the item outside the loop",
+    "input": "<script setup lang=\"ts\">\nconst users = [\"Evan\"]\n</script>\n\n<template>\n  <p v-for=\"user in users\" />\n  <p>{{ user }}</p>\n</template>",
+    "errors": [
+      {
+        "code": "TS2339",
+        "message": "Property 'user' does not exist on type 'ComponentPublicInstance<{}, {}, {}, {}, {}, {}, {}, {}, false, ComponentOptionsBase<any, any, any, any, any, any, any, any, any, {}, {}, string, {}, {}, {}, string, ComponentProvideOptions>, {}, {}, \"\", {}, any>'.",
+        "start": 108,
+        "end": 112
+      }
+    ],
+    "types": []
+  }
+]

@@ -1,0 +1,90 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/01-reactivity/05-provide-and-inject.pkl")
+
+results {
+  // inject with a typed key
+  `provide-and-inject-101` {
+    types {
+      new {
+        name = "width"
+        type = "number | undefined"
+        start = 123
+        end = 128
+      }
+    }
+  }
+
+  // inject with a default
+  `provide-and-inject-102` {
+    types {
+      new {
+        name = "width"
+        type = "number"
+        start = 123
+        end = 128
+      }
+    }
+  }
+
+  // inject with a factory
+  `provide-and-inject-103` {
+    types {
+      new {
+        name = "size"
+        type = "{ width: number; }"
+        start = 134
+        end = 138
+      }
+    }
+  }
+
+  // inject with a string key
+  `provide-and-inject-104` {
+    types {
+      new {
+        name = "width"
+        type = "unknown"
+        start = 61
+        end = 66
+      }
+    }
+  }
+
+  // inject with a string key and a type
+  `provide-and-inject-105` {
+    types {
+      new {
+        name = "width"
+        type = "number | undefined"
+        start = 61
+        end = 66
+      }
+    }
+  }
+
+  // provide another type
+  `provide-and-inject-901` {
+    errors {
+      new {
+        code = "TS2345"
+        message = "Argument of type 'string' is not assignable to parameter of type 'number'."
+        start = 131
+        end = 137
+      }
+    }
+  }
+
+  // default of another type
+  `provide-and-inject-902` {
+    errors {
+      new {
+        code = "TS2345"
+        message = "Argument of type 'string' is not assignable to parameter of type 'number'."
+        start = 151
+        end = 157
+      }
+    }
+  }
+}

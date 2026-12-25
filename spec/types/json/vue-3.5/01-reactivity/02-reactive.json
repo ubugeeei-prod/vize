@@ -1,0 +1,203 @@
+[
+  {
+    "id": "reactive-101",
+    "group": "reactive",
+    "name": "reactive object",
+    "input": "<script setup lang=\"ts\">\nimport { reactive } from \"vue\"\n\nconst state = reactive({ count: 0, tags: [\"a\"] })\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "state",
+        "type": "{ count: number; tags: string[]; }",
+        "start": 63,
+        "end": 68
+      }
+    ]
+  },
+  {
+    "id": "reactive-102",
+    "group": "reactive",
+    "name": "reactive unwraps refs",
+    "input": "<script setup lang=\"ts\">\nimport { reactive, ref } from \"vue\"\n\nconst state = reactive({ count: ref(0), nested: { ok: ref(true) } })\nconst count = state.count\n//    ^?\nconst ok = state.nested.ok\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "count",
+        "type": "number",
+        "start": 137,
+        "end": 142
+      },
+      {
+        "name": "ok",
+        "type": "boolean",
+        "start": 172,
+        "end": 174
+      }
+    ]
+  },
+  {
+    "id": "reactive-103",
+    "group": "reactive",
+    "name": "reactive does not unwrap the items of an array",
+    "input": "<script setup lang=\"ts\">\nimport { reactive, ref } from \"vue\"\n\nconst list = reactive([ref(1)])\nconst first = list[0]\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "first",
+        "type": "Ref<number, number>",
+        "start": 100,
+        "end": 105
+      }
+    ]
+  },
+  {
+    "id": "reactive-104",
+    "group": "reactive",
+    "name": "reactive does not unwrap the values of a map",
+    "input": "<script setup lang=\"ts\">\nimport { reactive, ref } from \"vue\"\n\nconst map = reactive(new Map([[\"a\", ref(1)]]))\nconst a = map.get(\"a\")\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "a",
+        "type": "Ref<number, number> | undefined",
+        "start": 115,
+        "end": 116
+      }
+    ]
+  },
+  {
+    "id": "reactive-105",
+    "group": "reactive",
+    "name": "reactive with an interface",
+    "input": "<script setup lang=\"ts\">\nimport { reactive } from \"vue\"\n\ninterface State {\n  user: { name: string } | null\n}\nconst state = reactive<State>({ user: null })\nconst user = state.user\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "user",
+        "type": "{ name: string; } | null",
+        "start": 161,
+        "end": 165
+      }
+    ]
+  },
+  {
+    "id": "reactive-201",
+    "group": "Shallow and readonly",
+    "name": "shallowReactive does not unwrap",
+    "input": "<script setup lang=\"ts\">\nimport { ref, shallowReactive } from \"vue\"\n\nconst state = shallowReactive({ nested: { count: ref(0) } })\nconst count = state.nested.count\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "count",
+        "type": "Ref<number, number>",
+        "start": 136,
+        "end": 141
+      }
+    ]
+  },
+  {
+    "id": "reactive-202",
+    "group": "Shallow and readonly",
+    "name": "readonly is deep",
+    "input": "<script setup lang=\"ts\">\nimport { reactive, readonly } from \"vue\"\n\nconst state = readonly(reactive({ nested: { tags: [\"a\"] } }))\nconst tags = state.nested.tags\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "tags",
+        "type": "readonly string[]",
+        "start": 135,
+        "end": 139
+      }
+    ]
+  },
+  {
+    "id": "reactive-203",
+    "group": "Shallow and readonly",
+    "name": "shallowReadonly keeps nested values writable",
+    "input": "<script setup lang=\"ts\">\nimport { shallowReadonly } from \"vue\"\n\nconst state = shallowReadonly({ nested: { tags: [\"a\"] } })\nconst tags = state.nested.tags\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "tags",
+        "type": "string[]",
+        "start": 129,
+        "end": 133
+      }
+    ]
+  },
+  {
+    "id": "reactive-204",
+    "group": "Shallow and readonly",
+    "name": "toRaw",
+    "input": "<script setup lang=\"ts\">\nimport { reactive, toRaw } from \"vue\"\n\nconst raw = toRaw(reactive({ count: 0 }))\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "raw",
+        "type": "{ count: number; }",
+        "start": 70,
+        "end": 73
+      }
+    ]
+  },
+  {
+    "id": "reactive-205",
+    "group": "Shallow and readonly",
+    "name": "markRaw keeps refs",
+    "input": "<script setup lang=\"ts\">\nimport { markRaw, reactive, ref } from \"vue\"\n\nconst state = reactive({ raw: markRaw({ count: ref(0) }) })\nconst count = state.raw.count\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "count",
+        "type": "Ref<number, number>",
+        "start": 137,
+        "end": 142
+      }
+    ]
+  },
+  {
+    "id": "reactive-901",
+    "group": "Errors",
+    "name": "reactive of a number",
+    "input": "<script setup lang=\"ts\">\nimport { reactive } from \"vue\"\n\nconst count = reactive(0)\n</script>",
+    "errors": [
+      {
+        "code": "TS2345",
+        "message": "Argument of type 'number' is not assignable to parameter of type 'object'.",
+        "start": 80,
+        "end": 81
+      }
+    ],
+    "types": []
+  },
+  {
+    "id": "reactive-902",
+    "group": "Errors",
+    "name": "write to a readonly property",
+    "input": "<script setup lang=\"ts\">\nimport { readonly } from \"vue\"\n\nconst state = readonly({ nested: { count: 0 } })\nstate.nested.count = 1\n</script>",
+    "errors": [
+      {
+        "code": "TS2540",
+        "message": "Cannot assign to 'count' because it is a read-only property.",
+        "start": 119,
+        "end": 124
+      }
+    ],
+    "types": []
+  },
+  {
+    "id": "reactive-903",
+    "group": "Errors",
+    "name": "write to a shallowReadonly property",
+    "input": "<script setup lang=\"ts\">\nimport { shallowReadonly } from \"vue\"\n\nconst state = shallowReadonly({ count: 0, nested: { count: 0 } })\nstate.nested.count = 1\nstate.count = 1\n</script>",
+    "errors": [
+      {
+        "code": "TS2540",
+        "message": "Cannot assign to 'count' because it is a read-only property.",
+        "start": 159,
+        "end": 164
+      }
+    ],
+    "types": []
+  }
+]

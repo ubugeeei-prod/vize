@@ -1,0 +1,164 @@
+[
+  {
+    "id": "v-if-101",
+    "group": "Narrowing",
+    "name": "v-if removes undefined",
+    "input": "<script setup lang=\"ts\">\ndefineProps<{ user?: { name: string } }>()\n</script>\n\n<template>\n  <p v-if=\"user\">{{ user.name }}</p>\n  <!--              ^? -->\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "user",
+        "type": "{ name: string; }",
+        "start": 110,
+        "end": 114
+      }
+    ]
+  },
+  {
+    "id": "v-if-102",
+    "group": "Narrowing",
+    "name": "v-else has the rest",
+    "input": "<script setup lang=\"ts\">\ndefineProps<{ value: string | number }>()\n</script>\n\n<template>\n  <p v-if=\"typeof value === 'string'\">{{ value }}</p>\n  <!--                                   ^? -->\n  <p v-else>{{ value }}</p>\n  <!--         ^? -->\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "value",
+        "type": "string",
+        "start": 130,
+        "end": 135
+      },
+      {
+        "name": "value",
+        "type": "number",
+        "start": 206,
+        "end": 211
+      }
+    ]
+  },
+  {
+    "id": "v-if-103",
+    "group": "Narrowing",
+    "name": "v-else-if",
+    "input": "<script setup lang=\"ts\">\ndefineProps<{ state: \"idle\" | \"busy\" | \"done\" }>()\n</script>\n\n<template>\n  <p v-if=\"state === 'idle'\" />\n  <p v-else-if=\"state === 'busy'\" />\n  <p v-else>{{ state }}</p>\n  <!--         ^? -->\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "state",
+        "type": "\"done\"",
+        "start": 182,
+        "end": 187
+      }
+    ]
+  },
+  {
+    "id": "v-if-104",
+    "group": "Narrowing",
+    "name": "union of objects",
+    "input": "<script setup lang=\"ts\">\ntype Shape = { kind: \"circle\"; radius: number } | { kind: \"square\"; side: number }\ndefineProps<{ shape: Shape }>()\n</script>\n\n<template>\n  <p v-if=\"shape.kind === 'circle'\">{{ shape.radius }}</p>\n  <!--                                       ^? -->\n  <p v-else>{{ shape.side }}</p>\n  <!--               ^? -->\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "radius",
+        "type": "number",
+        "start": 207,
+        "end": 213
+      },
+      {
+        "name": "side",
+        "type": "number",
+        "start": 294,
+        "end": 298
+      }
+    ]
+  },
+  {
+    "id": "v-if-105",
+    "group": "Narrowing",
+    "name": "on a template",
+    "input": "<script setup lang=\"ts\">\ndefineProps<{ name: string | null }>()\n</script>\n\n<template>\n  <template v-if=\"name !== null\">{{ name }}</template>\n  <!--                              ^? -->\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "name",
+        "type": "string",
+        "start": 122,
+        "end": 126
+      }
+    ]
+  },
+  {
+    "id": "v-if-106",
+    "group": "Narrowing",
+    "name": "in an attribute of the same element",
+    "input": "<script setup lang=\"ts\">\ndefineProps<{ name?: string }>()\n</script>\n\n<template>\n  <p v-if=\"name\" :title=\"name\" />\n  <!--                   ^? -->\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "name",
+        "type": "string",
+        "start": 105,
+        "end": 109
+      }
+    ]
+  },
+  {
+    "id": "v-if-107",
+    "group": "Narrowing",
+    "name": "in an event handler",
+    "input": "<script setup lang=\"ts\">\ndefineProps<{ name?: string }>()\nconst greet = (name: string) => {}\n</script>\n\n<template>\n  <button v-if=\"name\" @click=\"greet(name)\" />\n  <!--                              ^? -->\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "name",
+        "type": "string",
+        "start": 151,
+        "end": 155
+      }
+    ]
+  },
+  {
+    "id": "v-if-108",
+    "group": "Narrowing",
+    "name": "a ref",
+    "input": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\n\nconst user = ref<{ name: string } | null>(null)\n</script>\n\n<template>\n  <p v-if=\"user\">{{ user.name }}</p>\n  <!--              ^? -->\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "user",
+        "type": "{ name: string; }",
+        "start": 142,
+        "end": 146
+      }
+    ]
+  },
+  {
+    "id": "v-if-901",
+    "group": "Errors",
+    "name": "comparison that is never true",
+    "input": "<script setup lang=\"ts\">\ndefineProps<{ state: \"idle\" | \"busy\" }>()\n</script>\n\n<template>\n  <p v-if=\"state === 'idle'\" />\n  <p v-else-if=\"state === 'idle'\" />\n</template>",
+    "errors": [
+      {
+        "code": "TS2367",
+        "message": "This comparison appears to be unintentional because the types '\"busy\"' and '\"idle\"' have no overlap.",
+        "start": 137,
+        "end": 153
+      }
+    ],
+    "types": []
+  },
+  {
+    "id": "v-if-902",
+    "group": "Errors",
+    "name": "the value outside its branch",
+    "input": "<script setup lang=\"ts\">\ndefineProps<{ user?: { name: string } }>()\n</script>\n\n<template>\n  <p v-if=\"user\" />\n  <p>{{ user.name }}</p>\n</template>",
+    "errors": [
+      {
+        "code": "TS18048",
+        "message": "'__VLS_ctx.user' is possibly 'undefined'.",
+        "start": 118,
+        "end": 122
+      }
+    ],
+    "types": []
+  }
+]

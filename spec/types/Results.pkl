@@ -1,0 +1,51 @@
+/// The types and errors of one release of Vue for the cases of one topic.
+open module vue.spec.types.Results
+
+import "Topic.pkl"
+
+class Error {
+  /// The code of TypeScript, such as `TS2322`.
+  code: String
+  message: String
+
+  /// UTF-16 offsets into the input.
+  start: Int
+  end: Int
+}
+
+/// The answer to one `^?`.
+class Type {
+  /// The name above the `^?`.
+  name: String
+
+  /// Its type at that place, as TypeScript writes it. In a template a ref has the
+  /// type of its value.
+  type: String
+
+  /// UTF-16 offsets of the name in the input.
+  start: Int
+  end: Int
+}
+
+class Result {
+  errors: List<Error>
+  types: List<Type>
+}
+
+/// The inputs these results belong to.
+hidden topic: Topic
+
+/// The result of each case, by the id of the case. A case that is not here has no
+/// errors and asks for no types.
+results: Dynamic(toMap().keys.difference(topic.cases.map((item) -> item.id).toSet()).isEmpty)
+
+local function toResult(value: Dynamic): Result = new {
+  errors = value.getPropertyOrNull("errors")?.toList()?.map((error) -> error.toTyped(Error)) ?? List()
+  types = value.getPropertyOrNull("types")?.toList()?.map((type) -> type.toTyped(Type)) ?? List()
+}
+
+output {
+  value = topic.cases.map((item) ->
+    item.toMap() + toResult(results.getPropertyOrNull(item.id) ?? new Dynamic {}).toMap())
+  renderer = new JsonRenderer { omitNullProperties = true }
+}

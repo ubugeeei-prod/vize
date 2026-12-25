@@ -1,0 +1,148 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Slot props` {
+    `101 the default slot` {
+      input =
+        """
+        <script setup lang="ts">
+        import List from "./List.vue"
+        </script>
+
+        <template>
+          <List v-slot="props">{{ props.item }}</List>
+          <!--                          ^? -->
+        </template>
+        """
+      files {
+        `List.vue` =
+          """
+          <script setup lang="ts">
+          defineSlots<{ default(props: { item: string }): any }>()
+          </script>
+          """
+      }
+    }
+
+    `102 a named slot` {
+      input =
+        """
+        <script setup lang="ts">
+        import List from "./List.vue"
+        </script>
+
+        <template>
+          <List>
+            <template #footer="{ year }">{{ year }}</template>
+            <!--                 ^? -->
+          </List>
+        </template>
+        """
+      files {
+        `List.vue` =
+          """
+          <script setup lang="ts">
+          defineSlots<{ footer(props: { year: number }): any }>()
+          </script>
+          """
+      }
+    }
+
+    `103 a default value` {
+      input =
+        """
+        <script setup lang="ts">
+        import List from "./List.vue"
+        </script>
+
+        <template>
+          <List v-slot="{ item = 'none' }">{{ item }}</List>
+          <!--                                ^? -->
+        </template>
+        """
+      files {
+        `List.vue` =
+          """
+          <script setup lang="ts">
+          defineSlots<{ default(props: { item?: string }): any }>()
+          </script>
+          """
+      }
+    }
+
+    `104 inferred from the slot outlet` {
+      input =
+        """
+        <script setup lang="ts">
+        import List from "./List.vue"
+        </script>
+
+        <template>
+          <List v-slot="{ item, index }">{{ item }}{{ index }}</List>
+          <!--            ^?    ^? -->
+        </template>
+        """
+      files {
+        `List.vue` =
+          """
+          <script setup lang="ts">
+          const items = ["a", "b"]
+          </script>
+
+          <template>
+            <slot v-for="(item, index) in items" :item="item" :index="index" />
+          </template>
+          """
+      }
+    }
+
+    `105 a slot that does not exist is allowed` {
+      input =
+        """
+        <script setup lang="ts">
+        import List from "./List.vue"
+        </script>
+
+        <template>
+          <List>
+            <template #header>Names</template>
+          </List>
+        </template>
+        """
+      files {
+        `List.vue` =
+          """
+          <script setup lang="ts">
+          defineSlots<{ footer(props: {}): any }>()
+          </script>
+          """
+      }
+      options {
+        strictTemplates = true
+      }
+    }
+  }
+
+  `9 Errors` {
+    `901 slot prop that does not exist` {
+      input =
+        """
+        <script setup lang="ts">
+        import List from "./List.vue"
+        </script>
+
+        <template>
+          <List v-slot="{ index }">{{ index }}</List>
+        </template>
+        """
+      files {
+        `List.vue` =
+          """
+          <script setup lang="ts">
+          defineSlots<{ default(props: { item: string }): any }>()
+          </script>
+          """
+      }
+    }
+  }
+}

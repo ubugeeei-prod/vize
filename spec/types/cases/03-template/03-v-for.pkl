@@ -1,0 +1,163 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Sources` {
+    `101 an array` =
+      """
+      <script setup lang="ts">
+      const names = ["a", "b"]
+      </script>
+
+      <template>
+        <p v-for="(name, index) in names">{{ name }}{{ index }}</p>
+        <!--       ^?    ^? -->
+      </template>
+      """
+
+    `102 an object` =
+      """
+      <script setup lang="ts">
+      const ages = { evan: 20, anthony: 30 }
+      </script>
+
+      <template>
+        <p v-for="(age, name, index) in ages">{{ age }}{{ name }}{{ index }}</p>
+        <!--       ^?   ^?    ^? -->
+      </template>
+      """
+
+    `103 a number` =
+      """
+      <template>
+        <p v-for="n in 3">{{ n }}</p>
+        <!--      ^? -->
+      </template>
+      """
+
+    `104 a string` =
+      """
+      <template>
+        <p v-for="letter in 'vue'">{{ letter }}</p>
+        <!--      ^? -->
+      </template>
+      """
+
+    `105 a map` =
+      """
+      <script setup lang="ts">
+      const ages = new Map([["evan", 20]])
+      </script>
+
+      <template>
+        <p v-for="[name, age] in ages">{{ name }}{{ age }}</p>
+        <!--       ^?    ^? -->
+      </template>
+      """
+
+    `106 a ref` =
+      """
+      <script setup lang="ts">
+      import { ref } from "vue"
+
+      const names = ref<string[]>([])
+      </script>
+
+      <template>
+        <p v-for="name in names">{{ name }}</p>
+        <!--      ^? -->
+      </template>
+      """
+
+    `107 an array that can be undefined` =
+      """
+      <script setup lang="ts">
+      defineProps<{ names?: string[] }>()
+      </script>
+
+      <template>
+        <p v-for="name in names">{{ name }}</p>
+        <!--      ^? -->
+      </template>
+      """
+
+    `108 a tuple` =
+      """
+      <script setup lang="ts">
+      const pair = ["a", 1] as const
+      </script>
+
+      <template>
+        <p v-for="item in pair">{{ item }}</p>
+        <!--      ^? -->
+      </template>
+      """
+  }
+
+  `2 Scope` {
+    `201 destructuring` =
+      """
+      <script setup lang="ts">
+      const users = [{ name: "Evan", tags: ["a"] }]
+      </script>
+
+      <template>
+        <p v-for="{ name, tags: [first] } in users">{{ name }}{{ first }}</p>
+        <!--        ^?           ^? -->
+      </template>
+      """
+
+    `202 nested loops` =
+      """
+      <script setup lang="ts">
+      const rows = [[1, 2], [3]]
+      </script>
+
+      <template>
+        <template v-for="row in rows">
+          <p v-for="cell in row">{{ cell }}</p>
+          <!--      ^? -->
+        </template>
+      </template>
+      """
+
+    `203 the item hides a name of the script` =
+      """
+      <script setup lang="ts">
+      const item = "a"
+      const items = [1, 2]
+      </script>
+
+      <template>
+        <p v-for="item in items">{{ item }}</p>
+        <!--                        ^? -->
+        <p>{{ item }}</p>
+        <!--  ^? -->
+      </template>
+      """
+  }
+
+  `9 Errors` {
+    `901 property that the item does not have` =
+      """
+      <script setup lang="ts">
+      const users = [{ name: "Evan" }]
+      </script>
+
+      <template>
+        <p v-for="user in users">{{ user.age }}</p>
+      </template>
+      """
+
+    `902 the item outside the loop` =
+      """
+      <script setup lang="ts">
+      const users = ["Evan"]
+      </script>
+
+      <template>
+        <p v-for="user in users" />
+        <p>{{ user }}</p>
+      </template>
+      """
+  }
+}

@@ -1,0 +1,311 @@
+[
+  {
+    "id": "define-props-101",
+    "group": "Runtime declaration",
+    "name": "names only",
+    "input": "<script setup lang=\"ts\">\nconst props = defineProps([\"size\"])\nconst size = props.size\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "size",
+        "type": "any",
+        "start": 67,
+        "end": 71
+      }
+    ]
+  },
+  {
+    "id": "define-props-102",
+    "group": "Runtime declaration",
+    "name": "constructors",
+    "input": "<script setup lang=\"ts\">\nconst props = defineProps({ size: Number, name: { type: String, required: true } })\nconst size = props.size\n//    ^?\nconst name = props.name\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "size",
+        "type": "number | undefined",
+        "start": 115,
+        "end": 119
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "start": 148,
+        "end": 152
+      }
+    ]
+  },
+  {
+    "id": "define-props-103",
+    "group": "Runtime declaration",
+    "name": "several constructors",
+    "input": "<script setup lang=\"ts\">\nconst props = defineProps({ size: [Number, String] })\nconst size = props.size\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "size",
+        "type": "string | number | undefined",
+        "start": 85,
+        "end": 89
+      }
+    ]
+  },
+  {
+    "id": "define-props-104",
+    "group": "Runtime declaration",
+    "name": "PropType",
+    "input": "<script setup lang=\"ts\">\nimport type { PropType } from \"vue\"\n\nconst props = defineProps({ size: { type: String as PropType<\"s\" | \"l\">, required: true } })\nconst size = props.size\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "size",
+        "type": "\"l\" | \"s\"",
+        "start": 161,
+        "end": 165
+      }
+    ]
+  },
+  {
+    "id": "define-props-105",
+    "group": "Runtime declaration",
+    "name": "default makes a prop present",
+    "input": "<script setup lang=\"ts\">\nconst props = defineProps({ size: { type: Number, default: 1 } })\nconst size = props.size\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "size",
+        "type": "number",
+        "start": 97,
+        "end": 101
+      }
+    ]
+  },
+  {
+    "id": "define-props-106",
+    "group": "Runtime declaration",
+    "name": "a boolean prop is never undefined",
+    "input": "<script setup lang=\"ts\">\nconst props = defineProps({ open: Boolean })\nconst open = props.open\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "open",
+        "type": "boolean",
+        "start": 76,
+        "end": 80
+      }
+    ]
+  },
+  {
+    "id": "define-props-107",
+    "group": "Runtime declaration",
+    "name": "null accepts anything",
+    "input": "<script setup lang=\"ts\">\nconst props = defineProps({ size: null })\nconst size = props.size\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "size",
+        "type": "any",
+        "start": 73,
+        "end": 77
+      }
+    ]
+  },
+  {
+    "id": "define-props-201",
+    "group": "Types",
+    "name": "type literal",
+    "input": "<script setup lang=\"ts\">\nconst props = defineProps<{ size: number; name?: string }>()\nconst size = props.size\n//    ^?\nconst name = props.name\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "size",
+        "type": "number",
+        "start": 92,
+        "end": 96
+      },
+      {
+        "name": "name",
+        "type": "string | undefined",
+        "start": 125,
+        "end": 129
+      }
+    ]
+  },
+  {
+    "id": "define-props-202",
+    "group": "Types",
+    "name": "interface",
+    "input": "<script setup lang=\"ts\">\ninterface Props {\n  tags: string[]\n}\nconst props = defineProps<Props>()\nconst tags = props.tags\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "tags",
+        "type": "string[]",
+        "start": 103,
+        "end": 107
+      }
+    ]
+  },
+  {
+    "id": "define-props-203",
+    "group": "Types",
+    "name": "an optional boolean is never undefined",
+    "input": "<script setup lang=\"ts\">\nconst props = defineProps<{ open?: boolean }>()\nconst open = props.open\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "open",
+        "type": "boolean",
+        "start": 79,
+        "end": 83
+      }
+    ]
+  },
+  {
+    "id": "define-props-204",
+    "group": "Types",
+    "name": "union of props",
+    "input": "<script setup lang=\"ts\">\nconst props = defineProps<{ kind: \"link\"; href: string } | { kind: \"button\" }>()\nif (props.kind === \"link\") {\n  const href = props.href\n  //    ^?\n}\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "href",
+        "type": "string",
+        "start": 143,
+        "end": 147
+      }
+    ]
+  },
+  {
+    "id": "define-props-301",
+    "group": "Defaults and destructuring",
+    "name": "withDefaults",
+    "input": "<script setup lang=\"ts\">\nconst props = withDefaults(defineProps<{ size?: number; name?: string }>(), { size: 1 })\nconst size = props.size\n//    ^?\nconst name = props.name\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "size",
+        "type": "number",
+        "start": 120,
+        "end": 124
+      },
+      {
+        "name": "name",
+        "type": "string | undefined",
+        "start": 153,
+        "end": 157
+      }
+    ]
+  },
+  {
+    "id": "define-props-302",
+    "group": "Defaults and destructuring",
+    "name": "withDefaults with a factory",
+    "input": "<script setup lang=\"ts\">\nconst props = withDefaults(defineProps<{ tags?: string[] }>(), { tags: () => [] })\nconst tags = props.tags\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "tags",
+        "type": "string[]",
+        "start": 114,
+        "end": 118
+      }
+    ]
+  },
+  {
+    "id": "define-props-303",
+    "group": "Defaults and destructuring",
+    "name": "destructuring",
+    "input": "<script setup lang=\"ts\">\nconst { size, name } = defineProps<{ size: number; name?: string }>()\n//      ^?    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "size",
+        "type": "number",
+        "start": 33,
+        "end": 37
+      },
+      {
+        "name": "name",
+        "type": "string | undefined",
+        "start": 39,
+        "end": 43
+      }
+    ]
+  },
+  {
+    "id": "define-props-304",
+    "group": "Defaults and destructuring",
+    "name": "destructuring with a default",
+    "input": "<script setup lang=\"ts\">\nconst { size = 1 } = defineProps<{ size?: number }>()\n//      ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "size",
+        "type": "number",
+        "start": 33,
+        "end": 37
+      }
+    ]
+  },
+  {
+    "id": "define-props-305",
+    "group": "Defaults and destructuring",
+    "name": "the rest of the props",
+    "input": "<script setup lang=\"ts\">\nconst { size, ...rest } = defineProps<{ size: number; name: string }>()\nconst name = rest.name\n//    ^?\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "name",
+        "type": "string",
+        "start": 103,
+        "end": 107
+      }
+    ]
+  },
+  {
+    "id": "define-props-901",
+    "group": "Errors",
+    "name": "write to a prop",
+    "input": "<script setup lang=\"ts\">\nconst props = defineProps<{ size: number }>()\nprops.size = 1\n</script>",
+    "errors": [
+      {
+        "code": "TS2540",
+        "message": "Cannot assign to 'size' because it is a read-only property.",
+        "start": 77,
+        "end": 81
+      }
+    ],
+    "types": []
+  },
+  {
+    "id": "define-props-902",
+    "group": "Errors",
+    "name": "default of another type",
+    "input": "<script setup lang=\"ts\">\nwithDefaults(defineProps<{ size?: number }>(), { size: \"large\" })\n</script>",
+    "errors": [
+      {
+        "code": "TS2322",
+        "message": "Type 'string' is not assignable to type 'InferDefault<LooseRequired<__VLS_Props>, number | undefined>'.",
+        "start": 74,
+        "end": 78
+      }
+    ],
+    "types": []
+  },
+  {
+    "id": "define-props-903",
+    "group": "Errors",
+    "name": "prop that is not declared",
+    "input": "<script setup lang=\"ts\">\nconst props = defineProps<{ size: number }>()\nprops.name\n</script>",
+    "errors": [
+      {
+        "code": "TS2339",
+        "message": "Property 'name' does not exist on type 'DefineProps<LooseRequired<__VLS_Props>, never>'.",
+        "start": 77,
+        "end": 81
+      }
+    ],
+    "types": []
+  }
+]

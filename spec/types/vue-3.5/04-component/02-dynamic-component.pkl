@@ -1,0 +1,30 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/04-component/02-dynamic-component.pkl")
+
+results {
+  // a component
+  `dynamic-component-101` {
+    types {
+      new {
+        name = "id"
+        type = "number"
+        start = 112
+        end = 114
+      }
+    }
+  }
+
+  // prop of another type
+  `dynamic-component-901` {
+    errors {
+      new {
+        code = "TS2322"
+        message = "Type 'string' is not assignable to type 'number'."
+        start = 105
+        end = 109
+      }
+    }
+  }
+}

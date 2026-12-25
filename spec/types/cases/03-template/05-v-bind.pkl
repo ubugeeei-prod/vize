@@ -1,0 +1,65 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Elements` {
+    `101 class and style take several forms` =
+      """
+      <template>
+        <p :class="['a', { b: true }]" :style="[{ color: 'red' }, 'top: 0']" />
+      </template>
+      """
+
+    `102 data and aria attributes` =
+      """
+      <template>
+        <p :data-id="1" :aria-hidden="true" />
+      </template>
+      """
+
+    `103 same-name shorthand` =
+      """
+      <script setup lang="ts">
+      const title = "a"
+      </script>
+
+      <template>
+        <p :title />
+      </template>
+      """
+  }
+
+  `9 Errors` {
+    `901 attribute of another type` =
+      """
+      <template>
+        <a :href="1">Vue</a>
+      </template>
+      """
+
+    `902 unknown value of an attribute` =
+      """
+      <template>
+        <button :type="'link'" />
+      </template>
+      """
+
+    `903 unknown attribute` {
+      input =
+        """
+        <template>
+          <p :colour="'red'" />
+        </template>
+        """
+      options {
+        strictTemplates = true
+      }
+    }
+
+    `904 style property of another type` =
+      """
+      <template>
+        <p :style="{ position: 'middle' }" />
+      </template>
+      """
+  }
+}

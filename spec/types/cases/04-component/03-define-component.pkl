@@ -1,0 +1,193 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 this` {
+    `101 props` =
+      """
+      <script lang="ts">
+      import { defineComponent } from "vue"
+
+      export default defineComponent({
+        props: { size: Number, name: { type: String, required: true } },
+        created() {
+          const { size, name } = this
+          //      ^?    ^?
+        },
+      })
+      </script>
+      """
+
+    `102 data, computed and methods` =
+      """
+      <script lang="ts">
+      import { defineComponent } from "vue"
+
+      export default defineComponent({
+        data: () => ({ count: 0 }),
+        computed: {
+          double(): number {
+            return this.count * 2
+          },
+        },
+        methods: {
+          add(step: number) {
+            this.count += step
+          },
+        },
+        mounted() {
+          const { count, double, add } = this
+          //      ^?     ^?      ^?
+        },
+      })
+      </script>
+      """
+
+    `103 what setup returns is unwrapped` =
+      """
+      <script lang="ts">
+      import { defineComponent, ref } from "vue"
+
+      export default defineComponent({
+        setup: () => ({ count: ref(0) }),
+        mounted() {
+          const count = this.count
+          //    ^?
+        },
+      })
+      </script>
+
+      <template>
+        <p>{{ count }}</p>
+        <!--  ^? -->
+      </template>
+      """
+
+    `104 writable computed` =
+      """
+      <script lang="ts">
+      import { defineComponent } from "vue"
+
+      export default defineComponent({
+        computed: {
+          name: {
+            get: (): string => "a",
+            set: (value: string) => {},
+          },
+        },
+        mounted() {
+          const name = this.name
+          //    ^?
+        },
+      })
+      </script>
+      """
+
+    `105 a mixin` =
+      """
+      <script lang="ts">
+      import { defineComponent } from "vue"
+
+      const counter = defineComponent({ data: () => ({ count: 0 }) })
+      export default defineComponent({
+        mixins: [counter],
+        mounted() {
+          const count = this.count
+          //    ^?
+        },
+      })
+      </script>
+      """
+
+    `106 a computed without a setter is not read-only` =
+      """
+      <script lang="ts">
+      import { defineComponent } from "vue"
+
+      export default defineComponent({
+        computed: {
+          one(): number {
+            return 1
+          },
+        },
+        mounted() {
+          this.one = 2
+        },
+      })
+      </script>
+      """
+  }
+
+  `2 setup` {
+    `201 props of setup` =
+      """
+      <script lang="ts">
+      import { defineComponent } from "vue"
+
+      export default defineComponent({
+        props: { size: { type: Number, default: 1 } },
+        setup(props) {
+          const size = props.size
+          //    ^?
+        },
+      })
+      </script>
+      """
+
+    `202 emit of setup` =
+      """
+      <script lang="ts">
+      import { defineComponent } from "vue"
+
+      export default defineComponent({
+        emits: { open: (id: number) => true },
+        setup(props, { emit }) {
+          //           ^?
+        },
+      })
+      </script>
+      """
+
+    `203 a setup function with typed props` =
+      """
+      <script lang="ts">
+      import { defineComponent } from "vue"
+
+      export default defineComponent((props: { size: number }) => {
+        const size = props.size
+        //    ^?
+        return () => size
+      })
+      </script>
+      """
+  }
+
+  `9 Errors` {
+    `901 name that this does not have` =
+      """
+      <script lang="ts">
+      import { defineComponent } from "vue"
+
+      export default defineComponent({
+        data: () => ({ count: 0 }),
+        mounted() {
+          this.cuont
+        },
+      })
+      </script>
+      """
+
+    `902 event that is not declared` =
+      """
+      <script lang="ts">
+      import { defineComponent } from "vue"
+
+      export default defineComponent({
+        emits: ["open"],
+        mounted() {
+          this.$emit("close")
+        },
+      })
+      </script>
+      """
+  }
+}

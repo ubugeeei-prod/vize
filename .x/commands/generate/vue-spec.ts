@@ -19,9 +19,10 @@ import {
 } from "../../support/command-runtime.ts";
 import { compilerResults } from "../../support/vue-spec/compiler.ts";
 import { filesBelow, pkl, sync } from "../../support/vue-spec/files.ts";
+import { typeResults } from "../../support/vue-spec/types.ts";
 
 /** The parts of the spec, and what writes the results of each. */
-const PARTS = { compiler: compilerResults };
+const PARTS = { compiler: compilerResults, types: typeResults };
 
 function generatePart(root: string, part: keyof typeof PARTS, check: boolean): string[] {
   const spec = path.join(root, "spec", part);

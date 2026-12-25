@@ -1,0 +1,57 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 is` {
+    `101 a component` {
+      input =
+        """
+        <script setup lang="ts">
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <component :is="Child" @open="(id) => {}" />
+          <!--                           ^? -->
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup lang="ts">
+          defineEmits<{ open: [id: number] }>()
+          </script>
+          """
+      }
+    }
+
+    `102 an element name` =
+      """
+      <template>
+        <component :is="'input'" />
+      </template>
+      """
+  }
+
+  `9 Errors` {
+    `901 prop of another type` {
+      input =
+        """
+        <script setup lang="ts">
+        import Child from "./Child.vue"
+        </script>
+
+        <template>
+          <component :is="Child" :size="'large'" />
+        </template>
+        """
+      files {
+        `Child.vue` =
+          """
+          <script setup lang="ts">
+          defineProps<{ size: number }>()
+          </script>
+          """
+      }
+    }
+  }
+}

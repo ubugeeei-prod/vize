@@ -1,0 +1,77 @@
+[
+  {
+    "id": "template-ref-101",
+    "group": "Elements",
+    "name": "useTemplateRef",
+    "input": "<script setup lang=\"ts\">\nimport { useTemplateRef } from \"vue\"\n\nconst input = useTemplateRef(\"input\")\n//    ^?\n</script>\n\n<template>\n  <input ref=\"input\" />\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "input",
+        "type": "Readonly<ShallowRef<HTMLInputElement | null, HTMLInputElement | null>>",
+        "start": 69,
+        "end": 74
+      }
+    ]
+  },
+  {
+    "id": "template-ref-102",
+    "group": "Elements",
+    "name": "a ref with the name",
+    "input": "<script setup lang=\"ts\">\nimport { ref } from \"vue\"\n\nconst canvas = ref<HTMLCanvasElement>()\n//    ^?\n</script>\n\n<template>\n  <canvas ref=\"canvas\" />\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "canvas",
+        "type": "Ref<HTMLCanvasElement | undefined, HTMLCanvasElement | undefined>",
+        "start": 58,
+        "end": 64
+      }
+    ]
+  },
+  {
+    "id": "template-ref-103",
+    "group": "Elements",
+    "name": "in a loop",
+    "input": "<script setup lang=\"ts\">\nimport { useTemplateRef } from \"vue\"\n\nconst items = useTemplateRef(\"items\")\n//    ^?\n</script>\n\n<template>\n  <li v-for=\"n in 3\" ref=\"items\">{{ n }}</li>\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "items",
+        "type": "Readonly<ShallowRef<HTMLLIElement[] | null, HTMLLIElement[] | null>>",
+        "start": 69,
+        "end": 74
+      }
+    ]
+  },
+  {
+    "id": "template-ref-104",
+    "group": "Elements",
+    "name": "$refs",
+    "input": "<template>\n  <input ref=\"field\" />\n  <p>{{ $refs.field }}</p>\n  <!--        ^? -->\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "field",
+        "type": "unknown",
+        "start": 49,
+        "end": 54
+      }
+    ]
+  },
+  {
+    "id": "template-ref-901",
+    "group": "Errors",
+    "name": "name that is not in the template",
+    "input": "<script setup lang=\"ts\">\nimport { useTemplateRef } from \"vue\"\n\nconst field = useTemplateRef(\"filed\")\nfield.value.focus()\n</script>\n\n<template>\n  <input ref=\"field\" />\n</template>",
+    "errors": [
+      {
+        "code": "TS2339",
+        "message": "Property 'filed' does not exist on type '{ field: HTMLInputElement; }'.",
+        "start": 92,
+        "end": 99
+      }
+    ],
+    "types": []
+  }
+]

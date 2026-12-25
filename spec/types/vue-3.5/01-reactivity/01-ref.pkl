@@ -1,0 +1,306 @@
+// Written by .x/commands/generate/vue-spec.ts. Do not edit.
+amends "../../Results.pkl"
+
+topic = import("../../cases/01-reactivity/01-ref.pkl")
+
+results {
+  // ref of a number
+  `ref-101` {
+    types {
+      new {
+        name = "count"
+        type = "Ref<number, number>"
+        start = 58
+        end = 63
+      }
+      new {
+        name = "value"
+        type = "number"
+        start = 88
+        end = 93
+      }
+    }
+  }
+
+  // ref with a type argument
+  `ref-102` {
+    types {
+      new {
+        name = "id"
+        type = "Ref<string | number, string | number>"
+        start = 58
+        end = 60
+      }
+    }
+  }
+
+  // ref without a value can be undefined
+  `ref-103` {
+    types {
+      new {
+        name = "name"
+        type = "Ref<string | undefined, string | undefined>"
+        start = 58
+        end = 62
+      }
+    }
+  }
+
+  // ref without a type or a value
+  `ref-104` {
+    types {
+      new {
+        name = "anything"
+        type = "Ref<any, any>"
+        start = 58
+        end = 66
+      }
+    }
+  }
+
+  // ref of an object unwraps the refs in it
+  `ref-105` {
+    types {
+      new {
+        name = "age"
+        type = "number"
+        start = 107
+        end = 110
+      }
+    }
+  }
+
+  // ref of a ref is that ref
+  `ref-106` {
+    types {
+      new {
+        name = "outer"
+        type = "Ref<number, number>"
+        start = 79
+        end = 84
+      }
+    }
+  }
+
+  // ref of an array does not unwrap its items
+  `ref-107` {
+    types {
+      new {
+        name = "first"
+        type = "Ref<number, number>"
+        start = 85
+        end = 90
+      }
+    }
+  }
+
+  // shallowRef
+  `ref-201` {
+    types {
+      new {
+        name = "user"
+        type = "ShallowRef<{ name: string; }, { name: string; }>"
+        start = 65
+        end = 69
+      }
+    }
+  }
+
+  // shallowRef does not unwrap
+  `ref-202` {
+    types {
+      new {
+        name = "age"
+        type = "Ref<number, number>"
+        start = 112
+        end = 115
+      }
+    }
+  }
+
+  // customRef
+  `ref-203` {
+    types {
+      new {
+        name = "text"
+        type = "Ref<string, unknown>"
+        start = 64
+        end = 68
+      }
+      new {
+        name = "value"
+        type = "unknown"
+        start = 139
+        end = 144
+      }
+    }
+  }
+
+  // toRef of a property
+  `ref-204` {
+    types {
+      new {
+        name = "count"
+        type = "Ref<number, number>"
+        start = 118
+        end = 123
+      }
+    }
+  }
+
+  // toRef of a getter is read-only
+  `ref-205` {
+    types {
+      new {
+        name = "count"
+        type = "Readonly<Ref<number, number>>"
+        start = 107
+        end = 112
+      }
+    }
+  }
+
+  // toRef of an optional property with a default
+  `ref-206` {
+    types {
+      new {
+        name = "name"
+        type = "Ref<string, string>"
+        start = 116
+        end = 120
+      }
+    }
+  }
+
+  // toRefs
+  `ref-207` {
+    types {
+      new {
+        name = "count"
+        type = "Ref<number, number>"
+        start = 73
+        end = 78
+      }
+      new {
+        name = "name"
+        type = "Ref<string, string>"
+        start = 80
+        end = 84
+      }
+    }
+  }
+
+  // unref
+  `ref-301` {
+    types {
+      new {
+        name = "plain"
+        type = "number"
+        start = 65
+        end = 70
+      }
+    }
+  }
+
+  // unref of a value or a ref
+  `ref-302` {
+    types {
+      new {
+        name = "plain"
+        type = "number"
+        start = 113
+        end = 118
+      }
+    }
+  }
+
+  // toValue of a value, a ref or a getter
+  `ref-303` {
+    types {
+      new {
+        name = "plain"
+        type = "number"
+        start = 131
+        end = 136
+      }
+    }
+  }
+
+  // isRef narrows
+  `ref-304` {
+    types {
+      new {
+        name = "found"
+        type = "Ref<number, number>"
+        start = 134
+        end = 139
+      }
+      new {
+        name = "found"
+        type = "number"
+        start = 176
+        end = 181
+      }
+    }
+  }
+
+  // readonly of a ref
+  `ref-305` {
+    types {
+      new {
+        name = "value"
+        type = "number"
+        start = 99
+        end = 104
+      }
+    }
+  }
+
+  // value of another type
+  `ref-901` {
+    errors {
+      new {
+        code = "TS2322"
+        message = "Type 'string' is not assignable to type 'number'."
+        start = 73
+        end = 84
+      }
+    }
+  }
+
+  // write to a readonly ref
+  `ref-902` {
+    errors {
+      new {
+        code = "TS2540"
+        message = "Cannot assign to 'value' because it is a read-only property."
+        start = 99
+        end = 104
+      }
+    }
+  }
+
+  // write to the ref of a getter
+  `ref-903` {
+    errors {
+      new {
+        code = "TS2540"
+        message = "Cannot assign to 'value' because it is a read-only property."
+        start = 89
+        end = 94
+      }
+    }
+  }
+
+  // toRef of a property that does not exist
+  `ref-904` {
+    errors {
+      new {
+        code = "TS2345"
+        message = #"Argument of type '"name"' is not assignable to parameter of type '"count"'."#
+        start = 127
+        end = 133
+      }
+    }
+  }
+}

@@ -1,0 +1,137 @@
+amends "../../Topic.pkl"
+
+groups {
+  `1 Narrowing` {
+    `101 v-if removes undefined` =
+      """
+      <script setup lang="ts">
+      defineProps<{ user?: { name: string } }>()
+      </script>
+
+      <template>
+        <p v-if="user">{{ user.name }}</p>
+        <!--              ^? -->
+      </template>
+      """
+
+    `102 v-else has the rest` =
+      """
+      <script setup lang="ts">
+      defineProps<{ value: string | number }>()
+      </script>
+
+      <template>
+        <p v-if="typeof value === 'string'">{{ value }}</p>
+        <!--                                   ^? -->
+        <p v-else>{{ value }}</p>
+        <!--         ^? -->
+      </template>
+      """
+
+    `103 v-else-if` =
+      """
+      <script setup lang="ts">
+      defineProps<{ state: "idle" | "busy" | "done" }>()
+      </script>
+
+      <template>
+        <p v-if="state === 'idle'" />
+        <p v-else-if="state === 'busy'" />
+        <p v-else>{{ state }}</p>
+        <!--         ^? -->
+      </template>
+      """
+
+    `104 union of objects` =
+      """
+      <script setup lang="ts">
+      type Shape = { kind: "circle"; radius: number } | { kind: "square"; side: number }
+      defineProps<{ shape: Shape }>()
+      </script>
+
+      <template>
+        <p v-if="shape.kind === 'circle'">{{ shape.radius }}</p>
+        <!--                                       ^? -->
+        <p v-else>{{ shape.side }}</p>
+        <!--               ^? -->
+      </template>
+      """
+
+    `105 on a template` =
+      """
+      <script setup lang="ts">
+      defineProps<{ name: string | null }>()
+      </script>
+
+      <template>
+        <template v-if="name !== null">{{ name }}</template>
+        <!--                              ^? -->
+      </template>
+      """
+
+    `106 in an attribute of the same element` =
+      """
+      <script setup lang="ts">
+      defineProps<{ name?: string }>()
+      </script>
+
+      <template>
+        <p v-if="name" :title="name" />
+        <!--                   ^? -->
+      </template>
+      """
+
+    `107 in an event handler` =
+      """
+      <script setup lang="ts">
+      defineProps<{ name?: string }>()
+      const greet = (name: string) => {}
+      </script>
+
+      <template>
+        <button v-if="name" @click="greet(name)" />
+        <!--                              ^? -->
+      </template>
+      """
+
+    `108 a ref` =
+      """
+      <script setup lang="ts">
+      import { ref } from "vue"
+
+      const user = ref<{ name: string } | null>(null)
+      </script>
+
+      <template>
+        <p v-if="user">{{ user.name }}</p>
+        <!--              ^? -->
+      </template>
+      """
+  }
+
+  `9 Errors` {
+    `901 comparison that is never true` =
+      """
+      <script setup lang="ts">
+      defineProps<{ state: "idle" | "busy" }>()
+      </script>
+
+      <template>
+        <p v-if="state === 'idle'" />
+        <p v-else-if="state === 'idle'" />
+      </template>
+      """
+
+    `902 the value outside its branch` =
+      """
+      <script setup lang="ts">
+      defineProps<{ user?: { name: string } }>()
+      </script>
+
+      <template>
+        <p v-if="user" />
+        <p>{{ user.name }}</p>
+      </template>
+      """
+  }
+}

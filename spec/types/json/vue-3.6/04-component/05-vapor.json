@@ -1,0 +1,137 @@
+[
+  {
+    "id": "vapor-101",
+    "group": "Components",
+    "name": "props and emit of setup",
+    "input": "<script lang=\"ts\">\nimport { defineVaporComponent } from \"vue\"\n\nexport default defineVaporComponent({\n  props: { size: { type: Number, required: true } },\n  emits: { open: (id: number) => true },\n  setup(props, { emit }) {\n    //           ^?\n    const size = props.size\n    //    ^?\n    return []\n  },\n})\n</script>",
+    "errors": [],
+    "types": [
+      {
+        "name": "emit",
+        "type": "(event: \"open\", id: number) => void",
+        "start": 212,
+        "end": 216
+      },
+      {
+        "name": "size",
+        "type": "number",
+        "start": 252,
+        "end": 256
+      }
+    ]
+  },
+  {
+    "id": "vapor-102",
+    "group": "Components",
+    "name": "a component inside a Vapor parent",
+    "input": "<script setup lang=\"ts\" vapor>\nimport Child from \"./Child.vue\"\n</script>\n\n<template>\n  <Child :size=\"1\" @open=\"(id) => {}\" />\n  <!--                     ^? -->\n</template>",
+    "files": {
+      "Child.vue": "<script setup lang=\"ts\" vapor>\ndefineProps<{ size: number }>()\ndefineEmits<{ open: [id: number] }>()\n</script>"
+    },
+    "errors": [],
+    "types": [
+      {
+        "name": "id",
+        "type": "number",
+        "start": 112,
+        "end": 114
+      }
+    ]
+  },
+  {
+    "id": "vapor-103",
+    "group": "Components",
+    "name": "what a Vapor child exposes",
+    "input": "<script setup lang=\"ts\" vapor>\nimport { useTemplateRef } from \"vue\"\nimport Child from \"./Child.vue\"\n\nconst child = useTemplateRef(\"child\")\nconst open = child.value?.open\n//    ^?\n</script>\n\n<template>\n  <Child ref=\"child\" />\n</template>",
+    "files": {
+      "Child.vue": "<script setup lang=\"ts\" vapor>\ndefineExpose({ open: (id: number) => {} })\n</script>"
+    },
+    "errors": [],
+    "types": [
+      {
+        "name": "open",
+        "type": "((id: number) => void) | undefined",
+        "start": 145,
+        "end": 149
+      }
+    ]
+  },
+  {
+    "id": "vapor-104",
+    "group": "Components",
+    "name": "an element",
+    "input": "<script setup lang=\"ts\" vapor>\nimport { useTemplateRef } from \"vue\"\n\nconst input = useTemplateRef(\"input\")\n//    ^?\n</script>\n\n<template>\n  <input ref=\"input\" />\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "input",
+        "type": "Readonly<ShallowRef<HTMLInputElement | null, HTMLInputElement | null>>",
+        "start": 75,
+        "end": 80
+      }
+    ]
+  },
+  {
+    "id": "vapor-201",
+    "group": "Apps and directives",
+    "name": "createVaporApp",
+    "input": "<script setup lang=\"ts\">\nimport { createVaporApp } from \"vue\"\nimport Child from \"./Child.vue\"\n\nconst app = createVaporApp(Child)\n//    ^?\n</script>",
+    "files": {
+      "Child.vue": "<script setup lang=\"ts\" vapor>\ndefineProps<{ size?: number }>()\n</script>"
+    },
+    "errors": [],
+    "types": [
+      {
+        "name": "app",
+        "type": "App<ParentNode>",
+        "start": 101,
+        "end": 104
+      }
+    ]
+  },
+  {
+    "id": "vapor-202",
+    "group": "Apps and directives",
+    "name": "a directive gets a getter",
+    "input": "<script setup lang=\"ts\" vapor>\nimport type { VaporDirective } from \"vue\"\n\nconst vWidth: VaporDirective<HTMLElement, number> = (element, value) => {\n  //                                                 ^?       ^?\n  const width = value?.()\n  //    ^?\n}\n</script>\n\n<template>\n  <p v-width=\"1\" />\n</template>",
+    "errors": [],
+    "types": [
+      {
+        "name": "element",
+        "type": "HTMLElement",
+        "start": 127,
+        "end": 134
+      },
+      {
+        "name": "value",
+        "type": "(() => number) | undefined",
+        "start": 136,
+        "end": 141
+      },
+      {
+        "name": "width",
+        "type": "number | undefined",
+        "start": 221,
+        "end": 226
+      }
+    ]
+  },
+  {
+    "id": "vapor-901",
+    "group": "Errors",
+    "name": "prop of another type",
+    "input": "<script setup lang=\"ts\" vapor>\nimport Child from \"./Child.vue\"\n</script>\n\n<template>\n  <Child :size=\"'large'\" />\n</template>",
+    "files": {
+      "Child.vue": "<script setup lang=\"ts\" vapor>\ndefineProps<{ size: number }>()\n</script>"
+    },
+    "errors": [
+      {
+        "code": "TS2322",
+        "message": "Type 'string' is not assignable to type 'number'.",
+        "start": 95,
+        "end": 99
+      }
+    ],
+    "types": []
+  }
+]
